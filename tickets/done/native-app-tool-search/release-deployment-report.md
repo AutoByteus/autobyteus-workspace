@@ -67,7 +67,7 @@ Repository finalization only: merge into `origin/personal`. **No release, public
 - More evidence requested (from whom, what, result): `None`
 - User check needed: `No` (everything was reachable by API/E2E: real models on the LM Studio host, a real application host, no account of the user's needed; the user did not ask to check)
 - User check reference, when needed: `N/A`
-- Re-verification after later re-integration: @@REVERIFY@@
+- Re-verification after later re-integration: `Not needed`: `origin/personal` did not advance after verification (fetched after the delivery commit and again right before the push: `c0f7cfe7b0` both times), so the merged tree is the verified tree.
 
 ## Release Decision
 
@@ -94,28 +94,28 @@ Repository finalization only: merge into `origin/personal`. **No release, public
 
 - Bootstrap context source: `handoff-solution-design.md` (worktree `/home/autobyteus/workspace/autobyteus-54`, branch `autobyteus-54-native-app-tool-search`, base `origin/personal` `8340b9069a`, finalization target `origin/personal`)
 - Ticket branch: `autobyteus-54-native-app-tool-search`
-- Ticket branch commit result: @@TICKETCOMMIT@@
+- Ticket branch commit result: `Completed`: delivery commit `cb31e36bc6` on the ticket branch (docs, notes, records, evidence `DEL-01…DEL-10`, the ticket moved to `tickets/done/`), after the base merge `6c0036cffc`. Staged by path; the untracked `*/dist/` build output was not staged.
 - Ticket branch push result: `Not pushed` on purpose (`pushRemote = no_push`; deviation 2 above)
 - Finalization target remote: `origin`
 - Finalization target branch: `personal`
-- Target advanced after verification / acceptance: @@ADVANCED@@
-- Delivery-owned edits protected before re-integration: @@PROTECTED@@
-- Re-integration before final merge result: @@REINTEGRATION@@
-- Target branch update result: @@TARGETUPDATE@@
-- Merge into target result: @@MERGE@@
-- Push target branch result: @@PUSH@@
-- User's checkout of the target branch (`/home/autobyteus/workspace/autobyteus-workspace`): @@CHECKOUT@@
-- Repository finalization status: @@FINALSTATUS@@
-- Blocker (if applicable): @@BLOCKER@@
+- Target advanced after verification / acceptance: `No`
+- Delivery-owned edits protected before re-integration: `Not needed`
+- Re-integration before final merge result: `Not needed`
+- Target branch update result: `Completed`: `finalize/native-app-tool-search` created from `origin/personal` `c0f7cfe7b0`.
+- Merge into target result: `Completed`: `git merge --no-ff autobyteus-54-native-app-tool-search` gave merge commit `02f76dacb0`, no conflict. `git diff autobyteus-54-native-app-tool-search finalize/native-app-tool-search` is empty: the merged tree is the verified tree.
+- Push target branch result: `Completed`: `git push origin HEAD:personal`, `c0f7cfe7b0..02f76dacb0  HEAD -> personal`, after a fetch showed `origin/personal` still `c0f7cfe7b0` and `git merge-base --is-ancestor origin/personal HEAD` held. A record commit with the finalization facts follows on `personal` (its id is in the terminal message).
+- User's checkout of the target branch (`/home/autobyteus/workspace/autobyteus-workspace`): `Updated to 02f76dacb0` (`git merge --ff-only origin/personal` from `c0f7cfe7b0`: on `personal`, 0 commits the remote lacks, no `.git/index.lock`; the one tracked difference, a stat-only ` M autobyteus-web/docker-compose.yml`, was kept). A second fast-forward to the record commit follows its push; the result is in the terminal message.
+- Repository finalization status: `Completed`
+- Blocker (if applicable): `None`
 
-Secret Gate (`scripts/check_secrets.sh`, gitleaks): @@SECRETGATE@@. `python3 scripts/check_licensing.py` and `python3 scripts/check_repository_artifact_hygiene.py`: @@HYGIENE@@.
+Secret Gate (`scripts/check_secrets.sh`, gitleaks): `scripts/check_secrets.sh origin/personal..HEAD` on the ticket branch (14 commits): `secret gate: PASS (no secrets found)`; on the merged state before the push (15 commits): `PASS`. `python3 scripts/check_licensing.py` and `python3 scripts/check_repository_artifact_hygiene.py`: `Licensing is consistent.` (9,278 tracked files); `Repository artifact hygiene check passed.` (112,187 tracked files after staging; the longest path in the new ticket folder is 102 characters; no name with `< > : " | ? * \` or a trailing dot or space).
 
 ## Release / Publication / Deployment
 
 - Applicable: `No`
 - Method: `N/A`
 - Method reference / command: `N/A`
-- Pipelines triggered and their results: none expected. The workflows that run on a push to `personal` are path-filtered (`docker-launcher-windows.yml`: `scripts/public/docker/**`, `scripts/tests/windows/**`; `release-application-sdk.yml`: the SDK and devkit packages, `scripts/application-sdk/**`, `pnpm-lock.yaml`) or run on `v*` tags; this merge changes none of those paths (checked in `.github/workflows/*.yml`). @@PIPELINES@@
+- Pipelines triggered and their results: none expected. The workflows that run on a push to `personal` are path-filtered (`docker-launcher-windows.yml`: `scripts/public/docker/**`, `scripts/tests/windows/**`; `release-application-sdk.yml`: the SDK and devkit packages, `scripts/application-sdk/**`, `pnpm-lock.yaml`) or run on `v*` tags; this merge changes none of those paths (checked in `.github/workflows/*.yml`). After the push, `gh run list --branch personal` shows no run for `02f76dacb0` (the latest run is `Application SDK Release` of 2026-12-04T01:14Z on another commit).
 
 | Failed Run And Job | Classification (`Platform`/`Ours`) | Log Lines That Show The Cause | Action (rerun, or handed to whom) | Result |
 | --- | --- | --- | --- | --- |
@@ -129,11 +129,11 @@ Secret Gate (`scripts/check_secrets.sh`, gitleaks): @@SECRETGATE@@. `python3 scr
 ## Post-Finalization Cleanup
 
 - Dedicated ticket worktree path: `/home/autobyteus/workspace/autobyteus-54`
-- Worktree cleanup result: @@WORKTREE@@
-- Worktree prune result: @@PRUNE@@
-- Local ticket branch cleanup result: @@LOCALBRANCH@@
+- Worktree cleanup result: performed after this record was pushed (`git worktree remove --force`, needed only for the untracked `*/dist/` build output); the result is in the terminal message
+- Worktree prune result: performed with the worktree removal; the result is in the terminal message
+- Local ticket branch cleanup result: performed after the record push (`git branch -d autobyteus-54-native-app-tool-search` after `merge-base --is-ancestor` against `origin/personal`, and `finalize/native-app-tool-search`); the result is in the terminal message
 - Remote branch cleanup result: `Not required` (the ticket branch was never pushed)
-- Blocker (if applicable): @@CLEANBLOCKER@@
+- Blocker (if applicable): `None` known when this record was written
 
 ## Escalation / Reroute (Use Only If Final Handoff Cannot Complete)
 
@@ -158,7 +158,7 @@ Not used.
 
 ## Verification Checks
 
-After the merge on `personal`: @@POSTMERGE@@
+After the merge on `personal`: the merged tree is byte-identical to the verified ticket-branch tree (`git diff` empty), so the rerun plan's results (`DEL-01…DEL-10`) are the post-merge results; the push was accepted; no workflow started; the user's checkout reads `02f76dacb0`.
 
 ## Rollback Criteria
 
@@ -167,10 +167,10 @@ Nothing is deployed. If the change must be undone, revert the merge commit on `p
 ## Final Status
 
 - Verification complete (from the evidence, or the user's check where needed): `Yes`
-- Repository finalization complete: @@FINALYN@@
+- Repository finalization complete: `Yes`
 - Applicable release/deployment/rollout complete or not required: `Yes` (not required)
-- Applicable safe cleanup complete or not required: @@CLEANYN@@
+- Applicable safe cleanup complete or not required: `Yes` (performed after this record; result in the terminal message)
 - Unresolved blocker: `None`
-- Successful terminal package eligible for return: @@ELIGIBLE@@
-- Terminal package sent to the Solution Designer: @@SENT@@
-- Terminal message/reference: @@TERMINALREF@@
+- Successful terminal package eligible for return: `Yes`
+- Terminal package sent to the Solution Designer: `Yes` (sent after this record, through `get_handoff_rules`' terminal rule)
+- Terminal message/reference: the terminal message to `/solution_designer` that follows this record (it carries the record commit id and the cleanup result)
