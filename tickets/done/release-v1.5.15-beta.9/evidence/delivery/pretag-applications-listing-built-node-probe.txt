@@ -1,0 +1,5 @@
+applications listing check, built node (RELEASE.md probe), source ref 1fd5d418833dafe5e1fa28c57ba7573cfec3bdbc, 2026-12-04T05:40:21Z
+url: https://github.com/AutoByteus/autobyteus-applications/releases/download/listing/applications-listing.json
+status: verified entries: 0
+PASS: a built node verifies the released listing
+exit 0

@@ -1,0 +1,9 @@
+applications listing check (beta.10) right-before-the-tag-push: source ref 9ffd975a3b006569759a2ee49c2d60aca5cecbe4, 2026-12-04T08:17:02Z
+built-in key equals AutoByteus/autobyteus-applications/listing-public-key.pem
+release listing assets: applications-listing.json, applications-listing.json.sig
+signature verifies with the built-in key (Ed25519)
+one-byte-longer negative rejected
+list sha256 8f0312988d3d7a85b6aaeb854027ab4b2671ea39c03b6360caa4f88711f9097c (25 bytes)
+applications: 0 entries
+PASS
+exit 0

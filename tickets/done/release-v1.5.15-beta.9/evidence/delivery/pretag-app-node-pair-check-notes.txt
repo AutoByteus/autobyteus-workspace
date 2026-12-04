@@ -1,0 +1,8 @@
+App + node pair check (RELEASE.md's smoke starts only server runs, no app): the PACKAGED macOS ARM64 app built by the fresh-start build from 1fd5d418833dafe5e1fa28c57ba7573cfec3bdbc, started as an isolated instance
+(`isolated-app start --app <the .app>`: private data root, own ports, loopback control port; the founder's app and data are never touched), driven over its control port with playwright-core.
+The window reloaded and issued 23 GraphQL calls (15 operations) to its own embedded node; none was answered with a GraphQL error; every operation validates against the node's live introspected schema;
+the node has agentRunHistoryPage and refuses the three removed queries (getRunProjection, getTeamMemberRunProjection, getAgentOrgMemberRunProjection) with "Cannot query field".
+Full result: pretag-app-node-pair-check.json (the window's credential was read from its own request in memory only; not printed or written).
+The helper's own stop call returned ok:false (its child-process wrapper, not the instance); the instance was then stopped by hand with `isolated-app stop iso-54966-12bf`:
+ok, wasRunning true, forced true (it did not exit on a polite stop), dataRootRemoved true, both ports released; no process of the clone's app remained and the private data root is gone.
+Not tested: a beta.8 app against a beta.9 node (and the reverse): the skew behavior is taken from the 688 ticket's own notes; the pair here is app and node of the same build.

@@ -1,0 +1,5 @@
+DLV730_DIAG {"ownStreamTurnCompleted":true,"teamStreamTurnCompleted":false,"teamStreamFrameTypes":["CONNECTED","TEAM_EXECUTION_VIEW_SNAPSHOT","RUN_TREE_SNAPSHOT","TEAM_RUN_LIFECYCLE","AGENT_STATUS","MEMBER_INPUT_MESSAGE"],"ownStreamFrameTypes":["CONNECTED","AGENT_STATUS","AGENT_STREAM_SNAPSHOT","AGENT_INPUT_STATE","TURN_STARTED","USER_MESSAGE","SEGMENT_START","SEGMENT_CONTENT","SEGMENT_END","TURN_COMPLETED"]}
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+ Test Files  1 failed (1)
+      Tests  1 failed | 9 skipped (10)
+free-usage-exhausted: You've used all the included free usage for model grok-4.7 for now. Usage resets over a rolling 24-hour window — tokens (actual/limit): 603131/600000. Upgrade to a Grok subscription for higher limits: https://grok.com/supergrok

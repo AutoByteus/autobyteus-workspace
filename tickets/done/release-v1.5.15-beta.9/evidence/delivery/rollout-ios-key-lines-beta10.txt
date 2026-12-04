@@ -1,0 +1,8 @@
+iOS App Store Connect Release 47296286442 (v1.5.15-beta.10, 9ffd975a3b): success (4 jobs)
+Archive and export signed IPA	2026-12-04T09:00:46.9031520Z ** ARCHIVE SUCCEEDED **
+Archive and export signed IPA	2026-12-04T09:00:50.9002710Z ** EXPORT SUCCEEDED **
+Upload IPA to App Store Connect/TestFlight	2026-12-04T09:02:23.5663180Z UPLOAD SUCCEEDED with no errors
+Upload IPA to App Store Connect/TestFlight	2026-12-04T09:02:23.5665720Z Delivery UUID: 344ad8cb-7c06-4860-8383-0f4f42c81608
+Upload IPA to App Store Connect/TestFlight	2026-12-04T09:02:23.5758110Z No errors uploading archive at '/Users/runner/work/_temp/ios-publish-output/AutoByteus_personal_ios-1.5.15-beta.10.ipa'.
+2026-12-04T08:45:59.0413900Z 
+2026-12-04T08:45:59.1073120Z 

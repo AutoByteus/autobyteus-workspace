@@ -1,0 +1,8 @@
+head c4552efb5bc9d3ba2c5f5699f19e4e4dc7bc80fd (merge of the Docker fix), 2026-12-04T08:14:52Z
+Tracked files scanned: 9286
+licensing exit 0
+Longest tracked path: 200 chars: tickets/done/context-compaction-simplification-analysis/implementation-evidence/ir-004/sr031-continuation/contract-baseline/autobyteus-agent-presentation-contracts/dist/token-usage-presentation-dto.js
+hygiene exit 0
+secret gate: scanning 476 commit(s) in v1.5.15-beta.8..HEAD
+secret gate: PASS (no secrets found)
+secret gate exit 0

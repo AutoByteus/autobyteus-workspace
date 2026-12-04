@@ -1,0 +1,2 @@
+Windows launcher run 47275632412: Docker launcher access code (Windows) [workflow_dispatch] branch codex/release-v1.5.15-beta.9 sha 1fd5d418833dafe5e1fa28c57ba7573cfec3bdbc success 2026-12-04T05:40:43Z -> 2026-12-04T05:43:57Z
+Reads: scripts/public/docker/**, scripts/tests/windows/**; unchanged between that sha (1fd5d41883) and the beta.10 head:        0 changed files

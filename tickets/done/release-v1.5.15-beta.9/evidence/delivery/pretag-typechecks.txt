@@ -1,0 +1,11 @@
+head 1fd5d418833dafe5e1fa28c57ba7573cfec3bdbc, 2026-12-04T05:39:48Z
+[typecheck] server src (tsconfig.build.json): 0 errors, exit 0, 11.2s
+[typecheck] server tests (tsconfig.tests.json): 925 errors, exit 2, 36.2s
+[typecheck] production errors: 0; test-file errors: 925 in 291 files (baseline 925 in 291 files)
+[typecheck] PASS
+[typecheck] Nuxt app (tsconfig.json): 59 errors, exit 2, 46.3s
+[typecheck] Electron main (electron/tsconfig.typecheck.json): 26 errors, exit 2, 2.1s
+[typecheck] build scripts (build/tsconfig.json): 0 errors, exit 0, 0.7s
+[typecheck] cross-package tests (tsconfig.cross-package-tests.json): 0 errors, exit 0, 25.8s
+[typecheck] production errors: 0; test-file errors: 85 in 35 files (baseline 85 in 35 files)
+[typecheck] PASS

@@ -1,0 +1,29 @@
+running live (claude, codex, grok): tests/e2e/runtime/workspace-skill-links-live.e2e.test.ts
+running antigravity (antigravity): tests/e2e/runtime/agy-linked-skills-transport.e2e.test.ts
+running autobyteus (autobyteus): tests/e2e/runtime/configured-skill-on-demand-loading.e2e.test.ts
+
+Release smoke check
+runtime     scenario                                                      result  reason
+claude      new run + restore, linked workspace                           FAIL    failed: AssertionError: turn errors: {"code":"RUNTIME_NOT_SIGNED_IN","message":"Claude Agent SDK isn't signed in on the node this agent runs on. Sign in to Claude Agent SDK in Settings → Agent Runtimes for that node.","details":"Not logged in · 
+claude      brand-new team member                                         FAIL    failed: Error: Turn did not end for link_probe_agent_d5c907c3_964646819bbe49b1aebcb091777040ec. tail=AGENT_STATUS:{"recoverableBlock":null,"status":"initializing","background_tasks_running":0,"trigger":"member_command","tool_name":null,"error_messa
+claude      different same-named skill                                    FAIL    failed: AssertionError: turn errors: {"code":"RUNTIME_NOT_SIGNED_IN","message":"Claude Agent SDK isn't signed in on the node this agent runs on. Sign in to Claude Agent SDK in Settings → Agent Runtimes for that node.","details":"Not logged in · 
+codex       new run + restore, linked workspace                           FAIL    failed: AssertionError: turn errors: {"code":"RUNTIME_ERROR","message":"Reconnecting... 2/5","error_scope":"turn","error_effect":"diagnostic","turn_id":"01a23f9f-933a-72e0-a42c-83e5090563db","occurred_at":"2026-12-04T05:56:57.475Z"}: expected [ Arr
+codex       brand-new team member                                         FAIL    failed: Error: Turn did not end for link_probe_agent_d5c907c3_58d7b0e986734c6aa950f5c38ac90e1a. tail=AGENT_STATUS:{"recoverableBlock":null,"status":"initializing","background_tasks_running":0,"trigger":"member_command","tool_name":null,"error_messa
+codex       different same-named skill                                    FAIL    failed: AssertionError: turn errors: {"code":"RUNTIME_ERROR","message":"Reconnecting... 2/5","error_scope":"turn","error_effect":"diagnostic","turn_id":"01a23fa4-62e9-72f1-a52d-25420263e025","occurred_at":"2026-12-04T06:02:12.799Z"}: expected [ Arr
+grok        new run + restore, linked workspace                           FAIL    failed: AssertionError: AgentRunActivationError: link-probe-agent-d5c907c3 can't start: its saved model 'grok-4.5' is not offered by Grok Build now. Stop it, then choose a runtime and model for link-probe-agent-d5c907c3 in Settings.: expected { suc
+grok        brand-new team member                                         FAIL    failed: AssertionError: turn errors: {"code":"TEAM_SEND_MESSAGE_REJECTED","message":"RUN_MODEL_NOT_OFFERED: designer can't start: its saved model 'grok-4.5' is not offered by Grok Build now. Stop it, then choose a runtime and model for designer in 
+grok        different same-named skill                                    PASS
+antigravity brand-new run, linked workspace                               PASS
+antigravity brand-new team member, linked workspace                       FAIL    failed: Error: Timed out waiting for designer TURN_COMPLETED: ","address":"/lead","openTarget":{"runKind":"agent_team","runId":"agy_package_team_f3c583a7_544e898475c94002b7f6f6f6b801a220","agentRunId":"agy_package_agent_2a56a65a_e9f4cd3a69fd42a98ed
+autobyteus  brand-new run, linked workspace                               PASS
+autobyteus  brand-new team member, linked workspace                       PASS
+other       E04: in a Team with auto-approve stored off, a member's name  FAIL    failed: AssertionError: expected '[{"type":"AGENT_STATUS","payload":{"r…' to contain 'TURN_COMPLETED'
+other       E05: an Org member launched with auto-approve stored off run  FAIL    failed: Error: Timed out waiting for director turn: "AGENT_STATUS","payload":{"recoverableBlock":null,"status":"initializing","background_tasks_running":0,"trigger":null,"tool_name":null,"error_message":null,"error_details":null}}}}},{"type":"ROOT_
+other       E06: a child started by an AGY agent's delegate_task call, c  FAIL    failed: Error: Timed out waiting for delegation result: yload":{"is_active":true}},{"type":"AGENT_STATUS","payload":{"recoverableBlock":null,"status":"initializing","background_tasks_running":0,"trigger":"member_command","tool_name":null,"error_mes
+
+commit    1fd5d418833dafe5e1fa28c57ba7573cfec3bdbc
+models    {"claude": "haiku", "codex": "gpt-5.6-luna", "grok": "grok-4.5 (pinned grok-4.7 not offered)"}
+duration  live 824s, antigravity 198s, autobyteus 9s
+result    FAIL
+logs      /private/tmp/dlv730/release-smoke-ekgsylit
+exit 1

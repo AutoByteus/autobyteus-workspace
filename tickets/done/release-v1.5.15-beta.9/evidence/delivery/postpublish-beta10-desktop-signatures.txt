@@ -1,0 +1,5 @@
+Verified signed desktop release 1.5.15-beta.10 x64
+altered x64 record refused: Noncanonical release bytes
+Verified signed desktop release 1.5.15-beta.10 arm64
+altered arm64 record refused: Noncanonical release bytes
+APPIMAGE_VERIFY_EXIT=0

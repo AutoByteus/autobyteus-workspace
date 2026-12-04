@@ -1,0 +1,18 @@
+Server Docker Release run 47290301859 (tag v1.5.15-beta.9, commit ad7263b654): FAILED, both architectures, same step.
+jobs: Resolve Release Metadata success; Build Server Image (linux/amd64) failure 07:34:35Z-07:40:06Z; Build Server Image (linux/arm64) failure 07:34:38Z-07:40:06Z; Publish Server Image skipped; Publish Server Package skipped.
+failing step: Dockerfile.monorepo builder 30/30: RUN pnpm --filter autobyteus-server-ts deploy /out/server-package --legacy --prod ...
+failing log lines (both archs):
+:39:17.2672554Z #46 4.824  ERR_PNPM_WORKSPACE_PKG_NOT_FOUND  In ***-web: "@***/application-frontend-sdk@workspace:*" is in the dependencies but no package named "@***/application-frontend-sdk" is present in the workspace
+:39:17.2674078Z #46 4.824 This error happened while installing a direct dependency of /app/***-web
+:39:17.5018098Z 4.824  ERR_PNPM_WORKSPACE_PKG_NOT_FOUND  In ***-web: "@***/application-frontend-sdk@workspace:*" is in the dependencies but no package named "@***/application-frontend-sdk" is present in the workspace
+:39:17.5019359Z 4.824 This error happened while installing a direct dependency of /app/***-web
+:39:34.6873139Z #46 3.411  ERR_PNPM_WORKSPACE_PKG_NOT_FOUND  In ***-web: "@***/application-frontend-sdk@workspace:*" is in the dependencies but no package named "@***/application-frontend-sdk" is present in the workspace
+:39:34.6874295Z #46 3.411 This error happened while installing a direct dependency of /app/***-web
+:39:34.8874596Z 3.411  ERR_PNPM_WORKSPACE_PKG_NOT_FOUND  In ***-web: "@***/application-frontend-sdk@workspace:*" is in the dependencies but no package named "@***/application-frontend-sdk" is present in the workspace
+:39:34.8875623Z 3.411 This error happened while installing a direct dependency of /app/***-web
+
+cause (read-only investigation):
+ - commit 822638dd26 (autobyteus-39 FU-014) added "@autobyteus/application-frontend-sdk": "workspace:*" to autobyteus-web devDependencies (in this beta, not in beta.8).
+ - autobyteus-server-ts/docker/Dockerfile.monorepo copies the package.json and sources of ts, sdk-contracts, backend-sdk, agent-presentation-contracts, collaboration-stream-contracts, team-stream-contracts, server-ts and web; it does NOT copy autobyteus-application-frontend-sdk (lines 18-40).
+ - pnpm deploy resolves the whole workspace; autobyteus-web names a workspace package absent from the build context.
+ - the frontend SDK itself depends only on @autobyteus/application-sdk-contracts, which the Dockerfile already copies.

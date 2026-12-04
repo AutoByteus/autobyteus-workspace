@@ -1,0 +1,14 @@
+agy-interrupt-resend:  Tests 1 failed | 2 passed (3) exit 1
+agy-native-image:  Tests 1 failed | 1 passed (2) exit 1
+agy-switch-back-built:  Tests 2 failed | 1 passed (3) exit 1
+delegated-run-own-attachment:  Tests 2 passed (2) exit 0
+lost-session-renewal-built:  Tests 2 failed | 3 passed (5) exit 1
+on-demand-stored-models:  Tests 1 failed (1) exit 1
+runtime-switch-members-extended:  Tests 3 failed | 2 passed (5) exit 1
+stopped-run-edit-root:  Tests 1 passed (1) exit 0
+running-runs-built:  Tests 4 passed (4) exit 0
+read-file-large-built:  Tests 1 passed (1) exit 0
+background-task-status-scripted:  Tests 4 passed | 2 skipped (6) exit 0
+done
+
+[exited with code 0]

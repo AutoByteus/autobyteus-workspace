@@ -1,0 +1,4 @@
+beta.9 iOS 47290301683 (ad7263b654): success; TestFlight upload:
+Upload IPA to App Store Connect/TestFlight	2026-12-04T08:24:50.7707860Z UPLOAD SUCCEEDED with no errors
+Upload IPA to App Store Connect/TestFlight	2026-12-04T08:24:50.7709000Z Delivery UUID: 8ff587d0-e2eb-4904-a123-25072bb91872
+Upload IPA to App Store Connect/TestFlight	2026-12-04T08:24:50.7744990Z No errors uploading archive at '/Users/runner/work/_temp/ios-publish-output/AutoByteus_personal_ios-1.5.15-beta.9.ipa'.

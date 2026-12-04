@@ -1,0 +1,10 @@
+workflow runs of v1.5.15-beta.9 (ad7263b654) and v1.5.15-beta.10 (9ffd975a3b), 2026-12-04T08:55:50Z
+47296286442 9ffd975a3b iOS App Store Connect Release [push] in_progress  2026-12-04T08:17:47Z -> 2026-12-04T08:53:52Z
+47296286387 9ffd975a3b Desktop Release [push] completed success 2026-12-04T08:17:47Z -> 2026-12-04T08:48:35Z
+47296286381 9ffd975a3b Android APK Release [push] completed success 2026-12-04T08:17:47Z -> 2026-12-04T08:24:58Z
+47296286328 9ffd975a3b Server Docker Release [push] completed success 2026-12-04T08:17:47Z -> 2026-12-04T08:26:27Z
+47293580155 92b2079c62 Server Docker Release [workflow_dispatch] completed success 2026-12-04T07:58:50Z -> 2026-12-04T08:09:36Z
+47290301859 ad7263b654 Server Docker Release [push] completed failure 2026-12-04T07:34:28Z -> 2026-12-04T07:40:07Z
+47290301728 ad7263b654 Android APK Release [push] completed success 2026-12-04T07:34:28Z -> 2026-12-04T07:41:55Z
+47290301683 ad7263b654 iOS App Store Connect Release [push] completed success 2026-12-04T07:34:28Z -> 2026-12-04T08:25:08Z
+47290301671 ad7263b654 Desktop Release [push] completed cancelled 2026-12-04T07:34:28Z -> 2026-12-04T08:31:13Z

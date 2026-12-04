@@ -1,0 +1,13 @@
+extensions catalog check 1-pre-tag: source ref 1fd5d418833dafe5e1fa28c57ba7573cfec3bdbc, 2026-12-04T05:36:52Z
+built-in key equals AutoByteus/autobyteus-extensions/catalog-public-key.pem
+release catalog assets: extensions-catalog.json, extensions-catalog.json.sig
+signature verifies with the built-in key (Ed25519)
+one-byte-longer negative rejected
+list sha256 c9dcaf977928168f89620f5dddbdd12e9a186625834fce6b2ab27a5007c7ba48 (1941 bytes)
+extensions: 2 entries
+entry voice-input 1.0.0 57e0a541be18f3af12b0b18c177dfe98f29b63952dfed5dcef8903670a8caf8d https://github.com/AutoByteus/autobyteus-extensions/releases/download/voice-input-v1.0.0/voice-input-1.0.0.tar.gz
+entry private-network 1.0.0 4d30c2b6257636f04a55384c78fe0b85724cfba21eaf086ef381a4508dc4dd2b https://github.com/AutoByteus/autobyteus-extensions/releases/download/private-network-v1.0.0/private-network-1.0.0.tar.gz
+package voice-input-1.0.0.tar.gz digest equals the entry's sha256
+package private-network-1.0.0.tar.gz digest equals the entry's sha256
+PASS
+exit 0

@@ -1,0 +1,387 @@
+
+ RUN  v4.1.12 /private/tmp/730-api/clone/autobyteus-server-ts
+
+Prisma schema loaded from prisma/schema.prisma
+Datasource "db": SQLite database "test.db" at "file:/private/tmp/730-api/clone/autobyteus-server-ts/tests/.tmp/server-data/db/test.db"
+
+Applying migration `20260203074245_init`
+Applying migration `20260208094000_add_external_channel_tables`
+Applying migration `20260209174500_add_channel_message_receipt_turn_id`
+Applying migration `20260209213000_remove_agent_conversation_tables`
+Applying migration `20260210101500_add_agent_avatar`
+Applying migration `20260210192000_add_agent_team_avatar`
+Applying migration `20260211214500_add_sync_columns_and_tombstones`
+Applying migration `20260212070000_remove_workflow_definition`
+Applying migration `20260309103000_add_channel_binding_launch_preset`
+Applying migration `20260310153000_add_channel_binding_team_definition_id`
+Applying migration `20260331102000_remove_channel_bindings_table`
+Applying migration `20260331130000_receipt_lifecycle_and_remove_channel_idempotency`
+Applying migration `20260517090000_add_app_data_migration_records`
+Applying migration `20260624090000_add_token_usage_ledger_events`
+Applying migration `20260625193000_token_usage_component_pricing_explainability`
+Applying migration `20260629120000_add_token_usage_display_fields`
+Applying migration `20260702093000_token_usage_execution_address`
+Applying migration `20260726090000_add_secret_vault`
+Applying migration `20260730090000_add_token_usage_provider_name`
+Applying migration `20260801090000_token_usage_member_display_name`
+Applying migration `20260814090000_team_run_execution_tree_v1`
+Applying migration `20260819090000_add_token_usage_run_records`
+Applying migration `20260820090000_redesign_app_data_migration_summary`
+Applying migration `20260822090000_add_token_usage_analytics`
+Applying migration `20260923130000_add_claude_sdk_usage_state`
+Applying migration `20260924120000_remove_external_channel_tables`
+Applying migration `20261009120000_token_meter_context_readings`
+
+Database reset successful
+
+The following migration(s) have been applied:
+
+migrations/
+  └─ 20260203074245_init/
+    └─ migration.sql
+  └─ 20260208094000_add_external_channel_tables/
+    └─ migration.sql
+  └─ 20260209174500_add_channel_message_receipt_turn_id/
+    └─ migration.sql
+  └─ 20260209213000_remove_agent_conversation_tables/
+    └─ migration.sql
+  └─ 20260210101500_add_agent_avatar/
+    └─ migration.sql
+  └─ 20260210192000_add_agent_team_avatar/
+    └─ migration.sql
+  └─ 20260211214500_add_sync_columns_and_tombstones/
+    └─ migration.sql
+  └─ 20260212070000_remove_workflow_definition/
+    └─ migration.sql
+  └─ 20260309103000_add_channel_binding_launch_preset/
+    └─ migration.sql
+  └─ 20260310153000_add_channel_binding_team_definition_id/
+    └─ migration.sql
+  └─ 20260331102000_remove_channel_bindings_table/
+    └─ migration.sql
+  └─ 20260331130000_receipt_lifecycle_and_remove_channel_idempotency/
+    └─ migration.sql
+  └─ 20260517090000_add_app_data_migration_records/
+    └─ migration.sql
+  └─ 20260624090000_add_token_usage_ledger_events/
+    └─ migration.sql
+  └─ 20260625193000_token_usage_component_pricing_explainability/
+    └─ migration.sql
+  └─ 20260629120000_add_token_usage_display_fields/
+    └─ migration.sql
+  └─ 20260702093000_token_usage_execution_address/
+    └─ migration.sql
+  └─ 20260726090000_add_secret_vault/
+    └─ migration.sql
+  └─ 20260730090000_add_token_usage_provider_name/
+    └─ migration.sql
+  └─ 20260801090000_token_usage_member_display_name/
+    └─ migration.sql
+  └─ 20260814090000_team_run_execution_tree_v1/
+    └─ migration.sql
+  └─ 20260819090000_add_token_usage_run_records/
+    └─ migration.sql
+  └─ 20260820090000_redesign_app_data_migration_summary/
+    └─ migration.sql
+  └─ 20260822090000_add_token_usage_analytics/
+    └─ migration.sql
+  └─ 20260923130000_add_claude_sdk_usage_state/
+    └─ migration.sql
+  └─ 20260924120000_remove_external_channel_tables/
+    └─ migration.sql
+  └─ 20261009120000_token_meter_context_readings/
+    └─ migration.sql
+
+(node:26724) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+stdout | tests/e2e/runtime/agy-native-image-multi-artifact-preview.e2e.test.ts
+AgentFactory (Singleton) initialized.
+
+stdout | tests/e2e/runtime/agy-native-image-multi-artifact-preview.e2e.test.ts > AGY multi-image turn: every generated image stays previewable (fake AGY transport)
+Platform detection: Windows=false
+App root directory: /private/tmp/730-api/clone/autobyteus-server-ts
+App data directory: /private/tmp/730-api/clone/autobyteus-server-ts/tests/.tmp/server-data
+Custom app data directory set to: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/agy-multi-image-home-wZfJX1/app-data-iB3VyE
+Updated config file path to /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/agy-multi-image-home-wZfJX1/app-data-iB3VyE/.env
+Loading environment from: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/agy-multi-image-home-wZfJX1/app-data-iB3VyE/.env
+◇ injected env (2) from ../../../../var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/agy-multi-image-home-wZfJX1/app-data-iB3VyE/.env // tip: ◈ encrypted .env [www.dotenvx.com]
+Environment variables loaded successfully
+Server public base URL configured to: http://localhost:8000
+=== Starting logging configuration ===
+Logging config file is ignored in Node.js: /private/tmp/730-api/clone/autobyteus-server-ts/logging_config.ini
+============================================================
+SERVER PUBLIC URL: http://localhost:8000
+APP ROOT DIRECTORY: /private/tmp/730-api/clone/autobyteus-server-ts
+APP DATA DIRECTORY: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/agy-multi-image-home-wZfJX1/app-data-iB3VyE
+DB DIRECTORY: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/agy-multi-image-home-wZfJX1/app-data-iB3VyE/db
+LOGS DIRECTORY: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/agy-multi-image-home-wZfJX1/app-data-iB3VyE/logs
+DOWNLOAD DIRECTORY: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/agy-multi-image-home-wZfJX1/app-data-iB3VyE/download
+MEMORY DIRECTORY: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/agy-multi-image-home-wZfJX1/app-data-iB3VyE/memory
+============================================================
+Initialized server settings service with 39 predefined settings
+
+stdout | tests/e2e/runtime/agy-native-image-multi-artifact-preview.e2e.test.ts > AGY multi-image turn: every generated image stays previewable (fake AGY transport)
+AgentRunManager initialized.
+
+stderr | tests/e2e/runtime/agy-native-image-multi-artifact-preview.e2e.test.ts > AGY multi-image turn: every generated image stays previewable (fake AGY transport)
+[2026-12-04T06:46:52.481Z] [WARN] [sandboxes] The sandbox start sweep did not finish: NodeIdentityNotMigratedError: This node's identity is waiting for its data migration.
+
+stderr | tests/e2e/runtime/agy-native-image-multi-artifact-preview.e2e.test.ts > AGY multi-image turn: every generated image stays previewable (fake AGY transport)
+Node access: local control socket not opened. The node's local control socket path is 131 bytes, longer than the 103 bytes a Unix socket path may have: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/agy-multi-image-home-wZfJX1/app-data-iB3VyE/node-access/local-control.sock. Use a shorter data folder path.
+
+stdout | tests/e2e/runtime/agy-native-image-multi-artifact-preview.e2e.test.ts > AGY multi-image turn: every generated image stays previewable (fake AGY transport)
+AgentRunManager initialized.
+
+stderr | tests/e2e/runtime/agy-native-image-multi-artifact-preview.e2e.test.ts > AGY multi-image turn: every generated image stays previewable (fake AGY transport)
+Private network: caller socket not opened. The private network's caller socket path is 128 bytes, longer than the 103 bytes a Unix socket path may have: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/agy-multi-image-home-wZfJX1/app-data-iB3VyE/private-network/caller.sock. Use a shorter data folder path.
+
+stdout | tests/e2e/runtime/agy-native-image-multi-artifact-preview.e2e.test.ts > AGY multi-image turn: every generated image stays previewable (fake AGY transport)
+Loading workspace packages to trigger registration...
+
+stdout | tests/e2e/runtime/agy-native-image-multi-artifact-preview.e2e.test.ts > AGY multi-image turn: every generated image stays previewable (fake AGY transport)
+Successfully loaded workspace packages.
+
+stdout | tests/e2e/runtime/agy-native-image-multi-artifact-preview.e2e.test.ts > AGY multi-image turn: every generated image stays previewable (fake AGY transport)
+Creating temp workspace at: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/agy-multi-image-home-wZfJX1/app-data-iB3VyE/temp_workspace
+Created metadata-only FileSystemWorkspace at /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/agy-multi-image-home-wZfJX1/app-data-iB3VyE/temp_workspace.
+Initialized TempWorkspace at /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/agy-multi-image-home-wZfJX1/app-data-iB3VyE/temp_workspace with fixed ID 'temp_ws_default'
+Temp workspace created and cached with ID: temp_ws_default
+
+stdout | tests/e2e/runtime/agy-native-image-multi-artifact-preview.e2e.test.ts > AGY multi-image turn: every generated image stays previewable (fake AGY transport)
+Registering agent customization processors...
+Input processor definition 'WorkspacePathSanitizationProcessor' (class: 'WorkspacePathSanitizationProcessor') registered successfully.
+Registered input processor 'WorkspacePathSanitizationProcessor'.
+Input processor definition 'UserInputContextBuildingProcessor' (class: 'UserInputContextBuildingProcessor') registered successfully.
+Registered input processor 'UserInputContextBuildingProcessor'.
+LLM response processor definition 'MediaUrlTransformerProcessor' (class: 'MediaUrlTransformerProcessor') registered successfully.
+Registered LLM response processor 'MediaUrlTransformerProcessor'.
+Agent customization processor registration complete.
+
+stdout | tests/e2e/runtime/agy-native-image-multi-artifact-preview.e2e.test.ts > AGY multi-image turn: every generated image stays previewable (fake AGY transport)
+Successfully registered tool definition: 'read_file'
+Successfully registered tool definition: 'write_file'
+Successfully registered tool definition: 'edit_file'
+Successfully registered tool definition: 'run_bash'
+Successfully registered tool definition: 'search_web'
+Successfully registered tool definition: 'download_media'
+Successfully registered tool definition: 'read_url'
+
+stdout | tests/e2e/runtime/agy-native-image-multi-artifact-preview.e2e.test.ts > AGY multi-image turn: every generated image stays previewable (fake AGY transport)
+Registered required tool unit: Core Tools
+
+stdout | tests/e2e/runtime/agy-native-image-multi-artifact-preview.e2e.test.ts > AGY multi-image turn: every generated image stays previewable (fake AGY transport)
+Successfully registered tool definition: 'get_project_task'
+Successfully registered tool definition: 'list_projects'
+Successfully registered tool definition: 'list_project_tasks'
+Successfully registered tool definition: 'search_project_tasks'
+Successfully registered tool definition: 'create_project'
+Successfully registered tool definition: 'update_project'
+Successfully registered tool definition: 'create_task'
+Successfully registered tool definition: 'update_task'
+
+stdout | tests/e2e/runtime/agy-native-image-multi-artifact-preview.e2e.test.ts > AGY multi-image turn: every generated image stays previewable (fake AGY transport)
+Registered required tool unit: Project Task Tools
+
+stdout | tests/e2e/runtime/agy-native-image-multi-artifact-preview.e2e.test.ts > AGY multi-image turn: every generated image stays previewable (fake AGY transport)
+Successfully registered tool definition: 'delegate_task'
+Successfully registered tool definition: 'generate_image'
+Successfully registered tool definition: 'edit_image'
+Successfully registered tool definition: 'generate_speech'
+Successfully registered tool definition: 'generate_video'
+Registered required tool unit: Task Delegation Tools
+Registered required tool unit: Media Tools
+
+stdout | tests/e2e/runtime/agy-native-image-multi-artifact-preview.e2e.test.ts > AGY multi-image turn: every generated image stays previewable (fake AGY transport)
+Successfully registered tool definition: 'publish_artifacts'
+
+stdout | tests/e2e/runtime/agy-native-image-multi-artifact-preview.e2e.test.ts > AGY multi-image turn: every generated image stays previewable (fake AGY transport)
+Registered required tool unit: Published Artifact Tools
+
+stdout | tests/e2e/runtime/agy-native-image-multi-artifact-preview.e2e.test.ts > AGY multi-image turn: every generated image stays previewable (fake AGY transport)
+Successfully registered tool definition: 'list_available_agents'
+Successfully registered tool definition: 'list_peer_nodes'
+Successfully registered tool definition: 'list_running_agents'
+
+stdout | tests/e2e/runtime/agy-native-image-multi-artifact-preview.e2e.test.ts > AGY multi-image turn: every generated image stays previewable (fake AGY transport)
+Registered required tool unit: Agent Discovery Tools
+
+stdout | tests/e2e/runtime/agy-native-image-multi-artifact-preview.e2e.test.ts > AGY multi-image turn: every generated image stays previewable (fake AGY transport)
+Successfully registered tool definition: 'create_sandbox'
+Successfully registered tool definition: 'run_in_sandbox'
+Successfully registered tool definition: 'destroy_sandbox'
+Successfully registered tool definition: 'send_message_to'
+Successfully registered tool definition: 'get_handoff_rules'
+Registered required tool unit: Sandbox Tools
+Registered required tool unit: Agent Communication Tools
+
+stdout | tests/e2e/runtime/agy-native-image-multi-artifact-preview.e2e.test.ts > AGY multi-image turn: every generated image stays previewable (fake AGY transport)
+Successfully registered tool definition: 'search_memory'
+
+stdout | tests/e2e/runtime/agy-native-image-multi-artifact-preview.e2e.test.ts > AGY multi-image turn: every generated image stays previewable (fake AGY transport)
+Registered required tool unit: Memory Tools
+
+stdout | tests/e2e/runtime/agy-native-image-multi-artifact-preview.e2e.test.ts > AGY multi-image turn: every generated image stays previewable (fake AGY transport)
+Successfully registered tool definition: 'list_available_agent_runtimes'
+Successfully registered tool definition: 'submit_launch_choices'
+Successfully registered tool definition: 'submit_runtime_switch'
+
+stdout | tests/e2e/runtime/agy-native-image-multi-artifact-preview.e2e.test.ts > AGY multi-image turn: every generated image stays previewable (fake AGY transport)
+Registered required tool unit: Agent Runtime Tools
+
+stdout | tests/e2e/runtime/agy-native-image-multi-artifact-preview.e2e.test.ts > AGY multi-image turn: every generated image stays previewable (fake AGY transport)
+Registered required tool unit: Browser Tools
+
+stdout | tests/e2e/runtime/agy-native-image-multi-artifact-preview.e2e.test.ts > AGY multi-image turn: every generated image stays previewable (fake AGY transport)
+Successfully registered tool definition: 'search_web'
+
+stderr | tests/e2e/runtime/agy-native-image-multi-artifact-preview.e2e.test.ts > AGY multi-image turn: every generated image stays previewable (fake AGY transport)
+Overwriting existing tool definition for name: 'search_web'
+
+stdout | tests/e2e/runtime/agy-native-image-multi-artifact-preview.e2e.test.ts > AGY multi-image turn: every generated image stays previewable (fake AGY transport)
+Registered required tool unit: Search Tools
+
+stdout | tests/e2e/runtime/agy-native-image-multi-artifact-preview.e2e.test.ts > AGY multi-image turn: every generated image stays previewable (fake AGY transport) > E-001/E-003 standalone: images previewable during the turn, after terminate, and after restore with a new turn
+Agent Definition created successfully with ID: agy-multi-image-c3895f30-314f-43cf-8e83-1daaca84a5e6
+
+stdout | tests/e2e/runtime/agy-native-image-multi-artifact-preview.e2e.test.ts > AGY multi-image turn: every generated image stays previewable (fake AGY transport) > E-001/E-003 standalone: images previewable during the turn, after terminate, and after restore with a new turn
+Creating new workspace for rootPath: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/agy-multi-image-home-wZfJX1/app-data-iB3VyE/workspace
+Created metadata-only FileSystemWorkspace at /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/agy-multi-image-home-wZfJX1/app-data-iB3VyE/workspace.
+
+stdout | tests/e2e/runtime/agy-native-image-multi-artifact-preview.e2e.test.ts > AGY multi-image turn: every generated image stays previewable (fake AGY transport) > E-001/E-003 standalone: images previewable during the turn, after terminate, and after restore with a new turn
+Created and registered workspace ID: agent_ws_f39b90d837ece0ba41074ffcd6a9fedf61e299fa09301b6b308f4898025ff930
+
+stdout | tests/e2e/runtime/agy-native-image-multi-artifact-preview.e2e.test.ts > AGY multi-image turn: every generated image stays previewable (fake AGY transport) > E-001/E-003 standalone: images previewable during the turn, after terminate, and after restore with a new turn
+Creating new workspace for rootPath: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/agy-multi-image-home-wZfJX1/app-data-iB3VyE/workspace
+Created metadata-only FileSystemWorkspace at /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/agy-multi-image-home-wZfJX1/app-data-iB3VyE/workspace.
+
+stdout | tests/e2e/runtime/agy-native-image-multi-artifact-preview.e2e.test.ts > AGY multi-image turn: every generated image stays previewable (fake AGY transport) > E-001/E-003 standalone: images previewable during the turn, after terminate, and after restore with a new turn
+Reusing registered workspace ID: agent_ws_f39b90d837ece0ba41074ffcd6a9fedf61e299fa09301b6b308f4898025ff930
+
+stdout | tests/e2e/runtime/agy-native-image-multi-artifact-preview.e2e.test.ts > AGY multi-image turn: every generated image stays previewable (fake AGY transport) > E-001/E-003 standalone: images previewable during the turn, after terminate, and after restore with a new turn
+AGY compaction detection off for run agy_multi_image_c3895f30_314f_43cf_8e83_1daaca84_e4d97945302143af9e6e27b49b524942: CLI version agy version 1.2.11 is below 1.2.16 or unreadable.
+
+stderr | tests/e2e/runtime/agy-native-image-multi-artifact-preview.e2e.test.ts > AGY multi-image turn: every generated image stays previewable (fake AGY transport) > E-001/E-003 standalone: images previewable during the turn, after terminate, and after restore with a new turn
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/agy-multi-image-home-wZfJX1/app-data-iB3VyE/memory/agents/agy_multi_image_c3895f30_314f_43cf_8e83_1daaca84_e4d97945302143af9e6e27b49b524942/raw_traces_manifest.json
+
+stdout | tests/e2e/runtime/agy-native-image-multi-artifact-preview.e2e.test.ts > AGY multi-image turn: every generated image stays previewable (fake AGY transport) > E-001/E-003 standalone: images previewable during the turn, after terminate, and after restore with a new turn
+Agent websocket attached for run agy_multi_image_c3895f30_314f_43cf_8e83_1daaca84_e4d97945302143af9e6e27b49b524942
+Created agent session 4e09a212-736c-43c4-a317-e084331be236 for run agy_multi_image_c3895f30_314f_43cf_8e83_1daaca84_e4d97945302143af9e6e27b49b524942
+Agent WebSocket connected: session=4e09a212-736c-43c4-a317-e084331be236, run=agy_multi_image_c3895f30_314f_43cf_8e83_1daaca84_e4d97945302143af9e6e27b49b524942
+
+stderr | tests/e2e/runtime/agy-native-image-multi-artifact-preview.e2e.test.ts > AGY multi-image turn: every generated image stays previewable (fake AGY transport) > E-001/E-003 standalone: images previewable during the turn, after terminate, and after restore with a new turn
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/agy-multi-image-home-wZfJX1/app-data-iB3VyE/memory/agents/agy_multi_image_c3895f30_314f_43cf_8e83_1daaca84_e4d97945302143af9e6e27b49b524942/raw_traces_manifest.json
+
+stdout | tests/e2e/runtime/agy-native-image-multi-artifact-preview.e2e.test.ts > AGY multi-image turn: every generated image stays previewable (fake AGY transport) > E-001/E-003 standalone: images previewable during the turn, after terminate, and after restore with a new turn
+Closed agent session 4e09a212-736c-43c4-a317-e084331be236
+Agent WebSocket disconnected: 4e09a212-736c-43c4-a317-e084331be236
+
+stdout | tests/e2e/runtime/agy-native-image-multi-artifact-preview.e2e.test.ts > AGY multi-image turn: every generated image stays previewable (fake AGY transport) > E-001/E-003 standalone: images previewable during the turn, after terminate, and after restore with a new turn
+Creating new workspace for rootPath: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/agy-multi-image-home-wZfJX1/app-data-iB3VyE/workspace
+Created metadata-only FileSystemWorkspace at /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/agy-multi-image-home-wZfJX1/app-data-iB3VyE/workspace.
+
+stdout | tests/e2e/runtime/agy-native-image-multi-artifact-preview.e2e.test.ts > AGY multi-image turn: every generated image stays previewable (fake AGY transport) > E-001/E-003 standalone: images previewable during the turn, after terminate, and after restore with a new turn
+Reusing registered workspace ID: agent_ws_f39b90d837ece0ba41074ffcd6a9fedf61e299fa09301b6b308f4898025ff930
+
+stdout | tests/e2e/runtime/agy-native-image-multi-artifact-preview.e2e.test.ts > AGY multi-image turn: every generated image stays previewable (fake AGY transport) > E-001/E-003 standalone: images previewable during the turn, after terminate, and after restore with a new turn
+AGY compaction detection off for run agy_multi_image_c3895f30_314f_43cf_8e83_1daaca84_e4d97945302143af9e6e27b49b524942: CLI version agy version 1.2.11 is below 1.2.16 or unreadable.
+
+stderr | tests/e2e/runtime/agy-native-image-multi-artifact-preview.e2e.test.ts > AGY multi-image turn: every generated image stays previewable (fake AGY transport) > E-001/E-003 standalone: images previewable during the turn, after terminate, and after restore with a new turn
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/agy-multi-image-home-wZfJX1/app-data-iB3VyE/memory/agents/agy_multi_image_c3895f30_314f_43cf_8e83_1daaca84_e4d97945302143af9e6e27b49b524942/raw_traces_manifest.json
+
+stdout | tests/e2e/runtime/agy-native-image-multi-artifact-preview.e2e.test.ts > AGY multi-image turn: every generated image stays previewable (fake AGY transport) > E-001/E-003 standalone: images previewable during the turn, after terminate, and after restore with a new turn
+Agent websocket attached for run agy_multi_image_c3895f30_314f_43cf_8e83_1daaca84_e4d97945302143af9e6e27b49b524942
+Created agent session 67e4af09-7f8e-4581-8210-c22119fa016f for run agy_multi_image_c3895f30_314f_43cf_8e83_1daaca84_e4d97945302143af9e6e27b49b524942
+Agent WebSocket connected: session=67e4af09-7f8e-4581-8210-c22119fa016f, run=agy_multi_image_c3895f30_314f_43cf_8e83_1daaca84_e4d97945302143af9e6e27b49b524942
+
+stderr | tests/e2e/runtime/agy-native-image-multi-artifact-preview.e2e.test.ts > AGY multi-image turn: every generated image stays previewable (fake AGY transport) > E-001/E-003 standalone: images previewable during the turn, after terminate, and after restore with a new turn
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/agy-multi-image-home-wZfJX1/app-data-iB3VyE/memory/agents/agy_multi_image_c3895f30_314f_43cf_8e83_1daaca84_e4d97945302143af9e6e27b49b524942/raw_traces_manifest.json
+
+stdout | tests/e2e/runtime/agy-native-image-multi-artifact-preview.e2e.test.ts > AGY multi-image turn: every generated image stays previewable (fake AGY transport) > E-002/E-004 Team member: images previewable during the turn and after the team run is terminated
+Agent Definition created successfully with ID: agy-multi-image-creator-c6036ff8-eecd-4234-bade-44e67036f90e
+
+stdout | tests/e2e/runtime/agy-native-image-multi-artifact-preview.e2e.test.ts > AGY multi-image turn: every generated image stays previewable (fake AGY transport) > E-002/E-004 Team member: images previewable during the turn and after the team run is terminated
+Agent Definition created successfully with ID: agy-multi-image-reviewer-28e2cd15-41f2-4c54-b41e-89f4b4d20664
+
+stdout | tests/e2e/runtime/agy-native-image-multi-artifact-preview.e2e.test.ts > AGY multi-image turn: every generated image stays previewable (fake AGY transport) > E-002/E-004 Team member: images previewable during the turn and after the team run is terminated
+Agent Team Definition created successfully with ID: agy-multi-image-team-f54634c4-d431-4760-a579-259c1e0343fe
+
+stdout | tests/e2e/runtime/agy-native-image-multi-artifact-preview.e2e.test.ts > AGY multi-image turn: every generated image stays previewable (fake AGY transport) > E-002/E-004 Team member: images previewable during the turn and after the team run is terminated
+Creating new workspace for rootPath: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/agy-multi-image-home-wZfJX1/app-data-iB3VyE/workspace
+Created metadata-only FileSystemWorkspace at /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/agy-multi-image-home-wZfJX1/app-data-iB3VyE/workspace.
+
+stdout | tests/e2e/runtime/agy-native-image-multi-artifact-preview.e2e.test.ts > AGY multi-image turn: every generated image stays previewable (fake AGY transport) > E-002/E-004 Team member: images previewable during the turn and after the team run is terminated
+Reusing registered workspace ID: agent_ws_f39b90d837ece0ba41074ffcd6a9fedf61e299fa09301b6b308f4898025ff930
+
+stdout | tests/e2e/runtime/agy-native-image-multi-artifact-preview.e2e.test.ts > AGY multi-image turn: every generated image stays previewable (fake AGY transport) > E-002/E-004 Team member: images previewable during the turn and after the team run is terminated
+Created agent session 22bd0e9f-0eba-48a1-a8e5-2eec002585d1 for run agy_multi_image_team_f54634c4_d431_4760_a579_259_803d97b2d4034ca38c3c341cd180c511
+Agent team websocket attached for team run agy_multi_image_team_f54634c4_d431_4760_a579_259_803d97b2d4034ca38c3c341cd180c511
+
+stdout | tests/e2e/runtime/agy-native-image-multi-artifact-preview.e2e.test.ts > AGY multi-image turn: every generated image stays previewable (fake AGY transport) > E-002/E-004 Team member: images previewable during the turn and after the team run is terminated
+Agent Team WebSocket connected: session=22bd0e9f-0eba-48a1-a8e5-2eec002585d1, run=agy_multi_image_team_f54634c4_d431_4760_a579_259_803d97b2d4034ca38c3c341cd180c511
+
+stdout | tests/e2e/runtime/agy-native-image-multi-artifact-preview.e2e.test.ts > AGY multi-image turn: every generated image stays previewable (fake AGY transport) > E-002/E-004 Team member: images previewable during the turn and after the team run is terminated
+Creating new workspace for rootPath: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/agy-multi-image-home-wZfJX1/app-data-iB3VyE/workspace
+Created metadata-only FileSystemWorkspace at /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/agy-multi-image-home-wZfJX1/app-data-iB3VyE/workspace.
+
+stdout | tests/e2e/runtime/agy-native-image-multi-artifact-preview.e2e.test.ts > AGY multi-image turn: every generated image stays previewable (fake AGY transport) > E-002/E-004 Team member: images previewable during the turn and after the team run is terminated
+Reusing registered workspace ID: agent_ws_f39b90d837ece0ba41074ffcd6a9fedf61e299fa09301b6b308f4898025ff930
+
+stdout | tests/e2e/runtime/agy-native-image-multi-artifact-preview.e2e.test.ts > AGY multi-image turn: every generated image stays previewable (fake AGY transport) > E-002/E-004 Team member: images previewable during the turn and after the team run is terminated
+AGY compaction detection off for run agy_multi_image_creator_c6036ff8_eecd_4234_bade_e8f46e7e80ca4800897ef29b3e855177: CLI version agy version 1.2.11 is below 1.2.16 or unreadable.
+
+stderr | tests/e2e/runtime/agy-native-image-multi-artifact-preview.e2e.test.ts > AGY multi-image turn: every generated image stays previewable (fake AGY transport) > E-002/E-004 Team member: images previewable during the turn and after the team run is terminated
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/agy-multi-image-home-wZfJX1/app-data-iB3VyE/memory/agent_teams/agy_multi_image_team_f54634c4_d431_4760_a579_259_803d97b2d4034ca38c3c341cd180c511/agy_multi_image_creator_c6036ff8_eecd_4234_bade_e8f46e7e80ca4800897ef29b3e855177/raw_traces_manifest.json
+
+stdout | tests/e2e/runtime/agy-native-image-multi-artifact-preview.e2e.test.ts > AGY multi-image turn: every generated image stays previewable (fake AGY transport)
+Closed agent session 22bd0e9f-0eba-48a1-a8e5-2eec002585d1
+
+stdout | tests/e2e/runtime/agy-native-image-multi-artifact-preview.e2e.test.ts > AGY multi-image turn: every generated image stays previewable (fake AGY transport)
+Closed agent session 67e4af09-7f8e-4581-8210-c22119fa016f
+Agent WebSocket disconnected: 67e4af09-7f8e-4581-8210-c22119fa016f
+
+stdout | tests/e2e/runtime/agy-native-image-multi-artifact-preview.e2e.test.ts > AGY multi-image turn: every generated image stays previewable (fake AGY transport)
+Agent Team Definition with ID agy-multi-image-team-f54634c4-d431-4760-a579-259c1e0343fe deleted successfully.
+
+stdout | tests/e2e/runtime/agy-native-image-multi-artifact-preview.e2e.test.ts > AGY multi-image turn: every generated image stays previewable (fake AGY transport)
+Agent Definition with ID agy-multi-image-c3895f30-314f-43cf-8e83-1daaca84a5e6 deleted successfully.
+
+stdout | tests/e2e/runtime/agy-native-image-multi-artifact-preview.e2e.test.ts > AGY multi-image turn: every generated image stays previewable (fake AGY transport)
+Agent Definition with ID agy-multi-image-creator-c6036ff8-eecd-4234-bade-44e67036f90e deleted successfully.
+
+stdout | tests/e2e/runtime/agy-native-image-multi-artifact-preview.e2e.test.ts > AGY multi-image turn: every generated image stays previewable (fake AGY transport)
+Agent Definition with ID agy-multi-image-reviewer-28e2cd15-41f2-4c54-b41e-89f4b4d20664 deleted successfully.
+
+ ❯ tests/e2e/runtime/agy-native-image-multi-artifact-preview.e2e.test.ts (2 tests | 1 failed) 21538ms
+     ✓ E-001/E-003 standalone: images previewable during the turn, after terminate, and after restore with a new turn  999ms
+     × E-002/E-004 Team member: images previewable during the turn and after the team run is terminated 20143ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/e2e/runtime/agy-native-image-multi-artifact-preview.e2e.test.ts > AGY multi-image turn: every generated image stays previewable (fake AGY transport) > E-002/E-004 Team member: images previewable during the turn and after the team run is terminated
+AssertionError: FILE_CHANGE image 1: ["CONNECTED","TEAM_EXECUTION_VIEW_SNAPSHOT","RUN_TREE_SNAPSHOT","TEAM_RUN_LIFECYCLE","AGENT_STATUS","AGENT_STATUS","MEMBER_INPUT_MESSAGE","AGENT_STATUS","AGENT_STATUS","AGENT_STATUS","AGENT_STATUS","AGENT_STATUS","AGENT_STATUS"]: expected false to be true // Object.is equality
+
+- Expected
++ Received
+
+- true
++ false
+
+ ❯ waitFor tests/e2e/runtime/agy-native-image-multi-artifact-preview.e2e.test.ts:129:67
+    127|     while (Date.now() < deadline && !messages.some(predicate)) await w…
+    128|     expect(messages.some(predicate), `${label}: ${JSON.stringify(messa…
+    129|       ["ERROR", "FILE_CHANGE"].includes(m.type) ? m : m.type))}`).toBe…
+       |                                                                   ^
+    130|   };
+    131|   // The agent stream carries camelCase payloads, the team stream snak…
+ ❯ runWatchedImageTurn tests/e2e/runtime/agy-native-image-multi-artifact-preview.e2e.test.ts:165:9
+ ❯ tests/e2e/runtime/agy-native-image-multi-artifact-preview.e2e.test.ts:298:5
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 1 passed (2)
+   Start at  07:46:43
+   Duration  30.38s (transform 6.38s, setup 149ms, import 8.29s, tests 21.54s, environment 0ms)
+
+exit 1

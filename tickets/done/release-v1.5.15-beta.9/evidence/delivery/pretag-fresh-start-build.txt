@@ -1,0 +1,65 @@
+TESTING.md Fresh-start build, desktop macOS ARM64 (the job's build and both verify steps), then the iOS job's gates; fresh clone of 1fd5d418833dafe5e1fa28c57ba7573cfec3bdbc (git clone --no-local), env -i allowlist, real HOME for caches
+== clone 2026-12-04T05:41:44Z
+Updating files:   6% (7038/112374)Updating files:   7% (7867/112374)Updating files:   8% (8990/112374)Updating files:   9% (10114/112374)Updating files:   9% (10904/112374)Updating files:  10% (11238/112374)Updating files:  11% (12362
+HEAD is now at 1fd5d41883 docs(small-reds-725-round-d): record the finalization of D6 (autobyteus-725)
+1fd5d418833dafe5e1fa28c57ba7573cfec3bdbc
+== pnpm install --frozen-lockfile 2026-12-04T05:43:21Z
+ WARN  Failed to create bin at /private/tmp/dlv730/fresh-clone/applications/brief-studio/node_modules/.bin/autobyteus-app. ENOENT: no such file or directory, open '/private/tmp/dlv730/fresh-clone/autobyteus-application-devkit/dist/cli.j
+
+autobyteus-ts postinstall$ node ./scripts/fix-node-pty-permissions.mjs
+autobyteus-ts postinstall: [node-pty-fix] repaired: /private/tmp/dlv730/fresh-clone/node_modules/.pnpm/node-pty@1.1.0/node_modules/node-pty/prebuilds/darwin-arm64/spawn-helper
+autobyteus-ts postinstall: Done
+ WARN  Failed to create bin at /private/tmp/dlv730/fresh-clone/applications/brief-studio/node_modules/.bin/autobyteus-app. ENOENT: no such file or directory, open '/private/tmp/dlv730/fresh-clone/applications/brief-studio/node_modules/@
+ WARN  Failed to create bin at /private/tmp/dlv730/fresh-clone/applications/socratic-math-teacher/node_modules/.bin/autobyteus-app. ENOENT: no such file or directory, open '/private/tmp/dlv730/fresh-clone/applications/socratic-math-teac
+╭ Warning ─────────────────────────────────────────────────────────────────────╮
+│                                                                              │
+│   Ignored build scripts: @google/genai@2.24.0.                               │
+│   Run "pnpm approve-builds" to pick which dependencies should be allowed     │
+│   to run scripts.                                                            │
+│                                                                              │
+╰──────────────────────────────────────────────────────────────────────────────╯
+Done in 8s using pnpm v10.28.2
+== build:electron:mac --arm64 2026-12-04T05:43:29Z
+build exit 0
+[guard:web-boundary] Passed.
+[guard:localization-boundary] Passed.
+[typecheck] Nuxt app (tsconfig.json): 59 errors, exit 2, 44.0s
+[typecheck] Electron main (electron/tsconfig.typecheck.json): 26 errors, exit 2, 2.2s
+[typecheck] build scripts (build/tsconfig.json): 0 errors, exit 0, 0.6s
+[typecheck] cross-package tests (tsconfig.cross-package-tests.json): 0 errors, exit 0, 24.5s
+[typecheck] production errors: 0; test-file errors: 85 in 35 files (baseline 85 in 35 files)
+[typecheck] PASS
+== Verify bundled Prisma 2026-12-04T05:49:32Z
+Prisma engines dir: autobyteus-web/resources/server/node_modules/.pnpm/@prisma+engines@5.22.0/node_modules/@prisma/engines
+Prisma client dir: autobyteus-web/resources/server/node_modules/.pnpm/@prisma+client@5.22.0_prisma@5.22.0/node_modules/.prisma/client
+Verify bundled Prisma: PASS
+== Verify packaged terminal runtime 2026-12-04T05:49:33Z
+[terminal-runtime] node-pty root: /private/tmp/dlv730/fresh-clone/autobyteus-web/resources/server/node_modules/.pnpm/node-pty@1.1.0/node_modules/node-pty
+[terminal-runtime] ok target helper: /private/tmp/dlv730/fresh-clone/autobyteus-web/resources/server/node_modules/.pnpm/node-pty@1.1.0/node_modules/node-pty/prebuilds/darwin-arm64/spawn-helper
+[terminal-runtime] ok selected helper: /private/tmp/dlv730/fresh-clone/autobyteus-web/resources/server/node_modules/.pnpm/node-pty@1.1.0/node_modules/node-pty/build/Release/spawn-helper
+[terminal-runtime] node-pty root: /private/tmp/dlv730/fresh-clone/autobyteus-web/electron-dist/mac-arm64/AutoByteus.app/Contents/Resources/server/node_modules/.pnpm/node-pty@1.1.0/node_modules/node-pty
+[terminal-runtime] ok target helper: /private/tmp/dlv730/fresh-clone/autobyteus-web/electron-dist/mac-arm64/AutoByteus.app/Contents/Resources/server/node_modules/.pnpm/node-pty@1.1.0/node_modules/node-pty/prebuilds/darwin-arm64/spawn-helper
+[terminal-runtime] ok selected helper: /private/tmp/dlv730/fresh-clone/autobyteus-web/electron-dist/mac-arm64/AutoByteus.app/Contents/Resources/server/node_modules/.pnpm/node-pty@1.1.0/node_modules/node-pty/build/Release/spawn-helper
+[terminal-runtime] node-pty root: /private/tmp/dlv730/fresh-clone/autobyteus-web/electron-dist/mac-arm64/AutoByteus.app/Contents/Resources/server/node_modules/.pnpm/node-pty@1.1.0/node_modules/node-pty
+[terminal-runtime] ok target helper: /private/tmp/dlv730/fresh-clone/autobyteus-web/electron-dist/mac-arm64/AutoByteus.app/Contents/Resources/server/node_modules/.pnpm/node-pty@1.1.0/node_modules/node-pty/prebuilds/darwin-arm64/spawn-helper
+[terminal-runtime] ok selected helper: /private/tmp/dlv730/fresh-clone/autobyteus-web/electron-dist/mac-arm64/AutoByteus.app/Contents/Resources/server/node_modules/.pnpm/node-pty@1.1.0/node_modules/node-pty/build/Release/spawn-helper
+[terminal-runtime] ok: node-pty spawn probe
+Verify packaged terminal runtime: PASS
+== FRESH-START PASS 2026-12-04T05:49:39Z
+== iOS job gates in the same clone 2026-12-04T05:49:39Z
+[ios-icon] AppIcon-ipad-83_5x83_5@2x.png: 167x167 matches (max 0, mean 0.000)
+[ios-icon] AppIcon-1024.png: 1024x1024 matches (max 0, mean 0.000)
+[ios-icon] all 14 slots match the logo (on #1E3A8A).
+ios demo build exit 0
+└  ✨ You can now deploy dist/public to any static hosting!
+The demo answers all 271 compiled operations (handled or listed as unreachable).
+Demo web assets written to /private/tmp/dlv730/fresh-clone/autobyteus-web/dist-mobile-demo/public
+Demo web content copied to /private/tmp/dlv730/fresh-clone/autobyteus-ios/DemoWeb ( 12M).
+== DONE 2026-12-04T05:50:09Z
+== iOS demo build log tail
+●  You can read more in https://nuxt.com/docs/getting-started/deployment#static-hosting.
+│
+└  ✨ You can now deploy dist/public to any static hosting!
+The demo answers all 271 compiled operations (handled or listed as unreachable).
+Demo web assets written to /private/tmp/dlv730/fresh-clone/autobyteus-web/dist-mobile-demo/public
+Demo web content copied to /private/tmp/dlv730/fresh-clone/autobyteus-ios/DemoWeb ( 12M).

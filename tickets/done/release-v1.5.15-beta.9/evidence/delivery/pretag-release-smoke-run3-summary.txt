@@ -1,0 +1,27 @@
+Release smoke, run 3 (the FULL smoke on the merged head d9d3bf1d66), start 2026-12-04T07:29:15Z, end 2026-12-04T07:31:58Z, exit 0
+command: env -i PATH HOME USER LOGNAME LANG TMPDIR python3 scripts/release_smoke.py (cwd = the release worktree)
+
+running live (claude, codex, grok): tests/e2e/runtime/workspace-skill-links-live.e2e.test.ts
+running antigravity (antigravity): tests/e2e/runtime/agy-linked-skills-transport.e2e.test.ts
+running autobyteus (autobyteus): tests/e2e/runtime/configured-skill-on-demand-loading.e2e.test.ts
+
+Release smoke check
+runtime     scenario                                 result  reason
+claude      new run + restore, linked workspace      PASS
+claude      brand-new team member                    PASS
+claude      different same-named skill               PASS
+codex       new run + restore, linked workspace      PASS
+codex       brand-new team member                    PASS
+codex       different same-named skill               PASS
+grok        new run + restore, linked workspace      PASS
+grok        brand-new team member                    PASS
+grok        different same-named skill               PASS
+antigravity brand-new run, linked workspace          PASS
+antigravity brand-new team member, linked workspace  PASS
+autobyteus  brand-new run, linked workspace          PASS
+autobyteus  brand-new team member, linked workspace  PASS
+
+commit    d9d3bf1d66392927ea3a28de9a46876dea33137a
+models    {"claude": "haiku", "codex": "gpt-5.6-luna", "grok": "grok-4.7"}
+duration  live 128s, antigravity 20s, autobyteus 11s
+result    PASS

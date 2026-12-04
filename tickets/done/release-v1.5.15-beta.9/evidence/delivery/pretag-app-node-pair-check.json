@@ -1,0 +1,143 @@
+{
+  "startedAt": "2026-12-04T05:50:40.522Z",
+  "checks": {
+    "isolated instance of the packaged app starts": {
+      "pass": true
+    },
+    "the window issued GraphQL operations to its node": {
+      "pass": true,
+      "detail": "23 calls, 15 operations"
+    },
+    "no operation the window issued was answered with a GraphQL error": {
+      "pass": true
+    },
+    "the window's request carried a credential header (not printed)": {
+      "pass": true,
+      "detail": "1 header(s)"
+    },
+    "the node answers introspection with the window's credential": {
+      "pass": true,
+      "detail": "HTTP 200"
+    },
+    "the node has agentRunHistoryPage": {
+      "pass": true
+    },
+    "the three removed queries are absent from the node's schema": {
+      "pass": true
+    },
+    "every operation the window issued validates against the node's live schema": {
+      "pass": true
+    },
+    "agentRunHistoryPage resolves on the node (an unknown run id is a normal answer, not a schema error)": {
+      "pass": true,
+      "detail": "Run package 'agent:pair-check-no-such-run' is unavailable."
+    },
+    "the removed query getRunProjection is refused by the node": {
+      "pass": true,
+      "detail": "Cannot query field \"getRunProjection\" on type \"Query\". Did you mean \"githubConnection\"?"
+    },
+    "the removed query getTeamMemberRunProjection is refused by the node": {
+      "pass": true,
+      "detail": "Cannot query field \"getTeamMemberRunProjection\" on type \"Query\". Did you mean \"getTeamMemberRunMemoryView\"?"
+    },
+    "the removed query getAgentOrgMemberRunProjection is refused by the node": {
+      "pass": true,
+      "detail": "Cannot query field \"getAgentOrgMemberRunProjection\" on type \"Query\". Did you mean \"getAgentOrgMemberRunMemoryView\", \"getAgentOrgRunInspection\", or \"getAgentOrgMemberFileChanges\"?"
+    }
+  },
+  "operations": {
+    "GetExtensions": {
+      "count": 2,
+      "answeredWithErrors": 0,
+      "firstError": null
+    },
+    "GetSkills": {
+      "count": 1,
+      "answeredWithErrors": 0,
+      "firstError": null
+    },
+    "GetAgentDefinitions": {
+      "count": 1,
+      "answeredWithErrors": 0,
+      "firstError": null
+    },
+    "GetAgentTeamDefinitions": {
+      "count": 1,
+      "answeredWithErrors": 0,
+      "firstError": null
+    },
+    "GetAgentOrgDefinitions": {
+      "count": 1,
+      "answeredWithErrors": 0,
+      "firstError": null
+    },
+    "GetAllWorkspaces": {
+      "count": 1,
+      "answeredWithErrors": 0,
+      "firstError": null
+    },
+    "ListWorkspaceRunHistory": {
+      "count": 2,
+      "answeredWithErrors": 0,
+      "firstError": null
+    },
+    "ListCollaborationRootHistory": {
+      "count": 2,
+      "answeredWithErrors": 0,
+      "firstError": null
+    },
+    "GetApplicationsCapability": {
+      "count": 1,
+      "answeredWithErrors": 0,
+      "firstError": null
+    },
+    "GetProjects": {
+      "count": 1,
+      "answeredWithErrors": 0,
+      "firstError": null
+    },
+    "GetUpdateNotifications": {
+      "count": 1,
+      "answeredWithErrors": 0,
+      "firstError": null
+    },
+    "GetRuntimeAvailabilityKinds": {
+      "count": 1,
+      "answeredWithErrors": 0,
+      "firstError": null
+    },
+    "GetUpdateAutomationSettings": {
+      "count": 1,
+      "answeredWithErrors": 0,
+      "firstError": null
+    },
+    "GetRuntimeAvailability": {
+      "count": 6,
+      "answeredWithErrors": 0,
+      "firstError": null
+    },
+    "GetProviderModelCatalogSnapshots": {
+      "count": 1,
+      "answeredWithErrors": 0,
+      "firstError": null
+    }
+  },
+  "notes": [],
+  "instance": {
+    "instanceId": "iso-54966-12bf",
+    "backendUrl": "http://127.0.0.1:54967",
+    "graphqlUrl": "http://127.0.0.1:54967/graphql",
+    "controlPort": 54966,
+    "ownsDataRoot": true,
+    "executablePath": "/private/tmp/dlv730/fresh-clone/autobyteus-web/electron-dist/mac-arm64/AutoByteus.app/Contents/MacOS/AutoByteus"
+  },
+  "pageTitle": "",
+  "pageUrlOrigin": "null",
+  "queryFieldCount": 138,
+  "stop": {
+    "ok": false,
+    "status": 0
+  },
+  "finishedAt": "2026-12-04T05:50:50.882Z",
+  "pass": true
+}

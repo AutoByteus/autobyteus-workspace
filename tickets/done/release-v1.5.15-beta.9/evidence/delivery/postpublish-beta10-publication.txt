@@ -1,0 +1,10 @@
+release v1.5.15-beta.10: prerelease=True draft=False assets=27 published=2026-12-04T08:24:49Z
+server packages latest createdAt 2026-12-04T08:26:22Z; updater files createdAt {"latest.yml": "2026-12-04T08:48:33Z", "latest-linux.yml": "2026-12-04T08:48:33Z", "latest-linux-arm64.yml": "2026-12-04T08:48:33Z", "latest-mac.yml": "2026-12-04T08:48:33Z"}
+latest.yml: version 1.5.15-beta.10; (no sized entries listed; asset names: AutoByteus_personal_windows-1.5.15-beta.10.exe)
+latest-linux.yml: version 1.5.15-beta.10; AutoByteus_personal_linux-x64-1.5.15-beta.10.AppImage size 360827044 OK
+latest-linux-arm64.yml: version 1.5.15-beta.10; AutoByteus_personal_linux-arm64-1.5.15-beta.10.AppImage size 351514274 OK
+latest-mac.yml: version 1.5.15-beta.10; AutoByteus_personal_macos-arm64-1.5.15-beta.10.zip size 398963533 OK; AutoByteus_personal_macos-arm64-1.5.15-beta.10.dmg size 402228877 OK; AutoByteus_personal_macos-x64-1.5.15-beta.10.zip size 422728678 OK; AutoByteus_personal_macos-x64-1.5.15-beta.10.dmg size 426492641 OK
+autobyteus-server-1.5.15-beta.10-linux-x64.json {'version': '1.5.15-beta.10', 'arch': 'x64', 'systemLevel': 2}
+autobyteus-server-1.5.15-beta.10-linux-arm64.json {'version': '1.5.15-beta.10', 'arch': 'arm64', 'systemLevel': 2}
+apk sha256 file: 4f1013e0b4d3ca38835d5fbd3e029a535f2542aa438e5addc90f6835365bd28c  AutoByteus_per
+PASS
