@@ -18,6 +18,7 @@ The latest `code-review-report.md` (and, after a passed API/E2E run, `api-e2e-te
 | CRR-010 | `api-e2e-test-review-report.md` | Post-API/E2E Test-Code Review, round 2: Round B (API-REV-004) | Pass (CRR-003, Round A) | Fail (Local Fix, API/E2E) | TR-001, TR-002 |
 | CRR-011 | `api-e2e-test-review-report.md` | Post-API/E2E Test-Code Review, round 3: Round B (API-REV-005) | Fail (CRR-010) | Pass | TR-001, TR-002 (resolved) |
 | CRR-012 | `code-review-report.md` | Implementation Review, round 7: Round B IR-007 (SR-007/SR-008, base merge, FU-014) | Pass (CRR-009) | Pass | None |
+| CRR-013 | `api-e2e-test-review-report.md` | Post-API/E2E Test-Code Review, round 4: Round B rerun 4 (API-REV-006) | Pass (CRR-011) | Not Applicable | None (FU-016 recorded) |
 
 ## Revision Entries
 
@@ -389,3 +390,30 @@ None open before this round (CR-001…CR-007 resolved in earlier rounds).
   - Agreement of the two declared shape copies is proven only by `test:engine-config` against a built server folder; a released installation is API/E2E's.
   - MP-B05 order is accepted.
   - The host and the command must share `APP_ENV`.
+
+### CRR-013 — Round B rerun 4 test-code review: Not Applicable; FU-016 recorded
+
+- Canonical review report updated: `api-e2e-test-review-report.md`, new top section "Round B Rerun 4 (CRR-013)"
+- Review entry point and round: Post-API/E2E Test-Code Review, round 4
+- Review scope: `N/A`. API/E2E changed no durable test file in API-REV-006 (`git diff --name-only 6a7f979178..24a9a2e967`: `tickets/` only).
+- Triggering role, report path, and finding or scenario IDs: API/E2E Engineer, `api-e2e-execution-coverage-report.md` (API-REV-006 Pass, 94%), `24a9a2e967`; API/E2E's test note on `application-config-engine.test.mjs`
+- Relevant solution revision IDs: SR-007, SR-008
+- Relevant architecture-review revision IDs: ARCH-REV-006
+- Relevant implementation revision IDs: IR-007
+- Relevant API/E2E revision IDs: API-REV-006
+- Relevant delivery revision IDs: DR-002
+- Prior authoritative result: Pass (CRR-011)
+- Current authoritative result: Not Applicable
+- What changed in the review result and why: no durable test changed in this round. API/E2E's note, confirmed: the implementation's `application-config-engine.test.mjs` leaves its temp folders. It is this ticket's test and a miss of CRR-012, but it changes no result, and FU-015 records the same flaw in the base's two engine test files. It is recorded as FU-016 (non-urgent, tied to FU-015) instead of reopening the ticket for a cleanup-only loop.
+- Supported product scenario / material-premise basis changes: none.
+
+#### Prior Finding Resolution
+
+None open.
+
+- New or remaining finding IDs: None (FU-016 is a follow-up)
+- Material score or classification changes: None (Medium / High).
+- Recommended recipient: `/delivery_engineer`
+- Remaining risks or uncertainty:
+  - The macOS and Windows layouts and the merged Electron window are not exercised.
+  - The packaged proof covers Linux aarch64 only.

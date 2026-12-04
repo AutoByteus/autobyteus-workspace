@@ -1,6 +1,56 @@
 # API/E2E Test Review Report — application-configuration-follow-ups (autobyteus-39)
 
-This report holds the latest test-review result: Round B, second pass (CRR-011, Pass). It verifies TR-001 and TR-002 from the first pass (CRR-010). Round A's test review passed in CRR-003. Its report is in git at `cbb8fa6c97:…/api-e2e-test-review-report.md`; its history is in `code-review-revision-record.md`.
+This report holds the latest test-review result: Round B rerun 4 (CRR-013, `Not Applicable`), directly below. The Round B second pass (CRR-011, Pass) and first pass (CRR-010) follow it unchanged. Round A's result is CRR-003.
+
+## Round B Rerun 4 (CRR-013)
+
+### Review Meta
+
+- Review Round: 4
+- Trigger: API/E2E `Pass`, API-REV-006 (final confidence 94%). It tested commit `6a7f979178`: the merge `f3dc779d18`, IR-007 code `f9d039de28` and FU-014 `822638dd26`. Its documents and evidence are in `24a9a2e967`. Medium / High → proportional test-code review.
+- Context reviewed:
+  - `api-e2e-execution-coverage-report.md`, Round B rerun 4: the reuse plan by the four groups of `reusing-test-results.md`, and three real engines (a built server folder, an older base engine, an extracted Linux AppImage);
+  - `api-e2e-revision-record.md` (API-REV-006);
+  - `follow-ups.md` (FU-010, FU-013, FU-015);
+  - `code-review-report.md` (CRR-012 Pass).
+- Current Code Review Revision ID: `CRR-013`
+- Prior unresolved test-review findings rechecked: none (TR-001 and TR-002 were resolved in CRR-011)
+- Project testing guideline(s) applied: `TESTING.md` (Rule 13, the packaged installation; the devkit row)
+
+### Changed Durable Test Scope
+
+- No durable test file changed in this API/E2E round: `Yes`. `git diff --name-only 6a7f979178..24a9a2e967` lists only `tickets/` files. The two scripts `probes/API-B20-config-engine-scenarios.mjs` and `probes/API-B21-engine-installations.mjs`, and the load probe's `--autobyteus` change, are ticket-owned evidence, not durable coverage.
+- The durable tests of this round are the implementation's: `application-config-engine`, `-export`, `-format`, the command test changes and `fake-autobyteus.mjs`. Their source review was CRR-012.
+- Review result when no durable test file changed: `Not Applicable`
+
+### API/E2E's test note (handled here)
+
+API/E2E reported that `autobyteus-application-devkit/tests/application-config-engine.test.mjs`, this ticket's own test (IR-007), creates a folder per case in the OS temp folder (`tempDirectory`, `abx-config-engine-*`, l.32) and never removes it. I confirmed it: the file has no `after` hook and no `fs.rm`.
+
+- This is a miss of my source review CRR-012. Its fixture row passed the file without checking cleanup.
+- It changes no test result and no product behavior.
+- The base's two engine test files have the same flaw (FU-015), and one change fixes all three.
+
+So it is recorded as **FU-016** (non-urgent), tied to FU-015. It does not lower this result. The delivered design is no worse without the fix, and a dedicated loop through implementation, source review and API/E2E for a temp-folder cleanup would not be proportionate. The Solution Designer may still fold it into this ticket.
+
+### Follow-ups
+
+- Follow-ups this review added: FU-016
+
+### Latest Authoritative Result
+
+- Result: `Not Applicable` (no durable test file changed by API/E2E in API-REV-006)
+- Changed durable test paths reviewed: none
+- Unresolved finding IDs: none
+- Recommended Recipient: `/delivery_engineer`
+- Notes:
+  - The cumulative package is validated. CRR-012 (source) and API-REV-006 (Pass, 94%) cover it.
+  - Failures that also fail on the base are not this ticket's: FU-010 and FU-013 were already sent.
+  - Not run: macOS and Windows layouts, and the Electron window of the merged build.
+
+---
+
+# Earlier Round B test reviews (CRR-010, CRR-011)
 
 ## Review Meta
 
