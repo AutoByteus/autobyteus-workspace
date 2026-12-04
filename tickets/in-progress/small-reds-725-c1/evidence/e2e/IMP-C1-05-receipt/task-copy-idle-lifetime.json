@@ -1,0 +1,167 @@
+{
+  "org": {
+    "rootId": "til_org_010d76_c7ed89155c3940df922726c3ab8a2e5b",
+    "quietShutdownMs": 60025,
+    "doneStopMs": 182,
+    "rootStopMs": 226,
+    "stopCopyAliveMs": 159544,
+    "doneCopyAliveBeforeDoneMs": 65761,
+    "doneTaskStoppedFrameMs": 69,
+    "ownStopMs": 226,
+    "agentCopy": {
+      "endStatus": "failed",
+      "runningMs": 99987,
+      "shutdownAfterEndMs": 60089
+    },
+    "teamCopy": {
+      "endStatus": "completed",
+      "members": [
+        "til_worker_010d76_486f212c71ae4625ac06071c2b5354a4",
+        "til_worker_010d76_7b351f1464634e7e898ff8c4ab636a8d"
+      ],
+      "runningMs": 100021,
+      "shutdownAfterEndMs": 60067
+    },
+    "wakeRelaunch": [
+      "--conversation",
+      "d61a91f6-aac2-4359-b539-bac4acc9e2a4"
+    ]
+  },
+  "agent": {
+    "rootId": "til_manager_010d76_ac95e445c43243298914d92e7fcd0a8e",
+    "quietShutdownMs": 60024,
+    "doneStopMs": 297,
+    "rootStopMs": 97,
+    "stopCopyAliveMs": 159178,
+    "doneCopyAliveBeforeDoneMs": 65768,
+    "doneTaskStoppedFrameMs": 106,
+    "ownStopMs": 97,
+    "agentCopy": {
+      "endStatus": "failed",
+      "runningMs": 99979,
+      "shutdownAfterEndMs": 60072
+    },
+    "teamCopy": {
+      "endStatus": "completed",
+      "members": [
+        "til_worker_010d76_84fe1fbd3516470bafa908bceaee9d27",
+        "til_worker_010d76_62fff092570540b48cf44429a6b9610a"
+      ],
+      "runningMs": 99996,
+      "shutdownAfterEndMs": 60070
+    },
+    "wakeRelaunch": [
+      "--conversation",
+      "83f31e51-fe4a-49a3-835f-754738aff598"
+    ]
+  },
+  "team": {
+    "rootId": "til_team_010d76_299db1122a38478eaf14938388365cc7",
+    "quietShutdownMs": 60027,
+    "doneStopMs": 230,
+    "rootStopMs": 144,
+    "stopCopyAliveMs": 159148,
+    "doneCopyAliveBeforeDoneMs": 65780,
+    "doneTaskStoppedFrameMs": 66,
+    "ownStopMs": 144,
+    "agentCopy": {
+      "endStatus": "failed",
+      "runningMs": 99977,
+      "shutdownAfterEndMs": 60077
+    },
+    "teamCopy": {
+      "endStatus": "completed",
+      "members": [
+        "til_worker_010d76_d4ebbbf743184c809aa7286774c2f133",
+        "til_worker_010d76_8e2702bec4f54d8d90415e5b049f205a"
+      ],
+      "runningMs": 100004,
+      "shutdownAfterEndMs": 60074
+    },
+    "wakeRelaunch": [
+      "--conversation",
+      "6b22ddb9-29f0-4fbc-857f-5bf2e3aba02e"
+    ]
+  },
+  "processTimes": {
+    "til_manager_010d76_ac95e445c43243298914d92e7fcd0a8e": {
+      "firstSeen": 1796376507276,
+      "lastSeen": 1796376665347
+    },
+    "til_manager_010d76_5bf69b77dbdf43f1b93c524c248c956c": {
+      "firstSeen": 1796376507276,
+      "lastSeen": 1796376665347
+    },
+    "til_manager_010d76_82e9b1c1af5a4d15b7c046ce2b755823": {
+      "firstSeen": 1796376507276,
+      "lastSeen": 1796376665347
+    },
+    "til_worker_010d76_fb10bce2f2c74c64b6c8b313b7985a3c": {
+      "firstSeen": 1796376507276,
+      "lastSeen": 1796376665347
+    },
+    "til_worker_010d76_93e089ad5de147c28192646c680f38ac": {
+      "firstSeen": 1796376507276,
+      "lastSeen": 1796376665347
+    },
+    "til_worker_010d76_069c3066430b41de84d0108e55e5ae20": {
+      "firstSeen": 1796376507276,
+      "lastSeen": 1796376665347
+    },
+    "til_worker_010d76_486f212c71ae4625ac06071c2b5354a4": {
+      "firstSeen": 1796376507276,
+      "lastSeen": 1796376665347
+    },
+    "til_worker_010d76_d4ebbbf743184c809aa7286774c2f133": {
+      "firstSeen": 1796376507276,
+      "lastSeen": 1796376665347
+    },
+    "til_worker_010d76_84fe1fbd3516470bafa908bceaee9d27": {
+      "firstSeen": 1796376507276,
+      "lastSeen": 1796376665347
+    },
+    "til_worker_010d76_83a11be0968043658b3c9dda23d38ad0": {
+      "firstSeen": 1796376507276,
+      "lastSeen": 1796376631337
+    },
+    "til_worker_010d76_d6ba921031044dac9933fa2064426bb0": {
+      "firstSeen": 1796376507276,
+      "lastSeen": 1796376571302
+    },
+    "til_worker_010d76_64a4c420d4754cf98ca76151e79c5791": {
+      "firstSeen": 1796376507276,
+      "lastSeen": 1796376633337
+    },
+    "til_worker_010d76_4264301bd1864fa5b139226ed2b9740b": {
+      "firstSeen": 1796376507276,
+      "lastSeen": 1796376633337
+    },
+    "til_worker_010d76_a79ce64fde874f6d85ee43dd9e1d433b": {
+      "firstSeen": 1796376507276,
+      "lastSeen": 1796376671350
+    },
+    "til_worker_010d76_a84dc62453e44c94b026a0461ef51147": {
+      "firstSeen": 1796376507276,
+      "lastSeen": 1796376571302
+    },
+    "til_worker_010d76_67aeaafc7d614de292c45cfd5adf98aa": {
+      "firstSeen": 1796376509277,
+      "lastSeen": 1796376571302
+    },
+    "til_worker_010d76_26f391c9f09e4686aa3df70fb696db6f": {
+      "firstSeen": 1796376509277,
+      "lastSeen": 1796376671350
+    },
+    "til_worker_010d76_f44b7955fd3f480192d8fae0468cf553": {
+      "firstSeen": 1796376509277,
+      "lastSeen": 1796376671350
+    }
+  },
+  "cleanup": {
+    "dataRemoved": true,
+    "homeRemoved": true,
+    "serverClosed": true,
+    "remainingRoots": 0,
+    "errors": []
+  }
+}

@@ -40,7 +40,7 @@ import {
   TaskDelegationError,
   type TaskDelegationContext,
 } from "../../agent-collaboration/execution/task/task-delegation-command.js";
-import type { TaskExecutionIdleTimers } from "../../agent-collaboration/execution/task/task-execution-idle-shutdown-schedule.js";
+import type { IdleShutdownFireOutcome, TaskExecutionIdleTimers } from "../../agent-collaboration/execution/task/task-execution-idle-shutdown-schedule.js";
 import { OTHER_RUN_LOG, OWN_RUN_LOG } from "../../run-history/store/message-log-owners.js";
 import { peerRunLinksOf } from "../../agent-collaboration/execution/remote/peer-run-link.js";
 import { RemoteRunLinks, type RemoteInboundMessage, type RemoteInboundWorkPacket } from "../../agent-collaboration/execution/remote/remote-run-links.js";
@@ -434,16 +434,19 @@ export class RootTeamRun {
    * DS-7 (every delegated Team, DS-004's peer-started one too): ends quietly, in the gate, when its own all-or-nothing
    * quiescent preparation succeeds, as base's delegated task Team (`tryShutDownRootTaskTeamIfQuiet`): a member starting or
    * running is not quiet; a member whose start failed (`error`) is, as for an agent run (CR-461-061, F-43, DTL-005). It
-   * never interrupts a member, and it ends as a Stop ends (the package is kept).
+   * never interrupts a member, and it ends as a Stop ends (the package is kept). Its answer drives the idle schedule
+   * (autobyteus-725 C1): `not_applicable` when the Team is already stopping or closed, `not_quiet` when a member is not,
+   * `shut_down` when the stop was accepted, `failed` when it was not.
    */
-  async shutDownIfQuiet(): Promise<boolean> {
-    if (this.termination || !this.isAdmitting()) return false;
+  async shutDownIfQuiet(): Promise<IdleShutdownFireOutcome> {
+    if (this.termination || !this.isAdmitting()) return "not_applicable";
     const quiet = await this.materializationGate.run(async () => {
       const prepared = await this.options.rootRun.tryPrepareTerminationIfQuiescent();
       if (prepared) this.lifecycle = "terminating";
       return prepared;
     });
-    return quiet ? (await this.terminate(quiet)).accepted : false;
+    if (!quiet) return "not_quiet";
+    return (await this.terminate(quiet)).accepted ? "shut_down" : "failed";
   }
 
   terminate(quiet: PreparedLocalExecutionTermination | null = null): Promise<AgentOperationResult> {

@@ -1,0 +1,7 @@
+# Implementation revision record: autobyteus-725 C1
+
+| ID | Date | Basis | What changed | Evidence |
+| --- | --- | --- | --- | --- |
+| IR-001 | 2026-12-04 | Design spec (ARCH-REV-001 Pass), SR-010 build approval | Phase C-2 built: the one idle policy in `task-execution-idle-shutdown-schedule.ts` (`start`, `observeStatus`, `observeTaskEnded`, `dispose`; fire outcomes; `not_quiet` re-arms only when no signal came during the fire). Both owners map their events. `RootTeamRun.shutDownIfQuiet` returns the outcome. The agent owner's `runInGate` is generic. Vocabulary is "delegated run" / "delegated Team run". Round C's four `it.fails` are now `it`, plus new rule cases. | `evidence/unit/IMP-C1-01` … `IMP-C1-04`, `evidence/e2e/IMP-C1-05` |
+| IR-002 | 2026-12-04 | Live validation | 701's Claude gate passed. AGY run 1 failed on a follow-up turn AGY never completed; this is not caused by C1 (see the handoff). The AGY rerun passed. 702's mixed suite passed. In approval-and-team, UC-002 passed and UC-003 failed on the removed query: FU-C1-001, urgent, sent to the Solution Designer. | `evidence/live/IMP-C1-06` … `IMP-C1-11` |
+| IR-003 | 2026-12-04 | DEC-C9 / SR-011 (FU-C1-001 → option a) | UC-003 now reads the coordinator's conversation with 688's pattern (`agentRunHistoryPage` with `root`, plus `historyEntriesOfFrames`). Test-only; assertions unchanged. FU-C1-001 corrected: the two message-sender files already use the alias, so nothing goes to D8. UC-003 rerun live (Claude). | `evidence/live/IMP-C1-12` |

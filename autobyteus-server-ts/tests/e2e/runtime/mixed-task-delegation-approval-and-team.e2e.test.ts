@@ -2,6 +2,7 @@ import "reflect-metadata";
 import { randomUUID } from "node:crypto";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { requireLiveCapability } from "../../../../test-support/test-vault/live-server-vault.js";
+import { historyEntriesOfFrames } from "../../helpers/history-entries.js";
 import { segment } from "../helpers/collaboration-root-harness.js";
 import { openAgentStream, startDelegatedCopy, type DelegatedCopy, type LiveStatus } from "../helpers/delegated-copy-live-gate.js";
 import { delegatedRunsTree } from "../helpers/run-tree-delegated.js";
@@ -181,9 +182,9 @@ const HOLD_BEYOND_GRACE_MS = 15_000;
         + "Then reply with the single word DONE." }));
       // The coordinator wakes and receives it: its own stored conversation holds the grandchild's message (only that message
       // carries the token). Its relay to the delegator, which the message asks for, is recorded, not required (model compliance).
-      const coordinatorConversation = async () => JSON.stringify((await server.graphql<Record<string, any>>(
-        "query($t:String!,$a:String!){getTeamMemberRunProjection(teamRunId:$t,agentRunId:$a){conversation}}",
-        { t: live.copyTeamRunId, a: coordinator })).getTeamMemberRunProjection?.conversation ?? null);
+      const coordinatorConversation = async () => JSON.stringify(historyEntriesOfFrames((await server.graphql<Record<string, any>>(
+        `query($t:String!,$a:String!){getTeamMemberRunProjection: agentRunHistoryPage(agentRunId: $a, root: { kind: "agent_team", runId: $t }) { conversation: frames }}`,
+        { t: live.copyTeamRunId, a: coordinator })).getTeamMemberRunProjection?.conversation ?? []));
       let lastRead = 0;
       const receivedAt = await live.until(async () => {
         if (Date.now() - lastRead < 1_000) return undefined;

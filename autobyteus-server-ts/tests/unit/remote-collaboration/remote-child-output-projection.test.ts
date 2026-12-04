@@ -11,7 +11,7 @@ import { createCollaborationMemberExecutionIdentity, createTeamRootExecutionIden
 describe("a peer run in a delegator's view", () => {
   it("the Team root's idle shutdown follows its own agents' status (a peer run's frames never reach the root: SR-066)", () => {
     const timers = { setTimeout: vi.fn(() => "timer"), clearTimeout: vi.fn() };
-    const idle = new DelegatedTeamIdleShutdown({ teamRunId: "team-run", shutDownIfQuiet: async () => false, gracePeriodMs: () => 1000, timers });
+    const idle = new DelegatedTeamIdleShutdown({ teamRunId: "team-run", shutDownIfQuiet: async () => "not_quiet" as const, gracePeriodMs: () => 1000, timers });
     expect(timers.setTimeout).toHaveBeenCalledTimes(1);
     const local: TeamRunEvent = { eventSourceType: TeamRunEventSourceType.AGENT,
       execution: createCollaborationMemberExecutionIdentity({ root: createTeamRootExecutionIdentity("team-run"), memberAddress: "/lead" as never, agentRunId: "lead" }),
