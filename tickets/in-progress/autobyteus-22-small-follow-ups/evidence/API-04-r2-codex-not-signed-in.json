@@ -1,0 +1,165 @@
+{
+  "case": "API-04",
+  "codexVersion": "codex-cli 0.173.0",
+  "model": "gpt-6.1-terra",
+  "runId": "codex_not_signed_in_074c44e6_b527_48f7_8b6f_6502_224fa4fb180a48e1beb5661b012f2dea",
+  "turns": [
+    {
+      "content": "Say hi.",
+      "elapsedMs": 417,
+      "error": {
+        "code": "RUNTIME_NOT_SIGNED_IN",
+        "message": "Codex App Server isn't signed in on the node this agent runs on. Sign in to Codex App Server in Settings → Agent Runtimes for that node.",
+        "details": "unexpected status 401 Unauthorized: Missing bearer or basic authentication in header, url: wss://api.openai.com/v1/responses, cf-ray: a645cbe90fa0e532-TXL",
+        "error_scope": "turn",
+        "error_effect": "terminal",
+        "turn_id": "01a23de4-ac3e-7863-8730-e753e482c1f8",
+        "occurred_at": "2026-12-03T21:52:06.598Z"
+      },
+      "errors": [
+        {
+          "at": 425,
+          "code": "RUNTIME_NOT_SIGNED_IN",
+          "message": "Codex App Server isn't signed in on the node this agent runs on. Sign in to Codex App Server in Settings → Agent Runtimes for that node."
+        }
+      ],
+      "frames": [
+        {
+          "at": 16,
+          "type": "AGENT_STREAM_SNAPSHOT"
+        },
+        {
+          "at": 28,
+          "type": "AGENT_STATUS",
+          "status": "initializing"
+        },
+        {
+          "at": 28,
+          "type": "AGENT_INPUT_STATE"
+        },
+        {
+          "at": 28,
+          "type": "AGENT_COMMAND_ACK",
+          "status": {
+            "status": "initializing",
+            "background_tasks_running": 0,
+            "recoverableBlock": null,
+            "agent_id": "codex_not_signed_in_074c44e6_b527_48f7_8b6f_6502_224fa4fb180a48e1beb5661b012f2dea"
+          }
+        },
+        {
+          "at": 28,
+          "type": "SYSTEM_INSTRUCTIONS_SUPPLIED"
+        },
+        {
+          "at": 36,
+          "type": "AGENT_INPUT_STATE"
+        },
+        {
+          "at": 36,
+          "type": "AGENT_STATUS",
+          "status": "running"
+        },
+        {
+          "at": 44,
+          "type": "TURN_STARTED"
+        },
+        {
+          "at": 425,
+          "type": "ERROR",
+          "code": "RUNTIME_NOT_SIGNED_IN",
+          "message": "Codex App Server isn't signed in on the node this agent runs on. Sign in to Codex App Server in Settings → Agent Runtimes for that node."
+        },
+        {
+          "at": 425,
+          "type": "AGENT_STATUS",
+          "status": "error"
+        },
+        {
+          "at": 425,
+          "type": "AGENT_INPUT_STATE"
+        },
+        {
+          "at": 425,
+          "type": "AGENT_STATUS",
+          "status": "idle"
+        }
+      ]
+    },
+    {
+      "content": "Say hi again.",
+      "elapsedMs": 491,
+      "error": {
+        "code": "RUNTIME_NOT_SIGNED_IN",
+        "message": "Codex App Server isn't signed in on the node this agent runs on. Sign in to Codex App Server in Settings → Agent Runtimes for that node.",
+        "details": "unexpected status 401 Unauthorized: Missing bearer or basic authentication in header, url: wss://api.openai.com/v1/responses, cf-ray: a645cc890c06d9e9-TXL",
+        "error_scope": "turn",
+        "error_effect": "terminal",
+        "turn_id": "01a23de5-0fdd-7f50-bab6-1627dbfd7731",
+        "occurred_at": "2026-12-03T21:52:32.189Z"
+      },
+      "errors": [
+        {
+          "at": 26017,
+          "code": "RUNTIME_NOT_SIGNED_IN",
+          "message": "Codex App Server isn't signed in on the node this agent runs on. Sign in to Codex App Server in Settings → Agent Runtimes for that node."
+        }
+      ],
+      "frames": [
+        {
+          "at": 25530,
+          "type": "AGENT_STATUS",
+          "status": "initializing"
+        },
+        {
+          "at": 25530,
+          "type": "AGENT_INPUT_STATE"
+        },
+        {
+          "at": 25530,
+          "type": "AGENT_COMMAND_ACK",
+          "status": {
+            "status": "initializing",
+            "background_tasks_running": 0,
+            "recoverableBlock": null,
+            "agent_id": "codex_not_signed_in_074c44e6_b527_48f7_8b6f_6502_224fa4fb180a48e1beb5661b012f2dea"
+          }
+        },
+        {
+          "at": 25540,
+          "type": "AGENT_INPUT_STATE"
+        },
+        {
+          "at": 25540,
+          "type": "AGENT_STATUS",
+          "status": "running"
+        },
+        {
+          "at": 25543,
+          "type": "TURN_STARTED"
+        },
+        {
+          "at": 26017,
+          "type": "ERROR",
+          "code": "RUNTIME_NOT_SIGNED_IN",
+          "message": "Codex App Server isn't signed in on the node this agent runs on. Sign in to Codex App Server in Settings → Agent Runtimes for that node."
+        },
+        {
+          "at": 26017,
+          "type": "AGENT_STATUS",
+          "status": "error"
+        },
+        {
+          "at": 26017,
+          "type": "AGENT_INPUT_STATE"
+        },
+        {
+          "at": 26017,
+          "type": "AGENT_STATUS",
+          "status": "idle"
+        }
+      ]
+    }
+  ],
+  "result": "Pass"
+}

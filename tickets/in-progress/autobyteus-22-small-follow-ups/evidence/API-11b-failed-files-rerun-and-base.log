@@ -1,0 +1,44 @@
+# API-11b: the failed files rerun alone on e59cd3e6b5 (env -i), 2026-12-04T01:07:51+01:00
+== tests/e2e/llm-management/custom-provider-model-metadata-graphql.e2e.test.ts
+ FAIL  tests/e2e/llm-management/custom-provider-model-metadata-graphql.e2e.test.ts > custom provider metadata GraphQL E2E
+Error: Hook timed out in 10000ms.
+ Test Files  1 failed (1)
+      Tests  3 skipped (3)
+== tests/e2e/llm-management/gemini-3-8-catalog-http.e2e.test.ts
+ FAIL  tests/e2e/llm-management/gemini-3-8-catalog-http.e2e.test.ts > Gemini 3.8 built-server catalog HTTP E2E
+Error: Hook timed out in 10000ms.
+ Test Files  1 failed (1)
+      Tests  1 skipped (1)
+== tests/e2e/llm-management/model-metadata-provenance-graphql.e2e.test.ts
+ FAIL  tests/e2e/llm-management/model-metadata-provenance-graphql.e2e.test.ts > local Gemini model metadata GraphQL E2E
+Error: Hook timed out in 10000ms.
+ Test Files  1 failed (1)
+      Tests  3 skipped (3)
+== tests/e2e/integrations/github-private-repository-graphql.e2e.test.ts
+ FAIL  tests/e2e/integrations/github-private-repository-graphql.e2e.test.ts > Private GitHub repositories through GraphQL (in process, faked GitHub) > connects GitHub from the import area, imports and checks a private repository, disconnects, and keeps every token out
+AssertionError: expected 'GitHub repository not found, or it is…' to be 'GitHub repository not found, or it is…' // Object.is equality
+ Test Files  1 failed (1)
+      Tests  1 failed (1)
+== tests/e2e/runtime/available-agent-runtimes-graphql.e2e.test.ts
+[2026-12-03T23:50:02.672Z] [WARN] [sandboxes] The sandbox start sweep did not finish: NodeIdentityNotMigratedError: This node's identity is waiting for its data migration.
+{"level":30,"time":1796341806473,"pid":1077232,"hostname":"ryan-ai-linux","reqId":"req-2","err":{"type":"GraphQLError","message":"SECRET_VAULT_UNAVAILABLE","stack":"SecretVaultError: SECRET_VAULT_UNAVAILABLE\n    at SecretManagementService.requireReady (/home/ryan-ai/hdd_drive/autobyteus_org/autobyteus-worktrees/autobyteus-22-small-follow-ups/autobyteus-server-ts/src/secret-management/services/secret-management-service.ts:173:13)\n    at SecretManagementService.encrypt (/home/ryan-ai/hdd_drive/autobyteus_org/autobyteus-worktrees/autobyteus-22-small-follow-ups/autobyteus-server-ts/src/secret-management/services/secret-management-service.ts:155:10)\n    at SecretManagementService.saveForConsumer (/home/ryan-ai/hdd_drive/autobyteus_org/autobyteus-worktrees/autobyteus-22-small-follow-ups/autobyteus-server-ts/src/secret-management/services/secret-management-service.ts:72:25)\n    at LlmProviderService.setProviderApiKey (/home/ryan-ai/hdd_drive/autobyteus_org/autobyteus-worktrees/autobyteus-22-small-follow-ups/autobyteus-server-ts/src/llm-management/llm-providers/services/llm-provider-service.ts:207:52)\n    at LlmProviderResolver.saveProviderApiKey (/home/ryan-ai/hdd_drive/autobyteus_org/autobyteus-worktrees/autobyteus-22-small-follow-ups/autobyteus-server-ts/src/api/graphql/types/llm-provider.ts:229:63)\n    at file:///home/ryan-ai/hdd_drive/autobyteus_org/autobyteus-worktrees/autobyteus-22-small-follow-ups/node_modules/.pnpm/type-graphql@2.0.0-rc.4_graphql-scalars@1.25.0_graphql@16.12.0__graphql@16.12.0/node_modules/type-graphql/build/esm/resolvers/create.js:26:98\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at Object.fastifyGraphQl [as graphql] (/home/ryan-ai/hdd_drive/autobyteus_org/autobyteus-worktrees/autobyteus-22-small-follow-ups/node_modules/.pnpm/mercurius@16.12.1_graphql@16.12.0/node_modules/mercurius/index.js:713:23)","path":["saveProviderApiKey"],"locations":[{"line":1,"column":34}],"extensions":{}},"msg":"SECRET_VAULT_UNAVAILABLE"}
+{"level":30,"time":1796341884274,"pid":1077232,"hostname":"ryan-ai-linux","reqId":"req-17","err":{"type":"GraphQLError","message":"SECRET_VAULT_UNAVAILABLE","stack":"SecretVaultError: SECRET_VAULT_UNAVAILABLE\n    at SecretManagementService.requireReady (/home/ryan-ai/hdd_drive/autobyteus_org/autobyteus-worktrees/autobyteus-22-small-follow-ups/autobyteus-server-ts/src/secret-management/services/secret-management-service.ts:173:13)\n    at SecretManagementService.encrypt (/home/ryan-ai/hdd_drive/autobyteus_org/autobyteus-worktrees/autobyteus-22-small-follow-ups/autobyteus-server-ts/src/secret-management/services/secret-management-service.ts:155:10)\n    at SecretManagementService.saveForConsumer (/home/ryan-ai/hdd_drive/autobyteus_org/autobyteus-worktrees/autobyteus-22-small-follow-ups/autobyteus-server-ts/src/secret-management/services/secret-management-service.ts:72:25)\n    at LlmProviderService.createCustomProvider (/home/ryan-ai/hdd_drive/autobyteus_org/autobyteus-worktrees/autobyteus-22-small-follow-ups/autobyteus-server-ts/src/llm-management/llm-providers/services/llm-provider-service.ts:156:54)\n    at LlmProviderResolver.createCustomProvider (/home/ryan-ai/hdd_drive/autobyteus_org/autobyteus-worktrees/autobyteus-22-small-follow-ups/autobyteus-server-ts/src/api/graphql/types/llm-provider.ts:254:33)\n    at Object.fastifyGraphQl [as graphql] (/home/ryan-ai/hdd_drive/autobyteus_org/autobyteus-worktrees/autobyteus-22-small-follow-ups/node_modules/.pnpm/mercurius@16.12.1_graphql@16.12.0/node_modules/mercurius/index.js:713:23)","path":["createCustomProvider"],"locations":[{"line":1,"column":47}],"extensions":{}},"msg":"SECRET_VAULT_UNAVAILABLE"}
+ FAIL  tests/e2e/runtime/available-agent-runtimes-graphql.e2e.test.ts > list_available_agent_runtimes / availableAgentRuntimes e2e (real studio server, scripted runtime CLIs) > AAR-01 lists the four runtimes and AutoByteus' keyed providers, each with models and live limits, read with 0 tokens (AC-001, AC-003…AC-007, AC-009)
+Error: [{"message":"SECRET_VAULT_UNAVAILABLE","locations":[{"line":1,"column":34}],"path":["saveProviderApiKey"]}]
+ FAIL  tests/e2e/runtime/available-agent-runtimes-graphql.e2e.test.ts > list_available_agent_runtimes / availableAgentRuntimes e2e (real studio server, scripted runtime CLIs) > AAR-06 discovered providers are asked on every read: LM Studio answering is listed, not answering is left out; a keyed custom endpoint not answering is listed with its models unknown (AC-007, REQ-002, REQ-007)
+
+# gemini-3-8-catalog-http with --hookTimeout=120000: passed, the built server's start took ~65 s (beforeAll), load ~1: see the API-11 notes
+
+# API-11c: the two vault files on the base 162e9680ea (own worktree, frozen install, prisma generate, server build), env -i
+== base 162e9680ea: tests/e2e/integrations/github-private-repository-graphql.e2e.test.ts
+ FAIL  tests/e2e/integrations/github-private-repository-graphql.e2e.test.ts > Private GitHub repositories through GraphQL (in process, faked GitHub) > connects GitHub from the import area, imports and checks a private repository, disconnects, and keeps every token out
+Received: "GitHub repository not found, or it is private: https://github.com/acme/private-pack-627. This node's secret vault is unavailable, so its GitHub token can't be used."
+ Test Files  1 failed (1)
+      Tests  1 failed (1)
+== base 162e9680ea: tests/e2e/runtime/available-agent-runtimes-graphql.e2e.test.ts
+ FAIL  tests/e2e/runtime/available-agent-runtimes-graphql.e2e.test.ts > list_available_agent_runtimes / availableAgentRuntimes e2e (real studio server, scripted runtime CLIs) > AAR-01 lists the four runtimes and AutoByteus' keyed providers, each with models and live limits, read with 0 tokens (AC-001, AC-003…AC-007, AC-009)
+Error: [{"message":"SECRET_VAULT_UNAVAILABLE","locations":[{"line":1,"column":34}],"path":["saveProviderApiKey"]}]
+ FAIL  tests/e2e/runtime/available-agent-runtimes-graphql.e2e.test.ts > list_available_agent_runtimes / availableAgentRuntimes e2e (real studio server, scripted runtime CLIs) > AAR-06 discovered providers are asked on every read: LM Studio answering is listed, not answering is left out; a keyed custom endpoint not answering is listed with its models unknown (AC-007, REQ-002, REQ-007)
+Error: [{"message":"SECRET_VAULT_UNAVAILABLE","locations":[{"line":1,"column":47}],"path":["createCustomProvider"]}]
+ Test Files  1 failed (1)
+      Tests  2 failed | 4 passed (6)

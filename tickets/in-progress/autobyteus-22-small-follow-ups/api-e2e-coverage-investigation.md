@@ -18,11 +18,35 @@ The plan. Results, confidence and the broader-validation decision are in `api-e2
 - Delivery Revision Record: N/A (first API/E2E entry)
 - API/E2E Revision Record: `…/api-e2e-revision-record.md` (written with the first result)
 - Current API/E2E Revision ID: `API-REV-001`
-- Current Investigation Round: 1
-- Trigger: code review pass from `/code_reviewer` (run `code_reviewer_e4fc51a69b054f968f01db47ff6e2170`), 2026-12-03
-- Prior Investigation Reviewed: N/A
-- Latest Authoritative Investigation: this file, round 1
+- Current Investigation Round: 2
+- Trigger: round 1 code review pass CRR-001; round 2 implementation review pass CRR-003 (9.5/10) of IR-002 (SR-004, CR-001 resolved) from `/code_reviewer`, 2026-12-03
+- Prior Investigation Reviewed: round 1 (this file) and `api-e2e-execution-coverage-report.md` round 1 (Fail on API-07b)
+- Latest Authoritative Investigation: this file, round 2
 - Validated commit: branch `fix/autobyteus-22-small-follow-ups` at `4caada6c88` = `ce22b7819e` (product code identical to `9139303080`; later commits are ticket documents only) + this round's three test files. Planned at `e400c9d69a`. Implementation diff base: `162e9680ea` (CRR-001 CAND-06), not `ba27a95bfb`.
+
+## Round 2 Plan (IR-002 / SR-004)
+
+- Validated commit: `e59cd3e6b5` (code; docs in `69dd211d42`). No base merge since round 1 (`git log --merges 4caada6c88..HEAD` empty). Code changed since round 1 (`git diff --name-only 4caada6c88 e59cd3e6b5 -- . ':!tickets'`): 7 server source files (`runtime-not-signed-in-error.ts`, `launch-usability-check.ts`, `runtime-availability-service.ts`, the four backends' text call sites), server tests, `docs/modules/agent_execution.md`. No web, watcher, build-input, launcher or settings file.
+- Basis changes: REQ-B1 (launch-check refusals say signed out in the same terms, DEC-010), AC-B6 (adds `delegate_task` to an agent on another node and on the same node), DEC-011 (glossary names: Codex App Server, Claude Agent SDK, Grok Build, Antigravity CLI). Launch-check detail: "<Name> isn't signed in on the node the agent would run on (sign in to <Name> in Settings → Agent Runtimes for that node)."
+
+| Case | Round 2 decision | Why |
+| --- | --- | --- |
+| API-01 | Reused for web, watcher, E (IMP-07..IMP-11, IMP-C1); server rows superseded by IMP-12..IMP-15 (`e59cd3e6b5`, Reused) | SR-004 changes no web or watcher file |
+| API-02 | Rerun | test file and the Grok text changed (names) |
+| API-03 | Reused (round 1) | settings code and test unchanged |
+| API-04 | Rerun | Codex text and test file changed (names) |
+| API-05, API-06 | Rerun in the same probe as API-07 | every text changed (names); the probe runs them together |
+| API-07 | Rerun: 07a, 07b (peer), **07c new: same-node delegation to a signed-out Antigravity agent** | the fix; AC-B6 now names the same-node form |
+| API-08, API-09, API-10, API-13, API-16 | Reused (round 1) | no launcher, web, desktop, build-input or settings change |
+| API-11, API-12 | Run (owed) | whole suites once per ticket, on this commit |
+| API-14 | Reused: server = IMP-13 (`e59cd3e6b5`); web = round 1 (no web change) | — |
+| API-15 | Reused (round 1) with API-04 for the new text | the web renders the run ERROR's message unchanged; the text at the WebSocket boundary is API-04's |
+| API-17 (new) | Run: live Claude with no login (`RUN_CLAUDE_E2E=1 … claude-agent-auth-marker-reply.e2e.test.ts -t "without credentials"`) | IMP-03's test now expects "Claude Agent SDK" and was not rerun live (implementation handoff) |
+| API-18 (new, added during the round) | Run: the two gated delegation suites (`RUN_AGY_FAILURE_E2E=1`): `model-routing-delegation` and `remote-delegation-two-server` | they exercise delegation admission and Model Routing over real HTTP/WS/GraphQL with several server processes; SR-004 changes that admission; they need the real `claude` on PATH, signed out in the disposable HOME |
+
+- API-07c method (temporary probe): on node alpha, `ANTIGRAVITY_CLI_COMMAND` is a small switch script beside the scripted delegator CLI: `agy models` answers from the scripted CLI until a flag file exists in the container, then from the image's **real** agy (signed out); every other call goes to the scripted CLI. The delegator run starts while the flag is absent, the flag is set, then the delegator calls `delegate_task` for alpha's own Antigravity agent. Admission therefore reads the real signed-out agy, as it does for a real delegator on another runtime (Codex, Claude) with a signed-out Antigravity beside it. Emulated part: the delegator's own runtime (no non-agy scripted tool-calling CLI exists).
+- Model Routing's signed-out form (`facts.signedOutRuntimes`): unit-tested (IMP-12, `launch-usability-check.test.ts`); the gated `model-routing-delegation` suite (API-18) runs Model Routing's delegation paths live with the scripted AGY.
+- Evidence decisions (Solution Designer): DEC-012: AC-B6's same-node form is proven by IMP-12 plus the live peer form API-07b; untested scope: the live same-node fallback note in the delegating agent's tool result (no test vault, no local model, no non-agy scripted delegator on this host). DEC-013: API-07c (inherited launch on a signed-out runtime) is outside the ticket's scenarios: an observation, FU-006, not routed.
 
 ## Current Requirement And Design Basis
 
@@ -194,10 +218,13 @@ None.
 | AC-B1 alternate: a signed-in Codex receiving a transient 401 | cannot be produced on demand against the real service without a login and a server-side failure | low: unit-tested with recorded payloads (IMP-02: transient signed-in 401, failed read, `notRequired`) | No | none |
 | AC-D3 | not implemented (DEC-005 `Needs user`) | — | — | next revision |
 | macOS/Windows desktop packaging (fresh start) | needs the runners | low: change is a JSON entry and a test file | No | — |
+| AC-B6 same-node: the live fallback note in the delegating agent's tool result | needs a real non-agy tool-calling delegator (provider key or local model); no test vault on this host | low: resolver and note unit-tested (IMP-12); the peer form proven live (API-07b) | No | Accepted Unverified Risk (DEC-012) |
+| API-12 media cases MSP-89/90/91/92/114; API-11 `node-vocabulary-stored-names-startup` | `ffmpeg` and `sqlite3` not installed on this host | none for this ticket (unrelated code) | No | — |
 
 ## Ambiguities Or Reroute Triggers
 
 - Planning time: none.
+- Execution (round 2): none; every broad-run failure predates the ticket (base comparisons) or comes from the environment.
 - Execution (round 1): API-07b, an execution failure, routed through failure-origin review (`/code_reviewer`). A delegation to an Antigravity agent whose agy is signed out is refused at delegation admission (`CollaboratorLaunchResolver.checkConfigured` → `LaunchUsabilityCheck.runtimeVerdict`) with the capability's fixed diagnostic ("…cannot run there: Not signed in on this node. Run `agy` to sign in, and Model Routing is off…"), before any run starts, so the shared text of AC-B5 never appears. The design (Data Contract §2) walks the delegated form only through activation. Preliminary classification `Design Impact`.
 
 ## Deviations Recorded During Execution
@@ -205,7 +232,8 @@ None.
 - API-07: the same-node Antigravity delegated form was not run live (the only scripted tool-calling delegator is itself an agy CLI sharing the node's `ANTIGRAVITY_CLI_COMMAND`); read from code (`delegator-catalog.ts`, `catalog-delegation.ts`): same admission, same text.
 - API-09: AC-D2a's add at this computer's Tailscale address needs the desktop's node joined to the user's private network (Private Network extension, user account); proven via this computer's LAN address (same kind rule), Tailscale-address form Only The User Can Check.
 - API-13: run in a disposable `ubuntu:22.04` container (host lacks `make`); `GITHUB_REPOSITORY` added as every runner sets it.
-- API-11/API-12: `Next Round` (whole suites once per ticket, on the fixed commit).
+- API-11/API-12: `Next Round` in round 1; run in round 2 on `e59cd3e6b5`.
+- Round 2: API-07c run as an emulated same-node probe (method above); its result is the inherited-launch refusal, an observation (DEC-013, FU-006). API-18 added. Base comparisons on `162e9680ea` in a disposable worktree for every failure in API-11, API-12 and API-18 (FU-007, FU-008, FU-009). CON-007: the shared two-server test file is not changed; the RC-34 diagnosis used a separate copy, deleted, kept only as a diff in evidence.
 - Safety: one `docker image prune -f --filter dangling=true` while rebuilding the runner image (see the report's Cleanup).
 
 ## Investigation Decision
@@ -215,3 +243,4 @@ None.
 - Reroute Required Before Validation Execution: `No`
 - Notes: the ticket is `High` risk, so changed test code goes to code review for proportional test review on a pass.
 - Round 1 outcome (2026-12-03): `Fail` on API-07b (AC-B5, AC-B6); failure-origin review requested from `/code_reviewer`. Next round: rerun API-07 (both forms, plus a same-node delegated form if the fix makes one feasible), API-11, API-12, and whatever the fix touches; reuse the rest by the changed-files rule.
+- Round 2 outcome (2026-12-04): `Pass` at `e59cd3e6b5`. API-07b proves the peer form with the exact glossary text; API-02/04/05/06/17 the renamed texts live; API-18 the delegation suites; API-11 and API-12 pass for this change (failures with causes, base-checked, FU-007..FU-009). No durable test change by API/E2E this round; the three round-1 files go to proportional test-code review (`/code_reviewer`).

@@ -1,0 +1,34 @@
+# round 2 cleanup 2026-12-04T04:21:12+01:00
+-- git worktree list (before)
+6
+/home/ryan-ai/hdd_drive/ab22-api-scratch/base                                                   162e9680ea (detached HEAD)
+-- remove my base worktree (detached at 162e9680ea)
+exit 0
+0
+-- remove scratch
+ls: cannot access '/home/ryan-ai/hdd_drive/ab22-api-scratch': No such file or directory
+ls: cannot access '/tmp/ab22-api': No such file or directory
+-- docker ps -a
+autobyteus-server-1 Up 3 hours
+autobyteus-server-0 Up 3 hours
+-- docker volume ls | ab22
+0
+-- docker network ls | ab22
+0
+-- docker images | ab22
+0
+-- shared two-server test file (CON-007)
+0
+0
+DONE
+
+## Observation: the user's containers were recreated during API-18 (not by this run)
+# checked read-only: docker inspect, docker events, journalctl (dockerd), timers; nothing changed
+autobyteus-server-0 created=started=2026-12-04T00:15:20Z restarts=0; autobyteus-server-1 created=started=2026-12-04T00:15:33Z restarts=0
+dockerd 01:15:15 CET: msg="image pulled" remote="docker.io/autobyteus/autobyteus-server:beta" digest=sha256:12bd3d99... (image built 2026-12-03T06:58:34Z)
+events: 00:15:15Z image pull -> kill/die/destroy/create/start autobyteus-server-0 (same 5 volumes remounted); 00:15:32Z the same for autobyteus-server-1
+docker daemon up since 2026-11-27 06:38 CET; no cron, no system or user timer pulls images
+at that time this run executed only API-18 (started 01:08 CET): in-process servers, no Docker in the test files or their logs;
+this run's last Docker commands were the ab22-api-* probe and its cleanup (ended 23:03 CET)
+conclusion: an update of the Docker nodes by another actor (the app's Docker-node update or a manual update); not caused by this run; recorded in the round result (report Cleanup, API-REV-002) and the handoff
+note: this run's probe (API-05-07-r2-container-probe.mjs) uses the same tag autobyteus/autobyteus-server:beta as the base of its ab22-api-* nodes, with `docker run` of the local image (no pull command); it ended 2026-12-03T22:00:27Z, 2h15m before the pull; its before/after `docker ps -a` show the user's two containers unchanged ("Up 41 hours" / "Up 38 hours")

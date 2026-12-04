@@ -1,0 +1,42 @@
+{
+  "after": [
+    {
+      "type": "AGENT_STATUS",
+      "at": 1796349130764,
+      "payload": "{\"status\":\"idle\",\"background_tasks_running\":0,\"trigger\":null,\"tool_name\":null,\"error_message\":null,\"error_details\":null,\"recoverableBlock\":null}"
+    },
+    {
+      "type": "AGENT_STREAM_SNAPSHOT",
+      "at": 1796349130764,
+      "payload": "{\"stored\":{\"runId\":\"publisher_5cbab53e4ccd4cbf8bbe2d6eb93188a0\",\"conversation\":[{\"kind\":\"system_task_notification\",\"role\":null,\"senderId\":\"system.task_delegation\",\"content\":\"You have a new task from the agent with sender run id \\\"delegator_3defc715c5614ec0a2f195e9b6b3de2c\\\" on node \\\"alpha-node\\\".\\nWhen you finish, or need something you can't get yourself, tell that agent using send_message_to with target_agent_run_id set to that sender run id and node set to \\\"alpha-node\\\".\\n\\nDescription:\\nOrg work. Marker ORG-PACKET.\",\"messageId\":\"5bbac659-cdfb-43f5-a0a7-fbec2d69ad1e\",\"ts\":1796349022.063},{"
+    }
+  ],
+  "before": [
+    "CONNECTED",
+    "AGENT_STATUS",
+    "AGENT_STREAM_SNAPSHOT"
+  ],
+  "beta": "[{\"kind\":\"system_task_notification\",\"role\":null,\"senderId\":\"system.task_delegation\",\"content\":\"You have a new task from the agent with sender run id \\\"delegator_3defc715c5614ec0a2f195e9b6b3de2c\\\" on node \\\"alpha-node\\\".\\nWhen you finish, or need something you can't get yourself, tell that agent using send_message_to with target_agent_run_id set to that sender run id and node set to \\\"alpha-node\\\".\\n\\nDescription:\\nOrg work. Marker ORG-PACKET.\",\"messageId\":\"5bbac659-cdfb-43f5-a0a7-fbec2d69ad1e\",\"ts\":1796349022.063},{\"kind\":\"message\",\"role\":\"assistant\",\"turnId\":\"d417e292-413a-4913-aed7-79aefa1869bd\",\"content\":\"OK\",\"media\":null,\"ts\":1796349022.064},{\"kind\":\"message\",\"role\":\"user\",\"messageId\":\"e2e-fc966d95-dba9-4980-afaa-552937d46ae4\",\"dedupeKey\":\"agent_run_input:e2e:e2e-fc966d95-dba9-4980-afaa-552937d46ae4\",\"content\":\"CALL_TOOL:{\\\"name\\\":\\\"send_message_to\\\",\\\"arguments\\\":{\\\"node\\\":\\\"alpha-node\\\",\\\"target_agent_run_id\\\":\\\"delegator_3defc715c5614ec0a2f195e9b6b3de2c\\\",\\\"content\\\":\\\"REPLY-TO-ORG-LEAD\\\"}}\",\"media\":null,\"ts\":1796349022.261},{\"kind\":\"message\",\"role\":\"assistant\",\"turnId\":\"f0e3682c-0d3e-4d77-9f1a-28037f530127\",\"content\":\"CALLED:{\\\"content\\\":[{\\\"type\\\":\\\"text\\\",\\\"text\\\":\\\"{\\\\\\\"accepted\\\\\\\":true,\\\\\\\"code\\\\\\\":\\\\\\\"DELIVERED\\\\\\\",\\\\\\\"message\\\\\\\":\\\\\\\"Delivered message to delegator_3defc715c5614ec0a2f195e9b6b3de2c on node \\\\\\\\\\\\\\\"alpha-node\\\\\\\\\\\\\\\".\\\\\\\",\\\\\\\"target_agent_run_id\\\\\\\":\\\\\\\"delegator_3defc715c5614ec0a2f195e9b6b3de2c\\\\\\\"}\\\"}],\\\"structuredContent\\\":{\\\"accepted\\\":true,\\\"code\\\":\\\"DELIVERED\\\",\\\"message\\\":\\\"Delivered message to delegator_3defc715c5614ec0a2f195e9b6b3de2c on node \\\\\\\"alpha-node\\\\\\\".\\\",\\\"target_agent_run_id\\\":\\\"delegator_3defc715c5614ec0a2f195e9b6b3de2c\\\"}}\",\"media\":null,\"ts\":1796349022.468},{\"kind\":\"inter_agent_message\",\"role\":\"user\",\"senderAgentRunId\":\"delegator_3defc715c5614ec0a2f195e9b6b3de2c\",\"senderAddress\":null,\"messageId\":\"memberinput_pIJ0JVdBDjCs8eVobL9rbPdFKhAhQqGX\",\"dedupeKey\":\"member_input:agent\\u0000publisher_5cbab53e4ccd4cbf8bbe2d6eb93188a0:publisher_5cbab53e4ccd4cbf8bbe2d6eb93188a0:memberinput_pIJ0JVdBDjCs8eVobL9rbPdFKhAhQqGX\",\"content\":\"You received a message from the agent with sender run id \\\"delegator_3defc715c5614ec0a2f195e9b6b3de2c\\\" on node \\\"alpha-node\\\".\\nmessage:\\nFOLLOWUP-FROM-ORG-LEAD\",\"media\":null,\"ts\":1796349022.629},{\"kind\":\"message\",\"role\":\"assistant\",\"turnId\":\"4754ce10-d0f0-4c91-b296-26278bf472f9\",\"content\":\"OK\",\"media\":null,\"ts\":1796349022.635},{\"kind\":\"message\",\"role\":\"user\",\"messageId\":\"a29180af-e9a9-4e45-b833-a48429e37386\",\"dedupeKey\":\"733936ac-4351-4e47-b6e2-830ad16b7ba3\",\"peerOwnerNode\":\"alpha-node\",\"content\":\"From the owner of node \\\"alpha-node\\\":\\n\\nOwner of alpha here. Marker OWNER-TO-ORG-REMOTE REPLY_FILE:/tmp/remote-collab-two-server-rd24iA/beta/rc34-owner.txt\",\"media\":null,\"ts\":1796349130.75},{\"kind\":\"message\",\"role\":\"assistant\",\"turnId\":\"7b8f58a9-1ead-4d08-9c23-f461d60ebd1b\",\"content\":\"RC34-OWNER-ANSWER\",\"media\":null,\"ts\":1796349130.76}]",
+  "viewAfter": [
+    {
+      "type": "CONNECTED",
+      "payload": "{\"root_subject_kind\":\"agent_org\",\"root_run_id\":\"remote_org_9a9cf2ef1f6e4400b032d294132ba2df\",\"session_id\":\"ec1965e5-a1dd-47d4-829d-3392fe335203\"}"
+    },
+    {
+      "type": "ROOT_EXECUTION_VIEW_SNAPSHOT",
+      "payload": "{\"root_subject_kind\":\"agent_org\",\"root_run_id\":\"remote_org_9a9cf2ef1f6e4400b032d294132ba2df\",\"root_org\":{\"base_change_sequence\":0,\"is_active\":false,\"live_sequence_id\":\"ff90b5bc-0703-4e69-9a3c-c79983bc45fe\",\"last_message_change_sequence\":0,\"execution_tree\":{\"subjectKind\":\"agent_org\",\"createdAt\":\"2026-12-04T01:50:21.160Z\",\"archivedAt\":null,\"applicationBinding\":null,\"handoffs\":[],\"rootOrg\":{\"address\""
+    },
+    {
+      "type": "RUN_TREE_SNAPSHOT",
+      "payload": "{\"root_subject_kind\":\"agent_org\",\"root_run_id\":\"remote_org_9a9cf2ef1f6e4400b032d294132ba2df\",\"base_change_sequence\":0,\"rows\":[{\"key\":\"org_agent:remote_org_9a9cf2ef1f6e4400b032d294132ba2df:delegator_3defc715c5614ec0a2f195e9b6b3de2c\",\"parentKey\":null,\"depth\":0,\"kind\":\"org_agent\",\"name\":\"lead\",\"address\":\"/lead\",\"openTarget\":{\"runKind\":\"agent_org\",\"runId\":\"remote_org_9a9cf2ef1f6e4400b032d294132ba2df\","
+    },
+    {
+      "type": "ROOT_LIFECYCLE",
+      "payload": "{\"root_subject_kind\":\"agent_org\",\"root_run_id\":\"remote_org_9a9cf2ef1f6e4400b032d294132ba2df\",\"is_active\":false}"
+    },
+    {
+      "type": "AGENT_COMMAND_ACK",
+      "payload": "{\"root_subject_kind\":\"agent_org\",\"root_run_id\":\"remote_org_9a9cf2ef1f6e4400b032d294132ba2df\",\"command_id\":\"61b1e74a-b514-4279-b949-3bd6bd47ebb0\",\"command_type\":\"SEND_MESSAGE\",\"target_agent_run_id\":\"publisher_5cbab53e4ccd4cbf8bbe2d6eb93188a0\",\"state\":\"accepted\",\"code\":null,\"message\":null}"
+    }
+  ]
+}
