@@ -7,20 +7,21 @@ the worktree; the ticket folder is `tickets/in-progress/application-full-mode-ex
 ## Upstream Artifact Package
 
 - Upstream review applicability and handoff-rule result: Large / High; independent architecture review was selected and
-  passed (ARCH-REV-003 full, ARCH-REV-004…006 narrow). Implementation goes to the Code Reviewer (Large/High rule).
+  passed (ARCH-REV-003 full, ARCH-REV-004…007 narrow). Implementation goes to the Code Reviewer (Large/High rule).
 - Requirements doc: `requirements-doc.md` (SR-002, approved; addendum 2026-12-05)
 - Investigation notes: `investigation-notes.md`
-- Solution revision record: `solution-revision-record.md` (SR-001…SR-008)
-- Design spec (required on every route): `design-spec.md` (SR-003…SR-008)
+- Solution revision record: `solution-revision-record.md` (SR-001…SR-009)
+- Design spec (required on every route): `design-spec.md` (SR-003…SR-009)
 - Supplemental task artifacts: approved UI/UX spec
   `/Users/normy/autobyteus_org/autobyteus-web-design/tickets/done/application-full-mode-exit-732/ui-ux-spec.md`
   (VIS-001…VIS-025; reference implementation `git diff 1b061933 b8408807` in `autobyteus-web-design`);
   `evidence/repro/`, `evidence/data-contract/`, `evidence/mockup/`
 - Design review report: `design-review-report.md`
-- Architecture review revision record: `architecture-review-revision-record.md` (ARCH-REV-001…006)
-- Triggering rework report, revision record, or evidence: N/A (initial implementation). The three Design Impacts this
-  implementation raised during the work (SR-006 devkit `config`, SR-007 single-run stop, SR-008 run lookup lifetime)
-  were resolved upstream and are built.
+- Architecture review revision record: `architecture-review-revision-record.md` (ARCH-REV-001…007)
+- Triggering rework report, revision record, or evidence: `code-review-report.md` and `code-review-revision-record.md`
+  (CRR-001, Fail: CR-001 High, CR-002 Local Fix, CR-003 Low, CR-004); SR-009 in `design-spec.md` and
+  `solution-revision-record.md` (the Solution Designer's decision on CR-001, CR-003, CR-004); ARCH-REV-007 (Pass, with
+  four implementation checks). The three Design Impacts of round 1 (SR-006, SR-007, SR-008) are built.
 
 ## Current Implementation Summary
 
@@ -34,15 +35,21 @@ run list and Workspaces unless "Show application runs" is on; they show in the a
 cannot be deleted while the app is installed. Each app's folder now has a short name (`applications/lead-radar/`) kept in
 record A, moved once by a startup migration; new app runs work in its `workspace/` folder.
 
-- Implementation cycle: `Initial`
+Round 2 (IR-002): Settings now renders in the default layout with the navigation hidden (`hostNavigation: false`), so
+going to Settings and back keeps an entered app's page, its typed text and its scroll (CR-001); unused helpers and texts
+are gone (CR-002); the launch configuration view names the app's default folder (record L), so "Default folder" shows its
+path even while a custom folder is saved (CR-003); record D is now `ended_as` (`DONE`, `STOPPED` or `FAILED`), so a failed
+run that is stopped or ends by itself stays `FAILED` in Agent activity (CR-004).
+
+- Implementation cycle: `Rework` (round 2)
 - Implementation revision record: `implementation-revision-record.md`
-- Current implementation revision ID: `IR-001`
-- Related solution revision IDs: `SR-002` (requirements), `SR-003`…`SR-008` (design)
-- Related architecture-review revision IDs: `ARCH-REV-003`, `ARCH-REV-004`, `ARCH-REV-005`, `ARCH-REV-006`
-- Related code-review revision IDs: `N/A`
+- Current implementation revision ID: `IR-002` (after `IR-001`)
+- Related solution revision IDs: `SR-002` (requirements), `SR-003`…`SR-009` (design)
+- Related architecture-review revision IDs: `ARCH-REV-003`…`ARCH-REV-007`
+- Related code-review revision IDs: `CRR-001`
 - Related API/E2E revision IDs: `N/A`
 - Related delivery revision IDs: `N/A`
-- Triggering finding IDs: `N/A`
+- Triggering finding IDs: `CR-001`, `CR-002`, `CR-003`, `CR-004`
 
 Commits on the branch (oldest first):
 
@@ -60,7 +67,11 @@ Commits on the branch (oldest first):
 | `2d31c6e49b` | — | Whole web suite findings: setting I in the settings catalogs, rem text on the folder tile, an Org spec mock |
 | `fdf22583b6` | — | Framework boundary test counts the new application components |
 | `1db16093f6` | — | Two new specs type-check |
-| `c25c997d15`, `30b21a9307`, last commit | — | Ticket folder, evidence, this handoff, `docs/design-cases.md` (the Solution Designer's edit) |
+| `c25c997d15`, `30b21a9307`, `8b842703bd` | — | Ticket folder, evidence, this handoff, `docs/design-cases.md` (the Solution Designer's edit) |
+| `1e17c3bb37` | — | CRR-001 report and record, SR-009 documents, the designer's `docs/design-cases.md` fix |
+| `890ce40213` | — | Merge of `origin/personal` @ `b441ecbb5c` (see the rerun plan under Checks Run) |
+| `69b27699f2` | IR-002 | CR-001 Settings in the default layout and the layout guard test; CR-002 dead code; CR-003 record L; CR-004 record D `ended_as`; docs |
+| `6788c7920c` and the last commit | IR-002 | ARCH-REV-007 documents, render evidence, this handoff and IR-002 |
 
 ## Routing Classification (Mandatory)
 
@@ -76,22 +87,22 @@ Commits on the branch (oldest first):
 - Selected route (`Direct API/E2E`/`Code Review`/`Solution Designer`): `Code Review`
 - Lightweight implementation self-review completed for the direct route: `Not Applicable`
 - New design impact or escalation trigger: `None` open. Three were raised and resolved during implementation (SR-006,
-  SR-007, SR-008). One design gap is noted under Known Risks (default folder while a custom folder is saved).
+  SR-007, SR-008). The round-1 default-folder gap is closed by record L (SR-009, CR-003).
 
 ## Reviewed Behavior Implementation Trace
 
 | Behavior ID | Approved Change / Preserved Outcome | Implemented Production Path / Key Files | Result / Notes |
 | --- | --- | --- | --- |
 | BEH-001 | Enter shows the app beside the navigation under the bar; Full screen per visit with one floating control | `autobyteus-web/composables/useApplicationEntry.ts` → `stores/applicationHostStore.ts` (kept pages, shown app, `hostShellPresentation 'application_full_screen'`) → `components/applications/fullMode/ApplicationFullModeHost.vue` (in `layouts/default.vue`), `ApplicationFullModeBar.vue`, `ApplicationFullScreenControl.vue`, `ApplicationKeptPage.vue` | Done. Spec `ApplicationFullModeHost.spec.ts`, `applicationHostStore.spec.ts`; render C, F |
-| BEH-002 | Ordinary navigation leaves; "Back to AutoByteus" returns to the screen used before entering | `applicationHostStore` return route; host hides the kept page (`invisible` + `inert`), never unmounts it; a route alone never enters | Done. Render D, F (`exitedNavigation: true`) |
+| BEH-002 | Ordinary navigation leaves; "Back to AutoByteus" returns to the screen used before entering | `applicationHostStore` return route; host hides the kept page (`invisible` + `inert`), never unmounts it; a route alone never enters. IR-002 (CR-001, SR-009): every desktop page renders in `layouts/default.vue`; Settings declares `definePageMeta({ hostNavigation: false })` (`types/pageMeta.d.ts`) and the layout hides its left panel, drawer and strip for it (`hidesNavigation`); `layouts/settings.vue` removed | Done. Render D, F (`exitedNavigation: true`); IR-002: render S (Settings round trip from the left panel and from the strip: same frame, same launch, no reload, typed text and scroll kept), S0 (Settings unchanged at 1440 and 390); guard spec `layouts/__tests__/pageLayouts.spec.ts` |
 | BEH-003 | Leaving sends nothing to the node; the backend keeps running | Nothing on leave; kept page stays attached | Done. Render D (`frameStillAttached`), E (counter 2) |
 | BEH-004 | Running rows, strip dot, chips from the node | Server `application-orchestration/services/running-applications-feed.ts`, `api/websocket/running-applications.ts` (`/ws/applications/running`); web `services/runningApplications/runningApplicationsFeed.ts`, `stores/runningApplicationsStore.ts`, `RunningApplicationRows.vue`, `LeftSidebarStrip.vue`, `ApplicationRunningChip.vue` | Done. Render C/D (`runningRow: true`); strip dot only on the collapsed strip (spec) |
 | BEH-005 | Running row / Enter shows the same page at once | `useApplicationEntry.enterApplication` attaches to the kept page without a new launch | Done. Render E (`sameFrame: true`, counter 2) |
 | BEH-006 | "Reload page" (label) opens a new page for the same backend | `applicationHostStore` new page launch ID; bar menu | Done. Spec "Reload page opens a new page for the same backend" |
 | BEH-007 | Stop ends runs and backend; held stopped | Server `application-orchestration/services/application-run-control-service.ts` (`stop`), `stores/application-stop-marks-store.ts` (record C), REST `POST /rest/applications/:id/backend/stop`; web `ApplicationStopDialog.vue`, `applicationHostStore.stop` | Done. Unit `application-run-control-service.test.ts`; render H (`state: stopped`, `lastFailure: null`) |
 | BEH-008 | Event / tool call / page traffic after Stop refused until Enter | `application-engine/services/application-engine-launcher.ts` (`ensureReady` gate), `application-execution-event-dispatch-service.ts` (holds without counting an attempt), tool lane `closeAsStopped`, `api/rest/application-route-error.ts` (409 `APPLICATION_STOPPED`); Enter = `…/backend/ensure-ready` → `runControl.enter` | Done. Unit tests (IMP-02) |
-| BEH-009 | Simplified application page and Configure; live reads unchanged (DEC-015) | `ApplicationShell.vue`, `ApplicationLaunchSetupPanel.vue`, `setup/ApplicationExecutionResourceSlotEditor.vue` (Default/Custom folder), `ApplicationConfigurationSection.vue` (password-field secrets); removed `ApplicationImmersiveControlPanel.vue`, `utils/application/applicationSetupHeader.ts`, unused texts | Done. Specs; render B, G, K |
-| BEH-011 | App runs hidden by default; Agent activity; read-only run view; no delete | Server `run-history/services/application-run-visibility.ts`, `application-orchestration/services/application-run-owners.ts`, `config/show-application-runs-setting.ts`, `application-agent-activity-service.ts`, GraphQL `applicationAgentActivity`, `application` field on runs and workspace groups; web `ApplicationAgentActivityList.vue`, `ApplicationOwnedRunNotice.vue`, `composables/applications/useApplicationRunOwner.ts`, `stores/applicationRunOwnersStore.ts`, `ExistingRunConfigEditor.vue` (read-only), `AgentEventMonitor.vue` (notice replaces composer), `ApplicationsFeatureToggleCard.vue` (switch) | Done. Integration `application-run-visibility.integration.test.ts`; render G, J |
+| BEH-009 | Simplified application page and Configure; live reads unchanged (DEC-015) | `ApplicationShell.vue`, `ApplicationLaunchSetupPanel.vue`, `setup/ApplicationExecutionResourceSlotEditor.vue` (Default/Custom folder), `ApplicationConfigurationSection.vue` (password-field secrets); removed `ApplicationImmersiveControlPanel.vue`, `utils/application/applicationSetupHeader.ts`, unused texts. IR-002 (CR-003, record L): `ApplicationLaunchConfigurationView.defaultWorkspaceRootPath` (contracts `execution-resources.ts`), set by `ApplicationLaunchConfigurationService` from `resolveWorkspaceRootPath` (`requireStorageLayout(id).workspaceDir`); the panel passes it to the slot editor (`defaultFolder` prop), which hands it to the agent and team editors; the provenance derivation is gone | Done. Specs; render B, G, K; IR-002: server unit "names the app's default folder in every view…", panel spec (custom folder saved, Default folder still the app's) |
+| BEH-011 | App runs hidden by default; Agent activity (IR-002, CR-004: record D `ended_as`, written once by `ApplicationRunBindingTerminalTransitionService` — `FAILED` if the binding was `FAILED` at its end, else `STOPPED` if the caller read working, else `DONE`; `ApplicationAgentActivityService` shows it for an ended binding); read-only run view; no delete | Server `run-history/services/application-run-visibility.ts`, `application-orchestration/services/application-run-owners.ts`, `config/show-application-runs-setting.ts`, `application-agent-activity-service.ts`, GraphQL `applicationAgentActivity`, `application` field on runs and workspace groups; web `ApplicationAgentActivityList.vue`, `ApplicationOwnedRunNotice.vue`, `composables/applications/useApplicationRunOwner.ts`, `stores/applicationRunOwnersStore.ts`, `ExistingRunConfigEditor.vue` (read-only), `AgentEventMonitor.vue` (notice replaces composer), `ApplicationsFeatureToggleCard.vue` (switch) | Done. Integration `application-run-visibility.integration.test.ts`; render G, J |
 | BEH-012 | Short folder (record A); new runs in `workspace/`; one-time rename | `application-storage/stores/application-folder-store.ts`, `utils/application-storage-paths.ts`, `app-data-migrations/migrations/application-short-folders/*`, `create-application-orchestration-services.ts` (`resolveWorkspaceRootPath` → `workspace/`) | Done. Migration fixtures (IMP-01); render B (`…/applications/configuration-probe/workspace`) |
 
 - Changes stayed within the requirements doc's Scope Guardrail: `Yes`. Lead Radar and Proofline are not edited; no
@@ -112,8 +123,14 @@ Commits on the branch (oldest first):
   `composables/applications/*`, `services/runningApplications/runningApplicationsFeed.ts`.
 - Web, changed: `stores/applicationHostStore.ts`, `ApplicationShell.vue`, `ApplicationLaunchSetupPanel.vue`, setup
   editors, run history store and workspace history components, settings card, en and zh-CN texts.
+- IR-002: `autobyteus-web/layouts/default.vue`, `pages/settings.vue`, `types/pageMeta.d.ts` (new),
+  `layouts/settings.vue` and its spec (removed), `layouts/__tests__/pageLayouts.spec.ts` (new); the setup panel, slot
+  editor, team member item and `utils/application/applicationLaunchProfile.ts` (CR-002, CR-003);
+  `autobyteus-application-sdk-contracts/src/execution-resources.ts` and `application-launch-configuration-service.ts`
+  (record L); `application-run-binding-store.ts`, `application-run-binding-terminal-transition-service.ts`,
+  `application-agent-activity-service.ts` (record D).
 - Docs: `GLOSSARY.md`, `autobyteus-web/docs/applications.md`, `workspace_layout.md`,
-  `autobyteus-server-ts/docs/modules/applications.md` (records A–I, K), `application_storage.md`,
+  `autobyteus-server-ts/docs/modules/applications.md` (records A–I, K, L), `application_storage.md`,
   `application_backend_api_gateway.md`, `application_orchestration.md`.
 
 ## Important Assumptions
@@ -130,10 +147,21 @@ Commits on the branch (oldest first):
 
 - Accepted residual (design): after an upgrade, app runs that ended before it are listed in the user's run list until
   startup recovery (`recoverAfterListen`) has rebuilt the run lookup.
-- Design gap, default folder: the slot editor derives the app's default folder from the effective configuration's
-  `APPLICATION_RUNTIME` provenance. While a custom folder is saved, the effective configuration carries the custom path,
-  so the default path is unknown and "Default folder" shows no path until the custom value is cleared. The design names
-  no field that carries the default path separately. Not blocking; a small contract addition if the reviewer wants it.
+- Round-1 default-folder gap: resolved by record L (CR-003). SR-009 names record L as a GraphQL field; the launch
+  configuration view reaches the web over REST (`GET /rest/applications/:id/execution-resource-configurations`) with the
+  shared contract type `ApplicationLaunchConfigurationView`, so record L is a field of that contract type, not a GraphQL
+  field: no codegen change. The contracts package `dist/` is untracked build output (not committed).
+- Migration residual (code review C-08): an app folder that holds only `runtime/` (an app the released startup prepared
+  but nobody entered) has no `db/platform.sqlite`, so the migration cannot name its app; it is skipped with a warning
+  and left in place, and the app gets a new short folder. Nothing is lost (the orphan holds only engine files).
+- Visible dependencies (Principle 16, code review C-05): the studio's application host is bound after construction
+  (`bind` in `buildStudioServer`, before `app.listen`). Until it is bound, "which app owns this run" answers no app;
+  nothing can ask before `listen`. Recorded as a deliberate deviation.
+- `design-spec.md:352` still says "A default 0 is truthful…" about record D's round-1 column; with `ended_as` the
+  default is `'DONE'`. The Solution Designer's file; left for them (ARCH-REV-007 note).
+- Record D for a run that ends by itself while still working: the observer passes its own "working" reading, so such a
+  run is recorded `STOPPED`, as the design's rule says ("else STOPPED when the caller read working"). A failed run is
+  `FAILED` whichever way it ends. `ORPHANED` follows the same rule (DONE unless it was FAILED).
 - Member runs: the server refuses terminate of a member run of an app's team (`RUN_OWNED_BY_APPLICATION`, SR-007). The
   web has no member-level terminate (only the team's), so no web path meets that refusal.
 - Browser errors seen in the render check, both not from this change: a `localStorage` page error raised inside the
@@ -167,7 +195,13 @@ Commits on the branch (oldest first):
 - Dead code in the touched files and modules removed (Core Principle 7): `Yes` — `ApplicationImmersiveControlPanel.vue`,
   `applicationSetupHeader.ts` and its spec, the setup header emit and computed, `inheritedTeamFolder`, the run lookup's
   `removeBindingLookups`/`clearApplication`/`deleteRunId`, the storage-key decode, and the application texts nothing uses any more
-  (en and zh-CN, 166 keys each now).
+  (en and zh-CN, 166 keys each in round 1). IR-002 (CR-002): `describeCurrentSelectionForView`,
+  `formatUpdatedAtForView`, `describeResourceSummaryForView`, `formatProvenance`, `formatOptionalProvenance`,
+  `formatStaleMemberReason`, `runtimeLabel`, `choosableResources`, `hasOverride`; the utils `describeCurrentSelection`
+  and `formatUpdatedAt` (they had no tests); `describeResourceSummary` is no longer exported (its one user is
+  `describeResourceRef` in the same file); the texts `staleMemberAgentChanged`, `staleMemberMissing` and, orphaned by the
+  removed utils, `usingManifestDefault`, `notConfigured`, `notSavedYet`, `lastUpdated` (en and zh-CN, 160 keys each
+  now); `layouts/settings.vue` and its spec.
 - Dead code found elsewhere, added to `follow-ups.md`: None
 - Shared structures remain tight: `Yes`
 - Canonical shared design guidance was reapplied during implementation: `Yes`
@@ -182,13 +216,14 @@ Commits on the branch (oldest first):
 ## Persisted Data Transition Check (When Applicable)
 
 - Approved decision: `Migration Required` (existing app folders and run references into them); `Discard or Rebuild`
-  (run lookup); `Directly Usable — No Migration` (record D column, default 0); `Not Affected` (records C, I, new tables,
+  (run lookup); `Directly Usable — No Migration` (record D column `ended_as`, default `'DONE'`; the round-1
+  `ended_while_working` was never released, so it needs no migration); `Not Affected` (records C, I, new tables,
   `workspace/`).
 - Design-spec decision reference: "Persisted Data / State Transition Decision" and "Migration Plan"
 - Implementation follows the approved decision without an unapproved migration or version-specific runtime fallback:
   `Yes`
-- Direct-use evidence or discard/rebuild result: the binding store adds `ended_while_working` when it opens an older
-  table; `resumeApplication` rebuilds an app's lookup rows from all its binding records in one transaction (unit tests,
+- Direct-use evidence or discard/rebuild result: the binding store adds `ended_as` (with its CHECK) when it opens an
+  older table, and reads `'DONE'` from a table without it, writing nothing (store unit test); `resumeApplication` rebuilds an app's lookup rows from all its binding records in one transaction (unit tests,
   IMP-05).
 - Migration implementation and focused checks: `20261204_application_short_folders` with synthesized fixtures only
   (IMP-01): rename to the local ID with `-2`/`-3` on a clash, references rewritten (run records, history indexes,
@@ -202,6 +237,9 @@ Commits on the branch (oldest first):
   heavy run at a time under the machine-load rule.
 - Probes use temporary test data roots only; the founder's data, nodes and Lead Radar searches were not touched.
 - No provider keys were needed; the test vault was not used.
+- IR-002: the two typechecks (IMP-27, IMP-28) ran while the machine load was 150-180 (macOS media analysis and a VM).
+  They are single processes and not on TESTING.md's list of heavy runs; the build (IMP-29) and the probe (IMP-30) waited
+  until the load was below 20.
 - The SDK `dist/` folders in the worktree are untracked build output and are not committed.
 
 ## Checks Run
@@ -228,8 +266,25 @@ Commits on the branch (oldest first):
 | IMP-18 | `env -i PATH HOME TMPDIR pnpm test:unit --maxWorkers=2` (whole server unit suite: unit, app-data-migrations, architecture, agent-work-journal) | `2d31c6e49b`; the failing file rerun on `fdf22583b6` | same | all server | all server | Pass after fix: 1186 files, 1 failed / 9936 passed; the failure was this change (`application-framework-boundaries` pinned 13 governed Vue files, now 22, no violation), updated in `fdf22583b6` and rerun (pass) | `evidence/IMP-18-server-unit-suite-excerpt.log` | `Tests  1 failed \| 9936 passed \| 9 skipped (9946)`; rerun `Test Files  1 passed (1)` |
 | IMP-19 | `pnpm test:integration:prepare` then `env -i PATH HOME TMPDIR pnpm test:integration --maxWorkers=2` (whole server integration suite) | `2d31c6e49b` | same | integration incl. Brief Studio imported package, standalone server, single-run stop, run visibility | all server | Pass | `evidence/IMP-19-server-integration.log` | `Test Files  98 passed \| 21 skipped (119)`, `Tests  558 passed \| 72 skipped (630)` (skipped: gated live suites) |
 | IMP-20 | `vitest run components/applications/__tests__/ApplicationShell.spec.ts` | `7ba57b7c4d` | same | application page after the 768 header change | BEH-009 | Pass | — | `7 passed (7)` |
+| IMP-21 | Server `vitest run` the binding store, terminal transition, Agent activity unit tests and `application-run-single-stop.integration.test.ts` | `69b27699f2` (run on its working tree before the commit) | same | record D `ended_as`: the four mappings in the transition and in Agent activity; the CHECK; an older table; Stop of a failed run; a failed run ending by itself | BEH-011; CR-004 | Pass (not run red first; the round-1 rule read a stopped failed run as `STOPPED`, which these tests refuse) | — | `Test Files  4 passed (4)`, `Tests  22 passed (22)` |
+| IMP-22 | Server `vitest run tests/unit/application-orchestration tests/unit/application-platform tests/integration/application-orchestration`, then `tests/unit/api/rest tests/unit/api/graphql` | `69b27699f2` | same | orchestration, launch configuration (record L), REST execution-resource routes, GraphQL | BEH-009, BEH-011; CR-003, CR-004 | Pass | — | `36 passed (36)` / `242 passed (242)`; `49 passed (49)` / `284 passed (284)` |
+| IMP-23 | `pnpm -C autobyteus-application-sdk-contracts test` | `69b27699f2` | same | contracts package (record L field) | CR-003 | Pass | — | `# pass 11`, `# fail 0` |
+| IMP-24 | Web `vitest run --maxWorkers=2 components/applications layouts utils/application` | `69b27699f2` | same | setup panel and editors (record L, CR-002 removals), default layout with `hostNavigation`, layout guard `pageLayouts.spec.ts`, drawer spec for a page without navigation | BEH-002, BEH-009; CR-001, CR-002, CR-003 | Pass (the layout specs first failed on mocks without `route.meta`; mocks fixed) | — | `Test Files  19 passed (19)`, `Tests  91 passed (91)` |
+| IMP-25 | Web `vitest run --maxWorkers=2 pages/__tests__ components/layout components/AppLeftPanel` | `69b27699f2` | same | Settings page, left panel, strip | BEH-002; CR-001 | Pass | — | `Test Files  17 passed (17)`, `Tests  166 passed (166)` |
+| IMP-26 | `audit:localization-literals`, `guard:web-boundary`, `guard:localization-boundary` (web) | `69b27699f2` | same | web texts after six keys removed | CR-002 | Pass | — | exit 0; `Passed.` |
+| IMP-27 | `node ./scripts/typecheck.mjs` (server) | `69b27699f2` | same | all server source and tests | all server | Pass | — | `production errors: 0; test-file errors: 924 in 291 files (baseline 924 in 291 files)` |
+| IMP-28 | `env -i PATH HOME TMPDIR pnpm -C autobyteus-web typecheck` | `69b27699f2` | same | web app (`PageMeta` augmentation, contract field), Electron main, cross-package tests | all web | Pass | `evidence/IR-002/web-typecheck.log` | `production errors: 0; test-file errors: 85 in 35 files (baseline 85 in 35 files)`, `[typecheck] PASS` |
+| IMP-29 | `env -i PATH HOME TMPDIR pnpm -C autobyteus-server-ts build` | `6788c7920c` (code as `69b27699f2`) | same | server build used by IMP-30 | — | Pass (started at load 17) | `evidence/IR-002/server-build.log` | `Sanitized built-module/bootstrap smoke passed` |
+| IMP-30 | `node evidence/IMP-15-render-check/render-check-probe.mjs --output-dir=…/run-2 --commit=6788c7920c` (as IMP-15, plus warm-up of every visited route, step S0: Settings at 1440 and 390, and step S: enter, type a note, scroll to 300, go to Settings from the left panel and then from the strip, back with Settings' Back and the running row) | `6788c7920c` (code as `69b27699f2`) | macOS, Chromium | whole entered-app journey and the Settings round trip | BEH-001…BEH-009, BEH-011, BEH-012; CR-001, CR-003; AC-002, AC-003 | Pass with the same 3 browser errors as IMP-15 (not from this change). Red first: the same probe on the old layout (`890ce40213`, web changes stashed) failed at S (`frameStillAttached: false`, host gone on Settings) | `evidence/IMP-15-render-check/run-2/render-check.json`, `S0-settings-1440.png`, `S0-settings-390.png`, `S1-settings-with-app-kept.png`, `S2-back-in-the-app.png`; red run and the "before" Settings screenshots in `evidence/IMP-15-render-check/before-sr009/`; console `run-2.console.log` | `S_settingsRoundTrip.leftPanel` and `.strip`: `onSettings {navigationShown:false, hostPresent:true, hostHidden:true, hostInert:true, frameStillAttached:true}`, `back {sameFrame:true, sameLaunch:true, sameLoad:true, note:"kept across Settings", scrollTop:300, counter:2}`; S0 screenshots raw-pixel identical to `before-sr009/` at both sizes; `B_page.defaultFolder` `…/applications/configuration-probe/workspace` |
 
-- Base merged this round: `No`
+- Base merged this round: `Yes` — `890ce40213` merges `origin/personal` @ `b441ecbb5c` into the branch after
+  `8b842703bd` (the commit IMP-01…IMP-20 ran on, apart from their own listed commits). Rerun plan:
+  - What came in: the Lead Radar ticket's documents; `autobyteus-server-ts/src/node-access/services/network-admission.ts`
+    and its test; `docs/modules/node_access_model.md`, `remote_access.md`; `docs/design-cases.md`.
+  - Where the two sides meet: only `docs/design-cases.md` (documents; merged by hand, no code). The incoming network
+    admission change touches no file of this ticket and none of this ticket's code calls it.
+  - Reran: both typechecks (IMP-27, IMP-28, on `69b27699f2`, which contains the merge). Nothing else is reached; IMP-01…
+    IMP-20 keep their results for the code they exercise, except where IR-002 changed that code (IMP-21…IMP-30).
 - Not run, and why:
   - AC-008 and ASM-001, the isolated Electron instance of this build (enter → use AutoByteus → enter again with a job →
     Stop; hidden-iframe timers in Electron): left to API/E2E; it needs the desktop build and an isolated instance. If
@@ -258,7 +313,12 @@ Commits on the branch (oldest first):
 - Visual or interaction issues found and corrected: the 768px header cut the app name (now stacks below 1024px); the
   Stop dialog screenshot was taken mid-transition (probe waits); the page screenshot caught Enter during a model reload
   (probe waits for Enter to be enabled).
-- Check IDs with the supporting evidence, and remaining unverified states or limitations: IMP-15. Not rendered:
+- IR-002 (IMP-30): Settings rendered in the default layout looks exactly as before (raw pixels identical to the old
+  layout at 1440×900 and 390×844); going to Settings from the left panel and from the strip, with an app entered, keeps
+  its page hidden and inert under Settings, and coming back shows the same page (same frame, launch and load) with the
+  typed note, the scroll position and the counter. The Default folder row shows the app's `workspace/` folder from
+  record L. No visual issue found.
+- Check IDs with the supporting evidence, and remaining unverified states or limitations: IMP-15, IMP-30. Not rendered:
   "couldn't start" with Try again, the Stop failure state, the dialog with working agents, the read-only run view of a
   real app run and the app-folder tile (each covered by specs); the Electron shell (AC-008).
 

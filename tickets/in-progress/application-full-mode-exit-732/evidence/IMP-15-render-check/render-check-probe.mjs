@@ -71,10 +71,15 @@ startApplication({
   onBootstrapped: ({ rootElement }) => {
     let count = 0;
     rootElement.innerHTML = '<div style="font:16px system-ui;padding:32px"><h1 style="font-size:22px;margin:0 0 12px">Probe app</h1>'
-      + '<p>Counter kept in this page only.</p><button id="inc" style="padding:6px 14px">Count 0</button></div>';
+      + '<p>Counter kept in this page only.</p><button id="inc" style="padding:6px 14px">Count 0</button>'
+      + '<p><input id="note" placeholder="Type here" style="padding:6px;width:280px"></p>'
+      + '<div id="scroller" style="height:120px;width:300px;overflow:auto;border:1px solid #ccc">'
+      + '<div style="height:2000px;background:linear-gradient(#fff,#cde)">Scroll box</div></div></div>';
     const button = rootElement.querySelector("#inc");
     button.onclick = () => { count += 1; button.textContent = "Count " + count; };
     window.__count = () => count;
+    // A new value on every load of this page: the same value after a round trip means the page was not reloaded.
+    window.__loadId = Math.random().toString(36).slice(2);
     document.body.dataset.ready = "1";
   },
 });
@@ -135,6 +140,11 @@ try {
   const navigationShown = async () => agentsNav().isVisible().catch(() => false);
 
   // Warm the cold dev server (dependency re-optimization reloads the first pages; a harness effect).
+  // Every page the steps visit, so no chunk is re-optimized (and reloaded) while an app page is kept.
+  for (const route of ['/applications', '/settings', '/workspace', '/agents', `/applications/${encodeURIComponent(applicationId)}`]) {
+    await page.goto(`${frontendUrl}${route}`, { waitUntil: 'networkidle', timeout: timeoutMs }).catch(() => undefined);
+    await sleep(1500);
+  }
   await page.goto(`${frontendUrl}/applications`, { waitUntil: 'networkidle', timeout: timeoutMs }).catch(() => undefined);
   await sleep(4000);
 
@@ -143,6 +153,17 @@ try {
   await waitFor('application card', async () => visible('[data-testid="application-card"]'));
   evidence.steps.A_list = { cardRunningChip: await visible('[data-testid="application-card"] [data-testid="application-running-chip"]') };
   await shot(page, 'A-applications-list');
+
+  // S0. Settings as it renders (SR-009 compares it before and after the move into the default layout).
+  await page.goto(`${frontendUrl}/settings`, { waitUntil: 'domcontentloaded', timeout: timeoutMs });
+  await waitFor('settings', async () => visible('[data-testid="settings-page-layout"]'));
+  await sleep(1200);
+  await shot(page, 'S0-settings-1440');
+  await page.setViewportSize({ width: 390, height: 844 });
+  await sleep(1200);
+  await shot(page, 'S0-settings-390');
+  await page.setViewportSize({ width: 1440, height: 900 });
+  evidence.steps.S0_settings = { navigationShown: await navigationShown() };
 
   // B. The application page (VIS-002): header, Enter, the app's sections, the default folder path.
   await page.goto(`${frontendUrl}/applications/${encodeURIComponent(applicationId)}`, { waitUntil: 'domcontentloaded', timeout: timeoutMs });
@@ -208,6 +229,61 @@ try {
   evidence.steps.E_returned = { sameFrame: appFrame() === frame, counter: await frame.evaluate(() => window.__count()) };
   assert(evidence.steps.E_returned.counter === 2, 'the page kept its state');
   await shot(page, 'E-returned-same-state');
+
+  // S. Settings and back (SR-009, CR-001): from the left panel, then from the strip. The same page, not reloaded: same
+  // frame, same launch, same load, the typed text and the scroll kept.
+  const launchOf = (f) => new URL(f.url()).search;
+  await frame.fill('#note', 'kept across Settings');
+  await frame.evaluate(() => { document.getElementById('scroller').scrollTop = 300; });
+  const before = { loadId: await frame.evaluate(() => window.__loadId), launch: launchOf(frame) };
+  const pageAsLeft = async () => ({
+    sameFrame: appFrame() === frame,
+    sameLaunch: Boolean(appFrame()) && launchOf(appFrame()) === before.launch,
+    sameLoad: await frame.evaluate(() => window.__loadId) === before.loadId,
+    note: await frame.evaluate(() => document.getElementById('note').value),
+    scrollTop: await frame.evaluate(() => document.getElementById('scroller').scrollTop),
+    counter: await frame.evaluate(() => window.__count()),
+  });
+  const backToTheApp = async () => {
+    await page.locator('[data-testid="settings-nav-back"]').click();
+    await waitFor('left Settings', async () => new URL(page.url()).pathname !== '/settings');
+    await page.locator('[data-test="running-application-row"]').first().click();
+    await waitFor('back in the app', async () => page.url().includes('view=app') && visible('[data-testid="application-full-mode-bar"]'));
+  };
+  const onSettings = async () => {
+    await waitFor('settings route', async () => new URL(page.url()).pathname === '/settings');
+    await waitFor('settings shown', async () => visible('[data-testid="settings-page-layout"]'));
+    await sleep(600);
+    const host = page.locator('[data-testid="application-full-mode"]');
+    const hostPresent = (await host.count()) > 0;
+    return {
+      navigationShown: await navigationShown(),
+      hostPresent,
+      hostHidden: hostPresent && (await host.getAttribute('class')).includes('invisible'),
+      hostInert: hostPresent && (await host.getAttribute('inert')) !== null,
+      frameStillAttached: Boolean(appFrame()),
+    };
+  };
+  evidence.steps.S_settingsRoundTrip = {};
+  await page.locator('[data-test="app-left-panel-shell"] footer button').first().click();
+  evidence.steps.S_settingsRoundTrip.leftPanel = { onSettings: await onSettings() };
+  assert(evidence.steps.S_settingsRoundTrip.leftPanel.onSettings.frameStillAttached, 'left panel: the app page was closed on Settings');
+  await shot(page, 'S1-settings-with-app-kept');
+  await backToTheApp();
+  evidence.steps.S_settingsRoundTrip.leftPanel.back = await pageAsLeft();
+  await page.locator('[data-test="app-left-panel-collapse"]').click();
+  await waitFor('strip', async () => visible('[data-test="workspace-left-navigation-strip"] [data-nav-key="settings"]'));
+  await page.locator('[data-test="workspace-left-navigation-strip"] [data-nav-key="settings"]').click();
+  evidence.steps.S_settingsRoundTrip.strip = { onSettings: await onSettings() };
+  await backToTheApp();
+  evidence.steps.S_settingsRoundTrip.strip.back = await pageAsLeft();
+  await shot(page, 'S2-back-in-the-app');
+  for (const [from, result] of Object.entries(evidence.steps.S_settingsRoundTrip)) {
+    const back = result.back;
+    assert(back.sameFrame && back.sameLaunch && back.sameLoad, `${from}: the same page, not reloaded`);
+    assert(back.note === 'kept across Settings' && back.scrollTop === 300 && back.counter === 2, `${from}: text, scroll and counter kept`);
+    assert(!result.onSettings.navigationShown && result.onSettings.hostHidden && result.onSettings.frameStillAttached, `${from}: Settings without navigation, the page kept`);
+  }
 
   // F. Full screen: no bar, no navigation; one floating control; back beside the navigation.
   await page.locator('[data-testid="application-full-screen-toggle"]').click();

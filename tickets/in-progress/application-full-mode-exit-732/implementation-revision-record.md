@@ -7,6 +7,7 @@ The current code and `implementation-handoff.md` remain authoritative. This reco
 | Revision ID | Triggering Role / Report / Round | Finding IDs | Classification | Related Revision IDs | Result |
 | --- | --- | --- | --- | --- | --- |
 | IR-001 | Solution Designer, `design-spec.md` (SR-003…SR-008), after ARCH-REV-006 Pass; round 1 | N/A | `Initial Baseline` | SR-002, SR-003…SR-008, ARCH-REV-003…ARCH-REV-006; CRR/API-REV/DR N/A | Ready for code review |
+| IR-002 | Code Reviewer `code-review-report.md` CRR-001 (Fail) + Solution Designer SR-009 + ARCH-REV-007 (Pass); round 2 | CR-001, CR-002, CR-003, CR-004 | `Design Impact` (CR-001, CR-003, CR-004, resolved by SR-009) + `Local Fix` (CR-002) | SR-009, ARCH-REV-007, CRR-001; API-REV/DR N/A | Ready for targeted code re-review |
 
 ## Revision Entries
 
@@ -39,3 +40,45 @@ The current code and `implementation-handoff.md` remain authoritative. This reco
 - Remaining limitations or risks: AC-008 / ASM-001 not measured in Electron; default folder path unknown while a custom
   folder is saved; pre-upgrade ended app runs listed until `recoverAfterListen` finishes (accepted residual); stale web
   e2e probes for API/E2E.
+
+### IR-002 — Settings keeps entered apps; default folder named; how a run ended; dead code removed
+
+- Triggering role, report path, and round: Code Reviewer, `code-review-report.md` / `code-review-revision-record.md`
+  CRR-001 (Fail); Solution Designer SR-009 (`design-spec.md`, `solution-revision-record.md`); Architecture Reviewer
+  ARCH-REV-007 (Pass, four implementation checks); implementation round 2.
+- Triggering finding IDs: CR-001 (High), CR-002, CR-003 (Low), CR-004
+- Classification: `Design Impact` for CR-001, CR-003 and CR-004 (decided upstream in SR-009 and reviewed in
+  ARCH-REV-007); `Local Fix` for CR-002
+- Prior authoritative result: IR-001 at `8b842703bd`, CRR-001 Fail
+- Current authoritative result: all four findings implemented as SR-009 decides; Large / High confirmed; routed to a
+  targeted code re-review (CR-001…CR-004), then API/E2E.
+- Related solution revision IDs: SR-009
+- Related architecture-review revision IDs: ARCH-REV-007
+- Related code-review revision IDs: CRR-001
+- Related API/E2E revision IDs: N/A
+- Related delivery revision IDs: N/A
+- Why this implementation revision is recorded: code review failed IR-001; SR-009 decided the fixes.
+- Approved behavior or requirement IDs affected: BEH-002 (CR-001), BEH-009 (CR-002, CR-003), BEH-011 (CR-004);
+  REQ-002, REQ-003, REQ-008, REQ-010; AC-002, AC-003.
+- Implementation delta: `890ce40213` (base merge) → `69b27699f2` (code, tests, docs) and `6788c7920c` and the last commit (ticket folder).
+  - CR-001: `autobyteus-web/pages/settings.vue` declares `definePageMeta({ hostNavigation: false })` (typed in
+    `types/pageMeta.d.ts`); `layouts/default.vue` hides the left panel, drawer, strip and drag handle for it
+    (`hidesNavigation`, as Full screen); `layouts/settings.vue` and its spec removed; new guard
+    `layouts/__tests__/pageLayouts.spec.ts` (only `pages/index.vue` and `pages/mobile.vue` use `layout: false`; no other
+    layout file); drawer spec for a page without navigation; `docs/applications.md` says where kept pages live.
+  - CR-002: unused helpers in `ApplicationLaunchSetupPanel.vue`, `ApplicationExecutionResourceSlotEditor.vue`,
+    `ApplicationTeamMemberOverrideItem.vue`; `describeCurrentSelection` and `formatUpdatedAt` removed from
+    `utils/application/applicationLaunchProfile.ts`; six texts removed (en, zh-CN).
+  - CR-003: record L, `ApplicationLaunchConfigurationView.defaultWorkspaceRootPath` (contracts), filled by
+    `ApplicationLaunchConfigurationService`; the slot editor takes it as a `defaultFolder` prop.
+  - CR-004: record D `ended_as TEXT NOT NULL DEFAULT 'DONE' CHECK (...)` replaces `ended_while_working`
+    (`application-run-binding-store.ts`); the terminal transition writes it once; Agent activity shows it for an ended
+    binding.
+  - Server docs: records D and L, `ensureWorkingDirectoriesPrepared` (`docs/modules/applications.md`),
+    `application_orchestration.md`.
+- Changed files or areas: see the handoff's Key Files (IR-002 item).
+- Local validation and result: IMP-21…IMP-30 in the handoff's Checks Run; the render check's S0 and S steps (IMP-30,
+  `evidence/IMP-15-render-check/run-2/`), with the red run on the old layout in `evidence/IMP-15-render-check/before-sr009/`.
+- Next recipient or routing: `/code_reviewer` (rule from `get_handoff_rules`).
+- Remaining limitations or risks: AC-008 / ASM-001 in Electron (API/E2E); `design-spec.md:352` stale sentence (the
+  designer's); migration residual C-08 and the late host (P16) recorded under Known Risks.
