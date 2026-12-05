@@ -23,7 +23,7 @@
         <span
           v-if="folderOwner"
           data-test="workspace-row-application-tile"
-          class="mr-1.5 flex h-4 w-4 flex-shrink-0 items-center justify-center rounded bg-slate-200 text-[8px] font-semibold leading-none text-slate-700"
+          class="mr-1.5 flex h-4 w-4 flex-shrink-0 items-center justify-center rounded bg-slate-200 text-[0.5rem] font-semibold leading-none text-slate-700"
           aria-hidden="true"
         >{{ folderOwnerInitials }}</span>
         <Icon v-else icon="heroicons:folder-20-solid" class="mr-1.5 h-4 w-4 text-gray-500" />
