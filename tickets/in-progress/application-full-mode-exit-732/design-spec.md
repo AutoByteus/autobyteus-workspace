@@ -275,6 +275,7 @@ No project glossary entry exists for these words; `GLOSSARY.md` gains them in th
   - C exists from Stop to Enter and survives a restart.
   - D is set once, at the binding's terminal transition.
   - E, F, G and H are projections without storage.
+  - An ORPHANED binding (its run could not be restored after a restart) shows by the same rule: Done, unless it was FAILED. A restart is not a user's stop, so it is not Stopped (DEC-011; Solution Designer, SR-009 note from ARCH-REV-007).
   - **The run lookup's lifetime (SR-008).** `__autobyteus_application_run_lookup` (global database, existing) is G's source. It now keeps an app's run IDs for as long as the binding record exists, not only while the binding is open:
     - The terminal transition no longer calls `removeBindingLookups` (`application-run-binding-terminal-transition-service.ts:89`).
     - `ApplicationOrchestrationRecoveryService.resumeApplication` rebuilds the app's lookups from all of its bindings (`listBindings`), not only the open ones (`:90-94`). The observer still attaches only to open bindings.
@@ -349,7 +350,7 @@ No project glossary entry exists for these words; `GLOSSARY.md` gains them in th
   - `Migration Required` for existing folders and the run references into them.
   - Records C and I, the new tables and `workspace/` are new: `Not Affected`.
   - The run lookup (SR-008): `Discard or Rebuild`. It is an index of the app's binding records. `resumeApplication` clears and rebuilds it at every startup for every app with platform state, so lookups for bindings that ended before the upgrade (deleted by the released code) come back on the first start of this build. No migration. While application storage is held, recovery does not run and the lookup stays as it was.
-  - D (new column `ended_as`, default `'DONE'`): `Directly Usable — No Migration`. Bindings that ended before this build read `DONE`, which is what they show today. The column was never released under its SR-003 name `ended_while_working`, so replacing it needs no migration (SR-009). The binding store's schema preparation adds the column, as `bootstrapPlatformTables` already does for `application_id` (`application-storage-lifecycle-service.ts:263-268`). A default 0 is truthful: not known to have ended while working.
+  - D (new column `ended_as`, default `'DONE'`): `Directly Usable — No Migration`. Bindings that ended before this build read `DONE`, which is what they show today. The column was never released under its SR-003 name `ended_while_working`, so replacing it needs no migration (SR-009). The binding store's schema preparation adds the column, as `bootstrapPlatformTables` already does for `application_id` (`application-storage-lifecycle-service.ts:263-268`).
 - Rationale: the founder's requirement is a change of stored location. A tolerant reader cannot absorb it without a permanent mapping from old names (rejected below). The cost is one rename per app plus rewrites of a few small JSON files.
 
 ### Migration Plan (Only When Decision Is `Migration Required`)

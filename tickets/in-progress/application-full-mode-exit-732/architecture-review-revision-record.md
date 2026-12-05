@@ -12,6 +12,7 @@ The latest `design-review-report.md` is authoritative.
 | ARCH-REV-004 | Round 4 (narrow), SR-006 delta: devkit `config` on a fresh data dir (2026-12-05) | SR-006 | Pass | Pass | 9.9; 9 (category 2) | New AR-014 (Low) |
 | ARCH-REV-005 | Round 5 (narrow), SR-007 delta: single-run stop of an app run (2026-12-05) | SR-007 | Pass | Pass | 10; 10 | AR-014 resolved; no new finding |
 | ARCH-REV-006 | Round 6 (narrow), SR-008 delta: run lookup lifetime (2026-12-05) | SR-008 | Pass | Pass | 10; 10 | No new finding |
+| ARCH-REV-007 | Round 7 (narrow), SR-009 delta: code review CRR-001 (CR-001, CR-003, CR-004) | SR-009 | Pass | Pass | 10; 10 | No new finding |
 
 ## Revision Entries
 
@@ -165,3 +166,21 @@ None.
   - ASM-001.
   - An upgrade-only transient: pre-upgrade ended runs are listed until the first recovery finishes.
   - Implementation checks: write the lookups before the attach loop; test the ended-run stop and visibility.
+
+### ARCH-REV-007: Narrow re-review of the SR-009 delta
+
+- Canonical design review report: `/Users/normy/autobyteus_org/autobyteus-worktrees/application-full-mode-exit-732/tickets/in-progress/application-full-mode-exit-732/design-review-report.md`
+- Review round and trigger: round 7, narrow. Solution Designer's SR-009, which answers code review CRR-001 (`code-review-report.md`).
+- Relevant solution revision IDs: SR-009
+- Prior authoritative decision: Pass (ARCH-REV-006, 10)
+- Current authoritative decision: `Pass` (10)
+- What changed:
+  - CR-001's premise is verified: the Settings layout, a `<NuxtLayout>` without keep-alive, and `layout: false` only on the unreachable `/` redirect and `/mobile`. Earlier rounds missed the layout switch; code review caught it.
+  - Settings in the default layout gives the kept pages one home, and the explicit lifetime boundary is the server's RUNNING state (`app.vue:48`).
+  - L comes from A under the stated invariant.
+  - `ended_as` has one writer, matches REQ-011, and needs no migration (never released).
+- New finding IDs: none. One wording note (`design-spec.md:352`, a leftover sentence) and one residual (`ORPHANED` maps by the same rule) are in the report.
+- Material classification changes: none (`Large` / `High`)
+- Score change: none (10).
+- Recommended recipient: `/implementation_engineer` (primary); `/solution_designer` informational
+- Remaining risks: ASM-001, and the implementation checks in the report.

@@ -95,3 +95,4 @@
 - SR-008 (2026-12-05): run lookup kept for the binding record's lifetime (option A). Sent to the implementation engineer and to `/architecture_reviewer` (narrow re-review).
 - ARCH-REV-006 (SR-008 delta): Pass, 10/10.
 - SR-009 (2026-12-05): code review CR-001/CR-003/CR-004 decided; sent to the implementation engineer.
+- ARCH-REV-007 (SR-009 delta): Pass, 10/10.

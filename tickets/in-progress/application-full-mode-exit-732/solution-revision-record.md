@@ -213,3 +213,4 @@
 - Accepted residual (code review): the migration skips a released folder that has only `runtime/` (an app installed but never entered: no platform database, no identity). It warns and leaves it; the app gets a new short folder. No data is lost.
 - Intended behavior changed: `No`. Classification unchanged (`Large` / `High`).
 - Route: the revised package goes to the implementation engineer (the reviewer's stated path: implementation, then a targeted code re-review, then API/E2E).
+- Review result (2026-12-05): ARCH-REV-007 (narrow round 7) **Pass**, 10/10, no open findings. Its notes were applied: the stale SR-003 sentence about "default 0" was removed. An ORPHANED binding is decided to show Done unless it was FAILED, since a restart is not a user's stop (DEC-011). The reviewer handed the package to `/implementation_engineer`.

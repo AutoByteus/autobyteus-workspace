@@ -4,21 +4,21 @@
 
 - Upstream Requirements Doc: `requirements-doc.md` (SR-002, Approved, unchanged)
 - Upstream Investigation Notes: `investigation-notes.md` (A-01…A-25)
-- Upstream Solution Revision Record: `solution-revision-record.md` (SR-001…SR-008)
-- Reviewed Design Spec: `design-spec.md` (SR-008; narrow re-review of the SR-008 delta; SR-007 and SR-006 as reviewed in ARCH-REV-005 and ARCH-REV-004; the rest as passed in ARCH-REV-003)
+- Upstream Solution Revision Record: `solution-revision-record.md` (SR-001…SR-009)
+- Reviewed Design Spec: `design-spec.md` (SR-009; narrow re-review of the SR-009 delta, which answers code review CRR-001; SR-006…SR-008 as reviewed in ARCH-REV-004…006; the rest as passed in ARCH-REV-003)
 - Supplemental Task Artifacts Reviewed:
   - `ui-ux-spec.md` (VIS-001…VIS-025);
   - `evidence/data-contract/`, `evidence/repro/`;
   - `solution-designer-handoff.md` (sections "Round 2" and "Round 3");
   - `data_migration_guideline.md` §1, §2, §4, §5;
   - `docs/modules/applications.md`.
-- Relevant Solution Revision IDs: SR-002 … SR-008
+- Relevant Solution Revision IDs: SR-002 … SR-009
 - Architecture Review Revision Record: `architecture-review-revision-record.md`
-- Current Architecture Review Revision ID: `ARCH-REV-006`
-- Current Review Round: 6 (narrow: the SR-008 delta)
-- Trigger: Solution Designer, SR-008, which answers the implementation engineer's Design Impact A-25 (the run lookup forgets ended app runs), 2026-12-05
-- Prior Review Round Reviewed: 5 (`ARCH-REV-005`, Pass, 10)
-- Latest Authoritative Round: 6
+- Current Architecture Review Revision ID: `ARCH-REV-007`
+- Current Review Round: 7 (narrow: the SR-009 delta)
+- Trigger: Solution Designer, SR-009, which answers `code-review-report.md` CRR-001 (CR-001, CR-003, CR-004)
+- Prior Review Round Reviewed: 6 (`ARCH-REV-006`, Pass, 10)
+- Latest Authoritative Round: 7
 - Current-State Evidence Basis:
   - base `0ce9abfd1c`; `origin/personal` is 1 commit ahead, and that commit changes only `tickets/` (rechecked 2026-12-05);
   - the code cited in rounds 1 and 2 still holds;
@@ -26,6 +26,31 @@
     - `application-platform-lifecycle.ts:72-82`;
     - `server-runtime.ts:244-249`;
     - `docs/modules/applications.md:259-264`.
+
+## SR-009 Delta Review (round 7)
+
+- **CR-001: where the kept pages live.** Premises checked in `autobyteus-web`:
+  - `pages/settings.vue:308` has `layout: 'settings'`. `layouts/` holds only `default.vue` and `settings.vue`. `app.vue:15` renders `<NuxtLayout>` without keep-alive. **True.** So a layout switch unmounts the host. My earlier rounds checked that the host sat in `<main>`, not every route's layout: a miss on my side, which code review caught.
+  - Every other desktop page uses the default layout. Only `pages/index.vue:17` and `pages/mobile.vue:9` use `layout: false`:
+    - `index.vue` is the first-load redirect to `/chat` (or the phone shell);
+    - no component links to `/` (search: no `to="/"`, `navigateTo('/')` or `href="/"`).
+
+    So neither is reachable while a page is kept, and the guard test that pins this list is the right protection.
+  - The decision (Settings in the default layout, with `hostNavigation: false` hiding panel, drawer and strip) gives the pages one home that outlives every in-app route, so DS-002's owner owns their lifetime. Rejecting a host above `<NuxtLayout>` is justified by the layout's stacking context (the narrow-window drawer and menus).
+  - Lifetime boundary, now explicit: `app.vue:48` mounts the layout only while the embedded server is `RUNNING`. A server stop or restart unmounts the layout and so the pages. This is consistent: every app backend ends with the server, and the next Enter starts them again. Note for `docs/applications.md` (code review asked for "where kept pages live"): the pages live as long as the default layout, which lives while the server runs.
+- **CR-003: record L.** `defaultWorkspaceRootPath` on the launch configuration view, from `requireStorageLayout(applicationId).workspaceDir` (record A). Safe because of the stated invariant: once `application_storage` is ready, every installed app has an A row. While held, the view answers the capability error, which the application page already shows (AR-013). One field, one producer, one reader. **Pass.**
+- **CR-004: record D becomes `ended_as`.**
+  - One writer, at the terminal transition, from the binding's status at its end and the working state the caller read before any interrupt (SR-007). It is read only for terminal bindings, and the activity rule reads it directly.
+  - It is consistent with REQ-011 ("Failed (ended with an error)") and DEC-017. It also fixes the path where a failed run ends by itself.
+  - `TEXT NOT NULL DEFAULT 'DONE' CHECK (...)` can be added by `ALTER TABLE ADD COLUMN` in SQLite: a constant non-null default and a CHECK are both allowed.
+  - Pre-build ended bindings read `DONE`, as they show today. The SR-003 column was never released, so replacing it is `Directly Usable — No Migration`.
+  - A test or dev data dir from slices 1-4 keeps an unused `ended_while_working` column. Harmless, and no real data has run this build (TESTING constraint).
+  - **Pass.**
+- Wording note (not a finding): Persisted-data bullet `design-spec.md:352` still ends with the SR-003 sentence "A default 0 is truthful: not known to have ended while working". The same bullet now states `'DONE'`. The Solution Designer may delete the leftover; implementation follows the `'DONE'` text.
+- Residual, for the Solution Designer's awareness (not a finding, no new behavior required):
+  - An `ORPHANED` binding (recovery could not reattach its run after a restart, `application-orchestration-recovery-service.ts:111`) gets `ended_as` by the same rule. That is `DONE` unless it was `FAILED`, as it was before SR-009.
+  - Whether "could not be restored" should read Failed or Stopped is a REQ-011 wording question, not a design defect. It is left as is unless the Solution Designer decides otherwise.
+- Verdict on the delta: sound. No new finding.
 
 ## SR-008 Delta Review (round 6)
 
@@ -234,6 +259,11 @@ N/A (Pass).
 ## Residual Risks And Notes For Implementation
 
 - **AR-014:** resolved. Keep its fixture: a recorded folder with no `storage_meta` is left untouched and gets no extra row.
+- **SR-009 implementation checks:**
+  - A route-layout guard test: only `/` and `/mobile` have `layout: false`, and no desktop page declares any other layout.
+  - Settings round trip keeps the same frame and its typed text (code review's test); Settings renders as before (render check).
+  - Each mapping of `ended_as` (DONE, STOPPED, FAILED after Stop, FAILED that ended by itself) in a unit test of the terminal transition and the activity rule.
+  - `docs/applications.md`: kept pages live in the default layout while the server runs.
 - **SR-008 implementation checks:**
   - In `resumeApplication`, write the lookups for all bindings first (one transaction), then attach the open ones. Then a throw in the attach loop (the `QUARANTINED` path) cannot leave some ended runs out of the index, and so visible.
   - Test that a studio stop of an ended app run (agent and team) answers not found and restores nothing; and that an ended run stays hidden, opens read-only and refuses delete after a restart (SCN-009 rows).
@@ -259,4 +289,4 @@ N/A (Pass).
 - Review Decision: `Pass`
 - Material-Premise Gate: `Pass`
 - Score: overall `10/10`; no category below `9`
-- Notes: the SR-006, SR-007 and SR-008 deltas are sound; the design stays ready for implementation. The probe for ASM-001 and the migration fixtures on synthesized data are the main proofs.
+- Notes: the SR-006…SR-009 deltas are sound; the design stays ready for implementation. The probe for ASM-001 and the migration fixtures on synthesized data are the main proofs.
