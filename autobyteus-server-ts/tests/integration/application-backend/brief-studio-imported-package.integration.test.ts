@@ -779,7 +779,6 @@ describe("Brief Studio imported package integration", () => {
     const lifecycleHub = new ApplicationRunBindingLifecycleHub();
     const terminalTransitionService = new ApplicationRunBindingTerminalTransitionService({
       bindingStore,
-      lookupStore,
       ingressService,
       lifecycleHub,
     });

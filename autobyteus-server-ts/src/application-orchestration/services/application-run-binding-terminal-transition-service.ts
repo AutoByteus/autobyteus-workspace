@@ -1,6 +1,5 @@
 import type { ApplicationAgentBindingRecord } from "../domain/models.js";
 import { ApplicationRunBindingStore } from "../stores/application-run-binding-store.js";
-import { ApplicationRunLookupStore } from "../stores/application-run-lookup-store.js";
 import { ApplicationExecutionEventIngressService } from "./application-execution-event-ingress-service.js";
 import {
   ApplicationRunBindingLifecycleHub,
@@ -15,17 +14,12 @@ export class ApplicationRunBindingTerminalTransitionService {
 
   constructor(private readonly dependencies: {
     bindingStore: ApplicationRunBindingStore;
-    lookupStore: ApplicationRunLookupStore;
     ingressService: ApplicationExecutionEventIngressService;
     lifecycleHub: ApplicationRunBindingLifecycleHub;
   }) {}
 
   private get bindingStore(): ApplicationRunBindingStore {
     return this.dependencies.bindingStore;
-  }
-
-  private get lookupStore(): ApplicationRunLookupStore {
-    return this.dependencies.lookupStore;
   }
 
   private get ingressService(): ApplicationExecutionEventIngressService {
@@ -85,8 +79,8 @@ export class ApplicationRunBindingTerminalTransitionService {
       terminatedAt: occurredAt,
       lastErrorMessage: input.errorMessage ?? current.lastErrorMessage,
     };
+    // The run lookup keeps the binding's runs: they stay the app's runs after they end (SR-008).
     await this.bindingStore.persistBinding(terminal, { endedWhileWorking: input.endedWhileWorking ?? false });
-    this.lookupStore.removeBindingLookups(input.applicationId, input.bindingId);
 
     let journalFailure: unknown = null;
     try {

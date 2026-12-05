@@ -92,7 +92,7 @@ describe("single-run stop of an application's run (autobyteus-732, SR-007)", () 
     const lifecycleHub = new ApplicationRunBindingLifecycleHub();
     const ingressService = { appendBindingLifecycleEvent: vi.fn(async () => undefined) };
     const terminalTransitionService = new ApplicationRunBindingTerminalTransitionService({
-      bindingStore, lookupStore, ingressService: ingressService as never, lifecycleHub,
+      bindingStore, ingressService: ingressService as never, lifecycleHub,
     });
     const observer = new ApplicationRunObserverService({
       lifecycleGateway: {
@@ -116,14 +116,22 @@ describe("single-run stop of an application's run (autobyteus-732, SR-007)", () 
     } as never);
     const applicationRunOf = createApplicationRunOf({ lookupStore, bindingStore, host });
     const unused = {} as never;
+    // The studio's own managers hold no app run: an app run's metadata is not eligible for `stopRoot`, and the managers
+    // look only at their live runs. What the studio would do for a run the host does not take is recorded here.
+    const studioFallthrough = {
+      stopRoot: vi.fn(async () => null),
+      getActiveRun: vi.fn(() => null),
+      terminateTeamRun: vi.fn(async () => false),
+    };
     const studioAgentRuns = new AgentRunService(tempRoot, {
-      agentRunManager: unused, metadataService: unused, historyCatalogService: unused, workspaceManager: unused,
-      provisioningService: unused, lifecycleService: unused,
-      standaloneRuns: { stopRoot: vi.fn(async () => null) } as never,
+      agentRunManager: { getActiveRun: studioFallthrough.getActiveRun } as never, metadataService: unused,
+      historyCatalogService: unused, workspaceManager: unused, provisioningService: unused, lifecycleService: unused,
+      standaloneRuns: { stopRoot: studioFallthrough.stopRoot } as never,
       applicationRunOf,
     });
     const studioTeamRuns = new TeamRunService({
-      agentTeamRunManager: unused, teamDefinitionService: unused, teamRunHistoryCatalogService: unused,
+      agentTeamRunManager: { terminateTeamRun: studioFallthrough.terminateTeamRun } as never,
+      teamDefinitionService: unused, teamRunHistoryCatalogService: unused,
       workspaceManager: unused, tokenUsageReadiness: unused, definitionAdmissionService: unused,
       agentRunIdentityAllocator: unused, teamRunIdentityAllocator: unused,
       applicationRunOf,
@@ -147,7 +155,9 @@ describe("single-run stop of an application's run (autobyteus-732, SR-007)", () 
       (await bindingStore.listBindingActivity(APP)).find((record) => record.binding.bindingId === bindingId)?.endedWhileWorking;
     const emit = (runId: string, phase: "WORKING" | "WAITING") =>
       listeners.get(runId)?.({ runtimeSubject: "AGENT_RUN", runId, phase, occurredAt: AT });
-    return { studioAgentRuns, studioTeamRuns, activity, bind, emit, bindingStore, endedWhileWorking, appScopeTerminate };
+    return {
+      studioAgentRuns, studioTeamRuns, studioFallthrough, activity, bind, emit, bindingStore, endedWhileWorking, appScopeTerminate,
+    };
   };
 
   it("stops a working bound agent run through the studio GraphQL terminate: D=1, STOPPED, binding TERMINATED", async () => {
@@ -207,5 +217,33 @@ describe("single-run stop of an application's run (autobyteus-732, SR-007)", () 
     expect((await harness.bindingStore.getBinding(APP, "binding-agent"))?.status).toBe("TERMINATED");
     expect(await harness.endedWhileWorking("binding-agent")).toBe(false);
     expect((await harness.activity.listActivity(APP))[0]?.status).toBe("DONE");
+  });
+
+  it("answers not found for a studio stop of an ended app run, agent or team, and the host ends nothing again (SR-008)", async () => {
+    const harness = await buildHarness();
+    await harness.bind(binding("AGENT_RUN"), AGENT_RUN);
+    await harness.bind(binding("TEAM_RUN"), TEAM_RUN);
+    await withStudioServices({ agentRunService: harness.studioAgentRuns, teamRunService: harness.studioTeamRuns }, async () => {
+      await new AgentRunResolver().terminateAgentRun(AGENT_RUN);
+      await new AgentTeamRunResolver().terminateAgentTeamRun(TEAM_RUN);
+    });
+    harness.appScopeTerminate.mockClear();
+    const ended = await harness.bindingStore.getBinding(APP, "binding-agent");
+
+    const [agentResult, teamResult] = await withStudioServices(
+      { agentRunService: harness.studioAgentRuns, teamRunService: harness.studioTeamRuns },
+      async () => [
+        await new AgentRunResolver().terminateAgentRun(AGENT_RUN),
+        await new AgentTeamRunResolver().terminateAgentTeamRun(TEAM_RUN),
+      ] as const,
+    );
+
+    expect(agentResult).toMatchObject({ success: false });
+    expect(teamResult).toMatchObject({ success: false });
+    expect(harness.appScopeTerminate).not.toHaveBeenCalled();
+    expect(harness.studioFallthrough.getActiveRun).toHaveBeenCalledWith(AGENT_RUN);
+    expect(harness.studioFallthrough.terminateTeamRun).toHaveBeenCalledWith(TEAM_RUN);
+    expect(await harness.bindingStore.getBinding(APP, "binding-agent")).toEqual(ended);
+    expect(await harness.endedWhileWorking("binding-agent")).toBe(true);
   });
 });

@@ -121,7 +121,6 @@ export const createApplicationOrchestrationServices = (
   const lifecycleHub = new ApplicationRunBindingLifecycleHub();
   const terminalTransitionService = new ApplicationRunBindingTerminalTransitionService({
     bindingStore: input.bindingStore,
-    lookupStore: input.runLookupStore,
     ingressService,
     lifecycleHub,
   });

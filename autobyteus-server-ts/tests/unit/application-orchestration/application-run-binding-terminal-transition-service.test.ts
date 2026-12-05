@@ -20,20 +20,18 @@ const binding: ApplicationAgentBindingRecord = {
   lastErrorMessage: null,
 };
 
-describe("ApplicationRunBindingTerminalTransitionService ownership release", () => {
-  it("durably persists terminal status before removing the run lookup", async () => {
+describe("ApplicationRunBindingTerminalTransitionService terminal status", () => {
+  it("durably persists terminal status with record D, and keeps the run lookup (SR-008)", async () => {
     const order: string[] = [];
     const persistBinding = vi.fn(async (next: ApplicationAgentBindingRecord) => {
       order.push(`persist:${next.status}`);
       return structuredClone(next);
     });
-    const removeBindingLookups = vi.fn(() => { order.push("release-lookup"); });
     const service = new ApplicationRunBindingTerminalTransitionService({
       bindingStore: {
         getBinding: vi.fn(async () => structuredClone(binding)),
         persistBinding,
       } as never,
-      lookupStore: { removeBindingLookups } as never,
       ingressService: { appendBindingLifecycleEvent: vi.fn(async () => undefined) } as never,
       lifecycleHub: { publishTerminal: vi.fn() } as never,
     });
@@ -44,23 +42,24 @@ describe("ApplicationRunBindingTerminalTransitionService ownership release", () 
       status: "TERMINATED",
       occurredAt: "2026-08-25T10:05:00.000Z",
       reason: "test",
+      endedWhileWorking: true,
     })).resolves.toMatchObject({
       status: "TERMINATED",
       terminatedAt: "2026-08-25T10:05:00.000Z",
     });
-    expect(order).toEqual(["persist:TERMINATED", "release-lookup"]);
+    expect(order).toEqual(["persist:TERMINATED"]);
+    expect(persistBinding).toHaveBeenCalledWith(expect.objectContaining({ status: "TERMINATED" }), { endedWhileWorking: true });
   });
 
-  it("does not release lookup ownership when terminal persistence fails", async () => {
-    const removeBindingLookups = vi.fn();
+  it("publishes nothing when terminal persistence fails", async () => {
+    const publishTerminal = vi.fn();
     const service = new ApplicationRunBindingTerminalTransitionService({
       bindingStore: {
         getBinding: vi.fn(async () => structuredClone(binding)),
         persistBinding: vi.fn(async () => { throw new Error("persistence unavailable"); }),
       } as never,
-      lookupStore: { removeBindingLookups } as never,
       ingressService: { appendBindingLifecycleEvent: vi.fn() } as never,
-      lifecycleHub: { publishTerminal: vi.fn() } as never,
+      lifecycleHub: { publishTerminal } as never,
     });
 
     await expect(service.transition({
@@ -69,6 +68,6 @@ describe("ApplicationRunBindingTerminalTransitionService ownership release", () 
       status: "ORPHANED",
       reason: "test",
     })).rejects.toThrow("persistence unavailable");
-    expect(removeBindingLookups).not.toHaveBeenCalled();
+    expect(publishTerminal).not.toHaveBeenCalled();
   });
 });

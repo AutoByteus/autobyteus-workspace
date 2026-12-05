@@ -208,7 +208,6 @@ describe("Application-owned Studio run-model configuration integration", () => {
     });
     const terminalTransitionService = new ApplicationRunBindingTerminalTransitionService({
       bindingStore,
-      lookupStore,
       ingressService: { appendBindingLifecycleEvent: vi.fn(async () => undefined) } as never,
       lifecycleHub,
     });
@@ -391,7 +390,7 @@ describe("Application-owned Studio run-model configuration integration", () => {
 
       // Recovery clears global lookup rows before rebuilding them. Persisted canonical
       // provenance must keep the nonterminal binding authoritative during that window.
-      lookupStore.clearApplication(APPLICATION_ID);
+      lookupStore.rebuildApplication(APPLICATION_ID, []);
       expect(lookupStore.getLookupByRunId(runId)).toBeNull();
 
       const recoveryGate = new ApplicationOrchestrationStartupGate();
@@ -412,7 +411,6 @@ describe("Application-owned Studio run-model configuration integration", () => {
       expect(terminated).toMatchObject({ status: "TERMINATED" });
       await expect(bindingStore.getBinding(APPLICATION_ID, binding.bindingId))
         .resolves.toMatchObject({ status: "TERMINATED", terminatedAt: expect.any(String) });
-      expect(lookupStore.getLookupByRunId(runId)).toBeNull();
       if (subject === "AGENT") {
         expect(harness.terminateAgentRun).toHaveBeenCalledWith(runId);
       } else {

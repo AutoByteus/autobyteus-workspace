@@ -15,7 +15,10 @@ const teamBinding = {
   },
 } as unknown as ApplicationAgentBindingRecord;
 
-const subject = (endResult: { status: string } | null = { status: "TERMINATED" }) => {
+const subject = (
+  endResult: { status: string } | null = { status: "TERMINATED" },
+  bindingStatus: ApplicationAgentBindingRecord["status"] = "ATTACHED",
+) => {
   const endRunBinding = vi.fn(async () => endResult as never);
   const applicationRunOf = createApplicationRunOf({
     lookupStore: {
@@ -23,7 +26,7 @@ const subject = (endResult: { status: string } | null = { status: "TERMINATED" }
         ? { runId, applicationId: APP, bindingId: "binding-1" } as never
         : null,
     },
-    bindingStore: { getBinding: async (applicationId, bindingId) => applicationId === APP && bindingId === "binding-1" ? teamBinding : null },
+    bindingStore: { getBinding: async (applicationId, bindingId) => applicationId === APP && bindingId === "binding-1" ? { ...teamBinding, status: bindingStatus } : null },
     host: { endRunBinding },
   });
   return { applicationRunOf, endRunBinding };
@@ -53,5 +56,14 @@ describe("createApplicationRunOf (autobyteus-732, SR-007)", () => {
     await expect(failed?.kind === "binding_run" && failed.terminate()).resolves.toBe(false);
     const gone = await subject(null).applicationRunOf("team-run-1");
     await expect(gone?.kind === "binding_run" && gone.terminate()).resolves.toBe(false);
+  });
+
+  it("answers null for the runs of an ended binding, which the lookup keeps (SR-008)", async () => {
+    for (const status of ["TERMINATED", "ORPHANED"] as const) {
+      const { applicationRunOf, endRunBinding } = subject(undefined, status);
+      await expect(applicationRunOf("team-run-1")).resolves.toBeNull();
+      await expect(applicationRunOf("member-run-1")).resolves.toBeNull();
+      expect(endRunBinding).not.toHaveBeenCalled();
+    }
   });
 });

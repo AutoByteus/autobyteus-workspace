@@ -5,7 +5,7 @@ import type { ApplicationOrchestrationHostService } from "./application-orchestr
 
 /**
  * `applicationRunOf` for the studio's run services (autobyteus-732, SR-007): a run the run lookup maps to an app's
- * open binding. The binding's own run is stopped as the host's `endRunBinding` (`terminateRunBinding` without the
+ * open binding (TERMINATED and ORPHANED bindings answer null). The binding's own run is stopped as the host's `endRunBinding` (`terminateRunBinding` without the
  * availability check), which reads the observer's working state (record D) before it ends it; a member of an app's team
  * run is the team's to stop.
  */
@@ -17,7 +17,8 @@ export const createApplicationRunOf = (dependencies: Readonly<{
   const lookup = dependencies.lookupStore.getLookupByRunId(runId.trim());
   if (!lookup) return null;
   const binding = await dependencies.bindingStore.getBinding(lookup.applicationId, lookup.bindingId);
-  if (!binding) return null;
+  // The lookup keeps an ended binding's runs (SR-008); an ended run has nothing to stop, as for any ended run.
+  if (!binding || binding.status === "TERMINATED" || binding.status === "ORPHANED") return null;
   const bindingRunId = binding.runtime.subject === "AGENT_RUN" ? binding.runtime.agentRunId : binding.runtime.teamRunId;
   if (bindingRunId !== runId.trim()) return Object.freeze({ kind: "member_run" }) satisfies ApplicationOwnedRun;
   return Object.freeze({

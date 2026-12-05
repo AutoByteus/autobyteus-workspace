@@ -16,6 +16,8 @@ export type ApplicationRecoveryOutcome = {
   detail: string | null;
 };
 
+const OPEN_BINDING_STATUSES: ReadonlySet<ApplicationAgentBindingRecord["status"]> = new Set(["ATTACHED", "TERMINATING", "FAILED"]);
+
 const collectBindingRunIds = (binding: ApplicationAgentBindingRecord): string[] =>
   Array.from(
     new Set([
@@ -87,11 +89,15 @@ export class ApplicationOrchestrationRecoveryService {
   }
 
   async resumeApplication(applicationId: string): Promise<void> {
-    const bindings = await this.bindingStore.listNonterminalBindings(applicationId);
-    this.lookupStore.clearApplication(applicationId);
+    // The run lookup holds every binding's runs, ended ones too: they stay the app's runs (SR-008). It is an index,
+    // rebuilt here from the binding records; only the open bindings are observed again.
+    const bindings = await this.bindingStore.listBindings(applicationId);
+    this.lookupStore.rebuildApplication(applicationId, bindings.map((binding) => ({
+      bindingId: binding.bindingId,
+      runIds: collectBindingRunIds(binding),
+    })));
 
-    for (const binding of bindings) {
-      this.lookupStore.replaceBindingLookups(applicationId, binding.bindingId, collectBindingRunIds(binding));
+    for (const binding of bindings.filter((candidate) => OPEN_BINDING_STATUSES.has(candidate.status))) {
       let attached = false;
       let errorMessage: string | null = null;
       try {

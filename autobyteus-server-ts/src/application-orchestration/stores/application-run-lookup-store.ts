@@ -1,5 +1,21 @@
+import type { DatabaseSync } from "node:sqlite";
 import type { ApplicationGlobalPlatformStateStore } from "../../application-storage/stores/application-global-platform-state-store.js";
 import type { ApplicationRunLookupRecord } from "../domain/models.js";
+
+const insertRows = (db: DatabaseSync, applicationId: string, bindingId: string, runIds: string[]): void => {
+  const insertRow = db.prepare(
+    `INSERT OR REPLACE INTO __autobyteus_application_run_lookup (
+       run_id,
+       application_id,
+       binding_id,
+       updated_at
+     ) VALUES (?, ?, ?, ?)`,
+  );
+  const updatedAt = new Date().toISOString();
+  for (const runId of Array.from(new Set(runIds.filter((value) => value.trim().length > 0)))) {
+    insertRow.run(runId, applicationId, bindingId, updatedAt);
+  }
+};
 
 export class ApplicationRunLookupStore {
   constructor(
@@ -40,40 +56,18 @@ export class ApplicationRunLookupStore {
           WHERE application_id = ?
             AND binding_id = ?`,
       ).run(applicationId, bindingId);
-      const insertRow = db.prepare(
-        `INSERT OR REPLACE INTO __autobyteus_application_run_lookup (
-           run_id,
-           application_id,
-           binding_id,
-           updated_at
-         ) VALUES (?, ?, ?, ?)`,
-      );
-      const updatedAt = new Date().toISOString();
-      for (const runId of Array.from(new Set(runIds.filter((value) => value.trim().length > 0)))) {
-        insertRow.run(runId, applicationId, bindingId, updatedAt);
-      }
+      insertRows(db, applicationId, bindingId, runIds);
     });
   }
 
-  removeBindingLookups(applicationId: string, bindingId: string): void {
-    this.globalPlatformStateStore.withTransaction((db) => {
-      db.prepare(
-        `DELETE FROM __autobyteus_application_run_lookup
-          WHERE application_id = ?
-            AND binding_id = ?`,
-      ).run(applicationId, bindingId);
-    });
-  }
-
-  clearApplication(applicationId: string): void {
+  /**
+   * Rebuilds one application's rows from its binding records, open and ended (SR-008), in one transaction: the index
+   * never lacks an ended run while recovery attaches the open bindings.
+   */
+  rebuildApplication(applicationId: string, bindings: ReadonlyArray<Readonly<{ bindingId: string; runIds: string[] }>>): void {
     this.globalPlatformStateStore.withTransaction((db) => {
       db.prepare(`DELETE FROM __autobyteus_application_run_lookup WHERE application_id = ?`).run(applicationId);
-    });
-  }
-
-  deleteRunId(runId: string): void {
-    this.globalPlatformStateStore.withTransaction((db) => {
-      db.prepare(`DELETE FROM __autobyteus_application_run_lookup WHERE run_id = ?`).run(runId);
+      for (const binding of bindings) insertRows(db, applicationId, binding.bindingId, binding.runIds);
     });
   }
 }

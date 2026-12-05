@@ -523,7 +523,6 @@ describe("Application context capability integration", () => {
     const lifecycleHub = new ApplicationRunBindingLifecycleHub();
     const terminalTransitionService = new ApplicationRunBindingTerminalTransitionService({
       bindingStore,
-      lookupStore,
       ingressService: ingressService as never,
       lifecycleHub,
     });
