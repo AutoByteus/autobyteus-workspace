@@ -178,7 +178,8 @@ jobs:
           set -euo pipefail
           BUILD_DIR="${RUNNER_TEMP}/ios-build"
           SMOKE_DIR="${RUNNER_TEMP}/ios-smoke"
-          mkdir -p "$BUILD_DIR" "$SMOKE_DIR"
+          TRANSPORT_DIR="${RUNNER_TEMP}/ios-transport"
+          mkdir -p "$BUILD_DIR" "$SMOKE_DIR" "$TRANSPORT_DIR"
 
           autobyteus-ios/scripts/ios-release-contract-check.py 2>&1 | tee "$BUILD_DIR/ios-release-contract-check.log"
 
@@ -208,6 +209,8 @@ jobs:
             test 2>&1 | tee "$BUILD_DIR/xcodebuild-core-tests.log"
 
           autobyteus-ios/scripts/ios-simulator-smoke.sh "$SMOKE_DIR" 2>&1 | tee "$SMOKE_DIR/simulator-smoke.log"
+
+          autobyteus-ios/scripts/ios-transport-check.sh "$TRANSPORT_DIR" 2>&1 | tee "$TRANSPORT_DIR/transport-check.log"
 
           app_path="$(find "$HOME/Library/Developer/Xcode/DerivedData" -path '*/Build/Products/Debug-iphonesimulator/AutoByteus.app' -type d | head -n 1 || true)"
           if [[ -n "$app_path" && -d "$app_path" ]]; then
@@ -268,6 +271,7 @@ jobs:
           path: |
             ${{ runner.temp }}/ios-build/**
             ${{ runner.temp }}/ios-smoke/**
+            ${{ runner.temp }}/ios-transport/**
           if-no-files-found: warn
           retention-days: 14
 

@@ -12,7 +12,8 @@ CURRENT_PROJECT_VERSION="${CURRENT_PROJECT_VERSION:-1}"
 # which needs an iPad destination: `xcodebuild … -only-testing:AutoByteusMobileUITests/DemoIPadUITests test`, and
 # `NativeMediaPlayerUITests` (autobyteus-574), which needs the fake node started with a video (its file says how), and
 # `NativeVideoRealNodeUITests` (autobyteus-574 API/E2E) and `NativeMediaRealNodeUITests` (autobyteus-642 API/E2E), which
-# need a real node (`native-video-node.mjs`; their files say how).
+# need a real node (`native-video-node.mjs`; their files say how), and `PrivateAddressTransportUITests`
+# (phone-setup-followups PFU-002), which needs lo0 aliases and a host precheck (`ios-transport-check.sh` says how).
 mkdir -p "$EVIDENCE_DIR"
 
 if [[ ! "$MARKETING_VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
@@ -47,6 +48,7 @@ xcodebuild \
   -skip-testing:AutoByteusMobileUITests/NativeMediaPlayerUITests \
   -skip-testing:AutoByteusMobileUITests/NativeVideoRealNodeUITests \
   -skip-testing:AutoByteusMobileUITests/NativeMediaRealNodeUITests \
+  -skip-testing:AutoByteusMobileUITests/PrivateAddressTransportUITests \
   IOS_BUNDLE_ID="$IOS_BUNDLE_ID" \
   IOS_SHARE_EXTENSION_BUNDLE_ID="$IOS_SHARE_EXTENSION_BUNDLE_ID" \
   MARKETING_VERSION="$MARKETING_VERSION" \
