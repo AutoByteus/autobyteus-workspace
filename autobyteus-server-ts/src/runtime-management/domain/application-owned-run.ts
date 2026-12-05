@@ -23,20 +23,13 @@ export type ApplicationOwnedRun =
 /** The application run with this ID, or null for a run no application owns (or whose binding has ended). */
 export type ApplicationRunOf = (runId: string) => Promise<ApplicationOwnedRun | null>;
 
-/**
- * `applicationRunOf` for the studio's run services, bound once the application platform exists (it is built after
- * them). Until then, and after release, no run is an application's.
- */
-export const createLateApplicationRunOf = (): Readonly<{
-  applicationRunOf: ApplicationRunOf;
-  bind(applicationRunOf: ApplicationRunOf): () => void;
-}> => {
-  let bound: ApplicationRunOf | null = null;
-  return Object.freeze({
-    applicationRunOf: async (runId: string) => (bound ? bound(runId) : null),
-    bind: (applicationRunOf: ApplicationRunOf) => {
-      bound = applicationRunOf;
-      return () => { if (bound === applicationRunOf) bound = null; };
-    },
-  });
-};
+/** The installed application that owns a run or a folder (records G and H, autobyteus-732). */
+export type RunOwnerApplication = Readonly<{ applicationId: string; name: string }>;
+
+/** Which installed application owns a run or a folder; read by the run list's visibility rule (DS-007). */
+export type ApplicationRunOwnersReader = Readonly<{
+  /** The owner of each listed run an installed application owns; runs no installed app owns are absent. */
+  ownersOfRuns(runIds: readonly string[]): Promise<ReadonlyMap<string, RunOwnerApplication>>;
+  /** The installed application whose folder holds this path, or null (also while application storage is held). */
+  folderOwner(rootPath: string): Promise<RunOwnerApplication | null>;
+}>;

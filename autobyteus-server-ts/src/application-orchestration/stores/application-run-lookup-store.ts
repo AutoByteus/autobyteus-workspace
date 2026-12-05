@@ -49,6 +49,22 @@ export class ApplicationRunLookupStore {
     });
   }
 
+  /** The lookups of these runs (one read for a whole run list); runs no application owns are absent. */
+  getLookupsByRunIds(runIds: readonly string[]): Map<string, ApplicationRunLookupRecord> {
+    const wanted = new Set(runIds);
+    if (wanted.size === 0) return new Map();
+    return this.globalPlatformStateStore.withDatabase((db) => {
+      const rows = db
+        .prepare(`SELECT run_id, application_id, binding_id FROM __autobyteus_application_run_lookup`)
+        .all() as Array<{ run_id: string; application_id: string; binding_id: string }>;
+      return new Map(rows.filter((row) => wanted.has(row.run_id)).map((row) => [row.run_id, {
+        runId: row.run_id,
+        applicationId: row.application_id,
+        bindingId: row.binding_id,
+      } satisfies ApplicationRunLookupRecord]));
+    });
+  }
+
   replaceBindingLookups(applicationId: string, bindingId: string, runIds: string[]): void {
     this.globalPlatformStateStore.withTransaction((db) => {
       db.prepare(

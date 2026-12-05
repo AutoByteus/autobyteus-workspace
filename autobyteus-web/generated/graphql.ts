@@ -1207,12 +1207,14 @@ export type DeleteSkillResult = {
 
 export type DeleteStoredRunMutationResult = {
   __typename?: 'DeleteStoredRunMutationResult';
+  code?: Maybe<Scalars['String']['output']>;
   message: Scalars['String']['output'];
   success: Scalars['Boolean']['output'];
 };
 
 export type DeleteStoredTeamRunMutationResult = {
   __typename?: 'DeleteStoredTeamRunMutationResult';
+  code?: Maybe<Scalars['String']['output']>;
   message: Scalars['String']['output'];
   success: Scalars['Boolean']['output'];
 };
@@ -3739,6 +3741,7 @@ export type RunHistoryAgentGroupObject = {
 
 export type RunHistoryItemObject = {
   __typename?: 'RunHistoryItemObject';
+  application?: Maybe<RunOwnerApplication>;
   archivedAt?: Maybe<Scalars['String']['output']>;
   createdAt: Scalars['String']['output'];
   displayName?: Maybe<Scalars['String']['output']>;
@@ -3803,8 +3806,15 @@ export type RunModelSelectionObject = {
   runtimeKind: Scalars['String']['output'];
 };
 
+export type RunOwnerApplication = {
+  __typename?: 'RunOwnerApplication';
+  applicationId: Scalars['String']['output'];
+  name: Scalars['String']['output'];
+};
+
 export type RunResumeConfigPayload = {
   __typename?: 'RunResumeConfigPayload';
+  application?: Maybe<RunOwnerApplication>;
   displayName?: Maybe<Scalars['String']['output']>;
   isActive: Scalars['Boolean']['output'];
   metadataConfig: RunMetadataConfigObject;
@@ -4052,6 +4062,7 @@ export type TeamRunExecutionCheckpointPayload = {
 
 export type TeamRunResumeConfigPayload = {
   __typename?: 'TeamRunResumeConfigPayload';
+  application?: Maybe<RunOwnerApplication>;
   baseChangeSequence: Scalars['Int']['output'];
   displayName?: Maybe<Scalars['String']['output']>;
   executionTree: Scalars['JSON']['output'];
@@ -4659,6 +4670,7 @@ export type WorkspaceHistoryTeamDefinitionObject = {
 
 export type WorkspaceHistoryTeamRunItemObject = {
   __typename?: 'WorkspaceHistoryTeamRunItemObject';
+  application?: Maybe<RunOwnerApplication>;
   archivedAt?: Maybe<Scalars['String']['output']>;
   coordinatorAddress: Scalars['String']['output'];
   createdAt: Scalars['String']['output'];
@@ -4700,6 +4712,7 @@ export type WorkspaceMetadata = {
 export type WorkspaceRunHistoryGroupObject = {
   __typename?: 'WorkspaceRunHistoryGroupObject';
   agentDefinitions: Array<RunHistoryAgentGroupObject>;
+  application?: Maybe<RunOwnerApplication>;
   teamDefinitions: Array<WorkspaceHistoryTeamDefinitionObject>;
   workspaceName: Scalars['String']['output'];
   workspaceRootPath: Scalars['String']['output'];

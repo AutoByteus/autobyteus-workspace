@@ -159,6 +159,27 @@ describe("WorkspaceManager", () => {
     }
   });
 
+  it("autobyteus-732: leaves an installed application's folders out of the list while the visibility rule hides them; opening one by ID still works", async () => {
+    const regularRoot = createTempRoot();
+    const appRoot = path.join(appDataDir, "applications", "lead-radar", "workspace");
+    fs.mkdirSync(appRoot, { recursive: true });
+    const regular = await manager.ensureWorkspaceByRootPath(regularRoot);
+    const app = await manager.ensureWorkspaceByRootPath(appRoot);
+    let showApplicationRuns = false;
+    manager.useApplicationRunVisibility({
+      isFolderListed: async (rootPath: string) => showApplicationRuns || !rootPath.startsWith(path.join(appDataDir, "applications")),
+    });
+    try {
+      expect((await manager.listVisibleWorkspaces()).map((workspace) => workspace.workspaceId)).toEqual([regular.workspaceId]);
+      expect(await manager.getOrCreateWorkspace(app.workspaceId)).toBe(app);
+      showApplicationRuns = true;
+      expect((await manager.listVisibleWorkspaces()).map((workspace) => workspace.workspaceId).sort())
+        .toEqual([regular.workspaceId, app.workspaceId].sort());
+    } finally {
+      fs.rmSync(regularRoot, { recursive: true, force: true });
+    }
+  });
+
   it("returns undefined for unknown workspace IDs", () => {
     expect(manager.getWorkspaceById("missing")).toBeUndefined();
   });

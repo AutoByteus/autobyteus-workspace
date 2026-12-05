@@ -508,6 +508,7 @@ const ORCHESTRATION_BUILD_FIELDS = [
   "overrideStore",
   "journalStore",
   "stopMarks",
+  "folderStore",
   "agentExecution",
   "teamExecution",
   "streaming",
@@ -2826,6 +2827,7 @@ describe("application framework architecture boundaries", () => {
       "agentActivityService",
       "runningApplicationsFeed",
       "applicationRunOf",
+      "runOwners",
     ]]);
     for (const removedLeaf of [
       "agentRunManager",

@@ -1,3 +1,5 @@
+import type { ApplicationRunVisibility } from "./application-run-visibility.js";
+import type { RunOwnerApplication } from "../../runtime-management/domain/application-owned-run.js";
 import type { DelegationIndex } from "../../agent-collaboration/delegation/delegation-index.js";
 import { appConfigProvider } from "../../config/app-config-provider.js";
 import { createTopLevelRunRule } from "./top-level-run-rule.js";
@@ -24,6 +26,8 @@ export interface WorkspaceRunHistoryGroup {
   workspaceName: string;
   agentDefinitions: RunHistoryAgentGroup[];
   teamDefinitions: WorkspaceTeamDefinitionHistoryGroup[];
+  /** The installed application whose folder this is (record H, autobyteus-732); null for the user's own folder. */
+  application: RunOwnerApplication | null;
 }
 
 export interface WorkspaceTeamDefinitionHistoryGroup {
@@ -61,6 +65,7 @@ export class WorkspaceRunHistoryService {
   private readonly topLevel: (run: TaskExecutionReference) => boolean;
   /** autobyteus-591 DN-6: a peer-started run whose delegating node closed every Task naming it is not listed. */
   private readonly closedDelegations: Pick<ClosedDelegations, "has">;
+  private readonly applicationRuns: Pick<ApplicationRunVisibility, "folderOwner"> | null;
 
   constructor(
     options: {
@@ -71,8 +76,11 @@ export class WorkspaceRunHistoryService {
       topLevel?: (run: TaskExecutionReference) => boolean;
       /** The peer-started runs their delegating node closed (loaded once; read in memory per row). */
       closedDelegations: Pick<ClosedDelegations, "has">;
+      /** Installed applications' folders are labelled with their app (record H); absent: no app owns a folder. */
+      applicationRunVisibility?: Pick<ApplicationRunVisibility, "folderOwner">;
     },
   ) {
+    this.applicationRuns = options.applicationRunVisibility ?? null;
     this.closedDelegations = options.closedDelegations;
     this.topLevel = options.topLevel ?? createTopLevelRunRule(() => appConfigProvider.config.getMemoryDir(), options.tree);
     this.agentRunHistoryService =
@@ -94,7 +102,7 @@ export class WorkspaceRunHistoryService {
       this.teamRunHistoryService.listTeamRunHistory((row) => this.listed({ teamRunId: row.teamRunId })),
     ]);
 
-    return buildWorkspaceGroups(agentWorkspaceGroups, teamRuns)
+    return (await this.withFolderOwners(buildWorkspaceGroups(agentWorkspaceGroups, teamRuns)))
       .sort((a, b) => a.workspaceName.localeCompare(b.workspaceName));
   }
 
@@ -108,12 +116,23 @@ export class WorkspaceRunHistoryService {
       this.teamRunHistoryService.listTeamRunHistory((row) => this.listed({ teamRunId: row.teamRunId })),
     ]);
 
-    return buildWorkspaceGroups(agentWorkspaceGroups, teamRuns, canonicalRootPath)[0] ?? {
+    return (await this.withFolderOwners(buildWorkspaceGroups(agentWorkspaceGroups, teamRuns, canonicalRootPath)))[0] ?? {
       workspaceRootPath: canonicalRootPath,
       workspaceName: workspaceNameFromRootPath(canonicalRootPath),
       agentDefinitions: [],
       teamDefinitions: [],
+      application: await this.folderOwnerOf(canonicalRootPath),
     };
+  }
+
+  private async withFolderOwners(groups: Omit<WorkspaceRunHistoryGroup, "application">[]): Promise<WorkspaceRunHistoryGroup[]> {
+    return Promise.all(groups.map(async (group) => ({ ...group, application: await this.folderOwnerOf(group.workspaceRootPath) })));
+  }
+
+  private folderOwnerOf(workspaceRootPath: string): Promise<RunOwnerApplication | null> {
+    return workspaceRootPath === UNASSIGNED_TEAM_WORKSPACE_KEY || !this.applicationRuns
+      ? Promise.resolve(null)
+      : this.applicationRuns.folderOwner(workspaceRootPath);
   }
 }
 
@@ -138,8 +157,8 @@ const buildWorkspaceGroups = (
   }>,
   teamRuns: TeamRunHistoryItem[],
   onlyWorkspaceRootPath: string | null = null,
-): WorkspaceRunHistoryGroup[] => {
-  const grouped = new Map<string, WorkspaceRunHistoryGroup>();
+): Omit<WorkspaceRunHistoryGroup, "application">[] => {
+  const grouped = new Map<string, Omit<WorkspaceRunHistoryGroup, "application">>();
 
   const shouldInclude = (workspaceRootPath: string): boolean =>
     !onlyWorkspaceRootPath || workspaceRootPath === onlyWorkspaceRootPath;

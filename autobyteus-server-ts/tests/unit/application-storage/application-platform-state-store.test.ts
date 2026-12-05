@@ -45,6 +45,10 @@ describe("ApplicationPlatformStateStore (record A, autobyteus-732)", () => {
     await expect(fs.stat(layout.platformDatabasePath)).resolves.toBeTruthy();
     await expect(storage.platformStateStore.listKnownApplicationIds()).resolves.toEqual([LEAD_RADAR]);
     await expect(storage.platformStateStore.getExistingStatePresence(LEAD_RADAR)).resolves.toBe("PRESENT");
-    expect(storage.folderStore.listFolders()).toEqual([{ applicationId: LEAD_RADAR, folderName: "lead-radar" }]);
+    expect(storage.folderStore.find(LEAD_RADAR)).toBe("lead-radar");
+    expect(storage.folderStore.applicationIdOfPath(path.join(layout.rootPath, "workspace", "notes"))).toBe(LEAD_RADAR);
+    expect(storage.folderStore.applicationIdOfPath(path.join(tempRoot, "applications", "other-app"))).toBeNull();
+    expect(storage.folderStore.applicationIdOfPath(path.join(tempRoot, "applications"))).toBeNull();
+    expect(storage.folderStore.applicationIdOfPath(path.join(tempRoot, "elsewhere"))).toBeNull();
   });
 });

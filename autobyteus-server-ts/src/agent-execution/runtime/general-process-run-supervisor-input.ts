@@ -24,6 +24,7 @@ import type { EpisodicCatalog } from "../../agent-episodic-catalog/services/epis
 import type { AgentDefinitionChangeSignal } from "../../agent-definition/services/agent-definition-change-signal.js";
 import type { TeamChangeNoticeSource } from "../../agent-team-execution/membership/team-change-notice-source.js";
 import type { ApplicationRunOf } from "../../runtime-management/domain/application-owned-run.js";
+import type { ApplicationRunVisibility } from "../../run-history/services/application-run-visibility.js";
 
 /** What the host composition gives the general process run supervisor: its definitions, owners and dispositions. */
 export type GeneralProcessRunSupervisorInput = Readonly<{
@@ -54,8 +55,11 @@ export type GeneralProcessRunSupervisorInput = Readonly<{
   receivedFiles: ReceivedFilesPlacement & Readonly<{ sweep(): Promise<void> }>;
   /** The host's discovery for the discovery tools (autobyteus-500 FU-011). */
   peerDiscovery: PeerDiscoveryAccess;
-  /** The studio's (autobyteus-732, SR-007): an application's run, whose stop goes to the app's host; absent elsewhere. */
-  applicationRunOf?: ApplicationRunOf;
+  /**
+   * The studio's (autobyteus-732), absent elsewhere: an application's run, whose stop goes to the app's host (SR-007),
+   * and the visibility of applications' runs in the team run history (DS-007).
+   */
+  applicationHost?: Readonly<{ applicationRunOf: ApplicationRunOf; runVisibility: ApplicationRunVisibility }>;
   modelSelectionValidator: RunModelSelectionValidator & Pick<RunModelSelectionService, "listOptions" | "listOptionsMany" | "storedModelOffer">;
   /** Neutral Task agent resource port from the host composition, forwarded to every root builder. */
   taskRecords: RunTaskRecords;

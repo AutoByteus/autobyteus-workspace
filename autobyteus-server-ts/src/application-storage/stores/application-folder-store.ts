@@ -98,12 +98,21 @@ export class ApplicationFolderStore {
     return folderNames.filter((name) => !recorded.has(name)).sort();
   }
 
-  /** Every recorded folder, for the folder-owner rule (which app's folder a path is in). */
-  listFolders(): Array<{ applicationId: string; folderName: string }> {
+  /**
+   * The application whose folder holds this path (`<appData>/applications/<folder_name>/…`), or `null`: the
+   * folder-owner rule (record H).
+   */
+  applicationIdOfPath(rootPath: string): string | null {
     requireApplicationStorageReady();
-    return this.dependencies.globalPlatformStateStore.withDatabase((db) =>
-      (db.prepare(`SELECT application_id, folder_name FROM __autobyteus_application_folders`)
-        .all() as Array<{ application_id: string; folder_name: string }>)
-        .map((row) => ({ applicationId: row.application_id, folderName: row.folder_name })));
+    const applicationsRoot = path.resolve(this.dependencies.appConfig.getAppDataDir(), "applications");
+    const relative = path.relative(applicationsRoot, path.resolve(rootPath));
+    if (!relative || relative.startsWith("..") || path.isAbsolute(relative)) return null;
+    const folderName = relative.split(path.sep)[0];
+    return this.dependencies.globalPlatformStateStore.withDatabase((db) => {
+      const row = db
+        .prepare(`SELECT application_id FROM __autobyteus_application_folders WHERE folder_name = ? LIMIT 1`)
+        .get(folderName) as { application_id: string } | undefined;
+      return row?.application_id ?? null;
+    });
   }
 }

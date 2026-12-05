@@ -1,3 +1,5 @@
+import type { ApplicationFolderStore } from "../../application-storage/stores/application-folder-store.js";
+import { ApplicationRunOwners } from "../../application-orchestration/services/application-run-owners.js";
 import type { AgentDefinitionService } from "../../agent-definition/services/agent-definition-service.js";
 import { getProcessProviderRelayAccess } from "../../credential-proxy/provider-relays/provider-relay-process-access.js";
 import type { AgentTeamDefinitionService } from "../../agent-team-definition/services/agent-team-definition-service.js";
@@ -79,6 +81,7 @@ export type ApplicationOrchestrationAssemblyInput = Readonly<{
   overrideStore: ApplicationLaunchOverrideStore;
   journalStore: ApplicationExecutionEventJournalStore;
   stopMarks: ApplicationStopMarks;
+  folderStore: ApplicationFolderStore;
   agentExecution: ApplicationAgentExecution;
   teamExecution: ApplicationTeamExecution;
   streaming: ApplicationExecutionStreaming;
@@ -304,6 +307,11 @@ export const createApplicationOrchestrationServices = (
       lookupStore: input.runLookupStore,
       bindingStore: input.bindingStore,
       host: orchestrationHostService,
+    }),
+    runOwners: new ApplicationRunOwners({
+      lookupStore: input.runLookupStore,
+      folderStore: input.folderStore,
+      bundleService: input.bundleService,
     }),
   });
 };

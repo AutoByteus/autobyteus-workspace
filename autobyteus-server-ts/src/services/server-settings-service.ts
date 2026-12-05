@@ -54,6 +54,10 @@ import {
   SHOW_INTERNAL_AGENTS_SETTING_KEY,
 } from "../config/show-internal-agents-setting.js";
 import {
+  normalizeShowApplicationRunsForPersistence,
+  SHOW_APPLICATION_RUNS_SETTING_KEY,
+} from "../config/show-application-runs-setting.js";
+import {
   MODEL_ROUTER_LLM_CONFIG_SETTING_KEY,
   MODEL_ROUTER_MODEL_SETTING_KEY,
   MODEL_ROUTER_RUNTIME_SETTING_KEY,
@@ -264,6 +268,13 @@ export class ServerSettingsService {
       {
         normalizeForPersistence: normalizeShowInternalAgentsForPersistence,
       },
+    );
+
+    this.registerPredefinedSetting(
+      SHOW_APPLICATION_RUNS_SETTING_KEY,
+      "Show application runs (the runs and folders of installed applications, labelled with their app) in the run list and Workspaces (true/false). Default: false. Takes effect on the next list. Set in Settings → Applications.",
+      true,
+      { normalizeForPersistence: normalizeShowApplicationRunsForPersistence },
     );
 
     this.registerPredefinedSetting(

@@ -39,7 +39,7 @@ import { getGeneralProcessPublishedArtifactPublisher } from "../services/publish
 import { StudioRunModelConfigService } from "../run-history/services/studio-run-model-config-service.js";
 import { createStudioPackageServices } from "./studio-package-services.js";
 import { composeStudioRemoteCollaboration, createLateRemoteCollaborationBinding, type LateRemoteCollaborationBinding } from "./remote-collaboration-composition.js";
-import { createLateApplicationRunOf } from "../runtime-management/domain/application-owned-run.js";
+import { createLateApplicationHost } from "./late-application-host.js";
 import { composeSandboxes } from "./sandbox-composition.js";
 import { createCollaborationRootResolver } from "./collaboration-root-resolver.js";
 import { composeRunningAgents } from "./running-agents-composition.js";
@@ -252,7 +252,7 @@ export const buildStudioServer = async (input: {
       baseUrl: input.appConfig.getBaseUrl(),
     });
     const remote = createLateRemoteCollaborationBinding(); // FU-011: composed below, after the run services; read on use
-    const applicationRuns = createLateApplicationRunOf(); // SR-007: the app runtime is composed after the run services
+    const applicationRuns = createLateApplicationHost(workspaceManager); // autobyteus-732: the app runtime is composed after the run services
     // autobyteus-587: the node's received files and the outgoing files of cross-node messages and delegations.
     const files = composeRemoteFiles({ appDataDir: input.appConfig.getAppDataDir(), memoryDir: input.appConfig.getMemoryDir(),
       channel: remote.channel, workspaces: workspaceManager });
@@ -329,7 +329,7 @@ export const buildStudioServer = async (input: {
       definitionChanges: hostDefinitionServices.agentDefinitionChanges, teamChangeNotices: platformNotices.teamChangeNotices,
       runtimeSwitching: { memory: new RuntimeSwitchRecorder() },
       remoteChannel: remote.channel, peerDiscovery: remote.discovery,
-      receivedFiles: files.receivedFiles, applicationRunOf: applicationRuns.applicationRunOf,
+      receivedFiles: files.receivedFiles, applicationHost: applicationRuns,
     });
     generalProcessAuthority = null;
     // One root resolution for inbound remote messages and restart resume (autobyteus-285 D5).
@@ -357,7 +357,7 @@ export const buildStudioServer = async (input: {
     // autobyteus-461 SR-047 steps 4–8: the Task service, delegation and messages between runs, the views' owners, their consumers.
     const currentCollaboration = collaboration = await composeCollaboration({ memoryDir: input.appConfig.getMemoryDir(), taskSide,
       runs: generalProcessRunSupervisor, rootResolver, activeRoots: getActiveCollaborationRootDirectory(), remoteChannel: remote.channel, episodicCatalog: deletedRuns,
-      outgoingFiles: files.outgoingFiles, running, closedDelegations });
+      outgoingFiles: files.outgoingFiles, running, closedDelegations, applicationRunVisibility: applicationRuns.runVisibility });
     // autobyteus-587 RF-10: the startup sweep of received files no run uses and of uploads abandoned for 24 hours.
     void files.receivedFiles.sweep().catch((error: unknown) =>
       console.warn(`Received files were not swept at startup: ${error instanceof Error ? error.message : String(error)}`));
@@ -383,7 +383,7 @@ export const buildStudioServer = async (input: {
       receivedFiles: files.receivedFiles,
     });
     const currentApplicationRuntime = applicationServices.applicationRuntime;
-    applicationRuntime = currentApplicationRuntime; applicationRuns.bind(currentApplicationRuntime.hostManagement.applicationRunOf);
+    applicationRuntime = currentApplicationRuntime; applicationRuns.bind(currentApplicationRuntime.hostManagement);
     const runModelConfigService = new StudioRunModelConfigService({
       modelSelectionService: modelSelectionValidator,
       applicationRunOwnership: currentApplicationRuntime.hostManagement.runOwnership,

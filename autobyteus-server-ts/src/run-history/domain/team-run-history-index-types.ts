@@ -1,3 +1,4 @@
+import type { RunOwnerApplication } from "../../runtime-management/domain/application-owned-run.js";
 import type { AgentApiStatus } from "../../agent-execution/domain/agent-status-payload.js";
 import type { RuntimeKind } from "../../runtime-management/runtime-kind-enum.js";
 import type {
@@ -41,4 +42,6 @@ export interface TeamRunHistoryItem {
   isActive: boolean;
   members: TeamRunMemberHistoryItem[];
   rootTeam: TeamRunExecutionTreeDto["root_team"];
+  /** The installed application that started the run (record G, autobyteus-732); null for the user's own run. */
+  application: RunOwnerApplication | null;
 }

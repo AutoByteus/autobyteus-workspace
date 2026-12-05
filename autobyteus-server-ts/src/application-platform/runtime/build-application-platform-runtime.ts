@@ -100,10 +100,11 @@ export const buildApplicationPlatformRuntime = (
   input: ApplicationPlatformBuildInput,
 ): ApplicationPlatformRuntime => {
   const globalPlatformStateStore = new ApplicationGlobalPlatformStateStore(input.appConfig);
+  const folderStore = new ApplicationFolderStore({ appConfig: input.appConfig, globalPlatformStateStore });
   const storageLifecycleService = new ApplicationStorageLifecycleService({
     appConfig: input.appConfig,
     applicationBundleService: input.bundleService,
-    folderStore: new ApplicationFolderStore({ appConfig: input.appConfig, globalPlatformStateStore }),
+    folderStore,
   });
   const platformStateStore = new ApplicationPlatformStateStore({ storageLifecycleService });
   const availabilityRegistry = new ApplicationAvailabilityStateRegistry();
@@ -173,6 +174,7 @@ export const buildApplicationPlatformRuntime = (
     overrideStore,
     journalStore,
     stopMarks,
+    folderStore,
     agentExecution: executionScope.agentExecution,
     teamExecution: executionScope.teamExecution,
     streaming: executionScope.streaming,
@@ -343,6 +345,7 @@ export const buildApplicationPlatformRuntime = (
         runOwnership: services.runOwnershipService,
         /** The studio's run services stop an application's run through its host (SR-007). */
         applicationRunOf: services.applicationRunOf,
+        runOwners: services.runOwners,
         activeAgentRuns: Object.freeze({
           countByRuntimeKind: (runtimeKind: RuntimeKind) => executionScope.countActiveAgentRuns(runtimeKind),
         }),
