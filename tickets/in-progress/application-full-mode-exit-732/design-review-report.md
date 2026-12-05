@@ -1,0 +1,262 @@
+# Design Review Report
+
+## Review Round Meta
+
+- Upstream Requirements Doc: `requirements-doc.md` (SR-002, Approved, unchanged)
+- Upstream Investigation Notes: `investigation-notes.md` (A-01…A-25)
+- Upstream Solution Revision Record: `solution-revision-record.md` (SR-001…SR-008)
+- Reviewed Design Spec: `design-spec.md` (SR-008; narrow re-review of the SR-008 delta; SR-007 and SR-006 as reviewed in ARCH-REV-005 and ARCH-REV-004; the rest as passed in ARCH-REV-003)
+- Supplemental Task Artifacts Reviewed:
+  - `ui-ux-spec.md` (VIS-001…VIS-025);
+  - `evidence/data-contract/`, `evidence/repro/`;
+  - `solution-designer-handoff.md` (sections "Round 2" and "Round 3");
+  - `data_migration_guideline.md` §1, §2, §4, §5;
+  - `docs/modules/applications.md`.
+- Relevant Solution Revision IDs: SR-002 … SR-008
+- Architecture Review Revision Record: `architecture-review-revision-record.md`
+- Current Architecture Review Revision ID: `ARCH-REV-006`
+- Current Review Round: 6 (narrow: the SR-008 delta)
+- Trigger: Solution Designer, SR-008, which answers the implementation engineer's Design Impact A-25 (the run lookup forgets ended app runs), 2026-12-05
+- Prior Review Round Reviewed: 5 (`ARCH-REV-005`, Pass, 10)
+- Latest Authoritative Round: 6
+- Current-State Evidence Basis:
+  - base `0ce9abfd1c`; `origin/personal` is 1 commit ahead, and that commit changes only `tickets/` (rechecked 2026-12-05);
+  - the code cited in rounds 1 and 2 still holds;
+  - round 3 changed only the design text, which I checked against the code read in round 2:
+    - `application-platform-lifecycle.ts:72-82`;
+    - `server-runtime.ts:244-249`;
+    - `docs/modules/applications.md:259-264`.
+
+## SR-008 Delta Review (round 6)
+
+- Premises, checked against the code (slices 1-4 at `4cf84baa46`):
+  - The end of a binding removes its lookup rows. **True** (`application-run-binding-terminal-transition-service.ts:89`).
+  - Recovery clears the lookup and rebuilds it from open bindings only. **True** (`application-orchestration-recovery-service.ts:90-94`, `listNonterminalBindings`).
+  - So an ended app run loses G and comes back into the user's run list. This defeats BEH-011 / AC-011 for most app runs. **Confirmed.**
+- Every reader of the lookup, listed by search (`getLookupByRunId`):
+  - `ApplicationRunOwnershipService.hasLiveRunOwnership` (`:85`). It already checks the binding status (`classifyBinding`), so an ended binding answers `false`, as it did when the row was missing. Its callers (`studio-run-model-config-service.ts:47-142`) see no change.
+  - `createApplicationRunOf` (`application-owned-run-lookup.ts:17`). It must get the status check the design states. Today it would answer `binding_run` for an ended binding, and `terminate` would report success for a run it did not stop. When it answers `null`, the studio falls through to its own paths:
+    - an app agent run's metadata carries `applicationExecutionContext`, so it is not eligible for `stopRoot` (`standalone-agent-run-eligibility.ts:8-9`);
+    - `getActiveRun` and `getManagedTeamRun` look only at live runs.
+
+    So the answer is "not found", and nothing is restored. **The design's statement holds.**
+  - G's `ownerOfRun` (slice 5) reads the lookup plus the installed catalog. Correct for ended runs, and a removed app's runs answer no owner.
+  - Writers: the observer (`:248`, open bindings) and recovery. No other code removes rows except `clearApplication`, inside the rebuild.
+- One binding per run: every binding creates new runs (`application-run-binding-launch-service.ts:115, 201, 219`). A run ID therefore belongs to exactly one binding, so a rebuild from all bindings cannot point a live run at an ended binding, whatever the order.
+- Lifetime: binding records are never deleted (no `DELETE` of `__autobyteus_run_bindings` in `src`). "As long as the binding record exists" therefore means for good, consistent with REQ-011 (app runs stay hidden). The size is one row per app run: small.
+- Persisted data: `Discard or Rebuild` is justified. The lookup is derived from the bindings and is cleared and rebuilt per app at every startup (`resumeStartupApplication`, for every app with platform state) and at reentry (`application-reentry-service.ts:156`). Pre-upgrade ended runs come back on the first start. No migration.
+- Held state: recovery does not run, and the lookup stays as it was, consistent with AR-013 (the user's list does not read app storage). The rejected option B would read held storage; rejecting it is right.
+- Verdict on the delta: sound. No new finding. Two implementation checks (below).
+
+## SR-007 Delta Review (round 5)
+
+- Premises, checked against the code:
+  - App runs live in the application scope's own run services and manager. **True** (`application-execution-scope-kernel-builder.ts:154-167, 301-317`).
+  - The GraphQL terminate mutations use the studio's services. **True** (`agent-run.ts:144-153` `getStudioAgentRunService()`, `agent-team-run.ts:194`).
+  - So SR-004's `STOPPING` (`agent-run-service.ts:151`, `team-run-service.ts:306`) fires in a service that does not hold the app run, and the app observer never sees it. **Confirmed.** SR-004's design rested on a wrong premise that I also accepted in ARCH-REV-002 (I checked the entry point, not which service instance holds app runs).
+- Routing:
+  - `applicationRunOf(runId)` sits beside `peerRunOf` (`agent-run-service.ts:153`, `team-run-service.ts:308`). It is a function passed in, wired where `peerRunOf` is wired (`general-process-run-supervisor.ts:320-351`), and the application scope's services get none.
+  - The application runtime is built before the studio supervisor (`build-studio-server.ts:135` before `:308`), so the host is there to wire. The dependency points inward through a narrow function, as `PeerRunOf` does.
+- Data D: the host's `endBinding` reads `endedWhileWorkingOf` before `detachBinding` and the terminate (`application-orchestration-host-service.ts:349-352`). So every stop of an app run (the app's Stop, the SDK's own end, the user's single-run stop) reads the working state before any interrupt, through one owner. Removing `STOPPING` removes a path nothing reaches (Principle 7), and the round-2 residual about a frozen `STOPPING` value goes with it.
+- Member runs: the run lookup stores member run IDs as well as the root (`application-run-observer-service.ts:46-52` `collectBindingRunIds`). So `applicationRunOf` can tell a member run from the binding's root and refuse it with `RUN_OWNED_BY_APPLICATION`. The run view of an app run is read-only (record G), so stop is the only studio action that reaches app runs. There is no second path for input or restore.
+- The "second copy" risk today: the check comes first, so the studio service never reaches its own manager or `standaloneRuns` for an app-owned ID.
+- AR-014 (from round 4): **resolved.** Design step 0 is at line 384. The code identifies recorded folders first and applies the released rule only to unrecorded ones (`application-short-folders-migration.ts:75-80`).
+- Verdict on the delta: sound. No new finding.
+
+## SR-006 Delta Review (round 4)
+
+- Premises, checked:
+  - The devkit README promises `config` works "whether or not the host is running" (`autobyteus-application-devkit/README.md:52-53`). **True.** The export tests `data-kinds` and `data-rule` use fresh data dirs (`application-config-export.test.mjs`). **True.** Under SR-005, `config` on a data dir no host had started would have refused, so SR-006 protects preserved devkit behavior.
+  - `listUnrecordedFolderNames()` is a current-schema fact and needs no old names. **True** (`application-folder-store.ts:87-100`). It reads only the directory listing and `folder_name`, and writes nothing. `config` still runs no migration, so the one-writer rule (AR-012, guideline §5) holds.
+  - "Allocation writes the A row before the folder." **True** (`application-storage-lifecycle-service.ts:98-107`: `allocate`, then `ensureApplicationStorageDirectories`, then `bootstrapPlatformTables`). `folder_name` is UNIQUE and `application_id` is the primary key, so no duplicate row can exist.
+  - Races with a host:
+    - A host mid-move has a renamed folder with no row yet, so `config` refuses.
+    - Once every folder has its row, `config` may write settings beside the host's step-6 rewrite. Both use SQLite transactions on `platform.sqlite`, and the rewrite touches only `workspaceRootPath`.
+    - Acceptable.
+- **The new normal sequence.** `config` on a fresh data dir, then the host starts for the first time. The host's first migration attempt now meets folders that current code created. The design says it "sees it with its row and skips it (step 2)". Step 2 is keyed by the identity from step 1, the frozen released rule: `storage_meta.application_id`, then recovery queries, then the decoded folder name.
+  - Normal case: `bootstrapPlatformTables` writes `storage_meta.application_id`. Step 1 finds the real ID, and step 2 skips the folder. **Correct.**
+  - Crash window (AR-014): `config` stopped after the folder exists but before the meta row. Step 1 falls back to decoding the short name (`lead-radar` → ID `lead-radar`). Step 2 finds no row for that ID. Steps 3-4 rename the real app's folder to `lead-radar-2` and insert a phantom A row. The phantom ID then reaches `listKnownApplicationIds` consumers on every start: recovery, dispatch and catalog reconciliation.
+- Verdict on the delta: sound, with one Low finding (AR-014).
+
+## Routing Classification Review
+
+- Task size: `Large`. Architectural risk: `High`. Unchanged and justified. Independent review required: `Yes`.
+
+## Upstream Behavior And Production-Path Basis Confirmation
+
+- Overall Basis Status: `Confirmed`.
+- Requirements, scope guardrail and preserved behavior are unchanged and understood. No finding remains open.
+- Statements the round-3 revision relies on, checked against the code:
+  - "`recoverAfterListen` resolves at once from `held`". This is a design change to the state rule at `application-platform-lifecycle.ts:78-80`, which today rejects from any state other than `waiting_for_listener`. The walk "SCN-008 held, startup" states the result: the server starts.
+  - "`ownerOfRun` reads the run lookup and the catalog, which are not held". **True.** The run lookup is in the global `orchestration.sqlite` (`application-global-platform-state-store.ts:20-27`), not in record A.
+  - "`config` may run beside a live host" (`docs/modules/applications.md:259-264`). **True.** `config` now runs no migration and only reads `capabilityReadiness()` (`app-data-migration-runner.ts:63-78`, read-only).
+
+| Behavior ID | Kind | Design Alignment | Trigger / Evidence | Target Path / Spine | Status |
+| --- | --- | --- | --- | --- | --- |
+| BEH-001…BEH-009, BEH-011, BEH-012 | User/System | Pass | Pass | Pass | Confirmed |
+
+## Supplemental Artifact Coherence Verdict
+
+| Artifact | Purpose | Linked | Complete | Consistent | Status | Required Action |
+| --- | --- | --- | --- | --- | --- | --- |
+| `ui-ux-spec.md` + VIS | Pass | Pass | Pass | Pass (REQ-001 governs the stale UXJ-002 line, per the design's guidance) | Pass | — |
+| `evidence/` | Pass | Pass | Pass | Pass | Pass | — |
+
+## Task Design Health Assessment Verdict
+
+All four areas: `Pass` (carried from ARCH-REV-002).
+
+## Data Contract Verdict
+
+| Record / Message | Fields | Identities / Lifecycle | Flows Walked | Checked | Layers Follow | Verdict |
+| --- | --- | --- | --- | --- | --- | --- |
+| A. Application folder (with the held state) | Pass | Pass | Pass: walks added for the run list while held, startup while held, and devkit `config` refused | Pass | Pass | Pass |
+| B, C, D, E, F (+ `stoppedApplicationIds`), G/H, I, K/K' | Pass | Pass | Pass | Pass | Pass | Pass (D also covers a refused terminate and the app's own `terminateRunBinding`, SR-005) |
+| Migration step 6 set (overrides included) | Pass | Pass | Pass | Pass | Pass | Pass |
+
+## Spine Inventory Verdict
+
+| Spine ID | Verdict | Notes |
+| --- | --- | --- |
+| DS-001 Enter / route rule | Pass | AR-011 resolved: the rule decides after the feed's first message; the starting state shows until then |
+| DS-002…DS-009, DS-011 | Pass | Carried |
+| DS-010 Migration and hold | Pass | AR-012, AR-013 resolved: the server and the standalone host are the only migration writers; each held consumer is stated |
+
+## Boundary Encapsulation Verdict
+
+`Pass` for every owner: run control, storage lifecycle and folder store, visibility, web host and feed stores.
+
+## Dependency Direction / Forbidden Shortcut Verdict
+
+`Pass`. The one process-wide lookup, the `application_storage` flag, meets Principle 16's conditions, as the `memory_sync` precedent does. `folderOwner` branches on the capability explicitly; it does not decide by absence.
+
+## Interface Boundary Verdict
+
+`Pass` for every interface. Empty indirection check: `Pass`.
+
+## Existing Capability / Subsystem Reuse Verdict
+
+`Pass` (carried).
+
+## Subsystem / Capability-Area Allocation Verdict
+
+| Area | Verdict | Notes |
+| --- | --- | --- |
+| `standalone-application-host` | Pass | `config` reads readiness. It is ready when the runner says so or nothing waits for the move (SR-006). Otherwise it refuses, and it never runs a migration |
+| `run-history`, `workspaces` | Pass | The held rule is stated |
+| Others | Pass | Carried |
+
+## Reusable Owned Structures / Shared Structure Tightness Verdict
+
+- Structures: `Pass`.
+- Derived consumers with a decision for each: `Pass`, including the readers of record A while held.
+- One vocabulary: `Pass`.
+
+## File Responsibility / Placement Verdict
+
+`Pass`. `standalone-application-configuration.ts` is in the mapping with its round-3 responsibility.
+
+## Removal / Decommission Completeness Verdict
+
+`Pass` (carried).
+
+## Legacy / Backward-Compatibility Verdict
+
+`Pass` (carried).
+
+## Persisted-Data Transition Verdict
+
+| Area | Decision | Evidence | Proportionate | Migration Safety | Verdict |
+| --- | --- | --- | --- | --- | --- |
+| App folders and references (overrides included) | Migration Required | Pass | Pass | Pass: isolated owner, frozen copies, held allocation, one writer, idempotent steps, per-app failure, whole-attempt hold without lockout, follow-ups for earlier writers | Pass |
+| C, I, `workspace/`; D | Not Affected; Directly Usable | Pass | Pass | N/A | Pass |
+
+## Change / Refactor Safety Verdict
+
+`Pass`.
+
+## Example Adequacy Verdict
+
+`Pass`.
+
+## Material Premise Validation
+
+MP-001…MP-007 were Reachable, and their findings are resolved. MP-008 (round 4): "a migration meets a current-code folder without `storage_meta`". Trigger: devkit `config` interrupted after `mkdir` on a fresh data dir, then the host's first start. Path: `preparePlatformState` → `ensureApplicationStorageDirectories` → kill → host startup → migration step 1 decode fallback. **Reachable** (narrow). Consequence: a phantom A row and a renamed folder (AR-014).
+
+## Unresolved Approved-Behavior Or Current-State Gaps
+
+None.
+
+## Review Decision
+
+- `Pass`.
+
+## Findings
+
+None open. AR-014 was resolved in round 5 (design step 0, and the code at `application-short-folders-migration.ts:75-80`). Kept below for its history.
+
+### AR-014 (resolved; Low, Design Impact; protects REQ-012, REQ-013 and record A's invariant "one row per installed app")
+
+- Problem: under SR-006 the migration can meet a folder current code created (a fresh data dir `config` wrote before the host's first start). Step 1 identifies a folder only by the released rule, whose last fallback decodes the folder name. A current folder without `storage_meta`, from a `config` stopped between `mkdir` and `bootstrapPlatformTables`, gets a wrong ID. Steps 3-4 then rename the real app's folder and add a phantom A row.
+- Trigger: devkit `config` on a fresh data dir is interrupted (Ctrl-C or a kill) in that window, and then the host starts. This is product-reachable but narrow. No user data is lost: the folder holds no settings yet.
+- Proportionate fix (the migration drives it, in this order):
+  1. For each folder, first look up its name in A. A recorded folder is current: its identity is the A row's ID, and it goes straight to step 5.
+  2. Apply the released identity rule (step 1) only to unrecorded folders.
+
+  This makes "waits for the move" one definition, shared by `config` (`listUnrecordedFolderNames`) and the migration. It keeps the interrupted-attempt path (renamed and recorded, then go to step 5). The step-6 old prefix for a current folder never matches, so that step does nothing for it.
+- Fixture: a fresh-data-dir folder with an A row and no `platform.sqlite` meta row is left untouched, and no row is added.
+
+## Review Scorecard
+
+| # | Category | Score | Open finding IDs |
+| --- | --- | --- | --- |
+| 1 | Behavior Basis And Product Reality | 10 | — |
+| 2 | Data Contract And Persisted-Data Transition | 10 | — |
+| 3 | Data-Flow Spine Inventory and Clarity | 10 | — |
+| 4 | Ownership Clarity and Boundary Encapsulation | 10 | — |
+| 5 | API / Interface / Query / Command Clarity | 10 | — |
+| 6 | Shared-Structure / Data-Model Tightness and Reusable Owned Structures | 10 | — |
+| 7 | Separation of Concerns and File Placement | 10 | — |
+| 8 | No Backward-Compatibility / No Legacy Retention | 10 | — |
+| 9 | Cleanup Completeness | 10 | — |
+| 10 | Design Actionability | 10 | — |
+
+- Overall: `10/10`.
+
+## Classification
+
+N/A (Pass).
+
+## Recommended Recipient
+
+`/implementation_engineer` (primary). `/solution_designer` gets the informational notice.
+
+## Residual Risks And Notes For Implementation
+
+- **AR-014:** resolved. Keep its fixture: a recorded folder with no `storage_meta` is left untouched and gets no extra row.
+- **SR-008 implementation checks:**
+  - In `resumeApplication`, write the lookups for all bindings first (one transaction), then attach the open ones. Then a throw in the attach loop (the `QUARANTINED` path) cannot leave some ended runs out of the index, and so visible.
+  - Test that a studio stop of an ended app run (agent and team) answers not found and restores nothing; and that an ended run stays hidden, opens read-only and refuses delete after a restart (SCN-009 rows).
+  - Residual: on the first start of this build, pre-upgrade ended app runs are in the run list from listen until `recoverAfterListen` finishes (seconds), and longer if application storage is held. Accepted: an upgrade-only transient, and no data is changed.
+- **SR-007 implementation checks:**
+  - The `ApplicationRunOf` type is owned on the consumer side (beside `PeerRunOf`); `agent-execution` must not import `application-orchestration`.
+  - Map the host's answer to each mutation's result: a binding → success; `null` → not found; a refusal → its message and code.
+  - `terminateRunBinding` calls `requireApplicationActive`. Confirm that an app whose catalog entry is inactive cannot hold an open binding; if it can, the user's single-run stop must not be refused for that reason.
+- **ASM-001** (a hidden iframe keeps its state in Electron): prove it with the isolated desktop probe (AC-008). Its failure is a design escalation trigger.
+- **Held-state wording.** Migration Plan line "REST and WebSocket application routes answer 503": the running feed `/ws/applications/running` is the stated exception. While held it sends an empty list plus the stop marks ("Each consumer while held").
+- **Classification checks** that the design leaves to implementation against the code:
+  - the 11 earlier `workspaceRootPath` migrations (A-07);
+  - `custom-provider-readable-id` (writer or not);
+  - the in-repo apps' databases for absolute `runtime/` paths.
+
+  Each result goes into the registry test or is reported as Design Impact.
+- **`STOPPING`:** removed by SR-007. Every stop of an app run goes through the host's `terminateRunBinding` and `endBinding`.
+- **Route rule after a reload:** it waits for the first feed message of the window's bound node; a node rebinding resets it.
+- **Running marks** follow the backend only (DEC-008 note); outside the in-scope journeys.
+
+## Latest Authoritative Result
+
+- Review Decision: `Pass`
+- Material-Premise Gate: `Pass`
+- Score: overall `10/10`; no category below `9`
+- Notes: the SR-006, SR-007 and SR-008 deltas are sound; the design stays ready for implementation. The probe for ASM-001 and the migration fixtures on synthesized data are the main proofs.
