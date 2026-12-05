@@ -52,6 +52,16 @@ describe("NetworkAdmission", () => {
     await expect(cafe.admission.admits(from("10.20.1.1", "10.20.0.5"))).resolves.toBe(false);
   });
 
+  it("NAS-62 admits this computer over any of its own addresses (client = local), even while that network is not allowed", async () => {
+    const notAllowed = admission({ ...HOME, localNetwork: { subnets: ["192.168.2.10/24"], allowed: false } });
+    // Phone Setup's own readiness check of this computer's Wi-Fi/LAN address (phone-setup-lan-self-admission).
+    await expect(notAllowed.admission.admits(from("192.168.2.10", "192.168.2.10"))).resolves.toBe(true);
+    await expect(notAllowed.admission.admits(from("::ffff:192.168.2.10", "::ffff:192.168.2.10"))).resolves.toBe(true);
+    await expect(notAllowed.admission.admits(from("::ffff:192.168.2.10", "192.168.2.10"))).resolves.toBe(true);
+    // Another device on the same not-yet-allowed subnet still has client != local: refused as before.
+    await expect(notAllowed.admission.admits(from("192.168.2.40", "192.168.2.10"))).resolves.toBe(false);
+  });
+
   it("autobyteus-661 REQ-003 admits a connection the network program handed over (no address: it came on the caller socket)", async () => {
     const f = admission({ runsInContainer: false, tailscaleAddresses: [], localNetwork: null });
     await expect(f.admission.admits({ clientAddress: undefined, localAddress: undefined, privateNetwork: true })).resolves.toBe(true);
@@ -94,6 +104,8 @@ describe("NetworkAdmission", () => {
     await expect(closed.admits(from("127.0.0.1"))).resolves.toBe(true);
     await expect(closed.admits(from("10.8.0.9"))).resolves.toBe(true);
     await expect(closed.admits(from("192.168.2.40"))).resolves.toBe(false);
+    // NAS-62: a self-connection needs no facts snapshot either.
+    await expect(closed.admits(from("192.168.2.10", "192.168.2.10"))).resolves.toBe(true);
     warn.mockRestore();
   });
 });

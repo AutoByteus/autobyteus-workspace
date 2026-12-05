@@ -1,0 +1,28 @@
+Check ID: IMP-01
+Command: pnpm -C autobyteus-server-ts exec vitest run tests/unit/node-access/network-admission.test.ts --no-watch
+Commit: e46b225c78 (base), with the new NAS-62 unit cases added and the implementation fix TEMPORARILY REVERTED
+  (`git stash push --keep-index -- autobyteus-server-ts/src/node-access/services/network-admission.ts`), to prove the
+  design's Change / Refactor Sequence step 1: the new cases fail on the base before the rule is implemented. The fix
+  was restored immediately after (`git stash pop`); see IMP-02 for the result with the fix applied.
+Environment: macOS (Darwin 25.6.0), Node v22.23.3 (TESTING.md: run server suites on Node 22)
+Date: 2026-12-05
+
+Key lines:
+
+ ❯ tests/unit/node-access/network-admission.test.ts (9 tests | 2 failed) 11ms
+     × NAS-62 admits this computer over any of its own addresses (client = local), even while that network is not allowed 4ms
+     × fails closed when the facts cannot be read: only this computer and the configured networks 1ms
+
+ FAIL  tests/unit/node-access/network-admission.test.ts > NetworkAdmission > NAS-62 admits this computer over any of its own addresses (client = local), even while that network is not allowed
+AssertionError: expected false to be true // Object.is equality
+ ❯ tests/unit/node-access/network-admission.test.ts:58:83
+
+ FAIL  tests/unit/node-access/network-admission.test.ts > NetworkAdmission > fails closed when the facts cannot be read: only this computer and the configured networks
+AssertionError: expected false to be true // Object.is equality
+ ❯ tests/unit/node-access/network-admission.test.ts:108:69
+
+ Test Files  1 failed (1)
+      Tests  2 failed | 7 passed (9)
+
+Look for: "2 failed" against the base `matches()` (loopback-only "this computer"), matching AC-001's "Before the fix" row
+and the design's Change / Refactor Sequence step 1.

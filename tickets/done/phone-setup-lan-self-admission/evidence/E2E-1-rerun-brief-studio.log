@@ -1,0 +1,666 @@
+! Corepack is about to download https://registry.npmjs.org/pnpm/-/pnpm-10.28.2.tgz
+
+[1m[30m[46m RUN [49m[39m[22m [36mv4.1.12 [39m[90m/Users/normy/autobyteus-org/autobyteus-task-worktrees/phone-setup-lan-self-admission-20261205/autobyteus-server-ts[39m
+
+Prisma schema loaded from prisma/schema.prisma
+Datasource "db": SQLite database "test.db" at "file:/Users/normy/autobyteus-org/autobyteus-task-worktrees/phone-setup-lan-self-admission-20261205/autobyteus-server-ts/tests/.tmp/server-data/db/test.db"
+
+Applying migration `20260203074245_init`
+Applying migration `20260208094000_add_external_channel_tables`
+Applying migration `20260209174500_add_channel_message_receipt_turn_id`
+Applying migration `20260209213000_remove_agent_conversation_tables`
+Applying migration `20260210101500_add_agent_avatar`
+Applying migration `20260210192000_add_agent_team_avatar`
+Applying migration `20260211214500_add_sync_columns_and_tombstones`
+Applying migration `20260212070000_remove_workflow_definition`
+Applying migration `20260309103000_add_channel_binding_launch_preset`
+Applying migration `20260310153000_add_channel_binding_team_definition_id`
+Applying migration `20260331102000_remove_channel_bindings_table`
+Applying migration `20260331130000_receipt_lifecycle_and_remove_channel_idempotency`
+Applying migration `20260517090000_add_app_data_migration_records`
+Applying migration `20260624090000_add_token_usage_ledger_events`
+Applying migration `20260625193000_token_usage_component_pricing_explainability`
+Applying migration `20260629120000_add_token_usage_display_fields`
+Applying migration `20260702093000_token_usage_execution_address`
+Applying migration `20260726090000_add_secret_vault`
+Applying migration `20260730090000_add_token_usage_provider_name`
+Applying migration `20260801090000_token_usage_member_display_name`
+Applying migration `20260814090000_team_run_execution_tree_v1`
+Applying migration `20260819090000_add_token_usage_run_records`
+Applying migration `20260820090000_redesign_app_data_migration_summary`
+Applying migration `20260822090000_add_token_usage_analytics`
+Applying migration `20260923130000_add_claude_sdk_usage_state`
+Applying migration `20260924120000_remove_external_channel_tables`
+Applying migration `20261009120000_token_meter_context_readings`
+
+Database reset successful
+
+The following migration(s) have been applied:
+
+migrations/
+  └─ 20260203074245_init/
+    └─ migration.sql
+  └─ 20260208094000_add_external_channel_tables/
+    └─ migration.sql
+  └─ 20260209174500_add_channel_message_receipt_turn_id/
+    └─ migration.sql
+  └─ 20260209213000_remove_agent_conversation_tables/
+    └─ migration.sql
+  └─ 20260210101500_add_agent_avatar/
+    └─ migration.sql
+  └─ 20260210192000_add_agent_team_avatar/
+    └─ migration.sql
+  └─ 20260211214500_add_sync_columns_and_tombstones/
+    └─ migration.sql
+  └─ 20260212070000_remove_workflow_definition/
+    └─ migration.sql
+  └─ 20260309103000_add_channel_binding_launch_preset/
+    └─ migration.sql
+  └─ 20260310153000_add_channel_binding_team_definition_id/
+    └─ migration.sql
+  └─ 20260331102000_remove_channel_bindings_table/
+    └─ migration.sql
+  └─ 20260331130000_receipt_lifecycle_and_remove_channel_idempotency/
+    └─ migration.sql
+  └─ 20260517090000_add_app_data_migration_records/
+    └─ migration.sql
+  └─ 20260624090000_add_token_usage_ledger_events/
+    └─ migration.sql
+  └─ 20260625193000_token_usage_component_pricing_explainability/
+    └─ migration.sql
+  └─ 20260629120000_add_token_usage_display_fields/
+    └─ migration.sql
+  └─ 20260702093000_token_usage_execution_address/
+    └─ migration.sql
+  └─ 20260726090000_add_secret_vault/
+    └─ migration.sql
+  └─ 20260730090000_add_token_usage_provider_name/
+    └─ migration.sql
+  └─ 20260801090000_token_usage_member_display_name/
+    └─ migration.sql
+  └─ 20260814090000_team_run_execution_tree_v1/
+    └─ migration.sql
+  └─ 20260819090000_add_token_usage_run_records/
+    └─ migration.sql
+  └─ 20260820090000_redesign_app_data_migration_summary/
+    └─ migration.sql
+  └─ 20260822090000_add_token_usage_analytics/
+    └─ migration.sql
+  └─ 20260923130000_add_claude_sdk_usage_state/
+    └─ migration.sql
+  └─ 20260924120000_remove_external_channel_tables/
+    └─ migration.sql
+  └─ 20261009120000_token_meter_context_readings/
+    └─ migration.sql
+
+(node:62158) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+[90mstdout[2m | tests/e2e/runtime/agent-runtimes-running-agents.e2e.test.ts
+[22m[39mAgentFactory (Singleton) initialized.
+
+[90mstdout[2m | tests/e2e/runtime/agent-runtimes-running-agents.e2e.test.ts[2m > [22m[2mAgent Runtimes running-agent count and Application launch readiness (real studio server, Brief Studio, scripted CLIs)
+[22m[39mPlatform detection: Windows=false
+App root directory: /Users/normy/autobyteus-org/autobyteus-task-worktrees/phone-setup-lan-self-admission-20261205/autobyteus-server-ts
+App data directory: /Users/normy/autobyteus-org/autobyteus-task-worktrees/phone-setup-lan-self-admission-20261205/autobyteus-server-ts/tests/.tmp/server-data
+Custom app data directory set to: /private/var/folders/hz/4tttqxm93gg0bm4cbxdz3rmr0000gp/T/agent-runtimes-agents-e2e-ZVgUVO/data
+Updated config file path to /private/var/folders/hz/4tttqxm93gg0bm4cbxdz3rmr0000gp/T/agent-runtimes-agents-e2e-ZVgUVO/data/.env
+Loading environment from: /private/var/folders/hz/4tttqxm93gg0bm4cbxdz3rmr0000gp/T/agent-runtimes-agents-e2e-ZVgUVO/data/.env
+◇ injected env (3) from ../../../../../../private/var/folders/hz/4tttqxm93gg0bm4cbxdz3rmr0000gp/T/agent-runtimes-agents-e2e-ZVgUVO/data/.env // tip: ⌘ multiple files { path: ['.env.local', '.env'] }
+Environment variables loaded successfully
+Server public base URL configured to: http://localhost:8000
+=== Starting logging configuration ===
+Logging config file is ignored in Node.js: /Users/normy/autobyteus-org/autobyteus-task-worktrees/phone-setup-lan-self-admission-20261205/autobyteus-server-ts/logging_config.ini
+============================================================
+SERVER PUBLIC URL: http://localhost:8000
+APP ROOT DIRECTORY: /Users/normy/autobyteus-org/autobyteus-task-worktrees/phone-setup-lan-self-admission-20261205/autobyteus-server-ts
+APP DATA DIRECTORY: /private/var/folders/hz/4tttqxm93gg0bm4cbxdz3rmr0000gp/T/agent-runtimes-agents-e2e-ZVgUVO/data
+DB DIRECTORY: /private/var/folders/hz/4tttqxm93gg0bm4cbxdz3rmr0000gp/T/agent-runtimes-agents-e2e-ZVgUVO/data/db
+LOGS DIRECTORY: /private/var/folders/hz/4tttqxm93gg0bm4cbxdz3rmr0000gp/T/agent-runtimes-agents-e2e-ZVgUVO/data/logs
+DOWNLOAD DIRECTORY: /private/var/folders/hz/4tttqxm93gg0bm4cbxdz3rmr0000gp/T/agent-runtimes-agents-e2e-ZVgUVO/data/download
+MEMORY DIRECTORY: /private/var/folders/hz/4tttqxm93gg0bm4cbxdz3rmr0000gp/T/agent-runtimes-agents-e2e-ZVgUVO/data/memory
+============================================================
+Initialized server settings service with 39 predefined settings
+
+[90mstdout[2m | tests/e2e/runtime/agent-runtimes-running-agents.e2e.test.ts[2m > [22m[2mAgent Runtimes running-agent count and Application launch readiness (real studio server, Brief Studio, scripted CLIs)
+[22m[39mAgentRunManager initialized.
+
+[90mstderr[2m | tests/e2e/runtime/agent-runtimes-running-agents.e2e.test.ts[2m > [22m[2mAgent Runtimes running-agent count and Application launch readiness (real studio server, Brief Studio, scripted CLIs)
+[22m[39m[2026-12-05T07:48:25.412Z] [WARN] [sandboxes] The sandbox start sweep did not finish: NodeIdentityNotMigratedError: This node's identity is waiting for its data migration.
+
+[90mstderr[2m | tests/e2e/runtime/agent-runtimes-running-agents.e2e.test.ts[2m > [22m[2mAgent Runtimes running-agent count and Application launch readiness (real studio server, Brief Studio, scripted CLIs)
+[22m[39mNode access: local control socket not opened. The node's local control socket path is 125 bytes, longer than the 103 bytes a Unix socket path may have: /private/var/folders/hz/4tttqxm93gg0bm4cbxdz3rmr0000gp/T/agent-runtimes-agents-e2e-ZVgUVO/data/node-access/local-control.sock. Use a shorter data folder path.
+
+[90mstdout[2m | tests/e2e/runtime/agent-runtimes-running-agents.e2e.test.ts[2m > [22m[2mAgent Runtimes running-agent count and Application launch readiness (real studio server, Brief Studio, scripted CLIs)
+[22m[39mAgentRunManager initialized.
+
+[90mstderr[2m | tests/e2e/runtime/agent-runtimes-running-agents.e2e.test.ts[2m > [22m[2mAgent Runtimes running-agent count and Application launch readiness (real studio server, Brief Studio, scripted CLIs)
+[22m[39mPrivate network: caller socket not opened. The private network's caller socket path is 122 bytes, longer than the 103 bytes a Unix socket path may have: /private/var/folders/hz/4tttqxm93gg0bm4cbxdz3rmr0000gp/T/agent-runtimes-agents-e2e-ZVgUVO/data/private-network/caller.sock. Use a shorter data folder path.
+
+[90mstdout[2m | tests/e2e/runtime/agent-runtimes-running-agents.e2e.test.ts[2m > [22m[2mAgent Runtimes running-agent count and Application launch readiness (real studio server, Brief Studio, scripted CLIs)
+[22m[39mLoading workspace packages to trigger registration...
+
+[90mstdout[2m | tests/e2e/runtime/agent-runtimes-running-agents.e2e.test.ts[2m > [22m[2mAgent Runtimes running-agent count and Application launch readiness (real studio server, Brief Studio, scripted CLIs)
+[22m[39mSuccessfully loaded workspace packages.
+
+[90mstdout[2m | tests/e2e/runtime/agent-runtimes-running-agents.e2e.test.ts[2m > [22m[2mAgent Runtimes running-agent count and Application launch readiness (real studio server, Brief Studio, scripted CLIs)
+[22m[39mCreating temp workspace at: /private/var/folders/hz/4tttqxm93gg0bm4cbxdz3rmr0000gp/T/agent-runtimes-agents-e2e-ZVgUVO/data/temp_workspace
+Created metadata-only FileSystemWorkspace at /private/var/folders/hz/4tttqxm93gg0bm4cbxdz3rmr0000gp/T/agent-runtimes-agents-e2e-ZVgUVO/data/temp_workspace.
+Initialized TempWorkspace at /private/var/folders/hz/4tttqxm93gg0bm4cbxdz3rmr0000gp/T/agent-runtimes-agents-e2e-ZVgUVO/data/temp_workspace with fixed ID 'temp_ws_default'
+Temp workspace created and cached with ID: temp_ws_default
+
+[90mstdout[2m | tests/e2e/runtime/agent-runtimes-running-agents.e2e.test.ts[2m > [22m[2mAgent Runtimes running-agent count and Application launch readiness (real studio server, Brief Studio, scripted CLIs)
+[22m[39mRegistering agent customization processors...
+Input processor definition 'WorkspacePathSanitizationProcessor' (class: 'WorkspacePathSanitizationProcessor') registered successfully.
+Registered input processor 'WorkspacePathSanitizationProcessor'.
+Input processor definition 'UserInputContextBuildingProcessor' (class: 'UserInputContextBuildingProcessor') registered successfully.
+Registered input processor 'UserInputContextBuildingProcessor'.
+LLM response processor definition 'MediaUrlTransformerProcessor' (class: 'MediaUrlTransformerProcessor') registered successfully.
+Registered LLM response processor 'MediaUrlTransformerProcessor'.
+Agent customization processor registration complete.
+
+[90mstdout[2m | tests/e2e/runtime/agent-runtimes-running-agents.e2e.test.ts[2m > [22m[2mAgent Runtimes running-agent count and Application launch readiness (real studio server, Brief Studio, scripted CLIs)
+[22m[39mSuccessfully registered tool definition: 'read_file'
+Successfully registered tool definition: 'write_file'
+Successfully registered tool definition: 'edit_file'
+Successfully registered tool definition: 'run_bash'
+Successfully registered tool definition: 'search_web'
+Successfully registered tool definition: 'download_media'
+Successfully registered tool definition: 'read_url'
+
+[90mstdout[2m | tests/e2e/runtime/agent-runtimes-running-agents.e2e.test.ts[2m > [22m[2mAgent Runtimes running-agent count and Application launch readiness (real studio server, Brief Studio, scripted CLIs)
+[22m[39mRegistered required tool unit: Core Tools
+
+[90mstdout[2m | tests/e2e/runtime/agent-runtimes-running-agents.e2e.test.ts[2m > [22m[2mAgent Runtimes running-agent count and Application launch readiness (real studio server, Brief Studio, scripted CLIs)
+[22m[39mSuccessfully registered tool definition: 'get_project_task'
+Successfully registered tool definition: 'list_projects'
+Successfully registered tool definition: 'list_project_tasks'
+Successfully registered tool definition: 'search_project_tasks'
+Successfully registered tool definition: 'create_project'
+Successfully registered tool definition: 'update_project'
+Successfully registered tool definition: 'create_task'
+Successfully registered tool definition: 'update_task'
+
+[90mstdout[2m | tests/e2e/runtime/agent-runtimes-running-agents.e2e.test.ts[2m > [22m[2mAgent Runtimes running-agent count and Application launch readiness (real studio server, Brief Studio, scripted CLIs)
+[22m[39mRegistered required tool unit: Project Task Tools
+
+[90mstdout[2m | tests/e2e/runtime/agent-runtimes-running-agents.e2e.test.ts[2m > [22m[2mAgent Runtimes running-agent count and Application launch readiness (real studio server, Brief Studio, scripted CLIs)
+[22m[39mSuccessfully registered tool definition: 'delegate_task'
+Successfully registered tool definition: 'generate_image'
+Successfully registered tool definition: 'edit_image'
+Successfully registered tool definition: 'generate_speech'
+Successfully registered tool definition: 'generate_video'
+Registered required tool unit: Task Delegation Tools
+Registered required tool unit: Media Tools
+
+[90mstdout[2m | tests/e2e/runtime/agent-runtimes-running-agents.e2e.test.ts[2m > [22m[2mAgent Runtimes running-agent count and Application launch readiness (real studio server, Brief Studio, scripted CLIs)
+[22m[39mSuccessfully registered tool definition: 'list_available_agents'
+Successfully registered tool definition: 'list_peer_nodes'
+Successfully registered tool definition: 'list_running_agents'
+
+[90mstdout[2m | tests/e2e/runtime/agent-runtimes-running-agents.e2e.test.ts[2m > [22m[2mAgent Runtimes running-agent count and Application launch readiness (real studio server, Brief Studio, scripted CLIs)
+[22m[39mRegistered required tool unit: Agent Discovery Tools
+
+[90mstdout[2m | tests/e2e/runtime/agent-runtimes-running-agents.e2e.test.ts[2m > [22m[2mAgent Runtimes running-agent count and Application launch readiness (real studio server, Brief Studio, scripted CLIs)
+[22m[39mSuccessfully registered tool definition: 'publish_artifacts'
+
+[90mstdout[2m | tests/e2e/runtime/agent-runtimes-running-agents.e2e.test.ts[2m > [22m[2mAgent Runtimes running-agent count and Application launch readiness (real studio server, Brief Studio, scripted CLIs)
+[22m[39mRegistered required tool unit: Published Artifact Tools
+
+[90mstdout[2m | tests/e2e/runtime/agent-runtimes-running-agents.e2e.test.ts[2m > [22m[2mAgent Runtimes running-agent count and Application launch readiness (real studio server, Brief Studio, scripted CLIs)
+[22m[39mSuccessfully registered tool definition: 'send_message_to'
+Successfully registered tool definition: 'get_handoff_rules'
+Successfully registered tool definition: 'create_sandbox'
+Successfully registered tool definition: 'run_in_sandbox'
+Successfully registered tool definition: 'destroy_sandbox'
+Registered required tool unit: Agent Communication Tools
+Registered required tool unit: Sandbox Tools
+
+[90mstdout[2m | tests/e2e/runtime/agent-runtimes-running-agents.e2e.test.ts[2m > [22m[2mAgent Runtimes running-agent count and Application launch readiness (real studio server, Brief Studio, scripted CLIs)
+[22m[39mSuccessfully registered tool definition: 'search_memory'
+
+[90mstdout[2m | tests/e2e/runtime/agent-runtimes-running-agents.e2e.test.ts[2m > [22m[2mAgent Runtimes running-agent count and Application launch readiness (real studio server, Brief Studio, scripted CLIs)
+[22m[39mRegistered required tool unit: Memory Tools
+
+[90mstdout[2m | tests/e2e/runtime/agent-runtimes-running-agents.e2e.test.ts[2m > [22m[2mAgent Runtimes running-agent count and Application launch readiness (real studio server, Brief Studio, scripted CLIs)
+[22m[39mSuccessfully registered tool definition: 'list_available_agent_runtimes'
+Successfully registered tool definition: 'submit_launch_choices'
+Successfully registered tool definition: 'submit_runtime_switch'
+
+[90mstdout[2m | tests/e2e/runtime/agent-runtimes-running-agents.e2e.test.ts[2m > [22m[2mAgent Runtimes running-agent count and Application launch readiness (real studio server, Brief Studio, scripted CLIs)
+[22m[39mRegistered required tool unit: Agent Runtime Tools
+
+[90mstdout[2m | tests/e2e/runtime/agent-runtimes-running-agents.e2e.test.ts[2m > [22m[2mAgent Runtimes running-agent count and Application launch readiness (real studio server, Brief Studio, scripted CLIs)
+[22m[39mRegistered required tool unit: Browser Tools
+
+[90mstdout[2m | tests/e2e/runtime/agent-runtimes-running-agents.e2e.test.ts[2m > [22m[2mAgent Runtimes running-agent count and Application launch readiness (real studio server, Brief Studio, scripted CLIs)
+[22m[39mSuccessfully registered tool definition: 'search_web'
+
+[90mstderr[2m | tests/e2e/runtime/agent-runtimes-running-agents.e2e.test.ts[2m > [22m[2mAgent Runtimes running-agent count and Application launch readiness (real studio server, Brief Studio, scripted CLIs)
+[22m[39mOverwriting existing tool definition for name: 'search_web'
+
+[90mstdout[2m | tests/e2e/runtime/agent-runtimes-running-agents.e2e.test.ts[2m > [22m[2mAgent Runtimes running-agent count and Application launch readiness (real studio server, Brief Studio, scripted CLIs)
+[22m[39mRegistered required tool unit: Search Tools
+
+[90mstdout[2m | tests/e2e/runtime/agent-runtimes-running-agents.e2e.test.ts[2m > [22m[2mAgent Runtimes running-agent count and Application launch readiness (real studio server, Brief Studio, scripted CLIs)[2m > [22m[2mRA-03 Update is refused while a standalone Codex agent runs and allowed once it has ended (AC-004)
+[22m[39mAgent Definition created successfully with ID: runtime-count-agent
+
+[90mstdout[2m | tests/e2e/runtime/agent-runtimes-running-agents.e2e.test.ts[2m > [22m[2mAgent Runtimes running-agent count and Application launch readiness (real studio server, Brief Studio, scripted CLIs)[2m > [22m[2mRA-03 Update is refused while a standalone Codex agent runs and allowed once it has ended (AC-004)
+[22m[39mCreating new workspace for rootPath: /private/var/folders/hz/4tttqxm93gg0bm4cbxdz3rmr0000gp/T/agent-runtimes-agents-e2e-ZVgUVO/data/workspace
+Created metadata-only FileSystemWorkspace at /private/var/folders/hz/4tttqxm93gg0bm4cbxdz3rmr0000gp/T/agent-runtimes-agents-e2e-ZVgUVO/data/workspace.
+
+[90mstdout[2m | tests/e2e/runtime/agent-runtimes-running-agents.e2e.test.ts[2m > [22m[2mAgent Runtimes running-agent count and Application launch readiness (real studio server, Brief Studio, scripted CLIs)[2m > [22m[2mRA-03 Update is refused while a standalone Codex agent runs and allowed once it has ended (AC-004)
+[22m[39mCreated and registered workspace ID: agent_ws_4e316f58ab9cc0464e03f9ff299f7a7552571f6d2c3a19bf54be9304ecbf0440
+
+[90mstdout[2m | tests/e2e/runtime/agent-runtimes-running-agents.e2e.test.ts[2m > [22m[2mAgent Runtimes running-agent count and Application launch readiness (real studio server, Brief Studio, scripted CLIs)[2m > [22m[2mRA-03 Update is refused while a standalone Codex agent runs and allowed once it has ended (AC-004)
+[22m[39mCreating new workspace for rootPath: /private/var/folders/hz/4tttqxm93gg0bm4cbxdz3rmr0000gp/T/agent-runtimes-agents-e2e-ZVgUVO/data/workspace
+Created metadata-only FileSystemWorkspace at /private/var/folders/hz/4tttqxm93gg0bm4cbxdz3rmr0000gp/T/agent-runtimes-agents-e2e-ZVgUVO/data/workspace.
+
+[90mstdout[2m | tests/e2e/runtime/agent-runtimes-running-agents.e2e.test.ts[2m > [22m[2mAgent Runtimes running-agent count and Application launch readiness (real studio server, Brief Studio, scripted CLIs)[2m > [22m[2mRA-03 Update is refused while a standalone Codex agent runs and allowed once it has ended (AC-004)
+[22m[39mReusing registered workspace ID: agent_ws_4e316f58ab9cc0464e03f9ff299f7a7552571f6d2c3a19bf54be9304ecbf0440
+
+[90mstderr[2m | tests/e2e/runtime/agent-runtimes-running-agents.e2e.test.ts[2m > [22m[2mAgent Runtimes running-agent count and Application launch readiness (real studio server, Brief Studio, scripted CLIs)[2m > [22m[2mRA-03 Update is refused while a standalone Codex agent runs and allowed once it has ended (AC-004)
+[22m[39mMemory file missing: /private/var/folders/hz/4tttqxm93gg0bm4cbxdz3rmr0000gp/T/agent-runtimes-agents-e2e-ZVgUVO/data/memory/agents/runtime_count_agent_2d356523a32f4a78b8f9d2ab37aa8f49/raw_traces_manifest.json
+
+[90mstdout[2m | tests/e2e/runtime/agent-runtimes-running-agents.e2e.test.ts[2m > [22m[2mAgent Runtimes running-agent count and Application launch readiness (real studio server, Brief Studio, scripted CLIs)[2m > [22m[2mRA-04 a live Application team member counts too: Brief Studio's drafting run blocks Codex's Update, alone and with a standalone agent (AC-004, SR-011/AR-008)
+[22m[39mCreating new workspace for rootPath: /private/var/folders/hz/4tttqxm93gg0bm4cbxdz3rmr0000gp/T/agent-runtimes-agents-e2e-ZVgUVO/data/applications/bundle-app__brief-studio__7fbc94fc6a9f02b6293eadb423677b50f81134a28f5bb9c1850d00f751ffdb92/runtime
+Created metadata-only FileSystemWorkspace at /private/var/folders/hz/4tttqxm93gg0bm4cbxdz3rmr0000gp/T/agent-runtimes-agents-e2e-ZVgUVO/data/applications/bundle-app__brief-studio__7fbc94fc6a9f02b6293eadb423677b50f81134a28f5bb9c1850d00f751ffdb92/runtime.
+
+[90mstdout[2m | tests/e2e/runtime/agent-runtimes-running-agents.e2e.test.ts[2m > [22m[2mAgent Runtimes running-agent count and Application launch readiness (real studio server, Brief Studio, scripted CLIs)[2m > [22m[2mRA-04 a live Application team member counts too: Brief Studio's drafting run blocks Codex's Update, alone and with a standalone agent (AC-004, SR-011/AR-008)
+[22m[39mCreated and registered workspace ID: agent_ws_3ab298dd562da2043c117c492101a6159e838a33ed3604e8f303710782e08cb1
+
+[90mstdout[2m | tests/e2e/runtime/agent-runtimes-running-agents.e2e.test.ts[2m > [22m[2mAgent Runtimes running-agent count and Application launch readiness (real studio server, Brief Studio, scripted CLIs)[2m > [22m[2mRA-04 a live Application team member counts too: Brief Studio's drafting run blocks Codex's Update, alone and with a standalone agent (AC-004, SR-011/AR-008)
+[22m[39mCreating new workspace for rootPath: /private/var/folders/hz/4tttqxm93gg0bm4cbxdz3rmr0000gp/T/agent-runtimes-agents-e2e-ZVgUVO/data/applications/bundle-app__brief-studio__7fbc94fc6a9f02b6293eadb423677b50f81134a28f5bb9c1850d00f751ffdb92/runtime
+Created metadata-only FileSystemWorkspace at /private/var/folders/hz/4tttqxm93gg0bm4cbxdz3rmr0000gp/T/agent-runtimes-agents-e2e-ZVgUVO/data/applications/bundle-app__brief-studio__7fbc94fc6a9f02b6293eadb423677b50f81134a28f5bb9c1850d00f751ffdb92/runtime.
+
+[90mstdout[2m | tests/e2e/runtime/agent-runtimes-running-agents.e2e.test.ts[2m > [22m[2mAgent Runtimes running-agent count and Application launch readiness (real studio server, Brief Studio, scripted CLIs)[2m > [22m[2mRA-04 a live Application team member counts too: Brief Studio's drafting run blocks Codex's Update, alone and with a standalone agent (AC-004, SR-011/AR-008)
+[22m[39mReusing registered workspace ID: agent_ws_3ab298dd562da2043c117c492101a6159e838a33ed3604e8f303710782e08cb1
+
+[90mstderr[2m | tests/e2e/runtime/agent-runtimes-running-agents.e2e.test.ts[2m > [22m[2mAgent Runtimes running-agent count and Application launch readiness (real studio server, Brief Studio, scripted CLIs)[2m > [22m[2mRA-04 a live Application team member counts too: Brief Studio's drafting run blocks Codex's Update, alone and with a standalone agent (AC-004, SR-011/AR-008)
+[22m[39mMemory file missing: /private/var/folders/hz/4tttqxm93gg0bm4cbxdz3rmr0000gp/T/agent-runtimes-agents-e2e-ZVgUVO/data/memory/agent_teams/brief_studio_team_9dc8b0827f364ef39e15f3908871e711/brief_studio_researcher_f15c81f7c8064fd4bff3f1e9312bf41f/raw_traces_manifest.json
+
+[90mstdout[2m | tests/e2e/runtime/agent-runtimes-running-agents.e2e.test.ts[2m > [22m[2mAgent Runtimes running-agent count and Application launch readiness (real studio server, Brief Studio, scripted CLIs)[2m > [22m[2mRA-04 a live Application team member counts too: Brief Studio's drafting run blocks Codex's Update, alone and with a standalone agent (AC-004, SR-011/AR-008)
+[22m[39mCreating new workspace for rootPath: /private/var/folders/hz/4tttqxm93gg0bm4cbxdz3rmr0000gp/T/agent-runtimes-agents-e2e-ZVgUVO/data/workspace
+Created metadata-only FileSystemWorkspace at /private/var/folders/hz/4tttqxm93gg0bm4cbxdz3rmr0000gp/T/agent-runtimes-agents-e2e-ZVgUVO/data/workspace.
+
+[90mstdout[2m | tests/e2e/runtime/agent-runtimes-running-agents.e2e.test.ts[2m > [22m[2mAgent Runtimes running-agent count and Application launch readiness (real studio server, Brief Studio, scripted CLIs)[2m > [22m[2mRA-04 a live Application team member counts too: Brief Studio's drafting run blocks Codex's Update, alone and with a standalone agent (AC-004, SR-011/AR-008)
+[22m[39mReusing registered workspace ID: agent_ws_4e316f58ab9cc0464e03f9ff299f7a7552571f6d2c3a19bf54be9304ecbf0440
+
+[90mstdout[2m | tests/e2e/runtime/agent-runtimes-running-agents.e2e.test.ts[2m > [22m[2mAgent Runtimes running-agent count and Application launch readiness (real studio server, Brief Studio, scripted CLIs)[2m > [22m[2mRA-04 a live Application team member counts too: Brief Studio's drafting run blocks Codex's Update, alone and with a standalone agent (AC-004, SR-011/AR-008)
+[22m[39mCreating new workspace for rootPath: /private/var/folders/hz/4tttqxm93gg0bm4cbxdz3rmr0000gp/T/agent-runtimes-agents-e2e-ZVgUVO/data/workspace
+Created metadata-only FileSystemWorkspace at /private/var/folders/hz/4tttqxm93gg0bm4cbxdz3rmr0000gp/T/agent-runtimes-agents-e2e-ZVgUVO/data/workspace.
+
+[90mstdout[2m | tests/e2e/runtime/agent-runtimes-running-agents.e2e.test.ts[2m > [22m[2mAgent Runtimes running-agent count and Application launch readiness (real studio server, Brief Studio, scripted CLIs)[2m > [22m[2mRA-04 a live Application team member counts too: Brief Studio's drafting run blocks Codex's Update, alone and with a standalone agent (AC-004, SR-011/AR-008)
+[22m[39mReusing registered workspace ID: agent_ws_4e316f58ab9cc0464e03f9ff299f7a7552571f6d2c3a19bf54be9304ecbf0440
+
+[90mstderr[2m | tests/e2e/runtime/agent-runtimes-running-agents.e2e.test.ts[2m > [22m[2mAgent Runtimes running-agent count and Application launch readiness (real studio server, Brief Studio, scripted CLIs)[2m > [22m[2mRA-04 a live Application team member counts too: Brief Studio's drafting run blocks Codex's Update, alone and with a standalone agent (AC-004, SR-011/AR-008)
+[22m[39mMemory file missing: /private/var/folders/hz/4tttqxm93gg0bm4cbxdz3rmr0000gp/T/agent-runtimes-agents-e2e-ZVgUVO/data/memory/agents/runtime_count_agent_a4502e9197694599bc2bf815ea6f1490/raw_traces_manifest.json
+
+ [32m✓[39m tests/e2e/runtime/agent-runtimes-running-agents.e2e.test.ts [2m([22m[2m4 tests[22m[2m)[22m[33m 13690[2mms[22m[39m
+     [33m[2m✓[22m[39m RA-01 Application launch readiness for Codex keeps its rule and reason text through the sign-in reader (SCN-A3) [33m 2261[2mms[22m[39m
+     [33m[2m✓[22m[39m RA-02 Application launch readiness for Claude: signed out (JSON + exit 1) keeps today's reason, signed in is runnable [33m 3756[2mms[22m[39m
+     [33m[2m✓[22m[39m RA-03 Update is refused while a standalone Codex agent runs and allowed once it has ended (AC-004) [33m 2572[2mms[22m[39m
+     [33m[2m✓[22m[39m RA-04 a live Application team member counts too: Brief Studio's drafting run blocks Codex's Update, alone and with a standalone agent (AC-004, SR-011/AR-008) [33m 2965[2mms[22m[39m
+(node:64439) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+[90mstdout[2m | tests/e2e/runtime/application-import-codex-launch.e2e.test.ts
+[22m[39mAgentFactory (Singleton) initialized.
+
+[90mstdout[2m | tests/e2e/runtime/application-import-codex-launch.e2e.test.ts[2m > [22m[2mCodex-default application imported while the server runs (real studio server, Brief Studio, scripted CLIs)
+[22m[39mPlatform detection: Windows=false
+App root directory: /Users/normy/autobyteus-org/autobyteus-task-worktrees/phone-setup-lan-self-admission-20261205/autobyteus-server-ts
+App data directory: /Users/normy/autobyteus-org/autobyteus-task-worktrees/phone-setup-lan-self-admission-20261205/autobyteus-server-ts/tests/.tmp/server-data
+Custom app data directory set to: /private/var/folders/hz/4tttqxm93gg0bm4cbxdz3rmr0000gp/T/imported-app-codex-e2e-qgEf2D/data
+Updated config file path to /private/var/folders/hz/4tttqxm93gg0bm4cbxdz3rmr0000gp/T/imported-app-codex-e2e-qgEf2D/data/.env
+Loading environment from: /private/var/folders/hz/4tttqxm93gg0bm4cbxdz3rmr0000gp/T/imported-app-codex-e2e-qgEf2D/data/.env
+◇ injected env (2) from ../../../../../../private/var/folders/hz/4tttqxm93gg0bm4cbxdz3rmr0000gp/T/imported-app-codex-e2e-qgEf2D/data/.env // tip: ◈ secrets for agents [www.dotenvx.com]
+Environment variables loaded successfully
+Server public base URL configured to: http://localhost:8000
+=== Starting logging configuration ===
+Logging config file is ignored in Node.js: /Users/normy/autobyteus-org/autobyteus-task-worktrees/phone-setup-lan-self-admission-20261205/autobyteus-server-ts/logging_config.ini
+============================================================
+SERVER PUBLIC URL: http://localhost:8000
+APP ROOT DIRECTORY: /Users/normy/autobyteus-org/autobyteus-task-worktrees/phone-setup-lan-self-admission-20261205/autobyteus-server-ts
+APP DATA DIRECTORY: /private/var/folders/hz/4tttqxm93gg0bm4cbxdz3rmr0000gp/T/imported-app-codex-e2e-qgEf2D/data
+DB DIRECTORY: /private/var/folders/hz/4tttqxm93gg0bm4cbxdz3rmr0000gp/T/imported-app-codex-e2e-qgEf2D/data/db
+LOGS DIRECTORY: /private/var/folders/hz/4tttqxm93gg0bm4cbxdz3rmr0000gp/T/imported-app-codex-e2e-qgEf2D/data/logs
+DOWNLOAD DIRECTORY: /private/var/folders/hz/4tttqxm93gg0bm4cbxdz3rmr0000gp/T/imported-app-codex-e2e-qgEf2D/data/download
+MEMORY DIRECTORY: /private/var/folders/hz/4tttqxm93gg0bm4cbxdz3rmr0000gp/T/imported-app-codex-e2e-qgEf2D/data/memory
+============================================================
+Initialized server settings service with 39 predefined settings
+
+[90mstdout[2m | tests/e2e/runtime/application-import-codex-launch.e2e.test.ts[2m > [22m[2mCodex-default application imported while the server runs (real studio server, Brief Studio, scripted CLIs)
+[22m[39mAgentRunManager initialized.
+
+[90mstderr[2m | tests/e2e/runtime/application-import-codex-launch.e2e.test.ts[2m > [22m[2mCodex-default application imported while the server runs (real studio server, Brief Studio, scripted CLIs)
+[22m[39m[2026-12-05T07:48:41.280Z] [WARN] [sandboxes] The sandbox start sweep did not finish: NodeIdentityNotMigratedError: This node's identity is waiting for its data migration.
+
+[90mstderr[2m | tests/e2e/runtime/application-import-codex-launch.e2e.test.ts[2m > [22m[2mCodex-default application imported while the server runs (real studio server, Brief Studio, scripted CLIs)
+[22m[39mNode access: local control socket not opened. The node's local control socket path is 122 bytes, longer than the 103 bytes a Unix socket path may have: /private/var/folders/hz/4tttqxm93gg0bm4cbxdz3rmr0000gp/T/imported-app-codex-e2e-qgEf2D/data/node-access/local-control.sock. Use a shorter data folder path.
+
+[90mstdout[2m | tests/e2e/runtime/application-import-codex-launch.e2e.test.ts[2m > [22m[2mCodex-default application imported while the server runs (real studio server, Brief Studio, scripted CLIs)
+[22m[39mAgentRunManager initialized.
+
+[90mstderr[2m | tests/e2e/runtime/application-import-codex-launch.e2e.test.ts[2m > [22m[2mCodex-default application imported while the server runs (real studio server, Brief Studio, scripted CLIs)
+[22m[39mPrivate network: caller socket not opened. The private network's caller socket path is 119 bytes, longer than the 103 bytes a Unix socket path may have: /private/var/folders/hz/4tttqxm93gg0bm4cbxdz3rmr0000gp/T/imported-app-codex-e2e-qgEf2D/data/private-network/caller.sock. Use a shorter data folder path.
+
+[90mstdout[2m | tests/e2e/runtime/application-import-codex-launch.e2e.test.ts[2m > [22m[2mCodex-default application imported while the server runs (real studio server, Brief Studio, scripted CLIs)
+[22m[39mLoading workspace packages to trigger registration...
+
+[90mstdout[2m | tests/e2e/runtime/application-import-codex-launch.e2e.test.ts[2m > [22m[2mCodex-default application imported while the server runs (real studio server, Brief Studio, scripted CLIs)
+[22m[39mSuccessfully loaded workspace packages.
+
+[90mstdout[2m | tests/e2e/runtime/application-import-codex-launch.e2e.test.ts[2m > [22m[2mCodex-default application imported while the server runs (real studio server, Brief Studio, scripted CLIs)
+[22m[39mCreating temp workspace at: /private/var/folders/hz/4tttqxm93gg0bm4cbxdz3rmr0000gp/T/imported-app-codex-e2e-qgEf2D/data/temp_workspace
+Created metadata-only FileSystemWorkspace at /private/var/folders/hz/4tttqxm93gg0bm4cbxdz3rmr0000gp/T/imported-app-codex-e2e-qgEf2D/data/temp_workspace.
+Initialized TempWorkspace at /private/var/folders/hz/4tttqxm93gg0bm4cbxdz3rmr0000gp/T/imported-app-codex-e2e-qgEf2D/data/temp_workspace with fixed ID 'temp_ws_default'
+Temp workspace created and cached with ID: temp_ws_default
+
+[90mstdout[2m | tests/e2e/runtime/application-import-codex-launch.e2e.test.ts[2m > [22m[2mCodex-default application imported while the server runs (real studio server, Brief Studio, scripted CLIs)
+[22m[39mRegistering agent customization processors...
+Input processor definition 'WorkspacePathSanitizationProcessor' (class: 'WorkspacePathSanitizationProcessor') registered successfully.
+Registered input processor 'WorkspacePathSanitizationProcessor'.
+Input processor definition 'UserInputContextBuildingProcessor' (class: 'UserInputContextBuildingProcessor') registered successfully.
+Registered input processor 'UserInputContextBuildingProcessor'.
+LLM response processor definition 'MediaUrlTransformerProcessor' (class: 'MediaUrlTransformerProcessor') registered successfully.
+Registered LLM response processor 'MediaUrlTransformerProcessor'.
+Agent customization processor registration complete.
+
+[90mstdout[2m | tests/e2e/runtime/application-import-codex-launch.e2e.test.ts[2m > [22m[2mCodex-default application imported while the server runs (real studio server, Brief Studio, scripted CLIs)
+[22m[39mSuccessfully registered tool definition: 'read_file'
+Successfully registered tool definition: 'write_file'
+Successfully registered tool definition: 'edit_file'
+Successfully registered tool definition: 'run_bash'
+Successfully registered tool definition: 'search_web'
+Successfully registered tool definition: 'download_media'
+Successfully registered tool definition: 'read_url'
+
+[90mstdout[2m | tests/e2e/runtime/application-import-codex-launch.e2e.test.ts[2m > [22m[2mCodex-default application imported while the server runs (real studio server, Brief Studio, scripted CLIs)
+[22m[39mRegistered required tool unit: Core Tools
+
+[90mstdout[2m | tests/e2e/runtime/application-import-codex-launch.e2e.test.ts[2m > [22m[2mCodex-default application imported while the server runs (real studio server, Brief Studio, scripted CLIs)
+[22m[39mSuccessfully registered tool definition: 'get_project_task'
+Successfully registered tool definition: 'list_projects'
+Successfully registered tool definition: 'list_project_tasks'
+Successfully registered tool definition: 'search_project_tasks'
+Successfully registered tool definition: 'create_project'
+Successfully registered tool definition: 'update_project'
+Successfully registered tool definition: 'create_task'
+Successfully registered tool definition: 'update_task'
+
+[90mstdout[2m | tests/e2e/runtime/application-import-codex-launch.e2e.test.ts[2m > [22m[2mCodex-default application imported while the server runs (real studio server, Brief Studio, scripted CLIs)
+[22m[39mRegistered required tool unit: Project Task Tools
+
+[90mstdout[2m | tests/e2e/runtime/application-import-codex-launch.e2e.test.ts[2m > [22m[2mCodex-default application imported while the server runs (real studio server, Brief Studio, scripted CLIs)
+[22m[39mSuccessfully registered tool definition: 'delegate_task'
+Successfully registered tool definition: 'generate_image'
+Successfully registered tool definition: 'edit_image'
+Successfully registered tool definition: 'generate_speech'
+Successfully registered tool definition: 'generate_video'
+Registered required tool unit: Task Delegation Tools
+Registered required tool unit: Media Tools
+
+[90mstdout[2m | tests/e2e/runtime/application-import-codex-launch.e2e.test.ts[2m > [22m[2mCodex-default application imported while the server runs (real studio server, Brief Studio, scripted CLIs)
+[22m[39mSuccessfully registered tool definition: 'publish_artifacts'
+
+[90mstdout[2m | tests/e2e/runtime/application-import-codex-launch.e2e.test.ts[2m > [22m[2mCodex-default application imported while the server runs (real studio server, Brief Studio, scripted CLIs)
+[22m[39mRegistered required tool unit: Published Artifact Tools
+
+[90mstdout[2m | tests/e2e/runtime/application-import-codex-launch.e2e.test.ts[2m > [22m[2mCodex-default application imported while the server runs (real studio server, Brief Studio, scripted CLIs)
+[22m[39mSuccessfully registered tool definition: 'list_available_agents'
+Successfully registered tool definition: 'list_peer_nodes'
+Successfully registered tool definition: 'list_running_agents'
+
+[90mstdout[2m | tests/e2e/runtime/application-import-codex-launch.e2e.test.ts[2m > [22m[2mCodex-default application imported while the server runs (real studio server, Brief Studio, scripted CLIs)
+[22m[39mRegistered required tool unit: Agent Discovery Tools
+
+[90mstdout[2m | tests/e2e/runtime/application-import-codex-launch.e2e.test.ts[2m > [22m[2mCodex-default application imported while the server runs (real studio server, Brief Studio, scripted CLIs)
+[22m[39mSuccessfully registered tool definition: 'create_sandbox'
+Successfully registered tool definition: 'run_in_sandbox'
+Successfully registered tool definition: 'destroy_sandbox'
+Successfully registered tool definition: 'send_message_to'
+Successfully registered tool definition: 'get_handoff_rules'
+Registered required tool unit: Sandbox Tools
+Registered required tool unit: Agent Communication Tools
+
+[90mstdout[2m | tests/e2e/runtime/application-import-codex-launch.e2e.test.ts[2m > [22m[2mCodex-default application imported while the server runs (real studio server, Brief Studio, scripted CLIs)
+[22m[39mSuccessfully registered tool definition: 'search_memory'
+
+[90mstdout[2m | tests/e2e/runtime/application-import-codex-launch.e2e.test.ts[2m > [22m[2mCodex-default application imported while the server runs (real studio server, Brief Studio, scripted CLIs)
+[22m[39mRegistered required tool unit: Memory Tools
+
+[90mstdout[2m | tests/e2e/runtime/application-import-codex-launch.e2e.test.ts[2m > [22m[2mCodex-default application imported while the server runs (real studio server, Brief Studio, scripted CLIs)
+[22m[39mSuccessfully registered tool definition: 'list_available_agent_runtimes'
+Successfully registered tool definition: 'submit_launch_choices'
+Successfully registered tool definition: 'submit_runtime_switch'
+
+[90mstdout[2m | tests/e2e/runtime/application-import-codex-launch.e2e.test.ts[2m > [22m[2mCodex-default application imported while the server runs (real studio server, Brief Studio, scripted CLIs)
+[22m[39mRegistered required tool unit: Agent Runtime Tools
+
+[90mstdout[2m | tests/e2e/runtime/application-import-codex-launch.e2e.test.ts[2m > [22m[2mCodex-default application imported while the server runs (real studio server, Brief Studio, scripted CLIs)
+[22m[39mRegistered required tool unit: Browser Tools
+
+[90mstdout[2m | tests/e2e/runtime/application-import-codex-launch.e2e.test.ts[2m > [22m[2mCodex-default application imported while the server runs (real studio server, Brief Studio, scripted CLIs)
+[22m[39mSuccessfully registered tool definition: 'search_web'
+
+[90mstderr[2m | tests/e2e/runtime/application-import-codex-launch.e2e.test.ts[2m > [22m[2mCodex-default application imported while the server runs (real studio server, Brief Studio, scripted CLIs)
+[22m[39mOverwriting existing tool definition for name: 'search_web'
+
+[90mstdout[2m | tests/e2e/runtime/application-import-codex-launch.e2e.test.ts[2m > [22m[2mCodex-default application imported while the server runs (real studio server, Brief Studio, scripted CLIs)
+[22m[39mRegistered required tool unit: Search Tools
+
+[90mstdout[2m | tests/e2e/runtime/application-import-codex-launch.e2e.test.ts[2m > [22m[2mCodex-default application imported while the server runs (real studio server, Brief Studio, scripted CLIs)[2m > [22m[2mIC-01 imports Brief Studio, reads it as runnable and launches its Codex drafting team without a restart (AC-001)
+[22m[39mAdded new custom server setting: AUTOBYTEUS_APPLICATION_PACKAGE_ROOTS
+Server setting 'AUTOBYTEUS_APPLICATION_PACKAGE_ROOTS' updated
+
+[90mstdout[2m | tests/e2e/runtime/application-import-codex-launch.e2e.test.ts[2m > [22m[2mCodex-default application imported while the server runs (real studio server, Brief Studio, scripted CLIs)[2m > [22m[2mIC-01 imports Brief Studio, reads it as runnable and launches its Codex drafting team without a restart (AC-001)
+[22m[39mCreating new workspace for rootPath: /private/var/folders/hz/4tttqxm93gg0bm4cbxdz3rmr0000gp/T/imported-app-codex-e2e-qgEf2D/data/applications/bundle-app__brief-studio__7fbc94fc6a9f02b6293eadb423677b50f81134a28f5bb9c1850d00f751ffdb92/runtime
+Created metadata-only FileSystemWorkspace at /private/var/folders/hz/4tttqxm93gg0bm4cbxdz3rmr0000gp/T/imported-app-codex-e2e-qgEf2D/data/applications/bundle-app__brief-studio__7fbc94fc6a9f02b6293eadb423677b50f81134a28f5bb9c1850d00f751ffdb92/runtime.
+
+[90mstdout[2m | tests/e2e/runtime/application-import-codex-launch.e2e.test.ts[2m > [22m[2mCodex-default application imported while the server runs (real studio server, Brief Studio, scripted CLIs)[2m > [22m[2mIC-01 imports Brief Studio, reads it as runnable and launches its Codex drafting team without a restart (AC-001)
+[22m[39mCreated and registered workspace ID: agent_ws_55c26e2fb4f975ca481c2c3855c17827cad3eeeb8ba33adcdb6262c7ff9cdb25
+
+[90mstdout[2m | tests/e2e/runtime/application-import-codex-launch.e2e.test.ts[2m > [22m[2mCodex-default application imported while the server runs (real studio server, Brief Studio, scripted CLIs)[2m > [22m[2mIC-01 imports Brief Studio, reads it as runnable and launches its Codex drafting team without a restart (AC-001)
+[22m[39mCreating new workspace for rootPath: /private/var/folders/hz/4tttqxm93gg0bm4cbxdz3rmr0000gp/T/imported-app-codex-e2e-qgEf2D/data/applications/bundle-app__brief-studio__7fbc94fc6a9f02b6293eadb423677b50f81134a28f5bb9c1850d00f751ffdb92/runtime
+Created metadata-only FileSystemWorkspace at /private/var/folders/hz/4tttqxm93gg0bm4cbxdz3rmr0000gp/T/imported-app-codex-e2e-qgEf2D/data/applications/bundle-app__brief-studio__7fbc94fc6a9f02b6293eadb423677b50f81134a28f5bb9c1850d00f751ffdb92/runtime.
+
+[90mstdout[2m | tests/e2e/runtime/application-import-codex-launch.e2e.test.ts[2m > [22m[2mCodex-default application imported while the server runs (real studio server, Brief Studio, scripted CLIs)[2m > [22m[2mIC-01 imports Brief Studio, reads it as runnable and launches its Codex drafting team without a restart (AC-001)
+[22m[39mReusing registered workspace ID: agent_ws_55c26e2fb4f975ca481c2c3855c17827cad3eeeb8ba33adcdb6262c7ff9cdb25
+
+[90mstderr[2m | tests/e2e/runtime/application-import-codex-launch.e2e.test.ts[2m > [22m[2mCodex-default application imported while the server runs (real studio server, Brief Studio, scripted CLIs)[2m > [22m[2mIC-01 imports Brief Studio, reads it as runnable and launches its Codex drafting team without a restart (AC-001)
+[22m[39mMemory file missing: /private/var/folders/hz/4tttqxm93gg0bm4cbxdz3rmr0000gp/T/imported-app-codex-e2e-qgEf2D/data/memory/agent_teams/brief_studio_team_fb513e39e91d42639a1a1f78df19e86e/brief_studio_researcher_30a13c80cfb6483bbfbed5ee25439bbf/raw_traces_manifest.json
+
+ [32m✓[39m tests/e2e/runtime/application-import-codex-launch.e2e.test.ts [2m([22m[2m3 tests[22m[2m)[22m[33m 8105[2mms[22m[39m
+     [33m[2m✓[22m[39m IC-01 imports Brief Studio, reads it as runnable and launches its Codex drafting team without a restart (AC-001) [33m 2627[2mms[22m[39m
+     [33m[2m✓[22m[39m IC-02 a signed-out Codex blocks the imported application with today's reason, not a spawn failure (AC-002) [33m 1170[2mms[22m[39m
+     [33m[2m✓[22m[39m IC-03 the launched bundled agent has its semantic memory, its episodic catalog and its Memory page folder under one shortened name, and its run is told both folders (autobyteus-554 AC-013) [33m 3860[2mms[22m[39m
+(node:65210) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+[90mstdout[2m | tests/e2e/runtime/application-reload-repair.e2e.test.ts
+[22m[39mAgentFactory (Singleton) initialized.
+
+[90mstdout[2m | tests/e2e/runtime/application-reload-repair.e2e.test.ts[2m > [22m[2mApplication reload and repair (real studio server, Brief Studio, scripted CLIs)
+[22m[39mPlatform detection: Windows=false
+App root directory: /Users/normy/autobyteus-org/autobyteus-task-worktrees/phone-setup-lan-self-admission-20261205/autobyteus-server-ts
+App data directory: /Users/normy/autobyteus-org/autobyteus-task-worktrees/phone-setup-lan-self-admission-20261205/autobyteus-server-ts/tests/.tmp/server-data
+Custom app data directory set to: /private/var/folders/hz/4tttqxm93gg0bm4cbxdz3rmr0000gp/T/application-reload-repair-e2e-Qi1VzT/data
+Updated config file path to /private/var/folders/hz/4tttqxm93gg0bm4cbxdz3rmr0000gp/T/application-reload-repair-e2e-Qi1VzT/data/.env
+Loading environment from: /private/var/folders/hz/4tttqxm93gg0bm4cbxdz3rmr0000gp/T/application-reload-repair-e2e-Qi1VzT/data/.env
+◇ injected env (2) from ../../../../../../private/var/folders/hz/4tttqxm93gg0bm4cbxdz3rmr0000gp/T/application-reload-repair-e2e-Qi1VzT/data/.env // tip: ⌘ custom filepath { path: '/custom/path/.env' }
+Environment variables loaded successfully
+Server public base URL configured to: http://localhost:8000
+=== Starting logging configuration ===
+Logging config file is ignored in Node.js: /Users/normy/autobyteus-org/autobyteus-task-worktrees/phone-setup-lan-self-admission-20261205/autobyteus-server-ts/logging_config.ini
+============================================================
+SERVER PUBLIC URL: http://localhost:8000
+APP ROOT DIRECTORY: /Users/normy/autobyteus-org/autobyteus-task-worktrees/phone-setup-lan-self-admission-20261205/autobyteus-server-ts
+APP DATA DIRECTORY: /private/var/folders/hz/4tttqxm93gg0bm4cbxdz3rmr0000gp/T/application-reload-repair-e2e-Qi1VzT/data
+DB DIRECTORY: /private/var/folders/hz/4tttqxm93gg0bm4cbxdz3rmr0000gp/T/application-reload-repair-e2e-Qi1VzT/data/db
+LOGS DIRECTORY: /private/var/folders/hz/4tttqxm93gg0bm4cbxdz3rmr0000gp/T/application-reload-repair-e2e-Qi1VzT/data/logs
+DOWNLOAD DIRECTORY: /private/var/folders/hz/4tttqxm93gg0bm4cbxdz3rmr0000gp/T/application-reload-repair-e2e-Qi1VzT/data/download
+MEMORY DIRECTORY: /private/var/folders/hz/4tttqxm93gg0bm4cbxdz3rmr0000gp/T/application-reload-repair-e2e-Qi1VzT/data/memory
+============================================================
+Initialized server settings service with 39 predefined settings
+
+[90mstdout[2m | tests/e2e/runtime/application-reload-repair.e2e.test.ts[2m > [22m[2mApplication reload and repair (real studio server, Brief Studio, scripted CLIs)
+[22m[39mAgentRunManager initialized.
+
+[90mstderr[2m | tests/e2e/runtime/application-reload-repair.e2e.test.ts[2m > [22m[2mApplication reload and repair (real studio server, Brief Studio, scripted CLIs)
+[22m[39m[2026-12-05T07:48:51.487Z] [WARN] [sandboxes] The sandbox start sweep did not finish: NodeIdentityNotMigratedError: This node's identity is waiting for its data migration.
+
+[90mstderr[2m | tests/e2e/runtime/application-reload-repair.e2e.test.ts[2m > [22m[2mApplication reload and repair (real studio server, Brief Studio, scripted CLIs)
+[22m[39mNode access: local control socket not opened. The node's local control socket path is 129 bytes, longer than the 103 bytes a Unix socket path may have: /private/var/folders/hz/4tttqxm93gg0bm4cbxdz3rmr0000gp/T/application-reload-repair-e2e-Qi1VzT/data/node-access/local-control.sock. Use a shorter data folder path.
+
+[90mstdout[2m | tests/e2e/runtime/application-reload-repair.e2e.test.ts[2m > [22m[2mApplication reload and repair (real studio server, Brief Studio, scripted CLIs)
+[22m[39mAgentRunManager initialized.
+
+[90mstderr[2m | tests/e2e/runtime/application-reload-repair.e2e.test.ts[2m > [22m[2mApplication reload and repair (real studio server, Brief Studio, scripted CLIs)
+[22m[39mPrivate network: caller socket not opened. The private network's caller socket path is 126 bytes, longer than the 103 bytes a Unix socket path may have: /private/var/folders/hz/4tttqxm93gg0bm4cbxdz3rmr0000gp/T/application-reload-repair-e2e-Qi1VzT/data/private-network/caller.sock. Use a shorter data folder path.
+
+[90mstdout[2m | tests/e2e/runtime/application-reload-repair.e2e.test.ts[2m > [22m[2mApplication reload and repair (real studio server, Brief Studio, scripted CLIs)
+[22m[39mLoading workspace packages to trigger registration...
+
+[90mstdout[2m | tests/e2e/runtime/application-reload-repair.e2e.test.ts[2m > [22m[2mApplication reload and repair (real studio server, Brief Studio, scripted CLIs)
+[22m[39mSuccessfully loaded workspace packages.
+
+[90mstdout[2m | tests/e2e/runtime/application-reload-repair.e2e.test.ts[2m > [22m[2mApplication reload and repair (real studio server, Brief Studio, scripted CLIs)
+[22m[39mCreating temp workspace at: /private/var/folders/hz/4tttqxm93gg0bm4cbxdz3rmr0000gp/T/application-reload-repair-e2e-Qi1VzT/data/temp_workspace
+Created metadata-only FileSystemWorkspace at /private/var/folders/hz/4tttqxm93gg0bm4cbxdz3rmr0000gp/T/application-reload-repair-e2e-Qi1VzT/data/temp_workspace.
+Initialized TempWorkspace at /private/var/folders/hz/4tttqxm93gg0bm4cbxdz3rmr0000gp/T/application-reload-repair-e2e-Qi1VzT/data/temp_workspace with fixed ID 'temp_ws_default'
+Temp workspace created and cached with ID: temp_ws_default
+
+[90mstdout[2m | tests/e2e/runtime/application-reload-repair.e2e.test.ts[2m > [22m[2mApplication reload and repair (real studio server, Brief Studio, scripted CLIs)
+[22m[39mRegistering agent customization processors...
+Input processor definition 'WorkspacePathSanitizationProcessor' (class: 'WorkspacePathSanitizationProcessor') registered successfully.
+Registered input processor 'WorkspacePathSanitizationProcessor'.
+Input processor definition 'UserInputContextBuildingProcessor' (class: 'UserInputContextBuildingProcessor') registered successfully.
+Registered input processor 'UserInputContextBuildingProcessor'.
+LLM response processor definition 'MediaUrlTransformerProcessor' (class: 'MediaUrlTransformerProcessor') registered successfully.
+Registered LLM response processor 'MediaUrlTransformerProcessor'.
+Agent customization processor registration complete.
+
+[90mstdout[2m | tests/e2e/runtime/application-reload-repair.e2e.test.ts[2m > [22m[2mApplication reload and repair (real studio server, Brief Studio, scripted CLIs)
+[22m[39mSuccessfully registered tool definition: 'read_file'
+Successfully registered tool definition: 'write_file'
+Successfully registered tool definition: 'edit_file'
+Successfully registered tool definition: 'run_bash'
+Successfully registered tool definition: 'search_web'
+Successfully registered tool definition: 'download_media'
+Successfully registered tool definition: 'read_url'
+
+[90mstdout[2m | tests/e2e/runtime/application-reload-repair.e2e.test.ts[2m > [22m[2mApplication reload and repair (real studio server, Brief Studio, scripted CLIs)
+[22m[39mRegistered required tool unit: Core Tools
+
+[90mstdout[2m | tests/e2e/runtime/application-reload-repair.e2e.test.ts[2m > [22m[2mApplication reload and repair (real studio server, Brief Studio, scripted CLIs)
+[22m[39mSuccessfully registered tool definition: 'get_project_task'
+Successfully registered tool definition: 'list_projects'
+Successfully registered tool definition: 'list_project_tasks'
+Successfully registered tool definition: 'search_project_tasks'
+Successfully registered tool definition: 'create_project'
+Successfully registered tool definition: 'update_project'
+Successfully registered tool definition: 'create_task'
+Successfully registered tool definition: 'update_task'
+
+[90mstdout[2m | tests/e2e/runtime/application-reload-repair.e2e.test.ts[2m > [22m[2mApplication reload and repair (real studio server, Brief Studio, scripted CLIs)
+[22m[39mRegistered required tool unit: Project Task Tools
+
+[90mstdout[2m | tests/e2e/runtime/application-reload-repair.e2e.test.ts[2m > [22m[2mApplication reload and repair (real studio server, Brief Studio, scripted CLIs)
+[22m[39mSuccessfully registered tool definition: 'delegate_task'
+Successfully registered tool definition: 'generate_image'
+Successfully registered tool definition: 'edit_image'
+Successfully registered tool definition: 'generate_speech'
+Successfully registered tool definition: 'generate_video'
+Registered required tool unit: Task Delegation Tools
+Registered required tool unit: Media Tools
+
+[90mstdout[2m | tests/e2e/runtime/application-reload-repair.e2e.test.ts[2m > [22m[2mApplication reload and repair (real studio server, Brief Studio, scripted CLIs)
+[22m[39mSuccessfully registered tool definition: 'publish_artifacts'
+
+[90mstdout[2m | tests/e2e/runtime/application-reload-repair.e2e.test.ts[2m > [22m[2mApplication reload and repair (real studio server, Brief Studio, scripted CLIs)
+[22m[39mRegistered required tool unit: Published Artifact Tools
+
+[90mstdout[2m | tests/e2e/runtime/application-reload-repair.e2e.test.ts[2m > [22m[2mApplication reload and repair (real studio server, Brief Studio, scripted CLIs)
+[22m[39mSuccessfully registered tool definition: 'list_available_agents'
+Successfully registered tool definition: 'list_peer_nodes'
+Successfully registered tool definition: 'list_running_agents'
+
+[90mstdout[2m | tests/e2e/runtime/application-reload-repair.e2e.test.ts[2m > [22m[2mApplication reload and repair (real studio server, Brief Studio, scripted CLIs)
+[22m[39mRegistered required tool unit: Agent Discovery Tools
+
+[90mstdout[2m | tests/e2e/runtime/application-reload-repair.e2e.test.ts[2m > [22m[2mApplication reload and repair (real studio server, Brief Studio, scripted CLIs)
+[22m[39mSuccessfully registered tool definition: 'create_sandbox'
+Successfully registered tool definition: 'run_in_sandbox'
+Successfully registered tool definition: 'destroy_sandbox'
+Successfully registered tool definition: 'send_message_to'
+Successfully registered tool definition: 'get_handoff_rules'
+Registered required tool unit: Sandbox Tools
+Registered required tool unit: Agent Communication Tools
+
+[90mstdout[2m | tests/e2e/runtime/application-reload-repair.e2e.test.ts[2m > [22m[2mApplication reload and repair (real studio server, Brief Studio, scripted CLIs)
+[22m[39mSuccessfully registered tool definition: 'search_memory'
+
+[90mstdout[2m | tests/e2e/runtime/application-reload-repair.e2e.test.ts[2m > [22m[2mApplication reload and repair (real studio server, Brief Studio, scripted CLIs)
+[22m[39mRegistered required tool unit: Memory Tools
+
+[90mstdout[2m | tests/e2e/runtime/application-reload-repair.e2e.test.ts[2m > [22m[2mApplication reload and repair (real studio server, Brief Studio, scripted CLIs)
+[22m[39mSuccessfully registered tool definition: 'list_available_agent_runtimes'
+Successfully registered tool definition: 'submit_launch_choices'
+Successfully registered tool definition: 'submit_runtime_switch'
+
+[90mstdout[2m | tests/e2e/runtime/application-reload-repair.e2e.test.ts[2m > [22m[2mApplication reload and repair (real studio server, Brief Studio, scripted CLIs)
+[22m[39mRegistered required tool unit: Agent Runtime Tools
+
+[90mstdout[2m | tests/e2e/runtime/application-reload-repair.e2e.test.ts[2m > [22m[2mApplication reload and repair (real studio server, Brief Studio, scripted CLIs)
+[22m[39mRegistered required tool unit: Browser Tools
+
+[90mstdout[2m | tests/e2e/runtime/application-reload-repair.e2e.test.ts[2m > [22m[2mApplication reload and repair (real studio server, Brief Studio, scripted CLIs)
+[22m[39mSuccessfully registered tool definition: 'search_web'
+
+[90mstderr[2m | tests/e2e/runtime/application-reload-repair.e2e.test.ts[2m > [22m[2mApplication reload and repair (real studio server, Brief Studio, scripted CLIs)
+[22m[39mOverwriting existing tool definition for name: 'search_web'
+
+[90mstdout[2m | tests/e2e/runtime/application-reload-repair.e2e.test.ts[2m > [22m[2mApplication reload and repair (real studio server, Brief Studio, scripted CLIs)
+[22m[39mRegistered required tool unit: Search Tools
+
+[90mstdout[2m | tests/e2e/runtime/application-reload-repair.e2e.test.ts[2m > [22m[2mApplication reload and repair (real studio server, Brief Studio, scripted CLIs)[2m > [22m[2mRE-01 an ACTIVE application stays usable after a package reload (AC-001)
+[22m[39mAdded new custom server setting: AUTOBYTEUS_APPLICATION_PACKAGE_ROOTS
+Server setting 'AUTOBYTEUS_APPLICATION_PACKAGE_ROOTS' updated
+
+[90mstdout[2m | tests/e2e/runtime/application-reload-repair.e2e.test.ts[2m > [22m[2mApplication reload and repair (real studio server, Brief Studio, scripted CLIs)[2m > [22m[2mRE-02 a repair of an ACTIVE application answers ACTIVE and keeps it usable (AC-002)
+[22m[39mServer setting 'AUTOBYTEUS_APPLICATION_PACKAGE_ROOTS' updated
+
+[90mstdout[2m | tests/e2e/runtime/application-reload-repair.e2e.test.ts[2m > [22m[2mApplication reload and repair (real studio server, Brief Studio, scripted CLIs)[2m > [22m[2mRE-03 imported while Codex is signed out, it is quarantined with the reason; after sign-in a repair returns it to ACTIVE (AC-003, AC-004)
+[22m[39mServer setting 'AUTOBYTEUS_APPLICATION_PACKAGE_ROOTS' updated
+
+[90mstdout[2m | tests/e2e/runtime/application-reload-repair.e2e.test.ts[2m > [22m[2mApplication reload and repair (real studio server, Brief Studio, scripted CLIs)[2m > [22m[2mRE-05 a run event recorded while the application is quarantined is dispatched after a repair makes it ACTIVE (BEH-002)
+[22m[39mCreating new workspace for rootPath: /private/var/folders/hz/4tttqxm93gg0bm4cbxdz3rmr0000gp/T/application-reload-repair-e2e-Qi1VzT/data/applications/bundle-app__brief-studio__7fbc94fc6a9f02b6293eadb423677b50f81134a28f5bb9c1850d00f751ffdb92/runtime
+Created metadata-only FileSystemWorkspace at /private/var/folders/hz/4tttqxm93gg0bm4cbxdz3rmr0000gp/T/application-reload-repair-e2e-Qi1VzT/data/applications/bundle-app__brief-studio__7fbc94fc6a9f02b6293eadb423677b50f81134a28f5bb9c1850d00f751ffdb92/runtime.
+
+[90mstdout[2m | tests/e2e/runtime/application-reload-repair.e2e.test.ts[2m > [22m[2mApplication reload and repair (real studio server, Brief Studio, scripted CLIs)[2m > [22m[2mRE-05 a run event recorded while the application is quarantined is dispatched after a repair makes it ACTIVE (BEH-002)
+[22m[39mCreated and registered workspace ID: agent_ws_cb18b432dd8de8dea0978a1d92478e107bb00a3521e4ba8a90eb5f51d2d7c26d
+
+[90mstdout[2m | tests/e2e/runtime/application-reload-repair.e2e.test.ts[2m > [22m[2mApplication reload and repair (real studio server, Brief Studio, scripted CLIs)[2m > [22m[2mRE-05 a run event recorded while the application is quarantined is dispatched after a repair makes it ACTIVE (BEH-002)
+[22m[39mCreating new workspace for rootPath: /private/var/folders/hz/4tttqxm93gg0bm4cbxdz3rmr0000gp/T/application-reload-repair-e2e-Qi1VzT/data/applications/bundle-app__brief-studio__7fbc94fc6a9f02b6293eadb423677b50f81134a28f5bb9c1850d00f751ffdb92/runtime
+Created metadata-only FileSystemWorkspace at /private/var/folders/hz/4tttqxm93gg0bm4cbxdz3rmr0000gp/T/application-reload-repair-e2e-Qi1VzT/data/applications/bundle-app__brief-studio__7fbc94fc6a9f02b6293eadb423677b50f81134a28f5bb9c1850d00f751ffdb92/runtime.
+
+[90mstdout[2m | tests/e2e/runtime/application-reload-repair.e2e.test.ts[2m > [22m[2mApplication reload and repair (real studio server, Brief Studio, scripted CLIs)[2m > [22m[2mRE-05 a run event recorded while the application is quarantined is dispatched after a repair makes it ACTIVE (BEH-002)
+[22m[39mReusing registered workspace ID: agent_ws_cb18b432dd8de8dea0978a1d92478e107bb00a3521e4ba8a90eb5f51d2d7c26d
+
+[90mstderr[2m | tests/e2e/runtime/application-reload-repair.e2e.test.ts[2m > [22m[2mApplication reload and repair (real studio server, Brief Studio, scripted CLIs)[2m > [22m[2mRE-05 a run event recorded while the application is quarantined is dispatched after a repair makes it ACTIVE (BEH-002)
+[22m[39mMemory file missing: /private/var/folders/hz/4tttqxm93gg0bm4cbxdz3rmr0000gp/T/application-reload-repair-e2e-Qi1VzT/data/memory/agent_teams/brief_studio_team_3b1a8483135a4b108574e9543b67e6bb/brief_studio_researcher_cf6c565279c144968c84e234c7e558df/raw_traces_manifest.json
+
+[90mstderr[2m | tests/e2e/runtime/application-reload-repair.e2e.test.ts[2m > [22m[2mApplication reload and repair (real studio server, Brief Studio, scripted CLIs)[2m > [22m[2mRE-05 a run event recorded while the application is quarantined is dispatched after a repair makes it ACTIVE (BEH-002)
+[22m[39m[CodexAppServerClientManager] generation-exited-unexpectedly runtime=codex_app_server cwd="/private/var/folders/hz/4tttqxm93gg0bm4cbxdz3rmr0000gp/T/application-reload-repair-e2e-Qi1VzT/data/applications/bundle-app__brief-studio__7fbc94fc6a9f02b6293eadb423677b50f81134a28f5bb9c1850d00f751ffdb92/runtime" pid=65383 code=null signal=SIGKILL holders=1 cause="Codex app server process closed unexpectedly (SIGKILL)."
+
+ [32m✓[39m tests/e2e/runtime/application-reload-repair.e2e.test.ts [2m([22m[2m5 tests[22m[2m)[22m[33m 12406[2mms[22m[39m
+     [33m[2m✓[22m[39m RE-01 an ACTIVE application stays usable after a package reload (AC-001) [33m 3155[2mms[22m[39m
+     [33m[2m✓[22m[39m RE-02 a repair of an ACTIVE application answers ACTIVE and keeps it usable (AC-002) [33m 1565[2mms[22m[39m
+     [33m[2m✓[22m[39m RE-03 imported while Codex is signed out, it is quarantined with the reason; after sign-in a repair returns it to ACTIVE (AC-003, AC-004) [33m 2264[2mms[22m[39m
+     [33m[2m✓[22m[39m RE-04 after the worker process crashes, a repair resets it to stopped and the application is usable again (MP-001) [33m 1953[2mms[22m[39m
+     [33m[2m✓[22m[39m RE-05 a run event recorded while the application is quarantined is dispatched after a repair makes it ACTIVE (BEH-002) [33m 2755[2mms[22m[39m
+
+[2m Test Files [22m [1m[32m3 passed[39m[22m[90m (3)[39m
+[2m      Tests [22m [1m[32m12 passed[39m[22m[90m (12)[39m
+[2m   Start at [22m 08:48:13
+[2m   Duration [22m 49.92s[2m (transform 8.30s, setup 245ms, import 14.68s, tests 34.20s, environment 0ms)[22m
+
+EXIT:0

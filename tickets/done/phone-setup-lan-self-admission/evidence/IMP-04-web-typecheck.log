@@ -1,0 +1,21 @@
+Check ID: IMP-04
+Command: pnpm -C autobyteus-web typecheck
+Commit: 4fd17ba4e0 (run on the identical uncommitted working tree moments before the commit; no file content changed by committing)
+Environment: macOS (Darwin 25.6.0), Node v22.23.3
+Date: 2026-12-05
+Why run: TESTING.md cheap gate -- "A change to TypeScript in any workspace package runs pnpm -C autobyteus-web
+typecheck and pnpm -C autobyteus-server-ts typecheck", because the web typecheck also compiles server src and server
+test fixtures through its cross-package tests.
+
+Key lines:
+
+[typecheck] Nuxt app (tsconfig.json): 59 errors, exit 2, 38.8s
+[typecheck] Electron main (electron/tsconfig.typecheck.json): 26 errors, exit 2, 1.9s
+[typecheck] build scripts (build/tsconfig.json): 0 errors, exit 0, 0.6s
+[typecheck] cross-package tests (tsconfig.cross-package-tests.json): 0 errors, exit 0, 22.4s
+[typecheck] production errors: 0; test-file errors: 85 in 35 files (baseline 85 in 35 files)
+[typecheck] PASS
+
+Look for: "production errors: 0" and the test-file count matching the existing baseline ("85 in 35 files (baseline 85
+in 35 files)"); the cross-package tests, which compile server src/node-access, show "0 errors, exit 0". Final
+"[typecheck] PASS".
