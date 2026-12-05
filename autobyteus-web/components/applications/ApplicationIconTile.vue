@@ -1,17 +1,23 @@
 <template>
-  <!-- application-full-mode-exit-732: the application's icon (or its initials), as the Applications card draws it, in
-       the sizes the card, the application page and the full-mode bar use. -->
   <span
     class="flex shrink-0 items-center justify-center overflow-hidden bg-slate-100 font-semibold tracking-wide text-slate-700"
     :class="sizeClasses"
     aria-hidden="true"
   >
-    <img v-if="showIcon" :src="resolvedIconUrl || ''" alt="" class="h-full w-full object-cover" @error="iconLoadFailed = true" />
+    <img
+      v-if="showIcon"
+      :src="resolvedIconUrl || ''"
+      alt=""
+      class="h-full w-full object-cover"
+      @error="iconLoadFailed = true"
+    />
     <span v-else>{{ initials }}</span>
   </span>
 </template>
 
 <script setup lang="ts">
+// application-full-mode-exit-732: the application's icon (or its initials), as the Applications card draws it, in the
+// sizes the card, the application page and the full-mode bar use.
 import { computed, ref, watch } from 'vue'
 import type { ApplicationCatalogEntry } from '~/stores/applicationStore'
 import { useWindowNodeContextStore } from '~/stores/windowNodeContextStore'
