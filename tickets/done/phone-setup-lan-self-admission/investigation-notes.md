@@ -144,6 +144,7 @@ server.listen(0, "0.0.0.0", async () => {
 | --- | --- | --- | --- | --- | --- | --- |
 | `/Users/normy/normy-projects/Anna_Lernt_Deutsch/network-investigation/task-result.md` and screenshots `01`–`06` | Earlier host investigation (outside this repo) | Host network facts | Evidence | REQ-001 | Final | Evidence only |
 | `/tmp/sd-probe/self-conn.mjs` (source quoted above) | Solution Designer | Probe P-1 | Disposable | REQ-001, REQ-002 | Disposable | Evidence only |
+| `docker-node-ios-reach-findings.md` (this folder) | Solution Designer | Investigation of the separately reported iPad "Can't reach http://localhost:8001" for the Docker node; outside this ticket (FU-002, FU-003) | Related report, not this ticket's scope | None of this ticket's IDs | Final for now; awaiting the Safari check | Evidence only; no approval impact |
 
 ## Assumptions, Unknowns, And Risks
 
