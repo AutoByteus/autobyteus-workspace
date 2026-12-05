@@ -28,6 +28,8 @@ export type ApplicationPlatformLifecycleState =
   | "preparing_runtime"
   | "catalog_ready"
   | "waiting_for_listener"
+  /** `application_storage` is not ready (autobyteus-732): no app storage, recovery or start; the server still starts. */
+  | "held"
   | "recovering"
   | "ready"
   | "stopping"
@@ -46,7 +48,7 @@ export type ApplicationPlatformLifecycleDependencies = {
   bundleService: ApplicationBundleService;
   storageLifecycleService: Pick<
     ApplicationStorageLifecycleService,
-    "ensureRuntimeDirectoryPrepared"
+    "ensureWorkingDirectoriesPrepared"
   >;
   platformStateStore: ApplicationPlatformStateStore;
   recoveryService: ApplicationOrchestrationRecoveryService;

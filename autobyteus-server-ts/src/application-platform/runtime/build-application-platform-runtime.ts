@@ -17,6 +17,7 @@ import { ApplicationEngineController } from "../../application-engine/services/a
 import { ApplicationExecutionEventDispatchQueue } from "../../application-orchestration/services/application-execution-event-dispatch-queue.js";
 import { ApplicationPublishedArtifactDeliveryQueue } from "../../application-orchestration/services/application-published-artifact-delivery-queue.js";
 import { ApplicationStorageLifecycleService } from "../../application-storage/services/application-storage-lifecycle-service.js";
+import { ApplicationFolderStore } from "../../application-storage/stores/application-folder-store.js";
 import { ApplicationGlobalPlatformStateStore } from "../../application-storage/stores/application-global-platform-state-store.js";
 import { ApplicationPlatformStateStore } from "../../application-storage/stores/application-platform-state-store.js";
 import { ApplicationExecutionEventJournalStore } from "../../application-orchestration/stores/application-execution-event-journal-store.js";
@@ -97,17 +98,13 @@ export type ApplicationPlatformBuildInput = Readonly<{
 export const buildApplicationPlatformRuntime = (
   input: ApplicationPlatformBuildInput,
 ): ApplicationPlatformRuntime => {
+  const globalPlatformStateStore = new ApplicationGlobalPlatformStateStore(input.appConfig);
   const storageLifecycleService = new ApplicationStorageLifecycleService({
     appConfig: input.appConfig,
     applicationBundleService: input.bundleService,
+    folderStore: new ApplicationFolderStore({ appConfig: input.appConfig, globalPlatformStateStore }),
   });
-  const platformStateStore = new ApplicationPlatformStateStore({
-    appConfig: input.appConfig,
-    storageLifecycleService,
-  });
-  const globalPlatformStateStore = new ApplicationGlobalPlatformStateStore(
-    input.appConfig,
-  );
+  const platformStateStore = new ApplicationPlatformStateStore({ storageLifecycleService });
   const availabilityRegistry = new ApplicationAvailabilityStateRegistry();
   const engineController = new ApplicationEngineController();
   const eventDispatchQueue = new ApplicationExecutionEventDispatchQueue();
@@ -160,7 +157,6 @@ export const buildApplicationPlatformRuntime = (
   }
   try {
     const services = createApplicationOrchestrationServices({
-    appConfig: input.appConfig,
     bundleService: input.bundleService,
     storageLifecycleService,
     platformStateStore,

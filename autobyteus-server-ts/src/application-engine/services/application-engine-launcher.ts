@@ -224,7 +224,7 @@ export class ApplicationEngineLauncher {
 
   private runtimeStorageNeedsRepair(applicationId: string): boolean {
     const layout = this.dependencies.storageLifecycleService
-      .getStorageLayout(applicationId);
+      .requireStorageLayout(applicationId);
     return applicationEngineStorageNeedsRepair(layout.appDatabasePath);
   }
 }

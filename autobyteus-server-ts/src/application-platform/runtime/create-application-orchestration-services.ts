@@ -32,8 +32,6 @@ import type { ApplicationRunBindingStore } from "../../application-orchestration
 import type { ApplicationRunLookupStore } from "../../application-orchestration/stores/application-run-lookup-store.js";
 import type { ApplicationStorageLifecycleService } from "../../application-storage/services/application-storage-lifecycle-service.js";
 import type { ApplicationPlatformStateStore } from "../../application-storage/stores/application-platform-state-store.js";
-import { buildApplicationStorageLayout } from "../../application-storage/utils/application-storage-paths.js";
-import type { AppConfig } from "../../config/app-config.js";
 import type { LlmProviderService } from "../../llm-management/llm-providers/services/llm-provider-service.js";
 import type { ModelAvailabilityService } from "../../llm-management/services/model-availability-service.js";
 import type { ModelCatalogService } from "../../llm-management/services/model-catalog-service.js";
@@ -60,7 +58,6 @@ import type { ApplicationAgentToolCatalog } from "../../application-agent-tools/
 import type { ApplicationAgentToolCallLifecycle } from "../../application-agent-tools/services/application-agent-tool-call-lifecycle.js";
 
 export type ApplicationOrchestrationAssemblyInput = Readonly<{
-  appConfig: AppConfig;
   bundleService: ApplicationBundleService;
   storageLifecycleService: ApplicationStorageLifecycleService;
   platformStateStore: ApplicationPlatformStateStore;
@@ -159,8 +156,9 @@ export const createApplicationOrchestrationServices = (
     overrideStore: input.overrideStore,
     baselineBuilder,
     currentModelSelectionPolicy,
+    // New runs work in the app's `workspace/`; `runtime/` keeps the engine's and the app backend's files.
     resolveWorkspaceRootPath: (applicationId) =>
-      buildApplicationStorageLayout(input.appConfig, applicationId).runtimeDir,
+      input.storageLifecycleService.requireStorageLayout(applicationId).workspaceDir,
     hostCapabilityValidator: new ApplicationLaunchHostCapabilityValidator({
       runtimeAvailabilityService: input.runtimeAvailabilityService,
       modelCatalogService: input.modelCatalogService,

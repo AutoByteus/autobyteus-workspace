@@ -5,8 +5,6 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { ApplicationExecutionResourceRef } from "@autobyteus/application-sdk-contracts";
 import { appConfigProvider } from "../../../src/config/app-config-provider.js";
 import { RuntimeKind } from "../../../src/runtime-management/runtime-kind-enum.js";
-import { ApplicationStorageLifecycleService } from "../../../src/application-storage/services/application-storage-lifecycle-service.js";
-import { ApplicationPlatformStateStore } from "../../../src/application-storage/stores/application-platform-state-store.js";
 import { ApplicationOrchestrationHostService } from "../../../src/application-orchestration/services/application-orchestration-host-service.js";
 import { ApplicationOrchestrationStartupGate } from "../../../src/application-orchestration/services/application-orchestration-startup-gate.js";
 import { ApplicationRunBindingLaunchService } from "../../../src/application-orchestration/services/application-run-binding-launch-service.js";
@@ -18,6 +16,7 @@ import { ApplicationRunBindingStore } from "../../../src/application-orchestrati
 import { ApplicationRunLookupStore } from "../../../src/application-orchestration/stores/application-run-lookup-store.js";
 import { StudioRunModelConfigService } from "../../../src/run-history/services/studio-run-model-config-service.js";
 import { testAgentNode, testExecutionTree } from "../../fixtures/current-team-run-fixtures.js";
+import { createTestApplicationStorage } from "../../helpers/application-storage-composition.js";
 
 const APPLICATION_ID = "built-in:applications__studio-ownership";
 const WORKSPACE_ROOT = "/workspace/application";
@@ -52,7 +51,7 @@ describe("Application-owned Studio run-model configuration integration", () => {
     appConfigProvider.resetForTests();
     appConfigProvider.initialize({ appDataDir: tempRoot });
 
-    const storageLifecycleService = new ApplicationStorageLifecycleService({
+    const storage = createTestApplicationStorage({
       appConfig: { getAppDataDir: () => tempRoot } as never,
       applicationBundleService: {
         getApplicationById: vi.fn(async (applicationId: string) => applicationId === APPLICATION_ID
@@ -60,9 +59,10 @@ describe("Application-owned Studio run-model configuration integration", () => {
           : null),
       } as never,
     });
-    const platformStateStore = new ApplicationPlatformStateStore({ storageLifecycleService });
+    const storageLifecycleService = storage.storageLifecycleService;
+    const platformStateStore = storage.platformStateStore;
     bindingStore = new ApplicationRunBindingStore({ platformStateStore });
-    lookupStore = new ApplicationRunLookupStore();
+    lookupStore = new ApplicationRunLookupStore({ globalPlatformStateStore: storage.globalPlatformStateStore });
   });
 
   afterEach(async () => {

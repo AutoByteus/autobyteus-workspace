@@ -141,3 +141,22 @@ test('an action the engine does not know refuses the whole call before anything 
   const extra = await callExport(dataDir, [{ key: 'greeting', action: 'SET_VALUE', value: 'with extra', note: 'ignored' }]);
   assert.deepEqual(extra.result.fields[0], field('greeting', 'text', 'with extra', 'SAVED'));
 });
+
+// autobyteus-732 SR-006: `config` runs no migration. A data dir an older devkit made still holds an application folder
+// with its released long name (no folder record yet): the export refuses before it opens any application storage, and
+// the folder is left exactly as it was. A fresh data dir (the tests above) has nothing waiting and is configured.
+test('an older data dir whose application folder still has its released name is refused until a host prepares it', { timeout: 300_000 }, async () => {
+  const dataDir = path.join(root, 'data-older-devkit');
+  const releasedFolder = path.join(dataDir, 'applications', 'bundle-app__released-long-name', 'db');
+  await fs.mkdir(releasedFolder, { recursive: true });
+  await fs.writeFile(path.join(releasedFolder, 'platform.sqlite'), '');
+
+  const refused = await callExport(dataDir, [{ key: 'greeting', action: 'SET_VALUE', value: 'not written' }]);
+
+  assert.deepEqual(refused, { error: {
+    name: 'StandaloneConfigurationRefusal',
+    message: 'Start the application host once to prepare this data folder.',
+  } });
+  assert.deepEqual(await fs.readdir(path.join(dataDir, 'applications', 'bundle-app__released-long-name', 'db')), ['platform.sqlite']);
+  assert.equal((await fs.stat(path.join(releasedFolder, 'platform.sqlite'))).size, 0);
+});

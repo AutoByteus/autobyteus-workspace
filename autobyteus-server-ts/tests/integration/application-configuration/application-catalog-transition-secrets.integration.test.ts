@@ -30,12 +30,12 @@ import { ApplicationDatabaseLocation } from "../../../src/config/application-dat
 import { SecretVaultBootstrap } from "../../../src/secret-management/bootstrap/secret-vault-bootstrap.js";
 import { SecretVaultRepository } from "../../../src/secret-management/persistence/secret-vault-repository.js";
 import { SecretManagementService } from "../../../src/secret-management/services/secret-management-service.js";
-import { ApplicationStorageLifecycleService } from "../../../src/application-storage/services/application-storage-lifecycle-service.js";
-import { ApplicationPlatformStateStore } from "../../../src/application-storage/stores/application-platform-state-store.js";
+import type { ApplicationStorageLifecycleService } from "../../../src/application-storage/services/application-storage-lifecycle-service.js";
 import { ApplicationConfigurationService } from "../../../src/application-platform/configuration/application-configuration-service.js";
 import { ApplicationConfigurationSecrets } from "../../../src/application-platform/configuration/application-configuration-secrets.js";
 import { ApplicationConfigurationValueStore } from "../../../src/application-platform/configuration/application-configuration-value-store.js";
 import { ApplicationCatalogTransitionService } from "../../../src/application-orchestration/services/application-catalog-transition-service.js";
+import { createTestApplicationStorage, type TestApplicationStorage } from "../../helpers/application-storage-composition.js";
 
 const VAULT_TABLES = `
   CREATE TABLE secret_entries (secret_id TEXT NOT NULL PRIMARY KEY, nonce BLOB NOT NULL CHECK (length(nonce) = 12), ciphertext BLOB NOT NULL, authentication_tag BLOB NOT NULL CHECK (length(authentication_tag) = 16));
@@ -62,6 +62,7 @@ describe("catalog transitions remove the secrets of gone applications only (real
   let dir = "";
   let vault: SecretManagementService;
   let lifecycle: ApplicationStorageLifecycleService;
+  let storage: TestApplicationStorage;
   let configuration: ApplicationConfigurationService;
   /** The live catalog (what the server serves) and the package source (what the next staging reads). */
   let live: Catalog;
@@ -76,7 +77,7 @@ describe("catalog transitions remove the secrets of gone applications only (real
     } finally { db.close(); }
   };
   const platformRows = (applicationId: string) => {
-    const db = new DatabaseSync(lifecycle.getStorageLayout(applicationId).platformDatabasePath, { readOnly: true });
+    const db = new DatabaseSync(storage.layoutOf(applicationId).platformDatabasePath, { readOnly: true });
     try {
       return db.prepare("SELECT field_key, value_json, vault_secret_id FROM __autobyteus_application_configuration_values ORDER BY field_key").all() as
         { field_key: string; value_json: string | null; vault_secret_id: string | null }[];
@@ -132,7 +133,7 @@ describe("catalog transitions remove the secrets of gone applications only (real
       getSetupRequiredDetail: () => null,
     },
     availabilityService: { getAvailability: async (applicationId: string) => ({ applicationId, state: "ACTIVE", detail: null, updatedAt: "now" }) },
-    storageLifecycleService: { ensureRuntimeDirectoryPrepared: async () => ({}) },
+    storageLifecycleService: { ensureWorkingDirectoriesPrepared: async () => ({}) },
   } as never);
 
   /** A package transition as the package services run it; `edit` changes the source, `restore` puts it back. */
@@ -172,14 +173,15 @@ describe("catalog transitions remove the secrets of gone applications only (real
     source = structuredClone(live);
     failure = {};
     const applicationById = async (id: string) => live.applications.find((item) => item.id === id) ?? null;
-    lifecycle = new ApplicationStorageLifecycleService({
+    storage = createTestApplicationStorage({
       appConfig: { getAppDataDir: () => dir },
       applicationBundleService: { getApplicationById: applicationById } as never,
     });
+    lifecycle = storage.storageLifecycleService;
     configuration = new ApplicationConfigurationService({
       bundleService: { getApplicationById: applicationById } as never,
       store: new ApplicationConfigurationValueStore({
-        platformStateStore: new ApplicationPlatformStateStore({ appConfig: { getAppDataDir: () => dir }, storageLifecycleService: lifecycle }),
+        platformStateStore: storage.platformStateStore,
       }),
       secrets: new ApplicationConfigurationSecrets(() => vault),
     });

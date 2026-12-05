@@ -51,6 +51,7 @@ import { NodeIdentityFileNameMigration } from "./migrations/node-identity-file-n
 import { MemorySyncSourceIdNamesMigration } from "./migrations/memory-sync-source-id-names/memory-sync-source-id-names-migration.js";
 import { PeersToNodeKeysMigration } from "./migrations/peers-to-node-keys/peers-to-node-keys-migration.js";
 import { MessageSenderMarksMigration } from "./migrations/message-sender-marks/message-sender-marks-app-data-migration.js";
+import { ApplicationShortFoldersMigration } from "./migrations/application-short-folders/application-short-folders-migration.js";
 
 /**
  * Definition names as the application resolves them. The definition providers are loaded only when a migration needs a
@@ -197,6 +198,10 @@ const registeredMigrations = (): AppDataMigrationDefinition[] => {
     // role → sandbox) and .env loses ENABLE_REMOTE_COLLABORATION. Reads only its own files; no other migration touches
     // them (677's reads only run traces under memory/), so it is appended after 677's, released in v1.5.15-beta.5.
     new PeersToNodeKeysMigration(appDataDir),
+    // autobyteus-732 (REQ-012, REQ-013): each application folder gets a short name, recorded in record A, and every
+    // stored reference into it follows; holds back `application_storage`. Appended last; every earlier migration is
+    // classified in its predecessors file (none writes an old folder path after it, so it has no follow-up).
+    new ApplicationShortFoldersMigration(appDataDir, memoryDir),
   ];
 };
 

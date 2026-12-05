@@ -5,7 +5,6 @@ import fastify, { type FastifyInstance } from "fastify";
 import websocket from "@fastify/websocket";
 import WebSocket from "ws";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { ApplicationStorageLifecycleService } from "../../../src/application-storage/services/application-storage-lifecycle-service.js";
 import { ApplicationBackendApiGatewayService } from "../../../src/application-backend-api-gateway/services/application-backend-api-gateway-service.js";
 import {
   ApplicationBackendNotificationHub,
@@ -54,6 +53,7 @@ import { registerApplicationPageRestRoutes } from "../../../src/api/rest/applica
 import { registerApplicationAvailabilityRoutes } from "../../../src/api/rest/application-availability.js";
 import { registerApplicationPageWebsocketRoutes } from "../../../src/api/websocket/application-pages.js";
 import { ApplicationPageTokens } from "../../../src/application-platform/page-access/application-page-tokens.js";
+import { createTestApplicationStorage } from "../../helpers/application-storage-composition.js";
 
 const APPLICATION_ID = "app-1";
 const pageTokens = new ApplicationPageTokens();
@@ -333,12 +333,13 @@ export default {
         applicationId === APPLICATION_ID ? createBundle(applicationRootPath) : null),
     };
 
-    const storageLifecycleService = new ApplicationStorageLifecycleService({
+    const storage = createTestApplicationStorage({
       appConfig: {
         getAppDataDir: () => tempRoot,
       } as never,
       applicationBundleService: bundleService as never,
     });
+    const storageLifecycleService = storage.storageLifecycleService;
 
     applicationBackendState.notificationHub = new ApplicationBackendNotificationHub();
     engineRuntime = createApplicationEngineTestRuntime({

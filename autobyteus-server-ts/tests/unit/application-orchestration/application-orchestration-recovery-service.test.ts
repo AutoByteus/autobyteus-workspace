@@ -4,13 +4,14 @@ import os from "node:os";
 import path from "node:path";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { appConfigProvider } from "../../../src/config/app-config-provider.js";
-import { ApplicationStorageLifecycleService } from "../../../src/application-storage/services/application-storage-lifecycle-service.js";
-import { ApplicationPlatformStateStore } from "../../../src/application-storage/stores/application-platform-state-store.js";
+import type { ApplicationStorageLifecycleService } from "../../../src/application-storage/services/application-storage-lifecycle-service.js";
+import type { ApplicationPlatformStateStore } from "../../../src/application-storage/stores/application-platform-state-store.js";
 import { ApplicationOrchestrationRecoveryService } from "../../../src/application-orchestration/services/application-orchestration-recovery-service.js";
 import { ApplicationRunBindingLifecycleHub } from "../../../src/application-orchestration/services/application-run-binding-lifecycle-hub.js";
 import { ApplicationRunBindingTerminalTransitionService } from "../../../src/application-orchestration/services/application-run-binding-terminal-transition-service.js";
 import { ApplicationRunBindingStore } from "../../../src/application-orchestration/stores/application-run-binding-store.js";
 import { ApplicationRunLookupStore } from "../../../src/application-orchestration/stores/application-run-lookup-store.js";
+import { createTestApplicationStorage, type TestApplicationStorage } from "../../helpers/application-storage-composition.js";
 
 const applicationId = "bundle-app__pkg__brief-studio";
 
@@ -50,6 +51,7 @@ const buildBinding = (): ApplicationAgentBindingRecord => ({
 describe("ApplicationOrchestrationRecoveryService", () => {
   let tempRoot: string;
   let storageLifecycleService: ApplicationStorageLifecycleService;
+  let storage: TestApplicationStorage;
   let bindingStore: ApplicationRunBindingStore;
   let lookupStore: ApplicationRunLookupStore;
   let platformStateStore: ApplicationPlatformStateStore;
@@ -72,21 +74,20 @@ describe("ApplicationOrchestrationRecoveryService", () => {
       )),
     };
 
-    storageLifecycleService = new ApplicationStorageLifecycleService({
+    storage = createTestApplicationStorage({
       appConfig: {
         getAppDataDir: () => tempRoot,
       } as never,
       applicationBundleService: fakeBundleService as never,
     });
+    storageLifecycleService = storage.storageLifecycleService;
 
-    platformStateStore = new ApplicationPlatformStateStore({
-      storageLifecycleService,
-    });
+    platformStateStore = storage.platformStateStore;
 
     bindingStore = new ApplicationRunBindingStore({
       platformStateStore,
     });
-    lookupStore = new ApplicationRunLookupStore();
+    lookupStore = new ApplicationRunLookupStore({ globalPlatformStateStore: storage.globalPlatformStateStore });
   });
 
   afterEach(async () => {
@@ -186,7 +187,7 @@ describe("ApplicationOrchestrationRecoveryService", () => {
       detail: null,
     });
     await expect(
-      new ApplicationPlatformStateStore({ storageLifecycleService }).getExistingStatePresence(applicationId),
+      storage.platformStateStore.getExistingStatePresence(applicationId),
     ).resolves.toBe("ABSENT");
     expect(runObserverService.attachBinding).not.toHaveBeenCalled();
     expect(ingressService.appendBindingLifecycleEvent).not.toHaveBeenCalled();

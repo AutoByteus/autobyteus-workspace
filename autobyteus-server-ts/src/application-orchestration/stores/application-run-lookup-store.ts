@@ -1,15 +1,15 @@
-import { ApplicationGlobalPlatformStateStore } from "../../application-storage/stores/application-global-platform-state-store.js";
+import type { ApplicationGlobalPlatformStateStore } from "../../application-storage/stores/application-global-platform-state-store.js";
 import type { ApplicationRunLookupRecord } from "../domain/models.js";
 
 export class ApplicationRunLookupStore {
   constructor(
     private readonly dependencies: {
-      globalPlatformStateStore?: ApplicationGlobalPlatformStateStore;
-    } = {},
+      globalPlatformStateStore: ApplicationGlobalPlatformStateStore;
+    },
   ) {}
 
   private get globalPlatformStateStore(): ApplicationGlobalPlatformStateStore {
-    return this.dependencies.globalPlatformStateStore ?? new ApplicationGlobalPlatformStateStore();
+    return this.dependencies.globalPlatformStateStore;
   }
 
   getLookupByRunId(runId: string): ApplicationRunLookupRecord | null {

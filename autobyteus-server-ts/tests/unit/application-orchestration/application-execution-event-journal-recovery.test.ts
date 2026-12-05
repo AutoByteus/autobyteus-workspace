@@ -12,8 +12,9 @@ import { ApplicationExecutionEventDispatchService } from "../../../src/applicati
 import { ApplicationCatalogTransitionService } from "../../../src/application-orchestration/services/application-catalog-transition-service.js";
 import { ApplicationReentryService } from "../../../src/application-orchestration/services/application-reentry-service.js";
 import { ApplicationExecutionEventJournalStore } from "../../../src/application-orchestration/stores/application-execution-event-journal-store.js";
-import { ApplicationStorageLifecycleService } from "../../../src/application-storage/services/application-storage-lifecycle-service.js";
-import { ApplicationPlatformStateStore } from "../../../src/application-storage/stores/application-platform-state-store.js";
+import type { ApplicationStorageLifecycleService } from "../../../src/application-storage/services/application-storage-lifecycle-service.js";
+import type { ApplicationPlatformStateStore } from "../../../src/application-storage/stores/application-platform-state-store.js";
+import { createTestApplicationStorage, type TestApplicationStorage } from "../../helpers/application-storage-composition.js";
 
 const APPLICATION_ID = "local-package::brief-studio";
 
@@ -49,6 +50,7 @@ const buildEvent = (): Omit<ApplicationExecutionEventJournalEvent, "journalSeque
 
 describe("application execution-event journal recovery", () => {
   let tempRoot: string;
+  let storage: TestApplicationStorage;
   let storageLifecycle: ApplicationStorageLifecycleService;
   let platformStateStore: ApplicationPlatformStateStore;
   let journalStore: ApplicationExecutionEventJournalStore;
@@ -56,7 +58,7 @@ describe("application execution-event journal recovery", () => {
 
   beforeEach(async () => {
     tempRoot = await fs.mkdtemp(path.join(os.tmpdir(), "application-event-journal-"));
-    storageLifecycle = new ApplicationStorageLifecycleService({
+    storage = createTestApplicationStorage({
       appConfig: { getAppDataDir: () => tempRoot },
       applicationBundleService: {
         getApplicationById: async (applicationId: string) => (
@@ -64,10 +66,8 @@ describe("application execution-event journal recovery", () => {
         ),
       } as never,
     });
-    platformStateStore = new ApplicationPlatformStateStore({
-      appConfig: { getAppDataDir: () => tempRoot },
-      storageLifecycleService: storageLifecycle,
-    });
+    storageLifecycle = storage.storageLifecycleService;
+    platformStateStore = storage.platformStateStore;
     journalStore = new ApplicationExecutionEventJournalStore({ platformStateStore });
   });
 
@@ -100,7 +100,7 @@ describe("application execution-event journal recovery", () => {
   };
 
   it("does not create platform or journal state while inspecting absent recovery state", async () => {
-    const databasePath = storageLifecycle.getStorageLayout(APPLICATION_ID).platformDatabasePath;
+    const databasePath = storage.layoutOf(APPLICATION_ID).platformDatabasePath;
 
     await expect(journalStore.getNextPendingRecordIfPresent(APPLICATION_ID)).resolves.toBeNull();
 
@@ -108,7 +108,7 @@ describe("application execution-event journal recovery", () => {
   });
 
   it("leaves an existing database without journal state byte-for-byte unchanged", async () => {
-    const databasePath = storageLifecycle.getStorageLayout(APPLICATION_ID).platformDatabasePath;
+    const databasePath = storage.layoutOf(APPLICATION_ID).platformDatabasePath;
     await fs.mkdir(path.dirname(databasePath), { recursive: true });
     new DatabaseSync(databasePath).close();
     const before = await fs.readFile(databasePath);
@@ -129,7 +129,7 @@ describe("application execution-event journal recovery", () => {
 
   it("reads an appended pending record through a new read-only store without changing SQLite bytes", async () => {
     const appended = await journalStore.appendEventAwaitable(APPLICATION_ID, buildEvent());
-    const databasePath = storageLifecycle.getStorageLayout(APPLICATION_ID).platformDatabasePath;
+    const databasePath = storage.layoutOf(APPLICATION_ID).platformDatabasePath;
     const before = await fs.readFile(databasePath);
     const restartedStore = new ApplicationExecutionEventJournalStore({ platformStateStore });
 
@@ -177,7 +177,7 @@ describe("application execution-event journal recovery", () => {
         displayName: "Researcher",
       },
     });
-    const databasePath = storageLifecycle.getStorageLayout(APPLICATION_ID).platformDatabasePath;
+    const databasePath = storage.layoutOf(APPLICATION_ID).platformDatabasePath;
     const db = new DatabaseSync(databasePath);
     try {
       const row = db.prepare(

@@ -3,8 +3,8 @@ import os from "node:os";
 import path from "node:path";
 import { DatabaseSync } from "node:sqlite";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
-import { ApplicationStorageLifecycleService } from "../../../src/application-storage/services/application-storage-lifecycle-service.js";
-import { ApplicationPlatformStateStore } from "../../../src/application-storage/stores/application-platform-state-store.js";
+import type { ApplicationPlatformStateStore } from "../../../src/application-storage/stores/application-platform-state-store.js";
+import { createTestApplicationStorage } from "../../helpers/application-storage-composition.js";
 import {
   APPLICATION_AGENT_TEAM_MEMBER_STORAGE_RUNTIME_KIND,
   ApplicationRunBindingStore,
@@ -46,20 +46,17 @@ describe("ApplicationRunBindingStore current-schema projection", () => {
 
   beforeEach(async () => {
     tempRoot = await fs.mkdtemp(path.join(os.tmpdir(), "application-binding-codec-"));
-    const storageLifecycleService = new ApplicationStorageLifecycleService({
+    const storage = createTestApplicationStorage({
       appConfig: { getAppDataDir: () => tempRoot },
       applicationBundleService: {
         getApplicationById: async (applicationId: string) => (
-          applicationId === APPLICATION_ID ? { id: applicationId } : null
+          applicationId === APPLICATION_ID ? { id: applicationId, localApplicationId: "binding-codec" } : null
         ),
       } as never,
     });
-    platformStateStore = new ApplicationPlatformStateStore({
-      appConfig: { getAppDataDir: () => tempRoot },
-      storageLifecycleService,
-    });
+    platformStateStore = storage.platformStateStore;
     store = new ApplicationRunBindingStore({ platformStateStore });
-    databasePath = storageLifecycleService.getStorageLayout(APPLICATION_ID).platformDatabasePath;
+    databasePath = storage.layoutOf(APPLICATION_ID).platformDatabasePath;
   });
 
   afterEach(async () => {

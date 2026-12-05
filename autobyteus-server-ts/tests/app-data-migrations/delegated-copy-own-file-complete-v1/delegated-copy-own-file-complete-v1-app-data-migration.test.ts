@@ -152,7 +152,7 @@ describe("20261019_delegated_copy_own_file_complete_v1", () => {
       // by content, wherever a trace file is; no run tree or message log), after the readers of a run's first user trace.
       "20261130_message_sender_marks",
       // autobyteus-661: pairings move to node keys (its own files only).
-      "20261201_peers_to_node_keys"]);
+      "20261201_peers_to_node_keys", "20261204_application_short_folders"]);
     expect(definitions.findIndex((definition) => definition.id === TASK_AGENT_OWN_RUN_V1_MIGRATION_ID)).toBeLessThan(at);
   });
 
