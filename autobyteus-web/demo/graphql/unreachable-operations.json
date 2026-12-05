@@ -89,6 +89,7 @@
     "GetAgentRunTokenUsageSummary": "tokenUsage",
     "GetAgentRunWorkJournal": "memory",
     "GetAppDataMigrations": "settings",
+    "GetApplicationAgentActivity": "applications",
     "GetApplicationById": "applications",
     "GetApplicationListing": "applications",
     "GetApplicationPackages": "applications",

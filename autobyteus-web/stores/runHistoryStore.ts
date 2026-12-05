@@ -367,6 +367,7 @@ export const useRunHistoryStore = defineStore('runHistory', {
         isActive: boolean;
         executionTree: unknown;
         modelConfigEditability: TeamRunResumeConfigPayload['modelConfigEditability'];
+        application?: TeamRunResumeConfigPayload['application'];
       } }>({
         query: GetTeamRunResumeConfig,
         variables: { teamRunId },
@@ -380,6 +381,7 @@ export const useRunHistoryStore = defineStore('runHistory', {
         isActive: raw.isActive,
         executionTree: teamRunExecutionTreeDtoSchema.parse(raw.executionTree),
         modelConfigEditability: raw.modelConfigEditability,
+        application: raw.application ?? null,
       };
       if (payload.teamRunId !== teamRunId || payload.executionTree.root_team.team_run_id !== teamRunId) {
         throw new Error(`Team execution tree root identity mismatch for '${teamRunId}'.`);

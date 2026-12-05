@@ -70,7 +70,13 @@ export class ApplicationRunControlService {
       }
 
       const status = controller.getStatus(applicationId);
-      if (failures.length === 0) return status;
+      if (failures.length === 0) {
+        // A stopped app answers stopped, without an earlier start's failure: the window reads `lastFailure` as Stop's own.
+        if (status.state === "stopped" && !status.lastFailure) return status;
+        const stopped: ApplicationEngineStatus = { ...status, state: "stopped", ready: false, lastFailure: null };
+        controller.updateStatus(applicationId, stopped);
+        return stopped;
+      }
       const failed: ApplicationEngineStatus = {
         ...status,
         // A worker that did not stop is not left `stopping` (a frozen STOPPING in the running feed).

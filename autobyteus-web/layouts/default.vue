@@ -42,6 +42,9 @@
 
       <main :class="mainContentClasses">
         <slot></slot>
+        <!-- autobyteus-732: the entered application and the kept application pages live here, over the
+             routed page in the main area, beside the navigation (founder round 3); Full screen hides the navigation. -->
+        <ClientOnly><ApplicationFullModeHost /></ClientOnly>
       </main>
     </div>
   </div>
@@ -50,6 +53,7 @@
 <script setup lang="ts">
 import AppLeftPanel from '@/components/AppLeftPanel.vue'
 import LeftSidebarStrip from '~/components/layout/LeftSidebarStrip.vue'
+import ApplicationFullModeHost from '~/components/applications/fullMode/ApplicationFullModeHost.vue'
 import { computed, provide, ref, watch } from 'vue'
 import { useAppLayoutStore } from '~/stores/appLayoutStore'
 import { useRoute } from 'vue-router'
@@ -67,8 +71,9 @@ const leftDrawerRef = ref<HTMLElement | null>(null)
 const { responsiveWorkspaceShellState } = useResponsiveWorkspaceShell()
 provide(RESPONSIVE_WORKSPACE_SHELL_KEY, responsiveWorkspaceShellState)
 
-const isApplicationImmersive = computed(
-  () => appLayoutStore.hostShellPresentation === 'application_immersive',
+// autobyteus-732 (round 3): an entered application stays beside the AutoByteus navigation; only Full screen hides it.
+const isApplicationFullScreen = computed(
+  () => appLayoutStore.hostShellPresentation === 'application_full_screen',
 )
 
 const isLeftDocked = computed(() => responsiveWorkspaceShellState.value.leftPanel.presentation === 'docked')
@@ -77,10 +82,10 @@ const showLeftDrawer = computed(
     && responsiveWorkspaceShellState.value.leftPanel.stripActivation === 'open-drawer',
 )
 const showLeftPanelSurface = computed(
-  () => !isApplicationImmersive.value && (isLeftDocked.value || showLeftDrawer.value),
+  () => !isApplicationFullScreen.value && (isLeftDocked.value || showLeftDrawer.value),
 )
 const showLeftDrawerBackdrop = computed(
-  () => !isApplicationImmersive.value && showLeftDrawer.value,
+  () => !isApplicationFullScreen.value && showLeftDrawer.value,
 )
 // Routes that mount WorkspaceToolShell: /workspace and an open chat run.
 const routeShowsToolShell = computed(
@@ -96,12 +101,12 @@ const leftDrawerBackdropStyle = computed(() => ({
     : {}),
 }))
 const showLeftStrip = computed(
-  () => !isApplicationImmersive.value
+  () => !isApplicationFullScreen.value
     && !showLeftDrawer.value
     && responsiveWorkspaceShellState.value.showLeftStrip,
 )
 const showLeftPanelDragHandle = computed(
-  () => !isApplicationImmersive.value && isLeftDocked.value,
+  () => !isApplicationFullScreen.value && isLeftDocked.value,
 )
 
 const getLeftStripFocusTarget = (origin?: HTMLElement | null): HTMLElement | null => {
@@ -115,7 +120,7 @@ const getLeftStripFocusTarget = (origin?: HTMLElement | null): HTMLElement | nul
 }
 
 const { drawerLayer: leftDrawerLayer } = useAccessibleDrawer({
-  isOpen: computed(() => showLeftDrawer.value && !isApplicationImmersive.value),
+  isOpen: computed(() => showLeftDrawer.value && !isApplicationFullScreen.value),
   drawerRef: leftDrawerRef,
   onRequestClose: () => appLayoutStore.closeMobileMenu(),
   returnFocusTarget: getLeftStripFocusTarget,
@@ -144,7 +149,7 @@ const mainContentClasses = computed(() => [
   // Keep the main content shrink-safe; only transient drawers/backdrops use
   // the root overlay layer while closed strips remain normal flow items.
   'relative flex-1 min-w-0 overflow-hidden w-full',
-  isApplicationImmersive.value ? 'bg-slate-950' : 'bg-blue-50',
+  isApplicationFullScreen.value ? 'bg-slate-950' : 'bg-blue-50',
 ])
 
 watch(
@@ -155,9 +160,9 @@ watch(
 )
 
 watch(
-  isApplicationImmersive,
-  (immersive) => {
-    if (immersive) {
+  isApplicationFullScreen,
+  (fullScreen) => {
+    if (fullScreen) {
       appLayoutStore.closeMobileMenu()
     }
   },

@@ -160,6 +160,26 @@ it('retains the exact historical conversation while removing all composer slots 
 });
 
 
+// autobyteus-732 (DEC-013): the user sees everything in a run an application started but does not type into it.
+it('shows the application notice in place of the message box on a run an application started', async () => {
+  const wrapper = mount(AgentEventMonitor, {
+    props: { conversation, browseSubject: { kind: 'run', runId: 'agent-42' }, owningApplication: { applicationId: 'app-1', name: 'Lead Radar' } },
+    slots: { composerContext: '<button data-test="composer-action">Compose</button>' },
+    global: { stubs: {
+      AgentUserInputForm: { template: '<textarea data-test="composer" />' },
+      AgentConversationFeed: { props: ['conversation'], template: '<article>{{ conversation.messages[0].text }}</article>' },
+      ApplicationOwnedRunNotice: { props: ['application'], template: '<div data-test="owned-notice">{{ application.name }}</div>' },
+    } },
+  });
+  expect(wrapper.text()).toContain('Please write a summary.');
+  expect(wrapper.get('[data-test="owned-notice"]').text()).toBe('Lead Radar');
+  expect(wrapper.find('[data-test="composer"]').exists()).toBe(false);
+  expect(wrapper.find('[data-test="composer-action"]').exists()).toBe(false);
+  await wrapper.setProps({ owningApplication: null });
+  expect(wrapper.find('[data-test="owned-notice"]').exists()).toBe(false);
+  expect(wrapper.find('[data-test="composer"]').exists()).toBe(true);
+});
+
 describe('setup-bound lazy file activation', () => {
   const action = { normalizedCandidate: '/owned/B/brief.md' };
   const mountMonitor = (revealTool?: any, readOnly = false) => mount(AgentEventMonitor, {

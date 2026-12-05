@@ -85,6 +85,8 @@
 
               <!-- Kept New chats with typed text, directly under the Chat row (REQ-002). -->
               <ChatDraftRows v-if="item.key === 'chat'" @open="openChatDraft" />
+              <!-- autobyteus-732: running applications directly under the Applications row (REQ-005). -->
+              <RunningApplicationRows v-if="item.key === 'applications'" />
             </li>
           </ul>
         </nav>
@@ -145,6 +147,7 @@ import { isFeatureAvailableInRuntime } from '~/utils/mobileFeatureGates';
 import { useRunStart } from '~/composables/runSettings/useRunStart';
 import { useChatDraftRows } from '~/composables/chat/useChatDraftRows';
 import ChatDraftRows from '~/components/chat/ChatDraftRows.vue';
+import RunningApplicationRows from '~/components/applications/RunningApplicationRows.vue';
 import { useAppLayoutStore } from '~/stores/appLayoutStore';
 import { resolveSelectionRoute, type RunSelectionRouteInput } from '~/services/workspace/workspaceNavigationService';
 

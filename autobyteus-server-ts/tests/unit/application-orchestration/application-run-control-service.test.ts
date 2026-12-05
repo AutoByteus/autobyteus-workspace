@@ -135,6 +135,14 @@ describe("ApplicationRunControlService (autobyteus-732, Stop and Enter)", () => 
     expect(stopMarks.list()).toEqual([APP]);
   });
 
+  it("answers a successful Stop of an app whose earlier start failed as stopped, without that failure", async () => {
+    const { service, controller } = buildHarness({ bindings: [], launcherStop: async () => undefined });
+    controller.updateStatus(APP, { ...controller.getStatus(APP), state: "failed", ready: false, lastFailure: "exit code 1" });
+
+    await expect(service.stop(APP)).resolves.toMatchObject({ state: "stopped", ready: false, lastFailure: null });
+    expect(controller.getStatus(APP)).toMatchObject({ state: "stopped", lastFailure: null });
+  });
+
   it("keeps the mark and reports lastFailure when a run cannot be ended; the worker is still stopped", async () => {
     const { service, order } = buildHarness({
       endRunBinding: async (_applicationId, bindingId) => {

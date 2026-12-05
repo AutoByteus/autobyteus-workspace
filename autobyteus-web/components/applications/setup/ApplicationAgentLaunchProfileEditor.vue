@@ -1,30 +1,32 @@
 <template>
-  <div class="space-y-4">
+  <!-- application-full-mode-exit-732: the fields join the slot editor's two-column grid; no help sentences. -->
+  <div class="contents">
     <label v-if="supportsRuntimeKind" class="block">
       <span class="mb-1 block text-sm font-medium text-slate-700">
         {{ $t('applications.components.applications.ApplicationLaunchSetupPanel.runtimeLabel') }}
       </span>
-      <select
-        :value="normalizedStoredRuntimeKind"
-        :disabled="disabled"
-        class="block w-full rounded-md border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 shadow-sm focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-500 disabled:cursor-not-allowed disabled:bg-slate-100 disabled:text-slate-500"
-        @change="updateRuntimeKind(($event.target as HTMLSelectElement).value)"
-      >
-        <option value="">
-          {{ $t('applications.components.applications.ApplicationLaunchSetupPanel.useApplicationDefaultRuntime') }}
-        </option>
-        <option
-          v-for="option in runtimeOptions"
-          :key="option.value"
-          :value="option.value"
-          :disabled="!option.enabled"
+      <div class="relative">
+        <select
+          :value="normalizedStoredRuntimeKind"
+          :disabled="disabled"
+          class="block w-full appearance-none rounded-md border border-slate-300 bg-white py-2 pl-3 pr-9 text-sm text-slate-900 shadow-sm focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-500 disabled:cursor-not-allowed disabled:bg-slate-100 disabled:text-slate-500"
+          @change="updateRuntimeKind(($event.target as HTMLSelectElement).value)"
         >
-          {{ option.label }}
-        </option>
-      </select>
-      <p class="mt-1 text-xs text-slate-500">
-        {{ $t('applications.components.applications.ApplicationLaunchSetupPanel.runtimeHelp') }}
-      </p>
+          <!-- Addition 2: the runtime the app sets, by its name (no "App's default"), and not listed twice. -->
+          <option value="">
+            {{ inheritedRuntimeName || $t('applications.components.applications.ApplicationLaunchSetupPanel.useApplicationDefaultRuntime') }}
+          </option>
+          <option
+            v-for="option in runtimeOptions.filter((entry) => entry.value !== inheritedProfile?.runtimeKind)"
+            :key="option.value"
+            :value="option.value"
+            :disabled="!option.enabled"
+          >
+            {{ option.label }}
+          </option>
+        </select>
+        <Icon icon="heroicons:chevron-down-20-solid" class="pointer-events-none absolute right-2.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-500" aria-hidden="true" />
+      </div>
       <p v-if="selectedRuntimeUnavailableReason" class="mt-1 text-xs text-amber-600">
         {{ selectedRuntimeUnavailableReason }}
       </p>
@@ -48,9 +50,6 @@
         @open="refreshModelsOnOpen"
         @refresh="refreshModels"
       />
-      <p class="mt-1 text-xs text-slate-500">
-        {{ $t('applications.components.applications.ApplicationLaunchSetupPanel.modelHelp') }}
-      </p>
       <p v-if="selectedModelUnavailable" class="mt-1 text-xs text-amber-600">
         {{ $t('applications.components.applications.ApplicationLaunchSetupPanel.unavailableModelBeforeEntry', {
           model: effectiveModelIdentifier,
@@ -58,18 +57,16 @@
       </p>
     </div>
 
-    <div v-if="supportsWorkspaceRootPath">
+    <div v-if="supportsWorkspaceRootPath" class="min-w-0 md:col-span-2">
       <label class="mb-1 block text-sm font-medium text-slate-700">
         {{ $t('applications.components.applications.ApplicationLaunchSetupPanel.workspaceRootPathLabel') }}
       </label>
       <ApplicationWorkspaceRootSelector
         :model-value="draft.workspaceRootPath"
+        :default-path="defaultFolder"
         :disabled="disabled"
         @update:model-value="updateWorkspaceRootPath"
       />
-      <p class="mt-1 text-xs text-slate-500">
-        {{ $t('applications.components.applications.ApplicationLaunchSetupPanel.workspaceRootPathHelp') }}
-      </p>
     </div>
 
     <p
@@ -82,7 +79,9 @@
 </template>
 
 <script setup lang="ts">
+import { Icon } from '@iconify/vue'
 import { computed, watch } from 'vue'
+import { agentRuntimeName } from '@autobyteus/agent-presentation-contracts'
 import SearchableGroupedSelect from '~/components/agentTeams/SearchableGroupedSelect.vue'
 import ApplicationWorkspaceRootSelector from '~/components/applications/setup/ApplicationWorkspaceRootSelector.vue'
 import { useLocalization } from '~/composables/useLocalization'
@@ -100,9 +99,12 @@ const props = withDefaults(defineProps<{
   slot: import('@autobyteus/application-sdk-contracts').ApplicationExecutionResourceSlotDeclaration
   draft: ApplicationAgentLaunchProfileDraft
   inheritedProfile: import('@autobyteus/application-sdk-contracts').ApplicationResolvedLaunchBaselineLeaf | null
+  /** The app's own folder, shown as "Default folder". */
+  defaultFolder?: string | null
   serverOriginDraft?: ApplicationAgentLaunchProfileDraft | null
   disabled?: boolean
 }>(), {
+  defaultFolder: null,
   disabled: false,
 })
 
@@ -113,6 +115,7 @@ const emit = defineEmits<{
 
 const { t: $t } = useLocalization()
 
+const inheritedRuntimeName = computed(() => (props.inheritedProfile?.runtimeKind ? agentRuntimeName(props.inheritedProfile.runtimeKind) : ''))
 const supportsRuntimeKind = computed(() => props.slot.supportedLaunchConfig?.AGENT?.runtimeKind === true)
 const supportsModelIdentifier = computed(() => props.slot.supportedLaunchConfig?.AGENT?.llmModelIdentifier === true)
 const supportsLlmConfig = computed(() => props.slot.supportedLaunchConfig?.AGENT?.llmConfig === true)

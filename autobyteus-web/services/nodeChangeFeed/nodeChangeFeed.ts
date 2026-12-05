@@ -13,6 +13,8 @@ export type NodeChangeFeedOptions<TMessage extends { type: string }> = Readonly<
   endpoint(): string | null
   parse(raw: string): TMessage | null
   deliver(message: TMessage): void
+  /** The frame a connection opens with, which resets the backoff. Default: a `connected` frame. */
+  isConnectedFrame?(message: TMessage): boolean
   createSocket?(url: string): NodeChangeSocket
   retryDelayMs?(attempt: number): number
 }>
@@ -62,7 +64,7 @@ export class NodeChangeFeed<TMessage extends { type: string }> {
       if (this.socket !== socket) return
       const message = this.options.parse(String(event.data))
       if (!message) { console.warn(`Ignored an unrecognized ${this.options.label} change frame.`); return }
-      if (message.type === 'connected') this.attempts = 0
+      if (this.options.isConnectedFrame ? this.options.isConnectedFrame(message) : message.type === 'connected') this.attempts = 0
       this.options.deliver(message)
     }
     socket.onerror = () => undefined

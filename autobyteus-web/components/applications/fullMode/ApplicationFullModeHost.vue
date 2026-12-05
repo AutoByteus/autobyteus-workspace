@@ -1,0 +1,226 @@
+<template>
+  <!-- autobyteus-732 (DS-002): entered applications live at the layout level, so an app's page survives leaving. The
+       route only chooses which kept page is shown (`/applications/:id?view=app`). Pages never move or unmount while
+       kept: a hidden page is invisible and inert, not removed. -->
+  <div
+    data-testid="application-full-mode"
+    class="absolute inset-0 z-30 flex flex-col bg-white"
+    :class="shownId ? '' : 'invisible pointer-events-none'"
+    :inert="!shownId"
+    :aria-hidden="shownId ? undefined : 'true'"
+  >
+    <!-- Beside the navigation, the bar above the app; in Full screen no bar, one floating button (round 4). -->
+    <ApplicationFullModeBar
+      v-if="shownApplication && !host.fullScreen"
+      :application="shownApplication"
+      :working-count="shownWorkingCount"
+      @full-screen="host.setFullScreen(true)"
+      @configure="sidePanel = 'configure'"
+      @activity="sidePanel = 'activity'"
+      @reload="reloadShown"
+      @stop="requestShownStop"
+    />
+
+    <div class="relative min-h-0 flex-1 bg-slate-50">
+      <template v-for="id in host.keptApplicationIds" :key="id">
+        <div
+          v-if="host.getLaunchState(id).iframeLaunchId"
+          class="absolute inset-0"
+          :class="isPageVisible(id) ? '' : 'invisible pointer-events-none'"
+          :inert="!isPageVisible(id)"
+          :aria-hidden="isPageVisible(id) ? undefined : 'true'"
+          :data-testid="`application-kept-page-${id}`"
+        >
+          <ApplicationKeptPage :application-id="id" :iframe-launch-id="host.getLaunchState(id).iframeLaunchId!" />
+        </div>
+      </template>
+
+      <div
+        v-if="shownId && shownProgress"
+        data-testid="application-full-mode-progress"
+        :data-status="shownProgress"
+        class="absolute inset-0 flex items-center justify-center px-6"
+      >
+        <div class="flex flex-col items-center gap-3 text-center">
+          <span class="h-8 w-8 animate-spin rounded-full border-2 border-slate-200 border-t-blue-600 motion-reduce:animate-none" aria-hidden="true"></span>
+          <p class="text-sm font-medium text-slate-700" role="status">
+            {{ shownProgress === 'starting'
+              ? t('applications.fullMode.starting', { name: shownName })
+              : t('applications.fullMode.stoppingName', { name: shownName }) }}
+          </p>
+        </div>
+      </div>
+
+      <div
+        v-else-if="shownId && shownLaunch?.status === 'failed'"
+        data-testid="application-full-mode-failed"
+        class="absolute inset-0 flex items-center justify-center px-6"
+      >
+        <div class="w-full max-w-md rounded-xl border border-slate-200 bg-white p-6 text-center shadow-sm">
+          <div class="mx-auto flex h-10 w-10 items-center justify-center rounded-full bg-red-50 text-red-600">
+            <Icon icon="heroicons:exclamation-triangle" class="h-5 w-5" aria-hidden="true" />
+          </div>
+          <h2 class="mt-3 text-base font-semibold text-slate-900">{{ t('applications.fullMode.failedTitle', { name: shownName }) }}</h2>
+          <p class="mt-1 text-sm text-slate-500">{{ t('applications.fullMode.failedBody') }}</p>
+          <details v-if="shownLaunch.lastError" class="mt-3 text-left text-xs text-slate-500">
+            <summary class="cursor-pointer text-center text-slate-500 hover:text-slate-700">{{ t('applications.fullMode.failedDetails') }}</summary>
+            <p class="mt-2 break-words rounded-md bg-slate-50 px-3 py-2 font-mono">{{ shownLaunch.lastError }}</p>
+          </details>
+          <button
+            type="button"
+            data-testid="application-full-mode-try-again"
+            class="mt-5 inline-flex items-center rounded-md bg-blue-600 px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-blue-700"
+            @click="tryAgain"
+          >
+            {{ t('applications.fullMode.tryAgain') }}
+          </button>
+        </div>
+      </div>
+
+      <ApplicationFullScreenControl
+        v-if="shownApplication && host.fullScreen && !sidePanel"
+        :application="shownApplication"
+        :working-count="shownWorkingCount"
+        @action="onFullScreenAction"
+      />
+
+      <!-- Side panel over the app on the right: Configure (the page's sections) or Agent activity. -->
+      <template v-if="shownApplication && sidePanel">
+        <div class="absolute inset-0 z-10 bg-slate-900/20" aria-hidden="true" @click="sidePanel = null"></div>
+        <aside
+          ref="sidePanelRef"
+          :data-testid="sidePanel === 'configure' ? 'application-configure-panel' : 'application-activity-panel'"
+          role="dialog"
+          aria-modal="true"
+          :aria-label="sidePanelTitle"
+          tabindex="-1"
+          class="absolute inset-y-0 right-0 z-20 flex w-full max-w-xl flex-col border-l border-gray-200 bg-white shadow-xl focus:outline-none"
+          @keydown.esc="sidePanel = null"
+        >
+          <div class="flex h-12 shrink-0 items-center justify-between gap-3 border-b border-gray-200 px-5">
+            <h2 class="truncate text-sm font-semibold text-gray-900">{{ sidePanelTitle }}</h2>
+            <button
+              type="button"
+              class="inline-flex h-8 w-8 items-center justify-center rounded-md text-gray-500 hover:bg-gray-100 hover:text-gray-800 focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500"
+              :aria-label="t('applications.fullMode.closeConfigure')"
+              @click="sidePanel = null"
+            >
+              <Icon icon="heroicons:x-mark" class="h-5 w-5" aria-hidden="true" />
+            </button>
+          </div>
+          <div class="min-h-0 flex-1 overflow-y-auto px-5 py-5">
+            <ApplicationLaunchSetupPanel v-if="sidePanel === 'configure'" :application-id="shownApplication.id" presentation="panel" />
+            <template v-else>
+              <p class="mb-4 text-sm text-slate-500">{{ t('applications.agentActivity.intro', { name: shownApplication.name }) }}</p>
+              <ApplicationAgentActivityList :application-name="shownApplication.name" :rows="activity.rows.value" :loaded="activity.loaded.value" />
+            </template>
+          </div>
+        </aside>
+      </template>
+    </div>
+  </div>
+
+  <ApplicationStopDialog />
+</template>
+
+<script setup lang="ts">
+import { computed, nextTick, onBeforeUnmount, ref, watch } from 'vue'
+import { useRoute, useRouter } from 'vue-router'
+import { Icon } from '@iconify/vue'
+import ApplicationAgentActivityList from '~/components/applications/ApplicationAgentActivityList.vue'
+import ApplicationLaunchSetupPanel from '~/components/applications/ApplicationLaunchSetupPanel.vue'
+import ApplicationFullModeBar from '~/components/applications/fullMode/ApplicationFullModeBar.vue'
+import ApplicationFullScreenControl from '~/components/applications/fullMode/ApplicationFullScreenControl.vue'
+import ApplicationKeptPage from '~/components/applications/fullMode/ApplicationKeptPage.vue'
+import ApplicationStopDialog from '~/components/applications/fullMode/ApplicationStopDialog.vue'
+import { useApplicationAgentActivity } from '~/composables/applications/useApplicationAgentActivity'
+import { fullModeApplicationIdOf } from '~/composables/useApplicationEntry'
+import { useLocalization } from '~/composables/useLocalization'
+import { getRunningApplicationsFeed } from '~/services/runningApplications/runningApplicationsFeed'
+import { useAppLayoutStore } from '~/stores/appLayoutStore'
+import { useApplicationHostStore } from '~/stores/applicationHostStore'
+import { useApplicationsCapabilityStore } from '~/stores/applicationsCapabilityStore'
+import { useApplicationStore } from '~/stores/applicationStore'
+import { useRunningApplicationsStore } from '~/stores/runningApplicationsStore'
+import { isFeatureAvailableInRuntime } from '~/utils/mobileFeatureGates'
+
+const { t } = useLocalization()
+const route = useRoute()
+const router = useRouter()
+const host = useApplicationHostStore()
+const running = useRunningApplicationsStore()
+const applicationStore = useApplicationStore()
+const capability = useApplicationsCapabilityStore()
+const appLayoutStore = useAppLayoutStore()
+
+const sidePanel = ref<'configure' | 'activity' | null>(null)
+const sidePanelRef = ref<HTMLElement | null>(null)
+
+const routeApplicationId = computed(() => fullModeApplicationIdOf(route))
+const shownId = computed(() => host.shownApplicationId)
+const shownApplication = computed(() => (shownId.value ? applicationStore.getCatalogEntryById(shownId.value) : null))
+const shownName = computed(() => shownApplication.value?.name ?? '')
+const shownLaunch = computed(() => (shownId.value ? host.launches[shownId.value] ?? null : null))
+const shownWorkingCount = computed(() => (shownId.value ? running.workingCountOf(shownId.value) : 0))
+const shownProgress = computed<'starting' | 'stopping' | null>(() => {
+  const id = shownId.value
+  if (!id) return null
+  if (running.stateOf(id) === 'STOPPING' || (host.stopPending && host.stopRequestApplicationId === id)) return 'stopping'
+  if (shownLaunch.value?.status === 'preparing' || !shownLaunch.value) return 'starting'
+  return null
+})
+const isPageVisible = (id: string): boolean => id === shownId.value && shownProgress.value === null
+const sidePanelTitle = computed(() => {
+  if (!shownApplication.value) return ''
+  return sidePanel.value === 'activity'
+    ? t('applications.agentActivity.panelTitle', { name: shownApplication.value.name })
+    : t('applications.fullMode.configureTitle', { name: shownApplication.value.name })
+})
+const activity = useApplicationAgentActivity(computed(() => (sidePanel.value === 'activity' ? shownId.value : null)))
+
+// The node's running list, for this window's whole life while Applications are on (owner windows only, NA-7).
+let releaseFeed: (() => void) | null = null
+watch(() => capability.isEnabled && isFeatureAvailableInRuntime('applicationIframe'), (on) => {
+  if (on && !releaseFeed) releaseFeed = getRunningApplicationsFeed().retain()
+  else if (!on && releaseFeed) { releaseFeed(); releaseFeed = null }
+}, { immediate: true })
+onBeforeUnmount(() => { releaseFeed?.(); releaseFeed = null })
+
+// The catalog names the running and shown apps (rows, bar).
+watch(() => running.runningIds.length + (shownId.value ? 1 : 0), (count) => {
+  if (count > 0 && !applicationStore.hasFetched) void applicationStore.fetchApplications().catch(() => undefined)
+}, { immediate: true })
+
+// A route alone never enters (SR-004, SR-005): it shows a kept page; without one, once the node's first list is here, it
+// attaches a new page to an app the node runs, or otherwise opens the app's page, which offers Enter.
+watch([routeApplicationId, () => running.received], ([id, received]) => {
+  host.setShownApplication(id)
+  if (!id || host.launches[id] || !received) return
+  if (running.stateOf(id) === 'RUNNING') host.attach(id)
+  else void router.replace(`/applications/${encodeURIComponent(id)}`)
+}, { immediate: true })
+
+// A shown page that closes (Stop here or in another window) returns to the screen used before entering.
+watch(() => (shownId.value ? Boolean(host.launches[shownId.value]) : null), (kept, wasKept) => {
+  if (kept === false && wasKept === true && routeApplicationId.value === shownId.value) void router.push(host.returnRoute)
+})
+
+watch(shownId, () => { sidePanel.value = null })
+watch(sidePanel, (open) => { if (open) void nextTick(() => sidePanelRef.value?.focus()) })
+watch(() => Boolean(shownId.value) && host.fullScreen, (fullScreen) => {
+  if (fullScreen) appLayoutStore.setHostShellPresentation('application_full_screen')
+  else appLayoutStore.resetHostShellPresentation()
+}, { immediate: true })
+
+const reloadShown = (): void => { if (shownId.value) host.reloadPage(shownId.value) }
+const requestShownStop = (): void => { if (shownId.value) host.requestStop(shownId.value) }
+const tryAgain = (): void => { if (shownId.value) host.enter(shownId.value, host.returnRoute) }
+
+const onFullScreenAction = (action: 'activity' | 'exitFullScreen' | 'back' | 'configure' | 'reload' | 'stop'): void => {
+  if (action === 'exitFullScreen') host.setFullScreen(false)
+  else if (action === 'back') void router.push(host.returnRoute)
+  else if (action === 'activity' || action === 'configure') sidePanel.value = action
+  else if (action === 'reload') reloadShown()
+  else requestShownStop()
+}
+</script>

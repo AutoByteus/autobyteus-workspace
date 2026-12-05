@@ -17,6 +17,7 @@
       <WorkspaceHeaderActions
         v-if="showHeaderActions && remoteView.headerActionsAllowed.value"
         :show-edit-config="showEditConfig"
+        :show-new-run="!owningApplication"
         @new-agent="$emit('new-agent')"
         @edit-config="$emit('edit-config')"
       />
@@ -37,6 +38,7 @@
         :presentation-revision="target.context.state.eventMonitorPresentationRevision"
         :history-context="target.context"
         :browse-subject="target.browse"
+        :owning-application="owningApplication"
         :skill-tagging="skillTagging"
         :composer-placeholder="remoteView.composerPlaceholder(composerPlaceholder)"
         class="h-full"
@@ -59,6 +61,7 @@ import { useTargetConversation } from '~/composables/workspace/useTargetConversa
 import { useStandaloneRunTitle } from '~/composables/chat/useStandaloneRunTitle'
 import type { SkillTaggingCapability } from '~/composables/agentInput/useSkillTagMenu'
 import DefinitionAvatar from '~/components/common/DefinitionAvatar.vue'
+import { useApplicationRunOwner } from '~/composables/applications/useApplicationRunOwner'
 
 const props = withDefaults(defineProps<{
   target: ActiveAgentWorkspaceTarget
@@ -74,6 +77,9 @@ const props = withDefaults(defineProps<{
 defineEmits<{ (event: 'new-agent'): void; (event: 'edit-config'): void }>()
 
 const definitions = useAgentDefinitionStore()
+// autobyteus-732 (G): a run an installed application started, however it was opened: no box, no "+", ⚙ read-only.
+const { applicationOwnerOfRun } = useApplicationRunOwner()
+const owningApplication = computed(() => applicationOwnerOfRun(props.target.context.state.runId))
 // autobyteus-278: a run another node runs shows its node, has no ⚙ or ＋, a notice when its node did not answer, and a box naming it.
 const { displayName: agentName, readOnly, senderNameByAgentRunId, remoteView } = useTargetConversation(() => props.target)
 const remote = remoteView.remote

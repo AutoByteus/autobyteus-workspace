@@ -1,0 +1,149 @@
+import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { createPinia, setActivePinia } from 'pinia'
+import { flushPromises, mount } from '@vue/test-utils'
+
+const APP = 'bundle-app__pkg__lead-radar'
+
+const mocks = vi.hoisted(() => ({
+  enterApplication: vi.fn(),
+  openRun: vi.fn(),
+  navigateTo: vi.fn(),
+}))
+
+vi.mock('vue-router', () => ({ useRouter: () => ({ push: mocks.navigateTo }) }))
+vi.mock('~/composables/useLocalization', () => ({
+  useLocalization: () => ({
+    t: (key: string, params?: Record<string, unknown>) => (params ? `${key}(${Object.values(params).join(',')})` : key),
+  }),
+}))
+vi.mock('~/composables/useApplicationEntry', () => ({
+  useApplicationEntry: () => ({ enterApplication: mocks.enterApplication }),
+}))
+vi.mock('~/composables/useApplicationAgentRunOpening', () => ({
+  useApplicationAgentRunOpening: () => ({ openRun: mocks.openRun }),
+}))
+vi.mock('~/stores/applicationStore', () => ({
+  useApplicationStore: () => ({ getCatalogEntryById: (id: string) => (id === APP ? { id, name: 'Lead Radar' } : null) }),
+}))
+vi.mock('~/stores/runHistoryStore', () => ({
+  useRunHistoryStore: () => ({
+    workspaceGroups: [{
+      workspaceRootPath: '/data/applications/lead-radar/workspace',
+      application: { applicationId: APP, name: 'Lead Radar' },
+      agentDefinitions: [{ runs: [{ runId: 'agent-run-1', application: { applicationId: APP, name: 'Lead Radar' } }, { runId: 'own-run' }] }],
+      teamDefinitions: [{ runs: [{ teamRunId: 'team-run-1', application: { applicationId: APP, name: 'Lead Radar' } }] }],
+    }],
+  }),
+}))
+
+import ApplicationAgentActivityList from '../ApplicationAgentActivityList.vue'
+import ApplicationOwnedRunNotice from '../ApplicationOwnedRunNotice.vue'
+import RunningApplicationRows from '../RunningApplicationRows.vue'
+import { useApplicationRunOwner } from '~/composables/applications/useApplicationRunOwner'
+import { useApplicationHostStore } from '~/stores/applicationHostStore'
+import { useApplicationRunOwnersStore } from '~/stores/applicationRunOwnersStore'
+import { useRunningApplicationsStore } from '~/stores/runningApplicationsStore'
+
+const owner = { applicationId: APP, name: 'Lead Radar' }
+const setRunning = (state: 'STARTING' | 'RUNNING' | 'STOPPING' | null) => useRunningApplicationsStore().applyMessage({
+  type: 'RUNNING_APPLICATIONS',
+  payload: { applications: state ? [{ applicationId: APP, state, workingAgentCount: 0 }] : [], stoppedApplicationIds: [] },
+})
+
+describe('runs an application started (autobyteus-732, DEC-013)', () => {
+  beforeEach(() => {
+    setActivePinia(createPinia())
+    mocks.enterApplication.mockReset()
+    mocks.openRun.mockReset()
+    mocks.navigateTo.mockReset()
+  })
+
+  describe('useApplicationRunOwner', () => {
+    it('finds the owner of an agent run, a team run and a folder from the run history; null for the user\'s own', () => {
+      const { applicationOwnerOfRun, applicationOwnerOfFolder } = useApplicationRunOwner()
+      expect(applicationOwnerOfRun('agent-run-1')).toEqual(owner)
+      expect(applicationOwnerOfRun('team-run-1')).toEqual(owner)
+      expect(applicationOwnerOfRun('own-run')).toBeNull()
+      expect(applicationOwnerOfRun('unknown')).toBeNull()
+      expect(applicationOwnerOfRun(null)).toBeNull()
+      expect(applicationOwnerOfFolder('/data/applications/lead-radar/workspace')).toEqual(owner)
+      expect(applicationOwnerOfFolder('/home/me/project')).toBeNull()
+    })
+
+    it('prefers what the run\'s own configuration said when it was opened (a run opened by link is not in the list)', () => {
+      const owners = useApplicationRunOwnersStore()
+      owners.record('linked-run', owner)
+      owners.record('agent-run-1', null)
+      const { applicationOwnerOfRun } = useApplicationRunOwner()
+      expect(applicationOwnerOfRun('linked-run')).toEqual(owner)
+      expect(applicationOwnerOfRun('agent-run-1')).toBeNull()
+    })
+  })
+
+  describe('ApplicationOwnedRunNotice', () => {
+    it('says the application gives the agent its work, and enters the app when it runs', async () => {
+      setRunning('RUNNING')
+      const wrapper = mount(ApplicationOwnedRunNotice, { props: { application: owner }, global: { stubs: { Icon: true } } })
+      expect(wrapper.text()).toContain('applications.agentActivity.ownedNotice(Lead Radar)')
+      await wrapper.get('[data-testid="application-owned-run-open-app"]').trigger('click')
+      expect(mocks.enterApplication).toHaveBeenCalledWith(APP)
+      expect(mocks.navigateTo).not.toHaveBeenCalled()
+    })
+
+    it('opens the application\'s page when it does not run', async () => {
+      setRunning(null)
+      const wrapper = mount(ApplicationOwnedRunNotice, { props: { application: owner }, global: { stubs: { Icon: true } } })
+      await wrapper.get('[data-testid="application-owned-run-open-app"]').trigger('click')
+      expect(mocks.navigateTo).toHaveBeenCalledWith(`/applications/${APP}`)
+      expect(mocks.enterApplication).not.toHaveBeenCalled()
+    })
+  })
+
+  describe('RunningApplicationRows', () => {
+    it('lists each running application under Applications, bold for the one shown, and enters it on click', async () => {
+      setRunning('STARTING')
+      const wrapper = mount(RunningApplicationRows)
+      expect(wrapper.find('[data-test="running-application-row"]').exists()).toBe(false)
+
+      setRunning('RUNNING')
+      useApplicationHostStore().setShownApplication(APP)
+      await flushPromises()
+      const row = wrapper.get('[data-test="running-application-row"]')
+      expect(row.text()).toContain('Lead Radar')
+      expect(row.attributes('aria-current')).toBe('page')
+      expect(row.classes()).toContain('font-semibold')
+
+      await row.trigger('click')
+      expect(mocks.enterApplication).toHaveBeenCalledWith(APP)
+
+      setRunning(null)
+      await flushPromises()
+      expect(wrapper.find('[data-test="running-application-rows"]').exists()).toBe(false)
+    })
+  })
+
+  describe('ApplicationAgentActivityList', () => {
+    const rows = [
+      { runId: 'run-1', runKind: 'AGENT' as const, name: 'Lead Scout', request: 'Find leads in r/startups', status: 'WORKING' as const, lastActivityAt: new Date().toISOString() },
+      { runId: 'team-1', runKind: 'AGENT_TEAM' as const, name: 'Outreach Team', request: 'Draft replies', status: 'FAILED' as const, lastActivityAt: new Date(Date.now() - 3 * 3600_000).toISOString() },
+    ]
+
+    it('shows each run with its request, status and last activity, and opens it in the run view', async () => {
+      const wrapper = mount(ApplicationAgentActivityList, { props: { applicationName: 'Lead Radar', rows, loaded: true } })
+      const items = wrapper.findAll('[data-testid="application-agent-run"]')
+      expect(items.map((item) => item.attributes('data-status'))).toEqual(['WORKING', 'FAILED'])
+      expect(items[0]!.text()).toContain('Find leads in r/startups')
+      expect(items[0]!.text()).toContain('applications.agentActivity.status.working')
+      expect(items[0]!.text()).toContain('applications.agentActivity.now')
+      expect(items[1]!.text()).toContain('applications.agentActivity.hours(3)')
+
+      await items[1]!.trigger('click')
+      expect(mocks.openRun).toHaveBeenCalledWith('team-1', 'AGENT_TEAM')
+    })
+
+    it('says plainly when the application has started no agents', () => {
+      const wrapper = mount(ApplicationAgentActivityList, { props: { applicationName: 'Lead Radar', rows: [], loaded: true } })
+      expect(wrapper.text()).toContain('applications.agentActivity.empty(Lead Radar)')
+    })
+  })
+})

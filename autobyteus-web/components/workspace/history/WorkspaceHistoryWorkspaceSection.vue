@@ -18,8 +18,16 @@
           class="mr-1.5 h-4 w-4 text-gray-400 transition-transform"
           :class="state.isWorkspaceExpanded(workspacePresentationId) ? 'rotate-0' : '-rotate-90'"
         />
-        <Icon icon="heroicons:folder-20-solid" class="mr-1.5 h-4 w-4 text-gray-500" />
-        <span class="truncate">{{ workspaceNode.workspaceName }}</span>
+        <!-- autobyteus-732 (H): an application's own folder (listed only with "Show application runs" on) carries the
+             application's tile and name, not "workspace". -->
+        <span
+          v-if="folderOwner"
+          data-test="workspace-row-application-tile"
+          class="mr-1.5 flex h-4 w-4 flex-shrink-0 items-center justify-center rounded bg-slate-200 text-[8px] font-semibold leading-none text-slate-700"
+          aria-hidden="true"
+        >{{ folderOwnerInitials }}</span>
+        <Icon v-else icon="heroicons:folder-20-solid" class="mr-1.5 h-4 w-4 text-gray-500" />
+        <span class="truncate">{{ folderOwner?.name ?? workspaceNode.workspaceName }}</span>
       </button>
     </div>
 
@@ -49,6 +57,7 @@
 import { computed } from 'vue';
 import { Icon } from '@iconify/vue';
 import RunDefinitionGroups from '~/components/workspace/history/RunDefinitionGroups.vue';
+import { useApplicationRunOwner } from '~/composables/applications/useApplicationRunOwner';
 import type {
   WorkspaceHistoryAvatarBindings,
   WorkspaceHistorySectionActions,
@@ -69,4 +78,8 @@ const props = defineProps<{
   actions: WorkspaceHistorySectionActions;
 }>();
 const workspacePresentationId = computed(() => props.workspaceNode.stableKey);
+const { applicationOwnerOfFolder } = useApplicationRunOwner();
+const folderOwner = computed(() => applicationOwnerOfFolder(props.workspaceNode.workspaceRootPath));
+const folderOwnerInitials = computed(() => (folderOwner.value?.name ?? '').split(/\s+/).filter(Boolean).slice(0, 2)
+  .map((word) => word[0]?.toUpperCase()).join(''));
 </script>

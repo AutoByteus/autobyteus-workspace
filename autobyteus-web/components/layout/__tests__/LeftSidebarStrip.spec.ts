@@ -2,6 +2,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { flushPromises, mount } from '@vue/test-utils'
 import LeftSidebarStrip from '../LeftSidebarStrip.vue'
 import { useRunSectionModeStore } from '~/stores/runSectionModeStore'
+import { useRunningApplicationsStore } from '~/stores/runningApplicationsStore'
 
 const {
   applicationsCapabilityStoreMock,
@@ -50,6 +51,10 @@ vi.mock('~/stores/appLayoutStore', () => ({
 
 vi.mock('~/stores/agentContextsStore', () => ({
   useAgentContextsStore: () => ({ getRun: (id: string) => (registeredRunIds.has(id) ? { id } : undefined) }),
+}))
+
+vi.mock('~/stores/applicationStore', () => ({
+  useApplicationStore: () => ({ getCatalogEntryById: (id: string) => ({ 'app-1': { name: 'Lead Radar' }, 'app-2': { name: 'Proofline' } })[id] ?? null }),
 }))
 
 vi.mock('~/stores/agentSelectionStore', () => ({
@@ -193,6 +198,29 @@ describe('LeftSidebarStrip Component', () => {
     const labels = items.map((item) => item.attributes('title'))
 
     expect(labels).toContain('Applications')
+  })
+
+  // autobyteus-732 (REQ-005): a running application marks the Applications icon; its tooltip names the running apps.
+  it('marks the Applications icon while applications run, and names them in its tooltip', async () => {
+    applicationsCapabilityStoreMock.isEnabled = true
+    const wrapper = mount(LeftSidebarStrip, { props: { stripActivation: 'open-drawer' }, global: { stubs: { Icon: true } } })
+    const applications = () => wrapper.get('button[data-nav-key="applications"]')
+    expect(wrapper.find('[data-test="strip-applications-running-dot"]').exists()).toBe(false)
+    expect(applications().attributes('title')).toBe('Applications')
+
+    useRunningApplicationsStore().applyMessage({ type: 'RUNNING_APPLICATIONS', payload: { applications: [
+      { applicationId: 'app-1', state: 'RUNNING', workingAgentCount: 1 },
+      { applicationId: 'app-2', state: 'STARTING', workingAgentCount: 0 },
+    ], stoppedApplicationIds: [] } })
+    await flushPromises()
+    expect(wrapper.find('[data-test="strip-applications-running-dot"]').exists()).toBe(true)
+    expect(applications().attributes('title')).toContain('Lead Radar')
+    expect(applications().attributes('title')).not.toContain('Proofline')
+    expect(applications().attributes('aria-label')).toBe(applications().attributes('title'))
+
+    useRunningApplicationsStore().applyMessage({ type: 'RUNNING_APPLICATIONS', payload: { applications: [], stoppedApplicationIds: ['app-1'] } })
+    await flushPromises()
+    expect(wrapper.find('[data-test="strip-applications-running-dot"]').exists()).toBe(false)
   })
 
   it('emits redock instead of opening a drawer for a fitting user strip', async () => {
