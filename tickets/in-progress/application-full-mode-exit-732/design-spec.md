@@ -2,7 +2,7 @@
 
 ## Solution And Approval Basis
 
-- Current solution revision ID: `SR-008` (SR-004 answered ARCH-REV-001; SR-005 answered ARCH-REV-002; SR-006, SR-007 and SR-008 answer the implementation engineer's Design Impacts: the devkit `config` on a fresh data dir, the single-run stop, and the run lookup's lifetime; changes are marked **(SR-004)** to **(SR-008)**)
+- Current solution revision ID: `SR-009` (SR-004/SR-005 answered architecture reviews; SR-006…SR-008 answered the implementation engineer's Design Impacts; SR-009 answers code review CRR-001: CR-001, CR-003, CR-004; changes are marked **(SR-004)** to **(SR-009)**)
 - Approved requirements baseline: `requirements-doc.md` at SR-002 (with the round-4 addendum). The founder settled his decisions by approving the Product Team's design (rounds 3 and 4). The Solution Designer approved the requirements within that direction on 2026-12-04 and told the founder.
 - Behavior-defining supplements: the Product-owned UI/UX package, founder-approved (spec and VIS-001…VIS-025), design repository `personal` @ `b8408807`, `/Users/normy/autobyteus_org/autobyteus-web-design/tickets/done/application-full-mode-exit-732/ui-ux-spec.md`.
 - User approval of the design:
@@ -247,11 +247,11 @@ No project glossary entry exists for these words; `GLOSSARY.md` gains them in th
 | | | `runtime/` | Unchanged in meaning: the engine's `engine.lock` and `engine-status.json`, the app backend's own files (SDK `storage.runtimePath`), and files that past agent runs wrote there **(SR-003)** | Engine; app backend; past runs | Same |
 | | | `workspace/` (new) | The default folder of every agent and team run the app starts from now on | Storage preparation creates it | Launch configuration (default `workspaceRootPath` for agents, teams, members) |
 | **C. Stopped by the user** | table `__autobyteus_user_stopped_applications(application_id TEXT PRIMARY KEY)` in the global database | `application_id` | The user stopped this app; only Enter starts it | `ApplicationRunControlService.stop` inserts; `.enter` deletes | `ApplicationStopMarks.isStopped`: launcher `ensureReady` (refuses); event dispatch (holds); startup and reentry return-to-service (keep the tool lane closed as stopped and events held); **(SR-004)** the running feed (`stoppedApplicationIds`) |
-| **D. Ended while working** | column `ended_while_working INTEGER NOT NULL DEFAULT 0` on each app's `__autobyteus_run_bindings` | `ended_while_working` | The binding's run was working when it ended (Stop, or the run's own stop) | `ApplicationRunBindingTerminalTransitionService.transition`. **(SR-007)** Every stop of an app run goes through the host's `terminateRunBinding`, which reads the observer's working state before it detaches and terminates, so before any interrupt. A run that ends without a stop (an idle shutdown, a failure) gets its working state at TERMINATED | Agent activity projection (E) |
+| **D. How the binding ended (SR-009, replaces `ended_while_working`)** | column `ended_as TEXT NOT NULL DEFAULT 'DONE' CHECK (ended_as IN ('DONE','STOPPED','FAILED'))` on each app's `__autobyteus_run_bindings`; read only for terminal bindings | `ended_as` | What Agent activity says about an ended binding: `FAILED` when the binding was `FAILED` when it ended (an error, then any end: Stop, the run's own stop, or the run ending by itself); else `STOPPED` when its run was working when a stop ended it; else `DONE` | `ApplicationRunBindingTerminalTransitionService.transition`, from the binding's status at the end and the working state the caller read. Every stop of an app run goes through the host's `terminateRunBinding`, which reads the observer's working state before it detaches and terminates, so before any interrupt (SR-007). A run that ends without a stop gets its working state at TERMINATED | Agent activity projection (E) |
 | **E. Agent activity row** | GraphQL `applicationAgentActivity(applicationId: String!): [ApplicationAgentActivityRow!]!` | `runId`, `runKind` (`AGENT` \| `AGENT_TEAM`) | Which run, to open it | Binding (`agentRunId` / `teamRunId`) | Activity list (opens the run view) |
 | | | `name` | Agent or team name | Run history row (agent name / team name) | Row |
 | | | `request` | What it was asked | Run history row `summary` | Row |
-| | | `status` (`WORKING` \| `DONE` \| `STOPPED` \| `FAILED`) | One rule: binding `FAILED` → FAILED; `TERMINATED`/`ORPHANED` with D → STOPPED, without D → DONE; `ATTACHED`/`TERMINATING` → WORKING when the observer says working, else DONE | `ApplicationAgentActivityService` | Row; count; Stop dialog |
+| | | `status` (`WORKING` \| `DONE` \| `STOPPED` \| `FAILED`) | One rule: an open binding: `FAILED` → FAILED; `ATTACHED`/`TERMINATING` → WORKING when the observer says working, else DONE. An ended binding (`TERMINATED`/`ORPHANED`): its `ended_as` (SR-009) | `ApplicationAgentActivityService` | Row; count; Stop dialog |
 | | | `lastActivityAt` | Newest first; time shown | Run history row `lastActivityAt` | Row |
 | **F. Running applications feed (SR-003)** | WebSocket `/ws/applications/running`, server → client: `{"type":"RUNNING_APPLICATIONS","payload":{"applications":[…]}}`, sent on connect and on every change | `applicationId` | Which app | Engine status | Running rows, strip dot, card and page chip, bar (name and icon from the catalog the web already holds) |
 | | | `state` (`STARTING` \| `RUNNING` \| `STOPPING`) | `preparing_storage`/`starting_worker` → STARTING; `ready` → RUNNING; `stopping` → STOPPING; `stopped`/`failed` → not listed | `RunningApplicationsFeed` from the engine controller | Starting screen, "Stopping…", running marks |
@@ -259,6 +259,7 @@ No project glossary entry exists for these words; `GLOSSARY.md` gains them in th
 | | (message level) | `stoppedApplicationIds` **(SR-004)** | The apps the user stopped (record C) | `RunningApplicationsFeed` from `ApplicationStopMarks` | Web: close a kept page only for an app in this list (AR-002); the route rule (AR-003) |
 | **G. Run owner** | field `application: RunOwnerApplication` (`{ applicationId, name }`, null when no installed app owns the run) on agent and team run history items and on the run view payload | `applicationId`, `name` | The installed app that started the run | `ApplicationRunOwners` from the run lookup and the installed catalog | Run view (notice, no composer, no "+", read-only ⚙); run row (no delete) |
 | **H. Workspace owner** | field `application: RunOwnerApplication` on run-history workspace groups (agent and team) | `applicationId`, `name` | This folder is inside an installed app's folder | `ApplicationRunOwners.folderOwner(rootPath)` from record A and the catalog | Workspace section (tile and name; no ×, no "+") |
+| **L. Default folder path (SR-009, CR-003)** | field `defaultWorkspaceRootPath: String!` on the application's launch configuration view (server → web) | `defaultWorkspaceRootPath` | The app's `workspace/` folder, the default folder of its agents and teams | Launch configuration view, from `requireStorageLayout(applicationId).workspaceDir` (record A) | The "Default folder" row of the agent and team editors, whether or not a custom folder is saved |
 | **I. Show application runs** | server setting `AUTOBYTEUS_SHOW_APPLICATION_RUNS` (`true` \| `false`; absent = `false`) | value | Lists app runs and app folders | Settings → Applications card | `ApplicationRunVisibility`; the card |
 | **K. Stop** | `POST /rest/applications/:applicationId/backend/stop` → the app's `ApplicationEngineStatus` | — | REQ-007 | Web Stop confirm | `ApplicationRunControlService.stop` |
 | **K'. Enter** | existing `POST …/backend/ensure-ready` (shape unchanged) | — | Enter: clears C, opens tools, starts, resumes events | Web Enter | `ApplicationRunControlService.enter` |
@@ -286,7 +287,7 @@ No project glossary entry exists for these words; `GLOSSARY.md` gains them in th
     - new runs: `~/.autobyteus/server-data/applications/lead-radar/workspace`;
     - a past run after the move: `~/.autobyteus/server-data/applications/lead-radar/runtime`.
   - C: `('bundle-app__6170…__6c6561642d7261646172')`.
-  - D: binding `b1` `TERMINATED`, `ended_while_working=1` → E `STOPPED`; `b2` `TERMINATED`, `0` → E `DONE`.
+  - D: binding `b1` `TERMINATED`, `ended_as='STOPPED'` → E `STOPPED`; `b2` `TERMINATED`, `ended_as='DONE'` → E `DONE`; `b3` `FAILED`, then ended by Stop → `TERMINATED`, `ended_as='FAILED'` → E `FAILED` (SR-009).
   - E: `{"runId":"lead_radar_d82b…","runKind":"AGENT","name":"Lead Radar","request":"Find leads for this target: autobyteus…","status":"WORKING","lastActivityAt":"2026-12-04T11:40:02Z"}`.
   - F: `{"type":"RUNNING_APPLICATIONS","payload":{"applications":[{"applicationId":"bundle-app__…","state":"RUNNING","workingAgentCount":2}],"stoppedApplicationIds":[]}}`; after Stop: `{"applications":[],"stoppedApplicationIds":["bundle-app__…"]}`; after a failed start: `{"applications":[],"stoppedApplicationIds":[]}` (the page stays and shows "couldn't start").
   - G: `{"application":{"applicationId":"bundle-app__…","name":"Lead Radar"}}`, or `{"application":null}`.
@@ -304,11 +305,11 @@ No project glossary entry exists for these words; `GLOSSARY.md` gains them in th
 | SCN-001 Enter | Enter on a stopped app | C | C deleted; engine starts; F STARTING → RUNNING | Yes |
 | SCN-002 leave | Navigation | — | — | Yes (nothing sent) |
 | SCN-003 running marks | Any window; after a reload; second window | F (on connect) | — | Yes |
-| SCN-005 Stop | Confirm with 1 working + 1 done run | F (count 1) | C; F STOPPING; bindings end: D=1 / D=0; engine stops; F list without the app | Yes |
+| SCN-005 Stop | Confirm with 1 working + 1 done run | F (count 1) | C; F STOPPING; bindings end: ended_as STOPPED / DONE; engine stops; F list without the app | Yes |
 | SCN-005 refusals | After Stop: app event; user's agent calls the app's tool; stale page traffic | C | Event stays pending (no attempt counted); tool refuses "Lead Radar is stopped. Open it in AutoByteus to use its tools."; page route 409 `APPLICATION_STOPPED` | Yes |
 | SCN-005 restart | Restart with C set | C | Tools stay closed, events held | Yes |
 | SCN-009 activity | Open the panel | bindings, D, observer, run history rows | — | Yes |
-| SCN-009 single-run stop **(SR-007)** | The user stops a working app run from its run view or its run row (GraphQL `terminateAgentRun` / `terminateTeamRun`, the studio's services) | run lookup → the app's binding; observer `working` = true | the studio service routes the stop to the host's `terminateRunBinding(applicationId, bindingId)` → D=1 → binding TERMINATED → E STOPPED | Yes |
+| SCN-009 single-run stop **(SR-007)** | The user stops a working app run from its run view or its run row (GraphQL `terminateAgentRun` / `terminateTeamRun`, the studio's services) | run lookup → the app's binding; observer `working` = true | the studio service routes the stop to the host's `terminateRunBinding(applicationId, bindingId)` → ended_as STOPPED → binding TERMINATED → E STOPPED | Yes |
 | SCN-001 couldn't start **(SR-004)** | Enter; the backend fails | F (STARTING, then not listed; not in `stoppedApplicationIds`) | ensure-ready answers failed; the window shows "couldn't start" with Try again; the page is not closed | Yes |
 | SCN-005 Back after Stop **(SR-004)** | Stop while in the app, then browser Back, or a reload on `?view=app` | F: not running, in `stoppedApplicationIds` | — (no Enter: the route shows the application page) | Yes |
 | SCN-004 reload while running **(SR-004)** | Window reload on `?view=app`, app RUNNING | F: RUNNING | a new page (new launch ID); no ensure-ready | Yes |
@@ -316,6 +317,7 @@ No project glossary entry exists for these words; `GLOSSARY.md` gains them in th
 | SCN-009 open a run | Activity, history or a link | G | — | Yes |
 | SCN-009 delete refused | Delete an app's run while installed | G | — (refusal `RUN_OWNED_BY_APPLICATION`) | Yes |
 | SCN-009 app removed | List runs | G null | — | Yes (ordinary history) |
+| SCN-005 Stop with a failed run **(SR-009, CR-004)** | Stop while one binding is FAILED | binding status FAILED | binding TERMINATED, `ended_as='FAILED'` → E FAILED (also when a failed run ends by itself) | Yes |
 | SCN-009 ended app run **(SR-008)** | An app run's binding ends; the user lists runs (switch off), opens it, tries to delete it | lookup (kept after the end), catalog | — hidden; opened read-only with the notice; delete refused | Yes |
 | SCN-009 upgrade **(SR-008)** | First start of this build; app runs that ended before it have no lookup row | bindings (all) | lookup rebuilt by `resumeApplication` | Yes |
 | SCN-007 Configure | Save while running | existing launch configuration | existing | Yes (live reads, DEC-015) |
@@ -347,7 +349,7 @@ No project glossary entry exists for these words; `GLOSSARY.md` gains them in th
   - `Migration Required` for existing folders and the run references into them.
   - Records C and I, the new tables and `workspace/` are new: `Not Affected`.
   - The run lookup (SR-008): `Discard or Rebuild`. It is an index of the app's binding records. `resumeApplication` clears and rebuilds it at every startup for every app with platform state, so lookups for bindings that ended before the upgrade (deleted by the released code) come back on the first start of this build. No migration. While application storage is held, recovery does not run and the lookup stays as it was.
-  - D (new column, default 0): `Directly Usable — No Migration`. The binding store's schema preparation adds the column, as `bootstrapPlatformTables` already does for `application_id` (`application-storage-lifecycle-service.ts:263-268`). A default 0 is truthful: not known to have ended while working.
+  - D (new column `ended_as`, default `'DONE'`): `Directly Usable — No Migration`. Bindings that ended before this build read `DONE`, which is what they show today. The column was never released under its SR-003 name `ended_while_working`, so replacing it needs no migration (SR-009). The binding store's schema preparation adds the column, as `bootstrapPlatformTables` already does for `application_id` (`application-storage-lifecycle-service.ts:263-268`). A default 0 is truthful: not known to have ended while working.
 - Rationale: the founder's requirement is a change of stored location. A tolerant reader cannot absorb it without a permanent mapping from old names (rejected below). The cost is one rename per app plus rewrites of a few small JSON files.
 
 ### Migration Plan (Only When Decision Is `Migration Required`)
@@ -477,6 +479,13 @@ No project glossary entry exists for these words; `GLOSSARY.md` gains them in th
   - otherwise (starting, stopping, stopped, not running): replace the route with `/applications/:id`, the application page, which shows Enter.
 - DS-001 Enter:
   `Card Enter / page Enter / running row / Try again → applicationHostStore.enter(appId) → POST …/backend/ensure-ready → ApplicationBackendGatewayService.enterApplication → ApplicationRunControlService.enter → (StopMarks.clear → ToolCallLifecycle.open → EngineLauncher.ensureReady → EventDispatch.resumePendingEventsForApplication) → status → applicationHostStore keeps the launch (iframeLaunchId) → router to /applications/:id?view=app → ApplicationFullModeHost shows the page`
+- **Where kept pages live (SR-009, CR-001).** The host lives in the default layout's `<main>`, so the pages live exactly as long as that layout. Settings used its own layout (`pages/settings.vue:308` `layout: 'settings'`; `layouts/settings.vue` renders only `<slot/>`; `app.vue` has `<NuxtLayout>` without keep-alive). Going to Settings therefore unmounted the default layout, the host and every kept iframe.
+  - Decision: **every desktop page that can be visited while a page is kept renders in the default layout.**
+    - Settings moves to the default layout. It declares `definePageMeta({ hostNavigation: false })`; the default layout hides its left panel, drawer and strip for a route with that meta, as it does for Full screen. `layouts/settings.vue` is removed.
+    - Settings looks as it does today (full window, its own navigation). Implementation checks this with a before/after screenshot of Settings at 1440 and 390 px.
+    - The two pages with `layout: false` are not reachable while a page is kept: `/` only redirects on first load (`pages/index.vue`, no link to it) and `/mobile` is the phone runtime. A web test lists every page's layout meta and fails on a new page that leaves the default layout without being on that list.
+  - Rejected: mounting the host above `<NuxtLayout>` and positioning it over the main area. It would have to sit above or below the whole layout's stacking context (`isolate`), so it would either cover the narrow-window drawer and the layout's menus (AC-001's 390 px state) or be covered by the layout. It would also need geometry tracking.
+  - Required test (code review): enter an app, type text, go to Settings from the left panel and from the strip, come back: the same frame (same page launch ID, no reload), with the text and scroll kept.
 - DS-002 Leave and return (window only):
   `Router (any route) → ApplicationFullModeHost: shown app = route is /applications/:id?view=app with a kept launch → each kept ApplicationSurface stays mounted in <main>, invisible and inert unless shown; Full screen: appLayoutStore.presentation = 'application_full_screen' (aside, strip and bar hidden; the host fills main; the floating control shows)`
 - DS-003 Stop:
@@ -807,7 +816,8 @@ Both are tight: every field has a reader (Data Contract).
 | `…/workspaces/workspace-manager.ts` | Modify | Hides app folders through visibility |
 | `…/config/show-application-runs-setting.ts`; `services/server-settings-service.ts` | Add / Modify | Setting I |
 | `…/app-data-migrations/migrations/application-short-folders/**`, registry, `released-migration-order.json` (at release), `APP_DATA_CAPABILITIES` | Add / Modify | Migration, follow-ups, capability |
-| `autobyteus-web/layouts/default.vue` | Modify | Mounts the host in `<main>`; Full screen hides aside and strip |
+| `autobyteus-web/layouts/default.vue` | Modify | Mounts the host in `<main>`; Full screen, and a route with `hostNavigation: false` (Settings, SR-009), hide aside, drawer and strip |
+| `autobyteus-web/pages/settings.vue`; `autobyteus-web/layouts/settings.vue` | Modify; Remove | Settings renders in the default layout (SR-009, CR-001) |
 | `autobyteus-web/stores/appLayoutStore.ts` | Modify | `application_full_screen` |
 | `autobyteus-web/stores/applicationHostStore.ts` | Modify | Kept pages, enter, stop, closePage (only for user-stopped apps), reloadPage, attach (route without a kept page, app RUNNING), return route, Full screen per visit |
 | `autobyteus-web/stores/runningApplicationsStore.ts`; `services/runningApplications/runningApplicationsFeed.ts`; `types/runningApplications.ts` | Add | Feed client |
@@ -815,6 +825,7 @@ Both are tight: every field has a reader (Data Contract).
 | `autobyteus-web/components/applications/RunningApplicationRows.vue`, `ApplicationRunningChip.vue`, `ApplicationAgentActivityList.vue`, `ApplicationOwnedRunNotice.vue` | Add | As the spec |
 | `autobyteus-web/components/applications/ApplicationShell.vue`, `ApplicationSurface.vue`, `ApplicationCard.vue`, `ApplicationLaunchSetupPanel.vue`, `setup/*` (slot editor, workspace root selector, team and agent editors, configuration section, field input) | Modify | Page, card, REQ-009 |
 | `autobyteus-web/pages/applications/[id].vue` | Modify | `?view=app` shows the host, otherwise the page |
+| the application launch configuration view (server `getApplicationLaunchConfigurationView`, `application-orchestration-host-service.ts:151`, its GraphQL type, and the web query) | Modify | New field `defaultWorkspaceRootPath: String!` (SR-009, CR-003) |
 | `autobyteus-web/components/AppLeftPanel.vue`, `components/layout/LeftSidebarStrip.vue` | Modify | Running rows, dot |
 | `autobyteus-web/components/workspace/history/WorkspaceHistoryWorkspaceSection.vue`, run rows, `workspace/common/WorkspaceHeaderActions.vue`, `agent/AgentWorkspaceSurface.vue` (and team surface) | Modify | H, G, notice, no "+", no delete |
 | `autobyteus-web/components/settings/ApplicationsFeatureToggleCard.vue` | Modify | Switch |

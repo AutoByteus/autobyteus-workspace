@@ -12,6 +12,7 @@
 | SR-006 | Design | Implementation engineer, Design Impact: devkit `config` on a fresh data dir (2026-12-05) | N/A | Design `Ready` (SR-005, review Pass) | Design `Ready` (revised) | REQ-013 (design only); preserved devkit `config` behavior | `config` is ready when nothing waits for the move; narrow re-review of the delta |
 | SR-007 | Design | Implementation engineer, Design Impact: a single-run stop of an app run never reaches the app scope (2026-12-05) | N/A | Design `Ready` (SR-006, review Pass) | Design `Ready` (revised) | REQ-011 (design only) | The studio terminate routes app-owned runs to the host's `terminateRunBinding`; `STOPPING` removed; narrow re-review |
 | SR-008 | Design | Implementation engineer, Design Impact: the run lookup holds only open bindings (slice 5, 2026-12-05) | N/A | Design `Ready` (SR-007, review Pass) | Design `Ready` (revised) | REQ-011, AC-011 (design only) | The lookup lives as long as the binding record; narrow re-review |
+| SR-009 | Design | Code review CRR-001 (Fail, Design Impact), `code-review-report.md` | CR-001, CR-003, CR-004 (CR-002 is the implementation's local fix) | Design `Ready` (SR-008) | Design `Ready` (revised) | REQ-004, REQ-009, REQ-011 (design only) | Settings in the default layout; default folder path field; ended_as replaces ended_while_working |
 
 ## Revision Entries
 
@@ -194,3 +195,21 @@
 - Requirements unchanged. Classification unchanged (`Large` / `High`).
 - Route: the decision goes to the implementation engineer (it asked); the delta goes to `/architecture_reviewer` for a narrow re-review.
 - Review result (2026-12-05): ARCH-REV-006 (narrow round 6) **Pass**, 10/10, no open findings. Accepted residual: on the upgrade's first start only, runs that ended before the upgrade show in the run list until recovery finishes. The reviewer handed the package to `/implementation_engineer`.
+
+### SR-009: code review CRR-001 design points
+
+- Phase and classification: Design, `Design Impact` from code review CRR-001 (round 1, IR-001 @ `8b842703bd`). CR-002 (dead code) is the implementation's Local Fix, in the same round.
+- **CR-001 (High), kept pages lost on Settings.** Settings used its own layout, so going there unmounted the default layout, the host and every kept iframe.
+  - Decision: every desktop page that can be visited while a page is kept renders in the default layout. Settings moves into it with `hostNavigation: false`, and the layout hides its left panel, drawer and strip for it, so Settings looks as today. `layouts/settings.vue` is removed.
+  - A test guards the layout list (`/` and `/mobile` stay `layout: false`; neither is reachable while a page is kept).
+  - The required test is the one code review asked for: Settings round trip with the same frame and text kept.
+  - Rejected: a host above `<NuxtLayout>`. It would cover or be covered by the layout's stacking context, breaking the narrow-window drawer.
+- **CR-003 (Low), default folder path.** New contract field L, `defaultWorkspaceRootPath`, on the launch configuration view, from record A. The Default folder row shows it whether or not a custom folder is saved.
+- **CR-004 (question), failed runs after Stop.**
+  - REQ-011 already defines Failed as "ended with an error", so this is decided within the approved behavior. No founder decision is needed.
+  - Record D becomes `ended_as` (`DONE` | `STOPPED` | `FAILED`), written once at the terminal transition: `FAILED` when the binding was FAILED at its end, else `STOPPED` when a stop ended it while working, else `DONE`.
+  - This also fixes a failed run that ends by itself. The SR-003 column `ended_while_working` was never released, so replacing it needs no migration.
+- Also: the design case in `docs/design-cases.md` now names the code's method (`endRunBinding`), from the code review's doc note.
+- Accepted residual (code review): the migration skips a released folder that has only `runtime/` (an app installed but never entered: no platform database, no identity). It warns and leaves it; the app gets a new short folder. No data is lost.
+- Intended behavior changed: `No`. Classification unchanged (`Large` / `High`).
+- Route: the revised package goes to the implementation engineer (the reviewer's stated path: implementation, then a targeted code re-review, then API/E2E).
