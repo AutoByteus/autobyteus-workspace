@@ -55,10 +55,14 @@ One visible text also still differs, kept because the run-settings UI/UX spec ma
 - **Pair again:** the state of a pair this node holds no node key for (made
   before node keys, `paired: false`, or a peer whose machine changed): its
   requests are refused until the two nodes pair again.
-- **Private Network:** the private network a node joins through the Private
-  Network extension and its **AutoByteus Network program** (Tailscale's
-  `tsnet`; autobyteus-661). Being on it, or in its machine list, grants nothing:
-  nodes on it still pair. Not the computer's own Tailscale app.
+- **Private network:** the node's network slot (the extension role
+  `private-network`) and the Nodes card that shows it. A network extension
+  fills it; at most one is on per node. Being on it, or in its machine list,
+  grants nothing: nodes on it still pair.
+- **Tailscale extension:** the network extension with id `private-network` (the
+  id is older than its name and stays). It runs the **AutoByteus Network
+  program** (Tailscale's `tsnet`) so the node joins the owner's tailnet as a
+  machine of its own. Not the computer's own Tailscale app.
 - **Visible on my private network / Visible on my local network:** a node's two
   owner switches, off by default (`PRIVATE_NETWORK_VISIBLE`,
   `LOCAL_NETWORK_VISIBLE`). While one is on, other nodes on that network find

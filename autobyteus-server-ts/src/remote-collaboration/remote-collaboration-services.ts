@@ -47,7 +47,7 @@ export type RemoteCollaborationServices = Readonly<{
   peerRequestVerifier: NodeKeyPeerVerifier;
   /** autobyteus-581: a relayed node's provider calls to its relay node (C4). */
   peerRelays: PeerRelayClient;
-  /** autobyteus-661 REQ-017: the private-network peers that last looked blocked (the Private Network page's notice). */
+  /** autobyteus-661 REQ-017: the private-network peers that last looked blocked (the Private network card's notice). */
   reachability: PrivateNetworkReachability;
   /** Closes the connections to peers this node holds open (through the network relay); the server closes. */
   closeConnections(): Promise<void>;
@@ -73,7 +73,7 @@ export const composeRemoteCollaboration = (input: Readonly<{
   runsInContainer?(): boolean;
   /** autobyteus-587: the node's received files, which a peer uploads into before its message or work packet. */
   receivedFiles: ReceivedFilesHandler;
-  /** autobyteus-661: this node's network relay (the Private Network role's `relay`), through which private-network peers are reached. */
+  /** autobyteus-661: this node's network relay (the private-network role's `relay`), through which private-network peers are reached. */
   networkRelay?(): Promise<NetworkRelay>;
   /** autobyteus-661 DS-3: this node's private network as pairing reads it (read at use). */
   privateNetwork?: PairingPrivateNetwork;

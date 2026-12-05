@@ -20,7 +20,7 @@
     <div v-else class="border-t border-slate-100" data-testid="private-network-card">
       <div class="px-5 pb-1 pt-4">
         <h4 class="text-xs font-semibold uppercase tracking-wide text-slate-500">{{ t(k('title')) }}</h4>
-        <p class="mt-0.5 text-sm text-slate-500">{{ t('nodes.sections.networkLine', { network: network.networkLabel }) }}</p>
+        <p class="mt-0.5 text-sm text-slate-500">{{ t('nodes.sections.networkLine', { network: networkLabel }) }}</p>
       </div>
       <!-- Label and switch share a line; the explanation runs the card's width below (narrow windows too). -->
       <div class="px-5 pb-4 pt-3" data-testid="private-network-findable">
@@ -69,7 +69,7 @@
     <div class="flex items-start justify-between gap-4 px-5 pb-4 pt-5">
       <div class="min-w-0">
         <h3 class="text-base font-semibold text-slate-900">{{ t(k('found.title')) }}</h3>
-        <p class="mt-1 max-w-3xl text-sm text-slate-500">{{ t('nodes.sections.foundLead', { network: network.networkLabel }) }}</p>
+        <p class="mt-1 max-w-3xl text-sm text-slate-500">{{ t('nodes.sections.foundLead', { network: networkLabel }) }}</p>
       </div>
       <button
         type="button"
@@ -167,6 +167,7 @@ import { useNodeListStore } from '~/stores/nodeListStore'
 import { useNodeStore } from '~/stores/nodeStore'
 import { usePrivateNetworkNodesStore, type FoundOnPrivateNetwork } from '~/stores/privateNetworkNodesStore'
 import { useWindowNodeContextStore } from '~/stores/windowNodeContextStore'
+import { extensionTextOf } from '~/types/extensions'
 import { EMBEDDED_ENTRY_ID } from '~/types/node'
 import { readAccessCode } from '~/utils/accessCode'
 import { NodeSettingsError } from '~/utils/nodeSettingsError'
@@ -177,7 +178,7 @@ import { NodeSettingsError } from '~/utils/nodeSettingsError'
  * AutoByteus does not control is flagged, and comes under control only with its access code.
  */
 const props = defineProps<{ part: 'thisNode' | 'requests' | 'found' }>()
-const { t } = useLocalization()
+const { t, resolvedLocale } = useLocalization()
 const k = (key: string) => `nodes.privateNetwork.${key}`
 const network = usePrivateNetworkNodesStore()
 const extensions = useExtensionsStore()
@@ -186,10 +187,17 @@ const list = useNodeListStore()
 const windowNode = useWindowNodeContextStore()
 const checking = ref(false)
 
-const item = computed(() => extensions.itemOf('private-network'))
+/** The node's network extension, found by its role (autobyteus-737); its own name labels the network. */
+const item = computed(() => extensions.networkExtension)
 const installed = computed(() => item.value?.state === 'installed')
+const networkName = computed(() => (item.value ? extensionTextOf(item.value, String(resolvedLocale.value ?? 'en')).name : null))
+/** "Tailscale · alex@…": the network extension's name and this machine's account; the slot's title without an extension. */
+const networkLabel = computed(() => {
+  const name = networkName.value ?? t(k('title'))
+  return network.ownerAccount ? `${name} · ${network.ownerAccount}` : name
+})
 /**
- * What this node's private network allows (Tailscale only): `found` while joined; `notReady` while the network program
+ * What this node's private network allows: `found` while joined; `notReady` while the network program
  * holds it (approval, sign-in expired, signed out, unreachable, not joined); `setup` when not installed or turned off.
  * Without the extension list (a window that cannot read it), the node's own overview decides.
  */
@@ -204,9 +212,15 @@ const mode = computed<'setup' | 'notReady' | 'found'>(() => {
 const shownRequests = computed(() => network.pending.filter((request) => !request.machine || mode.value === 'found'))
 const setupText = computed(() => {
   if (mode.value === 'notReady') return (item.value?.starting ? item.value.message : null) ?? network.overview?.message ?? ''
-  return installed.value ? t(k('setup.off')) : t(k('setup.lead'))
+  const name = networkName.value
+  if (!name) return t(k('setup.leadNone'))
+  return installed.value ? t(k('setup.off'), { name }) : t(k('setup.lead'), { name })
 })
-const setupAction = computed(() => (mode.value === 'setup' && !installed.value ? t(k('setup.action')) : t(k('setup.open'))))
+const setupAction = computed(() => {
+  const name = networkName.value
+  if (!name) return t(k('setup.actionNone'))
+  return mode.value === 'setup' && !installed.value ? t(k('setup.action'), { name }) : t(k('setup.open'), { name })
+})
 const plainAddress = (address: string): string => address.replace(/^https?:\/\//i, '').replace(/\/+$/, '')
 const machine = (node: FoundOnPrivateNetwork) => network.machineOf(node.machine.id)
 const online = (node: FoundOnPrivateNetwork): boolean => machine(node)?.online === true

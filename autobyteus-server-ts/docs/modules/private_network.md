@@ -1,8 +1,9 @@
-# Private Network
+# Private network
 
 ## Scope
 
-The node's side of Private Network (autobyteus-661, Stage 2): nodes in different places reach each other over a private
+The node's side of its private network, the slot a network extension fills (autobyteus-661, Stage 2; today the
+Tailscale extension): nodes in different places reach each other over a private
 network that the **AutoByteus Network program** (Tailscale's `tsnet`, its own repository `AutoByteus/autobyteus-network`)
 joins for the node, and nodes on one local network find each other by DNS-SD. The rules are in the
 [node access model](../design/node_access_model.md) (NA-6, NA-9; NAS-47…NAS-54) and the
@@ -23,7 +24,7 @@ Code: `src/private-network/`, composed in `src/compositions/private-network-comp
 | `NodeAccessGate` (admission) | Admits a marked connection like a local one (the network proved the machine); credentials apply as always. The caller is read with `getPrivateNetworkCaller(request)`; a peer paired over the private network is taken only from its machine (NAS-47). |
 | `NodeVisibility` | The two owner switches, off by default: `PRIVATE_NETWORK_VISIBLE` ("Visible on my private network") and `LOCAL_NETWORK_VISIBLE` ("Visible on my local network"; it turns on only while the node accepts its local network: `LOCAL_NETWORK_NOT_ALLOWED`). |
 | `NodeInfoResponder` | `POST /rest/remote/info` (exempt): `{nodeId, name}` over the private network while visible there, or on another connection while visible on the local network; otherwise exactly Fastify's "not found" answer. |
-| `PrivateNetworkRole` | The extension that is on and `provides: "private-network"`, resolved at every call (`manager.enabledProvider`). Reads its actions strictly: `status` → `{state: notJoined·waitingApproval·joined·expired·signedOut·unreachable, machine?, message}`, `machines` → `[{name, ip, id, account, sharedBy?, online}]`, `relay` → `{port, credential}`. Without a provider: `PRIVATE_NETWORK_NOT_SET_UP` ("Private Network is not set up on this node."); another answer shape: `PRIVATE_NETWORK_BAD_ANSWER`. |
+| `PrivateNetworkRole` | The extension that is on and `provides: "private-network"`, resolved at every call (`manager.enabledProvider`). Reads its actions strictly: `status` → `{state: notJoined·waitingApproval·joined·expired·signedOut·unreachable, machine?, message}`, `machines` → `[{name, ip, id, account, sharedBy?, online}]`, `relay` → `{port, credential}`. Without a provider: `PRIVATE_NETWORK_NOT_SET_UP` ("No private network is set up on this node."); another answer shape: `PRIVATE_NETWORK_BAD_ANSWER`. |
 | `PeerConnector` (`remote-collaboration/channel/`) | The only route to a peer. A record with a `machine` is reached only through the network relay: an HTTP CONNECT tunnel to `<ip>:8000` with `Proxy-Authorization: Basic base64("autobyteus:" + credential)`, one undici dispatcher per relay start. Every sender (requests, pairing messages, the provider relay, the run-observation WebSocket, identity probes) passes the target's dispatcher. Without the relay the peer is unavailable with the reason, never reached directly. |
 | `FoundNodes` | The Nodes tab's Found lists. Private network (while joined): every online machine but this one is asked `POST /rest/remote/info` through the relay at `http://<ip>:8000` (3 s each, 16 at a time); the visible nodes that are neither this node nor paired, each marked `mine` (a machine on the owner's account, not shared) or someone else's (its account, `sharedBy`). Local network: `LocalNetworkBrowser`'s entries, minus this node, its peers and the nodes already found on the private network. The app leaves out the nodes it controls. |
 | `LocalNetworkAnnouncer` | While the local switch is on, the node accepts its local network and listens: DNS-SD `_autobyteus._tcp`, instance name = the node's name (one DNS label, ≤ 63 bytes), its port, TXT `id` = node ID. Off, or the server closing, withdraws it. Synced when the server listens, at every switch change and each minute. |

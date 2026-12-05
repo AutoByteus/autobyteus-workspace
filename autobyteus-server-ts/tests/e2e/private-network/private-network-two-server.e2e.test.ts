@@ -13,7 +13,7 @@ import {
 } from "../helpers/private-network-test-network.js";
 
 /**
- * Private Network between two real servers (autobyteus-661 T-4; design DS-2, DS-3, DS-6; contract §1, §2, §4, §5;
+ * The private network between two real servers (autobyteus-661 T-4; design DS-2, DS-3, DS-6; contract §1, §2, §4, §5;
  * node access model NAS-47, NAS-54). The AutoByteus Network program does not exist yet (T-2), so each node plays it with
  * what the node itself would run: a stand-in **extension** that `provides: "private-network"` (installed through each
  * node's real Extension Manager from a catalog this test signs and serves), whose `status`, `machines` and `relay`
@@ -84,7 +84,7 @@ const viaRelay = (relay: FakeNetworkRelay, authority: string, request: { method:
     connect.end();
   });
 
-describe.skipIf(process.platform === "win32")("Private Network between two real servers (stand-in program; autobyteus-661 T-4)", () => {
+describe.skipIf(process.platform === "win32")("The private network between two real servers (stand-in program; autobyteus-661 T-4)", () => {
   let network!: PrivateTestNetwork;
   let a!: Node, b!: Node;
   let relayA!: FakeNetworkRelay, relayB!: FakeNetworkRelay, relayX!: FakeNetworkRelay;

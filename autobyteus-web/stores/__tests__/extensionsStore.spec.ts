@@ -19,7 +19,7 @@ vi.mock('~/services/extensions/extensionActionClient', () => ({ callExtensionAct
 import { EXTENSIONS_POLL_INTERVAL_MS, useExtensionsStore } from '../extensionsStore'
 
 const item = (overrides: Partial<ExtensionItem> = {}): ExtensionItem => ({
-  id: 'voice-input', name: 'Voice Input', description: 'Dictate.', translations: null, platforms: ['darwin-arm64'],
+  id: 'voice-input', name: 'Voice Input', description: 'Dictate.', translations: null, platforms: ['darwin-arm64'], provides: null,
   state: 'notInstalled', catalogVersion: '1.0.0', notAvailableReason: null, progress: null, installedVersion: null,
   enabled: null, ready: null, message: null, starting: false, update: null, failureMessage: null, ...overrides,
 })
@@ -126,5 +126,22 @@ describe('extensionsStore (Settings → Extensions of this window\'s node)', () 
     actionMock.mockResolvedValueOnce({ language: 'en' })
     await expect(store.callAction('voice-input', 'setLanguage', { language: 'en' })).resolves.toEqual({ language: 'en' })
     expect(actionMock).toHaveBeenCalledWith('http://127.0.0.1:29695', 'voice-input', 'setLanguage', { json: { language: 'en' } })
+  })
+
+  it('autobyteus-737: the network extension is found by its role: on, else installed, else the only one offered', () => {
+    const store = useExtensionsStore()
+    const network = (overrides: Partial<ExtensionItem>) => item({ provides: 'private-network', ...overrides })
+    const set = (items: ExtensionItem[]) => { store.list = { catalog: 'verified', platform: 'darwin-arm64', extensions: items } }
+    set([installed()])
+    expect(store.networkExtension).toBeNull()
+    set([installed(), network({ id: 'tailscale', name: 'Tailscale' })])
+    expect(store.networkExtension?.id).toBe('tailscale')
+    // Two offered and none installed: no choice is made for the user.
+    set([network({ id: 'tailscale' }), network({ id: 'wireguard' })])
+    expect(store.networkExtension).toBeNull()
+    set([network({ id: 'tailscale' }), installed({ id: 'wireguard', provides: 'private-network', enabled: false })])
+    expect(store.networkExtension?.id).toBe('wireguard')
+    set([installed({ id: 'tailscale', provides: 'private-network', enabled: false }), installed({ id: 'wireguard', provides: 'private-network' })])
+    expect(store.networkExtension?.id).toBe('wireguard')
   })
 })

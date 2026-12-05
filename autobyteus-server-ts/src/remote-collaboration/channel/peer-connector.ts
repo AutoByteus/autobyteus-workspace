@@ -71,13 +71,13 @@ export const openRelayTunnel = (relay: NetworkRelay, target: Readonly<{ hostname
   });
 
 const relayKey = (relay: NetworkRelay): string => `${relay.port}\n${relay.credential}`;
-const NOT_ON = "it is on the private network, and this node's Private Network is not on";
+const NOT_ON = "it is on the private network, and this node's private network is not on";
 
 /**
  * The only owner of the route to a peer (autobyteus-661 AR-003), used by every peer sender. A record paired by plain
  * address is reached directly at its `address`. A record with a `machine` was paired over the private network and is
  * reached only through this node's network relay (the AutoByteus Network program's CONNECT relay): never around it.
- * Without the relay (no Private Network here, or it is not running) such a peer is unavailable, with the reason.
+ * Without the relay (no private network here, or it is not running) such a peer is unavailable, with the reason.
  */
 export class PeerConnector {
   private relayed: Readonly<{ key: string; dispatcher: Agent }> | null = null;

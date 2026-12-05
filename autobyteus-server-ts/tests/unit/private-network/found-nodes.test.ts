@@ -82,10 +82,10 @@ describe("FoundNodes", () => {
     ]);
   });
 
-  it("REQ-004 lists nothing found on the private network unless joined; says so without Private Network or when the extension cannot answer", async () => {
+  it("REQ-004 lists nothing found on the private network unless joined; says so without a private network or when the extension cannot answer", async () => {
     await expect(found({ status: async () => ({ state: "expired", machine: null, message: "Sign in again." }) }).found.list())
       .resolves.toMatchObject({ privateNetwork: { state: "expired", message: "Sign in again.", nodes: [] } });
-    await expect(found({ status: async () => { throw new PrivateNetworkUnavailableError("PRIVATE_NETWORK_NOT_SET_UP", "Private Network is not set up on this node."); } }).found.list())
+    await expect(found({ status: async () => { throw new PrivateNetworkUnavailableError("PRIVATE_NETWORK_NOT_SET_UP", "No private network is set up on this node."); } }).found.list())
       .resolves.toMatchObject({ privateNetwork: { state: "notSetUp", nodes: [] } });
     await expect(found({ status: async () => { throw new Error("the program is not running"); } }).found.list())
       .resolves.toMatchObject({ privateNetwork: { state: "unreachable", message: "the program is not running", nodes: [] } });

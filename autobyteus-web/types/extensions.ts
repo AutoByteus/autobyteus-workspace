@@ -3,6 +3,9 @@
  * Contract): one item per extension offered on that node, plus every installed one.
  */
 export type ExtensionCatalogStatus = 'verified' | 'unverified' | 'unreachable'
+/** The node's network slot: the role a network extension (Tailscale, later others) provides. */
+export const PRIVATE_NETWORK_ROLE = 'private-network'
+export type ExtensionRole = typeof PRIVATE_NETWORK_ROLE
 export type ExtensionState = 'notAvailableHere' | 'notInstalled' | 'installing' | 'updating' | 'installed' | 'failed'
 
 export interface ExtensionItem {
@@ -12,6 +15,8 @@ export interface ExtensionItem {
   /** Optional: `{ "<locale>": { name, description } }`; the card shows the app language's entry when there is one. */
   translations: Record<string, { name: string; description: string }> | null
   platforms: string[]
+  /** The role this extension fills on a node, from its installed package, else its catalog entry; `null` for none. */
+  provides: ExtensionRole | null
   state: ExtensionState
   catalogVersion: string | null
   notAvailableReason: 'platform' | 'newerAutoByteus' | null

@@ -1,0 +1,25 @@
+# Handoff — autobyteus-737 (Architecture Design Complete, SR-001)
+
+- **Request:** Task autobyteus-737 from `/project_task_manager` (run `project_task_manager_7c8dce0c4a8b44f88e776a83809dee03`): "Name extensions by their network: the 'Private Network' extension is the Tailscale extension". Prerequisite of autobyteus-736.
+- **Founder's words (2026-12-05):** "the extension module currently is very confusing. its actually for tailscale right?"; "first we should refactor obviously"; "we could build more and more extensions". Approval of this design and its wording, and of the RELEASE.md wording: "yesss".
+- **Goals:**
+  - the extension is named Tailscale;
+  - "private network" names only the slot and the Nodes card;
+  - the app finds the network extension by its role (`provides: private-network`), never by id, and labels the network with that extension's own name.
+- **Constraints:**
+  - keep the id `private-network`; no stored-data change, no migration;
+  - nothing installed breaks; no change to the founder's running nodes;
+  - no tag, no package release, no catalog workflow run, no app release (all wait for the founder's word);
+  - RELEASE.md: exactly the approved wording (design-spec "Text Changes"), in its own commit;
+  - DESIGN.md and TESTING.md apply.
+- **Workspaces:**
+  - **This repository:** `/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-737-extension-names`, branch `codex/autobyteus-737-extension-names`, base `origin/personal` @ `b441ecbb5c`. Target `origin/personal`. The ticket documents are uncommitted; commit them with the first commit.
+  - **Extensions repository:** `AutoByteus/autobyteus-extensions`. Create a ticket worktree from `origin/main` (branch `codex/autobyteus-737-extension-names`). Target `origin/main`. Never write in `/Users/normy/autobyteus_org/autobyteus-extensions` (the founder's checkout).
+- **Ticket folder:** `/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-737-extension-names/tickets/in-progress/autobyteus-737-extension-names/`
+- **Documents:** `requirements-doc.md` (Approved), `investigation-notes.md`, `design-spec.md` (approved by the founder), `solution-revision-record.md` (SR-001), `follow-ups.md` (FU-737-01).
+- **Classification:** `task_size` Medium, `architectural_risk` Low. One additive field in the node's own API; mostly wording; no persistence, security or contract change.
+- **Route:** direct implementation (handoff rules), `/implementation_engineer`, 2026-12-05.
+- **Open risks:** zh-CN wording quality (R-1). The real-tailnet update is proven only when the founder updates his nodes on his word (R-2); the extension's test proves that the same-program update keeps `state/`.
+- **Follow-ups:** FU-737-01 (the program's generic name), to be sent when the ticket leaves the team.
+- **Next:** implementation per design-spec "Target Subsystem / Folder / File Mapping" and "Change / Refactor Sequence".
+- **Handoff sent:** `/implementation_engineer` (run implementation_engineer_2345e40843de480c87c0435b7f0c667c), 2026-12-05, with the five documents and follow-ups.md attached.

@@ -31,7 +31,7 @@ export type PairCaller = Readonly<{ machine: string; account: string | null }> |
 
 /**
  * This node's private network as pairing reads it (the `private-network` role, read at use): where other machines
- * reach this node (`null`: not joined, or no Private Network here), and the account of a machine on the network
+ * reach this node (`null`: not joined, or no private network here), and the account of a machine on the network
  * (`undefined`: the network does not list it).
  */
 export type PairingPrivateNetwork = Readonly<{

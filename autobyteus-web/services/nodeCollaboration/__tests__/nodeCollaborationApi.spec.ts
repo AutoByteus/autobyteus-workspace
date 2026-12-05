@@ -31,7 +31,7 @@ describe('nodeCollaborationApi', () => {
     expect(c.mutate.mock.calls[1]![0].variables).toEqual({ nodeId: 'srv_a' })
   })
 
-  it('PC-F2: a grant for a private-network machine names it; the other node\'s machines come from its own server (null: not joined, or a node from before Private Network)', async () => {
+  it('PC-F2: a grant for a private-network machine names it; the other node\'s machines come from its own server (null: not joined, or a node from before the private network)', async () => {
     const c = client()
     const api = createNodeCollaborationApi('http://100.117.33.119:8000', c as never)
     c.mutate.mockResolvedValueOnce({ data: { createPairingGrant: { grant: 'grant-1', expiresAt: '2026-11-08T10:10:00.000Z', addresses: [] } } })

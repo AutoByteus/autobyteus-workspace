@@ -12,7 +12,7 @@
     <!-- extensions-ui-516 (pairing-contract §9): no node-level collaboration switch; a node works with the nodes it is paired with. -->
     <PrivateNetworkCard part="thisNode" />
 
-    <!-- private-network-661 (D-6, REQ-018): visible on the local network, with or without Private Network -->
+    <!-- private-network-661 (D-6, REQ-018): visible on the local network, with or without a private network -->
     <LocalNetworkVisibility :node-name="nodeName" />
 
     <!-- extensions-ui-516 (DEC-015 item 7), autobyteus-661 REQ-022: who controls this node, with Revoke (owner windows) -->

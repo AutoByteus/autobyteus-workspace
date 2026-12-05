@@ -41,7 +41,7 @@
 
         <ExtensionCard v-for="item in store.items" :key="item.id" :item="item" :platform="store.list?.platform ?? ''" :can-install="store.canInstall">
           <template #before-page>
-            <PrivateNetworkBlockedNotice v-if="item.id === 'private-network'" />
+            <PrivateNetworkBlockedNotice v-if="item.provides === PRIVATE_NETWORK_ROLE" />
           </template>
           <template #after-page>
             <VoiceMicrophonePanel v-if="item.id === 'voice-input'" :usable="item.state === 'installed' && item.enabled === true && item.ready === true" />
@@ -67,6 +67,7 @@ import VoiceMicrophonePanel from '~/components/settings/extensions/VoiceMicropho
 import PrivateNetworkBlockedNotice from '~/components/settings/extensions/PrivateNetworkBlockedNotice.vue';
 import { useLocalization } from '~/composables/useLocalization';
 import { useExtensionsStore } from '~/stores/extensionsStore';
+import { PRIVATE_NETWORK_ROLE } from '~/types/extensions';
 import { useNodeAccessStore } from '~/stores/nodeAccessStore';
 import { useNodeStore } from '~/stores/nodeStore';
 import { useWindowNodeContextStore } from '~/stores/windowNodeContextStore';

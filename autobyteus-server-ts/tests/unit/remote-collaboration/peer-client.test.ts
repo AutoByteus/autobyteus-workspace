@@ -233,7 +233,7 @@ describe("PeerClient", () => {
     const off = { fetch, client: new PeerClient({ peers: { findByName: async () => onNetwork, findByNodeId: async () => onNetwork },
       signer: testSigner(SELF_KEY), connector: testConnector(), ownNodeId: async () => SELF, fetch: fetch as never }) };
     await expect(off.client.deliverMessage(message)).resolves.toMatchObject({ accepted: false, code: "PEER_UNREACHABLE",
-      message: expect.stringContaining("Private Network is not on") });
+      message: expect.stringContaining("private network is not on") });
     const on = client(async () => answer({}));
     await expect(on.client.findPeer("nas")).resolves.toMatchObject({ accepted: false, code: "PEER_NOT_REGISTERED", message: expect.stringContaining('"nas"') });
     await expect(on.client.deliverMessage({ ...message, nodeId: "srv_removed" })).resolves.toMatchObject({ accepted: false, code: "PEER_NOT_REGISTERED" });

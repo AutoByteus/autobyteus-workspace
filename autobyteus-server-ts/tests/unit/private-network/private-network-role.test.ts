@@ -9,10 +9,10 @@ const roleWith = (provider: string | null, answers: Record<string, unknown>) => 
 };
 
 describe("PrivateNetworkRole", () => {
-  it("says Private Network is not set up when no extension that is on provides it", async () => {
+  it("says no private network is set up when no extension that is on provides it", async () => {
     const f = roleWith(null, {});
     for (const call of [() => f.role.status(), () => f.role.machines(), () => f.role.relay()]) {
-      await expect(call()).rejects.toMatchObject({ code: "PRIVATE_NETWORK_NOT_SET_UP", message: "Private Network is not set up on this node." });
+      await expect(call()).rejects.toMatchObject({ code: "PRIVATE_NETWORK_NOT_SET_UP", message: "No private network is set up on this node." });
     }
     expect(f.callAction).not.toHaveBeenCalled();
   });

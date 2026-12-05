@@ -1,5 +1,5 @@
 import type { SignedListStatus } from "../../distribution/signed-list.js";
-import type { ExtensionTranslations } from "./extension-description.js";
+import type { ExtensionRole, ExtensionTranslations } from "./extension-description.js";
 
 /**
  * What a node answers about its extensions (extension-contract.md §6; the exact payload is design-spec.md, Data
@@ -23,6 +23,8 @@ export type ExtensionItem = Readonly<{
   description: string;
   translations: ExtensionTranslations | null;
   platforms: readonly string[];
+  /** The role this extension fills on a node: from the installed package, else the catalog entry; `null` for none. */
+  provides: ExtensionRole | null;
   state: ExtensionState;
   /** The catalog's version; `null` when no verified catalog lists the extension. */
   catalogVersion: string | null;

@@ -45,11 +45,11 @@ export const currentPrivateNetworkContext = (): PrivateNetworkContext => {
 
 /**
  * This node's network relay (role action `relay`), for the peer connector, which is composed before the private network
- * and reads it at use. Without a composed private network: "Private Network is not set up".
+ * and reads it at use. Without a composed private network: "No private network is set up".
  */
 export const processNetworkRelay = (): Promise<PrivateNetworkRelay> => processPrivateNetwork
   ? processPrivateNetwork.role.relay()
-  : Promise.reject(new PrivateNetworkUnavailableError("PRIVATE_NETWORK_NOT_SET_UP", "Private Network is not set up on this node."));
+  : Promise.reject(new PrivateNetworkUnavailableError("PRIVATE_NETWORK_NOT_SET_UP", "No private network is set up on this node."));
 
 /** This node's private network as pairing reads it (read at use: it is composed after remote collaboration). */
 export const processPairingPrivateNetwork: PairingPrivateNetwork = Object.freeze({
@@ -80,7 +80,7 @@ export const getProcessPrivateNetwork = (): PrivateNetwork => {
 /**
  * autobyteus-661 (design DS-2, DS-3, DS-8; § Ownership `src/private-network/`): the node's end of the private network,
  * its visibility, the Found lists and the local network announcement. The caller socket opens with the server, so the
- * Private Network extension's program can hand connections over as soon as it starts. The announcement follows the
+ * network extension's program can hand connections over as soon as it starts. The announcement follows the
  * switch from the moment the server listens, at every change and once a minute (the local network's own setting may
  * change meanwhile). All of it closes with the server.
  */

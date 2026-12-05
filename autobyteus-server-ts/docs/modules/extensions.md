@@ -104,7 +104,7 @@ page → AutoByteus   { "openUrl": "https://…" }                     (no reply
 its main process (`shell.openExternal`, IPC `extension-page:open-url`), a browser window with
 `window.open(url, '_blank', 'noopener')`. Only `https:` links, at most one per extension every 3 seconds, only from the
 extension's own frame; the link is never logged (only "opened a link for <extension>", or why one was ignored). A page
-that needs a sign-in in the owner's browser (Private Network's Sign in with Tailscale) uses it.
+that needs a sign-in in the owner's browser (the Tailscale extension's Sign in with Tailscale) uses it.
 
 ## On the node (AutoByteus-internal)
 
@@ -115,7 +115,7 @@ and live in `src/distribution/` (autobyteus-46); `src/extensions/catalog/` keeps
 
 | Endpoint (owner credential only) | Does |
 | --- | --- |
-| GraphQL `extensions(refreshCatalog)` | the list: `catalog` (`verified` · `unverified` · `unreachable`), the node's `platform`, and one item per extension offered here plus every installed one, with its state (`notAvailableHere` · `notInstalled` · `installing` · `updating` · `installed` · `failed`) |
+| GraphQL `extensions(refreshCatalog)` | the list: `catalog` (`verified` · `unverified` · `unreachable`), the node's `platform`, and one item per extension offered here plus every installed one, with its state (`notAvailableHere` · `notInstalled` · `installing` · `updating` · `installed` · `failed`) and the role it `provides` (from its installed package, else its catalog entry; `null` for none; autobyteus-737) |
 | GraphQL `extensionLog(id)` | the last 200 lines of its log |
 | GraphQL `installExtension`, `updateExtension`, `removeExtension`, `setExtensionEnabled` | lifecycle; Install and Update return at once and the page polls the list |
 | `POST /rest/extensions/:id/actions/:action` | one action: `application/json` → `input.json`, `audio/wav` (≤ 100 MB) → `input.bytes`; `200 { output }` or `{ code, message }` with `EXTENSION_NOT_INSTALLED`, `EXTENSION_OFF`, `EXTENSION_BUSY`, `UNKNOWN_ACTION`, `RECORDING_TOO_LONG`, `ACTION_FAILED` |
@@ -134,7 +134,8 @@ and live in `src/distribution/` (autobyteus-46); `src/extensions/catalog/` keeps
   the old package kept until the swap; a failed update keeps the old version running ("Update to x failed: …"). **Remove:**
   stop, delete `<id>/`, then its entry. One lifecycle operation per extension at a time.
 - **Roles** (`provides`, autobyteus-661): `manager.enabledProvider(role)` names the extension that is on and provides it
-  (the node resolves its Private Network through it at every call, never by importing the extension). Installing a
+  (the node resolves its private network through it at every call, never by importing the extension). The app finds the
+  network extension by this role too, never by its id, and labels the network with that extension's own name (autobyteus-737). Installing a
   second provider of a role that another extension provides leaves it Off.
 - **Start and stop:** the extensions that are on start in the background after the node listens; turning one on starts
   it, off stops it (a late `start` result after Off is ignored); all stop with the node (5 s each).
@@ -152,7 +153,7 @@ controls that computer, so this is no way around "only AutoByteus-signed extensi
 
 An extension that downloads a program may take the same kind of developer override, read from the node's environment:
 `AUTOBYTEUS_VOICE_INPUT_MANIFEST_URL` (Voice Input's runtime manifest) and `AUTOBYTEUS_PRIVATE_NETWORK_PROGRAM_URL`
-(Private Network: a folder, `http(s)` or a local path, with the network program's archives and their `SHA256SUMS`). Each
+(the Tailscale extension: a folder, `http(s)` or a local path, with the network program's archives and their `SHA256SUMS`). Each
 download is still checked against its SHA-256.
 
 To add an extension: write its folder to the contract above, release its package, add its entry to the catalog and
@@ -171,9 +172,10 @@ choice and the Test are AutoByteus's own (the renderer's storage, shared by ever
 The desktop deletes the old desktop-only install (`<base data folder>/extensions`) once, in the background, at its first
 start after the update; Voice Input is then installed again from its card.
 
-## Private Network
+## Tailscale (`private-network`)
 
-Offered on every node, `provides: "private-network"` (autobyteus-661; Tailscale only). Its server part installs the
+Offered on every node, `provides: "private-network"` (autobyteus-661): the network extension named Tailscale. Its id
+`private-network` is older than its name and stays (autobyteus-737). Its server part installs the
 AutoByteus Network program (`AutoByteus/autobyteus-network`, pinned by each archive's SHA-256) into `ctx.dir` and runs
 it from `start` with `ctx.privateNetwork` (the node's caller socket): the node joins the owner's tailnet as a machine of
 its own, and the program hands each private-network connection to the node with the caller it proved

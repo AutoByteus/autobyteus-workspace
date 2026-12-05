@@ -10,7 +10,7 @@ import {
 import { callExtensionAction } from '~/services/extensions/extensionActionClient';
 import { useVoiceInputStore } from '~/stores/voiceInputStore';
 import { useWindowNodeContextStore } from '~/stores/windowNodeContextStore';
-import type { ExtensionItem, ExtensionList } from '~/types/extensions';
+import { PRIVATE_NETWORK_ROLE, type ExtensionItem, type ExtensionList } from '~/types/extensions';
 import { getApolloClient } from '~/utils/apolloClient';
 import { isOwnerRefusal, messageOf } from '~/utils/ownerRefusal';
 
@@ -70,6 +70,18 @@ export const useExtensionsStore = defineStore('extensions', {
     /** Install and Update need a catalog this node just verified (V13-01, V13-03). */
     canInstall: (state): boolean => state.list?.catalog === 'verified',
     itemOf: (state) => (id: string): ExtensionItem | null => state.list?.extensions.find((item) => item.id === id) ?? null,
+    /**
+     * The node's network extension, found by its role, never by its id (autobyteus-737): the one installed and on,
+     * else an installed one, else the only one offered, else `null`. The server allows at most one on per role; this
+     * only picks which item to show.
+     */
+    networkExtension: (state): ExtensionItem | null => {
+      const network = (state.list?.extensions ?? []).filter((item) => item.provides === PRIVATE_NETWORK_ROLE);
+      const installed = network.filter((item) => item.state !== 'notInstalled' && item.state !== 'notAvailableHere');
+      return installed.find((item) => item.state === 'installed' && item.enabled === true)
+        ?? installed[0]
+        ?? (network.length === 1 ? network[0]! : null);
+    },
     isBusy: (state): boolean => (state.list?.extensions ?? [])
       .some((item) => item.state === 'installing' || item.state === 'updating' || item.starting),
   },

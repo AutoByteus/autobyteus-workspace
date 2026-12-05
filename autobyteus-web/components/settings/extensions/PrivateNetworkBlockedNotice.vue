@@ -1,5 +1,5 @@
 <template>
-  <!-- autobyteus-661 REQ-017 (Solution Designer CR-T5-001 (b); VIS-P1-09): AutoByteus's own notice above Private Network's
+  <!-- autobyteus-661 REQ-017 (Solution Designer CR-T5-001 (b); VIS-P1-09): AutoByteus's own notice above the network extension's
        page. It is a guess, worded as one: the node's machine is online, but it does not answer AutoByteus. -->
   <div v-if="blocked.length" class="mb-4 flex flex-col gap-1.5 rounded-lg border border-amber-200 bg-amber-50 px-3.5 py-3 text-sm leading-5 text-amber-900" role="alert" data-testid="private-network-possibly-blocked">
     <p v-for="node in blocked" :key="node.nodeId">{{ t('nodes.privateNetwork.possiblyBlocked', { name: node.name }) }}</p>

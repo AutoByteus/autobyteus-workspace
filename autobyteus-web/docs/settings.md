@@ -334,9 +334,12 @@ the approved design repository's `tickets/done/manage-nodes-professional/ui-ux-s
   its own (• ✓ ✗ ○).
 
 - **This node** (`components/settings/nodes/ThisNodeCard.vue`): the window's node (name, type,
-  address); its private-network line (`PrivateNetworkCard.vue` part `thisNode`: Set up Private
-  Network, installed but off, the network's own message while not ready, or the network and
-  "Visible on my private network"); "Visible on my local network" (`LocalNetworkVisibility.vue`,
+  address); its private-network line (`PrivateNetworkCard.vue` part `thisNode`: Set up Tailscale,
+  installed but off, the network's own message while not ready, or the network and "Visible on my
+  private network"). The card finds the node's network extension by its role
+  (`extensionsStore.networkExtension`: `provides: "private-network"`, never the id) and names the
+  network with that extension's own name ("Tailscale · <account>"); without one, its texts are the
+  slot's generic ones (autobyteus-737); "Visible on my local network" (`LocalNetworkVisibility.vue`,
   asking to allow the local network first, `LocalAllowPrompt.vue`). While on, it shows "Visible as
   <name> at <address>": this node's local-network address with the port of the window's node (its
   URL's port), never the app page's own port. In owner windows (the

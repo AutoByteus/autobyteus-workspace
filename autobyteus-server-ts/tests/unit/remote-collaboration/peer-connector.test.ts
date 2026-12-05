@@ -127,10 +127,10 @@ describe("PeerConnector", () => {
 
   it("without the relay a private-network peer is unavailable with the reason, never reached directly", async () => {
     await expect(connectorWith().target(PEER, "/rest/remote/availability")).resolves.toEqual({
-      kind: "unavailable", detail: "it is on the private network, and this node's Private Network is not on" });
-    const notSetUp = Object.assign(new Error("Private Network is not set up on this node."), { code: "PRIVATE_NETWORK_NOT_SET_UP" });
+      kind: "unavailable", detail: "it is on the private network, and this node's private network is not on" });
+    const notSetUp = Object.assign(new Error("No private network is set up on this node."), { code: "PRIVATE_NETWORK_NOT_SET_UP" });
     await expect(connectorWith(async () => { throw notSetUp; }).target(PEER, "/rest/remote/availability")).resolves.toEqual({
-      kind: "unavailable", detail: "it is on the private network, and this node's Private Network is not on" });
+      kind: "unavailable", detail: "it is on the private network, and this node's private network is not on" });
     await expect(connectorWith(async () => { throw new Error("the program is not running"); }).target(PEER, "/rest/remote/availability")).resolves.toEqual({
       kind: "unavailable", detail: "this node's network relay is not available (the program is not running)" });
   });
