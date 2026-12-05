@@ -381,7 +381,7 @@ describe('ApplicationLaunchSetupPanel', () => {
     expect(isReactive(editor.props('view').savedOverride?.executionResourceRef)).toBe(true)
     // Addition 2: the app names its team, so the saved other team is a line ("your earlier choice"), not a dropdown.
     expect(editor.find('select').exists()).toBe(false)
-    expect(editor.get('[data-testid="application-slot-use-app-resource"]').exists()).toBe(true)
+    expect(editor.find('[data-testid="application-slot-use-app-resource"]').exists()).toBe(true)
     expect(reopened.getComponent({ name: 'ApplicationTeamLaunchProfileEditor' }).props('serverOriginDraft'))
       .toMatchObject({ kind: 'AGENT_TEAM', memberProfiles: [
         { memberAddress: '/researcher' },

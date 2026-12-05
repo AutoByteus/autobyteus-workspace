@@ -43,6 +43,7 @@ import { useApplicationRunOwner } from '~/composables/applications/useApplicatio
 import { useApplicationHostStore } from '~/stores/applicationHostStore'
 import { useApplicationRunOwnersStore } from '~/stores/applicationRunOwnersStore'
 import { useRunningApplicationsStore } from '~/stores/runningApplicationsStore'
+import { ApplicationAgentActivityRunKind, ApplicationAgentActivityStatus } from '~/generated/graphql'
 
 const owner = { applicationId: APP, name: 'Lead Radar' }
 const setRunning = (state: 'STARTING' | 'RUNNING' | 'STOPPING' | null) => useRunningApplicationsStore().applyMessage({
@@ -124,8 +125,8 @@ describe('runs an application started (autobyteus-732, DEC-013)', () => {
 
   describe('ApplicationAgentActivityList', () => {
     const rows = [
-      { runId: 'run-1', runKind: 'AGENT' as const, name: 'Lead Scout', request: 'Find leads in r/startups', status: 'WORKING' as const, lastActivityAt: new Date().toISOString() },
-      { runId: 'team-1', runKind: 'AGENT_TEAM' as const, name: 'Outreach Team', request: 'Draft replies', status: 'FAILED' as const, lastActivityAt: new Date(Date.now() - 3 * 3600_000).toISOString() },
+      { runId: 'run-1', runKind: ApplicationAgentActivityRunKind.Agent, name: 'Lead Scout', request: 'Find leads in r/startups', status: ApplicationAgentActivityStatus.Working, lastActivityAt: new Date().toISOString() },
+      { runId: 'team-1', runKind: ApplicationAgentActivityRunKind.AgentTeam, name: 'Outreach Team', request: 'Draft replies', status: ApplicationAgentActivityStatus.Failed, lastActivityAt: new Date(Date.now() - 3 * 3600_000).toISOString() },
     ]
 
     it('shows each run with its request, status and last activity, and opens it in the run view', async () => {
