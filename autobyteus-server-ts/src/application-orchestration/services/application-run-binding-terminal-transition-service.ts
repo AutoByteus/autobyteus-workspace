@@ -1,5 +1,5 @@
 import type { ApplicationAgentBindingRecord } from "../domain/models.js";
-import { ApplicationRunBindingStore } from "../stores/application-run-binding-store.js";
+import { ApplicationRunBindingStore, type ApplicationRunBindingEndedAs } from "../stores/application-run-binding-store.js";
 import { ApplicationExecutionEventIngressService } from "./application-execution-event-ingress-service.js";
 import {
   ApplicationRunBindingLifecycleHub,
@@ -37,7 +37,7 @@ export class ApplicationRunBindingTerminalTransitionService {
     occurredAt?: string;
     reason: string;
     errorMessage?: string | null;
-    /** Record D (autobyteus-732): the run was working when it ended, as its observer saw it before any stop interrupted it. */
+    /** The run was working when it ended, as its observer saw it before any stop interrupted it (record D). */
     endedWhileWorking?: boolean;
   }): Promise<ApplicationAgentBindingRecord | null> {
     const key = `${input.applicationId}\u0000${input.bindingId}`;
@@ -62,7 +62,7 @@ export class ApplicationRunBindingTerminalTransitionService {
     occurredAt?: string;
     reason: string;
     errorMessage?: string | null;
-    /** Record D (autobyteus-732): the run was working when it ended, as its observer saw it before any stop interrupted it. */
+    /** The run was working when it ended, as its observer saw it before any stop interrupted it (record D). */
     endedWhileWorking?: boolean;
   }): Promise<ApplicationAgentBindingRecord | null> {
     const current = await this.bindingStore.getBinding(input.applicationId, input.bindingId);
@@ -79,8 +79,12 @@ export class ApplicationRunBindingTerminalTransitionService {
       terminatedAt: occurredAt,
       lastErrorMessage: input.errorMessage ?? current.lastErrorMessage,
     };
-    // The run lookup keeps the binding's runs: they stay the app's runs after they end (SR-008).
-    await this.bindingStore.persistBinding(terminal, { endedWhileWorking: input.endedWhileWorking ?? false });
+    // Record D (SR-009), written once here: a binding FAILED at its end stays FAILED (an error, then any end); else a run
+    // working when it ended is STOPPED; else DONE. The run lookup keeps the binding's runs after they end (SR-008).
+    const endedAs: ApplicationRunBindingEndedAs = current.status === "FAILED"
+      ? "FAILED"
+      : input.endedWhileWorking ? "STOPPED" : "DONE";
+    await this.bindingStore.persistBinding(terminal, { endedAs });
 
     let journalFailure: unknown = null;
     try {

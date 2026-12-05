@@ -19,7 +19,7 @@ export type ApplicationAgentActivityRow = Readonly<{
 
 /**
  * Agent activity of one application (DS-006): its bindings, newest first, each with one status by one rule:
- * binding FAILED → FAILED; TERMINATED / ORPHANED → STOPPED when it ended while working (record D), else DONE;
+ * binding FAILED → FAILED; TERMINATED / ORPHANED → how it ended (record D: DONE, STOPPED or FAILED);
  * ATTACHED / TERMINATING → WORKING while the observer says its run works, else DONE.
  */
 export class ApplicationAgentActivityService {
@@ -35,7 +35,7 @@ export class ApplicationAgentActivityService {
     return rows.sort((left, right) => right.lastActivityAt.localeCompare(left.lastActivityAt));
   }
 
-  private async toRow({ binding, endedWhileWorking }: ApplicationRunBindingActivityRecord): Promise<ApplicationAgentActivityRow> {
+  private async toRow({ binding, endedAs }: ApplicationRunBindingActivityRecord): Promise<ApplicationAgentActivityRow> {
     const isAgent = binding.runtime.subject === "AGENT_RUN";
     const runId = binding.runtime.subject === "AGENT_RUN" ? binding.runtime.agentRunId : binding.runtime.teamRunId;
     const history = isAgent
@@ -48,7 +48,7 @@ export class ApplicationAgentActivityService {
       name: history?.name ?? (binding.executionResourceRef.source === "bundle"
         ? binding.executionResourceRef.localId : binding.executionResourceRef.definitionId),
       request: history?.request ?? "",
-      status: this.statusOf(binding.status, binding.bindingId, endedWhileWorking),
+      status: this.statusOf(binding.status, binding.bindingId, endedAs),
       lastActivityAt: history?.lastActivityAt ?? binding.updatedAt,
     });
   }
@@ -56,10 +56,10 @@ export class ApplicationAgentActivityService {
   private statusOf(
     status: ApplicationRunBindingActivityRecord["binding"]["status"],
     bindingId: string,
-    endedWhileWorking: boolean,
+    endedAs: ApplicationRunBindingActivityRecord["endedAs"],
   ): ApplicationAgentActivityStatus {
     if (status === "FAILED") return "FAILED";
-    if (status === "TERMINATED" || status === "ORPHANED") return endedWhileWorking ? "STOPPED" : "DONE";
+    if (status === "TERMINATED" || status === "ORPHANED") return endedAs;
     return this.dependencies.observer.isWorking(bindingId) ? "WORKING" : "DONE";
   }
 }

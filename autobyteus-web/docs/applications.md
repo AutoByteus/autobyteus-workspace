@@ -114,6 +114,13 @@ Ownership:
   chooses which page is shown. **A route alone never enters:** for `?view=app` without a kept page the host waits for the
   feed's first list, then attaches to a `RUNNING` app or replaces the route with the app's page, which offers Enter. When
   the shown page closes (Stop here or elsewhere) the host returns to `returnRoute`.
+- **Where kept pages live.** The kept pages live in the default layout's `<main>`, so they last only while that layout
+  stays mounted: from the first desktop page until the window closes or the node changes. Every desktop page therefore
+  renders in the default layout (SR-009). Only `pages/index.vue` (a first-load redirect) and `pages/mobile.vue` (the phone
+  runtime) use `layout: false`; `layouts/__tests__/pageLayouts.spec.ts` fails for any other page off the default layout.
+  A page that shows without the AutoByteus navigation declares `definePageMeta({ hostNavigation: false })`
+  (`types/pageMeta.d.ts`): the layout hides its left panel, drawer and strip, as Full screen does, and the host stays
+  mounted, hidden and inert. Settings is such a page, so going to Settings and back keeps an app's page and its state.
 - The bar (`ApplicationFullModeBar.vue`) names the app, shows its working agents, and offers Full screen and a menu:
   Agent activity, Configure, Reload page and Stop. Agent activity and Configure open in a side panel over the app (Esc
   closes it). **Full screen** (`appLayoutStore.hostShellPresentation = 'application_full_screen'`) hides the bar and the

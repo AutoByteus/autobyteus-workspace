@@ -151,16 +151,18 @@ describe("single-run stop of an application's run (autobyteus-732, SR-007)", () 
       listeners.get(runId)?.({ runtimeSubject: record.runtime.subject, runId, phase: "WORKING", occurredAt: AT });
       await vi.waitFor(() => expect(observer.isWorking(record.bindingId)).toBe(true));
     };
-    const endedWhileWorking = async (bindingId: string) =>
-      (await bindingStore.listBindingActivity(APP)).find((record) => record.binding.bindingId === bindingId)?.endedWhileWorking;
-    const emit = (runId: string, phase: "WORKING" | "WAITING") =>
-      listeners.get(runId)?.({ runtimeSubject: "AGENT_RUN", runId, phase, occurredAt: AT });
+    const endedAs = async (bindingId: string) =>
+      (await bindingStore.listBindingActivity(APP)).find((record) => record.binding.bindingId === bindingId)?.endedAs;
+    const emit = (runId: string, phase: "WORKING" | "WAITING" | "FAILED" | "TERMINATED") =>
+      listeners.get(runId)?.({
+        runtimeSubject: "AGENT_RUN", runId, phase, occurredAt: AT, ...(phase === "FAILED" ? { errorMessage: "model error" } : {}),
+      });
     return {
-      studioAgentRuns, studioTeamRuns, studioFallthrough, activity, bind, emit, bindingStore, endedWhileWorking, appScopeTerminate,
+      studioAgentRuns, studioTeamRuns, studioFallthrough, activity, bind, emit, bindingStore, endedAs, appScopeTerminate,
     };
   };
 
-  it("stops a working bound agent run through the studio GraphQL terminate: D=1, STOPPED, binding TERMINATED", async () => {
+  it("stops a working bound agent run through the studio GraphQL terminate: D=STOPPED, binding TERMINATED", async () => {
     const harness = await buildHarness();
     await harness.bind(binding("AGENT_RUN"), AGENT_RUN);
 
@@ -170,13 +172,13 @@ describe("single-run stop of an application's run (autobyteus-732, SR-007)", () 
     expect(result).toMatchObject({ success: true });
     expect(harness.appScopeTerminate).toHaveBeenCalledWith(AGENT_RUN);
     expect((await harness.bindingStore.getBinding(APP, "binding-agent"))?.status).toBe("TERMINATED");
-    expect(await harness.endedWhileWorking("binding-agent")).toBe(true);
+    expect(await harness.endedAs("binding-agent")).toBe("STOPPED");
     expect(await harness.activity.listActivity(APP)).toEqual([
       { runId: AGENT_RUN, runKind: "AGENT", name: "Researcher", request: "Find leads", status: "STOPPED", lastActivityAt: AT },
     ]);
   });
 
-  it("stops a working bound team run through the studio GraphQL terminate: D=1, STOPPED, binding TERMINATED", async () => {
+  it("stops a working bound team run through the studio GraphQL terminate: D=STOPPED, binding TERMINATED", async () => {
     const harness = await buildHarness();
     await harness.bind(binding("TEAM_RUN"), TEAM_RUN);
 
@@ -185,7 +187,7 @@ describe("single-run stop of an application's run (autobyteus-732, SR-007)", () 
 
     expect(result).toMatchObject({ success: true });
     expect((await harness.bindingStore.getBinding(APP, "binding-team"))?.status).toBe("TERMINATED");
-    expect(await harness.endedWhileWorking("binding-team")).toBe(true);
+    expect(await harness.endedAs("binding-team")).toBe("STOPPED");
     expect(await harness.activity.listActivity(APP)).toEqual([
       { runId: TEAM_RUN, runKind: "AGENT_TEAM", name: "Drafting Team", request: "Draft a brief", status: "STOPPED", lastActivityAt: AT },
     ]);
@@ -204,7 +206,7 @@ describe("single-run stop of an application's run (autobyteus-732, SR-007)", () 
     expect((await harness.activity.listActivity(APP))[0]?.status).toBe("WORKING");
   });
 
-  it("records D=0 and DONE for an app run stopped after it finished its turn", async () => {
+  it("records D=DONE for an app run stopped after it finished its turn", async () => {
     const harness = await buildHarness();
     await harness.bind(binding("AGENT_RUN"), AGENT_RUN);
     harness.emit(AGENT_RUN, "WAITING");
@@ -215,8 +217,40 @@ describe("single-run stop of an application's run (autobyteus-732, SR-007)", () 
 
     expect(result).toMatchObject({ success: true });
     expect((await harness.bindingStore.getBinding(APP, "binding-agent"))?.status).toBe("TERMINATED");
-    expect(await harness.endedWhileWorking("binding-agent")).toBe(false);
+    expect(await harness.endedAs("binding-agent")).toBe("DONE");
     expect((await harness.activity.listActivity(APP))[0]?.status).toBe("DONE");
+  });
+
+  it("records D=FAILED for a failed app run that is then stopped, though its observer still read it working", async () => {
+    const harness = await buildHarness();
+    await harness.bind(binding("AGENT_RUN"), AGENT_RUN);
+    harness.emit(AGENT_RUN, "FAILED");
+    await vi.waitFor(async () =>
+      expect((await harness.bindingStore.getBinding(APP, "binding-agent"))?.status).toBe("FAILED"));
+    expect((await harness.activity.listActivity(APP))[0]?.status).toBe("FAILED");
+
+    const result = await withStudioServices({ agentRunService: harness.studioAgentRuns }, () =>
+      new AgentRunResolver().terminateAgentRun(AGENT_RUN));
+
+    expect(result).toMatchObject({ success: true });
+    expect((await harness.bindingStore.getBinding(APP, "binding-agent"))?.status).toBe("TERMINATED");
+    expect(await harness.endedAs("binding-agent")).toBe("FAILED");
+    expect((await harness.activity.listActivity(APP))[0]?.status).toBe("FAILED");
+  });
+
+  it("records D=FAILED for a failed app run that ends by itself", async () => {
+    const harness = await buildHarness();
+    await harness.bind(binding("AGENT_RUN"), AGENT_RUN);
+    harness.emit(AGENT_RUN, "FAILED");
+    await vi.waitFor(async () =>
+      expect((await harness.bindingStore.getBinding(APP, "binding-agent"))?.status).toBe("FAILED"));
+
+    harness.emit(AGENT_RUN, "TERMINATED");
+
+    await vi.waitFor(async () =>
+      expect((await harness.bindingStore.getBinding(APP, "binding-agent"))?.status).toBe("TERMINATED"));
+    expect(await harness.endedAs("binding-agent")).toBe("FAILED");
+    expect((await harness.activity.listActivity(APP))[0]?.status).toBe("FAILED");
   });
 
   it("answers not found for a studio stop of an ended app run, agent or team, and the host ends nothing again (SR-008)", async () => {
@@ -244,6 +278,6 @@ describe("single-run stop of an application's run (autobyteus-732, SR-007)", () 
     expect(harness.studioFallthrough.getActiveRun).toHaveBeenCalledWith(AGENT_RUN);
     expect(harness.studioFallthrough.terminateTeamRun).toHaveBeenCalledWith(TEAM_RUN);
     expect(await harness.bindingStore.getBinding(APP, "binding-agent")).toEqual(ended);
-    expect(await harness.endedWhileWorking("binding-agent")).toBe(true);
+    expect(await harness.endedAs("binding-agent")).toBe("STOPPED");
   });
 });

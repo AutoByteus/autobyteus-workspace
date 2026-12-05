@@ -143,7 +143,9 @@ legacy-named launch-setup routes:
 
 The preview route is read-only. `PUT` validates and re-resolves current
 definitions before storing a sparse override. `DELETE` is the explicit reset
-operation. Application readiness is reported as `RUNNABLE`,
+operation. The `GET` view also names the application's own folder for its agents and teams
+(`defaultWorkspaceRootPath`, `<data>/applications/<folder name>/workspace`, record L of autobyteus-732): the agent and team
+editors show it as the Default folder whether or not a custom folder is saved. Application readiness is reported as `RUNNABLE`,
 `INVALID_PACKAGE`, or `HOST_REQUIREMENT_MISSING`; saved-override validity is
 reported separately so an invalid override cannot be confused with a missing
 package default.
@@ -208,7 +210,8 @@ longer removes its rows, so the run history can tell which installed application
 [Applications](./applications.md#running-stopping-and-the-runs-an-application-starts-autobyteus-732)). It is an index:
 `resumeApplication` rebuilds an app's rows from all its binding records in one transaction, then observes only the
 open bindings again. `applicationRunOf` answers `null` for an ended binding's runs. A binding's terminal transition also
-records whether its run was still working (`ended_while_working`, record D), which Agent activity reads.
+records, once, how the binding ended (`ended_as`, record D: `FAILED` when the binding was failed at its end, else
+`STOPPED` when its run was still working, else `DONE`), which Agent activity shows for an ended binding.
 
 The same global database holds the application folders (record A, `__autobyteus_application_folders`) and the user's
 stop marks (record C, `__autobyteus_user_stopped_applications`). While an app is marked stopped nothing starts its worker:

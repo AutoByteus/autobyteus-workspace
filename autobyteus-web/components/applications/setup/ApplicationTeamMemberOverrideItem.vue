@@ -104,11 +104,6 @@ const {
   useDefaultRuntimeFallback: false,
 })
 
-const hasOverride = computed(() => Boolean(
-  props.member.runtimeKind
-  || props.member.llmModelIdentifier
-  || Object.prototype.hasOwnProperty.call(props.member, 'llmConfig'),
-))
 const isUnresolvedInheritedModel = computed(() => (
   Boolean(props.member.runtimeKind)
   && !props.member.llmModelIdentifier

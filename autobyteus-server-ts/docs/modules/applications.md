@@ -281,9 +281,9 @@ These are authoring/sample roots, not current shipped built-ins. Future built-in
   re-entry; closes and drains affected application-tool calls; stops affected
   workers; stages the target bundle slice and matching application-tool delta;
   commits those validated in-memory assignments together; prepares each
-  current application's runtime folder
-  (`<data>/applications/<folder name>/runtime`, through
-  `ApplicationStorageLifecycleService.ensureRuntimeDirectoryPrepared`), as
+  current application's working folders
+  (`<data>/applications/<folder name>/runtime` and `…/workspace`, through
+  `ApplicationStorageLifecycleService.ensureWorkingDirectoriesPrepared`), as
   startup does, before launch readiness runs, so a readiness probe that starts
   a runtime in that folder (Codex) works for an application imported or
   reloaded while the server runs; and then reconciles, recovers, or quarantines
@@ -322,7 +322,8 @@ design's):
 | --- | --- | --- | --- |
 | A, folder name | `__autobyteus_application_folders` in `_global/db/orchestration.sqlite` | `ApplicationFolderStore` | where an app's folder is: `applications/<folder name>/` with `runtime/` and `workspace/`; see [Application Storage](./application_storage.md#storage-layout) |
 | C, stopped by the user | `__autobyteus_user_stopped_applications` in the same database | `ApplicationStopMarks`, written only by `ApplicationRunControlService` | Stop marks it, Enter clears it; it survives a restart |
-| D, ended while working | `ended_while_working` on `__autobyteus_run_bindings` (per-app `platform.sqlite`) | `ApplicationRunBindingStore`, set at a binding's terminal transition | Agent activity tells a run stopped mid-work (`STOPPED`) from one that finished (`DONE`) |
+| D, how a run ended | `ended_as` (`DONE`, `STOPPED` or `FAILED`; default `DONE`) on `__autobyteus_run_bindings` (per-app `platform.sqlite`) | `ApplicationRunBindingStore`, written once at a binding's terminal transition | `FAILED` when the binding was failed at its end; else `STOPPED` when its run was still working; else `DONE`. Agent activity shows it for an ended binding |
+| L, default folder | `defaultWorkspaceRootPath` in the launch configuration view (`GET …/execution-resource-configurations`) | `ApplicationLaunchConfigurationService`, from the app's storage layout | the app's own folder for its agents and teams (`<folder name>/workspace`), shown as the Default folder whether or not a custom folder is saved |
 
 What the node exposes:
 
@@ -331,7 +332,7 @@ What the node exposes:
   reads the state without starting anything.
 - **E Agent activity**: GraphQL `applicationAgentActivity(applicationId)` (`ApplicationAgentActivityService`): one row per
   binding, newest first, `{ runId, runKind AGENT|AGENT_TEAM, name, request, status, lastActivityAt }`. Status rule:
-  binding `FAILED` → `FAILED`; `TERMINATED`/`ORPHANED` → `STOPPED` when record D is set, else `DONE`;
+  binding `FAILED` → `FAILED`; `TERMINATED`/`ORPHANED` → its record D (`DONE`, `STOPPED` or `FAILED`);
   `ATTACHED`/`TERMINATING` → `WORKING` while the run observer says its run works, else `DONE`. A run whose history row is
   gone keeps its row, named by the app's resource.
 - **F Running applications**: WebSocket `/ws/applications/running` (`RunningApplicationsFeed`, owner windows only, not

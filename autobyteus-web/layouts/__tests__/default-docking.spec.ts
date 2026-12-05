@@ -10,7 +10,7 @@ import { useAppLayoutStore } from '~/stores/appLayoutStore'
 
 const router = vi.hoisted(() => ({ push: vi.fn() }))
 vi.mock('vue-router', () => ({
-  useRoute: () => ({ path: '/workspace', fullPath: '/workspace', query: {} }),
+  useRoute: () => ({ path: '/workspace', fullPath: '/workspace', query: {}, meta: {} }),
   useRouter: () => router,
 }))
 

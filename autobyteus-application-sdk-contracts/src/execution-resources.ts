@@ -255,4 +255,6 @@ export type ApplicationLaunchConfigurationView = {
   applicationId: string;
   slots: ApplicationLaunchSlotView[];
   readiness: ApplicationLaunchReadiness;
+  /** The application's own folder for its agents and teams (`<app folder>/workspace`): the "Default folder", whether or not a custom folder is saved. */
+  defaultWorkspaceRootPath: string;
 };

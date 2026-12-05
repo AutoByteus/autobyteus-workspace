@@ -47,7 +47,7 @@ const SLOT_VIEW = {
 const respond = (routes: { configuration: () => unknown; slots?: unknown[] }) => {
   fetchMock.mockImplementation(async (url: string, init?: RequestInit) => {
     const body = url.endsWith('/execution-resource-configurations')
-      ? { applicationId: 'app-1', slots: routes.slots ?? [], readiness: { status: 'RUNNABLE', issues: [] } }
+      ? { applicationId: 'app-1', slots: routes.slots ?? [], readiness: { status: 'RUNNABLE', issues: [] }, defaultWorkspaceRootPath: '/data/applications/app-1/workspace' }
       : url.endsWith('/available-execution-resources')
         ? []
         : url.endsWith('/configuration') && (init?.method ?? 'GET') in { GET: 1, PUT: 1 }

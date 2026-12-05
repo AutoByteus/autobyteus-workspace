@@ -141,12 +141,10 @@
 <script setup lang="ts">
 import { Icon } from '@iconify/vue'
 import { computed, ref, watch } from 'vue'
-import { agentRuntimeName } from '@autobyteus/agent-presentation-contracts'
 import type {
   ApplicationExecutionResourceRef,
   ApplicationExecutionResourceSummary,
   ApplicationLaunchSlotView,
-  ApplicationLaunchValueSource,
   ApplicationResolvedResourceLaunchBaseline,
 } from '@autobyteus/application-sdk-contracts'
 import ApplicationAgentLaunchProfileEditor from '~/components/applications/setup/ApplicationAgentLaunchProfileEditor.vue'
@@ -158,7 +156,6 @@ import {
   buildDraftFromView,
   buildResourceRefKey,
   describeResourceRef,
-  describeResourceSummary,
   isSameResourceRef,
   resourcesForSlot,
   resolveEffectiveResourceRef,
@@ -171,13 +168,12 @@ import {
 } from '~/utils/application/applicationLaunchProfile'
 import type { ApplicationSelectionPreviewState } from '~/composables/useApplicationLaunchSelectionPreviews'
 
-/** A leaf's runtime by its name; a baseline leaf without one (`runtimeKind: null`) shows nothing, like its model. */
-const runtimeLabel = (runtimeKind: string | null): string => (runtimeKind ? agentRuntimeName(runtimeKind) : '')
-
 const props = withDefaults(defineProps<{
   view: ApplicationLaunchSlotView
   draft: ApplicationSlotDraft
   availableResources: ApplicationExecutionResourceSummary[]
+  /** The app's own folder (record L), shown under "Default folder" whether or not a custom folder is saved. */
+  defaultFolder: string | null
   selectionPreviewState?: ApplicationSelectionPreviewState | null
   disabled?: boolean
 }>(), {
@@ -196,7 +192,6 @@ const slotResources = computed(() => resourcesForSlot(props.view.slot, props.ava
 // application-full-mode-exit-732: each choice once. The app's default is the "(default)" entry; the same resource is not
 // listed a second time, and a saved selection equal to the default shows as the default.
 const defaultRefKey = computed(() => (props.view.slot.defaultExecutionResourceRef ? buildResourceRefKey(props.view.slot.defaultExecutionResourceRef) : null))
-const choosableResources = computed(() => slotResources.value.filter((resource) => buildResourceRefKey(summaryToResourceRef(resource)) !== defaultRefKey.value))
 const displayedSelection = computed(() => (defaultRefKey.value && props.draft.selection === defaultRefKey.value ? MANIFEST_DEFAULT_SELECTION : props.draft.selection))
 const resourceNameForRef = (ref: ApplicationExecutionResourceRef): string => (
   props.availableResources.find((resource) => buildResourceRefKey(summaryToResourceRef(resource)) === buildResourceRefKey(ref))?.name
@@ -287,13 +282,6 @@ const selectionProjectionReady = computed(() => (
 ))
 const editorDisabled = computed(() => props.disabled || !selectionProjectionReady.value)
 const agentInheritedProfile = computed(() => selectedBaseline.value?.leaves[0] ?? null)
-/** The app's own folder for runs (REQ-012): the effective folder of any part of the slot not set to a custom folder. */
-const defaultFolder = computed<string | null>(() => {
-  const effective = props.view.effectiveConfiguration
-  if (!effective) return null
-  const profiles = [...effective.leaves, ...(effective.resourceKind === 'AGENT_TEAM' ? effective.teamScopes : [])]
-  return profiles.find((profile) => profile.provenance.workspaceRootPath === 'APPLICATION_RUNTIME')?.workspaceRootPath ?? null
-})
 const profileReadiness = ref<ApplicationSlotEditorReadiness>({
   isReady: false,
   blockingReason: null,
@@ -414,31 +402,5 @@ const updateSelection = (value: string) => {
 
 const describeResourceRefForView = (executionResourceRef: ApplicationExecutionResourceRef): string => (
   describeResourceRef(executionResourceRef, props.availableResources, $t)
-)
-
-const describeResourceSummaryForView = (resource: ApplicationExecutionResourceSummary): string => (
-  describeResourceSummary(resource, $t)
-)
-
-const formatProvenance = (source: ApplicationLaunchValueSource): string => (
-  source.kind === 'HOST_MEMBER_OVERRIDE'
-    ? `${source.kind}:${source.memberAddress}`
-    : source.kind === 'PACKAGE_TEAM_DEFAULT' || source.kind === 'SELECTED_RESOURCE_TEAM_DEFAULT'
-      ? `${source.kind}:${source.teamDefinitionId}`
-      : source.kind === 'PACKAGE_AGENT_DEFAULT' || source.kind === 'SELECTED_RESOURCE_AGENT_DEFAULT'
-        ? `${source.kind}:${source.agentDefinitionId}`
-        : source.kind
-)
-
-const formatOptionalProvenance = (source: ApplicationLaunchValueSource | null): string => (
-  source ? formatProvenance(source) : 'none'
-)
-
-const formatStaleMemberReason = (
-  reason: 'MISSING_FROM_TEAM' | 'AGENT_CHANGED',
-): string => (
-  reason === 'AGENT_CHANGED'
-    ? $t('applications.components.applications.ApplicationLaunchSetupPanel.staleMemberAgentChanged')
-    : $t('applications.components.applications.ApplicationLaunchSetupPanel.staleMemberMissing')
 )
 </script>

@@ -35,20 +35,12 @@ vi.mock('~/composables/useLocalization', () => ({
         'applications.components.applications.ApplicationLaunchSetupPanel.saveOrResetChangesBeforeEntry': 'Save or reset changes before entry',
         'applications.components.applications.ApplicationLaunchSetupPanel.bundleResource': 'Bundled',
         'applications.components.applications.ApplicationLaunchSetupPanel.sharedResource': 'Shared',
-        'applications.components.applications.ApplicationLaunchSetupPanel.notConfigured': 'Not configured',
-        'applications.components.applications.ApplicationLaunchSetupPanel.notSavedYet': 'Using manifest defaults only',
         'applications.components.applications.ApplicationLaunchSetupPanel.applicationIdMissing': 'Application id is required.',
         'applications.shared.agentTeam': 'Agent team',
         'applications.shared.singleAgent': 'Single agent',
       }
       if (key === 'applications.components.applications.ApplicationLaunchSetupPanel.useManifestDefault') {
         return `Use manifest default · ${params?.resource}`
-      }
-      if (key === 'applications.components.applications.ApplicationLaunchSetupPanel.usingManifestDefault') {
-        return `Using manifest default · ${params?.resource}`
-      }
-      if (key === 'applications.components.applications.ApplicationLaunchSetupPanel.lastUpdated') {
-        return `Saved ${params?.value}`
       }
       return translations[key] ?? key
     },
@@ -243,6 +235,7 @@ const packageView = {
     updatedAt: null,
   }],
   readiness: { status: 'RUNNABLE', issues: [] },
+  defaultWorkspaceRootPath: '/data/applications/brief-app/workspace',
 }
 
 const savedLaunchOverride = {
@@ -282,6 +275,7 @@ const savedView = {
     updatedAt: '2026-07-29T12:00:00.000Z',
   }],
   readiness: { status: 'RUNNABLE', issues: [] },
+  defaultWorkspaceRootPath: '/data/applications/brief-app/workspace',
 }
 
 const resources = [
@@ -402,9 +396,10 @@ describe('ApplicationLaunchSetupPanel', () => {
         llmModelIdentifier: { kind: 'SELECTED_RESOURCE_AGENT_DEFAULT', agentDefinitionId: agentRef.definitionId }, llmConfig: null } }
     const selectedResourceBaseline = { slotKey: agentSlot.slotKey, executionResourceRef: agentRef,
       resourceDefinitionId: agentRef.definitionId, resourceKind: 'AGENT', leaves: [leaf] }
+    // A custom folder is saved: the default folder still comes from the view (record L, SR-009).
     const effectiveConfiguration = { ...selectedResourceBaseline, leaves: [{ ...leaf,
-      workspaceRootPath: '/runtime/brief-app',
-      provenance: { ...leaf.provenance, workspaceRootPath: 'APPLICATION_RUNTIME' } }] }
+      workspaceRootPath: '/home/me/briefs',
+      provenance: { ...leaf.provenance, workspaceRootPath: 'HOST_OVERRIDE' } }] }
     const agentView = { applicationId: 'brief-app', slots: [{ slot: agentSlot,
       packageBaseline: null, selectedResourceBaseline,
       savedOverride: { slotKey: agentSlot.slotKey, executionResourceRef: agentRef,
@@ -412,7 +407,7 @@ describe('ApplicationLaunchSetupPanel', () => {
           llmConfig: { effort: 'high' } } },
       savedOverrideState: 'VALID', effectiveConfiguration,
       issues: [], canResetToPackageDefaults: true, updatedAt: '2026-09-25T00:00:00.000Z' }],
-      readiness: { status: 'RUNNABLE', issues: [] } }
+      readiness: { status: 'RUNNABLE', issues: [] }, defaultWorkspaceRootPath: '/data/applications/brief-app/workspace' }
     const agentResources = [{ source: 'shared', kind: 'AGENT', localId: null,
       definitionId: agentRef.definitionId, name: 'Saved Claude Agent', applicationId: null }]
     fetchMock.mockResolvedValueOnce(okJson(agentView)).mockResolvedValueOnce(okJson(agentResources))
@@ -429,6 +424,8 @@ describe('ApplicationLaunchSetupPanel', () => {
       .toBe('shared:AGENT:saved-claude-agent')
     expect(wrapper.getComponent({ name: 'ApplicationAgentLaunchProfileEditor' }).props('serverOriginDraft'))
       .toMatchObject({ llmModelIdentifier: 'default', llmConfig: { effort: 'high' } })
+    expect(wrapper.getComponent({ name: 'ApplicationAgentLaunchProfileEditor' }).props('defaultFolder'))
+      .toBe('/data/applications/brief-app/workspace')
     // autobyteus-732 (DEC-012): no status code and no launch-authority grid; a runtime is never shown by its kind.
     expect(wrapper.text()).not.toContain('VALID')
     expect(wrapper.find('[data-testid="application-launch-authority-summary"]').exists()).toBe(false)

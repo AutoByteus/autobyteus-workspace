@@ -138,29 +138,43 @@ describe("ApplicationRunBindingStore current-schema projection", () => {
       .rejects.toThrow("agentRunId must be a non-empty string");
   });
 
-  it("reads record D as false from a table made before the column, and adds the column when it writes D", async () => {
+  it("reads record D as DONE from a table made before the column, and adds the column when it writes D", async () => {
     await store.persistBinding(buildTeamBinding());
     const db = new DatabaseSync(databasePath);
     try {
-      db.exec(`ALTER TABLE __autobyteus_run_bindings DROP COLUMN ended_while_working`);
+      db.exec(`ALTER TABLE __autobyteus_run_bindings DROP COLUMN ended_as`);
     } finally {
       db.close();
     }
     const beforeRead = await fs.readFile(databasePath);
 
     await expect(store.listBindingActivity(APPLICATION_ID)).resolves.toEqual([
-      { binding: buildTeamBinding(), endedWhileWorking: false },
+      { binding: buildTeamBinding(), endedAs: "DONE" },
     ]);
     expect(await fs.readFile(databasePath)).toEqual(beforeRead);
 
     const terminated = { ...buildTeamBinding(), status: "TERMINATED" as const, terminatedAt: "2026-08-26T09:00:00.000Z" };
-    await store.persistBinding(terminated, { endedWhileWorking: true });
+    await store.persistBinding(terminated, { endedAs: "STOPPED" });
     await expect(store.listBindingActivity(APPLICATION_ID)).resolves.toEqual([
-      { binding: terminated, endedWhileWorking: true },
+      { binding: terminated, endedAs: "STOPPED" },
     ]);
 
     // A later write without D keeps it: only an ending writes record D.
     await store.persistBinding({ ...terminated, updatedAt: "2026-08-26T09:30:00.000Z" });
-    expect((await store.listBindingActivity(APPLICATION_ID))[0]?.endedWhileWorking).toBe(true);
+    expect((await store.listBindingActivity(APPLICATION_ID))[0]?.endedAs).toBe("STOPPED");
+  });
+
+  it("keeps record D to DONE, STOPPED or FAILED", async () => {
+    await store.persistBinding(buildTeamBinding());
+    const terminated = { ...buildTeamBinding(), status: "TERMINATED" as const, terminatedAt: "2026-08-26T09:00:00.000Z" };
+    await store.persistBinding(terminated, { endedAs: "FAILED" });
+    expect((await store.listBindingActivity(APPLICATION_ID))[0]?.endedAs).toBe("FAILED");
+
+    const db = new DatabaseSync(databasePath);
+    try {
+      expect(() => db.prepare(`UPDATE __autobyteus_run_bindings SET ended_as = 'WORKING'`).run()).toThrow(/CHECK/);
+    } finally {
+      db.close();
+    }
   });
 });

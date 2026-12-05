@@ -11,7 +11,7 @@ describe('default layout source', () => {
     expect(content).not.toContain('rounded-full bg-white')
   })
 
-  it('suppresses the outer shell while application Full screen presentation is active', () => {
+  it('suppresses the outer shell while application Full screen is active or the page asks for no navigation (Settings)', () => {
     const filePath = resolve(process.cwd(), 'layouts/default.vue')
     const content = readFileSync(filePath, 'utf-8')
 
@@ -22,12 +22,13 @@ describe('default layout source', () => {
     expect(content).toContain("route.path === '/workspace' || (route.path === '/chat' && typeof route.query.id === 'string' && route.query.id.length > 0)")
     expect(content).toContain('routeShowsToolShell.value && responsiveWorkspaceShellState.value.showRightStrip')
     expect(content).toContain('right: `${responsiveWorkspaceShellState.value.rightPanel.consumedWidth}px`')
-    expect(content).toContain('!isApplicationFullScreen.value && (isLeftDocked.value || showLeftDrawer.value)')
-    expect(content).toContain('() => !isApplicationFullScreen.value && showLeftDrawer.value')
-    expect(content).toContain('!isApplicationFullScreen.value\n    && !showLeftDrawer.value\n    && responsiveWorkspaceShellState.value.showLeftStrip')
+    expect(content).toContain("isApplicationFullScreen.value || route.meta.hostNavigation === false")
+    expect(content).toContain('!hidesNavigation.value && (isLeftDocked.value || showLeftDrawer.value)')
+    expect(content).toContain('() => !hidesNavigation.value && showLeftDrawer.value')
+    expect(content).toContain('!hidesNavigation.value\n    && !showLeftDrawer.value\n    && responsiveWorkspaceShellState.value.showLeftStrip')
     expect(content).toContain(':strip-activation="responsiveWorkspaceShellState.leftPanel.stripActivation!"')
     expect(content).toContain('@request-redock="redockLeftPanel"')
-    expect(content).toContain('() => !isApplicationFullScreen.value && isLeftDocked.value')
+    expect(content).toContain('() => !hidesNavigation.value && isLeftDocked.value')
     expect(content).toContain("isApplicationFullScreen.value ? 'bg-slate-950' : 'bg-blue-50'")
     expect(content).toContain('useResponsiveWorkspaceShell()')
     expect(content).toContain('provide(RESPONSIVE_WORKSPACE_SHELL_KEY, responsiveWorkspaceShellState)')

@@ -60,6 +60,7 @@
             :view="view"
             :draft="drafts[view.slot.slotKey]"
             :available-resources="availableResources"
+            :default-folder="defaultWorkspaceRootPath"
             :selection-preview-state="selectionPreviewBySlot[view.slot.slotKey] ?? null"
             :disabled="isSaving(view.slot.slotKey)"
             @update:selection="updateSelection(view.slot.slotKey, $event)"
@@ -151,8 +152,6 @@ import {
   MANIFEST_DEFAULT_SELECTION,
   buildDraftFromView,
   buildLaunchProfile,
-  describeCurrentSelection,
-  formatUpdatedAt,
   resolveSelectedResourceRef,
   type ApplicationSlotDraft,
   type ApplicationSlotEditorReadiness,
@@ -196,6 +195,8 @@ const loading = ref(false)
 const loadError = ref<string | null>(null)
 const configurationViews = ref<ApplicationLaunchSlotView[]>([])
 const launchReadiness = ref<ApplicationLaunchReadiness | null>(null)
+/** Record L (autobyteus-732, SR-009): the app's own folder, the "Default folder" of its agents and teams. */
+const defaultWorkspaceRootPath = ref<string | null>(null)
 const availableResources = ref<ApplicationExecutionResourceSummary[]>([])
 const drafts = ref<Record<string, ApplicationSlotDraft>>({})
 const slotReadinessByKey = ref<Record<string, ApplicationSlotEditorReadiness>>({})
@@ -275,6 +276,7 @@ const loadSetup = async (): Promise<void> => {
 
     configurationViews.value = launchView.slots
     launchReadiness.value = launchView.readiness
+    defaultWorkspaceRootPath.value = launchView.defaultWorkspaceRootPath
     availableResources.value = resources
     drafts.value = Object.fromEntries(
       launchView.slots.map((view) => [view.slot.slotKey, buildDraftFromView(view)]),
@@ -450,14 +452,6 @@ const resetDraft = (slotKey: string): void => {
 }
 
 const isSaving = (slotKey: string): boolean => savingSlotKeys.value.includes(slotKey)
-
-const describeCurrentSelectionForView = (view: ApplicationLaunchSlotView): string => (
-  describeCurrentSelection(view, availableResources.value, $t)
-)
-
-const formatUpdatedAtForView = (updatedAt: string | null): string => (
-  formatUpdatedAt(updatedAt, $t)
-)
 
 watch(() => props.applicationId, () => { void loadSetup() }, { immediate: true })
 
