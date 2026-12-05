@@ -2020,7 +2020,10 @@ describe("application framework architecture boundaries", () => {
     const checker = new ApplicationFrameworkBoundaryChecker(REPOSITORY_ROOT);
     const result = checker.checkCurrentTree();
     expect(result.violations.map(formatViolation)).toEqual([]);
-    expect(result.vueFiles).toHaveLength(13); // + ApplicationConfigurationSection and ApplicationConfigurationFieldInput (autobyteus-37)
+    // + ApplicationConfigurationSection and ApplicationConfigurationFieldInput (autobyteus-37); autobyteus-732: + the five
+    // fullMode components, ApplicationAgentActivityList, ApplicationIconTile, ApplicationOwnedRunNotice,
+    // ApplicationRunningChip, RunningApplicationRows; − ApplicationImmersiveControlPanel.
+    expect(result.vueFiles).toHaveLength(22);
     expect(result.templateProfiles).toEqual(["devkit-template:basic"]);
     expect([...result.constructionCounts.entries()].sort()).toEqual(
       CONSTRUCTION_OBLIGATIONS.map((obligation) => [obligation.symbol, 1] as const).sort(),
