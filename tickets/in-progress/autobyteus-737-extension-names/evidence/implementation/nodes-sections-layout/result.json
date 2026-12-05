@@ -1,0 +1,772 @@
+{
+  "startedAt": "2026-12-05T09:33:44.382Z",
+  "result": "Pass",
+  "cases": [
+    {
+      "name": "800-default-en-setup",
+      "width": 800,
+      "size": "default",
+      "locale": "en",
+      "mode": "setup",
+      "result": "Pass",
+      "problems": [],
+      "rootPx": 16,
+      "cardsRem": [
+        26.8,
+        26.8,
+        26.8,
+        26.8,
+        26.8,
+        26.8
+      ],
+      "sideways": false,
+      "squeezed": [],
+      "directions": {
+        "pn-split": [
+          "column"
+        ],
+        "lnf-split": [
+          "column"
+        ],
+        "pba-split": [
+          "column"
+        ],
+        "ncp-split": [
+          "column"
+        ],
+        "nl-split": [
+          "column"
+        ]
+      },
+      "addColumns": [
+        1
+      ],
+      "present": {
+        "setupLine": 1,
+        "requests": 1,
+        "foundPrivate": 0,
+        "foundLocal": 2,
+        "pairByAddress": 1,
+        "accessCode": 1,
+        "outgoing": 2
+      }
+    },
+    {
+      "name": "800-default-en-notReady",
+      "width": 800,
+      "size": "default",
+      "locale": "en",
+      "mode": "notReady",
+      "result": "Pass",
+      "problems": [],
+      "rootPx": 16,
+      "cardsRem": [
+        26.8,
+        26.8,
+        26.8,
+        26.8,
+        26.8,
+        26.8
+      ],
+      "sideways": false,
+      "squeezed": [],
+      "directions": {
+        "pn-split": [
+          "column"
+        ],
+        "lnf-split": [
+          "column"
+        ],
+        "pba-split": [
+          "column"
+        ],
+        "ncp-split": [
+          "column"
+        ],
+        "nl-split": [
+          "column"
+        ]
+      },
+      "addColumns": [
+        1
+      ],
+      "present": {
+        "setupLine": 1,
+        "requests": 1,
+        "foundPrivate": 0,
+        "foundLocal": 2,
+        "pairByAddress": 1,
+        "accessCode": 1,
+        "outgoing": 2
+      }
+    },
+    {
+      "name": "800-default-en-joined",
+      "width": 800,
+      "size": "default",
+      "locale": "en",
+      "mode": "joined",
+      "result": "Pass",
+      "problems": [],
+      "rootPx": 16,
+      "cardsRem": [
+        26.8,
+        26.8,
+        26.8,
+        26.8,
+        26.8,
+        26.8,
+        26.8
+      ],
+      "sideways": false,
+      "squeezed": [],
+      "directions": {
+        "pn-split": [
+          "column"
+        ],
+        "lnf-split": [
+          "column"
+        ],
+        "pba-split": [
+          "column"
+        ],
+        "ncp-split": [
+          "column"
+        ],
+        "nl-split": [
+          "column"
+        ]
+      },
+      "addColumns": [
+        1
+      ],
+      "present": {
+        "setupLine": 0,
+        "requests": 2,
+        "foundPrivate": 3,
+        "foundLocal": 2,
+        "pairByAddress": 1,
+        "accessCode": 1,
+        "outgoing": 2
+      }
+    },
+    {
+      "name": "800-default-zh-CN-setup",
+      "width": 800,
+      "size": "default",
+      "locale": "zh-CN",
+      "mode": "setup",
+      "result": "Pass",
+      "problems": [],
+      "rootPx": 16,
+      "cardsRem": [
+        26.8,
+        26.8,
+        26.8,
+        26.8,
+        26.8,
+        26.8
+      ],
+      "sideways": false,
+      "squeezed": [],
+      "directions": {
+        "pn-split": [
+          "column"
+        ],
+        "lnf-split": [
+          "column"
+        ],
+        "pba-split": [
+          "column"
+        ],
+        "ncp-split": [
+          "column"
+        ],
+        "nl-split": [
+          "column"
+        ]
+      },
+      "addColumns": [
+        1
+      ],
+      "present": {
+        "setupLine": 1,
+        "requests": 1,
+        "foundPrivate": 0,
+        "foundLocal": 2,
+        "pairByAddress": 1,
+        "accessCode": 1,
+        "outgoing": 2
+      }
+    },
+    {
+      "name": "800-default-zh-CN-notReady",
+      "width": 800,
+      "size": "default",
+      "locale": "zh-CN",
+      "mode": "notReady",
+      "result": "Pass",
+      "problems": [],
+      "rootPx": 16,
+      "cardsRem": [
+        26.8,
+        26.8,
+        26.8,
+        26.8,
+        26.8,
+        26.8
+      ],
+      "sideways": false,
+      "squeezed": [],
+      "directions": {
+        "pn-split": [
+          "column"
+        ],
+        "lnf-split": [
+          "column"
+        ],
+        "pba-split": [
+          "column"
+        ],
+        "ncp-split": [
+          "column"
+        ],
+        "nl-split": [
+          "column"
+        ]
+      },
+      "addColumns": [
+        1
+      ],
+      "present": {
+        "setupLine": 1,
+        "requests": 1,
+        "foundPrivate": 0,
+        "foundLocal": 2,
+        "pairByAddress": 1,
+        "accessCode": 1,
+        "outgoing": 2
+      }
+    },
+    {
+      "name": "800-default-zh-CN-joined",
+      "width": 800,
+      "size": "default",
+      "locale": "zh-CN",
+      "mode": "joined",
+      "result": "Pass",
+      "problems": [],
+      "rootPx": 16,
+      "cardsRem": [
+        26.8,
+        26.8,
+        26.8,
+        26.8,
+        26.8,
+        26.8,
+        26.8
+      ],
+      "sideways": false,
+      "squeezed": [],
+      "directions": {
+        "pn-split": [
+          "column"
+        ],
+        "lnf-split": [
+          "column"
+        ],
+        "pba-split": [
+          "column"
+        ],
+        "ncp-split": [
+          "column"
+        ],
+        "nl-split": [
+          "column"
+        ]
+      },
+      "addColumns": [
+        1
+      ],
+      "present": {
+        "setupLine": 0,
+        "requests": 2,
+        "foundPrivate": 3,
+        "foundLocal": 2,
+        "pairByAddress": 1,
+        "accessCode": 1,
+        "outgoing": 2
+      }
+    },
+    {
+      "name": "800-extra-large-en-setup",
+      "width": 800,
+      "size": "extra-large",
+      "locale": "en",
+      "mode": "setup",
+      "result": "Pass",
+      "problems": [],
+      "rootPx": 20,
+      "cardsRem": [
+        20.9,
+        20.9,
+        20.9,
+        20.9,
+        20.9,
+        20.9
+      ],
+      "sideways": false,
+      "squeezed": [],
+      "directions": {
+        "pn-split": [
+          "column"
+        ],
+        "lnf-split": [
+          "column"
+        ],
+        "pba-split": [
+          "column"
+        ],
+        "ncp-split": [
+          "column"
+        ],
+        "nl-split": [
+          "column"
+        ]
+      },
+      "addColumns": [
+        1
+      ],
+      "present": {
+        "setupLine": 1,
+        "requests": 1,
+        "foundPrivate": 0,
+        "foundLocal": 2,
+        "pairByAddress": 1,
+        "accessCode": 1,
+        "outgoing": 2
+      }
+    },
+    {
+      "name": "800-extra-large-en-notReady",
+      "width": 800,
+      "size": "extra-large",
+      "locale": "en",
+      "mode": "notReady",
+      "result": "Pass",
+      "problems": [],
+      "rootPx": 20,
+      "cardsRem": [
+        20.9,
+        20.9,
+        20.9,
+        20.9,
+        20.9,
+        20.9
+      ],
+      "sideways": false,
+      "squeezed": [],
+      "directions": {
+        "pn-split": [
+          "column"
+        ],
+        "lnf-split": [
+          "column"
+        ],
+        "pba-split": [
+          "column"
+        ],
+        "ncp-split": [
+          "column"
+        ],
+        "nl-split": [
+          "column"
+        ]
+      },
+      "addColumns": [
+        1
+      ],
+      "present": {
+        "setupLine": 1,
+        "requests": 1,
+        "foundPrivate": 0,
+        "foundLocal": 2,
+        "pairByAddress": 1,
+        "accessCode": 1,
+        "outgoing": 2
+      }
+    },
+    {
+      "name": "800-extra-large-en-joined",
+      "width": 800,
+      "size": "extra-large",
+      "locale": "en",
+      "mode": "joined",
+      "result": "Pass",
+      "problems": [],
+      "rootPx": 20,
+      "cardsRem": [
+        20.9,
+        20.9,
+        20.9,
+        20.9,
+        20.9,
+        20.9,
+        20.9
+      ],
+      "sideways": false,
+      "squeezed": [],
+      "directions": {
+        "pn-split": [
+          "column"
+        ],
+        "lnf-split": [
+          "column"
+        ],
+        "pba-split": [
+          "column"
+        ],
+        "ncp-split": [
+          "column"
+        ],
+        "nl-split": [
+          "column"
+        ]
+      },
+      "addColumns": [
+        1
+      ],
+      "present": {
+        "setupLine": 0,
+        "requests": 2,
+        "foundPrivate": 3,
+        "foundLocal": 2,
+        "pairByAddress": 1,
+        "accessCode": 1,
+        "outgoing": 2
+      }
+    },
+    {
+      "name": "800-extra-large-zh-CN-setup",
+      "width": 800,
+      "size": "extra-large",
+      "locale": "zh-CN",
+      "mode": "setup",
+      "result": "Pass",
+      "problems": [],
+      "rootPx": 20,
+      "cardsRem": [
+        20.9,
+        20.9,
+        20.9,
+        20.9,
+        20.9,
+        20.9
+      ],
+      "sideways": false,
+      "squeezed": [],
+      "directions": {
+        "pn-split": [
+          "column"
+        ],
+        "lnf-split": [
+          "column"
+        ],
+        "pba-split": [
+          "column"
+        ],
+        "ncp-split": [
+          "column"
+        ],
+        "nl-split": [
+          "column"
+        ]
+      },
+      "addColumns": [
+        1
+      ],
+      "present": {
+        "setupLine": 1,
+        "requests": 1,
+        "foundPrivate": 0,
+        "foundLocal": 2,
+        "pairByAddress": 1,
+        "accessCode": 1,
+        "outgoing": 2
+      }
+    },
+    {
+      "name": "800-extra-large-zh-CN-notReady",
+      "width": 800,
+      "size": "extra-large",
+      "locale": "zh-CN",
+      "mode": "notReady",
+      "result": "Pass",
+      "problems": [],
+      "rootPx": 20,
+      "cardsRem": [
+        20.9,
+        20.9,
+        20.9,
+        20.9,
+        20.9,
+        20.9
+      ],
+      "sideways": false,
+      "squeezed": [],
+      "directions": {
+        "pn-split": [
+          "column"
+        ],
+        "lnf-split": [
+          "column"
+        ],
+        "pba-split": [
+          "column"
+        ],
+        "ncp-split": [
+          "column"
+        ],
+        "nl-split": [
+          "column"
+        ]
+      },
+      "addColumns": [
+        1
+      ],
+      "present": {
+        "setupLine": 1,
+        "requests": 1,
+        "foundPrivate": 0,
+        "foundLocal": 2,
+        "pairByAddress": 1,
+        "accessCode": 1,
+        "outgoing": 2
+      }
+    },
+    {
+      "name": "800-extra-large-zh-CN-joined",
+      "width": 800,
+      "size": "extra-large",
+      "locale": "zh-CN",
+      "mode": "joined",
+      "result": "Pass",
+      "problems": [],
+      "rootPx": 20,
+      "cardsRem": [
+        20.9,
+        20.9,
+        20.9,
+        20.9,
+        20.9,
+        20.9,
+        20.9
+      ],
+      "sideways": false,
+      "squeezed": [],
+      "directions": {
+        "pn-split": [
+          "column"
+        ],
+        "lnf-split": [
+          "column"
+        ],
+        "pba-split": [
+          "column"
+        ],
+        "ncp-split": [
+          "column"
+        ],
+        "nl-split": [
+          "column"
+        ]
+      },
+      "addColumns": [
+        1
+      ],
+      "present": {
+        "setupLine": 0,
+        "requests": 2,
+        "foundPrivate": 3,
+        "foundLocal": 2,
+        "pairByAddress": 1,
+        "accessCode": 1,
+        "outgoing": 2
+      }
+    },
+    {
+      "name": "1440-default-en-setup",
+      "width": 1440,
+      "size": "default",
+      "locale": "en",
+      "mode": "setup",
+      "result": "Pass",
+      "problems": [],
+      "rootPx": 16,
+      "cardsRem": [
+        65.8,
+        65.8,
+        65.8,
+        65.8,
+        65.8,
+        65.8
+      ],
+      "sideways": false,
+      "squeezed": [
+        {
+          "text": "conference-room-mini-pc-second-floor at 192.168.2.31:29695",
+          "width": 420,
+          "card": 1053
+        }
+      ],
+      "directions": {
+        "pn-split": [
+          "row"
+        ],
+        "lnf-split": [
+          "row"
+        ],
+        "pba-split": [
+          "row"
+        ],
+        "ncp-split": [
+          "row"
+        ],
+        "nl-split": [
+          "row"
+        ]
+      },
+      "addColumns": [
+        4
+      ],
+      "present": {
+        "setupLine": 1,
+        "requests": 1,
+        "foundPrivate": 0,
+        "foundLocal": 2,
+        "pairByAddress": 1,
+        "accessCode": 1,
+        "outgoing": 2
+      }
+    },
+    {
+      "name": "1440-default-en-notReady",
+      "width": 1440,
+      "size": "default",
+      "locale": "en",
+      "mode": "notReady",
+      "result": "Pass",
+      "problems": [],
+      "rootPx": 16,
+      "cardsRem": [
+        65.8,
+        65.8,
+        65.8,
+        65.8,
+        65.8,
+        65.8
+      ],
+      "sideways": false,
+      "squeezed": [
+        {
+          "text": "conference-room-mini-pc-second-floor at 192.168.2.31:29695",
+          "width": 420,
+          "card": 1053
+        }
+      ],
+      "directions": {
+        "pn-split": [
+          "row"
+        ],
+        "lnf-split": [
+          "row"
+        ],
+        "pba-split": [
+          "row"
+        ],
+        "ncp-split": [
+          "row"
+        ],
+        "nl-split": [
+          "row"
+        ]
+      },
+      "addColumns": [
+        4
+      ],
+      "present": {
+        "setupLine": 1,
+        "requests": 1,
+        "foundPrivate": 0,
+        "foundLocal": 2,
+        "pairByAddress": 1,
+        "accessCode": 1,
+        "outgoing": 2
+      }
+    },
+    {
+      "name": "1440-default-en-joined",
+      "width": 1440,
+      "size": "default",
+      "locale": "en",
+      "mode": "joined",
+      "result": "Pass",
+      "problems": [],
+      "rootPx": 16,
+      "cardsRem": [
+        65.8,
+        65.8,
+        65.8,
+        65.8,
+        65.8,
+        65.8,
+        65.8
+      ],
+      "sideways": false,
+      "squeezed": [
+        {
+          "text": "Added by your account; this AutoByteus does not control it",
+          "width": 341,
+          "card": 1053
+        },
+        {
+          "text": "conference-room-mini-pc-second-floor at 192.168.2.31:29695",
+          "width": 420,
+          "card": 1053
+        }
+      ],
+      "directions": {
+        "pn-split": [
+          "row"
+        ],
+        "lnf-split": [
+          "row"
+        ],
+        "pba-split": [
+          "row"
+        ],
+        "ncp-split": [
+          "row"
+        ],
+        "nl-split": [
+          "row"
+        ]
+      },
+      "addColumns": [
+        4
+      ],
+      "present": {
+        "setupLine": 0,
+        "requests": 2,
+        "foundPrivate": 3,
+        "foundLocal": 2,
+        "pairByAddress": 1,
+        "accessCode": 1,
+        "outgoing": 2
+      }
+    }
+  ],
+  "failures": [],
+  "browserErrors": [],
+  "finishedAt": "2026-12-05T09:34:49.314Z"
+}

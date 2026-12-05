@@ -73,7 +73,7 @@ const MODES = {
   // Installed, not on the network yet: the extension's own (long) sentence beside Open Tailscale.
   notReady: () => {
     extensions.list = { catalog: 'ok', platform: 'darwin-arm64', extensions: [item('installed', 'Not on your Tailscale network yet. Sign in with Tailscale below.')] } as never
-    network.overview = { state: 'notJoined', message: 'Not on your private network yet. Sign in with Tailscale below, or use an auth key from the admin console.', machine: null, machines: [] }
+    network.overview = { state: 'notJoined', message: 'Not on your Tailscale network yet. Sign in with Tailscale below, or use an auth key from the admin console.', machine: null, machines: [] }
   },
   // Joined: the visibility switch, requests over the network, both Found lists, outgoing requests.
   joined: () => {
