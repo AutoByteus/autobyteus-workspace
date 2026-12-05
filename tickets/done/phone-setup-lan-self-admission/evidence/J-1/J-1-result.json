@@ -1,0 +1,28 @@
+{
+  "steps": [
+    {
+      "step": "attach",
+      "url": "file:///Users/normy/autobyteus-org/autobyteus-task-worktrees/phone-setup-lan-self-admission-20261205/autobyteus-web/electron-dist/mac-arm64/AutoByteus.app/Contents/Resources/app.asar/dist/renderer/index.html#/chat"
+    },
+    {
+      "step": "navigated",
+      "hash": "#/nodes?nodeTab=phoneSetup"
+    },
+    {
+      "step": "phone-access-state-before",
+      "value": "Off"
+    },
+    {
+      "step": "phone-access-enabled",
+      "value": "true"
+    },
+    {
+      "step": "selected-local-network-tab"
+    }
+  ],
+  "statusText": "This computer is on a Wi-Fi or LAN network.",
+  "buttonText": "Allow and show QR code",
+  "buttonDisabled": false,
+  "wifiQuestionVisible": true,
+  "screenshot": "tickets/in-progress/phone-setup-lan-self-admission/evidence/J-1/J-1-phone-setup-local-network.png"
+}

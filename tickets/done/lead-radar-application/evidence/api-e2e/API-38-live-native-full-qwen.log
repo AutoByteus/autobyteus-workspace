@@ -1,0 +1,61 @@
+# Round 2 live FULL native run: qwen/qwen3.6-35b-a3b, synthetic key, Tavily stand-in
+# Command: AUTOBYTEUS_SERVER_DIR=<ticket worktree>/autobyteus-server-ts LEAD_RADAR_RELEASE_FILE=<release> npx vite-node tests/e2e/live/live-full-run.ts http://127.0.0.1:18236 qwen/qwen3.6-35b-a3b cal.com 900 key
+# Commit under test: AutoByteus/autobyteus-lead-radar d84d105 release; AutoByteus 239c1ef6a8
+# Environment: Linux aarch64 container, Node v22.23.5; built autobyteus-server-ts (ticket branch head 239c1ef6a8, P-1 included), native runtime, real model on the LM Studio host (<lm-studio-host>:1234) through the logging proxy lm-proxy.mjs; own port and data folder, APP_ENV=test; synthetic Tavily key in the vault, Tavily reached through the worker-only redirect to the local stand-in (fictional corpus)
+# Date: 2026-12-04 (04:58-05:02Z). Case IDs: API-38 (AC-004 on the native path, AC-008 a, AC-013, AC-014, AC-016, AC-017)
+# Look for: 'done'; leads with quoteCheck verified; 5 drafts; 'authorizationIsKey:true'; 'synthetic key found in node output or responses: false'
+
+2026-12-04T04:58:18.929Z node up http://127.0.0.1:33591
+import {"data":{"importApplicationPackage":[{"packageId":"application-local:%2Ftmp%2Flead-radar-livefull-6gs8xI%2Frelease-extracted","applicationCount":1}]}}
+catalog models ["deepseek-ocr:lmstudio@127.0.0.1:18236","google/gemma-4-26b-a4b:lmstudio@127.0.0.1:18236","qwen/qwen3.6-35b-a3b:lmstudio@127.0.0.1:18236","text-embedding-nomic-embed-text-v1.5:lmstudio@127.0.0.1:18236"]
+chosen model qwen/qwen3.6-35b-a3b:lmstudio@127.0.0.1:18236
+put slot 200
+set key 200
+2026-12-04T04:58:21.110Z startSearch {"result":{"searchId":"84e602d7-67d0-4822-a3a5-b3a56394f862"}}
+2026-12-04T04:58:25.126Z running stage=reading_product kind=- leads=0 companies=0 drafts=0 tavilyCalls=0
+2026-12-04T04:58:41.161Z running stage=finding_posts kind=- leads=0 companies=0 drafts=0 tavilyCalls=0
+2026-12-04T04:58:49.174Z running stage=finding_posts kind=- leads=0 companies=0 drafts=0 tavilyCalls=6
+2026-12-04T04:59:17.228Z running stage=finding_posts kind=- leads=0 companies=0 drafts=0 tavilyCalls=12
+2026-12-04T04:59:45.295Z running stage=finding_posts kind=- leads=0 companies=0 drafts=0 tavilyCalls=16
+2026-12-04T05:01:13.668Z running stage=writing_drafts kind=- leads=8 companies=0 drafts=0 tavilyCalls=16
+2026-12-04T05:01:41.788Z done stage=writing_drafts kind=- leads=8 companies=0 drafts=5 tavilyCalls=16
+FINAL {
+ "status": "done",
+ "stage": "writing_drafts",
+ "failureKind": null,
+ "failureMessage": null,
+ "profile": {
+  "productName": "cal.com",
+  "summary": "Open-source scheduling infrastructure and developer APIs for booking meetings, with white-label and embeddable scheduling links.",
+  "problems": [
+   "Eliminating back-and-forth emails when scheduling meetings",
+   "Providing a white-label or embeddable booking solution for SaaS products",
+   "Offering calendar infrastructure APIs for developers to integrate scheduling into their apps",
+   "Giving teams a simple, affordable alternative to expensive scheduling tools"
+  ],
+  "idealCustomer": "SaaS startups, developer teams, and businesses that need embeddable or white-label scheduling without high costs",
+  "painPhrases": [
+   "how do I let people book time with me",
+   "open source scheduling tool",
+   "calendly alternative that's cheaper",
+   "embed a booking link in my app",
+   "scheduling API for my product",
+   "white label scheduling solution",
+   "calendar scheduling without the back and forth"
+  ]
+ },
+ "leads": 8,
+ "companies": 0,
+ "drafts": 5
+}
+lead {"score":9,"quoteCheck":"verified","url":"https://www.reddit.com/r/SaaS/comments/lr0001/anyone_found_a_scheduling_tool_that_does_not_double_book/","quote":"every week two clients end up booked into the same slot. I need a scheduling tool that che","draft":"Sounds like double-booking is eating into your agency's time—and your clients' trust. Have you looked at cal.com? It's an open-source schedu"}
+lead {"score":9,"quoteCheck":"verified","url":"https://www.reddit.com/r/startups/comments/lr0002/calendar_ping_pong_is_killing_my_sales_calls/","quote":"Eight emails to agree on one call. There has to be a better way than sending times back an","draft":"Eight emails for one call is brutal—you're not alone there. cal.com lets prospects pick a time directly from a simple link, and it syncs to "}
+lead {"score":9,"quoteCheck":"verified","url":"https://news.ycombinator.com/item?id=900001","quote":"Looking for an open source scheduling link we can host ourselves. Calendly is fine but the","draft":"Five-seat pricing can really add up. cal.com is open source and free to self-host, so you pay only for your own infrastructure. You get the "}
+lead {"score":8,"quoteCheck":"verified","url":"https://www.indiehackers.com/post/lr0003-how-do-you-handle-booking-for-coaching-calls/","quote":"I coach founders and book twelve calls a week by hand. Looking for a booking page that tak","draft":"Twelve calls a week by hand is a lot of manual work. cal.com lets you create a booking page that takes payment and syncs to Google Calendar,"}
+lead {"score":7,"quoteCheck":"verified","url":"https://x.com/someone/status/1700000000000000001","quote":"scheduling links that cannot see my real calendar are useless","draft":"Totally get it—scheduling links that don't see your real calendar are frustrating. cal.com connects to your actual calendar so it only shows"}
+lead {"score":3,"quoteCheck":"verified","url":"https://news.ycombinator.com/item?id=900002","quote":"A comparison of six scheduling tools by price, calendar support and self hosting.","draft":null}
+lead {"score":3,"quoteCheck":"verified","url":"https://www.indiehackers.com/post/lr0004-we-are-hiring-our-first-customer-success-lead","quote":"Northwind Studio is hiring its first customer success lead to own onboarding calls for new","draft":null}
+lead {"score":2,"quoteCheck":"verified","url":"https://medium.com/@someone/how-to-set-up-a-booking-page-5a5a5a","quote":"A tutorial on setting up a booking page, with screenshots and tips on time zones.","draft":null}
+tavily calls 16 [{"authorizationIsKey":true,"original":"https://api.tavily.com/search","query":"calendly alternative open source scheduling site:reddit.com","domains":["reddit.com","news.ycombinator.com","indiehackers.com","stackoverflow.com","x.com","twitter.com","linkedin.com","dev.to","medium.com"]},{"authorizationIsKey":true,"original":"https://api.tavily.com/search","query":"how to embed scheduling booking link in app site:reddit.com","domains":["reddit.com","news.ycombinator.com","indiehackers.com","stackoverflow.com","x.com","twitter.com","linkedin.com","dev.to","medium.com"]},{"authorizationIsKey":true,"original":"https://api.tavily.com/search","query":"open source scheduling tool calendar site:news.ycombinator.com","domains":["reddit.com","news.ycombinator.com","indiehackers.com","stackoverflow.com","x.com","twitter.com","linkedin.com","dev.to","medium.com"]},{"authorizationIsKey":true,"original":"https://api.tavily.com/search","query":"calendly alternative cheaper site:stackoverflow.com","domains":["reddit.com","news.ycombinator.com","indiehackers.com","stackoverflow.com","x.com","twitter.com","linkedin.com","dev.to","medium.com"]},{"authorizationIsKey":true,"original":"https://api.tavil
+synthetic key found in node output or responses: false
+cleaned

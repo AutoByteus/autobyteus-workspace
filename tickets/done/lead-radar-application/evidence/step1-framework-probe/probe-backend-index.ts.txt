@@ -1,0 +1,79 @@
+// STEP-1 PROBE ONLY (temporary; replaced by the real backend in step 2).
+import { appendFileSync, mkdirSync, readFileSync, existsSync } from "node:fs";
+import { randomUUID } from "node:crypto";
+import { defineApplication } from "@autobyteus/application-backend-sdk";
+import { buildEffectiveAgentRunLaunch } from "@autobyteus/application-backend-sdk";
+import type { ApplicationAgentToolHandler } from "@autobyteus/application-sdk-contracts";
+
+const LOG_DIR = "/tmp/lr-probe";
+const LOG = `${LOG_DIR}/events.jsonl`;
+const log = (kind: string, data: unknown): void => {
+  mkdirSync(LOG_DIR, { recursive: true });
+  appendFileSync(LOG, JSON.stringify({ at: new Date().toISOString(), kind, data }) + "\n");
+};
+const text = (t: string) => ({ content: [{ type: "text" as const, text: t }] });
+
+const tool = (name: string): ApplicationAgentToolHandler => async (args, context) => {
+  const binding = await context.agentExecution.get(context.caller.bindingId);
+  log(`tool:${name}`, {
+    callerBindingId: context.caller.bindingId,
+    resolvedLaunchRequestId: binding?.launchRequestId ?? null,
+    argKeys: Object.keys(args),
+    args,
+  });
+  return text(`probe accepted ${name}`);
+};
+
+export default defineApplication({
+  definitionContractVersion: "7",
+  agentToolHandlers: {
+    submit_profile: tool("submit_profile"),
+    submit_leads: tool("submit_leads"),
+    submit_drafts: tool("submit_drafts"),
+    report_search_failure: tool("report_search_failure"),
+  },
+  queries: {
+    probeLog: () => (existsSync(LOG) ? readFileSync(LOG, "utf8") : ""),
+  },
+  commands: {
+    startSearch: async (input, context) => {
+      const { target } = input as { target: string };
+      const searchId = randomUUID();
+      log("start:begin", { searchId, target });
+      const slot = await context.agentResources.requireRunnable("leadFinder");
+      log("start:requireRunnable", { resourceKind: slot.resourceKind, ref: slot.executionResourceRef, leaves: slot.leaves });
+      const binding = await context.agentExecution.startAgent({
+        launchRequestId: searchId,
+        executionResourceRef: slot.executionResourceRef,
+        launch: buildEffectiveAgentRunLaunch({ configuration: slot }),
+        initialInput: { text: target },
+      });
+      log("start:startAgent", { bindingId: binding.bindingId, launchRequestId: binding.launchRequestId, status: binding.status, subject: binding.runtime.subject });
+      const bindingId = binding.bindingId;
+      const sub = await context.agentExecution.subscribeEventStream(
+        { bindingId, memberAddress: null },
+        {
+          onEvent: async (event) => {
+            log("stream:event", { type: event.event.type, sequence: event.sequence });
+            if (event.event.type === "TURN_COMPLETED") {
+              const result = await context.agentExecution.terminate(bindingId);
+              log("terminate:after-turn-completed", { status: result?.status ?? null, terminatedAt: result?.terminatedAt ?? null });
+              const after = await context.agentExecution.get(bindingId);
+              log("terminate:get-after", { status: after?.status ?? null });
+            }
+          },
+          onError: (error) => log("stream:onError", error),
+          onClosed: (close) => log("stream:onClosed", close),
+        },
+      );
+      log("start:subscribed", { subscriptionId: sub.subscriptionId });
+      return { searchId, bindingId };
+    },
+  },
+  eventHandlers: {
+    runStarted: (e) => log("run-event:runStarted", { launchRequestId: e.event.binding.launchRequestId, status: e.event.binding.status }),
+    runTerminated: (e) => log("run-event:runTerminated", { launchRequestId: e.event.binding.launchRequestId, status: e.event.binding.status }),
+    runFailed: (e) => log("run-event:runFailed", { launchRequestId: e.event.binding.launchRequestId, err: e.event.binding.lastErrorMessage }),
+    runOrphaned: (e) => log("run-event:runOrphaned", { launchRequestId: e.event.binding.launchRequestId }),
+  },
+});

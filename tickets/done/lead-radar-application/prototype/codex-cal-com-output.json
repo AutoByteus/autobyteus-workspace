@@ -1,0 +1,128 @@
+{
+  "submit_profile": {
+    "productName": "Cal.com",
+    "summary": "Cal.com is a scheduling platform that lets people book meetings and appointments against connected calendars, with team routing, reminders, and booking automation ([product overview](https://cal.com/)).",
+    "problems": [
+      "Repeated emails and messages to find a mutually available meeting time.",
+      "Accidental double bookings across work and personal calendars.",
+      "Manual appointment confirmations, reminders, cancellations, and rescheduling.",
+      "Coordinating team availability and distributing bookings among staff.",
+      "Managing booking availability across time zones."
+    ],
+    "idealCustomer": "Consultants, coaches, service businesses, and sales or recruiting teams that regularly schedule external appointments and want clients or candidates to book available times themselves.",
+    "painPhrases": [
+      "I'm spending too much time texting clients to arrange appointments.",
+      "Two clients picked the same time and now I'm double booked.",
+      "I keep forgetting to send appointment reminders.",
+      "I need clients to book straight into my calendar.",
+      "Finding a time across everyone's calendars is driving me nuts."
+    ]
+  },
+  "submit_leads": {
+    "leads": [
+      {
+        "url": "https://www.reddit.com/r/businessemail/comments/1uimdk0/is_an_inbuilt_email_calendar_enough_for_managing/",
+        "platform": "Reddit",
+        "title": "Is an inbuilt email calendar enough for managing client appointments and site visits?",
+        "author": "No-Piano-7538",
+        "postedAt": "2026-06-29",
+        "quote": "Last week I booked 2 clients into the same slot without realizing it and only found out when both showed up.",
+        "score": 10,
+        "reason": "A residential salesperson lost a prospect after double booking and explicitly asks about letting clients book available slots."
+      },
+      {
+        "url": "https://www.reddit.com/r/MassageTherapists/comments/1xowsnc/first_winter_with_2_rooms_and_the_no_shows_are/",
+        "platform": "Reddit",
+        "title": "first winter with 2 rooms and the no shows are eating my week",
+        "author": "flavia-f",
+        "postedAt": "2026-11-05",
+        "quote": "now i forget half of hers and last week we had 4 no shows, 3 on her side",
+        "score": 10,
+        "reason": "A growing massage practice reports missed manual reminders and unpaid appointment gaps, then asks for a better reminder workflow."
+      },
+      {
+        "url": "https://www.reddit.com/r/therapists/comments/1vg7ruk/tell_me_your_systems_for_scheduling/",
+        "platform": "Reddit",
+        "title": "Tell me your systems for scheduling!!!",
+        "author": "freshtrees00",
+        "postedAt": "2026-08-05",
+        "quote": "spending way too much time emailing and texting with clients about scheduling the next session.",
+        "score": 9,
+        "reason": "A private practitioner explicitly wants to reduce scheduling messages through self-booking, although their existing EHR offers that feature."
+      },
+      {
+        "url": "https://www.reddit.com/r/smallbusiness/comments/1xri1wa/online_booking/",
+        "platform": "Reddit",
+        "title": "Online Booking",
+        "author": "BarciPlumbing",
+        "postedAt": "2026-11-09",
+        "quote": "get away from handwriting the schedule out and adding it to a shared calendar.",
+        "score": 9,
+        "reason": "A plumbing business asks for online booking to replace paper scheduling and duplicate calendar entry."
+      },
+      {
+        "url": "https://www.reddit.com/r/AiAutomations/comments/1s5ikoz/need_to_autobook_client_meetings/",
+        "platform": "Reddit",
+        "title": "Need to Auto-Book Client Meetings",
+        "author": "bmgoldman",
+        "postedAt": "2026-03-27",
+        "quote": "Every quarter I sit down to review which clients are coming up on 6 months since their last meeting",
+        "score": 8,
+        "reason": "An executive assistant needs constrained recurring client bookings; Cal.com's booking API could help, but proactive due-date automation requires additional work."
+      },
+      {
+        "url": "https://www.reddit.com/r/smallbusiness/comments/1xou3bi/appointment_software/",
+        "platform": "Reddit",
+        "title": "Appointment software",
+        "author": "Able-Leopard-3643",
+        "quote": "I need something where they can pick a time slot, pay, and have it be booked immediately.",
+        "score": 7,
+        "reason": "A mobile dog-gym founder needs self-booking and payments, but prepaid packages, vaccination uploads, and travel logistics extend beyond the verified fit."
+      },
+      {
+        "url": "https://www.reddit.com/r/AdminAssistant/comments/1wfxv92/keeping_up_with_multiple_calendars_is_driving_me/",
+        "platform": "Reddit",
+        "title": "Keeping up with multiple calendars is driving me nuts",
+        "author": "JobPrior7825",
+        "postedAt": "2026-09-14",
+        "quote": "i feel like im always checking 3 different places just to make sure nothing got missed lol.",
+        "score": 7,
+        "reason": "An assistant describes firsthand calendar fragmentation; connected-calendar conflict checking helps booking, though they may primarily need a unified calendar view."
+      },
+      {
+        "url": "https://www.reddit.com/r/ExecutiveAssistants/comments/1r2qpjk/how_do_you_handle_scheduling_across_multiple/",
+        "platform": "Reddit",
+        "title": "How do you handle scheduling across multiple timezones?",
+        "author": "Stryzo-Battle",
+        "postedAt": "2026-02-12",
+        "quote": "Are you doing manual time zone conversions, using Google Calendar's secondary timezone feature, or something else entirely?",
+        "score": 6,
+        "reason": "A remote worker asks for a practical cross-time-zone scheduling system, but does not explicitly request booking software."
+      }
+    ]
+  },
+  "submit_drafts": {
+    "drafts": [
+      {
+        "leadUrl": "https://www.reddit.com/r/businessemail/comments/1uimdk0/is_an_inbuilt_email_calendar_enough_for_managing/",
+        "text": "Having both clients arrive makes this worth fixing immediately. Connect every calendar that holds commitments, mark those events busy, and test that a booked slot disappears from your booking page. Add travel buffers between viewings. disclosure: I work on Cal.com, which checks connected calendars for conflicts. Phone bookings still need to go into that same calendar."
+      },
+      {
+        "leadUrl": "https://www.reddit.com/r/MassageTherapists/comments/1xowsnc/first_winter_with_2_rooms_and_the_no_shows_are/",
+        "text": "Forgetting your colleague's reminders sounds like the first thing to automate. Start with one reminder 24–48 hours ahead, including an easy cancellation or rescheduling option. Track missed appointments for a few weeks before adding another message. disclosure: I work on Cal.com, which supports automated reminders. Treat confirmation tracking as a separate requirement to test before choosing a system."
+      },
+      {
+        "leadUrl": "https://www.reddit.com/r/therapists/comments/1vg7ruk/tell_me_your_systems_for_scheduling/",
+        "text": "The emailing and texting sounds like the part to tackle first. Pilot self-scheduling with a few willing clients, keep standing appointments, and offer help booking before each session ends. disclosure: I work on Cal.com; calendar-connected booking links can handle the scheduling piece, though your existing EHR may be the easiest starting point. Measure admin time and missed bookings during the transition."
+      },
+      {
+        "leadUrl": "https://www.reddit.com/r/smallbusiness/comments/1xri1wa/online_booking/",
+        "text": "The handwriting followed by calendar entry creates two chances for mistakes. Start with one predictable service, a fixed duration, and a travel buffer. Put phone bookings straight into the connected calendar too. disclosure: I work on Cal.com, which supports booking pages and calendar conflict checks. If you later need dispatch, job tracking, and invoicing together, evaluate a field-service system."
+      },
+      {
+        "leadUrl": "https://www.reddit.com/r/AiAutomations/comments/1s5ikoz/need_to_autobook_client_meetings/",
+        "text": "Your every-other-week rule and three-meeting daily cap need explicit enforcement, with a separate job tracking each client's next due date. Start with a dry run that proposes slots for review. disclosure: I work on Cal.com; its API could handle bookings, but you'd still need the due-date automation and checks that rescheduling respects every rule."
+      }
+    ]
+  }
+}

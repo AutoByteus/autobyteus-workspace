@@ -1,0 +1,2 @@
+187:Application setup is required: lead-radar: application tool 'read_page' collides with a platform/static Agent Tools MCP adapter
+(devkit 'autobyteus-app start' on app head 5af8891 against a built autobyteus-server-ts; the node refused the application at start. Fixed by renaming the tool to read_web_page in 3e992aa.)

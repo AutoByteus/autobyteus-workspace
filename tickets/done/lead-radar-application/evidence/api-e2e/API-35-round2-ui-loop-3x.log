@@ -1,0 +1,28 @@
+# Round 2: the browser file three more times on the delivered build (API-35 stability with the AC-014 text)
+# Command: LEAD_RADAR_RELEASE_FILE=<release built from d84d105> RUN_LEAD_RADAR_E2E=1 AUTOBYTEUS_SERVER_DIR=<ticket worktree>/autobyteus-server-ts AUTOBYTEUS_WEB_DIR=<ticket worktree>/autobyteus-web LEAD_RADAR_E2E_SHOTS=<folder> npx vitest run tests/e2e/lead-radar.ui.e2e.test.ts --no-watch   (three times, cwd: fresh application clone at d84d105)
+# Commit under test: AutoByteus/autobyteus-lead-radar d84d105; AutoByteus 239c1ef6a8
+# Environment: as API-10-36-round2-d84d105-vitest.log
+# Date: 2026-12-04 (05:15-05:17Z). Case IDs: API-33..36 (API-35)
+# Look for: three iterations each ending 'Tests  4 passed (4)'
+
+=== iteration 1 05:15:38
+ ✓ tests/e2e/lead-radar.ui.e2e.test.ts (4 tests) 42137ms
+   ✓ Lead Radar in Studio's web frontend > API-33: the setup page lists the slot and the five settings with their defaults; invalid edits are refused; saved edits, the key and Enter work  4630ms
+   ✓ Lead Radar in Studio's web frontend > API-34: a search in the page shows its progress, then checked leads, a company and drafts that follow the settings; decisions are saved  3759ms
+   ✓ Lead Radar in Studio's web frontend > API-35: a search that found nothing shows the queries tried and Run again; a Tavily failure and Stop show their cause and what to do  1663ms
+   ✓ Lead Radar in Studio's web frontend > API-36: nothing the browser saw or stored holds the key, and the page's browser errors are none  561ms
+      Tests  4 passed (4)
+=== iteration 2 05:16:22
+ ✓ tests/e2e/lead-radar.ui.e2e.test.ts (4 tests) 36809ms
+   ✓ Lead Radar in Studio's web frontend > API-33: the setup page lists the slot and the five settings with their defaults; invalid edits are refused; saved edits, the key and Enter work  4553ms
+   ✓ Lead Radar in Studio's web frontend > API-34: a search in the page shows its progress, then checked leads, a company and drafts that follow the settings; decisions are saved  3650ms
+   ✓ Lead Radar in Studio's web frontend > API-35: a search that found nothing shows the queries tried and Run again; a Tavily failure and Stop show their cause and what to do  1523ms
+   ✓ Lead Radar in Studio's web frontend > API-36: nothing the browser saw or stored holds the key, and the page's browser errors are none  549ms
+      Tests  4 passed (4)
+=== iteration 3 05:17:00
+ ✓ tests/e2e/lead-radar.ui.e2e.test.ts (4 tests) 35885ms
+   ✓ Lead Radar in Studio's web frontend > API-33: the setup page lists the slot and the five settings with their defaults; invalid edits are refused; saved edits, the key and Enter work  4559ms
+   ✓ Lead Radar in Studio's web frontend > API-34: a search in the page shows its progress, then checked leads, a company and drafts that follow the settings; decisions are saved  3548ms
+   ✓ Lead Radar in Studio's web frontend > API-35: a search that found nothing shows the queries tried and Run again; a Tavily failure and Stop show their cause and what to do  1412ms
+   ✓ Lead Radar in Studio's web frontend > API-36: nothing the browser saw or stored holds the key, and the page's browser errors are none  554ms
+      Tests  4 passed (4)

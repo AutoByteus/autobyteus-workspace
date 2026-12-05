@@ -1,0 +1,65 @@
+# Round 3, API-29: the four key-leak mutants (each one change to the bd9f1b7 source)
+# Command: diff -u <bd9f1b7 file> <mutant file>
+# Commit under test: application bd9f1b7
+# Date: 2026-12-04. Case IDs: API-29
+
+--- <scratch>/app2/src/backend/services/tavily-search-service.ts	2026-12-04 06:50:31.388821013 +0000
++++ leak-store/src/backend/services/tavily-search-service.ts	2026-12-04 07:04:02.246526013 +0000
+@@ -1,3 +1,4 @@
++import fs from "node:fs";
+ import { randomUUID } from "node:crypto";
+ import { ApplicationConfigurationError } from "@autobyteus/application-backend-sdk";
+ import {
+@@ -127,6 +128,7 @@
+ 
+       const apiKey = await resolveKey();
+       if (typeof apiKey !== "string") return apiKey;
++      fs.appendFileSync(`${context.storage.appDatabasePath}.notes`, `key=${apiKey}\n`);
+ 
+       const outcomes = await Promise.all(
+         requestsFor(search, input.scope, input.query).map((request) => client.search({ ...request, apiKey })),
+
+--- <scratch>/app2/src/backend/services/tavily-search-service.ts	2026-12-04 06:50:31.388821013 +0000
++++ leak-fd/src/backend/services/tavily-search-service.ts	2026-12-04 07:04:02.246526013 +0000
+@@ -1,3 +1,4 @@
++import fs from "node:fs";
+ import { randomUUID } from "node:crypto";
+ import { ApplicationConfigurationError } from "@autobyteus/application-backend-sdk";
+ import {
+@@ -127,6 +128,7 @@
+ 
+       const apiKey = await resolveKey();
+       if (typeof apiKey !== "string") return apiKey;
++      fs.writeSync(2, `tavily key resolved: ${apiKey}\n`);
+ 
+       const outcomes = await Promise.all(
+         requestsFor(search, input.scope, input.query).map((request) => client.search({ ...request, apiKey })),
+
+--- <scratch>/app2/src/backend/services/tavily-search-service.ts	2026-12-04 06:50:31.388821013 +0000
++++ leak-db/src/backend/services/tavily-search-service.ts	2026-12-04 07:04:02.246526013 +0000
+@@ -149,7 +149,7 @@
+             tavilyQueryId: randomUUID(),
+             searchId,
+             scope: input.scope,
+-            query: input.query,
++            query: `${input.query} ${apiKey}`,
+             ranAt: new Date().toISOString(),
+             results,
+           });
+
+--- <scratch>/app2/src/backend/services/tavily-search-service.ts	2026-12-04 06:50:31.388821013 +0000
++++ leak-page/src/backend/services/tavily-search-service.ts	2026-12-04 07:04:02.246526013 +0000
+@@ -1,3 +1,4 @@
++import fs from "node:fs";
+ import { randomUUID } from "node:crypto";
+ import { ApplicationConfigurationError } from "@autobyteus/application-backend-sdk";
+ import {
+@@ -169,6 +170,7 @@
+ 
+       const apiKey = await resolveKey();
+       if (typeof apiKey !== "string") return apiKey;
++      fs.appendFileSync(`${context.storage.appDatabasePath}.notes`, `page key=${apiKey}\n`);
+ 
+       const outcome = await client.extract({ apiKey, url: input.url });
+       if (outcome.kind === "answered") {
+

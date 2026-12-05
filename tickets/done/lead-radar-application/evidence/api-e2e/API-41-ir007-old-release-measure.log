@@ -1,0 +1,49 @@
+# API-41 control: the release built from 2775fb2 (before IR-007) measured the same way, no search
+# Command: cd <scratch>/app2 && RELEASE=<scratch>/fresh4/repo/release/lead-radar-1.0.0.tar.gz SHOTS=<scratch>/beta10/shots-ir007-old SKIP_SEARCH=1 EXPECT_OVERLAP=1 npx vite-node ../beta10/addendum-beta10.ts cal.com 900
+# Commit under test: app repo head 2775fb2c51a6ed6c4f607a5c02b3c2b711ed389d (release sha256 e974c182...092e)
+# Environment: own node on the released v1.5.15-beta.10 linux-arm64 server package, APP_ENV=test data folder under /tmp; the ticket worktree's autobyteus-web (1.5.15-beta.10, nuxt dev) in headless Chromium with the owner credential; local Tavily stand-in; Codex login linked read-only; the same as ENV-10 with the release file of 4346d7c
+# Date: 2026-12-04. Case IDs: API-41
+# Look for: MEASURE open-1440 overlapAreaPx 723 (the pill under the button), 1024: 723, 560: 838.75, 390: 261.625; the check '(old release) the pill overlaps ... so the measurement can detect the defect' is ok
+
+09:46:55 CHECK ok   release file matches its checksum e974c182a516a7cf674d5377ff8cf227246835bf407be36ebf8d74940814092e
+09:46:59 node up http://127.0.0.1:45169 server package {"version":"1.5.15-beta.10","dir":"<scratch>/beta10/server"}
+09:46:59 CHECK ok   the beta.10 node answers GET /rest/health 200
+09:46:59 CHECK ok   Lead Radar is not installed before 
+09:47:14 web up http://127.0.0.1:39471
+09:47:29 Applications section test ids: ["applications-manager","applications-off-note","applications-off-link"] text: Back to Workspace Profile API Keys Agent Runtimes Model Routing Token Statistics Display Language Local Tools MCP Servers Applications Agent Packages Server Settings Extensions Updates APPLICATIONS Install applications Applications add ready-made tools to a node. AutoByteus offers only applications from a list it has signed, and checks each one before it is installed. Applications is off on this n
+09:47:29 shot API-40-00-applications-section.png
+09:47:29 CHECK ok   a fresh node has Applications off (the section says so and links to Server Settings) Applications is off on this node, so there is nothing to install yet. Turn it on in Server Settings.
+09:47:29 shot API-40-00b-server-settings-applications-off.png
+09:47:30 CHECK ok   the Applications switch is on Enabled
+09:47:30 shot API-40-00c-server-settings-applications-on.png
+09:47:32 shot API-40-01-install-it-yourself.png
+09:47:32 CHECK ok   Install it yourself offers From a folder and From a file 
+09:47:32 CHECK ok   the warning names the file and says AutoByteus has not checked it AutoByteus has not checked this application lead-radar-1.0.0.tar.gz is not from the list of applications. An application runs on this node and can use its data. Install it only if you trust the person who sent it. Cancel Install
+09:47:32 shot API-40-02-warning.png
+09:47:35 CHECK ok   the install is reported as done Lead Radar is installed.
+09:47:35 shot API-40-03-installed.png
+09:47:35 CHECK ok   one row, installed from a file 1 row(s): lead-radar File From lead-radar-1.0.0.tar.gz Remove
+09:47:35 CHECK ok   the node lists Lead Radar {"id":"bundle-app__6170706c69636174696f6e2d66696c653a6c6561642d7261646172__6c6561642d7261646172","localApplicationId":"lead-radar","name":"Lead Radar"}
+09:47:35 CHECK ok   the application files are under the node's data folder (an installed copy) ["<node workdir>/node-data/application-packages/file/lead-radar/applications/lead-radar/application.json"]
+09:47:35 CHECK ok   every file of the release's applications/ folder is in the node's installed copy with the same bytes 10 files, entry.mjs 5c31718607fe8d153c9f0db6e485323052b762cc81a9ec35676a1de8f7754794
+09:47:38 shot API-40-04-setup-page.png
+09:47:38 CHECK ok   the setup page shows the five settings in order ["disclosureName","draftTone","platforms","maxLeads","tavilyApiKey"]
+09:47:38 CHECK ok   the Tavily key reads Not set Not set
+09:47:38 CHECK ok   the Tavily key field says it is required Tavily API key Required Not set Lead Radar reads the product and finds posts and companies through Tavily. Get a free key at tavily.com (1,000 credits a month, about 40 searches). The key stays in AutoByteus's vault. Set secret Tavily API key is not set.
+09:47:38 CHECK ok   Enter application is off without the key 
+09:47:38 CHECK ok   the page names the missing key [" Set secret Tavily API key is not set."," Save settings Cancel changes Check the setup before opening the app Tavily API key is not set."]
+09:47:38 shot API-40-05-enter-blocked.png
+09:47:38 CHECK ok   one password input while the key is typed 
+09:47:38 CHECK ok   the key shows as Set 
+09:47:38 CHECK ok   Enter application opens once the key is set 
+09:47:38 CHECK ok   the page does not hold the key after saving 
+09:47:38 shot API-40-06-key-set.png
+09:47:39 shot API-40-07-application-open.png
+09:47:40 MEASURE {"label":"open-1440","viewport":"1440x1100","trigger":{"x":1368,"y":24,"w":48,"h":48},"pill":{"x":1099,"y":15,"w":317,"h":24},"topbar":{"x":0,"y":0,"w":1440,"h":55},"frame":{"x":0,"y":0,"w":1440,"h":1100},"overlapAreaPx":723,"pillText":"Runs on your own runtime · nothing is posted"}
+09:47:40 CHECK ok   (old release) the pill overlaps the configure button at 1440 px, so the measurement can detect the defect {"trigger":{"x":1368,"y":24,"w":48,"h":48},"pill":{"x":1099,"y":15,"w":317,"h":24}}
+09:47:41 MEASURE {"label":"open-1024","viewport":"1024x800","trigger":{"x":952,"y":24,"w":48,"h":48},"pill":{"x":683,"y":15,"w":317,"h":24},"topbar":{"x":0,"y":0,"w":1024,"h":55},"frame":{"x":0,"y":0,"w":1024,"h":800},"overlapAreaPx":723,"pillText":"Runs on your own runtime · nothing is posted"}
+09:47:43 MEASURE {"label":"open-560","viewport":"560x900","trigger":{"x":492,"y":20,"w":48,"h":48},"pill":{"x":219,"y":15,"w":317,"h":24},"topbar":{"x":0,"y":0,"w":560,"h":55},"frame":{"x":0,"y":0,"w":560,"h":900},"overlapAreaPx":838.75,"pillText":"Runs on your own runtime · nothing is posted"}
+09:47:44 MEASURE {"label":"open-390","viewport":"390x844","trigger":{"x":322,"y":20,"w":48,"h":48},"pill":{"x":24,"y":54,"w":317,"h":24},"topbar":{"x":0,"y":0,"w":390,"h":91},"frame":{"x":0,"y":0,"w":390,"h":844},"overlapAreaPx":261.625,"pillText":"Runs on your own runtime · nothing is posted"}
+09:47:45 header measured, search skipped as asked
+09:47:50 cleaned workdir removed
+09:47:50 RESULT 22/22 checks ok 

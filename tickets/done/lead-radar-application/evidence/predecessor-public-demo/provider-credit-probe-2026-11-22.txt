@@ -1,0 +1,4 @@
+# GET https://api.tavily.com/usage (2026-11-22, key from lead-radar/.env, key value not shown)
+{"key":{"usage":916,"limit":null,"search_usage":904,"crawl_usage":0,"extract_usage":12,"map_usage":0,"research_usage":0},"account":{"current_plan":"Researcher","plan_usage":916,"plan_limit":1000,"search_usage":904,"crawl_usage":0,"extract_usage":12,"map_usage":0,"research_usage":0,"paygo_usage":0,"paygo_limit":null}}
+# GET https://api.tokenfactory.nebius.com/v1/models HTTP status:
+200

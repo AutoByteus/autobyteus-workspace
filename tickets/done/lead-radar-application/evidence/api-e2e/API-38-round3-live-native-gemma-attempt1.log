@@ -1,0 +1,62 @@
+# Round 3: live FULL run, native runtime, google/gemma-4-26b-a4b, attempt 1 (ended incomplete)
+# Command: AUTOBYTEUS_SERVER_DIR=<server> LEAD_RADAR_RELEASE_FILE=<release> npx vite-node tests/e2e/live/live-full-run.ts <lm-studio-host-through-proxy> google/gemma-4-26b-a4b cal.com <maxWaitSeconds> stub
+# Commit under test: app bd9f1b7 release + 66b3b37 script
+# Environment: ENV-9: AutoByteus server built from 239c1ef6a8; app release from bd9f1b7 (script from 66b3b37); native runtime, real model on LM Studio host <lm-studio-host>:1234 through the logging proxy; Tavily = local stand-in (search and extract), synthetic key; throwaway node on its own port and data folder
+# Date: 2026-12-04 07:11 UTC. Case IDs: API-38
+# Look for: failureKind incomplete with 5 leads saved and 0 drafts: the model sent submit_drafts without the tool name twice, then answered in plain text
+
+2026-12-04T07:11:28.338Z node up http://127.0.0.1:40425 runtime=native tavily=stub
+import {"data":{"importApplicationPackage":[{"packageId":"application-local:%2Ftmp%2Flead-radar-livefull-VWPZdR%2Frelease-extracted","applicationCount":1}]}}
+catalog models ["deepseek-ocr:lmstudio@127.0.0.1:19003","google/gemma-4-26b-a4b:lmstudio@127.0.0.1:19003","qwen/qwen3.6-35b-a3b:lmstudio@127.0.0.1:19003","text-embedding-nomic-embed-text-v1.5:lmstudio@127.0.0.1:19003"]
+chosen model google/gemma-4-26b-a4b:lmstudio@127.0.0.1:19003
+put slot 200
+set key 200
+2026-12-04T07:11:30.092Z startSearch 200 {"result":{"searchId":"d584f357-458b-4e7e-ba24-f6813b2a97c3"}}
+2026-12-04T07:11:34.108Z running stage=reading_product kind=- leads=0 companies=0 drafts=0 tavilyCalls=0
+2026-12-04T07:12:38.314Z running stage=reading_product kind=- leads=0 companies=0 drafts=0 tavilyCalls=1
+2026-12-04T07:12:42.323Z running stage=reading_product kind=- leads=0 companies=0 drafts=0 tavilyCalls=2
+2026-12-04T07:12:50.342Z running stage=reading_product kind=- leads=0 companies=0 drafts=0 tavilyCalls=3
+2026-12-04T07:12:58.361Z running stage=finding_posts kind=- leads=0 companies=0 drafts=0 tavilyCalls=3
+2026-12-04T07:19:19.346Z running stage=finding_posts kind=- leads=0 companies=0 drafts=0 tavilyCalls=5
+2026-12-04T07:19:43.399Z running stage=writing_drafts kind=- leads=5 companies=0 drafts=0 tavilyCalls=5
+2026-12-04T07:20:27.571Z failed stage=writing_drafts kind=incomplete leads=5 companies=0 drafts=0 tavilyCalls=5
+FINAL {
+ "status": "failed",
+ "stage": "writing_drafts",
+ "failureKind": "incomplete",
+ "failureMessage": "The agent finished without delivering results.",
+ "profile": {
+  "productName": "Cal.com",
+  "summary": "An open-source scheduling infrastructure that allows people to book time without the back-and-forth.",
+  "problems": [
+   "Eliminates scheduling friction; prevents double booking; provides a professional booking link; allows for easy calendar synchronization."
+  ],
+  "idealCustomer": "Individuals, small teams, startups, and coaches who need a reliable way to manage appointments without manual back-and-forth.",
+  "painPhrases": [
+   "no more calendar ping pong",
+   "stop double booking my clients",
+   "how do I handle booking for coaching calls?",
+   "looking for a tool to manage my calendar without the back and forth"
+  ],
+  "website": "https://cal.com"
+ },
+ "queriesRun": [
+  "anyone found a scheduling tool that does not double book?",
+  "calendar ping pong is killing my sales calls",
+  "self-hosted scheduling for a small team?",
+  "how do you handle booking for coaching calls?",
+  "scheduling links that cannot see my real calendar are useless"
+ ],
+ "leads": 5,
+ "companies": 0,
+ "drafts": 0
+}
+lead {"score":9,"kind":"asking","quoteCheck":"verified","platform":"reddit.com","url":"https://www.reddit.com/r/SaaS/comments/lr0001/anyone_found_a_scheduling_tool_that_does_not_double_book/","quote":"We run a small agency and every week two clients end up booked into the same slot. I need ","draft":null}
+lead {"score":9,"kind":"complaining","quoteCheck":"verified","platform":"reddit.com","url":"https://www.reddit.com/r/startups/comments/lr0002/calendar_ping_pong_is_killing_my_sales_calls/","quote":"Eight emails to agree on one call. There has to be a better way than sending times back an","draft":null}
+lead {"score":7,"kind":"discussing","quoteCheck":"verified","platform":"news.ycombinator.com","url":"https://news.ycombinator.com/item?id=900001","quote":"Looking for an open source scheduling link we can host ourselves. Calendly is fine but the","draft":null}
+lead {"score":7,"kind":"discussing","quoteCheck":"verified","platform":"indiehackers.com","url":"https://www.indiehackers.com/post/lr0003-how-do-you-handle-booking-for-coaching-calls","quote":"I coach founders and book twelve calls a week by hand. Looking for a booking page that tak","draft":null}
+lead {"score":6,"kind":"complaining","quoteCheck":"verified","platform":"x.com","url":"https://x.com/someone/status/1700000000000000001","quote":"scheduling links that cannot see my real calendar are useless","draft":null}
+tavily calls 5 [{"path":"/search","authorizationIsKey":true,"original":"https://api.tavily.com/search","query":"cal.com","depth":"basic","max":8},{"path":"/extract","authorizationIsKey":true,"original":"https://api.tavily.com/extract","query":["https://cal.com"],"depth":"basic"},{"path":"/search","authorizationIsKey":true,"original":"https://api.tavily.com/search","query":"cal.com","depth":"basic","max":5,"domains":["cal.com"]},{"path":"/search","authorizationIsKey":true,"original":"https://api.tavily.com/search","query":"anyone found a scheduling tool that does not double book?","depth":"advanced","max":8,"domains":["reddit.com","news.ycombinator.com","indiehackers.com","stackoverflow.com","quora.com","x.com","twitter.com"]},{"path":"/search","authorizationIsKey":true,"original":"https://api.tavily.com/search","query":"anyone found a scheduling tool that does not double book?","depth":"advanced","max":4,"domains":["linkedin.com","dev.to","medium.com"]}]
+the key found in node output or responses: false
+cleaned
+exit 0

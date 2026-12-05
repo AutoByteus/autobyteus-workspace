@@ -1,0 +1,20 @@
+# Round 3: live FULL run, native runtime, google/gemma-4-26b-a4b, attempt 2 (still running at the script's 900 s limit)
+# Command: AUTOBYTEUS_SERVER_DIR=<server> LEAD_RADAR_RELEASE_FILE=<release> npx vite-node tests/e2e/live/live-full-run.ts <lm-studio-host-through-proxy> google/gemma-4-26b-a4b cal.com <maxWaitSeconds, about 900> stub
+# Commit under test: app bd9f1b7 release + 66b3b37 script
+# Environment: ENV-9: AutoByteus server built from 239c1ef6a8; app release from bd9f1b7 (script from 66b3b37); native runtime, real model on LM Studio host <lm-studio-host>:1234 through the logging proxy; Tavily = local stand-in (search and extract), synthetic key; throwaway node on its own port and data folder
+# Date: 2026-12-04 07:20 UTC. Case IDs: API-38
+# Look for: 'TIMED OUT while still running' with 0 Tavily calls: the model asked search_tools about 150 times (see the exchange file)
+
+2026-12-04T07:20:52.909Z node up http://127.0.0.1:34087 runtime=native tavily=stub
+import {"data":{"importApplicationPackage":[{"packageId":"application-local:%2Ftmp%2Flead-radar-livefull-6Tt89p%2Frelease-extracted","applicationCount":1}]}}
+catalog models ["deepseek-ocr:lmstudio@127.0.0.1:19004","google/gemma-4-26b-a4b:lmstudio@127.0.0.1:19004","qwen/qwen3.6-35b-a3b:lmstudio@127.0.0.1:19004","text-embedding-nomic-embed-text-v1.5:lmstudio@127.0.0.1:19004"]
+chosen model google/gemma-4-26b-a4b:lmstudio@127.0.0.1:19004
+put slot 200
+set key 200
+2026-12-04T07:20:55.231Z startSearch 200 {"result":{"searchId":"6f141266-ddce-41c4-8080-0b8d6d112d0d"}}
+2026-12-04T07:20:59.242Z running stage=reading_product kind=- leads=0 companies=0 drafts=0 tavilyCalls=0
+2026-12-04T07:35:58.791Z TIMED OUT while still running
+tavily calls 0 []
+the key found in node output or responses: false
+cleaned
+exit 0

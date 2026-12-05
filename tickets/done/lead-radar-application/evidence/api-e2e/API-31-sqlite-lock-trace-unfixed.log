@@ -1,0 +1,46 @@
+# API-31 SQLite lock trace (unfixed build)
+# Command: SQLITE_TRACE_FILE=... LEAD_RADAR_E2E_PRELOAD=probes/sqlite-trace.mjs (a debug preload that reports every SQLite error containing 'locked' or 'busy' with the process, SQL and stack) + the API-31 command above
+# Commit under test: AutoByteus/autobyteus-lead-radar 7f07190 (release file built from it); AutoByteus server build of branch codex/lead-radar-application head 642a5a9ffc
+# Environment: Linux aarch64 container, Node v22.23.5, node:sqlite; built autobyteus-server-ts started per case with APP_ENV=test, own data folder in /tmp; scripted model + Tavily stand-in; synthetic key only
+# Date: 2026-12-03 ~17:2xZ. Case ID: API-31 SQLite lock trace (unfixed build)
+
+2026-12-03T17:24:25.214Z 59921:application-worker-entry.js exec file=undefined sql=COMMIT
+Error: database is locked
+    at DatabaseSync.<computed> [as exec] (file:///root/.autobyteus-e2e/a36/probes/sqlite-trace.mjs:15:31)
+    at withTransaction (file:///tmp/lead-radar-e2e-6mK6uW/release-extracted/applications/lead-radar/backend/dist/entry.mjs:73:8)
+    at file:///tmp/lead-radar-e2e-6mK6uW/release-extracted/applications/lead-radar/backend/dist/entry.mjs:507:17
+    at withAppDatabase (file:///tmp/lead-radar-e2e-6mK6uW/release-extracted/applications/lead-radar/backend/dist/entry.mjs:64:12)
+    at Object.submitProfile (file:///tmp/lead-radar-e2e-6mK6uW/release-extracted/applications/lead-radar/backend/dist/entry.mjs:505:23)
+    at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+    at async submitProfile (file:///tmp/lead-radar-e2e-6mK6uW/release-extracted/applications/lead-radar/backend/dist/entry.mjs:872:3)
+    at async ApplicationBackendHost.invokeAgentTool (file:///home/autobyteus/workspace/.codex/worktrees/lead-radar-application/autobyteus-server-ts/dist/application-engine/worker/application-backend-host.js:131:24)
+    at async Interface.<anonymous> (file:///home/autobyteus/workspace/.codex/worktrees/lead-radar-application/autobyteus-server-ts/dist/application-engine/worker/application-worker-entry.js:91:42)
+
+2026-12-03T17:24:25.240Z 59921:application-worker-entry.js run file=undefined sql=UPDATE searches SET status = 'failed', failure_kind = ?, failure_message = ?, finished_at = ?
+          WHERE search_id 
+Error: database is locked
+    at StatementSync.<computed> [as run] (file:///root/.autobyteus-e2e/a36/probes/sqlite-trace.mjs:24:27)
+    at Object.fail (file:///tmp/lead-radar-e2e-6mK6uW/release-extracted/applications/lead-radar/backend/dist/entry.mjs:289:7)
+    at file:///tmp/lead-radar-e2e-6mK6uW/release-extracted/applications/lead-radar/backend/dist/entry.mjs:399:42
+    at withAppDatabase (file:///tmp/lead-radar-e2e-6mK6uW/release-extracted/applications/lead-radar/backend/dist/entry.mjs:64:12)
+    at failRunning (file:///tmp/lead-radar-e2e-6mK6uW/release-extracted/applications/lead-radar/backend/dist/entry.mjs:397:21)
+    at Object.reportAgentFailure (file:///tmp/lead-radar-e2e-6mK6uW/release-extracted/applications/lead-radar/backend/dist/entry.mjs:429:56)
+    at Object.reportFailure (file:///tmp/lead-radar-e2e-6mK6uW/release-extracted/applications/lead-radar/backend/dist/entry.mjs:619:67)
+    at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+    at async reportSearchFailure (file:///tmp/lead-radar-e2e-6mK6uW/release-extracted/applications/lead-radar/backend/dist/entry.mjs:633:3)
+    at async ApplicationBackendHost.invokeAgentTool (file:///home/autobyteus/workspace/.codex/worktrees/lead-radar-application/autobyteus-server-ts/dist/application-engine/worker/application-backend-host.js:131:24)
+
+2026-12-03T17:24:25.265Z 59921:application-worker-entry.js run file=undefined sql=UPDATE searches SET status = 'failed', failure_kind = ?, failure_message = ?, finished_at = ?
+          WHERE search_id 
+Error: database is locked
+    at StatementSync.<computed> [as run] (file:///root/.autobyteus-e2e/a36/probes/sqlite-trace.mjs:24:27)
+    at Object.fail (file:///tmp/lead-radar-e2e-6mK6uW/release-extracted/applications/lead-radar/backend/dist/entry.mjs:289:7)
+    at file:///tmp/lead-radar-e2e-6mK6uW/release-extracted/applications/lead-radar/backend/dist/entry.mjs:399:42
+    at withAppDatabase (file:///tmp/lead-radar-e2e-6mK6uW/release-extracted/applications/lead-radar/backend/dist/entry.mjs:64:12)
+    at failRunning (file:///tmp/lead-radar-e2e-6mK6uW/release-extracted/applications/lead-radar/backend/dist/entry.mjs:397:21)
+    at Object.onStreamSignal (file:///tmp/lead-radar-e2e-6mK6uW/release-extracted/applications/lead-radar/backend/dist/entry.mjs:447:26)
+    at forward (file:///tmp/lead-radar-e2e-6mK6uW/release-extracted/applications/lead-radar/backend/dist/entry.mjs:349:22)
+    at Object.onEvent (file:///tmp/lead-radar-e2e-6mK6uW/release-extracted/applications/lead-radar/backend/dist/entry.mjs:359:54)
+    at ApplicationAgentStreamObserverRegistry.drain (file:///home/autobyteus/workspace/.codex/worktrees/lead-radar-application/autobyteus-server-ts/dist/application-engine/worker/application-agent-stream-observer-registry.js:73:49)
+    at file:///home/autobyteus/workspace/.codex/worktrees/lead-radar-application/autobyteus-server-ts/dist/application-engine/worker/application-agent-stream-observer-registry.js:66:42
+

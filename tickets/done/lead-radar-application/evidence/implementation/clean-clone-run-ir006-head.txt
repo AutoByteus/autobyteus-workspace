@@ -1,0 +1,26 @@
+# clean clone at bd9f1b7 2026-12-04T06:30:43Z
+
+Run `npm audit` for details.
+## typecheck
+
+> @autobyteus/lead-radar@1.0.0 typecheck
+> tsc -p tsconfig.json --noEmit && tsc -p tsconfig.frontend.json --noEmit
+
+## test
+ Test Files  10 passed | 2 skipped (12)
+      Tests  181 passed | 19 skipped (200)
+## build
+
+Generated importable package at /tmp/lr-clean-ir006b/dist/importable-package
+Generated application root at /tmp/lr-clean-ir006b/dist/importable-package/applications/lead-radar
+## validate
+
+Package is valid: /tmp/lr-clean-ir006b/dist/importable-package
+## package:release
+> node scripts/package-release.mjs
+
+lead-radar-1.0.0.tar.gz
+sha256 14c71105b49047388b11261319f8fe93c30e5b6235d3f6ddf31067d302388194
+lead-radar-1.0.0.tar.gz: OK
+## secret gate
+No secret-like value in 92 files.

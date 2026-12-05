@@ -1,0 +1,5 @@
+# Header pill against a stand-in for Studio's floating configure button (48x48 px, 24 px from the top and right edge), app head 4346d7c, devkit standalone host, own headless Chromium (playwright-core), 2026-12-04
+before (head 49ace5c, from API-40-addendum-beta10-07-application-open.png): the pill ended at about x=1416 and the button started at x=1368, so they overlapped at 1440 px.
+after, 1440 px: pill x 1035..1352, y 15..39; button x 1368..1416, y 24..72; overlap: false
+after, 390 px:  pill x 24..302, y 54..94 (text wraps to two lines); button x 318..366, y 24..72; overlap: false
+Not Studio itself: the button is a stand-in at the geometry the API-40 screenshot shows. API/E2E re-shoots the real screens.

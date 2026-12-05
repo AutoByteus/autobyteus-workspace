@@ -1,0 +1,36 @@
+# API-29 leak-message: whole real-node file on a build with one key leak
+# Command: LEAD_RADAR_RELEASE_FILE=<leak-message release> RUN_LEAD_RADAR_E2E=1 AUTOBYTEUS_SERVER_DIR=<ticket worktree>/autobyteus-server-ts npx vitest run tests/e2e/lead-radar.e2e.test.ts --no-watch (cwd: application clone)
+# Commit under test: AutoByteus/autobyteus-lead-radar 7f07190 plus the fixed-build line (busy timeout) plus ONE leak (see the diff file API-29-leak-mutants.diff); AutoByteus server build of branch codex/lead-radar-application head 642a5a9ffc
+# Environment: Linux aarch64 container, Node v22.23.5; built autobyteus-server-ts per case, APP_ENV=test, own temp data folder; scripted model + Tavily stand-in; synthetic key only (random per run, never printed)
+# Date: 2026-12-03 (18:1x-18:3xZ). Case ID: API-29 (mutation check of the byte search API-13)
+# Look for: the one failing case is API-13 (or, for the two masked mutants, 15 of 15 pass and the worker log shows <redacted-secret>)
+
+
+ RUN  v3.2.7 /root/.autobyteus-e2e/a36/app
+
+(node:34025) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+stdout | tests/e2e/lead-radar.e2e.test.ts > Lead Radar in a real AutoByteus node > API-32: a page that reads during every step of six searches never gets an error, and each search ends done
+API-32: 262 page reads, 5 refused by the node itself with "database is locked" (FU-005)
+
+stdout | tests/e2e/lead-radar.e2e.test.ts > Lead Radar in a real AutoByteus node
+E2E working folder kept: <temp>
+
+ ✓ tests/e2e/lead-radar.e2e.test.ts (15 tests) 250542ms
+   ✓ Lead Radar in a real AutoByteus node > API-10: the release file installs Lead Radar and nothing else, and the node shows its five settings with their defaults  408ms
+   ✓ Lead Radar in a real AutoByteus node > API-12: a Tavily search with custom settings gives checked leads, a company and drafts that follow the settings  1498ms
+   ✓ Lead Radar in a real AutoByteus node > API-14: Tavily failures: a refused key, no credits, a vanished key and a service that does not answer  31852ms
+   ✓ Lead Radar in a real AutoByteus node > API-15: the tools refuse at the real boundary, in the designed order, and an empty list needs the searches behind it  862ms
+   ✓ Lead Radar in a real AutoByteus node > API-17: a runtime with no web search, an agent that gives up, an agent that stops early and a provider that fails each end the search with their own reason  2812ms
+   ✓ Lead Radar in a real AutoByteus node > API-18: Stop ends the search at once, frees the run, and a late tool call changes nothing  3333ms
+   ✓ Lead Radar in a real AutoByteus node > API-19: a search keeps the settings it started with when they are changed while it runs  724ms
+   ✓ Lead Radar in a real AutoByteus node > API-20: draft decisions are saved, and a restart of AutoByteus with a search running fails that search and keeps the rest  21579ms
+   ✓ Lead Radar in a real AutoByteus node > API-21: a slow search of about three minutes ends by the monitor's callbacks long after startSearch returned  166681ms
+   ✓ Lead Radar in a real AutoByteus node > API-31: writes by the agent's tools, the user's Stop and the monitor wait for a reader of the database instead of failing  1399ms
+   ✓ Lead Radar in a real AutoByteus node > API-32: a page that reads during every step of six searches never gets an error, and each search ends done  2749ms
+
+ Test Files  1 passed (1)
+      Tests  15 passed (15)
+   Start at  18:21:05
+   Duration  250.96s (transform 173ms, setup 0ms, collect 162ms, tests 250.54s, environment 0ms, prepare 60ms)
+

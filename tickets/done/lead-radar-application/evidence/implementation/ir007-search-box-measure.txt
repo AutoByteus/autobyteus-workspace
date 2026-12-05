@@ -1,0 +1,6 @@
+# Search box in the column layout (API-41), devkit standalone host, own headless Chromium (playwright-core), 2026-12-04
+before (head 4346d7c, API/E2E evidence API-41-ir007-*): the input collapsed to a strip about 20 px tall at 560 px and narrower
+after (`.search input { flex: none; }` inside the 560 px rule):
+560 px: input x 24..536, y 291..343, height 52; button x 24..536, y 353..405, height 52; button reachable (elementFromPoint): true
+390 px: input x 24..366, y 359..411, height 52; button x 24..366, y 421..473, height 52; button reachable: true
+(The button looks faded in the screenshot because no Tavily key is set on this fresh host; that is the designed disabled state.)

@@ -1,0 +1,24 @@
+........
+----------------------------------------------------------------------
+Ran 8 tests in 0.021s
+
+OK
+.........
+----------------------------------------------------------------------
+Ran 9 tests in 0.021s
+
+OK
+.........................................................................................s.....................s............F..........s..............................................................................................................................................
+======================================================================
+FAIL: test_targeted_destroy_reports_partial_cleanup_when_state_delete_fails (test_public_docker_launcher_shared_workspace.PublicDockerLauncherSharedWorkspaceTest.test_targeted_destroy_reports_partial_cleanup_when_state_delete_fails)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/autobyteus/workspace/.codex/worktrees/lead-radar-application/scripts/tests/test_public_docker_launcher_shared_workspace.py", line 189, in test_targeted_destroy_reports_partial_cleanup_when_state_delete_fails
+    self.assertNotEqual(0, result.returncode)
+    ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 0 == 0
+
+----------------------------------------------------------------------
+Ran 278 tests in 74.715s
+
+FAILED (failures=1, skipped=3)

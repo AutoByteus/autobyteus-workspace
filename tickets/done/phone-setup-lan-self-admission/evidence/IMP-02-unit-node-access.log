@@ -1,0 +1,17 @@
+Check ID: IMP-02
+Command: pnpm -C autobyteus-server-ts exec vitest run tests/unit/node-access/ --no-watch
+Commit: 4fd17ba4e0
+Environment: macOS (Darwin 25.6.0), Node v22.23.3
+Date: 2026-12-05
+
+Key lines:
+
+ Test Files  8 passed (8)
+      Tests  46 passed (46)
+   Duration  2.48s
+
+(The single-file run of tests/unit/node-access/network-admission.test.ts on the same commit: "Test Files 1 passed (1)",
+"Tests 9 passed (9)", including the new NAS-62 case and its fail-closed extension that failed on the base in IMP-01.)
+
+Look for: "46 passed (46)" across every node-access unit test file (no regression in NAS-05/06/07/11/14/28 and the
+others), and "9 passed (9)" in network-admission.test.ts specifically.

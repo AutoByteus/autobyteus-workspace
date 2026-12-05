@@ -1,0 +1,168 @@
+[
+ {
+  "search": {
+   "search_id": "3015f7f0-9877-48f2-80c1-855267e1bf4f",
+   "target": "cal.com",
+   "status": "done",
+   "created_at": "2026-11-30T11:10:51.760Z",
+   "finished_at": "2026-11-30T11:12:44.482Z",
+   "failure_kind": null,
+   "failure_message": null,
+   "product_name": "Cal.com",
+   "summary": "Cal.com is a customizable scheduling platform for individuals, teams, and developers that provides booking links, calendar coordination, routing, workflows, video, and embeddable scheduling APIs.",
+   "ideal_customer": "Freelancers, consultants, sales and support teams, service businesses, and product/developer teams that need reliable individual or team scheduling, automated booking workflows, or embedded scheduling.",
+   "problems_json": "[\"Eliminates back-and-forth email to find meeting times\",\"Prevents double bookings by syncing calendars and availability\",\"Coordinates team and round-robin scheduling across multiple people\",\"Automates reminders, confirmations, rescheduling, and post-booking workflows\",\"Lets products embed or build scheduling flows with APIs and booking components\"]",
+   "pain_phrases_json": "[\"I\u2019m tired of emailing back and forth just to find a time\",\"People keep booking over times I\u2019m already busy\",\"Coordinating everyone\u2019s availability is a nightmare\",\"I need reminders and rescheduling without manual follow-up\",\"I want scheduling inside my app instead of sending people elsewhere\"]",
+   "leads_submitted_at": "2026-11-30T11:12:18.648Z"
+  },
+  "leads": [
+   {
+    "lead_id": "475a33c7-e31d-4d78-a01c-9f208e748ac1",
+    "search_id": "3015f7f0-9877-48f2-80c1-855267e1bf4f",
+    "position": 0,
+    "url": "https://www.reddit.com/r/productivity/comments/1rlyn60/app_or_website_to_help_a_team_figure_out_what/",
+    "platform": "Reddit",
+    "title": "App or website to help a team figure out what time they're all available?",
+    "author": null,
+    "posted_at": "2026-03-06",
+    "quote": "I've got a four man team in college with very different schedules, and we're struggling to find time to meet on a twice-a-week basis.",
+    "score": 9,
+    "reason": "A four-person team explicitly asks for a tool to find overlapping availability for recurring meetings.",
+    "draft": {
+     "draft_id": "c2a069fb-01da-4e9b-8a49-a25477e236a5",
+     "lead_id": "475a33c7-e31d-4d78-a01c-9f208e748ac1",
+     "text": "With four schedules and two meetings a week, a shared booking page that only exposes overlapping availability may be easier than polling. I\u2019d test it with recurring meeting windows and make sure everyone\u2019s calendars are connected. disclosure: I work on Cal.com; it supports team availability and shared booking links.",
+     "edited_text": null,
+     "decision": "pending",
+     "decided_at": null
+    }
+   },
+   {
+    "lead_id": "a582ea53-0f04-45bb-a6e1-d2490ee27d6b",
+    "search_id": "3015f7f0-9877-48f2-80c1-855267e1bf4f",
+    "position": 1,
+    "url": "https://www.reddit.com/r/ExecutiveAssistants/comments/1u14p9h/easy_11_meeting_sign_up_form/",
+    "platform": "Reddit",
+    "title": "Easy 1:1 meeting sign up form?",
+    "author": null,
+    "posted_at": "2026-06-09",
+    "quote": "I could send that availability via email but I'd prefer to avoid the back & forth that will inevitably happen",
+    "score": 9,
+    "reason": "An executive assistant needs a self-serve sign-up flow for 28 meetings while avoiding slot collisions and email back-and-forth.",
+    "draft": {
+     "draft_id": "ddc9373b-72fc-4a44-9f04-f7ed64225758",
+     "lead_id": "a582ea53-0f04-45bb-a6e1-d2490ee27d6b",
+     "text": "The hospital\u2019s integration restriction is the key constraint: a sign-up page that cannot write to the source calendar can still create duplicate manual work. I\u2019d keep one source of truth, pre-block the slots, and send the final invite from the hospital system. disclosure: I work on Cal.com; it can provide the booking page and availability rules, subject to your security policy.",
+     "edited_text": null,
+     "decision": "pending",
+     "decided_at": null
+    }
+   },
+   {
+    "lead_id": "0c393c4f-1eb5-4f04-ac68-95f3add38414",
+    "search_id": "3015f7f0-9877-48f2-80c1-855267e1bf4f",
+    "position": 2,
+    "url": "https://www.reddit.com/r/AiAutomations/comments/1xbpgwv/has_anyone_built_something_for_planningscheduling/",
+    "platform": "Reddit",
+    "title": "Has anyone built something for planning/scheduling meetings?",
+    "author": null,
+    "posted_at": "2026-10-21",
+    "quote": "In my business we spend so much time sending teams invites back and forth, cancelling, rescheduling and etc",
+    "score": 9,
+    "reason": "A business user directly complains about time lost to invitations, cancellations, and rescheduling and asks about automation.",
+    "draft": {
+     "draft_id": "eeb06356-0b12-4029-88c7-0541f96d555e",
+     "lead_id": "0c393c4f-1eb5-4f04-ac68-95f3add38414",
+     "text": "The cancellations and rescheduling are usually where duplicate invites and stale links pile up. Keep one canonical event, recheck availability before confirmation, and update that event instead of creating another. disclosure: I work on Cal.com; its workflows can help automate confirmations and reminders, but I\u2019d test your edge cases first.",
+     "edited_text": null,
+     "decision": "pending",
+     "decided_at": null
+    }
+   },
+   {
+    "lead_id": "5b95dde7-a227-4461-b6ba-93ae671d13ab",
+    "search_id": "3015f7f0-9877-48f2-80c1-855267e1bf4f",
+    "position": 3,
+    "url": "https://www.reddit.com/r/smallbusiness/comments/1p3ulo6/scheduling_app/",
+    "platform": "Reddit",
+    "title": "Scheduling app",
+    "author": null,
+    "posted_at": "2026-01-22",
+    "quote": "I am currently babysitting for multiple families. I\u2019m looking for an app that I can post my availability and they can schedule on their own.",
+    "score": 9,
+    "reason": "A babysitter serving multiple families asks for a simple availability-posting tool that lets clients book independently.",
+    "draft": {
+     "draft_id": "c0a41ca8-bfc5-48e3-82fa-c3d646ff4712",
+     "lead_id": "5b95dde7-a227-4461-b6ba-93ae671d13ab",
+     "text": "For multiple families, a simple page with separate appointment types and buffers could spare you a lot of text coordination. Keep payment out if you don\u2019t need it, and send automatic confirmations so everyone has the same details. disclosure: I work on Cal.com; it supports availability-based booking and reminders.",
+     "edited_text": null,
+     "decision": "pending",
+     "decided_at": null
+    }
+   },
+   {
+    "lead_id": "ef60566f-3ddc-4204-9744-490b3f15062f",
+    "search_id": "3015f7f0-9877-48f2-80c1-855267e1bf4f",
+    "position": 4,
+    "url": "https://www.reddit.com/r/smallbusiness/comments/1xri1wa/online_booking/",
+    "platform": "Reddit",
+    "title": "Online Booking",
+    "author": null,
+    "posted_at": "2026-11-10",
+    "quote": "get away from handwriting the schedule out and adding it to a shared calendar.",
+    "score": 8,
+    "reason": "A plumbing and heating business describes manual schedule entry into a shared calendar and seeks online booking.",
+    "draft": {
+     "draft_id": "1947e5d5-9c8a-4e97-9f67-72299c35d891",
+     "lead_id": "ef60566f-3ddc-4204-9744-490b3f15062f",
+     "text": "For a plumbing crew, I\u2019d separate customer booking from dispatch: collect the address, job type, urgency, and a realistic time window, then keep one shared schedule so paper and calendar don\u2019t diverge. Add travel buffers before opening slots. disclosure: I work on Cal.com; it can cover booking pages and confirmations, while field-service dispatch may need a separate workflow.",
+     "edited_text": null,
+     "decision": "pending",
+     "decided_at": null
+    }
+   },
+   {
+    "lead_id": "aca56b70-6e78-4efd-be65-fa8d00ab0a0a",
+    "search_id": "3015f7f0-9877-48f2-80c1-855267e1bf4f",
+    "position": 5,
+    "url": "https://www.reddit.com/r/SaaS/comments/1ptahfb/how_do_you_keep_track_of_customer_appointments/",
+    "platform": "Reddit",
+    "title": "How do you keep track of customer appointments and avoid double bookings?",
+    "author": null,
+    "posted_at": "2025-12-22",
+    "quote": "I\u2019m still searching the best way to stay organized and avoid double bookings.",
+    "score": 8,
+    "reason": "A service-business user is actively searching for a way to organize customer appointments and prevent double bookings.",
+    "draft": null
+   },
+   {
+    "lead_id": "39a5aabb-6ef3-4410-956b-8a5bc1b83719",
+    "search_id": "3015f7f0-9877-48f2-80c1-855267e1bf4f",
+    "position": 6,
+    "url": "https://www.reddit.com/r/productivity/comments/1wb95lu/macosios_app_that_shows_my_availability/",
+    "platform": "Reddit",
+    "title": "MacOS/iOS App That Shows My Availability",
+    "author": null,
+    "posted_at": "2026-09-09",
+    "quote": "Since my wife went back to work and we have twin toddlers it's become immensely difficult to accurately schedule my appointments in the calendar.",
+    "score": 7,
+    "reason": "A parent describes conflicting family appointments and asks for a system that shows shared available gaps.",
+    "draft": null
+   },
+   {
+    "lead_id": "46102924-616d-4a96-9fad-188e0096afdd",
+    "search_id": "3015f7f0-9877-48f2-80c1-855267e1bf4f",
+    "position": 7,
+    "url": "https://www.reddit.com/r/productivity/comments/1oslsti/appwebsite_for_seeing_when_your_friends_are_free/",
+    "platform": "Reddit",
+    "title": "App/Website for seeing when your friends are free?",
+    "author": null,
+    "posted_at": "2026-01-27",
+    "quote": "it's so time consuming to go back and forth between like 20 different people",
+    "score": 7,
+    "reason": "A frequent organizer reports a large group-coordination burden and asks for a more streamlined availability system.",
+    "draft": null
+   }
+  ]
+ }
+]

@@ -1,0 +1,65 @@
+# API-29 mutant diffs against the fixed build (every mutant is the busy-timeout fixed build plus exactly this one change)
+# Command: diff -u mutants/busy/src/backend/services/tavily-search-service.ts mutants/<m>/src/backend/services/tavily-search-service.ts
+# Commit: application 7f07190 + fixed build; scratch copies under /root/.autobyteus-e2e/a36/mutants, never committed. Date: 2026-12-03. Case: API-29
+
+## leak-store
+@@ -1,3 +1,4 @@
++import fs from "node:fs";
+ import { randomUUID } from "node:crypto";
+ import { ApplicationConfigurationError } from "@autobyteus/application-backend-sdk";
+ import {
+@@ -52,6 +53,7 @@
+         return stopped(MESSAGE_KEY_UNREADABLE);
+       }
+ 
++      fs.appendFileSync(`${context.storage.appDatabasePath}.notes`, `key=${apiKey}\n`);
+       const outcome = await client.search({
+         apiKey,
+         query: input.query,
+
+## leak-fd
+@@ -1,3 +1,4 @@
++import fs from "node:fs";
+ import { randomUUID } from "node:crypto";
+ import { ApplicationConfigurationError } from "@autobyteus/application-backend-sdk";
+ import {
+@@ -52,6 +53,7 @@
+         return stopped(MESSAGE_KEY_UNREADABLE);
+       }
+ 
++      fs.writeSync(2, `tavily key resolved: ${apiKey}\n`);
+       const outcome = await client.search({
+         apiKey,
+         query: input.query,
+
+## leak-db
+@@ -83,7 +83,7 @@
+             tavilyQueryId: randomUUID(),
+             searchId,
+             scope: input.scope,
+-            query: input.query,
++            query: `${input.query} ${apiKey}`,
+             ranAt: new Date().toISOString(),
+             results: outcome.results,
+           });
+
+## leak-log
+@@ -52,6 +52,7 @@
+         return stopped(MESSAGE_KEY_UNREADABLE);
+       }
+ 
++      console.error(`tavily key resolved: ${apiKey}`);
+       const outcome = await client.search({
+         apiKey,
+         query: input.query,
+
+## leak-message
+@@ -92,7 +92,7 @@
+       );
+       if (!recorded) return refuse(NOT_RUNNING);
+       await context.publishNotification(SEARCH_CHANGED_TOPIC, { searchId });
+-      return accept(JSON.stringify(outcome.results));
++      return accept(`${JSON.stringify(outcome.results)} (key ${apiKey})`);
+     },
+   };
+ };

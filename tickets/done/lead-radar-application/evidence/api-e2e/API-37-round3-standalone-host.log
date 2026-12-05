@@ -1,0 +1,75 @@
+# Round 3: the devkit's standalone host runs Lead Radar (bd9f1b7 build): defaults, key not set, refusals in order, key through the devkit, a real Tavily 401 for a synthetic key
+# Command: scripts/api37-r3.sh (autobyteus-app start/config; scratch build of the devkit source because the released devkit 0.1.1 has no 'config' command; devkit boilerplate lines removed)
+# Commit under test: app bd9f1b7 importable package; AutoByteus server 239c1ef6a8 built
+# Environment: ENV-9: standalone host on 127.0.0.1:28437, APP_ENV=test, own data folder under <scratch>; the only outside call is the page read to api.tavily.com with a synthetic key
+# Date: 2026-12-04 07:45 UTC. Case IDs: API-37 (AC-002 standalone, AC-003, AC-008 a)
+# Look for: getSettings 'tavilyKey':'notSet'; 'Not ready: 1 issue(s)'; the three startSearch refusals in the designed order (key, bad target, no site); after set-secret 'Ready' and 'tavilyKey':'set'; the search ends tavily_failed with 'Tavily refused your API key.'; 0 processes left
+
+## Host start
+$ APP_ENV=test autobyteus-app start --autobyteus <server dir> --package-root dist/importable-package --data-dir <scratch>/api37r3/data --host 127.0.0.1 --port 28437
+Standalone application ready: http://127.0.0.1:28437
+
+## getSettings on a fresh standalone data dir
+{"result":{"draftTone":"friendly","disclosureName":null,"platforms":["reddit","hackernews","indiehackers","stackoverflow","quora","x","linkedin","devto","medium"],"maxLeads":20,"tavilyKey":"notSet"}} [HTTP 200]
+
+## Configuration through the devkit
+$ autobyteus-app config list
+
+disclosureName  text                   (none)
+draftTone       choice, required       = friendly (default)
+platforms       multiChoice, required  = reddit, hackernews, indiehackers, stackoverflow, quora, x, linkedin, devto, medium (default)
+maxLeads        number, required       = 20 (default)
+tavilyApiKey    secret, required       Not set  Tavily API key is not set.
+Not ready: 1 issue(s)
+exit 0
+$ autobyteus-app config set maxLeads 25
+
+maxLeads: Maximum leads per search must be at most 20.
+exit 1
+$ autobyteus-app config set maxLeads 0
+
+maxLeads: Maximum leads per search must be at least 1.
+exit 1
+
+## startSearch with no key (the defaults otherwise), and with a bad target
+$ startSearch {"target":"cal.com"}
+{"detail":"Add your Tavily API key in Lead Radar's settings."} [HTTP 500]
+$ startSearch {"target":""}
+{"detail":"Type a website or product name, up to 300 characters."} [HTTP 500]
+
+## No site chosen (and still no key): the site refusal comes first
+$ autobyteus-app config set platforms 
+
+platforms       multiChoice, required  =   Sites to search is required.
+exit 0
+{"result":{"draftTone":"friendly","disclosureName":null,"platforms":[],"maxLeads":20,"tavilyKey":"notSet"}} [HTTP 200]
+$ startSearch {"target":"cal.com"}
+{"detail":"Choose at least one site to search in Lead Radar's settings."} [HTTP 500]
+$ autobyteus-app config clear platforms
+
+platforms       multiChoice, required  = reddit, hackernews, indiehackers, stackoverflow, quora, x, linkedin, devto, medium (default)
+exit 0
+
+## The key through the devkit (stdin, hidden): a synthetic key that real Tavily will refuse
+$ echo <synthetic key> | autobyteus-app config set-secret tavilyApiKey
+
+tavilyApiKey    secret, required       Set
+exit 0
+$ autobyteus-app config list
+
+disclosureName  text                   (none)
+draftTone       choice, required       = friendly (default)
+platforms       multiChoice, required  = reddit, hackernews, indiehackers, stackoverflow, quora, x, linkedin, devto, medium (default)
+maxLeads        number, required       = 20 (default)
+tavilyApiKey    secret, required       Set
+Ready
+exit 0
+{"result":{"draftTone":"friendly","disclosureName":null,"platforms":["reddit","hackernews","indiehackers","stackoverflow","quora","x","linkedin","devto","medium"],"maxLeads":20,"tavilyKey":"set"}} [HTTP 200]
+
+## A search with the key set: the page read goes to the real api.tavily.com with the synthetic key, so Tavily answers 401
+$ startSearch {"target":"cal.com"}
+{"result":{"searchId":"510f6379-6cd8-4614-a2cd-c19249c0643d"}} [HTTP 200]
+getSearch -> {"status": "failed", "stage": "reading_product", "failureKind": "tavily_failed", "failureMessage": "Tavily refused your API key. Replace it in Lead Radar's settings."}
+
+## Stop: SIGINT to the devkit process
+devkit/engine processes left mentioning the port or data dir: 0

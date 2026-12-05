@@ -1,0 +1,75 @@
+# IMP-02: pnpm test (applications/lead-radar), vitest
+# commit 80c1fa36f5, Linux arm64, Node 22.23, 2026-11-30
+
+ RUN  v4.1.12 /home/autobyteus/workspace/.codex/worktrees/lead-radar-application/applications/lead-radar
+
+ ✓ tests/read-and-decision.test.ts > Search read and draft decisions > derives the stage from what has been delivered 156ms
+ ✓ tests/search-result-service.test.ts > SearchResultService: which result is accepted when > submit_profile > saves the profile found from the caller's binding and notifies 143ms
+ ✓ tests/read-and-decision.test.ts > Search read and draft decisions > lists leads by score then by submitted order, each with its draft 109ms
+ ✓ tests/search-result-service.test.ts > SearchResultService: which result is accepted when > submit_profile > replaces the profile on a repeated call 104ms
+ ✓ tests/search-result-service.test.ts > SearchResultService: which result is accepted when > submit_profile > refuses after the leads were submitted, and writes nothing 68ms
+ ✓ tests/search-lifecycle-service.test.ts > Search lifecycle: launch, failure rules and startup recovery > DS-001: start a search > checks the slot, writes the row, starts the agent with the search ID, then watches the run 54ms
+ ✓ tests/search-lifecycle-service.test.ts > Search lifecycle: launch, failure rules and startup recovery > DS-001: start a search > never gives the model the search ID 46ms
+ ✓ tests/read-and-decision.test.ts > Search read and draft decisions > lists searches newest first with their lead counts and refuses an unknown search 72ms
+ ✓ tests/search-result-service.test.ts > SearchResultService: which result is accepted when > submit_profile > refuses when the search is not running 45ms
+ ✓ tests/search-result-service.test.ts > SearchResultService: which result is accepted when > submit_profile > throws when the binding is unknown (the model can never address another search) 60ms
+ ✓ tests/search-lifecycle-service.test.ts > Search lifecycle: launch, failure rules and startup recovery > DS-001: start a search > refuses an empty target and a too long one, writing nothing 36ms
+ ✓ tests/search-lifecycle-service.test.ts > Search lifecycle: launch, failure rules and startup recovery > DS-001: start a search > returns the framework's refusal to the form and writes no row when the slot is not runnable 48ms
+ ✓ tests/read-and-decision.test.ts > Search read and draft decisions > draft decisions > saves an edit next to the original and notifies the owning search 104ms
+ ✓ tests/read-and-decision.test.ts > Search read and draft decisions > draft decisions > saves approve, reject and back to pending, with the decision time 94ms
+stderr | tests/search-lifecycle-service.test.ts > Search lifecycle: launch, failure rules and startup recovery > DS-001: start a search > fails the search as run_failed and terminates the run when the stream cannot be followed
+Lead Radar could not subscribe to the run of search 17b0336a-00f2-433c-9213-e1c07aa2f820: Error: transport
+    at /home/autobyteus/workspace/.codex/worktrees/lead-radar-application/applications/lead-radar/tests/search-lifecycle-service.test.ts:78:38
+    at file:///home/autobyteus/workspace/.codex/worktrees/lead-radar-application/node_modules/.pnpm/@vitest+runner@4.1.12/node_modules/@vitest/runner/dist/chunk-artifact.js:302:11
+    at file:///home/autobyteus/workspace/.codex/worktrees/lead-radar-application/node_modules/.pnpm/@vitest+runner@4.1.12/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:26
+    at file:///home/autobyteus/workspace/.codex/worktrees/lead-radar-application/node_modules/.pnpm/@vitest+runner@4.1.12/node_modules/@vitest/runner/dist/chunk-artifact.js:2326:20
+    at new Promise (<anonymous>)
+    at runWithCancel (file:///home/autobyteus/workspace/.codex/worktrees/lead-radar-application/node_modules/.pnpm/@vitest+runner@4.1.12/node_modules/@vitest/runner/dist/chunk-artifact.js:2323:10)
+    at file:///home/autobyteus/workspace/.codex/worktrees/lead-radar-application/node_modules/.pnpm/@vitest+runner@4.1.12/node_modules/@vitest/runner/dist/chunk-artifact.js:2305:20
+    at new Promise (<anonymous>)
+    at runWithTimeout (file:///home/autobyteus/workspace/.codex/worktrees/lead-radar-application/node_modules/.pnpm/@vitest+runner@4.1.12/node_modules/@vitest/runner/dist/chunk-artifact.js:2272:10)
+    at file:///home/autobyteus/workspace/.codex/worktrees/lead-radar-application/node_modules/.pnpm/@vitest+runner@4.1.12/node_modules/@vitest/runner/dist/chunk-artifact.js:2956:64
+
+ ✓ tests/search-result-service.test.ts > SearchResultService: which result is accepted when > submit_leads > refuses before the profile 59ms
+ ✓ tests/search-result-service.test.ts > SearchResultService: which result is accepted when > submit_leads > saves the leads, records their arrival and keeps the submitted optional fields 52ms
+ ✓ tests/read-and-decision.test.ts > Search read and draft decisions > draft decisions > refuses an empty edit, an unknown draft and an unknown decision 70ms
+ ✓ tests/search-lifecycle-service.test.ts > Search lifecycle: launch, failure rules and startup recovery > DS-001: start a search > fails the search as launch_failed when startAgent throws and no binding exists 68ms
+ ✓ tests/search-lifecycle-service.test.ts > Search lifecycle: launch, failure rules and startup recovery > DS-001: start a search > keeps the search running and watches the binding when startAgent threw after the binding was made 36ms
+ ✓ tests/search-lifecycle-service.test.ts > Search lifecycle: launch, failure rules and startup recovery > DS-001: start a search > fails the search as run_failed and terminates the run when the stream cannot be followed 55ms
+ ✓ tests/search-result-service.test.ts > SearchResultService: which result is accepted when > submit_leads > accepts exactly 20 leads and refuses 21 with nothing written 59ms
+ ✓ tests/search-result-service.test.ts > SearchResultService: which result is accepted when > submit_leads > refuses a duplicate url and names it 68ms
+ ✓ tests/search-lifecycle-service.test.ts > Search lifecycle: launch, failure rules and startup recovery > DS-003: one cause, one kind (stream signals) > TURN_COMPLETED while running fails the search and terminates the run 63ms
+ ✓ tests/search-lifecycle-service.test.ts > Search lifecycle: launch, failure rules and startup recovery > DS-003: one cause, one kind (stream signals) > TURN_INTERRUPTED while running fails the search and terminates the run 66ms
+ ✓ tests/search-result-service.test.ts > SearchResultService: which result is accepted when > submit_leads > replaces the list on a repeated call, and accepts an empty list 95ms
+ ✓ tests/search-lifecycle-service.test.ts > Search lifecycle: launch, failure rules and startup recovery > DS-003: one cause, one kind (stream signals) > ERROR while running fails the search and terminates the run 58ms
+ ✓ tests/search-lifecycle-service.test.ts > Search lifecycle: launch, failure rules and startup recovery > DS-003: one cause, one kind (stream signals) > ignores TURN_STARTED and TEXT_DELTA 52ms
+ ✓ tests/search-result-service.test.ts > SearchResultService: which result is accepted when > submit_drafts > refuses before the leads 65ms
+ ✓ tests/search-lifecycle-service.test.ts > Search lifecycle: launch, failure rules and startup recovery > DS-003: one cause, one kind (stream signals) > fails the search as run_failed when the stream errors or closes 134ms
+ ✓ tests/search-result-service.test.ts > SearchResultService: which result is accepted when > submit_drafts > completes the search with one pending draft per lead and notifies once 131ms
+ ✓ tests/search-result-service.test.ts > SearchResultService: which result is accepted when > submit_drafts > refuses an unknown leadUrl, a lead below 5, and a repeated lead, writing nothing 181ms
+ ✓ tests/search-lifecycle-service.test.ts > Search lifecycle: launch, failure rules and startup recovery > DS-003: one cause, one kind (stream signals) > after a search is done, the turn end frees the run and changes nothing else 205ms
+ ✓ tests/search-result-service.test.ts > SearchResultService: which result is accepted when > submit_drafts > requires min(5, leads scoring 5 or more) drafts 116ms
+ ✓ tests/search-lifecycle-service.test.ts > Search lifecycle: launch, failure rules and startup recovery > DS-003: one cause, one kind (stream signals) > after the agent reported a failure, the turn end frees the run and keeps the reported kind 79ms
+ ✓ tests/search-lifecycle-service.test.ts > Search lifecycle: launch, failure rules and startup recovery > DS-003: one cause, one kind (stream signals) > ignores the stream's callbacks once the search is unwatched (the close that our own termination causes) 123ms
+ ✓ tests/search-result-service.test.ts > SearchResultService: which result is accepted when > submit_drafts > accepts an empty list exactly when no lead scores 5 or more 173ms
+ ✓ tests/search-lifecycle-service.test.ts > Search lifecycle: launch, failure rules and startup recovery > DS-003: one cause, one kind (stream signals) > notifies once per change however often a signal repeats 130ms
+ ✓ tests/search-result-service.test.ts > SearchResultService: which result is accepted when > submit_drafts > accepts nothing found: no leads and no drafts 153ms
+ ✓ tests/search-lifecycle-service.test.ts > Search lifecycle: launch, failure rules and startup recovery > DS-003: one cause, one kind (run events) > runFailed -> run_failed with the binding's error 128ms
+ ✓ tests/search-lifecycle-service.test.ts > Search lifecycle: launch, failure rules and startup recovery > DS-003: one cause, one kind (run events) > runTerminated -> run_failed 57ms
+ ✓ tests/search-result-service.test.ts > SearchResultService: which result is accepted when > submit_drafts > refuses every later result once the search is done 129ms
+ ✓ tests/search-result-service.test.ts > SearchResultService: which result is accepted when > report_search_failure > maps no_web_search and other to their own kinds, with the agent's message 116ms
+ ✓ tests/search-result-service.test.ts > SearchResultService: which result is accepted when > report_search_failure > uses agent_reported for any other reason 35ms
+ ✓ tests/search-result-service.test.ts > SearchResultService: which result is accepted when > report_search_failure > refuses a second report and notifies only for the first 34ms
+ ✓ tests/search-lifecycle-service.test.ts > Search lifecycle: launch, failure rules and startup recovery > DS-003: one cause, one kind (run events) > runOrphaned -> interrupted 135ms
+ ✓ tests/search-lifecycle-service.test.ts > Search lifecycle: launch, failure rules and startup recovery > DS-003: one cause, one kind (run events) > a duplicate (at-least-once) or late run event changes nothing and notifies nothing 37ms
+ ✓ tests/search-lifecycle-service.test.ts > Search lifecycle: launch, failure rules and startup recovery > DS-003: one cause, one kind (run events) > the runTerminated that follows a completed search does not turn it into a failure 42ms
+ ✓ tests/search-lifecycle-service.test.ts > Search lifecycle: launch, failure rules and startup recovery > stopSearch > writes failed/stopped first, then terminates the run 21ms
+ ✓ tests/search-lifecycle-service.test.ts > Search lifecycle: launch, failure rules and startup recovery > stopSearch > leaves a done search done 30ms
+ ✓ tests/search-lifecycle-service.test.ts > Search lifecycle: launch, failure rules and startup recovery > DS-006: worker start > fails every running search as interrupted, terminates attached runs and never re-subscribes 43ms
+ ✓ tests/search-lifecycle-service.test.ts > Search lifecycle: launch, failure rules and startup recovery > DS-006: worker start > does nothing when nothing is running and nothing is attached 14ms
+
+ Test Files  3 passed (3)
+      Tests  51 passed (51)
+   Start at  11:22:38
+   Duration  3.71s (transform 1.23s, setup 0ms, import 1.56s, tests 4.26s, environment 0ms)
+

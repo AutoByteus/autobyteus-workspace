@@ -1,0 +1,34 @@
+# API-42: the release of b573e86 against the release of 4346d7c (the API-41 release): contents
+# Command: tar -xzf each into its own folder; diff -rq; sha256sum of every file; diff of the two files that differ
+# Commit under test: b573e86 (new) and 4346d7c (previous). Tarballs are not reproducible across builds (entry times differ), so contents are compared, not the sha256.
+# Look for: only ui/styles.css (the one new rule) and README.md (a generated build path) differ; backend/dist/entry.mjs and everything else are byte-identical
+
+new tarball: a8485d8f5368e0886a7573d5bb97a8378e1cc9268fbbc1a4bc8c7e10a08b86a8  43278 bytes
+previous tarball: d9b51b41407ae65a2655766ce78d585a4180845808d6cdb8ed4f8f9faa4395b3  43240 bytes
+
+== diff -rq prev new
+Files prev/applications/lead-radar/ui/styles.css and new/applications/lead-radar/ui/styles.css differ
+Files prev/README.md and new/README.md differ
+
+== per-file sha256 differences (prev < > new)
+10,11c10,11
+< 0f58380eb7df40d39cd0b1bc7490c29869ec554f2032cbe2a549ac8b6c9b621e  ./applications/lead-radar/ui/styles.css
+< 50e53165e2ec250bba8af4986f1a01464245cc0b08fcdb436ee4337f563d4b74  ./README.md
+---
+> d68d5ff809b50ecd3ac5e4e15fa7a5dce4aeb2ce803fb8639950a55fd4016273  ./applications/lead-radar/ui/styles.css
+> fdcce65cb72da65d03bd758cf73c71570da16344c8a666932ab31cb651b9fc72  ./README.md
+
+== styles.css diff
+145a146
+>   .search input { flex: none; } /* in a column, `flex: 1` would shrink the input's height (API-41) */
+
+== README.md diff
+5c5
+< - <scratch>/fresh5/repo/dist/importable-package
+---
+> - <scratch>/fresh6/repo/dist/importable-package
+
+== source diff 4346d7c..b573e86 (git diff --stat)
+ src/frontend/styles.css    | 1 +
+ tests/topbar-style.test.ts | 4 ++++
+ 2 files changed, 5 insertions(+)

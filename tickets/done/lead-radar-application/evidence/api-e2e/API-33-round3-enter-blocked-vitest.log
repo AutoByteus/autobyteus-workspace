@@ -1,0 +1,23 @@
+# Round 3: API-33 alone, with the Enter-blocked check and screenshot API-33-01b
+# Command: same command with -t API-33
+# Commit under test: app bd9f1b7 release + 66b3b37 tests
+# Environment: ENV-9: Linux x64 container; Node 22; AutoByteus server built from 239c1ef6a8 (ticket-doc commits since do not touch it); app release built from bd9f1b7 (tests at 66b3b37); Tavily stand-in (no key assigned for testing); LM Studio host <lm-studio-host>:1234; Codex login linked read-only
+# Date: 2026-12-04 07:05 UTC. Case IDs: API-33
+# Look for: pass; 'Tavily API key is not set.' in the blocked entry
+
+
+ RUN  v3.2.7 <scratch>/app2
+
+(node:74975) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+stdout | tests/e2e/lead-radar.ui.e2e.test.ts > Lead Radar in Studio's web frontend > API-33: the setup page lists the slot and the five settings; entry waits for the Tavily key; invalid edits are refused; saved edits, the key and Enter work
+API-33 messages about the key on the setup page: [" Set secret Tavily API key is not set."," Save settings Cancel changes Check the setup before opening the app Tavily API key is not set."]
+
+ ✓ tests/e2e/lead-radar.ui.e2e.test.ts (5 tests | 4 skipped) 29794ms
+   ✓ Lead Radar in Studio's web frontend > API-33: the setup page lists the slot and the five settings; entry waits for the Tavily key; invalid edits are refused; saved edits, the key and Enter work  4571ms
+
+ Test Files  1 passed (1)
+      Tests  1 passed | 4 skipped (5)
+   Start at  07:05:35
+   Duration  30.34s (transform 396ms, setup 0ms, collect 150ms, tests 29.79s, environment 0ms, prepare 296ms)
+

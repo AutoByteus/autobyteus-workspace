@@ -83,9 +83,14 @@ export class NetworkAdmission implements NetworkAdmissionCheck {
     if (connection.privateNetwork) return true;
     const client = normalizeClientAddress(connection.clientAddress);
     if (!client) return false;
-    if (client.family === "ipv4" ? client.normalized.startsWith("127.") : client.normalized === "::1") return true;
+    const local = normalizeClientAddress(connection.localAddress)?.normalized;
+    // This computer (NA-3, phone-setup-lan-self-admission): loopback, or the client address is this computer's own
+    // address, the one the connection arrived at (e.g. Phone Setup checking this computer's Wi-Fi address before the
+    // network is allowed). No new party is trusted: a local program, or anything it forwards (NAS-14), already
+    // reaches the node as this computer over loopback; a remote device cannot complete a TCP connection with this
+    // computer's own address as its source (the reply is delivered locally, not to it).
+    if ((client.family === "ipv4" ? client.normalized.startsWith("127.") : client.normalized === "::1") || client.normalized === local) return true;
     if (tailscaleNetworks.contains(client.normalized, client.family)) {
-      const local = normalizeClientAddress(connection.localAddress)?.normalized;
       if (local && snapshot.tailscaleAddresses.has(local)) return true;
     }
     if (snapshot.allowedLocalNetwork.contains(client.normalized, client.family)) return true;

@@ -1,0 +1,55 @@
+# Round 2 live Codex run (the package default), no Tavily key
+# Command: AUTOBYTEUS_WORKTREE=<ticket worktree> node tests/e2e/live/live-run.mjs <extracted release> http://127.0.0.1:9 codex-default cal.com 900
+# Commit under test: AutoByteus/autobyteus-lead-radar d84d105 release; AutoByteus 239c1ef6a8
+# Environment: Linux aarch64 container, Node v22.23.5; built autobyteus-server-ts, package default runtime codex_app_server (gpt-5.6-luna) with the Codex login linked read-only into a throwaway CODEX_HOME; no Tavily key, so the runtime's own web search; APP_ENV=test own port and data folder
+# Date: 2026-12-04 (05:08-05:10Z). Case IDs: API-25 (AC-004, AC-005; AC-016/017 live parts)
+# Look for: 'done', failureKind null, leads with quoteCheck 'unchecked' (the runtime's own search has no result text to compare), drafts 5 each naming the product; the earlier usage-limit failure is gone
+
+2026-12-04T05:08:29.352Z server up http://127.0.0.1:34121
+import {"data":{"importApplicationPackage":[{"packageId":"application-local:%2Ftmp%2Fr2pkg","applicationCount":1}]}}
+catalog models []
+chosen model (the package default: Codex)
+put slot skipped null
+configuration state {"fields":[{"field":{"key":"disclosureName","label":"Your name in the disclosure line","description":"Used in each draft's disclosure, for example \"disclosure: I'm Ryan and I work on Cal.com\". Leave empty to write \"disclosure: I work on <product>\".","required":false,"kind":"text","maxLength":120},"state":{"kind":"VALUE","source":"NONE","value":null,"issue":null}},{"field":{"key":"draftTone","label":"Draft tone","required":true,"kind":"choice","default":"friendly","options":[{"value":"friendly","label":"Friendly"},{"value":"professional","label":"Professional"},{"value":"short","label":"Short"}]},"state":{"kind":"VALUE","source":"DEFAULT","value":"friendly","issue":null}},{"field":{"key":
+2026-12-04T05:08:32.026Z startSearch {"status":200,"body":{"result":{"searchId":"e1d11a8d-8bb2-4032-b030-28528fd93db6"}}}
+2026-12-04T05:08:36.058Z running stage=reading_product kind=- leads=0 companies=0 drafts=0
+2026-12-04T05:08:48.089Z running stage=finding_posts kind=- leads=0 companies=0 drafts=0
+2026-12-04T05:09:52.290Z running stage=writing_drafts kind=- leads=11 companies=0 drafts=0
+2026-12-04T05:10:04.315Z done stage=writing_drafts kind=- leads=11 companies=0 drafts=5
+FINAL {
+ "status": "done",
+ "stage": "writing_drafts",
+ "failureKind": null,
+ "failureMessage": null,
+ "profile": {
+  "productName": "Cal.com",
+  "summary": "An open-source scheduling platform for individuals, teams, and products that provides booking links, calendar-aware availability, routing, workflows, payments, video, and embeddable scheduling APIs.",
+  "problems": [
+   "Back-and-forth email to find meeting times",
+   "Calendar conflicts and fragmented availability across people or systems",
+   "Manual routing of bookings to the right teammate",
+   "No-shows and repetitive reminders or follow-ups",
+   "Building booking and scheduling into a product without creating it from scratch"
+  ],
+  "idealCustomer": "Freelancers, consultants, sales and recruiting teams, service businesses, companies coordinating many hosts, and software teams embedding scheduling into their products.",
+  "painPhrases": [
+   "I’m tired of emailing back and forth to find a time",
+   "How do I schedule across multiple calendars without double-booking?",
+   "I need round-robin scheduling that assigns the right person",
+   "How can I reduce no-shows and automate reminders?",
+   "I need to embed scheduling in my app"
+  ]
+ },
+ "leads": 11,
+ "companies": 0,
+ "drafts": 5
+}
+lead {"score":10,"quoteCheck":"unchecked","url":"https://www.reddit.com/r/smallbusiness/comments/1spoglb/looking_for_online_scheduling_options/","quote":"I’m a one on one groomer and I have been managing my time using my paper diary, but I’m ge","draft":"Your mix of variable appointment lengths, deposits, iPhone calendar sync, and concern about overlapping bookings is exactly the kind of setu"}
+lead {"score":10,"quoteCheck":"unchecked","url":"https://www.reddit.com/r/smallbusiness/comments/1pzpqq0/scheduling_software/","quote":"Hey all. I'm currently looking for a scheduling software for my home services business.","draft":"For home services, the different job lengths and arrival windows make ordinary meeting schedulers a poor fit. Cal.com can handle booking lin"}
+lead {"score":10,"quoteCheck":"unchecked","url":"https://www.reddit.com/r/smallbusiness/comments/1uexm82/i_need_help_with_scheduling_my_current_setup/","quote":"I tried Google Calendar and spreadsheets, but the guys aren't gonna sit in their trucks re","draft":"The combination of group chats, spreadsheets, and nightly “where am I tomorrow” texts sounds exhausting, especially when it causes double-bo"}
+lead {"score":10,"quoteCheck":"unchecked","url":"https://www.reddit.com/r/smallbusiness/comments/1xou3bi/appointment_software/","quote":"I’m having trouble finding something that clients could use to book completely online by t","draft":"You’re looking for more than a simple calendar: online payment, packages, custom dog details, vaccination proof, and location-based availabi"}
+lead {"score":9,"quoteCheck":"unchecked","url":"https://www.reddit.com/r/smallbusiness/comments/1xri1wa/online_booking/","quote":"We are a small family owned plumbing and heating business and I'm looking for a way to get","draft":"Moving away from handwritten schedules and a shared calendar is a smart first step; keeping one live source of availability should make the "}
+lead {"score":9,"quoteCheck":"unchecked","url":"https://www.reddit.com/r/AskMarketing/comments/1udayu4/what_scheduling_tool_should_i_use_for_chargeable/","quote":"I’m helping set up bookings for a small business and need a simple solution.","draft":null}
+lead {"score":9,"quoteCheck":"unchecked","url":"https://www.reddit.com/r/smallbusiness/comments/1x81ui2/scheduling_tools/","quote":"One thing I’d like to add is a scheduling tool.","draft":null}
+lead {"score":9,"quoteCheck":"unchecked","url":"https://www.reddit.com/r/opensourcealternative/comments/1y2bxsj/trying_to_replace_calendly_or_doodle_for/","quote":"trying to get off calendly and doodle for booking a time or finding a slot that works for ","draft":null}
+cleaned

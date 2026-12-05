@@ -1,0 +1,254 @@
+[
+  {
+    "name": "submit_profile",
+    "description": "Deliver the product profile. Call this first, after reading the product with read_page and search_tavily. A repeated call replaces the profile until the leads are submitted. website is the product's own site, when known.",
+    "inputSchema": {
+      "type": "object",
+      "required": [
+        "productName",
+        "summary",
+        "problems",
+        "idealCustomer",
+        "painPhrases"
+      ],
+      "properties": {
+        "productName": {
+          "type": "string"
+        },
+        "summary": {
+          "type": "string"
+        },
+        "problems": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "idealCustomer": {
+          "type": "string"
+        },
+        "painPhrases": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "website": {
+          "type": "string",
+          "pattern": "^https?://"
+        }
+      }
+    }
+  },
+  {
+    "name": "read_page",
+    "description": "Read one web page through Lead Radar's Tavily page reader, for example the product's home page. Returns the page text (up to 7,000 characters). Use it to understand the product, not to find leads.",
+    "inputSchema": {
+      "type": "object",
+      "required": [
+        "url"
+      ],
+      "properties": {
+        "url": {
+          "type": "string",
+          "pattern": "^https?://"
+        }
+      }
+    }
+  },
+  {
+    "name": "search_tavily",
+    "description": "Search the web through Lead Radar's Tavily search; your only web search. scope posts: public posts from the last year on the search's sites (discussion sites first). scope site: the product's own site (needs the product's website, from the target or your profile). scope news: news (company buying signals). scope web: the whole web. Query at most 400 characters. Returns results with url, title and content. Leads must come from posts results; quote only text in a result's title or content. If Tavily does not answer three times, call report_search_failure.",
+    "inputSchema": {
+      "type": "object",
+      "required": [
+        "query",
+        "scope"
+      ],
+      "properties": {
+        "query": {
+          "type": "string",
+          "pattern": "\\S"
+        },
+        "scope": {
+          "type": "string",
+          "enum": [
+            "posts",
+            "site",
+            "news",
+            "web"
+          ]
+        }
+      }
+    }
+  },
+  {
+    "name": "submit_leads",
+    "description": "Deliver the scored leads (at most the launch message's maximum, each URL once), with queriesRun: the search queries you ran. Every lead's url must be a result of your search_tavily scope posts searches, not on the product's own site, and its result must not name the product. quote: 5-25 words copied verbatim from that result's title or content. kind: asking, complaining, discussing, article or competitor. Score 9-10 only for a person asking or complaining about exactly this problem. A repeated call replaces the list until the drafts are submitted. An empty list is allowed only after posts searches ran.",
+    "inputSchema": {
+      "type": "object",
+      "required": [
+        "leads",
+        "queriesRun"
+      ],
+      "properties": {
+        "leads": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "url",
+              "platform",
+              "title",
+              "quote",
+              "kind",
+              "score",
+              "reason"
+            ],
+            "properties": {
+              "url": {
+                "type": "string",
+                "pattern": "^https?://"
+              },
+              "platform": {
+                "type": "string"
+              },
+              "title": {
+                "type": "string"
+              },
+              "author": {
+                "type": "string"
+              },
+              "postedAt": {
+                "type": "string"
+              },
+              "quote": {
+                "type": "string"
+              },
+              "score": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 10
+              },
+              "reason": {
+                "type": "string"
+              },
+              "kind": {
+                "type": "string",
+                "enum": [
+                  "asking",
+                  "complaining",
+                  "discussing",
+                  "article",
+                  "competitor"
+                ]
+              }
+            }
+          }
+        },
+        "queriesRun": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      }
+    }
+  },
+  {
+    "name": "submit_companies",
+    "description": "Optional, after submit_leads: deliver at most 5 organizations that would buy and use the product (buyer side), named in a search_tavily result, each with a signal (hiring, adopting, struggling or funding), a one-line reason based on that result, and sourceUrl: that result's url. A repeated call replaces the list.",
+    "inputSchema": {
+      "type": "object",
+      "required": [
+        "companies"
+      ],
+      "properties": {
+        "companies": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "name",
+              "reason",
+              "signal",
+              "sourceUrl"
+            ],
+            "properties": {
+              "name": {
+                "type": "string"
+              },
+              "reason": {
+                "type": "string"
+              },
+              "signal": {
+                "type": "string",
+                "enum": [
+                  "hiring",
+                  "adopting",
+                  "struggling",
+                  "funding"
+                ]
+              },
+              "sourceUrl": {
+                "type": "string",
+                "pattern": "^https?://"
+              },
+              "website": {
+                "type": "string",
+                "pattern": "^https?://"
+              }
+            }
+          },
+          "description": "At most 5 companies."
+        }
+      }
+    }
+  },
+  {
+    "name": "submit_drafts",
+    "description": "Deliver reply drafts and finish the search. Call this last, after submit_leads: one draft for each of the best leads scoring 5 or more (at most 5), each leadUrl equal to a submitted lead's url. An empty list is correct when no lead scores 5 or more. Each draft must contain a disclosure line with the word 'disclosure' and, when the launch message gives your name, that name.",
+    "inputSchema": {
+      "type": "object",
+      "required": [
+        "drafts"
+      ],
+      "properties": {
+        "drafts": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "leadUrl",
+              "text"
+            ],
+            "properties": {
+              "leadUrl": {
+                "type": "string"
+              },
+              "text": {
+                "type": "string"
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  {
+    "name": "report_search_failure",
+    "description": "Report that the search cannot be done, instead of the submit tools, with a short message saying why (for example Tavily did not answer three times).",
+    "inputSchema": {
+      "type": "object",
+      "required": [
+        "message"
+      ],
+      "properties": {
+        "message": {
+          "type": "string",
+          "pattern": "\\S"
+        }
+      }
+    }
+  }
+]

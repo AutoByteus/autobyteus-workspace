@@ -1,0 +1,97 @@
+# API-42 (IR-007 search-box delta re-shoot): the release built from b573e86 installed from a file on the beta.10 node; #target height and Find leads reachability at 1440, 1024, 560 and 390 px, with the Configure panel open on a 1024 px window (default width and dragged to its widest), header overlap checks kept, one Codex search
+# Command: cd <scratch>/app2 && RELEASE=<scratch>/fresh6/repo/release/lead-radar-1.0.0.tar.gz SHOTS=<scratch>/beta10/shots-ir007b-new EXPECT_NO_OVERLAP=1 EXPECT_SEARCHBOX=1 npx vite-node ../beta10/addendum-beta10.ts cal.com 900
+# Commit under test: app repo head b573e86f79815a2c7cfc63fa1f3efbd43b075951 (release sha256 a8485d8f...86a8)
+# Environment: own node on the released v1.5.15-beta.10 linux-arm64 server package, APP_ENV=test data folder under /tmp; the ticket worktree's autobyteus-web (1.5.15-beta.10, nuxt dev) in headless Chromium with the owner credential; local Tavily stand-in; Codex login linked read-only (as ENV-10/ENV-11) with the release file of the commit named
+# Date: 2026-12-04. Case IDs: API-42, API-41, API-40, AC-015 b (file)
+# Look for: RESULT 56/56 checks ok; every MEASURE line: target h 52, button h 52, buttonReachable true, overlapAreaPx 0, horizontalOverflow false; both CANVAS lines: canvasWidth 480, target h 52, button h 52, buttonReachable true
+
+09:58:14 CHECK ok   release file matches its checksum a8485d8f5368e0886a7573d5bb97a8378e1cc9268fbbc1a4bc8c7e10a08b86a8
+09:58:18 node up http://127.0.0.1:45147 server package {"version":"1.5.15-beta.10","dir":"<scratch>/beta10/server"}
+09:58:18 CHECK ok   the beta.10 node answers GET /rest/health 200
+09:58:18 CHECK ok   Lead Radar is not installed before 
+09:58:30 web up http://127.0.0.1:42043
+09:58:44 Applications section test ids: ["applications-manager","applications-off-note","applications-off-link"] text: Back to Workspace Profile API Keys Agent Runtimes Model Routing Token Statistics Display Language Local Tools MCP Servers Applications Agent Packages Server Settings Extensions Updates APPLICATIONS Install applications Applications add ready-made tools to a node. AutoByteus offers only applications from a list it has signed, and checks each one before it is installed. Applications is off on this n
+09:58:44 shot API-40-00-applications-section.png
+09:58:44 CHECK ok   a fresh node has Applications off (the section says so and links to Server Settings) Applications is off on this node, so there is nothing to install yet. Turn it on in Server Settings.
+09:58:45 shot API-40-00b-server-settings-applications-off.png
+09:58:45 CHECK ok   the Applications switch is on Enabled
+09:58:45 shot API-40-00c-server-settings-applications-on.png
+09:58:46 shot API-40-01-install-it-yourself.png
+09:58:46 CHECK ok   Install it yourself offers From a folder and From a file 
+09:58:46 CHECK ok   the warning names the file and says AutoByteus has not checked it AutoByteus has not checked this application lead-radar-1.0.0.tar.gz is not from the list of applications. An application runs on this node and can use its data. Install it only if you trust the person who sent it. Cancel Install
+09:58:46 shot API-40-02-warning.png
+09:58:48 CHECK ok   the install is reported as done Lead Radar is installed.
+09:58:48 shot API-40-03-installed.png
+09:58:48 CHECK ok   one row, installed from a file 1 row(s): lead-radar File From lead-radar-1.0.0.tar.gz Remove
+09:58:48 CHECK ok   the node lists Lead Radar {"id":"bundle-app__6170706c69636174696f6e2d66696c653a6c6561642d7261646172__6c6561642d7261646172","localApplicationId":"lead-radar","name":"Lead Radar"}
+09:58:48 CHECK ok   the application files are under the node's data folder (an installed copy) ["<node workdir>/node-data/application-packages/file/lead-radar/applications/lead-radar/application.json"]
+09:58:48 CHECK ok   every file of the release's applications/ folder is in the node's installed copy with the same bytes 10 files, entry.mjs 5c31718607fe8d153c9f0db6e485323052b762cc81a9ec35676a1de8f7754794
+09:58:52 shot API-40-04-setup-page.png
+09:58:52 CHECK ok   the setup page shows the five settings in order ["disclosureName","draftTone","platforms","maxLeads","tavilyApiKey"]
+09:58:52 CHECK ok   the Tavily key reads Not set Not set
+09:58:52 CHECK ok   the Tavily key field says it is required Tavily API key Required Not set Lead Radar reads the product and finds posts and companies through Tavily. Get a free key at tavily.com (1,000 credits a month, about 40 searches). The key stays in AutoByteus's vault. Set secret Tavily API key is not set.
+09:58:52 CHECK ok   Enter application is off without the key 
+09:58:52 CHECK ok   the page names the missing key [" Set secret Tavily API key is not set."," Save settings Cancel changes Check the setup before opening the app Tavily API key is not set."]
+09:58:52 shot API-40-05-enter-blocked.png
+09:58:52 CHECK ok   one password input while the key is typed 
+09:58:52 CHECK ok   the key shows as Set 
+09:58:52 CHECK ok   Enter application opens once the key is set 
+09:58:52 CHECK ok   the page does not hold the key after saving 
+09:58:52 shot API-40-06-key-set.png
+09:58:52 shot API-40-07-application-open.png
+09:58:54 MEASURE {"label":"open-1440","viewport":"1440x1100","trigger":{"x":1368,"y":24,"w":48,"h":48},"pill":{"x":1035,"y":15,"w":317,"h":24},"topbar":{"x":0,"y":0,"w":1440,"h":55},"frame":{"x":0,"y":0,"w":1440,"h":1100},"overlapAreaPx":0,"pillText":"Runs on your own runtime · nothing is posted","target":{"x":360,"y":234,"w":567,"h":52},"button":{"x":937,"y":234,"w":143,"h":52},"buttonReachable":true,"horizontalOverflow":false}
+09:58:54 CHECK ok   header pill does not touch the configure button at 1440 px {"trigger":{"x":1368,"y":24,"w":48,"h":48},"pill":{"x":1035,"y":15,"w":317,"h":24}}
+09:58:54 CHECK ok   #target is 52 px tall at 1440 px {"x":360,"y":234,"w":567,"h":52}
+09:58:54 CHECK ok   Find leads is 52 px tall and reachable at 1440 px (a trial click lands on it) {"button":{"x":937,"y":234,"w":143,"h":52},"reachable":true}
+09:58:54 CHECK ok   the page has no horizontal overflow at 1440 px 
+09:58:55 MEASURE {"label":"open-1024","viewport":"1024x800","trigger":{"x":952,"y":24,"w":48,"h":48},"pill":{"x":619,"y":15,"w":317,"h":24},"topbar":{"x":0,"y":0,"w":1024,"h":55},"frame":{"x":0,"y":0,"w":1024,"h":800},"overlapAreaPx":0,"pillText":"Runs on your own runtime · nothing is posted","target":{"x":152,"y":234,"w":567,"h":52},"button":{"x":729,"y":234,"w":143,"h":52},"buttonReachable":true,"horizontalOverflow":false}
+09:58:55 CHECK ok   header pill does not touch the configure button at 1024 px {"trigger":{"x":952,"y":24,"w":48,"h":48},"pill":{"x":619,"y":15,"w":317,"h":24}}
+09:58:55 CHECK ok   #target is 52 px tall at 1024 px {"x":152,"y":234,"w":567,"h":52}
+09:58:55 CHECK ok   Find leads is 52 px tall and reachable at 1024 px (a trial click lands on it) {"button":{"x":729,"y":234,"w":143,"h":52},"reachable":true}
+09:58:55 CHECK ok   the page has no horizontal overflow at 1024 px 
+09:58:56 MEASURE {"label":"open-560","viewport":"560x900","trigger":{"x":492,"y":20,"w":48,"h":48},"pill":{"x":24,"y":54,"w":317,"h":22},"topbar":{"x":0,"y":0,"w":560,"h":89},"frame":{"x":0,"y":0,"w":560,"h":900},"overlapAreaPx":0,"pillText":"Runs on your own runtime · nothing is posted","target":{"x":24,"y":291,"w":512,"h":52},"button":{"x":24,"y":353,"w":512,"h":52},"buttonReachable":true,"horizontalOverflow":false}
+09:58:56 CHECK ok   header pill does not touch the configure button at 560 px {"trigger":{"x":492,"y":20,"w":48,"h":48},"pill":{"x":24,"y":54,"w":317,"h":22}}
+09:58:56 CHECK ok   #target is 52 px tall at 560 px {"x":24,"y":291,"w":512,"h":52}
+09:58:56 CHECK ok   Find leads is 52 px tall and reachable at 560 px (a trial click lands on it) {"button":{"x":24,"y":353,"w":512,"h":52},"reachable":true}
+09:58:56 CHECK ok   the page has no horizontal overflow at 560 px 
+09:58:58 MEASURE {"label":"open-390","viewport":"390x844","trigger":{"x":322,"y":20,"w":48,"h":48},"pill":{"x":24,"y":54,"w":278,"h":40},"topbar":{"x":0,"y":0,"w":390,"h":107},"frame":{"x":0,"y":0,"w":390,"h":844},"overlapAreaPx":0,"pillText":"Runs on your own runtime · nothing is posted","target":{"x":24,"y":359,"w":342,"h":52},"button":{"x":24,"y":421,"w":342,"h":52},"buttonReachable":true,"horizontalOverflow":false}
+09:58:58 CHECK ok   header pill does not touch the configure button at 390 px {"trigger":{"x":322,"y":20,"w":48,"h":48},"pill":{"x":24,"y":54,"w":278,"h":40}}
+09:58:58 CHECK ok   #target is 52 px tall at 390 px {"x":24,"y":359,"w":342,"h":52}
+09:58:58 CHECK ok   Find leads is 52 px tall and reachable at 390 px (a trial click lands on it) {"button":{"x":24,"y":421,"w":342,"h":52},"reachable":true}
+09:58:58 CHECK ok   the page has no horizontal overflow at 390 px 
+09:59:00 CANVAS {"label":"panel open, window 1024 px (default panel width)","viewport":"1024x800","canvasWidth":480,"panel":{"x":488,"y":0,"w":536,"h":800},"pill":{"x":24,"y":54,"w":317,"h":22},"target":{"x":24,"y":316,"w":432,"h":52},"button":{"x":24,"y":378,"w":432,"h":52},"buttonReachable":true,"horizontalOverflow":false}
+09:59:00 CHECK ok   panel open, window 1024 px (default panel width): the canvas is 480 px wide (480 px or more) {"canvas":480,"panel":{"x":488,"y":0,"w":536,"h":800}}
+09:59:00 CHECK ok   panel open, window 1024 px (default panel width): #target is 52 px tall {"x":24,"y":316,"w":432,"h":52}
+09:59:00 CHECK ok   panel open, window 1024 px (default panel width): Find leads is 52 px tall and reachable {"button":{"x":24,"y":378,"w":432,"h":52},"reachable":true}
+09:59:00 CHECK ok   panel open, window 1024 px (default panel width): no horizontal overflow 
+09:59:01 CANVAS {"label":"panel open, window 1024 px (panel dragged to its widest)","viewport":"1024x800","canvasWidth":480,"panel":{"x":488,"y":0,"w":536,"h":800},"pill":{"x":24,"y":54,"w":317,"h":22},"target":{"x":24,"y":316,"w":432,"h":52},"button":{"x":24,"y":378,"w":432,"h":52},"buttonReachable":true,"horizontalOverflow":false}
+09:59:01 CHECK ok   panel open, window 1024 px (panel dragged to its widest): the canvas is 480 px wide (480 px or more) {"canvas":480,"panel":{"x":488,"y":0,"w":536,"h":800}}
+09:59:01 CHECK ok   panel open, window 1024 px (panel dragged to its widest): #target is 52 px tall {"x":24,"y":316,"w":432,"h":52}
+09:59:01 CHECK ok   panel open, window 1024 px (panel dragged to its widest): Find leads is 52 px tall and reachable {"button":{"x":24,"y":378,"w":432,"h":52},"reachable":true}
+09:59:01 CHECK ok   panel open, window 1024 px (panel dragged to its widest): no horizontal overflow 
+09:59:03 search started for cal.com
+09:59:07 running stage=reading_product kind=- leads=0 companies=0 drafts=0 tavilyCalls=0
+09:59:15 running stage=reading_product kind=- leads=0 companies=0 drafts=0 tavilyCalls=2
+09:59:19 running stage=finding_posts kind=- leads=0 companies=0 drafts=0 tavilyCalls=2
+09:59:23 running stage=finding_posts kind=- leads=0 companies=0 drafts=0 tavilyCalls=10
+09:59:27 running stage=finding_posts kind=- leads=0 companies=0 drafts=0 tavilyCalls=12
+09:59:43 running stage=writing_drafts kind=- leads=7 companies=0 drafts=0 tavilyCalls=12
+09:59:47 running stage=writing_drafts kind=- leads=7 companies=0 drafts=0 tavilyCalls=14
+09:59:55 done stage=writing_drafts kind=- leads=7 companies=0 drafts=5 tavilyCalls=14
+09:59:58 shot API-40-08-search-result.png
+09:59:59 MEASURE {"label":"result-1440","viewport":"1440x1100","trigger":{"x":1368,"y":24,"w":48,"h":48},"pill":{"x":1035,"y":15,"w":317,"h":24},"topbar":{"x":0,"y":0,"w":1440,"h":55},"frame":{"x":0,"y":0,"w":1440,"h":1100},"overlapAreaPx":0,"pillText":"Runs on your own runtime · nothing is posted","target":{"x":360,"y":234,"w":567,"h":52},"button":{"x":937,"y":234,"w":143,"h":52},"buttonReachable":true,"horizontalOverflow":false}
+09:59:59 CHECK ok   with the result shown, the header pill does not touch the configure button at 1440 px 
+10:00:01 MEASURE {"label":"result-560","viewport":"560x900","trigger":{"x":492,"y":20,"w":48,"h":48},"pill":{"x":24,"y":54,"w":317,"h":22},"topbar":{"x":0,"y":0,"w":560,"h":89},"frame":{"x":0,"y":0,"w":560,"h":900},"overlapAreaPx":0,"pillText":"Runs on your own runtime · nothing is posted","target":{"x":24,"y":291,"w":512,"h":52},"button":{"x":24,"y":353,"w":512,"h":52},"buttonReachable":true,"horizontalOverflow":false}
+10:00:01 CHECK ok   with the result shown, the header pill does not touch the configure button at 560 px 
+10:00:02 MEASURE {"label":"result-390","viewport":"390x844","trigger":{"x":322,"y":20,"w":48,"h":48},"pill":{"x":24,"y":54,"w":278,"h":40},"topbar":{"x":0,"y":0,"w":390,"h":107},"frame":{"x":0,"y":0,"w":390,"h":844},"overlapAreaPx":0,"pillText":"Runs on your own runtime · nothing is posted","target":{"x":24,"y":359,"w":342,"h":52},"button":{"x":24,"y":421,"w":342,"h":52},"buttonReachable":true,"horizontalOverflow":false}
+10:00:02 CHECK ok   with the result shown, the header pill does not touch the configure button at 390 px 
+10:00:02 CHECK ok   the search is done {"status":"done","stage":"writing_drafts","failureKind":null,"failureMessage":null,"profile":{"productName":"Cal.com","summary":"Open source scheduling software that lets people book time with you without the back and forth.","problems":["Back-and-forth scheduling","Making it easy for people to book time","Providing scheduling infrastructure"],"idealCustomer":"People and teams who need others to book time with them.","painPhrases":["stop the back and forth","let people book time with me","need scheduling infrastructure","make booking time easier"],"website":"https://cal.com"},"queriesRun":["site:reddit.com OR site:news.ycombinator.com OR site:indiehackers.com \"back and forth\" scheduling","site:reddit.com OR site:stackoverflow.com OR site:quora.com \"let people book time\"","site:reddit.com OR site:news.ycombinator.com OR site:indiehackers.com scheduling booking links","site:reddit.com OR site:dev.to OR site:medium.com \"scheduling infrastructure\"","site:x.com OR site:twitter.com OR site:linkedin.com OR site:quora.com frustrated scheduling meetings"],"leads":7,"companies":0,"drafts":5}
+10:00:02 CHECK ok   it found leads from the stand-in's posts 
+10:00:02 CHECK ok   it has drafts 
+10:00:02 CHECK ok   the application called Tavily /search and /extract through its own worker 14 calls
+10:00:02 CHECK ok   every Tavily call carried the key as a bearer token 
+10:00:02 CHECK ok   every call names the real endpoint it was redirected from ["https://api.tavily.com/extract","https://api.tavily.com/search"]
+10:00:02 CHECK ok   the key is not in the node's output or its answers 
+10:00:02 CHECK ok   the key is not in anything the browser sent or received (except the one request that sets it) 1 body(ies) hold it
+10:00:07 cleaned workdir removed
+10:00:07 RESULT 56/56 checks ok 

@@ -1,0 +1,72 @@
+commit 7f071902df19a0312b5a65e081b007aa7467aa35
+
+> @autobyteus/lead-radar@1.0.0 typecheck
+> tsc -p tsconfig.json --noEmit && tsc -p tsconfig.frontend.json --noEmit
+
+
+> @autobyteus/lead-radar@1.0.0 test
+> vitest run --no-watch
+
+
+ RUN  v3.2.7 /tmp/lr-newclone2
+
+ ✓ tests/quote-matcher.test.ts (6 tests) 4ms
+(node:25215) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:25221) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:25208) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:25233) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:25227) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:25209) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:25264) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ✓ tests/secret-gate.test.ts (7 tests) 134ms
+ ✓ tests/manifest.test.ts (4 tests) 2ms
+stderr | tests/search-lifecycle-service.test.ts > Search lifecycle: launch, failure rules and startup recovery > DS-001: start a search > fails the search as run_failed and terminates the run when the stream cannot be followed
+Lead Radar could not subscribe to the run of search 482a1bc7-27cc-4ffb-8008-f2203b27cbae: Error: transport
+    at [90m/tmp/lr-newclone2/[39mtests/search-lifecycle-service.test.ts:80:38
+    at [90mfile:///tmp/lr-newclone2/[39mnode_modules/[4m@vitest/runner[24m/dist/chunk-hooks.js:155:11
+    at [90mfile:///tmp/lr-newclone2/[39mnode_modules/[4m@vitest/runner[24m/dist/chunk-hooks.js:752:26
+    at [90mfile:///tmp/lr-newclone2/[39mnode_modules/[4m@vitest/runner[24m/dist/chunk-hooks.js:1897:20
+    at new Promise (<anonymous>)
+    at runWithTimeout [90m(file:///tmp/lr-newclone2/[39mnode_modules/[4m@vitest/runner[24m/dist/chunk-hooks.js:1863:10[90m)[39m
+    at runTest [90m(file:///tmp/lr-newclone2/[39mnode_modules/[4m@vitest/runner[24m/dist/chunk-hooks.js:1574:12[90m)[39m
+[90m    at processTicksAndRejections (node:internal/process/task_queues:103:5)[39m
+    at runSuite [90m(file:///tmp/lr-newclone2/[39mnode_modules/[4m@vitest/runner[24m/dist/chunk-hooks.js:1729:8[90m)[39m
+    at runSuite [90m(file:///tmp/lr-newclone2/[39mnode_modules/[4m@vitest/runner[24m/dist/chunk-hooks.js:1729:8[90m)[39m
+
+ ✓ tests/read-and-decision.test.ts (6 tests) 745ms
+ ✓ tests/search-settings.test.ts (15 tests) 1171ms
+ ✓ tests/tavily.test.ts (29 tests) 1538ms
+ ✓ tests/result-rules.test.ts (17 tests) 1710ms
+ ✓ tests/search-result-service.test.ts (20 tests) 1736ms
+ ✓ tests/search-lifecycle-service.test.ts (25 tests) 1861ms
+
+ Test Files  9 passed (9)
+      Tests  129 passed (129)
+   Start at  16:35:34
+   Duration  2.31s (transform 930ms, setup 0ms, collect 1.89s, tests 8.90s, environment 1ms, prepare 749ms)
+
+
+> @autobyteus/lead-radar@1.0.0 build
+> autobyteus-app pack
+
+Generated importable package at /tmp/lr-newclone2/dist/importable-package
+Generated application root at /tmp/lr-newclone2/dist/importable-package/applications/lead-radar
+
+> @autobyteus/lead-radar@1.0.0 validate
+> autobyteus-app validate --package-root dist/importable-package --target package
+
+Package is valid: /tmp/lr-newclone2/dist/importable-package
+
+> @autobyteus/lead-radar@1.0.0 package:release
+> node scripts/package-release.mjs
+
+lead-radar-1.0.0.tar.gz
+sha256 61101a28b04dcadf911e593e895d9c2530c8b082f2b3aaefc6139d0ef3456ab9
+No secret-like value in 77 files.

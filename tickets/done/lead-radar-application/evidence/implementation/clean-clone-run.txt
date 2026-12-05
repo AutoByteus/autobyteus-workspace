@@ -1,0 +1,73 @@
+commit 221d909f9bebb87a0e3dc6216f5bb9836588675a
+
+> @autobyteus/lead-radar@1.0.0 typecheck
+> tsc -p tsconfig.json --noEmit && tsc -p tsconfig.frontend.json --noEmit
+
+
+> @autobyteus/lead-radar@1.0.0 test
+> vitest run --no-watch
+
+
+ RUN  v3.2.7 /tmp/lr-newclone
+
+ ✓ tests/quote-matcher.test.ts (6 tests) 3ms
+(node:17435) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:17453) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:17441) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:17459) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:17447) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:17434) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:17473) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ✓ tests/manifest.test.ts (4 tests) 3ms
+stderr | tests/search-lifecycle-service.test.ts > Search lifecycle: launch, failure rules and startup recovery > DS-001: start a search > fails the search as run_failed and terminates the run when the stream cannot be followed
+Lead Radar could not subscribe to the run of search 9fa94941-a15d-4254-9077-f769a49a75be: Error: transport
+    at [90m/tmp/lr-newclone/[39mtests/search-lifecycle-service.test.ts:80:38
+    at [90mfile:///tmp/lr-newclone/[39mnode_modules/[4m@vitest/runner[24m/dist/chunk-hooks.js:155:11
+    at [90mfile:///tmp/lr-newclone/[39mnode_modules/[4m@vitest/runner[24m/dist/chunk-hooks.js:752:26
+    at [90mfile:///tmp/lr-newclone/[39mnode_modules/[4m@vitest/runner[24m/dist/chunk-hooks.js:1897:20
+    at new Promise (<anonymous>)
+    at runWithTimeout [90m(file:///tmp/lr-newclone/[39mnode_modules/[4m@vitest/runner[24m/dist/chunk-hooks.js:1863:10[90m)[39m
+    at runTest [90m(file:///tmp/lr-newclone/[39mnode_modules/[4m@vitest/runner[24m/dist/chunk-hooks.js:1574:12[90m)[39m
+[90m    at processTicksAndRejections (node:internal/process/task_queues:103:5)[39m
+    at runSuite [90m(file:///tmp/lr-newclone/[39mnode_modules/[4m@vitest/runner[24m/dist/chunk-hooks.js:1729:8[90m)[39m
+    at runSuite [90m(file:///tmp/lr-newclone/[39mnode_modules/[4m@vitest/runner[24m/dist/chunk-hooks.js:1729:8[90m)[39m
+
+ ✓ tests/read-and-decision.test.ts (6 tests) 645ms
+ ✓ tests/search-settings.test.ts (14 tests) 1062ms
+ ✓ tests/tavily.test.ts (29 tests) 1692ms
+ ✓ tests/result-rules.test.ts (17 tests) 1970ms
+ ✓ tests/search-result-service.test.ts (20 tests) 1988ms
+ ✓ tests/search-lifecycle-service.test.ts (25 tests) 2160ms
+
+ Test Files  8 passed (8)
+      Tests  121 passed (121)
+   Start at  16:04:57
+   Duration  2.65s (transform 926ms, setup 0ms, collect 1.88s, tests 9.52s, environment 1ms, prepare 636ms)
+
+
+> @autobyteus/lead-radar@1.0.0 build
+> autobyteus-app pack
+
+Generated importable package at /tmp/lr-newclone/dist/importable-package
+Generated application root at /tmp/lr-newclone/dist/importable-package/applications/lead-radar
+
+> @autobyteus/lead-radar@1.0.0 validate
+> autobyteus-app validate --package-root dist/importable-package --target package
+
+Package is valid: /tmp/lr-newclone/dist/importable-package
+
+> @autobyteus/lead-radar@1.0.0 package:release
+> node scripts/package-release.mjs
+
+lead-radar-1.0.0.tar.gz
+sha256 2a3604729ba68f393e3c94c9eedc8245ac9fb2b1ab9d9314c49ee8bc198a7012
+No secret-like value in 76 files.
+lead-radar-1.0.0.tar.gz: OK
+2a3604729ba68f393e3c94c9eedc8245ac9fb2b1ab9d9314c49ee8bc198a7012  lead-radar-1.0.0.tar.gz

@@ -1,0 +1,88 @@
+commit 73d78aaf412108b7f3c626e7fb1182196217e7f6
+
+> @autobyteus/lead-radar@1.0.0 typecheck
+> tsc -p tsconfig.json --noEmit && tsc -p tsconfig.frontend.json --noEmit
+
+
+> @autobyteus/lead-radar@1.0.0 test
+> vitest run --no-watch
+
+
+ RUN  v3.2.7 /tmp/lr-newclone3
+
+(node:3642) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:3641) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:3660) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:3648) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:3666) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:3681) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:3697) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:3669) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:3654) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ↓ tests/e2e/lead-radar.e2e.test.ts (15 tests | 15 skipped)
+ ↓ tests/e2e/lead-radar.ui.e2e.test.ts (4 tests | 4 skipped)
+(node:3873) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ✓ tests/quote-matcher.test.ts (6 tests) 5ms
+ ✓ tests/secret-gate.test.ts (7 tests) 117ms
+(node:3935) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ✓ tests/manifest.test.ts (4 tests) 3ms
+(node:4065) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+stderr | tests/search-lifecycle-service.test.ts > Search lifecycle: launch, failure rules and startup recovery > DS-001: start a search > fails the search as run_failed and terminates the run when the stream cannot be followed
+Lead Radar could not subscribe to the run of search 892d9492-7ba4-4fe0-aa47-d62121d67873: Error: transport
+    at [90m/tmp/lr-newclone3/[39mtests/search-lifecycle-service.test.ts:80:38
+    at [90mfile:///tmp/lr-newclone3/[39mnode_modules/[4m@vitest/runner[24m/dist/chunk-hooks.js:155:11
+    at [90mfile:///tmp/lr-newclone3/[39mnode_modules/[4m@vitest/runner[24m/dist/chunk-hooks.js:752:26
+    at [90mfile:///tmp/lr-newclone3/[39mnode_modules/[4m@vitest/runner[24m/dist/chunk-hooks.js:1897:20
+    at new Promise (<anonymous>)
+    at runWithTimeout [90m(file:///tmp/lr-newclone3/[39mnode_modules/[4m@vitest/runner[24m/dist/chunk-hooks.js:1863:10[90m)[39m
+    at runTest [90m(file:///tmp/lr-newclone3/[39mnode_modules/[4m@vitest/runner[24m/dist/chunk-hooks.js:1574:12[90m)[39m
+[90m    at processTicksAndRejections (node:internal/process/task_queues:103:5)[39m
+    at runSuite [90m(file:///tmp/lr-newclone3/[39mnode_modules/[4m@vitest/runner[24m/dist/chunk-hooks.js:1729:8[90m)[39m
+    at runSuite [90m(file:///tmp/lr-newclone3/[39mnode_modules/[4m@vitest/runner[24m/dist/chunk-hooks.js:1729:8[90m)[39m
+
+ ✓ tests/read-and-decision.test.ts (6 tests) 802ms
+ ✓ tests/busy-database.test.ts (2 tests) 875ms
+   ✓ a busy database > a tool write waits for a reader in another process and succeeds  450ms
+   ✓ a busy database > a failure write waits for a reader in another process and the search ends failed  425ms
+ ✓ tests/search-settings.test.ts (15 tests) 1454ms
+ ✓ tests/tavily.test.ts (29 tests) 1928ms
+ ✓ tests/result-rules.test.ts (17 tests) 2317ms
+   ✓ Result rules that depend on the search's settings and its Tavily record > an empty lead list needs searches that really ran (AC-014) > refuses an empty list with no queries, in either mode  311ms
+ ✓ tests/search-result-service.test.ts (20 tests) 2359ms
+ ✓ tests/search-lifecycle-service.test.ts (25 tests) 2542ms
+
+ Test Files  10 passed | 2 skipped (12)
+      Tests  131 passed | 19 skipped (150)
+   Start at  19:27:16
+   Duration  3.10s (transform 929ms, setup 0ms, collect 2.67s, tests 12.40s, environment 2ms, prepare 872ms)
+
+
+> @autobyteus/lead-radar@1.0.0 build
+> autobyteus-app pack
+
+Generated importable package at /tmp/lr-newclone3/dist/importable-package
+Generated application root at /tmp/lr-newclone3/dist/importable-package/applications/lead-radar
+
+> @autobyteus/lead-radar@1.0.0 validate
+> autobyteus-app validate --package-root dist/importable-package --target package
+
+Package is valid: /tmp/lr-newclone3/dist/importable-package
+
+> @autobyteus/lead-radar@1.0.0 package:release
+> node scripts/package-release.mjs
+
+lead-radar-1.0.0.tar.gz
+sha256 6330641d7ea174008d72836913193a30bdd4b62579f964250648e032f7e6eabe
+No secret-like value in 90 files.

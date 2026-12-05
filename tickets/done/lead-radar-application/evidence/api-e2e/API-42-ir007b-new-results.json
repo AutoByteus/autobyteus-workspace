@@ -1,0 +1,996 @@
+{
+  "release": {
+    "file": "lead-radar-1.0.0.tar.gz",
+    "sha256": "a8485d8f5368e0886a7573d5bb97a8378e1cc9268fbbc1a4bc8c7e10a08b86a8",
+    "bytes": 43278
+  },
+  "serverPackage": {
+    "version": "1.5.15-beta.10",
+    "dir": "<scratch>/beta10/server"
+  },
+  "applicationsSectionIds": [
+    "applications-manager",
+    "applications-off-note",
+    "applications-off-link"
+  ],
+  "applicationsWereOff": true,
+  "warning": "AutoByteus has not checked this application lead-radar-1.0.0.tar.gz is not from the list of applications. An application runs on this node and can use its data. Install it only if you trust the person who sent it. Cancel Install",
+  "installMessage": {
+    "done": "Lead Radar is installed.",
+    "error": null,
+    "requests": [
+      "POST <node>/rest/application-package-files?fileName=lead-radar-1.0.0.tar.gz&replace=false",
+      "-> 200"
+    ]
+  },
+  "packages": [
+    {
+      "packageId": "application-file:lead-radar",
+      "displayName": "lead-radar",
+      "sourceKind": "FILE",
+      "sourceSummary": null,
+      "fileName": "lead-radar-1.0.0.tar.gz",
+      "applicationCount": 1,
+      "isPlatformOwned": false,
+      "isRemovable": true
+    }
+  ],
+  "installedManifests": [
+    "<node workdir>/node-data/application-packages/file/lead-radar/applications/lead-radar/application.json"
+  ],
+  "installedBackends": [
+    "<node workdir>/node-data/application-packages/file/lead-radar/applications/lead-radar/backend/dist/entry.mjs"
+  ],
+  "installedMatchesRelease": {
+    "releaseFiles": 10,
+    "installedFiles": 10,
+    "mismatches": [],
+    "entrySha256": "5c31718607fe8d153c9f0db6e485323052b762cc81a9ec35676a1de8f7754794"
+  },
+  "fields": [
+    "disclosureName",
+    "draftTone",
+    "platforms",
+    "maxLeads",
+    "tavilyApiKey"
+  ],
+  "tavilyFieldText": "Tavily API key Required Not set Lead Radar reads the product and finds posts and companies through Tavily. Get a free key at tavily.com (1,000 credits a month, about 40 searches). The key stays in AutoByteus's vault. Set secret Tavily API key is not set.",
+  "keyMessages": [
+    " Set secret Tavily API key is not set.",
+    " Save settings Cancel changes Check the setup before opening the app Tavily API key is not set."
+  ],
+  "header": [
+    {
+      "label": "open-1440",
+      "viewport": "1440x1100",
+      "trigger": {
+        "x": 1368,
+        "y": 24,
+        "w": 48,
+        "h": 48
+      },
+      "pill": {
+        "x": 1035,
+        "y": 15,
+        "w": 317,
+        "h": 24
+      },
+      "topbar": {
+        "x": 0,
+        "y": 0,
+        "w": 1440,
+        "h": 55
+      },
+      "frame": {
+        "x": 0,
+        "y": 0,
+        "w": 1440,
+        "h": 1100
+      },
+      "overlapAreaPx": 0,
+      "pillText": "Runs on your own runtime · nothing is posted",
+      "target": {
+        "x": 360,
+        "y": 234,
+        "w": 567,
+        "h": 52
+      },
+      "button": {
+        "x": 937,
+        "y": 234,
+        "w": 143,
+        "h": 52
+      },
+      "buttonReachable": true,
+      "horizontalOverflow": false
+    },
+    {
+      "label": "open-1024",
+      "viewport": "1024x800",
+      "trigger": {
+        "x": 952,
+        "y": 24,
+        "w": 48,
+        "h": 48
+      },
+      "pill": {
+        "x": 619,
+        "y": 15,
+        "w": 317,
+        "h": 24
+      },
+      "topbar": {
+        "x": 0,
+        "y": 0,
+        "w": 1024,
+        "h": 55
+      },
+      "frame": {
+        "x": 0,
+        "y": 0,
+        "w": 1024,
+        "h": 800
+      },
+      "overlapAreaPx": 0,
+      "pillText": "Runs on your own runtime · nothing is posted",
+      "target": {
+        "x": 152,
+        "y": 234,
+        "w": 567,
+        "h": 52
+      },
+      "button": {
+        "x": 729,
+        "y": 234,
+        "w": 143,
+        "h": 52
+      },
+      "buttonReachable": true,
+      "horizontalOverflow": false
+    },
+    {
+      "label": "open-560",
+      "viewport": "560x900",
+      "trigger": {
+        "x": 492,
+        "y": 20,
+        "w": 48,
+        "h": 48
+      },
+      "pill": {
+        "x": 24,
+        "y": 54,
+        "w": 317,
+        "h": 22
+      },
+      "topbar": {
+        "x": 0,
+        "y": 0,
+        "w": 560,
+        "h": 89
+      },
+      "frame": {
+        "x": 0,
+        "y": 0,
+        "w": 560,
+        "h": 900
+      },
+      "overlapAreaPx": 0,
+      "pillText": "Runs on your own runtime · nothing is posted",
+      "target": {
+        "x": 24,
+        "y": 291,
+        "w": 512,
+        "h": 52
+      },
+      "button": {
+        "x": 24,
+        "y": 353,
+        "w": 512,
+        "h": 52
+      },
+      "buttonReachable": true,
+      "horizontalOverflow": false
+    },
+    {
+      "label": "open-390",
+      "viewport": "390x844",
+      "trigger": {
+        "x": 322,
+        "y": 20,
+        "w": 48,
+        "h": 48
+      },
+      "pill": {
+        "x": 24,
+        "y": 54,
+        "w": 278,
+        "h": 40
+      },
+      "topbar": {
+        "x": 0,
+        "y": 0,
+        "w": 390,
+        "h": 107
+      },
+      "frame": {
+        "x": 0,
+        "y": 0,
+        "w": 390,
+        "h": 844
+      },
+      "overlapAreaPx": 0,
+      "pillText": "Runs on your own runtime · nothing is posted",
+      "target": {
+        "x": 24,
+        "y": 359,
+        "w": 342,
+        "h": 52
+      },
+      "button": {
+        "x": 24,
+        "y": 421,
+        "w": 342,
+        "h": 52
+      },
+      "buttonReachable": true,
+      "horizontalOverflow": false
+    },
+    {
+      "label": "result-1440",
+      "viewport": "1440x1100",
+      "trigger": {
+        "x": 1368,
+        "y": 24,
+        "w": 48,
+        "h": 48
+      },
+      "pill": {
+        "x": 1035,
+        "y": 15,
+        "w": 317,
+        "h": 24
+      },
+      "topbar": {
+        "x": 0,
+        "y": 0,
+        "w": 1440,
+        "h": 55
+      },
+      "frame": {
+        "x": 0,
+        "y": 0,
+        "w": 1440,
+        "h": 1100
+      },
+      "overlapAreaPx": 0,
+      "pillText": "Runs on your own runtime · nothing is posted",
+      "target": {
+        "x": 360,
+        "y": 234,
+        "w": 567,
+        "h": 52
+      },
+      "button": {
+        "x": 937,
+        "y": 234,
+        "w": 143,
+        "h": 52
+      },
+      "buttonReachable": true,
+      "horizontalOverflow": false
+    },
+    {
+      "label": "result-560",
+      "viewport": "560x900",
+      "trigger": {
+        "x": 492,
+        "y": 20,
+        "w": 48,
+        "h": 48
+      },
+      "pill": {
+        "x": 24,
+        "y": 54,
+        "w": 317,
+        "h": 22
+      },
+      "topbar": {
+        "x": 0,
+        "y": 0,
+        "w": 560,
+        "h": 89
+      },
+      "frame": {
+        "x": 0,
+        "y": 0,
+        "w": 560,
+        "h": 900
+      },
+      "overlapAreaPx": 0,
+      "pillText": "Runs on your own runtime · nothing is posted",
+      "target": {
+        "x": 24,
+        "y": 291,
+        "w": 512,
+        "h": 52
+      },
+      "button": {
+        "x": 24,
+        "y": 353,
+        "w": 512,
+        "h": 52
+      },
+      "buttonReachable": true,
+      "horizontalOverflow": false
+    },
+    {
+      "label": "result-390",
+      "viewport": "390x844",
+      "trigger": {
+        "x": 322,
+        "y": 20,
+        "w": 48,
+        "h": 48
+      },
+      "pill": {
+        "x": 24,
+        "y": 54,
+        "w": 278,
+        "h": 40
+      },
+      "topbar": {
+        "x": 0,
+        "y": 0,
+        "w": 390,
+        "h": 107
+      },
+      "frame": {
+        "x": 0,
+        "y": 0,
+        "w": 390,
+        "h": 844
+      },
+      "overlapAreaPx": 0,
+      "pillText": "Runs on your own runtime · nothing is posted",
+      "target": {
+        "x": 24,
+        "y": 359,
+        "w": 342,
+        "h": 52
+      },
+      "button": {
+        "x": 24,
+        "y": 421,
+        "w": 342,
+        "h": 52
+      },
+      "buttonReachable": true,
+      "horizontalOverflow": false
+    }
+  ],
+  "canvas": [
+    {
+      "label": "panel open, window 1024 px (default panel width)",
+      "viewport": "1024x800",
+      "canvasWidth": 480,
+      "panel": {
+        "x": 488,
+        "y": 0,
+        "w": 536,
+        "h": 800
+      },
+      "pill": {
+        "x": 24,
+        "y": 54,
+        "w": 317,
+        "h": 22
+      },
+      "target": {
+        "x": 24,
+        "y": 316,
+        "w": 432,
+        "h": 52
+      },
+      "button": {
+        "x": 24,
+        "y": 378,
+        "w": 432,
+        "h": 52
+      },
+      "buttonReachable": true,
+      "horizontalOverflow": false
+    },
+    {
+      "label": "panel open, window 1024 px (panel dragged to its widest)",
+      "viewport": "1024x800",
+      "canvasWidth": 480,
+      "panel": {
+        "x": 488,
+        "y": 0,
+        "w": 536,
+        "h": 800
+      },
+      "pill": {
+        "x": 24,
+        "y": 54,
+        "w": 317,
+        "h": 22
+      },
+      "target": {
+        "x": 24,
+        "y": 316,
+        "w": 432,
+        "h": 52
+      },
+      "button": {
+        "x": 24,
+        "y": 378,
+        "w": 432,
+        "h": 52
+      },
+      "buttonReachable": true,
+      "horizontalOverflow": false
+    }
+  ],
+  "durationSeconds": 52,
+  "workerProcessSamples": [
+    "/usr/bin/node <scratch>/beta10/server/dist/application-engine/worker/application-worker-entry.js | cwd=<node workdir>/node-data/application-packages/file/lead-radar/applications/lead-radar",
+    "/usr/lib/node_modules/@openai/codex/node_modules/@openai/codex-linux-arm64/vendor/aarch64-unknown-linux-musl/bin/codex app-server -c agents.enabled=false | cwd=<node workdir>/node-data/applications/bundle-app__6170706c69636174696f6e2d66696c653a6c6561642d7261646172__6c6561642d7261646172/runtime",
+    "/usr/lib/node_modules/@openai/codex/node_modules/@openai/codex-linux-arm64/vendor/aarch64-unknown-linux-musl/bin/codex-code-mode-host --listen grpc+stdio:// | cwd=<node workdir>/node-data/applications/bundle-app__6170706c69636174696f6e2d66696c653a6c6561642d7261646172__6c6561642d7261646172/runtime"
+  ],
+  "search": {
+    "status": "done",
+    "stage": "writing_drafts",
+    "failureKind": null,
+    "failureMessage": null,
+    "profile": {
+      "productName": "Cal.com",
+      "summary": "Open source scheduling software that lets people book time with you without the back and forth.",
+      "problems": [
+        "Back-and-forth scheduling",
+        "Making it easy for people to book time",
+        "Providing scheduling infrastructure"
+      ],
+      "idealCustomer": "People and teams who need others to book time with them.",
+      "painPhrases": [
+        "stop the back and forth",
+        "let people book time with me",
+        "need scheduling infrastructure",
+        "make booking time easier"
+      ],
+      "website": "https://cal.com"
+    },
+    "queriesRun": [
+      "site:reddit.com OR site:news.ycombinator.com OR site:indiehackers.com \"back and forth\" scheduling",
+      "site:reddit.com OR site:stackoverflow.com OR site:quora.com \"let people book time\"",
+      "site:reddit.com OR site:news.ycombinator.com OR site:indiehackers.com scheduling booking links",
+      "site:reddit.com OR site:dev.to OR site:medium.com \"scheduling infrastructure\"",
+      "site:x.com OR site:twitter.com OR site:linkedin.com OR site:quora.com frustrated scheduling meetings"
+    ],
+    "leads": 7,
+    "companies": 0,
+    "drafts": 5
+  },
+  "leads": [
+    {
+      "score": 10,
+      "kind": "complaining",
+      "quoteCheck": "verified",
+      "platform": "reddit.com",
+      "url": "https://www.reddit.com/r/startups/comments/lr0002/calendar_ping_pong_is_killing_my_sales_calls/",
+      "quote": "Eight emails to agree on one call. There has to be a better way than sending times back an",
+      "draft": "Eight emails for one call is exhausting, especially when prospects could choose a time themselves. Cal.com lets you shar"
+    },
+    {
+      "score": 9,
+      "kind": "asking",
+      "quoteCheck": "verified",
+      "platform": "reddit.com",
+      "url": "https://www.reddit.com/r/SaaS/comments/lr0001/anyone_found_a_scheduling_tool_that_does_not_double_book/",
+      "quote": "I need a scheduling tool that checks my calendar before it offers a time.",
+      "draft": "Double-booking clients is a painful way to spend a week. A scheduler that checks your calendar before showing availabili"
+    },
+    {
+      "score": 9,
+      "kind": "asking",
+      "quoteCheck": "verified",
+      "platform": "news.ycombinator.com",
+      "url": "https://news.ycombinator.com/item?id=900001",
+      "quote": "Looking for an open source scheduling link we can host ourselves.",
+      "draft": "The per-seat cost can sting for a five-person team, and self-hosting may be important for control. Cal.com is open sourc"
+    },
+    {
+      "score": 9,
+      "kind": "asking",
+      "quoteCheck": "verified",
+      "platform": "indiehackers.com",
+      "url": "https://www.indiehackers.com/post/lr0003-how-do-you-handle-booking-for-coaching-calls",
+      "quote": "I coach founders and book twelve calls a week by hand.",
+      "draft": "Twelve calls a week by hand is a lot to coordinate. A booking page that handles payments and syncs with Google Calendar "
+    },
+    {
+      "score": 8,
+      "kind": "complaining",
+      "quoteCheck": "verified",
+      "platform": "x.com",
+      "url": "https://x.com/someone/status/1700000000000000001",
+      "quote": "scheduling links that cannot see my real calendar are useless",
+      "draft": "Agreed—if a scheduling link cannot see your real calendar, it can create more work instead of less. Cal.com is built to "
+    },
+    {
+      "score": 4,
+      "kind": "article",
+      "quoteCheck": "verified",
+      "platform": "medium.com",
+      "url": "https://medium.com/@someone/how-to-set-up-a-booking-page-5a5a5a",
+      "quote": "A tutorial on setting up a booking page, with screenshots and tips on time zones.",
+      "draft": null
+    },
+    {
+      "score": 4,
+      "kind": "article",
+      "quoteCheck": "verified",
+      "platform": "news.ycombinator.com",
+      "url": "https://news.ycombinator.com/item?id=900002",
+      "quote": "A comparison of six scheduling tools by price, calendar support and self hosting.",
+      "draft": null
+    }
+  ],
+  "companies": [],
+  "tavilyCalls": [
+    {
+      "path": "/extract",
+      "bearerIsTheKey": true,
+      "original": "https://api.tavily.com/extract",
+      "query": [
+        "https://cal.com"
+      ],
+      "depth": "basic"
+    },
+    {
+      "path": "/search",
+      "bearerIsTheKey": true,
+      "original": "https://api.tavily.com/search",
+      "query": "cal.com official site product scheduling platform booking links open source",
+      "depth": "basic",
+      "max": 5,
+      "domains": [
+        "cal.com"
+      ]
+    },
+    {
+      "path": "/search",
+      "bearerIsTheKey": true,
+      "original": "https://api.tavily.com/search",
+      "query": "site:reddit.com OR site:news.ycombinator.com OR site:indiehackers.com scheduling booking links",
+      "depth": "advanced",
+      "max": 8,
+      "domains": [
+        "reddit.com",
+        "news.ycombinator.com",
+        "indiehackers.com",
+        "stackoverflow.com",
+        "quora.com",
+        "x.com",
+        "twitter.com"
+      ]
+    },
+    {
+      "path": "/search",
+      "bearerIsTheKey": true,
+      "original": "https://api.tavily.com/search",
+      "query": "site:reddit.com OR site:news.ycombinator.com OR site:indiehackers.com scheduling booking links",
+      "depth": "advanced",
+      "max": 4,
+      "domains": [
+        "linkedin.com",
+        "dev.to",
+        "medium.com"
+      ]
+    },
+    {
+      "path": "/search",
+      "bearerIsTheKey": true,
+      "original": "https://api.tavily.com/search",
+      "query": "site:x.com OR site:twitter.com OR site:linkedin.com OR site:quora.com frustrated scheduling meetings",
+      "depth": "advanced",
+      "max": 8,
+      "domains": [
+        "reddit.com",
+        "news.ycombinator.com",
+        "indiehackers.com",
+        "stackoverflow.com",
+        "quora.com",
+        "x.com",
+        "twitter.com"
+      ]
+    },
+    {
+      "path": "/search",
+      "bearerIsTheKey": true,
+      "original": "https://api.tavily.com/search",
+      "query": "site:x.com OR site:twitter.com OR site:linkedin.com OR site:quora.com frustrated scheduling meetings",
+      "depth": "advanced",
+      "max": 4,
+      "domains": [
+        "linkedin.com",
+        "dev.to",
+        "medium.com"
+      ]
+    },
+    {
+      "path": "/search",
+      "bearerIsTheKey": true,
+      "original": "https://api.tavily.com/search",
+      "query": "site:reddit.com OR site:dev.to OR site:medium.com \"scheduling infrastructure\"",
+      "depth": "advanced",
+      "max": 8,
+      "domains": [
+        "reddit.com",
+        "news.ycombinator.com",
+        "indiehackers.com",
+        "stackoverflow.com",
+        "quora.com",
+        "x.com",
+        "twitter.com"
+      ]
+    },
+    {
+      "path": "/search",
+      "bearerIsTheKey": true,
+      "original": "https://api.tavily.com/search",
+      "query": "site:reddit.com OR site:dev.to OR site:medium.com \"scheduling infrastructure\"",
+      "depth": "advanced",
+      "max": 4,
+      "domains": [
+        "linkedin.com",
+        "dev.to",
+        "medium.com"
+      ]
+    },
+    {
+      "path": "/search",
+      "bearerIsTheKey": true,
+      "original": "https://api.tavily.com/search",
+      "query": "site:reddit.com OR site:news.ycombinator.com OR site:indiehackers.com \"back and forth\" scheduling",
+      "depth": "advanced",
+      "max": 8,
+      "domains": [
+        "reddit.com",
+        "news.ycombinator.com",
+        "indiehackers.com",
+        "stackoverflow.com",
+        "quora.com",
+        "x.com",
+        "twitter.com"
+      ]
+    },
+    {
+      "path": "/search",
+      "bearerIsTheKey": true,
+      "original": "https://api.tavily.com/search",
+      "query": "site:reddit.com OR site:news.ycombinator.com OR site:indiehackers.com \"back and forth\" scheduling",
+      "depth": "advanced",
+      "max": 4,
+      "domains": [
+        "linkedin.com",
+        "dev.to",
+        "medium.com"
+      ]
+    },
+    {
+      "path": "/search",
+      "bearerIsTheKey": true,
+      "original": "https://api.tavily.com/search",
+      "query": "site:reddit.com OR site:stackoverflow.com OR site:quora.com \"let people book time\"",
+      "depth": "advanced",
+      "max": 8,
+      "domains": [
+        "reddit.com",
+        "news.ycombinator.com",
+        "indiehackers.com",
+        "stackoverflow.com",
+        "quora.com",
+        "x.com",
+        "twitter.com"
+      ]
+    },
+    {
+      "path": "/search",
+      "bearerIsTheKey": true,
+      "original": "https://api.tavily.com/search",
+      "query": "site:reddit.com OR site:stackoverflow.com OR site:quora.com \"let people book time\"",
+      "depth": "advanced",
+      "max": 4,
+      "domains": [
+        "linkedin.com",
+        "dev.to",
+        "medium.com"
+      ]
+    },
+    {
+      "path": "/search",
+      "bearerIsTheKey": true,
+      "original": "https://api.tavily.com/search",
+      "query": "companies adopting online appointment scheduling internal teams",
+      "depth": "basic",
+      "max": 8
+    },
+    {
+      "path": "/search",
+      "bearerIsTheKey": true,
+      "original": "https://api.tavily.com/search",
+      "query": "companies hiring scheduling infrastructure engineers calendar booking",
+      "depth": "basic",
+      "max": 8
+    }
+  ],
+  "keyBodiesInBrowserTraffic": [
+    "{\"changes\":[{\"key\":\"tavilyApiKey\",\"action\":\"SET_SECRET\",\"secret\":\"<synthetic key, start only>"
+  ],
+  "browserErrors": [],
+  "nodeCredentialInOutput": false,
+  "checks": [
+    {
+      "name": "release file matches its checksum",
+      "ok": true,
+      "detail": "a8485d8f5368e0886a7573d5bb97a8378e1cc9268fbbc1a4bc8c7e10a08b86a8"
+    },
+    {
+      "name": "the beta.10 node answers",
+      "ok": true,
+      "detail": "GET /rest/health 200"
+    },
+    {
+      "name": "Lead Radar is not installed before",
+      "ok": true
+    },
+    {
+      "name": "a fresh node has Applications off (the section says so and links to Server Settings)",
+      "ok": true,
+      "detail": "Applications is off on this node, so there is nothing to install yet. Turn it on in Server Settings."
+    },
+    {
+      "name": "the Applications switch is on",
+      "ok": true,
+      "detail": "Enabled"
+    },
+    {
+      "name": "Install it yourself offers From a folder and From a file",
+      "ok": true
+    },
+    {
+      "name": "the warning names the file and says AutoByteus has not checked it",
+      "ok": true,
+      "detail": "AutoByteus has not checked this application lead-radar-1.0.0.tar.gz is not from the list of applications. An application runs on this node and can use its data. Install it only if you trust the person who sent it. Cancel Install"
+    },
+    {
+      "name": "the install is reported as done",
+      "ok": true,
+      "detail": "Lead Radar is installed."
+    },
+    {
+      "name": "one row, installed from a file",
+      "ok": true,
+      "detail": "1 row(s): lead-radar File From lead-radar-1.0.0.tar.gz Remove"
+    },
+    {
+      "name": "the node lists Lead Radar",
+      "ok": true,
+      "detail": "{\"id\":\"bundle-app__6170706c69636174696f6e2d66696c653a6c6561642d7261646172__6c6561642d7261646172\",\"localApplicationId\":\"lead-radar\",\"name\":\"Lead Radar\"}"
+    },
+    {
+      "name": "the application files are under the node's data folder (an installed copy)",
+      "ok": true,
+      "detail": "[\"<node workdir>/node-data/application-packages/file/lead-radar/applications/lead-radar/application.json\"]"
+    },
+    {
+      "name": "every file of the release's applications/ folder is in the node's installed copy with the same bytes",
+      "ok": true,
+      "detail": "10 files, entry.mjs 5c31718607fe8d153c9f0db6e485323052b762cc81a9ec35676a1de8f7754794"
+    },
+    {
+      "name": "the setup page shows the five settings in order",
+      "ok": true,
+      "detail": "[\"disclosureName\",\"draftTone\",\"platforms\",\"maxLeads\",\"tavilyApiKey\"]"
+    },
+    {
+      "name": "the Tavily key reads Not set",
+      "ok": true,
+      "detail": "Not set"
+    },
+    {
+      "name": "the Tavily key field says it is required",
+      "ok": true,
+      "detail": "Tavily API key Required Not set Lead Radar reads the product and finds posts and companies through Tavily. Get a free key at tavily.com (1,000 credits a month, about 40 searches). The key stays in AutoByteus's vault. Set secret Tavily API key is not set."
+    },
+    {
+      "name": "Enter application is off without the key",
+      "ok": true
+    },
+    {
+      "name": "the page names the missing key",
+      "ok": true,
+      "detail": "[\" Set secret Tavily API key is not set.\",\" Save settings Cancel changes Check the setup before opening the app Tavily API key is not set.\"]"
+    },
+    {
+      "name": "one password input while the key is typed",
+      "ok": true
+    },
+    {
+      "name": "the key shows as Set",
+      "ok": true
+    },
+    {
+      "name": "Enter application opens once the key is set",
+      "ok": true
+    },
+    {
+      "name": "the page does not hold the key after saving",
+      "ok": true
+    },
+    {
+      "name": "header pill does not touch the configure button at 1440 px",
+      "ok": true,
+      "detail": "{\"trigger\":{\"x\":1368,\"y\":24,\"w\":48,\"h\":48},\"pill\":{\"x\":1035,\"y\":15,\"w\":317,\"h\":24}}"
+    },
+    {
+      "name": "#target is 52 px tall at 1440 px",
+      "ok": true,
+      "detail": "{\"x\":360,\"y\":234,\"w\":567,\"h\":52}"
+    },
+    {
+      "name": "Find leads is 52 px tall and reachable at 1440 px (a trial click lands on it)",
+      "ok": true,
+      "detail": "{\"button\":{\"x\":937,\"y\":234,\"w\":143,\"h\":52},\"reachable\":true}"
+    },
+    {
+      "name": "the page has no horizontal overflow at 1440 px",
+      "ok": true
+    },
+    {
+      "name": "header pill does not touch the configure button at 1024 px",
+      "ok": true,
+      "detail": "{\"trigger\":{\"x\":952,\"y\":24,\"w\":48,\"h\":48},\"pill\":{\"x\":619,\"y\":15,\"w\":317,\"h\":24}}"
+    },
+    {
+      "name": "#target is 52 px tall at 1024 px",
+      "ok": true,
+      "detail": "{\"x\":152,\"y\":234,\"w\":567,\"h\":52}"
+    },
+    {
+      "name": "Find leads is 52 px tall and reachable at 1024 px (a trial click lands on it)",
+      "ok": true,
+      "detail": "{\"button\":{\"x\":729,\"y\":234,\"w\":143,\"h\":52},\"reachable\":true}"
+    },
+    {
+      "name": "the page has no horizontal overflow at 1024 px",
+      "ok": true
+    },
+    {
+      "name": "header pill does not touch the configure button at 560 px",
+      "ok": true,
+      "detail": "{\"trigger\":{\"x\":492,\"y\":20,\"w\":48,\"h\":48},\"pill\":{\"x\":24,\"y\":54,\"w\":317,\"h\":22}}"
+    },
+    {
+      "name": "#target is 52 px tall at 560 px",
+      "ok": true,
+      "detail": "{\"x\":24,\"y\":291,\"w\":512,\"h\":52}"
+    },
+    {
+      "name": "Find leads is 52 px tall and reachable at 560 px (a trial click lands on it)",
+      "ok": true,
+      "detail": "{\"button\":{\"x\":24,\"y\":353,\"w\":512,\"h\":52},\"reachable\":true}"
+    },
+    {
+      "name": "the page has no horizontal overflow at 560 px",
+      "ok": true
+    },
+    {
+      "name": "header pill does not touch the configure button at 390 px",
+      "ok": true,
+      "detail": "{\"trigger\":{\"x\":322,\"y\":20,\"w\":48,\"h\":48},\"pill\":{\"x\":24,\"y\":54,\"w\":278,\"h\":40}}"
+    },
+    {
+      "name": "#target is 52 px tall at 390 px",
+      "ok": true,
+      "detail": "{\"x\":24,\"y\":359,\"w\":342,\"h\":52}"
+    },
+    {
+      "name": "Find leads is 52 px tall and reachable at 390 px (a trial click lands on it)",
+      "ok": true,
+      "detail": "{\"button\":{\"x\":24,\"y\":421,\"w\":342,\"h\":52},\"reachable\":true}"
+    },
+    {
+      "name": "the page has no horizontal overflow at 390 px",
+      "ok": true
+    },
+    {
+      "name": "panel open, window 1024 px (default panel width): the canvas is 480 px wide (480 px or more)",
+      "ok": true,
+      "detail": "{\"canvas\":480,\"panel\":{\"x\":488,\"y\":0,\"w\":536,\"h\":800}}"
+    },
+    {
+      "name": "panel open, window 1024 px (default panel width): #target is 52 px tall",
+      "ok": true,
+      "detail": "{\"x\":24,\"y\":316,\"w\":432,\"h\":52}"
+    },
+    {
+      "name": "panel open, window 1024 px (default panel width): Find leads is 52 px tall and reachable",
+      "ok": true,
+      "detail": "{\"button\":{\"x\":24,\"y\":378,\"w\":432,\"h\":52},\"reachable\":true}"
+    },
+    {
+      "name": "panel open, window 1024 px (default panel width): no horizontal overflow",
+      "ok": true
+    },
+    {
+      "name": "panel open, window 1024 px (panel dragged to its widest): the canvas is 480 px wide (480 px or more)",
+      "ok": true,
+      "detail": "{\"canvas\":480,\"panel\":{\"x\":488,\"y\":0,\"w\":536,\"h\":800}}"
+    },
+    {
+      "name": "panel open, window 1024 px (panel dragged to its widest): #target is 52 px tall",
+      "ok": true,
+      "detail": "{\"x\":24,\"y\":316,\"w\":432,\"h\":52}"
+    },
+    {
+      "name": "panel open, window 1024 px (panel dragged to its widest): Find leads is 52 px tall and reachable",
+      "ok": true,
+      "detail": "{\"button\":{\"x\":24,\"y\":378,\"w\":432,\"h\":52},\"reachable\":true}"
+    },
+    {
+      "name": "panel open, window 1024 px (panel dragged to its widest): no horizontal overflow",
+      "ok": true
+    },
+    {
+      "name": "with the result shown, the header pill does not touch the configure button at 1440 px",
+      "ok": true
+    },
+    {
+      "name": "with the result shown, the header pill does not touch the configure button at 560 px",
+      "ok": true
+    },
+    {
+      "name": "with the result shown, the header pill does not touch the configure button at 390 px",
+      "ok": true
+    },
+    {
+      "name": "the search is done",
+      "ok": true,
+      "detail": "{\"status\":\"done\",\"stage\":\"writing_drafts\",\"failureKind\":null,\"failureMessage\":null,\"profile\":{\"productName\":\"Cal.com\",\"summary\":\"Open source scheduling software that lets people book time with you without the back and forth.\",\"problems\":[\"Back-and-forth scheduling\",\"Making it easy for people to book time\",\"Providing scheduling infrastructure\"],\"idealCustomer\":\"People and teams who need others to book time with them.\",\"painPhrases\":[\"stop the back and forth\",\"let people book time with me\",\"need scheduling infrastructure\",\"make booking time easier\"],\"website\":\"https://cal.com\"},\"queriesRun\":[\"site:reddit.com OR site:news.ycombinator.com OR site:indiehackers.com \\\"back and forth\\\" scheduling\",\"site:reddit.com OR site:stackoverflow.com OR site:quora.com \\\"let people book time\\\"\",\"site:reddit.com OR site:news.ycombinator.com OR site:indiehackers.com scheduling booking links\",\"site:reddit.com OR site:dev.to OR site:medium.com \\\"scheduling infrastructure\\\"\",\"site:x.com OR site:twitter.com OR site:linkedin.com OR site:quora.com frustrated scheduling meetings\"],\"leads\":7,\"companies\":0,\"drafts\":5}"
+    },
+    {
+      "name": "it found leads from the stand-in's posts",
+      "ok": true
+    },
+    {
+      "name": "it has drafts",
+      "ok": true
+    },
+    {
+      "name": "the application called Tavily /search and /extract through its own worker",
+      "ok": true,
+      "detail": "14 calls"
+    },
+    {
+      "name": "every Tavily call carried the key as a bearer token",
+      "ok": true
+    },
+    {
+      "name": "every call names the real endpoint it was redirected from",
+      "ok": true,
+      "detail": "[\"https://api.tavily.com/extract\",\"https://api.tavily.com/search\"]"
+    },
+    {
+      "name": "the key is not in the node's output or its answers",
+      "ok": true
+    },
+    {
+      "name": "the key is not in anything the browser sent or received (except the one request that sets it)",
+      "ok": true,
+      "detail": "1 body(ies) hold it"
+    }
+  ]
+}

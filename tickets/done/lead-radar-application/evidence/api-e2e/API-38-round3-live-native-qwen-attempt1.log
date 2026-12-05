@@ -1,0 +1,31 @@
+# Round 3: live FULL run, native runtime, qwen/qwen3.6-35b-a3b, attempt 1 (ended incomplete)
+# Command: AUTOBYTEUS_SERVER_DIR=<server> LEAD_RADAR_RELEASE_FILE=<release> npx vite-node tests/e2e/live/live-full-run.ts <lm-studio-host-through-proxy> qwen/qwen3.6-35b-a3b cal.com <maxWaitSeconds> stub
+# Commit under test: app bd9f1b7 release + 66b3b37 script
+# Environment: ENV-9: AutoByteus server built from 239c1ef6a8; app release from bd9f1b7 (script from 66b3b37); native runtime, real model on LM Studio host <lm-studio-host>:1234 through the logging proxy; Tavily = local stand-in (search and extract), synthetic key; throwaway node on its own port and data folder
+# Date: 2026-12-04 07:06 UTC. Case IDs: API-38
+# Look for: failureKind incomplete: the model's reply after 'Tavily could not read this page.' was empty (see the exchange file); the page read had returned nothing because the stand-in has no page for https://cal.com
+
+2026-12-04T07:06:42.313Z node up http://127.0.0.1:35751 runtime=native tavily=stub
+import {"data":{"importApplicationPackage":[{"packageId":"application-local:%2Ftmp%2Flead-radar-livefull-AdwHzp%2Frelease-extracted","applicationCount":1}]}}
+catalog models ["deepseek-ocr:lmstudio@127.0.0.1:19001","google/gemma-4-26b-a4b:lmstudio@127.0.0.1:19001","qwen/qwen3.6-35b-a3b:lmstudio@127.0.0.1:19001","text-embedding-nomic-embed-text-v1.5:lmstudio@127.0.0.1:19001"]
+chosen model qwen/qwen3.6-35b-a3b:lmstudio@127.0.0.1:19001
+put slot 200
+set key 200
+2026-12-04T07:06:44.405Z startSearch 200 {"result":{"searchId":"212f4c76-691e-4b3d-be98-41d85727e654"}}
+2026-12-04T07:06:48.420Z running stage=reading_product kind=- leads=0 companies=0 drafts=0 tavilyCalls=0
+2026-12-04T07:07:25.532Z failed stage=reading_product kind=incomplete leads=0 companies=0 drafts=0 tavilyCalls=1
+FINAL {
+ "status": "failed",
+ "stage": "reading_product",
+ "failureKind": "incomplete",
+ "failureMessage": "The agent finished without delivering results.",
+ "profile": null,
+ "queriesRun": null,
+ "leads": 0,
+ "companies": 0,
+ "drafts": 0
+}
+tavily calls 1 [{"path":"/extract","authorizationIsKey":true,"original":"https://api.tavily.com/extract","query":["https://cal.com"],"depth":"basic"}]
+the key found in node output or responses: false
+cleaned
+exit 0

@@ -1,0 +1,23 @@
+# API-31, API-32 (mutant: 5 s busy timeout on the application's connections)
+# Command: LEAD_RADAR_RELEASE_FILE=<mutant release> RUN_LEAD_RADAR_E2E=1 AUTOBYTEUS_SERVER_DIR=<...> npx vitest run tests/e2e --no-watch -t 'API-3[12]'
+# Commit under test: AutoByteus/autobyteus-lead-radar 7f07190 (release file built from it); AutoByteus server build of branch codex/lead-radar-application head 642a5a9ffc
+# Environment: Linux aarch64 container, Node v22.23.5, node:sqlite; built autobyteus-server-ts started per case with APP_ENV=test, own data folder in /tmp; scripted model + Tavily stand-in; synthetic key only; mutant = working clone with one change, see API-31-busy-timeout-mutant.diff
+# Date: 2026-12-03 ~17:2xZ. Case ID: API-31, API-32 (mutant: 5 s busy timeout on the application's connections)
+
+
+ RUN  v3.2.7 /root/.autobyteus-e2e/a36/app
+
+(node:57812) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+stdout | tests/e2e/lead-radar.e2e.test.ts > Lead Radar in a real AutoByteus node > API-32: a page that reads during every step of six searches never gets an error, and each search ends done
+API-32: 284 page reads, 2 refused by the node itself with "database is locked" (FU-005)
+
+ ✓ tests/e2e/lead-radar.e2e.test.ts (15 tests | 13 skipped) 29678ms
+   ✓ Lead Radar in a real AutoByteus node > API-31: writes by the agent's tools, the user's Stop and the monitor wait for a reader of the database instead of failing  1656ms
+   ✓ Lead Radar in a real AutoByteus node > API-32: a page that reads during every step of six searches never gets an error, and each search ends done  2898ms
+
+ Test Files  1 passed (1)
+      Tests  2 passed | 13 skipped (15)
+   Start at  17:22:08
+   Duration  30.09s (transform 136ms, setup 0ms, collect 155ms, tests 29.68s, environment 0ms, prepare 94ms)
+

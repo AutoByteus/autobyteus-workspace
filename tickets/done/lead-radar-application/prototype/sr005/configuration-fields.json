@@ -1,0 +1,10 @@
+[
+  {"key": "disclosureName", "kind": "text", "label": "Your name in the disclosure line", "description": "Used in each draft's disclosure, for example \"disclosure: I'm Ryan and I work on Cal.com\". Leave empty to write \"disclosure: I work on <product>\".", "required": false, "maxLength": 120},
+  {"key": "draftTone", "kind": "choice", "label": "Draft tone", "required": true, "default": "friendly",
+   "options": [{"value": "friendly", "label": "Friendly"}, {"value": "professional", "label": "Professional"}, {"value": "short", "label": "Short"}]},
+  {"key": "platforms", "kind": "multiChoice", "label": "Sites to search", "required": true,
+   "default": ["reddit", "hackernews", "indiehackers", "stackoverflow", "x", "linkedin", "devto", "medium"],
+   "options": [{"value": "reddit", "label": "Reddit"}, {"value": "hackernews", "label": "Hacker News"}, {"value": "indiehackers", "label": "Indie Hackers"}, {"value": "stackoverflow", "label": "Stack Overflow"}, {"value": "x", "label": "X"}, {"value": "linkedin", "label": "LinkedIn"}, {"value": "devto", "label": "dev.to"}, {"value": "medium", "label": "Medium"}]},
+  {"key": "maxLeads", "kind": "number", "label": "Maximum leads per search", "required": true, "default": 20, "min": 1, "max": 20, "integer": true},
+  {"key": "tavilyApiKey", "kind": "secret", "label": "Tavily API key (optional)", "description": "With a key, Lead Radar searches through Tavily and can check quotes against what the search returned. Without one, it uses your runtime's own web search.", "required": false}
+]

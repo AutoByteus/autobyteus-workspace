@@ -1,0 +1,74 @@
+# Round 3: live FULL run, native runtime, qwen/qwen3.6-35b-a3b, attempt 2 (done)
+# Command: AUTOBYTEUS_SERVER_DIR=<server> LEAD_RADAR_RELEASE_FILE=<release> npx vite-node tests/e2e/live/live-full-run.ts <lm-studio-host-through-proxy> qwen/qwen3.6-35b-a3b cal.com <maxWaitSeconds> stub
+# Commit under test: app bd9f1b7 release + 66b3b37 script
+# Environment: ENV-9: AutoByteus server built from 239c1ef6a8; app release from bd9f1b7 (script from 66b3b37); native runtime, real model on LM Studio host <lm-studio-host>:1234 through the logging proxy; Tavily = local stand-in (search and extract), synthetic key; throwaway node on its own port and data folder
+# Date: 2026-12-04 07:08 UTC. Case IDs: API-38
+# Look for: 'done', 7 leads (5 asking/complaining, 2 article), 5 drafts, 19 Tavily calls, 'the key found in node output or responses: false'
+
+2026-12-04T07:07:59.113Z node up http://127.0.0.1:35423 runtime=native tavily=stub
+import {"data":{"importApplicationPackage":[{"packageId":"application-local:%2Ftmp%2Flead-radar-livefull-1oVd8d%2Frelease-extracted","applicationCount":1}]}}
+catalog models ["deepseek-ocr:lmstudio@127.0.0.1:19002","google/gemma-4-26b-a4b:lmstudio@127.0.0.1:19002","qwen/qwen3.6-35b-a3b:lmstudio@127.0.0.1:19002","text-embedding-nomic-embed-text-v1.5:lmstudio@127.0.0.1:19002"]
+chosen model qwen/qwen3.6-35b-a3b:lmstudio@127.0.0.1:19002
+put slot 200
+set key 200
+2026-12-04T07:08:00.940Z startSearch 200 {"result":{"searchId":"edd376d1-56b9-4382-856b-4e34abe50b6f"}}
+2026-12-04T07:08:04.965Z running stage=reading_product kind=- leads=0 companies=0 drafts=0 tavilyCalls=0
+2026-12-04T07:08:12.982Z running stage=reading_product kind=- leads=0 companies=0 drafts=0 tavilyCalls=2
+2026-12-04T07:08:16.990Z running stage=reading_product kind=- leads=0 companies=0 drafts=0 tavilyCalls=3
+2026-12-04T07:08:21.001Z running stage=reading_product kind=- leads=0 companies=0 drafts=0 tavilyCalls=4
+2026-12-04T07:08:33.026Z running stage=finding_posts kind=- leads=0 companies=0 drafts=0 tavilyCalls=4
+2026-12-04T07:08:41.062Z running stage=finding_posts kind=- leads=0 companies=0 drafts=0 tavilyCalls=10
+2026-12-04T07:08:49.080Z running stage=finding_posts kind=- leads=0 companies=0 drafts=0 tavilyCalls=16
+2026-12-04T07:09:57.240Z running stage=writing_drafts kind=- leads=7 companies=0 drafts=0 tavilyCalls=16
+2026-12-04T07:10:09.264Z running stage=writing_drafts kind=- leads=7 companies=0 drafts=0 tavilyCalls=19
+2026-12-04T07:11:09.528Z done stage=writing_drafts kind=- leads=7 companies=0 drafts=5 tavilyCalls=19
+FINAL {
+ "status": "done",
+ "stage": "writing_drafts",
+ "failureKind": null,
+ "failureMessage": null,
+ "profile": {
+  "productName": "cal.com",
+  "summary": "Open-source scheduling infrastructure that lets people book time without back-and-forth emails. Free for individuals, teams pay per seat, with features like calendar sync, payment collection, time zone support, and self-hosting.",
+  "problems": [
+   "double booking conflicts",
+   "calendar ping pong - endless email back-and-forth to find a time",
+   "no-shows for booked calls",
+   "manual booking processes for coaching or sales",
+   "scheduling tools that can't see real calendar availability"
+  ],
+  "idealCustomer": "small teams, agencies, coaches, sales teams, and startups who need to book meetings efficiently",
+  "painPhrases": [
+   "scheduling tool that does not double book",
+   "calendar ping pong",
+   "open source scheduling link",
+   "self-hosted scheduling",
+   "booking page that takes payment",
+   "scheduling link that sees my real calendar",
+   "booking tool for coaching calls"
+  ],
+  "website": "https://cal.com"
+ },
+ "queriesRun": [
+  "scheduling tool that does not double book calendar sync",
+  "calendar ping pong annoying scheduling back and forth emails",
+  "open source scheduling link self-hosted booking",
+  "looking for booking page that takes payment syncs to google calendar coaching",
+  "Calendly per seat price expensive alternative open source",
+  "no-shows dropped scheduling link real calendar availability"
+ ],
+ "leads": 7,
+ "companies": 0,
+ "drafts": 5
+}
+lead {"score":9,"kind":"asking","quoteCheck":"verified","platform":"reddit","url":"https://www.reddit.com/r/SaaS/comments/lr0001/anyone_found_a_scheduling_tool_that_does_not_double_book/","quote":"We run a small agency and every week two clients end up booked into the same slot","draft":"Double booking is a nightmare for agencies. Have you looked at cal.com? It's an open-source scheduling tool that syncs directly to your cale"}
+lead {"score":9,"kind":"asking","quoteCheck":"verified","platform":"reddit","url":"https://www.reddit.com/r/startups/comments/lr0002/calendar_ping_pong_is_killing_my_sales_calls/","quote":"Eight emails to agree on one call","draft":"Calendar ping pong is exhausting — eight emails for one call is way too many. cal.com lets prospects pick a time directly from your availabl"}
+lead {"score":9,"kind":"asking","quoteCheck":"verified","platform":"news.ycombinator.com","url":"https://news.ycombinator.com/item?id=900001","quote":"Looking for an open source scheduling link we can host ourselves","draft":"Self-hosted scheduling is a great fit for small teams watching costs. cal.com is open source and you can host it yourself, so you control th"}
+lead {"score":9,"kind":"asking","quoteCheck":"verified","platform":"indiehackers.com","url":"https://www.indiehackers.com/post/lr0003-how-do-you-handle-booking-for-coaching-calls","quote":"I coach founders and book twelve calls a week by hand","draft":"Booking twelve calls a week by hand adds up fast. cal.com lets you create a booking page that syncs to Google Calendar and accepts payments,"}
+lead {"score":9,"kind":"complaining","quoteCheck":"verified","platform":"x.com","url":"https://x.com/someone/status/1700000000000000001","quote":"scheduling links that cannot see my real calendar are useless","draft":"Agreed — scheduling links that can't see your real calendar are basically useless. cal.com syncs to your actual calendar availability so cli"}
+lead {"score":3,"kind":"article","quoteCheck":"verified","platform":"news.ycombinator.com","url":"https://news.ycombinator.com/item?id=900002","quote":"A comparison of six scheduling tools by price, calendar support and self hosting","draft":null}
+lead {"score":3,"kind":"article","quoteCheck":"verified","platform":"medium.com","url":"https://medium.com/@someone/how-to-set-up-a-booking-page-5a5a5a","quote":"A tutorial on setting up a booking page","draft":null}
+tavily calls 19 [{"path":"/extract","authorizationIsKey":true,"original":"https://api.tavily.com/extract","query":["https://cal.com"],"depth":"basic"},{"path":"/search","authorizationIsKey":true,"original":"https://api.tavily.com/search","query":"cal.com scheduling calendar booking","depth":"basic","max":5,"domains":["cal.com"]},{"path":"/extract","authorizationIsKey":true,"original":"https://api.tavily.com/extract","query":["https://cal.com/features"],"depth":"basic"},{"path":"/search","authorizationIsKey":true,"original":"https://api.tavily.com/search","query":"cal.com open source scheduling software booking calendar alternatives","depth":"basic","max":8},{"path":"/search","authorizationIsKey":true,"original":"https://api.tavily.com/search","query":"scheduling tool that does not double book calendar sync","depth":"advanced","max":8,"domains":["reddit.com","news.ycombinator.com","indiehackers.com","stackoverflow.com","quora.com","x.com","twitter.com"]},{"path":"/search","authorizationIsKey":true,"original":"https://api.tavily.com/search","query":"scheduling tool that does not double book calendar sync","depth":"advanced","max":4,"domains":["linkedin.com","dev.to","medium.com"]},{"path":"/search","authorizationIsKey":true,"original":"https://api.tavily.com/search","query":"calendar ping pong annoying scheduling back and forth emails","depth":"advanced","max":8,"domains":["reddit.com","news.ycombinator.com","indiehackers.com","stackoverflow.com","quora.com","x.com","twitter.com"]},{"path":"/search","authorizationIsKey":true,"original":"https://api.tavily.com/search","query":"calendar ping pong annoying scheduling back and forth emails","depth":"advanced","max":4,"domains":["linkedin.com","dev.to","medium.com"]},{"path":"/search","authorizationIsKey":true,"original":"https://api.tavily.com/search","query":"open source scheduling link self-hosted booking","depth":"advanced","max":8,"domains":["reddit.com","news.ycombinator.com","indiehackers.com","stackoverflow.com","quora.com","x.com","twitter.com"]},{"path":"/search","authorizationIsKey":true,"original":"https://api.tavily.com/search","query":"open source scheduling link self-hosted booking","depth":"advanced","max":4,"domains":["linkedin.com","dev.to","medium.com"]},{"path":"/search","authorizationIsKey":true,"original":"https://api.tavily.com/search","query":"looking for booking page that takes payment syncs to google calendar coaching","depth":"advanced","max":8,"domains":["reddit.com","news.ycombinator.com","indiehackers.com","stackoverflow.com","quora.com","x.com","twitter.com"]},{"path":"/search","authorizationIsKey":true,"original":"https://api.tavily.com/search","query":"looking for booking page that takes payment syncs to google calendar coaching","depth":"advanced","max":4,"domains":["linkedin.com","dev.to","medium.com"]},{"path":"/search","authorizationIsKey":true,"original":"https://api.tavily.com/search","query":" Calendly per seat price expensive alternative open source","depth":"advanced","max":8,"
+the key found in node output or responses: false
+cleaned
+exit 0

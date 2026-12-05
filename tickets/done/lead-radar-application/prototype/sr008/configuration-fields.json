@@ -1,0 +1,103 @@
+[
+  {
+    "key": "disclosureName",
+    "kind": "text",
+    "label": "Your name in the disclosure line",
+    "description": "Used in each draft's disclosure, for example \"disclosure: I'm Ryan and I work on Cal.com\". Leave empty to write \"disclosure: I work on <product>\".",
+    "required": false,
+    "maxLength": 120
+  },
+  {
+    "key": "draftTone",
+    "kind": "choice",
+    "label": "Draft tone",
+    "required": true,
+    "default": "friendly",
+    "options": [
+      {
+        "value": "friendly",
+        "label": "Friendly"
+      },
+      {
+        "value": "professional",
+        "label": "Professional"
+      },
+      {
+        "value": "short",
+        "label": "Short"
+      }
+    ]
+  },
+  {
+    "key": "platforms",
+    "kind": "multiChoice",
+    "label": "Sites to search",
+    "required": true,
+    "default": [
+      "reddit",
+      "hackernews",
+      "indiehackers",
+      "stackoverflow",
+      "quora",
+      "x",
+      "linkedin",
+      "devto",
+      "medium"
+    ],
+    "options": [
+      {
+        "value": "reddit",
+        "label": "Reddit"
+      },
+      {
+        "value": "hackernews",
+        "label": "Hacker News"
+      },
+      {
+        "value": "indiehackers",
+        "label": "Indie Hackers"
+      },
+      {
+        "value": "stackoverflow",
+        "label": "Stack Overflow"
+      },
+      {
+        "value": "quora",
+        "label": "Quora"
+      },
+      {
+        "value": "x",
+        "label": "X"
+      },
+      {
+        "value": "linkedin",
+        "label": "LinkedIn"
+      },
+      {
+        "value": "devto",
+        "label": "dev.to"
+      },
+      {
+        "value": "medium",
+        "label": "Medium"
+      }
+    ]
+  },
+  {
+    "key": "maxLeads",
+    "kind": "number",
+    "label": "Maximum leads per search",
+    "required": true,
+    "default": 20,
+    "min": 1,
+    "max": 20,
+    "integer": true
+  },
+  {
+    "key": "tavilyApiKey",
+    "kind": "secret",
+    "label": "Tavily API key",
+    "description": "Lead Radar reads the product and finds posts and companies through Tavily. Get a free key at tavily.com (1,000 credits a month, about 40 searches). The key stays in AutoByteus's vault.",
+    "required": true
+  }
+]
