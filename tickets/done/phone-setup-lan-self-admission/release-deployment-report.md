@@ -82,19 +82,19 @@ None. No version bump, no tag, no release commit.
 
 - Bootstrap context source: `handoff.md` of the ticket (worktree, branch `task/phone-setup-lan-self-admission-20261205`, base and finalization target `origin/personal`) and `RELEASE.md` "Finalization Target"
 - Ticket branch: `task/phone-setup-lan-self-admission-20261205`
-- Ticket branch commit result: @@TICKET_COMMIT@@
+- Ticket branch commit result: `Completed`: `02e5a1712f` (the ticket moved to `tickets/done/` first; the branch holds `4fd17ba4e0`, `5ded239791`, `a66694222c`, `04965722f9`, `02e5a1712f`)
 - Ticket branch push result: `Not pushed`, as `RELEASE.md` prescribes (only `personal` is pushed; the Secret Gate ran on the range before the merge)
 - Finalization target remote: `origin`
 - Finalization target branch: `personal`
-- Target advanced after verification / acceptance: @@TARGET_ADVANCED@@
-- Delivery-owned edits protected before re-integration: `Not needed` if the target did not advance (see above)
-- Re-integration before final merge result: `Not needed` if the target did not advance (see above)
-- Pre-merge gates: @@GATES@@
-- Target branch update result: @@MERGE_STEPS@@
-- Merge into target result: @@MERGE_COMMIT@@
-- Push target branch result: @@PUSH_RESULT@@
-- User's checkout of the target branch (path): @@USER_CHECKOUT@@
-- Repository finalization status: @@FINAL_STATUS@@
+- Target advanced after verification / acceptance: `No`: `origin/personal` was `e46b225c78` at the start of delivery, again before the merge, and again immediately before the push (the push script compares it with the merge's first parent)
+- Delivery-owned edits protected before re-integration: `Not needed` (the target did not advance)
+- Re-integration before final merge result: `Not needed` (the target did not advance)
+- Pre-merge gates: `python3 scripts/check_repository_artifact_hygiene.py` exit 0 (112842 tracked files, longest path 200 chars, an older ticket's); `python3 scripts/check_licensing.py` exit 0 (9286 files); `scripts/check_secrets.sh origin/personal..HEAD` on the ticket branch: PASS (5 commits); again on the merged state: PASS (6 commits)
+- Target branch update result: `git fetch origin personal` (unmoved), then `git checkout -b finalize/phone-setup-lan-self-admission origin/personal`
+- Merge into target result: `Completed`: `git merge --no-ff task/phone-setup-lan-self-admission-20261205` gave `77c1ff0bc6` (parents `e46b225c78` and `02e5a1712f`, no conflict). On that state: `git diff 4fd17ba4e0 HEAD -- . ':!tickets' ':!autobyteus-web/docs/remote_access.md'` empty, and `pnpm -C autobyteus-server-ts exec vitest run tests/unit/node-access/ --no-watch` under Node 22.23.3: Test Files 8 passed (8), Tests 46 passed (46)
+- Push target branch result: `Completed`: `git push origin HEAD:personal`, `e46b225c78..77c1ff0bc6`; `origin/personal` read back as `77c1ff0bc6`. GitHub printed its standing Dependabot notice for the default branch, unrelated to this change
+- User's checkout of the target branch (path): `/Users/normy/autobyteus-org/autobyteus-workspace` (on `personal`, 0 local commits): `git merge --ff-only origin/personal` after the merge push took it from `5838dae16b` to `77c1ff0bc6` (260 commits); its 2 uncommitted entries were the same before and after (nothing stashed, reset, checked out or committed there). A second `--ff-only` after the record commit that holds this text brings it to that commit (its hash is in the terminal message)
+- Repository finalization status: `Completed`
 - Blocker (if applicable): None
 
 ## Release / Publication / Deployment
@@ -116,9 +116,9 @@ None. No version bump, no tag, no release commit.
 ## Post-Finalization Cleanup
 
 - Dedicated ticket worktree path: `/Users/normy/autobyteus-org/autobyteus-task-worktrees/phone-setup-lan-self-admission-20261205`
-- Worktree cleanup result: @@CLEANUP_WORKTREE@@
-- Worktree prune result: @@CLEANUP_PRUNE@@
-- Local ticket branch cleanup result: @@CLEANUP_BRANCH@@
+- Worktree cleanup result: `Completed`: `git worktree remove --force` from the user's checkout; before it, `git status` of the worktree showed only the 5 untracked generated `*/dist/` folders (not committed, `RELEASE.md`), and the ticket head `02e5a1712f` was already in `origin/personal`
+- Worktree prune result: `Completed`: `git worktree prune`; `git worktree list` no longer shows the ticket
+- Local ticket branch cleanup result: `Completed`: `git branch -d task/phone-setup-lan-self-admission-20261205 finalize/phone-setup-lan-self-admission` (both merged); none left
 - Remote branch cleanup result: `Not required` (the ticket branch was never pushed)
 - Blocker (if applicable): None
 
@@ -144,8 +144,8 @@ None. This repository deploys no hosted service (`RELEASE.md` "Deployment").
 
 ## Verification Checks
 
-- Whole-tree checks before the final commit: `python3 scripts/check_repository_artifact_hygiene.py` and `python3 scripts/check_licensing.py` (names and paths of committed files, including the ticket's evidence, work on every operating system the project builds on): @@HYGIENE@@
-- Secret Gate (`scripts/check_secrets.sh`): @@SECRETS@@
+- Whole-tree checks before the final commit: `python3 scripts/check_repository_artifact_hygiene.py` and `python3 scripts/check_licensing.py` (names and paths of committed files, including the ticket's evidence, work on every operating system the project builds on): both exit 0 (see Pre-merge gates above)
+- Secret Gate (`scripts/check_secrets.sh`): PASS on the ticket range and on the merged state (see Pre-merge gates above); the scan covers the Solution Designer's iPad findings file, whose node ID and addresses also appear in earlier tickets on `origin/personal`
 
 ## Rollback Criteria
 
@@ -154,10 +154,10 @@ None. This repository deploys no hosted service (`RELEASE.md` "Deployment").
 ## Final Status
 
 - Verification complete (from the evidence, or the user's check where needed): `Yes`
-- Repository finalization complete: @@FINAL_DONE@@
+- Repository finalization complete: `Yes`
 - Applicable release/deployment/rollout complete or not required: `Yes` (not required: no release requested)
-- Applicable safe cleanup complete or not required: @@CLEANUP_DONE@@
+- Applicable safe cleanup complete or not required: `Yes`
 - Unresolved blocker: `None`
-- Successful terminal package eligible for return: @@ELIGIBLE@@
-- Terminal package sent to the Solution Designer: @@SENT@@
-- Terminal message/reference: @@TERMINAL_REF@@
+- Successful terminal package eligible for return: `Yes`
+- Terminal package sent to the Solution Designer: `Yes`: sent right after this record commit
+- Terminal message/reference: message to `/solution_designer` through the handoff rules (`Delivery Completed`), 2026-12-05, naming this report, the merge `77c1ff0bc6` and the record commit
