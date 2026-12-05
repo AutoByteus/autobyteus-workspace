@@ -850,8 +850,8 @@ release run, never by it.
 
 ### AutoByteus Network program
 
-The program the Private Network extension runs (a Tailscale `tsnet` build that
-joins the owner's private network in userspace) is maintained in the
+The program the Tailscale extension (id `private-network`) runs (a Tailscale
+`tsnet` build that joins the owner's tailnet in userspace) is maintained in the
 independent `AutoByteus/autobyteus-network` repository, with its own workflows
 (`ci.yml` on every push; `release.yml`, run by hand, builds the five platforms
 from one commit and publishes only with `publish`) and its own versions. The
@@ -864,7 +864,8 @@ Nothing in that repository is released without the founder's word.
   (`private-network-v<version>`) → its catalog entry and the catalog → the
   AutoByteus app that uses it. A package whose `PROGRAM_SHA256` still holds
   placeholders is never released, and until the catalog lists
-  `private-network` the app's Private Network card has nothing to install.
+  `private-network` the Tailscale extension is not offered, and the app's
+  Private network card has nothing to install.
 - **Before the program release:** its CI is green on the release commit on all
   three operating systems; the binary is built with
   `-tags ts_omit_logtail,ts_omit_peerapiserver` (`go version -m` shows both)
