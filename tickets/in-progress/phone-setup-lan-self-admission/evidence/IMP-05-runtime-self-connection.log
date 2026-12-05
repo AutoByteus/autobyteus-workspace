@@ -1,0 +1,36 @@
+Check ID: IMP-05
+Command / Steps:
+  node autobyteus-server-ts/dist/app.js --data-dir <test-owned temp dir> --port 29799
+  (dist built from this worktree at commit 4fd17ba4e0's content, via `pnpm -C autobyteus-server-ts build`; never the
+  installed /Applications/AutoByteus.app, and the user's Tailscale session was not touched)
+  curl -s -i http://127.0.0.1:29799/rest/remote-access/status
+  curl -s -i http://192.168.2.92:29799/rest/remote-access/status   # this computer's Wi-Fi address
+  curl -s -i http://100.65.37.54:29799/rest/remote-access/status   # this computer's Tailscale address
+Commit: 4fd17ba4e0
+Environment: macOS (Darwin 25.6.0), Node v22.23.3; test-owned data dir /tmp/phone-setup-ia-repro.pcrLap (a throwaway
+AUTOBYTEUS_LAUNCH_OWNER_CREDENTIAL, a minimal `.env` with only AUTOBYTEUS_SERVER_HOST; no AUTOBYTEUS_DATA_DIR or
+allowed-local-networks.json ever existed in it -- confirmed: `find <data dir> -iname "*allowed*"` found nothing, so
+the local network was NOT allowed for this run). Removed afterwards (`rm -rf`); the process was stopped with `pkill`.
+Date: 2026-12-05
+
+Key lines:
+
+== loopback (127.0.0.1) ==
+HTTP/1.1 200 OK
+{"phoneAccessEnabled":false,"pairingAvailable":false,"nodeId":"srv_bq4wb4rG75h4flvXnvWC4YXIv2L99kmY"}
+
+== Wi-Fi address (192.168.2.92) ==
+HTTP/1.1 200 OK
+{"phoneAccessEnabled":false,"pairingAvailable":false,"nodeId":"srv_bq4wb4rG75h4flvXnvWC4YXIv2L99kmY"}
+
+== Tailscale address (100.65.37.54) ==
+HTTP/1.1 200 OK
+{"phoneAccessEnabled":false,"pairingAvailable":false,"nodeId":"srv_bq4wb4rG75h4flvXnvWC4YXIv2L99kmY"}
+
+Look for: the Wi-Fi address (client = local = 192.168.2.92) answers 200 with the node ID while the local network is
+not allowed (AC-002); this matches the architecture reviewer's and the Solution Designer's R-1 reproduction of the
+403 `NODE_NETWORK_REFUSED` on the base code (design-review-report.md Current-State Evidence Basis; investigation-notes.md
+R-1), confirming the fix closes the gap this ticket targets. The Tailscale address keeps working (BEH-002, unaffected).
+A second device on the Wi-Fi network was not reproduced live (no second machine available); that negative case is
+proven by the unit tests (NAS-06/07 and the new NAS-62 negative assertion in IMP-01/IMP-02), the same evidence basis
+the design and architecture review used.

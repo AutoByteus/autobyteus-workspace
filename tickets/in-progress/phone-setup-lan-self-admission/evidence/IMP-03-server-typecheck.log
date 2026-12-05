@@ -1,0 +1,16 @@
+Check ID: IMP-03
+Command: pnpm -C autobyteus-server-ts typecheck
+Commit: 4fd17ba4e0 (run on the identical uncommitted working tree moments before the commit; no file content changed by committing)
+Environment: macOS (Darwin 25.6.0), Node v22.23.3
+Date: 2026-12-05
+
+Key lines:
+
+[typecheck] server src (tsconfig.build.json): 0 errors, exit 0, 10.0s
+[typecheck] server tests (tsconfig.tests.json): 925 errors, exit 2, 30.0s
+[typecheck] production errors: 0; test-file errors: 925 in 291 files (baseline 925 in 291 files)
+[typecheck] PASS
+
+Look for: "production errors: 0" and the test-file count matching the existing baseline ("925 in 291 files (baseline
+925 in 291 files)") -- the new NAS-62 unit cases added no new test-file typecheck errors -- and the final "[typecheck]
+PASS".

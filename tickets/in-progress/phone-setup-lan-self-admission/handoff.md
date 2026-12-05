@@ -3,7 +3,7 @@
 - Classification: `Architecture Design Complete`, `task_size: Small`, `architectural_risk: High` (security control: network admission)
 - Route: `/architecture_reviewer` (handoff rule: architectural_risk=High)
 - Requested by: `/project_task_manager` (run `project_task_manager_a2d457b4837443ddbcbddeed38280f64`)
-- Worktree: `/Users/normy/autobyteus-org/autobyteus-task-worktrees/phone-setup-lan-self-admission-20261205`, branch `task/phone-setup-lan-self-admission-20261205`, base `origin/personal` @ `e46b225c78`, finalization target `origin/personal`. Ticket documents are written in the worktree and not yet committed.
+- Worktree: `/Users/normy/autobyteus-org/autobyteus-task-worktrees/phone-setup-lan-self-admission-20261205`, branch `task/phone-setup-lan-self-admission-20261205`, base `origin/personal` @ `e46b225c78`, finalization target `origin/personal`. Implementation commit: `4fd17ba4e0` (ticket documents, the fix, its tests and evidence).
 - Ticket folder: `…/tickets/in-progress/phone-setup-lan-self-admission/`
 
 ## Original request
@@ -32,6 +32,8 @@ Phone Setup → "Same Wi-Fi or LAN" says "This computer isn't on a Wi-Fi or LAN 
 
 - 2026-12-05: architecture review **Pass** (ARCH-REV-001 on SR-001, no findings; `design-review-report.md`, `architecture-review-revision-record.md`). The reviewer routed to `/implementation_engineer`. Non-blocking wording suggestions R-1 (NA-3 "Why": no new party trusted) and R-2 (the design's "rules are disjoint in effect" sentence is inaccurate) are left for implementation's NA-3 edit; residual R-3 (zone-stripped compare) is Not Reachable on the IPv4-only listener.
 
+- 2026-12-05: implementation complete (IR-001 on ARCH-REV-001; `implementation-handoff.md`, `implementation-revision-record.md`). `network-admission.ts` `matches()` now admits "this computer" by loopback or by `client address === local address` (one hoisted normalization, reused by the Tailscale rule); R-1 and R-2 applied to the NA-3 wording and the code comments. New unit case `NAS-62` added (fails on the base, passes with the fix, per the design's Change / Refactor Sequence); the whole `tests/unit/node-access/` folder (46 tests), the server typecheck and the web typecheck all pass; a node built from the branch (never the installed app, never touching the user's Tailscale session) answered 200 with the node ID at this computer's Wi-Fi and Tailscale addresses with no allowed-local-networks file present. `task_size=Small`, `architectural_risk=High` confirmed unchanged. Routed to `/code_reviewer` (handoff rule: architectural_risk=High).
+
 ## Next expected action
 
-Architecture review of the design spec; then implementation per the design's Change / Refactor Sequence.
+Independent source review by Code Reviewer, then API/E2E validation (AC-003 and the remaining criteria), per the team's handoff rules.
