@@ -27,10 +27,10 @@ The current code and `implementation-handoff.md` remain authoritative. This reco
 - Related delivery revision IDs: N/A
 - Why this baseline or implementation revision is recorded: initial implementation handoff.
 - Approved behavior or requirement IDs affected: REQ-001…REQ-013; AC-001…AC-011 (AC-008 left to API/E2E).
-- Implementation delta: base `0ce9abfd1c` → `b6319e7281` plus the handoff commit, in commits `ae8af85f3c` (record A,
+- Implementation delta: base `0ce9abfd1c` → `fdf22583b6` plus the ticket-folder commits, in commits `ae8af85f3c` (record A,
   short-folder migration), `27a2013972` (Stop and its holding), `f44b06e85c` and `4cf84baa46` (activity, running feed,
   single-run stop), `c7f30ccb42` (run lookup lifetime), `4915b271a8` (run owners, visibility, setting), `11198ea321`
-  (web), `7ba57b7c4d` (docs, 768 header), `b6319e7281` (audit fix).
+  (web), `7ba57b7c4d` (docs, 768 header), `b6319e7281` (audit fix), `2d31c6e49b` (whole web suite findings), `fdf22583b6` (framework boundary count).
 - Changed files or areas: server application storage, app-data migrations, application engine, orchestration, run
   history, GraphQL, REST, WebSocket, settings; web application components (`fullMode/`), stores, composables, run
   history and workspace components, settings card, texts; GLOSSARY and module docs. See the handoff's Key Files.

@@ -58,6 +58,7 @@ Commits on the branch (oldest first):
 | `7ba57b7c4d` | 7 | Docs, GLOSSARY, application page header at 768px |
 | `b6319e7281` | — | Icon tile markup passes `audit:localization-literals` |
 | `2d31c6e49b` | — | Whole web suite findings: setting I in the settings catalogs, rem text on the folder tile, an Org spec mock |
+| `fdf22583b6` | — | Framework boundary test counts the new application components |
 | (handoff commit) | — | Ticket folder, evidence, `docs/design-cases.md` (Solution Designer's edit) |
 
 ## Routing Classification (Mandatory)
@@ -141,6 +142,9 @@ Commits on the branch (oldest first):
   `application-configuration-probe.mjs`, `application-page-isolation-probe.mjs`, `application-listing-probe.mjs`, and
   the application part of `workspace-responsive-probe.mjs`. They are API/E2E's to update or delete.
 - Kept pages cost memory (one hidden page per entered running app per window), as the design accepts.
+- `docs/design-cases.md` (the Solution Designer's autobyteus-732 case, committed as asked) names the host method
+  `terminateRunBinding`; the code's method is `ApplicationOrchestrationHostService.endRunBinding`. Left for the Solution
+  Designer, whose text it is.
 
 ## Task Design Health Assessment Implementation Check
 
@@ -219,8 +223,8 @@ Commits on the branch (oldest first):
 | IMP-14 | `pnpm -C autobyteus-server-ts build` | `11198ea321` | same | server build used by IMP-15 | — | Pass | — | build exit 0 |
 | IMP-15 | `node evidence/IMP-15-render-check/render-check-probe.mjs --output-dir=…/run-1 --commit=7ba57b7c4d` (built node + Nuxt dev + headless Chromium 1440×900 and 768, temp data root, fixture app with a counter page) | `7ba57b7c4d` (`b6319e7281` only re-wraps the icon tile's attributes) | macOS, Chromium | whole entered-app journey | BEH-001…BEH-009, BEH-011, BEH-012; AC-001…AC-005, AC-007, AC-009 (folder), AC-011 (switch) | Pass with 3 browser errors not from this change | `evidence/IMP-15-render-check/run-1/render-check.json`, screenshots A–K, `backend.log`, `frontend.log` | `"result": "Pass with browser errors (see browserErrors)"`; `H_stop.backendStatus.state: "stopped"`, `"lastFailure": null`; `E_returned.sameFrame: true`, `counter: 2` |
 | IMP-16 | `env -i PATH HOME NUXT_TEST=true vitest run --maxWorkers=2` (whole web unit suite) | `b6319e7281`; failing files rerun on `2d31c6e49b` | same | all web | all web | Pass after fixes: 851 files, 7 failed / 6579 passed; 6 failures were this change (settings catalog missing setting I, fixed-px text on the folder tile, an Org spec mock without `workspaceGroups`), fixed in `2d31c6e49b` and rerun (27 files / 261 passed; Org spec 24 passed); 1 `voice-input-extension` temp-folder race (`ENOTEMPTY`), passes alone | `evidence/IMP-16-web-unit-suite-excerpt.log` | `Tests  7 failed \| 6579 passed \| 3 skipped (6589)`; reruns `261 passed (261)`, `24 passed (24)` |
-| IMP-17 | `pnpm test:conversation-order` | `2d31c6e49b` | same | run history and hydration | BEH-011 | Pending | `evidence/IMP-17-conversation-order.log` | |
-| IMP-18 | Whole server unit suite | `2d31c6e49b` | same | all server | all server | Pending | `evidence/IMP-18-server-unit-suite.log` | |
+| IMP-17 | `env -i PATH HOME TMPDIR pnpm test:conversation-order --maxWorkers=2` | `fdf22583b6` | same | run history and hydration (the run owner lookup reads the run history) | BEH-011 | Pass | `evidence/IMP-17-conversation-order.log` | `Test Files  2 passed (2)`, `Tests  52 passed (52)` |
+| IMP-18 | `env -i PATH HOME TMPDIR pnpm test:unit --maxWorkers=2` (whole server unit suite: unit, app-data-migrations, architecture, agent-work-journal) | `2d31c6e49b`; the failing file rerun on `fdf22583b6` | same | all server | all server | Pass after fix: 1186 files, 1 failed / 9936 passed; the failure was this change (`application-framework-boundaries` pinned 13 governed Vue files, now 22, no violation), updated in `fdf22583b6` and rerun (pass) | `evidence/IMP-18-server-unit-suite-excerpt.log` | `Tests  1 failed \| 9936 passed \| 9 skipped (9946)`; rerun `Test Files  1 passed (1)` |
 | IMP-19 | `pnpm test:integration:prepare` then `env -i PATH HOME TMPDIR pnpm test:integration --maxWorkers=2` (whole server integration suite) | `2d31c6e49b` | same | integration incl. Brief Studio imported package, standalone server, single-run stop, run visibility | all server | Pass | `evidence/IMP-19-server-integration.log` | `Test Files  98 passed \| 21 skipped (119)`, `Tests  558 passed \| 72 skipped (630)` (skipped: gated live suites) |
 | IMP-20 | `vitest run components/applications/__tests__/ApplicationShell.spec.ts` | `7ba57b7c4d` | same | application page after the 768 header change | BEH-009 | Pass | — | `7 passed (7)` |
 
