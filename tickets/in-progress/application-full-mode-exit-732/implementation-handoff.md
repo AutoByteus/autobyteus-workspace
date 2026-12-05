@@ -59,7 +59,8 @@ Commits on the branch (oldest first):
 | `b6319e7281` | — | Icon tile markup passes `audit:localization-literals` |
 | `2d31c6e49b` | — | Whole web suite findings: setting I in the settings catalogs, rem text on the folder tile, an Org spec mock |
 | `fdf22583b6` | — | Framework boundary test counts the new application components |
-| (handoff commit) | — | Ticket folder, evidence, `docs/design-cases.md` (Solution Designer's edit) |
+| `1db16093f6` | — | Two new specs type-check |
+| `c25c997d15`, `30b21a9307`, last commit | — | Ticket folder, evidence, this handoff, `docs/design-cases.md` (the Solution Designer's edit) |
 
 ## Routing Classification (Mandatory)
 
@@ -214,8 +215,8 @@ Commits on the branch (oldest first):
 | IMP-05 | `vitest run` run-lookup, recovery and orchestration tests (24 files) | `c7f30ccb42` | same | run lookup lifetime (SR-008) | BEH-011 | Pass | — | `129 passed (129)` |
 | IMP-06 | `vitest run` visibility, owners, run history, GraphQL types (73 files); then a broad run of the reached folders (248 files) | `4915b271a8` | same | run owners, visibility, setting I, delete refusal | BEH-011 | Pass (73 files: `414 passed`); broad run 1652 passed, 1 failed: `tracked-imports` (new files were not committed yet; passes once committed) | `evidence/IMP-06-server-focused-slice5.log` | `1 failed \| 1652 passed` |
 | IMP-07 | `vitest run tests/unit/application-orchestration/application-run-control-service.test.ts` | `11198ea321` | same | Stop answers `stopped`, `lastFailure: null` | BEH-007 | Pass | — | `11 passed` |
-| IMP-08 | `node ./scripts/typecheck.mjs` (server) | `11198ea321` (no server source change after) | same | all server source | all | Pass | — | 0 production errors; test errors at baseline |
-| IMP-09 | `pnpm -C autobyteus-web typecheck` | `11198ea321` | same | web app, Electron main, cross-package tests | all web | Pass | — | 0 production errors; test errors at baseline |
+| IMP-08 | `node ./scripts/typecheck.mjs` (server) | `11198ea321` (no server source change after; `fdf22583b6` changes one number and a comment in an architecture test) | same | all server source | all | Pass | — | 0 production errors; test errors at baseline |
+| IMP-09 | `env -i PATH HOME TMPDIR pnpm -C autobyteus-web typecheck` | `11198ea321` (Pass), rerun on `1db16093f6` | same | web app, Electron main, build scripts, cross-package tests | all web | Pass. The rerun at `30b21a9307` found 2 new test-file errors in this ticket's specs (`applicationRunOwnership.spec.ts` enum fixture, `ApplicationLaunchSetupPanel.spec.ts` `get(...).exists()`), fixed in `1db16093f6` (both specs rerun: 10 passed) | `evidence/IMP-09-web-typecheck.log` | `production errors: 0; test-file errors: 85 in 35 files (baseline 85 in 35 files)`, `[typecheck] PASS` |
 | IMP-10 | `pnpm -C autobyteus-web codegen:check` | `11198ea321` | same | generated GraphQL types | BEH-011 | Pass | — | current |
 | IMP-11 | `guard:web-boundary`, `guard:localization-boundary` (web) | `11198ea321` | same | web | all web | Pass | — | passed |
 | IMP-12 | `pnpm -C autobyteus-web audit:localization-literals` | `b6319e7281` | same | web texts | BEH-009 | Pass (failed once on `ApplicationIconTile.vue` `alt=""`; fixed in `b6319e7281`) | — | `Passed with zero unresolved findings.` |
