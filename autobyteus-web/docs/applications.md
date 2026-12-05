@@ -17,7 +17,20 @@ Shows Applications as a first-class top-level module, resolves whether the modul
 - `components/applications/ApplicationShell.vue`
 - `components/applications/ApplicationSurface.vue`
 - `components/applications/ApplicationIframeHost.vue`
-- `components/applications/ApplicationImmersiveControlPanel.vue`
+- `components/applications/fullMode/ApplicationFullModeHost.vue`
+- `components/applications/fullMode/ApplicationKeptPage.vue`
+- `components/applications/fullMode/ApplicationFullModeBar.vue`
+- `components/applications/fullMode/ApplicationFullScreenControl.vue`
+- `components/applications/fullMode/ApplicationStopDialog.vue`
+- `components/applications/RunningApplicationRows.vue`
+- `components/applications/ApplicationRunningChip.vue`
+- `components/applications/ApplicationAgentActivityList.vue`
+- `components/applications/ApplicationOwnedRunNotice.vue`
+- `stores/runningApplicationsStore.ts`
+- `services/runningApplications/runningApplicationsFeed.ts`
+- `composables/useApplicationEntry.ts`
+- `composables/applications/useApplicationAgentActivity.ts`
+- `composables/applications/useApplicationRunOwner.ts`
 - `components/applications/setup/ApplicationExecutionResourceSlotEditor.vue`
 - `components/applications/setup/ApplicationAgentLaunchProfileEditor.vue`
 - `components/applications/setup/ApplicationTeamLaunchProfileEditor.vue`
@@ -42,7 +55,7 @@ Applications availability is resolved from a backend-owned per-node capability.
 - `applicationsCapabilityStore` resolves whether Applications are enabled for the currently bound node. It is a thin instance of the shared `createBoundNodeCapabilityStore` factory (store id `applicationsCapability`, public API unchanged); resolution, binding-revision invalidation, and set-with-restore-on-failure live in that factory. See `settings.md` › Server Settings: Feature Capability Toggles.
 - navigation surfaces show or hide the Applications module from that store.
 - `middleware/feature-flags.global.ts` redirects away from `/applications` when the bound node says Applications is unavailable. The middleware is table-driven (`CAPABILITY_GATED_ROUTES`); the same table gates `/projects` (see `projects.md`).
-- Settings › Server Settings › Basics renders `ApplicationsFeatureToggleCard`, a thin wrapper over the shared `FeatureCapabilityToggleCard`. An Advanced-table edit of `ENABLE_APPLICATIONS` refreshes this store through the `CAPABILITY_STORE_BY_SETTING_KEY` table in `stores/serverSettings.ts`.
+- Settings › Server Settings › Basics renders `ApplicationsFeatureToggleCard`, a thin wrapper over the shared `FeatureCapabilityToggleCard`. Inside it, the "Show application runs" switch writes the server setting `AUTOBYTEUS_SHOW_APPLICATION_RUNS` (off by default; only while Applications are on) and refreshes the run history, which the server filters (autobyteus-732, DEC-013). An Advanced-table edit of `ENABLE_APPLICATIONS` refreshes this store through the `CAPABILITY_STORE_BY_SETTING_KEY` table in `stores/serverSettings.ts`.
 - `applicationStore` clears cached catalog state when capability resolution changes or the bound node changes.
 
 This means two windows bound to different nodes can legitimately show different Applications visibility at the same time.
@@ -73,44 +86,43 @@ The generic host no longer treats one singular bundle resource as the required l
 
 The store also owns stale-response protection for node switches: late catalog or detail responses from the old bound node are discarded instead of repopulating stale application state after `bindingRevision` changes.
 
-## Two-Phase Route Flow
+## Entering, Leaving And Stopping An Application (autobyteus-732)
 
-`pages/applications/[id].vue` stays intentionally thin and delegates page behavior to `ApplicationShell.vue`.
+An application is **entered** from its card, its page or its running row (`useApplicationEntry().enterApplication`). Entering
+opens it beside the navigation at `/applications/:id?view=app`; browser Back and every other navigation leave it like any
+screen. Leaving does not stop it: only **Stop** does (the card, the page, the bar's menu or the Full screen menu, always
+through `ApplicationStopDialog.vue`, which says how many working agents stop with it).
 
-On route load, the shell always starts in a setup-focused phase:
+Ownership:
 
-1. fetches the application entry if needed,
-2. clears any stale host-launch state for that route visit,
-3. renders the authoritative `ApplicationLaunchSetupPanel`,
-4. blocks entry until the saved setup is launch-ready for every required slot, and
-5. only starts a fresh host launch when the user explicitly clicks `Enter application`.
+- `applicationHostStore` owns this window's **kept pages**: one launch per entered application (`launches`,
+  `keptApplicationIds`), the shown application, the screen to return to (`returnRoute`), Full screen for the current visit,
+  and the Stop request. `enter(id, returnTo)` starts the app through `POST /rest/applications/:id/backend/ensure-ready` (the
+  node's Enter, which also clears the user's stop mark) unless the page is already kept; `attach(id)` keeps a new page for an
+  app the node already runs; `reloadPage(id)` gives the page a new launch; `confirmStop()` calls
+  `POST /rest/applications/:id/backend/stop` and closes the page, or keeps the dialog open with the failure ("Try again").
+- `runningApplicationsStore` holds the node's running list from `/ws/applications/running`
+  (`services/runningApplications/runningApplicationsFeed.ts`, a `NodeChangeFeed`): each running app's state
+  (`STARTING`, `RUNNING`, `STOPPING`) and working-agent count, and the apps the user stopped. Every running mark reads it:
+  the Applications strip dot and tooltip, the running rows under Applications, the card and page chips, the bar's count and
+  the Stop dialog. The web never infers "running" from its own pages. A message closes the kept pages of the apps in
+  `stoppedApplicationIds` only (a Stop in another window); a failed or crashed backend keeps its page, which shows
+  "couldn't start" with Try again.
+- `ApplicationFullModeHost.vue` (mounted once in `layouts/default.vue`) draws every kept page and keeps the feed open while
+  Applications are on (owner windows only; the phone runtime does not keep it). A kept page is never unmounted while kept:
+  a hidden page is `invisible`, `inert` and `aria-hidden`, so its iframe and its state survive leaving. The route only
+  chooses which page is shown. **A route alone never enters:** for `?view=app` without a kept page the host waits for the
+  feed's first list, then attaches to a `RUNNING` app or replaces the route with the app's page, which offers Enter. When
+  the shown page closes (Stop here or elsewhere) the host returns to `returnRoute`.
+- The bar (`ApplicationFullModeBar.vue`) names the app, shows its working agents, and offers Full screen and a menu:
+  Agent activity, Configure, Reload page and Stop. Agent activity and Configure open in a side panel over the app (Esc
+  closes it). **Full screen** (`appLayoutStore.hostShellPresentation = 'application_full_screen'`) hides the bar and the
+  navigation for this visit; `ApplicationFullScreenControl.vue` is its one floating control (the same actions, Exit full
+  screen and Back).
 
-Once the user commits to entry, the route switches into an immersive phase:
-
-1. `ApplicationShell.vue` requests `appLayoutStore.setHostShellPresentation('application_immersive')`,
-2. `applicationHostStore.startLaunch(applicationId)` creates a fresh host launch generation for that route visit,
-3. the shell shows immersive loading/error canvas states until an `iframeLaunchId` exists, and
-4. `ApplicationSurface.vue` owns the iframe/bootstrap lifecycle once the fresh `iframeLaunchId` is ready.
-
-`applicationHostStore` is the authoritative owner for the generic host-side launch state:
-
-- `idle`
-- `preparing`
-- `ready`
-- `failed`
-
-The host launch is intentionally narrow. It does **not** create an agent run or team run. It only ensures the application backend is ready and produces one ephemeral `iframeLaunchId` for iframe bootstrap correlation.
-
-## Host Launch Lifetime Contract
-
-The application route now uses a route-visit-scoped, setup-agnostic host-launch contract:
-
-- `Enter application` always creates a fresh host launch for the current route visit.
-- `Reload application` is the only in-route action that intentionally replaces the current host launch with a fresh one.
-- `Exit application` and route leave both call `applicationHostStore.clearLaunchState(applicationId)` and restore the standard host shell presentation.
-- Post-entry setup saves do **not** relaunch and do **not** clear host-launch state. If the user wants a fresh iframe/app-shell bootstrap after saving setup, they must use explicit `Reload application`.
-
-This keeps host-launch identity tied to route visit and explicit reload/exit semantics instead of mixing setup fingerprints into `applicationHostStore`.
+The host launch does **not** create an agent run or team run. It only ensures the application backend is ready and gives
+the page one `iframeLaunchId` for iframe bootstrap correlation. Saving settings after entry does not reload the page;
+Reload page does.
 
 ## Pre-Entry Launch Setup Gate
 
@@ -120,10 +132,15 @@ That gate:
 
 - loads the application's declared `executionResourceSlots[]` contract,
   bundle-owned package baselines, and any current Studio overrides,
-- keeps technical metadata hidden behind an explicit toggle by default,
 - lets the user save required execution-resource and launch-profile selections before entry,
-- keeps `Enter application` disabled while setup is loading, saving, dirty, or missing required saved state, and
-- only allows host launch after the setup panel reports `launch-ready`.
+- keeps `Enter` disabled while setup is loading, saving, dirty, or missing required saved state, with the plain reason
+  under it, and
+- only allows host launch after the setup panel reports `launch-ready`. A running application is entered as it is.
+
+The application page (`ApplicationShell.vue`, DEC-012) shows only what users need: the app's tile, name and description,
+its running chip, Enter (and Stop while it runs), the plain reason Enter is off, the agents the app started (Agent
+activity, when there are any) and its sections: "Agents" for its slots and "Settings" for its fields. It renders nothing
+while its application is entered (`?view=app`): the layout's host draws the app.
 
 Studio consumes `ApplicationLaunchConfigurationService` through the host API
 and shares one server-owned `ApplicationPlatformRuntime` across installed
@@ -133,19 +150,23 @@ requests execution after entry.
 
 `ApplicationLaunchSetupPanel.vue` owns the overall setup orchestration UI. It
 keeps `packageBaseline`, no-write `selectedResourceBaseline`, sparse
-`savedOverride`, and `effectiveConfiguration` distinct; owns
-refresh/preview/save/reset actions; and surfaces:
-
-- required vs optional slots, and
-- bundled vs shared execution-resource choices,
-- configuration-view issues such as invalid saved topology or unsupported persisted profile fields, and
-- the host-managed note that automatic tool execution remains enabled for this application flow.
+`savedOverride`, and `effectiveConfiguration` distinct and owns
+preview/save/reset actions. It shows only the choices a user makes: the agent
+or team the app uses (a line, not a chooser, when the app names one; "your
+earlier choice" with a way back for an older saved choice; an on/off switch for
+an optional slot), runtime, model and folder, and the app's settings. Save and
+Cancel appear only with unsaved changes; Reset to defaults only when the saved
+choice differs. Issues show as plain sentences. The developer parts (the
+pill and header sentence, Refresh setup, readiness codes, the baseline /
+override / effective grid, "Required/Optional", technical details) are gone.
 
 `ApplicationExecutionResourceSlotEditor.vue` owns the slot-local editor choice:
 
 - `ApplicationAgentLaunchProfileEditor.vue` edits the agent-shaped override fields (`runtimeKind`, `llmModelIdentifier`, `workspaceRootPath`) only when the selected slot declares them under `supportedLaunchConfig.AGENT`.
 - `ApplicationTeamLaunchProfileEditor.vue` edits the team-shaped override: shared defaults plus the current member override rows for runtime/model when the slot declares them under `supportedLaunchConfig.AGENT_TEAM`.
-- `ApplicationWorkspaceRootSelector.vue` keeps workspace-root path selection consistent across the agent and team editors.
+- `ApplicationWorkspaceRootSelector.vue` is the folder choice of both editors: "Default folder" (the application
+  workspace folder, `applications/<app>/workspace`, taken from the slot's effective configuration where it is not set to a
+  custom folder) or "Custom folder" (must exist on the node; "Use the default folder" goes back).
 
 Editor writes use a sparse `launchOverride`, not a copied full launch profile.
 Changing the selected resource requests a no-write preview before save. A saved
@@ -164,28 +185,14 @@ that section; an application with neither keeps the "no host-managed launch setu
   (text, number, boolean, choice, multi-choice, secret), turns edits into sparse `changes[]` (`SET_VALUE`, `SET_SECRET`, `CLEAR`), validates
   them with the shared `validateApplicationConfigurationValue` before saving (the server stays authoritative), saves with one `PUT`, and
   adopts the returned view. Its `gateInput` feeds `buildLaunchSetupGateState`.
-- A secret is shown only as `Set`, `Not set` or `Vault unavailable`, with Set/Replace and Remove. The typed value lives only in the
-  field's draft (a password input), is sent only in the `PUT` body, and is dropped when the save succeeds or the user cancels. It is never
-  prefilled, never kept in a store or in browser storage, and never returned by the server.
+- A secret is a password field whose placeholder says `Saved` or `Not set`; typing a new one saves it with the other settings on
+  Save, and an optional saved secret can be removed (on Save). The typed value lives only in the field's draft, is sent only in the
+  `PUT` body, and is dropped when the save succeeds or the user cancels. It is never prefilled, never kept in a store or in browser
+  storage, and never returned by the server.
 - Entry is blocked (reason shown) while the configuration loads or saves, while settings edits are unsaved, while the load or save failed,
   and while the saved configuration is not ready (a required field without a valid value, an invalid saved value after a package
   update, a required secret that is not set or cannot be read). Slot readiness gates as before.
 - `applicationRestClient.ts` holds the authorized JSON request helper that the panel and the composable share.
-
-#### Setup wording follows what the application declares (autobyteus-39)
-
-The page must not say "launch setup" for an application that only has settings. `utils/application/applicationSetupHeader.ts`
-decides one **setup kind** from what the application declares and is the only owner of the wording: `slots` (execution-resource
-slots only, and an application with neither, which keeps today's texts), `settings` (settings only), `both`, and `loading` (until
-the slots and the settings have both loaded). `ApplicationLaunchSetupPanel.vue` builds its header (pill, heading, description) from
-the kind, on the setup page and in the in-app Configure panel, and reports the kind to `ApplicationShell.vue`
-(`setup-kind-change`), which takes **the application card's pill and the entry gate's title and description** from it on the setup
-page. A slots-only application reads exactly as before everywhere. While loading, the pills read "App setup" and the gate title is
-the neutral "both" title, so the page never claims "launch setup" before it knows what the application declares (a slots-only
-application then changes to its own, unchanged texts once loaded). The texts are in
-the `applications` message catalogs for English and Chinese (`localization/messages/en|zh-CN/applications.ts`, keys
-`…ApplicationLaunchSetupPanel.titleAppSetup`, `heading*`, `description*` and `…ApplicationShell.preEntryGateTitle*`,
-`preEntryGateDescription*`); `test:e2e:application-setup-header` renders all three kinds in both languages.
 
 The launch-configuration editors do not expose a skill-access selector; runtime
 skill exposure remains the configured skills on the selected agent definition,
@@ -204,23 +211,22 @@ unwraps reactive `llmConfig` before cloning sparse saved Agent, Team-default,
 and member overrides into drafts; reopening a saved setup in a new page must
 not pass a Vue Proxy to `structuredClone` or lose the saved selection/config.
 
-## Immersive Control Panel
+## Runs An Application Started (autobyteus-732, DEC-013)
 
-After entry, the default visible state is immersive and app-first. The outer host shell is suppressed through the existing `appLayoutStore -> layouts/default.vue` boundary, while a light top-right in-app host trigger remains available.
+The runs an application starts are not in the user's run list unless "Show application runs" is on. They are listed in the
+app's **Agent activity** (`applicationAgentActivity` GraphQL query, `useApplicationAgentActivity`, read again whenever the
+running feed changes the app's state or working count), on its page and in the bar's side panel. A row opens the run in the
+normal run view (`useApplicationAgentRunOpening`, the product's one run route).
 
-`ApplicationImmersiveControlPanel.vue` owns that focused immersive chrome. It:
+Such a run carries its owner (`application { applicationId name }` on run history items, workspace groups and resume
+payloads; `useApplicationRunOwner`, recorded by the hydration services so a run opened by link knows it too). Its view is
+read-only: `ApplicationOwnedRunNotice.vue` replaces the message box (enter the app, or open its page when it is not
+running), no "+" for a new run, its settings read-only; its row has no delete (Archive stays). An application's own folder
+in the run list shows the app's tile and name, and offers no new run.
 
-- exposes the light top-right trigger,
-- opens a resizable right-side panel that narrows the application canvas instead of restoring the old stacked host page,
-- keeps the embedded setup controls usable even at narrower panel widths,
-- expands `Details` and `Configure` inline inside that same panel, with technical details still hidden until explicitly opened, and
-- emits explicit route-level actions such as `Reload application` and `Exit application`.
+The authoritative user journey is:
 
-The configure disclosure reuses `ApplicationLaunchSetupPanel.vue` through a presentation variant, so setup semantics stay authoritative in one owner across both route phases.
-
-This means the authoritative user journey is now:
-
-`Applications card -> setup-first route -> launch setup save -> Enter application -> immersive shell -> iframe bootstrap -> app-owned run creation`.
+`Applications card or page -> Enter -> the app beside the navigation (Full screen optional) -> leave and return as left -> Stop -> back to the screen used before entering`.
 
 ## Application Surface Ownership
 

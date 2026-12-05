@@ -32,7 +32,7 @@
       <template v-else>
         <section
           data-testid="application-page-header"
-          class="flex flex-col gap-4 rounded-xl border border-slate-200 bg-white p-6 shadow-sm sm:flex-row sm:items-start"
+          class="flex flex-col gap-4 rounded-xl border border-slate-200 bg-white p-6 shadow-sm lg:flex-row lg:items-start"
         >
           <div class="flex min-w-0 flex-1 items-start gap-4">
             <ApplicationIconTile :application="application" size="page" />
@@ -47,7 +47,7 @@
             </div>
           </div>
 
-          <div class="flex shrink-0 flex-col gap-2 sm:items-end">
+          <div class="flex shrink-0 flex-col gap-2 lg:items-end">
             <div class="flex items-center gap-2">
               <button
                 v-if="isRunning"
@@ -74,7 +74,7 @@
             <p
               v-if="entryReason"
               data-testid="application-page-entry-reason"
-              class="max-w-xs text-sm text-amber-700 sm:text-right"
+              class="max-w-xs text-sm text-amber-700 lg:text-right"
             >
               {{ entryReason }}
             </p>

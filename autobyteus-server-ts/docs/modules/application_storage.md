@@ -18,20 +18,30 @@ Owns platform-created per-application storage roots, the protected split between
 - `src/application-storage/stores/application-platform-state-store.ts`
 - `src/application-storage/stores/application-global-platform-state-store.ts`
 - `src/application-storage/utils/application-storage-paths.ts`
+- `src/application-storage/stores/application-folder-store.ts`
 
 ## Storage Layout
 
-Each application gets a platform-owned root under:
+Each application gets a platform-owned folder with a short name (autobyteus-732):
 
 ```text
-<app-data-dir>/applications/<storage-key-derived-from-application-id>/
+<app-data-dir>/applications/<folder-name>/
 ```
 
-- the public canonical `applicationId` does not change.
-- short application ids keep their readable encoded id as the storage key.
-- oversized canonical/imported ids compact to a deterministic hash-backed key so the per-app directory stays within filesystem segment limits while remaining stable across restarts.
-- only the internal storage-root key changes for oversized ids; transport boundaries and app-visible identity continue using the canonical `applicationId`.
-- platform-owned storage metadata persists that canonical `applicationId` so persisted-known inventory and availability reconciliation can recover the real app identity without depending on hashed directory names.
+- The folder name is record A, `__autobyteus_application_folders (application_id, folder_name UNIQUE)` in the global
+  `orchestration.sqlite`, owned by `ApplicationFolderStore` (`src/application-storage/stores/application-folder-store.ts`).
+  It is the only place that says where an application's folder is; nothing derives it from the `applicationId`.
+- The name is allocated once, when an installed application's storage is first prepared: the application's local ID,
+  lower-cased (`lead-radar`), when that matches `^[a-z0-9][a-z0-9._-]{0,63}$`, else `app`; a name already recorded or
+  already on disk gets `-2`, `-3`, …. It is never renamed, and removing the application keeps the row, so a reinstall
+  finds its data.
+- Every read and allocation first requires the `application_storage` capability: nothing reads or allocates a folder
+  before the app-data migration `20261204_application_short_folders` is terminal. That migration moves each folder from
+  its released storage-key name to the short name and updates the runs and workspace folders that point into it (a
+  failed rename records the long name and the application keeps working there).
+- The public canonical `applicationId` does not change; transport boundaries and app-visible identity keep using it.
+- Platform-owned storage metadata persists that canonical `applicationId` so persisted-known inventory and availability
+  reconciliation can recover the real app identity without depending on folder names.
 
 Important children:
 
@@ -41,6 +51,9 @@ Important children:
 - `logs/worker.stderr.log`
 - `runtime/engine-status.json`
 - `runtime/engine.lock`
+- `runtime/` -> where the engine and the application backend work
+- `workspace/` -> the application's default folder for the agents and teams it starts (the Application workspace
+  folder); a launch profile that keeps the app's default folder resolves to it
 
 Global orchestration lookup state lives separately under:
 
