@@ -223,6 +223,7 @@ describe("Application-owned Studio run-model configuration integration", () => {
       runObserverService: {
         attachBinding: vi.fn(async () => true),
         detachBinding: vi.fn(async () => undefined),
+        isWorking: vi.fn(() => false),
       },
       agentExecution: agentRunService,
       teamExecution: teamRunService,

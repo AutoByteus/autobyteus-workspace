@@ -149,12 +149,14 @@ describe("application platform runtime isolation", () => {
     expect(Object.keys(runtimeA).sort()).toEqual([
       "hostManagement",
       "lifecycle",
+      "queries",
       "realtime",
       "rest",
     ]);
     expect(Object.keys(runtimeB).sort()).toEqual([
       "hostManagement",
       "lifecycle",
+      "queries",
       "realtime",
       "rest",
     ]);

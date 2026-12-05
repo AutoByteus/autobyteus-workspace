@@ -330,15 +330,17 @@ export class ApplicationOrchestrationHostService {
   }
 
   /**
-   * Ends one open binding for the user's Stop of its app (autobyteus-732, DS-003): `terminateRunBinding` with the stop
-   * reason, without the availability check (an app being stopped may be unavailable already).
+   * Ends one open binding on the user's request (autobyteus-732): Stop of its app (DS-003), or a stop of its run from the
+   * run view or run row (SR-007). `terminateRunBinding` with the reason, without the availability check: an app that
+   * became unavailable (a package update's quarantine) can still have open bindings, and the user may stop them.
    */
-  async endRunBindingForStop(
+  async endRunBinding(
     applicationId: string,
     bindingId: string,
+    reason: "application_stopped" | "user_stopped",
   ): Promise<ApplicationAgentBinding | ApplicationAgentTeamBinding | null> {
     await this.startupGate.awaitReady();
-    return this.endBinding(applicationId, bindingId, "application_stopped");
+    return this.endBinding(applicationId, bindingId, reason);
   }
 
   private async endBinding(
@@ -354,6 +356,8 @@ export class ApplicationOrchestrationHostService {
       return toPublicApplicationAgentBinding(binding);
     }
 
+    // Record D is read before the observer goes and before the stop's interrupt makes the run idle (DS-011).
+    const endedWhileWorking = this.runObserverService.isWorking(binding.bindingId);
     await this.runObserverService.detachBinding(binding.bindingId);
     if (binding.runtime.subject === "AGENT_RUN") {
       await this.agentExecution.terminateAgentRun(binding.runtime.agentRunId);
@@ -366,6 +370,7 @@ export class ApplicationOrchestrationHostService {
       bindingId,
       status: "TERMINATED",
       reason,
+      endedWhileWorking,
     });
     return transitioned ? toPublicApplicationAgentBinding(transitioned) : null;
   }

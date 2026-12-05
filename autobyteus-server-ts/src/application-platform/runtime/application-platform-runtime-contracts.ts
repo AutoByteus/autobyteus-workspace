@@ -8,6 +8,12 @@ import type { ApplicationCatalogTransitionService } from "../../application-orch
 import type { ApplicationRunOwnershipReader } from "../../application-orchestration/services/application-run-ownership-service.js";
 import type { ApplicationPlatformLifecycle } from "./application-platform-lifecycle.js";
 import type { RuntimeKind } from "../../runtime-management/runtime-kind-enum.js";
+import type { ApplicationRunOf } from "../../runtime-management/domain/application-owned-run.js";
+import type { ApplicationAgentActivityService } from "../../application-orchestration/services/application-agent-activity-service.js";
+import type { RunningApplicationsFeed } from "../../application-orchestration/services/running-applications-feed.js";
+
+/** The refusal of a stopped application (autobyteus-732): the API maps it to 409 APPLICATION_STOPPED. */
+export { ApplicationStoppedError } from "../../application-engine/domain/application-stopped-error.js";
 
 export type ApplicationPlatformLifecycleReadiness = Pick<
   ApplicationPlatformLifecycle,
@@ -76,6 +82,13 @@ export type ApplicationPlatformRealtimeContracts = Readonly<{
   backend: ApplicationBackendRealtimeContract;
   notifications: ApplicationBackendNotificationContract;
   agentCommunication: ApplicationAgentCommunicationContract;
+  /** `/ws/applications/running` (autobyteus-732, record F). */
+  runningApplications: Pick<RunningApplicationsFeed, "subscribe">;
+}>;
+
+export type ApplicationPlatformQueryContracts = Readonly<{
+  /** GraphQL `applicationAgentActivity` (autobyteus-732, record E). */
+  agentActivity: Pick<ApplicationAgentActivityService, "listActivity">;
 }>;
 
 export type ApplicationPlatformHostManagementContracts = Readonly<{
@@ -83,4 +96,6 @@ export type ApplicationPlatformHostManagementContracts = Readonly<{
   runOwnership: ApplicationRunOwnershipReader;
   /** Live Application agents by runtime (Settings → Agent Runtimes blocks Update while they run). */
   activeAgentRuns: Readonly<{ countByRuntimeKind(runtimeKind: RuntimeKind): number }>;
+  /** The studio's run services stop an application's run through its host (autobyteus-732, SR-007). */
+  applicationRunOf: ApplicationRunOf;
 }>;

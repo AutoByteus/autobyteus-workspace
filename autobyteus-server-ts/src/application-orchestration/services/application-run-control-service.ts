@@ -24,7 +24,7 @@ export class ApplicationRunControlService {
     applicationBundleService: Pick<ApplicationBundleService, "getApplicationById">;
     toolCallLifecycle: Pick<ApplicationAgentToolCallLifecycle, "open" | "quiesceAndDrain" | "closeAsStopped">;
     eventDispatch: Pick<ApplicationExecutionEventDispatchService, "suspendApplication" | "resumePendingEventsForApplication">;
-    orchestrationHost: Pick<ApplicationOrchestrationHostService, "endRunBindingForStop">;
+    orchestrationHost: Pick<ApplicationOrchestrationHostService, "endRunBinding">;
     bindingStore: Pick<ApplicationRunBindingStore, "listNonterminalBindings">;
     launcher: Pick<ApplicationEngineLauncher, "ensureReady" | "stop">;
     controller: Pick<ApplicationEngineController, "getStatus" | "updateStatus">;
@@ -58,7 +58,7 @@ export class ApplicationRunControlService {
       const failures: string[] = [];
       for (const binding of await this.dependencies.bindingStore.listNonterminalBindings(applicationId)) {
         try {
-          await this.dependencies.orchestrationHost.endRunBindingForStop(applicationId, binding.bindingId);
+          await this.dependencies.orchestrationHost.endRunBinding(applicationId, binding.bindingId, "application_stopped");
         } catch (error) {
           failures.push(message(error));
         }

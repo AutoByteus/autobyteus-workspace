@@ -494,7 +494,6 @@ const SCOPE_BUILD_FIELDS = [
 ] as const;
 
 const ORCHESTRATION_BUILD_FIELDS = [
-  "appConfig",
   "bundleService",
   "storageLifecycleService",
   "platformStateStore",
@@ -508,11 +507,13 @@ const ORCHESTRATION_BUILD_FIELDS = [
   "bindingStore",
   "overrideStore",
   "journalStore",
+  "stopMarks",
   "agentExecution",
   "teamExecution",
   "streaming",
   "artifacts",
   "memory",
+  "runRows",
   "runtimeAvailabilityService",
   "modelCatalogService",
   "modelAvailabilityService",
@@ -2820,7 +2821,11 @@ describe("application framework architecture boundaries", () => {
       "agentStreamingService",
       "agentCommunicationService",
       "engineLauncher",
+      "runControlService",
       "reentryService",
+      "agentActivityService",
+      "runningApplicationsFeed",
+      "applicationRunOf",
     ]]);
     for (const removedLeaf of [
       "agentRunManager",

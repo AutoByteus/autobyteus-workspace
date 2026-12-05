@@ -178,6 +178,7 @@ export const buildApplicationPlatformRuntime = (
     streaming: executionScope.streaming,
     artifacts: executionScope.artifacts,
     memory: executionScope.memory,
+    runRows: executionScope.runRows,
     runtimeAvailabilityService: input.runtimeAvailabilityService,
     modelCatalogService: input.modelCatalogService,
     modelAvailabilityService: input.modelAvailabilityService,
@@ -328,10 +329,20 @@ export const buildApplicationPlatformRuntime = (
           connect: services.agentCommunicationService.connect
             .bind(services.agentCommunicationService),
         }),
+        runningApplications: Object.freeze({
+          subscribe: services.runningApplicationsFeed.subscribe.bind(services.runningApplicationsFeed),
+        }),
+      }),
+      queries: Object.freeze({
+        agentActivity: Object.freeze({
+          listActivity: services.agentActivityService.listActivity.bind(services.agentActivityService),
+        }),
       }),
       hostManagement: Object.freeze({
         catalogTransition,
         runOwnership: services.runOwnershipService,
+        /** The studio's run services stop an application's run through its host (SR-007). */
+        applicationRunOf: services.applicationRunOf,
         activeAgentRuns: Object.freeze({
           countByRuntimeKind: (runtimeKind: RuntimeKind) => executionScope.countActiveAgentRuns(runtimeKind),
         }),

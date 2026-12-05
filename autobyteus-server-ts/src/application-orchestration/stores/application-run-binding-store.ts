@@ -27,7 +27,8 @@ const ensureTables = (db: DatabaseSync): void => {
       updated_at TEXT NOT NULL,
       terminated_at TEXT,
       last_error_message TEXT,
-      summary_json TEXT NOT NULL
+      summary_json TEXT NOT NULL,
+      ended_while_working INTEGER NOT NULL DEFAULT 0
     );
     CREATE INDEX IF NOT EXISTS __autobyteus_run_bindings_by_status
       ON __autobyteus_run_bindings (status, updated_at DESC);
@@ -43,7 +44,21 @@ const ensureTables = (db: DatabaseSync): void => {
       PRIMARY KEY (binding_id, member_address)
     );
   `);
+  // Record D (autobyteus-732) on a table made before it: default 0, "not known to have ended while working".
+  if (!hasEndedWhileWorkingColumn(db)) {
+    db.exec(`ALTER TABLE __autobyteus_run_bindings ADD COLUMN ended_while_working INTEGER NOT NULL DEFAULT 0`);
+  }
 };
+
+const hasEndedWhileWorkingColumn = (db: DatabaseSync): boolean =>
+  (db.prepare(`PRAGMA table_info(__autobyteus_run_bindings)`).all() as Array<{ name: string }>)
+    .some((column) => column.name === "ended_while_working");
+
+/** A binding with record D: its run was working when it ended (a stop, or the run's own end). */
+export type ApplicationRunBindingActivityRecord = Readonly<{
+  binding: ApplicationAgentBindingRecord;
+  endedWhileWorking: boolean;
+}>;
 
 const hasBindingState = (db: DatabaseSync): boolean => Boolean(db.prepare(
   `SELECT 1
@@ -76,7 +91,11 @@ export class ApplicationRunBindingStore {
     return this.dependencies.platformStateStore;
   }
 
-  async persistBinding(summary: ApplicationAgentBindingRecord): Promise<ApplicationAgentBindingRecord> {
+  /** `endedWhileWorking`, given at a binding's terminal transition only, sets record D (autobyteus-732). */
+  async persistBinding(
+    summary: ApplicationAgentBindingRecord,
+    options: Readonly<{ endedWhileWorking?: boolean }> = {},
+  ): Promise<ApplicationAgentBindingRecord> {
     const current = ApplicationRunBindingRecordCodec.decode(summary);
     return this.platformStateStore.withTransaction(current.applicationId, (db) => {
       ensureTables(db);
@@ -134,6 +153,10 @@ export class ApplicationRunBindingStore {
         current.lastErrorMessage,
         JSON.stringify(current),
       );
+      if (options.endedWhileWorking !== undefined) {
+        db.prepare(`UPDATE __autobyteus_run_bindings SET ended_while_working = ? WHERE binding_id = ?`)
+          .run(options.endedWhileWorking ? 1 : 0, current.bindingId);
+      }
 
       db.prepare(`DELETE FROM __autobyteus_run_binding_members WHERE binding_id = ?`).run(current.bindingId);
       const insertMember = db.prepare(
@@ -212,6 +235,26 @@ export class ApplicationRunBindingStore {
         )
         .all(...params) as Array<{ summary_json: string }>;
       return rows.map((row) => cloneSummary(hydrateSummary(row)));
+    });
+    return result ?? [];
+  }
+
+  /** Every binding of the app with record D, newest first (the Agent activity projection, autobyteus-732). */
+  async listBindingActivity(applicationId: string): Promise<ApplicationRunBindingActivityRecord[]> {
+    const result = await this.platformStateStore.withExistingDatabase(applicationId, (db) => {
+      if (!hasBindingState(db)) return [];
+      const ended = hasEndedWhileWorkingColumn(db) ? "ended_while_working" : "0";
+      const rows = db
+        .prepare(
+          `SELECT summary_json, ${ended} AS ended_while_working
+             FROM __autobyteus_run_bindings
+            ORDER BY updated_at DESC, created_at DESC`,
+        )
+        .all() as Array<{ summary_json: string; ended_while_working: number }>;
+      return rows.map((row) => Object.freeze({
+        binding: cloneSummary(hydrateSummary(row)),
+        endedWhileWorking: Number(row.ended_while_working) === 1,
+      }));
     });
     return result ?? [];
   }

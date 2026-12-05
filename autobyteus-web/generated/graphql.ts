@@ -737,6 +737,28 @@ export type Application = {
   writable: Scalars['Boolean']['output'];
 };
 
+export type ApplicationAgentActivityRow = {
+  __typename?: 'ApplicationAgentActivityRow';
+  lastActivityAt: Scalars['String']['output'];
+  name: Scalars['String']['output'];
+  request: Scalars['String']['output'];
+  runId: Scalars['String']['output'];
+  runKind: ApplicationAgentActivityRunKind;
+  status: ApplicationAgentActivityStatus;
+};
+
+export enum ApplicationAgentActivityRunKind {
+  Agent = 'AGENT',
+  AgentTeam = 'AGENT_TEAM'
+}
+
+export enum ApplicationAgentActivityStatus {
+  Done = 'DONE',
+  Failed = 'FAILED',
+  Stopped = 'STOPPED',
+  Working = 'WORKING'
+}
+
 export type ApplicationExecutionResource = {
   __typename?: 'ApplicationExecutionResource';
   definitionId: Scalars['String']['output'];
@@ -3042,6 +3064,7 @@ export type Query = {
   agentTeamTemplates: Array<AgentTeamDefinition>;
   agentTemplates: Array<AgentDefinition>;
   application?: Maybe<Application>;
+  applicationAgentActivity: Array<ApplicationAgentActivityRow>;
   applicationListing: ApplicationListing;
   applicationPackageDetails?: Maybe<ApplicationPackageDetails>;
   applicationPackages: Array<ApplicationPackage>;
@@ -3224,6 +3247,11 @@ export type QueryAgentTeamEndpointCatalogArgs = {
 
 export type QueryApplicationArgs = {
   id: Scalars['String']['input'];
+};
+
+
+export type QueryApplicationAgentActivityArgs = {
+  applicationId: Scalars['String']['input'];
 };
 
 
@@ -4064,12 +4092,14 @@ export type TeamScopeModelOptionsObject = {
 
 export type TerminateAgentRunResult = {
   __typename?: 'TerminateAgentRunResult';
+  code?: Maybe<Scalars['String']['output']>;
   message: Scalars['String']['output'];
   success: Scalars['Boolean']['output'];
 };
 
 export type TerminateAgentTeamRunResult = {
   __typename?: 'TerminateAgentTeamRunResult';
+  code?: Maybe<Scalars['String']['output']>;
   message: Scalars['String']['output'];
   success: Scalars['Boolean']['output'];
 };

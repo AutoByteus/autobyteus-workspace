@@ -137,4 +137,30 @@ describe("ApplicationRunBindingStore current-schema projection", () => {
     await expect(store.getBinding(APPLICATION_ID, "binding-1"))
       .rejects.toThrow("agentRunId must be a non-empty string");
   });
+
+  it("reads record D as false from a table made before the column, and adds the column when it writes D", async () => {
+    await store.persistBinding(buildTeamBinding());
+    const db = new DatabaseSync(databasePath);
+    try {
+      db.exec(`ALTER TABLE __autobyteus_run_bindings DROP COLUMN ended_while_working`);
+    } finally {
+      db.close();
+    }
+    const beforeRead = await fs.readFile(databasePath);
+
+    await expect(store.listBindingActivity(APPLICATION_ID)).resolves.toEqual([
+      { binding: buildTeamBinding(), endedWhileWorking: false },
+    ]);
+    expect(await fs.readFile(databasePath)).toEqual(beforeRead);
+
+    const terminated = { ...buildTeamBinding(), status: "TERMINATED" as const, terminatedAt: "2026-08-26T09:00:00.000Z" };
+    await store.persistBinding(terminated, { endedWhileWorking: true });
+    await expect(store.listBindingActivity(APPLICATION_ID)).resolves.toEqual([
+      { binding: terminated, endedWhileWorking: true },
+    ]);
+
+    // A later write without D keeps it: only an ending writes record D.
+    await store.persistBinding({ ...terminated, updatedAt: "2026-08-26T09:30:00.000Z" });
+    expect((await store.listBindingActivity(APPLICATION_ID))[0]?.endedWhileWorking).toBe(true);
+  });
 });

@@ -84,6 +84,14 @@ export class ApplicationEngineController {
     return this.state.onWorkerClose(listener);
   }
 
+  listStatuses(): readonly ApplicationEngineStatus[] {
+    return this.state.listStatuses();
+  }
+
+  onStatusChanged(listener: (applicationId: string) => void): () => void {
+    return this.state.onStatusChanged(listener);
+  }
+
   publishNotification(
     applicationId: string,
     message: ApplicationEngineClientNotification,

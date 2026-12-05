@@ -21,6 +21,10 @@ import { ApplicationOrchestrationHostService } from "../../application-orchestra
 import { ApplicationOrchestrationRecoveryService } from "../../application-orchestration/services/application-orchestration-recovery-service.js";
 import { ApplicationOrchestrationStartupGate } from "../../application-orchestration/services/application-orchestration-startup-gate.js";
 import { ApplicationRunBindingLaunchService } from "../../application-orchestration/services/application-run-binding-launch-service.js";
+import { createApplicationRunOf } from "../../application-orchestration/services/application-owned-run-lookup.js";
+import { ApplicationAgentActivityService } from "../../application-orchestration/services/application-agent-activity-service.js";
+import { RunningApplicationsFeed } from "../../application-orchestration/services/running-applications-feed.js";
+import { isApplicationStorageReady } from "../../application-storage/application-storage-capability.js";
 import { ApplicationRunControlService } from "../../application-orchestration/services/application-run-control-service.js";
 import { ApplicationRunBindingLifecycleHub } from "../../application-orchestration/services/application-run-binding-lifecycle-hub.js";
 import { ApplicationRunBindingTerminalTransitionService } from "../../application-orchestration/services/application-run-binding-terminal-transition-service.js";
@@ -43,6 +47,7 @@ import type { SkillService } from "../../skills/services/skill-service.js";
 import type {
   ApplicationAgentExecution,
   ApplicationExecutionMemoryLookup,
+  ApplicationExecutionRunRows,
   ApplicationExecutionStreaming,
   ApplicationPublishedArtifactAccess,
   ApplicationTeamExecution,
@@ -79,6 +84,7 @@ export type ApplicationOrchestrationAssemblyInput = Readonly<{
   streaming: ApplicationExecutionStreaming;
   artifacts: ApplicationPublishedArtifactAccess;
   memory: ApplicationExecutionMemoryLookup;
+  runRows: ApplicationExecutionRunRows;
   runtimeAvailabilityService: RuntimeAvailabilityService;
   modelCatalogService: ModelCatalogService;
   modelAvailabilityService: ModelAvailabilityService;
@@ -284,5 +290,21 @@ export const createApplicationOrchestrationServices = (
     engineLauncher,
     runControlService,
     reentryService,
+    agentActivityService: new ApplicationAgentActivityService({
+      bindingStore: input.bindingStore,
+      observer: runObserverService,
+      runRows: input.runRows,
+    }),
+    runningApplicationsFeed: new RunningApplicationsFeed({
+      controller: input.engineController,
+      observer: runObserverService,
+      stopMarks: input.stopMarks,
+      isStorageReady: isApplicationStorageReady,
+    }),
+    applicationRunOf: createApplicationRunOf({
+      lookupStore: input.runLookupStore,
+      bindingStore: input.bindingStore,
+      host: orchestrationHostService,
+    }),
   });
 };

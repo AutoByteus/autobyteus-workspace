@@ -577,6 +577,7 @@ describe("Application context capability integration", () => {
           return true;
         }),
         detachBinding: vi.fn(async () => undefined),
+        isWorking: vi.fn(() => false),
       } as never,
       agentExecution: agentExecution as never,
       teamExecution: teamExecution as never,

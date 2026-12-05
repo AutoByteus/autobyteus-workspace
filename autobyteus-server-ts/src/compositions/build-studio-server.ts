@@ -39,6 +39,7 @@ import { getGeneralProcessPublishedArtifactPublisher } from "../services/publish
 import { StudioRunModelConfigService } from "../run-history/services/studio-run-model-config-service.js";
 import { createStudioPackageServices } from "./studio-package-services.js";
 import { composeStudioRemoteCollaboration, createLateRemoteCollaborationBinding, type LateRemoteCollaborationBinding } from "./remote-collaboration-composition.js";
+import { createLateApplicationRunOf } from "../runtime-management/domain/application-owned-run.js";
 import { composeSandboxes } from "./sandbox-composition.js";
 import { createCollaborationRootResolver } from "./collaboration-root-resolver.js";
 import { composeRunningAgents } from "./running-agents-composition.js";
@@ -251,6 +252,7 @@ export const buildStudioServer = async (input: {
       baseUrl: input.appConfig.getBaseUrl(),
     });
     const remote = createLateRemoteCollaborationBinding(); // FU-011: composed below, after the run services; read on use
+    const applicationRuns = createLateApplicationRunOf(); // SR-007: the app runtime is composed after the run services
     // autobyteus-587: the node's received files and the outgoing files of cross-node messages and delegations.
     const files = composeRemoteFiles({ appDataDir: input.appConfig.getAppDataDir(), memoryDir: input.appConfig.getMemoryDir(),
       channel: remote.channel, workspaces: workspaceManager });
@@ -327,7 +329,7 @@ export const buildStudioServer = async (input: {
       definitionChanges: hostDefinitionServices.agentDefinitionChanges, teamChangeNotices: platformNotices.teamChangeNotices,
       runtimeSwitching: { memory: new RuntimeSwitchRecorder() },
       remoteChannel: remote.channel, peerDiscovery: remote.discovery,
-      receivedFiles: files.receivedFiles,
+      receivedFiles: files.receivedFiles, applicationRunOf: applicationRuns.applicationRunOf,
     });
     generalProcessAuthority = null;
     // One root resolution for inbound remote messages and restart resume (autobyteus-285 D5).
@@ -381,7 +383,7 @@ export const buildStudioServer = async (input: {
       receivedFiles: files.receivedFiles,
     });
     const currentApplicationRuntime = applicationServices.applicationRuntime;
-    applicationRuntime = currentApplicationRuntime;
+    applicationRuntime = currentApplicationRuntime; applicationRuns.bind(currentApplicationRuntime.hostManagement.applicationRunOf);
     const runModelConfigService = new StudioRunModelConfigService({
       modelSelectionService: modelSelectionValidator,
       applicationRunOwnership: currentApplicationRuntime.hostManagement.runOwnership,
@@ -398,7 +400,7 @@ export const buildStudioServer = async (input: {
       }),
       packageQueries: packages.packageRegistryService,
       packageCommands: applicationServices.packageCommandService,
-      applicationListing: applicationServices.applicationListingService,
+      applicationListing: applicationServices.applicationListingService, applicationAgentActivity: currentApplicationRuntime.queries.agentActivity,
       agentDefinitionService: hostDefinitionServices.agentDefinitionService,
       agentTeamDefinitionService: hostDefinitionServices.agentTeamDefinitionService,
       agentOrgDefinitionService: hostDefinitionServices.agentOrgDefinitionService,

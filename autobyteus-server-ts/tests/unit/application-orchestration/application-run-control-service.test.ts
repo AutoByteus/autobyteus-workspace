@@ -49,7 +49,7 @@ describe("ApplicationRunControlService (autobyteus-732, Stop and Enter)", () => 
   });
 
   const buildHarness = (overrides: {
-    endRunBindingForStop?: (applicationId: string, bindingId: string) => Promise<unknown>;
+    endRunBinding?: (applicationId: string, bindingId: string) => Promise<unknown>;
     launcherStop?: (applicationId: string) => Promise<void>;
     bindings?: string[];
   } = {}) => {
@@ -65,9 +65,9 @@ describe("ApplicationRunControlService (autobyteus-732, Stop and Enter)", () => 
       resumePendingEventsForApplication: vi.fn(async () => { order.push("events.resume"); }),
     };
     const orchestrationHost = {
-      endRunBindingForStop: vi.fn(async (applicationId: string, bindingId: string) => {
+      endRunBinding: vi.fn(async (applicationId: string, bindingId: string) => {
         order.push(`binding.end:${bindingId}:${controller.getStatus(applicationId).state}`);
-        await overrides.endRunBindingForStop?.(applicationId, bindingId);
+        await overrides.endRunBinding?.(applicationId, bindingId);
         return null;
       }),
     };
@@ -137,7 +137,7 @@ describe("ApplicationRunControlService (autobyteus-732, Stop and Enter)", () => 
 
   it("keeps the mark and reports lastFailure when a run cannot be ended; the worker is still stopped", async () => {
     const { service, order } = buildHarness({
-      endRunBindingForStop: async (_applicationId, bindingId) => {
+      endRunBinding: async (_applicationId, bindingId) => {
         if (bindingId === "binding-a") throw new Error("run run-a did not end");
       },
     });
@@ -179,7 +179,7 @@ describe("ApplicationRunControlService (autobyteus-732, Stop and Enter)", () => 
     const release = deferred<void>();
     const { service, order } = buildHarness({
       bindings: ["binding-a"],
-      endRunBindingForStop: async () => release.promise,
+      endRunBinding: async () => release.promise,
     });
 
     const stopping = service.stop(APP);

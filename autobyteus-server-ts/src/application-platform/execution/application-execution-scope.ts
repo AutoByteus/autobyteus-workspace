@@ -7,6 +7,7 @@ import type {
   ApplicationExecutionInputDisposition,
   ApplicationExecutionLifecycle,
   ApplicationExecutionMemoryLookup,
+  ApplicationExecutionRunRows,
   ApplicationExecutionScopeBuildInput,
   ApplicationExecutionStreaming,
   ApplicationExecutionToolReadiness,
@@ -33,6 +34,7 @@ export class ApplicationExecutionScope {
   readonly memory: ApplicationExecutionMemoryLookup;
   readonly toolReadiness: ApplicationExecutionToolReadiness;
   readonly lifecycle: ApplicationExecutionLifecycle;
+  readonly runRows: ApplicationExecutionRunRows;
 
   private state: ScopeState = "OPEN";
   private closePromise: Promise<void> | null = null;
@@ -98,6 +100,7 @@ export class ApplicationExecutionScope {
       publishedArtifactPublisher: this.kernel.publicationService,
       assertReady: () => this.kernel.sessionAuthority.assertReady(),
     });
+    this.runRows = kernel.runRows;
     this.lifecycle = Object.freeze<ApplicationExecutionLifecycle>({
       quiesce: () => this.quiesce(),
       close: () => this.close(),

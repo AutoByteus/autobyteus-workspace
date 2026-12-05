@@ -871,6 +871,7 @@ describe("Brief Studio imported package integration", () => {
         notifications: applicationBackendState.notificationHub!,
         backend: applicationBackendState.apiGatewayService!,
         agentCommunication: {} as never,
+        runningApplications: { subscribe: () => () => undefined },
       },
       lifecycle: { awaitReady: async () => undefined } as never,
     });

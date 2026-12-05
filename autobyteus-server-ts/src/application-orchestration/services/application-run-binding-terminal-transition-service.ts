@@ -43,6 +43,8 @@ export class ApplicationRunBindingTerminalTransitionService {
     occurredAt?: string;
     reason: string;
     errorMessage?: string | null;
+    /** Record D (autobyteus-732): the run was working when it ended, as its observer saw it before any stop interrupted it. */
+    endedWhileWorking?: boolean;
   }): Promise<ApplicationAgentBindingRecord | null> {
     const key = `${input.applicationId}\u0000${input.bindingId}`;
     const previous = this.tails.get(key) ?? Promise.resolve();
@@ -66,6 +68,8 @@ export class ApplicationRunBindingTerminalTransitionService {
     occurredAt?: string;
     reason: string;
     errorMessage?: string | null;
+    /** Record D (autobyteus-732): the run was working when it ended, as its observer saw it before any stop interrupted it. */
+    endedWhileWorking?: boolean;
   }): Promise<ApplicationAgentBindingRecord | null> {
     const current = await this.bindingStore.getBinding(input.applicationId, input.bindingId);
     if (!current) return null;
@@ -81,7 +85,7 @@ export class ApplicationRunBindingTerminalTransitionService {
       terminatedAt: occurredAt,
       lastErrorMessage: input.errorMessage ?? current.lastErrorMessage,
     };
-    await this.bindingStore.persistBinding(terminal);
+    await this.bindingStore.persistBinding(terminal, { endedWhileWorking: input.endedWhileWorking ?? false });
     this.lookupStore.removeBindingLookups(input.applicationId, input.bindingId);
 
     let journalFailure: unknown = null;

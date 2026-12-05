@@ -4,7 +4,7 @@ import { ApplicationConfigurationChangeError } from "../../application-platform/
 import { ApplicationLaunchOverrideValidationError } from "../../application-platform/launch-configuration/application-launch-override-normalizer.js";
 import { ApplicationLaunchConfigurationError } from "../../application-platform/launch-configuration/application-launch-configuration-diagnostics.js";
 import { ApplicationStorageNotMigratedError } from "../../application-storage/application-storage-capability.js";
-import { ApplicationStoppedError } from "../../application-engine/domain/application-stopped-error.js";
+import { ApplicationStoppedError } from "../../application-platform/runtime/application-platform-runtime-contracts.js";
 
 export const sendApplicationRouteError = (
   reply: { code: (statusCode: number) => { send: (payload: unknown) => unknown } },
