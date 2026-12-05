@@ -457,7 +457,8 @@ export default {
       },
       handledEvents: [],
     });
-    expect(queryJson.result.appDatabasePath).toContain(path.join("applications", "app-1", "db", "app.sqlite"));
+    // Short folders (REQ-012): the folder is named by the local application ID.
+    expect(queryJson.result.appDatabasePath).toContain(path.join("applications", "sample-app", "db", "app.sqlite"));
 
     const queryNotification = await waitForMessage(
       notificationMessages,
