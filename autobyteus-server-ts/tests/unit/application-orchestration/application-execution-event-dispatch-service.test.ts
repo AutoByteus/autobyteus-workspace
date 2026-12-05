@@ -106,6 +106,7 @@ describe("ApplicationExecutionEventDispatchService", () => {
       eventQueue,
       engineLauncher: { ensureReady: vi.fn(async () => undefined) } as never,
       engineController: engineController as never,
+      stopMarks: { isStopped: () => false },
     });
 
     service.schedule(applicationId);
@@ -192,6 +193,7 @@ describe("ApplicationExecutionEventDispatchService", () => {
       eventQueue,
       engineLauncher: { ensureReady: vi.fn(async () => undefined) } as never,
       engineController: engineController as never,
+      stopMarks: { isStopped: () => false },
     });
 
     service.schedule(applicationId);

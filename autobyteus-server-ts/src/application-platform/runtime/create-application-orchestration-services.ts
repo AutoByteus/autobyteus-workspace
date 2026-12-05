@@ -21,6 +21,7 @@ import { ApplicationOrchestrationHostService } from "../../application-orchestra
 import { ApplicationOrchestrationRecoveryService } from "../../application-orchestration/services/application-orchestration-recovery-service.js";
 import { ApplicationOrchestrationStartupGate } from "../../application-orchestration/services/application-orchestration-startup-gate.js";
 import { ApplicationRunBindingLaunchService } from "../../application-orchestration/services/application-run-binding-launch-service.js";
+import { ApplicationRunControlService } from "../../application-orchestration/services/application-run-control-service.js";
 import { ApplicationRunBindingLifecycleHub } from "../../application-orchestration/services/application-run-binding-lifecycle-hub.js";
 import { ApplicationRunBindingTerminalTransitionService } from "../../application-orchestration/services/application-run-binding-terminal-transition-service.js";
 import { ApplicationRunObserverService } from "../../application-orchestration/services/application-run-observer-service.js";
@@ -30,6 +31,7 @@ import type { ApplicationExecutionEventJournalStore } from "../../application-or
 import type { ApplicationLaunchOverrideStore } from "../../application-orchestration/stores/application-launch-override-store.js";
 import type { ApplicationRunBindingStore } from "../../application-orchestration/stores/application-run-binding-store.js";
 import type { ApplicationRunLookupStore } from "../../application-orchestration/stores/application-run-lookup-store.js";
+import type { ApplicationStopMarks } from "../../application-orchestration/stores/application-stop-marks-store.js";
 import type { ApplicationStorageLifecycleService } from "../../application-storage/services/application-storage-lifecycle-service.js";
 import type { ApplicationPlatformStateStore } from "../../application-storage/stores/application-platform-state-store.js";
 import type { LlmProviderService } from "../../llm-management/llm-providers/services/llm-provider-service.js";
@@ -71,6 +73,7 @@ export type ApplicationOrchestrationAssemblyInput = Readonly<{
   bindingStore: ApplicationRunBindingStore;
   overrideStore: ApplicationLaunchOverrideStore;
   journalStore: ApplicationExecutionEventJournalStore;
+  stopMarks: ApplicationStopMarks;
   agentExecution: ApplicationAgentExecution;
   teamExecution: ApplicationTeamExecution;
   streaming: ApplicationExecutionStreaming;
@@ -220,6 +223,7 @@ export const createApplicationOrchestrationServices = (
     agentStreamingService,
     applicationConfiguration: input.applicationConfiguration,
     controller: input.engineController,
+    stopMarks: input.stopMarks,
   });
   const eventDispatchService = new ApplicationExecutionEventDispatchService({
     applicationBundleService: input.bundleService,
@@ -229,6 +233,17 @@ export const createApplicationOrchestrationServices = (
     eventQueue: input.eventDispatchQueue,
     engineLauncher,
     engineController: input.engineController,
+    stopMarks: input.stopMarks,
+  });
+  const runControlService = new ApplicationRunControlService({
+    stopMarks: input.stopMarks,
+    applicationBundleService: input.bundleService,
+    toolCallLifecycle: input.applicationAgentToolCallLifecycle,
+    eventDispatch: eventDispatchService,
+    orchestrationHost: orchestrationHostService,
+    bindingStore: input.bindingStore,
+    launcher: engineLauncher,
+    controller: input.engineController,
   });
   const artifactDeliveryService = new ApplicationPublishedArtifactDeliveryService({
     queue: input.artifactDeliveryQueue,
@@ -252,6 +267,7 @@ export const createApplicationOrchestrationServices = (
     eventDispatchService,
     engineLauncher,
     applicationAgentToolCallLifecycle: input.applicationAgentToolCallLifecycle,
+    runControl: runControlService,
   });
   return Object.freeze({
     startupGate,
@@ -266,6 +282,7 @@ export const createApplicationOrchestrationServices = (
     agentStreamingService,
     agentCommunicationService,
     engineLauncher,
+    runControlService,
     reentryService,
   });
 };

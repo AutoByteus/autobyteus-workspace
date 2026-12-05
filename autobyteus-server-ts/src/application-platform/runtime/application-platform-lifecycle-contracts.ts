@@ -10,6 +10,7 @@ import type { ApplicationBackendApiGatewayService } from "../../application-back
 import type { ApplicationBackendWebSocketSessionService } from "../../application-backend-api-gateway/websockets/application-backend-websocket-session-service.js";
 import type { ApplicationBackendNotificationHub } from "../../application-backend-api-gateway/notifications/application-backend-notification-hub.js";
 import type { ApplicationRunObserverService } from "../../application-orchestration/services/application-run-observer-service.js";
+import type { ApplicationRunControlService } from "../../application-orchestration/services/application-run-control-service.js";
 import type { ApplicationEngineLauncher } from "../../application-engine/services/application-engine-launcher.js";
 import type { ApplicationPublishedArtifactDeliveryService } from "../../application-orchestration/services/application-published-artifact-delivery-service.js";
 import type { ApplicationAgentStreamingService } from "../../application-agent-streaming/services/application-agent-streaming-service.js";
@@ -67,5 +68,7 @@ export type ApplicationPlatformLifecycleDependencies = {
   streamingService: ApplicationAgentStreamingService;
   applicationAgentToolCatalog: ApplicationAgentToolCatalog;
   applicationAgentToolCallLifecycle: ApplicationAgentToolCallLifecycle;
+  /** Startup returns each ready app's tool lane to service through it (closed as stopped for an app the user stopped). */
+  runControl: Pick<ApplicationRunControlService, "returnToolLaneToService">;
   applicationAgentToolCapability: ApplicationAgentToolCapability;
 };

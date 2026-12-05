@@ -3,7 +3,9 @@ export type ApplicationAgentToolErrorCode =
   | "APPLICATION_TOOL_UNAVAILABLE"
   | "APPLICATION_TOOL_STALE_ROUTE"
   | "APPLICATION_TOOL_EXECUTION_FAILED"
-  | "APPLICATION_TOOL_INVALID_RESULT";
+  | "APPLICATION_TOOL_INVALID_RESULT"
+  /** The user stopped the application (autobyteus-732); the message names it and says to open it. */
+  | "APPLICATION_STOPPED";
 
 export class ApplicationAgentToolError extends Error {
   constructor(

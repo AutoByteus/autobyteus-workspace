@@ -24,6 +24,7 @@ import { ApplicationExecutionEventJournalStore } from "../../application-orchest
 import { ApplicationLaunchOverrideStore } from "../../application-orchestration/stores/application-launch-override-store.js";
 import { ApplicationRunBindingStore } from "../../application-orchestration/stores/application-run-binding-store.js";
 import { ApplicationRunLookupStore } from "../../application-orchestration/stores/application-run-lookup-store.js";
+import { ApplicationStopMarks } from "../../application-orchestration/stores/application-stop-marks-store.js";
 import { AgentToolRegistryReadiness } from "../../startup/agent-tool-loader.js";
 import { loadAgentCustomizations } from "../../startup/agent-customization-loader.js";
 import { loadWorkspaces } from "../../startup/workspace-loader.js";
@@ -113,6 +114,7 @@ export const buildApplicationPlatformRuntime = (
   const bindingStore = new ApplicationRunBindingStore({ platformStateStore });
   const overrideStore = new ApplicationLaunchOverrideStore({ platformStateStore });
   const journalStore = new ApplicationExecutionEventJournalStore({ platformStateStore });
+  const stopMarks = new ApplicationStopMarks({ globalPlatformStateStore });
   // Both hosts initialize the vault runtime before building this one; `requireService()` fails loudly if not.
   const applicationConfiguration = new ApplicationConfigurationService({
     bundleService: input.bundleService,
@@ -170,6 +172,7 @@ export const buildApplicationPlatformRuntime = (
     bindingStore,
     overrideStore,
     journalStore,
+    stopMarks,
     agentExecution: executionScope.agentExecution,
     teamExecution: executionScope.teamExecution,
     streaming: executionScope.streaming,
@@ -211,6 +214,7 @@ export const buildApplicationPlatformRuntime = (
       availabilityService: services.availabilityService,
       engineController,
       engineLauncher: services.engineLauncher,
+      runControl: services.runControlService,
       notificationHub,
       webSocketSessionService: backendWebSocketSessionService,
     });
@@ -267,6 +271,7 @@ export const buildApplicationPlatformRuntime = (
       streamingService: services.agentStreamingService,
       applicationAgentToolCatalog,
       applicationAgentToolCallLifecycle,
+      runControl: services.runControlService,
       applicationAgentToolCapability,
     });
 
@@ -282,8 +287,8 @@ export const buildApplicationPlatformRuntime = (
         backend: Object.freeze({
           getApplicationEngineStatus: (applicationId: string) =>
             backendGateway.getApplicationEngineStatus(applicationId),
-          ensureApplicationReady: (applicationId: string) =>
-            backendGateway.ensureApplicationReady(applicationId),
+          enterApplication: (applicationId: string) => backendGateway.enterApplication(applicationId),
+          stopApplication: (applicationId: string) => backendGateway.stopApplication(applicationId),
           invokeApplicationQuery: backendGateway.invokeApplicationQuery.bind(backendGateway),
           invokeApplicationCommand: backendGateway.invokeApplicationCommand.bind(backendGateway),
           routeApplicationRequest: backendGateway.routeApplicationRequest.bind(backendGateway),

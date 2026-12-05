@@ -26,7 +26,14 @@ export async function registerApplicationAvailabilityRoutes(
   app.post<{ Params: { applicationId: string } }>(`${BASE}/ensure-ready`, async (request, reply) => {
     try {
       await dependencies.lifecycle.awaitReady();
-      return reply.send(await dependencies.gateway.ensureApplicationReady(request.params.applicationId));
+      return reply.send(await dependencies.gateway.enterApplication(request.params.applicationId));
+    }
+    catch (error) { return sendApplicationRouteError(reply, error); }
+  });
+  app.post<{ Params: { applicationId: string } }>(`${BASE}/stop`, async (request, reply) => {
+    try {
+      await dependencies.lifecycle.awaitReady();
+      return reply.send(await dependencies.gateway.stopApplication(request.params.applicationId));
     }
     catch (error) { return sendApplicationRouteError(reply, error); }
   });

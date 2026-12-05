@@ -92,8 +92,9 @@ describe("application execution-event journal recovery", () => {
       platformStateStore,
       journalStore: new ApplicationExecutionEventJournalStore({ platformStateStore }),
       eventQueue: new ApplicationExecutionEventDispatchQueue(),
-      engineLauncher: { ensureReady: vi.fn(async () => undefined) },
+      engineLauncher: { ensureReady: vi.fn(async () => undefined) } as never,
       engineController,
+      stopMarks: { isStopped: () => false },
     });
     dispatchServices.push(service);
     return { service, engineController };
@@ -295,6 +296,7 @@ describe("application execution-event journal recovery", () => {
         quiesceAndDrainAll: vi.fn(async () => undefined),
         closeAll: vi.fn(),
       },
+      runControl: { returnToolLaneToService: vi.fn(async () => undefined) },
       applicationAgentToolCapability: { close: vi.fn(async () => undefined) },
       executionLifecycle: {
         quiesce: vi.fn(),
@@ -339,6 +341,7 @@ describe("application execution-event journal recovery", () => {
         open: vi.fn(),
         close: vi.fn(),
       } as never,
+      runControl: { returnToolLaneToService: vi.fn(async () => undefined) },
     });
     const catalogReconciliation = { reconcile: vi.fn(async () => undefined) };
     const application = { id: APPLICATION_ID, packageId: "local-package", agentTools: [] };

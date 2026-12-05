@@ -838,6 +838,7 @@ describe("Brief Studio imported package integration", () => {
       eventQueue: eventDispatchQueue,
       engineLauncher: engineRuntime.engineLauncher,
       engineController,
+      stopMarks: { isStopped: () => false },
     });
 
     applicationBackendState.notificationHub = engineRuntime.notificationHub;

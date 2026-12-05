@@ -2,9 +2,11 @@ import { ApplicationBundleService } from "../../application-bundles/services/app
 import { ApplicationPlatformStateStore } from "../../application-storage/stores/application-platform-state-store.js";
 import type { ApplicationEngineController } from "../../application-engine/services/application-engine-controller.js";
 import type { ApplicationEngineLauncher } from "../../application-engine/services/application-engine-launcher.js";
+import { ApplicationStoppedError } from "../../application-engine/domain/application-stopped-error.js";
 import { ApplicationExecutionEventDispatchQueue } from "./application-execution-event-dispatch-queue.js";
 import type { ApplicationExecutionEventJournalRecord } from "../domain/models.js";
 import { ApplicationExecutionEventJournalStore } from "../stores/application-execution-event-journal-store.js";
+import type { ApplicationStopMarks } from "../stores/application-stop-marks-store.js";
 type ApplicationAvailabilityReader = {
   isApplicationActive: (applicationId: string) => boolean | Promise<boolean>;
 };
@@ -40,6 +42,8 @@ export class ApplicationExecutionEventDispatchService {
       eventQueue: ApplicationExecutionEventDispatchQueue;
       engineLauncher: Pick<ApplicationEngineLauncher, "ensureReady">;
       engineController: Pick<ApplicationEngineController, "invokeApplicationEventHandler">;
+      /** Record C, read only: a stopped app's events are held (no attempt counted) until Enter resumes them. */
+      stopMarks: Pick<ApplicationStopMarks, "isStopped">;
     },
   ) {
     this.eventQueue = dependencies.eventQueue;
@@ -114,8 +118,10 @@ export class ApplicationExecutionEventDispatchService {
     this.eventQueue.enqueue(applicationId);
   }
 
+  /** Whether the app's events may be dispatched: available, and not stopped by the user (autobyteus-732). */
   private async isApplicationActive(applicationId: string): Promise<boolean> {
-    return this.availabilityService.isApplicationActive(applicationId);
+    return await this.availabilityService.isApplicationActive(applicationId)
+      && !this.dependencies.stopMarks.isStopped(applicationId);
   }
 
   private async startDrain(applicationId: string): Promise<void> {
@@ -174,6 +180,8 @@ export class ApplicationExecutionEventDispatchService {
           new Date().toISOString(),
         );
       } catch (error) {
+        // Stopped by the user between the gate and the start: held, not failed; Enter resumes it.
+        if (error instanceof ApplicationStoppedError) return;
         const errorMessage = error instanceof Error ? error.message : String(error);
         const backoffMs = computeBackoffMs(attemptNumber);
         const nextAttemptAfter = new Date(Date.now() + backoffMs).toISOString();

@@ -135,7 +135,7 @@ export class ApplicationPlatformLifecycle {
         for (const applicationId of this.readyApplicationIds) {
           await this.dependencies.eventDispatchService
             .resumePendingEventsForApplication(applicationId);
-          this.dependencies.applicationAgentToolCallLifecycle.open(applicationId);
+          await this.dependencies.runControl.returnToolLaneToService(applicationId);
         }
       });
       this.state = "ready";

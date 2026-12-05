@@ -17,7 +17,8 @@ export type ApplicationPlatformLifecycleReadiness = Pick<
 export type ApplicationBackendRestContract = Pick<
   ApplicationBackendApiGatewayService,
   | "getApplicationEngineStatus"
-  | "ensureApplicationReady"
+  | "enterApplication"
+  | "stopApplication"
   | "invokeApplicationQuery"
   | "invokeApplicationCommand"
   | "routeApplicationRequest"

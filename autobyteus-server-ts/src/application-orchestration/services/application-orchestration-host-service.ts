@@ -326,7 +326,26 @@ export class ApplicationOrchestrationHostService {
   ): Promise<ApplicationAgentBinding | ApplicationAgentTeamBinding | null> {
     await this.startupGate.awaitReady();
     await this.requireApplicationActive(applicationId);
+    return this.endBinding(applicationId, bindingId, "explicit_terminate");
+  }
 
+  /**
+   * Ends one open binding for the user's Stop of its app (autobyteus-732, DS-003): `terminateRunBinding` with the stop
+   * reason, without the availability check (an app being stopped may be unavailable already).
+   */
+  async endRunBindingForStop(
+    applicationId: string,
+    bindingId: string,
+  ): Promise<ApplicationAgentBinding | ApplicationAgentTeamBinding | null> {
+    await this.startupGate.awaitReady();
+    return this.endBinding(applicationId, bindingId, "application_stopped");
+  }
+
+  private async endBinding(
+    applicationId: string,
+    bindingId: string,
+    reason: string,
+  ): Promise<ApplicationAgentBinding | ApplicationAgentTeamBinding | null> {
     const binding = await this.bindingStore.getBinding(applicationId, bindingId);
     if (!binding) {
       return null;
@@ -346,7 +365,7 @@ export class ApplicationOrchestrationHostService {
       applicationId,
       bindingId,
       status: "TERMINATED",
-      reason: "explicit_terminate",
+      reason,
     });
     return transitioned ? toPublicApplicationAgentBinding(transitioned) : null;
   }

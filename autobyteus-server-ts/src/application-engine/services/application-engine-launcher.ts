@@ -4,6 +4,8 @@ import type { ApplicationStorageLifecycleService } from "../../application-stora
 import type { ApplicationOrchestrationHostService } from "../../application-orchestration/services/application-orchestration-host-service.js";
 import type { ApplicationConfigurationService } from "../../application-platform/configuration/application-configuration-service.js";
 import type { ApplicationAgentStreamingService } from "../../application-agent-streaming/services/application-agent-streaming-service.js";
+import type { ApplicationStopMarks } from "../../application-orchestration/stores/application-stop-marks-store.js";
+import { ApplicationStoppedError } from "../domain/application-stopped-error.js";
 import { ApplicationEngineClient } from "../runtime/application-engine-client.js";
 import { ApplicationWorkerSupervisor } from "../runtime/application-worker-supervisor.js";
 import {
@@ -37,6 +39,8 @@ export class ApplicationEngineLauncher {
     agentStreamingService: ApplicationAgentStreamingService;
     applicationConfiguration: Pick<ApplicationConfigurationService, "readForBackend" | "resolveSecretForBackend">;
     controller: ApplicationEngineController;
+    /** Record C, read only: the launcher refuses an app the user stopped; only Enter (run control) clears it. */
+    stopMarks: Pick<ApplicationStopMarks, "isStopped">;
   }) {
     this.contextCapabilityHandler = new ApplicationEngineContextCapabilityHandler({
       orchestrationHostService: dependencies.orchestrationHostService,
@@ -46,6 +50,10 @@ export class ApplicationEngineLauncher {
   }
 
   async ensureReady(applicationId: string): Promise<ApplicationEngineStatus> {
+    if (this.dependencies.stopMarks.isStopped(applicationId)) {
+      const bundle = await this.dependencies.applicationBundleService.getApplicationById(applicationId);
+      throw new ApplicationStoppedError(applicationId, bundle?.name ?? applicationId);
+    }
     const status = this.dependencies.controller.getStatus(applicationId);
     if (
       this.dependencies.controller.hasAttachedEngine(applicationId)

@@ -85,6 +85,7 @@ const createDependencies = () => ({
     quiesceAndDrainAll: vi.fn(async () => undefined),
     closeAll: vi.fn(async () => undefined),
   },
+  runControl: { returnToolLaneToService: vi.fn(async () => undefined) },
   applicationAgentToolCapability: { close: vi.fn() },
 });
 
@@ -109,7 +110,7 @@ describe("ApplicationPlatformLifecycle", () => {
 
     await expect(lifecycle.recoverAfterListen()).resolves.toBeUndefined();
     expect(dependencies.recoveryService.resumeBindings).not.toHaveBeenCalled();
-    expect(dependencies.applicationAgentToolCallLifecycle.open).not.toHaveBeenCalled();
+    expect(dependencies.runControl.returnToolLaneToService).not.toHaveBeenCalled();
     await expect(lifecycle.awaitReady()).rejects.toBeInstanceOf(ApplicationStorageNotMigratedError);
     await expect(lifecycle.stop()).resolves.toBeUndefined();
   });
@@ -155,7 +156,7 @@ describe("ApplicationPlatformLifecycle", () => {
     expect(
       dependencies.eventDispatchService.resumePendingEventsForApplication,
     ).toHaveBeenCalledWith("selected-app");
-    expect(dependencies.applicationAgentToolCallLifecycle.open)
+    expect(dependencies.runControl.returnToolLaneToService)
       .toHaveBeenCalledExactlyOnceWith("selected-app");
     await expect(lifecycle.awaitReady()).resolves.toBeUndefined();
   });
@@ -176,7 +177,7 @@ describe("ApplicationPlatformLifecycle", () => {
     // Only the selected catalog applications are asked; the dormant one is not.
     expect(readiness.getSetupRequiredDetail).not.toHaveBeenCalledWith("dormant-app");
     expect(dependencies.eventDispatchService.resumePendingEventsForApplication).not.toHaveBeenCalled();
-    expect(dependencies.applicationAgentToolCallLifecycle.open).not.toHaveBeenCalled();
+    expect(dependencies.runControl.returnToolLaneToService).not.toHaveBeenCalled();
   });
 
   it("materializes a fresh selected application runtime cwd before definition/provider readiness", async () => {
