@@ -32,7 +32,7 @@ Commits on `tool-list-vanished-tools` (base `262545ca43`):
 | `3098fc8587` | The implementation, docs and the updated existing tests |
 | `ce87e38d4a` | The AC-006 integration cases' fake secret fields get `referencesOf` |
 | `690eaaed10` | The SDK live-list probe retries with a real change |
-| (evidence commit) | This handoff, the revision record and `evidence/IMP-*` |
+| `03b2be1803` | This handoff, the revision record and `evidence/IMP-*` |
 
 What it does:
 
