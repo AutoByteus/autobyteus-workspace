@@ -1,0 +1,94 @@
+# Check: IMP-43-server-app-data-migration-tests-post-merge
+# Command: pnpm -C autobyteus-server-ts exec vitest run tests/app-data-migrations --no-watch (env -i, scratch HOME)
+# Commit: 9129bd7ea4 (the merge of origin/personal 8fa517c1eb is below it)
+# Environment: Linux 6.12 (linuxkit container), running as root, Node v22.23.5
+# Date: 2026-12-06
+# (ANSI colour codes removed)
+# Excerpt: the result lines and the totals; the full log (963 lines) stayed at /tmp/ev55/post/IMP-43-server-app-data-migration-tests-post-merge.log
+
+ ✓ tests/app-data-migrations/upgrade-paths/definition-nonmutation-startup.test.ts (4 tests) 4391ms
+ ✓ tests/app-data-migrations/upgrade-paths/released-run-tree-skip-version-upgrade.test.ts (1 test) 2034ms
+ ✓ tests/app-data-migrations/agent-org-units-own-runs-v1/agent-org-units-path-rewrite.test.ts (15 tests) 1739ms
+ ✓ tests/app-data-migrations/append-only-message-logs-v1/append-only-message-logs-v1-app-data-migration.test.ts (13 tests) 1376ms
+ ✓ tests/app-data-migrations/task-agent-own-run-v1/task-agent-own-run-v1-app-data-migration.test.ts (10 tests) 1341ms
+ ✓ tests/app-data-migrations/agent-org-flat-team-families-v1/agent-org-token-batch-boundaries.integration.test.ts (2 tests) 1286ms
+ ✓ tests/app-data-migrations/agent-org-flat-team-families-v1/agent-org-history-candidate-safety.test.ts (11 tests) 924ms
+ ✓ tests/app-data-migrations/delegated-runs-own-runs-v1/delegated-runs-own-runs-v1-app-data-migration.test.ts (16 tests) 651ms
+ ✓ tests/app-data-migrations/token-usage-run-records-v1/token-usage-run-records-v1-source-token-decoding.test.ts (8 tests) 825ms
+ ✓ tests/app-data-migrations/agent-org-units-own-runs-v1/agent-org-units-own-runs-v1-app-data-migration.test.ts (14 tests) 764ms
+ ✓ tests/app-data-migrations/team-context-file-execution-locators-v1/team-context-file-execution-locators-v1.test.ts (25 tests) 508ms
+ ✓ tests/app-data-migrations/token-usage-run-records-v1/token-usage-run-records-v1-app-data-migration.test.ts (4 tests) 552ms
+ ✓ tests/app-data-migrations/delegated-copy-own-file-complete-v1/delegated-copy-own-file-complete-v1-app-data-migration.test.ts (11 tests) 486ms
+ ✓ tests/app-data-migrations/agent-org-flat-team-families-v1/agent-org-context-file-locator-transition.test.ts (13 tests) 444ms
+ ✓ tests/app-data-migrations/custom-provider-readable-id/custom-provider-readable-id-app-data-migration.test.ts (9 tests) 331ms
+ ✓ tests/app-data-migrations/agent-org-flat-team-families-v1/agent-org-flat-team-families-v1-app-data-migration.test.ts (16 tests) 266ms
+ ✓ tests/app-data-migrations/migrate-native-working-context-snapshots-v5/migrate-native-working-context-snapshots-v5-migration.test.ts (22 tests) 285ms
+ ✓ tests/app-data-migrations/delegated-runs-own-runs-v1/delegated-runs-preserved-items-v1.test.ts (6 tests) 240ms
+ ✓ tests/app-data-migrations/collaborators-to-delegated-runs-v1/collaborators-to-delegated-runs-v1-app-data-migration.test.ts (10 tests) 148ms
+ ✓ tests/app-data-migrations/application-short-folders/application-short-folders-migration.test.ts (8 tests) 250ms
+ ✓ tests/app-data-migrations/delegated-runs-own-runs-v1/delegated-runs-late-predecessors.test.ts (4 tests) 180ms
+ ✓ tests/app-data-migrations/agent-org-history-first-message-summary-v1/agent-org-history-first-message-summary-v1-app-data-migration.test.ts (14 tests) 149ms
+ ✓ tests/app-data-migrations/agent-org-flat-team-families-v1/agent-org-exact-reference.integration.test.ts (1 test) 144ms
+ ✓ tests/app-data-migrations/delegated-run-own-attachment-links/delegated-run-own-attachment-links-app-data-migration.test.ts (8 tests) 144ms
+ ✓ tests/app-data-migrations/extension-private-network-tailscale-id/extension-private-network-tailscale-id-migration.test.ts (12 tests) 154ms
+ ✓ tests/app-data-migrations/remove-skill-improvement-data/remove-skill-improvement-data-migration.test.ts (12 tests) 516ms
+ ✓ tests/app-data-migrations/message-sender-marks/message-sender-marks-app-data-migration.test.ts (7 tests) 228ms
+ ✓ tests/app-data-migrations/project-task-keys-v1/project-task-keys-v1-app-data-migration.test.ts (7 tests) 164ms
+ ✓ tests/app-data-migrations/remove-built-in-project-task-manager/remove-built-in-project-task-manager-startup.integration.test.ts (3 tests) 141ms
+ ✓ tests/app-data-migrations/raw-trace-manifest-runtime-names/raw-trace-manifest-runtime-names-migration.test.ts (27 tests) 142ms
+ ✓ tests/app-data-migrations/projects-per-folder-v1/projects-per-folder-v1-app-data-migration.test.ts (9 tests) 114ms
+ ✓ tests/app-data-migrations/project-task-titles/project-task-titles-app-data-migration.test.ts (21 tests) 95ms
+ ✓ tests/app-data-migrations/team-agent-memory-layout/team-agent-memory-layout-app-data-migration.test.ts (4 tests) 46ms
+ ✓ tests/app-data-migrations/raw-trace-rotation-layout/raw-trace-rotation-layout-migration.test.ts (6 tests) 58ms
+ ✓ tests/app-data-migrations/agent-org-units-own-runs-v1/agent-org-units-late-predecessors.test.ts (5 tests) 102ms
+ ✓ tests/app-data-migrations/team-context-file-execution-locators-v1/team-context-file-golden-files.integration.test.ts (3 tests) 65ms
+ ✓ tests/app-data-migrations/remove-external-runtime-working-context-snapshots/remove-external-runtime-working-context-snapshots-migration.test.ts (4 tests) 69ms
+ ✓ tests/app-data-migrations/peer-private-network-provider/peer-private-network-provider-migration.test.ts (9 tests) 188ms
+ ✓ tests/app-data-migrations/team-run-execution-tree-v1/team-run-execution-tree-v1-app-data-migration.test.ts (4 tests) 128ms
+ ✓ tests/app-data-migrations/remove-work-trace-exports/remove-work-trace-exports-migration.test.ts (6 tests) 189ms
+ ✓ tests/app-data-migrations/remove-retired-built-in-agents/remove-retired-built-in-agents-migration.test.ts (8 tests) 51ms
+ ✓ tests/app-data-migrations/frozen/team-run-migration-state-classifier.test.ts (8 tests) 86ms
+ ✓ tests/app-data-migrations/team-run-execution-tree-v1/token-usage-team-run-v1-migration-repository.test.ts (2 tests) 84ms
+ ✓ tests/app-data-migrations/memory-sync-source-id-names/memory-sync-source-id-names-migration.test.ts (5 tests) 61ms
+ ✓ tests/app-data-migrations/remove-external-messaging-data/remove-external-messaging-data-migration.test.ts (8 tests) 57ms
+ ✓ tests/app-data-migrations/team-communication-projection-address/team-communication-projection-address-migration.test.ts (6 tests) 64ms
+ ✓ tests/app-data-migrations/remove-built-in-project-task-manager/remove-built-in-project-task-manager-migration.test.ts (8 tests) 46ms
+ ✓ tests/app-data-migrations/team-run-execution-tree-v1/team-run-v1-package-promoter.test.ts (3 tests) 48ms
+ ✓ tests/app-data-migrations/custom-provider-v1/custom-provider-v1-app-data-migration.test.ts (6 tests) 41ms
+ ✓ tests/app-data-migrations/raw-trace-active-file-name/raw-trace-active-file-name-migration.test.ts (3 tests) 45ms
+ ✓ tests/app-data-migrations/run-history-index-v2/run-history-index-v2-migration.test.ts (4 tests) 36ms
+ ✓ tests/app-data-migrations/team-run-execution-tree-v2/team-run-execution-tree-v2-app-data-migration.test.ts (4 tests) 23ms
+ ✓ tests/app-data-migrations/peers-to-node-keys/peers-to-node-keys-migration.test.ts (8 tests) 32ms
+ ✓ tests/app-data-migrations/team-run-execution-tree-v1/team-run-predecessor-source-resolver.test.ts (4 tests) 27ms
+ ✓ tests/app-data-migrations/node-identity-file-name/node-identity-file-name-migration.test.ts (7 tests) 297ms
+ ✓ tests/app-data-migrations/team-run-history-index-v2/team-run-history-index-v2-migration.test.ts (3 tests) 30ms
+ ✓ tests/app-data-migrations/team-run-metadata-member-tree/team-run-metadata-member-tree-migration.test.ts (4 tests) 26ms
+ ✓ tests/app-data-migrations/team-run-history-index-v2/team-run-history-index-v2-late-repair.test.ts (1 test) 25ms
+ ✓ tests/app-data-migrations/frozen/released-message-log-repairs.test.ts (5 tests) 24ms
+ ✓ tests/app-data-migrations/team-run-execution-tree-v1/team-run-history-index-reconciler.test.ts (3 tests) 27ms
+ ✓ tests/app-data-migrations/frozen/released-skill-access-mode-frozen-shapes.test.ts (14 tests) 21ms
+ ✓ tests/app-data-migrations/frozen/released-own-file-ownership.test.ts (10 tests) 24ms
+ ✓ tests/app-data-migrations/remove-global-skill-discovery-mode/remove-global-skill-discovery-mode-migration.test.ts (1 test) 19ms
+ ✓ tests/app-data-migrations/collaborators-to-delegated-runs-v1/collaborators-to-delegated-runs-conversion.test.ts (8 tests) 17ms
+ ✓ tests/app-data-migrations/token-usage-run-records-v1/legacy-token-usage-run-fold.test.ts (8 tests) 17ms
+ ✓ tests/app-data-migrations/frozen/native-working-context-snapshot-shapes.test.ts (85 tests) 17ms
+ ✓ tests/app-data-migrations/frozen/custom-provider-migration-name-snapshot.test.ts (2 tests) 13ms
+ ✓ tests/app-data-migrations/frozen/native-working-context-snapshot-v5-converter.test.ts (11 tests) 12ms
+ ✓ tests/app-data-migrations/remove-self-evolution-run-metadata/remove-self-evolution-run-metadata-migration.test.ts (1 test) 13ms
+ ✓ tests/app-data-migrations/team-run-execution-tree-v1/predecessor-team-communication-converter.test.ts (2 tests) 7ms
+ ✓ tests/app-data-migrations/agent-org-flat-team-families-v1/agent-org-token-attribution-repository.test.ts (13 tests) 7ms
+ ✓ tests/app-data-migrations/frozen/team-execution-address-normalizer.test.ts (11 tests) 5ms
+ ✓ tests/app-data-migrations/token-usage-run-records-v1/legacy-token-usage-source-decoder.test.ts (24 tests) 6ms
+ ✓ tests/app-data-migrations/agent-org-flat-team-families-v1/agent-org-token-attribution-transition-classification.test.ts (4 tests) 7ms
+ ✓ tests/app-data-migrations/frozen/agent-org-run-history-summary-writer.test.ts (3 tests) 6ms
+ ✓ tests/app-data-migrations/token-usage-provider-name-snapshot-backfill/token-usage-provider-name-snapshot-backfill-migration.test.ts (4 tests) 5ms
+ ✓ tests/app-data-migrations/frozen/predecessor-team-metadata-converter.test.ts (2 tests) 5ms
+ ✓ tests/app-data-migrations/team-run-execution-tree-v1/token-usage-team-run-v1-row-planner.test.ts (2 tests) 4ms
+ ✓ tests/app-data-migrations/token-usage-custom-provider-model-value-backfill/token-usage-custom-provider-model-value-backfill-migration.test.ts (3 tests) 4ms
+ ✓ tests/app-data-migrations/team-run-execution-tree-v1/predecessor-team-run-planner.test.ts (3 tests) 3ms
+
+ Test Files  80 passed (80)
+      Tests  695 passed (695)
+   Start at  21:59:21
+   Duration  68.44s (transform 6.98s, setup 4.12s, import 26.03s, tests 23.20s, environment 5ms)
+

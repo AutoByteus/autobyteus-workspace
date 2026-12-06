@@ -8,6 +8,9 @@ The current code and `implementation-handoff.md` are authoritative. This record 
 | --- | --- | --- | --- | --- | --- |
 | IR-001 | Architecture Reviewer, `design-review-report.md`, ARCH-REV-002 (Pass) | `N/A` | `Initial Baseline` | `SR-003`, `SR-004`, `ARCH-REV-001`, `ARCH-REV-002` | Implemented and self-checked; routed to `/code_reviewer` (Large / High) |
 | IR-002 | Code Reviewer, `code-review-report.md`, CRR-001 (Fail, Local Fix) | `CR-001`, `CR-002` | `Local Fix` | `CRR-001`, `IR-001` | Both fixed and checked; returns to `/code_reviewer` for source review |
+| IR-003 | Solution Designer, `solution-revision-record.md` SR-005..SR-009 (re-base on autobyteus-732; AC-021 finding) | IMP-32 AC-021 finding | `Design Impact` (re-designed upstream) | `SR-005`..`SR-009`, `IR-001`, `IR-002` | Rebuilt on 732's page and checked; routed to `/api_e2e_engineer` (Medium / Low) |
+
+IR-001 and IR-002 describe the implementation before autobyteus-732. It is kept on branch `autobyteus-55-before-732-base`; their commits, web files and IMP-01..IMP-14 are not part of this branch's code (the server change was re-applied as `017ab39c28`, `e6af2c65d2`).
 
 ## Revision Entries
 
@@ -59,3 +62,29 @@ The current code and `implementation-handoff.md` are authoritative. This record 
 - Local validation and result: web specs 87 files / 609 tests; web typecheck 0 production errors and the 85-in-35 test baseline; guards; three browser probes (the new step passes in EN and zh-CN); adoption-rule mutation 8/8 and stale-choice mutation 5/5 red; secret gate. All `Pass`.
 - Next recipient or routing: `/code_reviewer` (handoff rule: an implementation-owned Local Fix requested by the code reviewer, Large / High, returns for source review).
 - Remaining limitations or risks: unchanged from IR-001 plus one observation not fixed: for a team slot whose saved shared team was deleted, the team editor's own "Loading current team members for this resource…" line stays under "More options" (`implementation-handoff.md` § Known Risks); the Code Reviewer is asked to rule on it.
+
+### IR-003 — Rebuilt on autobyteus-732's page; Save/Cancel stays in view
+
+- Triggering role, report path, and round: Solution Designer, `/home/autobyteus/workspace/autobyteus-55/tickets/in-progress/autobyteus-55-setup-without-default-runtime/solution-revision-record.md`, SR-005 (`origin/personal` moved: autobyteus-732 rebuilt the page), then SR-006..SR-009.
+- Triggering finding IDs: the AC-021 finding of the first probe (IMP-32): the Settings Save/Cancel row was about 390 px below the view; SR-009 answers it.
+- Classification: `Design Impact`
+- Prior authoritative result: IR-002, code at `a252815143` on the old base (retired).
+- Current authoritative result: code at `8ab9d66025`, with `origin/personal` `e787c3a0dd` merged in (`8fa517c1eb`). Checks IMP-20..IMP-45 (`implementation-handoff.md` § Checks Run).
+- Related solution revision IDs: `SR-005`, `SR-006`, `SR-007`, `SR-008`, `SR-009`
+- Related architecture-review revision IDs: `N/A`
+- Related code-review revision IDs: `N/A`
+- Related API/E2E revision IDs: `N/A`
+- Related delivery revision IDs: `N/A`
+- Why this baseline or implementation revision is recorded: the web half was redone on 732's approved page; the page-level setup owner, entry bar, single save and technical-details panel of IR-001/IR-002 are retired.
+- Approved behavior or requirement IDs affected: BEH-001..BEH-007, BEH-009, BEH-010; REQ-001..REQ-011, REQ-015, REQ-022, REQ-023; AC-001..AC-008, AC-010..AC-013, AC-015, AC-021, AC-023, AC-028..AC-031 locally; AC-009 and AC-014 left to API/E2E.
+- Implementation delta:
+  - Server: re-applied unchanged (`017ab39c28`, `e6af2c65d2`); the framework boundary test counts the two new components (`898423e6ae`).
+  - SR-005 (`2ce4bcb561`, `069aef6244`, `d3d29cecd5`): notice util, notice view and sign-in fix ported; notice at the top of Agents; "Check again" with `adoptCheckedLaunchView`; plain reason under Enter (`notRunnableReason`); raw issue box removed; plain texts for an unusable choice; team editor `choiceUnavailable`.
+  - SR-007 (`6fbf207384`): a gone saved choice is said once, on the agent line.
+  - Found by the probe (`a16a9d1dca`): a saved team that is gone read as an unsaved change; `buildDraftFromView` now gives it the empty draft the editors set themselves.
+  - SR-009 (`8303e8ff7a`, `bd7080ab5a`): each part's Save/Cancel row is sticky at the bottom of the view while unsaved or saving.
+  - Self-review (`f19a9953c5`, `29d8bbdc07`, `8ab9d66025`): an empty class binding removed; a newer reading supersedes a failed or still-running "Check again"; one spec type fixed after the web typecheck gate failed on it.
+- Changed files or areas: `implementation-handoff.md` § Key Files Or Areas.
+- Local validation and result: server unit and integration suites (6 unit failures also on the base: FU-008, FU-009), server typecheck, architecture and application e2e pass; web typecheck and guards pass; whole web suite 6700 passed with one test that is flaky on the base too (FU-011); one repository script test fails as root, also on the base (FU-010); startup and import e2e red on the base and under mutation; 23/23 web mutants red; browser probe passes in EN and zh-CN with no findings.
+- Next recipient or routing: `/api_e2e_engineer` (handoff rule: Medium / Low, implementation, validation and lightweight self-review complete).
+- Remaining limitations or risks: no real signed-out Codex or Claude login; AC-009 (Lead Radar 1.0.0, API-24) left to API/E2E; narrow widths not inspected; `autobyteus-web/docs/applications.md` to be synced by Delivery.

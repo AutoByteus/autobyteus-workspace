@@ -1,197 +1,211 @@
 # Implementation Handoff
 
-Ticket `autobyteus-55`, branch `autobyteus-55-setup-without-default-runtime` (worktree `/home/autobyteus/workspace/autobyteus-55`), base and target `origin/personal` (`cfd111ac9a`).
-Code is final at commit **`a252815143`**. The server change is in `932a32162f` and `01a19a578a`; the web change is in `5e3650d40b`, `989dfecf5f`, `9fcfb69aa9` (IR-001) and `3c37eed92a`, `a252815143` (IR-002, the CRR-001 fixes). This handoff and `evidence/` are committed after those (the commit is named in the message to the Code Reviewer).
-
-**Round 2 (IR-002):** `code-review-report.md` CRR-001 failed CR-001 (raw server text and internal identifiers in the default view for a slot choice that cannot be used) and CR-002 (dead and test-only code). Both are fixed; what changed is in `implementation-revision-record.md` IR-002 and marked below with "IR-002". The rest of this handoff describes the whole current implementation.
+Ticket `autobyteus-55`, branch `autobyteus-55-setup-without-default-runtime` (worktree `/home/autobyteus/workspace/autobyteus-55`, push remote `no_push`), target `origin/personal`.
+Base: `origin/personal` `262545ca43` (after autobyteus-732); `origin/personal` `e787c3a0dd` is merged in (`8fa517c1eb`, no conflicts).
+Code is final at **`8ab9d66025`**. This handoff and `evidence/` are committed after it (the commit is named in the message).
+The pre-732 implementation (IR-001, IR-002) is kept as branch `autobyteus-55-before-732-base`; its web design is retired (requirements § Superseded By autobyteus-732).
 
 ## Upstream Artifact Package
 
-- Upstream review applicability and handoff-rule result: independent architecture review ran and passed (ARCH-REV-002, 10/10, after ARCH-REV-001 Fail AR-001..AR-003, resolved in SR-004). Classification `Large` / `High`, so the handoff rule sends the finished implementation to `/code_reviewer`.
-- Requirements doc: `/home/autobyteus/workspace/autobyteus-55/tickets/in-progress/autobyteus-55-setup-without-default-runtime/requirements-doc.md` (approved at SR-003)
+- Upstream review applicability and handoff-rule result: classification `Medium` / `Low`, so the handoff rule sends the finished implementation straight to `/api_e2e_engineer`. No architecture review was selected for the SR-005..SR-009 design.
+- Requirements doc: `/home/autobyteus/workspace/autobyteus-55/tickets/in-progress/autobyteus-55-setup-without-default-runtime/requirements-doc.md` (SR-009)
 - Investigation notes: `/home/autobyteus/workspace/autobyteus-55/tickets/in-progress/autobyteus-55-setup-without-default-runtime/investigation-notes.md`
 - Solution revision record: `/home/autobyteus/workspace/autobyteus-55/tickets/in-progress/autobyteus-55-setup-without-default-runtime/solution-revision-record.md`
-- Design spec (required on every route): `/home/autobyteus/workspace/autobyteus-55/tickets/in-progress/autobyteus-55-setup-without-default-runtime/design-spec.md` (SR-004 is the authority)
-- Supplemental task artifacts: `follow-ups.md` (FU-001..FU-006), `evidence/` (this handoff's files)
-- Design review report: `/home/autobyteus/workspace/autobyteus-55/tickets/in-progress/autobyteus-55-setup-without-default-runtime/design-review-report.md`
-- Architecture review revision record: `/home/autobyteus/workspace/autobyteus-55/tickets/in-progress/autobyteus-55-setup-without-default-runtime/architecture-review-revision-record.md`
-- Triggering rework report, revision record, or evidence, when applicable: `/home/autobyteus/workspace/autobyteus-55/tickets/in-progress/autobyteus-55-setup-without-default-runtime/code-review-report.md` and `code-review-revision-record.md` (CRR-001, Fail, Local Fix: CR-001, CR-002)
+- Design spec (required on every route): `/home/autobyteus/workspace/autobyteus-55/tickets/in-progress/autobyteus-55-setup-without-default-runtime/design-spec.md` (SR-009)
+- Supplemental task artifacts: `follow-ups.md` (FU-001..FU-010), `evidence/`
+- Design review report: `N/A — not applicable` (`design-review-report.md` is the review of the retired SR-004 design; its server part is carried unchanged)
+- Architecture review revision record: `N/A — not applicable` (history: ARCH-REV-001, ARCH-REV-002)
+- Triggering rework report, revision record, or evidence, when applicable: the Solution Designer's SR-005..SR-009 (`solution-revision-record.md`); SR-009 answers my AC-021 finding (`evidence/IMP-32-finding-before-SR-009-*.png`). `code-review-report.md` belongs to the retired round (CRR-001, CRR-002).
 
 ## Current Implementation Summary
 
-Server: only a definition error quarantines an application. A host issue (this computer or the saved choice lacks something: not signed in, key missing, runtime not available, model not offered) no longer does, so a bundled application such as Brief Studio stays `ACTIVE` with its setup readable and savable when its Codex default cannot run. The launch is still refused (409) while no slot can run. Each host issue now carries an optional `cause`. The standalone host still throws on host issues.
+**Server (SR-004 design, carried unchanged):** only a definition error quarantines an application. A host issue (not signed in, key missing, runtime not available, model not offered, saved choice no longer valid) no longer does, so an application such as Brief Studio or Lead Radar stays `ACTIVE`, with its setup readable and savable. Launching is still refused (409) while a required slot cannot run. Each host-capability issue carries an optional structured `cause`. The standalone host still fails at startup.
 
-Web: the setup page is one thing owned by one page-level `useApplicationSetup`. It shows a plain notice (what is missing in the runtime's name, how to fix it, a sign-in button that refreshes the setup by itself), only user decisions up front (technical panels, the folder choice and per-member settings sit behind toggles), one Save for every changed part, and an entry bar fixed at the bottom of the page that always shows the plain reason and the primary action. Pressing a blocked "Enter application" never enters: it takes the user to the first thing to fix. Every changed field carries a "Changed" mark. A failed or repeated read never drops the user's unsaved edits.
+**Web (on autobyteus-732's page, layout unchanged):**
+- When the application cannot run, one plain notice at the top of Agents (page and in-app Configure): what is missing, grouped; what it affects; the fixes in order (choose another runtime or model; sign in by button or command; API Keys; Agent Runtimes; Reset to defaults); "Check again", which re-reads only the agents' setup and keeps unsaved changes.
+- Enter shows a plain reason. No server sentence or internal ID in the notice, the agent cards or under Enter.
+- A saved or chosen agent or team that cannot be used says so in plain words, once, with no stuck "Loading current team members…" line.
+- While a part (an agent card, or Settings) has unsaved changes or is saving, its own Save/Cancel row stays at the bottom of the view inside that part (SR-009).
 
-- Implementation cycle: `Rework` (IR-001 initial, IR-002 the CRR-001 fixes)
+- Implementation cycle: `Rework`
 - Implementation revision record: `/home/autobyteus/workspace/autobyteus-55/tickets/in-progress/autobyteus-55-setup-without-default-runtime/implementation-revision-record.md`
-- Current implementation revision ID: `IR-002`
-- Related solution revision IDs: `SR-003` (requirements), `SR-004` (design)
-- Related architecture-review revision IDs: `ARCH-REV-001`, `ARCH-REV-002`
-- Related code-review revision IDs: `CRR-001`
+- Current implementation revision ID: `IR-003`
+- Related solution revision IDs: `SR-005`, `SR-006`, `SR-007`, `SR-008`, `SR-009`
+- Related architecture-review revision IDs: `N/A`
+- Related code-review revision IDs: `N/A` (CRR-001, CRR-002 reviewed the retired web design)
 - Related API/E2E revision IDs: `N/A`
 - Related delivery revision IDs: `N/A`
-- Triggering finding IDs: `CR-001`, `CR-002` (both implementation-owned Local Fix)
+- Triggering finding IDs: the IMP-32 AC-021 finding (answered by SR-009)
 
 ## Routing Classification (Mandatory)
 
-- Task size (`Small`/`Medium`/`Large`): `Large`
-- Architecture risk (`Low`/`High`): `High`
-- Design classification section / evidence reference: `design-spec.md` § Task Size And Architectural Risk (Mandatory)
+- Task size (`Small`/`Medium`/`Large`): `Medium`
+- Architecture risk (`Low`/`High`): `Low`
+- Design classification section / evidence reference: `design-spec.md` § Task Size And Architectural Risk, with the Solution Designer's re-classification after SR-009 (`d9dfc3baef`)
 - Classification confirmed or changed: `Confirmed`
-- Evidence and rationale for confirmation or change: the delivered change touches what the design named: a shared contract (`ApplicationLaunchIssue.cause`), application availability (what quarantines, at startup and at every catalog change), and web state ownership (setup state and entry decision move from the panel to one page-level owner; the save becomes one page save over two server resources). 65 source, test and doc files changed against the base (server 15, contracts 1, web 49; `git diff origin/personal...HEAD --shortstat` counts 73 with the ticket's 8 documents: 7578 insertions, 2194 deletions). No escalation trigger fired (see below).
-- Selected route (`Direct API/E2E`/`Code Review`/`Solution Designer`): `Code Review` (`/code_reviewer`)
-- Lightweight implementation self-review completed for the direct route: `Not Applicable` (code review route)
-- New design impact or escalation trigger: `None`. Checked against the design's list: no host issue had to keep quarantining; no consumer of `ApplicationLaunchIssue` outside the listed paths (a grep for the type finds the validator, guard, diagnostics, the configuration service and the override normalizer on the server and the notice util on the web; the service and the normalizer only build or pass issues and never read `cause`); no combined server save route was needed; the immersive phase uses the same owner (no state of its own); no file over 500 lines grew.
+- Evidence and rationale for confirmation or change: the web change is what the design listed (three ported files, one pure function, small changes to the panel, slot editor, team editor, gate and settings section, texts, tests, probe). No state ownership moved and no contract changed in this round; the `cause` field is the already reviewed SR-004 one. The server part is unchanged.
+- Selected route (`Direct API/E2E`/`Code Review`/`Solution Designer`): `Direct API/E2E` (`/api_e2e_engineer`)
+- Lightweight implementation self-review completed for the direct route: `Yes`. I read the whole production diff against `e787c3a0dd` again. It found two defects in my own "Check again" (a "Couldn't check again" line staying after a later reading; a check still running when the user saves putting the older state back) and one leftover empty class binding in a touched file; all fixed (`29d8bbdc07`, `f19a9953c5`) with tests (IMP-30 M22, M23).
+- New design impact or escalation trigger: `None` open. Two of the design's triggers fired earlier (AC-021 failed in the first probe; the Save/Cancel rows had to change); the Solution Designer decided SR-009 and re-classified (`Medium` / `Low`). The panel stayed at the 500-line limit; no host issue had to keep quarantining.
 
 ## Reviewed Behavior Implementation Trace
 
 | Behavior ID | Approved Change / Preserved Outcome | Implemented Production Path / Key Files | Result / Notes |
 | --- | --- | --- | --- |
-| BEH-001 (AC-001) | Startup: a host issue never quarantines | `application-definition-runtime-readiness.ts`: `entry.scope === "PACKAGE" ? diagnostics : hostIssues`; `hostIssues` feed only the selected-mode startup error | Done. IMP-03 SU-01..SU-03 (green), IMP-04 (the same e2e red on the base: `expected 503 to be 200`, `QUARANTINED`), IMP-05 (mutation: 6/6 red) |
-| BEH-002 (AC-002) | Import, catalog change, reload: same rule | the same readiness, consumed by the catalog transition and reentry services (`getSetupRequiredDetail` now exists for definition errors only) | Done. IMP-03 SI-01..SI-03; `application-reload-repair.e2e.test.ts` updated where it asserted the removed quarantine |
-| BEH-003 (AC-003..AC-008, AC-012) | A plain notice with the fixes and a plain reason | contract `cause`; `application-launch-host-capability-validator.ts` (exported `hostCapabilityIssue`, cause per branch); `application-current-model-selection-guard.ts` (same builder, `MODEL_NOT_OFFERED`); `application-provider-credential-readiness-adapter.ts` (`missing`); web `applicationLaunchReadinessNotice.ts`, `ApplicationLaunchReadinessNotice.vue`, `ApplicationRuntimeSignInFix.vue` | Done. IMP-02, IMP-06, IMP-09 (notice EN/zh-CN). The sign-in fix against a real Codex login is not executable here (see Not run) |
-| BEH-004 (AC-003) | Saving another runtime/model makes the application runnable; Enter enables from the saved result | `useApplicationSetup.save` then the gate on the saved response | Done. IMP-03 SU-03/SI-03 (server), IMP-09 probe case 2 (saves through the real node, reads the stored choice back) |
-| BEH-005 (AC-010) | Definition errors still quarantine | same readiness (package scope and definition checks) | Preserved. IMP-02 readiness unit tests; IMP-05 shows the split is what the e2e depends on |
-| BEH-006 (AC-011) | Standalone host fails fast | selected-mode throw of `ApplicationSetupRequiredError` with the same text | Preserved. IMP-02 |
-| BEH-007 | Settings (autobyteus-37) join the one page save | `useApplicationConfiguration.ts` (`save()` returns boolean, `changes` exposed; `saveMessage`/`gateInput` removed); `ApplicationConfigurationSection.vue` (no action row) | Done. IMP-06, IMP-11 (configuration probe) |
-| BEH-008 (AC-016..AC-020) | Only decisions up front; technical panel, folder choice, member overrides behind toggles | `ApplicationExecutionResourceSlotEditor.vue` (293, was 446), `ApplicationSlotMoreOptions.vue`, `ApplicationSlotResourceSelect.vue`, `ApplicationSlotTechnicalDetails.vue`, `ApplicationWorkspaceLine.vue`, both profile editors, `applicationLaunchProfile.ts` (`describeSlotNow`) | Done. IMP-06 (`ApplicationSlotParts.spec.ts`, team editor spec), IMP-09. IR-002 (CR-001): a slot choice that cannot be used shows plain texts, the server's sentence only behind the toggle: IMP-06 (`ApplicationLaunchSetupPanel.staleChoice.spec.ts`), IMP-09 step 5, IMP-14 (5/5 mutants red) |
-| BEH-009 (AC-021..AC-027) | One save, entry bar, "Changed" marks, reveal of the first blocker, edits kept | `useApplicationSetup.ts`, `useApplicationLaunchSetup.ts`, `applicationSetupGate.ts` (ordered blockers with targets), `applicationSetupChanges.ts`, `applicationSetupTarget.ts`, `ApplicationSetupEntryBar.vue`, `ApplicationChangedMark.vue`, `ApplicationLaunchSetupPanel.vue`, `ApplicationShell.vue` | Done. IMP-06 (owner, gate, changes, bar, panel, shell, setup-page specs), IMP-09, IMP-10, IMP-12 (mutation of the adoption rule: 8/8 red) |
+| BEH-001 (AC-001) | Startup: a host issue never quarantines | `application-definition-runtime-readiness.ts`: `entry.scope === "PACKAGE" ? diagnostics : hostIssues` | Done. IMP-36 green; IMP-29 the same e2e red on the base; IMP-31 mutation red |
+| BEH-002 (AC-002) | Import, update, reload: same rule | the same readiness, consumed by the catalog transition | Done. IMP-36 (import, reload-repair, import-codex e2e) |
+| BEH-003 (AC-003..AC-008, AC-012, AC-023, AC-029, AC-030) | One plain notice, plain reason under Enter, Check again | `cause` (contract, validator, guard, credential adapter); `applicationLaunchReadinessNotice.ts`, `ApplicationLaunchReadinessNotice.vue`, `ApplicationRuntimeSignInFix.vue`, `ApplicationLaunchSetupPanel.vue` (`checkAgain`), `adoptCheckedLaunchView`, `applicationSetupGate.ts` (`notRunnableReason`) | Done. IMP-39, IMP-30, IMP-32. Sign-in against a real login not run |
+| BEH-004 (AC-003) | Saving another runtime/model makes the application runnable | 732's per-slot Save; notice and gate follow the response | Done. IMP-36 (server: PUT then RUNNABLE), IMP-32 (stored choice read back from the node) |
+| BEH-005 (AC-010) | Definition errors still quarantine | same readiness (package scope and definition checks) | Preserved. IMP-42, IMP-23 |
+| BEH-006 (AC-011) | Standalone host fails fast | selected-mode throw of `ApplicationSetupRequiredError` | Preserved. IMP-42 |
+| BEH-007 | Application settings unchanged | `ApplicationConfigurationSection.vue`: only the action row's classes | Preserved. IMP-39 |
+| BEH-009 (AC-021, AC-031) | Save/Cancel stays in view next to the change | classes on the agent action row (panel) and the settings row (`actionRowClasses`) | Done. IMP-32 (one view holds Enter, the reason and the Settings row, EN and zh-CN; no overlap; Configure panel), IMP-30 M17..M21 |
+| BEH-010 (AC-028) | Plain words for a gone or refused choice, no stuck loading | `ApplicationExecutionResourceSlotEditor.vue` (`selectionProjectionError`, `agentLineSaysGone`), `ApplicationTeamLaunchProfileEditor.vue` (`choiceUnavailable`), `buildDraftFromView` | Done. IMP-39, IMP-32 step 4, IMP-30 |
 
 - Changes stayed within the requirements doc's Scope Guardrail: `Yes`
 
 ## Key Files Or Areas
 
-Server (16 files: 15 in `autobyteus-server-ts`, 1 in the contracts; `git diff origin/personal...HEAD --name-only -- autobyteus-server-ts autobyteus-application-sdk-contracts`):
-- `autobyteus-application-sdk-contracts/src/execution-resources.ts`: `ApplicationLaunchIssueCause`, `ApplicationLaunchIssue.cause?`.
-- `autobyteus-server-ts/src/application-platform/runtime/application-definition-runtime-readiness.ts`: the split.
-- `.../launch-configuration/application-launch-host-capability-validator.ts`, `application-current-model-selection-guard.ts`, `application-provider-credential-readiness-adapter.ts`.
-- Docs: `docs/modules/applications.md`, `docs/modules/application_orchestration.md`.
-- Tests: unit for readiness, validator, guard, adapter, lifecycle; e2e `tests/e2e/runtime/application-setup-without-default-runtime-startup.e2e.test.ts` and `...-import.e2e.test.ts` with `tests/e2e/helpers/application-setup-without-default-runtime-checks.ts` (sibling files in the existing import-Codex harness, as the design allowed); `application-reload-repair.e2e.test.ts` updated.
+Ticket diff against `e787c3a0dd`, without `tickets/` (`git diff --stat e787c3a0dd HEAD -- . ':!tickets'`):
 
-Web (`autobyteus-web/`, 49 files):
-- Owners: `composables/useApplicationSetup.ts` (A), `composables/useApplicationLaunchSetup.ts` (A), `composables/useApplicationConfiguration.ts` (M).
-- Utils (`utils/application/`): `applicationSetupGate.ts` (M, ordered blockers), `applicationSetupChanges.ts` (A), `applicationSetupTarget.ts` (A), `applicationLaunchReadinessNotice.ts` (A), `applicationSetupHeader.ts` (M), `applicationLaunchProfile.ts` (M).
-- Components: `ApplicationShell.vue`, `ApplicationLaunchSetupPanel.vue` (M, now a view); in `setup/`: new `ApplicationSetupEntryBar`, `ApplicationLaunchReadinessNotice`, `ApplicationRuntimeSignInFix`, `ApplicationSlotTechnicalDetails`, `ApplicationWorkspaceLine`, `ApplicationChangedMark`, `ApplicationSlotMoreOptions`, `ApplicationSlotResourceSelect`; modified slot editor, agent and team profile editors, configuration section and field input.
-- Texts: `localization/messages/en|zh-CN/applications.ts`.
-- Tests: specs beside each file plus `test-support/applicationSetupFixtures.ts` (fake node, fixtures, English template texts).
-- Browser probes: `tests/e2e/application-setup-without-default-runtime-probe.mjs` (A, `pnpm test:e2e:application-setup-without-default-runtime`), `application-setup-header-probe.mjs` and `application-configuration-probe.mjs` (M, they asserted the old per-section save and the old header gate texts).
+- Contract: `autobyteus-application-sdk-contracts/src/execution-resources.ts` (`ApplicationLaunchIssueCause`).
+- Server: `application-definition-runtime-readiness.ts`, `application-launch-host-capability-validator.ts`, `application-current-model-selection-guard.ts`, `application-provider-credential-readiness-adapter.ts`; docs `docs/modules/applications.md`, `application_orchestration.md`; unit tests, three e2e files with one helper; `tests/architecture/application-framework-boundaries.test.ts` (counts the two new components, 22 → 24).
+- Web new: `utils/application/applicationLaunchReadinessNotice.ts`, `components/applications/setup/ApplicationLaunchReadinessNotice.vue`, `ApplicationRuntimeSignInFix.vue`.
+- Web changed: `ApplicationLaunchSetupPanel.vue`, `ApplicationExecutionResourceSlotEditor.vue`, `ApplicationTeamLaunchProfileEditor.vue`, `ApplicationConfigurationSection.vue`, `utils/application/applicationLaunchProfile.ts` (`adoptCheckedLaunchView`, the gone-choice draft), `applicationSetupGate.ts`, `composables/useApplicationLaunchSelectionPreviews.ts`, `localization/messages/en|zh-CN/applications.ts` (41 keys each).
+- Tests and probe: specs beside each file, `test-support/applicationSetupFixtures.ts`, `tests/e2e/application-setup-without-default-runtime-probe.mjs` (`pnpm test:e2e:application-setup-without-default-runtime`).
 
-File sizes (`wc -l`, base `origin/personal` → now):
+File sizes, `wc -l` (non-empty lines), base → now:
 
-| File | Before | After | Rule |
+| File | Before | After | Note |
 | --- | --- | --- | --- |
-| `components/applications/ApplicationShell.vue` | 528 | 474 | must shrink: met, now under 500 |
-| `components/applications/ApplicationLaunchSetupPanel.vue` | 524 | 215 | must shrink: met |
-| `components/applications/setup/ApplicationTeamLaunchProfileEditor.vue` | 506 | 504 | must not grow: met (still over 500, FU-005) |
-| `components/applications/setup/ApplicationExecutionResourceSlotEditor.vue` | 446 | 298 | shrank |
-| `components/applications/setup/ApplicationAgentLaunchProfileEditor.vue` | 251 | 262 | +11 (labels, marks, workspace line); under 500 |
-| `components/applications/setup/ApplicationConfigurationFieldInput.vue` | 198 | 204 | +6 (changed mark, target attribute) |
-| `components/applications/setup/ApplicationConfigurationSection.vue` | 94 | 73 | shrank |
-| `composables/useApplicationConfiguration.ts` | 193 | 201 | +8 (exposes `changes`, adoption rule); the settings state it kept is the part's, the page's moved out |
-| `composables/useApplicationLaunchSetupPresentation.ts` | 33 | 23 | shrank |
-| `utils/application/applicationSetupHeader.ts` | 58 | 27 | shrank |
-| `utils/application/applicationLaunchProfile.ts` | 424 | 407 | shrank |
-| New files, largest first | | | `useApplicationLaunchSetup.ts` 212, `useApplicationSetup.ts` 178, `ApplicationSlotTechnicalDetails.vue` 173, `applicationLaunchReadinessNotice.ts` 162, `applicationSetupChanges.ts` 137, `ApplicationSetupEntryBar.vue` 113, `ApplicationRuntimeSignInFix.vue` 94, `ApplicationLaunchReadinessNotice.vue` 82, `ApplicationWorkspaceLine.vue` 77, `ApplicationSlotResourceSelect.vue` 74, `applicationSetupTarget.ts` 64, `ApplicationSlotMoreOptions.vue` 52, `ApplicationChangedMark.vue` 15 (all under 220) |
+| `ApplicationLaunchSetupPanel.vue` | 465 (431) | 500 (463) | the design's limit of 500: met |
+| `ApplicationExecutionResourceSlotEditor.vue` | 406 (387) | 405 (387) | |
+| `ApplicationTeamLaunchProfileEditor.vue` | 514 (488) | 515 (489) | the one prop; under 500 non-empty, over 500 raw before this ticket (FU-005) |
+| `ApplicationConfigurationSection.vue` | 105 (98) | 110 (103) | |
+| `applicationLaunchProfile.ts` | 391 (354) | 420 (383) | |
+| new: notice util / notice view / sign-in fix | — | 166 / 73 / 91 | |
 
 ## Important Assumptions
 
-- The adoption rule (design § Adopting A Server Response, AR-001) is applied inside each part, and "this slot has unsaved edits" is derived in one place only (`applicationSetupChanges.ts`), so the page cannot disagree with itself.
-- The signed-out state of a bundled application is reproducible in the server e2e (a scripted Codex CLI, as in `application-import-codex-launch`). The browser probe cannot get a real signed-out Codex in this sandbox (see Known Risks).
-- A saved choice that no longer works is still shown (notice, "Changed" marks follow the saved view), never silently replaced.
+- The shape a node returns for a signed-out Codex is the one the server e2e proves (scripted CLI). The browser probe cannot get a real one here.
+- "Cancel" on an agent that was kept by Check again goes back to the view the user edited from, until the next load or save (SR-007, accepted).
+- SR-009 "pinned to the bottom of the visible area": the Configure panel's scroller has its own bottom padding, so there the row sticks at `-bottom-5`, flush with the panel's edge; `-mx-1 px-1` keeps field focus rings from showing beside it.
+- A saved team that is gone gets the same empty draft the editors would set themselves, so it does not read as an unsaved change (found by the probe, `a16a9d1dca`).
+- Check again drops its own answer when a Save or Reset answered while it was reading: theirs is the newer one.
 
 ## Known Risks
 
-- **Browser probe limit (stated in the probe's header).** This sandbox has no Codex account, and a node without the Codex CLI reports the Codex default as runnable, so the probe rewrites exactly one response, `GET .../execution-resource-configurations`, to the shape the server e2e proves a node returns for a signed-out Codex, for as long as the slot has no saved choice. Everything else (page, saves, the node's answers to saves, the real reading after save) is real. The server side of the state is evidenced by IMP-03/IMP-04, not by the probe.
-- The sign-in button (`ApplicationRuntimeSignInFix`) is exercised in unit specs (fake `useAgentRuntimes`) and shown in screenshots, not against a real Codex login (none here). AC-006 and AC-007 need a node with a real runtime to be watched end to end: left to API/E2E (they hold API-24 and the real-application checks).
-- Socratic was not opened in a browser (Brief Studio, Lead Radar and the fixture applications were). The design named Socratic with the other two; its slot shape (an agent slot) is the same as the covered ones, so I judge the risk low.
-- Viewport: the probes run at one desktop size (1280×900). Narrow or mobile widths of the sticky bar were not inspected.
-- zh-CN header pill. `requirements-doc.md` TXT-PAGE-PILL gives `应用设置`, but says "the existing `titleAppSetup`", and the existing zh-CN text of that key is `应用准备` (unchanged, still shown in `IMP-09-zh-CN-brief-studio-notice.png`). I kept the existing text; if the approved text is `应用设置`, it is a one-word change in `localization/messages/zh-CN/applications.ts`. For Solution Designer / REQ-010 (Ryan sees the final texts).
-- Six texts are new and were not in the TXT table Ryan was told about (EN / zh-CN), all in `localization/messages/en|zh-CN/applications.ts` under `...ApplicationSetup.`: `nowMixed` ("Now: different for each member" / "当前：每个成员各不相同", a team whose members differ) and `barIncompleteFallback` ("Finish the choice, then save." / "请先完成选择，再保存。", the bar reason when a slot choice is unfinished and its editor gives no reason) from IR-001; and from IR-002 (CR-001) `slotChoiceUnavailable` ("This choice isn't available right now." / "此选项当前不可用。", the slot card's red line and the bar's reason for a saved choice that cannot be used), `slotChoiceInvalid` ("This choice can't be used here. Choose another one." / "此选项无法在这里使用，请另选一个。", the same for a newly chosen agent or team that cannot be used), `pageResourceSavedGone` ("Your saved choice (no longer available)" / "你保存的选择（已不可用）", the disabled option in "Use another agent or team") and `nowSavedUnavailable` ("Now: your saved choice, which isn't available" / "当前：你保存的选择（不可用）", the slot's "Now:" line). For REQ-010.
-- Observation, not fixed (not in CRR-001; for the Code Reviewer to rule): for a **team** slot whose saved shared team was deleted, "More options" also shows the team editor's own line "Loading current team members for this resource…" under the (now plain) resource select, because its member list never resolves (`ApplicationTeamLaunchProfileEditor.vue` l.85, unchanged logic: it cannot tell "still loading" from "cannot load"). The red line above says the choice is not available, so the state is not hidden, but the loading line is inaccurate. Fixing it needs a new prop from the slot editor to the team editor (a `membersUnavailable` flag) and one more text; see `evidence/IMP-09-en-brief-studio-stale-choice.png`. I left it out to keep the fix to what the review asked. It was not reachable before this ticket (the application was quarantined for it).
-- `autobyteus-web/docs/applications.md` still describes the old owners (the panel as orchestrator, the shell as gate owner, the header texts around lines 84, 117, 134, 161-193 and 219). The design's Change Scope names only the two server docs, and documentation sync is Delivery's; recorded here so the sync does not miss it.
+- After ticking Reddit at 1280×800 (AC-021), the checkbox itself is no longer visible: in English the header grows 24 px when the reason appears and moves it just below the view (732's behavior, left as it is on the Solution Designer's word); in Chinese the pinned row covers it. Enter, the reason and the Save/Cancel row are all in that view.
+- In English, the reason "Can't run yet: Codex App Server isn't signed in." wraps its last word to a second line in 732's header column at 1280 px (header unchanged here).
+- The sign-in button is tested against a fake `useAgentRuntimes` and shown in screenshots, not against a real Codex or Claude login (none here).
+- A failed agent Save still shows the request's error text in that card and reloads the setup, as 732 does (reload: FU-007). The not-runnable and stale states do not go through it.
+- `autobyteus-web/docs/applications.md` (§ the launch setup panel, about lines 158-190) still says "Issues show as plain sentences" and that an invalid saved override "stays visible with issue detail", and does not describe the notice, Check again or the pinned rows. The design's Change Scope names only the two server docs; for Delivery's documentation sync.
 
 ## Task Design Health Assessment Implementation Check
 
-- Reviewed change posture: `Bug Fix` (server) plus `Behavior Change` (setup page)
-- Reviewed root-cause classification: `Missing Invariant` (server) and `Boundary Or Ownership Issue` (web)
-- Reviewed refactor decision (`Refactor Needed Now`/`No Refactor Needed`/`Deferred`): `Refactor Needed Now`
+- Reviewed change posture: `Bug Fix` (server) plus `Behavior Change` (notice and texts on 732's page)
+- Reviewed root-cause classification: `Missing Invariant` (server) and `Boundary Or Ownership Issue` in texts
+- Reviewed refactor decision (`Refactor Needed Now`/`No Refactor Needed`/`Deferred`): `No Refactor Needed`
 - Implementation matched the reviewed assessment (`Yes`/`No`): `Yes`
 - If challenged, routed as `Design Impact` (`Yes`/`No`/`N/A`): `N/A`
-- Evidence / notes: the invariant is one expression in the readiness (`scope === "PACKAGE"`), tested in unit and e2e and killed by mutation (IMP-05). The ownership move is real: panel 524 → 215 and shell 528 → 474 lines, the state lives in `useApplicationSetup`/`useApplicationLaunchSetup`, and the two presentations (page and immersive Configure) read the same owner.
+- Evidence / notes: the panel stays the one owner of the slot state and requests; the notice only asks (`check-again`); the web reads `cause` and `code`, never `message`, for display.
 
 ## Legacy / Compatibility Removal Check
 
 - Backward-compatibility mechanisms introduced: `None`
 - Legacy old-behavior retained in scope: `No`
-- Dead code in the touched files and modules removed (Core Principle 7): `Yes`. IR-001 removed: the shell's pre-entry card (including the duplicate `application-setup-card-pill`), the panel's own state/requests/previews/gate, `describeCurrentSelection`, the settings part's `saveMessage` and `gateInput`, the per-section save rows, the old header gate texts and their localization keys. IR-002 (CR-002) removed: `isSameSetupTarget`, `revealedSlotPart`, `isChangedTarget`, `useApplicationSetup`'s `kind`, `isChanged` and `slotHasUnsavedEdits`, the header's `kind` and `ApplicationSetupKind`, `hasEffectiveResourceSelection` (no reader anywhere, pre-existing), `DEFAULT_SLOT_SETUP_CONTEXT` (the `context` prop of the slot editor and both profile editors is now required; specs pass `slotContextFixture()`), and the 21 localization keys the review listed in both locales (`zh-CN` had 20 of them; `ApplicationShell.enterImmersive` existed only in `en`). A reader audit of every export of the new and changed utils/composables finds none without a production reader, and a reader audit of the 148 keys of the touched namespaces (`ApplicationShell`, `ApplicationLaunchSetupPanel`, `ApplicationSetup`, the setup components) finds none without a reader. A grep for each removed name finds none.
-- Dead code found elsewhere, added to `follow-ups.md`: none new
-- Shared structures remain tight (no one-for-all base or overlapping parallel shapes introduced): `Yes`. `cause` is a closed union of four names on the existing issue; one gate shape (`blockers[]` with `target`); one change shape (`applicationSetupChanges`).
-- Canonical shared design guidance was reapplied during implementation, and file-level design weaknesses were routed upstream when needed: `Yes` (DESIGN.md clean cut and tests-follow-code; no weakness found that needed routing)
-- Deviations from a design principle decided during implementation, each with the principle and why the reason holds for this case: `None`. Deviations from the design's file mapping (not from a principle), all inside the same folder and owner: two extra view files `ApplicationSlotMoreOptions.vue` and `ApplicationSlotResourceSelect.vue`, split out of the slot editor so it ends under 300 lines and each part is testable alone; the incomplete-slot entry of the gate carries an optional `part` so the reveal target is the changed part, not the whole slot; the two e2e are two sibling files rather than edits to one.
-- Changed source implementation files stayed within proactive size-pressure guardrails (no file taken over `>500` or grown while already over it by this change; files already over it and not grown added to `follow-ups.md`; `>220` assessed/acted on): `Yes`. The team editor stays at 504 (down two; FU-005). Over 220 and assessed: the shell (474, over 220 before this change and shrunk), the slot editor (298, shrunk from 446), `applicationLaunchProfile.ts` (407, shrunk), the team editor (504, FU-005), the agent editor (262, +11, one concern). Both new owners are under 220.
-- Notes: the specs were rewritten on the new owner, not patched (the old panel spec mounted the panel with `applicationId`).
+- Dead code in the touched files and modules removed (Core Principle 7): `Yes` (the raw issue box, the raw preview and gate sentences and the previews' `error` field, `hasEffectiveResourceSelection`, the empty `primaryActionClasses`)
+- Dead code found elsewhere, added to `follow-ups.md`: None
+- Shared structures remain tight (no one-for-all base or overlapping parallel shapes introduced): `Yes`
+- Canonical shared design guidance was reapplied during implementation, and file-level design weaknesses were routed upstream when needed: `Yes` (the AC-021 finding)
+- Deviations from a design principle decided during implementation, each with the principle and why the reason holds for this case: `None`
+- Changed source implementation files stayed within proactive size-pressure guardrails (no file taken over `>500` or grown while already over it by this change; files already over it and not grown added to `follow-ups.md`; `>220` assessed/acted on): `Yes` (table above; no file crosses 500 non-empty lines)
+- Notes: the panel sits at 500 raw lines, so its next addition needs the split the design names (`useApplicationLaunchSetup`).
 
 ## Persisted Data Transition Check (When Applicable)
 
 - Approved decision (`Not Affected`/`Directly Usable — No Migration`/`Discard or Rebuild`/`Migration Required`): `Not Affected`
 - Design-spec decision reference: `design-spec.md` § Persisted Data / State Transition Decision
 - Implementation follows the approved decision without an unapproved migration or version-specific runtime fallback: `Yes`
-- Direct-use evidence or discard/rebuild result, when applicable: no stored shape changed; `cause` is an optional field of a response, never stored. The saved launch choices and settings are read and written through the same routes and bodies (IMP-03 SU-03/SI-03; IMP-09 reads the stored choice back from the node).
+- Direct-use evidence or discard/rebuild result, when applicable: no stored shape changed; `cause` is an optional response field, never stored
 - Migration implementation and focused checks, only when `Migration Required`: `N/A`
 - Deviation from the reviewed transition decision: `None`
 
 ## Environment Or Dependency Notes
 
-- Linux 6.12 (linuxkit container), Node v22.23.5, pnpm 10.28.2, Chromium 156.0.8078.73 at `/usr/bin/chromium`. `export PATH="/tmp/sm-bin:$PATH"` supplies the repository's `pnpm`; `gitleaks` is in `/root/.local/bin`.
-- Server e2e need the integration prepare step and a built server (`pnpm -C autobyteus-server-ts build`) for the probes; run in a clean env with a scratch `HOME` (`/tmp/ev55/run-e2e.sh`, not kept). Real provider keys were not used (nothing here needs one).
-- Web specs: `NUXT_TEST=true pnpm exec vitest run <paths> --no-watch` from `autobyteus-web`.
-- Dev servers and builds were serialized in this worktree (TESTING.md); nothing was run against a user's AutoByteus.
-- Not committed on purpose: `autobyteus-web/docker-compose.yml` and `tickets/done/**/electron-*-latest.log` (mode-only modifications), untracked `dist/` folders.
+- Linux 6.12 (linuxkit container), running as **root** (see FU-008, FU-010), Node v22.23.5, pnpm 10.28.2 (`export PATH="/tmp/pnpm-shim:$PATH"`), Chromium at `/usr/bin/chromium`, `gitleaks` in `/root/.local/bin`.
+- Server e2e run under `env -i` with a scratch `HOME`. The probe needs `pnpm -C autobyteus-server-ts build` first. Real provider keys were not used.
+- Lead Radar 1.0.0 for the probe: `--lead-radar-package=/tmp/ev55/lead-radar-package`, a copy of `dist/importable-package` of the `autobyteus-lead-radar` worktree at `06bf650`.
+- Not committed on purpose: the mode-only changes to `autobyteus-web/docker-compose.yml` and `tickets/done/**/electron-*-latest.log`, and untracked `dist/` folders.
 
 ## Checks Run
 
-All on the commit named in the row. The server rows (IMP-01..IMP-05, IMP-13) ran before IR-002 and stand: no server file changed in IR-002 (`git diff 9fcfb69aa9 a252815143 --stat -- autobyteus-server-ts autobyteus-application-sdk-contracts` is empty). The web rows (IMP-06..IMP-12, IMP-14) were rerun for IR-002 on the commit named; `a252815143` differs from `3c37eed92a` only by one line of a probe script. Evidence files are in `/home/autobyteus/workspace/autobyteus-55/tickets/in-progress/autobyteus-55-setup-without-default-runtime/evidence/` and start with a header (command, commit, environment, date).
+Evidence is in `/home/autobyteus/workspace/autobyteus-55/tickets/in-progress/autobyteus-55-setup-without-default-runtime/evidence/`. IMP-01..IMP-14 there belong to the retired pre-732 round and say nothing about this code.
 
 | Check ID | Command Or Steps | Commit Tested | Environment | Code It Exercises | Behavior / Criteria IDs | Result (`Pass`/`Fail`) | Evidence Files | Look For |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| IMP-01 | `cd autobyteus-server-ts && node scripts/typecheck.mjs` | `5e3650d40b` | Linux, Node 22.23.5 | server `src`, server tests | all server | Pass | `evidence/IMP-01-server-typecheck.log` | `[typecheck] production errors: 0; test-file errors: 925 in 291 files (baseline 925 in 291 files)` |
-| IMP-02 | `pnpm -C autobyteus-server-ts exec vitest run tests/unit/application-platform tests/unit/application-orchestration tests/unit/application-packages tests/unit/application-capability tests/unit/application-bundles tests/unit/application-backend tests/unit/application-engine tests/unit/application-storage --no-watch` (clean env, scratch HOME) | `5e3650d40b` | same | `application-platform` (readiness, validator, guard, credential adapter, lifecycle), orchestration (transition, reentry, recovery) | BEH-001, 002, 003, 005, 006; AC-001, 002, 008, 010, 011 | Pass | `evidence/IMP-02-server-unit-application.log` | `Test Files  71 passed (71)`, `Tests  454 passed (454)` |
-| IMP-03 | `pnpm -C autobyteus-server-ts exec vitest run tests/e2e/runtime/application-setup-without-default-runtime-startup.e2e.test.ts tests/e2e/runtime/application-setup-without-default-runtime-import.e2e.test.ts tests/e2e/applications --no-watch` | `5e3650d40b` | same, real studio server, Brief Studio, scripted Codex CLI signed out | startup, import, reload, view 200 with causes, launch 409, PUT to a runnable runtime, reset, sign-in without restart | BEH-001, 002, 004; AC-001..AC-004 | Pass | `evidence/IMP-03-server-e2e-startup-import-applications.log` | `Test Files  7 passed \| 1 skipped (8)`, `Tests  48 passed \| 4 skipped (52)` (the skipped file is `native-application-tool-search.e2e.test.ts`, gated) |
-| IMP-04 | the startup e2e (SU-01..SU-03) against the base's `application-definition-runtime-readiness.ts` restored over the fixed file, then the fixed file put back | working tree before `932a32162f` | same | the defect | BEH-001; AC-001 | Pass (red as intended) | `evidence/IMP-04-server-e2e-red-on-base.log` | `Tests  3 failed (3)`, `expected 503 to be 200`, `"availabilityState":"QUARANTINED"` |
-| IMP-05 | mutation: `(entry.scope === "PACKAGE" ? diagnostics : hostIssues).push(text)` → `diagnostics.push(text)`, then the startup and import e2e; reverted | `5e3650d40b` + one edit | same | the split | BEH-001, 002; AC-001, 002 | Pass (all red as intended) | `evidence/IMP-05-server-mutation-host-issue.log` | `Test Files  2 failed (2)`, `Tests  6 failed (6)` |
-| IMP-06 | `cd autobyteus-web && NUXT_TEST=true pnpm exec vitest run components/applications composables/__tests__ utils/application localization --no-watch` | `3c37eed92a` | same, jsdom | the whole setup page: owners, gate, changes, notice, header, bar, panel (selection, configuration, stale choice), shell, setup page, slot parts, editors, section, localization parity | BEH-003, 004, 007, 008, 009; AC-003..AC-008, AC-012, AC-016..AC-027 | Pass | `evidence/IMP-06-web-specs-touched.log` | `Test Files  87 passed (87)`, `Tests  609 passed (609)` |
-| IMP-07 | `cd autobyteus-web && node scripts/typecheck.mjs` | `3c37eed92a` | same | web production and test code | all web | Pass | `evidence/IMP-07-web-typecheck.log` | `[typecheck] production errors: 0; test-file errors: 85 in 35 files (baseline 85 in 35 files)` and `[typecheck] PASS` |
-| IMP-08 | `cd autobyteus-web && pnpm guard:localization-boundary && pnpm audit:localization-literals && pnpm guard:web-boundary` | `3c37eed92a` | same | texts, web boundary | AC-012; REQ-007 | Pass | `evidence/IMP-08-web-guards.log` | `[guard:localization-boundary] Passed.`, `[audit:localization-literals] Passed with zero unresolved findings.`, `[guard:web-boundary] Passed.` |
-| IMP-09 | `node tests/e2e/application-setup-without-default-runtime-probe.mjs --output-dir=<fresh>`: real built node, Nuxt dev server, headless Chromium, EN and zh-CN, Brief Studio and Lead Radar, now with step 5: a saved choice that no longer works (one response rewritten to the node's shape for a deleted shared team) | `a252815143` | same, Chromium 156 at 1280×900 | the setup page end to end | BEH-003, 004, 008, 009; AC-003..AC-008, AC-012, AC-016, AC-020 (alternate), AC-021, AC-023, AC-025, AC-026; REQ-006, REQ-014, REQ-015 | Pass | `evidence/IMP-09-probe-setup-without-default-runtime-result.json` and 14 screenshots `evidence/IMP-09-*.png` | `"result": "Pass"`, `"pageErrors": []` for both languages; `"reason": "Brief Studio can't run yet: Codex App Server isn't signed in. Fix it in the setup above."`; `"enterPressed": "stayed on the setup page, notice in view"`; `"reason": "Fill in Tavily API key to continue."`, `"focusInField": true`; `"staleSavedChoice": { "cardLine": "This choice isn't available right now.", "nowLine": "Now: your saved choice, which isn't available", "option": "Your saved choice (no longer available)"` |
-| IMP-10 | `node tests/e2e/application-setup-header-probe.mjs --output-dir=<fresh>`: the header pill, heading and description for slots, settings and both, on the page and the immersive Configure panel, EN and zh-CN | `3c37eed92a` | same | header, bar, Configure panel | the header texts (named AC-013 in the autobyteus-37 specs), AC-027 | Pass | `evidence/IMP-10-probe-setup-header-result.json`, 4 screenshots `evidence/IMP-10-*.png` | `"result": "Pass"` |
-| IMP-11 | `node tests/e2e/application-configuration-probe.mjs --output-dir=<fresh>`: the settings section on the page, masked secret, saved, removed, Configure panel | `3c37eed92a` | same | settings through the one page save | BEH-007; AC-021, AC-027 | Pass | `evidence/IMP-11-probe-configuration-result.json`, `evidence/IMP-11-configure-panel.png`, `evidence/IMP-11-saved-set.png` | `"result": "Pass"` |
-| IMP-12 | adoption-rule mutation: eight one-line edits (M1-M5 in `useApplicationLaunchSetup.ts`, M6-M8 in `useApplicationConfiguration.ts`), each run against the owner and panel specs (the owner spec was changed in IR-002: it reads `setup.changes` instead of the removed members), reverted | `a252815143` + one edit each | same | the adoption rule (REQ-021, AR-001) | BEH-009; AC-022 | Pass (every mutant red) | `evidence/IMP-12-web-mutation-adoption-rule.log` | baseline `Tests  29 passed (29)`; M1 `Tests  1 failed \| 28 passed (29)`; M2 `3 failed`; M3 `3 failed`; M4 `1 failed`; M5 `5 failed`; M6 `2 failed`; M7 `1 failed`; M8 `1 failed` |
-| IMP-13 | `pnpm -C autobyteus-server-ts exec vitest run tests/e2e/runtime/application-reload-repair.e2e.test.ts tests/e2e/runtime/application-import-codex-launch.e2e.test.ts --no-watch` (the existing e2e that touch quarantine and import; reload-repair updated where it asserted the removed quarantine) | `9fcfb69aa9` | same, real studio server, scripted CLIs | reload and repair, import with Codex | BEH-001, 002, 005; AC-013 (REQ-008) | Pass | `evidence/IMP-13-server-e2e-existing-reload-import-codex.log` | `Test Files  2 passed (2)`, `Tests  9 passed (9)` |
-| IMP-14 | stale-choice mutation: five edits (S1: the card shows the server sentence for a saved choice that no longer works; S2: the same for an invalid chosen resource; S3: the unavailable option shows kind, source, id and the sentence; S4: the "Now:" line says the application's own setup; S5: the technical details drop the preview sentence), each run against `ApplicationLaunchSetupPanel.staleChoice.spec.ts`, reverted | `3c37eed92a` + one edit each | same | the CR-001 fix | REQ-006, REQ-014, REQ-015, REQ-018; AC-016, AC-020 (alternate) | Pass (every mutant red) | `evidence/IMP-14-web-mutation-stale-choice.log` | S1 `Tests  2 failed \| 2 passed (4)`; S2 `1 failed`; S3 `1 failed`; S4 `1 failed`; S5 `1 failed` |
+| IMP-20 | `pnpm -C autobyteus-server-ts exec prisma generate` | `069aef6244` | Linux | test prerequisite | — | Pass | `IMP-20-prisma-generate.log` | `Generated Prisma Client` |
+| IMP-21 | `pnpm -C autobyteus-application-sdk-contracts test && pnpm check:contract-dist` | `069aef6244` | Linux | contract package | BEH-003 | Pass | `IMP-21-contracts-test.log` | `# pass 11`, `# fail 0` |
+| IMP-23 | `pnpm -C autobyteus-server-ts test:unit` (`env -i`) | `069aef6244` | Linux, root | whole server unit suite | all server | Fail: 1 mine (fixed, IMP-23e), 6 also on the base (FU-008, FU-009) | `IMP-23-server-unit.log`, `IMP-23b-*.log`, `IMP-23c-*.log`, `IMP-23d-*.txt` | `Tests  7 failed \| 9955 passed \| 15 skipped (9977)` |
+| IMP-23e | the framework boundary test after counting the two new components | `898423e6ae` | Linux | `tests/architecture` | — | Pass | `IMP-23e-server-architecture-boundaries.log` | `Tests  20 passed (20)` |
+| IMP-24 | `test:integration:prepare` then `test:integration` (`env -i`) | `069aef6244` | Linux, root | whole server integration | all server | Pass | `IMP-24-server-integration.log` | `Tests  560 passed \| 73 skipped (633)` |
+| IMP-29 | startup and import e2e with the base's readiness file put over the fixed one, then restored | `da0ece15fb` + base file | Linux, real studio server, scripted Codex CLI | the defect | BEH-001, BEH-002; AC-001, AC-002 | Pass (red as intended) | `IMP-29-server-e2e-red-on-base.log` | `Tests  6 failed (6)`, `expected 503 to be 200` |
+| IMP-30 | 23 one-edit web mutants, each against the notice, adoption, gate, panel, settings and team editor specs | `9129bd7ea4` + one edit | Linux, jsdom | the ticket's web logic | BEH-003, 009, 010; AC-021, 023, 028..031 | Pass (every mutant red) | `IMP-30-web-mutation.log` | `== BASELINE` `Tests  72 passed (72)`; every `== M1..M23` has failures |
+| IMP-31 | one edit: `diagnostics.push(text)` for every issue; startup and import e2e | `da0ece15fb` + one edit | Linux | the scope split | BEH-001, 002 | Pass (red as intended) | `IMP-31-server-mutation-host-issue.log` | `Tests  6 failed (6)` |
+| IMP-32 | `node tests/e2e/application-setup-without-default-runtime-probe.mjs --lead-radar-package=…` (real built node, Nuxt dev, Chromium 156, 1280×800, EN and zh-CN) | `9129bd7ea4` | Linux | the application page end to end | BEH-003, 004, 009, 010; AC-003, 005, 012, 014, 021, 023, 028, 029, 031 | Pass | `IMP-32-probe-result.json`, `IMP-32-probe-run.log`, 20 `IMP-32-{en,zh-CN}-*.png` | `"result": "Pass"`, `"findings": []`, `"oneViewShowsEnterReasonAndSaveCancelRow": true`; the view: `IMP-32-en-lead-radar-ryan-case-one-view.png` |
+| IMP-33 | `pnpm -C autobyteus-server-ts typecheck` | `6c2f5209fb` | Linux | server | — | Pass | `IMP-33-*.log` | `production errors: 0; test-file errors: 924 in 291 files (baseline 924 in 291 files)` |
+| IMP-34 | `vitest run tests/architecture` | `6c2f5209fb` | Linux | server and web source layout | — | Pass | `IMP-34-*.log` | `Tests  77 passed (77)` |
+| IMP-35 | `python3 -m unittest discover -s scripts/tests` | `6c2f5209fb` | Linux, root | repository scripts | — | Fail: 1 also on the base (FU-010) | `IMP-35-*.log`, `IMP-35b-*.log` | `Ran 278 tests`, `FAILED (failures=1, skipped=3)` |
+| IMP-36 | `vitest run` of the two setup e2e, `tests/e2e/applications`, reload-repair and import-codex-launch | `6c2f5209fb` | Linux, real studio server | readiness, setup routes, launch refusal | BEH-001, 002, 004, 005; AC-001..AC-004, AC-007 | Pass | `IMP-36-*.log` | `Tests  65 passed \| 4 skipped (69)` |
+| IMP-37 | `cd autobyteus-web && node scripts/typecheck.mjs` | `f19a9953c5` + the fix in progress | Linux | web | — | Fail: 2 new errors in my spec, fixed in `8ab9d66025`; see IMP-44 | `IMP-37-*.log` | `test-file errors: 87 in 36 files (baseline 85 in 35 files)` |
+| IMP-38 | the three web guards | `29d8bbdc07` | Linux | web | — | Pass (again in IMP-45) | `IMP-38-*.log` | `Passed` |
+| IMP-39 | `pnpm -C autobyteus-web test:nuxt --run --maxWorkers=2` | `29d8bbdc07` | Linux, jsdom | whole web suite | all web; AC-004..AC-008, AC-012, AC-013, AC-023, AC-028..AC-030 | Fail: 1 flaky test, also on the base (FU-011); every other test passed | `IMP-39-*.log` (excerpt), `IMP-39b-*.log` | `Tests  1 failed \| 6700 passed \| 3 skipped (6704)` |
+| IMP-40 | `pnpm -C autobyteus-web codegen:check` | `9129bd7ea4` | Linux | generated GraphQL | — | Pass | `IMP-40-*.log` | `generated/graphql.ts is current.` |
+| IMP-41 | `pnpm check:contract-dist` | `9129bd7ea4` | Linux | tracked contract dist | — | Pass | `IMP-41-*.log` | `[check:contract-dist] PASS` |
+| IMP-42 | `vitest run tests/unit/application-platform tests/unit/application-orchestration` | `9129bd7ea4` | Linux | readiness, validator, guard, adapter, lifecycle | BEH-005, 006; AC-008, AC-010, AC-011 | Pass | `IMP-42-*.log` | `Tests  256 passed (256)` |
+| IMP-43 | `vitest run tests/app-data-migrations` | `9129bd7ea4` | Linux | the base's new migrations (merge rule) | — | Pass | `IMP-43-*.log` (excerpt) | `Tests  695 passed (695)` |
+| IMP-44 | `cd autobyteus-web && node scripts/typecheck.mjs` | `9129bd7ea4` | Linux | web | — | Pass | `IMP-44-web-typecheck-final.log` | `production errors: 0; test-file errors: 85 in 35 files (baseline 85 in 35 files)` |
+| IMP-45 | the three web guards | `9129bd7ea4` | Linux | web | AC-012 | Pass | `IMP-45-web-guards-final.log` | `[audit:localization-literals] Passed with zero unresolved findings.` |
 
-- Base merged this round: `No`
-- Not run, and why (left to API/E2E, gated, needs a live system): a real signed-out Codex login in a browser (AC-006 sign-in button end to end, AC-007 Claude command and Copy against a real Claude Agent SDK); the real-application checks on Lead Radar 1.0.0, Brief Studio and Socratic (API-24, AC-009 in the requirements doc, Task comment 3); the zh-CN and EN texts shown to Ryan and his answer (AC-014, REQ-010: Delivery); the `native-application-tool-search` e2e (gated); narrow-viewport rendering.
+`9129bd7ea4`, `da0ece15fb` and `8ab9d66025` hold the same source (later commits change only ticket documents). IMP-22 is superseded by IMP-33.
+
+### Base merged this round: the rerun plan
+
+- Merge commit `8fa517c1eb` (`origin/personal` `e787c3a0dd`), no conflicts. Validated before it: `069aef6244` (IMP-20..IMP-24) and `898423e6ae` (IMP-23e).
+- Sets (`TESTING.md` § after a base refresh): own = this ticket's files; incoming = 540 files (extensions, private network, phone setup, tool lists, beta.12, tickets); both = `autobyteus-web/package.json` only (version and one script line); resolved by hand: none.
+- 1, cheap gates: server typecheck IMP-33; web typecheck IMP-37 then IMP-44; codegen check IMP-40 (the base changed GraphQL operations); contract dist IMP-41; guards IMP-38 then IMP-45.
+- 2, tests of *both*: the probe script line, covered by IMP-32.
+- 3, the ticket's own tests exercising incoming files, and all its unit specs: IMP-42 (server), IMP-39 (web). The Solution Designer also asked for `tests/architecture` (IMP-34), the script tests (IMP-35), the web suite (IMP-39) and the probe (IMP-32).
+- 4, incoming tests exercising the ticket's files: none found beyond the above.
+- 5: the base added two app-data migrations, so the migration tests (IMP-43) and the ticket's startup and import e2e (IMP-36) ran again. No lockfile, setup, config or Prisma change.
+- Stands from before the merge: IMP-20, IMP-21, IMP-23 (with 23b..23e), IMP-24.
+
+### Not run, and why
+
+- A real signed-out Codex or Claude login: the sign-in button end to end (AC-006) and the Claude command with Check again against a real Claude (AC-007). No account here.
+- AC-009: autobyteus-36's API-24 rerun with released Lead Radar 1.0.0 on a node without a Codex login (API/E2E; its result goes to the Project Task Manager with delivery).
+- The whole server e2e suite and the phone probe `test:e2e:mobile-shell` (`TESTING.md` gives both to API/E2E; whether the application pages count for the phone bundle is its call). `native-application-tool-search` e2e is gated.
+- Narrow and mobile widths of the notice and the pinned rows.
 
 ## Frontend Rendered-Result Check (When Applicable)
 
-- Affected surfaces / journeys: the setup page of `/applications/:id` (pre-entry) and the immersive "Configure" section of an entered application; journeys: open a not-runnable application, read the notice, choose another runtime/model and Save, Enter blocked then revealed, tick a setting and Save and enter, a required setting missing, a read after the account is signed in.
-- Approved UI/UX, interaction, requirement, or design references: `requirements-doc.md` (TXT-* table, AC-016..AC-027), `design-spec.md` § Interface Boundary Mapping and § Guidance For Implementation (bar `role="status"`/`aria-live="polite"`, blocked Enter `aria-disabled` never `disabled`).
-- Existing design system, shared components, and adjacent product surfaces reviewed: the existing setup page, Studio's yellow and blue notice and pill styles, the settings section of autobyteus-37, and the Settings → Agent Runtimes sign-in (`useAgentRuntimes`) that the fix reuses; no new colour or component family was added.
-- Testing guideline or development / preview instructions and rendered surface used: TESTING.md browser probes: a probe-owned built node and a probe-owned Nuxt dev server on free ports, with a fresh data directory, headless Chromium 156; never a user's running AutoByteus.
-- States, layouts, viewports, and interactions inspected: at 1280×900, English and zh-CN: loading, the notice (signed-out Codex on a team slot), technical details open and closed, blocked Enter pressed (stays on the page, the notice is in view), Refresh setup after sign-in, a changed model with "Changed" marks and "Save and enter", Save (stored choice read back from the node), the real reading after a save (the node itself reports the missing API key), Lead Radar ready, a ticked site ("Discard changes", "Save", "Save and enter"), a required key missing (field revealed and focused), the immersive Configure panel with the same Save and reason (no Enter). IR-002 added: Brief Studio with a saved choice that no longer works (a shared team deleted after it was saved, shown through one rewritten response): the slot card's red line, the "Now:" line, "More options" opened by itself with the plain disabled option, the notice and the bar, then "Show technical details" showing the server's sentence and code, in English and zh-CN.
-- Visual or interaction issues found and corrected: two "App setup" pills (the shell's card pill and the panel's header pill) on the same page: the shell card was removed with its pill. A transient bar frame that looked inconsistent was recorded with a timeline and was a CSS transition frame, not a state mismatch (no change). The probe's first Enter press failed because Playwright treats `aria-disabled` as not enabled: the product stays pressable on purpose, so the probe forces the press. IR-002: the stale saved choice showed the server sentence, the kind/source/id of the deleted resource and "The application's own setup" in the default view (CR-001): now plain texts, the sentence only under the technical details. Found and not fixed (see Known Risks): the team editor's "Loading current team members for this resource…" line under the select for a stale team choice.
-- Check IDs with the supporting evidence, and remaining unverified states or limitations: IMP-09, IMP-10, IMP-11 with screenshots `evidence/IMP-09-en-brief-studio-notice.png` (the notice and the bar reason), `IMP-09-zh-CN-brief-studio-notice.png`, `IMP-09-en-brief-studio-enter-pressed.png`, `IMP-09-en-brief-studio-changed.png`, `IMP-09-en-brief-studio-real-reading.png`, `IMP-09-en-brief-studio-saved.png`, `IMP-09-en-lead-radar-ticked.png` ("Changed", Discard, Save, Save and enter), `IMP-09-en-lead-radar-ready.png`, `IMP-09-en-lead-radar-missing-key.png`, `IMP-09-zh-CN-lead-radar-missing-key.png`, `IMP-10-en-both-entry-bar.png`, `IMP-10-en-both-configure-panel.png`, `IMP-10-zh-CN-both-configure-panel.png`, `IMP-11-configure-panel.png`. Limitations: the signed-out response is rewritten (see Known Risks); one viewport; Socratic not opened. IR-002 screenshots: `evidence/IMP-09-en-brief-studio-stale-choice.png` and `evidence/IMP-09-zh-CN-brief-studio-stale-choice.png` (the slot card scrolled into view).
+- Affected surfaces / journeys: the application page `/applications/:id` before entry and the in-app Configure panel.
+- Approved UI/UX, interaction, requirement, or design references: requirements § UI, Interaction, And Experience Requirements and § UI texts; design § SR-009; autobyteus-732's page.
+- Existing design system, shared components, and adjacent product surfaces reviewed: 732's cards, amber reason text and buttons; Settings → Agent Runtimes' sign-in (reused).
+- Testing guideline or development / preview instructions and rendered surface used: the browser probe (`TESTING.md`): a probe-owned built node and Nuxt dev server, headless Chromium, 1280×800, English and zh-CN. Lead Radar is the real 1.0.0 package; "Brief Studio" there is the configuration fixture under that name (the server e2e uses the bundled one). No user's AutoByteus was touched.
+- States, layouts, viewports, and interactions inspected: signed-out notice; Check again with an unsaved change; choosing another runtime and Save; Lead Radar runnable, tick Reddit, Save, Enter; a saved team that is gone; pinned rows with an agent card taller than the view, with two changed parts at once, and in the Configure panel (reduced window heights, recorded in the result).
+- Visual or interaction issues found and corrected: a gone saved team read as "Save or cancel your changes first." (fixed); the Save/Cancel row about 390 px out of view in Ryan's case (SR-009); in the Configure panel a 20 px see-through strip under the pinned row and a focus ring beside it (fixed).
+- Check IDs with the supporting evidence, and remaining unverified states or limitations: IMP-32. It rewrites one response (`GET …/execution-resource-configurations`) to stage the signed-out, gone-choice and runnable states; saves and their answers are real. The waiting, sign-in-failed and check-failed states are component-tested only.
 
 ## Downstream Coverage Hints / Suggested Scenarios
 
-- With a real Codex account signed out (or the CLI absent), open Brief Studio and Socratic from a fresh start and after an import and a reload: each stays available, setup reads, the sign-in fix signs in and the page enables Enter by itself (AC-001, AC-002, AC-006); a launch from the application backend answers 409 until then (AC-004).
-- Lead Radar 1.0.0 on a node with no Codex login: choose Claude or a native-runtime model for `leadFinder`, save, set `tavilyApiKey`, enter (AC-009).
-- A definition error (an agent naming an unregistered tool) still quarantines with the setup-required detail (AC-010); the standalone host still fails at startup (AC-011).
-- The adoption rule in a real browser: type a setting, press Refresh setup after changing the account state, and the typed value and its "Changed" mark remain; change slot B, Save, and slot B's edits remain; a failed save (stop the node mid-save) keeps every edit and names the failed part.
-- A saved choice that no longer works for real: save Lead Radar's slot to a shared agent (More options), delete that agent in Studio's Agents page, restart or reload, open Lead Radar's setup: the app stays available, the card says "This choice isn't available right now.", no agent id or server sentence is in the default view, Reset to package defaults fixes it (SCN-007-stale, AC-020 alternate). Also a team slot: the team editor's "Loading current team members…" line stays (Known Risks).
-- zh-CN across the same journeys; the long Chinese reason in the bar at a narrow width.
+- A node with a signed-out Codex (or no CLI): Brief Studio and Socratic after a fresh start, an import and a reload: available, notice, launch 409; then another runtime and Save, or sign in from the notice, and enter with no restart.
+- Lead Radar 1.0.0 (AC-009): switch `leadFinder` to Claude or a native model, save, set `tavilyApiKey`, enter.
+- Check again with an unsaved agent change and an unsaved setting (AC-029), and with the node stopped (the plain failure line).
+- Delete a shared agent or team a slot was saved to: plain line once, "Use the app's agent" works, no ID anywhere.
+- A definition error still quarantines (AC-010); the standalone host still fails at startup (AC-011).
+- zh-CN, and narrow widths for the pinned rows.
 
 ## API / E2E / Executable Coverage Investigation And Execution Still Required
 
-Required of API/E2E: the real-runtime and real-application checks listed under Not run (API-24 rerun for AC-009, Task comment 3's applications), the sign-in fix against a real login, narrow-viewport inspection of the sticky bar, and the Ryan texts review is Delivery's (REQ-010, AC-014). Code Reviewer first.
+Independent executable coverage of AC-001..AC-009, AC-012..AC-014, AC-021, AC-023, AC-028..AC-031, including the real-runtime and real-application checks under Not run. AC-015 (docs sync) and the web doc above are Delivery's.

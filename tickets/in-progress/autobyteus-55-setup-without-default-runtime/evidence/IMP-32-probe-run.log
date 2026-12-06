@@ -1,7 +1,7 @@
-# Check: IMP-32 (browser probe, SR-005..SR-009)
-# Command: node tests/e2e/application-setup-without-default-runtime-probe.mjs --output-dir=/tmp/ev55/probe-sr009 --lead-radar-package=/tmp/ev55/lead-radar-package (the real Lead Radar 1.0.0 importable package, copied from the autobyteus-lead-radar worktree dist/importable-package at its commit 06bf650)
-# Commit: 4763dfc238
-# Environment: Linux 6.12 (linuxkit container), Node v22.23.5, Chromium Chromium 156.0.8078.73 built on Ubuntu 24.04.5 LTS
+# Check: IMP-32 (browser probe, SR-005..SR-009), on the final code
+# Command: node tests/e2e/application-setup-without-default-runtime-probe.mjs --output-dir=/tmp/ev55/post/probe --lead-radar-package=/tmp/ev55/lead-radar-package (the real Lead Radar 1.0.0 importable package, copied from the autobyteus-lead-radar worktree dist/importable-package at its commit 06bf650; Brief Studio here is the configuration fixture)
+# Commit: 9129bd7ea4
+# Environment: Linux 6.12 (linuxkit container), Node v22.23.5, Chromium 156.0.8078.73 built on Ubuntu 24.04.5 LTS
 # Date: 2026-12-06
 
 {
@@ -207,4 +207,3 @@
   },
   "error": null
 }
-PROBE-EXIT=0
