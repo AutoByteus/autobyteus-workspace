@@ -68,5 +68,5 @@ What remains is listed in `requirements-doc.md` (SR-005, § Superseded By autoby
 
 The usual route applies: code review, then API/E2E, then delivery.
 - AC-009 is the rerun of autobyteus-36's API-24 with released Lead Radar 1.0.0 on a node without a Codex login.
-- Before the merge, Ryan sees the final texts (EN, zh-CN) and the screenshots (REQ-010, AC-014, AC-021).
+- SR-006: Ryan does not check before the merge (DEC-016). The texts must match requirements § UI texts exactly, with no ID, code or server sentence (AC-014); the screenshots stay in the evidence.
 - autobyteus-36's designer is terminal. The result goes to the Project Task Manager, which also removes Lead Radar's README note after the merge.

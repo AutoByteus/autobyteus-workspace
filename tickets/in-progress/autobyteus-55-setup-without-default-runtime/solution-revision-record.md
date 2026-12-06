@@ -9,6 +9,7 @@
 | SR-003 | Mixed | Ryan's real case, Task comment 5 (Enter disabled with no visible reason after a settings change), relayed by the Project Task Manager | N/A | Approved (SR-002), design not written | Approved (within the direction); design-spec.md Ready (SR-003) | BEH-009; UC-005; SCN-008; REQ-016..REQ-021; AC-021..AC-027; DEC-010..DEC-012; REQ-012 amended; TXT-BAR-*, TXT-CHANGED, TXT-PART-*, TXT-FIX-CHOOSE/-SAVED changed, TXT-GATE-TITLE/-DESCRIPTION superseded | Requirements extended; design spec written on SR-003 |
 | SR-004 | Design | ARCH-REV-001 (`design-review-report.md`), Fail, Design Impact | AR-001, AR-002, AR-003 | Requirements Approved (SR-003); design Ready (SR-003) | Requirements unchanged (SR-003); design Ready (SR-004) | REQ-005, REQ-016, REQ-018, REQ-019, REQ-021 (protected, unchanged); BEH-009 | Design revised: one adoption rule for every server response, the owner follows the application id, one "unsaved" derivation |
 | SR-005 | Mixed | Re-base on `origin/personal` `262545ca43` (autobyteus-732 rebuilt the same page); the user asked the designer to judge what is still relevant (2026-12-06) | N/A | Requirements Approved (SR-003); design Ready (SR-004), implemented on the old base, CRR-002 Fail (CR-003) | Approved (within the direction); design-spec.md Ready (SR-005) | Kept: REQ-001..REQ-011, REQ-015; changed: REQ-003..REQ-006, REQ-010; added: BEH-010, UC-006, REQ-022, AC-028..AC-030, DEC-013..DEC-015, TXT-CHECK-*, TXT-ENTRY-NOT-RUNNABLE, TXT-CHOICE-*, TXT-FIX-CHOOSE-SLOT; retired: BEH-008, BEH-009, UC-004, UC-005, REQ-012..REQ-014, REQ-016..REQ-021, AC-016..AC-020, AC-022, AC-024..AC-027, DEC-007, DEC-008, DEC-010..DEC-012, TXT-PAGE-*, TXT-WS-*, TXT-GATE-*, TXT-BAR-*, TXT-CHANGED, TXT-PART-*; AC-021, AC-023 rewritten | Requirements and design redone on 732's page; branch reset to `origin/personal` with the ticket documents and the two server commits |
+| SR-006 | Requirements | Ryan in this conversation, 2026-12-06: no pre-merge check of texts and screenshots | N/A | Approved (SR-005) | Approved (Ryan's decision) | REQ-010, AC-014; DEC-016 | Pre-merge check by Ryan removed; cleanliness verified by code review and API/E2E |
 
 ## Revision Entries
 
@@ -123,3 +124,11 @@
 - Downstream impact: the implementation engineer works on the reset branch; code review then covers the web change (CR-003 is part of REQ-022)
 - Remaining gaps, assumptions or blocked decisions: ASM-001; FU-001..FU-007
 - Next action: implementation
+
+### SR-006 — Ryan waives his pre-merge check
+
+- Phase and classification: Requirements, user change to intended process (no behavior change)
+- Trigger: Ryan, 2026-12-06, after the designed message was shown to him in this conversation: "no i dont check myself. what is your message you designed? as long as its clean i dont check"
+- Changed: REQ-010, AC-014 (texts as designed; no ID, code or server sentence; screenshots kept as evidence); DEC-016 added. Design unchanged; classification unchanged (Medium / Low).
+- Approval: Ryan's own decision.
+- Downstream: the implementation engineer is told; delivery does not wait for Ryan.

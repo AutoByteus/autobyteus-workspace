@@ -4,7 +4,7 @@
 
 - Current solution revision ID: `SR-005` (re-base on `origin/personal` `262545ca43` after autobyteus-732; the web design is redone on 732's page; the server design of SR-004 is unchanged and implemented)
 - Approved requirements baseline / revision, who approved, and approval reference: `requirements-doc.md` at SR-005, approved by the Solution Designer within the direction, the user having asked the designer on 2026-12-06 to judge what is still relevant on the latest base; the user is informed in this conversation (`solution-revision-record.md` SR-005).
-- Behavior-defining supplements and their approval references: the UI texts TXT-* in `requirements-doc.md` § UI texts (SR-005); autobyteus-732's approved page (unchanged by this ticket except the notice and plain texts). Ryan sees the final texts and screenshots before the merge (REQ-010, AC-014, AC-021).
+- Behavior-defining supplements and their approval references: the UI texts TXT-* in `requirements-doc.md` § UI texts (SR-005); autobyteus-732's approved page (unchanged by this ticket except the notice and plain texts). SR-006: Ryan waived his pre-merge check (DEC-016); AC-014 is verified by code review and API/E2E.
 - User approval of the design, when the direction requires it: `Not required`.
 - Design status: `Ready`
 - Canonical investigation-notes path: `/home/autobyteus/workspace/autobyteus-55/tickets/in-progress/autobyteus-55-setup-without-default-runtime/investigation-notes.md` (§ SR-005 holds the facts of the new base)

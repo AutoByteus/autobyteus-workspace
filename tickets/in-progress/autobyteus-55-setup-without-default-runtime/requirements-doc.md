@@ -3,14 +3,14 @@
 ## Document Status
 
 - Status: `Approved`
-- Current solution revision ID: `SR-005`
+- Current solution revision ID: `SR-006`
 - Package identifier: `autobyteus-55-setup-without-default-runtime`
 - Request / ticket: Project Task `autobyteus-55` (project `project_f34a9537-07d7-449a-b78f-16368f1aa619`): "Applications: keep the setup page usable when the bundled default slot cannot run (for example no Codex login), so the user can switch the runtime and model instead of the application being quarantined". Prerequisite P-2 of `autobyteus-36`.
 - Requested by (the user, or the delegating agent's address): `/project_task_manager` (run `project_task_manager_5def73d0ea524e15bf96b1b228286a1b`), on Ryan's direction
 - Requirements owner: Solution Designer (software engineering team)
 - Date: 2026-12-06 (SR-005); first baseline 2026-12-04
 - Approved by and reference: `Solution Designer within the direction (user informed)`. SR-001..SR-003 on 2026-12-04. SR-005 on 2026-12-06, after the user asked in this conversation to base the work on the latest `origin/personal` and "redo the analysis. What is still needed for this ticket? … what is still relevant, you have to judge it". Ryan gave the wording and layout to the team ("you know the best user experience"); he sees the final texts and a screenshot before the merge (REQ-010).
-- Exact approved requirements baseline / solution revision: this document at SR-005. SR-005 re-bases the ticket on `origin/personal` `262545ca43`, which contains autobyteus-732 ("application full-mode exit", merge `a53309f6f6`): 732 rebuilt the same application page to a design the founder approved on 2026-12-04/05, after Task comments 4 and 5. SR-005 keeps what 732 does not do and retires what 732 already did or decided differently (§ Superseded By autobyteus-732).
+- Exact approved requirements baseline / solution revision: this document at SR-006 (SR-006: Ryan waived his pre-merge check, DEC-016). SR-005 re-bases the ticket on `origin/personal` `262545ca43`, which contains autobyteus-732 ("application full-mode exit", merge `a53309f6f6`): 732 rebuilt the same application page to a design the founder approved on 2026-12-04/05, after Task comments 4 and 5. SR-005 keeps what 732 does not do and retires what 732 already did or decided differently (§ Superseded By autobyteus-732).
 - Behavior-defining supplements and their approved versions: the UI texts in § UI texts (TXT-*), SR-005; autobyteus-732's approved page (its `requirements-doc.md` REQ-009, REQ-010, DEC-012, and the Product Team's approved UI/UX spec it links), which this ticket builds on and does not change.
 
 ## Problem And Desired Outcome
@@ -102,7 +102,7 @@ None.
 | REQ-007 | All new texts exist in English and Chinese (zh-CN), as the page's other texts do. | BEH-003 | Must | Ryan's words | N/A | Comment 2 (6) |
 | REQ-008 | Applications that can run behave exactly as before, including everything 732 built (header, Enter/Stop, Agent activity, Agents, Settings, full mode, Configure). An application that becomes not runnable while the server runs behaves as today except for the notice and the plain texts. | BEH-003..BEH-007 | Must | "existing applications keep working" | N/A | Constraint |
 | REQ-009 | The standalone application host keeps failing fast at startup on any setup issue, as today. | BEH-006 | Should | No setup page there; out of scope | N/A | DEC-002 |
-| REQ-010 | Before the merge, Ryan is shown the final English and Chinese texts and screenshots (the notice, and his Reddit-checkbox case of AC-021) in his conversation; his answer is recorded. | — | Must | Comments 2, 3, 5 | N/A | Comments 2, 3 |
+| REQ-010 | (SR-006: Ryan waived his own check) The final English and Chinese texts are exactly those of § UI texts; the screenshots (the notice EN and zh-CN, a stale choice, his checkbox case of AC-021) are kept in the ticket's evidence. No pre-merge check by Ryan. | — | Must | Comments 2, 3, 5; Ryan 2026-12-06 | N/A | DEC-016 |
 | REQ-011 | Module docs that state the not-ready quarantine are synced. | — | Must | Done-when | N/A | Task |
 | REQ-015 | The page stays correct for every kind of slot: agent or team, one slot or several, required or optional, a saved choice that no longer works (its fix reachable on the page). | BEH-003, BEH-010 | Must | Ryan, comment 4 (4) | N/A | Comment 4 |
 | REQ-022 | (SR-005) A saved or chosen agent or team that cannot be used shows plain words next to the agent line (TXT-CHOICE-UNAVAILABLE for a saved one, TXT-CHOICE-INVALID for a new choice the server refused), never the server's sentence; a team that cannot be used shows no "Loading current team members…" line; the reason under Enter for it is the same plain text. 732's "Use the app's agent" stays the way back. | BEH-010 | Must | No raw text; no stuck loading (found by code review of the earlier implementation, CR-001 and CR-003, and still present on 732's editors) | Code read on the new base (§ SR-005) | DEC-013 |
@@ -124,7 +124,7 @@ None.
 | AC-011 | REQ-009 | SCN-006 | Standalone host with a selected application whose slot is not runnable | Startup still throws `ApplicationSetupRequiredError` naming the issue | — | Server unit test (implemented) |
 | AC-012 | REQ-007 | SCN-003 | Studio language zh-CN | Every new text shows in Chinese (TXT-* zh-CN) | — | Localization parity test; screenshot |
 | AC-013 | REQ-008 | — | Existing suites | Existing application e2e (IC-01, IC-02, reload/repair), 732's web tests (shell, panel, full mode) and the other web tests pass, updated only where they asserted the removed quarantine or the raw issue box | — | Test runs |
-| AC-014 | REQ-010 | — | Before merge | Ryan's answer to the texts and screenshots recorded in the delivery records | No answer: no merge; tell the Project Task Manager | Delivery |
+| AC-014 | REQ-010 | — | Before merge | The shown texts match § UI texts (EN, zh-CN) and the screenshots are in the evidence; no internal ID, code or server sentence visible | — | Code review; API/E2E screenshots |
 | AC-015 | REQ-011 | — | Docs | `applications.md` and `application_orchestration.md` state the new rule | — | Docs sync report |
 | AC-021 | REQ-010, REQ-008 | SCN-008 | (SR-005, Ryan's case on 732's page) Lead Radar runnable, settings complete, a 1280×800 window scrolled so that its Settings section is in view; the user ticks one more site in its sites-to-search setting | Without scrolling: the Settings section's Save/Cancel row is visible right below the fields; after Save, Enter enables. Scrolled to the top: Enter is disabled with "Save or cancel your changes first." under it | If the row is not visible without scrolling at that size, this is a finding back to the Solution Designer (not fixed silently) | Browser screenshot for Ryan (REQ-010); no new code expected |
 | AC-023 | REQ-003, REQ-004 | SCN-003 | Brief Studio, Codex signed out, nothing changed | Enter disabled with TXT-ENTRY-NOT-RUNNABLE ("Can't run yet: Codex App Server isn't signed in.") under it; the notice at the top of Agents; after the user picks another runtime and model and presses the agent's Save, the result decides: runnable → notice gone, Enter enabled; not runnable → the notice and the reason show the new problem | — | Web component tests; screenshot |
@@ -171,7 +171,7 @@ autobyteus-732 (finalized on `origin/personal`, merge `a53309f6f6`) rebuilt the 
 - Linked runnable UI reference, separate design repository/root, UI/UX specification, and applicable support artifacts: N/A — not applicable to this ticket's addition
 - Product ticket record and folder (externally owned): N/A — not applicable
 - Design repository revision or commit: N/A — not applicable
-- UI/UX user-confirmation reference: Ryan's check of the final texts and screenshots before merge (REQ-010, AC-014)
+- UI/UX user-confirmation reference: Ryan saw the texts in this conversation on 2026-12-06 and waived a pre-merge check ("no i dont check myself … as long as its clean i dont check"); DEC-016
 - Approved visual-reference baseline: 732's approved page; the screenshots taken for REQ-010 become this ticket's reference
 - Normative visual and interaction details:
   - The notice sits inside the Agents section, right under its heading and above the first agent card; amber (a step to finish, not an error), like 732's other amber reason text. Title, the problem lines, one effect line, "Fix it in one of these ways:" and the fixes as a short list in REQ-005's order, then a secondary "Check again" button.
@@ -181,7 +181,7 @@ autobyteus-732 (finalized on `origin/personal`, merge `a53309f6f6`) rebuilt the 
   - Problem lines name runtimes with the app's runtime names, the application by its name, the agent by its slot name when the application has two or more (732 shows slot names only then).
 - Explicitly illustrative fixture content or permitted implementation variation: exact styling classes, icon, spacing; text keys' names.
 - Required screens, states, transitions, feedback: not runnable (notice), signing in (waiting text, Cancel), sign-in failed (Studio's text), checking again (button busy), check failed (TXT-CHECK-FAILED), runnable after save/check/sign-in (notice gone, Enter enabled); a stale or refused choice (TXT-CHOICE-*).
-- Product decisions that need the user: none before design; the texts and screenshots go to Ryan before merge (REQ-010).
+- Product decisions that need the user: none (DEC-016).
 
 ### UI texts (TXT-*)
 
@@ -247,7 +247,7 @@ autobyteus-732 (finalized on `origin/personal`, merge `a53309f6f6`) rebuilt the 
 
 | Artifact Path | Purpose | Related Requirement / AC IDs | Status | Approval Applicability / State |
 | --- | --- | --- | --- | --- |
-| This doc § UI texts | User-facing wording | REQ-003..REQ-007, REQ-022 | SR-005 | Approved within direction; Ryan checks before merge |
+| This doc § UI texts | User-facing wording | REQ-003..REQ-007, REQ-022 | SR-006 | Approved within direction; shown to Ryan 2026-12-06, no further check (DEC-016) |
 | `tickets/done/application-full-mode-exit-732/requirements-doc.md` (on `origin/personal`) | The page this ticket builds on | REQ-008, AC-021 | Final (finalized ticket) | Founder-approved, not changed here |
 | Task context files (API-24 log, screenshots, P-2 proposal) | Evidence | AC-001, AC-002, AC-009 | Final | Evidence |
 
@@ -271,6 +271,7 @@ autobyteus-732 (finalized on `origin/personal`, merge `a53309f6f6`) rebuilt the 
 | DEC-013 | (SR-005) Where the notice goes on 732's page, and "Show technical details" | 732 removed technical details and every developer notice from the page (founder) after Task comment 2 asked for them behind a toggle; 732 shows raw issue lines inside each agent card | (a) one notice at the top of Agents; (b) a plain box in each agent card; (c) above the Agents section | (a): the problem concerns the agents, so it sits where the fix is made; one notice groups identical problems of several members and agents (DEC-005), which per-card boxes cannot. No technical-details toggle: the founder's later decision for the same page wins over the earlier suggestion; the server sentences stay in the API for support | Solution Designer | Decided |
 | DEC-014 | (SR-005) How the user re-checks after fixing outside the page | 732 removed "Refresh setup" (only "Try again" after a load error) | Ask the user to reload the page / a "Check again" button in the notice / poll | "Check again" in the notice: only shown when there is something to check, one click, keeps the user's unsaved changes (a page reload would lose them); the sign-in button needs no click at all | Solution Designer | Decided |
 | DEC-015 | (SR-005) What of Task comments 4 and 5 is still this ticket's after autobyteus-732 | The user asked the designer to judge relevance on the latest base | 732's approved design (its DEC-012) answers comment 4 and the core of comment 5 differently and later | Keep the plain reasons (comment 5 (4)) and check Ryan's own test case on the new page (AC-021); retire the rest (§ Superseded By autobyteus-732). Re-doing them would contradict a founder-approved design that came after the comments | Solution Designer (the user delegated the judgment, 2026-12-06) | Decided |
+| DEC-016 | (SR-006) Does Ryan check the texts and screenshots before the merge? | Task comments 2 and 3 asked for it | Ryan, 2026-12-06, after reading the designed message in this conversation: "no i dont check myself. what is your message you designed? as long as its clean i dont check" | No pre-merge check; "clean" is verified by code review and API/E2E (AC-014: texts as in § UI texts, no ID, code or server sentence) | Ryan | Decided |
 
 ## Traceability
 
@@ -307,7 +308,7 @@ autobyteus-732 (finalized on `origin/personal`, merge `a53309f6f6`) rebuilt the 
 - Requirements and acceptance criteria are testable and traceable: `Yes`
 - Applicable scenarios are covered with validity and evidence: `Yes`
 - Product design and supplemental evidence is integrated consistently: `Yes` (732's approved page is the base; nothing here changes it beyond the notice and plain texts)
-- Applicable UI/UX approval and final visual-reference basis are recorded: `Yes` (Ryan's check before merge)
+- Applicable UI/UX approval and final visual-reference basis are recorded: `Yes` (DEC-016)
 - Material assumptions and decisions are visible, each decision with reasoning and recommendation: `Yes`
 - Content ready for approval: `Yes`
 - Remaining content blocker: None
