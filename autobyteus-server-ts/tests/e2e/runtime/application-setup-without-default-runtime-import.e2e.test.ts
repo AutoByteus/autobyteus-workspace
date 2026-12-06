@@ -1,6 +1,6 @@
 /**
  * An application imported or reloaded while the server runs and its bundled default runtime cannot run on this node stays
- * available, so its setup can be read and saved (autobyteus-55, AC-002, AC-010 rule: only definition errors quarantine).
+ * available, so its setup can be read and saved (autobyteus-55, AC-002, REQ-001 for a deleted saved team, AC-028; only definition errors quarantine).
  *
  * Real studio server over HTTP, started without the package, with Codex signed out before the import. The Brief Studio
  * sample application (its importable package, built by `pnpm -C autobyteus-server-ts test:integration:prepare`) is imported
@@ -20,7 +20,7 @@ import { appConfigProvider } from "../../../src/config/app-config-provider.js";
 import { startStudioE2eRuntimeServer } from "../helpers/studio-runtime-test-server.js";
 import { assertBriefStudioPackageBuilt, BRIEF_STUDIO_PACKAGE } from "../helpers/brief-studio-package.js";
 import { createGraphqlClient, fakeRuntimeState, installVendorSourceStub } from "../helpers/agent-runtimes-e2e-harness.js";
-import { createSetupChecks, type SetupRest } from "../helpers/application-setup-without-default-runtime-checks.js";
+import { CLAUDE, CLAUDE_MODEL, createSetupChecks, type SetupRest } from "../helpers/application-setup-without-default-runtime-checks.js";
 
 const fake = await vi.hoisted(async () => {
   const { prepareFakeRuntimes } = await import("../helpers/agent-runtimes-e2e-harness.js");
@@ -95,4 +95,40 @@ describe("Application imported and reloaded with a signed-out Codex default (rea
   it("SI-03 another runtime saves and runs, a reset returns to the default, and signing in needs no restart (AC-003, AC-007)", async () => {
     await checks().expectSetupServedWithoutDefaultRuntime();
   }, 120_000);
+
+  it("SI-04 a saved team of the user's own that is deleted later never quarantines: the setup is served, launches are refused, Reset works (REQ-001, AC-028)", async () => {
+    states.set("claude-account", "signedIn");
+    const lead = (await gql(`mutation($input: CreateAgentDefinitionInput!) { createAgentDefinition(input: $input) { id } }`,
+      { input: { name: "Own lead", description: "own", instructions: "own", category: "e2e", toolNames: [] } })).createAgentDefinition.id as string;
+    const teamId = (await gql(`mutation($input: CreateAgentTeamDefinitionInput!) { createAgentTeamDefinition(input: $input) { id } }`,
+      { input: { name: "Own drafting team", description: "own", instructions: "own", coordinatorMemberName: "lead",
+        nodes: [{ memberName: "lead", ref: lead, refScope: "SHARED" }] } })).createAgentTeamDefinition.id as string;
+    const route = `/applications/${encodeURIComponent(applicationId)}/execution-resource-configurations`;
+    const saved = await rest("PUT", `${route}/draftingTeam`, {
+      executionResourceRef: { source: "shared", kind: "AGENT_TEAM", definitionId: teamId },
+      launchOverride: { kind: "AGENT_TEAM", defaults: { runtimeKind: CLAUDE, llmModelIdentifier: CLAUDE_MODEL },
+        memberProfiles: [{ memberAddress: "/lead", displayName: "lead", agentDefinitionId: lead, runtimeKind: CLAUDE, llmModelIdentifier: CLAUDE_MODEL }] },
+    });
+    expect(saved.status, JSON.stringify(saved.body)).toBe(200);
+    expect(saved.body.readiness, JSON.stringify(saved.body.readiness)).toEqual({ status: "RUNNABLE", issues: [] });
+
+    expect((await gql(`mutation($id: String!) { deleteAgentTeamDefinition(id: $id) { success } }`, { id: teamId })).deleteAgentTeamDefinition.success).toBe(true);
+    const expectGoneChoiceServed = async (label: string) => {
+      const current = await rest("GET", route);
+      expect(current.status, `${label}: ${JSON.stringify(current.body).slice(0, 600)}`).toBe(200);
+      expect(current.body.readiness.status, label).toBe("HOST_REQUIREMENT_MISSING");
+      expect(current.body.readiness.issues.map((entry: any) => [entry.scope, entry.code]), label)
+        .toEqual([["HOST_OVERRIDE", "SAVED_RESOURCE_UNAVAILABLE"]]);
+    };
+    await expectGoneChoiceServed("after the deletion");
+    await gql(`mutation($packageId: String!) { reloadApplicationPackage(packageId: $packageId) { packageId } }`, { packageId });
+    await expectGoneChoiceServed("after a package reload");
+
+    const refused = await checks().launchDraft("Refused brief");
+    expect(refused?.result?.data?.launchDraftRun ?? null, JSON.stringify(refused)).toBeNull();
+
+    const reset = await rest("DELETE", `${route}/draftingTeam`);
+    expect(reset.status, JSON.stringify(reset.body)).toBe(200);
+    await checks().expectSignedOutCodexView("after the reset: the application's own team again");
+  }, 180_000);
 });

@@ -44,20 +44,22 @@ export const createSetupChecks = (input: Readonly<{
     return current;
   };
 
-  const putClaude = async (current: LaunchView) => {
+  /** The user's other choice for the application's own team: one runtime and model for the team and each member. */
+  const putChoice = async (current: LaunchView, runtimeKind: string, llmModelIdentifier: string) => {
     const leaves = current.slots[0]!.effectiveConfiguration.leaves;
     return input.rest("PUT", `${base}/execution-resource-configurations/${current.slots[0]!.slot.slotKey}`, {
       executionResourceRef: current.slots[0]!.slot.defaultExecutionResourceRef,
       launchOverride: {
         kind: "AGENT_TEAM",
-        defaults: { runtimeKind: CLAUDE, llmModelIdentifier: CLAUDE_MODEL },
+        defaults: { runtimeKind, llmModelIdentifier },
         memberProfiles: leaves.map((leaf) => ({
           memberAddress: leaf.memberAddress, displayName: leaf.displayName, agentDefinitionId: leaf.agentDefinitionId,
-          runtimeKind: CLAUDE, llmModelIdentifier: CLAUDE_MODEL,
+          runtimeKind, llmModelIdentifier,
         })),
       },
     });
   };
+  const putClaude = (current: LaunchView) => putChoice(current, CLAUDE, CLAUDE_MODEL);
 
   /** The application's setup works, the choices save, launches stay refused until a slot can run, no restart. */
   const expectSetupServedWithoutDefaultRuntime = async (): Promise<void> => {
@@ -93,5 +95,17 @@ export const createSetupChecks = (input: Readonly<{
     input.setAccount("codex", "signedOut");
   };
 
-  return { view, expectSignedOutCodexView, expectSetupServedWithoutDefaultRuntime };
+  /** A drafting run launched as Brief Studio's own UI launches it: a brief, then `launchDraftRun` on its backend. */
+  const launchDraft = async (title: string): Promise<any> => {
+    expect((await input.rest("POST", `${base}/backend/ensure-ready`)).status).toBe(200);
+    const { pagePath } = (await input.rest("GET", `${base}/page`)).body as { pagePath: string };
+    const appGraphql = (query: string, variables: Record<string, unknown>) => input.rest("POST", `${pagePath}/backend/graphql`,
+      { requestContext: { applicationId: input.applicationId }, request: { query, variables } });
+    const created = await appGraphql(`mutation($input: CreateBriefInput!) { createBrief(input: $input) { briefId } }`, { input: { title } });
+    expect(created.status, brief(created.body)).toBe(200);
+    return (await appGraphql(`mutation($input: LaunchDraftRunInput!) { launchDraftRun(input: $input) { runId status } }`,
+      { input: { briefId: created.body.result.data.createBrief.briefId } })).body;
+  };
+
+  return { view, putChoice, launchDraft, expectSignedOutCodexView, expectSetupServedWithoutDefaultRuntime };
 };
