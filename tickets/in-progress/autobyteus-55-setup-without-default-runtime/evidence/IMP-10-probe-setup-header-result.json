@@ -1,0 +1,101 @@
+{
+  "startedAt": "2026-12-04T16:12:33.877Z",
+  "result": "Pass",
+  "platform": "linux-arm64",
+  "node": "v22.23.5",
+  "browserExecutable": "/usr/bin/chromium",
+  "cases": {
+    "en": {
+      "settings-setup-page": [
+        "App setup",
+        "Before you start",
+        "Enter the settings this application needs. Saving never starts a run."
+      ],
+      "settings-entry-bar": "Ready. Entering doesn't start anything by itself.",
+      "settings-starting-canvas": "Starting application…",
+      "settings-configure-panel": [
+        "App setup",
+        "Before you start",
+        "Enter the settings this application needs. Saving never starts a run."
+      ],
+      "both-setup-page": [
+        "App setup",
+        "Before you start",
+        "Check how Configuration Probe's agents run and fill in its settings. Saving never starts anything."
+      ],
+      "both-entry-bar": "Ready. Entering doesn't start anything by itself.",
+      "both-starting-canvas": "Starting application…",
+      "both-configure-panel": [
+        "App setup",
+        "Before you start",
+        "Check how Configuration Probe's agents run and fill in its settings. Saving never starts anything."
+      ],
+      "slots-setup-page": [
+        "App setup",
+        "Before you start",
+        "Check how Configuration Probe's agents run. Saving never starts anything."
+      ],
+      "slots-entry-bar": "Ready. Entering doesn't start anything by itself.",
+      "slots-starting-canvas": "Starting application…",
+      "slots-configure-panel": [
+        "App setup",
+        "Before you start",
+        "Check how Configuration Probe's agents run. Saving never starts anything."
+      ],
+      "both-while-loading": [
+        "App setup",
+        null,
+        null
+      ],
+      "both-while-loading-bar": "Loading the setup…",
+      "pageErrors": []
+    },
+    "zh-CN": {
+      "settings-setup-page": [
+        "应用准备",
+        "开始之前",
+        "填写此应用所需的设置。保存不会启动运行。"
+      ],
+      "settings-entry-bar": "已就绪。进入本身不会启动任何任务。",
+      "settings-starting-canvas": "正在启动应用程序…",
+      "settings-configure-panel": [
+        "应用准备",
+        "开始之前",
+        "填写此应用所需的设置。保存不会启动运行。"
+      ],
+      "both-setup-page": [
+        "应用准备",
+        "开始之前",
+        "确认 Configuration Probe 的智能体如何运行，并填写它的设置。保存不会启动任何任务。"
+      ],
+      "both-entry-bar": "已就绪。进入本身不会启动任何任务。",
+      "both-starting-canvas": "正在启动应用程序…",
+      "both-configure-panel": [
+        "应用准备",
+        "开始之前",
+        "确认 Configuration Probe 的智能体如何运行，并填写它的设置。保存不会启动任何任务。"
+      ],
+      "slots-setup-page": [
+        "应用准备",
+        "开始之前",
+        "确认 Configuration Probe 的智能体如何运行。保存不会启动任何任务。"
+      ],
+      "slots-entry-bar": "已就绪。进入本身不会启动任何任务。",
+      "slots-starting-canvas": "正在启动应用程序…",
+      "slots-configure-panel": [
+        "应用准备",
+        "开始之前",
+        "确认 Configuration Probe 的智能体如何运行。保存不会启动任何任务。"
+      ],
+      "both-while-loading": [
+        "应用准备",
+        null,
+        null
+      ],
+      "both-while-loading-bar": "正在加载设置…",
+      "pageErrors": []
+    }
+  },
+  "error": null,
+  "finishedAt": "2026-12-04T16:13:12.317Z"
+}

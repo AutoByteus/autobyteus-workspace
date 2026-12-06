@@ -1,0 +1,146 @@
+{
+  "startedAt": "2026-12-04T16:14:05.662Z",
+  "result": "Pass",
+  "platform": "linux-arm64",
+  "node": "v22.23.5",
+  "browserExecutable": "/usr/bin/chromium",
+  "cases": {
+    "en": {
+      "notice": {
+        "title": "Brief Studio can't run yet",
+        "problems": [
+          "Brief Studio is set to use Codex App Server, which isn't signed in on this computer."
+        ],
+        "reason": "Brief Studio can't run yet: Codex App Server isn't signed in. Fix it in the setup above."
+      },
+      "enterPressed": "stayed on the setup page, notice in view",
+      "afterRefresh": {
+        "problemsFromTheNode": [
+          "Brief Studio is set to use a model that Codex App Server doesn't offer on this computer."
+        ],
+        "reason": "Brief Studio can't run yet: the model isn't offered. Fix it in the setup above."
+      },
+      "anotherChoice": {
+        "runtime": "autobyteus",
+        "modelPicked": "claude-fable-5",
+        "barBeforeModel": "You changed Runtime: save to continue. Discard changes Save Save and enter",
+        "unsavedReason": "You changed Runtime: save to continue.",
+        "barTimelineAfterRuntimeChange": [
+          {
+            "atMs": 0,
+            "state": {
+              "reason": "Brief Studio team: Models for AutoByteus are still loading.",
+              "enter": "Enter application",
+              "enterAriaDisabled": "true",
+              "saveDisabled": true
+            }
+          },
+          {
+            "atMs": 100,
+            "state": {
+              "reason": "You changed Runtime: save to continue.",
+              "enter": "Save and enter",
+              "enterAriaDisabled": null,
+              "saveDisabled": false
+            }
+          }
+        ],
+        "afterSave": "Brief Studio can't run yet: an API key is missing. Fix it in the setup above. Enter application",
+        "stored": {
+          "runtimeKind": "autobyteus",
+          "model": "claude-fable-5"
+        }
+      },
+      "leadRadarTicked": {
+        "reason": "You changed Sites to search: save to continue.",
+        "primary": "Save and enter"
+      },
+      "saveAndEnter": {
+        "storedSites": [
+          "reddit"
+        ]
+      },
+      "missingSetting": {
+        "reason": "Fill in Tavily API key to continue.",
+        "focusInField": true
+      },
+      "staleSavedChoice": {
+        "cardLine": "This choice isn't available right now.",
+        "nowLine": "Now: your saved choice, which isn't available",
+        "option": "Your saved choice (no longer available)",
+        "bar": "Brief Studio can't run yet: the saved choice no longer works. Fix it in the setup above. Enter application"
+      },
+      "pageErrors": []
+    },
+    "zh-CN": {
+      "notice": {
+        "title": "Brief Studio 暂时还不能运行",
+        "problems": [
+          "Brief Studio 设置为使用 Codex App Server，但这台电脑上的 Codex App Server 尚未登录。"
+        ],
+        "reason": "Brief Studio 暂时还不能运行：Codex App Server 尚未登录。请在上方的设置中解决。"
+      },
+      "enterPressed": "stayed on the setup page, notice in view",
+      "afterRefresh": {
+        "problemsFromTheNode": [
+          "Brief Studio 设置使用的模型，这台电脑上的 Codex App Server 并不提供。"
+        ],
+        "reason": "Brief Studio 暂时还不能运行：不提供该模型。请在上方的设置中解决。"
+      },
+      "anotherChoice": {
+        "runtime": "autobyteus",
+        "modelPicked": "claude-fable-5",
+        "barBeforeModel": "你修改了 运行时，保存后才能继续。 放弃更改 保存 保存并进入",
+        "unsavedReason": "你修改了 运行时，保存后才能继续。",
+        "barTimelineAfterRuntimeChange": [
+          {
+            "atMs": 0,
+            "state": {
+              "reason": "Brief Studio team：Models for AutoByteus are still loading.",
+              "enter": "进入应用程序",
+              "enterAriaDisabled": "true",
+              "saveDisabled": true
+            }
+          },
+          {
+            "atMs": 100,
+            "state": {
+              "reason": "你修改了 运行时，保存后才能继续。",
+              "enter": "保存并进入",
+              "enterAriaDisabled": null,
+              "saveDisabled": false
+            }
+          }
+        ],
+        "afterSave": "Brief Studio 暂时还不能运行：缺少 API 密钥。请在上方的设置中解决。 进入应用程序",
+        "stored": {
+          "runtimeKind": "autobyteus",
+          "model": "claude-fable-5"
+        }
+      },
+      "leadRadarTicked": {
+        "reason": "你修改了 Sites to search，保存后才能继续。",
+        "primary": "保存并进入"
+      },
+      "saveAndEnter": {
+        "storedSites": [
+          "reddit"
+        ]
+      },
+      "missingSetting": {
+        "reason": "请填写 Tavily API key 后继续。",
+        "focusInField": true
+      },
+      "staleSavedChoice": {
+        "cardLine": "此选项当前不可用。",
+        "nowLine": "当前：你保存的选择（不可用）",
+        "option": "你保存的选择（已不可用）",
+        "bar": "Brief Studio 暂时还不能运行：保存的选择已失效。请在上方的设置中解决。 进入应用程序"
+      },
+      "pageErrors": []
+    }
+  },
+  "error": null,
+  "nodeReadinessOfBriefStudioWithoutRewrite": "HOST_REQUIREMENT_MISSING",
+  "finishedAt": "2026-12-04T16:14:59.916Z"
+}
