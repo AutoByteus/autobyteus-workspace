@@ -5,6 +5,10 @@ export const ListWorkspaceRunHistory = gql`
     listWorkspaceRunHistory(limitPerAgent: $limitPerAgent) {
       workspaceRootPath
       workspaceName
+      application {
+        applicationId
+        name
+      }
       agentDefinitions {
         agentDefinitionId
         agentName
@@ -21,6 +25,10 @@ export const ListWorkspaceRunHistory = gql`
           shouldConnectStream
           statusSource
           hasCollaboration
+          application {
+            applicationId
+            name
+          }
         }
       }
       teamDefinitions {
@@ -40,6 +48,10 @@ export const ListWorkspaceRunHistory = gql`
           terminatedAt
           isActive
           rootTeam
+          application {
+            applicationId
+            name
+          }
           members {
             memberAddress
             displayName
@@ -60,6 +72,10 @@ export const GetWorkspaceRunHistory = gql`
     workspaceRunHistory(workspaceId: $workspaceId, limitPerAgent: $limitPerAgent) {
       workspaceRootPath
       workspaceName
+      application {
+        applicationId
+        name
+      }
       agentDefinitions {
         agentDefinitionId
         agentName
@@ -76,6 +92,10 @@ export const GetWorkspaceRunHistory = gql`
           shouldConnectStream
           statusSource
           hasCollaboration
+          application {
+            applicationId
+            name
+          }
         }
       }
       teamDefinitions {
@@ -95,6 +115,10 @@ export const GetWorkspaceRunHistory = gql`
           terminatedAt
           isActive
           rootTeam
+          application {
+            applicationId
+            name
+          }
           members {
             memberAddress
             displayName
@@ -174,6 +198,10 @@ export const GetTeamRunResumeConfig = gql`
       liveSequenceId
       baseChangeSequence
       lastMessageChangeSequence
+      application {
+        applicationId
+        name
+      }
     }
   }
 `;
@@ -225,6 +253,10 @@ export const GetAgentRunResumeConfig = gql`
       modelConfigEditability {
         editable
         reason
+      }
+      application {
+        applicationId
+        name
       }
     }
   }

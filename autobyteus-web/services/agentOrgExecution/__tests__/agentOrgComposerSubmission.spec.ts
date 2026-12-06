@@ -30,6 +30,7 @@ vi.mock('~/stores/delegatedRunsStore', async () => ({ useDelegatedRunsStore: (aw
 vi.mock('~/utils/apolloClient', () => ({ getApolloClient: () => ({ query: mocks.query, mutate: mocks.mutate }) }))
 vi.mock('~/stores/runHistoryStore', () => ({ useRunHistoryStore: () => ({
   applyAgentOrgActivity: mocks.activity, refreshAgentOrgHistoryItem: mocks.historyRefresh, applyRunNavigationEffect: mocks.navigation,
+  workspaceGroups: [],
 }) }))
 vi.mock('~/stores/voiceInputStore', () => ({ useVoiceInputStore: () => ({
   isAvailable: false, initialize: vi.fn(), cancelOperationForTarget: vi.fn().mockResolvedValue(undefined),

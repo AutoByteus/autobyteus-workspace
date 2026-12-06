@@ -14,6 +14,7 @@ const fixtureDirectory = path.dirname(fileURLToPath(import.meta.url));
 export const CONFIGURATION_PROBE_APPLICATION_ID = "configuration-probe";
 export const CONFIGURATION_PROBE_TOOL = "search_with_key";
 export const CONFIGURATION_PROBE_TEAM_SLOT = "probeTeam";
+export const CONFIGURATION_PROBE_AGENT_SLOT = "probeAgent";
 
 const BACKEND_WRAPPER = `import base from "./configuration-probe-backend.mjs";
 
@@ -54,12 +55,69 @@ export default {
       });
       return { bindingId: binding.bindingId, teamRunId: binding.runtime.teamRunId };
     },
+    // With \`agent: true\` only (autobyteus-732, SR-010): starts the package's single agent with the text as its first input.
+    launchProbeAgentRun: async (input, context) => {
+      const agent = await context.agentResources.requireRunnable("${CONFIGURATION_PROBE_AGENT_SLOT}");
+      const leaf = agent.leaves[0];
+      const binding = await context.agentExecution.startAgent({
+        launchRequestId: input.launchRequestId,
+        executionResourceRef: agent.executionResourceRef,
+        launch: {
+          kind: "AGENT",
+          workspaceRootPath: leaf.workspaceRootPath,
+          llmModelIdentifier: leaf.llmModelIdentifier,
+          autoExecuteTools: true,
+          runtimeKind: leaf.runtimeKind,
+          ...(leaf.llmConfig === null ? {} : { llmConfig: structuredClone(leaf.llmConfig) }),
+        },
+        initialInput: { text: input.text },
+      });
+      return { bindingId: binding.bindingId, agentRunId: binding.runtime.agentRunId };
+    },
+    // A later input to a run the probe started (autobyteus-732, SR-010): the run keeps its first input as its title.
+    sendProbeInput: async (input, context) => {
+      await context.agentExecution.sendInput({ address: { bindingId: input.bindingId, memberAddress: null }, input: { text: input.text } });
+      return { sent: true };
+    },
   },
 };
 `;
 
+// With `job: true` (autobyteus-732, API/E2E) the backend also runs a job: a counter that a timer advances from the moment the
+// worker loads, and a `jobStatus` query that reports it with the worker's process id. A test reads it to see whether the
+// same worker kept running (leave, Reload page) or a new one started (Stop, then Enter).
+const JOB_WRAPPER = `import base from "./probe-entry.mjs";
+
+const startedAt = new Date().toISOString();
+let ticks = 0;
+setInterval(() => { ticks += 1; }, 250);
+
+export default {
+  ...base,
+  queries: {
+    ...base.queries,
+    jobStatus: async () => ({ pid: process.pid, startedAt, ticks }),
+  },
+};
+`;
+
+// With `agent: true` (autobyteus-732, SR-010) the package also declares a single-agent slot with its own bundled agent,
+// which the `launchProbeAgentRun` query starts. No other fixture starts a single agent.
+const AGENT_SLOT = {
+  slotKey: CONFIGURATION_PROBE_AGENT_SLOT,
+  name: "Probe Agent",
+  description: "Single agent the probe application starts.",
+  allowedExecutionResourceKinds: ["AGENT"],
+  allowedExecutionResourceSources: ["bundle"],
+  required: false,
+  supportedLaunchConfig: {
+    AGENT: { runtimeKind: true, llmModelIdentifier: true, llmConfig: true, workspaceRootPath: true },
+  },
+  defaultExecutionResourceRef: { source: "bundle", kind: "AGENT", localId: "probe-solo" },
+};
+
 /**
- * @param {{ destination: string, applicationId?: string, fields?: unknown[], runtimeKind?: string, model?: string }} options
+ * @param {{ destination: string, applicationId?: string, fields?: unknown[], runtimeKind?: string, model?: string, job?: boolean, agent?: boolean }} options
  * @returns {{ packageRoot: string, applicationRoot: string, manifestPath: string }}
  */
 export const buildConfigurationProbePackage = (options) => {
@@ -89,7 +147,7 @@ export const buildConfigurationProbePackage = (options) => {
         },
       },
       defaultExecutionResourceRef: { source: "bundle", kind: "AGENT_TEAM", localId: "probe-team" },
-    }],
+    }, ...(options.agent ? [AGENT_SLOT] : [])],
     ...(options.fields ? { configurationFields: options.fields } : {}),
   };
   fs.mkdirSync(path.join(applicationRoot, "ui"), { recursive: true });
@@ -111,7 +169,12 @@ export const buildConfigurationProbePackage = (options) => {
   }, null, 2)}\n`);
   fs.copyFileSync(path.join(fixtureDirectory, "configuration-probe-backend.mjs"),
     path.join(applicationRoot, "backend", "dist", "configuration-probe-backend.mjs"));
-  fs.writeFileSync(path.join(applicationRoot, "backend", "dist", "entry.mjs"), BACKEND_WRAPPER);
+  if (options.job) {
+    fs.writeFileSync(path.join(applicationRoot, "backend", "dist", "probe-entry.mjs"), BACKEND_WRAPPER);
+    fs.writeFileSync(path.join(applicationRoot, "backend", "dist", "entry.mjs"), JOB_WRAPPER);
+  } else {
+    fs.writeFileSync(path.join(applicationRoot, "backend", "dist", "entry.mjs"), BACKEND_WRAPPER);
+  }
 
   const teamRoot = path.join(applicationRoot, "agent-teams", "probe-team");
   const agentRoot = path.join(teamRoot, "agents", "probe");
@@ -136,5 +199,16 @@ export const buildConfigurationProbePackage = (options) => {
     skillNames: [],
     defaultLaunchConfig: defaults,
   }, null, 2)}\n`);
+  if (options.agent) {
+    const soloRoot = path.join(applicationRoot, "agents", "probe-solo");
+    fs.mkdirSync(soloRoot, { recursive: true });
+    fs.writeFileSync(path.join(soloRoot, "agent.md"),
+      "---\nname: Probe Solo\ndescription: Answers what it is asked.\ncategory: Testing\nrole: Probe\n---\nYou answer what you are asked.\n");
+    fs.writeFileSync(path.join(soloRoot, "agent-config.json"), `${JSON.stringify({
+      toolNames: [],
+      skillNames: [],
+      defaultLaunchConfig: defaults,
+    }, null, 2)}\n`);
+  }
   return { packageRoot, applicationRoot, manifestPath: path.join(applicationRoot, "application.json") };
 };

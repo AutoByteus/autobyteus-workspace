@@ -11,7 +11,7 @@ export class StandaloneApplicationBootstrapService {
 
   async getBootstrap(): Promise<StandaloneApplicationBootstrapPayload> {
     await this.dependencies.lifecycle.awaitReady();
-    await this.dependencies.gateway.ensureApplicationReady(
+    await this.dependencies.gateway.enterApplication(
       this.dependencies.selection.applicationId,
     );
     const application = this.dependencies.selection.bundle;

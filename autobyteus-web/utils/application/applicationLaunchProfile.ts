@@ -1,4 +1,3 @@
-import { useLocalization } from '~/composables/useLocalization'
 import type {
   ApplicationAgentLaunchOverride,
   ApplicationLaunchOverride,
@@ -364,7 +363,7 @@ export const hasUnsavedDraftChanges = (
   return JSON.stringify(normalizeDraft(draft)) !== JSON.stringify(normalizeDraft(buildDraftFromView(view)))
 }
 
-export const describeResourceSummary = (
+const describeResourceSummary = (
   resource: ApplicationExecutionResourceSummary,
   t: ApplicationLaunchSetupTranslate,
 ): string => {
@@ -389,36 +388,4 @@ export const describeResourceRef = (
 
   const identifier = executionResourceRef.source === 'bundle' ? executionResourceRef.localId : executionResourceRef.definitionId
   return `${executionResourceRef.kind} · ${executionResourceRef.source} · ${identifier}`
-}
-
-export const describeCurrentSelection = (
-  view: ApplicationLaunchSlotView,
-  availableResources: ApplicationExecutionResourceSummary[],
-  t: ApplicationLaunchSetupTranslate,
-): string => {
-  const candidateConfiguration = view.savedOverride
-    ?? view.selectedResourceBaseline
-    ?? view.packageBaseline
-    ?? null
-  if (candidateConfiguration?.executionResourceRef) {
-    return describeResourceRef(candidateConfiguration.executionResourceRef, availableResources, t)
-  }
-  if (view.slot.defaultExecutionResourceRef) {
-    return t('applications.components.applications.ApplicationLaunchSetupPanel.usingManifestDefault', {
-      resource: describeResourceRef(view.slot.defaultExecutionResourceRef, availableResources, t),
-    })
-  }
-  return t('applications.components.applications.ApplicationLaunchSetupPanel.notConfigured')
-}
-
-export const formatUpdatedAt = (
-  updatedAt: string | null,
-  t: ApplicationLaunchSetupTranslate,
-): string => {
-  if (!updatedAt) {
-    return t('applications.components.applications.ApplicationLaunchSetupPanel.notSavedYet')
-  }
-  return t('applications.components.applications.ApplicationLaunchSetupPanel.lastUpdated', {
-    value: new Date(updatedAt).toLocaleString(useLocalization().resolvedLocale.value),
-  })
 }

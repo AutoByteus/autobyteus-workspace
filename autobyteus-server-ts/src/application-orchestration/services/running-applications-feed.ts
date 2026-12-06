@@ -1,0 +1,94 @@
+import type { ApplicationEngineStatus } from "@autobyteus/application-sdk-contracts";
+import type { ApplicationEngineController } from "../../application-engine/services/application-engine-controller.js";
+import type { ApplicationStopMarks } from "../stores/application-stop-marks-store.js";
+import type { ApplicationRunObserverService } from "./application-run-observer-service.js";
+
+export type RunningApplicationState = "STARTING" | "RUNNING" | "STOPPING";
+
+/** One running application of the node (record F, autobyteus-732). */
+export type RunningApplication = Readonly<{
+  applicationId: string;
+  state: RunningApplicationState;
+  /** The number of the app's bindings whose run is working (the same fact as Agent activity's WORKING). */
+  workingAgentCount: number;
+}>;
+
+/** `/ws/applications/running`, server → client, on connect and on every change. */
+export type RunningApplicationsMessage = Readonly<{
+  type: "RUNNING_APPLICATIONS";
+  payload: Readonly<{
+    applications: readonly RunningApplication[];
+    /** The apps the user stopped (record C): a window closes a kept page only for an app in this list. */
+    stoppedApplicationIds: readonly string[];
+  }>;
+}>;
+
+const STATE_OF: Readonly<Partial<Record<ApplicationEngineStatus["state"], RunningApplicationState>>> = Object.freeze({
+  preparing_storage: "STARTING",
+  starting_worker: "STARTING",
+  ready: "RUNNING",
+  stopping: "STOPPING",
+});
+
+/**
+ * The node's running applications (DS-005): engine states (`stopped` and `failed` are not listed), each app's working
+ * bindings and the user's stop marks, pushed whole to every connection when any of them changes. While application
+ * storage is held (the folder migration not terminal), no app runs: the list is empty, the stop marks still go.
+ */
+export class RunningApplicationsFeed {
+  private readonly listeners = new Set<(message: RunningApplicationsMessage) => void>();
+  private lastSent: string | null = null;
+
+  constructor(private readonly dependencies: Readonly<{
+    controller: Pick<ApplicationEngineController, "listStatuses" | "onStatusChanged">;
+    observer: Pick<ApplicationRunObserverService, "countWorkingBindings" | "onWorkingChanged">;
+    stopMarks: Pick<ApplicationStopMarks, "list">;
+    isStorageReady: () => boolean;
+  }>) {
+    // For the process's life: the controller drops its listeners when the platform stops.
+    dependencies.controller.onStatusChanged(() => this.publishIfChanged());
+    dependencies.observer.onWorkingChanged(() => this.publishIfChanged());
+  }
+
+  current(): RunningApplicationsMessage {
+    const applications = this.dependencies.isStorageReady()
+      ? this.dependencies.controller.listStatuses().flatMap((status): RunningApplication[] => {
+        const state = STATE_OF[status.state];
+        return state ? [Object.freeze({
+          applicationId: status.applicationId,
+          state,
+          workingAgentCount: this.dependencies.observer.countWorkingBindings(status.applicationId),
+        })] : [];
+      }).sort((left, right) => left.applicationId.localeCompare(right.applicationId))
+      : [];
+    return Object.freeze({
+      type: "RUNNING_APPLICATIONS",
+      payload: Object.freeze({ applications, stoppedApplicationIds: this.dependencies.stopMarks.list() }),
+    });
+  }
+
+  /** Sends the current message at once, then every changed one, until the returned function is called. */
+  subscribe(listener: (message: RunningApplicationsMessage) => void): () => void {
+    this.listeners.add(listener);
+    listener(this.current());
+    return () => { this.listeners.delete(listener); };
+  }
+
+  private publishIfChanged(): void {
+    if (this.listeners.size === 0) {
+      this.lastSent = null;
+      return;
+    }
+    const message = this.current();
+    const serialized = JSON.stringify(message);
+    if (serialized === this.lastSent) return;
+    this.lastSent = serialized;
+    for (const listener of [...this.listeners]) {
+      try {
+        listener(message);
+      } catch {
+        // A failed connection does not stop the others.
+      }
+    }
+  }
+}

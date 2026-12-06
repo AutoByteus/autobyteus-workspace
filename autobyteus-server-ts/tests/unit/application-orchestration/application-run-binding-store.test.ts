@@ -3,8 +3,8 @@ import os from "node:os";
 import path from "node:path";
 import { DatabaseSync } from "node:sqlite";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
-import { ApplicationStorageLifecycleService } from "../../../src/application-storage/services/application-storage-lifecycle-service.js";
-import { ApplicationPlatformStateStore } from "../../../src/application-storage/stores/application-platform-state-store.js";
+import type { ApplicationPlatformStateStore } from "../../../src/application-storage/stores/application-platform-state-store.js";
+import { createTestApplicationStorage } from "../../helpers/application-storage-composition.js";
 import {
   APPLICATION_AGENT_TEAM_MEMBER_STORAGE_RUNTIME_KIND,
   ApplicationRunBindingStore,
@@ -46,20 +46,17 @@ describe("ApplicationRunBindingStore current-schema projection", () => {
 
   beforeEach(async () => {
     tempRoot = await fs.mkdtemp(path.join(os.tmpdir(), "application-binding-codec-"));
-    const storageLifecycleService = new ApplicationStorageLifecycleService({
+    const storage = createTestApplicationStorage({
       appConfig: { getAppDataDir: () => tempRoot },
       applicationBundleService: {
         getApplicationById: async (applicationId: string) => (
-          applicationId === APPLICATION_ID ? { id: applicationId } : null
+          applicationId === APPLICATION_ID ? { id: applicationId, localApplicationId: "binding-codec" } : null
         ),
       } as never,
     });
-    platformStateStore = new ApplicationPlatformStateStore({
-      appConfig: { getAppDataDir: () => tempRoot },
-      storageLifecycleService,
-    });
+    platformStateStore = storage.platformStateStore;
     store = new ApplicationRunBindingStore({ platformStateStore });
-    databasePath = storageLifecycleService.getStorageLayout(APPLICATION_ID).platformDatabasePath;
+    databasePath = storage.layoutOf(APPLICATION_ID).platformDatabasePath;
   });
 
   afterEach(async () => {
@@ -139,5 +136,45 @@ describe("ApplicationRunBindingStore current-schema projection", () => {
 
     await expect(store.getBinding(APPLICATION_ID, "binding-1"))
       .rejects.toThrow("agentRunId must be a non-empty string");
+  });
+
+  it("reads record D as DONE from a table made before the column, and adds the column when it writes D", async () => {
+    await store.persistBinding(buildTeamBinding());
+    const db = new DatabaseSync(databasePath);
+    try {
+      db.exec(`ALTER TABLE __autobyteus_run_bindings DROP COLUMN ended_as`);
+    } finally {
+      db.close();
+    }
+    const beforeRead = await fs.readFile(databasePath);
+
+    await expect(store.listBindingActivity(APPLICATION_ID)).resolves.toEqual([
+      { binding: buildTeamBinding(), endedAs: "DONE" },
+    ]);
+    expect(await fs.readFile(databasePath)).toEqual(beforeRead);
+
+    const terminated = { ...buildTeamBinding(), status: "TERMINATED" as const, terminatedAt: "2026-08-26T09:00:00.000Z" };
+    await store.persistBinding(terminated, { endedAs: "STOPPED" });
+    await expect(store.listBindingActivity(APPLICATION_ID)).resolves.toEqual([
+      { binding: terminated, endedAs: "STOPPED" },
+    ]);
+
+    // A later write without D keeps it: only an ending writes record D.
+    await store.persistBinding({ ...terminated, updatedAt: "2026-08-26T09:30:00.000Z" });
+    expect((await store.listBindingActivity(APPLICATION_ID))[0]?.endedAs).toBe("STOPPED");
+  });
+
+  it("keeps record D to DONE, STOPPED or FAILED", async () => {
+    await store.persistBinding(buildTeamBinding());
+    const terminated = { ...buildTeamBinding(), status: "TERMINATED" as const, terminatedAt: "2026-08-26T09:00:00.000Z" };
+    await store.persistBinding(terminated, { endedAs: "FAILED" });
+    expect((await store.listBindingActivity(APPLICATION_ID))[0]?.endedAs).toBe("FAILED");
+
+    const db = new DatabaseSync(databasePath);
+    try {
+      expect(() => db.prepare(`UPDATE __autobyteus_run_bindings SET ended_as = 'WORKING'`).run()).toThrow(/CHECK/);
+    } finally {
+      db.close();
+    }
   });
 });

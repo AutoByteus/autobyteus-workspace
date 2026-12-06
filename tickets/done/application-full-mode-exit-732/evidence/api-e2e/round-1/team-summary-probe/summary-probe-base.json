@@ -1,0 +1,16 @@
+{
+  "label": "base",
+  "steps": {
+    "enter": "ready",
+    "launched": {
+      "status": 200,
+      "teamRunId": "probe_team_1e86cd6b6e75443bbf731c4dff6ca67f"
+    },
+    "summaryAfter8s": "",
+    "activity": [
+      "Cannot query field \"applicationAgentActivity\" on type \"Query\". Did you mean \"applicationsCapability\"?"
+    ],
+    "summaryAfterRestart": "",
+    "indexRowSummary": "\"teamRunId\":\"probe_team_1e86cd6b6e75443bbf731c4dff6ca67f\",\"teamDefinitionId\":\"bundle-team__6170706c69636174696f6e2d6c6f63616c3a25324670726976617465253246766172253246666f6c6465727325324637772532463972345f73315f7334327a3366376331333662706a66307230303030676e2532465425324673756d6d6172792d70726f62652d4a4f304539752532467061636b616765__636f6e66696775726174696f6e2d70726f6265__70726f62652d7465616d\",\"teamDefinitionName\":\"Probe Team\",\"workspaceRootPath\":\"/private/tmp/api732/base/autobyteus-server-ts/tests/.tmp/summary-probe-base-1796516876158/applications/bundle-app__configuration-probe__76333ede4cb9a44b77999057ade28604f6a40a8293683eb660e44c0d6cc4376d/runtime\",\"summary\":\"\",\"createdAt\":\"2026-12-06T00:27:59.307Z\",\"archivedAt\":null,\"terminatedAt\":null"
+  }
+}

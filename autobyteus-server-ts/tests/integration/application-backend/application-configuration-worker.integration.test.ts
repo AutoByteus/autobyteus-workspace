@@ -31,12 +31,12 @@ import { ApplicationDatabaseLocation } from "../../../src/config/application-dat
 import { SecretVaultBootstrap } from "../../../src/secret-management/bootstrap/secret-vault-bootstrap.js";
 import { SecretVaultRepository } from "../../../src/secret-management/persistence/secret-vault-repository.js";
 import { SecretManagementService } from "../../../src/secret-management/services/secret-management-service.js";
-import { ApplicationStorageLifecycleService } from "../../../src/application-storage/services/application-storage-lifecycle-service.js";
-import { ApplicationPlatformStateStore } from "../../../src/application-storage/stores/application-platform-state-store.js";
+import type { ApplicationStorageLifecycleService } from "../../../src/application-storage/services/application-storage-lifecycle-service.js";
 import { ApplicationConfigurationSecrets } from "../../../src/application-platform/configuration/application-configuration-secrets.js";
 import { ApplicationConfigurationService } from "../../../src/application-platform/configuration/application-configuration-service.js";
 import { ApplicationConfigurationValueStore } from "../../../src/application-platform/configuration/application-configuration-value-store.js";
 import { createApplicationEngineTestRuntime } from "./application-engine-test-runtime.js";
+import { createTestApplicationStorage, type TestApplicationStorage } from "../../helpers/application-storage-composition.js";
 
 const VAULT_TABLES = `
   CREATE TABLE secret_entries (secret_id TEXT NOT NULL PRIMARY KEY, nonce BLOB NOT NULL CHECK (length(nonce) = 12), ciphertext BLOB NOT NULL, authentication_tag BLOB NOT NULL CHECK (length(authentication_tag) = 16));
@@ -132,6 +132,7 @@ describe("application configuration through a real worker", () => {
   let service: ApplicationConfigurationService;
   let runtime: ReturnType<typeof createApplicationEngineTestRuntime> | null;
   let storageLifecycleService: ApplicationStorageLifecycleService;
+  let storage: TestApplicationStorage;
   let fakeService: http.Server;
   let fakeServiceAuthorization: string[];
   let fakeServiceUrl: string;
@@ -174,14 +175,15 @@ describe("application configuration through a real worker", () => {
       bundles.set(id, bundleOf(id, root));
     }
     const bundleService = { getApplicationById: vi.fn(async (id: string) => bundles.get(id) ?? null) };
-    storageLifecycleService = new ApplicationStorageLifecycleService({
+    storage = createTestApplicationStorage({
       appConfig: { getAppDataDir: () => tempRoot } as never,
       applicationBundleService: bundleService as never,
     });
+    storageLifecycleService = storage.storageLifecycleService;
     service = new ApplicationConfigurationService({
       bundleService: bundleService as never,
       store: new ApplicationConfigurationValueStore({
-        platformStateStore: new ApplicationPlatformStateStore({ appConfig: { getAppDataDir: () => tempRoot }, storageLifecycleService }),
+        platformStateStore: storage.platformStateStore,
       }),
       secrets: new ApplicationConfigurationSecrets(() => vault),
     });
@@ -273,7 +275,7 @@ describe("application configuration through a real worker", () => {
     ws.emit("close", 1000, "done");
 
     await runtime!.engineLauncher.stop(APP);
-    const layout = storageLifecycleService.getStorageLayout(APP);
+    const layout = storage.layoutOf(APP);
     const stdoutLog = await fs.readFile(layout.workerStdoutLogPath, "utf8");
     const stderrLog = await fs.readFile(layout.workerStderrLogPath, "utf8");
     expect(stdoutLog).toContain(MARK);

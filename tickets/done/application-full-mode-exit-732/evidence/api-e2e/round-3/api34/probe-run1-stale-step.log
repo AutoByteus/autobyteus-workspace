@@ -1,0 +1,8 @@
+page.waitForURL: Timeout 20000ms exceeded.
+=========================== logs ===========================
+waiting for navigation until "load"
+============================================================
+    at validateApplicationEnteredBoundary (/private/tmp/api732r3/wt/autobyteus-web/tests/e2e/workspace-responsive-probe.mjs:1205:16)
+    at async run (/private/tmp/api732r3/wt/autobyteus-web/tests/e2e/workspace-responsive-probe.mjs:1346:40) {
+  name: 'TimeoutError'
+}

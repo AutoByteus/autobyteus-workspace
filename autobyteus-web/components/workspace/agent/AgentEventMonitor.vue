@@ -38,7 +38,9 @@
         {{ filePreviewStatus }}
       </p>
     </div>
-    <div v-if="!readOnly" class="shrink-0">
+    <!-- autobyteus-732 (DEC-013): a run an application started is read-only here; the application gives it its work. -->
+    <ApplicationOwnedRunNotice v-if="!readOnly && owningApplication" class="m-3 shrink-0" :application="owningApplication" />
+    <div v-else-if="!readOnly" class="shrink-0">
       <slot name="composerContext" />
       <!-- A mentioned unit that could not be involved in this run (REQ-008); hidden otherwise. -->
       <CollaboratorAddFailureNotice />
@@ -59,6 +61,8 @@ import { isMobileRemoteAccessRuntime } from '~/utils/remoteAccess/mobileRuntime'
 import '~/assets/css/phone-conversation.css';
 import type { Conversation } from '~/types/conversation';
 import AgentUserInputForm from '~/components/agentInput/AgentUserInputForm.vue';
+import ApplicationOwnedRunNotice from '~/components/applications/ApplicationOwnedRunNotice.vue';
+import type { RunOwnerApplication } from '~/stores/runHistoryTypes';
 import CollaboratorAddFailureNotice from '~/components/agentInput/CollaboratorAddFailureNotice.vue';
 import MessageNotDeliveredNotice from '~/components/agentInput/MessageNotDeliveredNotice.vue';
 import type { SkillTaggingCapability } from '~/composables/agentInput/useSkillTagMenu';
@@ -88,6 +92,8 @@ const props = defineProps<{
   skillTagging?: SkillTaggingCapability | null;
   /** Composer placeholder when there are no skill tags (e.g. "Message code reviewer…"). */
   composerPlaceholder?: string | null;
+  /** The installed application that started this run: its notice replaces the box (autobyteus-732, G). */
+  owningApplication?: RunOwnerApplication | null;
 }>();
 
 const activityStore = useAgentActivityStore();

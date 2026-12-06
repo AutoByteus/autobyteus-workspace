@@ -327,7 +327,7 @@ export class GeneralProcessRunSupervisor {
         provisioningService,
         lifecycleService,
         standaloneRuns: standaloneRootManager,
-        peerRunOf,
+        peerRunOf, applicationRunOf: input.applicationHost?.applicationRunOf,
       });
       const teamRunHistoryCatalogService = new TeamRunHistoryCatalogService(memoryDir, {
         teamRunManager: agentTeamRunManager,
@@ -347,7 +347,7 @@ export class GeneralProcessRunSupervisor {
         teamRunIdentityAllocator: new TeamRunIdentityAllocator(),
         tokenUsageReadiness,
         definitionAdmissionService: input.definitionAdmissionService,
-        peerRunOf,
+        peerRunOf, applicationRunOf: input.applicationHost?.applicationRunOf,
       });
       const delegatedWorkGuard = new DelegatedWorkGuard({ tree: input.delegationIndex,
         statusOf: (child) => runOwnStatus({ agentRuns: agentRunService!, teamRuns: teamRunService! }, child), peerRunOf,
@@ -396,7 +396,7 @@ export class GeneralProcessRunSupervisor {
         workGuard: delegatedWorkGuard,
         episodicCatalog: input.episodicCatalog,
         catalogService: teamRunHistoryCatalogService,
-        teamRunManager: agentTeamRunManager,
+        teamRunManager: agentTeamRunManager, applicationRunVisibility: input.applicationHost?.runVisibility,
       });
       this.collaborationRootHistoryService = new CollaborationRootHistoryService({
         memoryDir,

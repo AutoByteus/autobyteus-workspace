@@ -4,7 +4,6 @@ import path from "node:path";
 import fastify, { type FastifyInstance } from "fastify";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { createApplicationBackendMountTransport } from "../../../../autobyteus-application-frontend-sdk/src/create-application-backend-mount-transport.ts";
-import { ApplicationStorageLifecycleService } from "../../../src/application-storage/services/application-storage-lifecycle-service.js";
 import { ApplicationBackendApiGatewayService } from "../../../src/application-backend-api-gateway/services/application-backend-api-gateway-service.js";
 import { SERVER_ROUTE_PARAM_MAX_LENGTH } from "../../../src/api/fastify-runtime-config.js";
 import type { ApplicationBundle } from "../../../src/application-bundles/domain/models.js";
@@ -31,6 +30,7 @@ vi.mock("../../../src/application-backend-api-gateway/services/application-backe
 
 import { registerApplicationPageRestRoutes } from "../../../src/api/rest/application-pages.js";
 import { ApplicationPageTokens } from "../../../src/application-platform/page-access/application-page-tokens.js";
+import { createTestApplicationStorage } from "../../helpers/application-storage-composition.js";
 
 const APPLICATION_ID = "route-echo-app";
 const pageTokens = new ApplicationPageTokens();
@@ -158,12 +158,13 @@ describe("Application backend mount route transport integration", () => {
         applicationId === APPLICATION_ID ? createBundle(applicationRootPath) : null),
     };
 
-    const storageLifecycleService = new ApplicationStorageLifecycleService({
+    const storage = createTestApplicationStorage({
       appConfig: {
         getAppDataDir: () => tempRoot,
       } as never,
       applicationBundleService: bundleService as never,
     });
+    const storageLifecycleService = storage.storageLifecycleService;
 
     engineRuntime = createApplicationEngineTestRuntime({
       applicationBundleService: bundleService as never,

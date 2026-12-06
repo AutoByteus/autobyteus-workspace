@@ -56,6 +56,7 @@ const agentResumeConfig = (world: DemoWorld, run: DemoRun): GetAgentRunResumeCon
       runtimeReference: { __typename: 'RunRuntimeReferenceObject', runtimeKind: agent.launch.runtimeKind, sessionId: null, threadId: null, metadata: null },
     },
     modelConfigEditability: editability(world, run),
+    application: null,
   };
 };
 
@@ -109,6 +110,7 @@ export const runHandlers = {
       getTeamRunResumeConfig: {
         __typename: 'TeamRunResumeConfigPayload', teamRunId, displayName: null, isActive: isLive(world, run), executionTree: teamExecutionTree(run),
         liveSequenceId: null, baseChangeSequence: 0, lastMessageChangeSequence: null, modelConfigEditability: editability(world, run),
+        application: null,
       },
     };
   },

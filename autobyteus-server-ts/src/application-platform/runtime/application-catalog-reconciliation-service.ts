@@ -4,19 +4,19 @@ import type { ApplicationPlatformStateStore } from "../../application-storage/st
 
 export class ApplicationCatalogReconciliationService {
   constructor(private readonly dependencies: {
-    platformStateStore: Pick<ApplicationPlatformStateStore, "listKnownApplicationIds">;
+    platformStateStore: Pick<ApplicationPlatformStateStore, "listApplicationIdsWithPlatformState">;
     availabilityService: Pick<
       ApplicationAvailabilityService,
-      "reconcileCatalogSnapshotWithKnownApplications"
+      "reconcileCatalogSnapshotWithPlatformState"
     >;
   }) {}
 
   async reconcile(snapshot: ApplicationCatalogSnapshot): Promise<void> {
-    const persistedKnownApplicationIds = await this.dependencies
-      .platformStateStore.listKnownApplicationIds();
+    const applicationIdsWithPlatformState = await this.dependencies
+      .platformStateStore.listApplicationIdsWithPlatformState();
     this.dependencies.availabilityService
-      .reconcileCatalogSnapshotWithKnownApplications(snapshot, {
-        persistedKnownApplicationIds,
+      .reconcileCatalogSnapshotWithPlatformState(snapshot, {
+        applicationIdsWithPlatformState,
       });
   }
 }

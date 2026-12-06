@@ -4,8 +4,8 @@ import path from "node:path";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { ApplicationBundle } from "../../../src/application-bundles/domain/models.js";
 import { ApplicationAgentToolWorkerInvoker } from "../../../src/application-agent-tools/services/application-agent-tool-worker-invoker.js";
-import { ApplicationStorageLifecycleService } from "../../../src/application-storage/services/application-storage-lifecycle-service.js";
 import { createApplicationEngineTestRuntime } from "./application-engine-test-runtime.js";
+import { createTestApplicationStorage } from "../../helpers/application-storage-composition.js";
 
 const APPLICATION_ID = "built-in:applications__agent-tool-worker";
 const TOOL_NAME = "record_caller";
@@ -132,10 +132,11 @@ describe("application Agent Tool real child worker integration", () => {
     const bundleService = {
       getApplicationById: vi.fn(async (applicationId: string) => applicationId === APPLICATION_ID ? bundle : null),
     };
-    const storageLifecycleService = new ApplicationStorageLifecycleService({
+    const storage = createTestApplicationStorage({
       appConfig: { getAppDataDir: () => tempRoot } as never,
       applicationBundleService: bundleService as never,
     });
+    const storageLifecycleService = storage.storageLifecycleService;
     runtime = createApplicationEngineTestRuntime({
       applicationBundleService: bundleService as never,
       storageLifecycleService,
@@ -170,7 +171,7 @@ describe("application Agent Tool real child worker integration", () => {
       ready: true,
     });
 
-    const layout = storageLifecycleService.getStorageLayout(APPLICATION_ID);
+    const layout = storage.layoutOf(APPLICATION_ID);
     const { DatabaseSync } = await import("node:sqlite");
     const db = new DatabaseSync(layout.appDatabasePath);
     try {
@@ -191,10 +192,11 @@ describe("application Agent Tool real child worker integration", () => {
     const bundleService = {
       getApplicationById: vi.fn(async (applicationId: string) => applicationId === APPLICATION_ID ? bundle : null),
     };
-    const storageLifecycleService = new ApplicationStorageLifecycleService({
+    const storage = createTestApplicationStorage({
       appConfig: { getAppDataDir: () => tempRoot } as never,
       applicationBundleService: bundleService as never,
     });
+    const storageLifecycleService = storage.storageLifecycleService;
     runtime = createApplicationEngineTestRuntime({
       applicationBundleService: bundleService as never,
       storageLifecycleService,
@@ -223,10 +225,11 @@ describe("application Agent Tool real child worker integration", () => {
     const bundleService = {
       getApplicationById: vi.fn(async (applicationId: string) => applicationId === APPLICATION_ID ? bundle : null),
     };
-    const storageLifecycleService = new ApplicationStorageLifecycleService({
+    const storage = createTestApplicationStorage({
       appConfig: { getAppDataDir: () => tempRoot } as never,
       applicationBundleService: bundleService as never,
     });
+    const storageLifecycleService = storage.storageLifecycleService;
     runtime = createApplicationEngineTestRuntime({
       applicationBundleService: bundleService as never,
       storageLifecycleService,

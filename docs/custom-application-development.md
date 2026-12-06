@@ -159,7 +159,7 @@ The default command builds a disposable package, starts the real selected-applic
 autobyteus-app dev --host studio --studio-url http://127.0.0.1:8000
 ```
 
-Studio mode packs the configured output, imports or finds that exact local package through the public API of a running AutoByteus, and requests package reload after rebuild. It needs no installation on disk, only a running AutoByteus. Use Studio's explicit **Reload application** action to remount the current view.
+Studio mode packs the configured output, imports or finds that exact local package through the public API of a running AutoByteus, and requests package reload after rebuild. It needs no installation on disk, only a running AutoByteus. Use the entered application's **⋯** menu → **Reload page** in Studio to remount the current view.
 
 Both development modes use the same atomic package publication path. A watched
 rebuild never exposes a partially assembled package to either host.
@@ -456,6 +456,30 @@ prints one: the secret reaches the engine only over the devkit's private channel
 on its next read. It opens the database and vault a host of that data dir would open in the same environment
 (`APP_ENV`, which names the data dir's database, and `AUTOBYTEUS_TEST_VAULT`, else the data dir's `.env`); a read-only
 test vault refuses `set-secret`. See the devkit README for every option.
+
+## When the user leaves or stops your application
+
+Studio keeps an application running until the user stops it (autobyteus-732):
+
+- **Leaving does not stop it.** The user can open other AutoByteus screens while your application works. Your backend
+  and its jobs keep running, and your page stays alive in the window, hidden: its timers and live updates continue, and
+  entering again shows the same page with its typed text and scroll position. The page restarts only on **Reload page**
+  (your backend is not restarted by it), a window reload or a restart of AutoByteus. A restart of AutoByteus stops every
+  application backend; it starts again when the user enters the application or your application is started on demand.
+- **Stop is the user's explicit action.** It ends the agent and team runs your application started and its backend, and
+  closes its page. Until the user enters the application again, your application's own events and tool calls do not start
+  it again: its tools answer `APPLICATION_STOPPED`, and requests to its backend are refused with `409 APPLICATION_STOPPED`.
+  Everything the application saved is kept, and entering starts a fresh backend.
+- **Your agents' default folder is `workspace/`.** An application's folder is `applications/<name>/` in the node's data
+  folder, where `<name>` is your application's own id in lower case (`lead-radar`; `-2`, `-3` are added only when two
+  installed packages use the same id). Agent and team runs your application starts work by default in its `workspace/`
+  subfolder. Your database, logs and the engine's own files are in other subfolders, which the agents' default folder
+  does not include.
+- **Your runs are not in the user's run list.** The agent and team runs your application starts are listed under it as
+  *Agent activity* and open read-only (the user cannot type into them or delete them while it is installed). A Settings
+  switch, *Show application runs*, lists them in the run history too.
+
+Nothing here changes the manifest, the page contract or what your backend calls.
 
 ## Application page isolation
 

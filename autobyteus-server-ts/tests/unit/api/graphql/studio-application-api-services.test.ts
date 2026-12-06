@@ -9,6 +9,7 @@ import {
   getStudioApplicationBundleService,
   getStudioApplicationCapabilityService,
   getStudioApplicationListing,
+  getStudioApplicationAgentActivity,
   getStudioApplicationPackageCommands,
   getStudioApplicationPackageQueries,
   getStudioCollaborationRootHistoryService,
@@ -40,6 +41,7 @@ const buildServices = () => ({
   packageQueries: { subject: "package-queries" },
   packageCommands: { subject: "package-commands" },
   applicationListing: { subject: "application-listing" },
+  applicationAgentActivity: { subject: "application-agent-activity" },
 });
 
 afterEach(() => {
@@ -66,6 +68,7 @@ describe("Studio application API service registration", () => {
     expect(getStudioApplicationPackageQueries()).toBe(services.packageQueries);
     expect(getStudioApplicationPackageCommands()).toBe(services.packageCommands);
     expect(getStudioApplicationListing()).toBe(services.applicationListing);
+    expect(getStudioApplicationAgentActivity()).toBe(services.applicationAgentActivity);
 
     expect(() => configureStudioApplicationApiServices(buildServices() as never))
       .toThrow("already configured");
@@ -94,6 +97,7 @@ describe("Studio application API service registration", () => {
     "packageQueries",
     "packageCommands",
     "applicationListing",
+    "applicationAgentActivity",
   ] as const)("rejects a missing %s before publishing any service", (field) => {
     const services = buildServices();
     delete (services as Partial<typeof services>)[field];

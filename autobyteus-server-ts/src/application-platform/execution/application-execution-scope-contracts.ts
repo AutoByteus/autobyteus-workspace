@@ -159,6 +159,20 @@ export interface ApplicationExecutionMemoryLookup {
   }): Promise<TeamMemberAgentMemoryLocation | null>;
 }
 
+/** An app run's run-history facts for Agent activity (autobyteus-732, record E). */
+export type ApplicationExecutionRunRow = Readonly<{
+  /** The agent's or team's name. */
+  name: string;
+  /** What it was asked: its history summary. */
+  request: string;
+  lastActivityAt: string;
+}>;
+
+export interface ApplicationExecutionRunRows {
+  agentRun(runId: string): Promise<ApplicationExecutionRunRow | null>;
+  teamRun(teamRunId: string): Promise<ApplicationExecutionRunRow | null>;
+}
+
 export interface ApplicationExecutionToolReadiness {
   readonly publishedArtifactPublisher: PublishedArtifactPublisher;
   assertReady(): void;

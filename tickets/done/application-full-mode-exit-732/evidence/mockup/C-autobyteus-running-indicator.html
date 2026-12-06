@@ -1,0 +1,50 @@
+<!doctype html><html><head><meta charset='utf-8'><style>
+*{box-sizing:border-box} body{margin:0;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif;color:#0f172a;background:#fff;width:1440px;height:900px;overflow:hidden}
+.bar{height:48px;display:flex;align-items:center;gap:12px;padding:0 14px;border-bottom:1px solid #e2e8f0;background:#f8fafc}
+.back{display:inline-flex;align-items:center;gap:6px;border:1px solid #cbd5e1;background:#fff;border-radius:8px;padding:6px 12px;font-size:14px;font-weight:600;color:#1e293b}
+.sep{width:1px;height:24px;background:#e2e8f0}
+.appicon{width:24px;height:24px;border-radius:6px;background:#5b5bd6;display:inline-flex;align-items:center;justify-content:center;color:#fff;font-size:13px}
+.name{font-weight:600;font-size:14px}
+.run{display:inline-flex;align-items:center;gap:6px;font-size:12px;color:#047857;background:#ecfdf5;border-radius:999px;padding:3px 9px;font-weight:600}
+.dot{width:7px;height:7px;border-radius:50%;background:#10b981;display:inline-block}
+.spacer{flex:1}
+.more{border:1px solid #cbd5e1;background:#fff;border-radius:8px;padding:5px 12px;font-size:14px}
+.menu{position:absolute;right:14px;top:52px;width:230px;background:#fff;border:1px solid #e2e8f0;border-radius:10px;box-shadow:0 10px 30px rgba(15,23,42,.15);padding:6px;font-size:14px}
+.menu div{padding:9px 10px;border-radius:6px} .menu .red{color:#b91c1c} .menu hr{border:0;border-top:1px solid #e2e8f0;margin:4px 0}
+.app{position:absolute;top:48px;left:0;right:0;bottom:0;background:#fff}
+.apphead{height:64px;display:flex;align-items:center;padding:0 32px;border-bottom:1px solid #e5e7eb;gap:10px}
+.apphead b{font-size:20px} .pill{margin-left:auto;background:#f1f5f9;border-radius:999px;padding:6px 12px;font-size:13px;color:#475569}
+.appbody{display:flex;gap:28px;padding:28px 160px}
+.col1{width:330px} .card{border:1px solid #e5e7eb;border-radius:12px;padding:14px 16px;margin-bottom:10px}
+.status{display:inline-block;background:#eef2ff;color:#3730a3;border-radius:999px;padding:3px 10px;font-size:12px}
+.col2{flex:1} .big{border:1px solid #e5e7eb;border-radius:12px;padding:22px}
+.left{position:absolute;top:0;bottom:0;left:0;width:300px;border-right:1px solid #e2e8f0;background:#fff;padding:10px 8px;font-size:14px}
+.nav{padding:8px 12px;border-radius:8px;color:#1e293b;display:flex;align-items:center;gap:10px}
+.nav.active{background:#e5e7eb}
+.sub{margin-left:30px;padding:6px 10px;border-radius:8px;display:flex;align-items:center;gap:8px;font-size:13px;background:#ecfdf5;color:#065f46;font-weight:600}
+.sub small{margin-left:auto;font-weight:500;color:#047857}
+.main{position:absolute;left:300px;top:0;right:0;bottom:0;background:#f8fafc;padding:28px 36px}
+h1{font-size:28px;margin:0 0 6px} .muted{color:#64748b;font-size:14px}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:22px}
+.acard{background:#fff;border:1px solid #e2e8f0;border-radius:12px;padding:18px}
+.acard .row{display:flex;gap:12px;align-items:flex-start}
+.ico{width:48px;height:48px;border-radius:12px;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:700}
+.btns{display:flex;gap:8px;justify-content:flex-end;margin-top:16px;border-top:1px solid #f1f5f9;padding-top:12px}
+.btn{border:1px solid #cbd5e1;background:#fff;border-radius:8px;padding:7px 14px;font-size:14px;font-weight:600;color:#334155}
+.primary{background:#2563eb;border-color:#2563eb;color:#fff}
+.danger{color:#b91c1c;border-color:#fecaca;background:#fff}
+.note{position:absolute;bottom:14px;left:50%;transform:translateX(-50%);background:#fffbeb;border:1px solid #fcd34d;color:#78350f;border-radius:10px;padding:8px 14px;font-size:13px;max-width:1100px}
+label{display:block;font-size:13px;font-weight:600;color:#334155;margin:12px 0 4px}
+.sel{border:1px solid #cbd5e1;border-radius:8px;padding:8px 10px;font-size:14px;background:#fff;display:flex;justify-content:space-between}
+.section{background:#fff;border:1px solid #e2e8f0;border-radius:14px;padding:20px 24px;margin-top:16px}
+.section h2{font-size:17px;margin:0 0 4px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:0 20px}
+.modalbg{position:absolute;inset:0;background:rgba(15,23,42,.45);display:flex;align-items:center;justify-content:center}
+.modal{background:#fff;border-radius:14px;width:480px;padding:24px;box-shadow:0 20px 50px rgba(0,0,0,.25)}
+</style></head><body><div class="left"><div class="nav">💬 Chat</div><div class="nav">👤 Agents</div><div class="nav">👥 Agent Teams</div><div class="nav">🏢 Agent Orgs</div><div class="nav">📁 Projects</div>
+<div class="nav active">▦ Applications</div><div class="sub"><span class="dot"></span>Lead Radar<small>Running</small></div>
+<div class="nav">✦ Skills</div><div class="nav">🧠 Memory</div><div class="nav">🖧 Nodes</div><div class="nav">🔌 Integrations</div></div><div class="main"><h1>Applications</h1><div class="muted">Apps installed on this node.</div><div class="grid">
+<div class="acard"><div class="row"><div class="ico" style="background:#5b5bd6">◎</div><div><b style="font-size:17px">Lead Radar</b> <span class="run" style="margin-left:6px"><span class="dot"></span>Running</span><p class="muted" style="margin:6px 0 0">Finds people who need your product and drafts replies.</p></div></div>
+<div class="btns"><span class="btn danger">Stop</span><span class="btn primary">Enter</span></div></div>
+<div class="acard"><div class="row"><div class="ico" style="background:#0ea5e9">P</div><div><b style="font-size:17px">Proofline</b><p class="muted" style="margin:6px 0 0">Checks your drafts before you publish.</p></div></div>
+<div class="btns"><span class="btn">Open</span></div></div></div></div><div class='note'>MOCKUP (C) Back in AutoByteus: Lead Radar is marked Running under Applications (one click enters it again, as left) and on its card (Enter / Stop).</div></body></html>

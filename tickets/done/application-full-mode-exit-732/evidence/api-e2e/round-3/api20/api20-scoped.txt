@@ -1,0 +1,11 @@
+tests/e2e/applications/application-run-control.e2e.test.ts
+tests/e2e/applications/application-run-request.e2e.test.ts
+tests/e2e/applications/application-configuration.e2e.test.ts
+tests/e2e/applications/application-listing-lifecycle.e2e.test.ts
+tests/e2e/applications/application-listing.e2e.test.ts
+tests/e2e/applications/application-page-isolation.e2e.test.ts
+tests/e2e/applications/native-application-tool-search.e2e.test.ts
+tests/e2e/applications/standalone-application-configuration.e2e.test.ts
+tests/e2e/runtime/application-import-codex-launch.e2e.test.ts
+tests/e2e/runtime/application-reload-repair.e2e.test.ts
+tests/e2e/runtime/agent-runtimes-running-agents.e2e.test.ts

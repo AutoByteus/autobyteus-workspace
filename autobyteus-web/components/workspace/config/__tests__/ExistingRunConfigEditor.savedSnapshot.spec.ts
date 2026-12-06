@@ -50,7 +50,7 @@ vi.mock('~/services/runConfigEditing/existingRunModelConfigMutationClient', () =
 }))
 vi.mock('~/services/runConfigEditing/existingRunModelOptionsClient', () => ({ loadExistingRunModelOptions: async () => ({ '/': options() }) }))
 vi.mock('~/stores/agentSelectionStore', () => ({ useAgentSelectionStore: () => ({ subject: { kind: 'agent_run', runId: 'host' } }) }))
-vi.mock('~/stores/runHistoryStore', () => ({ useRunHistoryStore: () => ({ resumeConfigByRunId: {}, teamResumeConfigByTeamRunId: {},
+vi.mock('~/stores/runHistoryStore', () => ({ useRunHistoryStore: () => ({ workspaceGroups: [], resumeConfigByRunId: {}, teamResumeConfigByTeamRunId: {},
   refreshAgentResumeConfig: async () => mocks.ownRead() ?? ({ runId: 'host', isActive: mocks.active, modelConfigEditability: { editable: !mocks.active, reason: mocks.active ? 'RUN_ACTIVE' : null },
     metadataConfig: { agentDefinitionId: 'host', ...launch() } }),
 }) }))

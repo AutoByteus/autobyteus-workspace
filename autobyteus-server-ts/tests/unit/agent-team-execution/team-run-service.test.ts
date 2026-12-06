@@ -1,5 +1,6 @@
 import { createTeamRootExecutionIdentity } from "../../../src/agent-collaboration/execution/domain/root-execution-identity.js";
 import { describe, expect, it, vi } from "vitest";
+import { assertAgentTeamAddress } from "../../../src/agent-collaboration/domain/agent-team-address.js";
 import { RuntimeKind } from "../../../src/runtime-management/runtime-kind-enum.js";
 import { TeamRunService } from "../../../src/agent-team-execution/services/team-run-service.js";
 import { TeamBackendKind } from "../../../src/agent-team-execution/domain/team-backend-kind.js";
@@ -201,6 +202,7 @@ describe("TeamRunService current root lifecycle", () => {
         eventListener = listener;
         return vi.fn();
       }),
+      getLeafAgentStatusSnapshots: vi.fn(() => []),
     };
     const { service } = createSubject(activeRun);
     const observed: Array<{ phase: string; errorMessage?: string | null }> = [];
@@ -225,6 +227,42 @@ describe("TeamRunService current root lifecycle", () => {
       expect.objectContaining({ phase: "ATTACHED", runId: "team-1" }),
       expect.objectContaining({ phase: "FAILED", runId: "team-1", errorMessage: "terminal failure" }),
     ]);
+    unsubscribe?.();
+  });
+
+  it("tells WORKING while any leaf member works and WAITING when none does (autobyteus-732)", async () => {
+    let eventListener: ((event: TeamRunEvent) => void) | null = null;
+    const member = (agentRunId: string, memberAddress: string) => createTeamAgentExecutionBinding({
+      root: createTeamRootExecutionIdentity("team-1"), memberAddress: assertAgentTeamAddress(memberAddress), agentRunId,
+    });
+    const activeRun = {
+      teamRunId: "team-1",
+      subscribeToEvents: vi.fn((listener) => {
+        eventListener = listener;
+        return vi.fn();
+      }),
+      getLeafAgentStatusSnapshots: vi.fn(() => [
+        { execution: member("member-run-1", "/Coordinator"), details: { status: "running" } },
+        { execution: member("member-run-2", "/Reviewer"), details: { status: "idle" } },
+      ]),
+    };
+    const { service } = createSubject(activeRun);
+    const observed: string[] = [];
+    const unsubscribe = await service.observeTeamRunLifecycle("team-1", (event) => observed.push(event.phase));
+    expect(observed).toEqual(["ATTACHED", "WORKING"]);
+
+    const status = (agentRunId: string, memberAddress: string, value: string) => eventListener!({
+      eventSourceType: TeamRunEventSourceType.AGENT,
+      execution: member(agentRunId, memberAddress),
+      payload: { eventType: "AGENT_STATUS", occurredAt: 1795452909697, details: { status: value }, statusHint: null },
+    } as never);
+    status("member-run-2", "/Reviewer", "running");
+    status("member-run-1", "/Coordinator", "idle");
+    expect(observed).toEqual(["ATTACHED", "WORKING"]);
+    status("member-run-2", "/Reviewer", "idle");
+    status("member-run-1", "/Coordinator", "running");
+
+    expect(observed).toEqual(["ATTACHED", "WORKING", "WAITING", "WORKING"]);
     unsubscribe?.();
   });
 

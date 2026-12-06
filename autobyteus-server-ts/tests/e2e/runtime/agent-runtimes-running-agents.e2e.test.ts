@@ -212,11 +212,6 @@ describe("Agent Runtimes running-agent count and Application launch readiness (r
     // The team's coordinator starts with the launch (its Codex thread); the writer starts when it is first needed.
     await until(() => threadStarts() === before + 1, "the coordinator's Codex thread started");
     await until(async () => (await row(CODEX)).runningAgentCount === 1, "the Application agent is counted");
-    // The studio's own run manager does not hold it: only the application platform's count can see it.
-    const studioTerminate = (await gql(`mutation($id:String!){terminateAgentTeamRun(teamRunId:$id){success message}}`,
-      { id: launched.body.result.data.launchDraftRun.runId })).terminateAgentTeamRun;
-    expect(studioTerminate).toEqual({ success: false, message: "Agent team run not found." });
-
     const refused = await client.mutate("updateAgentRuntime", CODEX);
     expect(refused.errors?.[0]).toMatchObject({ message: "Update unavailable while 1 agent(s) are running.", extensions: { code: "AGENT_RUNTIME_AGENTS_RUNNING" } });
 
@@ -232,5 +227,11 @@ describe("Agent Runtimes running-agent count and Application launch readiness (r
 
     await terminateAgent(runId);
     await until(async () => (await row(CODEX)).runningAgentCount === 1, "only the Application agent is left");
+    // The studio's own run manager does not hold it; the studio's terminate hands an application's run to the app's
+    // host, which stops it (autobyteus-732, SR-007; before, this answered "Agent team run not found.").
+    const studioTerminate = (await gql(`mutation($id:String!){terminateAgentTeamRun(teamRunId:$id){success message}}`,
+      { id: launched.body.result.data.launchDraftRun.runId })).terminateAgentTeamRun;
+    expect(studioTerminate).toEqual({ success: true, message: "Agent team run terminated successfully." });
+    await until(async () => (await row(CODEX)).runningAgentCount === 0, "the Application agent stopped by its host");
   }, 120_000);
 });

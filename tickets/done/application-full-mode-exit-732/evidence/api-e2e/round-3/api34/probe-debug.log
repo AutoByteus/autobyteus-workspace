@@ -1,0 +1,10 @@
+DEBUG nav count 1 visible true html <button type="button" class="group relative rounded-md p-2 transition-colors hover:bg-gray-100 bg-gray-100 text-gray-900" data-nav-key="applications" title="Applications · Configuration Probe running" aria-label="Applications · Configuration Probe running"><svg xmlns="http://www.w3.org/2000/svg" xml
+DEBUG after click url http://127.0.0.1:56942/applications/bundle-app__6170706c69636174696f6e2d6c6f63616c3a25324670726976617465253246766172253246666f6c6465727325324637772532463972345f73315f7334327a3366376331333662706a66307230303030676e25324654253246726573706f6e736976652d3733322d307a687151572532467061636b616765__636f6e66696775726174696f6e2d70726f6265?view=app bar true
+page.waitForURL: Timeout 20000ms exceeded.
+=========================== logs ===========================
+waiting for navigation until "load"
+============================================================
+    at validateApplicationEnteredBoundary (/private/tmp/api732r3/wt/autobyteus-web/tests/e2e/workspace-responsive-probe.mjs:1208:16)
+    at async run (/private/tmp/api732r3/wt/autobyteus-web/tests/e2e/workspace-responsive-probe.mjs:1349:40) {
+  name: 'TimeoutError'
+}

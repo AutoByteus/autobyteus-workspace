@@ -1,3 +1,5 @@
+import type { ApplicationFolderStore } from "../../application-storage/stores/application-folder-store.js";
+import { ApplicationRunOwners } from "../../application-orchestration/services/application-run-owners.js";
 import type { AgentDefinitionService } from "../../agent-definition/services/agent-definition-service.js";
 import { getProcessProviderRelayAccess } from "../../credential-proxy/provider-relays/provider-relay-process-access.js";
 import type { AgentTeamDefinitionService } from "../../agent-team-definition/services/agent-team-definition-service.js";
@@ -21,6 +23,11 @@ import { ApplicationOrchestrationHostService } from "../../application-orchestra
 import { ApplicationOrchestrationRecoveryService } from "../../application-orchestration/services/application-orchestration-recovery-service.js";
 import { ApplicationOrchestrationStartupGate } from "../../application-orchestration/services/application-orchestration-startup-gate.js";
 import { ApplicationRunBindingLaunchService } from "../../application-orchestration/services/application-run-binding-launch-service.js";
+import { createApplicationRunOf } from "../../application-orchestration/services/application-owned-run-lookup.js";
+import { ApplicationAgentActivityService } from "../../application-orchestration/services/application-agent-activity-service.js";
+import { RunningApplicationsFeed } from "../../application-orchestration/services/running-applications-feed.js";
+import { isApplicationStorageReady } from "../../application-storage/application-storage-capability.js";
+import { ApplicationRunControlService } from "../../application-orchestration/services/application-run-control-service.js";
 import { ApplicationRunBindingLifecycleHub } from "../../application-orchestration/services/application-run-binding-lifecycle-hub.js";
 import { ApplicationRunBindingTerminalTransitionService } from "../../application-orchestration/services/application-run-binding-terminal-transition-service.js";
 import { ApplicationRunObserverService } from "../../application-orchestration/services/application-run-observer-service.js";
@@ -30,10 +37,9 @@ import type { ApplicationExecutionEventJournalStore } from "../../application-or
 import type { ApplicationLaunchOverrideStore } from "../../application-orchestration/stores/application-launch-override-store.js";
 import type { ApplicationRunBindingStore } from "../../application-orchestration/stores/application-run-binding-store.js";
 import type { ApplicationRunLookupStore } from "../../application-orchestration/stores/application-run-lookup-store.js";
+import type { ApplicationStopMarks } from "../../application-orchestration/stores/application-stop-marks-store.js";
 import type { ApplicationStorageLifecycleService } from "../../application-storage/services/application-storage-lifecycle-service.js";
 import type { ApplicationPlatformStateStore } from "../../application-storage/stores/application-platform-state-store.js";
-import { buildApplicationStorageLayout } from "../../application-storage/utils/application-storage-paths.js";
-import type { AppConfig } from "../../config/app-config.js";
 import type { LlmProviderService } from "../../llm-management/llm-providers/services/llm-provider-service.js";
 import type { ModelAvailabilityService } from "../../llm-management/services/model-availability-service.js";
 import type { ModelCatalogService } from "../../llm-management/services/model-catalog-service.js";
@@ -43,6 +49,7 @@ import type { SkillService } from "../../skills/services/skill-service.js";
 import type {
   ApplicationAgentExecution,
   ApplicationExecutionMemoryLookup,
+  ApplicationExecutionRunRows,
   ApplicationExecutionStreaming,
   ApplicationPublishedArtifactAccess,
   ApplicationTeamExecution,
@@ -60,7 +67,6 @@ import type { ApplicationAgentToolCatalog } from "../../application-agent-tools/
 import type { ApplicationAgentToolCallLifecycle } from "../../application-agent-tools/services/application-agent-tool-call-lifecycle.js";
 
 export type ApplicationOrchestrationAssemblyInput = Readonly<{
-  appConfig: AppConfig;
   bundleService: ApplicationBundleService;
   storageLifecycleService: ApplicationStorageLifecycleService;
   platformStateStore: ApplicationPlatformStateStore;
@@ -74,11 +80,14 @@ export type ApplicationOrchestrationAssemblyInput = Readonly<{
   bindingStore: ApplicationRunBindingStore;
   overrideStore: ApplicationLaunchOverrideStore;
   journalStore: ApplicationExecutionEventJournalStore;
+  stopMarks: ApplicationStopMarks;
+  folderStore: ApplicationFolderStore;
   agentExecution: ApplicationAgentExecution;
   teamExecution: ApplicationTeamExecution;
   streaming: ApplicationExecutionStreaming;
   artifacts: ApplicationPublishedArtifactAccess;
   memory: ApplicationExecutionMemoryLookup;
+  runRows: ApplicationExecutionRunRows;
   runtimeAvailabilityService: RuntimeAvailabilityService;
   modelCatalogService: ModelCatalogService;
   modelAvailabilityService: ModelAvailabilityService;
@@ -115,7 +124,6 @@ export const createApplicationOrchestrationServices = (
   const lifecycleHub = new ApplicationRunBindingLifecycleHub();
   const terminalTransitionService = new ApplicationRunBindingTerminalTransitionService({
     bindingStore: input.bindingStore,
-    lookupStore: input.runLookupStore,
     ingressService,
     lifecycleHub,
   });
@@ -159,8 +167,9 @@ export const createApplicationOrchestrationServices = (
     overrideStore: input.overrideStore,
     baselineBuilder,
     currentModelSelectionPolicy,
+    // New runs work in the app's `workspace/`; `runtime/` keeps the engine's and the app backend's files.
     resolveWorkspaceRootPath: (applicationId) =>
-      buildApplicationStorageLayout(input.appConfig, applicationId).runtimeDir,
+      input.storageLifecycleService.requireStorageLayout(applicationId).workspaceDir,
     hostCapabilityValidator: new ApplicationLaunchHostCapabilityValidator({
       runtimeAvailabilityService: input.runtimeAvailabilityService,
       modelCatalogService: input.modelCatalogService,
@@ -222,6 +231,7 @@ export const createApplicationOrchestrationServices = (
     agentStreamingService,
     applicationConfiguration: input.applicationConfiguration,
     controller: input.engineController,
+    stopMarks: input.stopMarks,
   });
   const eventDispatchService = new ApplicationExecutionEventDispatchService({
     applicationBundleService: input.bundleService,
@@ -231,6 +241,17 @@ export const createApplicationOrchestrationServices = (
     eventQueue: input.eventDispatchQueue,
     engineLauncher,
     engineController: input.engineController,
+    stopMarks: input.stopMarks,
+  });
+  const runControlService = new ApplicationRunControlService({
+    stopMarks: input.stopMarks,
+    applicationBundleService: input.bundleService,
+    toolCallLifecycle: input.applicationAgentToolCallLifecycle,
+    eventDispatch: eventDispatchService,
+    orchestrationHost: orchestrationHostService,
+    bindingStore: input.bindingStore,
+    launcher: engineLauncher,
+    controller: input.engineController,
   });
   const artifactDeliveryService = new ApplicationPublishedArtifactDeliveryService({
     queue: input.artifactDeliveryQueue,
@@ -254,6 +275,7 @@ export const createApplicationOrchestrationServices = (
     eventDispatchService,
     engineLauncher,
     applicationAgentToolCallLifecycle: input.applicationAgentToolCallLifecycle,
+    runControl: runControlService,
   });
   return Object.freeze({
     startupGate,
@@ -268,6 +290,28 @@ export const createApplicationOrchestrationServices = (
     agentStreamingService,
     agentCommunicationService,
     engineLauncher,
+    runControlService,
     reentryService,
+    agentActivityService: new ApplicationAgentActivityService({
+      bindingStore: input.bindingStore,
+      observer: runObserverService,
+      runRows: input.runRows,
+    }),
+    runningApplicationsFeed: new RunningApplicationsFeed({
+      controller: input.engineController,
+      observer: runObserverService,
+      stopMarks: input.stopMarks,
+      isStorageReady: isApplicationStorageReady,
+    }),
+    applicationRunOf: createApplicationRunOf({
+      lookupStore: input.runLookupStore,
+      bindingStore: input.bindingStore,
+      host: orchestrationHostService,
+    }),
+    runOwners: new ApplicationRunOwners({
+      lookupStore: input.runLookupStore,
+      folderStore: input.folderStore,
+      bundleService: input.bundleService,
+    }),
   });
 };

@@ -1,0 +1,2341 @@
+{
+  "startedAt": "2026-12-06T07:15:51.692Z",
+  "result": "Pass",
+  "node": "v22.23.1",
+  "servers": {
+    "beta": {
+      "port": 51429,
+      "nodeId": "srv_LEvQUDEsHHXuY4WEGtOKmtRXXvruO5Jv",
+      "statusFields": [
+        "nodeId",
+        "pairingAvailable",
+        "phoneAccessEnabled"
+      ]
+    },
+    "alpha": {
+      "port": 51428,
+      "nodeId": "srv_akreANV5H-AodhbUU8xLkURBFrWVTdps",
+      "statusFields": [
+        "nodeId",
+        "pairingAvailable",
+        "phoneAccessEnabled"
+      ]
+    }
+  },
+  "runs": {
+    "ptm": "project_task_manager_0aa175a65ad24ddd9467bee0edc3b4e7",
+    "writerRun": "release_notes_writer_92cd35105b214c6a989da520183316bb",
+    "squadRun": "docs_review_team_4932d4aa391843f4a379d2ba30c004db",
+    "reviewer": "release_notes_writer_0b4d1833fff94cfc8dc7012c6278c0b2",
+    "memberDelegated": "fact_checker_6080f6d58644489ab66ab6b619c81155",
+    "remoteAgentRun": "publisher_6c28792ccda347ffb871d7e5dad10c0b",
+    "remoteTeamRun": "studio_team_95d5308d72794e4c9ac9e7eddb42af47",
+    "plain": [
+      "fact_checker_91c0596e1b4e458c8931e0639aab78e2",
+      "fact_checker_f7a3cc53b5424fcb929a97e338a836db",
+      "fact_checker_e9a25a274bd84a89be19d48921729b15"
+    ],
+    "org": "delivery_org_d8a2523b99cb4294a7a0db8eb95c67f5",
+    "orgPlanner": "release_notes_writer_36d2971b8cd7434e8e8e94f6d561badf",
+    "reviewOrg": "review_org_e74813938f3a44d29069605f6b5f214e",
+    "reviewOrgCoordinator": {
+      "address": "/squad/reviewer",
+      "agentRunId": "release_notes_writer_d98d4b036722487795b7a26453f14e6e",
+      "teamRunId": null
+    },
+    "delivery": "delivery_team_6b8abb03eb8941f9948aca139ec3777e",
+    "deliveryLead": "fact_checker_10ff06a5d3a240b88e0f4eef2825beb9",
+    "deliveryMate": "release_notes_writer_22910a93445843a2b0884689bc61e1f3",
+    "leadDelegated": "changelog_helper_8d99ed5595a24b439b9675fca8f03a04",
+    "approver": "approver_588eb6bfb70445ddbd5f49e43d48aa9b",
+    "taskA": "launch-9b207e-1",
+    "taskB": "launch-9b207e-2"
+  },
+  "cases": {
+    "MSP-108": {
+      "result": "Pass",
+      "seconds": 22.5,
+      "summary": [
+        {
+          "name": "MSP-108-desktop-1440-panel-pnpm-workspace.yaml",
+          "failures": [],
+          "editorWidth": 444,
+          "rows": 18,
+          "lineRows": 7,
+          "gutter": {
+            "lineNumbers": 0,
+            "foldControls": 0,
+            "glyphMarginWidth": 0,
+            "marginWidth": 6
+          },
+          "firstCharOffset": 6,
+          "wrapped": 10,
+          "past": 0
+        },
+        {
+          "name": "MSP-108-desktop-1440-maximized-pnpm-workspace.yaml",
+          "failures": [],
+          "editorWidth": 1434,
+          "rows": 10,
+          "lineRows": 7,
+          "gutter": {
+            "lineNumbers": 0,
+            "foldControls": 0,
+            "glyphMarginWidth": 0,
+            "marginWidth": 6
+          },
+          "firstCharOffset": 6,
+          "wrapped": 2,
+          "past": 0
+        },
+        {
+          "name": "MSP-108-desktop-1440-panel-tsconfig.json",
+          "failures": [],
+          "editorWidth": 444,
+          "rows": 21,
+          "lineRows": 15,
+          "gutter": {
+            "lineNumbers": 0,
+            "foldControls": 0,
+            "glyphMarginWidth": 0,
+            "marginWidth": 6
+          },
+          "firstCharOffset": 6,
+          "wrapped": 6,
+          "past": 0
+        },
+        {
+          "name": "MSP-108-desktop-1440-maximized-tsconfig.json",
+          "failures": [],
+          "editorWidth": 1434,
+          "rows": 19,
+          "lineRows": 17,
+          "gutter": {
+            "lineNumbers": 0,
+            "foldControls": 0,
+            "glyphMarginWidth": 0,
+            "marginWidth": 6
+          },
+          "firstCharOffset": 6,
+          "wrapped": 1,
+          "past": 0
+        },
+        {
+          "name": "MSP-108-desktop-1440-panel-draft-v1.txt",
+          "failures": [],
+          "editorWidth": 444,
+          "rows": 16,
+          "lineRows": 4,
+          "gutter": {
+            "lineNumbers": 0,
+            "foldControls": 0,
+            "glyphMarginWidth": 0,
+            "marginWidth": 6
+          },
+          "firstCharOffset": 6,
+          "wrapped": 11,
+          "past": 0
+        },
+        {
+          "name": "MSP-108-desktop-1440-maximized-draft-v1.txt",
+          "failures": [],
+          "editorWidth": 1434,
+          "rows": 7,
+          "lineRows": 4,
+          "gutter": {
+            "lineNumbers": 0,
+            "foldControls": 0,
+            "glyphMarginWidth": 0,
+            "marginWidth": 6
+          },
+          "firstCharOffset": 6,
+          "wrapped": 2,
+          "past": 0
+        },
+        {
+          "name": "MSP-108-desktop-1440-maximized-draft-v1.txt-wrap-off",
+          "failures": [],
+          "editorWidth": 1434,
+          "rows": 5,
+          "lineRows": 4,
+          "gutter": {
+            "lineNumbers": 0,
+            "foldControls": 0,
+            "glyphMarginWidth": 0,
+            "marginWidth": 6
+          },
+          "firstCharOffset": 6,
+          "wrapped": 0,
+          "past": 2
+        },
+        {
+          "name": "MSP-108-desktop-1440-maximized-draft-v1.txt-wrap-on-again",
+          "failures": [],
+          "editorWidth": 1434,
+          "rows": 7,
+          "lineRows": 4,
+          "gutter": {
+            "lineNumbers": 0,
+            "foldControls": 0,
+            "glyphMarginWidth": 0,
+            "marginWidth": 6
+          },
+          "firstCharOffset": 6,
+          "wrapped": 2,
+          "past": 0
+        }
+      ],
+      "results": [
+        {
+          "name": "MSP-108-desktop-1440-panel-pnpm-workspace.yaml",
+          "viewport": "1440x900",
+          "failures": [],
+          "measured": {
+            "editorWidth": 444,
+            "contentRight": 1426,
+            "tokenClasses": [
+              "mtk1",
+              "mtk22",
+              "mtk5"
+            ],
+            "gutter": {
+              "lineNumbers": 0,
+              "foldControls": 0,
+              "glyphMarginWidth": 0,
+              "marginWidth": 6
+            },
+            "unmapped": null,
+            "firstCharOffset": 6,
+            "rows": 18,
+            "lineRows": 7,
+            "lineTops": {
+              "1": 459,
+              "2": 480,
+              "3": 606,
+              "4": 627,
+              "5": 648,
+              "6": 774,
+              "7": 795
+            },
+            "past": [],
+            "wrapped": [
+              {
+                "line": "2",
+                "lineTextLeft": 1013,
+                "rowTextLeft": 1013,
+                "start": "  a-package-folder-with-"
+              },
+              {
+                "line": "2",
+                "lineTextLeft": 1013,
+                "rowTextLeft": 1013,
+                "start": "  that-keeps-going/past/"
+              },
+              {
+                "line": "2",
+                "lineTextLeft": 1013,
+                "rowTextLeft": 1013,
+                "start": "  and-past-a-maximized-d"
+              },
+              {
+                "line": "2",
+                "lineTextLeft": 1013,
+                "rowTextLeft": 1013,
+                "start": "  because-the-wrap-check"
+              },
+              {
+                "line": "2",
+                "lineTextLeft": 1013,
+                "rowTextLeft": 1013,
+                "start": "  ny-window/with-more-fo"
+              },
+              {
+                "line": "5",
+                "lineTextLeft": 1013,
+                "rowTextLeft": 1013,
+                "start": "  a-dependency-with-a-re"
+              },
+              {
+                "line": "5",
+                "lineTextLeft": 1013,
+                "rowTextLeft": 1013,
+                "start": "  ame-for-the-wrap-check"
+              },
+              {
+                "line": "5",
+                "lineTextLeft": 1013,
+                "rowTextLeft": 1013,
+                "start": "  5678-and-more-build-me"
+              },
+              {
+                "line": "5",
+                "lineTextLeft": 1013,
+                "rowTextLeft": 1013,
+                "start": "  he-edge-of-a-maximized"
+              },
+              {
+                "line": "5",
+                "lineTextLeft": 1013,
+                "rowTextLeft": 1013,
+                "start": "  -it-wraps-there-too\""
+              }
+            ],
+            "misindented": [],
+            "pageScrollsSideways": false
+          },
+          "screenshot": "MSP-108-desktop-1440-panel-pnpm-workspace.yaml.png"
+        },
+        {
+          "name": "MSP-108-desktop-1440-maximized-pnpm-workspace.yaml",
+          "viewport": "1440x900",
+          "failures": [],
+          "measured": {
+            "editorWidth": 1434,
+            "contentRight": 1426,
+            "tokenClasses": [
+              "mtk1",
+              "mtk22",
+              "mtk5"
+            ],
+            "gutter": {
+              "lineNumbers": 0,
+              "foldControls": 0,
+              "glyphMarginWidth": 0,
+              "marginWidth": 6
+            },
+            "unmapped": null,
+            "firstCharOffset": 6,
+            "rows": 10,
+            "lineRows": 7,
+            "lineTops": {
+              "1": 0,
+              "2": 21,
+              "3": 63,
+              "4": 84,
+              "5": 105,
+              "6": 147,
+              "7": 168
+            },
+            "past": [],
+            "wrapped": [
+              {
+                "line": "2",
+                "lineTextLeft": 23,
+                "rowTextLeft": 23,
+                "start": "  because-the-wrap-check"
+              },
+              {
+                "line": "5",
+                "lineTextLeft": 23,
+                "rowTextLeft": 23,
+                "start": "  5678-and-more-build-me"
+              }
+            ],
+            "misindented": [],
+            "pageScrollsSideways": false
+          },
+          "screenshot": "MSP-108-desktop-1440-maximized-pnpm-workspace.yaml.png"
+        },
+        {
+          "name": "MSP-108-desktop-1440-panel-tsconfig.json",
+          "viewport": "1440x900",
+          "failures": [],
+          "measured": {
+            "editorWidth": 444,
+            "contentRight": 1426,
+            "tokenClasses": [
+              "mtk1",
+              "mtk20",
+              "mtk5"
+            ],
+            "gutter": {
+              "lineNumbers": 0,
+              "foldControls": 0,
+              "glyphMarginWidth": 0,
+              "marginWidth": 6
+            },
+            "unmapped": null,
+            "firstCharOffset": 6,
+            "rows": 21,
+            "lineRows": 15,
+            "lineTops": {
+              "1": 459,
+              "2": 480,
+              "3": 501,
+              "4": 522,
+              "5": 543,
+              "6": 564,
+              "7": 585,
+              "8": 606,
+              "9": 753,
+              "10": 774,
+              "11": 795,
+              "12": 816,
+              "13": 837,
+              "14": 858,
+              "15": 879
+            },
+            "past": [],
+            "wrapped": [
+              {
+                "line": "8",
+                "lineTextLeft": 1063,
+                "rowTextLeft": 1063,
+                "start": "        src/"
+              },
+              {
+                "line": "8",
+                "lineTextLeft": 1063,
+                "rowTextLeft": 1063,
+                "start": "        a-very-long-fold"
+              },
+              {
+                "line": "8",
+                "lineTextLeft": 1063,
+                "rowTextLeft": 1063,
+                "start": "        in-a-narrow-pane"
+              },
+              {
+                "line": "8",
+                "lineTextLeft": 1063,
+                "rowTextLeft": 1063,
+                "start": "        nor-in-a-maximiz"
+              },
+              {
+                "line": "8",
+                "lineTextLeft": 1063,
+                "rowTextLeft": 1063,
+                "start": "        because-it-keeps"
+              },
+              {
+                "line": "8",
+                "lineTextLeft": 1063,
+                "rowTextLeft": 1063,
+                "start": "        folders/*.ts\""
+              }
+            ],
+            "misindented": [],
+            "pageScrollsSideways": false
+          },
+          "screenshot": "MSP-108-desktop-1440-panel-tsconfig.json.png"
+        },
+        {
+          "name": "MSP-108-desktop-1440-maximized-tsconfig.json",
+          "viewport": "1440x900",
+          "failures": [],
+          "measured": {
+            "editorWidth": 1434,
+            "contentRight": 1426,
+            "tokenClasses": [
+              "mtk1",
+              "mtk20",
+              "mtk5"
+            ],
+            "gutter": {
+              "lineNumbers": 0,
+              "foldControls": 0,
+              "glyphMarginWidth": 0,
+              "marginWidth": 6
+            },
+            "unmapped": null,
+            "firstCharOffset": 6,
+            "rows": 19,
+            "lineRows": 17,
+            "lineTops": {
+              "1": 0,
+              "2": 21,
+              "3": 42,
+              "4": 63,
+              "5": 84,
+              "6": 105,
+              "7": 126,
+              "8": 147,
+              "9": 189,
+              "10": 210,
+              "11": 231,
+              "12": 252,
+              "13": 273,
+              "14": 294,
+              "15": 315,
+              "16": 336,
+              "17": 357
+            },
+            "past": [],
+            "wrapped": [
+              {
+                "line": "8",
+                "lineTextLeft": 73,
+                "rowTextLeft": 73,
+                "start": "        because-it-keeps"
+              }
+            ],
+            "misindented": [],
+            "pageScrollsSideways": false
+          },
+          "screenshot": "MSP-108-desktop-1440-maximized-tsconfig.json.png"
+        },
+        {
+          "name": "MSP-108-desktop-1440-panel-draft-v1.txt",
+          "viewport": "1440x900",
+          "failures": [],
+          "measured": {
+            "editorWidth": 444,
+            "contentRight": 1426,
+            "tokenClasses": [
+              "mtk1"
+            ],
+            "gutter": {
+              "lineNumbers": 0,
+              "foldControls": 0,
+              "glyphMarginWidth": 0,
+              "marginWidth": 6
+            },
+            "unmapped": null,
+            "firstCharOffset": 6,
+            "rows": 16,
+            "lineRows": 4,
+            "lineTops": {
+              "1": 459,
+              "2": 606,
+              "3": 627,
+              "4": 753
+            },
+            "past": [],
+            "wrapped": [
+              {
+                "line": "1",
+                "lineTextLeft": 996,
+                "rowTextLeft": 996,
+                "start": "as a draft written in a "
+              },
+              {
+                "line": "1",
+                "lineTextLeft": 996,
+                "rowTextLeft": 996,
+                "start": "is: it goes on past the "
+              },
+              {
+                "line": "1",
+                "lineTextLeft": 996,
+                "rowTextLeft": 996,
+                "start": "and of a narrow panel, a"
+              },
+              {
+                "line": "1",
+                "lineTextLeft": 996,
+                "rowTextLeft": 996,
+                "start": "a maximized desktop edit"
+              },
+              {
+                "line": "1",
+                "lineTextLeft": 996,
+                "rowTextLeft": 996,
+                "start": "going with more and more"
+              },
+              {
+                "line": "1",
+                "lineTextLeft": 996,
+                "rowTextLeft": 996,
+                "start": "to be read."
+              },
+              {
+                "line": "3",
+                "lineTextLeft": 1030,
+                "rowTextLeft": 1030,
+                "start": "    also much longer tha"
+              },
+              {
+                "line": "3",
+                "lineTextLeft": 1030,
+                "rowTextLeft": 1030,
+                "start": "    even when the editor"
+              },
+              {
+                "line": "3",
+                "lineTextLeft": 1030,
+                "rowTextLeft": 1030,
+                "start": "    desktop window, so i"
+              },
+              {
+                "line": "3",
+                "lineTextLeft": 1030,
+                "rowTextLeft": 1030,
+                "start": "    whether they keep it"
+              },
+              {
+                "line": "3",
+                "lineTextLeft": 1030,
+                "rowTextLeft": 1030,
+                "start": "    spaces."
+              }
+            ],
+            "misindented": [],
+            "pageScrollsSideways": false
+          },
+          "screenshot": "MSP-108-desktop-1440-panel-draft-v1.txt.png"
+        },
+        {
+          "name": "MSP-108-desktop-1440-maximized-draft-v1.txt",
+          "viewport": "1440x900",
+          "failures": [],
+          "measured": {
+            "editorWidth": 1434,
+            "contentRight": 1426,
+            "tokenClasses": [
+              "mtk1"
+            ],
+            "gutter": {
+              "lineNumbers": 0,
+              "foldControls": 0,
+              "glyphMarginWidth": 0,
+              "marginWidth": 6
+            },
+            "unmapped": null,
+            "firstCharOffset": 6,
+            "rows": 7,
+            "lineRows": 4,
+            "lineTops": {
+              "1": 0,
+              "2": 42,
+              "3": 63,
+              "4": 105
+            },
+            "past": [],
+            "wrapped": [
+              {
+                "line": "1",
+                "lineTextLeft": 6,
+                "rowTextLeft": 6,
+                "start": "and even past the edge o"
+              },
+              {
+                "line": "3",
+                "lineTextLeft": 40,
+                "rowTextLeft": 40,
+                "start": "    whether they keep it"
+              }
+            ],
+            "misindented": [],
+            "pageScrollsSideways": false
+          },
+          "screenshot": "MSP-108-desktop-1440-maximized-draft-v1.txt.png"
+        },
+        {
+          "name": "MSP-108-desktop-1440-maximized-draft-v1.txt-wrap-off",
+          "viewport": "1440x900",
+          "failures": [],
+          "measured": {
+            "editorWidth": 1434,
+            "contentRight": 1426,
+            "tokenClasses": [
+              "mtk1"
+            ],
+            "gutter": {
+              "lineNumbers": 0,
+              "foldControls": 0,
+              "glyphMarginWidth": 0,
+              "marginWidth": 6
+            },
+            "unmapped": null,
+            "firstCharOffset": 6,
+            "rows": 5,
+            "lineRows": 4,
+            "lineTops": {
+              "1": 0,
+              "2": 21,
+              "3": 42,
+              "4": 63
+            },
+            "past": [
+              {
+                "number": "1",
+                "right": 2518,
+                "start": "DRAFT-618 This first par"
+              },
+              {
+                "number": "3",
+                "right": 1835,
+                "start": "    An indented line, fo"
+              }
+            ],
+            "wrapped": [],
+            "misindented": [],
+            "pageScrollsSideways": false
+          },
+          "screenshot": "MSP-108-desktop-1440-maximized-draft-v1.txt-wrap-off.png"
+        },
+        {
+          "name": "MSP-108-desktop-1440-maximized-draft-v1.txt-wrap-on-again",
+          "viewport": "1440x900",
+          "failures": [],
+          "measured": {
+            "editorWidth": 1434,
+            "contentRight": 1426,
+            "tokenClasses": [
+              "mtk1"
+            ],
+            "gutter": {
+              "lineNumbers": 0,
+              "foldControls": 0,
+              "glyphMarginWidth": 0,
+              "marginWidth": 6
+            },
+            "unmapped": null,
+            "firstCharOffset": 6,
+            "rows": 7,
+            "lineRows": 4,
+            "lineTops": {
+              "1": 0,
+              "2": 42,
+              "3": 63,
+              "4": 105
+            },
+            "past": [],
+            "wrapped": [
+              {
+                "line": "1",
+                "lineTextLeft": 6,
+                "rowTextLeft": 6,
+                "start": "and even past the edge o"
+              },
+              {
+                "line": "3",
+                "lineTextLeft": 40,
+                "rowTextLeft": 40,
+                "start": "    whether they keep it"
+              }
+            ],
+            "misindented": [],
+            "pageScrollsSideways": false
+          },
+          "screenshot": "MSP-108-desktop-1440-maximized-draft-v1.txt-wrap-on-again.png"
+        }
+      ]
+    },
+    "MSP-110": {
+      "result": "Pass",
+      "seconds": 5.3,
+      "before": {
+        "failures": [],
+        "wrapped": 2,
+        "screenshot": "MSP-110-desktop-1440-before-edit.png"
+      },
+      "after": {
+        "failures": [],
+        "wrapped": 3,
+        "gutter": {
+          "lineNumbers": 0,
+          "foldControls": 0,
+          "glyphMarginWidth": 0,
+          "marginWidth": 6
+        },
+        "firstCharOffset": 6,
+        "newLineWraps": true,
+        "screenshot": "MSP-110-desktop-1440-after-save.png"
+      },
+      "savedEqualsExpected": true,
+      "savedBytes": 857,
+      "expectedBytes": 857
+    },
+    "MSP-109": {
+      "result": "Pass",
+      "seconds": 5,
+      "summary": [
+        {
+          "name": "MSP-109-phone-390-pnpm-workspace.yaml",
+          "failures": [],
+          "editorWidth": 384,
+          "rows": 20,
+          "lineRows": 7,
+          "gutter": {
+            "lineNumbers": 0,
+            "foldControls": 0,
+            "glyphMarginWidth": 0,
+            "marginWidth": 6
+          },
+          "firstCharOffset": 6,
+          "wrapped": 12,
+          "past": 0
+        },
+        {
+          "name": "MSP-109-phone-390-tsconfig.json",
+          "failures": [],
+          "editorWidth": 384,
+          "rows": 29,
+          "lineRows": 17,
+          "gutter": {
+            "lineNumbers": 0,
+            "foldControls": 0,
+            "glyphMarginWidth": 0,
+            "marginWidth": 6
+          },
+          "firstCharOffset": 6,
+          "wrapped": 11,
+          "past": 0
+        },
+        {
+          "name": "MSP-109-phone-390-draft-v1.txt",
+          "failures": [],
+          "editorWidth": 384,
+          "rows": 25,
+          "lineRows": 5,
+          "gutter": {
+            "lineNumbers": 0,
+            "foldControls": 0,
+            "glyphMarginWidth": 0,
+            "marginWidth": 6
+          },
+          "firstCharOffset": 6,
+          "wrapped": 19,
+          "past": 0
+        }
+      ],
+      "results": [
+        {
+          "name": "MSP-109-phone-390-pnpm-workspace.yaml",
+          "viewport": "390x844",
+          "failures": [],
+          "measured": {
+            "editorWidth": 384,
+            "contentRight": 376,
+            "tokenClasses": [
+              "mtk1",
+              "mtk22",
+              "mtk5"
+            ],
+            "gutter": {
+              "lineNumbers": 0,
+              "foldControls": 0,
+              "glyphMarginWidth": 0,
+              "marginWidth": 6
+            },
+            "unmapped": null,
+            "firstCharOffset": 6,
+            "rows": 20,
+            "lineRows": 7,
+            "lineTops": {
+              "1": 48,
+              "2": 69,
+              "3": 216,
+              "4": 237,
+              "5": 258,
+              "6": 405,
+              "7": 426
+            },
+            "past": [],
+            "wrapped": [
+              {
+                "line": "2",
+                "lineTextLeft": 23,
+                "rowTextLeft": 23,
+                "start": "  a-package-folder-with-"
+              },
+              {
+                "line": "2",
+                "lineTextLeft": 23,
+                "rowTextLeft": 23,
+                "start": "  that-keeps-going/past/"
+              },
+              {
+                "line": "2",
+                "lineTextLeft": 23,
+                "rowTextLeft": 23,
+                "start": "  and-past-a-maximized-d"
+              },
+              {
+                "line": "2",
+                "lineTextLeft": 23,
+                "rowTextLeft": 23,
+                "start": "  because-the-wrap-check"
+              },
+              {
+                "line": "2",
+                "lineTextLeft": 23,
+                "rowTextLeft": 23,
+                "start": "  -than-any-window/with-"
+              },
+              {
+                "line": "2",
+                "lineTextLeft": 23,
+                "rowTextLeft": 23,
+                "start": "  still-going/**\""
+              },
+              {
+                "line": "5",
+                "lineTextLeft": 23,
+                "rowTextLeft": 23,
+                "start": "  a-dependency-with-a-re"
+              },
+              {
+                "line": "5",
+                "lineTextLeft": 23,
+                "rowTextLeft": 23,
+                "start": "  ckage-name-for-the-wra"
+              },
+              {
+                "line": "5",
+                "lineTextLeft": 23,
+                "rowTextLeft": 23,
+                "start": "  3-beta.4+build."
+              },
+              {
+                "line": "5",
+                "lineTextLeft": 23,
+                "rowTextLeft": 23,
+                "start": "  5678-and-more-build-me"
+              },
+              {
+                "line": "5",
+                "lineTextLeft": 23,
+                "rowTextLeft": 23,
+                "start": "  -past-the-edge-of-a-ma"
+              },
+              {
+                "line": "5",
+                "lineTextLeft": 23,
+                "rowTextLeft": 23,
+                "start": "  tor-as-well-so-it-wrap"
+              }
+            ],
+            "misindented": [],
+            "pageScrollsSideways": false
+          },
+          "screenshot": "MSP-109-phone-390-pnpm-workspace.yaml.png"
+        },
+        {
+          "name": "MSP-109-phone-390-tsconfig.json",
+          "viewport": "390x844",
+          "failures": [],
+          "measured": {
+            "editorWidth": 384,
+            "contentRight": 376,
+            "tokenClasses": [
+              "mtk1",
+              "mtk20",
+              "mtk5"
+            ],
+            "gutter": {
+              "lineNumbers": 0,
+              "foldControls": 0,
+              "glyphMarginWidth": 0,
+              "marginWidth": 6
+            },
+            "unmapped": null,
+            "firstCharOffset": 6,
+            "rows": 29,
+            "lineRows": 17,
+            "lineTops": {
+              "1": 48,
+              "2": 69,
+              "3": 90,
+              "4": 111,
+              "5": 132,
+              "6": 153,
+              "7": 174,
+              "8": 216,
+              "9": 384,
+              "10": 405,
+              "11": 426,
+              "12": 447,
+              "13": 468,
+              "14": 489,
+              "15": 510,
+              "16": 594,
+              "17": 615
+            },
+            "past": [],
+            "wrapped": [
+              {
+                "line": "7",
+                "lineTextLeft": 57,
+                "rowTextLeft": 57,
+                "start": "      application-sdk-co"
+              },
+              {
+                "line": "8",
+                "lineTextLeft": 73,
+                "rowTextLeft": 73,
+                "start": "        autobyteus-appli"
+              },
+              {
+                "line": "8",
+                "lineTextLeft": 73,
+                "rowTextLeft": 73,
+                "start": "        s/src/"
+              },
+              {
+                "line": "8",
+                "lineTextLeft": 73,
+                "rowTextLeft": 73,
+                "start": "        a-very-long-fold"
+              },
+              {
+                "line": "8",
+                "lineTextLeft": 73,
+                "rowTextLeft": 73,
+                "start": "        ot-fit/in-a-narr"
+              },
+              {
+                "line": "8",
+                "lineTextLeft": 73,
+                "rowTextLeft": 73,
+                "start": "        nor-in-a-maximiz"
+              },
+              {
+                "line": "8",
+                "lineTextLeft": 73,
+                "rowTextLeft": 73,
+                "start": "        because-it-keeps"
+              },
+              {
+                "line": "8",
+                "lineTextLeft": 73,
+                "rowTextLeft": 73,
+                "start": "        d-more-folders/*"
+              },
+              {
+                "line": "15",
+                "lineTextLeft": 40,
+                "rowTextLeft": 40,
+                "start": "    a-folder-with-a-long"
+              },
+              {
+                "line": "15",
+                "lineTextLeft": 40,
+                "rowTextLeft": 40,
+                "start": "    -sources-that-run-pa"
+              },
+              {
+                "line": "15",
+                "lineTextLeft": 40,
+                "rowTextLeft": 40,
+                "start": "    ts\""
+              }
+            ],
+            "misindented": [],
+            "pageScrollsSideways": false
+          },
+          "screenshot": "MSP-109-phone-390-tsconfig.json.png"
+        },
+        {
+          "name": "MSP-109-phone-390-draft-v1.txt",
+          "viewport": "390x844",
+          "failures": [],
+          "measured": {
+            "editorWidth": 384,
+            "contentRight": 376,
+            "tokenClasses": [
+              "mtk1"
+            ],
+            "gutter": {
+              "lineNumbers": 0,
+              "foldControls": 0,
+              "glyphMarginWidth": 0,
+              "marginWidth": 6
+            },
+            "unmapped": null,
+            "firstCharOffset": 6,
+            "rows": 25,
+            "lineRows": 5,
+            "lineTops": {
+              "1": 48,
+              "2": 216,
+              "3": 237,
+              "4": 363,
+              "5": 384
+            },
+            "past": [],
+            "wrapped": [
+              {
+                "line": "1",
+                "lineTextLeft": 6,
+                "rowTextLeft": 6,
+                "start": "line, as a draft written"
+              },
+              {
+                "line": "1",
+                "lineTextLeft": 6,
+                "rowTextLeft": 6,
+                "start": "editor often is: it goes"
+              },
+              {
+                "line": "1",
+                "lineTextLeft": 6,
+                "rowTextLeft": 6,
+                "start": "edge of any phone and of"
+              },
+              {
+                "line": "1",
+                "lineTextLeft": 6,
+                "rowTextLeft": 6,
+                "start": "and even past the edge o"
+              },
+              {
+                "line": "1",
+                "lineTextLeft": 6,
+                "rowTextLeft": 6,
+                "start": "desktop editor, because "
+              },
+              {
+                "line": "1",
+                "lineTextLeft": 6,
+                "rowTextLeft": 6,
+                "start": "with more and more words"
+              },
+              {
+                "line": "1",
+                "lineTextLeft": 6,
+                "rowTextLeft": 6,
+                "start": "to be read."
+              },
+              {
+                "line": "3",
+                "lineTextLeft": 40,
+                "rowTextLeft": 40,
+                "start": "    is also much longer "
+              },
+              {
+                "line": "3",
+                "lineTextLeft": 40,
+                "rowTextLeft": 40,
+                "start": "    wide, even when the "
+              },
+              {
+                "line": "3",
+                "lineTextLeft": 40,
+                "rowTextLeft": 40,
+                "start": "    maximized on a deskt"
+              },
+              {
+                "line": "3",
+                "lineTextLeft": 40,
+                "rowTextLeft": 40,
+                "start": "    wrapped rows show wh"
+              },
+              {
+                "line": "3",
+                "lineTextLeft": 40,
+                "rowTextLeft": 40,
+                "start": "    its indentation of f"
+              },
+              {
+                "line": "5",
+                "lineTextLeft": 6,
+                "rowTextLeft": 6,
+                "start": "editor, long enough to w"
+              },
+              {
+                "line": "5",
+                "lineTextLeft": 6,
+                "rowTextLeft": 6,
+                "start": "of a maximized desktop e"
+              },
+              {
+                "line": "5",
+                "lineTextLeft": 6,
+                "rowTextLeft": 6,
+                "start": "to wrap at the width of "
+              },
+              {
+                "line": "5",
+                "lineTextLeft": 6,
+                "rowTextLeft": 6,
+                "start": "desktop editor, long eno"
+              },
+              {
+                "line": "5",
+                "lineTextLeft": 6,
+                "rowTextLeft": 6,
+                "start": "width of a maximized des"
+              },
+              {
+                "line": "5",
+                "lineTextLeft": 6,
+                "rowTextLeft": 6,
+                "start": "enough to wrap at the wi"
+              },
+              {
+                "line": "5",
+                "lineTextLeft": 6,
+                "rowTextLeft": 6,
+                "start": "desktop editor, and save"
+              }
+            ],
+            "misindented": [],
+            "pageScrollsSideways": false
+          },
+          "screenshot": "MSP-109-phone-390-draft-v1.txt.png"
+        }
+      ]
+    },
+    "MSP-111": {
+      "result": "Pass",
+      "seconds": 13.8,
+      "results": [
+        {
+          "label": "1440x900-default",
+          "layout": "stacked",
+          "panel": 450,
+          "tree": 450,
+          "viewer": 450,
+          "longestRow": 49,
+          "tokenClasses": [
+            "mtk1"
+          ],
+          "screenshot": "MSP-111-1440x900-default.png"
+        },
+        {
+          "label": "1280x800-default",
+          "layout": "stacked",
+          "panel": 450,
+          "tree": 450,
+          "viewer": 450,
+          "longestRow": 49,
+          "tokenClasses": [
+            "mtk1"
+          ],
+          "screenshot": "MSP-111-1280x800-default.png"
+        },
+        {
+          "label": "1280x800-panel-700",
+          "layout": "split",
+          "panel": 700,
+          "tree": 250,
+          "viewer": 449,
+          "longestRow": 49,
+          "tokenClasses": [
+            "mtk1"
+          ],
+          "screenshot": "MSP-111-1280x800-panel-700.png"
+        },
+        {
+          "label": "1280x800-panel-700-divider-far-right",
+          "layout": "split",
+          "panel": 700,
+          "tree": 299,
+          "viewer": 400,
+          "screenshot": "MSP-111-divider-far-right.png"
+        },
+        {
+          "label": "1280x800-panel-700-divider-far-left",
+          "layout": "split",
+          "panel": 700,
+          "tree": 150,
+          "viewer": 549,
+          "screenshot": "MSP-111-divider-far-left.png"
+        }
+      ]
+    },
+    "MSP-112": {
+      "result": "Pass",
+      "seconds": 20.1,
+      "results": [
+        {
+          "name": "sample.yaml",
+          "longestRow": 19,
+          "tokenClasses": [
+            "mtk1",
+            "mtk22",
+            "mtk5",
+            "mtk7",
+            "mtk8"
+          ],
+          "screenshot": "MSP-112-sample.yaml.png"
+        },
+        {
+          "name": "sample.yml",
+          "longestRow": 26,
+          "tokenClasses": [
+            "mtk1",
+            "mtk22",
+            "mtk5"
+          ],
+          "screenshot": "MSP-112-sample.yml.png"
+        },
+        {
+          "name": "sample.toml",
+          "longestRow": 17,
+          "tokenClasses": [
+            "mtk1",
+            "mtk12",
+            "mtk15",
+            "mtk20",
+            "mtk8"
+          ],
+          "screenshot": "MSP-112-sample.toml.png"
+        },
+        {
+          "name": "sample.sh",
+          "longestRow": 18,
+          "tokenClasses": [
+            "mtk1",
+            "mtk15",
+            "mtk20",
+            "mtk22",
+            "mtk6"
+          ],
+          "screenshot": "MSP-112-sample.sh.png"
+        },
+        {
+          "name": "sample.bash",
+          "longestRow": 19,
+          "tokenClasses": [
+            "mtk1",
+            "mtk15",
+            "mtk20",
+            "mtk22",
+            "mtk4",
+            "mtk6"
+          ],
+          "screenshot": "MSP-112-sample.bash.png"
+        },
+        {
+          "name": "sample.zsh",
+          "longestRow": 29,
+          "tokenClasses": [
+            "mtk1",
+            "mtk20",
+            "mtk6"
+          ],
+          "screenshot": "MSP-112-sample.zsh.png"
+        },
+        {
+          "name": "sample.go",
+          "longestRow": 25,
+          "tokenClasses": [
+            "mtk1",
+            "mtk20",
+            "mtk6",
+            "mtk7"
+          ],
+          "screenshot": "MSP-112-sample.go.png"
+        },
+        {
+          "name": "sample.rs",
+          "longestRow": 22,
+          "tokenClasses": [
+            "mtk1",
+            "mtk20",
+            "mtk6",
+            "mtk7"
+          ],
+          "screenshot": "MSP-112-sample.rs.png"
+        },
+        {
+          "name": "Sample.java",
+          "longestRow": 42,
+          "tokenClasses": [
+            "mtk1",
+            "mtk20",
+            "mtk6",
+            "mtk7"
+          ],
+          "screenshot": "MSP-112-Sample.java.png"
+        },
+        {
+          "name": "sample.xml",
+          "longestRow": 21,
+          "tokenClasses": [
+            "mtk1",
+            "mtk14",
+            "mtk3",
+            "mtk4",
+            "mtk6"
+          ],
+          "screenshot": "MSP-112-sample.xml.png"
+        },
+        {
+          "name": "sample.ini",
+          "longestRow": 11,
+          "tokenClasses": [
+            "mtk1",
+            "mtk12",
+            "mtk15",
+            "mtk7",
+            "mtk8"
+          ],
+          "screenshot": "MSP-112-sample.ini.png"
+        },
+        {
+          "name": "Dockerfile",
+          "longestRow": 22,
+          "tokenClasses": [
+            "mtk1",
+            "mtk20",
+            "mtk6"
+          ],
+          "screenshot": "MSP-112-Dockerfile.png"
+        },
+        {
+          "name": "sample.html",
+          "longestRow": 37,
+          "tokenClasses": [
+            "mtk1",
+            "mtk10",
+            "mtk14",
+            "mtk3",
+            "mtk4",
+            "mtk6"
+          ],
+          "screenshot": "MSP-112-sample.html.png"
+        },
+        {
+          "name": "sample.vue",
+          "longestRow": 32,
+          "tokenClasses": [
+            "mtk1",
+            "mtk10",
+            "mtk14",
+            "mtk20",
+            "mtk4",
+            "mtk6"
+          ],
+          "screenshot": "MSP-112-sample.vue.png"
+        },
+        {
+          "name": "sample.py",
+          "longestRow": 27,
+          "tokenClasses": [
+            "mtk1",
+            "mtk20",
+            "mtk6",
+            "mtk7",
+            "mtk8"
+          ],
+          "screenshot": "MSP-112-sample.py.png"
+        },
+        {
+          "name": "sample.ts",
+          "longestRow": 50,
+          "tokenClasses": [
+            "mtk1",
+            "mtk22",
+            "mtk6",
+            "mtk7"
+          ],
+          "screenshot": "MSP-112-sample.ts.png"
+        },
+        {
+          "name": "sample.json",
+          "longestRow": 19,
+          "tokenClasses": [
+            "mtk1",
+            "mtk20",
+            "mtk5",
+            "mtk7"
+          ],
+          "screenshot": "MSP-112-sample.json.png"
+        },
+        {
+          "name": "sample.md",
+          "markdownPreview": true,
+          "screenshot": "MSP-112-sample.md.png"
+        }
+      ]
+    },
+    "MSP-113": {
+      "result": "Pass",
+      "seconds": 2.5,
+      "desktop": [
+        {
+          "lang": "yaml",
+          "found": true,
+          "tokenSpans": 5,
+          "tokenKinds": [
+            "key.atrule",
+            "punctuation"
+          ]
+        },
+        {
+          "lang": "yml",
+          "found": true,
+          "tokenSpans": 2,
+          "tokenKinds": [
+            "key.atrule",
+            "punctuation"
+          ]
+        },
+        {
+          "lang": "toml",
+          "found": true,
+          "tokenSpans": 6,
+          "tokenKinds": [
+            "punctuation",
+            "table.class-name",
+            "key.property",
+            "string"
+          ]
+        },
+        {
+          "lang": "bash",
+          "found": true,
+          "tokenSpans": 6,
+          "tokenKinds": [
+            "builtin.class-name",
+            "string",
+            "environment.constant",
+            "operator",
+            "function",
+            "parameter.variable"
+          ]
+        },
+        {
+          "lang": "sh",
+          "found": true,
+          "tokenSpans": 10,
+          "tokenKinds": [
+            "keyword",
+            "for-or-select.variable",
+            "punctuation",
+            "builtin.class-name",
+            "string",
+            "variable"
+          ]
+        },
+        {
+          "lang": "shell",
+          "found": true,
+          "tokenSpans": 5,
+          "tokenKinds": [
+            "function",
+            "parameter.variable",
+            "operator",
+            "string"
+          ]
+        },
+        {
+          "lang": "zsh",
+          "found": true,
+          "tokenSpans": 4,
+          "tokenKinds": [
+            "builtin.class-name",
+            "assign-left.variable",
+            "operator",
+            "string"
+          ]
+        },
+        {
+          "lang": "go",
+          "found": true,
+          "tokenSpans": 11,
+          "tokenKinds": [
+            "keyword",
+            "function",
+            "punctuation",
+            "number"
+          ]
+        },
+        {
+          "lang": "rust",
+          "found": true,
+          "tokenSpans": 12,
+          "tokenKinds": [
+            "keyword",
+            "function-definition.function",
+            "punctuation",
+            "operator",
+            "number"
+          ]
+        },
+        {
+          "lang": "rs",
+          "found": true,
+          "tokenSpans": 9,
+          "tokenKinds": [
+            "keyword",
+            "operator",
+            "class-name",
+            "punctuation",
+            "function",
+            "string"
+          ]
+        },
+        {
+          "lang": "java",
+          "found": true,
+          "tokenSpans": 9,
+          "tokenKinds": [
+            "keyword",
+            "class-name",
+            "punctuation",
+            "operator",
+            "number"
+          ]
+        },
+        {
+          "lang": "xml",
+          "found": true,
+          "tokenSpans": 21,
+          "tokenKinds": [
+            "tag",
+            "punctuation",
+            "attr-name",
+            "attr-value",
+            "punctuation.attr-equals"
+          ]
+        },
+        {
+          "lang": "ini",
+          "found": true,
+          "tokenSpans": 7,
+          "tokenKinds": [
+            "section",
+            "punctuation",
+            "section-name.selector",
+            "key.attr-name",
+            "value.attr-value"
+          ]
+        },
+        {
+          "lang": "dockerfile",
+          "found": true,
+          "tokenSpans": 4,
+          "tokenKinds": [
+            "instruction",
+            "keyword"
+          ]
+        },
+        {
+          "lang": "docker",
+          "found": true,
+          "tokenSpans": 2,
+          "tokenKinds": [
+            "instruction",
+            "keyword"
+          ]
+        },
+        {
+          "lang": "python",
+          "found": true,
+          "tokenSpans": 8,
+          "tokenKinds": [
+            "keyword",
+            "function",
+            "punctuation",
+            "operator",
+            "number"
+          ]
+        },
+        {
+          "lang": "typescript",
+          "found": true,
+          "tokenSpans": 6,
+          "tokenKinds": [
+            "keyword",
+            "operator",
+            "builtin",
+            "number",
+            "punctuation"
+          ]
+        },
+        {
+          "lang": "json",
+          "found": true,
+          "tokenSpans": 9,
+          "tokenKinds": [
+            "punctuation",
+            "property",
+            "operator",
+            "number",
+            "boolean"
+          ]
+        }
+      ],
+      "phone": [
+        {
+          "lang": "yaml",
+          "found": true,
+          "tokenSpans": 5,
+          "tokenKinds": [
+            "key.atrule",
+            "punctuation"
+          ]
+        },
+        {
+          "lang": "yml",
+          "found": true,
+          "tokenSpans": 2,
+          "tokenKinds": [
+            "key.atrule",
+            "punctuation"
+          ]
+        },
+        {
+          "lang": "toml",
+          "found": true,
+          "tokenSpans": 6,
+          "tokenKinds": [
+            "punctuation",
+            "table.class-name",
+            "key.property",
+            "string"
+          ]
+        },
+        {
+          "lang": "bash",
+          "found": true,
+          "tokenSpans": 6,
+          "tokenKinds": [
+            "builtin.class-name",
+            "string",
+            "environment.constant",
+            "operator",
+            "function",
+            "parameter.variable"
+          ]
+        },
+        {
+          "lang": "sh",
+          "found": true,
+          "tokenSpans": 10,
+          "tokenKinds": [
+            "keyword",
+            "for-or-select.variable",
+            "punctuation",
+            "builtin.class-name",
+            "string",
+            "variable"
+          ]
+        },
+        {
+          "lang": "shell",
+          "found": true,
+          "tokenSpans": 5,
+          "tokenKinds": [
+            "function",
+            "parameter.variable",
+            "operator",
+            "string"
+          ]
+        },
+        {
+          "lang": "zsh",
+          "found": true,
+          "tokenSpans": 4,
+          "tokenKinds": [
+            "builtin.class-name",
+            "assign-left.variable",
+            "operator",
+            "string"
+          ]
+        },
+        {
+          "lang": "go",
+          "found": true,
+          "tokenSpans": 11,
+          "tokenKinds": [
+            "keyword",
+            "function",
+            "punctuation",
+            "number"
+          ]
+        },
+        {
+          "lang": "rust",
+          "found": true,
+          "tokenSpans": 12,
+          "tokenKinds": [
+            "keyword",
+            "function-definition.function",
+            "punctuation",
+            "operator",
+            "number"
+          ]
+        },
+        {
+          "lang": "rs",
+          "found": true,
+          "tokenSpans": 9,
+          "tokenKinds": [
+            "keyword",
+            "operator",
+            "class-name",
+            "punctuation",
+            "function",
+            "string"
+          ]
+        },
+        {
+          "lang": "java",
+          "found": true,
+          "tokenSpans": 9,
+          "tokenKinds": [
+            "keyword",
+            "class-name",
+            "punctuation",
+            "operator",
+            "number"
+          ]
+        },
+        {
+          "lang": "xml",
+          "found": true,
+          "tokenSpans": 21,
+          "tokenKinds": [
+            "tag",
+            "punctuation",
+            "attr-name",
+            "attr-value",
+            "punctuation.attr-equals"
+          ]
+        },
+        {
+          "lang": "ini",
+          "found": true,
+          "tokenSpans": 7,
+          "tokenKinds": [
+            "section",
+            "punctuation",
+            "section-name.selector",
+            "key.attr-name",
+            "value.attr-value"
+          ]
+        },
+        {
+          "lang": "dockerfile",
+          "found": true,
+          "tokenSpans": 4,
+          "tokenKinds": [
+            "instruction",
+            "keyword"
+          ]
+        },
+        {
+          "lang": "docker",
+          "found": true,
+          "tokenSpans": 2,
+          "tokenKinds": [
+            "instruction",
+            "keyword"
+          ]
+        },
+        {
+          "lang": "python",
+          "found": true,
+          "tokenSpans": 8,
+          "tokenKinds": [
+            "keyword",
+            "function",
+            "punctuation",
+            "operator",
+            "number"
+          ]
+        },
+        {
+          "lang": "typescript",
+          "found": true,
+          "tokenSpans": 6,
+          "tokenKinds": [
+            "keyword",
+            "operator",
+            "builtin",
+            "number",
+            "punctuation"
+          ]
+        },
+        {
+          "lang": "json",
+          "found": true,
+          "tokenSpans": 9,
+          "tokenKinds": [
+            "punctuation",
+            "property",
+            "operator",
+            "number",
+            "boolean"
+          ]
+        }
+      ],
+      "desktopShot": "MSP-113-desktop-fences.png",
+      "phoneShot": "MSP-113-phone-fences.png"
+    },
+    "MSP-114": {
+      "result": "Pass",
+      "seconds": 7.4,
+      "teamRunId": "desk_refs_642_e6044c5abe9545a086762a1ef81ed319",
+      "video": {
+        "name": "desk-642.mp4",
+        "state": {
+          "currentTime": 1.1013,
+          "readyState": 4,
+          "src": "…/collabmsg_PSP0lX5cA5igAT3lMqhOITllxhsKvNnd/references/c319dda463e76d792fb2d0350d1966cf5181846089f12d71d54ac45cc3fdc515/content",
+          "error": null
+        },
+        "requests": [
+          {
+            "at": 1796541463259,
+            "url": "…/collabmsg_PSP0lX5cA5igAT3lMqhOITllxhsKvNnd/references/c319dda463e76d792fb2d0350d1966cf5181846089f12d71d54ac45cc3fdc515/content",
+            "range": "bytes=0-0",
+            "type": "fetch",
+            "status": 206
+          },
+          {
+            "at": 1796541463275,
+            "url": "…/collabmsg_PSP0lX5cA5igAT3lMqhOITllxhsKvNnd/references/c319dda463e76d792fb2d0350d1966cf5181846089f12d71d54ac45cc3fdc515/content",
+            "range": "bytes=0-",
+            "type": "media",
+            "status": 206
+          }
+        ],
+        "screenshot": "MSP-114-desk-642.mp4.png"
+      },
+      "audio": {
+        "name": "desk-642.m4a",
+        "state": {
+          "currentTime": 1.079048,
+          "readyState": 4,
+          "src": "…/collabmsg_PSP0lX5cA5igAT3lMqhOITllxhsKvNnd/references/eaa6f25f1ba9637b590c56b4ace5dd1a7098128ddd075fa36908e8aa7329ca85/content",
+          "error": null
+        },
+        "requests": [
+          {
+            "at": 1796541464561,
+            "url": "…/collabmsg_PSP0lX5cA5igAT3lMqhOITllxhsKvNnd/references/eaa6f25f1ba9637b590c56b4ace5dd1a7098128ddd075fa36908e8aa7329ca85/content",
+            "range": "bytes=0-0",
+            "type": "fetch",
+            "status": 206
+          },
+          {
+            "at": 1796541464573,
+            "url": "…/collabmsg_PSP0lX5cA5igAT3lMqhOITllxhsKvNnd/references/c319dda463e76d792fb2d0350d1966cf5181846089f12d71d54ac45cc3fdc515/content",
+            "range": "bytes=0-",
+            "type": "media",
+            "status": 206
+          },
+          {
+            "at": 1796541464574,
+            "url": "…/collabmsg_PSP0lX5cA5igAT3lMqhOITllxhsKvNnd/references/eaa6f25f1ba9637b590c56b4ace5dd1a7098128ddd075fa36908e8aa7329ca85/content",
+            "range": "bytes=0-",
+            "type": "media",
+            "status": 206
+          },
+          {
+            "at": 1796541464596,
+            "url": "…/collabmsg_PSP0lX5cA5igAT3lMqhOITllxhsKvNnd/references/eaa6f25f1ba9637b590c56b4ace5dd1a7098128ddd075fa36908e8aa7329ca85/content",
+            "range": "bytes=393216-",
+            "type": "media",
+            "status": 206
+          }
+        ],
+        "screenshot": "MSP-114-desk-642.m4a.png"
+      },
+      "text": {
+        "shown": true,
+        "screenshot": "MSP-114-desk-642.md.png"
+      },
+      "gone": {
+        "unavailable": true,
+        "message": "Reference file unavailable The file may have been deleted, moved, or become unreadable.",
+        "screenshot": "MSP-114-desk-gone-642.mp4.png"
+      }
+    },
+    "MSP-115": {
+      "result": "Pass",
+      "seconds": 14.1,
+      "teamRunId": "empty_refs_647_4ad548d762144db0872af81c018bfdf7",
+      "desktop": {
+        "empty": {
+          "video": false,
+          "videoError": null,
+          "src": null,
+          "alerts": [
+            "This video could not be played.Retry"
+          ],
+          "text": "empty-647.mp4 /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/mobile-shell-probe-eldpWN/alpha/workspace/refs-647/empty-647.mp4 This video could not be played. Retry",
+          "screenshot": "MSP-115-desktop-empty-647.mp4.png"
+        },
+        "gone": {
+          "video": false,
+          "videoError": null,
+          "src": null,
+          "alerts": [],
+          "text": "gone-647.mp4 /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/mobile-shell-probe-eldpWN/alpha/workspace/refs-647/gone-647.mp4 Reference file unavailable The file may have been deleted, moved, or become unreadable.",
+          "screenshot": "MSP-115-desktop-gone-647.mp4.png"
+        }
+      },
+      "phone": {
+        "empty": {
+          "video": false,
+          "videoError": null,
+          "src": null,
+          "alerts": [
+            "This video could not be played.Retry"
+          ],
+          "text": "empty-647.mp4 This video could not be played. Retry",
+          "screenshot": "MSP-115-phone-empty-647.mp4.png"
+        },
+        "gone": {
+          "video": false,
+          "videoError": null,
+          "src": null,
+          "alerts": [],
+          "text": "gone-647.mp4 Reference file unavailable The file may have been deleted, moved, or become unreadable.",
+          "screenshot": "MSP-115-phone-gone-647.mp4.png"
+        }
+      },
+      "referenceAnswers": {
+        "desktop": [
+          {
+            "case": "MSP-115",
+            "url": "…/collabmsg_w4c7Z2ftROnJDnSt8Qn3hT8OWYR25I_S/references/7e15fa236eb3065c142b8dd3d2aea6e32a2c9f9af659397a121f1bb097799f31/content",
+            "range": "bytes=0-0",
+            "status": 416,
+            "contentRange": "bytes */0"
+          },
+          {
+            "case": "MSP-115",
+            "url": "…/collabmsg_w4c7Z2ftROnJDnSt8Qn3hT8OWYR25I_S/references/7e15fa236eb3065c142b8dd3d2aea6e32a2c9f9af659397a121f1bb097799f31/content",
+            "range": "bytes=0-",
+            "status": 416,
+            "contentRange": "bytes */0"
+          },
+          {
+            "case": "MSP-115",
+            "url": "…/collabmsg_w4c7Z2ftROnJDnSt8Qn3hT8OWYR25I_S/references/605d099fc98e34f57d4bdb9107f5843d33ab826cd5d2a1e8cc2a13bc55cb5f9f/content",
+            "range": "bytes=0-0",
+            "status": 404,
+            "contentRange": null
+          }
+        ],
+        "phone": [
+          {
+            "case": "MSP-115",
+            "url": "…/collabmsg_w4c7Z2ftROnJDnSt8Qn3hT8OWYR25I_S/references/7e15fa236eb3065c142b8dd3d2aea6e32a2c9f9af659397a121f1bb097799f31/content",
+            "range": "bytes=0-0",
+            "status": 416,
+            "contentRange": "bytes */0"
+          },
+          {
+            "case": "MSP-115",
+            "url": "…/collabmsg_w4c7Z2ftROnJDnSt8Qn3hT8OWYR25I_S/references/7e15fa236eb3065c142b8dd3d2aea6e32a2c9f9af659397a121f1bb097799f31/content",
+            "range": null,
+            "status": 200,
+            "contentRange": null
+          },
+          {
+            "case": "MSP-115",
+            "url": "…/collabmsg_w4c7Z2ftROnJDnSt8Qn3hT8OWYR25I_S/references/605d099fc98e34f57d4bdb9107f5843d33ab826cd5d2a1e8cc2a13bc55cb5f9f/content",
+            "range": "bytes=0-0",
+            "status": 404,
+            "contentRange": null
+          }
+        ]
+      }
+    }
+  },
+  "browserErrors": [
+    {
+      "case": "MSP-109",
+      "line": "phone console: Failed to load resource: the server responded with a status of 401 (Unauthorized)",
+      "known": true,
+      "cause": "the browser's favicon request at the origin root (/favicon.ico)"
+    },
+    {
+      "case": "MSP-109",
+      "line": "phone console: Failed to load resource: the server responded with a status of 401 (Unauthorized)",
+      "known": true,
+      "cause": "the browser's favicon request at the origin root (/favicon.ico)"
+    },
+    {
+      "case": "MSP-109",
+      "line": "phone console: Failed to load resource: the server responded with a status of 401 (Unauthorized)",
+      "known": true,
+      "cause": "the browser's favicon request at the origin root (/favicon.ico)"
+    },
+    {
+      "case": "MSP-109",
+      "line": "phone console: Failed to load resource: the server responded with a status of 401 (Unauthorized)",
+      "known": true,
+      "cause": "the browser's favicon request at the origin root (/favicon.ico)"
+    },
+    {
+      "case": "MSP-109",
+      "line": "phone console: Failed to load resource: the server responded with a status of 401 (Unauthorized)",
+      "known": true,
+      "cause": "the browser's favicon request at the origin root (/favicon.ico)"
+    },
+    {
+      "case": "MSP-109",
+      "line": "phone console: Failed to load resource: the server responded with a status of 401 (Unauthorized)",
+      "known": true,
+      "cause": "the browser's favicon request at the origin root (/favicon.ico)"
+    },
+    {
+      "case": "MSP-109",
+      "line": "phone console: Failed to load resource: the server responded with a status of 401 (Unauthorized)",
+      "known": true,
+      "cause": "the browser's favicon request at the origin root (/favicon.ico)"
+    },
+    {
+      "case": "MSP-109",
+      "line": "phone console: Failed to load resource: the server responded with a status of 401 (Unauthorized)",
+      "known": true,
+      "cause": "the browser's favicon request at the origin root (/favicon.ico)"
+    },
+    {
+      "case": "MSP-109",
+      "line": "phone console: Failed to load resource: the server responded with a status of 401 (Unauthorized)",
+      "known": true,
+      "cause": "the browser's favicon request at the origin root (/favicon.ico)"
+    },
+    {
+      "case": "MSP-109",
+      "line": "phone console: Failed to load resource: the server responded with a status of 401 (Unauthorized)",
+      "known": true,
+      "cause": "the browser's favicon request at the origin root (/favicon.ico)"
+    },
+    {
+      "case": "MSP-109",
+      "line": "phone console: Failed to load resource: the server responded with a status of 401 (Unauthorized)",
+      "known": true,
+      "cause": "the browser's favicon request at the origin root (/favicon.ico)"
+    },
+    {
+      "case": "MSP-109",
+      "line": "phone console: Failed to load resource: the server responded with a status of 401 (Unauthorized)",
+      "known": true,
+      "cause": "the browser's favicon request at the origin root (/favicon.ico)"
+    },
+    {
+      "case": "MSP-109",
+      "line": "phone console: Failed to load resource: the server responded with a status of 401 (Unauthorized)",
+      "known": true,
+      "cause": "the browser's favicon request at the origin root (/favicon.ico)"
+    },
+    {
+      "case": "MSP-109",
+      "line": "phone console: Failed to load resource: the server responded with a status of 401 (Unauthorized)",
+      "known": true,
+      "cause": "the browser's favicon request at the origin root (/favicon.ico)"
+    },
+    {
+      "case": "MSP-109",
+      "line": "phone console: Failed to load resource: the server responded with a status of 401 (Unauthorized)",
+      "known": true,
+      "cause": "the browser's favicon request at the origin root (/favicon.ico)"
+    },
+    {
+      "case": "MSP-109",
+      "line": "phone console: Failed to load resource: the server responded with a status of 401 (Unauthorized)",
+      "known": true,
+      "cause": "the browser's favicon request at the origin root (/favicon.ico)"
+    },
+    {
+      "case": "MSP-109",
+      "line": "phone console: Failed to load resource: the server responded with a status of 401 (Unauthorized)",
+      "known": true,
+      "cause": "the browser's favicon request at the origin root (/favicon.ico)"
+    },
+    {
+      "case": "MSP-113",
+      "line": "phone console: Failed to load resource: the server responded with a status of 401 (Unauthorized)",
+      "known": true,
+      "cause": "the browser's favicon request at the origin root (/favicon.ico)"
+    },
+    {
+      "case": "MSP-113",
+      "line": "phone console: Failed to load resource: the server responded with a status of 401 (Unauthorized)",
+      "known": true,
+      "cause": "the browser's favicon request at the origin root (/favicon.ico)"
+    },
+    {
+      "case": "MSP-113",
+      "line": "phone console: Failed to load resource: the server responded with a status of 401 (Unauthorized)",
+      "known": true,
+      "cause": "the browser's favicon request at the origin root (/favicon.ico)"
+    },
+    {
+      "case": "MSP-113",
+      "line": "phone console: Failed to load resource: the server responded with a status of 401 (Unauthorized)",
+      "known": true,
+      "cause": "the browser's favicon request at the origin root (/favicon.ico)"
+    },
+    {
+      "case": "MSP-114",
+      "line": "desktop console: Failed to load resource: the server responded with a status of 404 (Not Found)",
+      "known": true,
+      "cause": "the deleted reference's probe (404, shown as \"unavailable\")"
+    },
+    {
+      "case": "MSP-115",
+      "line": "desktop console: Failed to load resource: the server responded with a status of 416 (Range Not Satisfiable)",
+      "known": true,
+      "cause": "a reference probe answered as designed: 404 for the deleted file, 416 bytes */0 for the empty one"
+    },
+    {
+      "case": "MSP-115",
+      "line": "desktop console: Failed to load resource: the server responded with a status of 416 (Range Not Satisfiable)",
+      "known": true,
+      "cause": "a reference probe answered as designed: 404 for the deleted file, 416 bytes */0 for the empty one"
+    },
+    {
+      "case": "MSP-115",
+      "line": "desktop console: Failed to load resource: the server responded with a status of 404 (Not Found)",
+      "known": true,
+      "cause": "a reference probe answered as designed: 404 for the deleted file, 416 bytes */0 for the empty one"
+    },
+    {
+      "case": "MSP-115",
+      "line": "phone console: Failed to load resource: the server responded with a status of 401 (Unauthorized)",
+      "known": true,
+      "cause": "the browser's favicon request at the origin root (/favicon.ico)"
+    },
+    {
+      "case": "MSP-115",
+      "line": "phone console: Failed to load resource: the server responded with a status of 401 (Unauthorized)",
+      "known": true,
+      "cause": "the browser's favicon request at the origin root (/favicon.ico)"
+    },
+    {
+      "case": "MSP-115",
+      "line": "phone console: Failed to load resource: the server responded with a status of 401 (Unauthorized)",
+      "known": true,
+      "cause": "the browser's favicon request at the origin root (/favicon.ico)"
+    },
+    {
+      "case": "MSP-115",
+      "line": "phone console: Failed to load resource: the server responded with a status of 401 (Unauthorized)",
+      "known": true,
+      "cause": "the browser's favicon request at the origin root (/favicon.ico)"
+    },
+    {
+      "case": "MSP-115",
+      "line": "phone console: Failed to load resource: the server responded with a status of 401 (Unauthorized)",
+      "known": true,
+      "cause": "the browser's favicon request at the origin root (/favicon.ico)"
+    },
+    {
+      "case": "MSP-115",
+      "line": "phone console: Failed to load resource: the server responded with a status of 416 (Range Not Satisfiable)",
+      "known": true,
+      "cause": "a reference probe answered as designed: 404 for the deleted file, 416 bytes */0 for the empty one"
+    },
+    {
+      "case": "MSP-115",
+      "line": "phone console: Failed to load resource: the server responded with a status of 401 (Unauthorized)",
+      "known": true,
+      "cause": "the browser's favicon request at the origin root (/favicon.ico)"
+    },
+    {
+      "case": "MSP-115",
+      "line": "phone console: Failed to load resource: net::ERR_REQUEST_RANGE_NOT_SATISFIABLE",
+      "known": true,
+      "cause": "the empty file reached the player (SR-003): its video element asks the empty downloaded blob for a range"
+    },
+    {
+      "case": "MSP-115",
+      "line": "phone console: Failed to load resource: the server responded with a status of 401 (Unauthorized)",
+      "known": true,
+      "cause": "the browser's favicon request at the origin root (/favicon.ico)"
+    },
+    {
+      "case": "MSP-115",
+      "line": "phone console: Failed to load resource: the server responded with a status of 404 (Not Found)",
+      "known": true,
+      "cause": "a reference probe answered as designed: 404 for the deleted file, 416 bytes */0 for the empty one"
+    },
+    {
+      "case": "MSP-115",
+      "line": "phone console: Failed to load resource: the server responded with a status of 401 (Unauthorized)",
+      "known": true,
+      "cause": "the browser's favicon request at the origin root (/favicon.ico)"
+    },
+    {
+      "case": "MSP-115",
+      "line": "phone console: Failed to load resource: the server responded with a status of 401 (Unauthorized)",
+      "known": true,
+      "cause": "the browser's favicon request at the origin root (/favicon.ico)"
+    },
+    {
+      "case": "MSP-115",
+      "line": "phone console: Failed to load resource: the server responded with a status of 401 (Unauthorized)",
+      "known": true,
+      "cause": "the browser's favicon request at the origin root (/favicon.ico)"
+    }
+  ],
+  "failedRequests": [
+    {
+      "case": "MSP-109",
+      "label": "phone",
+      "url": "http://192.168.77.24:51428/rest/health",
+      "error": "net::ERR_ABORTED"
+    },
+    {
+      "case": "MSP-114",
+      "label": "desktop",
+      "url": "http://127.0.0.1:51428/rest/collaboration-messages/agent_team/desk_refs_642_e6044c5abe9545a086762a1ef81ed319/messages/collabmsg_PSP0lX5cA5igAT3lMqhOITllxhsKvNnd/references/c319dda463e76d792fb2d0350d1966cf5181846089f12d71d54ac45cc3fdc515/content",
+      "error": "net::ERR_ABORTED"
+    },
+    {
+      "case": "MSP-114",
+      "label": "desktop",
+      "url": "http://127.0.0.1:51428/rest/collaboration-messages/agent_team/desk_refs_642_e6044c5abe9545a086762a1ef81ed319/messages/collabmsg_PSP0lX5cA5igAT3lMqhOITllxhsKvNnd/references/eaa6f25f1ba9637b590c56b4ace5dd1a7098128ddd075fa36908e8aa7329ca85/content",
+      "error": "net::ERR_ABORTED"
+    },
+    {
+      "case": "MSP-114",
+      "label": "desktop",
+      "url": "http://127.0.0.1:51428/rest/collaboration-messages/agent_team/desk_refs_642_e6044c5abe9545a086762a1ef81ed319/messages/collabmsg_PSP0lX5cA5igAT3lMqhOITllxhsKvNnd/references/eaa6f25f1ba9637b590c56b4ace5dd1a7098128ddd075fa36908e8aa7329ca85/content",
+      "error": "net::ERR_ABORTED"
+    },
+    {
+      "case": "MSP-114",
+      "label": "desktop",
+      "url": "http://127.0.0.1:51428/rest/collaboration-messages/agent_team/desk_refs_642_e6044c5abe9545a086762a1ef81ed319/messages/collabmsg_PSP0lX5cA5igAT3lMqhOITllxhsKvNnd/references/c319dda463e76d792fb2d0350d1966cf5181846089f12d71d54ac45cc3fdc515/content",
+      "error": "net::ERR_ABORTED"
+    },
+    {
+      "case": "MSP-115",
+      "label": "desktop",
+      "url": "http://127.0.0.1:51428/rest/collaboration-messages/agent_team/empty_refs_647_4ad548d762144db0872af81c018bfdf7/messages/collabmsg_w4c7Z2ftROnJDnSt8Qn3hT8OWYR25I_S/references/7e15fa236eb3065c142b8dd3d2aea6e32a2c9f9af659397a121f1bb097799f31/content",
+      "error": "net::ERR_ABORTED"
+    },
+    {
+      "case": "MSP-115",
+      "label": "phone",
+      "url": "http://192.168.77.27:51428/rest/collaboration-messages/agent_team/empty_refs_647_4ad548d762144db0872af81c018bfdf7/messages/collabmsg_w4c7Z2ftROnJDnSt8Qn3hT8OWYR25I_S/references/7e15fa236eb3065c142b8dd3d2aea6e32a2c9f9af659397a121f1bb097799f31/content",
+      "error": "net::ERR_ABORTED"
+    },
+    {
+      "case": "MSP-115",
+      "label": "phone",
+      "url": "blob:http://192.168.77.27:51428/1303abed-a8d7-433e-9fee-cc8f7ed24822",
+      "error": "net::ERR_REQUEST_RANGE_NOT_SATISFIABLE"
+    }
+  ],
+  "openFailures": [],
+  "network": {},
+  "cleanup": {
+    "frontendExited": true,
+    "serversLeft": 0,
+    "rootRemoved": true
+  },
+  "error": null,
+  "fileWordWrap": {
+    "run": "fact_checker_71801c133b7c426d9687d5763a3e6ea4",
+    "dir": "/private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/mobile-shell-probe-eldpWN/alpha/workspace/word-wrap-618"
+  },
+  "fileViewerMedia": {
+    "run": "fact_checker_14c5fd5d07284bcf9ef2019973e15d52",
+    "dir": "/private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/mobile-shell-probe-eldpWN/alpha/workspace/viewer-642"
+  },
+  "viewerPolish": {
+    "statusRun": "fact_checker_4e42c45839724aeba6d759a7952b4f45",
+    "pdfRun": "fact_checker_522f535b26284dc39da65a5b15286011",
+    "dir": "/private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/mobile-shell-probe-eldpWN/alpha/workspace/viewer-polish-647"
+  },
+  "summary": {
+    "cases": {
+      "MSP-108": "Pass",
+      "MSP-110": "Pass",
+      "MSP-109": "Pass",
+      "MSP-111": "Pass",
+      "MSP-112": "Pass",
+      "MSP-113": "Pass",
+      "MSP-114": "Pass",
+      "MSP-115": "Pass"
+    },
+    "unknownBrowserErrors": 0
+  },
+  "finishedAt": "2026-12-06T07:18:07.645Z"
+}

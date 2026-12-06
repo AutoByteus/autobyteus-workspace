@@ -1,0 +1,143 @@
+# IMP-16 — whole web unit suite
+# Command: cd autobyteus-web && env -i PATH HOME NUXT_TEST=true ./node_modules/.bin/vitest run --maxWorkers=2
+# Commit: b6319e7281; macOS, Node 22; 2026-12-05 22:17-22:30 local
+# Full log not kept (2.6 MB); this excerpt keeps every failure, error and total line.
+# Result: 851 files; 7 failed | 6579 passed | 3 skipped. Causes and reruns:
+#  - server-setting-descriptions-catalog: AUTOBYTEUS_SHOW_APPLICATION_RUNS missing in the en/zh-CN catalogs (mine) -> added
+#  - app-font-size-fixed-px-audit: text-[8px] on the app folder tile (mine) -> text-[0.5rem]
+#  - agentOrgComposerSubmission (4): run history mock without workspaceGroups (mine) -> added
+#  - voice-input-extension (1): ENOTEMPTY rmdir of its temp folder, not this change -> passes alone (2 passed)
+#  Reruns after the fixes: 27 files / 261 passed (catalog, font audit, workspace history); Org spec 24 passed.
+
+      Tests  7 failed | 6579 passed | 3 skipped (6589)
+    at Socket.socketErrorListener (node:_http_client:575:5)
+    at WebSocket.onError (/Users/normy/autobyteus_org/autobyteus-worktrees/application-full-mode-exit-732/node_modules/.pnpm/ws@8.22.0/node_modules/ws/lib/event-target.js:230:9)
+    at callWithAsyncErrorHandling (/Users/normy/autobyteus_org/autobyteus-worktrees/application-full-mode-exit-732/node_modules/.pnpm/@vue+runtime-core@3.5.44/node_modules/@vue/runtime-core/dist/runtime-core.cjs.js:207:17)
+    at callWithErrorHandling (/Users/normy/autobyteus_org/autobyteus-worktrees/application-full-mode-exit-732/node_modules/.pnpm/@vue+runtime-core@3.5.44/node_modules/@vue/runtime-core/dist/runtime-core.cjs.js:200:19)
+    at contextFileUploadErrorFromAxios (/Users/normy/autobyteus_org/autobyteus-worktrees/application-full-mode-exit-732/autobyteus-web/utils/contextFiles/contextFileUploadFailure.ts:35:42)
+    at createFolderChildrenError (/Users/normy/autobyteus_org/autobyteus-worktrees/application-full-mode-exit-732/autobyteus-web/stores/fileExplorerTreeActions.ts:27:3)
+    at emitErrorAndClose (/Users/normy/autobyteus_org/autobyteus-worktrees/application-full-mode-exit-732/node_modules/.pnpm/ws@8.22.0/node_modules/ws/lib/websocket.js:1074:13)
+    at emitErrorAndClose (/Users/normy/autobyteus_org/autobyteus-worktrees/application-full-mode-exit-732/node_modules/.pnpm/ws@8.22.0/node_modules/ws/lib/websocket.js:1075:13)
+    at emitErrorEvent (node:_http_client:108:11)
+ FAIL  services/agentOrgExecution/__tests__/agentOrgComposerSubmission.spec.ts > Org strict candidate and terminal boundaries > renders truthful en recovery on the retained history route when the stopped Org's stream is lost and cannot reopen
+ FAIL  services/agentOrgExecution/__tests__/agentOrgComposerSubmission.spec.ts > Org strict candidate and terminal boundaries > renders truthful zh-CN recovery on the retained history route when the stopped Org's stream is lost and cannot reopen
+ FAIL  services/agentOrgExecution/__tests__/agentOrgComposerSubmission.spec.ts > observational Org history, exact deliberate continuation and retained stop > a deliberate agent-director Send to the stopped Org goes over its view's stream; the Org starts on it and the view continues live after one in-band snapshot that keeps the input state (SR-045, SR-046, ARCH-REV-021)
+ FAIL  services/agentOrgExecution/__tests__/agentOrgComposerSubmission.spec.ts > observational Org history, exact deliberate continuation and retained stop > a deliberate agent-team-worker-configured Send to the stopped Org goes over its view's stream; the Org starts on it and the view continues live after one in-band snapshot that keeps the input state (SR-045, SR-046, ARCH-REV-021)
+ FAIL  tests/integration/app-font-size-fixed-px-audit.integration.test.ts > app font-size fixed-px audit > keeps the reviewed V1 typography perimeter free of fixed-px text sizing
+ FAIL  tests/integration/server-setting-descriptions-catalog.integration.test.ts > server setting descriptions: the server and the web catalogs > the English catalog holds exactly the server's predefined settings, with the server's text
+ FAIL  tests/integration/voice-input-extension.integration.test.ts > voice input extension integration (renderer → node action route → Extension Manager) > reports no speech, and hides the microphone at once when Voice Input was turned off elsewhere
+ Test Files  4 failed | 846 passed | 1 skipped (851)
+ ✓ components/conversation/segments/__tests__/ErrorSegment.spec.ts (5 tests) 12ms
+ ✓ utils/__tests__/nodeConnectionErrorText.spec.ts (5 tests) 3ms
+Agent WebSocket error: Error: WebSocket error
+Agent WebSocket error: Error: socket failed
+Agent WebSocket error: SyntaxError: Invalid URL: undefined/review-run?root_kind=agent_team&root_run_id=team-flat-live
+AssertionError: expected [ Array(1) ] to deeply equal []
+AssertionError: expected { …(39) } to deeply equal { …(40) }
+Chat 'gone' could not be opened: Error: not found
+Context file upload failed for 'notes.txt': ContextFileUploadError: Context file upload failed: other
+Core file write operation failed: Error: write refused
+Could not copy the Team run settings; the team defaults are used. Error: Read offline
+Could not copy the Team run settings; the team defaults are used. Error: offline
+Could not read the source Org run; the Org defaults are used. Error: offline
+Definition pictures (agent) could not be read. Error: Unexpected query GetAgentDefinitionAvatars
+Definition pictures (agent) could not be read. Error: Unexpected query: [object Object]
+Definition pictures (agent) could not be read. TypeError: Cannot destructure property 'data' of 'undefined' as it is undefined.
+Definition pictures (org) could not be read. Error: Unexpected query GetAgentOrgDefinitionAvatars
+Definition pictures (team) could not be read. Error: Unexpected query GetAgentTeamDefinitionAvatars
+Definition pictures (team) could not be read. Error: Unexpected query: [object Object]
+Definition pictures (team) could not be read. TypeError: Cannot destructure property 'data' of 'undefined' as it is undefined.
+Error creating workspace metadata: Error: GraphQL Error
+Error fetching folder children: Error: Folder children response was missing.
+Error fetching folder children: Error: Workspace not found
+Error fetching folder children: Error: Workspace root is unavailable
+Error removing workspace: Error: Stop active runs before removing this workspace.
+Error sending requirement: Error: Input rejected
+Error sending requirement: Error: Input was rejected
+Error sending requirement: Error: finalize rejected
+Error sending user input: Error: finalize failed
+Error sending user input: Error: preparation failed
+Error sending user input: MessageNotDeliveredError: The agent stream for run 'run-1' was not ready within 10000 ms.
+Error sending user input: MessageNotDeliveredError: The message 'client_15c7ea3e-ad62-46de-b804-a9dc9629273e' was not in the stream's snapshot after the connection was lost.
+Error sending user input: MessageNotDeliveredError: The message 'client_3073b5fe-e5fb-42c8-8b7a-a1c307c65f4f' was not in the stream's snapshot after the connection was lost.
+Error sending user input: MessageNotDeliveredError: The message 'client_a336dedf-e1ec-4bad-a395-f0e693ee0d55' was not in the stream's snapshot after the connection was lost.
+Error sending user input: MessageNotDeliveredError: The stream closed before the node answered message 'client_38c11acb-ef31-492c-a4cf-cab8a6382b22'.
+Error sending user input: MessageNotDeliveredError: The stream closed before the node answered message 'client_8230f434-a1f9-41ae-811e-f66030730f73'.
+Error sending user input: MessageNotDeliveredError: not bound
+Error sending user input: TypeError: service.whenBound is not a function
+Error terminating Team 'native-team': Error: Team termination failed.
+Error terminating Team 'retention-team': Error: Team termination failed.
+Error terminating Team 'retention-team': Error: denied
+Error terminating Team 'retention-team': Error: offline server
+Error terminating Team 'team-terminate-reject': Error: not found
+Error terminating run 'host-run': Error: Failed to terminate run 'host-run'.
+Error terminating run 'host-run': Error: This Agent collaboration is being stopped.
+Error terminating run 'host-run': Error: children-failed-after-inactive
+Error terminating run 'host-run': Error: false
+Error terminating run 'host-run': Error: host-failed-after-children
+Error terminating run 'host-run': Error: lost response
+Error terminating run 'lead': Error: Failed to terminate run 'lead'.
+Error terminating run 'run-1': Error: failure
+Error uploading file: Error: Upload failed
+Error: ENOTEMPTY: directory not empty, rmdir '/tmp/voice-input-extension-integration-jqruKL/extensions/voice-input'
+Failed to fetch file content Error: read refused
+Failed to fetch server settings: Error: backend readiness timed out
+Failed to fetch token usage statistics: Error: task query failed
+Failed to parse WebSocket message: Error: SEGMENT_START payload has no occurred_at: its node did not record its time
+Failed to reload agent definitions: Error: agent graphql failure
+Failed to reload agent definitions: Error: agent transport failure
+Failed to reload agent package definitions: Error: agent graphql failure
+Failed to reload agent package definitions: Error: agent transport failure
+Failed to reload agent package definitions: Error: mutation graphql failure
+Failed to reload agent package definitions: Error: mutation transport failure
+Failed to reload agent package definitions: Error: team graphql failure
+Failed to reload agent package definitions: Error: team transport failure
+Failed to reload agent teams: Error: Member definitions unavailable
+Failed to resolve the New chat default model: TypeError: catalogs(...).modelConfigSchemaByIdentifier is not a function
+Failed to send message via activeContextStore: Error: AgentOrg send target is not ready or is stale.
+Failed to send message via activeContextStore: Error: Input rejected
+Failed to send message via activeContextStore: Error: Input was rejected
+Failed to send message via activeContextStore: Error: finalize rejected
+Failed to start the Agent Org: Error: server said no
+Failed to stop the run from its settings: Error: The run did not stop.
+Failed to stop the run from its settings: Error: offline
+Failed to terminate run: Error: network unavailable
+Rejected invalid Team WebSocket message: Error: TEAM_STREAM_SNAPSHOT_BASE_MISMATCH: Expected 7, received 8.
+Rejected invalid Team WebSocket message: Error: Team CONNECTED message is invalid during 'awaiting_snapshot'.
+Save operation failed: Error: write refused
+Task workers' Tasks could not be read. Error: Unexpected query GetTaskWorkerTasks
+Task workers' Tasks could not be read. TypeError: node.waitForBoundBackendReady is not a function
+Team 'new-team': its focused member did not open. MemberOpenFailedError: AgentRun 'new-agent' could not be opened: its stream was lost.
+Team WebSocket error: Error: WebSocket error
+TypeError: runHistoryStore.workspaceGroups is not iterable
+Your picture could not be read. Error: Unexpected query: GetPersonProfile
+Your picture could not be read. Error: Unexpected query: [object Object]
+Your picture could not be read. TypeError: Cannot read properties of undefined (reading 'agentRunId')
+[ExcelViewer] Error loading Excel file: Error: Failed to fetch file: 500 Server Error
+[delegatedRuns] Could not open delegated run 'agent:child-run'. Error: projection unavailable
+[mobile] Failed to open run: Error: AgentOrg inspection is unavailable.
+[mobile] Failed to open run: Error: unavailable
+[runTree] Could not read the tree of agent:manager. TypeError: Cannot read properties of undefined (reading 'errors')
+[runTree] Could not read the tree of agent:run-1. ZodError: [
+[runTree] Could not read the tree of agent_org:org-1. ZodError: [
+[runTree] Could not read the tree of agent_org:org-run-next. ZodError: [
+[runTree] Could not read the tree of agent_org:org-run. ZodError: [
+[runTree] Could not read the tree of agent_team:host-run. ZodError: [
+[runTree] Could not read the tree of agent_team:source. Error: Unexpected query: GetRunTree
+[runTree] Could not read the tree of agent_team:team-1. Error: Unexpected query: [object Object]
+[runTree] Could not read the tree of agent_team:team-1. TypeError: Cannot read properties of undefined (reading 'errors')
+[runTree] Could not read the tree of agent_team:team-1. ZodError: [
+[runTree] Could not read the tree of agent_team:team-history. TypeError: Cannot read properties of undefined (reading 'errors')
+[runTree] Could not read the tree of agent_team:team-history. ZodError: [
+[runTree] Could not read the tree of agent_team:team-live. TypeError: Cannot read properties of undefined (reading 'errors')
+[runTree] Could not read the tree of agent_team:team-live. ZodError: [
+[runTree] Could not read the tree of agent_team:team-run-2. ZodError: [
+[useTerminalSession] Error parsing message: SyntaxError: Unexpected token 'i', "invalid json" is not valid JSON
+stderr | components/conversation/segments/__tests__/ErrorSegment.spec.ts
+stderr | handleError (/Users/normy/autobyteus_org/autobyteus-worktrees/application-full-mode-exit-732/autobyteus-web/services/agentStreaming/TeamStreamingService.ts:305:13)
+stderr | services/fileExplorerStreaming/__tests__/FileExplorerStreamingService.spec.ts > FileExplorerStreamingService > message handling > calls onError on ERROR message
+stderr | stores/__tests__/agentRunStore.spec.ts > agentRunStore > publishes the authoritative Error status with exact navigation when preparation fails
+stderr | utils/__tests__/nodeConnectionErrorText.spec.ts
+stdout | components/conversation/segments/__tests__/ErrorSegment.spec.ts
+stdout | services/fileExplorerStreaming/__tests__/FileExplorerStreamingService.spec.ts > FileExplorerStreamingService > message handling > calls onError on ERROR message
+stdout | utils/__tests__/nodeConnectionErrorText.spec.ts

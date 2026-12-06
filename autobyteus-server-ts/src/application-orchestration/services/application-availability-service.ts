@@ -16,7 +16,8 @@ export type ApplicationAvailabilityRecord = {
 };
 
 export type ApplicationAvailabilityReconciliationOptions = {
-  persistedKnownApplicationIds?: Iterable<string>;
+  /** The apps with persisted platform state (`listApplicationIdsWithPlatformState`, SR-011). */
+  applicationIdsWithPlatformState?: Iterable<string>;
   recoveryOutcomesByApplicationId?: ReadonlyMap<string, ApplicationRecoveryOutcome>;
 };
 
@@ -93,20 +94,20 @@ export class ApplicationAvailabilityService {
     this.stateRegistry.replaceAll(nextAvailabilityByApplicationId.values());
   }
 
-  reconcileCatalogSnapshotWithKnownApplications(
+  reconcileCatalogSnapshotWithPlatformState(
     snapshot: ApplicationCatalogSnapshot,
     options: ApplicationAvailabilityReconciliationOptions = {},
   ): void {
     this.synchronizeWithCatalogSnapshot(snapshot);
 
-    const persistedKnownApplicationIds = new Set(
-      Array.from(options.persistedKnownApplicationIds ?? []),
+    const applicationIdsWithPlatformState = new Set(
+      Array.from(options.applicationIdsWithPlatformState ?? []),
     );
     const recoveryOutcomesByApplicationId = options.recoveryOutcomesByApplicationId;
     const activeApplicationIds = new Set(snapshot.applications.map((application) => application.id));
     const quarantinedApplicationIds = new Set(snapshot.diagnostics.map((diagnostic) => diagnostic.applicationId));
     const candidateApplicationIds = new Set<string>([
-      ...persistedKnownApplicationIds,
+      ...applicationIdsWithPlatformState,
       ...(recoveryOutcomesByApplicationId ? Array.from(recoveryOutcomesByApplicationId.keys()) : []),
     ]);
 
@@ -115,7 +116,7 @@ export class ApplicationAvailabilityService {
         ? "CATALOG_ACTIVE"
         : quarantinedApplicationIds.has(applicationId)
           ? "CATALOG_QUARANTINED"
-          : persistedKnownApplicationIds.has(applicationId)
+          : applicationIdsWithPlatformState.has(applicationId)
             ? "PERSISTED_ONLY"
             : null;
       if (!startupPresence) {

@@ -1,6 +1,5 @@
 import type { ApplicationAgentBindingRecord } from "../domain/models.js";
-import { ApplicationRunBindingStore } from "../stores/application-run-binding-store.js";
-import { ApplicationRunLookupStore } from "../stores/application-run-lookup-store.js";
+import { ApplicationRunBindingStore, type ApplicationRunBindingEndedAs } from "../stores/application-run-binding-store.js";
 import { ApplicationExecutionEventIngressService } from "./application-execution-event-ingress-service.js";
 import {
   ApplicationRunBindingLifecycleHub,
@@ -15,17 +14,12 @@ export class ApplicationRunBindingTerminalTransitionService {
 
   constructor(private readonly dependencies: {
     bindingStore: ApplicationRunBindingStore;
-    lookupStore: ApplicationRunLookupStore;
     ingressService: ApplicationExecutionEventIngressService;
     lifecycleHub: ApplicationRunBindingLifecycleHub;
   }) {}
 
   private get bindingStore(): ApplicationRunBindingStore {
     return this.dependencies.bindingStore;
-  }
-
-  private get lookupStore(): ApplicationRunLookupStore {
-    return this.dependencies.lookupStore;
   }
 
   private get ingressService(): ApplicationExecutionEventIngressService {
@@ -43,6 +37,8 @@ export class ApplicationRunBindingTerminalTransitionService {
     occurredAt?: string;
     reason: string;
     errorMessage?: string | null;
+    /** The run was working when it ended, as its observer saw it before any stop interrupted it (record D). */
+    endedWhileWorking?: boolean;
   }): Promise<ApplicationAgentBindingRecord | null> {
     const key = `${input.applicationId}\u0000${input.bindingId}`;
     const previous = this.tails.get(key) ?? Promise.resolve();
@@ -66,6 +62,8 @@ export class ApplicationRunBindingTerminalTransitionService {
     occurredAt?: string;
     reason: string;
     errorMessage?: string | null;
+    /** The run was working when it ended, as its observer saw it before any stop interrupted it (record D). */
+    endedWhileWorking?: boolean;
   }): Promise<ApplicationAgentBindingRecord | null> {
     const current = await this.bindingStore.getBinding(input.applicationId, input.bindingId);
     if (!current) return null;
@@ -81,8 +79,12 @@ export class ApplicationRunBindingTerminalTransitionService {
       terminatedAt: occurredAt,
       lastErrorMessage: input.errorMessage ?? current.lastErrorMessage,
     };
-    await this.bindingStore.persistBinding(terminal);
-    this.lookupStore.removeBindingLookups(input.applicationId, input.bindingId);
+    // Record D (SR-009), written once here: a binding FAILED at its end stays FAILED (an error, then any end); else a run
+    // working when it ended is STOPPED; else DONE. The run lookup keeps the binding's runs after they end (SR-008).
+    const endedAs: ApplicationRunBindingEndedAs = current.status === "FAILED"
+      ? "FAILED"
+      : input.endedWhileWorking ? "STOPPED" : "DONE";
+    await this.bindingStore.persistBinding(terminal, { endedAs });
 
     let journalFailure: unknown = null;
     try {

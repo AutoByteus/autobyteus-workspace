@@ -1,0 +1,20 @@
+{
+  "label": "wt",
+  "steps": {
+    "enter": "ready",
+    "launched": {
+      "status": 200,
+      "teamRunId": "probe_team_1f40014d22344084968dbd4f697ebb1b"
+    },
+    "summaryAfter8s": "",
+    "activity": [
+      {
+        "runId": "probe_team_1f40014d22344084968dbd4f697ebb1b",
+        "request": "",
+        "status": "DONE"
+      }
+    ],
+    "summaryAfterRestart": "",
+    "indexRowSummary": "\"teamRunId\":\"probe_team_1f40014d22344084968dbd4f697ebb1b\",\"teamDefinitionId\":\"bundle-team__6170706c69636174696f6e2d6c6f63616c3a25324670726976617465253246766172253246666f6c6465727325324637772532463972345f73315f7334327a3366376331333662706a66307230303030676e2532465425324673756d6d6172792d70726f62652d4675494634782532467061636b616765__636f6e66696775726174696f6e2d70726f6265__70726f62652d7465616d\",\"teamDefinitionName\":\"Probe Team\",\"workspaceRootPath\":\"/private/tmp/api732/wt/autobyteus-server-ts/tests/.tmp/summary-probe-wt-1796516859903/applications/configuration-probe/workspace\",\"summary\":\"\",\"createdAt\":\"2026-12-06T00:27:42.027Z\",\"archivedAt\":null,\"terminatedAt\":null"
+  }
+}

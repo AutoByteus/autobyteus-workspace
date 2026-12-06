@@ -48,7 +48,9 @@
       >
         <Icon icon="heroicons:archive-box-20-solid" class="h-3.5 w-3.5" />
       </button>
+      <!-- autobyteus-732 (H): no new run in an application's own folder (it would be the user's run there). -->
       <button
+        v-if="!folderOwner"
         type="button"
         class="inline-flex h-5 w-5 items-center justify-center rounded text-gray-400 transition-colors hover:bg-indigo-50 hover:text-indigo-600"
         :title="$t('workspace.components.workspace.history.WorkspaceHistoryWorkspaceSection.new_run_with_this_agent')"
@@ -115,8 +117,9 @@
           >
             <Icon icon="heroicons:archive-box-20-solid" class="h-3.5 w-3.5" />
           </button>
+          <!-- autobyteus-732 (G): no delete on a run an installed application started; Archive stays. -->
           <button
-            v-if="run.source === 'history' && !run.isActive"
+            v-if="run.source === 'history' && !run.isActive && !applicationOwnerOfRun(run.runId)"
             type="button"
             class="inline-flex h-5 w-5 items-center justify-center rounded text-gray-400 transition-[opacity,color,background-color] duration-150 hover:bg-red-50 hover:text-red-600 md:opacity-0 md:group-hover/run-row:opacity-100 md:group-focus-within/run-row:opacity-100 disabled:cursor-not-allowed disabled:opacity-50"
             :title="$t('workspace.components.workspace.history.WorkspaceHistoryWorkspaceSection.delete_run_permanently')"
@@ -260,7 +263,7 @@
                 <Icon icon="heroicons:archive-box-20-solid" class="h-3.5 w-3.5" />
               </button>
               <button
-                v-if="!team.isActive && team.deleteLifecycle === 'READY'"
+                v-if="!team.isActive && team.deleteLifecycle === 'READY' && !applicationOwnerOfRun(team.teamRunId)"
                 type="button"
                 class="inline-flex h-5 w-5 items-center justify-center rounded text-gray-400 transition-[opacity,color,background-color] duration-150 hover:bg-red-50 hover:text-red-600 md:opacity-0 md:group-hover/team-row:opacity-100 md:group-focus-within/team-row:opacity-100 disabled:cursor-not-allowed disabled:opacity-50"
                 :title="$t('workspace.components.workspace.history.WorkspaceHistoryWorkspaceSection.delete_team_history_permanently')"
@@ -339,6 +342,7 @@ import {
   teamGroupArchiveKey,
 } from '~/composables/useWorkspaceHistoryGroupArchive';
 import DefinitionAvatar from '~/components/common/DefinitionAvatar.vue';
+import { useApplicationRunOwner } from '~/composables/applications/useApplicationRunOwner';
 import { useDefinitionAvatarStore } from '~/stores/definitionAvatarStore';
 
 const definitionAvatars = useDefinitionAvatarStore();
@@ -355,6 +359,8 @@ const props = defineProps<{
   projectScope?: ProjectSectionScope | null;
 }>();
 const collaboration = useAgentRunCollaborationStore();
+const { applicationOwnerOfRun, applicationOwnerOfFolder } = useApplicationRunOwner();
+const folderOwner = computed(() => applicationOwnerOfFolder(props.node.workspaceRootPath));
 // The listed Team runs' own statuses are their roots' (SR-086 G-A4): held while they are listed.
 useHeldRunStates(() => props.teams.map((team) => ({ kind: 'agent_team' as const, runId: team.teamRunId })));
 /** The run row shows the run's own agent again (not a task child under it). */

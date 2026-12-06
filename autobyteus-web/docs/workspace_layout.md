@@ -1,12 +1,12 @@
 # Workspace Layout and Responsive Shell
 
-The non-immersive default-layout routes share one desktop-capability shell that adapts to constrained browser, embedded-browser, and narrow-window sizes. `/workspace` adds the right-tools surface; it is not the phone/PWA remote-access product surface.
+The default-layout routes (all but an application in Full screen) share one desktop-capability shell that adapts to constrained browser, embedded-browser, and narrow-window sizes. `/workspace` adds the right-tools surface; it is not the phone/PWA remote-access product surface.
 
 ## Route Ownership
 
 - `pages/workspace.vue` mounts `components/layout/WorkspaceAdaptiveLayout.vue` for every standard workspace size. `pages/chat.vue` mounts the same layout for `/chat?id=<runId>`, the standalone agent run view (see `chat.md`).
 - The route no longer switches between separate desktop and mobile workspace layout components. Avoid reintroducing route-level desktop/mobile branches for `/workspace`; responsive behavior belongs in the shared shell/layout policy.
-- `layouts/default.vue` renders the shared left panel/strip/transient-drawer shell for every non-immersive default-layout route, including `/agents`, `/agent-teams`, and `/tools`. Its strip keeps route-aware active state and existing navigation meaning; only `/workspace` and a `/chat?id=<runId>` run view render the right panel/strip/transient-drawer tools surface. Both mount `WorkspaceAdaptiveLayout` and its `components/layout/WorkspaceToolShell.vue`. `useRightPanel()` keeps one shared visibility preference (open by default) and width.
+- `layouts/default.vue` renders the shared left panel/strip/transient-drawer shell for every default-layout route (all but an application in Full screen), including `/agents`, `/agent-teams`, and `/tools`. Its strip keeps route-aware active state and existing navigation meaning; only `/workspace` and a `/chat?id=<runId>` run view render the right panel/strip/transient-drawer tools surface. Both mount `WorkspaceAdaptiveLayout` and its `components/layout/WorkspaceToolShell.vue`. `useRightPanel()` keeps one shared visibility preference (open by default) and width.
 - The default layout has no black responsive header, hamburger, breadcrumb trigger, or ordinary `showHeader` compatibility path. Route-owned page headers remain page concerns, not shell navigation fallbacks.
 - The true phone/PWA route remains `/mobile`, which renders `MobileRemoteAccessShell` through `pages/mobile.vue` with its own phone-first journey and feature gates.
 
@@ -61,7 +61,7 @@ remaining drawer or to the strip/navigation trigger that opened it.
 
 The left surface is a full-height flex column in both docked and drawer presentations. Its bounded content wrapper owns the `AppLeftPanel` scroll region, including the vertically scrollable run-history surface; do not replace that owner with a second shell-level history scroller.
 
-Application-immersive routes still bypass the normal left navigation surfaces through `appLayoutStore.hostShellPresentation`; `layout:false` routes such as `/mobile` bypass the default layout entirely.
+An entered application in Full screen bypasses the normal left navigation surfaces through `appLayoutStore.hostShellPresentation = 'application_full_screen'` (autobyteus-732); beside the navigation, an entered application is drawn by `ApplicationFullModeHost` in the layout's main area; `layout:false` routes such as `/mobile` bypass the default layout entirely.
 
 ## Workspace Center and Right Tools
 

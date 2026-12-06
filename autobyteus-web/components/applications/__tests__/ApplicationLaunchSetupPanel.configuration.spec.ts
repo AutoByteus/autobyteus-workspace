@@ -47,7 +47,7 @@ const SLOT_VIEW = {
 const respond = (routes: { configuration: () => unknown; slots?: unknown[] }) => {
   fetchMock.mockImplementation(async (url: string, init?: RequestInit) => {
     const body = url.endsWith('/execution-resource-configurations')
-      ? { applicationId: 'app-1', slots: routes.slots ?? [], readiness: { status: 'RUNNABLE', issues: [] } }
+      ? { applicationId: 'app-1', slots: routes.slots ?? [], readiness: { status: 'RUNNABLE', issues: [] }, defaultWorkspaceRootPath: '/data/applications/app-1/workspace' }
       : url.endsWith('/available-execution-resources')
         ? []
         : url.endsWith('/configuration') && (init?.method ?? 'GET') in { GET: 1, PUT: 1 }
@@ -100,36 +100,32 @@ describe('ApplicationLaunchSetupPanel with application configuration', () => {
     expect(lastGate(wrapper)).toEqual({ phase: 'ready', isLaunchReady: true, blockingReason: null })
   })
 
-  // The template's $t is the test setup's: the key's last word(s), humanized ("headingSettings" → "Heading settings").
-  const headerOf = (wrapper: ReturnType<typeof mount>) => [
-    wrapper.find('[data-testid="application-launch-setup-title"]').text(),
-    wrapper.find('[data-testid="application-launch-setup-heading"]').exists() ? wrapper.get('[data-testid="application-launch-setup-heading"]').text() : null,
-    wrapper.find('[data-testid="application-launch-setup-description"]').exists() ? wrapper.get('[data-testid="application-launch-setup-description"]').text() : null,
-  ]
+  // autobyteus-732 (DEC-012): no pill, heading sentence or setup kind; the page shows "Agents" and "Settings" sections
+  // for what the app declares, the same on the page and in the Configure panel.
+  const sectionsOf = (wrapper: ReturnType<typeof mount>) => ({
+    agents: wrapper.find('[data-testid="application-agents-section"]').exists(),
+    settings: wrapper.find('[data-testid="application-configuration-section"]').exists(),
+  })
   const stubs = { ApplicationExecutionResourceSlotEditor: { template: '<div />' } }
 
-  it('AC-013 shows the settings header for a settings-only application, on the page and in the Configure panel', async () => {
+  it('shows a section for each thing the app declares, on the page and in the Configure panel', async () => {
+    const cases = [
+      { expected: { agents: false, settings: true }, configuration: () => configurationView('Ryan'), slots: [] },
+      { expected: { agents: true, settings: true }, configuration: () => configurationView('Ryan'), slots: [SLOT_VIEW] },
+      { expected: { agents: true, settings: false }, configuration: () => ({ fields: [], readiness: { status: 'READY', issues: [] } }), slots: [SLOT_VIEW] },
+    ]
     for (const presentation of ['page', 'panel'] as const) {
-      respond({ configuration: () => configurationView('Ryan') })
-      const wrapper = mount(ApplicationLaunchSetupPanel, { props: { applicationId: 'app-1', presentation }, global: { stubs } })
-      await flushPromises()
-      expect(headerOf(wrapper), presentation).toEqual(['Title app setup', 'Heading settings', 'Description settings'])
+      for (const { expected, configuration, slots } of cases) {
+        respond({ configuration, slots: [...slots] })
+        const wrapper = mount(ApplicationLaunchSetupPanel, { props: { applicationId: 'app-1', presentation }, global: { stubs } })
+        await flushPromises()
+        expect(sectionsOf(wrapper), presentation).toEqual(expected)
+        expect(wrapper.text()).not.toContain('titleAppSetup')
+      }
     }
   })
 
-  it('AC-013 shows the combined header for an application with slots and settings, and today\'s for slots only', async () => {
-    respond({ configuration: () => configurationView('Ryan'), slots: [SLOT_VIEW] })
-    const both = mount(ApplicationLaunchSetupPanel, { props: { applicationId: 'app-1' }, global: { stubs } })
-    await flushPromises()
-    expect(headerOf(both)).toEqual(['Title app setup', 'Heading both', 'Description both'])
-
-    respond({ configuration: () => ({ fields: [], readiness: { status: 'READY', issues: [] } }), slots: [SLOT_VIEW] })
-    const slotsOnly = mount(ApplicationLaunchSetupPanel, { props: { applicationId: 'app-1' }, global: { stubs } })
-    await flushPromises()
-    expect(headerOf(slotsOnly)).toEqual(['Title', 'Heading', 'Description'])
-  })
-
-  it('AC-013 shows only the "App setup" pill while the setup loads', async () => {
+  it('shows one loading line while the setup loads, then its sections', async () => {
     let release!: () => void
     const held = new Promise<void>((resolve) => { release = resolve })
     respond({ configuration: () => configurationView('Ryan') })
@@ -137,27 +133,11 @@ describe('ApplicationLaunchSetupPanel with application configuration', () => {
     fetchMock.mockImplementation(async (url: string, init?: RequestInit) => { await held; return answer(url, init) })
     const wrapper = mount(ApplicationLaunchSetupPanel, { props: { applicationId: 'app-1' }, global: { stubs } })
     await flushPromises()
-    expect(headerOf(wrapper)).toEqual(['Title app setup', null, null])
+    expect(wrapper.text()).toContain('Loading')
+    expect(sectionsOf(wrapper)).toEqual({ agents: false, settings: false })
 
     release()
     await flushPromises()
-    expect(headerOf(wrapper)).toEqual(['Title app setup', 'Heading settings', 'Description settings'])
-    expect(wrapper.emitted('setup-kind-change')?.map(([kind]) => kind)).toEqual(['loading', 'settings'])
-  })
-
-  it('DEC-009 reports the setup kind it shows, on the page and in the Configure panel, for every kind', async () => {
-    const cases = [
-      { kind: 'settings', configuration: () => configurationView('Ryan'), slots: [] },
-      { kind: 'both', configuration: () => configurationView('Ryan'), slots: [SLOT_VIEW] },
-      { kind: 'slots', configuration: () => ({ fields: [], readiness: { status: 'READY', issues: [] } }), slots: [SLOT_VIEW] },
-    ] as const
-    for (const presentation of ['page', 'panel'] as const) {
-      for (const { kind, configuration, slots } of cases) {
-        respond({ configuration, slots: [...slots] })
-        const wrapper = mount(ApplicationLaunchSetupPanel, { props: { applicationId: 'app-1', presentation }, global: { stubs } })
-        await flushPromises()
-        expect(wrapper.emitted('setup-kind-change')?.at(-1), `${presentation} ${kind}`).toEqual([kind])
-      }
-    }
+    expect(sectionsOf(wrapper)).toEqual({ agents: false, settings: true })
   })
 })

@@ -51,9 +51,11 @@ beforeEach(async () => { appDataDir = await fs.mkdtemp(path.join(os.tmpdir(), "a
 afterEach(async () => { await fs.rm(appDataDir, { recursive: true, force: true }); });
 
 describe("PeersToNodeKeysMigration (20261201_peers_to_node_keys)", () => {
-  it("is registered last and runs on startup without holding back anything (no lockout: the rest of the node works)", () => {
-    // The registered definition: the last one, this migration, under its dated ID (guideline §4).
-    const registered = new AppDataMigrationRegistry().listDefinitions().at(-1);
+  it("is registered after every released migration and runs on startup without holding back anything (no lockout: the rest of the node works)", () => {
+    // The registered definition under its dated ID; only autobyteus-732's folder migration is appended after it (guideline §4).
+    const definitions = new AppDataMigrationRegistry().listDefinitions();
+    expect(definitions.at(-1)!.id).toBe("20261204_application_short_folders");
+    const registered = definitions.at(-2);
     expect(registered).toBeInstanceOf(PeersToNodeKeysMigration);
     expect(registered!.id).toBe("20261201_peers_to_node_keys");
     const migration = new PeersToNodeKeysMigration("/unused");

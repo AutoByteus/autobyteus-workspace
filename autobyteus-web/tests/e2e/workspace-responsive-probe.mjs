@@ -1121,8 +1121,8 @@ async function validateGlobalDefaultLayoutRoutes(browser) {
   return { viewport, routeResults, consoleMessages, failures };
 }
 
-async function validateApplicationImmersiveBoundary(browser) {
-  const viewport = { name: 'application-immersive-route-700x700', width: 700, height: 700 };
+async function validateApplicationEnteredBoundary(browser) {
+  const viewport = { name: 'application-entered-route-700x700', width: 700, height: 700 };
   const failures = [];
   const steps = [];
   const consoleMessages = [];
@@ -1142,87 +1142,86 @@ async function validateApplicationImmersiveBoundary(browser) {
       return { viewport, route: '/applications', steps, consoleMessages, failures };
     }
 
-    const applicationCard = page.locator('button').filter({ has: page.locator('h3') }).first();
+    // The application card (autobyteus-732): its whole surface is an "Open <name>" button over the card.
+    const applicationCard = page.locator('[data-testid="application-card"]').first();
     if (!(await applicationCard.isVisible().catch(() => false))) {
       failures.push('/applications did not render a discoverable application card');
       return { viewport, route: '/applications', steps, consoleMessages, failures };
     }
     const applicationName = await applicationCard.locator('h3').innerText();
-    await applicationCard.click();
-    await page.waitForSelector('[data-testid="application-setup-phase"]', { state: 'visible', timeout: 20000 });
-    await page.waitForSelector('[data-testid="application-pre-entry-gate"]', { state: 'visible', timeout: 20000 });
+    await applicationCard.getByRole('button', { name: `Open ${applicationName}` }).click();
+    // The application page (autobyteus-732 REQ-009): header with Enter, inside the default shell.
+    await page.waitForSelector('[data-testid="application-page-header"]', { state: 'visible', timeout: 20000 });
     await page.waitForTimeout(500);
-    const setupState = await collect(page, 'application-setup-initial');
-    steps.push({ step: 'setup', applicationName, url: page.url(), state: setupState });
-    if (!setupState.visibleState.leftStrip) failures.push('application setup route did not retain the shared left navigation strip');
+    const setupState = await collect(page, 'application-page-initial');
+    steps.push({ step: 'application-page', applicationName, url: page.url(), state: setupState });
+    if (!setupState.visibleState.leftStrip) failures.push('application page did not retain the shared left navigation strip');
     if (setupState.visibleState.adaptive || setupState.visibleState.rightPanel || setupState.visibleState.rightStrip || setupState.visibleState.rightDrawer) {
-      failures.push('application setup route inherited the workspace-only adaptive/right-tools surface');
+      failures.push('application page inherited the workspace-only adaptive/right-tools surface');
     }
 
-    // The bundled Brief Studio fixture requires a model-backed team setup. Use
-    // the first real model exposed by the current API catalog, then save the
-    // setup through the product UI before entering the immersive host.
-    const modelTrigger = page.getByRole('button', { name: 'Select a default model' });
-    if (await modelTrigger.isVisible().catch(() => false)) {
-      await modelTrigger.click();
-      await page.waitForTimeout(300);
-      const firstModel = page.locator('li.pl-6').first();
-      if (!(await firstModel.isVisible().catch(() => false))) {
-        failures.push('application setup exposed no selectable model for the required bundled team');
-      } else {
-        await firstModel.click();
-        await page.waitForTimeout(300);
-      }
-    }
-
-    const saveSetup = page.getByRole('button', { name: 'Save setup' });
-    if (await saveSetup.isVisible().catch(() => false) && !(await saveSetup.isDisabled().catch(() => true))) {
-      await saveSetup.click();
-      await page.waitForTimeout(700);
-    }
-
-    const enterApplication = page.getByRole('button', { name: 'Enter application' });
-    if (await enterApplication.isDisabled().catch(() => true)) {
-      const gateText = await page.locator('[data-testid="application-pre-entry-gate"]').innerText().catch(() => '');
-      failures.push(`application setup could not reach the immersive-entry gate: ${gateText.replace(/\s+/g, ' ').trim()}`);
+    const enterApplication = page.getByTestId('application-page-enter');
+    try {
+      await page.waitForFunction(() => {
+        const button = document.querySelector('[data-testid="application-page-enter"]');
+        return button && !button.disabled;
+      }, undefined, { timeout: 20000 });
+    } catch {
+      const reason = await page.getByTestId('application-page-entry-reason').innerText().catch(() => '');
+      failures.push(`the application could not be entered: ${reason.replace(/\s+/g, ' ').trim()} (use a node whose application needs no setup, such as the configuration fixture)`);
       return { viewport, route: '/applications/:id', steps, consoleMessages, failures };
     }
 
+    // Entered: the app beside the navigation, under its bar; no workspace-only surfaces (REQ-001).
     await enterApplication.click();
-    await page.waitForSelector('[data-testid="application-immersive-phase"]', { state: 'visible', timeout: 20000 });
+    await page.waitForSelector('[data-testid="application-full-mode-bar"]', { state: 'visible', timeout: 20000 });
     await page.waitForTimeout(700);
-    const immersiveState = await collect(page, 'application-immersive');
-    steps.push({ step: 'immersive', url: page.url(), state: immersiveState });
-    if (!immersiveState.rects?.main?.visible) {
-      failures.push('application immersive phase did not render its application host surface');
+    const enteredState = await collect(page, 'application-entered');
+    steps.push({ step: 'entered', url: page.url(), state: enteredState });
+    if (!(await page.getByTestId('application-surface-canvas').isVisible().catch(() => false))) {
+      failures.push('the entered application did not render its application surface');
     }
-    if (immersiveState.visibleState.leftStrip || immersiveState.visibleState.leftPanelShell || immersiveState.visibleState.adaptive || immersiveState.visibleState.rightPanel || immersiveState.visibleState.rightStrip || immersiveState.visibleState.rightDrawer) {
-      failures.push('application immersive phase leaked standard default-shell/adaptive/right-tool surfaces');
+    if (!enteredState.visibleState.leftStrip && !enteredState.visibleState.leftAside) {
+      failures.push('the entered application did not keep the navigation beside it');
     }
-    if (!(await page.locator('[data-testid="application-immersive-trigger"]').isVisible().catch(() => false))) {
-      failures.push('application immersive phase did not expose its host-controls trigger');
-    } else {
-      await page.getByTestId('application-immersive-trigger').click();
-      await page.waitForTimeout(100);
-      if (!(await page.getByTestId('application-immersive-control-panel').isVisible().catch(() => false))) {
-        failures.push('application immersive host-controls trigger did not open its control panel');
-      }
-      await page.getByTestId('application-immersive-close').click();
-      await page.waitForTimeout(100);
-      if (await page.getByTestId('application-immersive-control-panel').isVisible().catch(() => false)) {
-        failures.push('application immersive host-controls close action did not close its control panel');
-      }
-      await page.getByTestId('application-immersive-trigger').click();
-      await page.waitForTimeout(100);
+    if (enteredState.visibleState.adaptive || enteredState.visibleState.rightPanel || enteredState.visibleState.rightStrip || enteredState.visibleState.rightDrawer) {
+      failures.push('the entered application leaked workspace-only adaptive/right-tool surfaces');
     }
+    const barBox = await page.getByTestId('application-full-mode-bar').boundingBox();
+    const canvasBox = await page.getByTestId('application-surface-canvas').boundingBox();
+    if (!barBox || !canvasBox || canvasBox.y < barBox.y + barBox.height - 1) failures.push('the bar overlays the application');
+    await page.getByTestId('application-full-mode-menu-button').click();
+    await page.waitForTimeout(150);
+    const menuBox = await page.getByTestId('application-full-mode-menu').boundingBox();
+    if (!menuBox) failures.push('the bar ⋯ did not open its menu');
+    else if (menuBox.x < 0 || menuBox.x + menuBox.width > viewport.width || menuBox.y + menuBox.height > viewport.height) failures.push('the bar menu does not fit the window');
+    await page.keyboard.press('Escape');
+    await page.waitForTimeout(150);
+    if (await page.getByTestId('application-full-mode-menu').isVisible().catch(() => false)) failures.push('Escape did not close the bar menu');
 
-    await page.getByTestId('application-immersive-exit').click();
-    await page.waitForURL((url) => url.pathname === '/applications', { timeout: 20000 });
+    // Leaving by the navigation restores the default shell; the app keeps running (its running row).
+    // On a narrow window the strip only opens the navigation drawer (`data-strip-activation="open-drawer"`); its
+    // Applications row navigates. Otherwise the strip icon (or the docked panel's row) navigates directly.
+    const strip = page.locator('[data-test="workspace-left-navigation-strip"]:visible').first();
+    const stripActivation = await strip.getAttribute('data-strip-activation', { timeout: 2000 }).catch(() => null);
+    const panelApplicationsRow = page.locator('[data-test="app-left-panel-primary-nav"]:visible button').filter({ hasText: /^\s*Applications\b/ }).first();
+    if (stripActivation) {
+      await strip.locator('[data-nav-key="applications"]').click();
+      if (stripActivation === 'open-drawer') {
+        await panelApplicationsRow.waitFor({ state: 'visible', timeout: 10000 });
+        await panelApplicationsRow.click();
+      }
+    } else {
+      await panelApplicationsRow.click();
+    }
+    steps.push({ step: 'leave through Applications', stripActivation });
+    await page.waitForURL((url) => url.pathname === '/applications' && !url.search.includes('view=app'), { timeout: 20000 });
     await page.waitForTimeout(500);
-    const exitState = await collect(page, 'application-exit');
-    steps.push({ step: 'exit', url: page.url(), state: exitState });
-    if (!exitState.visibleState.leftStrip && !exitState.visibleState.leftAside) failures.push('application exit did not restore the shared default shell navigation');
-    if (exitState.visibleState.adaptive || exitState.visibleState.rightPanel || exitState.visibleState.rightStrip || exitState.visibleState.rightDrawer) failures.push('application exit retained immersive/workspace-only surfaces');
+    const exitState = await collect(page, 'application-left');
+    steps.push({ step: 'left', url: page.url(), state: exitState });
+    if (!exitState.visibleState.leftStrip && !exitState.visibleState.leftAside) failures.push('leaving the application did not restore the shared default shell navigation');
+    if (exitState.visibleState.adaptive || exitState.visibleState.rightPanel || exitState.visibleState.rightStrip || exitState.visibleState.rightDrawer) failures.push('leaving the application retained workspace-only surfaces');
+    if (await page.getByTestId('application-full-mode-bar').isVisible().catch(() => false)) failures.push('the bar is still shown after leaving the application');
   } finally {
     if (failOnConsoleError) {
       const consoleErrors = consoleMessages.filter((message) => message.type === 'error' || message.type === 'pageerror');
@@ -1357,16 +1356,16 @@ const run = async () => {
     });
     for (const failure of globalDefaultLayoutRoutes.failures) failures.push(`global-default-layout: ${failure}`);
 
-    const applicationImmersiveBoundary = await validateApplicationImmersiveBoundary(browser);
+    const applicationEnteredBoundary = await validateApplicationEnteredBoundary(browser);
     results.push({
-      viewport: applicationImmersiveBoundary.viewport,
-      route: applicationImmersiveBoundary.route,
-      initial: applicationImmersiveBoundary.steps[0]?.state ?? null,
-      interactions: applicationImmersiveBoundary.steps,
-      consoleMessages: applicationImmersiveBoundary.consoleMessages,
-      failures: applicationImmersiveBoundary.failures,
+      viewport: applicationEnteredBoundary.viewport,
+      route: applicationEnteredBoundary.route,
+      initial: applicationEnteredBoundary.steps[0]?.state ?? null,
+      interactions: applicationEnteredBoundary.steps,
+      consoleMessages: applicationEnteredBoundary.consoleMessages,
+      failures: applicationEnteredBoundary.failures,
     });
-    for (const failure of applicationImmersiveBoundary.failures) failures.push(`application-immersive: ${failure}`);
+    for (const failure of applicationEnteredBoundary.failures) failures.push(`application-entered: ${failure}`);
   } finally {
     await browser.close();
   }

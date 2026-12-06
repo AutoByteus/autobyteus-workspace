@@ -1,3 +1,4 @@
+import type { ApplicationRunVisibility } from "../run-history/services/application-run-visibility.js";
 import { OrgUnitMemberViews } from "../run-history/services/org-unit-member-views.js";
 import { AgentOrgContainerStore } from "../run-history/store/agent-org-container-store.js";
 import { AgentMemoryLayout } from "../agent-memory/store/agent-memory-layout.js";
@@ -193,6 +194,8 @@ export const composeCollaboration = async (input: Readonly<{
   running: RunningAgentsComposition;
   /** The peer-started runs their delegating node closed (autobyteus-591 DN-6), loaded; they leave the run list. */
   closedDelegations: Pick<ClosedDelegations, "has">;
+  /** Installed applications' runs and folders in the run list (autobyteus-732, DS-007); the studio's (the standalone host serves no run list). */
+  applicationRunVisibility?: ApplicationRunVisibility;
 }>): Promise<Collaboration> => {
   const { memoryDir, taskSide, runs } = input;
   const { tree, resources } = taskSide;
@@ -351,11 +354,13 @@ export const composeCollaboration = async (input: Readonly<{
       agentViews: new AgentRunViewProjectionService(memoryDir), metadata: new AgentRunMetadataStore(memoryDir),
       tokenUsage: new TokenUsageRunStore(), fileChanges: () => getRunFileChangeProjectionService() });
     releases.push(setProcessAgentOrgMemberRunViewProjectionService(new AgentOrgMemberRunViewProjectionService({ memoryDir, peerRunOf, units: orgUnitMembers })));
-    const agentRunHistory = new AgentRunHistoryService(memoryDir, { tree, workGuard: runs.delegatedWorkGuard, episodicCatalog: input.episodicCatalog });
+    const agentRunHistory = new AgentRunHistoryService(memoryDir, { tree, workGuard: runs.delegatedWorkGuard, episodicCatalog: input.episodicCatalog,
+      applicationRunVisibility: input.applicationRunVisibility });
     releases.push(setProcessAgentRunHistoryService(agentRunHistory));
     releases.push(setProcessTeamRunHistoryService(runs.teamRunHistoryService));
     releases.push(setProcessWorkspaceRunHistoryService(new WorkspaceRunHistoryService({ tree, closedDelegations: input.closedDelegations,
-      agentRunHistoryService: agentRunHistory, teamRunHistoryService: runs.teamRunHistoryService })));
+      agentRunHistoryService: agentRunHistory, teamRunHistoryService: runs.teamRunHistoryService,
+      applicationRunVisibility: input.applicationRunVisibility })));
     const views = createRunViewSources({ memoryDir, streams: taskSide.viewStreams, rows: { peerRunOf, runTree }, registrations: input.activeRoots,
       closedTasks: taskSide.closedTasks, restorability });
     const delegatedRunAgents = new DelegatedRunAgentsReader(tree, taskSide.containers);

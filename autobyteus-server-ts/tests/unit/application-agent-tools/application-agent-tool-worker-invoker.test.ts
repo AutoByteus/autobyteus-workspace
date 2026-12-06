@@ -21,13 +21,15 @@ const toolResult = { content: [{ type: "text", text: "ok" }] };
 
 const buildHarness = () => {
   const controller = new ApplicationEngineController();
+  const stopped = new Set<string>();
   const launcher = new ApplicationEngineLauncher({
-    applicationBundleService: {} as never,
+    applicationBundleService: { getApplicationById: async () => ({ name: "Probe App" }) } as never,
     storageLifecycleService: {} as never,
     orchestrationHostService: {} as never,
     agentStreamingService: { stopApplication: vi.fn() } as never,
     applicationConfiguration: {} as never,
     controller,
+    stopMarks: { isStopped: (applicationId: string) => stopped.has(applicationId) },
   });
   const handle = {
     client: { request: vi.fn(async () => toolResult), close: vi.fn(async () => undefined) },
@@ -48,7 +50,7 @@ const buildHarness = () => {
       ...createApplicationEngineBaseStatus(APPLICATION_ID), state: "failed", lastFailure: "Application worker exited unexpectedly (code=1, signal=null).",
     });
   };
-  return { controller, launcher, invoker, start, crash };
+  return { controller, launcher, invoker, start, crash, stopped };
 };
 
 afterEach(() => vi.restoreAllMocks());
@@ -73,5 +75,18 @@ describe("ApplicationAgentToolWorkerInvoker after a worker crash", () => {
     await expect(invoker.invoke(command)).resolves.toEqual(toolResult);
     expect(start).toHaveBeenCalledTimes(2);
     expect(controller.getStatus(APPLICATION_ID).state).toBe("ready");
+  });
+});
+
+describe("ApplicationAgentToolWorkerInvoker for an app the user stopped (autobyteus-732)", () => {
+  it("refuses with APPLICATION_STOPPED and the app's name, and does not start the worker", async () => {
+    const { invoker, start, stopped } = buildHarness();
+    stopped.add(APPLICATION_ID);
+
+    await expect(invoker.invoke(command)).rejects.toMatchObject({
+      code: "APPLICATION_STOPPED",
+      message: "Probe App is stopped. Open it in AutoByteus to use its tools.",
+    });
+    expect(start).not.toHaveBeenCalled();
   });
 });

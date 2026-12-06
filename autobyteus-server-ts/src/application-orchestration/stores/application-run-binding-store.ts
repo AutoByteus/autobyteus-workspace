@@ -1,11 +1,10 @@
 import type { ApplicationAgentBindingRecord } from "../domain/models.js";
 import type { DatabaseSync } from "node:sqlite";
-import { openApplicationDatabase } from "../../application-storage/utils/open-application-database.js";
 import type {
   ApplicationAgentBindingListFilter,
   ApplicationExecutionResourceRef,
 } from "@autobyteus/application-sdk-contracts";
-import { ApplicationPlatformStateStore } from "../../application-storage/stores/application-platform-state-store.js";
+import type { ApplicationPlatformStateStore } from "../../application-storage/stores/application-platform-state-store.js";
 import { ApplicationRunBindingRecordCodec } from "../domain/application-run-binding-record-codec.js";
 
 export const APPLICATION_AGENT_TEAM_MEMBER_STORAGE_RUNTIME_KIND = "AGENT_TEAM_MEMBER" as const;
@@ -28,7 +27,8 @@ const ensureTables = (db: DatabaseSync): void => {
       updated_at TEXT NOT NULL,
       terminated_at TEXT,
       last_error_message TEXT,
-      summary_json TEXT NOT NULL
+      summary_json TEXT NOT NULL,
+      ended_as TEXT NOT NULL DEFAULT 'DONE' CHECK (ended_as IN ('DONE','STOPPED','FAILED'))
     );
     CREATE INDEX IF NOT EXISTS __autobyteus_run_bindings_by_status
       ON __autobyteus_run_bindings (status, updated_at DESC);
@@ -44,7 +44,25 @@ const ensureTables = (db: DatabaseSync): void => {
       PRIMARY KEY (binding_id, member_address)
     );
   `);
+  // Record D (autobyteus-732, SR-009) on a table made before it: 'DONE', what such a binding has always shown.
+  if (!hasEndedAsColumn(db)) {
+    db.exec(`ALTER TABLE __autobyteus_run_bindings
+      ADD COLUMN ended_as TEXT NOT NULL DEFAULT 'DONE' CHECK (ended_as IN ('DONE','STOPPED','FAILED'))`);
+  }
 };
+
+const hasEndedAsColumn = (db: DatabaseSync): boolean =>
+  (db.prepare(`PRAGMA table_info(__autobyteus_run_bindings)`).all() as Array<{ name: string }>)
+    .some((column) => column.name === "ended_as");
+
+/** Record D: how a binding ended. Written once, at its terminal transition; read only for an ended binding. */
+export type ApplicationRunBindingEndedAs = "DONE" | "STOPPED" | "FAILED";
+
+/** A binding with record D, for the Agent activity projection. */
+export type ApplicationRunBindingActivityRecord = Readonly<{
+  binding: ApplicationAgentBindingRecord;
+  endedAs: ApplicationRunBindingEndedAs;
+}>;
 
 const hasBindingState = (db: DatabaseSync): boolean => Boolean(db.prepare(
   `SELECT 1
@@ -69,37 +87,19 @@ const normalizeResourceColumns = (executionResourceRef: ApplicationExecutionReso
 export class ApplicationRunBindingStore {
   constructor(
     private readonly dependencies: {
-      platformStateStore?: ApplicationPlatformStateStore;
-    } = {},
+      platformStateStore: ApplicationPlatformStateStore;
+    },
   ) {}
 
   private get platformStateStore(): ApplicationPlatformStateStore {
-    return this.dependencies.platformStateStore ?? new ApplicationPlatformStateStore();
+    return this.dependencies.platformStateStore;
   }
 
-  async listKnownApplicationIds(): Promise<string[]> {
-    const applicationIds = new Set<string>();
-    for (const databasePath of this.platformStateStore.listExistingPlatformDatabasePaths()) {
-      const db = openApplicationDatabase(databasePath, { readOnly: true });
-      try {
-        const tables = db.prepare(`SELECT name FROM sqlite_master WHERE type = 'table'`).all() as Array<{ name: string }>;
-        if (!tables.some((table) => table.name === "__autobyteus_run_bindings")) {
-          continue;
-        }
-        const rows = db.prepare(`SELECT DISTINCT json_extract(summary_json, '$.applicationId') AS application_id FROM __autobyteus_run_bindings`).all() as Array<{ application_id: string | null }>;
-        for (const row of rows) {
-          if (typeof row.application_id === "string" && row.application_id.trim()) {
-            applicationIds.add(row.application_id.trim());
-          }
-        }
-      } finally {
-        db.close();
-      }
-    }
-    return Array.from(applicationIds).sort((left, right) => left.localeCompare(right));
-  }
-
-  async persistBinding(summary: ApplicationAgentBindingRecord): Promise<ApplicationAgentBindingRecord> {
+  /** `endedAs`, given at a binding's terminal transition only, sets record D (autobyteus-732). */
+  async persistBinding(
+    summary: ApplicationAgentBindingRecord,
+    options: Readonly<{ endedAs?: ApplicationRunBindingEndedAs }> = {},
+  ): Promise<ApplicationAgentBindingRecord> {
     const current = ApplicationRunBindingRecordCodec.decode(summary);
     return this.platformStateStore.withTransaction(current.applicationId, (db) => {
       ensureTables(db);
@@ -157,6 +157,10 @@ export class ApplicationRunBindingStore {
         current.lastErrorMessage,
         JSON.stringify(current),
       );
+      if (options.endedAs !== undefined) {
+        db.prepare(`UPDATE __autobyteus_run_bindings SET ended_as = ? WHERE binding_id = ?`)
+          .run(options.endedAs, current.bindingId);
+      }
 
       db.prepare(`DELETE FROM __autobyteus_run_binding_members WHERE binding_id = ?`).run(current.bindingId);
       const insertMember = db.prepare(
@@ -235,6 +239,26 @@ export class ApplicationRunBindingStore {
         )
         .all(...params) as Array<{ summary_json: string }>;
       return rows.map((row) => cloneSummary(hydrateSummary(row)));
+    });
+    return result ?? [];
+  }
+
+  /** Every binding of the app with record D, newest first (the Agent activity projection, autobyteus-732). */
+  async listBindingActivity(applicationId: string): Promise<ApplicationRunBindingActivityRecord[]> {
+    const result = await this.platformStateStore.withExistingDatabase(applicationId, (db) => {
+      if (!hasBindingState(db)) return [];
+      const endedAs = hasEndedAsColumn(db) ? "ended_as" : "'DONE'";
+      const rows = db
+        .prepare(
+          `SELECT summary_json, ${endedAs} AS ended_as
+             FROM __autobyteus_run_bindings
+            ORDER BY updated_at DESC, created_at DESC`,
+        )
+        .all() as Array<{ summary_json: string; ended_as: ApplicationRunBindingEndedAs }>;
+      return rows.map((row) => Object.freeze({
+        binding: cloneSummary(hydrateSummary(row)),
+        endedAs: row.ended_as,
+      }));
     });
     return result ?? [];
   }

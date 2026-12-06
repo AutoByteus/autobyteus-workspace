@@ -304,8 +304,10 @@ import {
   useSettingsNavigationResize,
 } from '~/composables/useSettingsNavigationResize';
 
+// autobyteus-732 (SR-009): Settings shows without the navigation, in the default layout, so entered applications
+// kept there stay alive while it is open.
 definePageMeta({
-  layout: 'settings',
+  hostNavigation: false,
 });
 
 type SettingsSection =
