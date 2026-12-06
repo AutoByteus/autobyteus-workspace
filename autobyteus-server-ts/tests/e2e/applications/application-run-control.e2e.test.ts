@@ -323,8 +323,9 @@ describe("running, stopping and entering an application through the built Studio
       (list) => statusOf(list, workingRunId) === "WORKING" && statusOf(list, doneRunId) === "DONE");
     note("ARC-03.activity", rows);
     expect(rows.every((row) => row.runKind === "AGENT_TEAM" && row.name === "Probe Team")).toBe(true);
-    // "What it was asked" (REQ-011): soft, so the rest of the journey still runs when it is missing.
-    expect.soft(rows.find((row) => row.runId === workingRunId)!.request).toContain("HOLD_TURN");
+    // "What it was asked" (REQ-011): the first input the app sent (SR-010).
+    expect(rows.find((row) => row.runId === workingRunId)!.request).toContain("HOLD_TURN");
+    expect(rows.find((row) => row.runId === doneRunId)!.request).not.toBe("");
     expect(rows.map((row) => row.runId)).toEqual([...rows].sort((a, b) => String(b.lastActivityAt).localeCompare(String(a.lastActivityAt))).map((row) => row.runId));
 
     singleStopRunId = await launch("HOLD_TURN");

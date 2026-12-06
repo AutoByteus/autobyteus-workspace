@@ -264,7 +264,8 @@ try {
   const appTile = appsPage.locator('h3', { hasText: 'Configuration Probe' });
   await appTile.waitFor({ timeout: timeoutMs });
   await appsPage.screenshot({ path: path.join(outputDir, 'BRW-01-applications-page.png') });
-  await appTile.click();
+  // The whole card opens the application page (autobyteus-732): its "Open <name>" button covers the card.
+  await appsPage.getByRole('button', { name: 'Open Configuration Probe' }).click();
   await appsPage.waitForURL(`**/applications/${encodeURIComponent(applicationId)}`, { timeout: timeoutMs });
   await appsPage.waitForSelector(test('application-configuration-section'), { timeout: timeoutMs });
   await appsPage.screenshot({ path: path.join(outputDir, 'BRW-01-setup-page.png') });

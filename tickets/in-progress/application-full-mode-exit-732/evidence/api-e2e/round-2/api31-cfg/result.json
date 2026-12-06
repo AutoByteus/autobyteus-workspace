@@ -1,0 +1,107 @@
+{
+  "startedAt": "2026-12-06T01:46:45.140Z",
+  "result": "Pass",
+  "platform": "darwin-arm64",
+  "node": "v22.23.1",
+  "browserExecutable": "playwright-default",
+  "cases": {
+    "API-30a": {
+      "result": "Pass",
+      "labels": [
+        "Operator name",
+        "Greeting",
+        "Draft tone",
+        "Platforms",
+        "Maximum leads",
+        "Verbose",
+        "API key"
+      ],
+      "enterDisabled": true,
+      "reason": "Operator name is required."
+    },
+    "API-30b": {
+      "result": "Pass",
+      "rangeMessage": "Maximum leads must be at most 50.",
+      "saveDisabled": true
+    },
+    "API-30c-kinds": {
+      "result": "Pass",
+      "savedStates": {
+        "operator": "Ada Lovelace",
+        "greeting": "hello",
+        "draftTone": "direct",
+        "platforms": [
+          "reddit",
+          "hackernews"
+        ],
+        "maxLeads": 20,
+        "verbose": true
+      }
+    },
+    "API-30c": {
+      "result": "Pass",
+      "unsavedReason": "Save or cancel your changes first.",
+      "secretReason": "API key is not set.",
+      "secretState": "Set",
+      "enterEnabled": true,
+      "passwordFieldType": "password"
+    },
+    "API-30d": {
+      "result": "Pass",
+      "fakeServiceReceivedExactValue": true
+    },
+    "API-30e": {
+      "result": "Pass",
+      "replacedValueUsedByBackend": true,
+      "requiredSecretHasNoRemove": true
+    },
+    "API-30f": {
+      "result": "Pass",
+      "responsesSeen": 1908,
+      "responsesHoldingSecret": [],
+      "requestsSeen": 1908,
+      "requestsHoldingSecret": [
+        "PUT /rest/applications/bundle-app__6170706c69636174696f6e2d6c6f63616c3a253246766172253246666f6c6465727325324637772532463972345f73315f7334327a3366376331333662706a66307230303030676e253246542532466175746f6279746575732d6170702d636f6e6669672d70726f62652d61744d6a57562532467061636b616765__636f6e66696775726174696f6e2d70726f6265/configuration",
+        "PUT /rest/applications/bundle-app__6170706c69636174696f6e2d6c6f63616c3a253246766172253246666f6c6465727325324637772532463972345f73315f7334327a3366376331333662706a66307230303030676e253246542532466175746f6279746575732d6170702d636f6e6669672d70726f62652d61744d6a57562532467061636b616765__636f6e66696775726174696f6e2d70726f6265/configuration"
+      ],
+      "domHoldsSecret": 0,
+      "storageHoldsSecret": 0,
+      "consoleHoldsSecret": 0,
+      "dataFilesSearched": 109,
+      "dataFilesHoldingSecret": []
+    }
+  },
+  "browserErrors": [
+    "pageerror: Failed to read the 'localStorage' property from 'Window': The document is sandboxed and lacks the 'allow-same-origin' flag."
+  ],
+  "cleanup": {
+    "frontend": "terminated:69757",
+    "backend": "terminated:69370",
+    "tempRoot": "removed"
+  },
+  "error": null,
+  "search": {
+    "responsesSeen": 1908,
+    "responsesHoldingSecret": [],
+    "requestsSeen": 1908,
+    "requestsHoldingSecret": [
+      "PUT /rest/applications/bundle-app__6170706c69636174696f6e2d6c6f63616c3a253246766172253246666f6c6465727325324637772532463972345f73315f7334327a3366376331333662706a66307230303030676e253246542532466175746f6279746575732d6170702d636f6e6669672d70726f62652d61744d6a57562532467061636b616765__636f6e66696775726174696f6e2d70726f6265/configuration",
+      "PUT /rest/applications/bundle-app__6170706c69636174696f6e2d6c6f63616c3a253246766172253246666f6c6465727325324637772532463972345f73315f7334327a3366376331333662706a66307230303030676e253246542532466175746f6279746575732d6170702d636f6e6669672d70726f62652d61744d6a57562532467061636b616765__636f6e66696775726174696f6e2d70726f6265/configuration"
+    ],
+    "domHoldsSecret": 0,
+    "storageHoldsSecret": 0,
+    "consoleHoldsSecret": 0,
+    "dataFilesSearched": 109,
+    "dataFilesHoldingSecret": [],
+    "logFilesSearched": 78,
+    "logFilesHoldingSecret": 0,
+    "probeLogFilesHoldingSecret": 0
+  },
+  "isolation": {
+    "tempRoot": "/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/autobyteus-app-config-probe-atMjWV",
+    "backendPort": 49579,
+    "frontendPort": 49580
+  },
+  "consoleLineCount": 12,
+  "finishedAt": "2026-12-06T01:47:00.261Z"
+}

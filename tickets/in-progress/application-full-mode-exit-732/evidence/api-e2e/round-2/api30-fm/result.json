@@ -1,0 +1,253 @@
+{
+  "startedAt": "2026-12-06T01:35:20.599Z",
+  "result": "Pass",
+  "platform": "darwin-arm64",
+  "node": "v22.23.1",
+  "cases": {
+    "FM-01": {
+      "removedWording": [],
+      "defaultFolder": "/private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/application-full-mode-probe-m4jqWB/server-data/applications/configuration-probe/workspace",
+      "agentsSection": [
+        "Agents",
+        "Team",
+        "PT",
+        "Probe Team",
+        "comes with the app",
+        "Runtime",
+        "Antigravity CLI",
+        "AutoByteus",
+        "Codex App Server",
+        "Claude Agent SDK",
+        "Model",
+        "Choose a model",
+        "Folder",
+        "Default folder",
+        "Custom folder",
+        "/private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/application-full-mode-probe-m4jqWB/server-data/applications/configuration-probe/workspace",
+        "Different model for each member"
+      ],
+      "unsavedReason": "Save or cancel your changes first.",
+      "chooser": false,
+      "stopBeforeRunning": false
+    },
+    "FM-02": {
+      "bar": "CP Configuration Probe 1 agent working",
+      "navigationShown": true,
+      "panel": [
+        "Configuration Probe: agent activity",
+        "The agents Configuration Probe started. They aren't in your run list. Open one to see its work.",
+        "PT",
+        "Probe Team",
+        "Working",
+        "now",
+        "HOLD_TURN look for leads",
+        "PT",
+        "Probe Team",
+        "Done",
+        "now",
+        "hello from the probe"
+      ],
+      "worker": {
+        "pid": 48662,
+        "startedAt": "2026-12-06T01:35:47.867Z",
+        "ticks": 0
+      },
+      "startedAt": "2026-12-06T01:35:47.870Z"
+    },
+    "FM-03": {
+      "away": {
+        "hostHidden": true,
+        "frameAttached": true,
+        "runningRow": true
+      },
+      "back": {
+        "sameFrame": true,
+        "sameLoad": true,
+        "note": "kept while away",
+        "scrollTop": 300,
+        "counter": 2
+      },
+      "workerBack": {
+        "pid": 48662,
+        "startedAt": "2026-12-06T01:35:47.867Z",
+        "ticks": 13
+      },
+      "ticksAway": 12
+    },
+    "FM-04": {
+      "fromPanel": {
+        "onSettingsFrameAttached": true,
+        "back": {
+          "sameFrame": true,
+          "sameLoad": true,
+          "note": "kept while away",
+          "scrollTop": 300,
+          "counter": 2
+        }
+      },
+      "fromStrip": {
+        "onSettingsFrameAttached": true,
+        "back": {
+          "sameFrame": true,
+          "sameLoad": true,
+          "note": "kept while away",
+          "scrollTop": 300,
+          "counter": 2
+        }
+      }
+    },
+    "FM-05": {
+      "fullScreen": {
+        "bar": false,
+        "navigation": false
+      },
+      "fullScreenMenu": [
+        "CP",
+        "Configuration Probe",
+        "1 agent working",
+        "Exit full screen",
+        "Back to AutoByteus",
+        "Configure",
+        "Reload page",
+        "Stop application"
+      ],
+      "backTo": "/agents",
+      "fullScreenAgain": false,
+      "browserBackTo": "/agents",
+      "workerAfterBack": {
+        "pid": 48662,
+        "startedAt": "2026-12-06T01:35:47.867Z",
+        "ticks": 145
+      },
+      "startedAt": "2026-12-06T01:35:47.870Z"
+    },
+    "FM-06": {
+      "newLoad": true,
+      "counter": 0,
+      "worker": {
+        "pid": 48662,
+        "startedAt": "2026-12-06T01:35:47.867Z",
+        "ticks": 148
+      },
+      "ticksBeforeReload": 146
+    },
+    "FM-07": {
+      "worker": {
+        "pid": 48662,
+        "startedAt": "2026-12-06T01:35:47.867Z",
+        "ticks": 153
+      },
+      "bar": "CP Configuration Probe 1 agent working"
+    },
+    "FM-08": {
+      "card": [
+        "CP",
+        "Configuration Probe",
+        "Running · 1 agent working",
+        "Test fixture (autobyteus-37): declares every configuration field kind; its backend uses them and, on purpose, mishandles the resolved secret.",
+        "Stop",
+        "Enter"
+      ],
+      "cardStop": true,
+      "cardEnter": true
+    },
+    "FM-09": {
+      "bar": "CP Configuration Probe 1 个智能体工作中",
+      "menu": [
+        "智能体活动",
+        "配置",
+        "重新加载页面",
+        "停止应用"
+      ],
+      "panel": [
+        "Configuration Probe：智能体活动",
+        "Configuration Probe 启动的智能体。它们不在你的运行列表中。打开一个即可查看其工作。",
+        "PT",
+        "Probe Team",
+        "工作中",
+        "刚刚",
+        "HOLD_TURN look for leads",
+        "PT",
+        "Probe Team",
+        "已完成",
+        "刚刚",
+        "hello from the probe"
+      ]
+    },
+    "FM-10": {
+      "barBox": {
+        "x": 50,
+        "y": 0,
+        "width": 340,
+        "height": 40
+      },
+      "workingText": "1",
+      "menuBox": {
+        "x": 114,
+        "y": 76,
+        "width": 256,
+        "height": 295
+      },
+      "strip": true
+    },
+    "FM-11": {
+      "stopBody": "Configuration Probe and its working agent stop now. What it saved is kept. It starts again the next time you enter it.",
+      "afterStop": {
+        "returnedTo": "/agents",
+        "frameGone": true,
+        "status": {
+          "applicationId": "bundle-app__6170706c69636174696f6e2d6c6f63616c3a25324670726976617465253246766172253246666f6c6465727325324637772532463972345f73315f7334327a3366376331333662706a66307230303030676e253246542532466170706c69636174696f6e2d66756c6c2d6d6f64652d70726f62652d6d346a7157422532467061636b616765__636f6e66696775726174696f6e2d70726f6265",
+          "state": "stopped",
+          "ready": false,
+          "startedAt": null,
+          "lastFailure": null,
+          "exposures": null
+        },
+        "pageQuery": 409,
+        "activity": [
+          {
+            "runId": "probe_team_dfb655345fa14b51ace7c2a4115649d8",
+            "request": "HOLD_TURN look for leads",
+            "status": "STOPPED"
+          },
+          {
+            "runId": "probe_team_b3eb6568b515482f88d0525aed1e390e",
+            "request": "hello from the probe",
+            "status": "DONE"
+          }
+        ]
+      },
+      "greeting": "kept through Stop",
+      "newWorker": {
+        "pid": 48933,
+        "startedAt": "2026-12-06T01:36:32.416Z",
+        "ticks": 0
+      }
+    }
+  },
+  "browserErrors": [
+    "pageerror: Failed to read the 'localStorage' property from 'Window': The document is sandboxed and lacks the 'allow-same-origin' flag.",
+    "pageerror: Failed to read the 'localStorage' property from 'Window': The document is sandboxed and lacks the 'allow-same-origin' flag.",
+    "pageerror: Failed to read the 'localStorage' property from 'Window': The document is sandboxed and lacks the 'allow-same-origin' flag.",
+    "pageerror: Failed to read the 'localStorage' property from 'Window': The document is sandboxed and lacks the 'allow-same-origin' flag."
+  ],
+  "cleanup": {
+    "frontend": "terminated:47742",
+    "backend": "terminated:47678",
+    "tempRoot": "removed"
+  },
+  "error": null,
+  "isolation": {
+    "tempRoot": "/private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/application-full-mode-probe-m4jqWB",
+    "backendPort": 60414,
+    "frontendPort": 60415
+  },
+  "applicationId": "bundle-app__6170706c69636174696f6e2d6c6f63616c3a25324670726976617465253246766172253246666f6c6465727325324637772532463972345f73315f7334327a3366376331333662706a66307230303030676e253246542532466170706c69636174696f6e2d66756c6c2d6d6f64652d70726f62652d6d346a7157422532467061636b616765__636f6e66696775726174696f6e2d70726f6265",
+  "unexpectedBrowserErrors": [
+    "pageerror: Failed to read the 'localStorage' property from 'Window': The document is sandboxed and lacks the 'allow-same-origin' flag.",
+    "pageerror: Failed to read the 'localStorage' property from 'Window': The document is sandboxed and lacks the 'allow-same-origin' flag.",
+    "pageerror: Failed to read the 'localStorage' property from 'Window': The document is sandboxed and lacks the 'allow-same-origin' flag.",
+    "pageerror: Failed to read the 'localStorage' property from 'Window': The document is sandboxed and lacks the 'allow-same-origin' flag."
+  ],
+  "finishedAt": "2026-12-06T01:36:32.777Z"
+}
