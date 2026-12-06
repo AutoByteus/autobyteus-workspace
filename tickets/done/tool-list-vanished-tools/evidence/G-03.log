@@ -1,0 +1,12 @@
+Case: G-03
+Command: env -i PATH HOME=<temp> TMPDIR USER RUN_AGY_FAILURE_E2E=1 ANTIGRAVITY_CLI_COMMAND=<abs agy-failure-cli.mjs> ./node_modules/.bin/vitest run tests/e2e/restart-resume/running-runs-external-runtimes.e2e.test.ts --no-watch (in autobyteus-server-ts)
+Commit: be3af4b688 (source 690eaaed10)
+Environment: macOS Darwin 25.5.0, Node v22.23.1, built dist/app.js of my worktree
+Date: 2026-12-06 14:27
+---
+ [32m✓[39m tests/e2e/restart-resume/running-runs-external-runtimes.e2e.test.ts [2m([22m[2m8 tests[22m[2m | [22m[33m6 skipped[39m[2m)[22m[33m 18850[2mms[22m[39m
+     [33m[2m✓[22m[39m RUN-X-AGY-TERM: graceful restart [33m 9081[2mms[22m[39m
+     [33m[2m✓[22m[39m RUN-X-AGY-KILL: kill [33m 7625[2mms[22m[39m
+[2m Test Files [22m [1m[32m1 passed[39m[22m[90m (1)[39m
+[2m      Tests [22m [1m[32m2 passed[39m[22m[2m | [22m[33m6 skipped[39m[90m (8)[39m
+exit 0

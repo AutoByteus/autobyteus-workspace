@@ -9,11 +9,8 @@ import type {
 } from "../../agent-run-backend.js";
 import type { AgentDefinition } from "../../../../agent-definition/domain/models.js";
 import type { AgentToolMcpRunSessionExposure } from "../../../../agent-tools/mcp/agent-tool-mcp-session-authority.js";
-import {
-  isSameRuntimeAgentToolExposure,
-  resolveRuntimeAgentToolExposure,
-  type RuntimeAgentToolExposure,
-} from "../../../shared/runtime-agent-tool-exposure.js";
+import { resolveRuntimeAgentToolExposure } from "../../../shared/runtime-agent-tool-exposure.js";
+import { isSameToolNameSet } from "../../shared/runtime-session-reopen.js";
 import type { AgentRunBackendInputDispatch, AgentRunBackendInputDispatchResult } from "../../../input/agent-run-input-contract.js";
 import type { AgentRuntimeLifecycleSnapshot } from "../../../domain/agent-runtime-lifecycle-snapshot.js";
 import type { AgyRunContext } from "./agy-agent-run-context.js";
@@ -31,10 +28,9 @@ import type { SkillService } from "../../../../skills/services/skill-service.js"
 import { workspaceCollisionPolicyForScope } from "../../shared/workspace-skill-collision-policy.js";
 import { addAgyRunCapsuleSkills, type AgyRunCapsule } from "../capsule/agy-run-capsule.js";
 
-/** The run's Agent Tools session and the exposure it was last given. */
+/** The run's Agent Tools session. */
 export type AgyAgentToolsBinding = Readonly<{
   runSessions: AgentToolMcpRunSessionExposure;
-  exposure: RuntimeAgentToolExposure;
 }>;
 
 /** The run's capsule (its skill links and manifest) and the catalog its definition's skills resolve through. */
@@ -60,7 +56,6 @@ export class AgyAgentRunBackend implements AgentRunBackend {
   private phase: AgentRuntimeLifecycleSnapshot["phase"] = "idle";
   private cancelled = false;
   private stepLookup: AbortController | null = null;
-  private toolExposure: RuntimeAgentToolExposure;
   private readonly agentToolSessions: AgentToolMcpRunSessionExposure;
   /** Skill adds, one after another. */
   private skillAdds: Promise<void> = Promise.resolve();
@@ -68,7 +63,6 @@ export class AgyAgentRunBackend implements AgentRunBackend {
   constructor(private readonly context: AgyRunContext, private readonly process: AgyStreamProcess,
     converterOptions: AgyStreamEventConverterOptions, agentTools: AgyAgentToolsBinding,
     private readonly capsuleSkills: AgyCapsuleSkillsBinding) {
-    this.toolExposure = agentTools.exposure;
     this.agentToolSessions = agentTools.runSessions;
     this.lateClassification = new LateUsageLimitClassification({ runId: context.runId, runtimeKind: context.config.runtimeKind,
       llmModelIdentifier: () => context.config.llmModelIdentifier, deliver: (events) => this.enqueue(() => this.deliver(events)) });
@@ -148,17 +142,15 @@ export class AgyAgentRunBackend implements AgentRunBackend {
   }
 
   /**
-   * AGY re-lists its Agent Tools over the held GET stream when the session is replaced, so the
-   * change applies from its next model call.
+   * Resolves the definition against the tools available now (an unchanged definition too: a configured MCP tool
+   * may have come or gone). AGY re-lists its Agent Tools over the held GET stream when the session is replaced, so
+   * a change applies from its next model call.
    */
   async applyDefinitionTools(definition: AgentDefinition): Promise<AgentRunToolListApplyResult> {
     const exposure = resolveRuntimeAgentToolExposure(definition, this.context.config.memberExecutionContext);
-    if (isSameRuntimeAgentToolExposure(this.toolExposure, exposure)) {
-      return { kind: "unchanged", toolNames: this.getToolNames() };
-    }
+    const before = this.getToolNames();
     const descriptor = this.agentToolSessions.replaceForRun({ runId: this.runId, runtimeExposure: exposure });
-    this.toolExposure = exposure;
-    return { kind: "applied", toolNames: [...descriptor.enabledTools] };
+    return { kind: isSameToolNameSet(before, descriptor.enabledTools) ? "unchanged" : "applied", toolNames: [...descriptor.enabledTools] };
   }
 
   getToolNames(): readonly string[] {

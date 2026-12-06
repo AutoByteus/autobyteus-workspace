@@ -16,6 +16,8 @@ import type { AgentToolMcpCatalog } from "./agent-tool-mcp-catalog.js";
 import type { AgentToolMcpSessionRegistry } from "./agent-tool-mcp-session-registry.js";
 import type { AgentToolsMcpSessionStreams } from "./agent-tools-mcp-session-streams.js";
 import { deriveAgentToolMcpRunSessionId } from "./agent-tool-mcp-run-session-id.js";
+import { isSameAgentToolMcpToolRouteTable } from "./agent-tool-mcp-tool-route.js";
+import { isSameRuntimeAgentToolExposure } from "../../agent-execution/shared/runtime-agent-tool-exposure.js";
 
 type AgentToolMcpSessionServiceDeps = {
   registry: AgentToolMcpSessionRegistry;
@@ -83,9 +85,14 @@ export class AgentToolMcpSessionService {
   }
 
   /**
-   * Re-resolves the run's exposure the way activation does, replaces the
-   * session record in one step (removal is refused from the next request on),
-   * then tells the session's open GET streams that the tool list changed.
+   * Re-resolves the run's exposure the way activation does, against the tools
+   * available now. When the result is the stored one (same runtime exposure,
+   * same enabled tools in order, same routes), it changes nothing and tells no
+   * stream. Otherwise it replaces the session record in one step (removal is
+   * refused from the next request on), then tells the session's open GET
+   * streams that the tool list changed. The record's `configuredMcpToolSources`
+   * are exactly its configured routes without `kind`, so equal routes mean equal
+   * sources.
    */
   replaceForRun(input: AgentToolMcpRunSessionReplaceInput): AgentToolMcpDescriptor {
     const current = this.requireSession(input.runId);
@@ -96,6 +103,13 @@ export class AgentToolMcpSessionService {
       executionContext: current.executionContext,
       applicationAgentTools: current.executionCapabilities.applicationAgentTools,
     });
+    if (
+      isSameRuntimeAgentToolExposure(current.runtimeExposure, input.runtimeExposure)
+      && isSameToolNameList(current.enabledTools, exposure.enabledTools)
+      && isSameAgentToolMcpToolRouteTable(current.toolRoutes, exposure.toolRoutes)
+    ) {
+      return buildDescriptor(current, localBaseUrl);
+    }
     const session = this.registry.replaceToolExposure(current.sessionId, {
       runtimeExposure: input.runtimeExposure,
       enabledTools: exposure.enabledTools,
@@ -179,6 +193,9 @@ export class AgentToolMcpSessionService {
     });
   }
 }
+
+const isSameToolNameList = (left: readonly string[], right: readonly string[]): boolean =>
+  left.length === right.length && left.every((name, index) => name === right[index]);
 
 const buildDescriptor = (
   session: AgentToolMcpSession,

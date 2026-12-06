@@ -1,0 +1,69 @@
+{
+  "label": "agy",
+  "runtimeKind": "antigravity_cli",
+  "cases": {
+    "CMR-02": {
+      "summary": "Running runs after the restart: 2 brought back, 0 skipped, 0 failed",
+      "window": {
+        "tools": [
+          "list_projects",
+          "send_message_to",
+          "delegate_task",
+          "search_memory"
+        ],
+        "notices": [],
+        "seen": [
+          "delegate_task",
+          "list_projects",
+          "search_memory",
+          "send_message_to"
+        ],
+        "loadDoneInWindow": false
+      },
+      "after": {
+        "notices": [],
+        "seen": [
+          "delegate_task",
+          "list_projects",
+          "search_memory",
+          "send_message_to"
+        ]
+      }
+    },
+    "CMR-04": {
+      "disabled": {
+        "tools": [
+          "list_projects",
+          "send_message_to",
+          "delegate_task",
+          "search_memory"
+        ],
+        "notices": []
+      },
+      "enabled": {
+        "tools": [
+          "list_projects",
+          "send_message_to",
+          "delegate_task",
+          "search_memory"
+        ],
+        "notices": []
+      },
+      "deleted": {
+        "tools": [
+          "list_projects",
+          "send_message_to",
+          "delegate_task",
+          "search_memory"
+        ],
+        "notices": []
+      },
+      "seenAfterDelete": [
+        "delegate_task",
+        "list_projects",
+        "search_memory",
+        "send_message_to"
+      ]
+    }
+  }
+}

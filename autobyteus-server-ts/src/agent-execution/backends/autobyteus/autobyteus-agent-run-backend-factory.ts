@@ -52,7 +52,6 @@ import {
 import { createAvailableLlm, type NativeLlmRun } from "./available-llm-construction.js";
 import type { ApplicationAgentToolCapability } from "../../../application-agent-tools/services/application-agent-tool-capability.js";
 import { resolveApplicationAwareAgentTools } from "./application-agent-tools/application-agent-tool-composer.js";
-import type { RuntimeAgentToolExposure } from "../../shared/runtime-agent-tool-exposure.js";
 
 const logger = {
   info: (...args: unknown[]) => console.info(...args),
@@ -230,7 +229,6 @@ export class AutoByteusAgentRunBackendFactory implements AgentRunBackendFactory 
         runtimeContext: (agent as AutoByteusRuntimeAgentLike).context ?? null,
       }),
       agent as AutoByteusRuntimeAgentLike,
-      built.runtimeToolExposure,
     );
   }
 
@@ -267,7 +265,6 @@ export class AutoByteusAgentRunBackendFactory implements AgentRunBackendFactory 
         runtimeContext: (agent as AutoByteusRuntimeAgentLike).context ?? context.runtimeContext,
       }),
       agent as AutoByteusRuntimeAgentLike,
-      built.runtimeToolExposure,
     );
   }
 
@@ -278,7 +275,6 @@ export class AutoByteusAgentRunBackendFactory implements AgentRunBackendFactory 
   ): Promise<{
     agentConfig: AgentConfig;
     resolvedRunConfig: AgentRunConfig;
-    runtimeToolExposure: RuntimeAgentToolExposure;
   }> {
     const {
       agentDefinitionId,
@@ -457,7 +453,6 @@ export class AutoByteusAgentRunBackendFactory implements AgentRunBackendFactory 
     const memoryCompaction = createEnabledMemoryCompactionConfiguration(new CompactionPolicy());
 
     return {
-      runtimeToolExposure,
       resolvedRunConfig: new AgentRunConfig({
         agentDefinitionId,
         llmModelIdentifier,
@@ -498,7 +493,6 @@ export class AutoByteusAgentRunBackendFactory implements AgentRunBackendFactory 
   private createBackendFromAgent(
     context: AgentRunContext<RuntimeAgentRunContext>,
     agent: AutoByteusRuntimeAgentLike,
-    runtimeToolExposure: RuntimeAgentToolExposure,
   ): AutoByteusAgentRunBackend {
     const pendingSystemInstructionCapture = agent.context?.state.takePendingSystemInstructionCapture() ?? null;
     const config = context.config;
@@ -507,7 +501,6 @@ export class AutoByteusAgentRunBackendFactory implements AgentRunBackendFactory 
       removeAgent: async (runId: string, shutdownTimeout: number) => this.agentFactory.removeAgent(runId, shutdownTimeout),
       pendingSystemInstructionCapture,
       tools: {
-        exposure: runtimeToolExposure,
         exposureOf: (agentDefinition) =>
           resolveAutoByteusRuntimeAgentToolExposure(agentDefinition, config.memberExecutionContext),
         // The run's tools from a definition, built exactly as at activation.

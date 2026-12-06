@@ -46,6 +46,15 @@ access.
 - `src/mcp-server-management/domain/mcp-server-draft.ts`: the server draft every
   save and preview starts from.
 
+`McpConfigService` is also the only code that changes configured MCP tools in
+the tool registry. Every change reaches running agents whose definitions list
+the tools, without a definition change: the startup load, a re-discovery, a
+server disabled or deleted, and the re-registration after a move to the vault. Agents hear "Now available: …" at once and "No longer available: …" only
+once the configured tools are settled, so a run restored before its servers are
+loaded is not told that their tools are gone (`ConfiguredMcpToolChangeSignal`,
+autobyteus-741). See
+[Tool List Updates](tool_list_updates.md#configured-mcp-tools).
+
 ## What the app changes in `mcps.json`
 
 Adding, editing or removing a server (in Settings or by import), and moving its

@@ -1,0 +1,16 @@
+Case: G-04
+Command: env -i PATH HOME=<temp> TMPDIR USER RUN_AGY_FAILURE_E2E=1 ANTIGRAVITY_CLI_COMMAND=<abs agy-failure-cli.mjs> ./node_modules/.bin/vitest run tests/e2e/runtime/mcp-run-session-cleanup.e2e.test.ts --no-watch (in autobyteus-server-ts)
+Commit: be3af4b688 (source 690eaaed10)
+Environment: macOS Darwin 25.5.0, Node v22.23.1, built dist/app.js of my worktree
+Date: 2026-12-06 14:27
+---
+[22m[39m[2026-12-06T13:27:54.854Z] [WARN] [sandboxes] The sandbox start sweep did not finish: NodeIdentityNotMigratedError: This node's identity is waiting for its data migration.
+ [32m✓[39m tests/e2e/runtime/mcp-run-session-cleanup.e2e.test.ts [2m([22m[2m5 tests[22m[2m)[22m[33m 65493[2mms[22m[39m
+     [33m[2m✓[22m[39m ends the run's stdio server process when the run is terminated [33m 826[2mms[22m[39m
+     [33m[2m✓[22m[39m leaves no stdio server process once a terminated run is deleted [33m 548[2mms[22m[39m
+     [33m[2m✓[22m[39m gives a run woken right after termination a new, working stdio server process [33m 1001[2mms[22m[39m
+     [33m[2m✓[22m[39m leaves another run's stdio server process and the gateway working when one run ends [33m 1324[2mms[22m[39m
+     [33m[2m✓[22m[39m ends a delegated copy's stdio server process when the copy is shut down after the idle grace period [33m 61015[2mms[22m[39m
+[2m Test Files [22m [1m[32m1 passed[39m[22m[90m (1)[39m
+[2m      Tests [22m [1m[32m5 passed[39m[22m[90m (5)[39m
+exit 0
