@@ -12,6 +12,7 @@
 | SR-006 | Requirements | Ryan in this conversation, 2026-12-06: no pre-merge check of texts and screenshots | N/A | Approved (SR-005) | Approved (Ryan's decision) | REQ-010, AC-014; DEC-016 | Pre-merge check by Ryan removed; cleanliness verified by code review and API/E2E |
 | SR-007 | Mixed | Implementation engineer's question during SR-005 implementation (a gone saved choice showed its raw reference as its name; reading of AC-028; Cancel after Check again) | N/A | Approved (SR-006) | Approved (within the direction) | TXT-CHOICE-GONE added; AC-028 clarified; design § Adopting A Checked View: Cancel row | Clarification; no new behavior beyond the name text |
 | SR-008 | Requirements | Project Task Manager, 2026-12-06: keep Ryan's real case as an acceptance check (reason under Enter and Save/Cancel both visible without scrolling) and keep the final-text screenshots in the ticket record; API-24 rerun result to the manager | N/A | Approved (SR-007) | Approved (delegator's direction) | AC-021 sharpened; REQ-010 unchanged (screenshots already kept) | Acceptance tightened; no design change |
+| SR-009 | Mixed | Implementation engineer's FINDING IMP-32: AC-021 fails on 732's layout (Settings Save/Cancel about 390 px below the view) | IMP-32 | Approved (SR-008) | Approved (within the direction); design Ready (SR-009) | BEH-009 (re-added for 732's page), REQ-023, AC-031, DEC-017; design § SR-009 Addition | Save/Cancel row stays in view while its part is on screen and has unsaved changes |
 
 ## Revision Entries
 
@@ -147,3 +148,11 @@
 - Trigger: the Project Task Manager's message, 2026-12-06 (scope change accepted; two things to keep).
 - Changed: AC-021 now requires that in one view, at 1280×800 and after ticking Reddit with no further scrolling, both the reason under the disabled Enter and the Settings Save/Cancel row are visible; otherwise the check returns to the Solution Designer. The screenshots of the final texts stay in the ticket evidence (REQ-010 already says so). The AC-009 result (API-24 rerun with Lead Radar 1.0.0 without a Codex login) goes to the Project Task Manager with the delivery result; it removes Lead Radar's README note afterwards.
 - Design unchanged; classification unchanged (Medium / Low).
+
+### SR-009 — Save/Cancel stays in view (Ryan's case on 732's page)
+
+- Trigger: the implementation engineer's FINDING on AC-021 (IMP-32, real Lead Radar 1.0.0, 1280×800, EN and zh-CN): the reason under Enter is in view, the Settings Save/Cancel row is 370-390 px below it; Enter and the row are 1,144 px apart. Screenshots `evidence/IMP-32-*-lead-radar-ryan-case-one-view.png` (viewed by the Solution Designer).
+- Decision: DEC-017 (a): the part's own Save/Cancel row is pinned to the bottom of the view while the part is on screen and has unsaved changes (CSS sticky inside the part). REQ-023, AC-031; design § SR-009 Addition.
+- Approval: Solution Designer within the direction (Ryan's comment 5 and the manager's acceptance case ask for exactly this outcome; the change keeps 732's controls and their places); the user is informed in this conversation.
+- Classification: unchanged, Medium / Low (two components, classes only, no state or ownership change).
+- Also recorded from the same message: `a16a9d1dca` (a gone saved team read as "changed"), fixed by the engineer within AC-028; merge `8fa517c1eb` of `origin/personal` (clean).
