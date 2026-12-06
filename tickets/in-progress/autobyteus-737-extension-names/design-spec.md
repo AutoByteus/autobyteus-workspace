@@ -225,6 +225,25 @@ Every app version fetches the same signed catalog, and each node updates its app
 
     The harm it prevents needs two deliberate user actions, is bounded (re-pairing), and is recoverable by updating. **Rejected.** The founder can choose it instead if he prefers no window at all.
 
+### Rename Completeness (REQ-017, the founder 2026-12-06: "the renaming should be complete … so our codebase could remain consistent")
+
+The rename is complete only when a search of **all three repositories** (this one, `autobyteus-extensions`, `autobyteus-network` → `autobyteus-tailscale`) finds no old name outside the allowed residue below. That covers code, identifiers, file and folder names, comments, texts (en and zh-CN), tests, fixtures, docs, workflows and scripts. Implementation runs the search and lists every remaining hit with its class in the implementation handoff; code review and API/E2E check it.
+
+| Search (case-insensitive unless noted) | Allowed residue (anything else is renamed) |
+| --- | --- |
+| `autobyteus-network` | The migration and release-history notes that name the old repository, including the "never reuse this name" rule in RELEASE.md and the docs. Released history: `tickets/done/**`, past release notes and delivery records. |
+| `AutoByteus Network` | Only where it names the future paid provider, if anywhere. Released history. |
+| `private-network` | The role value (`provides: "private-network"`, `ExtensionRole`); the slot's routes `/rest/private-network/*`, the caller folder `<data>/private-network/` and the slot's code folders and names (`src/private-network/`, `PrivateNetworkCard`, `privateNetworkNodesStore`, `nodes.privateNetwork.*` keys, `PRIVATE_NETWORK_VISIBLE`); the prefix of provider ids (`private-network-tailscale`, …); the source id inside the two sealed migrations and their fixtures; released history. |
+| `Private Network` (case-sensitive, the extension's old name) | The released 1.0.0 package's name inside the migration fixtures; released history. |
+| `AUTOBYTEUS_PRIVATE_NETWORK_PROGRAM_URL` | None. |
+| `私有网络` | Only as the slot (the card title, "Visible on my private network" and similar), never as the extension's name. |
+| Program repository: module path, `cmd/` folder, binary, archive and workflow names | All `autobyteus-tailscale`. |
+
+Names inside the extensions repository also follow the id:
+- the folder and test file: `tests/private-network-tailscale.test.mjs`;
+- comments: "the Tailscale extension's server part";
+- the README.
+
 ### Classification (SR-003)
 
 - **task_size:** Large. Three repositories; two migrations; server, web, extension and program.

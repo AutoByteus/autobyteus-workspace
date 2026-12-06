@@ -296,3 +296,13 @@ None.
 | DEC-737-11 | Switching providers in 737? | With one provider there is nothing to switch to. A client-driven off-then-on would cut a remote node's own connection after "off". The switch therefore needs one server-side operation, tested with a real second provider. **Move it to 736.** | Solution Designer | Decided |
 | DEC-737-12 | RELEASE.md's sentence after the program rename | The founder's yes on the exact wording (design spec SR-003) | Founder | Needs user (asked with the result; the code does not wait for it) |
 | DEC-737-13 | Release order across versions (ARCH-REV-001 AR-001) | App first, catalog immediately after in the same delivery session; the founder's nodes updated promptly; a release-note line telling older-app users not to install the second "Tailscale" entry but to update. `contractVersion: 2` and keeping the old entry were considered and rejected (design-spec SR-004). No change to intended behavior: REQ-007/011 hold for every node that does not act against the note. | Solution Designer | Decided |
+
+### SR-004 addendum: rename completeness (the founder, 2026-12-06)
+
+| ID | Requirement | Source |
+| --- | --- | --- |
+| REQ-017 | The rename is complete across all three repositories (code, identifiers, file and folder names, comments, texts in en and zh-CN, tests, fixtures, docs, workflows, scripts). Old names remain only as the allowed residue listed in design-spec "Rename Completeness". | Founder: "the renaming should be complete okay? very important, so our codebase could remain consistent" |
+
+| ID | REQ | Expected | Verification |
+| --- | --- | --- | --- |
+| AC-018 | REQ-017 | The searches in design-spec "Rename Completeness" return only allowed residue, each hit classified | The implementation handoff lists the commands and the classified hits; code review and API/E2E rerun them |

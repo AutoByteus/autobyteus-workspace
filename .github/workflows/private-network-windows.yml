@@ -1,4 +1,4 @@
-name: Private Network hand-over (Windows)
+name: Private network hand-over (Windows)
 
 # autobyteus-661 AR-005: on Windows the network program hands each private-network connection to the node over a named
 # pipe. This runs the hand-over tests on a Windows runner (nobody on the team has a Windows device); macOS and Linux run

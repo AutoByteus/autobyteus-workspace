@@ -4,8 +4,13 @@ import type http from "node:http";
 import net from "node:net";
 import path from "node:path";
 
-/** The machine and account the network program proved for a connection over the private network, and its address. */
-export type PrivateNetworkCaller = Readonly<{ machine: string; account: string | null; ip: string }>;
+/**
+ * The machine and account the network program proved for a connection over the private network, and its address; and
+ * the network provider extension it arrived through, stamped by this node (never taken from the program's line).
+ */
+export type PrivateNetworkCaller = Readonly<{ provider: string; machine: string; account: string | null; ip: string }>;
+/** What the program's line proves: everything but the provider. */
+export type ProvedCaller = Omit<PrivateNetworkCaller, "provider">;
 
 /** The first line the network program writes on every connection it hands over (design § Data Contract). */
 export const CALLER_PREAMBLE_PREFIX = "AUTOBYTEUS-CALLER ";
@@ -26,8 +31,8 @@ export const privateNetworkCallerOf = (socket: net.Socket | null | undefined): P
 
 const text = (value: unknown, max: number): value is string => typeof value === "string" && value.length > 0 && value.length <= max;
 
-/** The caller in a preamble line, read strictly; `null` when it is not one. */
-export const parseCallerPreamble = (line: string): PrivateNetworkCaller | null => {
+/** The caller in a preamble line, read strictly (any other field, such as a claimed provider, is ignored); `null` when it is not one. */
+export const parseCallerPreamble = (line: string): ProvedCaller | null => {
   if (!line.startsWith(CALLER_PREAMBLE_PREFIX)) return null;
   let value: unknown;
   try { value = JSON.parse(line.slice(CALLER_PREAMBLE_PREFIX.length)); } catch { return null; }
@@ -59,8 +64,10 @@ export const callerSocketLocation = (dataDir: string, platform: NodeJS.Platform 
  * The node's end of the private network (design DS-2, `PrivateNetworkListener`). The network program, which holds
  * the node's tailnet membership, hands every connection that arrives for the node over this socket: first one line
  * `AUTOBYTEUS-CALLER {"machine","account","ip"}\n`, then the connection's bytes. The listener reads that line, marks
- * the socket with the caller, puts the rest back, and gives the socket to the node's HTTP server, so the gate sees a
- * private-network connection with its caller (REQ-003). A connection without a valid line within 5 s is closed.
+ * the socket with the caller and the provider that is on (autobyteus-737: one provider is on at a time, and turning it
+ * off stops its program), puts the rest back, and gives the socket to the node's HTTP server, so the gate sees a
+ * private-network connection with its caller (REQ-003). A connection without a valid line within 5 s, or arriving
+ * while no provider is on, is closed.
  */
 export class PrivateNetworkListener {
   private server: net.Server | null = null;
@@ -70,6 +77,8 @@ export class PrivateNetworkListener {
     dataDir: string;
     /** The node's HTTP server (Fastify's `app.server`), which serves the handed-over connections. */
     httpServer(): http.Server;
+    /** The network provider extension that is on (`PrivateNetworkRole.providerId`); `null` when none is. */
+    providerId(): Promise<string | null>;
     platform?: NodeJS.Platform;
   }>) {}
 
@@ -125,14 +134,17 @@ export class PrivateNetworkListener {
       }
       socket.off("data", onData);
       socket.pause();
-      const caller = newline <= MAX_PREAMBLE_BYTES ? parseCallerPreamble(received.subarray(0, newline).toString("utf8").replace(/\r$/, "")) : null;
-      if (!caller) { socket.destroy(); return; }
-      socket.setTimeout(0);
-      callers.set(socket, caller);
-      const rest = received.subarray(newline + 1);
-      if (rest.length) socket.unshift(rest);
-      this.dependencies.httpServer().emit("connection", socket);
-      socket.resume();
+      const proved = newline <= MAX_PREAMBLE_BYTES ? parseCallerPreamble(received.subarray(0, newline).toString("utf8").replace(/\r$/, "")) : null;
+      if (!proved) { socket.destroy(); return; }
+      void this.dependencies.providerId().catch(() => null).then((provider) => {
+        if (!provider || socket.destroyed) { socket.destroy(); return; }
+        socket.setTimeout(0);
+        callers.set(socket, Object.freeze({ provider, ...proved }));
+        const rest = received.subarray(newline + 1);
+        if (rest.length) socket.unshift(rest);
+        this.dependencies.httpServer().emit("connection", socket);
+        socket.resume();
+      });
     };
     socket.on("data", onData);
   }

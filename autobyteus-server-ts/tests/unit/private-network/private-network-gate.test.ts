@@ -25,7 +25,8 @@ const KEY_ADDRESS = testNodeKey();
 const cleanups: Array<() => Promise<void> | void> = [];
 afterEach(async () => { for (const cleanup of cleanups.splice(0).reverse()) await cleanup(); });
 
-const startNode = async () => {
+const TS = "private-network-tailscale";
+const startNode = async (provider: { on: string | null } = { on: TS }) => {
   const dataDir = fs.mkdtempSync(path.join(os.platform() === "win32" ? os.tmpdir() : "/tmp", "png-"));
   const app: FastifyInstance = fastify();
   await registerTestNodeAccess(app, {
@@ -34,14 +35,14 @@ const startNode = async () => {
     admission: { admits: async (connection) => connection.privateNetwork === true },
     peerVerifier: new NodeKeyPeerVerifier({
       ownNodeId: async () => SELF,
-      peerKey: async (nodeId) => nodeId === PEER_ON_NETWORK ? { publicKey: KEY_NETWORK.publicKeyText, machine: "machine-peer" }
-        : nodeId === PEER_BY_ADDRESS ? { publicKey: KEY_ADDRESS.publicKeyText, machine: null } : null,
+      peerKey: async (nodeId) => nodeId === PEER_ON_NETWORK ? { publicKey: KEY_NETWORK.publicKeyText, provider: TS, machine: "machine-peer" }
+        : nodeId === PEER_BY_ADDRESS ? { publicKey: KEY_ADDRESS.publicKeyText, provider: null, machine: null } : null,
     }),
   });
   app.post("/rest/remote/availability", async (request) => ({ identity: getClientIdentity(request), caller: getPrivateNetworkCaller(request) }));
   app.post("/rest/remote/pair", async (request) => ({ caller: getPrivateNetworkCaller(request) }));
   await app.listen({ host: "127.0.0.1", port: 0 });
-  const listener = new PrivateNetworkListener({ dataDir, httpServer: () => app.server });
+  const listener = new PrivateNetworkListener({ dataDir, httpServer: () => app.server, providerId: async () => provider.on });
   await listener.start();
   cleanups.push(() => fs.rmSync(dataDir, { recursive: true, force: true }));
   cleanups.push(() => app.close());
@@ -79,12 +80,25 @@ describe.skipIf(process.platform === "win32")("the gate and private-network conn
     const route = "/rest/remote/availability";
     const fromMachine = await post(viaNetwork, preambleOf("machine-peer"), route, await signed(KEY_NETWORK, PEER_ON_NETWORK, route));
     expect(fromMachine).toEqual({ status: 200, body: { identity: { kind: "peer", nodeId: PEER_ON_NETWORK },
-      caller: { machine: "machine-peer", account: "ryan@example.com", ip: "100.88.80.81" } } });
+      caller: { provider: TS, machine: "machine-peer", account: "ryan@example.com", ip: "100.88.80.81" } } });
     const otherMachine = await post(viaNetwork, preambleOf("machine-thief"), route, await signed(KEY_NETWORK, PEER_ON_NETWORK, route));
     expect(otherMachine).toMatchObject({ status: 401, body: { code: "NODE_CREDENTIAL_INVALID" } });
     // A peer paired by plain address is not taken from the private network.
     const byAddress = await post(viaNetwork, preambleOf("machine-peer"), route, await signed(KEY_ADDRESS, PEER_BY_ADDRESS, route));
     expect(byAddress).toMatchObject({ status: 401 });
+  });
+
+  it("autobyteus-737 NAS-47: the paired machine ID arriving through another provider's network is another machine, and is refused", async () => {
+    const provider: { on: string | null } = { on: "private-network-wireguard" };
+    const node = await startNode(provider);
+    const route = "/rest/remote/availability";
+    const otherNetwork = await post(() => net.createConnection(node.listener.socketPath()!), preambleOf("machine-peer"), route,
+      await signed(KEY_NETWORK, PEER_ON_NETWORK, route));
+    expect(otherNetwork).toMatchObject({ status: 401, body: { code: "NODE_CREDENTIAL_INVALID" } });
+    provider.on = TS;
+    const ownNetwork = await post(() => net.createConnection(node.listener.socketPath()!), preambleOf("machine-peer"), route,
+      await signed(KEY_NETWORK, PEER_ON_NETWORK, route));
+    expect(ownNetwork).toMatchObject({ status: 200, body: { identity: { kind: "peer", nodeId: PEER_ON_NETWORK } } });
   });
 
   it("REQ-003 the private network's admission is its own: the TCP port from this computer is refused here, a handed-over connection is not", async () => {
@@ -95,7 +109,7 @@ describe.skipIf(process.platform === "win32")("the gate and private-network conn
     expect(overTcp).toMatchObject({ status: 403, body: { code: "NODE_NETWORK_REFUSED" } });
     // An exempt pairing message on the private network reaches its route with the caller.
     const pair = await post(() => net.createConnection(node.listener.socketPath()!), preambleOf("machine-asker"), "/rest/remote/pair", {});
-    expect(pair).toEqual({ status: 200, body: { caller: { machine: "machine-asker", account: "ryan@example.com", ip: "100.88.80.81" } } });
+    expect(pair).toEqual({ status: 200, body: { caller: { provider: TS, machine: "machine-asker", account: "ryan@example.com", ip: "100.88.80.81" } } });
   });
 
   it("credentials still apply on the private network: an unsigned request to a peer route is refused", async () => {

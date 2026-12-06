@@ -48,3 +48,4 @@
 
 - **SR-004 (2026-12-06):** ARCH-REV-001 AR-001 and AR-002 resolved in design-spec (SR-004 section; superseded notes). Back to `/architecture_reviewer` for round 2.
 - **Architecture review:** Pass, ARCH-REV-002 on SR-003 + SR-004 (10/10), `design-review-report.md`, 2026-12-06. The reviewer sent the package on to `/implementation_engineer`.
+- **REQ-017 / AC-018 (2026-12-06):** rename completeness across 3 repositories (the founder: "the renaming should be complete … very important"). Sent to `/implementation_engineer`.

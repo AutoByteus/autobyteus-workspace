@@ -3,8 +3,23 @@ import type net from "node:net";
 import tls from "node:tls";
 import { Agent, type Dispatcher } from "undici";
 
-/** Where a peer is reached: its record's `address`, and its `machine` when it was paired over the private network. */
-export type PeerRoute = Readonly<{ address: string; machine: string | null }>;
+/**
+ * Where a peer is reached: its record's `address`, and its `machine` and the network `provider` it is on when it was
+ * paired over the private network (both `null` when paired by plain address).
+ */
+export type PeerRoute = Readonly<{ address: string; machine: string | null; provider: string | null }>;
+
+/** A machine on a network provider's network: where a found node or a pairing probe is asked through the relay. */
+export type NetworkMachine = Readonly<{ provider: string; machine: string }>;
+/** The route to `address` on that machine, or directly without one. */
+export const routeOf = (address: string, on: NetworkMachine | null): PeerRoute =>
+  Object.freeze({ address, machine: on?.machine ?? null, provider: on?.provider ?? null });
+
+/** Which network provider is on here, and the name a provider is shown by (`PrivateNetworkRole`). */
+export type NetworkProviderLookup = Readonly<{
+  providerId(): Promise<string | null>;
+  providerName(id: string): Promise<string>;
+}>;
 
 /**
  * A request's way to the peer: the URL to call, the path with query it signs (as the receiving node sees it), and the
@@ -23,7 +38,7 @@ export const fetchOptionsOf = (target: Readonly<{ dispatcher: Dispatcher | null 
 /** The network program's local relay (role action `relay`): an HTTP CONNECT proxy on 127.0.0.1, its credential new at every start. */
 export type NetworkRelay = Readonly<{ port: number; credential: string }>;
 
-/** The user name of the relay's Basic proxy credential; the password is the relay's credential (AutoByteus Network program). */
+/** The user name of the relay's Basic proxy credential; the password is the relay's credential (the network provider's program). */
 export const NETWORK_RELAY_USER = "autobyteus";
 /** How long the relay may take to open a tunnel. */
 export const NETWORK_RELAY_CONNECT_TIMEOUT_MS = 10_000;
@@ -76,8 +91,9 @@ const NOT_ON = "it is on the private network, and this node's private network is
 /**
  * The only owner of the route to a peer (autobyteus-661 AR-003), used by every peer sender. A record paired by plain
  * address is reached directly at its `address`. A record with a `machine` was paired over the private network and is
- * reached only through this node's network relay (the AutoByteus Network program's CONNECT relay): never around it.
- * Without the relay (no private network here, or it is not running) such a peer is unavailable, with the reason.
+ * reached only through this node's network relay (the network program's CONNECT relay): never around it, and only
+ * while its own provider is the one on (autobyteus-737 REQ-016: "Tailscale is not on" otherwise). Without the relay
+ * (no private network here, or it is not running) such a peer is unavailable, with the reason.
  */
 export class PeerConnector {
   private relayed: Readonly<{ key: string; dispatcher: Agent }> | null = null;
@@ -90,7 +106,7 @@ export class PeerConnector {
    */
   private readonly direct = new Agent({ pipelining: 0 });
 
-  constructor(private readonly dependencies: Readonly<{ networkRelay?(): Promise<NetworkRelay> }> = {}) {}
+  constructor(private readonly dependencies: Readonly<{ networkRelay?(): Promise<NetworkRelay>; networkProvider?: NetworkProviderLookup }> = {}) {}
 
   async target(route: PeerRoute, routePath: string, options: Readonly<{ webSocket?: boolean }> = {}): Promise<PeerTarget> {
     let target: Readonly<{ url: URL; pathWithQuery: string }>;
@@ -100,10 +116,16 @@ export class PeerConnector {
       return Object.freeze({ kind: "unavailable", detail: `its address ${route.address} is not valid` });
     }
     if (route.machine === null) return Object.freeze({ kind: "direct", ...target, dispatcher: this.direct });
-    if (!this.dependencies.networkRelay) return Object.freeze({ kind: "unavailable", detail: NOT_ON });
+    const { networkRelay, networkProvider } = this.dependencies;
+    if (!networkRelay || !networkProvider || route.provider === null) return Object.freeze({ kind: "unavailable", detail: NOT_ON });
+    const on = await networkProvider.providerId().catch(() => null);
+    if (on !== route.provider) {
+      const name = await networkProvider.providerName(route.provider).catch(() => route.provider!);
+      return Object.freeze({ kind: "unavailable", detail: `${name} is not on` });
+    }
     let relay: NetworkRelay;
     try {
-      relay = await this.dependencies.networkRelay();
+      relay = await networkRelay();
     } catch (error) {
       const code = (error as { code?: unknown } | null)?.code;
       return Object.freeze({ kind: "unavailable", detail: code === "PRIVATE_NETWORK_NOT_SET_UP" ? NOT_ON

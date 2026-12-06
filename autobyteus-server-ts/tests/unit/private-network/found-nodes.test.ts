@@ -9,7 +9,7 @@ import { NodeInfoResponder } from "../../../src/private-network/node-info-respon
 import { PrivateNetworkListener } from "../../../src/private-network/private-network-listener.js";
 import { PrivateNetworkUnavailableError, type PrivateNetworkMachine } from "../../../src/private-network/private-network-role.js";
 import { PeerClient } from "../../../src/remote-collaboration/channel/peer-client.js";
-import { PeerConnector } from "../../../src/remote-collaboration/channel/peer-connector.js";
+import { PeerConnector, type NetworkMachine } from "../../../src/remote-collaboration/channel/peer-connector.js";
 import { startFakeNetworkRelay } from "../../helpers/fake-network-relay.js";
 import { registerTestNodeAccess } from "../../helpers/node-access-test-gate.js";
 import { testSigner } from "../../helpers/peer-node-keys.js";
@@ -25,6 +25,7 @@ const C = "srv_node_c_00000000000000000000000000";
 const PAIRED = "srv_paired_000000000000000000000000000";
 const machine = (id: string, ip: string, overrides: Partial<PrivateNetworkMachine> = {}): PrivateNetworkMachine =>
   ({ name: id.replace("machine-", ""), ip, id, account: "ryan@example.com", sharedBy: null, online: true, ...overrides });
+const TS = "private-network-tailscale";
 const JOINED = { state: "joined" as const, machine: { name: "home-mac", ip: "100.88.10.10", id: "machine-self", account: "ryan@example.com" }, message: "Connected as home-mac." };
 
 const cleanups: Array<() => Promise<void> | void> = [];
@@ -36,11 +37,11 @@ const found = (input: {
   answers?: Record<string, { nodeId: string; name: string } | null>;
   local?: { nodeId: string; name: string; address: string }[];
 }) => {
-  const fetchNodeInfo = vi.fn(async (address: string, _machine: string, _timeoutMs: number) => input.answers?.[address] ?? null);
+  const fetchNodeInfo = vi.fn(async (address: string, _on: NetworkMachine, _timeoutMs: number) => input.answers?.[address] ?? null);
   return {
     fetchNodeInfo,
     found: new FoundNodes({
-      role: { status: input.status ?? (async () => JOINED), machines: async () => input.machines ?? [] },
+      role: { status: input.status ?? (async () => JOINED), machines: async () => input.machines ?? [], providerId: async () => TS },
       info: { fetchNodeInfo },
       peers: { list: async () => [{ nodeId: PAIRED }] },
       ownNodeId: async () => SELF,
@@ -76,9 +77,9 @@ describe("FoundNodes", () => {
       { nodeId: "srv_node_d_00000000000000000000000000", name: "carol-nas", address: "http://100.88.80.82:8000",
         machine: { id: "machine-shared", name: "shared", account: "carol@example.com", sharedBy: "carol@example.com" }, mine: false },
     ]);
-    expect(f.fetchNodeInfo.mock.calls.map(([address, machineId]) => `${machineId}@${address}`)).toEqual([
-      "machine-linux@http://100.88.80.80:8000", "machine-bob@http://100.88.80.81:8000", "machine-shared@http://100.88.80.82:8000",
-      "machine-printer@http://100.88.80.84:8000", "machine-paired@http://100.88.80.85:8000",
+    expect(f.fetchNodeInfo.mock.calls.map(([address, on]) => `${on.provider}/${on.machine}@${address}`)).toEqual([
+      "private-network-tailscale/machine-linux@http://100.88.80.80:8000", "private-network-tailscale/machine-bob@http://100.88.80.81:8000", "private-network-tailscale/machine-shared@http://100.88.80.82:8000",
+      "private-network-tailscale/machine-printer@http://100.88.80.84:8000", "private-network-tailscale/machine-paired@http://100.88.80.85:8000",
     ]);
   });
 
@@ -121,18 +122,20 @@ describe.skipIf(process.platform === "win32")("FoundNodes over a network", () =>
     }), { prefix: "/rest" });
     await appB.listen({ host: "127.0.0.1", port: 0 });
     const dataDir = fs.mkdtempSync(path.join("/tmp", "pnf-"));
-    const listenerB = new PrivateNetworkListener({ dataDir, httpServer: () => appB.server });
+    const listenerB = new PrivateNetworkListener({ dataDir, httpServer: () => appB.server, providerId: async () => TS });
     await listenerB.start();
     cleanups.push(() => fs.rmSync(dataDir, { recursive: true, force: true }), () => appB.close(), () => listenerB.close());
 
     // The network: this node's relay reaches B's machine and hands the connection to B as coming from this machine.
     const relay = await startFakeNetworkRelay({ route: (authority) => (authority === "100.88.80.80:8000"
       ? { callerSocket: listenerB.socketPath()!, caller: { machine: "machine-self", account: "ryan@example.com", ip: "100.88.10.10" } } : null) });
-    const connector = new PeerConnector({ networkRelay: async () => ({ port: relay.port, credential: relay.credential }) });
+    const connector = new PeerConnector({ networkRelay: async () => ({ port: relay.port, credential: relay.credential }),
+      networkProvider: { providerId: async () => TS, providerName: async () => "Tailscale" } });
     cleanups.push(() => relay.close(), () => connector.close());
     const client = new PeerClient({ peers: { findByName: async () => null, findByNodeId: async () => null }, signer: testSigner(), connector, ownNodeId: async () => SELF });
     const foundHere = new FoundNodes({
-      role: { status: async () => JOINED, machines: async () => [machine("machine-linux", "100.88.80.80"), machine("machine-empty", "100.88.80.99")] },
+      role: { status: async () => JOINED, machines: async () => [machine("machine-linux", "100.88.80.80"), machine("machine-empty", "100.88.80.99")],
+        providerId: async () => TS },
       info: client, peers: { list: async () => [] }, ownNodeId: async () => SELF,
     });
 

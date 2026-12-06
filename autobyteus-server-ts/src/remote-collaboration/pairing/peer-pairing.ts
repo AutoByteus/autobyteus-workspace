@@ -2,6 +2,7 @@ import { randomBytes } from "node:crypto";
 import { generateOneTimeCode, hashSecret } from "../../node-access/domain/credential-secret.js";
 import type { ClientIdentity } from "../../node-access/domain/client-identity.js";
 import { normalizeNodeBaseUrl } from "../../remote-access/services/url-normalization.js";
+import { routeOf, type NetworkMachine, type PeerRoute } from "../channel/peer-connector.js";
 import type { PeerPairingClient } from "../channel/peer-pairing-client.js";
 import type { PeerNode, PeerRelation } from "../domain/peer-node.js";
 import { RemoteCollaborationSettingsError } from "../domain/remote-collaboration-settings-error.js";
@@ -26,8 +27,11 @@ export const PAIR_ADDRESSES_MAX = 8;
 /** One address of an asking node answers within this bound, so the pair message is answered within its own. */
 export const PAIR_ADDRESS_PROBE_TIMEOUT_MS = 5_000;
 
-/** The machine and account the private network proved for the connection a message came on; `null` otherwise. */
-export type PairCaller = Readonly<{ machine: string; account: string | null }> | null;
+/**
+ * The machine and account the private network proved for the connection a message came on, and the network provider
+ * it came through (stamped by this node); `null` otherwise.
+ */
+export type PairCaller = Readonly<{ provider: string; machine: string; account: string | null }> | null;
 
 /**
  * This node's private network as pairing reads it (the `private-network` role, read at use): where other machines
@@ -35,6 +39,8 @@ export type PairCaller = Readonly<{ machine: string; account: string | null }> |
  * (`undefined`: the network does not list it).
  */
 export type PairingPrivateNetwork = Readonly<{
+  /** autobyteus-737: the network provider extension that is on (`null`: none), which a pair over it records. */
+  providerId(): Promise<string | null>;
   ownAddress(): Promise<string | null>;
   machineAccount(machine: string): Promise<string | null | undefined>;
   /** autobyteus-661 REQ-017: whether the network lists the machine online; `undefined` when it does not list it. */
@@ -63,7 +69,9 @@ export type PairOutcome = Readonly<{ state: "paired"; peer: PeerNode }> | Readon
 export type PairingResponse = Readonly<{ status: number; answer: Readonly<Record<string, unknown>> }>;
 
 type Grant = Readonly<{ relation: PeerRelation; forNodeId: string; forMachine: string | null; nameForAsker: string | null; expiresAtMs: number }>;
-type Pending = PendingPairRequest & Readonly<{ requestId: string; publicKey: string }>;
+/** A waiting request as this node keeps it: also the network provider its machine is on (`null` with no machine). */
+type Pending = PendingPairRequest & Readonly<{ requestId: string; publicKey: string; provider: string | null }>;
+const routeOfRequest = (request: Pending): PeerRoute => Object.freeze({ address: request.address, machine: request.machine, provider: request.provider });
 type Outstanding = Readonly<{ requestId: string; address: string; name: string | null; state: "waiting" | "declined"; createdAt: string }>;
 type Identity = Readonly<{ nodeId: string; name: string; publicKey: string }>;
 
@@ -119,7 +127,7 @@ export class PeerPairing {
      * Asks an address which node answers there (its exempt identity route), within the given bound; with `machine`
      * through this node's network relay.
      */
-    probe: Readonly<{ fetchNodeId(address: string, timeoutMs?: number, machine?: string | null): ReturnType<PeerIdentityProbe["fetchNodeId"]> }>;
+    probe: Readonly<{ fetchNodeId(address: string, timeoutMs?: number, on?: NetworkMachine | null): ReturnType<PeerIdentityProbe["fetchNodeId"]> }>;
     nodeKey: Pick<NodeKey, "publicKey">;
     ownNodeId(): Promise<string>;
     /** This node's name, as another node labels it unless its owner gives one. */
@@ -155,8 +163,8 @@ export class PeerPairing {
    * this node's label for B. B finds where it reaches this node among this node's addresses. With `nodeId`, A finds
    * where it reaches B: the first of `address` (the window's) and then B's own `addresses` (the grant's answer) that
    * answers as B (CR-002). With `machine` (a node found on the private network, contract §4) B is asked through this
-   * node's network relay, this node offers only its own private address, and the record keeps B's machine and the
-   * account that added it, so both ways go over the private network.
+   * node's network relay, this node offers only its own private address, and the record keeps B's machine, the
+   * account that added it and the network provider that is on, so both ways go over that provider's network.
    */
   async pair(input: Readonly<{
     address: string; addresses?: readonly string[] | null; grant?: string | null; nodeId?: string | null; name?: string | null; sandbox?: boolean;
@@ -165,10 +173,11 @@ export class PeerPairing {
     addressOf(input.address);
     const machine = input.machine?.trim() || null;
     const network = machine ? await this.privateNetworkFor(machine) : null;
+    const on: NetworkMachine | null = network && machine ? { provider: network.provider, machine } : null;
     // PC-F2: over the private network the other node is tried first at its private address (from this node's own machine
     // list): the addresses a window or a grant names may be ones the network relay cannot reach.
     const candidates = addressesOf([...(network?.machineAddress ? [network.machineAddress] : []), input.address, ...(input.addresses ?? [])]);
-    const address = input.nodeId ? await this.answeringAddress(input.nodeId, candidates, machine) : candidates[0]!;
+    const address = input.nodeId ? await this.answeringAddress(input.nodeId, candidates, on) : candidates[0]!;
     if (!address) {
       throw new RemoteCollaborationSettingsError("PEER_UNREACHABLE", `That node answers at none of its addresses from this node; the first tried was ${candidates[0]}.`,
         { address: candidates[0] });
@@ -176,7 +185,7 @@ export class PeerPairing {
     const own = await this.ownIdentity();
     const addresses = network ? [network.ownAddress] : addressesOf(this.dependencies.ownAddresses());
     if (!addresses.length) throw new RemoteCollaborationSettingsError("PEER_URL_INVALID", "This node knows no address another node could reach it at.");
-    const route = { address, machine };
+    const route = routeOf(address, on);
     if (!input.grant) {
       if (this.outstanding.size >= OUTSTANDING_PAIR_REQUESTS_MAX) {
         throw new RemoteCollaborationSettingsError("PEER_PAIRING_REFUSED", "Too many pair requests wait for an answer; cancel one first.");
@@ -201,7 +210,7 @@ export class PeerPairing {
     await this.dependencies.peers.assertPairable(peer.nodeId);
     const saved = await this.dependencies.peers.savePairedPeer({
       nodeId: peer.nodeId, name: input.name?.trim() || peer.name, publicKey: peer.publicKey, address, machine, account: network?.account ?? null,
-      relation: "own", sandbox: input.sandbox ?? false,
+      provider: on?.provider ?? null, relation: "own", sandbox: input.sandbox ?? false,
     });
     return Object.freeze({ state: "paired", peer: saved });
   }
@@ -231,7 +240,7 @@ export class PeerPairing {
         return refused(400, "PAIR_REQUEST_INVALID", "The pair request has neither a grant nor a request ID.");
       }
       // Over the private network the asking node is reached back through this node's relay, at its machine.
-      const address = await this.answeringAddress(asker.nodeId, offered, caller?.machine ?? null);
+      const address = await this.answeringAddress(asker.nodeId, offered, caller);
       if (!address) {
         return refused(409, "PAIR_ADDRESS_UNREACHABLE", "This node reaches the asking node at none of the addresses it gave.");
       }
@@ -241,13 +250,14 @@ export class PeerPairing {
         if (!grant || !this.grants.delete(withGrant)) return refused(403, "PAIRING_GRANT_INVALID", "This pairing grant is not valid here. Pair again.");
         await this.dependencies.peers.savePairedPeer({
           nodeId: asker.nodeId, name: grant.nameForAsker ?? asker.name, publicKey: asker.publicKey, address,
-          machine: caller?.machine ?? null, account: caller?.account ?? null, relation: grant.relation,
+          machine: caller?.machine ?? null, account: caller?.account ?? null, provider: caller?.provider ?? null, relation: grant.relation,
         });
         return Object.freeze({ status: 200, answer: await this.ownIdentity() });
       }
       const request: Pending = Object.freeze({
         id: randomBytes(8).toString("hex"), requestId: message.requestId as string, nodeId: asker.nodeId, name: asker.name,
-        publicKey: asker.publicKey, address, machine: caller?.machine ?? null, account: caller?.account ?? null, receivedAt: this.isoNow(),
+        publicKey: asker.publicKey, address, machine: caller?.machine ?? null, account: caller?.account ?? null, provider: caller?.provider ?? null,
+        receivedAt: this.isoNow(),
       });
       this.pending = [...this.pending.filter((entry) => entry.nodeId !== asker.nodeId), request].slice(-PENDING_PAIR_REQUESTS_MAX);
       return Object.freeze({ status: 202, answer: { pending: true } });
@@ -272,10 +282,10 @@ export class PeerPairing {
     const request = this.takePending(id);
     const saved = await this.dependencies.peers.savePairedPeer({
       nodeId: request.nodeId, name: name?.trim() || request.name, publicKey: request.publicKey, address: request.address,
-      machine: request.machine, account: request.account, relation: "teammate",
+      machine: request.machine, account: request.account, provider: request.provider, relation: "teammate",
     });
     try {
-      const answer = await this.dependencies.client.send({ address: request.address, machine: request.machine }, REMOTE_PAIR_ACCEPTED_PATH,
+      const answer = await this.dependencies.client.send(routeOfRequest(request), REMOTE_PAIR_ACCEPTED_PATH,
         { ...await this.ownIdentity(), requestId: request.requestId });
       if (answer.status !== 200) throw this.refusalOf(answer, request.address);
     } catch (error) {
@@ -288,7 +298,7 @@ export class PeerPairing {
   /** On B (owner): Reject. A is told (when it can be reached); nothing is stored. */
   async reject(id: string): Promise<void> {
     const request = this.takePending(id);
-    await this.dependencies.client.send({ address: request.address, machine: request.machine }, REMOTE_PAIR_REJECTED_PATH,
+    await this.dependencies.client.send(routeOfRequest(request), REMOTE_PAIR_REJECTED_PATH,
       { requestId: request.requestId }).catch(() => undefined);
   }
 
@@ -306,7 +316,7 @@ export class PeerPairing {
     if (!request || request.state !== "waiting") return refused(403, "PAIR_REQUEST_NOT_FOUND", "This node did not ask to pair, or withdrew it.");
     return this.answering(async () => {
       const ownNodeId = await this.dependencies.ownNodeId();
-      const route = { address: request.address, machine: caller?.machine ?? null };
+      const route = routeOf(request.address, caller);
       const confirm = await this.dependencies.client.sendSigned(route, REMOTE_PAIR_CONFIRM_PATH, { nodeId: ownNodeId },
         { fromNodeId: ownNodeId, toNodeId: accepter.nodeId }).catch(() => null);
       if (confirm?.status !== 200 || confirm.body?.nodeId !== accepter.nodeId) {
@@ -318,7 +328,7 @@ export class PeerPairing {
       this.outstanding.delete(request.requestId);
       await this.dependencies.peers.savePairedPeer({
         nodeId: accepter.nodeId, name: request.name ?? accepter.name, publicKey: accepter.publicKey, address: request.address,
-        machine: caller?.machine ?? null, account: caller?.account ?? null, relation: "teammate",
+        machine: caller?.machine ?? null, account: caller?.account ?? null, provider: caller?.provider ?? null, relation: "teammate",
       });
       return Object.freeze({ status: 200, answer: { nodeId: ownNodeId } });
     });
@@ -346,7 +356,7 @@ export class PeerPairing {
     if (!peer) throw new RemoteCollaborationSettingsError("PEER_NOT_FOUND", `No peer node '${nodeId}' is paired.`);
     if (peer.paired) {
       const ownNodeId = await this.dependencies.ownNodeId();
-      await this.dependencies.client.sendSigned({ address: peer.address, machine: peer.machine }, REMOTE_UNPAIRED_PATH, {},
+      await this.dependencies.client.sendSigned(peer, REMOTE_UNPAIRED_PATH, {},
         { fromNodeId: ownNodeId, toNodeId: nodeId }).catch(() => undefined);
     }
     await this.dependencies.peers.remove(nodeId);
@@ -363,24 +373,27 @@ export class PeerPairing {
    * The first of `addresses`, in their order, at which `nodeId` answers its identity route: all are asked at once,
    * each within the probe bound; `null` when none answers as that node (another node, nothing, not AutoByteus).
    */
-  private async answeringAddress(nodeId: string, addresses: readonly string[], machine: string | null): Promise<string | null> {
-    const answers = await Promise.all(addresses.map((address) => this.dependencies.probe.fetchNodeId(address, PAIR_ADDRESS_PROBE_TIMEOUT_MS, machine)
+  private async answeringAddress(nodeId: string, addresses: readonly string[], on: NetworkMachine | null): Promise<string | null> {
+    const answers = await Promise.all(addresses.map((address) => this.dependencies.probe.fetchNodeId(address, PAIR_ADDRESS_PROBE_TIMEOUT_MS, on)
       .then((answered) => answered === nodeId, () => false)));
     return addresses[answers.indexOf(true)] ?? null;
   }
 
-  /** Pairing with `machine` needs this node joined and `machine` on its network; its account labels the record. */
-  private async privateNetworkFor(machine: string): Promise<Readonly<{ ownAddress: string; account: string | null; machineAddress: string | null }>> {
+  /**
+   * Pairing with `machine` needs this node joined and `machine` on its network; its account labels the record, and the
+   * provider that is on names the network it is on.
+   */
+  private async privateNetworkFor(machine: string): Promise<Readonly<{ provider: string; ownAddress: string; account: string | null; machineAddress: string | null }>> {
     const network = this.dependencies.privateNetwork;
-    const ownAddress = network ? await network.ownAddress() : null;
-    if (!network || !ownAddress) {
+    const [provider, ownAddress] = network ? await Promise.all([network.providerId(), network.ownAddress()]) : [null, null];
+    if (!network || !provider || !ownAddress) {
       throw new RemoteCollaborationSettingsError("PRIVATE_NETWORK_NOT_JOINED", "This node is not on the private network: join it first.");
     }
     const account = await network.machineAccount(machine);
     if (account === undefined) {
       throw new RemoteCollaborationSettingsError("PEER_UNREACHABLE", "That machine is not on this node's private network now.");
     }
-    return Object.freeze({ ownAddress, account, machineAddress: (await network.machineAddress?.(machine)) ?? null });
+    return Object.freeze({ provider, ownAddress, account, machineAddress: (await network.machineAddress?.(machine)) ?? null });
   }
 
   private async ownIdentity(): Promise<Identity> {

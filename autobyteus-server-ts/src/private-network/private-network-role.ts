@@ -57,7 +57,7 @@ const machineOf = (value: unknown): PrivateNetworkMachine | null => {
  * result, never a silent fallback).
  */
 export class PrivateNetworkRole {
-  constructor(private readonly dependencies: Readonly<{ extensions: Pick<ExtensionManager, "enabledProvider" | "callAction"> }>) {}
+  constructor(private readonly dependencies: Readonly<{ extensions: Pick<ExtensionManager, "enabledProvider" | "callAction" | "list"> }>) {}
 
   async status(): Promise<PrivateNetworkStatus> {
     const answer = await this.call("status");
@@ -115,8 +115,19 @@ export class PrivateNetworkRole {
     return (await this.machines()).find((machine) => machine.id === id) ?? null;
   }
 
+  /** The network provider extension that is on and provides the role (e.g. `private-network-tailscale`); `null` when none is. */
+  providerId(): Promise<string | null> {
+    return this.dependencies.extensions.enabledProvider("private-network");
+  }
+
+  /** The name a network provider is shown by: its installed package's, else its catalog entry's, else its id. */
+  async providerName(id: string): Promise<string> {
+    const { extensions } = await this.dependencies.extensions.list({ refreshCatalog: false });
+    return extensions.find((item) => item.id === id)?.name ?? id;
+  }
+
   private async call(action: "status" | "machines" | "relay"): Promise<unknown> {
-    const id = await this.dependencies.extensions.enabledProvider("private-network");
+    const id = await this.providerId();
     if (!id) throw new PrivateNetworkUnavailableError("PRIVATE_NETWORK_NOT_SET_UP", "No private network is set up on this node.");
     return this.dependencies.extensions.callAction(id, action, { json: null, bytes: null });
   }

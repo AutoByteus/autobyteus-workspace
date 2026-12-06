@@ -15,7 +15,7 @@ import type { PrivateNetworkMachines } from '~/utils/privateNetworkMachines'
 const A = 'srv_thisNodeAAAAAAAAAAAAAAAAAAAAAAAAAAAA'
 const B = 'srv_node8003BBBBBBBBBBBBBBBBBBBBBBBBBBBB'
 const peer = (nodeId: string, name: string, address = 'http://x', paired = true): PeerNode =>
-  ({ nodeId, name, address, machine: null, account: null, relation: paired ? 'own' : null, sandbox: false, addedAt: '2026-10-23T08:00:00.000Z', paired })
+  ({ nodeId, name, address, machine: null, account: null, provider: null, relation: paired ? 'own' : null, sandbox: false, addedAt: '2026-10-23T08:00:00.000Z', paired })
 const refusal = (code: string, extra: Record<string, unknown> = {}) => new NodeSettingsError({ code, message: code, ...extra })
 
 const target: NodeChangeTarget = { rowKey: B, name: '8003', nodeId: B, entryIds: ['remote-8003'], windowAddress: 'http://localhost:8003' }

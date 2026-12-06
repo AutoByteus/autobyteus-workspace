@@ -25,9 +25,10 @@ export type PeerSignedRequest = Readonly<{
   headers: Readonly<Record<string, string | string[] | undefined>>;
   /**
    * The machine and account the network program proved for a connection that arrived over the private network
-   * (autobyteus-661 REQ-003); absent or `null` for any other connection. A peer record's `machine` must match it (§5).
+   * (autobyteus-661 REQ-003), and the provider extension whose network it arrived on (stamped by the node, autobyteus-737);
+   * absent or `null` for any other connection. A peer record's `provider` and `machine` must match it (§5).
    */
-  privateNetworkCaller?: Readonly<{ machine: string; account: string | null }> | null;
+  privateNetworkCaller?: Readonly<{ provider: string; machine: string; account: string | null }> | null;
 }>;
 
 /** Verifies a peer request's signature headers; the body hash it signed is checked by the gate as the body arrives. */

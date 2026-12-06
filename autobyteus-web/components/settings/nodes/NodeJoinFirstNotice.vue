@@ -26,13 +26,12 @@ defineProps<{ address: string; inline?: boolean }>()
 const { t, resolvedLocale } = useLocalization()
 const extensions = useExtensionsStore()
 /**
- * "Set up {name}" when this node's network extension is not installed; "Open {name}" when it is installed but not on the
- * network; "Set up a private network" without one. The extension is found by its role (autobyteus-737).
+ * "Open {name}" when a network provider is installed on this node but it is not on the network; "Install one in
+ * Extensions" without one. The provider is found by its role (autobyteus-737 REQ-014).
  */
 const action = computed(() => {
   const item = extensions.networkExtension
-  if (!item) return t('nodes.privateNetwork.setup.actionNone')
-  const name = extensionTextOf(item, String(resolvedLocale.value ?? 'en')).name
-  return item.state === 'installed' ? t('nodes.privateNetwork.setup.open', { name }) : t('nodes.privateNetwork.setup.action', { name })
+  if (!item) return t('nodes.privateNetwork.setup.install')
+  return t('nodes.privateNetwork.setup.open', { name: extensionTextOf(item, String(resolvedLocale.value ?? 'en')).name })
 })
 </script>

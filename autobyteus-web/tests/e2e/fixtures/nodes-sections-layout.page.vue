@@ -59,15 +59,20 @@ const machines = [
   { name: 'linux-box-in-the-basement-workshop', ip: '100.88.80.80', id: 'm-linux', account: ACCOUNT, sharedBy: null, online: true },
   { name: 'bobs-laptop', ip: '100.88.80.81', id: 'm-bob', account: 'bob.longname@example.org', sharedBy: 'bob.longname@example.org', online: true },
 ]
-const item = (state: 'available' | 'installed', message: string | null) => ({
-  id: 'private-network', name: 'Tailscale', description: 'Connect your AutoByteus nodes through your Tailscale account.',
+const item = (state: 'notInstalled' | 'installed', message: string | null, enabled = state === 'installed') => ({
+  id: 'private-network-tailscale', name: 'Tailscale', description: 'Connect your AutoByteus nodes through your Tailscale account.',
   translations: null, platforms: ['darwin-arm64'], provides: 'private-network', state, catalogVersion: '1.0.0', notAvailableReason: null, progress: null,
-  installedVersion: state === 'installed' ? '1.0.0' : null, enabled: state === 'installed', ready: state === 'installed', message, starting: false, update: 'none',
+  installedVersion: state === 'installed' ? '1.0.0' : null, enabled: state === 'installed' ? enabled : null, ready: state === 'installed' && enabled, message, starting: false, update: 'none',
 })
 const MODES = {
-  // Not set up: the network extension (Tailscale) not installed (the case API/E2E round 16 caught).
+  // Not set up: no network provider installed (the catalog offers Tailscale; the card does not; autobyteus-737 REQ-014).
   setup: () => {
-    extensions.list = { catalog: 'ok', platform: 'darwin-arm64', extensions: [item('available', null)] } as never
+    extensions.list = { catalog: 'ok', platform: 'darwin-arm64', extensions: [item('notInstalled', null)] } as never
+    network.overview = null
+  },
+  // Tailscale installed but turned off: "Provider: Tailscale", the off sentence, Open Tailscale.
+  off: () => {
+    extensions.list = { catalog: 'ok', platform: 'darwin-arm64', extensions: [item('installed', 'Tailscale is off on this node.', false)] } as never
     network.overview = null
   },
   // Installed, not on the network yet: the extension's own (long) sentence beside Open Tailscale.

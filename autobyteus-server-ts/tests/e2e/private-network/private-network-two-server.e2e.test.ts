@@ -14,7 +14,7 @@ import {
 
 /**
  * The private network between two real servers (autobyteus-661 T-4; design DS-2, DS-3, DS-6; contract §1, §2, §4, §5;
- * node access model NAS-47, NAS-54). The AutoByteus Network program does not exist yet (T-2), so each node plays it with
+ * node access model NAS-47, NAS-54). Each node plays a network provider's program with
  * what the node itself would run: a stand-in **extension** that `provides: "private-network"` (installed through each
  * node's real Extension Manager from a catalog this test signs and serves), whose `status`, `machines` and `relay`
  * actions answer from a file the test writes, and a stand-in **network relay** per node (`fake-network-relay.ts`): an

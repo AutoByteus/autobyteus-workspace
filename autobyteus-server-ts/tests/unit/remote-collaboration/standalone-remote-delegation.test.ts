@@ -292,9 +292,9 @@ const logLines = async (file: string) => (await fs.readFile(file, "utf8")).split
 const twoNodes = async (options: { bPaired?: () => boolean } = {}) => {
   const network = new Map<string, PeerGateway>();
   const a = await buildNode({ nodeId: A_ID, network, taskSide: new InMemoryTaskExecutionResources(),
-    peers: [{ nodeId: B_ID, name: "docker", address: "http://b:29700", addedAt: T0, paired: true, machine: null, account: null, relation: "own" as const, sandbox: false }] });
+    peers: [{ nodeId: B_ID, name: "docker", address: "http://b:29700", addedAt: T0, paired: true, machine: null, account: null, provider: null, relation: "own" as const, sandbox: false }] });
   const b = await buildNode({ nodeId: B_ID, network, paired: options.bPaired,
-    peers: [{ nodeId: A_ID, name: "desktop", address: "http://host.docker.internal:29695", addedAt: T0, paired: true, machine: null, account: null, relation: "own" as const, sandbox: false }] });
+    peers: [{ nodeId: A_ID, name: "desktop", address: "http://host.docker.internal:29695", addedAt: T0, paired: true, machine: null, account: null, provider: null, relation: "own" as const, sandbox: false }] });
   // The delegator's workspace: the only folder its files can be sent from (RF-3).
   await fs.mkdir(path.join(a.memoryDir, "work"), { recursive: true });
   a.metadata.set(DELEGATOR, { runId: DELEGATOR, agentDefinitionId: "assistant", workspaceRootPath: path.join(a.memoryDir, "work"), memoryDir: path.join(a.memoryDir, "agents", DELEGATOR),
@@ -459,9 +459,9 @@ describe("remote delegation between two standalone runs, in process (slice 1 ste
     const network = new Map<string, PeerGateway>();
     releases.splice(0).forEach((release) => release());
     const a2 = await buildNode({ nodeId: A_ID, network, memoryDir: a.memoryDir, metadata: a.metadata, taskSide: a.resources,
-      peers: [{ nodeId: B_ID, name: "docker", address: "http://b:29700", addedAt: T0, paired: true, machine: null, account: null, relation: "own" as const, sandbox: false }] });
+      peers: [{ nodeId: B_ID, name: "docker", address: "http://b:29700", addedAt: T0, paired: true, machine: null, account: null, provider: null, relation: "own" as const, sandbox: false }] });
     const b2 = await buildNode({ nodeId: B_ID, network, memoryDir: b.memoryDir, metadata: b.metadata,
-      peers: [{ nodeId: A_ID, name: "desktop", address: "http://host.docker.internal:29695", addedAt: T0, paired: true, machine: null, account: null, relation: "own" as const, sandbox: false }] });
+      peers: [{ nodeId: A_ID, name: "desktop", address: "http://host.docker.internal:29695", addedAt: T0, paired: true, machine: null, account: null, provider: null, relation: "own" as const, sandbox: false }] });
     // After the restart the delegating host is not live: B's reply restores it (AC-106). B's run is the sender, so it runs.
     b2.runOf("publisher_r1").active = true;
     expect(a2.runOf(DELEGATOR).active).toBe(false);
@@ -700,10 +700,10 @@ describe("autobyteus-591: a closed Task's remote agent run stops on its node; a 
     const network = new Map<string, PeerGateway>();
     const C_ID = "srv_node_c_000000000000000000000000000";
     const a = await buildNode({ nodeId: A_ID, network, taskSide: new InMemoryTaskExecutionResources(),
-      peers: [{ nodeId: B_ID, name: "docker", address: "http://b:29700", addedAt: T0, paired: true, machine: null, account: null, relation: "own" as const, sandbox: false }] });
-    const b = await buildNode({ nodeId: B_ID, network, peers: [{ nodeId: A_ID, name: "desktop", address: "http://a:29695", addedAt: T0, paired: true, machine: null, account: null, relation: "own" as const, sandbox: false },
-      { nodeId: C_ID, name: "laptop", address: "http://c:29695", addedAt: T0, paired: true, machine: null, account: null, relation: "own" as const, sandbox: false }] });
-    const c = await buildNode({ nodeId: C_ID, network, peers: [{ nodeId: B_ID, name: "docker", address: "http://b:29700", addedAt: T0, paired: true, machine: null, account: null, relation: "own" as const, sandbox: false }] });
+      peers: [{ nodeId: B_ID, name: "docker", address: "http://b:29700", addedAt: T0, paired: true, machine: null, account: null, provider: null, relation: "own" as const, sandbox: false }] });
+    const b = await buildNode({ nodeId: B_ID, network, peers: [{ nodeId: A_ID, name: "desktop", address: "http://a:29695", addedAt: T0, paired: true, machine: null, account: null, provider: null, relation: "own" as const, sandbox: false },
+      { nodeId: C_ID, name: "laptop", address: "http://c:29695", addedAt: T0, paired: true, machine: null, account: null, provider: null, relation: "own" as const, sandbox: false }] });
+    const c = await buildNode({ nodeId: C_ID, network, peers: [{ nodeId: B_ID, name: "docker", address: "http://b:29700", addedAt: T0, paired: true, machine: null, account: null, provider: null, relation: "own" as const, sandbox: false }] });
     a.metadata.set(DELEGATOR, { runId: DELEGATOR, agentDefinitionId: "assistant", workspaceRootPath: "/work", memoryDir: path.join(a.memoryDir, "agents", DELEGATOR),
       llmModelIdentifier: "gpt", llmConfig: null, autoExecuteTools: false, runtimeKind: RuntimeKind.CODEX_APP_SERVER, platformAgentRunId: null, startedAt: T0 });
     a.runOf(DELEGATOR).active = true;

@@ -334,12 +334,14 @@ the approved design repository's `tickets/done/manage-nodes-professional/ui-ux-s
   its own (• ✓ ✗ ○).
 
 - **This node** (`components/settings/nodes/ThisNodeCard.vue`): the window's node (name, type,
-  address); its private-network line (`PrivateNetworkCard.vue` part `thisNode`: Set up Tailscale,
-  installed but off, the network's own message while not ready, or the network and "Visible on my
-  private network"). The card finds the node's network extension by its role
-  (`extensionsStore.networkExtension`: `provides: "private-network"`, never the id) and names the
-  network with that extension's own name ("Tailscale · <account>"); without one, its texts are the
-  slot's generic ones (autobyteus-737); "Visible on my local network" (`LocalNetworkVisibility.vue`,
+  address); its private-network line (`PrivateNetworkCard.vue` part `thisNode`). It shows only the
+  network providers installed on the node (autobyteus-737 REQ-014; `extensionsStore.networkProviders`,
+  found by `provides: "private-network"`, never by id): with none, "No network provider is installed
+  on this node." and "Install one in Extensions" (to the Extensions page's "Network providers"
+  group); with one, "Provider: Tailscale" and its state (installed but off, the network's own
+  message while not ready) with "Open Tailscale", or, joined, the network named by the provider
+  ("On Tailscale · <account>") and "Visible on my private network". Installing a provider happens on
+  the Extensions page only; "Visible on my local network" (`LocalNetworkVisibility.vue`,
   asking to allow the local network first, `LocalAllowPrompt.vue`). While on, it shows "Visible as
   <name> at <address>": this node's local-network address with the port of the window's node (its
   URL's port), never the app page's own port. In owner windows (the
@@ -386,7 +388,9 @@ the approved design repository's `tickets/done/manage-nodes-professional/ui-ux-s
   other node's machine in this node's list), the grant names this node's machine and this node pairs at the other's
   machine, through its network relay, so both records keep the other's machine (autobyteus-661 PC-F2); otherwise the
   pair goes by plain address. A paired
-  node shows "Paired · [Private network] · Unpair" and whose it is, from the pairing record's
+  node shows "Paired · [Paired over Tailscale] · Unpair" (over a private network: its provider's
+  name from the extension list, else the provider id; "Tailscale is not on" beside it while that
+  provider is not the one on, autobyteus-737 REQ-016) and whose it is, from the pairing record's
   `relation` only (an own node paired by an own grant reads own also when it is not in this
   desktop's list); a "{account}'s node" text names someone else's account only, never the owner's.
   Unpair asks below the row (`unpairDirect` for a controlled node; someone else's node is unpaired

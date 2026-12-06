@@ -9,6 +9,7 @@ vi.mock('~/stores/nodeChangeDialogStore', () => ({ useNodeChangeDialogStore: () 
 
 import NodeRow from '../NodeRow.vue'
 import { useNodeAccessStore } from '~/stores/nodeAccessStore'
+import { useExtensionsStore } from '~/stores/extensionsStore'
 import { usePrivateNetworkNodesStore } from '~/stores/privateNetworkNodesStore'
 
 /**
@@ -18,7 +19,7 @@ import { usePrivateNetworkNodesStore } from '~/stores/privateNetworkNodesStore'
  */
 
 const B = 'srv_studioBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB'
-const peer = { nodeId: B, name: 'studio', address: 'http://192.168.2.31:29695', machine: null, account: null, relation: 'own' as const,
+const peer = { nodeId: B, name: 'studio', address: 'http://192.168.2.31:29695', machine: null, account: null, provider: null, relation: 'own' as const,
   sandbox: false, addedAt: 'x', paired: true }
 const row = (overrides: Partial<Row> = {}): Row => ({
   key: B, nodeId: B, entryIds: ['remote-1'], windowAddress: 'http://192.168.2.31:29695', peer, name: 'studio', isEmbedded: false, ...overrides,
@@ -184,19 +185,40 @@ describe('NodeRow', () => {
   })
 
   it('someone else\'s node (paired only): teammate line, no Open, no Remove, no server version; over the private network it is tagged', () => {
-    const teammate = row({ entryIds: [], peer: { ...peer, relation: 'teammate', account: 'carol@example.com', machine: 'm-carol' } })
+    const teammate = row({ entryIds: [], peer: { ...peer, relation: 'teammate', account: 'carol@example.com', machine: 'm-carol', provider: 'private-network-tailscale' } })
     const wrapper = mountRow(teammate, settled())
     expect(get(wrapper, 'node-paired').text()).toContain('carol@example.com')
-    expect(get(wrapper, 'node-private').text()).toBe('Private network')
+    // Before the node's extension list is read, the provider is named by its id, and nothing says it is off.
+    expect(get(wrapper, 'node-private').text()).toBe('Paired over private-network-tailscale')
+    expect(wrapper.find(`[data-testid="node-provider-off-${B}"]`).exists()).toBe(false)
     expect(wrapper.find(`[data-testid="node-open-${B}"]`).exists()).toBe(false)
     expect(wrapper.find(`[data-testid="node-remove-${B}"]`).exists()).toBe(false)
     expect(wrapper.findAllComponents({ name: 'NodeServerUpdate' })).toEqual([])
   })
 
+  it('autobyteus-737 REQ-016 AC-017: a peer paired over a provider says which one, and says when that provider is not on', async () => {
+    const extensions = useExtensionsStore()
+    const tailscale = { id: 'private-network-tailscale', name: 'Tailscale', provides: 'private-network', state: 'installed', enabled: true,
+      translations: { 'zh-CN': { name: 'Tailscale', description: '' } } }
+    extensions.list = { catalog: 'verified', platform: 'darwin-arm64', extensions: [tailscale] } as never
+    const overTailscale = row({ entryIds: [], peer: { ...peer, account: 'alex@example.com', machine: 'm-b', provider: 'private-network-tailscale' } })
+    const on = mountRow(overTailscale, settled())
+    expect(get(on, 'node-private').text()).toBe('Paired over Tailscale')
+    expect(on.find(`[data-testid="node-provider-off-${B}"]`).exists()).toBe(false)
+    extensions.list = { catalog: 'verified', platform: 'darwin-arm64', extensions: [{ ...tailscale, enabled: false }] } as never
+    const off = mountRow(overTailscale, settled())
+    expect(get(off, 'node-provider-off').text()).toBe('Tailscale is not on')
+    // A provider no longer installed is named by its id and is not on.
+    extensions.list = { catalog: 'verified', platform: 'darwin-arm64', extensions: [] } as never
+    expect(get(mountRow(overTailscale, settled()), 'node-provider-off').text()).toBe('private-network-tailscale is not on')
+    // Paired by plain address: no provider tag at all.
+    expect(mountRow(row({ entryIds: [] }), settled()).find(`[data-testid="node-private-${B}"]`).exists()).toBe(false)
+  })
+
   it('autobyteus-661 CR-T6-006: whose node it is comes from the pairing record only; peer-only own rows read own; nothing reads "you\'s"', async () => {
     const network = usePrivateNetworkNodesStore()
     network.overview = { state: 'joined', message: '', machine: { name: 'home-mac', ip: '100.88.10.10', id: 'm', account: 'alex@example.com' }, machines: [], possiblyBlocked: [] } as never
-    const peerOnly = (relation: 'own' | 'teammate', account: string | null, machine: string | null) => row({ entryIds: [], peer: { ...peer, relation, account, machine } })
+    const peerOnly = (relation: 'own' | 'teammate', account: string | null, machine: string | null) => row({ entryIds: [], peer: { ...peer, relation, account, machine, provider: machine ? 'private-network-tailscale' : null } })
     const texts = async (current: Row) => {
       const wrapper = mountRow(current, settled())
       const paired = get(wrapper, 'node-paired').text()
@@ -222,7 +244,7 @@ describe('NodeRow', () => {
     expect(ownAccount.paired).toContain('Teammate · peer only')
     expect(ownAccount.wrapper.text()).not.toMatch(/you[’']s/)
     // An own node this desktop controls: the own line and its owner actions, as before.
-    const controlled = mountRow(row({ peer: { ...peer, relation: 'own', account: 'alex@example.com', machine: 'm-b' } }), settled())
+    const controlled = mountRow(row({ peer: { ...peer, relation: 'own', account: 'alex@example.com', machine: 'm-b', provider: 'private-network-tailscale' } }), settled())
     expect(get(controlled, 'node-paired').text()).not.toContain('Teammate')
     expect(controlled.find(`[data-testid="node-remove-${B}"]`).exists()).toBe(true)
   })

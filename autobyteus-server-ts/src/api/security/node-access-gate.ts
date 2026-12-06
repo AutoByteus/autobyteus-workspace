@@ -65,7 +65,7 @@ export class NodeAccessGate {
       pathWithQuery: request.url,
       headers: request.headers,
       webSocketQueryCredential: upgrade ? readWebSocketQueryCredential(request) : null,
-      privateNetworkCaller: caller ? { machine: caller.machine, account: caller.account } : null,
+      privateNetworkCaller: caller ? { provider: caller.provider, machine: caller.machine, account: caller.account } : null,
     });
     if (!verification.ok) {
       return verification;

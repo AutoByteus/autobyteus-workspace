@@ -8,7 +8,7 @@ import { plainAddressPeerKey, testConnector, testNodeKey, testSigner } from "../
 /** Design § Contract Between Nodes / § Ownership Map `PeerClient` (QR-102, REQ-109, REQ-113, AR-004). */
 
 const SELF = "srv_self_node_000000000000000000000000";
-const PEER: PeerNode = { nodeId: "srv_peer_node_000000000000000000000000", name: "docker", address: "http://peer:29700", addedAt: "2026-10-20T09:00:00.000Z", paired: true, machine: null, account: null, relation: "own" as const, sandbox: false };
+const PEER: PeerNode = { nodeId: "srv_peer_node_000000000000000000000000", name: "docker", address: "http://peer:29700", addedAt: "2026-10-20T09:00:00.000Z", paired: true, machine: null, account: null, provider: null, relation: "own" as const, sandbox: false };
 
 /** This node's key; the peer holds its public half (they paired by plain address). */
 const SELF_KEY = testNodeKey();

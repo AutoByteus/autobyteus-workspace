@@ -39,14 +39,21 @@
           {{ t('extensions.page.loading') }}
         </p>
 
-        <ExtensionCard v-for="item in store.items" :key="item.id" :item="item" :platform="store.list?.platform ?? ''" :can-install="store.canInstall">
-          <template #before-page>
-            <PrivateNetworkBlockedNotice v-if="item.provides === PRIVATE_NETWORK_ROLE" />
-          </template>
+        <ExtensionCard v-for="item in otherItems" :key="item.id" :item="item" :platform="store.list?.platform ?? ''" :can-install="store.canInstall">
           <template #after-page>
             <VoiceMicrophonePanel v-if="item.id === 'voice-input'" :usable="item.state === 'installed' && item.enabled === true && item.ready === true" />
           </template>
         </ExtensionCard>
+
+        <!-- autobyteus-737 (REQ-014): the private network's providers, grouped by their role (never by their id). -->
+        <section v-if="providerItems.length" id="network-providers" class="flex flex-col gap-4" data-testid="extensions-network-providers">
+          <h3 class="pt-2 text-sm font-semibold uppercase tracking-wide text-gray-500">{{ t('extensions.page.networkProviders') }}</h3>
+          <ExtensionCard v-for="item in providerItems" :key="item.id" :item="item" :platform="store.list?.platform ?? ''" :can-install="store.canInstall">
+            <template #before-page>
+              <PrivateNetworkBlockedNotice />
+            </template>
+          </ExtensionCard>
+        </section>
 
         <p v-if="!windowNode.isEmbeddedWindow" class="flex items-start gap-2 text-sm leading-6 text-gray-500" data-testid="extensions-voice-note">
           <svg class="mt-1 h-4 w-4 flex-shrink-0 text-gray-400" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="10" cy="10" r="7.5" /><path d="M10 9v4.5M10 6.5v.01" stroke-linecap="round" /></svg>
@@ -86,6 +93,8 @@ const nodeName = computed(() => entry.value?.name ?? t('extensions.page.thisNode
 const nodeAddress = computed(() => (entry.value?.baseUrl ?? '').replace(/^https?:\/\//, ''));
 const needsConnecting = computed(() => !windowNode.isEmbeddedWindow && access.stateOf(windowNode.entryId) === 'needs_connecting');
 const canManage = computed(() => !store.notOwner && !needsConnecting.value);
+const providerItems = computed(() => store.items.filter((item) => item.provides === PRIVATE_NETWORK_ROLE));
+const otherItems = computed(() => store.items.filter((item) => item.provides !== PRIVATE_NETWORK_ROLE));
 
 onMounted(async () => {
   if (!isDesktop) return;

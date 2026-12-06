@@ -51,7 +51,8 @@
       <div v-if="paired" class="nr-paired text-xs leading-4 text-slate-500" :data-testid="`node-paired-${row.key}`">
         <p class="flex flex-wrap items-center gap-1.5">
           <span class="inline-flex items-center gap-1 rounded-md bg-emerald-50 px-1.5 py-0.5 font-medium text-emerald-700" :data-testid="`node-paired-mark-${row.key}`"><RemoteCollaborationIcon size-class="h-3.5 w-3.5" />{{ t('nodes.privateNetwork.paired') }}</span>
-          <span v-if="privateMark?.via === 'network'" class="inline-flex items-center rounded-md bg-slate-100 px-1.5 py-0.5 font-medium text-slate-600" :data-testid="`node-private-${row.key}`">{{ t('nodes.privateNetwork.rowTag') }}</span>
+          <span v-if="privateMark?.via === 'network'" class="inline-flex items-center rounded-md bg-slate-100 px-1.5 py-0.5 font-medium text-slate-600" :data-testid="`node-private-${row.key}`">{{ t('nodes.privateNetwork.rowTag', { name: providerName }) }}</span>
+          <span v-if="privateMark?.via === 'network' && providerOn === false" class="inline-flex items-center rounded-md bg-amber-50 px-1.5 py-0.5 font-medium text-amber-800" :data-testid="`node-provider-off-${row.key}`">{{ t('nodes.privateNetwork.rowNotOn', { name: providerName }) }}</span>
           <button v-if="!unpairAsk && !unpairing" type="button" class="rounded px-1 font-medium text-slate-600 underline-offset-2 hover:text-red-700 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-500" :data-testid="`node-unpair-${row.key}`" @click="askUnpair">{{ t('nodes.privateNetwork.unpair') }}</button>
           <span v-if="unpairing" class="inline-flex items-center gap-1.5" role="status"><span class="h-3 w-3 animate-spin rounded-full border-2 border-slate-200 border-t-slate-500 motion-reduce:animate-none" aria-hidden="true" />{{ t('nodes.privateNetwork.unpairing') }}</span>
         </p>
@@ -224,8 +225,10 @@ import { useNodeChangeDialogStore } from '~/stores/nodeChangeDialogStore'
 import { useNodeListStore } from '~/stores/nodeListStore'
 import type { NodeRow } from '~/stores/nodeRowStatus'
 import { useNodeServerUpdateStore } from '~/stores/nodeServerUpdateStore'
+import { useExtensionsStore } from '~/stores/extensionsStore'
 import { usePrivateNetworkNodesStore } from '~/stores/privateNetworkNodesStore'
 import { useRemoteCollaborationStore } from '~/stores/remoteCollaborationStore'
+import { extensionTextOf } from '~/types/extensions'
 import { causeText, failureText, NODES_PAGE_KEY } from '~/utils/nodeConnectionErrorText'
 
 /**
@@ -237,7 +240,7 @@ const props = defineProps<{ row: NodeRow }>()
 const serverAsked = computed(() => !props.row.isEmbedded && !needsConnecting.value && ownerActions.value)
 const emit = defineEmits<{ guide: [] }>()
 
-const { t } = useLocalization()
+const { t, resolvedLocale } = useLocalization()
 const k = (key: string): string => `${NODES_PAGE_KEY}${key}`
 const store = useNodeListStore()
 const dialog = useNodeChangeDialogStore()
@@ -264,6 +267,14 @@ const privateMark = computed(() => {
     account: peer.account,
   }
 })
+/** autobyteus-737 (REQ-016): the network provider a peer was paired over, by its extension's name (else its id), and whether it is on. */
+const extensions = useExtensionsStore()
+const peerProvider = computed(() => (props.row.peer?.provider ? extensions.peerNetworkProvider(props.row.peer.provider) : null))
+const providerName = computed(() => {
+  const item = peerProvider.value?.item
+  return item ? extensionTextOf(item, String(resolvedLocale.value ?? 'en')).name : (props.row.peer?.provider ?? '')
+})
+const providerOn = computed(() => peerProvider.value?.on ?? null)
 /** private-network-661 (D-3, REQ-012): a pairing made before node keys, not paired again yet. */
 const legacy = computed(() => {
   const peer = props.row.peer

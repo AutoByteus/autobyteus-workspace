@@ -56,20 +56,28 @@ One visible text also still differs, kept because the run-settings UI/UX spec ma
   before node keys, `paired: false`, or a peer whose machine changed): its
   requests are refused until the two nodes pair again.
 - **Private network:** the node's network slot (the extension role
-  `private-network`) and the Nodes card that shows it. A network extension
+  `private-network`) and the Nodes card that shows it. A network provider
   fills it; at most one is on per node. Being on it, or in its machine list,
   grants nothing: nodes on it still pair.
-- **Tailscale extension:** the network extension with id `private-network` (the
-  id is older than its name and stays). It runs the **AutoByteus Network
-  program** (Tailscale's `tsnet`) so the node joins the owner's tailnet as a
-  machine of its own. Not the computer's own Tailscale app.
+- **Network provider:** an extension that provides the private network
+  (`provides: "private-network"`), with the id `private-network-<provider>`.
+  The app finds it by its role, never by its id. A peer paired over the private
+  network keeps its provider with its machine (`peers.json` `provider`): a
+  machine ID names a machine only on its own provider's network.
+- **Tailscale extension:** the network provider with id
+  `private-network-tailscale` (released up to 1.0.0 as `private-network`; a
+  startup migration moves it). It runs the **AutoByteus Tailscale program**
+  (Tailscale's `tsnet`, repository `AutoByteus/autobyteus-tailscale`, formerly
+  `autobyteus-network`) so the node joins the owner's tailnet as a machine of
+  its own. Not the computer's own Tailscale app.
 - **Visible on my private network / Visible on my local network:** a node's two
   owner switches, off by default (`PRIVATE_NETWORK_VISIBLE`,
   `LOCAL_NETWORK_VISIBLE`). While one is on, other nodes on that network find
   this node under **Found on your private network / local network**; the local
   one announces the node by DNS-SD (`_autobyteus._tcp`).
-- **Network relay:** the AutoByteus Network program's local HTTP CONNECT relay
-  (127.0.0.1, a credential new at every start), through which a node reaches the
+- **Network relay:** the network program's local HTTP CONNECT relay
+  (127.0.0.1, a credential new at every start; for the Tailscale extension the
+  AutoByteus Tailscale program's), through which a node reaches the
   private addresses of its network (`PeerConnector`, the desktop's proxy). Not a
   **provider relay**.
 - **Delegation state** (of a remote run): open while an open Task entry on the

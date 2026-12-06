@@ -1,0 +1,8 @@
+ok  	github.com/AutoByteus/autobyteus-tailscale/cmd/autobyteus-tailscale	49.488s
+?   	github.com/AutoByteus/autobyteus-tailscale/internal/callersocket	[no test files]
+ok  	github.com/AutoByteus/autobyteus-tailscale/internal/control	1.112s
+ok  	github.com/AutoByteus/autobyteus-tailscale/internal/handover	0.809s
+ok  	github.com/AutoByteus/autobyteus-tailscale/internal/membership	0.451s
+ok  	github.com/AutoByteus/autobyteus-tailscale/internal/program	85.975s
+ok  	github.com/AutoByteus/autobyteus-tailscale/internal/relay	0.815s
+?   	github.com/AutoByteus/autobyteus-tailscale/tools/notices	[no test files]

@@ -8,11 +8,12 @@
         <span class="inline-flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-lg" :class="mode === 'notReady' ? 'bg-amber-50 text-amber-600' : 'bg-slate-100 text-slate-500'"><PrivateNetworkIcon /></span>
         <div class="min-w-0">
           <h4 class="text-sm font-semibold leading-6 text-slate-900">{{ t(k('title')) }}</h4>
+          <p v-if="networkName" class="text-sm leading-6 text-slate-700" data-testid="private-network-provider">{{ t(k('setup.provider'), { name: networkName }) }}</p>
           <p class="max-w-3xl text-sm leading-6" :class="mode === 'notReady' ? 'text-amber-900' : 'text-slate-500'" :lang="mode === 'notReady' ? 'en' : undefined">{{ setupText }}</p>
         </div>
       </div>
       <NuxtLink
-        to="/settings?section=extensions"
+        to="/settings?section=extensions#network-providers"
         class="pn-setup-action inline-flex h-9 flex-shrink-0 items-center justify-center rounded-md border border-slate-300 bg-white px-3.5 text-sm font-medium text-slate-700 transition-colors hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500"
         data-testid="private-network-setup-link"
       >{{ setupAction }}</NuxtLink>
@@ -187,9 +188,11 @@ const list = useNodeListStore()
 const windowNode = useWindowNodeContextStore()
 const checking = ref(false)
 
-/** The node's network extension, found by its role (autobyteus-737); its own name labels the network. */
+/**
+ * The node's network provider, an installed extension found by its role (autobyteus-737 REQ-014); its own name labels
+ * the network. The card never offers one that is not installed: installing happens on the Extensions page.
+ */
 const item = computed(() => extensions.networkExtension)
-const installed = computed(() => item.value?.state === 'installed')
 const networkName = computed(() => (item.value ? extensionTextOf(item.value, String(resolvedLocale.value ?? 'en')).name : null))
 /** "Tailscale · alex@…": the network extension's name and this machine's account; the slot's title without an extension. */
 const networkLabel = computed(() => {
@@ -198,13 +201,13 @@ const networkLabel = computed(() => {
 })
 /**
  * What this node's private network allows: `found` while joined; `notReady` while the network program
- * holds it (approval, sign-in expired, signed out, unreachable, not joined); `setup` when not installed or turned off.
- * Without the extension list (a window that cannot read it), the node's own overview decides.
+ * holds it (approval, sign-in expired, signed out, unreachable, not joined); `setup` when no provider is installed or
+ * it is turned off. Without the extension list (a window that cannot read it), the node's own overview decides.
  */
 const mode = computed<'setup' | 'notReady' | 'found'>(() => {
   // Starting right after Install or On: not "turned off"; the extension's own message ("Starting the network program…").
   if (item.value?.starting) return 'notReady'
-  if (item.value && (!installed.value || item.value.enabled === false)) return 'setup'
+  if (item.value && (item.value.state !== 'installed' || item.value.enabled === false)) return 'setup'
   if (network.ready) return 'found'
   return network.state === 'notSetUp' ? 'setup' : 'notReady'
 })
@@ -213,14 +216,12 @@ const shownRequests = computed(() => network.pending.filter((request) => !reques
 const setupText = computed(() => {
   if (mode.value === 'notReady') return (item.value?.starting ? item.value.message : null) ?? network.overview?.message ?? ''
   const name = networkName.value
-  if (!name) return t(k('setup.leadNone'))
-  return installed.value ? t(k('setup.off'), { name }) : t(k('setup.lead'), { name })
+  if (!name) return t(k('setup.none'))
+  // A provider being installed, updated or failed says so on its own card in Extensions.
+  return item.value?.state === 'installed' ? t(k('setup.off'), { name }) : (item.value?.failureMessage ?? item.value?.progress?.message ?? item.value?.message ?? '')
 })
-const setupAction = computed(() => {
-  const name = networkName.value
-  if (!name) return t(k('setup.actionNone'))
-  return mode.value === 'setup' && !installed.value ? t(k('setup.action'), { name }) : t(k('setup.open'), { name })
-})
+/** "Open Tailscale" with a provider installed; "Install one in Extensions" without one. */
+const setupAction = computed(() => (networkName.value ? t(k('setup.open'), { name: networkName.value }) : t(k('setup.install'))))
 const plainAddress = (address: string): string => address.replace(/^https?:\/\//i, '').replace(/\/+$/, '')
 const machine = (node: FoundOnPrivateNetwork) => network.machineOf(node.machine.id)
 const online = (node: FoundOnPrivateNetwork): boolean => machine(node)?.online === true

@@ -71,16 +71,28 @@ export const useExtensionsStore = defineStore('extensions', {
     canInstall: (state): boolean => state.list?.catalog === 'verified',
     itemOf: (state) => (id: string): ExtensionItem | null => state.list?.extensions.find((item) => item.id === id) ?? null,
     /**
-     * The node's network extension, found by its role, never by its id (autobyteus-737): the one installed and on,
-     * else an installed one, else the only one offered, else `null`. The server allows at most one on per role; this
-     * only picks which item to show.
+     * The network providers installed on the node (autobyteus-737 REQ-014): the extensions that provide the private
+     * network, found by their role, never by their id; one being installed, updated or failed counts. Installing one
+     * happens on the Extensions page only.
      */
-    networkExtension: (state): ExtensionItem | null => {
-      const network = (state.list?.extensions ?? []).filter((item) => item.provides === PRIVATE_NETWORK_ROLE);
-      const installed = network.filter((item) => item.state !== 'notInstalled' && item.state !== 'notAvailableHere');
-      return installed.find((item) => item.state === 'installed' && item.enabled === true)
-        ?? installed[0]
-        ?? (network.length === 1 ? network[0]! : null);
+    networkProviders: (state): ExtensionItem[] => (state.list?.extensions ?? [])
+      .filter((item) => item.provides === PRIVATE_NETWORK_ROLE && item.state !== 'notInstalled' && item.state !== 'notAvailableHere'),
+    /**
+     * The node's network provider: the installed one that is on, else the only (first) installed one, else `null`
+     * (none installed). The server allows at most one on per role; this only picks which item to show.
+     */
+    networkExtension(): ExtensionItem | null {
+      const providers = this.networkProviders
+      return providers.find((item) => item.state === 'installed' && item.enabled === true) ?? providers[0] ?? null
+    },
+    /**
+     * A paired peer's network provider by its id (autobyteus-737 REQ-016): its item when the list holds it, and whether
+     * it is the one on (`null` while the list is not read).
+     */
+    peerNetworkProvider: (state) => (id: string): { item: ExtensionItem | null; on: boolean | null } => {
+      if (!state.list) return { item: null, on: null }
+      const item = state.list.extensions.find((entry) => entry.id === id) ?? null
+      return { item, on: item?.state === 'installed' && item.enabled === true }
     },
     isBusy: (state): boolean => (state.list?.extensions ?? [])
       .some((item) => item.state === 'installing' || item.state === 'updating' || item.starting),

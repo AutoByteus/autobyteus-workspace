@@ -35,17 +35,20 @@ later slices.
 | What | Where | Owner |
 | --- | --- | --- |
 | This node's key (Ed25519, PKCS#8, created on first use) | `<data>/remote-collaboration/node-key.pem` (0600) | `NodeKey` (`pairing/node-key.ts`) |
-| Peers `{nodeId, name, publicKey, address, machine, account, relation, sandbox?, addedAt}` | `<data>/remote-collaboration/peers.json` (0600) | `PeerDirectory` (written only for `PeerPairing`) |
+| Peers `{nodeId, name, publicKey, address, machine, account, provider, relation, sandbox?, addedAt}` | `<data>/remote-collaboration/peers.json` (0600) | `PeerDirectory` (written only for `PeerPairing`) |
 
 - A peer record (contract §1 of autobyteus-661): `publicKey`, the peer's node key (base64 SPKI); `address`, where this
-  node reaches it; `machine` and `account`, the private network's stable machine ID and the account that added it
-  (`null` when paired by plain address); `relation`, `own` or `teammate` (never control); `sandbox: true` on a host's
+  node reaches it; `machine` and `account`, the private network's stable machine ID and the account that added it,
+  and `provider`, the network provider extension that machine is on (e.g. `private-network-tailscale`; autobyteus-737:
+  written with `machine` at pairing from the provider that is on; all three `null` when paired by plain address); `relation`, `own` or `teammate` (never control); `sandbox: true` on a host's
   record of a sandbox it created (autobyteus-581; it changes no route or permission, it labels the peer and lets the
   host's start sweep remove it, [Sandboxes](./sandboxes.md)). A record without `publicKey` (a pair made before node
   keys, written by the migration `20261201_peers_to_node_keys`) is `paired: false`: "Pair again", and the verifier
   refuses it. `name` is this owner's label, the `node` agents pass.
 - The reader is tolerant (known fields, unknown dropped on the next write); the writer writes every field (`null` where
-  unknown; `sandbox` only when set). A file that cannot be read (for example a released file the migration could not
+  unknown; `sandbox` only when set). A row with a `machine` and no `provider` (one the migration
+  `20261206_peer_private_network_provider` has not converted yet) is left out with the warning `PEERS_WITHOUT_PROVIDER`
+  and kept exactly as it is on every write; a pair made again under its node ID replaces it. A file that cannot be read (for example a released file the migration could not
   convert) is reported and never rewritten; every peer request is then refused and the rest of the node works.
 - Changing a peer's address (`changePeerAddress`, a peer paired by plain address only: `PEER_ADDRESS_FIXED` for a
   private-network peer) checks the same node answers at the new one (`GET <address>/rest/remote-access/status`); a
@@ -91,7 +94,7 @@ later slices.
   caller. An unreachable peer keeps its record until its next request is refused.
 - `pair`, `pair-accepted` and `pair-rejected` are exempt from credentials (NA-6); `pair-confirm` and `unpaired` are
   peer routes. Over the private network (its own build slice) the listener attaches the caller's machine and account,
-  which `pair` and `pair-accepted` keep in the record.
+  and the provider that is on, which `pair` and `pair-accepted` keep in the record.
 
 - There is nothing to publish. Peers can start every definition that a local `delegate_task` may target
   as a catalog copy, at the same catalog address: shared Agents (the Daily Assistant too) and shared Agent
