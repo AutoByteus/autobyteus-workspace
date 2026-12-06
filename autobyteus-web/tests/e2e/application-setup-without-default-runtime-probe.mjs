@@ -230,10 +230,11 @@ try {
       const response = await route.fetch();
       const body = await response.json();
       const target = body.slots.find(view => view.slot.slotKey === 'probeTeam');
-      if (decodeURIComponent(route.request().url()).includes(radar.localId)) {
+      const forApp = id => route.request().url().includes(`/applications/${encodeURIComponent(id)}/`);
+      if (forApp(radarId)) {
         for (const view of body.slots) view.issues = [];
         body.readiness = { status: 'RUNNABLE', issues: [] };
-      } else if (!decodeURIComponent(route.request().url()).includes('brief-studio-probe')) {
+      } else if (!forApp(briefId)) {
         // the Configure panel's application: the node's own answer
       } else if (stale.on && target) {
         const issue = { severity: 'blocking', scope: 'HOST_OVERRIDE', code: 'SAVED_RESOURCE_UNAVAILABLE', slotKey: 'probeTeam', memberAddress: null, message: stale.message };
