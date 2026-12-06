@@ -1,0 +1,83 @@
+Scope: all 13 workspace projects
+Lockfile is up to date, resolution step is skipped
+Progress: resolved 1, reused 0, downloaded 0, added 0
+Packages: +1672
+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+Progress: resolved 1672, reused 0, downloaded 38, added 38
+ WARN  Tarball download average speed 25 KiB/s (size 26 KiB) is below 50 KiB/s: https://registry.npmjs.org/source-map-support/-/source-map-support-0.5.21.tgz (GET)
+Progress: resolved 1672, reused 0, downloaded 161, added 161
+Progress: resolved 1672, reused 0, downloaded 278, added 277
+Progress: resolved 1672, reused 0, downloaded 351, added 351
+Progress: resolved 1672, reused 0, downloaded 444, added 445
+Progress: resolved 1672, reused 0, downloaded 492, added 485
+Progress: resolved 1672, reused 0, downloaded 582, added 580
+Progress: resolved 1672, reused 0, downloaded 640, added 641
+Progress: resolved 1672, reused 0, downloaded 693, added 693
+Progress: resolved 1672, reused 0, downloaded 767, added 769
+Progress: resolved 1672, reused 0, downloaded 877, added 879
+Progress: resolved 1672, reused 0, downloaded 974, added 976
+Progress: resolved 1672, reused 0, downloaded 1079, added 1081
+Progress: resolved 1672, reused 0, downloaded 1203, added 1201
+Progress: resolved 1672, reused 0, downloaded 1313, added 1316
+Progress: resolved 1672, reused 0, downloaded 1411, added 1415
+Progress: resolved 1672, reused 0, downloaded 1487, added 1490
+Progress: resolved 1672, reused 0, downloaded 1550, added 1554
+Progress: resolved 1672, reused 0, downloaded 1600, added 1604
+Progress: resolved 1672, reused 0, downloaded 1653, added 1657
+Progress: resolved 1672, reused 0, downloaded 1658, added 1662
+Progress: resolved 1672, reused 0, downloaded 1661, added 1665
+Progress: resolved 1672, reused 0, downloaded 1662, added 1666
+Progress: resolved 1672, reused 0, downloaded 1663, added 1666
+Progress: resolved 1672, reused 0, downloaded 1663, added 1667
+Progress: resolved 1672, reused 0, downloaded 1665, added 1668
+Progress: resolved 1672, reused 0, downloaded 1665, added 1669
+Progress: resolved 1672, reused 0, downloaded 1666, added 1669
+Progress: resolved 1672, reused 0, downloaded 1666, added 1670
+Progress: resolved 1672, reused 0, downloaded 1667, added 1670
+Progress: resolved 1672, reused 0, downloaded 1668, added 1672, done
+.../node_modules/@prisma/engines postinstall$ node scripts/postinstall.js
+.../node_modules/protobufjs postinstall$ node scripts/postinstall
+.../node-pty@1.1.0/node_modules/node-pty install$ node scripts/prebuild.js || node-gyp rebuild
+.../node_modules/@parcel/watcher install$ node scripts/build-from-source.js
+.../esbuild@0.27.3/node_modules/esbuild postinstall$ node install.js
+.../node_modules/protobufjs postinstall: Done
+.../node-pty@1.1.0/node_modules/node-pty install: [32m> Checking prebuilds...[0m
+.../node_modules/@parcel/watcher install: Done
+.../node-pty@1.1.0/node_modules/node-pty install: Done
+.../node-pty@1.1.0/node_modules/node-pty postinstall$ node scripts/post-install.js
+.../node_modules/vue-demi postinstall$ node -e "try{require('./scripts/postinstall.js')}catch(e){}"
+.../esbuild@0.28.2/node_modules/esbuild postinstall$ node install.js
+.../node-pty@1.1.0/node_modules/node-pty postinstall: [32m> Cleaning release folder...[0m
+.../node-pty@1.1.0/node_modules/node-pty postinstall: [32m> Moving conpty.dll...[0m
+.../node-pty@1.1.0/node_modules/node-pty postinstall:   SKIPPED (not Windows)
+.../node-pty@1.1.0/node_modules/node-pty postinstall: Done
+.../node_modules/vue-demi postinstall: Done
+.../sharp@0.33.5/node_modules/sharp install$ node install/check
+.../esbuild@0.27.3/node_modules/esbuild postinstall: Done
+.../esbuild@0.28.2/node_modules/esbuild postinstall: Done
+.../node_modules/@prisma/engines postinstall: Done
+.../sharp@0.33.5/node_modules/sharp install: Done
+.../prisma@5.22.0/node_modules/prisma preinstall$ node scripts/preinstall-entry.js
+.../prisma@5.22.0/node_modules/prisma preinstall: Done
+.../node_modules/@prisma/client postinstall$ node scripts/postinstall.js
+.../node_modules/@prisma/client postinstall: prisma:warn We could not find your Prisma schema in the default locations (see: https://pris.ly/d/prisma-schema-location).
+.../node_modules/@prisma/client postinstall: If you have a Prisma schema file in a custom path, you will need to run
+.../node_modules/@prisma/client postinstall: `prisma generate --schema=./path/to/your/schema.prisma` to generate Prisma Client.
+.../node_modules/@prisma/client postinstall: If you do not have a Prisma schema file yet, you can ignore this message.
+.../node_modules/@prisma/client postinstall: Done
+ WARN  Failed to create bin at /private/tmp/api732r3/f01/applications/socratic-math-teacher/node_modules/.bin/autobyteus-app. ENOENT: no such file or directory, open '/private/tmp/api732r3/f01/autobyteus-application-devkit/dist/cli.js'
+ WARN  Failed to create bin at /private/tmp/api732r3/f01/applications/brief-studio/node_modules/.bin/autobyteus-app. ENOENT: no such file or directory, open '/private/tmp/api732r3/f01/autobyteus-application-devkit/dist/cli.js'
+
+autobyteus-ts postinstall$ node ./scripts/fix-node-pty-permissions.mjs
+autobyteus-ts postinstall: [node-pty-fix] repaired: /private/tmp/api732r3/f01/node_modules/.pnpm/node-pty@1.1.0/node_modules/node-pty/prebuilds/darwin-arm64/spawn-helper
+autobyteus-ts postinstall: Done
+ WARN  Failed to create bin at /private/tmp/api732r3/f01/applications/socratic-math-teacher/node_modules/.bin/autobyteus-app. ENOENT: no such file or directory, open '/private/tmp/api732r3/f01/applications/socratic-math-teacher/node_modules/@autobyteus/application-devkit/dist/cli.js'
+ WARN  Failed to create bin at /private/tmp/api732r3/f01/applications/brief-studio/node_modules/.bin/autobyteus-app. ENOENT: no such file or directory, open '/private/tmp/api732r3/f01/applications/brief-studio/node_modules/@autobyteus/application-devkit/dist/cli.js'
+╭ Warning ─────────────────────────────────────────────────────────────────────╮
+│                                                                              │
+│   Ignored build scripts: @google/genai@2.24.0.                               │
+│   Run "pnpm approve-builds" to pick which dependencies should be allowed     │
+│   to run scripts.                                                            │
+│                                                                              │
+╰──────────────────────────────────────────────────────────────────────────────╯
+Done in 51.8s using pnpm v10.28.2

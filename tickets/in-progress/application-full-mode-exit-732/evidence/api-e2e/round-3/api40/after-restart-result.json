@@ -1,0 +1,28 @@
+{
+  "phase": "after-restart",
+  "startedAt": "2026-12-06T08:15:52.919Z",
+  "steps": {
+    "afterRestart": {
+      "statusBeforeEnter": {
+        "applicationId": "bundle-app__6170706c69636174696f6e2d6c6f63616c3a25324670726976617465253246746d7025324661706937333272332532466576253246656c656374726f6e2d7061636b616765__636f6e66696775726174696f6e2d70726f6265",
+        "state": "stopped",
+        "ready": false,
+        "startedAt": null,
+        "lastFailure": null,
+        "exposures": null
+      },
+      "marks": {
+        "runningRow": false,
+        "chip": false
+      },
+      "newWorker": {
+        "pid": 78133,
+        "startedAt": "2026-12-06T08:15:54.376Z",
+        "ticks": 0
+      }
+    }
+  },
+  "result": "Pass",
+  "error": null,
+  "finishedAt": "2026-12-06T08:15:55.054Z"
+}

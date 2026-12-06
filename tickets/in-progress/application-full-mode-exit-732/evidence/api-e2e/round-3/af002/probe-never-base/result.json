@@ -1,0 +1,39 @@
+{
+  "root": "/private/tmp/api732r3/base",
+  "steps": [
+    {
+      "step": "first start",
+      "healthy": true
+    },
+    {
+      "step": "import",
+      "errors": null,
+      "packages": [
+        "application-local:%2Fprivate%2Fvar%2Ffolders%2F7w%2F9r4_s1_s42z3f7c136bpjf0r0000gn%2FT%2Faf002-v0aIt2%2Fpackage"
+      ]
+    },
+    {
+      "step": "remove package (app never entered)",
+      "appListedBefore": 1,
+      "errors": null
+    },
+    {
+      "step": "restart",
+      "healthy": true,
+      "exitCode": null
+    }
+  ],
+  "applicationsAfterImport": [
+    "bundle-app__configuration-probe__d821e728a7a7acbd047f1b35e5b1b91fcc89336e51e5a2899bbe7fcdb3f077fc"
+  ],
+  "applicationsAfterRemove": [
+    "bundle-app__configuration-probe__d821e728a7a7acbd047f1b35e5b1b91fcc89336e51e5a2899bbe7fcdb3f077fc"
+  ],
+  "secondStartError": null,
+  "aliveAfter8s": true,
+  "listedAfterRestart": 0,
+  "applicationsAfterRestart": [
+    "bundle-app__configuration-probe__d821e728a7a7acbd047f1b35e5b1b91fcc89336e51e5a2899bbe7fcdb3f077fc"
+  ],
+  "result": "node started"
+}

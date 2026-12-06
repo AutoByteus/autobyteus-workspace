@@ -6,6 +6,7 @@
 | --- | --- | --- | --- | --- |
 | API-REV-001 | code_reviewer / `code-review-report.md` CRR-002 / round 1 | SR-002…SR-009, ARCH-REV-003…007, IR-001, IR-002, CRR-002 | N/A | Fail / 50% |
 | API-REV-002 | code_reviewer / `code-review-report.md` CRR-004 / round 2 | SR-010, IR-003, CRR-004 | Fail / 50% | Fail / 70% |
+| API-REV-003 | code_reviewer / `code-review-report.md` CRR-006 / round 3 | SR-011, IR-004, CRR-006 | Fail / 70% | Pass / 95% |
 
 ## Revision Entries
 
@@ -55,3 +56,26 @@ None
 - New or remaining failure IDs: AF-002
 - Recommended owner: Solution Designer (Design Impact, preliminary; `Local Fix` if the presence rule is judged an implementation choice)
 - Remaining risks, blocked evidence, or untested scope: API-03, API-21, the API-34 rerun, F-01, API-40 (AC-008/ASM-001) not run this round
+
+### API-REV-003 — Round 3: AF-002 fixed; phone, responsive, fresh-start build and Electron pass
+
+- Triggering role, report path, and round: code reviewer, `code-review-report.md` (CRR-006 pass of IR-004), round 3
+- Triggering finding or case IDs: AF-002 fix (SR-011); open cases API-03, API-21, API-34, F-01, API-40
+- Related revision IDs: SR-011, IR-004, CRR-006
+- Why this entry was recorded: round-3 result
+- Coverage decisions or durable test paths changed: `autobyteus-web/tests/e2e/workspace-responsive-probe.mjs` leaves the entered app through the drawer's Applications row when the strip is `open-drawer`; no other durable change
+- Cases added, changed, removed, or rechecked: API-22, the two AF-002 startup files, the AF-002 probe (now with an `entered` variant), scoped API-20 (11 files), API-12, API-03, API-21, API-34, F-01, API-40
+- Commands, environment, fixture, or broader-validation delta: own clones at `47ec00244b` and base `b441ecbb5c`, F-01 fresh clone, isolated Electron instance of the F-01 build; desktop validation done
+
+#### Prior Failure Resolution
+
+| Prior Failure ID | Prior Classification | Resolution Evidence (case IDs) | Status |
+| --- | --- | --- | --- |
+| AF-002 | Design Impact (preliminary; resolved as SR-011) | API-22, AF-002 files (E-004, projects standalone), AF-002 probe never/entered on both builds | Resolved |
+
+- Canonical artifacts and sections updated: execution report (all sections), coverage investigation (Decision notes), progress log
+- Prior result and confidence: Fail / 70%
+- Current result and confidence: Pass / 95%
+- New or remaining failure IDs: none
+- Recommended owner: none (test-code review next)
+- Remaining risks, blocked evidence, or untested scope: signing, notarization and other OS builds (runner only); Lead Radar and Proofline not exercised (constraint)

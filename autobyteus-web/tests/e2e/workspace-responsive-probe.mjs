@@ -1200,8 +1200,21 @@ async function validateApplicationEnteredBoundary(browser) {
     if (await page.getByTestId('application-full-mode-menu').isVisible().catch(() => false)) failures.push('Escape did not close the bar menu');
 
     // Leaving by the navigation restores the default shell; the app keeps running (its running row).
-    const applicationsNav = page.locator('[data-test="workspace-left-navigation-strip"] [data-nav-key="applications"], [data-nav-key="applications"]').first();
-    await applicationsNav.click();
+    // On a narrow window the strip only opens the navigation drawer (`data-strip-activation="open-drawer"`); its
+    // Applications row navigates. Otherwise the strip icon (or the docked panel's row) navigates directly.
+    const strip = page.locator('[data-test="workspace-left-navigation-strip"]:visible').first();
+    const stripActivation = await strip.getAttribute('data-strip-activation', { timeout: 2000 }).catch(() => null);
+    const panelApplicationsRow = page.locator('[data-test="app-left-panel-primary-nav"]:visible button').filter({ hasText: /^\s*Applications\b/ }).first();
+    if (stripActivation) {
+      await strip.locator('[data-nav-key="applications"]').click();
+      if (stripActivation === 'open-drawer') {
+        await panelApplicationsRow.waitFor({ state: 'visible', timeout: 10000 });
+        await panelApplicationsRow.click();
+      }
+    } else {
+      await panelApplicationsRow.click();
+    }
+    steps.push({ step: 'leave through Applications', stripActivation });
     await page.waitForURL((url) => url.pathname === '/applications' && !url.search.includes('view=app'), { timeout: 20000 });
     await page.waitForTimeout(500);
     const exitState = await collect(page, 'application-left');

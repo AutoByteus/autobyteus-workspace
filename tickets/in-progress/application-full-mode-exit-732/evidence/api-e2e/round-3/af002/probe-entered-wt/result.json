@@ -1,0 +1,47 @@
+{
+  "root": "/private/tmp/api732r3/wt",
+  "steps": [
+    {
+      "step": "first start",
+      "healthy": true
+    },
+    {
+      "step": "import",
+      "errors": null,
+      "packages": [
+        "application-local:%2Fprivate%2Fvar%2Ffolders%2F7w%2F9r4_s1_s42z3f7c136bpjf0r0000gn%2FT%2Faf002-Ojaq6x%2Fpackage"
+      ]
+    },
+    {
+      "step": "enter (ensure-ready)",
+      "status": 200
+    },
+    {
+      "step": "remove package (app never entered)",
+      "appListedBefore": 1,
+      "errors": null
+    },
+    {
+      "step": "restart",
+      "healthy": true,
+      "exitCode": null
+    }
+  ],
+  "applicationsAfterImport": [
+    "_global",
+    "configuration-probe"
+  ],
+  "dbAfterEnter": true,
+  "applicationsAfterRemove": [
+    "_global",
+    "configuration-probe"
+  ],
+  "secondStartError": null,
+  "aliveAfter8s": true,
+  "listedAfterRestart": 0,
+  "applicationsAfterRestart": [
+    "_global",
+    "configuration-probe"
+  ],
+  "result": "node started"
+}
