@@ -128,6 +128,7 @@ Linux aarch64 container as root, Node 22.23.5, pnpm 10.28.2. Evidence in `T/evid
 | IMP-09 | `pnpm test:conversation-order` under `env -i` | `530d849db3` | | server recorder to web feed | BEH-006 | `Pass` | `IMP-09-conversation-order.log` | `Tests  52 passed (52)` |
 | IMP-10 | `pnpm -C autobyteus-server-ts exec vitest run tests/architecture` under `env -i` | `530d849db3` | | source-reading rules | AC-008 | `Pass` | `IMP-10-server-architecture.log` | `Tests  77 passed (77)` |
 | IMP-11 | `python3 -m unittest discover -s scripts/tests` under `env -i` | `530d849db3` | | repository scripts (unchanged here) | AC-008 | `Fail` (1 known) | `IMP-11-script-tests.log` | `Ran 278 tests`, `failures=1`: `…state_delete_fails`; it makes a folder read-only, which does not stop root (autobyteus-16) |
+| IMP-12 | `scripts/check_secrets.sh db4d07c775..HEAD`; `python3 scripts/check_licensing.py` | `e9cb36d649` | | the branch's commits | — | `Pass` | none saved | `secret gate: PASS`, `Licensing is consistent.` |
 
 - Base merged this round: `No` (`origin/personal` was still `db4d07c775`)
 - Not run, and why: server unit/integration and `autobyteus-ts` tests (their source is unchanged); `test:electron` (Electron unchanged); the whole phone probe `test:e2e:mobile-shell` (API/E2E per TESTING.md); any real node or runtime (API/E2E).
