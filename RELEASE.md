@@ -883,7 +883,9 @@ Nothing in that repository is released without the founder's word.
 
 - **Order, each step on the founder's word:** release the program
   (`v<version>`) → fill each platform's archive SHA-256 (`PROGRAM_SHA256`, from
-  that release's `SHA256SUMS`) into the extension package → release the package
+  that release's `SHA256SUMS`) into the extension package, whose test then
+  asserts a SHA-256 per platform (its placeholder-refusal test keeps its own
+  placeholder fixture) → release the package
   (`private-network-tailscale-v<version>`) → its catalog entry and the catalog → the
   AutoByteus app that uses it. A package whose `PROGRAM_SHA256` still holds
   placeholders is never released, and until the catalog lists
