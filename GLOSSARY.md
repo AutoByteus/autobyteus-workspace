@@ -155,6 +155,8 @@ One visible text also still differs, kept because the run-settings UI/UX spec ma
   whether the node runs in a container, its configured address, its Tailscale
   address and name, its VPN addresses and its local network. It holds no port
   and no URL: the desktop builds addresses from it with the node's port.
+  Tailscale Serve's own status (`GET /rest/remote-access/network/tailscale-serve`)
+  is read separately, on demand, and is not part of this report.
 - **Local network / network ID:** the Wi-Fi or LAN this computer is on,
   recognised by its **network ID** (`networkId`): `gw_<hash>` of the router's
   hardware address, or `this-computer` when it cannot be recognised.

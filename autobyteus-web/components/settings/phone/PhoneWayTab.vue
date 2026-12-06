@@ -4,15 +4,16 @@
     <template v-if="!codeOnScreen">
       <p class="flex items-start gap-2 text-sm font-medium leading-6" :class="ready ? 'text-emerald-700' : 'text-slate-700'" data-testid="phone-way-status">
         <span class="mt-2 h-2 w-2 flex-shrink-0 rounded-full" :class="ready ? 'bg-emerald-500' : 'bg-slate-300'" aria-hidden="true" />
-        {{ phoneText(`status.${way}.${ready ? 'ready' : 'notReady'}`) }}
+        {{ statusText }}
       </p>
       <p v-if="store.stillNotFound.has(way) && !store.isChecking" class="mt-0.5 pl-4 text-sm leading-6 text-slate-500" data-testid="phone-check-note">
         {{ phoneText(`note.${way}`) }}
       </p>
     </template>
 
-    <!-- Same Wi-Fi: the first press is the decision; afterwards a switch keeps the answer (REQ-004). -->
-    <template v-if="way === 'local_network' && ready">
+    <!-- Same Wi-Fi: the first press is the decision; afterwards a switch keeps the answer (REQ-004). A node that just
+         refused this network offers the same question, before it is ready (D-6, REQ-011). -->
+    <template v-if="way === 'local_network' && (ready || store.localNetworkAllowable)">
       <div v-if="!store.localNetworkAllowed" class="mt-4 rounded-lg border border-slate-200 bg-slate-50 px-4 py-3" data-testid="phone-wifi-question">
         <p class="text-sm font-semibold text-slate-900">{{ t('settings.components.settings.phone.wifi.questionTitle') }}</p>
         <p class="mt-0.5 text-sm leading-5 text-slate-600">{{ t('settings.components.settings.phone.wifi.questionBody') }}</p>
@@ -69,7 +70,7 @@
         v-if="!(way === 'company_address' && !ready)"
         type="button"
         class="inline-flex items-center gap-2 rounded-lg bg-blue-600 px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-blue-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:bg-slate-200 disabled:text-slate-500 disabled:shadow-none"
-        :disabled="!ready || store.codePhase === 'creating'"
+        :disabled="!(ready || (way === 'local_network' && store.localNetworkAllowable)) || store.codePhase === 'creating'"
         data-testid="phone-show-qr"
         @click="store.showCode()"
       >
@@ -142,6 +143,9 @@
               {{ store.isChecking ? t('settings.components.settings.phone.button.checking') : t('settings.components.settings.phone.button.checkAgain') }}
             </button>
           </div>
+          <p v-if="store.tailscaleServePortUnconfirmed" class="mt-2 text-xs leading-5 text-amber-700" data-testid="phone-serve-port-caution">
+            {{ t('settings.components.settings.phone.advanced.checkPortFree') }}
+          </p>
         </template>
       </div>
     </div>
@@ -170,6 +174,14 @@ const phoneText = (path: string): string => t(phoneSetupTextKey(store.kind, path
 
 const ready = computed(() => store.readiness[props.way].ready);
 const codeOnScreen = computed(() => store.codePhase === 'shown' || store.codePhase === 'expired');
+
+// D-6 (REQ-011): a Same Wi-Fi/LAN tab that just refused this network names the refusal instead of looking merely
+// unreachable, so the Allow question below it (which already shows in this state) makes sense.
+const statusText = computed(() => (
+  props.way === 'local_network' && !ready.value && store.localNetworkAllowable
+    ? phoneText('status.local_network.notAllowedYet')
+    : phoneText(`status.${props.way}.${ready.value ? 'ready' : 'notReady'}`)
+));
 
 // How it works is closed until clicked; it opens by itself when the way is not ready (the user must set it up).
 const howToggled = ref<boolean | null>(null);
@@ -204,7 +216,7 @@ function useTypedAddress(): void {
 const serveCommand = computed(() => buildTailscaleServeCommand({
   platform: typeof navigator === 'undefined' ? '' : navigator.userAgent,
   nodePort: store.nodePort,
-  httpsPort: store.tailscaleServeHttpsPort,
+  httpsPort: store.tailscaleServePort,
 }));
 
 const copied = ref(false);

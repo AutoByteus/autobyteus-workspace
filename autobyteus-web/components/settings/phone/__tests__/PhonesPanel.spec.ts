@@ -309,5 +309,47 @@ describe('PhonesPanel', () => {
       expect(wrapper.get('[data-testid="phones-blocked"]').text()).toBe('Office Mac isn’t on a network a phone could use. Connect it to Wi-Fi or a VPN, then try again.');
       wrapper.unmount();
     });
+
+    // CR-001.3(a) (D-6, REQ-011): a node that has just refused this network offers the Allow question, enabled,
+    // before its address is confirmed — not merely "not reachable".
+    it('a node refusing this network offers the enabled Allow question (D-6, REQ-011)', async () => {
+      asRemoteNode();
+      setup({ network: remoteNetwork({ localNetwork: { networkId: 'gw_fedcba9876543210', addresses: ['192.168.1.50'], allowed: false } }) });
+      vi.stubGlobal('fetch', vi.fn(async (url: string) => {
+        if (url === `${REMOTE_URL}/rest/remote-access/status`) {
+          const response = { ok: false, status: 403, json: async () => ({ code: 'NODE_NETWORK_REFUSED' }) };
+          return { ...response, clone: () => response };
+        }
+        throw new TypeError('unreachable');
+      }));
+      const wrapper = await mountPanel();
+
+      await openTab(wrapper, 'local_network');
+      expect(status(wrapper)).toBe('This node doesn’t accept devices on this Wi-Fi or LAN yet.');
+      expect(wrapper.get('[data-testid="phone-wifi-question"]').text()).toContain('Allow phones on this network?');
+      expect(wrapper.get('[data-testid="phone-show-qr"]').text()).toBe('Allow and show QR code');
+      expect(wrapper.get('[data-testid="phone-show-qr"]').attributes('disabled')).toBeUndefined();
+      wrapper.unmount();
+    });
+  });
+
+  // CR-001.3(b) (AC-009): the Tailscale Serve port caution shows when its status could not be read, independent of
+  // whether a `https://` name already exists for this node.
+  it('shows the Serve-port caution under Advanced when the Serve status can’t be read (AC-009)', async () => {
+    reachable = ['http://100.101.102.103:29695'];
+    setup();
+    apiServiceMock.get.mockImplementation(async (url: string) => {
+      if (url === '/remote-access/settings') return { data: { settings: { phoneAccessEnabled: true, updatedAt: '' } } };
+      if (url === '/remote-access/status') return { data: { phoneAccessEnabled: true, pairingAvailable: true, nodeId: NODE_ID } };
+      if (url === '/remote-access/network') return { data: { network: network() } };
+      if (url === '/remote-access/devices' || url === '/remote-access/devices/revoked') return { data: { devices: [] } };
+      if (url === '/remote-access/network/tailscale-serve') throw new Error('serve status unreadable');
+      throw new Error(`unexpected GET ${url}`);
+    });
+    const wrapper = await mountPanel();
+
+    await wrapper.get('[data-testid="phone-advanced-toggle"]').trigger('click');
+    expect(wrapper.get('[data-testid="phone-serve-port-caution"]').text()).toBe('Check that this port is free first: run `tailscale serve status`.');
+    wrapper.unmount();
   });
 });

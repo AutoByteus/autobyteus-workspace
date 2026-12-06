@@ -409,6 +409,21 @@ describe("Phone Access running REST route behavior", () => {
     });
     expect(mobileOnNetworkRoute.statusCode).toBe(403);
     expect(mobileOnNetworkRoute.json()).toMatchObject({ code: "NODE_ROUTE_NOT_PERMITTED" });
+
+    // PFU-004 (D-3): the Tailscale Serve read is the same owner action as the rest of /remote-access/network/*.
+    const tailscaleServeResponse = await inject({ method: "GET", url: "/rest/remote-access/network/tailscale-serve", remoteAddress: "100.64.1.2" });
+    expect(tailscaleServeResponse.statusCode).toBe(200);
+    const { tailscaleServe } = tailscaleServeResponse.json() as { tailscaleServe: { status: string } };
+    expect(["read", "unreadable"]).toContain(tailscaleServe.status);
+
+    const mobileOnTailscaleServeRoute = await inject({
+      method: "GET",
+      url: "/rest/remote-access/network/tailscale-serve",
+      remoteAddress: "192.168.1.30",
+      headers: { authorization: `Bearer ${exchange.credential}` },
+    });
+    expect(mobileOnTailscaleServeRoute.statusCode).toBe(403);
+    expect(mobileOnTailscaleServeRoute.json()).toMatchObject({ code: "NODE_ROUTE_NOT_PERMITTED" });
   });
 
   async function enablePhoneAccess(): Promise<void> {

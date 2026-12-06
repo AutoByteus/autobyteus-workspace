@@ -1,0 +1,11 @@
+gate-server-typecheck exit=0
+gate-web-typecheck exit=0
+gate-web-codegen-check exit=0
+gate-contract-dist exit=0
+gate-web-guard-web-boundary exit=0
+gate-web-guard-localization-boundary exit=0
+gate-web-audit-localization-literals exit=0
+rerun-server-unit-remote-access-node-access exit=0
+rerun-server-e2e-phone-access-running-routes exit=0
+rerun-web-phone-and-shared-specs exit=0
+ALL DONE 2026-12-06T11:10:07Z
