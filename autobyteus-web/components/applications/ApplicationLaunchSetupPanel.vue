@@ -43,8 +43,7 @@
           {{ $t('applications.components.applications.ApplicationLaunchSetupPanel.heading') }}
         </h2>
 
-        <!-- autobyteus-55: when the application cannot run, one plain account of why and how to fix it (it replaces the
-             server's sentences, which used to show inside each agent card). -->
+        <!-- autobyteus-55: when the application cannot run, one plain account of why and how to fix it, in place of the server's sentences. -->
         <ApplicationLaunchReadinessNotice v-if="notice" :notice="notice" :checking="checking" :check-failed="checkFailed" @check-again="checkAgain" />
 
         <article
@@ -158,13 +157,13 @@ import {
   adoptCheckedLaunchView,
   buildDraftFromView,
   buildLaunchProfile,
+  hasUnsavedDraftChanges,
   resolveSelectedResourceRef,
   type ApplicationSlotDraft,
   type ApplicationSlotEditorReadiness,
 } from '~/utils/application/applicationLaunchProfile'
 import { buildLaunchReadinessNotice } from '~/utils/application/applicationLaunchReadinessNotice'
 import { buildLaunchSetupGateState, type ApplicationLaunchSetupGateState } from '~/utils/application/applicationSetupGate'
-import { hasUnsavedDraftChanges } from '~/utils/application/applicationLaunchProfile'
 
 const props = withDefaults(defineProps<{
   applicationId: string
@@ -240,9 +239,7 @@ const resetTransientMessages = (): void => {
 }
 
 /** autobyteus-55: the plain account of why the application cannot run (null when it can); its reason goes under Enter. */
-const notice = computed(() => buildLaunchReadinessNotice({
-  readiness: launchReadiness.value, views: configurationViews.value, appName: applicationName.value, t: $t,
-}))
+const notice = computed(() => buildLaunchReadinessNotice({ readiness: launchReadiness.value, views: configurationViews.value, appName: applicationName.value, t: $t }))
 
 const gateState = computed<ApplicationLaunchSetupGateState>(() => buildLaunchSetupGateState({
   loading: loading.value,
@@ -309,12 +306,10 @@ const loadSetup = async (): Promise<void> => {
 }
 
 /**
- * autobyteus-55 "Check again" (design § Adopting A Checked View): re-reads only the agents' setup, so a fix made outside the
- * page (a sign-in, a key, an install) shows, and keeps what the user has changed: a slot with unsaved changes keeps its
- * view and draft, the settings are not touched, and a failed read adopts nothing.
+ * autobyteus-55 "Check again": re-reads only the agents' setup (a sign-in, key or install done outside the page shows) and keeps
+ * every slot with unsaved changes; the settings are not touched; a failed read adopts nothing.
  */
-const checking = ref(false)
-const checkFailed = ref(false)
+const checking = ref(false); const checkFailed = ref(false)
 const checkAgain = async (): Promise<void> => {
   if (checking.value) return
   checking.value = true
