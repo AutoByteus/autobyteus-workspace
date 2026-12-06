@@ -1,0 +1,67 @@
+# Code Review Revision Record
+
+## Revision Index
+
+| Revision ID | Canonical Review Report | Entry Point / Trigger | Prior Result | Current Result | Affected Finding IDs |
+| --- | --- | --- | --- | --- | --- |
+| CRR-001 | `code-review-report.md` | Implementation Review, round 1; `/implementation_engineer` IR-004 | N/A | Fail (Local Fix, implementation) | CR-001, CR-002, CR-003 |
+| CRR-002 | `code-review-report.md` | Implementation Review, round 2 (Targeted Delta); `/implementation_engineer` IR-005 | Fail (CRR-001) | Pass | CR-001, CR-002, CR-003 (resolved) |
+
+## Revision Entries
+
+### CRR-001 — Initial implementation review: code sound, tests, docs and handoff incomplete
+
+- Canonical review report updated: `tickets/in-progress/phone-setup-followups/code-review-report.md`
+- Review entry point and round: Implementation Review, round 1
+- Review scope: `Full Review`
+- Triggering role, report path, and finding or scenario IDs: `/implementation_engineer`, `implementation-handoff.md` (IR-004); SCN-001 … SCN-007
+- Relevant solution revision IDs: SR-003, SR-004, SR-005, SR-006
+- Relevant architecture-review revision IDs: ARCH-REV-002 … ARCH-REV-005
+- Relevant implementation revision IDs: IR-001 … IR-004
+- Relevant API/E2E revision IDs: N/A
+- Relevant delivery revision IDs: N/A
+- Prior authoritative result: N/A
+- Current authoritative result: Fail, `Local Fix` owned by implementation
+- What changed in the review result and why: this is the first review. The production code matches D-1 … D-6, and N-1 … N-4 are verified. Three findings are open:
+  - CR-001: the design-mapped store and component tests are missing, and one store test passes through the unreadable fallback.
+  - CR-002: D-6 is not described in `autobyteus-web/docs/remote_access.md`.
+  - CR-003: the handoff's scope lines contradict each other.
+- Supported product scenario / material-premise basis changes: none. MP-001, MP-003 and MP-004 are confirmed; MP-002 no longer applies.
+
+#### Prior Finding Resolution
+
+None.
+
+- New or remaining finding IDs: CR-001, CR-002, CR-003
+- Material score or classification changes: API/E2E Readiness 8.6; Cleanup Completeness 8.9
+- Recommended recipient: `/implementation_engineer`
+- Remaining risks or uncertainty: C-06 (a transient status text during the re-check rounds; for the rendered check), the stale design-spec row l.393 (for the Solution Designer), and the untracked `dist/` folders, which must not be staged
+
+### CRR-002 — Targeted delta review of the CRR-001 Local Fix: Pass
+
+- Canonical review report updated: `tickets/in-progress/phone-setup-followups/code-review-report.md`
+- Review entry point and round: Implementation Review, round 2
+- Review scope: `Targeted Delta Review`. The changes stay within CR-001 … CR-003's files (two specs, one doc, the handoff). No production source changed: every production file's mtime predates the CRR-001 report, and the diff stats are unchanged.
+- Triggering role, report path, and finding or scenario IDs: `/implementation_engineer`, `implementation-handoff.md` "CRR-001 Local Fix resolution" (IR-005); CR-001 … CR-003
+- Relevant solution revision IDs: SR-006
+- Relevant architecture-review revision IDs: ARCH-REV-005
+- Relevant implementation revision IDs: IR-005
+- Relevant API/E2E revision IDs: N/A
+- Relevant delivery revision IDs: N/A
+- Prior authoritative result: Fail (CRR-001), Local Fix
+- Current authoritative result: Pass
+- What changed in the review result and why: all three findings were verified as resolved (table below). API/E2E Readiness rose from 8.6 to 9.3, Runtime Correctness from 9.3 to 9.4, and Cleanup Completeness from 8.9 to 9.3.
+- Supported product scenario / material-premise basis changes: none.
+
+#### Prior Finding Resolution
+
+| Finding ID | Prior Status | Current Status | Related Revision References | Verification Evidence |
+| --- | --- | --- | --- | --- |
+| CR-001 | Open | Resolved | IR-005; IMP-13, IMP-14, IMP-15 | `phoneAccessStore.spec.ts`: the Serve route is answered through `requestEmbeddedNode`. The read with no mapping gives 8443 and asserts it is confirmed, so the old wrong-reason pass is fixed. AC-007 (8450, ready), AC-015 (8444), AC-009 (unreadable → 443 with the caution), remote 443 and AC-011 are covered. D-6: round-2 confirmation, first-write failure (one `PUT` only), take-back failure (appended error, still allowed) and a real `TimeoutError` (AC-019), with fake timers. `PhonesPanel.spec.ts` covers the refusal status, the Allow block, the enabled button and the caution line |
+| CR-002 | Open | Resolved | IR-005 | `autobyteus-web/docs/remote_access.md` has a new bullet after l.85 and an extended step 3 (l.123): the refusal leads to Allow; a timeout, an unreachable address or another node's ID never does; then the re-check and the take-back |
+| CR-003 | Open | Resolved | IR-005 | The handoff's l.51, l.104 and l.129 are corrected, and the Rendered-Result Check now names `PhonesPanel.spec.ts`. Checks Run has IMP-13 … IMP-15 |
+
+- New or remaining finding IDs: none
+- Material score or classification changes: Fail becomes Pass; average 9.37
+- Recommended recipient: `/api_e2e_engineer`; informational notice to `/implementation_engineer`
+- Remaining risks or uncertainty: C-06 (transient status text during the re-check rounds); the embedded window's successful Serve read is exercised only through its error path in unit tests (cover it with AC-007's live read-only check); the stale design-spec row l.393 (for the Solution Designer); the untracked SDK `dist/` folders must not be staged
