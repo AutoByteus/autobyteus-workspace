@@ -110,9 +110,6 @@ export interface AIMessage extends Message {
   completionTokens?: number;
   completionCost?: number;
   reasoning?: string | null;
-  imageUrls?: string[] | null;
-  audioUrls?: string[] | null;
-  videoUrls?: string[] | null;
 }
 
 export interface Conversation {
