@@ -5,16 +5,16 @@
 - Upstream Requirements Doc: `/home/autobyteus/workspace/autobyteus-60/tickets/in-progress/compaction-card-placement-60/requirements-doc.md` (Approved, SR-001)
 - Upstream Investigation Notes: `…/compaction-card-placement-60/investigation-notes.md`
 - Upstream Solution Revision Record: `…/compaction-card-placement-60/solution-revision-record.md` (SR-001)
-- Reviewed Design Spec: `…/compaction-card-placement-60/design-spec.md` (SR-001, commit `a9fead068b`)
-- Supplemental Task Artifacts Reviewed: `probes/ab68CompactionOrder.probe.spec.ts.txt`, `probes/ab60ReloadOrder.probe.spec.ts.txt`, `follow-ups.md`, `handoff-architecture-review.md`
-- Relevant Solution Revision IDs: `SR-001`
+- Reviewed Design Spec: `…/compaction-card-placement-60/design-spec.md` (SR-002, commit `2c2663cd11`)
+- Supplemental Task Artifacts Reviewed: `probes/ab68CompactionOrder.probe.spec.ts.txt`, `probes/ab60ReloadOrder.probe.spec.ts.txt` (frames corrected in SR-002), `probes/ab60SnapshotOrder.probe.spec.ts.txt` (S1, new), `follow-ups.md`, `handoff-architecture-review.md` (SR-002 section), `docs/design-cases.md` (Case 34 addition, Case 41)
+- Relevant Solution Revision IDs: `SR-001`, `SR-002`
 - Architecture Review Revision Record: `…/compaction-card-placement-60/architecture-review-revision-record.md`
-- Current Architecture Review Revision ID: `ARCH-REV-001`
-- Current Review Round: 1
-- Trigger: Solution Designer handoff, 2026-12-06 (`architectural_risk=High`)
-- Prior Review Round Reviewed: N/A
-- Latest Authoritative Round: 1
-- Current-State Evidence Basis: worktree `/home/autobyteus/workspace/autobyteus-60` at `a9fead068b` (base `db4d07c775`). I opened every cited line below and ran one probe of my own (premise AP-001), which I then deleted. The worktree is unchanged apart from these two review files.
+- Current Architecture Review Revision ID: `ARCH-REV-002`
+- Current Review Round: 2
+- Trigger: SR-002 re-review request from the Solution Designer, 2026-12-06 (answers AR-001)
+- Prior Review Round Reviewed: 1 (`ARCH-REV-001`, Fail, AR-001)
+- Latest Authoritative Round: 2
+- Current-State Evidence Basis: worktree `/home/autobyteus/workspace/autobyteus-60` at `2c2663cd11` (base `db4d07c775`). Round 1: I opened every cited line and ran one probe of my own (premise AP-001), then deleted it. Round 2: I checked the SR-002 diff against the code: `applyAgentStreamSnapshot` (`agentStreamSnapshotApplication.ts:26-36`), every `compactionStatus` writer and reader (grep; no `.vue` reads it), `applyConfirmedNativeTermination` (`agentActivityStore.ts:329-349`), and the meter mark (`agentStatusHandler.ts:103-108`). The worktree is unchanged apart from these two review files.
 
 ## Routing Classification Review
 
@@ -26,7 +26,7 @@
 
 ## Upstream Behavior And Production-Path Basis Confirmation
 
-- Overall Basis Status: **not confirmed**. Five rows are Confirmed; BEH-002 Needs Correction (AR-001). The approved intent itself is clear and consistent. What is missing is one supported production path of BEH-002 in the design's map.
+- Overall Basis Status: `Confirmed` (round 2). BEH-002 now traces both reload forms, first open and reconnect snapshot (DS-004, D-4, SCN-007/AC-009). In round 1 it was Needs Correction (AR-001).
 - Approved requirements / intended behavior understood: Yes. The card sits between the output before and after a provider compaction, live and after a reload, for one or several compactions (REQ-001, REQ-002). 681's one-block-per-response across a load stays (REQ-003). Codex and replay of old runs are unchanged (REQ-004). DEC-001 lets a compaction split a response again; this is the tested contract from June.
 - Relevant existing behavior and evidence confirmed: Yes. Checked against the code:
   - `findOrCreateAIMessage` continues a complete block of the same turn (`segmentHandler.ts:289-311`).
@@ -37,18 +37,18 @@
   - Stored frames carry `provider` whenever a boundary key exists (`history-run-events.ts:89-99`). Claude, Grok, DeepSeek Harness and Antigravity all set boundary keys.
 - Scope guardrail confirmed: Yes. UC-001 and UC-002 are in scope. The card's look, the tool-error close (B6), the server, the wire and `agentRunStreamReconnection.ts` are out of scope.
 - Approved change, preserved behavior and outside scope understood: Yes.
-- Every prospective blocking `Design Impact` finding is traceable to an approved ID: Yes. AR-001 traces to REQ-002, BEH-002 and AC-003, and also to REQ-001 for a live view that reconnects.
+- Every prospective blocking `Design Impact` finding is traceable to an approved ID: Yes; none is open (AR-001 traced to REQ-002/AC-003/BEH-002 and is resolved).
 - Remaining material ambiguity: None in the requirements.
-- Statements about existing code, opened at their cited lines: all cited lines are accurate. One statement is incomplete: Section D says "live and reload use the same path". Reload has two folds:
-  - the first open, into a fresh context;
-  - a reconnect snapshot, into the **existing** context, which keeps `context.state.compactionStatus`.
-
-  The design traces only the first (AR-001).
+- Statements about existing code, opened at their cited lines: all accurate. SR-002 adds census §E and E-11..E-14; I checked each:
+  - E1–E5: the declaration, the handler read and write, the projection's lifecycle match, the stores' native termination, and the missing reset in the snapshot.
+  - The three fold entries: `foldHistory`; `earlierHistory.ts:45` into a fresh context; `applyAgentStreamSnapshot` into the existing one.
+  - E-13: two stored traces per Claude compaction, because the source surface is part of the boundary key (`claude-compaction-status-payload.ts:32-38`).
+  - E-14: today a reconnect already re-fires the meter mark for Claude, because the stored `started` frame replaces the stale `completed` status before the stored `completed` frame arrives.
 
 | Behavior ID | Kind | Design Alignment With Approved Intent | Approved Trigger / Contract And Current-State Evidence | Target Outcome / Path / Spine Coherence | Status | Required Action |
 | --- | --- | --- | --- | --- | --- | --- |
 | BEH-001 | User | Pass | Pass (E-1, P1/P2) | Pass for an uninterrupted live view | Confirmed | — |
-| BEH-002 | User | Pass | Pass for the first open (E-3); **Fail** for a reconnect snapshot (AP-001) | **Fail**: DS-001 does not close the block during a snapshot fold into the existing context | Needs Correction | AR-001 |
+| BEH-002 | User | Pass | Pass: first open (E-3) and reconnect snapshot (E-11, E-12, AP-001) | Pass: DS-004 (`applyAgentStreamSnapshot` resets `compactionStatus` to `null` before the fold, D-4), then DS-001/DS-002 as on a first open | Confirmed | — (AR-001 resolved) |
 | BEH-003 | User | Pass | Pass (E-3 R3, E-7) | Pass | Confirmed | — |
 | BEH-004 | User | Pass | Pass (E-2, P3) | Pass (new execution turn id) | Confirmed | — |
 | BEH-005 | User | Pass | Pass (E-4) | Pass (the continue branch is kept when no compaction ended the block) | Confirmed | — |
@@ -59,7 +59,9 @@
 | Artifact | Purpose And Scope Clear? | Linked To Core Artifacts? | Internally Complete? | Consistent With Core Artifacts? | Status / Approval Clear? | Required Action |
 | --- | --- | --- | --- | --- | --- | --- |
 | `probes/ab68CompactionOrder.probe.spec.ts.txt` | Pass | Pass | Pass | Pass | Pass | — |
-| `probes/ab60ReloadOrder.probe.spec.ts.txt` | Pass | Pass | Pass | Pass, with a caveat | Pass | Its stored frame sets `provider_event_id` to the boundary key. The server writes the live operation id there (`raw-trace-to-historical-replay-events.ts:127`; Claude `provider_event_id = operationId`, `claude-compaction-status-payload.ts:46`), so the stored and live activity ids are equal. The probe's shape hides that collision. Correct it in the durable spec under AR-001. |
+| `probes/ab60ReloadOrder.probe.spec.ts.txt` | Pass | Pass | Pass | Pass (SR-002: two frames per Claude compaction, `provider_event_id` = the operation id, as the server writes it) | Pass | — |
+| `probes/ab60SnapshotOrder.probe.spec.ts.txt` (S1) | Pass | Pass (AC-009, E-12) | Pass | Pass: the real `applyAgentStreamSnapshot` into the same context, with stored frames in the server's shape | Pass | — |
+| `docs/design-cases.md` (Case 34 addition, Case 41) | Pass | Pass | Pass | Pass | Pass | — |
 | `follow-ups.md` (FU-001) | Pass | Pass | Pass | Pass | Pass | — |
 
 ## Task Design Health Assessment Verdict
@@ -79,7 +81,8 @@ N/A. `endedAtCompaction` lives only on the web's in-memory view model. It is nev
 
 | Spine ID | Scope | Readable? | Narrative Clear? | Facade Vs Owner? | Naming Clear? | One Owner Per Node, In Call Order? | Off-Spine Off Main Line? | Verdict |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| DS-001 | Bounded Local | Pass | Pass | N/A | Pass | Pass | Pass | Pass for the fold it shows. Its input `compactionStatus` and the snapshot fold are missing (counted under AR-001, category 1). |
+| DS-001 | Bounded Local | Pass | Pass | N/A | Pass | Pass | Pass | Pass (its input `compactionStatus` is now in census §E) |
+| DS-004 | Bounded Local | Pass | Pass | N/A | Pass | Pass (`applyAgentStreamSnapshot`: clear activities → reset baseline → replace conversation → `compactionStatus = null` → fold) | Pass | Pass |
 | DS-002 | Bounded Local | Pass | Pass | N/A | Pass | Pass | Pass | Pass |
 | DS-003 | Primary | Pass | Pass | N/A | Pass | Pass | Pass | Pass |
 
@@ -89,6 +92,7 @@ N/A. `endedAtCompaction` lives only on the web's in-memory view model. It is nev
 | --- | --- | --- | --- | --- | --- |
 | `findOrCreateAIMessage` | Pass | Pass | Pass | Pass | The field is read only here; no caller checks it itself |
 | `handleCompactionStatus` / `endBlockAtCompaction` | Pass | Pass (private helper) | Pass | Pass | `markConversationComplete` stays the one completer |
+| `applyAgentStreamSnapshot` | Pass | Pass | Pass | Pass | It already owns the rebuild order of the view; D-4 adds the compaction state to what it resets, so the handler needs no snapshot mode (the rejected alternative) |
 
 ## Dependency Direction / Forbidden Shortcut Verdict
 
@@ -142,7 +146,8 @@ One vocabulary (Principle 15): `Pass`.
 | `types/conversation.ts` | Pass | Pass | N/A | Pass | — |
 | `handlers/agentStatusHandler.ts` | Pass | Pass | N/A | Pass | — |
 | `handlers/segmentHandler.ts` | Pass | Pass | N/A | Pass | — |
-| `eventMonitor/__tests__/compactionCardPlacement.spec.ts` (new) | Pass | Pass | N/A | Pass | AR-001 adds a reconnect case |
+| `agentStreaming/agentStreamSnapshotApplication.ts` | Pass | Pass | N/A | Pass | one reset line and the doc comment (D-4) |
+| `eventMonitor/__tests__/compactionCardPlacement.spec.ts` (new) | Pass | Pass | N/A | Pass | P1–P3, R1–R3 and S1 |
 
 ## Subsystem / Folder / File Placement Verdict
 
@@ -170,7 +175,7 @@ One vocabulary (Principle 15): `Pass`.
 
 | Area | Sequence Realistic? | Temporary Seams Explicit? | Cleanup Explicit? | Verdict |
 | --- | --- | --- | --- | --- |
-| Steps 1–5 | Pass | N/A | Pass | Pass |
+| Steps 1–5, including 3a (D-4) | Pass | N/A | Pass | Pass |
 
 ## Example Adequacy Verdict
 
@@ -212,15 +217,17 @@ One vocabulary (Principle 15): `Pass`.
 
 | Item | Why It Matters | Required Action | Status |
 | --- | --- | --- | --- |
-| The census has no row for the close rule's input `context.state.compactionStatus` (writers and resets), and no row for the reconnect snapshot fold into an existing context | DS-001 depends on fold state that a snapshot does not replace | Add both to the investigation census (AR-001) | Open |
+| The census had no row for the close rule's input `context.state.compactionStatus`, and no row for the reconnect snapshot fold | DS-001 depends on fold state that a snapshot did not replace | Census §E and E-11..E-14 added in SR-002 | Resolved |
 
 ## Review Decision
 
-`Fail`.
+`Pass` (round 2).
 
 ## Findings
 
-### AR-001 — after a reconnect, the stored compaction does not end the block, so the card falls to the end again
+No open findings. AR-001 is resolved in SR-002 (verification in `architecture-review-revision-record.md`, ARCH-REV-002). Its round-1 text is kept below for reference.
+
+### AR-001 (resolved in SR-002) — after a reconnect, the stored compaction does not end the block, so the card falls to the end again
 
 - Type: `Design Impact`
 - Severity: `High`, lowering category 1 (Behavior Basis And Product Reality). The BEH-002 target path fails on a supported path.
@@ -244,10 +251,10 @@ One vocabulary (Principle 15): `Pass`.
 
 | # | Category | Score | Open finding IDs |
 | --- | --- | --- | --- |
-| 1 | Behavior Basis And Product Reality | 7 | AR-001 |
+| 1 | Behavior Basis And Product Reality | 10 | — (AR-001 resolved) |
 | 2 | Data Contract And Persisted-Data Transition | N/A (no stored or exchanged shape changes) | — |
-| 3 | Data-Flow Spine Inventory and Clarity | 10 | — |
-| 4 | Ownership Clarity and Boundary Encapsulation | 10 | — |
+| 3 | Data-Flow Spine Inventory and Clarity | 10 (re-scored with DS-004) | — |
+| 4 | Ownership Clarity and Boundary Encapsulation | 10 (re-scored with D-4) | — |
 | 5 | API / Interface / Query / Command Clarity | 10 | — |
 | 6 | Shared-Structure / Data-Model Tightness and Reusable Owned Structures | 10 | — |
 | 7 | Separation of Concerns and File Placement | 10 | — |
@@ -255,25 +262,30 @@ One vocabulary (Principle 15): `Pass`.
 | 9 | Cleanup Completeness | 10 | — |
 | 10 | Design Actionability | 10 | — |
 
-Overall: 9.7/10 (nine applicable categories). Below the bar: category 1 (7, AR-001).
+Overall: 10/10 (nine applicable categories). Categories 2 and 5–10 carried from ARCH-REV-001, since SR-002 did not change their sections, apart from one added file row in 7 and one step in 10, both checked.
 
 ## Classification
 
-`Design Impact`.
+N/A (Pass). Round 1: `Design Impact`.
 
 ## Recommended Recipient
 
-Solution Designer (`/solution_designer`).
+Implementation Engineer (`/implementation_engineer`). Solution Designer informed.
 
 ## Residual Risks
 
 - ASM-001 (equal millisecond times): accepted, with the rendered check by API/E2E. The Claude, Grok, DeepSeek Harness and Antigravity payloads set `provider_timestamp: null`, so the stored card time is the node's event time (`provider-compaction-boundary-recorder.ts:46`), from the same clock as the output after it. That supports the assumption.
 - C8, the tools of the "before" block at an interrupt: accepted as the pre-681 behavior; a compaction runs between model calls.
+- D-4's effect on the other readers of `compactionStatus` is as stated:
+  - native termination returns the status unchanged when it is `null`, and the activities it would match were cleared by the same snapshot anyway (`agentActivityStore.ts:329-349`);
+  - the meter mark already re-fires on today's Claude reconnect (E-14);
+  - no component reads the status.
+- Suggestion, not a finding: in the design spec, D-4 sits between D-2 and D-3. Reading order only.
 - Grok stores `started` and `completed` under different boundary keys. Its second stored frame closes the already-ended block again, which is harmless: no output comes between them.
 
 ## Latest Authoritative Result
 
-- Review Decision: `Fail`
-- Material-Premise Gate: `Pass` (AP-001 is Reachable and drives AR-001)
-- Score: overall 9.7/10; below 9: category 1 = 7 (AR-001)
-- Notes: Apart from AR-001, the design is sound: one fact, one writer, one reader, and the census decisions hold. Once AR-001 is resolved and verified, I expect the next round to be short.
+- Review Decision: `Pass` (ARCH-REV-002)
+- Material-Premise Gate: `Pass` (AP-001 Reachable; addressed by D-4 and S1)
+- Score: overall 10/10; no category below 9
+- Notes: implementation follows design-spec Change Sequence 1–5 (with 3a). Do not touch `agentRunStreamReconnection.ts` or its spec. S1 must use the real `applyAgentStreamSnapshot` with stored frames in the server's shape.
