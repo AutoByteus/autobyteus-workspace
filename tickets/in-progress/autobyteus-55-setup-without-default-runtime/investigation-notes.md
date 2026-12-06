@@ -7,14 +7,14 @@
 - Workspace root: `/home/autobyteus/workspace/autobyteus-55`
 - Repository mode: `Git`
 - Task worktree / branch: `/home/autobyteus/workspace/autobyteus-55`, branch `autobyteus-55-setup-without-default-runtime` (`pushRemote = no_push` until delivery)
-- Resolved base remote / branch / revision: `origin/personal` at `cfd111ac9a` (fetched 2026-12-04)
+- Resolved base remote / branch / revision: `origin/personal` at `262545ca43` (fetched 2026-12-06, SR-005 re-base; first base `cfd111ac9a`, 2026-12-04). The branch tip before the re-base, `583f32149a`, is kept as branch `autobyteus-55-before-732-base`
 - Finalization target remote / branch: `origin/personal`
 - Bootstrap result: worktree created from the refreshed `origin/personal`
 - Bootstrap blocker: None
-- Current solution revision ID: `SR-003`
+- Current solution revision ID: `SR-005`
 - Authorities read (requirements reading gate; file and date): `references/requirements-engineering.md`, `references/ticket-scope.md`, `references/finding-the-cause.md`, `references/handoff.md` (2026-12-04); project `DESIGN.md` in full (2026-12-04, needed for rule 9 on the SDK contract package before approval)
 - Investigation status: Requirements investigation complete; architecture investigation below (same notes)
-- Authorities read (design reading gate; file and date): `references/architecture-design.md`, `references/design-principles.md`, project `DESIGN.md` (2026-12-04, re-read in full for the SR-003 design)
+- Authorities read (design reading gate; file and date): `references/architecture-design.md`, `references/design-principles.md`, project `DESIGN.md` (2026-12-04, re-read in full for the SR-003 design; read in this conversation again for SR-005, 2026-12-06); `references/ticket-scope.md` (500-line rule)
 - Worktree note: `git status` lists `autobyteus-web/docker-compose.yml` and two `tickets/done/**/electron-*-latest.log` files as modified with an empty `git diff` (file mode only, present before this ticket's work); they are not this ticket's and are never committed by it
 
 ## Initial Request And Clarifications
@@ -195,3 +195,38 @@ See the design spec for target decisions. Extra facts gathered for the architect
 - Scenarios to realize: SCN-001..SCN-008 (requirements doc).
 - (SR-003) The page-level save needs one owner of the whole setup state (slots + settings); today it is split between the panel (slots) and the composable it creates (settings), and the shell only sees an emitted gate state. `ApplicationShell.vue` (528) and the panel (524) are both over the 500-line limit.
 - Constraints: launches stay refused (409) while not `RUNNABLE`; definition errors keep quarantining; standalone host fail-fast unchanged; no stored-data change; panel file must not grow; one owner for sign-in (reuse `useAgentRuntimes`); runtime names from `agentRuntimeName`.
+
+## SR-005: Re-Base On `origin/personal` `262545ca43` (After autobyteus-732)
+
+The user asked (2026-12-06) to base the work on the latest `origin/personal` and to judge what of this ticket is still needed. The branch was 56 commits behind; autobyteus-732 ("application full-mode exit", merge `a53309f6f6`, finalized `262545ca43`) rebuilt the application page this ticket's SR-002/SR-003 web design changed.
+
+### What 732 changed that matters here (read on `origin/personal`)
+
+| Source | Fact | Consequence for this ticket |
+| --- | --- | --- |
+| `tickets/done/application-full-mode-exit-732/requirements-doc.md` REQ-009, REQ-010, DEC-012 | The page shows only: header (icon, name, description, running chip, Enter, Stop, the plain reason under Enter), Agent activity, Agents, Settings. Removed: technical details, developer notices, override/effective tables, the agent swap, slot descriptions, status codes, the separate entry box, Refresh (only "Try again" after a load error). Folder: "Default folder" (path) / "Custom folder". One Save/Cancel row per part, only with unsaved changes. Founder-approved 2026-12-04 (round 3) and 2026-12-05 (round 4) | Comment 4 and the core of comment 5 are answered by a later founder-approved design; SR-002/SR-003 page changes are retired (requirements § Superseded By autobyteus-732) |
+| `autobyteus-web/components/applications/ApplicationShell.vue` (166 lines) l.55-80, l.94-99 | Enter and `entryReason` (the panel's gate `blockingReason`) in the header; the panel emits `setup-state-change` | The not-runnable reason shows under Enter: it must be plain (REQ-003) |
+| `ApplicationLaunchSetupPanel.vue` (465 lines) l.36-125, l.249-296, l.349-400 | The panel owns the slot state, loads views + available resources, saves per slot (PUT → adopts the response and rebuilds every draft; a failure reloads everything), resets per slot (DELETE). Agents section: heading, then one article per slot | The notice goes under the Agents heading; "Check again" needs its own re-read that keeps dirty drafts (the load function resets them) |
+| `ApplicationExecutionResourceSlotEditor.vue` (406 lines) l.5-11 | An amber box with every `view.issues[].message` (raw server sentences, one per member) | Replaced by the page-level notice (REQ-004, REQ-006) |
+| same, l.98-103, l.269-276, l.365 | `selectionProjectionError` = `view.issues[0].message` for a persisted choice without a baseline, or the preview's server error; it is shown next to the agent line and becomes the editor's `blockingReason` (→ reason under Enter) | Raw text, reachable once a stale saved choice no longer quarantines (REQ-022; CR-001 of the earlier implementation) |
+| `ApplicationTeamLaunchProfileEditor.vue` (514 lines) l.89-90, l.448-451 | "Loading current team members…" whenever no members resolve, also when the team choice cannot be used at all | Stuck loading line for a stale team (REQ-022; CR-003) |
+| `utils/application/applicationSetupGate.ts` (118 lines, unchanged by 732) l.103-110 | Not runnable → `launchReadiness.issues[0].message` | Becomes the notice's short reason (REQ-003) |
+| `localization/messages/en/applications.ts` l.41, l.55, l.60, l.64 | "Try again" (load error), "Save or cancel your changes first.", "Save", "Reset to defaults" (zh-CN "恢复默认") | TXT-FIX-SAVED names "Reset to defaults" |
+| `composables/settings/useAgentRuntimes.ts`, `pages/settings.vue` (`?section=api-keys`, `agent-runtimes`) | Unchanged in substance by 732 | The sign-in fix and the settings links work as designed |
+| `ApplicationFullModeHost.vue` l.112 | Configure inside an entered application renders the same panel (`presentation="panel"`); 732 removed `ApplicationImmersiveControlPanel.vue` | The notice appears there too, with no extra code (AC-030) |
+| `application-definition-runtime-readiness.ts` l.67-73 (unchanged); `application-platform-lifecycle.ts` l.130-132 | The quarantine defect is still present on `262545ca43` | The server fix is still needed |
+
+### Probes on the new base
+
+| Command | Result |
+| --- | --- |
+| Trial cherry-pick of the server commits `932a32162f`, `01a19a578a` onto `origin/personal` in a throw-away worktree | Clean, no conflict |
+| After the re-base (`017ab39c28`, `e6af2c65d2` on the branch): `vitest run tests/unit/application-platform tests/unit/application-orchestration` (server) | 36 files, 256 tests passed |
+| `vitest run` of the three server e2e files (`application-setup-without-default-runtime-import`, `-startup`, `application-reload-repair`) | 3 files, 12 tests passed |
+| Viewed 732's evidence screenshots `FM-01-unsaved-change.png`, `FM-01-application-page.png` (from 732's ticket evidence) | After a settings change, the header shows "Save or cancel your changes first." under the disabled Enter; the Settings section's Save/Cancel row appears directly below its fields. Ryan's test (change a checkbox, see what to do without scrolling) is answered by the row next to the change; AC-021 checks it on Lead Radar at 1280×800 |
+
+### Relevance judgment (DEC-015)
+
+- Still needed: the server fix and the `cause` contract (implemented, carried over); the plain notice with fixes on 732's page; the plain reason under Enter; plain texts for a stale or refused choice and no stuck team loading line (CR-001, CR-003); "Check again" (732 removed Refresh); EN/zh-CN; tests incl. Brief Studio, Socratic, Lead Radar; docs; the API-24 rerun (AC-009); Ryan's text and screenshot check.
+- Retired: the SR-002 page cleanup and the SR-003 one-save page with its sticky bar, marks and reveal (732 did it or the founder decided otherwise, later).
+- Web code on `autobyteus-55-before-732-base` reusable as is or nearly: `utils/application/applicationLaunchReadinessNotice.ts` (+ spec), `components/applications/setup/ApplicationLaunchReadinessNotice.vue`, `ApplicationRuntimeSignInFix.vue` (+ specs), the TXT keys of the `ApplicationSetup` group, the CR-001 texts and the CR-003 change (two `v-if` conditions and a `choiceUnavailable` flag). Everything else there (setup owner, entry bar, changes derivation, slot parts, workspace line, technical details) is retired.

@@ -6,8 +6,9 @@
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | SR-001 | Requirements | Initial coherent baseline (Task autobyteus-55 and comments 1-3) | N/A | N/A | Approved (within the direction) | BEH-001..BEH-007; REQ-001..REQ-011; AC-001..AC-015 | Requirements approved; user informed |
 | SR-002 | Mixed | Ryan's direction, Task comment 4 (setup page: workspace and technical panel), relayed by the Project Task Manager | N/A | Approved (SR-001), design not started | Approved (within the direction) | BEH-008; REQ-012..REQ-015; AC-016..AC-020; DEC-007..DEC-009; TXT-MODEL, TXT-PAGE-*, TXT-WS-*, TXT-GATE-* | Requirements extended (design deferred to SR-003, which arrived before it was written) |
-| SR-004 | Design | ARCH-REV-001 (`design-review-report.md`), Fail, Design Impact | AR-001, AR-002, AR-003 | Requirements Approved (SR-003); design Ready (SR-003) | Requirements unchanged (SR-003); design Ready (SR-004) | REQ-005, REQ-016, REQ-018, REQ-019, REQ-021 (protected, unchanged); BEH-009 | Design revised: one adoption rule for every server response, the owner follows the application id, one "unsaved" derivation |
 | SR-003 | Mixed | Ryan's real case, Task comment 5 (Enter disabled with no visible reason after a settings change), relayed by the Project Task Manager | N/A | Approved (SR-002), design not written | Approved (within the direction); design-spec.md Ready (SR-003) | BEH-009; UC-005; SCN-008; REQ-016..REQ-021; AC-021..AC-027; DEC-010..DEC-012; REQ-012 amended; TXT-BAR-*, TXT-CHANGED, TXT-PART-*, TXT-FIX-CHOOSE/-SAVED changed, TXT-GATE-TITLE/-DESCRIPTION superseded | Requirements extended; design spec written on SR-003 |
+| SR-004 | Design | ARCH-REV-001 (`design-review-report.md`), Fail, Design Impact | AR-001, AR-002, AR-003 | Requirements Approved (SR-003); design Ready (SR-003) | Requirements unchanged (SR-003); design Ready (SR-004) | REQ-005, REQ-016, REQ-018, REQ-019, REQ-021 (protected, unchanged); BEH-009 | Design revised: one adoption rule for every server response, the owner follows the application id, one "unsaved" derivation |
+| SR-005 | Mixed | Re-base on `origin/personal` `262545ca43` (autobyteus-732 rebuilt the same page); the user asked the designer to judge what is still relevant (2026-12-06) | N/A | Requirements Approved (SR-003); design Ready (SR-004), implemented on the old base, CRR-002 Fail (CR-003) | Approved (within the direction); design-spec.md Ready (SR-005) | Kept: REQ-001..REQ-011, REQ-015; changed: REQ-003..REQ-006, REQ-010; added: BEH-010, UC-006, REQ-022, AC-028..AC-030, DEC-013..DEC-015, TXT-CHECK-*, TXT-ENTRY-NOT-RUNNABLE, TXT-CHOICE-*, TXT-FIX-CHOOSE-SLOT; retired: BEH-008, BEH-009, UC-004, UC-005, REQ-012..REQ-014, REQ-016..REQ-021, AC-016..AC-020, AC-022, AC-024..AC-027, DEC-007, DEC-008, DEC-010..DEC-012, TXT-PAGE-*, TXT-WS-*, TXT-GATE-*, TXT-BAR-*, TXT-CHANGED, TXT-PART-*; AC-021, AC-023 rewritten | Requirements and design redone on 732's page; branch reset to `origin/personal` with the ticket documents and the two server commits |
 
 ## Revision Entries
 
@@ -101,3 +102,24 @@
 - Remaining gaps, assumptions or blocked decisions: ASM-001; FU-001..FU-006
 - Next action: architecture review round 2
 - Review result (informational): ARCH-REV-002 Pass, 10/10, AR-001..AR-003 resolved (`design-review-report.md`, commit 60a59ac8d1); the reviewer handed off to `/implementation_engineer`.
+
+### SR-005 — Re-base after autobyteus-732: keep the fix and the plain words, retire the page redesign
+
+- Phase and classification: Mixed (`Requirement Gap` from a changed base, plus `Design Impact`)
+- Triggering user feedback: the user, 2026-12-06: "please base your branch on the lastest orgin personal please"; "redo the analysis. What is still needed for this ticket? Is this ticket still needed or is this ticket still relevant?"; "what is still relevant, you have to judge it", with the implementation engineer to stay stopped.
+- Triggering finding IDs: N/A (CRR-002 CR-003 is carried into REQ-022)
+- Prior authoritative requirements/design status: requirements Approved (SR-003); design Ready (SR-004, ARCH-REV-002 Pass); implementation on the old base at `583f32149a` (CRR-002 Fail: CR-003)
+- Current authoritative requirements/design status: requirements Approved (SR-005); design-spec.md Ready (SR-005)
+- Investigation: `investigation-notes.md` § SR-005. autobyteus-732 (merge `a53309f6f6`, founder-approved page design of 2026-12-04/05) rebuilt the application page after Task comments 4 and 5. The server defect is unchanged on the new base. The server commits apply cleanly and their tests pass there.
+- Requirement changes: kept the server fix and contract, the plain notice with fixes (now one notice at the top of Agents, no technical details, "Check again" in place of the removed Refresh), the plain reason under Enter, EN/zh-CN, the API-24 rerun and Ryan's check; added REQ-022 (stale or refused choice in plain words, no stuck team loading line: CR-001/CR-003 still apply to 732's editors) and AC-021 rewritten as Ryan's own test on 732's page; retired the SR-002 page cleanup and the SR-003 one-save page (requirements § Superseded By autobyteus-732, DEC-015).
+- Design changes: no page-level setup owner, entry bar, change derivation, targets or slot parts; the panel stays 732's owner and gains `checkAgain()`; ported notice util, notice view and sign-in fix; `adoptCheckedLaunchView` (the SR-004 adoption rule restricted to the re-read); the gate takes a plain `notRunnableReason`.
+- Branch: `autobyteus-55-setup-without-default-runtime` reset to `origin/personal` `262545ca43`; commits `1699fa3b57` (ticket documents), `017ab39c28` and `e6af2c65d2` (server, cherry-picked). The old tip `583f32149a` is kept as branch `autobyteus-55-before-732-base` (source for the ports; the rest of its web code is retired).
+- Intended behavior changed: `Yes` (scope reduced to what 732 did not do; one new requirement from review findings)
+- Approval impact: approved by the Solution Designer within the direction: the user delegated the relevance judgment ("you have to judge it"); the retired items were decided differently and later by the founder in 732; nothing new needs the user. The user is informed in this conversation, 2026-12-06. Ryan still sees the texts and screenshots before the merge.
+- Behavior-defining supplement versions and approval references: TXT-* at SR-005; 732's approved page
+- Affected design/review basis invalidated or rebuilt: SR-003/SR-004 web design and its implementation retired; server design and implementation unchanged
+- Post-design task-size/risk classification: `Medium` / `Low` (design-spec.md § Task Size And Architectural Risk)
+- Applied handoff-rule outcome / result-file reference: Small/Medium and Low → `/implementation_engineer`, `handoff.md`
+- Downstream impact: the implementation engineer works on the reset branch; code review then covers the web change (CR-003 is part of REQ-022)
+- Remaining gaps, assumptions or blocked decisions: ASM-001; FU-001..FU-007
+- Next action: implementation
