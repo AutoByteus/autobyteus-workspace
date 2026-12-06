@@ -296,10 +296,10 @@ try {
     return problems;
   };
   /** At some scroll position the part reaches below the view and its row is in the view, well above the end of the part where it would sit unpinned. */
-  const pinnedSomewhere = (scan, name) => scan.readings.some(({ view, parts }) => {
+  const pinnedAt = (scan, name) => scan.readings.find(({ view, parts }) => {
     const part = parts.find(entry => entry.name === name);
     return part?.row && part.part.bottom > view.bottom && part.row.top >= view.top && part.row.bottom <= view.bottom && part.part.bottom - part.row.bottom > 30;
-  });
+  })?.scrollTop ?? null;
   const AGENT_PART = { name: 'agent', part: '[data-testid="application-launch-setup-slot"]', row: '[data-testid="application-launch-setup-slot-actions"]' };
   const SETTINGS_PART = { name: 'settings', part: '[data-testid="application-configuration-section"]', row: '[data-testid="application-configuration-actions"]' };
   const PAGE_SCROLLER = '[data-testid="application-setup-phase"]';
@@ -490,8 +490,9 @@ try {
     const agentScan = await scanRows(page, PAGE_SCROLLER, [AGENT_PART]);
     assert(agentScan.scrollable, `${locale} AC-031 the agent card page scrolls at ${shortHeight}px`);
     const agentProblems = rowProblems(agentScan, `${locale} AC-031 agent card`);
-    assert(pinnedSomewhere(agentScan, 'agent'), `${locale} AC-031 the agent row is pinned to the bottom of the view while its place is below: ${JSON.stringify(agentScan.readings)}`);
-    await page.evaluate(selector => { document.querySelector(selector).scrollTop = 160; }, PAGE_SCROLLER);
+    const agentPinnedAt = pinnedAt(agentScan, 'agent');
+    assert(agentPinnedAt !== null, `${locale} AC-031 the agent row is pinned to the bottom of the view while its place is below: ${JSON.stringify(agentScan.readings)}`);
+    await page.evaluate(([selector, top]) => { document.querySelector(selector).scrollTop = top; }, [PAGE_SCROLLER, agentPinnedAt]);
     await sleep(300);
     await shot(page, locale, 'ac031-agent-card-taller-than-the-view');
     ac031.agentCard = { cardHeight, viewHeight: shortHeight, problems: agentProblems };
@@ -530,7 +531,10 @@ try {
     const panelScan = await scanRows(page, `${panel} .overflow-y-auto`, [SETTINGS_PART]);
     assert(panelScan.scrollable, `${locale} AC-031 the Configure panel scrolls at 520px`);
     const panelProblems = rowProblems(panelScan, `${locale} AC-031 Configure panel`);
-    assert(pinnedSomewhere(panelScan, 'settings'), `${locale} AC-031 the Settings row is pinned to the bottom of the Configure panel while its place is below: ${JSON.stringify(panelScan.readings)}`);
+    const panelPinnedAt = pinnedAt(panelScan, 'settings');
+    assert(panelPinnedAt !== null, `${locale} AC-031 the Settings row is pinned to the bottom of the Configure panel while its place is below: ${JSON.stringify(panelScan.readings)}`);
+    await page.evaluate(([selector, top]) => { document.querySelector(selector).scrollTop = top; }, [`${panel} .overflow-y-auto`, panelPinnedAt]);
+    await sleep(300);
     await shot(page, locale, 'ac031-configure-panel');
     ac031.configurePanel = { viewHeight: 520, problems: panelProblems };
     await page.setViewportSize(VIEWPORT);
