@@ -35,6 +35,7 @@ Web (732's page): `ApplicationShell.vue` (166 lines) shows the header with Enter
 - Architectural risk: `Low`
 - Risk rationale and supporting evidence: no state ownership moves (the panel stays the slot-state owner as 732 built it); no new server contract (the `cause` field is implemented and was reviewed in ARCH-REV-002 and the code reviews, which raised no server finding); no layout change to the founder-approved page beyond adding the notice; the only new state rule ("Check again" keeps unsaved edits) is local to the panel and is a subset of the rule ARCH-REV-002 passed (§ Adopting A Checked View).
 - Escalation trigger if implementation or validation discovers new impact: the panel cannot stay at or under 500 lines without moving its requests out (then record it and move them into `composables/useApplicationLaunchSetup.ts` as one owner of the slot requests, and tell the Solution Designer); any change needed to 732's layout, header or Save/Cancel rows; AC-021 failing at 1280×800; a host issue that must still quarantine.
+- Re-classification after SR-009 (2026-12-06): two triggers fired (AC-021 failed in IMP-32; the Save/Cancel rows changed). Re-assessed on the completed change: classes on two existing rows plus the SR-005 port; no state, ownership or contract change; 732's controls keep their places. Still `Medium` / `Low`; the configured route for Medium/Low applies (implementation → API/E2E).
 
 ## Architecture Investigation Evidence
 
