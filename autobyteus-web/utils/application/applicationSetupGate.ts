@@ -38,6 +38,8 @@ export const buildLaunchSetupGateState = (input: {
   saveErrors: Record<string, string | null>
   /** The application's own configuration (autobyteus-37); empty and ready for an application without fields. */
   configuration: ApplicationConfigurationGateInput
+  /** The plain reason the application cannot run (autobyteus-55): the page's notice builds it; `null` before anything is read. */
+  notRunnableReason: string | null
   t: ApplicationLaunchSetupTranslate
 }): ApplicationLaunchSetupGateState => {
   if (input.loading || input.configuration.loading) {
@@ -105,7 +107,7 @@ export const buildLaunchSetupGateState = (input: {
       phase: 'ready',
       isLaunchReady: false,
       blockingReason:
-        input.launchReadiness?.issues[0]?.message
+        input.notRunnableReason
         || input.t('applications.components.applications.ApplicationLaunchSetupPanel.waitingForLoadBeforeEntry'),
     }
   }
