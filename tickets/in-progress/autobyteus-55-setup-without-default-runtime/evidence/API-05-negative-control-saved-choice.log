@@ -1,0 +1,12 @@
+# API-05 negative control: the readiness treats a saved-choice (HOST_OVERRIDE) issue as a definition error; the source restored afterwards
+# Command: the import file alone, with one line of application-definition-runtime-readiness.ts changed
+# Commit: 40a09f814e + one edit
+# Date: 2026-12-06. Case: API-05
+
+     ✓ SI-01 imported while Codex is signed out, Brief Studio is available: its setup reads with the sign-in cause (AC-002)  957ms
+     ✓ SI-02 a package reload while Codex is still signed out keeps it available (AC-002)  950ms
+     ✓ SI-03 another runtime saves and runs, a reset returns to the default, and signing in needs no restart (AC-003, AC-007)  2948ms
+     × SI-04 a saved team of the user's own that is deleted later never quarantines: the setup is served, launches are refused, Reset works (REQ-001, AC-028) 308ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+AssertionError: after a package reload: {"detail":"Application 'bundle-app__6170706c69636174696f6e2d6c6f63616c3a253246686f6d652532466175746f627974657573253246776f726b73706163652532466175746f6279746575732d35352532466170706c69636174696f6e7325324662726965662d73747564696f25324664697374253246696d706f727461626c652d7061636b616765__62726965662d73747564696f' is currently quarantined: Application setup is r
+      Tests  1 failed | 3 passed (4)
