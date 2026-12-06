@@ -100,6 +100,11 @@ await import(process.env.CMR_MCP_FIXTURE_URL);
 `;
 
 type Mode = "scripted" | "live";
+/** A turn's history entries, short: kinds, tool calls with their outcome, the text of notices and replies. */
+const summarize = (added: Json[]) => added.map((entry) => entry.kind === "tool_call"
+  ? { kind: entry.kind, toolName: entry.toolName, toolStatus: entry.toolStatus, toolError: entry.toolError ?? null,
+      toolResult: JSON.stringify(entry.toolResult ?? null).slice(0, 200) }
+  : { kind: entry.kind, role: entry.role ?? null, content: String(entry.content ?? "").slice(0, 200) });
 
 /** One built node on its own data root and runtime home, restarted in place; one runtime per node. */
 const configuredMcpNode = (label: string, runtimeKind: string, mode: Mode,
@@ -112,10 +117,12 @@ const configuredMcpNode = (label: string, runtimeKind: string, mode: Mode,
   const evidence: Json = { label, runtimeKind, cases: {} };
   const gql = async <T = any>(query: string, variables: Record<string, unknown> = {}): Promise<T> => executeGraphql<T>(server!.serverUrl, query, variables);
   const output = () => server?.output() ?? "";
+  /** Each session's server log, kept for the evidence (a failure's cause is read there). */
+  const outputs: string[] = [];
   const launch = async () => {
     server = await startBuiltTestServer({ runtimeRoot, ...(TEST_VAULT ? { testVaultSetting: TEST_VAULT } : {}), environment });
   };
-  const stop = async () => { if (server) { await server.stop(); server = null; } };
+  const stop = async () => { if (server) { outputs.push(server.output()); await server.stop(); server = null; } };
   const gate = {
     set: async (name: "hold" | "fail") => { await fs.writeFile(path.join(gateDir, name), ""); },
     clear: async (name: "hold" | "fail") => { await fs.rm(path.join(gateDir, name), { force: true }); },
@@ -204,7 +211,10 @@ const configuredMcpNode = (label: string, runtimeKind: string, mode: Mode,
       const turn = await talk(runId, `CALL_TOOL:${JSON.stringify({ name: ECHO, arguments: { text: token } })}`, label);
       return { ...turn, ok: turn.reply.startsWith("CALLED:") && turn.reply.includes(token) && !turn.reply.includes("\"isError\":true") };
     }
-    const turn = await talk(runId, `Call the ${ECHO} tool once with text "${token}". If you do not have that tool, do not call any tool. Then reply with exactly: DONE`, label);
+    // No "if you do not have it" escape: Codex lists MCP tools only inside its code-mode `exec` (`ALL_TOOLS`), and with
+    // an escape the model may answer without looking (seen once on gpt-6.1-terra). A tool that is really absent still
+    // fails the case: the model finds no such tool, and no successful call is recorded.
+    const turn = await talk(runId, `Look up your ${ECHO} tool (an MCP tool) and call it once with text "${token}". Then reply with exactly: DONE`, label);
     const calls = turn.added.filter((entry) => entry.kind === "tool_call" && typeof entry.toolName === "string"
       && (entry.toolName === ECHO || entry.toolName.endsWith(`__${ECHO}`) || entry.toolName.endsWith(`.${ECHO}`)));
     const ok = calls.some((entry) => !entry.toolError && entry.toolStatus === "success" && JSON.stringify(entry.toolResult ?? "").includes(token));
@@ -239,8 +249,8 @@ const configuredMcpNode = (label: string, runtimeKind: string, mode: Mode,
     state.definitionId = await createDefinition();
     state.r1 = await createRun(state.definitionId, "r1");
     const first = await callEcho(state.r1, `${caseId} R1 before the restart`);
-    log.before = { ok: first.ok, notices: first.notices };
-    expect(first.ok, `${caseId}: R1 calls ${ECHO} before the restart (${first.reply.slice(0, 300)})`).toBe(true);
+    log.before = { ok: first.ok, notices: first.notices, added: summarize(first.added) };
+    expect(first.ok, `${caseId}: R1 calls ${ECHO} before the restart (${first.reply.slice(0, 300)}; ${JSON.stringify(log.before.added).slice(0, 1200)})`).toBe(true);
     expect(await seen(state.r1), `${caseId}: R1's seen record before the restart`).toEqual(expect.arrayContaining([ECHO, PLATFORM_TOOL]));
     await until(async () => JSON.parse(await fs.readFile(path.join(runtimeRoot, "restart-resume", "running-runs.json"), "utf8").catch(() => "null"))
       ?.runs?.some((run: Json) => run.rootRunId === state.r1) === true, `${caseId}: R1 recorded running`, 15_000);
@@ -276,12 +286,13 @@ const configuredMcpNode = (label: string, runtimeKind: string, mode: Mode,
       expect(after.notices, `${caseId}: no notice: R1 has the names it was last told (AC-004)`).toEqual([]);
     }
     const r1Call = await callEcho(state.r1, `${caseId} R1 calls after the load`);
-    log.r1After = { ok: r1Call.ok, notices: r1Call.notices, seen: await seen(state.r1) };
-    expect(r1Call.ok, `${caseId}: R1's ${ECHO} works after the load (AC-001) (${r1Call.reply.slice(0, 300)})`).toBe(true);
+    log.r1After = { ok: r1Call.ok, notices: r1Call.notices, seen: await seen(state.r1), added: summarize(r1Call.added) };
+    await keep(caseId, log);
+    expect(r1Call.ok, `${caseId}: R1's ${ECHO} works after the load (AC-001) (${r1Call.reply.slice(0, 300)}; ${JSON.stringify(log.r1After.added).slice(0, 1200)})`).toBe(true);
     expect(r1Call.notices, `${caseId}: R1 hears nothing about its tools (AC-004)`).toEqual([]);
     expect(log.r1After.seen, `${caseId}: R1's seen record still lists ${ECHO}`).toEqual(expect.arrayContaining([ECHO, PLATFORM_TOOL]));
     const r2Call = await callEcho(state.r2, `${caseId} R2 calls after the load`);
-    log.r2After = { ok: r2Call.ok, notices: r2Call.notices, seen: await seen(state.r2) };
+    log.r2After = { ok: r2Call.ok, notices: r2Call.notices, seen: await seen(state.r2), added: summarize(r2Call.added) };
     expect(r2Call.notices.join("\n"), `${caseId}: R2 hears that ${ECHO} came (AC-005)`).toContain(`Now available: ${ECHO}.`);
     expect(r2Call.notices.join("\n"), `${caseId}: and nothing was removed`).not.toContain("No longer available");
     expect(r2Call.ok, `${caseId}: R2's ${ECHO} works after the load (${r2Call.reply.slice(0, 300)})`).toBe(true);
@@ -300,7 +311,14 @@ const configuredMcpNode = (label: string, runtimeKind: string, mode: Mode,
       await launch();
     },
     tearDown: async () => {
-      try { await gate.clear("hold"); await gate.clear("fail"); await stop(); } finally { await removeOwnedTestRuntime(runtimeRoot); }
+      try {
+        await gate.clear("hold"); await gate.clear("fail"); await stop();
+        if (EVIDENCE_DIR) {
+          await fs.mkdir(EVIDENCE_DIR, { recursive: true });
+          await fs.writeFile(path.join(EVIDENCE_DIR, `configured-mcp-${label}-server.log`),
+            outputs.map((text, index) => `=== server session ${index + 1}\n${text}`).join("\n").replaceAll(runtimeRoot, "<RUNTIME_ROOT>"));
+        }
+      } finally { await removeOwnedTestRuntime(runtimeRoot); }
     },
   };
 };
