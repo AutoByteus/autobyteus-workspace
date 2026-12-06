@@ -1,0 +1,1748 @@
+# IMP-06 — whole server integration suite
+Command: env -i PATH="$PATH" HOME=<fresh temp> TMPDIR="$TMPDIR" sh -c 'pnpm -C autobyteus-server-ts test:integration:prepare && pnpm -C autobyteus-server-ts test:integration'
+Commit: ce87e38d4a (3098fc8587 + the AC-006 fake fix); the one failing case is fixed in 690eaaed10 and rerun in IMP-07
+Environment: macOS (Darwin 25.5.0)
+Date: 2026-12-06
+Check ID: IMP-06
+Result: 1 failed (agent-tools-mcp-routes 'lets the official SDK client receive tools/list_changed and re-list': it retried replaceForRun with the same exposure, which now tells no stream) | 569 passed | 72 skipped
+---
+! Corepack is about to download https://registry.npmjs.org/pnpm/-/pnpm-10.28.2.tgz
+> autobyteus-server-ts@0.1.1 test:integration:prepare /Users/normy/autobyteus_org/autobyteus-worktrees/tool-list-vanished-tools/autobyteus-server-ts
+> node ./scripts/integration-test-prerequisites.mjs prepare
+[integration prerequisites] server build (with shared packages)
+> autobyteus-server-ts@0.1.1 prebuild /Users/normy/autobyteus_org/autobyteus-worktrees/tool-list-vanished-tools/autobyteus-server-ts
+> pnpm prepare:source
+> autobyteus-server-ts@0.1.1 prepare:source /Users/normy/autobyteus_org/autobyteus-worktrees/tool-list-vanished-tools/autobyteus-server-ts
+> pnpm prepare:shared && pnpm exec prisma generate --schema ./prisma/schema.prisma
+> autobyteus-server-ts@0.1.1 prepare:shared /Users/normy/autobyteus_org/autobyteus-worktrees/tool-list-vanished-tools/autobyteus-server-ts
+> pnpm -C .. --filter autobyteus-ts --filter @autobyteus/application-sdk-contracts --filter @autobyteus/application-backend-sdk build
+Scope: 3 of 13 workspace projects
+autobyteus-ts build$ node ./scripts/clean-dist.mjs && tsc -p tsconfig.build.json && node ./scripts/verify-runtime-dependencies.mjs
+autobyteus-application-sdk-contracts build$ tsc -p tsconfig.build.json
+autobyteus-application-sdk-contracts build: Done
+autobyteus-ts build: [verify:runtime-deps] OK
+autobyteus-ts build: Done
+autobyteus-application-backend-sdk build$ tsc -p tsconfig.build.json
+autobyteus-application-backend-sdk build: Done
+Prisma schema loaded from prisma/schema.prisma
+✔ Generated Prisma Client (v5.22.0) to ./../node_modules/.pnpm/@prisma+client@5.22.0_prisma@5.22.0/node_modules/@prisma/client in 153ms
+Start by importing your Prisma Client (See: https://pris.ly/d/importing-client)
+Tip: Curious about the SQL queries Prisma ORM generates? Optimize helps you enhance your visibility: https://pris.ly/tip-2-optimize
+> autobyteus-server-ts@0.1.1 build /Users/normy/autobyteus_org/autobyteus-worktrees/tool-list-vanished-tools/autobyteus-server-ts
+> pnpm run build:full
+> autobyteus-server-ts@0.1.1 build:full /Users/normy/autobyteus_org/autobyteus-worktrees/tool-list-vanished-tools/autobyteus-server-ts
+> node ./scripts/clean-build-output.mjs && tsc -p tsconfig.build.json && node ./scripts/copy-build-assets.mjs && node ./scripts/write-release-identity.mjs && node ./scripts/run-sanitized-built-in-agents-bootstrap-smoke.mjs
+Built-in agents bootstrap smoke check passed.
+Sanitized built-module/bootstrap smoke passed without DATABASE_URL.
+[integration prerequisites] application frontend SDK
+> @autobyteus/application-frontend-sdk@0.1.1 build /Users/normy/autobyteus_org/autobyteus-worktrees/tool-list-vanished-tools/autobyteus-application-frontend-sdk
+> tsc -p tsconfig.build.json
+[integration prerequisites] application devkit
+> @autobyteus/application-devkit@0.1.1 build /Users/normy/autobyteus_org/autobyteus-worktrees/tool-list-vanished-tools/autobyteus-application-devkit
+> tsc -p tsconfig.build.json
+[integration prerequisites] Brief Studio importable package
+Generated importable package at /Users/normy/autobyteus_org/autobyteus-worktrees/tool-list-vanished-tools/applications/brief-studio/dist/importable-package
+Generated application root at /Users/normy/autobyteus_org/autobyteus-worktrees/tool-list-vanished-tools/applications/brief-studio/dist/importable-package/applications/brief-studio
+Integration test prerequisites are present.
+> autobyteus-server-ts@0.1.1 test:integration /Users/normy/autobyteus_org/autobyteus-worktrees/tool-list-vanished-tools/autobyteus-server-ts
+> node ./scripts/integration-test-prerequisites.mjs check && vitest run tests/integration .integration.test.ts
+Integration test prerequisites are present.
+ RUN  v4.1.12 /Users/normy/autobyteus_org/autobyteus-worktrees/tool-list-vanished-tools/autobyteus-server-ts
+Prisma schema loaded from prisma/schema.prisma
+Datasource "db": SQLite database "test.db" at "file:/Users/normy/autobyteus_org/autobyteus-worktrees/tool-list-vanished-tools/autobyteus-server-ts/tests/.tmp/server-data/db/test.db"
+Applying migration `20260203074245_init`
+Applying migration `20260208094000_add_external_channel_tables`
+Applying migration `20260209174500_add_channel_message_receipt_turn_id`
+Applying migration `20260209213000_remove_agent_conversation_tables`
+Applying migration `20260210101500_add_agent_avatar`
+Applying migration `20260210192000_add_agent_team_avatar`
+Applying migration `20260211214500_add_sync_columns_and_tombstones`
+Applying migration `20260212070000_remove_workflow_definition`
+Applying migration `20260309103000_add_channel_binding_launch_preset`
+Applying migration `20260310153000_add_channel_binding_team_definition_id`
+Applying migration `20260331102000_remove_channel_bindings_table`
+Applying migration `20260331130000_receipt_lifecycle_and_remove_channel_idempotency`
+Applying migration `20260517090000_add_app_data_migration_records`
+Applying migration `20260624090000_add_token_usage_ledger_events`
+Applying migration `20260625193000_token_usage_component_pricing_explainability`
+Applying migration `20260629120000_add_token_usage_display_fields`
+Applying migration `20260702093000_token_usage_execution_address`
+Applying migration `20260726090000_add_secret_vault`
+Applying migration `20260730090000_add_token_usage_provider_name`
+Applying migration `20260801090000_token_usage_member_display_name`
+Applying migration `20260814090000_team_run_execution_tree_v1`
+Applying migration `20260819090000_add_token_usage_run_records`
+Applying migration `20260820090000_redesign_app_data_migration_summary`
+Applying migration `20260822090000_add_token_usage_analytics`
+Applying migration `20260923130000_add_claude_sdk_usage_state`
+Applying migration `20260924120000_remove_external_channel_tables`
+Applying migration `20261009120000_token_meter_context_readings`
+Database reset successful
+The following migration(s) have been applied:
+migrations/
+  └─ 20260203074245_init/
+    └─ migration.sql
+  └─ 20260208094000_add_external_channel_tables/
+    └─ migration.sql
+  └─ 20260209174500_add_channel_message_receipt_turn_id/
+    └─ migration.sql
+  └─ 20260209213000_remove_agent_conversation_tables/
+    └─ migration.sql
+  └─ 20260210101500_add_agent_avatar/
+    └─ migration.sql
+  └─ 20260210192000_add_agent_team_avatar/
+    └─ migration.sql
+  └─ 20260211214500_add_sync_columns_and_tombstones/
+    └─ migration.sql
+  └─ 20260212070000_remove_workflow_definition/
+    └─ migration.sql
+  └─ 20260309103000_add_channel_binding_launch_preset/
+    └─ migration.sql
+  └─ 20260310153000_add_channel_binding_team_definition_id/
+    └─ migration.sql
+  └─ 20260331102000_remove_channel_bindings_table/
+    └─ migration.sql
+  └─ 20260331130000_receipt_lifecycle_and_remove_channel_idempotency/
+    └─ migration.sql
+  └─ 20260517090000_add_app_data_migration_records/
+    └─ migration.sql
+  └─ 20260624090000_add_token_usage_ledger_events/
+    └─ migration.sql
+  └─ 20260625193000_token_usage_component_pricing_explainability/
+    └─ migration.sql
+  └─ 20260629120000_add_token_usage_display_fields/
+    └─ migration.sql
+  └─ 20260702093000_token_usage_execution_address/
+    └─ migration.sql
+  └─ 20260726090000_add_secret_vault/
+    └─ migration.sql
+  └─ 20260730090000_add_token_usage_provider_name/
+    └─ migration.sql
+  └─ 20260801090000_token_usage_member_display_name/
+    └─ migration.sql
+  └─ 20260814090000_team_run_execution_tree_v1/
+    └─ migration.sql
+  └─ 20260819090000_add_token_usage_run_records/
+    └─ migration.sql
+  └─ 20260820090000_redesign_app_data_migration_summary/
+    └─ migration.sql
+  └─ 20260822090000_add_token_usage_analytics/
+    └─ migration.sql
+  └─ 20260923130000_add_claude_sdk_usage_state/
+    └─ migration.sql
+  └─ 20260924120000_remove_external_channel_tables/
+    └─ migration.sql
+  └─ 20261009120000_token_meter_context_readings/
+    └─ migration.sql
+┌─────────────────────────────────────────────────────────┐
+│  Update available 5.22.0 -> 8.0.0-rc.40                 │
+│                                                         │
+│  This is a major update - please follow the guide at    │
+│  https://pris.ly/d/major-version-upgrade                │
+│                                                         │
+│  Run the following to update                            │
+│    npm i --save-dev prisma@latest                       │
+│    npm i @prisma/client@latest                          │
+└─────────────────────────────────────────────────────────┘
+Platform detection: Windows=false
+App root directory: /Users/normy/autobyteus_org/autobyteus-worktrees/tool-list-vanished-tools/autobyteus-server-ts
+App data directory: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/autobyteus-brief-studio-6nzgd3/app-data
+Platform detection: Windows=false
+App root directory: /Users/normy/autobyteus_org/autobyteus-worktrees/tool-list-vanished-tools/autobyteus-server-ts
+App data directory: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/autobyteus-brief-studio-c4YR9V/app-data
+Platform detection: Windows=false
+App root directory: /Users/normy/autobyteus_org/autobyteus-worktrees/tool-list-vanished-tools/autobyteus-server-ts
+App data directory: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/autobyteus-brief-studio-ny8eR8/app-data
+ ✓ tests/integration/application-backend/brief-studio-imported-package.integration.test.ts (3 tests) 630ms
+     ✓ discovers Brief Studio as an imported package, drives the app-owned GraphQL API, and projects live execution events through REST/WS  301ms
+ ↓ tests/integration/agent-execution/codex-agent-run-backend-factory.integration.test.ts (11 tests | 11 skipped)
+ ✓ tests/integration/skill-update-notices/skill-update-notice-service.integration.test.ts (30 tests) 2737ms
+     ✓ notices a SKILL.md edit end to end after the settle window  968ms
+ ✓ tests/integration/tool-list-updates/tool-list-update-service.integration.test.ts (22 tests) 1919ms
+Platform detection: Windows=false
+App root directory: /Users/normy/autobyteus_org/autobyteus-worktrees/tool-list-vanished-tools/autobyteus-server-ts
+App data directory: /Users/normy/autobyteus_org/autobyteus-worktrees/tool-list-vanished-tools/autobyteus-server-ts/tests/.tmp/server-data
+ ❯ tests/integration/agent-tools/mcp/agent-tools-mcp-routes.integration.test.ts (14 tests | 1 failed) 7269ms
+     ✓ serves headerless initialize, tools, resources, ping, notifications, SSE, and calls 58ms
+     ✓ advertises send_message_to outputSchema for negotiated MCP 2025-06-18 5ms
+     ✓ advertises send_message_to outputSchema for negotiated MCP 2025-11-25 4ms
+     ✓ is consumable by the official SDK over the real loopback listener without headers 50ms
+     ✓ serves an SDK client in auto negotiation mode, which falls back to the 2025 handshake 19ms
+     ✓ admits locally before lookup, ignores arbitrary Authorization, and preserves protocol errors 8ms
+     ✓ deletes inactive records, returns redacted 404, and reactivates the same route with fresh context 3ms
+     ✓ preserves tool errors, malformed input handling, and local OPTIONS without Authorization CORS 3ms
+     ✓ publishes artifacts through an active tokenless run without leaking route identity 11ms
+     ✓ exposes configured MCP-origin tools over the official headerless client 15ms
+     ✓ holds the GET stream and sends tools/list_changed when the run's tools are replaced  4009ms
+     ✓ sends keepalive comments on a held stream and ends it when the session closes 55ms
+     ✓ refuses a removed tool from the next request on, and serves an empty list 19ms
+     × lets the official SDK client receive tools/list_changed and re-list 3010ms
+ ✓ tests/integration/agent-execution/claude-session-manager.integration.test.ts (9 tests | 8 skipped) 274ms
+ ↓ tests/integration/agent-execution/claude-agent-run-backend-factory.integration.test.ts (8 tests | 8 skipped)
+ ✓ tests/integration/application-backend/application-context-capabilities.integration.test.ts (2 tests) 154ms
+ ✓ tests/integration/agent-team-execution/agent-team-run-manager.integration.test.ts (15 tests) 598ms
+Agent websocket attached for run agent-e2e
+Created agent session 485b5724-ddd2-4fda-9a65-1f4d7f44a699 for run agent-e2e
+Agent WebSocket connected: session=485b5724-ddd2-4fda-9a65-1f4d7f44a699, run=agent-e2e
+Closed agent session 485b5724-ddd2-4fda-9a65-1f4d7f44a699
+Agent WebSocket disconnected: 485b5724-ddd2-4fda-9a65-1f4d7f44a699
+Agent websocket attached for run agent-e2e
+Created agent session bca893d2-b5b8-46b7-b9bd-9a373821954a for run agent-e2e
+Agent WebSocket connected: session=bca893d2-b5b8-46b7-b9bd-9a373821954a, run=agent-e2e
+Closed agent session bca893d2-b5b8-46b7-b9bd-9a373821954a
+Agent WebSocket disconnected: bca893d2-b5b8-46b7-b9bd-9a373821954a
+Agent websocket attached for run agent-e2e
+Created agent session bc6844fa-0ad4-456c-8427-4aa50e588346 for run agent-e2e
+Agent WebSocket connected: session=bc6844fa-0ad4-456c-8427-4aa50e588346, run=agent-e2e
+Closed agent session bc6844fa-0ad4-456c-8427-4aa50e588346
+Agent WebSocket disconnected: bc6844fa-0ad4-456c-8427-4aa50e588346
+Agent websocket attached for run agent-e2e
+Created agent session 151d0af0-0b84-48d8-bf59-7c35fb72dc7e for run agent-e2e
+Agent WebSocket connected: session=151d0af0-0b84-48d8-bf59-7c35fb72dc7e, run=agent-e2e
+Closed agent session 151d0af0-0b84-48d8-bf59-7c35fb72dc7e
+Agent WebSocket disconnected: 151d0af0-0b84-48d8-bf59-7c35fb72dc7e
+Agent websocket attached for run agent-e2e
+Created agent session e42ab1b6-592c-4417-83c3-a587866d4490 for run agent-e2e
+Agent WebSocket connected: session=e42ab1b6-592c-4417-83c3-a587866d4490, run=agent-e2e
+SEND_MESSAGE command not accepted for agent run agent-e2e: [ACTIVATION_FAILED] Failed to prepare agent run 'agent-e2e'.
+Closed agent session e42ab1b6-592c-4417-83c3-a587866d4490
+Agent WebSocket disconnected: e42ab1b6-592c-4417-83c3-a587866d4490
+Agent websocket attached for run agent-interrupt-ack
+Created agent session 9a00f602-baf9-405d-81db-dd3bf48f8975 for run agent-interrupt-ack
+Agent WebSocket connected: session=9a00f602-baf9-405d-81db-dd3bf48f8975, run=agent-interrupt-ack
+INTERRUPT_GENERATION rejected for agent run agent-interrupt-ack: [RUNTIME_COMMAND_FAILED] The provider could not interrupt the turn.
+Closed agent session 9a00f602-baf9-405d-81db-dd3bf48f8975
+Agent WebSocket disconnected: 9a00f602-baf9-405d-81db-dd3bf48f8975
+Agent websocket attached for run agent-e2e
+Created agent session e02b4791-75fc-42bf-8bab-1633875305d5 for run agent-e2e
+Agent WebSocket connected: session=e02b4791-75fc-42bf-8bab-1633875305d5, run=agent-e2e
+Closed agent session e02b4791-75fc-42bf-8bab-1633875305d5
+Agent WebSocket disconnected: e02b4791-75fc-42bf-8bab-1633875305d5
+Agent websocket attached for run any-agent
+ ✓ tests/integration/agent/agent-websocket.integration.test.ts (8 tests) 268ms
+Agent websocket attached for run run-autobyteus
+Created agent session a0a13680-e17d-4827-bd0e-618db14719bf for run run-autobyteus
+Agent WebSocket connected: session=a0a13680-e17d-4827-bd0e-618db14719bf, run=run-autobyteus
+Platform detection: Windows=false
+App root directory: /Users/normy/autobyteus_org/autobyteus-worktrees/tool-list-vanished-tools/autobyteus-server-ts
+App data directory: /Users/normy/autobyteus_org/autobyteus-worktrees/tool-list-vanished-tools/autobyteus-server-ts/tests/.tmp/server-data
+Agent websocket attached for run run-autobyteus
+Created agent session 3dc372bd-72d6-4e94-822b-5cfa5a32e3b0 for run run-autobyteus
+Agent WebSocket connected: session=3dc372bd-72d6-4e94-822b-5cfa5a32e3b0, run=run-autobyteus
+Closed agent session 3dc372bd-72d6-4e94-822b-5cfa5a32e3b0
+Agent WebSocket disconnected: 3dc372bd-72d6-4e94-822b-5cfa5a32e3b0
+Closed agent session a0a13680-e17d-4827-bd0e-618db14719bf
+Agent WebSocket disconnected: a0a13680-e17d-4827-bd0e-618db14719bf
+Agent websocket attached for run run-codex_app_server
+Created agent session e0320507-4876-460c-b077-6eff7988ea49 for run run-codex_app_server
+Agent WebSocket connected: session=e0320507-4876-460c-b077-6eff7988ea49, run=run-codex_app_server
+Agent websocket attached for run run-codex_app_server
+Created agent session e5cccfb7-f164-4b75-b4fc-b81c5b3fffe0 for run run-codex_app_server
+Agent WebSocket connected: session=e5cccfb7-f164-4b75-b4fc-b81c5b3fffe0, run=run-codex_app_server
+Closed agent session e5cccfb7-f164-4b75-b4fc-b81c5b3fffe0
+Agent WebSocket disconnected: e5cccfb7-f164-4b75-b4fc-b81c5b3fffe0
+Closed agent session e0320507-4876-460c-b077-6eff7988ea49
+Agent WebSocket disconnected: e0320507-4876-460c-b077-6eff7988ea49
+Agent websocket attached for run run-claude_agent_sdk
+Created agent session ac57efb8-6122-4cb1-88ce-d60fc11657a2 for run run-claude_agent_sdk
+Agent WebSocket connected: session=ac57efb8-6122-4cb1-88ce-d60fc11657a2, run=run-claude_agent_sdk
+Agent websocket attached for run run-claude_agent_sdk
+Created agent session a12b8e8f-e9eb-4acb-9ce5-7b2ce2b84a4c for run run-claude_agent_sdk
+Agent WebSocket connected: session=a12b8e8f-e9eb-4acb-9ce5-7b2ce2b84a4c, run=run-claude_agent_sdk
+Closed agent session a12b8e8f-e9eb-4acb-9ce5-7b2ce2b84a4c
+Agent WebSocket disconnected: a12b8e8f-e9eb-4acb-9ce5-7b2ce2b84a4c
+Closed agent session ac57efb8-6122-4cb1-88ce-d60fc11657a2
+Agent WebSocket disconnected: ac57efb8-6122-4cb1-88ce-d60fc11657a2
+Agent websocket attached for run run-default-window-rate
+Created agent session 71db0304-86cf-4ad0-9a75-2acd9056c7c3 for run run-default-window-rate
+Agent WebSocket connected: session=71db0304-86cf-4ad0-9a75-2acd9056c7c3, run=run-default-window-rate
+Closed agent session 71db0304-86cf-4ad0-9a75-2acd9056c7c3
+Agent WebSocket disconnected: 71db0304-86cf-4ad0-9a75-2acd9056c7c3
+Agent websocket attached for run run-live-interval-change
+Created agent session 61dcc81b-0261-4156-ac7a-be198b6104f1 for run run-live-interval-change
+Agent WebSocket connected: session=61dcc81b-0261-4156-ac7a-be198b6104f1, run=run-live-interval-change
+Closed agent session 61dcc81b-0261-4156-ac7a-be198b6104f1
+Agent WebSocket disconnected: 61dcc81b-0261-4156-ac7a-be198b6104f1
+Agent websocket attached for run run-input-state-window
+Created agent session 93fb659e-4cb3-48c0-a8dc-289c20a60ef1 for run run-input-state-window
+Agent WebSocket connected: session=93fb659e-4cb3-48c0-a8dc-289c20a60ef1, run=run-input-state-window
+Closed agent session 93fb659e-4cb3-48c0-a8dc-289c20a60ef1
+Agent WebSocket disconnected: 93fb659e-4cb3-48c0-a8dc-289c20a60ef1
+Agent websocket attached for run run-retired-turn-ordering
+Created agent session 28e9ff4a-078c-465f-9f3e-5847f1b1eb9f for run run-retired-turn-ordering
+Agent WebSocket connected: session=28e9ff4a-078c-465f-9f3e-5847f1b1eb9f, run=run-retired-turn-ordering
+[AgentSegmentLifecycleRejected] {
+  runtimeKind: 'codex_app_server',
+  runId: 'run-retired-turn-ordering',
+  turnId: 'turn-a',
+  eventType: 'SEGMENT_CONTENT',
+  segmentId: 'late-content-a',
+  reason: 'TURN_ENDED'
+}
+Agent websocket attached for run run-retired-turn-ordering
+Created agent session 5b8ebb35-3f93-41fe-b7b2-9fc4e8380454 for run run-retired-turn-ordering
+Agent WebSocket connected: session=5b8ebb35-3f93-41fe-b7b2-9fc4e8380454, run=run-retired-turn-ordering
+Closed agent session 5b8ebb35-3f93-41fe-b7b2-9fc4e8380454
+Agent WebSocket disconnected: 5b8ebb35-3f93-41fe-b7b2-9fc4e8380454
+Agent websocket attached for run run-retired-turn-ordering
+Created agent session 5fc8d9bb-71ec-418a-96aa-082c6d2880eb for run run-retired-turn-ordering
+Agent WebSocket connected: session=5fc8d9bb-71ec-418a-96aa-082c6d2880eb, run=run-retired-turn-ordering
+Closed agent session 5fc8d9bb-71ec-418a-96aa-082c6d2880eb
+Agent WebSocket disconnected: 5fc8d9bb-71ec-418a-96aa-082c6d2880eb
+Closed agent session 28e9ff4a-078c-465f-9f3e-5847f1b1eb9f
+Agent WebSocket disconnected: 28e9ff4a-078c-465f-9f3e-5847f1b1eb9f
+Agent websocket attached for run run-error-contract
+Created agent session 389bb086-791b-46cf-bd33-0a9af00699ef for run run-error-contract
+Agent WebSocket connected: session=389bb086-791b-46cf-bd33-0a9af00699ef, run=run-error-contract
+Closed agent session 389bb086-791b-46cf-bd33-0a9af00699ef
+Agent WebSocket disconnected: 389bb086-791b-46cf-bd33-0a9af00699ef
+ ✓ tests/integration/agent/agent-status-websocket.integration.test.ts (8 tests) 3489ms
+     ✓ coalesces a representative fine-grained canonical stream into one default-window content frame  661ms
+     ✓ uses a changed interval only for the active socket's next newly opened window  1829ms
+     ✓ sends no repeated input state during a content window and a queued message's new revision right after the pending content  830ms
+Platform detection: Windows=false
+App root directory: /Users/normy/autobyteus_org/autobyteus-worktrees/tool-list-vanished-tools/autobyteus-server-ts
+App data directory: /Users/normy/autobyteus_org/autobyteus-worktrees/tool-list-vanished-tools/autobyteus-server-ts/tests/.tmp/server-data
+Custom app data directory set to: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/run-file-changes-api-appdata-OF5u4v
+Updated config file path to /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/run-file-changes-api-appdata-OF5u4v/.env
+Loading environment from: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/run-file-changes-api-appdata-OF5u4v/.env
+◇ injected env (1) from ../../../../../../var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/run-file-changes-api-appdata-OF5u4v/.env // tip: ◈ secrets for agents [www.dotenvx.com]
+Environment variables loaded successfully
+Server public base URL configured to: http://localhost:8000
+=== Starting logging configuration ===
+Logging config file is ignored in Node.js: /Users/normy/autobyteus_org/autobyteus-worktrees/tool-list-vanished-tools/autobyteus-server-ts/logging_config.ini
+============================================================
+SERVER PUBLIC URL: http://localhost:8000
+APP ROOT DIRECTORY: /Users/normy/autobyteus_org/autobyteus-worktrees/tool-list-vanished-tools/autobyteus-server-ts
+APP DATA DIRECTORY: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/run-file-changes-api-appdata-OF5u4v
+DB DIRECTORY: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/run-file-changes-api-appdata-OF5u4v/db
+LOGS DIRECTORY: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/run-file-changes-api-appdata-OF5u4v/logs
+DOWNLOAD DIRECTORY: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/run-file-changes-api-appdata-OF5u4v/download
+MEMORY DIRECTORY: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/run-file-changes-api-appdata-OF5u4v/memory
+============================================================
+AgentRunManager initialized.
+ ✓ tests/integration/api/run-file-changes-api.integration.test.ts (6 tests) 258ms
+Agent Definition with ID planner updated successfully.
+AGENT_PACKAGE_DEFINITIONS_PACKAGE_FOLDER_UNREADABLE:/private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/apar-integration-TPZFg6/locked-package: EACCES: permission denied, scandir '/private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/apar-integration-TPZFg6/locked-package/agents'
+AGENT_PACKAGE_DEFINITIONS_PACKAGE_FOLDER_UNREADABLE:/private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/apar-integration-TPZFg6/locked-package: EACCES: permission denied, scandir '/private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/apar-integration-TPZFg6/locked-package/agents'
+AGENT_PACKAGE_DEFINITIONS_PACKAGE_FOLDER_UNREADABLE:/private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/apar-integration-TPZFg6/locked-package: EACCES: permission denied, scandir '/private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/apar-integration-TPZFg6/locked-package/agents'
+ ✓ tests/integration/agent-package-definitions/package-auto-refresh.integration.test.ts (15 tests) 9892ms
+     ✓ AC-016: a lookup inside the settle window applies the detected change first  616ms
+     ✓ AC-004: a broken edit keeps the last good agent usable with an issue; fixing it clears the issue  324ms
+     ✓ AC-006: a 50-file burst is coalesced into a bounded number of publications  2909ms
+     ✓ AC-007: skill edits inside a package produce no reload and no notification  2020ms
+     ✓ AC-011: an imported root is watched; a removed root is released and its later edits are ignored  1889ms
+     ✓ AC-012: a watcher that cannot be set up reports UNAVAILABLE and manual Reload still works  1517ms
+Platform detection: Windows=false
+App root directory: /Users/normy/autobyteus_org/autobyteus-worktrees/tool-list-vanished-tools/autobyteus-server-ts
+App data directory: /Users/normy/autobyteus_org/autobyteus-worktrees/tool-list-vanished-tools/autobyteus-server-ts/tests/.tmp/server-data
+ ✓ tests/integration/credential-proxy/provider-relay-peer.integration.test.ts (13 tests) 498ms
+ ↓ tests/integration/agent-execution/codex-thread-bootstrapper.integration.test.ts (4 tests | 4 skipped)
+ ↓ tests/integration/agent-execution/autobyteus-agent-run-backend-factory.lmstudio.integration.test.ts (4 tests | 4 skipped)
+Failed to finalize context files: Error: Unable to resolve context-file owner member 'missing' for collaboration root 'child-C'.
+Failed to finalize context files: Error: Unable to resolve context-file owner member 'agent-E-D' for collaboration root 'child-C'.
+Failed to finalize context files: Error: Unable to resolve context-file owner member 'agent-C-D' for collaboration root 'root-team-exact'.
+Failed to finalize context files: Error: agentRunId must be a safe non-empty identity.
+Failed to finalize context files: Error: Team context-file owner has unsupported fields.
+Failed to finalize context files: Error: Team context-file owner has unsupported fields.
+Failed to finalize context files: Error: agentRunId must be a safe non-empty identity.
+Failed to finalize context files: Error: agentRunId must be a safe non-empty identity.
+Failed to finalize context files: Error: agentRunId must be a safe non-empty identity.
+ ✓ tests/integration/api/rest/context-files.integration.test.ts (12 tests) 396ms
+Starting directory traversal for: '/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/autobyteus-server-ts-watch-B3UyuT' with max_depth=null
+Directory traversal for '/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/autobyteus-server-ts-watch-B3UyuT' completed in 0.0010 seconds.
+FileSystemWatcher initialized for '/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/autobyteus-server-ts-watch-B3UyuT' with ignore strategies: SpecificFolderIgnoreStrategy, GitIgnoreStrategy
+Started filesystem watcher for workspace /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/autobyteus-server-ts-watch-B3UyuT
+Starting directory traversal for: '/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/autobyteus-server-ts-watch-IsSB7P' with max_depth=null
+Directory traversal for '/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/autobyteus-server-ts-watch-IsSB7P' completed in 0.0090 seconds.
+FileSystemWatcher initialized for '/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/autobyteus-server-ts-watch-IsSB7P' with ignore strategies: SpecificFolderIgnoreStrategy, GitIgnoreStrategy
+Started filesystem watcher for workspace /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/autobyteus-server-ts-watch-IsSB7P
+Watcher detected creation: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/autobyteus-server-ts-watch-IsSB7P/sentinel-1796558308415-c2v931eiodb.txt
+Watcher detected deletion: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/autobyteus-server-ts-watch-IsSB7P/sentinel-1796558308415-c2v931eiodb.txt
+Logically stopped filesystem watcher for workspace /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/autobyteus-server-ts-watch-IsSB7P
+Logically stopped filesystem watcher for workspace /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/autobyteus-server-ts-watch-B3UyuT
+Starting directory traversal for: '/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/autobyteus-server-ts-watch-0LJoSm' with max_depth=null
+Directory traversal for '/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/autobyteus-server-ts-watch-0LJoSm' completed in 0.0010 seconds.
+FileSystemWatcher initialized for '/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/autobyteus-server-ts-watch-0LJoSm' with ignore strategies: SpecificFolderIgnoreStrategy, GitIgnoreStrategy
+Started filesystem watcher for workspace /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/autobyteus-server-ts-watch-0LJoSm
+Starting directory traversal for: '/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/autobyteus-server-ts-watch-V7U63n' with max_depth=null
+Directory traversal for '/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/autobyteus-server-ts-watch-V7U63n' completed in 0.0010 seconds.
+FileSystemWatcher initialized for '/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/autobyteus-server-ts-watch-V7U63n' with ignore strategies: SpecificFolderIgnoreStrategy, GitIgnoreStrategy
+Started filesystem watcher for workspace /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/autobyteus-server-ts-watch-V7U63n
+Watcher detected creation: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/autobyteus-server-ts-watch-V7U63n/sentinel-1796558309598-t41iiy38xtq.txt
+Watcher detected deletion: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/autobyteus-server-ts-watch-V7U63n/sentinel-1796558309598-t41iiy38xtq.txt
+Logically stopped filesystem watcher for workspace /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/autobyteus-server-ts-watch-V7U63n
+Logically stopped filesystem watcher for workspace /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/autobyteus-server-ts-watch-0LJoSm
+Starting directory traversal for: '/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/autobyteus-server-ts-watch-4gkXq5' with max_depth=null
+Directory traversal for '/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/autobyteus-server-ts-watch-4gkXq5' completed in 0.0010 seconds.
+FileSystemWatcher initialized for '/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/autobyteus-server-ts-watch-4gkXq5' with ignore strategies: SpecificFolderIgnoreStrategy, GitIgnoreStrategy
+Started filesystem watcher for workspace /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/autobyteus-server-ts-watch-4gkXq5
+Watcher detected creation: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/autobyteus-server-ts-watch-4gkXq5/watch.txt
+Watcher detected modification: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/autobyteus-server-ts-watch-4gkXq5/watch.txt
+Watcher detected deletion: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/autobyteus-server-ts-watch-4gkXq5/watch.txt
+Logically stopped filesystem watcher for workspace /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/autobyteus-server-ts-watch-4gkXq5
+Starting directory traversal for: '/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/autobyteus-server-ts-watch-afDDrs' with max_depth=null
+Directory traversal for '/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/autobyteus-server-ts-watch-afDDrs' completed in 0.0010 seconds.
+FileSystemWatcher initialized for '/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/autobyteus-server-ts-watch-afDDrs' with ignore strategies: SpecificFolderIgnoreStrategy, GitIgnoreStrategy
+Started filesystem watcher for workspace /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/autobyteus-server-ts-watch-afDDrs
+Watcher detected creation: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/autobyteus-server-ts-watch-afDDrs/second-subscriber-still-live.txt
+Logically stopped filesystem watcher for workspace /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/autobyteus-server-ts-watch-afDDrs
+Starting directory traversal for: '/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/autobyteus-server-ts-watch-c0wHU3' with max_depth=null
+Directory traversal for '/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/autobyteus-server-ts-watch-c0wHU3' completed in 0.0000 seconds.
+FileSystemWatcher initialized for '/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/autobyteus-server-ts-watch-c0wHU3' with ignore strategies: SpecificFolderIgnoreStrategy, GitIgnoreStrategy
+Started filesystem watcher for workspace /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/autobyteus-server-ts-watch-c0wHU3
+Watcher detected creation: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/autobyteus-server-ts-watch-c0wHU3/source.txt
+Watcher detected move from /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/autobyteus-server-ts-watch-c0wHU3/source.txt to /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/autobyteus-server-ts-watch-c0wHU3/renamed.txt
+Starting directory traversal for: '/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/autobyteus-server-ts-watch-c0wHU3' with max_depth=null
+Directory traversal for '/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/autobyteus-server-ts-watch-c0wHU3' completed in 0.0020 seconds.
+Logically stopped filesystem watcher for workspace /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/autobyteus-server-ts-watch-c0wHU3
+Starting directory traversal for: '/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/autobyteus-server-ts-watch-e3Yes9' with max_depth=null
+Directory traversal for '/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/autobyteus-server-ts-watch-e3Yes9' completed in 0.0010 seconds.
+FileSystemWatcher initialized for '/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/autobyteus-server-ts-watch-e3Yes9' with ignore strategies: SpecificFolderIgnoreStrategy, GitIgnoreStrategy
+Started filesystem watcher for workspace /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/autobyteus-server-ts-watch-e3Yes9
+Watcher detected creation: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/autobyteus-server-ts-watch-e3Yes9/new_file.txt
+Logically stopped filesystem watcher for workspace /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/autobyteus-server-ts-watch-e3Yes9
+Starting directory traversal for: '/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/autobyteus-server-ts-watch-ZmKb0w' with max_depth=null
+Directory traversal for '/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/autobyteus-server-ts-watch-ZmKb0w' completed in 0.0010 seconds.
+FileSystemWatcher initialized for '/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/autobyteus-server-ts-watch-ZmKb0w' with ignore strategies: SpecificFolderIgnoreStrategy, GitIgnoreStrategy
+Started filesystem watcher for workspace /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/autobyteus-server-ts-watch-ZmKb0w
+Watcher detected creation: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/autobyteus-server-ts-watch-ZmKb0w/new_folder
+Starting directory traversal for: '/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/autobyteus-server-ts-watch-ZmKb0w' with max_depth=null
+Directory traversal for '/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/autobyteus-server-ts-watch-ZmKb0w' completed in 0.0010 seconds.
+Watcher detected deletion: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/autobyteus-server-ts-watch-ZmKb0w/new_folder
+Logically stopped filesystem watcher for workspace /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/autobyteus-server-ts-watch-ZmKb0w
+Starting directory traversal for: '/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/autobyteus-server-ts-watch-oJtp42' with max_depth=null
+Directory traversal for '/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/autobyteus-server-ts-watch-oJtp42' completed in 0.0000 seconds.
+FileSystemWatcher initialized for '/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/autobyteus-server-ts-watch-oJtp42' with ignore strategies: SpecificFolderIgnoreStrategy, GitIgnoreStrategy
+Started filesystem watcher for workspace /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/autobyteus-server-ts-watch-oJtp42
+Watcher detected creation: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/autobyteus-server-ts-watch-oJtp42/sentinel-1796558315248-vsqr4n5kpw.txt
+Watcher detected deletion: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/autobyteus-server-ts-watch-oJtp42/sentinel-1796558315248-vsqr4n5kpw.txt
+Logically stopped filesystem watcher for workspace /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/autobyteus-server-ts-watch-oJtp42
+Starting directory traversal for: '/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/autobyteus-server-ts-watch-Tu3Ty9' with max_depth=null
+Directory traversal for '/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/autobyteus-server-ts-watch-Tu3Ty9' completed in 0.0010 seconds.
+FileSystemWatcher initialized for '/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/autobyteus-server-ts-watch-Tu3Ty9' with ignore strategies: SpecificFolderIgnoreStrategy, GitIgnoreStrategy
+Started filesystem watcher for workspace /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/autobyteus-server-ts-watch-Tu3Ty9
+Watcher detected creation: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/autobyteus-server-ts-watch-Tu3Ty9/sentinel-1796558316361-gv213sfypj.txt
+Watcher detected deletion: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/autobyteus-server-ts-watch-Tu3Ty9/sentinel-1796558316361-gv213sfypj.txt
+Watcher detected creation: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/autobyteus-server-ts-watch-Tu3Ty9/sentinel-1796558317399-xxg7z3ukx9q.txt
+Watcher detected deletion: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/autobyteus-server-ts-watch-Tu3Ty9/sentinel-1796558317399-xxg7z3ukx9q.txt
+Logically stopped filesystem watcher for workspace /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/autobyteus-server-ts-watch-Tu3Ty9
+Starting directory traversal for: '/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/autobyteus-server-ts-watch-VPoJlD' with max_depth=null
+Directory traversal for '/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/autobyteus-server-ts-watch-VPoJlD' completed in 0.0010 seconds.
+FileSystemWatcher initialized for '/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/autobyteus-server-ts-watch-VPoJlD' with ignore strategies: SpecificFolderIgnoreStrategy, GitIgnoreStrategy
+Started filesystem watcher for workspace /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/autobyteus-server-ts-watch-VPoJlD
+Watcher detected creation: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/autobyteus-server-ts-watch-VPoJlD/project
+Watcher detected creation: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/autobyteus-server-ts-watch-VPoJlD/project/.gitignore
+Watcher detected creation: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/autobyteus-server-ts-watch-VPoJlD/sentinel-1796558319245-6bdpjcrgtuo.txt
+Watcher detected deletion: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/autobyteus-server-ts-watch-VPoJlD/sentinel-1796558319245-6bdpjcrgtuo.txt
+Watcher detected creation: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/autobyteus-server-ts-watch-VPoJlD/project/main.ts
+Logically stopped filesystem watcher for workspace /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/autobyteus-server-ts-watch-VPoJlD
+Starting directory traversal for: '/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/autobyteus-server-ts-watch-CDVmpT' with max_depth=null
+Directory traversal for '/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/autobyteus-server-ts-watch-CDVmpT' completed in 0.0010 seconds.
+FileSystemWatcher initialized for '/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/autobyteus-server-ts-watch-CDVmpT' with ignore strategies: SpecificFolderIgnoreStrategy, GitIgnoreStrategy
+Started filesystem watcher for workspace /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/autobyteus-server-ts-watch-CDVmpT
+Watcher detected creation: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/autobyteus-server-ts-watch-CDVmpT/.gitignore
+Watcher detected creation: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/autobyteus-server-ts-watch-CDVmpT/sentinel-1796558321077-elgxkow93ug.txt
+Watcher detected deletion: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/autobyteus-server-ts-watch-CDVmpT/sentinel-1796558321077-elgxkow93ug.txt
+Logically stopped filesystem watcher for workspace /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/autobyteus-server-ts-watch-CDVmpT
+Starting directory traversal for: '/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/autobyteus-server-ts-watch-eutHuO' with max_depth=null
+Directory traversal for '/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/autobyteus-server-ts-watch-eutHuO' completed in 0.0010 seconds.
+FileSystemWatcher initialized for '/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/autobyteus-server-ts-watch-eutHuO' with ignore strategies: SpecificFolderIgnoreStrategy, GitIgnoreStrategy
+Started filesystem watcher for workspace /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/autobyteus-server-ts-watch-eutHuO
+Watcher detected creation: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/autobyteus-server-ts-watch-eutHuO/another_folder
+Watcher detected creation: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/autobyteus-server-ts-watch-eutHuO/another_file.txt
+Logically stopped filesystem watcher for workspace /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/autobyteus-server-ts-watch-eutHuO
+Starting directory traversal for: '/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/autobyteus-server-ts-watch-O8CgNB' with max_depth=null
+Directory traversal for '/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/autobyteus-server-ts-watch-O8CgNB' completed in 0.0010 seconds.
+FileSystemWatcher initialized for '/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/autobyteus-server-ts-watch-O8CgNB' with ignore strategies: SpecificFolderIgnoreStrategy, GitIgnoreStrategy
+Started filesystem watcher for workspace /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/autobyteus-server-ts-watch-O8CgNB
+Watcher detected creation: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/autobyteus-server-ts-watch-O8CgNB/.gitignore
+Watcher detected creation: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/autobyteus-server-ts-watch-O8CgNB/main.js
+Watcher detected creation: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/autobyteus-server-ts-watch-O8CgNB/sentinel-1796558323523-mk5w7fq00re.txt
+Watcher detected deletion: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/autobyteus-server-ts-watch-O8CgNB/sentinel-1796558323523-mk5w7fq00re.txt
+Watcher detected deletion: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/autobyteus-server-ts-watch-O8CgNB/main.js
+Logically stopped filesystem watcher for workspace /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/autobyteus-server-ts-watch-O8CgNB
+Starting directory traversal for: '/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/autobyteus-server-ts-watch-DuFaVg' with max_depth=null
+Directory traversal for '/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/autobyteus-server-ts-watch-DuFaVg' completed in 0.0000 seconds.
+FileSystemWatcher initialized for '/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/autobyteus-server-ts-watch-DuFaVg' with ignore strategies: SpecificFolderIgnoreStrategy, GitIgnoreStrategy
+Started filesystem watcher for workspace /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/autobyteus-server-ts-watch-DuFaVg
+Watcher detected creation: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/autobyteus-server-ts-watch-DuFaVg/ghost_file.txt
+Starting directory traversal for: '/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/autobyteus-server-ts-watch-DuFaVg' with max_depth=null
+Directory traversal for '/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/autobyteus-server-ts-watch-DuFaVg' completed in 0.0010 seconds.
+Watcher detected deletion: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/autobyteus-server-ts-watch-DuFaVg/ghost_file.txt
+Logically stopped filesystem watcher for workspace /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/autobyteus-server-ts-watch-DuFaVg
+ ✓ tests/integration/file-explorer/file-system-watcher.integration.test.ts (14 tests) 17934ms
+     ✓ does not emit events for pre-existing root .gitignore excluded directories  1207ms
+     ✓ does not emit events for pre-existing nested .gitignore excluded directories  1164ms
+     ✓ emits add + modify + delete events  1578ms
+     ✓ returns one idle event stream without stopping other subscribers  560ms
+     ✓ emits move/rename event  1040ms
+     ✓ emits file creation event with node metadata  554ms
+     ✓ emits folder creation and deletion events  813ms
+     ✓ ignores default strategy paths like __pycache__  1112ms
+     ✓ ignores specific folders like .git and their contents  2133ms
+     ✓ respects nested .gitignore files  2107ms
+     ✓ respects root .gitignore files  1592ms
+     ✓ captures rapid changes without dropping events  346ms
+     ✓ treats moves into ignored directories as deletes from the visible tree  2643ms
+     ✓ emits delete events even if the in-memory node is missing  1082ms
+prisma:info Starting a sqlite pool with 21 connections.
+CachedMcpServerConfigProvider initialized with a full in-memory cache strategy.
+prisma:info Starting a sqlite pool with 21 connections.
+CachedMcpServerConfigProvider initialized with a full in-memory cache strategy.
+prisma:info Starting a sqlite pool with 21 connections.
+CachedMcpServerConfigProvider initialized with a full in-memory cache strategy.
+prisma:info Starting a sqlite pool with 21 connections.
+CachedMcpServerConfigProvider initialized with a full in-memory cache strategy.
+prisma:info Starting a sqlite pool with 21 connections.
+CachedMcpServerConfigProvider initialized with a full in-memory cache strategy.
+prisma:info Starting a sqlite pool with 21 connections.
+CachedMcpServerConfigProvider initialized with a full in-memory cache strategy.
+prisma:info Starting a sqlite pool with 21 connections.
+CachedMcpServerConfigProvider initialized with a full in-memory cache strategy.
+prisma:info Starting a sqlite pool with 21 connections.
+CachedMcpServerConfigProvider initialized with a full in-memory cache strategy.
+prisma:info Starting a sqlite pool with 21 connections.
+CachedMcpServerConfigProvider initialized with a full in-memory cache strategy.
+prisma:info Starting a sqlite pool with 21 connections.
+CachedMcpServerConfigProvider initialized with a full in-memory cache strategy.
+prisma:info Starting a sqlite pool with 21 connections.
+CachedMcpServerConfigProvider initialized with a full in-memory cache strategy.
+prisma:info Starting a sqlite pool with 21 connections.
+CachedMcpServerConfigProvider initialized with a full in-memory cache strategy.
+prisma:info Starting a sqlite pool with 21 connections.
+CachedMcpServerConfigProvider initialized with a full in-memory cache strategy.
+ ✓ tests/integration/mcp-server-management/mcp-secrets-in-vault.integration.test.ts (13 tests) 1957ms
+     ✓ stores a locked env value in the vault, holds only its reference in mcps.json, and delivers it at connect  721ms
+     ✓ moves plain secrets to the vault: backup first, references in the file and the cache, servers re-registered  355ms
+ ✓ tests/integration/application-backend/application-backend-rest-ws.integration.test.ts (2 tests) 250ms
+[AgentSegmentLifecycleRejected] {
+  runtimeKind: 'autobyteus',
+  runId: 'teacher-agent-run',
+  turnId: 'turn-1',
+  eventType: 'SEGMENT_START',
+  segmentId: null,
+  reason: 'PAYLOAD_INVALID'
+}
+[AgentSegmentLifecycleRejected] {
+  runtimeKind: 'autobyteus',
+  runId: 'teacher-agent-run',
+  turnId: 'turn-1',
+  eventType: 'SEGMENT_CONTENT',
+  segmentId: 'segment-late',
+  reason: 'SEGMENT_NOT_STARTED'
+}
+[AgentSegmentLifecycleRejected] {
+  runtimeKind: 'autobyteus',
+  runId: 'teacher-agent-run',
+  turnId: 'turn-1',
+  eventType: 'SEGMENT_START',
+  segmentId: 'segment-shared',
+  reason: 'SEGMENT_TYPE_CONFLICT'
+}
+[AgentSegmentLifecycleRejected] {
+  runtimeKind: 'autobyteus',
+  runId: 'teacher-agent-run',
+  turnId: 'turn-1',
+  eventType: 'SEGMENT_CONTENT',
+  segmentId: 'segment-terminal',
+  reason: 'SEGMENT_ENDED'
+}
+[AgentSegmentLifecycleRejected] {
+  runtimeKind: 'autobyteus',
+  runId: 'teacher-agent-run',
+  turnId: 'turn-1',
+  eventType: 'SEGMENT_CONTENT',
+  segmentId: 'segment-surplus',
+  reason: 'PAYLOAD_INVALID'
+}
+[AgentSegmentLifecycleRejected] {
+  runtimeKind: 'autobyteus',
+  runId: 'teacher-agent-run',
+  turnId: 'turn-1',
+  eventType: 'SEGMENT_CONTENT',
+  segmentId: 'segment-turn-1',
+  reason: 'TURN_ENDED'
+}
+ ✓ tests/integration/agent-team-execution/team-agent-segment-admission.integration.test.ts (11 tests) 16ms
+ ↓ tests/integration/runtime-execution/codex-app-server/thread/codex-thread.integration.test.ts (5 tests | 5 skipped)
+ ✓ tests/integration/agent-execution/agent-run-service.integration.test.ts (10 tests) 14ms
+Platform detection: Windows=false
+App root directory: /Users/normy/autobyteus_org/autobyteus-worktrees/tool-list-vanished-tools/autobyteus-server-ts
+App data directory: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/autobyteus-studio-ownership-h4Sr3C
+Platform detection: Windows=false
+App root directory: /Users/normy/autobyteus_org/autobyteus-worktrees/tool-list-vanished-tools/autobyteus-server-ts
+App data directory: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/autobyteus-studio-ownership-F7hHgo
+Platform detection: Windows=false
+App root directory: /Users/normy/autobyteus_org/autobyteus-worktrees/tool-list-vanished-tools/autobyteus-server-ts
+App data directory: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/autobyteus-studio-ownership-dzz1DD
+ ✓ tests/integration/run-history/application-owned-studio-run-model-config.integration.test.ts (3 tests) 93ms
+Platform detection: Windows=false
+App root directory: /Users/normy/autobyteus_org/autobyteus-worktrees/tool-list-vanished-tools/autobyteus-server-ts
+App data directory: /Users/normy/autobyteus_org/autobyteus-worktrees/tool-list-vanished-tools/autobyteus-server-ts/tests/.tmp/server-data
+ ✓ tests/integration/token-usage/providers/statistics-provider.integration.test.ts (9 tests) 13ms
+ ✓ tests/integration/agent-team-execution/team-run-follows-definition.integration.test.ts (3 tests) 214ms
+Platform detection: Windows=false
+App root directory: /Users/normy/autobyteus_org/autobyteus-worktrees/tool-list-vanished-tools/autobyteus-server-ts
+App data directory: /Users/normy/autobyteus_org/autobyteus-worktrees/tool-list-vanished-tools/autobyteus-server-ts/tests/.tmp/server-data
+ ✓ tests/integration/application-backend/brief-studio-agent-tool-mcp.integration.test.ts (1 test) 166ms
+ ✓ tests/integration/application-backend/application-agent-communication-ws.integration.test.ts (1 test) 85ms
+Platform detection: Windows=false
+App root directory: /Users/normy/autobyteus_org/autobyteus-worktrees/tool-list-vanished-tools/autobyteus-server-ts
+App data directory: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/team-communication-api-appdata-6CVbRV
+AgentRunManager initialized.
+ ✓ tests/integration/api/team-communication-api.integration.test.ts (3 tests) 887ms
+ ↓ tests/integration/runtime-execution/codex-app-server/thread/codex-raw-vs-backend-cadence.probe.test.ts (1 test | 1 skipped)
+Successfully registered tool definition: 'real_echo'
+Successfully registered tool definition: 'send_message_to'
+Successfully registered tool definition: 'publish_artifacts'
+Platform detection: Windows=false
+App root directory: /Users/normy/autobyteus_org/autobyteus-worktrees/tool-list-vanished-tools/autobyteus-server-ts
+App data directory: /Users/normy/autobyteus_org/autobyteus-worktrees/tool-list-vanished-tools/autobyteus-server-ts/tests/.tmp/server-data
+Node request refused MCP_GATEWAY_TOKEN_REQUIRED /mcp/gateway from 127.0.0.1
+Node request refused MCP_GATEWAY_TOKEN_REQUIRED /mcp/gateway from 127.0.0.1
+ ✓ tests/integration/mcp-gateway/mcp-gateway-routes.integration.test.ts (5 tests) 384ms
+     ✓ delegates calls through an actual configured stdio MCP server  346ms
+prisma:info Starting a sqlite pool with 21 connections.
+ ✓ tests/integration/application-configuration/application-catalog-transition-secrets.integration.test.ts (8 tests) 223ms
+prisma:info Starting a sqlite pool with 21 connections.
+ ✓ tests/integration/application-configuration/application-configuration-service.integration.test.ts (10 tests) 136ms
+Failed to upload context file: Error: draftRunId must be a safe non-empty identity.
+Failed to upload context file: Error: draftRunId must be a safe non-empty identity.
+Failed to upload context file: Error: draftRunId must be a safe non-empty identity.
+Failed to upload context file: Error: Standalone draft context-file owner has unsupported fields.
+Failed to upload context file: Error: teamDraftId must be a safe non-empty identity.
+Failed to upload context file: Error: Team draft context-file owner has unsupported fields.
+Failed to finalize context files: Error: draftRunId must be a safe non-empty identity.
+Failed to finalize context files: Error: Standalone draft context-file owner has unsupported fields.
+Failed to finalize context files: Error: teamDraftId must be a safe non-empty identity.
+ ✓ tests/integration/api/rest/draft-context-files-universal.integration.test.ts (15 tests) 601ms
+[receipt] SCN-001 {"detailed":[{"runtimeKind":"codex_app_server","runId":"run-late-tools","nativeEventName":"item/completed","reasonCode":"CODEX_SEGMENT_TURN_CONFLICT","itemType":"commandExecution","turnId":"scripted-thread-1-turn-1","activeTurnId":"scripted-thread-1-turn-4"},{"runtimeKind":"codex_app_server","runId":"run-late-tools","nativeEventName":"item/completed","reasonCode":"CODEX_SEGMENT_TURN_CONFLICT","itemType":"commandExecution","turnId":"scripted-thread-1-turn-2","activeTurnId":"scripted-thread-1-turn-4"},{"runtimeKind":"codex_app_server","runId":"run-late-tools","nativeEventName":"item/completed","reasonCode":"CODEX_SEGMENT_TURN_CONFLICT","itemType":"commandExecution","turnId":"scripted-thread-1-turn-3","activeTurnId":"scripted-thread-1-turn-4"}],"summaries":[{"runtimeKind":"codex_app_server","runId":"run-late-tools","turnId":"scripted-thread-1-turn-1","count":1}]}
+[receipt] SCN-002 {"detailed":[{"runtimeKind":"codex_app_server","runId":"run-whole-turn","nativeEventName":"item/started","reasonCode":"CODEX_SEGMENT_TURN_INACTIVE","itemType":"agentMessage","turnId":"codex-turn-not-adopted","activeTurnId":null},{"runtimeKind":"codex_app_server","runId":"run-whole-turn","nativeEventName":"item/agentMessage/delta","reasonCode":"CODEX_SEGMENT_TURN_INACTIVE","itemType":null,"turnId":null,"activeTurnId":null}],"summaries":[{"runtimeKind":"codex_app_server","runId":"run-whole-turn","turnId":"codex-turn-not-adopted","count":437},{"runtimeKind":"codex_app_server","runId":"run-whole-turn","turnId":null,"count":2},{"runtimeKind":"codex_app_server","runId":"run-whole-turn","turnId":"codex-turn-not-adopted","count":2}]}
+[receipt] AC-005 pending {"detailed":[{"runtimeKind":"codex_app_server","runId":"run-terminated-pending","nativeEventName":"item/agentMessage/delta","reasonCode":"CODEX_SEGMENT_TURN_INACTIVE","itemType":null,"turnId":"codex-turn-a","activeTurnId":null},{"runtimeKind":"codex_app_server","runId":"run-terminated-pending","nativeEventName":"item/completed","reasonCode":"CODEX_SEGMENT_TURN_INACTIVE","itemType":"commandExecution","turnId":"codex-turn-b","activeTurnId":null}],"summaries":[{"runtimeKind":"codex_app_server","runId":"run-terminated-pending","turnId":"codex-turn-a","count":4},{"runtimeKind":"codex_app_server","runId":"run-terminated-pending","turnId":"codex-turn-b","count":2}]}
+[receipt] AC-005 clean {"detailed":[],"summaries":[]}
+[receipt] client close {"detailed":[{"runtimeKind":"codex_app_server","runId":"run-client-closed","nativeEventName":"item/agentMessage/delta","reasonCode":"CODEX_SEGMENT_TURN_INACTIVE","itemType":null,"turnId":"codex-turn-z","activeTurnId":null}],"summaries":[{"runtimeKind":"codex_app_server","runId":"run-client-closed","turnId":"codex-turn-z","count":2}]}
+ ✓ tests/integration/agent-execution/codex-segment-turn-rejection-logging.integration.test.ts (4 tests) 911ms
+     ✓ SCN-001: late tool items of stopped turns get one CONFLICT line per turn while the new turn's output is delivered  534ms
+prisma:info Starting a sqlite pool with 21 connections.
+ ✓ tests/integration/application-backend/application-configuration-worker.integration.test.ts (4 tests) 775ms
+     ✓ AC-006/AC-007: a careless backend leaks the value through every outbound path and only the marker arrives  343ms
+Memory file missing: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/attachment-history-sAfawh/memory/agents/direct/raw_traces_manifest.json
+Memory file missing: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/attachment-history-sAfawh/memory/agents/direct/raw_traces_manifest.json
+Memory file missing: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/attachment-history-sAfawh/memory/agent_teams/team/lead/raw_traces_manifest.json
+Memory file missing: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/attachment-history-sAfawh/memory/agent_teams/team/lead/raw_traces_manifest.json
+Memory file missing: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/attachment-history-sAfawh/memory/agents/repeat/raw_traces_manifest.json
+Memory file missing: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/attachment-history-sAfawh/memory/agents/repeat/raw_traces_manifest.json
+Memory file missing: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/attachment-history-sAfawh/memory/agent_teams/task-team/task-lead/raw_traces_manifest.json
+Memory file missing: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/attachment-history-sAfawh/memory/agent_teams/task-team/task-lead/raw_traces_manifest.json
+Memory file missing: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/attachment-history-sAfawh/memory/agents/standalone/raw_traces_manifest.json
+Memory file missing: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/attachment-history-sAfawh/memory/agents/standalone/raw_traces_manifest.json
+Memory file missing: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/attachment-history-sAfawh/memory/agent_teams/standalone-team/standalone-lead/raw_traces_manifest.json
+Memory file missing: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/attachment-history-sAfawh/memory/agent_teams/standalone-team/standalone-lead/raw_traces_manifest.json
+Memory file missing: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/attachment-history-P8ogeh/memory/agents/direct/raw_traces_manifest.json
+Memory file missing: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/attachment-history-P8ogeh/memory/agents/direct/raw_traces_manifest.json
+Memory file missing: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/attachment-history-P8ogeh/memory/agent_teams/team/lead/raw_traces_manifest.json
+Memory file missing: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/attachment-history-P8ogeh/memory/agent_teams/team/lead/raw_traces_manifest.json
+Memory file missing: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/attachment-history-P8ogeh/memory/agents/repeat/raw_traces_manifest.json
+Memory file missing: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/attachment-history-P8ogeh/memory/agents/repeat/raw_traces_manifest.json
+Memory file missing: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/attachment-history-P8ogeh/memory/agent_teams/task-team/task-lead/raw_traces_manifest.json
+Memory file missing: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/attachment-history-P8ogeh/memory/agent_teams/task-team/task-lead/raw_traces_manifest.json
+Memory file missing: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/attachment-history-P8ogeh/memory/agents/standalone/raw_traces_manifest.json
+Memory file missing: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/attachment-history-P8ogeh/memory/agents/standalone/raw_traces_manifest.json
+Memory file missing: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/attachment-history-P8ogeh/memory/agent_teams/standalone-team/standalone-lead/raw_traces_manifest.json
+Memory file missing: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/attachment-history-P8ogeh/memory/agent_teams/standalone-team/standalone-lead/raw_traces_manifest.json
+Memory file missing: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/attachment-history-oUasyY/memory/agents/direct/raw_traces_manifest.json
+Memory file missing: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/attachment-history-oUasyY/memory/agents/direct/raw_traces_manifest.json
+Memory file missing: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/attachment-history-oUasyY/memory/agent_teams/team/lead/raw_traces_manifest.json
+Memory file missing: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/attachment-history-oUasyY/memory/agent_teams/team/lead/raw_traces_manifest.json
+Memory file missing: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/attachment-history-oUasyY/memory/agents/repeat/raw_traces_manifest.json
+Memory file missing: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/attachment-history-oUasyY/memory/agents/repeat/raw_traces_manifest.json
+Memory file missing: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/attachment-history-oUasyY/memory/agent_teams/task-team/task-lead/raw_traces_manifest.json
+Memory file missing: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/attachment-history-oUasyY/memory/agent_teams/task-team/task-lead/raw_traces_manifest.json
+Memory file missing: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/attachment-history-oUasyY/memory/agents/standalone/raw_traces_manifest.json
+Memory file missing: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/attachment-history-oUasyY/memory/agents/standalone/raw_traces_manifest.json
+Memory file missing: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/attachment-history-oUasyY/memory/agent_teams/standalone-team/standalone-lead/raw_traces_manifest.json
+Memory file missing: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/attachment-history-oUasyY/memory/agent_teams/standalone-team/standalone-lead/raw_traces_manifest.json
+Memory file missing: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/attachment-history-kl1nnU/memory/agents/isolated/raw_traces_manifest.json
+Memory file missing: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/attachment-history-0dc864/memory/agents/isolated/raw_traces_manifest.json
+Memory file missing: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/attachment-history-XZyDWo/memory/agents/isolated/raw_traces_manifest.json
+Memory file missing: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/attachment-history-J6Rwqj/memory/agents/isolated/raw_traces_manifest.json
+Memory file missing: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/attachment-history-Ak41hp/memory/agents/isolated/raw_traces_manifest.json
+Memory file missing: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/attachment-history-zbDtlM/memory/agents/isolated/raw_traces_manifest.json
+Memory file missing: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/attachment-history-J5GddZ/memory/agents/isolated/raw_traces_manifest.json
+Memory file missing: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/attachment-history-yzwvqN/memory/agents/isolated/raw_traces_manifest.json
+Memory file missing: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/attachment-history-2VC59k/memory/agents/isolated/raw_traces_manifest.json
+Memory file missing: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/attachment-history-sFJXij/memory/agents/isolated/raw_traces_manifest.json
+Memory file missing: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/attachment-history-WsWp86/memory/agents/isolated/raw_traces_manifest.json
+Memory file missing: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/attachment-history-YfxLwx/memory/agents/isolated/raw_traces_manifest.json
+ ✓ tests/integration/agent-memory/user-attachment-history.integration.test.ts (15 tests) 2749ms
+     ✓ codex_app_server preserves both partitions for exact org members, delegated runs and standalone owners  515ms
+     ✓ claude_agent_sdk preserves both partitions for exact org members, delegated runs and standalone owners  512ms
+Platform detection: Windows=false
+App root directory: /Users/normy/autobyteus_org/autobyteus-worktrees/tool-list-vanished-tools/autobyteus-server-ts
+App data directory: /Users/normy/autobyteus_org/autobyteus-worktrees/tool-list-vanished-tools/autobyteus-server-ts/tests/.tmp/server-data
+ ✓ tests/integration/collaboration-definition-admission/org-owned-team-local-agent.test.ts (17 tests) 229ms
+ ✓ tests/integration/application-orchestration/application-run-single-stop.integration.test.ts (7 tests) 701ms
+ ✓ tests/integration/agent-org-execution/org-container-stored.integration.test.ts (9 tests) 879ms
+AgentRunManager initialized.
+AgentRunManager initialized.
+[AgentRunMemoryRecorder] skipping run 'run-codex' because AgentRunConfig.memoryDir is missing.
+AgentRunManager initialized.
+[AgentRunMemoryRecorder] skipping run 'run-claude' because AgentRunConfig.memoryDir is missing.
+AgentRunManager initialized.
+AgentRunManager initialized.
+[AgentRunMemoryRecorder] skipping run 'restored-codex_app_server' because AgentRunConfig.memoryDir is missing.
+AgentRunManager initialized.
+[AgentRunMemoryRecorder] skipping run 'restored-claude_agent_sdk' because AgentRunConfig.memoryDir is missing.
+AgentRunManager initialized.
+[AgentRunMemoryRecorder] skipping run 'run-restore-claude-platform' because AgentRunConfig.memoryDir is missing.
+AgentRunManager initialized.
+AgentRunManager initialized.
+[AgentRunMemoryRecorder] skipping run 'run-terminate-ok' because AgentRunConfig.memoryDir is missing.
+AgentRunManager initialized.
+[AgentRunMemoryRecorder] skipping run 'run-terminate-no' because AgentRunConfig.memoryDir is missing.
+AgentRunManager initialized.
+Failed to terminate agent run 'run-terminate-error': Error: boom
+AgentRunManager initialized.
+ ✓ tests/integration/agent-execution/agent-run-manager.integration.test.ts (12 tests) 15ms
+ ✓ tests/integration/credential-proxy/integration-catalog.integration.test.ts (13 tests) 226ms
+Platform detection: Windows=false
+App root directory: /Users/normy/autobyteus_org/autobyteus-worktrees/tool-list-vanished-tools/autobyteus-server-ts
+App data directory: /Users/normy/autobyteus_org/autobyteus-worktrees/tool-list-vanished-tools/autobyteus-server-ts/tests/.tmp/server-data
+Initialized server settings service with 40 predefined settings
+ ✓ tests/integration/agent-definition/md-centric-provider.integration.test.ts (7 tests) 97ms
+Platform detection: Windows=false
+App root directory: /Users/normy/autobyteus_org/autobyteus-worktrees/tool-list-vanished-tools/autobyteus-server-ts
+App data directory: /Users/normy/autobyteus_org/autobyteus-worktrees/tool-list-vanished-tools/autobyteus-server-ts/tests/.tmp/server-data
+AgentRunManager initialized.
+ ✓ tests/integration/agent-team-execution/team-agent-tools-mcp-lifecycle.integration.test.ts (1 test) 142ms
+ ↓ tests/integration/runtime-management/claude/client/claude-sdk-client.integration.test.ts (5 tests | 5 skipped)
+Platform detection: Windows=false
+App root directory: /Users/normy/autobyteus_org/autobyteus-worktrees/tool-list-vanished-tools/autobyteus-server-ts
+App data directory: /Users/normy/autobyteus_org/autobyteus-worktrees/tool-list-vanished-tools/autobyteus-server-ts/tests/.tmp/server-data
+ ✓ tests/integration/credential-proxy/credential-proxy-host.integration.test.ts (17 tests) 295ms
+ ✓ tests/integration/application-backend/application-backend-custom-websocket.integration.test.ts (3 tests) 329ms
+Platform detection: Windows=false
+App root directory: /Users/normy/autobyteus_org/autobyteus-worktrees/tool-list-vanished-tools/autobyteus-server-ts
+App data directory: /Users/normy/autobyteus_org/autobyteus-worktrees/tool-list-vanished-tools/autobyteus-server-ts/tests/.tmp/server-data
+Agent Definition created successfully with ID: fresh-agent-fresh-1796558362966-14e0a1
+AgentRunManager initialized.
+Tool 'run_bash' defined in agent definition 'Fresh Agent fresh_1796558362966_14e0a1' not found in registry. Skipping.
+Tool 'read_file' defined in agent definition 'Fresh Agent fresh_1796558362966_14e0a1' not found in registry. Skipping.
+Tool 'edit_file' defined in agent definition 'Fresh Agent fresh_1796558362966_14e0a1' not found in registry. Skipping.
+Tool 'write_file' defined in agent definition 'Fresh Agent fresh_1796558362966_14e0a1' not found in registry. Skipping.
+Tool 'search_memory' defined in agent definition 'Fresh Agent fresh_1796558362966_14e0a1' not found in registry. Skipping.
+Successfully registered tool definition: 'send_message_to'
+Successfully registered tool definition: 'delegate_task'
+AgentEventStream for 'fresh-agent-fresh-1796558362966-14e0a1-run': Notifier not available. No events will be streamed.
+Memory file missing: /Users/normy/autobyteus_org/autobyteus-worktrees/tool-list-vanished-tools/autobyteus-server-ts/tests/.tmp/server-data/memory/agents/fresh-agent-fresh-1796558362966-14e0a1-run/raw_traces_manifest.json
+Agent Definition created successfully with ID: blank-instructions-agent-blank-1796558363042-f21dc5
+AgentRunManager initialized.
+Tool 'run_bash' defined in agent definition 'Blank Instructions Agent blank_1796558363042_f21dc5' not found in registry. Skipping.
+Tool 'read_file' defined in agent definition 'Blank Instructions Agent blank_1796558363042_f21dc5' not found in registry. Skipping.
+Tool 'edit_file' defined in agent definition 'Blank Instructions Agent blank_1796558363042_f21dc5' not found in registry. Skipping.
+Tool 'write_file' defined in agent definition 'Blank Instructions Agent blank_1796558363042_f21dc5' not found in registry. Skipping.
+Tool 'search_memory' defined in agent definition 'Blank Instructions Agent blank_1796558363042_f21dc5' not found in registry. Skipping.
+AgentEventStream for 'blank-instructions-agent-blank-1796558363042-f21dc5-run': Notifier not available. No events will be streamed.
+Memory file missing: /Users/normy/autobyteus_org/autobyteus-worktrees/tool-list-vanished-tools/autobyteus-server-ts/tests/.tmp/server-data/memory/agents/blank-instructions-agent-blank-1796558363042-f21dc5-run/raw_traces_manifest.json
+ ✓ tests/integration/agent-execution/agent-run-prompt-fallback.integration.test.ts (2 tests) 127ms
+Failed to upload context file: ContextFileDiskFullError: The node has no free disk space for this file.
+Failed to upload context file: UnsupportedContextFileTypeError: Unsupported file type: application/octet-stream
+Failed to upload context file: Error: owner is required.
+Failed to upload context file: SyntaxError: Unexpected token 'o', "not json" is not valid JSON
+Failed to upload context file: Error: Unsupported draft owner kind 'agent_final'.
+Failed to upload context file: Error [ERR_STREAM_PREMATURE_CLOSE]: Premature close
+ ✓ tests/integration/api/rest/context-file-size-limits.integration.test.ts (13 tests) 1682ms
+     ✓ a client that disconnects mid-upload leaves no file (AC-007, AC-008; P3)  1016ms
+Platform detection: Windows=false
+App root directory: /Users/normy/autobyteus_org/autobyteus-worktrees/tool-list-vanished-tools/autobyteus-server-ts
+App data directory: /Users/normy/autobyteus_org/autobyteus-worktrees/tool-list-vanished-tools/autobyteus-server-ts/tests/.tmp/server-data
+ ✓ tests/integration/credential-proxy/provider-relay.integration.test.ts (5 tests) 144ms
+ ✓ tests/integration/application-backend/brief-studio-team-config.integration.test.ts (4 tests) 9ms
+ ↓ tests/integration/runtime-management/codex/client/codex-native-multi-agent-disabled.integration.test.ts (4 tests | 4 skipped)
+Successfully registered tool definition: 'read_file'
+Successfully registered tool definition: 'write_file'
+Successfully registered tool definition: 'edit_file'
+Successfully registered tool definition: 'run_bash'
+Successfully registered tool definition: 'search_web'
+Successfully registered tool definition: 'download_media'
+Successfully registered tool definition: 'read_url'
+Successfully registered tool definition: 'search_memory'
+Using temp workspace (ID: temp_ws_backend_integration) for agent.
+Platform detection: Windows=false
+App root directory: /Users/normy/autobyteus_org/autobyteus-worktrees/tool-list-vanished-tools/autobyteus-server-ts
+App data directory: /Users/normy/autobyteus_org/autobyteus-worktrees/tool-list-vanished-tools/autobyteus-server-ts/tests/.tmp/server-data
+AgentRuntimeState initialized for agent_id 'autobyteus_backend_agent_11111111111111111111111111111111'. Initial status: uninitialized. Workspace linked. AgentEventInbox pending initialization. Output data via notifier.
+Agent 'autobyteus_backend_agent_11111111111111111111111111111111': LLM instance 'DummyLLM' and 5 tools prepared and stored in state.
+AgentContext composed for agent_id 'autobyteus_backend_agent_11111111111111111111111111111111'. Config and State linked.
+Instantiating AgentRuntime for agent_id: 'autobyteus_backend_agent_11111111111111111111111111111111' with config: 'AutoByteusBackendAgent'.
+AgentWorker initialized for agent_id 'autobyteus_backend_agent_11111111111111111111111111111111'.
+Registered AgentContext for agent_id 'autobyteus_backend_agent_11111111111111111111111111111111'. Total registered contexts: 1
+AgentRuntime initialized for agent_id 'autobyteus_backend_agent_11111111111111111111111111111111'. Context registered.
+Agent facade initialized for agent_id 'autobyteus_backend_agent_11111111111111111111111111111111'.
+Agent 'autobyteus_backend_agent_11111111111111111111111111111111' created and stored successfully.
+Agent 'autobyteus_backend_agent_11111111111111111111111111111111' requesting runtime to start.
+AgentRuntime for 'autobyteus_backend_agent_11111111111111111111111111111111': Starting worker.
+AgentWorker 'autobyteus_backend_agent_11111111111111111111111111111111': Starting...
+AgentWorker 'autobyteus_backend_agent_11111111111111111111111111111111' asyncRun(): Starting.
+Agent 'autobyteus_backend_agent_11111111111111111111111111111111': Runtime init completed (event store initialized).
+Agent 'autobyteus_backend_agent_11111111111111111111111111111111': Runtime init completed (status deriver initialized).
+Agent 'autobyteus_backend_agent_11111111111111111111111111111111': Runtime init completed (AgentEventInbox initialized).
+Agent 'autobyteus_backend_agent_11111111111111111111111111111111': Runtime init completed (AgentEventScheduler initialized).
+Waiting for agent 'autobyteus_backend_agent_11111111111111111111111111111111' to become idle (timeout: 30s)...
+AgentEventStream (ID: b6433bff-4375-468f-aabe-e527b163db3a) initialized for agent_id 'autobyteus_backend_agent_11111111111111111111111111111111'. Subscribed to notifier.
+Agent 'autobyteus_backend_agent_11111111111111111111111111111111': Starting direct runtime bootstrap lifecycle.
+AgentExternalEventNotifier (NotifierID: e6213a52-0f1d-4779-ad53-71759f475658, AgentID: autobyteus_backend_agent_11111111111111111111111111111111) emitted agent_status. Kwarg keys for emit: agent_id,payload
+Agent 'autobyteus_backend_agent_11111111111111111111111111111111': Bootstrapper starting direct lifecycle execution.
+Agent 'autobyteus_backend_agent_11111111111111111111111111111111': Running bootstrap step 0 (McpServerPrewarmingStep).
+Agent 'autobyteus_backend_agent_11111111111111111111111111111111': Executing McpServerPrewarmingStep.
+Agent 'autobyteus_backend_agent_11111111111111111111111111111111': Running bootstrap step 1 (SystemPromptProcessingStep).
+Agent 'autobyteus_backend_agent_11111111111111111111111111111111': Executing SystemPromptProcessingStep.
+Agent 'autobyteus_backend_agent_11111111111111111111111111111111': No configured skills. Skipping skill catalog.
+Agent 'autobyteus_backend_agent_11111111111111111111111111111111': Final processed system prompt configured and captured. Trace ID: rt_1796558367411_c959eaf3-6d72-411b-b411-2b8c2614e5f9. Final length: 3541.
+Agent 'autobyteus_backend_agent_11111111111111111111111111111111': Running bootstrap step 2 (WorkingContextSnapshotRestoreStep).
+AgentExternalEventNotifier (NotifierID: e6213a52-0f1d-4779-ad53-71759f475658, AgentID: autobyteus_backend_agent_11111111111111111111111111111111) emitted agent_status. Kwarg keys for emit: agent_id,payload
+AgentWorker 'autobyteus_backend_agent_11111111111111111111111111111111' initialized successfully. Entering main event scheduler loop.
+Agent 'autobyteus_backend_agent_11111111111111111111111111111111' has become idle.
+AgentEventStream (ID: b6433bff-4375-468f-aabe-e527b163db3a) for 'autobyteus_backend_agent_11111111111111111111111111111111': close() called. Unsubscribing all listeners and signaling.
+AgentEventStream (ID: 5971da7f-b722-469a-8c99-488e722e8f89) initialized for agent_id 'autobyteus_backend_agent_11111111111111111111111111111111'. Subscribed to notifier.
+AgentExternalEventNotifier (NotifierID: e6213a52-0f1d-4779-ad53-71759f475658, AgentID: autobyteus_backend_agent_11111111111111111111111111111111) emitted agent_turn_started. Kwarg keys for emit: agent_id,payload
+AgentExternalEventNotifier (NotifierID: e6213a52-0f1d-4779-ad53-71759f475658, AgentID: autobyteus_backend_agent_11111111111111111111111111111111) emitted agent_status. Kwarg keys for emit: agent_id,payload
+AgentExternalEventNotifier (NotifierID: e6213a52-0f1d-4779-ad53-71759f475658, AgentID: autobyteus_backend_agent_11111111111111111111111111111111) emitted agent_status. Kwarg keys for emit: agent_id,payload
+AgentExternalEventNotifier (NotifierID: e6213a52-0f1d-4779-ad53-71759f475658, AgentID: autobyteus_backend_agent_11111111111111111111111111111111) emitted agent_status. Kwarg keys for emit: agent_id,payload
+AgentExternalEventNotifier (NotifierID: e6213a52-0f1d-4779-ad53-71759f475658, AgentID: autobyteus_backend_agent_11111111111111111111111111111111) emitted agent_data_assistant_complete_response. Kwarg keys for emit: agent_id,payload
+AgentExternalEventNotifier (NotifierID: e6213a52-0f1d-4779-ad53-71759f475658, AgentID: autobyteus_backend_agent_11111111111111111111111111111111) emitted agent_turn_completed. Kwarg keys for emit: agent_id,payload
+AgentExternalEventNotifier (NotifierID: e6213a52-0f1d-4779-ad53-71759f475658, AgentID: autobyteus_backend_agent_11111111111111111111111111111111) emitted agent_status. Kwarg keys for emit: agent_id,payload
+AgentExternalEventNotifier (NotifierID: e6213a52-0f1d-4779-ad53-71759f475658, AgentID: autobyteus_backend_agent_11111111111111111111111111111111) emitted agent_status. Kwarg keys for emit: agent_id,payload
+Removing agent 'autobyteus_backend_agent_11111111111111111111111111111111'. Attempting graceful shutdown.
+Agent 'autobyteus_backend_agent_11111111111111111111111111111111' requesting runtime to stop (timeout: 10s).
+AgentExternalEventNotifier (NotifierID: e6213a52-0f1d-4779-ad53-71759f475658, AgentID: autobyteus_backend_agent_11111111111111111111111111111111) emitted agent_status. Kwarg keys for emit: agent_id,payload
+AgentWorker 'autobyteus_backend_agent_11111111111111111111111111111111': Stop requested.
+AgentExternalEventNotifier (NotifierID: e6213a52-0f1d-4779-ad53-71759f475658, AgentID: autobyteus_backend_agent_11111111111111111111111111111111) emitted agent_status. Kwarg keys for emit: agent_id,payload
+AgentExternalEventNotifier (NotifierID: e6213a52-0f1d-4779-ad53-71759f475658, AgentID: autobyteus_backend_agent_11111111111111111111111111111111) emitted agent_status. Kwarg keys for emit: agent_id,payload
+AgentWorker 'autobyteus_backend_agent_11111111111111111111111111111111' asyncRun() loop has finished.
+AgentWorker 'autobyteus_backend_agent_11111111111111111111111111111111': Running shutdown sequence on worker loop.
+AgentWorker 'autobyteus_backend_agent_11111111111111111111111111111111': Shutdown resource cleanup completed successfully.
+AgentWorker 'autobyteus_backend_agent_11111111111111111111111111111111': Shutdown sequence completed.
+Unregistered AgentContext for agent_id 'autobyteus_backend_agent_11111111111111111111111111111111'.
+AgentRuntime for 'autobyteus_backend_agent_11111111111111111111111111111111': Context unregistered.
+AgentRuntime for 'autobyteus_backend_agent_11111111111111111111111111111111' stop() method completed.
+AgentEventStream (ID: 5971da7f-b722-469a-8c99-488e722e8f89) for 'autobyteus_backend_agent_11111111111111111111111111111111': close() called. Unsubscribing all listeners and signaling.
+AgentEventStream (ID: 5971da7f-b722-469a-8c99-488e722e8f89) for 'autobyteus_backend_agent_11111111111111111111111111111111': close() called. Unsubscribing all listeners and signaling.
+Successfully registered tool definition: 'read_file'
+Successfully registered tool definition: 'write_file'
+Successfully registered tool definition: 'edit_file'
+Successfully registered tool definition: 'run_bash'
+Successfully registered tool definition: 'search_web'
+Successfully registered tool definition: 'download_media'
+Successfully registered tool definition: 'read_url'
+Successfully registered tool definition: 'search_memory'
+Using temp workspace (ID: temp_ws_backend_integration) for agent.
+AgentRuntimeState initialized for agent_id 'preferred_autobyteus_run_4242'. Initial status: uninitialized. Workspace linked. AgentEventInbox pending initialization. Output data via notifier.
+Agent 'preferred_autobyteus_run_4242': LLM instance 'DummyLLM' and 5 tools prepared and stored in state.
+AgentContext composed for agent_id 'preferred_autobyteus_run_4242'. Config and State linked.
+Instantiating AgentRuntime for agent_id: 'preferred_autobyteus_run_4242' with config: 'AutoByteusBackendAgent'.
+AgentWorker initialized for agent_id 'preferred_autobyteus_run_4242'.
+Registered AgentContext for agent_id 'preferred_autobyteus_run_4242'. Total registered contexts: 1
+AgentRuntime initialized for agent_id 'preferred_autobyteus_run_4242'. Context registered.
+Agent facade initialized for agent_id 'preferred_autobyteus_run_4242'.
+Agent 'preferred_autobyteus_run_4242' created and stored successfully.
+Agent 'preferred_autobyteus_run_4242' requesting runtime to start.
+AgentRuntime for 'preferred_autobyteus_run_4242': Starting worker.
+AgentWorker 'preferred_autobyteus_run_4242': Starting...
+AgentWorker 'preferred_autobyteus_run_4242' asyncRun(): Starting.
+Agent 'preferred_autobyteus_run_4242': Runtime init completed (event store initialized).
+Agent 'preferred_autobyteus_run_4242': Runtime init completed (status deriver initialized).
+Agent 'preferred_autobyteus_run_4242': Runtime init completed (AgentEventInbox initialized).
+Agent 'preferred_autobyteus_run_4242': Runtime init completed (AgentEventScheduler initialized).
+Waiting for agent 'preferred_autobyteus_run_4242' to become idle (timeout: 30s)...
+AgentEventStream (ID: 864b12e5-13c2-402c-8a81-511038daba25) initialized for agent_id 'preferred_autobyteus_run_4242'. Subscribed to notifier.
+Agent 'preferred_autobyteus_run_4242': Starting direct runtime bootstrap lifecycle.
+AgentExternalEventNotifier (NotifierID: 06f6ec53-db5a-44da-8064-2f458a2a563b, AgentID: preferred_autobyteus_run_4242) emitted agent_status. Kwarg keys for emit: agent_id,payload
+Agent 'preferred_autobyteus_run_4242': Bootstrapper starting direct lifecycle execution.
+Agent 'preferred_autobyteus_run_4242': Running bootstrap step 0 (McpServerPrewarmingStep).
+Agent 'preferred_autobyteus_run_4242': Executing McpServerPrewarmingStep.
+Agent 'preferred_autobyteus_run_4242': Running bootstrap step 1 (SystemPromptProcessingStep).
+Agent 'preferred_autobyteus_run_4242': Executing SystemPromptProcessingStep.
+Agent 'preferred_autobyteus_run_4242': No configured skills. Skipping skill catalog.
+Agent 'preferred_autobyteus_run_4242': Final processed system prompt configured and captured. Trace ID: rt_1796558367495_b9fa0607-37a6-4537-944c-20015f5ea988. Final length: 3541.
+Agent 'preferred_autobyteus_run_4242': Running bootstrap step 2 (WorkingContextSnapshotRestoreStep).
+AgentExternalEventNotifier (NotifierID: 06f6ec53-db5a-44da-8064-2f458a2a563b, AgentID: preferred_autobyteus_run_4242) emitted agent_status. Kwarg keys for emit: agent_id,payload
+AgentWorker 'preferred_autobyteus_run_4242' initialized successfully. Entering main event scheduler loop.
+Agent 'preferred_autobyteus_run_4242' has become idle.
+AgentEventStream (ID: 864b12e5-13c2-402c-8a81-511038daba25) for 'preferred_autobyteus_run_4242': close() called. Unsubscribing all listeners and signaling.
+AgentEventStream (ID: 595e4ebf-1bab-4685-ade6-8f37ff9fb0a2) initialized for agent_id 'preferred_autobyteus_run_4242'. Subscribed to notifier.
+AgentExternalEventNotifier (NotifierID: 06f6ec53-db5a-44da-8064-2f458a2a563b, AgentID: preferred_autobyteus_run_4242) emitted agent_turn_started. Kwarg keys for emit: agent_id,payload
+AgentExternalEventNotifier (NotifierID: 06f6ec53-db5a-44da-8064-2f458a2a563b, AgentID: preferred_autobyteus_run_4242) emitted agent_status. Kwarg keys for emit: agent_id,payload
+AgentExternalEventNotifier (NotifierID: 06f6ec53-db5a-44da-8064-2f458a2a563b, AgentID: preferred_autobyteus_run_4242) emitted agent_status. Kwarg keys for emit: agent_id,payload
+AgentExternalEventNotifier (NotifierID: 06f6ec53-db5a-44da-8064-2f458a2a563b, AgentID: preferred_autobyteus_run_4242) emitted agent_status. Kwarg keys for emit: agent_id,payload
+AgentExternalEventNotifier (NotifierID: 06f6ec53-db5a-44da-8064-2f458a2a563b, AgentID: preferred_autobyteus_run_4242) emitted agent_data_assistant_complete_response. Kwarg keys for emit: agent_id,payload
+AgentExternalEventNotifier (NotifierID: 06f6ec53-db5a-44da-8064-2f458a2a563b, AgentID: preferred_autobyteus_run_4242) emitted agent_turn_completed. Kwarg keys for emit: agent_id,payload
+AgentExternalEventNotifier (NotifierID: 06f6ec53-db5a-44da-8064-2f458a2a563b, AgentID: preferred_autobyteus_run_4242) emitted agent_status. Kwarg keys for emit: agent_id,payload
+AgentExternalEventNotifier (NotifierID: 06f6ec53-db5a-44da-8064-2f458a2a563b, AgentID: preferred_autobyteus_run_4242) emitted agent_status. Kwarg keys for emit: agent_id,payload
+AgentEventStream (ID: 595e4ebf-1bab-4685-ade6-8f37ff9fb0a2) for 'preferred_autobyteus_run_4242': close() called. Unsubscribing all listeners and signaling.
+Removing agent 'preferred_autobyteus_run_4242'. Attempting graceful shutdown.
+Agent 'preferred_autobyteus_run_4242' requesting runtime to stop (timeout: 10s).
+AgentExternalEventNotifier (NotifierID: 06f6ec53-db5a-44da-8064-2f458a2a563b, AgentID: preferred_autobyteus_run_4242) emitted agent_status. Kwarg keys for emit: agent_id,payload
+AgentWorker 'preferred_autobyteus_run_4242': Stop requested.
+AgentExternalEventNotifier (NotifierID: 06f6ec53-db5a-44da-8064-2f458a2a563b, AgentID: preferred_autobyteus_run_4242) emitted agent_status. Kwarg keys for emit: agent_id,payload
+AgentExternalEventNotifier (NotifierID: 06f6ec53-db5a-44da-8064-2f458a2a563b, AgentID: preferred_autobyteus_run_4242) emitted agent_status. Kwarg keys for emit: agent_id,payload
+AgentWorker 'preferred_autobyteus_run_4242' asyncRun() loop has finished.
+AgentWorker 'preferred_autobyteus_run_4242': Running shutdown sequence on worker loop.
+AgentWorker 'preferred_autobyteus_run_4242': Shutdown resource cleanup completed successfully.
+AgentWorker 'preferred_autobyteus_run_4242': Shutdown sequence completed.
+Unregistered AgentContext for agent_id 'preferred_autobyteus_run_4242'.
+AgentRuntime for 'preferred_autobyteus_run_4242': Context unregistered.
+AgentRuntime for 'preferred_autobyteus_run_4242' stop() method completed.
+Successfully registered tool definition: 'read_file'
+Successfully registered tool definition: 'write_file'
+Successfully registered tool definition: 'edit_file'
+Successfully registered tool definition: 'run_bash'
+Successfully registered tool definition: 'search_web'
+Successfully registered tool definition: 'download_media'
+Successfully registered tool definition: 'read_url'
+Successfully registered tool definition: 'search_memory'
+Using temp workspace (ID: temp_ws_backend_integration) for agent.
+AgentRuntimeState initialized for agent_id 'autobyteus_backend_agent_22222222222222222222222222222222'. Initial status: uninitialized. Workspace linked. AgentEventInbox pending initialization. Output data via notifier.
+Agent 'autobyteus_backend_agent_22222222222222222222222222222222': LLM instance 'DummyLLM' and 5 tools prepared and stored in state.
+AgentContext composed for agent_id 'autobyteus_backend_agent_22222222222222222222222222222222'. Config and State linked.
+Instantiating AgentRuntime for agent_id: 'autobyteus_backend_agent_22222222222222222222222222222222' with config: 'AutoByteusBackendAgent'.
+AgentWorker initialized for agent_id 'autobyteus_backend_agent_22222222222222222222222222222222'.
+Registered AgentContext for agent_id 'autobyteus_backend_agent_22222222222222222222222222222222'. Total registered contexts: 1
+AgentRuntime initialized for agent_id 'autobyteus_backend_agent_22222222222222222222222222222222'. Context registered.
+Agent facade initialized for agent_id 'autobyteus_backend_agent_22222222222222222222222222222222'.
+Agent 'autobyteus_backend_agent_22222222222222222222222222222222' created and stored successfully.
+Agent 'autobyteus_backend_agent_22222222222222222222222222222222' requesting runtime to start.
+AgentRuntime for 'autobyteus_backend_agent_22222222222222222222222222222222': Starting worker.
+AgentWorker 'autobyteus_backend_agent_22222222222222222222222222222222': Starting...
+AgentWorker 'autobyteus_backend_agent_22222222222222222222222222222222' asyncRun(): Starting.
+Agent 'autobyteus_backend_agent_22222222222222222222222222222222': Runtime init completed (event store initialized).
+Agent 'autobyteus_backend_agent_22222222222222222222222222222222': Runtime init completed (status deriver initialized).
+Agent 'autobyteus_backend_agent_22222222222222222222222222222222': Runtime init completed (AgentEventInbox initialized).
+Agent 'autobyteus_backend_agent_22222222222222222222222222222222': Runtime init completed (AgentEventScheduler initialized).
+Waiting for agent 'autobyteus_backend_agent_22222222222222222222222222222222' to become idle (timeout: 30s)...
+AgentEventStream (ID: 702eee0e-637e-4eec-941d-3bd4c5ae01b4) initialized for agent_id 'autobyteus_backend_agent_22222222222222222222222222222222'. Subscribed to notifier.
+Agent 'autobyteus_backend_agent_22222222222222222222222222222222': Starting direct runtime bootstrap lifecycle.
+AgentExternalEventNotifier (NotifierID: 8b1c4665-31e9-42cf-a781-f9b4eb83b95c, AgentID: autobyteus_backend_agent_22222222222222222222222222222222) emitted agent_status. Kwarg keys for emit: agent_id,payload
+Agent 'autobyteus_backend_agent_22222222222222222222222222222222': Bootstrapper starting direct lifecycle execution.
+Agent 'autobyteus_backend_agent_22222222222222222222222222222222': Running bootstrap step 0 (McpServerPrewarmingStep).
+Agent 'autobyteus_backend_agent_22222222222222222222222222222222': Executing McpServerPrewarmingStep.
+Agent 'autobyteus_backend_agent_22222222222222222222222222222222': Running bootstrap step 1 (SystemPromptProcessingStep).
+Agent 'autobyteus_backend_agent_22222222222222222222222222222222': Executing SystemPromptProcessingStep.
+Agent 'autobyteus_backend_agent_22222222222222222222222222222222': No configured skills. Skipping skill catalog.
+Agent 'autobyteus_backend_agent_22222222222222222222222222222222': Final processed system prompt configured and captured. Trace ID: rt_1796558367562_2cf4070d-cc0a-43c8-a3ce-c25a853f3c47. Final length: 3541.
+Agent 'autobyteus_backend_agent_22222222222222222222222222222222': Running bootstrap step 2 (WorkingContextSnapshotRestoreStep).
+AgentExternalEventNotifier (NotifierID: 8b1c4665-31e9-42cf-a781-f9b4eb83b95c, AgentID: autobyteus_backend_agent_22222222222222222222222222222222) emitted agent_status. Kwarg keys for emit: agent_id,payload
+AgentWorker 'autobyteus_backend_agent_22222222222222222222222222222222' initialized successfully. Entering main event scheduler loop.
+Agent 'autobyteus_backend_agent_22222222222222222222222222222222' has become idle.
+AgentEventStream (ID: 702eee0e-637e-4eec-941d-3bd4c5ae01b4) for 'autobyteus_backend_agent_22222222222222222222222222222222': close() called. Unsubscribing all listeners and signaling.
+AgentEventStream (ID: 43f4b4fe-8606-4d90-91dc-5dc88c51fd6e) initialized for agent_id 'autobyteus_backend_agent_22222222222222222222222222222222'. Subscribed to notifier.
+AgentExternalEventNotifier (NotifierID: 8b1c4665-31e9-42cf-a781-f9b4eb83b95c, AgentID: autobyteus_backend_agent_22222222222222222222222222222222) emitted agent_turn_started. Kwarg keys for emit: agent_id,payload
+AgentExternalEventNotifier (NotifierID: 8b1c4665-31e9-42cf-a781-f9b4eb83b95c, AgentID: autobyteus_backend_agent_22222222222222222222222222222222) emitted agent_status. Kwarg keys for emit: agent_id,payload
+AgentExternalEventNotifier (NotifierID: 8b1c4665-31e9-42cf-a781-f9b4eb83b95c, AgentID: autobyteus_backend_agent_22222222222222222222222222222222) emitted agent_status. Kwarg keys for emit: agent_id,payload
+AgentExternalEventNotifier (NotifierID: 8b1c4665-31e9-42cf-a781-f9b4eb83b95c, AgentID: autobyteus_backend_agent_22222222222222222222222222222222) emitted agent_status. Kwarg keys for emit: agent_id,payload
+AgentExternalEventNotifier (NotifierID: 8b1c4665-31e9-42cf-a781-f9b4eb83b95c, AgentID: autobyteus_backend_agent_22222222222222222222222222222222) emitted agent_data_assistant_complete_response. Kwarg keys for emit: agent_id,payload
+AgentExternalEventNotifier (NotifierID: 8b1c4665-31e9-42cf-a781-f9b4eb83b95c, AgentID: autobyteus_backend_agent_22222222222222222222222222222222) emitted agent_turn_completed. Kwarg keys for emit: agent_id,payload
+AgentExternalEventNotifier (NotifierID: 8b1c4665-31e9-42cf-a781-f9b4eb83b95c, AgentID: autobyteus_backend_agent_22222222222222222222222222222222) emitted agent_status. Kwarg keys for emit: agent_id,payload
+AgentExternalEventNotifier (NotifierID: 8b1c4665-31e9-42cf-a781-f9b4eb83b95c, AgentID: autobyteus_backend_agent_22222222222222222222222222222222) emitted agent_status. Kwarg keys for emit: agent_id,payload
+Removing agent 'autobyteus_backend_agent_22222222222222222222222222222222'. Attempting graceful shutdown.
+Agent 'autobyteus_backend_agent_22222222222222222222222222222222' requesting runtime to stop (timeout: 10s).
+AgentExternalEventNotifier (NotifierID: 8b1c4665-31e9-42cf-a781-f9b4eb83b95c, AgentID: autobyteus_backend_agent_22222222222222222222222222222222) emitted agent_status. Kwarg keys for emit: agent_id,payload
+AgentWorker 'autobyteus_backend_agent_22222222222222222222222222222222': Stop requested.
+AgentExternalEventNotifier (NotifierID: 8b1c4665-31e9-42cf-a781-f9b4eb83b95c, AgentID: autobyteus_backend_agent_22222222222222222222222222222222) emitted agent_status. Kwarg keys for emit: agent_id,payload
+AgentExternalEventNotifier (NotifierID: 8b1c4665-31e9-42cf-a781-f9b4eb83b95c, AgentID: autobyteus_backend_agent_22222222222222222222222222222222) emitted agent_status. Kwarg keys for emit: agent_id,payload
+AgentWorker 'autobyteus_backend_agent_22222222222222222222222222222222' asyncRun() loop has finished.
+AgentWorker 'autobyteus_backend_agent_22222222222222222222222222222222': Running shutdown sequence on worker loop.
+AgentWorker 'autobyteus_backend_agent_22222222222222222222222222222222': Shutdown resource cleanup completed successfully.
+AgentWorker 'autobyteus_backend_agent_22222222222222222222222222222222': Shutdown sequence completed.
+Unregistered AgentContext for agent_id 'autobyteus_backend_agent_22222222222222222222222222222222'.
+AgentRuntime for 'autobyteus_backend_agent_22222222222222222222222222222222': Context unregistered.
+AgentRuntime for 'autobyteus_backend_agent_22222222222222222222222222222222' stop() method completed.
+AgentEventStream (ID: 43f4b4fe-8606-4d90-91dc-5dc88c51fd6e) for 'autobyteus_backend_agent_22222222222222222222222222222222': close() called. Unsubscribing all listeners and signaling.
+AgentEventStream (ID: 43f4b4fe-8606-4d90-91dc-5dc88c51fd6e) for 'autobyteus_backend_agent_22222222222222222222222222222222': close() called. Unsubscribing all listeners and signaling.
+Using temp workspace (ID: temp_ws_backend_integration) for agent.
+AgentRuntimeState initialized for agent_id 'autobyteus_backend_agent_22222222222222222222222222222222'. Initial status: uninitialized. Workspace linked. AgentEventInbox pending initialization. Output data via notifier.
+Agent 'autobyteus_backend_agent_22222222222222222222222222222222': LLM instance 'DummyLLM' and 5 tools prepared and stored in state.
+AgentContext composed for agent_id 'autobyteus_backend_agent_22222222222222222222222222222222'. Config and State linked.
+Instantiating AgentRuntime for agent_id: 'autobyteus_backend_agent_22222222222222222222222222222222' with config: 'AutoByteusBackendAgent'.
+AgentWorker initialized for agent_id 'autobyteus_backend_agent_22222222222222222222222222222222'.
+Registered AgentContext for agent_id 'autobyteus_backend_agent_22222222222222222222222222222222'. Total registered contexts: 1
+AgentRuntime initialized for agent_id 'autobyteus_backend_agent_22222222222222222222222222222222'. Context registered.
+Agent facade initialized for agent_id 'autobyteus_backend_agent_22222222222222222222222222222222'.
+Agent 'autobyteus_backend_agent_22222222222222222222222222222222' restored and stored successfully.
+Agent 'autobyteus_backend_agent_22222222222222222222222222222222' requesting runtime to start.
+AgentRuntime for 'autobyteus_backend_agent_22222222222222222222222222222222': Starting worker.
+AgentWorker 'autobyteus_backend_agent_22222222222222222222222222222222': Starting...
+AgentWorker 'autobyteus_backend_agent_22222222222222222222222222222222' asyncRun(): Starting.
+Agent 'autobyteus_backend_agent_22222222222222222222222222222222': Runtime init completed (event store initialized).
+Agent 'autobyteus_backend_agent_22222222222222222222222222222222': Runtime init completed (status deriver initialized).
+Agent 'autobyteus_backend_agent_22222222222222222222222222222222': Runtime init completed (AgentEventInbox initialized).
+Agent 'autobyteus_backend_agent_22222222222222222222222222222222': Runtime init completed (AgentEventScheduler initialized).
+Waiting for agent 'autobyteus_backend_agent_22222222222222222222222222222222' to become idle (timeout: 30s)...
+AgentEventStream (ID: 8b78df3c-d63d-4a5a-9d57-880ef24f716a) initialized for agent_id 'autobyteus_backend_agent_22222222222222222222222222222222'. Subscribed to notifier.
+Agent 'autobyteus_backend_agent_22222222222222222222222222222222': Starting direct runtime bootstrap lifecycle.
+AgentExternalEventNotifier (NotifierID: 21ef03a6-1d19-4584-a274-01df5f5f92fb, AgentID: autobyteus_backend_agent_22222222222222222222222222222222) emitted agent_status. Kwarg keys for emit: agent_id,payload
+Agent 'autobyteus_backend_agent_22222222222222222222222222222222': Bootstrapper starting direct lifecycle execution.
+Agent 'autobyteus_backend_agent_22222222222222222222222222222222': Running bootstrap step 0 (McpServerPrewarmingStep).
+Agent 'autobyteus_backend_agent_22222222222222222222222222222222': Executing McpServerPrewarmingStep.
+Agent 'autobyteus_backend_agent_22222222222222222222222222222222': Running bootstrap step 1 (SystemPromptProcessingStep).
+Agent 'autobyteus_backend_agent_22222222222222222222222222222222': Executing SystemPromptProcessingStep.
+Agent 'autobyteus_backend_agent_22222222222222222222222222222222': No configured skills. Skipping skill catalog.
+Agent 'autobyteus_backend_agent_22222222222222222222222222222222': Final processed system prompt configured and captured. Trace ID: rt_1796558367562_2cf4070d-cc0a-43c8-a3ce-c25a853f3c47. Final length: 3541.
+Agent 'autobyteus_backend_agent_22222222222222222222222222222222': Running bootstrap step 2 (WorkingContextSnapshotRestoreStep).
+AgentExternalEventNotifier (NotifierID: 21ef03a6-1d19-4584-a274-01df5f5f92fb, AgentID: autobyteus_backend_agent_22222222222222222222222222222222) emitted agent_status. Kwarg keys for emit: agent_id,payload
+AgentWorker 'autobyteus_backend_agent_22222222222222222222222222222222' initialized successfully. Entering main event scheduler loop.
+Agent 'autobyteus_backend_agent_22222222222222222222222222222222' has become idle.
+AgentEventStream (ID: 8b78df3c-d63d-4a5a-9d57-880ef24f716a) for 'autobyteus_backend_agent_22222222222222222222222222222222': close() called. Unsubscribing all listeners and signaling.
+AgentEventStream (ID: e58bba67-bfa6-4269-9d4e-4cf128f18ca0) initialized for agent_id 'autobyteus_backend_agent_22222222222222222222222222222222'. Subscribed to notifier.
+AgentExternalEventNotifier (NotifierID: 21ef03a6-1d19-4584-a274-01df5f5f92fb, AgentID: autobyteus_backend_agent_22222222222222222222222222222222) emitted agent_turn_started. Kwarg keys for emit: agent_id,payload
+AgentExternalEventNotifier (NotifierID: 21ef03a6-1d19-4584-a274-01df5f5f92fb, AgentID: autobyteus_backend_agent_22222222222222222222222222222222) emitted agent_status. Kwarg keys for emit: agent_id,payload
+AgentExternalEventNotifier (NotifierID: 21ef03a6-1d19-4584-a274-01df5f5f92fb, AgentID: autobyteus_backend_agent_22222222222222222222222222222222) emitted agent_status. Kwarg keys for emit: agent_id,payload
+AgentExternalEventNotifier (NotifierID: 21ef03a6-1d19-4584-a274-01df5f5f92fb, AgentID: autobyteus_backend_agent_22222222222222222222222222222222) emitted agent_status. Kwarg keys for emit: agent_id,payload
+AgentExternalEventNotifier (NotifierID: 21ef03a6-1d19-4584-a274-01df5f5f92fb, AgentID: autobyteus_backend_agent_22222222222222222222222222222222) emitted agent_data_assistant_complete_response. Kwarg keys for emit: agent_id,payload
+AgentExternalEventNotifier (NotifierID: 21ef03a6-1d19-4584-a274-01df5f5f92fb, AgentID: autobyteus_backend_agent_22222222222222222222222222222222) emitted agent_turn_completed. Kwarg keys for emit: agent_id,payload
+AgentExternalEventNotifier (NotifierID: 21ef03a6-1d19-4584-a274-01df5f5f92fb, AgentID: autobyteus_backend_agent_22222222222222222222222222222222) emitted agent_status. Kwarg keys for emit: agent_id,payload
+AgentExternalEventNotifier (NotifierID: 21ef03a6-1d19-4584-a274-01df5f5f92fb, AgentID: autobyteus_backend_agent_22222222222222222222222222222222) emitted agent_status. Kwarg keys for emit: agent_id,payload
+AgentEventStream (ID: e58bba67-bfa6-4269-9d4e-4cf128f18ca0) for 'autobyteus_backend_agent_22222222222222222222222222222222': close() called. Unsubscribing all listeners and signaling.
+Removing agent 'autobyteus_backend_agent_22222222222222222222222222222222'. Attempting graceful shutdown.
+Agent 'autobyteus_backend_agent_22222222222222222222222222222222' requesting runtime to stop (timeout: 10s).
+AgentExternalEventNotifier (NotifierID: 21ef03a6-1d19-4584-a274-01df5f5f92fb, AgentID: autobyteus_backend_agent_22222222222222222222222222222222) emitted agent_status. Kwarg keys for emit: agent_id,payload
+AgentWorker 'autobyteus_backend_agent_22222222222222222222222222222222': Stop requested.
+AgentExternalEventNotifier (NotifierID: 21ef03a6-1d19-4584-a274-01df5f5f92fb, AgentID: autobyteus_backend_agent_22222222222222222222222222222222) emitted agent_status. Kwarg keys for emit: agent_id,payload
+AgentExternalEventNotifier (NotifierID: 21ef03a6-1d19-4584-a274-01df5f5f92fb, AgentID: autobyteus_backend_agent_22222222222222222222222222222222) emitted agent_status. Kwarg keys for emit: agent_id,payload
+AgentWorker 'autobyteus_backend_agent_22222222222222222222222222222222' asyncRun() loop has finished.
+AgentWorker 'autobyteus_backend_agent_22222222222222222222222222222222': Running shutdown sequence on worker loop.
+AgentWorker 'autobyteus_backend_agent_22222222222222222222222222222222': Shutdown resource cleanup completed successfully.
+AgentWorker 'autobyteus_backend_agent_22222222222222222222222222222222': Shutdown sequence completed.
+Unregistered AgentContext for agent_id 'autobyteus_backend_agent_22222222222222222222222222222222'.
+AgentRuntime for 'autobyteus_backend_agent_22222222222222222222222222222222': Context unregistered.
+AgentRuntime for 'autobyteus_backend_agent_22222222222222222222222222222222' stop() method completed.
+Successfully registered tool definition: 'read_file'
+Successfully registered tool definition: 'write_file'
+Successfully registered tool definition: 'edit_file'
+Successfully registered tool definition: 'run_bash'
+Successfully registered tool definition: 'search_web'
+Successfully registered tool definition: 'download_media'
+Successfully registered tool definition: 'read_url'
+Successfully registered tool definition: 'search_memory'
+ ✓ tests/integration/agent-execution/autobyteus-agent-run-backend-factory.integration.test.ts (4 tests) 306ms
+ ✓ tests/integration/background-task-notices/background-task-notice-service.integration.test.ts (7 tests) 1150ms
+ ✓ tests/integration/agent-team-execution/configured-scope-readiness.test.ts (5 tests) 297ms
+Failed to upload context file: Error: Unable to resolve Org context-file owner 'org/retained-direct'.
+Failed to upload context file: Error: Org context-file owner has unsupported fields.
+Failed to upload context file: Error: Org context-file owner has unsupported fields.
+Failed to upload context file: Error: agentRunId must be a safe non-empty identity.
+Failed to upload context file: Error: agentRunId must be a safe non-empty identity.
+Failed to upload context file: Error: orgRunId must be a safe non-empty identity.
+Failed to upload context file: Error: Unable to resolve Org context-file owner 'org/unknown'.
+Failed to upload context file: Error: Unable to resolve Org context-file owner 'wrong-root/configured-direct'.
+Failed to finalize context files: Error: Org draft and final context-file owners must identify the same execution.
+Failed to finalize context files: Error: Org draft and final context-file owners must identify the same execution.
+Failed to finalize context files: Error: Org draft and final context-file owners must identify the same execution.
+Failed to finalize context files: Error: controlled move failure
+ ✓ tests/integration/api/rest/agent-org-context-files.integration.test.ts (4 tests) 356ms
+Platform detection: Windows=false
+App root directory: /Users/normy/autobyteus_org/autobyteus-worktrees/tool-list-vanished-tools/autobyteus-server-ts
+App data directory: /Users/normy/autobyteus_org/autobyteus-worktrees/tool-list-vanished-tools/autobyteus-server-ts/tests/.tmp/server-data
+ ✓ tests/integration/agent-tools/mcp/application-agent-tools-mcp-routes.integration.test.ts (1 test) 71ms
+ ↓ tests/integration/runtime-execution/codex-app-server/thread/codex-thread-manager.integration.test.ts (3 tests | 3 skipped)
+[node-desktop] stream ended mode=control viewer=trusted_network durationMs=15 toViewer=12 fromViewer=30 reason=viewer-closed
+[node-desktop] stream ended mode=view viewer=trusted_network durationMs=66 toViewer=12 fromViewer=24 reason=viewer-closed
+[node-desktop] stream ended mode=view viewer=trusted_network durationMs=640 toViewer=50331660 fromViewer=0 reason=viewer-closed
+ ✓ tests/integration/node-desktop/node-desktop-stream.integration.test.ts (6 tests) 821ms
+     ✓ keeps at most 8 MiB buffered for a viewer that stops reading, and resumes when it reads again  641ms
+ ✓ tests/integration/agent-team-execution/team-run-service.integration.test.ts (5 tests) 13ms
+ ↓ tests/integration/runtime-execution/codex-app-server/thread/codex-long-turn-cadence.probe.test.ts (1 test | 1 skipped)
+Platform detection: Windows=false
+App root directory: /Users/normy/autobyteus_org/autobyteus-worktrees/tool-list-vanished-tools/autobyteus-server-ts
+App data directory: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/retired-ptm-startup-vpzjfe/app-data
+Initialized server settings service with 40 predefined settings
+Platform detection: Windows=false
+App root directory: /Users/normy/autobyteus_org/autobyteus-worktrees/tool-list-vanished-tools/autobyteus-server-ts
+App data directory: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/retired-ptm-startup-B2G2G5/app-data
+Agent package root path does not exist or is not a directory: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/retired-ptm-startup-B2G2G5/agent-repository
+Platform detection: Windows=false
+App root directory: /Users/normy/autobyteus_org/autobyteus-worktrees/tool-list-vanished-tools/autobyteus-server-ts
+App data directory: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/retired-ptm-startup-tvjot1/app-data
+ ✓ tests/app-data-migrations/remove-built-in-project-task-manager/remove-built-in-project-task-manager-startup.integration.test.ts (3 tests) 95ms
+Created terminal session session-1 using backend FakePtySession for target /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/autobyteus-terminal-cJbKl7
+Terminal WebSocket connected: session-1
+Terminal websocket attached for cwd /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/autobyteus-terminal-cJbKl7
+Closed PTY session session-1
+Terminal WebSocket disconnected: session-1
+Created terminal session server-home-default using backend FakePtySession for target /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/tmp.lOHuT9uY0b
+Terminal WebSocket connected: server-home-default
+Terminal websocket attached for cwd /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/tmp.lOHuT9uY0b
+Closed PTY session server-home-default
+Terminal WebSocket disconnected: server-home-default
+Terminal connection rejected: Error: ENOENT: no such file or directory, stat '/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/autobyteus-terminal-ZE3RTl/missing'
+Terminal WebSocket disconnected: invalid-cwd
+Terminal WebSocket disconnected: early-close
+Created terminal session partial-session using backend FakePtySession for target /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/autobyteus-terminal-sYnMVL
+Closed PTY session partial-session
+Failed to create terminal session partial-session using backend FakePtySession: setup failed after creating partial-session
+ ✓ tests/integration/terminal/terminal-websocket.integration.test.ts (5 tests) 206ms
+ ✓ tests/integration/agent-collaboration/team-member-reopen-failure.integration.test.ts (2 tests) 127ms
+ ✓ tests/integration/application-backend/standalone-application-server.integration.test.ts (2 tests) 108ms
+ ✓ tests/integration/run-history/memory-layout-and-projection.integration.test.ts (6 tests) 292ms
+Platform detection: Windows=false
+App root directory: /Users/normy/autobyteus_org/autobyteus-worktrees/tool-list-vanished-tools/autobyteus-server-ts
+App data directory: /Users/normy/autobyteus_org/autobyteus-worktrees/tool-list-vanished-tools/autobyteus-server-ts/tests/.tmp/server-data
+ ✓ tests/integration/agent-definition/org-owned-cached-graphql.integration.test.ts (4 tests) 368ms
+ ✓ tests/integration/run-history/application-run-visibility.integration.test.ts (4 tests) 66ms
+AgentRunManager initialized.
+Platform detection: Windows=false
+App root directory: /Users/normy/autobyteus_org/autobyteus-worktrees/tool-list-vanished-tools/autobyteus-server-ts
+App data directory: /Users/normy/autobyteus_org/autobyteus-worktrees/tool-list-vanished-tools/autobyteus-server-ts/tests/.tmp/server-data
+Tool 'run_bash' defined in agent definition 'RealMemoryLayoutAgent' not found in registry. Skipping.
+Tool 'read_file' defined in agent definition 'RealMemoryLayoutAgent' not found in registry. Skipping.
+Tool 'edit_file' defined in agent definition 'RealMemoryLayoutAgent' not found in registry. Skipping.
+Tool 'write_file' defined in agent definition 'RealMemoryLayoutAgent' not found in registry. Skipping.
+Tool 'search_memory' defined in agent definition 'RealMemoryLayoutAgent' not found in registry. Skipping.
+Successfully registered tool definition: 'send_message_to'
+Successfully registered tool definition: 'delegate_task'
+AgentRuntimeState initialized for agent_id 'real_memory_layout_agent_00000000000000000000000000000001'. Initial status: uninitialized. Workspace linked. AgentEventInbox pending initialization. Output data via notifier.
+Agent 'real_memory_layout_agent_00000000000000000000000000000001': LLM instance 'DummyLLM' and 2 tools prepared and stored in state.
+AgentContext composed for agent_id 'real_memory_layout_agent_00000000000000000000000000000001'. Config and State linked.
+Instantiating AgentRuntime for agent_id: 'real_memory_layout_agent_00000000000000000000000000000001' with config: 'RealMemoryLayoutAgent'.
+AgentWorker initialized for agent_id 'real_memory_layout_agent_00000000000000000000000000000001'.
+Registered AgentContext for agent_id 'real_memory_layout_agent_00000000000000000000000000000001'. Total registered contexts: 1
+AgentRuntime initialized for agent_id 'real_memory_layout_agent_00000000000000000000000000000001'. Context registered.
+Agent facade initialized for agent_id 'real_memory_layout_agent_00000000000000000000000000000001'.
+Agent 'real_memory_layout_agent_00000000000000000000000000000001' created and stored successfully.
+Agent 'real_memory_layout_agent_00000000000000000000000000000001' requesting runtime to start.
+AgentRuntime for 'real_memory_layout_agent_00000000000000000000000000000001': Starting worker.
+AgentWorker 'real_memory_layout_agent_00000000000000000000000000000001': Starting...
+AgentWorker 'real_memory_layout_agent_00000000000000000000000000000001' asyncRun(): Starting.
+Agent 'real_memory_layout_agent_00000000000000000000000000000001': Runtime init completed (event store initialized).
+Agent 'real_memory_layout_agent_00000000000000000000000000000001': Runtime init completed (status deriver initialized).
+Agent 'real_memory_layout_agent_00000000000000000000000000000001': Runtime init completed (AgentEventInbox initialized).
+Agent 'real_memory_layout_agent_00000000000000000000000000000001': Runtime init completed (AgentEventScheduler initialized).
+Waiting for agent 'real_memory_layout_agent_00000000000000000000000000000001' to become idle (timeout: 30s)...
+AgentEventStream (ID: 8842eaeb-cb16-464d-bbe5-b91d87d21f81) initialized for agent_id 'real_memory_layout_agent_00000000000000000000000000000001'. Subscribed to notifier.
+Agent 'real_memory_layout_agent_00000000000000000000000000000001': Starting direct runtime bootstrap lifecycle.
+AgentExternalEventNotifier (NotifierID: f37d99db-9ad7-46ef-ae0a-50a96b4cebf9, AgentID: real_memory_layout_agent_00000000000000000000000000000001) emitted agent_status. Kwarg keys for emit: agent_id,payload
+Agent 'real_memory_layout_agent_00000000000000000000000000000001': Bootstrapper starting direct lifecycle execution.
+Agent 'real_memory_layout_agent_00000000000000000000000000000001': Running bootstrap step 0 (McpServerPrewarmingStep).
+Agent 'real_memory_layout_agent_00000000000000000000000000000001': Executing McpServerPrewarmingStep.
+Agent 'real_memory_layout_agent_00000000000000000000000000000001': Running bootstrap step 1 (SystemPromptProcessingStep).
+Agent 'real_memory_layout_agent_00000000000000000000000000000001': Executing SystemPromptProcessingStep.
+Agent 'real_memory_layout_agent_00000000000000000000000000000001': No configured skills. Skipping skill catalog.
+Agent 'real_memory_layout_agent_00000000000000000000000000000001': Final processed system prompt configured and captured. Trace ID: rt_1796558384399_508430e7-6223-4d87-a98d-07ce46543e25. Final length: 5221.
+Agent 'real_memory_layout_agent_00000000000000000000000000000001': Running bootstrap step 2 (WorkingContextSnapshotRestoreStep).
+AgentExternalEventNotifier (NotifierID: f37d99db-9ad7-46ef-ae0a-50a96b4cebf9, AgentID: real_memory_layout_agent_00000000000000000000000000000001) emitted agent_status. Kwarg keys for emit: agent_id,payload
+AgentWorker 'real_memory_layout_agent_00000000000000000000000000000001' initialized successfully. Entering main event scheduler loop.
+Agent 'real_memory_layout_agent_00000000000000000000000000000001' has become idle.
+AgentEventStream (ID: 8842eaeb-cb16-464d-bbe5-b91d87d21f81) for 'real_memory_layout_agent_00000000000000000000000000000001': close() called. Unsubscribing all listeners and signaling.
+AgentEventStream (ID: d95f91f7-1459-4f25-b58d-61b332df95ce) initialized for agent_id 'real_memory_layout_agent_00000000000000000000000000000001'. Subscribed to notifier.
+Memory file missing: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/autobyteus-server-memory-layout-c66s1M/agents/real_memory_layout_agent_00000000000000000000000000000001/raw_traces_manifest.json
+AgentExternalEventNotifier (NotifierID: f37d99db-9ad7-46ef-ae0a-50a96b4cebf9, AgentID: real_memory_layout_agent_00000000000000000000000000000001) emitted agent_turn_started. Kwarg keys for emit: agent_id,payload
+AgentExternalEventNotifier (NotifierID: f37d99db-9ad7-46ef-ae0a-50a96b4cebf9, AgentID: real_memory_layout_agent_00000000000000000000000000000001) emitted agent_status. Kwarg keys for emit: agent_id,payload
+AgentExternalEventNotifier (NotifierID: f37d99db-9ad7-46ef-ae0a-50a96b4cebf9, AgentID: real_memory_layout_agent_00000000000000000000000000000001) emitted agent_status. Kwarg keys for emit: agent_id,payload
+AgentExternalEventNotifier (NotifierID: f37d99db-9ad7-46ef-ae0a-50a96b4cebf9, AgentID: real_memory_layout_agent_00000000000000000000000000000001) emitted agent_status. Kwarg keys for emit: agent_id,payload
+AgentExternalEventNotifier (NotifierID: f37d99db-9ad7-46ef-ae0a-50a96b4cebf9, AgentID: real_memory_layout_agent_00000000000000000000000000000001) emitted agent_data_assistant_complete_response. Kwarg keys for emit: agent_id,payload
+AgentExternalEventNotifier (NotifierID: f37d99db-9ad7-46ef-ae0a-50a96b4cebf9, AgentID: real_memory_layout_agent_00000000000000000000000000000001) emitted agent_turn_completed. Kwarg keys for emit: agent_id,payload
+AgentExternalEventNotifier (NotifierID: f37d99db-9ad7-46ef-ae0a-50a96b4cebf9, AgentID: real_memory_layout_agent_00000000000000000000000000000001) emitted agent_status. Kwarg keys for emit: agent_id,payload
+AgentExternalEventNotifier (NotifierID: f37d99db-9ad7-46ef-ae0a-50a96b4cebf9, AgentID: real_memory_layout_agent_00000000000000000000000000000001) emitted agent_status. Kwarg keys for emit: agent_id,payload
+Removing agent 'real_memory_layout_agent_00000000000000000000000000000001'. Attempting graceful shutdown.
+Agent 'real_memory_layout_agent_00000000000000000000000000000001' requesting runtime to stop (timeout: 10s).
+AgentExternalEventNotifier (NotifierID: f37d99db-9ad7-46ef-ae0a-50a96b4cebf9, AgentID: real_memory_layout_agent_00000000000000000000000000000001) emitted agent_status. Kwarg keys for emit: agent_id,payload
+AgentWorker 'real_memory_layout_agent_00000000000000000000000000000001': Stop requested.
+AgentExternalEventNotifier (NotifierID: f37d99db-9ad7-46ef-ae0a-50a96b4cebf9, AgentID: real_memory_layout_agent_00000000000000000000000000000001) emitted agent_status. Kwarg keys for emit: agent_id,payload
+AgentExternalEventNotifier (NotifierID: f37d99db-9ad7-46ef-ae0a-50a96b4cebf9, AgentID: real_memory_layout_agent_00000000000000000000000000000001) emitted agent_status. Kwarg keys for emit: agent_id,payload
+AgentWorker 'real_memory_layout_agent_00000000000000000000000000000001' asyncRun() loop has finished.
+AgentWorker 'real_memory_layout_agent_00000000000000000000000000000001': Running shutdown sequence on worker loop.
+AgentWorker 'real_memory_layout_agent_00000000000000000000000000000001': Shutdown resource cleanup completed successfully.
+AgentWorker 'real_memory_layout_agent_00000000000000000000000000000001': Shutdown sequence completed.
+Unregistered AgentContext for agent_id 'real_memory_layout_agent_00000000000000000000000000000001'.
+AgentRuntime for 'real_memory_layout_agent_00000000000000000000000000000001': Context unregistered.
+AgentRuntime for 'real_memory_layout_agent_00000000000000000000000000000001' stop() method completed.
+AgentEventStream (ID: d95f91f7-1459-4f25-b58d-61b332df95ce) for 'real_memory_layout_agent_00000000000000000000000000000001': close() called. Unsubscribing all listeners and signaling.
+AgentEventStream (ID: d95f91f7-1459-4f25-b58d-61b332df95ce) for 'real_memory_layout_agent_00000000000000000000000000000001': close() called. Unsubscribing all listeners and signaling.
+Tool 'run_bash' defined in agent definition 'RealMemoryLayoutAgent' not found in registry. Skipping.
+Tool 'read_file' defined in agent definition 'RealMemoryLayoutAgent' not found in registry. Skipping.
+Tool 'edit_file' defined in agent definition 'RealMemoryLayoutAgent' not found in registry. Skipping.
+Tool 'write_file' defined in agent definition 'RealMemoryLayoutAgent' not found in registry. Skipping.
+Tool 'search_memory' defined in agent definition 'RealMemoryLayoutAgent' not found in registry. Skipping.
+AgentRuntimeState initialized for agent_id 'real_memory_layout_agent_00000000000000000000000000000001'. Initial status: uninitialized. Workspace linked. AgentEventInbox pending initialization. Output data via notifier.
+Agent 'real_memory_layout_agent_00000000000000000000000000000001': LLM instance 'DummyLLM' and 2 tools prepared and stored in state.
+AgentContext composed for agent_id 'real_memory_layout_agent_00000000000000000000000000000001'. Config and State linked.
+Instantiating AgentRuntime for agent_id: 'real_memory_layout_agent_00000000000000000000000000000001' with config: 'RealMemoryLayoutAgent'.
+AgentWorker initialized for agent_id 'real_memory_layout_agent_00000000000000000000000000000001'.
+Registered AgentContext for agent_id 'real_memory_layout_agent_00000000000000000000000000000001'. Total registered contexts: 1
+AgentRuntime initialized for agent_id 'real_memory_layout_agent_00000000000000000000000000000001'. Context registered.
+Agent facade initialized for agent_id 'real_memory_layout_agent_00000000000000000000000000000001'.
+Agent 'real_memory_layout_agent_00000000000000000000000000000001' restored and stored successfully.
+Agent 'real_memory_layout_agent_00000000000000000000000000000001' requesting runtime to start.
+AgentRuntime for 'real_memory_layout_agent_00000000000000000000000000000001': Starting worker.
+AgentWorker 'real_memory_layout_agent_00000000000000000000000000000001': Starting...
+AgentWorker 'real_memory_layout_agent_00000000000000000000000000000001' asyncRun(): Starting.
+Agent 'real_memory_layout_agent_00000000000000000000000000000001': Runtime init completed (event store initialized).
+Agent 'real_memory_layout_agent_00000000000000000000000000000001': Runtime init completed (status deriver initialized).
+Agent 'real_memory_layout_agent_00000000000000000000000000000001': Runtime init completed (AgentEventInbox initialized).
+Agent 'real_memory_layout_agent_00000000000000000000000000000001': Runtime init completed (AgentEventScheduler initialized).
+Waiting for agent 'real_memory_layout_agent_00000000000000000000000000000001' to become idle (timeout: 30s)...
+AgentEventStream (ID: 63071fee-66eb-4328-b095-e787234bf4ca) initialized for agent_id 'real_memory_layout_agent_00000000000000000000000000000001'. Subscribed to notifier.
+Agent 'real_memory_layout_agent_00000000000000000000000000000001': Starting direct runtime bootstrap lifecycle.
+AgentExternalEventNotifier (NotifierID: f021c20d-0090-4651-ac51-2e386ba99c8a, AgentID: real_memory_layout_agent_00000000000000000000000000000001) emitted agent_status. Kwarg keys for emit: agent_id,payload
+Agent 'real_memory_layout_agent_00000000000000000000000000000001': Bootstrapper starting direct lifecycle execution.
+Agent 'real_memory_layout_agent_00000000000000000000000000000001': Running bootstrap step 0 (McpServerPrewarmingStep).
+Agent 'real_memory_layout_agent_00000000000000000000000000000001': Executing McpServerPrewarmingStep.
+Agent 'real_memory_layout_agent_00000000000000000000000000000001': Running bootstrap step 1 (SystemPromptProcessingStep).
+Agent 'real_memory_layout_agent_00000000000000000000000000000001': Executing SystemPromptProcessingStep.
+Agent 'real_memory_layout_agent_00000000000000000000000000000001': No configured skills. Skipping skill catalog.
+Agent 'real_memory_layout_agent_00000000000000000000000000000001': Final processed system prompt configured and captured. Trace ID: rt_1796558384399_508430e7-6223-4d87-a98d-07ce46543e25. Final length: 5221.
+Agent 'real_memory_layout_agent_00000000000000000000000000000001': Running bootstrap step 2 (WorkingContextSnapshotRestoreStep).
+AgentExternalEventNotifier (NotifierID: f021c20d-0090-4651-ac51-2e386ba99c8a, AgentID: real_memory_layout_agent_00000000000000000000000000000001) emitted agent_status. Kwarg keys for emit: agent_id,payload
+AgentWorker 'real_memory_layout_agent_00000000000000000000000000000001' initialized successfully. Entering main event scheduler loop.
+Agent 'real_memory_layout_agent_00000000000000000000000000000001' has become idle.
+AgentEventStream (ID: 63071fee-66eb-4328-b095-e787234bf4ca) for 'real_memory_layout_agent_00000000000000000000000000000001': close() called. Unsubscribing all listeners and signaling.
+AgentEventStream (ID: db935640-297a-4687-9d6f-93914e390e54) initialized for agent_id 'real_memory_layout_agent_00000000000000000000000000000001'. Subscribed to notifier.
+Memory file missing: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/autobyteus-server-memory-layout-c66s1M/agents/real_memory_layout_agent_00000000000000000000000000000001/raw_traces_manifest.json
+AgentExternalEventNotifier (NotifierID: f021c20d-0090-4651-ac51-2e386ba99c8a, AgentID: real_memory_layout_agent_00000000000000000000000000000001) emitted agent_turn_started. Kwarg keys for emit: agent_id,payload
+AgentExternalEventNotifier (NotifierID: f021c20d-0090-4651-ac51-2e386ba99c8a, AgentID: real_memory_layout_agent_00000000000000000000000000000001) emitted agent_status. Kwarg keys for emit: agent_id,payload
+AgentExternalEventNotifier (NotifierID: f021c20d-0090-4651-ac51-2e386ba99c8a, AgentID: real_memory_layout_agent_00000000000000000000000000000001) emitted agent_status. Kwarg keys for emit: agent_id,payload
+AgentExternalEventNotifier (NotifierID: f021c20d-0090-4651-ac51-2e386ba99c8a, AgentID: real_memory_layout_agent_00000000000000000000000000000001) emitted agent_status. Kwarg keys for emit: agent_id,payload
+AgentExternalEventNotifier (NotifierID: f021c20d-0090-4651-ac51-2e386ba99c8a, AgentID: real_memory_layout_agent_00000000000000000000000000000001) emitted agent_data_assistant_complete_response. Kwarg keys for emit: agent_id,payload
+AgentExternalEventNotifier (NotifierID: f021c20d-0090-4651-ac51-2e386ba99c8a, AgentID: real_memory_layout_agent_00000000000000000000000000000001) emitted agent_turn_completed. Kwarg keys for emit: agent_id,payload
+AgentExternalEventNotifier (NotifierID: f021c20d-0090-4651-ac51-2e386ba99c8a, AgentID: real_memory_layout_agent_00000000000000000000000000000001) emitted agent_status. Kwarg keys for emit: agent_id,payload
+AgentExternalEventNotifier (NotifierID: f021c20d-0090-4651-ac51-2e386ba99c8a, AgentID: real_memory_layout_agent_00000000000000000000000000000001) emitted agent_status. Kwarg keys for emit: agent_id,payload
+Removing agent 'real_memory_layout_agent_00000000000000000000000000000001'. Attempting graceful shutdown.
+Agent 'real_memory_layout_agent_00000000000000000000000000000001' requesting runtime to stop (timeout: 10s).
+AgentExternalEventNotifier (NotifierID: f021c20d-0090-4651-ac51-2e386ba99c8a, AgentID: real_memory_layout_agent_00000000000000000000000000000001) emitted agent_status. Kwarg keys for emit: agent_id,payload
+AgentWorker 'real_memory_layout_agent_00000000000000000000000000000001': Stop requested.
+AgentExternalEventNotifier (NotifierID: f021c20d-0090-4651-ac51-2e386ba99c8a, AgentID: real_memory_layout_agent_00000000000000000000000000000001) emitted agent_status. Kwarg keys for emit: agent_id,payload
+AgentExternalEventNotifier (NotifierID: f021c20d-0090-4651-ac51-2e386ba99c8a, AgentID: real_memory_layout_agent_00000000000000000000000000000001) emitted agent_status. Kwarg keys for emit: agent_id,payload
+AgentWorker 'real_memory_layout_agent_00000000000000000000000000000001' asyncRun() loop has finished.
+AgentWorker 'real_memory_layout_agent_00000000000000000000000000000001': Running shutdown sequence on worker loop.
+AgentWorker 'real_memory_layout_agent_00000000000000000000000000000001': Shutdown resource cleanup completed successfully.
+AgentWorker 'real_memory_layout_agent_00000000000000000000000000000001': Shutdown sequence completed.
+Unregistered AgentContext for agent_id 'real_memory_layout_agent_00000000000000000000000000000001'.
+AgentRuntime for 'real_memory_layout_agent_00000000000000000000000000000001': Context unregistered.
+AgentRuntime for 'real_memory_layout_agent_00000000000000000000000000000001' stop() method completed.
+AgentEventStream (ID: db935640-297a-4687-9d6f-93914e390e54) for 'real_memory_layout_agent_00000000000000000000000000000001': close() called. Unsubscribing all listeners and signaling.
+AgentEventStream (ID: db935640-297a-4687-9d6f-93914e390e54) for 'real_memory_layout_agent_00000000000000000000000000000001': close() called. Unsubscribing all listeners and signaling.
+ ✓ tests/integration/agent-execution/agent-run-manager.memory-layout.real.integration.test.ts (1 test) 223ms
+prisma:info Starting a sqlite pool with 21 connections.
+ ✓ tests/integration/token-usage/providers/token-usage-store.integration.test.ts (5 tests) 96ms
+ ✓ tests/integration/application-backend/application-agent-tool-worker.integration.test.ts (3 tests) 240ms
+ ✓ tests/integration/app-data-migrations/app-data-migration-summary-schema-migration.integration.test.ts (7 tests) 6378ms
+     ✓ rewrites a large released summary in place and preserves nullable and scalar evidence  1234ms
+     ✓ applies cleanly to a fresh database  478ms
+     ✓ rolls back the legacy schema and value for wrong JSON source type  970ms
+     ✓ rolls back the legacy schema and value for negative integer  934ms
+     ✓ rolls back the legacy schema and value for fractional number  946ms
+     ✓ rolls back the legacy schema and value for missing count  907ms
+     ✓ rolls back the legacy schema and value for malformed JSON  907ms
+ ↓ tests/integration/embeddings/embedding-model-quality.integration.test.ts (1 test | 1 skipped)
+Platform detection: Windows=false
+App root directory: /Users/normy/autobyteus_org/autobyteus-worktrees/tool-list-vanished-tools/autobyteus-server-ts
+App data directory: /Users/normy/autobyteus_org/autobyteus-worktrees/tool-list-vanished-tools/autobyteus-server-ts/tests/.tmp/server-data
+ ✓ tests/integration/application-backend/brief-package-team-prompt.integration.test.ts (1 test) 29ms
+Platform detection: Windows=false
+App root directory: /Users/normy/autobyteus_org/autobyteus-worktrees/tool-list-vanished-tools/autobyteus-server-ts
+App data directory: /Users/normy/autobyteus_org/autobyteus-worktrees/tool-list-vanished-tools/autobyteus-server-ts/tests/.tmp/server-data
+Custom app data directory set to: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/studio-server-http-contract-B6THwz
+Updated config file path to /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/studio-server-http-contract-B6THwz/.env
+Loading environment from: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/studio-server-http-contract-B6THwz/.env
+◇ injected env (3) from ../../../../../../var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/studio-server-http-contract-B6THwz/.env // tip: ⌁ auth for agents [www.vestauth.com]
+Environment variables loaded successfully
+Server public base URL configured to: http://localhost:8000
+=== Starting logging configuration ===
+Logging config file is ignored in Node.js: /Users/normy/autobyteus_org/autobyteus-worktrees/tool-list-vanished-tools/autobyteus-server-ts/logging_config.ini
+============================================================
+SERVER PUBLIC URL: http://localhost:8000
+APP ROOT DIRECTORY: /Users/normy/autobyteus_org/autobyteus-worktrees/tool-list-vanished-tools/autobyteus-server-ts
+APP DATA DIRECTORY: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/studio-server-http-contract-B6THwz
+DB DIRECTORY: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/studio-server-http-contract-B6THwz/db
+LOGS DIRECTORY: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/studio-server-http-contract-B6THwz/logs
+DOWNLOAD DIRECTORY: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/studio-server-http-contract-B6THwz/download
+MEMORY DIRECTORY: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/studio-server-http-contract-B6THwz/memory
+============================================================
+Initialized server settings service with 40 predefined settings
+CachedMcpServerConfigProvider initialized with a full in-memory cache strategy.
+AgentRunManager initialized.
+[2026-12-06T11:59:56.490Z] [WARN] [sandboxes] The sandbox start sweep did not finish: NodeIdentityNotMigratedError: This node's identity is waiting for its data migration.
+Node access: local control socket not opened. The node's local control socket path is 114 bytes, longer than the 103 bytes a Unix socket path may have: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/studio-server-http-contract-B6THwz/node-access/local-control.sock. Use a shorter data folder path.
+AgentRunManager initialized.
+Private network: caller socket not opened. The private network's caller socket path is 111 bytes, longer than the 103 bytes a Unix socket path may have: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/studio-server-http-contract-B6THwz/private-network/caller.sock. Use a shorter data folder path.
+Loading workspace packages to trigger registration...
+Successfully loaded workspace packages.
+Creating temp workspace at: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/studio-server-http-contract-B6THwz/temp_workspace
+Created metadata-only FileSystemWorkspace at /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/studio-server-http-contract-B6THwz/temp_workspace.
+Initialized TempWorkspace at /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/studio-server-http-contract-B6THwz/temp_workspace with fixed ID 'temp_ws_default'
+Temp workspace created and cached with ID: temp_ws_default
+Registering agent customization processors...
+Input processor definition 'WorkspacePathSanitizationProcessor' (class: 'WorkspacePathSanitizationProcessor') registered successfully.
+Registered input processor 'WorkspacePathSanitizationProcessor'.
+Input processor definition 'UserInputContextBuildingProcessor' (class: 'UserInputContextBuildingProcessor') registered successfully.
+Registered input processor 'UserInputContextBuildingProcessor'.
+LLM response processor definition 'MediaUrlTransformerProcessor' (class: 'MediaUrlTransformerProcessor') registered successfully.
+Registered LLM response processor 'MediaUrlTransformerProcessor'.
+Agent customization processor registration complete.
+Successfully registered tool definition: 'read_file'
+Successfully registered tool definition: 'write_file'
+Successfully registered tool definition: 'edit_file'
+Successfully registered tool definition: 'run_bash'
+Successfully registered tool definition: 'search_web'
+Successfully registered tool definition: 'download_media'
+Successfully registered tool definition: 'read_url'
+Registered required tool unit: Core Tools
+Successfully registered tool definition: 'get_project_task'
+Successfully registered tool definition: 'list_projects'
+Successfully registered tool definition: 'list_project_tasks'
+Successfully registered tool definition: 'search_project_tasks'
+Successfully registered tool definition: 'create_project'
+Successfully registered tool definition: 'update_project'
+Successfully registered tool definition: 'create_task'
+Successfully registered tool definition: 'update_task'
+Registered required tool unit: Project Task Tools
+Successfully registered tool definition: 'delegate_task'
+Successfully registered tool definition: 'generate_image'
+Successfully registered tool definition: 'edit_image'
+Successfully registered tool definition: 'generate_speech'
+Successfully registered tool definition: 'generate_video'
+Registered required tool unit: Task Delegation Tools
+Registered required tool unit: Media Tools
+Successfully registered tool definition: 'search_memory'
+Registered required tool unit: Memory Tools
+Successfully registered tool definition: 'send_message_to'
+Successfully registered tool definition: 'get_handoff_rules'
+Registered required tool unit: Agent Communication Tools
+Successfully registered tool definition: 'publish_artifacts'
+Registered required tool unit: Published Artifact Tools
+Successfully registered tool definition: 'list_available_agents'
+Successfully registered tool definition: 'list_peer_nodes'
+Successfully registered tool definition: 'list_running_agents'
+Registered required tool unit: Agent Discovery Tools
+Successfully registered tool definition: 'create_sandbox'
+Successfully registered tool definition: 'run_in_sandbox'
+Successfully registered tool definition: 'destroy_sandbox'
+Registered required tool unit: Sandbox Tools
+Successfully registered tool definition: 'list_available_agent_runtimes'
+Successfully registered tool definition: 'submit_launch_choices'
+Successfully registered tool definition: 'submit_runtime_switch'
+Registered required tool unit: Agent Runtime Tools
+Registered required tool unit: Browser Tools
+Successfully registered tool definition: 'search_web'
+Overwriting existing tool definition for name: 'search_web'
+Registered required tool unit: Search Tools
+Node request refused NODE_NETWORK_REFUSED /graphql from 192.168.1.50
+Node request refused NODE_CREDENTIAL_REQUIRED /graphql?query=%7B__typename%7D from 127.0.0.1
+ ✓ tests/integration/api/studio-server-http-contract.integration.test.ts (4 tests) 318ms
+Platform detection: Windows=false
+App root directory: /Users/normy/autobyteus_org/autobyteus-worktrees/tool-list-vanished-tools/autobyteus-server-ts
+App data directory: /Users/normy/autobyteus_org/autobyteus-worktrees/tool-list-vanished-tools/autobyteus-server-ts/tests/.tmp/server-data
+ ✓ tests/integration/credential-proxy/credential-proxy-git-smart-http.integration.test.ts (2 tests) 748ms
+     ✓ clones and pushes through the proxy, with GitHub's Basic format on every upstream call  389ms
+ ✓ tests/integration/runtime-management/codex/client/codex-app-server-client.integration.test.ts (6 tests | 2 skipped) 8678ms
+     ✓ (a) ends a process that ignores SIGTERM and stdin EOF with the forced stop  2125ms
+     ✓ (b) resolves only when a grandchild that holds stdout and ignores SIGTERM is gone too  2185ms
+     ✓ (c) reaches the native child behind a forwarding wrapper whose child ignores SIGTERM  2178ms
+     ✓ (d) stops the remembered group after its leader exited on its own while a child in it ignores SIGTERM  2183ms
+File saved successfully to persistent storage: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/autobyteus-upload-ELwqG6/media/documents/e16ea8d6-3a17-4c34-8e2e-fe652893f9e0.txt
+Returning file URL: /rest/files/documents/e16ea8d6-3a17-4c34-8e2e-fe652893f9e0.txt
+File saved successfully to persistent storage: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/autobyteus-upload-HhlWzM/media/images/bf4effb7-7323-461c-ab41-2da2534375e8.png
+Returning file URL: /rest/files/images/bf4effb7-7323-461c-ab41-2da2534375e8.png
+Unsupported file type: application/zip
+Uploaded file exceeded multipart size limit and was truncated: oversized-avatar.png
+ ✓ tests/integration/api/rest/upload-file.integration.test.ts (5 tests) 94ms
+prisma:info Starting a sqlite pool with 21 connections.
+ ✓ tests/integration/token-usage/repositories/token-usage-record-repository.integration.test.ts (4 tests) 573ms
+     ✓ round-trips ninth-series eviction, evicted-series reappearance, later advancement, and both compact-state byte caps  401ms
+ ✓ tests/integration/application-backend/application-backend-mount-route-transport.integration.test.ts (1 test) 141ms
+prisma:info Starting a sqlite pool with 21 connections.
+prisma:info Starting a sqlite pool with 21 connections.
+prisma:info Starting a sqlite pool with 21 connections.
+prisma:info Starting a sqlite pool with 21 connections.
+prisma:info Starting a sqlite pool with 21 connections.
+prisma:info Starting a sqlite pool with 21 connections.
+ ✓ tests/integration/credential-proxy/integration-connection-service.integration.test.ts (6 tests) 196ms
+ ↓ tests/integration/services/claude-model-catalog.integration.test.ts (1 test | 1 skipped)
+ ↓ tests/integration/services/codex-model-catalog.integration.test.ts (1 test | 1 skipped)
+ ↓ tests/integration/projects/project-task-index-status-load.integration.test.ts (1 test | 1 skipped)
+Created agent session 12a17e16-792e-4250-82b5-b94250705f9e for run team-run-1
+Agent team websocket attached for team run team-run-1
+Agent Team WebSocket connected: session=12a17e16-792e-4250-82b5-b94250705f9e, run=team-run-1
+Closed agent session 12a17e16-792e-4250-82b5-b94250705f9e
+Created agent session eade234d-bba2-47cb-ac8b-41fb9368bd73 for run team-run-1
+Agent team websocket attached for team run team-run-1
+Agent Team WebSocket connected: session=eade234d-bba2-47cb-ac8b-41fb9368bd73, run=team-run-1
+Closed agent session eade234d-bba2-47cb-ac8b-41fb9368bd73
+Created agent session 622dae52-b1f2-43d0-89db-69793992a2de for run team-run-1
+Agent team websocket attached for team run team-run-1
+Agent Team WebSocket connected: session=622dae52-b1f2-43d0-89db-69793992a2de, run=team-run-1
+Error handling team message for 622dae52-b1f2-43d0-89db-69793992a2de: [
+  {
+    "code": "unrecognized_keys",
+    "keys": [
+      "member_route_key"
+    ],
+    "path": [
+      "payload"
+    ],
+    "message": "Unrecognized key: \"member_route_key\""
+  }
+]
+Closed agent session 622dae52-b1f2-43d0-89db-69793992a2de
+ ✓ tests/integration/agent-team-execution/team-conversation-target-websocket.integration.test.ts (3 tests) 191ms
+prisma:info Starting a sqlite pool with 21 connections.
+ ✓ tests/integration/token-usage/repositories/token-usage-analytics-atomicity.integration.test.ts (3 tests) 5442ms
+     ✓ keeps committed runs and the shared facet exact when SQLite surfaces bounded contention failures  5399ms
+ ✓ tests/integration/agent-execution/single-run-unsent-input-failure.integration.test.ts (2 tests) 165ms
+Agent Team Definition with ID software-engineering-team updated successfully.
+Error updating agent team definition: Error: The Team definition changed after this draft was loaded. Refresh and apply the draft again.
+ ✓ tests/integration/agent-team-definition/registered-package-team-update-graphql.integration.test.ts (1 test) 69ms
+ ↓ tests/integration/terminal/terminal-websocket-wsl.integration.test.ts (1 test | 1 skipped)
+ ✓ tests/integration/restart-resume/restart-reminder-preface.integration.test.ts (1 test) 81ms
+ ✓ tests/integration/run-history/codex-mcp-tool-args-projection.integration.test.ts (1 test) 9ms
+ ↓ tests/integration/agent-definition/github-agent-package-import.integration.test.ts (1 test | 1 skipped)
+ ↓ tests/integration/mcp-server-management/mcp-config-service.integration.test.ts (4 tests | 4 skipped)
+ ✓ tests/integration/application-backend/standalone-package-portable-defaults.integration.test.ts (10 tests) 182ms
+MediaStorageService initialized. Media root: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/media-storage-zgSRoo/media
+Processing media source URI: https://example.com/remote_image.png...
+Successfully saved media to /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/media-storage-zgSRoo/media/images/remote_image_1.png. Server URL: /rest/files/images/remote_image_1.png
+MediaStorageService initialized. Media root: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/media-storage-w2aYhX/media
+Processing media source URI: https://example.com/remote_image.png...
+MediaStorageService initialized. Media root: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/media-storage-4VwfAw/media
+Processing media source URI: data:text/plain;base64,SGVsbG8sIFdvcmxkIQ==...
+Successfully saved media to /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/media-storage-4VwfAw/media/documents/hello_text.txt. Server URL: /rest/files/documents/hello_text.txt
+MediaStorageService initialized. Media root: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/media-storage-czrqvW/media
+Processing media source URI: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/media-storage-czrqvW/source.txt...
+Successfully saved media to /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/media-storage-czrqvW/media/documents/source.txt. Server URL: /rest/files/documents/source.txt
+MediaStorageService initialized. Media root: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/media-storage-cQF7cz/media
+Listing media files for category 'undefined' - Page: 1, Limit: 10
+MediaStorageService initialized. Media root: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/media-storage-tujQzD/media
+Listing media files for category 'images' - Page: 1, Limit: 10
+MediaStorageService initialized. Media root: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/media-storage-f6cWwL/media
+Listing media files for category 'undefined' - Page: 1, Limit: 1
+Listing media files for category 'undefined' - Page: 2, Limit: 1
+MediaStorageService initialized. Media root: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/media-storage-xqaPvv/media
+Attempting to delete media file: 'test_image.png' from category: 'images'
+Successfully deleted file: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/media-storage-xqaPvv/media/images/test_image.png
+MediaStorageService initialized. Media root: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/media-storage-3RXVYA/media
+Attempting to delete media file: 'missing.png' from category: 'images'
+MediaStorageService initialized. Media root: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/media-storage-cDACLp/media
+Attempting to delete media file: 'file.txt' from category: 'aliens'
+MediaStorageService initialized. Media root: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/media-storage-GIoeNz/media
+Attempting to delete media file: '../../../etc/passwd' from category: 'images'
+ ✓ tests/integration/services/media-storage-service.integration.test.ts (11 tests) 26ms
+AgentRuntimeState initialized for agent_id 'run-native'. Initial status: uninitialized. Workspace linked. AgentEventInbox pending initialization. Output data via notifier.
+AgentContext composed for agent_id 'run-native'. Config and State linked.
+AgentRuntimeState initialized for agent_id 'run-native'. Initial status: uninitialized. Workspace linked. AgentEventInbox pending initialization. Output data via notifier.
+AgentContext composed for agent_id 'run-native'. Config and State linked.
+ ✓ tests/integration/skill-update-notices/native-skill-notice-history.integration.test.ts (2 tests) 11ms
+Agent websocket attached for run agent-run-1
+Agent websocket attached for run agent-run-1
+Agent team websocket attached for team run team-run-1
+Agent team websocket attached for team run team-run-1
+ ✓ tests/integration/agent/run-stream-not-ready.integration.test.ts (9 tests) 756ms
+Platform detection: Windows=false
+App root directory: /Users/normy/autobyteus_org/autobyteus-worktrees/tool-list-vanished-tools/autobyteus-server-ts
+App data directory: /Users/normy/autobyteus_org/autobyteus-worktrees/tool-list-vanished-tools/autobyteus-server-ts/tests/.tmp/server-data
+Custom app data directory set to: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/studio-agent-tools-listener-rqedqy
+Updated config file path to /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/studio-agent-tools-listener-rqedqy/.env
+Loading environment from: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/studio-agent-tools-listener-rqedqy/.env
+◇ injected env (2) from ../../../../../../var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/studio-agent-tools-listener-rqedqy/.env // tip: ◈ encrypted .env [www.dotenvx.com]
+Environment variables loaded successfully
+Server public base URL configured to: http://localhost:8000
+=== Starting logging configuration ===
+Logging config file is ignored in Node.js: /Users/normy/autobyteus_org/autobyteus-worktrees/tool-list-vanished-tools/autobyteus-server-ts/logging_config.ini
+============================================================
+SERVER PUBLIC URL: http://localhost:8000
+APP ROOT DIRECTORY: /Users/normy/autobyteus_org/autobyteus-worktrees/tool-list-vanished-tools/autobyteus-server-ts
+APP DATA DIRECTORY: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/studio-agent-tools-listener-rqedqy
+DB DIRECTORY: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/studio-agent-tools-listener-rqedqy/db
+LOGS DIRECTORY: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/studio-agent-tools-listener-rqedqy/logs
+DOWNLOAD DIRECTORY: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/studio-agent-tools-listener-rqedqy/download
+MEMORY DIRECTORY: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/studio-agent-tools-listener-rqedqy/memory
+============================================================
+Initialized server settings service with 40 predefined settings
+CachedMcpServerConfigProvider initialized with a full in-memory cache strategy.
+AgentRunManager initialized.
+[2026-12-06T12:00:34.553Z] [WARN] [sandboxes] The sandbox start sweep did not finish: NodeIdentityNotMigratedError: This node's identity is waiting for its data migration.
+Node access: local control socket not opened. The node's local control socket path is 114 bytes, longer than the 103 bytes a Unix socket path may have: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/studio-agent-tools-listener-rqedqy/node-access/local-control.sock. Use a shorter data folder path.
+AgentRunManager initialized.
+Private network: caller socket not opened. The private network's caller socket path is 111 bytes, longer than the 103 bytes a Unix socket path may have: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/studio-agent-tools-listener-rqedqy/private-network/caller.sock. Use a shorter data folder path.
+Loading workspace packages to trigger registration...
+Successfully loaded workspace packages.
+Creating temp workspace at: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/studio-agent-tools-listener-rqedqy/temp_workspace
+Created metadata-only FileSystemWorkspace at /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/studio-agent-tools-listener-rqedqy/temp_workspace.
+Initialized TempWorkspace at /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/studio-agent-tools-listener-rqedqy/temp_workspace with fixed ID 'temp_ws_default'
+Temp workspace created and cached with ID: temp_ws_default
+Registering agent customization processors...
+Input processor definition 'WorkspacePathSanitizationProcessor' (class: 'WorkspacePathSanitizationProcessor') registered successfully.
+Registered input processor 'WorkspacePathSanitizationProcessor'.
+Input processor definition 'UserInputContextBuildingProcessor' (class: 'UserInputContextBuildingProcessor') registered successfully.
+Registered input processor 'UserInputContextBuildingProcessor'.
+LLM response processor definition 'MediaUrlTransformerProcessor' (class: 'MediaUrlTransformerProcessor') registered successfully.
+Registered LLM response processor 'MediaUrlTransformerProcessor'.
+Agent customization processor registration complete.
+Successfully registered tool definition: 'read_file'
+Successfully registered tool definition: 'write_file'
+Successfully registered tool definition: 'edit_file'
+Successfully registered tool definition: 'run_bash'
+Successfully registered tool definition: 'search_web'
+Successfully registered tool definition: 'download_media'
+Successfully registered tool definition: 'read_url'
+Registered required tool unit: Core Tools
+Successfully registered tool definition: 'get_project_task'
+Successfully registered tool definition: 'list_projects'
+Successfully registered tool definition: 'list_project_tasks'
+Successfully registered tool definition: 'search_project_tasks'
+Successfully registered tool definition: 'create_project'
+Successfully registered tool definition: 'update_project'
+Successfully registered tool definition: 'create_task'
+Successfully registered tool definition: 'update_task'
+Registered required tool unit: Project Task Tools
+Successfully registered tool definition: 'delegate_task'
+Successfully registered tool definition: 'generate_image'
+Successfully registered tool definition: 'edit_image'
+Successfully registered tool definition: 'generate_speech'
+Successfully registered tool definition: 'generate_video'
+Registered required tool unit: Task Delegation Tools
+Registered required tool unit: Media Tools
+Successfully registered tool definition: 'publish_artifacts'
+Registered required tool unit: Published Artifact Tools
+Successfully registered tool definition: 'list_available_agents'
+Successfully registered tool definition: 'list_peer_nodes'
+Successfully registered tool definition: 'list_running_agents'
+Registered required tool unit: Agent Discovery Tools
+Successfully registered tool definition: 'create_sandbox'
+Successfully registered tool definition: 'run_in_sandbox'
+Successfully registered tool definition: 'destroy_sandbox'
+Successfully registered tool definition: 'send_message_to'
+Successfully registered tool definition: 'get_handoff_rules'
+Registered required tool unit: Sandbox Tools
+Registered required tool unit: Agent Communication Tools
+Successfully registered tool definition: 'search_memory'
+Registered required tool unit: Memory Tools
+Successfully registered tool definition: 'list_available_agent_runtimes'
+Successfully registered tool definition: 'submit_launch_choices'
+Successfully registered tool definition: 'submit_runtime_switch'
+Registered required tool unit: Agent Runtime Tools
+Registered required tool unit: Browser Tools
+Successfully registered tool definition: 'search_web'
+Overwriting existing tool definition for name: 'search_web'
+Registered required tool unit: Search Tools
+Node request refused MCP_GATEWAY_TOKEN_REQUIRED /mcp/gateway from 127.0.0.1
+ ✓ tests/integration/application-backend/studio-agent-tools-listener.integration.test.ts (1 test) 303ms
+     ✓ preserves a wildcard main bind while serving Agent Tools only on one loopback listener and closing both  302ms
+ ↓ tests/integration/agent-execution/claude-session-resume-check.integration.test.ts (2 tests | 2 skipped)
+Platform detection: Windows=false
+App root directory: /Users/normy/autobyteus_org/autobyteus-worktrees/tool-list-vanished-tools/autobyteus-server-ts
+App data directory: /Users/normy/autobyteus_org/autobyteus-worktrees/tool-list-vanished-tools/autobyteus-server-ts/tests/.tmp/server-data
+ ✓ tests/integration/token-usage/providers/token-usage-display-field-capturer.integration.test.ts (3 tests) 16ms
+ ✓ tests/integration/agent-team-execution/mixed-team-run-backend.integration.test.ts (3 tests) 5ms
+Platform detection: Windows=false
+App root directory: /Users/normy/autobyteus_org/autobyteus-worktrees/tool-list-vanished-tools/autobyteus-server-ts
+App data directory: /Users/normy/autobyteus_org/autobyteus-worktrees/tool-list-vanished-tools/autobyteus-server-ts/tests/.tmp/server-data
+Custom app data directory set to: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/server-settings-service-55prnF
+Updated config file path to /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/server-settings-service-55prnF/.env
+Loading environment from: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/server-settings-service-55prnF/.env
+◇ injected env (3) from ../../../../../../var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/server-settings-service-55prnF/.env // tip: ⌘ multiple files { path: ['.env.local', '.env'] }
+Environment variables loaded successfully
+Server public base URL configured to: http://localhost:8000
+=== Starting logging configuration ===
+Logging config file is ignored in Node.js: /Users/normy/autobyteus_org/autobyteus-worktrees/tool-list-vanished-tools/autobyteus-server-ts/logging_config.ini
+============================================================
+SERVER PUBLIC URL: http://localhost:8000
+APP ROOT DIRECTORY: /Users/normy/autobyteus_org/autobyteus-worktrees/tool-list-vanished-tools/autobyteus-server-ts
+APP DATA DIRECTORY: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/server-settings-service-55prnF
+DB DIRECTORY: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/server-settings-service-55prnF/db
+LOGS DIRECTORY: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/server-settings-service-55prnF/logs
+DOWNLOAD DIRECTORY: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/server-settings-service-55prnF/download
+MEMORY DIRECTORY: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/server-settings-service-55prnF/memory
+============================================================
+Initialized server settings service with 40 predefined settings
+Server setting 'AUTOBYTEUS_ACTIVE_CONTEXT_TOKENS_OVERRIDE' updated
+Platform detection: Windows=false
+App root directory: /Users/normy/autobyteus_org/autobyteus-worktrees/tool-list-vanished-tools/autobyteus-server-ts
+App data directory: /Users/normy/autobyteus_org/autobyteus-worktrees/tool-list-vanished-tools/autobyteus-server-ts/tests/.tmp/server-data
+Custom app data directory set to: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/server-settings-service-55prnF
+Updated config file path to /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/server-settings-service-55prnF/.env
+Loading environment from: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/server-settings-service-55prnF/.env
+◇ injected env (1) from ../../../../../../var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/server-settings-service-55prnF/.env // tip: ⌁ auth for agents [www.vestauth.com]
+Environment variables loaded successfully
+Server public base URL configured to: http://localhost:8000
+=== Starting logging configuration ===
+Logging config file is ignored in Node.js: /Users/normy/autobyteus_org/autobyteus-worktrees/tool-list-vanished-tools/autobyteus-server-ts/logging_config.ini
+============================================================
+SERVER PUBLIC URL: http://localhost:8000
+APP ROOT DIRECTORY: /Users/normy/autobyteus_org/autobyteus-worktrees/tool-list-vanished-tools/autobyteus-server-ts
+APP DATA DIRECTORY: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/server-settings-service-55prnF
+DB DIRECTORY: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/server-settings-service-55prnF/db
+LOGS DIRECTORY: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/server-settings-service-55prnF/logs
+DOWNLOAD DIRECTORY: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/server-settings-service-55prnF/download
+MEMORY DIRECTORY: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/server-settings-service-55prnF/memory
+============================================================
+Initialized server settings service with 40 predefined settings
+Server setting 'AUTOBYTEUS_ACTIVE_CONTEXT_TOKENS_OVERRIDE' updated
+Platform detection: Windows=false
+App root directory: /Users/normy/autobyteus_org/autobyteus-worktrees/tool-list-vanished-tools/autobyteus-server-ts
+App data directory: /Users/normy/autobyteus_org/autobyteus-worktrees/tool-list-vanished-tools/autobyteus-server-ts/tests/.tmp/server-data
+Custom app data directory set to: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/server-settings-service-55prnF
+Updated config file path to /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/server-settings-service-55prnF/.env
+Loading environment from: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/server-settings-service-55prnF/.env
+◇ injected env (1) from ../../../../../../var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/server-settings-service-55prnF/.env // tip: ⌁ auth for agents [www.vestauth.com]
+Environment variables loaded successfully
+Server public base URL configured to: http://localhost:8000
+=== Starting logging configuration ===
+Logging config file is ignored in Node.js: /Users/normy/autobyteus_org/autobyteus-worktrees/tool-list-vanished-tools/autobyteus-server-ts/logging_config.ini
+============================================================
+SERVER PUBLIC URL: http://localhost:8000
+APP ROOT DIRECTORY: /Users/normy/autobyteus_org/autobyteus-worktrees/tool-list-vanished-tools/autobyteus-server-ts
+APP DATA DIRECTORY: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/server-settings-service-55prnF
+DB DIRECTORY: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/server-settings-service-55prnF/db
+LOGS DIRECTORY: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/server-settings-service-55prnF/logs
+DOWNLOAD DIRECTORY: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/server-settings-service-55prnF/download
+MEMORY DIRECTORY: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/server-settings-service-55prnF/memory
+============================================================
+Initialized server settings service with 40 predefined settings
+Platform detection: Windows=false
+App root directory: /Users/normy/autobyteus_org/autobyteus-worktrees/tool-list-vanished-tools/autobyteus-server-ts
+App data directory: /Users/normy/autobyteus_org/autobyteus-worktrees/tool-list-vanished-tools/autobyteus-server-ts/tests/.tmp/server-data
+Custom app data directory set to: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/server-settings-service-R0zeDp
+Updated config file path to /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/server-settings-service-R0zeDp/.env
+Loading environment from: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/server-settings-service-R0zeDp/.env
+◇ injected env (3) from ../../../../../../var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/server-settings-service-R0zeDp/.env // tip: ◈ secrets for agents [www.dotenvx.com]
+Environment variables loaded successfully
+Server public base URL configured to: http://localhost:8000
+=== Starting logging configuration ===
+Logging config file is ignored in Node.js: /Users/normy/autobyteus_org/autobyteus-worktrees/tool-list-vanished-tools/autobyteus-server-ts/logging_config.ini
+============================================================
+SERVER PUBLIC URL: http://localhost:8000
+APP ROOT DIRECTORY: /Users/normy/autobyteus_org/autobyteus-worktrees/tool-list-vanished-tools/autobyteus-server-ts
+APP DATA DIRECTORY: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/server-settings-service-R0zeDp
+DB DIRECTORY: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/server-settings-service-R0zeDp/db
+LOGS DIRECTORY: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/server-settings-service-R0zeDp/logs
+DOWNLOAD DIRECTORY: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/server-settings-service-R0zeDp/download
+MEMORY DIRECTORY: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/server-settings-service-R0zeDp/memory
+============================================================
+Initialized server settings service with 40 predefined settings
+Added new custom server setting: IR006_CUSTOM_SETTING
+Server setting 'IR006_CUSTOM_SETTING' updated
+Server setting 'IR006_CUSTOM_SETTING' deleted
+Error updating server setting 'AUTOBYTEUS_STREAM_PARSER'
+ ✓ tests/integration/services/server-settings-service.integration.test.ts (2 tests) 10ms
+prisma:info Starting a sqlite pool with 21 connections.
+Platform detection: Windows=false
+App root directory: /Users/normy/autobyteus_org/autobyteus-worktrees/tool-list-vanished-tools/autobyteus-server-ts
+App data directory: /Users/normy/autobyteus_org/autobyteus-worktrees/tool-list-vanished-tools/autobyteus-server-ts/tests/.tmp/server-data
+ ✓ tests/integration/token-usage/providers/default-agent-run-event-pipeline-lifecycle.integration.test.ts (1 test) 36ms
+ ✓ tests/integration/application-backend/application-worker-completion-coupling.integration.test.ts (1 test) 4ms
+Platform detection: Windows=false
+App root directory: /Users/normy/autobyteus_org/autobyteus-worktrees/tool-list-vanished-tools/autobyteus-server-ts
+App data directory: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/workspace-restart-data-ldmrpn
+Creating new workspace for rootPath: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/workspace-restart-run-c0qqt8/run-folder
+Created metadata-only FileSystemWorkspace at /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/workspace-restart-run-c0qqt8/run-folder.
+Created and registered workspace ID: agent_ws_0416fc5cfdb1fd618e465b548a641b2edb5baa03762316cbab62580c2ea5e3a4
+Platform detection: Windows=false
+App root directory: /Users/normy/autobyteus_org/autobyteus-worktrees/tool-list-vanished-tools/autobyteus-server-ts
+App data directory: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/workspace-restart-data-ldmrpn
+Creating new workspace for rootPath: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/workspace-restart-run-c0qqt8/run-folder
+Created metadata-only FileSystemWorkspace at /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/workspace-restart-run-c0qqt8/run-folder.
+Created and registered workspace ID: agent_ws_0416fc5cfdb1fd618e465b548a641b2edb5baa03762316cbab62580c2ea5e3a4
+Attempted to access non-existent workspace: no-such-workspace-609 (Workspace 'no-such-workspace-609' not found)
+Security error accessing path ../outside.md in workspace agent_ws_0416fc5cfdb1fd618e465b548a641b2edb5baa03762316cbab62580c2ea5e3a4: Access denied: Path resolves outside the workspace boundary.
+ ✓ tests/integration/api/rest/workspace-content-after-restart.integration.test.ts (1 test) 1075ms
+Created metadata-only FileSystemWorkspace at /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/autobyteus-search-0ZC3Gi.
+FileSystemWorkspace.initialize() is metadata-only for search-test-workspace; file explorer acquisition is explicit.
+Created WorkspaceFileExplorer for search-test-workspace (integration-search).
+Starting directory traversal for: '/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/autobyteus-search-0ZC3Gi' with max_depth=null
+Directory traversal for '/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/autobyteus-search-0ZC3Gi' completed in 0.0020 seconds.
+FileNameIndexer refreshing snapshot index...
+FileNameIndexer refreshed snapshot index with 2 entries
+[Search] Trying strategy: FuzzysortSearchStrategy for query 'alpha'
+[Search] FuzzysortSearchStrategy completed in 0.40ms, found 1 results (total: 0.42ms)
+Closing FileSystemWorkspace search-test-workspace
+Created metadata-only FileSystemWorkspace at /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/autobyteus-search-rCe0Dw.
+FileSystemWorkspace.initialize() is metadata-only for search-test-workspace; file explorer acquisition is explicit.
+Created WorkspaceFileExplorer for search-test-workspace (integration-search).
+Starting directory traversal for: '/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/autobyteus-search-rCe0Dw' with max_depth=null
+Directory traversal for '/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/autobyteus-search-rCe0Dw' completed in 0.0020 seconds.
+FileNameIndexer refreshing snapshot index...
+FileNameIndexer refreshed snapshot index with 2 entries
+[Search] Trying strategy: FuzzysortSearchStrategy for query 'resume'
+[Search] FuzzysortSearchStrategy completed in 0.05ms, found 1 results (total: 0.06ms)
+Closing FileSystemWorkspace search-test-workspace
+Created metadata-only FileSystemWorkspace at /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/autobyteus-search-5nxOZ2.
+FileSystemWorkspace.initialize() is metadata-only for search-test-workspace; file explorer acquisition is explicit.
+Created WorkspaceFileExplorer for search-test-workspace (integration-search).
+Starting directory traversal for: '/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/autobyteus-search-5nxOZ2' with max_depth=null
+Directory traversal for '/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/autobyteus-search-5nxOZ2' completed in 0.0020 seconds.
+FileNameIndexer refreshing snapshot index...
+FileNameIndexer refreshed snapshot index with 2 entries
+[Search] Trying strategy: FuzzysortSearchStrategy for query 'resume'
+[Search] FuzzysortSearchStrategy completed in 0.12ms, found 1 results (total: 0.13ms)
+Closing FileSystemWorkspace search-test-workspace
+ ✓ tests/integration/file-explorer/file-search.integration.test.ts (3 tests) 28ms
+ ✓ tests/app-data-migrations/agent-org-flat-team-families-v1/agent-org-token-batch-boundaries.integration.test.ts (2 tests) 793ms
+     ✓ rolls back an exact root when member 251 has a contradictory claim, then corrects all 501 members and validates current readiness  519ms
+ ↓ tests/integration/runtime-management/codex/client/codex-app-server-client-manager.integration.test.ts (2 tests | 2 skipped)
+ ✓ tests/integration/application-platform/application-removed-never-opened-reconciliation.integration.test.ts (1 test) 16ms
+ ✓ tests/integration/agent-execution/codex-command-failure-transport.integration.test.ts (1 test) 8ms
+Platform detection: Windows=false
+App root directory: /Users/normy/autobyteus_org/autobyteus-worktrees/tool-list-vanished-tools/autobyteus-server-ts
+App data directory: /Users/normy/autobyteus_org/autobyteus-worktrees/tool-list-vanished-tools/autobyteus-server-ts/tests/.tmp/server-data
+Agent Definition created successfully with ID: file-mapping-agent-0-8da257dc-dfc4-4a95-a872-18e3e97b9e65
+Agent Definition created successfully with ID: file-mapping-agent-1-629a6d2f-05a3-4671-aab9-f151667d73a9
+Agent Definition created successfully with ID: file-mapping-agent-2-66661f7f-68c7-49ce-bde8-98420575a0db
+Initialized server settings service with 40 predefined settings
+ ✓ tests/integration/agent-definition/agent-definition-service-batch-mapping.integration.test.ts (2 tests) 71ms
+Starting directory traversal for: '/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/autobyteus-server-ts-move-watch-h8SPhl' with max_depth=null
+Directory traversal for '/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/autobyteus-server-ts-move-watch-h8SPhl' completed in 0.0110 seconds.
+FileSystemWatcher initialized for '/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/autobyteus-server-ts-move-watch-h8SPhl' with ignore strategies: SpecificFolderIgnoreStrategy, GitIgnoreStrategy
+Started filesystem watcher for workspace /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/autobyteus-server-ts-move-watch-h8SPhl
+Logically stopped filesystem watcher for workspace /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/autobyteus-server-ts-move-watch-h8SPhl
+ ✓ tests/integration/file-explorer/nested-folder-move-watcher.integration.test.ts (1 test) 1295ms
+     ✓ returns one direct move event and suppresses watcher self-echoes for a nested ticket folder move  1294ms
+ ✓ tests/app-data-migrations/team-context-file-execution-locators-v1/team-context-file-golden-files.integration.test.ts (3 tests) 65ms
+Starting directory traversal for: '/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/autobyteus-server-ts-FUFdT7' with max_depth=null
+Directory traversal for '/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/autobyteus-server-ts-FUFdT7' completed in 0.0020 seconds.
+Starting directory traversal for: '/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/autobyteus-server-ts-Xt81Aa' with max_depth=null
+Directory traversal for '/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/autobyteus-server-ts-Xt81Aa' completed in 0.0000 seconds.
+Starting directory traversal for: '/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/autobyteus-server-ts-p0Bfv9' with max_depth=null
+Directory traversal for '/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/autobyteus-server-ts-p0Bfv9' completed in 0.0010 seconds.
+Starting directory traversal for: '/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/autobyteus-server-ts-Iy6lWw' with max_depth=null
+Directory traversal for '/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/autobyteus-server-ts-Iy6lWw' completed in 0.0000 seconds.
+Starting directory traversal for: '/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/autobyteus-server-ts-uIdMCr' with max_depth=null
+Directory traversal for '/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/autobyteus-server-ts-uIdMCr' completed in 0.0010 seconds.
+Starting directory traversal for: '/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/autobyteus-server-ts-rPmCof' with max_depth=null
+Directory traversal for '/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/autobyteus-server-ts-rPmCof' completed in 0.0000 seconds.
+ ✓ tests/integration/file-explorer/file-explorer.integration.test.ts (6 tests) 22ms
+ ✓ tests/app-data-migrations/agent-org-flat-team-families-v1/agent-org-exact-reference.integration.test.ts (1 test) 145ms
+ ↓ tests/integration/private-network/local-network-mdns.integration.test.ts (1 test | 1 skipped)
+Starting directory traversal for: '/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/autobyteus-server-ts-index-1nZ9JF' with max_depth=null
+Directory traversal for '/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/autobyteus-server-ts-index-1nZ9JF' completed in 0.0020 seconds.
+FileNameIndexer refreshing snapshot index...
+FileNameIndexer refreshed snapshot index with 1 entries
+Starting directory traversal for: '/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/autobyteus-server-ts-index-g3REA6' with max_depth=null
+Directory traversal for '/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/autobyteus-server-ts-index-g3REA6' completed in 0.0010 seconds.
+FileNameIndexer refreshing snapshot index...
+FileNameIndexer refreshed snapshot index with 1 entries
+Starting directory traversal for: '/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/autobyteus-server-ts-index-g3REA6' with max_depth=null
+Directory traversal for '/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/autobyteus-server-ts-index-g3REA6' completed in 0.0010 seconds.
+FileNameIndexer refreshing snapshot index...
+FileNameIndexer refreshed snapshot index with 2 entries
+ ✓ tests/integration/file-explorer/file-name-indexer.integration.test.ts (2 tests) 10ms
+ ✓ tests/integration/skills/skill-integration.test.ts (1 test) 6ms
+ ↓ tests/integration/utils/download-utils.integration.test.ts (1 test | 1 skipped)
+ ✓ tests/integration/prompt-engineering-removal.integration.test.ts (1 test) 2ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+ FAIL  tests/integration/agent-tools/mcp/agent-tools-mcp-routes.integration.test.ts > Agent Tools MCP live tool list > lets the official SDK client receive tools/list_changed and re-list
+AssertionError: expected "vi.fn()" to be called at least once
+ ❯ vi.waitFor.timeout tests/integration/agent-tools/mcp/agent-tools-mcp-routes.integration.test.ts:954:25
+    952|           runtimeExposure: buildRuntimeAgentToolExposure(["beta"]),
+    953|         });
+    954|         expect(changed).toHaveBeenCalled();
+       |                         ^
+    955|       }, { timeout: 3_000, interval: 100 });
+    956|       expect((await client.listTools()).tools.map((tool) => tool.name)…
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+ Test Files  1 failed | 98 passed | 21 skipped (120)
+      Tests  1 failed | 569 passed | 72 skipped (642)
+   Start at  12:57:35
+   Duration  190.91s (transform 9.67s, setup 4.00s, import 82.32s, tests 93.49s, environment 6ms)
+ ELIFECYCLE  Command failed with exit code 1.
+exit 1

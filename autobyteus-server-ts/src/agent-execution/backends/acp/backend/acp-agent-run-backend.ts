@@ -13,11 +13,7 @@ import type { SystemInstructionTraceRecord } from "autobyteus-ts";
 import type { AgentDefinition } from "../../../../agent-definition/domain/models.js";
 import type { AgentToolMcpRunSessionExposure } from "../../../../agent-tools/mcp/agent-tool-mcp-session-authority.js";
 import { PendingSystemInstructionEvent } from "../../../events/pending-system-instruction-event.js";
-import {
-  isSameRuntimeAgentToolExposure,
-  resolveRuntimeAgentToolExposure,
-  type RuntimeAgentToolExposure,
-} from "../../../shared/runtime-agent-tool-exposure.js";
+import { resolveRuntimeAgentToolExposure } from "../../../shared/runtime-agent-tool-exposure.js";
 import {
   isSameToolNameSet,
   runtimeSessionReopenFailedResult,
@@ -48,8 +44,6 @@ export type AcpAgentRunBackendInput = Readonly<{
   launcher: AcpSessionLauncher;
   agentTools: Readonly<{
     runSessions: AgentToolMcpRunSessionExposure;
-    /** The exposure the run was activated with. */
-    exposure: RuntimeAgentToolExposure;
     /** The Agent Tools names the session was opened with. */
     openedToolNames: readonly string[];
   }>;
@@ -79,7 +73,6 @@ export class AcpAgentRunBackend implements AgentRunBackend {
   private active = true;
   private failed = false;
   private sink: AcpSessionEventSink;
-  private toolExposure: RuntimeAgentToolExposure;
   /** The Agent Tools names the open session was opened with: what the agent has now. */
   private openedToolNames: readonly string[];
   /** The run's Agent Tools changed since the session was opened: the next turn start reopens it. */
@@ -93,7 +86,6 @@ export class AcpAgentRunBackend implements AgentRunBackend {
       llmModelIdentifier: () => input.context.config.llmModelIdentifier, deliver: (events) => this.publish(events) });
     this.pendingSystemInstruction = new PendingSystemInstructionEvent(input.pendingSystemInstruction);
     this.sink = input.sink;
-    this.toolExposure = input.agentTools.exposure;
     this.openedToolNames = [...input.agentTools.openedToolNames];
   }
 
@@ -201,19 +193,14 @@ export class AcpAgentRunBackend implements AgentRunBackend {
   }
 
   /**
-   * The server enforces the new list at once; the agent takes it when its session is reopened, at
-   * the next turn start (`reopenPending`). A change reverted before then needs no reopen.
+   * Resolves the definition against the tools available now (an unchanged definition too: a configured MCP tool
+   * may have come or gone). The server enforces the new list at once; the agent takes it when its session is
+   * reopened, at the next turn start (`reopenPending`). A change reverted before then needs no reopen.
    */
   async applyDefinitionTools(definition: AgentDefinition): Promise<AgentRunToolListApplyResult> {
     const { runSessions } = this.input.agentTools;
     const exposure = resolveRuntimeAgentToolExposure(definition, this.input.context.config.memberExecutionContext);
-    if (isSameRuntimeAgentToolExposure(this.toolExposure, exposure)) {
-      return this.reopenPending
-        ? { kind: "on_next_turn", toolNames: [...runSessions.describeForRun(this.runId).enabledTools] }
-        : { kind: "unchanged", toolNames: [...this.openedToolNames] };
-    }
     const descriptor = runSessions.replaceForRun({ runId: this.runId, runtimeExposure: exposure });
-    this.toolExposure = exposure;
     this.reopenPending = !isSameToolNameSet(descriptor.enabledTools, this.openedToolNames);
     return this.reopenPending
       ? { kind: "on_next_turn", toolNames: [...descriptor.enabledTools] }

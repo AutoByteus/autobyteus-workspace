@@ -75,6 +75,7 @@ import { createCollaborationRootResolver } from "../compositions/collaboration-r
 import { composeRunningAgents } from "../compositions/running-agents-composition.js";
 import { getActiveCollaborationRootDirectory } from "../agent-collaboration/execution/services/active-collaboration-root-directory.js";
 import { createPlatformNoticeSources, type PlatformNoticeSources } from "../compositions/platform-notice-sources.js";
+import { NO_CONFIGURED_MCP_TOOL_CHANGES } from "../mcp-server-management/services/configured-mcp-tool-change-signal.js";
 import { AgentRunPlatformNotices } from "../agent-execution/domain/agent-run-platform-notices.js";
 import { readPendingRuntimeHandover } from "../agent-memory/services/runtime-handover-reader.js";
 import { RuntimeSwitchRecorder } from "../agent-memory/services/runtime-switch-recorder.js";
@@ -238,6 +239,8 @@ export const startStandaloneApplicationHost = async (
     platformNotices = createPlatformNoticeSources({
       agentDefinitionService: hostDefinitionServices.agentDefinitionService,
       definitionChanges: hostDefinitionServices.agentDefinitionChanges,
+      // This host registers no configured MCP tools: they are always settled and never change.
+      configuredMcpTools: NO_CONFIGURED_MCP_TOOL_CHANGES,
       // No credential proxy on this host: its runs use no integration.
       integrationRunAccess: null,
     });

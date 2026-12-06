@@ -14,10 +14,8 @@ import type {
 } from "../agent-run-backend.js";
 import type { BaseTool } from "autobyteus-ts/tools/base-tool.js";
 import type { AgentDefinition } from "../../../agent-definition/domain/models.js";
-import {
-  isSameRuntimeAgentToolExposure,
-  type RuntimeAgentToolExposure,
-} from "../../shared/runtime-agent-tool-exposure.js";
+import type { RuntimeAgentToolExposure } from "../../shared/runtime-agent-tool-exposure.js";
+import { isSameToolNameSet } from "../shared/runtime-session-reopen.js";
 import type {
   AgentRunBackendInputDispatch,
   AgentRunBackendInputDispatchResult,
@@ -71,11 +69,10 @@ export type AutoByteusAgentLike = {
 };
 
 /**
- * The run's tools: the exposure it was last given, the exposure a definition selects (names only,
- * nothing built), and how that definition's tools are built for the run.
+ * The run's tools: the exposure a definition selects (names only, nothing built), and how that
+ * definition's tools are built for the run.
  */
 export type AutoByteusRunTools = Readonly<{
-  exposure: RuntimeAgentToolExposure;
   exposureOf(definition: AgentDefinition): RuntimeAgentToolExposure;
   build(definition: AgentDefinition, exposure: RuntimeAgentToolExposure): BaseTool[];
 }>;
@@ -136,7 +133,6 @@ export class AutoByteusAgentRunBackend implements AgentRunBackend {
   private lifecycleState: "active" | "terminating" | "terminated" = "active";
   private terminationPromise: Promise<AgentOperationResult> | null = null;
   private readonly pendingSystemInstructionEvent: PendingSystemInstructionEvent;
-  private toolExposure: RuntimeAgentToolExposure;
   private readonly backgroundProcesses: BackgroundProcessManager | null;
   private readonly backgroundTaskReporter: AutoByteusBackgroundTaskReporter | null;
 
@@ -151,7 +147,6 @@ export class AutoByteusAgentRunBackend implements AgentRunBackend {
     this.pendingSystemInstructionEvent = new PendingSystemInstructionEvent(
       options.pendingSystemInstructionCapture,
     );
-    this.toolExposure = options.tools.exposure;
     this.backgroundProcesses = agent.context ? getBackgroundManager(agent.context) : null;
     this.backgroundTaskReporter = this.backgroundProcesses
       ? new AutoByteusBackgroundTaskReporter(this.runId, this.backgroundProcesses, (event) => this.deliverToSourceListeners(event))
@@ -159,22 +154,19 @@ export class AutoByteusAgentRunBackend implements AgentRunBackend {
   }
 
   /**
-   * The native agent lists its tools at every LLM call, so a new tool set applies from its next
-   * call; a tool call already running keeps its instance.
+   * Builds the definition's tools from the tools available now (an unchanged definition too: a configured MCP
+   * tool may have come or gone). The native agent lists its tools at every LLM call, so a new tool set applies
+   * from its next call; a tool call already running keeps its instance.
    */
   async applyDefinitionTools(definition: AgentDefinition): Promise<AgentRunToolListApplyResult> {
-    // Names first: an unchanged list builds nothing.
-    const exposure = this.options.tools.exposureOf(definition);
-    if (isSameRuntimeAgentToolExposure(this.toolExposure, exposure)) {
-      return { kind: "unchanged", toolNames: this.getToolNames() };
-    }
     if (typeof this.agent.replaceTools !== "function") {
       throw new Error(`AutoByteus agent '${this.runId}' cannot replace its tools.`);
     }
+    const before = this.getToolNames();
     // The agent keeps the instance of every tool whose name stays.
-    await this.agent.replaceTools(this.options.tools.build(definition, exposure));
-    this.toolExposure = exposure;
-    return { kind: "applied", toolNames: this.getToolNames() };
+    await this.agent.replaceTools(this.options.tools.build(definition, this.options.tools.exposureOf(definition)));
+    const after = this.getToolNames();
+    return { kind: isSameToolNameSet(before, after) ? "unchanged" : "applied", toolNames: after };
   }
 
   getToolNames(): readonly string[] {

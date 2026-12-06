@@ -323,6 +323,19 @@ One visible text also still differs, kept because the run-settings UI/UX spec ma
   `memory/imports/<Memory Sync source ID>/`. It is not a node ID, and it is not
   the `sourceId` of a skill source, an update notification or a package source.
 
+## Configured MCP Tools
+
+- **Configured MCP tool:** a tool registered from a server configured in
+  Settings → MCP (`ToolOrigin.MCP`, metadata `mcp_server_id`), as in
+  `ConfiguredMcpAgentToolSource`. It is not an Agent Tools tool (the platform's
+  own tools on the Agent Tools MCP Server).
+- **Settled (configured MCP tools):** the configured MCP tools in the tool
+  registry are settled when no declared startup load is still pending and no
+  operation that replaces a server's tools is in progress
+  (`ConfiguredMcpToolChangeSignal.isSettled`, autobyteus-741). Running agents
+  hear that a configured MCP tool is no longer available only when the tools
+  are settled and the run was re-resolved after their last change.
+
 ## MCP Secrets
 
 - **Vault secret ID:** the stable name of one vault entry (`SecretId`), for

@@ -1,0 +1,12 @@
+# IMP-08 — server typecheck
+Command: node autobyteus-server-ts/scripts/typecheck.mjs (what pnpm -C autobyteus-server-ts typecheck runs after its prepare step)
+Commit: 690eaaed10
+Environment: macOS (Darwin 25.5.0), env -i PATH="$PATH" HOME=<fresh temp> TMPDIR="$TMPDIR"
+Date: 2026-12-06
+Check ID: IMP-08
+---
+[typecheck] server src (tsconfig.build.json): 0 errors, exit 0, 11.5s
+[typecheck] server tests (tsconfig.tests.json): 924 errors, exit 2, 33.4s
+[typecheck] production errors: 0; test-file errors: 924 in 291 files (baseline 924 in 291 files)
+[typecheck] PASS
+exit 0

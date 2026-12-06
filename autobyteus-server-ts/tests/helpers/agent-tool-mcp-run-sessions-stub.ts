@@ -29,12 +29,16 @@ export const stubAgentToolMcpDescriptor = (
 /**
  * An in-memory run-session authority for tests that fake the Agent Tools MCP
  * endpoint. Every run gets an active session (by default with no tools), as
- * the product does; `replaceForRun` takes the requested tool names as given.
+ * the product does; `replaceForRun` takes the requested tool names that are
+ * available now (by default all of them).
  */
 export const createAgentToolMcpRunSessionsStub = (options: Readonly<{
   enabledTools?: (input: AgentToolMcpRunSessionActivationInput) => readonly string[];
+  /** Whether a requested tool is available now (a configured MCP tool not registered yet is not). */
+  isAvailable?: (toolName: string) => boolean;
   baseUrl?: string;
 }> = {}) => {
+  const isAvailable = options.isAvailable ?? (() => true);
   const descriptors = new Map<string, AgentToolMcpDescriptor>();
   const requireDescriptor = (runId: string): AgentToolMcpDescriptor => {
     const descriptor = descriptors.get(runId.trim());
@@ -62,7 +66,7 @@ export const createAgentToolMcpRunSessionsStub = (options: Readonly<{
       requireDescriptor(input.runId);
       const descriptor = stubAgentToolMcpDescriptor(
         input.runId.trim(),
-        input.runtimeExposure.requestedToolNames,
+        input.runtimeExposure.requestedToolNames.filter(isAvailable),
         options.baseUrl,
       );
       descriptors.set(input.runId.trim(), descriptor);
@@ -87,12 +91,10 @@ export const activatedAgentToolMcpRunSessionsStub = (runId: string, enabledTools
 /** The AGY backend's Agent Tools binding for a test run. */
 export const stubAgyAgentTools = (runId: string, enabledTools: readonly string[] = []) => ({
   runSessions: activatedAgentToolMcpRunSessionsStub(runId, enabledTools),
-  exposure: buildRuntimeAgentToolExposure([...enabledTools]),
 });
 
 /** The native backend's tools option for a test run: no tools, and nothing built. */
 export const stubAutoByteusRunTools = () => ({
-  exposure: buildRuntimeAgentToolExposure([]),
   exposureOf: () => buildRuntimeAgentToolExposure([]),
   build: () => [],
 });

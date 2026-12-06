@@ -1,0 +1,490 @@
+# IMP-01 — red-first run on the base source
+Command: env -i PATH="$PATH" HOME=<fresh temp> TMPDIR="$TMPDIR" pnpm -C autobyteus-server-ts exec vitest run <the 7 new/changed test files> --no-watch
+Commit: e834feb601 (red-first tests only; src/ is the base 262545ca43 source)
+Environment: macOS (Darwin 25.5.0), Node via pnpm, after pnpm -C autobyteus-server-ts prebuild
+Date: 2026-12-06
+Check ID: IMP-01
+Expected: the new cases fail on the base source; the integration file fails at import (the signal module does not exist on base; see IMP-02)
+---
+! Corepack is about to download https://registry.npmjs.org/pnpm/-/pnpm-10.28.2.tgz
+
+ RUN  v4.1.12 /Users/normy/autobyteus_org/autobyteus-worktrees/tool-list-vanished-tools/autobyteus-server-ts
+
+Prisma schema loaded from prisma/schema.prisma
+Datasource "db": SQLite database "test.db" at "file:/Users/normy/autobyteus_org/autobyteus-worktrees/tool-list-vanished-tools/autobyteus-server-ts/tests/.tmp/server-data/db/test.db"
+
+Applying migration `20260203074245_init`
+Applying migration `20260208094000_add_external_channel_tables`
+Applying migration `20260209174500_add_channel_message_receipt_turn_id`
+Applying migration `20260209213000_remove_agent_conversation_tables`
+Applying migration `20260210101500_add_agent_avatar`
+Applying migration `20260210192000_add_agent_team_avatar`
+Applying migration `20260211214500_add_sync_columns_and_tombstones`
+Applying migration `20260212070000_remove_workflow_definition`
+Applying migration `20260309103000_add_channel_binding_launch_preset`
+Applying migration `20260310153000_add_channel_binding_team_definition_id`
+Applying migration `20260331102000_remove_channel_bindings_table`
+Applying migration `20260331130000_receipt_lifecycle_and_remove_channel_idempotency`
+Applying migration `20260517090000_add_app_data_migration_records`
+Applying migration `20260624090000_add_token_usage_ledger_events`
+Applying migration `20260625193000_token_usage_component_pricing_explainability`
+Applying migration `20260629120000_add_token_usage_display_fields`
+Applying migration `20260702093000_token_usage_execution_address`
+Applying migration `20260726090000_add_secret_vault`
+Applying migration `20260730090000_add_token_usage_provider_name`
+Applying migration `20260801090000_token_usage_member_display_name`
+Applying migration `20260814090000_team_run_execution_tree_v1`
+Applying migration `20260819090000_add_token_usage_run_records`
+Applying migration `20260820090000_redesign_app_data_migration_summary`
+Applying migration `20260822090000_add_token_usage_analytics`
+Applying migration `20260923130000_add_claude_sdk_usage_state`
+Applying migration `20260924120000_remove_external_channel_tables`
+Applying migration `20261009120000_token_meter_context_readings`
+
+Database reset successful
+
+The following migration(s) have been applied:
+
+migrations/
+  └─ 20260203074245_init/
+    └─ migration.sql
+  └─ 20260208094000_add_external_channel_tables/
+    └─ migration.sql
+  └─ 20260209174500_add_channel_message_receipt_turn_id/
+    └─ migration.sql
+  └─ 20260209213000_remove_agent_conversation_tables/
+    └─ migration.sql
+  └─ 20260210101500_add_agent_avatar/
+    └─ migration.sql
+  └─ 20260210192000_add_agent_team_avatar/
+    └─ migration.sql
+  └─ 20260211214500_add_sync_columns_and_tombstones/
+    └─ migration.sql
+  └─ 20260212070000_remove_workflow_definition/
+    └─ migration.sql
+  └─ 20260309103000_add_channel_binding_launch_preset/
+    └─ migration.sql
+  └─ 20260310153000_add_channel_binding_team_definition_id/
+    └─ migration.sql
+  └─ 20260331102000_remove_channel_bindings_table/
+    └─ migration.sql
+  └─ 20260331130000_receipt_lifecycle_and_remove_channel_idempotency/
+    └─ migration.sql
+  └─ 20260517090000_add_app_data_migration_records/
+    └─ migration.sql
+  └─ 20260624090000_add_token_usage_ledger_events/
+    └─ migration.sql
+  └─ 20260625193000_token_usage_component_pricing_explainability/
+    └─ migration.sql
+  └─ 20260629120000_add_token_usage_display_fields/
+    └─ migration.sql
+  └─ 20260702093000_token_usage_execution_address/
+    └─ migration.sql
+  └─ 20260726090000_add_secret_vault/
+    └─ migration.sql
+  └─ 20260730090000_add_token_usage_provider_name/
+    └─ migration.sql
+  └─ 20260801090000_token_usage_member_display_name/
+    └─ migration.sql
+  └─ 20260814090000_team_run_execution_tree_v1/
+    └─ migration.sql
+  └─ 20260819090000_add_token_usage_run_records/
+    └─ migration.sql
+  └─ 20260820090000_redesign_app_data_migration_summary/
+    └─ migration.sql
+  └─ 20260822090000_add_token_usage_analytics/
+    └─ migration.sql
+  └─ 20260923130000_add_claude_sdk_usage_state/
+    └─ migration.sql
+  └─ 20260924120000_remove_external_channel_tables/
+    └─ migration.sql
+  └─ 20261009120000_token_meter_context_readings/
+    └─ migration.sql
+
+stdout | tests/unit/agent-execution/backends/acp/acp-tool-list-reopen.test.ts
+AgentFactory (Singleton) initialized.
+
+stdout | tests/unit/agent-execution/backends/acp/acp-tool-list-reopen.test.ts > AcpAgentRunBackend tool list reopen (Grok) > ends the open process first, loads the same session in a new one, then sends the prompt
+Platform detection: Windows=false
+App root directory: /Users/normy/autobyteus_org/autobyteus-worktrees/tool-list-vanished-tools/autobyteus-server-ts
+App data directory: /Users/normy/autobyteus_org/autobyteus-worktrees/tool-list-vanished-tools/autobyteus-server-ts/tests/.tmp/server-data
+
+ ❯ tests/unit/agent-execution/backends/acp/acp-tool-list-reopen.test.ts (6 tests | 1 failed) 508ms
+     ✓ ends the open process first, loads the same session in a new one, then sends the prompt 110ms
+     ✓ ends the reopened process when the run is stopped after a reopen 87ms
+     ✓ leaves no runtime session after a failed reopen: a plain failed dispatch, input not sent, every operation safe, retried next turn start 127ms
+     ✓ stopping after a failed reopen ends nothing more and releases the skills 82ms
+     ✓ needs no reopen for a change reverted before the next turn start 44ms
+     × re-resolves an unchanged definition against the tools available now and takes them at the next turn start (autobyteus-741 AC-001, AC-007) 54ms
+stdout | tests/unit/agent-execution/backends/codex/codex-tool-list-reopen.test.ts
+AgentFactory (Singleton) initialized.
+
+ ❯ tests/unit/agent-execution/backends/codex/codex-tool-list-reopen.test.ts (10 tests | 1 failed) 16ms
+     ✓ unsubscribes and resumes the same thread with the new config when it has a conversation 3ms
+     ✓ starts a new thread when it has no conversation yet (no rollout to resume) 1ms
+     ✓ refuses to reopen during a turn or for a run it does not hold 1ms
+     ✓ enforces at once on the server, and reopens at the next turn start with the new list 2ms
+     ✓ keeps the run's integration variables and sandbox network access in the reopened thread's config (DS-002) 0ms
+     ✓ sends an append to the current thread unchanged while a reopen is pending 0ms
+     ✓ fails the turn start with a plain message when the reopen fails: no input sent, no notice, and retried next time 1ms
+     ✓ needs no reopen for a change reverted before the next turn start 0ms
+     ✓ keeps the reopen pending when the list changes again during a reopen 1ms
+     × re-resolves an unchanged definition against the tools available now and takes them at the next turn start (autobyteus-741 AC-001, AC-007) 6ms
+stdout | tests/unit/agent-execution/backends/immediate-tool-list-apply.test.ts
+AgentFactory (Singleton) initialized.
+
+ ❯ tests/unit/agent-execution/backends/immediate-tool-list-apply.test.ts (7 tests | 3 failed) 35ms
+     ✓ replaces the session's exposure and reports the new names; a same list changes nothing 11ms
+     × re-resolves an unchanged definition against the tools available now (autobyteus-741 AC-001, AC-007) 11ms
+     ✓ compares names first: an unchanged list builds nothing; a changed one is given to the agent 6ms
+     × re-resolves an unchanged definition against the tools available now, keeping the instances it has (autobyteus-741 AC-001, AC-007) 2ms
+     ✓ AutoByteus native sets nothing up for an added skill: its system prompt and tools stay as they are (FU-006) 0ms
+     ✓ keeps the exposure for later process generations and replaces the Agent Tools session 1ms
+     × re-resolves an unchanged definition against the tools available now (autobyteus-741 AC-001, AC-007) 3ms
+ ❯ tests/architecture/studio-start-declares-mcp-startup-load.test.ts (2 tests | 1 failed) 7ms
+     × declares it once, right after the Studio is built and before restart resume and the background load 6ms
+     ✓ is not declared by the in-process E2E host, which runs no startup load 1ms
+stdout | tests/integration/tool-list-updates/tool-list-update-service.integration.test.ts
+AgentFactory (Singleton) initialized.
+
+(node:42234) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ❯ tests/integration/tool-list-updates/tool-list-update-service.integration.test.ts (0 test)
+stdout | tests/unit/agent-tools/mcp/agent-tool-mcp-session-service.test.ts
+AgentFactory (Singleton) initialized.
+
+(node:42239) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+stdout | tests/unit/agent-tools/mcp/agent-tool-mcp-session-service.test.ts > AgentToolMcpSessionService > lists the platform-given search_memory for a definition that does not select it, once when it does (autobyteus-496 AC-001)
+Platform detection: Windows=false
+App root directory: /Users/normy/autobyteus_org/autobyteus-worktrees/tool-list-vanished-tools/autobyteus-server-ts
+App data directory: /Users/normy/autobyteus_org/autobyteus-worktrees/tool-list-vanished-tools/autobyteus-server-ts/tests/.tmp/server-data
+
+ ❯ tests/unit/agent-tools/mcp/agent-tool-mcp-session-service.test.ts (14 tests | 2 failed) 23ms
+     × gives a session activated before its configured MCP tool was registered that tool with the same exposure, once (AC-001, AC-007) 10ms
+     ✓ drops a configured MCP tool that is no longer registered, and tells the streams (REQ-005) 1ms
+     × compares application routes by identity and declaration fingerprint, not by the cloned object 1ms
+     ✓ activates a deterministic headerless descriptor and active-only record 1ms
+     ✓ activates a session with an empty tool list 0ms
+     ✓ lists the platform-given search_memory for a definition that does not select it, once when it does (autobyteus-496 AC-001) 3ms
+     ✓ replaces a run's exposure as one new frozen record and notifies its streams 2ms
+     ✓ refuses to replace or describe a run without a session 1ms
+     ✓ fails before insertion when the owned local listener is not ready 1ms
+     ✓ composes configured MCP routes into the active record 0ms
+     ✓ builds exact Team-member capabilities and rejects mismatched ownership 1ms
+     ✓ rematerializes current application routes at the same deterministic URL after stop 1ms
+     ✓ dispatches with current live sender context and emits observer events 1ms
+     ✓ reports raw MCP semantic errors as rejected observer completions 0ms
+stdout | tests/unit/mcp-server-management/services/mcp-config-service-tool-changes.test.ts
+AgentFactory (Singleton) initialized.
+
+(node:42243) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ❯ tests/unit/mcp-server-management/services/mcp-config-service-tool-changes.test.ts (6 tests | 6 failed) 7ms
+     × is settled when created, and a declared startup load keeps it unsettled until the load ends (AR-002) 4ms
+     × ends the startup load and settles when the config read fails (AR-003) 1ms
+     × is unsettled during a re-discovery and tells its listeners after it, also when it fails (AC-002) 0ms
+     × tells its listeners when a disabled server's tools are unregistered: discovery, save as disabled, delete (AC-006) 0ms
+     × tells no one when nothing was unregistered: an enabled server saved, a server with no registered tools deleted 0ms
+     × re-registers the servers whose values moved to the vault as one replacement 0ms
+
+⎯⎯⎯⎯⎯⎯ Failed Suites 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/integration/tool-list-updates/tool-list-update-service.integration.test.ts [ tests/integration/tool-list-updates/tool-list-update-service.integration.test.ts ]
+Error: Cannot find module '../../../src/mcp-server-management/services/configured-mcp-tool-change-signal.js' imported from /Users/normy/autobyteus_org/autobyteus-worktrees/tool-list-vanished-tools/autobyteus-server-ts/tests/integration/tool-list-updates/tool-list-update-service.integration.test.ts
+ ❯ tests/integration/tool-list-updates/tool-list-update-service.integration.test.ts:27:1
+     25| import { TOOL_LIST_UPDATE_NOTICE_HEADER } from "../../../src/tool-list…
+     26| import { createSkillUpdateNotices, type SkillUpdateNotices } from "../…
+     27| import {
+       | ^
+     28|   ConfiguredMcpToolChangeSignal,
+     29|   NO_CONFIGURED_MCP_TOOL_CHANGES,
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/15]⎯
+
+
+⎯⎯⎯⎯⎯⎯ Failed Tests 14 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/architecture/studio-start-declares-mcp-startup-load.test.ts > the Studio start path declares the startup load of configured MCP tools > declares it once, right after the Studio is built and before restart resume and the background load
+AssertionError: expected [ Array(1) ] to have a length of 2 but got 1
+
+- Expected
++ Received
+
+- 2
++ 1
+
+ ❯ tests/architecture/studio-start-declares-mcp-startup-load.test.ts:25:39
+     23|       return index;
+     24|     };
+     25|     expect(source.split(DECLARATION)).toHaveLength(2);
+       |                                       ^
+     26|     const built = at("await buildStudioServer(");
+     27|     const declared = at(DECLARATION);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/15]⎯
+
+ FAIL  tests/unit/agent-execution/backends/immediate-tool-list-apply.test.ts > AGY applyDefinitionTools > re-resolves an unchanged definition against the tools available now (autobyteus-741 AC-001, AC-007)
+AssertionError: expected { kind: 'unchanged', …(1) } to deeply equal { kind: 'applied', …(1) }
+
+- Expected
++ Received
+
+  {
+-   "kind": "applied",
++   "kind": "unchanged",
+    "toolNames": [
+      "alpha",
+-     "droplet_ssh_health_check",
+      "search_memory",
+    ],
+  }
+
+ ❯ tests/unit/agent-execution/backends/immediate-tool-list-apply.test.ts:66:8
+     64|     availability.register(DROPLET);
+     65|     expect(await backend.applyDefinitionTools(definition(["alpha", DRO…
+     66|       .toEqual({ kind: "applied", toolNames: ["alpha", DROPLET, "searc…
+       |        ^
+     67|     expect(backend.getToolNames()).toEqual(["alpha", DROPLET, "search_…
+     68|     expect(await backend.applyDefinitionTools(definition(["alpha", DRO…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/15]⎯
+
+ FAIL  tests/unit/agent-execution/backends/immediate-tool-list-apply.test.ts > AutoByteus applyDefinitionTools > re-resolves an unchanged definition against the tools available now, keeping the instances it has (autobyteus-741 AC-001, AC-007)
+AssertionError: expected { kind: 'unchanged', …(1) } to deeply equal { Object (kind, toolNames) }
+
+- Expected
++ Received
+
+  {
+-   "kind": "applied",
++   "kind": "unchanged",
+    "toolNames": [
+      "read_file",
+-     "droplet_ssh_health_check",
+    ],
+  }
+
+ ❯ tests/unit/agent-execution/backends/immediate-tool-list-apply.test.ts:125:8
+    123|     availability.register(DROPLET);
+    124|     expect(await backend.applyDefinitionTools(definition(["read_file",…
+    125|       .toEqual({ kind: "applied", toolNames: ["read_file", DROPLET] });
+       |        ^
+    126|     expect(agent.context.state.toolInstances[DROPLET]).toEqual({ name:…
+    127|     expect(agent.context.state.toolInstances.read_file).toBe(readFile);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/15]⎯
+
+ FAIL  tests/unit/agent-execution/backends/immediate-tool-list-apply.test.ts > Claude applyDefinitionTools > re-resolves an unchanged definition against the tools available now (autobyteus-741 AC-001, AC-007)
+AssertionError: expected { kind: 'unchanged', …(1) } to deeply equal { kind: 'applied', …(1) }
+
+- Expected
++ Received
+
+  {
+-   "kind": "applied",
++   "kind": "unchanged",
+    "toolNames": [
+      "alpha",
+-     "droplet_ssh_health_check",
+      "search_memory",
+    ],
+  }
+
+ ❯ tests/unit/agent-execution/backends/immediate-tool-list-apply.test.ts:180:8
+    178|     availability.register(DROPLET);
+    179|     expect(await backend.applyDefinitionTools(definition(["alpha", DRO…
+    180|       .toEqual({ kind: "applied", toolNames: ["alpha", DROPLET, "searc…
+       |        ^
+    181|     expect(await backend.applyDefinitionTools(definition(["alpha", DRO…
+    182|       .toEqual({ kind: "unchanged", toolNames: ["alpha", DROPLET, "sea…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/15]⎯
+
+ FAIL  tests/unit/agent-tools/mcp/agent-tool-mcp-session-service.test.ts > AgentToolMcpSessionService.replaceForRun against the tools available now (autobyteus-741) > gives a session activated before its configured MCP tool was registered that tool with the same exposure, once (AC-001, AC-007)
+AssertionError: expected { Object (name, transport, ...) } to deeply equal { Object (name, transport, ...) }
+
+- Expected
++ Received
+
+  {
+    "enabledTools": [
+-     "droplet_ssh_health_check",
+      "send_message_to",
++     "droplet_ssh_health_check",
+    ],
+    "name": "autobyteus_agent_tools",
+    "serverUrl": "http://127.0.0.1:43124/mcp/agent-tools/agtrun_4hLIwNUrbCLhobWwYIk8uEySh4fPG27kdXlWas71n4M",
+    "transport": "streamable_http",
+  }
+
+ ❯ tests/unit/agent-tools/mcp/agent-tool-mcp-session-service.test.ts:131:19
+    129|     const record = registry.getSession(activation.sessionId);
+    130|     const again = service.replaceForRun({ runId: "run-r", runtimeExpos…
+    131|     expect(again).toEqual(replaced);
+       |                   ^
+    132|     expect(registry.getSession(activation.sessionId)).toBe(record);
+    133|     expect(notifyToolsChanged).toHaveBeenCalledOnce();
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/15]⎯
+
+ FAIL  tests/unit/agent-tools/mcp/agent-tool-mcp-session-service.test.ts > AgentToolMcpSessionService.replaceForRun against the tools available now (autobyteus-741) > compares application routes by identity and declaration fingerprint, not by the cloned object
+AssertionError: expected "notifyToolsChanged" to not be called at all, but actually been called 1 times
+
+Received:
+
+  1st notifyToolsChanged call:
+
+    Array [
+      "agtrun_r_IXcROSKexid5lZSBvlkyiU1xzNOrSiVYos44uOJdY",
+    ]
+
+
+Number of calls: 1
+
+ ❯ tests/unit/agent-tools/mcp/agent-tool-mcp-session-service.test.ts:170:36
+    168|
+    169|     service.replaceForRun({ runId: "run-app", runtimeExposure: exposur…
+    170|     expect(notifyToolsChanged).not.toHaveBeenCalled();
+       |                                    ^
+    171|     resolveSelectedRoutes.mockImplementation(() => new Map([["get_brie…
+    172|     service.replaceForRun({ runId: "run-app", runtimeExposure: exposur…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[7/15]⎯
+
+ FAIL  tests/unit/mcp-server-management/services/mcp-config-service-tool-changes.test.ts > McpConfigService configured MCP tool changes > is settled when created, and a declared startup load keeps it unsettled until the load ends (AR-002)
+TypeError: Cannot read properties of undefined (reading 'subscribe')
+ ❯ createService tests/unit/mcp-server-management/services/mcp-config-service-tool-changes.test.ts:91:23
+     89|   const service = new McpConfigService(secretFields);
+     90|   const told: boolean[] = [];
+     91|   service.toolChanges.subscribe(() => { told.push(service.toolChanges.…
+       |                       ^
+     92|   return { service, told };
+     93| };
+ ❯ tests/unit/mcp-server-management/services/mcp-config-service-tool-changes.test.ts:97:31
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[8/15]⎯
+
+ FAIL  tests/unit/mcp-server-management/services/mcp-config-service-tool-changes.test.ts > McpConfigService configured MCP tool changes > ends the startup load and settles when the config read fails (AR-003)
+TypeError: Cannot read properties of undefined (reading 'subscribe')
+ ❯ createService tests/unit/mcp-server-management/services/mcp-config-service-tool-changes.test.ts:91:23
+     89|   const service = new McpConfigService(secretFields);
+     90|   const told: boolean[] = [];
+     91|   service.toolChanges.subscribe(() => { told.push(service.toolChanges.…
+       |                       ^
+     92|   return { service, told };
+     93| };
+ ❯ tests/unit/mcp-server-management/services/mcp-config-service-tool-changes.test.ts:115:31
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[9/15]⎯
+
+ FAIL  tests/unit/mcp-server-management/services/mcp-config-service-tool-changes.test.ts > McpConfigService configured MCP tool changes > is unsettled during a re-discovery and tells its listeners after it, also when it fails (AC-002)
+TypeError: Cannot read properties of undefined (reading 'subscribe')
+ ❯ createService tests/unit/mcp-server-management/services/mcp-config-service-tool-changes.test.ts:91:23
+     89|   const service = new McpConfigService(secretFields);
+     90|   const told: boolean[] = [];
+     91|   service.toolChanges.subscribe(() => { told.push(service.toolChanges.…
+       |                       ^
+     92|   return { service, told };
+     93| };
+ ❯ tests/unit/mcp-server-management/services/mcp-config-service-tool-changes.test.ts:125:31
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[10/15]⎯
+
+ FAIL  tests/unit/mcp-server-management/services/mcp-config-service-tool-changes.test.ts > McpConfigService configured MCP tool changes > tells its listeners when a disabled server's tools are unregistered: discovery, save as disabled, delete (AC-006)
+TypeError: Cannot read properties of undefined (reading 'subscribe')
+ ❯ createService tests/unit/mcp-server-management/services/mcp-config-service-tool-changes.test.ts:91:23
+     89|   const service = new McpConfigService(secretFields);
+     90|   const told: boolean[] = [];
+     91|   service.toolChanges.subscribe(() => { told.push(service.toolChanges.…
+       |                       ^
+     92|   return { service, told };
+     93| };
+ ❯ tests/unit/mcp-server-management/services/mcp-config-service-tool-changes.test.ts:143:31
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[11/15]⎯
+
+ FAIL  tests/unit/mcp-server-management/services/mcp-config-service-tool-changes.test.ts > McpConfigService configured MCP tool changes > tells no one when nothing was unregistered: an enabled server saved, a server with no registered tools deleted
+TypeError: Cannot read properties of undefined (reading 'subscribe')
+ ❯ createService tests/unit/mcp-server-management/services/mcp-config-service-tool-changes.test.ts:91:23
+     89|   const service = new McpConfigService(secretFields);
+     90|   const told: boolean[] = [];
+     91|   service.toolChanges.subscribe(() => { told.push(service.toolChanges.…
+       |                       ^
+     92|   return { service, told };
+     93| };
+ ❯ tests/unit/mcp-server-management/services/mcp-config-service-tool-changes.test.ts:160:31
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[12/15]⎯
+
+ FAIL  tests/unit/mcp-server-management/services/mcp-config-service-tool-changes.test.ts > McpConfigService configured MCP tool changes > re-registers the servers whose values moved to the vault as one replacement
+TypeError: Cannot read properties of undefined (reading 'subscribe')
+ ❯ createService tests/unit/mcp-server-management/services/mcp-config-service-tool-changes.test.ts:91:23
+     89|   const service = new McpConfigService(secretFields);
+     90|   const told: boolean[] = [];
+     91|   service.toolChanges.subscribe(() => { told.push(service.toolChanges.…
+       |                       ^
+     92|   return { service, told };
+     93| };
+ ❯ tests/unit/mcp-server-management/services/mcp-config-service-tool-changes.test.ts:170:31
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[13/15]⎯
+
+ FAIL  tests/unit/agent-execution/backends/acp/acp-tool-list-reopen.test.ts > AcpAgentRunBackend tool list reopen (Grok) > re-resolves an unchanged definition against the tools available now and takes them at the next turn start (autobyteus-741 AC-001, AC-007)
+AssertionError: expected { kind: 'unchanged', …(1) } to deeply equal { kind: 'on_next_turn', …(1) }
+
+- Expected
++ Received
+
+  {
+-   "kind": "on_next_turn",
++   "kind": "unchanged",
+    "toolNames": [
+      "alpha",
+-     "droplet_ssh_health_check",
+      "search_memory",
+    ],
+  }
+
+ ❯ tests/unit/agent-execution/backends/acp/acp-tool-list-reopen.test.ts:201:8
+    199|     registered.add(droplet);
+    200|     expect(await run.backend.applyDefinitionTools(run.definition(["alp…
+    201|       .toEqual({ kind: "on_next_turn", toolNames: runTools("alpha", dr…
+       |        ^
+    202|     expect(await run.start()).toMatchObject({ forwarded: true });
+    203|     expect(run.processes).toHaveLength(2);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[14/15]⎯
+
+ FAIL  tests/unit/agent-execution/backends/codex/codex-tool-list-reopen.test.ts > CodexAgentRunBackend tool list changes > re-resolves an unchanged definition against the tools available now and takes them at the next turn start (autobyteus-741 AC-001, AC-007)
+AssertionError: expected { kind: 'unchanged', …(1) } to deeply equal { kind: 'on_next_turn', …(1) }
+
+- Expected
++ Received
+
+  {
+-   "kind": "on_next_turn",
++   "kind": "unchanged",
+    "toolNames": [
+      "alpha",
+-     "droplet_ssh_health_check",
+      "search_memory",
+    ],
+  }
+
+ ❯ tests/unit/agent-execution/backends/codex/codex-tool-list-reopen.test.ts:248:8
+    246|     registered.add(droplet);
+    247|     expect(await backend.applyDefinitionTools(definition(["alpha", dro…
+    248|       .toEqual({ kind: "on_next_turn", toolNames: runTools("alpha", dr…
+       |        ^
+    249|     expect(backend.getToolNames()).toEqual(runTools("alpha"));
+    250|     expect(await backend.applyDefinitionTools(definition(["alpha", dro…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[15/15]⎯
+
+
+ Test Files  7 failed (7)
+      Tests  14 failed | 31 passed (45)
+   Start at  12:23:08
+   Duration  13.18s (transform 5.07s, setup 447ms, import 7.40s, tests 597ms, environment 0ms)
+

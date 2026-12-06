@@ -1,0 +1,16 @@
+Case: G-06
+Command: env -i PATH HOME=<temp> TMPDIR USER RUN_AGY_FAILURE_E2E=1 ANTIGRAVITY_CLI_COMMAND=<abs agy-failure-cli.mjs> ./node_modules/.bin/vitest run tests/e2e/runtime/mcp-runtime-tool-matrix.e2e.test.ts tests/e2e/runtime/mcp-http-auth-agent-tool-call.e2e.test.ts --no-watch (in autobyteus-server-ts)
+Commit: be3af4b688 (source 690eaaed10)
+Environment: macOS Darwin 25.5.0, Node v22.23.1, built dist/app.js of my worktree
+Date: 2026-12-06 14:29
+---
+[22m[39m[2026-12-06T13:29:23.935Z] [WARN] [sandboxes] The sandbox start sweep did not finish: NodeIdentityNotMigratedError: This node's identity is waiting for its data migration.
+ [32m✓[39m tests/e2e/runtime/mcp-runtime-tool-matrix.e2e.test.ts [2m([22m[2m6 tests[22m[2m | [22m[33m5 skipped[39m[2m)[22m[33m 1221[2mms[22m[39m
+     [33m[2m✓[22m[39m agy (scripted CLI): all three tool kinds through autobyteus_agent_tools [33m 711[2mms[22m[39m
+[22m[39m[2026-12-06T13:29:26.997Z] [WARN] [sandboxes] The sandbox start sweep did not finish: NodeIdentityNotMigratedError: This node's identity is waiting for its data migration.
+ [32m✓[39m tests/e2e/runtime/mcp-http-auth-agent-tool-call.e2e.test.ts [2m([22m[2m8 tests[22m[2m | [22m[33m6 skipped[39m[2m)[22m[33m 1331[2mms[22m[39m
+     [33m[2m✓[22m[39m agy: the agent's tool calls reach both servers with their credentials [33m 426[2mms[22m[39m
+     [33m[2m✓[22m[39m agy: after the server revokes the token, the agent's tool call fails with the HTTP status [33m 385[2mms[22m[39m
+[2m Test Files [22m [1m[32m2 passed[39m[22m[90m (2)[39m
+[2m      Tests [22m [1m[32m3 passed[39m[22m[2m | [22m[33m11 skipped[39m[90m (14)[39m
+exit 0

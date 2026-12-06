@@ -1,0 +1,18 @@
+Case: G-02 (attempt 2)
+Command: env -i PATH HOME=<temp> TMPDIR USER RUN_RESTART_REMINDER_E2E=1 ./node_modules/.bin/vitest run tests/e2e/restart-resume/restart-reminder-built-server.e2e.test.ts --no-watch (in autobyteus-server-ts)
+Commit: be3af4b688 (source 690eaaed10)
+Environment: macOS Darwin 25.5.0, Node v22.23.1, built dist/app.js of my worktree
+Date: 2026-12-06 14:24
+---
+ [32m✓[39m tests/e2e/restart-resume/restart-reminder-built-server.e2e.test.ts [2m([22m[2m12 tests[22m[2m | [22m[33m4 skipped[39m[2m)[22m[33m 123764[2mms[22m[39m
+     [33m[2m✓[22m[39m RR-01: graceful restart: recorded live, reminded once with the next input as 'a restart', nothing woken; an idle run without a task gets nothing [33m 18845[2mms[22m[39m
+     [33m[2m✓[22m[39m RR-02: forced kill: no shutdownAt; the next input carries 'an unexpected stop' [33m 12871[2mms[22m[39m
+     [33m[2m✓[22m[39m RR-03: update: the idle run is woken with 'an update to' this release, and its next input carries nothing [33m 17013[2mms[22m[39m
+     [33m[2m✓[22m[39m RR-04: update with a run mid-turn that also has a background task: one reminder with the interrupted-turn line [33m 16334[2mms[22m[39m
+     [33m[2m✓[22m[39m RR-05: update with input sent the moment the node answers: exactly one reminder between the wake and the input [33m 21706[2mms[22m[39m
+     [33m[2m✓[22m[39m RR-12: update: a Team member idle with a background task is woken once with 'an update to' this release; its next input carries nothing (autobyteus-500 round 5, the member path of the merged restart resumer) [33m 16625[2mms[22m[39m
+     [33m[2m✓[22m[39m RR-06: Antigravity idle with an open daemon step is recorded and reminded with its next input [33m 6074[2mms[22m[39m
+     [33m[2m✓[22m[39m RR-10: a native run restarted twice keeps one id per turn; each reminder and each reply has its own turn in the conversation (autobyteus-526) [33m 12798[2mms[22m[39m
+[2m Test Files [22m [1m[32m1 passed[39m[22m[90m (1)[39m
+[2m      Tests [22m [1m[32m8 passed[39m[22m[2m | [22m[33m4 skipped[39m[90m (12)[39m
+exit 0

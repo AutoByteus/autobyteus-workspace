@@ -9,8 +9,9 @@ import type {
 import type { AgentRunActivationKind, AgentRunLifecycleObserver } from "../../agent-execution/domain/agent-run-lifecycle-observer.js";
 import type { AgentRunInputLifecycle } from "../../agent-execution/input/agent-run-input-contract.js";
 import { TOOL_LIST_UPDATE_NOTICE_SENDER_ID } from "../../agent-execution/domain/system-task-notification-senders.js";
+import type { ConfiguredMcpToolChangeSignal } from "../../mcp-server-management/services/configured-mcp-tool-change-signal.js";
 import type { SeenToolNamesStore } from "../providers/seen-tool-names-store.js";
-import { diffToolNames } from "./tool-list-diff.js";
+import { diffToolNames, type ToolListDiff } from "./tool-list-diff.js";
 import {
   buildToolListUpdateNoticeMessage,
   buildToolListUpdateNoticeText,
@@ -25,6 +26,13 @@ type TrackedRun = {
   seen: readonly string[];
   /** The tool names the agent has now, or will have at its next turn start. */
   current: readonly string[];
+  /**
+   * The count of configured MCP tool changes read before its last re-resolution; null until its first one ends.
+   * A removal is announced only when it equals the current count and the tools are settled (`isConfirmed`).
+   */
+  resolvedAtChange: number | null;
+  /** The run's re-resolutions, one after another (its first, at tracking, and one per pass). */
+  applyChain: Promise<void>;
   /** Its runtime takes the change only at the next turn start (a reopen): so does the notice. */
   waitForTurnStart: boolean;
   /** A notice handed to a dispatch or posted, until its delivery settles. */
@@ -38,6 +46,8 @@ type ToolListUpdateServiceDeps = Readonly<{
     getAgentDefinitionById(definitionId: string): Promise<AgentDefinition | null>;
   }>;
   store: Pick<SeenToolNamesStore, "read" | "write" | "forget">;
+  /** Whether the configured MCP tools in the registry are settled: a removal is announced only then. */
+  configuredMcpTools: Pick<ConfiguredMcpToolChangeSignal, "isSettled">;
   /** Delays between attempts to write a record whose memory folder does not exist yet (the last repeats). */
   seenToolNamesRetryDelaysMs?: readonly number[];
 }>;
@@ -45,13 +55,18 @@ type ToolListUpdateServiceDeps = Readonly<{
 const logger = { warn: (...args: unknown[]) => console.warn(...args) };
 
 /**
- * Gives running agents the tools their definition has now (the governing owner of DS-001/DS-005).
+ * Gives running agents the tools their definition has now, resolved against the tools available now (the
+ * governing owner of DS-001/DS-005).
  *
- * On every agent definition change, each tracked run's own definition is re-read by ID and handed
- * to `AgentRun.applyDefinitionTools`; the runtime says which tool names the agent has (or will
- * have at its next turn start). What the agent hears is the difference between the names it was
- * last told about and those, so a revert or a save without tool changes yields nothing.
+ * On every agent definition change and every change of configured MCP tools, each tracked run's own definition is
+ * re-read by ID and handed to `AgentRun.applyDefinitionTools`; the runtime says which tool names the agent has (or
+ * will have at its next turn start). A run is re-resolved once more when it is tracked, so a run that came back
+ * before a change of configured MCP tools still gets them. What the agent hears is the difference between the
+ * names it was last told about and those, so a revert or a save without tool changes yields nothing.
  *
+ * - A removal is announced only once it is confirmed: the configured MCP tools are settled and the run was
+ *   re-resolved after their last change (`isConfirmed`). Until then the notice and the seen record wait, so a
+ *   tool missing only because its server is still loading is never reported as gone.
  * - A run whose runtime took the change at once and is **busy** gets the notice now, through
  *   `AgentRun.postUserMessage`, as skill notices do.
  * - Otherwise the notice is combined into its next external input through the
@@ -65,6 +80,8 @@ export class ToolListUpdateService implements AgentRunInputPreface, AgentRunLife
   private readonly tracking = new Map<string, Readonly<{ run: AgentRun; promise: Promise<TrackedRun | null> }>>();
   private readonly inFlightWork = new Set<Promise<unknown>>();
   private readonly retryDelaysMs: readonly number[];
+  /** Changes of configured MCP tools so far; a run re-resolved at the current count saw the latest. */
+  private configuredToolChanges = 0;
   private passRunning: Promise<void> | null = null;
   private passRequested = false;
   private closed = false;
@@ -112,7 +129,7 @@ export class ToolListUpdateService implements AgentRunInputPreface, AgentRunLife
     if (!tracked || tracked.run !== run || tracked.inFlight) return null;
     // The agent gets its new tools at a turn start only: so does the notice.
     if (tracked.waitForTurnStart && context.dispatchKind !== "start_turn") return null;
-    const diff = diffToolNames(tracked.seen, tracked.current);
+    const diff = this.announceableDiff(tracked);
     if (!diff) return null;
     const id = randomUUID();
     const text = buildToolListUpdateNoticeText(diff);
@@ -140,13 +157,28 @@ export class ToolListUpdateService implements AgentRunInputPreface, AgentRunLife
     tracked.inFlight = null;
   }
 
-  // --- definition changes (DS-001) ---
+  // --- definition and configured MCP tool changes (DS-001) ---
+
+  /** An agent definition changed: one coalesced pass. */
+  onDefinitionsChanged(): Promise<void> {
+    return this.requestPass();
+  }
+
+  /**
+   * Configured MCP tools changed in the registry: counted at once, so no run re-resolved before it counts as
+   * confirmed, then one coalesced pass.
+   */
+  onConfiguredToolsChanged(): Promise<void> {
+    if (this.closed) return Promise.resolve();
+    this.configuredToolChanges += 1;
+    return this.requestPass();
+  }
 
   /**
    * One coalesced pass over the tracked runs per change: a change during a pass asks for exactly
    * one more pass after it, so a burst of saves applies each run's latest definition once or twice.
    */
-  onDefinitionsChanged(): Promise<void> {
+  private requestPass(): Promise<void> {
     if (this.closed) return Promise.resolve();
     if (this.passRunning) {
       this.passRequested = true;
@@ -182,8 +214,18 @@ export class ToolListUpdateService implements AgentRunInputPreface, AgentRunLife
     }
   }
 
-  private async applyToRun(tracked: TrackedRun): Promise<void> {
+  /** Re-resolves the run after any re-resolution of it before. */
+  private applyToRun(tracked: TrackedRun): Promise<void> {
+    const next = tracked.applyChain.then(() => this.applyNow(tracked));
+    tracked.applyChain = next.catch(() => undefined);
+    return next;
+  }
+
+  private async applyNow(tracked: TrackedRun): Promise<void> {
+    if (!this.isCurrent(tracked)) return;
     const { run } = tracked;
+    // Read before the definition: a change counted during this re-resolution may not be in it.
+    const at = this.configuredToolChanges;
     let definition: AgentDefinition | null;
     try {
       definition = await this.deps.agentDefinitionService.getAgentDefinitionById(run.config.agentDefinitionId);
@@ -191,8 +233,12 @@ export class ToolListUpdateService implements AgentRunInputPreface, AgentRunLife
       logger.warn(`TOOL_LIST_UPDATE_DEFINITION_READ_FAILED:${run.runId}: ${String(error)}`);
       return;
     }
+    if (!this.isCurrent(tracked)) return;
     // A definition that no longer exists leaves the run with the tools it has.
-    if (!definition || !this.isCurrent(tracked)) return;
+    if (!definition) {
+      tracked.resolvedAtChange = at;
+      return;
+    }
     let result: Awaited<ReturnType<AgentRun["applyDefinitionTools"]>>;
     try {
       result = await run.applyDefinitionTools(definition);
@@ -204,7 +250,21 @@ export class ToolListUpdateService implements AgentRunInputPreface, AgentRunLife
     tracked.current = Object.freeze([...result.toolNames]);
     if (result.kind === "on_next_turn") tracked.waitForTurnStart = true;
     else if (result.kind === "applied") tracked.waitForTurnStart = false;
-    if (result.kind === "applied") await this.deliverIfBusy(tracked);
+    tracked.resolvedAtChange = at;
+    // Whatever the kind: an unchanged list can still confirm a removal held before.
+    await this.deliverIfBusy(tracked);
+  }
+
+  /** A removal is confirmed when the tools are settled and the run was re-resolved after their last change. */
+  private isConfirmed(tracked: TrackedRun): boolean {
+    return this.deps.configuredMcpTools.isSettled() && tracked.resolvedAtChange === this.configuredToolChanges;
+  }
+
+  /** What the run may hear now: nothing while a removal in it is unconfirmed (the seen record waits too). */
+  private announceableDiff(tracked: TrackedRun): ToolListDiff | null {
+    const diff = diffToolNames(tracked.seen, tracked.current);
+    if (!diff) return null;
+    return diff.removed.length > 0 && !this.isConfirmed(tracked) ? null : diff;
   }
 
   /** Sends a busy run its notice now through the agent-message path; an idle run waits for its next input. */
@@ -212,7 +272,7 @@ export class ToolListUpdateService implements AgentRunInputPreface, AgentRunLife
     const { run } = tracked;
     if (tracked.inFlight || tracked.waitForTurnStart) return;
     if (run.getStatusSnapshot().status !== "running") return;
-    const diff = diffToolNames(tracked.seen, tracked.current);
+    const diff = this.announceableDiff(tracked);
     if (!diff) return;
     const text = buildToolListUpdateNoticeText(diff);
     const id = randomUUID();
@@ -245,6 +305,9 @@ export class ToolListUpdateService implements AgentRunInputPreface, AgentRunLife
    * A **new** run was just given its current tools: they are its seen record. A **restored** run
    * keeps the record from when it last ran; its first input hears what changed since. A restored
    * run without a record is treated as having seen its current tools (no retroactive notice).
+   *
+   * Then the run is re-resolved once (DS-006), before tracking settles: configured MCP tools may have changed
+   * since it was activated, and a change signalled before it was tracked reached no pass for it.
    */
   private async trackRun(run: AgentRun, activationKind: AgentRunActivationKind): Promise<TrackedRun | null> {
     const current = Object.freeze([...run.getToolNames()]);
@@ -255,13 +318,18 @@ export class ToolListUpdateService implements AgentRunInputPreface, AgentRunLife
       run,
       seen: stored ?? current,
       current,
+      resolvedAtChange: null,
+      applyChain: Promise.resolve(),
       waitForTurnStart: false,
       inFlight: null,
       writes: { chain: Promise.resolve(), retry: null, retryAttempt: 0 },
     };
     this.runs.set(run.runId, tracked);
-    this.tracking.delete(run.runId);
     if (!stored) this.recordSeen(tracked, current);
+    // The tracking entry stays until this ends, so a release meanwhile is seen and a first input waits for it.
+    await this.applyToRun(tracked);
+    if (this.closed || this.tracking.get(run.runId)?.run !== run) return null; // released meanwhile
+    this.tracking.delete(run.runId);
     return tracked;
   }
 
