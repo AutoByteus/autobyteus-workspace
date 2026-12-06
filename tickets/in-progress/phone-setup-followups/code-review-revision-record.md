@@ -8,6 +8,7 @@
 | CRR-002 | `code-review-report.md` | Implementation Review, round 2 (Targeted Delta); `/implementation_engineer` IR-005 | Fail (CRR-001) | Pass | CR-001, CR-002, CR-003 (resolved) |
 | CRR-003 | `code-review-report.md` | API/E2E Failure-Origin Review, round 3; `/api_e2e_engineer` API-REV-001 (API-01) | Pass (CRR-002) | Fail: Local Fix, implementation (runtime-only origin) | API-01 |
 | CRR-004 | `code-review-report.md` | Implementation Review, round 4 (Targeted Delta); `/implementation_engineer` IR-006 | Fail (CRR-003) | Pass | API-01 origin (resolved) |
+| CRR-005 | `api-e2e-test-review-report.md` | Proportional test-code review after API-REV-002 Pass | Pass (CRR-004) | Pass | None |
 
 ## Revision Entries
 
@@ -121,3 +122,28 @@ None.
 - Material score or classification changes: Fail becomes Pass
 - Recommended recipient: `/api_e2e_engineer`; informational notice to `/implementation_engineer`
 - Remaining risks or uncertainty: none new
+
+### CRR-005 — Proportional test-code review of API/E2E's durable test (API-02): Pass
+
+- Canonical review report updated: `tickets/in-progress/phone-setup-followups/api-e2e-test-review-report.md` (new)
+- Review entry point and round: Successful API/E2E test-code review, round 1
+- Review scope: `N/A` (test review)
+- Triggering role, report path, and finding or scenario IDs: `/api_e2e_engineer`, `api-e2e-execution-coverage-report.md` (API-REV-002 Pass); API-02 (SCN-003, AC-007)
+- Relevant solution revision IDs: SR-006
+- Relevant architecture-review revision IDs: ARCH-REV-005
+- Relevant implementation revision IDs: IR-006
+- Relevant API/E2E revision IDs: API-REV-001, API-REV-002
+- Relevant delivery revision IDs: N/A
+- Prior authoritative result: Pass (CRR-004, implementation review)
+- Current authoritative result: Pass (test review)
+- What changed in the review result and why: API/E2E's one durable test addition (API-02, the embedded window's successful Serve read) is coherent, reuses the existing helpers, enters through `load()`, and asserts AC-007's outcome. The assertion cannot pass through the unreadable fallback. No findings.
+- Supported product scenario / material-premise basis changes: none.
+
+#### Prior Finding Resolution
+
+None (no prior test-review findings).
+
+- New or remaining finding IDs: none
+- Material score or classification changes: none
+- Recommended recipient: `/delivery_engineer`
+- Remaining risks or uncertainty: C-06 (cosmetic, by design); design-doc sync items for the Solution Designer (design-spec l.393; a `TAILSCALE_BE_CLI` note in D-3 and P-1)
