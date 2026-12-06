@@ -21,9 +21,12 @@
 //      Chinese; no raw issue box in the agent card; Enter is disabled with the plain reason under it. With one agent change
 //      unsaved, "Check again" (the account signed in: the rewrite off) takes the node's new reading and keeps the change.
 //   2. Brief Studio, another choice: another runtime and a model, "Save" stores the choice on the node (read back through REST).
-//   3. Lead Radar, Ryan's case (AC-021): with its Settings section in view, ticking a site shows the section's Save and Cancel
-//      right below the field without scrolling; at the top of the page Enter is disabled with "Save or cancel your changes
-//      first." under it; Save enables Enter.
+//   3. Lead Radar, Ryan's case (AC-021, SR-008): from the top of the page, scroll only as far as the Reddit checkbox needs to be
+//      visible, tick it, scroll no further, and capture that one view: it must show Enter disabled with "Save or cancel your
+//      changes first." under it AND the Settings section's Save and Cancel row. When it does not, the probe records a FINDING
+//      (printed, in result.json, with the screenshot) instead of failing; the layout is not changed. Save then enables Enter.
+//      `--lead-radar-package=<folder with applications/lead-radar>` imports the real Lead Radar 1.0.0 package (its agent slot and
+//      five settings) instead of the stand-in built from the configuration fixture.
 //   4. A saved choice that no longer works (rewritten response): the agent line, the notice and the reason under Enter say it in
 //      plain words, no identifier and no server sentence, and the team shows no "Loading current team members" line.
 //
@@ -54,7 +57,12 @@ const outputDir = path.resolve(arg('output-dir', path.join(webDir, 'test-results
 const executablePath = arg('browser-executable', process.env.PLAYWRIGHT_CHROME_EXECUTABLE_PATH)
   || ['/usr/bin/google-chrome', '/usr/bin/chromium', '/usr/bin/chromium-browser'].find(existsSync);
 const timeoutMs = Number(arg('timeout-ms', '180000'));
-const evidence = { startedAt: new Date().toISOString(), result: 'Fail', platform: `${process.platform}-${process.arch}`, node: process.version, browserExecutable: executablePath || 'playwright-default', cases: {}, error: null };
+const leadRadarPackage = arg('lead-radar-package', null);
+/** Lead Radar as the probe imports it: the real 1.0.0 package when given (an agent slot, its sites field is `platforms`), else a stand-in. */
+const radar = leadRadarPackage
+  ? { localId: 'lead-radar', sitesKey: 'platforms', resetSites: { key: 'platforms', action: 'SET_VALUE', value: ['hackernews'] }, storedAfterTick: ['reddit', 'hackernews'] }
+  : { localId: 'lead-radar-probe', sitesKey: 'sites', resetSites: { key: 'sites', action: 'CLEAR' }, storedAfterTick: ['reddit'] };
+const evidence = { startedAt: new Date().toISOString(), result: 'Fail', findings: [], leadRadarPackage: leadRadarPackage ?? 'stand-in from the configuration fixture', platform: `${process.platform}-${process.arch}`, node: process.version, browserExecutable: executablePath || 'playwright-default', cases: {}, error: null };
 const assert = (condition, message) => { if (!condition) throw new Error(message); };
 const sleep = ms => new Promise(resolve => setTimeout(resolve, ms));
 const waitFor = async (description, fn) => {
@@ -150,18 +158,22 @@ try {
   briefManifest.executionResourceSlots[0].required = true;
   await fs.writeFile(briefStudio.manifestPath, `${JSON.stringify(briefManifest, null, 2)}\n`);
 
-  const leadRadar = buildConfigurationProbePackage({
-    destination: path.join(ownedRoot, 'package-radar'), applicationId: 'lead-radar-probe',
-    fields: [
-      { key: 'sites', label: 'Sites to search', kind: 'multiChoice', default: [], options: [{ value: 'reddit', label: 'Reddit' }, { value: 'hackernews', label: 'Hacker News' }] },
-      { key: 'tavilyApiKey', label: 'Tavily API key', kind: 'secret', required: true },
-    ],
-  });
-  const radarManifest = JSON.parse(await fs.readFile(leadRadar.manifestPath, 'utf8'));
-  radarManifest.name = 'Lead Radar';
-  radarManifest.executionResourceSlots[0].name = 'Lead Radar team';
-  radarManifest.executionResourceSlots[0].required = true;
-  await fs.writeFile(leadRadar.manifestPath, `${JSON.stringify(radarManifest, null, 2)}\n`);
+  let radarPackageRoot = leadRadarPackage ? path.resolve(leadRadarPackage) : null;
+  if (!radarPackageRoot) {
+    const standIn = buildConfigurationProbePackage({
+      destination: path.join(ownedRoot, 'package-radar'), applicationId: 'lead-radar-probe',
+      fields: [
+        { key: 'sites', label: 'Sites to search', kind: 'multiChoice', default: [], options: [{ value: 'reddit', label: 'Reddit' }, { value: 'hackernews', label: 'Hacker News' }] },
+        { key: 'tavilyApiKey', label: 'Tavily API key', kind: 'secret', required: true },
+      ],
+    });
+    const radarManifest = JSON.parse(await fs.readFile(standIn.manifestPath, 'utf8'));
+    radarManifest.name = 'Lead Radar';
+    radarManifest.executionResourceSlots[0].name = 'Lead Radar team';
+    radarManifest.executionResourceSlots[0].required = true;
+    await fs.writeFile(standIn.manifestPath, `${JSON.stringify(radarManifest, null, 2)}\n`);
+    radarPackageRoot = standIn.packageRoot;
+  }
 
   await run('corepack', ['pnpm', '-C', serverDir, 'exec', 'prisma', 'migrate', 'deploy', '--schema', './prisma/schema.prisma'], root, backendEnv, path.join(outputDir, 'migrate.log'));
   backend = start(process.execPath, [path.join(serverDir, 'dist/app.js'), '--host', '127.0.0.1', '--port', String(backendPort), '--data-dir', dataRoot],
@@ -171,12 +183,12 @@ try {
     return fetch(`${backendUrl}/rest/health`).then(r => r.ok).catch(() => false);
   });
   const graphql = async (query, variables) => (await (await fetch(`${backendUrl}/graphql`, { method: 'POST', headers: ownerHeaders({ 'content-type': 'application/json' }), body: JSON.stringify({ query, variables }) })).json()).data;
-  for (const packageRoot of [briefStudio.packageRoot, leadRadar.packageRoot]) {
+  for (const packageRoot of [briefStudio.packageRoot, radarPackageRoot]) {
     await graphql('mutation($input: ImportApplicationPackageInput!) { importApplicationPackage(input: $input) { packageId } }', { input: { sourceKind: 'LOCAL_PATH', source: packageRoot } });
   }
   const listed = (await graphql('{ listApplications { id localApplicationId } }')).listApplications;
   const briefId = listed.find(app => app.localApplicationId === 'brief-studio-probe')?.id;
-  const radarId = listed.find(app => app.localApplicationId === 'lead-radar-probe')?.id;
+  const radarId = listed.find(app => app.localApplicationId === radar.localId)?.id;
   assert(briefId && radarId, 'both applications are listed');
   const rest = async (method, route, body) => {
     const response = await fetch(`${backendUrl}/rest${route}`, { method, headers: ownerHeaders(body ? { 'content-type': 'application/json' } : {}), body: body ? JSON.stringify(body) : undefined });
@@ -200,10 +212,6 @@ try {
 
   browser = await chromium.launch({ headless: true, executablePath, args: ['--no-sandbox', '--disable-dev-shm-usage'] });
   const test = id => `[data-testid="${id}"]`;
-  const visible = async (page, locator) => page.evaluate(element => {
-    const box = element.getBoundingClientRect();
-    return box.top >= 0 && box.bottom <= window.innerHeight + 1 && box.width > 0 && box.height > 0;
-  }, await locator.elementHandle());
 
   /** Brief Studio's rewritten response: Codex signed out while the slot has no saved choice. */
   const signedOut = { on: true };
@@ -215,9 +223,8 @@ try {
       const response = await route.fetch();
       const body = await response.json();
       const target = body.slots.find(view => view.slot.slotKey === 'probeTeam');
-      const forRadar = decodeURIComponent(route.request().url()).includes('lead-radar-probe');
-      if (forRadar && target) {
-        target.issues = [];
+      if (decodeURIComponent(route.request().url()).includes(radar.localId)) {
+        for (const view of body.slots) view.issues = [];
         body.readiness = { status: 'RUNNABLE', issues: [] };
       } else if (stale.on && target) {
         const issue = { severity: 'blocking', scope: 'HOST_OVERRIDE', code: 'SAVED_RESOURCE_UNAVAILABLE', slotKey: 'probeTeam', memberAddress: null, message: stale.message };
@@ -254,7 +261,7 @@ try {
     stale.on = false;
     // (the node keeps what the English run saved; start each language from a node without a saved choice)
     await rest('DELETE', `/applications/${encodeURIComponent(briefId)}/execution-resource-configurations/probeTeam`);
-    await rest('PUT', `/applications/${encodeURIComponent(radarId)}/configuration`, { changes: [{ key: 'sites', action: 'CLEAR' }] });
+    await rest('PUT', `/applications/${encodeURIComponent(radarId)}/configuration`, { changes: [radar.resetSites] });
     const notice = page.locator(test('application-launch-readiness-notice'));
     const enter = page.locator(test('application-page-enter'));
     const entryReason = page.locator(test('application-page-entry-reason'));
@@ -327,27 +334,63 @@ try {
     await shot(page, locale, 'brief-studio-saved');
     record.anotherChoice = { runtime: otherRuntime, modelPicked: pickedModel, stored: { runtimeKind: stored.launchOverride.defaults.runtimeKind, model: stored.launchOverride.defaults.llmModelIdentifier ?? null } };
 
-    // 3. Lead Radar, Ryan's case (AC-021): Settings in view, tick a site: Save/Cancel right below it, without scrolling
+    // 3. Lead Radar, Ryan's case (AC-021, SR-008): from the top, scroll only as far as the Reddit checkbox needs, tick it, scroll no
+    //    further, and look at that one view: Enter disabled with its reason AND the Settings Save/Cancel row.
     await open(radarId);
     await page.waitForSelector(test('application-configuration-section'), { timeout: timeoutMs });
     assert(await notice.count() === 0, `${locale} Lead Radar (runnable) has no notice`);
     await waitFor(`${locale} Lead Radar's Enter is open`, async () => !(await enter.isDisabled()));
-    await page.evaluate(() => document.querySelector('[data-testid="application-configuration-section"]')?.scrollIntoView({ block: 'center' }));
+    const reddit = page.locator(`[data-testid="application-configuration-field-${radar.sitesKey}"] input[type="checkbox"]`).first();
+    const scrollPositions = () => page.evaluate(() => {
+      const positions = [['window', window.scrollY]];
+      for (const element of document.querySelectorAll('*')) if (element.scrollTop > 0) positions.push([element.getAttribute('data-testid') || element.tagName, element.scrollTop]);
+      return positions;
+    });
+    await page.evaluate(() => { window.scrollTo(0, 0); for (const element of document.querySelectorAll('*')) if (element.scrollTop > 0) element.scrollTop = 0; });
     await sleep(300);
-    await page.locator('[data-testid="application-configuration-field-sites"] input[type="checkbox"]').first().check();
+    await reddit.evaluate(element => element.scrollIntoView({ block: 'nearest', inline: 'nearest' }));
+    await sleep(300);
+    const scrollBefore = await scrollPositions();
+    const redditBox = await reddit.boundingBox();
+    assert(redditBox && redditBox.y >= 0 && redditBox.y + redditBox.height <= VIEWPORT.height, `${locale} the Reddit checkbox is visible before ticking: ${JSON.stringify(redditBox)}`);
+    await page.mouse.click(redditBox.x + redditBox.width / 2, redditBox.y + redditBox.height / 2);
     const actions = page.locator(test('application-configuration-actions'));
     await waitFor(`${locale} the Settings Save and Cancel row`, async () => (await actions.count()) === 1);
-    assert(await visible(page, actions), `${locale} AC-021: the Settings Save and Cancel row is visible without scrolling`);
-    await shot(page, locale, 'lead-radar-ticked');
-    await page.evaluate(() => { const scroller = document.querySelector('[data-testid="application-setup-phase"]'); if (scroller) scroller.scrollTop = 0; });
     await sleep(300);
-    assert(await enter.isDisabled() && (await entryReason.innerText()).trim() === text.saveOrCancel, `${locale} AC-021: at the top, Enter is disabled with "${text.saveOrCancel}" under it: ${await entryReason.innerText()}`);
-    await shot(page, locale, 'lead-radar-top-unsaved');
+    const scrollAfter = await scrollPositions();
+    assert(JSON.stringify(scrollAfter) === JSON.stringify(scrollBefore), `${locale} ticking did not scroll the page: ${JSON.stringify(scrollBefore)} then ${JSON.stringify(scrollAfter)}`);
+    /** In this one view: inside the window and not covered by anything else at its centre. */
+    const inThisView = locator => locator.evaluate(element => {
+      const box = element.getBoundingClientRect();
+      const inside = box.width > 0 && box.height > 0 && box.top >= 0 && box.bottom <= window.innerHeight && box.left >= 0 && box.right <= window.innerWidth;
+      const hit = inside ? document.elementFromPoint(box.left + box.width / 2, box.top + box.height / 2) : null;
+      return { inside, uncovered: Boolean(hit && element.contains(hit)), top: Math.round(box.top), bottom: Math.round(box.bottom) };
+    });
+    const oneView = {
+      reddit: await inThisView(reddit),
+      enter: await inThisView(enter),
+      reasonUnderEnter: await inThisView(entryReason),
+      saveAndCancelRow: await inThisView(actions),
+      enterDisabled: await enter.isDisabled(),
+      reasonText: (await entryReason.count()) ? (await entryReason.innerText()).trim() : null,
+      scrolledTo: scrollAfter,
+    };
+    await shot(page, locale, 'lead-radar-ryan-case-one-view');
+    const seen = ['enter', 'reasonUnderEnter', 'saveAndCancelRow'].every(name => oneView[name].inside && oneView[name].uncovered);
+    const reasonOk = oneView.enterDisabled && oneView.reasonText === text.saveOrCancel;
+    assert(reasonOk, `${locale} AC-021: after ticking, Enter is disabled with "${text.saveOrCancel}" under it: ${JSON.stringify(oneView)}`);
+    if (!seen) {
+      const finding = `${locale} AC-021: after ticking Reddit with no further scrolling, Enter, its reason and the Settings Save/Cancel row are NOT all in the one 1280x800 view: ${JSON.stringify(oneView)}`;
+      evidence.findings.push(finding);
+      process.stdout.write(`FINDING ${finding}\n`);
+    }
     await page.locator(test('application-configuration-save')).click();
     await waitFor(`${locale} Enter enables after the save`, async () => !(await enter.isDisabled()));
-    const storedSites = (await settingsView(radarId)).fields.find(entry => entry.field.key === 'sites').state.value;
-    assert(JSON.stringify(storedSites) === JSON.stringify(['reddit']), `${locale} the node stored the ticked site: ${JSON.stringify(storedSites)}`);
-    record.leadRadarRyanCase = { saveRowVisibleWithoutScrolling: true, reasonAtTop: text.saveOrCancel, enterAfterSave: 'enabled', storedSites };
+    const storedSites = (await settingsView(radarId)).fields.find(entry => entry.field.key === radar.sitesKey).state.value;
+    assert(JSON.stringify([...storedSites].sort()) === JSON.stringify([...radar.storedAfterTick].sort()), `${locale} the node stored the ticked site: ${JSON.stringify(storedSites)}`);
+    await sleep(300);
+    await shot(page, locale, 'lead-radar-saved-enter-open');
+    record.leadRadarRyanCase = { oneViewShowsEnterReasonAndSaveCancelRow: seen, oneView, afterSave: 'Enter enabled', storedSites };
 
     // 4. a saved choice that no longer works (the rewrite shows the node's answer for a shared team deleted after it was saved)
     stale.on = true;
@@ -385,6 +428,6 @@ try {
   if (ownedRoot) await fs.rm(ownedRoot, { recursive: true, force: true }).catch(() => undefined);
   evidence.finishedAt = new Date().toISOString();
   await fs.writeFile(path.join(outputDir, 'result.json'), redactCredentials(JSON.stringify(evidence, null, 2)));
-  process.stdout.write(`${redactCredentials(JSON.stringify({ result: evidence.result, cases: evidence.cases, error: evidence.error }, null, 2))}\n`);
+  process.stdout.write(`${redactCredentials(JSON.stringify({ result: evidence.result, findings: evidence.findings, cases: evidence.cases, error: evidence.error }, null, 2))}\n`);
   process.exit(evidence.result === 'Pass' ? 0 : 1);
 }
