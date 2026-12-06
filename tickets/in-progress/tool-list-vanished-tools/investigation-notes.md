@@ -11,7 +11,7 @@
 - Finalization target remote / branch: `origin/personal`; no release (the founder decides a later beta)
 - Bootstrap result: worktree created from the refreshed `origin/personal`; ticket folder `tickets/in-progress/tool-list-vanished-tools/`
 - Bootstrap blocker: None
-- Current solution revision ID: `SR-001`
+- Current solution revision ID: `SR-002`
 - Authorities read (requirements gate, 2026-12-06): `references/requirements-engineering.md`, `references/finding-the-cause.md`, `references/ticket-scope.md`; (design gate, 2026-12-06): `references/architecture-design.md`, `references/design-principles.md`, the worktree's `DESIGN.md`, `TESTING.md` (rows "The tools a run gets", "A required input of a server owner", "Both typechecks")
 - Investigation status: Complete for requirements and design
 
@@ -50,6 +50,8 @@
 | 2026-12-06 | Code | `src/agent-tools/browser/register-browser-tools.ts:14-19`; `src/startup/agent-tool-loader.ts:44-62`; `src/agent-tools/mcp/agent-tool-mcp-adapter.ts` (`isAvailable`) | Are built-in tools (browser) racing too? | E-15: built-in tool units are registered by `AgentToolRegistryReadiness` in the application lifecycle before listen; browser support comes from the process environment (`BrowserBridgeConfigResolver.hasSupport(env)`), fixed per process. Not this race | FU-001 |
 | 2026-12-06 | Runtime | `grep "No longer available: droplet"` over the founder's raw traces (memory folder) | When it began | E-16: the same droplet notice on 11-09, 11-10, 11-18, 11-20, 11-25, 12-01, 12-06; all except 11-09 come right after a restart-resume reminder | FU-002 |
 | 2026-12-06 | Command | `git log` for `a9cc802d99` (autobyteus-324, 10-29), autobyteus-285 (restart resume, 11-01, v1.5.11), `ae1e36cded` (autobyteus-638, 11-24) and `aaf76b73d1` (autobyteus-710) | Which change introduced it | E-17: the mechanism exists since autobyteus-324 + autobyteus-285; autobyteus-638 widened the restored set to every running run a person started; `aaf76b73d1` changes only how `mcps.json` is written (not on this path). The other PM leads (`41dc2ade92`, `f35b649a9a`, `4654dacd68`, `56b02294d0`) touch neither the restore order nor tool resolution | — |
+| 2026-12-06 | Code | `src/agent-execution/services/agent-run-manager.ts:140-188` (`beginActivation` → `factory.beginPreparation`, then `onPublished` → `runPublished`); `codex-thread-bootstrapper.ts:301`, `agy-agent-run-backend-factory.ts:173`, `acp-agent-run-backend-factory.ts:219` (ARCH-REV-001, verified) | When non-Claude runs resolve their tools | E-18: Codex, AGY, ACP and native resolve during preparation, before the run is published to `ToolListUpdateService`; Claude activates its session lazily at tracking | — |
+| 2026-12-06 | Code | `tests/e2e/helpers/studio-runtime-test-server.ts:50-75` (ARCH-REV-001, verified) | Which hosts run the startup load | E-19: the in-process E2E host builds the Studio and listens without `scheduleStudioBackgroundTasks`; only `server-runtime.ts:260` schedules the load | — |
 | 2026-12-06 | User | the founder's screenshot via the user interruption | Does this run also have the droplet tools? | This Solution Designer run (Claude Code session, not an AutoByteus-managed Agent Tools session) lists them; answered "yes" | — |
 
 ## Relevant Existing Behavior And Supported Product Paths

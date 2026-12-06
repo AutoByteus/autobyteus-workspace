@@ -1,10 +1,10 @@
-# Solution Handoff — autobyteus-741 (SR-001)
+# Solution Handoff — autobyteus-741 (SR-002)
 
 - Outcome: `Architecture Design Complete`
 - Classification: `task_size=Medium`, `architectural_risk=High` (design-spec.md, Task Size And Architectural Risk)
 - Route: `/architecture_reviewer`. The applied rule: "Architecture Design Complete with task_size=Large or architectural_risk=High".
 - Task: autobyteus-741 in Project `project_a1377344-25db-482a-97cc-ecfdb0fb495a`, delegated by `/project_task_manager` (run `project_task_manager_7c8dce0c4a8b44f88e776a83809dee03`)
-- Worktree / branch / commit: `/Users/normy/autobyteus_org/autobyteus-worktrees/tool-list-vanished-tools`, `codex/tool-list-vanished-tools`, documents at `7adc5a8322`. Base: `origin/personal` at `262545ca43`. Finalization target: `origin/personal`. No release.
+- Worktree / branch / commit: `/Users/normy/autobyteus_org/autobyteus-worktrees/tool-list-vanished-tools`, `codex/tool-list-vanished-tools`, documents at the commit named in the message (SR-002). Base: `origin/personal` at `262545ca43`. Finalization target: `origin/personal`. No release.
 
 ## Package (absolute paths)
 
@@ -48,3 +48,22 @@
 ## Constraints
 
 Do not touch the founder's running runs, his MCP configuration or personal settings. No release. No rule-file change.
+
+## SR-002 (after ARCH-REV-001)
+
+- **AR-001.** Per-run confirmation is now owned by `ToolListUpdateService` (design-spec DS-005, DS-006):
+  - a change count, incremented synchronously;
+  - each run's count at its last re-resolution;
+  - announce or record a removal only when the tools are settled and the run is current;
+  - re-resolve every newly tracked run once, inside its tracking;
+  - a per-run apply chain;
+  - `deliverIfBusy` after every apply.
+- **AR-002.** The signal starts settled. `server-runtime.ts` calls `McpConfigService.declareStartupLoad()` right after `buildStudioServer`, before the stages, listen and restore. The in-process E2E host stays settled.
+- **AR-003.** The whole `loadAllAndRegister` body runs in the replacement that completes the startup load.
+- **Recommendations adopted:**
+  - application routes compared by identity fields and `fingerprint`;
+  - the `replaceForRun` comment;
+  - the `resetInstance()` note.
+- **The SR-001 rename is dropped:** `onDefinitionsChanged` stays, and `onConfiguredToolsChanged` is added.
+- Red-first tests for each finding are listed in the design spec, Guidance For Implementation.
+- Requirements are unchanged; the classification is unchanged (Medium / High).

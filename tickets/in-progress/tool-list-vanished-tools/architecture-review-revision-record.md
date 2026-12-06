@@ -1,0 +1,33 @@
+# Architecture Review Revision Record — autobyteus-741
+
+## Revision Index
+
+| Revision ID | Review Round / Trigger | Related Solution Revision IDs | Prior Decision | Current Decision | Affected Finding IDs |
+| --- | --- | --- | --- | --- | --- |
+| ARCH-REV-001 | Round 1 / Solution Designer handoff (Architecture Design Complete, Medium / High) | SR-001 | N/A | Fail (Design Impact) | AR-001, AR-002, AR-003 |
+
+## Revision Entries
+
+### ARCH-REV-001 — Initial review: per-run confirmation and the startup-load owner
+
+- Canonical design review report: `/Users/normy/autobyteus_org/autobyteus-worktrees/tool-list-vanished-tools/tickets/in-progress/tool-list-vanished-tools/design-review-report.md`
+- Review round and trigger: round 1, the Solution Designer's handoff of 2026-12-06 (`solution-handoff.md`)
+- Triggering role, report path, and finding IDs: Solution Designer; N/A
+- Relevant solution revision IDs: `SR-001`
+- Prior authoritative decision: N/A
+- Current authoritative decision: `Fail` (Design Impact). Score 9.3/10; below the bar: category 3 (AR-001, High) and category 4 (AR-002, Medium).
+- What changed in the review result or what baseline was established:
+  - Baseline. Confirmed: the behavior basis, the classification, the signal's ownership and shape, the `replaceForRun` no-op (application routes are plain and carry a `fingerprint`), the removal of the five early returns, and persisted data `Not Affected`.
+  - Found:
+    - AR-001: a registry that is settled is treated as a removal confirmed for every run. Inputs during the settle pass and runs in preparation at settling (Codex, ACP, AGY, native) are not covered, and a busy run's confirmed removal is not delivered now.
+    - AR-002: the startup load is declared by the composition but run by `server-runtime`, so the in-process E2E host never settles.
+    - AR-003: the wrap's extent in `loadAllAndRegister`.
+
+#### Prior Finding Resolution
+
+None.
+
+- New or remaining finding IDs: AR-001 (High), AR-002 (Medium), AR-003 (Low)
+- Material classification changes: none (Medium / High agreed)
+- Recommended recipient: Solution Designer
+- Remaining risks or uncertainty: RSK-001 (accepted), FU-003 (out of scope)
