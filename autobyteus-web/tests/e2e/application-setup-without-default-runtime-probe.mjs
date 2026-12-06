@@ -2,7 +2,7 @@
 // The application page (autobyteus-732's design) of an application whose bundled default cannot run, in a real browser against a
 // real node (autobyteus-55 SR-005: AC-003..AC-008, AC-012, AC-021, AC-023, AC-028, AC-029).
 //
-// A probe-owned built node imports two applications built from the configuration fixture: "Brief Studio" (one team slot whose
+// A probe-owned built node imports three applications (the third, a runnable one that is entered for the Configure panel, is built from the fixture as is): "Brief Studio" (one team slot whose
 // default is Codex App Server, no settings) and "Lead Radar" (one team slot, and settings: sites to search and a required
 // Tavily key). A probe-owned Nuxt dev server serves Studio and headless Chromium (owner credential on every request, as the
 // desktop does) opens them at 1280x800, in English and in Chinese.
@@ -29,6 +29,10 @@
 //      five settings) instead of the stand-in built from the configuration fixture.
 //   4. A saved choice that no longer works (rewritten response): the agent line, the notice and the reason under Enter say it in
 //      plain words, no identifier and no server sentence, and the team shows no "Loading current team members" line.
+//   5. AC-031 (SR-009): the Save/Cancel row of a part with unsaved changes stays at the bottom of the view inside its own part:
+//      an agent card taller than the view, Lead Radar's agent card and Settings both with changes (the rows never overlap), and the
+//      Configure side panel of an entered application. Each is scanned top to bottom: sticky, inside its part, in view while its
+//      part is on screen. (A smaller window height makes the card or the panel taller than the view; the height is recorded.)
 //
 // Prerequisites: `pnpm -C autobyteus-server-ts build` (this worktree), a Chromium (see --browser-executable).
 // Run: `pnpm -C autobyteus-web test:e2e:application-setup-without-default-runtime -- --output-dir=<new folder>`.
@@ -60,9 +64,9 @@ const timeoutMs = Number(arg('timeout-ms', '180000'));
 const leadRadarPackage = arg('lead-radar-package', null);
 /** Lead Radar as the probe imports it: the real 1.0.0 package when given (an agent slot, its sites field is `platforms`), else a stand-in. */
 const radar = leadRadarPackage
-  ? { localId: 'lead-radar', sitesKey: 'platforms', resetSites: { key: 'platforms', action: 'SET_VALUE', value: ['hackernews'] }, storedAfterTick: ['reddit', 'hackernews'] }
-  : { localId: 'lead-radar-probe', sitesKey: 'sites', resetSites: { key: 'sites', action: 'CLEAR' }, storedAfterTick: ['reddit'] };
-const evidence = { startedAt: new Date().toISOString(), result: 'Fail', findings: [], leadRadarPackage: leadRadarPackage ?? 'stand-in from the configuration fixture', platform: `${process.platform}-${process.arch}`, node: process.version, browserExecutable: executablePath || 'playwright-default', cases: {}, error: null };
+  ? { localId: 'lead-radar', slotKey: 'leadFinder', sitesKey: 'platforms', resetSites: { key: 'platforms', action: 'SET_VALUE', value: ['hackernews'] }, storedAfterTick: ['reddit', 'hackernews'] }
+  : { localId: 'lead-radar-probe', slotKey: 'probeTeam', sitesKey: 'sites', resetSites: { key: 'sites', action: 'CLEAR' }, storedAfterTick: ['reddit'] };
+const evidence = { startedAt: new Date().toISOString(), result: 'Fail', findings: [], failures: [], leadRadarPackage: leadRadarPackage ?? 'stand-in from the configuration fixture', platform: `${process.platform}-${process.arch}`, node: process.version, browserExecutable: executablePath || 'playwright-default', cases: {}, error: null };
 const assert = (condition, message) => { if (!condition) throw new Error(message); };
 const sleep = ms => new Promise(resolve => setTimeout(resolve, ms));
 const waitFor = async (description, fn) => {
@@ -183,13 +187,16 @@ try {
     return fetch(`${backendUrl}/rest/health`).then(r => r.ok).catch(() => false);
   });
   const graphql = async (query, variables) => (await (await fetch(`${backendUrl}/graphql`, { method: 'POST', headers: ownerHeaders({ 'content-type': 'application/json' }), body: JSON.stringify({ query, variables }) })).json()).data;
-  for (const packageRoot of [briefStudio.packageRoot, radarPackageRoot]) {
+  // A third application for the Configure panel (AC-031): the fixture's own default slot, which this node can run, so it can be entered.
+  const configureApp = buildConfigurationProbePackage({ destination: path.join(ownedRoot, 'package-configure'), applicationId: 'configure-panel-probe' });
+  for (const packageRoot of [briefStudio.packageRoot, radarPackageRoot, configureApp.packageRoot]) {
     await graphql('mutation($input: ImportApplicationPackageInput!) { importApplicationPackage(input: $input) { packageId } }', { input: { sourceKind: 'LOCAL_PATH', source: packageRoot } });
   }
   const listed = (await graphql('{ listApplications { id localApplicationId } }')).listApplications;
   const briefId = listed.find(app => app.localApplicationId === 'brief-studio-probe')?.id;
   const radarId = listed.find(app => app.localApplicationId === radar.localId)?.id;
-  assert(briefId && radarId, 'both applications are listed');
+  const configureId = listed.find(app => app.localApplicationId === 'configure-panel-probe')?.id;
+  assert(briefId && radarId && configureId, 'the three applications are listed');
   const rest = async (method, route, body) => {
     const response = await fetch(`${backendUrl}/rest${route}`, { method, headers: ownerHeaders(body ? { 'content-type': 'application/json' } : {}), body: body ? JSON.stringify(body) : undefined });
     return { status: response.status, body: await response.json().catch(() => null) };
@@ -226,6 +233,8 @@ try {
       if (decodeURIComponent(route.request().url()).includes(radar.localId)) {
         for (const view of body.slots) view.issues = [];
         body.readiness = { status: 'RUNNABLE', issues: [] };
+      } else if (!decodeURIComponent(route.request().url()).includes('brief-studio-probe')) {
+        // the Configure panel's application: the node's own answer
       } else if (stale.on && target) {
         const issue = { severity: 'blocking', scope: 'HOST_OVERRIDE', code: 'SAVED_RESOURCE_UNAVAILABLE', slotKey: 'probeTeam', memberAddress: null, message: stale.message };
         Object.assign(target, {
@@ -245,6 +254,49 @@ try {
       return route.fulfill({ response, json: body });
     });
   };
+  /** One reading of each named part and its Save/Cancel row per scroll position, top to bottom (AC-031). */
+  const scanRows = (page, scrollerSelector, parts) => page.evaluate(async ({ scrollerSelector, parts }) => {
+    const scroller = document.querySelector(scrollerSelector);
+    const box = element => { const rect = element.getBoundingClientRect(); return { top: Math.round(rect.top), bottom: Math.round(rect.bottom) }; };
+    const max = scroller.scrollHeight - scroller.clientHeight;
+    const readings = [];
+    for (let top = 0; ; top += 120) {
+      scroller.scrollTop = Math.min(top, max);
+      await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+      readings.push({
+        scrollTop: Math.round(scroller.scrollTop), view: box(scroller),
+        parts: parts.map(part => {
+          const partElement = document.querySelector(part.part);
+          const rowElement = partElement?.querySelector(part.row);
+          return rowElement ? { name: part.name, part: box(partElement), row: box(rowElement), position: getComputedStyle(rowElement).position } : { name: part.name, row: null };
+        }),
+      });
+      if (top >= max) break;
+    }
+    scroller.scrollTop = 0;
+    return { scrollable: max > 0, readings };
+  }, { scrollerSelector, parts });
+  /** What must hold at every scroll position: pinned (sticky), inside its own part, in view while there is room, never over another row. */
+  const rowProblems = (scan, label) => {
+    const problems = [];
+    for (const { scrollTop, view, parts } of scan.readings) {
+      const present = parts.filter(part => part.row);
+      for (const part of present) {
+        if (part.position !== 'sticky') problems.push(`${label}: the ${part.name} row is ${part.position}, not sticky (scroll ${scrollTop})`);
+        if (part.row.top < part.part.top - 1 || part.row.bottom > part.part.bottom + 1) problems.push(`${label}: the ${part.name} row leaves its own part at scroll ${scrollTop}: ${JSON.stringify(part)}`);
+        const onScreen = part.part.bottom > view.top && part.part.top < view.bottom;
+        const roomForRow = part.part.top + (part.row.bottom - part.row.top) <= view.bottom;
+        if (onScreen && roomForRow && part.row.bottom > view.bottom + 1) problems.push(`${label}: the ${part.name} row is below the view at scroll ${scrollTop}: ${JSON.stringify({ view, ...part })}`);
+      }
+      for (let first = 0; first < present.length; first++) for (let second = first + 1; second < present.length; second++) {
+        if (present[first].row.top < present[second].row.bottom && present[second].row.top < present[first].row.bottom) problems.push(`${label}: the ${present[first].name} and ${present[second].name} rows overlap at scroll ${scrollTop}`);
+      }
+    }
+    return problems;
+  };
+  const AGENT_PART = { name: 'agent', part: '[data-testid="application-launch-setup-slot"]', row: '[data-testid="application-launch-setup-slot-actions"]' };
+  const SETTINGS_PART = { name: 'settings', part: '[data-testid="application-configuration-section"]', row: '[data-testid="application-configuration-actions"]' };
+  const PAGE_SCROLLER = '[data-testid="application-setup-phase"]';
   const shot = (page, locale, name) => page.screenshot({ path: path.join(outputDir, `application-setup-without-default-runtime-${locale}-${name}.png`) });
 
   for (const locale of ['en', 'zh-CN']) {
@@ -416,9 +468,74 @@ try {
     record.staleSavedChoice = { secondLine: 'none', name: text.staleName, tag: text.staleTag, reasonUnderEnter: text.staleReason, noLoadingLine: true };
     stale.on = false;
 
+    // 5. AC-031 (SR-009): the Save/Cancel row of a part with unsaved changes stays at the bottom of the view inside its own part
+    const ac031 = record.ac031 = {};
+    //  a. an agent card taller than the view: Brief Studio's team with its members open and a runtime change
+    await rest('DELETE', `/applications/${encodeURIComponent(briefId)}/execution-resource-configurations/probeTeam`);
+    await open(briefId);
+    await waitFor(`${locale} the notice for AC-031`, async () => (await notice.count()) > 0);
+    await runtimeSelect.selectOption(otherRuntime);
+    await page.locator(`${test('application-launch-setup-slot')} details`).first().evaluate(details => { details.open = true; });
+    await page.locator(test('application-launch-setup-slot-actions')).waitFor({ timeout: timeoutMs });
+    const cardHeight = await page.locator(test('application-launch-setup-slot')).evaluate(card => Math.round(card.getBoundingClientRect().height));
+    const shortHeight = Math.max(420, Math.min(VIEWPORT.height, cardHeight - 120));
+    await page.setViewportSize({ width: VIEWPORT.width, height: shortHeight });
+    await sleep(400);
+    const agentScan = await scanRows(page, PAGE_SCROLLER, [AGENT_PART]);
+    assert(agentScan.scrollable, `${locale} AC-031 the agent card page scrolls at ${shortHeight}px`);
+    const agentProblems = rowProblems(agentScan, `${locale} AC-031 agent card`);
+    const pinnedAtTop = agentScan.readings[0].parts[0];
+    assert(pinnedAtTop.row.bottom <= agentScan.readings[0].view.bottom + 1 && pinnedAtTop.part.bottom > agentScan.readings[0].view.bottom, `${locale} AC-031 the agent row is in view although its place is below: ${JSON.stringify(pinnedAtTop)}`);
+    await page.evaluate(selector => { document.querySelector(selector).scrollTop = 160; }, PAGE_SCROLLER);
+    await sleep(300);
+    await shot(page, locale, 'ac031-agent-card-taller-than-the-view');
+    ac031.agentCard = { cardHeight, viewHeight: shortHeight, problems: agentProblems };
+    await page.setViewportSize(VIEWPORT);
+    await sleep(300);
+    await page.locator(test('application-launch-setup-reset-probeTeam')).click();
+    //  b. Lead Radar: the agent card and Settings both changed: the two rows never overlap
+    await open(radarId);
+    await page.waitForSelector(test('application-configuration-section'), { timeout: timeoutMs });
+    const radarRuntime = page.locator(`${test('application-launch-setup-slot')} select`).first();
+    await radarRuntime.selectOption(await radarRuntime.evaluate(select => [...select.options].find(option => option.value && !option.disabled && option.value !== select.value)?.value));
+    await page.locator(`[data-testid="application-configuration-field-${radar.sitesKey}"] input[type="checkbox"]`).first().click();
+    await page.locator(test('application-launch-setup-slot-actions')).waitFor({ timeout: timeoutMs });
+    await page.locator(test('application-configuration-actions')).waitFor({ timeout: timeoutMs });
+    await sleep(300);
+    const bothScan = await scanRows(page, PAGE_SCROLLER, [AGENT_PART, SETTINGS_PART]);
+    ac031.twoParts = { scrollable: bothScan.scrollable, problems: rowProblems(bothScan, `${locale} AC-031 two parts`) };
+    await page.evaluate(selector => { document.querySelector(selector).scrollTop = 200; }, PAGE_SCROLLER);
+    await sleep(300);
+    await shot(page, locale, 'ac031-lead-radar-two-changed-parts');
+    await page.locator(test('application-configuration-reset')).click();
+    await page.locator(test(`application-launch-setup-reset-${radar.slotKey}`)).click();
+    //  c. the Configure side panel of an entered application, with a changed setting
+    await open(configureId);
+    await waitFor(`${locale} the Configure panel's application can be entered`, async () => !(await enter.isDisabled()));
+    await enter.click();
+    await page.waitForSelector(test('application-full-mode-bar'), { timeout: timeoutMs });
+    await page.locator(test('application-full-mode-menu-button')).click();
+    await page.locator(`${test('application-full-mode-menu')} [role="menuitem"]`).nth(1).click();
+    const panel = test('application-configure-panel');
+    await page.waitForSelector(`${panel} ${test('application-configuration-section')}`, { timeout: timeoutMs });
+    await page.setViewportSize({ width: VIEWPORT.width, height: 520 });
+    await sleep(400);
+    await page.locator(`${panel} #application-configuration-greeting`).fill('changed in the panel');
+    await page.locator(`${panel} ${test('application-configuration-actions')}`).waitFor({ timeout: timeoutMs });
+    const panelScan = await scanRows(page, `${panel} .overflow-y-auto`, [SETTINGS_PART]);
+    assert(panelScan.scrollable, `${locale} AC-031 the Configure panel scrolls at 520px`);
+    const panelProblems = rowProblems(panelScan, `${locale} AC-031 Configure panel`);
+    const panelTop = panelScan.readings[0].parts[0];
+    assert(panelTop.row.bottom <= panelScan.readings[0].view.bottom + 1 && panelTop.part.bottom > panelScan.readings[0].view.bottom, `${locale} AC-031 the Settings row is in view in the Configure panel: ${JSON.stringify(panelTop)}`);
+    await shot(page, locale, 'ac031-configure-panel');
+    ac031.configurePanel = { viewHeight: 520, problems: panelProblems };
+    await page.setViewportSize(VIEWPORT);
+    for (const [name, found] of Object.entries(ac031)) evidence.failures.push(...found.problems.slice(0, 3).map(problem => `${name}: ${problem}`));
+
     record.pageErrors = errors.map(message => message.slice(0, 160));
     await context.close();
   }
+  assert(evidence.failures.length === 0, `AC-031: ${evidence.failures.join(' | ')}`);
   evidence.result = 'Pass';
 } catch (error) {
   evidence.error = error?.stack || String(error);

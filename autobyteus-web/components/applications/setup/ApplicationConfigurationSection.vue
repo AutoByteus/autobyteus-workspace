@@ -91,7 +91,12 @@ const isPanel = computed(() => props.presentation === 'panel')
 const articleClasses = computed(() => isPanel.value
   ? 'border-t border-slate-200 pt-6'
   : 'rounded-xl border border-slate-200 bg-white p-6 shadow-sm')
-const actionRowClasses = 'mt-5 flex flex-wrap items-center gap-3'
+/** While something is unsaved or saving, the row stays at the bottom of the view inside this section (autobyteus-55 REQ-023, AC-031). */
+const actionRowClasses = computed(() => (
+  props.configuration.dirty || props.configuration.saving
+    ? 'sticky bottom-0 z-10 mt-5 flex flex-wrap items-center gap-3 border-t border-slate-200 bg-white py-3'
+    : 'mt-5 flex flex-wrap items-center gap-3'
+))
 const primaryActionClasses = ''
 
 /** A refused draft first, then what is wrong with the saved state of the field. */
