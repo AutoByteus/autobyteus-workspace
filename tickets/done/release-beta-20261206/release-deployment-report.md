@@ -122,8 +122,9 @@
 - His app updated itself to beta.12 and restarted (the platform's restart notice, 20:51 UTC). I changed nothing there. I read the three migration logs, the extension folder names, the extension's log (login links redacted) and the process list (`evidence/delivery/desktop-after-update.txt`).
 - The three migrations on his real data, all `failedCount` 0: application short folders 7 of 7 migrated; Tailscale extension id 3 of 3 (folder moved to `private-network-tailscale`, the package id, the on/off state); peer provider 1 of 1 (a paired node now names `private-network-tailscale`).
 - After the first start the old program (0.1.0) came back up from the new folder. At 20:52 UTC the extension was updated to 1.1.0 in Settings: "package verified: its SHA-256 matches the signed list of extensions", network program 0.2.0 installed and started; the `state` folder (membership) is kept. This proves steps 2, 3, 4 and 6 end to end on a real installation.
-- One line in that update: `stop failed: stop() did not answer within 5 seconds`. The old program had already stopped 5 seconds earlier, and the update went on. The same message appears in his server log three times under the old id `private-network`, before this release: it is older behaviour, recorded as FU-REL12-01.
-- **Not checked by me:** that his computer is reachable by his other devices over the tailnet after the update (the Nodes card / Tailscale admin shows it; the founder's check).
+- One line in that update: `stop failed: stop() did not answer within 5 seconds`. **Corrected in DR-002** (an earlier version of this report said the old program had already stopped; that was wrong): the extension logs `program stopped` when `stop()` *begins*, before it stops anything. The old program did not exit within 5 seconds of its input closing; the extension kills it only after 5 seconds, which is also the host's limit, so the host logged the timeout and went on. The old process is gone and the update succeeded. A minor defect, older than this release (the same message is in his server log under the old id `private-network`); FU-REL12-01.
+- **Connection after the update** (read-only, 20:57–20:58Z; `evidence/delivery/desktop-connection-check.txt`): the program's membership is `joined` and its key is valid until 2027-05-31; the new program holds connections to Tailscale's control server and to a Tailscale relay; no sign-in was asked for. This is evidence from the program's files and sockets, not the product's own status answer, which needs the node's key (not read or used).
+- **Not checked:** that the paired node on his private network is reachable from this computer, and that his other devices reach it. Outbound traffic goes through the program's local relay, which needs a per-run credential only the server holds, and this Mac's own Tailscale app is stopped. The Nodes page shows it (the founder's check).
 
 ## Post-Finalization Cleanup
 
@@ -150,7 +151,7 @@
 
 ## Known Open Items
 
-- That the founder's computer is reachable over his tailnet after the extension update (his check; the update itself succeeded).
+- That the paired node on the founder's private network is reachable from his computer, and that his other devices reach it (his check; his node is joined and connected to Tailscale).
 - FU-REL12-01 (`follow-ups.md`).
 - PN-08 red (FU-737-02, Task 745), a known item the PM's gate 5 lists.
 - The proposed `RELEASE.md` wording (above), which waits for the founder's yes.
