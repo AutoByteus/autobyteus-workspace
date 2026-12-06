@@ -1,0 +1,334 @@
+
+[1m[30m[46m RUN [49m[39m[22m [36mv4.1.12 [39m[90m/private/tmp/api732r2/wt/autobyteus-server-ts[39m
+
+Prisma schema loaded from prisma/schema.prisma
+Datasource "db": SQLite database "test.db" at "file:/private/tmp/api732r2/wt/autobyteus-server-ts/tests/.tmp/server-data/db/test.db"
+
+Applying migration `20260203074245_init`
+Applying migration `20260208094000_add_external_channel_tables`
+Applying migration `20260209174500_add_channel_message_receipt_turn_id`
+Applying migration `20260209213000_remove_agent_conversation_tables`
+Applying migration `20260210101500_add_agent_avatar`
+Applying migration `20260210192000_add_agent_team_avatar`
+Applying migration `20260211214500_add_sync_columns_and_tombstones`
+Applying migration `20260212070000_remove_workflow_definition`
+Applying migration `20260309103000_add_channel_binding_launch_preset`
+Applying migration `20260310153000_add_channel_binding_team_definition_id`
+Applying migration `20260331102000_remove_channel_bindings_table`
+Applying migration `20260331130000_receipt_lifecycle_and_remove_channel_idempotency`
+Applying migration `20260517090000_add_app_data_migration_records`
+Applying migration `20260624090000_add_token_usage_ledger_events`
+Applying migration `20260625193000_token_usage_component_pricing_explainability`
+Applying migration `20260629120000_add_token_usage_display_fields`
+Applying migration `20260702093000_token_usage_execution_address`
+Applying migration `20260726090000_add_secret_vault`
+Applying migration `20260730090000_add_token_usage_provider_name`
+Applying migration `20260801090000_token_usage_member_display_name`
+Applying migration `20260814090000_team_run_execution_tree_v1`
+Applying migration `20260819090000_add_token_usage_run_records`
+Applying migration `20260820090000_redesign_app_data_migration_summary`
+Applying migration `20260822090000_add_token_usage_analytics`
+Applying migration `20260923130000_add_claude_sdk_usage_state`
+Applying migration `20260924120000_remove_external_channel_tables`
+Applying migration `20261009120000_token_meter_context_readings`
+
+Database reset successful
+
+The following migration(s) have been applied:
+
+migrations/
+  └─ 20260203074245_init/
+    └─ migration.sql
+  └─ 20260208094000_add_external_channel_tables/
+    └─ migration.sql
+  └─ 20260209174500_add_channel_message_receipt_turn_id/
+    └─ migration.sql
+  └─ 20260209213000_remove_agent_conversation_tables/
+    └─ migration.sql
+  └─ 20260210101500_add_agent_avatar/
+    └─ migration.sql
+  └─ 20260210192000_add_agent_team_avatar/
+    └─ migration.sql
+  └─ 20260211214500_add_sync_columns_and_tombstones/
+    └─ migration.sql
+  └─ 20260212070000_remove_workflow_definition/
+    └─ migration.sql
+  └─ 20260309103000_add_channel_binding_launch_preset/
+    └─ migration.sql
+  └─ 20260310153000_add_channel_binding_team_definition_id/
+    └─ migration.sql
+  └─ 20260331102000_remove_channel_bindings_table/
+    └─ migration.sql
+  └─ 20260331130000_receipt_lifecycle_and_remove_channel_idempotency/
+    └─ migration.sql
+  └─ 20260517090000_add_app_data_migration_records/
+    └─ migration.sql
+  └─ 20260624090000_add_token_usage_ledger_events/
+    └─ migration.sql
+  └─ 20260625193000_token_usage_component_pricing_explainability/
+    └─ migration.sql
+  └─ 20260629120000_add_token_usage_display_fields/
+    └─ migration.sql
+  └─ 20260702093000_token_usage_execution_address/
+    └─ migration.sql
+  └─ 20260726090000_add_secret_vault/
+    └─ migration.sql
+  └─ 20260730090000_add_token_usage_provider_name/
+    └─ migration.sql
+  └─ 20260801090000_token_usage_member_display_name/
+    └─ migration.sql
+  └─ 20260814090000_team_run_execution_tree_v1/
+    └─ migration.sql
+  └─ 20260819090000_add_token_usage_run_records/
+    └─ migration.sql
+  └─ 20260820090000_redesign_app_data_migration_summary/
+    └─ migration.sql
+  └─ 20260822090000_add_token_usage_analytics/
+    └─ migration.sql
+  └─ 20260923130000_add_claude_sdk_usage_state/
+    └─ migration.sql
+  └─ 20260924120000_remove_external_channel_tables/
+    └─ migration.sql
+  └─ 20261009120000_token_meter_context_readings/
+    └─ migration.sql
+
+(node:85613) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+[90mstdout[2m | tests/e2e/runtime/application-reload-repair.e2e.test.ts
+[22m[39mAgentFactory (Singleton) initialized.
+
+[90mstdout[2m | tests/e2e/runtime/application-reload-repair.e2e.test.ts[2m > [22m[2mApplication reload and repair (real studio server, Brief Studio, scripted CLIs)
+[22m[39mPlatform detection: Windows=false
+App root directory: /private/tmp/api732r2/wt/autobyteus-server-ts
+App data directory: /private/tmp/api732r2/wt/autobyteus-server-ts/tests/.tmp/server-data
+Custom app data directory set to: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/application-reload-repair-e2e-ClDojQ/data
+Updated config file path to /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/application-reload-repair-e2e-ClDojQ/data/.env
+Loading environment from: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/application-reload-repair-e2e-ClDojQ/data/.env
+◇ injected env (2) from ../../../../var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/application-reload-repair-e2e-ClDojQ/data/.env // tip: ⌘ override existing { override: true }
+Environment variables loaded successfully
+Server public base URL configured to: http://localhost:8000
+=== Starting logging configuration ===
+Logging config file is ignored in Node.js: /private/tmp/api732r2/wt/autobyteus-server-ts/logging_config.ini
+============================================================
+SERVER PUBLIC URL: http://localhost:8000
+APP ROOT DIRECTORY: /private/tmp/api732r2/wt/autobyteus-server-ts
+APP DATA DIRECTORY: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/application-reload-repair-e2e-ClDojQ/data
+DB DIRECTORY: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/application-reload-repair-e2e-ClDojQ/data/db
+LOGS DIRECTORY: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/application-reload-repair-e2e-ClDojQ/data/logs
+DOWNLOAD DIRECTORY: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/application-reload-repair-e2e-ClDojQ/data/download
+MEMORY DIRECTORY: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/application-reload-repair-e2e-ClDojQ/data/memory
+============================================================
+Initialized server settings service with 40 predefined settings
+
+[90mstdout[2m | tests/e2e/runtime/application-reload-repair.e2e.test.ts[2m > [22m[2mApplication reload and repair (real studio server, Brief Studio, scripted CLIs)
+[22m[39mAgentRunManager initialized.
+
+[90mstderr[2m | tests/e2e/runtime/application-reload-repair.e2e.test.ts[2m > [22m[2mApplication reload and repair (real studio server, Brief Studio, scripted CLIs)
+[22m[39m[2026-12-06T01:52:29.680Z] [WARN] [sandboxes] The sandbox start sweep did not finish: NodeIdentityNotMigratedError: This node's identity is waiting for its data migration.
+
+[90mstderr[2m | tests/e2e/runtime/application-reload-repair.e2e.test.ts[2m > [22m[2mApplication reload and repair (real studio server, Brief Studio, scripted CLIs)
+[22m[39mNode access: local control socket not opened. The node's local control socket path is 129 bytes, longer than the 103 bytes a Unix socket path may have: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/application-reload-repair-e2e-ClDojQ/data/node-access/local-control.sock. Use a shorter data folder path.
+
+[90mstdout[2m | tests/e2e/runtime/application-reload-repair.e2e.test.ts[2m > [22m[2mApplication reload and repair (real studio server, Brief Studio, scripted CLIs)
+[22m[39mAgentRunManager initialized.
+
+[90mstderr[2m | tests/e2e/runtime/application-reload-repair.e2e.test.ts[2m > [22m[2mApplication reload and repair (real studio server, Brief Studio, scripted CLIs)
+[22m[39mPrivate network: caller socket not opened. The private network's caller socket path is 126 bytes, longer than the 103 bytes a Unix socket path may have: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/application-reload-repair-e2e-ClDojQ/data/private-network/caller.sock. Use a shorter data folder path.
+
+[90mstdout[2m | tests/e2e/runtime/application-reload-repair.e2e.test.ts[2m > [22m[2mApplication reload and repair (real studio server, Brief Studio, scripted CLIs)
+[22m[39mLoading workspace packages to trigger registration...
+
+[90mstdout[2m | tests/e2e/runtime/application-reload-repair.e2e.test.ts[2m > [22m[2mApplication reload and repair (real studio server, Brief Studio, scripted CLIs)
+[22m[39mSuccessfully loaded workspace packages.
+
+[90mstdout[2m | tests/e2e/runtime/application-reload-repair.e2e.test.ts[2m > [22m[2mApplication reload and repair (real studio server, Brief Studio, scripted CLIs)
+[22m[39mCreating temp workspace at: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/application-reload-repair-e2e-ClDojQ/data/temp_workspace
+Created metadata-only FileSystemWorkspace at /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/application-reload-repair-e2e-ClDojQ/data/temp_workspace.
+Initialized TempWorkspace at /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/application-reload-repair-e2e-ClDojQ/data/temp_workspace with fixed ID 'temp_ws_default'
+Temp workspace created and cached with ID: temp_ws_default
+
+[90mstdout[2m | tests/e2e/runtime/application-reload-repair.e2e.test.ts[2m > [22m[2mApplication reload and repair (real studio server, Brief Studio, scripted CLIs)
+[22m[39mRegistering agent customization processors...
+Input processor definition 'WorkspacePathSanitizationProcessor' (class: 'WorkspacePathSanitizationProcessor') registered successfully.
+Registered input processor 'WorkspacePathSanitizationProcessor'.
+Input processor definition 'UserInputContextBuildingProcessor' (class: 'UserInputContextBuildingProcessor') registered successfully.
+Registered input processor 'UserInputContextBuildingProcessor'.
+LLM response processor definition 'MediaUrlTransformerProcessor' (class: 'MediaUrlTransformerProcessor') registered successfully.
+Registered LLM response processor 'MediaUrlTransformerProcessor'.
+Agent customization processor registration complete.
+
+[90mstdout[2m | tests/e2e/runtime/application-reload-repair.e2e.test.ts[2m > [22m[2mApplication reload and repair (real studio server, Brief Studio, scripted CLIs)
+[22m[39mSuccessfully registered tool definition: 'read_file'
+Successfully registered tool definition: 'write_file'
+Successfully registered tool definition: 'edit_file'
+Successfully registered tool definition: 'run_bash'
+Successfully registered tool definition: 'search_web'
+Successfully registered tool definition: 'download_media'
+Successfully registered tool definition: 'read_url'
+
+[90mstdout[2m | tests/e2e/runtime/application-reload-repair.e2e.test.ts[2m > [22m[2mApplication reload and repair (real studio server, Brief Studio, scripted CLIs)
+[22m[39mRegistered required tool unit: Core Tools
+
+[90mstdout[2m | tests/e2e/runtime/application-reload-repair.e2e.test.ts[2m > [22m[2mApplication reload and repair (real studio server, Brief Studio, scripted CLIs)
+[22m[39mSuccessfully registered tool definition: 'get_project_task'
+Successfully registered tool definition: 'list_projects'
+Successfully registered tool definition: 'list_project_tasks'
+Successfully registered tool definition: 'search_project_tasks'
+Successfully registered tool definition: 'create_project'
+Successfully registered tool definition: 'update_project'
+Successfully registered tool definition: 'create_task'
+Successfully registered tool definition: 'update_task'
+
+[90mstdout[2m | tests/e2e/runtime/application-reload-repair.e2e.test.ts[2m > [22m[2mApplication reload and repair (real studio server, Brief Studio, scripted CLIs)
+[22m[39mRegistered required tool unit: Project Task Tools
+
+[90mstdout[2m | tests/e2e/runtime/application-reload-repair.e2e.test.ts[2m > [22m[2mApplication reload and repair (real studio server, Brief Studio, scripted CLIs)
+[22m[39mSuccessfully registered tool definition: 'delegate_task'
+Successfully registered tool definition: 'generate_image'
+Successfully registered tool definition: 'edit_image'
+Successfully registered tool definition: 'generate_speech'
+Successfully registered tool definition: 'generate_video'
+Registered required tool unit: Task Delegation Tools
+Registered required tool unit: Media Tools
+
+[90mstdout[2m | tests/e2e/runtime/application-reload-repair.e2e.test.ts[2m > [22m[2mApplication reload and repair (real studio server, Brief Studio, scripted CLIs)
+[22m[39mSuccessfully registered tool definition: 'publish_artifacts'
+
+[90mstdout[2m | tests/e2e/runtime/application-reload-repair.e2e.test.ts[2m > [22m[2mApplication reload and repair (real studio server, Brief Studio, scripted CLIs)
+[22m[39mRegistered required tool unit: Published Artifact Tools
+
+[90mstdout[2m | tests/e2e/runtime/application-reload-repair.e2e.test.ts[2m > [22m[2mApplication reload and repair (real studio server, Brief Studio, scripted CLIs)
+[22m[39mSuccessfully registered tool definition: 'list_available_agents'
+Successfully registered tool definition: 'list_peer_nodes'
+Successfully registered tool definition: 'list_running_agents'
+
+[90mstdout[2m | tests/e2e/runtime/application-reload-repair.e2e.test.ts[2m > [22m[2mApplication reload and repair (real studio server, Brief Studio, scripted CLIs)
+[22m[39mRegistered required tool unit: Agent Discovery Tools
+
+[90mstdout[2m | tests/e2e/runtime/application-reload-repair.e2e.test.ts[2m > [22m[2mApplication reload and repair (real studio server, Brief Studio, scripted CLIs)
+[22m[39mSuccessfully registered tool definition: 'send_message_to'
+Successfully registered tool definition: 'get_handoff_rules'
+Successfully registered tool definition: 'create_sandbox'
+Successfully registered tool definition: 'run_in_sandbox'
+Successfully registered tool definition: 'destroy_sandbox'
+Registered required tool unit: Agent Communication Tools
+Registered required tool unit: Sandbox Tools
+
+[90mstdout[2m | tests/e2e/runtime/application-reload-repair.e2e.test.ts[2m > [22m[2mApplication reload and repair (real studio server, Brief Studio, scripted CLIs)
+[22m[39mSuccessfully registered tool definition: 'search_memory'
+
+[90mstdout[2m | tests/e2e/runtime/application-reload-repair.e2e.test.ts[2m > [22m[2mApplication reload and repair (real studio server, Brief Studio, scripted CLIs)
+[22m[39mRegistered required tool unit: Memory Tools
+
+[90mstdout[2m | tests/e2e/runtime/application-reload-repair.e2e.test.ts[2m > [22m[2mApplication reload and repair (real studio server, Brief Studio, scripted CLIs)
+[22m[39mSuccessfully registered tool definition: 'list_available_agent_runtimes'
+Successfully registered tool definition: 'submit_launch_choices'
+Successfully registered tool definition: 'submit_runtime_switch'
+
+[90mstdout[2m | tests/e2e/runtime/application-reload-repair.e2e.test.ts[2m > [22m[2mApplication reload and repair (real studio server, Brief Studio, scripted CLIs)
+[22m[39mRegistered required tool unit: Agent Runtime Tools
+
+[90mstdout[2m | tests/e2e/runtime/application-reload-repair.e2e.test.ts[2m > [22m[2mApplication reload and repair (real studio server, Brief Studio, scripted CLIs)
+[22m[39mRegistered required tool unit: Browser Tools
+
+[90mstdout[2m | tests/e2e/runtime/application-reload-repair.e2e.test.ts[2m > [22m[2mApplication reload and repair (real studio server, Brief Studio, scripted CLIs)
+[22m[39mSuccessfully registered tool definition: 'search_web'
+
+[90mstderr[2m | tests/e2e/runtime/application-reload-repair.e2e.test.ts[2m > [22m[2mApplication reload and repair (real studio server, Brief Studio, scripted CLIs)
+[22m[39mOverwriting existing tool definition for name: 'search_web'
+
+[90mstdout[2m | tests/e2e/runtime/application-reload-repair.e2e.test.ts[2m > [22m[2mApplication reload and repair (real studio server, Brief Studio, scripted CLIs)
+[22m[39mRegistered required tool unit: Search Tools
+
+[90mstdout[2m | tests/e2e/runtime/application-reload-repair.e2e.test.ts[2m > [22m[2mApplication reload and repair (real studio server, Brief Studio, scripted CLIs)[2m > [22m[2mRE-01 an ACTIVE application stays usable after a package reload (AC-001)
+[22m[39mAdded new custom server setting: AUTOBYTEUS_APPLICATION_PACKAGE_ROOTS
+Server setting 'AUTOBYTEUS_APPLICATION_PACKAGE_ROOTS' updated
+
+[90mstdout[2m | tests/e2e/runtime/application-reload-repair.e2e.test.ts[2m > [22m[2mApplication reload and repair (real studio server, Brief Studio, scripted CLIs)[2m > [22m[2mRE-01 an ACTIVE application stays usable after a package reload (AC-001)
+[22m[39mServer setting 'AUTOBYTEUS_APPLICATION_PACKAGE_ROOTS' updated
+
+[90mstdout[2m | tests/e2e/runtime/application-reload-repair.e2e.test.ts[2m > [22m[2mApplication reload and repair (real studio server, Brief Studio, scripted CLIs)[2m > [22m[2mRE-03 imported while Codex is signed out, it is quarantined with the reason; after sign-in a repair returns it to ACTIVE (AC-003, AC-004)
+[22m[39mServer setting 'AUTOBYTEUS_APPLICATION_PACKAGE_ROOTS' updated
+
+[90mstdout[2m | tests/e2e/runtime/application-reload-repair.e2e.test.ts[2m > [22m[2mApplication reload and repair (real studio server, Brief Studio, scripted CLIs)[2m > [22m[2mRE-03 imported while Codex is signed out, it is quarantined with the reason; after sign-in a repair returns it to ACTIVE (AC-003, AC-004)
+[22m[39mServer setting 'AUTOBYTEUS_APPLICATION_PACKAGE_ROOTS' updated
+
+ [31m❯[39m tests/e2e/runtime/application-reload-repair.e2e.test.ts [2m([22m[2m5 tests[22m[2m | [22m[31m5 failed[39m[2m)[22m[33m 327[2mms[22m[39m
+[31m     [31m×[31m RE-01 an ACTIVE application stays usable after a package reload (AC-001)[39m[32m 69[2mms[22m[39m
+[31m     [31m×[31m RE-02 a repair of an ACTIVE application answers ACTIVE and keeps it usable (AC-002)[39m[32m 1[2mms[22m[39m
+[31m     [31m×[31m RE-03 imported while Codex is signed out, it is quarantined with the reason; after sign-in a repair returns it to ACTIVE (AC-003, AC-004)[39m[32m 31[2mms[22m[39m
+[31m     [31m×[31m RE-04 after the worker process crashes, a repair resets it to stopped and the application is usable again (MP-001)[39m[32m 0[2mms[22m[39m
+[31m     [31m×[31m RE-05 a run event recorded while the application is quarantined is dispatched after a repair makes it ACTIVE (BEH-002)[39m[32m 0[2mms[22m[39m
+
+[31m⎯⎯⎯⎯⎯⎯⎯[39m[1m[41m Failed Tests 5 [49m[22m[31m⎯⎯⎯⎯⎯⎯⎯[39m
+
+[41m[1m FAIL [22m[49m tests/e2e/runtime/application-reload-repair.e2e.test.ts[2m > [22mApplication reload and repair (real studio server, Brief Studio, scripted CLIs)[2m > [22mRE-01 an ACTIVE application stays usable after a package reload (AC-001)
+[31m[1mError[22m: [{"message":"Application package 'application-local:%2Fprivate%2Ftmp%2Fapi732r2%2Fwt%2Fapplications%2Fbrief-studio%2Fdist%2Fimportable-package' transition and rollback failed.","locations":[{"line":1,"column":52}],"path":["importApplicationPackage"],"extensions":{"code":"APPLICATION_PACKAGE_REFUSED"}}][39m
+[36m [2m❯[22m gql tests/e2e/runtime/application-reload-repair.e2e.test.ts:[2m54:38[22m[39m
+    [90m 52|[39m   const gql = async (query: string, variables?: Record<string, unknown…
+    [90m 53|[39m     [35mconst[39m result [33m=[39m [35mawait[39m client[33m.[39m[34mpost[39m(query[33m,[39m variables)[33m;[39m
+    [90m 54|[39m     if (result.errors?.length) throw new Error(JSON.stringify(result.e…
+    [90m   |[39m                                      [31m^[39m
+    [90m 55|[39m     [35mreturn[39m result[33m.[39mdata[33m;[39m
+    [90m 56|[39m   }[33m;[39m
+[90m [2m❯[22m importBriefStudio tests/e2e/runtime/application-reload-repair.e2e.test.ts:[2m67:20[22m[39m
+[90m [2m❯[22m tests/e2e/runtime/application-reload-repair.e2e.test.ts:[2m136:16[22m[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/5]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m tests/e2e/runtime/application-reload-repair.e2e.test.ts[2m > [22mApplication reload and repair (real studio server, Brief Studio, scripted CLIs)[2m > [22mRE-02 a repair of an ACTIVE application answers ACTIVE and keeps it usable (AC-002)
+[31m[1mAssertionError[22m: RE-01 imported the application: expected null not to be null[39m
+[36m [2m❯[22m tests/e2e/runtime/application-reload-repair.e2e.test.ts:[2m145:60[22m[39m
+    [90m143|[39m
+    [90m144|[39m   it("RE-02 a repair of an ACTIVE application answers ACTIVE and keeps…
+    [90m145|[39m     [34mexpect[39m(imported[33m,[39m [32m"RE-01 imported the application"[39m)[33m.[39mnot[33m.[39m[34mtoBeNull[39m()[33m;[39m
+    [90m   |[39m                                                            [31m^[39m
+    [90m146|[39m     [35mtry[39m {
+    [90m147|[39m       [35mconst[39m repaired [33m=[39m [35mawait[39m [34mrepair[39m(imported[33m![39m[33m.[39mapplicationId)[33m;[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/5]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m tests/e2e/runtime/application-reload-repair.e2e.test.ts[2m > [22mApplication reload and repair (real studio server, Brief Studio, scripted CLIs)[2m > [22mRE-03 imported while Codex is signed out, it is quarantined with the reason; after sign-in a repair returns it to ACTIVE (AC-003, AC-004)
+[31m[1mError[22m: [{"message":"Application package 'application-local:%2Fprivate%2Ftmp%2Fapi732r2%2Fwt%2Fapplications%2Fbrief-studio%2Fdist%2Fimportable-package' transition and rollback failed.","locations":[{"line":1,"column":52}],"path":["importApplicationPackage"],"extensions":{"code":"APPLICATION_PACKAGE_REFUSED"}}][39m
+[36m [2m❯[22m gql tests/e2e/runtime/application-reload-repair.e2e.test.ts:[2m54:38[22m[39m
+    [90m 52|[39m   const gql = async (query: string, variables?: Record<string, unknown…
+    [90m 53|[39m     [35mconst[39m result [33m=[39m [35mawait[39m client[33m.[39m[34mpost[39m(query[33m,[39m variables)[33m;[39m
+    [90m 54|[39m     if (result.errors?.length) throw new Error(JSON.stringify(result.e…
+    [90m   |[39m                                      [31m^[39m
+    [90m 55|[39m     [35mreturn[39m result[33m.[39mdata[33m;[39m
+    [90m 56|[39m   }[33m;[39m
+[90m [2m❯[22m importBriefStudio tests/e2e/runtime/application-reload-repair.e2e.test.ts:[2m67:20[22m[39m
+[90m [2m❯[22m tests/e2e/runtime/application-reload-repair.e2e.test.ts:[2m161:18[22m[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/5]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m tests/e2e/runtime/application-reload-repair.e2e.test.ts[2m > [22mApplication reload and repair (real studio server, Brief Studio, scripted CLIs)[2m > [22mRE-04 after the worker process crashes, a repair resets it to stopped and the application is usable again (MP-001)
+[31m[1mAssertionError[22m: RE-03 left the application ACTIVE: expected null not to be null[39m
+[36m [2m❯[22m tests/e2e/runtime/application-reload-repair.e2e.test.ts:[2m179:63[22m[39m
+    [90m177|[39m   }[33m,[39m [34m240_000[39m)[33m;[39m
+    [90m178|[39m   it("RE-04 after the worker process crashes, a repair resets it to st…
+    [90m179|[39m     expect(imported, "RE-03 left the application ACTIVE").not.toBeNull…
+    [90m   |[39m                                                               [31m^[39m
+    [90m180|[39m     [35mconst[39m { applicationId } [33m=[39m imported[33m![39m[33m;[39m
+    [90m181|[39m     const ready = await rest("POST", `/applications/${encodeURICompone…
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/5]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m tests/e2e/runtime/application-reload-repair.e2e.test.ts[2m > [22mApplication reload and repair (real studio server, Brief Studio, scripted CLIs)[2m > [22mRE-05 a run event recorded while the application is quarantined is dispatched after a repair makes it ACTIVE (BEH-002)
+[31m[1mAssertionError[22m: RE-04 left the application ACTIVE: expected null not to be null[39m
+[36m [2m❯[22m tests/e2e/runtime/application-reload-repair.e2e.test.ts:[2m198:63[22m[39m
+    [90m196|[39m
+    [90m197|[39m   it("RE-05 a run event recorded while the application is quarantined …
+    [90m198|[39m     expect(imported, "RE-04 left the application ACTIVE").not.toBeNull…
+    [90m   |[39m                                                               [31m^[39m
+    [90m199|[39m     [35mconst[39m { applicationId[33m,[39m packageId } [33m=[39m imported[33m![39m[33m;[39m
+    [90m200|[39m     const created = await appGraphql(applicationId, `mutation($input: …
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/5]⎯[22m[39m
+
+
+[2m Test Files [22m [1m[31m1 failed[39m[22m[90m (1)[39m
+[2m      Tests [22m [1m[31m5 failed[39m[22m[90m (5)[39m
+[2m   Start at [22m 02:52:20
+[2m   Duration [22m 9.29s[2m (transform 6.62s, setup 104ms, import 8.45s, tests 327ms, environment 0ms)[22m
+

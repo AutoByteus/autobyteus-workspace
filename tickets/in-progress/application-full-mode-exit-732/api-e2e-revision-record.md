@@ -5,6 +5,7 @@
 | Revision ID | Triggering Role / Report / Round | Related Upstream Revision IDs | Prior Result / Confidence | Current Result / Confidence |
 | --- | --- | --- | --- | --- |
 | API-REV-001 | code_reviewer / `code-review-report.md` CRR-002 / round 1 | SR-002…SR-009, ARCH-REV-003…007, IR-001, IR-002, CRR-002 | N/A | Fail / 50% |
+| API-REV-002 | code_reviewer / `code-review-report.md` CRR-004 / round 2 | SR-010, IR-003, CRR-004 | Fail / 50% | Fail / 70% |
 
 ## Revision Entries
 
@@ -28,3 +29,29 @@ None
 - New or remaining failure IDs: AF-001
 - Recommended owner: Solution Designer (Design Impact, preliminary)
 - Remaining risks, blocked evidence, or untested scope: API-02, F-01, F-02, API-03, API-12, API-20, API-21, API-30…34, API-40 not run this round
+
+### API-REV-002 — Round 2: AF-001 fixed, browser journeys pass, node fails to start after a never-opened app is removed (AF-002)
+
+- Triggering role, report path, and round: code reviewer, `code-review-report.md` (CRR-004 pass of IR-003), round 2
+- Triggering finding or case IDs: AF-001 fix (SR-010); new AF-002 (API-20, AF-002 probe, API-22)
+- Related revision IDs: SR-010, IR-003, CRR-004
+- Why this entry was recorded: round-2 result
+- Coverage decisions or durable test paths changed:
+  - Added `autobyteus-server-ts/tests/e2e/app-data-migrations/application-short-folders-upgrade.e2e.test.ts` (gated), `autobyteus-server-ts/tests/e2e/applications/application-removed-never-started-restart.e2e.test.ts` and `autobyteus-web/tests/e2e/application-full-mode-probe.mjs` (+ script).
+  - Updated `application-run-control.e2e.test.ts` (ARC-03 hard), `tests/setup/prisma-env.ts` (storage capability ready), `agent-runtimes-running-agents.e2e.test.ts` (RA-04 to SR-007), and the configuration, page-isolation, listing and responsive probes.
+  - Removed `application-setup-header-probe.mjs` and its script; the rationale is in the execution report.
+- Cases added, changed, removed, or rechecked: ARC-01…06 rechecked; API-02, API-12, F-02, API-20, API-30…33 run; API-22 and the AF-002 probe added; API-34 rewritten, not rerun
+- Commands, environment, fixture, or broader-validation delta: own clone at `d4e9a525c8`, pnpm 10 wrapper (fresh-HOME corepack fetches pnpm 12), `PLAYWRIGHT_BROWSERS_PATH`; browser validation run; desktop validation not reached
+
+#### Prior Failure Resolution
+
+| Prior Failure ID | Prior Classification | Resolution Evidence (case IDs) | Status |
+| --- | --- | --- | --- |
+| AF-001 | Design Impact | ARC-03 hard `request` check, `application-run-request.e2e.test.ts`, FM-02 | Resolved |
+
+- Canonical artifacts and sections updated: coverage investigation (Inventory, Planned Cases, Durable Coverage To Add/Update, Ambiguities, Decision), execution report (all sections), progress log, `follow-ups.md` (FU-732-04, FU-732-05, rows moved into the table)
+- Prior result and confidence: Fail / 50%
+- Current result and confidence: Fail / 70%
+- New or remaining failure IDs: AF-002
+- Recommended owner: Solution Designer (Design Impact, preliminary; `Local Fix` if the presence rule is judged an implementation choice)
+- Remaining risks, blocked evidence, or untested scope: API-03, API-21, the API-34 rerun, F-01, API-40 (AC-008/ASM-001) not run this round
