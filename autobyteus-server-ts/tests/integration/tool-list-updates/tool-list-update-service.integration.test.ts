@@ -758,6 +758,7 @@ describe("McpConfigService to running agents: a server disabled or deleted (auto
       store: async () => ({ config: serverConfig(false), created: [], obsolete: [] }),
       remove: async () => undefined,
       statesOf: async () => new Map(),
+      referencesOf: () => [],
     } as unknown as McpServerSecretFields;
     McpConfigService.resetInstance();
     const mcp = new McpConfigService(secretFields);
