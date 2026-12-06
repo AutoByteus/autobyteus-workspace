@@ -1,0 +1,9 @@
+# gate-web-guard-localization-boundary
+# node v22.23.3 | head ef5bd7be68 | start 2026-12-06T11:09:12Z | load 21.33 15.09 15.33
+$ pnpm -C autobyteus-web guard:localization-boundary
+
+> autobyteus@1.5.15-beta.11 guard:localization-boundary /Users/normy/autobyteus-org/autobyteus-task-worktrees/phone-setup-followups-20261205/autobyteus-web
+> node ./scripts/guard-localization-boundary.mjs
+
+[guard:localization-boundary] Passed.
+# exit 0 | end 2026-12-06T11:09:13Z
