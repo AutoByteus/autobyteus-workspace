@@ -887,6 +887,10 @@ Nothing in that repository is released without the founder's word.
   placeholders is never released, and until the catalog lists
   `private-network-tailscale` the Tailscale extension is not offered under
   Settings → Extensions → Network providers.
+- **When a package changes its id and the app carries the migration for it**
+  (autobyteus-737), the app is released before the catalog, and the catalog
+  follows in the same session; the app's release notes tell users on an older
+  app not to install the second entry.
 - **Before the program release:** its CI is green on the release commit on all
   three operating systems; the binary is built with
   `-tags ts_omit_logtail,ts_omit_peerapiserver` (`go version -m` shows both)
