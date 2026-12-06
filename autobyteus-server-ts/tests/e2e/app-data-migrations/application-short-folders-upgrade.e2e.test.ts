@@ -23,8 +23,9 @@ import { buildConfigurationProbePackage } from "../../fixtures/application-confi
 //         app (Agent activity, and the run history with "Show application runs" on) and read Done; Enter works and a new
 //         run starts in the rewritten custom folder. The app it never started (no `db/`) is left where it is with a
 //         warning (accepted residual C-08). A second start changes nothing.
-//   UP-02 a failed rename: the base data root is put back and the first app's folder cannot be renamed (the macOS
-//         user-immutable flag; its contents stay writable, as a folder held open on Windows): that app keeps its old folder
+//   UP-02 (macOS only; skipped elsewhere) a failed rename: the base data root is put back and the first app's folder
+//         cannot be renamed (the macOS user-immutable flag, `chflags uchg`; its contents stay writable, as a folder held
+//         open on Windows): that app keeps its old folder
 //         (recorded under its old name, a warning names it), its references and saved launch folder stay, and it enters and
 //         runs where it is; the second app still moves. (A read-only `applications/` instead also refuses the folder this
 //         build makes for the never-started app, and the node does not start: not a state a user's data is in.)
@@ -160,7 +161,18 @@ class Node {
       teamDefinitions { runs { teamRunId summary workspaceRootPath members { memberAddress workspaceRootPath } } } } }`)).listWorkspaceRunHistory as Json[];
     return groups.flatMap((group) => (group.teamDefinitions as Json[]).flatMap((team) => team.runs as Json[]));
   }
+
 }
+
+/** How many `assistant` traces a team run's members have in the data root's memory (`raw_traces_active.jsonl`). */
+const answeredTraces = (dataRoot: string, teamRunId: string): number => {
+  const runFolder = path.join(dataRoot, "memory", "agent_teams", teamRunId);
+  if (!existsSync(runFolder)) return 0;
+  return readdirSync(runFolder, { withFileTypes: true }).filter((entry) => entry.isDirectory())
+    .map((entry) => path.join(runFolder, entry.name, "raw_traces_active.jsonl")).filter((file) => existsSync(file))
+    .flatMap((file) => readFileSync(file, "utf8").split("\n").filter(Boolean))
+    .filter((line) => { try { return (JSON.parse(line) as Json).trace_type === "assistant"; } catch { return false; } }).length;
+};
 
 const describeUpgrade = ENABLED ? describe : describe.skip;
 
@@ -232,7 +244,12 @@ describeUpgrade("application folders a base build wrote, upgraded by this build 
       base.secondRunFolder = runs.find((run) => run.teamRunId === base.secondRun)!.workspaceRootPath;
       note("base.runFolders", { first: base.firstRunFolder, second: base.secondRunFolder });
       expect(base.firstRunFolder).toBe(base.customFolder);
-      await wait(3000); // the scripted turns finish ("OK")
+      // The base node stops only after both first turns ended, by its own record: a member's raw traces hold the answer
+      // (an `assistant` trace; the scripted turn answers "OK"). Its run history cannot tell: an application's run is not
+      // held by the Studio's run manager there, so its members read `offline` throughout.
+      const ended = await until("the base runs' first turns ended (an assistant trace in each run's memory)",
+        () => [base.firstRun, base.secondRun].map((id) => answeredTraces(pristine, id as string)), (counts) => counts.every((count) => count > 0), 120_000);
+      note("base.answeredTracesAtStop", ended);
     } finally {
       await node.stop();
     }
@@ -347,7 +364,10 @@ describeUpgrade("application folders a base build wrote, upgraded by this build 
       note("UP-01.newRunFolder", listed.find((run) => run.teamRunId === newRun)!.workspaceRootPath);
       expect(listed.find((run) => run.teamRunId === newRun)!.workspaceRootPath).toBe(path.join(firstNew, "runtime", "notes"));
       await node.graphql(`mutation { updateServerSetting(key: "${SHOW_APPLICATION_RUNS}", value: "false") }`);
-      await wait(2000);
+      // The node stops after the new run's first turn ended, by its own Agent activity.
+      await until("the new run's first turn ended (Agent activity Done)", async () =>
+        (await node.graphql(`query($id: String!) { applicationAgentActivity(applicationId: $id) { runId status } }`, { id: first })).applicationAgentActivity as Json[],
+      (rows) => rows.some((row) => row.runId === newRun && row.status === "DONE"), 120_000);
     } finally {
       await node.stop();
     }
@@ -362,13 +382,18 @@ describeUpgrade("application folders a base build wrote, upgraded by this build 
     });
     const afterFirst = snapshot();
     const again = new Node("this build, second start", root, THIS_APP);
-    try { await again.start(); await wait(2000); } finally { await again.stop(); }
+    try {
+      await again.start();
+      // Startup recovery has run once the applications are listed (the health route answers before it).
+      await until("second start: both applications listed after recovery", () => again.applicationIds(), (ids) => ids.length >= 2, 120_000);
+    } finally { await again.stop(); }
     const afterSecond = snapshot();
     note("UP-01.secondStartSame", JSON.stringify(afterFirst) === JSON.stringify(afterSecond));
     expect(afterSecond).toEqual(afterFirst);
   }, 600_000);
 
-  it("UP-02 a folder that cannot be renamed keeps its old name, with a warning, and the app enters and runs where it is; the other app still moves", async () => {
+  // macOS only: the lock is the user-immutable flag (`chflags uchg`), which other systems do not have.
+  it.skipIf(process.platform !== "darwin")("UP-02 a folder that cannot be renamed keeps its old name, with a warning, and the app enters and runs where it is; the other app still moves", async () => {
     const copy = await dataRootFor("up02");
     const applications = path.join(copy, "applications");
     const lockedName = path.basename(base.firstOldFolder);

@@ -26,6 +26,8 @@
 //   FM-11 Stop: the dialog names the working agent; afterwards the page is closed, the running marks are gone in both
 //         windows, the worker is stopped (a page query is refused), Agent activity reads Stopped and Done; Enter starts a
 //         new worker and the saved setting is still there
+// The probe fails on any console error or page error in its windows, except the ones with a stated cause (the 409 FM-11
+// asserts after Stop, a favicon request; while warming up, the cold dev server's dependency re-optimization reload).
 //
 // Prerequisites: `pnpm -C autobyteus-server-ts build` and the application SDK packages built (`pnpm -C
 // autobyteus-application-frontend-sdk build`). Test data only; the node keeps its own database vault.
@@ -190,10 +192,19 @@ try {
   browser = await chromium.launch({ headless: true, executablePath, args: ['--no-sandbox', '--disable-dev-shm-usage'] });
   const context = await browser.newContext({ viewport: { width: 1440, height: 900 }, locale: 'en-US', timezoneId: 'UTC' });
   await attachToBrowserContext(context);
-  await context.addInitScript(() => { if (!localStorage.getItem('autobyteus.localization.preference-mode')) localStorage.setItem('autobyteus.localization.preference-mode', 'en'); });
+  // The locale preference is the AutoByteus window's. An init script runs in every frame, and the application's sandboxed
+  // iframe has no storage (reading `localStorage` throws there), so it sets the preference in the top window only.
+  await context.addInitScript(() => {
+    if (window !== window.top) return;
+    if (!localStorage.getItem('autobyteus.localization.preference-mode')) localStorage.setItem('autobyteus.localization.preference-mode', 'en');
+  });
+  // Every window's console errors and page errors are collected; the probe fails on any without a stated cause (below).
+  const watchErrors = (target, label) => {
+    target.on('console', message => { if (message.type() === 'error') evidence.browserErrors.push(`${label}console: ${message.text()}`); });
+    target.on('pageerror', error => evidence.browserErrors.push(`${label}pageerror: ${error.message}`));
+  };
   const page = await context.newPage();
-  page.on('console', message => { if (message.type() === 'error') evidence.browserErrors.push(message.text()); });
-  page.on('pageerror', error => evidence.browserErrors.push(`pageerror: ${error.message}`));
+  watchErrors(page, '');
   const shot = async (target, name) => target.screenshot({ path: path.join(outputDir, `${name}.png`) });
   const visible = async (selector, on = page) => on.locator(selector).first().isVisible().catch(() => false);
   const appFrame = (on = page) => on.frames().find(frame => frame.url().includes('/application-pages/'));
@@ -212,6 +223,17 @@ try {
     await page.goto(`${frontendUrl}${route}`, { waitUntil: 'networkidle', timeout: timeoutMs }).catch(() => undefined);
     await sleep(1500);
   }
+  // Warm-up errors are kept in the evidence, apart from the journey's. The cold dev server's dependency re-optimization
+  // (TESTING.md, Browser probes) answers a stale chunk with 504 "Outdated Optimize Dep" and the page reloads; only that
+  // signature is accepted here, and any other warm-up error fails the probe.
+  const OPTIMIZER_RELOAD = [
+    /console: Failed to load resource: the server responded with a status of 504 \(Outdated Optimize Dep\)/,
+    /console: TypeError: Failed to fetch dynamically imported module: http:\/\/127\.0\.0\.1:\d+\/_nuxt\//,
+    /console: \[nuxt\] error caught during app initialization H3Error: Failed to fetch dynamically imported module: http:\/\/127\.0\.0\.1:\d+\/_nuxt\//,
+  ];
+  evidence.warmupBrowserErrors = evidence.browserErrors.splice(0);
+  const unexpectedWarmup = evidence.warmupBrowserErrors.filter(line => !OPTIMIZER_RELOAD.some(pattern => pattern.test(line)));
+  assert(unexpectedWarmup.length === 0, `unexpected browser errors while warming up: ${JSON.stringify(unexpectedWarmup)}`);
 
   // FM-01 the application page.
   await page.goto(`${frontendUrl}/applications/${encodedId}`, { waitUntil: 'domcontentloaded', timeout: timeoutMs });
@@ -374,7 +396,7 @@ try {
 
   // FM-08 a second window of the node.
   const second = await context.newPage();
-  second.on('pageerror', error => evidence.browserErrors.push(`second window pageerror: ${error.message}`));
+  watchErrors(second, 'second window ');
   await second.goto(`${frontendUrl}/applications`, { waitUntil: 'domcontentloaded', timeout: timeoutMs });
   await waitFor('second window: running row', async () => visible('[data-test="running-application-row"]', second));
   await waitFor('second window: card chip', async () => visible('[data-testid="application-card"] [data-testid="application-running-chip"]', second));
@@ -387,8 +409,9 @@ try {
   // FM-09 zh-CN.
   const zh = await browser.newContext({ viewport: { width: 1440, height: 900 }, locale: 'zh-CN', timezoneId: 'UTC' });
   await attachToBrowserContext(zh);
-  await zh.addInitScript(() => localStorage.setItem('autobyteus.localization.preference-mode', 'zh-CN'));
+  await zh.addInitScript(() => { if (window === window.top) localStorage.setItem('autobyteus.localization.preference-mode', 'zh-CN'); });
   const zhPage = await zh.newPage();
+  watchErrors(zhPage, 'zh-CN window ');
   await zhPage.goto(`${frontendUrl}/applications`, { waitUntil: 'domcontentloaded', timeout: timeoutMs });
   await waitFor('zh running row', async () => visible('[data-test="running-application-row"]', zhPage));
   await zhPage.locator('[data-test="running-application-row"]').first().click();
@@ -465,8 +488,15 @@ try {
   assert(newWorker.pid !== firstWorker.pid && greeting === 'kept through Stop', `a new worker, the setting kept: ${JSON.stringify({ newWorker, greeting })}`);
   await second.close();
 
-  const unexpected = evidence.browserErrors.filter(line => !/favicon|Failed to load resource: the server responded with a status of 409/.test(line));
+  // Expected, with their cause: FM-11 queries the stopped app's page backend and asserts its 409 (the browser logs the
+  // failed load); a browser's favicon request may 404 on the dev server.
+  const EXPECTED_BROWSER_ERRORS = [
+    /console: Failed to load resource: the server responded with a status of 409/,
+    /console: Failed to load resource: .*favicon/,
+  ];
+  const unexpected = evidence.browserErrors.filter(line => !EXPECTED_BROWSER_ERRORS.some(pattern => pattern.test(line)));
   evidence.unexpectedBrowserErrors = unexpected;
+  assert(unexpected.length === 0, `unexpected browser errors: ${JSON.stringify(unexpected)}`);
   evidence.result = 'Pass';
   await context.close();
 } catch (error) {

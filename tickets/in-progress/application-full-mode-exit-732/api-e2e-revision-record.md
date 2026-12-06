@@ -7,6 +7,7 @@
 | API-REV-001 | code_reviewer / `code-review-report.md` CRR-002 / round 1 | SR-002…SR-009, ARCH-REV-003…007, IR-001, IR-002, CRR-002 | N/A | Fail / 50% |
 | API-REV-002 | code_reviewer / `code-review-report.md` CRR-004 / round 2 | SR-010, IR-003, CRR-004 | Fail / 50% | Fail / 70% |
 | API-REV-003 | code_reviewer / `code-review-report.md` CRR-006 / round 3 | SR-011, IR-004, CRR-006 | Fail / 70% | Pass / 95% |
+| API-REV-004 | code_reviewer / `api-e2e-test-review-report.md` CRR-007 / round 4 | CRR-007 (AT-01, AT-02) | Pass / 95% | Pass / 95% |
 
 ## Revision Entries
 
@@ -79,3 +80,29 @@ None
 - New or remaining failure IDs: none
 - Recommended owner: none (test-code review next)
 - Remaining risks, blocked evidence, or untested scope: signing, notarization and other OS builds (runner only); Lead Radar and Proofline not exercised (constraint)
+
+### API-REV-004 — Round 4: test-code review Local Fixes AT-01 and AT-02
+
+- Triggering role, report path, and round: code reviewer, `api-e2e-test-review-report.md` (CRR-007 Fail), round 4
+- Triggering finding or case IDs: AT-01 (`application-full-mode-probe.mjs` passed despite browser errors its own init script caused), AT-02 (fixed sleeps and an undeclared macOS-only lock in `application-short-folders-upgrade.e2e.test.ts`)
+- Related revision IDs: CRR-007
+- Why this entry was recorded: the API/E2E-owned Local Fixes and their reruns
+- Coverage decisions or durable test paths changed:
+  - `autobyteus-web/tests/e2e/application-full-mode-probe.mjs`: the init scripts run in the top window only. The probe fails on any browser error without a stated cause (allowed: the 409 after Stop, favicon). Warm-up errors are kept apart, and only the cold dev server's re-optimization signature is accepted there.
+  - `autobyteus-server-ts/tests/e2e/app-data-migrations/application-short-folders-upgrade.e2e.test.ts`: the three fixed sleeps are now bounded, labelled waits on records (base raw traces, Agent activity Done, applications listed after recovery). UP-02 skips off macOS, and the header says why.
+- Cases added, changed, removed, or rechecked: API-30 and API-12 rerun once each
+- Commands, environment, fixture, or broader-validation delta: own clone from `8c3ff0bfca` and base `b441ecbb5c`; no product code changed (`aef781e599` as in round 3)
+
+#### Prior Failure Resolution
+
+| Prior Failure ID | Prior Classification | Resolution Evidence (case IDs) | Status |
+| --- | --- | --- | --- |
+| AT-01 | Local Fix (API/E2E) | API-30 round 4: `round-4/at01-run2/result.json` Pass with no browser errors; run 1 shows the check failing on real errors | Resolved |
+| AT-02 | Local Fix (API/E2E) | API-12 round 4: 2/2, `base.answeredTracesAtStop` [1,1] | Resolved |
+
+- Canonical artifacts and sections updated: execution report (Round, Environments, Cases, Durable Coverage, Cleanup, Result), progress log
+- Prior result and confidence: Pass / 95%
+- Current result and confidence: Pass / 95%
+- New or remaining failure IDs: none
+- Recommended owner: none (CRR-007 recheck of AT-01 and AT-02)
+- Remaining risks, blocked evidence, or untested scope: as API-REV-003
