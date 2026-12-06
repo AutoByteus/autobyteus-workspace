@@ -1,0 +1,26 @@
+20261206_peer_private_network_provider-2026-12-06T20-19-33-220Z.log
+20261206_extension_private_network_tailscale_id-2026-12-06T20-19-33-212Z.log
+20261204_application_short_folders-2026-12-06T20-19-33-199Z.log
+20261201_peers_to_node_keys-2026-12-02T06-20-42-560Z.log
+== 20261206_peer_private_network_provider-2026-12-06T20-19-33-220Z.log
+migrationId=20261206_peer_private_network_provider
+displayName=Peer private-network provider migration
+statusSummary={"scannedCount":1,"migratedCount":0,"skippedCount":1,"failedCount":0}
+error=
+details=
+{"itemId":"remote-collaboration/peers","filePath":"/home/autobyteus/data/remote-collaboration/peers.json","status":"SKIPPED","message":"No peers file."}
+== 20261206_extension_private_network_tailscale_id-2026-12-06T20-19-33-212Z.log
+migrationId=20261206_extension_private_network_tailscale_id
+displayName=Tailscale extension id migration
+statusSummary={"scannedCount":1,"migratedCount":0,"skippedCount":1,"failedCount":0}
+error=
+details=
+{"itemId":"extensions/private-network","filePath":"/home/autobyteus/data/extensions/private-network","status":"SKIPPED","message":"private-network is not installed."}
+== 20261204_application_short_folders-2026-12-06T20-19-33-199Z.log
+migrationId=20261204_application_short_folders
+displayName=Short application folder names
+statusSummary={"scannedCount":0,"migratedCount":0,"skippedCount":0,"failedCount":0}
+error=
+details=
+health http 200
+0

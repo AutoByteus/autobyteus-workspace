@@ -1,0 +1,42 @@
+Founder's desktop node, read-only, after its update to 1.5.15-beta.12 (app restart reported by the platform at 20:51 UTC, 2026-12-06).
+== 20261204_application_short_folders-2026-12-06T20-51-12-286Z.log
+statusSummary={"scannedCount":7,"migratedCount":7,"skippedCount":0,"failedCount":0}
+error=
+== 20261206_extension_private_network_tailscale_id-2026-12-06T20-51-12-291Z.log
+statusSummary={"scannedCount":3,"migratedCount":3,"skippedCount":0,"failedCount":0}
+error=
+== 20261206_peer_private_network_provider-2026-12-06T20-51-12-294Z.log
+statusSummary={"scannedCount":1,"migratedCount":1,"skippedCount":0,"failedCount":0}
+error=
+== extension folders
+messaging-gateway
+private-network-tailscale
+state.json
+voice-input
+== extension.log around the update
+2026-12-06T20:51:15.535Z start: starting
+2026-12-06T20:51:15.682Z program 0.1.0 started
+2026-12-06T20:51:15.682Z start: started
+2026-12-06T20:52:16.081Z program stopped
+== installed package version
+"version": "1.0.0"
+
+== 20:52 UTC: the founder updated the extension to 1.1.0 from Settings (extension.log, login links redacted)
+2026-12-06T20:51:15.535Z start: starting
+2026-12-06T20:51:15.682Z program 0.1.0 started
+2026-12-06T20:51:15.682Z start: started
+2026-12-06T20:52:16.081Z program stopped
+2026-12-06T20:52:21.083Z stop failed: stop() did not answer within 5 seconds
+2026-12-06T20:52:21.084Z update: to 1.1.0 from github.com/AutoByteus/autobyteus-extensions/releases/download/private-network-tailscale-v1.1.0/private-network-tailscale-1.1.0.tar.gz
+2026-12-06T20:52:21.689Z package verified: its SHA-256 matches the signed list of extensions
+2026-12-06T20:52:21.691Z install: network program 0.2.0 for darwin-arm64 (autobyteus-tailscale-0.2.0-darwin-arm64.tar.gz)
+2026-12-06T20:52:22.813Z install: network program 0.2.0 ready
+2026-12-06T20:52:22.816Z update: private-network-tailscale 1.1.0 installed
+2026-12-06T20:52:22.818Z start: starting
+2026-12-06T20:52:23.350Z program 0.2.0 started
+2026-12-06T20:52:23.350Z start: started
+== state folder after the update (names only)
+membership.json
+tailscale
+== installed package version now
+"version": "1.1.0"
