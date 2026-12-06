@@ -1,0 +1,16 @@
+check: IMP-08
+step: whole web suite
+command: env -u NODE_ENV pnpm -C autobyteus-web test:nuxt --run --maxWorkers=2
+commit: cd09098aecce6dd4166bb0a598d630a0dd20ac5a
+environment: Linux aarch64 container (root), Node v22.23.5, pnpm 10.28.2
+date: 2026-12-06T22:17:50Z
+---
+(excerpt: the lines matching /^ +× |^ FAIL |AssertionError: expected "spy"|projectRunsStore.spec.ts:\d+|Test Files|^ +Tests |Duration|^exit=/ of the full log, 52330 lines; the full log stayed in /tmp/ab60/IMP-08-full.log, not committed)
+   × projectRunsStore > keeps one read per Project in flight and one queued; an older answer never replaces a newer one 13ms
+ FAIL  stores/__tests__/projectRunsStore.spec.ts > projectRunsStore > keeps one read per Project in flight and one queued; an older answer never replaces a newer one
+AssertionError: expected "spy" to be called 2 times, but got 3 times
+ ❯ stores/__tests__/projectRunsStore.spec.ts:133:19
+ Test Files  1 failed | 851 passed | 1 skipped (853)
+      Tests  1 failed | 6649 passed | 3 skipped (6653)
+   Duration  2103.07s (transform 39.25s, setup 2982.13s, collect 129.92s, tests 98.36s, environment 570.48s, prepare 269.81s)
+exit=1

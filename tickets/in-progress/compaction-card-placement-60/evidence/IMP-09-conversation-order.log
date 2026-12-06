@@ -1,0 +1,13 @@
+check: IMP-09
+step: conversation order invariant, clean environment
+command: env -i PATH="$PATH" HOME=/tmp/ab60/home TMPDIR=/tmp/ab60/tmp COREPACK_HOME=/root/.cache/node/corepack COREPACK_ENABLE_DOWNLOAD_PROMPT=0 pnpm test:conversation-order
+commit: 530d849db3e2b2b2f539b8b82e6364a3516f1a49
+environment: Linux aarch64 container (root), Node v22.23.5, pnpm 10.28.2
+date: 2026-12-06T23:00:53Z
+---
+(excerpt: the lines matching /^ [✓×❯] |Test Files|^ +Tests |^exit=/ of the full log, 800 lines; the full log stayed in /tmp/ab60/IMP-09-full.log, not committed)
+ ✓ ../test-support/conversation-order/conversation-order.integration.test.ts (41 tests) 3968ms
+ ✓ ../test-support/conversation-order/history-frames-writers.integration.test.ts (11 tests) 264ms
+ Test Files  2 passed (2)
+      Tests  52 passed (52)
+exit=0

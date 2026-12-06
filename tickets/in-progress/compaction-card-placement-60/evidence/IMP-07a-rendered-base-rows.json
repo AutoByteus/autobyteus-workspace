@@ -1,0 +1,181 @@
+{
+ "label": "base",
+ "views": {
+  "live": {
+   "steps": [
+    {
+     "step": "opened",
+     "rows": [
+      "user"
+     ]
+    },
+    {
+     "step": "output before",
+     "rows": [
+      "user",
+      "agent:BEFORE+ls components/settings"
+     ]
+    },
+    {
+     "step": "compaction 1",
+     "rows": [
+      "user",
+      "agent:BEFORE+ls components/settings",
+      "CARD"
+     ]
+    },
+    {
+     "step": "output between",
+     "rows": [
+      "user",
+      "agent:BEFORE+BETWEEN+ls components/settings+pnpm test settings",
+      "CARD"
+     ]
+    },
+    {
+     "step": "compaction 2",
+     "rows": [
+      "user",
+      "agent:BEFORE+BETWEEN+ls components/settings+pnpm test settings",
+      "CARD",
+      "CARD"
+     ]
+    },
+    {
+     "step": "output after",
+     "rows": [
+      "user",
+      "agent:BEFORE+BETWEEN+AFTER+ls components/settings+pnpm test settings+git status",
+      "CARD",
+      "CARD"
+     ]
+    }
+   ],
+   "finalMatchesExpected": false
+  },
+  "history": {
+   "steps": [
+    {
+     "step": "opened",
+     "rows": [
+      "user",
+      "agent:BEFORE+BETWEEN+AFTER+ls components/settings+pnpm test settings+git status",
+      "CARD",
+      "CARD"
+     ]
+    }
+   ],
+   "finalMatchesExpected": false
+  },
+  "midturn": {
+   "steps": [
+    {
+     "step": "opened",
+     "rows": [
+      "user",
+      "agent:BEFORE+ls components/settings"
+     ]
+    },
+    {
+     "step": "compaction 1",
+     "rows": [
+      "user",
+      "agent:BEFORE+ls components/settings",
+      "CARD"
+     ]
+    },
+    {
+     "step": "output between",
+     "rows": [
+      "user",
+      "agent:BEFORE+BETWEEN+ls components/settings+pnpm test settings",
+      "CARD"
+     ]
+    },
+    {
+     "step": "compaction 2",
+     "rows": [
+      "user",
+      "agent:BEFORE+BETWEEN+ls components/settings+pnpm test settings",
+      "CARD",
+      "CARD"
+     ]
+    },
+    {
+     "step": "output after",
+     "rows": [
+      "user",
+      "agent:BEFORE+BETWEEN+AFTER+ls components/settings+pnpm test settings+git status",
+      "CARD",
+      "CARD"
+     ]
+    }
+   ],
+   "finalMatchesExpected": false
+  },
+  "reconnect": {
+   "steps": [
+    {
+     "step": "opened",
+     "rows": [
+      "user"
+     ]
+    },
+    {
+     "step": "output before",
+     "rows": [
+      "user",
+      "agent:BEFORE+ls components/settings"
+     ]
+    },
+    {
+     "step": "compaction 1",
+     "rows": [
+      "user",
+      "agent:BEFORE+ls components/settings",
+      "CARD"
+     ]
+    },
+    {
+     "step": "output between",
+     "rows": [
+      "user",
+      "agent:BEFORE+BETWEEN+ls components/settings+pnpm test settings",
+      "CARD"
+     ]
+    },
+    {
+     "step": "reconnect (snapshot)",
+     "rows": [
+      "user",
+      "agent:BEFORE+BETWEEN+ls components/settings+pnpm test settings",
+      "CARD"
+     ]
+    },
+    {
+     "step": "compaction 2",
+     "rows": [
+      "user",
+      "agent:BEFORE+BETWEEN+ls components/settings+pnpm test settings",
+      "CARD",
+      "CARD"
+     ]
+    },
+    {
+     "step": "output after",
+     "rows": [
+      "user",
+      "agent:BEFORE+BETWEEN+AFTER+ls components/settings+pnpm test settings+git status",
+      "CARD",
+      "CARD"
+     ]
+    }
+   ],
+   "finalMatchesExpected": false
+  }
+ },
+ "cardText": "Provider context compaction boundary recorded\nCOMPLETED\nTurn: turn-T · Provider: claude",
+ "browserErrors": [
+  "console: Failed to load resource: net::ERR_CONNECTION_REFUSED"
+ ]
+}
