@@ -64,22 +64,24 @@ const summarize = (records: TokenUsageRunRecord[], rows: RuntimeModelRow[]) => {
     price_status: r.pricing.apiCostStatuses.status === "single" ? r.pricing.apiCostStatuses.value : "partly_priced",
     missing: r.pricing.missingPriceDimensions,
   }));
-  // Usage the records hold that no row holds: recorded before per-runtime recording.
-  const recordInput = records.reduce((s, r) => s + r.tokenTotals.accounting_input_tokens, 0n);
-  const rowInput = rows.reduce((s, r) => s + r.tokens.accounting_input_tokens, 0n);
-  const recordCost = records.reduce((s, r) => s + (r.costTotals.estimated_api_total_cost ?? 0), 0);
-  const rowCost = rows.reduce((s, r) => s + (r.costs.estimated_api_total_cost ?? 0), 0);
-  const before = recordInput > rowInput ? { key: "before_per_runtime_recording", gross_input: Number(recordInput - rowInput), total_cost: recordCost - rowCost } : null;
+  const before = null;
   const billed = lines.filter((l) => l.billing === "api_key" && l.total_cost !== null);
   return {
     runtime_models: before ? [before, ...lines] : lines,
-    gross_input_tokens: Number(recordInput),
+    gross_input_tokens: lines.reduce((s, l) => s + l.gross_input, 0),
     billed_costs: billed.length ? [{ currency: "USD", total_cost: billed.reduce((s, l) => s + (l.total_cost ?? 0), 0) }] : [],
     unbilled_api_price_costs: lines.filter((l) => l.billing === "subscription" && l.total_cost !== null).map((l) => ({ currency: l.currency, total_cost: l.total_cost })),
     unpriced_tokens: lines.filter((l) => l.price_status === "price_missing").reduce((s, l) => s + l.gross_input + l.output, 0),
     included_run_count: records.length,
   };
 };
+
+/** The one-time step: an existing run's lifetime totals become one stored row (values copied, not changed). */
+const beforeRowOf = (record: TokenUsageRunRecord): RuntimeModelRow => ({
+  run_id: record.runId, runtime_model_key: "before_per_runtime_recording", runtime_kind: "", model_provider: null, provider_name: null,
+  model_identifier: null, model_value: null, billing: "unknown", first_observed_at: record.firstObservedAt.toISOString(),
+  model_call_count: Number(record.usageReportCount), tokens: record.tokenTotals, costs: record.costTotals, pricing: record.pricingSummary,
+});
 
 let seq = 0;
 const call = (runId: string, runtime: string, provider: string, model: string, input: number, cacheRead: number, output: number) => createTokenUsageUpdatedPayload({
@@ -145,14 +147,16 @@ describe("per-runtime-model contract prototype", () => {
 
   it("W4 old run: a record without rows shows one 'before per-runtime recording' row with its totals", async () => {
     const old = await runFlow("run-old", [[call("run-old", "codex_app_server", "OPENAI", "gpt-6.1-terra", 70_000, 60_000, 900), "subscription"]]);
-    const s = summarize([old.record], []);
-    expect(s.runtime_models).toEqual([{ key: "before_per_runtime_recording", gross_input: 70_000, total_cost: old.record.costTotals.estimated_api_total_cost }]);
+    const s = summarize([old.record], [beforeRowOf(old.record)]);
+    expect(s.runtime_models).toHaveLength(1);
+    expect(s.runtime_models[0]).toMatchObject({ key: "before_per_runtime_recording", gross_input: 70_000, total_cost: old.record.costTotals.estimated_api_total_cost, billing: "unknown" });
   });
 
   it("W5 a run active across the upgrade: before-row + new rows sum to the record", async () => {
     const old = await runFlow("run-x", [[call("run-x", "claude_agent_sdk", "ANTHROPIC", "claude-sonnet-5-5", 200_000, 190_000, 2_000), "api_key"]]);
     const after = await runFlow("run-x", [[call("run-x", "codex_app_server", "OPENAI", "gpt-6.1-terra", 50_000, 45_000, 500), "subscription"]], old.record);
-    const s = summarize([after.record], after.rows);
+    const s = summarize([after.record], [beforeRowOf(old.record), ...after.rows]);
+    expect(s.gross_input_tokens).toBe(Number(after.record.tokenTotals.accounting_input_tokens));
     expect(s.runtime_models.map((r) => r.key.split("\u0000")[0])).toEqual(["before_per_runtime_recording", "codex_app_server"]);
     expect(s.runtime_models[0]!.gross_input).toBe(200_000);
   });

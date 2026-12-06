@@ -138,7 +138,7 @@ None.
 
 ## Data Continuity And Acceptable Loss
 
-- Persisted data affected: Yes (new stored data per run per runtime model; existing rows unchanged).
+- Persisted data affected: Yes (rows per run per runtime model become the only store of usage; existing totals copied once into a "before" row, values unchanged; see data-contract.md M-1).
 - Must be preserved: every existing run record and its totals; daily analytics facets.
 - Acceptable: usage recorded before the change is not split per runtime model (shown as one "before per-runtime recording" row).
 - Constraint (Task): a change to stored token data needs a backup and the founder's approval. The design adds data and changes none; DEC-006 asks his approval.
@@ -167,7 +167,7 @@ None.
 | DEC-003 | Row order | first use; cost | First use shows when the run switched; Statistics already sorts by cost | Solution Designer | Decided |
 | DEC-004 | One cost total | always; never; per currency of priced billed rows | All prices are USD; a total over API-key priced rows is a true figure; unpriced tokens counted | Solution Designer | Decided |
 | DEC-005 | Subscription rows | "no price"; API-price figure marked not billed | The API-price figure is a fact about the list price and useful for comparison; marking it "not billed per token" and keeping it out of the billed total keeps it true | Solution Designer | Decided |
-| DEC-006 | New stored data per run per runtime model (added; no existing row changed; no backfill) | none possible without it (P-05) | Approve | Founder (Task constraint on stored token data) | Needs user |
+| DEC-006 | Stored data: rows per run per runtime model become the only store of usage; existing totals move once into one "before" row per run (values unchanged), the run record's usage columns are dropped (data-contract.md M-1) | (a) M-1 as described; (b) keep record totals and add rows for new usage only (same usage stored twice) | (a): one store, one way to read every run; backup first | Founder (Task constraint on stored token data) | Needs user |
 | DEC-007 | Statistics period meaning (FU-001) | runs created; usage observed | "Reflect the real fact": a period shows what was used in it; Analytics already counts that way | Solution Designer | Decided |
 | DEC-008 | Antigravity effort suffix pricing | separate entries; strip suffix | Effort changes thinking amount, not the per-token price; resolve to the base model | Solution Designer | Decided (verify against Google's price page in design) |
 
