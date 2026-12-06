@@ -1,0 +1,19 @@
+# pretag gates on b441ecbb5ca1ab34e14f6f237a90ce76ca3c387c at 2026-12-06T06:32:46Z
+$ python3 scripts/check_licensing.py
+Licensing is consistent.
+Tracked files scanned: 9286
+exit 0
+$ python3 scripts/check_repository_artifact_hygiene.py
+Repository artifact hygiene check passed.
+Tracked files scanned: 112842
+Path-length threshold: 200
+Longest tracked path: 200 chars: tickets/done/context-compaction-simplification-analysis/implementation-evidence/ir-004/sr031-continuation/contract-baseline/autobyteus-agent-presentation-contracts/dist/token-usage-presentation-dto.js
+exit 0
+$ scripts/check_secrets.sh v1.5.15-beta.10..HEAD
+secret gate: scanning 17 commit(s) in v1.5.15-beta.10..HEAD
+secret gate: PASS (no secrets found)
+exit 0
+$ scripts/check_secrets.sh origin/personal..HEAD
+secret gate: scanning 0 commit(s) in origin/personal..HEAD
+secret gate: nothing to scan
+exit 0
