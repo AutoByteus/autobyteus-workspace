@@ -1,0 +1,49 @@
+import { beforeEach, describe, it } from 'vitest';
+import { createPinia, setActivePinia } from 'pinia';
+import { foldHistory, historyFrame, type HistoryFrame } from '~/test-support/historyFrames';
+import { buildRecentEventMonitorPresentation } from '~/services/eventMonitor/recentEventMonitorWindow';
+import { useAgentActivityStore } from '~/stores/agentActivityStore';
+import { handleSegmentStart, handleSegmentContent } from '~/services/agentStreaming/handlers/segmentHandler';
+
+const RUN = 'run-1';
+// The frame history-run-events.ts writes for a stored Claude boundary (one trace per boundary key).
+const compaction = (key: string, ts: number): HistoryFrame => ({ type: 'COMPACTION_STATUS', payload: {
+  phase: 'started', turn_id: 'turn-T', compaction_operation_id: null, requested_turn_id: null, execution_turn_id: null, raw_trace_count: null,
+  kind: 'provider_compaction_boundary', status: 'started', provider: 'claude', source_surface: 'claude.compact_boundary', boundary_key: key,
+  provider_event_id: key, provider_session_id: 'sess-1', trigger: 'auto', pre_tokens: 1000, rotation_eligible: false, semantic_compaction: false,
+  occurred_at: new Date(ts * 1000).toISOString() } });
+const rows = (ctx: any) => buildRecentEventMonitorPresentation(ctx.conversation, useAgentActivityStore().getCompactionActivities(RUN))
+  .map((i: any) => i.kind === 'compaction' ? `CARD(${i.activity.phase})` : i.message.type === 'user' ? `USER:${i.message.text}`
+    : `AGENT:[${i.message.segments.map((s: any) => s.content ?? s.invocationId).join(' | ')}]`);
+beforeEach(() => setActivePinia(createPinia()));
+describe('ab60 reload probe', () => {
+  it('R1 reload, one compaction, turn finished', () => {
+    const ctx = foldHistory(RUN, [historyFrame.turnStarted('turn-T', 1), historyFrame.user({ turnId: 'turn-T', messageId: 'u1', content: 'Do the work.', ts: 1 }),
+      ...historyFrame.segment({ turnId: 'turn-T', id: 's1', content: 'before', ts: 2 }), compaction('b1', 3),
+      ...historyFrame.segment({ turnId: 'turn-T', id: 's2', content: 'after', ts: 4 }), historyFrame.turnCompleted('turn-T', 4)]);
+    console.log('R1', JSON.stringify(rows(ctx)));
+  });
+  it('R2 reload of a running turn after the compaction, then live output of the same turn', () => {
+    const ctx = foldHistory(RUN, [historyFrame.turnStarted('turn-T', 1), historyFrame.user({ turnId: 'turn-T', messageId: 'u1', content: 'Do the work.', ts: 1 }),
+      ...historyFrame.segment({ turnId: 'turn-T', id: 's1', content: 'before', ts: 2 }), compaction('b1', 3),
+      ...historyFrame.segment({ turnId: 'turn-T', id: 's2', content: 'after', ts: 4 }), historyFrame.turnCompleted('turn-T', 4)]);
+    handleSegmentStart({ occurred_at: new Date(5000).toISOString(), id: 's3', turn_id: 'turn-T', segment_type: 'text' } as any, ctx);
+    handleSegmentContent({ occurred_at: new Date(5000).toISOString(), id: 's3', turn_id: 'turn-T', segment_type: 'text', delta: 'live' } as any, ctx);
+    console.log('R2', JSON.stringify(rows(ctx)));
+  });
+});
+import { handleCompactionStatus } from '~/services/agentStreaming/handlers/agentStatusHandler';
+describe('ab60 reload then live compaction', () => {
+  it('R3 reload of a running turn, then a live compaction, then live output of the same turn', () => {
+    setActivePinia(createPinia());
+    const ctx = foldHistory(RUN, [historyFrame.turnStarted('turn-T', 1), historyFrame.user({ turnId: 'turn-T', messageId: 'u1', content: 'Do the work.', ts: 1 }),
+      ...historyFrame.segment({ turnId: 'turn-T', id: 's1', content: 'before', ts: 2 }), historyFrame.turnCompleted('turn-T', 2)]);
+    const p = (status: string, ts: number) => ({ kind: 'provider_compaction_boundary', provider: 'claude', source_surface: status === 'compacting' ? 'claude.status_compacting' : 'claude.compact_boundary',
+      boundary_key: 'b1', provider_event_id: 'op-1', provider_session_id: 'sess-1', turn_id: 'turn-T', status, rotation_eligible: false, semantic_compaction: false,
+      occurred_at: new Date(ts * 1000).toISOString() }) as any;
+    handleCompactionStatus(p('compacting', 3), ctx); handleCompactionStatus(p('compacted', 3.5), ctx);
+    handleSegmentStart({ occurred_at: new Date(4000).toISOString(), id: 's3', turn_id: 'turn-T', segment_type: 'text' } as any, ctx);
+    handleSegmentContent({ occurred_at: new Date(4000).toISOString(), id: 's3', turn_id: 'turn-T', segment_type: 'text', delta: 'live after' } as any, ctx);
+    console.log('R3', JSON.stringify(rows(ctx)));
+  });
+});
