@@ -4,7 +4,7 @@
 - Classification: `task_size=Medium`, `architectural_risk=High` (design-spec.md, Task Size And Architectural Risk)
 - Route: `/architecture_reviewer`. The applied rule: "Architecture Design Complete with task_size=Large or architectural_risk=High".
 - Task: autobyteus-741 in Project `project_a1377344-25db-482a-97cc-ecfdb0fb495a`, delegated by `/project_task_manager` (run `project_task_manager_7c8dce0c4a8b44f88e776a83809dee03`)
-- Worktree / branch: `/Users/normy/autobyteus_org/autobyteus-worktrees/tool-list-vanished-tools`, `codex/tool-list-vanished-tools`. Base: `origin/personal` at `262545ca43`. Finalization target: `origin/personal`. No release.
+- Worktree / branch / commit: `/Users/normy/autobyteus_org/autobyteus-worktrees/tool-list-vanished-tools`, `codex/tool-list-vanished-tools`, documents at `7adc5a8322`. Base: `origin/personal` at `262545ca43`. Finalization target: `origin/personal`. No release.
 
 ## Package (absolute paths)
 
