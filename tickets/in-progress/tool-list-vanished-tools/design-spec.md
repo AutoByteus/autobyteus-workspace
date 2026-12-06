@@ -2,7 +2,7 @@
 
 ## Solution And Approval Basis
 
-- Current solution revision ID: `SR-002` (revises SR-001 after ARCH-REV-001: AR-001, AR-002, AR-003 and the three recommendations)
+- Current solution revision ID: `SR-003` (SR-002 revised SR-001 after ARCH-REV-001; SR-003 corrects the wording of DS-001's owner and the dependency edges after ARCH-REV-003 AR-004/AR-005, no design change)
 - Approved requirements baseline: `requirements-doc.md` at SR-001 (unchanged by SR-002), approved by the Solution Designer within the direction (user informed in this conversation, 2026-12-06)
 - Behavior-defining supplements: None
 - User approval of the design: `Not required` (the Task does not ask for it)
@@ -158,7 +158,7 @@ Followed as listed in the template.
 
 | Spine ID | Scope | Related Behavior ID(s) | Start | End | Governing Owner | Why It Matters |
 | --- | --- | --- | --- | --- | --- | --- |
-| DS-001 | Primary End-to-End | BEH-001, BEH-003, BEH-004, BEH-005 | A change of configured MCP tools (startup load end, re-discovery, move, disable/delete), or a definition change | Each running agent has the tools available now; "Now available / No longer available" delivered | `ToolListUpdateService` (pass), `McpConfigService` (signal) | The missing path |
+| DS-001 | Primary End-to-End | BEH-001, BEH-003, BEH-004, BEH-005 | A change of configured MCP tools (startup load end, re-discovery, move, disable/delete), or a definition change | Each running agent has the tools available now; "Now available / No longer available" delivered | `ToolListUpdateService` (the trigger's own spine is DS-004 and the Return/Event spine) | The missing path |
 | DS-002 | Primary End-to-End | BEH-002 | A run's next external input (or a busy run's pass) | A notice only when announceable; record written only then | `ToolListUpdateService` | The false notice |
 | DS-003 | Bounded Local | BEH-001 | `replaceForRun` call | Session replaced and streams told, or nothing | `AgentToolMcpSessionService` | Decides "changed?" once, for four runtimes |
 | DS-004 | Bounded Local | BEH-001…BEH-005 | Startup-load declaration, or an operation start in `McpConfigService` | Settled state updated; listeners called | `ConfiguredMcpToolChangeSignal` | The settled state |
@@ -281,6 +281,9 @@ The event direction is `McpConfigService → ConfiguredMcpToolChangeSignal → l
 - **Allowed directions:**
   - `tool-list-updates` → the `ConfiguredMcpToolChangeSignal` type, from `mcp-server-management`;
   - compositions → `mcp-server-management` (`getMcpConfigService`, `NO_CONFIGURED_MCP_TOOL_CHANGES`);
+  - `server-runtime.ts` → `McpConfigService.declareStartupLoad()` (through `getMcpConfigService()`);
+  - `startup/mcp-loader.ts:11` → `McpConfigService.loadAllAndRegister()` (existing);
+  - `ToolListUpdateService` → `AgentRun.applyDefinitionTools` (existing), and `AgentDefinitionService.getAgentDefinitionById` (existing);
   - backends → the session authority (existing).
 - **Forbidden:**
   - `mcp-server-management` → `tool-list-updates` or any run code;
@@ -291,7 +294,7 @@ The event direction is `McpConfigService → ConfiguredMcpToolChangeSignal → l
   - `createToolListUpdates` and `createPlatformNoticeSources` receive `configuredMcpTools: Pick<ConfiguredMcpToolChangeSignal, "isSettled" | "subscribe">`.
   - `McpConfigService` creates its own signal in its constructor (`new ConfiguredMcpToolChangeSignal()`, settled) and exposes it as `readonly toolChanges`. The signal is state owned by `McpConfigService`, not a collaborator.
   - `server-runtime.ts` calls `getMcpConfigService().declareStartupLoad()` right after `buildStudioServer(...)` returns (`server-runtime.ts:200-206`), before `prepareBeforeListen`, `listen` and `restartResumer.resumeAfterRestart` (`:255`), in the same function that later calls `scheduleStudioBackgroundTasks()` (`:260`). Order: declare → stages → listen → restore → schedule the load. The in-process E2E host (`tests/e2e/helpers/studio-runtime-test-server.ts:61`) declares nothing and runs no load, so it is settled and definition-change removals are announced as today (`autobyteus-native-tool-search.e2e.test.ts:287-293`).
-- **Process-wide lookups used:** `getMcpConfigService()`, the existing singleton, read once in `build-studio-server.ts` at composition. Why Principle 16's conditions hold:
+- **Process-wide lookups used:** `getMcpConfigService()`, the existing singleton. It is read in `build-studio-server.ts` at composition (for the signal) and in `server-runtime.ts` (for `declareStartupLoad()`, right after `buildStudioServer` returns); the startup load runs through `startup/mcp-loader.ts:11`, and GraphQL resolvers use it as today. All reach the same instance. Why Principle 16's conditions hold:
   - **Nothing uses it before it is set.** The composition reads it before any run exists, and the singleton is created on first call.
   - **A missing one fails loudly.** It cannot be missing: `getInstance` creates it.
   - **No cycle.** `mcp-server-management` depends on nothing in run execution.

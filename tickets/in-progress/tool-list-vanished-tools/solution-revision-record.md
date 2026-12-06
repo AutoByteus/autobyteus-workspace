@@ -6,6 +6,7 @@
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | SR-001 | Mixed (Requirements + Design) | Initial baseline from the Task and the investigation | N/A | N/A | Requirements Approved; Design Ready | BEH-001…BEH-005; REQ-001…REQ-008 | Architecture Design Complete; Medium / High → `/architecture_reviewer` |
 | SR-002 | Design | ARCH-REV-001 (Fail, Design Impact) | AR-001, AR-002, AR-003 (+3 recommendations) | Design Ready (SR-001) | Requirements Approved (unchanged); Design Ready | BEH-001…BEH-004; REQ-001…REQ-004, REQ-006; AC-001, AC-003…AC-005, AC-007, AC-009 | Design revised; Medium / High → `/architecture_reviewer` |
+| SR-003 | Design (wording) | ARCH-REV-003 (Pass, 9.8/10) | AR-004, AR-005 (Low) | Design Ready (SR-002) | Design Ready | — | design-spec wording corrected; no re-review needed; implementation continues |
 
 ## Revision Entries
 
@@ -61,3 +62,17 @@
 - Remaining gaps: FU-001…FU-003; RSK-001 accepted
 - Next action: architecture review round 2
 - Architecture review result: `Pass`, ARCH-REV-002, 10.0/10 (design-review-report.md, "Round 2 Scope"). The reviewer handed off to `/implementation_engineer` with two implementation notes: keep the `tracking` entry until the first re-resolution ends; a busy run at publication may get its notice on its own.
+
+### SR-003 — Wording corrections after ARCH-REV-003
+
+- Phase and classification: `Refinement` (wording only)
+- Trigger: ARCH-REV-003 (Pass) from `/architecture_reviewer`; findings AR-004 and AR-005, both Low
+- Changes:
+  - DS-001 names `ToolListUpdateService` as its only governing owner (AR-004).
+  - "Dependency Rules" lists the remaining edges and where `getMcpConfigService()` is read (AR-005):
+    - `server-runtime.ts` → `declareStartupLoad`;
+    - `mcp-loader.ts` → `loadAllAndRegister`;
+    - `ToolListUpdateService` → `AgentRun.applyDefinitionTools`.
+  - The optional suggestion (`buildStudioServer` returning its `McpConfigService`) is not adopted: both reads reach the same singleton, and the start path stays as it is.
+- Intended behavior changed: `No`. Design changed: `No`. Classification unchanged (Medium / High).
+- Downstream: the reviewer already sent its addendum to `/implementation_engineer`, so no new handoff is needed.
