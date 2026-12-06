@@ -1,0 +1,3 @@
+Desktop signing code to tag: 7ad305aeb0
+Official repo admin inspection required Verify official GitHub access and desktop signing configuration before retrying.
+exit 1

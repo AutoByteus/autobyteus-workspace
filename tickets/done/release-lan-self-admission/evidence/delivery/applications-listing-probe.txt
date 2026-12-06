@@ -1,0 +1,5 @@
+url: https://github.com/AutoByteus/autobyteus-applications/releases/download/listing/applications-listing.json
+status: verified entries: 2
+  autobyteus/proofline 0.2.1
+  autobyteus/lead-radar 1.0.0
+PASS: a built node verifies the released listing

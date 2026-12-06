@@ -1,0 +1,2 @@
+semver.gt(1.5.15-beta.11, 1.5.15-beta.10) = true
+installed app: 1.5.15-beta.10; channel file app-update-channel.v1.json: beta; feed version 1.5.15-beta.11
