@@ -1,0 +1,15 @@
+# Check: IMP-20-prisma-generate
+# Command: pnpm -C autobyteus-server-ts exec prisma generate
+# Commit: 069aef6244
+# Environment: Linux 6.12 (linuxkit container), Node v22.23.5, pnpm 10.28.2
+# Date: 2026-12-06
+# (ANSI colour codes removed)
+
+Prisma schema loaded from prisma/schema.prisma
+
+✔ Generated Prisma Client (v5.22.0) to ./../node_modules/.pnpm/@prisma+client@5.22.0_prisma@5.22.0/node_modules/@prisma/client in 257ms
+
+Start by importing your Prisma Client (See: https://pris.ly/d/importing-client)
+
+Tip: Want to react to database changes in your app as they happen? Discover how with Pulse: https://pris.ly/tip-1-pulse
+
