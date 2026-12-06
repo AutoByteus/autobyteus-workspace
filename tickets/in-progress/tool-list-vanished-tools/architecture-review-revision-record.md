@@ -6,6 +6,7 @@
 | --- | --- | --- | --- | --- | --- |
 | ARCH-REV-001 | Round 1 / Solution Designer handoff (Architecture Design Complete, Medium / High) | SR-001 | N/A | Fail (Design Impact) | AR-001, AR-002, AR-003 |
 | ARCH-REV-002 | Round 2 / SR-002 re-review | SR-002 | Fail (Design Impact) | Pass | AR-001, AR-002, AR-003 resolved |
+| ARCH-REV-003 | Round 3 / the user's recheck of ownership, spines, dependencies | SR-002 | Pass | Pass (two Low) | AR-004, AR-005 new (Low) |
 
 ## Revision Entries
 
@@ -57,3 +58,26 @@ None.
 - Material classification changes: none (Medium / High)
 - Recommended recipient: Implementation Engineer; informational notice to the Solution Designer
 - Remaining risks or uncertainty: RSK-001 (accepted), FU-003 (out of scope), a run whose apply keeps failing stays unconfirmed (design Risks)
+
+### ARCH-REV-003 — The user's recheck of ownership, spines and dependencies
+
+- Canonical design review report: `/Users/normy/autobyteus_org/autobyteus-worktrees/tool-list-vanished-tools/tickets/in-progress/tool-list-vanished-tools/design-review-report.md` ("Round 3 Scope")
+- Review round and trigger: round 3, the user's request (2026-12-06): "make sure we have a good design, the ownership is clear … data flow spines, make the dependencies clear". No design change since round 2.
+- Relevant solution revision IDs: `SR-002`
+- Prior authoritative decision: `Pass`, 10.0/10
+- Current authoritative decision: `Pass`, 9.8/10
+- What changed in the review result:
+  - Single ownership verified in the code for each fact and sequence: `McpConfigService` is the only registry writer (server and `autobyteus-ts`), and `ToolListUpdateService` is the only caller of `applyDefinitionTools`.
+  - One-way dependencies drawn and verified.
+  - Two document corrections found: AR-004 and AR-005.
+
+#### Prior Finding Resolution
+
+| Finding ID | Prior Status | Current Status | Related Revision References | Verification Evidence |
+| --- | --- | --- | --- | --- |
+| AR-001, AR-002, AR-003 | Resolved (ARCH-REV-002) | Resolved | — | Unchanged |
+
+- New or remaining finding IDs: AR-004 (Low, category 3), AR-005 (Low, category 4)
+- Material classification changes: none (Medium / High)
+- Recommended recipient: Implementation Engineer (named in its handoff); Solution Designer (document corrections)
+- Remaining risks or uncertainty: as ARCH-REV-002

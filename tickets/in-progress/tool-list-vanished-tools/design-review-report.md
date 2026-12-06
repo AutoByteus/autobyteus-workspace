@@ -9,12 +9,61 @@
 - Supplemental Task Artifacts Reviewed: `evidence/repro-741.test.ts`, `follow-ups.md` (FU-001…FU-003), `solution-handoff.md`
 - Relevant Solution Revision IDs: `SR-001`, `SR-002`
 - Architecture Review Revision Record: `/Users/normy/autobyteus_org/autobyteus-worktrees/tool-list-vanished-tools/tickets/in-progress/tool-list-vanished-tools/architecture-review-revision-record.md`
-- Current Architecture Review Revision ID: `ARCH-REV-002`
-- Current Review Round: `2`
+- Current Architecture Review Revision ID: `ARCH-REV-003`
+- Current Review Round: `3` (the user asked for a focused recheck of ownership, spines and dependencies on SR-002; no design change since round 2)
 - Trigger: Solution Designer re-review request (SR-002, design revised after ARCH-REV-001), 2026-12-06, branch at `96746d3ad2`
 - Prior Review Round Reviewed: `1` (ARCH-REV-001, Fail: AR-001, AR-002, AR-003)
-- Latest Authoritative Round: `2`
+- Latest Authoritative Round: `3`
 - Current-State Evidence Basis: branch `codex/tool-list-vanished-tools` at `cb8612a590` (base `origin/personal` `262545ca43`; no source changes). Files opened: `tool-list-update-service.ts` (whole), `tool-list-updates.ts`, `mcp-config-service.ts` (whole), `startup/background-runner.ts`, `startup/mcp-loader.ts`, `server-runtime.ts:225-260`, `agent-tool-mcp-session-service.ts`, `agent-tool-mcp-session-registry.ts`, `agent-tool-mcp-tool-route.ts`, `agent-tool-mcp-catalog.ts:95-180`, `configured-mcp-agent-tool-source.ts`, `application-agent-tool-route.ts`, `application-agent-tool-declaration-snapshot.ts`, the five backends' `applyDefinitionTools`, `claude-agent-tools-mcp-session-state.ts`, `agent-run-manager.ts:140-190`, `autobyteus-ts/src/agent/agent.ts:59-84`, `agent-definition-change-signal.ts`, `tests/e2e/helpers/studio-runtime-test-server.ts`, `tests/e2e/runtime/autobyteus-native-tool-search.e2e.test.ts:270-295`, `tests/e2e/runtime/live-tool-list-updates.e2e.test.ts`.
+
+## Round 3 Scope (Ownership, Spines, Dependencies Recheck)
+
+The user asked to make sure ownership, the data-flow spines and the dependencies are clear. Each was checked again against the code.
+
+**Ownership: one owner per fact and per sequence (verified).**
+
+| Fact / sequence | Single owner | Evidence that nothing else does it |
+| --- | --- | --- |
+| Changing configured MCP tools in the registry | `McpConfigService` | No call to `registerServer`, `reloadAllMcpTools` or `unregisterToolsFromServer` outside it in the server (`grep`); none outside `tool-registrar.ts` in `autobyteus-ts`. The cache preloader and the GraphQL resolver only read (`cache-preloader.ts:14-16`) or call its operations (`mcp-server.ts:36`) |
+| Settled (registry complete) | `ConfiguredMcpToolChangeSignal`, written only by `McpConfigService` | Consumers get `Pick<…, "isSettled" \| "subscribe">` |
+| Declaring the startup load | `server-runtime.ts` (the scheduler of the load) | The only call, before restore (`:206` vs `:255`, `:260`) |
+| Resolving a run's Agent Tools and deciding "changed?" | `AgentToolMcpSessionService` | Backends no longer compare exposures |
+| Giving the runtime its list | each backend | at once (Claude, AGY, native), at the next turn start (Codex, ACP) |
+| Applying a run's tools, in order | `ToolListUpdateService` (per-run chain) | It is the only caller of `AgentRun.applyDefinitionTools` (`tool-list-update-service.ts:198`; `agent-run.ts:163` forwards to the backend) |
+| A run's confirmation, notices, seen record | `ToolListUpdateService` | — |
+
+**Spines.** Each node has one owner, in call order. One spine needs a clearer owner statement in the document (AR-004).
+
+**Dependencies (one-way).** The arrows, all verified:
+
+```
+server-runtime ──declareStartupLoad──▶ McpConfigService ◀──loadAllAndRegister── startup/mcp-loader (background task)
+GraphQL MCP resolvers ──operations──▶ McpConfigService ──owns──▶ ConfiguredMcpToolChangeSignal
+build-studio-server ──toolChanges──▶ createPlatformNoticeSources ──▶ createToolListUpdates ──subscribe──▶ signal
+signal ──notification (no data)──▶ ToolListUpdateService.onConfiguredToolsChanged
+ToolListUpdateService ──isSettled──▶ signal (Pick)
+ToolListUpdateService ──applyDefinitionTools──▶ AgentRun ──▶ backend ──replaceForRun──▶ AgentToolMcpSessionService ──▶ catalog ──▶ tool registry
+```
+
+Forbidden, and nothing does it: `mcp-server-management` → tool-list updates or run code; `ToolListUpdateService` → `McpConfigService` or the registrar; backends → the registry or the signal.
+
+The dependency rules in the design document do not list all of these (AR-005).
+
+### AR-004 — DS-001 names two governing owners
+
+- Type: Design Impact. Severity: `Low`; lowers category 3.
+- The problem: the spine inventory gives DS-001's governing owner as "`ToolListUpdateService` (pass), `McpConfigService` (signal)", an "A + B" owner (Principle 2). The arrow chain itself has one owner per node, and the hand-over between the two is a notification (the Return/Event spine). Nothing built changes; a reader just can't tell from the inventory which owner decides the outcome.
+- Required update: give DS-001 one governing owner, `ToolListUpdateService`. Its trigger is the notification. The trigger's own spine (`McpConfigService` operation → signal state → listeners) is DS-004 and the Return/Event spine, owned by `McpConfigService` / the signal.
+
+### AR-005 — The dependency rules are stale after SR-002
+
+- Type: Design Impact. Severity: `Low`; lowers category 4.
+- The problem:
+  - The design says `getMcpConfigService()` is "read once in `build-studio-server.ts`". Since SR-002, `server-runtime.ts` reads it too (to declare the load), and the load itself runs through `startup/mcp-loader.ts:11`.
+  - The startup-load lifecycle (declare → restore → load → settle) has three edges, and "Allowed directions" lists none of them: `server-runtime` → `McpConfigService.declareStartupLoad`, `startup/mcp-loader` → `loadAllAndRegister`, and the existing `ToolListUpdateService` → `AgentRun.applyDefinitionTools`.
+  - Principle 16's three conditions still hold (one singleton; created on first call; no cycle), so nothing built changes.
+- Required update: list these edges in "Dependency Rules", and correct "read once" to the three reads and why each holds.
+- Recommendation (optional): let `buildStudioServer` return its `McpConfigService` (or a `declareStartupLoad` handle), so `server-runtime` declares on the composition's own instance instead of a second lookup. That makes "same instance" visible in code.
 
 ## Round 2 Scope (SR-002)
 
@@ -271,7 +320,8 @@ None.
 
 ## Findings
 
-None open. AR-001, AR-002 and AR-003 (ARCH-REV-001) are resolved in SR-002; see "Round 2 Scope" and the revision record.
+- AR-004 (Low, category 3) and AR-005 (Low, category 4), document corrections. See "Round 3 Scope". They change neither what is built nor how it behaves, so the review still passes.
+- AR-001, AR-002 and AR-003 (ARCH-REV-001) are resolved in SR-002.
 
 ## Review Scorecard
 
@@ -279,8 +329,8 @@ None open. AR-001, AR-002 and AR-003 (ARCH-REV-001) are resolved in SR-002; see 
 | --- | --- | --- | --- |
 | 1 | Behavior Basis And Product Reality | 10 | — |
 | 2 | Data Contract And Persisted-Data Transition | N/A (no stored or exchanged shape changes; persisted decision `Not Affected` passes) | — |
-| 3 | Data-Flow Spine Inventory and Clarity | 10 (AR-001 resolved) | — |
-| 4 | Ownership Clarity and Boundary Encapsulation | 10 (AR-002 resolved) | — |
+| 3 | Data-Flow Spine Inventory and Clarity | 9 | AR-004 (Low) |
+| 4 | Ownership Clarity and Boundary Encapsulation | 9 | AR-005 (Low) |
 | 5 | API / Interface / Query / Command Clarity | 10 | — |
 | 6 | Shared-Structure / Data-Model Tightness and Reusable Owned Structures | 10 | — |
 | 7 | Separation of Concerns and File Placement | 10 | — |
@@ -288,7 +338,7 @@ None open. AR-001, AR-002 and AR-003 (ARCH-REV-001) are resolved in SR-002; see 
 | 9 | Cleanup Completeness | 10 | — |
 | 10 | Design Actionability | 10 (AR-003 resolved) | — |
 
-- Overall: 10.0 / 10 (nine applicable categories).
+- Overall: 9.8 / 10 (nine applicable categories). Every category is at or above the bar of 9.
 
 ## Classification
 
@@ -312,4 +362,5 @@ Implementation Engineer (`/implementation_engineer`); informational notice to th
 
 - Review Decision: `Pass`
 - Material-Premise Gate: `Pass` (PR-001, PR-002, PR-003 Reachable; each is handled by SR-002)
-- Notes: SR-002 keeps the round-1 direction and closes each finding locally: per-run confirmation and a first re-resolution in `ToolListUpdateService`, the startup load declared by `server-runtime.ts`, and the whole load body wrapped. Two implementation notes are in "Round 2 Scope".
+- Notes (round 3): Ownership and dependency direction are verified single and one-way in the code. Two Low document corrections are open (AR-004, AR-005); implementation may proceed.
+- Notes (round 2): SR-002 keeps the round-1 direction and closes each finding locally: per-run confirmation and a first re-resolution in `ToolListUpdateService`, the startup load declared by `server-runtime.ts`, and the whole load body wrapped. Two implementation notes are in "Round 2 Scope".
