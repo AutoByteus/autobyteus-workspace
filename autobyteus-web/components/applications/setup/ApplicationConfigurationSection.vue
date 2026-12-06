@@ -91,10 +91,13 @@ const isPanel = computed(() => props.presentation === 'panel')
 const articleClasses = computed(() => isPanel.value
   ? 'border-t border-slate-200 pt-6'
   : 'rounded-xl border border-slate-200 bg-white p-6 shadow-sm')
-/** While something is unsaved or saving, the row stays at the bottom of the view inside this section (autobyteus-55 REQ-023, AC-031). */
+/**
+ * While something is unsaved or saving, the row stays at the bottom of the view inside this section (autobyteus-55 REQ-023, AC-031).
+ * The Configure panel's scroller has its own bottom padding (`py-5`), so there the row sticks past it, to the edge of the view.
+ */
 const actionRowClasses = computed(() => (
   props.configuration.dirty || props.configuration.saving
-    ? 'sticky bottom-0 z-10 mt-5 flex flex-wrap items-center gap-3 border-t border-slate-200 bg-white py-3'
+    ? `sticky ${isPanel.value ? '-bottom-5' : 'bottom-0'} z-10 -mx-1 mt-5 flex flex-wrap items-center gap-3 border-t border-slate-200 bg-white px-1 py-3`
     : 'mt-5 flex flex-wrap items-center gap-3'
 ))
 const primaryActionClasses = ''

@@ -101,6 +101,10 @@ describe('ApplicationConfigurationSection', () => {
 
     await wrapper.get('#application-configuration-maxLeads').setValue('20')
     expect(wrapper.get('[data-testid="application-configuration-actions"]').classes()).toEqual(expect.arrayContaining(['sticky', 'bottom-0', 'bg-white', 'border-t']))
+    // in the Configure panel the row reaches the edge of the view, past the panel's own bottom padding
+    await wrapper.setProps({ presentation: 'panel' })
+    expect(wrapper.get('[data-testid="application-configuration-actions"]').classes()).toContain('-bottom-5')
+    await wrapper.setProps({ presentation: 'page' })
 
     fetchMock.mockResolvedValueOnce(okJson(view('NOT_SET', 'Ryan')))
     await wrapper.get('[data-testid="application-configuration-save"]').trigger('click')

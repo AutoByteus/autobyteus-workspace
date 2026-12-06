@@ -74,7 +74,7 @@
           <div
             v-if="isSlotDirty(view) || saveMessages[view.slot.slotKey] || saveErrors[view.slot.slotKey] || view.canResetToPackageDefaults"
             data-testid="application-launch-setup-slot-actions"
-            class="mt-4 flex flex-wrap items-center gap-3" :class="(isSlotDirty(view) || isSaving(view.slot.slotKey)) && 'sticky bottom-0 z-10 border-t border-slate-200 bg-white py-3'"
+            class="mt-4 flex flex-wrap items-center gap-3" :class="(isSlotDirty(view) || isSaving(view.slot.slotKey)) && ['sticky z-10 -mx-1 border-t border-slate-200 bg-white px-1 py-3', isPanel ? '-bottom-5' : 'bottom-0']"
           >
             <template v-if="isSlotDirty(view) || isSaving(view.slot.slotKey)">
               <button
