@@ -49,19 +49,61 @@ python3 "$ROOT_DIR/scripts/fake-mobile-server.py" --host 0.0.0.0 --port "$PORT" 
 SERVER_PID=$!
 sleep 1
 
+# D-2 host precheck diagnostics (SR-004, P-6): try every alias, never stopping at the first failure, so one run shows
+# whether the problem is one alias or all of them. On any failure the full diagnostics below go into host-precheck.txt
+# before the script exits non-zero, so the cause (H1 application firewall, H1b pf, H2 a competing route) is decided
+# from one dispatch instead of guessed at.
+ANY_PRECHECK_FAILED=0
+PRECHECK_LINES=()
+for alias_ip in "${ALL_ALIASES[@]}"; do
+  url="http://$alias_ip:$PORT/rest/remote-access/status"
+  set +e
+  body="$(curl --fail --silent --show-error --max-time 5 "$url" 2>&1)"
+  curl_rc=$?
+  set -e
+  if [[ $curl_rc -eq 0 ]]; then
+    PRECHECK_LINES+=("$alias_ip: answered: $body")
+  elif [[ $curl_rc -eq 7 ]]; then
+    PRECHECK_LINES+=("$alias_ip: refused ($body)")
+    ANY_PRECHECK_FAILED=1
+  else
+    PRECHECK_LINES+=("$alias_ip: timed out ($body)")
+    ANY_PRECHECK_FAILED=1
+  fi
+done
+
 {
   echo "Host precheck of every alias (curl http://<alias>:$PORT/rest/remote-access/status), the refused one included:"
-  for alias_ip in "${ALL_ALIASES[@]}"; do
-    url="http://$alias_ip:$PORT/rest/remote-access/status"
-    if body="$(curl --fail --silent --show-error --max-time 5 "$url")"; then
-      echo "$alias_ip: answered: $body"
-    else
-      echo "$alias_ip: did not answer" >&2
-      echo "Transport check failed: $url did not answer from the host; the alias or the fake node is the problem, not ATS." >&2
-      exit 65
-    fi
-  done
+  printf '%s\n' "${PRECHECK_LINES[@]}"
 } | tee "$EVIDENCE_DIR/host-precheck.txt"
+
+if [[ "$ANY_PRECHECK_FAILED" -eq 1 ]]; then
+  {
+    echo
+    echo "--- Diagnostics (one or more aliases did not answer) ---"
+    echo "## ifconfig lo0"
+    ifconfig lo0 2>&1 || true
+    echo "## netstat -rn -f inet"
+    netstat -rn -f inet 2>&1 || true
+    for alias_ip in "${ALL_ALIASES[@]}"; do
+      echo "## route -n get $alias_ip"
+      route -n get "$alias_ip" 2>&1 || true
+    done
+    echo "## /usr/libexec/ApplicationFirewall/socketfilterfw --getglobalstate --getstealthmode --getallowsigned"
+    /usr/libexec/ApplicationFirewall/socketfilterfw --getglobalstate --getstealthmode --getallowsigned 2>&1 || true
+    # R-5 (ARCH-REV-003): a pf drop looks exactly like the application firewall off, and would otherwise reach O-3
+    # with no cause; both reads are read-only.
+    echo "## sudo -n pfctl -s info"
+    sudo -n pfctl -s info 2>&1 || true
+    echo "## sudo -n pfctl -s rules"
+    sudo -n pfctl -s rules 2>&1 || true
+    echo "## fake-mobile-server.log"
+    cat "$EVIDENCE_DIR/fake-mobile-server.log" 2>&1 || true
+  } >> "$EVIDENCE_DIR/host-precheck.txt"
+  cat "$EVIDENCE_DIR/host-precheck.txt" >&2
+  echo "Transport check failed: one or more aliases did not answer from the host; see $EVIDENCE_DIR/host-precheck.txt for the diagnostics (D-2)." >&2
+  exit 65
+fi
 
 export IOS_BUNDLE_ID IOS_SHARE_EXTENSION_BUNDLE_ID MARKETING_VERSION CURRENT_PROJECT_VERSION
 "$ROOT_DIR/scripts/generate-project.sh"
