@@ -1,6 +1,6 @@
 import { defineStore } from 'pinia'
 
-export type HostShellPresentation = 'standard' | 'application_immersive'
+export type HostShellPresentation = 'standard' | 'application_full_screen'
 
 export const useAppLayoutStore = defineStore('appLayout', {
   state: () => ({
@@ -23,7 +23,7 @@ export const useAppLayoutStore = defineStore('appLayout', {
 
     setHostShellPresentation(presentation: HostShellPresentation) {
       this.hostShellPresentation = presentation
-      if (presentation === 'application_immersive') {
+      if (presentation === 'application_full_screen') {
         this.closeMobileMenu()
       }
     },

@@ -1,4 +1,8 @@
 import type { ApplicationCatalogSnapshot } from "../../application-bundles/domain/application-catalog-snapshot.js";
+import {
+  ApplicationStorageNotMigratedError,
+  isApplicationStorageReady,
+} from "../../application-storage/application-storage-capability.js";
 import type {
   ApplicationPlatformLifecycleDependencies,
   ApplicationPlatformLifecycleState,
@@ -42,6 +46,13 @@ export class ApplicationPlatformLifecycle {
       await this.dependencies.preparation.prepareAgentCustomizations();
       await this.dependencies.preparation.toolReadiness.registerRequiredGroups();
       this.dependencies.executionReadiness.assertReady();
+      if (!isApplicationStorageReady()) {
+        // Applications are held until the folder migration is terminal; everything outside Applications still starts.
+        await this.dependencies.preparation.bootstrapBuiltInAgents();
+        this.failure = new ApplicationStorageNotMigratedError();
+        this.state = "held";
+        return;
+      }
       const snapshot = await this.dependencies.bundleService.getCatalogSnapshot();
       this.assertSelectedCatalogIsValid(snapshot);
       this.dependencies.applicationAgentToolCatalog
@@ -51,7 +62,7 @@ export class ApplicationPlatformLifecycle {
       for (const application of snapshot.applications) {
         if (this.isSelected(application.id)) {
           await this.dependencies.storageLifecycleService
-            .ensureRuntimeDirectoryPrepared(application.id);
+            .ensureWorkingDirectoriesPrepared(application.id);
         }
       }
       await this.dependencies.preparation.bootstrapBuiltInAgents();
@@ -75,6 +86,9 @@ export class ApplicationPlatformLifecycle {
     if (this.recoveryPromise) {
       return this.recoveryPromise;
     }
+    if (this.state === "held") {
+      return Promise.resolve();
+    }
     if (this.state !== "waiting_for_listener" || !this.catalogSnapshot) {
       return Promise.reject(new Error(`Cannot recover application lifecycle from '${this.state}'.`));
     }
@@ -86,8 +100,8 @@ export class ApplicationPlatformLifecycle {
     this.state = "recovering";
     try {
       await this.dependencies.startupGate.runStartupRecovery(async () => {
-        const persistedKnownApplicationIds = (
-          await this.dependencies.platformStateStore.listKnownApplicationIds()
+        const applicationIdsWithPlatformState = (
+          await this.dependencies.platformStateStore.listApplicationIdsWithPlatformState()
         ).filter((applicationId) => this.isSelected(applicationId));
         const recoveryOutcomes = await this.dependencies.recoveryService.resumeBindings(
           {
@@ -99,12 +113,12 @@ export class ApplicationPlatformLifecycle {
             diagnostics: snapshot.diagnostics.filter((diagnostic) =>
               this.isSelected(diagnostic.applicationId)),
           },
-          persistedKnownApplicationIds,
+          applicationIdsWithPlatformState,
         );
-        this.dependencies.availabilityService.reconcileCatalogSnapshotWithKnownApplications(
+        this.dependencies.availabilityService.reconcileCatalogSnapshotWithPlatformState(
           snapshot,
           {
-            persistedKnownApplicationIds,
+            applicationIdsWithPlatformState,
             recoveryOutcomesByApplicationId: new Map(
               recoveryOutcomes.map((outcome) => [outcome.applicationId, outcome]),
             ),
@@ -121,7 +135,7 @@ export class ApplicationPlatformLifecycle {
         for (const applicationId of this.readyApplicationIds) {
           await this.dependencies.eventDispatchService
             .resumePendingEventsForApplication(applicationId);
-          this.dependencies.applicationAgentToolCallLifecycle.open(applicationId);
+          await this.dependencies.runControl.returnToolLaneToService(applicationId);
         }
       });
       this.state = "ready";
@@ -137,6 +151,9 @@ export class ApplicationPlatformLifecycle {
     }
     if (this.state === "failed") {
       throw this.failure ?? new Error("Application platform lifecycle failed.");
+    }
+    if (this.state === "held") {
+      throw new ApplicationStorageNotMigratedError();
     }
     if (this.recoveryPromise) {
       await this.recoveryPromise;

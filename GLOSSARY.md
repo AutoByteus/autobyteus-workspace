@@ -362,6 +362,27 @@ One visible text also still differs, kept because the run-settings UI/UX spec ma
 - **Application page token:** the unguessable path segment of an application page path,
   `base64url(HMAC-SHA256(processSecret, applicationId))`, new at each node start. It tells the application's own page from
   other `Origin: null` content. It is not a credential: the owner credential is still required.
+- **Entered application** (autobyteus-732): an application whose page this window shows, or keeps alive while the user
+  is elsewhere in Studio. Per window: entering opens the app beside the navigation; leaving keeps it entered; only Stop
+  ends it. In code: a kept page of `applicationHostStore` (`launches`, `keptApplicationIds`).
+- **Full screen** (of an entered application): the app without the bar and the navigation, for one visit; one floating
+  control leads back. In code `HostShellPresentation 'application_full_screen'`. The old word "immersive" is gone.
+- **Running application:** an application whose backend is starting, ready or stopping on the node; node-wide, the same
+  for every window. The node's running list (`/ws/applications/running`, `RunningApplicationsFeed`) is the only source:
+  the web never infers "running" from its own pages.
+- **Stopped by the user:** an application the user stopped (Stop); until Enter nothing starts it, and its events wait.
+  Stored as a stop mark (`__autobyteus_user_stopped_applications`). Not the same as a stopped or failed backend.
+- **Working:** a run an application started that is doing work now; a team is working when any of its members is. The
+  count of an app's working runs is its `workingAgentCount`.
+- **Agent activity:** the runs an application started, newest first, each with its agent or team, what it was asked,
+  its status (`WORKING`, `DONE`, `STOPPED`, `FAILED`) and when it was last active. These runs are not in the user's run
+  list unless Settings → "Show application runs" is on (`AUTOBYTEUS_SHOW_APPLICATION_RUNS`).
+- **Application folder:** `applications/<folder name>/` in the node's data, one per installed application (the app's own
+  ID, `-2`, `-3` on a clash). It holds the app's databases, logs, `runtime/` and `workspace/`.
+- **Application workspace folder:** the `workspace/` subfolder of an application folder, the default folder of the runs
+  the application starts ("Default folder" on its page).
+- **Runtime folder** (of an application): `runtime/`, the engine's files and the app backend's own files (SDK
+  `storage.runtimePath`). Not where its agents work.
 - **Application catalog:** the installed applications a node discovered from its package roots (what the Applications
   page shows). Not the application listing.
 - **Application listing:** the list of applications AutoByteus offers for installation, `applications-listing.json`,

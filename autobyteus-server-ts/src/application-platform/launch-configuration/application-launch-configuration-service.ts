@@ -125,7 +125,8 @@ export class ApplicationLaunchConfigurationService {
         ? { status: "HOST_REQUIREMENT_MISSING", issues: hostIssues }
         : { status: "RUNNABLE", issues: [] };
     }
-    return { applicationId, slots: views, readiness };
+    // Record L (autobyteus-732, SR-009): the default folder, also while a custom folder is saved.
+    return { applicationId, slots: views, readiness, defaultWorkspaceRootPath: this.dependencies.resolveWorkspaceRootPath(applicationId) };
   }
 
   async previewSelectedResourceBaseline(

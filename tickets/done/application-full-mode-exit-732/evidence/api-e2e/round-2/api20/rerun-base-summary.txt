@@ -1,0 +1,4 @@
+0 tests/e2e/app-data-migrations/remove-built-in-project-task-manager-startup.e2e.test.ts  Tests 4 passed (4)
+0 tests/e2e/projects/projects-startup-migration.e2e.test.ts  Tests 6 passed (6)
+0 tests/e2e/runtime/agent-runtimes-running-agents.e2e.test.ts  Tests 4 passed (4)
+DONE

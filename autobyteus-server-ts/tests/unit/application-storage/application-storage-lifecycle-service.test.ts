@@ -3,8 +3,12 @@ import os from "node:os";
 import path from "node:path";
 import { DatabaseSync } from "node:sqlite";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
-import { ApplicationStorageLifecycleService } from "../../../src/application-storage/services/application-storage-lifecycle-service.js";
 import type { ApplicationBundle } from "../../../src/application-bundles/domain/models.js";
+import {
+  ApplicationStorageNotMigratedError,
+  configureApplicationStorageCapability,
+} from "../../../src/application-storage/application-storage-capability.js";
+import { createTestApplicationStorage } from "../../helpers/application-storage-composition.js";
 
 const createMockAppConfig = (rootDir: string) => ({
   getAppDataDir: () => rootDir,
@@ -73,19 +77,22 @@ describe("ApplicationStorageLifecycleService", () => {
     await fs.rm(tempRoot, { recursive: true, force: true });
   });
 
-  it("prepares only the declared runtime directory for fresh-root provider readiness", async () => {
-    const service = new ApplicationStorageLifecycleService({
+  it("prepares only the working directories (runtime/ and workspace/) in the app's short folder for fresh-root provider readiness", async () => {
+    const storage = createTestApplicationStorage({
       appConfig: createMockAppConfig(tempRoot) as never,
       applicationBundleService: {
         getApplicationById: async () => createBundle(applicationRootPath, migrationsDirPath),
       } as never,
     });
+    const service = storage.storageLifecycleService;
 
-    const layout = await service.ensureRuntimeDirectoryPrepared(
+    const layout = await service.ensureWorkingDirectoriesPrepared(
       "built-in:applications__ticketing-app",
     );
 
+    expect(layout.rootPath).toBe(path.join(tempRoot, "applications", "ticketing-app"));
     expect((await fs.stat(layout.runtimeDir)).isDirectory()).toBe(true);
+    expect((await fs.stat(layout.workspaceDir)).isDirectory()).toBe(true);
     await expect(fs.access(layout.platformDatabasePath)).rejects.toThrow();
     await expect(fs.access(layout.appDatabasePath)).rejects.toThrow();
   });
@@ -97,12 +104,13 @@ describe("ApplicationStorageLifecycleService", () => {
       "utf-8",
     );
 
-    const service = new ApplicationStorageLifecycleService({
+    const storage = createTestApplicationStorage({
       appConfig: createMockAppConfig(tempRoot) as never,
       applicationBundleService: {
         getApplicationById: async () => createBundle(applicationRootPath, migrationsDirPath),
       } as never,
     });
+    const service = storage.storageLifecycleService;
 
     const layout = await service.ensureStoragePrepared("built-in:applications__ticketing-app");
 
@@ -136,12 +144,13 @@ describe("ApplicationStorageLifecycleService", () => {
       "utf-8",
     );
 
-    const service = new ApplicationStorageLifecycleService({
+    const storage = createTestApplicationStorage({
       appConfig: createMockAppConfig(tempRoot) as never,
       applicationBundleService: {
         getApplicationById: async () => createBundle(applicationRootPath, migrationsDirPath),
       } as never,
     });
+    const service = storage.storageLifecycleService;
 
     const initialLayout = await service.ensureStoragePrepared("built-in:applications__ticketing-app");
     const initialPlatformDb = new DatabaseSync(initialLayout.platformDatabasePath);
@@ -188,12 +197,13 @@ describe("ApplicationStorageLifecycleService", () => {
       "utf-8",
     );
 
-    const service = new ApplicationStorageLifecycleService({
+    const storage = createTestApplicationStorage({
       appConfig: createMockAppConfig(tempRoot) as never,
       applicationBundleService: {
         getApplicationById: async () => createBundle(applicationRootPath, migrationsDirPath),
       } as never,
     });
+    const service = storage.storageLifecycleService;
 
     const layout = await service.ensurePlatformStatePrepared("built-in:applications__ticketing-app");
 
@@ -219,15 +229,67 @@ describe("ApplicationStorageLifecycleService", () => {
       "utf-8",
     );
 
-    const service = new ApplicationStorageLifecycleService({
+    const storage = createTestApplicationStorage({
+      appConfig: createMockAppConfig(tempRoot) as never,
+      applicationBundleService: {
+        getApplicationById: async () => createBundle(applicationRootPath, migrationsDirPath),
+      } as never,
+    });
+    const service = storage.storageLifecycleService;
+
+    await expect(service.ensureStoragePrepared("built-in:applications__ticketing-app")).rejects.toThrow(
+      "ATTACH is not allowed in app migrations",
+    );
+  });
+
+  it("allocates a free short name once: a name on disk or recorded is taken, and a second preparation finds the record", async () => {
+    await fs.mkdir(path.join(tempRoot, "applications", "ticketing-app"), { recursive: true });
+    const storage = createTestApplicationStorage({
       appConfig: createMockAppConfig(tempRoot) as never,
       applicationBundleService: {
         getApplicationById: async () => createBundle(applicationRootPath, migrationsDirPath),
       } as never,
     });
 
-    await expect(service.ensureStoragePrepared("built-in:applications__ticketing-app")).rejects.toThrow(
-      "ATTACH is not allowed in app migrations",
-    );
+    const first = await storage.storageLifecycleService.ensureWorkingDirectoriesPrepared("built-in:applications__ticketing-app");
+    const again = storage.storageLifecycleService.requireStorageLayout("built-in:applications__ticketing-app");
+
+    expect(path.basename(first.rootPath)).toBe("ticketing-app-2");
+    expect(again.rootPath).toBe(first.rootPath);
+    expect(storage.folderStore.allocate("built-in:other__ticketing-app", "Ticketing-App")).toBe("ticketing-app-3");
+    expect(storage.folderStore.allocate("built-in:odd", "Not a folder name!")).toBe("app");
+  });
+
+  it("refuses every read and write of a folder record while application storage is held", async () => {
+    const storage = createTestApplicationStorage({
+      appConfig: createMockAppConfig(tempRoot) as never,
+      applicationBundleService: {
+        getApplicationById: async () => createBundle(applicationRootPath, migrationsDirPath),
+      } as never,
+    });
+    configureApplicationStorageCapability(false);
+    try {
+      expect(() => storage.folderStore.find("built-in:applications__ticketing-app")).toThrow(ApplicationStorageNotMigratedError);
+      await expect(storage.storageLifecycleService.ensureWorkingDirectoriesPrepared("built-in:applications__ticketing-app"))
+        .rejects.toMatchObject({ code: "APPLICATION_STORAGE_NOT_MIGRATED" });
+      await expect(fs.access(path.join(tempRoot, "applications", "ticketing-app"))).rejects.toThrow();
+      // The one unguarded read, for the devkit `config` readiness (SR-006): no folder waits for the move.
+      expect(storage.folderStore.listUnrecordedFolderNames()).toEqual([]);
+    } finally {
+      configureApplicationStorageCapability(true);
+    }
+  });
+
+  it("lists the folders under applications/ that have no record, never _global", async () => {
+    const storage = createTestApplicationStorage({
+      appConfig: createMockAppConfig(tempRoot) as never,
+      applicationBundleService: {
+        getApplicationById: async () => createBundle(applicationRootPath, migrationsDirPath),
+      } as never,
+    });
+    await storage.storageLifecycleService.ensureWorkingDirectoriesPrepared("built-in:applications__ticketing-app");
+    await fs.mkdir(path.join(tempRoot, "applications", "bundle-app__long-released-name"), { recursive: true });
+
+    expect(storage.folderStore.listUnrecordedFolderNames()).toEqual(["bundle-app__long-released-name"]);
   });
 });

@@ -9,6 +9,7 @@ import type { ApplicationBundleService } from "../../application-bundles/service
 import type { ApplicationAvailabilityService } from "../../application-orchestration/services/application-availability-service.js";
 import type { ApplicationEngineController } from "../../application-engine/services/application-engine-controller.js";
 import type { ApplicationEngineLauncher } from "../../application-engine/services/application-engine-launcher.js";
+import type { ApplicationRunControlService } from "../../application-orchestration/services/application-run-control-service.js";
 import type { ApplicationBackendNotificationHub } from "../notifications/application-backend-notification-hub.js";
 import {
   ApplicationBackendWebSocketSessionService,
@@ -38,6 +39,8 @@ export class ApplicationBackendApiGatewayService {
       availabilityService: ApplicationAvailabilityService;
       engineController: ApplicationEngineController;
       engineLauncher: ApplicationEngineLauncher;
+      /** Enter and Stop (autobyteus-732): the only way REST starts an app on the user's request or stops it. */
+      runControl: Pick<ApplicationRunControlService, "enter" | "stop">;
       notificationHub: ApplicationBackendNotificationHub;
       webSocketSessionService: ApplicationBackendWebSocketSessionService;
     },
@@ -108,9 +111,16 @@ export class ApplicationBackendApiGatewayService {
     return this.engineController.getStatus(applicationId);
   }
 
-  async ensureApplicationReady(applicationId: string): Promise<ApplicationEngineStatus> {
+  /** Enter: clears "stopped by the user", opens the tools, starts the backend (or finds it ready), resumes events. */
+  async enterApplication(applicationId: string): Promise<ApplicationEngineStatus> {
     await this.requireApplication(applicationId);
-    return this.engineLauncher.ensureReady(applicationId);
+    return this.dependencies.runControl.enter(applicationId);
+  }
+
+  /** Stop: ends the app's runs and its backend, and holds it until Enter. */
+  async stopApplication(applicationId: string): Promise<ApplicationEngineStatus> {
+    await this.requireApplication(applicationId);
+    return this.dependencies.runControl.stop(applicationId);
   }
 
   async invokeApplicationQuery(

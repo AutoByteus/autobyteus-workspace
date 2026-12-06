@@ -1,0 +1,6 @@
+SDK verify (Application SDK Release) on the ticket branch codex/autobyteus-732-application-full-mode-exit @ afae291651: run 47631377522, success (Verify the four packages: success; Publish to npm: skipped)
+  completed success 2026-12-06T09:06:56Z -> 2026-12-06T09:09:54Z
+  Verify the four packages: success
+  Publish to npm: skipped
+SDK verify (Application SDK Release) on personal @ a53309f6f6: run 47631691030, success (Verify the four packages: success; Publish to npm: skipped)
+  2026-12-06T09:10:31Z -> 2026-12-06T09:13:33Z

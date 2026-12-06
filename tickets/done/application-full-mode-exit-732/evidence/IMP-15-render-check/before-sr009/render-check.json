@@ -1,0 +1,65 @@
+{
+  "startedAt": "2026-12-05T22:30:41.174Z",
+  "result": "Fail",
+  "node": "v22.23.1",
+  "commit": "890ce40213",
+  "steps": {
+    "A_list": {
+      "cardRunningChip": false
+    },
+    "S0_settings": {
+      "navigationShown": false
+    },
+    "B_page": {
+      "header": [
+        "CP",
+        "Configuration Probe",
+        "Test fixture (autobyteus-37): declares every configuration field kind; its backend uses them and, on purpose, mishandles the resolved secret.",
+        "Enter"
+      ],
+      "agentsSection": true,
+      "settingsSection": true,
+      "stopShown": false,
+      "defaultFolder": "/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/render-check-732-tadMFD/server-data/applications/configuration-probe/workspace",
+      "technicalDetailsGone": true
+    },
+    "C_entered": {
+      "url": "/applications/bundle-app__6170706c69636174696f6e2d6c6f63616c3a253246766172253246666f6c6465727325324637772532463972345f73315f7334327a3366376331333662706a66307230303030676e2532465425324672656e6465722d636865636b2d3733322d7461644d46442532467061636b616765__636f6e66696775726174696f6e2d70726f6265?view=app",
+      "barName": "Configuration Probe",
+      "stripDot": false,
+      "runningRow": true,
+      "navigationVisible": true
+    },
+    "D_left": {
+      "hostHidden": true,
+      "hostInert": true,
+      "frameStillAttached": true,
+      "stripDot": false,
+      "runningRow": true
+    },
+    "E_returned": {
+      "sameFrame": true,
+      "counter": 2
+    },
+    "S_settingsRoundTrip": {
+      "leftPanel": {
+        "onSettings": {
+          "navigationShown": false,
+          "hostPresent": false,
+          "hostHidden": false,
+          "hostInert": false,
+          "frameStillAttached": false
+        }
+      }
+    }
+  },
+  "browserErrors": [
+    "pageerror: Failed to read the 'localStorage' property from 'Window': The document is sandboxed and lacks the 'allow-same-origin' flag."
+  ],
+  "error": "Error: left panel: the app page was closed on Settings\n    at assert (file:///Users/normy/autobyteus_org/autobyteus-worktrees/application-full-mode-exit-732/tickets/in-progress/application-full-mode-exit-732/evidence/IMP-15-render-check/render-check-probe.mjs:36:64)\n    at file:///Users/normy/autobyteus_org/autobyteus-worktrees/application-full-mode-exit-732/tickets/in-progress/application-full-mode-exit-732/evidence/IMP-15-render-check/render-check-probe.mjs:265:3",
+  "applicationId": "bundle-app__6170706c69636174696f6e2d6c6f63616c3a253246766172253246666f6c6465727325324637772532463972345f73315f7334327a3366376331333662706a66307230303030676e2532465425324672656e6465722d636865636b2d3733322d7461644d46442532467061636b616765__636f6e66696775726174696f6e2d70726f6265",
+  "cleanup": {
+    "ownedRootRemoved": true
+  },
+  "finishedAt": "2026-12-05T22:31:06.089Z"
+}

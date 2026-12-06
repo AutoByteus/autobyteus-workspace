@@ -60,6 +60,10 @@ const buildGateway = (input: {
     engineController: controller as never,
     engineLauncher: launcher as never,
   });
+  const runControl = {
+    enter: vi.fn(async () => ({ applicationId: "app-1", state: "ready", ready: true }) as never),
+    stop: vi.fn(async () => ({ applicationId: "app-1", state: "stopped", ready: false }) as never),
+  };
   const service = new ApplicationBackendApiGatewayService({
     applicationBundleService: {
       getApplicationById: vi.fn(async () => input.application ?? { id: "app-1" }),
@@ -71,10 +75,11 @@ const buildGateway = (input: {
     } as never,
     engineController: controller as never,
     engineLauncher: launcher as never,
+    runControl,
     notificationHub: { publish: vi.fn() } as never,
     webSocketSessionService,
   });
-  return { service, controller, launcher };
+  return { service, controller, launcher, runControl };
 };
 
 describe("ApplicationBackendApiGatewayService", () => {
@@ -143,24 +148,35 @@ describe("ApplicationBackendApiGatewayService", () => {
   });
 
   it("surfaces application availability failures before worker launch", async () => {
-    const { service, launcher } = buildGateway({
+    const { service, runControl } = buildGateway({
       availabilityError: new ApplicationUnavailableError("app-1", "QUARANTINED", "manifest invalid"),
     });
 
-    await expect(service.ensureApplicationReady("app-1")).rejects.toThrow(
+    await expect(service.enterApplication("app-1")).rejects.toThrow(
       "Application 'app-1' is currently quarantined: manifest invalid",
     );
-    expect(launcher.ensureReady).not.toHaveBeenCalled();
+    expect(runControl.enter).not.toHaveBeenCalled();
   });
 
   it("keeps backend admission blocked while an application is REENTERING", async () => {
-    const { service, launcher } = buildGateway({
+    const { service, runControl } = buildGateway({
       availabilityError: new ApplicationUnavailableError("app-1", "REENTERING", null),
     });
 
-    await expect(service.ensureApplicationReady("app-1")).rejects.toThrow(
+    await expect(service.enterApplication("app-1")).rejects.toThrow(
       "Application 'app-1' is currently reentering. Please retry after repair/reload completes.",
     );
+    expect(runControl.enter).not.toHaveBeenCalled();
+  });
+
+  it("enters and stops an application through run control only (autobyteus-732)", async () => {
+    const { service, runControl, launcher } = buildGateway({});
+
+    await expect(service.enterApplication("app-1")).resolves.toMatchObject({ state: "ready" });
+    await expect(service.stopApplication("app-1")).resolves.toMatchObject({ state: "stopped" });
+
+    expect(runControl.enter).toHaveBeenCalledExactlyOnceWith("app-1");
+    expect(runControl.stop).toHaveBeenCalledExactlyOnceWith("app-1");
     expect(launcher.ensureReady).not.toHaveBeenCalled();
   });
 });

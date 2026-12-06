@@ -13,9 +13,14 @@ import {
   ApplicationConfigurationService,
 } from "../application-platform/configuration/application-configuration-service.js";
 import { ApplicationConfigurationValueStore } from "../application-platform/configuration/application-configuration-value-store.js";
+import { getAppDataMigrationRunner } from "../app-data-migrations/app-data-migration-runner.js";
+import { configureApplicationStorageCapability } from "../application-storage/application-storage-capability.js";
 import { ApplicationStorageLifecycleService } from "../application-storage/services/application-storage-lifecycle-service.js";
+import { ApplicationFolderStore } from "../application-storage/stores/application-folder-store.js";
+import { ApplicationGlobalPlatformStateStore } from "../application-storage/stores/application-global-platform-state-store.js";
 import { ApplicationPlatformStateStore } from "../application-storage/stores/application-platform-state-store.js";
 import { getSecretVaultRuntime } from "../secret-management/secret-vault-runtime.js";
+import { applyCapabilityReadiness } from "../startup/app-data-capability-readiness.js";
 import {
   resolveStandaloneApplicationHostConfig,
   type StandaloneApplicationHostConfig,
@@ -100,6 +105,27 @@ const busyAware = async <T>(step: () => Promise<T>): Promise<T> => {
   }
 };
 
+const STORAGE_NOT_PREPARED_TEXT = "Start the application host once to prepare this data folder.";
+
+/**
+ * Applies the data dir's capability readiness in this process, without running a migration: this command may run beside
+ * a live host on the same data dir, and only a host runs the folder migration (`20261204_application_short_folders`).
+ * Application storage is ready when the runner says so, or when nothing waits for the move: no folder under
+ * `applications/` lacks its folder record (a brand-new data dir, or one with no app folder yet). Allocation writes the
+ * record before it creates the folder, so a host migrating at the same moment skips it. Otherwise (an older data dir
+ * with a long-named folder) the command refuses before it opens any application storage.
+ */
+const prepareApplicationStorageReadiness = async (folderStore: ApplicationFolderStore): Promise<void> => {
+  const readiness = await busyAware(() => getAppDataMigrationRunner().capabilityReadiness());
+  applyCapabilityReadiness(readiness);
+  if (readiness.application_storage) return;
+  const waiting = await busyAware(async () => folderStore.listUnrecordedFolderNames());
+  if (waiting.length > 0) {
+    throw new StandaloneConfigurationRefusal(STORAGE_NOT_PREPARED_TEXT);
+  }
+  configureApplicationStorageCapability(true);
+};
+
 /**
  * Opens one standalone application's configuration in its standalone data dir with the host's own parts (Part 1,
  * Part 2, Prisma, the same vault) and composes `ApplicationConfigurationService`. It builds no platform runtime: no
@@ -120,15 +146,20 @@ const openStandaloneApplicationConfiguration = async (
     await initializePrisma({ datasourceUrl: databaseLocation.databaseUrl });
     vaultInitializationStarted = true;
     await busyAware(() => getSecretVaultRuntime().initialize(vaultSource));
-
+    const folderStore = new ApplicationFolderStore({
+      appConfig,
+      globalPlatformStateStore: new ApplicationGlobalPlatformStateStore(appConfig),
+    });
+    await prepareApplicationStorageReadiness(folderStore);
     const storageLifecycleService = new ApplicationStorageLifecycleService({
       appConfig,
       applicationBundleService: bundleService,
+      folderStore,
     });
     const service = new ApplicationConfigurationService({
       bundleService,
       store: new ApplicationConfigurationValueStore({
-        platformStateStore: new ApplicationPlatformStateStore({ appConfig, storageLifecycleService }),
+        platformStateStore: new ApplicationPlatformStateStore({ storageLifecycleService }),
       }),
       secrets: new ApplicationConfigurationSecrets(() => getSecretVaultRuntime().requireService()),
     });

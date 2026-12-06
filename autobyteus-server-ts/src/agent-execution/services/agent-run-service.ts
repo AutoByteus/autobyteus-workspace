@@ -18,7 +18,12 @@ import {
   AgentRunHistoryCatalogService,
 } from "../../run-history/services/agent-run-history-catalog-service.js";
 import type { ObservedRunLifecycleEvent } from "../../runtime-management/domain/observed-run-lifecycle-event.js";
-import { isAgentRunEvent } from "../domain/agent-run-event.js";
+import {
+  RunOwnedByApplicationError,
+  type ApplicationRunOf,
+} from "../../runtime-management/domain/application-owned-run.js";
+import { AgentRunEventType, isAgentRunEvent } from "../domain/agent-run-event.js";
+import type { AgentStatusPayload } from "../domain/agent-status-payload.js";
 import { AgentRunCanonicalFailureObserver } from "../events/agent-run-canonical-failure-observer.js";
 import { AgentRunProvisioningService, type RemovedEmptyNeverStartedRun } from "./agent-run-provisioning-service.js";
 import type { AgentRunIdentityAllocator } from "./agent-run-identity-allocator.js";
@@ -99,6 +104,7 @@ export class AgentRunService {
   private readonly lifecycleService: StandaloneAgentRunLifecycleService;
   private readonly standaloneRuns: StandaloneRunLifecyclePort;
   private readonly peerRunOf: PeerRunOf | null;
+  private readonly applicationRunOf: ApplicationRunOf | null;
 
   constructor(
     memoryDir: string,
@@ -117,6 +123,8 @@ export class AgentRunService {
       standaloneRuns: StandaloneRunLifecyclePort;
       /** A run on a peer node by its own ID (SR-066): its Stop goes to its node. */
       peerRunOf?: PeerRunOf;
+      /** The studio's only (autobyteus-732, SR-007): an application's run, whose Stop goes to the app's host. */
+      applicationRunOf?: ApplicationRunOf;
     },
   ) {
     if (!deps?.lifecycleService) {
@@ -139,6 +147,7 @@ export class AgentRunService {
     if (!deps.standaloneRuns) throw new Error("standaloneRuns is required.");
     this.standaloneRuns = deps.standaloneRuns;
     this.peerRunOf = deps.peerRunOf ?? null;
+    this.applicationRunOf = deps.applicationRunOf ?? null;
   }
 
   async terminateAgentRun(runId: string): Promise<AgentRunTerminationResult> {
@@ -149,6 +158,10 @@ export class AgentRunService {
       return result.accepted ? { success: true, message: "Stopped on its node.", route: "runtime", runtimeKind: null }
         : { success: false, message: result.message ?? "The run on another node did not stop.", route: "not_found", runtimeKind: null };
     }
+    // An application's run is stopped by the app's host, which records whether it was working (SR-007).
+    const owned = await this.applicationRunOf?.(runId) ?? null;
+    if (owned?.kind === "member_run") throw new RunOwnedByApplicationError(runId, "This run belongs to an application's team. Stop the team to stop it.");
+    if (owned) return await owned.terminate() ? this.terminated(null) : this.notFound(null);
     // An eligible run's root stops every child first, then its agent, even when the agent's own
     // runtime already died.
     const stopped = await this.standaloneRuns.stopRoot(runId);
@@ -215,12 +228,12 @@ export class AgentRunService {
       return null;
     }
 
-    listener({
-      runtimeSubject: "AGENT_RUN",
-      runId: run.runId,
-      phase: "ATTACHED",
-      occurredAt: new Date().toISOString(),
-    });
+    const emit = (phase: ObservedRunLifecycleEvent["phase"]): void =>
+      listener({ runtimeSubject: "AGENT_RUN", runId: run.runId, phase, occurredAt: new Date().toISOString() });
+    emit("ATTACHED");
+    // Working (autobyteus-732): the run's status is `running`; told on change, and at once when it already works.
+    let working = run.getStatusSnapshot().status === "running";
+    if (working) emit("WORKING");
 
     let terminalPhase: ObservedRunLifecycleEvent["phase"] | null = null;
     const failureObserver = new AgentRunCanonicalFailureObserver();
@@ -230,6 +243,13 @@ export class AgentRunService {
       }
       if (terminalPhase) {
         return;
+      }
+      if (event.eventType === AgentRunEventType.AGENT_STATUS) {
+        const nextWorking = (event.payload as AgentStatusPayload).status === "running";
+        if (nextWorking !== working) {
+          working = nextWorking;
+          emit(working ? "WORKING" : "WAITING");
+        }
       }
       const failure = failureObserver.observe(event);
       if (!failure) return;

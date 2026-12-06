@@ -1,3 +1,4 @@
+import { useApplicationRunOwnersStore } from '~/stores/applicationRunOwnersStore';
 import {
   teamRunExecutionTreeDtoSchema,
   type TeamRunExecutionTreeDto,
@@ -15,6 +16,7 @@ import type {
   TeamRunExecutionCheckpointPayload,
   TeamRunResumeConfigPayload,
   RunModelConfigEditability,
+  RunOwnerApplication,
 } from '~/stores/runHistoryTypes';
 import { createWorkspaceMetadata } from '~/utils/workspaceMetadata';
 import { createTeamExecutionViewState } from '~/services/teamExecution/teamExecutionViewState';
@@ -64,6 +66,7 @@ interface ResumeGraphqlData {
     liveSequenceId: string | null;
     baseChangeSequence: number;
     lastMessageChangeSequence: number | null;
+    application?: RunOwnerApplication | null;
   } | null;
 }
 
@@ -178,6 +181,7 @@ const hydrateCurrentTeamRunContext = async (
   if (errors) throw new Error(errors);
   const raw = response.data?.getTeamRunResumeConfig;
   if (!raw) throw new Error(`Team resume config payload missing for '${input.teamRunId}'.`);
+  useApplicationRunOwnersStore().record(input.teamRunId, raw.application);
   const tree = teamRunExecutionTreeDtoSchema.parse(raw.executionTree);
   const rebuild = liveRebuildOf(input.teamRunId, raw);
   if (raw.teamRunId !== input.teamRunId || tree.root_team.team_run_id !== input.teamRunId) {
@@ -233,6 +237,7 @@ const hydrateCurrentTeamRunContext = async (
       isActive: raw.isActive,
       executionTree: tree,
       modelConfigEditability: raw.modelConfigEditability,
+      application: raw.application ?? null,
     },
     hydratedContext: Object.freeze({ view }),
     rebuild,

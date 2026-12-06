@@ -3,7 +3,7 @@ import type {
   ApplicationExecutionResourceRef,
   ApplicationLaunchOverride,
 } from "@autobyteus/application-sdk-contracts";
-import { ApplicationPlatformStateStore } from "../../application-storage/stores/application-platform-state-store.js";
+import type { ApplicationPlatformStateStore } from "../../application-storage/stores/application-platform-state-store.js";
 
 export type StoredJsonCell =
   | { state: "absent" }
@@ -70,12 +70,12 @@ const hydrateRecord = (row: Record<string, unknown>): StoredApplicationLaunchOve
 export class ApplicationLaunchOverrideStore {
   constructor(
     private readonly dependencies: {
-      platformStateStore?: ApplicationPlatformStateStore;
-    } = {},
+      platformStateStore: ApplicationPlatformStateStore;
+    },
   ) {}
 
   private get platformStateStore(): ApplicationPlatformStateStore {
-    return this.dependencies.platformStateStore ?? new ApplicationPlatformStateStore();
+    return this.dependencies.platformStateStore;
   }
 
   async getOverride(

@@ -15,7 +15,7 @@ vi.mock('~/utils/apolloClient', () => ({ getApolloClient: () => ({ query: (optio
 vi.mock('~/stores/windowNodeContextStore', () => ({ useWindowNodeContextStore: () => ({ waitForBoundBackendReady: async () => true, getBoundEndpoints: () => ({ orgWs: 'ws://example.test/org' }) }) }))
 vi.mock('~/utils/remoteAccess/authorizedTransport', () => ({ getActiveRemoteAccessCredential: () => null }))
 vi.mock('~/utils/remoteAccess/websocketAuth', () => ({ buildAuthenticatedWebSocketUrl: (url: string) => url }))
-vi.mock('~/stores/runHistoryStore', () => ({ useRunHistoryStore: () => ({ applyAgentOrgActivity: mocks.activity, refreshAgentOrgHistoryItem: vi.fn() }) }))
+vi.mock('~/stores/runHistoryStore', () => ({ useRunHistoryStore: () => ({ workspaceGroups: [], applyAgentOrgActivity: mocks.activity, refreshAgentOrgHistoryItem: vi.fn() }) }))
 vi.mock('~/stores/agentOrgRunStore', () => ({ useAgentOrgRunStore: () => ({ terminate: mocks.terminate }) }))
 vi.mock('~/stores/agentDefinitionStore', () => ({ useAgentDefinitionStore: () => ({ getAgentDefinitionById: () => null }) }))
 import { useAgentOrgContextsStore } from '~/stores/agentOrgContextsStore'

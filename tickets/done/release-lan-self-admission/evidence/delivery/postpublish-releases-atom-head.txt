@@ -1,0 +1,5 @@
+<link rel="alternate" type="text/html" href="https://github.com/AutoByteus/autobyteus-workspace/releases/tag/v1.5.15-beta.11"
+<link rel="alternate" type="text/html" href="https://github.com/AutoByteus/autobyteus-workspace/releases/tag/v1.5.15-beta.10"
+<link rel="alternate" type="text/html" href="https://github.com/AutoByteus/autobyteus-workspace/releases/tag/v1.5.15-beta.9"
+<link rel="alternate" type="text/html" href="https://github.com/AutoByteus/autobyteus-workspace/releases/tag/v1.5.15-beta.8"
+latest-mac.yml via tag download URL: HTTP 200

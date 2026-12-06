@@ -104,7 +104,6 @@ describe("ApplicationOrchestrationHostService startAgent", () => {
         }
       }),
       getLookupByRunId: vi.fn((nextRunId: string) => lookups.get(nextRunId) ?? null),
-      removeBindingLookups: vi.fn(),
     };
 
     const journalStore = {

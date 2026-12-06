@@ -121,4 +121,96 @@ describe('applicationHostStore', () => {
     expect(secondLaunch.iframeLaunchId).toBe('bundle-app__pkg__brief-studio::iframe-launch-2')
     expect(secondLaunch.iframeLaunchId).not.toBe(firstLaunch.iframeLaunchId)
   })
+
+  describe('entered applications (autobyteus-732)', () => {
+    const APP = 'bundle-app__pkg__brief-studio'
+    const ready = { state: 'ready', ready: true, startedAt: '2026-12-05T09:00:00.000Z', lastFailure: null }
+
+    it('Enter starts a page once, remembers the screen to return to and ends Full screen; Enter again starts nothing', async () => {
+      fetchMock.mockResolvedValue(okJson(ready))
+      const store = useApplicationHostStore()
+      store.setShownApplication(APP)
+      store.setFullScreen(true)
+
+      store.enter(APP, '/agents')
+      await vi.waitFor(() => expect(store.getLaunchState(APP).status).toBe('ready'))
+      store.enter(APP, '/workspace')
+
+      expect(fetchMock).toHaveBeenCalledTimes(1)
+      expect(String(fetchMock.mock.calls[0]?.[0])).toContain(`/applications/${APP}/backend/ensure-ready`)
+      expect(store.returnRoute).toBe('/workspace')
+      expect(store.fullScreen).toBe(false)
+      expect(store.keptApplicationIds).toEqual([APP])
+    })
+
+    it('Full screen lasts one visit: it ends when the shown app changes', () => {
+      const store = useApplicationHostStore()
+      store.setFullScreen(true)
+      expect(store.fullScreen).toBe(false)
+      store.setShownApplication(APP)
+      store.setFullScreen(true)
+      expect(store.fullScreen).toBe(true)
+      store.setShownApplication(null)
+      expect(store.fullScreen).toBe(false)
+    })
+
+    it('attaches a new page without ensure-ready, and Reload page opens a new page for the same backend', () => {
+      const store = useApplicationHostStore()
+      store.attach(APP)
+      const first = store.getLaunchState(APP).iframeLaunchId
+      store.attach(APP)
+      expect(store.getLaunchState(APP).iframeLaunchId).toBe(first)
+
+      store.reloadPage(APP)
+      expect(store.getLaunchState(APP).status).toBe('ready')
+      expect(store.getLaunchState(APP).iframeLaunchId).not.toBe(first)
+      expect(fetchMock).not.toHaveBeenCalled()
+    })
+
+    it('closes a kept page, but never one whose Enter is under way', async () => {
+      const pending = createDeferred<Response>()
+      fetchMock.mockReturnValueOnce(pending.promise)
+      const store = useApplicationHostStore()
+      store.enter(APP, '/applications')
+      await vi.waitFor(() => expect(store.getLaunchState(APP).status).toBe('preparing'))
+
+      store.closePage(APP)
+      expect(store.getLaunchState(APP).status).toBe('preparing')
+
+      pending.resolve(okJson(ready))
+      await vi.waitFor(() => expect(store.getLaunchState(APP).status).toBe('ready'))
+      store.closePage(APP)
+      expect(store.keptApplicationIds).toEqual([])
+    })
+
+    it('Stop posts to the node, closes the page and answers the stopped app', async () => {
+      const store = useApplicationHostStore()
+      store.attach(APP)
+      fetchMock.mockResolvedValueOnce(okJson({ state: 'stopped', ready: false, lastFailure: null }))
+      store.requestStop(APP)
+
+      await expect(store.confirmStop()).resolves.toBe(APP)
+
+      expect(String(fetchMock.mock.calls[0]?.[0])).toContain(`/applications/${APP}/backend/stop`)
+      expect(fetchMock.mock.calls[0]?.[1]).toMatchObject({ method: 'POST' })
+      expect(store.keptApplicationIds).toEqual([])
+      expect(store.stopRequestApplicationId).toBeNull()
+      expect(store.stopPending).toBe(false)
+    })
+
+    it('keeps the Stop dialog open with the failure when the app could not stop', async () => {
+      const store = useApplicationHostStore()
+      store.attach(APP)
+      fetchMock.mockResolvedValueOnce(okJson({ state: 'failed', ready: false, lastFailure: 'worker did not exit' }))
+      store.requestStop(APP)
+
+      await expect(store.confirmStop()).resolves.toBeNull()
+
+      expect(store.stopRequestApplicationId).toBe(APP)
+      expect(store.stopFailure).toBe('worker did not exit')
+      store.cancelStop()
+      expect(store.stopRequestApplicationId).toBeNull()
+      expect(store.stopFailure).toBeNull()
+    })
+  })
 })

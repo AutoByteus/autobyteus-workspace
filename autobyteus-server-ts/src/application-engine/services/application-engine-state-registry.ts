@@ -40,6 +40,7 @@ export class ApplicationEngineStateRegistry {
     applicationId: string;
     error: Error | null;
   }) => void>();
+  private readonly statusListeners = new Set<(applicationId: string) => void>();
 
   getAttachedHandle(applicationId: string): ApplicationEngineRuntimeHandle | null {
     return this.runtimeHandleByApplicationId.get(applicationId) ?? null;
@@ -81,6 +82,24 @@ export class ApplicationEngineStateRegistry {
     if (statusPath) {
       fs.writeFileSync(statusPath, JSON.stringify(status, null, 2));
     }
+    for (const listener of this.statusListeners) {
+      try {
+        listener(applicationId);
+      } catch {
+        // Listener isolation is intentional.
+      }
+    }
+  }
+
+  /** Every application with a recorded status (the running feed reads the non-stopped ones, autobyteus-732). */
+  listStatuses(): readonly ApplicationEngineStatus[] {
+    return Object.freeze(Array.from(this.statusByApplicationId.values()));
+  }
+
+  /** Told the application's ID on every status update, whatever its state (the running feed, autobyteus-732). */
+  onStatusChanged(listener: (applicationId: string) => void): () => void {
+    this.statusListeners.add(listener);
+    return () => this.statusListeners.delete(listener);
   }
 
   onNotification(listener: (event: {
@@ -144,5 +163,6 @@ export class ApplicationEngineStateRegistry {
     this.notificationListeners.clear();
     this.webSocketActionListeners.clear();
     this.workerCloseListeners.clear();
+    this.statusListeners.clear();
   }
 }

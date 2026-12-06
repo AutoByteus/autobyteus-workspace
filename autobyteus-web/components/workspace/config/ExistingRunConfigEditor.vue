@@ -92,6 +92,7 @@ import type { ExistingRunModelChoice } from '~/types/agent/ExistingRunModelConfi
 import { runtimeChanged } from '~/services/runConfigEditing/existingAgentModelConfigDraft'
 import { buildSavedRunMemberTree, findRunMember, type RunMemberNode } from '~/utils/runSettings/runMemberTree'
 import { resolveSettingsSubject } from '~/utils/runSettings/settingsSubject'
+import { useApplicationRunOwner } from '~/composables/applications/useApplicationRunOwner'
 import {
   existingRunChoiceLabelInput,
   getModelSelectionOptionDescription,
@@ -176,12 +177,19 @@ const stopSubject = computed<RunStopSubject | null>(() => {
 })
 const stopAction = useRunStopAction(stopSubject, { onStopped: async () => { await draftStore.reloadCanonical() } })
 
+// autobyteus-732 (G): a run an installed application started shows its settings read-only; the application sets them.
+const { applicationOwnerOfRun } = useApplicationRunOwner()
+const ownedByApplication = computed(() => {
+  const current = draft.value
+  if (!current || current.kind === 'agent_org') return false
+  return Boolean(applicationOwnerOfRun(current.kind === 'agent' ? current.runId : current.teamRunId))
+})
 const refreshRequired = computed(() => draftStore.reconciliationRequired || draft.value?.editability.reason === 'REFRESH_REQUIRED')
 const state = computed<'editable' | 'read_only' | 'refresh_required'>(() => {
   if (refreshRequired.value) return 'refresh_required'
-  return draft.value?.editability.editable ? 'editable' : 'read_only'
+  return draft.value?.editability.editable && !ownedByApplication.value ? 'editable' : 'read_only'
 })
-const canEdit = computed(() => Boolean(draft.value && draft.value.editability.editable && !draft.value.isActive
+const canEdit = computed(() => Boolean(draft.value && draft.value.editability.editable && !ownedByApplication.value && !draft.value.isActive
   && !refreshRequired.value && !delegatedDraft.saving && !draftStore.saving && !draftStore.reconciling && !draftStore.loadingCanonical))
 /** The draft chooses another agent runtime than the saved one for the Agent, a member or a copy (each switches at its next message). */
 const runtimeChangePending = computed(() => {
@@ -236,7 +244,7 @@ const view = computed<{ key: string; kind: 'agent' | 'team' | 'org'; name: strin
  * SR-007: a stopped copy's model can change while the run is stopped and editable, or while it runs
  * (only its copies can then change); never while it is archived, owned elsewhere, or anything is in flight.
  */
-const delegatedEditable = computed(() => Boolean(draft.value && !refreshRequired.value && !delegatedDraft.saving && !draftStore.saving && !draftStore.reconciling
+const delegatedEditable = computed(() => Boolean(draft.value && !ownedByApplication.value && !refreshRequired.value && !delegatedDraft.saving && !draftStore.saving && !draftStore.reconciling
   && !draftStore.loadingCanonical
   && (draft.value.editability.editable || (draft.value.isActive && draft.value.editability.reason === 'RUN_ACTIVE'))))
 const delegatedControl = computed<DelegatedRowControl>(() => {

@@ -3,6 +3,7 @@ import { registerFileExplorerWebsocket } from "./file-explorer.js";
 import { registerTerminalWebsocket } from "./terminal.js";
 import { registerNodeDesktopWebsocket } from "./node-desktop.js";
 import { registerProjectChangesWebsocket } from "./projects.js";
+import { registerRunningApplicationsWebsocket } from "./running-applications.js";
 import { registerRunStatusWebsocket } from "./run-status.js";
 import { registerPeerRunWebsocket } from "./peer-run.js";
 import type { RunStatusService } from "../../agent-collaboration/execution/run-status-service.js";
@@ -48,6 +49,7 @@ export async function registerWebsocketRoutes(
   await registerTerminalWebsocket(app);
   await registerNodeDesktopWebsocket(app);
   await registerProjectChangesWebsocket(app);
+  await registerRunningApplicationsWebsocket(app, dependencies.application.runningApplications);
   await registerRunStatusWebsocket(app, dependencies.runStatus);
   await registerPeerRunWebsocket(app, dependencies.remoteChannel);
   await registerUpdateNotificationsWebsocket(app);

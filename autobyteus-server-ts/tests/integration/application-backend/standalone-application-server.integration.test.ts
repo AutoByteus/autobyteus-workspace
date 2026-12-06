@@ -88,7 +88,7 @@ describe("standalone application server", () => {
       stop: vi.fn(async () => undefined),
     };
     const gateway = {
-      ensureApplicationReady: vi.fn(async (applicationId: string) => ({
+      enterApplication: vi.fn(async (applicationId: string) => ({
         applicationId,
         state: "ready",
         ready: true,

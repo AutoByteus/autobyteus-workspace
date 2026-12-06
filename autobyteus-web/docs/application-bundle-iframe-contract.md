@@ -9,7 +9,7 @@ The authoritative runtime contract lives in:
 ## Key contract points
 
 - the browser host owns launch readiness and iframe bootstrap
-- each route entry/reload gets one ephemeral `iframeLaunchId` for iframe bootstrap correlation only
+- each page the host starts gets one ephemeral `iframeLaunchId` for iframe bootstrap correlation only: Enter on an application with no kept page, attaching to an application the node already runs, and Reload page each start a new page. Leaving an application keeps its page, so entering it again shows the same page with the same `iframeLaunchId` and sends no new bootstrap
 - the iframe app sends `autobyteus.application.ui.ready`
 - the host replies with `autobyteus.application.host.bootstrap`; the page has an opaque origin, so the host accepts the ready message by the iframe's window (origin `"null"`) only while it waits for that launch, and posts the bootstrap once per launch with target origin `*` (the bootstrap carries no secret beyond the page's own URLs)
 - bundle-side startup ownership belongs to `startApplication(...)` in `@autobyteus/application-frontend-sdk`

@@ -1,3 +1,5 @@
+import { RunOwnerApplication } from "./run-owner-application.js";
+import { RunOwnedByApplicationError } from "../../../runtime-management/domain/application-owned-run.js";
 import { createTeamRootExecutionIdentity } from "../../../agent-collaboration/execution/domain/root-execution-identity.js";
 import { getStudioRunViewStreams } from "../studio-application-api-services.js";
 import { Arg, Field, Int, Mutation, ObjectType, Query, Resolver } from "type-graphql";
@@ -39,6 +41,10 @@ class TeamRunResumeConfigPayload {
   /** The sequence of the running Team's latest message through `baseChangeSequence`; null when not running (SR-007). */
   @Field(() => Int, { nullable: true })
   lastMessageChangeSequence!: number | null;
+
+  /** The installed application that started the run (record G, autobyteus-732); its run view is read-only. */
+  @Field(() => RunOwnerApplication, { nullable: true })
+  application!: RunOwnerApplication | null;
 }
 
 @ObjectType()
@@ -60,6 +66,10 @@ class DeleteStoredTeamRunMutationResult {
 
   @Field(() => String)
   message!: string;
+
+  /** `RUN_OWNED_BY_APPLICATION` when an installed application owns the run (autobyteus-732). */
+  @Field(() => String, { nullable: true })
+  code?: string | null;
 }
 
 @ObjectType()
@@ -81,7 +91,10 @@ export class TeamRunHistoryResolver {
   async getTeamRunResumeConfig(
     @Arg("teamRunId", () => String) teamRunId: string,
   ): Promise<TeamRunResumeConfigPayload> {
-    const config = await this.runModelConfigService.getTeamRunResumeConfig(teamRunId);
+    const [config, application] = await Promise.all([
+      this.runModelConfigService.getTeamRunResumeConfig(teamRunId),
+      this.teamRunHistoryService.applicationOwnerOf(teamRunId),
+    ]);
     return {
       teamRunId: config.teamRunId,
       displayName: config.displayName,
@@ -92,6 +105,7 @@ export class TeamRunHistoryResolver {
       liveSequenceId: config.liveSequenceId,
       baseChangeSequence: config.baseChangeSequence,
       lastMessageChangeSequence: config.lastMessageChangeSequence,
+      application,
     };
   }
 
@@ -122,6 +136,7 @@ export class TeamRunHistoryResolver {
     try {
       return await this.teamRunHistoryService.deleteStoredTeamRun(teamRunId);
     } catch (error) {
+      if (error instanceof RunOwnedByApplicationError) return { success: false, message: error.message, code: error.code };
       return {
         success: false,
         message: String(error),

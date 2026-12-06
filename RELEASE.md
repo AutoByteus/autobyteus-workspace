@@ -23,6 +23,16 @@ check automatically, **including with `--no-push`**, before changing the
 release tree or creating a tag. A missing permission or incomplete response is
 not evidence of a safe configuration.
 
+- **The login needs admin on the official repository; push access is not
+  enough.** With a push-only login the check stops with "Official repo admin
+  inspection required". Check with
+  `gh api repos/AutoByteus/autobyteus-workspace --jq .permissions` before the
+  release. On the founder's Mac, `ryan-zheng-teki` has admin and `NormyWang`
+  has push only. The founder decided on 2026-12-06 that releases use
+  `ryan-zheng-teki` (`gh auth switch --user ryan-zheng-teki`) for the check,
+  the release script and the branch and tag pushes, and that it stays active
+  afterwards.
+
 - Builds get **only** the repository Ed25519 public variable. The matching
   private secret must exist only in the desktop signing environment with
   one custom **tag** policy `v*.*.*`, no branches, reviewer or timer.
@@ -76,12 +86,14 @@ authorized merely because an installation or preflight failed.
 
 - Remote `origin`, branch `personal`. The ticket branch is the one the
   bootstrap recorded for the ticket worktree, currently `task/<ticket-name>-<date>`;
-  commands below call it `<ticket-branch>`.
+  commands below call it `<ticket-branch>`. A release request has no ticket branch
+  to merge: create `finalize/<ticket-name>` from `origin/personal` and let the
+  release script add the release commit there.
 - Merge the ticket branch with `--no-ff`, then push. Before every push to
   `personal`, fetch and check that `origin/personal` has not moved since you
   last integrated it.
 - Do not finalize from the main checkout
-  (`/Users/normy/autobyteus-org/autobyteus-workspace`). It is usually
+  (`/Users/normy/autobyteus-org/autobyteus-workspace`; `git worktree list` shows it first). It is usually
   on `personal`, often behind `origin`, and holds other people's uncommitted
   work. Instead, in the ticket worktree:
 
@@ -230,7 +242,10 @@ otherwise ship unnoticed.
   runtime, the scenario and the reason, and the step logs stay in the temp
   folder it prints. Find the cause first (TESTING.md Rule 9). The only
   exception is the user explicitly waiving a named runtime at the release
-  decision. Record the waiver and its reason in the delivery report.
+  decision. Record the waiver and its reason in the delivery report. A waived
+  runtime's rows still print `FAIL` and the script still exits 1: the report
+  shows that only the waived rows failed and that every other row passed, and
+  the release notes list the waiver as a known gap.
 
 ### Extensions catalog check
 
@@ -460,7 +475,7 @@ gh run list --limit 4   # repeat every few minutes until all four have finished
 gh release view vX.Y.Z[-beta.N] --json isPrerelease,assets --jq '{pre: .isPrerelease, assets: [.assets[].name]}'
 ```
 
-Compare the assets with the table above: a complete release has 23. Until all
+Compare the assets with the table above: a complete release has 27 (beta.10 and beta.11 both did). Until all
 four runs have succeeded and the assets are complete, the release is in
 progress: report it as "tagged, workflows running", never as released. The
 workflows publish independently, so a desktop failure still leaves the Android

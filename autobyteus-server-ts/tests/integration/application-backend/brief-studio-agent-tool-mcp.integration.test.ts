@@ -32,11 +32,10 @@ import { ApplicationRunOwnershipService } from "../../../src/application-orchest
 import { ApplicationRunBindingStore } from "../../../src/application-orchestration/stores/application-run-binding-store.js";
 import { ApplicationRunLookupStore } from "../../../src/application-orchestration/stores/application-run-lookup-store.js";
 import { ApplicationAvailabilityStateRegistry } from "../../../src/application-platform/runtime/application-availability-state-registry.js";
-import { ApplicationStorageLifecycleService } from "../../../src/application-storage/services/application-storage-lifecycle-service.js";
-import { ApplicationPlatformStateStore } from "../../../src/application-storage/stores/application-platform-state-store.js";
 import { RuntimeKind } from "../../../src/runtime-management/runtime-kind-enum.js";
 import { testMemberExecutionContext } from "../../fixtures/current-team-run-fixtures.js";
 import { createApplicationEngineTestRuntime } from "./application-engine-test-runtime.js";
+import { createTestApplicationStorage } from "../../helpers/application-storage-composition.js";
 
 const TOOL_NAME = "get_brief_context";
 const IMPORTABLE_PACKAGE_ROOT = path.resolve(
@@ -196,10 +195,11 @@ describe("Brief Studio production application Agent Tool through MCP", () => {
       description: "Read the current Brief Studio brief for this application binding.",
     })]);
 
-    const storageLifecycle = new ApplicationStorageLifecycleService({
+    const applicationStorage = createTestApplicationStorage({
       appConfig: { getAppDataDir: () => appDataRoot },
       applicationBundleService: bundleService,
     });
+    const storageLifecycle = applicationStorage.storageLifecycleService;
     const storage = await storageLifecycle.ensureStoragePrepared(applicationId);
     seedBriefRecords(storage.appDatabasePath, [
       {
@@ -220,10 +220,7 @@ describe("Brief Studio production application Agent Tool through MCP", () => {
       },
     ]);
 
-    const platformStateStore = new ApplicationPlatformStateStore({
-      appConfig: { getAppDataDir: () => appDataRoot },
-      storageLifecycleService: storageLifecycle,
-    });
+    const platformStateStore = applicationStorage.platformStateStore;
     const bindingStore = new ApplicationRunBindingStore({ platformStateStore });
     const bindingRows = [
       {
@@ -272,7 +269,7 @@ describe("Brief Studio production application Agent Tool through MCP", () => {
     const requireLiveTeamMember = vi.fn(async () => undefined);
     const ownership = new ApplicationRunOwnershipService({
       startupGate,
-      lookupStore: new ApplicationRunLookupStore(),
+      lookupStore: new ApplicationRunLookupStore({ globalPlatformStateStore: applicationStorage.globalPlatformStateStore }),
       bindingStore,
       teamExecution: { requireLiveTeamMember },
     });

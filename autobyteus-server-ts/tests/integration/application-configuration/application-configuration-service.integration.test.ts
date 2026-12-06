@@ -33,14 +33,14 @@ import { ApplicationDatabaseLocation } from "../../../src/config/application-dat
 import { SecretVaultBootstrap } from "../../../src/secret-management/bootstrap/secret-vault-bootstrap.js";
 import { SecretVaultRepository } from "../../../src/secret-management/persistence/secret-vault-repository.js";
 import { SecretManagementService } from "../../../src/secret-management/services/secret-management-service.js";
-import { ApplicationStorageLifecycleService } from "../../../src/application-storage/services/application-storage-lifecycle-service.js";
-import { ApplicationPlatformStateStore } from "../../../src/application-storage/stores/application-platform-state-store.js";
+import type { ApplicationStorageLifecycleService } from "../../../src/application-storage/services/application-storage-lifecycle-service.js";
 import {
   ApplicationConfigurationChangeError,
   ApplicationConfigurationService,
 } from "../../../src/application-platform/configuration/application-configuration-service.js";
 import { ApplicationConfigurationSecrets } from "../../../src/application-platform/configuration/application-configuration-secrets.js";
 import { ApplicationConfigurationValueStore } from "../../../src/application-platform/configuration/application-configuration-value-store.js";
+import { createTestApplicationStorage, type TestApplicationStorage } from "../../helpers/application-storage-composition.js";
 
 const VAULT_TABLES = `
   CREATE TABLE secret_entries (secret_id TEXT NOT NULL PRIMARY KEY, nonce BLOB NOT NULL CHECK (length(nonce) = 12), ciphertext BLOB NOT NULL, authentication_tag BLOB NOT NULL CHECK (length(authentication_tag) = 16));
@@ -67,18 +67,19 @@ describe("ApplicationConfigurationService (real vault and platform.sqlite)", () 
   let vault: SecretManagementService;
   let catalog: Map<string, readonly ApplicationConfigurationFieldDeclaration[]>;
   let lifecycle: ApplicationStorageLifecycleService;
+  let storage: TestApplicationStorage;
   let service: ApplicationConfigurationService;
   const buildService = (management: () => SecretManagementService) => new ApplicationConfigurationService({
     bundleService: {
       getApplicationById: async (id: string) => (catalog.has(id) ? { id, configurationFields: catalog.get(id) } : null),
     } as never,
     store: new ApplicationConfigurationValueStore({
-      platformStateStore: new ApplicationPlatformStateStore({ appConfig: { getAppDataDir: () => dir }, storageLifecycleService: lifecycle }),
+      platformStateStore: storage.platformStateStore,
     }),
     secrets: new ApplicationConfigurationSecrets(management),
   });
   const platformRows = (applicationId: string) => {
-    const db = new DatabaseSync(lifecycle.getStorageLayout(applicationId).platformDatabasePath, { readOnly: true });
+    const db = new DatabaseSync(storage.layoutOf(applicationId).platformDatabasePath, { readOnly: true });
     try {
       return db.prepare("SELECT field_key, value_json, vault_secret_id FROM __autobyteus_application_configuration_values ORDER BY field_key").all() as
         { field_key: string; value_json: string | null; vault_secret_id: string | null }[];
@@ -99,10 +100,11 @@ describe("ApplicationConfigurationService (real vault and platform.sqlite)", () 
     repository = new SecretVaultRepository();
     const boot = await new SecretVaultBootstrap(location, repository).initializeOrVerify();
     vault = new SecretManagementService(repository, boot.rootKey, boot.metadata, boot.health);
-    lifecycle = new ApplicationStorageLifecycleService({
+    storage = createTestApplicationStorage({
       appConfig: { getAppDataDir: () => dir },
       applicationBundleService: { getApplicationById: async (id: string) => (catalog.has(id) ? { id } : null) } as never,
     });
+    lifecycle = storage.storageLifecycleService;
   });
 
   afterAll(async () => {
@@ -124,7 +126,7 @@ describe("ApplicationConfigurationService (real vault and platform.sqlite)", () 
     ]);
     expect(view.fields.find((entry) => entry.field.key === "maxLeads")?.state).toEqual({ kind: "VALUE", source: "DEFAULT", value: 10, issue: null });
     expect(view.fields.find((entry) => entry.field.key === "tavilyApiKey")?.state).toEqual({ kind: "SECRET", secretState: "NOT_SET" });
-    await expect(fs.stat(lifecycle.getStorageLayout(APP).platformDatabasePath)).rejects.toMatchObject({ code: "ENOENT" });
+    await expect(fs.stat(storage.layoutOf(APP).platformDatabasePath)).rejects.toMatchObject({ code: "ENOENT" });
   });
 
   it("an unknown application is not found", async () => {
@@ -143,7 +145,7 @@ describe("ApplicationConfigurationService (real vault and platform.sqlite)", () 
       await expect(service.saveChanges(APP, changes)).rejects.toSatisfy((error) => error instanceof ApplicationConfigurationChangeError && message.test(error.message));
     }
     expect(entryCount()).toBe(0);
-    await expect(fs.stat(lifecycle.getStorageLayout(APP).platformDatabasePath)).rejects.toMatchObject({ code: "ENOENT" });
+    await expect(fs.stat(storage.layoutOf(APP).platformDatabasePath)).rejects.toMatchObject({ code: "ENOENT" });
 
     const view = await service.saveChanges(APP, [
       { key: "disclosureName", action: "SET_VALUE", value: "Ryan" },
@@ -155,7 +157,7 @@ describe("ApplicationConfigurationService (real vault and platform.sqlite)", () 
     expect(JSON.stringify(view)).not.toContain("tvly-dummy");
     const rows = platformRows(APP);
     expect(rows.find((row) => row.field_key === "tavilyApiKey")).toMatchObject({ value_json: null, vault_secret_id: expect.stringMatching(/^app-config\./) });
-    expect((await fs.readFile(lifecycle.getStorageLayout(APP).platformDatabasePath)).includes(Buffer.from("tvly-dummy"))).toBe(false);
+    expect((await fs.readFile(storage.layoutOf(APP).platformDatabasePath)).includes(Buffer.from("tvly-dummy"))).toBe(false);
     expect((await fs.readFile(path.join(dir, "application.db"))).includes(Buffer.from("tvly-dummy"))).toBe(false);
     expect(entryCount()).toBe(1);
   });

@@ -9,6 +9,7 @@ import {
   Resolver,
 } from "type-graphql";
 import { GraphQLJSON } from "graphql-scalars";
+import { RunOwnedByApplicationError } from "../../../runtime-management/domain/application-owned-run.js";
 import {
   getStudioRunModelConfigService,
   getStudioTeamRunService,
@@ -44,6 +45,10 @@ export class TerminateAgentTeamRunResult {
 
   @Field(() => String)
   message!: string;
+
+  /** A refusal's code: `RUN_OWNED_BY_APPLICATION` for a member run of an application's team (autobyteus-732). */
+  @Field(() => String, { nullable: true })
+  code?: string | null;
 }
 
 @InputType()
@@ -199,6 +204,8 @@ export class AgentTeamRunResolver {
           : "Agent team run not found.",
       };
     } catch (error) {
+      // `terminateTeamRun` answers a boolean; its refusal comes as an error and goes out with its message and code.
+      if (error instanceof RunOwnedByApplicationError) return { success: false, message: error.message, code: error.code };
       logger.error(`Error terminating agent team run with ID ${teamRunId}: ${String(error)}`);
       return { success: false, message: String(error) };
     }

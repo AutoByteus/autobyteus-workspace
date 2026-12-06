@@ -111,6 +111,7 @@ describe("WorkspaceRunHistoryService", () => {
             ],
           },
         ],
+        application: null,
       },
     ]);
   });
@@ -310,6 +311,7 @@ describe("WorkspaceRunHistoryService", () => {
       workspaceName: "empty",
       agentDefinitions: [],
       teamDefinitions: [],
+      application: null,
     });
   });
 });

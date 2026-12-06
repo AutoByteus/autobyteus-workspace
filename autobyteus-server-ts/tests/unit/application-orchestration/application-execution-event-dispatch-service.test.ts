@@ -100,12 +100,13 @@ describe("ApplicationExecutionEventDispatchService", () => {
         isApplicationActive: vi.fn(async () => true),
       } as never,
       platformStateStore: {
-        listKnownApplicationIds: vi.fn(async () => []),
+        listApplicationIdsWithPlatformState: vi.fn(async () => []),
       } as never,
       journalStore: journalStore as never,
       eventQueue,
       engineLauncher: { ensureReady: vi.fn(async () => undefined) } as never,
       engineController: engineController as never,
+      stopMarks: { isStopped: () => false },
     });
 
     service.schedule(applicationId);
@@ -186,12 +187,13 @@ describe("ApplicationExecutionEventDispatchService", () => {
         isApplicationActive: vi.fn(async () => true),
       } as never,
       platformStateStore: {
-        listKnownApplicationIds: vi.fn(async () => []),
+        listApplicationIdsWithPlatformState: vi.fn(async () => []),
       } as never,
       journalStore: journalStore as never,
       eventQueue,
       engineLauncher: { ensureReady: vi.fn(async () => undefined) } as never,
       engineController: engineController as never,
+      stopMarks: { isStopped: () => false },
     });
 
     service.schedule(applicationId);

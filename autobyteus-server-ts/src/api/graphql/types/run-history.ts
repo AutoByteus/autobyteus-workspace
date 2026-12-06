@@ -14,6 +14,8 @@ import { getAgentRunViewProjectionService } from "../../../run-history/services/
 import { getStudioRunModelConfigService } from "../studio-application-api-services.js";
 import { getWorkspaceRunHistoryService } from "../../../run-history/services/workspace-run-history-service.js";
 import { getWorkspaceManager } from "../../../workspaces/workspace-manager.js";
+import { RunOwnerApplication } from "./run-owner-application.js";
+import { RunOwnedByApplicationError } from "../../../runtime-management/domain/application-owned-run.js";
 import { RunModelConfigEditabilityObject } from "./run-model-config.js";
 
 @ObjectType()
@@ -56,6 +58,10 @@ class RunHistoryItemObject {
 
   @Field(() => String)
   statusSource!: string;
+
+  /** The installed application that started the run (record G, autobyteus-732); null for the user's own run. */
+  @Field(() => RunOwnerApplication, { nullable: true })
+  application!: RunOwnerApplication | null;
 }
 
 @ObjectType()
@@ -136,6 +142,10 @@ class WorkspaceHistoryTeamRunItemObject {
 
   @Field(() => GraphQLJSON)
   rootTeam!: unknown;
+
+  /** The installed application that started the run (record G, autobyteus-732); null for the user's own run. */
+  @Field(() => RunOwnerApplication, { nullable: true })
+  application!: RunOwnerApplication | null;
 }
 
 @ObjectType("WorkspaceHistoryTeamDefinitionObject")
@@ -163,6 +173,10 @@ class WorkspaceRunHistoryGroupObject {
 
   @Field(() => [WorkspaceHistoryTeamDefinitionObject])
   teamDefinitions!: WorkspaceHistoryTeamDefinitionObject[];
+
+  /** The installed application whose folder this is (record H, autobyteus-732); null for the user's own folder. */
+  @Field(() => RunOwnerApplication, { nullable: true })
+  application!: RunOwnerApplication | null;
 }
 
 @ObjectType()
@@ -221,6 +235,10 @@ class RunResumeConfigPayload {
 
   @Field(() => RunModelConfigEditabilityObject)
   modelConfigEditability!: RunModelConfigEditabilityObject;
+
+  /** The installed application that started the run (record G, autobyteus-732); its run view is read-only. */
+  @Field(() => RunOwnerApplication, { nullable: true })
+  application!: RunOwnerApplication | null;
 }
 
 @ObjectType()
@@ -230,6 +248,10 @@ class DeleteStoredRunMutationResult {
 
   @Field(() => String)
   message!: string;
+
+  /** `RUN_OWNED_BY_APPLICATION` when an installed application owns the run (autobyteus-732). */
+  @Field(() => String, { nullable: true })
+  code?: string | null;
 }
 
 @ObjectType()
@@ -286,7 +308,11 @@ export class RunHistoryResolver {
   async getAgentRunResumeConfig(
     @Arg("runId", () => String) runId: string,
   ): Promise<RunResumeConfigPayload> {
-    return this.runModelConfigService.getAgentRunResumeConfig(runId);
+    const [config, application] = await Promise.all([
+      this.runModelConfigService.getAgentRunResumeConfig(runId),
+      this.agentRunHistoryService.applicationOwnerOf(runId),
+    ]);
+    return { ...config, application };
   }
 
   @Mutation(() => DeleteStoredRunMutationResult)
@@ -296,6 +322,7 @@ export class RunHistoryResolver {
     try {
       return await this.agentRunHistoryService.deleteStoredRun(runId);
     } catch (error) {
+      if (error instanceof RunOwnedByApplicationError) return { success: false, message: error.message, code: error.code };
       return {
         success: false,
         message: String(error),

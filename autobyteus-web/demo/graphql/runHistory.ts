@@ -32,6 +32,7 @@ export const workspaceHistory = (world: DemoWorld): HistoryGroup => {
     __typename: 'WorkspaceRunHistoryGroupObject' as const,
     workspaceRootPath: DEMO_WORKSPACE_ROOT,
     workspaceName: DEMO_WORKSPACE_NAME,
+    application: null,
     agentDefinitions: [...byDefinition(agentRuns)].map(([definitionId, runs]) => ({
       __typename: 'RunHistoryAgentGroupObject' as const,
       agentDefinitionId: definitionId,
@@ -41,6 +42,7 @@ export const workspaceHistory = (world: DemoWorld): HistoryGroup => {
         runId: run.runId, displayName: null, summary: run.summary, createdAt: run.createdAt, lastActivityAt: run.lastActivityAt,
         archivedAt: null, terminatedAt: run.terminatedAt, ...statusFields(world, run),
         hasCollaboration: run.coordinator.delegated.length > 0,
+        application: null,
       })),
     })).sort((a, b) => a.agentName.localeCompare(b.agentName)),
     teamDefinitions: [...byDefinition(teamRuns)].map(([definitionId, runs]) => ({
@@ -53,6 +55,7 @@ export const workspaceHistory = (world: DemoWorld): HistoryGroup => {
         coordinatorAddress: `/${run.coordinator.memberName}`, workspaceRootPath: DEMO_WORKSPACE_ROOT, summary: run.summary,
         createdAt: run.createdAt, lastActivityAt: run.lastActivityAt, archivedAt: null, terminatedAt: run.terminatedAt, isActive: isLive(world, run),
         rootTeam: teamExecutionTree(run).root_team,
+        application: null,
         members: run.agents.map((agent) => ({
           __typename: 'WorkspaceHistoryTeamRunMemberObject',
           memberAddress: `/${agent.memberName}`, displayName: agent.memberName!, agentRunId: agent.agentRunId, status: agent.status,

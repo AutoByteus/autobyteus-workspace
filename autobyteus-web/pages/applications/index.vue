@@ -3,10 +3,8 @@
     <div class="mx-auto w-full max-w-[1400px] px-4 py-6 sm:px-6 lg:px-8">
       <header class="mb-6 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
         <div>
+          <!-- application-full-mode-exit-732 (REQ-010): the developer sentence under the title is gone. -->
           <h1 class="text-3xl font-semibold text-slate-900">{{ $t('applications.pages.applications.index.title') }}</h1>
-          <p class="mt-1 text-sm text-slate-600">
-            {{ $t('applications.pages.applications.index.description') }}
-          </p>
         </div>
 
         <button

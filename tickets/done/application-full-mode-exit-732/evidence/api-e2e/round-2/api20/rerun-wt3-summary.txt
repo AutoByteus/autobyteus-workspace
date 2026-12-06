@@ -1,0 +1,2 @@
+1 tests/e2e/applications/application-removed-never-started-restart.e2e.test.ts  Tests 1 failed (1)
+DONE

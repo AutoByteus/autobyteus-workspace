@@ -1,7 +1,10 @@
+import type { ApplicationStoppedError } from "../../application-engine/domain/application-stopped-error.js";
 import { ApplicationAgentToolError } from "../domain/application-agent-tool-errors.js";
 
 type ApplicationLane = {
   open: boolean;
+  /** Set while the lane is closed because the user stopped the app: calls are refused with its message. */
+  stoppedError: ApplicationStoppedError | null;
   inFlight: number;
   waiters: Array<() => void>;
 };
@@ -17,11 +20,22 @@ export class ApplicationAgentToolCallLifecycle {
         "Application tool execution is shutting down.",
       );
     }
-    this.requireLane(applicationId).open = true;
+    const lane = this.requireLane(applicationId);
+    lane.open = true;
+    lane.stoppedError = null;
   }
 
   close(applicationId: string): void {
-    this.requireLane(applicationId).open = false;
+    const lane = this.requireLane(applicationId);
+    lane.open = false;
+    lane.stoppedError = null;
+  }
+
+  /** Closes the lane because the user stopped the app (autobyteus-732): calls get `APPLICATION_STOPPED` until Enter opens it. */
+  closeAsStopped(applicationId: string, error: ApplicationStoppedError): void {
+    const lane = this.requireLane(applicationId);
+    lane.open = false;
+    lane.stoppedError = error;
   }
 
   async runAdmitted<TResult>(
@@ -29,6 +43,9 @@ export class ApplicationAgentToolCallLifecycle {
     work: () => Promise<TResult>,
   ): Promise<TResult> {
     const lane = this.requireLane(applicationId);
+    if (!this.closed && lane.stoppedError) {
+      throw new ApplicationAgentToolError("APPLICATION_STOPPED", lane.stoppedError.message);
+    }
     if (this.closed || !lane.open) {
       throw new ApplicationAgentToolError(
         "APPLICATION_TOOL_UNAVAILABLE",
@@ -70,7 +87,7 @@ export class ApplicationAgentToolCallLifecycle {
     if (!normalized) throw new Error("applicationId is required.");
     let lane = this.lanes.get(normalized);
     if (!lane) {
-      lane = { open: false, inFlight: 0, waiters: [] };
+      lane = { open: false, stoppedError: null, inFlight: 0, waiters: [] };
       this.lanes.set(normalized, lane);
     }
     return lane;

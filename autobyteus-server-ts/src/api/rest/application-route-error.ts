@@ -3,11 +3,19 @@ import { ApplicationConfigurationVaultError } from "../../application-platform/c
 import { ApplicationConfigurationChangeError } from "../../application-platform/configuration/application-configuration-service.js";
 import { ApplicationLaunchOverrideValidationError } from "../../application-platform/launch-configuration/application-launch-override-normalizer.js";
 import { ApplicationLaunchConfigurationError } from "../../application-platform/launch-configuration/application-launch-configuration-diagnostics.js";
+import { ApplicationStorageNotMigratedError } from "../../application-storage/application-storage-capability.js";
+import { ApplicationStoppedError } from "../../application-platform/runtime/application-platform-runtime-contracts.js";
 
 export const sendApplicationRouteError = (
   reply: { code: (statusCode: number) => { send: (payload: unknown) => unknown } },
   error: unknown,
 ) => {
+  if (error instanceof ApplicationStorageNotMigratedError) {
+    return reply.code(503).send({ detail: error.message, code: error.code, retryable: false });
+  }
+  if (error instanceof ApplicationStoppedError) {
+    return reply.code(409).send({ detail: error.message, code: error.code, applicationId: error.applicationId });
+  }
   if (error instanceof ApplicationUnavailableError) {
     return reply.code(503).send({
       detail: error.message,

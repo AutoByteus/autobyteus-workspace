@@ -1,6 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { mount } from '@vue/test-utils'
 import ExistingRunConfigEditor from '../ExistingRunConfigEditor.vue'
+import { useApplicationRunOwnersStore } from '~/stores/applicationRunOwnersStore'
 
 // A stopped agent run reopened from history carries a history-derived workspace id. The saved-run
 // settings show the known workspace with the same root (its name, locked), not an unknown id.
@@ -10,7 +11,7 @@ vi.mock('pinia', async (original) => {
   return { ...await original<typeof import('pinia')>(), storeToRefs: (store: object) => toRefs(store as any) }
 })
 vi.mock('~/stores/agentSelectionStore', () => ({ useAgentSelectionStore: () => ({ subject: { kind: 'agent_run', runId: 'run-1' } }) }))
-vi.mock('~/stores/runHistoryStore', () => ({ useRunHistoryStore: () => ({ resumeConfigByRunId: {}, teamResumeConfigByTeamRunId: {} }) }))
+vi.mock('~/stores/runHistoryStore', () => ({ useRunHistoryStore: () => ({ workspaceGroups: [], resumeConfigByRunId: {}, teamResumeConfigByTeamRunId: {} }) }))
 vi.mock('~/stores/agentDefinitionStore', () => ({ useAgentDefinitionStore: () => ({ getAgentDefinitionById: () => ({ name: 'Daily Assistant' }) }) }))
 vi.mock('~/stores/agentContextsStore', () => ({
   useAgentContextsStore: () => ({ getConfigForRun: () => ({ agentDefinitionName: 'Daily Assistant', workspaceId: mocks.hydratedWorkspaceId, workspaceMetadata: null }) }),
@@ -65,5 +66,15 @@ describe('ExistingRunConfigEditor workspace display', () => {
     mocks.hydratedWorkspaceId = 'temp_ws_default'
     const view = mountEditor().getComponent({ name: 'ExistingRunSettings' })
     expect(view.props('root')).toMatchObject({ workspace: { kind: 'existing', workspaceId: 'temp_ws_default' } })
+  })
+
+  // autobyteus-732 (G): the application sets the settings of the runs it starts.
+  it('shows the settings of a run an installed application started read-only', () => {
+    mocks.hydratedWorkspaceId = 'temp_ws_default'
+    useApplicationRunOwnersStore().record('run-1', { applicationId: 'app-1', name: 'Lead Radar' })
+    const view = mountEditor().getComponent({ name: 'ExistingRunSettings' })
+    expect(view.props('canEdit')).toBe(false)
+    expect(view.props('state')).toBe('read_only')
+    useApplicationRunOwnersStore().record('run-1', null)
   })
 })

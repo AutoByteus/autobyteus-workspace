@@ -9,6 +9,10 @@ import { AgentRunIdentityAllocator } from "../../agent-execution/services/agent-
 import { AgentTeamDefinitionService } from "../../agent-team-definition/services/agent-team-definition-service.js";
 import { appConfigProvider } from "../../config/app-config-provider.js";
 import type { ObservedRunLifecycleEvent } from "../../runtime-management/domain/observed-run-lifecycle-event.js";
+import {
+  RunOwnedByApplicationError,
+  type ApplicationRunOf,
+} from "../../runtime-management/domain/application-owned-run.js";
 import { RuntimeKind, runtimeKindFromString } from "../../runtime-management/runtime-kind-enum.js";
 import { getTeamRunHistoryCatalogService, type TeamRunHistoryCatalogService } from "../../run-history/services/team-run-history-catalog-service.js";
 import { canonicalizeWorkspaceRootPath } from "../../workspaces/workspace-path-utils.js";
@@ -108,6 +112,7 @@ export class TeamRunService {
     "assertCurrentSchemaReady" | "assertExistingRunRestoreReady">;
   private readonly admission: Pick<DefinitionAdmissionService, "requireAvailable">;
   private readonly peerRunOf: PeerRunOf | null;
+  private readonly applicationRunOf: ApplicationRunOf | null;
 
   constructor(options: {
     agentTeamRunManager?: AgentTeamRunManager;
@@ -123,6 +128,8 @@ export class TeamRunService {
     definitionAdmissionService?: Pick<DefinitionAdmissionService, "requireAvailable">;
     /** A run on a peer node by its own ID (SR-066): its Stop goes to its node. */
     peerRunOf?: PeerRunOf;
+    /** The studio's only (autobyteus-732, SR-007): an application's run, whose Stop goes to the app's host. */
+    applicationRunOf?: ApplicationRunOf;
   } = {}) {
     this.manager = options.agentTeamRunManager ?? AgentTeamRunManager.getInstance();
     this.definitions = options.teamDefinitionService ?? AgentTeamDefinitionService.getInstance();
@@ -133,6 +140,7 @@ export class TeamRunService {
     this.tokenUsageReadiness = options.tokenUsageReadiness ?? new TokenUsageCapability();
     this.admission = options.definitionAdmissionService ?? DefinitionAdmissionService.getInstance();
     this.peerRunOf = options.peerRunOf ?? null;
+    this.applicationRunOf = options.applicationRunOf ?? null;
   }
 
   async createTeamRun(input: CreateTeamRunInput): Promise<RootTeamRun> {
@@ -299,6 +307,10 @@ export class TeamRunService {
     // A delegated team run on a peer node is stopped as itself, by its node through its coordinator (SR-066, REQ-013).
     const peer = this.peerRunOf?.(teamRunId) ?? null;
     if (peer?.kind === "agent_team" && peer.runId === teamRunId) return (await peer.terminate()).accepted;
+    // An application's run is stopped by the app's host, which records whether it was working (SR-007).
+    const owned = await this.applicationRunOf?.(teamRunId) ?? null;
+    if (owned?.kind === "member_run") throw new RunOwnedByApplicationError(teamRunId, "This run belongs to an application's team. Stop the team to stop it.");
+    if (owned) return owned.terminate();
     const success = await this.manager.terminateTeamRun(teamRunId);
     if (success) await this.catalog.recordTeamRunTerminated({ teamRunId });
     return success;
@@ -319,11 +331,26 @@ export class TeamRunService {
   async observeTeamRunLifecycle(teamRunId: string, listener: (event: ObservedRunLifecycleEvent) => void): Promise<(() => void) | null> {
     const root = await this.resolveActiveTeamRun(teamRunId);
     if (!root) return null;
-    listener({ runtimeSubject: "TEAM_RUN", runId: root.teamRunId, phase: "ATTACHED", occurredAt: new Date().toISOString() });
+    const emit = (phase: ObservedRunLifecycleEvent["phase"]): void =>
+      listener({ runtimeSubject: "TEAM_RUN", runId: root.teamRunId, phase, occurredAt: new Date().toISOString() });
+    emit("ATTACHED");
+    // Working (autobyteus-732): a leaf member's status is `running`; told on change, and at once when it already works.
+    const leafStatuses = new Map(root.getLeafAgentStatusSnapshots()
+      .map((snapshot) => [snapshot.execution.agentRunId, snapshot.details.status] as const));
+    const anyRunning = (): boolean => [...leafStatuses.values()].includes("running");
+    let working = anyRunning();
+    if (working) emit("WORKING");
     const offLifecycle = this.manager.subscribeToLifecycle(root.teamRunId, (snapshot) => {
       if (!snapshot.isActive) listener({ runtimeSubject: "TEAM_RUN", runId: root.teamRunId, phase: "TERMINATED", occurredAt: new Date().toISOString() });
     });
     const offEvents = root.subscribeToEvents((event) => {
+      if (event.eventSourceType === TeamRunEventSourceType.AGENT && event.payload.eventType === "AGENT_STATUS") {
+        leafStatuses.set(event.execution.agentRunId, event.payload.details.status);
+        if (anyRunning() !== working) {
+          working = !working;
+          emit(working ? "WORKING" : "WAITING");
+        }
+      }
       if (event.eventSourceType === TeamRunEventSourceType.AGENT && event.payload.eventType === "ERROR") {
         listener({ runtimeSubject: "TEAM_RUN", runId: root.teamRunId, phase: "FAILED", occurredAt: new Date().toISOString(), errorMessage: event.payload.details.message });
       }

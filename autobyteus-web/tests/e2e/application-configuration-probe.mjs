@@ -9,7 +9,8 @@
 //   2. a number outside its range shows the field message and cannot be saved;
 //   3. unsaved edits block Enter; saving a valid text alone leaves the required secret blocking; setting the secret and
 //      saving opens the gate; the secret input is a password field and the saved state is `Set`;
-//   4. Enter opens the application; the Configure panel replaces the secret and then removes it (`Not set`);
+//   4. Enter opens the application (beside the navigation, autobyteus-732); the Configure panel (bar ⋯ menu) shows the
+//      secret saved and replaces it; a required secret offers no Remove;
 //   5. the node's backend resolves the secret the page saved (a fake HTTP service receives the exact value), the page
 //      and every network response, the DOM, web storage and the console never hold the value, and no file of the node's
 //      data folder holds it (the value appears in the PUT request bodies only, which is where the user sends it).
@@ -197,9 +198,18 @@ try {
     await page.screenshot({ path: path.join(outputDir, name) });
   };
   const test = id => `[data-testid="${id}"]`;
-  const enter = () => page.getByRole('button', { name: 'Enter application' });
-  const save = page.locator(test('application-configuration-save'));
-  const secretState = () => page.locator(test('application-configuration-secret-state-apiKey')).textContent();
+  // The application page's Enter, with its plain reason under it when the app cannot be entered yet (autobyteus-732 REQ-009).
+  const enter = () => page.locator(test('application-page-enter'));
+  // Inside the entered app the settings are in the Configure panel; before that, on the application page.
+  let scope = page;
+  const save = { click: () => scope.locator(test('application-configuration-save')).click(), isDisabled: () => scope.locator(test('application-configuration-save')).isDisabled() };
+  // The secret is one password field (autobyteus-732, founder round 3): its placeholder says "Not set" or "Saved. Type to
+  // change it."; typing a value and Save sets or replaces it; a required secret has no Remove.
+  const secretInput = () => scope.locator(test('application-configuration-secret-input-apiKey'));
+  const secretState = async () => {
+    const placeholder = (await secretInput().getAttribute('placeholder')) ?? '';
+    return placeholder === 'Not set' ? 'Not set' : /^Saved\b/.test(placeholder) ? 'Set' : placeholder;
+  };
 
   await page.goto(`${frontendUrl}/applications/${encodeURIComponent(applicationId)}`, { waitUntil: 'domcontentloaded', timeout: timeoutMs });
   await page.waitForSelector(test('application-configuration-section'), { timeout: timeoutMs });
@@ -211,7 +221,7 @@ try {
   assert(await page.inputValue('#application-configuration-maxLeads') === '10', 'number default');
   assert(await page.inputValue('#application-configuration-draftTone') === 'friendly', 'choice default');
   assert(await enter().isDisabled(), 'Enter must be disabled on first visit');
-  const firstReason = (await page.locator(test('application-pre-entry-gate')).innerText()).replace(/\s+/g, ' ');
+  const firstReason = (await page.locator(test('application-page-entry-reason')).innerText()).replace(/\s+/g, ' ');
   assert(/required|set/i.test(firstReason), `reason shown: ${firstReason}`);
   assert((await secretState()).trim() === 'Not set', 'secret starts Not set');
   await shot('API-30-01-first-visit.png');
@@ -233,7 +243,7 @@ try {
   await page.getByLabel('Hacker News').check();
   await page.locator('#application-configuration-verbose').check();
   assert(await enter().isDisabled(), 'unsaved edits must block Enter');
-  const unsavedReason = (await page.locator(test('application-pre-entry-gate')).innerText()).replace(/\s+/g, ' ');
+  const unsavedReason = (await page.locator(test('application-page-entry-reason')).innerText()).replace(/\s+/g, ' ');
   await save.click();
   await waitFor('text saved', async () => (await configurationView()).fields.find(entry => entry.field.key === 'operator').state.source === 'SAVED');
   const savedStates = Object.fromEntries((await configurationView()).fields.map(entry => [entry.field.key, entry.state.value]));
@@ -241,17 +251,15 @@ try {
     `the node saved every kind the page edited: ${JSON.stringify(savedStates)}`);
   evidence.cases['API-30c-kinds'] = { result: 'Pass', savedStates };
   assert(await enter().isDisabled(), 'a required secret that is not set must still block Enter');
-  const secretReason = (await page.locator(test('application-pre-entry-gate')).innerText()).replace(/\s+/g, ' ');
-  await page.click(test('application-configuration-secret-replace-apiKey'));
-  const secretInput = page.locator('input[type="password"]');
-  assert(await secretInput.count() === 1, 'one password input while replacing');
-  await secretInput.fill(SECRET);
-  assert(await page.inputValue('input[type="password"]') === SECRET, 'the typed secret is in the password field');
+  const secretReason = (await page.locator(test('application-page-entry-reason')).innerText()).replace(/\s+/g, ' ');
+  assert(await page.locator('input[type="password"]').count() === 1, 'the secret is one password input');
+  await secretInput().fill(SECRET);
+  assert(await secretInput().inputValue() === SECRET, 'the typed secret is in the password field');
   await shot('API-30-03-secret-entry-masked.png');
   await save.click();
   await waitFor('secret Set', async () => (await secretState()).trim() === 'Set');
   await waitFor('Enter enabled', async () => enter().isEnabled());
-  assert(await page.locator('input[type="password"]').count() === 0, 'the password field is gone after save');
+  assert(await secretInput().inputValue() === '', 'the password field is empty after save');
   assert(!(await page.content()).includes(SECRET), 'the DOM holds the secret after save');
   await shot('API-30-04-saved-set.png');
   evidence.cases['API-30c'] = { result: 'Pass', unsavedReason, secretReason, secretState: 'Set', enterEnabled: true, passwordFieldType: 'password' };
@@ -263,7 +271,7 @@ try {
 
   // reload: the page shows Set and never the value
   await page.reload({ waitUntil: 'domcontentloaded', timeout: timeoutMs });
-  await page.waitForSelector(test('application-configuration-secret-state-apiKey'), { timeout: timeoutMs });
+  await page.waitForSelector(test('application-configuration-secret-input-apiKey'), { timeout: timeoutMs });
   assert((await secretState()).trim() === 'Set', 'Set after reload');
   assert(await page.inputValue('#application-configuration-operator') === 'Ada Lovelace', 'saved text after reload');
   assert(await page.inputValue('#application-configuration-maxLeads') === '20', 'saved number after reload');
@@ -271,25 +279,24 @@ try {
   // 4. enter, then the Configure panel: replace, then remove
   await waitFor('Enter enabled after reload', async () => enter().isEnabled());
   await enter().click();
-  await page.waitForSelector(test('application-immersive-phase'), { timeout: timeoutMs });
-  await page.locator(test('application-immersive-trigger')).click().catch(() => undefined);
-  await page.getByRole('button', { name: 'Configure' }).first().click();
-  await page.waitForSelector(test('application-configuration-section'), { timeout: timeoutMs });
+  // The entered app beside the navigation under its bar; Configure is in the bar's ⋯ menu (autobyteus-732 REQ-001).
+  await page.waitForSelector(test('application-full-mode-bar'), { timeout: timeoutMs });
+  await page.locator(test('application-full-mode-menu-button')).click();
+  await page.getByRole('menuitem', { name: 'Configure' }).click();
+  await page.waitForSelector(`${test('application-configure-panel')} ${test('application-configuration-section')}`, { timeout: timeoutMs });
   await shot('API-30-05-configure-panel.png');
-  await page.click(test('application-configuration-secret-replace-apiKey'));
-  await page.locator('input[type="password"]').fill(SECRET_2);
-  await page.locator(test('application-configuration-save')).click();
-  await waitFor('secret Set after replace', async () => (await secretState()).trim() === 'Set' && await page.locator('input[type="password"]').count() === 0);
+  scope = page.locator(test('application-configure-panel'));
+  assert(await secretState() === 'Set', 'the Configure panel shows the secret saved');
+  await secretInput().fill(SECRET_2);
+  await save.click();
+  await waitFor('secret Set after replace', async () => (await secretState()) === 'Set' && (await secretInput().inputValue()) === '');
   await page.locator('iframe').first().waitFor({ state: 'attached', timeout: timeoutMs }).catch(() => undefined);
   await backendQuery('useWithFakeService', { url: fakeUrl });
   assert(fakeService.received.at(-1) === `Bearer ${SECRET_2}`, 'the next backend call uses the replaced value');
-  await page.click(test('application-configuration-secret-remove-apiKey'));
-  await page.locator(test('application-configuration-save')).click();
-  await waitFor('secret Not set after remove', async () => (await secretState()).trim() === 'Not set');
-  const afterRemove = (await configurationView()).fields.find(entry => entry.field.key === 'apiKey').state;
-  assert(afterRemove.secretState === 'NOT_SET', 'the node reports NOT_SET after removal');
-  await shot('API-30-06-removed.png');
-  evidence.cases['API-30e'] = { result: 'Pass', replacedValueUsedByBackend: true, removedState: 'Not set' };
+  // A required secret has no Remove (autobyteus-732, founder round 3): the Configure panel offers none.
+  assert(await scope.locator(test('application-configuration-secret-remove-apiKey')).count() === 0, 'no Remove for a required secret');
+  await shot('API-30-06-replaced.png');
+  evidence.cases['API-30e'] = { result: 'Pass', replacedValueUsedByBackend: true, requiredSecretHasNoRemove: true };
 
   // 5. byte search of everything the page saw
   await sleep(500);

@@ -326,7 +326,28 @@ export class ApplicationOrchestrationHostService {
   ): Promise<ApplicationAgentBinding | ApplicationAgentTeamBinding | null> {
     await this.startupGate.awaitReady();
     await this.requireApplicationActive(applicationId);
+    return this.endBinding(applicationId, bindingId, "explicit_terminate");
+  }
 
+  /**
+   * Ends one open binding on the user's request (autobyteus-732): Stop of its app (DS-003), or a stop of its run from the
+   * run view or run row (SR-007). `terminateRunBinding` with the reason, without the availability check: an app that
+   * became unavailable (a package update's quarantine) can still have open bindings, and the user may stop them.
+   */
+  async endRunBinding(
+    applicationId: string,
+    bindingId: string,
+    reason: "application_stopped" | "user_stopped",
+  ): Promise<ApplicationAgentBinding | ApplicationAgentTeamBinding | null> {
+    await this.startupGate.awaitReady();
+    return this.endBinding(applicationId, bindingId, reason);
+  }
+
+  private async endBinding(
+    applicationId: string,
+    bindingId: string,
+    reason: string,
+  ): Promise<ApplicationAgentBinding | ApplicationAgentTeamBinding | null> {
     const binding = await this.bindingStore.getBinding(applicationId, bindingId);
     if (!binding) {
       return null;
@@ -335,6 +356,8 @@ export class ApplicationOrchestrationHostService {
       return toPublicApplicationAgentBinding(binding);
     }
 
+    // Record D is read before the observer goes and before the stop's interrupt makes the run idle (DS-011).
+    const endedWhileWorking = this.runObserverService.isWorking(binding.bindingId);
     await this.runObserverService.detachBinding(binding.bindingId);
     if (binding.runtime.subject === "AGENT_RUN") {
       await this.agentExecution.terminateAgentRun(binding.runtime.agentRunId);
@@ -346,7 +369,8 @@ export class ApplicationOrchestrationHostService {
       applicationId,
       bindingId,
       status: "TERMINATED",
-      reason: "explicit_terminate",
+      reason,
+      endedWhileWorking,
     });
     return transitioned ? toPublicApplicationAgentBinding(transitioned) : null;
   }

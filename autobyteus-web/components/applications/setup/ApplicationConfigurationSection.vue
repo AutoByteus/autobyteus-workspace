@@ -1,19 +1,16 @@
 <template>
+  <!-- application-full-mode-exit-732 (DEC-012): "Settings" with the app's fields; the vault sentence goes (a secret shows
+       Set / Not set by itself); Save and Cancel appear only with unsaved changes. -->
   <article
     v-if="configuration.hasFields"
     data-testid="application-configuration-section"
     :class="articleClasses"
   >
-    <div class="min-w-0">
-      <h3 class="text-lg font-semibold text-slate-900">
-        {{ $t('applications.components.applications.ApplicationConfigurationSection.heading') }}
-      </h3>
-      <p class="mt-2 text-sm leading-6 text-slate-600">
-        {{ $t('applications.components.applications.ApplicationConfigurationSection.description') }}
-      </p>
-    </div>
+    <h2 class="text-base font-semibold text-slate-900">
+      {{ $t('applications.components.applications.ApplicationConfigurationSection.heading') }}
+    </h2>
 
-    <div class="mt-5 grid gap-5">
+    <div class="mt-5 grid gap-x-6 gap-y-5 md:grid-cols-2">
       <ApplicationConfigurationFieldInput
         v-for="entry in configuration.view?.fields ?? []"
         :key="entry.field.key"
@@ -26,7 +23,11 @@
       />
     </div>
 
-    <div data-testid="application-configuration-actions" :class="actionRowClasses">
+    <div
+      v-if="configuration.dirty || configuration.saving || configuration.saveMessage || configuration.saveError"
+      data-testid="application-configuration-actions"
+      :class="actionRowClasses"
+    >
       <button
         type="button"
         data-testid="application-configuration-save"
@@ -49,6 +50,13 @@
       >
         {{ $t('applications.components.applications.ApplicationConfigurationSection.cancelChanges') }}
       </button>
+      <p
+        v-if="runningNote && (configuration.dirty || configuration.saving)"
+        data-testid="application-running-changes-note"
+        class="basis-full text-sm text-slate-500"
+      >
+        {{ runningNote }}
+      </p>
       <p v-if="configuration.saveMessage" class="text-sm text-emerald-700">{{ configuration.saveMessage }}</p>
       <p
         v-else-if="configuration.saveError"
@@ -70,18 +78,21 @@ import { useLocalization } from '~/composables/useLocalization'
 const props = withDefaults(defineProps<{
   configuration: ReturnType<typeof useApplicationConfiguration>
   presentation?: 'page' | 'panel'
+  /** While the application runs: when saved changes take effect (shown with Save). */
+  runningNote?: string
 }>(), {
   presentation: 'page',
+  runningNote: '',
 })
 
 const { t: $t } = useLocalization()
 
 const isPanel = computed(() => props.presentation === 'panel')
 const articleClasses = computed(() => isPanel.value
-  ? 'rounded-2xl border border-slate-200 bg-slate-50/60 p-4'
-  : 'rounded-2xl border border-slate-200 bg-slate-50/60 p-5')
-const actionRowClasses = computed(() => isPanel.value ? 'mt-5 flex flex-col gap-3' : 'mt-5 flex flex-wrap items-center gap-3')
-const primaryActionClasses = computed(() => isPanel.value ? 'w-full justify-center' : '')
+  ? 'border-t border-slate-200 pt-6'
+  : 'rounded-xl border border-slate-200 bg-white p-6 shadow-sm')
+const actionRowClasses = 'mt-5 flex flex-wrap items-center gap-3'
+const primaryActionClasses = ''
 
 /** A refused draft first, then what is wrong with the saved state of the field. */
 const issueFor = (key: string): string | null => {

@@ -4,6 +4,7 @@ import type {
 } from "@autobyteus/application-sdk-contracts";
 import type { ApplicationEngineController } from "../../application-engine/services/application-engine-controller.js";
 import type { ApplicationEngineLauncher } from "../../application-engine/services/application-engine-launcher.js";
+import { ApplicationStoppedError } from "../../application-engine/domain/application-stopped-error.js";
 import { ApplicationAgentToolError } from "../domain/application-agent-tool-errors.js";
 
 export type ApplicationAgentToolWorkerCommand = Readonly<{
@@ -34,7 +35,14 @@ export class ApplicationAgentToolWorkerInvoker {
           "Application tool worker is unavailable.",
         );
       }
-      await this.dependencies.launcher.ensureReady(command.applicationId);
+      try {
+        await this.dependencies.launcher.ensureReady(command.applicationId);
+      } catch (error) {
+        if (error instanceof ApplicationStoppedError) {
+          throw new ApplicationAgentToolError("APPLICATION_STOPPED", error.message, { cause: error });
+        }
+        throw error;
+      }
     }
     try {
       return await this.dependencies.controller.invokeApplicationAgentTool(

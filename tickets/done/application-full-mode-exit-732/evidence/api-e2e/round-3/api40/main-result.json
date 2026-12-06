@@ -1,0 +1,67 @@
+{
+  "phase": "main",
+  "startedAt": "2026-12-06T08:14:17.647Z",
+  "steps": {
+    "applicationsTurnedOn": true,
+    "importedNow": true,
+    "entered": {
+      "loadId": "vzu6cchp1xg",
+      "seconds": 0,
+      "worker": {
+        "pid": 75958,
+        "startedAt": "2026-12-06T08:14:20.880Z",
+        "ticks": 0
+      },
+      "startedAt": "2026-12-06T08:14:20.882Z"
+    },
+    "returnedAfter65s": {
+      "sameFrame": true,
+      "loadId": "vzu6cchp1xg",
+      "note": "typed in Electron",
+      "scrollTop": 300,
+      "seconds": 65,
+      "worker": {
+        "pid": 75958,
+        "startedAt": "2026-12-06T08:14:20.880Z",
+        "ticks": 262
+      },
+      "startedAt": "2026-12-06T08:14:20.882Z",
+      "secondsCountedWhileHidden": 65
+    },
+    "settingsFromLeftPanel": {
+      "attachedOnSettings": true,
+      "sameLoad": true,
+      "note": "typed in Electron"
+    },
+    "stripActivation": "open-drawer",
+    "settingsFromStrip": {
+      "attachedOnSettings": true,
+      "sameLoad": true,
+      "note": "typed in Electron"
+    },
+    "reloadPage": {
+      "newLoad": true,
+      "worker": {
+        "pid": 75958,
+        "startedAt": "2026-12-06T08:14:20.880Z",
+        "ticks": 276
+      }
+    },
+    "stopped": {
+      "status": {
+        "applicationId": "bundle-app__6170706c69636174696f6e2d6c6f63616c3a25324670726976617465253246746d7025324661706937333272332532466576253246656c656374726f6e2d7061636b616765__636f6e66696775726174696f6e2d70726f6265",
+        "state": "stopped",
+        "ready": false,
+        "startedAt": null,
+        "lastFailure": null,
+        "exposures": null
+      },
+      "frameGone": true
+    }
+  },
+  "result": "Pass",
+  "error": null,
+  "applicationId": "bundle-app__6170706c69636174696f6e2d6c6f63616c3a25324670726976617465253246746d7025324661706937333272332532466576253246656c656374726f6e2d7061636b616765__636f6e66696775726174696f6e2d70726f6265",
+  "firstWorkerPid": 75958,
+  "finishedAt": "2026-12-06T08:15:31.713Z"
+}
