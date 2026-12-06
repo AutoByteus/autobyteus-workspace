@@ -1,0 +1,25 @@
+/Users/normy/.nvm/versions/node/v22.21.1/lib/node_modules/corepack/dist/lib/corepack.cjs:22051
+    throw new Error(
+          ^
+
+Error: Error when performing the request to https://registry.npmjs.org/pnpm/-/pnpm-10.28.1.tgz; for troubleshooting help, see https://github.com/nodejs/corepack#troubleshooting
+    at fetch (/Users/normy/.nvm/versions/node/v22.21.1/lib/node_modules/corepack/dist/lib/corepack.cjs:22051:11)
+    at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+    at async fetchUrlStream (/Users/normy/.nvm/versions/node/v22.21.1/lib/node_modules/corepack/dist/lib/corepack.cjs:22081:20)
+    ... 4 lines matching cause stack trace ...
+    at async Object.runMain (/Users/normy/.nvm/versions/node/v22.21.1/lib/node_modules/corepack/dist/lib/corepack.cjs:23660:7) {
+  [cause]: TypeError: fetch failed
+      at node:internal/deps/undici/undici:15141:13
+      at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+      at async fetch (/Users/normy/.nvm/versions/node/v22.21.1/lib/node_modules/corepack/dist/lib/corepack.cjs:22045:16)
+      at async fetchUrlStream (/Users/normy/.nvm/versions/node/v22.21.1/lib/node_modules/corepack/dist/lib/corepack.cjs:22081:20)
+      at async download (/Users/normy/.nvm/versions/node/v22.21.1/lib/node_modules/corepack/dist/lib/corepack.cjs:22208:18)
+      at async installVersion (/Users/normy/.nvm/versions/node/v22.21.1/lib/node_modules/corepack/dist/lib/corepack.cjs:22300:55)
+      at async Engine.ensurePackageManager (/Users/normy/.nvm/versions/node/v22.21.1/lib/node_modules/corepack/dist/lib/corepack.cjs:22851:32)
+      at async Engine.executePackageManagerRequest (/Users/normy/.nvm/versions/node/v22.21.1/lib/node_modules/corepack/dist/lib/corepack.cjs:22962:25)
+      at async Object.runMain (/Users/normy/.nvm/versions/node/v22.21.1/lib/node_modules/corepack/dist/lib/corepack.cjs:23660:7) {
+    [cause]: ConnectTimeoutError: Connect Timeout Error (attempted address: registry.npmjs.org:443, timeout: 10000ms)
+        at onConnectTimeout (node:internal/deps/undici/undici:2754:28)
+        at Immediate._onImmediate (node:internal/deps/undici/undici:2735:11)
+        at process.processImmediate (node:internal/timers:484:21) {
+      code: 'UND_ERR_CONNECT_TIMEOUT',
