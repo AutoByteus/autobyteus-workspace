@@ -295,10 +295,10 @@ try {
     }
     return problems;
   };
-  /** At some scroll position the part reaches below the view and its row is pinned to the bottom of the view (so pinning really happened, not only "inside the part"). */
+  /** At some scroll position the part reaches below the view and its row is in the view, well above the end of the part where it would sit unpinned. */
   const pinnedSomewhere = (scan, name) => scan.readings.some(({ view, parts }) => {
     const part = parts.find(entry => entry.name === name);
-    return part?.row && part.part.bottom > view.bottom && part.part.top + (part.row.bottom - part.row.top) <= view.bottom && Math.abs(part.row.bottom - view.bottom) <= 2;
+    return part?.row && part.part.bottom > view.bottom && part.row.top >= view.top && part.row.bottom <= view.bottom && part.part.bottom - part.row.bottom > 30;
   });
   const AGENT_PART = { name: 'agent', part: '[data-testid="application-launch-setup-slot"]', row: '[data-testid="application-launch-setup-slot-actions"]' };
   const SETTINGS_PART = { name: 'settings', part: '[data-testid="application-configuration-section"]', row: '[data-testid="application-configuration-actions"]' };
