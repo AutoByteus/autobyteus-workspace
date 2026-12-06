@@ -37,7 +37,11 @@
 
 ## Windows Hand-over Workflow
 
-PENDING-WINDOWS
+The workflow `private-network-windows.yml` ("Private network hand-over (Windows)") tests the caller hand-over over a named pipe on a Windows runner (nobody on the team has a Windows device). This ticket changed what it tests: `private-network-listener.ts` now stamps the provider on the caller. It runs on a pull request only when that file, its test or the workflow itself changes, and I run it by hand on the pushed ticket branch (`gh workflow run private-network-windows.yml --ref codex/autobyteus-737-extension-names`).
+
+- **Run `47685188629`** on the ticket branch at `6fce0c9e37`: job "Caller hand-over over a named pipe" **success** (about 4 minutes), 2026-12-06. This closes the open item both reviewers named.
+- A second dispatch, made by my mistake because the first printed nothing, was cancelled at once (`47685198984`).
+- TESTING.md rule 11 is about the PowerShell launcher; this workflow is governed by its own header (autobyteus-661 AR-005), so the run is recorded here and in the report.
 
 ## Residual Risks
 
