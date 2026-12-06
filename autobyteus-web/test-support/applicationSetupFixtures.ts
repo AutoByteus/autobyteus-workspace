@@ -136,7 +136,8 @@ export const createFakeNode = (vi: typeof import('vitest').vi, initial: { launch
   let invalidPreview: string | null = null
   const log: string[] = []
   const failures: Array<{ route: string; detail: string }> = []
-  const json = (body: unknown) => ({ ok: true, status: 200, json: async () => body })
+  // A fresh object for every answer, as a real response body parses to.
+  const json = (body: unknown) => ({ ok: true, status: 200, json: async () => JSON.parse(JSON.stringify(body)) as unknown })
   const fetch = vi.fn(async (url: string, init?: RequestInit) => {
     const path = String(url).replace(REST, '')
     const route = `${init?.method ?? 'GET'} ${path.replace(/^\/applications\/[^/]+/, '')}`

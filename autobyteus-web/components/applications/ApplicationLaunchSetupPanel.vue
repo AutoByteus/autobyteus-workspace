@@ -305,19 +305,19 @@ const loadSetup = async (): Promise<void> => {
   }
 }
 
-/**
- * autobyteus-55 "Check again": re-reads only the agents' setup (a sign-in, key or install done outside the page shows) and keeps
- * every slot with unsaved changes; the settings are not touched; a failed read adopts nothing.
- */
+/** autobyteus-55 "Check again": re-reads only the agents' setup, keeping unsaved changes and the settings; a failed read adopts nothing. */
 const checking = ref(false); const checkFailed = ref(false)
+watch(launchReadiness, () => { checkFailed.value = false }) // a newer reading (load, save, reset) supersedes a failed check
 const checkAgain = async (): Promise<void> => {
   if (checking.value) return
   checking.value = true
   checkFailed.value = false
+  const readingBefore = launchReadiness.value
   try {
     const next = await fetchJson<ApplicationLaunchConfigurationView>(
       `/applications/${encodeURIComponent(props.applicationId.trim())}/execution-resource-configurations`,
     )
+    if (launchReadiness.value !== readingBefore) return // a save or reset answered meanwhile: its reading is the newer one
     const adopted = adoptCheckedLaunchView({ views: configurationViews.value, drafts: drafts.value, next: next.slots })
     configurationViews.value = adopted.views
     drafts.value = adopted.drafts

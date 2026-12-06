@@ -234,6 +234,46 @@ describe('Check again (autobyteus-55 REQ-005, AC-029)', () => {
     expect(wrapper.find(NOTICE).exists()).toBe(false)
   })
 
+  it('drops the failed-check line once a later reading arrives (a Save that still cannot run)', async () => {
+    const wrapper = await mountPanel(signedOut('a'))
+    node.failNext('GET /execution-resource-configurations', 'The node is busy.')
+    await wrapper.get(CHECK_AGAIN).trigger('click')
+    await flushPromises()
+    expect(wrapper.find('[data-testid="application-launch-readiness-check-failed"]').exists()).toBe(true)
+
+    await wrapper.get('[data-testid="edit-model-a"]').trigger('click')
+    await wrapper.get('[data-testid="application-launch-setup-save-a"]').trigger('click')
+    await flushPromises()
+
+    expect(wrapper.find(NOTICE).exists()).toBe(true)
+    expect(wrapper.find('[data-testid="application-launch-readiness-check-failed"]').exists()).toBe(false)
+  })
+
+  it('does not undo a Save with the older reading of a check that was still running', async () => {
+    const wrapper = await mountPanel(signedOut('a'))
+    let release!: () => void
+    const held = new Promise<void>((resolve) => { release = resolve })
+    const answer = node.fetch.getMockImplementation()!
+    node.fetch.mockImplementation(async (url: string, init?: RequestInit) => {
+      if (init?.method && init.method !== 'GET') return answer(url, init)
+      await held
+      return { ok: true, status: 200, json: async () => signedOut('a') }
+    })
+
+    await wrapper.get(CHECK_AGAIN).trigger('click')
+    await wrapper.get('[data-testid="edit-model-a"]').trigger('click')
+    node.setLaunchView(runnable('a'))
+    await wrapper.get('[data-testid="application-launch-setup-save-a"]').trigger('click')
+    await flushPromises()
+    expect(wrapper.find(NOTICE).exists()).toBe(false)
+
+    release()
+    await flushPromises()
+
+    expect(wrapper.find(NOTICE).exists()).toBe(false)
+    expect(lastGate()).toEqual({ phase: 'ready', isLaunchReady: true, blockingReason: null })
+  })
+
   it('checks again by itself when a sign-in started in the notice finishes, and not for another runtime', async () => {
     const wrapper = await mountPanel(signedOut('a'))
     await flushPromises()
