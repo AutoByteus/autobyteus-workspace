@@ -6,6 +6,8 @@
 | --- | --- | --- | --- | --- | --- |
 | CRR-001 | `code-review-report.md` | Implementation Review, round 1; `/implementation_engineer` IR-004 | N/A | Fail (Local Fix, implementation) | CR-001, CR-002, CR-003 |
 | CRR-002 | `code-review-report.md` | Implementation Review, round 2 (Targeted Delta); `/implementation_engineer` IR-005 | Fail (CRR-001) | Pass | CR-001, CR-002, CR-003 (resolved) |
+| CRR-003 | `code-review-report.md` | API/E2E Failure-Origin Review, round 3; `/api_e2e_engineer` API-REV-001 (API-01) | Pass (CRR-002) | Fail: Local Fix, implementation (runtime-only origin) | API-01 |
+| CRR-004 | `code-review-report.md` | Implementation Review, round 4 (Targeted Delta); `/implementation_engineer` IR-006 | Fail (CRR-003) | Pass | API-01 origin (resolved) |
 
 ## Revision Entries
 
@@ -65,3 +67,57 @@ None.
 - Material score or classification changes: Fail becomes Pass; average 9.37
 - Recommended recipient: `/api_e2e_engineer`; informational notice to `/implementation_engineer`
 - Remaining risks or uncertainty: C-06 (transient status text during the re-check rounds); the embedded window's successful Serve read is exercised only through its error path in unit tests (cover it with AC-007's live read-only check); the stale design-spec row l.393 (for the Solution Designer); the untracked SDK `dist/` folders must not be staged
+
+### CRR-003 — Failure-origin review of API-01: the Serve read is `unreadable` in a GUI-launched node
+
+- Canonical review report updated: `tickets/in-progress/phone-setup-followups/code-review-report.md` (section "API/E2E Failure-Origin Review (Round 3, CRR-003)")
+- Review entry point and round: API/E2E Failure-Origin Review, round 3
+- Review scope: `N/A` (failure-origin round)
+- Triggering role, report path, and finding or scenario IDs: `/api_e2e_engineer`, `api-e2e-execution-coverage-report.md`, `evidence/API-01-tailscale-serve-real-read-production-env.log`; API-01 (AC-006, AC-007, AC-008)
+- Relevant solution revision IDs: SR-006
+- Relevant architecture-review revision IDs: ARCH-REV-005
+- Relevant implementation revision IDs: IR-005
+- Relevant API/E2E revision IDs: API-REV-001
+- Relevant delivery revision IDs: N/A
+- Prior authoritative result: Pass (CRR-002)
+- Current authoritative result: Fail, `Local Fix` owned by implementation
+- What changed in the review result and why: API-01 shows the macOS app-bundle Tailscale binary runs in GUI mode when its environment has no shell ancestry. A GUI-launched node is in that situation, so it prints non-JSON and the read is `unreadable`. I reproduced it read-only, 3/3 per variant. Tailscale's documented `TAILSCALE_BE_CLI=1` fixes it, as does an accidental `SHLVL`. The origin is runtime-only behavior missed by the design's shell-run prototype (P-1). Implementation matches D-3, and source review could not reasonably have detected it. The fix is bounded to `tailscale-serve-status.ts`, with a unit test and doc lines.
+- Supported product scenario / material-premise basis changes: none. SCN-003/004 are confirmed valid. A new runtime fact is recorded: the CLI-mode switch is required in a non-shell launch environment.
+
+#### Prior Finding Resolution
+
+| Finding ID | Prior Status | Current Status | Related Revision References | Verification Evidence |
+| --- | --- | --- | --- | --- |
+| CR-001 … CR-003 | Resolved (CRR-002) | Resolved (unchanged) | — | Not affected by API-01 |
+
+- New or remaining finding IDs: API-01 origin (Local Fix)
+- Material score or classification changes: row 8's rationale is updated; there is no full re-score in a failure-origin round
+- Recommended recipient: `/implementation_engineer`
+- Remaining risks or uncertainty: none new. Lesson for design guidance: validate external-program behavior in the production launch environment
+
+### CRR-004 — Targeted re-review of the CRR-003 Local Fix: Pass
+
+- Canonical review report updated: `tickets/in-progress/phone-setup-followups/code-review-report.md` (section "Round 4")
+- Review entry point and round: Implementation Review, round 4
+- Review scope: `Targeted Delta Review` (only `tailscale-serve-status.ts`, its unit test and one doc paragraph changed)
+- Triggering role, report path, and finding or scenario IDs: `/implementation_engineer`, `implementation-handoff.md` "CRR-003 Local Fix resolution" (IR-006); API-01
+- Relevant solution revision IDs: SR-006
+- Relevant architecture-review revision IDs: ARCH-REV-005
+- Relevant implementation revision IDs: IR-006
+- Relevant API/E2E revision IDs: API-REV-001
+- Relevant delivery revision IDs: N/A
+- Prior authoritative result: Fail (CRR-003, failure-origin Local Fix)
+- Current authoritative result: Pass
+- What changed in the review result and why: the fix matches CRR-003's five items. Tailscale's documented `TAILSCALE_BE_CLI=1` is passed to every candidate, with a unit test and a doc line. The real compiled function, under a no-shell environment, returns `read` with all five real mappings (`evidence/CRR-003-tailscale-serve-real-read-with-fix.log`). Row 8 is back to 9.4.
+- Supported product scenario / material-premise basis changes: none.
+
+#### Prior Finding Resolution
+
+| Finding ID | Prior Status | Current Status | Related Revision References | Verification Evidence |
+| --- | --- | --- | --- | --- |
+| API-01 origin (CRR-003) | Open (Local Fix) | Resolved; awaiting API/E2E's rerun of API-01 | IR-006; IMP-16, IMP-17 | Diff of `tailscale-serve-status.ts` and its test; the evidence log shows `read` without `SHLVL` |
+
+- New or remaining finding IDs: none
+- Material score or classification changes: Fail becomes Pass
+- Recommended recipient: `/api_e2e_engineer`; informational notice to `/implementation_engineer`
+- Remaining risks or uncertainty: none new

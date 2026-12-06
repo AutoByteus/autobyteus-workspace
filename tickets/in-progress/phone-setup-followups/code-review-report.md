@@ -2,7 +2,7 @@
 
 ## Review Round Meta
 
-- Review Entry Point: `Implementation Review`
+- Review Entry Point: `Implementation Review` (round 4, targeted re-review of the CRR-003 Local Fix). Round 3 was the `API/E2E Failure-Origin Review`, and rounds 1 and 2 were `Implementation Review`. Their results below stand except where later rounds update them.
 - Requirements Doc Reviewed As Context: `requirements-doc.md` at SR-006 (REQ-001 … REQ-011, AC-001 … AC-020)
 - Investigation Notes Reviewed As Context: `investigation-notes.md` (P-1, P-7, P-9, as cited by the design)
 - Solution Revision Record Reviewed As Context: `solution-revision-record.md` (SR-001 … SR-006)
@@ -16,13 +16,20 @@
 - Implementation Revision Record Reviewed As Context: `implementation-revision-record.md`
 - Relevant Implementation Revision IDs: IR-001 … IR-005
 - Code Review Revision Record: `code-review-revision-record.md`
-- Current Code Review Revision ID: `CRR-002`
-- Current Review Round: 2
-- Review Scope: `Targeted Delta Review`
+- Current Code Review Revision ID: `CRR-004`
+- Current Review Round: 4
+- Review Scope: `Targeted Delta Review`. The IR-006 delta is only `tailscale-serve-status.ts` (+10 lines), its unit test, and one doc paragraph, all within CRR-003's required fix. No other production file changed (`git status`), so the other checks and scores carry forward. Round 3 was failure-origin; round 2 was a `Targeted Delta Review`
 - Review Scope Evidence (round >1): the IR-005 delta touches only the files of CR-001 … CR-003: `phoneAccessStore.spec.ts`, `PhonesPanel.spec.ts`, `autobyteus-web/docs/remote_access.md` and `implementation-handoff.md`. No production file changed: every production source file's mtime predates the CRR-001 report, and the `phoneAccessStore.ts` diff stat is unchanged (+164). Unaffected checks and scores carry forward from round 1.
 - Trigger: `/implementation_engineer` handoff, IR-005 (the CRR-001 Local Fix)
-- Prior Review Round Reviewed: round 1 (CRR-001, Fail)
-- Latest Authoritative Round: 2
+- Prior Review Round Reviewed: round 2 (CRR-002, Pass)
+- Latest Authoritative Round: 4
+- Coverage Investigation Reviewed (failure-origin entry point): `api-e2e-coverage-investigation.md`
+- Execution Coverage Report Reviewed (failure-origin entry point): `api-e2e-execution-coverage-report.md`
+- API/E2E Revision Record Reviewed (failure-origin entry point): `api-e2e-revision-record.md`
+- Relevant API/E2E Revision IDs: API-REV-001
+- Failing Scenario IDs: API-01 (AC-006, AC-007, AC-008; REQ-004/REQ-005 "read" branch; SCN-003/SCN-004)
+- Exact Failing Commands / Execution Mode: live and read-only. A built server (`startBuiltTestServer()`) answers `GET /rest/remote-access/network/tailscale-serve` against this Mac's real Serve configuration (5 mappings). The real compiled `readTailscaleServeStatus()` was then rerun under the production server's real environment (`ps eww` of PID 74855)
+- Failure Evidence Paths: `evidence/API-01-tailscale-serve-real-read-production-env.log`; commit range `e869d08331` … `436981221f`
 
 ## Routing Classification Review
 
@@ -230,17 +237,81 @@ Round 2: CR-001, CR-002 and CR-003 are all **Resolved** (verification in `code-r
 - Staging note: the untracked `autobyteus-application-backend-sdk/dist/` and `autobyteus-application-sdk-contracts/dist/` are build outputs and must not be staged with the server and web changes.
 - RSK-001 (early iOS 17.x CIDR handling) and RSK-002 (Serve JSON on other platforms; any failure is `unreadable`, so safe) remain as the design recorded them.
 
+## API/E2E Failure-Origin Review (Round 3, CRR-003)
+
+### Failure Context
+
+- Expected: `{status:"read", servedPorts:[443→29695, 8443→8001, 8444→5193, 8445→4851, 8446→5233]}`, the user's real Serve state.
+- Observed: `{status:"unreadable"}`. The panel then falls back to REQ-006's caution branch, so REQ-004 (use the port already serving the node) and REQ-005 (avoid used ports) never take effect.
+
+### Scenario Basis
+
+- SCN-003/SCN-004 are Supported Normal Scenarios: the owner opens Phone Setup → Tailscale in the desktop app.
+- Independent trigger: a normal GUI launch of AutoByteus (Finder, Dock or Launch Services) starts the embedded node.
+- Forward path (DS-003): route → `NodeNetworkService.getTailscaleServe` → `readTailscaleServeStatus` → `execFile(/Applications/Tailscale.app/Contents/MacOS/Tailscale, ["serve","status","--json"], {timeout: 2000})`, which inherits the node's environment.
+- The failing scenario still represents approved behavior. The test is valid: it uses the real dependency, read-only, through the real route.
+
+### Reviewer Reproduction
+
+I ran the same `execFile` call under `env -i HOME USER PATH`, read-only, 3 runs per variant:
+
+| Child environment | Result |
+| --- | --- |
+| no extra variable | 3/3 non-JSON: "The Tailscale GUI failed to start … (Tailscale.CLIError error 3.)", exit 0 |
+| plus `SHLVL=1` | 3/3 JSON |
+| plus `TAILSCALE_BE_CLI=1` | 3/3 JSON |
+
+`TAILSCALE_BE_CLI=1` is Tailscale's documented switch. Its macOS CLI docs say: "If your script accidentally opens the macOS app version of Tailscale, you can force your script to run Tailscale as a CLI (instead of the macOS app) by setting the environment variable `TAILSCALE_BE_CLI=1`" (https://tailscale.com/kb/1080/cli/?tab=macos). The app-bundle binary decides between CLI mode and GUI mode from its environment. A shell ancestry, which sets `SHLVL`, happens to select CLI mode; a GUI-launched node has no shell ancestry. The production server's environment (`ps eww`) has no `SHLVL`, so every Serve read in production returns `unreadable`.
+
+### Origin Classification
+
+- Origin: `Runtime-only behavior` of an external dependency in the production launch environment. Behind it is a validation gap that predates implementation: the design's live prototype (investigation P-1, design "Checks run against real dependencies") ran `execFile` from an agent shell, which carries `SHLVL`, so it never met a non-shell environment.
+- Implementation followed D-3 exactly: the programs, the args, `execFile` without a shell, the 2 s timeout, and "any error or unparsable output → `unreadable`".
+- Not reasonably detectable in source review. Nothing in the source or the design shows that the app-bundle binary needs a CLI-mode switch; the unit tests inject `runFile`. CRR-001 and CRR-002 did not miss an invariant in the code. The miss is an undocumented environment dependency of the external program. Its documentation exists but was not consulted.
+- Not an API/E2E problem: the check is valid and read-only, and the cause is isolated and reproducible (by me as well).
+- Not a Design Impact: no structure, contract, owner or boundary changes. The fix stays inside the reader (`tailscale-serve-status.ts`), which owns "run the program", and D-3's contract (exact args, no shell, 2 s, never throws) holds.
+- Not a Requirement Gap: REQ-004 … REQ-007 are unchanged. REQ-007's "only `serve status`" still holds, because an environment variable is not a command.
+
+### Classification
+
+`Local Fix`, owned by implementation.
+
+### Required Fix (bounded)
+
+1. In `readTailscaleServeStatus`, give the child process `env: { ...process.env, TAILSCALE_BE_CLI: "1" }`. That is Tailscale's documented switch; do not depend on `SHLVL`, which only works by accident of a shell heuristic. Setting it for every candidate is fine: the open-source `tailscale` CLI ignores it.
+2. Widen the `RunFile` options type with `env`, and add a unit test asserting that the call carries `TAILSCALE_BE_CLI: "1"`, next to the existing "exact args" test.
+3. Keep "unparsable output → `unreadable`" as designed. A fallback to `tailscale` on non-JSON output would not help on macOS, where it is normally not on PATH (log l.81), and it is not required.
+4. Add one line on the CLI-mode switch to the reader's doc comment and to `autobyteus-server-ts/docs/features/remote_access.md` ("Tailscale Serve Status").
+5. Evidence after the fix: rerun API-01's real-function check under the production-like environment (no `SHLVL`, as in log §3), expecting `read` with the five real mappings. API/E2E reruns API-01 after source review.
+
+### Review Gap Statement
+
+No earlier review missed a source invariant. Proportionate lesson: when a design depends on an external program's runtime behavior, its live validation should run in the production launch environment (no shell ancestry), not in the agent's shell. That belongs to the Solution Designer's design or testing guidance. I am noting it here, not raising it as a finding. The Solution Designer can add a one-line note to design-spec D-3 and investigation P-1 at the next revision or during delivery doc sync.
+
+### Affected Score Rationale
+
+- Row 8, Runtime Correctness And Behavioral Fidelity: in the production launch environment the `read` branch never runs. This is a real runtime defect that source review could not detect. The full scorecard is not repeated in a failure-origin round; the fix comes back through source review (targeted) and API/E2E.
+
+## Round 4 — Targeted Re-Review Of The CRR-003 Local Fix (CRR-004)
+
+- Fix verified against CRR-003's required items:
+  1. Each candidate runs with `env: { ...process.env, TAILSCALE_BE_CLI: "1" }`: Tailscale's documented switch, not `SHLVL`.
+  2. `RunFile` gains an optional `env`.
+  3. A unit test asserts the env. The two exact-options assertions were widened to `objectContaining({ timeout: 2000 })`; the args stay exact, so REQ-007 is still guarded.
+  4. A doc comment and one line in the server feature doc.
+  5. "Unparsable → `unreadable`" is kept, with no new fallback.
+- D-3's contract holds: exact args, `execFile` without a shell, 2 s, never throws.
+- Evidence: `evidence/CRR-003-tailscale-serve-real-read-with-fix.log`. The real compiled function, under the production-like environment with no `SHLVL`, returns `read` with all five real mappings, matching ground truth. This matches my own reproduction in CRR-003, where `TAILSCALE_BE_CLI=1` gave 3/3 JSON. Server tests pass (4 files, 31 tests) and the typecheck baseline is unchanged (IMP-16, IMP-17).
+- Row 8, Runtime Correctness: back to 9.4. The production-launch defect is fixed. The scorecard otherwise stands as in round 2 (average 9.37).
+- Result: Pass. Next: API/E2E reruns API-01.
+
 ## Latest Authoritative Result
 
 - Review Decision: `Pass`
-- Review Entry Point: `Implementation Review` (round 2, Targeted Delta Review)
+- Review Entry Point: `Implementation Review` (round 4, targeted re-review after failure-origin CRR-003)
 - Supported Product Scenario Gate: `Pass`
 - Material-Premise Gate: `Pass`
-- Score Summary: 9.37 average. Every category is 9.3 or above.
-- Failure Origin: N/A
-- Recommended Recipient: `/api_e2e_engineer`; informational notice to `/implementation_engineer`
-- Notes: CRR-002. CR-001 … CR-003 are resolved with test, doc and handoff changes only; no production code changed since CRR-001. For API/E2E:
-  - observe C-06, the transient status text during the re-check rounds;
-  - read the live Serve status read-only, in the embedded window as well;
-  - AC-011's QR payload on a built desktop;
-  - D-6 against a real refusing node if one is available (not reproducible here, P-3 … P-5).
+- Score Summary: 9.37 average; every category is 9.3 or above (row 8 is back to 9.4)
+- Failure Origin: the round 3 origin (runtime-only behavior of the Tailscale app binary) is fixed by IR-006
+- Recommended Recipient: `/api_e2e_engineer` to rerun API-01; informational notice to `/implementation_engineer`
+- Notes: CRR-004. Earlier results: CRR-003 failure-origin (Local Fix), CRR-002 Pass, CRR-001 Fail.

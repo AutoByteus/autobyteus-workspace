@@ -37,7 +37,7 @@ describe("readTailscaleServeStatus", () => {
     expect(runFile).toHaveBeenCalledWith(
       "/Applications/Tailscale.app/Contents/MacOS/Tailscale",
       ["serve", "status", "--json"],
-      { timeout: 2000 },
+      expect.objectContaining({ timeout: 2000 }),
     );
   });
 
@@ -119,6 +119,16 @@ describe("readTailscaleServeStatus", () => {
   it("runs exactly `serve status --json`, no other arguments (REQ-007)", async () => {
     const runFile = runFileResolving("{}");
     await readTailscaleServeStatus("linux", runFile);
-    expect(runFile).toHaveBeenCalledWith("tailscale", ["serve", "status", "--json"], { timeout: 2000 });
+    expect(runFile).toHaveBeenCalledWith("tailscale", ["serve", "status", "--json"], expect.objectContaining({ timeout: 2000 }));
+  });
+
+  it("CRR-003 (API-01): the call carries TAILSCALE_BE_CLI=1, so the macOS app-bundle binary stays in CLI mode with no shell ancestry", async () => {
+    const runFile = runFileResolving(P1_JSON);
+    await readTailscaleServeStatus("darwin", runFile);
+    expect(runFile).toHaveBeenCalledWith(
+      "/Applications/Tailscale.app/Contents/MacOS/Tailscale",
+      ["serve", "status", "--json"],
+      expect.objectContaining({ env: expect.objectContaining({ TAILSCALE_BE_CLI: "1" }) }),
+    );
   });
 });

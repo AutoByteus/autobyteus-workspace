@@ -117,8 +117,11 @@ type TailscaleServeStatus =
 ```
 
 The node runs exactly `tailscale serve status --json` (no shell, 2 s timeout), trying
-`/Applications/Tailscale.app/Contents/MacOS/Tailscale` before `tailscale` on the PATH on macOS. `servedPorts` lists
-every tailnet port Serve answers on, ascending; `localPort` is the loopback port its web root (`/`) proxies to, or
+`/Applications/Tailscale.app/Contents/MacOS/Tailscale` before `tailscale` on the PATH on macOS, with
+`TAILSCALE_BE_CLI=1` in the child's environment (Tailscale's own documented switch) so the macOS app-bundle binary
+stays in CLI mode even with no shell ancestry — the production server's own process environment — instead of
+guessing GUI mode and printing a start failure instead of JSON (API-01). `servedPorts` lists every tailnet port
+Serve answers on, ascending; `localPort` is the loopback port its web root (`/`) proxies to, or
 `null` for a TCP forward, a path handler, a file/text handler, or a proxy to another host. Any failure to find, run,
 or parse the program is `status: "unreadable"`, never thrown; a node running in a container also answers
 `unreadable` without running anything (it cannot see the host's Tailscale state). The node never changes Serve.

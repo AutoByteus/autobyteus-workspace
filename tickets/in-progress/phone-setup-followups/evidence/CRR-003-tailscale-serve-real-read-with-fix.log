@@ -1,0 +1,34 @@
+CRR-003 (API-01 failure-origin review, Local Fix) — real compiled readTailscaleServeStatus(), with the
+TAILSCALE_BE_CLI=1 fix, under the same no-shell production-like environment as the triggering evidence
+log's section 3 (read-only; no `tailscale serve` command other than `status` was ever run).
+Commit tested: working tree (uncommitted), on top of 436981221f (API/E2E's commits e869d08331, 7a9c207584)
+Environment: macOS, this machine's real Tailscale Serve configuration (ground truth: see
+  API-01-tailscale-serve-real-read-production-env.log §1)
+Date: 2026-12-06
+
+### Setup
+
+Built the server (`pnpm -C autobyteus-server-ts build`, tsc + asset copy, no code change needed beyond
+the fix already applied to tailscale-serve-status.ts) so `dist/remote-access/services/tailscale-serve-status.js`
+reflects the fix. Spawned a child Node process given exactly the triggering log's §3 production-like
+environment — USER, LOGNAME, HOME, SHELL, TMPDIR, PATH, and explicitly no SHLVL (no shell ancestry) — and
+called the real, compiled readTailscaleServeStatus() directly (no mocks), the same function
+NodeNetworkService.getTailscaleServe() and the route call.
+
+### Result
+
+$ node crr003-evidence-real-function.mjs
+CHILD_ENV_SHLVL (absent)
+REAL_FUNCTION_RESULT_WITH_FIX {"status":"read","servedPorts":[{"port":443,"localPort":29695},{"port":8443,"localPort":8001},{"port":8444,"localPort":5193},{"port":8445,"localPort":4851},{"port":8446,"localPort":5233}]}
+
+This exactly matches the triggering log's §1 ground truth (this machine's real `tailscale serve status --json`)
+and its §3 "...with SHLVL" result — but now reached with no SHLVL present at all, confirming the fix
+(TAILSCALE_BE_CLI=1 in the child's environment, Tailscale's own documented CLI-mode switch) is what makes
+the macOS app-bundle binary answer with real JSON under the production server's actual no-shell
+environment, not a reliance on SHLVL happening to be set.
+
+### Conclusion
+
+AC-006/AC-007/AC-008's "read" branch now works under the real production condition this ticket is for
+(a GUI-launched node with no shell ancestry): REQ-004/REQ-005's port choice reads the real Serve mapping
+instead of silently falling back to REQ-006's unconfirmed-port caution branch every time.
