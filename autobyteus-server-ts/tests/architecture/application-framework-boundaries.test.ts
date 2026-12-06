@@ -2022,8 +2022,9 @@ describe("application framework architecture boundaries", () => {
     expect(result.violations.map(formatViolation)).toEqual([]);
     // + ApplicationConfigurationSection and ApplicationConfigurationFieldInput (autobyteus-37); autobyteus-732: + the five
     // fullMode components, ApplicationAgentActivityList, ApplicationIconTile, ApplicationOwnedRunNotice,
-    // ApplicationRunningChip, RunningApplicationRows; − ApplicationImmersiveControlPanel.
-    expect(result.vueFiles).toHaveLength(22);
+    // ApplicationRunningChip, RunningApplicationRows; − ApplicationImmersiveControlPanel; autobyteus-55: + ApplicationLaunchReadinessNotice
+    // and ApplicationRuntimeSignInFix.
+    expect(result.vueFiles).toHaveLength(24);
     expect(result.templateProfiles).toEqual(["devkit-template:basic"]);
     expect([...result.constructionCounts.entries()].sort()).toEqual(
       CONSTRUCTION_OBLIGATIONS.map((obligation) => [obligation.symbol, 1] as const).sort(),
