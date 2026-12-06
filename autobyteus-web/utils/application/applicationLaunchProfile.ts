@@ -250,7 +250,8 @@ export const buildDraftFromView = (
         }
       : view.selectedResourceBaseline?.resourceKind === 'AGENT'
         ? buildAgentLaunchProfileDraft(null)
-        : null
+        // A saved choice with no baseline (its agent or team is gone): the empty draft the editors set themselves, so it is not "changed".
+        : currentResourceRef ? buildEmptyLaunchProfileDraft(currentResourceRef.kind) : null
 
   return {
     selection: usingManifestDefault

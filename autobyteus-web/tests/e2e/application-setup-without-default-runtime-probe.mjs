@@ -352,6 +352,7 @@ try {
     await sleep(300);
     const scrollBefore = await scrollPositions();
     const redditBox = await reddit.boundingBox();
+    const sectionBefore = await page.locator(test('application-configuration-section')).boundingBox();
     assert(redditBox && redditBox.y >= 0 && redditBox.y + redditBox.height <= VIEWPORT.height, `${locale} the Reddit checkbox is visible before ticking: ${JSON.stringify(redditBox)}`);
     await page.mouse.click(redditBox.x + redditBox.width / 2, redditBox.y + redditBox.height / 2);
     const actions = page.locator(test('application-configuration-actions'));
@@ -374,6 +375,8 @@ try {
       enterDisabled: await enter.isDisabled(),
       reasonText: (await entryReason.count()) ? (await entryReason.innerText()).trim() : null,
       scrolledTo: scrollAfter,
+      redditBeforeTick: { top: Math.round(redditBox.y), bottom: Math.round(redditBox.y + redditBox.height) },
+      settingsSectionTopBeforeAndAfter: [Math.round(sectionBefore.y), Math.round((await page.locator(test('application-configuration-section')).boundingBox()).y)],
     };
     await shot(page, locale, 'lead-radar-ryan-case-one-view');
     const seen = ['enter', 'reasonUnderEnter', 'saveAndCancelRow'].every(name => oneView[name].inside && oneView[name].uncovered);

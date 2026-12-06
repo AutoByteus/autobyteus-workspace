@@ -286,6 +286,21 @@ describe('a saved or chosen agent that cannot be used (autobyteus-55 REQ-022, AC
     expectNoRawText(wrapper.text())
   })
 
+  it('says the same for a saved team that is gone: plain line, no loading line, and the reason is the saved choice, not unsaved changes', async () => {
+    const view = {
+      ...slotViewFixture('a', 'Lead finder', { kind: 'AGENT_TEAM', issues: [{ severity: 'blocking', scope: 'HOST_OVERRIDE', code: 'SAVED_RESOURCE_UNAVAILABLE', slotKey: 'a', memberAddress: null, message: SERVER_SENTENCE }] as never }),
+      savedOverride: { executionResourceRef: { source: 'shared', kind: 'AGENT_TEAM', definitionId: GONE_ID }, launchOverride: null },
+      savedOverrideState: 'INVALID', selectedResourceBaseline: null, effectiveConfiguration: null, canResetToPackageDefaults: true,
+    } as never
+    const wrapper = await mountPanel(launchViewFixture([view]))
+
+    expect(wrapper.get('[data-testid="application-slot-resource"]').text()).toContain('Your earlier choice')
+    expect(wrapper.find('[data-testid="application-selection-preview-error"]').exists()).toBe(false)
+    expect(wrapper.find('[data-testid="application-team-members-loading"]').exists()).toBe(false)
+    expect(lastGate().blockingReason).toBe("Can't run yet: the saved choice no longer works.")
+    expectNoRawText(wrapper.text())
+  })
+
   it('says a saved choice that still exists but cannot be used is not available right now, under its own name', async () => {
     const view = { ...staleSlotView(), savedOverride: { executionResourceRef: { source: 'shared', kind: 'AGENT', definitionId: 'other-agent' }, launchOverride: null } } as never
     const wrapper = await mountPanel(launchViewFixture([view]), {
