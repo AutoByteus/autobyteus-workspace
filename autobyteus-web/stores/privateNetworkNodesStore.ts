@@ -102,7 +102,6 @@ export const usePrivateNetworkNodesStore = defineStore('privateNetworkNodes', ()
   const thisMachine = computed(() => overview.value?.machine ?? null)
   const ownerAccount = computed(() => thisMachine.value?.account ?? null)
   const possiblyBlocked = computed(() => (joined.value ? overview.value?.possiblyBlocked ?? [] : []))
-  const networkLabel = computed(() => (ownerAccount.value ? `Tailscale · ${ownerAccount.value}` : 'Tailscale'))
   const machineOf = (id: string | null) => (id ? overview.value?.machines.find((machine) => machine.id === id) ?? null : null)
   /** "you" for the owner's own account; the account otherwise; '' when not known. */
   const accountLabel = (account: string | null) => (!account ? '' : account === ownerAccount.value ? 'you' : account)
@@ -319,7 +318,7 @@ export const usePrivateNetworkNodesStore = defineStore('privateNetworkNodes', ()
 
   return {
     overview, visibility, foundOnPrivate, foundOnLocal, pending, outstanding, localNetwork, thisComputerReady, thisComputerMachines, phases,
-    state, joined, ready, thisMachine, ownerAccount, networkLabel, possiblyBlocked, machineOf, accountLabel, othersAccount, needsJoinFor, localAllowed, localAddress,
+    state, joined, ready, thisMachine, ownerAccount, possiblyBlocked, machineOf, accountLabel, othersAccount, needsJoinFor, localAllowed, localAddress,
     needsLocalAllow, localShown, outgoing, addressFormOf,
     load, loadFound, loadRequests, followWaiting, stopFollowing, requestPair, pairByAddress, cancel, dismiss, accept, reject,
     setVisibility, allowLocal, allowLocalAndShow, readMachines,

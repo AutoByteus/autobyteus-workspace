@@ -82,4 +82,23 @@ describe('ExtensionsManager', () => {
     expect(offline.find('[data-testid="extensions-catalog-offline"]').exists()).toBe(true)
     expect(offline.findAll('.card')).toHaveLength(1)
   })
+
+  it('autobyteus-737 AC-015: the network providers (by role, never by id) are grouped under "Network providers"; the others stay ungrouped', async () => {
+    const store = useExtensionsStore()
+    store.list = { catalog: 'verified', platform: 'darwin-arm64', extensions: [
+      { id: 'private-network-tailscale', provides: 'private-network' }, { id: 'voice-input', provides: null },
+      { id: 'another-network', provides: 'private-network' }, { id: 'private-network-lookalike', provides: null }] } as any
+    const wrapper = render()
+    await flushPromises()
+    const group = wrapper.get('[data-testid="extensions-network-providers"]')
+    expect(group.attributes('id')).toBe('network-providers')
+    expect(group.get('h3').text()).toBe('Network providers')
+    expect(group.findAll('.card').map((card) => card.text())).toEqual(['private-network-tailscale', 'another-network'])
+    expect(wrapper.findAll('.card').map((card) => card.text())).toEqual(['voice-input', 'private-network-lookalike', 'private-network-tailscale', 'another-network'])
+    // Without a provider in the list there is no group.
+    store.list = list('verified', ['voice-input']) as any
+    const plain = render()
+    await flushPromises()
+    expect(plain.find('[data-testid="extensions-network-providers"]').exists()).toBe(false)
+  })
 })

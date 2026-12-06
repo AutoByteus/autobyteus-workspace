@@ -1,0 +1,148 @@
+TAP version 13
+# Subtest: packs voice-input with the contract layout, the same bytes each time
+ok 1 - packs voice-input with the contract layout, the same bytes each time
+  ---
+  duration_ms: 21.459209
+  type: 'test'
+  ...
+# Subtest: checks catalog entries against their packages
+ok 2 - checks catalog entries against their packages
+  ---
+  duration_ms: 18.830084
+  type: 'test'
+  ...
+# Subtest: signs the exact catalog bytes with the key from the environment, checked against the public key
+ok 3 - signs the exact catalog bytes with the key from the environment, checked against the public key
+  ---
+  duration_ms: 84.528375
+  type: 'test'
+  ...
+# Subtest: the release pin: all five platforms are pinned to v0.1.0, each with a 64-hex SHA-256
+ok 4 - the release pin: all five platforms are pinned to v0.1.0, each with a 64-hex SHA-256
+  ---
+  duration_ms: 8.902041
+  type: 'test'
+  ...
+# Subtest: without an override, install downloads the pinned release's archive for its platform (the release URL and file name)
+ok 5 - without an override, install downloads the pinned release's archive for its platform (the release URL and file name)
+  ---
+  duration_ms: 5.516666
+  type: 'test'
+  ...
+# Subtest: a placeholder pin (fixture: the package with its pins set back to not-released) refuses install clearly and downloads nothing
+ok 6 - a placeholder pin (fixture: the package with its pins set back to not-released) refuses install clearly and downloads nothing
+  ---
+  duration_ms: 4.289333
+  type: 'test'
+  ...
+# Subtest: install from a developer folder: SHA256SUMS, a download with its percent, the checksum, the binary only
+ok 7 - install from a developer folder: SHA256SUMS, a download with its percent, the checksum, the binary only
+  ---
+  duration_ms: 20.139583
+  type: 'test'
+  ...
+# Subtest: a download that does not match its checksum installs nothing
+ok 8 - a download that does not match its checksum installs nothing
+  ---
+  duration_ms: 8.074625
+  type: 'test'
+  ...
+# Subtest: start runs the program with its state, the node's caller socket and port 8000; the card says the approved text for each state
+ok 9 - start runs the program with its state, the node's caller socket and port 8000; the card says the approved text for each state
+  ---
+  duration_ms: 731.51725
+  type: 'test'
+  ...
+# Subtest: sign-in links and auth keys reach the page and the program, never the log
+ok 10 - sign-in links and auth keys reach the page and the program, never the log
+  ---
+  duration_ms: 292.577625
+  type: 'test'
+  ...
+# Subtest: a program that stops is started again with its state; what it printed is logged without links or keys
+ok 11 - a program that stops is started again with its state; what it printed is logged without links or keys
+  ---
+  duration_ms: 1287.419042
+  type: 'test'
+  ...
+# Subtest: a stop during start leaves no program running; without the node's socket the start says so
+ok 12 - a stop during start leaves no program running; without the node's socket the start says so
+  ---
+  duration_ms: 427.126542
+  type: 'test'
+  ...
+# Subtest: the Windows archive: the binary is read from a .zip, stored or deflated
+ok 13 - the Windows archive: the binary is read from a .zip, stored or deflated
+  ---
+  duration_ms: 2.3455
+  type: 'test'
+  ...
+# Subtest: the package packs with the contract layout; it provides the private-network role on every node
+ok 14 - the package packs with the contract layout; it provides the private-network role on every node
+  ---
+  duration_ms: 6.352708
+  type: 'test'
+  ...
+# Subtest: the page sends the sign-in link only to AutoByteus as openUrl, and logs nothing
+ok 15 - the page sends the sign-in link only to AutoByteus as openUrl, and logs nothing
+  ---
+  duration_ms: 1.866
+  type: 'test'
+  ...
+# Subtest: the open page follows the network while joined: a machine that joins appears; a hidden page waits, then refreshes when shown
+ok 16 - the open page follows the network while joined: a machine that joins appears; a hidden page waits, then refreshes when shown
+  ---
+  duration_ms: 46.818541
+  type: 'test'
+  ...
+# Subtest: autobyteus-737: an update with the same program version keeps the program and the tailnet state, and downloads nothing
+ok 17 - autobyteus-737: an update with the same program version keeps the program and the tailnet state, and downloads nothing
+  ---
+  duration_ms: 5.061209
+  type: 'test'
+  ...
+# Subtest: install downloads and checks the runtime, prepares the model, and reports progress without a percent
+ok 18 - install downloads and checks the runtime, prepares the model, and reports progress without a percent
+  ---
+  duration_ms: 397.161083
+  type: 'test'
+  ...
+# Subtest: start warms the worker: Getting ready while it loads, Ready after; transcribe uses the warm worker
+ok 19 - start warms the worker: Getting ready while it loads, Ready after; transcribe uses the warm worker
+  ---
+  duration_ms: 725.6025
+  type: 'test'
+  ...
+# Subtest: a failed start rejects with the worker reason and reports not ready (the microphone button hides)
+ok 20 - a failed start rejects with the worker reason and reports not ready (the microphone button hides)
+  ---
+  duration_ms: 419.474084
+  type: 'test'
+  ...
+# Subtest: settings: language is validated and kept in ctx.dir; getSettings gives the folder
+ok 21 - settings: language is validated and kept in ctx.dir; getSettings gives the folder
+  ---
+  duration_ms: 187.363958
+  type: 'test'
+  ...
+# Subtest: without its runtime it is not ready and says so; transcribe needs bytes
+ok 22 - without its runtime it is not ready and says so; transcribe needs bytes
+  ---
+  duration_ms: 3.414958
+  type: 'test'
+  ...
+# Subtest: refuses a runtime archive that does not match its checksum
+ok 23 - refuses a runtime archive that does not match its checksum
+  ---
+  duration_ms: 7.898916
+  type: 'test'
+  ...
+1..23
+# tests 23
+# suites 0
+# pass 23
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 2934.21075

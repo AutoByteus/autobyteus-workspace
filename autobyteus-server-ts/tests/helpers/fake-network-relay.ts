@@ -3,7 +3,7 @@ import net from "node:net";
 import { networkRelayAuthorization } from "../../src/remote-collaboration/channel/peer-connector.js";
 
 /**
- * A stand-in for the AutoByteus Network program's local relay (autobyteus-661 design DS-6/DS-7): an HTTP CONNECT proxy
+ * A stand-in for a network provider's local relay, such as the AutoByteus Tailscale program's (autobyteus-661 design DS-6/DS-7): an HTTP CONNECT proxy
  * on 127.0.0.1 that takes only its credential and opens each tunnel to what `route` names for the asked authority (the
  * tailnet's machines): a local port, or another node's caller socket, into which it first writes the caller line the
  * program on that machine would write (DS-2). It records every authority asked.

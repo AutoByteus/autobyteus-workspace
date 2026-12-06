@@ -137,3 +137,5 @@ Native utility beyond a generic website wrapper should be highlighted if submitt
 - share pending-input handoff.
 
 The app supports acknowledged private `http://` for LAN/tailnet parity and simulator validation. HTTPS Tailscale Serve is recommended for real travel use. Any App Store submission should justify `NSAllowsArbitraryLoadsInWebContent` or tighten ATS policy if Apple review requires it.
+
+Plain `http://` to the app's own node (the status check before pairing, reconnect, and native media) is allowed only to `100.64.0.0/10`, `10.0.0.0/8`, `172.16.0.0/12` and `192.168.0.0/16` — the ranges Phone Setup's Tailscale, VPN and Same Wi-Fi/LAN ways actually use; everything else keeps ATS fully enforced (phone-setup-followups PFU-002). `AutoByteusMobileAppHostedTests` proves the ATS decision itself (the app's own request either fails at once with `-1022`, or goes to the network) in a hosted unit test, independent of whether any address answers; it does not prove that a phone actually opens a node at a Tailscale or Wi-Fi address, which is network reachability and stays the optional device check after a beta.

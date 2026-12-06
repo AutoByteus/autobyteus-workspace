@@ -5,6 +5,7 @@ import { createBackgroundTaskNotices } from "../background-task-notices/backgrou
 import type { IntegrationRunAccess } from "../credential-proxy/integration-run-access.js";
 import { createSkillUpdateNotices } from "../skill-update-notices/skill-update-notices.js";
 import { createToolListUpdates } from "../tool-list-updates/tool-list-updates.js";
+import type { ConfiguredMcpToolChangeSignal } from "../mcp-server-management/services/configured-mcp-tool-change-signal.js";
 import { TeamChangeNoticeSource } from "../agent-team-execution/membership/team-change-notice-source.js";
 
 /** The platform notice subsystems both hosts run: tool list updates, skill, background task and team change notices. */
@@ -25,6 +26,8 @@ export type PlatformNoticeSources = Readonly<{
 export const createPlatformNoticeSources = (input: Readonly<{
   agentDefinitionService: Pick<AgentDefinitionService, "getAgentDefinitionById">;
   definitionChanges: Pick<AgentDefinitionChangeSignal, "subscribe">;
+  /** The host's configured MCP tools, whose changes reach running agents through tool list updates. */
+  configuredMcpTools: Pick<ConfiguredMcpToolChangeSignal, "isSettled" | "subscribe">;
   /** The host's integration access for the skill notices' "access starts at restart" sentence (`null`: none on this host). */
   integrationRunAccess: Pick<IntegrationRunAccess, "integrationsStartingOnRestart"> | null;
 }>): PlatformNoticeSources => {
@@ -36,6 +39,7 @@ export const createPlatformNoticeSources = (input: Readonly<{
   const toolListUpdates = createToolListUpdates({
     agentDefinitionService: input.agentDefinitionService,
     definitionChanges: input.definitionChanges,
+    configuredMcpTools: input.configuredMcpTools,
   });
   const backgroundTaskNotices = createBackgroundTaskNotices();
   const teamChangeNotices = new TeamChangeNoticeSource();

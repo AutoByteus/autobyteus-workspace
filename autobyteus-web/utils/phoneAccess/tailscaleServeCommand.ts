@@ -1,10 +1,12 @@
 import type { NodeEntry } from '~/types/node';
+import type { TailscaleServeStatus } from '~/types/remoteAccess';
 
 const MACOS_TAILSCALE_EXECUTABLE = '/Applications/Tailscale.app/Contents/MacOS/Tailscale';
 /** The first HTTPS port given to a node on this computer other than the desktop's own (which uses 443). */
 export const FIRST_EXTRA_SERVE_HTTPS_PORT = 8443;
-/** Room for 100 nodes on one computer: 8443…8542. */
+/** Room for 100 nodes on one computer: 8443…8542 (Technically Possible but Unsupported/Contrived beyond that). */
 const EXTRA_SERVE_HTTPS_PORT_COUNT = 100;
+const LAST_EXTRA_SERVE_HTTPS_PORT = FIRST_EXTRA_SERVE_HTTPS_PORT + EXTRA_SERVE_HTTPS_PORT_COUNT - 1;
 
 const isLoopbackBaseUrl = (baseUrl: string): boolean => {
   try {
@@ -16,17 +18,56 @@ const isLoopbackBaseUrl = (baseUrl: string): boolean => {
 };
 
 /**
- * The HTTPS port Tailscale Serve gives a node on this computer that is not the desktop's own: `8443 + k`, where `k` is
- * the node's position among this desktop's non-embedded entries on this computer ordered by when they were added, so
- * adding a node never changes another node's command. `null` when the node is not one of them.
+ * D-4 step 1: the Tailscale Serve HTTPS port a node on this computer would keep if it is free. `embedded` is the
+ * desktop's own node (443). A `local_container` node registered at a loopback address gets `8443 + k`, where `k` is
+ * its position among this desktop's non-embedded loopback entries ordered by when they were added, so adding a node
+ * never changes another node's command. A `local_container` node registered at this computer's non-loopback address
+ * (MP-001: added with its access code) has no preferred port. Never called for `remote`.
  */
-export const tailscaleServeHttpsPortFor = (entryId: string, entries: readonly NodeEntry[]): number | null => {
-  const onThisComputer = entries
+export const preferredTailscaleServePort = (
+  kind: 'embedded' | 'local_container',
+  entryId: string,
+  entries: readonly NodeEntry[],
+): number | null => {
+  if (kind === 'embedded') return 443;
+  const onThisComputerLoopback = entries
     .filter((entry) => entry.nodeType !== 'embedded' && isLoopbackBaseUrl(entry.baseUrl))
     .sort((left, right) => left.createdAt.localeCompare(right.createdAt) || left.id.localeCompare(right.id));
-  const position = onThisComputer.findIndex((entry) => entry.id === entryId);
-  if (position < 0 || position >= EXTRA_SERVE_HTTPS_PORT_COUNT) return null;
-  return FIRST_EXTRA_SERVE_HTTPS_PORT + position;
+  const position = onThisComputerLoopback.findIndex((entry) => entry.id === entryId);
+  return position < 0 || position >= EXTRA_SERVE_HTTPS_PORT_COUNT ? null : FIRST_EXTRA_SERVE_HTTPS_PORT + position;
+};
+
+/**
+ * D-4 step 2 (REQ-004…006, DEC-010): the Serve HTTPS port to use or propose, and whether it could not be confirmed
+ * free. Always returns a port; the caller never falls back to a placeholder.
+ */
+export const chooseTailscaleServePort = (input: {
+  preferredPort: number | null;
+  nodePort: number;
+  serve: TailscaleServeStatus;
+}): { port: number; portUnconfirmed: boolean } => {
+  const { preferredPort, nodePort, serve } = input;
+  if (serve.status === 'unreadable') {
+    return { port: preferredPort ?? FIRST_EXTRA_SERVE_HTTPS_PORT, portUnconfirmed: true };
+  }
+
+  const mappedToNode = serve.servedPorts.filter((served) => served.localPort === nodePort).map((served) => served.port);
+  if (mappedToNode.length > 0) {
+    const port = preferredPort !== null && mappedToNode.includes(preferredPort) ? preferredPort : Math.min(...mappedToNode);
+    return { port, portUnconfirmed: false };
+  }
+
+  const usedPorts = new Set(serve.servedPorts.map((served) => served.port));
+  if (preferredPort !== null && !usedPorts.has(preferredPort)) {
+    return { port: preferredPort, portUnconfirmed: false };
+  }
+  for (let port = FIRST_EXTRA_SERVE_HTTPS_PORT; port <= LAST_EXTRA_SERVE_HTTPS_PORT; port += 1) {
+    if (!usedPorts.has(port)) {
+      return { port, portUnconfirmed: false };
+    }
+  }
+  // Technically Possible but Unsupported/Contrived (100 Serve ports already used): the pure function stays total.
+  return { port: preferredPort ?? FIRST_EXTRA_SERVE_HTTPS_PORT, portUnconfirmed: true };
 };
 
 /** The `tailscale` program on this computer: the app's binary on macOS, the command elsewhere. */
@@ -40,12 +81,12 @@ export const tailscaleExecutable = (platform: string): string =>
 export const buildTailscaleServeCommand = (input: {
   platform: string;
   nodePort: number;
-  /** `null` for the desktop's own node (HTTPS 443). */
-  httpsPort: number | null;
+  /** `443` for the desktop's own node. */
+  httpsPort: number;
 }): string => {
   const executable = tailscaleExecutable(input.platform);
   const quoted = executable.includes(' ') ? `"${executable}"` : executable;
-  return input.httpsPort === null
+  return input.httpsPort === 443
     ? `${quoted} serve --bg ${input.nodePort}`
     : `${quoted} serve --bg --https=${input.httpsPort} ${input.nodePort}`;
 };

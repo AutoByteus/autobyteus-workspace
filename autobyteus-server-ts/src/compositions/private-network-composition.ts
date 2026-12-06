@@ -9,6 +9,7 @@ import { NodeInfoResponder } from "../private-network/node-info-responder.js";
 import { NodeVisibility } from "../private-network/node-visibility.js";
 import { PrivateNetworkListener } from "../private-network/private-network-listener.js";
 import { PrivateNetworkRole, PrivateNetworkUnavailableError, privateNetworkAddressOf, type PrivateNetworkRelay } from "../private-network/private-network-role.js";
+import type { NetworkProviderLookup } from "../remote-collaboration/channel/peer-connector.js";
 import type { PairingPrivateNetwork } from "../remote-collaboration/pairing/peer-pairing.js";
 import { readComputerName } from "../remote-access/services/computer-name.js";
 import { getNodeIdentityService } from "../remote-access/services/node-identity-service.js";
@@ -45,14 +46,21 @@ export const currentPrivateNetworkContext = (): PrivateNetworkContext => {
 
 /**
  * This node's network relay (role action `relay`), for the peer connector, which is composed before the private network
- * and reads it at use. Without a composed private network: "Private Network is not set up".
+ * and reads it at use. Without a composed private network: "No private network is set up".
  */
 export const processNetworkRelay = (): Promise<PrivateNetworkRelay> => processPrivateNetwork
   ? processPrivateNetwork.role.relay()
-  : Promise.reject(new PrivateNetworkUnavailableError("PRIVATE_NETWORK_NOT_SET_UP", "Private Network is not set up on this node."));
+  : Promise.reject(new PrivateNetworkUnavailableError("PRIVATE_NETWORK_NOT_SET_UP", "No private network is set up on this node."));
+
+/** Which network provider is on and how a provider is named, for the peer connector (read at use). */
+export const processNetworkProvider: NetworkProviderLookup = Object.freeze({
+  providerId: async () => processPrivateNetwork?.role.providerId() ?? null,
+  providerName: async (id: string) => processPrivateNetwork?.role.providerName(id) ?? id,
+});
 
 /** This node's private network as pairing reads it (read at use: it is composed after remote collaboration). */
 export const processPairingPrivateNetwork: PairingPrivateNetwork = Object.freeze({
+  providerId: async () => processPrivateNetwork?.role.providerId() ?? null,
   ownAddress: async () => processPrivateNetwork?.role.ownAddress() ?? null,
   machineAccount: async (machine: string) => {
     if (!processPrivateNetwork) return undefined;
@@ -80,18 +88,19 @@ export const getProcessPrivateNetwork = (): PrivateNetwork => {
 /**
  * autobyteus-661 (design DS-2, DS-3, DS-8; § Ownership `src/private-network/`): the node's end of the private network,
  * its visibility, the Found lists and the local network announcement. The caller socket opens with the server, so the
- * Private Network extension's program can hand connections over as soon as it starts. The announcement follows the
+ * network extension's program can hand connections over as soon as it starts. The announcement follows the
  * switch from the moment the server listens, at every change and once a minute (the local network's own setting may
  * change meanwhile). All of it closes with the server.
  */
 export const composePrivateNetwork = async (input: Readonly<{
   dataDir: string;
   httpServer(): http.Server;
-  extensions: Pick<ExtensionManager, "enabledProvider" | "callAction">;
+  extensions: Pick<ExtensionManager, "enabledProvider" | "callAction" | "list">;
   /** The node's peers (left out of Found) and its outbound client (asks a private address who answers there). */
   remoteCollaboration: Readonly<{ peers: ConstructorParameters<typeof FoundNodes>[0]["peers"]; client: ConstructorParameters<typeof FoundNodes>[0]["info"] }>;
 }>): Promise<PrivateNetwork> => {
-  const listener = new PrivateNetworkListener({ dataDir: input.dataDir, httpServer: input.httpServer });
+  const role = new PrivateNetworkRole({ extensions: input.extensions });
+  const listener = new PrivateNetworkListener({ dataDir: input.dataDir, httpServer: input.httpServer, providerId: () => role.providerId() });
   await listener.start();
   const localNetworkAllowed = async () => (await getNodeNetworkService().readAdmissionFacts()).localNetwork?.allowed === true;
   const ownNodeId = () => getNodeIdentityService().getNodeId();
@@ -108,7 +117,6 @@ export const composePrivateNetwork = async (input: Readonly<{
   input.httpServer().on("listening", onListening);
   if (input.httpServer().listening) onListening();
   const browser = new LocalNetworkBrowser();
-  const role = new PrivateNetworkRole({ extensions: input.extensions });
   const info = new NodeInfoResponder({ visibility, ownNodeId, ownName: () => readComputerName() });
   const composed: PrivateNetwork = Object.freeze({
     listener, visibility, info, role, httpServer: input.httpServer, announcer: announcing,

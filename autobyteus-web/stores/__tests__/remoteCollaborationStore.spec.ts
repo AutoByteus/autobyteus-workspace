@@ -9,7 +9,7 @@ import { useRemoteCollaborationStore } from '../remoteCollaborationStore'
 import { NodeSettingsError } from '~/utils/nodeSettingsError'
 
 const SRV_B = 'srv_peerBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB'
-const peer = { nodeId: SRV_B, name: 'docker', address: 'http://localhost:29700', machine: null, account: null, relation: 'own' as const, sandbox: false,
+const peer = { nodeId: SRV_B, name: 'docker', address: 'http://localhost:29700', machine: null, account: null, provider: null, relation: 'own' as const, sandbox: false,
   addedAt: '2026-10-20T09:00:00.000Z', paired: true }
 
 /** one-nodes-tab AR-005: the bound node's peers, the one write path for them; refusals keep the server's details. */

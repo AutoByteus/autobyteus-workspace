@@ -1,0 +1,11 @@
+Case: CMR-01-CODEX (rerun alone after the network timeout)
+Command: env -i PATH HOME=$HOME USER LOGNAME TMPDIR RUN_CODEX_E2E=1 CMR_E2E_EVIDENCE_DIR=<evidence> ./node_modules/.bin/vitest run tests/e2e/restart-resume/configured-mcp-tools-after-restart.e2e.test.ts --no-watch (in autobyteus-server-ts)
+Commit: 6d3de2c0be (source 690eaaed10)
+Environment: macOS Darwin 25.5.0, Node v22.23.1, built dist/app.js; codex codex-cli 0.174.0; throwaway CODEX_HOME
+Date: 2026-12-06 14:45
+---
+ [32m✓[39m tests/e2e/restart-resume/configured-mcp-tools-after-restart.e2e.test.ts [2m([22m[2m7 tests[22m[2m | [22m[33m6 skipped[39m[2m)[22m[33m 37823[2mms[22m[39m
+     [33m[2m✓[22m[39m CMR-01-CODEX: the restored run gets the tool at its next turn start, no false removal; a new run hears it came [33m 34317[2mms[22m[39m
+[2m Test Files [22m [1m[32m1 passed[39m[22m[90m (1)[39m
+[2m      Tests [22m [1m[32m1 passed[39m[22m[2m | [22m[33m6 skipped[39m[90m (7)[39m
+exit 0

@@ -359,6 +359,50 @@ def check_export_compliance(repo_root: Path) -> None:
         fail(f"{path} must declare ITSAppUsesNonExemptEncryption = false; found {info.get('ITSAppUsesNonExemptEncryption')!r}.")
 
 
+TRANSPORT_EXCEPTION_RANGES = ("100.64.0.0/10", "10.0.0.0/8", "172.16.0.0/12", "192.168.0.0/16")
+HOSTED_TEST_TARGET = "AutoByteusMobileAppHostedTests"
+
+
+def check_transport_security(repo_root: Path) -> None:
+    """phone-setup-followups REQ-001…003 (DEC-001/002, QR-001): ATS stays off for everything else, and exactly the
+    four private ranges Phone Setup offers (plus the existing `localhost` exception) relax insecure HTTP; nothing in
+    an exception entry relaxes anything beyond that."""
+    path = repo_root / APP_INFO_PLIST
+    with path.open("rb") as handle:
+        info = plistlib.load(handle)
+    ats = info.get("NSAppTransportSecurity") or {}
+    if ats.get("NSAllowsArbitraryLoads") is not False:
+        fail(f"{path} must keep NSAllowsArbitraryLoads = false; found {ats.get('NSAllowsArbitraryLoads')!r}.")
+    if ats.get("NSAllowsArbitraryLoadsInWebContent") is not True:
+        fail(
+            f"{path} must keep NSAllowsArbitraryLoadsInWebContent = true; "
+            f"found {ats.get('NSAllowsArbitraryLoadsInWebContent')!r}."
+        )
+    exceptions = ats.get("NSExceptionDomains") or {}
+    expected_domains = {"localhost", *TRANSPORT_EXCEPTION_RANGES}
+    actual_domains = set(exceptions.keys())
+    if actual_domains != expected_domains:
+        fail(f"{path} NSExceptionDomains must be exactly {sorted(expected_domains)}; found {sorted(actual_domains)}.")
+    for domain in TRANSPORT_EXCEPTION_RANGES:
+        entry = exceptions.get(domain) or {}
+        if entry != {"NSExceptionAllowsInsecureHTTPLoads": True}:
+            fail(
+                f"{path} NSExceptionDomains[{domain!r}] must be exactly "
+                f"{{'NSExceptionAllowsInsecureHTTPLoads': True}}; found {entry!r}."
+            )
+
+
+def check_transport_wiring(project_path: Path, project: str, workflow_path: Path, workflow: str) -> None:
+    """phone-setup-followups D-2 (SR-006): the hosted ATS-decision test target is declared, hosted on the app, in
+    the scheme's test targets, and actually run by build-ios's core-test step — the only way the plist exceptions
+    above are ever exercised (AutoByteusMobileCoreTests has no host, so it cannot observe ATS at all)."""
+    require_contains(project_path, project, f"{HOSTED_TEST_TARGET}:")
+    require_contains(project_path, project, 'TEST_HOST: "$(BUILT_PRODUCTS_DIR)/AutoByteus.app/AutoByteus"')
+    require_contains(project_path, project, f"- name: {HOSTED_TEST_TARGET}")
+    job = workflow_job_block(workflow_path, workflow, "build-ios")
+    require_contains(workflow_path, job, f"-only-testing:{HOSTED_TEST_TARGET}")
+
+
 def check_icon_step(workflow_path: Path, workflow: str) -> None:
     """The release build checks the icon set against the logo before building the app."""
     job = workflow_job_block(workflow_path, workflow, "build-ios")
@@ -424,6 +468,8 @@ def check_static_files(repo_root: Path) -> None:
     check_icon_step(workflow_path, workflow)
     check_app_icon(repo_root)
     check_export_compliance(repo_root)
+    check_transport_security(repo_root)
+    check_transport_wiring(project_path, project, workflow_path, workflow)
 
 
 def main() -> None:

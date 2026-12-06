@@ -200,8 +200,8 @@ describe("Node access model (NA-1…NA-15): every request needs a key", () => {
     const addedAt = new Date().toISOString();
     await fs.mkdir(path.join(dataDir, "remote-collaboration"), { recursive: true });
     await fs.writeFile(path.join(dataDir, "remote-collaboration", "peers.json"), JSON.stringify({ peers: [
-      { nodeId: PEER_A.nodeId, name: "peer-alpha", publicKey: PEER_A.key.publicKeyText, address: "http://127.0.0.1:9", machine: null, account: null, relation: "own", addedAt },
-      { nodeId: PEER_B.nodeId, name: "peer-bravo", publicKey: PEER_B.key.publicKeyText, address: "http://127.0.0.1:9", machine: null, account: null, relation: "teammate", addedAt },
+      { nodeId: PEER_A.nodeId, name: "peer-alpha", publicKey: PEER_A.key.publicKeyText, address: "http://127.0.0.1:9", machine: null, account: null, provider: null, relation: "own", addedAt },
+      { nodeId: PEER_B.nodeId, name: "peer-bravo", publicKey: PEER_B.key.publicKeyText, address: "http://127.0.0.1:9", machine: null, account: null, provider: null, relation: "teammate", addedAt },
       { nodeId: PEER_BEFORE_MODEL.nodeId, name: "peer-legacy", address: "http://127.0.0.1:9", addedAt },
     ] }), { mode: 0o600 });
     appConfigProvider.config.setCustomAppDataDir(dataDir);
@@ -387,7 +387,7 @@ describe("Node access model (NA-1…NA-15): every request needs a key", () => {
     try {
       const gatewayUrl = `http://127.0.0.1:${(gateway.address() as { port: number }).port}/autobyteus`;
       // This test acts as PEER_A's node: its client signs with PEER_A's node key, whose public half the node holds.
-      const thisNodeSeenFromPeerA = { nodeId: ownNodeId, name: "via-gateway", address: gatewayUrl, addedAt: new Date().toISOString(), paired: true, machine: null, account: null, relation: "own" as const, sandbox: false };
+      const thisNodeSeenFromPeerA = { nodeId: ownNodeId, name: "via-gateway", address: gatewayUrl, addedAt: new Date().toISOString(), paired: true, machine: null, account: null, provider: null, relation: "own" as const, sandbox: false };
       const client = new PeerClient({
         peers: { findByName: async () => thisNodeSeenFromPeerA, findByNodeId: async () => thisNodeSeenFromPeerA },
         signer: testSigner(PEER_A.key), connector: testConnector(),

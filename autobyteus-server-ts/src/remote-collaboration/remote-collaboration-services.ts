@@ -16,7 +16,7 @@ import {
   type RunningAgentsHandler,
 } from "./channel/peer-gateway.js";
 import { NodeKeyPeerVerifier } from "./channel/node-key-peer-verifier.js";
-import { PeerConnector, type NetworkRelay } from "./channel/peer-connector.js";
+import { PeerConnector, type NetworkProviderLookup, type NetworkRelay } from "./channel/peer-connector.js";
 import { PeerPairingClient } from "./channel/peer-pairing-client.js";
 import { PeerRequestSigner } from "./channel/peer-request-signer.js";
 import { PeerNodeDiscovery } from "./discovery/peer-node-discovery.js";
@@ -47,7 +47,7 @@ export type RemoteCollaborationServices = Readonly<{
   peerRequestVerifier: NodeKeyPeerVerifier;
   /** autobyteus-581: a relayed node's provider calls to its relay node (C4). */
   peerRelays: PeerRelayClient;
-  /** autobyteus-661 REQ-017: the private-network peers that last looked blocked (the Private Network page's notice). */
+  /** autobyteus-661 REQ-017: the private-network peers that last looked blocked (the Private network card's notice). */
   reachability: PrivateNetworkReachability;
   /** Closes the connections to peers this node holds open (through the network relay); the server closes. */
   closeConnections(): Promise<void>;
@@ -73,8 +73,10 @@ export const composeRemoteCollaboration = (input: Readonly<{
   runsInContainer?(): boolean;
   /** autobyteus-587: the node's received files, which a peer uploads into before its message or work packet. */
   receivedFiles: ReceivedFilesHandler;
-  /** autobyteus-661: this node's network relay (the Private Network role's `relay`), through which private-network peers are reached. */
+  /** autobyteus-661: this node's network relay (the private-network role's `relay`), through which private-network peers are reached. */
   networkRelay?(): Promise<NetworkRelay>;
+  /** autobyteus-737: which network provider is on, and its name, so a peer on another provider's network says which one is not on. */
+  networkProvider?: NetworkProviderLookup;
   /** autobyteus-661 DS-3: this node's private network as pairing reads it (read at use). */
   privateNetwork?: PairingPrivateNetwork;
   handlers(services: Omit<RemoteCollaborationServices, "gateway" | "discovery" | "pairing" | "peerRequestVerifier" | "peerRelays" | "reachability" | "closeConnections">): Readonly<{
@@ -85,7 +87,10 @@ export const composeRemoteCollaboration = (input: Readonly<{
 }>): RemoteCollaborationServices => {
   const nodeKey = new NodeKey(input.config);
   const signer = new PeerRequestSigner({ key: nodeKey });
-  const connector = new PeerConnector(input.networkRelay ? { networkRelay: input.networkRelay } : {});
+  const connector = new PeerConnector({
+    ...(input.networkRelay ? { networkRelay: input.networkRelay } : {}),
+    ...(input.networkProvider ? { networkProvider: input.networkProvider } : {}),
+  });
   // autobyteus-661 REQ-017: a private-network peer that does not answer is told apart (possibly blocked, offline).
   const reachability = new PrivateNetworkReachability(input.privateNetwork?.machineOnline ?? null);
   let peers: PeerDirectory;

@@ -71,7 +71,6 @@ type PreparedRun = Readonly<{
   workingDirectory: string;
   definition: AgentDefinition;
   semanticMemory: RunSemanticMemoryFolders;
-  exposure: RuntimeAgentToolExposure;
   descriptor: AgentToolMcpDescriptor;
 }>;
 
@@ -174,7 +173,7 @@ export class AcpAgentRunBackendFactory implements AgentRunBackendFactory {
     assertAccepting();
     const exposure = resolveRuntimeAgentToolExposure(definition, config.memberExecutionContext);
     const descriptor = this.activateMcp(runId, config, workingDirectory, exposure);
-    return { workingDirectory, definition, semanticMemory, exposure, descriptor };
+    return { workingDirectory, definition, semanticMemory, descriptor };
   }
 
   /** The run's backend over what the owner holds; the session's output goes to it from now on. */
@@ -196,7 +195,7 @@ export class AcpAgentRunBackendFactory implements AgentRunBackendFactory {
       workingDirectory: prepared.workingDirectory,
       instructions,
       owner: run.owner, workspaceSkills: run.workspaceSkills, sink, launcher: this.launcher,
-      agentTools: { runSessions: this.deps.mcpSessions, exposure: prepared.exposure, openedToolNames: prepared.descriptor.enabledTools },
+      agentTools: { runSessions: this.deps.mcpSessions, openedToolNames: prepared.descriptor.enabledTools },
       pendingSystemInstruction: trace, cleanup: release,
     });
     sink.bind(backend);

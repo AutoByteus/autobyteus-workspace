@@ -1,5 +1,5 @@
 <template>
-  <!-- private-network-661 (REQ-010): this computer reaches a private address only through its own node's Private Network.
+  <!-- private-network-661 (REQ-010): this computer reaches a private address only through its own node's private network.
        One notice wherever an access code is pasted: Add a node, a Needs connecting row, Found → Control. -->
   <!-- inline: inside a row that already has an amber notice (Needs connecting, Found → Control): text and link, no second box -->
   <p v-if="inline" class="text-sm leading-5 text-amber-900" role="status" data-testid="node-join-first">
@@ -20,13 +20,18 @@ import { computed } from 'vue'
 import NodeNoticeIcon from '~/components/settings/nodes/NodeNoticeIcon.vue'
 import { useLocalization } from '~/composables/useLocalization'
 import { useExtensionsStore } from '~/stores/extensionsStore'
+import { extensionTextOf } from '~/types/extensions'
 
 defineProps<{ address: string; inline?: boolean }>()
-const { t } = useLocalization()
+const { t, resolvedLocale } = useLocalization()
 const extensions = useExtensionsStore()
-/** "Set up Private Network" when this node has no Private Network; "Open Private Network" when it is installed but not on the network. */
+/**
+ * "Open {name}" when a network provider is installed on this node but it is not on the network; "Install one in
+ * Extensions" without one. The provider is found by its role (autobyteus-737 REQ-014).
+ */
 const action = computed(() => {
-  const state = extensions.items.find((item) => item.id === 'private-network')?.state
-  return state === 'installed' ? t('nodes.privateNetwork.setup.open') : t('nodes.privateNetwork.setup.action')
+  const item = extensions.networkExtension
+  if (!item) return t('nodes.privateNetwork.setup.install')
+  return t('nodes.privateNetwork.setup.open', { name: extensionTextOf(item, String(resolvedLocale.value ?? 'en')).name })
 })
 </script>

@@ -278,10 +278,12 @@ describe("ApplicationShortFoldersMigration (20261204_application_short_folders)"
     expect(fs.existsSync(folder(releasedApplicationStorageKey(LEAD_RADAR)))).toBe(true);
   });
 
-  it("is appended last, holds back application_storage, and classifies every earlier migration (none writes an old folder path late)", () => {
+  it("is appended after every earlier migration, holds back application_storage, and classifies every earlier migration (none writes an old folder path late)", () => {
     const ids = new AppDataMigrationRegistry().listDefinitions().map((definition) => definition.id);
-    expect(ids.at(-1)).toBe(APPLICATION_SHORT_FOLDERS_MIGRATION_ID);
-    expect(Object.keys(APPLICATION_SHORT_FOLDERS_PREDECESSORS).sort()).toEqual(ids.slice(0, -1).sort());
+    const at = ids.indexOf(APPLICATION_SHORT_FOLDERS_MIGRATION_ID);
+    // Only autobyteus-737's follow it: the Tailscale extension's id and the peers' provider (no application folder).
+    expect(ids.slice(at + 1)).toEqual(["20261206_extension_private_network_tailscale_id", "20261206_peer_private_network_provider"]);
+    expect(Object.keys(APPLICATION_SHORT_FOLDERS_PREDECESSORS).sort()).toEqual(ids.slice(0, at).sort());
     const definition = new AppDataMigrationRegistry().getDefinition(APPLICATION_SHORT_FOLDERS_MIGRATION_ID)!;
     expect(definition).toMatchObject({ requiredOnStartup: true, executionPolicy: "STARTUP_ONLY", holdsBackCapabilities: ["application_storage"] });
     expect(definition.prerequisiteMigrationIds ?? []).toEqual([]);

@@ -52,6 +52,8 @@ import { MemorySyncSourceIdNamesMigration } from "./migrations/memory-sync-sourc
 import { PeersToNodeKeysMigration } from "./migrations/peers-to-node-keys/peers-to-node-keys-migration.js";
 import { MessageSenderMarksMigration } from "./migrations/message-sender-marks/message-sender-marks-app-data-migration.js";
 import { ApplicationShortFoldersMigration } from "./migrations/application-short-folders/application-short-folders-migration.js";
+import { ExtensionPrivateNetworkTailscaleIdMigration } from "./migrations/extension-private-network-tailscale-id/extension-private-network-tailscale-id-migration.js";
+import { PeerPrivateNetworkProviderMigration } from "./migrations/peer-private-network-provider/peer-private-network-provider-migration.js";
 
 /**
  * Definition names as the application resolves them. The definition providers are loaded only when a migration needs a
@@ -202,6 +204,14 @@ const registeredMigrations = (): AppDataMigrationDefinition[] => {
     // stored reference into it follows; holds back `application_storage`. Appended last; every earlier migration is
     // classified in its predecessors file (none writes an old folder path after it, so it has no follow-up).
     new ApplicationShortFoldersMigration(appDataDir, memoryDir),
+    // autobyteus-737 (REQ-011, REQ-012; DEC-737-09): the Tailscale extension's id becomes private-network-tailscale
+    // (its folder, package id and state.json entry), and each peer paired over the private network names that provider.
+    // No other migration writes the extension's folder or state.json (remove_external_messaging_data removes only the
+    // retired extensions/messaging-gateway/); the only other writer of peers.json, 20261201_peers_to_node_keys, writes
+    // rows without a machine, which need no provider (checked by their tests over every migration's source).
+    // Appended after every released and pending migration.
+    new ExtensionPrivateNetworkTailscaleIdMigration(appDataDir),
+    new PeerPrivateNetworkProviderMigration(appDataDir),
   ];
 };
 

@@ -5,7 +5,7 @@ import PrivateNetworkBlockedNotice from '../PrivateNetworkBlockedNotice.vue'
 import { usePrivateNetworkNodesStore } from '~/stores/privateNetworkNodesStore'
 import { useNodeListStore } from '~/stores/nodeListStore'
 
-/** autobyteus-661 REQ-017 (VIS-P1-09, worded as a guess): AutoByteus's notice above Private Network's page. */
+/** autobyteus-661 REQ-017 (VIS-P1-09, worded as a guess): AutoByteus's notice above the network extension's page. */
 describe('PrivateNetworkBlockedNotice', () => {
   beforeEach(() => setActivePinia(createPinia()))
   const joined = (possiblyBlocked: { nodeId: string; name: string }[]) => ({

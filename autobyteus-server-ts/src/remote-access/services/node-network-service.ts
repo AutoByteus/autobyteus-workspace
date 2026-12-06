@@ -12,6 +12,7 @@ import {
   RemoteAccessError,
   THIS_COMPUTER_NETWORK_ID,
   type NodeNetwork,
+  type TailscaleServeStatus,
 } from "../domain/models.js";
 import {
   getAllowedLocalNetworkStore,
@@ -27,6 +28,7 @@ import {
   type InterfaceAddress,
 } from "./network-interface-classifier.js";
 import { isPhoneUnreachableLocalOnlyHost } from "./pairing-url-policy.js";
+import { readTailscaleServeStatus } from "./tailscale-serve-status.js";
 import { normalizeNodeBaseUrl } from "./url-normalization.js";
 
 const NETWORK_ID_PATTERN = /^(?:gw_[0-9a-f]{16}|this-computer)$/;
@@ -39,6 +41,7 @@ export type NodeNetworkFactsSource = {
   reverseLookup(address: string): Promise<string | null>;
   defaultRoute(): Promise<DefaultRoute>;
   computerName(): Promise<string>;
+  tailscaleServeStatus(): Promise<TailscaleServeStatus>;
 };
 
 const reverseLookupWithShortTimeout = async (address: string): Promise<string | null> => {
@@ -58,6 +61,7 @@ const systemFactsSource: NodeNetworkFactsSource = {
   reverseLookup: reverseLookupWithShortTimeout,
   defaultRoute: () => readDefaultRoute(),
   computerName: () => readComputerName(),
+  tailscaleServeStatus: () => readTailscaleServeStatus(),
 };
 
 /** The configured base URL, unless it is one a phone can never reach (loopback, `localhost`, `host.docker.internal`). */
@@ -91,7 +95,8 @@ type ComputerInterfaces = Readonly<{
 /**
  * This computer's network facts as one node sees them, and the local networks the owner allowed phones on; also the
  * facts network admission matches client addresses against (NA-3).
- * It runs no Tailscale command and changes nothing on the network.
+ * It runs one Tailscale command, read-only (`serve status --json`, through its facts source), and changes nothing
+ * on the network.
  */
 export class NodeNetworkService implements NetworkAdmissionFactsSource {
   private readonly events = new EventEmitter();
@@ -139,6 +144,15 @@ export class NodeNetworkService implements NetworkAdmissionFactsSource {
       vpnAddresses: classified.vpnAddresses,
       localNetwork,
     };
+  }
+
+  /** PFU-004 (REQ-004…007): this computer's Tailscale Serve configuration, read-only. A container cannot see the
+   * host's Tailscale state, so it answers `unreadable` without running anything (D-4 treats that as a safe default). */
+  async getTailscaleServe(): Promise<TailscaleServeStatus> {
+    if (this.facts.runsInContainer()) {
+      return { status: "unreadable" };
+    }
+    return this.facts.tailscaleServeStatus();
   }
 
   async readAdmissionFacts(): Promise<NetworkAdmissionFacts> {

@@ -13,17 +13,17 @@ describe('registerExternalLinkIpc', () => {
 
   it('opens an https link for an extension page and logs only that it did', async () => {
     const { handlers, openExternal, log } = setup()
-    await expect(handlers.get(EXTENSION_PAGE_OPEN_URL_CHANNEL)!({}, { extensionId: 'private-network', url: 'https://login.tailscale.com/a/made-up' }))
+    await expect(handlers.get(EXTENSION_PAGE_OPEN_URL_CHANNEL)!({}, { extensionId: 'private-network-tailscale', url: 'https://login.tailscale.com/a/made-up' }))
       .resolves.toEqual({ opened: true })
     expect(openExternal).toHaveBeenCalledWith('https://login.tailscale.com/a/made-up')
-    expect(log).toHaveBeenCalledWith('Extensions: opened a link for private-network')
+    expect(log).toHaveBeenCalledWith('Extensions: opened a link for private-network-tailscale')
     expect(log.mock.calls.flat().join(' ')).not.toContain('tailscale.com')
   })
 
   it('refuses http, javascript, file and data links without opening or logging them', async () => {
     const { handlers, openExternal, log } = setup()
     for (const url of ['http://example.com', 'javascript:alert(1)', 'file:///etc/passwd', 'data:text/html,x', null]) {
-      await expect(handlers.get(EXTENSION_PAGE_OPEN_URL_CHANNEL)!({}, { extensionId: 'private-network', url })).resolves.toEqual({ opened: false })
+      await expect(handlers.get(EXTENSION_PAGE_OPEN_URL_CHANNEL)!({}, { extensionId: 'private-network-tailscale', url })).resolves.toEqual({ opened: false })
     }
     expect(openExternal).not.toHaveBeenCalled()
     expect(log.mock.calls.flat().join(' ')).not.toMatch(/example\.com|passwd|alert/)

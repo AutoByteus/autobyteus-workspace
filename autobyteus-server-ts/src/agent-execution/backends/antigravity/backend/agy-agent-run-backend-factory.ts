@@ -96,7 +96,7 @@ export class AgyAgentRunBackendFactory implements AgentRunBackendFactory {
       workspaceCollisionPolicy: workspaceCollisionPolicyForScope(this.skills.resolveSkillScope(definition)),
       mcpDescriptor: descriptor });
     assertAccepting();
-    return this.launch(config, runId, capsule, null, exposure, assertAccepting, ownProcess);
+    return this.launch(config, runId, capsule, null, assertAccepting, ownProcess);
   }
 
   private async restoreBackend(context: AgentRunContext<RuntimeAgentRunContext>, assertAccepting: () => void, ownProcess: (process: AgyStreamProcess) => void): Promise<AgyAgentRunBackend> {
@@ -120,11 +120,11 @@ export class AgyAgentRunBackendFactory implements AgentRunBackendFactory {
     const capsule = await restoreAgyRunCapsule({ runId: context.runId, memoryDir,
       selectedWorkspacePath: currentWorkspace, mcpDescriptor: descriptor });
     assertAccepting();
-    return this.launch(config, context.runId, capsule, conversationId, exposure, assertAccepting, ownProcess);
+    return this.launch(config, context.runId, capsule, conversationId, assertAccepting, ownProcess);
   }
 
   private async launch(config: AgentRunConfig, runId: string, capsule: AgyRunCapsule, expectedId: string | null,
-    exposure: RuntimeAgentToolExposure, assertAccepting: () => void, ownProcess: (process: AgyStreamProcess) => void): Promise<AgyAgentRunBackend> {
+    assertAccepting: () => void, ownProcess: (process: AgyStreamProcess) => void): Promise<AgyAgentRunBackend> {
     const compactionDetection = await this.resolveCompactionDetection(runId);
     const process = new AgyStreamProcess();
     ownProcess(process);
@@ -156,7 +156,7 @@ export class AgyAgentRunBackendFactory implements AgentRunBackendFactory {
       assertAccepting();
       return new AgyAgentRunBackend(new AgentRunContext({ runId, config,
         runtimeContext: new AgyAgentRunContext(init.conversation_id) }), process, { compactionDetection },
-        { runSessions: this.mcpSessions, exposure }, { capsule, skillService: this.skills });
+        { runSessions: this.mcpSessions }, { capsule, skillService: this.skills });
   }
 
   /** Compaction checkpoints are mapped only on the AGY version proven to stream them. */

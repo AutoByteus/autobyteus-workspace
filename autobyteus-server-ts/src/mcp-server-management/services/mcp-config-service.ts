@@ -23,6 +23,7 @@ import type { McpReferenceChange } from "../providers/file-provider.js";
 import { McpServerPersistenceProvider } from "../providers/persistence-provider.js";
 import { McpSecretSuggestionRule } from "./mcp-secret-suggestion-rule.js";
 import { McpServerSecretFields } from "./mcp-server-secret-fields.js";
+import { ConfiguredMcpToolChangeSignal } from "./configured-mcp-tool-change-signal.js";
 
 const logger = {
   info: (...args: unknown[]) => console.info(...args),
@@ -122,6 +123,11 @@ export class McpConfigService {
   private toolRegistrar: McpToolRegistrar;
   /** The tail of the service write lock: MCP config writes run one at a time. */
   private writeQueue: Promise<void> = Promise.resolve();
+  /**
+   * Whether the configured MCP tools in the registry are settled, and a signal after each change of them
+   * (autobyteus-741). This service is its only writer: every operation below that changes them drives it.
+   */
+  readonly toolChanges = new ConfiguredMcpToolChangeSignal();
 
   constructor(private readonly secretFields: McpServerSecretFields = new McpServerSecretFields()) {
     const persistenceProvider = new McpServerPersistenceProvider();
@@ -146,23 +152,34 @@ export class McpConfigService {
     return configs.map((config) => ({ config, states: states.get(config.server_id) ?? new Map() }));
   }
 
+  /**
+   * Declares that this process runs the startup load (`loadAllAndRegister`) later: the configured MCP tools are not
+   * settled until it ends. Called by the Studio start path, which schedules the load after runs come back.
+   */
+  declareStartupLoad(): void {
+    this.toolChanges.declareStartupLoad();
+  }
+
+  /** The startup load. It ends the declared startup load however it ends, so a failed read still settles. */
   async loadAllAndRegister(): Promise<void> {
-    logger.info("Loading and registering all MCP server configurations from file...");
-    try {
-      const allDbConfigs = await this.provider.getAll();
-      logger.info(`Found ${allDbConfigs.length} total MCP server configs.`);
+    await this.toolChanges.runReplacement(async () => {
+      logger.info("Loading and registering all MCP server configurations from file...");
+      try {
+        const allDbConfigs = await this.provider.getAll();
+        logger.info(`Found ${allDbConfigs.length} total MCP server configs.`);
 
-      this.coreConfigService.clearConfigs();
-      for (const config of allDbConfigs) {
-        this.coreConfigService.addConfig(config);
+        this.coreConfigService.clearConfigs();
+        for (const config of allDbConfigs) {
+          this.coreConfigService.addConfig(config);
+        }
+        logger.info("Synchronized cached configurations with the core MCP config service.");
+
+        await this.toolRegistrar.reloadAllMcpTools();
+        logger.info("Finished loading and registering all MCP server configurations.");
+      } catch (error) {
+        logger.error(`An error occurred during MCP configuration loading: ${String(error)}`);
       }
-      logger.info("Synchronized cached configurations with the core MCP config service.");
-
-      await this.toolRegistrar.reloadAllMcpTools();
-      logger.info("Finished loading and registering all MCP server configurations.");
-    } catch (error) {
-      logger.error(`An error occurred during MCP configuration loading: ${String(error)}`);
-    }
+    }, { completesStartupLoad: true });
   }
 
   async getAllMcpServers(): Promise<BaseMcpConfig[]> {
@@ -189,7 +206,8 @@ export class McpConfigService {
   async configureMcpServer(draft: McpServerDraft): Promise<McpServerView> {
     logger.info(`Configuring MCP server with ID: ${draft.serverId}`);
 
-    const savedConfig = await this.withWriteLock(async () => {
+    let unregistered = false;
+    const save = this.withWriteLock(async () => {
       const existingConfig = await this.provider.getByServerId(draft.serverId);
       const stored = await this.secretFields.store(draft, existingConfig);
       let saved: BaseMcpConfig;
@@ -206,10 +224,18 @@ export class McpConfigService {
       this.coreConfigService.addConfig(saved);
       if (!saved.enabled && this.toolRegistrar.isServerRegistered(saved.server_id)) {
         this.toolRegistrar.unregisterToolsFromServer(saved.server_id);
+        unregistered = true;
         logger.info(`Unregistered tools for disabled server: ${saved.server_id}`);
       }
       return saved;
     });
+    let savedConfig: BaseMcpConfig;
+    try {
+      savedConfig = await save;
+    } finally {
+      // After the write lock: running agents lose the disabled server's tools (autobyteus-741 REQ-005).
+      if (unregistered) this.toolChanges.notifyChanged();
+    }
 
     const [view] = await this.viewsOf([savedConfig]);
     return view as McpServerView;
@@ -226,11 +252,13 @@ export class McpConfigService {
       logger.warn(`Server ${serverId} is disabled. Skipping tool discovery.`);
       if (this.toolRegistrar.isServerRegistered(serverId)) {
         this.toolRegistrar.unregisterToolsFromServer(serverId);
+        this.toolChanges.notifyChanged();
       }
       return [];
     }
 
-    const discovered = await this.toolRegistrar.registerServer(config);
+    // Unregister, then rediscover: the server's tools are missing until it ends.
+    const discovered = await this.toolChanges.runReplacement(() => this.toolRegistrar.registerServer(config));
     logger.info(`Successfully discovered and registered ${discovered.length} tools for server ID: ${serverId}`);
     return discovered;
   }
@@ -250,11 +278,13 @@ export class McpConfigService {
   async deleteMcpServer(serverId: string): Promise<boolean> {
     logger.info(`Deleting MCP server with ID: ${serverId}`);
 
-    return this.withWriteLock(async () => {
+    let unregistered = false;
+    const deletion = this.withWriteLock(async () => {
       const existingConfig = await this.provider.getByServerId(serverId);
 
       if (this.toolRegistrar.isServerRegistered(serverId)) {
         this.toolRegistrar.unregisterToolsFromServer(serverId);
+        unregistered = true;
         logger.info(`Unregistered tools for server ID: ${serverId} before deletion.`);
       }
 
@@ -271,6 +301,12 @@ export class McpConfigService {
 
       return success;
     });
+    try {
+      return await deletion;
+    } finally {
+      // After the write lock: running agents lose the deleted server's tools (autobyteus-741 REQ-005).
+      if (unregistered) this.toolChanges.notifyChanged();
+    }
   }
 
   /** Plain values offered for the move: always-secret fields and values the suggestion rule matches. */
@@ -309,15 +345,18 @@ export class McpConfigService {
     });
 
     const serversFailingAfterMove: Array<{ serverId: string; reason: string }> = [];
-    for (const config of outcome.configs) {
-      this.coreConfigService.addConfig(config);
-      if (!config.enabled) continue;
-      try {
-        await this.toolRegistrar.registerServer(config);
-      } catch (error) {
-        serversFailingAfterMove.push({ serverId: config.server_id, reason: errorMessage(error) });
+    const reregister = async () => {
+      for (const config of outcome.configs) {
+        this.coreConfigService.addConfig(config);
+        if (!config.enabled) continue;
+        try {
+          await this.toolRegistrar.registerServer(config);
+        } catch (error) {
+          serversFailingAfterMove.push({ serverId: config.server_id, reason: errorMessage(error) });
+        }
       }
-    }
+    };
+    if (outcome.configs.length > 0) await this.toolChanges.runReplacement(reregister);
 
     if (outcome.backupPath) {
       logger.info(`Moved ${outcome.changes.length} MCP value(s) to the vault; backup of the plain file: ${outcome.backupPath}`);

@@ -1,0 +1,42 @@
+Case: CMR-BASE (the new suite against the base build: must be red)
+Command: env -i PATH HOME=<temp> TMPDIR RUN_AGY_FAILURE_E2E=1 ANTIGRAVITY_CLI_COMMAND=<abs agy-failure-cli.mjs> pnpm -C autobyteus-server-ts exec vitest run tests/e2e/restart-resume/configured-mcp-tools-after-restart.e2e.test.ts --no-watch (in a detached worktree of the base)
+Commit: base 262545ca43 + the test file of be3af4b688
+Environment: macOS Darwin 25.5.0, Node v22.23.1, built server dist/app.js of the base worktree
+Date: 2026-12-06 14:10
+---
+[31m     [31m×[31m CMR-01: a restored run gets its configured MCP tool after the background load, with no false removal; a new run hears it came[39m[33m 10278[2mms[22m[39m
+[31m     [31m×[31m CMR-02: a server that fails at the restart: held while not settled, then a confirmed removal[39m[33m 9576[2mms[22m[39m
+[31m     [31m×[31m CMR-03: re-discovery gives the tool back with "Now available"; a re-discovery with no change says nothing[39m[33m 9045[2mms[22m[39m
+[31m     [31m×[31m CMR-04: disable, enable and delete reach the running agent with true notices[39m[33m 13172[2mms[22m[39m
+[31m     [31m×[31m CMR-05: a definition save during a held re-discovery: the removal waits until settled[39m[33m 4656[2mms[22m[39m
+[31m⎯⎯⎯⎯⎯⎯⎯[39m[1m[41m Failed Tests 5 [49m[22m[31m⎯⎯⎯⎯⎯⎯⎯[39m
+[41m[1m FAIL [22m[49m tests/e2e/restart-resume/configured-mcp-tools-after-restart.e2e.test.ts[2m > [22mconfigured MCP tools across a restart and later changes (scripted AGY)[2m > [22mCMR-01: a restored run gets its configured MCP tool after the background load, with no false removal; a new run hears it came
+[31m[1mAssertionError[22m: CMR-01: no tool notice for R1 while the configured tools are not settled (AC-003): expected [ Array(1) ] to deeply equal [][39m
+[41m[1m FAIL [22m[49m tests/e2e/restart-resume/configured-mcp-tools-after-restart.e2e.test.ts[2m > [22mconfigured MCP tools across a restart and later changes (scripted AGY)[2m > [22mCMR-02: a server that fails at the restart: held while not settled, then a confirmed removal
+[31m[1mAssertionError[22m: CMR-02: the record keeps the tool while not settled: expected [ 'delegate_task', …(3) ] to deeply equal ArrayContaining{…}[39m
+[41m[1m FAIL [22m[49m tests/e2e/restart-resume/configured-mcp-tools-after-restart.e2e.test.ts[2m > [22mconfigured MCP tools across a restart and later changes (scripted AGY)[2m > [22mCMR-03: re-discovery gives the tool back with "Now available"; a re-discovery with no change says nothing
+[31m[1mAssertionError[22m: CMR-03 R1 calls after an unchanged re-discovery: errors: expected [ { code: 'AGY_TURN_ERROR', …(5) } ] to deeply equal [][39m
+[41m[1m FAIL [22m[49m tests/e2e/restart-resume/configured-mcp-tools-after-restart.e2e.test.ts[2m > [22mconfigured MCP tools across a restart and later changes (scripted AGY)[2m > [22mCMR-04: disable, enable and delete reach the running agent with true notices
+[31m[1mAssertionError[22m: CMR-04: disabled: told (AC-006): expected '' to contain 'No longer available: cmr_echo.'[39m
+[41m[1m FAIL [22m[49m tests/e2e/restart-resume/configured-mcp-tools-after-restart.e2e.test.ts[2m > [22mconfigured MCP tools across a restart and later changes (scripted AGY)[2m > [22mCMR-05: a definition save during a held re-discovery: the removal waits until settled
+[31m[1mAssertionError[22m: CMR-05: the tool came back: expected '' to contain 'Now available: cmr_echo.'[39m
+[2m      Tests [22m [1m[31m5 failed[39m[22m[2m | [22m[33m2 skipped[39m[90m (7)[39m
+exit 1
+
+--- CMR-01 diff on the base (lines 105-120 of the full run log):
+[31m⎯⎯⎯⎯⎯⎯⎯[39m[1m[41m Failed Tests 5 [49m[22m[31m⎯⎯⎯⎯⎯⎯⎯[39m
+
+[41m[1m FAIL [22m[49m tests/e2e/restart-resume/configured-mcp-tools-after-restart.e2e.test.ts[2m > [22mconfigured MCP tools across a restart and later changes (scripted AGY)[2m > [22mCMR-01: a restored run gets its configured MCP tool after the background load, with no false removal; a new run hears it came
+[31m[1mAssertionError[22m: CMR-01: no tool notice for R1 while the configured tools are not settled (AC-003): expected [ Array(1) ] to deeply equal [][39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- [][39m
+[31m+ [[39m
+[31m+   "[Platform notice — tools updated][39m
+[31m+[39m
+[31m+ Your tools changed. No longer available: cmr_echo.",[39m
+[31m+ ][39m
+
+[36m [2m❯[22m Object.restartJourney tests/e2e/restart-resume/configured-mcp-tools-after-restart.e2e.test.ts:[2m260:118[22m[39m

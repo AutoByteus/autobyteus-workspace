@@ -21,14 +21,15 @@ import { testNodeKey, testSigner } from "../../helpers/peer-node-keys.js";
 const SELF = "srv_self_node_000000000000000000000000";
 const SELF_MACHINE = "machine-self";
 const PRIVATE_ADDRESS = "http://100.88.80.80:8000";
+const TS = "private-network-tailscale";
 const PEER: PeerNode = { nodeId: "srv_peer_node_000000000000000000000000", name: "linux-box", address: PRIVATE_ADDRESS, machine: "machine-peer",
-  account: "ryan@example.com", relation: "own", sandbox: false, addedAt: "2026-11-27T09:00:00.000Z", paired: true };
+  account: "ryan@example.com", provider: TS, relation: "own", sandbox: false, addedAt: "2026-11-27T09:00:00.000Z", paired: true };
 const SELF_KEY = testNodeKey();
 /** The peer's verifier: it holds this node's key and machine, and sees the caller the network proved. */
 const VERIFIER = new NodeKeyPeerVerifier({ ownNodeId: async () => PEER.nodeId,
-  peerKey: async (nodeId) => (nodeId === SELF ? { publicKey: SELF_KEY.publicKeyText, machine: SELF_MACHINE } : null) });
+  peerKey: async (nodeId) => (nodeId === SELF ? { publicKey: SELF_KEY.publicKeyText, provider: TS, machine: SELF_MACHINE } : null) });
 const verified = (method: string, pathWithQuery: string, headers: http.IncomingHttpHeaders) => VERIFIER.verify({
-  method, pathWithQuery, headers: headers as Record<string, string>, privateNetworkCaller: { machine: SELF_MACHINE, account: "ryan@example.com" } });
+  method, pathWithQuery, headers: headers as Record<string, string>, privateNetworkCaller: { provider: TS, machine: SELF_MACHINE, account: "ryan@example.com" } });
 
 const cleanups: Array<() => Promise<void> | void> = [];
 afterEach(async () => { for (const cleanup of cleanups.splice(0).reverse()) await cleanup(); });
@@ -63,8 +64,12 @@ const relayTo = async (peerPort: number, credential?: string): Promise<FakeNetwo
   return relay;
 };
 
-const connectorWith = (networkRelay?: () => Promise<{ port: number; credential: string }>) => {
-  const connector = new PeerConnector(networkRelay ? { networkRelay } : {});
+/** The installed providers' names (`PrivateNetworkRole.providerName`): the id for one this node does not know. */
+const PROVIDER_NAMES: Record<string, string> = { [TS]: "Tailscale", "private-network-wireguard": "WireGuard" };
+const connectorWith = (networkRelay?: () => Promise<{ port: number; credential: string }>, on: { id: string | null } = { id: TS }) => {
+  const connector = new PeerConnector(networkRelay ? {
+    networkRelay, networkProvider: { providerId: async () => on.id, providerName: async (id) => PROVIDER_NAMES[id] ?? id },
+  } : {});
   cleanups.push(() => connector.close());
   return connector;
 };
@@ -120,19 +125,35 @@ describe("PeerConnector", () => {
     expect(relay.refusedCredentials()).toBe(1);
     expect(peer.received).toEqual([]);
 
-    const direct = await connector.target({ address: "http://192.168.2.124:29695", machine: null }, "/rest/remote/availability?x=1");
+    const direct = await connector.target({ address: "http://192.168.2.124:29695", machine: null, provider: null }, "/rest/remote/availability?x=1");
     expect(direct).toMatchObject({ kind: "direct", pathWithQuery: "/rest/remote/availability?x=1" });
     expect((direct as { dispatcher: unknown }).dispatcher).not.toBe((stale as { dispatcher: unknown }).dispatcher);
   });
 
   it("without the relay a private-network peer is unavailable with the reason, never reached directly", async () => {
     await expect(connectorWith().target(PEER, "/rest/remote/availability")).resolves.toEqual({
-      kind: "unavailable", detail: "it is on the private network, and this node's Private Network is not on" });
-    const notSetUp = Object.assign(new Error("Private Network is not set up on this node."), { code: "PRIVATE_NETWORK_NOT_SET_UP" });
+      kind: "unavailable", detail: "it is on the private network, and this node's private network is not on" });
+    const notSetUp = Object.assign(new Error("No private network is set up on this node."), { code: "PRIVATE_NETWORK_NOT_SET_UP" });
     await expect(connectorWith(async () => { throw notSetUp; }).target(PEER, "/rest/remote/availability")).resolves.toEqual({
-      kind: "unavailable", detail: "it is on the private network, and this node's Private Network is not on" });
+      kind: "unavailable", detail: "it is on the private network, and this node's private network is not on" });
     await expect(connectorWith(async () => { throw new Error("the program is not running"); }).target(PEER, "/rest/remote/availability")).resolves.toEqual({
       kind: "unavailable", detail: "this node's network relay is not available (the program is not running)" });
+  });
+
+  it("AC-017: a peer paired over Tailscale while Tailscale is not on is unavailable, the reason naming its provider; the relay is never asked", async () => {
+    let asked = 0;
+    const relay = async () => { asked += 1; return { port: 1, credential: "c" }; };
+    const on: { id: string | null } = { id: "private-network-wireguard" };
+    await expect(connectorWith(relay, on).target(PEER, "/rest/remote/availability")).resolves.toEqual({ kind: "unavailable", detail: "Tailscale is not on" });
+    on.id = null;
+    await expect(connectorWith(relay, on).target(PEER, "/rest/remote/availability")).resolves.toEqual({ kind: "unavailable", detail: "Tailscale is not on" });
+    // A provider this node does not know (removed) is named by its id.
+    await expect(connectorWith(relay, on).target({ ...PEER, provider: "private-network-other" }, "/x")).resolves.toEqual({
+      kind: "unavailable", detail: "private-network-other is not on" });
+    expect(asked).toBe(0);
+    on.id = TS;
+    await expect(connectorWith(relay, on).target(PEER, "/rest/remote/availability")).resolves.toMatchObject({ kind: "relayed" });
+    expect(asked).toBe(1);
   });
 });
 
@@ -153,7 +174,7 @@ describe("direct peers' dispatcher", () => {
 
   /** A direct target (a peer paired by plain address); anything else fails the case. */
   const directTarget = async (connector: PeerConnector, address: string, routePath: string, options: Readonly<{ webSocket?: boolean }> = {}) => {
-    const target = await connector.target({ address, machine: null }, routePath, options);
+    const target = await connector.target({ address, machine: null, provider: null }, routePath, options);
     if (target.kind !== "direct") throw new Error(`expected a direct target, got ${target.kind}`);
     return target;
   };

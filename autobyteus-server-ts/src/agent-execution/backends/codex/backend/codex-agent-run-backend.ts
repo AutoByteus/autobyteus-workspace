@@ -11,10 +11,7 @@ import type {
 } from "../../agent-run-backend.js";
 import type { AgentDefinition } from "../../../../agent-definition/domain/models.js";
 import type { AgentToolMcpRunSessionExposure } from "../../../../agent-tools/mcp/agent-tool-mcp-session-authority.js";
-import {
-  isSameRuntimeAgentToolExposure,
-  resolveRuntimeAgentToolExposure,
-} from "../../../shared/runtime-agent-tool-exposure.js";
+import { resolveRuntimeAgentToolExposure } from "../../../shared/runtime-agent-tool-exposure.js";
 import {
   isSameToolNameSet,
   runtimeSessionReopenFailedResult,
@@ -251,19 +248,13 @@ export class CodexAgentRunBackend implements AgentRunBackend {
   }
 
   /**
-   * The server enforces the new list at once; Codex itself takes it when its thread is reopened,
-   * at the next turn start (`reopenPending`). A change reverted before then needs no reopen.
+   * Resolves the definition against the tools available now (an unchanged definition too: a configured MCP tool
+   * may have come or gone). The server enforces the new list at once; Codex itself takes it when its thread is
+   * reopened, at the next turn start (`reopenPending`). A change reverted before then needs no reopen.
    */
   async applyDefinitionTools(definition: AgentDefinition): Promise<AgentRunToolListApplyResult> {
-    const runtimeContext = this.runContext.runtimeContext;
     const exposure = resolveRuntimeAgentToolExposure(definition, this.runContext.config.memberExecutionContext);
-    if (isSameRuntimeAgentToolExposure(runtimeContext.runtimeToolExposure, exposure)) {
-      return this.reopenPending
-        ? { kind: "on_next_turn", toolNames: [...this.agentToolSessions.describeForRun(this.runId).enabledTools] }
-        : { kind: "unchanged", toolNames: [...this.openedToolNames] };
-    }
     const descriptor = this.agentToolSessions.replaceForRun({ runId: this.runId, runtimeExposure: exposure });
-    runtimeContext.runtimeToolExposure = exposure;
     this.reopenPending = !isSameToolNameSet(descriptor.enabledTools, this.openedToolNames);
     return this.reopenPending
       ? { kind: "on_next_turn", toolNames: [...descriptor.enabledTools] }

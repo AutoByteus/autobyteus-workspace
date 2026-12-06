@@ -43,7 +43,7 @@ const harness = (overrides: Partial<ConstructorParameters<typeof SandboxManager>
   const pairing = {
     connect: vi.fn(async (_id: string, baseUrl: string) => ({ baseUrl, graphql: vi.fn() })),
     pair: vi.fn(async (_session: unknown, sandboxId: string) => {
-      peers.push({ nodeId: `srv_${sandboxId}`, name: sandboxId, address: "http://127.0.0.1:1", addedAt: "t", paired: true, machine: null, account: null, relation: "own" as const, sandbox: true });
+      peers.push({ nodeId: `srv_${sandboxId}`, name: sandboxId, address: "http://127.0.0.1:1", addedAt: "t", paired: true, machine: null, account: null, provider: null, relation: "own" as const, sandbox: true });
       return `srv_${sandboxId}`;
     }),
     importPackages: vi.fn(async () => ({ agents: [{ name: "Writer", kind: "agent" as const, address: "/Writer" }], teams: [] })),
@@ -221,8 +221,8 @@ describe("using and removing a sandbox", () => {
     const h = harness();
     const created = await h.manager.create(CALLER, input());
     h.manager.close();
-    const orphan: PeerNode = { nodeId: "srv_orphan", name: "sbx_orphan", address: "http://x", addedAt: "t", paired: true, machine: null, account: null, relation: "own" as const, sandbox: true };
-    const normal: PeerNode = { nodeId: "srv_desktop", name: "desktop", address: "http://y", addedAt: "t", paired: true, machine: null, account: null, relation: "own" as const, sandbox: false };
+    const orphan: PeerNode = { nodeId: "srv_orphan", name: "sbx_orphan", address: "http://x", addedAt: "t", paired: true, machine: null, account: null, provider: null, relation: "own" as const, sandbox: true };
+    const normal: PeerNode = { nodeId: "srv_desktop", name: "desktop", address: "http://y", addedAt: "t", paired: true, machine: null, account: null, provider: null, relation: "own" as const, sandbox: false };
     h.setPeers([...h.peers(), orphan, normal]);
     h.docker.listHostSandboxes.mockResolvedValueOnce(["sbx_leftover"]);
     const restarted = harness({ docker: h.docker as never, records: h.records, peers: { list: async () => h.peers(),

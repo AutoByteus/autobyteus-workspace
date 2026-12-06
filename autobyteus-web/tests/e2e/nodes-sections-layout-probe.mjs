@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // autobyteus-661 F-PC-01: Manage Nodes' private- and local-network parts follow their card's width, not the window's.
 // A fixture page (`fixtures/nodes-sections-layout.page.vue`, invented data, server calls stubbed) renders This node (not
-// set up, not on the network yet, joined), the access-code panel, Asking to pair (by address and over the network), the
+// set up, a provider turned off, not on the network yet, joined), the access-code panel, Asking to pair (by address and over the network), the
 // Controlled and Paired nodes cards (Pair by address, two outgoing requests), and both Found lists, in the app's layout.
 // At an 800 px window (Default and Extra large, en and zh-CN) every part is stacked: no text of 40+ characters uses less
 // than 40% of its card's width (API/E2E round 16's rule), nothing scrolls sideways; at 1440 px (Default, en) the same
@@ -29,7 +29,7 @@ const executablePath = arg('browser-executable', process.env.PLAYWRIGHT_CHROME_E
   || ['/Applications/Google Chrome.app/Contents/MacOS/Google Chrome', '/usr/bin/google-chrome', '/usr/bin/chromium'].find(existsSync);
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 const freePort = () => new Promise((resolve) => { const s = net.createServer(); s.listen(0, '127.0.0.1', () => { const { port } = s.address(); s.close(() => resolve(port)); }); });
-const MODES = ['setup', 'notReady', 'joined'];
+const MODES = ['setup', 'off', 'notReady', 'joined'];
 /** The parts that switch between stacked and side by side, by their scoped class. */
 const SPLITS = ['pn-split', 'lnf-split', 'pba-split', 'ncp-split', 'nl-split'];
 

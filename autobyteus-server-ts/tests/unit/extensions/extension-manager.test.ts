@@ -357,4 +357,20 @@ describe("ExtensionManager (extension-contract.md §6, §7; design DS-001…DS-0
     await expect(manager.setEnabled("network-b", true)).resolves.toMatchObject({ enabled: true });
     await expect(manager.enabledProvider("private-network")).resolves.toBe("network-b");
   });
+
+  it("autobyteus-737: each item names the role it provides, from the catalog entry before install and the package after", async () => {
+    publisher.publishCatalog([
+      await publisher.publishPackage(describeTestExtension()),
+      await publisher.publishPackage(describeTestExtension({ id: "network-a", name: "Network A", provides: "private-network" })),
+    ]);
+    manager = newManager();
+    const offered = (await manager.list({ refreshCatalog: true })).extensions;
+    expect(offered.map(({ id, state, provides }) => ({ id, state, provides }))).toEqual([
+      { id: "hello", state: "notInstalled", provides: null },
+      { id: "network-a", state: "notInstalled", provides: "private-network" },
+    ]);
+    await installed("network-a");
+    expect(await itemOf("network-a")).toMatchObject({ state: "installed", provides: "private-network", name: "Network A" });
+    expect(await itemOf("hello")).toMatchObject({ provides: null });
+  });
 });

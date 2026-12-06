@@ -12,8 +12,8 @@ import { thisPlatform } from "../../../src/extensions/domain/extension-descripti
 
 /**
  * A private test network of two real built servers (autobyteus-661; used by the server's
- * `private-network-two-server.e2e.test.ts` and the web's one-click pairing test). Each node plays the AutoByteus Network
- * program with what the node itself would run: a stand-in **extension** that `provides: "private-network"` (installed
+ * `private-network-two-server.e2e.test.ts` and the web's one-click pairing test). Each node plays a network
+ * provider's program with what the node itself would run: a stand-in **extension** that `provides: "private-network"` (installed
  * through the node's real Extension Manager from a catalog signed and served here), whose `status`, `machines` and
  * `relay` actions answer from a file written here, and a stand-in **network relay** (`fake-network-relay.ts`) that opens
  * each tunnel into the other node's real caller socket and first writes the caller line that node's program would write
@@ -63,7 +63,7 @@ export default {
   },
 };`;
 const describeStandin = (id: string) => ({ id, name: id === "pn-standin" ? "Network Stand-in" : "Second Network Stand-in",
-  description: "API/E2E stand-in for the AutoByteus Network program (autobyteus-661).", version: "1.0.0", contractVersion: 1,
+  description: "API/E2E stand-in for a network provider's program (autobyteus-661).", version: "1.0.0", contractVersion: 1,
   offeredOn: "every-node", platforms: [thisPlatform()], provides: "private-network" });
 
 /** The catalog: both stand-ins, signed with a throwaway key, on loopback. */

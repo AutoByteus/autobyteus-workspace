@@ -265,6 +265,7 @@ export class ExtensionManager {
       description: shown?.description ?? "",
       translations: shown?.translations ?? null,
       platforms: shown?.platforms ?? [],
+      provides: shown?.provides ?? null,
       catalogVersion: entry?.version ?? null,
       notAvailableReason: null,
       progress: null,

@@ -53,11 +53,11 @@ const machineOf = (value: unknown): PrivateNetworkMachine | null => {
 /**
  * The `private-network` role of this node (autobyteus-661, design `PrivateNetworkRole`): the extension that is on and
  * provides it, resolved at every call through the Extension Manager (the core never imports the extension), and its
- * role actions read strictly. Without such an extension every call says "Private Network is not set up" (an explicit
+ * role actions read strictly. Without such an extension every call says "No private network is set up" (an explicit
  * result, never a silent fallback).
  */
 export class PrivateNetworkRole {
-  constructor(private readonly dependencies: Readonly<{ extensions: Pick<ExtensionManager, "enabledProvider" | "callAction"> }>) {}
+  constructor(private readonly dependencies: Readonly<{ extensions: Pick<ExtensionManager, "enabledProvider" | "callAction" | "list"> }>) {}
 
   async status(): Promise<PrivateNetworkStatus> {
     const answer = await this.call("status");
@@ -101,7 +101,7 @@ export class PrivateNetworkRole {
     return Object.freeze({ state: status.state, message: status.message, machine: status.machine, machines });
   }
 
-  /** Where other machines reach this node: its private address while joined; `null` otherwise or without Private Network. */
+  /** Where other machines reach this node: its private address while joined; `null` otherwise or without a private network. */
   async ownAddress(): Promise<string | null> {
     const status = await this.status().catch((error: unknown) => {
       if (error instanceof PrivateNetworkUnavailableError && error.code === "PRIVATE_NETWORK_NOT_SET_UP") return null;
@@ -115,13 +115,24 @@ export class PrivateNetworkRole {
     return (await this.machines()).find((machine) => machine.id === id) ?? null;
   }
 
+  /** The network provider extension that is on and provides the role (e.g. `private-network-tailscale`); `null` when none is. */
+  providerId(): Promise<string | null> {
+    return this.dependencies.extensions.enabledProvider("private-network");
+  }
+
+  /** The name a network provider is shown by: its installed package's, else its catalog entry's, else its id. */
+  async providerName(id: string): Promise<string> {
+    const { extensions } = await this.dependencies.extensions.list({ refreshCatalog: false });
+    return extensions.find((item) => item.id === id)?.name ?? id;
+  }
+
   private async call(action: "status" | "machines" | "relay"): Promise<unknown> {
-    const id = await this.dependencies.extensions.enabledProvider("private-network");
-    if (!id) throw new PrivateNetworkUnavailableError("PRIVATE_NETWORK_NOT_SET_UP", "Private Network is not set up on this node.");
+    const id = await this.providerId();
+    if (!id) throw new PrivateNetworkUnavailableError("PRIVATE_NETWORK_NOT_SET_UP", "No private network is set up on this node.");
     return this.dependencies.extensions.callAction(id, action, { json: null, bytes: null });
   }
 
   private bad(action: string): PrivateNetworkUnavailableError {
-    return new PrivateNetworkUnavailableError("PRIVATE_NETWORK_BAD_ANSWER", `The Private Network extension answered ${action} in a form this node does not read.`);
+    return new PrivateNetworkUnavailableError("PRIVATE_NETWORK_BAD_ANSWER", `The network extension answered ${action} in a form this node does not read.`);
   }
 }

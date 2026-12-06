@@ -85,6 +85,7 @@ import { getActiveCollaborationRootDirectory } from "../agent-collaboration/exec
 import { composeAgentPackageDefinitionFeed, type AgentPackageDefinitionFeed } from "./agent-package-definition-feed-composition.js";
 import { closeStudioProcessResources, stopStudioFileWatchesForProcessExit, type StudioApiHandle } from "./studio-process-resources.js";
 import { createPlatformNoticeSources, type PlatformNoticeSources } from "./platform-notice-sources.js";
+import { getMcpConfigService } from "../mcp-server-management/services/mcp-config-service.js";
 import { getWorkJournalService } from "../agent-work-journal/services/work-journal-service.js";
 import {
   createEpisodicCatalog, releaseProcessEpisodicCatalog, setProcessEpisodicCatalog, type EpisodicCatalog,
@@ -296,7 +297,7 @@ export const buildStudioServer = async (input: {
     platformNotices = createPlatformNoticeSources({
       agentDefinitionService: hostDefinitionServices.agentDefinitionService,
       definitionChanges: hostDefinitionServices.agentDefinitionChanges,
-      integrationRunAccess: credentialProxyHost.runAccess,
+      configuredMcpTools: getMcpConfigService().toolChanges, integrationRunAccess: credentialProxyHost.runAccess,
     });
     // autobyteus-448: the pending restart reminders, for the notice slot now and the restart resumer below.
     const restartReminders = new RestartReminderService({ recordPath: restartReminderRecordPath(input.appConfig.getAppDataDir()) });

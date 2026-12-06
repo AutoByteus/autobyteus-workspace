@@ -1,0 +1,310 @@
+# IMP-02 — integration file against the fixed tree with the base ToolListUpdateService
+Command: git checkout HEAD -- src/tool-list-updates (base service), then env -i ... pnpm exec vitest run tests/integration/tool-list-updates/tool-list-update-service.integration.test.ts; the fixed src/tool-list-updates restored after
+Commit: working tree of 3098fc8587 before it was committed (all fixed source, src/tool-list-updates from base 262545ca43); the AC-006 McpConfigService cases did not exist yet
+Environment: macOS (Darwin 25.5.0)
+Date: 2026-12-06
+Check ID: IMP-02
+Expected: the six autobyteus-741 service cases fail (AC-003/AC-004, AC-004 alternate, AC-005, AR-001 a/b/c); BEH-004 passes (preservation); the two count cases fail because they now assert the re-resolution at tracking
+---
+! Corepack is about to download https://registry.npmjs.org/pnpm/-/pnpm-10.28.2.tgz
+
+ RUN  v4.1.12 /Users/normy/autobyteus_org/autobyteus-worktrees/tool-list-vanished-tools/autobyteus-server-ts
+
+Prisma schema loaded from prisma/schema.prisma
+Datasource "db": SQLite database "test.db" at "file:/Users/normy/autobyteus_org/autobyteus-worktrees/tool-list-vanished-tools/autobyteus-server-ts/tests/.tmp/server-data/db/test.db"
+
+Applying migration `20260203074245_init`
+Applying migration `20260208094000_add_external_channel_tables`
+Applying migration `20260209174500_add_channel_message_receipt_turn_id`
+Applying migration `20260209213000_remove_agent_conversation_tables`
+Applying migration `20260210101500_add_agent_avatar`
+Applying migration `20260210192000_add_agent_team_avatar`
+Applying migration `20260211214500_add_sync_columns_and_tombstones`
+Applying migration `20260212070000_remove_workflow_definition`
+Applying migration `20260309103000_add_channel_binding_launch_preset`
+Applying migration `20260310153000_add_channel_binding_team_definition_id`
+Applying migration `20260331102000_remove_channel_bindings_table`
+Applying migration `20260331130000_receipt_lifecycle_and_remove_channel_idempotency`
+Applying migration `20260517090000_add_app_data_migration_records`
+Applying migration `20260624090000_add_token_usage_ledger_events`
+Applying migration `20260625193000_token_usage_component_pricing_explainability`
+Applying migration `20260629120000_add_token_usage_display_fields`
+Applying migration `20260702093000_token_usage_execution_address`
+Applying migration `20260726090000_add_secret_vault`
+Applying migration `20260730090000_add_token_usage_provider_name`
+Applying migration `20260801090000_token_usage_member_display_name`
+Applying migration `20260814090000_team_run_execution_tree_v1`
+Applying migration `20260819090000_add_token_usage_run_records`
+Applying migration `20260820090000_redesign_app_data_migration_summary`
+Applying migration `20260822090000_add_token_usage_analytics`
+Applying migration `20260923130000_add_claude_sdk_usage_state`
+Applying migration `20260924120000_remove_external_channel_tables`
+Applying migration `20261009120000_token_meter_context_readings`
+
+Database reset successful
+
+The following migration(s) have been applied:
+
+migrations/
+  └─ 20260203074245_init/
+    └─ migration.sql
+  └─ 20260208094000_add_external_channel_tables/
+    └─ migration.sql
+  └─ 20260209174500_add_channel_message_receipt_turn_id/
+    └─ migration.sql
+  └─ 20260209213000_remove_agent_conversation_tables/
+    └─ migration.sql
+  └─ 20260210101500_add_agent_avatar/
+    └─ migration.sql
+  └─ 20260210192000_add_agent_team_avatar/
+    └─ migration.sql
+  └─ 20260211214500_add_sync_columns_and_tombstones/
+    └─ migration.sql
+  └─ 20260212070000_remove_workflow_definition/
+    └─ migration.sql
+  └─ 20260309103000_add_channel_binding_launch_preset/
+    └─ migration.sql
+  └─ 20260310153000_add_channel_binding_team_definition_id/
+    └─ migration.sql
+  └─ 20260331102000_remove_channel_bindings_table/
+    └─ migration.sql
+  └─ 20260331130000_receipt_lifecycle_and_remove_channel_idempotency/
+    └─ migration.sql
+  └─ 20260517090000_add_app_data_migration_records/
+    └─ migration.sql
+  └─ 20260624090000_add_token_usage_ledger_events/
+    └─ migration.sql
+  └─ 20260625193000_token_usage_component_pricing_explainability/
+    └─ migration.sql
+  └─ 20260629120000_add_token_usage_display_fields/
+    └─ migration.sql
+  └─ 20260702093000_token_usage_execution_address/
+    └─ migration.sql
+  └─ 20260726090000_add_secret_vault/
+    └─ migration.sql
+  └─ 20260730090000_add_token_usage_provider_name/
+    └─ migration.sql
+  └─ 20260801090000_token_usage_member_display_name/
+    └─ migration.sql
+  └─ 20260814090000_team_run_execution_tree_v1/
+    └─ migration.sql
+  └─ 20260819090000_add_token_usage_run_records/
+    └─ migration.sql
+  └─ 20260820090000_redesign_app_data_migration_summary/
+    └─ migration.sql
+  └─ 20260822090000_add_token_usage_analytics/
+    └─ migration.sql
+  └─ 20260923130000_add_claude_sdk_usage_state/
+    └─ migration.sql
+  └─ 20260924120000_remove_external_channel_tables/
+    └─ migration.sql
+  └─ 20261009120000_token_meter_context_readings/
+    └─ migration.sql
+
+stdout | tests/integration/tool-list-updates/tool-list-update-service.integration.test.ts
+AgentFactory (Singleton) initialized.
+
+(node:75787) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ❯ tests/integration/tool-list-updates/tool-list-update-service.integration.test.ts (20 tests | 8 failed) 2291ms
+     ✓ records a new run's tools, then gives an idle immediate run its notice with its next input 115ms
+     ✓ names added and removed tools in one short notice 25ms
+     ✓ gives no notice for a save without tool changes, or a change reverted before the next input (AC-005) 26ms
+     ✓ posts the notice at once to a busy immediate run, and keeps it pending when the post fails 44ms
+     ✓ waits for a turn start on a reopen runtime: an append carries nothing, the turn start carries the notice 24ms
+     ✓ tells a restored run what changed since it last ran, and records a restored run without a record silently (AC-006) 109ms
+     ✓ tells a run restored after the upgrade once that search_memory is now available (autobyteus-496 AC-003) 59ms
+     × re-reads each tracked run's own definition, skips a missing one, and coalesces a burst of changes 33ms
+     × stops applying once a run is released 25ms
+     ✓ keeps the skill notice unchanged behind the composite 82ms
+     ✓ carries one notice per input: tools first, the skill notice with the next input (DEC-006) 192ms
+     ✓ AC-010: a save that changes tools and skills: the tools notice with this input, the skill notice with the next 189ms
+     ✓ settles only the source that gave the notice, and keeps going past a failing source 1ms
+     × holds a restored run's removal while the startup load runs, and says nothing once the load registers the tool (AC-003, AC-004) 59ms
+     × announces and records the removal once the startup load ends without the tool (AC-004 alternate) 58ms
+     × gives a run created while the startup load runs its tool when the load ends, and tells it (AC-005) 1057ms
+     × holds the removal of a run that the settle pass has not reached yet (AR-001 a) 65ms
+     × re-resolves a run published after the settle pass started, so it has the tool and hears no removal (AR-001 b) 98ms
+     × delivers a removal that the settle pass confirms to a busy run at once, though its names did not change (AR-001 c) 2ms
+     ✓ announces a definition change's removal as before once the configured tools are settled (BEH-004) 25ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 8 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/integration/tool-list-updates/tool-list-update-service.integration.test.ts > ToolListUpdateService > re-reads each tracked run's own definition, skips a missing one, and coalesces a burst of changes
+AssertionError: expected [ +0, +0 ] to deeply equal [ 1, 1 ]
+
+- Expected
++ Received
+
+  [
+-   1,
+-   1,
++   0,
++   0,
+  ]
+
+ ❯ tests/integration/tool-list-updates/tool-list-update-service.integration.test.ts:369:56
+    367|     await settle();
+    368|     // Each run is re-resolved once when it is tracked (autobyteus-741…
+    369|     expect([runtimeA.applyCalls, runtimeB.applyCalls]).toEqual([1, 1]);
+       |                                                        ^
+    370|
+    371|     world.definitions.set("def-a", ["alpha", "beta"]);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/8]⎯
+
+ FAIL  tests/integration/tool-list-updates/tool-list-update-service.integration.test.ts > ToolListUpdateService > stops applying once a run is released
+AssertionError: expected +0 to be 1 // Object.is equality
+
+- Expected
++ Received
+
+- 1
++ 0
+
+ ❯ tests/integration/tool-list-updates/tool-list-update-service.integration.test.ts:389:32
+    387|     await settle();
+    388|     // Its one re-resolution when it was tracked (autobyteus-741 DS-00…
+    389|     expect(runtime.applyCalls).toBe(1);
+       |                                ^
+    390|     world.service.runReleased(agent.run);
+    391|     await world.save("def", ["alpha", "beta"]);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/8]⎯
+
+ FAIL  tests/integration/tool-list-updates/tool-list-update-service.integration.test.ts > ToolListUpdateService and configured MCP tool changes (autobyteus-741) > holds a restored run's removal while the startup load runs, and says nothing once the load registers the tool (AC-003, AC-004)
+AssertionError: expected '[Platform notice — tools updated]\n\n…' to be 'Back again.' // Object.is equality
+
+- Expected
++ Received
+
++ [Platform notice — tools updated]
++
++ Your tools changed. No longer available: droplet_ssh_health_check.
++
+  Back again.
+
+ ❯ tests/integration/tool-list-updates/tool-list-update-service.integration.test.ts:578:63
+    576|     const world = await createStartupWorld();
+    577|     const { agent, runtime, memoryDir } = await restoredRun(world, "ru…
+    578|     expect((await agent.send("Back again.")).message.content).toBe("Ba…
+       |                                                               ^
+    579|     await settle();
+    580|     expect((await readRecord(memoryDir)).toolNames).toEqual(["alpha", …
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/8]⎯
+
+ FAIL  tests/integration/tool-list-updates/tool-list-update-service.integration.test.ts > ToolListUpdateService and configured MCP tool changes (autobyteus-741) > announces and records the removal once the startup load ends without the tool (AC-004 alternate)
+AssertionError: expected '[Platform notice — tools updated]\n\n…' to be 'Back again.' // Object.is equality
+
+- Expected
++ Received
+
++ [Platform notice — tools updated]
++
++ Your tools changed. No longer available: droplet_ssh_health_check.
++
+  Back again.
+
+ ❯ tests/integration/tool-list-updates/tool-list-update-service.integration.test.ts:595:63
+    593|     const world = await createStartupWorld();
+    594|     const { agent, runtime, memoryDir } = await restoredRun(world, "ru…
+    595|     expect((await agent.send("Back again.")).message.content).toBe("Ba…
+       |                                                               ^
+    596|     await agent.endTurn();
+    597|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/8]⎯
+
+ FAIL  tests/integration/tool-list-updates/tool-list-update-service.integration.test.ts > ToolListUpdateService and configured MCP tool changes (autobyteus-741) > gives a run created while the startup load runs its tool when the load ends, and tells it (AC-005)
+AssertionError: expected 0 to be greater than 0
+ ❯ tests/integration/tool-list-updates/tool-list-update-service.integration.test.ts:560:55
+    558|   /** Waits until a pass has applied the definition to this runtime ag…
+    559|   const appliedAgain = async (runtime: ReturnType<typeof createRuntime…
+    560|     await vi.waitFor(() => expect(runtime.applyCalls).toBeGreaterThan(…
+       |                                                       ^
+    561|     await settle();
+    562|   };
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/8]⎯
+
+ FAIL  tests/integration/tool-list-updates/tool-list-update-service.integration.test.ts > ToolListUpdateService and configured MCP tool changes (autobyteus-741) > holds the removal of a run that the settle pass has not reached yet (AR-001 a)
+AssertionError: expected '[Platform notice — tools updated]\n\n…' to be 'Status?' // Object.is equality
+
+- Expected
++ Received
+
++ [Platform notice — tools updated]
++
++ Your tools changed. No longer available: droplet_ssh_health_check.
++
+  Status?
+
+ ❯ tests/integration/tool-list-updates/tool-list-update-service.integration.test.ts:638:59
+    636|     await world.finishStartupLoad("registered");
+    637|     await settle();
+    638|     expect((await agent.send("Status?")).message.content).toBe("Status…
+       |                                                           ^
+    639|     expect(world.reads.mock.calls.length).toBeGreaterThan(readsBefore);
+    640|     expect(runtime.has).toEqual(["alpha"]);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/8]⎯
+
+ FAIL  tests/integration/tool-list-updates/tool-list-update-service.integration.test.ts > ToolListUpdateService and configured MCP tool changes (autobyteus-741) > re-resolves a run published after the settle pass started, so it has the tool and hears no removal (AR-001 b)
+AssertionError: expected '[Platform notice — tools updated]\n\n…' to be 'Back.' // Object.is equality
+
+- Expected
++ Received
+
++ [Platform notice — tools updated]
++
++ Your tools changed. No longer available: droplet_ssh_health_check.
++
+  Back.
+
+ ❯ tests/integration/tool-list-updates/tool-list-update-service.integration.test.ts:666:57
+    664|     // Its tools were resolved in its preparation (Codex, ACP, AGY, na…
+    665|     const { agent, runtime } = await restoredRun(world, "run-late");
+    666|     expect((await agent.send("Back.")).message.content).toBe("Back.");
+       |                                                         ^
+    667|     expect(runtime.has).toEqual(["alpha", DROPLET]);
+    668|     release();
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[7/8]⎯
+
+ FAIL  tests/integration/tool-list-updates/tool-list-update-service.integration.test.ts > ToolListUpdateService and configured MCP tool changes (autobyteus-741) > delivers a removal that the settle pass confirms to a busy run at once, though its names did not change (AR-001 c)
+AssertionError: expected { …(3) } to be null
+
+- Expected:
+null
+
++ Received:
+{
+  "id": "a4fc639d-48d1-4dad-9798-706f42e6c5fa",
+  "presentation": {
+    "content": "[Platform notice — tools updated]
+
+Your tools changed. No longer available: droplet_ssh_health_check.",
+    "senderId": "system.tool_list_update_notifier",
+  },
+  "text": "[Platform notice — tools updated]
+
+Your tools changed. No longer available: droplet_ssh_health_check.",
+}
+
+ ❯ tests/integration/tool-list-updates/tool-list-update-service.integration.test.ts:695:82
+    693|     } as unknown as AgentRun;
+    694|     world.service.runPublished(run, "restore");
+    695|     expect(await world.service.takePreface(run, { dispatchKind: "start…
+       |                                                                                  ^
+    696|
+    697|     await world.finishStartupLoad("failed");
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[8/8]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  8 failed | 12 passed (20)
+   Start at  12:40:23
+   Duration  6.43s (transform 2.69s, setup 113ms, import 3.62s, tests 2.29s, environment 0ms)
+

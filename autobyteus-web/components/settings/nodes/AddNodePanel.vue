@@ -62,7 +62,7 @@
       </button>
     </div>
 
-    <!-- private-network-661 (REQ-010): this computer reaches a private address only through its own node's Private Network -->
+    <!-- private-network-661 (REQ-010): this computer reaches a private address only through its own node's private network -->
     <NodeJoinFirstNotice v-if="needsJoin && !codeError && codeRead" class="mt-3" :address="codeRead.address" />
     <p v-else-if="codeStep" class="mt-2 flex items-center gap-2 text-sm text-slate-600" role="status" data-testid="add-node-code-step">
       <span class="inline-block h-3.5 w-3.5 animate-spin rounded-full border-2 border-slate-200 border-t-blue-600 motion-reduce:animate-none" aria-hidden="true" />{{ codeStep }}

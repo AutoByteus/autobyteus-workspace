@@ -17,6 +17,14 @@ export type NodeNetwork = {
   localNetwork: { networkId: string; addresses: string[]; allowed: boolean } | null;
 };
 
+/**
+ * This computer's Tailscale Serve configuration (`GET /rest/remote-access/network/tailscale-serve`), read-only.
+ * `localPort` is the loopback port a served port's web root proxies to (`null` for anything else).
+ */
+export type TailscaleServeStatus =
+  | { status: 'read'; servedPorts: { port: number; localPort: number | null }[] }
+  | { status: 'unreadable' };
+
 export type RemoteAccessPairingPayload = {
   version: 1;
   serverBaseUrl: string;

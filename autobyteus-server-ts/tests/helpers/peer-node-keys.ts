@@ -23,4 +23,4 @@ export const testSigner = (key: TestNodeKey = testNodeKey(), now?: () => number)
 export const testConnector = (): PeerConnector => new PeerConnector();
 
 /** The verifier's view of a peer paired by plain address with `key`. */
-export const plainAddressPeerKey = (key: TestNodeKey): PeerVerificationKey => Object.freeze({ publicKey: key.publicKeyText, machine: null });
+export const plainAddressPeerKey = (key: TestNodeKey): PeerVerificationKey => Object.freeze({ publicKey: key.publicKeyText, provider: null, machine: null });

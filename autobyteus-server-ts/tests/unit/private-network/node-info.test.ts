@@ -49,7 +49,7 @@ describe("NodeInfoResponder", () => {
   it("REQ-004 REQ-005 answers on the private network only while visible there, and elsewhere only while visible on the local network", async () => {
     const state = { privateNetwork: false, localNetwork: false };
     const responder = new NodeInfoResponder({ visibility: { state: () => state }, ownNodeId: async () => SELF, ownName: async () => "home-mac" });
-    const caller = { machine: "m", account: null, ip: "100.1.1.1" };
+    const caller = { provider: "private-network-tailscale", machine: "m", account: null, ip: "100.1.1.1" };
     await expect(responder.answer(caller)).resolves.toBeNull();
     await expect(responder.answer(null)).resolves.toBeNull();
     state.privateNetwork = true;
@@ -73,7 +73,7 @@ describe.skipIf(process.platform === "win32")("POST /rest/remote/info", () => {
     }), { prefix: "/rest" });
     await app.listen({ host: "127.0.0.1", port: 0 });
     const dataDir = fs.mkdtempSync(path.join("/tmp", "pni-"));
-    const listener = new PrivateNetworkListener({ dataDir, httpServer: () => app.server });
+    const listener = new PrivateNetworkListener({ dataDir, httpServer: () => app.server, providerId: async () => "private-network-tailscale" });
     await listener.start();
     cleanups.push(() => fs.rmSync(dataDir, { recursive: true, force: true }), () => app.close(), () => listener.close());
 
@@ -126,12 +126,12 @@ describe("GET /rest/private-network/relay", () => {
     expect((await get()).statusCode).toBe(401);
   });
 
-  it("says Private Network is not set up (409), and passes on an extension that cannot answer (502)", async () => {
+  it("says no private network is set up (409), and passes on an extension that cannot answer (502)", async () => {
     const { PrivateNetworkUnavailableError } = await import("../../../src/private-network/private-network-role.js");
     const { ExtensionError } = await import("../../../src/extensions/domain/extension-error.js");
-    const notSetUp = await withRole(async () => { throw new PrivateNetworkUnavailableError("PRIVATE_NETWORK_NOT_SET_UP", "Private Network is not set up on this node."); });
+    const notSetUp = await withRole(async () => { throw new PrivateNetworkUnavailableError("PRIVATE_NETWORK_NOT_SET_UP", "No private network is set up on this node."); });
     expect((await notSetUp(OWNER)).statusCode).toBe(409);
-    expect((await notSetUp(OWNER)).json()).toEqual({ code: "PRIVATE_NETWORK_NOT_SET_UP", message: "Private Network is not set up on this node." });
+    expect((await notSetUp(OWNER)).json()).toEqual({ code: "PRIVATE_NETWORK_NOT_SET_UP", message: "No private network is set up on this node." });
     const stopped = await withRole(async () => { throw new ExtensionError("ACTION_FAILED", "the program is not running"); });
     expect((await stopped(OWNER)).statusCode).toBe(502);
     expect((await stopped(OWNER)).json()).toEqual({ code: "ACTION_FAILED", message: "the program is not running" });
