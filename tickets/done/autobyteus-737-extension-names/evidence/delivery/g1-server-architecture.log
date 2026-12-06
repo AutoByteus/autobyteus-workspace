@@ -1,0 +1,87 @@
+# delivery rerun g1-server-architecture (merged commit e94b60c383); first 12 lines, then every line with a result marker, then the last 40 lines
+
+ RUN  v4.1.12 /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-737-extension-names/autobyteus-server-ts
+
+Prisma schema loaded from prisma/schema.prisma
+Datasource "db": SQLite database "test.db" at "file:/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-737-extension-names/autobyteus-server-ts/tests/.tmp/server-data/db/test.db"
+
+Applying migration `20260203074245_init`
+Applying migration `20260208094000_add_external_channel_tables`
+Applying migration `20260209174500_add_channel_message_receipt_turn_id`
+Applying migration `20260209213000_remove_agent_conversation_tables`
+Applying migration `20260210101500_add_agent_avatar`
+Applying migration `20260210192000_add_agent_team_avatar`
+...
+ ✓ tests/architecture/application-framework-boundaries.test.ts (20 tests) 3745ms
+     ✓ keeps the complete current TS/JS/Vue tree inside AFB-001 through AFB-005  681ms
+     ✓ keeps required tool registration behind the single lifecycle readiness owner  1396ms
+     ✓ guards the exact SR-011 host definition and public/general run authority  910ms
+ ✓ tests/architecture/agent-provider-composition-boundaries.test.ts (13 tests) 7402ms
+     ✓ closes retired symbols and provider-specific construction below supported roots  419ms
+     ✓ closes complete Agent manager and AgentRun construction to production roots  2365ms
+     ✓ selects one host validator and propagates it to the two exact lifecycle roots  1969ms
+     ✓ keeps context translation provider-neutral and all path authority explicit  1988ms
+ ✓ tests/architecture/app-data-migration-boundaries.test.ts (3 tests) 967ms
+     ✓ allows no import between production code and migration code, nor between migration folders  514ms
+     ✓ reaches every frozen file from a migration folder  446ms
+ ✓ tests/architecture/application-agent-addressing-boundaries.test.ts (6 tests) 12ms
+ ✓ tests/architecture/node-access-boundaries.test.ts (4 tests) 455ms
+     ✓ names every scenario of the contract's table (NAS-01…) in at least one test  311ms
+ ✓ tests/architecture/e2e-node-credential-paths.test.ts (4 tests) 69ms
+ ✓ tests/architecture/agent-tool-result-boundaries.test.ts (5 tests) 27ms
+ ✓ tests/architecture/user-file-replies.test.ts (3 tests) 74ms
+ ✓ tests/architecture/projects-boundaries.test.ts (4 tests) 60ms
+ ✓ tests/architecture/server-package-contents.test.ts (5 tests) 6728ms
+ ✓ tests/architecture/application-database-opens.test.ts (2 tests) 102ms
+ ✓ tests/architecture/tracked-imports.test.ts (2 tests) 2607ms
+     ✓ finds no tracked code importing an untracked file in this repository  2355ms
+ ✓ tests/architecture/web-generated-graphql-current.test.ts (1 test) 3261ms
+     ✓ equals the web codegen output for the current server schema, and the check fails on a changed schema  3148ms
+ ✓ tests/architecture/person-profile-boundaries.test.ts (2 tests) 171ms
+ ✓ tests/architecture/studio-start-declares-mcp-startup-load.test.ts (2 tests) 3ms
+ ✓ tests/architecture/runtime-labels-source-check.test.ts (1 test) 964ms
+     ✓ do not occur as string literals in current source outside the sealed migration area  963ms
+ Test Files  16 passed (16)
+      Tests  77 passed (77)
+   Duration  36.99s (transform 5.16s, setup 680ms, import 7.78s, tests 26.65s, environment 1ms)
+...
+ ✓ tests/architecture/application-framework-boundaries.test.ts (20 tests) 3745ms
+     ✓ keeps the complete current TS/JS/Vue tree inside AFB-001 through AFB-005  681ms
+     ✓ keeps required tool registration behind the single lifecycle readiness owner  1396ms
+     ✓ guards the exact SR-011 host definition and public/general run authority  910ms
+ ✓ tests/architecture/agent-provider-composition-boundaries.test.ts (13 tests) 7402ms
+     ✓ closes retired symbols and provider-specific construction below supported roots  419ms
+     ✓ closes complete Agent manager and AgentRun construction to production roots  2365ms
+     ✓ selects one host validator and propagates it to the two exact lifecycle roots  1969ms
+     ✓ keeps context translation provider-neutral and all path authority explicit  1988ms
+ ✓ tests/architecture/app-data-migration-boundaries.test.ts (3 tests) 967ms
+     ✓ allows no import between production code and migration code, nor between migration folders  514ms
+     ✓ reaches every frozen file from a migration folder  446ms
+ ✓ tests/architecture/application-agent-addressing-boundaries.test.ts (6 tests) 12ms
+ ✓ tests/architecture/node-access-boundaries.test.ts (4 tests) 455ms
+     ✓ names every scenario of the contract's table (NAS-01…) in at least one test  311ms
+ ✓ tests/architecture/e2e-node-credential-paths.test.ts (4 tests) 69ms
+ ✓ tests/architecture/agent-tool-result-boundaries.test.ts (5 tests) 27ms
+ ✓ tests/architecture/user-file-replies.test.ts (3 tests) 74ms
+ ✓ tests/architecture/projects-boundaries.test.ts (4 tests) 60ms
+ ✓ tests/architecture/server-package-contents.test.ts (5 tests) 6728ms
+ ✓ tests/architecture/application-database-opens.test.ts (2 tests) 102ms
+ ✓ tests/architecture/tracked-imports.test.ts (2 tests) 2607ms
+     ✓ finds no tracked code importing an untracked file in this repository  2355ms
+stdout | tests/architecture/web-generated-graphql-current.test.ts
+AgentFactory (Singleton) initialized.
+
+(node:68951) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ✓ tests/architecture/web-generated-graphql-current.test.ts (1 test) 3261ms
+     ✓ equals the web codegen output for the current server schema, and the check fails on a changed schema  3148ms
+ ✓ tests/architecture/person-profile-boundaries.test.ts (2 tests) 171ms
+ ✓ tests/architecture/studio-start-declares-mcp-startup-load.test.ts (2 tests) 3ms
+ ✓ tests/architecture/runtime-labels-source-check.test.ts (1 test) 964ms
+     ✓ do not occur as string literals in current source outside the sealed migration area  963ms
+
+ Test Files  16 passed (16)
+      Tests  77 passed (77)
+   Start at  19:16:41
+   Duration  36.99s (transform 5.16s, setup 680ms, import 7.78s, tests 26.65s, environment 1ms)
+
