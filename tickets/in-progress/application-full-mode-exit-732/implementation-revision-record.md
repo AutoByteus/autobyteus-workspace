@@ -8,6 +8,7 @@ The current code and `implementation-handoff.md` remain authoritative. This reco
 | --- | --- | --- | --- | --- | --- |
 | IR-001 | Solution Designer, `design-spec.md` (SR-003…SR-008), after ARCH-REV-006 Pass; round 1 | N/A | `Initial Baseline` | SR-002, SR-003…SR-008, ARCH-REV-003…ARCH-REV-006; CRR/API-REV/DR N/A | Ready for code review |
 | IR-002 | Code Reviewer `code-review-report.md` CRR-001 (Fail) + Solution Designer SR-009 + ARCH-REV-007 (Pass); round 2 | CR-001, CR-002, CR-003, CR-004 | `Design Impact` (CR-001, CR-003, CR-004, resolved by SR-009) + `Local Fix` (CR-002) | SR-009, ARCH-REV-007, CRR-001; API-REV/DR N/A | Code review Pass (CRR-002, round 2); sent to API/E2E by the Code Reviewer |
+| IR-003 | API/E2E API-REV-001 (Fail, AF-001) → Code Reviewer CRR-003 (Design Impact) → Solution Designer SR-010 + ARCH-REV-008 (Pass); round 3 | AF-001, AR-015 | `Design Impact` (resolved by SR-010) | SR-010, ARCH-REV-008, CRR-003, API-REV-001; DR N/A | Ready for targeted code re-review (record E) |
 
 ## Revision Entries
 
@@ -82,3 +83,39 @@ The current code and `implementation-handoff.md` remain authoritative. This reco
 - Next recipient or routing: `/code_reviewer` (rule from `get_handoff_rules`).
 - Remaining limitations or risks: AC-008 / ASM-001 in Electron (API/E2E); `design-spec.md:352` stale sentence (the
   designer's); migration residual C-08 and the late host (P16) recorded under Known Risks.
+
+### IR-003 — An application's runs show what they were asked
+
+- Triggering role, report path, and round: API/E2E `api-e2e-revision-record.md` API-REV-001 (Fail, AF-001, ARC-03
+  `expected '' to contain 'HOLD_TURN'`); Code Reviewer `code-review-report.md` CRR-003 (failure origin: design);
+  Solution Designer SR-010 (`design-spec.md` record E `request`); Architecture Reviewer ARCH-REV-008 (Pass, AR-015 Low);
+  implementation round 3.
+- Triggering finding IDs: AF-001; AR-015
+- Classification: `Design Impact` (decided upstream in SR-010)
+- Prior authoritative result: IR-002, CRR-002 Pass; API-REV-001 Fail
+- Current authoritative result: SR-010 built; Large / High confirmed; routed to a targeted code re-review of record E,
+  then API/E2E starting with ARC-03.
+- Related solution revision IDs: SR-010
+- Related architecture-review revision IDs: ARCH-REV-008
+- Related code-review revision IDs: CRR-003
+- Related API/E2E revision IDs: API-REV-001
+- Related delivery revision IDs: N/A
+- Why this implementation revision is recorded: API/E2E found Agent activity's request empty for every app run.
+- Approved behavior or requirement IDs affected: BEH-011; REQ-011, AC-011.
+- Implementation delta: `18dd1415eb` (merge of API/E2E's `455fb30172`) → `5e296b8dbf`; `ac146029c3` commits the
+  designer's `docs/design-cases.md`.
+  - `autobyteus-server-ts/src/application-platform/execution/application-execution-scope.ts`: after an accepted input,
+    `postAgentInput` / `postTeamInput` record `message.content` through their own run service's `recordRunTitle` (the
+    catalog keeps the first non-empty text); a failed write is logged and the input stays accepted. Confirmed the one
+    path: the host's `postRunInputInternal` (a launch's `initialInput`, `:238-239`) and `postAuthorizedRunInputInternal`
+    (`sendInput`) are the only callers of the scope's input methods.
+  - `autobyteus-web/components/applications/ApplicationAgentActivityList.vue`: no request line when it is empty (AR-015).
+  - Test code: the configuration fixture's `agent: true` (a single-agent slot, its bundled agent, `launchProbeAgentRun`)
+    and `sendProbeInput`; `tests/e2e/applications/application-run-request.e2e.test.ts`; a scope unit test; a web spec.
+  - Docs: `docs/modules/applications.md` (record E `request`), `docs/modules/run_history.md` (the application writer).
+- Changed files or areas: as above.
+- Local validation and result: IMP-31…IMP-35 in the handoff's Checks Run.
+- Next recipient or routing: `/code_reviewer` (rule from `get_handoff_rules`).
+- Remaining limitations or risks: AR-015's run-history label for an untitled app run is left as for every untitled run
+  (handoff Known Risks); ARC-03 itself is API/E2E's to rerun.
+

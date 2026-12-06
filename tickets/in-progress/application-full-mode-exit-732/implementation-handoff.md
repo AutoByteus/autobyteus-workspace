@@ -18,7 +18,10 @@ the worktree; the ticket folder is `tickets/in-progress/application-full-mode-ex
   `evidence/repro/`, `evidence/data-contract/`, `evidence/mockup/`
 - Design review report: `design-review-report.md`
 - Architecture review revision record: `architecture-review-revision-record.md` (ARCH-REV-001…007)
-- Triggering rework report, revision record, or evidence: `code-review-report.md` and `code-review-revision-record.md`
+- Round 3 (IR-003) trigger: API/E2E `api-e2e-revision-record.md` API-REV-001 (Fail, AF-001: Agent activity's request
+  empty for every app run, ARC-03), confirmed as a Design Impact by code review CRR-003 (`code-review-report.md`); the
+  Solution Designer's SR-010 (`design-spec.md`, record E `request`); ARCH-REV-008 (Pass, AR-015 Low).
+- Round 2 trigger: `code-review-report.md` and `code-review-revision-record.md`
   (CRR-001, Fail: CR-001 High, CR-002 Local Fix, CR-003 Low, CR-004); SR-009 in `design-spec.md` and
   `solution-revision-record.md` (the Solution Designer's decision on CR-001, CR-003, CR-004); ARCH-REV-007 (Pass, with
   four implementation checks). The three Design Impacts of round 1 (SR-006, SR-007, SR-008) are built.
@@ -41,15 +44,20 @@ are gone (CR-002); the launch configuration view names the app's default folder 
 path even while a custom folder is saved (CR-003); record D is now `ended_as` (`DONE`, `STOPPED` or `FAILED`), so a failed
 run that is stopped or ends by itself stays `FAILED` in Agent activity (CR-004).
 
-- Implementation cycle: `Rework` (round 2)
+Round 3 (IR-003, SR-010): Agent activity now shows what each app run was asked. The application execution scope
+records the first input an app sends a run (a launch's initial input included) as the run's history title, as the
+Studio does for the user's own runs; a later input keeps the first. A run from before this has no request and shows
+none (no empty line).
+
+- Implementation cycle: `Rework` (round 3)
 - Implementation revision record: `implementation-revision-record.md`
-- Current implementation revision ID: `IR-002` (after `IR-001`)
-- Related solution revision IDs: `SR-002` (requirements), `SR-003`…`SR-009` (design)
-- Related architecture-review revision IDs: `ARCH-REV-003`…`ARCH-REV-007`
-- Related code-review revision IDs: `CRR-001`
-- Related API/E2E revision IDs: `N/A`
+- Current implementation revision ID: `IR-003` (after `IR-001`, `IR-002`)
+- Related solution revision IDs: `SR-002` (requirements), `SR-003`…`SR-010` (design)
+- Related architecture-review revision IDs: `ARCH-REV-003`…`ARCH-REV-008`
+- Related code-review revision IDs: `CRR-001`, `CRR-002` (Pass), `CRR-003`
+- Related API/E2E revision IDs: `API-REV-001`
 - Related delivery revision IDs: `N/A`
-- Triggering finding IDs: `CR-001`, `CR-002`, `CR-003`, `CR-004`
+- Triggering finding IDs: `AF-001` (round 3; AR-015 from ARCH-REV-008); round 2: `CR-001`…`CR-004`
 
 Commits on the branch (oldest first):
 
@@ -71,7 +79,11 @@ Commits on the branch (oldest first):
 | `1e17c3bb37` | — | CRR-001 report and record, SR-009 documents, the designer's `docs/design-cases.md` fix |
 | `890ce40213` | — | Merge of `origin/personal` @ `b441ecbb5c` (see the rerun plan under Checks Run) |
 | `69b27699f2` | IR-002 | CR-001 Settings in the default layout and the layout guard test; CR-002 dead code; CR-003 record L; CR-004 record D `ended_as`; docs |
-| `6788c7920c` and the last commit | IR-002 | ARCH-REV-007 documents, render evidence, this handoff and IR-002 |
+| `6788c7920c`, `df2572c0b9`, `933d47a942` | IR-002 | ARCH-REV-007 documents, render evidence, this handoff and IR-002; CRR-002 pass recorded |
+| `18dd1415eb` | — | Merge of API/E2E's branch `codex/autobyteus-732-api-e2e` @ `455fb30172` (its ARC E2E, the fixture's `job` option, round-1 evidence) |
+| `5e296b8dbf` | IR-003 | SR-010: the scope records an app run's title; Agent activity without an empty request line; fixture `agent` option and `sendProbeInput`; built-server test `application-run-request.e2e.test.ts`; docs |
+| `ac146029c3` | — | `docs/design-cases.md` (the Solution Designer's SR-010 extension of Case 2) |
+| last commit | IR-003 | This handoff, IR-003, evidence |
 
 ## Routing Classification (Mandatory)
 
@@ -102,7 +114,7 @@ Commits on the branch (oldest first):
 | BEH-007 | Stop ends runs and backend; held stopped | Server `application-orchestration/services/application-run-control-service.ts` (`stop`), `stores/application-stop-marks-store.ts` (record C), REST `POST /rest/applications/:id/backend/stop`; web `ApplicationStopDialog.vue`, `applicationHostStore.stop` | Done. Unit `application-run-control-service.test.ts`; render H (`state: stopped`, `lastFailure: null`) |
 | BEH-008 | Event / tool call / page traffic after Stop refused until Enter | `application-engine/services/application-engine-launcher.ts` (`ensureReady` gate), `application-execution-event-dispatch-service.ts` (holds without counting an attempt), tool lane `closeAsStopped`, `api/rest/application-route-error.ts` (409 `APPLICATION_STOPPED`); Enter = `…/backend/ensure-ready` → `runControl.enter` | Done. Unit tests (IMP-02) |
 | BEH-009 | Simplified application page and Configure; live reads unchanged (DEC-015) | `ApplicationShell.vue`, `ApplicationLaunchSetupPanel.vue`, `setup/ApplicationExecutionResourceSlotEditor.vue` (Default/Custom folder), `ApplicationConfigurationSection.vue` (password-field secrets); removed `ApplicationImmersiveControlPanel.vue`, `utils/application/applicationSetupHeader.ts`, unused texts. IR-002 (CR-003, record L): `ApplicationLaunchConfigurationView.defaultWorkspaceRootPath` (contracts `execution-resources.ts`), set by `ApplicationLaunchConfigurationService` from `resolveWorkspaceRootPath` (`requireStorageLayout(id).workspaceDir`); the panel passes it to the slot editor (`defaultFolder` prop), which hands it to the agent and team editors; the provenance derivation is gone | Done. Specs; render B, G, K; IR-002: server unit "names the app's default folder in every view…", panel spec (custom folder saved, Default folder still the app's) |
-| BEH-011 | App runs hidden by default; Agent activity (IR-002, CR-004: record D `ended_as`, written once by `ApplicationRunBindingTerminalTransitionService` — `FAILED` if the binding was `FAILED` at its end, else `STOPPED` if the caller read working, else `DONE`; `ApplicationAgentActivityService` shows it for an ended binding); read-only run view; no delete | Server `run-history/services/application-run-visibility.ts`, `application-orchestration/services/application-run-owners.ts`, `config/show-application-runs-setting.ts`, `application-agent-activity-service.ts`, GraphQL `applicationAgentActivity`, `application` field on runs and workspace groups; web `ApplicationAgentActivityList.vue`, `ApplicationOwnedRunNotice.vue`, `composables/applications/useApplicationRunOwner.ts`, `stores/applicationRunOwnersStore.ts`, `ExistingRunConfigEditor.vue` (read-only), `AgentEventMonitor.vue` (notice replaces composer), `ApplicationsFeatureToggleCard.vue` (switch) | Done. Integration `application-run-visibility.integration.test.ts`; render G, J |
+| BEH-011 | App runs hidden by default; Agent activity (IR-002, CR-004: record D `ended_as`, written once by `ApplicationRunBindingTerminalTransitionService` — `FAILED` if the binding was `FAILED` at its end, else `STOPPED` if the caller read working, else `DONE`; `ApplicationAgentActivityService` shows it for an ended binding); read-only run view; no delete | Server `run-history/services/application-run-visibility.ts`, `application-orchestration/services/application-run-owners.ts`, `config/show-application-runs-setting.ts`, `application-agent-activity-service.ts`, GraphQL `applicationAgentActivity`, `application` field on runs and workspace groups; web `ApplicationAgentActivityList.vue`, `ApplicationOwnedRunNotice.vue`, `composables/applications/useApplicationRunOwner.ts`, `stores/applicationRunOwnersStore.ts`, `ExistingRunConfigEditor.vue` (read-only), `AgentEventMonitor.vue` (notice replaces composer), `ApplicationsFeatureToggleCard.vue` (switch). IR-003 (SR-010, record E `request`): `application-platform/execution/application-execution-scope.ts` `postAgentInput` / `postTeamInput` call `agentRunService.recordRunTitle` / `teamRunService.recordRunTitle` with `message.content` after an `ACCEPTED` disposition (a failed write is logged); web `ApplicationAgentActivityList.vue` renders no request line when it is empty (AR-015) | Done. Integration `application-run-visibility.integration.test.ts`; render G, J; IR-003: scope unit test (accepted only, text, failed write), built-server `application-run-request.e2e.test.ts` (agent and team request, history summaries, later input keeps the first), web spec for an empty request |
 | BEH-012 | Short folder (record A); new runs in `workspace/`; one-time rename | `application-storage/stores/application-folder-store.ts`, `utils/application-storage-paths.ts`, `app-data-migrations/migrations/application-short-folders/*`, `create-application-orchestration-services.ts` (`resolveWorkspaceRootPath` → `workspace/`) | Done. Migration fixtures (IMP-01); render B (`…/applications/configuration-probe/workspace`) |
 
 - Changes stayed within the requirements doc's Scope Guardrail: `Yes`. Lead Radar and Proofline are not edited; no
@@ -154,6 +166,13 @@ Commits on the branch (oldest first):
 - Migration residual (code review C-08): an app folder that holds only `runtime/` (an app the released startup prepared
   but nobody entered) has no `db/platform.sqlite`, so the migration cannot name its app; it is skipped with a warning
   and left in place, and the app gets a new short folder. Nothing is lost (the orphan holds only engine files).
+- AR-015 (IR-003): an app run from before SR-010 has no title, and nothing writes one later. Its Agent activity row
+  shows no request line. Its run-history row (switch on) keeps the label every untitled run already has ("Untitled
+  task" / "Untitled team run", `workspaceHistoryRunLabels.ts`). The design's text says the history row "shows none (no
+  placeholder)"; I left that shared label alone because it applies to every untitled run, the user's own too. For the
+  Solution Designer to confirm, or to decide otherwise.
+- Record E `request` is the run's catalog title: compacted to one line of at most 100 characters, so a long app input
+  shows its start.
 - Visible dependencies (Principle 16, code review C-05): the studio's application host is bound after construction
   (`bind` in `buildStudioServer`, before `app.listen`). Until it is bound, "which app owns this run" answers no app;
   nothing can ask before `listen`. Recorded as a deliberate deviation.
@@ -276,8 +295,17 @@ Commits on the branch (oldest first):
 | IMP-28 | `env -i PATH HOME TMPDIR pnpm -C autobyteus-web typecheck` | `69b27699f2` | same | web app (`PageMeta` augmentation, contract field), Electron main, cross-package tests | all web | Pass | `evidence/IR-002/web-typecheck.log` | `production errors: 0; test-file errors: 85 in 35 files (baseline 85 in 35 files)`, `[typecheck] PASS` |
 | IMP-29 | `env -i PATH HOME TMPDIR pnpm -C autobyteus-server-ts build` | `6788c7920c` (code as `69b27699f2`) | same | server build used by IMP-30 | — | Pass (started at load 17) | `evidence/IR-002/server-build.log` | `Sanitized built-module/bootstrap smoke passed` |
 | IMP-30 | `node evidence/IMP-15-render-check/render-check-probe.mjs --output-dir=…/run-2 --commit=6788c7920c` (as IMP-15, plus warm-up of every visited route, step S0: Settings at 1440 and 390, and step S: enter, type a note, scroll to 300, go to Settings from the left panel and then from the strip, back with Settings' Back and the running row) | `6788c7920c` (code as `69b27699f2`) | macOS, Chromium | whole entered-app journey and the Settings round trip | BEH-001…BEH-009, BEH-011, BEH-012; CR-001, CR-003; AC-002, AC-003 | Pass with the same 3 browser errors as IMP-15 (not from this change). Red first: the same probe on the old layout (`890ce40213`, web changes stashed) failed at S (`frameStillAttached: false`, host gone on Settings) | `evidence/IMP-15-render-check/run-2/render-check.json`, `S0-settings-1440.png`, `S0-settings-390.png`, `S1-settings-with-app-kept.png`, `S2-back-in-the-app.png`; red run and the "before" Settings screenshots in `evidence/IMP-15-render-check/before-sr009/`; console `run-2.console.log` | `S_settingsRoundTrip.leftPanel` and `.strip`: `onSettings {navigationShown:false, hostPresent:true, hostHidden:true, hostInert:true, frameStillAttached:true}`, `back {sameFrame:true, sameLaunch:true, sameLoad:true, note:"kept across Settings", scrollTop:300, counter:2}`; S0 screenshots raw-pixel identical to `before-sr009/` at both sizes; `B_page.defaultFolder` `…/applications/configuration-probe/workspace` |
+| IMP-31 | Server `vitest run tests/unit/application-platform/application-execution-scope.test.ts` | `5e296b8dbf` | macOS, Node 22 | the scope records the title only for accepted input, with the message text, Agent and Team; a failed write is logged and the input stays accepted | BEH-011; AF-001 | Pass | — | `Tests  10 passed (10)` |
+| IMP-32 | Web `vitest run components/applications/__tests__/applicationRunOwnership.spec.ts` | `5e296b8dbf` | same | Agent activity row without a request (AR-015) | BEH-011; AR-015 | Pass; red first: the new case fails on the old template (`1 failed \| 7 passed`) | — | `Tests  8 passed (8)` |
+| IMP-33 | `node ./scripts/typecheck.mjs` (server); `pnpm -C autobyteus-web typecheck` | `5e296b8dbf` | same | server source and tests (the new E2E and fixture types); web | all | Pass | `evidence/IR-003/web-typecheck.log` | server `924 in 291 files (baseline 924 in 291 files)`; web `85 in 35 files (baseline 85 in 35 files)`, `[typecheck] PASS` |
+| IMP-34 | `pnpm -C autobyteus-server-ts build`, then `env -i PATH HOME=<temp> TMPDIR pnpm -C autobyteus-server-ts exec vitest run tests/e2e/applications/application-run-request.e2e.test.ts --no-watch` | `ac146029c3` (code as `5e296b8dbf`) | same; built `dist/app.js`, scripted AGY CLI, test runtime root | the whole path: the app's `startAgent` / `startAgentTeam` with `initialInput` → host → scope → catalog → `applicationAgentActivity` and `listWorkspaceRunHistory`; a later `sendInput` | BEH-011; AF-001; REQ-011, AC-011 | Pass. Not run red here: the team half is AF-001's own failure (ARC-03 on `455fb30172`, `expected '' to contain 'HOLD_TURN'`); the single-agent fixture is new | `evidence/IR-003/server-build.log`, `evidence/IR-003/application-run-request-e2e.log` | `Tests  1 passed (1)`: request `Find three leads in Berlin` (AGENT) and `Draft a brief about the leads` (AGENT_TEAM), the same history summaries, unchanged after `Now add their websites` |
+| IMP-35 | Server `vitest run --maxWorkers=2 tests/unit/application-platform tests/unit/application-orchestration tests/unit/standalone-application-host tests/integration/application-orchestration tests/integration/application-backend`; devkit `node --test` of the four `application-config-*` files (the fixture's other users) | `ac146029c3` | same | scope, host, orchestration, the fixture builder's other users | BEH-011 | Pass; devkit 32 of 33: `application-config-terminal.test.mjs` "a bare Escape key before Enter" fails with a pty `OSError: [Errno 5]` in its driver, also with the fixture as at `18dd1415eb`: not from this change, recorded as FU-732-03 | — | `Test Files  54 passed (54)`, `Tests  302 passed (302)`; devkit `# pass 32`, `# fail 1` |
 
-- Base merged this round: `Yes` — `890ce40213` merges `origin/personal` @ `b441ecbb5c` into the branch after
+- Round 3 merge: `18dd1415eb` merges API/E2E's branch (`455fb30172`: its ARC E2E file, the fixture's `job` option,
+  round-1 evidence). Where it meets this round: the fixture builder (`build-package.mjs`), to which this round adds the
+  `agent` option and two queries; the default package changes only by those two queries. Reran its users that are not
+  API/E2E's E2E files (IMP-35, the devkit tests); ARC-01…06 are API/E2E's to rerun, starting with ARC-03.
+- Round 2: base merged `Yes` — `890ce40213` merges `origin/personal` @ `b441ecbb5c` into the branch after
   `8b842703bd` (the commit IMP-01…IMP-20 ran on, apart from their own listed commits). Rerun plan:
   - What came in: the Lead Radar ticket's documents; `autobyteus-server-ts/src/node-access/services/network-admission.ts`
     and its test; `docs/modules/node_access_model.md`, `remote_access.md`; `docs/design-cases.md`.
@@ -286,6 +314,9 @@ Commits on the branch (oldest first):
   - Reran: both typechecks (IMP-27, IMP-28, on `69b27699f2`, which contains the merge). Nothing else is reached; IMP-01…
     IMP-20 keep their results for the code they exercise, except where IR-002 changed that code (IMP-21…IMP-30).
 - Not run, and why:
+  - IR-003: API/E2E's ARC-01…06 (`application-run-control.e2e.test.ts`): theirs to rerun, starting with ARC-03, whose
+    request check is still `expect.soft`. No rendered check of the activity panel: the only visual change is a line
+    that no longer renders when empty (IMP-32).
   - AC-008 and ASM-001, the isolated Electron instance of this build (enter → use AutoByteus → enter again with a job →
     Stop; hidden-iframe timers in Electron): left to API/E2E; it needs the desktop build and an isolated instance. If
     the hidden page loses its state in Electron, that is the design's escalation trigger (Design Impact).
