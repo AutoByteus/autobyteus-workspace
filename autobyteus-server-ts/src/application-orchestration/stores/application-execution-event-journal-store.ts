@@ -1,9 +1,8 @@
 import type { DatabaseSync } from "node:sqlite";
-import { openApplicationDatabase } from "../../application-storage/utils/open-application-database.js";
 import {
   APPLICATION_EVENT_DELIVERY_SEMANTICS,
 } from "@autobyteus/application-sdk-contracts";
-import { ApplicationPlatformStateStore } from "../../application-storage/stores/application-platform-state-store.js";
+import type { ApplicationPlatformStateStore } from "../../application-storage/stores/application-platform-state-store.js";
 import { toPublicApplicationAgentBinding } from "../domain/models.js";
 import type {
   ApplicationExecutionEventJournalEvent,
@@ -87,34 +86,12 @@ const hydrateJournalRecord = (row: Record<string, unknown>): ApplicationExecutio
 export class ApplicationExecutionEventJournalStore {
   constructor(
     private readonly dependencies: {
-      platformStateStore?: ApplicationPlatformStateStore;
-    } = {},
+      platformStateStore: ApplicationPlatformStateStore;
+    },
   ) {}
 
   private get platformStateStore(): ApplicationPlatformStateStore {
-    return this.dependencies.platformStateStore ?? new ApplicationPlatformStateStore();
-  }
-
-  async listKnownApplicationIds(): Promise<string[]> {
-    const applicationIds = new Set<string>();
-    for (const databasePath of this.platformStateStore.listExistingPlatformDatabasePaths()) {
-      const db = openApplicationDatabase(databasePath);
-      try {
-        const tables = db.prepare(`SELECT name FROM sqlite_master WHERE type = 'table'`).all() as Array<{ name: string }>;
-        if (!tables.some((table) => table.name === "__autobyteus_execution_event_journal")) {
-          continue;
-        }
-        const rows = db.prepare(`SELECT DISTINCT application_id FROM __autobyteus_execution_event_journal`).all() as Array<{ application_id: string | null }>;
-        for (const row of rows) {
-          if (typeof row.application_id === "string" && row.application_id.trim()) {
-            applicationIds.add(row.application_id.trim());
-          }
-        }
-      } finally {
-        db.close();
-      }
-    }
-    return Array.from(applicationIds).sort((left, right) => left.localeCompare(right));
+    return this.dependencies.platformStateStore;
   }
 
   appendEvent(

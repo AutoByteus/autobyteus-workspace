@@ -1,0 +1,76 @@
+{
+  "readOnly": true,
+  "dataDir": "/Users/normy/.autobyteus/server-data",
+  "applications": [
+    {
+      "folder": "bundle-app__6170706c69636174696f6e2d6c697374696e673a6175746f6279746575732f6c6561642d7261646172__6c6561642d7261646172",
+      "folderLength": 116,
+      "shape": "encoded-application-id",
+      "applicationId": "bundle-app__6170706c69636174696f6e2d6c697374696e673a6175746f6279746575732f6c6561642d7261646172__6c6561642d7261646172",
+      "problem": null,
+      "localId": "lead-radar",
+      "topLevel": [
+        "db",
+        "logs",
+        "runtime"
+      ],
+      "runtimeEngineFiles": [
+        "engine-status.json"
+      ],
+      "runtimeOtherEntries": [],
+      "targetFolder": "lead-radar"
+    },
+    {
+      "folder": "bundle-app__6170706c69636174696f6e2d6c697374696e673a6175746f6279746575732f70726f6f666c696e65__70726f6f666c696e65",
+      "folderLength": 112,
+      "shape": "encoded-application-id",
+      "applicationId": "bundle-app__6170706c69636174696f6e2d6c697374696e673a6175746f6279746575732f70726f6f666c696e65__70726f6f666c696e65",
+      "problem": null,
+      "localId": "proofline",
+      "topLevel": [
+        "db",
+        "logs",
+        "runtime"
+      ],
+      "runtimeEngineFiles": [
+        "engine-status.json"
+      ],
+      "runtimeOtherEntries": [],
+      "targetFolder": "proofline"
+    },
+    {
+      "folder": "bundle-app__brief-studio__0b8115abf72372cee9116607f9c5e4da62780d0c683cdad561c502d82cdb3c6b",
+      "folderLength": 90,
+      "shape": "hashed-long-application-id",
+      "applicationId": "bundle-app__6170706c69636174696f6e2d6c6f63616c3a25324655736572732532466e6f726d792532466175746f6279746575735f6f72672532466175746f6279746575732d776f726b73706163652d73757065727265706f2532466170706c69636174696f6e7325324662726965662d73747564696f25324664697374253246696d706f727461626c652d7061636b616765__62726965662d73747564696f",
+      "problem": null,
+      "localId": "brief-studio",
+      "topLevel": [
+        "db",
+        "logs",
+        "runtime"
+      ],
+      "runtimeEngineFiles": [
+        "engine-status.json"
+      ],
+      "runtimeOtherEntries": [],
+      "targetFolder": "brief-studio"
+    }
+  ],
+  "targetNameClashes": [],
+  "scanned": {
+    "agentRunMetadata": 599,
+    "teamExecutionTrees": 865,
+    "orgExecutionTrees": 24
+  },
+  "referencesByKind": {
+    "agent run_metadata.json | /workspaceRootPath | exactly <app>/runtime": 2,
+    "memory/run_history_index.json | /*/workspaceRootPath | exactly <app>/runtime": 2,
+    "workspaces.json | /agent_ws_11b720e694d5948ae9a8a74e7faa815b083bb550c78e5cf36fca03cc268e9235 | exactly <app>/runtime": 1
+  },
+  "appRunFileChanges": {
+    "runs": 2,
+    "entries": 0,
+    "absolutePathsIntoAppFolders": 0
+  }
+}

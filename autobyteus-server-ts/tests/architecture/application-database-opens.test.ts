@@ -20,6 +20,13 @@ const EXCLUDED_BARE_OPENS: Readonly<Record<string, string>> = {
   // Migration-owned code that runs once at host startup, before the command can open the data dir (SR-006 "Not changed").
   "app-data-migrations/migrations/custom-provider-readable-id/custom-provider-readable-id-application-selector-migrator.ts":
     "one-time app-data migrator, outside CR-006",
+  // autobyteus-732: the folder migration runs once at host startup; `config` refuses while folders still wait for it.
+  "app-data-migrations/migrations/application-short-folders/application-folder-records.ts":
+    "one-time app-data migration (record A), outside CR-006",
+  "app-data-migrations/migrations/application-short-folders/application-folder-references.ts":
+    "one-time app-data migration (saved launch overrides), outside CR-006",
+  "app-data-migrations/migrations/application-short-folders/frozen/released-application-identity-of-folder.ts":
+    "one-time app-data migration (released identity rule, read only), outside CR-006",
   // Other subsystems, already in WAL mode, never opened by the command.
   "memory-search/store/memory-search-store.ts": "memory search index (WAL)",
   "embeddings/store/embedding-vector-store.ts": "embedding vectors (WAL)",

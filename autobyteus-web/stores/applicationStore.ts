@@ -112,6 +112,12 @@ export const useApplicationStore = defineStore('application', () => {
       applicationDetails.value[applicationId] ?? null,
   )
 
+  /** An app's detail record, else its catalog entry: names the running and entered apps (autobyteus-732). */
+  const getCatalogEntryById = computed(
+    () => (applicationId: string): ApplicationCatalogEntry | null =>
+      applicationDetails.value[applicationId] ?? applications.value.find((entry) => entry.id === applicationId) ?? null,
+  )
+
   /** The id of the application a package holds, or null while the catalog does not hold it (REQ-001: an installed card opens it). */
   const applicationIdOfPackage = computed(
     () => (packageId: string): string | null =>
@@ -331,6 +337,7 @@ export const useApplicationStore = defineStore('application', () => {
     error,
     hasFetched,
     getApplicationById,
+    getCatalogEntryById,
     applicationIdOfPackage,
     isApplicationsEnabled,
     fetchApplications,

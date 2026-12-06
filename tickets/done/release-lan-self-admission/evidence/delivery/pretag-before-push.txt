@@ -1,0 +1,14 @@
+secret gate: scanning 1 commit(s) in origin/personal..HEAD
+secret gate: PASS (no secrets found)
+secret-gate exit 0
+secret gate: scanning 18 commit(s) in v1.5.15-beta.10..HEAD
+secret gate: PASS (no secrets found)
+secret-gate full-range exit 0
+ * branch                  personal   -> FETCH_HEAD
+origin/personal now: b441ecbb5ca1ab34e14f6f237a90ce76ca3c387c
+release commit parent: b441ecbb5ca1ab34e14f6f237a90ce76ca3c387c
+extensions-catalog.json,extensions-catalog.json.sig
+applications-listing.json,applications-listing.json.sig
+remote tag check done
+  ✓ Logged in to github.com account ryan-zheng-teki (keyring)
+  - Active account: true

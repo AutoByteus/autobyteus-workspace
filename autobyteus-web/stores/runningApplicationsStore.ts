@@ -1,0 +1,56 @@
+import { defineStore } from 'pinia'
+import { computed, ref } from 'vue'
+import { useApplicationHostStore } from '~/stores/applicationHostStore'
+import type { RunningApplication, RunningApplicationState, RunningApplicationsMessage } from '~/types/runningApplications'
+
+/**
+ * The node's running applications (autobyteus-732, record F), from `/ws/applications/running`: the running rows, the
+ * strip dot, the chips, the bar's count and the Stop dialog's count read it. The web never infers "running" from its own
+ * pages (DEC-008).
+ */
+export const useRunningApplicationsStore = defineStore('runningApplications', () => {
+  const applications = ref<Record<string, RunningApplication>>({})
+  const stoppedApplicationIds = ref<readonly string[]>([])
+  /** Whether this window has the node's first list: until then a route alone decides nothing (SR-005). */
+  const received = ref(false)
+
+  const stateOf = (applicationId: string): RunningApplicationState | null => applications.value[applicationId]?.state ?? null
+  /** Running for the marks and Stop: ready or stopping (a starting app has no running row yet). */
+  const isRunning = (applicationId: string): boolean => {
+    const state = stateOf(applicationId)
+    return state === 'RUNNING' || state === 'STOPPING'
+  }
+  const runningIds = computed(() => Object.keys(applications.value).filter(isRunning))
+  const workingCountOf = (applicationId: string): number => applications.value[applicationId]?.workingAgentCount ?? 0
+  /** Changes whenever the app's state or working count does: an open Agent activity list refetches on it. */
+  const revisionOf = (applicationId: string): string => `${stateOf(applicationId) ?? 'NONE'}:${workingCountOf(applicationId)}`
+
+  const applyMessage = (message: RunningApplicationsMessage): void => {
+    applications.value = Object.fromEntries(message.payload.applications.map((item) => [item.applicationId, item]))
+    stoppedApplicationIds.value = [...message.payload.stoppedApplicationIds]
+    received.value = true
+    // Pages close only for apps the user stopped (SR-004): a failed or crashed backend keeps its page.
+    const host = useApplicationHostStore()
+    for (const applicationId of stoppedApplicationIds.value) host.closePage(applicationId)
+  }
+
+  /** The window was bound to another node: nothing is known until its first list. */
+  const reset = (): void => {
+    applications.value = {}
+    stoppedApplicationIds.value = []
+    received.value = false
+  }
+
+  return {
+    applications,
+    stoppedApplicationIds,
+    received,
+    stateOf,
+    isRunning,
+    runningIds,
+    workingCountOf,
+    revisionOf,
+    applyMessage,
+    reset,
+  }
+})

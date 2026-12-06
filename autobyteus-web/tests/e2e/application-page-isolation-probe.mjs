@@ -173,7 +173,8 @@ try {
 
   const openAndEnter = async () => {
     await page.goto(`${frontendUrl}/applications/${encodeURIComponent(applicationId)}`, { waitUntil: 'domcontentloaded', timeout: timeoutMs });
-    const enter = page.getByRole('button', { name: 'Enter application' });
+    // The application page's Enter (autobyteus-732 REQ-009); the app then opens beside the navigation under its bar.
+    const enter = page.locator('[data-testid="application-page-enter"]');
     await waitFor('Enter enabled', async () => enter.isEnabled());
     await enter.click();
     const iframe = page.locator('iframe').first();

@@ -76,10 +76,10 @@ describe('ApplicationConfigurationSection', () => {
     expect((wrapper.get('[data-testid="application-configuration-field-platforms"] input[type="checkbox"]').element as HTMLInputElement).checked).toBe(true)
   })
 
-  it('enables Save only for a valid edit, shows a refused number under its field, and Cancel restores the saved view', async () => {
+  // autobyteus-732 (DEC-012): Save and Cancel appear only with unsaved changes.
+  it('shows Save only with a change, enables it only for a valid edit, and Cancel restores the saved view', async () => {
     const { wrapper } = await mountSection(view('NOT_SET'))
-    const save = wrapper.get('[data-testid="application-configuration-save"]')
-    expect(save.attributes('disabled')).toBeDefined()
+    expect(wrapper.find('[data-testid="application-configuration-save"]').exists()).toBe(false)
 
     await wrapper.get('#application-configuration-maxLeads').setValue('500')
     expect(wrapper.get('[data-testid="application-configuration-issue-maxLeads"]').text()).toContain('at most 50')
@@ -91,27 +91,27 @@ describe('ApplicationConfigurationSection', () => {
 
     await wrapper.get('[data-testid="application-configuration-reset"]').trigger('click')
     expect((wrapper.get('#application-configuration-maxLeads').element as HTMLInputElement).value).toBe('10')
+    expect(wrapper.find('[data-testid="application-configuration-save"]').exists()).toBe(false)
   })
 
-  it('walks a secret Not set → Set → Replace → Remove without ever rendering a value', async () => {
+  // Founder (round 3): a secret is a password field saved with the other settings; its placeholder says Saved / Not set.
+  it('saves a typed secret with Save, then removes it, without ever rendering a value', async () => {
     const { wrapper, configuration } = await mountSection(view('NOT_SET', 'Ryan'))
-    expect(wrapper.get('[data-testid="application-configuration-secret-state-tavilyApiKey"]').text()).toBe('Secret not set')
+    const input = () => wrapper.get('[data-testid="application-configuration-secret-input-tavilyApiKey"]')
+    expect(input().attributes('placeholder')).toBe('Secret not set')
+    expect((input().element as HTMLInputElement).value).toBe('')
     expect(wrapper.find('[data-testid="application-configuration-secret-remove-tavilyApiKey"]').exists()).toBe(false)
 
-    await wrapper.get('[data-testid="application-configuration-secret-replace-tavilyApiKey"]').trigger('click')
-    const input = wrapper.get('input[type="password"]')
-    expect((input.element as HTMLInputElement).value).toBe('')
-    await input.setValue(SECRET)
-
+    await input().setValue(SECRET)
     fetchMock.mockResolvedValueOnce(okJson(view('SET', 'Ryan')))
     await wrapper.get('[data-testid="application-configuration-save"]').trigger('click')
     await flushPromises()
     const putInit = fetchMock.mock.calls[1]?.[1] as RequestInit
     expect(JSON.parse(String(putInit.body))).toEqual({ changes: [{ key: 'tavilyApiKey', action: 'SET_SECRET', secret: SECRET }] })
-    expect(wrapper.get('[data-testid="application-configuration-secret-state-tavilyApiKey"]').text()).toBe('Secret set')
+    expect(input().attributes('placeholder')).toBe('Secret set')
+    expect((input().element as HTMLInputElement).value).toBe('')
     expect(wrapper.html()).not.toContain(SECRET)
     expect(JSON.stringify(configuration.drafts)).not.toContain(SECRET)
-    expect(wrapper.find('input[type="password"]').exists()).toBe(false)
 
     await wrapper.get('[data-testid="application-configuration-secret-remove-tavilyApiKey"]').trigger('click')
     expect(wrapper.text()).toContain('Secret will be removed')
@@ -119,19 +119,18 @@ describe('ApplicationConfigurationSection', () => {
     await wrapper.get('[data-testid="application-configuration-save"]').trigger('click')
     await flushPromises()
     expect(JSON.parse(String((fetchMock.mock.calls[2]?.[1] as RequestInit).body))).toEqual({ changes: [{ key: 'tavilyApiKey', action: 'CLEAR' }] })
-    expect(wrapper.get('[data-testid="application-configuration-secret-state-tavilyApiKey"]').text()).toBe('Secret not set')
+    expect(input().attributes('placeholder')).toBe('Secret not set')
   })
 
-  it('shows the vault as unavailable and offers no replacement', async () => {
+  it('shows the vault as unavailable and takes no secret', async () => {
     const { wrapper } = await mountSection(view('UNAVAILABLE', 'Ryan'))
-    expect(wrapper.get('[data-testid="application-configuration-secret-state-tavilyApiKey"]').text()).toBe('Secret unavailable')
-    expect(wrapper.get('[data-testid="application-configuration-secret-replace-tavilyApiKey"]').attributes('disabled')).toBeDefined()
+    expect(wrapper.get('[data-testid="application-configuration-secret-input-tavilyApiKey"]').attributes('disabled')).toBeDefined()
+    expect(wrapper.text()).toContain('Secret unavailable')
   })
 
   it('shows the server message when a save is refused and keeps the typed value only in its input', async () => {
     const { wrapper } = await mountSection(view('NOT_SET', 'Ryan'))
-    await wrapper.get('[data-testid="application-configuration-secret-replace-tavilyApiKey"]').trigger('click')
-    await wrapper.get('input[type="password"]').setValue(SECRET)
+    await wrapper.get('[data-testid="application-configuration-secret-input-tavilyApiKey"]').setValue(SECRET)
     fetchMock.mockResolvedValueOnce({ ok: false, status: 409, json: async () => ({ detail: 'The secret vault is read-only; the secret was not saved.' }) })
 
     await wrapper.get('[data-testid="application-configuration-save"]').trigger('click')

@@ -1,0 +1,16 @@
+
+> autobyteus-workspace@ application-sdk:verify-packed /private/tmp/api732r2/wt
+> node scripts/application-sdk/verify-packed-packages.mjs --keep /private/tmp/api732r2/sdk-tarballs --installed-pnpm-only
+
+[verify-packed] packing the four packages at 0.1.1
+[verify-packed] npm: installing the devkit into an empty folder
+[verify-packed] npm: create a starter with the installed devkit
+[verify-packed] npm: installing the starter
+[verify-packed] npm: pack (no AutoByteus installation)
+[verify-packed] npm: validate --target package (no AutoByteus installation)
+[verify-packed] pnpm 10.28.2: installing the devkit into an empty folder
+[verify-packed] pnpm 10.28.2: create a starter with the installed devkit
+[verify-packed] pnpm 10.28.2: installing the starter
+[verify-packed] pnpm 10.28.2: pack (no AutoByteus installation)
+[verify-packed] pnpm 10.28.2: validate --target package (no AutoByteus installation)
+[verify-packed] the packed packages at 0.1.1 install, create a starter, pack and validate

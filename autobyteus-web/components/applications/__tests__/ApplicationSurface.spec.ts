@@ -142,7 +142,7 @@ describe('ApplicationSurface', () => {
     const loadingOverlay = wrapper.get('[data-testid="application-surface-loading-overlay"]')
     expect(canvas.classes()).toContain('opacity-0')
     expect(canvas.attributes('aria-hidden')).toBe('true')
-    expect(loadingOverlay.classes()).toContain('bg-slate-950')
+    expect(loadingOverlay.classes()).toContain('bg-slate-50')
     expect(wrapper.text()).toContain('Initializing application')
 
     const descriptor = hostHarness.props.descriptor!
@@ -239,7 +239,7 @@ describe('ApplicationSurface', () => {
     await nextTick()
 
     expect(wrapper.find('[data-testid="application-surface-loading-overlay"]').exists()).toBe(false)
-    expect(wrapper.get('[data-testid="application-surface-failure-overlay"]').classes()).toContain('bg-slate-950')
+    expect(wrapper.get('[data-testid="application-surface-failure-overlay"]').classes()).toContain('bg-slate-50')
     expect(wrapper.text()).toContain('Bootstrap bridge failed')
     expect(wrapper.get('[data-testid="application-surface-canvas"]').classes()).toContain('opacity-0')
 

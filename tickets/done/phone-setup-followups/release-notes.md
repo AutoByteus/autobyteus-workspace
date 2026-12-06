@@ -1,0 +1,11 @@
+## Phone Setup
+
+- **A first Same Wi-Fi or LAN setup now works for a node on another computer.** When that node has not yet allowed this network, Phone Setup used to say "This computer isn't on a Wi-Fi or LAN network" and leave **Allow and show QR code** greyed out, so you could not start. It now offers **Allow and show QR code**. It allows the network, checks the node's address again and shows the QR code once the node answers. If the node still does not answer at that address, the allowance is taken back and Phone Setup tells you why.
+- **Phone Setup no longer proposes a Tailscale Serve port that something else already uses.** The Advanced step first looks, read-only, at what Tailscale Serve already forwards. It uses the port that already serves this node, or otherwise the preferred port when it is free, or the first free port from 8443. AutoByteus still only shows the `tailscale serve` command and never runs it. When Serve cannot be read, Advanced shows the usual port with a short note to check that it is free first.
+- **Your phone now sees a name, not an address.** A Docker node that is registered by its URL (for example `http://localhost:8001`) is named after this computer and its port, such as "NormyMac — Docker 8001", in the QR code and on the phone. The node's entry in Nodes is not renamed.
+
+## iPhone and iPad
+
+- **The iOS app can reach a node at a Tailscale or Wi-Fi/LAN address over `http://`.** Before, iOS refused the status check to a Tailscale address (`100.64.0.0/10`) with "Can't reach <node>". The app now allows plain `http://` to the four private ranges Phone Setup offers (`100.64.0.0/10`, `10.0.0.0/8`, `172.16.0.0/12`, `192.168.0.0/16`) and keeps iOS's secure-connection rule for every other address. This needs the new iOS app build from TestFlight; the desktop and server do not change it.
+
+Checked on an iOS simulator build of this change: addresses in the four ranges are no longer refused by iOS, and a public address, an address just outside the Tailscale range and a host name still are. The Phone Setup changes were checked against this computer's real Tailscale Serve state, read-only, and in the component tests. Not tried: an actual iPhone or iPad opening a node over Tailscale or Wi-Fi (a check after the first TestFlight build with this change), and a second computer that refuses the network, live.

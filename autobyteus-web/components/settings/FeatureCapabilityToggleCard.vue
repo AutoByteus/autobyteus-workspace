@@ -49,6 +49,8 @@
     <p v-if="errorMessage" class="mt-2 text-sm text-red-600">
       {{ errorMessage }}
     </p>
+    <!-- application-full-mode-exit-732 (DEC-013): further settings of the feature, under its own switch. -->
+    <slot :enabled="store.isEnabled && store.status === 'resolved'" />
   </section>
 </template>
 

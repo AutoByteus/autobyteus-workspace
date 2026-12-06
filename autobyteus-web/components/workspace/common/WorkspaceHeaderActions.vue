@@ -12,6 +12,7 @@
       <Icon icon="heroicons:cog-6-tooth" class="w-5 h-5" />
     </button>
     <button
+      v-if="showNewRun"
       type="button"
       data-test="workspace-header-new-run"
       @click="$emit('newAgent')"
@@ -27,8 +28,12 @@
 <script setup lang="ts">
 import { Icon } from '@iconify/vue';
 
-/** `showEditConfig`: false where a run has no saved settings yet (a `temp-*` chat whose first send failed). */
-withDefaults(defineProps<{ showEditConfig?: boolean }>(), { showEditConfig: true });
+/**
+ * `showEditConfig`: false where a run has no saved settings yet (a `temp-*` chat whose first send failed).
+ * `showNewRun`: false on a run an application started (application-full-mode-exit-732): a new run there would be the
+ * user's own run in the application's folder.
+ */
+withDefaults(defineProps<{ showEditConfig?: boolean; showNewRun?: boolean }>(), { showEditConfig: true, showNewRun: true });
 defineEmits(['newAgent', 'editConfig']);
 </script>
 

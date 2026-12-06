@@ -14,9 +14,10 @@
 
   <div
     v-else-if="application && iframeLaunchId"
-    class="h-full min-h-[32rem] w-full"
+    class="h-full w-full"
   >
-    <div class="relative h-full min-h-0 overflow-hidden bg-slate-950">
+    <!-- application-full-mode-exit-732: light canvas and overlays (the dark canvas flashed between the bar and a light page). -->
+    <div class="relative h-full min-h-0 overflow-hidden bg-slate-50">
       <div
         v-if="launchDescriptor"
         class="h-full min-h-0 w-full transition-opacity duration-200"
@@ -36,15 +37,15 @@
 
       <div
         v-if="launchState === 'failed'"
-        class="absolute inset-0 flex min-h-[20rem] flex-col items-center justify-center gap-4 bg-slate-950 px-6 text-center"
+        class="absolute inset-0 flex min-h-[20rem] flex-col items-center justify-center gap-4 bg-slate-50 px-6 text-center"
         data-testid="application-surface-failure-overlay"
       >
-        <div class="rounded-full bg-red-500/15 p-3 text-red-300">
+        <div class="rounded-full bg-red-50 p-3 text-red-600">
           <Icon icon="heroicons:exclamation-triangle-20-solid" class="h-6 w-6" />
         </div>
         <div class="space-y-2">
-          <h3 class="text-lg font-semibold text-white">{{ $t('applications.components.applications.ApplicationIframeHost.initializationFailed') }}</h3>
-          <p class="max-w-xl text-sm text-slate-300">
+          <h3 class="text-base font-semibold text-slate-900">{{ $t('applications.components.applications.ApplicationIframeHost.initializationFailed') }}</h3>
+          <p class="max-w-xl text-sm text-slate-500">
             {{ launchError || $t('applications.components.applications.ApplicationIframeHost.handshakeDidNotComplete') }}
           </p>
         </div>
@@ -59,12 +60,12 @@
 
       <div
         v-else-if="(launchDescriptor || pageDescriptorLoading) && launchState !== 'bootstrapped'"
-        class="pointer-events-none absolute inset-0 flex items-center justify-center bg-slate-950 px-6"
+        class="pointer-events-none absolute inset-0 flex items-center justify-center bg-slate-50 px-6"
         data-testid="application-surface-loading-overlay"
       >
-        <div class="flex flex-col items-center gap-3 text-slate-300">
-          <div class="h-8 w-8 animate-spin rounded-full border-b-2 border-blue-400"></div>
-          <p class="text-sm font-medium text-white">{{ $t('applications.components.applications.ApplicationIframeHost.initializingApplication') }}</p>
+        <div class="flex flex-col items-center gap-3 text-slate-500">
+          <div class="h-8 w-8 animate-spin rounded-full border-2 border-slate-200 border-t-blue-600"></div>
+          <p class="text-sm font-medium text-slate-700">{{ $t('applications.components.applications.ApplicationIframeHost.initializingApplication') }}</p>
         </div>
       </div>
     </div>

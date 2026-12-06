@@ -35,6 +35,11 @@ Owns application-authored runtime orchestration after an application backend is 
 - `src/application-orchestration/stores/application-run-binding-store.ts`
 - `src/application-orchestration/stores/application-run-lookup-store.ts`
 - `src/application-orchestration/stores/application-execution-event-journal-store.ts`
+- `src/application-orchestration/stores/application-stop-marks-store.ts` (record C, autobyteus-732)
+- `src/application-orchestration/services/application-run-control-service.ts` (Enter and Stop)
+- `src/application-orchestration/services/application-agent-activity-service.ts` (Agent activity)
+- `src/application-orchestration/services/running-applications-feed.ts` (`/ws/applications/running`)
+- `src/application-orchestration/services/application-run-owners.ts` (which installed app owns a run or folder)
 - `src/application-platform/execution/application-execution-scope.ts`
 - `src/application-platform/execution/application-execution-scope-contracts.ts`
 - `src/application-platform/execution/application-execution-scope-kernel-builder.ts`
@@ -138,7 +143,9 @@ legacy-named launch-setup routes:
 
 The preview route is read-only. `PUT` validates and re-resolves current
 definitions before storing a sparse override. `DELETE` is the explicit reset
-operation. Application readiness is reported as `RUNNABLE`,
+operation. The `GET` view also names the application's own folder for its agents and teams
+(`defaultWorkspaceRootPath`, `<data>/applications/<folder name>/workspace`, record L of autobyteus-732): the agent and team
+editors show it as the Default folder whether or not a custom folder is saved. Application readiness is reported as `RUNNABLE`,
 `INVALID_PACKAGE`, or `HOST_REQUIREMENT_MISSING`; saved-override validity is
 reported separately so an invalid override cannot be confused with a missing
 package default.
@@ -197,6 +204,20 @@ Global run lookup state lives separately under:
 - active table: `__autobyteus_application_run_lookup`
 
 That global lookup maps observed runtime `runId` values back to `{ applicationId, bindingId }` so runtime-originated events can be routed to the correct application binding without scanning every app.
+
+The lookup keeps every binding's runs, ended ones too (autobyteus-732, SR-008): a binding's terminal transition no
+longer removes its rows, so the run history can tell which installed application owns a run (records G and H in
+[Applications](./applications.md#running-stopping-and-the-runs-an-application-starts-autobyteus-732)). It is an index:
+`resumeApplication` rebuilds an app's rows from all its binding records in one transaction, then observes only the
+open bindings again. `applicationRunOf` answers `null` for an ended binding's runs. A binding's terminal transition also
+records, once, how the binding ended (`ended_as`, record D: `FAILED` when the binding was failed at its end, else
+`STOPPED` when its run was still working, else `DONE`), which Agent activity shows for an ended binding.
+
+The same global database holds the application folders (record A, `__autobyteus_application_folders`) and the user's
+stop marks (record C, `__autobyteus_user_stopped_applications`). While an app is marked stopped nothing starts its worker:
+lifecycle events wait in the journal until Enter resumes them, and a live published-artifact relay is refused by
+`ensureReady` (`APPLICATION_STOPPED`) and logged like any relay failure; the app reconciles through
+`publishedArtifacts.list(...)` after Enter.
 
 ## Application Run Ownership Lease
 

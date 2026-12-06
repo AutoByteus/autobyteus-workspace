@@ -6,6 +6,12 @@ import type { RunTreeWorkspaceNode } from '~/utils/runTreeProjection';
 
 export type RunKnownStatus = 'ACTIVE' | 'IDLE' | 'ERROR' | 'TERMINATED';
 
+/** The installed application that started a run, or owns a folder (autobyteus-732, records G and H). */
+export interface RunOwnerApplication {
+  applicationId: string;
+  name: string;
+}
+
 export interface RunHistoryItem {
   runId: string;
   /** The run's name from the server (autobyteus-461 SR-091): a delegated run's slot; null for one nobody delegated (its definition names it). */
@@ -22,6 +28,8 @@ export interface RunHistoryItem {
   statusSource?: string;
   /** The run has a collaboration package (task children brought in with `@`). */
   hasCollaboration?: boolean;
+  /** The installed application that started it: read-only, no delete (autobyteus-732, G). */
+  application?: RunOwnerApplication | null;
 }
 
 export interface RunHistoryAgentGroup {
@@ -34,6 +42,8 @@ export interface RunHistoryAgentGroup {
 export interface RunHistoryWorkspaceGroup {
   workspaceRootPath: string;
   workspaceName: string;
+  /** The installed application whose folder this is (autobyteus-732, H). */
+  application?: RunOwnerApplication | null;
   agentDefinitions: RunHistoryAgentGroup[];
   teamDefinitions: TeamRunHistoryDefinitionGroup[];
 }
@@ -95,6 +105,8 @@ export interface RunResumeConfigPayload {
   isActive: boolean;
   metadataConfig: RunMetadataConfigPayload;
   modelConfigEditability: RunModelConfigEditability;
+  /** The installed application that started it: the run view is read-only (autobyteus-732, G). */
+  application?: RunOwnerApplication | null;
 }
 
 export type TeamRunDeleteLifecycle = 'READY' | 'CLEANUP_PENDING';
@@ -131,6 +143,8 @@ export interface TeamRunHistoryItem {
   isActive: boolean;
   rootTeam: TeamRunExecutionTreeDto['root_team'];
   members: TeamRunMemberHistoryItem[];
+  /** The installed application that started it (autobyteus-732, G). */
+  application?: RunOwnerApplication | null;
 }
 
 export interface TeamRunHistoryDefinitionGroup {
@@ -146,6 +160,8 @@ export interface TeamRunResumeConfigPayload {
   isActive: boolean;
   executionTree: TeamRunExecutionTreeDto;
   modelConfigEditability: RunModelConfigEditability;
+  /** The installed application that started it: the run view is read-only (autobyteus-732, G). */
+  application?: RunOwnerApplication | null;
 }
 
 export interface TeamRunExecutionCheckpointPayload {
@@ -262,6 +278,7 @@ export interface GetTeamRunResumeConfigQueryData {
     isActive: boolean;
     executionTree: unknown;
     modelConfigEditability: RunModelConfigEditability;
+    application?: RunOwnerApplication | null;
   };
 }
 

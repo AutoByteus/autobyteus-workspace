@@ -214,7 +214,7 @@
   "tests/unit/application-engine/application-handler-context-factory.test.ts": 1,
   "tests/unit/application-orchestration/application-availability-service.test.ts": 1,
   "tests/unit/application-orchestration/application-execution-event-dispatch-service.test.ts": 2,
-  "tests/unit/application-orchestration/application-execution-event-journal-recovery.test.ts": 3,
+  "tests/unit/application-orchestration/application-execution-event-journal-recovery.test.ts": 2,
   "tests/unit/application-orchestration/application-orchestration-host-service.test.ts": 12,
   "tests/unit/application-orchestration/application-orchestration-recovery-service.test.ts": 3,
   "tests/unit/application-orchestration/application-run-binding-launch-service.test.ts": 5,

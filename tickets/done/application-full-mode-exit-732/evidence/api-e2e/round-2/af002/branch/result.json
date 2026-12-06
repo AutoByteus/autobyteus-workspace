@@ -1,0 +1,36 @@
+{
+  "root": "/private/tmp/api732r2/wt",
+  "steps": [
+    {
+      "step": "first start",
+      "healthy": true
+    },
+    {
+      "step": "import",
+      "errors": null,
+      "packages": [
+        "application-local:%2Fprivate%2Fvar%2Ffolders%2F7w%2F9r4_s1_s42z3f7c136bpjf0r0000gn%2FT%2Faf002-Rpbuam%2Fpackage"
+      ]
+    },
+    {
+      "step": "remove package (app never entered)",
+      "appListedBefore": 1,
+      "errors": null
+    },
+    {
+      "step": "restart",
+      "healthy": false,
+      "exitCode": 1
+    }
+  ],
+  "applicationsAfterImport": [
+    "_global",
+    "configuration-probe"
+  ],
+  "applicationsAfterRemove": [
+    "_global",
+    "configuration-probe"
+  ],
+  "secondStartError": "Error: Startup presence 'PERSISTED_ONLY' for 'bundle-app__6170706c69636174696f6e2d6c6f63616c3a25324670726976617465253246766172253246666f6c6465727325324637772532463972345f73315f7334327a3366376331333662706a66307230303030676e2532465425324661663030322d52706275616d2532467061636b616765__636f6e66696775726174696f6e2d70726f6265' cannot produce NO_PERSISTED_STATE.",
+  "result": "node did not start"
+}

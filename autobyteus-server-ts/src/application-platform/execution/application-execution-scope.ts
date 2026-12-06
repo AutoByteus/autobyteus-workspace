@@ -7,6 +7,7 @@ import type {
   ApplicationExecutionInputDisposition,
   ApplicationExecutionLifecycle,
   ApplicationExecutionMemoryLookup,
+  ApplicationExecutionRunRows,
   ApplicationExecutionScopeBuildInput,
   ApplicationExecutionStreaming,
   ApplicationExecutionToolReadiness,
@@ -23,6 +24,9 @@ import {
 type ScopeState = "OPEN" | "QUIESCED" | "CLOSED";
 
 const ACCEPTED = Object.freeze({ kind: "ACCEPTED" } as const);
+const logger = {
+  warn: (...args: unknown[]) => console.warn(...args),
+};
 const NOT_AVAILABLE = Object.freeze({ kind: "NOT_AVAILABLE" } as const);
 
 export class ApplicationExecutionScope {
@@ -33,6 +37,7 @@ export class ApplicationExecutionScope {
   readonly memory: ApplicationExecutionMemoryLookup;
   readonly toolReadiness: ApplicationExecutionToolReadiness;
   readonly lifecycle: ApplicationExecutionLifecycle;
+  readonly runRows: ApplicationExecutionRunRows;
 
   private state: ScopeState = "OPEN";
   private closePromise: Promise<void> | null = null;
@@ -98,6 +103,7 @@ export class ApplicationExecutionScope {
       publishedArtifactPublisher: this.kernel.publicationService,
       assertReady: () => this.kernel.sessionAuthority.assertReady(),
     });
+    this.runRows = kernel.runRows;
     this.lifecycle = Object.freeze<ApplicationExecutionLifecycle>({
       quiesce: () => this.quiesce(),
       close: () => this.close(),
@@ -148,7 +154,11 @@ export class ApplicationExecutionScope {
   ): Promise<ApplicationExecutionInputDisposition> {
     const run = await this.kernel.agentRunService.resolveAgentRun(runId);
     if (!run) return NOT_AVAILABLE;
-    return mapInputDisposition(await run.postUserMessage(message));
+    const disposition = mapInputDisposition(await run.postUserMessage(message));
+    if (disposition === ACCEPTED) {
+      await recordTitle(runId, () => this.kernel.agentRunService.recordRunTitle(runId, message.content));
+    }
+    return disposition;
   }
 
   private async postTeamInput(
@@ -158,7 +168,11 @@ export class ApplicationExecutionScope {
   ): Promise<ApplicationExecutionInputDisposition> {
     const run = await this.kernel.teamRunService.resolveActiveTeamRun(teamRunId);
     if (!run) return NOT_AVAILABLE;
-    return mapInputDisposition(await run.postMessage(message, targetAgentRunId));
+    const disposition = mapInputDisposition(await run.postMessage(message, targetAgentRunId));
+    if (disposition === ACCEPTED) {
+      await recordTitle(teamRunId, () => this.kernel.teamRunService.recordRunTitle(teamRunId, message.content));
+    }
+    return disposition;
   }
 
   private projectTeamLaunch(
@@ -207,3 +221,16 @@ const mapInputDisposition = (
 ): ApplicationExecutionInputDisposition => result.accepted
   ? ACCEPTED
   : Object.freeze({ kind: "REJECTED", message: result.message ?? null });
+
+/**
+ * Record E `request` (autobyteus-732, SR-010): every input an app sends, a launch's initial input included, passes here,
+ * so an accepted one names its run, as the Studio's input paths do (`recordRunTitle`: the catalog keeps the first
+ * non-empty text). The input was accepted either way: a failed title write is logged, not returned.
+ */
+const recordTitle = async (runId: string, write: () => Promise<void>): Promise<void> => {
+  try {
+    await write();
+  } catch (error) {
+    logger.warn(`Failed to record the title of application run '${runId}': ${String(error)}`);
+  }
+};

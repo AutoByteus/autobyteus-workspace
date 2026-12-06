@@ -1,0 +1,7 @@
+page.waitForSelector: Timeout 20000ms exceeded.
+Call log:
+  - waiting for locator('[data-test="workspace-adaptive-layout"]') to be visible
+
+    at run (/private/tmp/api732r3/wt/autobyteus-web/tests/e2e/workspace-responsive-probe.mjs:1264:20) {
+  name: 'TimeoutError'
+}

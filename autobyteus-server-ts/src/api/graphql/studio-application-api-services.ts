@@ -15,6 +15,7 @@ import type { CollaborationRootHistoryService } from "../../run-history/services
 import type { RunTreeView } from "../../agent-collaboration/delegation/run-tree-view.js";
 import type { DelegatedRunAgentsReader } from "../../run-history/services/delegated-run-agents-reader.js";
 import type { RunViewStreams } from "../../agent-collaboration/delegation/run-view-stream.js";
+import type { ApplicationPlatformQueryContracts } from "../../application-platform/runtime/application-platform-runtime-contracts.js";
 
 type StudioApplicationApiServices = Readonly<{
   agentDefinitionService: AgentDefinitionService;
@@ -37,6 +38,8 @@ type StudioApplicationApiServices = Readonly<{
   packageQueries: ApplicationPackageRegistryService;
   packageCommands: ApplicationPackageCommandService;
   applicationListing: ApplicationListingService;
+  /** An application's Agent activity (autobyteus-732, record E). */
+  applicationAgentActivity: ApplicationPlatformQueryContracts["agentActivity"];
 }>;
 
 let configuredServices: StudioApplicationApiServices | null = null;
@@ -62,6 +65,7 @@ export const configureStudioApplicationApiServices = (
     || !services.packageQueries
     || !services.packageCommands
     || !services.applicationListing
+    || !services.applicationAgentActivity
   ) {
     throw new Error("Complete Studio application API services are required.");
   }
@@ -132,6 +136,9 @@ export const getStudioApplicationPackageCommands =
 
 export const getStudioApplicationListing =
   (): ApplicationListingService => requireConfiguredServices().applicationListing;
+
+export const getStudioApplicationAgentActivity = (): ApplicationPlatformQueryContracts["agentActivity"] =>
+  requireConfiguredServices().applicationAgentActivity;
 
 export const getStudioRunTreeView = (): RunTreeView =>
   requireConfiguredServices().runTree;

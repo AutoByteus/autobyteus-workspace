@@ -160,6 +160,7 @@ describe("AgentRunService termination", () => {
     mocks.agentRunManager.getActiveRun.mockReturnValue({
       runId: "run-codex-error",
       isActive: vi.fn().mockReturnValue(true),
+      getStatusSnapshot: vi.fn(() => ({ status: "idle" })),
       subscribeToEvents: vi.fn().mockImplementation((listener) => {
         emitRunEvent = listener;
         return vi.fn();

@@ -34,6 +34,7 @@ const teamHistory = (rows: TeamRunIndexRow[]) => ({
     teamRunId: r.teamRunId, displayName: null, teamDefinitionId: r.teamDefinitionId, teamDefinitionName: r.teamDefinitionName, coordinatorAddress: "/lead",
     workspaceRootPath: "/ws", summary: "", createdAt: r.createdAt, lastActivityAt: r.createdAt, archivedAt: null, terminatedAt: null, isActive: false, members: [],
     rootTeam: {} as never,
+    application: null,
   })),
 });
 

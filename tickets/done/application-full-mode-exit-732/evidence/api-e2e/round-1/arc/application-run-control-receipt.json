@@ -1,0 +1,185 @@
+{
+  "at": "2026-12-06T00:30:56.861Z",
+  "ARC-01.folders": [
+    "configuration-probe",
+    "configuration-probe-2"
+  ],
+  "ARC-01.appFolderAfterImport": [
+    "runtime",
+    "workspace"
+  ],
+  "ARC-01.appFolderAfterEnter": [
+    "db",
+    "logs",
+    "runtime",
+    "workspace"
+  ],
+  "ARC-01.teamRun": {
+    "workspaceRootPath": "/private/tmp/api732/wt/autobyteus-server-ts/tests/.tmp/app-run-control-90309-1796517048769-869385/applications/configuration-probe/workspace",
+    "members": [
+      {
+        "memberAddress": "/probe",
+        "agentRunId": "probe_agent_f2e9a9dd6857499f840452a897896a3a",
+        "workspaceRootPath": "/private/tmp/api732/wt/autobyteus-server-ts/tests/.tmp/app-run-control-90309-1796517048769-869385/applications/configuration-probe/workspace"
+      }
+    ]
+  },
+  "ARC-01.workspaceEntries": [],
+  "ARC-02.secondWindowOnConnect": {
+    "applications": [
+      {
+        "applicationId": "bundle-app__6170706c69636174696f6e2d6c6f63616c3a25324670726976617465253246766172253246666f6c6465727325324637772532463972345f73315f7334327a3366376331333662706a66307230303030676e253246542532466172632d706b672d612d72354a7a4d672532467061636b616765__636f6e66696775726174696f6e2d70726f6265",
+        "state": "RUNNING",
+        "workingAgentCount": 1
+      }
+    ],
+    "stoppedApplicationIds": []
+  },
+  "ARC-02.invalidCredential": {
+    "closeCode": 4401,
+    "messages": 0
+  },
+  "ARC-03.activity": [
+    {
+      "runId": "probe_team_1a9e5de6bebf4aecb0cc151a391e2394",
+      "runKind": "AGENT_TEAM",
+      "name": "Probe Team",
+      "request": "",
+      "status": "WORKING",
+      "lastActivityAt": "2026-12-06T00:30:51.855Z"
+    },
+    {
+      "runId": "probe_team_9ce0e0308d81438d9572bf3593bade2b",
+      "runKind": "AGENT_TEAM",
+      "name": "Probe Team",
+      "request": "",
+      "status": "DONE",
+      "lastActivityAt": "2026-12-06T00:30:51.275Z"
+    }
+  ],
+  "ARC-03.memberStop": {
+    "success": false,
+    "message": "This run belongs to an application's team. Stop the team to stop it.",
+    "code": "RUN_OWNED_BY_APPLICATION"
+  },
+  "ARC-04.stopAnswer": {
+    "status": 200,
+    "body": {
+      "applicationId": "bundle-app__6170706c69636174696f6e2d6c6f63616c3a25324670726976617465253246766172253246666f6c6465727325324637772532463972345f73315f7334327a3366376331333662706a66307230303030676e253246542532466172632d706b672d612d72354a7a4d672532467061636b616765__636f6e66696775726174696f6e2d70726f6265",
+      "state": "stopped",
+      "ready": false,
+      "startedAt": null,
+      "lastFailure": null,
+      "exposures": null
+    }
+  },
+  "ARC-04.feed.A": {
+    "applications": [],
+    "stoppedApplicationIds": [
+      "bundle-app__6170706c69636174696f6e2d6c6f63616c3a25324670726976617465253246766172253246666f6c6465727325324637772532463972345f73315f7334327a3366376331333662706a66307230303030676e253246542532466172632d706b672d612d72354a7a4d672532467061636b616765__636f6e66696775726174696f6e2d70726f6265"
+    ]
+  },
+  "ARC-04.feed.B": {
+    "applications": [],
+    "stoppedApplicationIds": [
+      "bundle-app__6170706c69636174696f6e2d6c6f63616c3a25324670726976617465253246766172253246666f6c6465727325324637772532463972345f73315f7334327a3366376331333662706a66307230303030676e253246542532466172632d706b672d612d72354a7a4d672532467061636b616765__636f6e66696775726174696f6e2d70726f6265"
+    ]
+  },
+  "ARC-04.activity": [
+    {
+      "runId": "probe_team_1a9e5de6bebf4aecb0cc151a391e2394",
+      "runKind": "AGENT_TEAM",
+      "name": "Probe Team",
+      "request": "",
+      "status": "STOPPED",
+      "lastActivityAt": "2026-12-06T00:30:52.837Z"
+    },
+    {
+      "runId": "probe_team_fbb1954b6dab4345bd0c365dae1cf134",
+      "runKind": "AGENT_TEAM",
+      "name": "Probe Team",
+      "request": "",
+      "status": "STOPPED",
+      "lastActivityAt": "2026-12-06T00:30:52.743Z"
+    },
+    {
+      "runId": "probe_team_9ce0e0308d81438d9572bf3593bade2b",
+      "runKind": "AGENT_TEAM",
+      "name": "Probe Team",
+      "request": "",
+      "status": "DONE",
+      "lastActivityAt": "2026-12-06T00:30:51.275Z"
+    }
+  ],
+  "ARC-04.pageTraffic": {
+    "status": 409,
+    "body": {
+      "detail": "Configuration Probe is stopped. Open it in AutoByteus to use its tools.",
+      "code": "APPLICATION_STOPPED",
+      "applicationId": "bundle-app__6170706c69636174696f6e2d6c6f63616c3a25324670726976617465253246766172253246666f6c6465727325324637772532463972345f73315f7334327a3366376331333662706a66307230303030676e253246542532466172632d706b672d612d72354a7a4d672532467061636b616765__636f6e66696775726174696f6e2d70726f6265"
+    }
+  },
+  "ARC-05.feedAfterRestart": {
+    "applications": [],
+    "stoppedApplicationIds": [
+      "bundle-app__6170706c69636174696f6e2d6c6f63616c3a25324670726976617465253246766172253246666f6c6465727325324637772532463972345f73315f7334327a3366376331333662706a66307230303030676e253246542532466172632d706b672d612d72354a7a4d672532467061636b616765__636f6e66696775726174696f6e2d70726f6265"
+    ]
+  },
+  "ARC-05.workers": {
+    "beforeStop": {
+      "pid": 90347,
+      "startedAt": "2026-12-06T00:30:50.912Z",
+      "ticks": 0
+    },
+    "afterEnter": {
+      "pid": 90527,
+      "startedAt": "2026-12-06T00:30:56.460Z",
+      "ticks": 0
+    }
+  },
+  "ARC-06.switchOff": [
+    {
+      "workspaceRootPath": "/private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/arc-user-workspace-qrmNkw",
+      "application": null
+    }
+  ],
+  "ARC-06.deleteRefused": {
+    "success": false,
+    "message": "This run belongs to Configuration Probe. Remove the application to delete its runs.",
+    "code": "RUN_OWNED_BY_APPLICATION"
+  },
+  "ARC-06.switchOn": {
+    "application": {
+      "applicationId": "bundle-app__6170706c69636174696f6e2d6c6f63616c3a25324670726976617465253246766172253246666f6c6465727325324637772532463972345f73315f7334327a3366376331333662706a66307230303030676e253246542532466172632d706b672d612d72354a7a4d672532467061636b616765__636f6e66696775726174696f6e2d70726f6265",
+      "name": "Configuration Probe"
+    },
+    "runs": [
+      {
+        "id": "probe_team_fbb1954b6dab4345bd0c365dae1cf134",
+        "application": {
+          "applicationId": "bundle-app__6170706c69636174696f6e2d6c6f63616c3a25324670726976617465253246766172253246666f6c6465727325324637772532463972345f73315f7334327a3366376331333662706a66307230303030676e253246542532466172632d706b672d612d72354a7a4d672532467061636b616765__636f6e66696775726174696f6e2d70726f6265",
+          "name": "Configuration Probe"
+        }
+      },
+      {
+        "id": "probe_team_1a9e5de6bebf4aecb0cc151a391e2394",
+        "application": {
+          "applicationId": "bundle-app__6170706c69636174696f6e2d6c6f63616c3a25324670726976617465253246766172253246666f6c6465727325324637772532463972345f73315f7334327a3366376331333662706a66307230303030676e253246542532466172632d706b672d612d72354a7a4d672532467061636b616765__636f6e66696775726174696f6e2d70726f6265",
+          "name": "Configuration Probe"
+        }
+      },
+      {
+        "id": "probe_team_9ce0e0308d81438d9572bf3593bade2b",
+        "application": {
+          "applicationId": "bundle-app__6170706c69636174696f6e2d6c6f63616c3a25324670726976617465253246766172253246666f6c6465727325324637772532463972345f73315f7334327a3366376331333662706a66307230303030676e253246542532466172632d706b672d612d72354a7a4d672532467061636b616765__636f6e66696775726174696f6e2d70726f6265",
+          "name": "Configuration Probe"
+        }
+      }
+    ]
+  },
+  "ARC-06.deleteAfterRemoval": {
+    "success": true,
+    "message": "Team run 'probe_team_9ce0e0308d81438d9572bf3593bade2b' deleted permanently.",
+    "code": null
+  }
+}

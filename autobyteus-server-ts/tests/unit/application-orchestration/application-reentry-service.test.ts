@@ -68,6 +68,7 @@ describe("ApplicationReentryService application-tool participant lifecycle", () 
         }),
       },
       applicationAgentToolCallLifecycle: lifecycle,
+      runControl: { returnToolLaneToService: async (applicationId: string) => lifecycle.open(applicationId) },
     });
 
     const preparation = service.prepareParticipants(["app-a"]);
@@ -121,6 +122,7 @@ describe("ApplicationReentryService application-tool participant lifecycle", () 
         stop: vi.fn(async () => undefined),
       },
       applicationAgentToolCallLifecycle: lifecycle,
+      runControl: { returnToolLaneToService: async (applicationId: string) => lifecycle.open(applicationId) },
     });
 
     const token = await service.prepareParticipants(["removed", "invalid"]);
@@ -157,6 +159,7 @@ describe("ApplicationReentryService application-tool participant lifecycle", () 
       eventDispatchService: { suspendApplication: vi.fn(), resumePendingEventsForApplication: vi.fn(async () => undefined) },
       engineLauncher: { stop },
       applicationAgentToolCallLifecycle: lifecycle,
+      runControl: { returnToolLaneToService: async (applicationId: string) => lifecycle.open(applicationId) },
     });
 
     const token = await service.prepareParticipants(["app-a"]);

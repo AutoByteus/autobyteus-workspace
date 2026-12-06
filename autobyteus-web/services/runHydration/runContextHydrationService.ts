@@ -1,4 +1,5 @@
 import { getApolloClient } from '~/utils/apolloClient';
+import { useApplicationRunOwnersStore } from '~/stores/applicationRunOwnersStore';
 import { useAgentDefinitionStore } from '~/stores/agentDefinitionStore';
 import { useAgentContextsStore } from '~/stores/agentContextsStore';
 import { GetAgentRunResumeConfig } from '~/graphql/queries/runHistoryQueries';
@@ -55,6 +56,7 @@ export const loadRunContextHydrationCandidate = async (
   if (!resumeConfig) {
     throw new Error('Run resume config payload is missing.');
   }
+  useApplicationRunOwnersStore().record(input.runId, resumeConfig.application);
 
   let workspaceMetadata = await input.resolveWorkspaceMetadataByRootPath(
     resumeConfig.metadataConfig.workspaceRootPath,

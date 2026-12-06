@@ -2,6 +2,7 @@ import { AppConfigProvider } from "../../src/config/app-config-provider.js";
 import { ensureTestDataDir, getTestDatabaseUrl } from "./prisma-test-config.js";
 import { configureTokenUsageCapability } from "../../src/token-usage/providers/token-usage-capability.js";
 import { configureCustomLlmProviderAvailability } from "../../src/llm-management/llm-providers/stores/custom-llm-provider-availability.js";
+import { configureApplicationStorageCapability } from "../../src/application-storage/application-storage-capability.js";
 
 // The shared test data folder's database, which the global setup migrated: `repository_prisma`'s own input in
 // tests (autobyteus-623). The server never reads DATABASE_URL; its config derives the same file from the folder.
@@ -23,3 +24,6 @@ AppConfigProvider.getConfig = () => providerState.instance ?? AppConfigProvider.
 // Tests start as an install whose migrations have all succeeded; a test that needs a pending capability sets it.
 configureTokenUsageCapability({ kind: "READY" });
 configureCustomLlmProviderAvailability(true);
+// Application folders are migrated (autobyteus-732, `20261204_application_short_folders`): in-process servers and stores
+// read and allocate folder records. A test of the held-back state sets it pending itself.
+configureApplicationStorageCapability(true);

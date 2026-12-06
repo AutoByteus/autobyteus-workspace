@@ -18,8 +18,7 @@ import {
   BUILT_IN_APPLICATION_PACKAGE_ID,
   FileApplicationBundleProvider,
 } from "../../../src/application-bundles/providers/file-application-bundle-provider.js";
-import { ApplicationStorageLifecycleService } from "../../../src/application-storage/services/application-storage-lifecycle-service.js";
-import { ApplicationPlatformStateStore } from "../../../src/application-storage/stores/application-platform-state-store.js";
+import type { ApplicationStorageLifecycleService } from "../../../src/application-storage/services/application-storage-lifecycle-service.js";
 import { ApplicationEngineController } from "../../../src/application-engine/services/application-engine-controller.js";
 import { ApplicationBackendApiGatewayService } from "../../../src/application-backend-api-gateway/services/application-backend-api-gateway-service.js";
 import {
@@ -58,6 +57,7 @@ import { PublishedArtifactSnapshotStore } from "../../../src/services/published-
 import { buildPublishedArtifactId } from "../../../src/services/published-artifacts/published-artifact-types.js";
 import { ApplicationAvailabilityStateRegistry } from "../../../src/application-platform/runtime/application-availability-state-registry.js";
 import { createApplicationEngineTestRuntime } from "./application-engine-test-runtime.js";
+import { createTestApplicationStorage, type TestApplicationStorage } from "../../helpers/application-storage-composition.js";
 
 const applicationBackendState = vi.hoisted(() => ({
   apiGatewayService: null as ApplicationBackendApiGatewayService | null,
@@ -403,6 +403,7 @@ describe("Brief Studio imported package integration", () => {
   let bundleService: ApplicationBundleService;
   let engineRuntime: ReturnType<typeof createApplicationEngineTestRuntime>;
   let storageLifecycleService: ApplicationStorageLifecycleService;
+  let storage: TestApplicationStorage;
   let applicationId: string;
   let startupGate: ApplicationOrchestrationStartupGate;
   let notificationSocket: WebSocket | null;
@@ -432,8 +433,7 @@ describe("Brief Studio imported package integration", () => {
     await fs.mkdir(builtInAppRoot, { recursive: true });
     await fs.mkdir(appDataRoot, { recursive: true });
 
-    ApplicationStorageLifecycleService.resetInstance();
-    appConfigProvider.resetForTests();
+        appConfigProvider.resetForTests();
     appConfigProvider.initialize({ appDataDir: appDataRoot });
 
     const provider = new FileApplicationBundleProvider(
@@ -490,19 +490,18 @@ describe("Brief Studio imported package integration", () => {
     }
     applicationId = bundle.id;
 
-    storageLifecycleService = ApplicationStorageLifecycleService.getInstance({
+    storage = createTestApplicationStorage({
       appConfig: {
         getAppDataDir: () => appDataRoot,
       } as never,
       applicationBundleService: bundleService as never,
     });
+    storageLifecycleService = storage.storageLifecycleService;
 
-    const platformStateStore = new ApplicationPlatformStateStore({
-      storageLifecycleService,
-    });
+    const platformStateStore = storage.platformStateStore;
     bindingStore = new ApplicationRunBindingStore({ platformStateStore });
     const journalStore = new ApplicationExecutionEventJournalStore({ platformStateStore });
-    lookupStore = new ApplicationRunLookupStore();
+    lookupStore = new ApplicationRunLookupStore({ globalPlatformStateStore: storage.globalPlatformStateStore });
     const eventDispatchQueue = new ApplicationExecutionEventDispatchQueue();
     ingressService = new ApplicationExecutionEventIngressService({
       journalStore,
@@ -780,7 +779,6 @@ describe("Brief Studio imported package integration", () => {
     const lifecycleHub = new ApplicationRunBindingLifecycleHub();
     const terminalTransitionService = new ApplicationRunBindingTerminalTransitionService({
       bindingStore,
-      lookupStore,
       ingressService,
       lifecycleHub,
     });
@@ -839,6 +837,7 @@ describe("Brief Studio imported package integration", () => {
       eventQueue: eventDispatchQueue,
       engineLauncher: engineRuntime.engineLauncher,
       engineController,
+      stopMarks: { isStopped: () => false },
     });
 
     applicationBackendState.notificationHub = engineRuntime.notificationHub;
@@ -871,6 +870,7 @@ describe("Brief Studio imported package integration", () => {
         notifications: applicationBackendState.notificationHub!,
         backend: applicationBackendState.apiGatewayService!,
         agentCommunication: {} as never,
+        runningApplications: { subscribe: () => () => undefined },
       },
       lifecycle: { awaitReady: async () => undefined } as never,
     });
@@ -1473,7 +1473,7 @@ describe("Brief Studio imported package integration", () => {
       ],
     });
 
-    const layout = storageLifecycleService.getStorageLayout(applicationId);
+    const layout = storage.layoutOf(applicationId);
     const appDb = new DatabaseSync(layout.appDatabasePath);
     try {
     const counts = {
@@ -1581,7 +1581,7 @@ describe("Brief Studio imported package integration", () => {
         event: writerArtifactEvent,
       });
 
-      const layout = storageLifecycleService.getStorageLayout(applicationId);
+      const layout = storage.layoutOf(applicationId);
       await vi.waitFor(() => {
         const appDb = new DatabaseSync(layout.appDatabasePath);
         try {
@@ -1659,7 +1659,7 @@ describe("Brief Studio imported package integration", () => {
       }),
     ]);
 
-    const layout = storageLifecycleService.getStorageLayout(applicationId);
+    const layout = storage.layoutOf(applicationId);
     const appDb = new DatabaseSync(layout.appDatabasePath);
     try {
       const counts = {
@@ -1690,7 +1690,7 @@ describe("Brief Studio imported package integration", () => {
   it("rejects unexpected Brief Studio producers without committing projection state", async () => {
     expect(await bundleService.getApplicationById(applicationId)).not.toBeNull();
     await storageLifecycleService.ensureStoragePrepared(applicationId);
-    const layout = storageLifecycleService.getStorageLayout(applicationId);
+    const layout = storage.layoutOf(applicationId);
     const seededDb = new DatabaseSync(layout.appDatabasePath);
     try {
       seededDb.prepare(

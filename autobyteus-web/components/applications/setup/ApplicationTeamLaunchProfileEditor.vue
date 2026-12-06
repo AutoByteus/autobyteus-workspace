@@ -1,33 +1,35 @@
 <template>
-  <div class="space-y-5">
-    <div class="grid gap-4 lg:grid-cols-2">
+  <!-- application-full-mode-exit-732: the fields join the slot editor's two-column grid; no help sentences; the
+       per-member choices are folded under "Different model for each member". -->
+  <div class="contents">
+    <div class="contents">
       <label v-if="supportsRuntimeKind" class="block">
         <span class="mb-1 block text-sm font-medium text-slate-700">
           {{ $t('applications.components.applications.ApplicationLaunchSetupPanel.runtimeLabel') }}
         </span>
-        <select
-          :value="normalizedStoredRuntimeKind"
-          :disabled="disabled || preserveInvalidSavedOverride"
-          class="block w-full rounded-md border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 shadow-sm focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-500 disabled:cursor-not-allowed disabled:bg-slate-100 disabled:text-slate-500"
-          @change="updateDefaults({ runtimeKind: ($event.target as HTMLSelectElement).value, llmModelIdentifier: '' }, true)"
-        >
-          <option value="">
-            {{ hasMixedInheritedRuntimes
-              ? $t('applications.components.applications.ApplicationLaunchSetupPanel.mixedInheritedRuntime')
-              : $t('applications.components.applications.ApplicationLaunchSetupPanel.useApplicationDefaultRuntime') }}
-          </option>
-          <option
-            v-for="option in runtimeOptions"
-            :key="option.value"
-            :value="option.value"
-            :disabled="!option.enabled"
+        <div class="relative">
+          <select
+            :value="normalizedStoredRuntimeKind"
+            :disabled="disabled || preserveInvalidSavedOverride"
+            class="block w-full appearance-none rounded-md border border-slate-300 bg-white py-2 pl-3 pr-9 text-sm text-slate-900 shadow-sm focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-500 disabled:cursor-not-allowed disabled:bg-slate-100 disabled:text-slate-500"
+            @change="updateDefaults({ runtimeKind: ($event.target as HTMLSelectElement).value, llmModelIdentifier: '' }, true)"
           >
-            {{ option.label }}
-          </option>
-        </select>
-        <p class="mt-1 text-xs text-slate-500">
-          {{ $t('applications.components.applications.ApplicationLaunchSetupPanel.runtimeHelp') }}
-        </p>
+            <option value="">
+              {{ hasMixedInheritedRuntimes
+                ? $t('applications.components.applications.ApplicationLaunchSetupPanel.mixedInheritedRuntime')
+                : (inheritedRuntimeKind ? agentRuntimeName(inheritedRuntimeKind) : $t('applications.components.applications.ApplicationLaunchSetupPanel.useApplicationDefaultRuntime')) }}
+            </option>
+            <option
+              v-for="option in runtimeOptions.filter((entry) => hasMixedInheritedRuntimes || entry.value !== inheritedRuntimeKind)"
+              :key="option.value"
+              :value="option.value"
+              :disabled="!option.enabled"
+            >
+              {{ option.label }}
+            </option>
+          </select>
+          <Icon icon="heroicons:chevron-down-20-solid" class="pointer-events-none absolute right-2.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-500" aria-hidden="true" />
+        </div>
       </label>
 
       <div v-if="supportsModelIdentifier">
@@ -50,30 +52,27 @@
           @open="refreshModelsOnOpen"
           @refresh="refreshModels"
         />
-        <p class="mt-1 text-xs text-slate-500">
-          {{ $t('applications.components.applications.ApplicationLaunchSetupPanel.modelHelp') }}
-        </p>
       </div>
     </div>
 
-    <div v-if="supportsWorkspaceRootPath">
+    <!-- application-full-mode-exit-732 (Solution Designer review, change 2): a team's folder offers the application's
+         own folder as its default, exactly like an agent's (the server falls back to it for the team and its members). -->
+    <div v-if="supportsWorkspaceRootPath" class="min-w-0 md:col-span-2">
       <label class="mb-1 block text-sm font-medium text-slate-700">
         {{ $t('applications.components.applications.ApplicationLaunchSetupPanel.workspaceRootPathLabel') }}
       </label>
       <ApplicationWorkspaceRootSelector
         :model-value="draft.defaults.workspaceRootPath"
+        :default-path="defaultFolder"
         :disabled="disabled || preserveInvalidSavedOverride"
         @update:model-value="updateDefaults({ workspaceRootPath: $event })"
       />
-      <p class="mt-1 text-xs text-slate-500">
-        {{ $t('applications.components.applications.ApplicationLaunchSetupPanel.workspaceRootPathHelp') }}
-      </p>
     </div>
 
     <div
       v-if="preserveInvalidSavedOverride"
       data-testid="application-stale-team-override-lock"
-      class="rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-800"
+      class="md:col-span-2 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-800"
     >
       <p>{{ $t('applications.components.applications.ApplicationTeamLaunchProfileEditor.staleOverrideLocked') }}</p>
       <button
@@ -87,22 +86,16 @@
       </button>
     </div>
 
-    <div v-else-if="!resolvedMembers.length" class="rounded-xl border border-dashed border-slate-200 bg-slate-50 px-4 py-3 text-sm text-slate-600">
+    <div v-else-if="!resolvedMembers.length" class="text-sm text-slate-500 md:col-span-2">
       {{ $t('applications.components.applications.ApplicationTeamLaunchProfileEditor.loadingMembers') }}
     </div>
 
-    <div v-else class="space-y-3">
-      <div class="flex items-center justify-between gap-3">
-        <div>
-          <h4 class="text-sm font-semibold text-slate-900">
-            {{ $t('applications.components.applications.ApplicationTeamLaunchProfileEditor.memberOverridesHeading') }}
-          </h4>
-          <p class="text-xs leading-5 text-slate-500">
-            {{ $t('applications.components.applications.ApplicationTeamLaunchProfileEditor.memberOverridesHelp') }}
-          </p>
-        </div>
-      </div>
-
+    <details v-else class="group md:col-span-2" :open="hasMemberOverride" data-testid="application-member-models">
+      <summary class="inline-flex cursor-pointer list-none items-center gap-1.5 rounded text-sm font-medium text-slate-600 hover:text-slate-900 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500">
+        <Icon icon="heroicons:chevron-right-20-solid" class="h-4 w-4 transition-transform group-open:rotate-90" aria-hidden="true" />
+        {{ $t('applications.components.applications.ApplicationTeamLaunchProfileEditor.memberOverridesHeading') }}
+      </summary>
+      <div class="mt-3 space-y-2">
       <ApplicationTeamMemberOverrideItem
         v-for="member in draft.memberProfiles"
         :key="`${member.memberAddress}:${member.agentDefinitionId}`"
@@ -117,15 +110,19 @@
         :disabled="disabled || preserveInvalidSavedOverride"
         @update:member="updateMember"
       />
-    </div>
+      </div>
+    </details>
   </div>
 </template>
 
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue'
+import { Icon } from '@iconify/vue'
+// application-full-mode-exit-732
 import SearchableGroupedSelect from '~/components/agentTeams/SearchableGroupedSelect.vue'
 import ApplicationTeamMemberOverrideItem from '~/components/applications/setup/ApplicationTeamMemberOverrideItem.vue'
 import ApplicationWorkspaceRootSelector from '~/components/applications/setup/ApplicationWorkspaceRootSelector.vue'
+import { agentRuntimeName } from '@autobyteus/agent-presentation-contracts'
 import { useLocalization } from '~/composables/useLocalization'
 import { formatRuntimeCurrentModelDisplay, loadRuntimeCurrentModelDescriptors, type RuntimeCurrentModelDescriptor } from '~/composables/useRuntimeCurrentModelDescriptor'
 import {
@@ -149,11 +146,14 @@ const props = withDefaults(defineProps<{
   slot: import('@autobyteus/application-sdk-contracts').ApplicationExecutionResourceSlotDeclaration
   draft: ApplicationTeamLaunchProfileDraft
   inheritedProfiles?: ApplicationResolvedLaunchBaselineLeaf[]
+  /** The app's own folder, shown as "Default folder". */
+  defaultFolder?: string | null
   serverOriginDraft?: ApplicationTeamLaunchProfileDraft | null
   preserveInvalidSavedOverride?: boolean
   disabled?: boolean
 }>(), {
   inheritedProfiles: () => [],
+  defaultFolder: null,
   preserveInvalidSavedOverride: false,
   disabled: false,
 })
@@ -164,14 +164,22 @@ const emit = defineEmits<{
 }>()
 
 const { t: $t } = useLocalization()
+// application-full-mode-exit-732: the member choices open by themselves when a member differs from the team.
+const hasMemberOverride = computed(() => props.draft.memberProfiles.some((member) => Boolean(member.runtimeKind || member.llmModelIdentifier)))
 const runtimeModelCatalogs = ref<TeamLaunchProfileRuntimeModelCatalogs>({})
 const exactCurrentByRuntime = ref<Record<string, Record<string, RuntimeCurrentModelDescriptor | null>>>({})
 const catalogReadError = ref<string | null>(null)
 
+// Addition 2: the runtime the app sets for the team, by its name (no "App's default"); one runtime shared by every member.
+const inheritedRuntimeKind = computed(() => {
+  const kinds = new Set(props.inheritedProfiles.map((profile) => profile.runtimeKind?.trim() ?? '').filter(Boolean))
+  return kinds.size === 1 ? [...kinds][0] : ''
+})
 const supportsRuntimeKind = computed(() => props.slot.supportedLaunchConfig?.AGENT_TEAM?.runtimeKind === true)
 const supportsModelIdentifier = computed(() => props.slot.supportedLaunchConfig?.AGENT_TEAM?.llmModelIdentifier === true)
 const supportsLlmConfig = computed(() => props.slot.supportedLaunchConfig?.AGENT_TEAM?.llmConfig === true)
 const supportsWorkspaceRootPath = computed(() => props.slot.supportedLaunchConfig?.AGENT_TEAM?.workspaceRootPath === true)
+/** The application's own folder: the folder the team's members use when nothing else is chosen. */
 const supportsMemberRuntimeOverride = computed(() => props.slot.supportedLaunchConfig?.AGENT_TEAM?.memberOverrides?.runtimeKind === true)
 const supportsMemberModelOverride = computed(() => props.slot.supportedLaunchConfig?.AGENT_TEAM?.memberOverrides?.llmModelIdentifier === true)
 const supportsMemberLlmConfig = computed(() => props.slot.supportedLaunchConfig?.AGENT_TEAM?.memberOverrides?.llmConfig === true)

@@ -3,7 +3,7 @@ import { configureStudioApplicationApiServices } from "../../src/api/graphql/stu
 const SERVICE_NAMES = ["agentDefinitionService", "agentTeamDefinitionService", "agentOrgDefinitionService", "agentRunService",
   "teamRunService", "agentOrgRunService", "definitionAdmissionService", "collaborationRootHistoryService", "runModelConfigService",
   "runViewChildren", "delegatedRunAgents", "runTree", "runViewStreams", "bundleService", "capabilityService",
-  "packageQueries", "packageCommands", "applicationListing"] as const;
+  "packageQueries", "packageCommands", "applicationListing", "applicationAgentActivity"] as const;
 
 /**
  * Runs `run` with the Studio API services a GraphQL read under test needs (autobyteus-461 SR-047: the resolvers read the

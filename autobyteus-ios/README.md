@@ -216,6 +216,10 @@ https://<desktop-machine>.<tailnet>.ts.net/mobile
 
 `NSAllowsArbitraryLoadsInWebContent` is present for private-node WebView HTTP compatibility and must be justified in App Store review notes if this app is submitted.
 
+`Info.plist`'s `NSExceptionDomains` additionally allows plain `http://` to exactly the four private ranges Phone Setup offers (Tailscale's CGNAT range, and the three RFC 1918 ranges): `100.64.0.0/10`, `10.0.0.0/8`, `172.16.0.0/12`, `192.168.0.0/16`, each only `NSExceptionAllowsInsecureHTTPLoads: true`. Everything else keeps ATS fully enforced (phone-setup-followups PFU-002, REQ-001/REQ-002).
+
+`AutoByteusMobileAppHostedTests`' `TransportSecurityPolicyTests` proves this: a hosted unit test (`TEST_HOST`/`BUNDLE_LOADER` = the app, so ATS applies the real `Info.plist`) asserts on the app's own `URLSession` error code — `-1022` means ATS refused the load before any connection; anything else means ATS let it go to the network. This proves the ATS *decision*, not that a phone can actually open a node at that address (that is network reachability, decided separately, and stays the user's own device/iPad check after a beta).
+
 ## Live-node / physical-device checklist
 
 Before claiming production release readiness, validate on a physical iPhone when available:

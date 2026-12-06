@@ -1,0 +1,15 @@
+== built-in extensions key (head) ==
+23:export const EXTENSIONS_CATALOG_PUBLIC_KEY_PEM = `-----BEGIN PUBLIC KEY-----
+31:    publicKeyPem: EXTENSIONS_CATALOG_PUBLIC_KEY_PEM,
+== catalog release assets ==
+extensions-catalog.json
+extensions-catalog.json.sig
+== applications listing assets ==
+applications-listing.json
+applications-listing.json.sig
+== built-in applications key ==
+24:export const APPLICATIONS_LISTING_PUBLIC_KEY_PEM = `-----BEGIN PUBLIC KEY-----
+32:    publicKeyPem: APPLICATIONS_LISTING_PUBLIC_KEY_PEM,
+EXTENSIONS key: built-in == repo
+APPLICATIONS key: built-in == repo
+voice-input mentions in catalog: 2

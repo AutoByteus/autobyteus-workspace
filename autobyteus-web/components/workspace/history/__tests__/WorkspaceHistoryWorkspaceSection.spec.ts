@@ -11,6 +11,7 @@ import { useRunTreeStore } from '~/stores/runTreeStore';
 import { useAgentTeamContextsStore } from '~/stores/agentTeamContextsStore';
 import { seedOrgRunTrees } from '~/test-support/runTreeFixtures';
 import { useRunStatusStore } from '~/stores/runStatusStore';
+import { useRunHistoryStore } from '~/stores/runHistoryStore';
 import type { RunTreeRowDto } from '@autobyteus/collaboration-stream-contracts';
 import type {
   AgentOrgHistoryDefinitionGroup,
@@ -428,6 +429,41 @@ describe('WorkspaceHistoryWorkspaceSection current execution rows', () => {
     expect(inactive.wrapper.find('button[title$="archive_team_history"]').exists()).toBe(true);
     const deleteButton = inactive.wrapper.get('button[aria-label="Localized delete team history permanently"]');
     expect(deleteButton.attributes('title')).toBe('Localized delete team history permanently');
+  });
+
+  // autobyteus-732 (G, H): an application's own folder, listed with "Show application runs" on.
+  it('shows an application\'s folder by the app\'s tile and name, with no new run there and no delete on its runs', async () => {
+    const owner = { applicationId: 'bundle-app__pkg__lead-radar', name: 'Lead Radar' };
+    const run = { runId: 'agent-run-1', summary: 'Find leads', currentStatus: AgentStatus.Idle,
+      lastActivityAt: '2026-06-30T00:00:00.000Z', isActive: false, hasCollaboration: false, source: 'history', isDraft: false };
+    const agent = { agentDefinitionId: 'scout', agentName: 'Lead Scout', runs: [run] };
+    const mountWith = (application: typeof owner | null) => {
+      useRunHistoryStore().workspaceGroups = [{
+        workspaceRootPath: '/ws/a', application,
+        agentDefinitions: [{ runs: [{ runId: 'agent-run-1', application }] }],
+        teamDefinitions: [{ runs: [{ teamRunId: 'team-run-1', application }] }],
+      }] as never;
+      return mountSubject({ agents: [agent], workspaceTeams: [{ ...mountSubject().team, isActive: false }] });
+    };
+
+    const own = mountWith(null).wrapper;
+    expect(own.text()).toContain('Workspace A');
+    expect(own.find('[data-test="workspace-row-application-tile"]').exists()).toBe(false);
+    expect(own.find('button[title$="new_run_with_this_agent"]').exists()).toBe(true);
+    expect(own.find('button[title$="delete_run_permanently"]').exists()).toBe(true);
+    expect(own.find('button[aria-label="Localized delete team history permanently"]').exists()).toBe(true);
+    own.unmount();
+
+    const app = mountWith(owner).wrapper;
+    expect(app.get('[data-test="workspace-row-application-tile"]').text()).toBe('LR');
+    expect(app.text()).toContain('Lead Radar');
+    expect(app.text()).not.toContain('Workspace A');
+    expect(app.find('button[title$="new_run_with_this_agent"]').exists()).toBe(false);
+    expect(app.find('button[title$="delete_run_permanently"]').exists()).toBe(false);
+    expect(app.find('button[aria-label="Localized delete team history permanently"]').exists()).toBe(false);
+    expect(app.find('button[title$="archive_team_history"]').exists()).toBe(true);
+    app.unmount();
+    useRunHistoryStore().workspaceGroups = [];
   });
 
   it('renders and selects exact stable and task-Agent execution identities: a delegated run under the member that delegated it (SR-084)', async () => {

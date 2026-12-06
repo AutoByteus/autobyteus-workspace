@@ -68,6 +68,13 @@ out while "Show internal agents" is off (`WorkspaceManager.listVisibleWorkspaces
 resolves its workspace. See [Model Routing](./model_routing.md) and
 [Agent Definition: Internal Agents](./agent_definition.md#internal-agents).
 
+An installed application's folder (`<appData>/applications/<folder name>/…`, the default folder of the runs it starts) is
+left out of the same list while "Show application runs" is off (`AUTOBYTEUS_SHOW_APPLICATION_RUNS`, autobyteus-732):
+`WorkspaceManager.useApplicationRunVisibility` hands it the run history's `ApplicationRunVisibility`, and
+`listVisibleWorkspaces` asks `isFolderListed` for each folder. A custom folder a user chose for an application's agent is
+his own and stays listed. Opening a run by ID still resolves its workspace. See
+[Applications](./applications.md#running-stopping-and-the-runs-an-application-starts-autobyteus-732).
+
 ## Semantic Memory Workspaces
 
 `SemanticMemoryWorkspace` (`src/workspaces/semantic-memory-workspace.ts`, autobyteus-554) is the Memory page's

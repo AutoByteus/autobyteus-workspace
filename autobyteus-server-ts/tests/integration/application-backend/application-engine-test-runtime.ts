@@ -18,6 +18,8 @@ export const createApplicationEngineTestRuntime = (input: {
   notificationHub?: ApplicationBackendNotificationHub;
   engineController?: ApplicationEngineController;
   applicationConfiguration?: ConstructorParameters<typeof ApplicationEngineLauncher>[0]["applicationConfiguration"];
+  stopMarks?: ConstructorParameters<typeof ApplicationEngineLauncher>[0]["stopMarks"];
+  runControl?: ConstructorParameters<typeof ApplicationBackendApiGatewayService>[0]["runControl"];
 }) => {
   const engineController = input.engineController ?? new ApplicationEngineController();
   const engineLauncher = new ApplicationEngineLauncher({
@@ -29,6 +31,7 @@ export const createApplicationEngineTestRuntime = (input: {
     } as unknown as ApplicationAgentStreamingService),
     applicationConfiguration: input.applicationConfiguration ?? ({} as never),
     controller: engineController,
+    stopMarks: input.stopMarks ?? { isStopped: () => false },
   });
   const backendWebSocketSessionService = new ApplicationBackendWebSocketSessionService({
     engineController,
@@ -42,6 +45,13 @@ export const createApplicationEngineTestRuntime = (input: {
     } as ApplicationAvailabilityService),
     engineController,
     engineLauncher,
+    runControl: input.runControl ?? {
+      enter: (applicationId: string) => engineLauncher.ensureReady(applicationId),
+      stop: async (applicationId: string) => {
+        await engineLauncher.stop(applicationId);
+        return engineController.getStatus(applicationId);
+      },
+    },
     notificationHub,
     webSocketSessionService: backendWebSocketSessionService,
   });

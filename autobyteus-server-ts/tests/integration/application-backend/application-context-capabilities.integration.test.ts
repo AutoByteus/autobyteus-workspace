@@ -12,8 +12,6 @@ import type {
   ApplicationAgentBinding,
   ApplicationAgentTeamBinding,
 } from "@autobyteus/application-sdk-contracts";
-import { ApplicationStorageLifecycleService } from "../../../src/application-storage/services/application-storage-lifecycle-service.js";
-import { ApplicationPlatformStateStore } from "../../../src/application-storage/stores/application-platform-state-store.js";
 import { ApplicationOrchestrationHostService } from "../../../src/application-orchestration/services/application-orchestration-host-service.js";
 import { ApplicationRunBindingLaunchService } from "../../../src/application-orchestration/services/application-run-binding-launch-service.js";
 import { ApplicationCurrentModelSelectionPolicy } from "../../../src/application-platform/launch-configuration/application-current-model-selection-policy.js";
@@ -24,6 +22,7 @@ import { ApplicationExecutionEventJournalStore } from "../../../src/application-
 import { ApplicationRunBindingStore } from "../../../src/application-orchestration/stores/application-run-binding-store.js";
 import { ApplicationRunLookupStore } from "../../../src/application-orchestration/stores/application-run-lookup-store.js";
 import { createApplicationEngineTestRuntime } from "./application-engine-test-runtime.js";
+import { createTestApplicationStorage } from "../../helpers/application-storage-composition.js";
 
 const APPLICATION_ID = "built-in:applications__context-capability-app";
 const REMOVED_CORRELATION_PROPERTY = ["binding", "Intent", "Id"].join("");
@@ -374,17 +373,15 @@ describe("Application context capability integration", () => {
     const bundleService = {
       getApplicationById: vi.fn(async (applicationId: string) => applicationId === APPLICATION_ID ? bundle : null),
     };
-    const storageLifecycleService = new ApplicationStorageLifecycleService({
+    const storage = createTestApplicationStorage({
       appConfig: { getAppDataDir: () => tempRoot } as never,
       applicationBundleService: bundleService as never,
     });
-    const platformStateStore = new ApplicationPlatformStateStore({
-      appConfig: { getAppDataDir: () => tempRoot } as never,
-      storageLifecycleService,
-    });
+    const storageLifecycleService = storage.storageLifecycleService;
+    const platformStateStore = storage.platformStateStore;
     const bindingStore = new ApplicationRunBindingStore({ platformStateStore });
     const journalStore = new ApplicationExecutionEventJournalStore({ platformStateStore });
-    const lookupStore = new ApplicationRunLookupStore();
+    const lookupStore = new ApplicationRunLookupStore({ globalPlatformStateStore: storage.globalPlatformStateStore });
 
     const resources = [AGENT_RESOURCE, TEAM_RESOURCE];
     const executionResourceResolver = {
@@ -526,7 +523,6 @@ describe("Application context capability integration", () => {
     const lifecycleHub = new ApplicationRunBindingLifecycleHub();
     const terminalTransitionService = new ApplicationRunBindingTerminalTransitionService({
       bindingStore,
-      lookupStore,
       ingressService: ingressService as never,
       lifecycleHub,
     });
@@ -580,6 +576,7 @@ describe("Application context capability integration", () => {
           return true;
         }),
         detachBinding: vi.fn(async () => undefined),
+        isWorking: vi.fn(() => false),
       } as never,
       agentExecution: agentExecution as never,
       teamExecution: teamExecution as never,
@@ -761,7 +758,7 @@ describe("Application context capability integration", () => {
       revisionId: "revision-1",
     });
 
-    const layout = storageLifecycleService.getStorageLayout(APPLICATION_ID);
+    const layout = storage.layoutOf(APPLICATION_ID);
     await storageLifecycleService.ensureStoragePrepared(APPLICATION_ID);
     const platformDb = new DatabaseSync(layout.platformDatabasePath);
     try {

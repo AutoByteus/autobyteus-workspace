@@ -201,6 +201,7 @@ jobs:
             -destination "$IOS_SIMULATOR_DESTINATION" \
             -resultBundlePath "$BUILD_DIR/AutoByteusMobileCoreTests.xcresult" \
             -only-testing:AutoByteusMobileCoreTests \
+            -only-testing:AutoByteusMobileAppHostedTests \
             IOS_BUNDLE_ID="$IOS_BUNDLE_ID" \
             IOS_SHARE_EXTENSION_BUNDLE_ID="$IOS_SHARE_EXTENSION_BUNDLE_ID" \
             MARKETING_VERSION="$MARKETING_VERSION" \

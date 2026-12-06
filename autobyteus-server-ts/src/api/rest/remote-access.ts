@@ -43,6 +43,11 @@ export async function registerRemoteAccessRoutes(app: FastifyInstance): Promise<
     network: await getNodeNetworkService().getNodeNetwork(),
   }));
 
+  // PFU-004 (REQ-004…007; D-3): read-only, owner action (the `/remote-access/network/` prefix already is one).
+  app.get("/remote-access/network/tailscale-serve", async () => ({
+    tailscaleServe: await getNodeNetworkService().getTailscaleServe(),
+  }));
+
   app.put<{ Params: { networkId: string }; Body: { allowed?: boolean } }>(
     "/remote-access/network/local-networks/:networkId",
     async (request, reply) => {
