@@ -58,8 +58,26 @@ export default {
 };
 `;
 
+// With `job: true` (autobyteus-732, API/E2E) the backend also runs a job: a counter that a timer advances from the moment the
+// worker loads, and a `jobStatus` query that reports it with the worker's process id. A test reads it to see whether the
+// same worker kept running (leave, Reload page) or a new one started (Stop, then Enter).
+const JOB_WRAPPER = `import base from "./probe-entry.mjs";
+
+const startedAt = new Date().toISOString();
+let ticks = 0;
+setInterval(() => { ticks += 1; }, 250);
+
+export default {
+  ...base,
+  queries: {
+    ...base.queries,
+    jobStatus: async () => ({ pid: process.pid, startedAt, ticks }),
+  },
+};
+`;
+
 /**
- * @param {{ destination: string, applicationId?: string, fields?: unknown[], runtimeKind?: string, model?: string }} options
+ * @param {{ destination: string, applicationId?: string, fields?: unknown[], runtimeKind?: string, model?: string, job?: boolean }} options
  * @returns {{ packageRoot: string, applicationRoot: string, manifestPath: string }}
  */
 export const buildConfigurationProbePackage = (options) => {
@@ -111,7 +129,12 @@ export const buildConfigurationProbePackage = (options) => {
   }, null, 2)}\n`);
   fs.copyFileSync(path.join(fixtureDirectory, "configuration-probe-backend.mjs"),
     path.join(applicationRoot, "backend", "dist", "configuration-probe-backend.mjs"));
-  fs.writeFileSync(path.join(applicationRoot, "backend", "dist", "entry.mjs"), BACKEND_WRAPPER);
+  if (options.job) {
+    fs.writeFileSync(path.join(applicationRoot, "backend", "dist", "probe-entry.mjs"), BACKEND_WRAPPER);
+    fs.writeFileSync(path.join(applicationRoot, "backend", "dist", "entry.mjs"), JOB_WRAPPER);
+  } else {
+    fs.writeFileSync(path.join(applicationRoot, "backend", "dist", "entry.mjs"), BACKEND_WRAPPER);
+  }
 
   const teamRoot = path.join(applicationRoot, "agent-teams", "probe-team");
   const agentRoot = path.join(teamRoot, "agents", "probe");

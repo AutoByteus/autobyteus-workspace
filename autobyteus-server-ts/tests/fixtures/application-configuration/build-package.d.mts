@@ -7,4 +7,6 @@ export function buildConfigurationProbePackage(options: {
   fields?: unknown[];
   runtimeKind?: string;
   model?: string;
+  /** A backend job: a timer-driven counter and a `jobStatus` query `{ pid, startedAt, ticks }` (autobyteus-732). */
+  job?: boolean;
 }): { packageRoot: string; applicationRoot: string; manifestPath: string };
