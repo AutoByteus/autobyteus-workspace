@@ -3,7 +3,7 @@
 | Revision ID | Triggering Role / Report / Round | Finding IDs | Classification | Related Revision IDs | Result |
 | --- | --- | --- | --- | --- | --- |
 | IR-001 | `/solution_designer`, SR-001 (direct route) | N/A | `Initial Baseline` | SR-001 | app `78b92a7e09`, RELEASE.md `abc9c6d195`, fixture and docs (this commit); extensions repo `52f1cd2` |
-| IR-002 | `/solution_designer`, SR-003/SR-004 after ARCH-REV-002 (Large / High) | N/A (new solution revision; REQ-017 rename completeness) | `Solution Revision` | SR-003, SR-004, ARCH-REV-002; CRR N/A; API-REV N/A; DR N/A | this repository: this commit (after `8f0de7ddeb`); extensions `390eb8d`; program `c0ab487` |
+| IR-002 | `/solution_designer`, SR-003/SR-004 after ARCH-REV-002 (Large / High) | N/A (new solution revision; REQ-017 rename completeness) | `Solution Revision` | SR-003, SR-004, ARCH-REV-002; CRR N/A; API-REV N/A; DR N/A | this repository: `462d4d0698` (after `8f0de7ddeb`); extensions `390eb8d`; program `c0ab487` |
 
 ### IR-001
 

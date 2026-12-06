@@ -10,7 +10,7 @@
 
 | Repository | Where | Commit (not pushed) |
 | --- | --- | --- |
-| This one | `/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-737-extension-names`, branch `codex/autobyteus-737-extension-names` | **This commit** (IR-002), after `8f0de7ddeb` (merge of `origin/personal`) and `f457d1cb95` (the Solution Designer's SR-003 documents) |
+| This one | `/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-737-extension-names`, branch `codex/autobyteus-737-extension-names` | `462d4d0698` (IR-002), after `8f0de7ddeb` (merge of `origin/personal`) and `f457d1cb95` (the Solution Designer's SR-003 documents) |
 | Extensions | `/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-737-extensions` (a fresh clone of `AutoByteus/autobyteus-extensions`), same branch name | `390eb8d` (after round 1's `52f1cd2`) |
 | Program | `/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-737-network` (a fresh clone of `AutoByteus/autobyteus-network`), same branch name | `c0ab487` |
 
@@ -96,11 +96,11 @@ Searches (`git grep -n -I [-i] --untracked --exclude-standard`). In this reposit
 
 ## Checks Run
 
-The code is this commit's content. The working tree was checked before the commit: base `8f0de7ddeb`, the changes uncommitted (`base-commit.txt`). Evidence is in `evidence/implementation/r2/`.
+The code is `462d4d0698`'s content. The working tree was checked before the commit: base `8f0de7ddeb`, the changes uncommitted (`base-commit.txt`). Evidence is in `evidence/implementation/r2/`.
 
 | Check ID | Command | Commit Tested | Result | Evidence | Look For |
 | --- | --- | --- | --- | --- | --- |
-| IMP-11 | `pnpm -C autobyteus-server-ts typecheck` | this commit's content | Pass | `server-typecheck.log` | `production errors: 0; test-file errors: 924 in 291 files (baseline 924 in 291 files)` |
+| IMP-11 | `pnpm -C autobyteus-server-ts typecheck` | `462d4d0698` content | Pass | `server-typecheck.log` | `production errors: 0; test-file errors: 924 in 291 files (baseline 924 in 291 files)` |
 | IMP-12 | `env -i PATH HOME=<temp> … pnpm exec vitest run tests/unit/extensions tests/unit/private-network tests/unit/remote-collaboration tests/unit/api tests/unit/node-access tests/unit/app-data-migrations tests/unit/sandboxes tests/app-data-migrations tests/release` (server) | same | Pass | `server-unit.log` | `Test Files  190 passed | 1 skipped (191)`, `Tests  1417 passed | 1 skipped (1418)` (the skip is the release-only recorder in `tests/release`) |
 | IMP-13 | `pnpm -C autobyteus-web typecheck` | same | Pass | `web-typecheck.log` | `production errors: 0; test-file errors: 85 in 35 files (baseline 85 in 35 files)` |
 | IMP-14 | `env -i … pnpm exec vitest run components/settings services/extensions services/nodeCollaboration stores/__tests__ electron/extensions components/app components/agentTeams` (web) | same | Pass | `web-unit.log` | `Test Files  215 passed (215)`, `Tests  1844 passed (1844)` |
