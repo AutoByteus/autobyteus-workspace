@@ -295,6 +295,11 @@ try {
     }
     return problems;
   };
+  /** At some scroll position the part reaches below the view and its row is pinned to the bottom of the view (so pinning really happened, not only "inside the part"). */
+  const pinnedSomewhere = (scan, name) => scan.readings.some(({ view, parts }) => {
+    const part = parts.find(entry => entry.name === name);
+    return part?.row && part.part.bottom > view.bottom && part.part.top + (part.row.bottom - part.row.top) <= view.bottom && Math.abs(part.row.bottom - view.bottom) <= 2;
+  });
   const AGENT_PART = { name: 'agent', part: '[data-testid="application-launch-setup-slot"]', row: '[data-testid="application-launch-setup-slot-actions"]' };
   const SETTINGS_PART = { name: 'settings', part: '[data-testid="application-configuration-section"]', row: '[data-testid="application-configuration-actions"]' };
   const PAGE_SCROLLER = '[data-testid="application-setup-phase"]';
@@ -485,8 +490,7 @@ try {
     const agentScan = await scanRows(page, PAGE_SCROLLER, [AGENT_PART]);
     assert(agentScan.scrollable, `${locale} AC-031 the agent card page scrolls at ${shortHeight}px`);
     const agentProblems = rowProblems(agentScan, `${locale} AC-031 agent card`);
-    const pinnedAtTop = agentScan.readings[0].parts[0];
-    assert(pinnedAtTop.row.bottom <= agentScan.readings[0].view.bottom + 1 && pinnedAtTop.part.bottom > agentScan.readings[0].view.bottom, `${locale} AC-031 the agent row is in view although its place is below: ${JSON.stringify(pinnedAtTop)}`);
+    assert(pinnedSomewhere(agentScan, 'agent'), `${locale} AC-031 the agent row is pinned to the bottom of the view while its place is below: ${JSON.stringify(agentScan.readings)}`);
     await page.evaluate(selector => { document.querySelector(selector).scrollTop = 160; }, PAGE_SCROLLER);
     await sleep(300);
     await shot(page, locale, 'ac031-agent-card-taller-than-the-view');
@@ -526,8 +530,7 @@ try {
     const panelScan = await scanRows(page, `${panel} .overflow-y-auto`, [SETTINGS_PART]);
     assert(panelScan.scrollable, `${locale} AC-031 the Configure panel scrolls at 520px`);
     const panelProblems = rowProblems(panelScan, `${locale} AC-031 Configure panel`);
-    const panelTop = panelScan.readings[0].parts[0];
-    assert(panelTop.row.bottom <= panelScan.readings[0].view.bottom + 1 && panelTop.part.bottom > panelScan.readings[0].view.bottom, `${locale} AC-031 the Settings row is in view in the Configure panel: ${JSON.stringify(panelTop)}`);
+    assert(pinnedSomewhere(panelScan, 'settings'), `${locale} AC-031 the Settings row is pinned to the bottom of the Configure panel while its place is below: ${JSON.stringify(panelScan.readings)}`);
     await shot(page, locale, 'ac031-configure-panel');
     ac031.configurePanel = { viewHeight: 520, problems: panelProblems };
     await page.setViewportSize(VIEWPORT);
