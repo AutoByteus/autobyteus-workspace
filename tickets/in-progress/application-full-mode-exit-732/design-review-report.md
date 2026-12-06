@@ -3,22 +3,22 @@
 ## Review Round Meta
 
 - Upstream Requirements Doc: `requirements-doc.md` (SR-002, Approved, unchanged)
-- Upstream Investigation Notes: `investigation-notes.md` (A-01…A-25)
-- Upstream Solution Revision Record: `solution-revision-record.md` (SR-001…SR-009)
-- Reviewed Design Spec: `design-spec.md` (SR-009; narrow re-review of the SR-009 delta, which answers code review CRR-001; SR-006…SR-008 as reviewed in ARCH-REV-004…006; the rest as passed in ARCH-REV-003)
+- Upstream Investigation Notes: `investigation-notes.md` (A-01…A-27)
+- Upstream Solution Revision Record: `solution-revision-record.md` (SR-001…SR-011)
+- Reviewed Design Spec: `design-spec.md` (SR-011; narrow re-review of the SR-011 delta, which answers API/E2E AF-002 via code review CRR-005; SR-006…SR-010 as reviewed in ARCH-REV-004…008; the rest as passed in ARCH-REV-003)
 - Supplemental Task Artifacts Reviewed:
   - `ui-ux-spec.md` (VIS-001…VIS-025);
   - `evidence/data-contract/`, `evidence/repro/`;
   - `solution-designer-handoff.md` (sections "Round 2" and "Round 3");
   - `data_migration_guideline.md` §1, §2, §4, §5;
   - `docs/modules/applications.md`.
-- Relevant Solution Revision IDs: SR-002 … SR-009
+- Relevant Solution Revision IDs: SR-002 … SR-011
 - Architecture Review Revision Record: `architecture-review-revision-record.md`
-- Current Architecture Review Revision ID: `ARCH-REV-007`
-- Current Review Round: 7 (narrow: the SR-009 delta)
-- Trigger: Solution Designer, SR-009, which answers `code-review-report.md` CRR-001 (CR-001, CR-003, CR-004)
-- Prior Review Round Reviewed: 6 (`ARCH-REV-006`, Pass, 10)
-- Latest Authoritative Round: 7
+- Current Architecture Review Revision ID: `ARCH-REV-009`
+- Current Review Round: 9 (narrow: the SR-011 delta)
+- Trigger: Solution Designer, SR-011, which answers API/E2E AF-002 (classified Design Impact by code review CRR-005; evidence A-27), 2026-12-06
+- Prior Review Round Reviewed: 8 (`ARCH-REV-008`, Pass, 9.9, AR-015 Low)
+- Latest Authoritative Round: 9
 - Current-State Evidence Basis:
   - base `0ce9abfd1c`; `origin/personal` is 1 commit ahead, and that commit changes only `tickets/` (rechecked 2026-12-05);
   - the code cited in rounds 1 and 2 still holds;
@@ -26,6 +26,43 @@
     - `application-platform-lifecycle.ts:72-82`;
     - `server-runtime.ts:244-249`;
     - `docs/modules/applications.md:259-264`.
+
+## SR-011 Delta Review (round 9)
+
+- Premises, checked at `15a4ea7df3` against base `b441ecbb5c`:
+  - `listKnownApplicationIds` returns every A row (`application-platform-state-store.ts:21-23`). Install allocates A before any `platform.sqlite`, and removal keeps A. **True.**
+  - The base meaning was the folder scan of existing `platform.sqlite` files: "has persisted platform state".
+  - The consumers, found by search: lifecycle recovery (`application-platform-lifecycle.ts:103-121`, also feeding availability's `persistedKnownApplicationIds`), orchestration recovery (`:74-81`), catalog reconciliation (`:15-19`), and dispatch resume (`:79`). Each needs "has platform state". The design names exactly these four. **Complete.**
+  - So a removed, never-opened app became `PERSISTED_ONLY` without state, and startup failed (`application-availability-service.ts:169`). **Confirmed.** In ARCH-REV-003 I passed "the known apps are the A rows" without reconciling the meaning its consumers had. This is the same miss as before: a changed structure's derived consumers were not re-listed.
+- Decision: two lists under their own names.
+  - A rows mean folder and identity.
+  - `listApplicationIdsWithPlatformState()` means the A rows whose `db/platform.sqlite` exists. It is the same existence test `getExistingStatePresence` uses, so recovery's list and its per-app presence check agree.
+  - Removing the name "known" (Principle 15) closes the ambiguity, not only this symptom.
+- Parity with base:
+  - An app whose move failed keeps an A row under its long name, so it is listed, as on base.
+  - A folder the migration skipped (no identity) has no A row and is not listed. On base such a folder (a hash-form name without meta) also gave no ID.
+  - Equivalent.
+- Held state: the new list reads A through the guarded folder store, as the old one did. Its consumers (recovery, reconciliation, dispatch resume) do not run while held (AR-013). Unchanged.
+- The rejected options are rightly rejected: (b) changes A's lifecycle and loses the reinstall name; (c) keeps the mixed meaning in four places.
+- Wording note (not a finding): the design and file map name "the binding and journal stores' cross-app lists" as consumers. In the code since base, both stores' own `listKnownApplicationIds` scans are **removed**, and nothing calls them. Implementation should not add cross-app lists back there without a caller. The Solution Designer may reword the line as "removed".
+- AR-015 (round 8): **resolved.** The Persisted Data decision now states it (`design-spec.md:361`): `Directly Usable`, no request shown, no placeholder or gap.
+- Verdict on the delta: sound. No new finding.
+
+## SR-010 Delta Review (round 8)
+
+- Premises, checked at `18dd1415eb`:
+  - App input goes only through `ApplicationExecutionScope.postAgentInput` / `postTeamInput` (`application-execution-scope.ts:148-165`), which call `postUserMessage` / `postMessage` and never write a summary. **True.**
+  - `recordRunTitle` → `recordRunSummary` keeps the first non-empty value (`agent-run-service.ts:359-374`; `agent-run-history-catalog-service.ts:223-236`, `if (!row || row.summary) return`). **True.** The team catalog uses `recordFirstSummary` (`team-run-history-catalog-service.ts:112-115`).
+  - So E's `request` was empty for every app run. My review accepted record E's source without checking that the source was written for this kind of run: the same miss as SR-007 and SR-008.
+- Single writer per index file: the app scope builds its own catalog instances (`application-execution-scope-kernel-builder.ts:173, 306`) over the same memory dir as the studio's. Their in-memory rows and write queue are **shared per memory dir**:
+  - agent: `getState(memoryDir)`, `agent-run-history-catalog-state.ts:15-29`;
+  - team: `CollaborationRunHistoryCatalogCore` states keyed by memory dir and family, `collaboration-run-history-catalog-core.ts:44-50`.
+
+  So a summary written from the app scope cannot clobber a studio write, or the reverse. **Safe.**
+- Ownership: the scope records through its **own** kernel's run service, inside its boundary. There is no new dependency direction. One path covers all app input, `initialInput` included (host `:230-242` → the scope). "After the input is accepted" means only an accepted disposition records.
+- Rejecting option (b), reading the first user message from run memory, is right: it would be a second derivation of the title plus file reads per query.
+- **AR-015 (Low, Design Impact; Principle 5, protects REQ-011's row "what it was asked").** App runs started before this build have no summary, and SR-010 writes only on new input. The founder's data has app runs (A-01: 2 run metadata, 2 index rows). Neither the Persisted Data section nor the UI spec says what such a row shows; the UI spec has no empty state for the request. Proportionate fix: one sentence in the Persisted Data decision, and the Solution Designer chooses. For example: `Directly Usable — No Migration`; a pre-build app run has no request, and its Agent activity row and history row show none (no placeholder). A test covers a row with an empty request.
+- Verdict on the delta: sound, with AR-015 (Low).
 
 ## SR-009 Delta Review (round 7)
 
@@ -218,7 +255,7 @@ None.
 
 ## Findings
 
-None open. AR-014 was resolved in round 5 (design step 0, and the code at `application-short-folders-migration.ts:75-80`). Kept below for its history.
+None open. AR-015 was resolved in round 9 (`design-spec.md:361`). AR-014 was resolved in round 5 (design step 0, and the code at `application-short-folders-migration.ts:75-80`). Kept below for its history.
 
 ### AR-014 (resolved; Low, Design Impact; protects REQ-012, REQ-013 and record A's invariant "one row per installed app")
 
@@ -259,6 +296,14 @@ N/A (Pass).
 ## Residual Risks And Notes For Implementation
 
 - **AR-014:** resolved. Keep its fixture: a recorded folder with no `storage_meta` is left untouched and gets no extra row.
+- **SR-011 implementation checks:**
+  - `listApplicationIdsWithPlatformState()` uses the same `platform.sqlite` existence test as `getExistingStatePresence`.
+  - All four consumers switch to it, and `listKnownApplicationIds` is gone (a search shows no use).
+  - The red E2E (`application-removed-never-started-restart`), E-004 and the two standalone cases of `projects-startup-migration` pass. Live reconciliation after removing a never-opened app shows no quarantined app.
+- **SR-010 implementation checks:**
+  - Record the title only on an accepted disposition, from the message's text content. Do it in the scope's `postAgentInput` / `postTeamInput`, so `initialInput` is covered without a second call.
+  - Tests: an app-started single-agent run and team run show their request (ARC-03), and a later post does not replace the first title.
+  - AR-015: render an empty request without breaking the row (as decided by the Solution Designer).
 - **SR-009 implementation checks:**
   - A route-layout guard test: only `/` and `/mobile` have `layout: false`, and no desktop page declares any other layout.
   - Settings round trip keeps the same frame and its typed text (code review's test); Settings renders as before (render check).
@@ -289,4 +334,4 @@ N/A (Pass).
 - Review Decision: `Pass`
 - Material-Premise Gate: `Pass`
 - Score: overall `10/10`; no category below `9`
-- Notes: the SR-006…SR-009 deltas are sound; the design stays ready for implementation. The probe for ASM-001 and the migration fixtures on synthesized data are the main proofs.
+- Notes: the SR-006…SR-011 deltas are sound; the design stays ready for implementation. The probe for ASM-001 and the migration fixtures on synthesized data are the main proofs.

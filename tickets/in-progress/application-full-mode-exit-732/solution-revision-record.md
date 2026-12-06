@@ -13,6 +13,8 @@
 | SR-007 | Design | Implementation engineer, Design Impact: a single-run stop of an app run never reaches the app scope (2026-12-05) | N/A | Design `Ready` (SR-006, review Pass) | Design `Ready` (revised) | REQ-011 (design only) | The studio terminate routes app-owned runs to the host's `terminateRunBinding`; `STOPPING` removed; narrow re-review |
 | SR-008 | Design | Implementation engineer, Design Impact: the run lookup holds only open bindings (slice 5, 2026-12-05) | N/A | Design `Ready` (SR-007, review Pass) | Design `Ready` (revised) | REQ-011, AC-011 (design only) | The lookup lives as long as the binding record; narrow re-review |
 | SR-009 | Design | Code review CRR-001 (Fail, Design Impact), `code-review-report.md` | CR-001, CR-003, CR-004 (CR-002 is the implementation's local fix) | Design `Ready` (SR-008) | Design `Ready` (revised) | REQ-004, REQ-009, REQ-011 (design only) | Settings in the default layout; default folder path field; ended_as replaces ended_while_working |
+| SR-010 | Design | Failure-origin review CRR-003 of API/E2E AF-001 (2026-12-06) | AF-001 | Design `Ready` (SR-009) | Design `Ready` (revised) | REQ-011, AC-011 (design only) | App input records the run's title; Agent activity's request filled |
+| SR-011 | Design | Failure-origin review CRR-005 of API/E2E AF-002 (2026-12-06) | AF-002 | Design `Ready` (SR-010) | Design `Ready` (revised) | REQ-013; preserved startup (design only) | Platform-state list separated from the folder record |
 
 ## Revision Entries
 
@@ -214,3 +216,36 @@
 - Intended behavior changed: `No`. Classification unchanged (`Large` / `High`).
 - Route: the revised package goes to the implementation engineer (the reviewer's stated path: implementation, then a targeted code re-review, then API/E2E).
 - Review result (2026-12-05): ARCH-REV-007 (narrow round 7) **Pass**, 10/10, no open findings. Its notes were applied: the stale SR-003 sentence about "default 0" was removed. An ORPHANED binding is decided to show Done unless it was FAILED, since a restart is not a user's stop (DEC-011). The reviewer handed the package to `/implementation_engineer`.
+
+### SR-010: Agent activity's request for app runs
+
+- Phase and classification: Design, `Design Impact`.
+  - Origin: API/E2E round 1 (API-REV-001), AF-001, test ARC-03 `expected '' to contain 'HOLD_TURN'`; confirmed by code review CRR-003.
+  - Evidence: A-26.
+- Finding: record E's `request` reads the run-history `summary`, which only Studio input paths write. App input never wrote it, so it was empty for every app run. My design assumed a write that does not happen for this kind of run: the same Principle 1 shape as SR-007.
+- Decision (Solution Designer): option (a). The application execution scope's `postAgentInput` and `postTeamInput`, the one path of all app input including a launch's initial input, record the first accepted input text through their own run service's `recordRunTitle`. The catalog's first-non-empty rule applies. This also fills app-run rows in the run history when the switch is on.
+  - Option (b), reading the first user message from run memory, is rejected: it would make a second derivation of the same title and read run files on each Agent activity query.
+- Tests: an app-started single-agent run and a team run both show their request. No app fixture starts a single agent today, so the test adds one.
+- Intended behavior changed: `No`. Classification unchanged (`Large` / `High`).
+- Route: implementation → targeted code review of the record E change → API/E2E, starting with ARC-03 (the code reviewer's stated path). Narrow architecture re-review of this delta, in parallel.
+- Review result (2026-12-06): ARCH-REV-008 (narrow round 8) **Pass**, 9.9/10. AR-015 (Low) is stated in the design's Persisted Data decision: app runs from before this build show no request (no placeholder). The reviewer handed the package to `/implementation_engineer`.
+
+### SR-011: apps with a folder versus apps with platform state
+
+- Phase and classification: Design, `Design Impact`.
+  - Origin: API/E2E round 2 (API-REV-002), AF-002; confirmed by code review CRR-005.
+  - Evidence: A-27.
+  - Red tests: `application-removed-never-started-restart.e2e.test.ts`; E-004 of `remove-built-in-project-task-manager-startup.e2e.test.ts`; two standalone cases of `projects-startup-migration.e2e.test.ts`.
+- Finding:
+  - The design replaced the folder scan with "the known apps are the A rows". But install allocates A before an app has platform state, and removal keeps A.
+  - Four recovery and reconciliation consumers still meant "has persisted platform state". A never-opened, removed app made startup fail (`PERSISTED_ONLY` → `NO_PERSISTED_STATE`).
+  - This is the SR-007/SR-010 shape again: a word ("known") with a second meaning, and a consumer list not reconciled when a structure changed (Principle 11's derived-consumer check).
+- Decision (Solution Designer): option (a). Two lists under their own names:
+  - A rows = folders and identity;
+  - `listApplicationIdsWithPlatformState()` = A rows whose `db/platform.sqlite` exists, the released meaning, for every recovery, reconciliation, dispatch-resume and cross-app store consumer. `listKnownApplicationIds` is removed.
+  - Rejected (b): deleting the A row on removal changes record A's lifecycle and would lose the folder name a reinstall reuses.
+  - Rejected (c): it leaves the mixed meaning in four places.
+- Tests: the new red E2E and the two existing files pass. Live reconciliation right after removing a never-opened app shows no quarantined app.
+- Intended behavior changed: `No` (today's behavior is restored). Classification unchanged (`Large` / `High`).
+- Route: implementation → targeted code review → API/E2E (the code reviewer's stated path). Narrow architecture re-review, in parallel.
+- Review result (2026-12-06): ARCH-REV-009 (narrow round 9) **Pass**, 10/10, no open findings. Its wording note was applied: the binding and journal stores' cross-app scans are removed, not consumers. The reviewer handed the package to `/implementation_engineer`.

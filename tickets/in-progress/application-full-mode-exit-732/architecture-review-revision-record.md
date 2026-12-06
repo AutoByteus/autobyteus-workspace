@@ -13,6 +13,8 @@ The latest `design-review-report.md` is authoritative.
 | ARCH-REV-005 | Round 5 (narrow), SR-007 delta: single-run stop of an app run (2026-12-05) | SR-007 | Pass | Pass | 10; 10 | AR-014 resolved; no new finding |
 | ARCH-REV-006 | Round 6 (narrow), SR-008 delta: run lookup lifetime (2026-12-05) | SR-008 | Pass | Pass | 10; 10 | No new finding |
 | ARCH-REV-007 | Round 7 (narrow), SR-009 delta: code review CRR-001 (CR-001, CR-003, CR-004) | SR-009 | Pass | Pass | 10; 10 | No new finding |
+| ARCH-REV-008 | Round 8 (narrow), SR-010 delta: Agent activity request for app runs (2026-12-06) | SR-010 | Pass | Pass | 9.9; 9 (category 2) | New AR-015 (Low) |
+| ARCH-REV-009 | Round 9 (narrow), SR-011 delta: apps with a folder vs. apps with platform state (2026-12-06) | SR-011 | Pass | Pass | 10; 10 | AR-015 resolved; no new finding |
 
 ## Revision Entries
 
@@ -184,3 +186,45 @@ None.
 - Score change: none (10).
 - Recommended recipient: `/implementation_engineer` (primary); `/solution_designer` informational
 - Remaining risks: ASM-001, and the implementation checks in the report.
+
+### ARCH-REV-008: Narrow re-review of the SR-010 delta
+
+- Canonical design review report: `/Users/normy/autobyteus_org/autobyteus-worktrees/application-full-mode-exit-732/tickets/in-progress/application-full-mode-exit-732/design-review-report.md`
+- Review round and trigger: round 8, narrow. Solution Designer's SR-010, which answers API/E2E AF-001 (code review CRR-003, Design Impact; A-26).
+- Relevant solution revision IDs: SR-010
+- Prior authoritative decision: Pass (ARCH-REV-007, 10)
+- Current authoritative decision: `Pass` (9.9)
+- What changed:
+  - A-26 is verified at `18dd1415eb`.
+  - The scope records the first accepted input through its own run service. The app-scope and studio catalog instances share one in-memory state and queue per memory dir, so there is one writer per index file.
+  - Option (b) is rightly rejected.
+- New finding: AR-015 (Low, Design Impact). Pre-build app runs have no summary, and the design does not state what their rows show (Principle 5; no empty state in the UI spec). Fix: one sentence in the Persisted Data decision and a test.
+- Material classification changes: none (`Large` / `High`)
+- Score change: 10 → 9.9. Category 2 is at 9 (AR-015).
+- Recommended recipient: `/implementation_engineer` (primary); `/solution_designer` informational, with AR-015 to state.
+- Remaining risks: ASM-001; the implementation checks in the report.
+
+### ARCH-REV-009: Narrow re-review of the SR-011 delta
+
+- Canonical design review report: `/Users/normy/autobyteus_org/autobyteus-worktrees/application-full-mode-exit-732/tickets/in-progress/application-full-mode-exit-732/design-review-report.md`
+- Review round and trigger: round 9, narrow. Solution Designer's SR-011, which answers API/E2E AF-002 (code review CRR-005, Design Impact; A-27).
+- Relevant solution revision IDs: SR-011 (and SR-010 for AR-015)
+- Prior authoritative decision: Pass (ARCH-REV-008, 9.9)
+- Current authoritative decision: `Pass` (10)
+- What changed:
+  - A-27 is verified, and the consumer list is complete by search (four consumers).
+  - Two named lists, with "known" removed. The platform-state list uses the same existence test as the per-app presence check.
+  - Parity with base's folder scan, held behavior unchanged, rejected options justified.
+  - Wording note: the binding and journal stores' cross-app scans are removed in the code, with no caller.
+
+#### Prior Finding Resolution
+
+| Finding ID | Prior Status | Current Status | Related Revision References | Verification Evidence |
+| --- | --- | --- | --- | --- |
+| AR-015 | Open (Low) | Resolved | SR-010; `design-spec.md:361` | Persisted Data: `Directly Usable — No Migration`; a pre-build app run shows no request, with no placeholder or gap |
+
+- New finding IDs: none
+- Material classification changes: none (`Large` / `High`)
+- Score change: 9.9 → 10.
+- Recommended recipient: `/implementation_engineer` (primary); `/solution_designer` informational
+- Remaining risks: ASM-001; the implementation checks in the report.

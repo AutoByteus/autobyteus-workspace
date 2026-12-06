@@ -4,27 +4,127 @@
 
 - Review Entry Point: `Implementation Review`
 - Requirements Doc Reviewed As Context: `requirements-doc.md` (SR-002, approved)
-- Investigation Notes Reviewed As Context: `investigation-notes.md` (A-01…A-25, as cited by the design)
-- Solution Revision Record Reviewed As Context: `solution-revision-record.md` (SR-001…SR-008)
-- Design Spec Reviewed As Context: `design-spec.md` (SR-003…SR-008)
-- Supplemental Task Artifacts Reviewed As Context: approved `ui-ux-spec.md` (as referenced by REQ-001…REQ-011); `evidence/IMP-15-render-check/run-1/` (render-check.json, probe script)
-- Relevant Solution Revision IDs: SR-002 (requirements), SR-003…SR-008 (design)
+- Investigation Notes Reviewed As Context: `investigation-notes.md` (as cited by the design)
+- Solution Revision Record Reviewed As Context: `solution-revision-record.md` (SR-001…SR-009)
+- Design Spec Reviewed As Context: `design-spec.md` (SR-003…SR-009)
+- Supplemental Task Artifacts Reviewed As Context: approved `ui-ux-spec.md`; `evidence/IMP-15-render-check/run-1/`, `run-2/` and `before-sr009/`
+- Relevant Solution Revision IDs: SR-002 (requirements), SR-003…SR-009 (design)
 - Design Review Report Reviewed As Context: `design-review-report.md`
 - Architecture Review Revision Record Reviewed As Context: `architecture-review-revision-record.md`
-- Relevant Architecture Review Revision IDs: ARCH-REV-003…ARCH-REV-006
+- Relevant Architecture Review Revision IDs: ARCH-REV-003…ARCH-REV-007
 - Implementation Handoff Reviewed As Context: `implementation-handoff.md`
 - Implementation Revision Record Reviewed As Context: `implementation-revision-record.md`
-- Relevant Implementation Revision IDs: IR-001
+- Relevant Implementation Revision IDs: IR-001, IR-002
 - Code Review Revision Record: `code-review-revision-record.md`
-- Current Code Review Revision ID: `CRR-001`
-- Current Review Round: `1`
-- Review Scope: `Full Review`
-- Review Scope Evidence (round >1): N/A
-- Trigger: implementation engineer's IR-001 handoff (run `implementation_engineer_dfa476d3c852400c90affbdc93e36420`)
-- Prior Review Round Reviewed: N/A
-- Latest Authoritative Round: 1
-- Reviewed commit: `8b842703bd` on `codex/autobyteus-732-application-full-mode-exit`, against merge base `0ce9abfd1c` (worktree clean apart from untracked SDK `dist/` folders). Note: `origin/personal` has since moved to `b441ecbb5c`; the base is not merged in this round.
-- Failure-origin fields: N/A
+- Current Code Review Revision ID: `CRR-006`
+- Current Review Round: `4`
+- Review Scope: `Targeted Delta Review` (round 3: the AF-001 fix; round 2's delta evidence is kept below)
+- Review Scope Evidence (round >1): the code delta `890ce40213..69b27699f2` (30 files) touches only the files and behavior of CR-001…CR-004: the default layout, the Settings page, the page-meta type and the removed settings layout (CR-001); the three setup components, their util and the two catalogs (CR-002); the contracts field, the launch configuration service and the setup panel and slot editor (CR-003); the binding store, the terminal transition and the Agent activity service (CR-004); with their tests and docs. It does not touch the Stop/Enter spine, the feed, visibility, run lookup or the migration. One new interface field (record L) is additive and was designed in SR-009. The base merge `890ce40213` brings in no code that meets this ticket's code (verified below).
+- Trigger: implementation engineer's IR-003 handoff (SR-010, AF-001, AR-015; run `implementation_engineer_dfa476d3c852400c90affbdc93e36420`)
+- Prior Review Round Reviewed: 2 (CRR-002, Pass), and the failure-origin result CRR-003 (Fail, Design Impact AF-001)
+- Latest Authoritative Round: 4
+- Reviewed commit (round 3): code `5e296b8dbf` (delta `18dd1415eb..5e296b8dbf`; `18dd1415eb` merges API/E2E's `455fb30172`), head `d4e9a525c8`. Round 2: code `69b27699f2`, documents `6788c7920c` and `df2572c0b9` on `codex/autobyteus-732-application-full-mode-exit`; base merged at `890ce40213` (`origin/personal` @ `b441ecbb5c`). Worktree clean apart from untracked SDK `dist/` folders.
+- Failure-origin fields:
+  - Trigger: API/E2E round 1 (API-REV-001), run `api_e2e_engineer_1a46fb173c1749668451f658826f81ef`, Fail
+  - Tested commit: `df2572c0b9` (code `69b27699f2`); API/E2E commit `455fb30172` on `codex/autobyteus-732-api-e2e`
+  - Failing scenario: AF-001, server E2E `application-run-control.e2e.test.ts` ARC-03: `expected '' to contain 'HOLD_TURN'`
+  - Preliminary classification from API/E2E: Design Impact
+
+## Round 4: Targeted Delta Review of the AF-002 fix (CRR-006)
+
+- Trigger: implementation engineer's IR-004 (SR-011, ARCH-REV-009), code `aef781e599`, head `27b41af294`. `6ab4874af1` merges API/E2E's `cd6eb53918` (test-only).
+- Scope evidence: `6ab4874af1..aef781e599` has 12 files. Its six source files are the platform state store and the four consumers of the old known-app list plus the availability rename. It also changes tests and `application_storage.md`. It stays within AF-002, and the one interface change (`listKnownApplicationIds` → `listApplicationIdsWithPlatformState`; availability `reconcileCatalogSnapshotWithPlatformState` / `applicationIdsWithPlatformState`) is the one SR-011 designed.
+- Verified:
+  - `listApplicationIdsWithPlatformState()` = A rows filtered by a private `hasPlatformState` (A row with layout and `db/platform.sqlite` exists). `getExistingStatePresence` uses the same test, so there is one rule. That is base's meaning ("folders with a platform DB") carried through record A.
+  - All four consumers switched: lifecycle recovery and availability (`application-platform-lifecycle.ts:103-121`), `resumeBindings`, catalog reconciliation, and dispatch `resumePendingEvents`. Dispatch's event journal lives in the platform DB, so filtering by platform state loses nothing.
+  - No other reader of `listApplicationIds()` remains: the only caller is the new function. The search for `KnownApplication` / `knownApplication` in src, tests and docs finds nothing.
+  - The PERSISTED_ONLY + NO_PERSISTED_STATE throw is now unreachable from the supported path: PERSISTED_ONLY is assigned only to IDs with platform state. The throw is unchanged, and it still guards an inconsistency that should not happen.
+  - Tests:
+    - The store unit test: an A row without a DB is not listed.
+    - The new integration test `application-removed-never-opened-reconciliation`: live reconciliation after removal shows no availability for the never-opened app, while the opened one stays QUARANTINED and the A row stays. It was red on the old code (IMP-36).
+    - IMP-37 on the built server: API/E2E's red `application-removed-never-started-restart.e2e` passes 1/1, `remove-built-in-project-task-manager-startup.e2e` 4/4 (E-004 included) and `projects-startup-migration.e2e` 6/6 (log read).
+  - Docs: `application_storage.md` states that an A row means "has a folder", and names the state list and its readers.
+- Candidates: none promoted. C-16: an opened app's `platform.sqlite` deleted by hand would drop it from recovery. Rejected: that is not a supported user action, and base behaved the same.
+- Size: every touched source file changes by ±18 lines or less, all far under 500.
+- Checks reused: IMP-36, IMP-37. Not rerun.
+- Result: AF-002 resolved; Pass.
+
+## API/E2E Failure-Origin Review: AF-002 (CRR-005, resolved by round 4)
+
+- Trigger: API/E2E round 2 (API-REV-002), Fail. Evidence branch `codex/autobyteus-732-api-e2e-r2` @ `cd6eb53918`, based on `d4e9a525c8`; the ticket head is `15a4ea7df3` (documents only).
+- Failing scenario, a supported normal scenario:
+  1. Import an application package.
+  2. Never open the app.
+  3. Remove the package (Settings → Applications).
+  4. Restart.
+- Observed: recovery throws `Startup presence 'PERSISTED_ONLY' for '<id>' cannot produce NO_PERSISTED_STATE.` (`application-availability-service.ts:169`) and the server exits with code 1. On the desktop, AutoByteus does not open.
+- Evidence: base `b441ecbb5c` starts normally (`round-2/af002/base/result.json` vs `branch/result.json`). The new red E2E is `application-removed-never-started-restart.e2e.test.ts`. The same cause turns red E-004 of `remove-built-in-project-task-manager-startup.e2e.test.ts` and the two standalone cases of `projects-startup-migration.e2e.test.ts`; both pass on base.
+- Verified path:
+  1. Install (`ensureWorkingDirectoriesPrepared`) allocates an A row and `runtime/` + `workspace/`, but no `db/platform.sqlite` until the app first uses platform state. The standalone app host does the same.
+  2. Package removal keeps the A row; record A outlives the package by design.
+  3. `ApplicationPlatformStateStore.listKnownApplicationIds()` now returns every A row (`application-platform-state-store.ts:21-23`). On base it listed only folders with `db/platform.sqlite` (`listExistingPlatformDatabasePaths`).
+  4. Every consumer still treats the list as "apps with persisted platform state": the variable is `persistedKnownApplicationIds` in each of them.
+     - Lifecycle recovery: `application-platform-lifecycle.ts:104`.
+     - Orchestration recovery: `application-orchestration-recovery-service.ts:74-81`.
+     - Catalog reconciliation: `application-catalog-reconciliation-service.ts:15-18`.
+     - Event dispatch: `application-execution-event-dispatch-service.ts:79`.
+  5. In the availability service, an ID not in the catalog becomes `PERSISTED_ONLY` (`:113-120`). Recovery of an app without a platform DB returns `NO_PERSISTED_STATE`, and `PERSISTED_ONLY` + `NO_PERSISTED_STATE` throws.
+  6. The same mismatch also reaches live catalog reconciliation after the removal, without a restart: the removed, never-opened app is marked QUARANTINED "persisted only", where base listed nothing. That follows from the code; it was not observed.
+- Test check: the test enters through the real user path and asserts that the node starts, which matches base behavior. The two existing E2E files are genuine regressions of the same cause, not stale tests.
+- Origin: **Design Impact**, as API/E2E proposed.
+  - The design's Removal Plan replaces "folder scanning in `listKnownApplicationIds`" with "The known apps are the A rows" (`design-spec.md` Removal table; record A "Read By: known-app list"). Install allocates A rows (record A; line 395 invariant). The presence rules cover only an app without an A row (lines 393-396).
+  - The design changed what "known" means, from "has persisted platform state" to "has a folder", without reconciling the four consumers whose rules depend on persisted state, or saying what an A row without a platform DB means to recovery and reconciliation.
+  - The implementation follows the design. Choosing a fix is a data-lifecycle and contract decision, not a local correction.
+  - My own CRR-001 review checked the visibility rule on every list path but did not check the consumers of the known-app list against the new meaning.
+- Options (the Solution Designer decides):
+  - (a) Keep two notions. The consumers' list is "apps with persisted platform state": A rows whose `db/platform.sqlite` exists, the base meaning through record A. Rename it, for example `listApplicationsWithPlatformState`, so the meaning shows. A rows alone stay the folder and identity record.
+  - (b) Package removal also deletes the A row (and the folder) of an app that has no platform state. This touches the record-A lifecycle and the storage rules for removal.
+  - (c) Recovery and reconciliation treat `PERSISTED_ONLY` without platform state as nothing to recover. This keeps the mixed meaning in four places, so it is probably weaker.
+  - Whichever is chosen: the red E2E above plus the two existing files must pass, and live reconciliation after removal must not show a quarantined "persisted only" app that never had state.
+- Not in this review's scope: API/E2E's test-setup fixes (`tests/setup/prisma-env.ts` storage ready, RA-04 assertion → SR-007), the removed `application-setup-header-probe.mjs`, and the new probes. They go to the post-API/E2E test-code review once API/E2E passes.
+
+## Round 3: Targeted Delta Review of the AF-001 fix (CRR-004)
+
+- Scope evidence: `18dd1415eb..5e296b8dbf` has 9 files. It changes one server source file (`application-execution-scope.ts`, +24), one web template line, tests, a test fixture and two server docs. It stays within record E `request` (AF-001) and AR-015. It does not touch the spine, interfaces or data shapes. `18dd1415eb` only brings in API/E2E's own test commit.
+- Design basis: SR-010 (design-spec record E line 253, SCN-009 request line 313, data decision line 354), ARCH-REV-008 (AR-015).
+- Verified:
+  - **One path.** Every app input goes through the scope's `postAgentInput` / `postTeamInput`. The host's `postRunInputInternal` covers a launch's `initialInput` (`application-orchestration-host-service.ts:238-239`, `:433-471`) and `postAuthorizedRunInputInternal` covers `sendInput` (`:473-492`). No other caller of `postUserMessage` / `postMessage` exists under the application code.
+  - **The title is written only on ACCEPTED,** through the scope's own `kernel.agentRunService` / `teamRunService` `recordRunTitle`, which is the existing writer (autobyteus-269). `recordRunSummary` compacts the text, skips empty text, keeps the first non-empty value, and does nothing for an unknown run id. So the first accepted input wins and a later `sendInput` does not replace it.
+  - **A failed title write is logged** (same `logger` shape as the rest of `application-platform`) and the input stays accepted. The write is awaited rather than fire-and-forget like the Studio coordinator. That costs one catalog write per input and makes the title deterministic; proportionate.
+  - **Web:** an empty `request` renders no line (AR-015, design line 354), with a red-first spec.
+  - **Tests:**
+    - The scope unit test covers refused input (no title), accepted input (title) and a failed title write (warned, still ACCEPTED), for agent and team.
+    - The built-server E2E (`application-run-request.e2e.test.ts`, IMP-34 log: 1 passed) starts a real single-agent app run and a real team app run through the app's page queries. It checks `request` in `applicationAgentActivity` and `summary` in the run history (switch on), and that a later `sendInput` keeps the first title.
+    - The fixture's `agent: true` / `sendProbeInput` are opt-in.
+  - **Docs:** `applications.md` record E and `run_history.md` name the application writer.
+- Candidates:
+  - C-14, an untitled pre-SR-010 app run's history row keeps the shared "Untitled task" label while design line 354 says "show none". Rejected as a finding. It is visible only with the debug switch on, and only for app runs made before this build. The label is the one every untitled run has, so changing it would mean a special case in the shared run row. The implementer flagged it to the Solution Designer, who should align the design text or decide otherwise. Not scored.
+  - C-15, the title write is awaited inside input admission. Rejected: it is bounded and failure-safe, and it does not change the disposition.
+- Size: `application-execution-scope.ts` +24 raw, well under 500 effective lines.
+- Follow-ups: FU-732-03 (devkit pty test) was recorded by implementation and is unrelated. This review adds none.
+- Checks reused: IMP-31…IMP-35 (the handoff), with the IMP-34 log read. Not rerun.
+
+## API/E2E Failure-Origin Review (CRR-003, resolved by round 3)
+
+### AF-001: Agent activity's "what it was asked" is always empty for app runs
+
+- Requirement: REQ-011 (Must): Agent activity lists "agent or team, status, time, and **what it was asked**". The design's example E shows `request` filled.
+- Expected: `applicationAgentActivity.request` holds the run's first input, for example the job's `HOLD_TURN` turn.
+- Observed: `request: ""` on every row, whether working, done or after a restart (`run3.log`; `application-run-control-receipt.json`).
+- Verified path:
+  1. Design record E (`design-spec.md:253`) defines `request` = "Run history row `summary`". The investigation's A-08 cited only that the Studio's history rows have a `summary`.
+  2. The implementation follows the design exactly. `application-execution-run-rows.ts:23,31` returns `row.summary` from the app scope's agent and team catalogs.
+  3. Nothing writes that summary for an app's run. The summary is written only by `recordRunActivity` / `recordRunTitle` (`agent-run-service.ts:359-372`, `team-run-service.ts:292-300`; the catalog keeps the first non-empty value). Its only callers are the Studio's input paths: `agent-run-command-coordinator.ts:110`, `agent-team-stream-handler.ts:213`, `agent-org-stream-handler.ts:188` and remote collaboration.
+  4. An app's input bypasses all of them. `application-execution-scope.ts:148-165` (`postAgentInput` → `run.postUserMessage`; `postTeamInput` → `run.postMessage`), including `initialInput` (`application-orchestration-host-service.ts:238-239`), never records a title.
+- Test check: the assertion enters through the real trigger (an app job's own input) and checks what REQ-011 requires. The test is not stale and the fixture is not wrong; the `job` worker is opt-in. No environment cause: base `b441ecbb5c` shows the same empty summary (`summary-probe-base.json`).
+- Before this ticket: the summary was always empty for app runs, but no user-facing surface showed it except the run history rows of app runs, which this ticket now hides by default. This ticket's REQ-011 makes it a required, user-facing value, so it belongs to **this ticket**, not a follow-up.
+- Origin: **Design Impact**. Record E took its source from a premise that does not hold on the app input path. The code realizes the design faithfully; there is no implementation defect against the approved design.
+  - My own round-1 and round-2 reviews also accepted this premise without tracing the writer. See the lesson I recorded.
+- Decision needed from the Solution Designer. The options I see; the choice is theirs:
+  - (a) The app execution scope records the first accepted app input as the run's title, through the existing `recordRunTitle` of its own agent and team run services, for the agent input, the team input and `initialInput`. This reuses the existing first-non-empty rule. It also fills the app-run rows in the run history when "Show application runs" is on.
+  - (b) Record E reads the request from the run's first user message in memory instead.
+  - Either way, add a test with an app-started agent run as well as a team run. API/E2E notes that no app fixture starts a single agent, so the agent case is verified by reading the code only.
+- Other API/E2E results stand: ARC-01…ARC-06, apart from the request, passed. They do not depend on the fix beyond record E's `request` field.
 
 ## Routing Classification Review
 
@@ -32,177 +132,127 @@
 - Architectural risk: `High`
 - Selected route: `Implementation Review`
 - Independent source review required by the classification: `Yes`
-- Classification evidence or correction required: none. 256 files, new REST/WS/GraphQL contracts, a folder-renaming migration, two tables, one column, Stop against concurrent starts. Confirmed.
+- Classification evidence or correction required: none. Confirmed in round 1, unchanged.
 
 ## Review Scope
 
-- Changed implementation and behavior reviewed: every changed server and web source file of BEH-001…BEH-012, the migration, and the docs at the level needed for the Docs-Impact verdict.
-- Files / areas reviewed:
-  - Server: run control, stop marks, stopped error, launcher gate, event dispatch hold, tool lane `closeAsStopped` and invoker mapping, reentry and platform lifecycle (`held`), REST stop route and error mapping, gateway; observer working phases, host `endRunBinding`, terminal transition (record D), binding store, run lookup (SR-008), recovery rebuild, `applicationRunOf`; agent and team run services; running feed and its WebSocket; Agent activity service and GraphQL; run owners, visibility, history services, workspace manager, late application host, compositions; folder store, capability, storage lifecycle and paths, global store tables; the `20261204_application_short_folders` migration (records, references, frozen rules, predecessors).
-  - Web: `applicationHostStore`, `runningApplicationsStore`, the feed client, `useApplicationEntry`, `ApplicationFullModeHost`, `ApplicationKeptPage`, Stop dialog, running rows, chip, strip, card, `ApplicationShell`, layouts and pages, Agent activity list and composable, owned-run notice, run view read-only paths, history rows and folder labels, setup slot editor and panel (dead-code scan).
-- Explicit exclusions: the test suites themselves (read only where a claim depended on them); localization text wording beyond the dead-key check; `docs/design-cases.md` content (the Solution Designer's text).
-- Checks reused from the handoff (not rerun; nothing changed after them): IMP-08/09 typechecks, IMP-16 whole web unit suite, IMP-18 whole server unit suite, IMP-19 whole server integration suite, IMP-15 render check. Run by this review: a heuristic unused-declaration scan over every changed source file, a removed-name sweep (incl. e2e), effective-line counts, a layout/keep-alive search.
+- Changed implementation and behavior reviewed in this round: every file of `890ce40213..69b27699f2`, the server and web docs it changed, and the callers and gates the changes depend on:
+  - CR-001: `layouts/default.vue`, `pages/settings.vue`, `types/pageMeta.d.ts`, removed `layouts/settings.vue`, and the new guard `layouts/__tests__/pageLayouts.spec.ts`. Also every route that leaves the default layout: `pages/index.vue`, `pages/mobile.vue`, `middleware/feature-flags.global.ts` and `error.vue`.
+  - CR-002: the three components, `utils/application/applicationLaunchProfile.ts` and both catalogs. I also swept for leftover names across web and server, including tests and docs.
+  - CR-003: the contracts type, `ApplicationLaunchConfigurationService` and its `resolveWorkspaceRootPath` wiring (`requireStorageLayout`), every producer and user of `ApplicationLaunchConfigurationView`, and the flow into the setup panel, the slot editor and the agent and team editors.
+  - CR-004: the binding store schema and reads, the terminal transition rule, the Agent activity rule, and the two callers that pass `endedWhileWorking` (the host's `endBinding` and the observer's own end).
+- Carried forward from round 1 (not touched by the delta): the spine and lifecycle evidence for BEH-001…BEH-004, BEH-006…BEH-008, BEH-011 (visibility) and BEH-012, plus the round-1 structural checks.
+- Base merge: `git diff --name-only 1e17c3bb37 890ce40213` (outside `tickets/`) is `network-admission.ts`, its test, two docs and `docs/design-cases.md`. That matches the handoff's rerun plan: the only place the sides meet is a document, and both typechecks were rerun on the merged code (IMP-27, IMP-28).
+- Checks reused from the handoff (not rerun; nothing changed after them):
+  - IMP-21, IMP-22: server, record D, orchestration, platform, REST and GraphQL.
+  - IMP-23: contracts.
+  - IMP-24, IMP-25: web components, layouts, utils, pages and left panel.
+  - IMP-26: localization audit and guards.
+  - IMP-27, IMP-28: typechecks at baseline.
+  - IMP-29: build.
+  - IMP-30: render probe run-2, red first on the old layout.
+- Run by this review: name sweeps, transport and caller searches, effective-line count of `default.vue` (181).
 
 ## Upstream Behavior And Production-Path Basis Confirmation
 
-- Approved requirements basis understood: REQ-001…REQ-013, AC-001…AC-011, DEC-001…DEC-017.
-- Design-spec behavior map verified against the implementation: yes, DS-001…DS-011 traced to code below.
-- Design review report and round confirmed: ARCH-REV-003 (full) and ARCH-REV-004…006 (narrow), passed.
-- Behavior-basis status: `Contradicted` for BEH-005 (REQ-004) on one supported navigation; otherwise `Confirmed`.
+- Approved requirements basis understood: REQ-001…REQ-013, AC-001…AC-011, DEC-001…DEC-017 (unchanged).
+- Design-spec behavior map verified against the implementation: yes, including the SR-009 changes: kept pages live with the default layout, record D `ended_as` and record L.
+- Design review report and round confirmed: ARCH-REV-007 passed SR-009.
+- Behavior-basis status: `Confirmed`.
 - Changed or newly discovered behavior: none.
-- Remaining material ambiguity: the Failed status after Stop (CR-004, a question, not scored).
+- Remaining material ambiguity: none. CR-004 was answered by SR-009 (record D, SCN-005 "Stop with a failed run").
 
 | Behavior ID | Current Status | Current Implementation Path And Lifecycle Evidence | Contradicting Evidence (Only When Applicable) |
 | --- | --- | --- | --- |
-| BEH-001 | Confirmed | `useApplicationEntry.enterApplication` → `applicationHostStore.enter` → route `?view=app` → `ApplicationFullModeHost` (bar, Full screen per visit via `setShownApplication`/`setFullScreen`, floating control, `application_full_screen` presentation in `layouts/default.vue`) | — |
-| BEH-002 | Confirmed | Any route change only changes `shownApplicationId`; Back to AutoByteus → `host.returnRoute` | — |
-| BEH-003 | Confirmed | Leaving sends nothing; `ApplicationRunControlService` is the only stop path on user request | — |
-| BEH-004 | Confirmed | `RunningApplicationsFeed` (engine `onStatusChanged` + observer `onWorkingChanged`, `stoppedApplicationIds` from C) → `/ws/applications/running` → `runningApplicationsStore` → rows, strip dot, chips, bar | — |
-| BEH-005 | **Contradicted (one path)** | Kept page re-shown at once when the host stays mounted | Leaving through **Settings** unmounts the host and every kept iframe (CR-001) |
-| BEH-006 | Confirmed | `host.reloadPage` → new launch ID for the same backend | — |
-| BEH-007 | Confirmed | `POST …/backend/stop` → gateway `stopApplication` → `ApplicationRunControlService.stop`: mark → suspend events → drain + `closeAsStopped` → `stopping` → `endRunBinding(…,'application_stopped')` per open binding (D read before detach/terminate) → `launcher.stop` → `stopped`, `lastFailure: null`; per-app promise chain serializes Stop/Enter | — |
-| BEH-008 | Confirmed | `ensureReady` refuses with `ApplicationStoppedError` (page traffic → 409 `APPLICATION_STOPPED`; invoker → `APPLICATION_STOPPED`); dispatch gate `isApplicationActive && !isStopped`, and a stop between gate and start returns without a failure; startup/reentry use `returnToolLaneToService` | — |
-| BEH-009 | Confirmed (one gap) | `ApplicationShell` page; `ApplicationLaunchSetupPanel`; slot editor Default/Custom folder | Default folder shows no path while a custom folder is saved (CR-003) |
-| BEH-011 | Confirmed | `ApplicationRunVisibility` used by agent and team history (`viewOfRuns`), Workspaces (`isFolderListed`), delete (`requireDeletable` → `RUN_OWNED_BY_APPLICATION` mapped in both resolvers); `application` on rows, groups and resume configs; web notice replaces the composer, no "+", read-only ⚙, no delete; Agent activity `listActivity` with the one status rule | — |
-| BEH-012 | Confirmed | Record A via `ApplicationFolderStore` (guarded by `application_storage`); layout from A; `workspaceDir` default for new runs; migration renames identified folders, inserts A, creates `workspace/`, rewrites references idempotently from A + frozen key | — |
+| BEH-001…BEH-004, BEH-006…BEH-008, BEH-012 | Confirmed (carried forward) | Round-1 evidence; untouched by the delta | — |
+| BEH-005 | Confirmed | Every desktop page renders in `layouts/default.vue`. Settings declares `hostNavigation: false`, so `hidesNavigation` hides the aside, drawer, strip and drag handle while `<main>` keeps the host and its kept iframes. The guard spec allows only `index.vue` and `mobile.vue` with `layout: false`, and only `default.vue` in `layouts/`. IMP-30: from the left panel and from the strip, `frameStillAttached`, `sameFrame`, `sameLaunch` and `sameLoad` are all true, with the note, scroll 300 and counter 2 kept; red first on the old layout | — |
+| BEH-009 | Confirmed | `ApplicationLaunchConfigurationView.defaultWorkspaceRootPath` = `requireStorageLayout(id).workspaceDir` (record A) → panel `defaultWorkspaceRootPath` → slot editor `defaultFolder` prop → agent and team editors `default-path`. The provenance derivation is gone. Spec: a saved `HOST_OVERRIDE` folder still shows the default path. IMP-30: `B_page.defaultFolder` is `…/configuration-probe/workspace` | — |
+| BEH-011 | Confirmed | Record D is written once in `transition`: `current.status === 'FAILED'` → FAILED; else `endedWhileWorking` → STOPPED; else DONE. Activity: ended binding → `ended_as`. CHECK constraint; an older table gets the column with `'DONE'`; a read without the column falls back to `'DONE'`. Matches design record D, line 278 (ORPHANED after a restart → DONE unless FAILED) and SCN-005 | — |
 
 ## Supported Product Scenario And Reachability Gate (Mandatory)
 
 | Scenario ID | Related IDs | Kind | Actor | Goal / Event | Entry Surface | Shape | Forward Path / Lifecycle | Expected Outcome | Independent Evidence | Validity | Review Use |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| RS-1 | BEH-005, REQ-002, REQ-004, AC-004 | User | User with an entered app | Go to Settings (e.g. to turn on "Show application runs", REQ-011) and come back | Left panel / strip "Settings" (`AppLeftPanel.vue:238`, `LeftSidebarStrip.vue:215` push `/settings`) | Normal | `/settings` uses `definePageMeta({ layout: 'settings' })` (`pages/settings.vue:308`) → `<NuxtLayout>` (`app.vue`, no keep-alive) swaps `default` for `settings` → `default.vue` unmounts → `ApplicationFullModeHost` and every `ApplicationKeptPage` iframe unmount (the host's own `onBeforeUnmount` releases the feed) → return: host remounts, same launch ID, a **new** iframe | The page as left (typed text, scroll) | REQ-002 "any navigation", REQ-004, AC-004; Settings is a primary nav item; AC-011 sends the user to Settings | Supported Normal Scenario | Use |
-| RS-2 | REQ-009, AC-007 | User | User configuring an app | See where "Default folder" is while a custom folder is saved | Application page / Configure, Agents folder choice | Normal | `ApplicationExecutionResourceSlotEditor.vue:291-295` finds the default path only in a profile whose `provenance.workspaceRootPath === 'APPLICATION_RUNTIME'`; a saved custom folder replaces it | "Default folder" with its path shown | REQ-009 "Default folder (the app's workspace folder, path shown)"; implementer's Known Risks | Supported Normal Scenario | Use |
-| RS-3 | REQ-011, DEC-017, AC-005 | User | User | Stop an app that has a run that failed | Stop dialog confirm | Normal | `listNonterminalBindings` includes `FAILED` → `endRunBinding` → `TERMINATED`, D=0 → activity `DONE` | Not stated for Failed rows | REQ-011 word list; AC-005 names only Working→Stopped, Done→Done | Unclear (requirement silent) | Investigate (question only) |
+| RS-1 | BEH-005, REQ-002, REQ-004, AC-004 | User | User with an entered app | Go to Settings and come back | Left panel or strip "Settings" | Normal | Default layout stays mounted. Settings hides the navigation; the host is hidden and inert; the same iframe returns | The page as left | IMP-30 run-2, and the red run in `before-sr009/` | Supported Normal Scenario | Use: resolved |
+| RS-2 | REQ-009, AC-007 | User | User configuring an app | See the default path while a custom folder is saved | Configure, Agents | Normal | Record L → props | "Default folder" with its path | Panel spec with `HOST_OVERRIDE`, IMP-30 | Supported Normal Scenario | Use: resolved |
+| RS-3 | REQ-011, DEC-017 | User | User | Stop an app with a failed run | Stop dialog | Normal | FAILED binding → transition → `ended_as='FAILED'` → activity FAILED | Failed | SR-009 SCN-005; integration test | Supported Normal Scenario (decided by SR-009) | Use: resolved |
 
 ### Candidate Finding And Mechanism Gate
 
 | Candidate ID | Observation Or Mechanism | Scenario / Contract | Independent Trigger | Forward Path / Consequence | Evidence | Disposition | Scope | Reason / Proportionate Response |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| C-01 | Kept pages die on a layout switch | RS-1 | User clicks Settings while an app is entered or kept | Host unmounted → iframes destroyed → page reloads on return; typed text lost; page-side timers stop | `pages/settings.vue:308`, `layouts/settings.vue` (only `<slot/>`), `app.vue` `<NuxtLayout>` without keepalive, host mounted only in `layouts/default.vue`; IMP-15 visited Settings only after Stop via `page.goto` | Promote | This ticket | CR-001 (Design Impact: where the kept pages live) |
-| C-02 | Helpers and imports orphaned by the simplified setup page | Principle 7 contract | — | Dead code in touched files | Unused-declaration scan (below) | Promote | This ticket | CR-002 (Local Fix) |
-| C-03 | Default folder path unknown while custom is saved | RS-2 | User opens Agents with a saved custom folder | No path under "Default folder" | Slot editor `:291-295`; no field in the setup view carries the default path | Promote | This ticket | CR-003 (Design Impact, small contract field) |
-| C-04 | Stop turns a FAILED binding into DONE | RS-3 | Stop with a failed run | Agent activity shows Done for a run that failed | Activity status rule (design record E) + `listNonterminalBindings` statuses | Hold for Evidence | — | Question to the Solution Designer (CR-004, not scored). The same happens today when a failed run ends by itself; the design rule maps TERMINATED without D to DONE |
-| C-05 | Late application host answers "no app owns any run" before `bind` | DS-007 | — | Only before `bind` / after release | `buildStudioServer` binds before `app.listen` (`server-runtime.ts:200, 238`) | Reject (not reachable) | — | Not recorded as a Principle 16 deviation in the handoff; conditions hold (bound before listen) |
-| C-06 | Feed's `stoppedApplicationIds` stale if Enter clears C without a status change | DS-001/005 | — | `startApplicationEngine` updates status (`preparing_storage`) before any later throw | `application-engine-launcher.ts` | Reject (not reachable in a supported path) | — | — |
-| C-07 | Enter on a kept page whose backend died does not call ensure-ready | DS-001 | Backend crash | Page traffic → `ensureReady` restarts a non-stopped app on demand (BEH-008 preserved) | Gateway path | Reject | — | No consequence |
-| C-08 | Migration: app folder with only `runtime/` (never-entered app, released startup prepared it) | DS-010 | Upgrade | Not identified (no `db/platform.sqlite`) → SKIPPED with a warning, left in place; the app allocates a new short folder | `releasedApplicationIdOfFolder` | Reject (no data loss; orphan holds only engine files) | — | Noted under Residual Risks |
-| C-09 | `getLookupsByRunIds` reads the whole lookup table per list | DS-007 | — | O(all app runs) per list | `application-run-lookup-store.ts` | Reject (proportionate at current volumes) | — | — |
+| C-01…C-04 | Round-1 candidates | RS-1…RS-3 | — | — | — | Resolved | This ticket | See Prior Findings |
+| C-10 | Two routes still leave the default layout: `/`, by redirect or by the capability middleware, and `error.vue` | DS-002 | Middleware sends to `/` when the Applications capability is off or cannot resolve; a fatal Nuxt error | `/` unmounts the default layout | `middleware/feature-flags.global.ts:31,35`; `pages/index.vue` | Reject | — | With the capability off, no app runs or is kept. An unresolved capability is an error path. `error.vue` replaces the whole app on a fatal error. No supported navigation reaches either while an app is kept |
+| C-11 | `defaultWorkspaceRootPath` is now resolved for every view, so `requireStorageLayout` throws for an app with no folder | Record L | An app not in the devkit's `selectedApplicationIds` has no folder | The view fails | `application-platform-lifecycle.ts:62-66`; `evaluateStoredOverride` already called it for every slot with a package baseline | Reject | — | Startup and catalog transitions prepare a folder for every selected app, and a non-selected app already failed this view through the existing call. No new supported failure |
+| C-12 | A run that ends by itself while working records STOPPED | Record D | A run's own end while the observer says working | Activity says Stopped | Design record D: "A run that ends without a stop gets its working state at TERMINATED" | Reject | — | This is the designed rule. The implementer recorded it in Known Risks |
+| C-13 | Design spec text: File Mapping line 829 names "its GraphQL type, and the web query" for record L, but the view travels over REST with the shared contract. Record D and SCN-009 still name `terminateRunBinding` for the stop path, whose method is `endRunBinding`. Line 352 has a stale sentence about the default 0 | Design spec accuracy | — | Documentation only | `application-execution-resources.ts` (REST); no GraphQL type exists | Reject as a finding; note for the Solution Designer | — | The code follows the right transport and the right method; the design text is the Solution Designer's |
 
 ## Structural / Design Checks
 
 | Check | Result | Evidence | Required Action |
 | --- | --- | --- | --- |
-| Task design health assessment present and preserved | Pass | Page ownership moved to `applicationHostStore` + layout host; folder resolution through record A only; one start gate | — |
-| Implementation matches approved behavior-defining artifacts | Fail | REQ-004/AC-004 broken for Settings (CR-001); REQ-009 default path (CR-003) | See findings |
-| Data-flow spine inventory clarity | Pass | DS-001…DS-011 each map to one owner in code | — |
-| Ownership boundary preservation | Fail | DS-002's owner (`ApplicationFullModeHost`) does not own the pages' lifetime: it lives in one of two layouts (CR-001) | CR-001 |
-| Off-spine concern clarity | Pass | Stop marks, folder store, stopped error, route error mapping, setting reader all serve one owner | — |
-| Existing capability reuse | Pass | Reentry order, dispatch gate, `/ws/projects` feed shape (`NodeChangeFeed`), internal-agents visibility shape, settings service | — |
-| Reusable owned structures | Pass | `RunOwnerApplication` one GraphQL type; feed message type once per side | — |
-| Shared-structure tightness | Pass | Records C/D/E/F/G/H fields each have a reader | — |
-| Repeated coordination ownership | Pass | One gate `ensureReady`; one status rule; one visibility rule for three lists | — |
-| Empty indirection check | Pass | `ApplicationRunVisibility` combines setting + owners; `createApplicationRunOf` combines lookup, binding status and host | — |
-| Separation of concerns / file responsibility | Pass | New services one concern each | — |
-| Ownership-driven dependency check | Pass | run-history → visibility → owners reader port (`runtime-management/domain`) — no cycle | — |
-| Visible dependencies (P16) | Pass | Store defaults removed (`?? new …`), collaborators required; capability flag set by startup; late host bound before listen (C-05) | Record the late binding as a deviation in the handoff (non-blocking) |
-| Authoritative Boundary Rule | Pass | REST → gateway → run control; history lists → visibility only; storage callers → lifecycle service | — |
-| File placement | Pass | — | — |
-| Flat-vs-over-split | Pass | `fullMode/` grouping per spec | — |
-| Interface boundary clarity | Pass | `ownersOfRuns` vs `folderOwner`; `endRunBinding` with an explicit reason | — |
-| Naming / one vocabulary | Pass | `application_full_screen`, `workspaceDir` vs `runtimeDir`, Working/Running per GLOSSARY. `docs/design-cases.md` names `terminateRunBinding` for what the code calls `endRunBinding` (doc only, see Docs-Impact) | — |
-| No unjustified duplication | Pass | Migration's `SAFE_FOLDER_NAME` copy is deliberate (migration owns its rule) | — |
-| Patch-on-patch complexity | Pass | — | — |
-| Dead code removed in touched files (P7) | Fail | 9 orphaned helpers/one unused computed + imports + 2 keys (CR-002) | CR-002 |
-| Test scenarios requirement-aligned | Pass | Specs per owner; run-control, single-stop, visibility integration, migration fixtures | — |
-| Test fixtures/helpers coherent | Pass | — | — |
-| No stale/compatibility-only tests | Pass (source side) | Stale web e2e probes listed for API/E2E in Known Risks | API/E2E |
-| API/E2E readiness | Fail | CR-001 would fail AC-004/AC-008 on any probe that visits Settings while an app is kept | Resolve CR-001 first |
+| Implementation matches approved behavior-defining artifacts | Pass | SR-009 realized as designed: Settings in the default layout with `hostNavigation: false`, `layouts/settings.vue` removed, records D and L | — |
+| Ownership boundary preservation | Pass | The kept pages' lifetime is now the default layout's lifetime, and every desktop page renders there. A guard spec enforces this and the web doc states it | — |
+| Shared-structure / data-model tightness | Pass | Record L is a required field with one producer and one reader chain. `ended_as` is a closed enum with a CHECK constraint; `ApplicationRunBindingEndedAs` is the single type | — |
+| One rule, one owner | Pass | Record D is decided only in `transition`; the activity rule only reads it | — |
+| Dead code removed in touched files (P7) | Pass | Round-1 items removed. The removed utils left four more keys without a user, and those are removed too. Sweep finds no remaining names in source, tests or docs (the only `lastUpdated*` hits are unrelated memory fields). `computed` and `summaryToResourceRef` remain used | — |
+| No backward compatibility | Pass | `ended_while_working` replaced outright; it was never released (design §352). `describeResourceSummary` is now module-private | — |
+| Visible dependencies (P16) | Pass | The late host is now recorded as a deviation in the handoff | — |
+| Test scenarios requirement-aligned | Pass | Every transition mapping, every activity mapping, the CHECK, an older table, Stop of a failed run, a failed run that ends by itself, the layout guard, the drawer spec on a page without navigation, and the panel spec with a saved custom folder | — |
+| No stale or compatibility-only tests | Pass | `layouts/__tests__/settings.spec.ts` removed with its layout; layout mocks gain `meta` | — |
+| API/E2E readiness | Pass | AC-004 through Settings now holds (IMP-30) | — |
+| All other round-1 checks | Pass (carried forward) | Untouched by the delta | — |
 
 ## Source File Size And Structure Audit
 
-Effective lines (non-blank, non-comment) of the largest changed source files:
-
-| Source File | Before | After | `>500` | `>220` Delta | SoC | Placement | Classification | Action |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| `autobyteus-web/stores/runHistoryStore.ts` | 490 | 492 | Pass | Pass | Pass | Pass | — | — |
-| `autobyteus-web/components/applications/setup/ApplicationTeamLaunchProfileEditor.vue` | 479 | 483 | Pass | Pass | Pass | Pass | — | — |
-| `autobyteus-server-ts/src/services/server-settings-service.ts` | 468 | 478 | Pass | Pass | Pass | Pass | — | — |
-| `autobyteus-server-ts/src/compositions/build-studio-server.ts` | 464 | 466 | Pass | Pass | Pass | Pass | — | — |
-| `application-folder-references.ts` (new, 234 raw) / `ApplicationFullModeHost.vue` (new, 226 raw) | 0 | <220 eff. | Pass | New files, one concern each | Pass | Pass | — | — |
+| Source File | Before | After | `>500` | `>220` Delta | Action |
+| --- | --- | --- | --- | --- | --- |
+| `autobyteus-web/layouts/default.vue` | — | 181 effective | Pass | Pass (+7 raw) | — |
+| `ApplicationExecutionResourceSlotEditor.vue`, `applicationLaunchProfile.ts`, `ApplicationLaunchSetupPanel.vue`, `ApplicationTeamMemberOverrideItem.vue` | — | each shrank | Pass | Pass | — |
+| Server files of the delta (binding store, transition, activity, launch configuration service) | — | ±15 lines each | Pass | Pass | — |
 
 ## Legacy / Backward-Compatibility Verdict
 
 | Check | Result | Notes |
 | --- | --- | --- |
-| No backward-compatibility mechanisms | Pass | Old folder names live only in the migration's `frozen/` files |
-| No legacy old-behavior retention | Pass | Immersive panel/phase, storage key, decode rule, store scans removed (sweep: 0 current-code hits) |
-| Dead code removed (P7) | Fail | CR-002 |
-| Approved persisted-data decision followed | Pass | Migration Required (folders/references), Rebuild (lookup), Direct use (D column), Not Affected (C, I) |
-| No version-specific dual reads/writes | Pass | The binding store adds column D on an older table (schema preparation, as designed) |
-| Transition mechanics match design | Pass | Steps 0–6, idempotent rewrite from A + frozen key, atomic file writes, per-app transaction for launch overrides, predecessor classification |
+| No backward-compatibility mechanisms | Pass | No dual read of `ended_while_working`. The `'DONE'` fallback when the column is missing is schema preparation for an older table, as designed |
+| No legacy old-behavior retention | Pass | Settings layout and provenance derivation removed |
+| Dead code removed (P7) | Pass | CR-002 resolved |
+| Approved persisted-data decision followed | Pass | D: Directly Usable — No Migration (default `'DONE'`) |
 
 ## Dead / Obsolete / Legacy Items Requiring Removal
 
-| Item / Path | Type | Evidence | Why | Required Action |
-| --- | --- | --- | --- | --- |
-| `ApplicationLaunchSetupPanel.vue`: `describeCurrentSelectionForView`, `formatUpdatedAtForView` | UnusedHelper | 1 occurrence each at head (2 at base: the removed template used them) | Orphaned by the simplified page | Remove; then `describeCurrentSelection`, `formatUpdatedAt` in `utils/application/applicationLaunchProfile.ts` have no production user (only these wrappers) — remove them and their tests |
-| `ApplicationExecutionResourceSlotEditor.vue`: `describeResourceSummaryForView`, `formatProvenance`, `formatOptionalProvenance`, `formatStaleMemberReason`, `runtimeLabel`, `choosableResources` (new, never used) | UnusedHelper | 1 occurrence each (`formatProvenance` only called by the unused `formatOptionalProvenance`) | Same | Remove, with imports used only by them (`agentRuntimeName`, `describeResourceSummary`, `ApplicationLaunchValueSource` if no other use); `describeResourceSummary` util then has no production user |
-| `ApplicationTeamMemberOverrideItem.vue`: `hasOverride` | UnusedHelper | 1 occurrence (2 at base) | Same | Remove |
-| en/zh-CN `…ApplicationLaunchSetupPanel.staleMemberAgentChanged`, `…staleMemberMissing` | Dead text keys | Referenced only by the dead `formatStaleMemberReason` | Unused-key check counted them as used | Remove with it (both catalogs) |
+None.
 
 ## Docs-Impact Verdict
 
-- Docs impact: `Yes` (docs already updated in slice 7; these lines remain for delivery's doc sync)
-- `autobyteus-server-ts/docs/modules/applications.md:286` still names `ApplicationStorageLifecycleService.ensureRuntimeDirectoryPrepared` (now `ensureWorkingDirectoriesPrepared`).
-- `docs/design-cases.md` (Solution Designer's autobyteus-732 case) names `terminateRunBinding` for the single-run/app stop path; the code's method is `ApplicationOrchestrationHostService.endRunBinding` (`terminateRunBinding` still exists for the SDK path with the availability check).
-- After CR-001's fix, `autobyteus-web/docs/applications.md` must say where kept pages live.
-
-## Additional Material Premise Validation
-
-None new or reclassified beyond the gate above. ASM-001 (hidden iframe in Electron) remains open for API/E2E (AC-008).
+- Docs impact: `Yes`, and done in this round:
+  - `autobyteus-web/docs/applications.md` says where kept pages live.
+  - The server docs describe records D and L.
+  - `applications.md` now names `ensureWorkingDirectoriesPrepared`.
+  - `docs/design-cases.md` names `endRunBinding`.
+- Remaining design-spec text, for the Solution Designer (C-13): line 829 names GraphQL for record L, record D and SCN-009 name `terminateRunBinding`, and line 352 has the stale default-0 sentence.
 
 ## Review Scorecard (Mandatory)
 
-- Overall score: `9.1/10` (simple average; not the decision rule)
+- Overall score: `9.5/10` (simple average; not the decision rule)
 
 | Priority | Category | Score | Why This Score | What Is Weak | What Should Improve |
 | --- | --- | --- | --- | --- | --- |
-| 1 | Data-Flow Spine Inventory and Clarity | 9.4 | Every spine (Enter, Stop, refusals, feed, activity, visibility, storage, migration) has one owner in code, in the designed order | — | — |
-| 2 | Ownership Clarity and Boundary Encapsulation | 8.8 | Server ownership is clean; REST → run control only | The window's page owner lives inside one of two layouts, so the pages' lifetime is decided by routing, not by their owner (CR-001) | Give the kept pages a home that outlives every layout |
-| 3 | API / Interface / Query / Command Clarity | 9.4 | Explicit routes, feed, query, reasons on `endRunBinding`, codes on refusals | — | — |
-| 4 | Separation of Concerns and File Placement | 9.4 | One concern per new file; sizes within limits | — | — |
-| 5 | Shared-Structure / Data-Model Tightness | 9.2 | Records tight, each field read | The setup view carries no default folder path, so the UI derives it from provenance and loses it (CR-003) | Add the field the UI needs |
-| 6 | Naming Quality and Local Readability | 9.4 | Product words in code; comments cite records | — | — |
-| 7 | API/E2E Readiness | 8.5 | Whole unit/integration suites green, render check | AC-004/AC-008 would fail through Settings (CR-001) | Resolve CR-001 before API/E2E |
-| 8 | Runtime Correctness And Behavioral Fidelity | 8.2 | Stop/Enter serialization, gates, D timing, lookup lifetime, migration idempotence all correct | REQ-004 broken for a primary navigation (CR-001); REQ-009 default path (CR-003) | Fix both |
-| 9 | No Backward-Compatibility / No Legacy Retention | 9.5 | Clean cut; frozen rules confined to the migration | — | — |
-| 10 | Cleanup Completeness | 8.5 | Large removals done (panel, key rule, scans, stale texts) | Nine orphaned helpers, imports and two text keys left (CR-002) | Remove them |
+| 1 | Data-Flow Spine Inventory and Clarity | 9.4 | Unchanged spines; one owner each | — | — |
+| 2 | Ownership Clarity and Boundary Encapsulation | 9.4 | The kept pages' lifetime matches their owner's layout, which every desktop page uses, and a spec guards it | — | — |
+| 3 | API / Interface / Query / Command Clarity | 9.5 | Record L is a required, documented field; `ended_as` is a closed type | — | — |
+| 4 | Separation of Concerns and File Placement | 9.4 | — | — | — |
+| 5 | Shared-Structure / Data-Model Tightness | 9.5 | The UI no longer derives the default path from provenance. The D enum is closed and constrained | — | — |
+| 6 | Naming Quality and Local Readability | 9.4 | `hidesNavigation`, `hostNavigation`, `endedAs` read as product words | — | — |
+| 7 | API/E2E Readiness | 9.3 | Settings round trip proven red then green. Electron AC-008 and the server E2E suite remain for API/E2E | — | — |
+| 8 | Runtime Correctness And Behavioral Fidelity | 9.4 | REQ-004 holds through Settings; REQ-009 shows the default path; Failed stays Failed | — | — |
+| 9 | No Backward-Compatibility / No Legacy Retention | 9.5 | — | — | — |
+| 10 | Cleanup Completeness | 9.5 | Every orphan removed, plus four keys the removal exposed | — | — |
 
 ## Findings
 
-### CR-001 — Kept application pages are destroyed when the user goes to Settings (High; Design Impact)
-
-- Protects: REQ-002 ("any navigation"), REQ-004, AC-004, AC-008, QR-001; BEH-005. Candidate C-01, scenario RS-1.
-- Evidence: the host is mounted only in `autobyteus-web/layouts/default.vue` (`<ClientOnly><ApplicationFullModeHost /></ClientOnly>` in `<main>`). `pages/settings.vue:308` declares `layout: 'settings'`; `layouts/settings.vue` renders only `<slot />`; `app.vue` renders `<NuxtLayout><NuxtPage /></NuxtLayout>` with no keep-alive (no `keepalive` in `nuxt.config.ts`). Navigating to `/settings` (left panel `AppLeftPanel.vue:238`, strip `LeftSidebarStrip.vue:215`) therefore swaps the layout, unmounting `default.vue`, the host and every `ApplicationKeptPage` iframe. The launch states survive in Pinia, so on return the host renders a new iframe for the same launch ID: the page bootstraps again and loses typed text, scroll and page-side state. The host itself anticipates this (`onBeforeUnmount` releases the feed). IMP-15 opened Settings only after Stop, with `page.goto`, so it could not see it.
-- Why it matters: Settings is a primary navigation item, and AC-011 sends the user there (the "Show application runs" switch) while apps run. The founder's core requirement is "enter it again and find it as it was left".
-- Why Design Impact: the design (DS-002, "Kept page", File Mapping) places the page owner in `layouts/default.vue`'s `<main>` and states pages "never move or unmount". That premise does not hold for a route with another layout. Choosing the fix is a design decision with product effect: e.g. mount the host above `<NuxtLayout>` (app level) and position it over the default layout's main area, keeping it hidden on Settings; or move Settings into the default layout (changes the Settings screen); a per-layout host cannot keep the same iframe. The escalation trigger "hidden-iframe premise" is related.
-- Required: Solution Designer decides where kept pages live so they outlive every layout; implementation builds it with a component or render test that leaves an entered app for `/settings` and returns with the same frame (typed text kept).
-
-### CR-002 — Dead helpers, imports and text keys left by the simplified setup page (Medium; Local Fix, implementation)
-
-- Protects: Principle 7 (dead code in touched files), design Removal Plan ("Implementation runs the unused-key check over the touched catalog").
-- Evidence and action: see the Dead / Obsolete table above (9 helpers/computed in three touched components, the util exports they alone use, their imports, and two en/zh-CN keys). All became unused in this change (they were used at base) except `choosableResources`, added unused.
-- Required: remove them; rerun the web typecheck, the affected specs and `audit:localization-literals`/guards.
-
-### CR-003 — "Default folder" shows no path while a custom folder is saved (Low; Design Impact, small contract addition)
-
-- Protects: REQ-009 ("Default folder (the app's `workspace` folder, path shown)"), AC-007. Candidate C-03.
-- Evidence: `ApplicationExecutionResourceSlotEditor.vue:291-295` reads the default path from the effective profile whose `provenance.workspaceRootPath === 'APPLICATION_RUNTIME'`; a saved custom folder replaces that value, and no field in the setup view carries the default path. The implementer reported the same gap.
-- Required: the Solution Designer adds the default folder path to the setup view's contract (e.g. the slot's `defaultWorkspaceRootPath`, from record A's `workspace/`), and implementation shows it. Also lets "Use the default folder" show where it leads.
-
-### CR-004 — Question (not scored): Failed rows after Stop
-
-- With a run whose binding is `FAILED`, Stop ends it (`listNonterminalBindings` includes `FAILED`) and record E then reads `DONE` (TERMINATED without D). REQ-011 defines Failed as "ended with an error"; AC-005 names only Working→Stopped and Done→Done. The same already happens when a failed run ends on its own. If the founder's rule is that a failed run stays Failed, the status rule needs `TERMINATED` with `lastErrorMessage` → `FAILED`. Solution Designer to decide; no change required by this review.
+No open findings. CR-001…CR-004 are resolved (see the revision record, CRR-002).
 
 ## Follow-ups
 
@@ -210,28 +260,28 @@ None new or reclassified beyond the gate above. ASM-001 (hidden iframe in Electr
 
 ## Classification
 
-- `Design Impact` (CR-001, CR-003), with an implementation-owned `Local Fix` (CR-002) to be done in the same implementation round, and one open question (CR-004).
+- N/A (Pass).
 
 ## Recommended Recipient
 
-- `/solution_designer` (Design Impact rule). The revised package returns through implementation, this review (targeted re-check of CR-001…CR-003 plus any spread) and API/E2E.
+- `/api_e2e_engineer` (implementation review passed). Then an informational pass notice to `/implementation_engineer`.
 
 ## Residual Risks
 
-- ASM-001 / AC-008 (hidden iframe in Electron) unmeasured; API/E2E.
-- Server E2E suite and the stale web e2e probes not run; API/E2E.
-- Migration: a released app folder holding only `runtime/` (an installed app never entered) is not identified; it is left in place with a SKIPPED warning and the app gets a new short folder. No data is lost (only engine files there), but an orphan long folder stays, and the devkit `config` readiness (`listUnrecordedFolderNames`) would count it as waiting on that data dir.
-- Accepted residual (design): ended app runs from before the upgrade are listed until `recoverAfterListen` rebuilds the lookup.
-- The late application host (after-construction binding) is not recorded as a Principle 16 deviation in the handoff; its conditions hold (bound before `listen`).
-- `origin/personal` moved to `b441ecbb5c`; a base merge will need its own rerun plan.
+- AC-008 / ASM-001, the hidden iframe in Electron, is unmeasured; API/E2E.
+- The server E2E suite and the stale web e2e probes have not run; API/E2E.
+- Migration C-08: a released folder with only `runtime/` is left as an orphan with a warning. No data is lost.
+- Accepted residual (design): app runs that ended before the upgrade are listed until `recoverAfterListen` rebuilds the lookup.
+- A run that ends by itself while working shows Stopped (designed rule, C-12).
+- Design-spec text inaccuracies (C-13) are for the Solution Designer.
 
 ## Latest Authoritative Result
 
-- Review Decision: `Fail`
-- Review Entry Point: `Implementation Review`
-- Supported Product Scenario Gate: `Pass`
-- Material-Premise Gate: `Pass`
-- Score Summary: 9.1/10; below 9.2 in Ownership (8.8), API/E2E Readiness (8.5), Runtime Correctness (8.2), Cleanup (8.5)
-- Failure Origin: N/A
-- Recommended Recipient: `/solution_designer`
-- Notes: the server side (Stop/Enter, gates, record D, lookup lifetime, visibility, migration) is sound; the blocking issue is where the web keeps app pages.
+- Review Decision: `Pass`
+- Review Entry Point: `Implementation Review` (round 4, Targeted Delta Review)
+- Supported Product Scenario Gate: `Pass` (install → never open → remove → restart; live reconciliation after removal)
+- Material-Premise Gate: `Pass` (recovery consumers read "apps with platform state", as their rules need)
+- Score Summary: 9.5/10, carried from CRR-002/CRR-004; every category ≥ 9.3
+- Failure Origin: AF-002 (CRR-005) resolved
+- Recommended Recipient: `/api_e2e_engineer` (next round: AF-002's E2E and the two startup files first, then the unrun cases), then an informational notice to `/implementation_engineer`
+- Notes: C-14 (the "Untitled task" design text) remains the Solution Designer's and does not block.

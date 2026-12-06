@@ -96,3 +96,9 @@
 - ARCH-REV-006 (SR-008 delta): Pass, 10/10.
 - SR-009 (2026-12-05): code review CR-001/CR-003/CR-004 decided; sent to the implementation engineer.
 - ARCH-REV-007 (SR-009 delta): Pass, 10/10.
+- SR-010 (2026-12-06): AF-001 decided (app input records the run title). Sent to the implementation engineer and to `/architecture_reviewer` (narrow).
+- ARCH-REV-008 (SR-010 delta): Pass, 9.9; AR-015 stated in the design.
+- Urgent follow-ups FU-732-04 and FU-732-05 (from API/E2E round 2) were sent to `/project_task_manager` (run `project_task_manager_7c8dce0c4a8b44f88e776a83809dee03`) on 2026-12-06. Their rows arrive in `follow-ups.md` with API/E2E's round-2 commit; their Sent column is to be filled with "project_task_manager, 2026-12-06" once the rows are on the branch. FU-732-01 and FU-732-03 are sent with the final result.
+- PM reply (2026-12-06): FU-732-04 and FU-732-05 are filed as D10 and D11 of autobyteus-725 (one-ticket rule). Correction for FU-732-05: a local pre-release check failure (corepack 0.34.0) plus a floating-version risk, not a shown release failure; the GitHub verify run of 2026-12-04 passed with pnpm 12.26.0. API/E2E was asked to put the home and the corrected wording into the two rows before its round-2 commit. To verify at the final result.
+- SR-011 (2026-12-06): AF-002 decided (apps with platform state separated from A rows). Sent to the implementation engineer and to `/architecture_reviewer` (narrow).
+- ARCH-REV-009 (SR-011 delta): Pass, 10/10.

@@ -2,7 +2,7 @@
 
 ## Solution And Approval Basis
 
-- Current solution revision ID: `SR-009` (SR-004/SR-005 answered architecture reviews; SR-006…SR-008 answered the implementation engineer's Design Impacts; SR-009 answers code review CRR-001: CR-001, CR-003, CR-004; changes are marked **(SR-004)** to **(SR-009)**)
+- Current solution revision ID: `SR-011` (SR-004/SR-005 answered architecture reviews; SR-006…SR-008 the implementation engineer's Design Impacts; SR-009 code review CRR-001; SR-010 and SR-011 the failure-origin reviews CRR-003 and CRR-005 of API/E2E AF-001 and AF-002; changes are marked **(SR-004)** to **(SR-011)**)
 - Approved requirements baseline: `requirements-doc.md` at SR-002 (with the round-4 addendum). The founder settled his decisions by approving the Product Team's design (rounds 3 and 4). The Solution Designer approved the requirements within that direction on 2026-12-04 and told the founder.
 - Behavior-defining supplements: the Product-owned UI/UX package, founder-approved (spec and VIS-001…VIS-025), design repository `personal` @ `b8408807`, `/Users/normy/autobyteus_org/autobyteus-web-design/tickets/done/application-full-mode-exit-732/ui-ux-spec.md`.
 - User approval of the design:
@@ -136,7 +136,13 @@ Leave an application without stopping it, see that it runs, enter it again as it
   - Docs: `autobyteus-server-ts/docs/modules/applications.md`, `autobyteus-web/docs/applications.md`.
   - **(SR-007)** `docs/design-cases.md`: Case 2 gains the autobyteus-732 entry (one service name standing for two instances). The Solution Designer has already written it in the worktree.
 - Derived consumers of changed structures (Principle 11):
-  - Record A: storage layout (every app path), known-app lists (dispatch resume, binding recovery, catalog reconciliation, platform startup), app-folder rule (H). All read A through `ApplicationFolderStore`; none recompute a folder name.
+  - Record A: storage layout (every app path), app-folder rule (H), and the list of apps with platform state (below). All read A through `ApplicationFolderStore`; none recompute a folder name.
+  - **Two lists, two meanings (SR-011, API/E2E AF-002).**
+    - "An app has a folder" = an A row. Install allocates it before the app has any `db/platform.sqlite`, and package removal keeps it.
+    - "An app has persisted platform state" = an A row whose `db/platform.sqlite` exists. This is the released meaning of the folder scan, carried over to record A.
+    - The consumers that recover or reconcile persisted state read only the second list, named for what it is: `ApplicationPlatformStateStore.listApplicationIdsWithPlatformState()`. They are lifecycle recovery (`application-platform-lifecycle.ts:104`), orchestration recovery (`application-orchestration-recovery-service.ts:74-81`), catalog reconciliation (`application-catalog-reconciliation-service.ts:15-18`), and event dispatch resume (`application-execution-event-dispatch-service.ts:79`). The binding and journal stores' own cross-app scans are removed: nothing calls them (ARCH-REV-009).
+    - The name `listKnownApplicationIds` is removed, because "known" had two meanings (Principle 15).
+    - So a never-opened app whose package was removed is in neither recovery nor reconciliation: the node starts, and no quarantined "persisted only" app appears. Today's behavior is kept.
   - Binding column D: Agent activity projection only. The SDK binding contract (`toPublicApplicationAgentBinding`) does not expose it (no SDK change).
   - Run history rows and workspace groups gain G/H: the web run list, the workspace section, run header actions, the run view. Project run lists (`project-run-history-service.ts`) and Org lists: app runs are not in Projects or Orgs (an app's runs are bound runs in the app's own folder), so no change. Implementation confirms the absence with a search and records it.
   - Memory search index: rebuilds from run metadata (A-02); no change.
@@ -241,7 +247,7 @@ No project glossary entry exists for these words; `GLOSSARY.md` gains them in th
 
 | Record / Message | Stored Where, Or Boundary It Crosses | Field | Meaning | Written By | Read By |
 | --- | --- | --- | --- | --- | --- |
-| **A. Application folder** | table `__autobyteus_application_folders` in `applications/_global/db/orchestration.sqlite` | `application_id` (PK) | The application this folder belongs to | `ApplicationFolderStore.allocate` (storage preparation of an installed app: install, catalog transitions, startup preparation); the migration. **(SR-004)** Every read and write of A first calls `requireApplicationStorageReady()`: nothing reads or allocates a folder before the folder migration is terminal | `ApplicationFolderStore.find` → storage layout (`null` when there is no row); known-app list; app-folder rule (H) |
+| **A. Application folder** | table `__autobyteus_application_folders` in `applications/_global/db/orchestration.sqlite` | `application_id` (PK) | The application this folder belongs to | `ApplicationFolderStore.allocate` (storage preparation of an installed app: install, catalog transitions, startup preparation); the migration. **(SR-004)** Every read and write of A first calls `requireApplicationStorageReady()`: nothing reads or allocates a folder before the folder migration is terminal | `ApplicationFolderStore.find` → storage layout (`null` when there is no row); the list of apps with platform state (A rows whose `platform.sqlite` exists, SR-011); app-folder rule (H) |
 | | | `folder_name` (NOT NULL, UNIQUE) | The folder's name under `applications/`: the app's local ID (`lead-radar`); `-2`, `-3` on a clash; `app` when the local ID is not a safe folder name; the old long name for an app whose move failed | Same | Same |
 | **B. Folder layout** | filesystem `applications/<folder_name>/` | `db/app.sqlite`, `db/platform.sqlite`, `logs/` | Unchanged | Unchanged | Unchanged |
 | | | `runtime/` | Unchanged in meaning: the engine's `engine.lock` and `engine-status.json`, the app backend's own files (SDK `storage.runtimePath`), and files that past agent runs wrote there **(SR-003)** | Engine; app backend; past runs | Same |
@@ -250,7 +256,7 @@ No project glossary entry exists for these words; `GLOSSARY.md` gains them in th
 | **D. How the binding ended (SR-009, replaces `ended_while_working`)** | column `ended_as TEXT NOT NULL DEFAULT 'DONE' CHECK (ended_as IN ('DONE','STOPPED','FAILED'))` on each app's `__autobyteus_run_bindings`; read only for terminal bindings | `ended_as` | What Agent activity says about an ended binding: `FAILED` when the binding was `FAILED` when it ended (an error, then any end: Stop, the run's own stop, or the run ending by itself); else `STOPPED` when its run was working when a stop ended it; else `DONE` | `ApplicationRunBindingTerminalTransitionService.transition`, from the binding's status at the end and the working state the caller read. Every stop of an app run goes through the host's `terminateRunBinding`, which reads the observer's working state before it detaches and terminates, so before any interrupt (SR-007). A run that ends without a stop gets its working state at TERMINATED | Agent activity projection (E) |
 | **E. Agent activity row** | GraphQL `applicationAgentActivity(applicationId: String!): [ApplicationAgentActivityRow!]!` | `runId`, `runKind` (`AGENT` \| `AGENT_TEAM`) | Which run, to open it | Binding (`agentRunId` / `teamRunId`) | Activity list (opens the run view) |
 | | | `name` | Agent or team name | Run history row (agent name / team name) | Row |
-| | | `request` | What it was asked | Run history row `summary` | Row |
+| | | `request` | What it was asked | Run history row `summary`. **(SR-010, AF-001)** For an app run it is written by the application execution scope: its `postAgentInput` / `postTeamInput` (`application-execution-scope.ts:148-165`), the one path of all app input including a launch's `initialInput`, call their own run service's `recordRunTitle` with the message text after the input is accepted. The catalog keeps the first non-empty value, as for Studio runs | Row; the app run's history row when "Show application runs" is on |
 | | | `status` (`WORKING` \| `DONE` \| `STOPPED` \| `FAILED`) | One rule: an open binding: `FAILED` → FAILED; `ATTACHED`/`TERMINATING` → WORKING when the observer says working, else DONE. An ended binding (`TERMINATED`/`ORPHANED`): its `ended_as` (SR-009) | `ApplicationAgentActivityService` | Row; count; Stop dialog |
 | | | `lastActivityAt` | Newest first; time shown | Run history row `lastActivityAt` | Row |
 | **F. Running applications feed (SR-003)** | WebSocket `/ws/applications/running`, server → client: `{"type":"RUNNING_APPLICATIONS","payload":{"applications":[…]}}`, sent on connect and on every change | `applicationId` | Which app | Engine status | Running rows, strip dot, card and page chip, bar (name and icon from the catalog the web already holds) |
@@ -310,6 +316,7 @@ No project glossary entry exists for these words; `GLOSSARY.md` gains them in th
 | SCN-005 refusals | After Stop: app event; user's agent calls the app's tool; stale page traffic | C | Event stays pending (no attempt counted); tool refuses "Lead Radar is stopped. Open it in AutoByteus to use its tools."; page route 409 `APPLICATION_STOPPED` | Yes |
 | SCN-005 restart | Restart with C set | C | Tools stay closed, events held | Yes |
 | SCN-009 activity | Open the panel | bindings, D, observer, run history rows | — | Yes |
+| SCN-009 request **(SR-010)** | An app starts an agent run and a team run with input (initial input, or a later post) | run history `summary` | the scope records the first accepted input text as the run's title → E `request` | Yes (the SR-009 design read a value nothing wrote for app runs: AF-001) |
 | SCN-009 single-run stop **(SR-007)** | The user stops a working app run from its run view or its run row (GraphQL `terminateAgentRun` / `terminateTeamRun`, the studio's services) | run lookup → the app's binding; observer `working` = true | the studio service routes the stop to the host's `terminateRunBinding(applicationId, bindingId)` → ended_as STOPPED → binding TERMINATED → E STOPPED | Yes |
 | SCN-001 couldn't start **(SR-004)** | Enter; the backend fails | F (STARTING, then not listed; not in `stoppedApplicationIds`) | ensure-ready answers failed; the window shows "couldn't start" with Try again; the page is not closed | Yes |
 | SCN-005 Back after Stop **(SR-004)** | Stop while in the app, then browser Back, or a reload on `?view=app` | F: not running, in `stoppedApplicationIds` | — (no Enter: the route shows the application page) | Yes |
@@ -318,6 +325,7 @@ No project glossary entry exists for these words; `GLOSSARY.md` gains them in th
 | SCN-009 open a run | Activity, history or a link | G | — | Yes |
 | SCN-009 delete refused | Delete an app's run while installed | G | — (refusal `RUN_OWNED_BY_APPLICATION`) | Yes |
 | SCN-009 app removed | List runs | G null | — | Yes (ordinary history) |
+| SCN-008 never-opened app removed **(SR-011, AF-002)** | Import a package, never open the app, remove it; live reconciliation, then a restart | A row without `platform.sqlite` | — not in the platform-state list: no quarantine entry, recovery has nothing to do, the node starts | Yes (the SR-003 design read every A row as persisted state) |
 | SCN-005 Stop with a failed run **(SR-009, CR-004)** | Stop while one binding is FAILED | binding status FAILED | binding TERMINATED, `ended_as='FAILED'` → E FAILED (also when a failed run ends by itself) | Yes |
 | SCN-009 ended app run **(SR-008)** | An app run's binding ends; the user lists runs (switch off), opens it, tries to delete it | lookup (kept after the end), catalog | — hidden; opened read-only with the notice; delete refused | Yes |
 | SCN-009 upgrade **(SR-008)** | First start of this build; app runs that ended before it have no lookup row | bindings (all) | lookup rebuilt by `resumeApplication` | Yes |
@@ -350,6 +358,7 @@ No project glossary entry exists for these words; `GLOSSARY.md` gains them in th
   - `Migration Required` for existing folders and the run references into them.
   - Records C and I, the new tables and `workspace/` are new: `Not Affected`.
   - The run lookup (SR-008): `Discard or Rebuild`. It is an index of the app's binding records. `resumeApplication` clears and rebuilds it at every startup for every app with platform state, so lookups for bindings that ended before the upgrade (deleted by the released code) come back on the first start of this build. No migration. While application storage is held, recovery does not run and the lookup stays as it was.
+  - Run-history `summary` of app runs (SR-010, ARCH-REV-008 AR-015): `Directly Usable — No Migration`. An app run from before this build has no recorded request; its Agent activity row and its run-history row show none (no placeholder, no gap in the row's layout). Recovering the text from run memory would be the second derivation that SR-010 rejected.
   - D (new column `ended_as`, default `'DONE'`): `Directly Usable — No Migration`. Bindings that ended before this build read `DONE`, which is what they show today. The column was never released under its SR-003 name `ended_while_working`, so replacing it needs no migration (SR-009). The binding store's schema preparation adds the column, as `bootstrapPlatformTables` already does for `application_id` (`application-storage-lifecycle-service.ts:263-268`).
 - Rationale: the founder's requirement is a change of stored location. A tolerant reader cannot absorb it without a permanent mapping from old names (rejected below). The cost is one rename per app plus rewrites of a few small JSON files.
 
@@ -582,7 +591,7 @@ Web:
 | `ApplicationShell.vue` immersive phase, `exitApplication`, `cleanupRouteVisit`, launch clearing in `onBeforeUnmount` | The page no longer lives in the route | `applicationHostStore`, `ApplicationFullModeHost` | The shell becomes the application page |
 | `HostShellPresentation 'application_immersive'` | Renamed to the product word | `'application_full_screen'` | Code only, nothing stored |
 | `buildApplicationStorageKey` and its hint helpers (`application-storage-paths.ts:11-44`) | Current code no longer computes a folder name | Record A; a frozen copy in the migration | — |
-| `decodeReadableStorageKey`, `readApplicationIdFromDatabase` recovery queries, `listExistingPlatformDatabasePaths`, `resolveApplicationIdForPlatformDatabasePath`, folder scanning in `listKnownApplicationIds` (`application-platform-state-store.ts`); the same scans in `application-run-binding-store.ts:80-…` and `application-execution-event-journal-store.ts:98-…` | The known apps are the A rows | `ApplicationFolderStore.listApplicationIds()` | The identity rule moves into the migration's frozen copy |
+| `decodeReadableStorageKey`, `readApplicationIdFromDatabase` recovery queries, `listExistingPlatformDatabasePaths`, `resolveApplicationIdForPlatformDatabasePath`, folder scanning in `listKnownApplicationIds` (`application-platform-state-store.ts`); the same scans in `application-run-binding-store.ts:80-…` and `application-execution-event-journal-store.ts:98-…` | The apps with platform state are the A rows whose `db/platform.sqlite` exists (SR-011) | `ApplicationPlatformStateStore.listApplicationIdsWithPlatformState()` over `ApplicationFolderStore.listApplicationIds()` | The identity rule moves into the migration's frozen copy |
 | `resolveWorkspaceRootPath → runtimeDir` (`create-application-orchestration-services.ts:162-163`) | Runs get their own folder | `layout.workspaceDir` | — |
 | `ApplicationStorageLifecycleService.getInstance`, `resetInstance`, `getApplicationStorageLifecycleService`; the `??` process defaults in the platform state store, binding, journal, launch override and run lookup stores (SR-004) | Every construction passes its collaborators (AR-005) | The three composition sites | Dead once the defaults go (A-21) |
 | Setup page developer parts: technical details, notices, authority grid, current-selection card, entry gate box, "Refresh setup", "Reset to package defaults" visible as a developer action, the "loaded workspaces" mode of `ApplicationWorkspaceRootSelector.vue`, slot descriptions, the agent chooser (except cases a–d) | REQ-009 | Simplified sections | Each removal keeps the settable values |
@@ -776,7 +785,7 @@ Both are tight: every field has a reader (Data Contract).
 | `…/application-storage/utils/application-storage-paths.ts` | Modify | `buildApplicationStorageLayout(appConfig, applicationId, folderName)`; `workspaceDir`; `ensure…` creates `workspace/`; key rule removed |
 | `…/application-storage/domain/models.ts` | Modify | `workspaceDir` on the layout |
 | `…/application-storage/services/application-storage-lifecycle-service.ts` | Modify | Layout through A; allocation on preparation; `listApplicationIds` |
-| `…/application-storage/stores/application-platform-state-store.ts` | Modify | Known apps from A; scans and decode removed |
+| `…/application-storage/stores/application-platform-state-store.ts` | Modify | `listApplicationIdsWithPlatformState()` (A rows with `platform.sqlite`; SR-011); scans and decode removed |
 | `…/application-storage/stores/application-global-platform-state-store.ts` | Modify | Creates tables A and C |
 | `…/application-storage/application-storage-capability.ts` | Add | Capability `application_storage` (SR-004) |
 | `…/startup/app-data-capability-readiness.ts` | Modify | Applies `application_storage` |
@@ -796,8 +805,8 @@ Both are tight: every field has a reader (Data Contract).
 | `…/application-orchestration/services/application-run-observer-service.ts` | Modify | `working`, `isWorking`, `onWorkingChanged`, D at TERMINATED |
 | `…/application-orchestration/services/application-orchestration-host-service.ts` | Modify | `terminateRunBinding` reads working for D; `endRunBindingForStop` (stop reason) |
 | `…/application-orchestration/services/application-run-binding-terminal-transition-service.ts` | Modify | Writes D |
-| `…/application-orchestration/stores/application-run-binding-store.ts` | Modify | Column D; known apps from A |
-| `…/application-orchestration/stores/application-execution-event-journal-store.ts` | Modify | Known apps from A |
+| `…/application-orchestration/stores/application-run-binding-store.ts` | Modify | Column D; its cross-app scan removed (no caller; ARCH-REV-009) |
+| `…/application-orchestration/stores/application-execution-event-journal-store.ts` | Modify | Its cross-app scan removed (no caller; ARCH-REV-009) |
 | `…/application-orchestration/services/application-execution-event-dispatch-service.ts` | Modify | `canDispatch` reads C |
 | `…/application-platform/runtime/create-application-orchestration-services.ts` | Modify | Composition; default folder `workspaceDir` |
 | `…/application-platform/runtime/application-platform-lifecycle.ts` | Modify | `held` state while `application_storage` is not ready (no preparation, recovery or start; `recoverAfterListen` resolves from `held`); startup: a stopped app's lane `closeAsStopped`, events held |
@@ -805,6 +814,7 @@ Both are tight: every field has a reader (Data Contract).
 | `…/application-agent-tools/services/application-agent-tool-worker-invoker.ts` | Modify | Maps `ApplicationStoppedError` to `APPLICATION_STOPPED` with the same message (the window between mark and drain) |
 | `…/runtime-management/domain/observed-run-lifecycle-event.ts` | Modify | Phases `WORKING`, `WAITING` (SR-007: `STOPPING` removed) |
 | `…/agent-execution/services/agent-run-service.ts` | Modify | Emits working phases; `terminateAgentRun` routes an app-owned run through `applicationRunOf` (SR-007) |
+| `…/application-platform/execution/application-execution-scope.ts` | Modify | Records the first accepted app input as the run's title (agent and team) (SR-010) |
 | `…/agent-team-execution/services/team-run-service.ts` | Modify | Emits working phases; `terminateTeamRun` routes an app-owned run through `applicationRunOf` (SR-007) |
 | studio service composition (where `peerRunOf` is wired for the studio `AgentRunService` / `TeamRunService`) | Modify | Passes `applicationRunOf` (run lookup + host `terminateRunBinding`) (SR-007) |
 | `…/application-backend-api-gateway/services/application-backend-api-gateway-service.ts` | Modify | `enterApplication`, `stopApplication` |
