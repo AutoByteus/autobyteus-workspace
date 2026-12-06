@@ -32,7 +32,6 @@
         type="button"
         data-testid="application-configuration-save"
         class="inline-flex items-center rounded-md bg-blue-600 px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-blue-700 disabled:cursor-not-allowed disabled:bg-blue-300"
-        :class="primaryActionClasses"
         :disabled="!configuration.canSave"
         @click="configuration.save()"
       >
@@ -44,7 +43,6 @@
         type="button"
         data-testid="application-configuration-reset"
         class="inline-flex items-center rounded-md border border-slate-300 bg-white px-4 py-2 text-sm font-medium text-slate-700 transition-colors hover:bg-slate-100 disabled:cursor-not-allowed disabled:bg-slate-100 disabled:text-slate-400"
-        :class="primaryActionClasses"
         :disabled="configuration.saving || !configuration.dirty"
         @click="configuration.reset()"
       >
@@ -100,7 +98,6 @@ const actionRowClasses = computed(() => (
     ? `sticky ${isPanel.value ? '-bottom-5' : 'bottom-0'} z-10 -mx-1 mt-5 flex flex-wrap items-center gap-3 border-t border-slate-200 bg-white px-1 py-3`
     : 'mt-5 flex flex-wrap items-center gap-3'
 ))
-const primaryActionClasses = ''
 
 /** A refused draft first, then what is wrong with the saved state of the field. */
 const issueFor = (key: string): string | null => {
