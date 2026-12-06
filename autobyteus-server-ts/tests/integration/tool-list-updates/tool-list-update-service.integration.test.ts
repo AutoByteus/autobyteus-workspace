@@ -28,6 +28,25 @@ import {
   ConfiguredMcpToolChangeSignal,
   NO_CONFIGURED_MCP_TOOL_CHANGES,
 } from "../../../src/mcp-server-management/services/configured-mcp-tool-change-signal.js";
+import { McpConfigService as CoreMcpConfigService, McpToolRegistrar } from "autobyteus-ts";
+import { McpTransportType } from "autobyteus-ts/tools/mcp/types.js";
+import { McpConfigService } from "../../../src/mcp-server-management/services/mcp-config-service.js";
+import type { McpServerSecretFields } from "../../../src/mcp-server-management/services/mcp-server-secret-fields.js";
+
+/** The MCP config file, in memory: only the McpConfigService cases below use it (AC-006). */
+const mcpConfigs = vi.hoisted(() => ({
+  getByServerId: vi.fn(), update: vi.fn(), deleteByServerId: vi.fn(), getAll: vi.fn(), create: vi.fn(), replaceWithReferences: vi.fn(),
+}));
+vi.mock("../../../src/mcp-server-management/providers/cached-provider.js", () => ({
+  CachedMcpServerConfigProvider: class {
+    getByServerId = mcpConfigs.getByServerId;
+    update = mcpConfigs.update;
+    deleteByServerId = mcpConfigs.deleteByServerId;
+    getAll = mcpConfigs.getAll;
+    create = mcpConfigs.create;
+    replaceWithReferences = mcpConfigs.replaceWithReferences;
+  },
+}));
 
 // DS-001 / DS-005 with the real service, seen-names store, change signal and composite, real
 // AgentRuns over fake backends, and an in-memory definition service (id → tool names).
@@ -271,10 +290,14 @@ describe("ToolListUpdateService", () => {
     await settle();
 
     await world.save("def", ["alpha", "beta"]);
-    await vi.waitFor(() => expect(posted).toHaveLength(1));
-    expect(posted[0]!.senderType).toBe(SenderType.SYSTEM);
-    expect(posted[0]!.content).toContain("Now available: beta.");
+    await vi.waitFor(() => expect(posted.length).toBeGreaterThanOrEqual(1));
     await settle();
+    // The save asks for a second, coalesced pass; it posts the notice again, since the first post failed
+    // (autobyteus-741: a busy run is offered its pending notice after every apply).
+    for (const message of posted) {
+      expect(message.senderType).toBe(SenderType.SYSTEM);
+      expect(message.content).toContain("Now available: beta.");
+    }
     expect(published).toEqual([]);
     // Still pending: the next input carries it.
     expect(await world.service.takePreface(run, { dispatchKind: "start_turn" })).not.toBeNull();
@@ -361,14 +384,16 @@ describe("ToolListUpdateService", () => {
     world.service.runPublished(a.run, "new");
     world.service.runPublished(b.run, "new");
     await settle();
+    // Each run is re-resolved once when it is tracked (autobyteus-741 DS-006); the burst is counted from here.
+    expect([runtimeA.applyCalls, runtimeB.applyCalls]).toEqual([1, 1]);
 
     world.definitions.set("def-a", ["alpha", "beta"]);
     world.definitions.delete("def-b");
     for (let index = 0; index < 10; index += 1) world.signal.notifyChanged();
     await world.service.onDefinitionsChanged();
-    expect(runtimeA.applyCalls).toBeLessThanOrEqual(2);
+    expect(runtimeA.applyCalls - 1).toBeLessThanOrEqual(2);
     expect(runtimeA.has).toEqual(["alpha", "beta"]);
-    expect(runtimeB.applyCalls).toBe(0);
+    expect(runtimeB.applyCalls).toBe(1);
     expect(world.reads).toHaveBeenCalledWith("def-b");
   });
 
@@ -379,9 +404,11 @@ describe("ToolListUpdateService", () => {
     const agent = createAgentRun({ runId: "run-gone", definitionId: "def", memoryDir: null, inputPreface: world.service, runtime });
     world.service.runPublished(agent.run, "new");
     await settle();
+    // Its one re-resolution when it was tracked (autobyteus-741 DS-006).
+    expect(runtime.applyCalls).toBe(1);
     world.service.runReleased(agent.run);
     await world.save("def", ["alpha", "beta"]);
-    expect(runtime.applyCalls).toBe(0);
+    expect(runtime.applyCalls).toBe(1);
   });
 });
 
@@ -705,5 +732,70 @@ describe("ToolListUpdateService and configured MCP tool changes (autobyteus-741)
 
     await world.save("def", ["alpha"]);
     expect((await agent.send("Go.")).message.content).toContain("Your tools changed. No longer available: beta.");
+  });
+});
+
+describe("McpConfigService to running agents: a server disabled or deleted (autobyteus-741 AC-006)", () => {
+  const DROPLET = "droplet_ssh_health_check";
+  const SERVER = "ssh_remote";
+  const serverConfig = (enabled: boolean) => ({
+    server_id: SERVER, enabled, transport_type: McpTransportType.STDIO, tool_name_prefix: null, command: "node", args: [], env: {},
+  }) as never;
+
+  /** The real McpConfigService over an in-memory config and a fake registrar that has registered the server's tool. */
+  const createMcpWorld = async () => {
+    const registered = new Set<string>([DROPLET]);
+    vi.spyOn(McpToolRegistrar, "getInstance").mockReturnValue({
+      isServerRegistered: (serverId: string) => serverId === SERVER && registered.has(DROPLET),
+      unregisterToolsFromServer: () => { registered.delete(DROPLET); },
+    } as never);
+    vi.spyOn(CoreMcpConfigService, "getInstance").mockReturnValue({ addConfig: vi.fn(), removeConfig: vi.fn(), clearConfigs: vi.fn() } as never);
+    vi.spyOn(console, "info").mockImplementation(() => undefined);
+    mcpConfigs.getByServerId.mockResolvedValue(serverConfig(true));
+    mcpConfigs.update.mockImplementation(async (saved: unknown) => saved);
+    mcpConfigs.deleteByServerId.mockResolvedValue(true);
+    const secretFields = {
+      store: async () => ({ config: serverConfig(false), created: [], obsolete: [] }),
+      remove: async () => undefined,
+      statesOf: async () => new Map(),
+    } as unknown as McpServerSecretFields;
+    McpConfigService.resetInstance();
+    const mcp = new McpConfigService(secretFields);
+    const world = await createWorld({ configuredMcpTools: mcp.toolChanges });
+    world.definitions.set("def", ["alpha", DROPLET]);
+    const runtime = createRuntime(["alpha", DROPLET], "immediate", (name) => name !== DROPLET || registered.has(name));
+    const agent = createAgentRun({
+      runId: "run-mcp", definitionId: "def", memoryDir: path.join(world.root, "memory", "run-mcp"), inputPreface: world.service, runtime,
+    });
+    world.service.runPublished(agent.run, "new");
+    await settle();
+    return { mcp, world, runtime, agent };
+  };
+
+  afterEach(() => {
+    vi.restoreAllMocks();
+    for (const fn of Object.values(mcpConfigs)) fn.mockReset();
+  });
+
+  it("a server saved as disabled: the run loses its tool and hears it with its next input", async () => {
+    const { mcp, runtime, agent } = await createMcpWorld();
+    const callsBefore = runtime.applyCalls;
+    await mcp.configureMcpServer({
+      serverId: SERVER, enabled: false, toolNamePrefix: null, transportType: McpTransportType.STDIO, command: "node", args: [], cwd: null, env: [],
+    });
+    await vi.waitFor(() => expect(runtime.applyCalls).toBeGreaterThan(callsBefore));
+    await settle();
+    expect(runtime.has).toEqual(["alpha"]);
+    expect((await agent.send("Go on.")).message.content).toContain(`Your tools changed. No longer available: ${DROPLET}.`);
+  });
+
+  it("a server deleted: the run loses its tool and hears it with its next input", async () => {
+    const { mcp, runtime, agent } = await createMcpWorld();
+    const callsBefore = runtime.applyCalls;
+    expect(await mcp.deleteMcpServer(SERVER)).toBe(true);
+    await vi.waitFor(() => expect(runtime.applyCalls).toBeGreaterThan(callsBefore));
+    await settle();
+    expect(runtime.has).toEqual(["alpha"]);
+    expect((await agent.send("Go on.")).message.content).toContain(`Your tools changed. No longer available: ${DROPLET}.`);
   });
 });

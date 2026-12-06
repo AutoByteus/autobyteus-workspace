@@ -91,12 +91,10 @@ export const activatedAgentToolMcpRunSessionsStub = (runId: string, enabledTools
 /** The AGY backend's Agent Tools binding for a test run. */
 export const stubAgyAgentTools = (runId: string, enabledTools: readonly string[] = []) => ({
   runSessions: activatedAgentToolMcpRunSessionsStub(runId, enabledTools),
-  exposure: buildRuntimeAgentToolExposure([...enabledTools]),
 });
 
 /** The native backend's tools option for a test run: no tools, and nothing built. */
 export const stubAutoByteusRunTools = () => ({
-  exposure: buildRuntimeAgentToolExposure([]),
   exposureOf: () => buildRuntimeAgentToolExposure([]),
   build: () => [],
 });

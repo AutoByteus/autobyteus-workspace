@@ -34,15 +34,18 @@ describe("AGY applyDefinitionTools", () => {
     return { backend, runSessions: agentTools.runSessions };
   };
 
-  it("replaces the session's exposure and reports the new names; a same list changes nothing", async () => {
+  it("replaces the session's exposure and reports the new names; the same names are reported unchanged", async () => {
     const { backend, runSessions } = setup();
     expect(backend.getToolNames()).toEqual(["alpha"]);
     // The platform-given search_memory is in every exposure (autobyteus-496).
     expect(await backend.applyDefinitionTools(definition(["alpha", "beta"]))).toEqual({ kind: "applied", toolNames: ["alpha", "beta", "search_memory"] });
     expect(runSessions.replaceForRun).toHaveBeenCalledWith(expect.objectContaining({ runId: "run-agy" }));
     expect(backend.getToolNames()).toEqual(["alpha", "beta", "search_memory"]);
-    expect(await backend.applyDefinitionTools(definition(["beta", "alpha"]))).toEqual({ kind: "unchanged", toolNames: ["alpha", "beta", "search_memory"] });
-    expect(runSessions.replaceForRun).toHaveBeenCalledOnce();
+    // Every apply re-resolves through the session (autobyteus-741); the session decides whether anything changed.
+    const again = await backend.applyDefinitionTools(definition(["beta", "alpha"]));
+    expect(again.kind).toBe("unchanged");
+    expect([...again.toolNames].sort()).toEqual(["alpha", "beta", "search_memory"]);
+    expect(runSessions.replaceForRun).toHaveBeenCalledTimes(2);
   });
 
   it("re-resolves an unchanged definition against the tools available now (autobyteus-741 AC-001, AC-007)", async () => {
@@ -53,7 +56,7 @@ describe("AGY applyDefinitionTools", () => {
     });
     const exposure = buildRuntimeAgentToolExposure(["alpha", DROPLET]);
     runSessions.activateForRun({ owner: { runId: "run-agy" }, sender: { senderRunId: "run-agy" } as never, runtimeExposure: exposure });
-    const agentTools = { runSessions, exposure };
+    const agentTools = { runSessions };
     const process = { subscribe: () => () => undefined, onClose: () => () => undefined, stop: async () => undefined };
     const backend = new AgyAgentRunBackend({ runId: "run-agy", config: {
       runtimeKind: RuntimeKind.ANTIGRAVITY_CLI, llmModelIdentifier: "gemini",
@@ -71,7 +74,7 @@ describe("AGY applyDefinitionTools", () => {
 });
 
 describe("AutoByteus applyDefinitionTools", () => {
-  const setup = (options: { exposureNames?: string[]; isAvailable?: (name: string) => boolean } = {}) => {
+  const setup = (options: { isAvailable?: (name: string) => boolean } = {}) => {
     const toolInstances: Record<string, unknown> = { read_file: {} };
     const agent = {
       agentId: "run-native",
@@ -94,7 +97,6 @@ describe("AutoByteus applyDefinitionTools", () => {
       isActive: () => true,
       removeAgent: async () => true,
       tools: {
-        exposure: buildRuntimeAgentToolExposure(options.exposureNames ?? ["read_file"]),
         exposureOf: (def: { toolNames: string[] }) => buildRuntimeAgentToolExposure(def.toolNames),
         build: build as never,
       } as never,
@@ -102,22 +104,23 @@ describe("AutoByteus applyDefinitionTools", () => {
     return { backend, agent, build };
   };
 
-  it("compares names first: an unchanged list builds nothing; a changed one is given to the agent", async () => {
+  it("gives the agent the definition's tools on every apply: the same names are unchanged and keep their instances", async () => {
     const { backend, agent, build } = setup();
+    const readFile = agent.context.state.toolInstances.read_file;
+    // Every apply re-resolves (autobyteus-741): the kind comes from the names before and after.
     expect(await backend.applyDefinitionTools(definition(["read_file"]))).toEqual({ kind: "unchanged", toolNames: ["read_file"] });
-    expect(build).not.toHaveBeenCalled();
-    expect(agent.replaceTools).not.toHaveBeenCalled();
+    expect(agent.context.state.toolInstances.read_file).toBe(readFile);
 
     expect(await backend.applyDefinitionTools(definition(["read_file", "send_message_to"])))
       .toEqual({ kind: "applied", toolNames: ["read_file", "send_message_to"] });
-    expect(build).toHaveBeenCalledOnce();
-    expect(agent.replaceTools).toHaveBeenCalledOnce();
+    expect(build).toHaveBeenCalledTimes(2);
+    expect(agent.replaceTools).toHaveBeenCalledTimes(2);
   });
 
   it("re-resolves an unchanged definition against the tools available now, keeping the instances it has (autobyteus-741 AC-001, AC-007)", async () => {
     const availability = createAvailability();
     // Activated before the startup load: the configured tool was requested but not built.
-    const { backend, agent } = setup({ exposureNames: ["read_file", DROPLET], isAvailable: availability.isAvailable });
+    const { backend, agent } = setup({ isAvailable: availability.isAvailable });
     const readFile = agent.context.state.toolInstances.read_file;
 
     availability.register(DROPLET);
@@ -163,10 +166,11 @@ describe("Claude applyDefinitionTools", () => {
 
   it("keeps the exposure for later process generations and replaces the Agent Tools session", async () => {
     const { backend, session, runtimeContext } = setup(["alpha"]);
+    // Every apply re-resolves through the session (autobyteus-741); the kind comes from the names before and after.
     expect(await backend.applyDefinitionTools(definition(["alpha"]))).toEqual({ kind: "unchanged", toolNames: ["alpha", "search_memory"] });
-    expect(session.applyToolExposure).not.toHaveBeenCalled();
-    expect(await backend.applyDefinitionTools(definition(["alpha", "beta"]))).toEqual({ kind: "applied", toolNames: ["alpha", "beta", "search_memory"] });
     expect(session.applyToolExposure).toHaveBeenCalledOnce();
+    expect(await backend.applyDefinitionTools(definition(["alpha", "beta"]))).toEqual({ kind: "applied", toolNames: ["alpha", "beta", "search_memory"] });
+    expect(session.applyToolExposure).toHaveBeenCalledTimes(2);
     expect(runtimeContext.runtimeToolExposure.requestedToolNames).toEqual(["alpha", "beta", "search_memory"]);
   });
 

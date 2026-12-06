@@ -37,7 +37,6 @@ const createRunContext = (
       appServerConfig: { ...extraAppServerConfig, mcp_servers: { autobyteus_agent_tools: { enabled_tools: runTools(...toolNames) } } } as never,
       dynamicTools: [],
     },
-    runtimeToolExposure: buildRuntimeAgentToolExposure(toolNames),
     threadId,
   }),
 });
@@ -252,7 +251,7 @@ describe("CodexAgentRunBackend tool list changes", () => {
 
     await start();
     expect(threadManager.reopenThread).toHaveBeenCalledOnce();
-    expect(threadManager.reopenThread.mock.calls[0]![1]).toMatchObject({
+    expect((threadManager.reopenThread.mock.calls[0] as unknown[])[1]).toMatchObject({
       mcp_servers: { autobyteus_agent_tools: { enabled_tools: runTools("alpha", droplet) } },
     });
     expect(backend.getToolNames()).toEqual(runTools("alpha", droplet));

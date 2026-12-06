@@ -2,10 +2,6 @@ import type { RunWorkspaceSkills } from "../../shared/run-workspace-skills.js";
 import type { CodexThreadConfig } from "../thread/codex-thread-config.js";
 import type { AgentRunContext as SharedAgentRunContext } from "../../../domain/agent-run-context.js";
 import type { CodexDynamicToolHandlerMap } from "../codex-dynamic-tool.js";
-import {
-  buildRuntimeAgentToolExposure,
-  type RuntimeAgentToolExposure,
-} from "../../../shared/runtime-agent-tool-exposure.js";
 
 export class CodexAgentRunContext {
   readonly codexThreadConfig: CodexThreadConfig;
@@ -15,8 +11,6 @@ export class CodexAgentRunContext {
    */
   readonly workspaceSkills: RunWorkspaceSkills | null;
   readonly dynamicToolHandlers: CodexDynamicToolHandlerMap;
-  /** The Agent Tools exposure the run was last given (its definition's tools). */
-  runtimeToolExposure: RuntimeAgentToolExposure;
   threadId: string | null;
   activeTurnId: string | null;
   /**
@@ -29,14 +23,12 @@ export class CodexAgentRunContext {
     codexThreadConfig: CodexThreadConfig;
     workspaceSkills: RunWorkspaceSkills | null;
     dynamicToolHandlers?: CodexDynamicToolHandlerMap | null;
-    runtimeToolExposure?: RuntimeAgentToolExposure | null;
     threadId?: string | null;
     activeTurnId?: string | null;
   }) {
     this.codexThreadConfig = input.codexThreadConfig;
     this.workspaceSkills = input.workspaceSkills;
     this.dynamicToolHandlers = { ...(input.dynamicToolHandlers ?? {}) };
-    this.runtimeToolExposure = input.runtimeToolExposure ?? buildRuntimeAgentToolExposure([]);
     this.threadId = input.threadId ?? null;
     this.activeTurnId = input.activeTurnId ?? null;
     this.hasConversationHistory = this.threadId !== null;
