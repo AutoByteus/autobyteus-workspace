@@ -2,6 +2,7 @@ import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vites
 import * as vue from 'vue'
 import { defineComponent, h, onMounted } from 'vue'
 import { config, flushPromises, mount } from '@vue/test-utils'
+import type { ApplicationLaunchSlotView } from '@autobyteus/application-sdk-contracts'
 import ApplicationLaunchSetupPanel from '../ApplicationLaunchSetupPanel.vue'
 import type { ApplicationLaunchSetupGateState } from '~/utils/application/applicationSetupGate'
 import {
@@ -309,7 +310,7 @@ describe('a saved or chosen agent that cannot be used (autobyteus-55 REQ-022, AC
     selectedResourceBaseline: null,
     effectiveConfiguration: null,
     canResetToPackageDefaults: true,
-  }) as never
+  }) as unknown as ApplicationLaunchSlotView
 
   it('says so once in plain words on the agent line, and in the notice and under Enter, with no identifier and no server sentence', async () => {
     const wrapper = await mountPanel(launchViewFixture([staleSlotView()]))
