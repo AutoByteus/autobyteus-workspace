@@ -383,14 +383,27 @@ describe('ApplicationTeamLaunchProfileEditor', () => {
       expect(unusable.find(LOADING).exists()).toBe(false)
     })
 
-    it('through the slot editor: a saved shared team that is gone shows the plain line, no raw sentence or id, and no loading line', async () => {
+    it('through the slot editor: a saved shared team that is gone says so once on the line, with no raw sentence or id, and no loading line', async () => {
       const wrapper = mountSlotEditor({ view: staleTeamView(), draft: { selection: buildResourceRefKey(goneRef), launchProfile: emptyTeamDraft() } })
       await flushPromises()
-      expect(wrapper.get('[data-testid="application-selection-preview-error"]').text()).toContain('choiceUnavailable')
+      expect(wrapper.get('[data-testid="application-slot-resource"]').text()).toContain('choiceSavedGone')
+      expect(wrapper.get('[data-testid="application-slot-resource-tag"]').text()).toContain('notAvailable')
+      expect(wrapper.find('[data-testid="application-selection-preview-error"]').exists()).toBe(false)
       expect(wrapper.find(LOADING).exists()).toBe(false)
       expect(wrapper.find('[data-testid="application-launch-slot-issues"]').exists()).toBe(false)
       expect(wrapper.text()).not.toMatch(/deleted-team-42|was not found|AGENT_TEAM|shared ·/)
       expect(wrapper.find('[data-testid="application-slot-use-app-resource"]').exists()).toBe(true)
+    })
+
+    it('through the slot editor: a saved shared team that still exists but cannot be used shows the plain line and no loading line', async () => {
+      const wrapper = mountSlotEditor({
+        view: staleTeamView(), availableResources: [{ ...otherTeam, definitionId: 'deleted-team-42', name: 'Our team' }],
+        draft: { selection: buildResourceRefKey(goneRef), launchProfile: emptyTeamDraft() },
+      })
+      await flushPromises()
+      expect(wrapper.get('[data-testid="application-selection-preview-error"]').text()).toContain('choiceUnavailable')
+      expect(wrapper.get('[data-testid="application-slot-resource"]').text()).not.toContain('choiceSavedGone')
+      expect(wrapper.find(LOADING).exists()).toBe(false)
     })
 
     it('through the slot editor: a chosen team whose preview is invalid shows the plain line and no loading line; a pending one still waits', async () => {

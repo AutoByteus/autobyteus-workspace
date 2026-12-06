@@ -89,7 +89,7 @@
       {{ $t('applications.components.applications.ApplicationLaunchSetupPanel.loading') }}
     </p>
     <p
-      v-else-if="selectionProjectionError"
+      v-else-if="selectionProjectionError && !agentLineSaysGone"
       data-testid="application-selection-preview-error"
       class="self-end pb-2 text-sm text-red-700"
     >
@@ -195,6 +195,8 @@ const resourceNameForRef = (ref: ApplicationExecutionResourceRef): string => (
 /** Addition 2: what the slot uses now, said plainly. */
 const hasAppResource = computed(() => Boolean(defaultRefKey.value))
 const usingAppResource = computed(() => hasAppResource.value && displayedSelection.value === MANIFEST_DEFAULT_SELECTION)
+/** The agent line already says the saved choice is gone ("Your earlier choice isn't available any more"): no second line saying it again. */
+const agentLineSaysGone = computed(() => hasAppResource.value && Boolean(unavailableSavedSelection.value))
 /** An optional slot switched off (the app runs without it). */
 const slotOff = computed(() => hasAppResource.value && !props.view.slot.required && !props.draft.selection && !unavailableSavedSelection.value)
 const isTeamSlot = computed(() => resourceLabelKey.value.endsWith('teamLabel'))

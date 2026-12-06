@@ -271,10 +271,10 @@ describe('a saved or chosen agent that cannot be used (autobyteus-55 REQ-022, AC
     canResetToPackageDefaults: true,
   }) as never
 
-  it('says so in plain words on the agent line, in the notice and under Enter, with no identifier and no server sentence', async () => {
+  it('says so once in plain words on the agent line, and in the notice and under Enter, with no identifier and no server sentence', async () => {
     const wrapper = await mountPanel(launchViewFixture([staleSlotView()]))
 
-    expect(wrapper.get('[data-testid="application-selection-preview-error"]').text()).toBe("This choice isn't available right now.")
+    expect(wrapper.find('[data-testid="application-selection-preview-error"]').exists()).toBe(false)
     expect(wrapper.get('[data-testid="application-slot-resource"]').text()).toContain("Your earlier choice")
     expect(wrapper.get('[data-testid="application-slot-resource-tag"]').text()).toBe("isn't available any more")
     expect(wrapper.get('[data-testid="application-slot-use-app-resource"]').text()).toBe("Use the app's agent")
@@ -282,6 +282,19 @@ describe('a saved or chosen agent that cannot be used (autobyteus-55 REQ-022, AC
       .toBe('Your saved choice for Lead finder no longer works with this version of Lead Radar.')
     expect(wrapper.get('[data-fix="SAVED"]').text()).toBe('Press Reset to defaults, or choose again and press Save.')
     expect(wrapper.get('[data-testid="application-launch-setup-package-reset-a"]').text()).toBe('Reset to defaults')
+    expect(lastGate().blockingReason).toBe("Can't run yet: the saved choice no longer works.")
+    expectNoRawText(wrapper.text())
+  })
+
+  it('says a saved choice that still exists but cannot be used is not available right now, under its own name', async () => {
+    const view = { ...staleSlotView(), savedOverride: { executionResourceRef: { source: 'shared', kind: 'AGENT', definitionId: 'other-agent' }, launchOverride: null } } as never
+    const wrapper = await mountPanel(launchViewFixture([view]), {
+      resources: [{ source: 'shared', kind: 'AGENT', definitionId: 'other-agent', localId: null, name: 'Other agent', description: '' }],
+    })
+
+    expect(wrapper.get('[data-testid="application-selection-preview-error"]').text()).toBe("This choice isn't available right now.")
+    expect(wrapper.get('[data-testid="application-slot-resource"]').text()).toContain('Other agent')
+    expect(wrapper.get('[data-testid="application-slot-resource"]').text()).not.toContain('Your earlier choice')
     expect(lastGate().blockingReason).toBe("Can't run yet: the saved choice no longer works.")
     expectNoRawText(wrapper.text())
   })
