@@ -46,3 +46,11 @@ I opened the evidence for every critical criterion; the report's table lists wha
 ## Release
 
 No release was requested, and the Solution Designer's handoff says none: RELEASE.md's default is to finalize only; the change ships with the next release. A beta is available whenever the founder asks. Things a release of this ticket must carry: the migration is recorded in `released-migration-order.json` by the release script; the notes in `release-notes.md` say that going back to an older version is not supported; an Application SDK release's minimum AutoByteus version will be the first release that contains this ticket (the contracts package source changed).
+
+## Final State
+
+- `origin/personal`: merge `a53309f6f6` (`--no-ff` of ticket tip `afae291651` onto `aabfedf64a`; the merge tree equals the ticket tree), then a documents-only record commit on top (the hash is in the terminal message). Remote ticket branch `codex/autobyteus-732-application-full-mode-exit` @ `afae291651` stays.
+- Both `Application SDK Release` verify runs passed (ticket branch, `personal`); publish is tag-only and was skipped.
+- The user's checkout (`/Users/normy/autobyteus_org/autobyteus-workspace-superrepo`) was fast-forwarded to the delivered `personal`; its own uncommitted files were not touched.
+- No release was made.
+

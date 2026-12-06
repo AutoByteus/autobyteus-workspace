@@ -82,7 +82,7 @@
 
 ## Ticket State Transition
 
-- Ticket moved to `tickets/done/<ticket-name>`: set at finalization (see Repository Finalization)
+- Ticket moved to `tickets/done/<ticket-name>`: `Yes`
 - Archived ticket path: `tickets/done/application-full-mode-exit-732/`
 
 ## Version / Tag / Release Commit
@@ -91,18 +91,32 @@
 
 ## Repository Finalization
 
-(Filled in as finalization proceeds; see the Finalization Record at the end of this report.)
+- Bootstrap context source: the Solution Designer's handoff and RELEASE.md (Finalization Target)
+- Ticket branch: `codex/autobyteus-732-application-full-mode-exit`
+- Ticket branch commit result: `Completed` (`afae291651`)
+- Ticket branch push result: `Completed` (new remote branch; SDK verify run 47631377522 success)
+- Finalization target remote: `origin`
+- Finalization target branch: `personal`
+- Target advanced after verification / acceptance: `No`
+- Delivery-owned edits protected before re-integration: `Not needed`
+- Re-integration before final merge result: `Not needed`
+- Target branch update result: `Completed` (fetched twice; `aabfedf64a` unchanged)
+- Merge into target result: `Completed` (`--no-ff`, `a53309f6f6`, tree equal to the ticket's)
+- Push target branch result: `Completed` (`aabfedf64a..a53309f6f6`)
+- User's checkout of the target branch (path): `Updated to a53309f6f6` (`/Users/normy/autobyteus_org/autobyteus-workspace-superrepo`), then to the record commit; details in the Finalization Record
+- Repository finalization status: `Completed`
+- Blocker (if applicable): none
 
 ## Release / Publication / Deployment
 
 - Applicable: `No`
 - Method: `Project Release Guide` (finalize only)
 - Method reference / command: `N/A`
-- Pipelines triggered and their results: the pushes can start `Application SDK Release` (`release-application-sdk.yml`, `verify` only; `publish` runs on a tag). Recorded in the Finalization Record.
+- Pipelines triggered and their results: `Application SDK Release` (`verify` only; `publish` runs on a tag) after the ticket-branch push (run 47631377522, success) and after the push to `personal` (run 47631691030, success, `Verify the four packages` success, `Publish to npm` skipped, about 3 minutes). Nothing else started.
 
 | Failed Run And Job | Classification (`Platform`/`Ours`) | Log Lines That Show The Cause | Action (rerun, or handed to whom) | Result |
 | --- | --- | --- | --- | --- |
-| None so far | | | | |
+| None | | | | |
 
 - Published artifacts checked against what the release should produce: `N/A`
 - Release/publication/deployment result: `Not required`
@@ -111,7 +125,12 @@
 
 ## Post-Finalization Cleanup
 
-(Filled in after cleanup; see the Finalization Record.)
+- Dedicated ticket worktree path: `/Users/normy/autobyteus_org/autobyteus-worktrees/application-full-mode-exit-732` (and the finalize worktree `/Users/normy/autobyteus_org/autobyteus-worktrees/finalize-732`)
+- Worktree cleanup result: `Completed`
+- Worktree prune result: `Completed`
+- Local ticket branch cleanup result: `Completed` (`codex/autobyteus-732-application-full-mode-exit`, `finalize/autobyteus-732-application-full-mode-exit`)
+- Remote branch cleanup result: `Not required` (kept)
+- Blocker (if applicable): none
 
 ## Escalation / Reroute (Use Only If Final Handoff Cannot Complete)
 
@@ -144,4 +163,25 @@
 
 ## Final Status
 
-(Filled in at the end of the Finalization Record.)
+- Verification complete (from the evidence, or the user's check where needed): `Yes`
+- Repository finalization complete: `Yes`
+- Applicable release/deployment/rollout complete or not required: `Yes` (not required: no release)
+- Applicable safe cleanup complete or not required: `Yes`
+- Unresolved blocker: `None`
+- Successful terminal package eligible for return: `Yes`
+- Terminal package sent to the Solution Designer: see the terminal message (sent after this record is pushed)
+- Terminal message/reference: the `send_message_to` to `/solution_designer` that follows this commit
+
+## Finalization Record
+
+- Verification: from the evidence, before any push (Verification section). No user check.
+- Ticket moved to `tickets/done/application-full-mode-exit-732/` in the ticket commit `afae291651` (before the push).
+- Ticket branch `codex/autobyteus-732-application-full-mode-exit`: committed `e60ee1caf5` (the reviewers' documents), merge `5cbbabf281` (`origin/personal` @ `aabfedf64a`), `afae291651` (docs sync, delivery documents, archive). Secret Gate `origin/personal..HEAD` PASS (38 commits); hygiene and licensing exit 0.
+- Ticket branch push: `git push origin afae291651:refs/heads/codex/autobyteus-732-application-full-mode-exit` (a new remote branch; it did not exist). The push started `Application SDK Release` (its paths match the changed SDK files; RELEASE.md's Dry run): run 47631377522, `Verify the four packages` success, `Publish to npm` skipped, 2 m 58 s (`evidence/delivery/sdk-verify-runs.txt`). It ran before the merge.
+- Target moved after verification: `No`. `git fetch origin personal` right before the merge and again right before the push: `aabfedf64a` both times, contained in the ticket branch. No re-integration, no second rerun plan.
+- Finalize branch `finalize/autobyteus-732-application-full-mode-exit` (a separate worktree) from `origin/personal` @ `aabfedf64a`; `git merge --no-ff afae291651` → `a53309f6f6`. The merge tree equals the ticket tree (`75055ebceef4b4b3a050e29a2eb72e41c68b2b28`). Secret Gate on the merged state PASS (39 commits), hygiene exit 0, licensing exit 0 (`evidence/delivery/*-merged-state.txt`).
+- Push of the target: `git push origin HEAD:personal`: `aabfedf64a..a53309f6f6`. The push started `Application SDK Release` again, on `personal`: run 47631691030, success, `Verify the four packages` success, `Publish to npm` skipped, about 3 minutes. No other workflow's path filter matches this push (`docker-launcher-windows` and `private-network-windows` filter on files this ticket does not touch; the release workflows run on tags).
+- Record commit: this Finalization Record, `delivery-revision-record.md` and `handoff-summary.md`, documents only, on top of `a53309f6f6` (hash in the terminal message; a documents-only push to `tickets/` matches no workflow filter).
+- User's checkout (`/Users/normy/autobyteus_org/autobyteus-workspace-superrepo`): on `personal`, no commit the remote lacks, none of its 6 modified or 42 untracked entries touched by the incoming files (compared by path): `git merge --ff-only origin/personal` → `a53309f6f6`. Fast-forwarded again to the record commit after it was pushed.
+- Cleanup: the ticket worktree (clean: only ignored build output and untracked `dist/` folders, no process, local tip equal to the remote branch) and the finalize worktree removed; local branches `codex/autobyteus-732-application-full-mode-exit` and `finalize/autobyteus-732-application-full-mode-exit` deleted; the remote branch `codex/autobyteus-732-application-full-mode-exit` stays. API/E2E's local branches `codex/autobyteus-732-api-e2e`, `-r2`, `-r3`, `-r4` are its own (all contained in the ticket branch) and were left. `/tmp/del732` removed by its exact name. No background task of mine is running.
+- Repository finalization status: `Completed`.
