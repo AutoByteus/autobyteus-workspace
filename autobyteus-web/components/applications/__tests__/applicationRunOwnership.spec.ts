@@ -142,6 +142,16 @@ describe('runs an application started (autobyteus-732, DEC-013)', () => {
       expect(mocks.openRun).toHaveBeenCalledWith('team-1', 'AGENT_TEAM')
     })
 
+    it('shows a run with no recorded request (from before SR-010) without a placeholder or an empty line (AR-015)', () => {
+      const untitled = [{ ...rows[0]!, runId: 'old-run', request: '' }]
+      const wrapper = mount(ApplicationAgentActivityList, { props: { applicationName: 'Lead Radar', rows: untitled, loaded: true } })
+      const item = wrapper.get('[data-testid="application-agent-run"]')
+      // Only the name line is left: the request line is not rendered at all.
+      expect(item.findAll('span.min-w-0.flex-1 > span')).toHaveLength(1)
+      expect(item.text()).toContain('Lead Scout')
+      expect(item.text()).toContain('applications.agentActivity.status.working')
+    })
+
     it('says plainly when the application has started no agents', () => {
       const wrapper = mount(ApplicationAgentActivityList, { props: { applicationName: 'Lead Radar', rows: [], loaded: true } })
       expect(wrapper.text()).toContain('applications.agentActivity.empty(Lead Radar)')

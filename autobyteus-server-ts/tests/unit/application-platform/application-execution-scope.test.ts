@@ -281,6 +281,41 @@ describe("ApplicationExecutionScope", () => {
     scope.abortConstruction();
   });
 
+  it("names an app's run by the input it accepted, Agent and Team, and never by a refused one (record E, SR-010)", async () => {
+    const { scope, kernel } = await createScope();
+    const agentRun = {
+      postUserMessage: vi.fn()
+        .mockResolvedValueOnce({ accepted: false, message: "busy" })
+        .mockResolvedValueOnce({ accepted: true }),
+    };
+    const teamRun = {
+      postMessage: vi.fn()
+        .mockResolvedValueOnce({ accepted: false })
+        .mockResolvedValueOnce({ accepted: true }),
+    };
+    vi.spyOn(kernel.agentRunService, "resolveAgentRun").mockResolvedValue(agentRun as never);
+    vi.spyOn(kernel.teamRunService, "resolveActiveTeamRun").mockResolvedValue(teamRun as never);
+    const agentTitle = vi.spyOn(kernel.agentRunService, "recordRunTitle").mockResolvedValue(undefined);
+    const teamTitle = vi.spyOn(kernel.teamRunService, "recordRunTitle").mockRejectedValue(new Error("catalog busy"));
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => undefined);
+
+    await scope.agentExecution.postAgentInput("agent-run", { content: "refused text" } as never);
+    expect(agentTitle).not.toHaveBeenCalled();
+    await expect(scope.agentExecution.postAgentInput("agent-run", { content: "Find leads in Berlin" } as never))
+      .resolves.toEqual({ kind: "ACCEPTED" });
+    expect(agentTitle).toHaveBeenCalledExactlyOnceWith("agent-run", "Find leads in Berlin");
+
+    await scope.teamExecution.postTeamInput("team-run", { content: "refused text" } as never, null);
+    expect(teamTitle).not.toHaveBeenCalled();
+    // A failed title write does not turn accepted input into an error.
+    await expect(scope.teamExecution.postTeamInput("team-run", { content: "Draft a brief" } as never, "member"))
+      .resolves.toEqual({ kind: "ACCEPTED" });
+    expect(teamTitle).toHaveBeenCalledExactlyOnceWith("team-run", "Draft a brief");
+    expect(warn).toHaveBeenCalledWith(expect.stringContaining("team-run"));
+    warn.mockRestore();
+    scope.abortConstruction();
+  });
+
   it("quiesces issue admission and closes run graph before authority exactly once", async () => {
     const { scope, kernel, blockNewSessions, closeAuthority } = await createScope();
     const order: string[] = [];

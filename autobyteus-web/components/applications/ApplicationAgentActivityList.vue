@@ -29,7 +29,8 @@
               </span>
               <span class="ml-auto shrink-0 text-xs text-slate-400">{{ ago(row.lastActivityAt) }}</span>
             </span>
-            <span class="mt-0.5 block truncate text-sm text-slate-500">{{ row.request }}</span>
+            <!-- A run with no recorded request (an app run from before SR-010) shows none: no placeholder, no empty line. -->
+            <span v-if="row.request" class="mt-0.5 block truncate text-sm text-slate-500">{{ row.request }}</span>
           </span>
         </button>
       </li>

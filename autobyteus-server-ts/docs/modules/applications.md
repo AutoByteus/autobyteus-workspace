@@ -334,7 +334,10 @@ What the node exposes:
   binding, newest first, `{ runId, runKind AGENT|AGENT_TEAM, name, request, status, lastActivityAt }`. Status rule:
   binding `FAILED` → `FAILED`; `TERMINATED`/`ORPHANED` → its record D (`DONE`, `STOPPED` or `FAILED`);
   `ATTACHED`/`TERMINATING` → `WORKING` while the run observer says its run works, else `DONE`. A run whose history row is
-  gone keeps its row, named by the app's resource.
+  gone keeps its row, named by the app's resource. `request` is the run's history title: the first input the app sent
+  it (a launch's `initialInput` or a later `sendInput`), recorded by the application execution scope's
+  `postAgentInput` / `postTeamInput` through the run service's `recordRunTitle` once the run accepts it (SR-010); the
+  catalog keeps the first non-empty text. An app run from before this has none.
 - **F Running applications**: WebSocket `/ws/applications/running` (`RunningApplicationsFeed`, owner windows only, not
   a phone route). On connect and on every change it sends the whole list:
   `{ type: "RUNNING_APPLICATIONS", payload: { applications: [{ applicationId, state STARTING|RUNNING|STOPPING,
