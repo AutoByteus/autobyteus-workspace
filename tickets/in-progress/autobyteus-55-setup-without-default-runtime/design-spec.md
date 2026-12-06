@@ -2,7 +2,7 @@
 
 ## Solution And Approval Basis
 
-- Current solution revision ID: `SR-005` (re-base on `origin/personal` `262545ca43` after autobyteus-732; the web design is redone on 732's page; the server design of SR-004 is unchanged and implemented)
+- Current solution revision ID: `SR-007` (SR-005 re-base design; SR-006 and SR-007 requirement clarifications, design unchanged in shape) (re-base on `origin/personal` `262545ca43` after autobyteus-732; the web design is redone on 732's page; the server design of SR-004 is unchanged and implemented)
 - Approved requirements baseline / revision, who approved, and approval reference: `requirements-doc.md` at SR-005, approved by the Solution Designer within the direction, the user having asked the designer on 2026-12-06 to judge what is still relevant on the latest base; the user is informed in this conversation (`solution-revision-record.md` SR-005).
 - Behavior-defining supplements and their approval references: the UI texts TXT-* in `requirements-doc.md` § UI texts (SR-005); autobyteus-732's approved page (unchanged by this ticket except the notice and plain texts). SR-006: Ryan waived his pre-merge check (DEC-016); AC-014 is verified by code review and API/E2E.
 - User approval of the design, when the direction requires it: `Not required`.
@@ -177,7 +177,7 @@ None added.
 | readiness l.67-73 host issues as diagnostics | REQ-001 | per-scope split | Implemented |
 | guard's own issue literal | one builder | `hostCapabilityIssue()` | Implemented |
 | slot editor amber raw issue box (l.5-11, `data-testid="application-launch-slot-issues"`) | REQ-004, REQ-006 | the notice at the top of Agents | Tests asserting the box follow the code |
-| `selectionProjectionError` returning `view.issues[0].message` / the preview's server error | REQ-022 | TXT-CHOICE-UNAVAILABLE / TXT-CHOICE-INVALID | the condition stays; only the text changes |
+| `selectionProjectionError` returning `view.issues[0].message` / the preview's server error; the raw resource reference shown as the name of a gone saved choice | REQ-022 | TXT-CHOICE-UNAVAILABLE / TXT-CHOICE-INVALID; TXT-CHOICE-GONE as the name (SR-007), with TXT-CHOICE-UNAVAILABLE not repeated under 732's "isn't available any more" line | the condition stays; only the text changes |
 | team editor "Loading current team members…" line and blocking reason when the choice cannot be used | REQ-022 (CR-003) | nothing shown; the slot editor's plain text is the reason | as `583f32149a`, with a prop instead of the removed setup context |
 | gate's `launchReadiness.issues[0].message` | REQ-003 | `notRunnableReason` input | — |
 
@@ -195,7 +195,7 @@ DS-005: `useAgentRuntimes` `signedIn` announcement → `ApplicationRuntimeSignIn
 | --- | --- |
 | Launch readiness | Always from the response (drives the notice and the gate). |
 | A slot without unsaved changes (`!hasUnsavedDraftChanges(view, draft)`) | Takes the new view; draft rebuilt with `buildDraftFromView`; its selection preview cleared. |
-| A slot with unsaved changes | Keeps its view, draft and selection preview (the user's edit and its Save stay as they were). It takes the server's view when the user saves, cancels or resets it (732's behavior). |
+| A slot with unsaved changes | Keeps its view, draft and selection preview (the user's edit and its Save stay as they were). It takes the server's view when the user saves or resets it. Cancel (732's `resetDraft`) rebuilds the draft from the kept view (SR-007, accepted: a sign-in, key or install changes only issues and readiness, which the page reads from the latest response; the next load or save takes the server's view). |
 | A slot new in the response / gone from it | Added with a built draft / dropped. |
 | Settings | Not re-read (their readiness does not depend on the runtime); their drafts are untouched. |
 | Available resources | Not re-read (signing in or adding a key does not change the agent/team list). |
