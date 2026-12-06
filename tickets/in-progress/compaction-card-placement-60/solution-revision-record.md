@@ -5,7 +5,7 @@
 | Revision ID | Phase | Trigger / Report / Round | Finding IDs | Prior Status | Current Status | Affected Behavior / Requirement IDs | Result |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | SR-001 | Mixed | Initial baseline (Task autobyteus-60) | N/A | N/A | Requirements Approved; Design Ready | BEH-001..006, REQ-001..004 | ARCH-REV-001 Fail (AR-001) |
-| SR-002 | Mixed | ARCH-REV-001 (`design-review-report.md`, commit `069150b946`) | AR-001 | Design Needs Revision | Requirements Approved (SR-002, no behavior change); Design Ready | BEH-002, REQ-002, AC-009 (new), SCN-007 (new) | Sent to architecture review |
+| SR-002 | Mixed | ARCH-REV-001 (`design-review-report.md`, commit `069150b946`) | AR-001 | Design Needs Revision | Requirements Approved (SR-002, no behavior change); Design Ready | BEH-002, REQ-002, AC-009 (new), SCN-007 (new) | ARCH-REV-002 Pass (`bc7b54de93`); the reviewer handed off to `/implementation_engineer` |
 
 ## Revision Entries
 
@@ -56,4 +56,4 @@
 - Collision note: still no change to `agentRunStreamReconnection.ts` or its spec. The fourth file, `agentStreamSnapshotApplication.ts`, is reported to `/project_task_manager`.
 - Handoff: `handoff-architecture-review.md` (updated), to `/architecture_reviewer`.
 - Remaining gaps: ASM-001 (equal times), for the rendered check.
-- Next action: architecture re-review.
+- Next action: architecture re-review. Result: ARCH-REV-002 Pass, 10/10, AR-001 resolved (`design-review-report.md`, commit `bc7b54de93`); implementation by `/implementation_engineer`.
