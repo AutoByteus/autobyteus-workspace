@@ -5,6 +5,7 @@ import http from "node:http";
 import WebSocket from "ws";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { buildE2eClientCommandIds } from "../helpers/websocket-command-helpers.js";
+import { agentStreamFramesOf, waitConnected } from "../helpers/agent-stream-frames.js";
 import { type FakeNetworkRelay } from "../../helpers/fake-network-relay.js";
 import { PeerRequestSigner } from "../../../src/remote-collaboration/channel/peer-request-signer.js";
 import {
@@ -43,6 +44,10 @@ import {
  *   B's owner sees "added by" the network's account and the machine; Accept stores both with their machines.
  * - PN-08 (scripted AGY runtime; `RUN_AGY_FAILURE_E2E=1` and `ANTIGRAVITY_CLI_COMMAND`, as the two-server suite): a
  *   delegation from A to B, messages both ways, and A's run view of B's run (`/ws/peer-run`), all through the relays.
+ * - PN-09 NAS-47 by provider (autobyteus-737 AC-014): both records keep the provider they were paired over; with B's
+ *   second stand-in on, A's own key from machine-a is refused; through its own provider again it is taken.
+ * - PN-10 (scripted AGY; autobyteus-737 AC-017): with A's second stand-in on, `delegate_task` to B answers "Network
+ *   Stand-in is not on" and nothing goes through the relay; with its provider on again, B is reached.
  *
  * Prerequisites: `pnpm -C autobyteus-server-ts build`. macOS or Linux (Unix caller socket; the Windows pipe has its own
  * runner job). Run:
@@ -307,5 +312,77 @@ describe.skipIf(process.platform === "win32")("The private network between two r
     expect(relayA.asked.length, "the run view's upgrade went through A's relay").toBeGreaterThan(beforeView);
     expect(relayA.asked.slice(asked.a).every((authority) => authority === `${IP.b}:8000`)).toBe(true);
     expect(relayB.asked.slice(asked.b).every((authority) => authority === `${IP.a}:8000`)).toBe(true);
+  }, 300_000);
+
+  /** Turns `node`'s private network over from one provider to the other (one is on at a time), and waits until it is ready. */
+  const switchProvider = async (node: Node, from: string, to: string) => {
+    if (!(await extension(node, to)) || (await extension(node, to))?.state !== "installed") {
+      await node.gql("mutation($id:String!){ installExtension(id:$id){ id } }", { id: to });
+      await until(`${node.name}: ${to} installed`, async () => (await extension(node, to))?.state === "installed", 60_000);
+    }
+    await node.gql("mutation($id:String!){ setExtensionEnabled(id:$id, enabled:false){ id } }", { id: from });
+    await node.gql("mutation($id:String!){ setExtensionEnabled(id:$id, enabled:true){ id } }", { id: to });
+    await until(`${node.name}: ${to} on and ready`, async () => { const item = await extension(node, to); return item?.enabled === true && item.ready === true; }, 60_000);
+  };
+
+  it("PN-09 NAS-47 by provider (autobyteus-737 AC-014, REQ-013): both records keep the provider they were paired over; A's own key from machine-a, arriving through another provider, is refused as not that peer, and taken again through its own", async () => {
+    const providerOf = async (node: Node, other: Node) => ((await node.gql("query{ peerNodes{ nodeId provider } }")).peerNodes as Json[])
+      .find((peer) => peer.nodeId === other.nodeId)?.provider ?? null;
+    expect([await providerOf(a, b), await providerOf(b, a)]).toEqual(["pn-standin", "pn-standin"]);
+    const fromMachineA = async () => {
+      const body = JSON.stringify({ fromNodeId: a.nodeId, toNodeId: b.nodeId });
+      const key = a.nodeKey();
+      const headers = await new PeerRequestSigner({ key: { sign: async (data: string) => sign(null, Buffer.from(data, "utf8"), key).toString("base64url") } })
+        .headers({ method: "POST", pathWithQuery: "/rest/remote/availability", fromNodeId: a.nodeId, toNodeId: b.nodeId, body });
+      return viaRelay(relayA, `${IP.b}:8000`, { method: "POST", path: "/rest/remote/availability", headers, body });
+    };
+    expect((await fromMachineA()).status).toBe(200);
+    // B's listener stamps every connection with the provider that is on there, never with what the program's line says.
+    await switchProvider(b, "pn-standin", "pn-standin-two");
+    expect(await fromMachineA()).toEqual({ status: 401, body: { error: "NODE_CREDENTIAL_INVALID", code: "NODE_CREDENTIAL_INVALID",
+      message: "This node does not accept this credential." } });
+    await switchProvider(b, "pn-standin-two", "pn-standin");
+    await until("b takes machine-a through its own provider again", async () => (await fromMachineA()).status === 200, 60_000);
+    expect(await providerOf(b, a)).toBe("pn-standin");
+    await b.gql("mutation{ removeExtension(id: \"pn-standin-two\"){ id } }");
+  }, 240_000);
+
+  it.skipIf(!agy)("PN-10 autobyteus-737 AC-017, REQ-016: while another provider is on, a peer paired over this one is unavailable and the agent's answer names it (\"Network Stand-in is not on\"); with its provider on again it is reached", async () => {
+    const definition = async (node: Node, name: string, launch: boolean) => (await node.gql("mutation($input:CreateAgentDefinitionInput!){ createAgentDefinition(input:$input){ id } }",
+      { input: { name, role: "assistant", description: `${name} (private network E2E)`, instructions: "Follow the user's request.", toolNames: [],
+        ...(launch ? { defaultLaunchConfig: { runtimeKind: "antigravity_cli", llmModelIdentifier: MODEL, llmConfig: null } } : {}) } })).createAgentDefinition.id as string;
+    await definition(b, "Receiver", true);
+    const senderId = await definition(a, "Sender", false);
+    const created = (await a.gql("mutation($input:CreateAgentRunInput!){ createAgentRun(input:$input){ success message runId } }",
+      { input: { agentDefinitionId: senderId, workspaceRootPath: a.workspace, llmModelIdentifier: MODEL, llmConfig: null, autoExecuteTools: true, runtimeKind: "antigravity_cli" } })).createAgentRun;
+    expect(created.success, created.message).toBe(true);
+    const bName = (await peerOf(a, b))!.name as string;
+    // The run's own stream: the scripted agent's turn reports the tool's answer after "CALLED:".
+    const frames: Json[] = [];
+    const socket = new WebSocket(`ws://127.0.0.1:${a.port}/ws/agent/${created.runId}`);
+    sockets.push(socket);
+    socket.on("message", (raw) => { try { frames.push(...agentStreamFramesOf(JSON.parse(String(raw)))); } catch { /* not a frame */ } });
+    await new Promise<void>((resolve, reject) => { socket.once("open", () => resolve()); socket.once("error", reject); });
+    await waitConnected(frames as never);
+    const delegate = async (marker: string) => {
+      const from = frames.length;
+      socket.send(JSON.stringify({ type: "SEND_MESSAGE", payload: { ...buildE2eClientCommandIds(), context_file_paths: [], image_urls: [], agent_run_id: created.runId,
+        content: `CALL_TOOL:${JSON.stringify({ name: "delegate_task", arguments: { node: bName, recipient_address: "/receiver", description: `Reply OK. Marker ${marker}.` } })}` } }));
+      const text = await until("delegate_task's answer", async () => { const now = JSON.stringify(frames.slice(from)); return now.includes("CALLED:") && frames.slice(from).some((f) => f.type === "TURN_COMPLETED") && now; }, 120_000);
+      return text.slice(text.indexOf("CALLED:"));
+    };
+    relayA.closeTunnels();
+    const asked = relayA.asked.length;
+    await switchProvider(a, "pn-standin", "pn-standin-two");
+    const refused = await delegate("PN-10-OFF");
+    expect(refused, refused.slice(0, 800)).toContain("Network Stand-in is not on");
+    expect(relayA.asked.length, "nothing went through the relay while the peer's provider is off").toBe(asked);
+    expect((await a.gql("query($n:String!){ peerNodeAvailability(nodeId:$n){ available refusalCode } }", { n: b.nodeId })).peerNodeAvailability)
+      .toEqual({ available: false, refusalCode: "PEER_UNREACHABLE" });
+    await switchProvider(a, "pn-standin-two", "pn-standin");
+    await until("a reaches b again", async () => (await a.gql("query($n:String!){ peerNodeAvailability(nodeId:$n){ available } }", { n: b.nodeId })).peerNodeAvailability.available === true, 60_000);
+    const reached = await delegate("PN-10-ON");
+    expect(reached, reached.slice(0, 800)).not.toContain("is not on");
+    await a.gql("mutation{ removeExtension(id: \"pn-standin-two\"){ id } }");
   }, 300_000);
 });

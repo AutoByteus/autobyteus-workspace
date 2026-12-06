@@ -1,0 +1,7 @@
+Pass N1 Nodes, no provider installed: "No network provider is installed on this node." and "Install one in Extensions"
+Pass N2 The link lands on Extensions; where it lands (#network-providers) is recorded
+Pass E1 The "Network providers" group holds Tailscale only (Voice Input outside it)
+Pass E2 Install Tailscale from the page; it is installed, on and ready; joined through its action
+Pass N3 Joined: "On Tailscale · alex@example.com." (en) and its zh-CN form
+Pass N4 Off: "Provider: Tailscale", "Tailscale is installed but turned off on this node.", "Open Tailscale"
+tailscale-provider-ui probe: Fail
