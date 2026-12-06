@@ -11,17 +11,17 @@ The plan: what must be proven, how, the decisions about existing tests, and the 
 - Supplemental Task Artifacts: `follow-ups.md` (FU-001, out of this ticket's scope)
 - Design Review Report: `design-review-report.md` (ARCH-REV-005, Pass; N-1…N-4, R-7, Behavior note, MP-001…MP-004)
 - Architecture Review Revision Record: `architecture-review-revision-record.md` (ARCH-REV-002…ARCH-REV-005)
-- Implementation Handoff: `implementation-handoff.md` (IR-005)
-- Implementation Revision Record: `implementation-revision-record.md` (IR-001…IR-005)
-- Code Review Report: `code-review-report.md` (CRR-002, round 2, Pass)
-- Code Review Revision Record: `code-review-revision-record.md` (CRR-001, CRR-002)
+- Implementation Handoff: `implementation-handoff.md` (IR-005, IR-006)
+- Implementation Revision Record: `implementation-revision-record.md` (IR-001…IR-006)
+- Code Review Report: `code-review-report.md` (CRR-002, round 2, Pass; CRR-003, failure-origin review; CRR-004, targeted re-review, Pass)
+- Code Review Revision Record: `code-review-revision-record.md` (CRR-001…CRR-004)
 - Delivery Revision Record (delivery re-entry only): N/A
 - Relevant Delivery Revision IDs: N/A
 - API/E2E Revision Record (created after the first completed result): `api-e2e-revision-record.md`
-- Current API/E2E Revision ID: `API-REV-001`
-- Current Investigation Round: 1
-- Trigger: `/code_reviewer` handoff, CRR-002 (Implementation Review, round 2, Pass) — the whole PFU-001…PFU-005 package is ready for API/E2E and executable coverage.
-- Prior Investigation Reviewed: N/A (first API/E2E round)
+- Current API/E2E Revision ID: `API-REV-002`
+- Current Investigation Round: 2
+- Trigger: round 1 — `/code_reviewer` handoff, CRR-002 (Implementation Review, round 2, Pass) — the whole PFU-001…PFU-005 package is ready for API/E2E and executable coverage. Round 2 — `/code_reviewer` handoff, CRR-004 (targeted re-review, Pass) — rerun `API-01` against IR-006's fix for round 1's `Fail`.
+- Prior Investigation Reviewed: Round 1 (this same document, `API-REV-001`, `Fail` on API-01).
 - Latest Authoritative Investigation: this document
 
 ## Current Requirement And Design Basis
@@ -222,12 +222,12 @@ None.
 
 | Issue | Classification | Evidence | Recommended Owner |
 | --- | --- | --- | --- |
-| On this real Mac, in the real production server's actual process environment (confirmed via `ps eww` of the running production app, PID 74855), `readTailscaleServeStatus()` deterministically returns `{status:"unreadable"}` even though Tailscale Serve is genuinely configured and `tailscale serve status --json` itself answers correctly. Root cause isolated: the macOS app-bundle Tailscale CLI (`/Applications/Tailscale.app/Contents/MacOS/Tailscale`) needs an `SHLVL` environment variable present (any value) to bridge to the running Tailscale GUI app; without it, it exits 0 but prints a human-readable error ("The Tailscale GUI failed to start…") instead of JSON, which `parseServeStatus` cannot parse, and the current fallback logic only tries the second candidate (`tailscale` on PATH) on `ENOENT`, not on this kind of failure — and `tailscale` is not on PATH here either way. `SHLVL` is bash/zsh's shell-nesting counter: a normal GUI launch (Finder/Dock/Launch Services) never has it, so this is not specific to this one machine's shell or PATH. | Preliminary: `Local Fix` (implementation) — a plausible bounded remedy exists (ensure the subprocess is given a complete-enough environment, or do not give up without trying the remaining candidate on a non-JSON "success" too); routed through `/code_reviewer`'s failure-origin review per the handoff rules, which confirms the final origin and owner | `evidence/API-01-tailscale-serve-real-read-production-env.log`; the execution report's Case API-01 | `/code_reviewer` (failure-origin review), then `/implementation_engineer` |
+| On this real Mac, in the real production server's actual process environment (confirmed via `ps eww` of the running production app, PID 74855), `readTailscaleServeStatus()` deterministically returns `{status:"unreadable"}` even though Tailscale Serve is genuinely configured and `tailscale serve status --json` itself answers correctly. Root cause isolated: the macOS app-bundle Tailscale CLI (`/Applications/Tailscale.app/Contents/MacOS/Tailscale`) needs an `SHLVL` environment variable present (any value) to bridge to the running Tailscale GUI app; without it, it exits 0 but prints a human-readable error ("The Tailscale GUI failed to start…") instead of JSON, which `parseServeStatus` cannot parse, and the current fallback logic only tries the second candidate (`tailscale` on PATH) on `ENOENT`, not on this kind of failure — and `tailscale` is not on PATH here either way. `SHLVL` is bash/zsh's shell-nesting counter: a normal GUI launch (Finder/Dock/Launch Services) never has it, so this is not specific to this one machine's shell or PATH. | **Resolved, round 2.** `/code_reviewer`'s failure-origin review (CRR-003) confirmed this is runtime-only behavior not detectable by source review, matching design D-3 — so not a requirement or design gap. Implementation's fix (IR-006) uses `TAILSCALE_BE_CLI=1`, Tailscale's own documented CLI-mode switch (https://tailscale.com/kb/1080/cli/?tab=macos), rather than the `SHLVL` correlation this investigation had isolated empirically — a more principled fix than what this round's own bisection alone would have prescribed. `/code_reviewer` performed a targeted re-review (CRR-004, Pass). Round 2's rerun of `API-01` independently confirms the fix against the real system, including under a hand-built copy of the real production environment with no `SHLVL` present, confirming the fix works via `TAILSCALE_BE_CLI` and not an `SHLVL` dependency. Originally preliminary: `Local Fix` (implementation). | Round 1: `evidence/API-01-tailscale-serve-real-read-production-env.log`. Round 2: `evidence/API-01-rerun-round2-tailscale-serve-fix-verified.log`; implementation's own `evidence/CRR-003-tailscale-serve-real-read-with-fix.log`; the execution report's Cases API-01 and "API-01 (rerun, round 2)" | Resolved by `/implementation_engineer` (IR-006), reviewed by `/code_reviewer` (CRR-003, CRR-004), independently verified by API/E2E (round 2) |
 
 ## Investigation Decision
 
 - Proceed To API/E2E Execution: `Yes`
-- Repository-Resident Durable Coverage Will Be Added / Updated / Removed: `Yes` (API-02, added)
-- Reroute Required Before Validation Execution: `No` (the finding is a Fail from a check that ran, not a validation-cannot-run-here reroute; it is reported as a Fail with the execution result, per the API/E2E skill's own routing)
+- Repository-Resident Durable Coverage Will Be Added / Updated / Removed: `Yes` — round 1 added API-02; round 2 added no new API/E2E durable coverage (a targeted rerun only; implementation's own IR-006 added its own unit test, reviewed by code review in CRR-004, not an API/E2E-owned change).
+- Reroute Required Before Validation Execution: `No` (round 1's finding was a Fail from a check that ran, not a validation-cannot-run-here reroute, and was reported and resolved through the ordinary failure-origin-review path; round 2 required no reroute)
 - Recommended Owner If Reroute Required: N/A
-- Notes: the round's overall result is `Fail` (see execution report); every other planned case ran to completion regardless, per the skill's instruction to keep running independent cases.
+- Notes: round 1's overall result was `Fail` (API-01); round 2 reran API-01 against implementation's fix (IR-006) and the result is now `Pass` — see the execution report's Round 2 section and Latest Authoritative Result. API-02 and API-03 were unaffected by the fix and were not rerun this round, per the code reviewer's own note that they passed and are unaffected.
