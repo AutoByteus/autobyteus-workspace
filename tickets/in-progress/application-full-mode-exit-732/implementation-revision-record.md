@@ -8,7 +8,7 @@ The current code and `implementation-handoff.md` remain authoritative. This reco
 | --- | --- | --- | --- | --- | --- |
 | IR-001 | Solution Designer, `design-spec.md` (SR-003…SR-008), after ARCH-REV-006 Pass; round 1 | N/A | `Initial Baseline` | SR-002, SR-003…SR-008, ARCH-REV-003…ARCH-REV-006; CRR/API-REV/DR N/A | Ready for code review |
 | IR-002 | Code Reviewer `code-review-report.md` CRR-001 (Fail) + Solution Designer SR-009 + ARCH-REV-007 (Pass); round 2 | CR-001, CR-002, CR-003, CR-004 | `Design Impact` (CR-001, CR-003, CR-004, resolved by SR-009) + `Local Fix` (CR-002) | SR-009, ARCH-REV-007, CRR-001; API-REV/DR N/A | Code review Pass (CRR-002, round 2); sent to API/E2E by the Code Reviewer |
-| IR-003 | API/E2E API-REV-001 (Fail, AF-001) → Code Reviewer CRR-003 (Design Impact) → Solution Designer SR-010 + ARCH-REV-008 (Pass); round 3 | AF-001, AR-015 | `Design Impact` (resolved by SR-010) | SR-010, ARCH-REV-008, CRR-003, API-REV-001; DR N/A | Ready for targeted code re-review (record E) |
+| IR-003 | API/E2E API-REV-001 (Fail, AF-001) → Code Reviewer CRR-003 (Design Impact) → Solution Designer SR-010 + ARCH-REV-008 (Pass); round 3 | AF-001, AR-015 | `Design Impact` (resolved by SR-010) | SR-010, ARCH-REV-008, CRR-003, API-REV-001; DR N/A | Code review Pass (CRR-004, targeted); sent to API/E2E by the Code Reviewer |
 
 ## Revision Entries
 
