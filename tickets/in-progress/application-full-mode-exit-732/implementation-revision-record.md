@@ -9,6 +9,7 @@ The current code and `implementation-handoff.md` remain authoritative. This reco
 | IR-001 | Solution Designer, `design-spec.md` (SR-003…SR-008), after ARCH-REV-006 Pass; round 1 | N/A | `Initial Baseline` | SR-002, SR-003…SR-008, ARCH-REV-003…ARCH-REV-006; CRR/API-REV/DR N/A | Ready for code review |
 | IR-002 | Code Reviewer `code-review-report.md` CRR-001 (Fail) + Solution Designer SR-009 + ARCH-REV-007 (Pass); round 2 | CR-001, CR-002, CR-003, CR-004 | `Design Impact` (CR-001, CR-003, CR-004, resolved by SR-009) + `Local Fix` (CR-002) | SR-009, ARCH-REV-007, CRR-001; API-REV/DR N/A | Code review Pass (CRR-002, round 2); sent to API/E2E by the Code Reviewer |
 | IR-003 | API/E2E API-REV-001 (Fail, AF-001) → Code Reviewer CRR-003 (Design Impact) → Solution Designer SR-010 + ARCH-REV-008 (Pass); round 3 | AF-001, AR-015 | `Design Impact` (resolved by SR-010) | SR-010, ARCH-REV-008, CRR-003, API-REV-001; DR N/A | Code review Pass (CRR-004, targeted); sent to API/E2E by the Code Reviewer |
+| IR-004 | API/E2E API-REV-002 (Fail, AF-002) → Code Reviewer CRR-005 (Design Impact) → Solution Designer SR-011 + ARCH-REV-009 (Pass); round 4 | AF-002 | `Design Impact` (resolved by SR-011) | SR-011, ARCH-REV-009, CRR-005, API-REV-002; DR N/A | Ready for targeted code re-review |
 
 ## Revision Entries
 
@@ -118,4 +119,38 @@ The current code and `implementation-handoff.md` remain authoritative. This reco
 - Next recipient or routing: `/code_reviewer` (rule from `get_handoff_rules`).
 - Remaining limitations or risks: AR-015's run-history label for an untitled app run is left as for every untitled run
   (handoff Known Risks); ARC-03 itself is API/E2E's to rerun.
+
+### IR-004 — The node starts after a never-opened app's package is removed
+
+- Triggering role, report path, and round: API/E2E `api-e2e-revision-record.md` API-REV-002 (Fail, AF-002); Code
+  Reviewer `code-review-report.md` CRR-005 (failure origin: design); Solution Designer SR-011 (`design-spec.md`);
+  Architecture Reviewer ARCH-REV-009 (Pass); implementation round 4.
+- Triggering finding IDs: AF-002
+- Classification: `Design Impact` (decided upstream in SR-011)
+- Prior authoritative result: IR-003, CRR-004 Pass; API-REV-002 Fail
+- Current authoritative result: SR-011 built; Large / High confirmed; routed to a targeted code re-review, then API/E2E.
+- Related solution revision IDs: SR-011
+- Related architecture-review revision IDs: ARCH-REV-009
+- Related code-review revision IDs: CRR-005
+- Related API/E2E revision IDs: API-REV-002
+- Related delivery revision IDs: N/A
+- Why this implementation revision is recorded: API/E2E found that the node fails to start after the package of a
+  never-opened app is removed.
+- Approved behavior or requirement IDs affected: BEH-012; REQ-013; preserved startup behavior.
+- Implementation delta: `6ab4874af1` (merge of API/E2E's `cd6eb53918`) → `aef781e599`; `6b0d1b9b69` commits the
+  designer's `docs/design-cases.md`.
+  - `application-platform-state-store.ts`: `listApplicationIdsWithPlatformState()` (A rows whose `db/platform.sqlite`
+    exists) and a private `hasPlatformState` shared with `getExistingStatePresence`; `listKnownApplicationIds` removed.
+  - Consumers: `application-platform-lifecycle.ts` (recovery and availability), `application-orchestration-recovery-service.ts`
+    (`resumeBindings`), `application-catalog-reconciliation-service.ts`, `application-execution-event-dispatch-service.ts`
+    (`resumePendingEvents`); `application-availability-service.ts` renames its option and method for "with platform
+    state". No "known" name is left (search: 0 hits in src, tests, docs).
+  - The binding and journal stores are unchanged: their cross-app scans were removed in round 1 and nothing calls one.
+  - Tests: store unit test; `tests/integration/application-platform/application-removed-never-opened-reconciliation.integration.test.ts`
+    (red on the old code: the never-opened app was quarantined).
+  - Docs: `docs/modules/application_storage.md` (what an A row means; which list recovery reads).
+- Changed files or areas: as above.
+- Local validation and result: IMP-36…IMP-37 in the handoff's Checks Run.
+- Next recipient or routing: `/code_reviewer` (rule from `get_handoff_rules`).
+- Remaining limitations or risks: none new.
 

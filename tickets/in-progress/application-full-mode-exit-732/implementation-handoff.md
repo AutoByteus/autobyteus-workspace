@@ -18,6 +18,9 @@ the worktree; the ticket folder is `tickets/in-progress/application-full-mode-ex
   `evidence/repro/`, `evidence/data-contract/`, `evidence/mockup/`
 - Design review report: `design-review-report.md`
 - Architecture review revision record: `architecture-review-revision-record.md` (ARCH-REV-001…007)
+- Round 4 (IR-004) trigger: API/E2E API-REV-002 (Fail, AF-002: the node does not start after the package of a
+  never-opened app is removed), confirmed as a Design Impact by code review CRR-005; the Solution Designer's SR-011
+  (`design-spec.md`); ARCH-REV-009 (Pass, no findings).
 - Round 3 (IR-003) trigger: API/E2E `api-e2e-revision-record.md` API-REV-001 (Fail, AF-001: Agent activity's request
   empty for every app run, ARC-03), confirmed as a Design Impact by code review CRR-003 (`code-review-report.md`); the
   Solution Designer's SR-010 (`design-spec.md`, record E `request`); ARCH-REV-008 (Pass, AR-015 Low).
@@ -49,15 +52,19 @@ records the first input an app sends a run (a launch's initial input included) a
 Studio does for the user's own runs; a later input keeps the first. A run from before this has no request and shows
 none (no empty line).
 
-- Implementation cycle: `Rework` (round 3)
+Round 4 (IR-004, SR-011): the node starts again after the user removes the package of an app that was never opened.
+Startup recovery, catalog reconciliation and event resume now read the apps that have platform state (a folder record
+whose `db/platform.sqlite` exists), as the released folder scan did, instead of every folder record.
+
+- Implementation cycle: `Rework` (round 4)
 - Implementation revision record: `implementation-revision-record.md`
-- Current implementation revision ID: `IR-003` (after `IR-001`, `IR-002`)
-- Related solution revision IDs: `SR-002` (requirements), `SR-003`…`SR-010` (design)
-- Related architecture-review revision IDs: `ARCH-REV-003`…`ARCH-REV-008`
-- Related code-review revision IDs: `CRR-001`, `CRR-002` (Pass), `CRR-003`
-- Related API/E2E revision IDs: `API-REV-001`
+- Current implementation revision ID: `IR-004` (after `IR-001`…`IR-003`)
+- Related solution revision IDs: `SR-002` (requirements), `SR-003`…`SR-011` (design)
+- Related architecture-review revision IDs: `ARCH-REV-003`…`ARCH-REV-009`
+- Related code-review revision IDs: `CRR-001`, `CRR-002` (Pass), `CRR-003`, `CRR-004` (Pass), `CRR-005`
+- Related API/E2E revision IDs: `API-REV-001`, `API-REV-002`
 - Related delivery revision IDs: `N/A`
-- Triggering finding IDs: `AF-001` (round 3; AR-015 from ARCH-REV-008); round 2: `CR-001`…`CR-004`
+- Triggering finding IDs: `AF-002` (round 4); round 3: `AF-001`, AR-015; round 2: `CR-001`…`CR-004`
 
 Commits on the branch (oldest first):
 
@@ -83,7 +90,11 @@ Commits on the branch (oldest first):
 | `18dd1415eb` | — | Merge of API/E2E's branch `codex/autobyteus-732-api-e2e` @ `455fb30172` (its ARC E2E, the fixture's `job` option, round-1 evidence) |
 | `5e296b8dbf` | IR-003 | SR-010: the scope records an app run's title; Agent activity without an empty request line; fixture `agent` option and `sendProbeInput`; built-server test `application-run-request.e2e.test.ts`; docs |
 | `ac146029c3` | — | `docs/design-cases.md` (the Solution Designer's SR-010 extension of Case 2) |
-| last commit | IR-003 | This handoff, IR-003, evidence |
+| `d4e9a525c8`, `15a4ea7df3` | IR-003 | This handoff, IR-003, evidence; CRR-004 pass recorded |
+| `6ab4874af1` | — | Merge of API/E2E's `codex/autobyteus-732-api-e2e-r2` @ `cd6eb53918` (round 2: the red E2E `application-removed-never-started-restart.e2e.test.ts`, evidence) |
+| `aef781e599` | IR-004 | SR-011: `listApplicationIdsWithPlatformState()`; its four consumers; `listKnownApplicationIds` removed; tests; `application_storage.md` |
+| `6b0d1b9b69` | — | `docs/design-cases.md` (the Solution Designer's SR-011 case in Case 3) |
+| last commit | IR-004 | This handoff, IR-004, evidence |
 
 ## Routing Classification (Mandatory)
 
@@ -115,7 +126,7 @@ Commits on the branch (oldest first):
 | BEH-008 | Event / tool call / page traffic after Stop refused until Enter | `application-engine/services/application-engine-launcher.ts` (`ensureReady` gate), `application-execution-event-dispatch-service.ts` (holds without counting an attempt), tool lane `closeAsStopped`, `api/rest/application-route-error.ts` (409 `APPLICATION_STOPPED`); Enter = `…/backend/ensure-ready` → `runControl.enter` | Done. Unit tests (IMP-02) |
 | BEH-009 | Simplified application page and Configure; live reads unchanged (DEC-015) | `ApplicationShell.vue`, `ApplicationLaunchSetupPanel.vue`, `setup/ApplicationExecutionResourceSlotEditor.vue` (Default/Custom folder), `ApplicationConfigurationSection.vue` (password-field secrets); removed `ApplicationImmersiveControlPanel.vue`, `utils/application/applicationSetupHeader.ts`, unused texts. IR-002 (CR-003, record L): `ApplicationLaunchConfigurationView.defaultWorkspaceRootPath` (contracts `execution-resources.ts`), set by `ApplicationLaunchConfigurationService` from `resolveWorkspaceRootPath` (`requireStorageLayout(id).workspaceDir`); the panel passes it to the slot editor (`defaultFolder` prop), which hands it to the agent and team editors; the provenance derivation is gone | Done. Specs; render B, G, K; IR-002: server unit "names the app's default folder in every view…", panel spec (custom folder saved, Default folder still the app's) |
 | BEH-011 | App runs hidden by default; Agent activity (IR-002, CR-004: record D `ended_as`, written once by `ApplicationRunBindingTerminalTransitionService` — `FAILED` if the binding was `FAILED` at its end, else `STOPPED` if the caller read working, else `DONE`; `ApplicationAgentActivityService` shows it for an ended binding); read-only run view; no delete | Server `run-history/services/application-run-visibility.ts`, `application-orchestration/services/application-run-owners.ts`, `config/show-application-runs-setting.ts`, `application-agent-activity-service.ts`, GraphQL `applicationAgentActivity`, `application` field on runs and workspace groups; web `ApplicationAgentActivityList.vue`, `ApplicationOwnedRunNotice.vue`, `composables/applications/useApplicationRunOwner.ts`, `stores/applicationRunOwnersStore.ts`, `ExistingRunConfigEditor.vue` (read-only), `AgentEventMonitor.vue` (notice replaces composer), `ApplicationsFeatureToggleCard.vue` (switch). IR-003 (SR-010, record E `request`): `application-platform/execution/application-execution-scope.ts` `postAgentInput` / `postTeamInput` call `agentRunService.recordRunTitle` / `teamRunService.recordRunTitle` with `message.content` after an `ACCEPTED` disposition (a failed write is logged); web `ApplicationAgentActivityList.vue` renders no request line when it is empty (AR-015) | Done. Integration `application-run-visibility.integration.test.ts`; render G, J; IR-003: scope unit test (accepted only, text, failed write), built-server `application-run-request.e2e.test.ts` (agent and team request, history summaries, later input keeps the first), web spec for an empty request |
-| BEH-012 | Short folder (record A); new runs in `workspace/`; one-time rename | `application-storage/stores/application-folder-store.ts`, `utils/application-storage-paths.ts`, `app-data-migrations/migrations/application-short-folders/*`, `create-application-orchestration-services.ts` (`resolveWorkspaceRootPath` → `workspace/`) | Done. Migration fixtures (IMP-01); render B (`…/applications/configuration-probe/workspace`) |
+| BEH-012 | Short folder (record A); new runs in `workspace/`; one-time rename | `application-storage/stores/application-folder-store.ts`, `utils/application-storage-paths.ts`, `app-data-migrations/migrations/application-short-folders/*`, `create-application-orchestration-services.ts` (`resolveWorkspaceRootPath` → `workspace/`). IR-004 (SR-011): an A row means "has a folder"; `ApplicationPlatformStateStore.listApplicationIdsWithPlatformState()` (A rows whose `db/platform.sqlite` exists, one `hasPlatformState` test shared with `getExistingStatePresence`) feeds lifecycle recovery (`application-platform-lifecycle.ts:103-121`), orchestration recovery (`resumeBindings`), catalog reconciliation and dispatch resume; `listKnownApplicationIds` removed; availability's `reconcileCatalogSnapshotWithPlatformState` / `applicationIdsWithPlatformState` | Done. Migration fixtures (IMP-01); render B (`…/applications/configuration-probe/workspace`); IR-004: store unit test (A row without a database is not listed), integration `application-removed-never-opened-reconciliation` (red on the old code), API/E2E's red E2E and the two startup files (IMP-37) |
 
 - Changes stayed within the requirements doc's Scope Guardrail: `Yes`. Lead Radar and Proofline are not edited; no
   release; DESIGN.md, TESTING.md and RELEASE.md are unchanged.
@@ -166,6 +177,8 @@ Commits on the branch (oldest first):
 - Migration residual (code review C-08): an app folder that holds only `runtime/` (an app the released startup prepared
   but nobody entered) has no `db/platform.sqlite`, so the migration cannot name its app; it is skipped with a warning
   and left in place, and the app gets a new short folder. Nothing is lost (the orphan holds only engine files).
+- IR-004: the design's File Mapping names the binding and journal stores for SR-011. Their cross-app folder scans were
+  already removed in round 1 and nothing calls a cross-app list there, so they are unchanged (ARCH-REV-009 check 3).
 - AR-015 (IR-003): an app run from before SR-010 has no title, and nothing writes one later. Its Agent activity row
   shows no request line. Its run-history row (switch on) keeps the label every untitled run already has ("Untitled
   task" / "Untitled team run", `workspaceHistoryRunLabels.ts`). The design's text says the history row "shows none (no
@@ -300,7 +313,11 @@ Commits on the branch (oldest first):
 | IMP-33 | `node ./scripts/typecheck.mjs` (server); `pnpm -C autobyteus-web typecheck` | `5e296b8dbf` | same | server source and tests (the new E2E and fixture types); web | all | Pass | `evidence/IR-003/web-typecheck.log` | server `924 in 291 files (baseline 924 in 291 files)`; web `85 in 35 files (baseline 85 in 35 files)`, `[typecheck] PASS` |
 | IMP-34 | `pnpm -C autobyteus-server-ts build`, then `env -i PATH HOME=<temp> TMPDIR pnpm -C autobyteus-server-ts exec vitest run tests/e2e/applications/application-run-request.e2e.test.ts --no-watch` | `ac146029c3` (code as `5e296b8dbf`) | same; built `dist/app.js`, scripted AGY CLI, test runtime root | the whole path: the app's `startAgent` / `startAgentTeam` with `initialInput` → host → scope → catalog → `applicationAgentActivity` and `listWorkspaceRunHistory`; a later `sendInput` | BEH-011; AF-001; REQ-011, AC-011 | Pass. Not run red here: the team half is AF-001's own failure (ARC-03 on `455fb30172`, `expected '' to contain 'HOLD_TURN'`); the single-agent fixture is new | `evidence/IR-003/server-build.log`, `evidence/IR-003/application-run-request-e2e.log` | `Tests  1 passed (1)`: request `Find three leads in Berlin` (AGENT) and `Draft a brief about the leads` (AGENT_TEAM), the same history summaries, unchanged after `Now add their websites` |
 | IMP-35 | Server `vitest run --maxWorkers=2 tests/unit/application-platform tests/unit/application-orchestration tests/unit/standalone-application-host tests/integration/application-orchestration tests/integration/application-backend`; devkit `node --test` of the four `application-config-*` files (the fixture's other users) | `ac146029c3` | same | scope, host, orchestration, the fixture builder's other users | BEH-011 | Pass; devkit 32 of 33: `application-config-terminal.test.mjs` "a bare Escape key before Enter" fails with a pty `OSError: [Errno 5]` in its driver, also with the fixture as at `18dd1415eb`: not from this change, recorded as FU-732-03 | — | `Test Files  54 passed (54)`, `Tests  302 passed (302)`; devkit `# pass 32`, `# fail 1` |
+| IMP-36 | Server `vitest run` the platform state store, availability, dispatch, lifecycle unit tests and `tests/integration/application-platform/application-removed-never-opened-reconciliation.integration.test.ts`; then `--maxWorkers=2 tests/unit/application-{orchestration,platform,storage} tests/unit/standalone-application-host tests/integration/application-{orchestration,platform,backend}`; `node ./scripts/typecheck.mjs`; search for `listKnownApplicationIds` / `KnownApplication` | `aef781e599` (run on its working tree before the commit) | macOS, Node 22 | the new list and its four consumers; live reconciliation after removing a never-opened app | BEH-012; AF-002; REQ-013 | Pass. Red first: the reconciliation test fails on the old code (`expected { …(4) } to be null`: the never-opened app was quarantined) | — | `29 passed (29)`; `Test Files  59 passed (59)`, `Tests  319 passed (319)`; typecheck `924 in 291 files (baseline 924 in 291 files)`; search 0 hits |
+| IMP-37 | `pnpm -C autobyteus-server-ts build`, then one at a time `env -i PATH HOME=<temp> TMPDIR pnpm -C autobyteus-server-ts exec vitest run <file> --no-watch` for `tests/e2e/applications/application-removed-never-started-restart.e2e.test.ts` (API/E2E's red test), `tests/e2e/app-data-migrations/remove-built-in-project-task-manager-startup.e2e.test.ts` (whole file, E-004 included), `tests/e2e/projects/projects-startup-migration.e2e.test.ts` (whole file, both standalone cases included) | `6b0d1b9b69` (code as `aef781e599`) | same; built `dist/app.js` and `dist/index.js`, test runtime roots | Studio and standalone-host startup after a never-opened app's removal; startup migrations on both entry points | BEH-012; AF-002; preserved startup | Pass (each started at load 9-14) | `evidence/IR-004/server-build.log`, `application-removed-never-started-restart-e2e.log`, `remove-built-in-ptm-startup-e2e.log`, `projects-startup-migration-e2e.log` | `1 passed (1)`; `4 passed (4)` (E-001…E-004); `6 passed (6)` |
 
+- Round 4 merge: `6ab4874af1` merges API/E2E's `cd6eb53918` (the red E2E and round-2 evidence; test code and documents
+  only). It meets this round only in the red E2E, which IMP-37 runs.
 - Round 3 merge: `18dd1415eb` merges API/E2E's branch (`455fb30172`: its ARC E2E file, the fixture's `job` option,
   round-1 evidence). Where it meets this round: the fixture builder (`build-package.mjs`), to which this round adds the
   `agent` option and two queries; the default package changes only by those two queries. Reran its users that are not
