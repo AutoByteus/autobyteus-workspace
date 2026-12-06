@@ -8,6 +8,7 @@ import {
   recognizeNodeKind,
   recommendedWay,
   thisComputerAddressesOf,
+  wifiAllowOffer,
 } from '../phoneConnectionWays';
 
 // Synthetic facts; none belongs to a real machine.
@@ -66,6 +67,7 @@ describe('phoneConnectionWays', () => {
       kind: 'embedded',
       targetBaseUrl: 'http://127.0.0.1:29695',
       targetNetwork: network({ ...host, configuredBaseUrl: 'https://autobyteus.example.com' }),
+      tailscaleHttpsPort: 443,
     });
     expect(composed.candidates).toEqual({
       company_address: ['https://autobyteus.example.com'],
@@ -82,7 +84,7 @@ describe('phoneConnectionWays', () => {
       targetBaseUrl: 'http://localhost:8001',
       targetNetwork: containerFacts({ configuredBaseUrl: 'https://docker.example.com' }),
       hostNetwork: host,
-      tailscaleServePort: 8443,
+      tailscaleHttpsPort: 8443,
     });
     expect(composed.candidates).toEqual({
       company_address: ['https://docker.example.com'],
@@ -98,31 +100,31 @@ describe('phoneConnectionWays', () => {
       tailscale: { address: '100.90.1.2', dnsName: null },
       localNetwork: { networkId: 'gw_fedcba9876543210', addresses: ['192.168.1.50'], allowed: false },
     });
-    const composed = composeConnectionWays({ kind: 'remote', targetBaseUrl: 'http://192.168.1.50:29695', targetNetwork: remote });
+    const composed = composeConnectionWays({ kind: 'remote', targetBaseUrl: 'http://192.168.1.50:29695', targetNetwork: remote, tailscaleHttpsPort: 443 });
     expect(composed.candidates.tailscale).toEqual(['http://100.90.1.2:29695']);
     expect(composed.candidates.local_network).toEqual(['http://192.168.1.50:29695']);
     expect(composed.localNetwork).toEqual({ networkId: 'gw_fedcba9876543210', allowed: false, keeper: 'target' });
 
-    const viaTailnet = composeConnectionWays({ kind: 'remote', targetBaseUrl: 'http://100.90.1.2:29695', targetNetwork: remote });
+    const viaTailnet = composeConnectionWays({ kind: 'remote', targetBaseUrl: 'http://100.90.1.2:29695', targetNetwork: remote, tailscaleHttpsPort: 443 });
     expect(viaTailnet.candidates.tailscale).toEqual(['http://100.90.1.2:29695']);
     expect(viaTailnet.candidates.local_network).toEqual(['http://192.168.1.50:29695']);
   });
 
   it('remote node in a container: ways only from the address the desktop uses, classified by its host', () => {
     const facts = containerFacts({ localNetwork: { networkId: 'this-computer', addresses: [], allowed: true } });
-    const viaLan = composeConnectionWays({ kind: 'remote', targetBaseUrl: 'http://192.168.1.60:8001', targetNetwork: facts });
+    const viaLan = composeConnectionWays({ kind: 'remote', targetBaseUrl: 'http://192.168.1.60:8001', targetNetwork: facts, tailscaleHttpsPort: 443 });
     expect(viaLan.candidates.local_network).toEqual(['http://192.168.1.60:8001']);
     expect(viaLan.localNetwork).toEqual({ networkId: 'this-computer', allowed: true, keeper: 'target' });
 
-    expect(composeConnectionWays({ kind: 'remote', targetBaseUrl: 'https://box.example-tailnet.ts.net', targetNetwork: facts }).candidates.tailscale)
+    expect(composeConnectionWays({ kind: 'remote', targetBaseUrl: 'https://box.example-tailnet.ts.net', targetNetwork: facts, tailscaleHttpsPort: 443 }).candidates.tailscale)
       .toEqual(['https://box.example-tailnet.ts.net']);
-    expect(composeConnectionWays({ kind: 'remote', targetBaseUrl: 'https://autobyteus.example.com', targetNetwork: facts }).candidates.company_address)
+    expect(composeConnectionWays({ kind: 'remote', targetBaseUrl: 'https://autobyteus.example.com', targetNetwork: facts, tailscaleHttpsPort: 443 }).candidates.company_address)
       .toEqual(['https://autobyteus.example.com']);
-    expect(composeConnectionWays({ kind: 'remote', targetBaseUrl: 'http://100.70.0.9:8001', targetNetwork: facts }).candidates.local_network)
+    expect(composeConnectionWays({ kind: 'remote', targetBaseUrl: 'http://100.70.0.9:8001', targetNetwork: facts, tailscaleHttpsPort: 443 }).candidates.local_network)
       .toEqual(['http://100.70.0.9:8001']);
-    expect(composeConnectionWays({ kind: 'remote', targetBaseUrl: 'http://office-mac.local:8001', targetNetwork: facts }).candidates.local_network)
+    expect(composeConnectionWays({ kind: 'remote', targetBaseUrl: 'http://office-mac.local:8001', targetNetwork: facts, tailscaleHttpsPort: 443 }).candidates.local_network)
       .toEqual(['http://office-mac.local:8001']);
-    const publicHttp = composeConnectionWays({ kind: 'remote', targetBaseUrl: 'http://203.0.113.9:8001', targetNetwork: facts }).candidates;
+    const publicHttp = composeConnectionWays({ kind: 'remote', targetBaseUrl: 'http://203.0.113.9:8001', targetNetwork: facts, tailscaleHttpsPort: 443 }).candidates;
     expect(Object.values(publicHttp).flat()).toEqual([]);
   });
 
@@ -143,9 +145,9 @@ describe('phoneConnectionWays', () => {
 
   it('blocked: no network when there is no candidate; a Docker node unreachable when this computer has ways', () => {
     const none = readinessFromChecks({ company_address: [], tailscale: [], vpn: [], local_network: [] }, new Set());
-    const empty = composeConnectionWays({ kind: 'embedded', targetBaseUrl: 'http://127.0.0.1:29695', targetNetwork: network() });
+    const empty = composeConnectionWays({ kind: 'embedded', targetBaseUrl: 'http://127.0.0.1:29695', targetNetwork: network(), tailscaleHttpsPort: 443 });
     expect(blockedReason('embedded', empty, none)).toBe('no_network');
-    const docker = composeConnectionWays({ kind: 'local_container', targetBaseUrl: 'http://localhost:8001', targetNetwork: containerFacts(), hostNetwork: host });
+    const docker = composeConnectionWays({ kind: 'local_container', targetBaseUrl: 'http://localhost:8001', targetNetwork: containerFacts(), hostNetwork: host, tailscaleHttpsPort: 8443 });
     expect(blockedReason('local_container', docker, readinessFromChecks(docker.candidates, new Set()))).toBe('docker_unpublished');
     expect(blockedReason('local_container', docker, readinessFromChecks(docker.candidates, new Set(['http://10.8.0.2:8001'])))).toBeNull();
   });
@@ -156,5 +158,50 @@ describe('phoneConnectionWays', () => {
     expect(httpAcknowledgedFor('company_address', false)).toBe(true);
     expect(httpAcknowledgedFor('local_network', false)).toBe(false);
     expect(httpAcknowledgedFor('local_network', true)).toBe(true);
+  });
+
+  describe('wifiAllowOffer (D-6, REQ-011, AC-016…AC-020)', () => {
+    const remote = network({
+      localNetwork: { networkId: 'gw_remote1', addresses: ['192.168.9.50'], allowed: false },
+    });
+    const composed = () => composeConnectionWays({
+      kind: 'remote',
+      targetBaseUrl: 'http://192.168.9.50:29695',
+      targetNetwork: remote,
+      tailscaleHttpsPort: 443,
+    });
+    const notReady = () => readinessFromChecks(composed().candidates, new Set());
+    const ready = () => readinessFromChecks(composed().candidates, new Set(['http://192.168.9.50:29695']));
+
+    it('AC-016: offers the candidate that actually answered the refusal', () => {
+      const offer = wifiAllowOffer({
+        composed: composed(),
+        readiness: notReady(),
+        networkRefusedAddresses: new Set(['http://192.168.9.50:29695']),
+      });
+      expect(offer).toEqual({ address: 'http://192.168.9.50:29695' });
+    });
+
+    it('AC-019: a timeout, an unreachable address or another node answering never offers it', () => {
+      expect(wifiAllowOffer({ composed: composed(), readiness: notReady(), networkRefusedAddresses: new Set() })).toBeNull();
+    });
+
+    it('AC-020: nothing is offered once local_network is already ready', () => {
+      expect(wifiAllowOffer({
+        composed: composed(),
+        readiness: ready(),
+        networkRefusedAddresses: new Set(['http://192.168.9.50:29695']),
+      })).toBeNull();
+    });
+
+    it('AC-020: nothing is offered once the network is already marked allowed', () => {
+      const allowed = network({ localNetwork: { networkId: 'gw_remote1', addresses: ['192.168.9.50'], allowed: true } });
+      const allowedComposed = composeConnectionWays({ kind: 'remote', targetBaseUrl: 'http://192.168.9.50:29695', targetNetwork: allowed, tailscaleHttpsPort: 443 });
+      expect(wifiAllowOffer({
+        composed: allowedComposed,
+        readiness: readinessFromChecks(allowedComposed.candidates, new Set()),
+        networkRefusedAddresses: new Set(['http://192.168.9.50:29695']),
+      })).toBeNull();
+    });
   });
 });
