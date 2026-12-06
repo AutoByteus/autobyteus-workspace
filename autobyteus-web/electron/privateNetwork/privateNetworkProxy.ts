@@ -3,7 +3,7 @@
  * is joined to its private network, the app windows' session and the main process's node-request session
  * (`nodeRequestFetch`, CR-T6-002) send exactly the private addresses of that network's machines to the node's network
  * relay (one PAC script, set by this one owner on both); every other address goes DIRECT, including other 100.64/10
- * addresses the computer's own Tailscale app reaches. Not joined, Private Network off or removed, or the node not
+ * addresses the computer's own Tailscale app reaches. Not joined, the network extension off or removed, or the node not
  * answering: the PAC is removed and everything goes DIRECT. The relay's credential is new at every start of the
  * network program; it is given only to the relay's own 407 challenge (proxy login), never to anything else.
  */

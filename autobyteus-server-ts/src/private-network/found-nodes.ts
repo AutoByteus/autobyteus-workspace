@@ -1,3 +1,4 @@
+import type { NetworkMachine } from "../remote-collaboration/channel/peer-connector.js";
 import { PrivateNetworkUnavailableError, privateNetworkAddressOf, type PrivateNetworkMachine, type PrivateNetworkRole, type PrivateNetworkState } from "./private-network-role.js";
 
 /** How long one machine may take to say who it is (`/rest/remote/info` through the relay); a slower one is left out. */
@@ -45,9 +46,9 @@ const mapLimited = async <T, R>(items: readonly T[], limit: number, work: (item:
  */
 export class FoundNodes {
   constructor(private readonly dependencies: Readonly<{
-    role: Pick<PrivateNetworkRole, "status" | "machines">;
+    role: Pick<PrivateNetworkRole, "status" | "machines" | "providerId">;
     /** Who answers at a private address through the relay (`PeerClient.fetchNodeInfo`); `null`: no visible node there. */
-    info: Readonly<{ fetchNodeInfo(address: string, machine: string, timeoutMs: number): Promise<Readonly<{ nodeId: string; name: string }> | null> }>;
+    info: Readonly<{ fetchNodeInfo(address: string, on: NetworkMachine, timeoutMs: number): Promise<Readonly<{ nodeId: string; name: string }> | null> }>;
     peers: Readonly<{ list(): Promise<readonly Readonly<{ nodeId: string }>[]> }>;
     ownNodeId(): Promise<string>;
     localNetwork?: Readonly<{ found(): Promise<readonly FoundOnLocalNetwork[]> }>;
@@ -82,9 +83,11 @@ export class FoundNodes {
       return Object.freeze({ state: "unreachable", message: error instanceof Error ? error.message : String(error), nodes: [] });
     }
     if (status.state !== "joined") return Object.freeze({ state: status.state, message: status.message, nodes: [] });
-    const machines = (await this.dependencies.role.machines()).filter((machine) => machine.online && machine.id !== status.machine?.id);
+    const [listed, provider] = await Promise.all([this.dependencies.role.machines(), this.dependencies.role.providerId()]);
+    const machines = provider ? listed.filter((machine) => machine.online && machine.id !== status.machine?.id) : [];
     const answers = await mapLimited(machines, FOUND_INFO_CONCURRENCY, async (machine) => ({
-      machine, answer: await this.dependencies.info.fetchNodeInfo(privateNetworkAddressOf(machine.ip), machine.id, FOUND_INFO_TIMEOUT_MS).catch(() => null),
+      machine, answer: await this.dependencies.info.fetchNodeInfo(privateNetworkAddressOf(machine.ip), { provider: provider!, machine: machine.id }, FOUND_INFO_TIMEOUT_MS)
+        .catch(() => null),
     }));
     const ownAccount = status.machine?.account ?? null;
     const nodes = answers.flatMap(({ machine, answer }) => (answer && wanted(answer.nodeId) ? [this.found(machine, answer, ownAccount)] : []));

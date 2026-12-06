@@ -108,10 +108,10 @@ export async function registerRemoteCollaborationRoutes(
 
   // autobyteus-661 contract §2: the pairing messages. `pair`, `pair-accepted` and `pair-rejected` are exempt (the asker
   // is not a peer yet; a grant or this node's outstanding request decides); `pair-confirm` and `unpaired` are signed.
-  // A connection over the private network carries its caller (machine, account), which the pair keeps in its record.
+  // A connection over the private network carries its caller (provider, machine, account), which the pair keeps in its record.
   const callerOf = (request: FastifyRequest) => {
     const caller = getPrivateNetworkCaller(request);
-    return caller ? { machine: caller.machine, account: caller.account } : null;
+    return caller ? { provider: caller.provider, machine: caller.machine, account: caller.account } : null;
   };
   const pairing = (path: string, handle: (request: FastifyRequest) => Promise<PairingResponse> | PairingResponse) =>
     app.post(path, async (request: FastifyRequest, reply) => {

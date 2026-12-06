@@ -11,7 +11,7 @@ import { getPrivateNetworkCaller } from "../security/node-access-gate.js";
  *   node that is not visible answers exactly as a server without the route, so it cannot be told apart from a machine
  *   without AutoByteus (contract §2).
  * - `GET /rest/private-network/relay` is the owner's (route table): the network relay's port and credential, which the
- *   desktop's proxy uses to reach private addresses through this node (design DS-7). Without Private Network: 409
+ *   desktop's proxy uses to reach private addresses through this node (design DS-7). Without a private network: 409
  *   `PRIVATE_NETWORK_NOT_SET_UP`; an extension that cannot answer: 502 with its reason.
  */
 export async function registerPrivateNetworkRoutes(

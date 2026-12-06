@@ -22,8 +22,9 @@ const cleanups: Array<() => Promise<void> | void> = [];
 afterEach(async () => { for (const cleanup of cleanups.splice(0).reverse()) await cleanup(); });
 
 const CALLER = { machine: "nKxQ7-stable", account: "ryan@example.com", ip: "100.88.80.80" };
+const PROVIDER = "private-network-tailscale";
 
-const startNode = async () => {
+const startNode = async (provider: { on: string | null } = { on: PROVIDER }) => {
   const dataDir = fs.mkdtempSync(path.join(os.platform() === "win32" ? os.tmpdir() : "/tmp", "pn-"));
   // The node's HTTP server: answers with the caller its gate would see.
   const server = http.createServer((request, response) => {
@@ -31,7 +32,7 @@ const startNode = async () => {
     response.end(JSON.stringify({ caller: privateNetworkCallerOf(request.socket), url: request.url }));
   });
   await new Promise<void>((resolve) => server.listen(0, "127.0.0.1", () => resolve()));
-  const listener = new PrivateNetworkListener({ dataDir, httpServer: () => server });
+  const listener = new PrivateNetworkListener({ dataDir, httpServer: () => server, providerId: async () => provider.on });
   await listener.start();
   cleanups.push(() => fs.rmSync(dataDir, { recursive: true, force: true }));
   cleanups.push(() => new Promise<void>((resolve) => server.close(() => resolve())));
@@ -65,7 +66,18 @@ describe("PrivateNetworkListener (Unix socket; named pipe on Windows)", () => {
     const { answer } = await exchange(() => net.createConnection(node.listener.socketPath()!),
       `AUTOBYTEUS-CALLER ${JSON.stringify(CALLER)}\n${request("/rest/remote/info?x=1")}`);
     expect(answer).toMatch(/^HTTP\/1\.1 200/);
-    expect(bodyOf(answer)).toEqual({ caller: CALLER, url: "/rest/remote/info?x=1" });
+    expect(bodyOf(answer)).toEqual({ caller: { provider: PROVIDER, ...CALLER }, url: "/rest/remote/info?x=1" });
+  });
+
+  it("autobyteus-737: the node stamps the provider that is on; a provider the program's line claims is ignored; with none on the connection is closed", async () => {
+    const provider: { on: string | null } = { on: PROVIDER };
+    const node = await startNode(provider);
+    const claiming = `AUTOBYTEUS-CALLER ${JSON.stringify({ ...CALLER, provider: "private-network-wireguard" })}\n${request()}`;
+    const { answer } = await exchange(() => net.createConnection(node.listener.socketPath()!), claiming);
+    expect(bodyOf(answer)).toEqual({ caller: { provider: PROVIDER, ...CALLER }, url: "/rest/health" });
+    provider.on = null;
+    const none = await exchange(() => net.createConnection(node.listener.socketPath()!), `AUTOBYTEUS-CALLER ${JSON.stringify(CALLER)}\n${request()}`);
+    expect(none.answer).toBe("");
   });
 
   it("REQ-003: the node's TCP port gives no caller, whatever the client writes (a forged preamble or header)", async () => {
@@ -98,7 +110,7 @@ describe("PrivateNetworkListener (Unix socket; named pipe on Windows)", () => {
       socket.on("data", (chunk) => { received += chunk.toString("utf8"); });
       socket.on("close", () => resolve(received));
     });
-    expect(bodyOf(answer)).toEqual({ caller: { ...CALLER, account: null }, url: "/split" });
+    expect(bodyOf(answer)).toEqual({ caller: { provider: PROVIDER, ...CALLER, account: null }, url: "/split" });
   });
 
   it("a data folder path too long for a Unix socket is reported, and the node starts without the socket", () => {

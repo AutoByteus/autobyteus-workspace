@@ -1,0 +1,83 @@
+######## app e94b60c383
+== -i autobyteus-network
+GLOSSARY.md:71:  `autobyteus-network`) so the node joins the owner's tailnet as a machine of
+RELEASE.md:873:independent `AutoByteus/autobyteus-network` repository, with its own workflows
+autobyteus-server-ts/docs/modules/extensions.md:183:AutoByteus Tailscale program (`AutoByteus/autobyteus-tailscale`, formerly `autobyteus-network`; pinned by each archive's
+autobyteus-server-ts/docs/modules/private_network.md:8:repository `AutoByteus/autobyteus-tailscale`, formerly `autobyteus-network`) joins for the node, and nodes on one local netwo
+autobyteus-server-ts/docs/modules/private_network.md:96:Sources: `AutoByteus/autobyteus-tailscale` (then named `autobyteus-network`) at `25f22aa` (2026-12-01), with its pinned `tai
+autobyteus-server-ts/tests/app-data-migrations/extension-private-network-tailscale-id/extension-private-network-tailscale-id-migration.test.ts:94:  await write(path.join(root, "dat
+autobyteus-server-ts/tests/app-data-migrations/extension-private-network-tailscale-id/extension-private-network-tailscale-id-migration.test.ts:96:  await write(path.join(root, "dat
+autobyteus-server-ts/tests/app-data-migrations/extension-private-network-tailscale-id/extension-private-network-tailscale-id-migration.test.ts:164:        ready: true, message: `0.
+== -i AutoByteus Network
+RELEASE.md:869:### AutoByteus Network program
+== -i AUTOBYTEUS_PRIVATE_NETWORK_PROGRAM_URL
+== Private Network (case-sensitive)
+autobyteus-server-ts/tests/app-data-migrations/extension-private-network-tailscale-id/extension-private-network-tailscale-id-migration.test.ts:30:  "name": "Private Network",
+autobyteus-server-ts/tests/app-data-migrations/extension-private-network-tailscale-id/extension-private-network-tailscale-id-migration.test.ts:92:  await write(path.join(root, "pac
+autobyteus-server-ts/tests/app-data-migrations/extension-private-network-tailscale-id/extension-private-network-tailscale-id-migration.test.ts:163:        id: NEW, name: "Private N
+autobyteus-web/components/settings/nodes/__tests__/PrivateNetworkCard.spec.ts:69:    expect(wrapper.text()).not.toContain('Private Network')
+== quoted 'private-network' (role, migration source, history only)
+GLOSSARY.md:59:  `private-network`) and the Nodes card that shows it. A network provider
+GLOSSARY.md:68:  `private-network-tailscale` (released up to 1.0.0 as `private-network`; a
+RELEASE.md:871:The program the Tailscale extension (id `private-network`) runs (a Tailscale
+RELEASE.md:885:  `private-network` the Tailscale extension is not offered, and the app's
+autobyteus-server-ts/docs/modules/extensions.md:180:`private-network`; the app-data migration `20261206_extension_private_network_tailscale_id` moves an installed one to
+autobyteus-server-ts/src/api/graphql/types/extensions.ts:24:  /** The role this extension fills on a node (`private-network`), from the installed package, else the catalog entry. *
+autobyteus-server-ts/src/app-data-migrations/migrations/extension-private-network-tailscale-id/extension-private-network-tailscale-id-migration.ts:51: * Guideline checklist): the T
+autobyteus-server-ts/src/app-data-migrations/migrations/extension-private-network-tailscale-id/extension-private-network-tailscale-id-migration.ts:58: * 3. move the `state.json` en
+autobyteus-server-ts/src/app-data-migrations/migrations/extension-private-network-tailscale-id/extension-private-network-tailscale-id-migration.ts:60: * Dispositions: no `private-n
+autobyteus-server-ts/src/private-network/private-network-listener.ts:55:  const socketPath = path.posix.join(platform === process.platform ? path.resolve(dataDir) : dataDir, "priva
+autobyteus-server-ts/src/private-network/private-network-role.ts:54: * The `private-network` role of this node (autobyteus-661, design `PrivateNetworkRole`): the extension that is 
+autobyteus-server-ts/src/remote-collaboration/pairing/peer-pairing.ts:37: * This node's private network as pairing reads it (the `private-network` role, read at use): where other m
+autobyteus-server-ts/tests/app-data-migrations/extension-private-network-tailscale-id/extension-private-network-tailscale-id-migration.test.ts:17: * from `private-network` to `priv
+autobyteus-server-ts/tests/app-data-migrations/extension-private-network-tailscale-id/extension-private-network-tailscale-id-migration.test.ts:29:  "id": "private-network",
+autobyteus-server-ts/tests/app-data-migrations/extension-private-network-tailscale-id/extension-private-network-tailscale-id-migration.test.ts:72:const RELEASED_STATES = { "private
+autobyteus-server-ts/tests/app-data-migrations/extension-private-network-tailscale-id/extension-private-network-tailscale-id-migration.test.ts:73:const OLD = "private-network";
+autobyteus-server-ts/tests/app-data-migrations/extension-private-network-tailscale-id/extension-private-network-tailscale-id-migration.test.ts:144:    expect(await fs.readFile(path
+autobyteus-server-ts/tests/app-data-migrations/extension-private-network-tailscale-id/extension-private-network-tailscale-id-migration.test.ts:243:    await write(path.join(folder(
+autobyteus-server-ts/tests/app-data-migrations/extension-private-network-tailscale-id/extension-private-network-tailscale-id-migration.test.ts:265:    await write(path.join(folder(
+autobyteus-server-ts/tests/e2e/helpers/private-network-test-network.ts:107:  get callerSocket() { return path.join(this.dataDir, "private-network", "caller.sock"); }
+autobyteus-server-ts/tests/unit/private-network/private-network-listener.test.ts:62:      expect(node.listener.socketPath()).toBe(path.join(path.resolve(node.dataDir), "private-net
+######## /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-737-extensions 390eb8d changed:0
+== -i autobyteus-network
+README.md:37:replaces the program `autobyteus-network` 0.1.0 with `autobyteus-tailscale` 0.2.0 and keeps `state/`.
+private-network-tailscale/server/index.mjs:4:// It installs the AutoByteus Tailscale program (`AutoByteus/autobyteus-tailscale`, formerly `autobyteus-network`; Tailscale's tsnet: t
+private-network-tailscale/server/index.mjs:10://   program/          the program binary (`autobyteus-tailscale`, `.exe` on Windows; 1.0.0 installed `autobyteus-network`)
+tests/private-network-tailscale.test.mjs:341:test('autobyteus-737 AC-016: the update from 1.0.0 downloads the renamed program 0.2.0, replaces autobyteus-network and keeps state/', 
+tests/private-network-tailscale.test.mjs:342:  // The data folder 1.0.0 left: program 0.1.0 as autobyteus-network, its record, and the tailnet membership.
+tests/private-network-tailscale.test.mjs:346:  await fs.writeFile(path.join(dir, 'program', 'autobyteus-network'), 'the 0.1.0 program')
+tests/private-network-tailscale.test.mjs:347:  await fs.writeFile(path.join(dir, 'installation.json'), JSON.stringify({ programVersion: '0.1.0', binary: 'autobyteus-network' }))
+== -i AutoByteus Network
+== -i AUTOBYTEUS_PRIVATE_NETWORK_PROGRAM_URL
+== -i Private Network
+private-network-tailscale/server/index.mjs:384:      ctx.log('leave: this machine left the private network')
+tests/private-network-tailscale.test.mjs:189:  assert.ok(logs.includes('join: auth key used (the key itself is never logged)') && logs.includes('leave: this machine left the privat
+== file names with network
+private-network-tailscale/extension.json
+private-network-tailscale/server/index.mjs
+private-network-tailscale/ui/index.html
+tests/private-network-tailscale.test.mjs
+######## /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-737-network c0ab487 changed:0
+== -i autobyteus-network
+README.md:21:Formerly `AutoByteus/autobyteus-network` (renamed in autobyteus-737, from version 0.2.0). GitHub redirects the old
+== -i AutoByteus Network
+== -i AUTOBYTEUS_PRIVATE_NETWORK_PROGRAM_URL
+== -i Private Network
+README.md:4:[AutoByteus](https://github.com/AutoByteus). It keeps one AutoByteus node's membership of a private network
+cmd/autobyteus-tailscale/main.go:2:// private network (Tailscale, userspace: the computer's own Tailscale app is never touched), hands each connection
+cmd/autobyteus-tailscale/main.go:37:	hostname := flag.String("hostname", "", "this machine's name on the private network")
+internal/handover/handover.go:1:// Package handover gives each connection that arrives on the private network to the AutoByteus node, over the node's
+internal/membership/network.go:1:// Package membership is this machine's membership of the private network: a userspace Tailscale node (tsnet) with
+internal/membership/network.go:319:var alreadyJoined = control.Fail("ALREADY_JOINED", "This machine is already on the private network.")
+internal/membership/state.go:59:		return Joined, "Connected to your private network."
+internal/membership/state.go:64:			return NotJoined, "Not on a private network. Sign in to join."
+internal/membership/state.go:69:		return SignedOut, "This machine was signed out of the private network (it may have been removed). Sign in again."
+internal/membership/state.go:72:			return Unreachable, "The private network cannot be reached from this computer now. It keeps trying."
+internal/membership/state.go:75:			return Joined, "Connecting to your private network…"
+internal/program/program_test.go:378:	// The relay takes only its credential, and goes only to the private network.
+internal/relay/relay.go:42:// IsPrivateNetworkAddress says whether addr is an address of the private network.
+internal/relay/relay.go:48:// Dialer opens a connection on the private network.
+internal/relay/relay.go:163:		return "", fmt.Errorf("%s is not an address of the private network", host)
+internal/relay/relay_test.go:123:		t.Fatalf("nothing outside the private network is ever dialed: %v", p.dialed)
+== file names with network
+internal/membership/network.go

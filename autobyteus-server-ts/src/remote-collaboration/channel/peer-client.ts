@@ -57,7 +57,7 @@ import { availableCollaboratorEntry, type AvailableCollaboratorEntry } from "../
 import type { PeerIdentityProbe } from "../settings/peer-directory.js";
 import { transportFailureReason, type TransportFailureReason } from "./transport-failure-reason.js";
 import type { PeerUnreachableReason, PrivateNetworkReachability } from "./private-network-reachability.js";
-import { fetchOptionsOf, type PeerConnector } from "./peer-connector.js";
+import { fetchOptionsOf, routeOf, type NetworkMachine, type PeerConnector } from "./peer-connector.js";
 import type { PeerRequestSigner } from "./peer-request-signer.js";
 
 /** QR-102: a call to a peer answers or is refused within this bound, under the runtimes' tool-call timeouts (A-11). */
@@ -358,17 +358,17 @@ export class PeerClient implements RemoteRunChannel, PeerIdentityProbe {
    * `PeerIdentityProbe`: the node ID behind a URL, read from its public status route (DS-004). Only a
    * transport failure or a timeout is `PEER_UNREACHABLE`, with its classified `reason` (one-nodes-tab REQ-707); a
    * server that answered with anything but its identity (another status, a page that is not JSON, JSON without
-   * `nodeId`) is not an AutoByteus node (CR-002). With `machine`, the address is on the private network and is asked
-   * through this node's network relay (`PeerConnector`), never directly.
+   * `nodeId`) is not an AutoByteus node (CR-002). With `on` (a machine on a provider's network), the address is on the
+   * private network and is asked through this node's network relay (`PeerConnector`), never directly.
    */
-  async fetchNodeId(address: string, timeoutMs?: number, machine: string | null = null): Promise<string> {
+  async fetchNodeId(address: string, timeoutMs?: number, on: NetworkMachine | null = null): Promise<string> {
     const unreachable = (error: unknown) => {
       const reason = transportFailureReason(error);
       return new RemoteCollaborationSettingsError("PEER_UNREACHABLE", `${address} could not be reached: ${PROBE_FAILURE_TEXT[reason]}.`,
         { reason, address: address });
     };
     const notAutobyteus = () => new RemoteCollaborationSettingsError("PEER_NOT_AUTOBYTEUS", `${address} is not an AutoByteus node.`);
-    const target = await this.dependencies.connector.target({ address, machine }, "/rest/remote-access/status");
+    const target = await this.dependencies.connector.target(routeOf(address, on), "/rest/remote-access/status");
     if (target.kind === "unavailable") throw new RemoteCollaborationSettingsError("PEER_UNREACHABLE", `${address} could not be reached: ${target.detail}.`, { address });
     const response = await this.fetchJson(target.url.toString(), { ...fetchOptionsOf(target), method: "GET" }, timeoutMs)
       .catch((error: unknown) => { throw unreachable(error); });
@@ -403,8 +403,8 @@ export class PeerClient implements RemoteRunChannel, PeerIdentityProbe {
    * visible on the private network answers `{nodeId, name}`; anything else (not visible, not AutoByteus, nothing there,
    * no answer within the bound) is `null`.
    */
-  async fetchNodeInfo(address: string, machine: string, timeoutMs: number): Promise<Readonly<{ nodeId: string; name: string }> | null> {
-    const target = await this.dependencies.connector.target({ address, machine }, "/rest/remote/info");
+  async fetchNodeInfo(address: string, on: NetworkMachine, timeoutMs: number): Promise<Readonly<{ nodeId: string; name: string }> | null> {
+    const target = await this.dependencies.connector.target(routeOf(address, on), "/rest/remote/info");
     if (target.kind === "unavailable") return null;
     try {
       const response = await this.fetchJson(target.url.toString(), {

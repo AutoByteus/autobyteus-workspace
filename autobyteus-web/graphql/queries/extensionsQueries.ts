@@ -7,6 +7,7 @@ export const ExtensionItemFields = gql`
     description
     translations
     platforms
+    provides
     state
     catalogVersion
     notAvailableReason

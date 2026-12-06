@@ -11,7 +11,7 @@ const SELF_KEY = testNodeKey();
 /** autobyteus-278: the delegating node's outbound calls about runs its delegation started (§ Interface Boundary Mapping). */
 
 const SELF = "srv_self_node_000000000000000000000000";
-const PEER: PeerNode = { nodeId: "srv_peer_node_000000000000000000000000", name: "docker", address: "http://peer:29700", addedAt: "2026-10-20T09:00:00.000Z", paired: true, machine: null, account: null, relation: "own" as const, sandbox: false };
+const PEER: PeerNode = { nodeId: "srv_peer_node_000000000000000000000000", name: "docker", address: "http://peer:29700", addedAt: "2026-10-20T09:00:00.000Z", paired: true, machine: null, account: null, provider: null, relation: "own" as const, sandbox: false };
 /** The peer's verifier, started before any request here is signed (a request dated before its start is refused). */
 const PEER_VERIFIER = new NodeKeyPeerVerifier({ ownNodeId: async () => PEER.nodeId, peerKey: async (nodeId) => nodeId === SELF ? plainAddressPeerKey(SELF_KEY) : null });
 const answer = (body: unknown) => ({ ok: true, status: 200, json: async () => body });

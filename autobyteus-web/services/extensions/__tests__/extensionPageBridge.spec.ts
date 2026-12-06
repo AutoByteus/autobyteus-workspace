@@ -86,7 +86,7 @@ describe('connectExtensionPage', () => {
   it('autobyteus-661 openUrl: at most one link per extension every 3 seconds', async () => {
     const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined)
     clock = 100_000
-    const first = setup(undefined, 'private-network')
+    const first = setup(undefined, 'private-network-tailscale')
     first.send({ openUrl: 'https://login.tailscale.com/a/one' })
     clock += 2_999
     first.send({ openUrl: 'https://login.tailscale.com/a/two' })

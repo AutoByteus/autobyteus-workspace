@@ -8,7 +8,7 @@
     "projects": "Projects and Project Tasks: the desktop pages /projects only; the phone shows a run's Tasks with GetTaskWorkerTasks.",
     "memory": "Memory explorer, search, views, sync and work journals: the desktop page /memory only.",
     "tokenUsage": "Token usage meters, statistics and analytics: desktop only.",
-    "peers": "Peer nodes, pairing and the private network (Manage Nodes, Found nodes, pair requests, Private Network's notice): desktop Settings only; the demo node has no peers and no private network.",
+    "peers": "Peer nodes, pairing and the private network (Manage Nodes, Found nodes, pair requests, the private network's notice): desktop Settings only; the demo node has no peers and no private network.",
     "runAdmin": "Archiving or deleting stored runs and removing a workspace: the phone's run list and run menu have neither.",
     "fileEditing": "Writing, creating, moving, renaming or deleting files: the phone's Files and Artifacts are read-only (DC-011).",
     "teamOrgLaunch": "Starting a Team or Org run: the phone's New run starts an agent run only (DEC-007).",

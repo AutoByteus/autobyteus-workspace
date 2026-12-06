@@ -7,6 +7,7 @@ export const PeerNodeFields = gql`
     address
     machine
     account
+    provider
     relation
     sandbox
     addedAt

@@ -1,0 +1,70 @@
+# delivery rerun g3-two-server (merged commit e94b60c383); first 12 lines, then every line with a result marker, then the last 40 lines
+
+ RUN  v4.1.12 /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-737-extension-names/autobyteus-server-ts
+
+Prisma schema loaded from prisma/schema.prisma
+Datasource "db": SQLite database "test.db" at "file:/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-737-extension-names/autobyteus-server-ts/tests/.tmp/server-data/db/test.db"
+
+Applying migration `20260203074245_init`
+Applying migration `20260208094000_add_external_channel_tables`
+Applying migration `20260209174500_add_channel_message_receipt_turn_id`
+Applying migration `20260209213000_remove_agent_conversation_tables`
+Applying migration `20260210101500_add_agent_avatar`
+Applying migration `20260210192000_add_agent_team_avatar`
+...
+     ✓ PN-01 contract §1 provides / ctx.privateNetwork: the provider gets this node's caller socket and port; a second provider installs Off and is refused On (EXTENSION_ROLE_TAKEN)  352ms
+     ✓ PN-02 NAS-54: the relay route gives the owner {port, credential} with no-store; a phone 403, an unknown credential 401; 502 while the extension cannot answer; 409 without a provider 107ms
+     ✓ PN-03 AC-003, REQ-005, contract §2/§4: Found lists a node only while it is Visible (mine, or someone else's by its account); info answers only on the network the node is visible on, otherwise Fastify's exact 404  4688ms
+     ✓ PN-04 contract §3 case 1, DS-3, DS-6: one click over the private network; both records keep the other's machine and private address; signed requests both ways only through each node's relay 150ms
+     ✓ PN-05 NAS-47: A's own key presented from another machine is refused; the same request from machine-a is taken 19ms
+     ✓ PN-06 DS-6: a machine record is unavailable with the reason while this node has no relay, and is never reached directly 37ms
+     ✓ PN-07 contract §3 case 2 over the private network: Unpair tells the other node through the relay; Pair → B's owner sees the machine and its account → Accept stores both with their machines 145ms
+     × PN-08 DS-6 every sender: a delegation from A to B, messages both ways and A's run view of B's run, all through the relays (scripted AGY) 408ms
+     ✓ PN-09 NAS-47 by provider (autobyteus-737 AC-014, REQ-013): both records keep the provider they were paired over; A's own key from machine-a, arriving through another provider, is refused as not that peer, and taken again through its own  442ms
+     ✓ PN-10 autobyteus-737 AC-017, REQ-016: while another provider is on, a peer paired over this one is unavailable and the agent's answer names it ("Network Stand-in is not on"); with its provider on again it is reached  1597ms
+ FAIL  tests/e2e/private-network/private-network-two-server.e2e.test.ts > The private network between two real servers (stand-in program; autobyteus-661 T-4) > PN-08 DS-6 every sender: a delegation from A to B, messages both ways and A's run view of B's run, all through the relays (scripted AGY)
+Error: a: [{"message":"Cannot query field \"getRunProjection\" on type \"Query\". Did you mean \"githubConnection\"?","locations":[{"line":1,"column":21}]}]
+ Test Files  1 failed (1)
+      Tests  1 failed | 9 passed (10)
+   Duration  13.95s (transform 260ms, setup 149ms, import 618ms, tests 12.63s, environment 0ms)
+...
+  └─ 20260924120000_remove_external_channel_tables/
+    └─ migration.sql
+  └─ 20261009120000_token_meter_context_readings/
+    └─ migration.sql
+
+ ❯ tests/e2e/private-network/private-network-two-server.e2e.test.ts (10 tests | 1 failed) 12630ms
+     ✓ PN-01 contract §1 provides / ctx.privateNetwork: the provider gets this node's caller socket and port; a second provider installs Off and is refused On (EXTENSION_ROLE_TAKEN)  352ms
+     ✓ PN-02 NAS-54: the relay route gives the owner {port, credential} with no-store; a phone 403, an unknown credential 401; 502 while the extension cannot answer; 409 without a provider 107ms
+     ✓ PN-03 AC-003, REQ-005, contract §2/§4: Found lists a node only while it is Visible (mine, or someone else's by its account); info answers only on the network the node is visible on, otherwise Fastify's exact 404  4688ms
+     ✓ PN-04 contract §3 case 1, DS-3, DS-6: one click over the private network; both records keep the other's machine and private address; signed requests both ways only through each node's relay 150ms
+     ✓ PN-05 NAS-47: A's own key presented from another machine is refused; the same request from machine-a is taken 19ms
+     ✓ PN-06 DS-6: a machine record is unavailable with the reason while this node has no relay, and is never reached directly 37ms
+     ✓ PN-07 contract §3 case 2 over the private network: Unpair tells the other node through the relay; Pair → B's owner sees the machine and its account → Accept stores both with their machines 145ms
+     × PN-08 DS-6 every sender: a delegation from A to B, messages both ways and A's run view of B's run, all through the relays (scripted AGY) 408ms
+     ✓ PN-09 NAS-47 by provider (autobyteus-737 AC-014, REQ-013): both records keep the provider they were paired over; A's own key from machine-a, arriving through another provider, is refused as not that peer, and taken again through its own  442ms
+     ✓ PN-10 autobyteus-737 AC-017, REQ-016: while another provider is on, a peer paired over this one is unavailable and the agent's answer names it ("Network Stand-in is not on"); with its provider on again it is reached  1597ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/e2e/private-network/private-network-two-server.e2e.test.ts > The private network between two real servers (stand-in program; autobyteus-661 T-4) > PN-08 DS-6 every sender: a delegation from A to B, messages both ways and A's run view of B's run, all through the relays (scripted AGY)
+Error: a: [{"message":"Cannot query field \"getRunProjection\" on type \"Query\". Did you mean \"githubConnection\"?","locations":[{"line":1,"column":21}]}]
+ ❯ Node.gql tests/e2e/helpers/private-network-test-network.ts:140:36
+    138|   async gql(query: string, variables?: Json): Promise<Json> {
+    139|     const body = await this.gqlRaw(query, variables);
+    140|     if (body.errors?.length) throw new Error(`${this.name}: ${JSON.str…
+       |                                    ^
+    141|     return body.data!;
+    142|   }
+ ❯ conversation tests/e2e/private-network/private-network-two-server.e2e.test.ts:280:64
+ ❯ called tests/e2e/private-network/private-network-two-server.e2e.test.ts:288:37
+ ❯ tests/e2e/private-network/private-network-two-server.e2e.test.ts:294:23
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 9 passed (10)
+   Start at  19:20:33
+   Duration  13.95s (transform 260ms, setup 149ms, import 618ms, tests 12.63s, environment 0ms)
+

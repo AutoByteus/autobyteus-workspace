@@ -19,7 +19,7 @@ const KEY_STOLEN = testNodeKey();
 
 const verifierOn = (nodeId: string, input: { now?: () => number; peers?: Record<string, PeerVerificationKey> } = {}) => new NodeKeyPeerVerifier({
   ownNodeId: async () => nodeId,
-  peerKey: async (peer) => (input.peers ?? { [A]: { publicKey: KEY_A.publicKeyText, machine: null } })[peer] ?? null,
+  peerKey: async (peer) => (input.peers ?? { [A]: { publicKey: KEY_A.publicKeyText, provider: null, machine: null } })[peer] ?? null,
   now: input.now ?? (() => T),
 });
 const signedRequest = async (overrides: { from?: string; to?: string; key?: TestNodeKey; body?: string; path?: string; at?: number } = {}) => {
@@ -72,14 +72,14 @@ describe("node-key peer request signature", () => {
   });
 
   it("NAS-36 a request captured from A to B is refused by A (the receiver it names is B)", async () => {
-    await expect(verifierOn(A, { peers: { [A]: { publicKey: KEY_A.publicKeyText, machine: null } } }).verify(await signedRequest({ from: A, to: B })))
+    await expect(verifierOn(A, { peers: { [A]: { publicKey: KEY_A.publicKeyText, provider: null, machine: null } } }).verify(await signedRequest({ from: A, to: B })))
       .resolves.toMatchObject({ ok: false });
   });
 
   it("a node whose identity waits for its data migration answers 503 NODE_IDENTITY_NOT_MIGRATED (autobyteus-290 N-910)", async () => {
     const verifier = new NodeKeyPeerVerifier({
       ownNodeId: async () => { throw new NodeIdentityNotMigratedError(); },
-      peerKey: async () => ({ publicKey: KEY_A.publicKeyText, machine: null }),
+      peerKey: async () => ({ publicKey: KEY_A.publicKeyText, provider: null, machine: null }),
       now: () => T,
     });
     await expect(verifier.verify(await signedRequest())).resolves.toMatchObject({ ok: false, refusal: { statusCode: 503, code: "NODE_IDENTITY_NOT_MIGRATED" } });
@@ -98,20 +98,24 @@ describe("node-key peer request signature", () => {
   });
 
   it("NAS-23 a peer paired before node keys (no key) or not paired at all is refused", async () => {
-    await expect(verifierOn(B, { peers: { [A]: { publicKey: null, machine: null } } }).verify(await signedRequest()))
+    await expect(verifierOn(B, { peers: { [A]: { publicKey: null, provider: null, machine: null } } }).verify(await signedRequest()))
       .resolves.toMatchObject({ ok: false, refusal: { statusCode: 401 } });
     await expect(verifierOn(B, { peers: {} }).verify(await signedRequest())).resolves.toMatchObject({ ok: false, refusal: { statusCode: 401 } });
   });
 
-  it("NAS-47 over the private network the caller must be the record's machine: a stolen key on another machine is refused", async () => {
-    const onMachine = verifierOn(B, { peers: { [A]: { publicKey: KEY_A.publicKeyText, machine: "machine-a" } } });
-    await expect(onMachine.verify({ ...await signedRequest(), privateNetworkCaller: { machine: "machine-a", account: "ryan@example.com" } }))
+  it("NAS-47 over the private network the caller must be the record's machine on the record's provider: a stolen key on another machine, or the same machine ID on another provider's network, is refused", async () => {
+    const TS = "private-network-tailscale";
+    const onMachine = verifierOn(B, { peers: { [A]: { publicKey: KEY_A.publicKeyText, provider: TS, machine: "machine-a" } } });
+    await expect(onMachine.verify({ ...await signedRequest(), privateNetworkCaller: { provider: TS, machine: "machine-a", account: "ryan@example.com" } }))
       .resolves.toEqual({ ok: true, identity: { kind: "peer", nodeId: A } });
-    await expect(onMachine.verify({ ...await signedRequest(), privateNetworkCaller: { machine: "machine-x", account: "ryan@example.com" } }))
+    await expect(onMachine.verify({ ...await signedRequest(), privateNetworkCaller: { provider: TS, machine: "machine-x", account: "ryan@example.com" } }))
+      .resolves.toMatchObject({ ok: false, refusal: { statusCode: 401 } });
+    // autobyteus-737: a machine ID names a machine only on its own provider's network.
+    await expect(onMachine.verify({ ...await signedRequest(), privateNetworkCaller: { provider: "private-network-wireguard", machine: "machine-a", account: "ryan@example.com" } }))
       .resolves.toMatchObject({ ok: false, refusal: { statusCode: 401 } });
     // A peer paired on the private network is not taken from a plain address, nor one paired by address from the network.
     await expect(onMachine.verify(await signedRequest())).resolves.toMatchObject({ ok: false });
-    await expect(verifierOn(B).verify({ ...await signedRequest(), privateNetworkCaller: { machine: "machine-a", account: null } }))
+    await expect(verifierOn(B).verify({ ...await signedRequest(), privateNetworkCaller: { provider: TS, machine: "machine-a", account: null } }))
       .resolves.toMatchObject({ ok: false });
   });
 

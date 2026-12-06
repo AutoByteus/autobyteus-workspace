@@ -1,0 +1,9 @@
+fixture: /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-737-scratch/poc-run/data/extensions/private-network (released 1.0.0 package), state.json, peers.json with 3 row shapes
+migration extension id: moved
+migration again (idempotent): nothing to move
+migration peers provider: 1 row(s) changed; again: 0
+released reader: id=private-network-tailscale name="Private Network" version=1.0.0 provides=private-network (folder private-network-tailscale: matches)
+released state store: packagedIds=["private-network-tailscale"] states={"voice-input":{"enabled":false},"private-network-tailscale":{"enabled":true}}
+membership kept: synthetic-membership
+released 1.0.0 server part from private-network-tailscale/: status ready=false message="Private Network is installed but turned off on this node." actions=status,machines,relay,signIn,useAuthKey,leave
+peers after: old-peer:-/- lan-peer:-/- ts-peer:nXyZ123CNTRL/private-network-tailscale

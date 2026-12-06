@@ -32,6 +32,7 @@ const toPeerNode = (stored: StoredPeer): PeerNode => Object.freeze({
   address: stored.address,
   machine: stored.machine,
   account: stored.account,
+  provider: stored.provider,
   relation: stored.relation,
   sandbox: stored.sandbox,
   addedAt: stored.addedAt,
@@ -50,7 +51,7 @@ const uniqueName = (wanted: string, taken: readonly string[]): string => {
   }
 };
 
-/** A peer as pairing saves it (contract §1): its key, where this node reaches it, its machine, whose node it is. */
+/** A peer as pairing saves it (contract §1): its key, where this node reaches it, its machine and its network provider, whose node it is. */
 export type PairedPeerInput = Readonly<{
   nodeId: string;
   name: string;
@@ -58,6 +59,8 @@ export type PairedPeerInput = Readonly<{
   address: string;
   machine: string | null;
   account: string | null;
+  /** The provider extension whose network `machine` belongs to; `null` with `machine` when paired by plain address. */
+  provider: string | null;
   relation: PeerRelation;
   sandbox?: boolean;
 }>;
@@ -89,7 +92,7 @@ export class PeerDirectory implements ClientRevocationSource {
   /** What the verifier checks a request of `nodeId` with; `null` for a node that is not a peer here. */
   async peerKey(nodeId: string): Promise<PeerVerificationKey | null> {
     const peer = (await this.storedPeers()).find((entry) => entry.nodeId === nodeId);
-    return peer ? Object.freeze({ publicKey: peer.publicKey, machine: peer.machine }) : null;
+    return peer ? Object.freeze({ publicKey: peer.publicKey, provider: peer.provider, machine: peer.machine }) : null;
   }
 
   async findByName(name: string): Promise<PeerNode | null> {
@@ -104,12 +107,13 @@ export class PeerDirectory implements ClientRevocationSource {
   /**
    * Saves a pair `PeerPairing` just made (contract §3): a new row named `name` (made valid and unique), or, for a node
    * already listed (Pair again: a pair made before node keys, or the same key on a new machine), its row with the new
-   * key, address, machine and relation, its name kept. `addedAt` is the moment of this pair. A row that holds another
+   * key, address, machine, provider and relation, its name kept. `addedAt` is the moment of this pair. A row that holds another
    * key is never replaced (contract §1 key rule, CR-001): `PEER_KEY_CONFLICT`, Unpair it first.
    */
   savePairedPeer(input: PairedPeerInput): Promise<PeerNode> {
     return this.serialized(async () => {
       const peers = await this.storedPeers();
+      if ((input.machine === null) !== (input.provider === null)) throw new Error("A machine is saved with its network provider, and only with one.");
       const existing = peers.find((peer) => peer.nodeId === input.nodeId);
       if (existing?.publicKey && existing.publicKey !== input.publicKey) {
         throw new RemoteCollaborationSettingsError("PEER_KEY_CONFLICT", `This node is already paired with '${existing.name}' under another key: Unpair it first.`);
@@ -121,6 +125,7 @@ export class PeerDirectory implements ClientRevocationSource {
         address: input.address,
         machine: input.machine,
         account: input.account,
+        provider: input.provider,
         relation: input.relation,
         sandbox: input.sandbox ?? existing?.sandbox ?? false,
         addedAt: (this.dependencies.now?.() ?? new Date()).toISOString(),

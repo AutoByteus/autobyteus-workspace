@@ -1,0 +1,5 @@
+
+> autobyteus@1.5.15-beta.10 guard:web-boundary /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-737-extension-names/autobyteus-web
+> node ./scripts/guard-web-boundary.mjs
+
+[guard:web-boundary] Passed.

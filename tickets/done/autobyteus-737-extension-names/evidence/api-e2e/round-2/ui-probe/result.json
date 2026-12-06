@@ -1,0 +1,100 @@
+{
+  "startedAt": "2026-12-06T18:06:42.811Z",
+  "result": "Fail",
+  "cases": {
+    "N1": {
+      "title": "Nodes, no provider installed: \"No network provider is installed on this node.\" and \"Install one in Extensions\"",
+      "result": "Pass",
+      "ms": 2369
+    },
+    "N2": {
+      "title": "The link lands on Extensions; where it lands (#network-providers) is recorded",
+      "result": "Pass",
+      "ms": 3339
+    },
+    "E1": {
+      "title": "The \"Network providers\" group holds Tailscale only (Voice Input outside it)",
+      "result": "Pass",
+      "ms": 482
+    },
+    "E2": {
+      "title": "Install Tailscale from the page; it is installed, on and ready; joined through its action",
+      "result": "Pass",
+      "ms": 830
+    },
+    "N3": {
+      "title": "Joined: \"On Tailscale · alex@example.com.\" (en) and its zh-CN form",
+      "result": "Pass",
+      "ms": 2334
+    },
+    "N4": {
+      "title": "Off: \"Provider: Tailscale\", \"Tailscale is installed but turned off on this node.\", \"Open Tailscale\"",
+      "result": "Pass",
+      "ms": 4514
+    }
+  },
+  "observations": {
+    "N1": {
+      "testid": "private-network-card-setup",
+      "text": "Private network No network provider is installed on this node. Install one in Extensions"
+    },
+    "N2": {
+      "url": "http://127.0.0.1:62897/settings?section=extensions#network-providers",
+      "scrollY": 0,
+      "groupTop": 380,
+      "groupInView": true
+    },
+    "E1": {
+      "heading": "NETWORK PROVIDERS Tailscale 1.1.0 Not in",
+      "cardsInGroup": [
+        "extension-card-private-network-tailscale"
+      ],
+      "voiceCards": 1
+    },
+    "E2item": {
+      "id": "private-network-tailscale",
+      "state": "installed",
+      "enabled": true,
+      "ready": false,
+      "message": "Not on your Tailscale network yet. Sign in with Tailscale below.",
+      "failureMessage": null,
+      "installedVersion": "1.1.0"
+    },
+    "E2": {
+      "join": "joined"
+    },
+    "E2ready": {
+      "id": "private-network-tailscale",
+      "ready": true,
+      "message": "Connected to your Tailscale network as home-mac."
+    },
+    "N3": {
+      "en": "PRIVATE NETWORK On Tailscale · alex@example.com. Visible on my private network Off Other AutoByteus nodes on your private network see this node’s name and can a",
+      "zh": "私有网络 已加入 Tailscale · alex@example.com。 在我的私有网络中可见 关 私有网络中的其他 AutoByteus 节点会看到此节点的名称，并可以请求配对。私有网络之外的任何人都看不到它。"
+    },
+    "N4shown": [
+      {
+        "id": "private-network-card-setup",
+        "text": "Private network Provider: Tailscale Tailscale is installed but turned off on this node. Open Tailscale"
+      }
+    ],
+    "N4item": {
+      "id": "private-network-tailscale",
+      "state": "installed",
+      "enabled": false,
+      "ready": false,
+      "message": "Tailscale is installed but turned off on this node."
+    },
+    "N4": "Private network Provider: Tailscale Tailscale is installed but turned off on this node. Open Tailscale"
+  },
+  "browserErrors": [
+    "Cannot read properties of undefined (reading 'snapshot')",
+    "Cannot read properties of undefined (reading 'snapshot')",
+    "Cannot read properties of undefined (reading 'snapshot')",
+    "Cannot read properties of undefined (reading 'snapshot')"
+  ],
+  "cleanup": {
+    "frontend": "terminated:23919",
+    "backend": "terminated:23866"
+  }
+}

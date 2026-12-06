@@ -29,7 +29,7 @@ export interface NodeCollaborationApi {
   createGrant(input: { forNodeId: string; nameForAsker: string; forMachine?: string | null }): Promise<{ grant: string; expiresAt: string; addresses: string[] }>
   /**
    * PC-F2: that node's own machine and its network's machines, from its server now; `null` when it is not joined, has
-   * no Private Network, or is a node from before it (the pair then goes by plain address).
+   * no private network, or is a node from before it (the pair then goes by plain address).
    */
   privateNetworkMachines(): Promise<PrivateNetworkMachines | null>
   /** Unpair on that node: it tells this node when it can reach it, and removes the pair there. */

@@ -59,26 +59,31 @@ const machines = [
   { name: 'linux-box-in-the-basement-workshop', ip: '100.88.80.80', id: 'm-linux', account: ACCOUNT, sharedBy: null, online: true },
   { name: 'bobs-laptop', ip: '100.88.80.81', id: 'm-bob', account: 'bob.longname@example.org', sharedBy: 'bob.longname@example.org', online: true },
 ]
-const item = (state: 'available' | 'installed', message: string | null) => ({
-  id: 'private-network', name: 'Private Network', description: 'Connect your AutoByteus nodes through your Tailscale account.',
-  translations: null, platforms: ['darwin-arm64'], state, catalogVersion: '1.0.0', notAvailableReason: null, progress: null,
-  installedVersion: state === 'installed' ? '1.0.0' : null, enabled: state === 'installed', ready: state === 'installed', message, starting: false, update: 'none',
+const item = (state: 'notInstalled' | 'installed', message: string | null, enabled = state === 'installed') => ({
+  id: 'private-network-tailscale', name: 'Tailscale', description: 'Connect your AutoByteus nodes through your Tailscale account.',
+  translations: null, platforms: ['darwin-arm64'], provides: 'private-network', state, catalogVersion: '1.0.0', notAvailableReason: null, progress: null,
+  installedVersion: state === 'installed' ? '1.0.0' : null, enabled: state === 'installed' ? enabled : null, ready: state === 'installed' && enabled, message, starting: false, update: 'none',
 })
 const MODES = {
-  // Not set up: Private Network not installed (the case API/E2E round 16 caught).
+  // Not set up: no network provider installed (the catalog offers Tailscale; the card does not; autobyteus-737 REQ-014).
   setup: () => {
-    extensions.list = { catalog: 'ok', platform: 'darwin-arm64', extensions: [item('available', null)] } as never
+    extensions.list = { catalog: 'ok', platform: 'darwin-arm64', extensions: [item('notInstalled', null)] } as never
     network.overview = null
   },
-  // Installed, not on the network yet: the extension's own (long) sentence beside Open Private Network.
+  // Tailscale installed but turned off: "Provider: Tailscale", the off sentence, Open Tailscale.
+  off: () => {
+    extensions.list = { catalog: 'ok', platform: 'darwin-arm64', extensions: [item('installed', 'Tailscale is off on this node.', false)] } as never
+    network.overview = null
+  },
+  // Installed, not on the network yet: the extension's own (long) sentence beside Open Tailscale.
   notReady: () => {
-    extensions.list = { catalog: 'ok', platform: 'darwin-arm64', extensions: [item('installed', 'Not on your private network yet. Sign in with Tailscale below.')] } as never
-    network.overview = { state: 'notJoined', message: 'Not on your private network yet. Sign in with Tailscale below, or use an auth key from the admin console.', machine: null, machines: [] }
+    extensions.list = { catalog: 'ok', platform: 'darwin-arm64', extensions: [item('installed', 'Not on your Tailscale network yet. Sign in with Tailscale below.')] } as never
+    network.overview = { state: 'notJoined', message: 'Not on your Tailscale network yet. Sign in with Tailscale below, or use an auth key from the admin console.', machine: null, machines: [] }
   },
   // Joined: the visibility switch, requests over the network, both Found lists, outgoing requests.
   joined: () => {
-    extensions.list = { catalog: 'ok', platform: 'darwin-arm64', extensions: [item('installed', 'Connected to your private network as studio-mac.')] } as never
-    network.overview = { state: 'joined', message: 'Connected to your private network as studio-mac.', machine: { name: 'studio-mac', ip: '100.88.10.10', id: 'm-studio', account: ACCOUNT }, machines, possiblyBlocked: [] }
+    extensions.list = { catalog: 'ok', platform: 'darwin-arm64', extensions: [item('installed', 'Connected to your Tailscale network as studio-mac.')] } as never
+    network.overview = { state: 'joined', message: 'Connected to your Tailscale network as studio-mac.', machine: { name: 'studio-mac', ip: '100.88.10.10', id: 'm-studio', account: ACCOUNT }, machines, possiblyBlocked: [] }
   },
 } as const
 

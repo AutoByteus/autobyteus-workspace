@@ -18,6 +18,8 @@ export class PeerNodeGql {
   @Field(() => String, { nullable: true }) machine!: string | null;
   /** The network account that added that machine ("added by"); null when paired by plain address. */
   @Field(() => String, { nullable: true }) account!: string | null;
+  /** autobyteus-737: the network provider extension that machine is on (e.g. `private-network-tailscale`); null when paired by plain address. */
+  @Field(() => String, { nullable: true }) provider!: string | null;
   /** `own` or `teammate`; null for a pair made before node keys. */
   @Field(() => String, { nullable: true }) relation!: string | null;
   /** autobyteus-581: a sandbox this node created (the Nodes page labels it). */

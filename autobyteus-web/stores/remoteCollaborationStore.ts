@@ -7,7 +7,8 @@ import { throwSettingsErrors } from '~/utils/nodeSettingsError'
 
 /**
  * A node paired with the bound node (autobyteus-661 contract §1). `address` is where the bound node reaches it;
- * `machine` and `account` its private-network machine and the account that added it (null by plain address);
+ * `machine` and `account` its private-network machine and the account that added it, `provider` the network provider
+ * extension that machine is on (all null by plain address);
  * `relation` whose node it is (null for a pair made before node keys); `paired`: the bound node holds its node key
  * (a pair made before node keys shows "Pair again").
  */
@@ -17,6 +18,7 @@ export interface PeerNode {
   address: string
   machine: string | null
   account: string | null
+  provider: string | null
   relation: 'own' | 'teammate' | null
   /** A sandbox the bound node created (autobyteus-581), labelled on the Nodes page. */
   sandbox: boolean

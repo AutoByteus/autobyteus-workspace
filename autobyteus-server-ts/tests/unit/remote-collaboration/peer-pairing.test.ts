@@ -4,7 +4,7 @@ import path from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
 import { NodeKeyPeerVerifier } from "../../../src/remote-collaboration/channel/node-key-peer-verifier.js";
 import type { PeerPairingAnswer, PeerPairingClient } from "../../../src/remote-collaboration/channel/peer-pairing-client.js";
-import type { PeerRoute } from "../../../src/remote-collaboration/channel/peer-connector.js";
+import type { NetworkMachine, PeerRoute } from "../../../src/remote-collaboration/channel/peer-connector.js";
 import { RemoteCollaborationSettingsError } from "../../../src/remote-collaboration/domain/remote-collaboration-settings-error.js";
 import { PeerPairing, PENDING_PAIR_REQUESTS_MAX, type PairingResponse } from "../../../src/remote-collaboration/pairing/peer-pairing.js";
 import { PeerDirectory } from "../../../src/remote-collaboration/settings/peer-directory.js";
@@ -29,6 +29,8 @@ type TestNode = Readonly<{
 const network = new Map<string, TestNode>();
 afterEach(() => network.clear());
 
+/** The provider whose network the test's private network is. */
+const TS = "private-network-tailscale";
 const nodeIdOf = (label: string) => `srv_${label}_${"0".repeat(36 - label.length)}`;
 
 /**
@@ -36,7 +38,7 @@ const nodeIdOf = (label: string) => `srv_${label}_${"0".repeat(36 - label.length
  * route with a machine goes over the private network: it arrives with the sender's machine as its proven caller.
  */
 const transport = (sender: () => TestNode): Pick<PeerPairingClient, "send" | "sendSigned"> => {
-  const callerOf = (route: PeerRoute) => (route.machine && sender().machine ? { machine: sender().machine!.id, account: sender().machine!.account } : null);
+  const callerOf = (route: PeerRoute) => (route.machine && sender().machine ? { provider: TS, machine: sender().machine!.id, account: sender().machine!.account } : null);
   const deliver = async (route: PeerRoute, handle: (node: TestNode) => Promise<PairingResponse> | PairingResponse): Promise<PeerPairingAnswer> => {
     const node = network.get(route.address);
     if (!node) throw new RemoteCollaborationSettingsError("PEER_UNREACHABLE", `${route.address} could not be reached.`, { reason: "refused", address: route.address });
@@ -73,7 +75,9 @@ const makeNode = async (label: string, options: { now?: () => number; addresses?
   const machines = () => [...new Set(network.values())].flatMap((node) => (node.machine ? [node.machine] : []));
   const pairing = new PeerPairing({ peers, client: transport(() => self!), nodeKey: key, ownNodeId: async () => nodeId, ownName: async () => label,
     // A private address answers only through the relay (with the machine there); a plain one only directly.
-    probe: { fetchNodeId: async (at: string, _timeoutMs?: number, machine: string | null = null) => {
+    probe: { fetchNodeId: async (at: string, _timeoutMs?: number, on: NetworkMachine | null = null) => {
+      const machine = on?.machine ?? null;
+      if (on && on.provider !== TS) throw new Error("not this network");
       probes.push({ address: at, machine });
       const there = network.get(at);
       if (!there || (there.machine?.privateAddress === at) !== (machine !== null) || (machine !== null && there.machine!.id !== machine)) throw new Error("refused");
@@ -81,6 +85,7 @@ const makeNode = async (label: string, options: { now?: () => number; addresses?
     } },
     ownAddresses: () => options.addresses ?? [address], ...(options.now ? { now: options.now } : {}),
     privateNetwork: {
+      providerId: async () => TS,
       ownAddress: async () => options.machine?.privateAddress ?? null,
       machineAccount: async (id) => { const found = machines().find((machine) => machine.id === id); return found ? found.account : undefined; },
       machineAddress: async (id) => machines().find((machine) => machine.id === id)?.privateAddress,
@@ -100,7 +105,7 @@ const makeNode = async (label: string, options: { now?: () => number; addresses?
  */
 const signedRequestWorks = async (from: TestNode, to: TestNode, overNetwork = false): Promise<boolean> => {
   const headers = await testSigner(from.key).headers({ method: "POST", pathWithQuery: "/rest/remote/availability", fromNodeId: from.nodeId, toNodeId: to.nodeId, body: "{}" });
-  const privateNetworkCaller = overNetwork && from.machine ? { machine: from.machine.id, account: from.machine.account } : null;
+  const privateNetworkCaller = overNetwork && from.machine ? { provider: TS, machine: from.machine.id, account: from.machine.account } : null;
   return (await to.verifier.verify({ method: "POST", pathWithQuery: "/rest/remote/availability", headers, privateNetworkCaller })).ok;
 };
 
@@ -137,8 +142,8 @@ describe("PeerPairing: your own nodes, one click (contract §3 case 1)", () => {
     const forMachine = b.pairing.createGrant({ relation: "own", forNodeId: c.nodeId, forMachine: "machine-gamma" });
     const overNetwork = { nodeId: c.nodeId, name: "gamma", publicKey: c.key.publicKeyText, addresses: [c.machine!.privateAddress], grant: forMachine.grant };
     await expect(b.pairing.receivePair(overNetwork, null)).resolves.toMatchObject({ status: 403, answer: { code: "PAIRING_GRANT_INVALID" } });
-    await expect(b.pairing.receivePair(overNetwork, { machine: "machine-gamma", account: "ryan@example.com" })).resolves.toMatchObject({ status: 200 });
-    expect((await b.peers.findByNodeId(c.nodeId))).toMatchObject({ machine: "machine-gamma", account: "ryan@example.com" });
+    await expect(b.pairing.receivePair(overNetwork, { provider: TS, machine: "machine-gamma", account: "ryan@example.com" })).resolves.toMatchObject({ status: 200 });
+    expect((await b.peers.findByNodeId(c.nodeId))).toMatchObject({ machine: "machine-gamma", account: "ryan@example.com", provider: TS });
     expect((await b.peers.list()).map((peer) => peer.nodeId)).toEqual([c.nodeId]);
     expect(await a.peers.list()).toEqual([]);
   });
@@ -343,11 +348,11 @@ describe("PeerPairing: a node found on the private network (design DS-3, contrac
     const b = await makeNode("beta", { machine: onNetwork("beta", "ryan@example.com", "100.88.80.80") });
     const { grant } = b.pairing.createGrant({ relation: "own", forNodeId: a.nodeId, forMachine: "machine-alpha" });
     await expect(a.pairing.pair({ address: "http://100.88.80.80:8000", nodeId: b.nodeId, machine: "machine-beta", grant })).resolves.toMatchObject({
-      state: "paired", peer: { nodeId: b.nodeId, address: "http://100.88.80.80:8000", machine: "machine-beta", account: "ryan@example.com", relation: "own" } });
+      state: "paired", peer: { nodeId: b.nodeId, address: "http://100.88.80.80:8000", machine: "machine-beta", account: "ryan@example.com", provider: TS, relation: "own" } });
     expect(a.probes).toEqual([{ address: "http://100.88.80.80:8000", machine: "machine-beta" }]);
     // B was offered only A's private address, and asked it through its own relay, at A's machine.
     expect(b.probes).toEqual([{ address: "http://100.88.10.10:8000", machine: "machine-alpha" }]);
-    await expect(b.peers.findByNodeId(a.nodeId)).resolves.toMatchObject({ address: "http://100.88.10.10:8000", machine: "machine-alpha", account: "ryan@example.com" });
+    await expect(b.peers.findByNodeId(a.nodeId)).resolves.toMatchObject({ address: "http://100.88.10.10:8000", machine: "machine-alpha", account: "ryan@example.com", provider: TS });
     // Requests are taken only over the private network, from the paired machine (NAS-47).
     expect(await signedRequestWorks(a, b, true)).toBe(true);
     expect(await signedRequestWorks(b, a, true)).toBe(true);
@@ -362,7 +367,7 @@ describe("PeerPairing: a node found on the private network (design DS-3, contrac
     await expect(a.pairing.pair({ address: b.address, addresses, nodeId: b.nodeId, machine: "machine-beta", grant })).resolves.toMatchObject({
       state: "paired", peer: { nodeId: b.nodeId, address: "http://100.88.80.80:8000", machine: "machine-beta", account: "ryan@example.com" } });
     expect(a.probes[0]).toEqual({ address: "http://100.88.80.80:8000", machine: "machine-beta" });
-    await expect(b.peers.findByNodeId(a.nodeId)).resolves.toMatchObject({ address: "http://100.88.10.10:8000", machine: "machine-alpha", account: "ryan@example.com" });
+    await expect(b.peers.findByNodeId(a.nodeId)).resolves.toMatchObject({ address: "http://100.88.10.10:8000", machine: "machine-alpha", account: "ryan@example.com", provider: TS });
     expect(await signedRequestWorks(a, b, true)).toBe(true);
     expect(await signedRequestWorks(b, a, true)).toBe(true);
   });
@@ -373,7 +378,7 @@ describe("PeerPairing: a node found on the private network (design DS-3, contrac
     await expect(a.pairing.pair({ address: "http://100.88.80.81:8000", nodeId: bob.nodeId, machine: "machine-bob" })).resolves.toMatchObject({ state: "waiting" });
     const [pending] = bob.pairing.pendingRequests();
     expect(pending).toMatchObject({ nodeId: a.nodeId, address: "http://100.88.10.10:8000", machine: "machine-alpha", account: "ryan@example.com" });
-    await expect(bob.pairing.accept(pending!.id)).resolves.toMatchObject({ machine: "machine-alpha", account: "ryan@example.com", relation: "teammate" });
+    await expect(bob.pairing.accept(pending!.id)).resolves.toMatchObject({ machine: "machine-alpha", account: "ryan@example.com", provider: TS, relation: "teammate" });
     await expect(a.peers.findByNodeId(bob.nodeId)).resolves.toMatchObject({ address: "http://100.88.80.81:8000",
       machine: "machine-bob", account: "bob@example.com", relation: "teammate", paired: true });
     expect(await signedRequestWorks(a, bob, true)).toBe(true);
