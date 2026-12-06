@@ -945,12 +945,12 @@ describe("Agent Tools MCP live tool list", () => {
       expect(client.getServerCapabilities()?.tools?.listChanged).toBe(true);
       expect((await client.listTools()).tools.map((tool) => tool.name)).toEqual(["alpha"]);
 
-      // The SDK opens its GET stream in the background after initialization.
+      // The SDK opens its GET stream in the background after initialization. Each attempt is a real change
+      // (back to alpha, then beta): a replace that changes nothing tells no stream (autobyteus-741).
       await vi.waitFor(() => {
-        service.replaceForRun({
-          runId: "run-sdk-live",
-          runtimeExposure: buildRuntimeAgentToolExposure(["beta"]),
-        });
+        for (const toolNames of [["alpha"], ["beta"]]) {
+          service.replaceForRun({ runId: "run-sdk-live", runtimeExposure: buildRuntimeAgentToolExposure(toolNames) });
+        }
         expect(changed).toHaveBeenCalled();
       }, { timeout: 3_000, interval: 100 });
       expect((await client.listTools()).tools.map((tool) => tool.name)).toEqual(["beta"]);
