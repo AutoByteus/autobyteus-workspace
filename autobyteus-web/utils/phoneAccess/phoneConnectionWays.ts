@@ -35,7 +35,8 @@ export type BlockedReason = 'no_network' | 'docker_unpublished';
 const THIS_COMPUTER_NETWORK_ID = 'this-computer';
 const TAILSCALE_DNS_SUFFIX = '.ts.net';
 
-const parseIpv4 = (host: string): number[] | null => {
+/** Exported for `phoneNodeName.ts` (D-5: an address-like registry name may be a bare IPv4 address). */
+export const parseIpv4 = (host: string): number[] | null => {
   const parts = host.split('.');
   if (parts.length !== 4 || !parts.every((part) => /^\d{1,3}$/.test(part))) return null;
   const octets = parts.map(Number);
@@ -117,8 +118,11 @@ export const composeConnectionWays = (input: {
   targetNetwork: NodeNetwork;
   /** This computer's facts from the embedded node; required for `local_container`. */
   hostNetwork?: NodeNetwork | null;
-  /** The node's Tailscale Serve HTTPS port when it is a `local_container` (8443…8542). */
-  tailscaleServePort?: number | null;
+  /**
+   * The Tailscale Serve HTTPS port for the `https://` candidate (D-4 step 3): the chosen port for `embedded` and
+   * `local_container`; `443` for `remote` (that computer's default Serve name, as today; no `null` branch remains).
+   */
+  tailscaleHttpsPort: number;
 }): ComposedWays => {
   const port = portOfBaseUrl(input.targetBaseUrl);
   const facts = input.kind === 'local_container' ? input.hostNetwork ?? null : input.targetNetwork;
@@ -136,9 +140,9 @@ export const composeConnectionWays = (input: {
   let tailscaleHttpsUrl: string | null = null;
   if (facts?.tailscale) {
     if (facts.tailscale.dnsName) {
-      tailscaleHttpsUrl = input.kind === 'local_container' && input.tailscaleServePort
-        ? `https://${facts.tailscale.dnsName}:${input.tailscaleServePort}`
-        : `https://${facts.tailscale.dnsName}`;
+      tailscaleHttpsUrl = input.tailscaleHttpsPort === 443
+        ? `https://${facts.tailscale.dnsName}`
+        : `https://${facts.tailscale.dnsName}:${input.tailscaleHttpsPort}`;
       candidates.tailscale.push(tailscaleHttpsUrl);
     }
     candidates.tailscale.push(httpUrl(facts.tailscale.address, port));
@@ -210,3 +214,20 @@ export const blockedReason = (kind: PhoneNodeKind, composed: ComposedWays, readi
  */
 export const httpAcknowledgedFor = (way: ConnectionWay, localNetworkAllowed: boolean): boolean =>
   way === 'local_network' ? localNetworkAllowed : true;
+
+/**
+ * D-6 (PFU-001, REQ-011): offers "Allow and show QR code" for a local network this node has just refused, so the
+ * first Same Wi-Fi/LAN setup for a node that does not yet accept this network is not a dead end. Non-null only when
+ * `local_network` is not ready, the network is not already allowed (AC-020), and a `local_network` candidate
+ * actually answered the refusal (AC-019: a timeout, an unreachable address or another node's ID never offer it).
+ */
+export const wifiAllowOffer = (input: {
+  composed: ComposedWays;
+  readiness: WayReadiness;
+  networkRefusedAddresses: ReadonlySet<string>;
+}): { address: string } | null => {
+  if (input.readiness.local_network.ready) return null;
+  if (input.composed.localNetwork.allowed) return null;
+  const refused = input.composed.candidates.local_network.find((address) => input.networkRefusedAddresses.has(address));
+  return refused ? { address: refused } : null;
+};

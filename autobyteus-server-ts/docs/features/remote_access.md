@@ -92,7 +92,7 @@ type NodeNetwork = {
 };
 ```
 
-The node reads only ordinary network facts: `os.networkInterfaces()`, one reverse DNS lookup per `100.64/10` tunnel address (1 s timeout), and the default route. It runs no Tailscale command and changes nothing. IPv4 only:
+The node reads ordinary network facts: `os.networkInterfaces()`, one reverse DNS lookup per `100.64/10` tunnel address (1 s timeout), and the default route. It runs one Tailscale command, read-only: `serve status --json` (`GET /rest/remote-access/network/tailscale-serve`, below); otherwise it changes nothing. IPv4 only:
 
 1. Excluded: internal, link-local `169.254/16`, public, and interfaces named `docker*`, `br-*`, `veth*`, `virbr*`, `vmnet*`, `vmenet*`, `vboxnet*`, `vnic*`, `lxcbr*`, `lxdbr*`, `incusbr*`, `cni*`, `flannel*`, `bridge*`, `awdl*`, `llw*`, `anpi*`; a `100.64/10` address with a hardware address (carrier-grade NAT).
 2. Tailscale: a `100.64/10` address whose reverse name ends in `.ts.net` (the DNS name) or on a `tailscale*` interface.
@@ -104,6 +104,27 @@ The local network is recognised by its network ID: `gw_<first 16 hex of sha256>`
 A node in a container sees only container-internal addresses, so it reports no addresses: `tailscale: null`, `vpnAddresses: []`, `localNetwork: { networkId: "this-computer", addresses: [], allowed }`. For a Docker node on the desktop's computer, the desktop takes the facts of its own embedded node and the Docker node's published port.
 
 The desktop (Nodes › Phone Setup) turns these facts and the node's port into the four ways to connect (`company_address`, `tailscale`, `vpn`, `local_network`), checks each address with `GET <address>/rest/remote-access/status` (same `nodeId`), and makes a code for the chosen way's first checked address. The node never decides the way.
+
+### Tailscale Serve Status (PFU-004)
+
+`GET /rest/remote-access/network/tailscale-serve` returns `{ tailscaleServe: TailscaleServeStatus }`, this computer's
+Tailscale Serve configuration, read-only:
+
+```ts
+type TailscaleServeStatus =
+  | { status: "read"; servedPorts: { port: number; localPort: number | null }[] }
+  | { status: "unreadable" };
+```
+
+The node runs exactly `tailscale serve status --json` (no shell, 2 s timeout), trying
+`/Applications/Tailscale.app/Contents/MacOS/Tailscale` before `tailscale` on the PATH on macOS. `servedPorts` lists
+every tailnet port Serve answers on, ascending; `localPort` is the loopback port its web root (`/`) proxies to, or
+`null` for a TCP forward, a path handler, a file/text handler, or a proxy to another host. Any failure to find, run,
+or parse the program is `status: "unreadable"`, never thrown; a node running in a container also answers
+`unreadable` without running anything (it cannot see the host's Tailscale state). The node never changes Serve.
+
+Phone Setup uses this to pick the Serve HTTPS port for a node on this computer: the port that already forwards to the
+node, else a free port, with a caution when the status could not be read (see `autobyteus-web/docs/remote_access.md`).
 
 ## Pairing Model
 

@@ -74,20 +74,22 @@ authorized merely because an installation or preflight failed.
 
 ## Finalization Target
 
-- Remote `origin`, branch `personal`. Ticket branches are `codex/<ticket-name>`.
+- Remote `origin`, branch `personal`. The ticket branch is the one the
+  bootstrap recorded for the ticket worktree, currently `task/<ticket-name>-<date>`;
+  commands below call it `<ticket-branch>`.
 - Merge the ticket branch with `--no-ff`, then push. Before every push to
   `personal`, fetch and check that `origin/personal` has not moved since you
   last integrated it.
 - Do not finalize from the main checkout
-  (`/Users/normy/autobyteus_org/autobyteus-workspace-superrepo`). It is usually
+  (`/Users/normy/autobyteus-org/autobyteus-workspace`). It is usually
   on `personal`, often behind `origin`, and holds other people's uncommitted
   work. Instead, in the ticket worktree:
 
   ```bash
   git fetch origin personal
-  scripts/check_secrets.sh origin/personal..codex/<ticket-name>   # Secret Gate, before the first push
+  scripts/check_secrets.sh origin/personal..<ticket-branch>   # Secret Gate, before the first push
   git checkout -b finalize/<ticket-name> origin/personal
-  git merge --no-ff codex/<ticket-name>
+  git merge --no-ff <ticket-branch>
   scripts/check_secrets.sh                                        # again on the merged state
   git push origin HEAD:personal
   ```
