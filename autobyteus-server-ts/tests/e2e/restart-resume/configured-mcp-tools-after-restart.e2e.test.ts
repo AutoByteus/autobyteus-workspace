@@ -291,7 +291,7 @@ const configuredMcpNode = (label: string, runtimeKind: string, mode: Mode,
   return {
     runtimeRoot, gate, state, configure, discover, deleteServer, saveTools, talk, listTools, callEcho, seen, restart, isActive,
     output, keep, restartJourney,
-    setModel: (value: string) => { model = value; },
+    setModel: (value: string) => { model = value; evidence.model = value; },
     pickModel,
     setUp: async () => {
       await fs.mkdir(gateDir, { recursive: true });
