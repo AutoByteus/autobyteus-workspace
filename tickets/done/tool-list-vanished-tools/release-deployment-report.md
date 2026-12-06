@@ -43,3 +43,19 @@ A server fix for configured MCP tools across restarts and MCP server changes, wi
 ## Release Decision
 
 - No release. The change ships with the next release. A beta or stable release is available on request.
+
+## Finalization Record
+
+- Ticket branch `codex/tool-list-vanished-tools`: archive commit `c7b5a4ef6b` (on top of the base merge `13fec832ed` and API/E2E's `ddf6d06f6d`). Hygiene exit 0, licensing consistent and the Secret Gate passed before the push. Pushed as a new remote branch.
+- Finalization target `origin/personal`: `16ab586518` at the delivery start, at the merge and right before the push. It did not move, so no re-integration was needed.
+- `git merge --no-ff` on `finalize/tool-list-vanished-tools` → `900a8685d3`. Its tree equals the ticket tip's tree (`ff7f14a193`). On the merged state: Secret Gate PASS, hygiene exit 0, licensing consistent. Pushed `16ab586518..900a8685d3 HEAD -> personal`.
+- Pipelines: no workflow's push filter matches this change (`release-application-sdk.yml` paths, `docker-launcher-windows.yml` paths). The others run on tags or by hand.
+- Repository finalization: `Completed`. Release: `Not required` (no release requested).
+
+## Post-Finalization Cleanup
+
+- Ticket worktree `/Users/normy/autobyteus_org/autobyteus-worktrees/tool-list-vanished-tools`: removed with `git worktree remove --force` and pruned. It held only ignored build and test leftovers (`*/dist/`, `autobyteus-server-ts/tests/.tmp/`, `autobyteus-web/.nuxt/`). No process had it open, and its tip was in `origin/personal`.
+- Local branch `codex/tool-list-vanished-tools` deleted; `origin/codex/tool-list-vanished-tools` is kept.
+- API/E2E's worktree `/Users/normy/autobyteus_org/autobyteus-worktrees/tool-list-vanished-tools-api-e2e` and its local branch `codex/tool-list-vanished-tools-741-api-e2e` (`ddf6d06f6d`, contained in `personal`) are API/E2E's own and are left for it.
+- This record is committed on `finalize/tool-list-vanished-tools`; that branch, its worktree `/tmp/del741/finalize` and `/tmp/del741` are removed after the push. The user's checkout is fast-forwarded afterwards; the result is in the terminal message.
+- Terminal package sent to the Solution Designer right after this record is pushed.
