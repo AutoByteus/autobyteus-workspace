@@ -153,3 +153,41 @@ See `design-spec.md` (Current State) for the full trace. Added during design:
   - The id `private-network` is a stored *value*: the key in `state.json`, the extension's folder, the catalog id. The rule says such values "are not names and stay as they are".
   - Keeping the id is therefore within the rule, and no migration is needed.
   - The role name `private-network` and the settings `PRIVATE_NETWORK_VISIBLE` name the slot, and that meaning stays correct.
+
+## 2026-12-06 — Founder: rename "correct once for all"; several providers
+
+- **His words:**
+  - "please create good naming for the extension … private network is actually tailscale. please do renaming in this ticket as well. We make it correct once for all";
+  - "we make the private network able to contain multiple provider, each provider itself is one … tail scale private network is free currently it's public available and for the one we're creating … not public available, we will charge … I want to make things like a correct instead of having a lot of misnaming."
+- **Effect:** a requirements change (Recovery: user change to intended behavior). The id `private-network`, the program's name and the structure for several providers come into scope. Requirements go back to Ready for Approval and the design to Needs Revision. API/E2E was told to hold (2026-12-06).
+- **Facts for the id change:**
+  - installed extensions live in `<data>/extensions/<id>/` (`package/`, `data/`, `extension.log`), plus a `state.json` key per id (`storage/extension-state-store.ts:20-27`);
+  - `readInstalled` refuses a package whose `extension.json` id differs from its folder (`extension-manager.ts:338`);
+  - the app-data migrations live in `src/app-data-migrations/` (registry, runner, `released-migration-order.json`).
+- **Name clash:** the program repository `AutoByteus/autobyteus-network` ("AutoByteus Network program") would collide with a future AutoByteus-hosted paid provider, the natural owner of the name "AutoByteus Network". FU-737-01 moves into this ticket if the founder agrees.
+
+- 2026-12-06, the founder on pricing: Tailscale provider free; WireGuard provider free (for now, maybe later too); a future AutoByteus-hosted provider will be paid. Input for the UI (provider list shows cost and needs).
+- 2026-12-06, the founder on the UI: the Private network area lists only providers already installed (installing happens in Settings → Extensions); choosing among them = which one is on.
+
+## 2026-12-06 — SR-003 data contract: investigation and proof
+
+- **The architecture holds:**
+  - The 661 shape already separates the private network (core: `src/private-network/`, pairing, admission, Found, visibility) from its provider (the extension behind role `private-network`, resolved by role).
+  - The role actions (`status`, `machines`, `relay`; the caller line `AUTOBYTEUS-CALLER {"machine","account","ip"}`) are provider-neutral enough for a WireGuard provider: states `notJoined`/`joined`/`unreachable`; `account` null. They grow by optional fields later.
+- **Gap for several providers: `peers.json`.** Each row stores `machine` and `account` (`remote-collaboration/settings/peer-store.ts:17-27`) but not *which* provider's machine it is. Once a second provider exists, a Tailscale machine id in a row would be read as a machine of whatever provider is on now.
+  - The runtime caller comes from the one provider that is on, so it can be stamped with that provider's id.
+  - The stored row needs the fact, and only old data can supply it: every released `machine` row comes from the one released provider. That justifies a migration (Data Migration Guideline §2.1).
+- **Desktop:** it stores no machine ids (electron: runtime proxy only). The browser and phone apps store no extension ids.
+- **Extension id layout:**
+  - `<data>/extensions/state.json` `{ "<id>": { "enabled": bool } }`;
+  - `<data>/extensions/<id>/{package/, package.new/ (staged update), data/, extension.log}` (`storage/extension-state-store.ts:20-27,41-60`);
+  - `readInstalled` requires the `package/extension.json` id to equal the folder (`extension-manager.ts:338`).
+- **Proof:**
+  - Probe: `probes/poc-737-contract.mjs`; result: `evidence/solution-design/poc-737-contract-result.txt`. Throwaway files only, built from the released `private-network-1.0.0.tar.gz` (SHA-256 `4d30c2b6…dd2b`, equal to the catalog's).
+  - Moving the folder to `tailscale/`, rewriting only the package's `id`, and moving the `state.json` key: the released (beta.10) reader and state store read `tailscale`, and the membership bytes are kept.
+  - The released 1.0.0 server part, loaded from `tailscale/`, finds its program and data ("installed but turned off").
+  - A second run changes nothing.
+  - `peers.json`: only the row with a `machine` gains `provider: "tailscale"`; the old-shape and plain-address rows are untouched; a second run changes nothing.
+  - The extensions repository's description check accepts the ids `tailscale`, `autobyteus-network` and `wireguard`.
+- **Program repository rename** (`autobyteus-network` → `autobyteus-tailscale`): GitHub redirects the old URLs, including release downloads, indefinitely, unless a new repository takes the old name ([docs](https://docs.github.com/en/repositories/creating-and-managing-repositories/renaming-a-repository); [community](https://github.com/orgs/community/discussions/22669)). Constraint: never create a new repository named `autobyteus-network`. The paid provider's program gets another repository name; its product name "AutoByteus Network" is free either way.
+- 2026-12-06: the founder proposed ids `private-network-tailscale`, `private-network-wireguard`, … and asked the Solution Designer to decide. Adopted (DEC-737-09, design-spec SR-003 contract).

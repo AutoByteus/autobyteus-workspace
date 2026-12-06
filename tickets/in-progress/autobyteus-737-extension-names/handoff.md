@@ -23,3 +23,28 @@
 - **Follow-ups:** FU-737-01 (the program's generic name), to be sent when the ticket leaves the team.
 - **Next:** implementation per design-spec "Target Subsystem / Folder / File Mapping" and "Change / Refactor Sequence".
 - **Handoff sent:** `/implementation_engineer` (run implementation_engineer_2345e40843de480c87c0435b7f0c667c), 2026-12-05, with the five documents and follow-ups.md attached.
+- **Evidence decision DEC-737-08 (AC-010), 2026-12-05:** arrange a safe environment (injected `fetchUrl` in `checkCatalog`). Sent to `/api_e2e_engineer`.
+
+## SR-003 (2026-12-06): Architecture Design Complete, Large / High
+
+- **Founder's direction:**
+  - one private network built into the app; each provider its own extension `private-network-<provider>`;
+  - the Tailscale extension becomes `private-network-tailscale`;
+  - its program "AutoByteus Tailscale" (`autobyteus-tailscale`);
+  - peer rows name their provider;
+  - the Private network card lists installed providers only;
+  - names right everywhere.
+- **Validated data contract:** design-spec "SR-003 Data Contract" and "Contract Consistency"; proof in `probes/poc-737-contract.mjs` → `evidence/solution-design/poc-737-contract-result.txt`.
+- **Repositories:**
+  - **This repository:** worktree above, branch `codex/autobyteus-737-extension-names`; round 1 is committed (`78b92a7e09`, `abc9c6d195`, `8ccff13255`, `7ae69a2495`).
+  - **`AutoByteus/autobyteus-extensions`:** a ticket worktree from `origin/main`.
+  - **`AutoByteus/autobyteus-network`:** a ticket worktree from `origin/main` (never the founder's checkouts in `/Users/normy/autobyteus_org/`).
+- **Constraints:**
+  - no repository rename, no tag or release, no catalog run, no app release (all on the founder's word, in the order in the design);
+  - the migrations are tested on synthesized released-shape fixtures only;
+  - nothing touches the founder's nodes.
+- **Open:** DEC-737-12, the RELEASE.md wording (the founder's yes).
+- **Route:** `/architecture_reviewer` (architectural_risk High), 2026-12-06. API/E2E remains on hold until the revised package reaches it through the normal route.
+
+- **SR-004 (2026-12-06):** ARCH-REV-001 AR-001 and AR-002 resolved in design-spec (SR-004 section; superseded notes). Back to `/architecture_reviewer` for round 2.
+- **Architecture review:** Pass, ARCH-REV-002 on SR-003 + SR-004 (10/10), `design-review-report.md`, 2026-12-06. The reviewer sent the package on to `/implementation_engineer`.

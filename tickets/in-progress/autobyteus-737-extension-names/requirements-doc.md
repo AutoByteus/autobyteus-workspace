@@ -2,7 +2,7 @@
 
 ## Document Status
 
-- **Status:** Approved (SR-001). The requirements were approved by the Solution Designer within the direction. The founder approved the design, its wording and the RELEASE.md wording (DEC-737-06) on 2026-12-05 with "yesss", his answer to the message that asked both questions.
+- **Status:** Approved (SR-003). Approved by the founder on 2026-12-06. He approved the architecture ("if you think this kind of architecture is much better and much cleaner, then I agree with you"), proposed the prefixed ids, and on the data contract said: "validate whether the data contract is consistent or not, and if it's consistent and also reasonable, then you can continue to do the ticket". The Solution Designer validated it (design-spec SR-003, Contract Consistency). SR-001's sections below stay in force except where the SR-003 section supersedes them.
 - **Current solution revision ID:** SR-001
 - **Package identifier:** `autobyteus-737-extension-names`
 - **Request / ticket:** Task autobyteus-737, Project `project_a1377344-25db-482a-97cc-ecfdb0fb495a`.
@@ -173,6 +173,7 @@ None.
 | DEC-737-05 | The Tailscale-specific advice texts in core (`possiblyBlocked`, `blockedAdvice`) | They are accurate only for Tailscale | Make them provider-neutral now; or in 736 | Today only Tailscale fills the role, and those notices come from its reachability check, so they are accurate. Where such advice belongs once a second network exists is 736's design. **Keep, and record as input for 736.** | Solution Designer | Decided |
 | DEC-737-06 | RELEASE.md's two sentences naming "the Private Network extension" / "the app's Private Network card" | A project rule file: only the founder's own yes | Change as the design spec proposes; or leave | Without the change, RELEASE.md keeps the old name (wrong, but harmless for the procedure). Recommend the change, in its own commit. | Founder | Decided: yes, the exact wording in design-spec "Text Changes" (founder, 2026-12-05, "yesss") |
 | DEC-737-07 | Package version | Update offer on nodes | 1.0.1 / 1.1.0 | Only texts change; the contract and the program are unchanged. **1.0.1.** | Solution Designer | Decided |
+| DEC-737-08 | Evidence decision, AC-010 (REQ-009): the catalog check cannot pass on the prepared entry before the package is released (the placeholder `sha256` fails; a real hash leads to HTTP 404 on the unreleased URL) | AC-010 asks for the catalog check; the release waits for the founder | (a) accept at the release; (b) reword; (c) release first; or arrange a safe environment: `checkCatalog(file, fetchUrl)` in `scripts/check-catalog.mjs` takes an injected fetch | **Arrange a safe environment.** Run `checkCatalog` on a scratch copy of the prepared catalog that holds the real SHA-256 of the packed 1.0.1, with a `fetchUrl` that answers the entry's own release URL (`…/private-network-v1.0.1/private-network-1.0.1.tar.gz`) with the locally packed file. Every other URL (voice-input) goes to the real network. This runs every step of the check: description, https URL, hash, required files, `extension.json` = entry. **Left unproven:** that the release URL answers. The catalog release proves it: the same check runs there before signing and refuses a bad entry. The risk is low and bounded, so the founder is not asked; option (c) was not taken because a release is his. AC-010 wording unchanged. | Solution Designer | Decided |
 
 ## Traceability
 
@@ -219,3 +220,79 @@ None.
 
 - Approval recorded: Yes (within the direction; DEC-737-06 the founder's yes, 2026-12-05).
 - Approved package ready for design: Yes.
+
+
+## SR-003 Revision (2026-12-06): one private network, one extension per provider, names right everywhere
+
+### Problem And Desired Outcome (added)
+
+- **Problem left after SR-001:**
+  - the internal id `private-network` is the slot's name, so the Tailscale extension's identity still says "private network";
+  - its program is called "AutoByteus Network", which is the natural name of our future paid provider;
+  - paired nodes store a machine id without saying which provider's network it is on, which is ambiguous once a second provider exists.
+- **Desired outcome:**
+  - The private network is the app's own feature. Each provider is an extension with id `private-network-<provider>`.
+  - The Private network card shows the installed provider (or says none is installed, with a link to Extensions).
+  - The Extensions page groups the providers under "Network providers".
+  - Stored data names the provider wherever a provider-specific fact is stored.
+  - Installed nodes move over by themselves and stay joined.
+
+### Behavior (added / changed)
+
+| ID | Kind | Current | Desired | Preserved |
+| --- | --- | --- | --- | --- |
+| BEH-009 | Contract | Extension id `private-network` (catalog, package, `<data>/extensions/private-network/`, `state.json`) | `private-network-tailscale` everywhere; installed nodes migrated at app start | On/off state, the membership (`data/state/`), the program, the log |
+| BEH-010 | Contract | `peers.json` rows keep `machine`/`account` without a provider | Rows with a `machine` also keep `provider` (the provider extension's id); released rows migrated | Rows paired by plain address and rows from before node keys are unchanged |
+| BEH-011 | System | Admission and pairing match a private-network caller by `machine` | They match by `provider` + `machine`; the caller's provider is the one that is on | NAS-47 (a peer paired over the private network is taken only from its machine) |
+| BEH-012 | User | The card says "Set up Tailscale" and offers the catalog's extension | The card lists only **installed** providers ("Provider: Tailscale …"); with none installed: "No network provider is installed on this node." plus a link to Extensions | Modes, visibility switch, Found, Asking to pair |
+| BEH-013 | User | The Extensions page lists all extensions alike | Providers (`provides: private-network`) under a "Network providers" heading | Cards, states, actions |
+| BEH-014 | Operational | Program "AutoByteus Network" (`AutoByteus/autobyteus-network`, binary `autobyteus-network`, env `AUTOBYTEUS_PRIVATE_NETWORK_PROGRAM_URL`) | "AutoByteus Tailscale" (`AutoByteus/autobyteus-tailscale`, binary `autobyteus-tailscale`, env `AUTOBYTEUS_TAILSCALE_PROGRAM_URL`), program version 0.2.0, package `private-network-tailscale` 1.1.0 | Program behavior (same code); the membership across the update |
+| BEH-015 | User | A paired node over the private network shows "Private network" | It names its provider ("Paired over Tailscale"); when that provider is not on: unavailable, with "Tailscale is not on" as the reason | Unpair, Pair again |
+
+### Requirements (added)
+
+| ID | Requirement | Behavior | Source |
+| --- | --- | --- | --- |
+| REQ-010 | The Tailscale extension's id is `private-network-tailscale` in the catalog, its package, its release tag and on every node. Future providers use `private-network-<provider>`. The app never infers the role from the id; the role stays `provides`. | BEH-009 | Founder 2026-12-06; DEC-737-09 |
+| REQ-011 | On app start, a node that has `private-network` installed is migrated once to `private-network-tailscale`. The folder, the on/off state, the membership and the program are kept, so the node stays on its network without reinstalling or signing in. Running it again changes nothing. When both ids are present, both are left as they are, with a warning. | BEH-009 | DEC-737-01 superseded |
+| REQ-012 | A peer row that has a `machine` also has `provider`. Released rows with a machine get `provider: "private-network-tailscale"` (the only released provider). New pairs over a private network store the provider that was on. A row with a machine but no provider is left out of the peer list with a logged warning and is never changed (DESIGN.md rule 7). | BEH-010 | Data Migration Guideline §2.1 |
+| REQ-013 | A request is taken as coming from a peer paired over a private network only when its provider and machine both match the row. | BEH-011 | NAS-47 |
+| REQ-014 | The Private network card shows the installed provider extensions only. With one: its name, its state and "Open <name>". With none: "No network provider is installed on this node." and a link to Settings → Extensions. Installing happens only on the Extensions page, where providers are grouped under "Network providers". | BEH-012, BEH-013 | Founder 2026-12-06 |
+| REQ-015 | The program and its names become "AutoByteus Tailscale" (repository, binary, environment variable, texts). The new package pins the renamed program. Its release, the repository rename, the package and catalog releases and the app release each wait for the founder's word. No new repository may ever take the name `autobyteus-network`, so that the redirect of the old download links keeps working. | BEH-014 | DEC-737-10 |
+| REQ-016 | A paired node over a private network names its provider. While that provider is not on, the node is unavailable with the reason naming the provider. | BEH-015 | Consistency with REQ-012 |
+
+### Acceptance Criteria (added)
+
+| ID | REQ | Trigger | Expected | Verification |
+| --- | --- | --- | --- | --- |
+| AC-011 | REQ-010 | Catalog, package, tag | All say `private-network-tailscale`; a repository search finds `private-network` only as the role, the slot's routes and folders, and in migration code and tests | Search; the extensions repository's tests |
+| AC-012 | REQ-011 | Released-shape fixture (the 1.0.0 package, `data/state`, `state.json`), app start | The folder and key are moved and only the package id is rewritten. It reads as `private-network-tailscale` (installed, on, update to 1.1.0 offered); its server part starts from the new folder; the membership bytes are unchanged. A second start changes nothing. With both folders present: both untouched, with a warning | Migration tests on synthesized released-shape fixtures (TESTING.md); real startup entrypoint |
+| AC-013 | REQ-012 | `peers.json` fixtures with every released row shape | Only rows with a machine gain `provider`; others byte-for-byte equal in meaning; idempotent; a row with a machine and no provider (post-migration) is excluded with a warning, the others load | Migration and store tests |
+| AC-014 | REQ-013 | A private-network request from a paired machine, with the same provider / another provider | Accepted / refused as not that peer | Verifier unit tests; the two-server e2e with the stand-in program |
+| AC-015 | REQ-014 | Nodes card with 0 and 1 installed providers; Extensions page | Texts and link as specified; the "Network providers" group holds the providers only | Component tests; browser check |
+| AC-016 | REQ-015 | The extensions repository and the renamed program build | Package 1.1.0 pins program 0.2.0 at `AutoByteus/autobyteus-tailscale`; same-version detection uses the program version; the update from 1.0.0 downloads the renamed program and keeps `state/` | The extensions repository's tests with a scripted program; nothing released |
+| AC-017 | REQ-016 | A peer paired over Tailscale while Tailscale is off | Unavailable; the reason says "Tailscale is not on" | PeerConnector unit test |
+
+### Scope (changed)
+
+- **In scope now:**
+  - the id (REQ-010, REQ-011);
+  - `provider` on peers (REQ-012, REQ-013, REQ-016);
+  - the card's installed-providers view and the Extensions group (REQ-014);
+  - the program rename in code (REQ-015).
+- **Out of scope (unchanged):**
+  - Phone Setup;
+  - the provider-neutral advice texts (736);
+  - **switching between two installed providers**: no second provider exists; its safety (a remote node must not lose its connection mid-switch) is designed and tested in 736 with the real second provider (DEC-737-11);
+  - the paid provider (its own Project).
+
+### Decisions (added)
+
+| ID | Question | Reasoning and recommendation | Owner | Status |
+| --- | --- | --- | --- | --- |
+| DEC-737-01 | (superseded) Keep the id | Superseded by the founder's direction (2026-12-06): the id carries the slot's name, a second meaning. The migration is justified by DESIGN.md rule 10's "a stored name with a wrong or second meaning". Precedents: `custom-provider-readable-id`, `memory-sync-source-id-names`. | Founder | Superseded |
+| DEC-737-09 | Id form | `private-network-<provider>` (the founder's proposal). It says exactly what the extension is, groups the providers, and follows the plugin naming convention. Display names stay short. | Solution Designer at the founder's request | Decided |
+| DEC-737-10 | Program name | "AutoByteus Tailscale", `autobyteus-tailscale`. This frees "AutoByteus Network" for the paid provider. Rename the repository rather than create a new one, so that history and the old links' redirect are kept. Never reuse the old name. | Solution Designer (founder agreed to the program rename, 2026-12-06) | Decided |
+| DEC-737-11 | Switching providers in 737? | With one provider there is nothing to switch to. A client-driven off-then-on would cut a remote node's own connection after "off". The switch therefore needs one server-side operation, tested with a real second provider. **Move it to 736.** | Solution Designer | Decided |
+| DEC-737-12 | RELEASE.md's sentence after the program rename | The founder's yes on the exact wording (design spec SR-003) | Founder | Needs user (asked with the result; the code does not wait for it) |
+| DEC-737-13 | Release order across versions (ARCH-REV-001 AR-001) | App first, catalog immediately after in the same delivery session; the founder's nodes updated promptly; a release-note line telling older-app users not to install the second "Tailscale" entry but to update. `contractVersion: 2` and keeping the old entry were considered and rejected (design-spec SR-004). No change to intended behavior: REQ-007/011 hold for every node that does not act against the note. | Solution Designer | Decided |
