@@ -84,10 +84,11 @@ authorized merely because an installation or preflight failed.
 
 ## Finalization Target
 
-- Remote `origin`, branch `personal`. Ticket branches are `codex/<ticket-name>` or
-  `task/<ticket-name>-<yyyymmdd>`. A release request has no ticket branch to merge:
-  create `finalize/<ticket-name>` from `origin/personal` and let the release script
-  add the release commit there.
+- Remote `origin`, branch `personal`. The ticket branch is the one the
+  bootstrap recorded for the ticket worktree, currently `task/<ticket-name>-<date>`;
+  commands below call it `<ticket-branch>`. A release request has no ticket branch
+  to merge: create `finalize/<ticket-name>` from `origin/personal` and let the
+  release script add the release commit there.
 - Merge the ticket branch with `--no-ff`, then push. Before every push to
   `personal`, fetch and check that `origin/personal` has not moved since you
   last integrated it.
@@ -98,9 +99,9 @@ authorized merely because an installation or preflight failed.
 
   ```bash
   git fetch origin personal
-  scripts/check_secrets.sh origin/personal..codex/<ticket-name>   # Secret Gate, before the first push
+  scripts/check_secrets.sh origin/personal..<ticket-branch>   # Secret Gate, before the first push
   git checkout -b finalize/<ticket-name> origin/personal
-  git merge --no-ff codex/<ticket-name>
+  git merge --no-ff <ticket-branch>
   scripts/check_secrets.sh                                        # again on the merged state
   git push origin HEAD:personal
   ```
@@ -738,6 +739,7 @@ What the release workflows build, validate and need.
   - simulator build/test and App Store archive/upload jobs run on GitHub's `xcode-27` runner image and select Xcode through `IOS_XCODE_APP_PATH` (default `/Applications/Xcode_27.2.app`) with `autobyteus-ios/scripts/select-release-xcode.sh`, which fails the job unless the Xcode and its iPhoneOS SDK are major version 27 or newer (App Store Connect refuses apps built with an older SDK, ITMS-90725) and logs the selected Xcode plus iPhoneOS SDK before invoking `xcodebuild`
   - publish requests with missing iOS secrets fail fast with exact missing `IOS_*` / `APP_STORE_CONNECT_*` names before keychain/profile/archive/upload
   - the `build-ios` job checks the app icon set against the product logo (`pnpm --dir autobyteus-web ios-icon:check`: every slot present, exact size, no alpha, pixels within tolerance) before building, so a set that drifts from the logo stops the release; `AutoByteusMobile/Info.plist` declares `ITSAppUsesNonExemptEncryption = false`, so uploads need no manual export-compliance answer (`autobyteus-ios/README.md`, App icon and Export compliance)
+  - the `build-ios` core-test step also runs `AutoByteusMobileAppHostedTests`, a hosted unit test of ATS's decision per address (`autobyteus-ios/README.md`, Private HTTP and ATS): the four private ranges must not be refused (`-1022`) and a public address, a nearby public range and a hostname must be. It runs only on the runner, so the contract check does not replace it. `autobyteus-ios/scripts/ios-release-contract-check.py` pins the four `NSExceptionDomains` ranges in `Info.plist` and the step's wiring
   - prerelease tags split metadata for App Store compatibility: `v1.2.7-rc1` builds with `MARKETING_VERSION=1.2.7`, uses numeric GitHub run number for `CURRENT_PROJECT_VERSION`, and keeps `1.2.7-rc1` only in artifact names/summaries
   - `IOS_BUNDLE_ID` and `IOS_SHARE_EXTENSION_BUNDLE_ID` drive generated Xcode target bundle IDs, simulator build/test/smoke, profile verification, archive/export mapping, and summaries
   - the workflow uploads to App Store Connect/TestFlight only; final public App Store review, listing, privacy, and release approval remain external

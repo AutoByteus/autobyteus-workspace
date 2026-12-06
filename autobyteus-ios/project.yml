@@ -98,6 +98,24 @@ targets:
         PRODUCT_BUNDLE_IDENTIFIER: org.autobyteus.mobile.core.tests
         GENERATE_INFOPLIST_FILE: YES
 
+  # phone-setup-followups PFU-002, D-2 (SR-006): proves the ATS *decision* (the -1022 error code of the app's own
+  # URLSession request), not reachability. Hosted so the app's Info.plist ATS policy actually applies (the host-less
+  # AutoByteusMobileCoreTests cannot observe ATS at all).
+  AutoByteusMobileAppHostedTests:
+    type: bundle.unit-test
+    platform: iOS
+    deploymentTarget: "17.0"
+    sources:
+      - path: AutoByteusMobileAppHostedTests
+    dependencies:
+      - target: AutoByteusMobile
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: org.autobyteus.mobile.app-hosted-tests
+        GENERATE_INFOPLIST_FILE: YES
+        TEST_HOST: "$(BUILT_PRODUCTS_DIR)/AutoByteus.app/AutoByteus"
+        BUNDLE_LOADER: "$(TEST_HOST)"
+
   AutoByteusMobileUITests:
     type: bundle.ui-testing
     platform: iOS
@@ -122,6 +140,7 @@ schemes:
       gatherCoverageData: false
       targets:
         - name: AutoByteusMobileCoreTests
+        - name: AutoByteusMobileAppHostedTests
         - name: AutoByteusMobileUITests
     run:
       config: Debug

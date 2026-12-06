@@ -52,7 +52,7 @@ Use this when the desktop's own node is the node your phone should use.
 1. Start the AutoByteus desktop app.
 2. Open **Nodes -> Phone Setup**. With Tailscale on this computer, the **Tailscale** tab is ready and **Recommended**; without it, **Same Wi-Fi or LAN** asks "Allow phones on this network?" on its first press.
 3. Press **Show QR code** (**Turn on and show QR code** when Phone access is off).
-4. Optional: when Tailscale runs, **Advanced** in the Tailscale tab shows the one `tailscale serve --bg <port>` command that gives this node an `https://` name on your tailnet. AutoByteus shows it and does not run it; after running it, press **Check again**.
+4. Optional: when Tailscale runs, **Advanced** in the Tailscale tab shows the one `tailscale serve --bg <port>` command that gives this node an `https://` name on your tailnet (usually port 443; an existing Serve mapping or a port already used by something else can propose a different one, with a caution to check it is free first when Phone Access could not confirm that itself). AutoByteus shows it and does not run it; after running it, press **Check again**.
 
 ## Android setup
 

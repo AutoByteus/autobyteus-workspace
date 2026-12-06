@@ -1,0 +1,114 @@
+Case API-01 — D-3/D-4 Serve read, live on this real Mac (AC-006, AC-007, AC-008)
+Commit tested: working tree (uncommitted server/web changes) on top of 02f05e518a
+Environment: macOS 26.6.2 (25G83), Tailscale CLI 1.104.7, this machine's real Tailscale Serve
+  configuration (not test-owned; read-only — no `tailscale serve` command other than `status` was
+  ever run)
+Date: 2026-12-06
+
+### 1. Ground truth: this machine's real Tailscale Serve configuration, read directly
+
+$ /Applications/Tailscale.app/Contents/MacOS/Tailscale serve status --json
+{
+  "TCP": {
+    "443": { "HTTPS": true },
+    "8443": { "HTTPS": true },
+    "8444": { "HTTPS": true },
+    "8445": { "HTTPS": true },
+    "8446": { "HTTPS": true }
+  },
+  "Web": {
+    "normymac.tail8d40f7.ts.net:443":  { "Handlers": { "/": { "Proxy": "http://127.0.0.1:29695" } } },
+    "normymac.tail8d40f7.ts.net:8443": { "Handlers": { "/": { "Proxy": "http://127.0.0.1:8001" } } },
+    "normymac.tail8d40f7.ts.net:8444": { "Handlers": { "/": { "Proxy": "http://127.0.0.1:5193" } } },
+    "normymac.tail8d40f7.ts.net:8445": { "Handlers": { "/": { "Proxy": "http://127.0.0.1:4851" } } },
+    "normymac.tail8d40f7.ts.net:8446": { "Handlers": { "/": { "Proxy": "http://127.0.0.1:5233" } } }
+  }
+}
+(port 29695 is this Mac's real running production AutoByteus embedded node; 8001 is the real
+registered Docker node "http://localhost:8001" that motivates REQ-008/AC-011; the other three
+ports belong to other apps on this Mac, unrelated to AutoByteus.)
+
+### 2. First run: the built server's own route, under the test harness's own environment
+
+$ pnpm -C autobyteus-server-ts build   # dist/app.js built from the working tree
+$ node <script using test-support/live-e2e/test-runtime-bootstrap.mjs's startBuiltTestServer()>
+    then: fetch(`${server.serverUrl}/rest/remote-access/network/tailscale-serve`)
+ROUTE http status: 200
+ROUTE body: {"tailscaleServe":{"status":"unreadable"}}
+
+This is surprising: Serve plainly has a configuration (section 1), yet the real route — through
+the real NodeNetworkService and the real readTailscaleServeStatus(), no mocks — reports
+"unreadable". Investigated further below (Rule 9: find the cause before reporting a flaky-looking
+result as inconclusive).
+
+### 2. Isolating the cause: the macOS app-bundle Tailscale CLI needs an `SHLVL` variable present
+
+Direct repro of the exact subprocess call `readTailscaleServeStatus()` makes
+(`execFile("/Applications/Tailscale.app/Contents/MacOS/Tailscale", ["serve","status","--json"],
+{timeout:2000})`), varying only the child's environment:
+
+  env = {}                                              -> 10/10 runs: non-JSON output
+    "The Tailscale GUI failed to start: The operation couldn't be completed. (Tailscale.CLIError error 3.)"
+  env = {PATH}                                          ->  0/8 runs JSON
+  env = {HOME}                                          ->  0/8 runs JSON
+  env = {USER}                                          ->  0/8 runs JSON
+  env = {...process.env}  (this shell's full 56 vars)   ->  OK, real JSON
+  env = {...process.env} minus only SHLVL                ->  0/5 runs JSON (non-JSON "GUI failed to
+                                                              start" every time)
+  env = {PATH, HOME, USER, SHLVL: "999"} (bogus value)   ->  5/5 runs JSON
+
+So the presence of *any* `SHLVL` variable (its value does not matter) is what the app-bundle
+Tailscale binary needs to successfully bridge to the already-running Tailscale.app and return its
+real JSON `serve status`, rather than printing a human-readable error and exiting 0 anyway.
+`SHLVL` is bash/zsh's shell-nesting counter: a process launched by a login shell carries it: one
+launched by Finder, the Dock, Launch Services, or any direct `execve`/`spawn` without a shell in
+its ancestry never has it. This is Tailscale's own CLI's behavior (not AutoByteus's), confirmed on
+1.104.7; not something this ticket controls or should special-case against by name, but something
+its own subprocess call must survive.
+
+### 3. Confirming this is the real production app's actual condition, not a harness artifact
+
+The real production AutoByteus.app embedded server is already running on this Mac (this ticket's
+feature is not released yet, so it has no such route; its *environment* is what matters here):
+
+$ ps eww -p 74855   # /Applications/AutoByteus.app/.../AutoByteus … --port 29695
+USER=normy
+PATH=/opt/homebrew/bin:/opt/homebrew/sbin:/Users/normy/.local/bin:/usr/local/bin:/System/Cryptexes/App/usr/bin:/usr/bin:/bin:/usr/sbin:/sbin:/var/run/com.apple.security.cryptexd/codex.system/bootstrap/usr/local/bin:/var/run/com.apple.security.cryptexd/codex.system/bootstrap/usr/bin:/var/run/com.apple.security.cryptexd/codex.system/bootstrap/usr/appleinternal/bin:/pkg/env/global/bin:/opt/homebrew/bin:/Users/normy/.docker/bin
+LOGNAME=normy
+HOME=/Users/normy
+SHELL=/bin/bash
+TMPDIR=/var/folders/hz/4tttqxm93gg0bm4cbxdz3rmr0000gp/T/
+(no SHLVL; `tailscale` is also not on this PATH, confirmed separately — the ENOENT-only fallback
+in readTailscaleServeStatus would not help even if it tried.)
+
+Calling the real, compiled `readTailscaleServeStatus()` (imported from
+`autobyteus-server-ts/dist/remote-access/services/tailscale-serve-status.js`, exactly what
+`NodeNetworkService.getTailscaleServe()` and the route call) from a Node child process given
+*exactly* this real production environment:
+
+$ node real-function-under-production-env.mjs
+REAL_FUNCTION_RESULT {"status":"unreadable"}
+
+Repeating with only `SHLVL` added to that same real production environment:
+
+$ node real-function-with-shlvl.mjs
+REAL_FUNCTION_RESULT_WITH_SHLVL {"status":"read","servedPorts":[{"port":443,"localPort":29695},{"port":8443,"localPort":8001},{"port":8444,"localPort":5193},{"port":8445,"localPort":4851},{"port":8446,"localPort":5233}]}
+
+This exactly matches section 1's ground truth: the real implementation's own code correctly parses
+and reports every real Serve mapping once the subprocess has an `SHLVL` variable — and
+deterministically reports a safe but useless "unreadable" without one.
+
+### Conclusion
+
+On this real, representative Mac (Tailscale Serve genuinely configured, the GUI app running,
+everything D-3/D-4 was designed for), the actual production desktop app's own real environment —
+a normal GUI launch (Finder/Dock/Launch Services), not a Terminal session — lacks `SHLVL`. A
+normal end user's GUI-launched AutoByteus is in the same position: this is not specific to an
+agent's shell or this one dev machine's PATH. So in ordinary use, `readTailscaleServeStatus()`
+would deterministically return `unreadable` even though Tailscale answers normally for a user who
+runs `tailscale serve status --json` themselves, defeating REQ-004/REQ-005's whole purpose (using
+the port Serve already maps, or avoiding a port Serve already uses) every time, falling back to
+REQ-006's safe-but-uninformative caution branch instead. This is a Fail of AC-007/AC-006/AC-008's
+"read" branches under real production conditions, not a mock gap and not an environment limitation
+of this validation (the check ran, against the real system, and the real code; it is the result
+that is wrong) — routed as a failure for `/code_reviewer`'s failure-origin review.

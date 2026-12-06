@@ -28,6 +28,16 @@ export type NodeNetwork = {
   localNetwork: { networkId: string; addresses: string[]; allowed: boolean } | null;
 };
 
+/**
+ * This computer's Tailscale Serve configuration (PFU-004; REQ-004…006): `read` with every port Serve answers on and,
+ * for each, the loopback local port its web root forwards to (`null` for a TCP forward, a path handler, a file/text
+ * handler, or a proxy to another host); `unreadable` when the program is missing, refuses, times out, its output
+ * cannot be parsed, or the node runs in a container.
+ */
+export type TailscaleServeStatus =
+  | { status: "read"; servedPorts: { port: number; localPort: number | null }[] }
+  | { status: "unreadable" };
+
 export type RemoteAccessPairingPayload = {
   version: 1;
   serverBaseUrl: string;
