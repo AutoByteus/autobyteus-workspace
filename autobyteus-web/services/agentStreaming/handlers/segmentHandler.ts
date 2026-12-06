@@ -284,13 +284,15 @@ export function handleSegmentEnd(
  * The agent block that takes an event's output (autobyteus-681 S-1): the last message when it is an agent block that is
  * still open, or that holds output of the event's turn (`turnId`; a block a load brought in is complete, and the rest
  * of its turn continues it). Otherwise a new block. A complete block is never reopened, so output without a turn id
- * after a finished block (a provider-started turn opens with its notice) starts a new one.
+ * after a finished block (a provider-started turn opens with its notice) starts a new one. A block a compaction ended is
+ * never continued: the rest of its turn opens a new block after the card (autobyteus-60).
  */
 export function findOrCreateAIMessage(context: AgentContext, occurredAt: string, turnId?: string | null): AIMessage {
   const lastMessage = context.conversation.messages[context.conversation.messages.length - 1];
   const turn = typeof turnId === 'string' && turnId.trim() ? turnId : undefined;
 
-  if (lastMessage?.type === 'ai' && (!lastMessage.isComplete || (turn !== undefined && lastMessage.turnId === turn))) {
+  if (lastMessage?.type === 'ai' && (!lastMessage.isComplete
+    || (turn !== undefined && lastMessage.turnId === turn && !lastMessage.endedAtCompaction))) {
     if (turn !== undefined) lastMessage.turnId = turn;
     return lastMessage;
   }

@@ -3,14 +3,15 @@ import { createPinia, setActivePinia } from 'pinia';
 import { handleSegmentStart } from '../segmentHandler';
 import { handleToolExecutionStarted } from '../toolLifecycleHandler';
 import { handleSystemTaskNotification } from '../systemTaskNotificationHandler';
-import { handleError } from '../agentStatusHandler';
+import { handleCompactionStatus, handleError } from '../agentStatusHandler';
 import type { AgentContext } from '~/types/agent/AgentContext';
 import { foldHistory, historyFrame, type HistoryFrame } from '~/test-support/historyFrames';
 
 /**
  * autobyteus-681 S-1 (REQ-003, AC-002): one response is one block across a load. A loaded block is complete and holds
  * its latest turn (its frames' turn id, autobyteus-688 C-1); live output of that turn continues it. Another turn after
- * a notice, or an event without a turn id after a finished block, starts a new block, as before.
+ * a notice, or an event without a turn id after a finished block, starts a new block, as before. A block a compaction
+ * ended is not continued (autobyteus-60).
  */
 const at = (seconds: number) => new Date(Date.UTC(2026, 11, 1, 9, 0, seconds)).toISOString();
 const loaded = (frames: HistoryFrame[]): AgentContext => foldHistory('run-1', frames);
@@ -39,6 +40,16 @@ describe('a response stays one block across a load (autobyteus-681)', () => {
     handleToolExecutionStarted({ occurred_at: at(11), invocation_id: 'call-3', tool_name: 'run_bash', turn_id: 'turn-T', arguments: { command: 'pwd' } }, context);
     expect(blocks(context)).toHaveLength(1);
     expect(blocks(context)[0].segments.map((segment: any) => segment.invocationId).filter(Boolean)).toEqual(['call-1', 'call-2', 'call-3']);
+  });
+
+  it('a loaded block that a compaction ended is not continued: its turn\'s output opens one new block (autobyteus-60)', () => {
+    handleCompactionStatus({ occurred_at: at(10), kind: 'provider_compaction_boundary', provider: 'claude', status: 'compacting',
+      source_surface: 'claude.status_compacting', boundary_key: 'b-1', provider_event_id: 'op-1', turn_id: 'turn-T' }, context);
+    handleToolExecutionStarted({ occurred_at: at(11), invocation_id: 'call-2', tool_name: 'run_bash', turn_id: 'turn-T', arguments: { command: 'pwd' } }, context);
+    segmentStart('call-3', 'turn-T', 12);
+    expect(blocks(context).map((block) => block.segments.map((segment: any) => segment.invocationId).filter(Boolean)))
+      .toEqual([['call-1'], ['call-2', 'call-3']]);
+    expect(blocks(context)[1].turnId).toBe('turn-T');
   });
 
   it('another turn starts a new block; a notice opens its own, and its turn\'s output joins it, as live', () => {
