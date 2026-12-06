@@ -76,7 +76,7 @@ export class ApplicationExecutionEventDispatchService {
 
   async resumePendingEvents(): Promise<void> {
     const candidateApplicationIds = new Set<string>([
-      ...(await this.platformStateStore.listKnownApplicationIds()),
+      ...(await this.platformStateStore.listApplicationIdsWithPlatformState()),
       ...(await this.applicationBundleService.listApplications()).map((application) => application.id),
     ]);
     await Promise.all(

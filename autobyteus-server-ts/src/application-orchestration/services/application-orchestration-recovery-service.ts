@@ -69,16 +69,16 @@ export class ApplicationOrchestrationRecoveryService {
 
   async resumeBindings(
     snapshot?: ApplicationCatalogSnapshot | null,
-    knownApplicationIds?: Iterable<string>,
+    applicationIdsWithPlatformState?: Iterable<string>,
   ): Promise<ApplicationRecoveryOutcome[]> {
     const effectiveSnapshot = snapshot ?? await this.applicationBundleService.getCatalogSnapshot();
-    const persistedKnownApplicationIds = knownApplicationIds
-      ? Array.from(knownApplicationIds)
-      : await this.platformStateStore.listKnownApplicationIds();
+    const withPlatformState = applicationIdsWithPlatformState
+      ? Array.from(applicationIdsWithPlatformState)
+      : await this.platformStateStore.listApplicationIdsWithPlatformState();
     const applicationIds = new Set<string>([
       ...effectiveSnapshot.applications.map((application) => application.id),
       ...effectiveSnapshot.diagnostics.map((diagnostic) => diagnostic.applicationId),
-      ...persistedKnownApplicationIds,
+      ...withPlatformState,
     ]);
 
     const outcomes: ApplicationRecoveryOutcome[] = [];

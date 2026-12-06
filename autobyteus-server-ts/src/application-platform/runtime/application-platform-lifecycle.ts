@@ -100,8 +100,8 @@ export class ApplicationPlatformLifecycle {
     this.state = "recovering";
     try {
       await this.dependencies.startupGate.runStartupRecovery(async () => {
-        const persistedKnownApplicationIds = (
-          await this.dependencies.platformStateStore.listKnownApplicationIds()
+        const applicationIdsWithPlatformState = (
+          await this.dependencies.platformStateStore.listApplicationIdsWithPlatformState()
         ).filter((applicationId) => this.isSelected(applicationId));
         const recoveryOutcomes = await this.dependencies.recoveryService.resumeBindings(
           {
@@ -113,12 +113,12 @@ export class ApplicationPlatformLifecycle {
             diagnostics: snapshot.diagnostics.filter((diagnostic) =>
               this.isSelected(diagnostic.applicationId)),
           },
-          persistedKnownApplicationIds,
+          applicationIdsWithPlatformState,
         );
-        this.dependencies.availabilityService.reconcileCatalogSnapshotWithKnownApplications(
+        this.dependencies.availabilityService.reconcileCatalogSnapshotWithPlatformState(
           snapshot,
           {
-            persistedKnownApplicationIds,
+            applicationIdsWithPlatformState,
             recoveryOutcomesByApplicationId: new Map(
               recoveryOutcomes.map((outcome) => [outcome.applicationId, outcome]),
             ),

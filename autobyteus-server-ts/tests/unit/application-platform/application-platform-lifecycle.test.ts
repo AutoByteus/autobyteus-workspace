@@ -41,7 +41,7 @@ const createDependencies = () => ({
     ensureWorkingDirectoriesPrepared: vi.fn(async () => undefined),
   },
   platformStateStore: {
-    listKnownApplicationIds: vi.fn(async () => ["dormant-app", "selected-app"]),
+    listApplicationIdsWithPlatformState: vi.fn(async () => ["dormant-app", "selected-app"]),
   },
   recoveryService: {
     resumeBindings: vi.fn(async () => [{
@@ -51,7 +51,7 @@ const createDependencies = () => ({
     }]),
   },
   availabilityService: {
-    reconcileCatalogSnapshotWithKnownApplications: vi.fn(),
+    reconcileCatalogSnapshotWithPlatformState: vi.fn(),
     quarantineApplication: vi.fn(),
   },
   eventDispatchService: {

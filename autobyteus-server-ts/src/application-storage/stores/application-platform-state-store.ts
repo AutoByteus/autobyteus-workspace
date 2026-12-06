@@ -17,14 +17,24 @@ export class ApplicationPlatformStateStore {
     return this.dependencies.storageLifecycleService;
   }
 
-  /** The applications that have a folder (record A). */
-  async listKnownApplicationIds(): Promise<string[]> {
-    return this.storageLifecycleService.listApplicationIds();
+  /**
+   * The applications with persisted platform state (autobyteus-732, SR-011): the folder rows (record A) whose
+   * `db/platform.sqlite` exists. Not every A row: install writes one before the app has any platform state, and removal
+   * keeps it so a reinstall gets the same folder. Recovery, reconciliation and event resume read this list.
+   */
+  async listApplicationIdsWithPlatformState(): Promise<string[]> {
+    return this.storageLifecycleService.listApplicationIds()
+      .filter((applicationId) => this.hasPlatformState(applicationId));
   }
 
   async getExistingStatePresence(applicationId: string): Promise<ApplicationExistingStatePresence> {
+    return this.hasPlatformState(applicationId) ? "PRESENT" : "ABSENT";
+  }
+
+  /** The one test of "has persisted platform state": a folder record whose `db/platform.sqlite` exists. */
+  private hasPlatformState(applicationId: string): boolean {
     const layout = this.storageLifecycleService.findStorageLayout(applicationId);
-    return layout && fs.existsSync(layout.platformDatabasePath) ? "PRESENT" : "ABSENT";
+    return Boolean(layout && fs.existsSync(layout.platformDatabasePath));
   }
 
   async withDatabase<T>(

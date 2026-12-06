@@ -39,9 +39,14 @@ Each application gets a platform-owned folder with a short name (autobyteus-732)
   before the app-data migration `20261204_application_short_folders` is terminal. That migration moves each folder from
   its released storage-key name to the short name and updates the runs and workspace folders that point into it (a
   failed rename records the long name and the application keeps working there).
+- An A row means "the application has a folder", not "it has state": install writes it before the application has a
+  `db/platform.sqlite`, and removal keeps it. The applications with persisted platform state are the A rows whose
+  `db/platform.sqlite` exists (`ApplicationPlatformStateStore.listApplicationIdsWithPlatformState()`, autobyteus-732
+  SR-011). Startup recovery, catalog reconciliation and pending-event resume read that list, so a removed application
+  that was never opened leaves nothing to recover or quarantine.
 - The public canonical `applicationId` does not change; transport boundaries and app-visible identity keep using it.
-- Platform-owned storage metadata persists that canonical `applicationId` so persisted-known inventory and availability
-  reconciliation can recover the real app identity without depending on folder names.
+- Platform-owned storage metadata persists that canonical `applicationId` so availability reconciliation of the
+  applications with platform state can recover the real app identity without depending on folder names.
 
 Important children:
 
