@@ -1,0 +1,41 @@
+# IMP-04 — whole server unit suite (excerpt; full log not committed: 17.6k lines)
+Command: env -i PATH="$PATH" HOME=<fresh temp> TMPDIR="$TMPDIR" pnpm -C autobyteus-server-ts test:unit
+Commit: working tree that became 3098fc8587 (all source and unit tests; the new signal file not yet tracked by git). Differences to 690eaaed10: the build-studio-server.ts line join (formatting), the AC-006 integration cases and the SDK probe fix (integration only); IMP-05 reruns tests/architecture on 690eaaed10
+Environment: macOS (Darwin 25.5.0); full log at /tmp/741-unit.log on the implementation machine
+Date: 2026-12-06
+Check ID: IMP-04
+Result: 1 failed (tests/architecture/tracked-imports.test.ts: the new configured-mcp-tool-change-signal.ts was untracked at run time; passes on 690eaaed10, IMP-05) | 9967 passed | 9 skipped
+---
+111:stderr | tests/unit/agent-execution/backends/claude/session/claude-session.test.ts > ClaudeSession.verifyResumable > is the typed error for a session the CLI does not have, and its error result and exit fail no turn
+114:stderr | tests/unit/agent-execution/backends/claude/session/claude-session.test.ts > ClaudeSession.verifyResumable > is the typed error for a session the CLI does not have, and its error result and exit fail no turn
+159:stderr | tests/unit/agent-execution/backends/claude/session/claude-session.test.ts > ClaudeSession process lifetime > fails the active turn visibly on an unexpected exit and reopens with resume on the next input (AC-009)
+171:stderr | tests/unit/agent-execution/backends/claude/session/claude-session.test.ts > ClaudeSession process lifetime > marks still-running background tasks stopped on unexpected exit (REQ-009, AC-011)
+6759:stderr | tests/unit/agent-execution/backends/antigravity/agy-stream-process.test.ts > AgyStreamProcess Stop reads the process table once more on a timeout > a non-zero exit is not retried
+6955:     ✓ linked_skills BACKGROUND_STEP leaves a daemon step open at turn end, then writes an exit message the production reader parses  368ms
+16368: ✓ tests/unit/mcp-server-management/services/configured-mcp-tool-change-signal.test.ts (4 tests) 5ms
+16435:stdout | tests/unit/compositions/studio-file-watch-exit.test.ts > studio file watches at process exit > stops both watchers for the exit before the close; the close then finds them stopped
+16458:stdout | tests/unit/compositions/studio-file-watch-exit.test.ts > studio file watches at process exit > stops both watchers for the exit before the close; the close then finds them stopped
+16461:stdout | tests/unit/compositions/studio-file-watch-exit.test.ts > studio file watches at process exit > stops both watchers for the exit before the close; the close then finds them stopped
+16464:stderr | tests/unit/compositions/studio-file-watch-exit.test.ts > studio file watches at process exit > stops both watchers for the exit before the close; the close then finds them stopped
+16467:stderr | tests/unit/compositions/studio-file-watch-exit.test.ts > studio file watches at process exit > stops both watchers for the exit before the close; the close then finds them stopped
+16470:stdout | tests/unit/compositions/studio-file-watch-exit.test.ts > studio file watches at process exit > stops both watchers for the exit before the close; the close then finds them stopped
+16473:stderr | tests/unit/compositions/studio-file-watch-exit.test.ts > studio file watches at process exit > stops both watchers for the exit before the close; the close then finds them stopped
+16476:stdout | tests/unit/compositions/studio-file-watch-exit.test.ts > studio file watches at process exit > closes both watchers normally (OS watches released) when the studio is closed without the exit stop
+16479:stderr | tests/unit/compositions/studio-file-watch-exit.test.ts > studio file watches at process exit > closes both watchers normally (OS watches released) when the studio is closed without the exit stop
+16482:stderr | tests/unit/compositions/studio-file-watch-exit.test.ts > studio file watches at process exit > closes both watchers normally (OS watches released) when the studio is closed without the exit stop
+16485:stdout | tests/unit/compositions/studio-file-watch-exit.test.ts > studio file watches at process exit > closes both watchers normally (OS watches released) when the studio is closed without the exit stop
+16488:stderr | tests/unit/compositions/studio-file-watch-exit.test.ts > studio file watches at process exit > closes both watchers normally (OS watches released) when the studio is closed without the exit stop
+17574:⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+17576: FAIL  tests/architecture/tracked-imports.test.ts > tracked imports > finds no tracked code importing an untracked file in this repository
+17585:+ Tracked code importing files that are not tracked: 6
+17587:+  - autobyteus-server-ts/src/compositions/platform-notice-sources.ts -> ../mcp-server-management/services/configured-mcp-tool-change-signal.js
+17588:+  - autobyteus-server-ts/src/mcp-server-management/services/mcp-config-service.ts -> ./configured-mcp-tool-change-signal.js
+17589:+  - autobyteus-server-ts/src/standalone-application-host/start-standalone-application-host.ts -> ../mcp-server-management/services/configured-mcp-tool-change-signal.js
+17590:+  - autobyteus-server-ts/src/tool-list-updates/services/tool-list-update-service.ts -> ../../mcp-server-management/services/configured-mcp-tool-change-signal.js
+17591:+  - autobyteus-server-ts/src/tool-list-updates/tool-list-updates.ts -> ../mcp-server-management/services/configured-mcp-tool-change-signal.js
+17592:+  - autobyteus-server-ts/tests/integration/tool-list-updates/tool-list-update-service.integration.test.ts -> ../../../src/mcp-server-management/services/configured-mcp-tool-change-signal.js
+17606: Test Files  1 failed | 1183 passed | 5 skipped (1189)
+17607:      Tests  1 failed | 9967 passed | 9 skipped (9977)
+17609:   Duration  882.69s (transform 22.18s, setup 40.96s, import 373.63s, tests 358.37s, environment 834ms)
+17611: ELIFECYCLE  Command failed with exit code 1.
+17612:exit 1
