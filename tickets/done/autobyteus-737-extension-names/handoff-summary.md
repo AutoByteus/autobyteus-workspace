@@ -5,7 +5,7 @@
 - Ticket: `autobyteus-737-extension-names` (Task `project_task_70edc789-f2bf-449e-b17e-3187f1ecd7ad`, requested by `/project_task_manager`): name each network extension by its provider.
 - Date: `2026-12-06`
 - Classification: `task_size: Large`, `architectural_risk: High` (two sealed startup migrations on installed data, an admission rule in the node's gate, a rename across three repositories). Route: architecture review (ARCH-REV-002 `Pass`, 10/10) → implementation → code review (CRR-001 `Pass`) → API/E2E (API-REV-002 `Pass`, 95%) → test-code review (CRR-002 `Pass`, no findings) → delivery.
-- Current Status: `Delivered, not released` (see `release-deployment-report.md`, "Final Status", for the merge commits and the user's checkouts).
+- Current Status: `Delivered, not released`. Merged: this repository `personal` `64ba10aa8e` (merge of the ticket branch); program `autobyteus-network` `main` `c0ab487`; extensions `main` `390eb8d`. The founder's three checkouts are fast-forwarded. See `release-deployment-report.md`, "Final Status".
 - Delivery round: `DR-001`.
 - Repositories, bootstrap and integrated bases:
   - This repository: branch `codex/autobyteus-737-extension-names`; bootstrap base `origin/personal` @ `b441ecbb5c`; integrated base `origin/personal` @ `032c3423ec` (autobyteus-741), merge `e94b60c383`; target `origin/personal`.

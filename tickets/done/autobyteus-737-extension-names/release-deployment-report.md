@@ -114,7 +114,27 @@
 
 ## Repository Finalization
 
-PENDING-FINALIZATION
+- Bootstrap context source: the Task's handoff and the design (this repository's worktree and branch; the other two repositories as ticket-owned clones); finalization target from `RELEASE.md`, "Finalization Target": remote `origin`, branch `personal`.
+- Ticket branch: `codex/autobyteus-737-extension-names` (this repository). The two other repositories' ticket branches have the same name.
+- Ticket branch commit result: `Completed`: `7e85566cc2` (checkpoint of the reviewers' documents), `e94b60c383` (merge of `origin/personal`), `6fce0c9e37` (the ticket archived in `tickets/done/`, with docs sync and delivery records), `483e1516ed` (the recorded runs).
+- Ticket branch push result: `Completed`: this repository `6fce0c9e37`, then `483e1516ed`; the program repository `c0ab487`; the extensions repository `390eb8d`.
+- Finalization target remote: `origin`
+- Finalization target branch: `personal` (this repository); `main` (the two others)
+- Target advanced after verification / acceptance: `No`: re-fetched right before each push; `origin/personal` stayed `032c3423ec`, the extensions and program `origin/main` stayed `0f3077a` and `25f22aa`.
+- Delivery-owned edits protected before re-integration: `Not needed`
+- Re-integration before final merge result: `Not needed`
+- Target branch update result: `Completed`: `finalize/autobyteus-737-extension-names` created from `origin/personal`.
+- Merge into target result: `Completed`: `git merge --no-ff codex/autobyteus-737-extension-names`, merge commit `64ba10aa8e3ed4332c158ba2ee53e7b31312fd47`. The Secret Gate on `origin/personal..HEAD` (14 commits) passed on the merged state; the hygiene and licensing checks passed before the archive commit.
+- Push target branch result: `Completed`: `git push origin HEAD:personal`, `032c3423ec..64ba10aa8e`, read back as `64ba10aa8e`. GitHub printed its standing Dependabot notice for the default branch, unrelated to this change. No workflow started for this push.
+- The two other repositories, `Completed`, by fast-forward to `main` (their linear history; deviation 1 above): program `25f22aa..c0ab487` (read back); its `ci.yml` on `main`, run `47685706405`, all four jobs **success**; extensions `0f3077a..390eb8d` (read back); no workflow started (its workflows run by hand or on a tag). The secret scan (`gitleaks`, this repository's config) of the two repositories' new commits exited 0 before the push.
+- User's checkout of the target branch (path):
+  - `/Users/normy/autobyteus_org/autobyteus-workspace-superrepo` (on `personal`, 0 local commits, 14 behind): `git merge --ff-only origin/personal` took it from `032c3423ec` to `64ba10aa8e`. Its uncommitted work is untouched: `git status --porcelain | shasum` was `e185285d6a896926` (48 entries) before and after.
+  - `/Users/normy/autobyteus_org/autobyteus-extensions` (on `main`, clean, 0 local commits): `0f3077a` to `390eb8d`, still clean.
+  - `/Users/normy/autobyteus_org/autobyteus-network` (on `main`, clean, 0 local commits): `25f22aa` to `c0ab487`, still clean.
+  - Nothing was stashed, reset, checked out or committed in any of them. (The founder's main checkout showed 47 entries when I first looked and 48 later, before I touched anything: his own work, which I did not write.)
+- Repository finalization status: `Completed`
+- Blocker (if applicable): `None`
+- After the merge, a record commit (this documents' finalization, cleanup and final status) goes to `personal` on top of `64ba10aa8e`; the terminal message names it.
 
 ## Release / Publication / Deployment
 
@@ -152,7 +172,14 @@ PENDING-FINALIZATION
 
 ## Post-Finalization Cleanup
 
-PENDING-CLEANUP
+- Dedicated ticket worktree path: `/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-737-extension-names` (this repository); the program and extensions repositories' ticket-owned clones `autobyteus-737-network` and `autobyteus-737-extensions` in the same folder.
+- Worktree cleanup result: the two clones: `Completed` (each was clean, had no stash and held no commit that `origin/main` lacked; removed by exact path). This repository's worktree: removed right after this record commit is pushed; the terminal message gives the result (`git worktree list`).
+- Worktree prune result: `Completed` for the two clones (they were not worktrees of the founder's checkouts, so nothing was registered there); this repository's after its removal.
+- Local ticket branch cleanup result: the two clones went with their folders; this repository: `codex/autobyteus-737-extension-names` and `finalize/autobyteus-737-extension-names` are deleted after the record commit (both merged into `personal`).
+- Remote branch cleanup result: `Completed` for the program and extensions repositories (`git push origin --delete codex/autobyteus-737-extension-names`); this repository's remote ticket branch is deleted after the record commit.
+- Not mine, left in place: `/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-737-scratch` (`dl`, `poc-run`, `poc-scripts`: the Solution Designer's proof-of-concept scratch from the design, `probes/poc-737-contract.mjs`) and API/E2E's clone `/tmp/737-api`.
+- Delivery's scratch (`/tmp/737-delivery`, the base-merge file lists and message files) is removed after the terminal message; delivery's evidence is kept in `evidence/delivery/`.
+- Blocker (if applicable): `None`
 
 ## Escalation / Reroute (Use Only If Final Handoff Cannot Complete)
 
@@ -191,4 +218,12 @@ PENDING-CLEANUP
 
 ## Final Status
 
-PENDING-FINAL-STATUS
+- Verification complete (from the evidence, or the user's check where needed): `Yes` (the real-tailnet update is the founder's check after the release, not a gate of finalization)
+- Repository finalization complete: `Yes` (this repository `64ba10aa8e`; program `c0ab487`; extensions `390eb8d`)
+- Applicable release/deployment/rollout complete or not required: `Not required` (no release requested; the seven steps wait for the founder's word)
+- Applicable safe cleanup complete or not required: `Yes`, apart from this repository's own worktree and branches, which are removed right after the record commit (see "Post-Finalization Cleanup")
+- Unresolved blocker: `None`
+- Successful terminal package eligible for return: `Yes`
+- Terminal package sent to the Solution Designer: `Yes`, sent right after the record commit is pushed
+- Terminal message/reference: the `Delivery Completed` message to `/solution_designer` that names the record commit
+- Open for the founder, carried by the Solution Designer: DEC-737-12 (the `RELEASE.md` wording and the app-before-catalog sentence); each release step in order; the real-tailnet update.
