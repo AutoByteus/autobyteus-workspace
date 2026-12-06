@@ -1,0 +1,14 @@
+Case: API-08 (server typecheck and architecture tests with the new test file)
+Command: env -i PATH HOME=<temp> TMPDIR pnpm -C autobyteus-server-ts typecheck; then pnpm -C autobyteus-server-ts exec vitest run tests/architecture --no-watch
+Commit: be3af4b688
+Environment: macOS Darwin 25.5.0, Node v22.23.1
+Date: 2026-12-06 14:12
+---
+[typecheck] server src (tsconfig.build.json): 0 errors, exit 0, 12.3s
+[typecheck] server tests (tsconfig.tests.json): 924 errors, exit 2, 33.6s
+[typecheck] production errors: 0; test-file errors: 924 in 291 files (baseline 924 in 291 files)
+[typecheck] PASS
+typecheck exit 0
+[2m Test Files [22m [1m[32m16 passed[39m[22m[90m (16)[39m
+[2m      Tests [22m [1m[32m77 passed[39m[22m[90m (77)[39m
+architecture exit 0

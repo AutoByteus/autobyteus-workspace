@@ -1,0 +1,12 @@
+Case: CMR-01-CODEX, CMR-01-CLAUDE (live)
+Command: env -i PATH HOME=$HOME USER LOGNAME TMPDIR RUN_CODEX_E2E=1 RUN_CLAUDE_E2E=1 AUTOBYTEUS_TEST_VAULT=~/.autobyteus-test/vault CMR_E2E_EVIDENCE_DIR=<evidence> ./node_modules/.bin/vitest run tests/e2e/restart-resume/configured-mcp-tools-after-restart.e2e.test.ts --no-watch (in autobyteus-server-ts; the real HOME only to find the CLIs and ~/.codex/auth.json; each server gets its own HOME, CODEX_HOME / CLAUDE_CONFIG_DIR, api-key mode)
+Commit: be3af4b688 (source 690eaaed10)
+Environment: macOS Darwin 25.5.0, Node v22.23.1, built dist/app.js of my worktree; codex codex-cli 0.174.0; claude 2.1.337 (Claude Code)
+Date: 2026-12-06 14:30
+---
+ [32m✓[39m tests/e2e/restart-resume/configured-mcp-tools-after-restart.e2e.test.ts [2m([22m[2m7 tests[22m[2m | [22m[33m5 skipped[39m[2m)[22m[33m 59025[2mms[22m[39m
+     [33m[2m✓[22m[39m CMR-01-CLAUDE: the restored run gets the tool after the load (at once), no false removal; a new run hears it came [33m 24116[2mms[22m[39m
+     [33m[2m✓[22m[39m CMR-01-CODEX: the restored run gets the tool at its next turn start, no false removal; a new run hears it came [33m 27068[2mms[22m[39m
+[2m Test Files [22m [1m[32m1 passed[39m[22m[90m (1)[39m
+[2m      Tests [22m [1m[32m2 passed[39m[22m[2m | [22m[33m5 skipped[39m[90m (7)[39m
+exit 0

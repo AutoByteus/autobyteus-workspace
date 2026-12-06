@@ -1,0 +1,115 @@
+{
+  "label": "codex",
+  "runtimeKind": "codex_app_server",
+  "cases": {
+    "CMR-01-CODEX": {
+      "caseId": "CMR-01-CODEX",
+      "before": {
+        "ok": true,
+        "notices": [],
+        "added": [
+          {
+            "kind": "message",
+            "role": "user",
+            "content": "Look up your cmr_echo tool (an MCP tool) and call it once with text \"CMR-B55234\". Then reply with exactly: DONE"
+          },
+          {
+            "kind": "tool_call",
+            "toolName": "cmr_echo",
+            "toolStatus": "success",
+            "toolError": null,
+            "toolResult": "\"CMR-B55234\""
+          },
+          {
+            "kind": "message",
+            "role": "assistant",
+            "content": "DONE"
+          }
+        ]
+      },
+      "summary": "Running runs after the restart: 1 brought back, 0 skipped, 0 failed",
+      "window": {
+        "r1Tools": null,
+        "r1Notices": [],
+        "r1Seen": [
+          "cmr_echo",
+          "delegate_task",
+          "list_projects",
+          "search_memory",
+          "send_message_to"
+        ],
+        "r2Tools": null,
+        "r2Notices": null,
+        "loadDoneInWindow": false
+      },
+      "r1After": {
+        "ok": true,
+        "notices": [],
+        "seen": [
+          "cmr_echo",
+          "delegate_task",
+          "list_projects",
+          "search_memory",
+          "send_message_to"
+        ],
+        "added": [
+          {
+            "kind": "message",
+            "role": "user",
+            "content": "Look up your cmr_echo tool (an MCP tool) and call it once with text \"CMR-158E2A\". Then reply with exactly: DONE"
+          },
+          {
+            "kind": "tool_call",
+            "toolName": "cmr_echo",
+            "toolStatus": "success",
+            "toolError": null,
+            "toolResult": "\"CMR-158E2A\""
+          },
+          {
+            "kind": "message",
+            "role": "assistant",
+            "content": "DONE"
+          }
+        ]
+      },
+      "r2After": {
+        "ok": true,
+        "notices": [
+          "[Platform notice — tools updated]\n\nYour tools changed. Now available: cmr_echo."
+        ],
+        "seen": [
+          "cmr_echo",
+          "delegate_task",
+          "list_projects",
+          "search_memory",
+          "send_message_to"
+        ],
+        "added": [
+          {
+            "kind": "message",
+            "role": "user",
+            "content": "Look up your cmr_echo tool (an MCP tool) and call it once with text \"CMR-92E007\". Then reply with exactly: DONE"
+          },
+          {
+            "kind": "system_task_notification",
+            "role": null,
+            "content": "[Platform notice — tools updated]\n\nYour tools changed. Now available: cmr_echo."
+          },
+          {
+            "kind": "tool_call",
+            "toolName": "cmr_echo",
+            "toolStatus": "success",
+            "toolError": null,
+            "toolResult": "\"CMR-92E007\""
+          },
+          {
+            "kind": "message",
+            "role": "assistant",
+            "content": "DONE"
+          }
+        ]
+      }
+    }
+  },
+  "model": "gpt-6.1-terra"
+}

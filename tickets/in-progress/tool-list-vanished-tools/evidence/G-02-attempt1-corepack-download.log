@@ -1,0 +1,10 @@
+Case: G-02
+Command: env -i PATH HOME=<temp> TMPDIR USER RUN_RESTART_REMINDER_E2E=1 pnpm -C autobyteus-server-ts exec vitest run tests/e2e/restart-resume/restart-reminder-built-server.e2e.test.ts --no-watch
+Commit: be3af4b688 (source 690eaaed10)
+Environment: macOS Darwin 25.5.0, Node v22.23.1, built dist/app.js of my worktree
+Date: 2026-12-06 14:17
+---
+Error: Error when performing the request to https://registry.npmjs.org/pnpm/-/pnpm-10.28.2.tgz; for troubleshooting help, see https://github.com/nodejs/corepack#troubleshooting
+  [cause]: TypeError: fetch failed
+    [cause]: ConnectTimeoutError: Connect Timeout Error (attempted address: registry.npmjs.org:443, timeout: 10000ms)
+exit 1

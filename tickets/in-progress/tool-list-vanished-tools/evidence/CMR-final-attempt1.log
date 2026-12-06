@@ -1,0 +1,18 @@
+Case: CMR-01..CMR-05, CMR-01-CLAUDE, CMR-01-CODEX (final run of the committed suite, all three gates)
+Command: env -i PATH HOME=$HOME USER LOGNAME TMPDIR RUN_AGY_FAILURE_E2E=1 ANTIGRAVITY_CLI_COMMAND=<abs agy-failure-cli.mjs> RUN_CODEX_E2E=1 RUN_CLAUDE_E2E=1 AUTOBYTEUS_TEST_VAULT=~/.autobyteus-test/vault CMR_E2E_EVIDENCE_DIR=<evidence> ./node_modules/.bin/vitest run tests/e2e/restart-resume/configured-mcp-tools-after-restart.e2e.test.ts --no-watch (in autobyteus-server-ts; the real HOME only to find the CLIs and ~/.codex/auth.json; every server gets its own HOME and CLI home)
+Commit: 9e4c3d09f5 (source 690eaaed10)
+Environment: macOS Darwin 25.5.0, Node v22.23.1, built dist/app.js of my worktree; codex codex-cli 0.174.0; claude 2.1.337 (Claude Code)
+Date: 2026-12-06 14:31
+---
+     [33m[2m✓[22m[39m CMR-01: a restored run gets its configured MCP tool after the background load, with no false removal; a new run hears it came [33m 16731[2mms[22m[39m
+     [33m[2m✓[22m[39m CMR-02: a server that fails at the restart: held while not settled, then a confirmed removal [33m 8308[2mms[22m[39m
+     [33m[2m✓[22m[39m CMR-03: re-discovery gives the tool back with "Now available"; a re-discovery with no change says nothing [33m 9196[2mms[22m[39m
+     [33m[2m✓[22m[39m CMR-04: disable, enable and delete reach the running agent with true notices [33m 13522[2mms[22m[39m
+     [33m[2m✓[22m[39m CMR-05: a definition save during a held re-discovery: the removal waits until settled [33m 13947[2mms[22m[39m
+     [33m[2m✓[22m[39m CMR-01-CLAUDE: the restored run gets the tool after the load (at once), no false removal; a new run hears it came [33m 22497[2mms[22m[39m
+[31m⎯⎯⎯⎯⎯⎯⎯[39m[1m[41m Failed Tests 1 [49m[22m[31m⎯⎯⎯⎯⎯⎯⎯[39m
+[41m[1m FAIL [22m[49m tests/e2e/restart-resume/configured-mcp-tools-after-restart.e2e.test.ts[2m > [22mconfigured MCP tools across a restart (the real Codex app-server)[2m > [22mCMR-01-CODEX: the restored run gets the tool at its next turn start, no false removal; a new run hears it came
+[31m[1mAssertionError[22m: CMR-01-CODEX: R1's cmr_echo works after the load (AC-001) (DONE): expected false to be true // Object.is equality[39m
+[2m Test Files [22m [1m[31m1 failed[39m[22m[90m (1)[39m
+[2m      Tests [22m [1m[31m1 failed[39m[22m[2m | [22m[1m[32m6 passed[39m[22m[90m (7)[39m
+exit 1

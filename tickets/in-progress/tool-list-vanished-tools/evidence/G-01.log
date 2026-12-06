@@ -1,0 +1,14 @@
+Case: G-01
+Command: env -i PATH HOME=<temp> TMPDIR USER RUN_RUNNING_RUNS_E2E=1 pnpm -C autobyteus-server-ts exec vitest run tests/e2e/restart-resume/running-runs-built-server.e2e.test.ts --no-watch
+Commit: be3af4b688 (source 690eaaed10)
+Environment: macOS Darwin 25.5.0, Node v22.23.1, built dist/app.js of my worktree
+Date: 2026-12-06 14:14
+---
+ [32m✓[39m tests/e2e/restart-resume/running-runs-built-server.e2e.test.ts [2m([22m[2m4 tests[22m[2m)[22m[33m 177063[2mms[22m[39m
+     [33m[2m✓[22m[39m RUN-01: graceful restart: the idle Agent run and Team come back running, listed and reachable; the stopped run does not [33m 12400[2mms[22m[39m
+     [33m[2m✓[22m[39m RUN-02: forced kill: the same from the live record [33m 31353[2mms[22m[39m
+     [33m[2m✓[22m[39m RUN-03: a graceful stop during the restore loses no run: the record keeps all seven and the next start brings them back [33m 77735[2mms[22m[39m
+     [33m[2m✓[22m[39m RUN-04: a kill during the restore: the same [33m 55510[2mms[22m[39m
+[2m Test Files [22m [1m[32m1 passed[39m[22m[90m (1)[39m
+[2m      Tests [22m [1m[32m4 passed[39m[22m[90m (4)[39m
+exit 0

@@ -1,0 +1,125 @@
+{
+  "runtimeKind": "codex_app_server",
+  "model": "gpt-6.1-terra",
+  "codeword": "OKAPI-2808",
+  "turns": [
+    {
+      "label": "1 call alpha",
+      "content": "Remember this codeword: OKAPI-2808. Call the list_projects tool once, then reply with exactly: DONE-1",
+      "entries": [
+        {
+          "kind": "message",
+          "role": "user",
+          "content": "Remember this codeword: OKAPI-2808. Call the list_projects tool once, then reply with exactly: DONE-1",
+          "messageId": "e2e-fc69524b-7da5-4ba8-92f7-16002d0f4c54",
+          "turnId": "01a24b9b-7621-72f0-85e8-475e81276716",
+          "dedupeKey": "agent_run_input:e2e:e2e-fc69524b-7da5-4ba8-92f7-16002d0f4c54"
+        },
+        {
+          "kind": "tool_call",
+          "role": null,
+          "content": null,
+          "invocationId": "exec-c346362f-b6f7-46ab-948c-5d976ccdda9c",
+          "toolName": "list_projects",
+          "toolArgs": {},
+          "toolResult": {
+            "projects": [
+              {
+                "projectId": "project_f9d1710d-55b1-45bc-8594-43c846cea983",
+                "name": "Tool List Live 3e7704"
+              }
+            ]
+          },
+          "toolError": null,
+          "toolStatus": "success",
+          "turnId": "01a24b9b-7621-72f0-85e8-475e81276716"
+        },
+        {
+          "kind": "message",
+          "role": "assistant",
+          "content": "DONE-1",
+          "turnId": "01a24b9b-7621-72f0-85e8-475e81276716"
+        }
+      ]
+    },
+    {
+      "label": "2 add beta, call beta",
+      "content": "Call the list_project_tasks tool once with project_id \"project_f9d1710d-55b1-45bc-8594-43c846cea983\". Then reply with DONE-2 followed by the codeword from my first message.",
+      "entries": [
+        {
+          "kind": "message",
+          "role": "user",
+          "content": "Call the list_project_tasks tool once with project_id \"project_f9d1710d-55b1-45bc-8594-43c846cea983\". Then reply with DONE-2 followed by the codeword from my first message.",
+          "messageId": "e2e-6876cc7b-f2ca-4091-914a-2ddd0279a07b",
+          "turnId": "01a24b9b-a1ae-7901-a719-3773c7c12c0f",
+          "dedupeKey": "agent_run_input:e2e:e2e-6876cc7b-f2ca-4091-914a-2ddd0279a07b"
+        },
+        {
+          "kind": "system_task_notification",
+          "role": null,
+          "content": "[Platform notice — tools updated]\n\nYour tools changed. Now available: list_project_tasks.",
+          "senderId": "system.tool_list_update_notifier",
+          "messageId": "fc45b1d3-a482-4540-a8a4-125d2221a3b3"
+        },
+        {
+          "kind": "tool_call",
+          "role": null,
+          "content": null,
+          "invocationId": "exec-317e2aee-42e0-432d-b5ee-34fe2418c012",
+          "toolName": "list_project_tasks",
+          "toolArgs": {
+            "project_id": "project_f9d1710d-55b1-45bc-8594-43c846cea983"
+          },
+          "toolResult": {
+            "projectId": "project_f9d1710d-55b1-45bc-8594-43c846cea983"
+          },
+          "toolError": null,
+          "toolStatus": "success",
+          "turnId": "01a24b9b-a1ae-7901-a719-3773c7c12c0f"
+        },
+        {
+          "kind": "message",
+          "role": "assistant",
+          "content": "DONE-2 OKAPI-2808",
+          "turnId": "01a24b9b-a1ae-7901-a719-3773c7c12c0f"
+        }
+      ]
+    },
+    {
+      "label": "3 remove alpha, try alpha",
+      "content": "Try to call the list_projects tool once. If you do not have it or it fails, do not retry. Then reply with exactly: DONE-3",
+      "entries": [
+        {
+          "kind": "message",
+          "role": "user",
+          "content": "Try to call the list_projects tool once. If you do not have it or it fails, do not retry. Then reply with exactly: DONE-3",
+          "messageId": "e2e-a6d54b3a-3257-481a-9969-c37cb5f0f2c0",
+          "turnId": "01a24b9b-cd21-7ff3-bf40-9a1a9d4ff33f",
+          "dedupeKey": "agent_run_input:e2e:e2e-a6d54b3a-3257-481a-9969-c37cb5f0f2c0"
+        },
+        {
+          "kind": "system_task_notification",
+          "role": null,
+          "content": "[Platform notice — tools updated]\n\nYour tools changed. No longer available: list_projects.",
+          "senderId": "system.tool_list_update_notifier",
+          "messageId": "6324ef17-6d39-4b9f-b6cf-ecbe2ca3e005"
+        },
+        {
+          "kind": "message",
+          "role": "assistant",
+          "content": "DONE-3",
+          "turnId": "01a24b9b-cd21-7ff3-bf40-9a1a9d4ff33f"
+        }
+      ]
+    }
+  ],
+  "seenToolNames": [
+    "{\n  \"version\": 1,\n  \"toolNames\": [\n    \"delegate_task\",\n    \"list_project_tasks\",\n    \"search_memory\",\n    \"send_message_to\"\n  ]\n}\n"
+  ],
+  "terminate": {
+    "terminateAgentRun": {
+      "success": true,
+      "message": "Agent run terminated successfully."
+    }
+  }
+}

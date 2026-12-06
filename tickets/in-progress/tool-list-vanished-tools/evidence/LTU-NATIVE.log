@@ -1,0 +1,12 @@
+Case: LTU-NATIVE
+Command: env -i PATH HOME=<temp> TMPDIR USER  AUTOBYTEUS_TEST_VAULT=~/.autobyteus-test/vault RUN_LIVE_TOOL_LIST_E2E=1 LIVE_TOOL_LIST_RUNTIME=autobyteus LIVE_TOOL_LIST_MODEL=deepseek-v4-flash LIVE_TOOL_LIST_EVIDENCE_DIR=<dir> ./node_modules/.bin/vitest run tests/e2e/runtime/live-tool-list-updates.e2e.test.ts --no-watch (in autobyteus-server-ts)
+Commit: 6d3de2c0be (source 690eaaed10)
+Environment: macOS Darwin 25.5.0, Node v22.23.1, in-process Studio server on a temp data root
+Date: 2026-12-06 14:47
+---
+[22m[39m[2026-12-06T13:47:59.367Z] [WARN] [sandboxes] The sandbox start sweep did not finish: NodeIdentityNotMigratedError: This node's identity is waiting for its data migration.
+ [32m✓[39m tests/e2e/runtime/live-tool-list-updates.e2e.test.ts [2m([22m[2m1 test[22m[2m)[22m[33m 22722[2mms[22m[39m
+     [33m[2m✓[22m[39m call alpha; add beta; call beta with the conversation kept; remove alpha; alpha is refused [33m 22318[2mms[22m[39m
+[2m Test Files [22m [1m[32m1 passed[39m[22m[90m (1)[39m
+[2m      Tests [22m [1m[32m1 passed[39m[22m[90m (1)[39m
+exit 0

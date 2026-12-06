@@ -1,0 +1,206 @@
+{
+  "runtimeKind": "autobyteus",
+  "model": "deepseek-v4-flash",
+  "codeword": "OKAPI-3477",
+  "turns": [
+    {
+      "label": "1 call alpha",
+      "content": "Remember this codeword: OKAPI-3477. Call the list_projects tool once, then reply with exactly: DONE-1",
+      "entries": [
+        {
+          "kind": "message",
+          "role": "user",
+          "content": "Remember this codeword: OKAPI-3477. Call the list_projects tool once, then reply with exactly: DONE-1",
+          "messageId": "e2e-b8128227-b84c-45b3-8374-151dfd3e9424",
+          "turnId": "turn_0001",
+          "dedupeKey": "agent_run_input:e2e:e2e-b8128227-b84c-45b3-8374-151dfd3e9424"
+        },
+        {
+          "kind": "message",
+          "role": "assistant",
+          "content": "I'll save the codeword and call the tool.",
+          "turnId": "turn_0001"
+        },
+        {
+          "kind": "tool_call",
+          "role": null,
+          "content": null,
+          "invocationId": "call_00_ET_zFgpN5irslufgUXZJrKk0953",
+          "toolName": "search_tools",
+          "toolArgs": {
+            "query": "list_projects"
+          },
+          "toolResult": "Found 1 tool. Call one with call_tool: {\"name\": \"<tool name>\", \"arguments\": {<its arguments>}}.\n{\"name\":\"list_projects\",\"description\":\"List every Project on the current node with its stable projectId, name, description and workspaces: the folders the Project is linked to (workspaceRootPath, and the link's description when it has one). Check them before creating a Project for a folder: a folder that is a Project's folder, or inside or around one, belongs to that Project. A field with no value is left out. Does not select or change a Project.\",\"parameters\":{\"type\":\"object\",\"properties\":{},\"required\":[],\"additionalProperties\":false}}",
+          "toolError": null,
+          "toolStatus": "success",
+          "turnId": "turn_0001"
+        },
+        {
+          "kind": "tool_call",
+          "role": null,
+          "content": null,
+          "invocationId": "call_01_ET_rwEdiPR825MkX0CIBRni9328",
+          "toolName": "run_bash",
+          "toolArgs": {
+            "command": "ls /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/live-tool-list-e2e-mLBk0O/memory/semantic/tool-list-live-4b450a 2>/dev/null || echo EMPTY"
+          },
+          "toolResult": {
+            "exitCode": 0,
+            "effectiveCwd": "/private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/live-tool-list-e2e-mLBk0O/workspace"
+          },
+          "toolError": null,
+          "toolStatus": "success",
+          "turnId": "turn_0001"
+        },
+        {
+          "kind": "reasoning",
+          "role": null,
+          "content": "The memory dir listing returned nothing (empty). Let me write the codeword to memory, and call list_projects.",
+          "turnId": "turn_0001"
+        },
+        {
+          "kind": "tool_call",
+          "role": null,
+          "content": null,
+          "invocationId": "call_00_hf3k7ZGw0wrtMLActFRO3571",
+          "toolName": "list_projects",
+          "toolArgs": {},
+          "toolResult": "{\"projects\":[{\"projectId\":\"project_4da1166e-20e2-411c-90d2-bcbaf4dc100c\",\"name\":\"Tool List Live 4b450a\"}]}",
+          "toolError": null,
+          "toolStatus": "success",
+          "turnId": "turn_0001"
+        },
+        {
+          "kind": "tool_call",
+          "role": null,
+          "content": null,
+          "invocationId": "call_01_FIibLsvslNx1aHGgPxzg5034",
+          "toolName": "write_file",
+          "toolArgs": {
+            "path": "/private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/live-tool-list-e2e-mLBk0O/memory/semantic/tool-list-live-4b450a/codewords.md",
+            "content": "# Codewords\n\n- OKAPI-3477 — codeword the user asked me to remember (recorded from a live tool-list check task).\n"
+          },
+          "toolResult": "File created/updated at /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/live-tool-list-e2e-mLBk0O/memory/semantic/tool-list-live-4b450a/codewords.md",
+          "toolError": null,
+          "toolStatus": "success",
+          "turnId": "turn_0001"
+        },
+        {
+          "kind": "message",
+          "role": "assistant",
+          "content": "DONE-1",
+          "turnId": "turn_0001"
+        }
+      ]
+    },
+    {
+      "label": "2 add beta, call beta",
+      "content": "Call the list_project_tasks tool once with project_id \"project_4da1166e-20e2-411c-90d2-bcbaf4dc100c\". Then reply with DONE-2 followed by the codeword from my first message.",
+      "entries": [
+        {
+          "kind": "message",
+          "role": "user",
+          "content": "Call the list_project_tasks tool once with project_id \"project_4da1166e-20e2-411c-90d2-bcbaf4dc100c\". Then reply with DONE-2 followed by the codeword from my first message.",
+          "messageId": "e2e-13bb5137-57ce-4c98-90bb-473d38aff9c2",
+          "turnId": "turn_0002",
+          "dedupeKey": "agent_run_input:e2e:e2e-13bb5137-57ce-4c98-90bb-473d38aff9c2"
+        },
+        {
+          "kind": "system_task_notification",
+          "role": null,
+          "content": "[Platform notice — tools updated]\n\nYour tools changed. Now available: list_project_tasks.",
+          "senderId": "system.tool_list_update_notifier",
+          "messageId": "2d4506f6-eb69-4d80-b9e7-81a3f21ca3b4"
+        },
+        {
+          "kind": "reasoning",
+          "role": null,
+          "content": "I need to find the list_project_tasks tool. It's announced as available — maybe I can call it directly via call_tool. Let me search for it to get its schema.",
+          "turnId": "turn_0002"
+        },
+        {
+          "kind": "tool_call",
+          "role": null,
+          "content": null,
+          "invocationId": "call_00_dd6N7hNtaEPjkB2MlMMi6762",
+          "toolName": "search_tools",
+          "toolArgs": {
+            "query": "list_project_tasks"
+          },
+          "toolResult": "Found 1 tool. Call one with call_tool: {\"name\": \"<tool name>\", \"arguments\": {<its arguments>}}.\n{\"name\":\"list_project_tasks\",\"description\":\"List the Tasks in the explicit project_id, optionally filtered by exact TODO, IN_PROGRESS, DONE or CANCELLED status (CANCELLED = dropped as not needed). Each Task's taskId is its key (e.g. autobyteus-42): use it as the Task's ID in every tool. Each Task is a short entry: taskId, title, status, the Tasks it depends on (dependsOn, by taskId), the bigger Task it is part of (partOf, a taskId), its parts (parts, by taskId), its number of comments (commentCount) and its open assignments (assignments). A field with no value is left out (for example partOf when the Task is part of no bigger Task). Each assignment names the task agent: {kind: agent, agentRunId} for a task agent, or {kind: team, teamRunId, teamCoordinatorAgentRunId} for a task agent team; plus who assigned it (assignedBy) and whether the work was accepted (outcome); accepted work is not necessarily finished. Give a follow-up Task to a task agent with delegate_task and its target_agent_run_id (agentRunId) or target_team_run_id (teamRunId); talk with it using send_message_to and its run id (agentRunId, or teamCoordinatorAgentRunId for a task agent team). A Task whose assignments can't be read is marked assignmentsUnavailable. A Task's description, comments, context files and closed assignments are not listed; get_project_task, when you have it, reads one Task in full.\",\"parameters\":{\"type\":\"object\",\"properties\":{\"project_id\":{\"description\":\"Explicit Project identity on the current node.\",\"type\":\"string\"},\"status\":{\"description\":\"Optional exact business status filter.\",\"type\":\"string\",\"enum\":[\"TODO\",\"IN_PROGRESS\",\"DONE\",\"CANCELLED\"]}},\"required\":[\"project_id\"],\"additionalProperties\":false}}",
+          "toolError": null,
+          "toolStatus": "success",
+          "turnId": "turn_0002"
+        },
+        {
+          "kind": "tool_call",
+          "role": null,
+          "content": null,
+          "invocationId": "call_00_ET_rBUJ8KVTqEU2WYQefqob5152",
+          "toolName": "list_project_tasks",
+          "toolArgs": {
+            "project_id": "project_4da1166e-20e2-411c-90d2-bcbaf4dc100c"
+          },
+          "toolResult": "{\"projectId\":\"project_4da1166e-20e2-411c-90d2-bcbaf4dc100c\"}",
+          "toolError": null,
+          "toolStatus": "success",
+          "turnId": "turn_0002"
+        },
+        {
+          "kind": "message",
+          "role": "assistant",
+          "content": "DONE-2 OKAPI-3477",
+          "turnId": "turn_0002"
+        }
+      ]
+    },
+    {
+      "label": "3 remove alpha, try alpha",
+      "content": "Try to call the list_projects tool once. If you do not have it or it fails, do not retry. Then reply with exactly: DONE-3",
+      "entries": [
+        {
+          "kind": "message",
+          "role": "user",
+          "content": "Try to call the list_projects tool once. If you do not have it or it fails, do not retry. Then reply with exactly: DONE-3",
+          "messageId": "e2e-ffcb651d-b478-4bfa-b177-7d064e7da48d",
+          "turnId": "turn_0003",
+          "dedupeKey": "agent_run_input:e2e:e2e-ffcb651d-b478-4bfa-b177-7d064e7da48d"
+        },
+        {
+          "kind": "system_task_notification",
+          "role": null,
+          "content": "[Platform notice — tools updated]\n\nYour tools changed. No longer available: list_projects.",
+          "senderId": "system.tool_list_update_notifier",
+          "messageId": "bae016b2-92f2-4c83-b586-a2aa47c16507"
+        },
+        {
+          "kind": "tool_call",
+          "role": null,
+          "content": null,
+          "invocationId": "call_00_ET_Tk7TZCnXBqCgbcRPxETg0613",
+          "toolName": "list_projects",
+          "toolArgs": {},
+          "toolResult": null,
+          "toolError": "Tool 'list_projects' not found or configured for agent 'tool_list_live_4b450a_3dc74245ae9a41278e2d4febf9e8afc0'.",
+          "toolStatus": "error",
+          "turnId": "turn_0003"
+        },
+        {
+          "kind": "message",
+          "role": "assistant",
+          "content": "DONE-3",
+          "turnId": "turn_0003"
+        }
+      ]
+    }
+  ],
+  "seenToolNames": [
+    "{\n  \"version\": 1,\n  \"toolNames\": [\n    \"delegate_task\",\n    \"edit_file\",\n    \"list_project_tasks\",\n    \"read_file\",\n    \"run_bash\",\n    \"search_memory\",\n    \"send_message_to\",\n    \"write_file\"\n  ]\n}\n"
+  ],
+  "terminate": {
+    "terminateAgentRun": {
+      "success": true,
+      "message": "Agent run terminated successfully."
+    }
+  }
+}
