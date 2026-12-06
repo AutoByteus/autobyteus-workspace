@@ -1,5 +1,19 @@
 # Handoff — architecture review, autobyteus-60 (compaction-card-placement-60)
 
+## SR-002 (re-review after ARCH-REV-001)
+
+- AR-001 was accepted and verified. `probes/ab60SnapshotOrder.probe.spec.ts.txt` (S1) runs live compaction, then the real `applyAgentStreamSnapshot` into the same context, then live output. It is red on the base and with SR-001 alone, and green with D-4: `AGENT[before], CARD, AGENT[after | live after reconnect]`.
+- D-4: `applyAgentStreamSnapshot` sets `context.state.compactionStatus = null` before the fold, next to its conversation reset, so a reconnect fold starts as a first open.
+- With the SR-001 changes plus D-4 as a prototype (reverted), `components/workspace/agent`, `services/agentStreaming`, `services/eventMonitor` and `stores` pass: 179 files, 1727 tests.
+- Census §E (investigation) lists `compactionStatus`'s writers and readers and the three fold entries. The design's Change Scope gives the effect on each reader. The token meter's mark behaves as on a first open, which is also what today's reconnect does for Claude, because a stored Claude compaction is two frames, started then completed (E-13, E-14).
+- The R-probes now use the server's real frame shape: two frames per Claude compaction, with `provider_event_id` = the operation id.
+- New: AC-009 / SCN-007 under REQ-002 (no intended-behavior change); DS-004.
+- Design cases: 681 → 60 is added to Case 34; Case 41 is new.
+- Still no change to `agentRunStreamReconnection.ts` or its spec.
+
+## SR-001 handoff (kept for reference)
+
+
 - From: Solution Designer, 2026-12-06
 - To: `/architecture_reviewer` (rule: Architecture Design Complete with `architectural_risk=High`)
 - Classification: task_size `Small`, architectural_risk `High`. The full route applies: the Task says "This change is not 'low risk': take an independent code review; do not use the shortened route."

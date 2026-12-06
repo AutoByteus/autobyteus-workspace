@@ -3,14 +3,14 @@
 ## Document Status
 
 - Status: `Approved`
-- Current solution revision ID: `SR-001`
+- Current solution revision ID: `SR-002` (adds the reconnect case SCN-007/AC-009 under REQ-002; intended behavior unchanged)
 - Package identifier: `compaction-card-placement-60`
 - Request / ticket: Project Task autobyteus-60, "Fix the placement of the compaction card", Project `project_f34a9537-07d7-449a-b78f-16368f1aa619`
 - Requested by: `/project_task_manager` (run `project_task_manager_5def73d0ea524e15bf96b1b228286a1b`)
 - Requirements owner: Solution Designer (`software-engineering-team`)
 - Date: 2026-12-06
 - Approved by and reference: Solution Designer within the direction (user informed). The Task states the required outcome, the done-when and the out-of-scope list. These requirements restate them and add no product decision.
-- Exact approved requirements baseline / solution revision: this document at SR-001
+- Exact approved requirements baseline / solution revision: this document at SR-002
 - Behavior-defining supplements and their approved versions: None. The root cause comes from autobyteus-68's `analysis.md` (a context file of this Task).
 
 ## Problem And Desired Outcome
@@ -25,7 +25,7 @@
 | Behavior ID | Kind | Related Scenario IDs | Evidence-Backed Current Behavior | Desired Behavior | Intentionally Preserved Behavior | Investigation Evidence |
 | --- | --- | --- | --- | --- | --- | --- |
 | BEH-001 | User | SCN-001, SCN-002 | Live, same-turn compaction: rows `USER, AGENT[before \| after], CARD` (P1); with two compactions `AGENT[1\|2\|3], CARD, CARD` (P2). | `AGENT[before], CARD, AGENT[after]`; with two compactions `AGENT[1], CARD, AGENT[2], CARD, AGENT[3]`. | — | investigation-notes.md E-1, E-2 |
-| BEH-002 | User | SCN-003 | Reload of a turn with a compaction: `AGENT[before \| after], CARD` (R1); reload during the turn, then live output: `AGENT[before \| after \| live], CARD` (R2). | `AGENT[before], CARD, AGENT[after …]`; live output after the reload continues the block after the card. | — | E-3 |
+| BEH-002 | User | SCN-003, SCN-007 | Reload of a turn with a compaction: `AGENT[before \| after], CARD` (R1); reload during the turn, then live output: `AGENT[before \| after \| live], CARD` (R2). | `AGENT[before], CARD, AGENT[after …]`; live output after the reload continues the block after the card. The same holds when a live view reconnects (its snapshot is folded into the open view). | — | E-3, E-11, E-12 |
 | BEH-003 | User | SCN-004 | Reload during a running turn, then a live compaction, then live output: `AGENT[before \| live after], CARD` (R3). | `AGENT[before], CARD, AGENT[live after]`. | — | E-3 |
 | BEH-004 | User | SCN-005 | Codex: the continuation runs in a new execution turn id; the card is placed correctly (P3). | Unchanged. | Yes | E-2 |
 | BEH-005 | User | SCN-006 | 681: a block a load brought in is complete; live output of its turn continues it (one response, one block); another turn or an event with no turn id starts a new block. | Unchanged when no compaction ended the block. | Yes | E-4 (`turnBlockContinuation.spec.ts`) |
@@ -45,7 +45,7 @@
 | Use-Case ID | Use Case | Related Scenario IDs |
 | --- | --- | --- |
 | UC-001 | Watch a run live while its runtime compacts the context once or several times in one turn | SCN-001, SCN-002, SCN-005 |
-| UC-002 | Open (reload) a run whose stored history holds compactions, including a run still in its turn that then compacts or writes more live | SCN-003, SCN-004, SCN-006 |
+| UC-002 | Open (reload) a run whose stored history holds compactions, including a run still in its turn that then compacts or writes more live, and a live view that reconnects | SCN-003, SCN-004, SCN-006, SCN-007 |
 
 ### Out Of Scope
 
@@ -78,7 +78,7 @@ None.
 | Requirement ID | Requirement | Related Behavior IDs | Priority | Rationale | Feasibility Evidence | Source |
 | --- | --- | --- | --- | --- | --- | --- |
 | REQ-001 | When a provider compaction happens in the middle of a turn, the agent's output after it is shown after the compaction card, and the output before it before the card, live. This holds for every compaction of the turn. | BEH-001 | Must | The card marks where the context was compacted | Prototype E-6 (P1, P2 green) | Task: "the card sits where the compaction happened, live AND after a reload, for one and several compactions per turn" |
-| REQ-002 | The same placement holds after a reload, and for live output or a live compaction that follows a reload of a running turn. | BEH-002, BEH-003 | Must | A reload shows what live showed | Prototype E-6 (R1–R3 green) | Task, same line |
+| REQ-002 | The same placement holds after a reload (a first open or a reconnect of an open view), and for live output or a live compaction that follows a reload of a running turn. | BEH-002, BEH-003 | Must | A reload shows what live showed | Prototype E-6 (R1–R3), E-12 (S1) green | Task, same line |
 | REQ-003 | One response stays one block across a load when no compaction happened in between (681). | BEH-005 | Must | 681's goal stays | `turnBlockContinuation.spec.ts` green with the prototype | Task: "681's goal stays" |
 | REQ-004 | Codex and the other runtimes keep working; old runs still replay. | BEH-004, BEH-006 | Must | No regression elsewhere | P3 and 361 tests green with the prototype | Task: "Codex and other runtimes keep working, and old runs still replay" |
 
@@ -90,6 +90,7 @@ None.
 | AC-002 | REQ-001 | BEH-001 / SCN-002 | Live turn with two compactions and text before, between and after | `AGENT[1], CARD, AGENT[2], CARD, AGENT[3]` | — | Durable spec (P2) |
 | AC-003 | REQ-002 | BEH-002 / SCN-003 | Reload of stored frames: text, a stored compaction, text (turn finished, or still running and then writing live) | `AGENT[before], CARD, AGENT[after …]`; live output joins the block after the card | — | Durable specs (R1, R2) |
 | AC-004 | REQ-002 | BEH-003 / SCN-004 | Reload of a running turn, then a live compaction of that turn, then live output | `AGENT[before], CARD, AGENT[live after]` | — | Durable spec (R3) |
+| AC-009 | REQ-002 | BEH-002 / SCN-007 | A live view sees a Claude compaction, then reconnects (snapshot with the stored frames, live operation id, folded into the same view), then the turn writes more | `AGENT[before], CARD, AGENT[after …]`, with the live output after the card | — | Durable spec (S1) |
 | AC-005 | REQ-004 | BEH-004 / SCN-005 | Codex shape: compaction with a new execution turn id | `AGENT[before], CARD, AGENT[after]` as today | — | P3 durable spec; `AgentCompactionLiveFlow.spec.ts` green |
 | AC-006 | REQ-003 | BEH-005 / SCN-006 | 681's five cases | All green, unchanged | — | `turnBlockContinuation.spec.ts` |
 | AC-007 | REQ-001..004 | all | The rendered conversation, live and after a reload, with text and tool calls before, between and after two compactions | Screenshots show each card between the parts it separates | — | Rendered check by API/E2E |
@@ -103,6 +104,7 @@ None.
 | SCN-002 | User | Same | Same, several times | Two compactions in one turn | Run open | text → compaction → text → compaction → text | Each card in its place | — | Supported Normal Scenario | E-1 (P2) | AC-002 |
 | SCN-003 | User | Person opening a run | Read back what happened | Open a run from history | Stored compaction in a turn | Reload; optionally live output continues | Same as live | — | Supported Normal Scenario | E-3 | AC-003 |
 | SCN-004 | User | Same | Same | Open a running run, then it compacts | Turn running | Reload → live compaction → live output | Card between | — | Supported Normal Scenario | E-3 (R3) | AC-004 |
+| SCN-007 | User | Person watching a run | Keep the card in place across a reconnect | Page hidden ≥30 s, connection lost, or history cursor expired | Live view saw the compaction | Compaction → reconnect snapshot → live output | Card between | — | Supported Normal Scenario | E-11, E-12 (AR-001) | REQ-002, AC-009 |
 | SCN-005 | User | Person watching a Codex run | Same | Codex compacts | Run open | Continuation in a new turn id | Unchanged | — | Supported Normal Scenario | E-2 (P3) | AC-005 |
 | SCN-006 | User | Person reopening a running run | One response, one block | Open a running run | Turn running, no compaction | Reload → live output of the same turn | One block (681) | — | Supported Normal Scenario | E-4 | AC-006 |
 
@@ -132,7 +134,8 @@ None beyond the acceptance criteria.
 | Artifact Path | Purpose | Related IDs | Status | Approval |
 | --- | --- | --- | --- | --- |
 | `probes/ab68CompactionOrder.probe.spec.ts.txt` | Live probes P1–P3 (from autobyteus-68) | AC-001, AC-002, AC-005 | Evidence | N/A |
-| `probes/ab60ReloadOrder.probe.spec.ts.txt` | Reload probes R1–R3 | AC-003, AC-004 | Evidence | N/A |
+| `probes/ab60ReloadOrder.probe.spec.ts.txt` | Reload probes R1–R3 (frames corrected in SR-002) | AC-003, AC-004 | Evidence | N/A |
+| `probes/ab60SnapshotOrder.probe.spec.ts.txt` | Reconnect probe S1 | AC-009 | Evidence | N/A |
 | autobyteus-68 `analysis.md` (Task context file) | Root cause and history | all | Evidence | N/A |
 
 ## Assumptions
@@ -152,7 +155,7 @@ None beyond the acceptance criteria.
 | Requirement ID | Use-Case IDs | Behavior IDs | Acceptance-Criteria IDs | Scenario IDs | Evidence |
 | --- | --- | --- | --- | --- | --- |
 | REQ-001 | UC-001 | BEH-001 | AC-001, AC-002, AC-007 | SCN-001, SCN-002 | E-1, E-6 |
-| REQ-002 | UC-002 | BEH-002, BEH-003 | AC-003, AC-004, AC-007 | SCN-003, SCN-004 | E-3, E-6 |
+| REQ-002 | UC-002 | BEH-002, BEH-003 | AC-003, AC-004, AC-007, AC-009 | SCN-003, SCN-004, SCN-007 | E-3, E-6, E-11, E-12 |
 | REQ-003 | UC-002 | BEH-005 | AC-006 | SCN-006 | E-4 |
 | REQ-004 | UC-001, UC-002 | BEH-004, BEH-006 | AC-005, AC-008 | SCN-005 | E-2, E-5 |
 

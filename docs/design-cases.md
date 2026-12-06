@@ -484,6 +484,7 @@ Principle 11 (one owner per fact) and Principle 15 (one word, one meaning).
   - walks for package and own definitions of every kind.
 - **Why it mattered:** the user's own picture, which the founder ranked first, could have been silently replaced by the package's, or become unremovable.
 - **Notice it by:** a design that widens what an existing field means. List every reader and writer of the field (here grep `avatarUrl`, `avatar_url`), mark which meaning each one needs, and give the old meaning its own field when any consumer still needs it.
+- **Again in autobyteus-681 → autobyteus-60 (the compaction card at the bottom):** for an agent block, `isComplete` meant "closed, never continued". 681 widened it: a complete block of the same turn is continued, so a block a load closed keeps the rest of its turn. It listed the load's readers but not the other writers of `isComplete`. One of them, the provider-compaction close (`handleCompactionStatus`), needed the old meaning: the turn's output after the compaction must start a new block, because the card is placed before the first later block. For runtimes that keep the turn id across a compaction (Claude, Grok, DeepSeek Harness, Antigravity) the card fell to the end of the turn, live and after a reload, from v1.5.15-beta.6. The only guard test had the Codex shape (a new turn id), so it stayed green. Fix: the block records `endedAtCompaction`, and the continue rule never continues such a block. For a rule like this, grep every writer (`markConversationComplete`, `isComplete = true`) as well as every caller.
 
 ### Case 35: "You" Rows Read From Code Branches, Not From A Rendered Delegated Run (autobyteus-674 receipt verification → autobyteus-677)
 
@@ -555,3 +556,18 @@ Principle 1 (a mechanism that identifies a principal by an address: trace every 
 - **The fix:** a connection whose client address equals its local address is this computer too, the address it arrived at. No new party is trusted: a local program, or anything it forwards (NAS-14), already reaches the node as this computer over loopback; a remote device cannot complete a TCP connection with this computer's own address as its source. Another device on the same network keeps the old refusal (its client address never equals this computer's local address).
 - **Why it mattered:** a security rule stated as "this computer, by loopback" was read as the complete rule, when the product's own first-setup check is a self-connection over a routable address, not loopback.
 - **Notice it by:** a rule that identifies a principal by an address. List every address that principal can arrive from — loopback, Tailscale, a Wi-Fi/LAN address — before accepting "this computer" as covered, and run each client flow the gate sits in front of against a real server, not a mocked one.
+
+### Case 41: A Reload Traced Through Its First Open Only (autobyteus-60, ARCH-REV-001 AR-001)
+
+Principle 1 (trace each form of an entry), applied to **the state a fold starts from**.
+
+- **The design said (SR-001):** "live and reload use the same path": a reload folds the stored frames through the live handlers, and the compaction close ends the block at each stored compaction. The reload probes folded into a fresh view (`foldHistory`).
+- **What the code does:** a reload has two forms.
+  - A first open folds into a new view, with `compactionStatus = null`.
+  - A reconnect (page hidden, connection lost, history cursor expired) folds its snapshot into the **open** view. `applyAgentStreamSnapshot` replaces the conversation and the activities but kept the fold's compaction state.
+  - The stored frames carry the live operation id, so the close rule saw the compaction as already handled and did not close the block, and the card fell to the end again after every reconnect.
+  - The probe's stored frame also used an id the server never writes, which hid the collision.
+- **The fix (SR-002, D-4):** the snapshot application resets the fold's compaction state with the rest of the view, so a reconnect fold starts exactly as a first open. A durable spec runs live compaction → the real snapshot application into the same view → live output, with stored frames in the server's real shape.
+- **Why it mattered:** the fix would have passed every probe and still failed for the person who keeps a run open and comes back to it.
+- **Notice it by:** a design that says "a reload goes through the same handlers". List every fold entry (`grep foldAgentFrames(`), note which ones fold into an existing view, and list the state outside the replaced data that the handlers read (here `context.state.compactionStatus`). Build probe frames from the server's writer, not by hand.
+
