@@ -13,7 +13,7 @@ import type { CodexAppServerClient } from "../../../../../src/runtime-management
 import type { CodexAppServerClientManager } from "../../../../../src/runtime-management/codex/client/codex-app-server-client-manager.js";
 import type { CodexClientThreadRouter } from "../../../../../src/agent-execution/backends/codex/thread/codex-client-thread-router.js";
 import type { SystemInstructionCaptureService } from "../../../../../src/agent-memory/services/system-instruction-capture-service.js";
-import { activatedAgentToolMcpRunSessionsStub } from "../../../../helpers/agent-tool-mcp-run-sessions-stub.js";
+import { createAgentToolMcpRunSessionsStub } from "../../../../helpers/agent-tool-mcp-run-sessions-stub.js";
 import { createTestRunWorkspaceSkills } from "../../../../fixtures/run-workspace-skills-fixtures.js";
 
 // The Codex reopen sequence (design: "Codex reopen sequence"), measured in evidence/probe/drive-codex-reopen.mjs.
@@ -107,9 +107,21 @@ describe("CodexThreadManager.reopenThread", () => {
   });
 });
 
-const createBackend = (input: { toolNames?: string[]; extraAppServerConfig?: Record<string, unknown> } = {}) => {
+const createBackend = (input: {
+  toolNames?: string[];
+  extraAppServerConfig?: Record<string, unknown>;
+  /** Whether a requested tool is available now (autobyteus-741: a configured MCP tool registered later). */
+  isAvailable?: (toolName: string) => boolean;
+} = {}) => {
   const context = createRunContext("run-codex", "thread-1", input.toolNames ?? ["alpha"], input.extraAppServerConfig);
-  const runSessions = activatedAgentToolMcpRunSessionsStub("run-codex", runTools(...(input.toolNames ?? ["alpha"])));
+  const isAvailable = input.isAvailable ?? (() => true);
+  const runSessions = createAgentToolMcpRunSessionsStub({
+    enabledTools: (activation) => activation.runtimeExposure.requestedToolNames.filter(isAvailable), isAvailable,
+  });
+  runSessions.activateForRun({
+    owner: { runId: "run-codex" }, sender: { senderRunId: "run-codex" } as never,
+    runtimeExposure: buildRuntimeAgentToolExposure(input.toolNames ?? ["alpha"]),
+  });
   let turns = 0;
   const thread = {
     workingDirectory: "/tmp/codex-reopen",
@@ -220,5 +232,31 @@ describe("CodexAgentRunBackend tool list changes", () => {
     await start("again");
     expect(threadManager.reopenThread).toHaveBeenCalledTimes(2);
     expect(backend.getToolNames()).toEqual(runTools("alpha", "beta", "gamma"));
+  });
+
+  it("re-resolves an unchanged definition against the tools available now and takes them at the next turn start (autobyteus-741 AC-001, AC-007)", async () => {
+    const registered = new Set<string>();
+    const droplet = "droplet_ssh_health_check";
+    const { backend, threadManager, definition, start } = createBackend({
+      toolNames: ["alpha", droplet], isAvailable: (name) => name !== droplet || registered.has(name),
+    });
+    // Resolved in its preparation, before the startup load registered the configured MCP tool.
+    expect(backend.getToolNames()).toEqual(runTools("alpha"));
+
+    registered.add(droplet);
+    expect(await backend.applyDefinitionTools(definition(["alpha", droplet])))
+      .toEqual({ kind: "on_next_turn", toolNames: runTools("alpha", droplet) });
+    expect(backend.getToolNames()).toEqual(runTools("alpha"));
+    expect(await backend.applyDefinitionTools(definition(["alpha", droplet])))
+      .toEqual({ kind: "on_next_turn", toolNames: runTools("alpha", droplet) });
+
+    await start();
+    expect(threadManager.reopenThread).toHaveBeenCalledOnce();
+    expect(threadManager.reopenThread.mock.calls[0]![1]).toMatchObject({
+      mcp_servers: { autobyteus_agent_tools: { enabled_tools: runTools("alpha", droplet) } },
+    });
+    expect(backend.getToolNames()).toEqual(runTools("alpha", droplet));
+    expect(await backend.applyDefinitionTools(definition(["alpha", droplet])))
+      .toEqual({ kind: "unchanged", toolNames: runTools("alpha", droplet) });
   });
 });

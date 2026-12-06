@@ -24,6 +24,10 @@ import { SEEN_TOOL_NAMES_FILE_NAME } from "../../../src/tool-list-updates/provid
 import { createToolListUpdates, type ToolListUpdates } from "../../../src/tool-list-updates/tool-list-updates.js";
 import { TOOL_LIST_UPDATE_NOTICE_HEADER } from "../../../src/tool-list-updates/services/tool-list-update-notice-builder.js";
 import { createSkillUpdateNotices, type SkillUpdateNotices } from "../../../src/skill-update-notices/skill-update-notices.js";
+import {
+  ConfiguredMcpToolChangeSignal,
+  NO_CONFIGURED_MCP_TOOL_CHANGES,
+} from "../../../src/mcp-server-management/services/configured-mcp-tool-change-signal.js";
 
 // DS-001 / DS-005 with the real service, seen-names store, change signal and composite, real
 // AgentRuns over fake backends, and an in-memory definition service (id → tool names).
@@ -37,21 +41,25 @@ afterEach(async () => {
 
 type RuntimeMode = "immediate" | "on_next_turn";
 
-const createWorld = async () => {
+const createWorld = async (options: Readonly<{ configuredMcpTools?: ConfiguredMcpToolChangeSignal }> = {}) => {
   const root = await fs.realpath(await fs.mkdtemp(path.join(os.tmpdir(), "tool-list-int-")));
   tempDirs.push(root);
   const definitions = new Map<string, string[]>();
   const signal = new AgentDefinitionChangeSignal();
   const reads = vi.fn();
+  /** A definition read waits for its gate, if one is set (a slow read). */
+  const gates = new Map<string, Promise<void>>();
   const updates = createToolListUpdates({
     agentDefinitionService: {
       getAgentDefinitionById: async (id: string) => {
         reads(id);
+        await gates.get(id);
         const toolNames = definitions.get(id);
         return (toolNames ? { id, toolNames: [...toolNames] } : null) as never;
       },
     },
     definitionChanges: signal,
+    configuredMcpTools: options.configuredMcpTools ?? NO_CONFIGURED_MCP_TOOL_CHANGES,
     seenToolNamesRetryDelaysMs: [20],
   });
   closers.push(() => updates.close());
@@ -60,18 +68,21 @@ const createWorld = async () => {
     signal.notifyChanged();
     await updates.service.onDefinitionsChanged();
   };
-  return { root, definitions, signal, updates, service: updates.service, save, reads };
+  return { root, definitions, signal, updates, service: updates.service, save, reads, gates };
 };
 
-/** A fake backend runtime: the tools it has, and how it takes a definition's tools. */
-const createRuntime = (initial: string[], mode: RuntimeMode) => {
+/**
+ * A fake backend runtime: the tools it has, and how it takes a definition's tools. It resolves the definition
+ * against the tools available now (`isAvailable`; by default every tool), as every backend does (autobyteus-741).
+ */
+const createRuntime = (initial: string[], mode: RuntimeMode, isAvailable: (toolName: string) => boolean = () => true) => {
   const runtime = {
     has: [...initial],
     pending: null as string[] | null,
     applyCalls: 0,
     applyDefinitionTools: vi.fn(async (definition: { toolNames: string[] }): Promise<AgentRunToolListApplyResult> => {
       runtime.applyCalls += 1;
-      const next = [...definition.toolNames].sort();
+      const next = definition.toolNames.filter(isAvailable).sort();
       const now = [...runtime.has].sort();
       const same = next.length === now.length && next.every((name, index) => name === now[index]);
       if (mode === "immediate") {
@@ -505,5 +516,194 @@ describe("AgentRunPlatformNotices: tool list and skill notices behind one slot",
     notices.prefaceDelivered(run, preface!, "turn-1");
     expect(giving.prefaceDelivered).not.toHaveBeenCalled();
     warn.mockRestore();
+  });
+});
+
+describe("ToolListUpdateService and configured MCP tool changes (autobyteus-741)", () => {
+  const DROPLET = "droplet_ssh_health_check";
+
+  /** A Studio start: the startup load of configured MCP tools is declared and runs after the runs come back. */
+  const createStartupWorld = async () => {
+    const configuredMcpTools = new ConfiguredMcpToolChangeSignal();
+    configuredMcpTools.declareStartupLoad();
+    const world = await createWorld({ configuredMcpTools });
+    const registered = new Set<string>();
+    const isAvailable = (name: string) => name !== DROPLET || registered.has(name);
+    /** The startup load ends: its server registered the tool, or failed. */
+    const finishStartupLoad = (outcome: "registered" | "failed") => configuredMcpTools.runReplacement(async () => {
+      if (outcome === "registered") registered.add(DROPLET);
+    }, { completesStartupLoad: true });
+    /** Holds the definition reads of `definitionId` until the returned function is called. */
+    const holdReads = (definitionId: string) => {
+      let release!: () => void;
+      world.gates.set(definitionId, new Promise<void>((resolve) => { release = resolve; }));
+      return () => { world.gates.delete(definitionId); release(); };
+    };
+    return { ...world, configuredMcpTools, isAvailable, finishStartupLoad, holdReads };
+  };
+
+  const writeRecord = async (memoryDir: string, toolNames: string[]) => {
+    mkdirSync(memoryDir, { recursive: true });
+    await fs.writeFile(path.join(memoryDir, SEEN_TOOL_NAMES_FILE_NAME), JSON.stringify({ version: 1, toolNames }));
+  };
+
+  /** Waits until a pass has applied the definition to this runtime again. */
+  const appliedAgain = async (runtime: ReturnType<typeof createRuntime>, callsBefore: number) => {
+    await vi.waitFor(() => expect(runtime.applyCalls).toBeGreaterThan(callsBefore));
+    await settle();
+  };
+
+  /** The founder's run: restored with a record that lists the configured tool, which is not registered yet. */
+  const restoredRun = async (world: Awaited<ReturnType<typeof createStartupWorld>>, runId: string) => {
+    world.definitions.set("def", ["alpha", DROPLET]);
+    const memoryDir = path.join(world.root, "memory", runId);
+    await writeRecord(memoryDir, ["alpha", DROPLET]);
+    const runtime = createRuntime(["alpha"], "immediate", world.isAvailable);
+    const agent = createAgentRun({ runId, definitionId: "def", memoryDir, inputPreface: world.service, runtime });
+    world.service.runPublished(agent.run, "restore");
+    return { agent, runtime, memoryDir };
+  };
+
+  it("holds a restored run's removal while the startup load runs, and says nothing once the load registers the tool (AC-003, AC-004)", async () => {
+    const world = await createStartupWorld();
+    const { agent, runtime, memoryDir } = await restoredRun(world, "run-restored");
+    expect((await agent.send("Back again.")).message.content).toBe("Back again.");
+    await settle();
+    expect((await readRecord(memoryDir)).toolNames).toEqual(["alpha", DROPLET]);
+    await agent.endTurn();
+
+    const callsBefore = runtime.applyCalls;
+    await world.finishStartupLoad("registered");
+    await appliedAgain(runtime, callsBefore);
+    expect(runtime.has).toEqual(["alpha", DROPLET]);
+    expect((await agent.send("And now?")).message.content).toBe("And now?");
+    expect(agent.notices()).toEqual([]);
+    expect((await readRecord(memoryDir)).toolNames).toEqual(["alpha", DROPLET]);
+  });
+
+  it("announces and records the removal once the startup load ends without the tool (AC-004 alternate)", async () => {
+    const world = await createStartupWorld();
+    const { agent, runtime, memoryDir } = await restoredRun(world, "run-failed-server");
+    expect((await agent.send("Back again.")).message.content).toBe("Back again.");
+    await agent.endTurn();
+
+    const callsBefore = runtime.applyCalls;
+    await world.finishStartupLoad("failed");
+    await appliedAgain(runtime, callsBefore);
+    expect((await agent.send("Still there?")).message.content).toContain(`Your tools changed. No longer available: ${DROPLET}.`);
+    await vi.waitFor(async () => expect((await readRecord(memoryDir)).toolNames).toEqual(["alpha"]));
+  });
+
+  it("gives a run created while the startup load runs its tool when the load ends, and tells it (AC-005)", async () => {
+    const world = await createStartupWorld();
+    world.definitions.set("def", ["alpha", DROPLET]);
+    const memoryDir = path.join(world.root, "memory", "run-new");
+    const runtime = createRuntime(["alpha"], "immediate", world.isAvailable);
+    const agent = createAgentRun({ runId: "run-new", definitionId: "def", memoryDir, inputPreface: world.service, runtime });
+    world.service.runPublished(agent.run, "new");
+    await vi.waitFor(async () => expect((await readRecord(memoryDir)).toolNames).toEqual(["alpha"]));
+
+    const callsBefore = runtime.applyCalls;
+    await world.finishStartupLoad("registered");
+    await appliedAgain(runtime, callsBefore);
+    expect(runtime.has).toEqual(["alpha", DROPLET]);
+    expect((await agent.send("Check the droplet.")).message.content)
+      .toContain(`Your tools changed. Now available: ${DROPLET}.\n\nCheck the droplet.`);
+  });
+
+  it("holds the removal of a run that the settle pass has not reached yet (AR-001 a)", async () => {
+    const world = await createStartupWorld();
+    world.definitions.set("def-a", ["alpha"]);
+    const earlier = createAgentRun({
+      runId: "run-a", definitionId: "def-a", memoryDir: null, inputPreface: world.service, runtime: createRuntime(["alpha"], "immediate"),
+    });
+    world.service.runPublished(earlier.run, "new");
+    await settle();
+    const { agent, runtime, memoryDir } = await restoredRun(world, "run-b");
+    await settle();
+
+    // The settle pass reaches run-a first and waits there on its definition read.
+    const release = world.holdReads("def-a");
+    const readsBefore = world.reads.mock.calls.length;
+    await world.finishStartupLoad("registered");
+    await settle();
+    expect((await agent.send("Status?")).message.content).toBe("Status?");
+    expect(world.reads.mock.calls.length).toBeGreaterThan(readsBefore);
+    expect(runtime.has).toEqual(["alpha"]);
+    expect((await readRecord(memoryDir)).toolNames).toEqual(["alpha", DROPLET]);
+
+    const callsBefore = runtime.applyCalls;
+    release();
+    await appliedAgain(runtime, callsBefore);
+    expect(runtime.has).toEqual(["alpha", DROPLET]);
+    await agent.endTurn();
+    expect((await agent.send("Again.")).message.content).toBe("Again.");
+    expect(agent.notices()).toEqual([]);
+  });
+
+  it("re-resolves a run published after the settle pass started, so it has the tool and hears no removal (AR-001 b)", async () => {
+    const world = await createStartupWorld();
+    world.definitions.set("def-a", ["alpha"]);
+    const earlier = createAgentRun({
+      runId: "run-a", definitionId: "def-a", memoryDir: null, inputPreface: world.service, runtime: createRuntime(["alpha"], "immediate"),
+    });
+    world.service.runPublished(earlier.run, "new");
+    await settle();
+    const release = world.holdReads("def-a");
+    await world.finishStartupLoad("registered");
+    await settle();
+
+    // Its tools were resolved in its preparation (Codex, ACP, AGY, native), before the load registered the tool.
+    const { agent, runtime } = await restoredRun(world, "run-late");
+    expect((await agent.send("Back.")).message.content).toBe("Back.");
+    expect(runtime.has).toEqual(["alpha", DROPLET]);
+    release();
+    await settle();
+    await agent.endTurn();
+    expect((await agent.send("Again.")).message.content).toBe("Again.");
+    expect(agent.notices()).toEqual([]);
+  });
+
+  it("delivers a removal that the settle pass confirms to a busy run at once, though its names did not change (AR-001 c)", async () => {
+    const world = await createStartupWorld();
+    world.definitions.set("def", ["alpha", DROPLET]);
+    const memoryDir = path.join(world.root, "memory", "run-busy");
+    await writeRecord(memoryDir, ["alpha", DROPLET]);
+    const runtime = createRuntime(["alpha"], "immediate", world.isAvailable);
+    const posted: AgentInputUserMessage[] = [];
+    const run = {
+      runId: "run-busy",
+      config: { agentDefinitionId: "def", memoryDir },
+      getStatusSnapshot: () => ({ status: "running" }),
+      getToolNames: runtime.getToolNames,
+      applyDefinitionTools: runtime.applyDefinitionTools,
+      postUserMessage: vi.fn(async (message: AgentInputUserMessage, opts: { lifecycleObserver?: (fact: AgentRunInputLifecycle) => void }) => {
+        posted.push(message);
+        queueMicrotask(() => opts.lifecycleObserver?.({ kind: "forwarded", turnId: "turn-2" } as AgentRunInputLifecycle));
+        return { accepted: true };
+      }),
+    } as unknown as AgentRun;
+    world.service.runPublished(run, "restore");
+    expect(await world.service.takePreface(run, { dispatchKind: "start_turn" })).toBeNull();
+
+    await world.finishStartupLoad("failed");
+    await vi.waitFor(() => expect(posted).toHaveLength(1));
+    expect(posted[0]!.content).toContain(`Your tools changed. No longer available: ${DROPLET}.`);
+    await vi.waitFor(async () => expect((await readRecord(memoryDir)).toolNames).toEqual(["alpha"]));
+  });
+
+  it("announces a definition change's removal as before once the configured tools are settled (BEH-004)", async () => {
+    const world = await createStartupWorld();
+    world.definitions.set("def", ["alpha", "beta"]);
+    const agent = createAgentRun({
+      runId: "run-def", definitionId: "def", memoryDir: path.join(world.root, "memory", "run-def"),
+      inputPreface: world.service, runtime: createRuntime(["alpha", "beta"], "immediate"),
+    });
+    world.service.runPublished(agent.run, "new");
+    await world.finishStartupLoad("registered");
+    await settle();
+
+    await world.save("def", ["alpha"]);
+    expect((await agent.send("Go.")).message.content).toContain("Your tools changed. No longer available: beta.");
   });
 });

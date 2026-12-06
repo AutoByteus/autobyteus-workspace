@@ -37,7 +37,12 @@ const failingLoadFixture = (): string => {
   return writeCustomFixture(failing);
 };
 
-const createRestoredRun = async (reopenFixtures: string[]) => {
+const createRestoredRun = async (reopenFixtures: string[], options: Readonly<{
+  toolNames?: string[];
+  /** Whether a requested tool is available now (autobyteus-741: a configured MCP tool registered later). */
+  isAvailable?: (toolName: string) => boolean;
+}> = {}) => {
+  const isAvailable = options.isAvailable ?? (() => true);
   const fixtures = [fixturePath("load"), ...reopenFixtures];
   let spawned = 0;
   const launches: AcpRunLaunchRequest[] = [];
@@ -54,12 +59,14 @@ const createRestoredRun = async (reopenFixtures: string[]) => {
   const skill = { name: "codebook" } as never;
   const cleanupSkills = vi.fn(async () => undefined);
   // The session opens with the restored run's exposure, as the real Agent Tools session does.
-  const mcpSessions = createAgentToolMcpRunSessionsStub({ enabledTools: (input) => input.runtimeExposure.requestedToolNames });
+  const mcpSessions = createAgentToolMcpRunSessionsStub({
+    enabledTools: (input) => input.runtimeExposure.requestedToolNames.filter(isAvailable), isAvailable,
+  });
   const factory = new AcpAgentRunBackendFactory({
     launchProfile,
     sessionProfile: grokBuildSessionProfile,
     definitions: { getAgentDefinitionById: async () => new AgentDefinition({
-      id: "def-1", name: "Reviewer", role: "Code reviewer", description: "Reviews code", toolNames: ["alpha"],
+      id: "def-1", name: "Reviewer", role: "Code reviewer", description: "Reviews code", toolNames: options.toolNames ?? ["alpha"],
     }) } as never,
     skills: { resolveSkillScope: () => "CONFIGURED", resolveConfiguredSkillBindingsForAgent: () => [] } as never,
     workspaces: { resolveWorkingDirectory: async () => tempDir("acp-reopen-ws-") },
@@ -178,5 +185,25 @@ describe("AcpAgentRunBackend tool list reopen (Grok)", () => {
     expect(await run.backend.applyDefinitionTools(run.definition(["alpha"]))).toEqual({ kind: "unchanged", toolNames: runTools("alpha") });
     expect(await run.start()).toMatchObject({ forwarded: true });
     expect(run.processes).toHaveLength(1);
+  });
+
+  it("re-resolves an unchanged definition against the tools available now and takes them at the next turn start (autobyteus-741 AC-001, AC-007)", async () => {
+    const registered = new Set<string>();
+    const droplet = "droplet_ssh_health_check";
+    const run = await createRestoredRun([fixturePath("load")], {
+      toolNames: ["alpha", droplet], isAvailable: (name) => name !== droplet || registered.has(name),
+    });
+    // Restored before the startup load registered the configured MCP tool.
+    expect(run.backend.getToolNames()).toEqual(runTools("alpha"));
+
+    registered.add(droplet);
+    expect(await run.backend.applyDefinitionTools(run.definition(["alpha", droplet])))
+      .toEqual({ kind: "on_next_turn", toolNames: runTools("alpha", droplet) });
+    expect(await run.start()).toMatchObject({ forwarded: true });
+    expect(run.processes).toHaveLength(2);
+    expect(run.backend.getToolNames()).toEqual(runTools("alpha", droplet));
+    await waitFor(() => run.events.some((event) => event.eventType === AgentRunEventType.TURN_COMPLETED));
+    expect(await run.backend.applyDefinitionTools(run.definition(["alpha", droplet])))
+      .toEqual({ kind: "unchanged", toolNames: runTools("alpha", droplet) });
   });
 });

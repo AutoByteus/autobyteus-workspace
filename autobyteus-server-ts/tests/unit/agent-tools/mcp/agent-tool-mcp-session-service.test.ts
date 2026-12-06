@@ -81,6 +81,7 @@ class FakeConfiguredMcpTool extends BaseTool {
 class FakeToolRegistry {
   private readonly definitions = new Map<string, ToolDefinition>();
   register(definition: ToolDefinition): void { this.definitions.set(definition.name, definition); }
+  unregister(name: string): void { this.definitions.delete(name); }
   getToolDefinition(name: string): ToolDefinition | undefined { return this.definitions.get(name); }
   createTool(name: string): BaseTool {
     const definition = this.definitions.get(name);
@@ -90,6 +91,91 @@ class FakeToolRegistry {
     return tool;
   }
 }
+
+const DROPLET_TOOL_NAME = "droplet_ssh_health_check";
+const dropletToolDefinition = () => new ToolDefinition(
+  DROPLET_TOOL_NAME, "Health check", ToolOrigin.MCP, "MCP",
+  () => new ParameterSchema(), () => null,
+  { customFactory: () => new FakeConfiguredMcpTool(), metadata: { mcp_server_id: "ssh_remote" } },
+);
+
+describe("AgentToolMcpSessionService.replaceForRun against the tools available now (autobyteus-741)", () => {
+  const setup = () => {
+    const registry = new AgentToolMcpSessionRegistry();
+    const toolRegistry = new FakeToolRegistry();
+    const catalog = new AgentToolMcpCatalog({ adapters: [buildSendMessageAdapter()], registry: toolRegistry as never });
+    const streams = new AgentToolsMcpSessionStreams();
+    const notifyToolsChanged = vi.spyOn(streams, "notifyToolsChanged");
+    const service = buildService(registry, catalog, undefined, null, streams);
+    const exposure = resolveRuntimeAgentToolExposure({ toolNames: [DROPLET_TOOL_NAME, SEND_MESSAGE_TO_TOOL_NAME] });
+    // A restored run's session is activated before the startup load registers its configured MCP tool.
+    const activation = service.activateForRun({ owner: { runId: "run-r" }, sender: buildSender("run-r"), runtimeExposure: exposure });
+    return { registry, toolRegistry, service, notifyToolsChanged, exposure, activation };
+  };
+
+  it("gives a session activated before its configured MCP tool was registered that tool with the same exposure, once (AC-001, AC-007)", () => {
+    const { registry, toolRegistry, service, notifyToolsChanged, exposure, activation } = setup();
+    expect(service.describeForRun("run-r").enabledTools).not.toContain(DROPLET_TOOL_NAME);
+
+    toolRegistry.register(dropletToolDefinition());
+    const replaced = service.replaceForRun({ runId: "run-r", runtimeExposure: exposure });
+    expect(replaced.enabledTools).toContain(DROPLET_TOOL_NAME);
+    expect(registry.getSession(activation.sessionId)!.toolRoutes[DROPLET_TOOL_NAME]).toEqual({
+      kind: "configured_mcp_tool", registeredToolName: DROPLET_TOOL_NAME, mcpServerId: "ssh_remote",
+    });
+    expect(notifyToolsChanged).toHaveBeenCalledOnce();
+
+    // Nothing changed since: the record stays, and the streams hear nothing.
+    const record = registry.getSession(activation.sessionId);
+    const again = service.replaceForRun({ runId: "run-r", runtimeExposure: exposure });
+    expect(again).toEqual(replaced);
+    expect(registry.getSession(activation.sessionId)).toBe(record);
+    expect(notifyToolsChanged).toHaveBeenCalledOnce();
+  });
+
+  it("drops a configured MCP tool that is no longer registered, and tells the streams (REQ-005)", () => {
+    const { toolRegistry, service, notifyToolsChanged, exposure } = setup();
+    toolRegistry.register(dropletToolDefinition());
+    service.replaceForRun({ runId: "run-r", runtimeExposure: exposure });
+    toolRegistry.unregister(DROPLET_TOOL_NAME);
+    expect(service.replaceForRun({ runId: "run-r", runtimeExposure: exposure }).enabledTools).not.toContain(DROPLET_TOOL_NAME);
+    expect(notifyToolsChanged).toHaveBeenCalledTimes(2);
+  });
+
+  it("compares application routes by identity and declaration fingerprint, not by the cloned object", () => {
+    const registry = new AgentToolMcpSessionRegistry();
+    const resolveSelectedRoutes = vi.fn();
+    const capability = { resolveSelectedRoutes, invoke: vi.fn(), close: vi.fn() } as unknown as ApplicationAgentToolCapability;
+    const streams = new AgentToolsMcpSessionStreams();
+    const notifyToolsChanged = vi.spyOn(streams, "notifyToolsChanged");
+    const service = buildService(registry, new AgentToolMcpCatalog({ adapters: [] }), undefined, capability, streams);
+    const route = (fingerprint: string, bindingId = "binding-1"): ApplicationAgentToolRoute => ({
+      kind: "application_agent_tool",
+      identity: { applicationId: "brief-studio", bindingId, producer: { kind: "agent", agentRunId: "run-app" } },
+      declarationSnapshot: {
+        declaration: { name: "get_brief_context", description: `Context ${fingerprint}`, inputSchema: { type: "object", properties: {} } },
+        fingerprint,
+      },
+    }) as ApplicationAgentToolRoute;
+    resolveSelectedRoutes.mockImplementation(() => new Map([["get_brief_context", route("v1")]]));
+    const exposure = buildRuntimeAgentToolExposure(["get_brief_context"]);
+    service.activateForRun({
+      owner: { runId: "run-app" }, sender: buildSender("run-app"), runtimeExposure: exposure,
+      executionContext: { applicationExecutionContext: {
+        applicationId: "brief-studio", bindingId: "binding-1", producer: { agentRunId: "run-app", displayName: "Brief agent" },
+      } },
+    });
+
+    service.replaceForRun({ runId: "run-app", runtimeExposure: exposure });
+    expect(notifyToolsChanged).not.toHaveBeenCalled();
+    resolveSelectedRoutes.mockImplementation(() => new Map([["get_brief_context", route("v2")]]));
+    service.replaceForRun({ runId: "run-app", runtimeExposure: exposure });
+    expect(notifyToolsChanged).toHaveBeenCalledOnce();
+    resolveSelectedRoutes.mockImplementation(() => new Map([["get_brief_context", route("v2", "binding-2")]]));
+    service.replaceForRun({ runId: "run-app", runtimeExposure: exposure });
+    expect(notifyToolsChanged).toHaveBeenCalledTimes(2);
+  });
+});
 
 describe("AgentToolMcpSessionService", () => {
   it("activates a deterministic headerless descriptor and active-only record", () => {
