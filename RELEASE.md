@@ -866,11 +866,14 @@ release run, never by it.
   exception) and the node's side are documented in
   `autobyteus-server-ts/docs/modules/application_listing.md`.
 
-### AutoByteus Network program
+### AutoByteus Tailscale program
 
-The program the Tailscale extension (id `private-network`) runs (a Tailscale
+The program the Tailscale extension (id `private-network-tailscale`) runs (a Tailscale
 `tsnet` build that joins the owner's tailnet in userspace) is maintained in the
-independent `AutoByteus/autobyteus-network` repository, with its own workflows
+independent `AutoByteus/autobyteus-tailscale` repository (named
+`AutoByteus/autobyteus-network` until its first release under the new name;
+never give a new repository the old name, or GitHub's redirect of the old
+download links breaks), with its own workflows
 (`ci.yml` on every push; `release.yml`, run by hand, builds the five platforms
 from one commit and publishes only with `publish`) and its own versions. The
 app does not ship it: the extension downloads the release its package pins.
@@ -879,11 +882,11 @@ Nothing in that repository is released without the founder's word.
 - **Order, each step on the founder's word:** release the program
   (`v<version>`) → fill each platform's archive SHA-256 (`PROGRAM_SHA256`, from
   that release's `SHA256SUMS`) into the extension package → release the package
-  (`private-network-v<version>`) → its catalog entry and the catalog → the
+  (`private-network-tailscale-v<version>`) → its catalog entry and the catalog → the
   AutoByteus app that uses it. A package whose `PROGRAM_SHA256` still holds
   placeholders is never released, and until the catalog lists
-  `private-network` the Tailscale extension is not offered, and the app's
-  Private network card has nothing to install.
+  `private-network-tailscale` the Tailscale extension is not offered under
+  Settings → Extensions → Network providers.
 - **Before the program release:** its CI is green on the release commit on all
   three operating systems; the binary is built with
   `-tags ts_omit_logtail,ts_omit_peerapiserver` (`go version -m` shows both)
