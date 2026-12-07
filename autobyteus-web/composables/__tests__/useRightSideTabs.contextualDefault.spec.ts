@@ -157,6 +157,38 @@ describe('useRightSideTabs contextual default (D-17)', () => {
     expect(api().activeTab.value).toBe('teamMembers')
   })
 
+  // CR-H-001 (API/E2E X3): the open pushes its route, and onBeforeRouteUpdate clears its token before the route (the
+  // scope) updates. A pick in that gap still belongs to the open.
+  it('keeps a tab picked after the open cleared its token and before its scope arrived', async () => {
+    const { Host, api } = await loadSubject()
+    mount(Host)
+    selectionIntent.value = Symbol('the member click')
+    selectionIntent.value = null
+    api().selectTabExplicitly('artifacts')
+    target.value = { kind: 'agent_org_direct_agent', collaborationMessages: { rootKind: 'agent_org', rootRunId: 'org-1' }, context: { state: { runId: 'manager-1' } } }
+    await nextTick()
+    expect(api().activeTab.value).toBe('artifacts')
+  })
+
+  it('keeps the pick through an interim scope of the open, then releases it for another scope (OBS-H-1)', async () => {
+    const { Host, api } = await loadSubject()
+    mount(Host)
+    selectionIntent.value = Symbol('a member click while a chat is shown')
+    api().selectTabExplicitly('files')
+    // An interim view before the open commits (its token still set): the pick stays and the open goes on.
+    target.value = chatTarget('member-own-view')
+    await nextTick()
+    expect(api().activeTab.value).toBe('files')
+    selectionIntent.value = null
+    target.value = { kind: 'agent_org_direct_agent', collaborationMessages: { rootKind: 'agent_org', rootRunId: 'org-2' }, context: { state: { runId: 'manager-2' } } }
+    await nextTick()
+    expect(api().activeTab.value).toBe('files')
+    // Another scope with no new open: the pick is released, and it gets its default.
+    target.value = teamTarget('team-X')
+    await nextTick()
+    expect(api().activeTab.value).toBe('teamMembers')
+  })
+
   it('applies the default when the pick was made with no open in progress, or for an earlier open', async () => {
     const { Host, api } = await loadSubject()
     mount(Host)

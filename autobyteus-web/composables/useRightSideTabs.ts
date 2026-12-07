@@ -25,16 +25,23 @@ const activeTab = ref<TabName>('terminal');
  * standalone run. It is applied when a tabs host mounts or the scope changes, and only when the
  * scope differs from the last one it was applied for, so reopening the same run keeps its tab.
  * A tab chosen explicitly (strip or tab bar) while no host is mounted wins at the next mount. A tab chosen while an open is
- * in progress belongs to that open: its scope, when it arrives, does not take the tab back (autobyteus-685 REQ-H1). An open
- * is a run-tree selection, by the intent token it begins (`agentSelectionStore.beginSelectionIntent`); the selection clears
- * its token when it commits, which is when the scope arrives, so a pick stands while no newer open has begun since.
+ * in progress belongs to that open: its scope, when it arrives, does not take the tab back (autobyteus-685 REQ-H1).
+ * An open is a run-tree selection, from the intent token it begins (`agentSelectionStore.beginSelectionIntent`) to the
+ * first scope that arrives after it committed. The token does not live that long: the open's route push clears it in
+ * `onBeforeRouteUpdate` (`useWorkspaceRouteSelection`) before the route, and so the scope, updates. So the open is tracked
+ * here: it begins at a new token, is committed when that token is cleared, and ends when a scope arrives after that. A
+ * scope that arrives earlier (none, or an interim view) does not end it. Once the open's scope has applied, that scope
+ * coming back keeps the pick; another scope releases it and gets its default.
  */
 const lastAppliedScopeKey = ref<string | null | undefined>(undefined);
 const pendingExplicitTab = ref<TabName | null>(null);
-/** The open in progress when the user last chose a tab (its intent token); null when no open was in progress. */
-let explicitTabIntent: symbol | null = null;
-/** The intent token of the latest open begun. */
-let latestIntent: symbol | null = null;
+/** The open in progress (the token it began with) until its scope arrives; whether its token has been cleared since. */
+let openInProgress: symbol | null = null;
+let openCommitted = false;
+/** The open in progress when the user last chose a tab; null when none was. */
+let explicitTabOpen: symbol | null = null;
+/** The scope of the open the user chose a tab during, once it arrived: the pick holds for it until another applies. */
+let pickedScopeKey: string | null = null;
 let mountedTabHosts = 0;
 
 export function useRightSideTabs() {
@@ -104,13 +111,19 @@ export function useRightSideTabs() {
   /** A user's tab choice (strip or tab bar); it is not overridden by a contextual default. */
   const selectTabExplicitly = (tab: TabName) => {
     activeTab.value = tab;
-    explicitTabIntent = selectionStore.selectionIntent;
-    if (explicitTabIntent) latestIntent = explicitTabIntent;
+    explicitTabOpen = openInProgress;
+    pickedScopeKey = null;
     if (mountedTabHosts === 0) {
       pendingExplicitTab.value = tab;
     } else {
       lastAppliedScopeKey.value = contextualScopeKey.value;
     }
+  };
+
+  /** A new token begins an open; its clearing commits the open in progress. */
+  const followOpen = (intent: symbol | null) => {
+    if (intent && intent !== openInProgress) { openInProgress = intent; openCommitted = false; }
+    else if (!intent && openInProgress) openCommitted = true;
   };
 
   const applyContextualDefault = () => {
@@ -123,8 +136,15 @@ export function useRightSideTabs() {
     }
     if (scopeKey === lastAppliedScopeKey.value) return;
     lastAppliedScopeKey.value = scopeKey;
-    // The scope of the open the user chose a tab during (no newer open begun since): that choice stands (REQ-H1).
-    if (explicitTabIntent !== null && explicitTabIntent === latestIntent) return;
+    // A scope of the open the user chose a tab during: that choice stands (REQ-H1). The first scope after the open
+    // committed is the open's own: the open ends, and the pick holds for that scope.
+    if (explicitTabOpen !== null && explicitTabOpen === openInProgress) {
+      if (scopeKey !== null && openCommitted) { pickedScopeKey = scopeKey; openInProgress = null; }
+      return;
+    }
+    if (scopeKey !== null && scopeKey === pickedScopeKey) return;
+    // Another scope: the pick is released, and that scope gets its default.
+    if (scopeKey !== null) { explicitTabOpen = null; pickedScopeKey = null; }
     // Projects is not tied to a conversation scope: opening a worker from it keeps it (REQ-009).
     if (activeTab.value === 'projects') return;
     if (!scopeKey) return;
@@ -139,8 +159,8 @@ export function useRightSideTabs() {
   const useContextualDefaultTab = () => {
     applyContextualDefault();
     mountedTabHosts += 1;
-    // Before the scope watcher: an open's token is seen before the scope that open brings.
-    watch(() => selectionStore.selectionIntent, (intent) => { if (intent) latestIntent = intent; }, { immediate: true, flush: 'sync' });
+    // Before the scope watcher: an open's token is seen before the scope that open brings (see the module comment).
+    watch(() => selectionStore.selectionIntent, followOpen, { immediate: true, flush: 'sync' });
     watch(contextualScopeKey, applyContextualDefault);
     onBeforeUnmount(() => { mountedTabHosts -= 1; });
   };
