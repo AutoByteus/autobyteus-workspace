@@ -10,11 +10,11 @@
         type="button"
         role="switch"
         data-testid="application-links-ask-switch"
-        class="relative inline-flex h-6 w-11 flex-shrink-0 items-center rounded-full transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-1 disabled:cursor-wait"
+        class="relative inline-flex h-6 w-11 flex-shrink-0 items-center rounded-full transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-1 aria-disabled:cursor-wait"
         :class="asks ? 'bg-blue-600' : 'bg-slate-300'"
         :aria-checked="asks ? 'true' : 'false'"
         :aria-label="t('applications.links.askBeforeOpening')"
-        :disabled="saving"
+        :aria-disabled="saving ? 'true' : undefined"
         @click="toggle"
       >
         <span
@@ -50,7 +50,12 @@ const articleClasses = computed(() => props.presentation === 'panel'
 
 watch(() => props.applicationId, (id) => { void links.loadLinkSettings(id).catch(() => undefined) }, { immediate: true })
 
+/**
+ * While a save is under way the switch ignores presses but stays focusable (`aria-disabled`, not `disabled`): a disabled
+ * focused control loses focus to the page body, and then Esc no longer reaches the Configure panel (CR-003).
+ */
 const toggle = async (): Promise<void> => {
+  if (saving.value) return
   saving.value = true
   try {
     await links.setAskBeforeOpening(props.applicationId, !asks.value)

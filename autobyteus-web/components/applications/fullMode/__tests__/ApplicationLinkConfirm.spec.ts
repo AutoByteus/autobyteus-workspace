@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi, type MockInstance } from 'vitest'
 import { createPinia, setActivePinia } from 'pinia'
 import { flushPromises, mount } from '@vue/test-utils'
+import { defineComponent, h } from 'vue'
 
 const APP = 'bundle-app__pkg__lead-radar'
 const REST = 'http://127.0.0.1:43123/rest'
@@ -310,6 +311,42 @@ describe('application links (autobyteus-749, REQ-006, REQ-007)', () => {
       expect(wrapper.get('[data-testid="application-links-section"]').classes()).toContain('border-t')
     })
 
+    it('CR-003: the switch keeps focus through a save (never disabled), ignores presses meanwhile, and Esc still reaches the panel', async () => {
+      let answerPut: (() => void) | undefined
+      mocks.fetchMock.mockImplementation(async (url: string, init?: RequestInit) => {
+        if (init?.method !== 'PUT') return json({ askBeforeOpening: false })
+        await new Promise<void>((resolve) => { answerPut = resolve })
+        return json(JSON.parse(String(init.body)))
+      })
+      const panelEsc = vi.fn()
+      // The Configure panel as ApplicationFullModeHost draws it: an aside that closes on Esc.
+      const wrapper = mount(defineComponent({
+        render: () => h('aside', { onKeydown: (event: KeyboardEvent) => { if (event.key === 'Escape') panelEsc() } }, [
+          h(ApplicationLinksSection, { applicationId: APP, presentation: 'panel' }),
+        ]),
+      }), { attachTo: document.body })
+      await flushPromises()
+      const toggle = wrapper.get<HTMLButtonElement>('[data-testid="application-links-ask-switch"]')
+      toggle.element.focus()
+
+      await toggle.trigger('click')
+      await flushPromises()
+      expect(toggle.attributes('aria-disabled')).toBe('true')
+      expect(toggle.attributes('disabled')).toBeUndefined()
+      expect(document.activeElement).toBe(toggle.element)
+      await toggle.trigger('click')
+      expect(mocks.fetchMock.mock.calls.filter(([, init]) => (init as RequestInit | undefined)?.method === 'PUT')).toHaveLength(1)
+
+      answerPut?.()
+      await flushPromises()
+      expect(toggle.attributes('aria-checked')).toBe('true')
+      expect(toggle.attributes('aria-disabled')).toBeUndefined()
+      expect(document.activeElement).toBe(toggle.element)
+      key(toggle.element, { key: 'Escape' })
+      expect(panelEsc).toHaveBeenCalledTimes(1)
+      wrapper.unmount()
+    })
+
     it('stays where the node last said when saving fails', async () => {
       mocks.fetchMock.mockImplementation(async (url: string, init?: RequestInit) => (
         init?.method === 'PUT' ? ({ ok: false, status: 500, json: async () => ({ detail: 'down' }) }) : json({ askBeforeOpening: true })
@@ -319,7 +356,7 @@ describe('application links (autobyteus-749, REQ-006, REQ-007)', () => {
       await wrapper.get('[data-testid="application-links-ask-switch"]').trigger('click')
       await flushPromises()
       expect(wrapper.get('[data-testid="application-links-ask-switch"]').attributes('aria-checked')).toBe('true')
-      expect(wrapper.get('[data-testid="application-links-ask-switch"]').attributes('disabled')).toBeUndefined()
+      expect(wrapper.get('[data-testid="application-links-ask-switch"]').attributes('aria-disabled')).toBeUndefined()
     })
   })
 })
