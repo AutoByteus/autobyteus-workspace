@@ -468,6 +468,25 @@ It is the same error, made readable, with no new branch. The 2 s limit stays: `p
   - one rendered probe of B-003 on the desktop real stack: `env -i`, a synthetic data root under `/tmp/imp685h`, one browser probe at a time.
   - API/E2E may reuse autobyteus-751's B-003 harness (`tickets/done/run-row-arrow-751/evidence/api-e2e/API-09-real-stack/`).
 
+### SR-020: IR-H3 decided, option (b)
+
+- **The evidence:** the confirmed cause (IR-H1, H-03/H-04, real stack). At the user's pick there is **no target yet**: the scope key is `null`, and the route and the selection subject are empty. The open's token is cleared by the route push before the scope arrives, so it cannot mark the open. Every round that tracked the open (token, settle, shown run) met a case it could not tell apart: X5, the no-change open (H-17, a D-17 regression), and the gap. The rule needs the one fact the composable does know at the pick: whether a scope is shown.
+- **Decision (b), in plain words:** a tab you pick while no run is shown yet stays when the next run's scope arrives. A tab picked while a run is shown is an ordinary pick, as on the base.
+- **The rule's code:**
+  - **Remove the open tracking:** `openInProgress`, `explicitTabOpen`, `pickedScopeKey`, `followOpen`, `settleOpen`, `shownRunKey`, `followShownRun`, the `selectionIntent` and `shownRunKey` watchers, and the `agentSelectionStore` import.
+  - **Add one flag:** `selectTabExplicitly` records `pickHeldForNextScope = contextualScopeKey.value === null`, alongside the existing mounted or pending logic.
+  - **`applyContextualDefault` on a new non-null key:**
+    - if the flag is set, keep the tab, record the key and clear the flag;
+    - otherwise, the existing default.
+  - A null key still changes nothing. `pendingExplicitTab` (no host mounted) is unchanged.
+- **Why not (a):** about 25 callers would carry an open's target to fix a case the composable can decide from what it sees (DESIGN.md rule 5).
+- **Why not (c):** H-17 is a D-17 regression on an ordinary path (a click on the selected Team); it must not ship.
+- **Accepted consequences**, approved within the direction and stated in the docs (`chat.md`'s tab paragraph):
+  - (1) a pick made in an empty workspace (nothing open) also holds for the first run opened; the user's own pick wins, consistent with REQ-H1;
+  - (2) the gap pick (Org A shown, during an open of Org B) gives way to B's default, as on the base. That is a residual, not a regression, and no follow-up is needed.
+- **Specs:** replace the token-based cases (X4, X5, S-H4) with the behavior cases of AC-H1. Keep X1–X3, "open C", the same-scope reopen, Projects and the pick with no host mounted. H-17 becomes a committed case (Back to a chat → Activity).
+- **Proof:** the red spec first, on `f40cb87d18`'s composable; then the reviewer's rerun plan.
+
 ### H2: the stale doc bullet
 
 - Remove the last bullet of "Live Run Stream Reconnection" (`agent_execution_architecture.md`, about line 1974), or rewrite it to what the code does.
