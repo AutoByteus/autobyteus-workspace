@@ -1,8 +1,8 @@
 # Implementation Handoff: Computers (autobyteus-739)
 
 Worktree `/Users/normy/autobyteus_org/autobyteus-worktrees/computers-739`, branch `codex/computers-739`, base
-`origin/personal` `7bba46634d`. Implementation commit `e180c02607`; the panel probe's CP-06 case `cb0b5db523`; the ticket folder and evidence in the
-commit after it.
+`origin/personal` `7bba46634d`, merged with `origin/personal` `74c8df2408` in `3a662cec26` (IR-002). Implementation
+commit `e180c02607`; the panel probe's CP-06 case `cb0b5db523`; the ticket folder and evidence in `0912e2f186`.
 
 ## Upstream Artifact Package
 
@@ -16,19 +16,20 @@ commit after it.
   [probes/](probes/), [follow-ups.md](follow-ups.md)
 - Design review report: [design-review-report.md](design-review-report.md) (ARCH-REV-002)
 - Architecture review revision record: [architecture-review-revision-record.md](architecture-review-revision-record.md)
-- Triggering rework report: N/A (initial implementation)
+- Triggering rework report: IR-002: the delivery engineer's `Local Fix` (DR-001, [release-deployment-report.md](release-deployment-report.md),
+  [delivery-revision-record.md](delivery-revision-record.md)): merge conflicts with `origin/personal`
 
 ## Current Implementation Summary
 
-- Implementation cycle: `Initial`
+- Implementation cycle: `Rework` (IR-002: the base merge; IR-001 was the initial implementation)
 - Implementation revision record: [implementation-revision-record.md](implementation-revision-record.md)
-- Current implementation revision ID: `IR-001`
+- Current implementation revision ID: `IR-002`
 - Related solution revision IDs: SR-009
 - Related architecture-review revision IDs: ARCH-REV-002 (ARCH-REV-001's AR-001 to AR-004 as resolved in SR-009)
-- Related code-review revision IDs: N/A
-- Related API/E2E revision IDs: N/A
-- Related delivery revision IDs: N/A
-- Triggering finding IDs: N/A
+- Related code-review revision IDs: CRR-001 (Pass; C-01's handoff sentence corrected), CRR-002 (Pass)
+- Related API/E2E revision IDs: API-REV-001 (Pass)
+- Related delivery revision IDs: DR-001 (Blocked: merge conflicts)
+- Triggering finding IDs: DR-001's two conflicts (`peer-pairing.ts`, `docs/modules/remote_collaboration.md`)
 
 What is built (design Change Sequence steps 1–10; step 11 is the founder's release gate, DEC-008):
 
@@ -207,8 +208,9 @@ web specs beside each changed unit, `tests/e2e/computers-panel-probe.mjs` with `
 
 Decisions made during implementation, for the reviewer to judge:
 
-- **Idle sweep guard**: the sweep skips a computer whose state is not `ready` and re-reads `lastUsedAt` before it
-  removes, so a command that starts during the sweep keeps the computer.
+- **Idle sweep guard**: the sweep reads the records once and skips computers that are not `ready` (a `starting` or
+  `removing` computer is never swept). It does not re-read `lastUsedAt` before it removes (CRR-001 C-01: no
+  mechanism needed; a running command's `lastUsedAt` is never 30 minutes old).
 - **Forced `lastUsedAt` write** at the end of each `run_in_computer` (outside the once-a-minute throttle), so a long
   command does not leave a stale time behind it.
 - **Readiness after pairing** for the node kind: CDP is checked after pairing and the package import, so `ready`
@@ -253,7 +255,21 @@ builder unchanged; builds used `--builder desktop-linux`).
 | IMP-14 | `python3 evidence/IMP-14-classify-sandbox-hits.py <worktree>` (`git grep -il sandbox` outside tickets, classified by meaning) | e180c02607 | Python 3 | the whole repository | BEH-001; AC-001; AC-009 (`mobile-safe`) | Pass | `IMP-14-rename-search.log`, `../rename-search-classified.txt`, `../rename-inventory.md` | `TOTAL: 230 files; unclassified (??): 0`; `git grep -i mobile-safe` outside ticket documents: none |
 | IMP-15 | `zsh -lc 'command -v docker'`; the code path that gives the packaged server the login shell's PATH | e180c02607 | this Mac | `macOSServerManager.ts`, `serverRuntimeEnv.ts`, `ComputerDocker` | residual risk | Pass (code + shell only) | `IMP-15-docker-on-path.log` | `/usr/local/bin/docker` → Docker.app |
 
-- Base merged this round: `No`
+- Base merged this round: IR-002, `origin/personal` `74c8df2408` (stable 1.5.15, autobyteus-756; Your VPN,
+  autobyteus-736) merged in `3a662cec26`; validated before it: code `cb0b5db523`. Rerun plan (DR-001, as
+  the shared reusing-test-results rule describes):
+
+  | Check ID | Command Or Steps | Commit Tested | Environment | Code It Exercises | Behavior / Criteria IDs | Result | Evidence Files | Look For |
+  | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+  | IMP-16 | `pnpm -C autobyteus-server-ts typecheck`; `pnpm -C autobyteus-web typecheck`; `pnpm -C autobyteus-web codegen:check` | 3a662cec26 | as above | both packages; the generated GraphQL against the merged schema | all | Pass | `IMP-16-merge-typechecks.log` | server and web `production errors: 0` at baseline; `CODEGEN CHECK EXIT 0` |
+  | IMP-17 | the meeting-point tests: server `tests/unit/remote-collaboration/{peer-pairing,peer-directory,peer-connector,private-network-reachability}.test.ts`, `tests/integration/credential-proxy`, `tests/unit/computers`, `tests/unit/api/rest`, `tests/architecture`; web `NodeRow.spec.ts` | 3a662cec26 | as above | pairing (736's routed provider with 739's `computer` field), the relay, the peer chip, the computers | BEH-003, BEH-010 | Pass | `IMP-17-merge-meeting-point-tests.log` | server `Test Files 50 passed (50)`, `Tests 344 passed (344)`; web `Tests 25 passed (25)` |
+  | IMP-18 | the rename search (IMP-14's script) on the merged tree | 3a662cec26 | Python 3 | the whole repository | AC-001 | Pass | `IMP-18-merge-rename-search.log` | `TOTAL: 230 files; unclassified: 0` (the merge brought no concept name; release notes are released history) |
+
+  The behavior meeting point: pairing a computer with AutoByteus now also asks `routedProviderFor(address)`. The
+  computer's address is `http://127.0.0.1:<port>`; a VPN's accepted ranges are only ever inside 10/8, 172.16/12 and
+  192.168/16 (`remote-access/services/vpn-facts.ts`, `ipv4-networks.ts:43`), so the computer's peer record keeps
+  `provider: null` (confirmed in code; the live CMP runs are not rerun). Everything else stands: IMP-01..15 on
+  `e180c02607`/`cb0b5db523`, and API-REV-001's evidence.
 - Not run, and why:
   - **The packaged app** (`docker` found from the packaged server's PATH; tools in a packaged Studio): needs a
     packaged build; left to API/E2E.

@@ -8,6 +8,7 @@ each implementation round.
 | Revision ID | Triggering Role / Report / Round | Finding IDs | Classification | Related Revision IDs | Result |
 | --- | --- | --- | --- | --- | --- |
 | IR-001 | Architecture reviewer, [design-review-report.md](design-review-report.md), ARCH-REV-002 Pass | N/A | `Initial Baseline` | SR-009, ARCH-REV-002 | Design Change Sequence steps 1–10 implemented; step 11 (release gate) waits for the founder |
+| IR-002 | Delivery engineer, [release-deployment-report.md](release-deployment-report.md), DR-001 `Local Fix` | DR-001's two merge conflicts; CRR-001 C-01 (handoff text) | `Local Fix` (base merge) | SR-009, CRR-001, CRR-002, API-REV-001, DR-001 | `origin/personal` `74c8df2408` merged in `3a662cec26`; conflicts resolved; rerun plan Pass |
 
 ## Revision Entries
 
@@ -51,3 +52,33 @@ each implementation round.
   vault's OpenAI key is expired at OpenAI; CMP-01 passes without that turn.
 - Next recipient or routing: by `get_handoff_rules` (expected: code reviewer, Large / High).
 - Remaining limitations or risks: see the handoff's Known Risks and the "Not run" list.
+
+### IR-002 — Merge the base (stable 1.5.15 and Your VPN) into the ticket
+
+- Triggering role, report path, and round: the delivery engineer, DR-001 `Blocked` (`Local Fix`),
+  [release-deployment-report.md](release-deployment-report.md), [delivery-revision-record.md](delivery-revision-record.md).
+- Triggering finding IDs: DR-001's two conflicts; CRR-001 C-01 (a wrong handoff sentence, no code change).
+- Classification: `Local Fix`.
+- Prior authoritative result: IR-001, reviewed (CRR-001, CRR-002 Pass) and validated (API-REV-001 Pass) on `cb0b5db523`.
+- Current authoritative result: the ticket branch contains `origin/personal` `74c8df2408` (`3a662cec26`); the
+  rerun plan passes. `origin/personal` had moved one documentation commit past DR-001's `3100da2628`
+  (`74c8df2408`, autobyteus-736's finalization record); the conflicts were the same two.
+- Related solution revision IDs: SR-009. Architecture-review: ARCH-REV-002. Code-review: CRR-001, CRR-002.
+  API/E2E: API-REV-001. Delivery: DR-001.
+- Why this change is recorded: the delivery's merge condition (the base, `v1.5.15` tagged) and its conflicts.
+- Approved behavior or requirement IDs affected: none changed; BEH-003 / BEH-010 at the meeting point (pairing).
+- Implementation delta:
+  - `autobyteus-server-ts/src/remote-collaboration/pairing/peer-pairing.ts`, the new peer record:
+    `provider: on?.provider ?? await this.routedProviderFor(address), relation: "own", computer: input.computer ?? false`
+    (736's provider expression, 739's `computer` field; the base's `sandbox` field dropped).
+  - `autobyteus-server-ts/docs/modules/remote_collaboration.md`, the peer record paragraph: 736's routed-provider
+    sentences with 739's `computer: true` wording and the Computers link.
+  - `implementation-handoff.md`: the idle sweep sentence corrected (C-01); this round's header and rerun table.
+- Changed files or areas: the two files above (merge commit `3a662cec26`); the ticket documents.
+- Local validation and result: IMP-16 (typechecks, codegen check), IMP-17 (the meeting-point tests: server 50 files,
+  344 tests; web 25 tests), IMP-18 (the rename search: 230 files, 0 unclassified): all Pass. A computer's peer
+  record keeps `provider: null`: its address is loopback, outside every VPN's accepted ranges (checked in code).
+- Next recipient or routing: by `get_handoff_rules` (a delivery `Local Fix` on a Large / High package: the code
+  reviewer).
+- Remaining limitations or risks: the live CMP runs were not rerun after the merge (pairing's only change for a
+  computer is a `null` provider lookup); the base image publish still waits for the founder (DEC-008).

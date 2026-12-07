@@ -1,0 +1,15 @@
+# IMP-18 the rename search after the merge
+# Command: python3 tickets/in-progress/computers-739/evidence/IMP-14-classify-sandbox-hits.py <worktree root>
+# Commit: 3a662cec26 (merge of origin/personal 74c8df2408)
+# Environment: macOS 26 (Darwin 25.5), arm64, Node 22, pnpm 10.28.2
+# Date: 2026-12-08
+
+  19 K1
+  80 K2
+   6 K3
+  68 K4
+  46 K5
+   1 K6
+   9 K7
+   1 K8
+TOTAL: 230 files; unclassified: 0
