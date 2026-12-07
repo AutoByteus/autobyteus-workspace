@@ -1,6 +1,18 @@
-# Handoff — autobyteus-55 (Solution Designer → Implementation Engineer), SR-005
+# Handoff — autobyteus-55 (Solution Designer → Implementation Engineer), SR-005 (latest round SR-010)
 
-- Outcome: `Architecture Design Complete`, `task_size=Medium`, `architectural_risk=Low` → direct implementation (handoff rule for Small/Medium and Low). Independent code review and API/E2E validation still apply.
+## Round SR-010 (2026-12-07), answering CRR-003
+
+- Outcome: `Architecture Design Complete` (revised), `task_size=Medium`, `architectural_risk=Low` → implementation.
+- CR-005, Design Impact. Read design-spec.md § "SR-010 Addition: Sign-In On A Runtime Not Yet Checked" and the corrected Guidance line.
+  - Server: `AgentRuntimeStatusService.startSignIn` becomes async. For a row that was never checked, it first reads that one runtime's installed version, then applies the existing refusals. The resolver's `withRuntimeErrors` already awaits promises.
+  - Web: no `check()` call. A refused start shows TXT-SIGNIN-NOT-STARTED, plus the command line when the runtime has one.
+- CR-004 and CR-006 are local fixes, as the reviewer describes. For CR-006: "Choose another" applies only to slots with capability issues (issues with a `cause`).
+- Wording: TXT-KEY-PROVIDER now reads "… a model from {provider} …".
+- Then follow your configured route. The reviewer asks for a source review of CR-004..CR-006, and for API/E2E reruns of API-11, API-12 and API-16.
+
+## Round SR-005 (original)
+
+- Outcome: `Architecture Design Complete`, `task_size=Medium`, `architectural_risk=Low` → direct implementation (handoff rule for Small/Medium and Low). After implementation, the implementation engineer's configured handoff rules decide the route (SR-009 note: the earlier sentence "independent code review … still apply" was wrong).
 - Task: Project Task `autobyteus-55` in project `project_f34a9537-07d7-449a-b78f-16368f1aa619` (delegated by `/project_task_manager`, run `project_task_manager_5def73d0ea524e15bf96b1b228286a1b`).
 - Worktree / branch: `/home/autobyteus/workspace/autobyteus-55`, branch `autobyteus-55-setup-without-default-runtime` (pushRemote `no_push`). It was reset onto `origin/personal` `262545ca43` (after autobyteus-732) at the user's request and now holds:
   - `1699fa3b57`: the ticket documents;
