@@ -1,0 +1,5 @@
+CLICK fs
+host fullscreenElement: true
+PRESS Escape with focus in iframe
+host fullscreenElement after Esc: true
+app escSeen: 1

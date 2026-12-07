@@ -1,0 +1,286 @@
+isElectronBuild false
+[Electron Module] Skipping electron module setup: BUILD_TARGET is not electron
+Duplicated imports "getters", the one from "/Users/normy/autobyteus_org/autobyteus-worktrees/application-header-and-links-749/autobyteus-web/stores/agentTeamContextsStore.ts" has been ignored and "/Users/normy/autobyteus_org/autobyteus-worktrees/application-header-and-links-749/autobyteus-web/stores/serverStore.ts" is used
+Duplicated imports "getters", the one from "/Users/normy/autobyteus_org/autobyteus-worktrees/application-header-and-links-749/autobyteus-web/stores/agentSelectionStore.ts" has been ignored and "/Users/normy/autobyteus_org/autobyteus-worktrees/application-header-and-links-749/autobyteus-web/stores/serverStore.ts" is used
+Duplicated imports "actions", the one from "/Users/normy/autobyteus_org/autobyteus-worktrees/application-header-and-links-749/autobyteus-web/stores/agentRunStore.ts" has been ignored and "/Users/normy/autobyteus_org/autobyteus-worktrees/application-header-and-links-749/autobyteus-web/stores/semanticMemoryFolderStore.ts" is used
+
+ RUN  v3.2.7 /Users/normy/autobyteus_org/autobyteus-worktrees/application-header-and-links-749/autobyteus-web
+
+Duplicated imports "getters", the one from "/Users/normy/autobyteus_org/autobyteus-worktrees/application-header-and-links-749/autobyteus-web/stores/agentTeamContextsStore.ts" has been ignored and "/Users/normy/autobyteus_org/autobyteus-worktrees/application-header-and-links-749/autobyteus-web/stores/serverStore.ts" is used
+Duplicated imports "getters", the one from "/Users/normy/autobyteus_org/autobyteus-worktrees/application-header-and-links-749/autobyteus-web/stores/agentSelectionStore.ts" has been ignored and "/Users/normy/autobyteus_org/autobyteus-worktrees/application-header-and-links-749/autobyteus-web/stores/serverStore.ts" is used
+Duplicated imports "actions", the one from "/Users/normy/autobyteus_org/autobyteus-worktrees/application-header-and-links-749/autobyteus-web/stores/agentRunStore.ts" has been ignored and "/Users/normy/autobyteus_org/autobyteus-worktrees/application-header-and-links-749/autobyteus-web/stores/semanticMemoryFolderStore.ts" is used
+stderr | components/applications/__tests__/ApplicationShell.spec.ts
+Warning: KaTeX doesn't work in quirks mode. Make sure your website has a suitable doctype.
+
+stderr | stores/__tests__/applicationHostStore.spec.ts
+Warning: KaTeX doesn't work in quirks mode. Make sure your website has a suitable doctype.
+
+stdout | components/applications/__tests__/ApplicationShell.spec.ts
+serverStore: Initializing server config
+serverStore: Not in Electron environment. Skipping server initialization.
+
+stdout | stores/__tests__/applicationHostStore.spec.ts
+serverStore: Initializing server config
+serverStore: Not in Electron environment. Skipping server initialization.
+
+ ✓ stores/__tests__/applicationHostStore.spec.ts > applicationHostStore > drops a stale in-flight launch result after clearLaunchState invalidates the route visit 56ms
+ ✓ stores/__tests__/applicationHostStore.spec.ts > applicationHostStore > creates a fresh iframeLaunchId after clearLaunchState and later route re-entry 1ms
+ ✓ stores/__tests__/applicationHostStore.spec.ts > applicationHostStore > entered applications (autobyteus-732) > Enter starts a page once, remembers the screen to return to and ends Full screen; Enter again starts nothing 52ms
+ ✓ stores/__tests__/applicationHostStore.spec.ts > applicationHostStore > entered applications (autobyteus-732) > Full screen (749) is the screen's own full screen, only while an app is shown, and lasts one visit 1ms
+ ✓ stores/__tests__/applicationHostStore.spec.ts > applicationHostStore > entered applications (autobyteus-732) > Esc (the screen ending full screen) ends Full screen; another element's full screen is not Full screen 1ms
+ ✓ stores/__tests__/applicationHostStore.spec.ts > applicationHostStore > entered applications (autobyteus-732) > when the screen refuses full screen, nothing changes 0ms
+ ✓ stores/__tests__/applicationHostStore.spec.ts > applicationHostStore > entered applications (autobyteus-732) > Stop of the shown app ends Full screen 1ms
+ ✓ stores/__tests__/applicationHostStore.spec.ts > applicationHostStore > entered applications (autobyteus-732) > attaches a new page without ensure-ready, and Reload page opens a new page for the same backend 1ms
+ ✓ stores/__tests__/applicationHostStore.spec.ts > applicationHostStore > entered applications (autobyteus-732) > closes a kept page, but never one whose Enter is under way 102ms
+ ✓ stores/__tests__/applicationHostStore.spec.ts > applicationHostStore > entered applications (autobyteus-732) > Stop posts to the node, closes the page and answers the stopped app 1ms
+ ✓ stores/__tests__/applicationHostStore.spec.ts > applicationHostStore > entered applications (autobyteus-732) > keeps the Stop dialog open with the failure when the app could not stop 1ms
+ ✓ components/applications/__tests__/ApplicationShell.spec.ts > ApplicationShell: the application page (autobyteus-732, DEC-012) > shows only what users need: the app, Enter, its settings; no technical details and no automatic start 18ms
+ ✓ components/applications/__tests__/ApplicationShell.spec.ts > ApplicationShell: the application page (autobyteus-732, DEC-012) > Enter waits for a ready setup and says why in plain words; nothing while the setup loads 8ms
+ ✓ components/applications/__tests__/ApplicationShell.spec.ts > ApplicationShell: the application page (autobyteus-732, DEC-012) > a running app is entered as it is, shows its running mark and offers Stop, which asks first 5ms
+ ✓ components/applications/__tests__/ApplicationShell.spec.ts > ApplicationShell: the application page (autobyteus-732, DEC-012) > Stop reads "Stopping…" and is off while the node stops the app 3ms
+ ✓ components/applications/__tests__/ApplicationShell.spec.ts > ApplicationShell: the application page (autobyteus-732, DEC-012) > lists the agents the app started, only when there are any 4ms
+ ✓ components/applications/__tests__/ApplicationShell.spec.ts > ApplicationShell: the application page (autobyteus-732, DEC-012) > renders nothing while its application is in front (the layout draws the entered app) 1ms
+ ✓ components/applications/__tests__/ApplicationShell.spec.ts > ApplicationShell: the application page (autobyteus-732, DEC-012) > Back returns to Applications; a load failure and a missing app are said plainly 7ms
+stderr | layouts/__tests__/default-drawer.spec.ts
+Warning: KaTeX doesn't work in quirks mode. Make sure your website has a suitable doctype.
+
+stderr | components/applications/__tests__/ApplicationLaunchSetupPanel.notRunnable.spec.ts
+Warning: KaTeX doesn't work in quirks mode. Make sure your website has a suitable doctype.
+
+stdout | layouts/__tests__/default-drawer.spec.ts
+serverStore: Initializing server config
+serverStore: Not in Electron environment. Skipping server initialization.
+
+stdout | components/applications/__tests__/ApplicationLaunchSetupPanel.notRunnable.spec.ts
+serverStore: Initializing server config
+serverStore: Not in Electron environment. Skipping server initialization.
+
+ ✓ components/applications/__tests__/ApplicationLaunchSetupPanel.notRunnable.spec.ts > the Agents section of an application that cannot run > shows one plain notice under the Agents heading and above the first agent, with no raw issue box (AC-005) 25ms
+ ✓ components/applications/__tests__/ApplicationLaunchSetupPanel.notRunnable.spec.ts > the Agents section of an application that cannot run > says it once when several agents share the problem, and names the slots in the fix 9ms
+ ✓ components/applications/__tests__/ApplicationLaunchSetupPanel.notRunnable.spec.ts > the Agents section of an application that cannot run > gives the plain reason under Enter and no server sentence: the gate carries TXT-ENTRY-NOT-RUNNABLE (AC-004, AC-023) 8ms
+ ✓ components/applications/__tests__/ApplicationLaunchSetupPanel.notRunnable.spec.ts > the Agents section of an application that cannot run > shows no notice and opens the gate when the application can run 5ms
+ ✓ components/applications/__tests__/ApplicationLaunchSetupPanel.notRunnable.spec.ts > the Agents section of an application that cannot run > shows the same notice in the Configure panel of an entered application (AC-030) 6ms
+ ✓ components/applications/__tests__/ApplicationLaunchSetupPanel.notRunnable.spec.ts > the Agents section of an application that cannot run > follows a Save: a choice that runs removes the notice and opens the gate; one that does not shows its own problem (AC-003) 14ms
+ ✓ components/applications/__tests__/ApplicationLaunchSetupPanel.notRunnable.spec.ts > Check again (autobyteus-55 REQ-005, AC-029) > reads only the agents' setup, takes the new readiness, and the notice goes away and Enter opens 7ms
+ ✓ components/applications/__tests__/ApplicationLaunchSetupPanel.notRunnable.spec.ts > Check again (autobyteus-55 REQ-005, AC-029) > keeps an agent with unsaved changes and the unsaved settings, and an agent the user left alone takes the new state 18ms
+ ✓ components/applications/__tests__/ApplicationLaunchSetupPanel.notRunnable.spec.ts > Check again (autobyteus-55 REQ-005, AC-029) > is busy while it reads, and a finished sign-in during that read does not start a second one 8ms
+ ✓ components/applications/__tests__/ApplicationLaunchSetupPanel.notRunnable.spec.ts > Check again (autobyteus-55 REQ-005, AC-029) > adopts nothing when the read fails: the notice, the edits and the gate stay, and a plain line says so; a second try works 9ms
+ ✓ components/applications/__tests__/ApplicationLaunchSetupPanel.notRunnable.spec.ts > Check again (autobyteus-55 REQ-005, AC-029) > drops the failed-check line once a later reading arrives (a Save that still cannot run) 10ms
+ ✓ components/applications/__tests__/ApplicationLaunchSetupPanel.notRunnable.spec.ts > Check again (autobyteus-55 REQ-005, AC-029) > does not undo a Save with the older reading of a check that was still running 7ms
+ ✓ components/applications/__tests__/ApplicationLaunchSetupPanel.notRunnable.spec.ts > Check again (autobyteus-55 REQ-005, AC-029) > checks again by itself when a sign-in started in the notice finishes, and not for another runtime 5ms
+ ✓ components/applications/__tests__/ApplicationLaunchSetupPanel.notRunnable.spec.ts > a saved or chosen agent that cannot be used (autobyteus-55 REQ-022, AC-028) > says so once in plain words on the agent line, and in the notice and under Enter, with no identifier and no server sentence 4ms
+ ✓ components/applications/__tests__/ApplicationLaunchSetupPanel.notRunnable.spec.ts > a saved or chosen agent that cannot be used (autobyteus-55 REQ-022, AC-028) > says the same for a saved team that is gone: plain line, no loading line, and the reason is the saved choice, not unsaved changes 5ms
+ ✓ components/applications/__tests__/ApplicationLaunchSetupPanel.notRunnable.spec.ts > a saved or chosen agent that cannot be used (autobyteus-55 REQ-022, AC-028) > says a saved choice that still exists but cannot be used is not available right now, under its own name 7ms
+ ✓ components/applications/__tests__/ApplicationLaunchSetupPanel.notRunnable.spec.ts > a saved or chosen agent that cannot be used (autobyteus-55 REQ-022, AC-028) > keeps the page plain when the user edits another part of that agent 5ms
+ ✓ components/applications/__tests__/ApplicationLaunchSetupPanel.notRunnable.spec.ts > a saved or chosen agent that cannot be used (autobyteus-55 REQ-022, AC-028) > says a new choice the server refused can't be used, and never shows the server sentence 10ms
+ ✓ layouts/__tests__/default-drawer.spec.ts > default layout drawer lifecycle > uses the shared narrow strip on non-workspace routes and returns focus to its opener 70ms
+ ✓ layouts/__tests__/default-drawer.spec.ts > default layout drawer lifecycle > opens the drawer from strip Workspaces without navigating and returns focus to it on close (AC-005) 35ms
+ ✓ layouts/__tests__/default-drawer.spec.ts > default layout drawer lifecycle > keeps route-aware left navigation while excluding workspace-only right tools on /tools 12ms
+ ✓ layouts/__tests__/default-drawer.spec.ts > default layout drawer lifecycle > shows a page that asks for no navigation without the left panel, drawer or strip, in the same main area 3ms
+ ✓ layouts/__tests__/default-drawer.spec.ts > default layout drawer lifecycle > marks the active agent-team route in the shared narrow strip 15ms
+ ✓ layouts/__tests__/default-drawer.spec.ts > default layout drawer lifecycle > keeps the standard workspace drawer open when an existing strip control activates open-drawer 44ms
+stderr | components/applications/fullMode/__tests__/ApplicationFullModeHost.spec.ts
+Warning: KaTeX doesn't work in quirks mode. Make sure your website has a suitable doctype.
+
+stderr | components/applications/fullMode/__tests__/ApplicationControlsMenu.spec.ts
+Warning: KaTeX doesn't work in quirks mode. Make sure your website has a suitable doctype.
+
+stdout | components/applications/fullMode/__tests__/ApplicationFullModeHost.spec.ts
+serverStore: Initializing server config
+serverStore: Not in Electron environment. Skipping server initialization.
+
+ ✓ components/applications/fullMode/__tests__/ApplicationFullModeHost.spec.ts > ApplicationFullModeHost (autobyteus-732, DS-002) > keeps the node running list open while Applications are on 13ms
+ ✓ components/applications/fullMode/__tests__/ApplicationFullModeHost.spec.ts > ApplicationFullModeHost (autobyteus-732, DS-002) > keeps an entered page mounted while the user is elsewhere, hidden and inert, and shows it again as left 11ms
+ ✓ components/applications/fullMode/__tests__/ApplicationFullModeHost.spec.ts > ApplicationFullModeHost (autobyteus-732, DS-002) > a route alone never enters: it waits for the node list, then attaches to a running app or opens its page 7ms
+ ✓ components/applications/fullMode/__tests__/ApplicationFullModeHost.spec.ts > ApplicationFullModeHost (autobyteus-732, DS-002) > returns to the screen used before entering when the shown page is closed by Stop (here or in another window) 4ms
+ ✓ components/applications/fullMode/__tests__/ApplicationFullModeHost.spec.ts > ApplicationFullModeHost (autobyteus-732, DS-002) > 749 DS-002: Full screen is the screen's own; Esc ends it, returns the navigation and focuses the visible controls 9ms
+ ✓ components/applications/fullMode/__tests__/ApplicationFullModeHost.spec.ts > ApplicationFullModeHost (autobyteus-732, DS-002) > 749 A-02: the Esc that ends Full screen with a link box open cancels the box 9ms
+ ✓ components/applications/fullMode/__tests__/ApplicationFullModeHost.spec.ts > ApplicationFullModeHost (autobyteus-732, DS-002) > leaving the app ends Full screen and closes its side panel 8ms
+ ✓ components/applications/fullMode/__tests__/ApplicationFullModeHost.spec.ts > ApplicationFullModeHost (autobyteus-732, DS-002) > shows "couldn't start" for a failed start, and Try again enters again 63ms
+ ✓ components/applications/fullMode/__tests__/ApplicationFullModeHost.spec.ts > ApplicationFullModeHost (autobyteus-732, DS-002) > opens Agent activity and Configure in a side panel over the app; Esc closes it 7ms
+stdout | components/applications/fullMode/__tests__/ApplicationControlsMenu.spec.ts
+serverStore: Initializing server config
+serverStore: Not in Electron environment. Skipping server initialization.
+
+ ✓ components/applications/fullMode/__tests__/ApplicationControlsMenu.spec.ts > ApplicationControlsMenu (autobyteus-749, DS-001) > VIS-002: running offers Full screen │ Agent activity (with "N working") · Configure · Reload page │ Stop; focus starts on the first 24ms
+ ✓ components/applications/fullMode/__tests__/ApplicationControlsMenu.spec.ts > ApplicationControlsMenu (autobyteus-749, DS-001) > no working count while no agent works 7ms
+ ✓ components/applications/fullMode/__tests__/ApplicationControlsMenu.spec.ts > ApplicationControlsMenu (autobyteus-749, DS-001) > Menu Items By State: starting offers Agent activity, Configure │ Stop; couldn't start Agent activity, Configure 7ms
+ ✓ components/applications/fullMode/__tests__/ApplicationControlsMenu.spec.ts > ApplicationControlsMenu (autobyteus-749, DS-001) > stopping: the open menu closes (nothing can be done) 7ms
+ ✓ components/applications/fullMode/__tests__/ApplicationControlsMenu.spec.ts > ApplicationControlsMenu (autobyteus-749, DS-001) > keyboard: arrows move and wrap, Esc closes and returns focus to ⋯, Tab closes 9ms
+ ✓ components/applications/fullMode/__tests__/ApplicationControlsMenu.spec.ts > ApplicationControlsMenu (autobyteus-749, DS-001) > a click outside closes the menu; so does leaving the window 8ms
+ ✓ components/applications/fullMode/__tests__/ApplicationControlsMenu.spec.ts > ApplicationControlsMenu (autobyteus-749, DS-001) > the items act: side panels, Reload page (a new page), Stop (the question); each closes the menu and the drawer 19ms
+ ✓ components/applications/fullMode/__tests__/ApplicationControlsMenu.spec.ts > ApplicationControlsMenu (autobyteus-749, DS-001) > Full screen: the screen's own full screen, and the application's page gets the keyboard 10ms
+ ✓ components/applications/fullMode/__tests__/ApplicationControlsMenu.spec.ts > ApplicationControlsMenu (autobyteus-749, DS-001) > VIS-012, VIS-015: the strip menu is headed by the application's name, beside the tile 7ms
+ ✓ components/applications/fullMode/__tests__/ApplicationControlsMenu.spec.ts > ApplicationFullScreenEscNote (autobyteus-749, VIS-020) > in the desktop app, says how to leave for 3 s each time Full screen starts; it takes no clicks and is announced 5ms
+ ✓ components/applications/fullMode/__tests__/ApplicationControlsMenu.spec.ts > ApplicationFullScreenEscNote (autobyteus-749, VIS-020) > a browser shows its own note: AutoByteus adds nothing 1ms
+stderr | components/layout/__tests__/LeftSidebarStrip.spec.ts
+Warning: KaTeX doesn't work in quirks mode. Make sure your website has a suitable doctype.
+
+stderr | components/applications/__tests__/ApplicationLaunchSetupPanel.spec.ts
+Warning: KaTeX doesn't work in quirks mode. Make sure your website has a suitable doctype.
+
+stdout | components/layout/__tests__/LeftSidebarStrip.spec.ts
+serverStore: Initializing server config
+serverStore: Not in Electron environment. Skipping server initialization.
+
+stdout | components/applications/__tests__/ApplicationLaunchSetupPanel.spec.ts
+serverStore: Initializing server config
+serverStore: Not in Electron environment. Skipping server initialization.
+
+ ✓ components/layout/__tests__/LeftSidebarStrip.spec.ts > LeftSidebarStrip Component > preserves the personal strip inventory without a leading menu control 24ms
+ ✓ components/layout/__tests__/LeftSidebarStrip.spec.ts > LeftSidebarStrip Component > hides Applications link when the capability is disabled 5ms
+ ✓ components/layout/__tests__/LeftSidebarStrip.spec.ts > LeftSidebarStrip Component > navigates to the top-level nodes page from the promoted Nodes item 6ms
+ ✓ components/layout/__tests__/LeftSidebarStrip.spec.ts > LeftSidebarStrip Component > renders the visible nodes-network icon in strip mode 4ms
+ ✓ components/layout/__tests__/LeftSidebarStrip.spec.ts > LeftSidebarStrip Component > opens the transient navigation drawer instead of toggling the hidden preference 4ms
+ ✓ components/layout/__tests__/LeftSidebarStrip.spec.ts > LeftSidebarStrip Component > closes the transient navigation drawer from the existing strip inventory 5ms
+ ✓ components/layout/__tests__/LeftSidebarStrip.spec.ts > LeftSidebarStrip Component > shows Applications link when the capability is enabled 5ms
+ ✓ components/layout/__tests__/LeftSidebarStrip.spec.ts > LeftSidebarStrip Component > marks the Applications icon while applications run, and names them in its tooltip 11ms
+ ✓ components/layout/__tests__/LeftSidebarStrip.spec.ts > LeftSidebarStrip Component > shows the shown application's tile under Applications, opening its controls; none while it stops 16ms
+ ✓ components/layout/__tests__/LeftSidebarStrip.spec.ts > LeftSidebarStrip Component > emits redock instead of opening a drawer for a fitting user strip 4ms
+ ✓ components/layout/__tests__/LeftSidebarStrip.spec.ts > LeftSidebarStrip Component > Workspaces > follows the page icons after a decorative divider, with the tree glyph and its name (AC-010) 8ms
+ ✓ components/layout/__tests__/LeftSidebarStrip.spec.ts > LeftSidebarStrip Component > Workspaces > names the run section after its view: Your runs, Workspaces or Projects (workspace-tree-vs-chooser UXJ-001 step 3) 10ms
+ ✓ components/layout/__tests__/LeftSidebarStrip.spec.ts > LeftSidebarStrip Component > Workspaces > docks the panel without navigating and hands focus to the Workspaces section (REQ-002, REQ-009) 3ms
+ ✓ components/layout/__tests__/LeftSidebarStrip.spec.ts > LeftSidebarStrip Component > Workspaces > opens the drawer without navigating on a narrow or short window (REQ-002) 3ms
+ ✓ components/layout/__tests__/LeftSidebarStrip.spec.ts > LeftSidebarStrip Component > Workspaces > is lit with aria-current="location" while a run is shown, and Chat is not (REQ-008) 3ms
+ ✓ components/layout/__tests__/LeftSidebarStrip.spec.ts > LeftSidebarStrip Component > Workspaces > is not lit on New chat, where Chat is (REQ-008, VIS-006) 3ms
+ ✓ components/layout/__tests__/LeftSidebarStrip.spec.ts > LeftSidebarStrip Component > Workspaces > leaves page icons docking and navigating as before (AC-006) 7ms
+ ✓ components/applications/__tests__/ApplicationLaunchSetupPanel.spec.ts > ApplicationLaunchSetupPanel > previews an alternate selection and saves only the sparse current launch override 53ms
+ ✓ components/applications/__tests__/ApplicationLaunchSetupPanel.spec.ts > ApplicationLaunchSetupPanel > reopens a saved Claude exact-default Agent resource through the real slot editor 26ms
+ ✓ components/applications/__tests__/ApplicationLaunchSetupPanel.spec.ts > ApplicationLaunchSetupPanel > uses DELETE for explicit Reset and restores the package-selected view 9ms
+stderr | components/applications/fullMode/__tests__/ApplicationLinkConfirm.spec.ts
+Warning: KaTeX doesn't work in quirks mode. Make sure your website has a suitable doctype.
+
+stderr | components/applications/__tests__/ApplicationLaunchSetupPanel.configuration.spec.ts
+Warning: KaTeX doesn't work in quirks mode. Make sure your website has a suitable doctype.
+
+stdout | components/applications/fullMode/__tests__/ApplicationLinkConfirm.spec.ts
+serverStore: Initializing server config
+serverStore: Not in Electron environment. Skipping server initialization.
+
+stdout | components/applications/__tests__/ApplicationLaunchSetupPanel.configuration.spec.ts
+serverStore: Initializing server config
+serverStore: Not in Electron environment. Skipping server initialization.
+
+ ✓ components/applications/fullMode/__tests__/ApplicationLinkConfirm.spec.ts > application links (autobyteus-749, REQ-006, REQ-007) > VIS-022: asks with the app's name and the full address, the site in bold; focus starts on Open 18ms
+ ✓ components/applications/fullMode/__tests__/ApplicationLinkConfirm.spec.ts > application links (autobyteus-749, REQ-006, REQ-007) > Open does nothing in the box's first 500 ms; then opens once through AutoByteus, consuming the click first 6ms
+ ✓ components/applications/fullMode/__tests__/ApplicationLinkConfirm.spec.ts > application links (autobyteus-749, REQ-006, REQ-007) > in a browser, Open uses window.open with noopener and noreferrer 5ms
+ ✓ components/applications/fullMode/__tests__/ApplicationLinkConfirm.spec.ts > application links (autobyteus-749, REQ-006, REQ-007) > Enter opens; a held key (repeat) does not; Enter on Cancel cancels; Esc cancels 8ms
+ ✓ components/applications/fullMode/__tests__/ApplicationLinkConfirm.spec.ts > application links (autobyteus-749, REQ-006, REQ-007) > Tab stays inside the box 5ms
+ ✓ components/applications/fullMode/__tests__/ApplicationLinkConfirm.spec.ts > application links (autobyteus-749, REQ-006, REQ-007) > "Don't ask again" with Open trusts the app on the node; the next link opens at once; with Cancel it is ignored 6ms
+ ✓ components/applications/fullMode/__tests__/ApplicationLinkConfirm.spec.ts > application links (autobyteus-749, REQ-006, REQ-007) > refuses while a menu, a side panel, the Stop question or the drawer is open, and for an app not shown 1ms
+ ✓ components/applications/fullMode/__tests__/ApplicationLinkConfirm.spec.ts > application links (autobyteus-749, REQ-006, REQ-007) > leaving the app closes the box without counting a Cancel 3ms
+ ✓ components/applications/fullMode/__tests__/ApplicationLinkConfirm.spec.ts > application links (autobyteus-749, REQ-006, REQ-007) > ApplicationLinksSection (VIS-025…027) > shows "Ask before opening" on by default and as the node says; the switch applies at once 6ms
+ ✓ components/applications/fullMode/__tests__/ApplicationLinkConfirm.spec.ts > application links (autobyteus-749, REQ-006, REQ-007) > ApplicationLinksSection (VIS-025…027) > stays where the node last said when saving fails 3ms
+ ✓ components/applications/__tests__/ApplicationLaunchSetupPanel.configuration.spec.ts > ApplicationLaunchSetupPanel with application configuration > shows the settings section for an application without slots and blocks entry with the missing required value 19ms
+ ✓ components/applications/__tests__/ApplicationLaunchSetupPanel.configuration.spec.ts > ApplicationLaunchSetupPanel with application configuration > blocks entry on unsaved settings and opens it once a valid value is saved 11ms
+ ✓ components/applications/__tests__/ApplicationLaunchSetupPanel.configuration.spec.ts > ApplicationLaunchSetupPanel with application configuration > keeps the empty state and an open gate for an application with neither slots nor fields 3ms
+ ✓ components/applications/__tests__/ApplicationLaunchSetupPanel.configuration.spec.ts > ApplicationLaunchSetupPanel with application configuration > shows a section for each thing the app declares, on the page and in the Configure panel 21ms
+ ✓ components/applications/__tests__/ApplicationLaunchSetupPanel.configuration.spec.ts > ApplicationLaunchSetupPanel with application configuration > shows one loading line while the setup loads, then its sections 3ms
+stderr | components/applications/__tests__/applicationRunOwnership.spec.ts
+Warning: KaTeX doesn't work in quirks mode. Make sure your website has a suitable doctype.
+
+stderr | components/applications/__tests__/ApplicationSurface.spec.ts
+Warning: KaTeX doesn't work in quirks mode. Make sure your website has a suitable doctype.
+
+stdout | components/applications/__tests__/applicationRunOwnership.spec.ts
+serverStore: Initializing server config
+serverStore: Not in Electron environment. Skipping server initialization.
+
+stdout | components/applications/__tests__/ApplicationSurface.spec.ts
+serverStore: Initializing server config
+serverStore: Not in Electron environment. Skipping server initialization.
+
+ ✓ components/applications/__tests__/applicationRunOwnership.spec.ts > runs an application started (autobyteus-732, DEC-013) > useApplicationRunOwner > finds the owner of an agent run, a team run and a folder from the run history; null for the user's own 2ms
+ ✓ components/applications/__tests__/applicationRunOwnership.spec.ts > runs an application started (autobyteus-732, DEC-013) > useApplicationRunOwner > prefers what the run's own configuration said when it was opened (a run opened by link is not in the list) 0ms
+ ✓ components/applications/__tests__/applicationRunOwnership.spec.ts > runs an application started (autobyteus-732, DEC-013) > ApplicationOwnedRunNotice > says the application gives the agent its work, and enters the app when it runs 12ms
+ ✓ components/applications/__tests__/applicationRunOwnership.spec.ts > runs an application started (autobyteus-732, DEC-013) > ApplicationOwnedRunNotice > opens the application's page when it does not run 4ms
+ ✓ components/applications/__tests__/applicationRunOwnership.spec.ts > runs an application started (autobyteus-732, DEC-013) > RunningApplicationRows > lists each running application under Applications, bold for the one shown, and enters it on click 10ms
+ ✓ components/applications/__tests__/applicationRunOwnership.spec.ts > runs an application started (autobyteus-732, DEC-013) > RunningApplicationRows > 749 VIS-001, VIS-006: only the shown row carries the controls; its dot pulses while agents work, and screen readers hear the count 6ms
+ ✓ components/applications/__tests__/applicationRunOwnership.spec.ts > runs an application started (autobyteus-732, DEC-013) > RunningApplicationRows > 749 VIS-004, VIS-005, VIS-010: the shown app starting has a spinner and controls; couldn't start a red dot; stopping a spinner and no controls 3ms
+ ✓ components/applications/__tests__/applicationRunOwnership.spec.ts > runs an application started (autobyteus-732, DEC-013) > ApplicationAgentActivityList > shows each run with its request, status and last activity, and opens it in the run view 2ms
+ ✓ components/applications/__tests__/applicationRunOwnership.spec.ts > runs an application started (autobyteus-732, DEC-013) > ApplicationAgentActivityList > shows a run with no recorded request (from before SR-010) without a placeholder or an empty line (AR-015) 3ms
+ ✓ components/applications/__tests__/applicationRunOwnership.spec.ts > runs an application started (autobyteus-732, DEC-013) > ApplicationAgentActivityList > says plainly when the application has started no agents 1ms
+stderr | components/applications/__tests__/ApplicationSurface.spec.ts > ApplicationSurface > keeps bootstrap failures inside the transition state and allows retry without revealing the canvas
+[ApplicationSurface] launch failed applicationId=bundle-app__pkg__sample-app iframeLaunchId=bundle-app__pkg__sample-app::iframe-launch-1 message=Bootstrap bridge failed
+
+stderr | components/applications/__tests__/ApplicationSurface.spec.ts > ApplicationSurface > shows the failure state when the node has no page for the application, and fetches again on retry
+[ApplicationSurface] page descriptor unavailable applicationId=bundle-app__pkg__sample-app message=Application 'bundle-app__pkg__sample-app' was not found.
+
+ ✓ components/applications/__tests__/ApplicationSurface.spec.ts > ApplicationSurface > keeps the iframe canvas hidden behind an opaque host reveal gate until bootstrap delivery succeeds 18ms
+ ✓ components/applications/__tests__/ApplicationSurface.spec.ts > ApplicationSurface > autobyteus-749: a link request from a bootstrapped page goes to the window's opener; before that it is dropped 4ms
+ ✓ components/applications/__tests__/ApplicationSurface.spec.ts > ApplicationSurface > renders an unsupported state instead of mounting application iframes in mobile runtime 2ms
+ ✓ components/applications/__tests__/ApplicationSurface.spec.ts > ApplicationSurface > ignores stale ready signals that do not match the active launch descriptor 2ms
+ ✓ components/applications/__tests__/ApplicationSurface.spec.ts > ApplicationSurface > keeps bootstrap failures inside the transition state and allows retry without revealing the canvas 10ms
+ ✓ components/applications/__tests__/ApplicationSurface.spec.ts > ApplicationSurface > shows the failure state when the node has no page for the application, and fetches again on retry 6ms
+ ✓ components/applications/__tests__/ApplicationSurface.spec.ts > ApplicationSurface > shows the loading state while the page descriptor is fetched 2ms
+stderr | components/applications/fullMode/__tests__/ApplicationStopDialog.spec.ts
+Warning: KaTeX doesn't work in quirks mode. Make sure your website has a suitable doctype.
+
+stderr | components/applications/__tests__/ApplicationIframeHost.spec.ts
+Warning: KaTeX doesn't work in quirks mode. Make sure your website has a suitable doctype.
+
+stdout | components/applications/fullMode/__tests__/ApplicationStopDialog.spec.ts
+serverStore: Initializing server config
+serverStore: Not in Electron environment. Skipping server initialization.
+
+stdout | components/applications/__tests__/ApplicationIframeHost.spec.ts
+serverStore: Initializing server config
+serverStore: Not in Electron environment. Skipping server initialization.
+
+ ✓ components/applications/fullMode/__tests__/ApplicationStopDialog.spec.ts > ApplicationStopDialog (autobyteus-732, REQ-007) > is closed until Stop is asked for 10ms
+ ✓ components/applications/fullMode/__tests__/ApplicationStopDialog.spec.ts > ApplicationStopDialog (autobyteus-732, REQ-007) > says how many working agents stop with the app 9ms
+ ✓ components/applications/fullMode/__tests__/ApplicationStopDialog.spec.ts > ApplicationStopDialog (autobyteus-732, REQ-007) > Cancel closes it without stopping 5ms
+ ✓ components/applications/fullMode/__tests__/ApplicationStopDialog.spec.ts > ApplicationStopDialog (autobyteus-732, REQ-007) > a successful Stop closes the dialog and the app's page 5ms
+ ✓ components/applications/fullMode/__tests__/ApplicationStopDialog.spec.ts > ApplicationStopDialog (autobyteus-732, REQ-007) > a failed Stop stays open, says so plainly, and offers Try again 4ms
+stderr | components/applications/__tests__/ApplicationIframeHost.spec.ts > ApplicationIframeHost > emits a bridge error when the bootstrap payload cannot be cloned into postMessage
+[ApplicationIframeHost] bridge error applicationId=bundle-app__pkg__sample-app iframeLaunchId=bundle-app__pkg__sample-app::iframe-launch-1 message=Failed to execute 'postMessage' on 'Window': #<Object> could not be cloned.
+
+ ✓ components/applications/__tests__/ApplicationIframeHost.spec.ts > ApplicationIframeHost > loads the page sandboxed, accepts ready only from its opaque-origin window and posts bootstrap only when instructed 12ms
+ ✓ components/applications/__tests__/ApplicationIframeHost.spec.ts > ApplicationIframeHost > emits a bridge error when the bootstrap payload cannot be cloned into postMessage 3ms
+ ✓ components/applications/__tests__/ApplicationIframeHost.spec.ts > ApplicationIframeHost > autobyteus-749 (event L): passes a link request on only from its own page, for its own app and launch, and never logs the link 2ms
+stderr | stores/__tests__/runningApplicationsStore.spec.ts
+Warning: KaTeX doesn't work in quirks mode. Make sure your website has a suitable doctype.
+
+stderr | utils/application/__tests__/applicationExternalLinkOpener.spec.ts
+Warning: KaTeX doesn't work in quirks mode. Make sure your website has a suitable doctype.
+
+stdout | stores/__tests__/runningApplicationsStore.spec.ts
+serverStore: Initializing server config
+serverStore: Not in Electron environment. Skipping server initialization.
+
+stdout | utils/application/__tests__/applicationExternalLinkOpener.spec.ts
+serverStore: Initializing server config
+serverStore: Not in Electron environment. Skipping server initialization.
+
+ ✓ stores/__tests__/runningApplicationsStore.spec.ts > runningApplicationsStore (autobyteus-732, record F) > holds the node list: running means ready or stopping, with the working count 2ms
+ ✓ stores/__tests__/runningApplicationsStore.spec.ts > runningApplicationsStore (autobyteus-732, record F) > closes kept pages only for apps the user stopped, never for apps merely missing from the list 1ms
+ ✓ stores/__tests__/runningApplicationsStore.spec.ts > runningApplicationsStore (autobyteus-732, record F) > knows nothing again after a rebinding, until the next node sends its list 1ms
+ ✓ utils/application/__tests__/applicationExternalLinkOpener.spec.ts > application link opener (autobyteus-749, Link Opening Rules) > an app that asks gets the box; Open after 500 ms opens once, consuming the click before the link leaves 4ms
+ ✓ utils/application/__tests__/applicationExternalLinkOpener.spec.ts > application link opener (autobyteus-749, Link Opening Rules) > "Don't ask again" counts only with Open: it trusts the app; Cancel never does 1ms
+ ✓ utils/application/__tests__/applicationExternalLinkOpener.spec.ts > application link opener (autobyteus-749, Link Opening Rules) > a trusted app opens at once, one per click: a second request on the same click is refused 1ms
+ ✓ utils/application/__tests__/applicationExternalLinkOpener.spec.ts > application link opener (autobyteus-749, Link Opening Rules) > in a browser the link opens with window.open (noopener), which is what consumes the click 0ms
+ ✓ utils/application/__tests__/applicationExternalLinkOpener.spec.ts > application link opener (autobyteus-749, Link Opening Rules) > refuses silently: not_shown ((t) => {
+      t.facts.shown = false;
+    }) 1ms
+ ✓ utils/application/__tests__/applicationExternalLinkOpener.spec.ts > application link opener (autobyteus-749, Link Opening Rules) > refuses silently: something_open ((t) => {
+      t.facts.open = true;
+    }) 0ms
+ ✓ utils/application/__tests__/applicationExternalLinkOpener.spec.ts > application link opener (autobyteus-749, Link Opening Rules) > refuses silently: not_web (() => void 0) 0ms
+ ✓ utils/application/__tests__/applicationExternalLinkOpener.spec.ts > application link opener (autobyteus-749, Link Opening Rules) > refuses silently: not_web (() => void 0) 0ms
+ ✓ utils/application/__tests__/applicationExternalLinkOpener.spec.ts > application link opener (autobyteus-749, Link Opening Rules) > refuses silently: not_web (() => void 0) 1ms
+ ✓ utils/application/__tests__/applicationExternalLinkOpener.spec.ts > application link opener (autobyteus-749, Link Opening Rules) > refuses silently: not_web (() => void 0) 0ms
+ ✓ utils/application/__tests__/applicationExternalLinkOpener.spec.ts > application link opener (autobyteus-749, Link Opening Rules) > refuses silently: autobyteus_address (() => void 0) 0ms
+ ✓ utils/application/__tests__/applicationExternalLinkOpener.spec.ts > application link opener (autobyteus-749, Link Opening Rules) > refuses silently: autobyteus_address (() => void 0) 0ms
+ ✓ utils/application/__tests__/applicationExternalLinkOpener.spec.ts > application link opener (autobyteus-749, Link Opening Rules) > refuses without a recent click in AutoByteus's window (a timer or a page that loops) 0ms
+ ✓ utils/application/__tests__/applicationExternalLinkOpener.spec.ts > application link opener (autobyteus-749, Link Opening Rules) > a request from another application, even a running one, is refused 0ms
+ ✓ utils/application/__tests__/applicationExternalLinkOpener.spec.ts > application link opener (autobyteus-749, Link Opening Rules) > holds one request at a time: while the box is open or a request is being decided, others are busy 0ms
+ ✓ utils/application/__tests__/applicationExternalLinkOpener.spec.ts > application link opener (autobyteus-749, Link Opening Rules) > checks again after the node answers: a menu opened meanwhile refuses; a failed lookup asks 0ms
+ ✓ utils/application/__tests__/applicationExternalLinkOpener.spec.ts > application link opener (autobyteus-749, Link Opening Rules) > a looping page cannot trap the user: 3 s quiet after a Cancel, then quiet for the visit after two Cancels in a row 0ms
+ ✓ utils/application/__tests__/applicationExternalLinkOpener.spec.ts > application link opener (autobyteus-749, Link Opening Rules) > an Open resets the Cancel count 0ms
+ ✓ utils/application/__tests__/applicationExternalLinkOpener.spec.ts > application link opener (autobyteus-749, Link Opening Rules) > ending the visit closes an open box without counting a Cancel 0ms
+
+ Test Files  16 passed (16)
+      Tests  144 passed (144)
+   Start at  09:35:38
+   Duration  26.24s (transform 5.85s, setup 39.78s, collect 3.13s, tests 1.81s, environment 3.04s, prepare 1.89s)
+

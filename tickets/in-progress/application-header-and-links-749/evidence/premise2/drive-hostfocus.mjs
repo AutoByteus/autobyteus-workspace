@@ -1,0 +1,14 @@
+import { createRequire } from 'node:module';
+const { chromium } = createRequire(process.argv[2] + '/package.json')('playwright-core');
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+const browser = await chromium.connectOverCDP('http://127.0.0.1:9341');
+const page = browser.contexts().flatMap(c => c.pages())[0];
+await sleep(1000);
+console.log('CLICK fs'); await page.locator('#fs').click(); await sleep(2500);
+console.log('host fullscreenElement:', await page.evaluate(() => !!document.fullscreenElement));
+const frame = page.frames().find(f => f !== page.mainFrame());
+await page.locator("#fs").focus();
+console.log('PRESS Escape with focus in iframe'); await page.keyboard.press('Escape'); await sleep(2500);
+console.log('host fullscreenElement after Esc:', await page.evaluate(() => !!document.fullscreenElement));
+console.log('app escSeen:', await frame.evaluate(() => window.escSeen));
+await browser.close();

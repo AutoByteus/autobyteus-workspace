@@ -1,0 +1,65 @@
+1 move into frame, click l1
+2 timer request right after (same click)
+3 click l2 (new click, 1.2s later)
+4 click host button, then page self-focuses and posts
+5 click no-focus control, then timer
+6 click toast over the frame, then timer
+7 pointer resting over frame, frame focused, click 1.2 s ago in frame, timer
+[
+ {
+  "why": "click",
+  "pointerOverFrame": false,
+  "focused": true,
+  "active": true,
+  "msSinceHostPointerDown": 2133,
+  "accepted": false
+ },
+ {
+  "why": "timer",
+  "pointerOverFrame": false,
+  "focused": true,
+  "active": true,
+  "msSinceHostPointerDown": 2538,
+  "accepted": false
+ },
+ {
+  "why": "click",
+  "pointerOverFrame": false,
+  "focused": true,
+  "active": true,
+  "msSinceHostPointerDown": 4166,
+  "accepted": false
+ },
+ {
+  "why": "selffocus",
+  "pointerOverFrame": false,
+  "focused": true,
+  "active": true,
+  "msSinceHostPointerDown": 4,
+  "accepted": false
+ },
+ {
+  "why": "timer",
+  "pointerOverFrame": false,
+  "focused": true,
+  "active": true,
+  "msSinceHostPointerDown": 3,
+  "accepted": false
+ },
+ {
+  "why": "timer",
+  "pointerOverFrame": false,
+  "focused": false,
+  "active": true,
+  "msSinceHostPointerDown": 4,
+  "accepted": false
+ },
+ {
+  "why": "timer",
+  "pointerOverFrame": false,
+  "focused": true,
+  "active": true,
+  "msSinceHostPointerDown": 1633,
+  "accepted": false
+ }
+]

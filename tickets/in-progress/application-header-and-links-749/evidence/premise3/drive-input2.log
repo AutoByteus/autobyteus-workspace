@@ -1,0 +1,5 @@
+frame A at {"x":238.546875,"y":0}
+l1 inside A at {"x":26.765625,"y":17.75} => window 265.3125 17.75
+CDP click on host button
+no CDP click in the frame
+[]
