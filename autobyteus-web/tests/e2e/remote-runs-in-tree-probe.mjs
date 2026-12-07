@@ -294,7 +294,7 @@ try {
     let orgClickedAt = 0;
     while (Date.now() < deadline) {
       // Group-level disclosures only: a run's own row (Team run, Org run) opens that run, so it is opened deliberately below.
-      for (const handle of await page.locator('[data-test="workspace-history-tree-scroll"] [aria-expanded="false"]:not([data-test="workspace-team-run-disclosure"]):not([data-test^="workspace-team-row-"]):not([data-test^="agent-org-run-open-"])').all()) await handle.click({ timeout: 1_500 }).catch(() => undefined);
+      for (const handle of await page.locator('[data-test="workspace-history-tree-scroll"] [aria-expanded="false"]:not([data-test="workspace-team-run-disclosure"]):not([data-test^="workspace-team-row-"]):not([data-test^="agent-org-run-open-"]):not([data-test^="agent-org-run-disclosure-"]):not([data-test^="agent-org-team-disclosure-"])').all()) await handle.click({ timeout: 1_500 }).catch(() => undefined);
       // The Org run opens its tree when it is opened (not more often than every 5 s).
       const orgOpen = page.locator(`[data-test="agent-org-run-open-${evidence.runs.org}"]`);
       if (await orgOpen.count() && (await orgOpen.getAttribute('aria-expanded')) !== 'true' && Date.now() - orgClickedAt > 5_000) {

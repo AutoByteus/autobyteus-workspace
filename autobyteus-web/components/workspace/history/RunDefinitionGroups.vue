@@ -219,6 +219,23 @@
           class="rounded-md"
         >
           <div class="group/team-row flex items-center justify-between rounded-md px-2 py-1 text-sm text-gray-700 transition-colors hover:bg-gray-50">
+            <!-- The arrow only folds or unfolds the Team run; the row opens it (autobyteus-751). -->
+            <button
+              type="button"
+              class="mr-1 inline-flex h-3.5 w-3.5 flex-shrink-0 items-center justify-center rounded text-gray-400 transition-colors hover:bg-gray-100 hover:text-gray-600 focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500"
+              data-test="workspace-team-run-disclosure"
+              :aria-expanded="state.isTeamExpanded(team.teamRunId)"
+              :aria-label="teamArrowLabel(team)"
+              :title="teamArrowLabel(team)"
+              @click="state.toggleTeam(team.teamRunId)"
+            >
+              <Icon
+                icon="heroicons:chevron-down-20-solid"
+                class="h-3.5 w-3.5 transition-transform"
+                :class="state.isTeamExpanded(team.teamRunId) ? 'rotate-0' : '-rotate-90'"
+                aria-hidden="true"
+              />
+            </button>
             <button
               type="button"
               class="flex min-w-0 flex-1 items-center text-left"
@@ -226,12 +243,6 @@
               :aria-expanded="state.isTeamExpanded(team.teamRunId)"
               @click="actions.onSelectTeam(team, node.workspaceId)"
             >
-              <Icon
-                icon="heroicons:chevron-down-20-solid"
-                class="mr-1 h-3.5 w-3.5 flex-shrink-0 text-gray-400 transition-transform"
-                :class="state.isTeamExpanded(team.teamRunId) ? 'rotate-0' : '-rotate-90'"
-                data-test="workspace-team-run-disclosure"
-              />
               <TeamAggregateStatusDot
                 class="mr-1.5"
                 :status="teamRunStatus(team)"
@@ -344,6 +355,7 @@ import {
 import DefinitionAvatar from '~/components/common/DefinitionAvatar.vue';
 import { useApplicationRunOwner } from '~/composables/applications/useApplicationRunOwner';
 import { useDefinitionAvatarStore } from '~/stores/definitionAvatarStore';
+import { useLocalization } from '~/composables/useLocalization';
 
 const definitionAvatars = useDefinitionAvatarStore();
 
@@ -358,6 +370,7 @@ const props = defineProps<{
   /** Projects mode: the node is a Project; "+" starts under it. Delegated rows show as in Workspaces. */
   projectScope?: ProjectSectionScope | null;
 }>();
+const { t } = useLocalization();
 const collaboration = useAgentRunCollaborationStore();
 const { applicationOwnerOfRun, applicationOwnerOfFolder } = useApplicationRunOwner();
 const folderOwner = computed(() => applicationOwnerOfFolder(props.node.workspaceRootPath));
@@ -371,6 +384,8 @@ const createAgentRun = (agentDefinitionId: string) => props.projectScope
   ? props.actions.onCreateProjectRun?.(props.projectScope.projectId, { kind: 'agent', definitionId: agentDefinitionId })
   : props.actions.onCreateRun(props.node.workspaceRootPath, agentDefinitionId);
 const isGroupArchiving = (groupKey: string): boolean => props.state.isGroupArchiving?.(groupKey) ?? false;
+const teamArrowLabel = (team: TeamTreeNode) => t(props.state.isTeamExpanded(team.teamRunId)
+  ? 'workspace.history.hierarchy.collapse' : 'workspace.history.hierarchy.expand', { name: formatTeamRunLabel(team) });
 
 const groupedTeamDefinitions = computed<WorkspaceHistoryTeamDefinitionDisplayGroup[]>(() =>
   buildWorkspaceTeamDefinitionDisplayGroups(

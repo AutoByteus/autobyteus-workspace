@@ -44,7 +44,7 @@ const mountTree = (actions: Record<string, unknown> = {}) => {
     isWorkspaceHistoryLoading: () => false, workspaceHistoryError: () => null,
     formatRelativeTime: () => 'now', isWorkspaceExpanded: () => false, toggleWorkspace: vi.fn(),
     isAgentExpanded: () => false, toggleAgent: vi.fn(), isTeamDefinitionExpanded: () => false, toggleTeamDefinition: vi.fn(),
-    isTeamExpanded: () => false, isTeamMemberExpanded: () => false, toggleTeamMember: vi.fn(), isGroupArchiving: () => false,
+    isTeamExpanded: () => false, toggleTeam: vi.fn(), isTeamMemberExpanded: () => false, toggleTeamMember: vi.fn(), isGroupArchiving: () => false,
   }
   const avatars = {
     showAgentAvatar: () => false, onAgentAvatarError: vi.fn(), getAgentInitials: () => 'P', showTeamAvatar: () => false,

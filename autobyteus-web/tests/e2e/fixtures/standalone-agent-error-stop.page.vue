@@ -231,6 +231,7 @@ const sectionState = reactive<WorkspaceHistorySectionState>({
   isTeamDefinitionExpanded: () => false,
   toggleTeamDefinition: () => undefined,
   isTeamExpanded: () => false,
+  toggleTeam: () => undefined,
   isTeamMemberExpanded: () => false,
   toggleTeamMember: () => undefined,
 });

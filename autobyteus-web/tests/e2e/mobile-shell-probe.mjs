@@ -996,7 +996,7 @@ const runCases = async () => {
     await desktopRunsView(desktop);
     if (await desktop.locator('[data-test="run-list-show-older"]').count() && (await desktop.locator('[data-test="run-list-show-older"]').innerText()).startsWith('Show older')) await desktop.locator('[data-test="run-list-show-older"]').click();
     for (let round = 0; round < 6; round += 1) {
-      for (const handle of await desktop.locator('[data-test="run-list-scroll"] [aria-expanded="false"]').all()) await handle.click({ timeout: 1_500 }).catch(() => undefined);
+      for (const handle of await desktop.locator('[data-test="run-list-scroll"] [aria-expanded="false"]:not([data-test="run-list-disclosure"]):not([data-test^="agent-org-team-disclosure-"]), [data-test="run-list-scroll"] [data-test="run-list-row"][data-kind="agent"] [data-test="run-list-disclosure"][aria-expanded="false"]').all()) await handle.click({ timeout: 1_500 }).catch(() => undefined);
       await sleep(700);
     }
     const desktopPlace = await desktop.evaluate((ids) => Object.fromEntries(Object.entries(ids).map(([label, id]) => {

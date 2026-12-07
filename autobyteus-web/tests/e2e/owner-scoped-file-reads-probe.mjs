@@ -590,7 +590,7 @@ const journeys = [
     await page.locator(`[data-test="workspace-team-definition-row-${setup.teamDefinitionId ?? 'osr-team'}"]`).click();
     const teamRow = page.locator(`[data-test="workspace-team-row-${setup.teamRunId}"]`);
     await teamRow.waitFor({ timeout: 120000 });
-    if (await teamRow.getAttribute('aria-expanded') !== 'true') await teamRow.locator('[data-test="workspace-team-run-disclosure"]').click();
+    if (await teamRow.getAttribute('aria-expanded') !== 'true') await teamRow.locator('xpath=..').locator('[data-test="workspace-team-run-disclosure"]').click();
     const opened = [];
     await page.locator(`[data-test="workspace-team-member-${setup.teamRunId}-/manager"]`).click();
     opened.push(await openArtifact(fileOf('team configured member')));

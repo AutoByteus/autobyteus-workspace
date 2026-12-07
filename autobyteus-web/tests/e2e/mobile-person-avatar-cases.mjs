@@ -186,7 +186,7 @@ export const runPersonAvatarPeerCases = async (probe) => {
         for (let round = 0; round < 8 && !(await row.count()); round += 1) {
           const older = deskPage.locator('[data-test="run-list-show-older"]');
           if (await older.count() && (await older.innerText()).startsWith('Show older')) await older.click().catch(() => undefined);
-          for (const handle of await deskPage.locator('[data-test="run-list-scroll"] [aria-expanded="false"]').all()) await handle.click({ timeout: 1_500 }).catch(() => undefined);
+          for (const handle of await deskPage.locator('[data-test="run-list-scroll"] [aria-expanded="false"]:not([data-test="run-list-disclosure"]):not([data-test^="agent-org-team-disclosure-"]), [data-test="run-list-scroll"] [data-test="run-list-row"][data-kind="agent"] [data-test="run-list-disclosure"][aria-expanded="false"]').all()) await handle.click({ timeout: 1_500 }).catch(() => undefined);
           await sleep(700);
         }
         await row.scrollIntoViewIfNeeded();

@@ -427,6 +427,7 @@ const historyState: WorkspaceHistorySectionState = {
   isAgentExpanded: () => false, toggleAgent: () => {},
   isTeamDefinitionExpanded: () => true, toggleTeamDefinition: () => {},
   isTeamExpanded: (teamRunId) => expandedTeams.has(teamRunId),
+  toggleTeam: (teamRunId) => { if (expandedTeams.has(teamRunId)) expandedTeams.delete(teamRunId); else expandedTeams.add(teamRunId); },
   isTeamMemberExpanded: (_workspaceId, teamRunId, routeKey) => expandedMembers.has(`${teamRunId}:${routeKey}`),
   toggleTeamMember: (_workspaceId, teamRunId, routeKey) => {
     const key = `${teamRunId}:${routeKey}`;
