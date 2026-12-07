@@ -2,6 +2,43 @@
 
 The newest round comes first (Round H's Local Fixes, Round H, then E3, …). Round A (IR-A1) was handed to API/E2E earlier; its section follows unchanged.
 
+# Round H, SR-020 (IR-H4): a pick with no run shown holds for the next scope
+
+- **Trigger:** the Solution Designer's SR-020 (`4224d6a118`), deciding IR-H3 as option (b). REQ-H1 and AC-H1 are revised.
+- **The fix** (`0575203b85`, `useRightSideTabs.ts` only, no timers):
+  - The open tracking is removed: `openInProgress`, `explicitTabOpen`, `pickedScopeKey`, `followOpen`, `settleOpen`, `shownRunKey`, `followShownRun`, both watchers and the `agentSelectionStore` import. The file is the base (`f40cb87d18`) plus one flag.
+  - `selectTabExplicitly` sets `pickHeldForNextScope = contextualScopeKey.value === null`.
+  - On a new non-null key, `applyContextualDefault` keeps the tab when the flag is set and clears the flag; otherwise it applies the default as before. A null key still changes nothing.
+  - **One line beyond the design's list:** when a pick made with no host mounted is applied at mount to a scope already shown, the flag is cleared. Without it, that pick would also hold for the following scope. `pendingExplicitTab` itself is unchanged. A spec case covers it.
+  - The module comment and `docs/chat.md`'s tab paragraph state the rule.
+- **Tests** (`useRightSideTabs.contextualDefault.spec.ts`, by behavior, per AC-H1):
+  - **Kept:**
+    - the B-008 order (X1), now with a host remount for "the same run keeps it";
+    - X3;
+    - "open C";
+    - the D-17 cases: the same-scope reopen, Projects, and the pick with no host mounted.
+  - **Added:**
+    - a pick with no run shown, through a `null` interim;
+    - a pick with a run shown, then another scope → its default, during an open too (the accepted residual);
+    - H-17, committed: a click on the selected Team, a pick, Back to a chat → Activity;
+    - an empty workspace, a pick, then a run opened → the pick stays;
+    - a pick with no host mounted, applied at mount to a run shown, is not held.
+  - **Replaced:** X4, X5 and S-H4. As token cases they no longer apply: no token is read.
+  - The spec cases still set the selection token, to replay the real order. The composable does not read it.
+  - **Results:**
+    - 14/14 at the fix (H-20).
+    - On `f40cb87d18`'s composable, 4 cases fail: the B-008 order, X3, the null interim and the empty workspace (H-21).
+    - On `74465ba2f2`'s composable, 4 cases fail, among them H-17 (H-21).
+  - Every spec file that references `useRightSideTabs`: 9 files, 121/121 (H-22).
+  - `pnpm typecheck`: PASS, production 0, test files at the baseline (H-23).
+  - **The real stack**, under env -i, with a fresh synthetic seed under `/tmp/imp685h`, removed after: B-003, B-008 and B-009 Pass (H-24, H-25; load 8.8).
+- **Rerun plan for API/E2E** (the reviewer's CRR-002, as SR-020 revises it):
+  - the spec cases above, the contextual-default spec, the specs that reference `useRightSideTabs`, and the web typecheck;
+  - on the real stack: B-008, B-009 and B-010 (Back → the Org's default);
+  - the forced-gap variant now expects the base's behavior.
+  - The whole web suite and the phone probe stand: the change stays in `useRightSideTabs.ts`.
+  - After a pass, B-009 (and B-010, if it becomes durable) need the code reviewer's test-code review.
+
 # Round H, Local Fix CR-H-002 (IR-H3): returned as a Design Impact
 
 - **Trigger:** the code reviewer's CRR-002 (`code-review-report.md`, CR-H-002). At `79b4426c67`, an open that settles with no pick (X4), never clears its token (X5), or brings no scope change (S-H4) stays "in progress". A later ordinary pick then latches onto it, and Back (a scope change with no token) skips the default (B-010).
