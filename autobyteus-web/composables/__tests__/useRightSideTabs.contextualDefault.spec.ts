@@ -139,6 +139,8 @@ describe('useRightSideTabs contextual default (D-17)', () => {
     selectionIntent.value = Symbol('the member click')
     api().selectTabExplicitly('artifacts')
     expect(api().contextualScopeKey.value).toBeNull()
+    // The selection commits: it clears its token as the Org's scope arrives (as on the real stack).
+    selectionIntent.value = null
     target.value = { kind: 'agent_org_direct_agent', collaborationMessages: { rootKind: 'agent_org', rootRunId: 'org-1' }, context: { state: { runId: 'manager-1' } } }
     await nextTick()
     expect(api().contextualScopeKey.value).toBe('agent_org:org-1')
@@ -168,6 +170,15 @@ describe('useRightSideTabs contextual default (D-17)', () => {
     api().selectTabExplicitly('artifacts')
     selectionIntent.value = Symbol('open B')
     target.value = teamTarget('team-4')
+    await nextTick()
+    expect(api().activeTab.value).toBe('teamMembers')
+
+    // Open C began and committed (its token cleared) before its scope arrived: still a newer open than the pick's.
+    selectionIntent.value = Symbol('open D')
+    api().selectTabExplicitly('files')
+    selectionIntent.value = Symbol('open C')
+    selectionIntent.value = null
+    target.value = teamTarget('team-5')
     await nextTick()
     expect(api().activeTab.value).toBe('teamMembers')
   })
