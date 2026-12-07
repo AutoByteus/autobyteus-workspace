@@ -7,7 +7,7 @@ The current code and `implementation-handoff.md` remain authoritative. This reco
 | Revision ID | Triggering Role / Report / Round | Finding IDs | Classification | Related Revision IDs | Result |
 | --- | --- | --- | --- | --- | --- |
 | IR-001 | Solution Designer package after ARCH-REV-004 and ARCH-REV-005 (Pass) | N/A | `Initial Baseline` | SR-001…SR-009, ARCH-REV-004, ARCH-REV-005 | Implemented; code review CRR-001 Fail (Local Fix) |
-| IR-002 | Code Reviewer, `code-review-report.md`, CRR-001 (round 1) | CR-001, CR-002 | `Local Fix` | SR-007, SR-008, CRR-001 | Both fixed in `e6c941f45a`; back to code review |
+| IR-002 | Code Reviewer, `code-review-report.md`, CRR-001 (round 1) | CR-001, CR-002 | `Local Fix` | SR-007, SR-008, CRR-001 | Both fixed in `e6c941f45a`; code review CRR-002 Pass (targeted delta review), handed to API/E2E by the reviewer |
 
 ## Revision Entries
 
