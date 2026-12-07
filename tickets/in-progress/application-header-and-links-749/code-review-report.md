@@ -19,9 +19,10 @@
 - Relevant Architecture Review Revision IDs: ARCH-REV-004, ARCH-REV-005 (Pass)
 - Implementation Handoff Reviewed As Context: `implementation-handoff.md`
 - Implementation Revision Record Reviewed As Context: `implementation-revision-record.md`
-- Relevant Implementation Revision IDs: IR-001, IR-002, IR-003
+- Relevant Implementation Revision IDs: IR-001…IR-004; Relevant Solution Revision: SR-010; Architecture review: ARCH-REV-006 (Pass)
 - Code Review Revision Record: `code-review-revision-record.md`
-- Current Code Review Revision ID: `CRR-005`: API/E2E failure-origin review after round 2 (W-03). CRR-004 remains the latest source-review pass.
+- Current Code Review Revision ID: `CRR-006`: Implementation Review, round 4 (IR-004, SR-010). CRR-005 was the failure-origin review of W-03.
+- Round 4 scope: `Targeted Delta Review` of `0f7cb6daf4..56effce537`. It covers CR-004's files only: the catalog transition service, the link-trust service's comments, the runtime wiring, the reverted command service / packages composition / `build-studio-server.ts` / `hostManagement` contract, the transition, package and AFB tests, and one docs line. All are within the scope ARCH-REV-006 approved.
 - Current Review Round: 3 (source review). Rounds 1–2 were source reviews; CRR-003 was the failure-origin review after API/E2E round 1.
 - Round 3 scope: `Targeted Delta Review` of `cc8e571e53..857cece85c`: `ApplicationLinksSection.vue` (+9/−3) and its case in `ApplicationLinkConfirm.spec.ts` (+39). Only CR-003's file changed.
 - Review Scope: `Targeted Delta Review`
@@ -246,6 +247,15 @@ No open findings. Both round-1 findings are resolved; the detail is in CRR-002.
   - Either way, the design should also decide whether a forget failure may throw after the commit.
 - Why my rounds 1–3 missed it: I checked the dependency direction against the design, not against the repository's architecture tests. The implementation's checks did not run the whole server unit suite either (IR-001/002).
 - Classification: `Design Impact` → `/solution_designer`.
+- **Resolved (CRR-006, SR-010 / ARCH-REV-006 / IR-004, `56effce537`).**
+  - `ApplicationCatalogTransitionService` takes `linkTrust: Pick<…, "forgetApplications">`. The private `forgetGoneApplications` removes the secrets, then forgets the trust; a forget failure is caught and logged as a `warn` with the error name only, no IDs.
+  - It is called after every committed package transition (before the finalizer) and after `reloadAndReenter`'s commit.
+  - `application-packages` and `compositions` have 0 lines of diff from base `032c69e8e1`. The `finalizeAfterCommit` signature and `hostManagement` are back to base. `build-studio-server.ts` is unchanged from base (500 lines).
+  - There is one constructor site (`build-application-platform-runtime.ts:234`); `linkTrust` is built before it.
+  - The AFB tree test's Vue count goes from 24 to 26: +4 −2 under `components/applications`. It is correct, and the files are listed in the test's comment.
+  - Tests cover each kind forgetting, the partial drop, an invalid app keeping its trust, `reloadAndReenter` succeeding and failing, a throwing forget, the exact order and rollback.
+  - Checks: IMP-18, 203 tests in 36 server files including all of `tests/architecture`, pass. IMP-19, typecheck at baseline.
+  - The whole unit suite (W-03) is for API/E2E to rerun.
 
 ## Follow-ups
 
@@ -254,11 +264,11 @@ No open findings. Both round-1 findings are resolved; the detail is in CRR-002.
 
 ## Classification
 
-- CRR-005, API/E2E failure-origin review: `Design Impact` (CR-004). CR-001, CR-002 and CR-003 are resolved.
+- None: round 4 passes. CR-001…CR-004 are resolved.
 
 ## Recommended Recipient
 
-- `/solution_designer` (Design Impact). Then the revised design goes to implementation, a targeted source review, and the API/E2E reruns: W-03 whole unit suite, API-30 LT-01, and the integration and E2E suites where they meet the change.
+- `/api_e2e_engineer` (implementation review passes): merge `56effce537` and `46622d6546`, then rerun W-03 (whole unit suite), API-30 LT-01, and the integration and E2E suites where they meet the transition service. Then an informational notice to `/implementation_engineer`.
 
 ## Residual Risks
 
@@ -267,13 +277,13 @@ No open findings. Both round-1 findings are resolved; the detail is in CRR-002.
 
 ## Latest Authoritative Result
 
-- Review Decision: `Fail`: the API/E2E failure (W-03) originates in the design (CR-004)
-- Review Entry Point: `API/E2E Failure-Origin Review` (CRR-005)
+- Review Decision: `Pass`
+- Review Entry Point: `Implementation Review`, round 4 (Targeted Delta Review, CRR-006)
 - Supported Product Scenario Gate: `Pass`
 - Material-Premise Gate: `Pass`
-- Score Summary: the scorecard is not repeated for a failure-origin round. Ownership and Boundary Encapsulation falls below 9.2 until CR-004 is resolved.
-- Failure Origin: `Design Impact`. The approved design places the link-trust forgetting in `ApplicationPackageCommandService`, against AFB-003.
-- Recommended Recipient: `/solution_designer`
+- Score Summary: every category is ≥ 9.3. Ownership and Boundary Encapsulation is back to 9.4: the transition owner forgets gone applications, as it already removes their secrets, and AFB-003 is green.
+- Failure Origin: N/A
+- Recommended Recipient: `/api_e2e_engineer`
 - Notes:
-  - CR-003 is confirmed fixed by API/E2E: HL-01…15 pass, and HL-09 keeps focus in the panel.
-  - W-04…W-06 are still running in API/E2E.
+  - Not rerun by the implementation: the whole server unit suite (load 97–161). API/E2E reruns it.
+  - Minor, not a finding: the reworded class comment in `application-link-trust-service.ts` runs past the usual line width.

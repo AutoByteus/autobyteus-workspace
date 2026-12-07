@@ -9,6 +9,8 @@
 | CRR-003 | `code-review-report.md` | API/E2E Failure-Origin Review (API-REV-001, HL-09) | Pass | Fail — Local Fix (implementation) | CR-003 |
 | CRR-004 | `code-review-report.md` | Implementation Review, round 3 (IR-003) | Fail — Local Fix | Pass | CR-003 (resolved) |
 | CRR-005 | `code-review-report.md` | API/E2E Failure-Origin Review (round 2, W-03) | Pass | Fail — Design Impact | CR-004 |
+| CRR-006 | `code-review-report.md` | Implementation Review, round 4 (IR-004, SR-010) | Fail — Design Impact | Pass | CR-004 (resolved) |
+| CRR-007 | `api-e2e-test-review-report.md` | Proportional test-code review after API/E2E round 2 Pass | Pass (source, CRR-006) | Pass | None |
 
 ## Revision Entries
 
@@ -148,3 +150,55 @@ None.
 - Material score or classification changes: Ownership below 9.2 until resolved; Design Impact
 - Recommended recipient: `/solution_designer`
 - Remaining risks or uncertainty: W-04…W-06 are still running.
+
+### CRR-006: Targeted delta review of IR-004 (SR-010): link trust forgotten by the catalog transition, Pass
+
+- Canonical review report updated: `code-review-report.md`
+- Review entry point and round: Implementation Review, round 4
+- Review scope: `Targeted Delta Review` (`0f7cb6daf4..56effce537`: CR-004's files and the reverted wiring only)
+- Triggering role, report path, and finding or scenario IDs: implementation engineer, `implementation-handoff.md` (IR-004); CR-004
+- Relevant solution revision IDs: SR-010
+- Relevant architecture-review revision IDs: ARCH-REV-006 (AR-008)
+- Relevant implementation revision IDs: IR-004
+- Relevant API/E2E revision IDs: API-REV-001, round 2 (W-03)
+- Relevant delivery revision IDs: N/A
+- Prior authoritative result: Fail, Design Impact (CRR-005)
+- Current authoritative result: Pass
+- What changed in the review result and why: forgetting moved to `ApplicationCatalogTransitionService`, next to the secrets removal, and is never thrown after the commit. The command service, packages composition, `build-studio-server.ts` and `hostManagement` are back to base. AFB-003 passes (IMP-18 includes `tests/architecture`). The AFB Vue count is corrected to 26.
+- Supported product scenario / material-premise basis changes: REQ-007 now forgets on any committed catalog change that drops an app (SR-010). This closes the earlier rejected candidate C-04.
+
+#### Prior Finding Resolution
+
+| Finding ID | Prior Status | Current Status | Related Revision References | Verification Evidence |
+| --- | --- | --- | --- | --- |
+| CR-004 | Open (High) | Resolved | SR-010, ARCH-REV-006, IR-004, `56effce537` | `git diff 032c69e8e1..56effce537 -- src/application-packages src/compositions` is empty; `IMP-18-sr010-server-narrow.log`: 203/203 pass including `tests/architecture`; IMP-19 typecheck at baseline |
+
+- New or remaining finding IDs: none
+- Material score or classification changes: Ownership back to 9.4
+- Recommended recipient: `/api_e2e_engineer` (merge `56effce537` and `46622d6546`; rerun W-03, API-30 LT-01, and the integration and E2E suites at the transition), then a notice to `/implementation_engineer`
+- Remaining risks or uncertainty: the whole unit suite has not yet run on the fix (API/E2E).
+
+### CRR-007: Proportional test-code review after API/E2E round 2: Pass
+
+- Canonical review report updated: `api-e2e-test-review-report.md` (new)
+- Review entry point and round: Successful API/E2E test-code review, round 1
+- Review scope: `N/A` (test review)
+- Triggering role, report path, and finding or scenario IDs: API/E2E engineer, `api-e2e-execution-coverage-report.md` at `4a21b7f3ae`
+- Relevant solution revision IDs: through SR-010
+- Relevant architecture-review revision IDs: through ARCH-REV-006
+- Relevant implementation revision IDs: IR-001…IR-004
+- Relevant API/E2E revision IDs: API-REV-001 (rounds 1–2)
+- Relevant delivery revision IDs: N/A
+- Prior authoritative result: Pass (source, CRR-006)
+- Current authoritative result: Pass
+- What changed in the review result and why: the durable tests (server owner-actions and link-trust E2E with LT-03, the header-and-links and desktop links probes, four updated 732 probes, two scripts, and the devkit baseline-fix tests) are coherent, requirement-aligned and real-trigger. The removals follow the design's Removal Plan.
+- Supported product scenario / material-premise basis changes: none
+
+#### Prior Finding Resolution
+
+None.
+
+- New or remaining finding IDs: none
+- Material score or classification changes: none
+- Recommended recipient: `/delivery_engineer`
+- Remaining risks or uncertainty: AC-001's desktop Full screen part (DEC-005, FU-749-04); FU-749-07 and FU-749-08 (not urgent).
