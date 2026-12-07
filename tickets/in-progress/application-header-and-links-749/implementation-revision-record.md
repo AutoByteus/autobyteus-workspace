@@ -8,7 +8,7 @@ The current code and `implementation-handoff.md` remain authoritative. This reco
 | --- | --- | --- | --- | --- | --- |
 | IR-001 | Solution Designer package after ARCH-REV-004 and ARCH-REV-005 (Pass) | N/A | `Initial Baseline` | SR-001…SR-009, ARCH-REV-004, ARCH-REV-005 | Implemented; code review CRR-001 Fail (Local Fix) |
 | IR-002 | Code Reviewer, `code-review-report.md`, CRR-001 (round 1) | CR-001, CR-002 | `Local Fix` | SR-007, SR-008, CRR-001 | Both fixed in `e6c941f45a`; code review CRR-002 Pass (targeted delta review), handed to API/E2E by the reviewer |
-| IR-003 | API/E2E round 1 (HL-09 Fail) → Code Reviewer failure-origin review CRR-003 | CR-003 | `Local Fix` | CRR-003 | Fixed in `857cece85c`; back to code review |
+| IR-003 | API/E2E round 1 (HL-09 Fail) → Code Reviewer failure-origin review CRR-003 | CR-003 | `Local Fix` | CRR-003 | Fixed in `857cece85c`; code review CRR-004 Pass (targeted review), handed to API/E2E by the reviewer |
 
 ## Revision Entries
 
