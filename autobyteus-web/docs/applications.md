@@ -37,6 +37,9 @@ Shows Applications as a first-class top-level module, resolves whether the modul
 - `components/applications/setup/ApplicationWorkspaceRootSelector.vue`
 - `components/applications/setup/ApplicationConfigurationSection.vue`
 - `components/applications/setup/ApplicationConfigurationFieldInput.vue`
+- `components/applications/setup/ApplicationLaunchReadinessNotice.vue`
+- `components/applications/setup/ApplicationRuntimeSignInFix.vue`
+- `utils/application/applicationLaunchReadinessNotice.ts`
 - `composables/useApplicationConfiguration.ts`
 - `utils/application/applicationRestClient.ts`
 - `utils/application/applicationAssetUrl.ts`
@@ -140,8 +143,8 @@ That gate:
 - loads the application's declared `executionResourceSlots[]` contract,
   bundle-owned package baselines, and any current Studio overrides,
 - lets the user save required execution-resource and launch-profile selections before entry,
-- keeps `Enter` disabled while setup is loading, saving, dirty, or missing required saved state, with the plain reason
-  under it, and
+- keeps `Enter` disabled while setup is loading, saving, dirty, missing required saved state, or not runnable on the
+  bound node, with the plain reason under it, and
 - only allows host launch after the setup panel reports `launch-ready`. A running application is entered as it is.
 
 The application page (`ApplicationShell.vue`, DEC-012) shows only what users need: the app's tile, name and description,
@@ -163,9 +166,12 @@ or team the app uses (a line, not a chooser, when the app names one; "your
 earlier choice" with a way back for an older saved choice; an on/off switch for
 an optional slot), runtime, model and folder, and the app's settings. Save and
 Cancel appear only with unsaved changes; Reset to defaults only when the saved
-choice differs. Issues show as plain sentences. The developer parts (the
-pill and header sentence, Refresh setup, readiness codes, the baseline /
-override / effective grid, "Required/Optional", technical details) are gone.
+choice differs. While a part (an agent card, or Settings) has unsaved changes,
+its Save/Cancel row stays at the bottom of the view (CSS sticky inside that
+part, on the page and in the Configure panel). Why the application cannot run
+shows in one plain notice (below). The developer parts (the pill and header
+sentence, Refresh setup, readiness codes, the baseline / override / effective
+grid, "Required/Optional", technical details) are gone.
 
 `ApplicationExecutionResourceSlotEditor.vue` owns the slot-local editor choice:
 
@@ -177,9 +183,40 @@ override / effective grid, "Required/Optional", technical details) are gone.
 
 Editor writes use a sparse `launchOverride`, not a copied full launch profile.
 Changing the selected resource requests a no-write preview before save. A saved
-override that becomes invalid stays visible with issue detail and cannot launch;
-the server does not silently repair or delete it. Explicit reset deletes only
-the Studio override, revealing the package baseline again.
+override that becomes invalid stays visible and cannot launch; the server does
+not silently repair or delete it. Explicit reset deletes only the Studio
+override, revealing the package baseline again.
+
+### When an application cannot run yet (autobyteus-55)
+
+An application whose slot cannot run on the bound node (the runtime is not signed in or not available, a key is
+missing, the model is not offered, the saved choice no longer works) is not quarantined: its page loads and saves, and
+only launching is refused (see `../../autobyteus-server-ts/docs/modules/applications.md`).
+
+- **One notice** at the top of "Agents", on the page and in the Configure panel of an entered application:
+  what is missing, what it affects, the fixes, and **Check again**.
+  `applicationLaunchReadinessNotice.ts` builds it from each readiness issue's `scope`, `code` and `cause`, never from
+  its server sentence. Identical problems of several members or slots are one line. Visible text holds no application
+  id, slot key, member address, issue code or server sentence. Runtime names come from `agentRuntimeName`.
+- **Fixes, in this order:** choose another runtime or model (only for slots that cannot run for a runtime or model
+  reason and let the user choose), then the fix for what is missing: sign in; Settings → API Keys; Settings → Agent
+  Runtimes; or, for a saved choice that no longer works, Reset to defaults or choose again.
+- **Sign in** (`ApplicationRuntimeSignInFix.vue`) reuses Studio's own sign-in (`useAgentRuntimes`, see `settings.md`).
+  Where this window can sign the runtime in, it is a button, and the page checks again by itself when the sign-in
+  finishes; otherwise it is the terminal command with Copy. The component only reads the runtimes and never starts a
+  check. A refused start says so and also shows the command; a sign-in that ends without signing in says so and keeps
+  the button.
+- **Check again** reads only the agents' setup. A slot with unsaved changes keeps its view and draft, other slots take
+  the new state (`adoptCheckedLaunchView`), and Settings drafts are not touched. A failed read changes nothing and says
+  so; a save or reset that answers meanwhile wins.
+- **Under Enter:** `applicationSetupGate.ts` shows the notice's short reason ("Can't run yet: …") after its other
+  reasons (loading, saving, unsaved changes, settings).
+- **A choice that cannot be used** shows plain words on its agent line (a deleted one is named "Your earlier choice";
+  one that exists but cannot be used, or that the preview refused, gets its own sentence), and a team that cannot be
+  used shows no "loading members" line.
+
+`tests/e2e/application-setup-without-default-runtime-probe.mjs`
+(`pnpm test:e2e:application-setup-without-default-runtime`) drives the page in a real browser against a built server.
 
 ### Application settings (autobyteus-37)
 
@@ -198,7 +235,7 @@ that section; an application with neither keeps the "no host-managed launch setu
   storage, and never returned by the server.
 - Entry is blocked (reason shown) while the configuration loads or saves, while settings edits are unsaved, while the load or save failed,
   and while the saved configuration is not ready (a required field without a valid value, an invalid saved value after a package
-  update, a required secret that is not set or cannot be read). Slot readiness gates as before.
+  update, a required secret that is not set or cannot be read). Slot readiness is checked after these.
 - `applicationRestClient.ts` holds the authorized JSON request helper that the panel and the composable share.
 
 The launch-configuration editors do not expose a skill-access selector; runtime

@@ -1,0 +1,10 @@
+# DEL-02 architecture tests (standing pre-merge rule)
+# Command: pnpm -C autobyteus-server-ts exec vitest run tests/architecture --no-watch
+# Commit: f72884619d (merge of origin/personal db4d07c775)
+# Environment: Linux aarch64 container, root, Node v22; delivery engineer
+# Date: 2026-12-07
+# Look for: Tests  77 passed (77)
+
+ Test Files  16 passed (16)
+      Tests  77 passed (77)
+   Duration  64.67s (transform 7.47s, setup 863ms, import 11.77s, tests 49.23s, environment 1ms)

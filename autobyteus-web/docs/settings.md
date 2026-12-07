@@ -807,7 +807,9 @@ versions, and starts the vendor's own update and login commands.
   **Cancel**.
   After 10 minutes it shows "Sign-in didn't finish. Try again.". Claude and
   Antigravity show "Sign in from its command line." with no button, by vendor
-  policy and the user's decision.
+  policy and the user's decision. An application's setup page offers the same
+  sign-in when its runtime is not signed in (see `applications.md` › When an
+  application cannot run yet).
 - **Remote and Docker node windows** show the same rows and statuses, with no
   Update. Each node's server reports whether its runtimes' logins can open a
   browser on its own desktop (`agentRuntimeSignInBrowserAvailable`). A Docker
