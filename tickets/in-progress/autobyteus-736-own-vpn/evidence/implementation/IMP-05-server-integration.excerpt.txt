@@ -1,0 +1,9 @@
+# IMP-05 server-integration
+# command: (cd /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-736-own-vpn/autobyteus-server-ts) ./node_modules/.bin/vitest run tests/integration .integration.test.ts --maxWorkers=2
+# commit: 9c6631a471  date: 2026-12-07T22:06:54Z  env: macOS 26.5.2, node v22.23.1, env -i with PATH/HOME(temp)/TMPDIR/LANG
+# load before: { 23.20 15.70 14.80 }
+
+# excerpt: the failures and the totals; full log: IMP-05-server-integration.log.gz
+ Test Files  99 passed | 21 skipped (120)
+      Tests  570 passed | 72 skipped (642)
+# exit: 0
