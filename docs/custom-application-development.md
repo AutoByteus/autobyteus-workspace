@@ -27,6 +27,7 @@ The four packages always carry the same version. A version records the applicati
 | SDK version | Manifest | Frontend SDK | Backend definition | Backend bundle | Minimum AutoByteus |
 | --- | --- | --- | --- | --- | --- |
 | 0.1.1 | 5 | 6 | 7 | 1 | 1.5.15-beta.8 |
+| 0.1.2 | 5 | 6 | 7 | 1 | 1.5.15-beta.14 |
 
 Every command that runs the engine prints which AutoByteus it uses (`Using AutoByteus 1.5.16 at /Applications/AutoByteus.app`). An installation older than the devkit's minimum is refused before any engine work, with a message that names both versions and tells you to update AutoByteus. A built server folder (a repository checkout) has no version and is not checked.
 
@@ -527,9 +528,10 @@ itself (the sandbox above is unchanged). AutoByteus opens them for it:
 - **Forms** that post to another site are not supported.
 - **Standalone** (your page opened as a normal browser page), links open as in any page, and `openExternalLink` uses
   `window.open(url, "_blank", "noopener,noreferrer")`.
-- **Versions.** An application built with an older SDK keeps working: its outside links stay blocked by the sandbox, as
-  before. An application built with this SDK on an older AutoByteus: plain outside links do nothing (the older host
-  ignores the request), so say which AutoByteus version your application needs.
+- **Versions.** Opening links needs SDK 0.1.2 or later and AutoByteus 1.5.15-beta.14 or later. An application built with
+  an older SDK keeps working: its outside links stay blocked by the sandbox, as before. An application built with SDK
+  0.1.2 on an older AutoByteus: plain outside links do nothing (the older host ignores the request), so say which
+  AutoByteus version your application needs.
 
 ## Runtime skill access
 
