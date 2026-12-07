@@ -9,6 +9,7 @@ each implementation round.
 | --- | --- | --- | --- | --- | --- |
 | IR-001 | Architecture reviewer, [design-review-report.md](design-review-report.md), ARCH-REV-002 Pass | N/A | `Initial Baseline` | SR-009, ARCH-REV-002 | Design Change Sequence steps 1–10 implemented; step 11 (release gate) waits for the founder |
 | IR-002 | Delivery engineer, [release-deployment-report.md](release-deployment-report.md), DR-001 `Local Fix` | DR-001's two merge conflicts; CRR-001 C-01 (handoff text) | `Local Fix` (base merge) | SR-009, CRR-001, CRR-002, API-REV-001, DR-001 | `origin/personal` `74c8df2408` merged in `3a662cec26`; conflicts resolved; rerun plan Pass |
+| IR-003 | Code reviewer, [code-review-report.md](code-review-report.md) Round 2, CRR-003 `Fail` | CR-001 | `Local Fix` | CRR-003, IR-002, DR-001 | 739's NAS rows renumbered NAS-68/NAS-69; the contract test refuses a duplicate ID (`1884520f82`) |
 
 ## Revision Entries
 
@@ -82,3 +83,27 @@ each implementation round.
   reviewer).
 - Remaining limitations or risks: the live CMP runs were not rerun after the merge (pairing's only change for a
   computer is a `null` provider lookup); the base image publish still waits for the founder (DEC-008).
+
+### IR-003 — Duplicate node-access scenario IDs after the merge
+
+- Triggering role, report path, and round: the code reviewer, CRR-003 `Fail` (Round 2,
+  [code-review-report.md](code-review-report.md)).
+- Triggering finding IDs: CR-001 (736 and 739 both defined NAS-64 and NAS-65).
+- Classification: `Local Fix`.
+- Prior authoritative result: IR-002 (`3a662cec26`).
+- Current authoritative result: `1884520f82`: one ID, one scenario; the architecture test enforces it.
+- Related revision IDs: SR-009; ARCH-REV-002; CRR-001, CRR-002, CRR-003; API-REV-001; DR-001.
+- Why this change is recorded: the merge joined two tickets' new rows with the same IDs; the contract test collected
+  IDs into a Set, so the duplicate passed and each side's tests covered the other's rows.
+- Approved behavior or requirement IDs affected: none (REQ-007's route permissions keep their behavior; only their
+  scenario IDs change).
+- Implementation delta:
+  - `autobyteus-server-ts/docs/design/node_access_model.md:189-190`: 739's rows NAS-64/NAS-65 → NAS-68/NAS-69.
+  - `autobyteus-server-ts/tests/unit/node-access/node-route-permissions.test.ts:95`: the test title names NAS-68, NAS-69.
+  - `autobyteus-server-ts/tests/architecture/node-access-boundaries.test.ts`: the contract's row IDs must be unique
+    ("scenario IDs defined twice in the contract").
+  - `implementation-handoff.md`: NAS mentions, header, IMP-19.
+- Local validation and result: IMP-19 Pass (13 tests), and its negative check fails on the duplicate as intended.
+- Next recipient or routing: by `get_handoff_rules` (a code-review `Local Fix` on Large / High: the code reviewer).
+- Remaining limitations or risks: none new. No product code changed, so API-REV-001's results stand under the
+  reuse rules.

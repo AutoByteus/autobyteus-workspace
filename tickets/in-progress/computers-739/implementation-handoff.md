@@ -1,7 +1,8 @@
 # Implementation Handoff: Computers (autobyteus-739)
 
 Worktree `/Users/normy/autobyteus_org/autobyteus-worktrees/computers-739`, branch `codex/computers-739`, base
-`origin/personal` `7bba46634d`, merged with `origin/personal` `74c8df2408` in `3a662cec26` (IR-002). Implementation
+`origin/personal` `7bba46634d`, merged with `origin/personal` `74c8df2408` in `3a662cec26` (IR-002); the NAS renumbering
+`1884520f82` (IR-003). Implementation
 commit `e180c02607`; the panel probe's CP-06 case `cb0b5db523`; the ticket folder and evidence in `0912e2f186`.
 
 ## Upstream Artifact Package
@@ -21,15 +22,15 @@ commit `e180c02607`; the panel probe's CP-06 case `cb0b5db523`; the ticket folde
 
 ## Current Implementation Summary
 
-- Implementation cycle: `Rework` (IR-002: the base merge; IR-001 was the initial implementation)
+- Implementation cycle: `Rework` (IR-003: CRR-003 CR-001; IR-002 the base merge; IR-001 the initial implementation)
 - Implementation revision record: [implementation-revision-record.md](implementation-revision-record.md)
-- Current implementation revision ID: `IR-002`
+- Current implementation revision ID: `IR-003`
 - Related solution revision IDs: SR-009
 - Related architecture-review revision IDs: ARCH-REV-002 (ARCH-REV-001's AR-001 to AR-004 as resolved in SR-009)
-- Related code-review revision IDs: CRR-001 (Pass; C-01's handoff sentence corrected), CRR-002 (Pass)
+- Related code-review revision IDs: CRR-001 (Pass; C-01's handoff sentence corrected), CRR-002 (Pass), CRR-003 (Fail: CR-001)
 - Related API/E2E revision IDs: API-REV-001 (Pass)
 - Related delivery revision IDs: DR-001 (Blocked: merge conflicts)
-- Triggering finding IDs: DR-001's two conflicts (`peer-pairing.ts`, `docs/modules/remote_collaboration.md`)
+- Triggering finding IDs: CRR-003 CR-001 (duplicate NAS-64/NAS-65 after the merge); before it DR-001's two conflicts
 
 What is built (design Change Sequence steps 1–10; step 11 is the founder's release gate, DEC-008):
 
@@ -50,7 +51,7 @@ What is built (design Change Sequence steps 1–10; step 11 is the founder's rel
    filter, the query) behind the unchanged `/ws/node-desktop` and the new `/ws/computer-desktop`; `GET
    /rest/computers?runId=`; the DS-009 hook in the remote routes' child scope (a request from a computer's node is use).
 5. **Peers and settings**: the peer mark `computer: true`, `PeerNodeGql.computer`, the setting
-   `AUTOBYTEUS_COMPUTER_NODE_IMAGE`, the node-route permissions NAS-64/NAS-65.
+   `AUTOBYTEUS_COMPUTER_NODE_IMAGE`, the node-route permissions NAS-68/NAS-69.
 6. **The sealed migration** `20261207_sandboxes_to_computers` (items: containers, records, peers, folders, setting).
 7. **Web**: `desktopStreamClient`, `DesktopTile` (shared by node desktop and computers), `ComputersPanel`,
    `useRunComputers`, `useComputerFocus`, the tab renamed Computers (DEC-009), Open computer on the
@@ -85,7 +86,7 @@ What is built (design Change Sequence steps 1–10; step 11 is the founder's rel
 | BEH-004 / DS-001 | Ready gate: CDP inside, both kinds | `computers/computer-readiness.ts`; for the node kind after pairing and package import | PLC-01, CMP-01 |
 | BEH-005 / DS-002 | `timeout` inside, client backstop, `timedOut` | `computer-docker.ts` (`exec` with `timeout <n>` in `/home/autobyteus/workspace`), `computer-manager.ts` (`run`) | PLC-02 live: `timedOut: true`, `exitCode: null`, the `sleep 30` gone, a `nohup sleep 600` kept |
 | BEH-006 / DS-004 | Computers tab: tiles per computer of the viewed run; Open computer | web `components/workspace/tools/{ComputersPanel,DesktopTile}.vue`, `composables/{useRunComputers,useComputerFocus,useDesktopConnection,useRightSideTabs}.ts`, `utils/{desktopStreamClient,computerToolResult,toolCardPresentation}.ts`, `components/conversation/ToolCallIndicator.vue` | Web unit specs (IMP-06); rendered probe CP-01..06 (IMP-11) |
-| BEH-006 / DS-005 | `/ws/computer-desktop`: screen and input through the shared pipe; Control input is use | server `api/websocket/computer-desktop.ts`, `desktop-streams/{desktop-stream,desktop-viewers,rfb-viewer-input-filter,desktop-stream-query}.ts`, `api/websocket/node-desktop.ts` (now on the shared pipe), `api/rest/computers.ts`, `api/security/node-route-permissions.ts` | Unit (route, filter, viewers, permissions NAS-64/65); PLC-03 (`noteControlInput` keeps it) |
+| BEH-006 / DS-005 | `/ws/computer-desktop`: screen and input through the shared pipe; Control input is use | server `api/websocket/computer-desktop.ts`, `desktop-streams/{desktop-stream,desktop-viewers,rfb-viewer-input-filter,desktop-stream-query}.ts`, `api/websocket/node-desktop.ts` (now on the shared pipe), `api/rest/computers.ts`, `api/security/node-route-permissions.ts` | Unit (route, filter, viewers, permissions NAS-68/69); PLC-03 (`noteControlInput` keeps it) |
 | BEH-009 / DS-008 | `CHROMIUM_NO_SANDBOX=1`; `mobile-safe` gone; pin | browser-docker `186fbd6`; the pin in `docker/system-level.json` waits for publishing (step 11) | IMP-12 (both variants, with and without the switch); IMP-13 (node image on the new base) |
 | BEH-010 / DS-003, DS-006 | Destroy, idle removal, start sweep | `computer-manager.ts` (`destroy` → one `remove` path; `removeIdle` timer; `sweepAtStart`), `computer-records-store.ts`, `remote-collaboration/settings/peer-directory.ts` (unpair) | PLC-03/04, CMP-04, CMP-07; unit with an injected clock |
 | BEH-010 / DS-009 | A delegated run on a computer's node keeps it | `api/rest/remote.ts` (preHandler in the remote routes' child scope only) → `ComputerManager.notePeerActivity` (throttled 1/min) | Unit; CMP-06 live (`lastUsedAt` advances with no `run_in_computer`) |
@@ -240,7 +241,7 @@ builder unchanged; builds used `--builder desktop-linux`).
 | Check ID | Command Or Steps | Commit Tested | Environment | Code It Exercises | Behavior / Criteria IDs | Result | Evidence Files | Look For |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | IMP-01 | `pnpm -C autobyteus-server-ts typecheck` | e180c02607 | as above | server src and tests | all | Pass | `IMP-01-server-typecheck-final.log` (`-before-fix.log`: the one new test error, fixed) | `production errors: 0; test-file errors: 924 in 291 files (baseline 924 in 291 files)` |
-| IMP-02 | `pnpm -C autobyteus-server-ts test:unit` | e180c02607 (two test fixes after the full run; the 4 affected files rerun) | as above | server unit, architecture and migration tests | BEH-001..010, AC-001, AC-004, AC-010 | Pass | `IMP-02-server-unit.log` | full run: 2 failures (NAS-64/65 not named; untracked new files), both fixed; rerun `Tests 23 passed (23)` |
+| IMP-02 | `pnpm -C autobyteus-server-ts test:unit` | e180c02607 (two test fixes after the full run; the 4 affected files rerun) | as above | server unit, architecture and migration tests | BEH-001..010, AC-001, AC-004, AC-010 | Pass | `IMP-02-server-unit.log` | full run: 2 failures (NAS-64/65, now NAS-68/69 (IR-003), not named; untracked new files), both fixed; rerun `Tests 23 passed (23)` |
 | IMP-03 | `pnpm -C autobyteus-web typecheck` | e180c02607 | as above | web | BEH-006 | Pass | `IMP-03-web-typecheck.log` | `production errors: 0; test-file errors: 85 in 35 files (baseline 85 in 35 files)` |
 | IMP-04 | `pnpm -C autobyteus-web guard:localization-boundary`; `audit:localization-literals` | e180c02607 | as above | web messages | BEH-006 | Pass | `IMP-04-web-localization.log` | `[guard:localization-boundary] Passed.`; `AUDIT EXIT 0` |
 | IMP-05 | `pnpm -C autobyteus-web test:nuxt`; `test:electron` | before e180c02607 (see IMP-06) | as above | the whole web package | BEH-006 | Pass after reruns | `IMP-05-web-full-suites.log` | nuxt 6828 passed; failures were edited specs and the font audit path, fixed and rerun; Electron 581 passed plus one timing flake that passes alone |
@@ -268,7 +269,15 @@ builder unchanged; builds used `--builder desktop-linux`).
   The behavior meeting point: pairing a computer with AutoByteus now also asks `routedProviderFor(address)`. The
   computer's address is `http://127.0.0.1:<port>`; a VPN's accepted ranges are only ever inside 10/8, 172.16/12 and
   192.168/16 (`remote-access/services/vpn-facts.ts`, `ipv4-networks.ts:43`), so the computer's peer record keeps
-  `provider: null` (confirmed in code; the live CMP runs are not rerun). Everything else stands: IMP-01..15 on
+  `provider: null` (confirmed in code; the live CMP runs are not rerun).
+
+  IR-003 (CRR-003 CR-001; test and contract text only, no product code):
+
+  | Check ID | Command Or Steps | Commit Tested | Environment | Code It Exercises | Behavior / Criteria IDs | Result | Evidence Files | Look For |
+  | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+  | IMP-19 | `npx vitest run tests/architecture/node-access-boundaries.test.ts tests/unit/node-access/node-route-permissions.test.ts`; negative check: the duplicate put back briefly | 1884520f82 | as above | the contract table's IDs (739's rows now NAS-68/NAS-69); the new duplicate-ID assertion | NAS-68, NAS-69 | Pass | `IMP-19-nas-ids.log` | `Tests 13 passed (13)`; with the duplicate: `scenario IDs defined twice in the contract: expected [ 'NAS-64' ]` |
+
+  Everything else stands: IMP-01..15 on
   `e180c02607`/`cb0b5db523`, and API-REV-001's evidence.
 - Not run, and why:
   - **The packaged app** (`docker` found from the packaged server's PATH; tools in a packaged Studio): needs a
@@ -331,7 +340,7 @@ data-contract §8, checked against the built behavior:
 - **What remains**, as the statement says and as built: full network access; the workspace (read-write) and shared
   folders (read-only); what the user types in a login handoff stays in that computer until it is destroyed; the
   screen port has no password and is published only on the host's loopback (PLC-01: only `5900/tcp` on
-  `127.0.0.1`), and Studio reaches it only through the node's gate (`/ws/computer-desktop`, owner only, NAS-64/65);
+  `127.0.0.1`), and Studio reaches it only through the node's gate (`/ws/computer-desktop`, owner only, NAS-68/69);
   Chromium runs without its own sandbox (`CHROMIUM_NO_SANDBOX=1`), so the container is the wall; on a Mac the kernel
   behind it is Docker Desktop's Linux VM. Shared folders inside the app data are refused
   (`COMPUTER_SHARED_FOLDER_INVALID`, CMP-08 for the home folder).

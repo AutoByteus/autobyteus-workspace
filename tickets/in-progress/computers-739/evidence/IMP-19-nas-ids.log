@@ -1,0 +1,26 @@
+# IMP-19 node-access scenario IDs after the renumbering (CRR-003 CR-001)
+# Command: (autobyteus-server-ts) npx vitest run tests/architecture/node-access-boundaries.test.ts tests/unit/node-access/node-route-permissions.test.ts; negative check: row 189 set back to NAS-64, the architecture test run, the file restored
+# Commit: 1884520f82
+# Environment: macOS 26 (Darwin 25.5), arm64, Node 22
+# Date: 2026-12-08
+
+## Run
+ Test Files  2 passed (2)
+      Tests  13 passed (13)
+
+## Negative check (duplicate NAS-64 put back, then restored)
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+AssertionError: scenario IDs defined twice in the contract: expected [ 'NAS-64' ] to deeply equal []
+      Tests  1 failed | 3 passed (4)
+
+## IDs in the contract
+| NAS-60 | Desktop app, a window of any node 
+| NAS-61 | Phone, or no credential (autobyteus-46) 
+| NAS-63 | Phone (autobyteus-749, REQ-008) 
+| NAS-64 | A node or device on the owner's VPN while Your VPN is in use on this node (autobyteus-736) 
+| NAS-65 | The same address while Your VPN is not in use: the VPN app disconnected, Stop using, Your VPN off or removed, or a different VPN connected and not chosen 
+| NAS-66 | A full-tunnel VPN in use; a device on this computer's Wi-Fi/LAN (not allowed), or a public address 
+| NAS-67 | Phone, or no credential (autobyteus-736) 
+| NAS-62 | Owner, Phone Setup's own readiness check of this computer's Wi-Fi/LAN address, on its first setup over that network (phone-setup-lan-self-admission) 
+| NAS-68 | Desktop app, a window of this node (autobyteus-739) 
+| NAS-69 | Phone, or no credential (autobyteus-739) 
