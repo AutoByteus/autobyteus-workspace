@@ -6,6 +6,7 @@
 | --- | --- | --- | --- | --- | --- |
 | CRR-001 | `code-review-report.md` | Implementation Review, IR-001 | N/A | Pass | None |
 | CRR-002 | `api-e2e-test-review-report.md` | Proportional test-code review, API-REV-001 | Pass (CRR-001, source) | Fail | TR-001 |
+| CRR-003 | `api-e2e-test-review-report.md` | Proportional test-code review round 2, API-REV-002 | Fail (CRR-002) | Pass | TR-001 |
 
 ## Revision Entries
 
@@ -58,3 +59,30 @@ None.
 - Material score or classification changes: `Local Fix` owned by API/E2E
 - Recommended recipient: API/E2E engineer
 - Remaining risks or uncertainty: none beyond the execution report's.
+
+### CRR-003 — Test-code review round 2 after API-REV-002 (Pass, TR-001 resolved)
+
+- Canonical review report updated: `api-e2e-test-review-report.md`
+- Review entry point and round: Successful API/E2E test-code review, round 2
+- Review scope: `N/A` (test review; delta `94225c3bb0`, one file)
+- Triggering role, report path, and finding or scenario IDs: API/E2E engineer, `api-e2e-execution-coverage-report.md`; TR-001
+- Relevant solution revision IDs: `SR-002`
+- Relevant architecture-review revision IDs: `ARCH-REV-002`
+- Relevant implementation revision IDs: `IR-001`
+- Relevant API/E2E revision IDs: `API-REV-001`, `API-REV-002`
+- Relevant delivery revision IDs: `N/A`
+- Prior authoritative result: CRR-002 Fail
+- Current authoritative result: Pass
+- What changed in the review result and why: MSP-60-1 (a) and (b) now wait with `turnStored`, which reads the connect snapshot a reopen reads. CRR-002's suggested wait on `TURN_COMPLETED` in the history query was itself wrong: `closeTurn` writes that frame for a running turn too. API/E2E proved all three variants with the turn end held 15 s.
+- Supported product scenario / material-premise basis changes: none.
+
+#### Prior Finding Resolution
+
+| Finding ID | Prior Status | Current Status | Related Revision References | Verification Evidence |
+| --- | --- | --- | --- | --- |
+| TR-001 | Open (CRR-002) | Resolved | API-REV-002, `94225c3bb0` | Diff read; `evidence/API-15-r2-MSP-60-1.log` (held turn end: sleep Fail, history-query wait Fail, `turnStored` Pass; unpatched Pass) |
+
+- New or remaining finding IDs: None
+- Material score or classification changes: N/A
+- Recommended recipient: Delivery engineer
+- Remaining risks or uncertainty: ASM-001; FU-003..FU-005 as recorded.
