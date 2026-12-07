@@ -755,3 +755,97 @@
 - Not proven: AC-H1 (the rendered check).
 - Next recipient: `/code_reviewer` (failure-origin review). Classification: Local Fix.
 - Notes: validated commit `c63eb934eb`. OBS-H-1 and OBS-H-2 are not failures.
+
+---
+
+# API/E2E Execution Coverage Report — Round H, round 2 (IR-H2: CR-H-001)
+
+## Round
+
+- Coverage investigation: section "Round H, round 2". Revision: `API-REV-H2`. Progress log: section "Round H, round 2".
+- Trigger: IR-H2, `577287feed` (fix `79b4426c67`), validated in my clone `/tmp/api685h/clone` at that commit.
+- Prior round: `API-REV-H` (Fail, CR-H-001).
+- Load: 7–24 for every run this round (low). So the gap was forced on purpose (API-J03 gap-*), not waited for.
+
+## Routing Classification
+
+- Task size: `Small`. Architectural risk: `Low`. Input route: `Direct Low-Risk`.
+- Result: **Fail** → `/code_reviewer` (failure-origin review). My classification: **Local Fix**.
+
+## Tested Builds And Environments
+
+As Round H (ENV-I1, ENV-I2), at `577287feed`. The server `dist` is unchanged: the round changes no server file.
+
+## Cases
+
+| Case ID | Criteria | Boundary / Surface | Command Or Steps | Env | Result | Evidence Files | Look For | Notes |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| API-J01 | AC-H1 (specs) | unit (web) | the 11 spec files that reference `useRightSideTabs`; the contextual-default spec with `useRightSideTabs.ts` from `19d57ba0d5` | ENV-I1 | Pass | `API-J01-specs/*` | fix `11 passed`, `131 passed`; at `19d57ba0d5` the two new cases fail (`2 failed \| 8 passed`) | the implementer's 9 files plus `ToolCallIndicator.spec.ts` and `localizationLiteralAudit.spec.ts` |
+| API-J02 | AC-H1, D-17 (unchanged) | unit (web), throwaway | `useRightSideTabs.apiProbe.spec.ts`: X1–X5 at the fix, the base and `19d57ba0d5` | ENV-I1 | **Fail** (X4, X5) | `API-J02-token-lifetime/*` | fix: X1–X3 ✓, **X4, X5 ×** (`expected 'artifacts' to be 'progress'`); base: X4, X5 ✓; `19d57ba0d5`: X4 ✓, X5 × | X4/X5: an open settles with no pick; then the user picks Artifacts; then a scope change that begins no token |
+| API-J03 | AC-H1 (rendered; CR-H-001) | browser, real stack | B-003, B-008, B-009 ×3 (the committed probe); **gap variant**: a one-shot `router.beforeResolve` hook clicks Artifacts after the update guard cleared the token and before the route updates; no probe click (`gap-fix/gap-variant.diff`) | ENV-I2 | Pass | `API-J03-real-stack/h2-seq-1..3/`, `gap-fix/`, `gap-prev/` (`diag-B-008.json`) | ×3: all Pass (B-008 picks 84–101 ms after the click; B-009 402–502 ms). Gap at the fix: forced pick at 108 ms (token `null`), scope at 112, **Artifacts at 0.3/3/15 s**. Gap at `19d57ba0d5`: the same order, then `teamMembers` at 140 ms | CR-H-001 resolved, deterministically on the real router |
+| API-J04 | D-17 (unchanged by REQ-H1) | browser, real stack, throwaway case B-010 | open the Org member (the Org's default applies), open the Team member (its default applies, settled 3 s), pick Artifacts, `page.goBack()` to the Org route; the selected tab at +0.3 and +3 s | ENV-I2 | **Fail** | `API-J04-back-navigation/back-fix/`, `back-base/` (`evidence.json`, `B-010-back-to-org.png`), `b010-throwaway-case.diff` | fix: `artifacts`, `artifacts` (the Org's manager shown, its file listed); base: `teamMembers`, `teamMembers` | the real path of X4 |
+| API-J05 | regression | typecheck | `pnpm typecheck` (web) | ENV-I1 | Pass | `API-J05-typecheck/web-typecheck.txt` | `production errors: 0`; test-file errors 85 = baseline; PASS | — |
+| API-I05, API-I06 | regression | whole web suite; whole phone probe | — | — | Pass (reused) | Round H | — | the change stays in `useRightSideTabs.ts` |
+
+## The failure (API-J02 X4/X5, API-J04)
+
+- **What the user sees.** The user opens an Org at a member: the Org tab shows, as D-17 says. They open a Team member: the
+  Team tab shows. They pick Artifacts, then press Back. The Org shows again, still on Artifacts. On the base, the Org gets its
+  default (the Org tab).
+- **Why (the code at `79b4426c67`).**
+  - `followOpen` begins an open at a new token and commits it when the token is cleared.
+  - The open is ended (`openInProgress = null`) **only inside the branch where the user picked during it**
+    (`explicitTabOpen === openInProgress`). An open whose scope arrives with no pick is never ended.
+  - A later pick records `explicitTabOpen = openInProgress`, the stale open. The next scope change (here the Back
+    navigation, which begins no token) is then taken as that open's own scope: `pickedScopeKey` is set, and the default is
+    skipped.
+  - X5: for an open whose token is never cleared (a Team member on plain `/workspace` pushes no route), `openCommitted` stays
+    `false`. The explicit branch then returns without ending it, so the pick holds across every token-less scope change.
+- **Against what.** The module comment's own rule: "Once the open's scope has applied, that scope coming back keeps the
+  pick; another scope releases it and gets its default." Also REQ-H1's "Unchanged" list (D-17) and the base's behavior.
+- **What is not affected.** CR-H-001 is resolved (API-J03). A pick during an open, before or inside the gap, holds.
+- **For the fix (a suggestion).** End the open when its scope applies, picked or not. An open that never clears its token
+  needs its own end. If the Solution Designer instead wants a pick to survive Back, that is a requirement change to D-17,
+  not this fix.
+
+## Acceptance-Criteria Proof
+
+| Acceptance-Criteria ID | Critical | Proven By Case IDs | Result | For A User-Only Or Accepted-Risk Part |
+| --- | --- | --- | --- | --- |
+| AC-H1 | Yes | API-J01, API-J02, API-J03, API-J04 | **Not proven: Fail** | the pick during an open: proven (J03). The unchanged D-17 default after a later scope change: broken (J02 X4/X5, J04) |
+| AC-H2 | Yes | API-I07 | Proven (unchanged) | — |
+| AC-H3 | Yes | API-I07; the round's diff (`useRightSideTabs.ts`, its spec, ticket documents) | Proven | — |
+
+## Validation Confidence Scorecard (Mandatory)
+
+| Confidence Category | Post-Repository Score | Final Score | What Supports It | Residual Uncertainty | What Could Improve It |
+| --- | --- | --- | --- | --- | --- |
+| Requirement and acceptance-criteria proof | 70% | 60% | the gap fixed; the D-17 regression shown | AC-H1 fails | ending the open when its scope applies |
+| Changed-boundary execution directness | 95% | 95% | the real router, a forced gap pick, real Back navigation | — | — |
+| Cross-boundary integration realism and mock gap | 90% | 95% | real stores, guards and history | — | — |
+| Environment, configuration, identity, and fixture fidelity | 92% | 92% | `env -i`, a synthetic seed, the system Chrome | load was low this round; the gap was forced | — |
+| Failure, edge-case, lifecycle, and recovery evidence | 90% | 95% | X1–X5 at three commits; gap and Back on the real stack at two | — | — |
+| User-surface, browser, and desktop-shell confidence | 90% | 92% | screenshots of B-008/B-009/B-010 | Back in the packaged desktop app not tried | — |
+| Durable regression coverage quality and relevance | 85% | 85% | the two new spec cases discriminate; B-009 | no durable case for X4/X5 | X4/X5 as spec cases with the fix |
+
+- Overall final confidence in the **finding**: 95%. The change as delivered: **Fail** (AC-H1).
+
+## Broader Validation Decision (Mandatory)
+
+- `Required`, run: `Browser` on the desktop real stack. Only the real router shows when the token is cleared and that Back
+  begins no token.
+
+## Temporary Methods And Cleanup
+
+| Item | Owned By This Run | Cleanup Action | Result |
+| --- | --- | --- | --- |
+| `useRightSideTabs.apiProbe.spec.ts` (X1–X5) | Yes | copied in, run, removed; kept as `.txt` | removed |
+| `zz-api685h-gap-probe.mjs`, `zz-api685h-back-probe.mjs` | Yes | run from the clone, moved out; kept as diffs | removed from the clone |
+| `useRightSideTabs.ts` swapped to the base / `19d57ba0d5` for red runs | Yes | `git checkout --` after each | clone clean at `577287feed` |
+| `/private/tmp/api685h` | Yes | removed by its exact name at Terminal | kept until Terminal |
+
+## Latest Authoritative Result
+
+- Result: **Fail**. CR-H-001: resolved. New: the D-17 default is skipped after a pick made once an open has settled (X4/X5, B-010).
+- Next recipient: `/code_reviewer` (failure-origin review). Classification: Local Fix.
+- Notes: validated `577287feed`. B-009 still awaits the test-code review with the passing round.

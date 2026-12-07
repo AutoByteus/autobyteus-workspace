@@ -1,0 +1,92 @@
+{
+ "pickedAfterClickMs": 143,
+ "samples": [
+  {
+   "at": 300,
+   "artifacts": false,
+   "messages": true,
+   "text": "Messages 0 Messages No team messages yet Accepted inter-agent messages will appear here with their reference files."
+  },
+  {
+   "at": 3000,
+   "artifacts": false,
+   "messages": true,
+   "text": "Messages 0 Messages No team messages yet Accepted inter-agent messages will appear here with their reference files."
+  },
+  {
+   "at": 15000,
+   "artifacts": false,
+   "messages": true,
+   "text": "Messages 0 Messages No team messages yet Accepted inter-agent messages will appear here with their reference files."
+  }
+ ],
+ "diag": [
+  [
+   0,
+   "intent-initial",
+   null,
+   "null"
+  ],
+  [
+   0,
+   "tab-initial",
+   "terminal"
+  ],
+  [
+   0,
+   "scope-initial",
+   null
+  ],
+  [
+   60,
+   "click",
+   "M\nmanager"
+  ],
+  [
+   60,
+   "intent",
+   "T1"
+  ],
+  [
+   101,
+   "beforeEach",
+   "/workspace?rootSubjectKind=agent_org&definitionId=osr-org&orgRunId=osr_org_c27b27231bbf445b991da9d651d0cbb7&mode=history&memberAddress=/mana"
+  ],
+  [
+   101,
+   "intent",
+   null
+  ],
+  [
+   107,
+   "forced-pick-in-gap (beforeResolve)",
+   true,
+   null
+  ],
+  [
+   107,
+   "click",
+   "Artifacts"
+  ],
+  [
+   109,
+   "tab",
+   "artifacts"
+  ],
+  [
+   111,
+   "afterEach",
+   "/workspace?rootSubjectKind=agent_org&definitionId=osr-org&orgRunId=osr_org_c27b27231bbf445b991da9d651d0cbb7&mode=history&memberAddress=/mana"
+  ],
+  [
+   111,
+   "scope",
+   "agent_org_direct_agent|agent_org:osr_org_c27b"
+  ],
+  [
+   140,
+   "tab",
+   "teamMembers"
+  ]
+ ]
+}

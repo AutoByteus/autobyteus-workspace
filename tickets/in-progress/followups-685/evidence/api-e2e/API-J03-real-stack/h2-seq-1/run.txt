@@ -1,0 +1,9 @@
+start 16:11:07 { 19.85 14.38 28.89 }
+end 16:12:27 exit 0
+[2026-12-07T15:11:36.627Z] B-003 start: Desktop: an Org run's direct agent, member-team member, org-root and member-team task agent files open through the org route (AC-004, AC-005, REQ-007)
+[2026-12-07T15:11:50.377Z] B-003 Pass
+[2026-12-07T15:11:50.377Z] B-008 start: Desktop: a tab picked while an Org opens at a member stays (autobyteus-685 REQ-H1, FU-751-04): a member click, then Artifacts at once
+[2026-12-07T15:12:07.729Z] B-008 Pass
+[2026-12-07T15:12:07.730Z] B-009 start: Desktop: a tab picked while a Team opens at a member stays (autobyteus-685 REQ-H1, the Team case of B-008): a member click, then Artifacts at once
+[2026-12-07T15:12:25.511Z] B-009 Pass
+{"result":"Pass","cases":{"T-API":"Not Run (filtered)","B-001":"Not Run (filtered)","B-002":"Not Run (filtered)","B-003":"Pass","B-008":"Pass","B-009":"Pass","B-004":"Not Run (filtered)","B-005":"Not Run (filtered)","B-006":"Not Run (filtered)","B-007":"Not Run (filtered)"},"failures":[],"cleanup":{"frontend":{"pid":98413,"status":"terminated","exit":"SIGTERM"},"backend":{"pid":98360,"status":"terminated","exit":0},"dataCopyRemoved":"/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/owner-scoped-reads-run-G4TJp3"},"evidencePath":"/private/tmp/api685h/h2-seq-1/evidence.json"}

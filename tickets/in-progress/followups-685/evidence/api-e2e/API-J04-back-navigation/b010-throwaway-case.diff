@@ -1,0 +1,36 @@
+--- /tmp/api685h/clone/autobyteus-web/tests/e2e/owner-scoped-file-reads-probe.mjs	2026-12-07 16:06:50
++++ /tmp/api685h/probe/zz-api685h-back-probe.mjs	2026-12-07 16:09:19
+@@ -654,6 +654,33 @@
+     for (const sample of samples) assert(sample.artifacts && !sample.messages, `the panel stays on Artifacts at ${sample.at} ms`, { samples });
+     return { samples, pickedAfterClickMs: pickedAt - clickedAt };
+   }],
++  ['B-010', 'THROWAWAY (API/E2E 685 X4): a pick made after opens settled, then browser Back to the Org: the selected tab', async () => {
++    await freshPage();
++    const selected = () => page.locator('[data-test="right-side-tab-list"] [role="tab"][aria-selected="true"]').getAttribute('data-tab-name').catch(() => null);
++    const waitTab = async (name, ms = 60000) => { const end = Date.now() + ms; while (Date.now() < end) { if (await selected() === name) return true; await sleep(100); } return false; };
++    const steps = [];
++    await page.locator('[data-test="agent-org-definition-osr-org"]').click();
++    const orgRun = page.locator(`[data-test="agent-org-run-open-${setup.orgRunId}"]`);
++    await orgRun.waitFor({ timeout: 120000 });
++    if (await orgRun.getAttribute('aria-expanded') !== 'true') await page.locator(`[data-test="agent-org-run-disclosure-${setup.orgRunId}"]`).click();
++    await page.locator(`[data-test="agent-org-agent-row-${fileOf('org direct agent').subject.agentRunId}"]`).click();
++    steps.push({ step: 'org member opened', default: await waitTab('teamMembers'), url: page.url().replace(/^https?:\/\/[^/]+/, '').slice(0, 120) });
++    await sleep(2000);
++    await page.locator(`[data-test="workspace-team-definition-row-${setup.teamDefinitionId ?? 'osr-team'}"]`).click();
++    const teamRow = page.locator(`[data-test="workspace-team-row-${setup.teamRunId}"]`);
++    await teamRow.waitFor({ timeout: 120000 });
++    if (await teamRow.getAttribute('aria-expanded') !== 'true') await teamRow.locator('xpath=..').locator('[data-test="workspace-team-run-disclosure"]').click();
++    await page.locator(`[data-test="workspace-team-member-${setup.teamRunId}-/manager"]:not([inert])`).click();
++    await sleep(3000);
++    steps.push({ step: 'team member opened, settled 3 s', selectedTab: await selected(), url: page.url().replace(/^https?:\/\/[^/]+/, '').slice(0, 120) });
++    await page.locator('[data-test="right-side-tab-list"]').getByText('Artifacts', { exact: true }).click();
++    await sleep(1000);
++    steps.push({ step: 'Artifacts picked', selectedTab: await selected() });
++    await page.goBack();
++    for (const at of [300, 3000]) { await sleep(at === 300 ? 300 : 2700); steps.push({ step: `after Back +${at} ms`, selectedTab: await selected(), url: page.url().replace(/^https?:\/\/[^/]+/, '').slice(0, 120) }); }
++    await shot('B-010-back-to-org');
++    return { steps };
++  }],
+   ['B-009', 'Desktop: a tab picked while a Team opens at a member stays (autobyteus-685 REQ-H1, the Team case of B-008): a member click, then Artifacts at once', async () => {
+     await freshPage();
+     await page.locator(`[data-test="workspace-team-definition-row-${setup.teamDefinitionId ?? 'osr-team'}"]`).click();

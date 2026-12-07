@@ -1,0 +1,15 @@
+start 16:08:53 { 10.74 11.15 30.43 }
+end 16:09:03 exit 1
+   ✓ useRightSideTabs contextual default (D-17) > Team (Team members) → a chat opens on Activity; a chat (Files) → Team opens on Team members 53ms
+   ✓ useRightSideTabs contextual default (D-17) > opens exactly the tab clicked on the collapsed strip, for Chat and Team 83ms
+   ✓ useRightSideTabs contextual default (D-17) > keeps the current tab when the same run is reopened, and re-defaults on a scope change 38ms
+   ✓ useRightSideTabs contextual default (D-17) > treats Team and AgentOrg roots with the same run id as different scopes 34ms
+   ✓ useRightSideTabs contextual default (D-17) > keeps Projects selected when the conversation scope changes 33ms
+   ✓ useRightSideTabs contextual default (D-17) > opens a standalone run with Messages on Activity; selecting a run it delegated keeps the chosen tab 32ms
+   ✓ useRightSideTabs contextual default (D-17) > keeps a tab picked while an open is in progress when the scope of that open arrives 48ms
+   × useRightSideTabs contextual default (D-17) > keeps a tab picked after the open cleared its token and before its scope arrived 38ms
+   × useRightSideTabs contextual default (D-17) > keeps the pick through an interim scope of the open, then releases it for another scope (OBS-H-1) 33ms
+   ✓ useRightSideTabs contextual default (D-17) > applies the default when the pick was made with no open in progress, or for an earlier open 29ms
+AssertionError: expected 'teamMembers' to be 'artifacts' // Object.is equality
+AssertionError: expected 'files' to be 'teamMembers' // Object.is equality
+      Tests  2 failed | 8 passed (10)

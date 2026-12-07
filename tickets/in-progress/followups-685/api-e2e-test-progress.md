@@ -130,3 +130,15 @@ Ticket autobyteus-685 (followups-685), Round A, head `5b0a723b0d`. Working root 
 | 14:49 | API-I06 | Started | `build:mobile-web` in my clone, then the whole phone probe with the system Chrome |
 | 15:51 | API-I06 | Completed: Pass | whole phone probe: 131 cases Pass |
 | 15:53 | — | Result | **Fail** (AC-H1, Local Fix) → `/code_reviewer` |
+
+## Round H, round 2 (`577287feed`; my clone at that commit)
+
+| Time (2026-12-07) | Case | Event | Note |
+| --- | --- | --- | --- |
+| 16:07 | API-J02 | Completed: **Fail** | X1–X3 ✓; X4, X5 × at the fix (base ✓) |
+| 16:08–16:09 | API-J01 | Completed: Pass | 11 files, 131 tests; the two new cases red at `19d57ba0d5` |
+| 16:09–16:11 | API-J04 | Completed: **Fail** | B-010: Back to the Org keeps Artifacts at the fix; the base gives the Org tab |
+| 16:11–16:14 | API-J03 | Checkpoint | B-003, B-008, B-009 ×3: Pass (load 7–24) |
+| 16:15–16:16 | API-J03 | Completed: Pass | forced gap pick: holds at the fix, lost at `19d57ba0d5` |
+| 16:17–16:18 | API-J05 | Completed: Pass | web typecheck |
+| 16:22 | — | Result | **Fail** (Local Fix) → `/code_reviewer` |

@@ -1,0 +1,10 @@
+start 16:07:32 { 9.77 11.29 32.39 }
+end 16:07:43 exit 1
+   ✓ API/E2E probe (autobyteus-685 Round H): a pick during an open, later opens > X1: a later open that begins and commits while no tabs host is mounted gets its default at the next mount 41ms
+   ✓ API/E2E probe (autobyteus-685 Round H): a pick during an open, later opens > X2: a scope change with no new open after the picked open: the default of the new scope 50ms
+   ✓ API/E2E probe (autobyteus-685 Round H): a pick during an open, later opens > X3: a pick after the open's route update cleared its token but before its scope arrived keeps the tab (REQ-H1) 33ms
+   × API/E2E probe (autobyteus-685 Round H): a pick during an open, later opens > X4: a pick made after an open settled (no pick during it) is plain: a later token-less scope change gets its default (D-17) 37ms
+   × API/E2E probe (autobyteus-685 Round H): a pick during an open, later opens > X5: the same after an open whose token is never cleared (a Team member on plain /workspace pushes no route) 39ms
+AssertionError: expected 'artifacts' to be 'progress' // Object.is equality
+AssertionError: expected 'artifacts' to be 'progress' // Object.is equality
+      Tests  2 failed | 3 passed (5)

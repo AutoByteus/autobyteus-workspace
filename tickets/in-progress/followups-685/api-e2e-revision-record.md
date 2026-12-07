@@ -13,6 +13,7 @@
 | API-REV-E2 | Implementation Engineer, IR-E2-1 and its additions (E2-5, E2-6), Round E2 | SR-013, SR-015, SR-016, SR-017 | N/A (new round) | Pass / 95% |
 | API-REV-E3 | Implementation Engineer, IR-E3-1, Round E3 | SR-018 | N/A (new round) | Pass / 95% |
 | API-REV-H | Implementation Engineer, IR-H1 (direct), Round H round 1 | SR-019, IR-H1 | N/A (new round) | **Fail** (AC-H1) |
+| API-REV-H2 | Implementation Engineer, IR-H2 (CR-H-001 Local Fix), Round H round 2 | SR-019, CRR-001, IR-H2 | Fail (AC-H1) | **Fail** (AC-H1: D-17 regression, X4) |
 
 ## Revision Entries
 
@@ -180,5 +181,23 @@ None.
 #### Prior Failure Resolution
 
 None.
+
+- Current: **Fail**. Recommended owner: `/code_reviewer` (failure-origin review).
+
+### API-REV-H2 — Round H round 2: the open tracked by the composable (CR-H-001)
+
+- Trigger: IR-H2, `577287feed` (fix `79b4426c67`). Related: CRR-001.
+- Durable test paths changed by me: none (B-009 from API-REV-H is unchanged).
+- Reused: API-I05 (the whole web suite) and API-I06 (the whole phone probe), per the reviewer's plan.
+
+#### Prior Failure Resolution
+
+- **CR-H-001 (the gap): resolved.** A pick forced into the gap holds on the real stack at the fix and is lost at
+  `19d57ba0d5` (API-J03 gap-fix / gap-prev). X3 passes. The two new spec cases are red at `19d57ba0d5`.
+- **New failure (API-J02 X4/X5, API-J04 B-010).** The open ends only when the user picked during it. Without a pick, the
+  open stays "in progress" after its scope applies. A later, ordinary pick is then counted as that open's pick and survives
+  a scope change that begins no token. On the real stack, a pick of Artifacts on a Team followed by browser Back to the Org
+  keeps Artifacts; the base gives the Org its default (D-17). This contradicts the fix's own rule ("another scope releases
+  it and gets its default") and REQ-H1's unchanged D-17. Classification: Local Fix.
 
 - Current: **Fail**. Recommended owner: `/code_reviewer` (failure-origin review).

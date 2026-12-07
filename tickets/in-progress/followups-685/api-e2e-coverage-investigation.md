@@ -175,3 +175,16 @@ only. REQ-H1, REQ-H2, AC-H1…AC-H3; design SR-019. Testing guideline: `TESTING.
 | H2 doc bullet | — | — | the bullet against `agentRunStreamReconnection.ts` (header comment, `attempt()`) and the section's table |
 | H3 scope | — | — | the diff: web files and ticket documents only |
 | Regression | the implementer's 9 spec files (H-11, 115/115) and web typecheck (H-12) at `19d57ba0d5`; **reused**, as the code they exercise is unchanged at `c63eb934eb` | — | the web guards and `audit:localization-literals`; the whole `test:nuxt` (`--maxWorkers=2`) |
+
+## Round H, round 2 (IR-H2, CR-H-001 Local Fix)
+
+Commit `577287feed` (fix `79b4426c67`, `useRightSideTabs.ts` only, plus two durable spec cases). Rerun plan from CRR-001:
+X3, the contextual-default spec, `RightSideTabs.spec.ts`, the web typecheck; B-008 repeated and B-009 on the real stack.
+The whole web suite (API-I05) and the whole phone probe (API-I06) stand: the change stays in the one composable and does
+not change how those layers run.
+
+| Item | Plan |
+| --- | --- |
+| the gap (CR-H-001) | X3 and the two new spec cases (red at `19d57ba0d5`); **a real-stack pick forced into the gap** (a throwaway `router.beforeResolve` hook clicks Artifacts after the guard cleared the token and before the route updates), at the fix and at `19d57ba0d5` |
+| the open's new lifetime (`followOpen`) | throwaway X4/X5: a pick made **after** an open settled with no pick, then a scope change that begins no token; base, `19d57ba0d5`, fix. The real path for it: browser Back (throwaway B-010), at the fix and the base |
+| regression | every spec that references `useRightSideTabs` (11 files); web typecheck; B-003, B-008, B-009 ×3 |
