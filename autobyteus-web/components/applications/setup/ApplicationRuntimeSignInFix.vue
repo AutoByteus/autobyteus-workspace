@@ -25,7 +25,7 @@
       </template>
       <span v-if="commandLead" :class="{ 'mt-1 block': mode === 'button' }">
         {{ commandLead }}
-        <code data-testid="application-sign-in-command" class="mx-1 rounded bg-white px-1.5 py-0.5 font-mono text-xs text-slate-900">{{ command }}</code>
+        <code data-testid="application-sign-in-command" class="mx-1 whitespace-nowrap rounded bg-white px-1.5 py-0.5 font-mono text-xs text-slate-900">{{ command }}</code>
         <button
           type="button"
           data-testid="application-sign-in-copy"
