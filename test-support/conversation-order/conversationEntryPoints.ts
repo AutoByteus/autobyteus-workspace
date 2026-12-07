@@ -171,7 +171,9 @@ const viewOf = (runId: string, context: AgentContext): View => ({ context,
  * unconfirmed turns' frames, the base), then follows the numbered frames. A runtime switch is a new activation, a new
  * sequence; the page reconnects to it (a new snapshot) as `AgentStreamingService` does.
  */
-export const followAgentStream = async (history: SyntheticHistory, openAt: number, setClock: SetClock): Promise<View> => {
+export const followAgentStream = async (history: SyntheticHistory, openAt: number, setClock: SetClock,
+  /** The page loses its connection before step `dropAt` and connects again before step `reconnectAt` (a new snapshot). */
+  lost?: Readonly<{ dropAt: number; reconnectAt: number }>): Promise<View> => {
   const node = await SyntheticNode.create(history.runId);
   try {
     const context = newContext(history.runId);
@@ -207,6 +209,8 @@ export const followAgentStream = async (history: SyntheticHistory, openAt: numbe
     activate();
     for (let i = 0; i < history.steps.length; i += 1) {
       if (i === openAt) await connect();
+      if (lost && i === lost.dropAt) { (unsubscribe as (() => void) | null)?.(); unsubscribe = null; }
+      if (lost && i === lost.reconnectAt) await connect();
       const step = history.steps[i]!;
       setClock(step.at);
       node.record(step);
@@ -219,7 +223,7 @@ export const followAgentStream = async (history: SyntheticHistory, openAt: numbe
       if (step.event.eventType === AgentRunEventType.AGENT_INPUT_STATE) inputState = step.event.payload;
       if (isClientRunEvent(step.event)) sequence!.accept(step.event);
     }
-    if (openAt >= history.steps.length) await connect();
+    if (openAt >= history.steps.length || (lost && lost.reconnectAt >= history.steps.length)) await connect();
     await new Promise((resolve) => setTimeout(resolve, 0));
     unsubscribe?.();
     return { ...viewOf(history.runId, context), windowAtOpen };
