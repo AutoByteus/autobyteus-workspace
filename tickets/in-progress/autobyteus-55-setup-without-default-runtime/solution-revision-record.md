@@ -13,6 +13,7 @@
 | SR-007 | Mixed | Implementation engineer's question during SR-005 implementation (a gone saved choice showed its raw reference as its name; reading of AC-028; Cancel after Check again) | N/A | Approved (SR-006) | Approved (within the direction) | TXT-CHOICE-GONE added; AC-028 clarified; design § Adopting A Checked View: Cancel row | Clarification; no new behavior beyond the name text |
 | SR-008 | Requirements | Project Task Manager, 2026-12-06: keep Ryan's real case as an acceptance check (reason under Enter and Save/Cancel both visible without scrolling) and keep the final-text screenshots in the ticket record; API-24 rerun result to the manager | N/A | Approved (SR-007) | Approved (delegator's direction) | AC-021 sharpened; REQ-010 unchanged (screenshots already kept) | Acceptance tightened; no design change |
 | SR-009 | Mixed | Implementation engineer's FINDING IMP-32: AC-021 fails on 732's layout (Settings Save/Cancel about 390 px below the view) | IMP-32 | Approved (SR-008) | Approved (within the direction); design Ready (SR-009) | BEH-009 (re-added for 732's page), REQ-023, AC-031, DEC-017; design § SR-009 Addition | Save/Cancel row stays in view while its part is on screen and has unsaved changes |
+| SR-010 | Mixed | CRR-003 failure-origin review of API-REV-001: CR-005 Design Impact (plus CR-004, CR-006 local fixes); API/E2E wording note | CR-004, CR-005, CR-006 | Approved (SR-009); design Ready (SR-009) | Approved (within the direction); design Ready (SR-010) | AC-006 alternate; TXT-SIGNIN-NOT-STARTED; TXT-KEY-PROVIDER wording; design § SR-010 Addition; Change Scope + runtime status service | Sign-in on a never-checked runtime works at the server; refused or unfinished sign-in is said plainly |
 
 ## Revision Entries
 
@@ -156,3 +157,12 @@
 - Approval: Solution Designer within the direction (Ryan's comment 5 and the manager's acceptance case ask for exactly this outcome; the change keeps 732's controls and their places); the user is informed in this conversation.
 - Classification: unchanged, Medium / Low (two components, classes only, no state or ownership change).
 - Also recorded from the same message: `a16a9d1dca` (a gone saved team read as "changed"), fixed by the engineer within AC-028; merge `8fa517c1eb` of `origin/personal` (clean).
+
+### SR-010 — Sign-in on a runtime not yet checked (CR-005)
+
+- Trigger: `code-review-report.md` CRR-003 (commit d6f180cd58), from API-REV-001 F1-F3.
+- CR-005 (Design Impact): the design told the sign-in fix to take a first reading; the server refuses a sign-in for a runtime no check has read yet (`requireIdleInstalledRow`), and the web swallowed the refusal. Decision (option b, design § SR-010 Addition): `AgentRuntimeStatusService.startSignIn` reads that one runtime's installed version itself when the row was never checked; option (a), a full `check()` from the application page, is rejected (it clears every row's finished results and starts readings for all runtimes). Refusals that remain are shown: TXT-SIGNIN-NOT-STARTED (+ the command).
+- CR-004, CR-006: local fixes for the implementation engineer as the reviewer describes (Studio's `signIn.failed` text on `didNotFinish`; "choose another" only for slots with capability issues, i.e. issues with a `cause`, so a stale saved choice gets TXT-FIX-SAVED only).
+- Wording: TXT-KEY-PROVIDER now "… is set to use a model from {provider}, …" (no "a Anthropic").
+- Approval: Solution Designer within the direction (REQ-005 already requires a working sign-in button; the new text says what happened); the user is informed.
+- Classification: Medium / Low (design-spec re-classification note). Route: implementation, then the configured route; the reviewer asks for a source review of CR-004..CR-006 and API/E2E reruns API-11, API-12, API-16.

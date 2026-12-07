@@ -2,7 +2,7 @@
 
 ## Solution And Approval Basis
 
-- Current solution revision ID: `SR-009` (SR-005 re-base design; SR-006 and SR-007 requirement clarifications, design unchanged in shape) (re-base on `origin/personal` `262545ca43` after autobyteus-732; the web design is redone on 732's page; the server design of SR-004 is unchanged and implemented)
+- Current solution revision ID: `SR-010` (SR-005 re-base design; SR-006 and SR-007 requirement clarifications, design unchanged in shape) (re-base on `origin/personal` `262545ca43` after autobyteus-732; the web design is redone on 732's page; the server design of SR-004 is unchanged and implemented)
 - Approved requirements baseline / revision, who approved, and approval reference: `requirements-doc.md` at SR-005, approved by the Solution Designer within the direction, the user having asked the designer on 2026-12-06 to judge what is still relevant on the latest base; the user is informed in this conversation (`solution-revision-record.md` SR-005).
 - Behavior-defining supplements and their approval references: the UI texts TXT-* in `requirements-doc.md` § UI texts (SR-005); autobyteus-732's approved page (unchanged by this ticket except the notice and plain texts). SR-006: Ryan waived his pre-merge check (DEC-016); AC-014 is verified by code review and API/E2E.
 - User approval of the design, when the direction requires it: `Not required`.
@@ -28,6 +28,15 @@ Web (732's page): `ApplicationShell.vue` (166 lines) shows the header with Enter
 - Tests: component test that the row carries the pinned class only when dirty (panel slot row, settings row); the probe's AC-021 view now must show the reason under Enter and the Settings row in one screenshot (EN, zh-CN), plus AC-031.
 - Not changed: 732's header, the reason text, the row's buttons, texts, running note and order; the 24 px header growth when the reason appears (observation from IMP-32, unchanged 732 behavior; it does not affect AC-021).
 
+## SR-010 Addition: Sign-In On A Runtime Not Yet Checked (CR-005)
+
+- Finding: CRR-003 CR-005 (from API-REV-001 F2, evidence `API-12-sign-in-before-any-runtime-check.log`): `AgentRuntimeStatusService.startSignIn` → `requireIdleInstalledRow` refuses `AGENT_RUNTIME_NOT_INSTALLED` while the row has never been checked (`installed`/`installedVersion` are only set by a check: `checkAll()` from Settings, or the background check, measured 6 s after start and 141 s with update checks off). `useAgentRuntimes.mutate` returns `false` and shows nothing, so the notice's sign-in button silently does nothing. The application page is the first surface that offers Sign in without opening Settings first, so this ticket exposes it.
+- Options weighed: (a) the web fix calls `useAgentRuntimes.check()` first: rejected. `checkAll()` clears finished update and sign-in results on every row and starts version, newest-version and sign-in readings for all runtimes (Codex's reading starts its app-server). That is a side effect of an application page on the whole Settings state, and `useAgentRuntimes` documents surfaces that must not start checks. (b) The server's sign-in reads what it needs itself: chosen. The precondition belongs to the service that enforces it, the cost is one version read of one runtime, and every client benefits.
+- Change (owner `autobyteus-server-ts/src/runtime-management/agent-runtimes/agent-runtime-status-service.ts`): `startSignIn` becomes `async` (`Promise<void>`). Before `requireIdleInstalledRow`, when the row has never been checked (`checkedAt === null`) and is not `checking`, it reads that runtime's installed version only: `resolveExecutable()` + `readVersion()`, the same first step as `checkInBackground`. It sets `installed`/`installedVersion` from the result. It does not read the newest version or the sign-in state, sets no `checkedAt`, clears no operation, and touches no other row. A failed read leaves the row not installed, and the existing refusal follows. Then everything continues as today: the refusals (`NOT_INSTALLED`, `BUSY`, `SIGN_IN_UNSUPPORTED`), the process, and the finish handling. A row that is `checking` keeps today's behavior (refusal while not yet installed; the web shows TXT-SIGNIN-NOT-STARTED and the user tries again).
+- Callers: the GraphQL resolver already `await`s `withRuntimeErrors(() => …startSignIn(…))` (`api/graphql/types/agent-runtimes.ts` l.163). Make `withRuntimeErrors` handle the returned promise's rejection if it only wraps synchronous throws. The unit tests that call `service.startSignIn(CODEX)` await it.
+- Tests: service unit test "sign-in on a never-checked installed runtime starts (one version read, no other row touched, no sign-in reading)"; "sign-in on a never-checked runtime that is not installed is refused NOT_INSTALLED"; the existing refusals unchanged. Web: sign-in fix spec cases for `signIn() === false` (TXT-SIGNIN-NOT-STARTED + command) and for `didNotFinish` (CR-004). API/E2E reruns API-11, API-12 and API-16 (the reviewer's list).
+- Settings → Agent Runtimes behaves as before (its rows are checked on page open, so the new read never runs there).
+
 ## Task Size And Architectural Risk (Mandatory)
 
 - Task size: `Medium`
@@ -36,6 +45,7 @@ Web (732's page): `ApplicationShell.vue` (166 lines) shows the header with Enter
 - Risk rationale and supporting evidence: no state ownership moves (the panel stays the slot-state owner as 732 built it); no new server contract (the `cause` field is implemented and was reviewed in ARCH-REV-002 and the code reviews, which raised no server finding); no layout change to the founder-approved page beyond adding the notice; the only new state rule ("Check again" keeps unsaved edits) is local to the panel and is a subset of the rule ARCH-REV-002 passed (§ Adopting A Checked View).
 - Escalation trigger if implementation or validation discovers new impact: the panel cannot stay at or under 500 lines without moving its requests out (then record it and move them into `composables/useApplicationLaunchSetup.ts` as one owner of the slot requests, and tell the Solution Designer); any change needed to 732's layout, header or Save/Cancel rows; AC-021 failing at 1280×800; a host issue that must still quarantine.
 - Re-classification after SR-009 (2026-12-06): two triggers fired (AC-021 failed in IMP-32; the Save/Cancel rows changed). Re-assessed on the completed change: classes on two existing rows plus the SR-005 port; no state, ownership or contract change; 732's controls keep their places. Still `Medium` / `Low`; the configured route for Medium/Low applies (implementation → API/E2E).
+- Re-classification after SR-010 (2026-12-07): one server method in a service outside the original scope gains a one-row read and becomes async (one caller, already awaiting); two web local fixes. No contract, state-ownership or data change. Still `Medium` / `Low` → implementation, then the configured route.
 
 ## Architecture Investigation Evidence
 
@@ -58,6 +68,7 @@ Server (implemented): a slot that cannot run for a host reason no longer quarant
 
 - In scope: UC-001, UC-002, UC-003, UC-006. Server: as implemented (readiness, contract, validator, guard, credential adapter, tests, `applications.md`, `application_orchestration.md`). Web: the Agents section of the application page (panel), the slot editor, the team editor, the gate, the notice util and views, texts, tests, the screenshot probe.
 - Derived consumers of `ApplicationLaunchIssue.cause`: (1) the web notice util (the only reader); (2) the launch 409 body to application backends (optional field, unread); (3) `application-launch-configuration-diagnostics.ts` builds non-capability issues without a cause (unchanged); (4) the definition readiness reads `scope` to split. No stored or derived copy.
+- In scope since SR-010: `AgentRuntimeStatusService.startSignIn` (one-row version read before its refusal; § SR-010 Addition), because this ticket's sign-in fix (REQ-005, AC-006) is the first surface that starts a sign-in on a runtime not yet checked.
 - Deliberately left alone: 732's layout, header, Save/Cancel rows, folder choice, full mode and Configure (it gets the notice through the shared panel without a change); the failed-save reload (FU-007); the definition-error load error (FU-001); the catalog card and running rows; the standalone host; the packages; the settings fields; Settings pages; the server's issue sentences (kept in the API).
 - Follow-ups: FU-001..FU-007 (`follow-ups.md`).
 
@@ -298,7 +309,8 @@ Change inventory: `A` add, `M` modify, `P` port from `autobyteus-55-before-732-b
 | `autobyteus-web/utils/application/applicationLaunchReadinessNotice.ts` | P | notice util | rename `shortReason` → `entryReason` (TXT-ENTRY-NOT-RUNNABLE); TXT-FIX-CHOOSE / -SLOT; fix texts with "Check again"; TXT-FIX-SAVED with "Reset to defaults" |
 | `…/utils/application/__tests__/applicationLaunchReadinessNotice.spec.ts` | P | test | every kind, grouping, one/several slots, no ID or sentence in any text (AC-005, AC-008) |
 | `…/components/applications/setup/ApplicationLaunchReadinessNotice.vue` | P | notice view | drop the technical-details toggle, `setupTargetAttrs`, `readiness`/`views` props; add "Check again" (busy: TXT-CHECKING), TXT-CHECK-FAILED (`role="status"`); `signed-in` → `check-again` |
-| `…/setup/ApplicationRuntimeSignInFix.vue` + specs of both components | P | sign-in fix | as is (AC-006, AC-007) |
+| `…/setup/ApplicationRuntimeSignInFix.vue` + specs of both components | P | sign-in fix | as ported, plus (SR-010) TXT-SIGNIN-NOT-STARTED when `signIn()` is refused and Studio's `signIn.failed` text on `didNotFinish` (AC-006, AC-007) |
+| `autobyteus-server-ts/src/runtime-management/agent-runtimes/agent-runtime-status-service.ts` + its unit test; `api/graphql/types/agent-runtimes.ts` only if `withRuntimeErrors` needs to await | M | runtime status | (SR-010) `startSignIn` async; one-row version read for a never-checked row |
 | `…/utils/application/applicationLaunchProfile.ts` (391) | M | adoption | `adoptCheckedLaunchView` |
 | `…/setup/ApplicationConfigurationSection.vue` | M | settings view | (SR-009) the action row pinned while dirty |
 | `…/components/applications/ApplicationLaunchSetupPanel.vue` (465, ≤ 500 after) | M | panel | (SR-009) the agent action row pinned while dirty;  notice model (app name from the catalog store, as `runningNote` does), notice under the Agents heading, `checkAgain()` with `checking`/`checkFailed`, `notRunnableReason` to the gate |
@@ -385,7 +397,7 @@ Not needed.
 ## Guidance For Implementation
 
 - Start from `git show autobyteus-55-before-732-base:<path>` for the four ported files and their specs, and from `git show 583f32149a` for CR-003; the rest of that branch's web code is retired, do not bring it back.
-- `ApplicationRuntimeSignInFix` takes a first reading (`useAgentRuntimes` `refresh()`) before starting sign-in (unchanged from the port; review note of ARCH-REV-002).
+- (SR-010, CR-005) `ApplicationRuntimeSignInFix` reads the rows with `useAgentRuntimes` `refresh()` to choose button or command (a read, never a check). It never calls `check()`. Starting a sign-in on a runtime the node has not checked yet is made to work at its owner, the server (§ SR-010 Addition). When `signIn()` returns `false` (refused: busy, not installed, anything else), the fix shows TXT-SIGNIN-NOT-STARTED and, when the runtime has a command, the command line with Copy; the button stays to try again. A finished sign-in that did not sign in (`operation` `signIn` / `didNotFinish`) shows Studio's own text `settings.agentRuntimes.signIn.failed` with the button again (CR-004).
 - Keep the server's issue sentences unchanged.
 - Record `wc -l` of the panel, slot editor and team editor before/after in the implementation handoff.
 - Validation per TESTING.md; Brief Studio, Socratic and Lead Radar 1.0.0 are the real-check applications; ASM-001 for the native model; the real-key vault per AGENTS.md if an API-key model is used.
