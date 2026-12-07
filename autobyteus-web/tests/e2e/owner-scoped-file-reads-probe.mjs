@@ -610,6 +610,11 @@ const journeys = [
     const opened = [];
     const managerFile = fileOf('org direct agent');
     await page.locator(`[data-test="agent-org-agent-row-${managerFile.subject.agentRunId}"]`).click();
+    // The arrow only unfolds (autobyteus-751), so this click opens the Org, at its manager; the right panel then settles
+    // on the Org's Messages tab. Open Artifacts once the view shows it, as a user does (an Artifacts click while the Org
+    // is still opening is taken back by that settle: FU-751-04).
+    await until('the manager\'s view with its Org tabs', async () => (await page.locator('[data-test="agent-workspace-title"]').first().innerText().catch(() => '')).includes('manager')
+      && (await page.locator('[data-test="right-side-tab-content-shell"]').innerText().catch(() => '')).includes('Messages'), 60000);
     opened.push(await openArtifact(managerFile));
     await shot('B-003-org-direct-agent-file');
     const leadFile = fileOf('org member-team member');
