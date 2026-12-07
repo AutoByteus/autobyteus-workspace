@@ -7,7 +7,7 @@ import {
   PROVIDER_RELAYS_SETTING,
 } from "../credential-proxy/provider-relays/provider-relay-settings.js";
 import { ACTIVE_CONTEXT_TOKENS_OVERRIDE_KEY, isSensitiveSettingName } from "./server-setting-secret-names.js";
-import { SANDBOX_IMAGE_SETTING } from "../sandboxes/sandbox-settings.js";
+import { COMPUTER_NODE_IMAGE_SETTING } from "../computers/computer-settings.js";
 import { appConfigProvider } from "../config/app-config-provider.js";
 import { APPLICATIONS_CAPABILITY_SETTING_KEY } from "../application-capability/domain/models.js";
 import { LOCAL_NETWORK_VISIBLE_SETTING, PRIVATE_NETWORK_VISIBLE_SETTING } from "../private-network/node-visibility.js";
@@ -315,7 +315,7 @@ export class ServerSettingsService {
       "Default video generation model identifier used by future media tool calls.",
     );
 
-    // autobyteus-581: a relayed node (C1, read at start: restart after a change), a relay node (C2), sandboxes.
+    // autobyteus-581: a relayed node (C1, read at start: restart after a change), a relay node (C2); autobyteus-739: computers.
     this.registerPredefinedSetting(PROVIDER_RELAY_PEER_SETTING,
       "The node ID of a paired node that relays this node's model calls and attaches the credentials; empty: not relayed. Restart to apply.");
     this.registerPredefinedSetting(PROVIDER_RELAYS_SETTING,
@@ -326,8 +326,8 @@ export class ServerSettingsService {
     this.registerPredefinedSetting(PROVIDER_RELAY_LOGIN_TOKENS_SETTING,
       "On a relay node: true lets relayed calls use this node's login tokens (Claude, Codex, Grok) instead of API keys. Off by default.",
       true, { normalizeForPersistence: normalizeLoginTokensForPersistence });
-    this.registerPredefinedSetting(SANDBOX_IMAGE_SETTING,
-      "The server image sandboxes start from; default: this node's own release (autobyteus/autobyteus-server:<version>).");
+    this.registerPredefinedSetting(COMPUTER_NODE_IMAGE_SETTING,
+      "The server image a computer with AutoByteus starts from; default: this node's own release (autobyteus/autobyteus-server:<version>).");
 
     logger.info(
       `Initialized server settings service with ${this.settingsInfo.size} predefined settings`,

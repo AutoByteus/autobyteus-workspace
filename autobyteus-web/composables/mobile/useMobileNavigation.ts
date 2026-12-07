@@ -7,7 +7,7 @@ export type MobileScreen = 'list' | 'run' | 'artifacts' | 'files' | 'messages' |
 export type MobileView = 'artifacts' | 'files' | 'messages' | 'activity' | 'desktop' | 'settings';
 
 const SCREENS: readonly MobileScreen[] = ['run', 'artifacts', 'files', 'messages', 'activity', 'desktop', 'settings', 'new'];
-/** `full=1`: the VNC Viewer's in-page full screen, its own entry, so Back leaves full screen first. */
+/** `full=1`: the Computers view's in-page full screen, its own entry, so Back leaves full screen first. */
 /** `activityItem`: an Activity row's details (autobyteus-590 D-6), its activity id. */
 const SCREEN_KEYS = ['screen', 'file', 'workspace', 'nodeFile', 'contextFile', 'contextFileName', 'reference', 'message', 'full', 'activityItem'] as const;
 /** The Org route keys, built only by `agentOrgRouteQuery`; `activeWorkspaceTarget` resolves the open Org from them. */
@@ -124,7 +124,7 @@ export function useMobileNavigation() {
 
   const openView = (view: MobileView) => push({ ...subjectKeys(), screen: view });
   const openNewRun = () => push({ ...subjectKeys(), screen: 'new' });
-  /** Full screen is an entry above the VNC Viewer; leaving it is `back()`. */
+  /** Full screen is an entry above the Computers view; leaving it is `back()`. */
   const openDesktopFullScreen = () => push({ ...subjectKeys(), screen: 'desktop', full: '1' });
   const openFile = (input: { workspaceId: string; path: string }) =>
     push({ ...subjectKeys(), screen: 'files', workspace: input.workspaceId, file: input.path });

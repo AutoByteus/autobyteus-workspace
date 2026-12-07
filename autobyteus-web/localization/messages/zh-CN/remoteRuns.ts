@@ -16,7 +16,7 @@ const remoteRunsMessages = {
   'remote.panel.files': '此运行的文件在 {{node}} 上。请在该节点的窗口中打开它来查看。',
   'remote.panel.terminal': '此运行的终端在 {{node}} 上。请在该节点的窗口中打开它来使用。',
   'remote.panel.artifacts': '此运行写入的文件在 {{node}} 上。请在该节点的窗口中打开它来查看。',
-  'remote.panel.vnc': '此运行的屏幕在 {{node}} 上。请在该节点的窗口中打开它来查看。',
+  'remote.panel.computers': '此运行的电脑在 {{node}} 上。请在该节点的窗口中打开它来查看。',
   'remote.composer.placeholder': '向 {{node}} 上的 {{agent}} 发消息…',
 } satisfies TranslationCatalog;
 

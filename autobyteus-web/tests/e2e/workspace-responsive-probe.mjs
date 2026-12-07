@@ -28,7 +28,7 @@ const DEFAULT_VIEWPORTS = [
   { name: 'wide-1440x900', width: 1440, height: 900 },
 ];
 
-const CANONICAL_TOOL_ORDER = ['Files', 'Team', 'Terminal', 'Activity', 'Token', 'Artifacts', 'Browser', 'VNC Viewer'];
+const CANONICAL_TOOL_ORDER = ['Files', 'Team', 'Terminal', 'Activity', 'Token', 'Artifacts', 'Browser', 'Computers'];
 const CENTER_MIN_WIDTH = 480;
 const USER_RESIZE_CENTER_MIN_WIDTH = 200;
 const LEFT_PANEL_RESIZE_HANDLE_WIDTH = 6;
@@ -493,16 +493,16 @@ async function exerciseTabList(page, rootSelector, initialState, context) {
   if (!isTabFullyInView(firstSelect, 'files')) failures.push(`${context} selected Files tab was not scrolled into view`);
   failures.push(...validateTabListContract(firstSelect, `${context} after Files selection`));
 
-  const lastFocused = await focusTabAndCollect(page, rootSelector, 'vnc', `${context}-tab-last-focused`);
+  const lastFocused = await focusTabAndCollect(page, rootSelector, 'computers', `${context}-tab-last-focused`);
   const lastFocus = lastFocused.state[listKey];
   const lastFocusState = lastFocused.state;
   checks.lastFocused = lastFocus;
-  if (!lastFocused.found) failures.push(`${context} VNC Viewer tab could not receive focus`);
-  if (!lastFocus.tabs.find((tab) => tab.name === 'vnc')?.focused) failures.push(`${context} VNC Viewer tab focus was not observed`);
-  if (!isTabFullyInView(lastFocus, 'vnc')) failures.push(`${context} focused VNC Viewer tab was not scrolled into view`);
-  failures.push(...validateTabListContract(lastFocus, `${context} after VNC Viewer focus`));
+  if (!lastFocused.found) failures.push(`${context} Computers tab could not receive focus`);
+  if (!lastFocus.tabs.find((tab) => tab.name === 'computers')?.focused) failures.push(`${context} Computers tab focus was not observed`);
+  if (!isTabFullyInView(lastFocus, 'computers')) failures.push(`${context} focused Computers tab was not scrolled into view`);
+  failures.push(...validateTabListContract(lastFocus, `${context} after Computers focus`));
 
-  // Focus VNC Viewer to prove the offscreen tab is reachable and auto-scrolls
+  // Focus Computers to prove the offscreen tab is reachable and auto-scrolls
   // without selecting it. Selecting VNC starts external WebSocket sessions;
   // no VNC service is part of this deterministic workspace fixture, so the
   // selection path is covered by Files above while console-error enforcement

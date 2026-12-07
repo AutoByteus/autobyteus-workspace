@@ -475,7 +475,7 @@ try {
     }, node.url);
   });
 
-  const REMOTE_DESKTOP_NOTE = "Sign-in opens the browser on that node; finish it in the VNC Viewer. Update these runtimes on that node's computer.";
+  const REMOTE_DESKTOP_NOTE = "Sign-in opens the browser on that node; finish it in the Computers tab. Update these runtimes on that node's computer.";
   const remoteDesktopRowsRead = async () => {
     await waitFor('remote desktop note', async () => (await present('agent-runtimes-remote-note')) && (await text('agent-runtimes-remote-note')) === REMOTE_DESKTOP_NOTE, 20000);
     // Every account the case reads next is read (Rule 12): Codex's as well as Grok's (autobyteus-697 I-2).
@@ -530,7 +530,7 @@ try {
     await waitState(CODEX, 'sign_in_running');
     assert(await text(`runtime-${CODEX}-signin-button`) === 'Signing in…', 'signing in label');
     assert(await locate(`runtime-${CODEX}-signin-button`).isDisabled(), 'button disabled while signing in');
-    assert(await text(`runtime-${CODEX}-signin-waiting`) === 'Finish signing in to Codex App Server in the browser on that node (VNC Viewer).', `waiting copy ${await text(`runtime-${CODEX}-signin-waiting`)}`);
+    assert(await text(`runtime-${CODEX}-signin-waiting`) === 'Finish signing in to Codex App Server in the browser on that node (Computers tab).', `waiting copy ${await text(`runtime-${CODEX}-signin-waiting`)}`);
     assert((await locate(`runtime-${CODEX}-signin-waiting`).locator('xpath=..').getAttribute('role')) === 'status', 'waiting line is a status');
     assert(existsSync(path.join(desktopFakes.stateDir, 'codex-login.pid')), "the login started on the desktop node");
     assert((await apiRows(desktopNode))[CODEX].operation?.kind === 'SIGN_IN', 'the desktop node runs the sign-in');
@@ -550,7 +550,7 @@ try {
 
     await click(`runtime-${GROK}-signin-button`);
     await waitState(GROK, 'sign_in_running');
-    assert(await text(`runtime-${GROK}-signin-waiting`) === 'Finish signing in to Grok Build in the browser on that node (VNC Viewer).', 'grok waiting copy');
+    assert(await text(`runtime-${GROK}-signin-waiting`) === 'Finish signing in to Grok Build in the browser on that node (Computers tab).', 'grok waiting copy');
     await click(`runtime-${GROK}-signin-cancel`);
     await waitFor('grok back to Sign in', async () => (await present(`runtime-${GROK}-signin-button`)) && (await text(`runtime-${GROK}-signin-button`)) === 'Sign in', 15000);
 
@@ -569,13 +569,13 @@ try {
     await page.evaluate(() => localStorage.setItem('autobyteus.localization.preference-mode', 'zh-CN'));
     await open();
     await bindWindow('remote-desktop-probe-node', desktopNode.url);
-    await waitFor('zh note', async () => (await present('agent-runtimes-remote-note')) && (await text('agent-runtimes-remote-note')) === '登录会在该节点的浏览器中打开，请在 VNC 查看器中完成。请在该节点所在的电脑上更新这些运行时。', 20000);
+    await waitFor('zh note', async () => (await present('agent-runtimes-remote-note')) && (await text('agent-runtimes-remote-note')) === '登录会在该节点的浏览器中打开，请在“电脑”标签页中完成。请在该节点所在的电脑上更新这些运行时。', 20000);
     await waitFor('rows', async () => (await rowState(AGY)) === 'up_to_date', 30000);
     for (const runtime of [CLAUDE, AGY]) assert(await text(`runtime-${runtime}-signin-hint`) === '请在该节点的命令行中登录。', `zh hint ${runtime}`);
     assert(await text(`runtime-${GROK}-signin-button`) === '登录', 'zh Sign in');
     await click(`runtime-${GROK}-signin-button`);
     await waitState(GROK, 'sign_in_running');
-    assert(await text(`runtime-${GROK}-signin-waiting`) === '请在该节点的浏览器中完成 Grok Build 的登录（VNC 查看器）。', `zh waiting ${await text(`runtime-${GROK}-signin-waiting`)}`);
+    assert(await text(`runtime-${GROK}-signin-waiting`) === '请在该节点的浏览器中完成 Grok Build 的登录（“电脑”标签页）。', `zh waiting ${await text(`runtime-${GROK}-signin-waiting`)}`);
     assert((await layout()).columnsDisplay === 'grid', 'zh table at 1440');
     await shot('ARP-12a-zh-CN-remote-desktop-1440');
     await page.setViewportSize({ width: 739, height: 1100 });

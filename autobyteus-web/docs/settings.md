@@ -110,7 +110,7 @@ custom setting that can be deleted. The native AutoByteus runtime is
 unaffected.
 
 The "AutoByteus VNC Hosts" endpoint card and its `AUTOBYTEUS_VNC_SERVER_HOSTS`
-setting are retired: the VNC Viewer reaches a Docker node's desktop through
+setting are retired: the Computers tab reaches a Docker node's desktop through
 the node's own server, so there is nothing to configure. A value saved
 earlier shows under Server Settings as an ordinary custom setting that can be
 deleted. The endpoint cards are LM Studio and Ollama.
@@ -373,9 +373,9 @@ the approved design repository's `tickets/done/manage-nodes-professional/ui-ux-s
   `autobyteus.node_registry`); each entry has its own `id`, the entry ID that windows and
   registry changes refer to as `entryId`. A node never
   reached is its own row until it is reached. A row's name is the peer name when the node is
-  a peer, the desktop label otherwise. A peer this node created as a sandbox (`peer.sandbox`, autobyteus-581: see
-  the server's [Sandboxes](../../autobyteus-server-ts/docs/modules/sandboxes.md)) shows a
-  "sandbox" chip beside its name; no other peer does. This node's peers that are not in the desktop's list
+  a peer, the desktop label otherwise. A peer this node created as a computer with AutoByteus (`peer.computer`, autobyteus-739: see
+  the server's [Computers](../../autobyteus-server-ts/docs/modules/computers.md)) shows a
+  "computer" chip beside its name; no other peer does. This node's peers that are not in the desktop's list
   are rows too; their Open appears once this window reaches them, and the first Open adds a
   desktop entry. Two desktop entries of one node join into one row.
 - **A row**: a dot (reachable now, not reachable, a different node, checking), the name
@@ -814,11 +814,11 @@ versions, and starts the vendor's own update and login commands.
   Update. Each node's server reports whether its runtimes' logins can open a
   browser on its own desktop (`agentRuntimeSignInBrowserAvailable`). A Docker
   node from the AutoByteus server image says yes: its logins open in the
-  node's Chromium, which the user sees in the workspace's **VNC Viewer**. Such
+  node's Chromium, which the user sees in the workspace's **Computers** tab. Such
   a node shows the note "Sign-in opens the browser on that node; finish it in
-  the VNC Viewer. Update these runtimes on that node's computer.", offers Sign
+  the Computers tab. Update these runtimes on that node's computer.", offers Sign
   in for Codex and Grok with "Finish signing in to <Runtime> in the browser on
-  that node (VNC Viewer).", and shows "Sign in from its command line on that
+  that node (Computers tab).", and shows "Sign in from its command line on that
   node." for Claude and Antigravity. A node without a desktop browser stays
   status only: the note "Status only. Update these runtimes on that node's
   computer.", no Sign in and no command-line hint. The manager derives the

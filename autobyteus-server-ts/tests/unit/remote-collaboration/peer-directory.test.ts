@@ -32,7 +32,7 @@ describe("PeerDirectory", () => {
   it("NAS-19 saves a pair in peers.json (mode 0600, exact keys: contract §1); lists it as paired, never with its key", async () => {
     const f = await directory();
     await expect(f.peers.savePairedPeer(paired())).resolves.toEqual({
-      nodeId: B, name: "docker", address: "http://localhost:29700", machine: null, account: null, provider: null, relation: "own" as const, sandbox: false, addedAt: T0, paired: true });
+      nodeId: B, name: "docker", address: "http://localhost:29700", machine: null, account: null, provider: null, relation: "own" as const, computer: false, addedAt: T0, paired: true });
     expect(await readJson(f.file)).toEqual({ peers: [
       { nodeId: B, name: "docker", publicKey: KEY_B, address: "http://localhost:29700", machine: null, account: null, provider: null, relation: "own", addedAt: T0 }] });
     if (process.platform !== "win32") expect((await fs.stat(f.file)).mode & 0o777).toBe(0o600);
@@ -42,31 +42,31 @@ describe("PeerDirectory", () => {
     await expect(f.peers.peerKey("srv_unknown")).resolves.toBeNull();
   });
 
-  it("NAS-46 a sandbox's record carries `sandbox: true` on disk; a private-network pair keeps its machine and account", async () => {
+  it("NAS-46 a computer node's record carries `computer: true` on disk; a private-network pair keeps its machine and account", async () => {
     const f = await directory();
-    await f.peers.savePairedPeer(paired({ name: "sbx_0a1b2c3d4e", sandbox: true }));
-    expect((await readJson(f.file)).peers[0]).toMatchObject({ sandbox: true, relation: "own" });
+    await f.peers.savePairedPeer(paired({ name: "cmp_0a1b2c3d4e", computer: true }));
+    expect((await readJson(f.file)).peers[0]).toMatchObject({ computer: true, relation: "own" });
     const C = "srv_peer_c_00000000000000000000000000";
     await expect(f.peers.savePairedPeer(paired({ nodeId: C, name: "bob-laptop", machine: "nKxQ7-stable", account: "bob@example.com",
       provider: "private-network-tailscale", relation: "teammate" })))
-      .resolves.toMatchObject({ machine: "nKxQ7-stable", account: "bob@example.com", provider: "private-network-tailscale", relation: "teammate", sandbox: false });
+      .resolves.toMatchObject({ machine: "nKxQ7-stable", account: "bob@example.com", provider: "private-network-tailscale", relation: "teammate", computer: false });
     await expect(f.peers.peerKey(C)).resolves.toEqual({ publicKey: KEY_B, provider: "private-network-tailscale", machine: "nKxQ7-stable" });
     expect((await readJson(f.file)).peers[1]).toMatchObject({ machine: "nKxQ7-stable", account: "bob@example.com", provider: "private-network-tailscale" });
     // A machine is always saved with its network provider.
     await expect(f.peers.savePairedPeer(paired({ nodeId: "srv_peer_d_00000000000000000000000000", machine: "m", provider: null }))).rejects.toThrow("network provider");
-    expect((await readJson(f.file)).peers[1]).not.toHaveProperty("sandbox");
+    expect((await readJson(f.file)).peers[1]).not.toHaveProperty("computer");
   });
 
   it("NAS-23 a pair made before node keys reads as not paired (Pair again); pairing again keeps its name and mark and sets key, address and relation", async () => {
     const f = await directory();
     await fs.mkdir(path.dirname(f.file), { recursive: true });
     // The migration's row (20261201_peers_to_node_keys): no key, no machine, no relation.
-    await fs.writeFile(f.file, JSON.stringify({ peers: [{ nodeId: B, name: "nas", address: "http://localhost:8001", addedAt: "2026-10-01T09:00:00.000Z", sandbox: true }] }));
+    await fs.writeFile(f.file, JSON.stringify({ peers: [{ nodeId: B, name: "nas", address: "http://localhost:8001", addedAt: "2026-10-01T09:00:00.000Z", computer: true }] }));
     await expect(f.peers.list()).resolves.toEqual([{ nodeId: B, name: "nas", address: "http://localhost:8001", machine: null, account: null, provider: null, relation: null,
-      sandbox: true, addedAt: "2026-10-01T09:00:00.000Z", paired: false }]);
+      computer: true, addedAt: "2026-10-01T09:00:00.000Z", paired: false }]);
     await expect(f.peers.peerKey(B)).resolves.toEqual({ publicKey: null, provider: null, machine: null });
     await expect(f.peers.savePairedPeer(paired({ address: "http://host.docker.internal:8001", name: "other" })))
-      .resolves.toEqual({ nodeId: B, name: "nas", address: "http://host.docker.internal:8001", machine: null, account: null, provider: null, relation: "own" as const, sandbox: true, addedAt: T0, paired: true });
+      .resolves.toEqual({ nodeId: B, name: "nas", address: "http://host.docker.internal:8001", machine: null, account: null, provider: null, relation: "own" as const, computer: true, addedAt: T0, paired: true });
   });
 
   it("NAS-53 CR-001 never replaces a held key: another key for a paired node is PEER_KEY_CONFLICT; the same key renews the record", async () => {

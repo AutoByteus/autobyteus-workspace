@@ -5,7 +5,7 @@ import { defineComponent, h } from 'vue';
 const fetchNodeDesktop = vi.hoisted(() => vi.fn());
 const bound = vi.hoisted(() => ({ rest: 'http://node-a.example:8001/rest' }));
 
-vi.mock('~/utils/nodeDesktopClient', () => ({ fetchNodeDesktop }));
+vi.mock('~/utils/desktopStreamClient', () => ({ fetchNodeDesktop }));
 vi.mock('~/stores/windowNodeContextStore', () => ({
   useWindowNodeContextStore: () => ({ getBoundEndpoints: () => ({ rest: bound.rest }) }),
 }));

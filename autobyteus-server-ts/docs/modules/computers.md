@@ -1,0 +1,150 @@
+# Computers
+
+A **computer** is a disposable Linux desktop that a node creates for an agent (autobyteus-739, which renamed and
+extended autobyteus-581's sandbox nodes): one container with a real Chromium on a virtual screen, a workspace folder
+on this computer, read-only shared folders, and nothing else of the user's. The agent runs commands in it, drives its
+browser, and lets the user see or take over its screen in Studio (to log in, for example). There are two kinds:
+
+- **plain**: the pinned desktop base image (`autobyteus/chrome-vnc`), no AutoByteus, no pairing, no provider access;
+- **with AutoByteus**: the node's own release image, paired with this node as a normal peer, relayed through this
+  node (no credential is ever inside it), with a run-memory folder on this computer and the requested agent packages
+  imported. An agent delegates to it (`delegate_task` with `node` = the computer's ID).
+
+## TS Source
+
+- `src/computers/`
+  - `computer-manager.ts`: `ComputerManager`, the one owner of a computer's lifecycle and the only reader and writer
+    of its records: create (checks, the serialized limit check and `starting` write, start, for the node kind pairing
+    and package import, readiness, `ready`), run a command, destroy, idle removal, use recording, the run's list,
+    the desktop target, and the start sweep;
+  - `computer-docker.ts`: the only owner of Docker calls (`docker run`, `exec`, `cp`, `rm -f -v`, `ps` by label), each
+    an argument list; container environment values go by name, never in a command line;
+  - `computer-readiness.ts`: waits until Chromium's debugging port answers inside the container
+    (`curl 127.0.0.1:9222/json/version` over `docker exec`, every 500 ms, 60 s deadline);
+  - `computer-pairing.ts`: the node kind's setup code over `docker exec`, its owner credential (memory only), the
+    pairing under node keys (a grant made on the computer's node, then `PeerPairing.pair`, saved marked `computer`),
+    and the package import;
+  - `computer-images.ts`: which image each kind uses;
+  - `computer-records-store.ts`: `<app-data-dir>/computers/computers.json`;
+  - `computer-folders.ts`: the folder layout inside a computer and the rule for folders an agent gives it;
+  - `computer-platform.ts`: the supported hosts (macOS with Docker Desktop);
+  - `computer-settings.ts`: the node image setting, the release setting and the limits;
+  - `computer-refusal.ts`: the `COMPUTER_*` refusals;
+  - `computer-process-binding.ts`: the studio's manager for the tools.
+- `src/agent-tools/computers/`: the three tools' contract, manifest and native tools; the Agent Tools MCP adapter is
+  `src/agent-tools/mcp/providers/computer-tools-mcp-adapter-provider.ts`.
+- `src/desktop-streams/`: the desktop stream shared with the node desktop ([node_desktop.md](./node_desktop.md)):
+  one viewer's WebSocket bridged to an RFB server through the View/Control input filter, and one viewer count for
+  every desktop stream on the node.
+- `src/api/rest/computers.ts` (`GET /rest/computers?runId=`) and `src/api/websocket/computer-desktop.ts`
+  (`/ws/computer-desktop`).
+- `src/compositions/computer-composition.ts`: composed after remote collaboration; runs the start sweep, then starts
+  the idle sweep.
+
+## Tools
+
+Opt-in per agent through its definition's tool list (`create_computer`, `run_in_computer`, `destroy_computer`), on
+every runtime (native tools, Agent Tools MCP for the others). Only the creating run may use or remove a computer.
+
+```jsonc
+create_computer {
+  "sharedFolders": [{ "path": "/abs/path/data", "name": "articles" }], // optional: read-only at /home/autobyteus/shared/<name>
+  "autobyteus":    { "agentPackages": ["/abs/path/package"] }          // optional: a computer with AutoByteus
+}
+→ { "computerId", "workspaceFolder", "sharedFolders": [{ "name", "pathInComputer" }],
+    "node": null | { "peerName", "runMemoryFolder", "agents": [{ "name", "address" }], "teams": [{ "name", "address" }] } }
+run_in_computer { "computerId", "argv": ["…"], "timeoutSeconds": 60 }
+→ { "exitCode", "timedOut", "stdout", "stderr", "truncated" }
+destroy_computer { "computerId" } → { "removed": true, "foldersKept": true }
+```
+
+`create_computer` returns only once the computer is ready: Chromium answers inside it, and for the node kind the
+node is paired and the packages imported. A command runs in `/home/autobyteus/workspace` (the `workspaceFolder` on
+this computer) as `timeout --signal=TERM --kill-after=5 <N> <argv…>`, so the computer itself stops it; the Docker
+client keeps a backstop of N + 15 s. `timedOut` is true when the limit stopped it (exit 124 or 137 after N seconds,
+or the backstop fired), and then `exitCode` is `null`. Each output is capped at 64 KiB (`truncated`).
+
+A refusal is the tool's error `{ "error": { "code", "message" } }`: `COMPUTER_DOCKER_UNAVAILABLE`,
+`COMPUTER_PLATFORM_NOT_SUPPORTED`, `COMPUTER_LIMIT_REACHED`, `COMPUTER_IMAGE_UNKNOWN`, `COMPUTER_PACKAGE_INVALID`,
+`COMPUTER_SHARED_FOLDER_INVALID`, `COMPUTER_START_FAILED`, `COMPUTER_NOT_FOUND`, `COMPUTER_NOT_YOURS`,
+`COMPUTER_NOT_READY`, `COMPUTER_ARGUMENT_INVALID` (a missing, wrong-typed or unknown argument). Any other error a
+tool raises is reported as `COMPUTER_TOOL_FAILED` with its message (`computerToolError`). A refused or failed creation
+leaves nothing behind. A tool result leaves out empty fields.
+
+## Creation
+
+1. Checks: the platform (macOS with Docker Desktop; other hosts refuse `COMPUTER_PLATFORM_NOT_SUPPORTED`), Docker
+   answering, the image known, and each given folder: absolute, an existing directory, links resolved, and neither
+   the user's home folder (or a parent of it) nor in or around `~/.ssh`, `~/.claude`, `~/.codex`, `~/.grok`,
+   `~/.config`, `~/.aws`, `~/.gnupg`, `~/.docker`, `~/.kube`, `~/.netrc`, `~/Library`, `~/.autobyteus*`, the node's
+   data folder or the test vault.
+2. At most 4 computers per node, both kinds together (checked and recorded `starting` in one step).
+3. Folders `<app-data-dir>/computers/<computerId>/workspace` (and `…/run-memory` for the node kind).
+4. One container (`autobyteus-<computerId>`), labelled `autobyteus.computer=<computerId>` and
+   `autobyteus.computer.host=<this node's ID>`, on Docker's default network, 6 GiB and 4 CPUs, with the folders
+   mounted (shared folders read-only). Both kinds publish the screen (`127.0.0.1:<free port>` → 5900, this
+   computer's loopback only) and set `CHROMIUM_NO_SANDBOX=1`, the base image's switch that starts Chromium without
+   its own process sandbox (a container without `SYS_ADMIN` cannot give it one; the container is the boundary). The
+   node kind also publishes its server (`127.0.0.1:<free port>` → 8000), binds the run-memory folder at
+   `/home/autobyteus/data/memory`, and gets the relay settings (`AUTOBYTEUS_PROVIDER_RELAY_PEER` = this node, and
+   the relays and login-token runtimes this node offers now); never a key, token or credential.
+5. For the node kind: its setup code over `docker exec`; once its published port answers `GET /rest/health`, the
+   code is exchanged once for an owner credential kept in memory for the creation only. Pairing under node keys,
+   this node driving both sides (a grant made on the computer's node for this node, then `POST /rest/remote/pair`);
+   the computer's node stores this node (`own`, named `host`), this node stores it (`own`, named the `computerId`,
+   `computer: true`). Each package folder is copied in (`docker cp`) and imported; the result lists the agents and
+   teams the imports added, as this node addresses them over the peer channel.
+6. Readiness: Chromium's debugging port answers inside.
+
+The plain image is `autobyteus/chrome-vnc@<baseImages.default>` from the shipped `docker/system-level.json` (the
+server package ships it). The node image is `AUTOBYTEUS_COMPUTER_NODE_IMAGE` when set, else
+`autobyteus/autobyteus-server:<release>` from `AUTOBYTEUS_RELEASE_VERSION`, which the desktop app gives its embedded
+server (DESIGN rule 9); a development build without either refuses `COMPUTER_IMAGE_UNKNOWN` for the node kind.
+
+## Use and idle removal
+
+A computer is removed 30 minutes after its last use. Use is a `run_in_computer` command (recorded before and after
+it), key or pointer input on its screen in Control mode, or, for a computer with AutoByteus, any signed request its
+node makes to this node's `/rest/remote/*` routes (a model call through the relay, a delegated run's message, result
+or state notice): a hook on those routes tells the manager, so a delegated run that is working keeps its computer.
+Watching in View only does not count. `lastUsedAt` is written at most once a minute per computer. One unref'd timer
+checks once a minute. An agent that comes back later gets `COMPUTER_NOT_FOUND` and creates a new one; the tool
+description says so. A delegated run silent for 30 minutes (one tool step that long, for example) counts as idle.
+
+## Removal
+
+Destroy, idle removal, and this node's start: `removing` → `docker rm -f -v` (container and its anonymous volumes)
+→ for the node kind its peer removed (by node ID, or the `computer`-marked peer named `computerId` while the node ID
+is not known yet) → the record deleted. The folders stay for their results. The start sweep removes every listed
+computer, every container labelled with this node, and every peer marked `computer`.
+
+## The screen in Studio
+
+`GET /rest/computers?runId=<runId>` → `{ computers: [{ computerId, state }] }`: the computers that run created on
+this node (not `removing`), oldest first; `400 COMPUTERS_INVALID_REQUEST` unless there is exactly one non-empty
+`runId`. `/ws/computer-desktop?computerId=<id>&mode=view|control[&access_token=]` streams a `ready` computer's
+screen through the same input filter and stream bridge as the node desktop. Closes: 4400
+`COMPUTER_DESKTOP_INVALID_REQUEST` / `COMPUTER_DESKTOP_VIEWER_PROTOCOL`, 4404 `COMPUTER_DESKTOP_UNAVAILABLE` (no such
+computer, not ready, or removed), 4429 `COMPUTER_DESKTOP_TOO_MANY_VIEWERS` (one count with the node desktop: 4 on
+the node, 2 per phone), 4502 `COMPUTER_DESKTOP_DISCONNECTED` (the computer went away while viewed). Both routes are
+the owner's: a paired phone is refused (`NODE_ROUTE_NOT_PERMITTED`); phones come later (FU-739-05). Studio's
+Computers tab shows a tile per computer of the viewed run above the node desktop tile, and the `create_computer` card
+offers **Open computer** (`autobyteus-web/docs/terminal.md`).
+
+## Reading results
+
+Files a computer wrote are owned by the user on this computer. A computer can plant a symbolic link in a mapped
+folder that points to a host file, so an agent opens only regular files whose resolved path stays inside the
+computer's folders; the public skill `autobyteus-computers` says so.
+
+## A computer with AutoByteus is a normal peer
+
+This node treats it as any paired peer: an agent under evaluation can start or message agents on this node through
+the normal collaboration tools. The `computer` mark only labels it on the Nodes page and lets this node remove it.
+
+## Upgrade from sandboxes
+
+The sealed app-data migration `20261207_sandboxes_to_computers` (`src/app-data-migrations/migrations/sandboxes-to-computers/`)
+runs once at the first start after the upgrade: it removes the containers of 581's sandboxes, drops their records and
+`sandbox`-marked peers, moves their result folders under `computers/`, and renames the `.env` key
+`AUTOBYTEUS_SANDBOX_IMAGE` to `AUTOBYTEUS_COMPUTER_NODE_IMAGE`.

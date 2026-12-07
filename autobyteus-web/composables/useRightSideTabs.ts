@@ -58,7 +58,7 @@ export function useRightSideTabs() {
       usage: t('shell.rightTabs.usage'),
       artifacts: t('shell.rightTabs.artifacts'),
       browser: t('shell.rightTabs.browser'),
-      vnc: t('shell.rightTabs.vncViewer'),
+      computers: t('shell.rightTabs.computers'),
     };
   });
 

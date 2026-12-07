@@ -43,7 +43,7 @@ const serverSettingDescriptionMessages = {
   "settings.server.description.AUTOBYTEUS_PROVIDER_RELAYS": "On a relayed node: the relays the relay node has API keys for (comma-separated: anthropic, openai, xai, deepseek, gemini, kimi, glm, qwen, mistral, minimax). Restart to apply.",
   "settings.server.description.AUTOBYTEUS_PROVIDER_RELAY_LOGIN_TOKEN_RUNTIMES": "On a relayed node: the runtimes that run on the relay node's login token (claude_agent_sdk, codex_app_server, grok_build). Restart to apply.",
   "settings.server.description.AUTOBYTEUS_PROVIDER_RELAY_LOGIN_TOKENS": "On a relay node: true lets relayed calls use this node's login tokens (Claude, Codex, Grok) instead of API keys. Off by default.",
-  "settings.server.description.AUTOBYTEUS_SANDBOX_IMAGE": "The server image sandboxes start from; default: this node's own release (autobyteus/autobyteus-server:<version>).",
+  "settings.server.description.AUTOBYTEUS_COMPUTER_NODE_IMAGE": "The server image a computer with AutoByteus starts from; default: this node's own release (autobyteus/autobyteus-server:<version>).",
   // autobyteus-661: the two visibility switches of Manage Nodes → This node.
   "settings.server.description.PRIVATE_NETWORK_VISIBLE": "Visible on my private network: other AutoByteus nodes there may find this node's name and ask to pair. Defaults to off.",
   "settings.server.description.LOCAL_NETWORK_VISIBLE": "Visible on my local network: this node announces its name and address on its local network. Needs local-network connections allowed. Defaults to off.",

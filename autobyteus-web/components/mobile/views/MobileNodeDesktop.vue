@@ -1,5 +1,5 @@
 <template>
-  <!-- VNC Viewer on the phone (autobyteus-407): the paired node's node desktop, View only and fitted by default;
+  <!-- The phone's Computers view (autobyteus-407, titled so by autobyteus-739): the paired node's node desktop, View only and fitted by default;
        zoom, pan and Fit ↔ Fill in View only; Control by a deliberate switch, with a keyboard bridge; full screen
        (in the Android app also landscape without Android's bars, in a browser its own full screen; autobyteus-432). -->
   <section
@@ -72,7 +72,7 @@
           data-testid="mobile-node-desktop-connect"
           @click="openViewOnly"
         >
-          {{ t(`workspace.components.workspace.tools.NodeDesktopTile.${offer}`) }}
+          {{ t(`workspace.components.workspace.tools.DesktopTile.${offer}`) }}
         </button>
       </div>
     </template>
@@ -153,20 +153,21 @@ import { useDesktopFullScreenDisplay } from '~/composables/mobile/useDesktopFull
 import { usePictureZoom } from '~/composables/usePictureZoom';
 import { useMobileNavigation } from '~/composables/mobile/useMobileNavigation';
 import { useLocalization } from '~/composables/useLocalization';
-import { useNodeDesktopConnection } from '~/composables/useNodeDesktopConnection';
+import { useDesktopConnection } from '~/composables/useDesktopConnection';
 import { useVncSession } from '~/composables/useVncSession';
+import { NODE_DESKTOP_TARGET } from '~/utils/desktopStreamClient';
 
 defineEmits<{ (event: 'back'): void }>();
 
 const { t } = useLocalization();
 const navigation = useMobileNavigation();
-const session = useVncSession();
+const session = useVncSession(NODE_DESKTOP_TARGET);
 const { isConnected, isConnecting, mode, streamEnd, typeText, pressKey, remoteClipboardText } = session;
 
 const screen = ref<HTMLElement | null>(null);
 const gestureLayer = ref<HTMLElement | null>(null);
 const keyboardInput = ref<HTMLTextAreaElement | null>(null);
-const { offer, openViewOnly, switchMode } = useNodeDesktopConnection(session, screen);
+const { offer, openViewOnly, switchMode } = useDesktopConnection(session, screen);
 
 const fullScreen = computed(() => navigation.desktopFullScreen.value);
 const leaveFullScreen = () => { void navigation.back(); };
@@ -186,12 +187,12 @@ const barButtonClass = 'h-9 flex-shrink-0 rounded-lg px-3 text-sm font-medium te
 const statusText = computed(() => {
   if (isConnected.value) {
     return mode.value === 'view'
-      ? t('workspace.components.workspace.tools.NodeDesktopTile.connected_view_only')
-      : t('workspace.components.workspace.tools.NodeDesktopTile.connected_control');
+      ? t('workspace.components.workspace.tools.DesktopTile.connected_view_only')
+      : t('workspace.components.workspace.tools.DesktopTile.connected_control');
   }
-  if (isConnecting.value) return t('workspace.components.workspace.tools.NodeDesktopTile.connecting');
+  if (isConnecting.value) return t('workspace.components.workspace.tools.DesktopTile.connecting');
   if (streamEnd.value) return t(streamEnd.value.messageKey);
-  return t('workspace.components.workspace.tools.NodeDesktopTile.disconnected');
+  return t('workspace.components.workspace.tools.DesktopTile.disconnected');
 });
 const statusDotClass = computed(() => (isConnected.value ? 'bg-emerald-500' : isConnecting.value ? 'bg-amber-400' : 'bg-red-500'));
 

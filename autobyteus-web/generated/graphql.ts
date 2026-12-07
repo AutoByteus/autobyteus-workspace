@@ -2811,13 +2811,13 @@ export type PeerNodeGql = {
   account?: Maybe<Scalars['String']['output']>;
   addedAt: Scalars['String']['output'];
   address: Scalars['String']['output'];
+  computer: Scalars['Boolean']['output'];
   machine?: Maybe<Scalars['String']['output']>;
   name: Scalars['String']['output'];
   nodeId: Scalars['String']['output'];
   paired: Scalars['Boolean']['output'];
   provider?: Maybe<Scalars['String']['output']>;
   relation?: Maybe<Scalars['String']['output']>;
-  sandbox: Scalars['Boolean']['output'];
 };
 
 export type PeerNodeOfferEntryGql = {
@@ -5437,7 +5437,7 @@ export type AcceptPairRequestMutationVariables = Exact<{
 }>;
 
 
-export type AcceptPairRequestMutation = { __typename?: 'Mutation', acceptPairRequest: { __typename?: 'PeerNodeGql', nodeId: string, name: string, address: string, machine?: string | null, account?: string | null, provider?: string | null, relation?: string | null, sandbox: boolean, addedAt: string, paired: boolean } };
+export type AcceptPairRequestMutation = { __typename?: 'Mutation', acceptPairRequest: { __typename?: 'PeerNodeGql', nodeId: string, name: string, address: string, machine?: string | null, account?: string | null, provider?: string | null, relation?: string | null, computer: boolean, addedAt: string, paired: boolean } };
 
 export type RejectPairRequestMutationVariables = Exact<{
   id: Scalars['String']['input'];
@@ -5543,7 +5543,7 @@ export type PairWithNodeMutationVariables = Exact<{
 }>;
 
 
-export type PairWithNodeMutation = { __typename?: 'Mutation', pairWithNode: { __typename?: 'PairOutcomeGql', state: string, requestId?: string | null, peer?: { __typename?: 'PeerNodeGql', nodeId: string, name: string, address: string, machine?: string | null, account?: string | null, provider?: string | null, relation?: string | null, sandbox: boolean, addedAt: string, paired: boolean } | null } };
+export type PairWithNodeMutation = { __typename?: 'Mutation', pairWithNode: { __typename?: 'PairOutcomeGql', state: string, requestId?: string | null, peer?: { __typename?: 'PeerNodeGql', nodeId: string, name: string, address: string, machine?: string | null, account?: string | null, provider?: string | null, relation?: string | null, computer: boolean, addedAt: string, paired: boolean } | null } };
 
 export type RenamePeerNodeMutationVariables = Exact<{
   nodeId: Scalars['String']['input'];
@@ -5551,7 +5551,7 @@ export type RenamePeerNodeMutationVariables = Exact<{
 }>;
 
 
-export type RenamePeerNodeMutation = { __typename?: 'Mutation', renamePeerNode: { __typename?: 'PeerNodeGql', nodeId: string, name: string, address: string, machine?: string | null, account?: string | null, provider?: string | null, relation?: string | null, sandbox: boolean, addedAt: string, paired: boolean } };
+export type RenamePeerNodeMutation = { __typename?: 'Mutation', renamePeerNode: { __typename?: 'PeerNodeGql', nodeId: string, name: string, address: string, machine?: string | null, account?: string | null, provider?: string | null, relation?: string | null, computer: boolean, addedAt: string, paired: boolean } };
 
 export type ChangePeerAddressMutationVariables = Exact<{
   nodeId: Scalars['String']['input'];
@@ -5559,7 +5559,7 @@ export type ChangePeerAddressMutationVariables = Exact<{
 }>;
 
 
-export type ChangePeerAddressMutation = { __typename?: 'Mutation', changePeerAddress: { __typename?: 'PeerNodeGql', nodeId: string, name: string, address: string, machine?: string | null, account?: string | null, provider?: string | null, relation?: string | null, sandbox: boolean, addedAt: string, paired: boolean } };
+export type ChangePeerAddressMutation = { __typename?: 'Mutation', changePeerAddress: { __typename?: 'PeerNodeGql', nodeId: string, name: string, address: string, machine?: string | null, account?: string | null, provider?: string | null, relation?: string | null, computer: boolean, addedAt: string, paired: boolean } };
 
 export type UnpairPeerNodeMutationVariables = Exact<{
   nodeId: Scalars['String']['input'];
@@ -6151,12 +6151,12 @@ export type SearchProjectTasksQueryVariables = Exact<{
 
 export type SearchProjectTasksQuery = { __typename?: 'Query', searchProjectTasks: { __typename?: 'ProjectTaskSearchResult', matches: Array<{ __typename?: 'ProjectTaskSearchMatch', taskId: string, match: ProjectTaskMatchKind }>, meaningSearch: { __typename?: 'MeaningSearchStatus', state: MeaningSearchState, phase?: MeaningSearchPhase | null, done?: number | null, total?: number | null, reason?: string | null } } };
 
-export type PeerNodeFieldsFragment = { __typename?: 'PeerNodeGql', nodeId: string, name: string, address: string, machine?: string | null, account?: string | null, provider?: string | null, relation?: string | null, sandbox: boolean, addedAt: string, paired: boolean };
+export type PeerNodeFieldsFragment = { __typename?: 'PeerNodeGql', nodeId: string, name: string, address: string, machine?: string | null, account?: string | null, provider?: string | null, relation?: string | null, computer: boolean, addedAt: string, paired: boolean };
 
 export type GetRemoteCollaborationSettingsQueryVariables = Exact<{ [key: string]: never; }>;
 
 
-export type GetRemoteCollaborationSettingsQuery = { __typename?: 'Query', peerNodes: Array<{ __typename?: 'PeerNodeGql', nodeId: string, name: string, address: string, machine?: string | null, account?: string | null, provider?: string | null, relation?: string | null, sandbox: boolean, addedAt: string, paired: boolean }> };
+export type GetRemoteCollaborationSettingsQuery = { __typename?: 'Query', peerNodes: Array<{ __typename?: 'PeerNodeGql', nodeId: string, name: string, address: string, machine?: string | null, account?: string | null, provider?: string | null, relation?: string | null, computer: boolean, addedAt: string, paired: boolean }> };
 
 export type GetPeerNodeOfferQueryVariables = Exact<{
   nodeId: Scalars['String']['input'];
@@ -7166,7 +7166,7 @@ export const PeerNodeFieldsFragmentDoc = gql`
   account
   provider
   relation
-  sandbox
+  computer
   addedAt
   paired
 }

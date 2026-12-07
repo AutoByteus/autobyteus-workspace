@@ -75,5 +75,5 @@ export const providerRelayRefusalText = {
   bodyTooLarge: () => "The call's body is larger than a relayed call may be (32 MiB).",
   loginTokensOff: () =>
     "The relay node's login-token setting is off, so it does not attach login tokens. It may have changed since this node "
-    + "started: create a new sandbox, or ask the relay node's owner about AUTOBYTEUS_PROVIDER_RELAY_LOGIN_TOKENS.",
+    + "started: create a new computer, or ask the relay node's owner about AUTOBYTEUS_PROVIDER_RELAY_LOGIN_TOKENS.",
 } as const;

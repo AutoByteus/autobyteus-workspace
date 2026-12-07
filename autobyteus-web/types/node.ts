@@ -55,6 +55,8 @@ export interface NodeEndpoints {
   terminalWs: string;
   /** One viewer stream of the node desktop (the agent's virtual desktop of a Docker node). */
   nodeDesktopWs: string;
+  /** One viewer stream of a computer's screen (autobyteus-739); owner windows only. */
+  computerDesktopWs: string;
   fileExplorerWs: string;
   health: string;
 }

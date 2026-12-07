@@ -19,7 +19,7 @@ const middle = (a: Point, b: Point): Point => ({ x: (a.x + b.x) / 2, y: (a.y + b
 const clamp = (value: number, min: number, max: number) => Math.min(max, Math.max(min, value));
 
 /**
- * Touch zoom of one fitted picture: the phone's VNC Viewer's node desktop (DS-S3-4, view only: a page-level
+ * Touch zoom of one fitted picture: the phone's Computers view's node desktop (DS-S3-4, view only: a page-level
  * transform, so no input reaches the desktop) and the phone viewer's images (autobyteus-472, moved here from
  * `composables/mobile/useNodeDesktopZoom.ts`). On the gesture layer above the picture: a two-finger pinch scales (1×–4×)
  * around the pinch centre, a one-finger drag pans, a double tap toggles Fit ↔ Fill (autobyteus-432:

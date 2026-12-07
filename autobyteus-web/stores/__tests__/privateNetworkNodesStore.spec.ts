@@ -125,7 +125,7 @@ describe('privateNetworkNodesStore', () => {
     await store.requestPair({ key: SRV_B, address: 'http://100.88.40.40:8000', nodeId: SRV_B, machine: 'm-bob' }, paired)
     expect(apolloClientMock.mutate.mock.calls[0]![0].variables).toMatchObject({ machine: 'm-bob', nodeId: SRV_B })
     answerQueries({ GetRemoteCollaborationSettings: { peerNodes: [{ nodeId: SRV_B, name: 'bob-laptop', address: 'http://100.88.40.40:8000', machine: 'm-bob',
-      account: 'bob@example.com', relation: 'teammate', sandbox: false, addedAt: '', paired: true }] } })
+      account: 'bob@example.com', relation: 'teammate', computer: false, addedAt: '', paired: true }] } })
     await store.followWaiting(paired)
     expect(paired).toHaveBeenCalledWith(SRV_B)
     expect(store.phases[SRV_B]).toBeUndefined()

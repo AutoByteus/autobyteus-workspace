@@ -56,7 +56,7 @@ outside the runtime, so the runtime never holds it. See
     per-run observers, the process relay slot);
   - `provider-relay-peer/`: the relay node's side of relayed calls (the handler,
     the activity log, the Codex and Grok login reader, the relay offer a new
-    sandbox gets);
+    computer with AutoByteus gets);
   - `credential-proxy-forwarder.ts`: the caller-path checks and one forwarded call;
   - `credential-proxy-routes.ts`, `credential-proxy-local-server.ts`: the
     loopback listener and its integration route (`/r/…`); the listener also

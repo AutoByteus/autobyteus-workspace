@@ -4,7 +4,7 @@ import type { TranslationCatalog } from '../../runtime/types';
 const nodesPageMessages = {
   'settings.components.settings.NodesPage.thisNode.title': '本节点',
   'settings.components.settings.NodesPage.list.title': '节点',
-  'settings.components.settings.NodesPage.row.sandboxLabel': '沙箱',
+  'settings.components.settings.NodesPage.row.computerLabel': '电脑',
   'settings.components.settings.NodesPage.row.rename': '点击重命名',
   'settings.components.settings.NodesPage.row.reachable': '当前可达',
   'settings.components.settings.NodesPage.row.notReachable': '当前不可达',

@@ -209,8 +209,9 @@ One visible text also still differs, kept because the run-settings UI/UX spec ma
   file (`/rest/files/`).
 - **Node desktop:** the virtual graphical desktop inside a Docker node (Xvnc
   display `:99`, RFB on `127.0.0.1:5900` inside the node) that its agents use,
-  shown in the VNC Viewer tab through the node's own server
-  (`/rest/node-desktop`, `/ws/node-desktop`, `src/node-desktop/`). It is not
+  shown in the Computers tab through the node's own server
+  (`/rest/node-desktop`, `/ws/node-desktop`, `src/node-desktop/`, the shared
+  **desktop stream** in `src/desktop-streams/`). It is not
   the desktop app and not the user's own screen. A **viewer** is one client
   connection showing it; its **mode** is `view` ("View only") or `control`
   ("Control"), fixed per stream. **Desktop full screen** is the phone
@@ -559,8 +560,8 @@ One visible text also still differs, kept because the run-settings UI/UX spec ma
   (relay `deepseek`) and the node's own vault key is attached; on a relayed node
   every supported runtime's calls go through one to the relay node. Not Model
   Routing or the Model Router, and not an integration.
-- **Relayed node:** a node with `AUTOBYTEUS_PROVIDER_RELAY_PEER` set (a sandbox,
-  or a node its owner set up): it holds no provider credential and sends every
+- **Relayed node:** a node with `AUTOBYTEUS_PROVIDER_RELAY_PEER` set (a computer's
+  node, or a node its owner set up): it holds no provider credential and sends every
   supported runtime's model calls through its relay node. Antigravity cannot run
   there.
 - **Relay node:** the paired peer a relayed node's calls go to; it attaches its
@@ -590,18 +591,25 @@ One visible text also still differs, kept because the run-settings UI/UX spec ma
 - **Activity record:** one line of `<app-data-dir>/integrations/activity.jsonl`
   per proxied call or refusal (no token, pass, query, headers or bodies).
 
-## Sandboxes
+## Computers
 
-- **Sandbox (node):** a disposable AutoByteus node a host node creates for an
-  agent (`create_sandbox`): one container from the host node's own release image,
-  paired with the host as a normal peer and relayed through it, with fresh
-  workspace and run-memory folders on the host computer, read-only shared folders,
-  the requested agent packages imported, and an expiry. Its peer name and ID are
-  its `sandboxId` (`sbx_…`).
-- **Host node:** the node whose sandbox manager created a sandbox; its relay
-  node.
-- **Sandbox peer:** a peer whose record on the host says `role: "sandbox"`: a
-  normal paired peer, marked only so the host can label and clean it up.
+- **Computer** (an agent's; `create_computer`, autobyteus-739): a disposable
+  Linux desktop with Chromium that a node creates for a run, in one Docker
+  container, removed after 30 minutes without use or by `destroy_computer`.
+  **Plain** (the desktop base image only) or **with AutoByteus** (the node's
+  release image, paired as a peer marked `computer`, relayed through the node).
+  Its screen shows in Studio's **Computers** tab (formerly "VNC Viewer"), one
+  tile per computer of the viewed run above the node desktop tile
+  (`/rest/computers`, `/ws/computer-desktop`, `src/computers/`). Not the user's
+  own machine, which this glossary and the docs also call "this computer"; it
+  replaced autobyteus-581's "sandbox" (a word kept only for Chromium's,
+  Electron's, the runtimes' and the iframes' sandboxes).
+- **Host node** (of a computer): the node whose computer manager created it; for a computer with AutoByteus, also
+  its relay node.
+- **Computer peer:** a peer whose record on the host says `computer: true`: a normal paired peer (a computer with
+  AutoByteus), marked only so the host can label and clean it up.
+- **Idle removal:** a computer is removed 30 minutes after its last use: a `run_in_computer` command, key or pointer
+  input on its screen in Control, or a request its node makes to the host. Watching does not count.
 
 ## Context Files
 

@@ -9,6 +9,7 @@ import { beforeAll, describe, expect, it } from "vitest";
  * one statement of what ships (`pnpm deploy` and `npm pack` both apply it), and the Prisma CLI, which the running server
  * starts to migrate its database, is a production dependency so `pnpm deploy --prod` keeps it. The real folder is proved by
  * the clean-clone build and the packaged-server startup check; this test guards the declarations and the file list.
+ * autobyteus-739: the release's base image pin, `docker/system-level.json`, ships too: a plain computer runs that image.
  */
 const SERVER = resolve(dirname(fileURLToPath(import.meta.url)), "../..");
 const manifest = JSON.parse(readFileSync(join(SERVER, "package.json"), "utf8")) as {
@@ -32,8 +33,8 @@ describe("the server package", () => {
   let files: string[] = [];
   beforeAll(() => { files = listPackedFiles(); }, 120_000);
 
-  it("lists exactly dist, prisma and application-packages", () => {
-    expect(manifest.files).toEqual(["dist", "prisma", "application-packages"]);
+  it("lists exactly dist, prisma, application-packages and the base image pin", () => {
+    expect(manifest.files).toEqual(["dist", "prisma", "application-packages", "docker/system-level.json"]);
   });
 
   it("declares the Prisma CLI as a production dependency, once", () => {
@@ -46,14 +47,16 @@ describe("the server package", () => {
   });
 
   it("packs the runtime content and nothing else", () => {
-    for (const folder of ["src/", "tests/", "tickets/", "docs/", "docker/", "scripts/", "node_modules/"]) {
+    for (const folder of ["src/", "tests/", "tickets/", "docs/", "scripts/", "node_modules/"]) {
       expect(files.filter((path) => path.startsWith(folder)), folder).toEqual([]);
     }
+    // Of docker/, only the base image pin a plain computer reads (autobyteus-739); never the build scripts or keys.
+    expect(files.filter((path) => path.startsWith("docker/"))).toEqual(["docker/system-level.json"]);
     expect(files.filter((path) => /^(tsconfig.*\.json|vitest\.config\.ts|AGENTS\.md|canuse-ok\.txt|\.env.*)$/.test(path))).toEqual([]);
     expect(files).toEqual(expect.arrayContaining(["package.json", "LICENSE", "prisma/schema.prisma"]));
     expect(files.some((path) => /^prisma\/migrations\/[^/]+\/migration\.sql$/.test(path))).toBe(true);
     expect(files.filter((path) => !/^(dist|prisma|application-packages)\//.test(path)).sort())
-      .toEqual(["LICENSE", "README.md", "package.json"]);
+      .toEqual(["LICENSE", "README.md", "docker/system-level.json", "package.json"]);
     // The build output is part of the package when it has been built (a clean unit run has no dist yet).
     if (existsSync(join(SERVER, "dist", "app.js"))) {
       expect(files).toEqual(expect.arrayContaining(["dist/app.js", "dist/index.js"]));

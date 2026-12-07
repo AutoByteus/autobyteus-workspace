@@ -1,5 +1,5 @@
 <template>
-  <!-- The phone viewer (autobyteus-472 DS-002): pinch 1×–4×, pan, double tap Fit ↔ Fill, as the VNC Viewer's picture. -->
+  <!-- The phone viewer (autobyteus-472 DS-002): pinch 1×–4×, pan, double tap Fit ↔ Fill, as the Computers view's picture. -->
   <div
     v-if="touchZoom"
     ref="touchLayer"

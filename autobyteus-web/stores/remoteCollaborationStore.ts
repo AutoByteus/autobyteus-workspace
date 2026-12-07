@@ -20,8 +20,8 @@ export interface PeerNode {
   account: string | null
   provider: string | null
   relation: 'own' | 'teammate' | null
-  /** A sandbox the bound node created (autobyteus-581), labelled on the Nodes page. */
-  sandbox: boolean
+  /** A computer with AutoByteus the bound node created (autobyteus-739), labelled on the Nodes page. */
+  computer: boolean
   addedAt: string
   paired: boolean
 }

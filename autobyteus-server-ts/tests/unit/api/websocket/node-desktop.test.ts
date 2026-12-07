@@ -6,6 +6,7 @@ import {
   parseNodeDesktopStreamQuery,
   registerNodeDesktopWebsocket,
 } from "../../../../src/api/websocket/node-desktop.js";
+import { DesktopViewers } from "../../../../src/desktop-streams/desktop-viewers.js";
 import { admitRequest, setWebSocketRefusal } from "../../../../src/api/security/node-access-gate.js";
 import { OpenSocketRegistry } from "../../../../src/api/security/open-socket-registry.js";
 import { NODE_ACCESS_REFUSALS } from "../../../../src/node-access/domain/node-access-refusal.js";
@@ -26,7 +27,7 @@ const routeHandler = async (resolveTarget: () => { host: string; port: number } 
     get: (_path: string, _options: unknown, route: Handler) => { handler = route; },
     addHook: () => undefined,
   };
-  await registerNodeDesktopWebsocket(app as unknown as FastifyInstance, resolveTarget);
+  await registerNodeDesktopWebsocket(app as unknown as FastifyInstance, { viewers: new DesktopViewers(), resolveTarget });
   return handler!;
 };
 

@@ -6,7 +6,7 @@ export type PeerRelation = "own" | "teammate";
  * owner's label for it (unique here, the value agents pass as `node`, shown in headers); `address` is where this node
  * reaches it; `machine` and `account` are the private network's stable machine ID and the account that added it, and
  * `provider` the network provider extension they belong to (all three `null` when paired by plain address); `relation` is whose node it is (`null` for a pair made before node keys);
- * `sandbox` marks a sandbox node this node created (autobyteus-581).
+ * `computer` marks the node of a computer this node created (autobyteus-739).
  * `paired`: this node holds the peer's public node key. A pair made before node keys has none: it shows "Pair again"
  * and its requests are refused until it pairs again. The key itself never leaves `PeerDirectory`.
  * `<data>/remote-collaboration/peers.json` holds them (owner: `PeerDirectory`).
@@ -19,7 +19,7 @@ export type PeerNode = Readonly<{
   account: string | null;
   provider: string | null;
   relation: PeerRelation | null;
-  sandbox: boolean;
+  computer: boolean;
   addedAt: string;
   paired: boolean;
 }>;

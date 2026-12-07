@@ -7,6 +7,7 @@ import {
   getToolDisplaySummary,
   type ToolDisplaySummary,
 } from '~/utils/toolDisplaySummary';
+import { CREATE_COMPUTER_TOOL, computerIdOfCreateResult } from '~/utils/computerToolResult';
 
 export type ToolCardSegment = Extract<AIResponseSegment, {
   type: 'tool_call' | 'terminal_command' | 'write_file' | 'edit_file';
@@ -24,6 +25,9 @@ export type ToolCardStatusPresentationKey =
 
 export type ToolCardPresentationPrimitive = string | number | boolean | null;
 
+/** What a card offers besides opening the Activity: a successful `create_computer` opens that computer's screen. */
+export type ToolCardAction = Readonly<{ kind: 'open-computer'; computerId: string }>;
+
 export interface ToolCardPresentation {
   invocationId: string;
   toolName: string;
@@ -31,6 +35,7 @@ export interface ToolCardPresentation {
   summary: ToolDisplaySummary | null;
   approvalTarget: ToolApprovalTarget | null;
   approvalTargetPrimitives: ToolCardPresentationPrimitive[];
+  action: ToolCardAction | null;
 }
 
 export interface EventMonitorPageToolCardInput {
@@ -68,7 +73,14 @@ export const buildEventMonitorPageToolCardPresentation = (
     summary: getToolDisplaySummary(input.toolName, input.summaryArgs, { preferCompactPath: true }),
     approvalTarget,
     approvalTargetPrimitives: flattenApprovalTarget(approvalTarget),
+    action: null,
   };
+};
+
+const deriveAction = (segment: ToolCardSegment, toolName: string): ToolCardAction | null => {
+  if (toolName !== CREATE_COMPUTER_TOOL || segment.status !== 'success') return null;
+  const computerId = computerIdOfCreateResult(segment.result);
+  return computerId ? { kind: 'open-computer', computerId } : null;
 };
 
 const deriveSummary = (segment: ToolCardSegment, toolName: string): ToolDisplaySummary | null => {
@@ -104,6 +116,7 @@ export const buildToolCardPresentation = (
     summary: deriveSummary(segment, toolName),
     approvalTarget,
     approvalTargetPrimitives: flattenApprovalTarget(approvalTarget),
+    action: deriveAction(segment, toolName),
   };
 };
 
@@ -116,4 +129,6 @@ export const getToolCardPresentationWitnessValues = (
   presentation.summary?.text ?? null,
   presentation.summary?.title ?? null,
   ...presentation.approvalTargetPrimitives,
+  presentation.action?.kind ?? null,
+  presentation.action?.computerId ?? null,
 ];

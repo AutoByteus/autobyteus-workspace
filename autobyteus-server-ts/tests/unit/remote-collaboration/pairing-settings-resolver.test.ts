@@ -23,7 +23,7 @@ const context = (kind: "owner" | "phone") => ({
   clientIdentity: kind === "owner" ? { kind: "owner" as const, credentialId: "launch" } : { kind: "phone" as const, deviceId: "phone-1" },
 }) as never;
 const PEER = { nodeId: "srv_b", name: "docker", address: "http://localhost:8001", machine: null, account: null, relation: "own" as const,
-  sandbox: false, addedAt: "2026-11-27T09:00:00.000Z", paired: true };
+  computer: false, addedAt: "2026-11-27T09:00:00.000Z", paired: true };
 
 const withPairing = (pairing: Record<string, unknown>) => {
   bound = { pairing } as unknown as RemoteCollaborationServices;

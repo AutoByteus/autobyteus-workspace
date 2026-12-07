@@ -125,7 +125,7 @@ const shellMessages = {
   'shell.rightTabs.activity': 'Activity',
   'shell.rightTabs.artifacts': 'Artifacts',
   'shell.rightTabs.browser': 'Browser',
-  'shell.rightTabs.vncViewer': 'VNC Viewer',
+  'shell.rightTabs.computers': 'Computers',
   'shell.rightTabs.ariaLabel': 'Workspace tools',
   'shell.mobile.configuration': 'Configuration',
   'shell.mobile.running': 'Running',

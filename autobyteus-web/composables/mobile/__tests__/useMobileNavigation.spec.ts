@@ -159,7 +159,7 @@ describe('useMobileNavigation', () => {
     expect(queryOf(router)).toEqual(ORG);
   });
 
-  it('VNC Viewer full screen is its own entry: Back leaves full screen, then the view, then the run (REQ-S3-3)', async () => {
+  it('Computers view full screen is its own entry: Back leaves full screen, then the view, then the run (REQ-S3-3)', async () => {
     const router = await createMobileTestRouter();
     const { result: nav } = withSetup(router, useMobileNavigation);
     await nav.openRun({ orgQuery: ORG });
@@ -173,7 +173,7 @@ describe('useMobileNavigation', () => {
     await goBack(router); expect(nav.screen.value).toBe('run');
   });
 
-  it('← in VNC Viewer full screen entered by a reload goes to the view, then the run', async () => {
+  it('← in Computers view full screen entered by a reload goes to the view, then the run', async () => {
     const router = await createMobileTestRouter({ ...ORG, screen: 'desktop', full: '1' });
     const { result: nav } = withSetup(router, useMobileNavigation);
     expect(nav.desktopFullScreen.value).toBe(true);

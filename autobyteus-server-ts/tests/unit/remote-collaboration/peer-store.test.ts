@@ -22,17 +22,17 @@ describe("PeerStore (peers.json)", () => {
 
   it("NAS-23 reads a migrated row (no key) and a current row; unknown fields are dropped and absent ones written as null", async () => {
     await fs.writeFile(store.filePath(), JSON.stringify({ peers: [
-      { nodeId: "srv_legacy", name: "legacy", address: "http://127.0.0.1:9", addedAt, sandbox: true },
+      { nodeId: "srv_legacy", name: "legacy", address: "http://127.0.0.1:9", addedAt, computer: true },
       { nodeId: "srv_paired", name: "paired", publicKey: "MCowBQYDK2VwAyEA", address: "http://127.0.0.1:9", machine: null, account: null,
         relation: "teammate", addedAt, note: "left by a newer build" },
     ] }));
 
     const peers = await store.read();
-    expect(peers.map((peer) => [peer.publicKey, peer.relation, peer.sandbox])).toEqual([[null, null, true], ["MCowBQYDK2VwAyEA", "teammate", false]]);
+    expect(peers.map((peer) => [peer.publicKey, peer.relation, peer.computer])).toEqual([[null, null, true], ["MCowBQYDK2VwAyEA", "teammate", false]]);
 
     await store.write(peers);
     expect(JSON.parse(await fs.readFile(store.filePath(), "utf8"))).toEqual({ peers: [
-      { nodeId: "srv_legacy", name: "legacy", publicKey: null, address: "http://127.0.0.1:9", machine: null, account: null, provider: null, relation: null, sandbox: true, addedAt },
+      { nodeId: "srv_legacy", name: "legacy", publicKey: null, address: "http://127.0.0.1:9", machine: null, account: null, provider: null, relation: null, computer: true, addedAt },
       { nodeId: "srv_paired", name: "paired", publicKey: "MCowBQYDK2VwAyEA", address: "http://127.0.0.1:9", machine: null, account: null, provider: null, relation: "teammate", addedAt },
     ] });
     if (process.platform !== "win32") expect((await fs.stat(store.filePath())).mode & 0o777).toBe(0o600);
@@ -70,7 +70,7 @@ describe("PeerStore (peers.json)", () => {
       expect(Object.keys(written.peers[0]!)).toEqual(["nodeId", "name", "publicKey", "address", "machine", "account", "provider", "relation", "addedAt"]);
 
       // Pairing that node again under its node ID replaces the left-out row.
-      await store.write([...await store.read(), { ...converted, nodeId: "srv_ts", name: "mac-mini", relation: "own", sandbox: false }]);
+      await store.write([...await store.read(), { ...converted, nodeId: "srv_ts", name: "mac-mini", relation: "own", computer: false }]);
       const repaired = JSON.parse(await fs.readFile(store.filePath(), "utf8")) as { peers: Record<string, unknown>[] };
       expect(repaired.peers.map((row) => [row.nodeId, row.provider])).toEqual([
         ["srv_ts2", "private-network-tailscale"], ["srv_lan", null], ["srv_ts", "private-network-tailscale"]]);

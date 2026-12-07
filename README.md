@@ -156,7 +156,7 @@ Existing nodes keep their saved ports during normal inspect/start paths unless
 those ports become unavailable and the launcher must recreate with fresh ports.
 
 Each node publishes one host port: its Backend port, on every network
-interface (other devices add the node with it). The desktop app's VNC Viewer
+interface (other devices add the node with it). The desktop app's Computers tab
 shows the node's desktop through that same Backend address
 (`/ws/node-desktop`), so it works for a node on this computer, another machine
 or a cloud VM; View only is the default and the node enforces it. The node's

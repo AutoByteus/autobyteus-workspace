@@ -50,7 +50,7 @@ This directory mirrors the module documentation layout used in `autobyteus-serve
 | Personal Settings (tools, skills, avatar and runtime/model of package and built-in definitions, kept outside their files) | [personal_settings.md](./personal_settings.md) |
 | Prompt Engineering | [prompt_engineering.md](./prompt_engineering.md) |
 | Run History | [run_history.md](./run_history.md) |
-| Sandboxes (disposable sandbox nodes an agent creates, uses and removes; relayed through this node) | [sandboxes.md](./sandboxes.md) |
+| Computers (disposable desktops an agent creates, uses and removes, plain or with AutoByteus; their screens in Studio) | [computers.md](./computers.md) |
 | Private network (the caller socket, visibility, Found lists, the network relay, local DNS-SD discovery) | [private_network.md](./private_network.md) |
 | Search | [search.md](./search.md) |
 | Secret Management | [secret_management.md](./secret_management.md) |
@@ -58,7 +58,7 @@ This directory mirrors the module documentation layout used in `autobyteus-serve
 | Skill Update Notices (tell active runs when a used skill changes) | [skill_update_notices.md](./skill_update_notices.md) |
 | Restart Resume (busy runs are told after a restart; woken after an update) | [restart_resume.md](./restart_resume.md) |
 | Skills | [skills.md](./skills.md) |
-| Node Desktop (a Docker node's desktop in the VNC Viewer, through the node's server) | [node_desktop.md](./node_desktop.md) |
+| Node Desktop (a Docker node's desktop in the Computers tab, through the node's server) | [node_desktop.md](./node_desktop.md) |
 | Terminal | [terminal.md](./terminal.md) |
 | Token Usage | [token_usage.md](./token_usage.md) |
 | Update Notifications (background update checks of imported GitHub packages and skill sources, one notification per source) | [update_notifications.md](./update_notifications.md) |

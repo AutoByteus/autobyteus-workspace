@@ -9,7 +9,7 @@ export const PeerNodeFields = gql`
     account
     provider
     relation
-    sandbox
+    computer
     addedAt
     paired
   }

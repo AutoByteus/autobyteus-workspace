@@ -56,6 +56,8 @@ describe("provider relay through a paired relay node (C4)", () => {
   let provider: http.Server;
   let providerOrigin = "";
   const seen: Seen[] = [];
+  /** The peer node IDs the remote routes reported as activity (autobyteus-739 DS-009). */
+  const notedPeers: string[] = [];
   let relayApp: FastifyInstance;
   let relayBaseUrl = "";
   let relayPeerKeys: Record<string, string> = {};
@@ -117,7 +119,8 @@ describe("provider relay through a paired relay node (C4)", () => {
       activity: new ProviderRelayActivityLog(activityDir),
       loginTokensEnabled: () => loginTokensOn,
     });
-    await relayApp.register(async (rest) => registerRemoteCollaborationRoutes(rest, { gateway: {}, pairing: {} } as never, handler), { prefix: "/rest" });
+    await relayApp.register(async (rest) => registerRemoteCollaborationRoutes(rest, { gateway: {}, pairing: {} } as never, handler,
+      (nodeId) => { notedPeers.push(nodeId); }), { prefix: "/rest" });
     await relayApp.listen({ host: "127.0.0.1", port: 0 });
     relayBaseUrl = `http://127.0.0.1:${(relayApp.server.address() as AddressInfo).port}`;
   });
@@ -147,7 +150,7 @@ describe("provider relay through a paired relay node (C4)", () => {
       peerRelayClient: () => new PeerRelayClient({
                 peers: {
           findByNodeId: async (nodeId) => (nodeId === RELAY && pairedHere
-            ? { nodeId: RELAY, name: "host", address: relayAddress, addedAt: "2026-11-26T00:00:00.000Z", paired: true, machine: null, account: null, provider: null, relation: "own" as const, sandbox: false }
+            ? { nodeId: RELAY, name: "host", address: relayAddress, addedAt: "2026-11-26T00:00:00.000Z", paired: true, machine: null, account: null, provider: null, relation: "own" as const, computer: false }
             : null),
         },
         signer: { headers: (input) => testSigner(ownKey).headers(input) },
@@ -160,6 +163,7 @@ describe("provider relay through a paired relay node (C4)", () => {
 
   beforeEach(() => {
     seen.length = 0;
+    notedPeers.length = 0;
     relayPeerKeys = { [RELAYED]: RELAYED_KEY.publicKeyText };
     loginTokensOn = false;
     claudeLoginStored = true;
@@ -210,6 +214,8 @@ describe("provider relay through a paired relay node (C4)", () => {
     expect(activity()).toEqual([expect.objectContaining({
       peerNodeId: RELAYED, relayId: "anthropic", relayCredentialKind: "apiKey", method: "POST", path: "/v1/messages", status: 200,
     })]);
+    // autobyteus-739 DS-009: the relayed call is reported as the calling node's activity (a computer's node in use).
+    expect(notedPeers).toEqual([RELAYED]);
     expectNoSecretAnywhere(access.pass);
   });
 

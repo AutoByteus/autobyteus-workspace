@@ -130,7 +130,7 @@ const mountShell = (pinia: any, width: number, height: number, realMonitor = fal
           }) }, 'Open selected file');
         } },
         FileViewer: { props: ['file', 'readOnly'], template: '<article data-test="rendered-file" :data-read-only="readOnly">{{ file.content }}</article>' },
-        ProgressPanel: true, TerminalPanel: true, BrowserPanel: true, VncViewer: true, ArtifactsTab: true, CollaborationOverviewPanel: true,
+        ProgressPanel: true, TerminalPanel: true, BrowserPanel: true, ComputersPanel: true, ArtifactsTab: true, CollaborationOverviewPanel: true,
       },
     },
   });

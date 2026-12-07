@@ -42,7 +42,7 @@ export const isNeedsConnectingClose = (close: Readonly<{ code: number; reason: s
   isCredentialRefusalClose(close) || (close.code === 4401 && close.reason === NODE_CREDENTIAL_REQUIRED)
 
 /** The approved text a window shows instead of the raw refusal. */
-export const needsConnectingText = (): string => localizationRuntime.translate('workspace.components.workspace.tools.NodeDesktopTile.needs_connecting')
+export const needsConnectingText = (): string => localizationRuntime.translate('workspace.components.workspace.tools.DesktopTile.needs_connecting')
 
 /** The refusal with the approved text as its message; the status and the node's answer are kept. */
 export const credentialRefusalError = (error: unknown): Error => {

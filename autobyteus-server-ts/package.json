@@ -8,7 +8,8 @@
   "files": [
     "dist",
     "prisma",
-    "application-packages"
+    "application-packages",
+    "docker/system-level.json"
   ],
   "scripts": {
     "prepare:shared": "pnpm -C .. --filter autobyteus-ts --filter @autobyteus/application-sdk-contracts --filter @autobyteus/application-backend-sdk build",

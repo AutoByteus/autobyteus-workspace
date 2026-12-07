@@ -171,11 +171,11 @@ RightSideTabs owns tab visibility. For Terminal it hosts `TerminalPanel.vue` aft
 | `teamMembers` | Team (Org for an Org run, Messages for a standalone run) | A run with a collaboration view (every run but an application-owned one) | TeamOverviewPanel  |
 | `progress`    | Activity   | Always     | ProgressPanel (Background Tasks + Activity feed) |
 | `terminal`    | Terminal   | Always     | TerminalPanel (hosts Terminal children) |
-| `vnc`         | VNC Viewer | Always     | VncViewer          |
+| `computers`   | Computers  | Always     | ComputersPanel (a tile per computer of the viewed run, then the node desktop tile) |
 
 ### Mobile Phone Access
 
-The phone has no Tools or Terminal page. A run's ⋮ menu can open the node desktop in the VNC Viewer (`remote_access.md`, "Node desktop on the phone"). The interactive terminal remains a desktop/workspace tool, not a standard `/mobile` Phone Access surface. Historical terminal-command tool output may still appear as read-only agent activity in the mobile Activity digest.
+The phone has no Tools or Terminal page. A run's ⋮ menu can open the node desktop in its Computers view (`remote_access.md`, "Node desktop on the phone"). The interactive terminal remains a desktop/workspace tool, not a standard `/mobile` Phone Access surface. Historical terminal-command tool output may still appear as read-only agent activity in the mobile Activity digest.
 
 ## WebSocket Protocol (Summary)
 

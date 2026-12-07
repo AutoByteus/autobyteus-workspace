@@ -1,0 +1,55 @@
+import { appConfigProvider } from "../config/app-config-provider.js";
+import { getNodeIdentityService } from "../remote-access/services/node-identity-service.js";
+import type { RemoteCollaborationServices } from "../remote-collaboration/remote-collaboration-services.js";
+import { ComputerDocker } from "../computers/computer-docker.js";
+import { computerNodeImage, plainComputerImage } from "../computers/computer-images.js";
+import { ComputerManager } from "../computers/computer-manager.js";
+import { ComputerPairing } from "../computers/computer-pairing.js";
+import { checkComputerPlatform } from "../computers/computer-platform.js";
+import { bindProcessComputerManager } from "../computers/computer-process-binding.js";
+import { ComputerReadiness } from "../computers/computer-readiness.js";
+import { ComputerRecordsStore } from "../computers/computer-records-store.js";
+
+/** The test vault setting a computer's folders may never contain (TESTING.md). */
+const TEST_VAULT_SETTING = "AUTOBYTEUS_TEST_VAULT";
+
+/**
+ * autobyteus-739: the studio's computers, composed after remote collaboration (a computer with AutoByteus pairs as a
+ * peer) and bound for the computer tools before the server serves. The start sweep runs in the background, then the
+ * idle sweep starts; the release unbinds the tools and stops the idle sweep.
+ */
+export const composeComputers = (input: Readonly<{
+  appDataDir: string;
+  remote: Pick<RemoteCollaborationServices, "peers" | "pairing" | "discovery">;
+  /** This node's relay offer for a new computer's node (the credential proxy's, DEC-109). */
+  relayOffer: () => Promise<Readonly<Record<string, string>>>;
+}>): Readonly<{ manager: ComputerManager; release: () => void }> => {
+  const docker = new ComputerDocker();
+  const read = (key: string) => appConfigProvider.config.get(key);
+  const plainImage = plainComputerImage();
+  const manager = new ComputerManager({
+    docker,
+    readiness: new ComputerReadiness({ docker }),
+    records: new ComputerRecordsStore(input.appDataDir),
+    pairing: new ComputerPairing({
+      docker, pairing: input.remote.pairing, discovery: input.remote.discovery,
+      hostNodeId: () => getNodeIdentityService().getNodeId(),
+    }),
+    peers: input.remote.peers,
+    checkPlatform: () => checkComputerPlatform(docker),
+    hostNodeId: () => getNodeIdentityService().getNodeId(),
+    relayOffer: input.relayOffer,
+    images: { plain: () => plainImage, node: () => computerNodeImage(read) },
+    appDataDir: input.appDataDir,
+    testVault: read(TEST_VAULT_SETTING)?.trim() || null,
+  });
+  bindProcessComputerManager(manager);
+  void manager.sweepAtStart().then(() => manager.startIdleSweep());
+  return Object.freeze({
+    manager,
+    release: () => {
+      manager.close();
+      bindProcessComputerManager(null);
+    },
+  });
+};

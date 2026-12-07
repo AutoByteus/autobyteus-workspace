@@ -34,7 +34,7 @@ const toPeerNode = (stored: StoredPeer): PeerNode => Object.freeze({
   account: stored.account,
   provider: stored.provider,
   relation: stored.relation,
-  sandbox: stored.sandbox,
+  computer: stored.computer,
   addedAt: stored.addedAt,
   paired: stored.publicKey !== null,
 });
@@ -62,7 +62,7 @@ export type PairedPeerInput = Readonly<{
   /** The provider extension whose network `machine` belongs to; `null` with `machine` when paired by plain address. */
   provider: string | null;
   relation: PeerRelation;
-  sandbox?: boolean;
+  computer?: boolean;
 }>;
 
 /**
@@ -127,7 +127,7 @@ export class PeerDirectory implements ClientRevocationSource {
         account: input.account,
         provider: input.provider,
         relation: input.relation,
-        sandbox: input.sandbox ?? existing?.sandbox ?? false,
+        computer: input.computer ?? existing?.computer ?? false,
         addedAt: (this.dependencies.now?.() ?? new Date()).toISOString(),
       });
       await this.write(existing ? peers.map((peer) => (peer.nodeId === saved.nodeId ? saved : peer)) : [...peers, saved]);

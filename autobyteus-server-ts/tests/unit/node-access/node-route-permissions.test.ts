@@ -92,6 +92,13 @@ describe("route permissions", () => {
     expect(permitted(http("GET", "/rest/node-files/content"))).toEqual(["owner", "phone"]);
   });
 
+  it("NAS-64, NAS-65 (autobyteus-739): a run's computers and their screens are the owner's only; a phone is refused (no phone screen shows computers yet)", () => {
+    expect(permitted(http("GET", "/rest/computers"))).toEqual(["owner"]);
+    expect(permitted(upgrade("/ws/computer-desktop"))).toEqual(["owner"]);
+    expect(PHONE_WEBSOCKET_ROUTES.has("/ws/computer-desktop")).toBe(false);
+    expect(permitted(upgrade("/ws/node-desktop"))).toEqual(["owner", "phone"]);
+  });
+
   it("NAS-25 the MCP gateway is a tool endpoint: its own token decides after admission", () => {
     expect(http("POST", "/mcp/gateway").kind).toBe("tool_endpoint");
   });

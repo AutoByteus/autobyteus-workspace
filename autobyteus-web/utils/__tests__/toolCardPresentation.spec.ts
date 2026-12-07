@@ -115,4 +115,26 @@ describe('toolCardPresentation', () => {
     const page = buildEventMonitorPageToolCardPresentation({ invocationId: 'i-1', toolName, statusKey: 'success', summaryArgs, approvalTarget: null });
     expect(page.summary).toEqual(live.summary);
   });
+
+  it('offers Open computer on a successful create_computer only, from a native, MCP or JSON-text result (autobyteus-739)', () => {
+    const created = { computerId: 'cmp_0a1b2c3d4e', workspaceFolder: '/w', sharedFolders: [], node: null };
+    const open = { kind: 'open-computer', computerId: 'cmp_0a1b2c3d4e' };
+    for (const result of [
+      created,
+      JSON.stringify(created),
+      { content: [{ type: 'text', text: JSON.stringify(created) }], structuredContent: created },
+      { content: [{ type: 'text', text: JSON.stringify(created) }] },
+    ]) {
+      const presentation = buildToolCardPresentation(toolSegment({ toolName: 'create_computer', status: 'success', result }));
+      expect(presentation.action).toEqual(open);
+      expect(getToolCardPresentationWitnessValues(presentation)).toEqual(expect.arrayContaining(['open-computer', 'cmp_0a1b2c3d4e']));
+    }
+    const refusal = { error: { code: 'COMPUTER_LIMIT_REACHED', message: 'limit' } };
+    expect(buildToolCardPresentation(toolSegment({ toolName: 'create_computer', status: 'error', result: refusal })).action).toBeNull();
+    expect(buildToolCardPresentation(toolSegment({ toolName: 'create_computer', status: 'executing' })).action).toBeNull();
+    expect(buildToolCardPresentation(toolSegment({ toolName: 'run_in_computer', status: 'success', result: created })).action).toBeNull();
+    expect(buildEventMonitorPageToolCardPresentation({
+      invocationId: 'i-1', toolName: 'create_computer', statusKey: 'success', summaryArgs: {}, approvalTarget: null,
+    }).action).toBeNull();
+  });
 });

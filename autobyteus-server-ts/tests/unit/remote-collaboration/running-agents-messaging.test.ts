@@ -189,8 +189,8 @@ const buildNode = async (input: Readonly<{ nodeId: string; peers: PeerNode[]; ne
 
 const twoNodes = async () => {
   const network = new Map<string, PeerGateway>();
-  const a = await buildNode({ nodeId: A_ID, network, peers: [{ nodeId: B_ID, name: "docker", address: "http://b:29700", addedAt: T0, paired: true, machine: null, account: null, provider: null, relation: "own" as const, sandbox: false }] });
-  const b = await buildNode({ nodeId: B_ID, network, peers: [{ nodeId: A_ID, name: "desktop", address: "http://a:29695", addedAt: T0, paired: true, machine: null, account: null, provider: null, relation: "own" as const, sandbox: false }] });
+  const a = await buildNode({ nodeId: A_ID, network, peers: [{ nodeId: B_ID, name: "docker", address: "http://b:29700", addedAt: T0, paired: true, machine: null, account: null, provider: null, relation: "own" as const, computer: false }] });
+  const b = await buildNode({ nodeId: B_ID, network, peers: [{ nodeId: A_ID, name: "desktop", address: "http://a:29695", addedAt: T0, paired: true, machine: null, account: null, provider: null, relation: "own" as const, computer: false }] });
   return { a, b };
 };
 

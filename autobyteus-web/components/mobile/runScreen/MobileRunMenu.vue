@@ -1,5 +1,5 @@
 <template>
-  <!-- The ⋮ menu (UIS-003, VIS-006, 026): the open agent's views; Messages only for a member of a Team or Org; VNC Viewer
+  <!-- The ⋮ menu (UIS-003, VIS-006, 026): the open agent's views; Messages only for a member of a Team or Org; Computers
        only when the paired node has a node desktop and the run is on that node (autobyteus-407); Settings last, for every
        run (autobyteus-458, autobyteus-522, autobyteus-534). The phone's Text size is on the run list (autobyteus-525). -->
   <div class="relative flex-shrink-0">
@@ -49,10 +49,10 @@ const VIEWS: readonly { id: MobileView; label: string; icon: string }[] = [
   { id: 'files', label: 'Files', icon: 'heroicons:folder-20-solid' },
   { id: 'messages', label: 'Messages', icon: 'heroicons:chat-bubble-left-20-solid' },
   { id: 'activity', label: 'Activity', icon: 'heroicons:bolt-20-solid' },
-  { id: 'desktop', label: 'VNC Viewer', icon: 'heroicons:computer-desktop-20-solid' },
+  { id: 'desktop', label: 'Computers', icon: 'heroicons:computer-desktop-20-solid' },
 ];
 const { t } = useLocalization();
-/** Artifacts, Files, Messages, Activity, VNC Viewer, Settings: Messages and VNC Viewer when they apply; Settings last, for
+/** Artifacts, Files, Messages, Activity, Computers, Settings: Messages and Computers when they apply; Settings last, for
  *  every run (autobyteus-522, autobyteus-534). */
 const views = computed(() => [
   ...VIEWS.filter((view) => !((view.id === 'messages' && !props.showMessages) || (view.id === 'desktop' && !props.showDesktop))),

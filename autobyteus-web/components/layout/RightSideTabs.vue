@@ -65,8 +65,8 @@
           :workspace-metadata="activeWorkspaceMetadata"
         />
       </div>
-      <div v-if="effectiveActiveTab === 'vnc' && !remotePanel" class="h-full min-h-0">
-        <VncViewer />
+      <div v-if="effectiveActiveTab === 'computers' && !remotePanel" class="h-full min-h-0">
+        <ComputersPanel />
       </div>
       <div v-if="effectiveActiveTab === 'artifacts' && !remotePanel" class="h-full min-h-0">
         <ArtifactsTab />
@@ -94,7 +94,7 @@ import { useRightSideTabs } from '~/composables/useRightSideTabs';
 import TabList from '~/components/tabs/TabList.vue';
 import CollaborationOverviewPanel from '~/components/workspace/collaboration/CollaborationOverviewPanel.vue';
 import TerminalPanel from '~/components/workspace/tools/TerminalPanel.vue';
-import VncViewer from '~/components/workspace/tools/VncViewer.vue';
+import ComputersPanel from '~/components/workspace/tools/ComputersPanel.vue';
 import FileExplorerLayout from '~/components/fileExplorer/FileExplorerLayout.vue';
 import ArtifactsTab from '~/components/workspace/agent/ArtifactsTab.vue';
 import ProgressPanel from '~/components/progress/ProgressPanel.vue';
@@ -135,9 +135,9 @@ const activeMessagesView = computed(() => {
 });
 // autobyteus-278: for a run another node runs, Files, Terminal, Artifacts and the screen are on that node.
 const remoteNode = useRemoteRun(() => activeContextStore.activeWorkspaceTarget?.context?.state?.runId);
-const remotePanel = computed<'files' | 'terminal' | 'artifacts' | 'vnc' | null>(() => {
+const remotePanel = computed<'files' | 'terminal' | 'artifacts' | 'computers' | null>(() => {
   const tab = effectiveActiveTab.value;
-  return remoteNode.value && (tab === 'files' || tab === 'terminal' || tab === 'artifacts' || tab === 'vnc') ? tab : null;
+  return remoteNode.value && (tab === 'files' || tab === 'terminal' || tab === 'artifacts' || tab === 'computers') ? tab : null;
 });
 const filesTabEnabled = computed(() => props.mode !== 'mobile-tools');
 const fileExplorerLayout = computed(() => props.mode === 'desktop' ? 'split' : 'stacked');

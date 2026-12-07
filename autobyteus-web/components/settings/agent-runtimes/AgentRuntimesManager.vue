@@ -96,7 +96,7 @@ const { runtimes, loadStatus, signInBrowserAvailable } = state
 const secondaryButton = 'inline-flex min-h-9 items-center whitespace-nowrap rounded-md border border-gray-300 bg-white px-3 py-1.5 text-sm font-medium text-gray-700 transition-colors hover:bg-gray-50 disabled:cursor-not-allowed disabled:opacity-60 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-1'
 
 // The own node does everything. A remote node signs in when its server can open a browser on its own desktop (the user
-// finishes there, in the VNC Viewer); otherwise it is status only.
+// finishes there, in the Computers tab); otherwise it is status only.
 const nodeAccess = computed<AgentRuntimeNodeAccess>(() => {
   if (isOwnNodeWindow(windowNodeContextStore)) return 'own'
   return signInBrowserAvailable.value ? 'remoteDesktop' : 'remoteStatusOnly'

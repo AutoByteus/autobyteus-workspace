@@ -35,18 +35,18 @@ later slices.
 | What | Where | Owner |
 | --- | --- | --- |
 | This node's key (Ed25519, PKCS#8, created on first use) | `<data>/remote-collaboration/node-key.pem` (0600) | `NodeKey` (`pairing/node-key.ts`) |
-| Peers `{nodeId, name, publicKey, address, machine, account, provider, relation, sandbox?, addedAt}` | `<data>/remote-collaboration/peers.json` (0600) | `PeerDirectory` (written only for `PeerPairing`) |
+| Peers `{nodeId, name, publicKey, address, machine, account, provider, relation, computer?, addedAt}` | `<data>/remote-collaboration/peers.json` (0600) | `PeerDirectory` (written only for `PeerPairing`) |
 
 - A peer record (contract §1 of autobyteus-661): `publicKey`, the peer's node key (base64 SPKI); `address`, where this
   node reaches it; `machine` and `account`, the private network's stable machine ID and the account that added it,
   and `provider`, the network provider extension that machine is on (e.g. `private-network-tailscale`; autobyteus-737:
-  written with `machine` at pairing from the provider that is on; all three `null` when paired by plain address); `relation`, `own` or `teammate` (never control); `sandbox: true` on a host's
-  record of a sandbox it created (autobyteus-581; it changes no route or permission, it labels the peer and lets the
-  host's start sweep remove it, [Sandboxes](./sandboxes.md)). A record without `publicKey` (a pair made before node
+  written with `machine` at pairing from the provider that is on; all three `null` when paired by plain address); `relation`, `own` or `teammate` (never control); `computer: true` on a node's
+  record of a computer with AutoByteus it created (autobyteus-739; it changes no route or permission, it labels the
+  peer and lets the node's start sweep remove it, [Computers](./computers.md)). A record without `publicKey` (a pair made before node
   keys, written by the migration `20261201_peers_to_node_keys`) is `paired: false`: "Pair again", and the verifier
   refuses it. `name` is this owner's label, the `node` agents pass.
 - The reader is tolerant (known fields, unknown dropped on the next write); the writer writes every field (`null` where
-  unknown; `sandbox` only when set). A row with a `machine` and no `provider` (one the migration
+  unknown; `computer` only when set). A row with a `machine` and no `provider` (one the migration
   `20261206_peer_private_network_provider` has not converted yet) is left out with the warning `PEERS_WITHOUT_PROVIDER`
   and kept exactly as it is on every write; a pair made again under its node ID replaces it. A file that cannot be read (for example a released file the migration could not
   convert) is reported and never rewritten; every peer request is then refused and the rest of the node works.
@@ -75,8 +75,8 @@ later slices.
   `forMachine` = the caller's machine when set), asks each address's identity route at once (5 s each) and keeps the
   first, in order, that answers with A's node ID as the record's `address` (none: 409 `PAIR_ADDRESS_UNREACHABLE`, the
   grant stays unused; the resolution both nodes did before, moved to the receiver), then stores A (`relation` from the
-  grant, named `nameForAsker` when set) and answers its own identity; A stores B (`own`). A host pairs its sandbox
-  this way ([Sandboxes](./sandboxes.md)).
+  grant, named `nameForAsker` when set) and answers its own identity; A stores B (`own`). A node pairs its computer
+  with AutoByteus this way ([Computers](./computers.md)).
 - **A node this app does not control.** `pairWithNode(address)` without a grant: A keeps an outstanding request and
   sends `pair` with a random `requestId` and its addresses; B resolves the address the same way and keeps it pending (`pendingPairRequests`; at most 20, one per asking node,
   a restart drops them). B's owner Accepts (`acceptPairRequest`): B stores A as `teammate` and sends `POST
@@ -87,7 +87,7 @@ later slices.
   outstanding request, so a later acceptance is refused (`outstandingPairRequests`).
 - **Key rule (CR-001).** A pair never replaces a key this node holds: a pair request for a `nodeId` held with
   another key is refused `PEER_KEY_CONFLICT` (409, "Unpair it first"), with or without a grant, before any pending
-  request is made; `PeerDirectory.savePairedPeer` refuses it too, so A's save, Accept and sandboxes cannot replace a
+  request is made; `PeerDirectory.savePairedPeer` refuses it too, so A's save, Accept and computers with AutoByteus cannot replace a
   key either. The same key pairs again (Leave, new machine); a row without a key takes the key (Pair again).
 - **Unpair** (`unpairPeerNode`): a signed `POST /rest/remote/unpaired` to the peer when it can be reached, then the
   record here is removed and its open sockets close (NA-11). A node that receives `unpaired` removes its record of the

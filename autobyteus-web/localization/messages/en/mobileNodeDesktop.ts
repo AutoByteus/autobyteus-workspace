@@ -1,8 +1,9 @@
 import type { TranslationCatalog } from '../../runtime/types';
 
-// The phone's VNC Viewer view (autobyteus-407); its stream states share the desktop tile's keys.
+// The phone's view of the node desktop (autobyteus-407), titled as the Computers tab (autobyteus-739); its stream
+// states share the desktop tile's keys.
 const messages = {
-  "mobile.nodeDesktop.title": "VNC Viewer",
+  "mobile.nodeDesktop.title": "Computers",
   "mobile.nodeDesktop.view_only": "View only",
   "mobile.nodeDesktop.control": "Control",
   "mobile.nodeDesktop.keyboard": "Keyboard",

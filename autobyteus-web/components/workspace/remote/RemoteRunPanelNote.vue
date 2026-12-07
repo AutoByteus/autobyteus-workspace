@@ -11,6 +11,6 @@
 import { Icon } from '@iconify/vue'
 import { useLocalization } from '~/composables/useLocalization'
 
-defineProps<{ nodeName: string; panel: 'files' | 'terminal' | 'artifacts' | 'vnc' }>()
+defineProps<{ nodeName: string; panel: 'files' | 'terminal' | 'artifacts' | 'computers' }>()
 const { t } = useLocalization()
 </script>
