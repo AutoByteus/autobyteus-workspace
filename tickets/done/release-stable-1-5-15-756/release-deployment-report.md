@@ -107,3 +107,21 @@ A desktop that receives updates is offered 1.5.15 by itself; its nodes must then
 ## Rollback Criteria
 
 No rollback once a user has started 1.5.15 (data is converted). A problem is fixed forward in a newer version.
+
+## Post-Finalization Cleanup
+
+- Test setup (desktop instance, Docker node, its volumes, model stand-in, pulled 1.5.14 image tag): removed;
+  containers and volumes match the list taken before the test.
+- Scratch folder `/private/tmp/dlv756`: removed.
+- Worktree `autobyteus-worktrees/release-stable-1-5-15-756` and the local branches
+  `finalize/release-stable-1-5-15-756` and `codex/autobyteus-756-release-stable-1-5-15`: removed right after this
+  commit (confirmed in the terminal message). No remote branch of this Task exists.
+
+## Final Status
+
+- Verification complete: Yes.
+- Repository finalization complete: Yes. The user's checkout
+  (`/Users/normy/autobyteus_org/autobyteus-workspace-superrepo`) was fast-forwarded to `10f5e97096`; its 48
+  uncommitted lines were the same before and after.
+- Release complete: Yes.
+- Unresolved blocker: None. Left to watch: FU-006 (two stuck run entries).
