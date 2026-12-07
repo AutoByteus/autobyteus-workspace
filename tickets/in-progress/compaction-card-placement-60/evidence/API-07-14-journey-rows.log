@@ -1,0 +1,92 @@
+# Cases: API-07, API-08, API-09, API-10, API-11, API-12, API-14 (real-node desktop journeys)
+# Command: env -i PATH=<pnpm shim>:$PATH HOME=<temp> TMPDIR=/tmp node probes/api-compaction-card-probe.mjs --output-dir=<fresh> (API-12: a second run with --cases=API-12 after fixing the probe's Org row selector; its first run stopped at that selector, Team checks passed)
+# Commit: c3be20704b (reviewed code f089860e40) + this round's test files; web sources unchanged (0 modified)
+# Environment: linux-arm64, Node v22.23.5, built server dist, nuxi dev, headless Chromium, scripted Claude CLI; 2026-12-06T23:49:03.048Z and 2026-12-06T23:53:16.784Z
+# Look for: every line starts with 'ok'; 'burst N: as expected=True'
+# Rows: A/B/C = the turn's three texts, tool-a/b/c = its tool calls, D = closing text; CARD(...) = the compaction card as drawn.
+
+## API-07 [Pass] Live with two compactions in one turn, reloaded and reopened stopped; compactions that succeed, then compactions that fail  (30371 ms)
+- ok   completed: live before the first compaction: USER, AGENT[A | tool-a]
+- ok   completed: live while compacting: USER, AGENT[A | tool-a], CARD(compacting)
+- ok   completed: live after the first compaction: USER, AGENT[A | tool-a], CARD(completed), AGENT[B | tool-b]
+- ok   completed: live after the second compaction: USER, AGENT[A | tool-a], CARD(completed), AGENT[B | tool-b], CARD(completed), AGENT[C | tool-c]
+- ok   completed: live, turn finished: USER, AGENT[A | tool-a], CARD(completed), AGENT[B | tool-b], CARD(completed), AGENT[C | tool-c | D]
+- ok   completed: page reloaded, run idle: CARD(completed), AGENT[C | tool-c | D]
+- ok   completed: stopped run reopened: CARD(completed), AGENT[C | tool-c | D]
+- ok   failed: live before the first compaction: USER, AGENT[A | tool-a]
+- ok   failed: live while compacting: USER, AGENT[A | tool-a], CARD(compacting)
+- ok   failed: live after the first compaction: USER, AGENT[A | tool-a], CARD(failed), AGENT[B | tool-b]
+- ok   failed: live after the second compaction: USER, AGENT[A | tool-a], CARD(failed), AGENT[B | tool-b], CARD(failed), AGENT[C | tool-c]
+- ok   failed: live, turn finished: USER, AGENT[A | tool-a], CARD(failed), AGENT[B | tool-b], CARD(failed), AGENT[C | tool-c | D]
+- ok   failed: page reloaded, run idle: USER, AGENT[A | tool-a], CARD(failed), AGENT[B | tool-b], CARD(failed), AGENT[C | tool-c | D]
+- ok   failed: stopped run reopened: USER, AGENT[A | tool-a], CARD(failed), AGENT[B | tool-b], CARD(failed), AGENT[C | tool-c | D]
+  completedLiveFrameTimes: SEGMENT_START:text 23:49:37.443 ; SEGMENT_START:tool_call 23:49:37.477 ; COMPACTION_STATUS:compacting 23:49:38.908 ; COMPACTION_STATUS:compacted 23:49:40.078 ; SEGMENT_START:text 23:49:40.119 ; SEGMENT_START:tool_call 23:49:40.160 ; COMPACTION_STATUS:compacting 23:49:41.292 ; COMPACTION_STATUS:compacted 23:49:41.423 ; SEGMENT_START:text 23:49:41.464 ; SEGMENT_START:tool_call 23:49:41.505 ; SEGMENT_START:text 23:49:42.600
+  completedStored (frames the node serves after the turn): TURN_STARTED, COMPACTION_STATUS:compacted, SEGMENT_START, SEGMENT_CONTENT, SEGMENT_END, TOOL_EXECUTION_STARTED, TOOL_EXECUTION_SUCCEEDED, SEGMENT_START, SEGMENT_CONTENT, SEGMENT_END, TURN_COMPLETED
+  failedLiveFrameTimes: SEGMENT_START:text 23:49:52.319 ; SEGMENT_START:tool_call 23:49:52.360 ; COMPACTION_STATUS:compacting 23:49:53.882 ; COMPACTION_STATUS:failed 23:49:55.068 ; SEGMENT_START:text 23:49:55.109 ; SEGMENT_START:tool_call 23:49:55.153 ; COMPACTION_STATUS:compacting 23:49:56.285 ; COMPACTION_STATUS:failed 23:49:56.379 ; SEGMENT_START:text 23:49:56.422 ; SEGMENT_START:tool_call 23:49:56.463 ; SEGMENT_START:text 23:49:57.581
+  failedStored (frames the node serves after the turn): SYSTEM_INSTRUCTIONS_SUPPLIED, TURN_STARTED, USER_MESSAGE, SEGMENT_START, SEGMENT_CONTENT, SEGMENT_END, TOOL_EXECUTION_STARTED, TOOL_EXECUTION_SUCCEEDED, COMPACTION_STATUS:started, COMPACTION_STATUS:failed, SEGMENT_START, SEGMENT_CONTENT, SEGMENT_END, TOOL_EXECUTION_STARTED, TOOL_EXECUTION_SUCCEEDED, COMPACTION_STATUS:started, COMPACTION_STATUS:failed, SEGMENT_START, SEGMENT_CONTENT, SEGMENT_END, TOOL_EXECUTION_STARTED, TOOL_EXECUTION_SUCCEEDED, SEGMENT_START, SEGMENT_CONTENT, SEGMENT_END, TURN_COMPLETED
+
+## API-11 [Pass] A running run opened before its compaction (then compacting live), and reloaded after a compaction while it still runs  (13003 ms)
+- ok   opened mid-turn, before the compaction: USER, AGENT[A | tool-a]
+- ok   opened mid-turn: compacting live: USER, AGENT[A | tool-a], CARD(compacting)
+- ok   opened mid-turn: live output after the live compaction: USER, AGENT[A | tool-a], CARD(completed), AGENT[B | tool-b]
+- ok   reloaded while the turn runs: USER, AGENT[A | tool-a], CARD(completed), AGENT[B | tool-b]
+- ok   reloaded: compacting live: USER, AGENT[A | tool-a], CARD(completed), AGENT[B | tool-b], CARD(compacting)
+- ok   reloaded while compacting: USER, AGENT[A | tool-a], CARD(completed), AGENT[B | tool-b], CARD(compacting)
+- ok   turn finished after the reloads: USER, AGENT[A | tool-a], CARD(completed), AGENT[B | tool-b], CARD(completed), AGENT[C | tool-c | D]
+
+## API-08 [Pass] The connection is lost after the first compaction, the turn compacts and writes meanwhile, the page reconnects  (17026 ms)
+- ok   before the connection is lost: USER, AGENT[A | tool-a], CARD(completed), AGENT[B | tool-b]
+- ok   while the connection is lost: USER, AGENT[A | tool-a], CARD(completed), AGENT[B | tool-b]  [refusedConnections=5]
+- ok   reconnected  [snapshotsReceived=2]
+- ok   reconnected while the turn runs: USER, AGENT[A | tool-a], CARD(completed), AGENT[B | tool-b], CARD(completed), AGENT[C | tool-c]
+- ok   live output after the reconnect: USER, AGENT[A | tool-a], CARD(completed), AGENT[B | tool-b], CARD(completed), AGENT[C | tool-c | D]
+- ok   while the connection is lost: USER, AGENT[A | tool-a], CARD(completed), AGENT[B | tool-b]  [refusedConnections=11]
+- ok   reconnected  [snapshotsReceived=3]
+- ok   reconnected with nothing new: USER, AGENT[A | tool-a], CARD(completed), AGENT[B | tool-b]
+- ok   the second compaction after that reconnect: USER, AGENT[A | tool-a], CARD(completed), AGENT[B | tool-b], CARD(completed), AGENT[C | tool-c | D]
+
+## API-09 [Pass] The connection is lost while a compaction is running: back while it still compacts, and back after it ended  (14645 ms)
+- ok   compacting: USER, AGENT[A | tool-a], CARD(compacting)
+- ok   while the connection is lost: USER, AGENT[A | tool-a], CARD(compacting)  [refusedConnections=18]
+- ok   reconnected  [snapshotsReceived=3]
+- ok   reconnected while still compacting: USER, AGENT[A | tool-a], CARD(compacting)
+- ok   the compaction ends live after that reconnect: USER, AGENT[A | tool-a], CARD(completed), AGENT[B | tool-b]
+- ok   compacting again: USER, AGENT[A | tool-a], CARD(completed), AGENT[B | tool-b], CARD(compacting)
+- ok   while the connection is lost: USER, AGENT[A | tool-a], CARD(completed), AGENT[B | tool-b], CARD(compacting)  [refusedConnections=27]
+- ok   reconnected  [snapshotsReceived=2]
+- ok   back after the compaction ended while away: USER, AGENT[A | tool-a], CARD(completed), AGENT[B | tool-b], CARD(completed), AGENT[C | tool-c]
+- ok   turn finished: USER, AGENT[A | tool-a], CARD(completed), AGENT[B | tool-b], CARD(completed), AGENT[C | tool-c | D]
+
+## API-10 [Pass] The page is hidden for more than 30 s while the run compacts and writes, then shown again  (38478 ms)
+- ok   before the page is hidden: USER, AGENT[A | tool-a], CARD(completed), AGENT[B | tool-b]
+- ok   shown again  [newSnapshots=5]
+- ok   shown again after 32 s: USER, AGENT[A | tool-a], CARD(completed), AGENT[B | tool-b], CARD(completed), AGENT[C | tool-c]
+- ok   live output after the resynchronization: USER, AGENT[A | tool-a], CARD(completed), AGENT[B | tool-b], CARD(completed), AGENT[C | tool-c | D]
+
+## API-14 [Pass] ASM-001 on the node: every compaction frame and the output after it written in one write; the times they get  (19814 ms)
+  burst 1: as expected=True next-block minus card ms=[6, 5]  rows=USER, AGENT[A | tool-a], CARD(completed), AGENT[B | tool-b], CARD(completed), AGENT[C | tool-c | D]
+  burst 2: as expected=True next-block minus card ms=[6, 7]  rows=USER, AGENT[A | tool-a], CARD(completed), AGENT[B | tool-b], CARD(completed), AGENT[C | tool-c | D]
+  burst 3: as expected=True next-block minus card ms=[6, 6]  rows=USER, AGENT[A | tool-a], CARD(completed), AGENT[B | tool-b], CARD(completed), AGENT[C | tool-c | D]
+  burst 4: as expected=True next-block minus card ms=[7, 7]  rows=USER, AGENT[A | tool-a], CARD(completed), AGENT[B | tool-b], CARD(completed), AGENT[C | tool-c | D]
+  burst 5: as expected=True next-block minus card ms=[7, 7]  rows=USER, AGENT[A | tool-a], CARD(completed), AGENT[B | tool-b], CARD(completed), AGENT[C | tool-c | D]
+
+## API-12 [Pass] A Claude member of a Team and of an Org: live, connection lost, reloaded while running and after the turn  (30653 ms)
+- ok   Team member: live after the first compaction: USER, AGENT[A | tool-a], CARD(completed), AGENT[B | tool-b]
+- ok   while the connection is lost: USER, AGENT[A | tool-a], CARD(completed), AGENT[B | tool-b]  [refusedConnections=5]
+- ok   reconnected  [snapshotsReceived=1]
+- ok   Team member: reconnected while the turn runs: USER, AGENT[A | tool-a], CARD(completed), AGENT[B | tool-b], CARD(completed), AGENT[C | tool-c]
+- ok   Team member: reloaded while the turn runs: USER, AGENT[A | tool-a], CARD(completed), AGENT[B | tool-b], CARD(completed), AGENT[C | tool-c]
+- ok   Team member: live to the end after the reload: USER, AGENT[A | tool-a], CARD(completed), AGENT[B | tool-b], CARD(completed), AGENT[C | tool-c | D]
+- ok   Team member: reloaded after the turn: CARD(completed), AGENT[C | tool-c | D]
+- ok   Org member: live after the first compaction: USER, AGENT[A | tool-a], CARD(completed), AGENT[B | tool-b]
+- ok   while the connection is lost: USER, AGENT[A | tool-a], CARD(completed), AGENT[B | tool-b]  [refusedConnections=12]
+- ok   reconnected  [snapshotsReceived=2]
+- ok   Org member: reconnected while the turn runs: USER, AGENT[A | tool-a], CARD(completed), AGENT[B | tool-b], CARD(completed), AGENT[C | tool-c]
+- ok   Org member: reloaded while the turn runs: USER, AGENT[A | tool-a], CARD(completed), AGENT[B | tool-b], CARD(completed), AGENT[C | tool-c]
+- ok   Org member: live to the end after the reload: USER, AGENT[A | tool-a], CARD(completed), AGENT[B | tool-b], CARD(completed), AGENT[C | tool-c | D]
+- ok   Org member: reloaded after the turn: CARD(completed), AGENT[C | tool-c | D]
+  teamStored (frames the node serves after the turn): TURN_STARTED, COMPACTION_STATUS:compacted, SEGMENT_START, SEGMENT_CONTENT, SEGMENT_END, TOOL_EXECUTION_STARTED, TOOL_EXECUTION_SUCCEEDED, SEGMENT_START, SEGMENT_CONTENT, SEGMENT_END, TURN_COMPLETED
+  orgStored (frames the node serves after the turn): TURN_STARTED, COMPACTION_STATUS:compacted, SEGMENT_START, SEGMENT_CONTENT, SEGMENT_END, TOOL_EXECUTION_STARTED, TOOL_EXECUTION_SUCCEEDED, SEGMENT_START, SEGMENT_CONTENT, SEGMENT_END, TURN_COMPLETED
+
+Cleanup: run 1 {'frontend': 'terminated', 'backend': 'terminated', 'root': 'removed'}; run 2 {'frontend': 'terminated', 'backend': 'terminated', 'root': 'removed'}
+Browser console errors: apart from the dev server's first-visit reload, all 74 are failed connections made while the probe held the connection cut; no page error and no other error.

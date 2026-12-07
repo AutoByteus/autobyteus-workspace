@@ -1,0 +1,37 @@
+# Case: API-13 (negative control of the journeys: the same node, the four production web files at base db4d07c775)
+# Command: as above with --cases=API-07,API-11 --control; the files restored by 'git checkout HEAD --' afterwards
+# Commit: c3be20704b with web files from db4d07c775: autobyteus-web/services/agentStreaming/agentStreamSnapshotApplication.ts, autobyteus-web/services/agentStreaming/handlers/agentStatusHandler.ts, autobyteus-web/services/agentStreaming/handlers/segmentHandler.ts, autobyteus-web/types/conversation.ts
+# Environment: as above; 2026-12-06T23:55:11.300Z
+# Look for: 'DIFF' lines with both CARD rows after one merged AGENT block (the reported defect)
+# Rows: A/B/C = the turn's three texts, tool-a/b/c = its tool calls, D = closing text; CARD(...) = the compaction card as drawn.
+
+## API-07 [Recorded] Live with two compactions in one turn, reloaded and reopened stopped; compactions that succeed, then compactions that fail  (58610 ms)
+- ok   completed: live before the first compaction: USER, AGENT[A | tool-a]
+- ok   completed: live while compacting: USER, AGENT[A | tool-a], CARD(compacting)
+- DIFF completed: live after the first compaction: USER, AGENT[A | tool-a | B | tool-b], CARD(completed)
+- DIFF completed: live after the second compaction: USER, AGENT[A | tool-a | B | tool-b | C | tool-c], CARD(completed), CARD(completed)
+- DIFF completed: live, turn finished: USER, AGENT[A | tool-a | B | tool-b | C | tool-c | D], CARD(completed), CARD(completed)
+- ok   completed: page reloaded, run idle: CARD(completed), AGENT[C | tool-c | D]
+- ok   completed: stopped run reopened: CARD(completed), AGENT[C | tool-c | D]
+- ok   failed: live before the first compaction: USER, AGENT[A | tool-a]
+- ok   failed: live while compacting: USER, AGENT[A | tool-a], CARD(compacting)
+- DIFF failed: live after the first compaction: USER, AGENT[A | tool-a | B | tool-b], CARD(failed)
+- DIFF failed: live after the second compaction: USER, AGENT[A | tool-a | B | tool-b | C | tool-c], CARD(failed), CARD(failed)
+- DIFF failed: live, turn finished: USER, AGENT[A | tool-a | B | tool-b | C | tool-c | D], CARD(failed), CARD(failed)
+- DIFF failed: page reloaded, run idle: USER, AGENT[A | tool-a | B | tool-b | C | tool-c | D], CARD(failed), CARD(failed)
+- DIFF failed: stopped run reopened: USER, AGENT[A | tool-a | B | tool-b | C | tool-c | D], CARD(failed), CARD(failed)
+  completedLiveFrameTimes: SEGMENT_START:text 23:55:43.601 ; SEGMENT_START:tool_call 23:55:43.639 ; COMPACTION_STATUS:compacting 23:55:47.039 ; COMPACTION_STATUS:compacted 23:55:50.193 ; SEGMENT_START:text 23:55:50.235 ; SEGMENT_START:tool_call 23:55:50.276 ; COMPACTION_STATUS:compacting 23:55:53.406 ; COMPACTION_STATUS:compacted 23:55:53.525 ; SEGMENT_START:text 23:55:53.566 ; SEGMENT_START:tool_call 23:55:53.607 ; SEGMENT_START:text 23:55:56.723
+  completedStored (frames the node serves after the turn): TURN_STARTED, COMPACTION_STATUS:compacted, SEGMENT_START, SEGMENT_CONTENT, SEGMENT_END, TOOL_EXECUTION_STARTED, TOOL_EXECUTION_SUCCEEDED, SEGMENT_START, SEGMENT_CONTENT, SEGMENT_END, TURN_COMPLETED
+  failedLiveFrameTimes: SEGMENT_START:text 23:56:12.584 ; SEGMENT_START:tool_call 23:56:12.625 ; COMPACTION_STATUS:compacting 23:56:16.175 ; COMPACTION_STATUS:failed 23:56:19.352 ; SEGMENT_START:text 23:56:19.393 ; SEGMENT_START:tool_call 23:56:19.434 ; COMPACTION_STATUS:compacting 23:56:22.560 ; COMPACTION_STATUS:failed 23:56:22.654 ; SEGMENT_START:text 23:56:22.696 ; SEGMENT_START:tool_call 23:56:22.738 ; SEGMENT_START:text 23:56:25.869
+  failedStored (frames the node serves after the turn): SYSTEM_INSTRUCTIONS_SUPPLIED, TURN_STARTED, USER_MESSAGE, SEGMENT_START, SEGMENT_CONTENT, SEGMENT_END, TOOL_EXECUTION_STARTED, TOOL_EXECUTION_SUCCEEDED, COMPACTION_STATUS:started, COMPACTION_STATUS:failed, SEGMENT_START, SEGMENT_CONTENT, SEGMENT_END, TOOL_EXECUTION_STARTED, TOOL_EXECUTION_SUCCEEDED, COMPACTION_STATUS:started, COMPACTION_STATUS:failed, SEGMENT_START, SEGMENT_CONTENT, SEGMENT_END, TOOL_EXECUTION_STARTED, TOOL_EXECUTION_SUCCEEDED, SEGMENT_START, SEGMENT_CONTENT, SEGMENT_END, TURN_COMPLETED
+
+## API-11 [Recorded] A running run opened before its compaction (then compacting live), and reloaded after a compaction while it still runs  (27155 ms)
+- ok   opened mid-turn, before the compaction: USER, AGENT[A | tool-a]
+- ok   opened mid-turn: compacting live: USER, AGENT[A | tool-a], CARD(compacting)
+- DIFF opened mid-turn: live output after the live compaction: USER, AGENT[A | tool-a | B | tool-b], CARD(completed)
+- DIFF reloaded while the turn runs: USER, AGENT[A | tool-a | B | tool-b], CARD(completed)
+- DIFF reloaded: compacting live: USER, AGENT[A | tool-a | B | tool-b], CARD(completed), CARD(compacting)
+- DIFF reloaded while compacting: USER, AGENT[A | tool-a | B | tool-b], CARD(completed), CARD(compacting)
+- DIFF turn finished after the reloads: USER, AGENT[A | tool-a | B | tool-b | C | tool-c | D], CARD(completed), CARD(completed)
+
+Cleanup: {'frontend': 'terminated', 'backend': 'terminated', 'root': 'removed'}

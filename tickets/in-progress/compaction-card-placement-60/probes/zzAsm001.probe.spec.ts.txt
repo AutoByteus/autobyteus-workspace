@@ -1,0 +1,78 @@
+// Temporary API/E2E probe (autobyteus-60, ASM-001, API-14): where the card goes when its time and the next output's
+// time are equal to the millisecond. Not kept in the suite.
+import { beforeEach, describe, expect, it } from 'vitest';
+import { createPinia, setActivePinia } from 'pinia';
+import { handleCompactionStatus } from '~/services/agentStreaming/handlers/agentStatusHandler';
+import { handleSegmentContent, handleSegmentEnd, handleSegmentStart } from '~/services/agentStreaming/handlers/segmentHandler';
+import { buildRecentEventMonitorPresentation } from '~/services/eventMonitor/recentEventMonitorWindow';
+import { useAgentActivityStore } from '~/stores/agentActivityStore';
+import { foldHistory, historyFrame, type HistoryFrame } from '~/test-support/historyFrames';
+import type { AgentContext } from '~/types/agent/AgentContext';
+
+const RUN = 'run-1';
+const TURN = 'turn-T';
+const iso = (ms: number) => new Date(ms).toISOString();
+const claude = (operationId: string, status: 'compacting' | 'compacted', ms: number) => {
+  const surface = status === 'compacting' ? 'claude.status_compacting' : 'claude.compact_boundary';
+  return { kind: 'provider_compaction_boundary', provider: 'claude', source_surface: surface,
+    boundary_key: `claude:s:${surface}:${operationId}`, provider_session_id: 's', provider_event_id: operationId, turn_id: TURN,
+    status, rotation_eligible: status === 'compacted', occurred_at: iso(ms) };
+};
+const agyLike = (operationId: string, ms: number) => ({ kind: 'provider_compaction_boundary', provider: 'antigravity',
+  source_surface: 'antigravity.checkpoint', boundary_key: `agy:${operationId}`, provider_session_id: 's', provider_event_id: operationId,
+  turn_id: TURN, status: 'compacted', rotation_eligible: true, occurred_at: iso(ms) });
+const write = (context: AgentContext, id: string, content: string, ms: number) => {
+  const segment = { id, turn_id: TURN, segment_type: 'text' as const, occurred_at: iso(ms) };
+  handleSegmentStart(segment, context);
+  handleSegmentContent({ ...segment, delta: content }, context);
+  handleSegmentEnd({ id, turn_id: TURN }, context);
+};
+const rows = (context: AgentContext): string[] =>
+  buildRecentEventMonitorPresentation(context.conversation, useAgentActivityStore().getCompactionActivities(RUN)).map((item) => {
+    if (item.kind === 'compaction') return `CARD(${item.activity.phase})`;
+    if (item.kind === 'notice') return 'NOTICE';
+    if (item.message.type === 'user') return 'USER';
+    return `AGENT:[${item.message.segments.map((segment) => (segment as { content: string }).content).join(' | ')}]`;
+  });
+const view = () => foldHistory(RUN, [historyFrame.turnStarted(TURN, 1), historyFrame.user({ turnId: TURN, messageId: 'u1', content: 'x', ts: 1 })]);
+const report = (name: string, shown: string[]) => process.stdout.write(`ASM-001 ${name}: ${shown.join(', ')}\n`);
+
+beforeEach(() => setActivePinia(createPinia()));
+
+describe('ASM-001: card time against the next output time', () => {
+  const T = 5_000_000;
+  it.each([-1, 0, 1])('Claude: next output %i ms after the compacting report', (offset) => {
+    const context = view();
+    write(context, 's1', 'before', 2_000_000);
+    handleCompactionStatus(claude('op', 'compacting', T), context);
+    handleCompactionStatus(claude('op', 'compacted', T), context);
+    write(context, 's2', 'after', T + offset);
+    report(`live Claude, next-card=${offset}ms`, rows(context));
+  });
+  it('Claude: the boundary equals the next output, the compacting report is earlier (the card takes the earlier time)', () => {
+    const context = view();
+    write(context, 's1', 'before', 2_000_000);
+    handleCompactionStatus(claude('op', 'compacting', T - 16_000), context);
+    handleCompactionStatus(claude('op', 'compacted', T), context);
+    write(context, 's2', 'after', T);
+    report('live Claude, compacting 16 s earlier, boundary-next=0ms', rows(context));
+    expect(rows(context)).toEqual(['USER', 'AGENT:[before]', 'CARD(completed)', 'AGENT:[after]']);
+  });
+  it.each([0, 1])('completion only (Antigravity): next output %i ms after it', (offset) => {
+    const context = view();
+    write(context, 's1', 'before', 2_000_000);
+    handleCompactionStatus(agyLike('op', T), context);
+    write(context, 's2', 'after', T + offset);
+    report(`live completion-only, next-card=${offset}ms`, rows(context));
+  });
+  it.each([0, 1])('reloaded: stored compaction, next stored output %i ms after it', (offset) => {
+    const stored = (id: string, content: string, ms: number) => historyFrame.segment({ turnId: TURN, id, content, ts: ms / 1000 });
+    const frames: HistoryFrame[] = [
+      historyFrame.turnStarted(TURN, 1), historyFrame.user({ turnId: TURN, messageId: 'u1', content: 'x', ts: 1 }),
+      ...stored('s1', 'before', 2_000_000),
+      { type: 'COMPACTION_STATUS', payload: { ...claude('op', 'compacted', T), phase: 'completed' } },
+      ...stored('s2', 'after', T + offset), historyFrame.turnCompleted(TURN, (T + offset) / 1000),
+    ];
+    report(`reloaded, next-card=${offset}ms`, rows(foldHistory(RUN, frames)));
+  });
+});
