@@ -1,0 +1,22 @@
+# API-05 demo walk, Release 1.5.15 (380), en-US locale, status bar 9:41
+## iphone
+    /Applications/Xcode.app/Contents/Developer/usr/bin/xcodebuild test-without-building -xctestrun autobyteus-ios/build/dd-738-api/Build/Products/AutoByteusMobile_iphonesimulator26.1-arm64-x86_64.xctestrun -destination "platform=iOS Simulator,id=5BE49299-925D-4EFA-AA3C-C5C60E95668D" -resultBundlePath /private/tmp/api738/xcresult/demo-walk-iphone.xcresult "-only-testing:AutoByteusMobileUITests/Ticket734DemoWalkProbe"
+2026-12-07 08:59:20.661 xcodebuild[46763:38609895] [MT] IDERunDestination: Supported platforms for the buildables in the current scheme is empty.
+2026-12-07 08:59:20.668 xcodebuild[46763:38609895] [MT] IDERunDestination: Supported platforms for the buildables in the current scheme is empty.
+2026-12-07 08:59:21.553 xcodebuild[46763:38609895] [MT] IDERunDestination: Supported platforms for the buildables in the current scheme is empty.
+MISSING team member
+MISSING composer
+Test Case '-[AutoByteusMobileUITests.Ticket734DemoWalkProbe testWalkTheWholeDemo]' passed (200.993 seconds).
+	 Executed 1 test, with 0 failures (0 unexpected) in 200.993 (200.995) seconds
+	 Executed 1 test, with 0 failures (0 unexpected) in 200.993 (200.996) seconds
+	 Executed 1 test, with 0 failures (0 unexpected) in 200.993 (200.998) seconds
+## ipad
+    /Applications/Xcode.app/Contents/Developer/usr/bin/xcodebuild test-without-building -xctestrun autobyteus-ios/build/dd-738-api/Build/Products/AutoByteusMobile_iphonesimulator26.1-arm64-x86_64.xctestrun -destination "platform=iOS Simulator,id=7745090C-9968-438A-973B-3226E7689ED6" -resultBundlePath /private/tmp/api738/xcresult/demo-walk-ipad.xcresult "-only-testing:AutoByteusMobileUITests/Ticket734DemoWalkProbe"
+2026-12-07 09:03:30.362 xcodebuild[59402:38639878] [MT] IDERunDestination: Supported platforms for the buildables in the current scheme is empty.
+2026-12-07 09:03:30.373 xcodebuild[59402:38639878] [MT] IDERunDestination: Supported platforms for the buildables in the current scheme is empty.
+2026-12-07 09:03:31.427 xcodebuild[59402:38639878] [MT] IDERunDestination: Supported platforms for the buildables in the current scheme is empty.
+MISSING composer
+Test Case '-[AutoByteusMobileUITests.Ticket734DemoWalkProbe testWalkTheWholeDemo]' passed (197.324 seconds).
+	 Executed 1 test, with 0 failures (0 unexpected) in 197.324 (197.327) seconds
+	 Executed 1 test, with 0 failures (0 unexpected) in 197.324 (197.328) seconds
+	 Executed 1 test, with 0 failures (0 unexpected) in 197.324 (197.330) seconds

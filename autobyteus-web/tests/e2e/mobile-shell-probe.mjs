@@ -229,6 +229,10 @@
 //                  the lead's), an Org's task agent and task team member (each stop stops that delegated run, not the Org),
 //                  an Org Team member's Save, and a run on beta (one sentence, no rows): `mobile-every-run-settings-cases.mjs`
 //                  (after 458's cases, before MSP-13).
+//   MSP-738-1…3 autobyteus-738  The run screen's text fields at 16 px (AC-006), and its header's "Not reachable" when the node
+//                  stops and the run's status when it is back, for an agent run, a Team member and an Org member, never at a
+//                  blip or a re-synchronisation (AC-008…010, QR-001): `mobile-run-reachability-738-cases.mjs` (its own node,
+//                  after 591's cases; about 3 minutes).
 //   MSP-93 autobyteus-591 AC-006  A run alpha runs for beta leaves the phone's and the desktop's run lists within one list
 //                  re-read of beta closing its Task, stays away after a reopen alone, and returns when the assigner's message
 //                  continues it (SR-010): `mobile-closed-delegation-cases.mjs` (on alpha and beta, after 526's cases; about
@@ -289,6 +293,8 @@ import { runTeamStreamRecoveryCases } from './mobile-team-stream-recovery-cases.
 import { runDefinitionAvatarPeerCases } from './mobile-definition-avatar-cases.mjs';
 import { runTaskContextToolCases } from './mobile-task-context-tool-cases.mjs';
 import { runPersonAvatarPeerCases } from './mobile-person-avatar-cases.mjs';
+// MSP-738-1..3 (autobyteus-738 D-1, D-2): the run screen's 16 px text fields and its header's "Not reachable" (its own node).
+import { runRunReachability738Cases } from './mobile-run-reachability-738-cases.mjs';
 import { createStopWire } from './fixtures/stop-generation-wire.mjs';
 import { storedWindowEntries } from './history-entries.mjs';
 
@@ -2783,6 +2789,7 @@ const runCases = async () => {
   await runContextFileSizeCases({ runCase, serverAt, freePort, chromium, executablePath, outputDir, evidence, selected, sleep, waitFor, assert, redact });
   await runRestoredRunCases({ runCase, serverAt, freePort, chromium, executablePath, outputDir, evidence, selected, sleep, waitFor, assert, redact });
   await runClosedDelegationCases({ runCase, chromium, executablePath, outputDir, evidence, selected, sleep, waitFor, assert, redact, browser, alpha, beta, stack, desktopRunsView });
+  await runRunReachability738Cases({ runCase, serverAt, freePort, chromium, executablePath, outputDir, evidence, selected, sleep, waitFor, assert, redact });
 
   await runCase('MSP-32', async () => {
     // autobyteus-435 REQ-010 (c): MSP-13 revoked the open phone (label `phone`), whose Check took it to pairing; the page
