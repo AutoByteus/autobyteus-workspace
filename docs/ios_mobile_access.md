@@ -51,7 +51,7 @@ Expected simulator scenarios:
 5. Assert the fake `/mobile` marker `AUTOBYTEUS_FAKE_MOBILE_READY` inside `WKWebView`.
 6. Force-stop/relaunch and confirm saved-node restore with the same marker.
 7. Exercise an unreachable node and confirm Can't reach <node> with Retry instead of a raw WebView error page.
-8. The demo: Try demo, the injected demo code and `autobyteus://demo` open the demo run list; Leave demo and a cold launch return to the first screen; a kept share is used once; the demo's web view blocks the network.
+8. The demo: Try demo, the injected demo code and `autobyteus://demo` open the demo run list; Leave demo and a cold launch return to the first screen; a kept share is used once; the demo's web view blocks the network; a Team, another member of it and an Org each open their member's conversation.
 9. Record simulator UDID/runtime, fake URL, `.xcresult`, test log, screenshots, and signing-readiness output.
 
 ## Video and audio
