@@ -1,0 +1,5 @@
+ovpn736-a: tun0 10.88.0.1/24, link link/none
+ovpn736-b: tun0 10.88.0.2/24, link link/none
+ovpn736-c: tun0 10.88.0.3/24, link link/none
+c reaches the server a (10.88.0.1)
+c reaches b (10.88.0.2) through the server

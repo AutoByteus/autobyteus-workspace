@@ -33,7 +33,11 @@ import {
   steerableServerPart,
   type TestDescription,
 } from "../../fixtures/extension-packages.js";
+import { SUPPORTED_CONTRACT_VERSIONS } from "../../../src/extensions/domain/extension-description.js";
 import { disposeHarness, Publisher, rawArchive, Studio, type Json } from "../applications/helpers/listing-harness.js";
+
+/** A contract this node does not know yet: one past the newest it supports (autobyteus-736 made 2 a supported one). */
+const NEWER_CONTRACT_VERSION = Math.max(...SUPPORTED_CONTRACT_VERSIONS) + 1;
 
 afterAll(disposeHarness, 60_000);
 
@@ -126,7 +130,7 @@ describe("extensions: install, update and remove through the signed catalog on a
     publishCatalog([
       await publishPackage(describeTestExtension({ platforms: [platform] })),
       await publishPackage(describeTestExtension({ id: "farther", name: "Farther", platforms: ["plan9-mips"] })),
-      await publishPackage(describeTestExtension({ id: "newer", name: "Newer", platforms: [platform], contractVersion: 2 })),
+      await publishPackage(describeTestExtension({ id: "newer", name: "Newer", platforms: [platform], contractVersion: NEWER_CONTRACT_VERSION })),
     ]);
     const view = await list(true);
     expect(view.catalog).toBe("verified");

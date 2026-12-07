@@ -3,11 +3,12 @@ import { mount } from '@vue/test-utils'
 import { createPinia, setActivePinia } from 'pinia'
 import ExtensionCard from '../ExtensionCard.vue'
 import { useExtensionsStore } from '~/stores/extensionsStore'
+import { useOwnVpnStore } from '~/stores/ownVpnStore'
 import type { ExtensionItem } from '~/types/extensions'
 
 /** The common extension card in each state of the list payload (VIS-V1…V13; ui-ux-spec card component). */
 const item = (overrides: Partial<ExtensionItem> = {}): ExtensionItem => ({
-  id: 'voice-input', name: 'Voice Input', description: 'Dictate instead of typing.', platforms: ['darwin-arm64', 'win32-x64'], provides: null,
+  id: 'voice-input', name: 'Voice Input', description: 'Dictate instead of typing.', platforms: ['darwin-arm64', 'win32-x64'], provides: null, networkKind: null,
   translations: { 'zh-CN': { name: '语音输入', description: '用说话代替打字。' } }, state: 'notInstalled', catalogVersion: '1.0.0',
   notAvailableReason: null, progress: null, installedVersion: null, enabled: null, ready: null, message: null, starting: false,
   update: null, failureMessage: null, ...overrides,
@@ -108,5 +109,26 @@ describe('ExtensionCard', () => {
     await wrapper.get('[data-testid="extension-toggle-page-voice-input"]').trigger('click')
     expect(wrapper.find('extension-page-frame-stub').exists()).toBe(true)
     expect(text(wrapper, 'extension-toggle-page-voice-input')).toBe('Hide settings')
+  })
+
+  it('autobyteus-736 VIS-031: in Docker Your VPN is "Not available on this node" with its reason and no Install', () => {
+    const wrapper = render(item({ id: 'private-network-own-vpn', name: 'Your VPN', provides: 'private-network', networkKind: 'routed', state: 'notAvailableHere', notAvailableReason: 'container' }))
+    expect(text(wrapper, 'extension-state-private-network-own-vpn')).toBe('Not available on this node')
+    expect(text(wrapper, 'extension-not-available-private-network-own-vpn')).toBe('This node runs in Docker and can’t see this computer’s VPN. Your VPN works for AutoByteus running directly on a computer.')
+    expect(wrapper.find('[data-testid="extension-install-private-network-own-vpn"]').exists()).toBe(false)
+  })
+
+  it('autobyteus-736 VIS-038: turning a network provider on while another is on opens the switch dialog instead', async () => {
+    const store = useExtensionsStore()
+    const tailscale = installed({ id: 'private-network-tailscale', name: 'Tailscale', provides: 'private-network' })
+    const ownVpn = installed({ id: 'private-network-own-vpn', name: 'Your VPN', provides: 'private-network', networkKind: 'routed', enabled: false, ready: false })
+    store.list = { catalog: 'verified', platform: 'darwin-arm64', extensions: [tailscale, ownVpn] } as never
+    const setEnabled = vi.spyOn(store, 'setEnabled').mockResolvedValue()
+    await render(ownVpn).get('[data-testid="extension-switch-private-network-own-vpn"]').trigger('click')
+    expect(setEnabled).not.toHaveBeenCalled()
+    expect(useOwnVpnStore().switchFor).toBe('private-network-own-vpn')
+    // Turning the provider that is on off is a plain Off.
+    await render(tailscale).get('[data-testid="extension-switch-private-network-tailscale"]').trigger('click')
+    expect(setEnabled).toHaveBeenCalledWith('private-network-tailscale', false)
   })
 })

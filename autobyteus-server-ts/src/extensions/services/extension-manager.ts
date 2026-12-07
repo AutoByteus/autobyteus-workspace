@@ -5,8 +5,8 @@ import type { SignedList } from "../../distribution/signed-list.js";
 import type { ExtensionRole } from "../domain/extension-description.js";
 import {
   isExtensionId,
+  isSupportedContractVersion,
   readExtensionDescription,
-  SUPPORTED_CONTRACT_VERSION,
   type ExtensionCatalogEntry,
   type ExtensionDescription,
 } from "../domain/extension-description.js";
@@ -32,9 +32,14 @@ export type ExtensionManagerDependencies = Readonly<{
   platform: string;
   /** Whether this node is the desktop app's own node, where `desktop-node` extensions are offered. */
   isDesktopNode: boolean;
+  /** autobyteus-736: this node runs in a container, where an extension that `needsHostNetwork` is not available. */
+  runsInContainer?: boolean;
 }>;
 
 type Operation = Readonly<{ kind: "install" | "update"; progress: ExtensionProgress }>;
+/** An extension just removed: the description it had, and whether it was on. */
+export type RemovedExtension = Readonly<{ id: string; description: ExtensionDescription; wasOn: boolean }>;
+
 type Installed =
   | Readonly<{ kind: "none" }>
   | Readonly<{ kind: "readable"; description: ExtensionDescription }>
@@ -60,8 +65,15 @@ export class ExtensionManager {
   private readonly loaded = new Map<string, Promise<LoadedServerPart>>();
   private readonly warned = new Set<string>();
   private startCounter = 0;
+  private readonly removedListeners = new Set<(removed: RemovedExtension) => void>();
 
   constructor(private readonly deps: ExtensionManagerDependencies) {}
+
+  /** Told after an extension was removed, with the description it had and whether it was on (autobyteus-736 REQ-008). */
+  onRemoved(listener: (removed: RemovedExtension) => void): () => void {
+    this.removedListeners.add(listener);
+    return () => this.removedListeners.delete(listener);
+  }
 
   /** The extensions of this node: `refreshCatalog` fetches the catalog first (≤ 10 s), otherwise the copy in memory. */
   async list(options: Readonly<{ refreshCatalog: boolean }>): Promise<ExtensionList> {
@@ -118,9 +130,12 @@ export class ExtensionManager {
 
   /** Stops the extension, deletes its folder (package, data, log), then its `state.json` entry. */
   async remove(id: string): Promise<ExtensionItem | null> {
+    let removed: RemovedExtension | null = null;
     await this.reserve(id, async () => {
       const exists = await fs.access(this.deps.store.folder(id)).then(() => true, () => false);
       if (!exists) throw new ExtensionError("EXTENSION_NOT_INSTALLED", `${id} is not installed.`);
+      const description = await this.installedDescription(id);
+      if (description) removed = Object.freeze({ id, description, wasOn: (await this.deps.store.read())[id]?.enabled === true });
       this.removing.add(id);
       try {
         await this.unload(id);
@@ -135,6 +150,8 @@ export class ExtensionManager {
         this.warned.forEach((key) => { if (key.startsWith(`${id}\n`)) this.warned.delete(key); });
       }
     }, false);
+    const done: RemovedExtension | null = removed;
+    if (done) this.removedListeners.forEach((listener) => listener(done));
     return this.item(id);
   }
 
@@ -202,6 +219,12 @@ export class ExtensionManager {
     return null;
   }
 
+  /** The installed extension's description (autobyteus-736: a network provider's kind); `null` when it is not installed. */
+  async installedDescription(id: string): Promise<ExtensionDescription | null> {
+    const installed = isExtensionId(id) ? await this.readInstalled(id) : { kind: "none" as const };
+    return installed.kind === "readable" ? installed.description : null;
+  }
+
   /** Another extension that is on and provides the role this one provides; `null` when this one provides none. */
   private async otherProviderOf(id: string): Promise<string | null> {
     const installed = await this.readInstalled(id);
@@ -266,6 +289,7 @@ export class ExtensionManager {
       translations: shown?.translations ?? null,
       platforms: shown?.platforms ?? [],
       provides: shown?.provides ?? null,
+      networkKind: shown?.networkKind ?? null,
       catalogVersion: entry?.version ?? null,
       notAvailableReason: null,
       progress: null,
@@ -288,7 +312,8 @@ export class ExtensionManager {
     }
     if (installed.kind === "none") {
       if (!entry) return null;
-      if (entry.contractVersion !== SUPPORTED_CONTRACT_VERSION) return { ...base, state: "notAvailableHere", notAvailableReason: "newerAutoByteus" };
+      if (!isSupportedContractVersion(entry.contractVersion)) return { ...base, state: "notAvailableHere", notAvailableReason: "newerAutoByteus" };
+      if (entry.needsHostNetwork && this.deps.runsInContainer) return { ...base, state: "notAvailableHere", notAvailableReason: "container" };
       if (!entry.platforms.includes(this.deps.platform)) return { ...base, state: "notAvailableHere", notAvailableReason: "platform" };
       return { ...base, state: "notInstalled" };
     }
@@ -322,7 +347,7 @@ export class ExtensionManager {
 
   private updateOf(installed: ExtensionDescription, entry: ExtensionCatalogEntry | null): ExtensionUpdate {
     if (!entry || compareReleaseVersions(entry.version, installed.version) <= 0 || !entry.platforms.includes(this.deps.platform)) return "none";
-    return entry.contractVersion === SUPPORTED_CONTRACT_VERSION ? "available" : "needsNewerAutoByteus";
+    return isSupportedContractVersion(entry.contractVersion) ? "available" : "needsNewerAutoByteus";
   }
 
   /** Installed ⇔ a valid `package/extension.json` that describes this extension. */
@@ -362,8 +387,11 @@ export class ExtensionManager {
     }
     const entry = catalog.entries.find((candidate) => candidate.id === id && this.isOfferedHere(candidate));
     if (!entry) throw new ExtensionError("EXTENSION_NOT_OFFERED", `${id} is not offered on this node.`);
-    if (entry.contractVersion !== SUPPORTED_CONTRACT_VERSION) {
+    if (!isSupportedContractVersion(entry.contractVersion)) {
       throw new ExtensionError("EXTENSION_NOT_AVAILABLE", `${entry.name} ${entry.version} needs a newer AutoByteus.`);
+    }
+    if (entry.needsHostNetwork && this.deps.runsInContainer) {
+      throw new ExtensionError("EXTENSION_NOT_AVAILABLE", `${entry.name} works for AutoByteus running directly on a computer, not in a container.`);
     }
     if (!entry.platforms.includes(this.deps.platform)) {
       throw new ExtensionError("EXTENSION_NOT_AVAILABLE", `${entry.name} is not available on ${this.deps.platform}.`);
@@ -424,7 +452,7 @@ export class ExtensionManager {
     const { id } = entry;
     await this.deps.installer.stage(entry, staged);
     this.deps.log.append(id, "package verified: its SHA-256 matches the signed list of extensions");
-    const part = await this.deps.host.load(id, staged, this.deps.store.dataDir(id), entry.provides);
+    const part = await this.deps.host.load(id, staged, this.deps.store.dataDir(id), entry);
     await part.install((progress) => {
       const operation = this.operations.get(id);
       if (operation) this.operations.set(id, { ...operation, progress });
@@ -459,7 +487,7 @@ export class ExtensionManager {
     let loading = this.loaded.get(id);
     if (!loading) {
       loading = this.readInstalled(id).then((installed) => this.deps.host.load(id, this.deps.store.packageDir(id), this.deps.store.dataDir(id),
-        installed.kind === "readable" ? installed.description.provides : null));
+        installed.kind === "readable" ? installed.description : null));
       loading.catch(() => undefined);
       this.loaded.set(id, loading);
     }

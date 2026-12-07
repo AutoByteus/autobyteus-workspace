@@ -1,5 +1,6 @@
 import gql from 'graphql-tag'
 import { PeerNodeFields } from '~/graphql/queries/remoteCollaborationQueries'
+import { PrivateNetworkVpnFields } from '~/graphql/queries/privateNetworkNodesQueries'
 
 /** autobyteus-661 contract §1: changes one or both visibility switches. */
 export const SetNodeVisibility = gql`
@@ -29,4 +30,20 @@ export const CancelPairRequest = gql`
   mutation CancelPairRequest($requestId: String!) {
     cancelPairRequest(requestId: $requestId)
   }
+`
+
+/** autobyteus-736 C-5: "Use this network": the routed provider in use uses the VPN at `address`. */
+export const UseVpnNetwork = gql`
+  mutation UseVpnNetwork($address: String!) {
+    useVpnNetwork(address: $address) { ...PrivateNetworkVpnFields }
+  }
+  ${PrivateNetworkVpnFields}
+`
+
+/** autobyteus-736 C-5: "Stop using this network". */
+export const StopUsingVpnNetwork = gql`
+  mutation StopUsingVpnNetwork {
+    stopUsingVpnNetwork { ...PrivateNetworkVpnFields }
+  }
+  ${PrivateNetworkVpnFields}
 `

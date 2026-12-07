@@ -1,0 +1,7 @@
+Sat Dec  5 09:08:30 UTC 2026
+--- docker ps -a (wg736)
+--- networks (wg736)
+--- founder containers still up
+autobyteus-server-2	Up 2 days
+autobyteus-server-1	Up 2 days
+autobyteus-server-0	Up 2 days

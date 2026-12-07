@@ -19,7 +19,7 @@ vi.mock('~/services/extensions/extensionActionClient', () => ({ callExtensionAct
 import { EXTENSIONS_POLL_INTERVAL_MS, useExtensionsStore } from '../extensionsStore'
 
 const item = (overrides: Partial<ExtensionItem> = {}): ExtensionItem => ({
-  id: 'voice-input', name: 'Voice Input', description: 'Dictate.', translations: null, platforms: ['darwin-arm64'], provides: null,
+  id: 'voice-input', name: 'Voice Input', description: 'Dictate.', translations: null, platforms: ['darwin-arm64'], provides: null, networkKind: null,
   state: 'notInstalled', catalogVersion: '1.0.0', notAvailableReason: null, progress: null, installedVersion: null,
   enabled: null, ready: null, message: null, starting: false, update: null, failureMessage: null, ...overrides,
 })

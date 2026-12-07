@@ -1,6 +1,6 @@
 # Remote Access / Phone Access Backend
 
-Remote Access is the backend boundary for phone/PWA pairing and mobile sessions on an AutoByteus node reached through a private network path: Tailscale, an allowed local network, or a network the node lists in `AUTOBYTEUS_ALLOWED_CLIENT_NETWORKS`. The backend is **not** designed for direct public internet exposure.
+Remote Access is the backend boundary for phone/PWA pairing and mobile sessions on an AutoByteus node reached through a private network path: Tailscale, an allowed local network, the VPN the node uses through the Your VPN extension ([Private Network](../modules/private_network.md#routed-providers-your-vpn)), or a network the node lists in `AUTOBYTEUS_ALLOWED_CLIENT_NETWORKS`. The backend is **not** designed for direct public internet exposure.
 
 Every request to a node needs a credential (the [Node Access Model](../design/node_access_model.md), autobyteus-437). A paired phone holds its `mra_...` phone credential; the desktop app holds an owner credential for each node. This document covers the Host and Origin rules that run first, phone pairing and phone credentials; the node access model owns network admission, the other credential kinds and the route permissions.
 

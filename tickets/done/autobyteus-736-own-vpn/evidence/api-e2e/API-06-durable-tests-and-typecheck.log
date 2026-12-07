@@ -1,0 +1,16 @@
+# API-06 durable coverage changed by API/E2E: the new Windows runner case and the EXT-01b fix, then the server typecheck
+# Command: env -i ... pnpm -C autobyteus-server-ts exec vitest run tests/unit/remote-access/vpn-facts.test.ts tests/e2e/extensions/extension-signed-catalog.e2e.test.ts --maxWorkers=2; node ./scripts/typecheck.mjs
+# Commit: 34552db31f + the API/E2E test changes
+# Env: macOS host, Node 22, env -i, scratch HOME
+# Date: 2026-12-08
+ ✓ tests/unit/remote-access/vpn-facts.test.ts (13 tests) 7ms
+ ✓ tests/e2e/extensions/extension-signed-catalog.e2e.test.ts (7 tests) 5672ms
+     ✓ EXT-01c Install downloads, checks and installs the package, and the extension runs  363ms
+     ✓ EXT-01d Update to a newer catalog version swaps the package and the extension keeps running  348ms
+     ✓ EXT-01e the installed extension is still installed, enabled and ready after a node restart  1634ms
+     ✓ EXT-01f a wrong checksum and a package with a .. entry install nothing and say why  363ms
+ Test Files  2 passed (2)
+      Tests  20 passed (20)
+[typecheck] server tests (tsconfig.tests.json): 924 errors, exit 2, 30.0s
+[typecheck] production errors: 0; test-file errors: 924 in 291 files (baseline 924 in 291 files)
+[typecheck] PASS

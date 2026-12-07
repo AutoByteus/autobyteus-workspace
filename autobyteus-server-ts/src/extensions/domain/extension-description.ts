@@ -6,8 +6,13 @@
  */
 import { RELEASE_VERSION } from "../../distribution/release-version.js";
 
-/** The contract version this AutoByteus supports; an extension that needs another one is "not available here". */
-export const SUPPORTED_CONTRACT_VERSION = 1;
+/**
+ * The contract versions this AutoByteus supports; an extension that needs another one is "not available here"
+ * ("Needs a newer AutoByteus"). Version 2 (autobyteus-736 C-1) is version 1 plus `networkKind` and `needsHostNetwork`
+ * and, for a routed network provider, `ctx.hostNetwork`: a routed provider cannot work on an older AutoByteus.
+ */
+export const SUPPORTED_CONTRACT_VERSIONS: readonly number[] = Object.freeze([1, 2]);
+export const isSupportedContractVersion = (version: number): boolean => SUPPORTED_CONTRACT_VERSIONS.includes(version);
 
 /** `desktop-node`: only the desktop app's own node (used by every window); `every-node`: any node. */
 export type ExtensionOfferedOn = "desktop-node" | "every-node";
@@ -18,6 +23,13 @@ export type ExtensionOfferedOn = "desktop-node" | "every-node";
  */
 export type ExtensionRole = "private-network";
 const EXTENSION_ROLES: readonly ExtensionRole[] = ["private-network"];
+
+/**
+ * Optional, contract version 2 (autobyteus-736 C-1), only with `provides: "private-network"`: `routed` is a provider that
+ * uses the computer's own VPN (no machine list, no relay, no caller identity: admission by range, discovery by asking
+ * addresses). Absent (`null`) is the overlay kind, as Tailscale.
+ */
+export type ExtensionNetworkKind = "routed";
 
 /** Optional (DEC-015): the card's name and description per app language, e.g. `{ "zh-CN": { name, description } }`. */
 export type ExtensionTranslations = Readonly<Record<string, Readonly<{ name: string; description: string }>>>;
@@ -32,6 +44,9 @@ export type ExtensionDescription = Readonly<{
   platforms: readonly string[];
   translations: ExtensionTranslations | null;
   provides: ExtensionRole | null;
+  networkKind: ExtensionNetworkKind | null;
+  /** Optional, contract version 2: it needs the computer's own network interfaces, so a node in a container cannot use it. */
+  needsHostNetwork: boolean;
 }>;
 
 export type ExtensionCatalogEntry = ExtensionDescription & Readonly<{ packageUrl: string; sha256: string }>;
@@ -71,6 +86,7 @@ export const readExtensionDescription = (value: unknown): ExtensionDescription =
   if (!Array.isArray(value.platforms) || !value.platforms.every((platform) => typeof platform === "string")) {
     throw problem("platforms");
   }
+  const provides = EXTENSION_ROLES.includes(value.provides as ExtensionRole) ? value.provides as ExtensionRole : null;
   return {
     id: value.id,
     name: value.name,
@@ -80,7 +96,9 @@ export const readExtensionDescription = (value: unknown): ExtensionDescription =
     offeredOn: value.offeredOn,
     platforms: [...value.platforms] as string[],
     translations: readTranslations(value.translations),
-    provides: EXTENSION_ROLES.includes(value.provides as ExtensionRole) ? value.provides as ExtensionRole : null,
+    provides,
+    networkKind: provides === "private-network" && value.networkKind === "routed" ? "routed" : null,
+    needsHostNetwork: value.needsHostNetwork === true,
   };
 };
 
@@ -100,7 +118,7 @@ export const readExtensionCatalogEntry = (value: unknown): ExtensionCatalogEntry
 export const describesSameExtension = (packaged: ExtensionDescription, entry: ExtensionCatalogEntry): boolean => {
   const canonical = (description: ExtensionDescription) => JSON.stringify([
     description.id, description.name, description.description, description.version, description.contractVersion,
-    description.offeredOn, description.platforms, description.provides,
+    description.offeredOn, description.platforms, description.provides, description.networkKind, description.needsHostNetwork,
     Object.entries(description.translations ?? {}).sort(([a], [b]) => a.localeCompare(b))
       .map(([locale, text]) => [locale, text.name, text.description]),
   ]);

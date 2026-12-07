@@ -5,7 +5,8 @@ import { Agent, type Dispatcher } from "undici";
 
 /**
  * Where a peer is reached: its record's `address`, and its `machine` and the network `provider` it is on when it was
- * paired over the private network (both `null` when paired by plain address).
+ * paired over the private network (both `null` when paired by plain address). A `provider` without a `machine` is the
+ * routed provider whose VPN the pair was made over (autobyteus-736 C-4).
  */
 export type PeerRoute = Readonly<{ address: string; machine: string | null; provider: string | null }>;
 
@@ -19,6 +20,8 @@ export const routeOf = (address: string, on: NetworkMachine | null): PeerRoute =
 export type NetworkProviderLookup = Readonly<{
   providerId(): Promise<string | null>;
   providerName(id: string): Promise<string>;
+  /** autobyteus-736: `routed` for a provider whose peers are reached at their plain VPN address; `null` when not installed. */
+  kindOf(id: string): Promise<"routed" | "overlay" | null>;
 }>;
 
 /**
@@ -93,7 +96,8 @@ const NOT_ON = "it is on the private network, and this node's private network is
  * address is reached directly at its `address`. A record with a `machine` was paired over the private network and is
  * reached only through this node's network relay (the network program's CONNECT relay): never around it, and only
  * while its own provider is the one on (autobyteus-737 REQ-016: "Tailscale is not on" otherwise). Without the relay
- * (no private network here, or it is not running) such a peer is unavailable, with the reason.
+ * (no private network here, or it is not running) such a peer is unavailable, with the reason. A record with a routed
+ * provider and no machine (autobyteus-736) is reached directly, only while that provider is on.
  */
 export class PeerConnector {
   private relayed: Readonly<{ key: string; dispatcher: Agent }> | null = null;
@@ -115,14 +119,21 @@ export class PeerConnector {
     } catch {
       return Object.freeze({ kind: "unavailable", detail: `its address ${route.address} is not valid` });
     }
-    if (route.machine === null) return Object.freeze({ kind: "direct", ...target, dispatcher: this.direct });
+    if (route.machine === null && route.provider === null) return Object.freeze({ kind: "direct", ...target, dispatcher: this.direct });
     const { networkRelay, networkProvider } = this.dependencies;
-    if (!networkRelay || !networkProvider || route.provider === null) return Object.freeze({ kind: "unavailable", detail: NOT_ON });
+    if (!networkProvider || route.provider === null) return Object.freeze({ kind: "unavailable", detail: NOT_ON });
     const on = await networkProvider.providerId().catch(() => null);
     if (on !== route.provider) {
       const name = await networkProvider.providerName(route.provider).catch(() => route.provider!);
       return Object.freeze({ kind: "unavailable", detail: `${name} is not on` });
     }
+    // autobyteus-736 C-4: a peer paired over a routed provider's VPN is reached directly while that provider is on.
+    if (route.machine === null) {
+      return await networkProvider.kindOf(route.provider).catch(() => null) === "routed"
+        ? Object.freeze({ kind: "direct", ...target, dispatcher: this.direct })
+        : Object.freeze({ kind: "unavailable", detail: NOT_ON });
+    }
+    if (!networkRelay) return Object.freeze({ kind: "unavailable", detail: NOT_ON });
     let relay: NetworkRelay;
     try {
       relay = await networkRelay();

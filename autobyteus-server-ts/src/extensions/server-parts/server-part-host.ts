@@ -2,7 +2,7 @@ import fs from "node:fs/promises";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
 import type { ExtensionProgress } from "../domain/extension-item.js";
-import type { ExtensionRole } from "../domain/extension-description.js";
+import type { ExtensionDescription } from "../domain/extension-description.js";
 import { errorMessage } from "../domain/extension-error.js";
 
 /** `status()` that does not answer within this time counts as failed: one extension never holds up the list. */
@@ -20,7 +20,16 @@ export type ServerPartActionInput = Readonly<{ json: unknown; bytes: Uint8Array 
  */
 export type PrivateNetworkContext = Readonly<{ callerSocketPath: string | null; nodePort: number | null }>;
 
-type Context = Readonly<{ dir: string; platform: string; log(line: string): void; privateNetwork?: PrivateNetworkContext }>;
+/**
+ * Given only to a routed network provider (autobyteus-736 C-1, contract version 2): the VPNs this computer is on, as
+ * core reads them (the extension never classifies interfaces), and `changed()` to tell core to read admission again now.
+ */
+export type HostNetworkContext = Readonly<{
+  vpns(): Promise<readonly Readonly<{ interface: string; address: string; range: string | null; acceptedRanges: readonly string[] }>[]>;
+  changed(): void;
+}>;
+
+type Context = Readonly<{ dir: string; platform: string; log(line: string): void; privateNetwork?: PrivateNetworkContext; hostNetwork?: HostNetworkContext }>;
 type InstallContext = Context & Readonly<{ progress(progress: ExtensionProgress): void }>;
 
 /** The default export of `server/index.mjs` (contract §4). */
@@ -80,9 +89,13 @@ export class ServerPartHost {
     log(id: string, line: string): void;
     /** The node's end of the private network, for the extension that provides it. */
     privateNetwork?(): PrivateNetworkContext;
+    /** The computer's VPNs, for a routed network provider. */
+    hostNetwork?: HostNetworkContext;
   }>) {}
 
-  async load(id: string, packageDir: string, dataDir: string, provides: ExtensionRole | null = null): Promise<LoadedServerPart> {
+  /** `description`: the package's own (its role and network kind decide which optional context fields it gets). */
+  async load(id: string, packageDir: string, dataDir: string,
+    description: Pick<ExtensionDescription, "provides" | "networkKind"> | null = null): Promise<LoadedServerPart> {
     const url = pathToFileURL(path.join(packageDir, "server", "index.mjs"));
     url.search = `?load=${++this.loads}`;
     let part: unknown;
@@ -109,15 +122,19 @@ export class ServerPartHost {
     } catch (error) {
       throw new ServerPartLoadError(`its folder could not be prepared: ${errorMessage(error)}`);
     }
-    return this.bind(id, module as ServerPartModule, dataDir, provides);
+    return this.bind(id, module as ServerPartModule, dataDir, description);
   }
 
-  private bind(id: string, module: ServerPartModule, dataDir: string, provides: ExtensionRole | null): LoadedServerPart {
-    const base = { dir: dataDir, platform: this.deps.platform, log: (line: string) => this.deps.log(id, String(line)) };
-    const privateNetwork = this.deps.privateNetwork;
-    const ctx: Context = Object.freeze(provides === "private-network" && privateNetwork
-      ? Object.defineProperty(base, "privateNetwork", { get: () => Object.freeze({ ...privateNetwork() }), enumerable: true }) as Context
-      : base);
+  private bind(id: string, module: ServerPartModule, dataDir: string, description: Pick<ExtensionDescription, "provides" | "networkKind"> | null): LoadedServerPart {
+    const base: Record<string, unknown> = { dir: dataDir, platform: this.deps.platform, log: (line: string) => this.deps.log(id, String(line)) };
+    const { privateNetwork, hostNetwork } = this.deps;
+    if (description?.provides === "private-network" && privateNetwork) {
+      Object.defineProperty(base, "privateNetwork", { get: () => Object.freeze({ ...privateNetwork() }), enumerable: true });
+    }
+    if (description?.provides === "private-network" && description.networkKind === "routed" && hostNetwork) {
+      base.hostNetwork = Object.freeze({ vpns: () => hostNetwork.vpns(), changed: () => hostNetwork.changed() });
+    }
+    const ctx = Object.freeze(base) as Context;
     const ensureDir = () => fs.mkdir(dataDir, { recursive: true });
     return Object.freeze({
       hasStart: isFunction(module.start),

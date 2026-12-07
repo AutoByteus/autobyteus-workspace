@@ -5,10 +5,13 @@ import type { SignedListSource } from "../distribution/signed-list-source.js";
 import { readExtensionCatalogSource } from "../extensions/catalog/extension-catalog-source.js";
 import { readExtensionCatalogEntry, thisPlatform } from "../extensions/domain/extension-description.js";
 import { ExtensionPackageInstaller } from "../extensions/packages/extension-package-installer.js";
-import { ServerPartHost, type PrivateNetworkContext } from "../extensions/server-parts/server-part-host.js";
+import { ServerPartHost, type HostNetworkContext, type PrivateNetworkContext } from "../extensions/server-parts/server-part-host.js";
 import { ExtensionManager } from "../extensions/services/extension-manager.js";
 import { ExtensionLog } from "../extensions/storage/extension-log.js";
 import { ExtensionStateStore } from "../extensions/storage/extension-state-store.js";
+import { getNodeNetworkService } from "../remote-access/services/node-network-service.js";
+import { readHostVpns } from "../remote-access/services/vpn-facts.js";
+import { runsInContainer } from "../server-addressing/runs-in-container.js";
 import { currentPrivateNetworkContext } from "./private-network-composition.js";
 
 /**
@@ -24,6 +27,10 @@ export const composeExtensions = (input: Readonly<{
   fetch: typeof fetch;
   /** autobyteus-661: the node's end of the private network, for the extension that provides it. */
   privateNetwork?(): PrivateNetworkContext;
+  /** autobyteus-736: the computer's VPNs, for a routed network provider. */
+  hostNetwork?: HostNetworkContext;
+  /** autobyteus-736: this node runs in a container (an extension that needs the computer's network is not offered). */
+  runsInContainer?: boolean;
 }>): ExtensionManager => {
   const store = new ExtensionStateStore(path.join(input.dataDir, "extensions"));
   const log = new ExtensionLog((id) => store.logFile(id));
@@ -33,19 +40,23 @@ export const composeExtensions = (input: Readonly<{
       listField: "extensions", readEntry: readExtensionCatalogEntry, logName: "EXTENSIONS_CATALOG",
     }, input.fetch),
     installer: new ExtensionPackageInstaller(input.fetch),
-    host: new ServerPartHost({ platform: input.platform, log: (id, line) => log.append(id, line), privateNetwork: input.privateNetwork }),
+    host: new ServerPartHost({ platform: input.platform, log: (id, line) => log.append(id, line), privateNetwork: input.privateNetwork,
+      hostNetwork: input.hostNetwork }),
     store,
     log,
     platform: input.platform,
     isDesktopNode: input.isDesktopNode,
+    runsInContainer: input.runsInContainer ?? false,
   });
 };
 
 /**
- * The running node's Extension Manager: this computer's platform, whether it is the desktop app's own node, the
- * published catalog, and the node's end of the private network (autobyteus-516, autobyteus-661).
+ * The running node's Extension Manager: this computer's platform, whether it is the desktop app's own node or runs in a
+ * container, the published catalog, the node's end of the private network (autobyteus-516, autobyteus-661) and the
+ * computer's VPNs (autobyteus-736).
  */
 export const composeNodeExtensions = (dataDir: string): ExtensionManager => composeExtensions({
-  dataDir, platform: thisPlatform(), isDesktopNode: isDesktopEmbeddedNode(),
+  dataDir, platform: thisPlatform(), isDesktopNode: isDesktopEmbeddedNode(), runsInContainer: runsInContainer(),
   catalogSource: readExtensionCatalogSource(), fetch: globalThis.fetch, privateNetwork: currentPrivateNetworkContext,
+  hostNetwork: Object.freeze({ vpns: () => readHostVpns(), changed: () => getNodeNetworkService().admissionFactsChanged() }),
 });

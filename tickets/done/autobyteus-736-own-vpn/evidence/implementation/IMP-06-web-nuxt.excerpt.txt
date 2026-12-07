@@ -1,0 +1,24 @@
+# IMP-06 web-nuxt
+# command: (cd /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-736-own-vpn/autobyteus-web) env NUXT_TEST=true ./node_modules/.bin/vitest run --maxWorkers=2
+# commit: 9c6631a471  date: 2026-12-07T22:10:00Z  env: macOS 26.5.2, node v22.23.1, env -i with PATH/HOME(temp)/TMPDIR/LANG
+# load before: { 63.86 39.15 24.96 }
+isElectronBuild false
+# excerpt: the failures and the totals; full log: IMP-06-web-nuxt.log.gz
+ FAIL  scripts/__tests__/mobileBuildChecks.spec.ts > the demo coverage of the web source, without a build (autobyteus-584) > every operation the web source defines is answered by the demo or listed with its reason, and the list holds nothing else
+AssertionError: expected { unanswered: [ …(4) ], …(2) } to deeply equal { unanswered: [], stale: [], …(1) }
+
+- Expected
++ Received
+
+  {
+    "stale": [],
+-   "unanswered": [],
++   "unanswered": [
++     "GetPrivateNetworkVpn",
++     "GetVpnFoundNodes",
++     "StopUsingVpnNetwork",
++     "UseVpnNetwork",
++   ],
+ Test Files  1 failed | 865 passed | 1 skipped (867)
+      Tests  1 failed | 6824 passed | 3 skipped (6828)
+# exit: 1

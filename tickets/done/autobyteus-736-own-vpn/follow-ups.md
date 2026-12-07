@@ -1,0 +1,5 @@
+# Follow-ups — autobyteus-736
+
+| ID | Found by / when | What | Evidence | Urgency |
+| --- | --- | --- | --- | --- |
+| FU-736-01 | Implementation engineer, IR-001 (2026-12-07) | Your VPN's own page cannot show the UI/UX spec's "standby" line ("Not in use while another provider is on. Switch on the Nodes page, Private network.", UIS-003 standby/off). An extension that is off answers no action (`ExtensionManager.callAction` → `EXTENSION_OFF`), so the page cannot tell standby (another provider on) from plain off. The page shows the approved off sentence "Your VPN is installed but turned off on this node." in both cases, which is true in both. Showing standby needs either the page bridge to tell the page the node's provider state, or an action that answers while off: a contract decision, not this ticket's. The Extensions card already shows standby itself (VIS-037). | `private-network-own-vpn/ui/index.html` (the `turned off` branch); `autobyteus-server-ts/src/extensions/services/extension-manager.ts:190`; test "the page: … an extension turned off" in `tests/private-network-own-vpn.test.mjs` | Low |

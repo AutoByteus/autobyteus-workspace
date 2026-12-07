@@ -1,0 +1,6 @@
+# API-04 Windows baseline Get-NetRoute, no tunnel, run 47938128285
+# Command: same
+# Commit: 34552db31f (parser bundled from vpn-facts.ts/vpn-routes.ts)
+# Env: same
+# Date: 2026-12-07
+[{"DestinationPrefix":"255.255.255.255/32","InterfaceAlias":"Ethernet 3"},{"DestinationPrefix":"255.255.255.255/32","InterfaceAlias":"Loopback Pseudo-Interface 1"},{"DestinationPrefix":"224.0.0.0/4","InterfaceAlias":"Ethernet 3"},{"DestinationPrefix":"224.0.0.0/4","InterfaceAlias":"Loopback Pseudo-Interface 1"},{"DestinationPrefix":"169.254.169.254/32","InterfaceAlias":"Ethernet 3"},{"DestinationPrefix":"168.63.129.16/32","InterfaceAlias":"Ethernet 3"},{"DestinationPrefix":"127.255.255.255/32","InterfaceAlias":"Loopback Pseudo-Interface 1"},{"DestinationPrefix":"127.0.0.1/32","InterfaceAlias":"Loopback Pseudo-Interface 1"},{"DestinationPrefix":"127.0.0.0/8","InterfaceAlias":"Loopback Pseudo-Interface 1"},{"DestinationPrefix":"10.1.15.255/32","InterfaceAlias":"Ethernet 3"},{"DestinationPrefix":"10.1.0.26/32","InterfaceAlias":"Ethernet 3"},{"DestinationPrefix":"10.1.0.0/20","InterfaceAlias":"Ethernet 3"},{"DestinationPrefix":"0.0.0.0/0","InterfaceAlias":"Ethernet 3"}]

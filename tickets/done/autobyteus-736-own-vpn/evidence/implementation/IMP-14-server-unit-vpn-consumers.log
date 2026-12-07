@@ -1,0 +1,201 @@
+# IMP-14 server-unit-vpn-consumers
+# command: (cd /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-736-own-vpn/autobyteus-server-ts) ./node_modules/.bin/vitest run tests/unit/remote-access tests/unit/node-access tests/unit/private-network tests/architecture/node-access-boundaries.test.ts --maxWorkers=2
+# commit: 49c597235b  date: 2026-12-07T22:40:19Z  env: macOS 26.5.2, node v22.23.1, env -i with PATH/HOME(temp)/TMPDIR/LANG
+
+[1m[30m[46m RUN [49m[39m[22m [36mv4.1.12 [39m[90m/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-736-own-vpn/autobyteus-server-ts[39m
+
+Prisma schema loaded from prisma/schema.prisma
+Datasource "db": SQLite database "test.db" at "file:/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-736-own-vpn/autobyteus-server-ts/tests/.tmp/server-data/db/test.db"
+
+Applying migration `20260203074245_init`
+Applying migration `20260208094000_add_external_channel_tables`
+Applying migration `20260209174500_add_channel_message_receipt_turn_id`
+Applying migration `20260209213000_remove_agent_conversation_tables`
+Applying migration `20260210101500_add_agent_avatar`
+Applying migration `20260210192000_add_agent_team_avatar`
+Applying migration `20260211214500_add_sync_columns_and_tombstones`
+Applying migration `20260212070000_remove_workflow_definition`
+Applying migration `20260309103000_add_channel_binding_launch_preset`
+Applying migration `20260310153000_add_channel_binding_team_definition_id`
+Applying migration `20260331102000_remove_channel_bindings_table`
+Applying migration `20260331130000_receipt_lifecycle_and_remove_channel_idempotency`
+Applying migration `20260517090000_add_app_data_migration_records`
+Applying migration `20260624090000_add_token_usage_ledger_events`
+Applying migration `20260625193000_token_usage_component_pricing_explainability`
+Applying migration `20260629120000_add_token_usage_display_fields`
+Applying migration `20260702093000_token_usage_execution_address`
+Applying migration `20260726090000_add_secret_vault`
+Applying migration `20260730090000_add_token_usage_provider_name`
+Applying migration `20260801090000_token_usage_member_display_name`
+Applying migration `20260814090000_team_run_execution_tree_v1`
+Applying migration `20260819090000_add_token_usage_run_records`
+Applying migration `20260820090000_redesign_app_data_migration_summary`
+Applying migration `20260822090000_add_token_usage_analytics`
+Applying migration `20260923130000_add_claude_sdk_usage_state`
+Applying migration `20260924120000_remove_external_channel_tables`
+Applying migration `20261009120000_token_meter_context_readings`
+
+Database reset successful
+
+The following migration(s) have been applied:
+
+migrations/
+  └─ 20260203074245_init/
+    └─ migration.sql
+  └─ 20260208094000_add_external_channel_tables/
+    └─ migration.sql
+  └─ 20260209174500_add_channel_message_receipt_turn_id/
+    └─ migration.sql
+  └─ 20260209213000_remove_agent_conversation_tables/
+    └─ migration.sql
+  └─ 20260210101500_add_agent_avatar/
+    └─ migration.sql
+  └─ 20260210192000_add_agent_team_avatar/
+    └─ migration.sql
+  └─ 20260211214500_add_sync_columns_and_tombstones/
+    └─ migration.sql
+  └─ 20260212070000_remove_workflow_definition/
+    └─ migration.sql
+  └─ 20260309103000_add_channel_binding_launch_preset/
+    └─ migration.sql
+  └─ 20260310153000_add_channel_binding_team_definition_id/
+    └─ migration.sql
+  └─ 20260331102000_remove_channel_bindings_table/
+    └─ migration.sql
+  └─ 20260331130000_receipt_lifecycle_and_remove_channel_idempotency/
+    └─ migration.sql
+  └─ 20260517090000_add_app_data_migration_records/
+    └─ migration.sql
+  └─ 20260624090000_add_token_usage_ledger_events/
+    └─ migration.sql
+  └─ 20260625193000_token_usage_component_pricing_explainability/
+    └─ migration.sql
+  └─ 20260629120000_add_token_usage_display_fields/
+    └─ migration.sql
+  └─ 20260702093000_token_usage_execution_address/
+    └─ migration.sql
+  └─ 20260726090000_add_secret_vault/
+    └─ migration.sql
+  └─ 20260730090000_add_token_usage_provider_name/
+    └─ migration.sql
+  └─ 20260801090000_token_usage_member_display_name/
+    └─ migration.sql
+  └─ 20260814090000_team_run_execution_tree_v1/
+    └─ migration.sql
+  └─ 20260819090000_add_token_usage_run_records/
+    └─ migration.sql
+  └─ 20260820090000_redesign_app_data_migration_summary/
+    └─ migration.sql
+  └─ 20260822090000_add_token_usage_analytics/
+    └─ migration.sql
+  └─ 20260923130000_add_claude_sdk_usage_state/
+    └─ migration.sql
+  └─ 20260924120000_remove_external_channel_tables/
+    └─ migration.sql
+  └─ 20261009120000_token_meter_context_readings/
+    └─ migration.sql
+
+ [32m✓[39m tests/unit/remote-access/vpn-facts.test.ts [2m([22m[2m12 tests[22m[2m)[22m[32m 7[2mms[22m[39m
+ [32m✓[39m tests/architecture/node-access-boundaries.test.ts [2m([22m[2m4 tests[22m[2m)[22m[33m 621[2mms[22m[39m
+     [33m[2m✓[22m[39m names every scenario of the contract's table (NAS-01…) in at least one test [33m 484[2mms[22m[39m
+ [32m✓[39m tests/unit/remote-access/pairing-auth-service.test.ts [2m([22m[2m14 tests[22m[2m)[22m[32m 241[2mms[22m[39m
+ [32m✓[39m tests/unit/node-access/owner-credential-service.test.ts [2m([22m[2m7 tests[22m[2m)[22m[32m 166[2mms[22m[39m
+ [32m✓[39m tests/unit/private-network/provider-switch.test.ts [2m([22m[2m5 tests[22m[2m)[22m[32m 162[2mms[22m[39m
+[90mstdout[2m | tests/unit/private-network/node-info.test.ts[2m > [22m[2mPOST /rest/remote/info[2m > [22m[2mis exempt (no credential: an asking node is no peer yet), and answers over each network by its own switch
+[22m[39mPlatform detection: Windows=false
+App root directory: /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-736-own-vpn/autobyteus-server-ts
+App data directory: /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-736-own-vpn/autobyteus-server-ts/tests/.tmp/server-data
+
+[90mstderr[2m | tests/unit/private-network/node-info.test.ts[2m > [22m[2mGET /rest/private-network/relay[2m > [22m[2mNAS-54 gives the network relay's port and credential to the owner only (the desktop's proxy); a phone or no credential is refused
+[22m[39mNode request refused NODE_ROUTE_NOT_PERMITTED /rest/private-network/relay from 127.0.0.1
+
+[90mstderr[2m | tests/unit/private-network/node-info.test.ts[2m > [22m[2mGET /rest/private-network/relay[2m > [22m[2mNAS-54 gives the network relay's port and credential to the owner only (the desktop's proxy); a phone or no credential is refused
+[22m[39mNode request refused NODE_CREDENTIAL_REQUIRED /rest/private-network/relay from 127.0.0.1
+
+[90mstderr[2m | tests/unit/private-network/node-info.test.ts[2m > [22m[2m/rest/private-network/provider-switch (autobyteus-736 C-5)[2m > [22m[2mNAS-67 is the owner's: the preview (no-store) and the switch, which answers 202 once started; a refusal is 409 with its code
+[22m[39mNode request refused NODE_ROUTE_NOT_PERMITTED /rest/private-network/provider-switch?to=x from 127.0.0.1
+
+[90mstderr[2m | tests/unit/private-network/node-info.test.ts[2m > [22m[2m/rest/private-network/provider-switch (autobyteus-736 C-5)[2m > [22m[2mNAS-67 is the owner's: the preview (no-store) and the switch, which answers 202 once started; a refusal is 409 with its code
+[22m[39mNode request refused NODE_ROUTE_NOT_PERMITTED /rest/private-network/provider-switch from 127.0.0.1
+
+ [32m✓[39m tests/unit/private-network/node-info.test.ts [2m([22m[2m8 tests[22m[2m)[22m[32m 107[2mms[22m[39m
+ [32m✓[39m tests/unit/remote-access/paired-phone-host.test.ts [2m([22m[2m4 tests[22m[2m)[22m[32m 80[2mms[22m[39m
+[90mstdout[2m | tests/unit/private-network/private-network-gate.test.ts[2m > [22m[2mthe gate and private-network connections[2m > [22m[2mNAS-47 a peer paired on the private network is admitted from its machine only; its caller is readable by the route
+[22m[39mPlatform detection: Windows=false
+App root directory: /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-736-own-vpn/autobyteus-server-ts
+App data directory: /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-736-own-vpn/autobyteus-server-ts/tests/.tmp/server-data
+
+[90mstderr[2m | tests/unit/private-network/private-network-gate.test.ts[2m > [22m[2mthe gate and private-network connections[2m > [22m[2mNAS-47 a peer paired on the private network is admitted from its machine only; its caller is readable by the route
+[22m[39mNode request refused NODE_CREDENTIAL_INVALID /rest/remote/availability from unknown
+
+[90mstderr[2m | tests/unit/private-network/private-network-gate.test.ts[2m > [22m[2mthe gate and private-network connections[2m > [22m[2mNAS-47 a peer paired on the private network is admitted from its machine only; its caller is readable by the route
+[22m[39mNode request refused NODE_CREDENTIAL_INVALID /rest/remote/availability from unknown
+
+[90mstderr[2m | tests/unit/private-network/private-network-gate.test.ts[2m > [22m[2mthe gate and private-network connections[2m > [22m[2mautobyteus-737 NAS-47: the paired machine ID arriving through another provider's network is another machine, and is refused
+[22m[39mNode request refused NODE_CREDENTIAL_INVALID /rest/remote/availability from unknown
+
+[90mstderr[2m | tests/unit/private-network/private-network-gate.test.ts[2m > [22m[2mthe gate and private-network connections[2m > [22m[2mREQ-003 the private network's admission is its own: the TCP port from this computer is refused here, a handed-over connection is not
+[22m[39mNode request refused NODE_NETWORK_REFUSED /rest/remote/availability from 127.0.0.1
+
+[90mstderr[2m | tests/unit/private-network/private-network-gate.test.ts[2m > [22m[2mthe gate and private-network connections[2m > [22m[2mcredentials still apply on the private network: an unsigned request to a peer route is refused
+[22m[39mNode request refused NODE_CREDENTIAL_REQUIRED /rest/remote/availability from unknown
+
+ [32m✓[39m tests/unit/private-network/private-network-gate.test.ts [2m([22m[2m4 tests[22m[2m)[22m[32m 65[2mms[22m[39m
+ [32m✓[39m tests/unit/node-access/access-code.test.ts [2m([22m[2m6 tests[22m[2m)[22m[32m 62[2mms[22m[39m
+[90mstdout[2m | tests/unit/private-network/found-nodes.test.ts[2m > [22m[2mFoundNodes over a network[2m > [22m[2mAC-003 finds the other node through the relay and its caller socket while it is visible, and not after it turns Visible off
+[22m[39mPlatform detection: Windows=false
+App root directory: /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-736-own-vpn/autobyteus-server-ts
+App data directory: /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-736-own-vpn/autobyteus-server-ts/tests/.tmp/server-data
+
+ [32m✓[39m tests/unit/private-network/found-nodes.test.ts [2m([22m[2m6 tests[22m[2m)[22m[32m 72[2mms[22m[39m
+ [32m✓[39m tests/unit/private-network/local-network.test.ts [2m([22m[2m6 tests[22m[2m)[22m[32m 62[2mms[22m[39m
+[90mstdout[2m | tests/unit/remote-access/remote-access-host-gate.test.ts[2m > [22m[2mregisterRemoteAccessHostGate[2m > [22m[2mrefuses a public name with 403 REMOTE_ACCESS_HOST_REFUSED before the handler, with or without Origin
+[22m[39mPlatform detection: Windows=false
+App root directory: /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-736-own-vpn/autobyteus-server-ts
+App data directory: /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-736-own-vpn/autobyteus-server-ts/tests/.tmp/server-data
+
+ [32m✓[39m tests/unit/remote-access/remote-access-host-gate.test.ts [2m([22m[2m5 tests[22m[2m)[22m[32m 59[2mms[22m[39m
+ [32m✓[39m tests/unit/remote-access/node-network-service.test.ts [2m([22m[2m11 tests[22m[2m)[22m[32m 49[2mms[22m[39m
+ [32m✓[39m tests/unit/private-network/private-network-listener.test.ts [2m([22m[2m8 tests[22m[2m)[22m[32m 52[2mms[22m[39m
+ [32m✓[39m tests/unit/remote-access/node-identity-service.test.ts [2m([22m[2m4 tests[22m[2m)[22m[32m 28[2mms[22m[39m
+[90mstdout[2m | tests/unit/private-network/private-network-resolver.test.ts
+[22m[39mAgentFactory (Singleton) initialized.
+
+(node:17341) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+[90mstdout[2m | tests/unit/private-network/private-network-resolver.test.ts[2m > [22m[2mPrivateNetworkResolver[2m > [22m[2mNAS-08 a phone is refused; the owner reads and changes the switches, and the local one names why it cannot turn on
+[22m[39mInitialized server settings service with 40 predefined settings
+
+ [32m✓[39m tests/unit/private-network/private-network-resolver.test.ts [2m([22m[2m6 tests[22m[2m)[22m[32m 23[2mms[22m[39m
+ [32m✓[39m tests/unit/node-access/local-control-socket.test.ts [2m([22m[2m4 tests[22m[2m)[22m[32m 13[2mms[22m[39m
+ [32m✓[39m tests/unit/node-access/network-admission.test.ts [2m([22m[2m11 tests[22m[2m)[22m[32m 13[2mms[22m[39m
+ [32m✓[39m tests/unit/remote-access/request-host.test.ts [2m([22m[2m49 tests[22m[2m)[22m[32m 11[2mms[22m[39m
+ [32m✓[39m tests/unit/node-access/node-key-peer-verifier.test.ts [2m([22m[2m9 tests[22m[2m)[22m[32m 9[2mms[22m[39m
+ [32m✓[39m tests/unit/private-network/private-network-role.test.ts [2m([22m[2m9 tests[22m[2m)[22m[32m 8[2mms[22m[39m
+ [32m✓[39m tests/unit/remote-access/local-trust.test.ts [2m([22m[2m12 tests[22m[2m)[22m[32m 7[2mms[22m[39m
+ [32m✓[39m tests/unit/remote-access/tailscale-serve-status.test.ts [2m([22m[2m11 tests[22m[2m)[22m[32m 6[2mms[22m[39m
+[90mstdout[2m | tests/unit/remote-access/node-browser-access.test.ts[2m > [22m[2mgetNodeBrowserAccess[2m > [22m[2mcollects the hosts of the server URL, the allowed origins and the allowed hosts, once per process
+[22m[39mPlatform detection: Windows=false
+App root directory: /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-736-own-vpn/autobyteus-server-ts
+App data directory: /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-736-own-vpn/autobyteus-server-ts/tests/.tmp/server-data
+
+ [32m✓[39m tests/unit/remote-access/node-browser-access.test.ts [2m([22m[2m4 tests[22m[2m)[22m[32m 5[2mms[22m[39m
+ [32m✓[39m tests/unit/remote-access/pairing-url-policy.test.ts [2m([22m[2m19 tests[22m[2m)[22m[32m 5[2mms[22m[39m
+ [32m✓[39m tests/unit/node-access/node-credential-resolver.test.ts [2m([22m[2m4 tests[22m[2m)[22m[32m 5[2mms[22m[39m
+ [32m✓[39m tests/unit/node-access/node-route-permissions.test.ts [2m([22m[2m8 tests[22m[2m)[22m[32m 4[2mms[22m[39m
+ [32m✓[39m tests/unit/node-access/launch-credential-intake.test.ts [2m([22m[2m1 test[22m[2m)[22m[32m 4[2mms[22m[39m
+ [32m✓[39m tests/unit/private-network/vpn-scanner.test.ts [2m([22m[2m2 tests[22m[2m)[22m[32m 4[2mms[22m[39m
+ [32m✓[39m tests/unit/remote-access/request-origin.test.ts [2m([22m[2m10 tests[22m[2m)[22m[32m 4[2mms[22m[39m
+ [32m✓[39m tests/unit/remote-access/network-interface-classifier.test.ts [2m([22m[2m7 tests[22m[2m)[22m[32m 3[2mms[22m[39m
+ [32m✓[39m tests/unit/remote-access/redact-sensitive-url.test.ts [2m([22m[2m6 tests[22m[2m)[22m[32m 3[2mms[22m[39m
+ [32m✓[39m tests/unit/remote-access/default-route.test.ts [2m([22m[2m3 tests[22m[2m)[22m[32m 3[2mms[22m[39m
+ [32m✓[39m tests/unit/remote-access/url-normalization.test.ts [2m([22m[2m3 tests[22m[2m)[22m[32m 2[2mms[22m[39m
+ [32m✓[39m tests/unit/remote-access/ip-address-ranges.test.ts [2m([22m[2m2 tests[22m[2m)[22m[32m 2[2mms[22m[39m
+ [32m✓[39m tests/unit/remote-access/client-facing-url-resolver.test.ts [2m([22m[2m2 tests[22m[2m)[22m[32m 2[2mms[22m[39m
+
+[2m Test Files [22m [1m[32m36 passed[39m[22m[90m (36)[39m
+[2m      Tests [22m [1m[32m286 passed[39m[22m[90m (286)[39m
+[2m   Start at [22m 23:40:19
+[2m   Duration [22m 10.48s[2m (transform 2.14s, setup 1.23s, import 3.83s, tests 1.97s, environment 2ms)[22m
+
+# exit: 0

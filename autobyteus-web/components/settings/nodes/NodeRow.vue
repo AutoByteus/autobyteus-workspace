@@ -260,7 +260,8 @@ const privateMark = computed(() => {
   const peer = props.row.peer
   if (!peer || !peer.paired) return null
   return {
-    via: peer.machine ? 'network' as const : 'address' as const,
+    // autobyteus-736 (UI/UX spec own-vpn-736, Solution Designer C4): a pair over Your VPN has no machine but records its provider.
+    via: peer.machine || peer.provider ? 'network' as const : 'address' as const,
     // CR-T6-006: whose node it is is the pairing record's fact (contract §1), never this desktop's list. A paired record
     // always has it (pairing saves it); only a pair made before node keys has none, and that is `legacy` below, not here.
     role: peer.relation,
@@ -351,11 +352,14 @@ const summaryLabel = computed(() => {
   return view.value.offers.length ? undefined : t(k('detail.emptyOffer'), { name: props.row.name })
 })
 
+/** autobyteus-736 (UI/UX spec own-vpn-736, C5; autobyteus-737 AC-017): a peer paired over a provider that is not on cannot be reached. */
+const providerOff = computed(() => privateMark.value?.via === 'network' && providerOn.value === false)
 const dotClass = computed(() => view.value.different ? 'bg-red-500'
+  : providerOff.value ? 'border-2 border-slate-400 bg-white'
   : view.value.reachable === true ? 'bg-emerald-500'
     : view.value.reachable === false ? 'border-2 border-slate-400 bg-white' : 'bg-slate-300')
 const dotLabel = computed(() => view.value.checking ? t(k('row.checking'))
-  : view.value.reachable === true && !view.value.different ? t(k('row.reachable')) : t(k('row.notReachable')))
+  : view.value.reachable === true && !view.value.different && !providerOff.value ? t(k('row.reachable')) : t(k('row.notReachable')))
 
 const switchDisabled = computed(() => !props.row.nodeId || view.value.checking || dialog.preparing === props.row.key
   // A node that does not answer cannot be set up; turning collaboration off stays possible.

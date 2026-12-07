@@ -1,0 +1,12 @@
+# API-01b EXT-01b fixed (contractVersion one past SUPPORTED_CONTRACT_VERSIONS), rerun of the file
+# Command: env -i ... pnpm -C autobyteus-server-ts exec vitest run tests/e2e/extensions/extension-signed-catalog.e2e.test.ts --maxWorkers=2
+# Commit: 34552db31f + the API/E2E test change
+# Env: as API-01
+# Date: 2026-12-08
+ ✓ tests/e2e/extensions/extension-signed-catalog.e2e.test.ts (7 tests) 5966ms
+     ✓ EXT-01c Install downloads, checks and installs the package, and the extension runs  348ms
+     ✓ EXT-01d Update to a newer catalog version swaps the package and the extension keeps running  348ms
+     ✓ EXT-01e the installed extension is still installed, enabled and ready after a node restart  1692ms
+     ✓ EXT-01f a wrong checksum and a package with a .. entry install nothing and say why  676ms
+ Test Files  1 passed (1)
+      Tests  7 passed (7)

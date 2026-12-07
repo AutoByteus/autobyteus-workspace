@@ -34,7 +34,7 @@ export const GetFoundNodes = gql`
       privateNetwork {
         state
         message
-        nodes { nodeId name address mine machine { id name account sharedBy } }
+        nodes { nodeId name address mine provider machine { id name account sharedBy } }
       }
       localNetwork { nodeId name address }
     }
@@ -46,5 +46,29 @@ export const GetPairRequests = gql`
   query GetPairRequests {
     pendingPairRequests { id nodeId name address machine account receivedAt }
     outstandingPairRequests { requestId address state createdAt }
+  }
+`
+
+/** autobyteus-736 C-5: the Private network card's VPN part (a routed provider such as Your VPN; `notRouted` otherwise). */
+export const PrivateNetworkVpnFields = gql`
+  fragment PrivateNetworkVpnFields on PrivateNetworkVpnGql {
+    state
+    vpns { address range interface }
+    inUse { address range }
+    previous { range address }
+  }
+`
+
+export const GetPrivateNetworkVpn = gql`
+  query GetPrivateNetworkVpn {
+    privateNetwork { vpn { ...PrivateNetworkVpnFields } }
+  }
+  ${PrivateNetworkVpnFields}
+`
+
+/** autobyteus-736 DS-3: what a look through the VPN in use found (the private part of Found only). */
+export const GetVpnFoundNodes = gql`
+  query GetVpnFoundNodes {
+    foundNodes { privateNetwork { state message nodes { nodeId name address provider } } }
   }
 `

@@ -1,0 +1,14 @@
+AUTOBYTEUS_ALLOWED_CLIENT_NETWORKS=10.77.0.0/24
+AUTOBYTEUS_ALLOWED_CLIENT_NETWORKS=10.77.0.0/24
+wg736-a: health 200
+wg736-b: health 200
+== T1 c -> a over WireGuard (10.77.0.1): nodeId=srv_GlEOdm3GNuG2-_KT0XjYdMskbic_k5AB HTTP=200
+== T2 c -> a over the Docker LAN (192.168.0.2): NODE_NETWORK_REFUSED HTTP=403
+== T3 b -> a over WireGuard (node to node): nodeId=srv_GlEOdm3GNuG2-_KT0XjYdMskbic_k5AB HTTP=200
+== T4 a's access-code address (This node card): {"error":"NODE_CREDENTIAL_REQUIRED","code":"NODE_CREDENTIAL_REQUIRED","message":"This node needs a credential. Connect it on the Nodes page."}
+== T5 a's network facts (what Phone Setup offers): {"error":"NODE_CREDENTIAL_REQUIRED","code":"NODE_CREDENTIAL_REQUIRED","message":"This node needs a credential. Connect it on the Nodes page."}
+== T6a access code by CLI without --address: This node has no address another computer can reach. Pass --address <host:port> (where the other computer reaches it).
+== T6b access code by CLI with --address 10.77.0.1:8000, then the setup exchange from c over WireGuard:
+  code made (not printed)
+  code carries address: 10.77.0.1:8000
+  exchange from c over WireGuard: HTTP=201; answer keys: credentialId,credential 
