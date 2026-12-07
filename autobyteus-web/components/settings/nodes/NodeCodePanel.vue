@@ -18,6 +18,8 @@
         <img :src="made.qr" :alt="t(k('qrAlt'))" class="h-[132px] w-[132px] flex-none rounded-md border border-slate-200 bg-white p-1" :class="expired || used ? 'opacity-30' : ''">
         <div class="min-w-0">
           <h4 class="text-sm font-semibold text-slate-900">{{ t(k('title'), { node: nodeName }) }}</h4>
+          <!-- autobyteus-736 (UI/UX spec own-vpn-736): on Your VPN the code carries this node's VPN address (the other computer needs nothing else) -->
+          <p v-if="vpnAddress" class="mt-1 text-[0.8125rem] leading-[1.125rem] text-slate-600" data-testid="node-code-vpn-address">{{ t('nodes.ownVpn.codeAddress', { address: vpnAddress }) }}</p>
           <p class="mt-1 text-[0.8125rem] leading-[1.125rem] text-slate-600">{{ t(k('where')) }}</p>
           <p class="mt-2 flex items-start gap-2 rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-[0.8125rem] leading-[1.125rem] text-amber-900">
             <NodeNoticeIcon class="mt-0.5" tone="warn" />{{ t(k('secret')) }}
@@ -49,6 +51,7 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, ref } from 'vue'
 import NodeNoticeIcon from '~/components/settings/nodes/NodeNoticeIcon.vue'
+import { useOwnVpnStore } from '~/stores/ownVpnStore'
 import { useLocalization } from '~/composables/useLocalization'
 import { toQrCodeDataUrl } from '~/services/qr/qrCodeDataUrlService'
 import { useThisNodeAccessStore } from '~/stores/thisNodeAccessStore'
@@ -63,6 +66,8 @@ const emit = defineEmits<{ used: [] }>()
 const { t } = useLocalization()
 const k = (key: string) => `nodes.nodeCode.${key}`
 const access = useThisNodeAccessStore()
+const ownVpn = useOwnVpnStore()
+const vpnAddress = computed(() => (ownVpn.status?.state === 'using' ? access.codeAddress : null))
 
 const USED_CHECK_MS = 5_000
 const made = ref<{ text: string; qr: string; expiresAt: number } | null>(null)

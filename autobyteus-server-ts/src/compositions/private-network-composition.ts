@@ -9,6 +9,14 @@ import { NodeInfoResponder } from "../private-network/node-info-responder.js";
 import { NodeVisibility } from "../private-network/node-visibility.js";
 import { PrivateNetworkListener } from "../private-network/private-network-listener.js";
 import { PrivateNetworkRole, PrivateNetworkUnavailableError, privateNetworkAddressOf, type PrivateNetworkRelay } from "../private-network/private-network-role.js";
+import { ProviderSwitch } from "../private-network/provider-switch.js";
+import { VpnScanner } from "../private-network/vpn-scanner.js";
+import { normalizeClientAddress } from "../node-access/domain/client-address.js";
+import { createIpNetworkSet, parseIpNetwork, type IpNetwork } from "../node-access/domain/ip-network.js";
+import type { PeerDirectory } from "../remote-collaboration/settings/peer-directory.js";
+import type { PeerClient } from "../remote-collaboration/channel/peer-client.js";
+import { readHostVpns } from "../remote-access/services/vpn-facts.js";
+import { runsInContainer } from "../server-addressing/runs-in-container.js";
 import type { NetworkProviderLookup } from "../remote-collaboration/channel/peer-connector.js";
 import type { PairingPrivateNetwork } from "../remote-collaboration/pairing/peer-pairing.js";
 import { readComputerName } from "../remote-access/services/computer-name.js";
@@ -24,6 +32,8 @@ export type PrivateNetwork = Readonly<{
   role: PrivateNetworkRole;
   /** The Nodes tab's Found lists (private and local network). */
   found: FoundNodes;
+  /** autobyteus-736 C-6: the one place that turns one network provider off and another on. */
+  providerSwitch: ProviderSwitch;
   /** "Visible on my local network": the DNS-SD announcement that follows the switch. */
   announcer: LocalNetworkAnnouncer;
   httpServer(): http.Server;
@@ -56,7 +66,21 @@ export const processNetworkRelay = (): Promise<PrivateNetworkRelay> => processPr
 export const processNetworkProvider: NetworkProviderLookup = Object.freeze({
   providerId: async () => processPrivateNetwork?.role.providerId() ?? null,
   providerName: async (id: string) => processPrivateNetwork?.role.providerName(id) ?? id,
+  kindOf: async (id: string) => processPrivateNetwork?.role.kindOf(id) ?? null,
 });
+
+/** Whether an address (a client's, or a peer URL's host) lies inside the VPN the routed provider in use accepts. */
+const insideVpnInUse = async (role: PrivateNetworkRole, address: string): Promise<string | null> => {
+  const client = normalizeClientAddress(address);
+  const inUse = client?.family === "ipv4" ? await role.vpnInUse().catch(() => null) : null;
+  if (!client || !inUse) return null;
+  const networks = inUse.acceptedRanges.map(parseIpNetwork).filter((network): network is IpNetwork => network !== null);
+  return createIpNetworkSet(networks).contains(client.normalized, client.family) ? inUse.provider : null;
+};
+
+const hostOf = (url: string): string | null => {
+  try { return new URL(url).hostname; } catch { return null; }
+};
 
 /** This node's private network as pairing reads it (read at use: it is composed after remote collaboration). */
 export const processPairingPrivateNetwork: PairingPrivateNetwork = Object.freeze({
@@ -77,7 +101,15 @@ export const processPairingPrivateNetwork: PairingPrivateNetwork = Object.freeze
     const found = await processPrivateNetwork.role.machine(machine);
     return found ? privateNetworkAddressOf(found.ip) : undefined;
   },
+  routedProviderFor: async (address: string) => {
+    const host = hostOf(address);
+    return processPrivateNetwork && host ? insideVpnInUse(processPrivateNetwork.role, host) : null;
+  },
 });
+
+/** autobyteus-736: this node's address on the VPN the routed provider in use uses; `null` when none is in use. */
+export const processVpnInUseAddress = async (): Promise<string | null> =>
+  (await processPrivateNetwork?.role.vpnInUse().catch(() => null))?.address ?? null;
 
 /** The process's private network, for the GraphQL resolvers (framework edge); it throws where none is composed. */
 export const getProcessPrivateNetwork = (): PrivateNetwork => {
@@ -95,11 +127,13 @@ export const getProcessPrivateNetwork = (): PrivateNetwork => {
 export const composePrivateNetwork = async (input: Readonly<{
   dataDir: string;
   httpServer(): http.Server;
-  extensions: Pick<ExtensionManager, "enabledProvider" | "callAction" | "list">;
-  /** The node's peers (left out of Found) and its outbound client (asks a private address who answers there). */
-  remoteCollaboration: Readonly<{ peers: ConstructorParameters<typeof FoundNodes>[0]["peers"]; client: ConstructorParameters<typeof FoundNodes>[0]["info"] }>;
+  extensions: Pick<ExtensionManager, "enabledProvider" | "callAction" | "list" | "installedDescription" | "setEnabled" | "onRemoved">;
+  /** The node's peers (left out of Found; a switch names those paired over the old provider) and its outbound client. */
+  remoteCollaboration: Readonly<{ peers: Pick<PeerDirectory, "list">; client: Pick<PeerClient, "fetchNodeInfo"> }>;
 }>): Promise<PrivateNetwork> => {
-  const role = new PrivateNetworkRole({ extensions: input.extensions });
+  const network = getNodeNetworkService();
+  const changed = () => network.admissionFactsChanged();
+  const role = new PrivateNetworkRole({ extensions: input.extensions, hostVpns: () => readHostVpns(), runsInContainer, changed });
   const listener = new PrivateNetworkListener({ dataDir: input.dataDir, httpServer: input.httpServer, providerId: () => role.providerId() });
   await listener.start();
   const localNetworkAllowed = async () => (await getNodeNetworkService().readAdmissionFacts()).localNetwork?.allowed === true;
@@ -117,12 +151,32 @@ export const composePrivateNetwork = async (input: Readonly<{
   input.httpServer().on("listening", onListening);
   if (input.httpServer().listening) onListening();
   const browser = new LocalNetworkBrowser();
-  const info = new NodeInfoResponder({ visibility, ownNodeId, ownName: () => readComputerName() });
+  const info = new NodeInfoResponder({ visibility, ownNodeId, ownName: () => readComputerName(),
+    onVpnInUse: async (clientAddress) => (await insideVpnInUse(role, clientAddress)) !== null });
+  const providerSwitch = new ProviderSwitch({ extensions: input.extensions, role, peers: input.remoteCollaboration.peers, visibility, changed });
+  // REQ-008: removing the routed provider that was on stops using its VPN (its choice goes with its folder) and turns
+  // visibility off.
+  const offRemoved = input.extensions.onRemoved(({ description, wasOn }) => {
+    if (!wasOn || description.provides !== "private-network" || description.networkKind !== "routed") return;
+    void visibility.set({ privateNetwork: false }).catch(() => undefined);
+    changed();
+  });
+  // C-3: admission accepts the VPN in use, and during a switch the old routed provider's VPN (the hold).
+  network.setVpnAdmissionSource(async () => {
+    const inUse = await role.vpnInUse().catch(() => null);
+    const ranges = [...(providerSwitch.heldRanges() ?? []), ...(inUse?.acceptedRanges ?? [])];
+    return ranges.length ? Object.freeze({ acceptedRanges: Object.freeze([...new Set(ranges)]) }) : null;
+  });
   const composed: PrivateNetwork = Object.freeze({
-    listener, visibility, info, role, httpServer: input.httpServer, announcer: announcing,
-    found: new FoundNodes({ role, info: input.remoteCollaboration.client, peers: input.remoteCollaboration.peers, ownNodeId, localNetwork: browser }),
+    listener, visibility, info, role, providerSwitch, httpServer: input.httpServer, announcer: announcing,
+    found: new FoundNodes({ role, info: input.remoteCollaboration.client, peers: input.remoteCollaboration.peers, ownNodeId, localNetwork: browser,
+      vpn: new VpnScanner({ info: input.remoteCollaboration.client }) }),
     close: async () => {
-      if (processPrivateNetwork === composed) processPrivateNetwork = null;
+      if (processPrivateNetwork === composed) {
+        processPrivateNetwork = null;
+        network.setVpnAdmissionSource(null);
+      }
+      offRemoved();
       clearInterval(resync);
       input.httpServer().off("listening", onListening);
       browser.close();

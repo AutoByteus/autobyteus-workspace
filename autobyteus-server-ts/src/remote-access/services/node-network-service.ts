@@ -33,6 +33,12 @@ import { normalizeNodeBaseUrl } from "./url-normalization.js";
 
 const NETWORK_ID_PATTERN = /^(?:gw_[0-9a-f]{16}|this-computer)$/;
 
+/**
+ * autobyteus-736 C-3: the VPN the routed network provider in use accepts connections from (`null`: none in use), asked
+ * when admission reads its facts; set by the private network's composition.
+ */
+export type VpnAdmissionSource = () => Promise<Readonly<{ acceptedRanges: readonly string[] }> | null>;
+
 /** The facts this service reads from the computer; replaced in tests. */
 export type NodeNetworkFactsSource = {
   runsInContainer(): boolean;
@@ -100,6 +106,7 @@ type ComputerInterfaces = Readonly<{
  */
 export class NodeNetworkService implements NetworkAdmissionFactsSource {
   private readonly events = new EventEmitter();
+  private vpnAdmission: VpnAdmissionSource | null = null;
 
   constructor(
     private readonly facts: NodeNetworkFactsSource = systemFactsSource,
@@ -157,16 +164,31 @@ export class NodeNetworkService implements NetworkAdmissionFactsSource {
 
   async readAdmissionFacts(): Promise<NetworkAdmissionFacts> {
     if (this.facts.runsInContainer()) {
-      return { runsInContainer: true, tailscaleAddresses: [], localNetwork: null };
+      return { runsInContainer: true, tailscaleAddresses: [], localNetwork: null, vpnNetwork: null };
     }
-    const { entries, classified, localNetworkId } = await this.readComputerInterfaces();
+    const [{ entries, classified, localNetworkId }, vpnNetwork] = await Promise.all([
+      this.readComputerInterfaces(),
+      // A routed provider that cannot answer now accepts nothing (fail closed); the rest of the facts still count.
+      this.vpnAdmission ? this.vpnAdmission().catch(() => null) : Promise.resolve(null),
+    ]);
     return {
       runsInContainer: false,
       tailscaleAddresses: classified.tailscale ? tailscaleInterfaceAddresses(entries, classified.tailscale.address) : [],
       localNetwork: classified.localSubnets.length > 0
         ? { subnets: classified.localSubnets, allowed: await this.allowedStore.isAllowed(localNetworkId) }
         : null,
+      vpnNetwork,
     };
+  }
+
+  /** autobyteus-736: where the routed provider's VPN comes from (the private network's composition sets it once). */
+  setVpnAdmissionSource(source: VpnAdmissionSource | null): void {
+    this.vpnAdmission = source;
+  }
+
+  /** The facts changed (a routed provider used or stopped using its VPN; a provider switch): admission reads them again now. */
+  admissionFactsChanged(): void {
+    this.events.emit("admissionFactsChanged");
   }
 
   onAdmissionFactsChanged(listener: () => void): () => void {
@@ -179,7 +201,7 @@ export class NodeNetworkService implements NetworkAdmissionFactsSource {
       throw new RemoteAccessError("REMOTE_ACCESS_NETWORK_ID_INVALID", "Unknown local network ID.", 400);
     }
     await this.allowedStore.setAllowed(networkId, allowed);
-    this.events.emit("admissionFactsChanged");
+    this.admissionFactsChanged();
   }
 
   private async readComputerInterfaces(): Promise<ComputerInterfaces> {

@@ -1,4 +1,5 @@
 import type { ExtensionManager } from "../extensions/services/extension-manager.js";
+import type { HostVpn } from "../remote-access/services/vpn-facts.js";
 
 /** The network program's states (design § Data Contract, role action `status`). */
 export type PrivateNetworkState = "notJoined" | "waitingApproval" | "joined" | "expired" | "signedOut" | "unreachable";
@@ -33,9 +34,36 @@ export type PrivateNetworkOverview = Readonly<{
   machines: readonly PrivateNetworkMachine[];
 }>;
 
+/** A network provider's kind (autobyteus-736 C-1): `routed` uses the computer's own VPN; `overlay` runs its own network (Tailscale). */
+export type NetworkProviderKind = "routed" | "overlay";
+
+/** A routed provider's stored choice (C-2): by the VPN's range, or by its address when the range is not known. */
+export type VpnChoice = Readonly<{ range: string }> | Readonly<{ address: string }>;
+/** A VPN as the card lists it. */
+export type VpnSummary = Readonly<{ address: string; range: string | null; interface: string }>;
+/** A routed provider's `status` (C-2): `joined` ⇔ the chosen VPN is connected (`network`). */
+export type RoutedStatus = Readonly<{
+  state: "notJoined" | "joined" | "unreachable";
+  message: string;
+  chosen: VpnChoice | null;
+  network: VpnSummary | null;
+}>;
+/** The VPN this node uses now, with what core's facts say it accepts (admission, discovery, access code, pairing). */
+export type VpnInUse = Readonly<{ provider: string; address: string; range: string | null; acceptedRanges: readonly string[] }>;
+
+/** The Private network card's VPN part (C-2a, C-5), classified here only. */
+export type VpnOverview = Readonly<{
+  state: "noVpn" | "vpnOff" | "offer" | "vpnChanged" | "inUse" | "container" | "notRouted";
+  vpns: readonly VpnSummary[];
+  inUse: Readonly<{ address: string; range: string | null }> | null;
+  previous: VpnChoice | null;
+}>;
+
+const ROUTED_STATES: readonly RoutedStatus["state"][] = ["notJoined", "joined", "unreachable"];
+
 /** Why the role could not answer: no extension provides it here, or its answer was not what the role promises. */
 export class PrivateNetworkUnavailableError extends Error {
-  constructor(readonly code: "PRIVATE_NETWORK_NOT_SET_UP" | "PRIVATE_NETWORK_BAD_ANSWER", message: string) {
+  constructor(readonly code: "PRIVATE_NETWORK_NOT_SET_UP" | "PRIVATE_NETWORK_BAD_ANSWER" | "VPN_NOT_CONNECTED", message: string) {
     super(message);
     this.name = "PrivateNetworkUnavailableError";
   }
@@ -44,6 +72,21 @@ export class PrivateNetworkUnavailableError extends Error {
 const isRecord = (value: unknown): value is Record<string, unknown> => typeof value === "object" && value !== null && !Array.isArray(value);
 const text = (value: unknown, max = 512): value is string => typeof value === "string" && value.length > 0 && value.length <= max;
 const optionalText = (value: unknown): string | null => (text(value) ? value : null);
+
+const choiceOf = (value: unknown): VpnChoice | null | undefined => {
+  if (value === null) return null;
+  if (isRecord(value) && text(value.range, 64)) return Object.freeze({ range: value.range });
+  if (isRecord(value) && text(value.address, 64)) return Object.freeze({ address: value.address });
+  return undefined;
+};
+
+const vpnOf = (value: unknown): VpnSummary | null | undefined => {
+  if (value === null) return null;
+  if (!isRecord(value) || !text(value.address, 64) || !text(value.interface, 64) || !(value.range === null || text(value.range, 64))) return undefined;
+  return Object.freeze({ address: value.address, range: value.range as string | null, interface: value.interface });
+};
+
+const summaryOf = (vpn: HostVpn): VpnSummary => Object.freeze({ address: vpn.address, range: vpn.range, interface: vpn.interface });
 
 const machineOf = (value: unknown): PrivateNetworkMachine | null => {
   if (!isRecord(value) || !text(value.name) || !text(value.ip, 64) || !text(value.id) || typeof value.online !== "boolean") return null;
@@ -57,7 +100,14 @@ const machineOf = (value: unknown): PrivateNetworkMachine | null => {
  * result, never a silent fallback).
  */
 export class PrivateNetworkRole {
-  constructor(private readonly dependencies: Readonly<{ extensions: Pick<ExtensionManager, "enabledProvider" | "callAction" | "list"> }>) {}
+  constructor(private readonly dependencies: Readonly<{
+    extensions: Pick<ExtensionManager, "enabledProvider" | "callAction" | "list" | "installedDescription">;
+    /** autobyteus-736: the VPNs this computer is on (core's facts), whether this node runs in a container, and the
+     * admission refresh after a routed provider's choice changes. */
+    hostVpns?(): Promise<readonly HostVpn[]>;
+    runsInContainer?(): boolean;
+    changed?(): void;
+  }>) {}
 
   async status(): Promise<PrivateNetworkStatus> {
     const answer = await this.call("status");
@@ -97,7 +147,9 @@ export class PrivateNetworkRole {
       return Object.freeze({ state: notSetUp ? "notSetUp" : "unreachable", message: error instanceof Error ? error.message : String(error),
         machine: null, machines: Object.freeze([]) });
     }
-    const machines = status.state === "joined" ? await this.machines().catch(() => Object.freeze([]) as readonly PrivateNetworkMachine[]) : Object.freeze([]);
+    // A routed provider (autobyteus-736) keeps no machine list: its VPN part is `vpnOverview`.
+    const listsMachines = status.state === "joined" && status.machine !== null;
+    const machines = listsMachines ? await this.machines().catch(() => Object.freeze([]) as readonly PrivateNetworkMachine[]) : Object.freeze([]);
     return Object.freeze({ state: status.state, message: status.message, machine: status.machine, machines });
   }
 
@@ -115,6 +167,85 @@ export class PrivateNetworkRole {
     return (await this.machines()).find((machine) => machine.id === id) ?? null;
   }
 
+  /** The kind of a network provider (autobyteus-736): `routed` from its package's `networkKind`; `null` when it is not installed. */
+  async kindOf(id: string): Promise<NetworkProviderKind | null> {
+    const description = await this.dependencies.extensions.installedDescription(id);
+    if (description?.provides !== "private-network") return null;
+    return description.networkKind === "routed" ? "routed" : "overlay";
+  }
+
+  /** A routed provider's status (C-2), read strictly. */
+  async routedStatus(): Promise<RoutedStatus> {
+    return this.readRouted(await this.call("status"), "status");
+  }
+
+  /**
+   * "Use this network" (C-2 `useNetwork`): the routed provider stores the choice; admission reads its facts again now.
+   * `VPN_NOT_CONNECTED` when no VPN of this computer has that address.
+   */
+  async useNetwork(address: string): Promise<RoutedStatus> {
+    await this.requireRouted();
+    if (!(await this.hostVpns()).some((vpn) => vpn.address === address)) {
+      throw new PrivateNetworkUnavailableError("VPN_NOT_CONNECTED", `No VPN is connected at ${address} on this computer.`);
+    }
+    try {
+      return this.readRouted(await this.call("useNetwork", { address }), "useNetwork");
+    } finally {
+      this.dependencies.changed?.();
+    }
+  }
+
+  /** "Stop using this network" (C-2 `stopUsing`). */
+  async stopUsing(): Promise<RoutedStatus> {
+    await this.requireRouted();
+    try {
+      return this.readRouted(await this.call("stopUsing"), "stopUsing");
+    } finally {
+      this.dependencies.changed?.();
+    }
+  }
+
+  /**
+   * The VPN this node uses now (`null`: no routed provider on, or its chosen VPN is not connected). Its accepted ranges
+   * come from core's own facts for the VPN the provider names, never from the extension.
+   */
+  async vpnInUse(): Promise<VpnInUse | null> {
+    const provider = await this.providerId();
+    if (!provider || await this.kindOf(provider) !== "routed") return null;
+    const status = await this.routedStatus();
+    if (!status.network) return null;
+    const network = status.network;
+    const vpn = (await this.hostVpns()).find((candidate) => candidate.address === network.address);
+    return vpn ? Object.freeze({ provider, address: vpn.address, range: vpn.range, acceptedRanges: vpn.acceptedRanges }) : null;
+  }
+
+  /**
+   * The card's VPN state (C-2a), in this order: container → not routed → in use → changed → off → offer → none.
+   * Never throws: a routed provider that cannot answer reads as `notRouted` (the overview says why).
+   */
+  async vpnOverview(): Promise<VpnOverview> {
+    const overview = (state: VpnOverview["state"], vpns: readonly VpnSummary[] = [], inUse: VpnOverview["inUse"] = null, previous: VpnChoice | null = null) =>
+      Object.freeze({ state, vpns: Object.freeze([...vpns]), inUse, previous });
+    if (this.dependencies.runsInContainer?.()) return overview("container");
+    const provider = await this.providerId();
+    if (!provider || await this.kindOf(provider) !== "routed") return overview("notRouted");
+    let status: RoutedStatus;
+    let vpns: VpnSummary[];
+    try {
+      [status, vpns] = await Promise.all([this.routedStatus(), this.hostVpns().then((all) => all.map(summaryOf))]);
+    } catch {
+      return overview("notRouted");
+    }
+    if (status.network) return overview("inUse", vpns, Object.freeze({ address: status.network.address, range: status.network.range }));
+    if (status.chosen) return overview(vpns.length ? "vpnChanged" : "vpnOff", vpns, null, status.chosen);
+    return overview(vpns.length ? "offer" : "noVpn", vpns);
+  }
+
+  /** The VPNs this computer is on now (core's facts); none where they cannot be read. */
+  hostVpns(): Promise<readonly HostVpn[]> {
+    return this.dependencies.hostVpns?.() ?? Promise.resolve([]);
+  }
+
   /** The network provider extension that is on and provides the role (e.g. `private-network-tailscale`); `null` when none is. */
   providerId(): Promise<string | null> {
     return this.dependencies.extensions.enabledProvider("private-network");
@@ -126,10 +257,26 @@ export class PrivateNetworkRole {
     return extensions.find((item) => item.id === id)?.name ?? id;
   }
 
-  private async call(action: "status" | "machines" | "relay"): Promise<unknown> {
+  private async call(action: "status" | "machines" | "relay" | "useNetwork" | "stopUsing", json: unknown = null): Promise<unknown> {
     const id = await this.providerId();
     if (!id) throw new PrivateNetworkUnavailableError("PRIVATE_NETWORK_NOT_SET_UP", "No private network is set up on this node.");
-    return this.dependencies.extensions.callAction(id, action, { json: null, bytes: null });
+    return this.dependencies.extensions.callAction(id, action, { json, bytes: null });
+  }
+
+  /** `useNetwork` and `stopUsing` are a routed provider's actions only. */
+  private async requireRouted(): Promise<void> {
+    const provider = await this.providerId();
+    if (!provider || await this.kindOf(provider) !== "routed") {
+      throw new PrivateNetworkUnavailableError("PRIVATE_NETWORK_NOT_SET_UP", "No network provider that uses this computer's VPN is on on this node.");
+    }
+  }
+
+  private readRouted(answer: unknown, action: string): RoutedStatus {
+    if (!isRecord(answer) || !ROUTED_STATES.includes(answer.state as RoutedStatus["state"]) || typeof answer.message !== "string") throw this.bad(action);
+    const chosen = choiceOf(answer.chosen ?? null);
+    const network = vpnOf(answer.network ?? null);
+    if (chosen === undefined || network === undefined) throw this.bad(action);
+    return Object.freeze({ state: answer.state as RoutedStatus["state"], message: answer.message, chosen, network });
   }
 
   private bad(action: string): PrivateNetworkUnavailableError {

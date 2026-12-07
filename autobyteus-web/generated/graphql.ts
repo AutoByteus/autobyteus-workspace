@@ -1290,6 +1290,7 @@ export type ExtensionItemGql = {
   installedVersion?: Maybe<Scalars['String']['output']>;
   message?: Maybe<Scalars['String']['output']>;
   name: Scalars['String']['output'];
+  networkKind?: Maybe<Scalars['String']['output']>;
   notAvailableReason?: Maybe<Scalars['String']['output']>;
   platforms: Array<Scalars['String']['output']>;
   progress?: Maybe<ExtensionProgressGql>;
@@ -1338,10 +1339,11 @@ export type FoundOnLocalNetworkGql = {
 export type FoundOnPrivateNetworkGql = {
   __typename?: 'FoundOnPrivateNetworkGql';
   address: Scalars['String']['output'];
-  machine: FoundMachineGql;
+  machine?: Maybe<FoundMachineGql>;
   mine: Scalars['Boolean']['output'];
   name: Scalars['String']['output'];
   nodeId: Scalars['String']['output'];
+  provider: Scalars['String']['output'];
 };
 
 export type FoundOnPrivateNetworkListGql = {
@@ -1398,6 +1400,13 @@ export type HealthStatus = {
   __typename?: 'HealthStatus';
   message: Scalars['String']['output'];
   status: Scalars['String']['output'];
+};
+
+export type HostVpnGql = {
+  __typename?: 'HostVpnGql';
+  address: Scalars['String']['output'];
+  interface: Scalars['String']['output'];
+  range?: Maybe<Scalars['String']['output']>;
 };
 
 export type ImportAgentPackageInput = {
@@ -2023,6 +2032,7 @@ export type Mutation = {
   startAgentRuntimeSignIn: Scalars['Boolean']['output'];
   startMemoryIndexing: Scalars['Boolean']['output'];
   startMemorySync: MemorySyncRunResultGql;
+  stopUsingVpnNetwork: PrivateNetworkVpnGql;
   terminateAgentOrgRun: AgentOrgRunMutationResult;
   terminateAgentRun: TerminateAgentRunResult;
   terminateAgentTeamRun: TerminateAgentTeamRunResult;
@@ -2051,6 +2061,7 @@ export type Mutation = {
   uploadSkillFile: Scalars['Boolean']['output'];
   useEmbeddingModel: Scalars['Boolean']['output'];
   useGeminiMode: GeminiConfigurationCommandResult;
+  useVpnNetwork: PrivateNetworkVpnGql;
   writeFileContent: Scalars['String']['output'];
 };
 
@@ -2765,6 +2776,11 @@ export type MutationUseGeminiModeArgs = {
 };
 
 
+export type MutationUseVpnNetworkArgs = {
+  address: Scalars['String']['input'];
+};
+
+
 export type MutationWriteFileContentArgs = {
   content: Scalars['String']['input'];
   filePath: Scalars['String']['input'];
@@ -2884,6 +2900,7 @@ export type PrivateNetworkGql = {
   message: Scalars['String']['output'];
   possiblyBlocked: Array<PossiblyBlockedNodeGql>;
   state: Scalars['String']['output'];
+  vpn: PrivateNetworkVpnGql;
 };
 
 export type PrivateNetworkMachineGql = {
@@ -2902,6 +2919,14 @@ export type PrivateNetworkThisMachineGql = {
   id: Scalars['String']['output'];
   ip: Scalars['String']['output'];
   name: Scalars['String']['output'];
+};
+
+export type PrivateNetworkVpnGql = {
+  __typename?: 'PrivateNetworkVpnGql';
+  inUse?: Maybe<VpnInUseGql>;
+  previous?: Maybe<VpnChoiceGql>;
+  state: Scalars['String']['output'];
+  vpns: Array<HostVpnGql>;
 };
 
 export type Project = {
@@ -4632,6 +4657,18 @@ export type UsageStatistics = {
   totalCost?: Maybe<Scalars['Float']['output']>;
 };
 
+export type VpnChoiceGql = {
+  __typename?: 'VpnChoiceGql';
+  address?: Maybe<Scalars['String']['output']>;
+  range?: Maybe<Scalars['String']['output']>;
+};
+
+export type VpnInUseGql = {
+  __typename?: 'VpnInUseGql';
+  address: Scalars['String']['output'];
+  range?: Maybe<Scalars['String']['output']>;
+};
+
 export type WorkJournalDay = {
   __typename?: 'WorkJournalDay';
   day: Scalars['String']['output'];
@@ -5102,21 +5139,21 @@ export type InstallExtensionMutationVariables = Exact<{
 }>;
 
 
-export type InstallExtensionMutation = { __typename?: 'Mutation', installExtension?: { __typename?: 'ExtensionItemGql', id: string, name: string, description: string, translations?: any | null, platforms: Array<string>, provides?: string | null, state: string, catalogVersion?: string | null, notAvailableReason?: string | null, installedVersion?: string | null, enabled?: boolean | null, ready?: boolean | null, message?: string | null, starting: boolean, update?: string | null, failureMessage?: string | null, progress?: { __typename?: 'ExtensionProgressGql', message: string, percent?: number | null } | null } | null };
+export type InstallExtensionMutation = { __typename?: 'Mutation', installExtension?: { __typename?: 'ExtensionItemGql', id: string, name: string, description: string, translations?: any | null, platforms: Array<string>, provides?: string | null, networkKind?: string | null, state: string, catalogVersion?: string | null, notAvailableReason?: string | null, installedVersion?: string | null, enabled?: boolean | null, ready?: boolean | null, message?: string | null, starting: boolean, update?: string | null, failureMessage?: string | null, progress?: { __typename?: 'ExtensionProgressGql', message: string, percent?: number | null } | null } | null };
 
 export type UpdateExtensionMutationVariables = Exact<{
   id: Scalars['String']['input'];
 }>;
 
 
-export type UpdateExtensionMutation = { __typename?: 'Mutation', updateExtension?: { __typename?: 'ExtensionItemGql', id: string, name: string, description: string, translations?: any | null, platforms: Array<string>, provides?: string | null, state: string, catalogVersion?: string | null, notAvailableReason?: string | null, installedVersion?: string | null, enabled?: boolean | null, ready?: boolean | null, message?: string | null, starting: boolean, update?: string | null, failureMessage?: string | null, progress?: { __typename?: 'ExtensionProgressGql', message: string, percent?: number | null } | null } | null };
+export type UpdateExtensionMutation = { __typename?: 'Mutation', updateExtension?: { __typename?: 'ExtensionItemGql', id: string, name: string, description: string, translations?: any | null, platforms: Array<string>, provides?: string | null, networkKind?: string | null, state: string, catalogVersion?: string | null, notAvailableReason?: string | null, installedVersion?: string | null, enabled?: boolean | null, ready?: boolean | null, message?: string | null, starting: boolean, update?: string | null, failureMessage?: string | null, progress?: { __typename?: 'ExtensionProgressGql', message: string, percent?: number | null } | null } | null };
 
 export type RemoveExtensionMutationVariables = Exact<{
   id: Scalars['String']['input'];
 }>;
 
 
-export type RemoveExtensionMutation = { __typename?: 'Mutation', removeExtension?: { __typename?: 'ExtensionItemGql', id: string, name: string, description: string, translations?: any | null, platforms: Array<string>, provides?: string | null, state: string, catalogVersion?: string | null, notAvailableReason?: string | null, installedVersion?: string | null, enabled?: boolean | null, ready?: boolean | null, message?: string | null, starting: boolean, update?: string | null, failureMessage?: string | null, progress?: { __typename?: 'ExtensionProgressGql', message: string, percent?: number | null } | null } | null };
+export type RemoveExtensionMutation = { __typename?: 'Mutation', removeExtension?: { __typename?: 'ExtensionItemGql', id: string, name: string, description: string, translations?: any | null, platforms: Array<string>, provides?: string | null, networkKind?: string | null, state: string, catalogVersion?: string | null, notAvailableReason?: string | null, installedVersion?: string | null, enabled?: boolean | null, ready?: boolean | null, message?: string | null, starting: boolean, update?: string | null, failureMessage?: string | null, progress?: { __typename?: 'ExtensionProgressGql', message: string, percent?: number | null } | null } | null };
 
 export type SetExtensionEnabledMutationVariables = Exact<{
   id: Scalars['String']['input'];
@@ -5124,7 +5161,7 @@ export type SetExtensionEnabledMutationVariables = Exact<{
 }>;
 
 
-export type SetExtensionEnabledMutation = { __typename?: 'Mutation', setExtensionEnabled?: { __typename?: 'ExtensionItemGql', id: string, name: string, description: string, translations?: any | null, platforms: Array<string>, provides?: string | null, state: string, catalogVersion?: string | null, notAvailableReason?: string | null, installedVersion?: string | null, enabled?: boolean | null, ready?: boolean | null, message?: string | null, starting: boolean, update?: string | null, failureMessage?: string | null, progress?: { __typename?: 'ExtensionProgressGql', message: string, percent?: number | null } | null } | null };
+export type SetExtensionEnabledMutation = { __typename?: 'Mutation', setExtensionEnabled?: { __typename?: 'ExtensionItemGql', id: string, name: string, description: string, translations?: any | null, platforms: Array<string>, provides?: string | null, networkKind?: string | null, state: string, catalogVersion?: string | null, notAvailableReason?: string | null, installedVersion?: string | null, enabled?: boolean | null, ready?: boolean | null, message?: string | null, starting: boolean, update?: string | null, failureMessage?: string | null, progress?: { __typename?: 'ExtensionProgressGql', message: string, percent?: number | null } | null } | null };
 
 export type WriteFileContentMutationVariables = Exact<{
   workspaceId: Scalars['String']['input'];
@@ -5452,6 +5489,18 @@ export type CancelPairRequestMutationVariables = Exact<{
 
 
 export type CancelPairRequestMutation = { __typename?: 'Mutation', cancelPairRequest: boolean };
+
+export type UseVpnNetworkMutationVariables = Exact<{
+  address: Scalars['String']['input'];
+}>;
+
+
+export type UseVpnNetworkMutation = { __typename?: 'Mutation', useVpnNetwork: { __typename?: 'PrivateNetworkVpnGql', state: string, vpns: Array<{ __typename?: 'HostVpnGql', address: string, range?: string | null, interface: string }>, inUse?: { __typename?: 'VpnInUseGql', address: string, range?: string | null } | null, previous?: { __typename?: 'VpnChoiceGql', range?: string | null, address?: string | null } | null } };
+
+export type StopUsingVpnNetworkMutationVariables = Exact<{ [key: string]: never; }>;
+
+
+export type StopUsingVpnNetworkMutation = { __typename?: 'Mutation', stopUsingVpnNetwork: { __typename?: 'PrivateNetworkVpnGql', state: string, vpns: Array<{ __typename?: 'HostVpnGql', address: string, range?: string | null, interface: string }>, inUse?: { __typename?: 'VpnInUseGql', address: string, range?: string | null } | null, previous?: { __typename?: 'VpnChoiceGql', range?: string | null, address?: string | null } | null } };
 
 export type CreateProjectMutationVariables = Exact<{
   input: CreateProjectInput;
@@ -5808,14 +5857,14 @@ export type EmbeddingSettingsStatusQueryVariables = Exact<{ [key: string]: never
 
 export type EmbeddingSettingsStatusQuery = { __typename?: 'Query', embeddingModelsStatus: { __typename?: 'EmbeddingModelsStatus', activeModelId: string, defaultModelId: string, onDiskBytes: number, models: Array<{ __typename?: 'EmbeddingModelInfo', id: string, displayName: string, languages: Array<string>, downloadBytes: number, file: { __typename?: 'EmbeddingModelFile', state: EmbeddingModelFileStateKind, done?: number | null, total?: number | null, reason?: string | null }, activeDisplay?: { __typename?: 'EmbeddingActiveModelDisplay', state: EmbeddingActiveDisplayState, phase?: EmbeddingPreparingPhase | null, done?: number | null, total?: number | null, reason?: string | null } | null }> }, projectTaskIndexes: Array<{ __typename?: 'ProjectTaskIndex', projectId: string, name: string, state: ProjectTaskIndexState, done?: number | null, total?: number | null, changed?: number | null }> };
 
-export type ExtensionItemFieldsFragment = { __typename?: 'ExtensionItemGql', id: string, name: string, description: string, translations?: any | null, platforms: Array<string>, provides?: string | null, state: string, catalogVersion?: string | null, notAvailableReason?: string | null, installedVersion?: string | null, enabled?: boolean | null, ready?: boolean | null, message?: string | null, starting: boolean, update?: string | null, failureMessage?: string | null, progress?: { __typename?: 'ExtensionProgressGql', message: string, percent?: number | null } | null };
+export type ExtensionItemFieldsFragment = { __typename?: 'ExtensionItemGql', id: string, name: string, description: string, translations?: any | null, platforms: Array<string>, provides?: string | null, networkKind?: string | null, state: string, catalogVersion?: string | null, notAvailableReason?: string | null, installedVersion?: string | null, enabled?: boolean | null, ready?: boolean | null, message?: string | null, starting: boolean, update?: string | null, failureMessage?: string | null, progress?: { __typename?: 'ExtensionProgressGql', message: string, percent?: number | null } | null };
 
 export type GetExtensionsQueryVariables = Exact<{
   refreshCatalog?: InputMaybe<Scalars['Boolean']['input']>;
 }>;
 
 
-export type GetExtensionsQuery = { __typename?: 'Query', extensions: { __typename?: 'ExtensionListGql', catalog: string, platform: string, extensions: Array<{ __typename?: 'ExtensionItemGql', id: string, name: string, description: string, translations?: any | null, platforms: Array<string>, provides?: string | null, state: string, catalogVersion?: string | null, notAvailableReason?: string | null, installedVersion?: string | null, enabled?: boolean | null, ready?: boolean | null, message?: string | null, starting: boolean, update?: string | null, failureMessage?: string | null, progress?: { __typename?: 'ExtensionProgressGql', message: string, percent?: number | null } | null }> } };
+export type GetExtensionsQuery = { __typename?: 'Query', extensions: { __typename?: 'ExtensionListGql', catalog: string, platform: string, extensions: Array<{ __typename?: 'ExtensionItemGql', id: string, name: string, description: string, translations?: any | null, platforms: Array<string>, provides?: string | null, networkKind?: string | null, state: string, catalogVersion?: string | null, notAvailableReason?: string | null, installedVersion?: string | null, enabled?: boolean | null, ready?: boolean | null, message?: string | null, starting: boolean, update?: string | null, failureMessage?: string | null, progress?: { __typename?: 'ExtensionProgressGql', message: string, percent?: number | null } | null }> } };
 
 export type GetExtensionLogQueryVariables = Exact<{
   id: Scalars['String']['input'];
@@ -6090,12 +6139,24 @@ export type GetNodeVisibilityQuery = { __typename?: 'Query', nodeVisibility: { _
 export type GetFoundNodesQueryVariables = Exact<{ [key: string]: never; }>;
 
 
-export type GetFoundNodesQuery = { __typename?: 'Query', foundNodes: { __typename?: 'FoundNodesGql', privateNetwork: { __typename?: 'FoundOnPrivateNetworkListGql', state: string, message: string, nodes: Array<{ __typename?: 'FoundOnPrivateNetworkGql', nodeId: string, name: string, address: string, mine: boolean, machine: { __typename?: 'FoundMachineGql', id: string, name: string, account?: string | null, sharedBy?: string | null } }> }, localNetwork: Array<{ __typename?: 'FoundOnLocalNetworkGql', nodeId: string, name: string, address: string }> } };
+export type GetFoundNodesQuery = { __typename?: 'Query', foundNodes: { __typename?: 'FoundNodesGql', privateNetwork: { __typename?: 'FoundOnPrivateNetworkListGql', state: string, message: string, nodes: Array<{ __typename?: 'FoundOnPrivateNetworkGql', nodeId: string, name: string, address: string, mine: boolean, provider: string, machine?: { __typename?: 'FoundMachineGql', id: string, name: string, account?: string | null, sharedBy?: string | null } | null }> }, localNetwork: Array<{ __typename?: 'FoundOnLocalNetworkGql', nodeId: string, name: string, address: string }> } };
 
 export type GetPairRequestsQueryVariables = Exact<{ [key: string]: never; }>;
 
 
 export type GetPairRequestsQuery = { __typename?: 'Query', pendingPairRequests: Array<{ __typename?: 'PendingPairRequestGql', id: string, nodeId: string, name: string, address: string, machine?: string | null, account?: string | null, receivedAt: string }>, outstandingPairRequests: Array<{ __typename?: 'OutstandingPairRequestGql', requestId: string, address: string, state: string, createdAt: string }> };
+
+export type PrivateNetworkVpnFieldsFragment = { __typename?: 'PrivateNetworkVpnGql', state: string, vpns: Array<{ __typename?: 'HostVpnGql', address: string, range?: string | null, interface: string }>, inUse?: { __typename?: 'VpnInUseGql', address: string, range?: string | null } | null, previous?: { __typename?: 'VpnChoiceGql', range?: string | null, address?: string | null } | null };
+
+export type GetPrivateNetworkVpnQueryVariables = Exact<{ [key: string]: never; }>;
+
+
+export type GetPrivateNetworkVpnQuery = { __typename?: 'Query', privateNetwork: { __typename?: 'PrivateNetworkGql', vpn: { __typename?: 'PrivateNetworkVpnGql', state: string, vpns: Array<{ __typename?: 'HostVpnGql', address: string, range?: string | null, interface: string }>, inUse?: { __typename?: 'VpnInUseGql', address: string, range?: string | null } | null, previous?: { __typename?: 'VpnChoiceGql', range?: string | null, address?: string | null } | null } } };
+
+export type GetVpnFoundNodesQueryVariables = Exact<{ [key: string]: never; }>;
+
+
+export type GetVpnFoundNodesQuery = { __typename?: 'Query', foundNodes: { __typename?: 'FoundNodesGql', privateNetwork: { __typename?: 'FoundOnPrivateNetworkListGql', state: string, message: string, nodes: Array<{ __typename?: 'FoundOnPrivateNetworkGql', nodeId: string, name: string, address: string, provider: string }> } } };
 
 export type ProjectFieldsFragment = { __typename?: 'Project', projectId: string, name: string, description: string, createdAt: string, updatedAt: string, taskCount: number, openTaskCount: number, workspaces: Array<{ __typename?: 'ProjectWorkspace', workspaceRootPath: string, displayName: string, description: string, availability: ProjectWorkspaceAvailability }> };
 
@@ -6950,6 +7011,7 @@ export const ExtensionItemFieldsFragmentDoc = gql`
   translations
   platforms
   provides
+  networkKind
   state
   catalogVersion
   notAvailableReason
@@ -7078,6 +7140,24 @@ export const ProviderModelCatalogSnapshotFieldsFragmentDoc = gql`
     providerType
     runtime
     hostUrl
+  }
+}
+    `;
+export const PrivateNetworkVpnFieldsFragmentDoc = gql`
+    fragment PrivateNetworkVpnFields on PrivateNetworkVpnGql {
+  state
+  vpns {
+    address
+    range
+    interface
+  }
+  inUse {
+    address
+    range
+  }
+  previous {
+    range
+    address
   }
 }
     `;
@@ -10497,6 +10577,60 @@ export function useCancelPairRequestMutation(options: VueApolloComposable.UseMut
   return VueApolloComposable.useMutation<CancelPairRequestMutation, CancelPairRequestMutationVariables>(CancelPairRequestDocument, options);
 }
 export type CancelPairRequestMutationCompositionFunctionResult = VueApolloComposable.UseMutationReturn<CancelPairRequestMutation, CancelPairRequestMutationVariables>;
+export const UseVpnNetworkDocument = gql`
+    mutation UseVpnNetwork($address: String!) {
+  useVpnNetwork(address: $address) {
+    ...PrivateNetworkVpnFields
+  }
+}
+    ${PrivateNetworkVpnFieldsFragmentDoc}`;
+
+/**
+ * __useUseVpnNetworkMutation__
+ *
+ * To run a mutation, you first call `useUseVpnNetworkMutation` within a Vue component and pass it any options that fit your needs.
+ * When your component renders, `useUseVpnNetworkMutation` returns an object that includes:
+ * - A mutate function that you can call at any time to execute the mutation
+ * - Several other properties: https://v4.apollo.vuejs.org/api/use-mutation.html#return
+ *
+ * @param options that will be passed into the mutation, supported options are listed on: https://v4.apollo.vuejs.org/guide-composable/mutation.html#options;
+ *
+ * @example
+ * const { mutate, loading, error, onDone } = useUseVpnNetworkMutation({
+ *   variables: {
+ *     address: // value for 'address'
+ *   },
+ * });
+ */
+export function useUseVpnNetworkMutation(options: VueApolloComposable.UseMutationOptions<UseVpnNetworkMutation, UseVpnNetworkMutationVariables> | ReactiveFunction<VueApolloComposable.UseMutationOptions<UseVpnNetworkMutation, UseVpnNetworkMutationVariables>> = {}) {
+  return VueApolloComposable.useMutation<UseVpnNetworkMutation, UseVpnNetworkMutationVariables>(UseVpnNetworkDocument, options);
+}
+export type UseVpnNetworkMutationCompositionFunctionResult = VueApolloComposable.UseMutationReturn<UseVpnNetworkMutation, UseVpnNetworkMutationVariables>;
+export const StopUsingVpnNetworkDocument = gql`
+    mutation StopUsingVpnNetwork {
+  stopUsingVpnNetwork {
+    ...PrivateNetworkVpnFields
+  }
+}
+    ${PrivateNetworkVpnFieldsFragmentDoc}`;
+
+/**
+ * __useStopUsingVpnNetworkMutation__
+ *
+ * To run a mutation, you first call `useStopUsingVpnNetworkMutation` within a Vue component and pass it any options that fit your needs.
+ * When your component renders, `useStopUsingVpnNetworkMutation` returns an object that includes:
+ * - A mutate function that you can call at any time to execute the mutation
+ * - Several other properties: https://v4.apollo.vuejs.org/api/use-mutation.html#return
+ *
+ * @param options that will be passed into the mutation, supported options are listed on: https://v4.apollo.vuejs.org/guide-composable/mutation.html#options;
+ *
+ * @example
+ * const { mutate, loading, error, onDone } = useStopUsingVpnNetworkMutation();
+ */
+export function useStopUsingVpnNetworkMutation(options: VueApolloComposable.UseMutationOptions<StopUsingVpnNetworkMutation, StopUsingVpnNetworkMutationVariables> | ReactiveFunction<VueApolloComposable.UseMutationOptions<StopUsingVpnNetworkMutation, StopUsingVpnNetworkMutationVariables>> = {}) {
+  return VueApolloComposable.useMutation<StopUsingVpnNetworkMutation, StopUsingVpnNetworkMutationVariables>(StopUsingVpnNetworkDocument, options);
+}
+export type StopUsingVpnNetworkMutationCompositionFunctionResult = VueApolloComposable.UseMutationReturn<StopUsingVpnNetworkMutation, StopUsingVpnNetworkMutationVariables>;
 export const CreateProjectDocument = gql`
     mutation CreateProject($input: CreateProjectInput!) {
   createProject(input: $input) {
@@ -13926,6 +14060,7 @@ export const GetFoundNodesDocument = gql`
         name
         address
         mine
+        provider
         machine {
           id
           name
@@ -14001,6 +14136,71 @@ export function useGetPairRequestsLazyQuery(options: VueApolloComposable.UseQuer
   return VueApolloComposable.useLazyQuery<GetPairRequestsQuery, GetPairRequestsQueryVariables>(GetPairRequestsDocument, {}, options);
 }
 export type GetPairRequestsQueryCompositionFunctionResult = VueApolloComposable.UseQueryReturn<GetPairRequestsQuery, GetPairRequestsQueryVariables>;
+export const GetPrivateNetworkVpnDocument = gql`
+    query GetPrivateNetworkVpn {
+  privateNetwork {
+    vpn {
+      ...PrivateNetworkVpnFields
+    }
+  }
+}
+    ${PrivateNetworkVpnFieldsFragmentDoc}`;
+
+/**
+ * __useGetPrivateNetworkVpnQuery__
+ *
+ * To run a query within a Vue component, call `useGetPrivateNetworkVpnQuery` and pass it any options that fit your needs.
+ * When your component renders, `useGetPrivateNetworkVpnQuery` returns an object from Apollo Client that contains result, loading and error properties
+ * you can use to render your UI.
+ *
+ * @param options that will be passed into the query, supported options are listed on: https://v4.apollo.vuejs.org/guide-composable/query.html#options;
+ *
+ * @example
+ * const { result, loading, error } = useGetPrivateNetworkVpnQuery();
+ */
+export function useGetPrivateNetworkVpnQuery(options: VueApolloComposable.UseQueryOptions<GetPrivateNetworkVpnQuery, GetPrivateNetworkVpnQueryVariables> | VueCompositionApi.Ref<VueApolloComposable.UseQueryOptions<GetPrivateNetworkVpnQuery, GetPrivateNetworkVpnQueryVariables>> | ReactiveFunction<VueApolloComposable.UseQueryOptions<GetPrivateNetworkVpnQuery, GetPrivateNetworkVpnQueryVariables>> = {}) {
+  return VueApolloComposable.useQuery<GetPrivateNetworkVpnQuery, GetPrivateNetworkVpnQueryVariables>(GetPrivateNetworkVpnDocument, {}, options);
+}
+export function useGetPrivateNetworkVpnLazyQuery(options: VueApolloComposable.UseQueryOptions<GetPrivateNetworkVpnQuery, GetPrivateNetworkVpnQueryVariables> | VueCompositionApi.Ref<VueApolloComposable.UseQueryOptions<GetPrivateNetworkVpnQuery, GetPrivateNetworkVpnQueryVariables>> | ReactiveFunction<VueApolloComposable.UseQueryOptions<GetPrivateNetworkVpnQuery, GetPrivateNetworkVpnQueryVariables>> = {}) {
+  return VueApolloComposable.useLazyQuery<GetPrivateNetworkVpnQuery, GetPrivateNetworkVpnQueryVariables>(GetPrivateNetworkVpnDocument, {}, options);
+}
+export type GetPrivateNetworkVpnQueryCompositionFunctionResult = VueApolloComposable.UseQueryReturn<GetPrivateNetworkVpnQuery, GetPrivateNetworkVpnQueryVariables>;
+export const GetVpnFoundNodesDocument = gql`
+    query GetVpnFoundNodes {
+  foundNodes {
+    privateNetwork {
+      state
+      message
+      nodes {
+        nodeId
+        name
+        address
+        provider
+      }
+    }
+  }
+}
+    `;
+
+/**
+ * __useGetVpnFoundNodesQuery__
+ *
+ * To run a query within a Vue component, call `useGetVpnFoundNodesQuery` and pass it any options that fit your needs.
+ * When your component renders, `useGetVpnFoundNodesQuery` returns an object from Apollo Client that contains result, loading and error properties
+ * you can use to render your UI.
+ *
+ * @param options that will be passed into the query, supported options are listed on: https://v4.apollo.vuejs.org/guide-composable/query.html#options;
+ *
+ * @example
+ * const { result, loading, error } = useGetVpnFoundNodesQuery();
+ */
+export function useGetVpnFoundNodesQuery(options: VueApolloComposable.UseQueryOptions<GetVpnFoundNodesQuery, GetVpnFoundNodesQueryVariables> | VueCompositionApi.Ref<VueApolloComposable.UseQueryOptions<GetVpnFoundNodesQuery, GetVpnFoundNodesQueryVariables>> | ReactiveFunction<VueApolloComposable.UseQueryOptions<GetVpnFoundNodesQuery, GetVpnFoundNodesQueryVariables>> = {}) {
+  return VueApolloComposable.useQuery<GetVpnFoundNodesQuery, GetVpnFoundNodesQueryVariables>(GetVpnFoundNodesDocument, {}, options);
+}
+export function useGetVpnFoundNodesLazyQuery(options: VueApolloComposable.UseQueryOptions<GetVpnFoundNodesQuery, GetVpnFoundNodesQueryVariables> | VueCompositionApi.Ref<VueApolloComposable.UseQueryOptions<GetVpnFoundNodesQuery, GetVpnFoundNodesQueryVariables>> | ReactiveFunction<VueApolloComposable.UseQueryOptions<GetVpnFoundNodesQuery, GetVpnFoundNodesQueryVariables>> = {}) {
+  return VueApolloComposable.useLazyQuery<GetVpnFoundNodesQuery, GetVpnFoundNodesQueryVariables>(GetVpnFoundNodesDocument, {}, options);
+}
+export type GetVpnFoundNodesQueryCompositionFunctionResult = VueApolloComposable.UseQueryReturn<GetVpnFoundNodesQuery, GetVpnFoundNodesQueryVariables>;
 export const GetProjectsDocument = gql`
     query GetProjects {
   projects {

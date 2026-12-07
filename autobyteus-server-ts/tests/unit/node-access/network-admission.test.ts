@@ -9,6 +9,7 @@ const HOME: NetworkAdmissionFacts = {
   runsInContainer: false,
   tailscaleAddresses: ["100.88.1.2", "fd7a:115c:a1e0::2"],
   localNetwork: { subnets: ["192.168.2.10/24"], allowed: true },
+  vpnNetwork: null,
 };
 
 const admission = (facts: NetworkAdmissionFacts, configured: IpNetwork[] = [], now = () => 0) => {
@@ -29,7 +30,7 @@ const from = (clientAddress: string, localAddress = "192.168.2.10") => ({ client
 
 describe("NetworkAdmission", () => {
   it("NAS-14 admits this computer (127.0.0.0/8, ::1, IPv4-mapped loopback)", async () => {
-    const f = admission({ runsInContainer: false, tailscaleAddresses: [], localNetwork: null });
+    const f = admission({ runsInContainer: false, tailscaleAddresses: [], localNetwork: null, vpnNetwork: null });
     for (const address of ["127.0.0.1", "127.8.9.10", "::1", "::ffff:127.0.0.1"]) {
       await expect(f.admission.admits(from(address, "127.0.0.1"))).resolves.toBe(true);
     }
@@ -63,7 +64,7 @@ describe("NetworkAdmission", () => {
   });
 
   it("autobyteus-661 REQ-003 admits a connection the network program handed over (no address: it came on the caller socket)", async () => {
-    const f = admission({ runsInContainer: false, tailscaleAddresses: [], localNetwork: null });
+    const f = admission({ runsInContainer: false, tailscaleAddresses: [], localNetwork: null, vpnNetwork: null });
     await expect(f.admission.admits({ clientAddress: undefined, localAddress: undefined, privateNetwork: true })).resolves.toBe(true);
     await expect(f.admission.admits({ clientAddress: undefined, localAddress: undefined })).resolves.toBe(false);
   });
@@ -75,7 +76,7 @@ describe("NetworkAdmission", () => {
   });
 
   it("NA-4 admits every arrival in a container (the published port decides)", async () => {
-    const f = admission({ runsInContainer: true, tailscaleAddresses: [], localNetwork: null });
+    const f = admission({ runsInContainer: true, tailscaleAddresses: [], localNetwork: null, vpnNetwork: null });
     await expect(f.admission.admits(from("172.64.155.209", "172.17.0.2"))).resolves.toBe(true);
   });
 
@@ -107,5 +108,36 @@ describe("NetworkAdmission", () => {
     // NAS-62: a self-connection needs no facts snapshot either.
     await expect(closed.admits(from("192.168.2.10", "192.168.2.10"))).resolves.toBe(true);
     warn.mockRestore();
+  });
+
+  it("autobyteus-736 C-3: admits a client inside the accepted ranges of the VPN in use, read again at once when they change; never a public, LAN or 0/0 range", async () => {
+    const vpnNode: NetworkAdmissionFacts = { ...HOME, localNetwork: { subnets: ["192.168.2.10/24"], allowed: false }, vpnNetwork: null };
+    const f = admission(vpnNode);
+    await expect(f.admission.admits(from("10.77.0.9", "10.77.0.2"))).resolves.toBe(false);
+    f.set({ ...vpnNode, vpnNetwork: { acceptedRanges: ["10.77.0.0/24"] } });
+    f.changed();
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    await expect(f.admission.admits(from("10.77.0.9", "10.77.0.2"))).resolves.toBe(true);
+    await expect(f.admission.admits(from("::ffff:10.77.0.9", "::ffff:10.77.0.2"))).resolves.toBe(true);
+    await expect(f.admission.admits(from("10.78.0.9", "10.77.0.2"))).resolves.toBe(false);
+    await expect(f.admission.admits(from("192.168.2.40"))).resolves.toBe(false);
+    // A malformed, IPv6 or 0/0 range never widens admission.
+    const odd = admission({ ...vpnNode, vpnNetwork: { acceptedRanges: ["0.0.0.0/0", "nonsense", "fd00::/8"] } });
+    for (const address of ["8.8.8.8", "10.1.2.3", "fd00::1"]) await expect(odd.admission.admits(from(address, "10.77.0.2"))).resolves.toBe(false);
+  });
+
+  it("autobyteus-736: a change raised while the facts are being read is read again after it (a switch's hold set and released in quick succession)", async () => {
+    let release: () => void = () => undefined;
+    const f = admission({ ...HOME, vpnNetwork: { acceptedRanges: ["10.77.0.0/24"] } });
+    await expect(f.admission.admits(from("10.77.0.9", "10.77.0.2"))).resolves.toBe(true);
+    const slow = new Promise<void>((resolve) => { release = resolve; });
+    f.source.readAdmissionFacts.mockImplementationOnce(async () => { await slow; return { ...HOME, vpnNetwork: { acceptedRanges: ["10.77.0.0/24"] } }; });
+    f.changed();
+    f.set({ ...HOME, vpnNetwork: null });
+    f.changed();
+    release();
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    await expect(f.admission.admits(from("10.77.0.9", "10.77.0.2"))).resolves.toBe(false);
   });
 });

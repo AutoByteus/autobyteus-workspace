@@ -2,8 +2,8 @@
 
 ## Scope
 
-The node's side of its private network, the slot a network provider fills (autobyteus-661, Stage 2; today the
-Tailscale extension, `private-network-tailscale`): nodes in different places reach each other over a private
+The node's side of its private network, the slot a network provider fills (autobyteus-661, Stage 2; the
+Tailscale extension, `private-network-tailscale`, and Your VPN, `private-network-own-vpn`, autobyteus-736): nodes in different places reach each other over a private
 network that the provider's program (for Tailscale the **AutoByteus Tailscale program**, Tailscale's `tsnet`, its own
 repository `AutoByteus/autobyteus-tailscale`, formerly `autobyteus-network`) joins for the node, and nodes on one local network find each other by DNS-SD. The rules are in the
 [node access model](../design/node_access_model.md) (NA-6, NA-9; NAS-47…NAS-54) and the
@@ -11,8 +11,13 @@ repository `AutoByteus/autobyteus-tailscale`, formerly `autobyteus-network`) joi
 [remote_collaboration.md](./remote_collaboration.md). Vocabulary: [Glossary](../../../GLOSSARY.md#nodes) (*Visible on my
 private network / local network*, *Network relay*, *Pair again*).
 
-The core never imports the extension's code. It reaches the network only three ways: the extension's role actions
-(through the Extension Manager), the **caller socket** (inbound connections) and the **network relay** (outbound).
+A provider is one of two kinds (`networkKind` in its description, [extensions.md](./extensions.md)):
+- **overlay** (Tailscale): its program joins a network of its own for the node. The core never imports the extension's
+  code. It reaches the network only three ways: the extension's role actions (through the Extension Manager), the
+  **caller socket** (inbound connections) and the **network relay** (outbound).
+- **routed** (Your VPN): the computer's own VPN carries the traffic. Core admits, discovers and addresses over it itself
+  from its own VPN facts; the extension only keeps the owner's choice. See
+  [Routed providers](#routed-providers-your-vpn).
 
 Code: `src/private-network/`, composed in `src/compositions/private-network-composition.ts`.
 
@@ -24,7 +29,7 @@ Code: `src/private-network/`, composed in `src/compositions/private-network-comp
 | `NodeAccessGate` (admission) | Admits a marked connection like a local one (the network proved the machine); credentials apply as always. The caller is read with `getPrivateNetworkCaller(request)`; a peer paired over the private network is taken only from its machine on its provider's network (NAS-47: the record's `provider` and `machine` both match the caller's). |
 | `NodeVisibility` | The two owner switches, off by default: `PRIVATE_NETWORK_VISIBLE` ("Visible on my private network") and `LOCAL_NETWORK_VISIBLE` ("Visible on my local network"; it turns on only while the node accepts its local network: `LOCAL_NETWORK_NOT_ALLOWED`). |
 | `NodeInfoResponder` | `POST /rest/remote/info` (exempt): `{nodeId, name}` over the private network while visible there, or on another connection while visible on the local network; otherwise exactly Fastify's "not found" answer. |
-| `PrivateNetworkRole` | The extension that is on and `provides: "private-network"`, resolved at every call (`manager.enabledProvider`; `providerId()`, and `providerName(id)` from the extension list, else the id). Reads its actions strictly: `status` → `{state: notJoined·waitingApproval·joined·expired·signedOut·unreachable, machine?, message}`, `machines` → `[{name, ip, id, account, sharedBy?, online}]`, `relay` → `{port, credential}`. Without a provider: `PRIVATE_NETWORK_NOT_SET_UP` ("No private network is set up on this node."); another answer shape: `PRIVATE_NETWORK_BAD_ANSWER`. |
+| `PrivateNetworkRole` | The extension that is on and `provides: "private-network"`, resolved at every call (`manager.enabledProvider`; `providerId()`, and `providerName(id)` from the extension list, else the id). Knows the provider's kind (`kindOf`, from its description). Reads its actions strictly: `status` → `{state: notJoined·waitingApproval·joined·expired·signedOut·unreachable, machine?, message}`, `machines` → `[{name, ip, id, account, sharedBy?, online}]`, `relay` → `{port, credential}`; a routed provider's below. Without a provider: `PRIVATE_NETWORK_NOT_SET_UP` ("No private network is set up on this node."); another answer shape: `PRIVATE_NETWORK_BAD_ANSWER`. |
 | `PeerConnector` (`remote-collaboration/channel/`) | The only route to a peer. A record with a `machine` is reached only while its `provider` is the one on (otherwise unavailable: "Tailscale is not on", autobyteus-737 REQ-016), and only through the network relay: an HTTP CONNECT tunnel to `<ip>:8000` with `Proxy-Authorization: Basic base64("autobyteus:" + credential)`, one undici dispatcher per relay start. Every sender (requests, pairing messages, the provider relay, the run-observation WebSocket, identity probes) passes the target's dispatcher. Without the relay the peer is unavailable with the reason, never reached directly. |
 | `FoundNodes` | The Nodes tab's Found lists. Private network (while joined): every online machine but this one is asked `POST /rest/remote/info` through the relay at `http://<ip>:8000` (3 s each, 16 at a time); the visible nodes that are neither this node nor paired, each marked `mine` (a machine on the owner's account, not shared) or someone else's (its account, `sharedBy`). Local network: `LocalNetworkBrowser`'s entries, minus this node, its peers and the nodes already found on the private network. The app leaves out the nodes it controls. |
 | `LocalNetworkAnnouncer` | While the local switch is on, the node accepts its local network and listens: DNS-SD `_autobyteus._tcp`, instance name = the node's name (one DNS label, ≤ 63 bytes), its port, TXT `id` = node ID. Off, or the server closing, withdraws it. Synced when the server listens, at every switch change and each minute. |
@@ -52,8 +57,63 @@ list now: `PEER_UNREACHABLE`.
 | `GET /rest/remote-access/status` | exempt | the node's identity probe, which pairing needs before any credential exists. It answers the node ID over the private network **also while "Visible on my private network" is off**: Visible switches discovery (`info`), not this route (REQ-005 as written; code review autobyteus-661 T-4, C-03) |
 | `GET /rest/private-network/relay` | owner | `{port, credential}` (`no-store`) for the desktop's proxy (one route, set by `PrivateNetworkProxy` on the app windows' session and on the main process's node-request session: the listed private addresses through the relay, everything else DIRECT; the credential answers only the relay's own 407); 409 `PRIVATE_NETWORK_NOT_SET_UP`, 502 for an extension that cannot answer (NAS-54) |
 | GraphQL `nodeVisibility`, `setNodeVisibility(privateNetwork, localNetwork)` | owner | the two switches |
-| GraphQL `foundNodes` | owner | `{privateNetwork {state, message, nodes}, localNetwork}` |
+| GraphQL `privateNetwork { vpn }` | owner | the card's VPN part: `{state: noVpn·vpnOff·offer·vpnChanged·inUse·container·notRouted, vpns, inUse, previous}` (autobyteus-736) |
+| GraphQL `useVpnNetwork(address)`, `stopUsingVpnNetwork` | owner | Use this network, Stop using (a routed provider) |
+| `GET`, `POST /rest/private-network/provider-switch` | owner | the switch's preview and the switch ([above](#the-provider-switch-c-6)) |
+| GraphQL `foundNodes` | owner | `{privateNetwork {state, message, nodes}, localNetwork}`; a node found over a routed provider has `machine: null` and its `provider` |
 | GraphQL `pairWithNode(address, addresses, grant, nodeId, name, machine)` | owner | `machine` pairs over the private network |
+
+## Routed providers (Your VPN)
+
+autobyteus-736. A routed provider uses the VPN this computer is already on. Core owns every fact about it:
+
+- **VPN facts** (`src/remote-access/services/vpn-facts.ts`, `readHostVpns`): each VPN interface (the interface
+  classifier's rule) with this computer's address, its `range` and its `acceptedRanges`, read from the routes
+  (macOS `netstat -rn -f inet`, Linux `/proc/net/route`, Windows `Get-NetRoute` through PowerShell; a reading is reused
+  for 2 s). The `range` is the interface's prefix when wider than /32, else the single private route through it
+  (macOS gives a WireGuard `utun` a /32 address), else `null`. `acceptedRanges` are the private routes through the
+  interface or its prefix; for a full tunnel, the private ranges minus every subnet routed through another interface.
+  Never a public range, never `0.0.0.0/0`. The server part gets them as `ctx.hostNetwork.vpns()`.
+- **The role's actions** (C-2): `status` → `{state: notJoined·joined·unreachable, message, machine: null, chosen:
+  {range}·{address}·null, network: {address, range, interface}·null}` (`joined` ⇔ `network`), `useNetwork {address}`
+  and `stopUsing` (each answers the `status`). `PrivateNetworkRole.useNetwork` refuses an address that is not a
+  connected VPN (`VPN_NOT_CONNECTED`), and both refuse without a routed provider on (`PRIVATE_NETWORK_NOT_SET_UP`).
+  `vpnInUse()` is the VPN in use with its accepted ranges; `vpnOverview()` classifies the Private network card's state
+  (in order: container, not routed, in use, a different VPN, VPN app off, offer, no VPN).
+- **Admission** (NA-3): `NetworkAdmissionFacts.vpnNetwork` is the in-use VPN's `acceptedRanges` (with the provider
+  switch's hold, below); `NetworkAdmission` admits a client inside them. Use, Stop using and a switch raise the change
+  at once (`NodeNetworkService.admissionFactsChanged`, no restart). A change raised during a refresh reads again.
+- **Discovery:** `NodeInfoResponder` answers `/rest/remote/info` while "Visible on my private network" is on to a caller
+  inside the accepted ranges. `FoundNodes` scans the `range` (`VpnScanner`: at most a /24, this computer's address left
+  out, ports 29695 and 8000, `POST /rest/remote/info`, 1.5 s each, 512 at a time); a wider range is `tooLarge`, an
+  unknown one `rangeUnknown`, each with no nodes. Found nodes have `machine: null` and the `provider`.
+- **Pairing and peers:** a pair made with an address inside the in-use accepted ranges records
+  `provider: "private-network-own-vpn"` and `machine: null` (C-4; `peers.json` allows a provider without a machine).
+  `PeerConnector` reaches such a peer by its plain address while that provider is on, and otherwise reports it
+  unavailable ("Your VPN is not on"); a provider-alone row of an overlay provider is unavailable.
+- **Access code:** `reachableAddressFor` gives `http://<VPN address>:<listen port>` while a VPN is in use and the node
+  listens on it.
+- **Removal** (REQ-008): removing the routed provider that was on turns "Visible on my private network" off (its
+  `choice.json` goes with its folder).
+
+### The provider switch (C-6)
+
+`ProviderSwitch` (`src/private-network/provider-switch.ts`) is the only place that turns one provider off and another on
+in one step. `POST /rest/private-network/provider-switch {to, address?}` validates (`to` installed and a provider;
+routed: a VPN connected, `VPN_NOT_CONNECTED`; several connected and no address, `VPN_NOT_CHOSEN`; also
+`EXTENSION_NOT_INSTALLED`, `PROVIDER_ALREADY_ON`, `PROVIDER_SWITCH_RUNNING`; 409), answers `202 {started: true}` and runs
+on the node:
+1. **Hold:** a routed old provider's accepted ranges stay admitted until the switch ends.
+2. The old provider off, `to` on; a routed `to` uses the chosen VPN (`useNetwork`).
+3. **Wait** up to 60 s: a routed target is ready when its VPN is in use; an overlay target when its `status` is `joined`.
+4. **Ready:** visibility off, result `switched`. **Not ready or an error:** `to` off, the old provider on again (a
+   routed one with its kept choice), result `failed` with the reason ("Tailscale did not connect within 60 s: open
+   Tailscale on this node to sign in, then switch again."). The hold is released either way.
+
+`GET /rest/private-network/provider-switch?to=<id>` (`no-store`) is the dialog's preview: `{from, to, toKind, vpns,
+pairedOverFrom, needsChoice, blocked, targetReady, switching, lastSwitch}`; `lastSwitch {to, outcome, reason, at}` is
+kept in memory, so a window that lost the node reads the outcome after reconnecting. A restart during the wait loses the
+hold and the result.
 
 ## The program's interface (what a network provider's program must match; today the AutoByteus Tailscale program)
 
@@ -102,6 +162,10 @@ The facts were given in Task autobyteus-685's comment of 2026-12-02 and checked 
   `.github/workflows/private-network-windows.yml`), visibility and `/rest/remote/info`, the role, the relay route,
   FoundNodes (with an end-to-end case through a stand-in relay into a real caller socket), the announcer and browser
   over an in-memory network.
+- Routed providers: `tests/unit/remote-access/vpn-facts.test.ts` (route readers per OS from captured outputs),
+  `tests/unit/private-network/vpn-scanner.test.ts`, `provider-switch.test.ts` (with the real role and admission), and
+  the routed cases of the role, admission, responder, FoundNodes, pairing and connector tests. The extension itself is
+  tested in `AutoByteus/autobyteus-extensions`.
 - `tests/unit/remote-collaboration/peer-connector.test.ts`: every sender through a stand-in relay
   (`tests/helpers/fake-network-relay.ts`).
 - Gated: `RUN_LOCAL_NETWORK_MDNS=1` runs `tests/integration/private-network/local-network-mdns.integration.test.ts` on this

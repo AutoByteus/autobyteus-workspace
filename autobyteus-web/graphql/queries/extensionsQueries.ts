@@ -8,6 +8,7 @@ export const ExtensionItemFields = gql`
     translations
     platforms
     provides
+    networkKind
     state
     catalogVersion
     notAvailableReason

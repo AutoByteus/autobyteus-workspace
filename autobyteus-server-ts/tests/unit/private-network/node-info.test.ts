@@ -19,6 +19,8 @@ import { registerTestNodeAccess } from "../../helpers/node-access-test-gate.js";
  */
 
 const SELF = "srv_self_node_000000000000000000000000";
+/** The provider switch where a case does not ask it. */
+const NO_SWITCH = { preview: async () => { throw new Error("not asked"); }, start: async () => { throw new Error("not asked"); } };
 const cleanups: Array<() => Promise<void> | void> = [];
 afterEach(async () => { for (const cleanup of cleanups.splice(0).reverse()) await cleanup(); });
 
@@ -59,6 +61,22 @@ describe("NodeInfoResponder", () => {
     await expect(responder.answer(null)).resolves.toEqual({ nodeId: SELF, name: "home-mac" });
     await expect(responder.answer(caller)).resolves.toBeNull();
   });
+
+  it("autobyteus-736 SCN-003: over Your VPN it answers a caller inside the VPN in use while visible on the private network, nobody else", async () => {
+    const state = { privateNetwork: false, localNetwork: false };
+    const responder = new NodeInfoResponder({ visibility: { state: () => state }, ownNodeId: async () => SELF, ownName: async () => "home-mac",
+      onVpnInUse: async (client) => client.startsWith("10.77.0.") || client.startsWith("::ffff:10.77.0.") });
+    await expect(responder.answer(null, "10.77.0.9")).resolves.toBeNull();
+    state.privateNetwork = true;
+    await expect(responder.answer(null, "10.77.0.9")).resolves.toEqual({ nodeId: SELF, name: "home-mac" });
+    await expect(responder.answer(null, "::ffff:10.77.0.9")).resolves.toEqual({ nodeId: SELF, name: "home-mac" });
+    await expect(responder.answer(null, "192.168.1.50")).resolves.toBeNull();
+    await expect(responder.answer(null, null)).resolves.toBeNull();
+    // A failing check never shows the node.
+    const failing = new NodeInfoResponder({ visibility: { state: () => state }, ownNodeId: async () => SELF, ownName: async () => "home-mac",
+      onVpnInUse: async () => { throw new Error("no facts"); } });
+    await expect(failing.answer(null, "10.77.0.9")).resolves.toBeNull();
+  });
 });
 
 describe.skipIf(process.platform === "win32")("POST /rest/remote/info", () => {
@@ -69,7 +87,7 @@ describe.skipIf(process.platform === "win32")("POST /rest/remote/info", () => {
     await registerTestNodeAccess(app, { ownNodeId: SELF });
     await app.register(async (rest) => registerPrivateNetworkRoutes(rest, {
       info: new NodeInfoResponder({ visibility: { state: () => state }, ownNodeId: async () => SELF, ownName: async () => "home-mac" }),
-      role: { relay: async () => { throw new Error("not asked here"); } },
+      role: { relay: async () => { throw new Error("not asked here"); } }, providerSwitch: NO_SWITCH,
     }), { prefix: "/rest" });
     await app.listen({ host: "127.0.0.1", port: 0 });
     const dataDir = fs.mkdtempSync(path.join("/tmp", "pni-"));
@@ -108,7 +126,7 @@ describe("GET /rest/private-network/relay", () => {
     });
     await app.register(async (rest) => registerPrivateNetworkRoutes(rest, {
       info: new NodeInfoResponder({ visibility: { state: () => ({ privateNetwork: false, localNetwork: false }) }, ownNodeId: async () => SELF, ownName: async () => "x" }),
-      role: { relay },
+      role: { relay }, providerSwitch: NO_SWITCH,
     }), { prefix: "/rest" });
     cleanups.push(() => app.close());
     return (authorization?: string) => app.inject({ method: "GET", url: "/rest/private-network/relay", headers: authorization ? { authorization: `Bearer ${authorization}` } : {} });
@@ -135,5 +153,58 @@ describe("GET /rest/private-network/relay", () => {
     const stopped = await withRole(async () => { throw new ExtensionError("ACTION_FAILED", "the program is not running"); });
     expect((await stopped(OWNER)).statusCode).toBe(502);
     expect((await stopped(OWNER)).json()).toEqual({ code: "ACTION_FAILED", message: "the program is not running" });
+  });
+});
+
+describe("/rest/private-network/provider-switch (autobyteus-736 C-5)", () => {
+  const OWNER = `own_${"o".repeat(43)}`;
+  const PHONE = `mra_${"p".repeat(43)}`;
+  const withSwitch = async (providerSwitch: { preview(to: string): Promise<unknown>; start(to: string, address: string | null): Promise<void> }) => {
+    const app = fastify();
+    await registerTestNodeAccess(app, {
+      launchCredential: OWNER,
+      verifiers: [{ prefix: "mra_", verify: (credential) => credential === PHONE
+        ? { ok: true, identity: { kind: "phone", deviceId: "phone-1" } }
+        : { ok: false, refusal: { code: "NODE_CREDENTIAL_INVALID", message: "no" } as never } }],
+    });
+    await app.register(async (rest) => registerPrivateNetworkRoutes(rest, {
+      info: new NodeInfoResponder({ visibility: { state: () => ({ privateNetwork: false, localNetwork: false }) }, ownNodeId: async () => SELF, ownName: async () => "x" }),
+      role: { relay: async () => { throw new Error("not asked"); } },
+      providerSwitch: providerSwitch as never,
+    }), { prefix: "/rest" });
+    cleanups.push(() => app.close());
+    return app;
+  };
+
+  it("is the owner's: the preview (no-store) and the switch, which answers 202 once started; a refusal is 409 with its code", async () => {
+    for (const method of ["GET", "POST"] as const) {
+      const access = routeAccessFor({ method, route: "/rest/private-network/provider-switch", isWebSocketUpgrade: false });
+      expect(access.kind === "clients" ? [...access.permitted] : access.kind).toEqual(["owner"]);
+    }
+    const started: Array<[string, string | null]> = [];
+    const { ProviderSwitchError } = await import("../../../src/private-network/provider-switch.js");
+    const app = await withSwitch({
+      preview: async (to) => ({ from: "private-network-tailscale", to }),
+      start: async (to, address) => {
+        if (to === "private-network-own-vpn" && address === null) throw new ProviderSwitchError("VPN_NOT_CHOSEN", "Several VPNs are connected: choose the one to use.");
+        started.push([to, address]);
+      },
+    });
+    const owner = { authorization: `Bearer ${OWNER}` };
+    const preview = await app.inject({ method: "GET", url: "/rest/private-network/provider-switch?to=private-network-own-vpn", headers: owner });
+    expect(preview.statusCode).toBe(200);
+    expect(preview.json()).toEqual({ from: "private-network-tailscale", to: "private-network-own-vpn" });
+    expect(preview.headers["cache-control"]).toBe("no-store");
+    expect((await app.inject({ method: "GET", url: "/rest/private-network/provider-switch", headers: owner })).statusCode).toBe(400);
+    expect((await app.inject({ method: "GET", url: "/rest/private-network/provider-switch?to=x", headers: { authorization: `Bearer ${PHONE}` } })).statusCode).toBe(403);
+
+    const refused = await app.inject({ method: "POST", url: "/rest/private-network/provider-switch", headers: owner, payload: { to: "private-network-own-vpn" } });
+    expect(refused.statusCode).toBe(409);
+    expect(refused.json()).toEqual({ code: "VPN_NOT_CHOSEN", message: "Several VPNs are connected: choose the one to use." });
+    const ok = await app.inject({ method: "POST", url: "/rest/private-network/provider-switch", headers: owner, payload: { to: "private-network-own-vpn", address: "10.77.0.2" } });
+    expect(ok.statusCode).toBe(202);
+    expect(started).toEqual([["private-network-own-vpn", "10.77.0.2"]]);
+    expect((await app.inject({ method: "POST", url: "/rest/private-network/provider-switch", headers: owner, payload: { to: 3 } })).statusCode).toBe(400);
+    expect((await app.inject({ method: "POST", url: "/rest/private-network/provider-switch", headers: { authorization: `Bearer ${PHONE}` }, payload: { to: "x" } })).statusCode).toBe(403);
   });
 });

@@ -70,6 +70,23 @@ One visible text also still differs, kept because the run-settings UI/UX spec ma
   (Tailscale's `tsnet`, repository `AutoByteus/autobyteus-tailscale`, formerly
   `autobyteus-network`) so the node joins the owner's tailnet as a machine of
   its own. Not the computer's own Tailscale app.
+- **Overlay provider / routed provider:** the two kinds of network provider
+  (`networkKind`, extension contract version 2). An **overlay** provider
+  (Tailscale) joins a network of its own for the node through its program. A
+  **routed** provider uses the VPN this computer is already on: core admits,
+  discovers and addresses over it from its own VPN facts, and peers are reached
+  by their plain address; the extension only keeps the owner's choice.
+- **Your VPN:** the routed network provider with id `private-network-own-vpn`
+  (autobyteus-736). It uses the VPN this computer is connected to (WireGuard,
+  OpenVPN, …); the owner's VPN app keeps the connection and nothing is
+  downloaded. **Use this network** chooses a connected VPN (kept by its network,
+  so it is used again when the VPN reconnects; a different VPN is offered, never
+  used silently); **Stop using** forgets it. Not available on a node in a
+  container.
+- **Provider switch:** turning one network provider off and another on as one
+  step on the node (`ProviderSwitch`): the old network stays reachable until the
+  new provider is ready, for at most 60 s; otherwise the old provider is turned
+  on again.
 - **Visible on my private network / Visible on my local network:** a node's two
   owner switches, off by default (`PRIVATE_NETWORK_VISIBLE`,
   `LOCAL_NETWORK_VISIBLE`). While one is on, other nodes on that network find

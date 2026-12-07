@@ -33,10 +33,11 @@ describe("ExtensionManager (extension-contract.md §6, §7; design DS-001…DS-0
   let publisher: TestCatalogPublisher;
   let manager: ExtensionManager;
 
-  const newManager = (options: { isDesktopNode?: boolean; platform?: string } = {}) => composeExtensions({
+  const newManager = (options: { isDesktopNode?: boolean; platform?: string; runsInContainer?: boolean } = {}) => composeExtensions({
     dataDir: root,
     platform: options.platform ?? TEST_PLATFORM,
     isDesktopNode: options.isDesktopNode ?? true,
+    runsInContainer: options.runsInContainer ?? false,
     catalogSource: { url: CATALOG_URL, publicKeyPem: publisher.publicKeyPem },
     fetch: web.fetch,
   });
@@ -91,7 +92,7 @@ describe("ExtensionManager (extension-contract.md §6, §7; design DS-001…DS-0
   it("shows notAvailableHere for another platform or a newer contract, and refuses their install", async () => {
     publisher.publishCatalog([
       await publisher.publishPackage(describeTestExtension({ id: "elsewhere", platforms: ["other-os-x64"] })),
-      await publisher.publishPackage(describeTestExtension({ id: "future", version: "2.0.0", contractVersion: 2 })),
+      await publisher.publishPackage(describeTestExtension({ id: "future", version: "2.0.0", contractVersion: 3 })),
     ]);
     const list = await manager.list({ refreshCatalog: true });
     expect(list.extensions.map((item) => [item.id, item.state, item.notAvailableReason])).toEqual([
@@ -221,9 +222,46 @@ describe("ExtensionManager (extension-contract.md §6, §7; design DS-001…DS-0
     expect(await manager.callAction("hello", "echo", { json: 1, bytes: null })).toMatchObject({ version: "1.0.0", json: 1 });
   });
 
+  it("autobyteus-736 C-1: a version-2 routed provider is offered and installs; the item says its kind; in a container one that needs the computer's network is not available", async () => {
+    const OWN_VPN = describeTestExtension({ id: "own-vpn", name: "Your VPN", contractVersion: 2, provides: "private-network", networkKind: "routed", needsHostNetwork: true });
+    publisher.publishCatalog([await publisher.publishPackage(OWN_VPN), await publisher.publishPackage(describeTestExtension())]);
+    // In a container it is never installed; other extensions are offered as before.
+    await manager.stopAll();
+    manager = newManager({ runsInContainer: true });
+    await expect(itemOf("hello", true)).resolves.toMatchObject({ state: "notInstalled" });
+    await expect(itemOf("own-vpn")).resolves.toMatchObject({ state: "notAvailableHere", notAvailableReason: "container" });
+    await expect(manager.install("own-vpn")).rejects.toMatchObject({ code: "EXTENSION_NOT_AVAILABLE" });
+
+    await manager.stopAll();
+    manager = newManager();
+    await expect(itemOf("own-vpn", true)).resolves.toMatchObject({ state: "notInstalled", notAvailableReason: null, networkKind: "routed", provides: "private-network" });
+    await expect(itemOf("hello")).resolves.toMatchObject({ networkKind: null });
+    await installed("own-vpn");
+    await expect(manager.installedDescription("own-vpn")).resolves.toMatchObject({ contractVersion: 2, networkKind: "routed", needsHostNetwork: true });
+    await expect(manager.installedDescription("nothing")).resolves.toBeNull();
+  });
+
+  it("autobyteus-736 REQ-008: removal tells its listeners the description it had and whether it was on", async () => {
+    const removed: unknown[] = [];
+    const off = manager.onRemoved((entry) => removed.push(entry));
+    await installed();
+    await manager.setEnabled("hello", true);
+    await manager.remove("hello");
+    await installed();
+    await manager.setEnabled("hello", false);
+    await manager.remove("hello");
+    off();
+    await installed();
+    await manager.remove("hello");
+    expect(removed).toEqual([
+      { id: "hello", description: expect.objectContaining({ id: "hello" }), wasOn: true },
+      { id: "hello", description: expect.objectContaining({ id: "hello" }), wasOn: false },
+    ]);
+  });
+
   it("shows 'needs a newer AutoByteus' for a newer version with a newer contract (V13-05)", async () => {
     await installed();
-    publisher.publishCatalog([await publisher.publishPackage(describeTestExtension({ version: "2.0.0", contractVersion: 2 }))]);
+    publisher.publishCatalog([await publisher.publishPackage(describeTestExtension({ version: "2.0.0", contractVersion: 3 }))]);
     expect(await itemOf("hello", true)).toMatchObject({ state: "installed", update: "needsNewerAutoByteus", catalogVersion: "2.0.0" });
     await expect(manager.update("hello")).rejects.toMatchObject({ code: "EXTENSION_NOT_AVAILABLE" });
   });

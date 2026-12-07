@@ -57,6 +57,18 @@ describe("PeerDirectory", () => {
     expect((await readJson(f.file)).peers[1]).not.toHaveProperty("sandbox");
   });
 
+  it("autobyteus-736 C-4: a pair over Your VPN keeps its routed provider without a machine, on disk and after a new read", async () => {
+    const f = await directory();
+    const OWN_VPN = "private-network-own-vpn";
+    await expect(f.peers.savePairedPeer(paired({ address: "http://10.77.0.3:29695", provider: OWN_VPN })))
+      .resolves.toMatchObject({ address: "http://10.77.0.3:29695", machine: null, account: null, provider: OWN_VPN });
+    expect((await readJson(f.file)).peers[0]).toMatchObject({ machine: null, provider: OWN_VPN });
+    const again = new PeerDirectory({ store: new PeerStore({ getAppDataDir: () => f.dir }), probe: f.probe, ownNodeId: async () => SELF,
+      runsInContainer: () => false });
+    await expect(again.peerKey(B)).resolves.toEqual({ publicKey: KEY_B, provider: OWN_VPN, machine: null });
+    await expect(again.list()).resolves.toMatchObject([{ nodeId: B, machine: null, provider: OWN_VPN }]);
+  });
+
   it("NAS-23 a pair made before node keys reads as not paired (Pair again); pairing again keeps its name and mark and sets key, address and relation", async () => {
     const f = await directory();
     await fs.mkdir(path.dirname(f.file), { recursive: true });

@@ -63,7 +63,11 @@ const transport = (sender: () => TestNode): Pick<PeerPairingClient, "send" | "se
   };
 };
 
-const makeNode = async (label: string, options: { now?: () => number; addresses?: string[]; machine?: TestMachine } = {}): Promise<TestNode> => {
+/** autobyteus-736: the routed provider, and the VPN range its stand-in accepts in these tests. */
+const OWN_VPN = "private-network-own-vpn";
+const inTestVpn = (address: string): boolean => new URL(address).hostname.startsWith("10.77.0.");
+
+const makeNode = async (label: string, options: { now?: () => number; addresses?: string[]; machine?: TestMachine; vpnAddress?: string } = {}): Promise<TestNode> => {
   const dir = await fs.mkdtemp(path.join(os.tmpdir(), `pairing-${label}-`)); roots.push(dir);
   const nodeId = nodeIdOf(label);
   const address = `http://${label}:29700`;
@@ -83,12 +87,14 @@ const makeNode = async (label: string, options: { now?: () => number; addresses?
       if (!there || (there.machine?.privateAddress === at) !== (machine !== null) || (machine !== null && there.machine!.id !== machine)) throw new Error("refused");
       return there.nodeId;
     } },
-    ownAddresses: () => options.addresses ?? [address], ...(options.now ? { now: options.now } : {}),
+    ownAddresses: () => options.addresses ?? (options.vpnAddress ? [options.vpnAddress, address] : [address]), ...(options.now ? { now: options.now } : {}),
     privateNetwork: {
       providerId: async () => TS,
       ownAddress: async () => options.machine?.privateAddress ?? null,
       machineAccount: async (id) => { const found = machines().find((machine) => machine.id === id); return found ? found.account : undefined; },
       machineAddress: async (id) => machines().find((machine) => machine.id === id)?.privateAddress,
+      // Your VPN in use on this node: an address inside its range is reached over it.
+      routedProviderFor: async (at) => (options.vpnAddress && inTestVpn(at) ? OWN_VPN : null),
     } });
   const verifier = new NodeKeyPeerVerifier({ ownNodeId: async () => nodeId, peerKey: (id) => peers.peerKey(id) });
   const node: TestNode = { label, nodeId, address, key, peers, pairing, verifier, file: path.join(dir, "remote-collaboration", "peers.json"),
@@ -96,6 +102,7 @@ const makeNode = async (label: string, options: { now?: () => number; addresses?
   self = node;
   network.set(address, node);
   if (options.machine) network.set(options.machine.privateAddress, node);
+  if (options.vpnAddress) network.set(options.vpnAddress, node);
   return node;
 };
 
@@ -393,5 +400,36 @@ describe("PeerPairing: a node found on the private network (design DS-3, contrac
     await expect(joined.pairing.pair({ address: "http://100.88.80.80:8000", nodeId: b.nodeId, machine: "machine-gone" })).rejects.toMatchObject({ code: "PEER_UNREACHABLE" });
     expect([...a.probes, ...joined.probes]).toEqual([]);
     expect(b.pairing.pendingRequests()).toEqual([]);
+  });
+});
+
+describe("PeerPairing: over Your VPN (autobyteus-736 C-4, DS-4)", () => {
+  it("one click at a VPN address: both records keep the routed provider without a machine, and signed requests work both ways", async () => {
+    const a = await makeNode("alpha", { vpnAddress: "http://10.77.0.2:29695" });
+    const b = await makeNode("beta", { vpnAddress: "http://10.77.0.3:29695" });
+    const { grant } = b.pairing.createGrant({ relation: "own", forNodeId: a.nodeId });
+    await expect(a.pairing.pair({ address: "http://10.77.0.3:29695", nodeId: b.nodeId, grant })).resolves.toMatchObject({
+      state: "paired", peer: { nodeId: b.nodeId, address: "http://10.77.0.3:29695", machine: null, account: null, provider: OWN_VPN } });
+    await expect(b.peers.findByNodeId(a.nodeId)).resolves.toMatchObject({ address: "http://10.77.0.2:29695", machine: null, provider: OWN_VPN });
+    expect(await signedRequestWorks(a, b)).toBe(true);
+    expect(await signedRequestWorks(b, a)).toBe(true);
+  });
+
+  it("Pair and Accept over the VPN: the waiting request and both records name the routed provider", async () => {
+    const a = await makeNode("alpha", { vpnAddress: "http://10.77.0.2:29695" });
+    const b = await makeNode("beta", { vpnAddress: "http://10.77.0.3:29695" });
+    await expect(a.pairing.pair({ address: "http://10.77.0.3:29695", nodeId: b.nodeId })).resolves.toMatchObject({ state: "waiting" });
+    const [pending] = b.pairing.pendingRequests();
+    expect(pending).toMatchObject({ address: "http://10.77.0.2:29695", machine: null });
+    await expect(b.pairing.accept(pending!.id)).resolves.toMatchObject({ machine: null, provider: OWN_VPN, relation: "teammate" });
+    await expect(a.peers.findByNodeId(b.nodeId)).resolves.toMatchObject({ address: "http://10.77.0.3:29695", machine: null, provider: OWN_VPN, relation: "teammate" });
+  });
+
+  it("a pair at an address outside the VPN, while Your VPN is in use, records no provider (reached by plain address)", async () => {
+    const a = await makeNode("alpha", { vpnAddress: "http://10.77.0.2:29695" });
+    const b = await makeNode("beta");
+    const { grant } = b.pairing.createGrant({ relation: "own", forNodeId: a.nodeId });
+    await expect(a.pairing.pair({ address: b.address, nodeId: b.nodeId, grant })).resolves.toMatchObject({
+      state: "paired", peer: { address: b.address, machine: null, provider: null } });
   });
 });

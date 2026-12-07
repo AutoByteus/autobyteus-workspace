@@ -17,9 +17,12 @@ export interface ExtensionItem {
   platforms: string[]
   /** The role this extension fills on a node, from its installed package, else its catalog entry; `null` for none. */
   provides: ExtensionRole | null
+  /** autobyteus-736: `routed` for a network provider that uses this computer's own VPN (Your VPN); `null` otherwise. */
+  networkKind: 'routed' | null
   state: ExtensionState
   catalogVersion: string | null
-  notAvailableReason: 'platform' | 'newerAutoByteus' | null
+  /** autobyteus-736: `container`: a node in Docker never sees the computer's VPN (Your VPN only). */
+  notAvailableReason: 'platform' | 'newerAutoByteus' | 'container' | null
   progress: { message: string; percent: number | null } | null
   installedVersion: string | null
   enabled: boolean | null

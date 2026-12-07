@@ -36,7 +36,8 @@ describe("extension description (contract §1, §3)", () => {
     const description = readExtensionDescription({
       ...describeTestExtension(), icon: "ignored.png", translations: { "zh-CN": { name: "你好", description: "说你好" }, bad: { name: 1 } },
     });
-    expect(description).toEqual({ ...describeTestExtension(), translations: { "zh-CN": { name: "你好", description: "说你好" } }, provides: null });
+    expect(description).toEqual({ ...describeTestExtension(), translations: { "zh-CN": { name: "你好", description: "说你好" } }, provides: null,
+      networkKind: null, needsHostNetwork: false });
     // autobyteus-661: the optional role; an unknown one reads as none.
     expect(readExtensionDescription({ ...describeTestExtension(), provides: "private-network" }).provides).toBe("private-network");
     expect(readExtensionDescription({ ...describeTestExtension(), provides: "vpn" }).provides).toBeNull();
@@ -154,7 +155,7 @@ describe("ExtensionPackageInstaller (contract §2, §3)", () => {
     const files = { "extension.json": JSON.stringify(description), "server/index.mjs": "export default {}", "ui/index.html": "<p>" };
 
     const withLink = await archiveOf(files, async (dir) => { await fs.symlink("/etc/passwd", path.join(dir, "ui", "secret")); return ["ui/secret"]; });
-    const entry = { ...(await publisher.publishPackage(description)), translations: null, provides: null };
+    const entry = { ...(await publisher.publishPackage(description)), translations: null, provides: null, networkKind: null, needsHostNetwork: false };
     web.files.set(entry.packageUrl, withLink);
     const sha256 = (await import("node:crypto")).createHash("sha256").update(withLink).digest("hex");
     await expect(installer.stage({ ...entry, sha256 }, path.join(root, "staged"))).rejects.toThrow(/entry it may not have: ui\/secret/);
@@ -220,6 +221,25 @@ describe("ServerPartHost (contract §4)", () => {
     const stopping = part.stop();
     await Promise.all([starting, stopping]);
     expect((await part.status()).message).toBe("start,stop");
+  });
+
+  it("autobyteus-736 C-1: ctx.hostNetwork only for a routed private-network provider; ctx.privateNetwork for any provider of the role", async () => {
+    const vpns = [{ interface: "utun4", address: "10.77.0.2", range: "10.77.0.0/24", acceptedRanges: ["10.77.0.0/24"] }];
+    let changed = 0;
+    const host = new ServerPartHost({ platform: "p", log: () => undefined,
+      privateNetwork: () => ({ callerSocketPath: "/tmp/x.sock", nodePort: 8000 }),
+      hostNetwork: { vpns: async () => vpns, changed: () => { changed += 1; } } });
+    await writePart(path.join(root, "g"), "export default { install() {}, status() { return { ready: true, message: '' }; }, stop() {}, actions: {"
+      + " async look(ctx) { const vpns = ctx.hostNetwork ? await ctx.hostNetwork.vpns() : null; ctx.hostNetwork?.changed();"
+      + " return { vpns, privateNetwork: ctx.privateNetwork ? ctx.privateNetwork.nodePort : null }; } } };");
+    const look = async (description: Parameters<ServerPartHost["load"]>[3]) =>
+      (await host.load("g", path.join(root, "g"), path.join(root, "g-data"), description)).call("look", { json: null, bytes: null });
+    await expect(look({ provides: "private-network", networkKind: "routed" })).resolves.toEqual({ vpns, privateNetwork: 8000 });
+    expect(changed).toBe(1);
+    await expect(look({ provides: "private-network", networkKind: null })).resolves.toEqual({ vpns: null, privateNetwork: 8000 });
+    await expect(look({ provides: null, networkKind: null })).resolves.toEqual({ vpns: null, privateNetwork: null });
+    await expect(look(null)).resolves.toEqual({ vpns: null, privateNetwork: null });
+    expect(changed).toBe(1);
   });
 
   it("gives ctx.dir, ctx.platform and ctx.log, and refuses a status that never answers", async () => {

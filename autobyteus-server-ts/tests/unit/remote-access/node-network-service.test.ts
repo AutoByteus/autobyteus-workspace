@@ -126,6 +126,7 @@ describe("NodeNetworkService", () => {
       runsInContainer: false,
       tailscaleAddresses: ["100.101.102.103", "fd7a:115c:a1e0::66"],
       localNetwork: { subnets: ["192.168.1.20/24"], allowed: false },
+      vpnNetwork: null,
     });
     const changed = vi.fn();
     service.onAdmissionFactsChanged(changed);
@@ -137,7 +138,7 @@ describe("NodeNetworkService", () => {
 
   it("M-6: in a container, admission is decided by where the port is published (every arrival)", async () => {
     const { service } = build(facts({ runsInContainer: () => true }));
-    await expect(service.readAdmissionFacts()).resolves.toEqual({ runsInContainer: true, tailscaleAddresses: [], localNetwork: null });
+    await expect(service.readAdmissionFacts()).resolves.toEqual({ runsInContainer: true, tailscaleAddresses: [], localNetwork: null, vpnNetwork: null });
   });
 
   it("PFU-004: delegates the Tailscale Serve read to the facts source", async () => {

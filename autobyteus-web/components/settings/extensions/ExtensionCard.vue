@@ -40,6 +40,7 @@
         <p v-if="item.state === 'notAvailableHere'" class="mt-3 text-sm text-gray-500" :data-testid="`extension-not-available-${item.id}`">
           {{ item.notAvailableReason === 'newerAutoByteus'
             ? t('extensions.card.needsNewerApp', { name: shown.name, version: item.catalogVersion ?? '' })
+            : item.notAvailableReason === 'container' ? t('extensions.card.notAvailableContainer')
             : t('extensions.card.notAvailable', { platform: platformLabel(platform), platforms: item.platforms.map(platformLabel).join(', ') }) }}
         </p>
         <div v-else-if="progress" class="mt-3 max-w-xl" :data-testid="`extension-progress-${item.id}`" role="status" aria-live="polite">
@@ -109,7 +110,7 @@
             :aria-label="t('extensions.card.switchLabel', { name: shown.name })"
             :disabled="busy"
             :data-testid="`extension-switch-${item.id}`"
-            @click="store.setEnabled(item.id, !item.enabled)"
+            @click="toggle"
           >
             <span aria-hidden="true" class="inline-block h-5 w-5 transform rounded-full bg-white shadow-sm transition-transform motion-reduce:transition-none" :class="item.enabled ? 'translate-x-5' : 'translate-x-0.5'" />
           </button>
@@ -162,7 +163,8 @@ import { computed } from 'vue';
 import ExtensionPageFrame from '~/components/settings/extensions/ExtensionPageFrame.vue';
 import { useLocalization } from '~/composables/useLocalization';
 import { useExtensionsStore } from '~/stores/extensionsStore';
-import { extensionTextOf, type ExtensionItem } from '~/types/extensions';
+import { useOwnVpnStore } from '~/stores/ownVpnStore';
+import { PRIVATE_NETWORK_ROLE, extensionTextOf, type ExtensionItem } from '~/types/extensions';
 
 /**
  * The common card AutoByteus draws for every extension (DEC-014): name, version, state, the action of the state,
@@ -171,6 +173,17 @@ import { extensionTextOf, type ExtensionItem } from '~/types/extensions';
 const props = defineProps<{ item: ExtensionItem; platform: string; canInstall: boolean }>();
 const { t, resolvedLocale } = useLocalization();
 const store = useExtensionsStore();
+const ownVpn = useOwnVpnStore();
+/**
+ * autobyteus-736 (UI/UX spec own-vpn-736): one network provider is on per node, so turning a second one on is a switch: it opens the switch
+ * dialog (what changes) instead of turning it on.
+ */
+function toggle(): void {
+  const otherOn = props.item.provides === PRIVATE_NETWORK_ROLE && !props.item.enabled
+    && store.networkProviders.some((other) => other.id !== props.item.id && other.state === 'installed' && other.enabled === true);
+  if (otherOn) { ownVpn.switchFor = props.item.id; return; }
+  void store.setEnabled(props.item.id, !props.item.enabled);
+}
 
 /** The extension's status line that only says it is ready (the server's text, compared, never shown): not repeated under the pill. */
 const SERVER_READY_STATUS = 'Ready.';
@@ -199,7 +212,7 @@ const pill = computed<{ label: string; class: string; dot?: string }>(() => {
   if (removing.value) return { label: t('extensions.state.removing'), class: 'bg-blue-50 text-blue-700' };
   switch (item.state) {
     case 'notAvailableHere':
-      return { label: item.notAvailableReason === 'newerAutoByteus' ? t('extensions.state.needsNewerApp') : t('extensions.state.notAvailable'), class: 'bg-gray-100 text-gray-600' };
+      return { label: item.notAvailableReason === 'newerAutoByteus' ? t('extensions.state.needsNewerApp') : item.notAvailableReason === 'container' ? t('extensions.state.notAvailableNode') : t('extensions.state.notAvailable'), class: 'bg-gray-100 text-gray-600' };
     case 'notInstalled': return { label: t('extensions.state.notInstalled'), class: 'bg-gray-100 text-gray-700' };
     case 'installing': return { label: t('extensions.state.installing'), class: 'bg-blue-50 text-blue-700' };
     case 'updating': return { label: t('extensions.state.updating'), class: 'bg-blue-50 text-blue-700' };

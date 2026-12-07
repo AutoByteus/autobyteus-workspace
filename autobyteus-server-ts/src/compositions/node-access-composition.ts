@@ -20,19 +20,22 @@ import { getNodeIdentityService } from "../remote-access/services/node-identity-
 import { getServerAddressCandidateService } from "../server-addressing/server-address-candidate-service.js";
 import { hostPort, listensOn, type ListenAddress } from "../server-addressing/listen-address.js";
 import { runsInContainer } from "../server-addressing/runs-in-container.js";
-import { processPairingPrivateNetwork } from "./private-network-composition.js";
+import { processPairingPrivateNetwork, processVpnInUseAddress } from "./private-network-composition.js";
 
 /**
  * Where another computer reaches this node, for an access code (pairing-contract §6): its private-network address
  * while joined (the program hands those callers over itself, whatever the node listens on); otherwise, outside a
  * container (where the launcher knows where it published the node), an address the node really listens on: its address
- * on the computer's own Tailscale, or its local-network address while this node accepts that network (NA-3). A node
+ * on the VPN Your VPN uses (autobyteus-736 SCN-005), on the computer's own Tailscale, or its local-network address while
+ * this node accepts that network (NA-3). A node
  * listening on loopback only, or started without a known listen address, has none.
  */
 const reachableAddressFor = (listen: ListenAddress | null) => async (): Promise<string | null> => {
   const privateAddress = await processPairingPrivateNetwork.ownAddress().catch(() => null);
   if (privateAddress) return privateAddress;
   if (runsInContainer() || !listen) return null;
+  const vpnAddress = await processVpnInUseAddress();
+  if (vpnAddress && listensOn(listen.host, vpnAddress)) return `http://${hostPort(vpnAddress, listen.port)}`;
   const listened = getServerAddressCandidateService().listCandidates()
     .map((candidate) => ({ kind: candidate.kind, host: hostOf(candidate.baseUrl) }))
     .filter((candidate): candidate is { kind: typeof candidate.kind; host: string } =>

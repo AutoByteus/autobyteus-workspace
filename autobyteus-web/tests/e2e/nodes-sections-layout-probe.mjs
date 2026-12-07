@@ -6,6 +6,9 @@
 // At an 800 px window (Default and Extra large, en and zh-CN) every part is stacked: no text of 40+ characters uses less
 // than 40% of its card's width (API/E2E round 16's rule), nothing scrolls sideways; at 1440 px (Default, en) the same
 // parts sit side by side again, nothing scrolls sideways. Screenshots of each state.
+// autobyteus-736 (UI/UX spec own-vpn-736): the same rules for Your VPN's This node states (one VPN found, several, a
+// different VPN, the VPN app off, no VPN, in use) and Found on your VPN, and the provider switch dialog both ways fits
+// the window.
 // Usage: node tests/e2e/nodes-sections-layout-probe.mjs [--output-dir=...] [--browser-executable=...]
 import { createWriteStream, existsSync } from 'node:fs';
 import fs from 'node:fs/promises';
@@ -29,9 +32,11 @@ const executablePath = arg('browser-executable', process.env.PLAYWRIGHT_CHROME_E
   || ['/Applications/Google Chrome.app/Contents/MacOS/Google Chrome', '/usr/bin/google-chrome', '/usr/bin/chromium'].find(existsSync);
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 const freePort = () => new Promise((resolve) => { const s = net.createServer(); s.listen(0, '127.0.0.1', () => { const { port } = s.address(); s.close(() => resolve(port)); }); });
-const MODES = ['setup', 'off', 'notReady', 'joined'];
+const MODES = ['setup', 'off', 'notReady', 'joined', 'vpnOffer', 'vpnSeveral', 'vpnChanged', 'vpnOff', 'noVpn', 'vpnInUse'];
+/** Your VPN's This node line for each VPN mode (`private-network-card-<mode>`; in use: the switch row). */
+const VPN_LINES = { vpnOffer: 'vpnOffer', vpnSeveral: 'vpnOffer', vpnChanged: 'vpnOffer', vpnOff: 'notReady', noVpn: 'setup' };
 /** The parts that switch between stacked and side by side, by their scoped class. */
-const SPLITS = ['pn-split', 'lnf-split', 'pba-split', 'ncp-split', 'nl-split'];
+const SPLITS = ['pn-split', 'lnf-split', 'pba-split', 'ncp-split', 'nl-split', 'vf-split'];
 
 const evidence = { startedAt: new Date().toISOString(), result: 'Fail', cases: [], failures: [], browserErrors: [] };
 await fs.mkdir(outputDir, { recursive: true });
@@ -115,6 +120,11 @@ try {
             pairByAddress: root.querySelectorAll('.pba-split').length,
             accessCode: root.querySelectorAll('[data-testid="node-code"]').length,
             outgoing: root.querySelectorAll('.nl-split').length,
+            vpnLine: [...root.querySelectorAll('[data-testid^="private-network-card-"]')].map((el) => el.dataset.testid),
+            vpnOffers: root.querySelectorAll('[data-testid^="own-vpn-offer-"]').length,
+            vpnUse: root.querySelectorAll('[data-testid="own-vpn-use"]').length,
+            foundVpn: root.querySelectorAll('[data-testid="vpn-found"] li').length,
+            switchLink: root.querySelectorAll('[data-testid="private-network-switch-provider"]').length,
           },
         };
       }, SPLITS);
@@ -130,7 +140,11 @@ try {
       if (mode === 'joined' && (measured.present.requests < 2 || measured.present.foundLocal < 1 || measured.present.outgoing < 2 || measured.present.accessCode !== 1)) {
         problems.push(`joined: parts missing: ${JSON.stringify(measured.present)}`);
       }
-      if (mode !== 'joined' && measured.present.setupLine !== 1) problems.push(`${mode}: no This node line: ${JSON.stringify(measured.present)}`);
+      if (mode !== 'joined' && mode !== 'vpnInUse' && measured.present.setupLine !== 1) problems.push(`${mode}: no This node line: ${JSON.stringify(measured.present)}`);
+      if (VPN_LINES[mode] && measured.present.vpnLine[0] !== `private-network-card-${VPN_LINES[mode]}`) problems.push(`${mode}: This node line ${JSON.stringify(measured.present.vpnLine)}`);
+      if (mode === 'vpnOffer' && measured.present.vpnUse !== 1) problems.push('vpnOffer: no Use this network');
+      if (mode === 'vpnSeveral' && measured.present.vpnOffers !== 2) problems.push(`vpnSeveral: ${measured.present.vpnOffers} VPN lines`);
+      if (mode === 'vpnInUse' && (measured.present.foundVpn !== 2 || measured.present.setupLine !== 0 || measured.present.switchLink !== 1)) problems.push(`vpnInUse: parts: ${JSON.stringify(measured.present)}`);
       evidence.cases.push({ name, ...run, mode, result: problems.length ? 'Fail' : 'Pass', problems, ...measured });
       for (const problem of problems) evidence.failures.push(`${name}: ${problem}`);
       // Each section on its own (the panel scrolls inside the app's layout, so one screenshot would stop at the window).
@@ -139,6 +153,26 @@ try {
         const id = (await sections.nth(index).getAttribute('data-testid')) ?? `section-${index}`;
         await sections.nth(index).screenshot({ path: path.join(outputDir, `F-PC-01-${name}-${id}.png`) });
       }
+    }
+    // The switch dialog both ways (UIS-005): it fits the window, nothing scrolls sideways, Cancel closes it.
+    for (const to of ['private-network-own-vpn', 'private-network-tailscale']) {
+      await page.evaluate((target) => window.__nodesSectionsProbe.openSwitch(target), to);
+      const dialog = page.locator('[data-testid="provider-switch-dialog"]');
+      await dialog.waitFor({ timeout: 10_000 });
+      await page.locator('[data-testid="provider-switch-changes"]').waitFor({ timeout: 10_000 });
+      const box = await dialog.boundingBox();
+      const viewport = page.viewportSize();
+      const name = `${run.width}-${run.size}-${run.locale}-switch-to-${to}`;
+      const choices = await page.locator('[data-testid="provider-switch-vpn-choice"] input[type="radio"]').count();
+      const problems = [];
+      if (!box || box.x < 0 || box.x + box.width > viewport.width || box.y < 0 || box.y + box.height > viewport.height) problems.push(`dialog outside the window: ${JSON.stringify(box)}`);
+      if (await page.evaluate(() => document.scrollingElement.scrollWidth > document.scrollingElement.clientWidth + 1)) problems.push('scrolls sideways');
+      if (to === 'private-network-own-vpn' && choices !== 2) problems.push(`${choices} VPN choices`);
+      await page.screenshot({ path: path.join(outputDir, `UIS-005-${name}.png`) });
+      await page.locator('[data-testid="provider-switch-dialog"] button:not([data-testid="provider-switch-confirm"])').last().click();
+      await dialog.waitFor({ state: 'detached', timeout: 10_000 }).catch(() => problems.push('Cancel did not close it'));
+      evidence.cases.push({ name, ...run, mode: `switch-${to}`, result: problems.length ? 'Fail' : 'Pass', problems, box });
+      for (const problem of problems) evidence.failures.push(`${name}: ${problem}`);
     }
   }
   if (evidence.browserErrors.length) evidence.failures.push(`browser errors: ${evidence.browserErrors.join('; ')}`);

@@ -26,6 +26,7 @@ const PAIRED = "srv_paired_000000000000000000000000000";
 const machine = (id: string, ip: string, overrides: Partial<PrivateNetworkMachine> = {}): PrivateNetworkMachine =>
   ({ name: id.replace("machine-", ""), ip, id, account: "ryan@example.com", sharedBy: null, online: true, ...overrides });
 const TS = "private-network-tailscale";
+const notRouted = async (): Promise<never> => { throw new Error("an overlay provider is not asked for a routed status"); };
 const JOINED = { state: "joined" as const, machine: { name: "home-mac", ip: "100.88.10.10", id: "machine-self", account: "ryan@example.com" }, message: "Connected as home-mac." };
 
 const cleanups: Array<() => Promise<void> | void> = [];
@@ -41,7 +42,8 @@ const found = (input: {
   return {
     fetchNodeInfo,
     found: new FoundNodes({
-      role: { status: input.status ?? (async () => JOINED), machines: async () => input.machines ?? [], providerId: async () => TS },
+      role: { status: input.status ?? (async () => JOINED), machines: async () => input.machines ?? [], providerId: async () => TS,
+        kindOf: async () => "overlay" as const, routedStatus: notRouted, vpnInUse: async () => null },
       info: { fetchNodeInfo },
       peers: { list: async () => [{ nodeId: PAIRED }] },
       ownNodeId: async () => SELF,
@@ -72,10 +74,10 @@ describe("FoundNodes", () => {
     const list = await f.found.list();
     expect(list.privateNetwork.state).toBe("joined");
     expect(list.privateNetwork.nodes).toEqual([
-      { nodeId: B, name: "linux-box", address: "http://100.88.80.80:8000", machine: { id: "machine-linux", name: "linux", account: "ryan@example.com", sharedBy: null }, mine: true },
-      { nodeId: C, name: "bob-laptop", address: "http://100.88.80.81:8000", machine: { id: "machine-bob", name: "bob", account: "bob@example.com", sharedBy: null }, mine: false },
+      { nodeId: B, name: "linux-box", address: "http://100.88.80.80:8000", machine: { id: "machine-linux", name: "linux", account: "ryan@example.com", sharedBy: null }, provider: TS, mine: true },
+      { nodeId: C, name: "bob-laptop", address: "http://100.88.80.81:8000", machine: { id: "machine-bob", name: "bob", account: "bob@example.com", sharedBy: null }, provider: TS, mine: false },
       { nodeId: "srv_node_d_00000000000000000000000000", name: "carol-nas", address: "http://100.88.80.82:8000",
-        machine: { id: "machine-shared", name: "shared", account: "carol@example.com", sharedBy: "carol@example.com" }, mine: false },
+        machine: { id: "machine-shared", name: "shared", account: "carol@example.com", sharedBy: "carol@example.com" }, provider: TS, mine: false },
     ]);
     expect(f.fetchNodeInfo.mock.calls.map(([address, on]) => `${on.provider}/${on.machine}@${address}`)).toEqual([
       "private-network-tailscale/machine-linux@http://100.88.80.80:8000", "private-network-tailscale/machine-bob@http://100.88.80.81:8000", "private-network-tailscale/machine-shared@http://100.88.80.82:8000",
@@ -110,6 +112,53 @@ describe("FoundNodes", () => {
   });
 });
 
+describe("FoundNodes over Your VPN (autobyteus-736 DS-3, C-5)", () => {
+  const OWN_VPN = "private-network-own-vpn";
+  const routed = (input: { network?: boolean; range?: string | null; scanned?: Array<{ nodeId: string; name: string; address: string }> }) => {
+    const scan = vi.fn(async (_range: string, _own: string | null) => input.scanned ?? []);
+    const network = input.network === false ? null : { address: "10.77.0.2", range: input.range === undefined ? "10.77.0.0/24" : input.range, interface: "utun4" };
+    return {
+      scan,
+      found: new FoundNodes({
+        role: {
+          providerId: async () => OWN_VPN, kindOf: async () => "routed" as const,
+          status: async () => { throw new Error("a routed provider is read with routedStatus"); },
+          machines: async () => { throw new Error("a routed provider lists no machines"); },
+          routedStatus: async () => ({ state: network ? "joined" as const : "notJoined" as const, message: network ? "In use." : "Not in use.",
+            chosen: network ? { range: "10.77.0.0/24" } : null, network }),
+          vpnInUse: async () => (network ? { provider: OWN_VPN, address: network.address, range: network.range, acceptedRanges: ["10.77.0.0/24"] } : null),
+        },
+        info: { fetchNodeInfo: async () => { throw new Error("not through a relay"); } },
+        peers: { list: async () => [{ nodeId: PAIRED }] },
+        ownNodeId: async () => SELF,
+        vpn: { scan },
+      }),
+    };
+  };
+
+  it("scans the range of the VPN in use (from this node's own address) and lists the visible nodes with no machine, under the routed provider", async () => {
+    const f = routed({ scanned: [
+      { nodeId: B, name: "linux-box", address: "http://10.77.0.3:29695" },
+      { nodeId: PAIRED, name: "already", address: "http://10.77.0.4:8000" },
+      { nodeId: SELF, name: "me", address: "http://10.77.0.2:29695" },
+    ] });
+    await expect(f.found.list()).resolves.toEqual({ privateNetwork: { state: "joined", message: "In use.", nodes: [
+      { nodeId: B, name: "linux-box", address: "http://10.77.0.3:29695", machine: null, provider: OWN_VPN, mine: false },
+    ] }, localNetwork: [] });
+    expect(f.scan.mock.calls).toEqual([["10.77.0.0/24", "10.77.0.2"]]);
+  });
+
+  it("says rangeUnknown or tooLarge (wider than /24) with no nodes and no scan; not in use reads as notJoined", async () => {
+    const unknown = routed({ range: null });
+    await expect(unknown.found.list()).resolves.toMatchObject({ privateNetwork: { state: "rangeUnknown", nodes: [] } });
+    const large = routed({ range: "10.0.0.0/16" });
+    await expect(large.found.list()).resolves.toMatchObject({ privateNetwork: { state: "tooLarge", nodes: [] } });
+    const off = routed({ network: false });
+    await expect(off.found.list()).resolves.toMatchObject({ privateNetwork: { state: "notJoined", message: "Not in use.", nodes: [] } });
+    expect([...unknown.scan.mock.calls, ...large.scan.mock.calls, ...off.scan.mock.calls]).toEqual([]);
+  });
+});
+
 describe.skipIf(process.platform === "win32")("FoundNodes over a network", () => {
   it("AC-003 finds the other node through the relay and its caller socket while it is visible, and not after it turns Visible off", async () => {
     // Node B: its HTTP server, its caller socket, its /rest/remote/info.
@@ -119,6 +168,7 @@ describe.skipIf(process.platform === "win32")("FoundNodes over a network", () =>
     await appB.register(async (rest) => registerPrivateNetworkRoutes(rest, {
       info: new NodeInfoResponder({ visibility: { state: () => visible }, ownNodeId: async () => B, ownName: async () => "linux-box" }),
       role: { relay: async () => { throw new Error("not asked"); } },
+      providerSwitch: { preview: async () => { throw new Error("not asked"); }, start: async () => { throw new Error("not asked"); } },
     }), { prefix: "/rest" });
     await appB.listen({ host: "127.0.0.1", port: 0 });
     const dataDir = fs.mkdtempSync(path.join("/tmp", "pnf-"));
@@ -130,12 +180,12 @@ describe.skipIf(process.platform === "win32")("FoundNodes over a network", () =>
     const relay = await startFakeNetworkRelay({ route: (authority) => (authority === "100.88.80.80:8000"
       ? { callerSocket: listenerB.socketPath()!, caller: { machine: "machine-self", account: "ryan@example.com", ip: "100.88.10.10" } } : null) });
     const connector = new PeerConnector({ networkRelay: async () => ({ port: relay.port, credential: relay.credential }),
-      networkProvider: { providerId: async () => TS, providerName: async () => "Tailscale" } });
+      networkProvider: { providerId: async () => TS, providerName: async () => "Tailscale", kindOf: async () => "overlay" as const } });
     cleanups.push(() => relay.close(), () => connector.close());
     const client = new PeerClient({ peers: { findByName: async () => null, findByNodeId: async () => null }, signer: testSigner(), connector, ownNodeId: async () => SELF });
     const foundHere = new FoundNodes({
       role: { status: async () => JOINED, machines: async () => [machine("machine-linux", "100.88.80.80"), machine("machine-empty", "100.88.80.99")],
-        providerId: async () => TS },
+        providerId: async () => TS, kindOf: async () => "overlay" as const, routedStatus: notRouted, vpnInUse: async () => null },
       info: client, peers: { list: async () => [] }, ownNodeId: async () => SELF,
     });
 
