@@ -1,0 +1,96 @@
+# API-09: journey-lead-radar.mjs: Lead Radar 1.0.0 installed from the public list (signed, VERIFIED) on a node with a signed-out Codex; Claude and a native model; dummy Tavily key; a search
+# Commit: 40a09f814e/50228f3111 (product code identical to 8ab9d66025; server built from it)
+# Environment: Linux aarch64 container, root, Node v22.23.5, Chromium headless; own built node, own HOME and data root;
+#   real codex-cli 0.172.0 and claude 2.1.335; native model = loopback LM Studio stand-in
+# Date: 2026-12-06. Case: API-09
+
+## lead-radar.json
+{
+  "startedAt": "2026-12-06T23:46:00.635Z",
+  "cases": {
+    "API-09": {
+      "listed": {
+        "version": "1.0.0"
+      },
+      "installed": {
+        "listingStatus": "VERIFIED",
+        "installedVersion": "1.0.0"
+      },
+      "afterInstall": {
+        "getStatus": 200,
+        "readiness": "HOST_REQUIREMENT_MISSING",
+        "issues": [
+          {
+            "code": "RUNTIME_AUTHENTICATION_UNAVAILABLE",
+            "scope": "HOST_CAPABILITY",
+            "cause": {
+              "kind": "SIGN_IN_REQUIRED",
+              "runtimeKind": "codex_app_server"
+            }
+          }
+        ]
+      },
+      "page": {
+        "url": true,
+        "notice": {
+          "title": [
+            "Lead Radar can't run yet"
+          ],
+          "problem": [
+            "Lead Radar is set to use Codex App Server, which isn't signed in on this computer."
+          ],
+          "effect": [
+            "Until this is fixed, Lead Radar can't start its agents, so you can't enter it yet."
+          ],
+          "fixes": [
+            "Choose another runtime or model below (for example Claude, a model with an API key, or a local model), then press Save. Or sign in to Codex App Server here: Sign in to Codex App Server. The setup is checked again when you're done."
+          ],
+          "reasonUnderEnter": [
+            "Tavily API key is not set."
+          ],
+          "enterDisabled": true
+        },
+        "identifiersShown": false,
+        "signInButton": 1
+      },
+      "claude": {
+        "model": "claude-opus-5-5 Recommended Opus 5.5 · For complex work and everyday tasks",
+        "readiness": "RUNNABLE",
+        "issues": [],
+        "notice": 0,
+        "reasonUnderEnter": [
+          "Tavily API key is not set."
+        ]
+      },
+      "native": {
+        "model": "setup-fixture-model:lmstudio@127.0.0.1:38993",
+        "readiness": "RUNNABLE",
+        "notice": 0,
+        "reasonUnderEnter": [
+          "Tavily API key is not set."
+        ]
+      },
+      "enter": {
+        "enabled": true,
+        "reasonUnderEnter": []
+      },
+      "search": {
+        "modelRequests": 1,
+        "model": "setup-fixture-model",
+        "requestCarriesTheTarget": true,
+        "appToolsInTheModelRequest": [
+          "submit_profile",
+          "search_tavily",
+          "submit_leads",
+          "submit_drafts"
+        ],
+        "formError": null,
+        "history": "cal.com scheduling for autobyteus-55 check Running 0 leads Dec 6, 2026, 11:46 PM",
+        "detail": "cal.com scheduling for autobyteus-55 check Started Dec 6, 2026, 11:46 PM Friendly tone · Reddit, Hacker News, Indie Hackers, Stack Overflow, Quora, X, LinkedIn, dev.to, Medium · up to 20 leads · Tavily search · disclosure without a name Running Searching the web for people who need this product… 4 s Stop 1 Reading the product 2 Finding posts 3 Writing drafts This usually takes 3 to 5 minutes. You "
+      },
+      "pageErrors": []
+    }
+  },
+  "errors": [],
+  "finishedAt": "2026-12-06T23:46:44.210Z"
+}
