@@ -344,9 +344,10 @@ try {
   evidence.cases['RTP-02'] = { result: indexes.every(index => index >= 0) && indexes[0] < indexes[1] && indexes[1] < indexes[2] && remoteAgent?.chip?.includes(NODE) && (remoteAgent?.title === agentTitle || remoteAgent?.ariaLabel?.includes(agentTitle)) ? 'Pass' : 'Fail',
     indexes, remoteAgent, localA: await rowInfo(localA) };
 
-  // RTP-03: the Org family.
+  // RTP-03: the Org family. A delegated row shows its Task line, not the peer's title (autobyteus-500), as RTP-02 reads it
+  // (baseline fix, autobyteus-751 API/E2E: this case still required the title line).
   const orgRemote = await rowInfo(orgRemoteRun);
-  evidence.cases['RTP-03'] = { result: orgRemote?.chip?.includes(NODE) && orgRemote?.title === orgTitle && orgRemote.statusDot ? 'Pass' : 'Fail', orgRemote };
+  evidence.cases['RTP-03'] = { result: orgRemote?.chip?.includes(NODE) && (orgRemote?.title === orgTitle || orgRemote?.ariaLabel?.includes(orgTitle)) && orgRemote.statusDot ? 'Pass' : 'Fail', orgRemote };
 
   // RTP-04: the opened remote run in each family: header chip, no ⚙ or ＋, the composer's placeholder, the Files note.
   const centerPane = page.locator('[data-test="workspace-center-pane"]');
