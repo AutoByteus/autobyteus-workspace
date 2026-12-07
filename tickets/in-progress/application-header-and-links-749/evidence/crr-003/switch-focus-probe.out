@@ -1,0 +1,3 @@
+# load { 52.83 72.77 70.50 }
+{"disabled":{"variant":"disabled","focusWhileSaving":"BODY","focusAfterSave":"BODY","escapesReachingPanel":0,"saves":1},"fixed":{"variant":"aria-disabled","focusWhileSaving":"BUTTON#sw","focusAfterSave":"BUTTON#sw","escapesReachingPanel":1,"saves":1},"pass":true}
+# exit=0

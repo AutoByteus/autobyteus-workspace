@@ -8,6 +8,7 @@ The current code and `implementation-handoff.md` remain authoritative. This reco
 | --- | --- | --- | --- | --- | --- |
 | IR-001 | Solution Designer package after ARCH-REV-004 and ARCH-REV-005 (Pass) | N/A | `Initial Baseline` | SR-001…SR-009, ARCH-REV-004, ARCH-REV-005 | Implemented; code review CRR-001 Fail (Local Fix) |
 | IR-002 | Code Reviewer, `code-review-report.md`, CRR-001 (round 1) | CR-001, CR-002 | `Local Fix` | SR-007, SR-008, CRR-001 | Both fixed in `e6c941f45a`; code review CRR-002 Pass (targeted delta review), handed to API/E2E by the reviewer |
+| IR-003 | API/E2E round 1 (HL-09 Fail) → Code Reviewer failure-origin review CRR-003 | CR-003 | `Local Fix` | CRR-003 | Fixed in `857cece85c`; code review CRR-004 Pass (targeted review), handed to API/E2E by the reviewer |
 
 ## Revision Entries
 
@@ -71,3 +72,34 @@ The current code and `implementation-handoff.md` remain authoritative. This reco
     pressed in the box after the guard → 1 click (`crr-001/held-space-fixed-probe.out`).
 - Next recipient: Code Reviewer (Targeted Delta Review).
 - Remaining limitations: unchanged from IR-001 (browser probe run 3 and the packaged desktop probe not run).
+
+### IR-003 — CR-003 (the Links switch keeps focus while it saves)
+
+- Triggering role, report path, and round: API/E2E round 1 (HL-09 Fail; API/E2E commit `6d53e6e6a0` on
+  `codex/autobyteus-749-api-e2e-r1`, `evidence/api-e2e/round-1/API-10/`) → Code Reviewer failure-origin review,
+  `code-review-report.md`, CRR-003.
+- Triggering finding IDs: CR-003 (Medium).
+- Classification: `Local Fix`. Size and risk unchanged: Medium / High.
+- Prior authoritative result: IR-002 (`e6c941f45a`).
+- Current authoritative result: `857cece85c` plus this record's ticket commit.
+- Related solution revision IDs: N/A. Related architecture-review revision IDs: N/A.
+- Related code-review revision IDs: CRR-003. Related API/E2E revision IDs: API/E2E round 1. Related delivery revision IDs: N/A.
+- Why recorded: with the keyboard, turning "Ask before opening" back on in the Configure panel lost focus to the page
+  body, so Esc no longer closed the panel (AC-006's last step; REQ-001's side panels as in 732).
+- Approved behavior or requirement IDs affected: REQ-007 (Links section), REQ-001, AC-006.
+- Implementation delta: `components/applications/setup/ApplicationLinksSection.vue`: the switch is `aria-disabled="true"`
+  while saving (cursor `aria-disabled:cursor-wait`) instead of `disabled`, and `toggle` ignores presses during a save.
+  Spec: `ApplicationLinkConfirm.spec.ts` new case CR-003 (inside an aside closing on Esc: focus stays on the switch
+  through the save, a second press during the save sends nothing, Esc reaches the aside); the failure-path case now
+  checks `aria-disabled`.
+- Local validation:
+  - IMP-15: the box/section spec and the setup panel spec, 16 tests, pass on `857cece85c`; the CR-003 case fails on the old
+    component (`checks/IMP-15-before-fix.log`). happy-dom does not move focus off a disabled control, so the case fails
+    there on the attribute, not on focus.
+  - IMP-16: web typecheck gate PASS (85 in 35, baseline).
+  - IMP-17: Chromium page check (`crr-003/switch-focus-probe.mjs`): `disabled` → focus BODY while saving and after, 0
+    Esc reaching the panel; `aria-disabled` → focus stays on the switch, 1 Esc reaches the panel, 1 save for 2 presses.
+- Next recipient: Code Reviewer (targeted review of `ApplicationLinksSection.vue` and its spec), then API/E2E reruns HL-09.
+- Branches: the fix is on `codex/autobyteus-749-application-header-and-links`; the API/E2E branch
+  `codex/autobyteus-749-api-e2e-r1` contains this branch up to `cc8e571e53` and needs `857cece85c` merged in.
+- Remaining limitations: unchanged.
