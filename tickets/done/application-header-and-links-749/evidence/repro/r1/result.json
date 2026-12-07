@@ -1,0 +1,37 @@
+{
+  "startedAt": "2026-12-07T05:34:07.567Z",
+  "steps": {
+    "version": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) autobyteus/1.5.15-beta.12 Chrome/148.0.7778.280 Electron/42.11.16 Safari/537.36",
+    "iframeSandbox": "allow-scripts allow-forms allow-modals",
+    "header": {
+      "hostBarText": "CP Configuration Probe",
+      "appHeaderText": "Configuration Probe"
+    },
+    "newTabLinkClick": {
+      "newTargets": [],
+      "frameUrlChanged": false
+    },
+    "plainLinkClick": {
+      "newTargets": [],
+      "appFrameStillPresent": false,
+      "frameUrlAfter": null,
+      "iframeElementSrcHost": "/rest"
+    }
+  },
+  "consoleFromAppPage": [
+    {
+      "type": "error",
+      "text": "Blocked opening 'https://example.com/lead-1' in a new window because the request was made in a sandboxed frame whose 'allow-popups' permission is not set."
+    }
+  ],
+  "newTargets": [
+    {
+      "type": "iframe",
+      "url": "",
+      "at": "2026-12-07T05:34:11.088Z"
+    }
+  ],
+  "result": "Done",
+  "error": null,
+  "finishedAt": "2026-12-07T05:34:18.629Z"
+}

@@ -1,5 +1,5 @@
 import path from 'node:path';
-import { resolveAutoByteusInstallation } from '../engine/autobyteus-installation.js';
+import { resolveAutoByteusInstallation, type InstallationLookupOptions } from '../engine/autobyteus-installation.js';
 import {
   ENGINE_COMMAND_SHUTDOWN_BUDGET_MS,
   startEngineHost,
@@ -15,7 +15,10 @@ import {
   readStringFlag,
 } from './command-options.js';
 
-export const runStartCommand = async (args: string[]): Promise<void> => {
+export const runStartCommand = async (
+  args: string[],
+  lookup: InstallationLookupOptions = {},
+): Promise<void> => {
   const options = parseCommandOptions(args);
   const projectRoot = path.resolve(
     readStringFlag(options, 'project-root') ?? process.cwd(),
@@ -42,6 +45,7 @@ export const runStartCommand = async (args: string[]): Promise<void> => {
     );
   }
   const installation = await resolveAutoByteusInstallation({
+    ...lookup,
     explicitPath: readStringFlag(options, 'autobyteus'),
   });
   const host = await startEngineHost(installation, {

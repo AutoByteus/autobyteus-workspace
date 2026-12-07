@@ -4,7 +4,7 @@ import {
   startEngineHost,
   type EngineHost,
 } from '../engine/autobyteus-engine-controller.js';
-import { resolveAutoByteusInstallation } from '../engine/autobyteus-installation.js';
+import { resolveAutoByteusInstallation, type InstallationLookupOptions } from '../engine/autobyteus-installation.js';
 import { resolveApplicationDevelopmentProjectState } from './application-development-project-state.js';
 import { resolveStandaloneApplicationTarget } from '../standalone/standalone-application-target.js';
 import { packApplicationProjectAtomically } from './atomic-application-pack.js';
@@ -22,9 +22,10 @@ export const runStandaloneDevelopmentSession = async (input: {
   publicBaseUrl: string | null;
   autobyteusPath: string | null;
   openBrowser: boolean;
+  lookup?: InstallationLookupOptions;
 }): Promise<void> => {
   const projectRoot = path.resolve(input.projectRoot);
-  const installation = await resolveAutoByteusInstallation({ explicitPath: input.autobyteusPath });
+  const installation = await resolveAutoByteusInstallation({ ...input.lookup, explicitPath: input.autobyteusPath });
   let hostHandle: EngineHost | null = null;
   let browserSession: DevelopmentBrowserSession | null = null;
   let watcher: Awaited<ReturnType<typeof watchApplicationProject>> | null = null;

@@ -1,0 +1,481 @@
+
+[1m[30m[46m RUN [49m[39m[22m [36mv4.1.12 [39m[90m/private/tmp/api749r2/wt/autobyteus-server-ts[39m
+
+Prisma schema loaded from prisma/schema.prisma
+Datasource "db": SQLite database "test.db" at "file:/private/tmp/api749r2/wt/autobyteus-server-ts/tests/.tmp/server-data/db/test.db"
+
+Applying migration `20260203074245_init`
+Applying migration `20260208094000_add_external_channel_tables`
+Applying migration `20260209174500_add_channel_message_receipt_turn_id`
+Applying migration `20260209213000_remove_agent_conversation_tables`
+Applying migration `20260210101500_add_agent_avatar`
+Applying migration `20260210192000_add_agent_team_avatar`
+Applying migration `20260211214500_add_sync_columns_and_tombstones`
+Applying migration `20260212070000_remove_workflow_definition`
+Applying migration `20260309103000_add_channel_binding_launch_preset`
+Applying migration `20260310153000_add_channel_binding_team_definition_id`
+Applying migration `20260331102000_remove_channel_bindings_table`
+Applying migration `20260331130000_receipt_lifecycle_and_remove_channel_idempotency`
+Applying migration `20260517090000_add_app_data_migration_records`
+Applying migration `20260624090000_add_token_usage_ledger_events`
+Applying migration `20260625193000_token_usage_component_pricing_explainability`
+Applying migration `20260629120000_add_token_usage_display_fields`
+Applying migration `20260702093000_token_usage_execution_address`
+Applying migration `20260726090000_add_secret_vault`
+Applying migration `20260730090000_add_token_usage_provider_name`
+Applying migration `20260801090000_token_usage_member_display_name`
+Applying migration `20260814090000_team_run_execution_tree_v1`
+Applying migration `20260819090000_add_token_usage_run_records`
+Applying migration `20260820090000_redesign_app_data_migration_summary`
+Applying migration `20260822090000_add_token_usage_analytics`
+Applying migration `20260923130000_add_claude_sdk_usage_state`
+Applying migration `20260924120000_remove_external_channel_tables`
+Applying migration `20261009120000_token_meter_context_readings`
+
+Database reset successful
+
+The following migration(s) have been applied:
+
+migrations/
+  └─ 20260203074245_init/
+    └─ migration.sql
+  └─ 20260208094000_add_external_channel_tables/
+    └─ migration.sql
+  └─ 20260209174500_add_channel_message_receipt_turn_id/
+    └─ migration.sql
+  └─ 20260209213000_remove_agent_conversation_tables/
+    └─ migration.sql
+  └─ 20260210101500_add_agent_avatar/
+    └─ migration.sql
+  └─ 20260210192000_add_agent_team_avatar/
+    └─ migration.sql
+  └─ 20260211214500_add_sync_columns_and_tombstones/
+    └─ migration.sql
+  └─ 20260212070000_remove_workflow_definition/
+    └─ migration.sql
+  └─ 20260309103000_add_channel_binding_launch_preset/
+    └─ migration.sql
+  └─ 20260310153000_add_channel_binding_team_definition_id/
+    └─ migration.sql
+  └─ 20260331102000_remove_channel_bindings_table/
+    └─ migration.sql
+  └─ 20260331130000_receipt_lifecycle_and_remove_channel_idempotency/
+    └─ migration.sql
+  └─ 20260517090000_add_app_data_migration_records/
+    └─ migration.sql
+  └─ 20260624090000_add_token_usage_ledger_events/
+    └─ migration.sql
+  └─ 20260625193000_token_usage_component_pricing_explainability/
+    └─ migration.sql
+  └─ 20260629120000_add_token_usage_display_fields/
+    └─ migration.sql
+  └─ 20260702093000_token_usage_execution_address/
+    └─ migration.sql
+  └─ 20260726090000_add_secret_vault/
+    └─ migration.sql
+  └─ 20260730090000_add_token_usage_provider_name/
+    └─ migration.sql
+  └─ 20260801090000_token_usage_member_display_name/
+    └─ migration.sql
+  └─ 20260814090000_team_run_execution_tree_v1/
+    └─ migration.sql
+  └─ 20260819090000_add_token_usage_run_records/
+    └─ migration.sql
+  └─ 20260820090000_redesign_app_data_migration_summary/
+    └─ migration.sql
+  └─ 20260822090000_add_token_usage_analytics/
+    └─ migration.sql
+  └─ 20260923130000_add_claude_sdk_usage_state/
+    └─ migration.sql
+  └─ 20260924120000_remove_external_channel_tables/
+    └─ migration.sql
+  └─ 20261009120000_token_meter_context_readings/
+    └─ migration.sql
+
+[90mstdout[2m | tests/integration/file-explorer/file-system-watcher.integration.test.ts[2m > [22m[2mFileSystemWatcher integration[2m > [22m[2mdoes not emit events for pre-existing root .gitignore excluded directories
+[22m[39mStarting directory traversal for: '/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/autobyteus-server-ts-watch-UipXSy' with max_depth=null
+
+[90mstdout[2m | tests/integration/file-explorer/file-system-watcher.integration.test.ts[2m > [22m[2mFileSystemWatcher integration[2m > [22m[2mdoes not emit events for pre-existing root .gitignore excluded directories
+[22m[39mDirectory traversal for '/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/autobyteus-server-ts-watch-UipXSy' completed in 0.0020 seconds.
+
+[90mstdout[2m | tests/integration/file-explorer/file-system-watcher.integration.test.ts[2m > [22m[2mFileSystemWatcher integration[2m > [22m[2mdoes not emit events for pre-existing root .gitignore excluded directories
+[22m[39mFileSystemWatcher initialized for '/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/autobyteus-server-ts-watch-UipXSy' with ignore strategies: SpecificFolderIgnoreStrategy, GitIgnoreStrategy
+
+[90mstdout[2m | tests/integration/file-explorer/file-system-watcher.integration.test.ts[2m > [22m[2mFileSystemWatcher integration[2m > [22m[2mdoes not emit events for pre-existing root .gitignore excluded directories
+[22m[39mStarted filesystem watcher for workspace /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/autobyteus-server-ts-watch-UipXSy
+
+[90mstdout[2m | tests/integration/file-explorer/file-system-watcher.integration.test.ts[2m > [22m[2mFileSystemWatcher integration[2m > [22m[2mdoes not emit events for pre-existing root .gitignore excluded directories
+[22m[39mStarting directory traversal for: '/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/autobyteus-server-ts-watch-fgaPcE' with max_depth=null
+
+[90mstdout[2m | tests/integration/file-explorer/file-system-watcher.integration.test.ts[2m > [22m[2mFileSystemWatcher integration[2m > [22m[2mdoes not emit events for pre-existing root .gitignore excluded directories
+[22m[39mDirectory traversal for '/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/autobyteus-server-ts-watch-fgaPcE' completed in 0.0100 seconds.
+
+[90mstdout[2m | tests/integration/file-explorer/file-system-watcher.integration.test.ts[2m > [22m[2mFileSystemWatcher integration[2m > [22m[2mdoes not emit events for pre-existing root .gitignore excluded directories
+[22m[39mFileSystemWatcher initialized for '/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/autobyteus-server-ts-watch-fgaPcE' with ignore strategies: SpecificFolderIgnoreStrategy, GitIgnoreStrategy
+
+[90mstdout[2m | tests/integration/file-explorer/file-system-watcher.integration.test.ts[2m > [22m[2mFileSystemWatcher integration[2m > [22m[2mdoes not emit events for pre-existing root .gitignore excluded directories
+[22m[39mStarted filesystem watcher for workspace /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/autobyteus-server-ts-watch-fgaPcE
+
+[90mstdout[2m | tests/integration/file-explorer/file-system-watcher.integration.test.ts[2m > [22m[2mFileSystemWatcher integration[2m > [22m[2mdoes not emit events for pre-existing root .gitignore excluded directories
+[22m[39mWatcher detected creation: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/autobyteus-server-ts-watch-fgaPcE/sentinel-1796643352183-3oq9d68sfe4.txt
+
+[90mstdout[2m | tests/integration/file-explorer/file-system-watcher.integration.test.ts[2m > [22m[2mFileSystemWatcher integration[2m > [22m[2mdoes not emit events for pre-existing root .gitignore excluded directories
+[22m[39mWatcher detected deletion: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/autobyteus-server-ts-watch-fgaPcE/sentinel-1796643352183-3oq9d68sfe4.txt
+
+[90mstdout[2m | tests/integration/file-explorer/file-system-watcher.integration.test.ts[2m > [22m[2mFileSystemWatcher integration[2m > [22m[2mdoes not emit events for pre-existing root .gitignore excluded directories
+[22m[39mLogically stopped filesystem watcher for workspace /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/autobyteus-server-ts-watch-fgaPcE
+
+[90mstdout[2m | tests/integration/file-explorer/file-system-watcher.integration.test.ts[2m > [22m[2mFileSystemWatcher integration[2m > [22m[2mdoes not emit events for pre-existing root .gitignore excluded directories
+[22m[39mLogically stopped filesystem watcher for workspace /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/autobyteus-server-ts-watch-UipXSy
+
+[90mstdout[2m | tests/integration/file-explorer/file-system-watcher.integration.test.ts[2m > [22m[2mFileSystemWatcher integration[2m > [22m[2mdoes not emit events for pre-existing nested .gitignore excluded directories
+[22m[39mStarting directory traversal for: '/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/autobyteus-server-ts-watch-qe5WgS' with max_depth=null
+
+[90mstdout[2m | tests/integration/file-explorer/file-system-watcher.integration.test.ts[2m > [22m[2mFileSystemWatcher integration[2m > [22m[2mdoes not emit events for pre-existing nested .gitignore excluded directories
+[22m[39mDirectory traversal for '/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/autobyteus-server-ts-watch-qe5WgS' completed in 0.0010 seconds.
+
+[90mstdout[2m | tests/integration/file-explorer/file-system-watcher.integration.test.ts[2m > [22m[2mFileSystemWatcher integration[2m > [22m[2mdoes not emit events for pre-existing nested .gitignore excluded directories
+[22m[39mFileSystemWatcher initialized for '/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/autobyteus-server-ts-watch-qe5WgS' with ignore strategies: SpecificFolderIgnoreStrategy, GitIgnoreStrategy
+
+[90mstdout[2m | tests/integration/file-explorer/file-system-watcher.integration.test.ts[2m > [22m[2mFileSystemWatcher integration[2m > [22m[2mdoes not emit events for pre-existing nested .gitignore excluded directories
+[22m[39mStarted filesystem watcher for workspace /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/autobyteus-server-ts-watch-qe5WgS
+
+[90mstdout[2m | tests/integration/file-explorer/file-system-watcher.integration.test.ts[2m > [22m[2mFileSystemWatcher integration[2m > [22m[2mdoes not emit events for pre-existing nested .gitignore excluded directories
+[22m[39mStarting directory traversal for: '/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/autobyteus-server-ts-watch-QHca3j' with max_depth=null
+
+[90mstdout[2m | tests/integration/file-explorer/file-system-watcher.integration.test.ts[2m > [22m[2mFileSystemWatcher integration[2m > [22m[2mdoes not emit events for pre-existing nested .gitignore excluded directories
+[22m[39mDirectory traversal for '/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/autobyteus-server-ts-watch-QHca3j' completed in 0.0010 seconds.
+
+[90mstdout[2m | tests/integration/file-explorer/file-system-watcher.integration.test.ts[2m > [22m[2mFileSystemWatcher integration[2m > [22m[2mdoes not emit events for pre-existing nested .gitignore excluded directories
+[22m[39mFileSystemWatcher initialized for '/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/autobyteus-server-ts-watch-QHca3j' with ignore strategies: SpecificFolderIgnoreStrategy, GitIgnoreStrategy
+
+[90mstdout[2m | tests/integration/file-explorer/file-system-watcher.integration.test.ts[2m > [22m[2mFileSystemWatcher integration[2m > [22m[2mdoes not emit events for pre-existing nested .gitignore excluded directories
+[22m[39mStarted filesystem watcher for workspace /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/autobyteus-server-ts-watch-QHca3j
+
+[90mstdout[2m | tests/integration/file-explorer/file-system-watcher.integration.test.ts[2m > [22m[2mFileSystemWatcher integration[2m > [22m[2mdoes not emit events for pre-existing nested .gitignore excluded directories
+[22m[39mWatcher detected creation: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/autobyteus-server-ts-watch-QHca3j/sentinel-1796643353369-xgfmhq4p3ro.txt
+
+[90mstdout[2m | tests/integration/file-explorer/file-system-watcher.integration.test.ts[2m > [22m[2mFileSystemWatcher integration[2m > [22m[2mdoes not emit events for pre-existing nested .gitignore excluded directories
+[22m[39mWatcher detected deletion: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/autobyteus-server-ts-watch-QHca3j/sentinel-1796643353369-xgfmhq4p3ro.txt
+
+[90mstdout[2m | tests/integration/file-explorer/file-system-watcher.integration.test.ts[2m > [22m[2mFileSystemWatcher integration[2m > [22m[2mdoes not emit events for pre-existing nested .gitignore excluded directories
+[22m[39mLogically stopped filesystem watcher for workspace /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/autobyteus-server-ts-watch-QHca3j
+
+[90mstdout[2m | tests/integration/file-explorer/file-system-watcher.integration.test.ts[2m > [22m[2mFileSystemWatcher integration[2m > [22m[2mdoes not emit events for pre-existing nested .gitignore excluded directories
+[22m[39mLogically stopped filesystem watcher for workspace /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/autobyteus-server-ts-watch-qe5WgS
+
+[90mstdout[2m | tests/integration/file-explorer/file-system-watcher.integration.test.ts[2m > [22m[2mFileSystemWatcher integration[2m > [22m[2memits add + modify + delete events
+[22m[39mStarting directory traversal for: '/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/autobyteus-server-ts-watch-1NUu7C' with max_depth=null
+
+[90mstdout[2m | tests/integration/file-explorer/file-system-watcher.integration.test.ts[2m > [22m[2mFileSystemWatcher integration[2m > [22m[2memits add + modify + delete events
+[22m[39mDirectory traversal for '/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/autobyteus-server-ts-watch-1NUu7C' completed in 0.0010 seconds.
+
+[90mstdout[2m | tests/integration/file-explorer/file-system-watcher.integration.test.ts[2m > [22m[2mFileSystemWatcher integration[2m > [22m[2memits add + modify + delete events
+[22m[39mFileSystemWatcher initialized for '/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/autobyteus-server-ts-watch-1NUu7C' with ignore strategies: SpecificFolderIgnoreStrategy, GitIgnoreStrategy
+
+[90mstdout[2m | tests/integration/file-explorer/file-system-watcher.integration.test.ts[2m > [22m[2mFileSystemWatcher integration[2m > [22m[2memits add + modify + delete events
+[22m[39mStarted filesystem watcher for workspace /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/autobyteus-server-ts-watch-1NUu7C
+
+[90mstdout[2m | tests/integration/file-explorer/file-system-watcher.integration.test.ts[2m > [22m[2mFileSystemWatcher integration[2m > [22m[2memits add + modify + delete events
+[22m[39mWatcher detected creation: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/autobyteus-server-ts-watch-1NUu7C/watch.txt
+
+[90mstdout[2m | tests/integration/file-explorer/file-system-watcher.integration.test.ts[2m > [22m[2mFileSystemWatcher integration[2m > [22m[2memits add + modify + delete events
+[22m[39mWatcher detected modification: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/autobyteus-server-ts-watch-1NUu7C/watch.txt
+
+[90mstdout[2m | tests/integration/file-explorer/file-system-watcher.integration.test.ts[2m > [22m[2mFileSystemWatcher integration[2m > [22m[2memits add + modify + delete events
+[22m[39mWatcher detected deletion: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/autobyteus-server-ts-watch-1NUu7C/watch.txt
+
+[90mstdout[2m | tests/integration/file-explorer/file-system-watcher.integration.test.ts[2m > [22m[2mFileSystemWatcher integration[2m > [22m[2memits add + modify + delete events
+[22m[39mLogically stopped filesystem watcher for workspace /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/autobyteus-server-ts-watch-1NUu7C
+
+[90mstdout[2m | tests/integration/file-explorer/file-system-watcher.integration.test.ts[2m > [22m[2mFileSystemWatcher integration[2m > [22m[2mreturns one idle event stream without stopping other subscribers
+[22m[39mStarting directory traversal for: '/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/autobyteus-server-ts-watch-5L9lW3' with max_depth=null
+
+[90mstdout[2m | tests/integration/file-explorer/file-system-watcher.integration.test.ts[2m > [22m[2mFileSystemWatcher integration[2m > [22m[2mreturns one idle event stream without stopping other subscribers
+[22m[39mDirectory traversal for '/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/autobyteus-server-ts-watch-5L9lW3' completed in 0.0010 seconds.
+
+[90mstdout[2m | tests/integration/file-explorer/file-system-watcher.integration.test.ts[2m > [22m[2mFileSystemWatcher integration[2m > [22m[2mreturns one idle event stream without stopping other subscribers
+[22m[39mFileSystemWatcher initialized for '/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/autobyteus-server-ts-watch-5L9lW3' with ignore strategies: SpecificFolderIgnoreStrategy, GitIgnoreStrategy
+
+[90mstdout[2m | tests/integration/file-explorer/file-system-watcher.integration.test.ts[2m > [22m[2mFileSystemWatcher integration[2m > [22m[2mreturns one idle event stream without stopping other subscribers
+[22m[39mStarted filesystem watcher for workspace /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/autobyteus-server-ts-watch-5L9lW3
+
+[90mstdout[2m | tests/integration/file-explorer/file-system-watcher.integration.test.ts[2m > [22m[2mFileSystemWatcher integration[2m > [22m[2mreturns one idle event stream without stopping other subscribers
+[22m[39mWatcher detected creation: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/autobyteus-server-ts-watch-5L9lW3/second-subscriber-still-live.txt
+
+[90mstdout[2m | tests/integration/file-explorer/file-system-watcher.integration.test.ts[2m > [22m[2mFileSystemWatcher integration[2m > [22m[2mreturns one idle event stream without stopping other subscribers
+[22m[39mLogically stopped filesystem watcher for workspace /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/autobyteus-server-ts-watch-5L9lW3
+
+[90mstdout[2m | tests/integration/file-explorer/file-system-watcher.integration.test.ts[2m > [22m[2mFileSystemWatcher integration[2m > [22m[2memits move/rename event
+[22m[39mStarting directory traversal for: '/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/autobyteus-server-ts-watch-JYv8gj' with max_depth=null
+
+[90mstdout[2m | tests/integration/file-explorer/file-system-watcher.integration.test.ts[2m > [22m[2mFileSystemWatcher integration[2m > [22m[2memits move/rename event
+[22m[39mDirectory traversal for '/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/autobyteus-server-ts-watch-JYv8gj' completed in 0.0010 seconds.
+
+[90mstdout[2m | tests/integration/file-explorer/file-system-watcher.integration.test.ts[2m > [22m[2mFileSystemWatcher integration[2m > [22m[2memits move/rename event
+[22m[39mFileSystemWatcher initialized for '/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/autobyteus-server-ts-watch-JYv8gj' with ignore strategies: SpecificFolderIgnoreStrategy, GitIgnoreStrategy
+
+[90mstdout[2m | tests/integration/file-explorer/file-system-watcher.integration.test.ts[2m > [22m[2mFileSystemWatcher integration[2m > [22m[2memits move/rename event
+[22m[39mStarted filesystem watcher for workspace /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/autobyteus-server-ts-watch-JYv8gj
+
+[90mstdout[2m | tests/integration/file-explorer/file-system-watcher.integration.test.ts[2m > [22m[2mFileSystemWatcher integration[2m > [22m[2memits move/rename event
+[22m[39mWatcher detected creation: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/autobyteus-server-ts-watch-JYv8gj/source.txt
+
+[90mstdout[2m | tests/integration/file-explorer/file-system-watcher.integration.test.ts[2m > [22m[2mFileSystemWatcher integration[2m > [22m[2memits move/rename event
+[22m[39mWatcher detected move from /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/autobyteus-server-ts-watch-JYv8gj/source.txt to /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/autobyteus-server-ts-watch-JYv8gj/renamed.txt
+
+[90mstdout[2m | tests/integration/file-explorer/file-system-watcher.integration.test.ts[2m > [22m[2mFileSystemWatcher integration[2m > [22m[2memits move/rename event
+[22m[39mStarting directory traversal for: '/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/autobyteus-server-ts-watch-JYv8gj' with max_depth=null
+
+[90mstdout[2m | tests/integration/file-explorer/file-system-watcher.integration.test.ts[2m > [22m[2mFileSystemWatcher integration[2m > [22m[2memits move/rename event
+[22m[39mDirectory traversal for '/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/autobyteus-server-ts-watch-JYv8gj' completed in 0.0030 seconds.
+
+[90mstdout[2m | tests/integration/file-explorer/file-system-watcher.integration.test.ts[2m > [22m[2mFileSystemWatcher integration[2m > [22m[2memits move/rename event
+[22m[39mLogically stopped filesystem watcher for workspace /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/autobyteus-server-ts-watch-JYv8gj
+
+[90mstdout[2m | tests/integration/file-explorer/file-system-watcher.integration.test.ts[2m > [22m[2mFileSystemWatcher integration[2m > [22m[2memits file creation event with node metadata
+[22m[39mStarting directory traversal for: '/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/autobyteus-server-ts-watch-gsqATp' with max_depth=null
+
+[90mstdout[2m | tests/integration/file-explorer/file-system-watcher.integration.test.ts[2m > [22m[2mFileSystemWatcher integration[2m > [22m[2memits file creation event with node metadata
+[22m[39mDirectory traversal for '/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/autobyteus-server-ts-watch-gsqATp' completed in 0.0010 seconds.
+
+[90mstdout[2m | tests/integration/file-explorer/file-system-watcher.integration.test.ts[2m > [22m[2mFileSystemWatcher integration[2m > [22m[2memits file creation event with node metadata
+[22m[39mFileSystemWatcher initialized for '/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/autobyteus-server-ts-watch-gsqATp' with ignore strategies: SpecificFolderIgnoreStrategy, GitIgnoreStrategy
+
+[90mstdout[2m | tests/integration/file-explorer/file-system-watcher.integration.test.ts[2m > [22m[2mFileSystemWatcher integration[2m > [22m[2memits file creation event with node metadata
+[22m[39mStarted filesystem watcher for workspace /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/autobyteus-server-ts-watch-gsqATp
+
+[90mstdout[2m | tests/integration/file-explorer/file-system-watcher.integration.test.ts[2m > [22m[2mFileSystemWatcher integration[2m > [22m[2memits file creation event with node metadata
+[22m[39mWatcher detected creation: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/autobyteus-server-ts-watch-gsqATp/new_file.txt
+
+[90mstdout[2m | tests/integration/file-explorer/file-system-watcher.integration.test.ts[2m > [22m[2mFileSystemWatcher integration[2m > [22m[2memits file creation event with node metadata
+[22m[39mLogically stopped filesystem watcher for workspace /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/autobyteus-server-ts-watch-gsqATp
+
+[90mstdout[2m | tests/integration/file-explorer/file-system-watcher.integration.test.ts[2m > [22m[2mFileSystemWatcher integration[2m > [22m[2memits folder creation and deletion events
+[22m[39mStarting directory traversal for: '/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/autobyteus-server-ts-watch-b3P1Co' with max_depth=null
+
+[90mstdout[2m | tests/integration/file-explorer/file-system-watcher.integration.test.ts[2m > [22m[2mFileSystemWatcher integration[2m > [22m[2memits folder creation and deletion events
+[22m[39mDirectory traversal for '/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/autobyteus-server-ts-watch-b3P1Co' completed in 0.0000 seconds.
+
+[90mstdout[2m | tests/integration/file-explorer/file-system-watcher.integration.test.ts[2m > [22m[2mFileSystemWatcher integration[2m > [22m[2memits folder creation and deletion events
+[22m[39mFileSystemWatcher initialized for '/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/autobyteus-server-ts-watch-b3P1Co' with ignore strategies: SpecificFolderIgnoreStrategy, GitIgnoreStrategy
+
+[90mstdout[2m | tests/integration/file-explorer/file-system-watcher.integration.test.ts[2m > [22m[2mFileSystemWatcher integration[2m > [22m[2memits folder creation and deletion events
+[22m[39mStarted filesystem watcher for workspace /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/autobyteus-server-ts-watch-b3P1Co
+
+[90mstdout[2m | tests/integration/file-explorer/file-system-watcher.integration.test.ts[2m > [22m[2mFileSystemWatcher integration[2m > [22m[2memits folder creation and deletion events
+[22m[39mWatcher detected creation: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/autobyteus-server-ts-watch-b3P1Co/new_folder
+
+[90mstdout[2m | tests/integration/file-explorer/file-system-watcher.integration.test.ts[2m > [22m[2mFileSystemWatcher integration[2m > [22m[2memits folder creation and deletion events
+[22m[39mStarting directory traversal for: '/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/autobyteus-server-ts-watch-b3P1Co' with max_depth=null
+
+[90mstdout[2m | tests/integration/file-explorer/file-system-watcher.integration.test.ts[2m > [22m[2mFileSystemWatcher integration[2m > [22m[2memits folder creation and deletion events
+[22m[39mDirectory traversal for '/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/autobyteus-server-ts-watch-b3P1Co' completed in 0.0010 seconds.
+
+[90mstdout[2m | tests/integration/file-explorer/file-system-watcher.integration.test.ts[2m > [22m[2mFileSystemWatcher integration[2m > [22m[2memits folder creation and deletion events
+[22m[39mWatcher detected deletion: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/autobyteus-server-ts-watch-b3P1Co/new_folder
+
+[90mstdout[2m | tests/integration/file-explorer/file-system-watcher.integration.test.ts[2m > [22m[2mFileSystemWatcher integration[2m > [22m[2memits folder creation and deletion events
+[22m[39mLogically stopped filesystem watcher for workspace /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/autobyteus-server-ts-watch-b3P1Co
+
+[90mstdout[2m | tests/integration/file-explorer/file-system-watcher.integration.test.ts[2m > [22m[2mFileSystemWatcher integration[2m > [22m[2mignores default strategy paths like __pycache__
+[22m[39mStarting directory traversal for: '/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/autobyteus-server-ts-watch-tKRELm' with max_depth=null
+
+[90mstdout[2m | tests/integration/file-explorer/file-system-watcher.integration.test.ts[2m > [22m[2mFileSystemWatcher integration[2m > [22m[2mignores default strategy paths like __pycache__
+[22m[39mDirectory traversal for '/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/autobyteus-server-ts-watch-tKRELm' completed in 0.0010 seconds.
+
+[90mstdout[2m | tests/integration/file-explorer/file-system-watcher.integration.test.ts[2m > [22m[2mFileSystemWatcher integration[2m > [22m[2mignores default strategy paths like __pycache__
+[22m[39mFileSystemWatcher initialized for '/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/autobyteus-server-ts-watch-tKRELm' with ignore strategies: SpecificFolderIgnoreStrategy, GitIgnoreStrategy
+
+[90mstdout[2m | tests/integration/file-explorer/file-system-watcher.integration.test.ts[2m > [22m[2mFileSystemWatcher integration[2m > [22m[2mignores default strategy paths like __pycache__
+[22m[39mStarted filesystem watcher for workspace /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/autobyteus-server-ts-watch-tKRELm
+
+[90mstdout[2m | tests/integration/file-explorer/file-system-watcher.integration.test.ts[2m > [22m[2mFileSystemWatcher integration[2m > [22m[2mignores default strategy paths like __pycache__
+[22m[39mWatcher detected creation: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/autobyteus-server-ts-watch-tKRELm/sentinel-1796643359043-vm548ntup6.txt
+
+[90mstdout[2m | tests/integration/file-explorer/file-system-watcher.integration.test.ts[2m > [22m[2mFileSystemWatcher integration[2m > [22m[2mignores default strategy paths like __pycache__
+[22m[39mWatcher detected deletion: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/autobyteus-server-ts-watch-tKRELm/sentinel-1796643359043-vm548ntup6.txt
+
+[90mstdout[2m | tests/integration/file-explorer/file-system-watcher.integration.test.ts[2m > [22m[2mFileSystemWatcher integration[2m > [22m[2mignores default strategy paths like __pycache__
+[22m[39mLogically stopped filesystem watcher for workspace /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/autobyteus-server-ts-watch-tKRELm
+
+[90mstdout[2m | tests/integration/file-explorer/file-system-watcher.integration.test.ts[2m > [22m[2mFileSystemWatcher integration[2m > [22m[2mignores specific folders like .git and their contents
+[22m[39mStarting directory traversal for: '/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/autobyteus-server-ts-watch-WGYpSt' with max_depth=null
+
+[90mstdout[2m | tests/integration/file-explorer/file-system-watcher.integration.test.ts[2m > [22m[2mFileSystemWatcher integration[2m > [22m[2mignores specific folders like .git and their contents
+[22m[39mDirectory traversal for '/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/autobyteus-server-ts-watch-WGYpSt' completed in 0.0000 seconds.
+
+[90mstdout[2m | tests/integration/file-explorer/file-system-watcher.integration.test.ts[2m > [22m[2mFileSystemWatcher integration[2m > [22m[2mignores specific folders like .git and their contents
+[22m[39mFileSystemWatcher initialized for '/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/autobyteus-server-ts-watch-WGYpSt' with ignore strategies: SpecificFolderIgnoreStrategy, GitIgnoreStrategy
+
+[90mstdout[2m | tests/integration/file-explorer/file-system-watcher.integration.test.ts[2m > [22m[2mFileSystemWatcher integration[2m > [22m[2mignores specific folders like .git and their contents
+[22m[39mStarted filesystem watcher for workspace /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/autobyteus-server-ts-watch-WGYpSt
+
+[90mstdout[2m | tests/integration/file-explorer/file-system-watcher.integration.test.ts[2m > [22m[2mFileSystemWatcher integration[2m > [22m[2mignores specific folders like .git and their contents
+[22m[39mWatcher detected creation: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/autobyteus-server-ts-watch-WGYpSt/sentinel-1796643360134-d21sxhpynxg.txt
+
+[90mstdout[2m | tests/integration/file-explorer/file-system-watcher.integration.test.ts[2m > [22m[2mFileSystemWatcher integration[2m > [22m[2mignores specific folders like .git and their contents
+[22m[39mWatcher detected deletion: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/autobyteus-server-ts-watch-WGYpSt/sentinel-1796643360134-d21sxhpynxg.txt
+
+[90mstdout[2m | tests/integration/file-explorer/file-system-watcher.integration.test.ts[2m > [22m[2mFileSystemWatcher integration[2m > [22m[2mignores specific folders like .git and their contents
+[22m[39mWatcher detected creation: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/autobyteus-server-ts-watch-WGYpSt/sentinel-1796643361174-4ttjm24ua8k.txt
+
+[90mstdout[2m | tests/integration/file-explorer/file-system-watcher.integration.test.ts[2m > [22m[2mFileSystemWatcher integration[2m > [22m[2mignores specific folders like .git and their contents
+[22m[39mWatcher detected deletion: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/autobyteus-server-ts-watch-WGYpSt/sentinel-1796643361174-4ttjm24ua8k.txt
+
+[90mstdout[2m | tests/integration/file-explorer/file-system-watcher.integration.test.ts[2m > [22m[2mFileSystemWatcher integration[2m > [22m[2mignores specific folders like .git and their contents
+[22m[39mLogically stopped filesystem watcher for workspace /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/autobyteus-server-ts-watch-WGYpSt
+
+[90mstdout[2m | tests/integration/file-explorer/file-system-watcher.integration.test.ts[2m > [22m[2mFileSystemWatcher integration[2m > [22m[2mrespects nested .gitignore files
+[22m[39mStarting directory traversal for: '/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/autobyteus-server-ts-watch-Qb1Wvl' with max_depth=null
+
+[90mstdout[2m | tests/integration/file-explorer/file-system-watcher.integration.test.ts[2m > [22m[2mFileSystemWatcher integration[2m > [22m[2mrespects nested .gitignore files
+[22m[39mDirectory traversal for '/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/autobyteus-server-ts-watch-Qb1Wvl' completed in 0.0000 seconds.
+
+[90mstdout[2m | tests/integration/file-explorer/file-system-watcher.integration.test.ts[2m > [22m[2mFileSystemWatcher integration[2m > [22m[2mrespects nested .gitignore files
+[22m[39mFileSystemWatcher initialized for '/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/autobyteus-server-ts-watch-Qb1Wvl' with ignore strategies: SpecificFolderIgnoreStrategy, GitIgnoreStrategy
+
+[90mstdout[2m | tests/integration/file-explorer/file-system-watcher.integration.test.ts[2m > [22m[2mFileSystemWatcher integration[2m > [22m[2mrespects nested .gitignore files
+[22m[39mStarted filesystem watcher for workspace /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/autobyteus-server-ts-watch-Qb1Wvl
+
+[90mstdout[2m | tests/integration/file-explorer/file-system-watcher.integration.test.ts[2m > [22m[2mFileSystemWatcher integration[2m > [22m[2mrespects nested .gitignore files
+[22m[39mWatcher detected creation: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/autobyteus-server-ts-watch-Qb1Wvl/project
+
+[90mstdout[2m | tests/integration/file-explorer/file-system-watcher.integration.test.ts[2m > [22m[2mFileSystemWatcher integration[2m > [22m[2mrespects nested .gitignore files
+[22m[39mWatcher detected creation: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/autobyteus-server-ts-watch-Qb1Wvl/project/.gitignore
+
+[90mstdout[2m | tests/integration/file-explorer/file-system-watcher.integration.test.ts[2m > [22m[2mFileSystemWatcher integration[2m > [22m[2mrespects nested .gitignore files
+[22m[39mWatcher detected creation: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/autobyteus-server-ts-watch-Qb1Wvl/sentinel-1796643363040-zj2bcttyt1d.txt
+
+[90mstdout[2m | tests/integration/file-explorer/file-system-watcher.integration.test.ts[2m > [22m[2mFileSystemWatcher integration[2m > [22m[2mrespects nested .gitignore files
+[22m[39mWatcher detected deletion: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/autobyteus-server-ts-watch-Qb1Wvl/sentinel-1796643363040-zj2bcttyt1d.txt
+
+[90mstdout[2m | tests/integration/file-explorer/file-system-watcher.integration.test.ts[2m > [22m[2mFileSystemWatcher integration[2m > [22m[2mrespects nested .gitignore files
+[22m[39mWatcher detected creation: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/autobyteus-server-ts-watch-Qb1Wvl/project/main.ts
+
+[90mstdout[2m | tests/integration/file-explorer/file-system-watcher.integration.test.ts[2m > [22m[2mFileSystemWatcher integration[2m > [22m[2mrespects nested .gitignore files
+[22m[39mLogically stopped filesystem watcher for workspace /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/autobyteus-server-ts-watch-Qb1Wvl
+
+[90mstdout[2m | tests/integration/file-explorer/file-system-watcher.integration.test.ts[2m > [22m[2mFileSystemWatcher integration[2m > [22m[2mrespects root .gitignore files
+[22m[39mStarting directory traversal for: '/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/autobyteus-server-ts-watch-BnOWoY' with max_depth=null
+
+[90mstdout[2m | tests/integration/file-explorer/file-system-watcher.integration.test.ts[2m > [22m[2mFileSystemWatcher integration[2m > [22m[2mrespects root .gitignore files
+[22m[39mDirectory traversal for '/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/autobyteus-server-ts-watch-BnOWoY' completed in 0.0000 seconds.
+
+[90mstdout[2m | tests/integration/file-explorer/file-system-watcher.integration.test.ts[2m > [22m[2mFileSystemWatcher integration[2m > [22m[2mrespects root .gitignore files
+[22m[39mFileSystemWatcher initialized for '/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/autobyteus-server-ts-watch-BnOWoY' with ignore strategies: SpecificFolderIgnoreStrategy, GitIgnoreStrategy
+
+[90mstdout[2m | tests/integration/file-explorer/file-system-watcher.integration.test.ts[2m > [22m[2mFileSystemWatcher integration[2m > [22m[2mrespects root .gitignore files
+[22m[39mStarted filesystem watcher for workspace /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/autobyteus-server-ts-watch-BnOWoY
+
+[90mstdout[2m | tests/integration/file-explorer/file-system-watcher.integration.test.ts[2m > [22m[2mFileSystemWatcher integration[2m > [22m[2mrespects root .gitignore files
+[22m[39mWatcher detected creation: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/autobyteus-server-ts-watch-BnOWoY/.gitignore
+
+[90mstdout[2m | tests/integration/file-explorer/file-system-watcher.integration.test.ts[2m > [22m[2mFileSystemWatcher integration[2m > [22m[2mrespects root .gitignore files
+[22m[39mWatcher detected creation: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/autobyteus-server-ts-watch-BnOWoY/sentinel-1796643364855-0gvt6r91ng9v.txt
+
+[90mstdout[2m | tests/integration/file-explorer/file-system-watcher.integration.test.ts[2m > [22m[2mFileSystemWatcher integration[2m > [22m[2mrespects root .gitignore files
+[22m[39mWatcher detected deletion: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/autobyteus-server-ts-watch-BnOWoY/sentinel-1796643364855-0gvt6r91ng9v.txt
+
+[90mstdout[2m | tests/integration/file-explorer/file-system-watcher.integration.test.ts[2m > [22m[2mFileSystemWatcher integration[2m > [22m[2mrespects root .gitignore files
+[22m[39mLogically stopped filesystem watcher for workspace /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/autobyteus-server-ts-watch-BnOWoY
+
+[90mstdout[2m | tests/integration/file-explorer/file-system-watcher.integration.test.ts[2m > [22m[2mFileSystemWatcher integration[2m > [22m[2mcaptures rapid changes without dropping events
+[22m[39mStarting directory traversal for: '/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/autobyteus-server-ts-watch-wgGqfJ' with max_depth=null
+
+[90mstdout[2m | tests/integration/file-explorer/file-system-watcher.integration.test.ts[2m > [22m[2mFileSystemWatcher integration[2m > [22m[2mcaptures rapid changes without dropping events
+[22m[39mDirectory traversal for '/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/autobyteus-server-ts-watch-wgGqfJ' completed in 0.0010 seconds.
+
+[90mstdout[2m | tests/integration/file-explorer/file-system-watcher.integration.test.ts[2m > [22m[2mFileSystemWatcher integration[2m > [22m[2mcaptures rapid changes without dropping events
+[22m[39mFileSystemWatcher initialized for '/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/autobyteus-server-ts-watch-wgGqfJ' with ignore strategies: SpecificFolderIgnoreStrategy, GitIgnoreStrategy
+
+[90mstdout[2m | tests/integration/file-explorer/file-system-watcher.integration.test.ts[2m > [22m[2mFileSystemWatcher integration[2m > [22m[2mcaptures rapid changes without dropping events
+[22m[39mStarted filesystem watcher for workspace /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/autobyteus-server-ts-watch-wgGqfJ
+
+[90mstdout[2m | tests/integration/file-explorer/file-system-watcher.integration.test.ts[2m > [22m[2mFileSystemWatcher integration[2m > [22m[2mcaptures rapid changes without dropping events
+[22m[39mWatcher detected creation: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/autobyteus-server-ts-watch-wgGqfJ/another_folder
+
+[90mstdout[2m | tests/integration/file-explorer/file-system-watcher.integration.test.ts[2m > [22m[2mFileSystemWatcher integration[2m > [22m[2mcaptures rapid changes without dropping events
+[22m[39mWatcher detected creation: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/autobyteus-server-ts-watch-wgGqfJ/another_file.txt
+
+[90mstdout[2m | tests/integration/file-explorer/file-system-watcher.integration.test.ts[2m > [22m[2mFileSystemWatcher integration[2m > [22m[2mcaptures rapid changes without dropping events
+[22m[39mLogically stopped filesystem watcher for workspace /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/autobyteus-server-ts-watch-wgGqfJ
+
+[90mstdout[2m | tests/integration/file-explorer/file-system-watcher.integration.test.ts[2m > [22m[2mFileSystemWatcher integration[2m > [22m[2mtreats moves into ignored directories as deletes from the visible tree
+[22m[39mStarting directory traversal for: '/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/autobyteus-server-ts-watch-edjTVc' with max_depth=null
+
+[90mstdout[2m | tests/integration/file-explorer/file-system-watcher.integration.test.ts[2m > [22m[2mFileSystemWatcher integration[2m > [22m[2mtreats moves into ignored directories as deletes from the visible tree
+[22m[39mDirectory traversal for '/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/autobyteus-server-ts-watch-edjTVc' completed in 0.0010 seconds.
+
+[90mstdout[2m | tests/integration/file-explorer/file-system-watcher.integration.test.ts[2m > [22m[2mFileSystemWatcher integration[2m > [22m[2mtreats moves into ignored directories as deletes from the visible tree
+[22m[39mFileSystemWatcher initialized for '/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/autobyteus-server-ts-watch-edjTVc' with ignore strategies: SpecificFolderIgnoreStrategy, GitIgnoreStrategy
+
+[90mstdout[2m | tests/integration/file-explorer/file-system-watcher.integration.test.ts[2m > [22m[2mFileSystemWatcher integration[2m > [22m[2mtreats moves into ignored directories as deletes from the visible tree
+[22m[39mStarted filesystem watcher for workspace /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/autobyteus-server-ts-watch-edjTVc
+
+[90mstdout[2m | tests/integration/file-explorer/file-system-watcher.integration.test.ts[2m > [22m[2mFileSystemWatcher integration[2m > [22m[2mtreats moves into ignored directories as deletes from the visible tree
+[22m[39mWatcher detected creation: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/autobyteus-server-ts-watch-edjTVc/.gitignore
+
+[90mstdout[2m | tests/integration/file-explorer/file-system-watcher.integration.test.ts[2m > [22m[2mFileSystemWatcher integration[2m > [22m[2mtreats moves into ignored directories as deletes from the visible tree
+[22m[39mWatcher detected creation: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/autobyteus-server-ts-watch-edjTVc/main.js
+
+[90mstdout[2m | tests/integration/file-explorer/file-system-watcher.integration.test.ts[2m > [22m[2mFileSystemWatcher integration[2m > [22m[2mtreats moves into ignored directories as deletes from the visible tree
+[22m[39mWatcher detected creation: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/autobyteus-server-ts-watch-edjTVc/sentinel-1796643367282-2r3ts3hf1ev.txt
+
+[90mstdout[2m | tests/integration/file-explorer/file-system-watcher.integration.test.ts[2m > [22m[2mFileSystemWatcher integration[2m > [22m[2mtreats moves into ignored directories as deletes from the visible tree
+[22m[39mWatcher detected deletion: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/autobyteus-server-ts-watch-edjTVc/sentinel-1796643367282-2r3ts3hf1ev.txt
+
+[90mstdout[2m | tests/integration/file-explorer/file-system-watcher.integration.test.ts[2m > [22m[2mFileSystemWatcher integration[2m > [22m[2mtreats moves into ignored directories as deletes from the visible tree
+[22m[39mWatcher detected deletion: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/autobyteus-server-ts-watch-edjTVc/main.js
+
+[90mstdout[2m | tests/integration/file-explorer/file-system-watcher.integration.test.ts[2m > [22m[2mFileSystemWatcher integration[2m > [22m[2mtreats moves into ignored directories as deletes from the visible tree
+[22m[39mLogically stopped filesystem watcher for workspace /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/autobyteus-server-ts-watch-edjTVc
+
+[90mstdout[2m | tests/integration/file-explorer/file-system-watcher.integration.test.ts[2m > [22m[2mFileSystemWatcher integration[2m > [22m[2memits delete events even if the in-memory node is missing
+[22m[39mStarting directory traversal for: '/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/autobyteus-server-ts-watch-YZznE3' with max_depth=null
+
+[90mstdout[2m | tests/integration/file-explorer/file-system-watcher.integration.test.ts[2m > [22m[2mFileSystemWatcher integration[2m > [22m[2memits delete events even if the in-memory node is missing
+[22m[39mDirectory traversal for '/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/autobyteus-server-ts-watch-YZznE3' completed in 0.0000 seconds.
+
+[90mstdout[2m | tests/integration/file-explorer/file-system-watcher.integration.test.ts[2m > [22m[2mFileSystemWatcher integration[2m > [22m[2memits delete events even if the in-memory node is missing
+[22m[39mFileSystemWatcher initialized for '/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/autobyteus-server-ts-watch-YZznE3' with ignore strategies: SpecificFolderIgnoreStrategy, GitIgnoreStrategy
+
+[90mstdout[2m | tests/integration/file-explorer/file-system-watcher.integration.test.ts[2m > [22m[2mFileSystemWatcher integration[2m > [22m[2memits delete events even if the in-memory node is missing
+[22m[39mStarted filesystem watcher for workspace /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/autobyteus-server-ts-watch-YZznE3
+
+[90mstdout[2m | tests/integration/file-explorer/file-system-watcher.integration.test.ts[2m > [22m[2mFileSystemWatcher integration[2m > [22m[2memits delete events even if the in-memory node is missing
+[22m[39mWatcher detected creation: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/autobyteus-server-ts-watch-YZznE3/ghost_file.txt
+
+[90mstdout[2m | tests/integration/file-explorer/file-system-watcher.integration.test.ts[2m > [22m[2mFileSystemWatcher integration[2m > [22m[2memits delete events even if the in-memory node is missing
+[22m[39mStarting directory traversal for: '/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/autobyteus-server-ts-watch-YZznE3' with max_depth=null
+
+[90mstdout[2m | tests/integration/file-explorer/file-system-watcher.integration.test.ts[2m > [22m[2mFileSystemWatcher integration[2m > [22m[2memits delete events even if the in-memory node is missing
+[22m[39mDirectory traversal for '/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/autobyteus-server-ts-watch-YZznE3' completed in 0.0010 seconds.
+
+[90mstdout[2m | tests/integration/file-explorer/file-system-watcher.integration.test.ts[2m > [22m[2mFileSystemWatcher integration[2m > [22m[2memits delete events even if the in-memory node is missing
+[22m[39mWatcher detected deletion: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/autobyteus-server-ts-watch-YZznE3/ghost_file.txt
+
+[90mstdout[2m | tests/integration/file-explorer/file-system-watcher.integration.test.ts[2m > [22m[2mFileSystemWatcher integration[2m > [22m[2memits delete events even if the in-memory node is missing
+[22m[39mLogically stopped filesystem watcher for workspace /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/autobyteus-server-ts-watch-YZznE3
+
+ [32m✓[39m tests/integration/file-explorer/file-system-watcher.integration.test.ts [2m([22m[2m14 tests[22m[2m)[22m[33m 17959[2mms[22m[39m
+     [33m[2m✓[22m[39m does not emit events for pre-existing root .gitignore excluded directories [33m 1247[2mms[22m[39m
+     [33m[2m✓[22m[39m does not emit events for pre-existing nested .gitignore excluded directories [33m 1144[2mms[22m[39m
+     [33m[2m✓[22m[39m emits add + modify + delete events [33m 1611[2mms[22m[39m
+     [33m[2m✓[22m[39m returns one idle event stream without stopping other subscribers [33m 532[2mms[22m[39m
+     [33m[2m✓[22m[39m emits move/rename event [33m 1074[2mms[22m[39m
+     [33m[2m✓[22m[39m emits file creation event with node metadata [33m 541[2mms[22m[39m
+     [33m[2m✓[22m[39m emits folder creation and deletion events [33m 804[2mms[22m[39m
+     [33m[2m✓[22m[39m ignores default strategy paths like __pycache__ [33m 1113[2mms[22m[39m
+     [33m[2m✓[22m[39m ignores specific folders like .git and their contents [33m 2149[2mms[22m[39m
+     [33m[2m✓[22m[39m respects nested .gitignore files [33m 2099[2mms[22m[39m
+     [33m[2m✓[22m[39m respects root .gitignore files [33m 1582[2mms[22m[39m
+     [33m[2m✓[22m[39m captures rapid changes without dropping events [33m 323[2mms[22m[39m
+     [33m[2m✓[22m[39m treats moves into ignored directories as deletes from the visible tree [33m 2653[2mms[22m[39m
+     [33m[2m✓[22m[39m emits delete events even if the in-memory node is missing [33m 1086[2mms[22m[39m
+
+[2m Test Files [22m [1m[32m1 passed[39m[22m[90m (1)[39m
+[2m      Tests [22m [1m[32m14 passed[39m[22m[90m (14)[39m
+[2m   Start at [22m 12:35:51
+[2m   Duration [22m 18.78s[2m (transform 268ms, setup 174ms, import 130ms, tests 17.96s, environment 0ms)[22m
+

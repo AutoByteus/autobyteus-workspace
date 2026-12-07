@@ -1,0 +1,144 @@
+{
+  "OA-01.phone": [
+    {
+      "method": "POST",
+      "route": "/backend/ensure-ready",
+      "status": 403,
+      "code": "NODE_ROUTE_NOT_PERMITTED"
+    },
+    {
+      "method": "POST",
+      "route": "/backend/stop",
+      "status": 403,
+      "code": "NODE_ROUTE_NOT_PERMITTED"
+    },
+    {
+      "method": "POST",
+      "route": "/backend/reload",
+      "status": 403,
+      "code": "NODE_ROUTE_NOT_PERMITTED"
+    },
+    {
+      "method": "PUT",
+      "route": "/configuration",
+      "status": 403,
+      "code": "NODE_ROUTE_NOT_PERMITTED"
+    },
+    {
+      "method": "PUT",
+      "route": "/execution-resource-configurations/probeTeam",
+      "status": 403,
+      "code": "NODE_ROUTE_NOT_PERMITTED"
+    },
+    {
+      "method": "DELETE",
+      "route": "/execution-resource-configurations/probeTeam",
+      "status": 403,
+      "code": "NODE_ROUTE_NOT_PERMITTED"
+    },
+    {
+      "method": "GET",
+      "route": "/link-settings",
+      "status": 403,
+      "code": "NODE_ROUTE_NOT_PERMITTED"
+    },
+    {
+      "method": "PUT",
+      "route": "/link-settings",
+      "status": 403,
+      "code": "NODE_ROUTE_NOT_PERMITTED"
+    }
+  ],
+  "OA-01.statusAfterPhone": {
+    "applicationId": "bundle-app__6170706c69636174696f6e2d6c6f63616c3a25324670726976617465253246766172253246666f6c6465727325324637772532463972345f73315f7334327a3366376331333662706a66307230303030676e253246542532466170702d6c697374696e672d7061636b6167652d653452584c502532467061636b616765__636f6e66696775726174696f6e2d70726f6265",
+    "state": "stopped",
+    "ready": false,
+    "startedAt": null,
+    "lastFailure": null,
+    "exposures": null
+  },
+  "OA-01.reads": [
+    {
+      "method": "GET",
+      "route": "/backend/status",
+      "owner": 200,
+      "phone": 200
+    },
+    {
+      "method": "GET",
+      "route": "/page",
+      "owner": 200,
+      "phone": 200
+    },
+    {
+      "method": "GET",
+      "route": "/configuration",
+      "owner": 200,
+      "phone": 200
+    },
+    {
+      "method": "GET",
+      "route": "/execution-resource-configurations",
+      "owner": 200,
+      "phone": 200
+    },
+    {
+      "method": "GET",
+      "route": "/available-execution-resources",
+      "owner": 200,
+      "phone": 200
+    },
+    {
+      "method": "POST",
+      "route": "/execution-resource-configurations/probeTeam/selection-preview",
+      "owner": 200,
+      "phone": 200
+    }
+  ],
+  "OA-01.owner": [
+    {
+      "method": "POST",
+      "route": "/backend/ensure-ready",
+      "status": 200
+    },
+    {
+      "method": "POST",
+      "route": "/backend/reload",
+      "status": 200
+    },
+    {
+      "method": "POST",
+      "route": "/backend/stop",
+      "status": 200
+    },
+    {
+      "method": "PUT",
+      "route": "/configuration",
+      "status": 200
+    },
+    {
+      "method": "PUT",
+      "route": "/execution-resource-configurations/probeTeam",
+      "status": 200
+    },
+    {
+      "method": "DELETE",
+      "route": "/execution-resource-configurations/probeTeam",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "route": "/link-settings",
+      "status": 200
+    }
+  ],
+  "LT-01.afterRemoval": {
+    "rows": [],
+    "status": 404
+  },
+  "LT-02": {
+    "rows": [
+      "bundle-app__6170706c69636174696f6e2d6c6f63616c3a25324670726976617465253246766172253246666f6c6465727325324637772532463972345f73315f7334327a3366376331333662706a66307230303030676e253246542532466170702d6c697374696e672d7061636b6167652d653452584c502532467061636b616765__636f6e66696775726174696f6e2d70726f6265"
+    ]
+  }
+}

@@ -1,7 +1,7 @@
 import path from 'node:path';
 import { StringDecoder } from 'node:string_decoder';
 import { resolveApplicationDevelopmentProjectState } from '../development/application-development-project-state.js';
-import { resolveAutoByteusInstallation } from '../engine/autobyteus-installation.js';
+import { resolveAutoByteusInstallation, type InstallationLookupOptions } from '../engine/autobyteus-installation.js';
 import {
   CANNOT_CONFIGURE_MESSAGE,
   openConfigureEngine,
@@ -88,7 +88,11 @@ const subcommandOf = (positionals: string[]): { action: 'list' | 'set' | 'set-se
  * types values, reads secrets and prints lines. stdout carries only its own lines: the engine's output and its
  * announcement go to stderr.
  */
-export const runConfigCommand = async (args: string[], io: ConfigCommandIo = processIo()): Promise<void> => {
+export const runConfigCommand = async (
+  args: string[],
+  io: ConfigCommandIo = processIo(),
+  lookup: InstallationLookupOptions = {},
+): Promise<void> => {
   const dev = args.includes('--dev');
   const options = parseCommandOptions(args.filter((arg) => arg !== '--dev'));
   const subcommand = subcommandOf(options.positionals);
@@ -100,7 +104,7 @@ export const runConfigCommand = async (args: string[], io: ConfigCommandIo = pro
     packageRoot: readStringFlag(options, 'package-root'),
     dataDir: readStringFlag(options, 'data-dir'),
   });
-  const installation = await resolveAutoByteusInstallation({ explicitPath: readStringFlag(options, 'autobyteus') });
+  const installation = await resolveAutoByteusInstallation({ ...lookup, explicitPath: readStringFlag(options, 'autobyteus') });
   let engine: ConfigureEngine | null = null;
   try {
     engine = await openConfigureEngine(installation, target);

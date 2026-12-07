@@ -1,0 +1,71 @@
+
+> autobyteus@1.5.15-beta.13 dev /private/tmp/api749r2/wt/autobyteus-web
+> nuxt dev --host 0.0.0.0 --host 127.0.0.1 --port 50761
+
+[log] │
+●  Nuxt 3.21.11 (with Nitro 2.13.5, Vite 7.3.7 and Vue 3.5.44)
+[log] 
+  ➜ Local:    http://127.0.0.1:50761/
+  ➜ Network:  use --host to expose
+
+[log] isElectronBuild false
+[log] [Electron Module] Skipping electron module setup: BUILD_TARGET is not electron
+[warn] Duplicated imports "getters", the one from "/private/tmp/api749r2/wt/autobyteus-web/stores/agentTeamContextsStore.ts" has been ignored and "/private/tmp/api749r2/wt/autobyteus-web/stores/serverStore.ts" is used
+[warn] Duplicated imports "getters", the one from "/private/tmp/api749r2/wt/autobyteus-web/stores/agentSelectionStore.ts" has been ignored and "/private/tmp/api749r2/wt/autobyteus-web/stores/serverStore.ts" is used
+[warn] Duplicated imports "actions", the one from "/private/tmp/api749r2/wt/autobyteus-web/stores/agentRunStore.ts" has been ignored and "/private/tmp/api749r2/wt/autobyteus-web/stores/semanticMemoryFolderStore.ts" is used
+[success] Vite client built in 89ms
+[warn] Duplicated imports "getters", the one from "/private/tmp/api749r2/wt/autobyteus-web/stores/agentTeamContextsStore.ts" has been ignored and "/private/tmp/api749r2/wt/autobyteus-web/stores/serverStore.ts" is used
+[warn] Duplicated imports "getters", the one from "/private/tmp/api749r2/wt/autobyteus-web/stores/agentSelectionStore.ts" has been ignored and "/private/tmp/api749r2/wt/autobyteus-web/stores/serverStore.ts" is used
+[warn] Duplicated imports "actions", the one from "/private/tmp/api749r2/wt/autobyteus-web/stores/agentRunStore.ts" has been ignored and "/private/tmp/api749r2/wt/autobyteus-web/stores/semanticMemoryFolderStore.ts" is used
+[error] Pre-transform error: Failed to resolve import "#app-manifest" from "../node_modules/.pnpm/nuxt@3.21.11_@oxc-project+types@0.143.0_@parcel+watcher@2.5.6_@types+node@22.19.11_@vue_48df65f25770ced49579eea28c5a5682/node_modules/nuxt/dist/app/composables/manifest.js?v=a7abcddb". Does the file exist?
+  Plugin: [35mvite:import-analysis[39m
+  File: [36m/private/tmp/api749r2/wt/node_modules/.pnpm/nuxt@3.21.11_@oxc-project+types@0.143.0_@parcel+watcher@2.5.6_@types+node@22.19.11_@vue_48df65f25770ced49579eea28c5a5682/node_modules/nuxt/dist/app/composables/manifest.js?v=a7abcddb[39m:16:6
+[33m  14 |        /* webpackIgnore: true */
+  15 |        /* @vite-ignore */
+  16 |        "#app-manifest"
+     |        ^
+  17 |      );
+  18 |    } else {[39m
+[error] Pre-transform error: Failed to resolve import "#app-manifest" from "../node_modules/.pnpm/nuxt@3.21.11_@oxc-project+types@0.143.0_@parcel+watcher@2.5.6_@types+node@22.19.11_@vue_48df65f25770ced49579eea28c5a5682/node_modules/nuxt/dist/app/composables/manifest.js?v=a7abcddb". Does the file exist?
+  Plugin: [35mvite:import-analysis[39m
+  File: [36m/private/tmp/api749r2/wt/node_modules/.pnpm/nuxt@3.21.11_@oxc-project+types@0.143.0_@parcel+watcher@2.5.6_@types+node@22.19.11_@vue_48df65f25770ced49579eea28c5a5682/node_modules/nuxt/dist/app/composables/manifest.js?v=a7abcddb[39m:16:6
+[33m  14 |        /* webpackIgnore: true */
+  15 |        /* @vite-ignore */
+  16 |        "#app-manifest"
+     |        ^
+  17 |      );
+  18 |    } else {[39m (x2)
+[error] Pre-transform error: Failed to resolve import "#app-manifest" from "../node_modules/.pnpm/nuxt@3.21.11_@oxc-project+types@0.143.0_@parcel+watcher@2.5.6_@types+node@22.19.11_@vue_48df65f25770ced49579eea28c5a5682/node_modules/nuxt/dist/app/composables/manifest.js?v=a7abcddb". Does the file exist?
+  Plugin: [35mvite:import-analysis[39m
+  File: [36m/private/tmp/api749r2/wt/node_modules/.pnpm/nuxt@3.21.11_@oxc-project+types@0.143.0_@parcel+watcher@2.5.6_@types+node@22.19.11_@vue_48df65f25770ced49579eea28c5a5682/node_modules/nuxt/dist/app/composables/manifest.js?v=a7abcddb[39m:16:6
+[33m  14 |        /* webpackIgnore: true */
+  15 |        /* @vite-ignore */
+  16 |        "#app-manifest"
+     |        ^
+  17 |      );
+  18 |    } else {[39m (x3)
+[success] Vite server built in 684ms
+[error] Pre-transform error: Failed to resolve import "#app-manifest" from "../node_modules/.pnpm/nuxt@3.21.11_@oxc-project+types@0.143.0_@parcel+watcher@2.5.6_@types+node@22.19.11_@vue_48df65f25770ced49579eea28c5a5682/node_modules/nuxt/dist/app/composables/manifest.js?v=a7abcddb". Does the file exist?
+  Plugin: [35mvite:import-analysis[39m
+  File: [36m/private/tmp/api749r2/wt/node_modules/.pnpm/nuxt@3.21.11_@oxc-project+types@0.143.0_@parcel+watcher@2.5.6_@types+node@22.19.11_@vue_48df65f25770ced49579eea28c5a5682/node_modules/nuxt/dist/app/composables/manifest.js?v=a7abcddb[39m:16:6
+[33m  14 |        /* webpackIgnore: true */
+  15 |        /* @vite-ignore */
+  16 |        "#app-manifest"
+     |        ^
+  17 |      );
+  18 |    } else {[39m (x4)
+[error] Pre-transform error: Failed to resolve import "#app-manifest" from "../node_modules/.pnpm/nuxt@3.21.11_@oxc-project+types@0.143.0_@parcel+watcher@2.5.6_@types+node@22.19.11_@vue_48df65f25770ced49579eea28c5a5682/node_modules/nuxt/dist/app/composables/manifest.js?v=a7abcddb". Does the file exist?
+  Plugin: [35mvite:import-analysis[39m
+  File: [36m/private/tmp/api749r2/wt/node_modules/.pnpm/nuxt@3.21.11_@oxc-project+types@0.143.0_@parcel+watcher@2.5.6_@types+node@22.19.11_@vue_48df65f25770ced49579eea28c5a5682/node_modules/nuxt/dist/app/composables/manifest.js?v=a7abcddb[39m:16:6
+[33m  14 |        /* webpackIgnore: true */
+  15 |        /* @vite-ignore */
+  16 |        "#app-manifest"
+     |        ^
+  17 |      );
+  18 |    } else {[39m (x5)
+[success] [nitro] Nuxt Nitro server built in 683ms
+[info] Vite client warmed up in 1ms
+[info] [32m✨ new dependencies optimized: [33m@novnc/novnc, vue-pdf-embed/dist/index.essential.mjs, xlsx, dompurify, @monaco-editor/loader, markdown-it, katex, @mdit/plugin-katex, mermaid, prismjs, prismjs/components/prism-markup, prismjs/components/prism-css, prismjs/components/prism-clike, prismjs/components/prism-javascript, prismjs/components/prism-markdown, prismjs/components/prism-markup-templating, prismjs/components/prism-typescript, prismjs/components/prism-jsx, prismjs/components/prism-python, prismjs/components/prism-ruby, prismjs/components/prism-php, prismjs/components/prism-json, prismjs/components/prism-yaml, prismjs/components/prism-toml, prismjs/components/prism-bash, prismjs/components/prism-go, prismjs/components/prism-rust, prismjs/components/prism-java, prismjs/components/prism-ini, prismjs/components/prism-docker[32m[39m
+[info] [32m✨ optimized dependencies changed. reloading[39m
+[info] [32m✨ new dependencies optimized: [33m@xterm/xterm, @xterm/addon-fit[32m[39m
+[info] [32m✨ optimized dependencies changed. reloading[39m

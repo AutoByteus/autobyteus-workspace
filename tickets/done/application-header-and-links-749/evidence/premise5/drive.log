@@ -1,0 +1,76 @@
+{
+ "nopolicy": {
+  "afterHostClickSelfFocus": {
+   "frameFocusedInHost": true
+  },
+  "consume": {
+   "before": true,
+   "after": false,
+   "returned": "null"
+  },
+  "afterConsumeSelfFocus": {
+   "frameFocusedInHost": true
+  },
+  "reports": [
+   {
+    "kind": "R",
+    "what": "selffocus",
+    "frameActive": false,
+    "hostActive": true,
+    "frameFocusedInHost": true
+   },
+   {
+    "kind": "R",
+    "what": "report",
+    "frameActive": false,
+    "frameHasFocus": true,
+    "hostActive": true,
+    "frameFocusedInHost": true
+   },
+   {
+    "kind": "R",
+    "what": "selffocus",
+    "frameActive": false,
+    "hostActive": true,
+    "frameFocusedInHost": true
+   }
+  ]
+ },
+ "policy": {
+  "afterHostClickSelfFocus": {
+   "frameFocusedInHost": true
+  },
+  "consume": {
+   "before": true,
+   "after": false,
+   "returned": "null"
+  },
+  "afterConsumeSelfFocus": {
+   "frameFocusedInHost": true
+  },
+  "reports": [
+   {
+    "kind": "R",
+    "what": "selffocus",
+    "frameActive": false,
+    "hostActive": true,
+    "frameFocusedInHost": true
+   },
+   {
+    "kind": "R",
+    "what": "report",
+    "frameActive": false,
+    "frameHasFocus": true,
+    "hostActive": true,
+    "frameFocusedInHost": true
+   },
+   {
+    "kind": "R",
+    "what": "selffocus",
+    "frameActive": false,
+    "hostActive": true,
+    "frameFocusedInHost": true
+   }
+  ]
+ }
+}

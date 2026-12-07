@@ -1,6 +1,8 @@
 #!/usr/bin/env node
 // An entered application beside the navigation, in a real browser against a real node (autobyteus-732 AC-001…AC-007,
-// AC-011; API/E2E).
+// AC-011; API/E2E). Updated for autobyteus-749 (REQ-001, REQ-002): there is no AutoByteus bar above the application and
+// no floating Full screen control; the controls are the ⋯ menu of the shown application's running row (or its strip
+// tile), and Full screen is the document's own full screen.
 //
 // A probe-owned built node (own data root, the agent runtime scripted by `agy-failure-cli.mjs`) imports the configuration
 // fixture package with a background job (`build-package.mjs` `job: true`: its worker counts, and `jobStatus` answers its
@@ -10,19 +12,22 @@
 //   FM-01 the application page: header with Enter, the app's agent by name ("comes with the app"), the default folder
 //         `<app folder>/workspace`, no removed wording; an unsaved change disables Enter with "Save or cancel your
 //         changes first."
-//   FM-02 Enter: the app beside the navigation under the bar (name, Full screen, ⋯; no "Running" word); the app starts
-//         one working and one done agent run: the bar says "1 agent working" and opens Agent activity (Working with what
-//         it was asked, Done)
+//   FM-02 Enter: the app beside the navigation with nothing of AutoByteus above it (749: no bar; the page starts at the
+//         top of the main area); the shown running row is bold with one ⋯; the app starts one working and one done agent
+//         run: the row's dot pulses, the ⋯ menu's Agent activity says "1 working" and opens Agent activity (Working with
+//         what it was asked, Done)
 //   FM-03 leave to Agents: the page is kept hidden, the running row and the job continue; the running row brings back
 //         the same page (same load, text, scroll, counter) and the same worker
 //   FM-04 Settings and back from the left panel and from the strip: the same page, not reloaded
-//   FM-05 Full screen: no navigation and no bar; its menu's "Back to AutoByteus" goes to the screen used before entering;
-//         browser Back does the same; the worker is the same and its job continued
-//   FM-06 ⋯ Reload page: a new page load, the same worker, the job continued
+//   FM-05 Full screen from the row ⋯: the document's own full screen with no navigation; leaving it (the browser's exit,
+//         as Esc does) returns beside the navigation with focus on ⋯; the next Enter opens beside the navigation; browser
+//         Back goes to the screen used before entering; the worker is the same and its job continued
+//   FM-06 the row ⋯ Reload page: a new page load, the same worker, the job continued
 //   FM-07 a window reload on another screen: the running row is still there; it opens a new page on the same worker
 //   FM-08 a second window of the node: the running row and the card's chip with Stop and Enter
-//   FM-09 zh-CN: the bar, its menu and Agent activity in Chinese
-//   FM-10 390 px: the strip stays, the bar is one line with the count as "● 1", the Full screen menu fits the window
+//   FM-09 zh-CN: the row ⋯ menu (with the working count) and Agent activity in Chinese
+//   FM-10 390 px: the strip stays with the shown application's tile; its menu, headed by the name, fits the window and
+//         Esc closes it with focus back on the tile; the drawer's running row has ⋯
 //   FM-11 Stop: the dialog names the working agent; afterwards the page is closed, the running marks are gone in both
 //         windows, the worker is stopped (a page query is refused), Agent activity reads Stopped and Done; Enter starts a
 //         new worker and the saved setting is still there
@@ -210,8 +215,16 @@ try {
   const appFrame = (on = page) => on.frames().find(frame => frame.url().includes('/application-pages/'));
   const agentsNav = () => page.locator('[data-nav-key="agents"]:visible, :text-is("Agents"):visible').first();
   const navigationShown = async () => agentsNav().isVisible().catch(() => false);
-  const barText = async () => (await page.locator('[data-testid="application-full-mode-bar"]').innerText()).replace(/\s+/g, ' ').trim();
-  const inApp = async () => page.url().includes('view=app') && visible('[data-testid="application-full-mode-bar"]');
+  // 749: the controls are the ⋯ of the shown application's running row (the strip tile when the panel is collapsed).
+  const ROW_MENU_BUTTON = '[data-testid="application-controls-menu-button-row"]';
+  const STRIP_TILE = '[data-test="strip-shown-application"]';
+  const inApp = async (on = page) => on.url().includes('view=app') && (await visible(ROW_MENU_BUTTON, on) || await visible(STRIP_TILE, on));
+  const openControls = async (variant = 'row', on = page) => {
+    await on.locator(variant === 'row' ? ROW_MENU_BUTTON : STRIP_TILE).first().click();
+    await waitFor(`the ${variant} controls menu`, async () => visible(`[data-testid="application-controls-menu-${variant}"]`, on));
+    return on.locator(`[data-testid="application-controls-menu-${variant}"]`);
+  };
+  const workingDot = async (on = page) => visible('[data-test="running-application-row-shown"] [data-test="running-application-row-dot"][data-working="true"]', on);
   const readyFrame = async () => {
     const frame = await waitFor('the app page', async () => appFrame());
     await waitFor('the app page ready', async () => frame.evaluate(() => document.body.dataset.ready === '1'));
@@ -270,10 +283,19 @@ try {
   const doneRun = await launch('hello from the probe');
   await waitFor('the done run', async () => (await activity()).some(row => row.runId === doneRun && row.status === 'DONE'));
   const workingRun = await launch('HOLD_TURN look for leads');
-  await waitFor('the bar counts 1 working agent', async () => (await barText()).includes('1 agent working'));
-  const bar = await barText();
+  await waitFor('the shown row\'s dot pulses (an agent works)', () => workingDot());
+  const mainBox = await page.locator('main').first().boundingBox();
+  const keptPageBox = await page.locator(`[data-testid="application-kept-page-${applicationId}"]`).boundingBox();
+  const shownRow = page.locator('[data-test="running-application-row-shown"] [data-test="running-application-row"]');
+  const header = { oldBar: await page.locator('[data-testid="application-full-mode-bar"]').count(), pageTopOffset: keptPageBox.y - mainBox.y,
+    rowName: (await shownRow.locator('span.truncate').innerText()).trim(), rowWeight: await shownRow.evaluate(el => getComputedStyle(el).fontWeight),
+    rowMenuButtons: await page.locator(`${ROW_MENU_BUTTON}:visible`).count() };
   await shot(page, 'FM-02-entered-working');
-  await page.locator('[data-testid="application-full-mode-working"]').click();
+  const menu = await openControls('row');
+  const menuItems = await menu.locator('[role="menuitem"]').evaluateAll(items => items.map(item => item.dataset.testid.replace('application-controls-', '')));
+  const workingInMenu = (await menu.locator('[data-testid="application-controls-working"]').innerText()).trim();
+  await shot(page, 'FM-02-row-menu');
+  await page.locator('[data-testid="application-controls-activity"]').click();
   await waitFor('Agent activity panel', async () => visible('[data-testid="application-activity-panel"]'));
   const panel = await waitFor('Agent activity rows', async () => {
     const text = await page.locator('[data-testid="application-activity-panel"]').innerText();
@@ -282,9 +304,11 @@ try {
   await shot(page, 'FM-02-agent-activity');
   await page.keyboard.press('Escape');
   await waitFor('panel closed', async () => !(await visible('[data-testid="application-activity-panel"]')));
-  evidence.cases['FM-02'] = { bar, navigationShown: await navigationShown(), panel: panel.split('\n').filter(Boolean), worker: firstWorker, startedAt: firstStartedAt };
+  evidence.cases['FM-02'] = { header, menuItems, workingInMenu, navigationShown: await navigationShown(), panel: panel.split('\n').filter(Boolean), worker: firstWorker, startedAt: firstStartedAt };
   assert(evidence.cases['FM-02'].navigationShown, 'the app beside the navigation');
-  assert(!/\bRunning\b/.test(bar) && bar.includes('Configuration Probe'), `bar: ${bar}`);
+  assert(header.oldBar === 0 && header.pageTopOffset === 0, `nothing of AutoByteus above the page: ${JSON.stringify(header)}`);
+  assert(header.rowName === 'Configuration Probe' && Number(header.rowWeight) >= 600 && header.rowMenuButtons === 1, `the shown row, bold, one ⋯: ${JSON.stringify(header)}`);
+  assert(JSON.stringify(menuItems) === JSON.stringify(['fullScreen', 'activity', 'configure', 'reload', 'stop']) && workingInMenu === '1 working', `menu: ${menuItems} / ${workingInMenu}`);
   assert(/Working/.test(panel) && /HOLD_TURN look for leads/.test(panel) && /Done/.test(panel) && /hello from the probe/.test(panel), `Agent activity: ${panel}`);
 
   // FM-03 leave to Agents; return by the running row.
@@ -333,35 +357,40 @@ try {
   }
   await page.locator('[data-test="workspace-left-navigation-strip"] [data-test="app-left-panel-expand"], [data-test="app-left-panel-expand"]').first().click().catch(() => undefined);
 
-  // FM-05 Full screen; Back to AutoByteus goes to the screen used before entering (here Agents); browser Back too.
+  // FM-05 Full screen from the row ⋯ (749: the document's own full screen; Esc or the browser's exit leaves it).
   await agentsNav().click();
   await waitFor('agents route', async () => new URL(page.url()).pathname === '/agents');
   await page.locator('[data-test="running-application-row"]').first().click();
   await waitFor('entered from Agents', inApp);
-  await page.locator('[data-testid="application-full-screen-toggle"]').click();
-  await waitFor('full screen control', async () => visible('[data-testid="application-full-screen-trigger"]'));
-  const fullScreen = { bar: await visible('[data-testid="application-full-mode-bar"]'), navigation: await navigationShown() };
+  await openControls('row');
+  await page.locator('[data-testid="application-controls-fullScreen"]').click();
+  await waitFor('the document full screen', async () => page.evaluate(() => document.fullscreenElement === document.documentElement));
+  await waitFor('the navigation hidden', async () => !(await navigationShown()));
+  const fullScreen = { navigation: await navigationShown(), rowMenu: await visible(ROW_MENU_BUTTON), strip: await visible('[data-test="workspace-left-navigation-strip"]'),
+    oldControl: await page.locator('[data-testid="application-full-screen-trigger"]').count(), focus: await page.evaluate(() => document.activeElement?.tagName),
+    escNote: await visible('[data-testid="application-full-screen-esc-note"]') };
   await shot(page, 'FM-05-full-screen');
-  await page.locator('[data-testid="application-full-screen-trigger"]').click();
-  await waitFor('full screen menu', async () => visible('[data-testid="application-full-screen-menu"]'));
-  const fullScreenMenu = await page.locator('[data-testid="application-full-screen-menu"]').innerText();
-  await page.locator('[data-testid="application-full-screen-back"]').click();
-  await waitFor('left the app', async () => !page.url().includes('view=app'));
-  const backTo = new URL(page.url()).pathname;
-  await sleep(800);
-  await shot(page, 'FM-05-back-to-autobyteus');
+  // Headless Chromium does not leave full screen on a CDP Esc (A-01); the page's own exit is the same `fullscreenchange`.
+  await page.evaluate(() => document.exitFullscreen());
+  await waitFor('beside the navigation again', async () => !(await page.evaluate(() => document.fullscreenElement)) && await navigationShown() && visible(ROW_MENU_BUTTON));
+  const focusAfterFullScreen = await waitFor('focus back on ⋯', async () => {
+    const focused = await page.evaluate(() => document.activeElement?.dataset.testid);
+    return focused === 'application-controls-menu-button-row' && focused;
+  }, 5000).catch(async () => page.evaluate(() => document.activeElement?.dataset.testid ?? document.activeElement?.tagName));
+  await shot(page, 'FM-05-after-full-screen');
+  await agentsNav().click();
+  await waitFor('agents route', async () => new URL(page.url()).pathname === '/agents');
   await page.locator('[data-test="running-application-row"]').first().click();
   await waitFor('in the app again', inApp);
-  const fullScreenAgain = await visible('[data-testid="application-full-screen-trigger"]');
+  const fullScreenAgain = await page.evaluate(() => Boolean(document.fullscreenElement));
   await page.goBack();
   await waitFor('browser Back left the app', async () => !page.url().includes('view=app'));
   const browserBackTo = new URL(page.url()).pathname;
   const workerAfterBack = await worker();
-  evidence.cases['FM-05'] = { fullScreen, fullScreenMenu: fullScreenMenu.split('\n').filter(Boolean), backTo, fullScreenAgain, browserBackTo, workerAfterBack,
-    startedAt: (await backendStatus()).startedAt };
-  assert(!fullScreen.bar && !fullScreen.navigation, `full screen: ${JSON.stringify(fullScreen)}`);
-  assert(/Exit full screen/.test(fullScreenMenu) && /Back to AutoByteus/.test(fullScreenMenu), `menu: ${fullScreenMenu}`);
-  assert(backTo === '/agents', `Back to AutoByteus went to ${backTo}`);
+  evidence.cases['FM-05'] = { fullScreen, focusAfterFullScreen, fullScreenAgain, browserBackTo, workerAfterBack, startedAt: (await backendStatus()).startedAt };
+  assert(!fullScreen.navigation && !fullScreen.rowMenu && !fullScreen.strip && fullScreen.oldControl === 0 && !fullScreen.escNote, `full screen: ${JSON.stringify(fullScreen)}`);
+  assert(fullScreen.focus === 'IFRAME', `the app page has focus in Full screen: ${fullScreen.focus}`);
+  assert(focusAfterFullScreen === 'application-controls-menu-button-row', `focus after Full screen: ${focusAfterFullScreen}`);
   assert(!fullScreenAgain, 'the next Enter opens beside the navigation (Full screen is not remembered)');
   assert(browserBackTo === '/agents', `browser Back went to ${browserBackTo}`);
   assert(workerAfterBack.pid === firstWorker.pid && evidence.cases['FM-05'].startedAt === firstStartedAt, 'the same worker and backend start');
@@ -370,7 +399,7 @@ try {
   await page.locator('[data-test="running-application-row"]').first().click();
   await waitFor('in the app', inApp);
   const ticksBeforeReload = (await worker()).ticks;
-  await page.locator('[data-testid="application-full-mode-menu-button"]').click();
+  await openControls('row');
   await page.getByRole('menuitem', { name: 'Reload page' }).click();
   await waitFor('a new load', async () => {
     const current = appFrame();
@@ -390,9 +419,12 @@ try {
   await page.locator('[data-test="running-application-row"]').first().click();
   await waitFor('in the app after the window reload', inApp);
   frame = await readyFrame();
-  const afterWindowReload = { worker: await worker(), bar: await barText() };
+  await waitFor('the dot pulses after the window reload', () => workingDot());
+  const workingAfterReload = (await (await openControls('row')).locator('[data-testid="application-controls-working"]').innerText()).trim();
+  await page.keyboard.press('Escape');
+  const afterWindowReload = { worker: await worker(), workingAfterReload };
   evidence.cases['FM-07'] = afterWindowReload;
-  assert(afterWindowReload.worker.pid === firstWorker.pid && afterWindowReload.bar.includes('1 agent working'), `after window reload: ${JSON.stringify(afterWindowReload)}`);
+  assert(afterWindowReload.worker.pid === firstWorker.pid && workingAfterReload === '1 working', `after window reload: ${JSON.stringify(afterWindowReload)}`);
 
   // FM-08 a second window of the node.
   const second = await context.newPage();
@@ -415,50 +447,54 @@ try {
   await zhPage.goto(`${frontendUrl}/applications`, { waitUntil: 'domcontentloaded', timeout: timeoutMs });
   await waitFor('zh running row', async () => visible('[data-test="running-application-row"]', zhPage));
   await zhPage.locator('[data-test="running-application-row"]').first().click();
-  await waitFor('zh in the app', async () => zhPage.url().includes('view=app') && visible('[data-testid="application-full-mode-bar"]', zhPage));
-  await waitFor('zh bar count', async () => (await zhPage.locator('[data-testid="application-full-mode-bar"]').innerText()).includes('1 个智能体工作中'));
-  const zhBar = (await zhPage.locator('[data-testid="application-full-mode-bar"]').innerText()).replace(/\s+/g, ' ');
-  await zhPage.locator('[data-testid="application-full-mode-menu-button"]').click();
-  const zhMenu = await zhPage.locator('[data-testid="application-full-mode-menu"]').innerText();
+  await waitFor('zh in the app', async () => inApp(zhPage));
+  await waitFor('zh: the dot pulses', () => workingDot(zhPage));
+  const zhMenu = await (await openControls('row', zhPage)).innerText();
+  const zhMenuLabel = await zhPage.locator('[data-testid="application-controls-menu-row"]').getAttribute('aria-label');
   await shot(zhPage, 'FM-09-zh-CN-menu');
-  await zhPage.keyboard.press('Escape');
-  await zhPage.locator('[data-testid="application-full-mode-working"]').click();
+  await zhPage.locator('[data-testid="application-controls-activity"]').click();
   await waitFor('zh activity', async () => visible('[data-testid="application-activity-panel"]', zhPage));
   const zhPanel = await waitFor('zh activity rows', async () => {
     const text = await zhPage.locator('[data-testid="application-activity-panel"]').innerText();
     return /HOLD_TURN/.test(text) && text;
   });
   await shot(zhPage, 'FM-09-zh-CN-agent-activity');
-  evidence.cases['FM-09'] = { bar: zhBar, menu: zhMenu.split('\n').filter(Boolean), panel: zhPanel.split('\n').filter(Boolean) };
-  assert(zhMenu.includes('重新加载页面') && !/Reload page|Configure|Stop application/.test(zhMenu), `zh menu: ${zhMenu}`);
+  evidence.cases['FM-09'] = { menu: zhMenu.split('\n').filter(Boolean), menuLabel: zhMenuLabel, panel: zhPanel.split('\n').filter(Boolean) };
+  assert(['全屏', '智能体活动', '1 个工作中', '配置', '重新加载页面', '停止应用'].every(label => zhMenu.includes(label))
+    && !/Full screen|Agent activity|working|Reload page|Configure|Stop application/.test(zhMenu), `zh menu: ${zhMenu}`);
+  assert(zhMenuLabel === 'Configuration Probe 的 AutoByteus 控制', `zh menu label: ${zhMenuLabel}`);
   assert(!/\b(Working|Done|Agent activity)\b/.test(zhPanel), `zh panel: ${zhPanel}`);
   await zh.close();
 
-  // FM-10 390 px.
+  // FM-10 390 px: the strip tile and its named menu; the drawer's running row has ⋯.
   await page.setViewportSize({ width: 390, height: 844 });
-  await sleep(1200);
-  const barBox = await page.locator('[data-testid="application-full-mode-bar"]').boundingBox();
-  const workingText = (await page.locator('[data-testid="application-full-mode-working"]').innerText()).replace(/\s+/g, ' ').trim();
-  await shot(page, 'FM-10-390-bar');
-  await page.locator('[data-testid="application-full-screen-toggle"]').click();
-  await page.locator('[data-testid="application-full-screen-trigger"]').click();
-  await waitFor('narrow full screen menu', async () => visible('[data-testid="application-full-screen-menu"]'));
-  const menuBox = await page.locator('[data-testid="application-full-screen-menu"]').boundingBox();
-  await shot(page, 'FM-10-390-full-screen-menu');
-  await page.locator('[data-testid="application-full-screen-exit"]').click();
-  await waitFor('bar back', async () => visible('[data-testid="application-full-mode-bar"]'));
+  await waitFor('the strip tile at 390', async () => visible(STRIP_TILE));
   const strip = await visible('[data-test="workspace-left-navigation-strip"]');
-  evidence.cases['FM-10'] = { barBox, workingText, menuBox, strip };
-  assert(barBox && barBox.height <= 56, `the bar is one line: ${JSON.stringify(barBox)}`);
-  assert(/●?\s*1$/.test(workingText) || workingText === '● 1' || workingText === '1', `the count at 390: "${workingText}"`);
-  assert(menuBox && menuBox.x >= 0 && menuBox.x + menuBox.width <= 390 && menuBox.y + menuBox.height <= 844, `the menu fits: ${JSON.stringify(menuBox)}`);
+  const stripMenu = await openControls('strip');
+  const menuBox = await stripMenu.boundingBox();
+  // The menu's head: the icon tile (its initials) and the name, before the items.
+  const stripMenuHead = (await stripMenu.locator(':scope > div').first().innerText()).replace(/\s+/g, ' ').trim();
+  await shot(page, 'FM-10-390-strip-menu');
+  await page.keyboard.press('Escape');
+  await waitFor('the strip menu closed', async () => !(await visible('[data-testid="application-controls-menu-strip"]')));
+  const focusAfterEsc = await page.evaluate(() => document.activeElement?.dataset.test);
+  await page.locator('[data-test="workspace-left-navigation-strip"] [data-nav-key="applications"]').click();
+  await waitFor('the drawer', async () => visible('[data-test="app-left-navigation-drawer"]'));
+  const drawerRowMenu = await waitFor('the drawer row ⋯', async () => visible(`[data-test="app-left-navigation-drawer"] ${ROW_MENU_BUTTON}`), 10000).catch(() => false);
+  await shot(page, 'FM-10-390-drawer');
+  await page.keyboard.press('Escape');
+  evidence.cases['FM-10'] = { strip, menuBox, stripMenuHead, focusAfterEsc, drawerRowMenu };
   assert(strip, 'the strip stays at 390');
+  assert(menuBox && menuBox.x >= 0 && menuBox.x + menuBox.width <= 390 && menuBox.y + menuBox.height <= 844, `the menu fits: ${JSON.stringify(menuBox)}`);
+  assert(/^\S+ Configuration Probe$/.test(stripMenuHead), `the strip menu is headed by the icon and the name: ${stripMenuHead}`);
+  assert(focusAfterEsc === 'strip-shown-application', `Esc returns focus to the tile: ${focusAfterEsc}`);
+  assert(drawerRowMenu, 'the drawer row has ⋯');
   await page.setViewportSize({ width: 1440, height: 900 });
-  await sleep(800);
+  await waitFor('wide again', async () => visible(ROW_MENU_BUTTON));
 
   // FM-11 Stop.
-  await page.locator('[data-testid="application-full-mode-menu-button"]').click();
-  await page.locator('[data-testid="application-full-mode-stop"]').click();
+  await openControls('row');
+  await page.locator('[data-testid="application-controls-stop"]').click();
   await waitFor('stop dialog', async () => visible('[data-testid="application-stop-body"]'));
   const stopBody = (await page.locator('[data-testid="application-stop-body"]').innerText()).trim();
   await sleep(600);

@@ -1,0 +1,17 @@
+
+DevTools listening on ws://127.0.0.1:9341/devtools/browser/46c2a5b6-4a24-4fee-b3d8-cf1f1570e4a5
+READY
+STATE isFullScreen=false isSimple=false
+WIN enter-html-full-screen isFullScreen=false
+CONSOLE FS-RESOLVED
+CONSOLE FULLSCREENCHANGE true
+WIN enter-full-screen
+STATE isFullScreen=true isSimple=false
+MAIN setFullScreen(false)
+STATE isFullScreen=false isSimple=false
+WIN leave-html-full-screen isFullScreen=false
+WIN leave-full-screen
+CONSOLE FULLSCREENCHANGE false
+STATE isFullScreen=false isSimple=false
+STATE isFullScreen=false isSimple=false
+/Users/normy/autobyteus_org/autobyteus-worktrees/application-header-and-links-749/node_modules/.pnpm/electron@42.11.16/node_modules/electron/dist/Electron.app/Contents/MacOS/Electron exited with signal SIGTERM

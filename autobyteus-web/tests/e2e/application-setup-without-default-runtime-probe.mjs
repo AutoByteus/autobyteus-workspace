@@ -269,7 +269,12 @@ try {
         parts: parts.map(part => {
           const partElement = document.querySelector(part.part);
           const rowElement = partElement?.querySelector(part.row);
-          return rowElement ? { name: part.name, part: box(partElement), row: box(rowElement), position: getComputedStyle(rowElement).position } : { name: part.name, row: null };
+          if (!rowElement) return { name: part.name, row: null };
+          // The highest a sticky row can sit: the top of its containing block's content box plus its own top margin.
+          const block = rowElement.parentElement;
+          const blockStyle = getComputedStyle(block);
+          const highestRowTop = Math.round(block.getBoundingClientRect().top + parseFloat(blockStyle.borderTopWidth) + parseFloat(blockStyle.paddingTop) + parseFloat(getComputedStyle(rowElement).marginTop));
+          return { name: part.name, part: box(partElement), row: box(rowElement), highestRowTop, position: getComputedStyle(rowElement).position };
         }),
       });
       if (top >= max) break;
@@ -286,7 +291,9 @@ try {
         if (part.position !== 'sticky') problems.push(`${label}: the ${part.name} row is ${part.position}, not sticky (scroll ${scrollTop})`);
         if (part.row.top < part.part.top - 1 || part.row.bottom > part.part.bottom + 1) problems.push(`${label}: the ${part.name} row leaves its own part at scroll ${scrollTop}: ${JSON.stringify(part)}`);
         const onScreen = part.part.bottom > view.top && part.part.top < view.bottom;
-        const roomForRow = part.part.top + (part.row.bottom - part.row.top) <= view.bottom;
+        // Room to show the whole row: sticky cannot lift it above its containing block's content box (the part's top padding
+        // and the row's own margin), so a part that only peeks into the view has no room yet.
+        const roomForRow = part.highestRowTop + (part.row.bottom - part.row.top) <= view.bottom;
         if (onScreen && roomForRow && part.row.bottom > view.bottom + 1) problems.push(`${label}: the ${part.name} row is below the view at scroll ${scrollTop}: ${JSON.stringify({ view, ...part })}`);
       }
       for (let first = 0; first < present.length; first++) for (let second = first + 1; second < present.length; second++) {
@@ -519,9 +526,10 @@ try {
     await open(configureId);
     await waitFor(`${locale} the Configure panel's application can be entered`, async () => !(await enter.isDisabled()));
     await enter.click();
-    await page.waitForSelector(test('application-full-mode-bar'), { timeout: timeoutMs });
-    await page.locator(test('application-full-mode-menu-button')).click();
-    await page.locator(`${test('application-full-mode-menu')} [role="menuitem"]`).nth(1).click();
+    // Configure is in the ⋯ menu of the entered application's running row (autobyteus-749 REQ-002; it was 732's bar menu).
+    await page.waitForSelector(test('application-controls-menu-button-row'), { timeout: timeoutMs });
+    await page.locator(test('application-controls-menu-button-row')).click();
+    await page.locator(test('application-controls-configure')).click();
     const panel = test('application-configure-panel');
     await page.waitForSelector(`${panel} ${test('application-configuration-section')}`, { timeout: timeoutMs });
     await page.setViewportSize({ width: VIEWPORT.width, height: 520 });

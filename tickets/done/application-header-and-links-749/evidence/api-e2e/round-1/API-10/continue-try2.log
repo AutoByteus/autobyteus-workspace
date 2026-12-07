@@ -1,0 +1,4 @@
+Error: browser errors: ["console: Blocked opening 'http://127.0.0.1:50423/released-newtab' in a new window because the request was made in a sandboxed frame whose 'allow-popups' permission is not set."]
+    at assert (file:///private/tmp/api749/wt/autobyteus-web/tests/e2e/tmp-hl-continue-after-hl09.mjs:70:64)
+    at file:///private/tmp/api749/wt/autobyteus-web/tests/e2e/tmp-hl-continue-after-hl09.mjs:610:3
+Fail: /private/tmp/api749/ev/API-10/continue/result.json

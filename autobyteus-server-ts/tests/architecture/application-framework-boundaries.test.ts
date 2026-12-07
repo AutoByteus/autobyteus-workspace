@@ -2023,8 +2023,9 @@ describe("application framework architecture boundaries", () => {
     // + ApplicationConfigurationSection and ApplicationConfigurationFieldInput (autobyteus-37); autobyteus-732: + the five
     // fullMode components, ApplicationAgentActivityList, ApplicationIconTile, ApplicationOwnedRunNotice,
     // ApplicationRunningChip, RunningApplicationRows; − ApplicationImmersiveControlPanel; autobyteus-55: + ApplicationLaunchReadinessNotice
-    // and ApplicationRuntimeSignInFix.
-    expect(result.vueFiles).toHaveLength(24);
+    // and ApplicationRuntimeSignInFix; autobyteus-749: + ApplicationControlsMenu, ApplicationFullScreenEscNote,
+    // ApplicationLinkConfirm, ApplicationLinksSection; − ApplicationFullModeBar, ApplicationFullScreenControl.
+    expect(result.vueFiles).toHaveLength(26);
     expect(result.templateProfiles).toEqual(["devkit-template:basic"]);
     expect([...result.constructionCounts.entries()].sort()).toEqual(
       CONSTRUCTION_OBLIGATIONS.map((obligation) => [obligation.symbol, 1] as const).sort(),

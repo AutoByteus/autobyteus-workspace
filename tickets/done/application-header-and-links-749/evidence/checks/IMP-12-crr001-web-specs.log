@@ -1,0 +1,86 @@
+# load before: { 121.13 107.94 115.81 }
+isElectronBuild false
+[Electron Module] Skipping electron module setup: BUILD_TARGET is not electron
+Duplicated imports "getters", the one from "/Users/normy/autobyteus_org/autobyteus-worktrees/application-header-and-links-749/autobyteus-web/stores/agentTeamContextsStore.ts" has been ignored and "/Users/normy/autobyteus_org/autobyteus-worktrees/application-header-and-links-749/autobyteus-web/stores/serverStore.ts" is used
+Duplicated imports "getters", the one from "/Users/normy/autobyteus_org/autobyteus-worktrees/application-header-and-links-749/autobyteus-web/stores/agentSelectionStore.ts" has been ignored and "/Users/normy/autobyteus_org/autobyteus-worktrees/application-header-and-links-749/autobyteus-web/stores/serverStore.ts" is used
+Duplicated imports "actions", the one from "/Users/normy/autobyteus_org/autobyteus-worktrees/application-header-and-links-749/autobyteus-web/stores/agentRunStore.ts" has been ignored and "/Users/normy/autobyteus_org/autobyteus-worktrees/application-header-and-links-749/autobyteus-web/stores/semanticMemoryFolderStore.ts" is used
+
+ RUN  v3.2.7 /Users/normy/autobyteus_org/autobyteus-worktrees/application-header-and-links-749/autobyteus-web
+
+Duplicated imports "getters", the one from "/Users/normy/autobyteus_org/autobyteus-worktrees/application-header-and-links-749/autobyteus-web/stores/agentTeamContextsStore.ts" has been ignored and "/Users/normy/autobyteus_org/autobyteus-worktrees/application-header-and-links-749/autobyteus-web/stores/serverStore.ts" is used
+Duplicated imports "getters", the one from "/Users/normy/autobyteus_org/autobyteus-worktrees/application-header-and-links-749/autobyteus-web/stores/agentSelectionStore.ts" has been ignored and "/Users/normy/autobyteus_org/autobyteus-worktrees/application-header-and-links-749/autobyteus-web/stores/serverStore.ts" is used
+Duplicated imports "actions", the one from "/Users/normy/autobyteus_org/autobyteus-worktrees/application-header-and-links-749/autobyteus-web/stores/agentRunStore.ts" has been ignored and "/Users/normy/autobyteus_org/autobyteus-worktrees/application-header-and-links-749/autobyteus-web/stores/semanticMemoryFolderStore.ts" is used
+stderr | stores/__tests__/applicationHostStore.spec.ts
+Warning: KaTeX doesn't work in quirks mode. Make sure your website has a suitable doctype.
+
+stderr | components/applications/fullMode/__tests__/ApplicationLinkConfirm.spec.ts
+Warning: KaTeX doesn't work in quirks mode. Make sure your website has a suitable doctype.
+
+stdout | components/applications/fullMode/__tests__/ApplicationLinkConfirm.spec.ts
+serverStore: Initializing server config
+serverStore: Not in Electron environment. Skipping server initialization.
+
+stdout | stores/__tests__/applicationHostStore.spec.ts
+serverStore: Initializing server config
+serverStore: Not in Electron environment. Skipping server initialization.
+
+ ✓ components/applications/fullMode/__tests__/ApplicationLinkConfirm.spec.ts > application links (autobyteus-749, REQ-006, REQ-007) > VIS-022: asks with the app's name and the full address, the site in bold; focus starts on Open 14ms
+ ✓ components/applications/fullMode/__tests__/ApplicationLinkConfirm.spec.ts > application links (autobyteus-749, REQ-006, REQ-007) > Open does nothing in the box's first 500 ms; then opens once through AutoByteus, consuming the click first 5ms
+ ✓ components/applications/fullMode/__tests__/ApplicationLinkConfirm.spec.ts > application links (autobyteus-749, REQ-006, REQ-007) > in a browser, Open uses window.open with noopener and noreferrer 4ms
+ ✓ components/applications/fullMode/__tests__/ApplicationLinkConfirm.spec.ts > application links (autobyteus-749, REQ-006, REQ-007) > Enter opens; a held key (repeat) does not; Enter on Cancel cancels; Esc cancels 8ms
+ ✓ components/applications/fullMode/__tests__/ApplicationLinkConfirm.spec.ts > application links (autobyteus-749, REQ-006, REQ-007) > CR-002: a Space held from before the box never presses Open; a Space pressed in the box keeps its own press 4ms
+ ✓ components/applications/fullMode/__tests__/ApplicationLinkConfirm.spec.ts > application links (autobyteus-749, REQ-006, REQ-007) > CR-001: after two Cancels, entering the shown app again starts a new visit and the box can ask again 5ms
+ ✓ components/applications/fullMode/__tests__/ApplicationLinkConfirm.spec.ts > application links (autobyteus-749, REQ-006, REQ-007) > Tab stays inside the box 3ms
+ ✓ components/applications/fullMode/__tests__/ApplicationLinkConfirm.spec.ts > application links (autobyteus-749, REQ-006, REQ-007) > "Don't ask again" with Open trusts the app on the node; the next link opens at once; with Cancel it is ignored 5ms
+ ✓ components/applications/fullMode/__tests__/ApplicationLinkConfirm.spec.ts > application links (autobyteus-749, REQ-006, REQ-007) > refuses while a menu, a side panel, the Stop question or the drawer is open, and for an app not shown 2ms
+ ✓ components/applications/fullMode/__tests__/ApplicationLinkConfirm.spec.ts > application links (autobyteus-749, REQ-006, REQ-007) > leaving the app closes the box without counting a Cancel 3ms
+ ✓ components/applications/fullMode/__tests__/ApplicationLinkConfirm.spec.ts > application links (autobyteus-749, REQ-006, REQ-007) > ApplicationLinksSection (VIS-025…027) > shows "Ask before opening" on by default and as the node says; the switch applies at once 3ms
+ ✓ components/applications/fullMode/__tests__/ApplicationLinkConfirm.spec.ts > application links (autobyteus-749, REQ-006, REQ-007) > ApplicationLinksSection (VIS-025…027) > stays where the node last said when saving fails 2ms
+ ✓ stores/__tests__/applicationHostStore.spec.ts > applicationHostStore > drops a stale in-flight launch result after clearLaunchState invalidates the route visit 55ms
+ ✓ stores/__tests__/applicationHostStore.spec.ts > applicationHostStore > creates a fresh iframeLaunchId after clearLaunchState and later route re-entry 1ms
+ ✓ stores/__tests__/applicationHostStore.spec.ts > applicationHostStore > entered applications (autobyteus-732) > Enter starts a page once, remembers the screen to return to and ends Full screen; Enter again starts nothing 52ms
+ ✓ stores/__tests__/applicationHostStore.spec.ts > applicationHostStore > entered applications (autobyteus-732) > Full screen (749) is the screen's own full screen, only while an app is shown, and lasts one visit 1ms
+ ✓ stores/__tests__/applicationHostStore.spec.ts > applicationHostStore > entered applications (autobyteus-732) > Esc (the screen ending full screen) ends Full screen; another element's full screen is not Full screen 1ms
+ ✓ stores/__tests__/applicationHostStore.spec.ts > applicationHostStore > entered applications (autobyteus-732) > when the screen refuses full screen, nothing changes 0ms
+ ✓ stores/__tests__/applicationHostStore.spec.ts > applicationHostStore > entered applications (autobyteus-732) > Stop of the shown app ends Full screen 1ms
+ ✓ stores/__tests__/applicationHostStore.spec.ts > applicationHostStore > entered applications (autobyteus-732) > attaches a new page without ensure-ready, and Reload page opens a new page for the same backend 0ms
+ ✓ stores/__tests__/applicationHostStore.spec.ts > applicationHostStore > entered applications (autobyteus-732) > closes a kept page, but never one whose Enter is under way 103ms
+ ✓ stores/__tests__/applicationHostStore.spec.ts > applicationHostStore > entered applications (autobyteus-732) > Stop posts to the node, closes the page and answers the stopped app 1ms
+ ✓ stores/__tests__/applicationHostStore.spec.ts > applicationHostStore > entered applications (autobyteus-732) > keeps the Stop dialog open with the failure when the app could not stop 0ms
+stderr | utils/application/__tests__/applicationExternalLinkOpener.spec.ts
+Warning: KaTeX doesn't work in quirks mode. Make sure your website has a suitable doctype.
+
+stdout | utils/application/__tests__/applicationExternalLinkOpener.spec.ts
+serverStore: Initializing server config
+serverStore: Not in Electron environment. Skipping server initialization.
+
+ ✓ utils/application/__tests__/applicationExternalLinkOpener.spec.ts > application link opener (autobyteus-749, Link Opening Rules) > an app that asks gets the box; Open after 500 ms opens once, consuming the click before the link leaves 3ms
+ ✓ utils/application/__tests__/applicationExternalLinkOpener.spec.ts > application link opener (autobyteus-749, Link Opening Rules) > "Don't ask again" counts only with Open: it trusts the app; Cancel never does 1ms
+ ✓ utils/application/__tests__/applicationExternalLinkOpener.spec.ts > application link opener (autobyteus-749, Link Opening Rules) > a trusted app opens at once, one per click: a second request on the same click is refused 0ms
+ ✓ utils/application/__tests__/applicationExternalLinkOpener.spec.ts > application link opener (autobyteus-749, Link Opening Rules) > in a browser the link opens with window.open (noopener), which is what consumes the click 0ms
+ ✓ utils/application/__tests__/applicationExternalLinkOpener.spec.ts > application link opener (autobyteus-749, Link Opening Rules) > refuses silently: not_shown ((t) => {
+      t.facts.shown = false;
+    }) 0ms
+ ✓ utils/application/__tests__/applicationExternalLinkOpener.spec.ts > application link opener (autobyteus-749, Link Opening Rules) > refuses silently: something_open ((t) => {
+      t.facts.open = true;
+    }) 0ms
+ ✓ utils/application/__tests__/applicationExternalLinkOpener.spec.ts > application link opener (autobyteus-749, Link Opening Rules) > refuses silently: not_web (() => void 0) 0ms
+ ✓ utils/application/__tests__/applicationExternalLinkOpener.spec.ts > application link opener (autobyteus-749, Link Opening Rules) > refuses silently: not_web (() => void 0) 0ms
+ ✓ utils/application/__tests__/applicationExternalLinkOpener.spec.ts > application link opener (autobyteus-749, Link Opening Rules) > refuses silently: not_web (() => void 0) 0ms
+ ✓ utils/application/__tests__/applicationExternalLinkOpener.spec.ts > application link opener (autobyteus-749, Link Opening Rules) > refuses silently: not_web (() => void 0) 0ms
+ ✓ utils/application/__tests__/applicationExternalLinkOpener.spec.ts > application link opener (autobyteus-749, Link Opening Rules) > refuses silently: autobyteus_address (() => void 0) 0ms
+ ✓ utils/application/__tests__/applicationExternalLinkOpener.spec.ts > application link opener (autobyteus-749, Link Opening Rules) > refuses silently: autobyteus_address (() => void 0) 0ms
+ ✓ utils/application/__tests__/applicationExternalLinkOpener.spec.ts > application link opener (autobyteus-749, Link Opening Rules) > refuses without a recent click in AutoByteus's window (a timer or a page that loops) 0ms
+ ✓ utils/application/__tests__/applicationExternalLinkOpener.spec.ts > application link opener (autobyteus-749, Link Opening Rules) > a request from another application, even a running one, is refused 0ms
+ ✓ utils/application/__tests__/applicationExternalLinkOpener.spec.ts > application link opener (autobyteus-749, Link Opening Rules) > holds one request at a time: while the box is open or a request is being decided, others are busy 0ms
+ ✓ utils/application/__tests__/applicationExternalLinkOpener.spec.ts > application link opener (autobyteus-749, Link Opening Rules) > checks again after the node answers: a menu opened meanwhile refuses; a failed lookup asks 0ms
+ ✓ utils/application/__tests__/applicationExternalLinkOpener.spec.ts > application link opener (autobyteus-749, Link Opening Rules) > a looping page cannot trap the user: 3 s quiet after a Cancel, then quiet for the visit after two Cancels in a row 0ms
+ ✓ utils/application/__tests__/applicationExternalLinkOpener.spec.ts > application link opener (autobyteus-749, Link Opening Rules) > an Open resets the Cancel count 0ms
+ ✓ utils/application/__tests__/applicationExternalLinkOpener.spec.ts > application link opener (autobyteus-749, Link Opening Rules) > ending the visit closes an open box without counting a Cancel 0ms
+
+ Test Files  3 passed (3)
+      Tests  42 passed (42)
+   Start at  09:50:42
+   Duration  10.83s (transform 4.78s, setup 18.13s, collect 139ms, tests 281ms, environment 637ms, prepare 405ms)
+
+# exit=0

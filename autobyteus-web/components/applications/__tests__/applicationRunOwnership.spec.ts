@@ -117,9 +117,61 @@ describe('runs an application started (autobyteus-732, DEC-013)', () => {
       await row.trigger('click')
       expect(mocks.enterApplication).toHaveBeenCalledWith(APP)
 
+      // autobyteus-749: the shown app keeps its row while this window shows it; leaving it removes the row.
       setRunning(null)
       await flushPromises()
+      expect(wrapper.find('[data-test="running-application-row"]').exists()).toBe(true)
+      useApplicationHostStore().setShownApplication(null)
+      await flushPromises()
       expect(wrapper.find('[data-test="running-application-rows"]').exists()).toBe(false)
+    })
+
+    const mountRows = () => mount(RunningApplicationRows, { global: { stubs: { ApplicationControlsMenu: true } } })
+    const setRunningWith = (applications: Array<{ applicationId: string; state: 'STARTING' | 'RUNNING' | 'STOPPING'; workingAgentCount: number }>) =>
+      useRunningApplicationsStore().applyMessage({ type: 'RUNNING_APPLICATIONS', payload: { applications, stoppedApplicationIds: [] } })
+
+    it('749 VIS-001, VIS-006: only the shown row carries the controls; its dot pulses while agents work, and screen readers hear the count', async () => {
+      setRunningWith([{ applicationId: APP, state: 'RUNNING', workingAgentCount: 2 }])
+      const host = useApplicationHostStore()
+      const wrapper = mountRows()
+      await flushPromises()
+      // Not shown: no controls, the dot pulses anyway.
+      expect(wrapper.findComponent({ name: 'ApplicationControlsMenu' }).exists()).toBe(false)
+      expect(wrapper.get('[data-test="running-application-row-dot"]').attributes('data-working')).toBe('true')
+      expect(wrapper.get('[data-test="running-application-row-dot"]').classes()).toContain('animate-pulse')
+      expect(wrapper.get('.sr-only').text()).toBe('applications.fullMode.running · applications.agentActivity.workingMany(2)')
+      // The working count is not text in the navigation.
+      expect(wrapper.get('[data-test="running-application-row"]').text().replace(wrapper.get('.sr-only').text(), '').trim()).toBe('Lead Radar')
+
+      host.attach(APP)
+      host.setShownApplication(APP)
+      await flushPromises()
+      expect(wrapper.findComponent({ name: 'ApplicationControlsMenu' }).props('variant')).toBe('row')
+
+      setRunningWith([{ applicationId: APP, state: 'RUNNING', workingAgentCount: 0 }])
+      await flushPromises()
+      expect(wrapper.get('[data-test="running-application-row-dot"]').attributes('data-working')).toBeUndefined()
+    })
+
+    it('749 VIS-004, VIS-005, VIS-010: the shown app starting has a spinner and controls; couldn\'t start a red dot; stopping a spinner and no controls', async () => {
+      const host = useApplicationHostStore()
+      host.setShownApplication(APP)
+      const wrapper = mountRows()
+      await flushPromises()
+      expect(wrapper.get('[data-test="running-application-row"]').attributes('data-status')).toBe('starting')
+      expect(wrapper.find('[data-test="running-application-row-spinner"]').exists()).toBe(true)
+      expect(wrapper.findComponent({ name: 'ApplicationControlsMenu' }).exists()).toBe(true)
+
+      host.launches = { [APP]: { ...host.getLaunchState(APP), status: 'failed', lastError: 'boom' } }
+      await flushPromises()
+      expect(wrapper.find('[data-test="running-application-row-failed"]').exists()).toBe(true)
+      expect(wrapper.get('.sr-only').text()).toBe('applications.fullMode.couldNotStartShort')
+      expect(wrapper.findComponent({ name: 'ApplicationControlsMenu' }).exists()).toBe(true)
+
+      setRunningWith([{ applicationId: APP, state: 'STOPPING', workingAgentCount: 0 }])
+      await flushPromises()
+      expect(wrapper.find('[data-test="running-application-row-spinner"]').exists()).toBe(true)
+      expect(wrapper.findComponent({ name: 'ApplicationControlsMenu' }).exists()).toBe(false)
     })
   })
 

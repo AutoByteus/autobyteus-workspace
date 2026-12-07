@@ -1,0 +1,151 @@
+# own-server-unit
+# commit d7633505e60d53acb89bebb74a0ad53a4730b6a1
+# start Mon Dec  7 14:42:57 CET 2026
+14:42  up 5 days, 21:07, 9 users, load averages: 56.52 69.41 83.79
+# cmd: iso pnpm exec vitest run tests/architecture/application-framework-boundaries.test.ts tests/unit/api/rest/application-backends-prefix.test.ts tests/unit/api/rest/application-link-settings-route.test.ts tests/unit/api/rest/application-owner-actions-route.test.ts tests/unit/application-orchestration/application-catalog-transition-service.test.ts tests/unit/application-orchestration/application-execution-event-journal-recovery.test.ts tests/unit/application-orchestration/application-link-trust-service.test.ts tests/unit/node-access/node-route-permissions.test.ts --no-watch
+
+[1m[30m[46m RUN [49m[39m[22m [36mv4.1.12 [39m[90m/Users/normy/autobyteus_org/autobyteus-worktrees/application-header-and-links-749/autobyteus-server-ts[39m
+
+Prisma schema loaded from prisma/schema.prisma
+Datasource "db": SQLite database "test.db" at "file:/Users/normy/autobyteus_org/autobyteus-worktrees/application-header-and-links-749/autobyteus-server-ts/tests/.tmp/server-data/db/test.db"
+
+Applying migration `20260203074245_init`
+Applying migration `20260208094000_add_external_channel_tables`
+Applying migration `20260209174500_add_channel_message_receipt_turn_id`
+Applying migration `20260209213000_remove_agent_conversation_tables`
+Applying migration `20260210101500_add_agent_avatar`
+Applying migration `20260210192000_add_agent_team_avatar`
+Applying migration `20260211214500_add_sync_columns_and_tombstones`
+Applying migration `20260212070000_remove_workflow_definition`
+Applying migration `20260309103000_add_channel_binding_launch_preset`
+Applying migration `20260310153000_add_channel_binding_team_definition_id`
+Applying migration `20260331102000_remove_channel_bindings_table`
+Applying migration `20260331130000_receipt_lifecycle_and_remove_channel_idempotency`
+Applying migration `20260517090000_add_app_data_migration_records`
+Applying migration `20260624090000_add_token_usage_ledger_events`
+Applying migration `20260625193000_token_usage_component_pricing_explainability`
+Applying migration `20260629120000_add_token_usage_display_fields`
+Applying migration `20260702093000_token_usage_execution_address`
+Applying migration `20260726090000_add_secret_vault`
+Applying migration `20260730090000_add_token_usage_provider_name`
+Applying migration `20260801090000_token_usage_member_display_name`
+Applying migration `20260814090000_team_run_execution_tree_v1`
+Applying migration `20260819090000_add_token_usage_run_records`
+Applying migration `20260820090000_redesign_app_data_migration_summary`
+Applying migration `20260822090000_add_token_usage_analytics`
+Applying migration `20260923130000_add_claude_sdk_usage_state`
+Applying migration `20260924120000_remove_external_channel_tables`
+Applying migration `20261009120000_token_meter_context_readings`
+
+Database reset successful
+
+The following migration(s) have been applied:
+
+migrations/
+  └─ 20260203074245_init/
+    └─ migration.sql
+  └─ 20260208094000_add_external_channel_tables/
+    └─ migration.sql
+  └─ 20260209174500_add_channel_message_receipt_turn_id/
+    └─ migration.sql
+  └─ 20260209213000_remove_agent_conversation_tables/
+    └─ migration.sql
+  └─ 20260210101500_add_agent_avatar/
+    └─ migration.sql
+  └─ 20260210192000_add_agent_team_avatar/
+    └─ migration.sql
+  └─ 20260211214500_add_sync_columns_and_tombstones/
+    └─ migration.sql
+  └─ 20260212070000_remove_workflow_definition/
+    └─ migration.sql
+  └─ 20260309103000_add_channel_binding_launch_preset/
+    └─ migration.sql
+  └─ 20260310153000_add_channel_binding_team_definition_id/
+    └─ migration.sql
+  └─ 20260331102000_remove_channel_bindings_table/
+    └─ migration.sql
+  └─ 20260331130000_receipt_lifecycle_and_remove_channel_idempotency/
+    └─ migration.sql
+  └─ 20260517090000_add_app_data_migration_records/
+    └─ migration.sql
+  └─ 20260624090000_add_token_usage_ledger_events/
+    └─ migration.sql
+  └─ 20260625193000_token_usage_component_pricing_explainability/
+    └─ migration.sql
+  └─ 20260629120000_add_token_usage_display_fields/
+    └─ migration.sql
+  └─ 20260702093000_token_usage_execution_address/
+    └─ migration.sql
+  └─ 20260726090000_add_secret_vault/
+    └─ migration.sql
+  └─ 20260730090000_add_token_usage_provider_name/
+    └─ migration.sql
+  └─ 20260801090000_token_usage_member_display_name/
+    └─ migration.sql
+  └─ 20260814090000_team_run_execution_tree_v1/
+    └─ migration.sql
+  └─ 20260819090000_add_token_usage_run_records/
+    └─ migration.sql
+  └─ 20260820090000_redesign_app_data_migration_summary/
+    └─ migration.sql
+  └─ 20260822090000_add_token_usage_analytics/
+    └─ migration.sql
+  └─ 20260923130000_add_claude_sdk_usage_state/
+    └─ migration.sql
+  └─ 20260924120000_remove_external_channel_tables/
+    └─ migration.sql
+  └─ 20261009120000_token_meter_context_readings/
+    └─ migration.sql
+
+ [32m✓[39m tests/architecture/application-framework-boundaries.test.ts [2m([22m[2m20 tests[22m[2m)[22m[33m 3752[2mms[22m[39m
+     [33m[2m✓[22m[39m keeps the complete current TS/JS/Vue tree inside AFB-001 through AFB-005 [33m 699[2mms[22m[39m
+     [33m[2m✓[22m[39m keeps required tool registration behind the single lifecycle readiness owner [33m 1502[2mms[22m[39m
+     [33m[2m✓[22m[39m guards the exact SR-011 host definition and public/general run authority [33m 823[2mms[22m[39m
+(node:82510) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+ [32m✓[39m tests/unit/application-orchestration/application-execution-event-journal-recovery.test.ts [2m([22m[2m6 tests[22m[2m)[22m[33m 339[2mms[22m[39m
+ [32m✓[39m tests/unit/api/rest/application-backends-prefix.test.ts [2m([22m[2m2 tests[22m[2m)[22m[32m 92[2mms[22m[39m
+[90mstdout[2m | tests/unit/api/rest/application-owner-actions-route.test.ts[2m > [22m[2mapplication owner actions behind the node access gate
+[22m[39mPlatform detection: Windows=false
+App root directory: /Users/normy/autobyteus_org/autobyteus-worktrees/application-header-and-links-749/autobyteus-server-ts
+App data directory: /Users/normy/autobyteus_org/autobyteus-worktrees/application-header-and-links-749/autobyteus-server-ts/tests/.tmp/server-data
+
+[90mstderr[2m | tests/unit/api/rest/application-owner-actions-route.test.ts[2m > [22m[2mapplication owner actions behind the node access gate[2m > [22m[2mNAS-63 refuses a phone credential with NODE_ROUTE_NOT_PERMITTED on every application action, before any service
+[22m[39mNode request refused NODE_ROUTE_NOT_PERMITTED /rest/applications/bundle-app__pkg__desk/backend/ensure-ready from 127.0.0.1
+
+[90mstderr[2m | tests/unit/api/rest/application-owner-actions-route.test.ts[2m > [22m[2mapplication owner actions behind the node access gate[2m > [22m[2mNAS-63 refuses a phone credential with NODE_ROUTE_NOT_PERMITTED on every application action, before any service
+[22m[39mNode request refused NODE_ROUTE_NOT_PERMITTED /rest/applications/bundle-app__pkg__desk/backend/stop from 127.0.0.1
+
+[90mstderr[2m | tests/unit/api/rest/application-owner-actions-route.test.ts[2m > [22m[2mapplication owner actions behind the node access gate[2m > [22m[2mNAS-63 refuses a phone credential with NODE_ROUTE_NOT_PERMITTED on every application action, before any service
+[22m[39mNode request refused NODE_ROUTE_NOT_PERMITTED /rest/applications/bundle-app__pkg__desk/backend/reload from 127.0.0.1
+
+[90mstderr[2m | tests/unit/api/rest/application-owner-actions-route.test.ts[2m > [22m[2mapplication owner actions behind the node access gate[2m > [22m[2mNAS-63 refuses a phone credential with NODE_ROUTE_NOT_PERMITTED on every application action, before any service
+[22m[39mNode request refused NODE_ROUTE_NOT_PERMITTED /rest/applications/bundle-app__pkg__desk/configuration from 127.0.0.1
+
+[90mstderr[2m | tests/unit/api/rest/application-owner-actions-route.test.ts[2m > [22m[2mapplication owner actions behind the node access gate[2m > [22m[2mNAS-63 refuses a phone credential with NODE_ROUTE_NOT_PERMITTED on every application action, before any service
+[22m[39mNode request refused NODE_ROUTE_NOT_PERMITTED /rest/applications/bundle-app__pkg__desk/execution-resource-configurations/writer from 127.0.0.1
+
+[90mstderr[2m | tests/unit/api/rest/application-owner-actions-route.test.ts[2m > [22m[2mapplication owner actions behind the node access gate[2m > [22m[2mNAS-63 refuses a phone credential with NODE_ROUTE_NOT_PERMITTED on every application action, before any service
+[22m[39mNode request refused NODE_ROUTE_NOT_PERMITTED /rest/applications/bundle-app__pkg__desk/execution-resource-configurations/writer from 127.0.0.1
+
+[90mstderr[2m | tests/unit/api/rest/application-owner-actions-route.test.ts[2m > [22m[2mapplication owner actions behind the node access gate[2m > [22m[2mNAS-63 refuses a phone credential with NODE_ROUTE_NOT_PERMITTED on every application action, before any service
+[22m[39mNode request refused NODE_ROUTE_NOT_PERMITTED /rest/applications/bundle-app__pkg__desk/link-settings from 127.0.0.1
+
+[90mstderr[2m | tests/unit/api/rest/application-owner-actions-route.test.ts[2m > [22m[2mapplication owner actions behind the node access gate[2m > [22m[2mNAS-63 refuses a phone credential with NODE_ROUTE_NOT_PERMITTED on every application action, before any service
+[22m[39mNode request refused NODE_ROUTE_NOT_PERMITTED /rest/applications/bundle-app__pkg__desk/link-settings from 127.0.0.1
+
+ [32m✓[39m tests/unit/api/rest/application-owner-actions-route.test.ts [2m([22m[2m3 tests[22m[2m)[22m[32m 56[2mms[22m[39m
+ [32m✓[39m tests/unit/api/rest/application-link-settings-route.test.ts [2m([22m[2m4 tests[22m[2m)[22m[32m 54[2mms[22m[39m
+ [32m✓[39m tests/unit/application-orchestration/application-catalog-transition-service.test.ts [2m([22m[2m26 tests[22m[2m)[22m[32m 66[2mms[22m[39m
+(node:82860) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+ [32m✓[39m tests/unit/application-orchestration/application-link-trust-service.test.ts [2m([22m[2m3 tests[22m[2m)[22m[32m 21[2mms[22m[39m
+ [32m✓[39m tests/unit/node-access/node-route-permissions.test.ts [2m([22m[2m8 tests[22m[2m)[22m[32m 4[2mms[22m[39m
+
+[2m Test Files [22m [1m[32m8 passed[39m[22m[90m (8)[39m
+[2m      Tests [22m [1m[32m72 passed[39m[22m[90m (72)[39m
+[2m   Start at [22m 14:42:58
+[2m   Duration [22m 7.18s[2m (transform 456ms, setup 380ms, import 884ms, tests 4.38s, environment 0ms)[22m
+
+# exit 0
+# end Mon Dec  7 14:43:05 CET 2026

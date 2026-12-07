@@ -60,6 +60,34 @@ describe("route permissions", () => {
     expect(permitted(http("GET", "/rest/remote-access/devices"))).toEqual(["owner"]);
   });
 
+  it("NAS-63 autobyteus-749 REQ-008: only an owner starts, stops, reloads or configures an application, or changes its link trust", () => {
+    for (const [method, route] of [
+      ["POST", "/rest/applications/:applicationId/backend/ensure-ready"],
+      ["POST", "/rest/applications/:applicationId/backend/stop"],
+      ["POST", "/rest/applications/:applicationId/backend/reload"],
+      ["PUT", "/rest/applications/:applicationId/configuration"],
+      ["PUT", "/rest/applications/:applicationId/execution-resource-configurations/:slotKey"],
+      ["DELETE", "/rest/applications/:applicationId/execution-resource-configurations/:slotKey"],
+      ["GET", "/rest/applications/:applicationId/link-settings"],
+      ["PUT", "/rest/applications/:applicationId/link-settings"],
+    ] as const) {
+      expect(permitted(http(method, route)), `${method} ${route}`).toEqual(["owner"]);
+    }
+  });
+
+  it("NAS-63 autobyteus-749 REQ-008: the application reads and the selection preview stay open to phones", () => {
+    for (const [method, route] of [
+      ["GET", "/rest/applications/:applicationId/backend/status"],
+      ["GET", "/rest/applications/:applicationId/page"],
+      ["GET", "/rest/applications/:applicationId/configuration"],
+      ["GET", "/rest/applications/:applicationId/execution-resource-configurations"],
+      ["GET", "/rest/applications/:applicationId/available-execution-resources"],
+      ["POST", "/rest/applications/:applicationId/execution-resource-configurations/:slotKey/selection-preview"],
+    ] as const) {
+      expect(permitted(http(method, route)), `${method} ${route}`).toEqual(["owner", "phone"]);
+    }
+  });
+
   it("NAS-39 NAS-40 node files are an explicit owner-and-phone row: never a peer's or a memory sync source's", () => {
     expect(permitted(http("GET", "/rest/node-files/content"))).toEqual(["owner", "phone"]);
   });

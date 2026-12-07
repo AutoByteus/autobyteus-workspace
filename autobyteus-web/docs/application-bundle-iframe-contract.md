@@ -34,6 +34,33 @@ through the SDK's transport, a page path that changes when the node restarts) is
 The wire contract (v4 hints, ready/bootstrap, payload shape) is unchanged by the isolation, so already-built
 applications need no change.
 
+## Open-link request
+
+Since autobyteus-749 the page can ask the host to open an outside web page in the user's browser; the contract version
+stays `4` (an older page never sends it, an older host ignores it):
+
+```ts
+{
+  channel: 'autobyteus.application.host',
+  contractVersion: '4',
+  eventName: 'autobyteus.application.ui.open-link',
+  payload: { applicationId: string, iframeLaunchId: string, url: string }  // exactly these keys
+}
+```
+
+- The SDK sends it for a click on an outside `http(s)` link (one not under the page's own path) and for
+  `context.openExternalLink(url)`, to the host origin from the launch hints (`*` for the packaged desktop's `file://`).
+  There is no reply.
+- `ApplicationIframeHost.vue` accepts it only from its own iframe's window, origin `"null"`, for its own
+  `applicationId` and `iframeLaunchId`, and logs the application and launch but never the URL. The surface passes it on
+  only after the page is bootstrapped.
+- The host decides with the Link Opening Rules (`applications.md`, Outside links): the user's recent click in
+  AutoByteus's window, `http`/`https` only, never AutoByteus's or the node's address, one request at a time, a quiet
+  period after a Cancel, and AutoByteus's own "Open link?" box unless the user trusts the application. The desktop app
+  opens the link through main (`application-page:open-url`), which checks the scheme again.
+- What application authors need to know is written once, in
+  [Links to outside sites](../../docs/custom-application-development.md#links-to-outside-sites).
+
 ## URL launch hints
 
 The host appends these query hints to the bundle entry HTML URL:

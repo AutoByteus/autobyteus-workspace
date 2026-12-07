@@ -1172,9 +1172,13 @@ async function validateApplicationEnteredBoundary(browser) {
       return { viewport, route: '/applications/:id', steps, consoleMessages, failures };
     }
 
-    // Entered: the app beside the navigation, under its bar; no workspace-only surfaces (REQ-001).
+    // Entered: the app beside the navigation, with nothing of AutoByteus above it (autobyteus-749 REQ-001: no bar); its
+    // controls are the running row's ⋯, or the strip tile where the panel is not docked (REQ-002).
     await enterApplication.click();
-    await page.waitForSelector('[data-testid="application-full-mode-bar"]', { state: 'visible', timeout: 20000 });
+    const rowControls = page.locator('[data-testid="application-controls-menu-button-row"]:visible').first();
+    const stripTile = page.locator('[data-test="strip-shown-application"]:visible').first();
+    await page.waitForFunction(() => [...document.querySelectorAll('[data-testid="application-controls-menu-button-row"], [data-test="strip-shown-application"]')]
+      .some((element) => element.getClientRects().length > 0), undefined, { timeout: 20000 });
     await page.waitForTimeout(700);
     const enteredState = await collect(page, 'application-entered');
     steps.push({ step: 'entered', url: page.url(), state: enteredState });
@@ -1187,17 +1191,24 @@ async function validateApplicationEnteredBoundary(browser) {
     if (enteredState.visibleState.adaptive || enteredState.visibleState.rightPanel || enteredState.visibleState.rightStrip || enteredState.visibleState.rightDrawer) {
       failures.push('the entered application leaked workspace-only adaptive/right-tool surfaces');
     }
-    const barBox = await page.getByTestId('application-full-mode-bar').boundingBox();
+    if (await page.locator('[data-testid="application-full-mode-bar"]').count()) failures.push('an AutoByteus bar is drawn above the application');
+    const mainBox = await page.locator('main').first().boundingBox();
     const canvasBox = await page.getByTestId('application-surface-canvas').boundingBox();
-    if (!barBox || !canvasBox || canvasBox.y < barBox.y + barBox.height - 1) failures.push('the bar overlays the application');
-    await page.getByTestId('application-full-mode-menu-button').click();
-    await page.waitForTimeout(150);
-    const menuBox = await page.getByTestId('application-full-mode-menu').boundingBox();
-    if (!menuBox) failures.push('the bar ⋯ did not open its menu');
-    else if (menuBox.x < 0 || menuBox.x + menuBox.width > viewport.width || menuBox.y + menuBox.height > viewport.height) failures.push('the bar menu does not fit the window');
+    if (!mainBox || !canvasBox || Math.abs(canvasBox.y - mainBox.y) > 1) failures.push('something of AutoByteus is drawn above the application page');
+    const controlsVariant = (await rowControls.isVisible().catch(() => false)) ? 'row' : 'strip';
+    await (controlsVariant === 'row' ? rowControls : stripTile).click();
+    const controlsMenu = page.getByTestId(`application-controls-menu-${controlsVariant}`);
+    await controlsMenu.waitFor({ state: 'visible', timeout: 5000 }).catch(() => undefined);
+    const menuBox = await controlsMenu.boundingBox();
+    steps.push({ step: 'controls menu', controlsVariant, menuBox });
+    if (!menuBox) failures.push(`the ${controlsVariant} controls did not open their menu`);
+    else if (menuBox.x < 0 || menuBox.x + menuBox.width > viewport.width || menuBox.y + menuBox.height > viewport.height) failures.push(`the ${controlsVariant} controls menu does not fit the window`);
     await page.keyboard.press('Escape');
-    await page.waitForTimeout(150);
-    if (await page.getByTestId('application-full-mode-menu').isVisible().catch(() => false)) failures.push('Escape did not close the bar menu');
+    await controlsMenu.waitFor({ state: 'hidden', timeout: 2000 }).catch(() => undefined);
+    if (await controlsMenu.isVisible().catch(() => false)) failures.push('Escape did not close the controls menu');
+    const focusedControl = await page.evaluate(() => document.activeElement?.dataset.testid ?? document.activeElement?.dataset.test ?? null);
+    const expectedFocus = controlsVariant === 'row' ? 'application-controls-menu-button-row' : 'strip-shown-application';
+    if (focusedControl !== expectedFocus) failures.push(`Escape did not return focus to the ${controlsVariant} controls (focus on ${focusedControl})`);
 
     // Leaving by the navigation restores the default shell; the app keeps running (its running row).
     // On a narrow window the strip only opens the navigation drawer (`data-strip-activation="open-drawer"`); its
@@ -1221,7 +1232,9 @@ async function validateApplicationEnteredBoundary(browser) {
     steps.push({ step: 'left', url: page.url(), state: exitState });
     if (!exitState.visibleState.leftStrip && !exitState.visibleState.leftAside) failures.push('leaving the application did not restore the shared default shell navigation');
     if (exitState.visibleState.adaptive || exitState.visibleState.rightPanel || exitState.visibleState.rightStrip || exitState.visibleState.rightDrawer) failures.push('leaving the application retained workspace-only surfaces');
-    if (await page.getByTestId('application-full-mode-bar').isVisible().catch(() => false)) failures.push('the bar is still shown after leaving the application');
+    if (await page.locator('[data-test="strip-shown-application"]:visible, [data-testid="application-controls-menu-button-row"]:visible').count()) {
+      failures.push('the shown application\'s controls stay after leaving the application');
+    }
   } finally {
     if (failOnConsoleError) {
       const consoleErrors = consoleMessages.filter((message) => message.type === 'error' || message.type === 'pageerror');

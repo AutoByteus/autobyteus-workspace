@@ -1,0 +1,24 @@
+Downloading Electron binary...
+
+DevTools listening on ws://127.0.0.1:9339/devtools/browser/32ea4179-6373-4c4c-b5e0-4597b0ef4ec3
+WILL_FRAME_NAVIGATE {"url":"http://127.0.0.1:56164/","isMainFrame":false,"frameOrigin":"null","initiatorOrigin":"http://127.0.0.1:56165"}
+READY 56165 56164
+CONSOLE %cElectron Security Warning (Insecure Content-Security-Policy) font-weight: bold; This renderer process has either no Content Security
+  Policy set or a policy with "unsafe-eval" enabled. This exposes users of
+  this app to unnecessary security risks.
+
+For more information and help, consult
+https://electronjs.org/docs/tutorial/security.
+This warning will not show up
+once the app is packaged.
+HANDLER {"keys":["url","frameName","features","disposition","referrer","postBody"],"url":"https://example.com/timer","disposition":"foreground-tab","frameName":"","features":"","referrer":{"url":"","policy":"strict-origin-when-cross-origin"},"frameIsTop":null,"frameParentIsTop":null}
+CONSOLE timer-open-returned null
+HANDLER {"keys":["url","frameName","features","disposition","referrer","postBody"],"url":"https://example.com/blank","disposition":"foreground-tab","frameName":"","features":"","referrer":{"url":"","policy":"no-referrer"},"frameIsTop":null,"frameParentIsTop":null}
+HANDLER {"keys":["url","frameName","features","disposition","referrer","postBody"],"url":"http://example.com/http","disposition":"foreground-tab","frameName":"","features":"","referrer":{"url":"","policy":"strict-origin-when-cross-origin"},"frameIsTop":null,"frameParentIsTop":null}
+HANDLER {"keys":["url","frameName","features","disposition","referrer","postBody"],"url":"about:blank","disposition":"foreground-tab","frameName":"","features":"","referrer":{"url":"","policy":"strict-origin-when-cross-origin"},"frameIsTop":null,"frameParentIsTop":null}
+CONSOLE Not allowed to load local resource: file:///etc/hosts
+HANDLER {"keys":["url","frameName","features","disposition","referrer","postBody"],"url":"data:text/html,hi","disposition":"foreground-tab","frameName":"","features":"","referrer":{"url":"","policy":"strict-origin-when-cross-origin"},"frameIsTop":null,"frameParentIsTop":null}
+HANDLER {"keys":["url","frameName","features","disposition","referrer","postBody"],"url":"https://example.com/button","disposition":"foreground-tab","frameName":"","features":"","referrer":{"url":"","policy":"strict-origin-when-cross-origin"},"frameIsTop":null,"frameParentIsTop":null}
+HANDLER {"keys":["url","frameName","features","disposition","referrer","postBody"],"url":"https://example.com/message","disposition":"foreground-tab","frameName":"","features":"","referrer":{"url":"","policy":"strict-origin-when-cross-origin"},"frameIsTop":null,"frameParentIsTop":null}
+CONSOLE message-open null
+WILL_FRAME_NAVIGATE {"url":"https://example.com/plain","isMainFrame":false,"frameOrigin":"null","initiatorOrigin":"null"}

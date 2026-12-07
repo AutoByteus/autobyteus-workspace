@@ -15,8 +15,10 @@ import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import {
   APPLICATION_IFRAME_CHANNEL,
   APPLICATION_IFRAME_CONTRACT_VERSION,
+  APPLICATION_IFRAME_OPEN_LINK_EVENT,
   APPLICATION_IFRAME_READY_EVENT,
   isApplicationIframeEnvelope,
+  isApplicationOpenLinkEnvelope,
   isApplicationUiReadyEnvelope,
   type ApplicationHostBootstrapEnvelope,
   type ApplicationIframeReadySignal,
@@ -36,6 +38,8 @@ const emit = defineEmits<{
   ready: [signal: ApplicationIframeReadySignal]
   bootstrapDelivered: [{ applicationId: string; iframeLaunchId: string }]
   bridgeError: [message: string]
+  /** autobyteus-749 (event L): this page asks to open an outside link; the opener decides. */
+  openLink: [url: string]
 }>()
 
 /** A sandboxed page has an opaque origin: its messages come from `"null"`, and the host posts to it with `"*"`. */
@@ -104,6 +108,10 @@ const handleIframeMessage = (event: MessageEvent): void => {
   if (payload.channel !== APPLICATION_IFRAME_CHANNEL) {
     return
   }
+  if (payload.eventName === APPLICATION_IFRAME_OPEN_LINK_EVENT) {
+    handleOpenLink(payload)
+    return
+  }
   if (payload.eventName !== APPLICATION_IFRAME_READY_EVENT) {
     return
   }
@@ -134,6 +142,16 @@ const handleIframeMessage = (event: MessageEvent): void => {
     iframeLaunchId: payload.payload.iframeLaunchId,
     iframeOrigin: event.origin,
   })
+}
+
+/** Event L, with the ready event's checks (this iframe's window and opaque origin, checked above; contract and IDs). */
+const handleOpenLink = (payload: unknown): void => {
+  if (!isApplicationOpenLinkEnvelope(payload)) return
+  if (payload.payload.applicationId !== props.descriptor.applicationId) return
+  if (payload.payload.iframeLaunchId !== props.descriptor.iframeLaunchId) return
+  // Never the link itself: the desktop keeps console lines in its log.
+  logIframeHost(`received open-link event applicationId=${payload.payload.applicationId} iframeLaunchId=${payload.payload.iframeLaunchId}`)
+  emit('openLink', payload.payload.url)
 }
 
 // The src holds the page token: log the application and the launch only (the desktop keeps console lines in its log).

@@ -1,0 +1,58 @@
+{
+  "startedAt": "2026-12-07T10:42:35.505Z",
+  "result": "Fail",
+  "platform": "darwin-arm64",
+  "node": "v22.23.1",
+  "cases": {
+    "DL-01": {
+      "variant": "row",
+      "oldBar": 0,
+      "pageTopOffset": 0,
+      "sandbox": "allow-scripts allow-forms allow-modals",
+      "window": {
+        "width": 1200,
+        "height": 768
+      },
+      "menuItems": [
+        "fullScreen",
+        "activity",
+        "configure",
+        "reload",
+        "stop"
+      ]
+    }
+  },
+  "opened": [],
+  "linkServerLog": [],
+  "browserErrors": [
+    "console: Failed to load resource: the server responded with a status of 400 (Bad Request)"
+  ],
+  "logLines": [],
+  "cleanup": {
+    "session": {
+      "processTreeCompletion": {
+        "status": "complete",
+        "identity": "posix-process-group:66490",
+        "forced": false,
+        "gracefulError": null
+      },
+      "portObservation": {
+        "status": "available",
+        "port": 58447,
+        "detail": null
+      }
+    },
+    "linkServer": "closed",
+    "tempRoot": "removed"
+  },
+  "error": "Error: Timed out waiting for the box\n    at waitFor (file:///private/tmp/api749/wt/autobyteus-web/tests/e2e/application-links-desktop-probe.mjs:62:9)\n    at async file:///private/tmp/api749/wt/autobyteus-web/tests/e2e/application-links-desktop-probe.mjs:218:3",
+  "isolation": {
+    "executablePath": "/private/tmp/api749/fresh-desktop/autobyteus-web/electron-dist/mac-arm64/AutoByteus.app/Contents/MacOS/AutoByteus",
+    "dataRoot": "/private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/autobyteus-e2e-8v5gQE",
+    "port": 58447,
+    "tempRoot": "/private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/application-links-desktop-V5KPyi",
+    "linkPort": 58446
+  },
+  "applicationId": "bundle-app__6170706c69636174696f6e2d6c6f63616c3a25324670726976617465253246766172253246666f6c6465727325324637772532463972345f73315f7334327a3366376331333662706a66307230303030676e253246542532466170706c69636174696f6e2d6c696e6b732d6465736b746f702d56354b5079692532467061636b616765__636f6e66696775726174696f6e2d70726f6265",
+  "finishedAt": "2026-12-07T10:42:47.751Z"
+}

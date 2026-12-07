@@ -7,6 +7,11 @@ export type ApplicationBootstrappedContext = {
   runtimeBootstrap: ApplicationRuntimeBootstrap;
   applicationClient: ApplicationClient;
   rootElement: ApplicationRootElement;
+  /**
+   * Opens a link from the app's own code, on a click (a button, say). Inside AutoByteus it asks AutoByteus, which
+   * checks it as it checks a link click; in a standalone page it opens a new tab. Only `http:`/`https:` addresses.
+   */
+  openExternalLink: (url: string) => void;
 };
 
 export type StartApplicationOptions = {

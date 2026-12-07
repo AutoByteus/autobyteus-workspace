@@ -27,6 +27,7 @@ The four packages always carry the same version. A version records the applicati
 | SDK version | Manifest | Frontend SDK | Backend definition | Backend bundle | Minimum AutoByteus |
 | --- | --- | --- | --- | --- | --- |
 | 0.1.1 | 5 | 6 | 7 | 1 | 1.5.15-beta.8 |
+| 0.1.2 | 5 | 6 | 7 | 1 | 1.5.15-beta.14 |
 
 Every command that runs the engine prints which AutoByteus it uses (`Using AutoByteus 1.5.16 at /Applications/AutoByteus.app`). An installation older than the devkit's minimum is refused before any engine work, with a message that names both versions and tells you to update AutoByteus. A built server folder (a repository checkout) has no version and is not checked.
 
@@ -159,7 +160,7 @@ The default command builds a disposable package, starts the real selected-applic
 autobyteus-app dev --host studio --studio-url http://127.0.0.1:8000
 ```
 
-Studio mode packs the configured output, imports or finds that exact local package through the public API of a running AutoByteus, and requests package reload after rebuild. It needs no installation on disk, only a running AutoByteus. Use the entered application's **⋯** menu → **Reload page** in Studio to remount the current view.
+Studio mode packs the configured output, imports or finds that exact local package through the public API of a running AutoByteus, and requests package reload after rebuild. It needs no installation on disk, only a running AutoByteus. In Studio, use **⋯** → **Reload page** on the entered application's row under **Applications** (or its tile in the collapsed navigation) to remount the current view.
 
 Both development modes use the same atomic package publication path. A watched
 rebuild never exposes a partially assembled package to either host.
@@ -503,6 +504,34 @@ Since autobyteus-39 an application's page runs isolated from the node it is inst
   creates inherit the page's URL, and with it its access. Treat untrusted HTML you show as you would in any web page.
 
 Already-built applications need no change: the wire contract (v4 hints, ready/bootstrap, payload shape) is unchanged.
+
+## Links to outside sites
+
+Since autobyteus-749 an application can open web pages in the user's browser, although its page may not open a window
+itself (the sandbox above is unchanged). AutoByteus opens them for it:
+
+- **Plain links work.** With the frontend SDK's startup (`startApplication`) the page hands every click on an outside
+  `http(s)` link to AutoByteus: `<a href="https://…">` with or without `target="_blank"`, a middle click, a link inside a
+  shadow root and an SVG `<a>`. Links under your page's own path (its other files and pages) stay in the page. The SDK
+  leaves alone a link with `download`, a non-web link (`mailto:`) and a click your own handler already
+  `preventDefault()`ed.
+- **From code**, call `context.openExternalLink(url)` from the startup context, in the handler of the user's click or
+  key press. `url` is absolute or relative to the page.
+- **The user decides.** Before a link opens, AutoByteus asks: "Open link?" with your application's name and the full
+  address. The user can tick "Don't ask again for <your app>"; the application's Configure has a **Links** section with
+  "Ask before opening" to turn asking back on.
+- **What never opens** (silently; your page gets no answer): a request without a recent click or key press by the user in
+  AutoByteus's window (a timer, a page load, a loop); a second link on the same click; a scheme other than `http`/`https`;
+  an address of AutoByteus or its node; a request while one of AutoByteus's menus, panels or dialogs is open or the box
+  already asks; a request within 3 s after the user cancelled one, and for the rest of the visit after two cancels in a
+  row. Don't retry: ask once per user action.
+- **Forms** that post to another site are not supported.
+- **Standalone** (your page opened as a normal browser page), links open as in any page, and `openExternalLink` uses
+  `window.open(url, "_blank", "noopener,noreferrer")`.
+- **Versions.** Opening links needs SDK 0.1.2 or later and AutoByteus 1.5.15-beta.14 or later. An application built with
+  an older SDK keeps working: its outside links stay blocked by the sandbox, as before. An application built with SDK
+  0.1.2 on an older AutoByteus: plain outside links do nothing (the older host ignores the request), so say which
+  AutoByteus version your application needs.
 
 ## Runtime skill access
 

@@ -1,0 +1,8 @@
+# source = working tree (1619dc6c7c + 3 test-file fixes)
+# load before: { 157.11 108.51 120.39 }
+# node ./scripts/typecheck.mjs
+[typecheck] server src (tsconfig.build.json): 0 errors, exit 0, 11.6s
+[typecheck] server tests (tsconfig.tests.json): 924 errors, exit 2, 35.2s
+[typecheck] production errors: 0; test-file errors: 924 in 291 files (baseline 924 in 291 files)
+[typecheck] PASS
+# exit=0

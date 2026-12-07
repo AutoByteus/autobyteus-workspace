@@ -85,9 +85,10 @@ Application code does not migrate or attach this database.
 
 `applications/_global/db/orchestration.sqlite` currently owns:
 
-- `__autobyteus_application_run_lookup`
-
-This is the authoritative `runId -> { applicationId, bindingId }` lookup used by runtime-originated event ingress and startup recovery.
+- `__autobyteus_application_run_lookup`: the authoritative `runId -> { applicationId, bindingId }` lookup used by runtime-originated event ingress and startup recovery.
+- `__autobyteus_application_folders`: each application's folder name (record A).
+- `__autobyteus_user_stopped_applications`: the user's stop marks (record C).
+- `__autobyteus_application_link_trust`: the applications whose outside links open without AutoByteus's box (record T, autobyteus-749). A row means trusted; no row means "ask".
 
 ### Historical compatibility tables
 

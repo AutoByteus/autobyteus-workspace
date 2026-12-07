@@ -1,0 +1,74 @@
+1 click host button, then A timer
+2 click link l1 in A
+3 A timer right after the accepted open (no new click)
+4 click link l2 in A
+5 click host no-focus control, then A timer
+6 click host button, then A calls window.focus() and posts
+7 click host button, then hidden inert B timer
+8 click host button, then hidden inert B window.focus() and posts
+[
+ {
+  "from": "A",
+  "why": "timer",
+  "focused": false,
+  "active": true,
+  "activeElement": "hostbtn",
+  "accepted": false
+ },
+ {
+  "from": "A",
+  "why": "click",
+  "focused": true,
+  "active": true,
+  "activeElement": "A",
+  "accepted": true
+ },
+ {
+  "from": "A",
+  "why": "timer",
+  "focused": false,
+  "active": true,
+  "activeElement": "BODY",
+  "accepted": false
+ },
+ {
+  "from": "A",
+  "why": "click",
+  "focused": true,
+  "active": true,
+  "activeElement": "A",
+  "accepted": true
+ },
+ {
+  "from": "A",
+  "why": "timer",
+  "focused": true,
+  "active": true,
+  "activeElement": "A",
+  "accepted": true
+ },
+ {
+  "from": "A",
+  "why": "selffocus",
+  "focused": true,
+  "active": true,
+  "activeElement": "A",
+  "accepted": true
+ },
+ {
+  "from": "B",
+  "why": "timer",
+  "focused": false,
+  "active": true,
+  "activeElement": "hostbtn",
+  "accepted": false
+ },
+ {
+  "from": "B",
+  "why": "selffocus",
+  "focused": true,
+  "active": true,
+  "activeElement": "B",
+  "accepted": true
+ }
+]

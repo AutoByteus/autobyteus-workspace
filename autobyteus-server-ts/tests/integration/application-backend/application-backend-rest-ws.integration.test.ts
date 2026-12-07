@@ -357,6 +357,7 @@ export default {
         gateway: applicationBackendState.apiGatewayService!,
         availabilityService: { reloadAndReenter: vi.fn() } as never,
         lifecycle,
+        linkSettings: {} as never,
       });
       await registerApplicationPageRestRoutes(restApp, {
         pageTokens,

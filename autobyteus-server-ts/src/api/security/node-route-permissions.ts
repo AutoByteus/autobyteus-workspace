@@ -86,6 +86,23 @@ const isOwnerAction = (path: string): boolean =>
   || path.startsWith("/rest/private-network/")
   || path === "/rest/application-package-files";
 
+/**
+ * Owner application actions (NA-7, autobyteus-749 REQ-008): starting, stopping, reloading and configuring an application,
+ * and its link trust, by method and registered route pattern. A phone keeps the reads and the selection preview, which
+ * writes nothing.
+ */
+const OWNER_APPLICATION_ACTIONS: ReadonlyMap<string, ReadonlySet<string>> = new Map([
+  ["/rest/applications/:applicationId/backend/ensure-ready", new Set(["POST"])],
+  ["/rest/applications/:applicationId/backend/stop", new Set(["POST"])],
+  ["/rest/applications/:applicationId/backend/reload", new Set(["POST"])],
+  ["/rest/applications/:applicationId/configuration", new Set(["PUT"])],
+  ["/rest/applications/:applicationId/execution-resource-configurations/:slotKey", new Set(["PUT", "DELETE"])],
+  ["/rest/applications/:applicationId/link-settings", new Set(["GET", "PUT"])],
+]);
+
+const isOwnerApplicationAction = (method: string, path: string): boolean =>
+  OWNER_APPLICATION_ACTIONS.get(path)?.has(method) === true;
+
 const isPath = (path: string, prefix: string): boolean => path === prefix || path.startsWith(`${prefix}/`);
 
 export const routeAccessFor = (request: RouteRequest): RouteAccess => {
@@ -102,7 +119,7 @@ export const routeAccessFor = (request: RouteRequest): RouteAccess => {
   if (isPath(path, "/rest/memory-sync")) return MEMORY_SYNC_SOURCE;
   // Node files (autobyteus-436, NAS-39/40): read-only, one file by absolute path, for owners and phones only.
   if (isPath(path, "/rest/node-files")) return OWNER_AND_PHONE;
-  if (isOwnerAction(path)) return OWNER;
+  if (isOwnerAction(path) || isOwnerApplicationAction(method, path)) return OWNER;
   if (request.isWebSocketUpgrade) {
     return PHONE_WEBSOCKET_ROUTES.has(path) ? OWNER_AND_PHONE : OWNER;
   }

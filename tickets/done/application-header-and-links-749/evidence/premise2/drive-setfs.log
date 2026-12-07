@@ -1,0 +1,2 @@
+in fs: true
+after main setFullScreen(false): false

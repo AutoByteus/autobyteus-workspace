@@ -25,6 +25,8 @@ import { ApplicationLaunchOverrideStore } from "../../application-orchestration/
 import { ApplicationRunBindingStore } from "../../application-orchestration/stores/application-run-binding-store.js";
 import { ApplicationRunLookupStore } from "../../application-orchestration/stores/application-run-lookup-store.js";
 import { ApplicationStopMarks } from "../../application-orchestration/stores/application-stop-marks-store.js";
+import { ApplicationLinkTrustStore } from "../../application-orchestration/stores/application-link-trust-store.js";
+import { ApplicationLinkTrustService } from "../../application-orchestration/services/application-link-trust-service.js";
 import { AgentToolRegistryReadiness } from "../../startup/agent-tool-loader.js";
 import { loadAgentCustomizations } from "../../startup/agent-customization-loader.js";
 import { loadWorkspaces } from "../../startup/workspace-loader.js";
@@ -116,6 +118,10 @@ export const buildApplicationPlatformRuntime = (
   const overrideStore = new ApplicationLaunchOverrideStore({ platformStateStore });
   const journalStore = new ApplicationExecutionEventJournalStore({ platformStateStore });
   const stopMarks = new ApplicationStopMarks({ globalPlatformStateStore });
+  const linkTrust = new ApplicationLinkTrustService({
+    store: new ApplicationLinkTrustStore({ globalPlatformStateStore }),
+    bundleService: input.bundleService,
+  });
   // Both hosts initialize the vault runtime before building this one; `requireService()` fails loudly if not.
   const applicationConfiguration = new ApplicationConfigurationService({
     bundleService: input.bundleService,
@@ -234,6 +240,7 @@ export const buildApplicationPlatformRuntime = (
       availabilityService: services.availabilityService,
       storageLifecycleService,
       configuration: applicationConfiguration,
+      linkTrust,
     });
     const lifecycle = new ApplicationPlatformLifecycle({
       preparation: {
@@ -316,6 +323,10 @@ export const buildApplicationPlatformRuntime = (
         configuration: Object.freeze({
           getView: applicationConfiguration.getView.bind(applicationConfiguration),
           saveChanges: applicationConfiguration.saveChanges.bind(applicationConfiguration),
+        }),
+        linkSettings: Object.freeze({
+          getLinkSettings: linkTrust.getLinkSettings.bind(linkTrust),
+          setLinkSettings: linkTrust.setLinkSettings.bind(linkTrust),
         }),
       }),
       realtime: Object.freeze({

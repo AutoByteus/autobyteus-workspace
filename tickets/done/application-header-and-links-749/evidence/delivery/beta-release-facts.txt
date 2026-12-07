@@ -1,0 +1,43 @@
+# v1.5.15-beta.14: workflow runs
+47835900380	Desktop Release	success	attempt 2	d8d546d8e2
+47835900431	Android APK Release	success	attempt 1	d8d546d8e2
+47835900435	iOS App Store Connect Release	success	attempt 1	d8d546d8e2
+47835900506	Server Docker Release	success	attempt 1	d8d546d8e2
+
+# Desktop Release attempt 1, job 146687571153 (Build macOS Intel x64): annotations
+failure	The job was not acquired by Runner of type hosted even after multiple attempts
+notice	Due to capacity constraints, jobs targeting macOS arm64 runners may experience longer queue times.
+
+# assets (createdAt, name)
+2026-12-07T14:02:39Z	AutoByteus_personal_android-1.5.15-beta.14-release.apk
+2026-12-07T14:02:40Z	AutoByteus_personal_android-1.5.15-beta.14-release.apk.sha256
+2026-12-07T14:04:34Z	autobyteus-server-1.5.15-beta.14-linux-arm64.tar.gz
+2026-12-07T14:04:40Z	autobyteus-server-1.5.15-beta.14-linux-arm64.json
+2026-12-07T14:04:42Z	autobyteus-server-1.5.15-beta.14-linux-arm64.json.sig
+2026-12-07T14:04:55Z	autobyteus-server-1.5.15-beta.14-linux-x64.tar.gz
+2026-12-07T14:05:03Z	autobyteus-server-1.5.15-beta.14-linux-x64.json
+2026-12-07T14:05:04Z	autobyteus-server-1.5.15-beta.14-linux-x64.json.sig
+2026-12-07T14:50:24Z	AutoByteus_personal_linux-arm64-1.5.15-beta.14.AppImage
+2026-12-07T14:50:24Z	AutoByteus_personal_linux-arm64-1.5.15-beta.14.AppImage.release.json
+2026-12-07T14:50:24Z	AutoByteus_personal_linux-arm64-1.5.15-beta.14.AppImage.release.json.sig
+2026-12-07T14:50:24Z	AutoByteus_personal_linux-x64-1.5.15-beta.14.AppImage
+2026-12-07T14:50:24Z	AutoByteus_personal_linux-x64-1.5.15-beta.14.AppImage.release.json
+2026-12-07T14:50:24Z	AutoByteus_personal_linux-x64-1.5.15-beta.14.AppImage.release.json.sig
+2026-12-07T14:50:24Z	AutoByteus_personal_macos-arm64-1.5.15-beta.14.dmg
+2026-12-07T14:50:24Z	AutoByteus_personal_macos-arm64-1.5.15-beta.14.dmg.blockmap
+2026-12-07T14:50:24Z	AutoByteus_personal_macos-arm64-1.5.15-beta.14.zip
+2026-12-07T14:50:24Z	AutoByteus_personal_macos-arm64-1.5.15-beta.14.zip.blockmap
+2026-12-07T14:50:24Z	AutoByteus_personal_macos-x64-1.5.15-beta.14.dmg
+2026-12-07T14:50:24Z	AutoByteus_personal_macos-x64-1.5.15-beta.14.dmg.blockmap
+2026-12-07T14:50:24Z	AutoByteus_personal_macos-x64-1.5.15-beta.14.zip
+2026-12-07T14:50:24Z	AutoByteus_personal_macos-x64-1.5.15-beta.14.zip.blockmap
+2026-12-07T14:50:24Z	AutoByteus_personal_windows-1.5.15-beta.14.exe
+2026-12-07T14:51:02Z	latest-linux-arm64.yml
+2026-12-07T14:51:02Z	latest-linux.yml
+2026-12-07T14:51:02Z	latest-mac.yml
+2026-12-07T14:51:02Z	latest.yml
+
+# Docker Hub (tag, updated, digest)
+beta 2026-12-07T14:03:14.02829Z sha256:49ecad20b1054af1820504b0b698baebd9c065fbdfaa8fa464f17c668effe9d1
+1.5.15-beta.14 2026-12-07T14:03:08.586492Z sha256:49ecad20b1054af1820504b0b698baebd9c065fbdfaa8fa464f17c668effe9d1
+latest 2026-11-24T09:48:33.746003Z sha256:70dee9a69e29e055e7608dc621ec6e4dffa8171fc0f260af81ae2ddb9060161f

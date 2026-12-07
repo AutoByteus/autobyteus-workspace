@@ -1,0 +1,5 @@
+
+> autobyteus@1.5.15-beta.13 test:e2e:application-full-mode /private/tmp/api749/wt/autobyteus-web
+> node tests/e2e/application-full-mode-probe.mjs -- --output-dir=/private/tmp/api749/ev/API-20/run
+
+Pass: /private/tmp/api749/ev/API-20/run/result.json

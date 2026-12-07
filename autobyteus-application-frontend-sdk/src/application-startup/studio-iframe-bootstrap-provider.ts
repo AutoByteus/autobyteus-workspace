@@ -14,12 +14,17 @@ import type {
   ApplicationMessageEvent,
   ApplicationStartupWindow,
 } from "./application-bootstrap-provider.js";
+import { createStudioIframeExternalLinks } from "../application-external-links.js";
 
 export class StudioIframeBootstrapProvider implements ApplicationBootstrapProvider {
   constructor(
     private readonly startupWindow: ApplicationStartupWindow,
     private readonly launchHints: ApplicationIframeLaunchHints,
   ) {}
+
+  createExternalLinks() {
+    return createStudioIframeExternalLinks(this.startupWindow, this.launchHints);
+  }
 
   acquire(signal: AbortSignal) {
     return new Promise<ReturnType<typeof normalizeStudioIframeBootstrap>>((resolve, reject) => {

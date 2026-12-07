@@ -1,0 +1,9 @@
+
+> autobyteus@1.5.15-beta.13 test:e2e:application-header-and-links /private/tmp/api749/wt/autobyteus-web
+> node tests/e2e/application-header-and-links-probe.mjs -- --output-dir=/private/tmp/api749/ev/API-10/run
+
+Error: Timed out waiting for panel closed
+    at waitFor (file:///private/tmp/api749/wt/autobyteus-web/tests/e2e/application-header-and-links-probe.mjs:79:9)
+    at async file:///private/tmp/api749/wt/autobyteus-web/tests/e2e/application-header-and-links-probe.mjs:500:3
+Fail: /private/tmp/api749/ev/API-10/run/result.json
+ ELIFECYCLE  Command failed with exit code 1.

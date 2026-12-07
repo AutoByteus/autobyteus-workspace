@@ -128,6 +128,7 @@
 
       <ApplicationConfigurationSection :configuration="configuration" :presentation="presentation" :running-note="runningNote" />
     </template>
+    <ApplicationLinksSection v-if="!loading && !loadError" :application-id="applicationId" :presentation="presentation" />
   </section>
 </template>
 
@@ -144,6 +145,7 @@ import type {
 import ApplicationConfigurationSection from '~/components/applications/setup/ApplicationConfigurationSection.vue'
 import ApplicationExecutionResourceSlotEditor from '~/components/applications/setup/ApplicationExecutionResourceSlotEditor.vue'
 import ApplicationLaunchReadinessNotice from '~/components/applications/setup/ApplicationLaunchReadinessNotice.vue'
+import ApplicationLinksSection from '~/components/applications/setup/ApplicationLinksSection.vue'
 import { useLocalization } from '~/composables/useLocalization'
 import { useWindowNodeContextStore } from '~/stores/windowNodeContextStore'
 import { useApplicationStore } from '~/stores/applicationStore'

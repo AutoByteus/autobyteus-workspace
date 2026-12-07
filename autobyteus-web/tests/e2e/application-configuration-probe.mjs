@@ -279,9 +279,10 @@ try {
   // 4. enter, then the Configure panel: replace, then remove
   await waitFor('Enter enabled after reload', async () => enter().isEnabled());
   await enter().click();
-  // The entered app beside the navigation under its bar; Configure is in the bar's ⋯ menu (autobyteus-732 REQ-001).
-  await page.waitForSelector(test('application-full-mode-bar'), { timeout: timeoutMs });
-  await page.locator(test('application-full-mode-menu-button')).click();
+  // The entered app beside the navigation; Configure is in the ⋯ menu of its running row (autobyteus-749 REQ-002; it was
+  // 732's bar menu).
+  await page.waitForSelector(test('application-controls-menu-button-row'), { timeout: timeoutMs });
+  await page.locator(test('application-controls-menu-button-row')).click();
   await page.getByRole('menuitem', { name: 'Configure' }).click();
   await page.waitForSelector(`${test('application-configure-panel')} ${test('application-configuration-section')}`, { timeout: timeoutMs });
   await shot('API-30-05-configure-panel.png');
