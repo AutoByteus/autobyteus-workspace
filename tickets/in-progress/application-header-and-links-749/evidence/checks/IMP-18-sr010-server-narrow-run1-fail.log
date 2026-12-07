@@ -1,0 +1,302 @@
+# source: working tree on ad01c6a3dd + SR-010 change; load before: { 66.68 92.96 90.71 }
+
+[1m[30m[46m RUN [49m[39m[22m [36mv4.1.12 [39m[90m/Users/normy/autobyteus_org/autobyteus-worktrees/application-header-and-links-749/autobyteus-server-ts[39m
+
+Prisma schema loaded from prisma/schema.prisma
+Datasource "db": SQLite database "test.db" at "file:/Users/normy/autobyteus_org/autobyteus-worktrees/application-header-and-links-749/autobyteus-server-ts/tests/.tmp/server-data/db/test.db"
+
+Applying migration `20260203074245_init`
+Applying migration `20260208094000_add_external_channel_tables`
+Applying migration `20260209174500_add_channel_message_receipt_turn_id`
+Applying migration `20260209213000_remove_agent_conversation_tables`
+Applying migration `20260210101500_add_agent_avatar`
+Applying migration `20260210192000_add_agent_team_avatar`
+Applying migration `20260211214500_add_sync_columns_and_tombstones`
+Applying migration `20260212070000_remove_workflow_definition`
+Applying migration `20260309103000_add_channel_binding_launch_preset`
+Applying migration `20260310153000_add_channel_binding_team_definition_id`
+Applying migration `20260331102000_remove_channel_bindings_table`
+Applying migration `20260331130000_receipt_lifecycle_and_remove_channel_idempotency`
+Applying migration `20260517090000_add_app_data_migration_records`
+Applying migration `20260624090000_add_token_usage_ledger_events`
+Applying migration `20260625193000_token_usage_component_pricing_explainability`
+Applying migration `20260629120000_add_token_usage_display_fields`
+Applying migration `20260702093000_token_usage_execution_address`
+Applying migration `20260726090000_add_secret_vault`
+Applying migration `20260730090000_add_token_usage_provider_name`
+Applying migration `20260801090000_token_usage_member_display_name`
+Applying migration `20260814090000_team_run_execution_tree_v1`
+Applying migration `20260819090000_add_token_usage_run_records`
+Applying migration `20260820090000_redesign_app_data_migration_summary`
+Applying migration `20260822090000_add_token_usage_analytics`
+Applying migration `20260923130000_add_claude_sdk_usage_state`
+Applying migration `20260924120000_remove_external_channel_tables`
+Applying migration `20261009120000_token_meter_context_readings`
+
+Database reset successful
+
+The following migration(s) have been applied:
+
+migrations/
+  └─ 20260203074245_init/
+    └─ migration.sql
+  └─ 20260208094000_add_external_channel_tables/
+    └─ migration.sql
+  └─ 20260209174500_add_channel_message_receipt_turn_id/
+    └─ migration.sql
+  └─ 20260209213000_remove_agent_conversation_tables/
+    └─ migration.sql
+  └─ 20260210101500_add_agent_avatar/
+    └─ migration.sql
+  └─ 20260210192000_add_agent_team_avatar/
+    └─ migration.sql
+  └─ 20260211214500_add_sync_columns_and_tombstones/
+    └─ migration.sql
+  └─ 20260212070000_remove_workflow_definition/
+    └─ migration.sql
+  └─ 20260309103000_add_channel_binding_launch_preset/
+    └─ migration.sql
+  └─ 20260310153000_add_channel_binding_team_definition_id/
+    └─ migration.sql
+  └─ 20260331102000_remove_channel_bindings_table/
+    └─ migration.sql
+  └─ 20260331130000_receipt_lifecycle_and_remove_channel_idempotency/
+    └─ migration.sql
+  └─ 20260517090000_add_app_data_migration_records/
+    └─ migration.sql
+  └─ 20260624090000_add_token_usage_ledger_events/
+    └─ migration.sql
+  └─ 20260625193000_token_usage_component_pricing_explainability/
+    └─ migration.sql
+  └─ 20260629120000_add_token_usage_display_fields/
+    └─ migration.sql
+  └─ 20260702093000_token_usage_execution_address/
+    └─ migration.sql
+  └─ 20260726090000_add_secret_vault/
+    └─ migration.sql
+  └─ 20260730090000_add_token_usage_provider_name/
+    └─ migration.sql
+  └─ 20260801090000_token_usage_member_display_name/
+    └─ migration.sql
+  └─ 20260814090000_team_run_execution_tree_v1/
+    └─ migration.sql
+  └─ 20260819090000_add_token_usage_run_records/
+    └─ migration.sql
+  └─ 20260820090000_redesign_app_data_migration_summary/
+    └─ migration.sql
+  └─ 20260822090000_add_token_usage_analytics/
+    └─ migration.sql
+  └─ 20260923130000_add_claude_sdk_usage_state/
+    └─ migration.sql
+  └─ 20260924120000_remove_external_channel_tables/
+    └─ migration.sql
+  └─ 20261009120000_token_meter_context_readings/
+    └─ migration.sql
+
+ [31m×[39m tests/architecture/application-framework-boundaries.test.ts[2m > [22mapplication framework architecture boundaries[2m > [22mkeeps the complete current TS/JS/Vue tree inside AFB-001 through AFB-005[33m 773[2mms[22m[39m
+[31m   → expected [ …(26) ] to have a length of 24 but got 26[39m
+ [32m✓[39m tests/architecture/application-framework-boundaries.test.ts[2m > [22mapplication framework architecture boundaries[2m > [22mkeeps required tool registration behind the single lifecycle readiness owner[33m 2135[2mms[22m[39m
+ [32m✓[39m tests/architecture/application-framework-boundaries.test.ts[2m > [22mapplication framework architecture boundaries[2m > [22mextracts every governed import form without reading comments or arbitrary strings[32m 12[2mms[22m[39m
+ [32m✓[39m tests/architecture/application-framework-boundaries.test.ts[2m > [22mapplication framework architecture boundaries[2m > [22menforces every named AFB-001 private runtime category while retaining exact inputs[32m 27[2mms[22m[39m
+ [32m✓[39m tests/architecture/application-framework-boundaries.test.ts[2m > [22mapplication framework architecture boundaries[2m > [22menforces each GraphQL and Studio presentation direction in AFB-002[32m 21[2mms[22m[39m
+ [32m✓[39m tests/architecture/application-framework-boundaries.test.ts[2m > [22mapplication framework architecture boundaries[2m > [22menforces every AFB-003 outward owner direction with only the named catalog-transition seam[32m 19[2mms[22m[39m
+ [32m✓[39m tests/architecture/application-framework-boundaries.test.ts[2m > [22mapplication framework architecture boundaries[2m > [22mfails closed for malformed Vue and unresolved governed source[32m 7[2mms[22m[39m
+ [32m✓[39m tests/architecture/application-framework-boundaries.test.ts[2m > [22mapplication framework architecture boundaries[2m > [22mresolves Vue external-script imports from that script while keeping SFC-owned diagnostics[32m 24[2mms[22m[39m
+ [32m✓[39m tests/architecture/application-framework-boundaries.test.ts[2m > [22mapplication framework architecture boundaries[2m > [22mgoverns Vue external-script targets under AFB-002 and AFB-005[32m 8[2mms[22m[39m
+ [32m✓[39m tests/architecture/application-framework-boundaries.test.ts[2m > [22mapplication framework architecture boundaries[2m > [22mresolves package imports only from the owning manifest[32m 10[2mms[22m[39m
+ [32m✓[39m tests/architecture/application-framework-boundaries.test.ts[2m > [22mapplication framework architecture boundaries[2m > [22muses each AFB-005 importer's own manifest and project root[32m 10[2mms[22m[39m
+ [32m✓[39m tests/architecture/application-framework-boundaries.test.ts[2m > [22mapplication framework architecture boundaries[2m > [22mresolves named aliases and namespace members for every direct AFB-004 callee[32m 15[2mms[22m[39m
+ [32m✓[39m tests/architecture/application-framework-boundaries.test.ts[2m > [22mapplication framework architecture boundaries[2m > [22maccepts only the two named assembly roots as general-process selection exemptions[32m 8[2mms[22m[39m
+ [32m✓[39m tests/architecture/application-framework-boundaries.test.ts[2m > [22mapplication framework architecture boundaries[2m > [22maccepts complete construction shapes and rejects every omission, null, undefined, and opaque spread[32m 270[2mms[22m[39m
+ [32m✓[39m tests/architecture/application-framework-boundaries.test.ts[2m > [22mapplication framework architecture boundaries[2m > [22menforces the exact scope, orchestration, and platform assembly call shapes[32m 33[2mms[22m[39m
+ [32m✓[39m tests/architecture/application-framework-boundaries.test.ts[2m > [22mapplication framework architecture boundaries[2m > [22mguards the exact ApplicationExecutionScope containment and consumer shapes[32m 36[2mms[22m[39m
+ [32m✓[39m tests/architecture/application-framework-boundaries.test.ts[2m > [22mapplication framework architecture boundaries[2m > [22mrejects synthetic live-aggregate escape and direct consumer access[32m 1[2mms[22m[39m
+ [32m✓[39m tests/architecture/application-framework-boundaries.test.ts[2m > [22mapplication framework architecture boundaries[2m > [22mguards the exact SR-011 host definition and public/general run authority[33m 1017[2mms[22m[39m
+ [32m✓[39m tests/architecture/application-framework-boundaries.test.ts[2m > [22mapplication framework architecture boundaries[2m > [22mguards SR-003 completion-only correlation and the two lifecycle control callsites[32m 100[2mms[22m[39m
+ [32m✓[39m tests/architecture/application-framework-boundaries.test.ts[2m > [22mapplication framework architecture boundaries[2m > [22mguards the revised root-neutral Agent and flat-Team execution boundary[33m 309[2mms[22m[39m
+ [32m✓[39m tests/unit/application-packages/application-package-command-service-archive.test.ts[2m > [22minstall from the listing[2m > [22mstages the entry's package, validates it as the stable package ID, and commits it as an import[32m 20[2mms[22m[39m
+ [32m✓[39m tests/unit/application-packages/application-package-command-service-archive.test.ts[2m > [22minstall from the listing[2m > [22mtakes busy before the download: a second action on the same entry is refused while the first downloads[32m 9[2mms[22m[39m
+ [32m✓[39m tests/unit/application-packages/application-package-command-service-archive.test.ts[2m > [22minstall from the listing[2m > [22mrefuses Remove and Reload of a package while an action on it runs, and removes the folder AutoByteus owns after a committed Remove[32m 61[2mms[22m[39m
+ [32m✓[39m tests/unit/application-packages/application-package-command-service-archive.test.ts[2m > [22minstall from the listing[2m > [22mrefuses an application that is already installed, and installs nothing on a failed check[32m 9[2mms[22m[39m
+ [32m✓[39m tests/unit/application-packages/application-package-command-service-archive.test.ts[2m > [22minstall from the listing[2m > [22mrefuses a package the bundle validation refuses, removing <root>.new, and never runs the transition[32m 9[2mms[22m[39m
+ [32m✓[39m tests/unit/application-packages/application-package-command-service-archive.test.ts[2m > [22minstall from the listing[2m > [22mputs everything back when the transition fails on an install: no root, no setting, no record, no folder[32m 9[2mms[22m[39m
+ [32m✓[39m tests/unit/application-packages/application-package-command-service-archive.test.ts[2m > [22mupdate from the listing[2m > [22mreplaces the files under the same package ID and root, records the new version, and drops the previous files[32m 16[2mms[22m[39m
+ [32m✓[39m tests/unit/application-packages/application-package-command-service-archive.test.ts[2m > [22mupdate from the listing[2m > [22mkeeps the previous version, record and files when the update's transition fails[32m 17[2mms[22m[39m
+ [32m✓[39m tests/unit/application-packages/application-package-command-service-archive.test.ts[2m > [22mupdate from the listing[2m > [22mtakes busy for an Update too: a second Update, and an Install, of the same entry are refused while the first downloads (AR-006)[32m 15[2mms[22m[39m
+ [32m✓[39m tests/unit/application-packages/application-package-command-service-archive.test.ts[2m > [22mupdate from the listing[2m > [22mrefuses an update of an application that is not installed from the listing[32m 2[2mms[22m[39m
+ [32m✓[39m tests/unit/application-packages/application-package-command-service-archive.test.ts[2m > [22minstall from a file (order of the design's steps 1–7)[2m > [22minstalls an application from the bytes under application-file:<id>, naming the application and the file[32m 14[2mms[22m[39m
+ [32m✓[39m tests/unit/application-packages/application-package-command-service-archive.test.ts[2m > [22minstall from a file (order of the design's steps 1–7)[2m > [22manswers APPLICATION_ALREADY_INSTALLED for a second file and leaves no staging folder and no <root>.new; replace=true updates[32m 16[2mms[22m[39m
+ [32m✓[39m tests/unit/application-packages/application-package-command-service-archive.test.ts[2m > [22minstall from a file (order of the design's steps 1–7)[2m > [22mrefuses with APPLICATION_BUSY once the application id is known, discarding the staging folder[32m 59[2mms[22m[39m
+ [32m✓[39m tests/unit/application-packages/application-package-command-service-archive.test.ts[2m > [22minstall from a file (order of the design's steps 1–7)[2m > [22mtwo files of different applications at once do not collide[32m 9[2mms[22m[39m
+ [32m✓[39m tests/unit/application-packages/application-package-command-service-archive.test.ts[2m > [22minstall from a file (order of the design's steps 1–7)[2m > [22mrefuses an unusable file before anything is taken: no busy, no record, no folder[32m 7[2mms[22m[39m
+ [32m✓[39m tests/unit/application-packages/application-package-command-service-archive.test.ts[2m > [22minstall from a file (order of the design's steps 1–7)[2m > [22mremoves <root>.new and staging when the bundle validation refuses the package[32m 6[2mms[22m[39m
+ [32m✓[39m tests/unit/application-packages/application-package-command-service-archive.test.ts[2m > [22minstall from a file (order of the design's steps 1–7)[2m > [22mkeeps only the base name of the file it records[32m 5[2mms[22m[39m
+(node:97140) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+ [32m✓[39m tests/unit/application-orchestration/application-execution-event-journal-recovery.test.ts[2m > [22mapplication execution-event journal recovery[2m > [22mdoes not create platform or journal state while inspecting absent recovery state[32m 8[2mms[22m[39m
+ [32m✓[39m tests/unit/application-orchestration/application-execution-event-journal-recovery.test.ts[2m > [22mapplication execution-event journal recovery[2m > [22mleaves an existing database without journal state byte-for-byte unchanged[32m 6[2mms[22m[39m
+ [32m✓[39m tests/unit/application-orchestration/application-execution-event-journal-recovery.test.ts[2m > [22mapplication execution-event journal recovery[2m > [22mreads an appended pending record through a new read-only store without changing SQLite bytes[32m 113[2mms[22m[39m
+ [32m✓[39m tests/unit/application-orchestration/application-execution-event-journal-recovery.test.ts[2m > [22mapplication execution-event journal recovery[2m > [22mprojects old binding and producer supersets, then dispatches and acknowledges them[32m 67[2mms[22m[39m
+ [32m✓[39m tests/unit/application-orchestration/application-execution-event-journal-recovery.test.ts[2m > [22mapplication execution-event journal recovery[2m > [22mlets lifecycle restart recovery reach ready and dispatch an existing pending event[32m 66[2mms[22m[39m
+ [32m✓[39m tests/unit/application-orchestration/application-execution-event-journal-recovery.test.ts[2m > [22mapplication execution-event journal recovery[2m > [22mlets reload/reentry dispatch existing journal state once the application is active again (autobyteus-296)[32m 68[2mms[22m[39m
+(node:97148) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+[90mstdout[2m | tests/integration/application-configuration/application-catalog-transition-secrets.integration.test.ts[2m > [22m[2mcatalog transitions remove the secrets of gone applications only (real vault and platform.sqlite)
+[22m[39mprisma:info Starting a sqlite pool with 21 connections.
+
+ [32m✓[39m tests/integration/application-configuration/application-catalog-transition-secrets.integration.test.ts[2m > [22mcatalog transitions remove the secrets of gone applications only (real vault and platform.sqlite)[2m > [22mAC-010 a package reload where A was deleted removes A's entry and secret row, keeps A's value row, and leaves B alone[32m 26[2mms[22m[39m
+ [32m✓[39m tests/integration/application-configuration/application-catalog-transition-secrets.integration.test.ts[2m > [22mcatalog transitions remove the secrets of gone applications only (real vault and platform.sqlite)[2m > [22mAC-010 a package update to a version without A removes A's entry and secret row, keeps A's value row, and leaves B alone[32m 23[2mms[22m[39m
+ [32m✓[39m tests/integration/application-configuration/application-catalog-transition-secrets.integration.test.ts[2m > [22mcatalog transitions remove the secrets of gone applications only (real vault and platform.sqlite)[2m > [22mAC-010 a single-application reload of a deleted A removes A's secrets only[32m 21[2mms[22m[39m
+ [32m✓[39m tests/integration/application-configuration/application-catalog-transition-secrets.integration.test.ts[2m > [22mcatalog transitions remove the secrets of gone applications only (real vault and platform.sqlite)[2m > [22mAC-011 while A is invalid its entry is kept, through a package reload and a single-application reload; fixed, its secret is Set again[32m 19[2mms[22m[39m
+ [32m✓[39m tests/integration/application-configuration/application-catalog-transition-secrets.integration.test.ts[2m > [22mcatalog transitions remove the secrets of gone applications only (real vault and platform.sqlite)[2m > [22mAC-012 removing a package whose A is invalid in the live catalog removes A's and B's secrets[32m 22[2mms[22m[39m
+ [32m✓[39m tests/integration/application-configuration/application-catalog-transition-secrets.integration.test.ts[2m > [22mcatalog transitions remove the secrets of gone applications only (real vault and platform.sqlite)[2m > [22mAC-012 a removal whose staging throws before the commit is rolled back and removes no secret[32m 18[2mms[22m[39m
+ [32m✓[39m tests/integration/application-configuration/application-catalog-transition-secrets.integration.test.ts[2m > [22mcatalog transitions remove the secrets of gone applications only (real vault and platform.sqlite)[2m > [22mAC-012 a reload whose readiness fails after the commit is rolled back by the restoring commit and removes no secret[32m 18[2mms[22m[39m
+ [32m✓[39m tests/integration/application-configuration/application-catalog-transition-secrets.integration.test.ts[2m > [22mcatalog transitions remove the secrets of gone applications only (real vault and platform.sqlite)[2m > [22mAC-012 a single-application reload of a deleted A whose readiness fails is quarantined and removes no secret[32m 18[2mms[22m[39m
+ [32m✓[39m tests/unit/application-packages/application-listing-service.test.ts[2m > [22mview (REQ-001, REQ-008, REQ-009; AC-001, AC-006, AC-007)[2m > [22mlists every verified entry with its state, and the installed ones the listing no longer holds[32m 14[2mms[22m[39m
+ [32m✓[39m tests/unit/application-packages/application-listing-service.test.ts[2m > [22mview (REQ-001, REQ-008, REQ-009; AC-001, AC-006, AC-007)[2m > [22moffers no update to an entry that needs a newer AutoByteus, even with a higher version[32m 5[2mms[22m[39m
+ [32m✓[39m tests/unit/application-packages/application-listing-service.test.ts[2m > [22mview (REQ-001, REQ-008, REQ-009; AC-001, AC-006, AC-007)[2m > [22man unreachable listing shows only the installed applications with their versions[32m 5[2mms[22m[39m
+ [32m✓[39m tests/unit/application-packages/application-listing-service.test.ts[2m > [22mview (REQ-001, REQ-008, REQ-009; AC-001, AC-006, AC-007)[2m > [22ma listing that does not verify offers nothing, even after an earlier verified fetch[32m 5[2mms[22m[39m
+ [32m✓[39m tests/unit/application-packages/application-listing-service.test.ts[2m > [22mview (REQ-001, REQ-008, REQ-009; AC-001, AC-006, AC-007)[2m > [22mwithout refresh it answers from memory and fetches nothing[32m 5[2mms[22m[39m
+ [32m✓[39m tests/unit/application-packages/application-listing-service.test.ts[2m > [22mview (REQ-001, REQ-008, REQ-009; AC-001, AC-006, AC-007)[2m > [22mskips an entry that does not read, naming its id, and keeps the first of a repeated id[32m 5[2mms[22m[39m
+ [32m✓[39m tests/unit/application-packages/application-listing-service.test.ts[2m > [22minstall and update (REQ-002, REQ-004, REQ-006, REQ-009; AC-006, AC-007)[2m > [22mfetches the listing first and hands the entry to the command service, then answers the view[32m 5[2mms[22m[39m
+ [32m✓[39m tests/unit/application-packages/application-listing-service.test.ts[2m > [22minstall and update (REQ-002, REQ-004, REQ-006, REQ-009; AC-006, AC-007)[2m > [22mrefuses Install and Update unless the listing verifies now: unreachable, unverified[32m 5[2mms[22m[39m
+ [32m✓[39m tests/unit/application-packages/application-listing-service.test.ts[2m > [22minstall and update (REQ-002, REQ-004, REQ-006, REQ-009; AC-006, AC-007)[2m > [22mrefuses an entry that is not listed, and one that needs a newer AutoByteus, also for a direct request[32m 5[2mms[22m[39m
+ [32m✓[39m tests/unit/application-packages/application-listing-service.test.ts[2m > [22minstall and update (REQ-002, REQ-004, REQ-006, REQ-009; AC-006, AC-007)[2m > [22mrefuses an Update unless the listed version is higher than the installed one[32m 4[2mms[22m[39m
+ [32m✓[39m tests/unit/application-packages/application-listing-service.test.ts[2m > [22minstall and update (REQ-002, REQ-004, REQ-006, REQ-009; AC-006, AC-007)[2m > [22mdecides no install state itself: Install and Update go to the command service whatever the records and the busy set say, and its refusals pass through (AR-006)[32m 4[2mms[22m[39m
+ [32m✓[39m tests/unit/application-packages/application-package-archive-installer.test.ts[2m > [22mroots[2m > [22mkeep a listing application under its publisher and a file application under file/[32m 2[2mms[22m[39m
+ [32m✓[39m tests/unit/application-packages/application-package-archive-installer.test.ts[2m > [22mstaging a package file (AC-003, QR-001)[2m > [22mstages exactly one application with its name, in a folder of its own[32m 15[2mms[22m[39m
+ [32m✓[39m tests/unit/application-packages/application-package-archive-installer.test.ts[2m > [22mstaging a package file (AC-003, QR-001)[2m > [22mtwo files staged at once do not share a folder[32m 11[2mms[22m[39m
+ [32m✓[39m tests/unit/application-packages/application-package-archive-installer.test.ts[2m > [22mstaging a package file (AC-003, QR-001)[2m > [22mrefuses, and leaves nothing behind, a link, an absolute path, a .. path, two applications, none, a stray file and a bad id[32m 31[2mms[22m[39m
+ [32m✓[39m tests/unit/application-packages/application-package-archive-installer.test.ts[2m > [22mstaging a package file (AC-003, QR-001)[2m > [22mremoves staging folders an interrupted run left, before the first new one[32m 5[2mms[22m[39m
+ [32m✓[39m tests/unit/application-packages/application-package-archive-installer.test.ts[2m > [22mstaging a listed package (AC-003)[2m > [22mdownloads it, checks the SHA-256 of the entry and that its application is the entry's[32m 7[2mms[22m[39m
+ [32m✓[39m tests/unit/application-packages/application-package-archive-installer.test.ts[2m > [22mstaging a listed package (AC-003)[2m > [22mrefuses bytes that differ from the entry's SHA-256, a package of another application, and a missing download[32m 9[2mms[22m[39m
+ [32m✓[39m tests/unit/application-packages/application-package-archive-installer.test.ts[2m > [22mthe folder it owns[2m > [22mmoves a staged package to <root>.new, swaps it in over the previous files, and finalizes by deleting them[32m 8[2mms[22m[39m
+ [32m✓[39m tests/unit/application-packages/application-package-archive-installer.test.ts[2m > [22mthe folder it owns[2m > [22mswaps back after a failure: the previous files stand again and no .new or .old is left[32m 7[2mms[22m[39m
+ [32m✓[39m tests/unit/application-packages/application-package-archive-installer.test.ts[2m > [22mthe folder it owns[2m > [22mswaps back a first install to nothing, and discards a pending package that was never swapped[32m 13[2mms[22m[39m
+ [32m✓[39m tests/architecture/node-access-boundaries.test.ts[2m > [22mnode access boundaries[2m > [22mregisters every node WebSocket route behind the gate, except /graphql and /rest/remote/run-observations[32m 7[2mms[22m[39m
+ [32m✓[39m tests/architecture/node-access-boundaries.test.ts[2m > [22mnode access boundaries[2m > [22mlists only registered WebSocket routes as phone routes, and every registered one has a permission (owner, phones only when listed)[32m 2[2mms[22m[39m
+ [32m✓[39m tests/architecture/node-access-boundaries.test.ts[2m > [22mnode access boundaries[2m > [22mleaves access decisions to the gate: handlers read the established identity and never import the gate or the permissions[32m 130[2mms[22m[39m
+ [32m✓[39m tests/architecture/node-access-boundaries.test.ts[2m > [22mnode access boundaries[2m > [22mnames every scenario of the contract's table (NAS-01…) in at least one test[33m 518[2mms[22m[39m
+[90mstdout[2m | tests/unit/api/rest/application-owner-actions-route.test.ts[2m > [22m[2mapplication owner actions behind the node access gate
+[22m[39mPlatform detection: Windows=false
+App root directory: /Users/normy/autobyteus_org/autobyteus-worktrees/application-header-and-links-749/autobyteus-server-ts
+App data directory: /Users/normy/autobyteus_org/autobyteus-worktrees/application-header-and-links-749/autobyteus-server-ts/tests/.tmp/server-data
+
+[90mstderr[2m | tests/unit/api/rest/application-owner-actions-route.test.ts[2m > [22m[2mapplication owner actions behind the node access gate[2m > [22m[2mNAS-63 refuses a phone credential with NODE_ROUTE_NOT_PERMITTED on every application action, before any service
+[22m[39mNode request refused NODE_ROUTE_NOT_PERMITTED /rest/applications/bundle-app__pkg__desk/backend/ensure-ready from 127.0.0.1
+
+[90mstderr[2m | tests/unit/api/rest/application-owner-actions-route.test.ts[2m > [22m[2mapplication owner actions behind the node access gate[2m > [22m[2mNAS-63 refuses a phone credential with NODE_ROUTE_NOT_PERMITTED on every application action, before any service
+[22m[39mNode request refused NODE_ROUTE_NOT_PERMITTED /rest/applications/bundle-app__pkg__desk/backend/stop from 127.0.0.1
+
+[90mstderr[2m | tests/unit/api/rest/application-owner-actions-route.test.ts[2m > [22m[2mapplication owner actions behind the node access gate[2m > [22m[2mNAS-63 refuses a phone credential with NODE_ROUTE_NOT_PERMITTED on every application action, before any service
+[22m[39mNode request refused NODE_ROUTE_NOT_PERMITTED /rest/applications/bundle-app__pkg__desk/backend/reload from 127.0.0.1
+
+[90mstderr[2m | tests/unit/api/rest/application-owner-actions-route.test.ts[2m > [22m[2mapplication owner actions behind the node access gate[2m > [22m[2mNAS-63 refuses a phone credential with NODE_ROUTE_NOT_PERMITTED on every application action, before any service
+[22m[39mNode request refused NODE_ROUTE_NOT_PERMITTED /rest/applications/bundle-app__pkg__desk/configuration from 127.0.0.1
+
+[90mstderr[2m | tests/unit/api/rest/application-owner-actions-route.test.ts[2m > [22m[2mapplication owner actions behind the node access gate[2m > [22m[2mNAS-63 refuses a phone credential with NODE_ROUTE_NOT_PERMITTED on every application action, before any service
+[22m[39mNode request refused NODE_ROUTE_NOT_PERMITTED /rest/applications/bundle-app__pkg__desk/execution-resource-configurations/writer from 127.0.0.1
+
+[90mstderr[2m | tests/unit/api/rest/application-owner-actions-route.test.ts[2m > [22m[2mapplication owner actions behind the node access gate[2m > [22m[2mNAS-63 refuses a phone credential with NODE_ROUTE_NOT_PERMITTED on every application action, before any service
+[22m[39mNode request refused NODE_ROUTE_NOT_PERMITTED /rest/applications/bundle-app__pkg__desk/execution-resource-configurations/writer from 127.0.0.1
+
+[90mstderr[2m | tests/unit/api/rest/application-owner-actions-route.test.ts[2m > [22m[2mapplication owner actions behind the node access gate[2m > [22m[2mNAS-63 refuses a phone credential with NODE_ROUTE_NOT_PERMITTED on every application action, before any service
+[22m[39mNode request refused NODE_ROUTE_NOT_PERMITTED /rest/applications/bundle-app__pkg__desk/link-settings from 127.0.0.1
+
+[90mstderr[2m | tests/unit/api/rest/application-owner-actions-route.test.ts[2m > [22m[2mapplication owner actions behind the node access gate[2m > [22m[2mNAS-63 refuses a phone credential with NODE_ROUTE_NOT_PERMITTED on every application action, before any service
+[22m[39mNode request refused NODE_ROUTE_NOT_PERMITTED /rest/applications/bundle-app__pkg__desk/link-settings from 127.0.0.1
+
+ [32m✓[39m tests/unit/api/rest/application-owner-actions-route.test.ts[2m > [22mapplication owner actions behind the node access gate[2m > [22mNAS-63 refuses a phone credential with NODE_ROUTE_NOT_PERMITTED on every application action, before any service[32m 15[2mms[22m[39m
+ [32m✓[39m tests/unit/api/rest/application-owner-actions-route.test.ts[2m > [22mapplication owner actions behind the node access gate[2m > [22mNAS-63 lets an owner credential through to every application action[32m 5[2mms[22m[39m
+ [32m✓[39m tests/unit/api/rest/application-owner-actions-route.test.ts[2m > [22mapplication owner actions behind the node access gate[2m > [22mNAS-63 keeps the application reads and the selection preview open to a phone[32m 1[2mms[22m[39m
+ [32m✓[39m tests/unit/application-orchestration/application-catalog-transition-service.test.ts[2m > [22mApplicationCatalogTransitionService[2m > [22mdrains only old target-package participants before mutation and commits paired target slices before recovery[32m 4[2mms[22m[39m
+ [32m✓[39m tests/unit/application-orchestration/application-catalog-transition-service.test.ts[2m > [22mApplicationCatalogTransitionService[2m > [22mserializes concurrent package transitions while ordinary work remains outside its mutex[32m 54[2mms[22m[39m
+ [32m✓[39m tests/unit/application-orchestration/application-catalog-transition-service.test.ts[2m > [22mApplicationCatalogTransitionService[2m > [22mrestores and re-stages actual source state before rethrowing the original transition failure[32m 1[2mms[22m[39m
+ [32m✓[39m tests/unit/application-orchestration/application-catalog-transition-service.test.ts[2m > [22mApplicationCatalogTransitionService[2m > [22mquarantines affected participants and releases the mutex when rollback restoration also fails[32m 1[2mms[22m[39m
+ [32m✓[39m tests/unit/application-orchestration/application-catalog-transition-service.test.ts[2m > [22mApplicationCatalogTransitionService[2m > [22mprepares each current application's runtime folder after the commits and before readiness on import[32m 0[2mms[22m[39m
+ [32m✓[39m tests/unit/application-orchestration/application-catalog-transition-service.test.ts[2m > [22mApplicationCatalogTransitionService[2m > [22mprepares the reloaded application's runtime folder before readiness[32m 1[2mms[22m[39m
+ [32m✓[39m tests/unit/application-orchestration/application-catalog-transition-service.test.ts[2m > [22mApplicationCatalogTransitionService[2m > [22muses the same staged owner for exact-application repair and can recover a previously inactive participant[32m 1[2mms[22m[39m
+ [32m✓[39m tests/unit/application-orchestration/application-catalog-transition-service.test.ts[2m > [22mApplicationCatalogTransitionService[2m > [22mpasses each not-ready current application's setup reason from readiness to reentry (autobyteus-296, AC-006)[32m 0[2mms[22m[39m
+ [32m✓[39m tests/unit/application-orchestration/application-catalog-transition-service.test.ts[2m > [22mApplicationCatalogTransitionService[2m > [22mremoves the secrets of the gone applications after a package removal, after readiness and recovery[32m 1[2mms[22m[39m
+ [32m✓[39m tests/unit/application-orchestration/application-catalog-transition-service.test.ts[2m > [22mApplicationCatalogTransitionService[2m > [22mremoves the secrets of applications a package import leaves gone (autobyteus-39 DEC-005)[32m 0[2mms[22m[39m
+ [32m✓[39m tests/unit/application-orchestration/application-catalog-transition-service.test.ts[2m > [22mApplicationCatalogTransitionService[2m > [22mremoves the secrets of applications a package reload leaves gone (autobyteus-39 DEC-005)[32m 0[2mms[22m[39m
+ [32m✓[39m tests/unit/application-orchestration/application-catalog-transition-service.test.ts[2m > [22mApplicationCatalogTransitionService[2m > [22mremoves the secrets of applications a package remove leaves gone (autobyteus-39 DEC-005)[32m 0[2mms[22m[39m
+ [32m✓[39m tests/unit/application-orchestration/application-catalog-transition-service.test.ts[2m > [22mApplicationCatalogTransitionService[2m > [22mkeeps the secrets of an application whose manifest only became invalid in a package reload[32m 0[2mms[22m[39m
+ [32m✓[39m tests/unit/application-orchestration/application-catalog-transition-service.test.ts[2m > [22mApplicationCatalogTransitionService[2m > [22mremoves the secrets of an application that is invalid in the live catalog when its package is removed (AC-012)[32m 0[2mms[22m[39m
+ [32m✓[39m tests/unit/application-orchestration/application-catalog-transition-service.test.ts[2m > [22mApplicationCatalogTransitionService[2m > [22mkeeps the secrets when a removal is rolled back after a readiness failure (after the commit)[32m 0[2mms[22m[39m
+ [32m✓[39m tests/unit/application-orchestration/application-catalog-transition-service.test.ts[2m > [22mApplicationCatalogTransitionService[2m > [22mkeeps the secrets when a removal fails before its commit (staging throws) and the source is rolled back[32m 0[2mms[22m[39m
+ [32m✓[39m tests/unit/application-orchestration/application-catalog-transition-service.test.ts[2m > [22mApplicationCatalogTransitionService[2m > [22mremoves the secrets of an application a single-application reload finds deleted, and keeps those of an invalid one[32m 1[2mms[22m[39m
+ [32m✓[39m tests/unit/application-orchestration/application-catalog-transition-service.test.ts[2m > [22mApplicationCatalogTransitionService[2m > [22mremoves nothing when a single-application reload fails after its commit[32m 0[2mms[22m[39m
+ [32m✓[39m tests/unit/application-orchestration/application-catalog-transition-service.test.ts[2m > [22mApplicationCatalogTransitionService[2m > [22mlink trust of gone applications (autobyteus-749, REQ-007, SR-010)[2m > [22mforgets the link trust of applications a package import leaves gone[32m 0[2mms[22m[39m
+ [32m✓[39m tests/unit/application-orchestration/application-catalog-transition-service.test.ts[2m > [22mApplicationCatalogTransitionService[2m > [22mlink trust of gone applications (autobyteus-749, REQ-007, SR-010)[2m > [22mforgets the link trust of applications a package update leaves gone[32m 0[2mms[22m[39m
+ [32m✓[39m tests/unit/application-orchestration/application-catalog-transition-service.test.ts[2m > [22mApplicationCatalogTransitionService[2m > [22mlink trust of gone applications (autobyteus-749, REQ-007, SR-010)[2m > [22mforgets the link trust of applications a package reload leaves gone[32m 0[2mms[22m[39m
+ [32m✓[39m tests/unit/application-orchestration/application-catalog-transition-service.test.ts[2m > [22mApplicationCatalogTransitionService[2m > [22mlink trust of gone applications (autobyteus-749, REQ-007, SR-010)[2m > [22mforgets the link trust of applications a package remove leaves gone[32m 0[2mms[22m[39m
+ [32m✓[39m tests/unit/application-orchestration/application-catalog-transition-service.test.ts[2m > [22mApplicationCatalogTransitionService[2m > [22mlink trust of gone applications (autobyteus-749, REQ-007, SR-010)[2m > [22man update that drops one application forgets only its trust, after the commit and before the finalizer[32m 0[2mms[22m[39m
+ [32m✓[39m tests/unit/application-orchestration/application-catalog-transition-service.test.ts[2m > [22mApplicationCatalogTransitionService[2m > [22mlink trust of gone applications (autobyteus-749, REQ-007, SR-010)[2m > [22mkeeps the trust of an application whose manifest only became invalid[32m 0[2mms[22m[39m
+ [32m✓[39m tests/unit/application-orchestration/application-catalog-transition-service.test.ts[2m > [22mApplicationCatalogTransitionService[2m > [22mlink trust of gone applications (autobyteus-749, REQ-007, SR-010)[2m > [22mforgets the trust of an application a single-application reload finds deleted; removes nothing when it fails[32m 0[2mms[22m[39m
+ [32m✓[39m tests/unit/application-orchestration/application-catalog-transition-service.test.ts[2m > [22mApplicationCatalogTransitionService[2m > [22mlink trust of gone applications (autobyteus-749, REQ-007, SR-010)[2m > [22mlogs a failure to forget and never throws after the commit: the transition and its finalizer complete[32m 1[2mms[22m[39m
+ [32m✓[39m tests/unit/application-packages/application-package-command-service.test.ts[2m > [22mApplicationPackageCommandService catalog-transition boundary[2m > [22mgives local-import source mutation and rollback to the catalog transition owner[32m 4[2mms[22m[39m
+ [32m✓[39m tests/unit/application-packages/application-package-command-service.test.ts[2m > [22mApplicationPackageCommandService catalog-transition boundary[2m > [22mdeletes the folder of a listing package only from the transition finalizer after commit[32m 1[2mms[22m[39m
+ [32m✓[39m tests/unit/application-packages/application-package-command-service.test.ts[2m > [22mApplicationPackageCommandService catalog-transition boundary[2m > [22mrestores removed registry state through the transition rollback callback[32m 0[2mms[22m[39m
+ [32m✓[39m tests/unit/application-packages/application-package-command-service.test.ts[2m > [22mApplicationPackageCommandService catalog-transition boundary[2m > [22msignals an agent definition change after a committed import, reload or removal, and never after a failed one[32m 1[2mms[22m[39m
+ [32m✓[39m tests/unit/application-packages/application-listing-entry.test.ts[2m > [22mreadApplicationListingEntry (design-spec C-1)[2m > [22mreads every field of an entry and ignores fields it does not know, at either level[32m 2[2mms[22m[39m
+ [32m✓[39m tests/unit/application-packages/application-listing-entry.test.ts[2m > [22mreadApplicationListingEntry (design-spec C-1)[2m > [22mrefuses an entry whose own fields do not read, naming the field[32m 2[2mms[22m[39m
+ [32m✓[39m tests/unit/application-packages/application-listing-entry.test.ts[2m > [22mreadApplicationListingEntry (design-spec C-1)[2m > [22mnames the application the package must hold: the listing ID's second part[32m 0[2mms[22m[39m
+ [32m✓[39m tests/unit/application-packages/application-listing-entry.test.ts[2m > [22misRunnableHere (REQ-003, REQ-009)[2m > [22mruns an entry whose every requirement is a supported one, including one that requires nothing[32m 0[2mms[22m[39m
+ [32m✓[39m tests/unit/application-packages/application-listing-entry.test.ts[2m > [22misRunnableHere (REQ-003, REQ-009)[2m > [22mneeds a newer AutoByteus for an unsupported value or for a key it does not know[32m 0[2mms[22m[39m
+ [32m✓[39m tests/unit/application-packages/application-listing-entry.test.ts[2m > [22mthe listing's source (REQ-002, REQ-013, AC-012)[2m > [22mis the fixed release of AutoByteus/autobyteus-applications with the built-in key, unless a developer's listing is set[32m 0[2mms[22m[39m
+ [32m✓[39m tests/unit/application-packages/application-listing-entry.test.ts[2m > [22mthe listing's source (REQ-002, REQ-013, AC-012)[2m > [22mhas the listing's public key built in: Ed25519, the key of AutoByteus/autobyteus-applications, not the Extensions' one[32m 1[2mms[22m[39m
+ [32m✓[39m tests/unit/application-packages/application-package-registry-store.test.ts[2m > [22mApplicationPackageRegistryStore (design-spec C-3)[2m > [22mpersists a folder, a listing and a file record with their contract fields only[32m 36[2mms[22m[39m
+ [32m✓[39m tests/unit/application-packages/application-package-registry-store.test.ts[2m > [22mApplicationPackageRegistryStore (design-spec C-3)[2m > [22mupdates a listing record in place: same package ID, new version, first creation date kept[32m 14[2mms[22m[39m
+ [32m✓[39m tests/unit/application-packages/application-package-registry-store.test.ts[2m > [22mApplicationPackageRegistryStore (design-spec C-3)[2m > [22mrestores a record exactly as it was, and removes one by package ID[32m 20[2mms[22m[39m
+ [32m✓[39m tests/unit/application-packages/application-package-registry-store.test.ts[2m > [22mApplicationPackageRegistryStore (design-spec C-3)[2m > [22mreads a row the released version wrote for a folder (it carries source fields), and drops those fields on the next write[32m 9[2mms[22m[39m
+ [32m✓[39m tests/unit/application-packages/application-package-registry-store.test.ts[2m > [22mApplicationPackageRegistryStore (design-spec C-3)[2m > [22mdoes not read a GitHub row, names it in a warning, and keeps reading the others[32m 3[2mms[22m[39m
+[90mstdout[2m | tests/unit/application-packages/application-package-root-settings-store.test.ts
+[22m[39mAgentFactory (Singleton) initialized.
+
+(node:97222) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+ [32m✓[39m tests/unit/application-packages/application-package-root-settings-store.test.ts[2m > [22mApplicationPackageRootSettingsStore[2m > [22mfilters the built-in applications root out of configured additional roots[32m 4[2mms[22m[39m
+ [32m✓[39m tests/unit/application-packages/application-package-root-settings-store.test.ts[2m > [22mApplicationPackageRootSettingsStore[2m > [22mrejects registering the built-in applications root as an additional application package root[32m 2[2mms[22m[39m
+ [32m✓[39m tests/unit/application-packages/application-package-root-settings-store.test.ts[2m > [22mApplicationPackageRootSettingsStore[2m > [22mrejects registering the bundled platform source root as an additional application package root[32m 2[2mms[22m[39m
+ [32m✓[39m tests/unit/application-packages/application-package-root-settings-store.test.ts[2m > [22mApplicationPackageRootSettingsStore[2m > [22mretains raw configured missing roots for reconciliation even when runtime config filters them out[32m 2[2mms[22m[39m
+ [32m✓[39m tests/unit/api/rest/application-link-settings-route.test.ts[2m > [22mapplication link-settings REST routes[2m > [22mGET answers whether AutoByteus asks before the application's links open[32m 50[2mms[22m[39m
+ [32m✓[39m tests/unit/api/rest/application-link-settings-route.test.ts[2m > [22mapplication link-settings REST routes[2m > [22mPUT keeps the choice for the route's application[32m 4[2mms[22m[39m
+ [32m✓[39m tests/unit/api/rest/application-link-settings-route.test.ts[2m > [22mapplication link-settings REST routes[2m > [22mPUT refuses any other body before calling the service[32m 3[2mms[22m[39m
+ [32m✓[39m tests/unit/api/rest/application-link-settings-route.test.ts[2m > [22mapplication link-settings REST routes[2m > [22manswers 404 for an application that is not installed[32m 2[2mms[22m[39m
+(node:97551) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+ [32m✓[39m tests/unit/application-orchestration/application-link-trust-service.test.ts[2m > [22mApplicationLinkTrustService[2m > [22masks by default, trusts after Don't ask again, and asks again after the Links switch[32m 10[2mms[22m[39m
+ [32m✓[39m tests/unit/application-orchestration/application-link-trust-service.test.ts[2m > [22mApplicationLinkTrustService[2m > [22mforgets the removed package's applications and keeps the others[32m 6[2mms[22m[39m
+ [32m✓[39m tests/unit/application-orchestration/application-link-trust-service.test.ts[2m > [22mApplicationLinkTrustService[2m > [22mrefuses an application that is not installed, so no row outlives its application[32m 4[2mms[22m[39m
+ [32m✓[39m tests/unit/compositions/application-packages-composition.test.ts[2m > [22mcomposeApplicationPackages[2m > [22mbuilds the command service and a listing service that reads the given source with the given fetch[32m 12[2mms[22m[39m
+ [32m✓[39m tests/unit/compositions/application-packages-composition.test.ts[2m > [22mcomposeApplicationPackages[2m > [22mthe running node's composition reads the listing's address and key from the environment once, which fails closed without a key[32m 2[2mms[22m[39m
+
+[31m⎯⎯⎯⎯⎯⎯⎯[39m[1m[41m Failed Tests 1 [49m[22m[31m⎯⎯⎯⎯⎯⎯⎯[39m
+
+[41m[1m FAIL [22m[49m tests/architecture/application-framework-boundaries.test.ts[2m > [22mapplication framework architecture boundaries[2m > [22mkeeps the complete current TS/JS/Vue tree inside AFB-001 through AFB-005
+[31m[1mAssertionError[22m: expected [ …(26) ] to have a length of 24 but got 26[39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- 24[39m
+[31m+ 26[39m
+
+[36m [2m❯[22m tests/architecture/application-framework-boundaries.test.ts:[2m2027:29[22m[39m
+    [90m2025|[39m     // ApplicationRunningChip, RunningApplicationRows; − ApplicationIm…
+    [90m2026|[39m     // and ApplicationRuntimeSignInFix.
+    [90m2027|[39m     expect(result.vueFiles).toHaveLength(24);
+    [90m   |[39m                             [31m^[39m
+    [90m2028|[39m     expect(result.templateProfiles).toEqual(["devkit-template:basic"]);
+    [90m2029|[39m     expect([...result.constructionCounts.entries()].sort()).toEqual(
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯[22m[39m
+
+
+[2m Test Files [22m [1m[31m1 failed[39m[22m[2m | [22m[1m[32m15 passed[39m[22m[90m (16)[39m
+[2m      Tests [22m [1m[31m1 failed[39m[22m[2m | [22m[1m[32m133 passed[39m[22m[90m (134)[39m
+[2m   Start at [22m 12:35:39
+[2m   Duration [22m 13.50s[2m (transform 2.00s, setup 650ms, import 3.61s, tests 7.35s, environment 1ms)[22m
+
+# exit=1

@@ -105,6 +105,4 @@ export type ApplicationPlatformHostManagementContracts = Readonly<{
   applicationRunOf: ApplicationRunOf;
   /** Which installed application owns a run or a folder: the studio's run lists and Workspaces (DS-007). */
   runOwners: ApplicationRunOwnersReader;
-  /** Removing a package forgets its applications' link trust (autobyteus-749, REQ-007). */
-  linkTrust: Pick<ApplicationLinkTrustService, "forgetApplications">;
 }>;

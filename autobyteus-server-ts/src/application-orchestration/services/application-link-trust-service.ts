@@ -6,8 +6,8 @@ export type ApplicationLinkSettings = Readonly<{ askBeforeOpening: boolean }>;
 
 /**
  * Link trust T (autobyteus-749, REQ-007): whether AutoByteus asks before an application's link opens. The link box's
- * "Don't ask again" (with Open) trusts an application; the Links switch in its Configure asks again; removing its
- * package forgets it. Only installed applications are trusted, so no row outlives its application.
+ * "Don't ask again" (with Open) trusts an application; the Links switch in its Configure asks again; the catalog
+ * transition forgets it when the application leaves the catalog. Only installed applications are trusted, so no row outlives its application.
  */
 export class ApplicationLinkTrustService {
   constructor(private readonly dependencies: {
@@ -27,7 +27,7 @@ export class ApplicationLinkTrustService {
     this.dependencies.store.remove([applicationId]);
   }
 
-  /** The removed package's applications (`removeApplicationPackage`'s finalizer, after the commit). */
+  /** Applications a committed catalog transition no longer lists (removal, an update or reload that drops them). */
   forgetApplications(applicationIds: readonly string[]): void {
     this.dependencies.store.remove(applicationIds);
   }

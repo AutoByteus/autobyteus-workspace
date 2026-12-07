@@ -9,6 +9,7 @@ The current code and `implementation-handoff.md` remain authoritative. This reco
 | IR-001 | Solution Designer package after ARCH-REV-004 and ARCH-REV-005 (Pass) | N/A | `Initial Baseline` | SR-001…SR-009, ARCH-REV-004, ARCH-REV-005 | Implemented; code review CRR-001 Fail (Local Fix) |
 | IR-002 | Code Reviewer, `code-review-report.md`, CRR-001 (round 1) | CR-001, CR-002 | `Local Fix` | SR-007, SR-008, CRR-001 | Both fixed in `e6c941f45a`; code review CRR-002 Pass (targeted delta review), handed to API/E2E by the reviewer |
 | IR-003 | API/E2E round 1 (HL-09 Fail) → Code Reviewer failure-origin review CRR-003 | CR-003 | `Local Fix` | CRR-003 | Fixed in `857cece85c`; code review CRR-004 Pass (targeted review), handed to API/E2E by the reviewer |
+| IR-004 | Solution Designer SR-010 (Design Impact CRR-005 CR-004, from API/E2E W-03); ARCH-REV-006 Pass | CR-004, AR-008 | `Design Impact` rework | SR-010, ARCH-REV-006, CRR-005 | Implemented in `56effce537`; code review CRR-006 Pass, handed to API/E2E by the reviewer |
 
 ## Revision Entries
 
@@ -102,4 +103,48 @@ The current code and `implementation-handoff.md` remain authoritative. This reco
 - Next recipient: Code Reviewer (targeted review of `ApplicationLinksSection.vue` and its spec), then API/E2E reruns HL-09.
 - Branches: the fix is on `codex/autobyteus-749-application-header-and-links`; the API/E2E branch
   `codex/autobyteus-749-api-e2e-r1` contains this branch up to `cc8e571e53` and needs `857cece85c` merged in.
+- Remaining limitations: unchanged.
+
+### IR-004 — SR-010: the catalog transition forgets link trust (CR-004, AFB-003)
+
+- Triggering role, report path, and round: API/E2E W-03 (whole server unit suite: AFB-003 failed) → Code Reviewer
+  CRR-005 (`Design Impact`, CR-004) → Solution Designer SR-010 (`design-spec.md` "Link trust, server") → architecture
+  review ARCH-REV-006 (Pass; AR-008 Low: the file map omits the removals, follow the text).
+- Triggering finding IDs: CR-004 (High), AR-008 (Low).
+- Classification: `Design Impact` rework (implementation of SR-010). Size and risk unchanged: Medium / High.
+- Prior authoritative result: IR-003 (`857cece85c`).
+- Current authoritative result: `56effce537` plus this record's ticket commit.
+- Related solution revision IDs: SR-010. Related architecture-review revision IDs: ARCH-REV-006.
+- Related code-review revision IDs: CRR-005. Related API/E2E revision IDs: API/E2E round 2 (W-03). Delivery: N/A.
+- Why recorded: IR-001 put the forgetting in `ApplicationPackageCommandService`'s finalizer, so `application-packages`
+  imported `application-orchestration` outside AFB-003's one allowed seam; and only removal forgot.
+- Approved behavior or requirement IDs affected: REQ-007 (updated: an update that drops an application forgets too).
+- Implementation delta:
+  - `application-catalog-transition-service.ts`: new dependency `linkTrust: Pick<ApplicationLinkTrustService,
+    "forgetApplications">`; a private `forgetGoneApplications(ids)` removes the secrets, then forgets the trust (a throw is
+    caught and logged as `warn` without application IDs); called in `runPackageTransitionExclusive` (every kind, after
+    the commit, before the finalizer) and in `reloadAndReenter` after its commit. The finalizer signature is back to the
+    base (`finalizeAfterCommit(value)`).
+  - `build-application-platform-runtime.ts`: the transition gets `linkTrust`; `hostManagement.linkTrust` removed, and its
+    type in `application-platform-runtime-contracts.ts`.
+  - Back to the base (0 lines of diff from `032c69e8e1`): `application-package-command-service.ts`,
+    `application-packages-composition.ts`, `build-studio-server.ts` (500 lines), and their three tests (the old-path
+    command-service test is gone).
+  - `application-link-trust-service.ts`: comments only.
+  - Tests: transition-service unit test, new block "link trust of gone applications" (import/update/reload/remove forget;
+    an update dropping one forgets only it, after the commit and before the finalizer; a newly invalid one keeps its
+    trust; `reloadAndReenter` forgets a deleted one and nothing when it fails; a throwing forget is logged once and the
+    transition and finalizer complete), plus trust in the exact-order cases and "not forgotten on rollback". The
+    journal-recovery unit test and the secrets integration test pass a no-op `linkTrust`.
+  - `tests/architecture/application-framework-boundaries.test.ts`: the tree check's Vue count 24 → 26 (749's +4 −2 under
+    `components/applications`). The AFB-003 violation had hidden this second assertion of the same test.
+  - `autobyteus-web/docs/applications.md`: the node forgets the trust when the application leaves the catalog.
+- Local validation:
+  - IMP-18: 36 server test files, 203 tests, pass: transition, journal recovery, link trust service, all of
+    `tests/architecture` (AFB-003 green), `tests/unit/application-packages`, `tests/unit/compositions`, link-settings and
+    owner-actions routes, the secrets integration test. Run 1 (`IMP-18-sr010-server-narrow-run1-fail.log`) failed only on
+    the Vue count.
+  - IMP-19: server typecheck gate PASS (924 in 291, baseline).
+  - Whole server unit suite (W-03): not run, load 97–161; it is API/E2E's rerun.
+- Next recipient: Code Reviewer; then API/E2E reruns W-03, API-30 LT-01 and the integration/E2E suites where they meet.
 - Remaining limitations: unchanged.

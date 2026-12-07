@@ -19,18 +19,22 @@ Worktree `/Users/normy/autobyteus_org/autobyteus-worktrees/application-header-an
   (VIS-021…030); `evidence/repro/header-and-links-repro.mjs` (R1).
 - Design review report: `design-review-report.md`.
 - Architecture review revision record: `architecture-review-revision-record.md`.
-- Triggering rework report: `code-review-report.md` (CRR-003: API/E2E round 1 HL-09 failure-origin review, Local Fix;
-  earlier CRR-001, Local Fix, passed in CRR-002).
+- Triggering rework report: `code-review-report.md` CRR-005 (API/E2E W-03 failure-origin review: Design Impact CR-004)
+  → `solution-revision-record.md` SR-010 → `design-review-report.md` ARCH-REV-006 (Pass, AR-008). Earlier: CRR-003
+  (CR-003, Local Fix, passed in CRR-004), CRR-001 (CR-001, CR-002, passed in CRR-002).
 
 ## Current Implementation Summary
 
-- Implementation cycle: `Local Fix` (round 3)
+- Implementation cycle: `Design Impact` rework (round 4, SR-010)
 - Implementation revision record: `implementation-revision-record.md`
-- Current implementation revision ID: `IR-003` (on IR-002, IR-001)
-- Related solution revision IDs: SR-001…SR-009
-- Related architecture-review revision IDs: ARCH-REV-004, ARCH-REV-005
-- Related code-review / API/E2E / delivery revision IDs: CRR-001…CRR-003 / API/E2E round 1 (`6d53e6e6a0`) / N/A
-- Triggering finding ID (IR-003): CR-003 — fixed in `857cece85c`: the Links switch is `aria-disabled` while it saves
+- Current implementation revision ID: `IR-004` (on IR-003, IR-002, IR-001)
+- Related solution revision IDs: SR-001…SR-010
+- Related architecture-review revision IDs: ARCH-REV-004, ARCH-REV-005, ARCH-REV-006
+- Related code-review / API/E2E / delivery revision IDs: CRR-001…CRR-005 / API/E2E rounds 1–2 (`6d53e6e6a0`, `52d713ada3`) / N/A
+- Triggering finding IDs (IR-004): CR-004, AR-008 — SR-010 implemented in `56effce537`: `ApplicationCatalogTransitionService`
+  forgets the link trust of every committed transition's gone applications, next to their secrets (logged, never thrown);
+  `application-packages` no longer imports the trust service (AFB-003); an update that drops an application forgets too.
+- Earlier finding ID (IR-003): CR-003 — fixed in `857cece85c`: the Links switch is `aria-disabled` while it saves
   (presses ignored) instead of `disabled`, so it keeps keyboard focus and Esc still closes the Configure panel.
 - Earlier finding IDs (IR-002): CR-001, CR-002 — both fixed in `e6c941f45a`, passed in CRR-002:
   - CR-001: entering the shown app again now ends the link visit (host store `visit` counter; the links store ends the
@@ -65,7 +69,7 @@ switch to take that back. A paired phone can no longer start, stop, reload or co
 | BEH-001 (DS-002) | Full screen = the screen's own; Esc out; focus back to ⋯/tile; desktop Esc note | `applicationFullScreen.ts` (`documentElement` only) → `applicationHostStore.enterFullScreen`/`endFullScreen` and its `fullscreenchange` watcher → host watch sets `application_full_screen` and returns focus to the first visible `[data-full-screen-return]`; `ApplicationFullScreenEscNote.vue` (desktop, 3 s) | Done. Ends on Esc, shown-app change, Stop, Enter again |
 | BEH-002, BEH-003 (REQ-003, REQ-005; DS-003) | Outside link click and `openExternalLink` → the user's browser | SDK `application-external-links.ts` (composedPath, `<a>`/SVG `xlink:href`, click + middle click, skips `download`, non-web, in-page, `defaultPrevented`) → event L (contracts) → `ApplicationIframeHost.vue` (own window, origin `null`, own app and launch; logs without the URL) → `ApplicationSurface.vue` (only once bootstrapped) → `applicationLinksStore.request` → opener → box (`ApplicationLinkConfirm.vue`) or open → desktop: `window.open('about:blank')` (consumed, denied by main) then `electronAPI.openApplicationLink` → `application-page:open-url` (`electron/links/externalLinkIpc.ts`, scheme re-check, log line without URL) → `shell.openExternal`; browser: `window.open(url,'_blank','noopener,noreferrer')` | Done |
 | BEH-004 (REQ-004, REQ-006) | Refusals; box with 500 ms guard; quiet 3 s; two Cancels → visit | `applicationExternalLinkOpener.ts`: busy (box or a request being decided), not shown/running, something open (menu, side panel, Stop question, drawer), not http(s), AutoByteus/node origin, no activation, quiet; checks again after the trust lookup; `confirm` guard 500 ms; `cancel` counts; `endVisit` on each new visit (`applicationHostStore.visit`: every `enter`, also of the shown app, and every shown-app change; IR-002). Box: a key whose first keydown the box did not see (held from before) does nothing and its repeats and keyup are prevented (IR-002); Enter ignores `repeat`, Enter on Cancel is Cancel's; Esc cancels; Tab trapped; Esc that ends Full screen cancels the box (host) | Done |
-| REQ-007 | "Don't ask again" on the node; Links section; forgotten on removal | Server: table `__autobyteus_application_link_trust` (global platform state store), `ApplicationLinkTrustStore`, `ApplicationLinkTrustService`, `GET`/`PUT /rest/applications/:id/link-settings` (`application-availability.ts`; 404 unknown app, 400 unless exactly `{askBeforeOpening: boolean}`), `forgetApplications(goneApplicationIds)` in the package removal's `finalizeAfterCommit` (the catalog transition now passes the committed plan's gone IDs). Web: `ApplicationLinksSection.vue` last in `ApplicationLaunchSetupPanel.vue` (page card and panel) | Done |
+| REQ-007 | "Don't ask again" on the node; Links section; forgotten when the app leaves the catalog (SR-010) | Server: table `__autobyteus_application_link_trust` (global platform state store), `ApplicationLinkTrustStore`, `ApplicationLinkTrustService`, `GET`/`PUT /rest/applications/:id/link-settings` (`application-availability.ts`; 404 unknown app, 400 unless exactly `{askBeforeOpening: boolean}`), `ApplicationCatalogTransitionService` calls `forgetApplications(goneApplicationIds)` after each committed package transition (every kind) and reload-and-reenter, next to the secrets; a failure is logged, never thrown (IR-004). Web: `ApplicationLinksSection.vue` last in `ApplicationLaunchSetupPanel.vue` (page card and panel) | Done |
 | REQ-008 (SR-009) | Phone refused on application actions; reads open | `node-route-permissions.ts` `OWNER_APPLICATION_ACTIONS` (method-aware): POST ensure-ready, stop, reload; PUT configuration; PUT/DELETE execution-resource-configurations/:slotKey; GET/PUT link-settings → OWNER. `node_access_model.md` NA-7 wording and row NAS-63 | Done; tests per route and method |
 
 - Changes stayed within the requirements doc's Scope Guardrail: `Yes`. Not touched: the iframe sandbox, the desktop
@@ -78,7 +82,7 @@ switch to take that back. A paired phone can no longer start, stop, reload or co
 - Frontend SDK: `src/application-external-links.ts` (new); `application-startup/{application-bootstrap-provider, studio-iframe-bootstrap-provider, standalone-same-origin-bootstrap-provider, application-startup-coordinator, application-startup-types}.ts`; `package.json` test script; tests.
 - Web: `components/applications/fullMode/{ApplicationControlsMenu, ApplicationFullScreenEscNote, ApplicationLinkConfirm}.vue` (new), `ApplicationFullModeHost.vue`; `components/applications/{RunningApplicationRows, ApplicationIframeHost, ApplicationSurface, ApplicationLaunchSetupPanel}.vue`; `components/applications/setup/ApplicationLinksSection.vue` (new); `components/layout/LeftSidebarStrip.vue`; `composables/useApplicationControls.ts` (new); `stores/{applicationHostStore, applicationLinksStore (new)}.ts`; `utils/application/{applicationExternalLinkOpener, applicationFullScreen}.ts` (new); `localization/messages/{en,zh-CN}/applications.ts`; removed `ApplicationFullModeBar.vue`, `ApplicationFullScreenControl.vue`.
 - Electron: `electron/links/externalLinkIpc.ts` (moved from `electron/extensions/`, + channel), its spec, `preload.ts`, `types.d.ts`, `types/electron.d.ts`, `application/electronApplication.ts` (import path).
-- Server: `application-storage/stores/application-global-platform-state-store.ts`; `application-orchestration/stores/application-link-trust-store.ts`, `services/application-link-trust-service.ts` (new); `services/application-catalog-transition-service.ts`; `application-packages/services/application-package-command-service.ts`; `application-platform/runtime/{application-platform-runtime-contracts, build-application-platform-runtime}.ts`; `api/rest/{application-availability, index}.ts`; `api/security/node-route-permissions.ts`; `compositions/{application-packages-composition, build-studio-server}.ts`; `docs/design/node_access_model.md`.
+- Server: `application-storage/stores/application-global-platform-state-store.ts`; `application-orchestration/stores/application-link-trust-store.ts`, `services/application-link-trust-service.ts` (new); `services/application-catalog-transition-service.ts` (forgets trust, IR-004); `application-platform/runtime/{application-platform-runtime-contracts, build-application-platform-runtime}.ts`; `api/rest/{application-availability, index}.ts`; `api/security/node-route-permissions.ts`; `docs/design/node_access_model.md`.
 - Docs: `docs/custom-application-development.md` (Links to outside sites), `autobyteus-web/docs/{applications, application-bundle-iframe-contract, electron_packaging}.md`, `GLOSSARY.md`.
 
 ## Important Assumptions
@@ -92,8 +96,8 @@ switch to take that back. A paired phone can no longer start, stop, reload or co
   `EXTENSION_PAGE_OPEN_URL_INTERVAL_MS`; the bridge is unchanged).
 - A visit ends when the user leaves the shown application, another app is shown, or the user enters it again (the
   design's text; IR-001's reading that Enter again keeps the Cancel count was wrong and is withdrawn: CR-001).
-- The packages composition now takes the runtime's `hostManagement` (catalog transition and link trust) as one input, so
-  `build-studio-server.ts` stays at 500 non-empty lines.
+- (IR-004) The packages composition, the command service and `build-studio-server.ts` are back to the base: no 749 change
+  (the IR-001 `hostManagement` input went with SR-010).
 - **732 application routes (ARCH-REV-004 note):** before this change none of `/rest/applications/...` was listed in
   `node-route-permissions.ts`, so all were open to owners and phones. Now the actions above are owner-only; the reads,
   `POST …/selection-preview`, and the page's own backend and asset routes (page tokens) are unchanged.
@@ -132,7 +136,7 @@ switch to take that back. A paired phone can no longer start, stop, reload or co
 - Shared structures remain tight: `Yes` (L payload exact keys; `ApplicationLinkSettings` one field).
 - Canonical shared design guidance reapplied: `Yes`.
 - Deviations from a design principle: `None`.
-- Size guardrails: `Yes` (largest touched source file `build-studio-server.ts` 500 → 500; `>220` changed lines: none in one source file).
+- Size guardrails: `Yes` (largest touched source file `ApplicationLaunchSetupPanel.vue` 463 → 465; `build-studio-server.ts` untouched since IR-004; `>220` changed lines: none in one source file).
 - Notes: older SDK apps need no host branch; they never send L.
 
 ## Persisted Data Transition Check (When Applicable)
@@ -176,8 +180,14 @@ Evidence files are in `tickets/in-progress/application-header-and-links-749/evid
 | IMP-15 | `vitest run --maxWorkers=2` `ApplicationLinkConfirm.spec.ts` (incl. the new CR-003 case for `ApplicationLinksSection`) and `ApplicationLaunchSetupPanel.spec.ts`; and the box spec against the old section component | `857cece85c` | happy-dom, load 73 | Links switch while saving | REQ-007, AC-006, CR-003 | Pass; the CR-003 case fails on the old component | `checks/IMP-15-cr003-web-specs.log`, `checks/IMP-15-before-fix.log` | `Tests  16 passed (16)`; before fix `1 failed` |
 | IMP-16 | `pnpm -C autobyteus-web typecheck` | `857cece85c` | same | web types | — | Pass | `checks/IMP-16-cr003-web-typecheck.log` | `85 in 35 files (baseline 85 in 35 files)`, `PASS` |
 | IMP-17 | Chromium page check: a focused switch in an aside closing on Esc, 300 ms save, `disabled` vs `aria-disabled` | the fix's binding (copied) | headless Chromium (playwright-core 1.58.2) | Chromium's focus on a control made disabled | CR-003 | Pass | `crr-003/switch-focus-probe.mjs`, `.out` | `disabled`: `focusAfterSave BODY`, `escapesReachingPanel 0`; `fixed`: `BUTTON#sw`, `1`, `saves 1` |
+| IMP-18 | `vitest run --maxWorkers=2` 36 server files: transition service (new link-trust block), journal recovery, link trust service, all of `tests/architecture`, `tests/unit/application-packages`, `tests/unit/compositions`, link-settings and owner-actions routes, the secrets integration test | `56effce537` (working tree identical) | node, load 62 then 97 | SR-010: forgetting in the transition; AFB-003 | REQ-007, CR-004 | Pass (run 1 failed only on the AFB Vue count, fixed) | `checks/IMP-18-sr010-server-narrow.log`, `checks/IMP-18-sr010-server-narrow-run1-fail.log` | `Test Files  36 passed (36)`, `Tests  203 passed (203)` |
+| IMP-19 | `node ./scripts/typecheck.mjs` (server gate) | `56effce537` (working tree identical) | same | server + test types | — | Pass | `checks/IMP-19-sr010-server-typecheck.log` | `924 in 291 files (baseline 924 in 291 files)`, `PASS` |
 
 - Base merged this round: `No`.
+- IR-004 rerun scope: server only (the transition, runtime wiring and the three files back at base, plus
+  `tests/architecture/application-framework-boundaries.test.ts`); IMP-18 and IMP-19 cover them; the web is unchanged except
+  one docs line. The whole server unit suite (W-03) did not start: load 97–161; it is API/E2E's rerun, with API-30 LT-01.
+  The API/E2E branch needs `56effce537` and this ticket commit merged.
 - IR-003 rerun scope: only `ApplicationLinksSection.vue` and its spec changed; IMP-15…IMP-17 cover them. The fix is on
   `codex/autobyteus-749-application-header-and-links`; the API/E2E branch `codex/autobyteus-749-api-e2e-r1` contains this
   branch up to `cc8e571e53` and needs `857cece85c` (and this ticket commit) merged for the HL-09 rerun.

@@ -13,6 +13,7 @@
 | SR-007 | Design | ARCH-REV-002 (AR-001 by DEC-003; AR-003…AR-005); the link box design (`ff58c087`) | AR-001, AR-003, AR-004, AR-005 | Design `Ready` (SR-004) | Design `Ready` (revised) | REQ-003…REQ-007 (design) | Gate withdrawn; box, link trust T, one per click by consumption; review round 3 |
 | SR-008 | Design | ARCH-REV-003 (Fail, 9.8) | AR-006, AR-007 | Design `Ready` (SR-007) | Design `Ready` (revised) | REQ-004, REQ-006 (refinements within DEC-003) | Quiet period and two-Cancels rule; 500 ms Open guard; one component name; route permission row |
 | SR-009 | Mixed | The founder's yes (via the PM) to close FU-749-02 here | FU-749-02 | Requirements and design approved (SR-008) | Approved | UC-003, REQ-008, AC-007, SCN-005, DEC-004 | Owner-only application actions in the route permissions; NA-7 wording; narrow review |
+| SR-010 | Design | Code review CRR-005 CR-004 (failure origin of API/E2E W-03: architecture test AFB-003) | CR-004 | Design `Ready` (SR-009) | Design `Ready` (revised) | REQ-007 (wording) | Link trust forgotten by the catalog transition owner, like secrets |
 
 ## Revision Entries
 
@@ -119,3 +120,19 @@
 - FU-749-02 is now part of this ticket.
 - Route: the implementation engineer is told; `/architecture_reviewer` gets a narrow re-review.
 - Review result (2026-12-07): ARCH-REV-005 (narrow round 5, SR-009) **Pass**, 10/10. Its note is recorded as FU-749-03, for autobyteus-441: a phone can stop an app's runs through GraphQL terminate. The reviewer handed the package to `/implementation_engineer`.
+- DEC-005, evidence decision (2026-12-07; API/E2E round 1, AC-001 desktop Full screen): Accepted Unverified Risk on the component, browser and premise evidence. The founder checks it in the beta later, a non-blocking follow-up (FU-749-04). Requirements and design are unchanged. Routed to `/api_e2e_engineer`.
+
+### SR-010: link trust follows the secrets precedent
+
+- Input: CRR-005 CR-004.
+  - The whole unit suite fails one test: `application-framework-boundaries.test.ts` AFB-003. `application-packages` may reach `application-orchestration` only through the catalog transition seam, and SR-007 placed the forgetting in the package command service.
+  - It is a design mistake: I did not check the repository's boundary tests or the existing owner of the same work.
+- Decision: option (a).
+  - `ApplicationCatalogTransitionService` forgets the link trust of the committed plan's gone applications after each commit, next to `removeSecretsOfGoneApplications`, through a narrow dependency.
+  - A failure is logged and never thrown after the commit.
+  - AFB-003 is unchanged and stays in its architecture test: DESIGN.md is the founder's; no change proposed.
+  - REQ-007 now says an update that drops an application forgets it too, a small widening within DEC-003, by the Solution Designer.
+- Design case recorded in `docs/design-cases.md` (Case 42, provisional number).
+- Reruns (API/E2E): W-03 (whole unit suite), API-30 LT-01, and the integration and E2E suites where they meet the change.
+- Route: the implementation engineer; `/architecture_reviewer` (narrow).
+- Review result (2026-12-07): ARCH-REV-006 (SR-010) **Pass**, 9.8. AR-008 (Low) was fixed in the file map: the removal of `linkTrust` from the package command service, the packages composition, `build-studio-server.ts` and the runtime's `hostManagement` input. The reviewer handed the package to `/implementation_engineer`.

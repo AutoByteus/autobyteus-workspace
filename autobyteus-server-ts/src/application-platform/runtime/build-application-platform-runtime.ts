@@ -240,6 +240,7 @@ export const buildApplicationPlatformRuntime = (
       availabilityService: services.availabilityService,
       storageLifecycleService,
       configuration: applicationConfiguration,
+      linkTrust,
     });
     const lifecycle = new ApplicationPlatformLifecycle({
       preparation: {
@@ -356,7 +357,6 @@ export const buildApplicationPlatformRuntime = (
         /** The studio's run services stop an application's run through its host (SR-007). */
         applicationRunOf: services.applicationRunOf,
         runOwners: services.runOwners,
-        linkTrust: Object.freeze({ forgetApplications: linkTrust.forgetApplications.bind(linkTrust) }),
         activeAgentRuns: Object.freeze({
           countByRuntimeKind: (runtimeKind: RuntimeKind) => executionScope.countActiveAgentRuns(runtimeKind),
         }),

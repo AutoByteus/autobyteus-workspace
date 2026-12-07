@@ -159,7 +159,7 @@ const createStudioApplicationServices = (input: {
   });
   const { packageCommandService, applicationListingService } = composeNodeApplicationPackages({
     dataDir: input.appConfig.getAppDataDir(), registry: input.packages.packageRegistryService, provider: input.packages.bundleProvider,
-    hostManagement: applicationRuntime.hostManagement, definitionChanges: input.definitions.agentDefinitionChanges,
+    catalogTransition: applicationRuntime.hostManagement.catalogTransition, definitionChanges: input.definitions.agentDefinitionChanges,
   });
   return { applicationRuntime, packageCommandService, applicationListingService };
 };

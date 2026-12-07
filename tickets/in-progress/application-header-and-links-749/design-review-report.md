@@ -4,24 +4,45 @@
 
 - Upstream Requirements Doc: `requirements-doc.md`: Approved, with DEC-003 (b'), REQ-004 reworded, and REQ-006, REQ-007, AC-006 added.
 - Upstream Investigation Notes: `investigation-notes.md` (S-01…S-09, R1, P1, A-01…A-15)
-- Upstream Solution Revision Record: `solution-revision-record.md` (SR-001…SR-009)
-- Reviewed Design Spec: `design-spec.md` (SR-009; narrow re-review of the SR-009 delta, with the rest as passed in ARCH-REV-004)
+- Upstream Solution Revision Record: `solution-revision-record.md` (SR-001…SR-010)
+- Reviewed Design Spec: `design-spec.md` (SR-010; narrow re-review of the SR-010 delta, with the rest as passed in ARCH-REV-005)
 - Supplemental Task Artifacts Reviewed:
   - Product part 1: `/Users/normy/autobyteus_org/autobyteus-web-design/tickets/done/application-header-and-links-749/ui-ux-spec.md` (VIS-001…020, `40ba3040`);
   - **Product part 2**: `/Users/normy/autobyteus_org/autobyteus-web-design/tickets/done/application-link-confirmation-749/ui-ux-spec.md` (VIS-021…030; consistency `d09248d0`, integrated `ff58c087`);
   - `evidence/premise3`, `premise4`, `premise5` (A-10…A-14).
-- Relevant Solution Revision IDs: SR-002…SR-009
+- Relevant Solution Revision IDs: SR-002…SR-010
 - Architecture Review Revision Record: `architecture-review-revision-record.md`
-- Current Architecture Review Revision ID: `ARCH-REV-005`
-- Current Review Round: 5 (narrow: the SR-009 delta)
-- Trigger: Solution Designer, SR-009 (FU-749-02 moved in on the founder's yes, DEC-004; REQ-008, AC-007), 2026-12-07
-- Prior Review Round Reviewed: 4 (`ARCH-REV-004`, Pass, 10)
-- Latest Authoritative Round: 5
+- Current Architecture Review Revision ID: `ARCH-REV-006`
+- Current Review Round: 6 (narrow: the SR-010 delta)
+- Trigger: Solution Designer, SR-010 (code review CRR-005 CR-004: the SR-007 import broke AFB-003), 2026-12-07
+- Prior Review Round Reviewed: 5 (`ARCH-REV-005`, Pass, 10)
+- Latest Authoritative Round: 6
 - Current-State Evidence Basis (base `032c69e8e1`):
   - `ToastContainer.vue:2` and `NotificationCenter.vue:10` (overlays);
-  - `application-package-command-service.ts:89-110` (the one removal path, `finalizeAfterCommit`);
+  - `application-package-command-service.ts:89-110` (SR-007's removal path, withdrawn by SR-010);
+  - round 6: `application-catalog-transition-service.ts` (the committed-transition paths and `removeSecretsOfGoneApplications`), `application-catalog-transition-plan.ts:16, 38` (`goneApplicationIds`), `application-configuration-service.ts:136-155` (the never-throw precedent), `build-application-platform-runtime.ts:121, 234, 359`, `tests/architecture/application-framework-boundaries.test.ts:130` (AFB-003);
   - `docs/design/node_access_model.md` NA-7 and NA-8 (owner routes; app pages carry no credentials);
   - the design-spec search shows no click-gate text left.
+
+## Round 6 (SR-010): link trust is forgotten by the catalog transition owner
+
+- Basis: REQ-007, widened by SR-010 within DEC-003: removing an application, **or an update that drops it**, forgets its trust. The widening only makes forgetting follow the event the trust depends on: the application leaves the catalog. It adds no product behavior beyond "a gone application keeps no trust". **Confirmed.**
+- Owner, checked in code. `ApplicationCatalogTransitionService` already owns "after a committed transition, gone applications lose what they had". It runs `removeSecretsOfGoneApplications` in both committed paths:
+  - `runPackageTransitionExclusive`, for every kind (import, update, reload, remove), with `committedPlan.goneApplicationIds`, after the commit and before the finalizer;
+  - `reloadAndReenter`, the single-application reload, with `plan.goneApplicationIds`.
+
+  A rolled-back transition removes nothing; the restoring commit's plan is never used. `goneApplicationIds` (`application-catalog-transition-plan.ts:16, 38`) holds old applications, valid or invalid, that the candidate has neither as valid nor as invalid. So a removal (the candidate is empty for the package) and an update that drops an application both land there, and an application whose manifest only became invalid keeps its trust, as it keeps its secrets. **The right owner, and one place for one event.** SR-007 split it across two.
+- Never throw after the commit: the precedent (`application-configuration-service.ts:136-155`) catches and logs per application, without secrets in the log. The design asks the same for trust; `forgetApplications` is a synchronous store delete, so a `try`/`catch` with a `warn` that does not log the ids' data, placed before the finalizer, matches the precedent. **Pass.**
+- Dependency direction:
+  - AFB-003 (`application-framework-boundaries.test.ts:130`): "only the package command service may invoke the application catalog transition owner"; packages reach orchestration only through that seam.
+  - With SR-010, `application-packages` imports only `ApplicationCatalogTransitionService` (type, `runPackageTransition`).
+  - Trust stays inside `application-orchestration` (the store, the service, the transition owner).
+  - The runtime builder already builds `linkTrust` (`:121`) before the transition (`:234`), so the wiring is local.
+  - **Pass**, and AFB-003 is unchanged.
+- Interface: `Pick<ApplicationLinkTrustService, "forgetApplications">`, the narrow shape the secrets dependency uses. **Pass.**
+- Cleanup: the design text says that the command service's `linkTrust` and the packages composition's input for it go away (spec "Link trust, server"). The file map does not say so and partly contradicts it: see AR-008 (Low).
+- Design case 42 (`docs/design-cases.md:575`) records the cause; it is accurate. The design reviews of rounds 3 to 5 also passed the import, so the miss is mine as well (lesson recorded).
+- Verdict on the delta: sound, with one Low file-map finding (AR-008).
 
 ## Round 5 (SR-009): owner-only application actions
 
@@ -98,7 +119,7 @@
 | --- | --- | --- | --- | --- | --- |
 | L `ui.open-link` | Pass | Pass | Pass | Pass | Pass |
 | L-IPC `{ applicationId, url }` | Pass | Pass | Pass | Pass (main re-checks the scheme, logs without the URL) | Pass |
-| T link trust (global db) | Pass | Pass: written only by Open with the box ticked; removed by the switch; forgotten in `removeApplicationPackage`'s `finalizeAfterCommit`, the only removal path; not held with application storage (732 AR-013) | Pass | Pass | Pass |
+| T link trust (global db) | Pass | Pass: written only by Open with the box ticked; removed by the switch; forgotten by `ApplicationCatalogTransitionService` for each committed transition's `goneApplicationIds` (removal, an update or reload that drops the application; SR-010), never thrown after the commit; not held with application storage (732 AR-013) | Pass | Pass | Pass |
 | T-API `link-settings` | Pass | Pass: owner route (NA-7). An app page has no credential (NA-8, autobyteus-39), so it cannot trust itself | Pass | Pass | Pass |
 
 - Persisted data: `Not Affected` for existing data. T is new and created empty, and no row means "ask" (the founder's default). Justified.
@@ -121,6 +142,8 @@
 
 `Pass` for all. The click gate and its contract fields are fully withdrawn (search: no `ClickGate`, `frameRect`, `frameFocusedAt`, `input-event`).
 
+Round 6: dependency direction is restored (AFB-003). `application-packages` no longer reaches the trust service. The transition owner takes a narrow `forgetApplications` dependency beside its secrets dependency. Removal: AR-008 (Low, the file map).
+
 ## Material Premise Validation
 
 | ID | Premise | Trigger and path | Status | Consequence |
@@ -135,7 +158,20 @@
 
 ## Findings
 
-None open. AR-001…AR-007 are resolved.
+One open, Low (non-blocking): AR-008. AR-001…AR-007 are resolved.
+
+### AR-008 (Low, Design Impact, non-blocking): the file map does not list the SR-010 removals and partly contradicts the text
+
+- Evidence:
+  - `design-spec.md:262` says that the command service's `linkTrust` and the packages composition's input for it go away.
+  - The file map has no row for `application-packages/services/application-package-command-service.ts` or `compositions/application-packages-composition.ts`. Its runtime row (`:387`) says "no change to the packages composition, `build-studio-server.ts` stays as it is".
+  - Against the current branch, which holds the SR-007 wiring, all three change:
+    - the command service loses `linkTrust` and its `finalizeAfterCommit` forgetting (`:114`);
+    - the composition goes back to taking `catalogTransition`;
+    - `build-studio-server.ts:162` passes `catalogTransition` again.
+  - The runtime's `hostManagement.linkTrust` (`build-application-platform-runtime.ts:359`, and its contract type) exists only for that input. It should go too.
+- Protects: REQ-007 (one owner of forgetting) and AFB-003. A stale `hostManagement.linkTrust` left in place is the same cross-subsystem path waiting to be reused.
+- Proportionate fix: add the file-map rows (Modify, "remove `linkTrust`") for the command service, the packages composition and `build-studio-server.ts`. Add removing `hostManagement.linkTrust` from the runtime and its contract, and reword `:387`. The implementation can follow the text at `:262` meanwhile; the working tree already does most of it.
 
 ### AR-001, AR-003, AR-004, AR-005: resolved
 
@@ -178,10 +214,10 @@ None open. AR-001…AR-007 are resolved.
 | 6 | Shared-Structure / Data-Model Tightness and Reusable Owned Structures | 10 | — |
 | 7 | Separation of Concerns and File Placement | 10 | — |
 | 8 | No Backward-Compatibility / No Legacy Retention | 10 | — |
-| 9 | Cleanup Completeness | 10 | — |
-| 10 | Design Actionability | 10 | — |
+| 9 | Cleanup Completeness | 9 | AR-008 (Low) |
+| 10 | Design Actionability | 9 | AR-008 (Low) |
 
-- Overall: `10/10`.
+- Overall: `9.8/10` (lowest category 9; every category at or above the bar).
 
 ## Classification
 
@@ -193,6 +229,14 @@ N/A (Pass).
 
 ## Residual Risks And Notes For Implementation
 
+- SR-010 (round 6):
+  - Forget trust in the transition owner's committed paths beside `removeSecretsOfGoneApplications`, both in `runPackageTransitionExclusive` and in `reloadAndReenter`, in a `try`/`catch` that logs a `warn` and runs before the finalizer.
+  - Remove the command service's `linkTrust`, the composition's input for it, and `hostManagement.linkTrust` (AR-008).
+  - Tests:
+    - the transition-service unit test: gone applications forgotten on update and on removal; a newly invalid application keeps its trust; a throwing `forgetApplications` is logged and the transition still returns; nothing is forgotten on rollback;
+    - W-03 (whole unit suite, AFB-003 green);
+    - API-30 LT-01.
+  - Residual, not a finding: an application whose package folder disappears outside AutoByteus, with no committed transition, keeps its trust row, as it keeps its secrets (the same precedent). It falls outside REQ-007's "removing or an update".
 - Trusted apps: the founder-accepted residual (DEC-003). One open per click by consuming the activation (A-14), consumed before the L-IPC call.
 - T-API: add its row in `node-route-permissions.ts`, classed as the 732 application routes are (owner; the phone has no Applications).
 - Probe hygiene (A-12): probe windows stay hidden or run in the packaged isolated harness, never on the founder's screen or keyboard. Link clicks in the desktop probe are real interactions with the box (Open is AutoByteus's own element); the click gate and its `sendInputEvent` protocol are withdrawn.
@@ -204,5 +248,5 @@ N/A (Pass).
 
 - Review Decision: `Pass`
 - Material-Premise Gate: `Pass` (MP-001…MP-007 closed: by DEC-003, the withdrawn gate, or SR-008)
-- Score: overall `10/10`; no category below `9`
-- Notes: round 5 adds the owner-only application actions (REQ-008), complete against the registered routes. The header half is unchanged since round 1 and sound. The link half: the SDK routes the click, AutoByteus's own box with its guards is the proof, a trusted app gets the founder-accepted residual with one open per click, and the main process re-checks the scheme. Ready for implementation.
+- Score: overall `9.8/10`; categories 9 and 10 at `9` (AR-008, Low); no category below `9`
+- Notes: round 6 (SR-010) moves trust forgetting to the catalog transition owner, beside the secrets precedent; AFB-003 holds. AR-008 (Low) asks for the file map to list the SR-010 removals. Round 5 added the owner-only application actions (REQ-008), complete against the registered routes. The header half is unchanged since round 1 and sound. The link half: the SDK routes the click, AutoByteus's own box with its guards is the proof, a trusted app gets the founder-accepted residual with one open per click, and the main process re-checks the scheme. Ready for implementation.

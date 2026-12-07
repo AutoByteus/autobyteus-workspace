@@ -17,7 +17,7 @@ import { packTestApplication, packTestPackageFile, sha256Of } from "../../helper
 type Mutation = {
   kind: string; packageId: string;
   applyBeforeStage: () => Promise<unknown>;
-  finalizeAfterCommit?: (value: unknown, committed: { goneApplicationIds: readonly string[] }) => Promise<void>;
+  finalizeAfterCommit?: (value: unknown) => Promise<void>;
   rollbackSource: (value: unknown, cause: unknown) => Promise<void>;
 };
 
@@ -67,13 +67,13 @@ const buildService = (fetchUrl: typeof fetch = async () => new Response("no", { 
         await mutation.rollbackSource(value, cause);
         throw cause;
       }
-      await mutation.finalizeAfterCommit?.(value, { goneApplicationIds: [] });
+      await mutation.finalizeAfterCommit?.(value);
       return value;
     }),
   };
   const provider = { validatePackageRoot: vi.fn((root: string, packageId: string) => validate(root, packageId)) };
   const notifyChanged = vi.fn();
-  const service = new ApplicationPackageCommandService({ registry, provider, catalogTransition, installer, definitionChanges: { notifyChanged }, linkTrust: { forgetApplications: vi.fn() } } as never);
+  const service = new ApplicationPackageCommandService({ registry, provider, catalogTransition, installer, definitionChanges: { notifyChanged } } as never);
   return { service, installer, registry, catalogTransition, provider, notifyChanged };
 };
 
