@@ -142,3 +142,14 @@ Ticket autobyteus-685 (followups-685), Round A, head `5b0a723b0d`. Working root 
 | 16:15–16:16 | API-J03 | Completed: Pass | forced gap pick: holds at the fix, lost at `19d57ba0d5` |
 | 16:17–16:18 | API-J05 | Completed: Pass | web typecheck |
 | 16:22 | — | Result | **Fail** (Local Fix) → `/code_reviewer` |
+
+## Round H, round 3 (`34ecd8c636`; my clone at that commit)
+
+| Time (2026-12-07) | Case | Event | Note |
+| --- | --- | --- | --- |
+| 16:42 | API-K01 | Completed: Pass | contextual-default 14/14 (base: 4 failed); X1–X5 5/5; 11 files 135/135 |
+| 16:43 | API-K03 | Completed: Pass | web typecheck |
+| 16:44–16:49 | API-K02 | Checkpoint | B-003/B-008/B-009 ×2 Pass; forced gap holds; Back → the Org's default |
+| 16:49–16:51 | API-K02 | Checkpoint | durable B-010: Pass at the fix, Fail with `79b4426c67`'s composable |
+| 16:51–16:53 | API-K02 | Completed: Pass | the whole owner-scoped probe, 11/11 |
+| 16:55 | — | Result | Pass → `/code_reviewer` (test-code review of B-009, B-010) |

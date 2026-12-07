@@ -14,6 +14,7 @@
 | API-REV-E3 | Implementation Engineer, IR-E3-1, Round E3 | SR-018 | N/A (new round) | Pass / 95% |
 | API-REV-H | Implementation Engineer, IR-H1 (direct), Round H round 1 | SR-019, IR-H1 | N/A (new round) | **Fail** (AC-H1) |
 | API-REV-H2 | Implementation Engineer, IR-H2 (CR-H-001 Local Fix), Round H round 2 | SR-019, CRR-001, IR-H2 | Fail (AC-H1) | **Fail** (AC-H1: D-17 regression, X4) |
+| API-REV-H3 | Implementation Engineer, IR-H4 (SR-020), Round H round 3 | SR-020, CRR-002, IR-H4 | Fail (AC-H1) | Pass / 95% |
 
 ## Revision Entries
 
@@ -201,3 +202,19 @@ None.
   it and gets its default") and REQ-H1's unchanged D-17. Classification: Local Fix.
 
 - Current: **Fail**. Recommended owner: `/code_reviewer` (failure-origin review).
+
+### API-REV-H3 — Round H round 3: a pick with no run shown holds for the next scope (SR-020)
+
+- Trigger: IR-H4, `34ecd8c636` (code `0575203b85`). Related: SR-020 (the revised REQ-H1, AC-H1), CRR-002.
+- Durable test paths changed by me: `autobyteus-web/tests/e2e/owner-scoped-file-reads-probe.mjs`, **new case B-010** (Back to
+  the Org gives its default after an ordinary pick). B-009 (API-REV-H) is unchanged.
+- Reused: API-I05 (the whole web suite) and API-I06 (the whole phone probe). The change is one flag in one composable.
+
+#### Prior Failure Resolution
+
+- **CR-H-001 (the gap):** still resolved under the new rule. A pick forced into the gap holds, because the scope is null
+  there (API-K02 `h4-gap`).
+- **CR-H-002 / API-REV-H2's D-17 regression (X4/X5, B-010):** resolved. X4/X5 pass. B-010 gives the Org its default at
+  +0.3 s and +3 s, and fails with `79b4426c67`'s composable.
+
+- Current: `Pass`, 95%. Recommended owner: `/code_reviewer`, for the test-code review of B-009 and B-010 that CRR-002 asked for.

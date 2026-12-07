@@ -679,6 +679,44 @@ const journeys = [
     for (const sample of samples) assert(sample.selectedTab === 'artifacts' && sample.artifacts, `the panel stays on Artifacts at ${sample.at} ms`, { samples });
     return { samples, pickedAfterClickMs: pickedAt - clickedAt };
   }],
+  ['B-010', 'Desktop: a tab picked while a run is shown is an ordinary pick (autobyteus-685 REQ-H1, D-17): Org, then a Team member, Artifacts, then Back to the Org gives the Org its default', async () => {
+    await freshPage();
+    const selected = () => page.locator('[data-test="right-side-tab-list"] [role="tab"][aria-selected="true"]').getAttribute('data-tab-name').catch(() => null);
+    const waitTab = async (name, ms = 60000) => { const end = Date.now() + ms; while (Date.now() < end) { if (await selected() === name) return true; await sleep(100); } return false; };
+    const steps = [];
+    await page.locator('[data-test="agent-org-definition-osr-org"]').click();
+    const orgRun = page.locator(`[data-test="agent-org-run-open-${setup.orgRunId}"]`);
+    await orgRun.waitFor({ timeout: 120000 });
+    if (await orgRun.getAttribute('aria-expanded') !== 'true') await page.locator(`[data-test="agent-org-run-disclosure-${setup.orgRunId}"]`).click();
+    await page.locator(`[data-test="agent-org-agent-row-${fileOf('org direct agent').subject.agentRunId}"]`).click();
+    assert(await waitTab('teamMembers'), 'the Org opens on its default (the Org tab)', { steps });
+    await page.waitForURL((url) => url.searchParams.get('orgRunId') === setup.orgRunId, { timeout: 60000 });
+    steps.push({ step: 'org member opened', selectedTab: await selected() });
+    await sleep(2000);
+    await page.locator(`[data-test="workspace-team-definition-row-${setup.teamDefinitionId ?? 'osr-team'}"]`).click();
+    const teamRow = page.locator(`[data-test="workspace-team-row-${setup.teamRunId}"]`);
+    await teamRow.waitFor({ timeout: 120000 });
+    if (await teamRow.getAttribute('aria-expanded') !== 'true') await teamRow.locator('xpath=..').locator('[data-test="workspace-team-run-disclosure"]').click();
+    // Not the inert copy the tree keeps while a row animates.
+    await page.locator(`[data-test="workspace-team-member-${setup.teamRunId}-/manager"]:not([inert])`).click();
+    await page.waitForURL((url) => !url.searchParams.get('orgRunId'), { timeout: 60000 });
+    // Settled: the Team is shown before the pick, so the pick is an ordinary one.
+    await sleep(3000);
+    steps.push({ step: 'team member opened, settled 3 s', selectedTab: await selected() });
+    await page.locator('[data-test="right-side-tab-list"]').getByText('Artifacts', { exact: true }).click();
+    assert(await waitTab('artifacts', 10000), 'the Artifacts pick shows', { steps });
+    steps.push({ step: 'Artifacts picked', selectedTab: await selected() });
+    await page.goBack();
+    await page.waitForURL((url) => url.searchParams.get('orgRunId') === setup.orgRunId, { timeout: 60000 });
+    const pickedAt = Date.now();
+    for (const at of [300, 3000]) {
+      await sleep(Math.max(0, pickedAt + at - Date.now()));
+      steps.push({ step: `after Back +${at} ms`, selectedTab: await selected() });
+    }
+    await shot('B-010-back-to-org');
+    for (const s of steps.slice(-2)) assert(s.selectedTab === 'teamMembers', `Back to the Org shows its default (${s.step})`, { steps });
+    return { steps };
+  }],
   ['B-004', 'Desktop: a standalone run\'s own file opens through the run route (AC-006)', async () => {
     await freshPage(); const start = Date.now();
     await (await expandAgentGroup()).click();

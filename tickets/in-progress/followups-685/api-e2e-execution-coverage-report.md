@@ -849,3 +849,97 @@ As Round H (ENV-I1, ENV-I2), at `577287feed`. The server `dist` is unchanged: th
 - Result: **Fail**. CR-H-001: resolved. New: the D-17 default is skipped after a pick made once an open has settled (X4/X5, B-010).
 - Next recipient: `/code_reviewer` (failure-origin review). Classification: Local Fix.
 - Notes: validated `577287feed`. B-009 still awaits the test-code review with the passing round.
+
+---
+
+# API/E2E Execution Coverage Report — Round H, round 3 (IR-H4, SR-020)
+
+## Round
+
+- Coverage investigation: section "Round H, round 3". Revision: `API-REV-H3`. Progress log: section "Round H, round 3".
+- Trigger: IR-H4, `34ecd8c636` (code `0575203b85`), validated in my clone `/tmp/api685h/clone` at that commit.
+- Prior round: `API-REV-H2` (Fail). The rule is now SR-020's revised REQ-H1 and AC-H1.
+- Load: 7–12 for every run (low). The gap was forced on purpose, as in round 2.
+
+## Routing Classification
+
+- Task size: `Small`. Architectural risk: `Low`. Input route: `Direct Low-Risk`.
+- Result: **Pass**. Durable test code changed in this ticket by me: B-009 (Round H) and B-010 (this round). The code
+  reviewer's CRR-002 plan asks to review them after a pass, so the result goes to `/code_reviewer`.
+
+## Tested Builds And Environments
+
+As Round H (ENV-I1, ENV-I2), at `34ecd8c636`. The round changes no server file.
+
+## Cases
+
+| Case ID | Criteria | Boundary / Surface | Command Or Steps | Env | Result | Evidence Files | Look For | Notes |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| API-K01 | AC-H1 (specs) | unit (web) | the contextual-default spec at the fix and with the base's composable; my throwaway X1–X5; the 11 spec files that reference `useRightSideTabs` | ENV-I1 | Pass | `API-K01-specs/*` | fix `14 passed`; base `4 failed \| 10 passed` (the B-008 order, the gap, the null interim, the empty workspace); X1–X5 `5 passed`; `135 passed` | X4/X5 check outcomes only (an ordinary pick, then a token-less scope change → the default), so they still apply |
+| API-K02 | AC-H1 (rendered), D-17 | browser, real stack | B-003/B-008/B-009 ×2; the forced-gap variant (round 2's `gap-variant.diff`); B-010 throwaway, then **durable** B-010 at the fix and with `79b4426c67`'s composable; the whole owner-scoped probe | ENV-I2 | Pass | `API-K02-real-stack/h4-*/` (`evidence.json`, screenshots, `diag-B-008.json`) | B-008 Artifacts at 0.3/3/15 s (picks 102–103 ms after the click); B-009 Pass; gap: forced pick at 107 ms with the scope null, Artifacts at 0.3/3/15 s; B-010 at the fix: `teamMembers` at +0.3 and +3 s; **B-010 with `79b4426c67`: Fail** (`artifacts`); the whole probe: 11/11 Pass (T-API, B-001…B-010) | the accepted residual (a pick while Org A is shown, during an open of Org B) is not tested: SR-020 accepts it |
+| API-K03 | regression | typecheck | `pnpm typecheck` (web) | ENV-I1 | Pass | `API-K03-typecheck/web-typecheck.txt` | `production errors: 0`; test-file errors 85 = baseline; PASS | — |
+| API-I05, API-I06, API-I07 | regression; AC-H2; AC-H3 | whole web suite; whole phone probe; diff | — | — | Pass (reused) | Round H | — | one flag in one composable; `chat.md` gains one paragraph; no server, stored data or rule file |
+
+## Reading the code against SR-020
+
+- `selectTabExplicitly` sets `pickHeldForNextScope` only when the scope key is null. `applyContextualDefault` consumes it at
+  the next new non-null key. Nothing reads a token.
+- Paths where the scope is null while the user can pick are all "no run shown" under SR-020's wording:
+  - an open still arriving;
+  - a New chat or Team draft before its first message (the selection is no run);
+  - a delegated run still opening (`isSelectedChildOpening`).
+
+  A pick there holds for the run that follows. That is the revised rule, not a gap.
+- The extra line (a no-host pick applied at mount to a shown run clears the flag) matches "a pick made while a run is shown
+  is ordinary": the pick is applied to that run's scope.
+
+## Acceptance-Criteria Proof
+
+| Acceptance-Criteria ID | Critical | Proven By Case IDs | Result | For A User-Only Or Accepted-Risk Part |
+| --- | --- | --- | --- | --- |
+| AC-H1 (SR-020) | Yes | API-K01, API-K02 | Proven | the Org-A-to-Org-B residual is accepted by SR-020 and not tested |
+| AC-H2 | Yes | API-I07 | Proven | — |
+| AC-H3 | Yes | API-I07 and this round's diff | Proven | — |
+
+## Validation Confidence Scorecard (Mandatory)
+
+| Confidence Category | Post-Repository Score | Final Score | What Supports It | Residual Uncertainty | What Could Improve It |
+| --- | --- | --- | --- | --- | --- |
+| Requirement and acceptance-criteria proof | 92% | 96% | the specs red on the base; B-008, the forced gap and B-010 on the real stack | the accepted residual | — |
+| Changed-boundary execution directness | 92% | 96% | the real router: a forced gap pick and real Back navigation | — | — |
+| Cross-boundary integration realism and mock gap | 90% | 95% | real stores, guards and history | — | — |
+| Environment, configuration, identity, and fixture fidelity | 92% | 92% | `env -i`, a synthetic seed, the system Chrome | load low this round; the gap was forced | — |
+| Failure, edge-case, lifecycle, and recovery evidence | 90% | 95% | X1–X5; red runs at the base and `79b4426c67` | — | — |
+| User-surface, browser, and desktop-shell confidence | 90% | 94% | screenshots of B-008/B-009/B-010; the phone probe (Round H) | Back in the packaged desktop app not tried | — |
+| Durable regression coverage quality and relevance | 92% | 95% | the spec's new cases; B-009; **B-010 (red on round 2's code)** | — | — |
+
+- Overall post-repository confidence: 91%. Overall final confidence: 95%. Calculation: a simple average, rounded.
+- Every critical acceptance criterion directly proven: `Yes`. Any final category below `90%`: `No`. Target met: `Yes`.
+
+## Broader Validation Decision (Mandatory)
+
+- `Required`, run: `Browser` on the desktop real stack. Only the real router shows the null scope during an open and that
+  Back begins no open.
+
+## Durable Coverage Changed In The Codebase
+
+- `autobyteus-web/tests/e2e/owner-scoped-file-reads-probe.mjs`:
+  - **B-010 (new):** Org member → Team member (settled) → Artifacts → Back. It asserts the Org's default at +0.3 s and +3 s.
+    It waits on the URL, not on time, for each navigation. It uses `:not([inert])` for the Team member row, like B-009.
+  - **B-009 (Round H):** unchanged.
+  - Both are for the code reviewer's test-code review.
+
+## Temporary Methods And Cleanup
+
+| Item | Owned By This Run | Cleanup Action | Result |
+| --- | --- | --- | --- |
+| X1–X5 spec, gap and back probe copies | Yes | copied into the clone, run, removed | removed; the clone is clean at `34ecd8c636` apart from the B-010 probe file (the same file as committed) |
+| `useRightSideTabs.ts` swapped to the base / `79b4426c67` for red runs | Yes | `git checkout --` after each | restored |
+| `/private/tmp/api685h` | Yes | removed by its exact name at Terminal | kept until Terminal |
+
+## Latest Authoritative Result
+
+- Result: **Pass**, 95%.
+- Not proven, user-only or accepted risk: the Org-A-to-Org-B residual (accepted by SR-020).
+- Next recipient: `/code_reviewer` (the test-code review of B-009 and B-010), then delivery.
+- Notes: validated `34ecd8c636`. OBS-H-2 (Chrome for Testing) and OBS-H-3 (the `projectStore` flake) stand.

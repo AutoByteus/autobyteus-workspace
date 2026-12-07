@@ -1,0 +1,17 @@
+start 16:42:35 { 7.40 10.52 13.72 }
+end 16:42:57 exit 0
+ ✓ composables/__tests__/useRightSideTabs.contextualDefault.spec.ts (14 tests) 1156ms
+ ✓ components/layout/__tests__/RightSideTabs.workspaceTarget.spec.ts (4 tests) 1265ms
+   ✓ retains A while canonical B metadata fails; prior consumers mounted: false  637ms
+   ✓ retains A while canonical B metadata fails; prior consumers mounted: true  597ms
+ ✓ components/layout/__tests__/WorkspaceToolShell.spec.ts (15 tests) 440ms
+ ✓ components/layout/__tests__/RightSideTabs.spec.ts (24 tests) 125ms
+ ✓ stores/__tests__/agentTeamRunStore.spec.ts (33 tests) 128ms
+ ✓ components/layout/__tests__/WorkspaceToolShell.taskLocate.spec.ts (6 tests) 42ms
+ ✓ components/conversation/__tests__/ToolCallIndicator.spec.ts (17 tests) 41ms
+ ✓ scripts/__tests__/localizationLiteralAudit.spec.ts (8 tests) 29ms
+ ✓ components/layout/__tests__/RightSidebarStrip.spec.ts (2 tests) 17ms
+ ✓ composables/__tests__/useRightSideTabs.spec.ts (6 tests) 5ms
+ ✓ services/agentStreaming/browser/__tests__/browserToolExecutionSucceededHandler.spec.ts (6 tests) 4ms
+ Test Files  11 passed (11)
+      Tests  135 passed (135)

@@ -188,3 +188,16 @@ not change how those layers run.
 | the gap (CR-H-001) | X3 and the two new spec cases (red at `19d57ba0d5`); **a real-stack pick forced into the gap** (a throwaway `router.beforeResolve` hook clicks Artifacts after the guard cleared the token and before the route updates), at the fix and at `19d57ba0d5` |
 | the open's new lifetime (`followOpen`) | throwaway X4/X5: a pick made **after** an open settled with no pick, then a scope change that begins no token; base, `19d57ba0d5`, fix. The real path for it: browser Back (throwaway B-010), at the fix and the base |
 | regression | every spec that references `useRightSideTabs` (11 files); web typecheck; B-003, B-008, B-009 ×3 |
+
+## Round H, round 3 (IR-H4, SR-020)
+
+Commit `34ecd8c636` (code `0575203b85`). REQ-H1 and AC-H1 are revised by SR-020: a pick made while the scope key is null holds
+for the next scope; any other pick is ordinary (D-17), as on the base. The composable is the base plus one flag. IR-H3
+(`74465ba2f2`) was superseded by SR-020 before it reached me.
+
+| Item | Plan |
+| --- | --- |
+| the revised rule | the contextual-default spec at the fix and with the base's composable; my X1–X5 (their outcomes still apply); the 11 spec files that reference `useRightSideTabs` |
+| the real stack | B-003/B-008/B-009 ×2; the forced-gap variant (the scope is null at the pick, so it must hold); B-010 (Back to the Org → its default) |
+| durable | **B-010 as a durable probe case** (the round-2 regression's guard), red with `79b4426c67`'s composable; then the whole owner-scoped probe once |
+| regression | web typecheck. The whole web suite (API-I05) and the phone probe (API-I06) stand: one composable, one flag |
