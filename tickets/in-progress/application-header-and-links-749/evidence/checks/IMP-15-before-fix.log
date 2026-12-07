@@ -1,0 +1,63 @@
+# old ApplicationLinksSection.vue (HEAD), new spec; load { 55.02 74.94 71.18 }
+isElectronBuild false
+[Electron Module] Skipping electron module setup: BUILD_TARGET is not electron
+Duplicated imports "getters", the one from "/Users/normy/autobyteus_org/autobyteus-worktrees/application-header-and-links-749/autobyteus-web/stores/agentTeamContextsStore.ts" has been ignored and "/Users/normy/autobyteus_org/autobyteus-worktrees/application-header-and-links-749/autobyteus-web/stores/serverStore.ts" is used
+Duplicated imports "getters", the one from "/Users/normy/autobyteus_org/autobyteus-worktrees/application-header-and-links-749/autobyteus-web/stores/agentSelectionStore.ts" has been ignored and "/Users/normy/autobyteus_org/autobyteus-worktrees/application-header-and-links-749/autobyteus-web/stores/serverStore.ts" is used
+Duplicated imports "actions", the one from "/Users/normy/autobyteus_org/autobyteus-worktrees/application-header-and-links-749/autobyteus-web/stores/agentRunStore.ts" has been ignored and "/Users/normy/autobyteus_org/autobyteus-worktrees/application-header-and-links-749/autobyteus-web/stores/semanticMemoryFolderStore.ts" is used
+
+ RUN  v3.2.7 /Users/normy/autobyteus_org/autobyteus-worktrees/application-header-and-links-749/autobyteus-web
+
+Duplicated imports "getters", the one from "/Users/normy/autobyteus_org/autobyteus-worktrees/application-header-and-links-749/autobyteus-web/stores/agentTeamContextsStore.ts" has been ignored and "/Users/normy/autobyteus_org/autobyteus-worktrees/application-header-and-links-749/autobyteus-web/stores/serverStore.ts" is used
+Duplicated imports "getters", the one from "/Users/normy/autobyteus_org/autobyteus-worktrees/application-header-and-links-749/autobyteus-web/stores/agentSelectionStore.ts" has been ignored and "/Users/normy/autobyteus_org/autobyteus-worktrees/application-header-and-links-749/autobyteus-web/stores/serverStore.ts" is used
+Duplicated imports "actions", the one from "/Users/normy/autobyteus_org/autobyteus-worktrees/application-header-and-links-749/autobyteus-web/stores/agentRunStore.ts" has been ignored and "/Users/normy/autobyteus_org/autobyteus-worktrees/application-header-and-links-749/autobyteus-web/stores/semanticMemoryFolderStore.ts" is used
+stderr | components/applications/fullMode/__tests__/ApplicationLinkConfirm.spec.ts
+Warning: KaTeX doesn't work in quirks mode. Make sure your website has a suitable doctype.
+
+stdout | components/applications/fullMode/__tests__/ApplicationLinkConfirm.spec.ts
+serverStore: Initializing server config
+serverStore: Not in Electron environment. Skipping server initialization.
+
+ ❯ components/applications/fullMode/__tests__/ApplicationLinkConfirm.spec.ts (13 tests | 1 failed) 60ms
+   ✓ application links (autobyteus-749, REQ-006, REQ-007) > VIS-022: asks with the app's name and the full address, the site in bold; focus starts on Open 14ms
+   ✓ application links (autobyteus-749, REQ-006, REQ-007) > Open does nothing in the box's first 500 ms; then opens once through AutoByteus, consuming the click first 5ms
+   ✓ application links (autobyteus-749, REQ-006, REQ-007) > in a browser, Open uses window.open with noopener and noreferrer 5ms
+   ✓ application links (autobyteus-749, REQ-006, REQ-007) > Enter opens; a held key (repeat) does not; Enter on Cancel cancels; Esc cancels 5ms
+   ✓ application links (autobyteus-749, REQ-006, REQ-007) > CR-002: a Space held from before the box never presses Open; a Space pressed in the box keeps its own press 3ms
+   ✓ application links (autobyteus-749, REQ-006, REQ-007) > CR-001: after two Cancels, entering the shown app again starts a new visit and the box can ask again 4ms
+   ✓ application links (autobyteus-749, REQ-006, REQ-007) > Tab stays inside the box 2ms
+   ✓ application links (autobyteus-749, REQ-006, REQ-007) > "Don't ask again" with Open trusts the app on the node; the next link opens at once; with Cancel it is ignored 4ms
+   ✓ application links (autobyteus-749, REQ-006, REQ-007) > refuses while a menu, a side panel, the Stop question or the drawer is open, and for an app not shown 2ms
+   ✓ application links (autobyteus-749, REQ-006, REQ-007) > leaving the app closes the box without counting a Cancel 3ms
+   ✓ application links (autobyteus-749, REQ-006, REQ-007) > ApplicationLinksSection (VIS-025…027) > shows "Ask before opening" on by default and as the node says; the switch applies at once 3ms
+   × application links (autobyteus-749, REQ-006, REQ-007) > ApplicationLinksSection (VIS-025…027) > CR-003: the switch keeps focus through a save (never disabled), ignores presses meanwhile, and Esc still reaches the panel 5ms
+     → expected undefined to be 'true' // Object.is equality
+   ✓ application links (autobyteus-749, REQ-006, REQ-007) > ApplicationLinksSection (VIS-025…027) > stays where the node last said when saving fails 3ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  components/applications/fullMode/__tests__/ApplicationLinkConfirm.spec.ts > application links (autobyteus-749, REQ-006, REQ-007) > ApplicationLinksSection (VIS-025…027) > CR-003: the switch keeps focus through a save (never disabled), ignores presses meanwhile, and Esc still reaches the panel
+AssertionError: expected undefined to be 'true' // Object.is equality
+
+[32m- Expected:[39m 
+"true"
+
+[31m+ Received:[39m 
+undefined
+
+ ❯ components/applications/fullMode/__tests__/ApplicationLinkConfirm.spec.ts:334:50
+    332|       await toggle.trigger('click')
+    333|       await flushPromises()
+    334|       expect(toggle.attributes('aria-disabled')).toBe('true')
+       |                                                  ^
+    335|       expect(toggle.attributes('disabled')).toBeUndefined()
+    336|       expect(document.activeElement).toBe(toggle.element)
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 12 passed (13)
+   Start at  12:08:10
+   Duration  9.45s (transform 5.36s, setup 8.88s, collect 66ms, tests 60ms, environment 174ms, prepare 114ms)
+
+# exit=1

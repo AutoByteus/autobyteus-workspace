@@ -19,17 +19,20 @@ Worktree `/Users/normy/autobyteus_org/autobyteus-worktrees/application-header-an
   (VIS-021…030); `evidence/repro/header-and-links-repro.mjs` (R1).
 - Design review report: `design-review-report.md`.
 - Architecture review revision record: `architecture-review-revision-record.md`.
-- Triggering rework report: `code-review-report.md` (CRR-001, round 1: Fail, Local Fix).
+- Triggering rework report: `code-review-report.md` (CRR-003: API/E2E round 1 HL-09 failure-origin review, Local Fix;
+  earlier CRR-001, Local Fix, passed in CRR-002).
 
 ## Current Implementation Summary
 
-- Implementation cycle: `Local Fix` (round 2)
+- Implementation cycle: `Local Fix` (round 3)
 - Implementation revision record: `implementation-revision-record.md`
-- Current implementation revision ID: `IR-002` (on IR-001)
+- Current implementation revision ID: `IR-003` (on IR-002, IR-001)
 - Related solution revision IDs: SR-001…SR-009
 - Related architecture-review revision IDs: ARCH-REV-004, ARCH-REV-005
-- Related code-review / API/E2E / delivery revision IDs: CRR-001 / N/A / N/A
-- Triggering finding IDs: CR-001, CR-002 — both fixed in `e6c941f45a`:
+- Related code-review / API/E2E / delivery revision IDs: CRR-001…CRR-003 / API/E2E round 1 (`6d53e6e6a0`) / N/A
+- Triggering finding ID (IR-003): CR-003 — fixed in `857cece85c`: the Links switch is `aria-disabled` while it saves
+  (presses ignored) instead of `disabled`, so it keeps keyboard focus and Esc still closes the Configure panel.
+- Earlier finding IDs (IR-002): CR-001, CR-002 — both fixed in `e6c941f45a`, passed in CRR-002:
   - CR-001: entering the shown app again now ends the link visit (host store `visit` counter; the links store ends the
     visit on it).
   - CR-002: the box ignores keys whose keydown it did not see first; their repeat keydowns and keyup are prevented, so a
@@ -170,8 +173,14 @@ Evidence files are in `tickets/in-progress/application-header-and-links-749/evid
 | IMP-12 | `vitest run --maxWorkers=2` box (`ApplicationLinkConfirm.spec.ts`, incl. new CR-001 and CR-002 cases), `applicationHostStore.spec.ts`, `applicationExternalLinkOpener.spec.ts`; and the box spec against the old two source files | `e6c941f45a` | happy-dom, load 116–175 | IR-002 fixes | BEH-004, REQ-006 | Pass; the new cases fail on the old code | `checks/IMP-12-crr001-web-specs.log`, `checks/IMP-12-before-fix.log` | `Tests  42 passed (42)`; before fix `2 failed` (CR-001, CR-002) |
 | IMP-13 | `pnpm -C autobyteus-web typecheck` | `e6c941f45a` | same | web types | — | Pass | `checks/IMP-13-crr001-web-typecheck.log` | `85 in 35 files (baseline 85 in 35 files)`, `PASS` |
 | IMP-14 | The reviewer's held-Space probe with the fixed key handling copied in, plus a Space pressed in the box | `e6c941f45a`'s handler (copied) | headless Chromium (playwright-core 1.58.2) | Chromium's native Space activation of the focused button | REQ-006, CR-002 | Pass | `crr-001/held-space-fixed-probe.mjs`, `.out` | `heldFromBefore.clicks 0`, `pressedInBox.clicks 1`, `"pass":true` |
+| IMP-15 | `vitest run --maxWorkers=2` `ApplicationLinkConfirm.spec.ts` (incl. the new CR-003 case for `ApplicationLinksSection`) and `ApplicationLaunchSetupPanel.spec.ts`; and the box spec against the old section component | `857cece85c` | happy-dom, load 73 | Links switch while saving | REQ-007, AC-006, CR-003 | Pass; the CR-003 case fails on the old component | `checks/IMP-15-cr003-web-specs.log`, `checks/IMP-15-before-fix.log` | `Tests  16 passed (16)`; before fix `1 failed` |
+| IMP-16 | `pnpm -C autobyteus-web typecheck` | `857cece85c` | same | web types | — | Pass | `checks/IMP-16-cr003-web-typecheck.log` | `85 in 35 files (baseline 85 in 35 files)`, `PASS` |
+| IMP-17 | Chromium page check: a focused switch in an aside closing on Esc, 300 ms save, `disabled` vs `aria-disabled` | the fix's binding (copied) | headless Chromium (playwright-core 1.58.2) | Chromium's focus on a control made disabled | CR-003 | Pass | `crr-003/switch-focus-probe.mjs`, `.out` | `disabled`: `focusAfterSave BODY`, `escapesReachingPanel 0`; `fixed`: `BUTTON#sw`, `1`, `saves 1` |
 
 - Base merged this round: `No`.
+- IR-003 rerun scope: only `ApplicationLinksSection.vue` and its spec changed; IMP-15…IMP-17 cover them. The fix is on
+  `codex/autobyteus-749-application-header-and-links`; the API/E2E branch `codex/autobyteus-749-api-e2e-r1` contains this
+  branch up to `cc8e571e53` and needs `857cece85c` (and this ticket commit) merged for the HL-09 rerun.
 - IR-002 rerun scope: only the web files of the fix changed; IMP-12…IMP-14 cover them. IMP-01…IMP-11 are unchanged
   (no server, SDK, contract or Electron file changed; the other web specs do not reach the visit or the box's keys).
 - Not run, and why:
