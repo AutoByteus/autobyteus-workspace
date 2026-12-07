@@ -107,8 +107,13 @@ const buildHarness = (input: {
       order.push(`secrets:${ids.join(",")}`);
     }),
   };
+  // autobyteus-749 (REQ-007, SR-010): gone applications lose their link trust next to their secrets.
+  const linkTrust = {
+    forgetApplications: vi.fn((ids: readonly string[]) => { order.push(`trust:${ids.join(",")}`); }),
+  };
   const service = new ApplicationCatalogTransitionService({
     configuration,
+    linkTrust,
     bundleService,
     applicationAgentToolCatalog,
     reentryService,
@@ -124,6 +129,7 @@ const buildHarness = (input: {
     order,
     storageLifecycleService,
     configuration,
+    linkTrust,
     bundleService,
     applicationAgentToolCatalog,
     reentryService,
@@ -144,10 +150,8 @@ describe("ApplicationCatalogTransitionService", () => {
         harness.order.push("apply");
         return mutationValue;
       },
-      finalizeAfterCommit: async (value, committed) => {
+      finalizeAfterCommit: async (value) => {
         expect(value).toBe(mutationValue);
-        // autobyteus-749: the finalizer learns the package's gone applications (removal forgets their link trust).
-        expect(committed.goneApplicationIds).toEqual(["app-a", "app-b"]);
         harness.order.push("finalize");
       },
       rollbackSource: async () => { harness.order.push("rollback"); },
@@ -167,6 +171,7 @@ describe("ApplicationCatalogTransitionService", () => {
       "readiness",
       "recover:::{}",
       "secrets:app-a,app-b",
+      "trust:app-a,app-b",
       "finalize",
     ]);
     expect(harness.reentryService.prepareParticipants).not.toHaveBeenCalledWith(
@@ -287,8 +292,9 @@ describe("ApplicationCatalogTransitionService", () => {
       "reconcile",
       "readiness",
       "recover:app-a,app-b::{}",
-      // After every committed transition: gone applications' secrets (none on this import).
+      // After every committed transition: gone applications' secrets and link trust (none on this import).
       "secrets:",
+      "trust:",
     ]);
   });
 
@@ -419,6 +425,7 @@ describe("ApplicationCatalogTransitionService", () => {
 
     expect(harness.order).toContain("rollback.source");
     expect(harness.configuration.removeSecretsOfGoneApplications).not.toHaveBeenCalled();
+    expect(harness.linkTrust.forgetApplications).not.toHaveBeenCalled();
   });
 
   it("keeps the secrets when a removal fails before its commit (staging throws) and the source is rolled back", async () => {
@@ -474,5 +481,81 @@ describe("ApplicationCatalogTransitionService", () => {
 
     expect(harness.reentryService.quarantineParticipants).toHaveBeenCalledTimes(1);
     expect(harness.configuration.removeSecretsOfGoneApplications).not.toHaveBeenCalled();
+  });
+
+  describe("link trust of gone applications (autobyteus-749, REQ-007, SR-010)", () => {
+    it.each(["import", "update", "reload", "remove"] as const)("forgets the link trust of applications a package %s leaves gone", async (kind) => {
+      const harness = buildHarness({ packageCandidate: candidate([]) });
+
+      await harness.service.runPackageTransition({
+        kind,
+        packageId: "pkg-a",
+        applyBeforeStage: async () => "applied",
+        rollbackSource: async () => undefined,
+      });
+
+      expect(harness.linkTrust.forgetApplications).toHaveBeenCalledExactlyOnceWith(["app-a", "app-b"]);
+    });
+
+    it("an update that drops one application forgets only its trust, after the commit and before the finalizer", async () => {
+      const harness = buildHarness({ packageCandidate: candidate([application("app-a")]) });
+
+      await harness.service.runPackageTransition({
+        kind: "update",
+        packageId: "pkg-a",
+        applyBeforeStage: async () => "updated",
+        finalizeAfterCommit: async () => { harness.order.push("finalize"); },
+        rollbackSource: async () => undefined,
+      });
+
+      expect(harness.linkTrust.forgetApplications).toHaveBeenCalledExactlyOnceWith(["app-b"]);
+      expect(harness.order.indexOf("trust:app-b")).toBeGreaterThan(harness.order.indexOf("bundle.commit"));
+      expect(harness.order.indexOf("trust:app-b")).toBeLessThan(harness.order.indexOf("finalize"));
+    });
+
+    it("keeps the trust of an application whose manifest only became invalid", async () => {
+      const harness = buildHarness({ packageCandidate: candidate([application("app-a")], "package", [invalid("app-b")]) });
+
+      await harness.service.runPackageTransition({
+        kind: "reload",
+        packageId: "pkg-a",
+        applyBeforeStage: async () => "reloaded",
+        rollbackSource: async () => undefined,
+      });
+
+      expect(harness.linkTrust.forgetApplications).toHaveBeenCalledExactlyOnceWith([]);
+    });
+
+    it("forgets the trust of an application a single-application reload finds deleted; removes nothing when it fails", async () => {
+      const deleted = buildHarness({ oldApplications: [application("app-a")], applicationCandidate: candidate([], "application") });
+      await deleted.service.reloadAndReenter("app-a");
+      expect(deleted.linkTrust.forgetApplications).toHaveBeenCalledExactlyOnceWith(["app-a"]);
+
+      const failed = buildHarness({ oldApplications: [application("app-a")], applicationCandidate: candidate([], "application") });
+      failed.readiness.prepare.mockRejectedValueOnce(new Error("readiness failed"));
+      await failed.service.reloadAndReenter("app-a");
+      expect(failed.linkTrust.forgetApplications).not.toHaveBeenCalled();
+    });
+
+    it("logs a failure to forget and never throws after the commit: the transition and its finalizer complete", async () => {
+      const harness = buildHarness({ packageCandidate: candidate([]) });
+      harness.linkTrust.forgetApplications.mockImplementation(() => { throw new Error("database is locked"); });
+      const warn = vi.spyOn(console, "warn").mockImplementation(() => undefined);
+      try {
+        await expect(harness.service.runPackageTransition({
+          kind: "remove",
+          packageId: "pkg-a",
+          applyBeforeStage: async () => "removed",
+          finalizeAfterCommit: async () => { harness.order.push("finalize"); },
+          rollbackSource: async () => { harness.order.push("rollback"); },
+        })).resolves.toBe("removed");
+
+        expect(harness.order).toContain("finalize");
+        expect(harness.order).not.toContain("rollback");
+        expect(warn).toHaveBeenCalledExactlyOnceWith("Could not forget the link trust of gone applications (Error).");
+      } finally {
+        warn.mockRestore();
+      }
+    });
   });
 });

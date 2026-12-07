@@ -22,7 +22,6 @@ import { LOCAL_PATH_SOURCE_KIND } from "./application-package-registry-entry-uti
 import type { ApplicationCatalogTransitionService } from "../../application-orchestration/services/application-catalog-transition-service.js";
 import type { ApplicationPackageRegistryService } from "./application-package-registry-service.js";
 import type { AgentDefinitionChangeSignal } from "../../agent-definition/services/agent-definition-change-signal.js";
-import type { ApplicationLinkTrustService } from "../../application-orchestration/services/application-link-trust-service.js";
 
 /** What an installed package file reports back: the package, the application's name, and whether it replaced an earlier file install. */
 export type InstalledPackageFile = Readonly<{ packageId: string; applicationName: string; replaced: boolean }>;
@@ -49,8 +48,6 @@ export class ApplicationPackageCommandService {
     >;
     /** Told after a committed import, reload or removal: the package's agents may have changed. */
     definitionChanges?: Pick<AgentDefinitionChangeSignal, "notifyChanged"> | null;
-    /** Removing a package forgets its applications' "Don't ask again" for links (autobyteus-749, REQ-007). */
-    linkTrust: Pick<ApplicationLinkTrustService, "forgetApplications">;
   }) {}
 
   async importApplicationPackage(
@@ -110,8 +107,7 @@ export class ApplicationPackageCommandService {
         if (existingRecord) await this.dependencies.registry.removePackageRecord(normalizedPackageId);
         return { rootPresent, existingRecord };
       },
-      finalizeAfterCommit: async (_value, committed) => {
-        this.dependencies.linkTrust.forgetApplications(committed.goneApplicationIds);
+      finalizeAfterCommit: async () => {
         // AutoByteus owns the folder of a listing or file package; a linked folder stays where it is.
         if (target.managedInstallPath && !target.isPlatformOwned) {
           await fsPromises.rm(target.managedInstallPath, { recursive: true, force: true });

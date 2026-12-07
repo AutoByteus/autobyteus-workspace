@@ -16,7 +16,7 @@ let dataDir: string;
 beforeEach(async () => { dataDir = await fs.mkdtemp(path.join(os.tmpdir(), "compose-packages-")); });
 afterEach(async () => { await fs.rm(dataDir, { recursive: true, force: true }); });
 
-const inputs = { dataDir: "", registry: { listListingPackageRecords: async () => [], findPackageRecord: async () => null } as never, provider: {} as never, hostManagement: { catalogTransition: {} as never, linkTrust: {} as never }, definitionChanges: {} as never };
+const inputs = { dataDir: "", registry: { listListingPackageRecords: async () => [], findPackageRecord: async () => null } as never, provider: {} as never, catalogTransition: {} as never, definitionChanges: {} as never };
 const compose = (web: TestListingWeb) => composeApplicationPackages({ ...inputs, dataDir, listingSource: web.source, fetch: web.fetch });
 
 describe("composeApplicationPackages", () => {

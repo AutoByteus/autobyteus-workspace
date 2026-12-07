@@ -165,7 +165,8 @@ Ownership:
     (remote access) uses `window.open(url, '_blank', 'noopener,noreferrer')`.
   - The application's Configure (page and panel) ends with **Links** (`ApplicationLinksSection.vue`): "Ask before
     opening", on by default; "Don't ask again" turns it off. It applies at once and is kept on the node
-    (`PUT /rest/applications/:id/link-settings`; owner only).
+    (`PUT /rest/applications/:id/link-settings`; owner only). The node forgets it when the application leaves the
+    catalog: its package is removed, or an update or reload drops it (the catalog transition, next to its secrets).
 
 The host launch does **not** create an agent run or team run. It only ensures the application backend is ready and gives
 the page one `iframeLaunchId` for iframe bootstrap correlation. Saving settings after entry does not reload the page;
