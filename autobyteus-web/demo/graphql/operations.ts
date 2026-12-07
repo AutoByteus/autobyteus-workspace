@@ -5,7 +5,7 @@
  * (`generated/graphql.ts`, checked by `codegen:check`). The demo node's handler table must cover all of them
  * (`DemoGraphqlHandlers`), so a changed schema fails the demo's type check instead of drifting.
  */
-import type { CollaborationParticipantMessagesDto } from '@autobyteus/collaboration-stream-contracts';
+import type { CollaborationParticipantMessagesCursor, CollaborationParticipantMessagesDto } from '@autobyteus/collaboration-stream-contracts';
 import type * as G from '~/generated/graphql';
 import type { DemoWorld } from '../world/DemoWorld';
 
@@ -14,7 +14,7 @@ export type DemoOperations = {
   AgentOrgRunConfig: [G.AgentOrgRunConfigQueryVariables, G.AgentOrgRunConfigQuery];
   AgentOrgRunModelOptions: [G.AgentOrgRunModelOptionsQueryVariables, G.AgentOrgRunModelOptionsQuery];
   AgentRunModelOptions: [G.AgentRunModelOptionsQueryVariables, G.AgentRunModelOptionsQuery];
-  CollaborationParticipantMessages: [{ rootKind: string; rootRunId: string; agentRunId: string }, { collaborationParticipantMessages: CollaborationParticipantMessagesDto }];
+  CollaborationParticipantMessages: [{ rootKind: string; rootRunId: string; agentRunId: string; before?: CollaborationParticipantMessagesCursor | null }, { collaborationParticipantMessages: CollaborationParticipantMessagesDto }];
   CreateWorkspace: [G.CreateWorkspaceMutationVariables, G.CreateWorkspaceMutation];
   EnsureProviderModelCatalog: [G.EnsureProviderModelCatalogMutationVariables, G.EnsureProviderModelCatalogMutation];
   GetAgentDefinitionAvatars: [G.GetAgentDefinitionAvatarsQueryVariables, G.GetAgentDefinitionAvatarsQuery];

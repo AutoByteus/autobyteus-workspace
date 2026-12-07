@@ -1,14 +1,14 @@
 /** The demo node's WebSocket streams (autobyteus-279), one session per route. */
 import type { DemoStreamSession } from '../demoTransport';
 import { openAgentCollaborationStream } from './agentCollaborationStream';
-import { openAgentStream } from './agentStream';
+import { demoStreamError, openAgentStream } from './agentStream';
 import { openFileExplorerStream } from './fileExplorerStream';
 import { openNodeDesktopStream } from './rfbServer';
 import { openOrgStream } from './orgStream';
 import { openRunStatusStream } from './runStatusStream';
 import { openTeamStream } from './teamStream';
 import { DEMO_WORKSPACE_ID } from '../graphql/definitions';
-import type { DemoWorld } from '../world/DemoWorld';
+import type { DemoRun, DemoWorld } from '../world/DemoWorld';
 
 export type DemoStreamContext = {
   url: URL;
@@ -37,6 +37,33 @@ const unknownRun = (context: DemoStreamContext, runId: string): DemoStreamSessio
   return { received: () => undefined };
 };
 
+/** A member's root named partly or wrongly: `ERROR AGENT_NOT_FOUND`, then the socket closes, as the node's route answers it. */
+const rootNamedPartly = (context: DemoStreamContext, agentRunId: string): DemoStreamSession => {
+  context.send(JSON.stringify(demoStreamError('AGENT_NOT_FOUND', `Agent run '${agentRunId}' not found: its root is named partly or wrongly.`)));
+  setTimeout(() => context.close(4004, 'run not found'), 0);
+  return { received: () => undefined };
+};
+
+const MEMBER_ROOT_KINDS: Record<string, DemoRun['kind']> = { agent_team: 'team', agent_org: 'org' };
+
+/**
+ * `/ws/agent/:agentRunId` (autobyteus-738 D-4), as the node's route reads it (`api/websocket/agent.ts`, `agent-stream-members.ts`):
+ * without a root, a standalone (or delegated) agent run; with `root_kind=agent_team|agent_org` and `root_run_id`, a member of
+ * that Team or Org run (688 C-6). A root named partly or wrongly, or one that does not hold the agent, is not found.
+ */
+const openAgentRoute = (context: DemoStreamContext, agentRunId: string): DemoStreamSession => {
+  const rootKind = context.url.searchParams.get('root_kind');
+  const rootRunId = context.url.searchParams.get('root_run_id');
+  const agent = context.world.agent(agentRunId);
+  if (rootKind === null && rootRunId === null) {
+    return agent && agent.run.kind === 'agent' ? openAgentStream(context, agent) : unknownRun(context, agentRunId);
+  }
+  const kind = rootKind === null ? undefined : MEMBER_ROOT_KINDS[rootKind];
+  if (!kind || !rootRunId?.trim()) return rootNamedPartly(context, agentRunId);
+  if (!agent || agent.run.kind !== kind || agent.run.runId !== rootRunId.trim()) return unknownRun(context, agentRunId);
+  return openAgentStream(context, agent, { member: true });
+};
+
 const routes: DemoStreamRoute[] = [
   route(/^\/ws\/agent-package-definitions$/, changeFeedThatNeverChanges),
   route(/^\/ws\/projects$/, changeFeedThatNeverChanges),
@@ -46,11 +73,7 @@ const routes: DemoStreamRoute[] = [
     const workspaceId = decodeURIComponent(match[1]!);
     return workspaceId === DEMO_WORKSPACE_ID ? openFileExplorerStream(context, workspaceId) : unknownRun(context, workspaceId);
   }),
-  route(/^\/ws\/agent\/([^/]+)$/, (context, match) => {
-    const agent = context.world.agent(decodeURIComponent(match[1]!));
-    if (!agent || agent.run.kind !== 'agent') return unknownRun(context, match[1]!);
-    return openAgentStream(context, agent);
-  }),
+  route(/^\/ws\/agent\/([^/]+)$/, (context, match) => openAgentRoute(context, decodeURIComponent(match[1]!))),
   route(/^\/ws\/agent-team\/([^/]+)$/, (context, match) => {
     const run = context.world.run(decodeURIComponent(match[1]!));
     if (!run || run.kind !== 'team') return unknownRun(context, match[1]!);

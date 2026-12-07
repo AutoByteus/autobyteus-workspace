@@ -1,0 +1,12 @@
+import json, os, re, shutil, sys
+src, dst = sys.argv[1], sys.argv[2]
+os.makedirs(dst, exist_ok=True)
+for t in json.load(open(os.path.join(src, "manifest.json"))):
+    test = t.get("testIdentifier", "").split("/")[-1].rstrip("()")
+    for a in t["attachments"]:
+        name = a.get("suggestedHumanReadableName", "")
+        if not a["exportedFileName"].endswith(".png") or name.startswith(("UI Snapshot", "Synthesized")): continue
+        clean = re.sub(r'_0_[0-9A-F-]{36}', '', name); clean = re.sub(r'\.png$', '', clean).replace('.', '-')
+        out = f"{test}__{clean}.png" if test else f"{clean}.png"
+        shutil.copy(os.path.join(src, a["exportedFileName"]), os.path.join(dst, out))
+        print(out)

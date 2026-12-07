@@ -4,6 +4,8 @@
  * input state and the base of its own numbered sequence). Then each frame the demo's runtime publishes for the agent;
  * when the run starts or stops, a snapshot in its new mode first.
  * `SEND_MESSAGE` and `INTERRUPT_GENERATION` go to the runtime, and their acknowledgements to this socket only.
+ * A Team's or Org's member streamed with its root (autobyteus-688 C-6, autobyteus-738 D-4) answers the same, but refuses
+ * every command: a member's commands go on its root's stream, as on the node.
  */
 import type { DemoStreamSession } from '../demoTransport';
 import { statusPayload } from '../runtime';
@@ -14,7 +16,18 @@ import type { DemoStreamContext } from './index';
 
 type ClientMessage = { type?: string; payload?: Record<string, unknown> };
 
-export const openAgentStream = (context: DemoStreamContext, agent: DemoAgent): DemoStreamSession => {
+/** A stream's `ERROR` message, as the node builds it (`services/agent-streaming/models.ts` `createErrorMessage`). */
+export const demoStreamError = (code: string, message: string) => ({
+  type: 'ERROR',
+  payload: { code, message, error_scope: null, error_effect: null, turn_id: null, occurred_at: new Date().toISOString() },
+});
+
+export type DemoAgentStreamOptions = {
+  /** The agent is a Team's or Org's member streamed with its root: its commands are refused. */
+  member: boolean;
+};
+
+export const openAgentStream = (context: DemoStreamContext, agent: DemoAgent, options: DemoAgentStreamOptions = { member: false }): DemoStreamSession => {
   const { world } = context;
   const runtime = world.runtime;
   const send = (message: unknown) => context.send(JSON.stringify(message));
@@ -56,7 +69,9 @@ export const openAgentStream = (context: DemoStreamContext, agent: DemoAgent): D
     received: (data) => {
       const message = JSON.parse(String(data)) as ClientMessage;
       const payload = message.payload ?? {};
-      if (message.type === 'SEND_MESSAGE') {
+      if (options.member) {
+        send(demoStreamError('COMMAND_NOT_ON_MEMBER_STREAM', `Agent run '${agent.agentRunId}' is a member: send its commands on its root's stream.`));
+      } else if (message.type === 'SEND_MESSAGE') {
         send({ type: 'AGENT_COMMAND_ACK', payload: runtime.send(agent, payload) });
       } else if (message.type === 'INTERRUPT_GENERATION') {
         send({ type: 'AGENT_COMMAND_ACK', payload: {

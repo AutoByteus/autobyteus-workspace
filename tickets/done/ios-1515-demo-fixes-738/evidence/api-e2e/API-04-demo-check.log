@@ -1,0 +1,17 @@
+# API-04 demo check probe (Ticket734DemoCheckProbe, 738-corrected copy) — excerpt of the xcodebuild log
+# commit 1171aff2e5 + untracked probes; Release 1.5.15 (380) ENABLE_TESTABILITY=YES; simulator '738 api iPhone 17' iOS 26.1; xcodebuild test-without-building -only-testing:AutoByteusMobileUITests/Ticket734DemoCheckProbe; 2026-12-07
+	 Executed 1 test, with 0 failures (0 unexpected) in 102.255 (102.256) seconds
+	 Executed 1 test, with 0 failures (0 unexpected) in 102.255 (102.258) seconds
+BACK-FRAME new-1515-380-738 (4.0, 65.0, 48.0, 49.0) hittable=true window=(0.0, 0.0, 402.0, 874.0)
+CHECK new-1515-380-738 back-to-runs-after-send true
+CHECK new-1515-380-738 messages-empty launch lead false
+CHECK new-1515-380-738 messages-empty solution designer false
+CHECK new-1515-380-738 messages-error-shown false
+CHECK new-1515-380-738 messages-error-shown launch lead false
+CHECK new-1515-380-738 messages-error-shown solution designer false
+CHECK new-1515-380-738 opens Daily Assistant true
+CHECK new-1515-380-738 opens Product Launch Org true
+CHECK new-1515-380-738 opens launch lead true
+CHECK new-1515-380-738 opens software engineering team, Image context true
+CHECK new-1515-380-738 opens solution designer true
+UNFOLDED for solution designer

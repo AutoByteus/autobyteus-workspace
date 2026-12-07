@@ -1,0 +1,126 @@
+import XCTest
+
+/// ticket-734 PROBE (untracked, never committed; deleted after the validation): three facts about the demo, measured the
+/// same way on the 1.5.15 (372) and the 1.5.14 (352) app: (1) a Team, an Org and a member row open their conversation;
+/// (2) an agent run's Messages; (3) after a message is sent (D-1), "Back to runs" still takes the user back.
+final class Ticket734DemoCheckProbe: XCTestCase {
+    private var shot = 0
+    private var prefix: String { ProcessInfo.processInfo.environment["TICKET734_COMPAT"] == "1" ? "old-1514-352" : "new-1515-380-738" }
+
+    override func setUp() { continueAfterFailure = true }
+
+    func testDemoFacts() {
+        XCUIDevice.shared.orientation = .portrait
+        let app = XCUIApplication()
+        app.launchEnvironment["AUTOBYTEUS_RESET_SAVED_NODES"] = "1"
+        app.launch()
+        XCTAssertTrue(app.buttons["start.tryDemo"].waitForExistence(timeout: 30))
+        app.buttons["start.tryDemo"].tap()
+        XCTAssertTrue(app.webViews.buttons["New run"].waitForExistence(timeout: 90))
+        let closeWelcome = app.webViews.buttons["Close"].firstMatch
+        if closeWelcome.exists { closeWelcome.tap(); sleep(1) }
+
+        // (1) Rows open: an agent (control), a Team, an Org, a Team member.
+        for row in ["Daily Assistant", "software engineering team, Image context", "Product Launch Org", "launch lead", "solution designer"] {
+            let element = app.webViews.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", row)).firstMatch
+            // 738 correction: a Team's members are folded under its row once the Team opens (it did not open on 372, which
+            // left them shown); unfold the first "software engineering team" before its member row.
+            if !element.waitForExistence(timeout: 5) {
+                let show = app.webViews.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Show members of software engineering team'")).firstMatch
+                if show.exists { show.tap(); sleep(2); print("UNFOLDED for \(row)") }
+            }
+            guard element.waitForExistence(timeout: 10) else { check("row-exists \(row)", false); continue }
+            element.tap()
+            let opened = app.webViews.buttons["Back to runs"].waitForExistence(timeout: 20)
+            check("opens \(row)", opened)
+            snap(app, "open-\(row.prefix(24))")
+            if !opened { print("NOT-OPENED \(row)\n\(app.webViews.firstMatch.debugDescription.prefix(6000))") }
+            backToRuns(app)
+        }
+
+        // (2) The agent run's Messages.
+        app.webViews.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Daily Assistant'")).firstMatch.tap()
+        _ = app.webViews.buttons["Back to runs"].waitForExistence(timeout: 20)
+        let more = app.webViews.descendants(matching: .any).matching(NSPredicate(format: "label == 'More'")).firstMatch
+        if more.waitForExistence(timeout: 10) {
+            more.tap()
+            let entry = app.webViews.menuItems["Messages"]
+            if entry.waitForExistence(timeout: 5) {
+                entry.tap(); sleep(3)
+                check("messages-error-shown", app.webViews.staticTexts.matching(NSPredicate(format: "label CONTAINS[c] \"can't be shown\" OR label CONTAINS[c] 'can’t be shown'")).firstMatch.exists)
+                snap(app, "agent-run-messages")
+                let back = app.webViews.buttons.matching(NSPredicate(format: "label == 'Back'")).allElementsBoundByIndex.first { $0.isHittable }
+                back?.tap(); sleep(1)
+            } else { check("messages-menu-entry", false) }
+        } else { check("more-button", false) }
+
+        // 738 addition (AC-005): the Messages of a Team member (solution designer) and an Org member (launch lead).
+        app.webViews.buttons["Back to runs"].tap(); sleep(2)
+        for row in ["launch lead", "solution designer"] {
+            var element = app.webViews.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", row)).firstMatch
+            if !element.waitForExistence(timeout: 5) {
+                let show = app.webViews.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Show members of software engineering team'")).firstMatch
+                if show.exists { show.tap(); sleep(2) }
+                element = app.webViews.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", row)).firstMatch
+            }
+            guard element.waitForExistence(timeout: 10) else { check("row-exists-for-messages \(row)", false); continue }
+            element.tap()
+            _ = app.webViews.buttons["Back to runs"].waitForExistence(timeout: 20)
+            let more2 = app.webViews.descendants(matching: .any).matching(NSPredicate(format: "label == 'More'")).firstMatch
+            guard more2.waitForExistence(timeout: 10) else { check("more-button \(row)", false); continue }
+            more2.tap()
+            let entry2 = app.webViews.menuItems["Messages"]
+            guard entry2.waitForExistence(timeout: 5) else { check("messages-menu-entry \(row)", false); continue }
+            entry2.tap(); sleep(3)
+            check("messages-error-shown \(row)", app.webViews.staticTexts.matching(NSPredicate(format: "label CONTAINS[c] \"can't be shown\" OR label CONTAINS[c] 'can’t be shown'")).firstMatch.exists)
+            check("messages-empty \(row)", app.webViews.staticTexts["No messages yet"].exists)
+            snap(app, "messages-\(row)")
+            let back2 = app.webViews.buttons.matching(NSPredicate(format: "label == 'Back'")).allElementsBoundByIndex.first { $0.isHittable }
+            back2?.tap(); sleep(1)
+            backToRuns(app)
+        }
+        app.webViews.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Daily Assistant'")).firstMatch.tap()
+        _ = app.webViews.buttons["Back to runs"].waitForExistence(timeout: 20)
+
+        // (3) Send, then go back.
+        let field = app.webViews.staticTexts.matching(NSPredicate(format: "label BEGINSWITH 'Ask anything'")).firstMatch
+        if field.waitForExistence(timeout: 10) {
+            field.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap(); sleep(1)
+            app.typeText("Please send me the short version.")
+            app.webViews.buttons["Send message"].tap(); sleep(8)
+            snap(app, "after-send")
+            let back = app.webViews.buttons["Back to runs"]
+            let frame = back.exists ? back.frame : .zero
+            print("BACK-FRAME \(prefix) \(frame) hittable=\(back.exists && back.isHittable) window=\(app.windows.firstMatch.frame)")
+            if back.exists { back.tap() }
+            let returned = app.webViews.buttons["New run"].waitForExistence(timeout: 10)
+            check("back-to-runs-after-send", returned)
+            snap(app, "after-back-tap")
+            if !returned {
+                // A user would scroll or tap again; does the page come back into place?
+                app.webViews.firstMatch.swipeDown(); sleep(2)
+                snap(app, "after-swipe-down")
+                if back.exists { back.tap() }
+                check("back-to-runs-after-swipe", app.webViews.buttons["New run"].waitForExistence(timeout: 10))
+                snap(app, "after-second-back-tap")
+            }
+        } else { check("composer", false) }
+    }
+
+    private func backToRuns(_ app: XCUIApplication) {
+        let back = app.webViews.buttons["Back to runs"]
+        if back.exists && back.isHittable { back.tap(); sleep(2) }
+    }
+
+    private func check(_ name: String, _ ok: Bool) {
+        print("CHECK \(prefix) \(name) \(ok)")
+    }
+
+    private func snap(_ app: XCUIApplication, _ name: String) {
+        shot += 1
+        let attachment = XCTAttachment(screenshot: XCUIScreen.main.screenshot())
+        attachment.name = String(format: "%@-%02d-%@", prefix, shot, name.replacingOccurrences(of: " ", with: "-").replacingOccurrences(of: ",", with: ""))
+        attachment.lifetime = .keepAlways
+        add(attachment)
+    }
+}

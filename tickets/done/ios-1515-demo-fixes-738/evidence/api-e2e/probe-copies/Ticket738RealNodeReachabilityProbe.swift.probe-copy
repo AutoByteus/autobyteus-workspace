@@ -1,0 +1,213 @@
+import XCTest
+
+/// ticket-738 API/E2E PROBE (untracked, never committed; installed only while it runs, then removed; kept as a probe copy in
+/// the evidence): the iOS app against a throwaway node of the commit under test (`ticket-734-node.mjs`, with `/pair`,
+/// `/node-stop`, `/node-start`), for AC-007 and AC-010 on a real node. Tests run in name order on one stack.
+/// - test0: pairs by the link (key `TICKET738_PAIR_KEY`, written by `/pair?key=…` to the secrets file).
+/// - testA (AC-007): a run, the composer, type, Send; the keyboard closes; "Back to runs" below the status bar and it returns.
+/// - testB / testC (AC-010): idle on the standalone run "Video Checker", then on the Team member "mate"; `/node-stop` (the
+///   node's origin refuses connections, its sockets are destroyed, its process stops); within 10 s the run header says
+///   "Not reachable" with no user action; `/node-start`: the header shows the run's status again.
+/// Prints `CHECK <name> <true|false>`, `TIMING <name> <ms>` and `BACK-FRAME` lines.
+final class Ticket738RealNodeReachabilityProbe: XCTestCase {
+    private let timeout: TimeInterval = 90
+    private var shot = 0
+
+    override func setUp() { continueAfterFailure = true }
+
+    func test0PairsByTheLink() throws {
+        let link = try secret(env("TICKET738_PAIR_KEY") ?? "r738")
+        let app = launch(reset: true)
+        XCTAssertTrue(app.buttons["start.scan"].waitForExistence(timeout: timeout))
+        var components = URLComponents()
+        components.scheme = "autobyteus"
+        components.host = "open"
+        components.queryItems = [URLQueryItem(name: "input", value: link)]
+        XCUIDevice.shared.system.open(components.url!)
+        allowSystemPrompt()
+        check("link-pairs-run-list", runRow(app, "Video Checker").waitForExistence(timeout: timeout))
+        snap(app, "run-list")
+    }
+
+    /// AC-007 on a real node: after the send the keyboard closes and the page is back in place.
+    func testAKeyboardSendAndBack() throws {
+        let app = launchSaved()
+        openRun(app, "Video Checker")
+        let back = app.webViews.buttons["Back to runs"]
+        print("BACK-FRAME real-node before \(back.frame)")
+        guard typeInComposer(app, "ECHO_INPUT KB-738 the short version") else { check("composer", false); return }
+        print("BACK-FRAME real-node keyboard-open \(back.frame) keyboard=\(app.keyboards.count)")
+        snap(app, "keyboard-open")
+        app.webViews.buttons["Send message"].tap()
+        check("reply", app.webViews.staticTexts.matching(NSPredicate(format: "label CONTAINS 'KB-738'")).firstMatch.waitForExistence(timeout: timeout))
+        _ = wait(10) { app.keyboards.count == 0 }
+        sleep(2)
+        let frame = back.frame
+        print("BACK-FRAME real-node after-send \(frame) keyboard=\(app.keyboards.count) hittable=\(back.isHittable)")
+        check("keyboard-closed", app.keyboards.count == 0)
+        check("back-below-status-bar", frame.minY >= 62)
+        snap(app, "after-send")
+        back.tap()
+        check("back-returns", app.webViews.buttons["New run"].waitForExistence(timeout: 10))
+        snap(app, "after-back")
+    }
+
+    /// AC-010: an idle standalone run; the node stops.
+    func testBNotReachableOnAStandaloneRun() throws {
+        let app = launchSaved()
+        openRun(app, "Video Checker")
+        try stopAndStart(app, "standalone", body: "VIDEO-574")
+    }
+
+    /// AC-010: an idle Team member; the node stops.
+    func testCNotReachableOnATeamMember() throws {
+        let app = launchSaved()
+        XCTAssertTrue(runRow(app, "Reference Team").waitForExistence(timeout: timeout))
+        let show = app.webViews.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Show members of Reference Team'")).firstMatch
+        if show.waitForExistence(timeout: 10) { show.tap(); sleep(2) }
+        let mate = app.webViews.buttons.matching(NSPredicate(format: "label BEGINSWITH 'mate,'")).firstMatch
+        guard mate.waitForExistence(timeout: 20) else { check("member-row", false); dump(app); return }
+        mate.tap()
+        check("member-opens", app.webViews.buttons["Back to runs"].waitForExistence(timeout: timeout))
+        check("member-name", app.webViews.staticTexts["mate"].waitForExistence(timeout: 20))
+        try stopAndStart(app, "team-member", body: "REF-642")
+    }
+
+    private func stopAndStart(_ app: XCUIApplication, _ name: String, body: String) throws {
+        let notReachable = app.webViews.staticTexts["Not reachable"]
+        check("\(name)-body-before", app.webViews.staticTexts.matching(NSPredicate(format: "label CONTAINS %@", body)).firstMatch.waitForExistence(timeout: 30))
+        sleep(5)
+        check("\(name)-reachable-before", !notReachable.exists)
+        snap(app, "\(name)-idle-before")
+        let stoppedAt = Date()
+        let stopped = controlAsync("/node-stop")
+        let shown = wait(10) { notReachable.exists }
+        let shownMs = Int(Date().timeIntervalSince(stoppedAt) * 1000)
+        print("TIMING \(name)-not-reachable-after-stop-request \(shown ? shownMs : -1)")
+        check("\(name)-not-reachable-within-10s", shown)
+        snap(app, "\(name)-not-reachable")
+        if !shown { dump(app); _ = wait(20) { notReachable.exists }; print("TIMING \(name)-not-reachable-late \(notReachable.exists ? Int(Date().timeIntervalSince(stoppedAt) * 1000) : -1)") }
+        check("\(name)-body-kept", app.webViews.staticTexts.matching(NSPredicate(format: "label CONTAINS %@", body)).firstMatch.exists)
+        check("\(name)-no-recovery-overlay", !app.otherElements["webshell.recoveryOverlay"].exists)
+        wait(for: [stopped], timeout: 150)
+        sleep(10)
+        check("\(name)-still-not-reachable", notReachable.exists)
+        snap(app, "\(name)-still-not-reachable")
+        let startedAt = Date()
+        try control("POST", "/node-start")
+        let back = wait(120) { !notReachable.exists }
+        print("TIMING \(name)-status-after-start \(back ? Int(Date().timeIntervalSince(startedAt) * 1000) : -1)")
+        check("\(name)-status-again", back)
+        sleep(2)
+        snap(app, "\(name)-node-back")
+        check("\(name)-body-after", app.webViews.staticTexts.matching(NSPredicate(format: "label CONTAINS %@", body)).firstMatch.exists)
+    }
+
+    // MARK: Helpers
+
+    private func env(_ key: String) -> String? { ProcessInfo.processInfo.environment[key] }
+
+    private func secret(_ key: String) throws -> String {
+        guard let path = env("TICKET734_SECRETS") else { throw XCTSkip("TICKET734_SECRETS") }
+        let secrets = try JSONSerialization.jsonObject(with: Data(contentsOf: URL(fileURLWithPath: path))) as? [String: Any] ?? [:]
+        guard let link = secrets[key] as? String else { throw XCTSkip("no pairing link \(key)") }
+        return link
+    }
+
+    private func launch(reset: Bool) -> XCUIApplication {
+        XCUIDevice.shared.orientation = .portrait
+        let app = XCUIApplication()
+        app.launchEnvironment["AUTOBYTEUS_CONNECTION_TIMEOUT_SECONDS"] = "20"
+        if reset { app.launchEnvironment["AUTOBYTEUS_RESET_SAVED_NODES"] = "1" }
+        app.launch()
+        return app
+    }
+
+    private func launchSaved() -> XCUIApplication {
+        let app = launch(reset: false)
+        XCTAssertTrue(app.webViews.firstMatch.waitForExistence(timeout: timeout), "the node's page")
+        return app
+    }
+
+    private func runRow(_ app: XCUIApplication, _ start: String) -> XCUIElement {
+        start == "Video Checker"
+            ? app.webViews.buttons.matching(NSPredicate(format: "label BEGINSWITH %@ AND label CONTAINS 'VIDEO-574'", start)).firstMatch
+            : app.webViews.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", start)).firstMatch
+    }
+
+    private func openRun(_ app: XCUIApplication, _ start: String) {
+        let row = runRow(app, start)
+        if row.waitForExistence(timeout: timeout) { row.tap() } else { dump(app) }
+        check("open-\(start)", app.webViews.buttons["Back to runs"].waitForExistence(timeout: timeout))
+    }
+
+    private func typeInComposer(_ app: XCUIApplication, _ text: String) -> Bool {
+        let field = app.webViews.textViews.firstMatch.exists ? app.webViews.textViews.firstMatch
+            : app.webViews.staticTexts.matching(NSPredicate(format: "label BEGINSWITH 'Ask anything' OR label BEGINSWITH 'Message' OR label BEGINSWITH 'Send a message'")).firstMatch
+        guard field.waitForExistence(timeout: 20) else { dump(app); return false }
+        field.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap()
+        sleep(1)
+        app.typeText(text)
+        return true
+    }
+
+    private func allowSystemPrompt() {
+        let springboard = XCUIApplication(bundleIdentifier: "com.apple.springboard")
+        for _ in 0..<2 {
+            let alert = springboard.alerts.firstMatch
+            guard alert.waitForExistence(timeout: 4) else { return }
+            let allow = alert.buttons.matching(NSPredicate(format: "label == 'Allow Paste' OR label == 'Open' OR label == 'Allow'")).firstMatch
+            if allow.exists { allow.tap() } else { alert.buttons.element(boundBy: alert.buttons.count - 1).tap() }
+        }
+    }
+
+    private func controlURL(_ path: String) throws -> URL {
+        guard let port = env("TICKET734_CONTROL_PORT") else { throw XCTSkip("TICKET734_CONTROL_PORT") }
+        return URL(string: "http://127.0.0.1:\(port)\(path)")!
+    }
+
+    private func control(_ method: String, _ path: String) throws {
+        var request = URLRequest(url: try controlURL(path))
+        request.httpMethod = method
+        request.timeoutInterval = 150
+        let done = expectation(description: "control \(path)")
+        URLSession.shared.dataTask(with: request) { data, _, _ in print("CONTROL \(path) \(String(data: data ?? Data(), encoding: .utf8) ?? "")"); done.fulfill() }.resume()
+        wait(for: [done], timeout: 150)
+    }
+
+    /// A control call that does not block: the probe watches the screen while the node stops.
+    private func controlAsync(_ path: String) -> XCTestExpectation {
+        let done = expectation(description: "control \(path)")
+        guard let url = try? controlURL(path) else { done.fulfill(); return done }
+        var request = URLRequest(url: url)
+        request.httpMethod = "POST"
+        request.timeoutInterval = 150
+        URLSession.shared.dataTask(with: request) { data, _, _ in print("CONTROL \(path) \(String(data: data ?? Data(), encoding: .utf8) ?? "")"); done.fulfill() }.resume()
+        return done
+    }
+
+    private func check(_ name: String, _ ok: Bool) {
+        print("CHECK real-node \(name) \(ok)")
+        XCTAssertTrue(ok, name)
+    }
+
+    private func dump(_ app: XCUIApplication) { print("TREE\n\(app.debugDescription)") }
+
+    private func wait(_ timeout: TimeInterval, until condition: @escaping () -> Bool) -> Bool {
+        let deadline = Date().addingTimeInterval(timeout)
+        while Date() < deadline {
+            if condition() { return true }
+            Thread.sleep(forTimeInterval: 0.3)
+        }
+        return false
+    }
+
+    private func snap(_ app: XCUIApplication, _ name: String) {
+        shot += 1
+        let attachment = XCTAttachment(screenshot: XCUIScreen.main.screenshot())
+        attachment.name = String(format: "r738-%02d-%@", shot, name)
+        attachment.lifetime = .keepAlways
+        add(attachment)
+        print("SHOT \(attachment.name ?? name)")
+    }
+}

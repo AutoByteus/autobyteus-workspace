@@ -1,0 +1,90 @@
+// autobyteus-738 API-08 (temporary, AC-015): the run screen's walk in the Android app's WebView on a node of this commit.
+// Real taps and typing through adb (the soft keyboard opens and closes as for a user); readings through raw CDP.
+// Usage: node android-walk.mjs <adb serial> <forwarded CDP port> <output dir>
+import { execFileSync } from 'node:child_process';
+import fs from 'node:fs';
+import path from 'node:path';
+
+const [serial, port, out] = process.argv.slice(2);
+const adbPath = `${process.env.HOME}/Library/Android/sdk/platform-tools/adb`;
+const adb = (...args) => execFileSync(adbPath, ['-s', serial, ...args], { encoding: 'utf8' });
+const sleep = ms => new Promise(resolve => setTimeout(resolve, ms));
+const log = [];
+const note = (step, value) => { log.push({ step, ...value }); console.log(step, JSON.stringify(value)); };
+
+const evaluate = async (expression) => {
+  const pages = await (await fetch(`http://127.0.0.1:${port}/json`)).json();
+  const page = pages.find(p => p.type === 'page' && /\/mobile/.test(p.url));
+  const ws = new WebSocket(page.webSocketDebuggerUrl);
+  await new Promise((resolve, reject) => { ws.onopen = resolve; ws.onerror = reject; });
+  ws.send(JSON.stringify({ id: 1, method: 'Runtime.evaluate', params: { expression, awaitPromise: true, returnByValue: true } }));
+  const answer = await new Promise(resolve => { ws.onmessage = event => { const m = JSON.parse(event.data); if (m.id === 1) resolve(m); }; });
+  ws.close();
+  if (answer.result?.exceptionDetails) throw new Error(JSON.stringify(answer.result.exceptionDetails).slice(0, 400));
+  return answer.result?.result?.value;
+};
+const waitFor = async (label, expression, ms = 30_000) => {
+  const end = Date.now() + ms;
+  while (Date.now() < end) { if (await evaluate(expression)) return true; await sleep(500); }
+  note(`TIMEOUT ${label}`, {}); return false;
+};
+const shot = name => fs.writeFileSync(path.join(out, `${name}.png`), execFileSync(adbPath, ['-s', serial, 'exec-out', 'screencap', '-p']));
+const keyboardShown = () => /mInputShown=true/.test(adb('shell', 'dumpsys', 'input_method'));
+
+// The WebView's position on the screen (device px), to turn CSS rects into taps.
+const dump = adb('exec-out', 'uiautomator', 'dump', '/dev/tty');
+const bounds = /class="android\.webkit\.WebView"[^>]*bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"/.exec(dump);
+const [left, top] = bounds ? [Number(bounds[1]), Number(bounds[2])] : [0, 0];
+const dpr = await evaluate('devicePixelRatio');
+note('webview', { left, top, dpr, found: Boolean(bounds) });
+const tapAt = async (selector) => {
+  const rect = await evaluate(`(() => { const r = document.querySelector(${JSON.stringify(selector)})?.getBoundingClientRect(); return r ? { x: r.x + r.width / 2, y: r.y + r.height / 2 } : null; })()`);
+  if (!rect) throw new Error(`no element ${selector}`);
+  adb('shell', 'input', 'tap', String(Math.round(left + rect.x * dpr)), String(Math.round(top + rect.y * dpr)));
+};
+const reading = () => evaluate(`(() => {
+  const back = document.querySelector('[data-testid="mobile-run-screen"] button[aria-label="Back to runs"]')?.getBoundingClientRect();
+  const composer = document.querySelector('[data-testid="mobile-run-screen"] textarea.composer-text');
+  return { scrollX, scrollY, zoom: visualViewport.scale, vvOffsetTop: visualViewport.offsetTop, vvHeight: visualViewport.height, innerHeight,
+    backTop: back ? back.top : null, composerFont: composer ? getComputedStyle(composer).fontSize : null,
+    composerFits: composer ? composer.getBoundingClientRect().right <= innerWidth && composer.getBoundingClientRect().left >= 0 : null,
+    focused: document.activeElement?.className ?? null, viewport: document.querySelector('meta[name="viewport"]')?.content ?? null };
+})()`);
+
+const results = {};
+await waitFor('run list', `!!document.querySelector('[data-testid="mobile-run-tree"]')`);
+note('list', await reading());
+shot('AND-738-01-run-list');
+const row = await evaluate(`[...document.querySelectorAll('[data-testid^="mobile-run-row-agent:"]')].map(r => r.getAttribute('data-testid'))[0]`);
+await tapAt(`[data-testid="${row}"] [data-testid="mobile-run-open"]`);
+results.opens = await waitFor('run screen', `document.querySelector('[data-testid="mobile-run-screen"]')?.getAttribute('data-state') === 'open'`);
+await sleep(1500);
+const before = await reading();
+note('run-open', before);
+shot('AND-738-02-run-open');
+await tapAt('[data-testid="mobile-run-screen"] textarea.composer-text');
+await sleep(2000);
+results.keyboardOpened = keyboardShown();
+const typing = await reading();
+note('keyboard-open', { ...typing, keyboard: results.keyboardOpened });
+adb('shell', 'input', 'text', 'ECHO_INPUT%sAND-738%sthe%sshort%sversion');
+await sleep(1500);
+shot('AND-738-03-keyboard-open-typed');
+await tapAt('[data-testid="mobile-run-screen"] button[aria-label="Send message"]');
+results.reply = await waitFor('reply', `(document.querySelector('[data-testid="mobile-run-conversation"]')?.innerText ?? '').includes('ECHO:"ECHO_INPUT AND-738')`, 60_000);
+await sleep(3000);
+results.keyboardClosed = !keyboardShown();
+const after = await reading();
+note('after-send', { ...after, keyboard: !results.keyboardClosed });
+shot('AND-738-04-after-send');
+results.noZoom = before.zoom === 1 && typing.zoom === 1 && after.zoom === 1;
+results.noShift = after.scrollX === before.scrollX && after.scrollY === before.scrollY && after.backTop === before.backTop;
+results.composer16 = before.composerFont === '16px' && after.composerFont === '16px';
+results.composerFits = before.composerFits === true && after.composerFits === true;
+await tapAt('[data-testid="mobile-run-screen"] button[aria-label="Back to runs"]');
+results.backReturns = await waitFor('run list again', `!document.querySelector('[data-testid="mobile-run-screen"][data-state="open"]') && !!document.querySelector('[data-testid="mobile-run-tree"]')`, 15_000);
+await sleep(1000);
+shot('AND-738-05-after-back');
+note('results', results);
+fs.writeFileSync(path.join(out, 'AND-738-walk.json'), `${JSON.stringify({ serial, log, results }, null, 2)}\n`);
+process.exit(Object.values(results).every(Boolean) ? 0 : 1);

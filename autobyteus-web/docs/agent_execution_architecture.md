@@ -1956,6 +1956,13 @@ decides how it connects, what counts as success, and how it catches up.
   - Org and collaboration: a persistent failure reports the error and rejects readiness.
     A 4004 close starts the collaboration scheduler over; a credential-refusal close starts
     either one over (the Org's context still requires a reopen).
+  - Agent run: whether the node is reachable is the reconnection's fact (autobyteus-738).
+    It counts retryable losses since the node last bound the stream; at the second one it
+    marks the agent run in `stores/agentRunStreamReachabilityStore.ts`, and a bind, a
+    non-retryable close (the node answered) or the stream's disposal clears the mark. A
+    re-synchronization drops on purpose and counts nothing. The store holds data only and
+    this owner alone writes it; the phone's run screen reads it for its "Not reachable"
+    bar.
 - The store's Agent Connect Rule (`agentRunStore.connectToAgentStream` →
   `requestConnect()`):
   - while `waiting`, it catches up now;
