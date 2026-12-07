@@ -1,6 +1,27 @@
 # Implementation Handoff — followups-685 (autobyteus-685)
 
-The newest round comes first (Round H, then E3, …). Round A (IR-A1) was handed to API/E2E earlier; its section follows unchanged.
+The newest round comes first (Round H's Local Fix, Round H, then E3, …). Round A (IR-A1) was handed to API/E2E earlier; its section follows unchanged.
+
+# Round H, Local Fix CR-H-001 (IR-H2)
+
+- **Trigger:** the code reviewer's failure-origin review CRR-001 (`code-review-report.md`, CR-H-001), after API/E2E's API-REV for Round H. Under load, B-008 fell back to Messages in 3 of 9 runs, and API/E2E's X3 spec reproduced it every time at `19d57ba0d5`.
+- **The cause** (the reviewer's, from the code and the d2 trace):
+  - The open's route push clears its selection token in `onBeforeRouteUpdate` (`useWorkspaceRouteSelection`) before the route, and so the scope, updates.
+  - A pick in that gap read no token, so the Org's default took the tab back.
+  - My IR-H1 comment and first spec case assumed the token clears when the scope arrives. That assumption was wrong.
+- **The fix** (`79b4426c67`, `useRightSideTabs.ts` only, no timers):
+  - The composable tracks the open itself, in `followOpen` (a sync watch on the selection's token, before the scope watch). The open begins at a new token, is committed when that token is cleared, and ends when a scope arrives after that.
+  - A scope that arrives before the commit (none, or an interim view) does not end it.
+  - A pick records the open in progress, not the live token.
+  - Once the open's scope applies, that scope coming back keeps the pick, and another scope releases it and gets its default. This closes OBS-H-1 (X2).
+  - The module comment now states this, replacing the wrong one at lines 27–30.
+- **Tests:**
+  - X3 is durable in `useRightSideTabs.contextualDefault.spec.ts`, with a second case: an interim scope before the commit keeps the pick, and then another scope releases it.
+  - At `19d57ba0d5` both new cases fail (H-13); at `79b4426c67` the spec passes 10/10.
+  - API/E2E's X1–X3 (`useRightSideTabs.apiProbe.spec.ts.txt`) pass 3/3 on the fix (run from a temporary copy, not committed).
+  - Every spec that touches `useRightSideTabs`: 9 files, 117/117. `pnpm typecheck`: PASS, production 0, tests at the baseline.
+  - The real stack under env -i (a fresh synthetic seed under /tmp): B-008 and B-009 Pass in 3 of 3 runs (H-14). The load was 8–13, so those runs were not under load; the repeated run under load is in API/E2E's rerun plan.
+- **Rerun plan for API/E2E** (the reviewer's): X3 (now durable), the contextual-default spec, `RightSideTabs.spec.ts`, the web typecheck; B-008 repeated under load and B-009 on the real stack. The phone probe and the whole web suite stand, since the change stays in `useRightSideTabs.ts`.
 
 # Round H (IR-H1)
 

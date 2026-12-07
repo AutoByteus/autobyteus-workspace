@@ -4,6 +4,7 @@
 
 | Revision ID | Triggering Role / Report / Round | Finding IDs | Classification | Related Revision IDs | Result |
 | --- | --- | --- | --- | --- | --- |
+| IR-H2 | `/code_reviewer`, CRR-001 (failure-origin review of Round H) | CR-H-001 | `Local Fix` (Round H) | SR-019, CRR-001 | The open tracked from its token to its scope (the token is cleared at the route push, before the scope); X3 durable, red at `19d57ba0d5`; OBS-H-1 closed; B-008 and B-009 3 of 3. Next `/api_e2e_engineer` |
 | IR-H1 | `/solution_designer`, `design-spec.md` Round H (SR-019, `16bb02751e`) | FU-751-04, FU-738-005 | `Initial Baseline` (Round H) | SR-019 | H1: a pick during an open stands (the open by its selection intent; the latest open begun); cause confirmed on the real stack; spec red then green; B-008 Pass. H2: one doc bullet. Next `/api_e2e_engineer` |
 | IR-A1 | `/solution_designer`, `design-spec.md` Round A (SR-001, `32d1cfc3de`) | N/A | `Initial Baseline` (Round A) | SR-001 | A-1…A-4 implemented (test code only); every failure under load classified; next `/api_e2e_engineer` |
 | IR-B1 | `/solution_designer`, `design-spec.md` Round B (SR-002 `bb75067eb2`; SR-005 `c49e1ffd72`) | B-1 findings: the Org delete defect, §5.3 vs the 461 model (both decided in SR-005) | `Initial Baseline` (Round B) | SR-002, SR-005 | B-1…B-4 implemented; B-3 is the one product line; next `/api_e2e_engineer` |
@@ -148,3 +149,19 @@
 - Local validation and result: `implementation-handoff.md`, Round H, Checks Run.
 - Next recipient or routing: `/api_e2e_engineer`.
 - Remaining limitations or risks: the Team case (a Team member click, then a tab at once) is covered by the same rule, but only the Org case was probed.
+
+### IR-H2 — Round H, Local Fix CR-H-001
+
+- Triggering role, report path, and round: the code reviewer, `code-review-report.md` CRR-001 (CR-H-001); Round H.
+- Triggering finding IDs: CR-H-001; also closes OBS-H-1.
+- Classification: `Local Fix`.
+- Prior authoritative result: IR-H1. A pick read the live token, which the route push clears before the scope arrives.
+- Current authoritative result: the open is tracked from its token to its scope; a pick belongs to the open in progress; the pick is released when another scope applies.
+- Related solution revision IDs: SR-019.
+- Related architecture-review, code-review, API/E2E and delivery revision IDs: CRR-001; API/E2E's Round H report (X1–X3).
+- Why this implementation revision is recorded: CR-H-001.
+- Approved behavior or requirement IDs affected: REQ-H1.
+- Implementation delta: `79b4426c67`: `useRightSideTabs.ts` (`followOpen`, `openInProgress`, `openCommitted`, `explicitTabOpen`, `pickedScopeKey`, the module comment) and two spec cases.
+- Local validation and result: `implementation-handoff.md`, "Round H, Local Fix CR-H-001".
+- Next recipient or routing: `/api_e2e_engineer` (the reviewer's rerun plan); B-009 then goes to the code reviewer's test-code review.
+- Remaining limitations or risks: the real-stack runs were at low load; the repeated run under load is API/E2E's.
