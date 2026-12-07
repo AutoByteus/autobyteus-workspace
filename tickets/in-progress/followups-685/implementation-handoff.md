@@ -1,6 +1,32 @@
 # Implementation Handoff — followups-685 (autobyteus-685)
 
-The newest round comes first (Round H's Local Fix, Round H, then E3, …). Round A (IR-A1) was handed to API/E2E earlier; its section follows unchanged.
+The newest round comes first (Round H's Local Fixes, Round H, then E3, …). Round A (IR-A1) was handed to API/E2E earlier; its section follows unchanged.
+
+# Round H, Local Fix CR-H-002 (IR-H3): returned as a Design Impact
+
+- **Trigger:** the code reviewer's CRR-002 (`code-review-report.md`, CR-H-002). At `79b4426c67`, an open that settles with no pick (X4), never clears its token (X5), or brings no scope change (S-H4) stays "in progress". A later ordinary pick then latches onto it, and Back (a scope change with no token) skips the default (B-010).
+- **The fix** (`74465ba2f2`, `useRightSideTabs.ts` only, no timers):
+  - An open settles at the first scope applied after it began, picked or not. A `null` key is not a scope.
+  - It also settles when another run is shown in the same scope: another member of the Org already shown (S-H4, through a watch on the shown run).
+  - Its end no longer depends on the token being cleared, and `openCommitted` is gone. After it settles, a pick is ordinary, and the next different scope gets its default.
+  - The scope of a picked open keeps the pick when it comes back; another scope releases it.
+  - The module comment states this rule.
+- **Tests:**
+  - X4, X5 and two S-H4 cases (the pick after, and before, the other member is shown) are durable. All four fail at `79b4426c67` (H-16) and pass at `74465ba2f2`, 14/14 (H-15).
+  - The interim case now uses a `null` interim, the evidenced shape (rule 11).
+  - X1–X3, "open C began and committed", the same scope reopened, Projects and the pick with no host mounted stay green.
+  - Every spec file that references `useRightSideTabs`: 9 files, 121/121 (H-18).
+  - `pnpm typecheck`: PASS, production 0, test-file errors at the baseline (H-19; the load was 31 at the start).
+  - The real stack was **not run** this round. The design may change, so B-008, B-009, the forced gap and B-010 wait for that decision.
+- **Why this goes to the Solution Designer, not to API/E2E** (the reviewer's condition: "If neither works within `useRightSideTabs`, return it to the Solution Designer rather than widening the fix"):
+  - An open that changes nothing on screen never settles. Neither its token nor the scope or run shown says it is over.
+  - A real path: a click on the row of the Team already selected. `onSelectTeam` (`useWorkspaceHistorySelectionActions.ts`) begins a token, then only toggles the tree: no route push, no target change. `onOpenTeamRun` on the selected Team does the same.
+  - After that click, a pick latches onto the open. Back to a chat keeps the pick, where the base shows Activity. H-17 is a throwaway spec case (not committed): `artifacts`, expected `progress`. This is a D-17 regression on that path; it is also present at `79b4426c67`.
+  - Inside `useRightSideTabs`, nothing tells this open apart from X5's (a token, never cleared, with its scope still to come) or from a pick in the gap of an open from Org A to Org B (another scope shown at the pick). The open's target, or its root run, is known only to the click handlers that begin the token.
+  - **The options I see:**
+    - (a) The open carries its target: for example, `beginSelectionIntent` takes the target's root run, or a no-change open ends its own token. This widens the fix to the token's callers (about 25 call sites, or only the ones that change nothing).
+    - (b) A pick made while a scope is shown is ordinary; only a pick with no scope shown (a `null` key, as in B-008) belongs to the open. This fixes the no-change opens inside the composable. But it loses a pick made in the gap of an open from Org A to Org B, unless the key passes through `null` in between. That is not established on the real stack.
+    - (c) Accept the no-change path as a residual of REQ-H1, and record it as a follow-up.
 
 # Round H, Local Fix CR-H-001 (IR-H2)
 

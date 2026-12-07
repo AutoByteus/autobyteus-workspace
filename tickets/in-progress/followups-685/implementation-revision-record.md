@@ -4,6 +4,7 @@
 
 | Revision ID | Triggering Role / Report / Round | Finding IDs | Classification | Related Revision IDs | Result |
 | --- | --- | --- | --- | --- | --- |
+| IR-H3 | `/code_reviewer`, CRR-002 (failure-origin review of Round H) | CR-H-002 | `Local Fix` (Round H), returned as a Design Impact | SR-019, CRR-002 | An open settles at its first scope shown, or another run shown in that scope; X4, X5 and S-H4 durable, red at `79b4426c67`; an open that changes nothing (a click on the selected Team's row) cannot settle inside `useRightSideTabs`. Next `/solution_designer` |
 | IR-H2 | `/code_reviewer`, CRR-001 (failure-origin review of Round H) | CR-H-001 | `Local Fix` (Round H) | SR-019, CRR-001 | The open tracked from its token to its scope (the token is cleared at the route push, before the scope); X3 durable, red at `19d57ba0d5`; OBS-H-1 closed; B-008 and B-009 3 of 3. Next `/api_e2e_engineer` |
 | IR-H1 | `/solution_designer`, `design-spec.md` Round H (SR-019, `16bb02751e`) | FU-751-04, FU-738-005 | `Initial Baseline` (Round H) | SR-019 | H1: a pick during an open stands (the open by its selection intent; the latest open begun); cause confirmed on the real stack; spec red then green; B-008 Pass. H2: one doc bullet. Next `/api_e2e_engineer` |
 | IR-A1 | `/solution_designer`, `design-spec.md` Round A (SR-001, `32d1cfc3de`) | N/A | `Initial Baseline` (Round A) | SR-001 | A-1…A-4 implemented (test code only); every failure under load classified; next `/api_e2e_engineer` |
@@ -149,6 +150,20 @@
 - Local validation and result: `implementation-handoff.md`, Round H, Checks Run.
 - Next recipient or routing: `/api_e2e_engineer`.
 - Remaining limitations or risks: the Team case (a Team member click, then a tab at once) is covered by the same rule, but only the Org case was probed.
+
+### IR-H3 — Round H, Local Fix CR-H-002 (returned as a Design Impact)
+
+- Triggering role, report path, and round: the code reviewer, `code-review-report.md` CRR-002 (CR-H-002); Round H.
+- Triggering finding IDs: CR-H-002 (S-H3, S-H4).
+- Classification: `Local Fix`, returned to the Solution Designer as a `Design Impact` for the path the composable cannot settle.
+- Prior authoritative result: IR-H2. An open ended only when it was picked and its token cleared, so a stale open captured later picks.
+- Current authoritative result: an open settles at the first scope applied after it began, or when another run is shown in the same scope. An open that changes nothing on screen (a click on the selected Team's row) never settles, and a later pick holds through Back (H-17).
+- Related solution revision IDs: SR-019.
+- Related architecture-review, code-review, API/E2E and delivery revision IDs: CRR-002; API/E2E's API-J02 (X4, X5) and API-J04 (B-010).
+- Why this implementation revision is recorded: CR-H-002.
+- Approved behavior or requirement IDs affected: REQ-H1 and its "Unchanged" D-17 list.
+- Implementation delta: `74465ba2f2`: `useRightSideTabs.ts` (`settleOpen`, `shownRunKey`, `followShownRun`; `openCommitted` removed; the module comment) and the spec (X4, X5, two S-H4 cases, and the interim case with a `null` interim).
+- Local validation and result: `implementation-handoff.md`, "Round H, Local Fix CR-H-002". The real stack was not run; it waits for the design decision.
 
 ### IR-H2 — Round H, Local Fix CR-H-001
 
