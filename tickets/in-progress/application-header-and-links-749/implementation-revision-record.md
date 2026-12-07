@@ -6,7 +6,8 @@ The current code and `implementation-handoff.md` remain authoritative. This reco
 
 | Revision ID | Triggering Role / Report / Round | Finding IDs | Classification | Related Revision IDs | Result |
 | --- | --- | --- | --- | --- | --- |
-| IR-001 | Solution Designer package after ARCH-REV-004 and ARCH-REV-005 (Pass) | N/A | `Initial Baseline` | SR-001…SR-009, ARCH-REV-004, ARCH-REV-005 | Implemented; handed to code review |
+| IR-001 | Solution Designer package after ARCH-REV-004 and ARCH-REV-005 (Pass) | N/A | `Initial Baseline` | SR-001…SR-009, ARCH-REV-004, ARCH-REV-005 | Implemented; code review CRR-001 Fail (Local Fix) |
+| IR-002 | Code Reviewer, `code-review-report.md`, CRR-001 (round 1) | CR-001, CR-002 | `Local Fix` | SR-007, SR-008, CRR-001 | Both fixed in `e6c941f45a`; back to code review |
 
 ## Revision Entries
 
@@ -38,3 +39,35 @@ The current code and `implementation-handoff.md` remain authoritative. This reco
   `window.open`. The browser probe run 3 (IMP-09) did not start: the load stayed 63–162.
 - Next recipient or routing: Code Reviewer (Medium / High).
 - Remaining limitations or risks: the browser probe HL-05…HL-12 was not rendered (load); the packaged desktop probe was not run (Checks Run, Not run); the 732 durable probe `application-full-mode-probe.mjs` still expects the removed bar (left to API/E2E).
+
+### IR-002 — CR-001 (visit ends on Enter again) and CR-002 (held Space)
+
+- Triggering role, report path, and round: Code Reviewer, `code-review-report.md`, CRR-001 (round 1, Full Review).
+- Triggering finding IDs: CR-001 (Low), CR-002 (Medium).
+- Classification: `Local Fix`. Size and risk unchanged: Medium / High.
+- Prior authoritative result: IR-001, `1619dc6c7c`…`9d52ff56d5`.
+- Current authoritative result: `e6c941f45a` plus this record's ticket commit.
+- Related solution revision IDs: SR-007, SR-008 (Link Opening Rules).
+- Related architecture-review revision IDs: N/A.
+- Related code-review revision IDs: CRR-001.
+- Related API/E2E revision IDs: N/A.
+- Related delivery revision IDs: N/A.
+- Why recorded: two deviations from the Link Opening Rules.
+- Approved behavior or requirement IDs affected: BEH-004, REQ-006.
+- Implementation delta:
+  - CR-001: `stores/applicationHostStore.ts` gains `visit` (a counter, +1 in `enter` and when the shown app changes);
+    `stores/applicationLinksStore.ts` ends the opener's visit on `host.visit` instead of `host.shownApplicationId`. Entering
+    the shown app again (its running row, the card's Enter, Try again) now starts a new visit: the Cancel count starts
+    over. IR-001's handoff assumption ("the Cancel count is kept then") is withdrawn.
+  - CR-002: `components/applications/fullMode/ApplicationLinkConfirm.vue` keeps the keys whose first keydown it saw
+    (cleared for each new box). A repeat keydown of an unseen key is prevented and does nothing; its keyup is prevented
+    too. So a key held from before (Space as well as Enter, any key) never makes the focused button active or clicks it.
+    A key pressed in the box keeps its default.
+- Local validation:
+  - IMP-12: the box, host store and opener specs, 42 tests, pass on `e6c941f45a`; the two new cases fail on the old two
+    source files (`checks/IMP-12-before-fix.log`: 2 failed).
+  - IMP-13: web typecheck gate PASS (85 in 35, baseline).
+  - IMP-14: the reviewer's held-Space probe with the fixed handler in headless Chromium: held from before → 0 clicks;
+    pressed in the box after the guard → 1 click (`crr-001/held-space-fixed-probe.out`).
+- Next recipient: Code Reviewer (Targeted Delta Review).
+- Remaining limitations: unchanged from IR-001 (browser probe run 3 and the packaged desktop probe not run).

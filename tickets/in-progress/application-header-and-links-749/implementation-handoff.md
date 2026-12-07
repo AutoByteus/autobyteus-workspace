@@ -19,17 +19,21 @@ Worktree `/Users/normy/autobyteus_org/autobyteus-worktrees/application-header-an
   (VIS-021…030); `evidence/repro/header-and-links-repro.mjs` (R1).
 - Design review report: `design-review-report.md`.
 - Architecture review revision record: `architecture-review-revision-record.md`.
-- Triggering rework report: N/A (initial round).
+- Triggering rework report: `code-review-report.md` (CRR-001, round 1: Fail, Local Fix).
 
 ## Current Implementation Summary
 
-- Implementation cycle: `Initial`
+- Implementation cycle: `Local Fix` (round 2)
 - Implementation revision record: `implementation-revision-record.md`
-- Current implementation revision ID: `IR-001`
+- Current implementation revision ID: `IR-002` (on IR-001)
 - Related solution revision IDs: SR-001…SR-009
 - Related architecture-review revision IDs: ARCH-REV-004, ARCH-REV-005
-- Related code-review / API/E2E / delivery revision IDs: N/A
-- Triggering finding IDs: N/A
+- Related code-review / API/E2E / delivery revision IDs: CRR-001 / N/A / N/A
+- Triggering finding IDs: CR-001, CR-002 — both fixed in `e6c941f45a`:
+  - CR-001: entering the shown app again now ends the link visit (host store `visit` counter; the links store ends the
+    visit on it).
+  - CR-002: the box ignores keys whose keydown it did not see first; their repeat keydowns and keyup are prevented, so a
+    Space held from before never makes Open active or clicks it.
 
 In plain words: an entered application now shows only its own header. Its controls (Full screen, Agent activity,
 Configure, Reload page, Stop) are in a ⋯ menu on its row under Applications, or on its tile in the strip. Full screen is the
@@ -57,7 +61,7 @@ switch to take that back. A paired phone can no longer start, stop, reload or co
 | BEH-001 (REQ-001, REQ-002; DS-001) | No AutoByteus row above the app; controls in the shown row's ⋯ and the strip tile; items per state | `RunningApplicationRows.vue` (rows = node's running apps + the shown app; dot, spinner, red dot, pulse; sr-only status words) → `ApplicationControlsMenu.vue` (`row`/`strip`, teleported, keyboard) → `useApplicationControls.ts` (`ITEMS_BY_STATUS`, `run`) → `applicationHostStore` (`openSidePanel`, `reloadPage`, `requestStop`, `enterFullScreen`, `controlsMenuOpen`); `LeftSidebarStrip.vue` tile under Applications; `ApplicationFullModeHost.vue` without the bar; couldn't-start card with Configure + Try again | Done. Bar and floating control removed (`git rm`) |
 | BEH-001 (DS-002) | Full screen = the screen's own; Esc out; focus back to ⋯/tile; desktop Esc note | `applicationFullScreen.ts` (`documentElement` only) → `applicationHostStore.enterFullScreen`/`endFullScreen` and its `fullscreenchange` watcher → host watch sets `application_full_screen` and returns focus to the first visible `[data-full-screen-return]`; `ApplicationFullScreenEscNote.vue` (desktop, 3 s) | Done. Ends on Esc, shown-app change, Stop, Enter again |
 | BEH-002, BEH-003 (REQ-003, REQ-005; DS-003) | Outside link click and `openExternalLink` → the user's browser | SDK `application-external-links.ts` (composedPath, `<a>`/SVG `xlink:href`, click + middle click, skips `download`, non-web, in-page, `defaultPrevented`) → event L (contracts) → `ApplicationIframeHost.vue` (own window, origin `null`, own app and launch; logs without the URL) → `ApplicationSurface.vue` (only once bootstrapped) → `applicationLinksStore.request` → opener → box (`ApplicationLinkConfirm.vue`) or open → desktop: `window.open('about:blank')` (consumed, denied by main) then `electronAPI.openApplicationLink` → `application-page:open-url` (`electron/links/externalLinkIpc.ts`, scheme re-check, log line without URL) → `shell.openExternal`; browser: `window.open(url,'_blank','noopener,noreferrer')` | Done |
-| BEH-004 (REQ-004, REQ-006) | Refusals; box with 500 ms guard; quiet 3 s; two Cancels → visit | `applicationExternalLinkOpener.ts`: busy (box or a request being decided), not shown/running, something open (menu, side panel, Stop question, drawer), not http(s), AutoByteus/node origin, no activation, quiet; checks again after the trust lookup; `confirm` guard 500 ms; `cancel` counts; `endVisit` on every shown-app change. Box: Enter ignores `repeat`, Enter on Cancel is Cancel's; Esc cancels; Tab trapped; Esc that ends Full screen cancels the box (host) | Done |
+| BEH-004 (REQ-004, REQ-006) | Refusals; box with 500 ms guard; quiet 3 s; two Cancels → visit | `applicationExternalLinkOpener.ts`: busy (box or a request being decided), not shown/running, something open (menu, side panel, Stop question, drawer), not http(s), AutoByteus/node origin, no activation, quiet; checks again after the trust lookup; `confirm` guard 500 ms; `cancel` counts; `endVisit` on each new visit (`applicationHostStore.visit`: every `enter`, also of the shown app, and every shown-app change; IR-002). Box: a key whose first keydown the box did not see (held from before) does nothing and its repeats and keyup are prevented (IR-002); Enter ignores `repeat`, Enter on Cancel is Cancel's; Esc cancels; Tab trapped; Esc that ends Full screen cancels the box (host) | Done |
 | REQ-007 | "Don't ask again" on the node; Links section; forgotten on removal | Server: table `__autobyteus_application_link_trust` (global platform state store), `ApplicationLinkTrustStore`, `ApplicationLinkTrustService`, `GET`/`PUT /rest/applications/:id/link-settings` (`application-availability.ts`; 404 unknown app, 400 unless exactly `{askBeforeOpening: boolean}`), `forgetApplications(goneApplicationIds)` in the package removal's `finalizeAfterCommit` (the catalog transition now passes the committed plan's gone IDs). Web: `ApplicationLinksSection.vue` last in `ApplicationLaunchSetupPanel.vue` (page card and panel) | Done |
 | REQ-008 (SR-009) | Phone refused on application actions; reads open | `node-route-permissions.ts` `OWNER_APPLICATION_ACTIONS` (method-aware): POST ensure-ready, stop, reload; PUT configuration; PUT/DELETE execution-resource-configurations/:slotKey; GET/PUT link-settings → OWNER. `node_access_model.md` NA-7 wording and row NAS-63 | Done; tests per route and method |
 
@@ -83,8 +87,8 @@ switch to take that back. A paired phone can no longer start, stop, reload or co
   superseded by the Link Opening Rules (SR-007/SR-008): no separate per-second limit was added; the 3 s quiet period
   after a Cancel is the opener's own `APPLICATION_LINK_QUIET_MS` (same length as the extension bridge's
   `EXTENSION_PAGE_OPEN_URL_INTERVAL_MS`; the bridge is unchanged).
-- A visit ends whenever the shown application changes (leaving it, or another app shown). Entering the same app again
-  while it is shown does not change it, so the Cancel count is kept then.
+- A visit ends when the user leaves the shown application, another app is shown, or the user enters it again (the
+  design's text; IR-001's reading that Enter again keeps the Cancel count was wrong and is withdrawn: CR-001).
 - The packages composition now takes the runtime's `hostManagement` (catalog transition and link trust) as one input, so
   `build-studio-server.ts` stays at 500 non-empty lines.
 - **732 application routes (ARCH-REV-004 note):** before this change none of `/rest/applications/...` was listed in
@@ -163,7 +167,13 @@ Evidence files are in `tickets/in-progress/application-header-and-links-749/evid
 | IMP-10 | Hidden Electron 42 window, native input (`sendInputEvent`): does consumption hold after `window.open`? `electron evidence/premise6/main.cjs` | n/a (harness only) | Electron 42.11.16 / Chromium 148 | Chromium activation (design premise A-14) | REQ-004 | Pass (holds) | `premise6/drive.log`, `premise6/README.md` | `after-open active=false` and every `+Nms active=false` |
 | IMP-11 | Run 2 of the browser probe (before the P6 fix of the probe) | `1619dc6c7c`'s code (pre-commit tree) | headless Chromium | HL-01…HL-04 | AC-001, AC-006 | HL-01…03 Pass; HL-04 failed on a CDP artifact (P6) | `probe-browser-run2/result.json`, `HL-0*.png` | `"activationAfterOpen": true` |
 
+| IMP-12 | `vitest run --maxWorkers=2` box (`ApplicationLinkConfirm.spec.ts`, incl. new CR-001 and CR-002 cases), `applicationHostStore.spec.ts`, `applicationExternalLinkOpener.spec.ts`; and the box spec against the old two source files | `e6c941f45a` | happy-dom, load 116–175 | IR-002 fixes | BEH-004, REQ-006 | Pass; the new cases fail on the old code | `checks/IMP-12-crr001-web-specs.log`, `checks/IMP-12-before-fix.log` | `Tests  42 passed (42)`; before fix `2 failed` (CR-001, CR-002) |
+| IMP-13 | `pnpm -C autobyteus-web typecheck` | `e6c941f45a` | same | web types | — | Pass | `checks/IMP-13-crr001-web-typecheck.log` | `85 in 35 files (baseline 85 in 35 files)`, `PASS` |
+| IMP-14 | The reviewer's held-Space probe with the fixed key handling copied in, plus a Space pressed in the box | `e6c941f45a`'s handler (copied) | headless Chromium (playwright-core 1.58.2) | Chromium's native Space activation of the focused button | REQ-006, CR-002 | Pass | `crr-001/held-space-fixed-probe.mjs`, `.out` | `heldFromBefore.clicks 0`, `pressedInBox.clicks 1`, `"pass":true` |
+
 - Base merged this round: `No`.
+- IR-002 rerun scope: only the web files of the fix changed; IMP-12…IMP-14 cover them. IMP-01…IMP-11 are unchanged
+  (no server, SDK, contract or Electron file changed; the other web specs do not reach the visit or the box's keys).
 - Not run, and why:
   - **Packaged desktop probe** (design step 6, AC-001/AC-003 desktop): not run. No test seam exists for
     `shell.openExternal` in the isolated instance, so a link would open in the founder's real default browser (AC-003 says
