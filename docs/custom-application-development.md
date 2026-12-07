@@ -159,7 +159,7 @@ The default command builds a disposable package, starts the real selected-applic
 autobyteus-app dev --host studio --studio-url http://127.0.0.1:8000
 ```
 
-Studio mode packs the configured output, imports or finds that exact local package through the public API of a running AutoByteus, and requests package reload after rebuild. It needs no installation on disk, only a running AutoByteus. Use the entered application's **⋯** menu → **Reload page** in Studio to remount the current view.
+Studio mode packs the configured output, imports or finds that exact local package through the public API of a running AutoByteus, and requests package reload after rebuild. It needs no installation on disk, only a running AutoByteus. In Studio, use **⋯** → **Reload page** on the entered application's row under **Applications** (or its tile in the collapsed navigation) to remount the current view.
 
 Both development modes use the same atomic package publication path. A watched
 rebuild never exposes a partially assembled package to either host.

@@ -1,0 +1,9 @@
+gate-server-typecheck exit 0
+gate-web-typecheck exit 0
+gate-contract-dist exit 0
+own-sdk-contracts exit 0
+own-frontend-sdk exit 0
+own-devkit exit 0
+own-web-specs exit 0
+own-electron-specs exit 0
+own-server-unit exit 0
