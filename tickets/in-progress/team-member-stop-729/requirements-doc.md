@@ -2,8 +2,8 @@
 
 ## Document Status
 
-- Status: `Approved` (SR-002)
-- Current solution revision ID: `SR-002`
+- Status: `Ready for Approval` (SR-003 delta: REQ-002 and DEC-002 reopened by the founder; REQ-001, REQ-003…005 stay Approved at SR-002 and are built)
+- Current solution revision ID: `SR-003` (in progress)
 - Package identifier: `team-member-stop-729`
 - Request / ticket: autobyteus-729, "Stop on a Team member seems to stop the WHOLE Team, not just that member"
 - Requested by: `/project_task_manager` (run `project_task_manager_7c8dce0c4a8b44f88e776a83809dee03`), for the founder
@@ -188,3 +188,17 @@ None.
 - Approval recorded: `Yes` (SR-002; see Document Status).
 - Requirements internally consistent after DEC-004 (b): `Yes`.
 - Ready for design: `Yes`. Build waits for the PM's word that beta.10 is published (merge freeze on personal).
+
+## SR-003 — Founder's change to the Settings stop (proposed, waits for his yes)
+
+**His words** (2026-12-04, in this conversation, with a screenshot of desktop Agent Configuration for the member "solution designer", "In software engineering team", Running, red stop square): "I am talking about the stop in the setting … when you click setting for a certain member and you show the setting of that member … if you click stop, it should stop the individual member instead of [the whole team], because there's some member in the team, they're still working." This reverses DEC-002 and replaces REQ-002 (the wording-only fix built in 397f4c5787 and reverted in 171159a9eb).
+
+| ID | Proposed requirement | Replaces |
+| --- | --- | --- |
+| REQ-002 (rev) | In a Team member's Settings (a standalone Team's member or a Team copy's member; phone and desktop; "This agent"), the stop stops **only that member**: its turn ends and its runtime is released; it shows stopped (grey); the other members keep working; the Team run stays live; runs it delegated are unchanged (461). One tap, no confirmation (458 DEC-003 kept). | REQ-002 (SR-002) |
+| REQ-006 | While that member is stopped and the Team runs, its runtime, model and thinking can be changed and saved for that member only; its next message starts it on the new settings. The other members' settings are unchanged. | 458 DEC-004 for members ("only a stopped Team changes") |
+| REQ-007 | Stopping the whole Team stays available where the Team itself is shown (the "Team settings" view, the Team's own Settings and its run-list row), worded with the Team's name. | — |
+| DEC-005 (Needs user) | A stopped member gets a message from a teammate: (a) it starts again and answers (as an AGY member does today after a Stop; as a stopped agent run resumes on its next message) — recommended; (b) it stays stopped until you send it a message yourself (its messages wait). | — |
+| DEC-006 (Solution Designer) | Org members (an Org's own agents and the members of a Team inside an Org): not in this ticket; the node has no per-member switch for Orgs (A-19). Follow-up. | — |
+
+Feasibility (investigation A-18, A-19): the node already stops one member of a live Team and changes only that member's launch, for automatic runtime switches (autobyteus-646 R-11, `TeamMemberRuntimeSwitch`: quiet stop of the member, commit of that member's launch into the Team tree, `replaceSelection`, next input activates it); each member handle has `releaseRuntimeForUserStop()` and `replaceSelection()` allowed while that member is stopped. A user-facing member stop and member Save build on these.
