@@ -1025,18 +1025,32 @@ Everything else stands with the commit it passed on, whole-suite results include
 
 ## Repository Finalization
 
-@@FINALIZATION@@
+- Bootstrap context source: `RELEASE.md` "Finalization Target" (remote `origin`, branch `personal`, `--no-ff`).
+- Ticket branch: `codex/followups-685-round-h` (before delivery: local head `0c5847def1`, the code reviewer's commit, not pushed; remote head `34ecd8c636`).
+- Ticket branch commit result: `Completed`: on `delivery/followups-685-round-h`, merge `ffc81e87d8` (base refresh) and `49301e8541` (records, archive).
+- Ticket branch push result: `Completed`: `34ecd8c636..49301e8541`, a fast-forward; it carries API/E2E's and code review's commits that had only existed locally.
+- Finalization target remote / branch: `origin` / `personal`.
+- Target advanced after verification: `No`: `origin/personal` stayed at `7a1ae3d340` from the merge to the push (fetched before the ticket-branch push and again before the push to `personal`).
+- Target branch update result: `Completed`: `finalize/followups-685-round-h` from `origin/personal`.
+- Merge into target result: `Completed`: `93f09088f5`. Its tree equals the delivery branch's (`61f0298962`). Net diff outside `tickets/`: the five files of the round.
+- Gates before the push: `scripts/check_secrets.sh origin/personal..HEAD` on the delivery tip (21 commits) and on the merged state (22 commits): `PASS (no secrets found)`; `check_repository_artifact_hygiene.py` exit 0 both times.
+- Push target branch result: `Completed`: `7a1ae3d340..93f09088f5`.
+- User's checkout of the target branch (`/Users/normy/autobyteus_org/autobyteus-workspace-superrepo`): `Updated to 93f09088f5` (it was on `personal` at `7a1ae3d340` with no local commits; its six uncommitted tracked files are untouched and none was among the 192 files the update changed; `git merge --ff-only`); updated again to this record's commit after its push.
+- Repository finalization status: `Completed`
 
 ## Release / Publication / Deployment
 
 - Applicable: `No`
-- Pipelines triggered and their results: @@PIPELINES@@
+- Pipelines triggered and their results: the ticket-branch push started one run, `Application SDK Release` `47862908311` (the base merge brought SDK package files into the pushed range; a branch push only runs the `verify` job, and `publish` needs an `application-sdk-v*` tag): `success` (`verify` passed, `publish` skipped). The push to `personal` holds no workflow path and started none.
 - Release/publication/deployment result: `Not required`
 - Release notes: updated for the next stable release.
 
 ## Post-Finalization Cleanup
 
-@@CLEANUP@@
+- Done after this record is pushed; the terminal message states the results:
+  - ticket worktree `/Users/normy/autobyteus_org/autobyteus-worktrees/followups-685-h` (checked: only build output beside tracked files, head on `personal`, no process of it running) and the delivery worktree `followups-685-h-delivery`, then `git worktree prune`;
+  - local branches `codex/followups-685-round-h`, `delivery/followups-685-round-h`, `finalize/followups-685-round-h`; the remote ticket branch stays;
+  - delivery's scratch folder `/tmp/del685h`. API/E2E's `/tmp/api685h` (about 15 GB) is API/E2E's to remove at Terminal, as its report says.
 
 ## Environment Or Persisted-Data Transition Notes
 
@@ -1053,5 +1067,11 @@ Everything else stands with the commit it passed on, whole-suite results include
 
 ## Final Status
 
-@@FINAL@@
+- Verification complete (from the evidence): `Yes`.
+- Repository finalization complete: `Yes` (`personal` at `93f09088f5` plus this record's commit).
+- Release/deployment: `Not required`.
+- Safe cleanup: done right after this record's push.
+- Unresolved blocker: `None`.
+- Successful terminal package eligible for return: `Yes`.
+- Terminal package sent to the Solution Designer: after this commit.
 
