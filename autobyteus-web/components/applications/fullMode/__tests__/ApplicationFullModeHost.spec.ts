@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { createPinia, setActivePinia } from 'pinia'
 import { defineComponent, h, nextTick, reactive } from 'vue'
 import { flushPromises, mount } from '@vue/test-utils'
@@ -48,6 +48,8 @@ vi.mock('~/utils/mobileFeatureGates', () => ({ isFeatureAvailableInRuntime: () =
 import ApplicationFullModeHost from '../ApplicationFullModeHost.vue'
 import { useAppLayoutStore } from '~/stores/appLayoutStore'
 import { useApplicationHostStore } from '~/stores/applicationHostStore'
+import { useApplicationLinksStore } from '~/stores/applicationLinksStore'
+import { installFullScreenDouble, type FullScreenDouble } from '~/utils/application/__tests__/fullScreenDouble'
 import { useRunningApplicationsStore } from '~/stores/runningApplicationsStore'
 
 const stub = (name: string, testId: string, emits: string[] = []) => defineComponent({
@@ -63,8 +65,6 @@ const mountHost = () => mount(ApplicationFullModeHost, {
   global: {
     stubs: {
       ApplicationKeptPage: stub('ApplicationKeptPage', 'kept-page'),
-      ApplicationFullModeBar: stub('ApplicationFullModeBar', 'bar', ['full-screen', 'configure', 'activity', 'reload', 'stop']),
-      ApplicationFullScreenControl: stub('ApplicationFullScreenControl', 'full-screen-control', ['action']),
       ApplicationLaunchSetupPanel: stub('ApplicationLaunchSetupPanel', 'configure'),
       ApplicationAgentActivityList: stub('ApplicationAgentActivityList', 'activity'),
       ApplicationStopDialog: stub('ApplicationStopDialog', 'stop-dialog'),
@@ -83,7 +83,11 @@ const feed = (applications: { applicationId: string; state: 'STARTING' | 'RUNNIN
   useRunningApplicationsStore().applyMessage({ type: 'RUNNING_APPLICATIONS', payload: { applications, stoppedApplicationIds: stopped } })
 
 describe('ApplicationFullModeHost (autobyteus-732, DS-002)', () => {
+  let fullScreenDouble: FullScreenDouble
+  afterEach(() => fullScreenDouble.restore())
+
   beforeEach(() => {
+    fullScreenDouble = installFullScreenDouble()
     setActivePinia(createPinia())
     mocks.route = reactive({ path: '/applications', query: {}, fullPath: '/applications' })
     mocks.router.push.mockReset()
@@ -109,7 +113,8 @@ describe('ApplicationFullModeHost (autobyteus-732, DS-002)', () => {
     const page = wrapper.get(`[data-testid="application-kept-page-${APP}"]`)
     const launchId = page.get('[data-testid="kept-page"]').attributes('data-launch')
     expect(page.classes()).not.toContain('invisible')
-    expect(wrapper.find('[data-testid="bar"]').exists()).toBe(true)
+    // autobyteus-749 (VIS-001): nothing of AutoByteus above the page: the full-mode area holds only the page area.
+    expect(wrapper.get('[data-testid="application-full-mode"]').element.children).toHaveLength(1)
 
     await goTo('/agents')
     const hidden = wrapper.get(`[data-testid="application-kept-page-${APP}"]`)
@@ -152,22 +157,63 @@ describe('ApplicationFullModeHost (autobyteus-732, DS-002)', () => {
     expect(mocks.router.push).toHaveBeenCalledWith('/workspace')
   })
 
-  it('Full screen hides the bar and the navigation for this visit; the floating control offers the way back', async () => {
+  it('749 DS-002: Full screen is the screen\'s own; Esc ends it, returns the navigation and focuses the visible controls', async () => {
     const wrapper = mountHost()
     const host = useApplicationHostStore()
     host.enter(APP, '/agents')
     await goTo(`/applications/${APP}`, { view: 'app' })
     await vi.waitFor(() => expect(host.getLaunchState(APP).status).toBe('ready'))
+    const hiddenTrigger = document.createElement('button')
+    hiddenTrigger.setAttribute('data-full-screen-return', '')
+    const visibleTrigger = document.createElement('button')
+    visibleTrigger.setAttribute('data-full-screen-return', '')
+    visibleTrigger.getClientRects = () => [{}] as unknown as DOMRectList
+    hiddenTrigger.getClientRects = () => [] as unknown as DOMRectList
+    document.body.append(hiddenTrigger, visibleTrigger)
 
-    wrapper.getComponent({ name: 'ApplicationFullModeBar' }).vm.$emit('full-screen', true)
+    await host.enterFullScreen()
     await nextTick()
     expect(useAppLayoutStore().hostShellPresentation).toBe('application_full_screen')
-    expect(wrapper.find('[data-testid="bar"]').exists()).toBe(false)
 
-    wrapper.getComponent({ name: 'ApplicationFullScreenControl' }).vm.$emit('action', 'back')
-    expect(mocks.router.push).toHaveBeenCalledWith('/agents')
+    fullScreenDouble.pressEsc()
+    await flushPromises()
+    expect(host.fullScreen).toBe(false)
+    expect(useAppLayoutStore().hostShellPresentation).toBe('standard')
+    expect(document.activeElement).toBe(visibleTrigger)
+    hiddenTrigger.remove()
+    visibleTrigger.remove()
+    wrapper.unmount()
+  })
+
+  it('749 A-02: the Esc that ends Full screen with a link box open cancels the box', async () => {
+    mountHost()
+    const host = useApplicationHostStore()
+    const links = useApplicationLinksStore()
+    host.enter(APP, '/agents')
+    await goTo(`/applications/${APP}`, { view: 'app' })
+    await vi.waitFor(() => expect(host.getLaunchState(APP).status).toBe('ready'))
+    await host.enterFullScreen()
+    await nextTick()
+    const cancel = vi.spyOn(links, 'cancel')
+    links.pending = { applicationId: APP, url: 'https://example.com/', shownAt: 0 }
+
+    fullScreenDouble.pressEsc()
+    await flushPromises()
+    expect(cancel).toHaveBeenCalledTimes(1)
+  })
+
+  it('leaving the app ends Full screen and closes its side panel', async () => {
+    mountHost()
+    const host = useApplicationHostStore()
+    host.enter(APP, '/agents')
+    await goTo(`/applications/${APP}`, { view: 'app' })
+    await vi.waitFor(() => expect(host.getLaunchState(APP).status).toBe('ready'))
+    await host.enterFullScreen()
+    host.openSidePanel('activity')
     await goTo('/agents')
     expect(host.fullScreen).toBe(false)
+    expect(fullScreenDouble.element()).toBeNull()
+    expect(host.sidePanel).toBeNull()
     expect(useAppLayoutStore().hostShellPresentation).toBe('standard')
   })
 
@@ -181,6 +227,11 @@ describe('ApplicationFullModeHost (autobyteus-732, DS-002)', () => {
     await nextTick()
 
     expect(wrapper.get('[data-testid="application-full-mode-failed"]').text()).toContain('exit code 1')
+    // 749 (VIS-019): the card points to the likely fix: Configure opens the side panel, then Try again.
+    expect(wrapper.get('[data-testid="application-full-mode-failed-body"]').text()).toBe('applications.fullMode.failedBody')
+    await wrapper.get('[data-testid="application-full-mode-failed-configure"]').trigger('click')
+    expect(host.sidePanel).toBe('configure')
+    host.closeSidePanel()
     mocks.fetchMock.mockResolvedValueOnce({ ok: true, json: async () => ({ state: 'ready', ready: true, lastFailure: null }) })
     await wrapper.get('[data-testid="application-full-mode-try-again"]').trigger('click')
     await vi.waitFor(() => expect(host.getLaunchState(APP).status).toBe('ready'))
@@ -193,7 +244,7 @@ describe('ApplicationFullModeHost (autobyteus-732, DS-002)', () => {
     feed([{ applicationId: APP, state: 'RUNNING', workingAgentCount: 2 }])
     await goTo(`/applications/${APP}`, { view: 'app' })
 
-    wrapper.getComponent({ name: 'ApplicationFullModeBar' }).vm.$emit('activity')
+    host.openSidePanel('activity')
     await nextTick()
     const panel = wrapper.get('[data-testid="application-activity-panel"]')
     expect(panel.attributes('role')).toBe('dialog')
@@ -202,11 +253,8 @@ describe('ApplicationFullModeHost (autobyteus-732, DS-002)', () => {
     await panel.trigger('keydown', { key: 'Escape' })
     expect(wrapper.find('[data-testid="application-activity-panel"]').exists()).toBe(false)
 
-    wrapper.getComponent({ name: 'ApplicationFullModeBar' }).vm.$emit('configure')
+    host.openSidePanel('configure')
     await nextTick()
     expect(wrapper.find('[data-testid="application-configure-panel"]').exists()).toBe(true)
-
-    wrapper.getComponent({ name: 'ApplicationFullModeBar' }).vm.$emit('stop')
-    expect(host.stopRequestApplicationId).toBe(APP)
   })
 })

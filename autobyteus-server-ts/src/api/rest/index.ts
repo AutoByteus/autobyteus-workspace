@@ -87,6 +87,7 @@ export async function registerRestRoutes(
     gateway: dependencies.application.backend,
     availabilityService: dependencies.application.availability,
     lifecycle: dependencies.lifecycleReadiness,
+    linkSettings: dependencies.application.linkSettings,
   });
   await registerApplicationExecutionResourceRoutes(
     app,

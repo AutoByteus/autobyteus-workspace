@@ -1,0 +1,1 @@
+{"browser":"145.0.7632.6","seen":[{"kind":"http","url":"/","auth":"Bearer test-token"},{"kind":"http","url":"/favicon.ico","auth":"Bearer test-token"},{"kind":"ws-upgrade","url":"/ws/x","auth":null}]}

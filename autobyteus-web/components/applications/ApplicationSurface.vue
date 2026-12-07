@@ -32,6 +32,7 @@
           @bridge-error="handleBridgeError"
           @bootstrap-delivered="handleBootstrapDelivered"
           @ready="handleReady"
+          @open-link="handleOpenLink"
         />
       </div>
 
@@ -96,6 +97,7 @@ import {
 } from '@autobyteus/application-sdk-contracts'
 import ApplicationIframeHost from '~/components/applications/ApplicationIframeHost.vue'
 import { useLocalization } from '~/composables/useLocalization'
+import { useApplicationLinksStore } from '~/stores/applicationLinksStore'
 import type { ApplicationDetailRecord } from '~/stores/applicationStore'
 import { useWindowNodeContextStore } from '~/stores/windowNodeContextStore'
 import { isFeatureAvailableInRuntime } from '~/utils/mobileFeatureGates'
@@ -328,6 +330,14 @@ const handleBootstrapDelivered = (payload: {
   launchState.value = 'bootstrapped'
   launchError.value = null
   pendingBootstrapEnvelope.value = null
+}
+
+/** autobyteus-749 (DS-003): the page's link request goes to the window's opener, which applies the Link Opening Rules. */
+const applicationLinks = useApplicationLinksStore()
+const handleOpenLink = (url: string): void => {
+  const descriptor = launchDescriptor.value
+  if (!descriptor || launchState.value !== 'bootstrapped') return
+  void applicationLinks.request({ applicationId: descriptor.applicationId, url })
 }
 
 const handleBridgeError = (message: string): void => {

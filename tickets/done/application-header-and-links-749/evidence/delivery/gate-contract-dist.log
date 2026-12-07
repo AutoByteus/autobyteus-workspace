@@ -1,0 +1,20 @@
+# gate-contract-dist
+# commit d7633505e60d53acb89bebb74a0ad53a4730b6a1
+# start Mon Dec  7 14:41:57 CET 2026
+14:41  up 5 days, 21:06, 9 users, load averages: 49.25 71.68 85.61
+# cmd: pnpm check:contract-dist
+
+> autobyteus-workspace@ check:contract-dist /Users/normy/autobyteus_org/autobyteus-worktrees/application-header-and-links-749
+> node scripts/check-contract-dist.mjs
+
+[check:contract-dist] building autobyteus-agent-presentation-contracts, autobyteus-collaboration-stream-contracts, autobyteus-team-stream-contracts
+Scope: 3 of 13 workspace projects
+autobyteus-agent-presentation-contracts build$ tsc -p tsconfig.build.json
+autobyteus-agent-presentation-contracts build: Done
+...byteus-collaboration-stream-contracts build$ tsc -p tsconfig.build.json
+...byteus-collaboration-stream-contracts build: Done
+autobyteus-team-stream-contracts build$ tsc -p tsconfig.build.json
+autobyteus-team-stream-contracts build: Done
+[check:contract-dist] PASS: the tracked dist/ of 3 contract packages matches their source.
+# exit 0
+# end Mon Dec  7 14:42:01 CET 2026

@@ -19,8 +19,9 @@ Shows Applications as a first-class top-level module, resolves whether the modul
 - `components/applications/ApplicationIframeHost.vue`
 - `components/applications/fullMode/ApplicationFullModeHost.vue`
 - `components/applications/fullMode/ApplicationKeptPage.vue`
-- `components/applications/fullMode/ApplicationFullModeBar.vue`
-- `components/applications/fullMode/ApplicationFullScreenControl.vue`
+- `components/applications/fullMode/ApplicationControlsMenu.vue`
+- `components/applications/fullMode/ApplicationFullScreenEscNote.vue`
+- `components/applications/fullMode/ApplicationLinkConfirm.vue`
 - `components/applications/fullMode/ApplicationStopDialog.vue`
 - `components/applications/RunningApplicationRows.vue`
 - `components/applications/ApplicationRunningChip.vue`
@@ -29,6 +30,10 @@ Shows Applications as a first-class top-level module, resolves whether the modul
 - `stores/runningApplicationsStore.ts`
 - `services/runningApplications/runningApplicationsFeed.ts`
 - `composables/useApplicationEntry.ts`
+- `composables/useApplicationControls.ts`
+- `stores/applicationLinksStore.ts`
+- `utils/application/applicationExternalLinkOpener.ts`
+- `utils/application/applicationFullScreen.ts`
 - `composables/applications/useApplicationAgentActivity.ts`
 - `composables/applications/useApplicationRunOwner.ts`
 - `components/applications/setup/ApplicationExecutionResourceSlotEditor.vue`
@@ -39,6 +44,7 @@ Shows Applications as a first-class top-level module, resolves whether the modul
 - `components/applications/setup/ApplicationConfigurationFieldInput.vue`
 - `components/applications/setup/ApplicationLaunchReadinessNotice.vue`
 - `components/applications/setup/ApplicationRuntimeSignInFix.vue`
+- `components/applications/setup/ApplicationLinksSection.vue`
 - `utils/application/applicationLaunchReadinessNotice.ts`
 - `composables/useApplicationConfiguration.ts`
 - `utils/application/applicationRestClient.ts`
@@ -93,22 +99,22 @@ The store also owns stale-response protection for node switches: late catalog or
 
 An application is **entered** from its card, its page or its running row (`useApplicationEntry().enterApplication`). Entering
 opens it beside the navigation at `/applications/:id?view=app`; browser Back and every other navigation leave it like any
-screen. Leaving does not stop it: only **Stop** does (the card, the page, the bar's menu or the Full screen menu, always
+screen. Leaving does not stop it: only **Stop** does (the card, the page, or the controls menu of its row or strip tile, always
 through `ApplicationStopDialog.vue`, which says how many working agents stop with it).
 
 Ownership:
 
 - `applicationHostStore` owns this window's **kept pages**: one launch per entered application (`launches`,
   `keptApplicationIds`), the shown application, the screen to return to (`returnRoute`), Full screen for the current visit,
-  and the Stop request. `enter(id, returnTo)` starts the app through `POST /rest/applications/:id/backend/ensure-ready` (the
+  what the shown application's controls opened (its side panel, a controls menu) and the Stop request. `enter(id, returnTo)` starts the app through `POST /rest/applications/:id/backend/ensure-ready` (the
   node's Enter, which also clears the user's stop mark) unless the page is already kept; `attach(id)` keeps a new page for an
   app the node already runs; `reloadPage(id)` gives the page a new launch; `confirmStop()` calls
   `POST /rest/applications/:id/backend/stop` and closes the page, or keeps the dialog open with the failure ("Try again").
 - `runningApplicationsStore` holds the node's running list from `/ws/applications/running`
   (`services/runningApplications/runningApplicationsFeed.ts`, a `NodeChangeFeed`): each running app's state
   (`STARTING`, `RUNNING`, `STOPPING`) and working-agent count, and the apps the user stopped. Every running mark reads it:
-  the Applications strip dot and tooltip, the running rows under Applications, the card and page chips, the bar's count and
-  the Stop dialog. The web never infers "running" from its own pages. A message closes the kept pages of the apps in
+  the Applications strip dot and tooltip, the running rows under Applications, the card and page chips, the controls menu's
+  count and the Stop dialog. The web never infers "running" from its own pages. A message closes the kept pages of the apps in
   `stoppedApplicationIds` only (a Stop in another window); a failed or crashed backend keeps its page, which shows
   "couldn't start" with Try again.
 - `ApplicationFullModeHost.vue` (mounted once in `layouts/default.vue`) draws every kept page and keeps the feed open while
@@ -124,11 +130,43 @@ Ownership:
   A page that shows without the AutoByteus navigation declares `definePageMeta({ hostNavigation: false })`
   (`types/pageMeta.d.ts`): the layout hides its left panel, drawer and strip, as Full screen does, and the host stays
   mounted, hidden and inert. Settings is such a page, so going to Settings and back keeps an app's page and its state.
-- The bar (`ApplicationFullModeBar.vue`) names the app, shows its working agents, and offers Full screen and a menu:
-  Agent activity, Configure, Reload page and Stop. Agent activity and Configure open in a side panel over the app (Esc
-  closes it). **Full screen** (`appLayoutStore.hostShellPresentation = 'application_full_screen'`) hides the bar and the
-  navigation for this visit; `ApplicationFullScreenControl.vue` is its one floating control (the same actions, Exit full
-  screen and Back).
+- **No AutoByteus row above an entered application** (autobyteus-749): the application's page starts at the top of the
+  main area, so its own header is the only one. Its controls are in the navigation: the shown application's running row
+  (`RunningApplicationRows.vue`) carries one ⋯, and when the panel is collapsed or the window is narrow the strip shows
+  the application's tile right under Applications. Both open `ApplicationControlsMenu.vue` (`row`, or `strip` with the
+  application's name as its header). `useApplicationControls.ts` decides which items each state offers and runs them, so
+  the two menus always agree: running offers Full screen │ Agent activity (with "N working") · Configure · Reload page │
+  Stop application; starting offers Agent activity, Configure │ Stop; couldn't start offers Agent activity and Configure;
+  stopping offers nothing (no ⋯, no tile). A running row's dot pulses while its agents work. Agent activity and Configure
+  open in a side panel over the app (Esc closes it). The couldn't-start card offers Configure and Try again.
+- **Full screen** is the screen's own full screen of AutoByteus's page (`utils/application/applicationFullScreen.ts`;
+  `applicationHostStore.enterFullScreen()`); it hides the navigation
+  (`appLayoutStore.hostShellPresentation = 'application_full_screen'`). Esc, the browser's own controls, leaving or Stop
+  end it; only the document's own full screen counts (a video in the page going full screen is not Full screen). When it
+  ends, focus returns to the visible ⋯ or strip tile (`data-full-screen-return`). The desktop app shows "Press Esc to exit
+  full screen" for 3 s (`ApplicationFullScreenEscNote.vue`); a browser shows its own note.
+- **Outside links** (autobyteus-749): the page cannot open a window itself (the sandbox stays unchanged). The SDK posts
+  `autobyteus.application.ui.open-link` for a click on an outside `http(s)` link or `openExternalLink(url)`
+  (`application-bundle-iframe-contract.md`). `ApplicationIframeHost.vue` accepts it only from its own page, for its own
+  application and launch, and never logs the URL; `ApplicationSurface.vue` passes it on once the page is bootstrapped to
+  `applicationLinksStore`, whose opener (`utils/application/applicationExternalLinkOpener.ts`) applies the Link Opening
+  Rules:
+  - Refused silently: another request is in hand (the box is open or a request is being decided); the application is not
+    the one shown and running; a controls menu, side panel, the Stop question or the narrow drawer is open; not
+    `http`/`https`; an address of AutoByteus or its node; no recent click or key press in the window
+    (`navigator.userActivation.isActive`); within 3 s after a Cancel, or for the rest of the visit after two Cancels in a
+    row (an Open resets the count; leaving the application ends the visit).
+  - Otherwise the node's link trust decides (`GET /rest/applications/:id/link-settings`), and the checks run again. An
+    application that asks gets AutoByteus's box (`ApplicationLinkConfirm.vue`): its name, the full address with the site in
+    bold, "Don't ask again", Cancel and Open. Open and Enter do nothing for the box's first 500 ms; a held key is ignored;
+    Esc cancels. A trusted application opens at once, one link per click.
+  - Opening: the desktop app consumes the click (`window.open('about:blank')`, which main denies) and sends
+    `application-page:open-url` to main, which checks the scheme again and opens the user's default browser. A browser
+    (remote access) uses `window.open(url, '_blank', 'noopener,noreferrer')`.
+  - The application's Configure (page and panel) ends with **Links** (`ApplicationLinksSection.vue`): "Ask before
+    opening", on by default; "Don't ask again" turns it off. It applies at once and is kept on the node
+    (`PUT /rest/applications/:id/link-settings`; owner only). The node forgets it when the application leaves the
+    catalog: its package is removed, or an update or reload drops it (the catalog transition, next to its secrets).
 
 The host launch does **not** create an agent run or team run. It only ensures the application backend is ready and gives
 the page one `iframeLaunchId` for iframe bootstrap correlation. Saving settings after entry does not reload the page;
@@ -259,7 +297,7 @@ not pass a Vue Proxy to `structuredClone` or lose the saved selection/config.
 
 The runs an application starts are not in the user's run list unless "Show application runs" is on. They are listed in the
 app's **Agent activity** (`applicationAgentActivity` GraphQL query, `useApplicationAgentActivity`, read again whenever the
-running feed changes the app's state or working count), on its page and in the bar's side panel. A row opens the run in the
+running feed changes the app's state or working count), on its page and in the side panel its controls menu opens. A row opens the run in the
 normal run view (`useApplicationAgentRunOpening`, the product's one run route).
 
 Such a run carries its owner (`application { applicationId name }` on run history items, workspace groups and resume

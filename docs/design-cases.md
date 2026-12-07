@@ -591,3 +591,18 @@ Principle 1 (several kinds or forms).
 - **The fix:** every arrow is a button that calls only its view's toggle for that kind (`toggleRun`, `toggleTeam`, `toggleAgentOrgRun`, `toggleAgentOrgTeam`); row clicks unchanged. Tests per kind.
 - **Why it mattered:** one control looked the same on every row and behaved three ways, for a month, under a test that pinned the broken kind.
 - **Notice it by:** a control shared by several row or subject kinds that is wired per kind (`v-if="kind === 'agent'"` for the working one, `v-else` for a picture); trace and test the control for each kind the spec names.
+
+### Case 44: A New Dependency Placed Without The Repository's Boundary Tests And Without The Owner That Already Does The Same Work (autobyteus-749 SR-007 → SR-010, CRR-005 CR-004)
+
+Cited as Case 42 in autobyteus-749's records.
+
+Principles 4 (capability-area reuse) and 9 (dependency direction).
+
+- **The design said (SR-007):** forget an application's link trust when its package is removed, by having `ApplicationPackageCommandService.removeApplicationPackage` call the trust service in its `finalizeAfterCommit`.
+- **What the repository already had:**
+  - The architecture test `tests/architecture/application-framework-boundaries.test.ts` (AFB-003) allows `application-packages` to reach `application-orchestration` only through the catalog transition service.
+  - `ApplicationCatalogTransitionService` already cleans up after applications that leave the catalog: it removes their secrets with `committedPlan.goneApplicationIds` after each commit.
+  - Three design reviews and three code reviews passed the import. The whole unit suite then failed on AFB-003 in API/E2E.
+- **The fix (SR-010):** the transition owner forgets the trust of gone applications next to the secrets, through a narrow dependency, and never throws after the commit. A package update that drops an application now forgets it too, as removal does.
+- **Why it mattered:** the import broke a standing boundary rule, and the cleanup would have run in one of two places that handle the same event (gone applications).
+- **Notice it by:** a new import across subsystems. Before placing it, run or read the repository's architecture boundary tests, and search for the owner that already reacts to the same event (here "applications leave the catalog").

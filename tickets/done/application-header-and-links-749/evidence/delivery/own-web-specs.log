@@ -1,0 +1,113 @@
+# own-web-specs
+# commit d7633505e60d53acb89bebb74a0ad53a4730b6a1
+# start Mon Dec  7 14:42:38 CET 2026
+14:42  up 5 days, 21:06, 9 users, load averages: 53.27 69.52 84.09
+# cmd: iso env NUXT_TEST=true pnpm exec vitest run components/applications/__tests__/ApplicationIframeHost.spec.ts components/applications/__tests__/ApplicationLaunchSetupPanel.spec.ts components/applications/__tests__/ApplicationSurface.spec.ts components/applications/__tests__/applicationRunOwnership.spec.ts components/applications/fullMode/__tests__/ApplicationControlsMenu.spec.ts components/applications/fullMode/__tests__/ApplicationFullModeHost.spec.ts components/applications/fullMode/__tests__/ApplicationLinkConfirm.spec.ts components/layout/__tests__/LeftSidebarStrip.spec.ts stores/__tests__/applicationHostStore.spec.ts utils/application/__tests__/applicationExternalLinkOpener.spec.ts --maxWorkers=2
+isElectronBuild false
+[Electron Module] Skipping electron module setup: BUILD_TARGET is not electron
+Duplicated imports "getters", the one from "/Users/normy/autobyteus_org/autobyteus-worktrees/application-header-and-links-749/autobyteus-web/stores/agentTeamContextsStore.ts" has been ignored and "/Users/normy/autobyteus_org/autobyteus-worktrees/application-header-and-links-749/autobyteus-web/stores/serverStore.ts" is used
+Duplicated imports "getters", the one from "/Users/normy/autobyteus_org/autobyteus-worktrees/application-header-and-links-749/autobyteus-web/stores/agentSelectionStore.ts" has been ignored and "/Users/normy/autobyteus_org/autobyteus-worktrees/application-header-and-links-749/autobyteus-web/stores/serverStore.ts" is used
+Duplicated imports "actions", the one from "/Users/normy/autobyteus_org/autobyteus-worktrees/application-header-and-links-749/autobyteus-web/stores/agentRunStore.ts" has been ignored and "/Users/normy/autobyteus_org/autobyteus-worktrees/application-header-and-links-749/autobyteus-web/stores/semanticMemoryFolderStore.ts" is used
+
+ RUN  v3.2.7 /Users/normy/autobyteus_org/autobyteus-worktrees/application-header-and-links-749/autobyteus-web
+
+Duplicated imports "getters", the one from "/Users/normy/autobyteus_org/autobyteus-worktrees/application-header-and-links-749/autobyteus-web/stores/agentTeamContextsStore.ts" has been ignored and "/Users/normy/autobyteus_org/autobyteus-worktrees/application-header-and-links-749/autobyteus-web/stores/serverStore.ts" is used
+Duplicated imports "getters", the one from "/Users/normy/autobyteus_org/autobyteus-worktrees/application-header-and-links-749/autobyteus-web/stores/agentSelectionStore.ts" has been ignored and "/Users/normy/autobyteus_org/autobyteus-worktrees/application-header-and-links-749/autobyteus-web/stores/serverStore.ts" is used
+Duplicated imports "actions", the one from "/Users/normy/autobyteus_org/autobyteus-worktrees/application-header-and-links-749/autobyteus-web/stores/agentRunStore.ts" has been ignored and "/Users/normy/autobyteus_org/autobyteus-worktrees/application-header-and-links-749/autobyteus-web/stores/semanticMemoryFolderStore.ts" is used
+stderr | stores/__tests__/applicationHostStore.spec.ts
+Warning: KaTeX doesn't work in quirks mode. Make sure your website has a suitable doctype.
+
+stderr | components/applications/fullMode/__tests__/ApplicationLinkConfirm.spec.ts
+Warning: KaTeX doesn't work in quirks mode. Make sure your website has a suitable doctype.
+
+stdout | components/applications/fullMode/__tests__/ApplicationLinkConfirm.spec.ts
+serverStore: Initializing server config
+serverStore: Not in Electron environment. Skipping server initialization.
+
+stdout | stores/__tests__/applicationHostStore.spec.ts
+serverStore: Initializing server config
+serverStore: Not in Electron environment. Skipping server initialization.
+
+ ✓ components/applications/fullMode/__tests__/ApplicationLinkConfirm.spec.ts (13 tests) 61ms
+ ✓ stores/__tests__/applicationHostStore.spec.ts (11 tests) 217ms
+stderr | components/applications/fullMode/__tests__/ApplicationFullModeHost.spec.ts
+Warning: KaTeX doesn't work in quirks mode. Make sure your website has a suitable doctype.
+
+stderr | components/layout/__tests__/LeftSidebarStrip.spec.ts
+Warning: KaTeX doesn't work in quirks mode. Make sure your website has a suitable doctype.
+
+stdout | components/applications/fullMode/__tests__/ApplicationFullModeHost.spec.ts
+serverStore: Initializing server config
+serverStore: Not in Electron environment. Skipping server initialization.
+
+stdout | components/layout/__tests__/LeftSidebarStrip.spec.ts
+serverStore: Initializing server config
+serverStore: Not in Electron environment. Skipping server initialization.
+
+ ✓ components/applications/fullMode/__tests__/ApplicationFullModeHost.spec.ts (9 tests) 124ms
+ ✓ components/layout/__tests__/LeftSidebarStrip.spec.ts (17 tests) 83ms
+stderr | components/applications/__tests__/ApplicationLaunchSetupPanel.spec.ts
+Warning: KaTeX doesn't work in quirks mode. Make sure your website has a suitable doctype.
+
+stderr | components/applications/fullMode/__tests__/ApplicationControlsMenu.spec.ts
+Warning: KaTeX doesn't work in quirks mode. Make sure your website has a suitable doctype.
+
+stdout | components/applications/fullMode/__tests__/ApplicationControlsMenu.spec.ts
+serverStore: Initializing server config
+serverStore: Not in Electron environment. Skipping server initialization.
+
+stdout | components/applications/__tests__/ApplicationLaunchSetupPanel.spec.ts
+serverStore: Initializing server config
+serverStore: Not in Electron environment. Skipping server initialization.
+
+ ✓ components/applications/fullMode/__tests__/ApplicationControlsMenu.spec.ts (11 tests) 89ms
+ ✓ components/applications/__tests__/ApplicationLaunchSetupPanel.spec.ts (3 tests) 47ms
+stderr | components/applications/__tests__/ApplicationSurface.spec.ts
+Warning: KaTeX doesn't work in quirks mode. Make sure your website has a suitable doctype.
+
+stderr | components/applications/__tests__/applicationRunOwnership.spec.ts
+Warning: KaTeX doesn't work in quirks mode. Make sure your website has a suitable doctype.
+
+stdout | components/applications/__tests__/ApplicationSurface.spec.ts
+serverStore: Initializing server config
+serverStore: Not in Electron environment. Skipping server initialization.
+
+stderr | components/applications/__tests__/ApplicationSurface.spec.ts > ApplicationSurface > keeps bootstrap failures inside the transition state and allows retry without revealing the canvas
+[ApplicationSurface] launch failed applicationId=bundle-app__pkg__sample-app iframeLaunchId=bundle-app__pkg__sample-app::iframe-launch-1 message=Bootstrap bridge failed
+
+stderr | components/applications/__tests__/ApplicationSurface.spec.ts > ApplicationSurface > shows the failure state when the node has no page for the application, and fetches again on retry
+[ApplicationSurface] page descriptor unavailable applicationId=bundle-app__pkg__sample-app message=Application 'bundle-app__pkg__sample-app' was not found.
+
+ ✓ components/applications/__tests__/ApplicationSurface.spec.ts (7 tests) 28ms
+stdout | components/applications/__tests__/applicationRunOwnership.spec.ts
+serverStore: Initializing server config
+serverStore: Not in Electron environment. Skipping server initialization.
+
+ ✓ components/applications/__tests__/applicationRunOwnership.spec.ts (10 tests) 35ms
+stderr | components/applications/__tests__/ApplicationIframeHost.spec.ts
+Warning: KaTeX doesn't work in quirks mode. Make sure your website has a suitable doctype.
+
+stderr | utils/application/__tests__/applicationExternalLinkOpener.spec.ts
+Warning: KaTeX doesn't work in quirks mode. Make sure your website has a suitable doctype.
+
+stdout | components/applications/__tests__/ApplicationIframeHost.spec.ts
+serverStore: Initializing server config
+serverStore: Not in Electron environment. Skipping server initialization.
+
+stderr | components/applications/__tests__/ApplicationIframeHost.spec.ts > ApplicationIframeHost > emits a bridge error when the bootstrap payload cannot be cloned into postMessage
+[ApplicationIframeHost] bridge error applicationId=bundle-app__pkg__sample-app iframeLaunchId=bundle-app__pkg__sample-app::iframe-launch-1 message=Failed to execute 'postMessage' on 'Window': #<Object> could not be cloned.
+
+ ✓ components/applications/__tests__/ApplicationIframeHost.spec.ts (3 tests) 14ms
+stdout | utils/application/__tests__/applicationExternalLinkOpener.spec.ts
+serverStore: Initializing server config
+serverStore: Not in Electron environment. Skipping server initialization.
+
+ ✓ utils/application/__tests__/applicationExternalLinkOpener.spec.ts (19 tests) 8ms
+
+ Test Files  10 passed (10)
+      Tests  103 passed (103)
+   Start at  14:42:41
+   Duration  15.15s (transform 4.50s, setup 23.61s, collect 1.68s, tests 707ms, environment 1.52s, prepare 1.03s)
+
+# exit 0
+# end Mon Dec  7 14:42:56 CET 2026

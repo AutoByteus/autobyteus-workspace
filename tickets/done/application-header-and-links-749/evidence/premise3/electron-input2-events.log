@@ -1,0 +1,3 @@
+INPUT {"type":"mouseDown","x":40.97999954223633,"y":119.75,"t":1796625910443}
+MAIN sendInputEvent click at 265,18 (frame A link l1)
+INPUT {"type":"mouseDown","x":265,"y":18,"t":1796625917644}

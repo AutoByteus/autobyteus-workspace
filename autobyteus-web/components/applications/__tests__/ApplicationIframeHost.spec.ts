@@ -3,6 +3,7 @@ import { mount } from '@vue/test-utils'
 import { nextTick } from 'vue'
 import {
   createApplicationHostBootstrapEnvelope,
+  createApplicationOpenLinkEnvelope,
   createApplicationUiReadyEnvelope,
 } from '@autobyteus/application-sdk-contracts'
 import ApplicationIframeHost from '../ApplicationIframeHost.vue'
@@ -220,6 +221,38 @@ describe('ApplicationIframeHost', () => {
       "Failed to execute 'postMessage' on 'Window': #<Object> could not be cloned.",
     ]])
 
+    wrapper.unmount()
+  })
+
+  it('autobyteus-749 (event L): passes a link request on only from its own page, for its own app and launch, and never logs the link', async () => {
+    const info = vi.spyOn(console, 'info').mockImplementation(() => undefined)
+    const wrapper = mount(ApplicationIframeHost, { props: { descriptor, bootstrapEnvelope: null } })
+    const iframe = wrapper.get('iframe')
+    const contentWindowMock = { postMessage: vi.fn() }
+    Object.defineProperty(iframe.element, 'contentWindow', { value: contentWindowMock, configurable: true })
+    const url = 'https://www.reddit.com/r/startups/?secret=abc'
+    const send = async (data: unknown, origin = PAGE_ORIGIN, source: unknown = contentWindowMock) => {
+      const message = new MessageEvent('message', { data, origin })
+      Object.defineProperty(message, 'source', { value: source, configurable: true })
+      window.dispatchEvent(message)
+      await nextTick()
+    }
+    const valid = { applicationId: descriptor.applicationId, iframeLaunchId: descriptor.iframeLaunchId, url }
+
+    await send(createApplicationOpenLinkEnvelope(valid), NODE_ORIGIN)
+    await send(createApplicationOpenLinkEnvelope(valid), PAGE_ORIGIN, { postMessage: vi.fn() })
+    await send(createApplicationOpenLinkEnvelope({ ...valid, applicationId: 'bundle-app__pkg__other' }))
+    await send(createApplicationOpenLinkEnvelope({ ...valid, iframeLaunchId: 'stale-iframe-launch' }))
+    await send({ ...createApplicationOpenLinkEnvelope(valid), payload: { ...valid, extra: true } })
+    await send({ ...createApplicationOpenLinkEnvelope(valid), payload: { ...valid, url: 42 } })
+    expect(wrapper.emitted('openLink')).toBeUndefined()
+
+    // The host passes it on whatever the page's ready state; the surface asks the opener only once it is bootstrapped.
+    await send(createApplicationOpenLinkEnvelope(valid))
+    expect(wrapper.emitted('openLink')).toEqual([[url]])
+    expect(wrapper.emitted('ready')).toBeUndefined()
+    expect(info.mock.calls.flat().join(' ')).toContain('received open-link event')
+    expect(info.mock.calls.flat().join(' ')).not.toContain('reddit')
     wrapper.unmount()
   })
 })

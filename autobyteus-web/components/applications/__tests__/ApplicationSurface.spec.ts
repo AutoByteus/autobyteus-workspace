@@ -16,6 +16,11 @@ const hostHarness = vi.hoisted(() => ({
   },
   bindingRevision: 0,
   fetchPage: vi.fn(),
+  requestLink: vi.fn(),
+}))
+
+vi.mock('~/stores/applicationLinksStore', () => ({
+  useApplicationLinksStore: () => ({ request: hostHarness.requestLink }),
 }))
 
 const APPLICATION_ID = 'bundle-app__pkg__sample-app'
@@ -71,7 +76,7 @@ const ApplicationIframeHostStub = defineComponent({
       default: null,
     },
   },
-  emits: ['ready', 'bootstrap-delivered', 'bridge-error'],
+  emits: ['ready', 'bootstrap-delivered', 'bridge-error', 'open-link'],
   setup(props) {
     return () => {
       hostHarness.props.descriptor = props.descriptor as ApplicationIframeLaunchDescriptor
@@ -202,6 +207,23 @@ describe('ApplicationSurface', () => {
     // The entry URL and the transport hold the page token: never logged.
     expect(info.mock.calls.flat().join(' ')).not.toContain(PAGE_TOKEN)
 
+    wrapper.unmount()
+  })
+
+  it('autobyteus-749: a link request from a bootstrapped page goes to the window\'s opener; before that it is dropped', async () => {
+    const wrapper = await mountSurface()
+    const host = wrapper.getComponent(ApplicationIframeHostStub)
+    const descriptor = hostHarness.props.descriptor!
+    await host.vm.$emit('open-link', 'https://example.com/early')
+    expect(hostHarness.requestLink).not.toHaveBeenCalled()
+
+    await host.vm.$emit('ready', { applicationId: descriptor.applicationId, iframeLaunchId: descriptor.iframeLaunchId, iframeOrigin: 'null' })
+    await nextTick()
+    await host.vm.$emit('bootstrap-delivered', { applicationId: descriptor.applicationId, iframeLaunchId: descriptor.iframeLaunchId })
+    await nextTick()
+    await host.vm.$emit('open-link', 'https://example.com/post')
+    expect(hostHarness.requestLink).toHaveBeenCalledTimes(1)
+    expect(hostHarness.requestLink).toHaveBeenCalledWith({ applicationId: APPLICATION_ID, url: 'https://example.com/post' })
     wrapper.unmount()
   })
 

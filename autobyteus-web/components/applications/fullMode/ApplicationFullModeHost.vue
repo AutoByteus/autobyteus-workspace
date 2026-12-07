@@ -9,18 +9,8 @@
     :inert="!shownId"
     :aria-hidden="shownId ? undefined : 'true'"
   >
-    <!-- Beside the navigation, the bar above the app; in Full screen no bar, one floating button (round 4). -->
-    <ApplicationFullModeBar
-      v-if="shownApplication && !host.fullScreen"
-      :application="shownApplication"
-      :working-count="shownWorkingCount"
-      @full-screen="host.setFullScreen(true)"
-      @configure="sidePanel = 'configure'"
-      @activity="sidePanel = 'activity'"
-      @reload="reloadShown"
-      @stop="requestShownStop"
-    />
-
+    <!-- autobyteus-749: nothing of AutoByteus above or over the app's page (one header, the app's own). Its controls are
+         in its navigation row and strip tile (ApplicationControlsMenu); Full screen is the screen's own, left with Esc. -->
     <div class="relative min-h-0 flex-1 bg-slate-50">
       <template v-for="id in host.keptApplicationIds" :key="id">
         <div
@@ -61,41 +51,47 @@
             <Icon icon="heroicons:exclamation-triangle" class="h-5 w-5" aria-hidden="true" />
           </div>
           <h2 class="mt-3 text-base font-semibold text-slate-900">{{ t('applications.fullMode.failedTitle', { name: shownName }) }}</h2>
-          <p class="mt-1 text-sm text-slate-500">{{ t('applications.fullMode.failedBody') }}</p>
+          <p class="mt-1 text-sm text-slate-500" data-testid="application-full-mode-failed-body">{{ t('applications.fullMode.failedBody') }}</p>
           <details v-if="shownLaunch.lastError" class="mt-3 text-left text-xs text-slate-500">
             <summary class="cursor-pointer text-center text-slate-500 hover:text-slate-700">{{ t('applications.fullMode.failedDetails') }}</summary>
             <p class="mt-2 break-words rounded-md bg-slate-50 px-3 py-2 font-mono">{{ shownLaunch.lastError }}</p>
           </details>
-          <button
-            type="button"
-            data-testid="application-full-mode-try-again"
-            class="mt-5 inline-flex items-center rounded-md bg-blue-600 px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-blue-700"
-            @click="tryAgain"
-          >
-            {{ t('applications.fullMode.tryAgain') }}
-          </button>
+          <!-- 749: the user is beside the navigation, so the card points to the likely fix: Configure, then Try again. -->
+          <div class="mt-5 flex items-center justify-center gap-2">
+            <button
+              type="button"
+              data-testid="application-full-mode-failed-configure"
+              class="inline-flex items-center rounded-md border border-gray-300 bg-white px-4 py-2 text-sm font-medium text-gray-700 transition-colors hover:bg-gray-50"
+              @click="host.openSidePanel('configure')"
+            >
+              {{ t('applications.fullMode.configure') }}
+            </button>
+            <button
+              type="button"
+              data-testid="application-full-mode-try-again"
+              class="inline-flex items-center rounded-md bg-blue-600 px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-blue-700"
+              @click="tryAgain"
+            >
+              {{ t('applications.fullMode.tryAgain') }}
+            </button>
+          </div>
         </div>
       </div>
 
-      <ApplicationFullScreenControl
-        v-if="shownApplication && host.fullScreen && !sidePanel"
-        :application="shownApplication"
-        :working-count="shownWorkingCount"
-        @action="onFullScreenAction"
-      />
+      <ApplicationFullScreenEscNote :active="Boolean(shownId) && host.fullScreen" />
 
       <!-- Side panel over the app on the right: Configure (the page's sections) or Agent activity. -->
-      <template v-if="shownApplication && sidePanel">
-        <div class="absolute inset-0 z-10 bg-slate-900/20" aria-hidden="true" @click="sidePanel = null"></div>
+      <template v-if="shownApplication && host.sidePanel">
+        <div class="absolute inset-0 z-10 bg-slate-900/20" aria-hidden="true" @click="host.closeSidePanel()"></div>
         <aside
           ref="sidePanelRef"
-          :data-testid="sidePanel === 'configure' ? 'application-configure-panel' : 'application-activity-panel'"
+          :data-testid="host.sidePanel === 'configure' ? 'application-configure-panel' : 'application-activity-panel'"
           role="dialog"
           aria-modal="true"
           :aria-label="sidePanelTitle"
           tabindex="-1"
           class="absolute inset-y-0 right-0 z-20 flex w-full max-w-xl flex-col border-l border-gray-200 bg-white shadow-xl focus:outline-none"
-          @keydown.esc="sidePanel = null"
+          @keydown.esc="host.closeSidePanel()"
         >
           <div class="flex h-12 shrink-0 items-center justify-between gap-3 border-b border-gray-200 px-5">
             <h2 class="truncate text-sm font-semibold text-gray-900">{{ sidePanelTitle }}</h2>
@@ -103,13 +99,13 @@
               type="button"
               class="inline-flex h-8 w-8 items-center justify-center rounded-md text-gray-500 hover:bg-gray-100 hover:text-gray-800 focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500"
               :aria-label="t('applications.fullMode.closeConfigure')"
-              @click="sidePanel = null"
+              @click="host.closeSidePanel()"
             >
               <Icon icon="heroicons:x-mark" class="h-5 w-5" aria-hidden="true" />
             </button>
           </div>
           <div class="min-h-0 flex-1 overflow-y-auto px-5 py-5">
-            <ApplicationLaunchSetupPanel v-if="sidePanel === 'configure'" :application-id="shownApplication.id" presentation="panel" />
+            <ApplicationLaunchSetupPanel v-if="host.sidePanel === 'configure'" :application-id="shownApplication.id" presentation="panel" />
             <template v-else>
               <p class="mb-4 text-sm text-slate-500">{{ t('applications.agentActivity.intro', { name: shownApplication.name }) }}</p>
               <ApplicationAgentActivityList :application-name="shownApplication.name" :rows="activity.rows.value" :loaded="activity.loaded.value" />
@@ -121,6 +117,7 @@
   </div>
 
   <ApplicationStopDialog />
+  <ApplicationLinkConfirm />
 </template>
 
 <script setup lang="ts">
@@ -129,8 +126,8 @@ import { useRoute, useRouter } from 'vue-router'
 import { Icon } from '@iconify/vue'
 import ApplicationAgentActivityList from '~/components/applications/ApplicationAgentActivityList.vue'
 import ApplicationLaunchSetupPanel from '~/components/applications/ApplicationLaunchSetupPanel.vue'
-import ApplicationFullModeBar from '~/components/applications/fullMode/ApplicationFullModeBar.vue'
-import ApplicationFullScreenControl from '~/components/applications/fullMode/ApplicationFullScreenControl.vue'
+import ApplicationFullScreenEscNote from '~/components/applications/fullMode/ApplicationFullScreenEscNote.vue'
+import ApplicationLinkConfirm from '~/components/applications/fullMode/ApplicationLinkConfirm.vue'
 import ApplicationKeptPage from '~/components/applications/fullMode/ApplicationKeptPage.vue'
 import ApplicationStopDialog from '~/components/applications/fullMode/ApplicationStopDialog.vue'
 import { useApplicationAgentActivity } from '~/composables/applications/useApplicationAgentActivity'
@@ -139,6 +136,7 @@ import { useLocalization } from '~/composables/useLocalization'
 import { getRunningApplicationsFeed } from '~/services/runningApplications/runningApplicationsFeed'
 import { useAppLayoutStore } from '~/stores/appLayoutStore'
 import { useApplicationHostStore } from '~/stores/applicationHostStore'
+import { useApplicationLinksStore } from '~/stores/applicationLinksStore'
 import { useApplicationsCapabilityStore } from '~/stores/applicationsCapabilityStore'
 import { useApplicationStore } from '~/stores/applicationStore'
 import { useRunningApplicationsStore } from '~/stores/runningApplicationsStore'
@@ -148,12 +146,12 @@ const { t } = useLocalization()
 const route = useRoute()
 const router = useRouter()
 const host = useApplicationHostStore()
+const links = useApplicationLinksStore()
 const running = useRunningApplicationsStore()
 const applicationStore = useApplicationStore()
 const capability = useApplicationsCapabilityStore()
 const appLayoutStore = useAppLayoutStore()
 
-const sidePanel = ref<'configure' | 'activity' | null>(null)
 const sidePanelRef = ref<HTMLElement | null>(null)
 
 const routeApplicationId = computed(() => fullModeApplicationIdOf(route))
@@ -161,7 +159,6 @@ const shownId = computed(() => host.shownApplicationId)
 const shownApplication = computed(() => (shownId.value ? applicationStore.getCatalogEntryById(shownId.value) : null))
 const shownName = computed(() => shownApplication.value?.name ?? '')
 const shownLaunch = computed(() => (shownId.value ? host.launches[shownId.value] ?? null : null))
-const shownWorkingCount = computed(() => (shownId.value ? running.workingCountOf(shownId.value) : 0))
 const shownProgress = computed<'starting' | 'stopping' | null>(() => {
   const id = shownId.value
   if (!id) return null
@@ -172,11 +169,11 @@ const shownProgress = computed<'starting' | 'stopping' | null>(() => {
 const isPageVisible = (id: string): boolean => id === shownId.value && shownProgress.value === null
 const sidePanelTitle = computed(() => {
   if (!shownApplication.value) return ''
-  return sidePanel.value === 'activity'
+  return host.sidePanel === 'activity'
     ? t('applications.agentActivity.panelTitle', { name: shownApplication.value.name })
     : t('applications.fullMode.configureTitle', { name: shownApplication.value.name })
 })
-const activity = useApplicationAgentActivity(computed(() => (sidePanel.value === 'activity' ? shownId.value : null)))
+const activity = useApplicationAgentActivity(computed(() => (host.sidePanel === 'activity' ? shownId.value : null)))
 
 // The node's running list, for this window's whole life while Applications are on (owner windows only, NA-7).
 let releaseFeed: (() => void) | null = null
@@ -186,7 +183,7 @@ watch(() => capability.isEnabled && isFeatureAvailableInRuntime('applicationIfra
 }, { immediate: true })
 onBeforeUnmount(() => { releaseFeed?.(); releaseFeed = null })
 
-// The catalog names the running and shown apps (rows, bar).
+// The catalog names the running and shown apps (rows, strip tile).
 watch(() => running.runningIds.length + (shownId.value ? 1 : 0), (count) => {
   if (count > 0 && !applicationStore.hasFetched) void applicationStore.fetchApplications().catch(() => undefined)
 }, { immediate: true })
@@ -205,22 +202,31 @@ watch(() => (shownId.value ? Boolean(host.launches[shownId.value]) : null), (kep
   if (kept === false && wasKept === true && routeApplicationId.value === shownId.value) void router.push(host.returnRoute)
 })
 
-watch(shownId, () => { sidePanel.value = null })
-watch(sidePanel, (open) => { if (open) void nextTick(() => sidePanelRef.value?.focus()) })
-watch(() => Boolean(shownId.value) && host.fullScreen, (fullScreen) => {
+watch(() => host.sidePanel, (open) => { if (open) void nextTick(() => sidePanelRef.value?.focus()) })
+
+// Full screen (749, DS-002) hides the navigation; when it ends (Esc, the browser, leaving), focus returns to the shown
+// app's ⋯, or its strip tile when the panel is collapsed: whichever of them is on screen.
+const focusControlsTrigger = (): void => {
+  const triggers = Array.from(document.querySelectorAll<HTMLElement>('[data-full-screen-return]'))
+  triggers.find((element) => element.getClientRects().length > 0)?.focus()
+}
+// In Full screen, Esc is the screen's (A-02): the press that leaves Full screen also cancels an open link box, and focus
+// then goes to the application's page, as after Cancel.
+const focusShownPage = (applicationId: string): void => {
+  document.querySelector<HTMLIFrameElement>(`[data-testid="application-kept-page-${applicationId}"] iframe`)?.focus()
+}
+watch(() => Boolean(shownId.value) && host.fullScreen, (fullScreen, wasFullScreen) => {
   if (fullScreen) appLayoutStore.setHostShellPresentation('application_full_screen')
   else appLayoutStore.resetHostShellPresentation()
+  if (fullScreen || !wasFullScreen || !shownId.value) return
+  const id = shownId.value
+  if (links.pending) {
+    links.cancel()
+    void nextTick(() => focusShownPage(id))
+  } else {
+    void nextTick(focusControlsTrigger)
+  }
 }, { immediate: true })
 
-const reloadShown = (): void => { if (shownId.value) host.reloadPage(shownId.value) }
-const requestShownStop = (): void => { if (shownId.value) host.requestStop(shownId.value) }
 const tryAgain = (): void => { if (shownId.value) host.enter(shownId.value, host.returnRoute) }
-
-const onFullScreenAction = (action: 'activity' | 'exitFullScreen' | 'back' | 'configure' | 'reload' | 'stop'): void => {
-  if (action === 'exitFullScreen') host.setFullScreen(false)
-  else if (action === 'back') void router.push(host.returnRoute)
-  else if (action === 'activity' || action === 'configure') sidePanel.value = action
-  else if (action === 'reload') reloadShown()
-  else requestShownStop()
-}
 </script>

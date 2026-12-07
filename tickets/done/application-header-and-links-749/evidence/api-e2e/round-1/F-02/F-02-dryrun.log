@@ -1,0 +1,18 @@
+runner npm 10.9.8 at /Users/normy/.local/bin/npm
+npm notice name: @autobyteus/application-backend-sdk
+npm notice version: 0.1.1
+npm notice total files: 15
++ @autobyteus/application-backend-sdk@0.1.1
+npm notice name: @autobyteus/application-devkit
+npm notice version: 0.1.1
+npm notice total files: 182
++ @autobyteus/application-devkit@0.1.1
+npm notice name: @autobyteus/application-frontend-sdk
+npm notice version: 0.1.1
+npm notice total files: 79
++ @autobyteus/application-frontend-sdk@0.1.1
+npm notice name: @autobyteus/application-sdk-contracts
+npm notice version: 0.1.1
+npm notice total files: 63
++ @autobyteus/application-sdk-contracts@0.1.1
+dry-run PASS 2026-12-07T10:14:02Z

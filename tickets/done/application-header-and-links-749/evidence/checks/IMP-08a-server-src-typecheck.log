@@ -1,0 +1,4 @@
+# git rev-parse HEAD: e72c3b13b4 (source = 1619dc6c7c)
+# load before: { 82.82 89.89 117.35 }
+# ./node_modules/.bin/tsc --noEmit -p tsconfig.build.json
+# exit=0

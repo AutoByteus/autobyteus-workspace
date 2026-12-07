@@ -233,6 +233,10 @@ lifecycle events wait in the journal until Enter resumes them, and a live publis
 `ensureReady` (`APPLICATION_STOPPED`) and logged like any relay failure; the app reconciles through
 `publishedArtifacts.list(...)` after Enter.
 
+It also holds link trust (record T, `__autobyteus_application_link_trust`, autobyteus-749):
+`ApplicationLinkTrustService` writes it for the owner's link settings, and `ApplicationCatalogTransitionService` forgets
+it for applications that leave the catalog (see [Applications](./applications.md#outside-links-autobyteus-749)).
+
 ## Application Run Ownership Lease
 
 Application and General Process runtime owners remain separate. Studio must not

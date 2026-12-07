@@ -321,6 +321,7 @@ describe('ApplicationLaunchSetupPanel', () => {
       global: {
         stubs: {
           ApplicationExecutionResourceSlotEditor: ApplicationExecutionResourceSlotEditorStub,
+          ApplicationLinksSection: true,
         },
       },
     })
@@ -330,6 +331,8 @@ describe('ApplicationLaunchSetupPanel', () => {
       phase: 'ready',
       isLaunchReady: true,
     })
+    // autobyteus-749 (VIS-026): Configure ends with the app's Links section once its setup is loaded.
+    expect(wrapper.findComponent({ name: 'ApplicationLinksSection' }).props('applicationId')).toBe('brief-app')
     await wrapper.get('[data-testid="select-shared-team"]').trigger('click')
     await flushPromises()
     expect(wrapper.emitted('setup-state-change')?.at(-1)?.[0]).toMatchObject({
@@ -372,7 +375,7 @@ describe('ApplicationLaunchSetupPanel', () => {
     fetchMock.mockResolvedValueOnce(okJson(savedView)).mockResolvedValueOnce(okJson(resources))
     const reopened = mount(ApplicationLaunchSetupPanel, {
       props: { applicationId: 'brief-app', presentation: 'panel' },
-      global: { stubs: { ApplicationAgentLaunchProfileEditor: true, ApplicationTeamLaunchProfileEditor: true } },
+      global: { stubs: { ApplicationAgentLaunchProfileEditor: true, ApplicationTeamLaunchProfileEditor: true, ApplicationLinksSection: true } },
     })
     await flushPromises()
     const editor = reopened.getComponent(ApplicationExecutionResourceSlotEditor)
@@ -419,7 +422,7 @@ describe('ApplicationLaunchSetupPanel', () => {
 
     const wrapper = mount(ApplicationLaunchSetupPanel, {
       props: { applicationId: 'brief-app', presentation: 'panel' },
-      global: { stubs: { ApplicationAgentLaunchProfileEditor: true, ApplicationTeamLaunchProfileEditor: true } },
+      global: { stubs: { ApplicationAgentLaunchProfileEditor: true, ApplicationTeamLaunchProfileEditor: true, ApplicationLinksSection: true } },
     })
     await flushPromises()
     const editor = wrapper.getComponent(ApplicationExecutionResourceSlotEditor)
@@ -448,6 +451,7 @@ describe('ApplicationLaunchSetupPanel', () => {
       global: {
         stubs: {
           ApplicationExecutionResourceSlotEditor: ApplicationExecutionResourceSlotEditorStub,
+          ApplicationLinksSection: true,
         },
       },
     })

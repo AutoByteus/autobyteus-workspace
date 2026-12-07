@@ -1,0 +1,24 @@
+
+> autobyteus@1.5.15-beta.13 dev /private/tmp/api749/wt/autobyteus-web
+> nuxt dev --host 0.0.0.0 --host 127.0.0.1 --port 52794
+
+[log] │
+●  Nuxt 3.21.11 (with Nitro 2.13.5, Vite 7.3.7 and Vue 3.5.44)
+[log] 
+  ➜ Local:    http://127.0.0.1:52794/
+  ➜ Network:  use --host to expose
+
+[log] isElectronBuild false
+[log] [Electron Module] Skipping electron module setup: BUILD_TARGET is not electron
+[warn] Duplicated imports "getters", the one from "/private/tmp/api749/wt/autobyteus-web/stores/agentTeamContextsStore.ts" has been ignored and "/private/tmp/api749/wt/autobyteus-web/stores/serverStore.ts" is used
+[warn] Duplicated imports "getters", the one from "/private/tmp/api749/wt/autobyteus-web/stores/agentSelectionStore.ts" has been ignored and "/private/tmp/api749/wt/autobyteus-web/stores/serverStore.ts" is used
+[warn] Duplicated imports "actions", the one from "/private/tmp/api749/wt/autobyteus-web/stores/agentRunStore.ts" has been ignored and "/private/tmp/api749/wt/autobyteus-web/stores/semanticMemoryFolderStore.ts" is used
+[success] Vite client built in 164ms
+[warn] Duplicated imports "getters", the one from "/private/tmp/api749/wt/autobyteus-web/stores/agentTeamContextsStore.ts" has been ignored and "/private/tmp/api749/wt/autobyteus-web/stores/serverStore.ts" is used
+[warn] Duplicated imports "getters", the one from "/private/tmp/api749/wt/autobyteus-web/stores/agentSelectionStore.ts" has been ignored and "/private/tmp/api749/wt/autobyteus-web/stores/serverStore.ts" is used
+[warn] Duplicated imports "actions", the one from "/private/tmp/api749/wt/autobyteus-web/stores/agentRunStore.ts" has been ignored and "/private/tmp/api749/wt/autobyteus-web/stores/semanticMemoryFolderStore.ts" is used
+[success] Vite server built in 533ms
+[success] [nitro] Nuxt Nitro server built in 635ms
+[info] Vite client warmed up in 1ms
+[info] [32m✨ new dependencies optimized: [33m@xterm/xterm, @xterm/addon-fit, @novnc/novnc, @monaco-editor/loader, vue-pdf-embed/dist/index.essential.mjs, xlsx, dompurify, markdown-it, katex, @mdit/plugin-katex, mermaid, prismjs, prismjs/components/prism-markup, prismjs/components/prism-css, prismjs/components/prism-clike, prismjs/components/prism-javascript, prismjs/components/prism-markdown, prismjs/components/prism-markup-templating, prismjs/components/prism-typescript, prismjs/components/prism-jsx, prismjs/components/prism-python, prismjs/components/prism-ruby, prismjs/components/prism-php, prismjs/components/prism-json, prismjs/components/prism-yaml, prismjs/components/prism-toml, prismjs/components/prism-bash, prismjs/components/prism-go, prismjs/components/prism-rust, prismjs/components/prism-java, prismjs/components/prism-ini, prismjs/components/prism-docker[32m[39m
+[info] [32m✨ optimized dependencies changed. reloading[39m

@@ -1,0 +1,10 @@
+import { createRequire } from 'node:module';
+const { chromium } = createRequire(process.argv[2] + '/package.json')('playwright-core');
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+const browser = await chromium.connectOverCDP('http://127.0.0.1:9341');
+const page = browser.contexts().flatMap(c => c.pages())[0];
+await sleep(1000); await page.locator('#fs').click(); await sleep(1500);
+console.log('in fs:', await page.evaluate(() => !!document.fullscreenElement));
+await sleep(4000);
+console.log('after main setFullScreen(false):', await page.evaluate(() => !!document.fullscreenElement));
+await browser.close();

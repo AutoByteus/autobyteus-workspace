@@ -1,0 +1,17 @@
+import http from 'node:http';
+import { createRequire } from 'node:module';
+const require = createRequire('/private/tmp/api749r2/wt/autobyteus-web/package.json');
+const { chromium } = require('playwright-core');
+const seen = [];
+const server = http.createServer((req, res) => { seen.push({ kind: 'http', url: req.url, auth: req.headers.authorization ?? null }); res.end('<html><body>ok</body></html>'); });
+server.on('upgrade', (req, socket) => { seen.push({ kind: 'ws-upgrade', url: req.url, auth: req.headers.authorization ?? null }); socket.destroy(); });
+await new Promise((r) => server.listen(0, '127.0.0.1', r));
+const port = server.address().port;
+const browser = await chromium.launch({ executablePath: process.argv[2], headless: true });
+const context = await browser.newContext();
+await context.setExtraHTTPHeaders({ authorization: 'Bearer test-token' });
+const page = await context.newPage();
+await page.goto(`http://127.0.0.1:${port}/`);
+await page.evaluate((p) => new Promise((r) => { const ws = new WebSocket(`ws://127.0.0.1:${p}/ws/x`); ws.onclose = r; ws.onerror = r; setTimeout(r, 3000); }), port);
+console.log(JSON.stringify({ browser: browser.version(), seen }));
+await browser.close(); server.close();

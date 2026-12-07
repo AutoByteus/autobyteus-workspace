@@ -1,0 +1,201 @@
+{
+  "startedAt": "2026-12-07T10:37:43.917Z",
+  "result": "Pass",
+  "findings": [],
+  "failures": [],
+  "leadRadarPackage": "stand-in from the configuration fixture",
+  "platform": "darwin-arm64",
+  "node": "v22.23.1",
+  "browserExecutable": "playwright-default",
+  "cases": {
+    "en": {
+      "notice": {
+        "title": "Brief Studio can't run yet",
+        "problems": [
+          "Brief Studio is set to use Codex App Server, which isn't signed in on this computer."
+        ],
+        "reasonUnderEnter": "Can't run yet: Codex App Server isn't signed in."
+      },
+      "checkAgain": {
+        "unsavedRuntimeKept": "claude_agent_sdk",
+        "noticeAfter": "Brief Studio can't run yet Brief Studio is set to use Codex App Server, which isn't signed in on this computer. Until this is fixed, Brief Studio can't start its agents, so you can't enter it yet. Fix it in one of these ways: Choose another runtime or model below (for example Claude, a model with an"
+      },
+      "anotherChoice": {
+        "runtime": "claude_agent_sdk",
+        "modelPicked": "claude-opus-5-5RecommendedOpus · Opus 5.5 · Best for everyday, complex tasks · $4/$20 per Mtok",
+        "stored": {
+          "runtimeKind": "claude_agent_sdk",
+          "model": "opus"
+        }
+      },
+      "leadRadarRyanCase": {
+        "oneViewShowsEnterReasonAndSaveCancelRow": true,
+        "oneView": {
+          "reddit": {
+            "inside": true,
+            "uncovered": true,
+            "top": 723,
+            "bottom": 739
+          },
+          "enter": {
+            "inside": true,
+            "uncovered": true,
+            "top": 85,
+            "bottom": 121
+          },
+          "reasonUnderEnter": {
+            "inside": true,
+            "uncovered": true,
+            "top": 129,
+            "bottom": 149
+          },
+          "saveAndCancelRow": {
+            "inside": true,
+            "uncovered": true,
+            "top": 737,
+            "bottom": 800
+          },
+          "enterDisabled": true,
+          "reasonText": "Save or cancel your changes first.",
+          "scrolledTo": [
+            [
+              "window",
+              0
+            ]
+          ],
+          "redditBeforeTick": {
+            "top": 723,
+            "bottom": 739
+          },
+          "settingsSectionTopBeforeAndAfter": [
+            626,
+            626
+          ]
+        },
+        "afterSave": "Enter enabled",
+        "storedSites": [
+          "reddit"
+        ]
+      },
+      "staleSavedChoice": {
+        "secondLine": "none",
+        "name": "Your earlier choice",
+        "tag": "isn't available any more",
+        "reasonUnderEnter": "Can't run yet: the saved choice no longer works.",
+        "noLoadingLine": true
+      },
+      "ac031": {
+        "agentCard": {
+          "cardHeight": 427,
+          "viewHeight": 420,
+          "problems": []
+        },
+        "twoParts": {
+          "scrollable": true,
+          "problems": []
+        },
+        "configurePanel": {
+          "viewHeight": 520,
+          "problems": []
+        }
+      },
+      "pageErrors": []
+    },
+    "zh-CN": {
+      "notice": {
+        "title": "Brief Studio 暂时还不能运行",
+        "problems": [
+          "Brief Studio 设置为使用 Codex App Server，但这台电脑上的 Codex App Server 尚未登录。"
+        ],
+        "reasonUnderEnter": "暂时还不能运行：Codex App Server 尚未登录。"
+      },
+      "checkAgain": {
+        "unsavedRuntimeKept": "autobyteus",
+        "noticeAfter": "Brief Studio 暂时还不能运行 Brief Studio 设置为使用 Codex App Server，但这台电脑上的 Codex App Server 尚未登录。 在解决之前，Brief Studio 无法启动它的智能体，所以暂时还不能进入。 可以用以下任一方式解决： 在下方选择其他运行时或模型（例如 Claude、使用 API 密钥的模型或本地模型），然后点击“保存”。 或者在这里登录 Codex App Server： 登录 Codex App Server。完成后会自动重新检查。 重新检查"
+      },
+      "anotherChoice": {
+        "runtime": "autobyteus",
+        "modelPicked": "claude-fable-5",
+        "stored": {
+          "runtimeKind": "autobyteus",
+          "model": "claude-fable-5"
+        }
+      },
+      "leadRadarRyanCase": {
+        "oneViewShowsEnterReasonAndSaveCancelRow": true,
+        "oneView": {
+          "reddit": {
+            "inside": true,
+            "uncovered": true,
+            "top": 723,
+            "bottom": 739
+          },
+          "enter": {
+            "inside": true,
+            "uncovered": true,
+            "top": 85,
+            "bottom": 121
+          },
+          "reasonUnderEnter": {
+            "inside": true,
+            "uncovered": true,
+            "top": 129,
+            "bottom": 149
+          },
+          "saveAndCancelRow": {
+            "inside": true,
+            "uncovered": true,
+            "top": 737,
+            "bottom": 800
+          },
+          "enterDisabled": true,
+          "reasonText": "请先保存或取消你的更改。",
+          "scrolledTo": [
+            [
+              "window",
+              0
+            ]
+          ],
+          "redditBeforeTick": {
+            "top": 723,
+            "bottom": 739
+          },
+          "settingsSectionTopBeforeAndAfter": [
+            626,
+            626
+          ]
+        },
+        "afterSave": "Enter enabled",
+        "storedSites": [
+          "reddit"
+        ]
+      },
+      "staleSavedChoice": {
+        "secondLine": "none",
+        "name": "你之前的选择",
+        "tag": "已不可用",
+        "reasonUnderEnter": "暂时还不能运行：保存的选择已失效。",
+        "noLoadingLine": true
+      },
+      "ac031": {
+        "agentCard": {
+          "cardHeight": 427,
+          "viewHeight": 420,
+          "problems": []
+        },
+        "twoParts": {
+          "scrollable": true,
+          "problems": []
+        },
+        "configurePanel": {
+          "viewHeight": 520,
+          "problems": []
+        }
+      },
+      "pageErrors": []
+    }
+  },
+  "error": null,
+  "nodeReadinessOfBriefStudioWithoutRewrite": "HOST_REQUIREMENT_MISSING",
+  "finishedAt": "2026-12-07T10:38:41.856Z"
+}

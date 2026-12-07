@@ -390,8 +390,18 @@ One visible text also still differs, kept because the run-settings UI/UX spec ma
 - **Entered application** (autobyteus-732): an application whose page this window shows, or keeps alive while the user
   is elsewhere in Studio. Per window: entering opens the app beside the navigation; leaving keeps it entered; only Stop
   ends it. In code: a kept page of `applicationHostStore` (`launches`, `keptApplicationIds`).
-- **Full screen** (of an entered application): the app without the bar and the navigation, for one visit; one floating
-  control leads back. In code `HostShellPresentation 'application_full_screen'`. The old word "immersive" is gone.
+- **Full screen** (of an entered application, autobyteus-749): the screen's own full screen of AutoByteus's page, showing
+  only the app, for one visit; Esc (or leaving) ends it. Chosen from the app's controls menu. In code
+  `applicationHostStore.enterFullScreen()` and `HostShellPresentation 'application_full_screen'`. The old word
+  "immersive" is gone.
+- **Controls menu** (autobyteus-749): the ⋯ menu of the shown application's navigation row, or of its strip tile: Full
+  screen, Agent activity, Configure, Reload page, Stop application, as its state allows. There is no AutoByteus bar above
+  an application.
+- **Outside link** (autobyteus-749): an `http`/`https` address not under the application page's own path. The page asks
+  AutoByteus to open it (`autobyteus.application.ui.open-link`); AutoByteus opens it in the user's browser after its
+  checks and, unless the user trusts the app, its "Open link?" box. **Link trust:** the user's "Don't ask again" for one
+  application, kept on the node (`__autobyteus_application_link_trust`); "Ask before opening" in the app's Links section
+  is its opposite.
 - **Running application:** an application whose backend is starting, ready or stopping on the node; node-wide, the same
   for every window. The node's running list (`/ws/applications/running`, `RunningApplicationsFeed`) is the only source:
   the web never infers "running" from its own pages.

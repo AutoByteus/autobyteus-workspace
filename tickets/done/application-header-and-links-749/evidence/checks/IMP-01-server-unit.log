@@ -1,0 +1,194 @@
+
+ RUN  v4.1.12 /Users/normy/autobyteus_org/autobyteus-worktrees/application-header-and-links-749/autobyteus-server-ts
+
+Prisma schema loaded from prisma/schema.prisma
+Datasource "db": SQLite database "test.db" at "file:/Users/normy/autobyteus_org/autobyteus-worktrees/application-header-and-links-749/autobyteus-server-ts/tests/.tmp/server-data/db/test.db"
+
+Applying migration `20260203074245_init`
+Applying migration `20260208094000_add_external_channel_tables`
+Applying migration `20260209174500_add_channel_message_receipt_turn_id`
+Applying migration `20260209213000_remove_agent_conversation_tables`
+Applying migration `20260210101500_add_agent_avatar`
+Applying migration `20260210192000_add_agent_team_avatar`
+Applying migration `20260211214500_add_sync_columns_and_tombstones`
+Applying migration `20260212070000_remove_workflow_definition`
+Applying migration `20260309103000_add_channel_binding_launch_preset`
+Applying migration `20260310153000_add_channel_binding_team_definition_id`
+Applying migration `20260331102000_remove_channel_bindings_table`
+Applying migration `20260331130000_receipt_lifecycle_and_remove_channel_idempotency`
+Applying migration `20260517090000_add_app_data_migration_records`
+Applying migration `20260624090000_add_token_usage_ledger_events`
+Applying migration `20260625193000_token_usage_component_pricing_explainability`
+Applying migration `20260629120000_add_token_usage_display_fields`
+Applying migration `20260702093000_token_usage_execution_address`
+Applying migration `20260726090000_add_secret_vault`
+Applying migration `20260730090000_add_token_usage_provider_name`
+Applying migration `20260801090000_token_usage_member_display_name`
+Applying migration `20260814090000_team_run_execution_tree_v1`
+Applying migration `20260819090000_add_token_usage_run_records`
+Applying migration `20260820090000_redesign_app_data_migration_summary`
+Applying migration `20260822090000_add_token_usage_analytics`
+Applying migration `20260923130000_add_claude_sdk_usage_state`
+Applying migration `20260924120000_remove_external_channel_tables`
+Applying migration `20261009120000_token_meter_context_readings`
+
+Database reset successful
+
+The following migration(s) have been applied:
+
+migrations/
+  └─ 20260203074245_init/
+    └─ migration.sql
+  └─ 20260208094000_add_external_channel_tables/
+    └─ migration.sql
+  └─ 20260209174500_add_channel_message_receipt_turn_id/
+    └─ migration.sql
+  └─ 20260209213000_remove_agent_conversation_tables/
+    └─ migration.sql
+  └─ 20260210101500_add_agent_avatar/
+    └─ migration.sql
+  └─ 20260210192000_add_agent_team_avatar/
+    └─ migration.sql
+  └─ 20260211214500_add_sync_columns_and_tombstones/
+    └─ migration.sql
+  └─ 20260212070000_remove_workflow_definition/
+    └─ migration.sql
+  └─ 20260309103000_add_channel_binding_launch_preset/
+    └─ migration.sql
+  └─ 20260310153000_add_channel_binding_team_definition_id/
+    └─ migration.sql
+  └─ 20260331102000_remove_channel_bindings_table/
+    └─ migration.sql
+  └─ 20260331130000_receipt_lifecycle_and_remove_channel_idempotency/
+    └─ migration.sql
+  └─ 20260517090000_add_app_data_migration_records/
+    └─ migration.sql
+  └─ 20260624090000_add_token_usage_ledger_events/
+    └─ migration.sql
+  └─ 20260625193000_token_usage_component_pricing_explainability/
+    └─ migration.sql
+  └─ 20260629120000_add_token_usage_display_fields/
+    └─ migration.sql
+  └─ 20260702093000_token_usage_execution_address/
+    └─ migration.sql
+  └─ 20260726090000_add_secret_vault/
+    └─ migration.sql
+  └─ 20260730090000_add_token_usage_provider_name/
+    └─ migration.sql
+  └─ 20260801090000_token_usage_member_display_name/
+    └─ migration.sql
+  └─ 20260814090000_team_run_execution_tree_v1/
+    └─ migration.sql
+  └─ 20260819090000_add_token_usage_run_records/
+    └─ migration.sql
+  └─ 20260820090000_redesign_app_data_migration_summary/
+    └─ migration.sql
+  └─ 20260822090000_add_token_usage_analytics/
+    └─ migration.sql
+  └─ 20260923130000_add_claude_sdk_usage_state/
+    └─ migration.sql
+  └─ 20260924120000_remove_external_channel_tables/
+    └─ migration.sql
+  └─ 20261009120000_token_meter_context_readings/
+    └─ migration.sql
+
+ ✓ tests/architecture/node-access-boundaries.test.ts > node access boundaries > registers every node WebSocket route behind the gate, except /graphql and /rest/remote/run-observations 19ms
+ ✓ tests/architecture/node-access-boundaries.test.ts > node access boundaries > lists only registered WebSocket routes as phone routes, and every registered one has a permission (owner, phones only when listed) 3ms
+ ✓ tests/architecture/node-access-boundaries.test.ts > node access boundaries > leaves access decisions to the gate: handlers read the established identity and never import the gate or the permissions 335ms
+ ✓ tests/architecture/node-access-boundaries.test.ts > node access boundaries > names every scenario of the contract's table (NAS-01…) in at least one test 678ms
+ ✓ tests/unit/application-packages/application-package-command-service-archive.test.ts > install from the listing > stages the entry's package, validates it as the stable package ID, and commits it as an import 26ms
+ ✓ tests/unit/application-packages/application-package-command-service-archive.test.ts > install from the listing > takes busy before the download: a second action on the same entry is refused while the first downloads 12ms
+ ✓ tests/unit/application-packages/application-package-command-service-archive.test.ts > install from the listing > refuses Remove and Reload of a package while an action on it runs, and removes the folder AutoByteus owns after a committed Remove 67ms
+ ✓ tests/unit/application-packages/application-package-command-service-archive.test.ts > install from the listing > refuses an application that is already installed, and installs nothing on a failed check 12ms
+ ✓ tests/unit/application-packages/application-package-command-service-archive.test.ts > install from the listing > refuses a package the bundle validation refuses, removing <root>.new, and never runs the transition 12ms
+ ✓ tests/unit/application-packages/application-package-command-service-archive.test.ts > install from the listing > puts everything back when the transition fails on an install: no root, no setting, no record, no folder 11ms
+ ✓ tests/unit/application-packages/application-package-command-service-archive.test.ts > update from the listing > replaces the files under the same package ID and root, records the new version, and drops the previous files 17ms
+ ✓ tests/unit/application-packages/application-package-command-service-archive.test.ts > update from the listing > keeps the previous version, record and files when the update's transition fails 19ms
+ ✓ tests/unit/application-packages/application-package-command-service-archive.test.ts > update from the listing > takes busy for an Update too: a second Update, and an Install, of the same entry are refused while the first downloads (AR-006) 16ms
+ ✓ tests/unit/application-packages/application-package-command-service-archive.test.ts > update from the listing > refuses an update of an application that is not installed from the listing 3ms
+ ✓ tests/unit/application-packages/application-package-command-service-archive.test.ts > install from a file (order of the design's steps 1–7) > installs an application from the bytes under application-file:<id>, naming the application and the file 9ms
+ ✓ tests/unit/application-packages/application-package-command-service-archive.test.ts > install from a file (order of the design's steps 1–7) > answers APPLICATION_ALREADY_INSTALLED for a second file and leaves no staging folder and no <root>.new; replace=true updates 19ms
+ ✓ tests/unit/application-packages/application-package-command-service-archive.test.ts > install from a file (order of the design's steps 1–7) > refuses with APPLICATION_BUSY once the application id is known, discarding the staging folder 61ms
+ ✓ tests/unit/application-packages/application-package-command-service-archive.test.ts > install from a file (order of the design's steps 1–7) > two files of different applications at once do not collide 13ms
+ ✓ tests/unit/application-packages/application-package-command-service-archive.test.ts > install from a file (order of the design's steps 1–7) > refuses an unusable file before anything is taken: no busy, no record, no folder 12ms
+ ✓ tests/unit/application-packages/application-package-command-service-archive.test.ts > install from a file (order of the design's steps 1–7) > removes <root>.new and staging when the bundle validation refuses the package 8ms
+ ✓ tests/unit/application-packages/application-package-command-service-archive.test.ts > install from a file (order of the design's steps 1–7) > keeps only the base name of the file it records 9ms
+ ✓ tests/unit/api/rest/application-link-settings-route.test.ts > application link-settings REST routes > GET answers whether AutoByteus asks before the application's links open 116ms
+ ✓ tests/unit/api/rest/application-link-settings-route.test.ts > application link-settings REST routes > PUT keeps the choice for the route's application 4ms
+ ✓ tests/unit/api/rest/application-link-settings-route.test.ts > application link-settings REST routes > PUT refuses any other body before calling the service 5ms
+ ✓ tests/unit/api/rest/application-link-settings-route.test.ts > application link-settings REST routes > answers 404 for an application that is not installed 2ms
+stdout | tests/unit/api/rest/application-owner-actions-route.test.ts > application owner actions behind the node access gate
+Platform detection: Windows=false
+App root directory: /Users/normy/autobyteus_org/autobyteus-worktrees/application-header-and-links-749/autobyteus-server-ts
+App data directory: /Users/normy/autobyteus_org/autobyteus-worktrees/application-header-and-links-749/autobyteus-server-ts/tests/.tmp/server-data
+
+stderr | tests/unit/api/rest/application-owner-actions-route.test.ts > application owner actions behind the node access gate > NAS-63 refuses a phone credential with NODE_ROUTE_NOT_PERMITTED on every application action, before any service
+Node request refused NODE_ROUTE_NOT_PERMITTED /rest/applications/bundle-app__pkg__desk/backend/ensure-ready from 127.0.0.1
+
+stderr | tests/unit/api/rest/application-owner-actions-route.test.ts > application owner actions behind the node access gate > NAS-63 refuses a phone credential with NODE_ROUTE_NOT_PERMITTED on every application action, before any service
+Node request refused NODE_ROUTE_NOT_PERMITTED /rest/applications/bundle-app__pkg__desk/backend/stop from 127.0.0.1
+
+stderr | tests/unit/api/rest/application-owner-actions-route.test.ts > application owner actions behind the node access gate > NAS-63 refuses a phone credential with NODE_ROUTE_NOT_PERMITTED on every application action, before any service
+Node request refused NODE_ROUTE_NOT_PERMITTED /rest/applications/bundle-app__pkg__desk/backend/reload from 127.0.0.1
+
+stderr | tests/unit/api/rest/application-owner-actions-route.test.ts > application owner actions behind the node access gate > NAS-63 refuses a phone credential with NODE_ROUTE_NOT_PERMITTED on every application action, before any service
+Node request refused NODE_ROUTE_NOT_PERMITTED /rest/applications/bundle-app__pkg__desk/configuration from 127.0.0.1
+
+stderr | tests/unit/api/rest/application-owner-actions-route.test.ts > application owner actions behind the node access gate > NAS-63 refuses a phone credential with NODE_ROUTE_NOT_PERMITTED on every application action, before any service
+Node request refused NODE_ROUTE_NOT_PERMITTED /rest/applications/bundle-app__pkg__desk/execution-resource-configurations/writer from 127.0.0.1
+
+stderr | tests/unit/api/rest/application-owner-actions-route.test.ts > application owner actions behind the node access gate > NAS-63 refuses a phone credential with NODE_ROUTE_NOT_PERMITTED on every application action, before any service
+Node request refused NODE_ROUTE_NOT_PERMITTED /rest/applications/bundle-app__pkg__desk/execution-resource-configurations/writer from 127.0.0.1
+
+stderr | tests/unit/api/rest/application-owner-actions-route.test.ts > application owner actions behind the node access gate > NAS-63 refuses a phone credential with NODE_ROUTE_NOT_PERMITTED on every application action, before any service
+Node request refused NODE_ROUTE_NOT_PERMITTED /rest/applications/bundle-app__pkg__desk/link-settings from 127.0.0.1
+
+stderr | tests/unit/api/rest/application-owner-actions-route.test.ts > application owner actions behind the node access gate > NAS-63 refuses a phone credential with NODE_ROUTE_NOT_PERMITTED on every application action, before any service
+Node request refused NODE_ROUTE_NOT_PERMITTED /rest/applications/bundle-app__pkg__desk/link-settings from 127.0.0.1
+
+ ✓ tests/unit/api/rest/application-owner-actions-route.test.ts > application owner actions behind the node access gate > NAS-63 refuses a phone credential with NODE_ROUTE_NOT_PERMITTED on every application action, before any service 16ms
+ ✓ tests/unit/api/rest/application-owner-actions-route.test.ts > application owner actions behind the node access gate > NAS-63 lets an owner credential through to every application action 7ms
+ ✓ tests/unit/api/rest/application-owner-actions-route.test.ts > application owner actions behind the node access gate > NAS-63 keeps the application reads and the selection preview open to a phone 2ms
+ ✓ tests/unit/application-orchestration/application-catalog-transition-service.test.ts > ApplicationCatalogTransitionService > drains only old target-package participants before mutation and commits paired target slices before recovery 4ms
+ ✓ tests/unit/application-orchestration/application-catalog-transition-service.test.ts > ApplicationCatalogTransitionService > serializes concurrent package transitions while ordinary work remains outside its mutex 52ms
+ ✓ tests/unit/application-orchestration/application-catalog-transition-service.test.ts > ApplicationCatalogTransitionService > restores and re-stages actual source state before rethrowing the original transition failure 1ms
+ ✓ tests/unit/application-orchestration/application-catalog-transition-service.test.ts > ApplicationCatalogTransitionService > quarantines affected participants and releases the mutex when rollback restoration also fails 1ms
+ ✓ tests/unit/application-orchestration/application-catalog-transition-service.test.ts > ApplicationCatalogTransitionService > prepares each current application's runtime folder after the commits and before readiness on import 0ms
+ ✓ tests/unit/application-orchestration/application-catalog-transition-service.test.ts > ApplicationCatalogTransitionService > prepares the reloaded application's runtime folder before readiness 1ms
+ ✓ tests/unit/application-orchestration/application-catalog-transition-service.test.ts > ApplicationCatalogTransitionService > uses the same staged owner for exact-application repair and can recover a previously inactive participant 1ms
+ ✓ tests/unit/application-orchestration/application-catalog-transition-service.test.ts > ApplicationCatalogTransitionService > passes each not-ready current application's setup reason from readiness to reentry (autobyteus-296, AC-006) 1ms
+ ✓ tests/unit/application-orchestration/application-catalog-transition-service.test.ts > ApplicationCatalogTransitionService > removes the secrets of the gone applications after a package removal, after readiness and recovery 1ms
+ ✓ tests/unit/application-orchestration/application-catalog-transition-service.test.ts > ApplicationCatalogTransitionService > removes the secrets of applications a package import leaves gone (autobyteus-39 DEC-005) 0ms
+ ✓ tests/unit/application-orchestration/application-catalog-transition-service.test.ts > ApplicationCatalogTransitionService > removes the secrets of applications a package reload leaves gone (autobyteus-39 DEC-005) 0ms
+ ✓ tests/unit/application-orchestration/application-catalog-transition-service.test.ts > ApplicationCatalogTransitionService > removes the secrets of applications a package remove leaves gone (autobyteus-39 DEC-005) 0ms
+ ✓ tests/unit/application-orchestration/application-catalog-transition-service.test.ts > ApplicationCatalogTransitionService > keeps the secrets of an application whose manifest only became invalid in a package reload 0ms
+ ✓ tests/unit/application-orchestration/application-catalog-transition-service.test.ts > ApplicationCatalogTransitionService > removes the secrets of an application that is invalid in the live catalog when its package is removed (AC-012) 0ms
+ ✓ tests/unit/application-orchestration/application-catalog-transition-service.test.ts > ApplicationCatalogTransitionService > keeps the secrets when a removal is rolled back after a readiness failure (after the commit) 0ms
+ ✓ tests/unit/application-orchestration/application-catalog-transition-service.test.ts > ApplicationCatalogTransitionService > keeps the secrets when a removal fails before its commit (staging throws) and the source is rolled back 0ms
+ ✓ tests/unit/application-orchestration/application-catalog-transition-service.test.ts > ApplicationCatalogTransitionService > removes the secrets of an application a single-application reload finds deleted, and keeps those of an invalid one 1ms
+ ✓ tests/unit/application-orchestration/application-catalog-transition-service.test.ts > ApplicationCatalogTransitionService > removes nothing when a single-application reload fails after its commit 0ms
+(node:52978) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ✓ tests/unit/application-orchestration/application-link-trust-service.test.ts > ApplicationLinkTrustService > asks by default, trusts after Don't ask again, and asks again after the Links switch 14ms
+ ✓ tests/unit/application-orchestration/application-link-trust-service.test.ts > ApplicationLinkTrustService > forgets the removed package's applications and keeps the others 17ms
+ ✓ tests/unit/application-orchestration/application-link-trust-service.test.ts > ApplicationLinkTrustService > refuses an application that is not installed, so no row outlives its application 7ms
+ ✓ tests/unit/compositions/application-packages-composition.test.ts > composeApplicationPackages > builds the command service and a listing service that reads the given source with the given fetch 15ms
+ ✓ tests/unit/compositions/application-packages-composition.test.ts > composeApplicationPackages > the running node's composition reads the listing's address and key from the environment once, which fails closed without a key 2ms
+ ✓ tests/unit/application-packages/application-package-command-service.test.ts > ApplicationPackageCommandService catalog-transition boundary > gives local-import source mutation and rollback to the catalog transition owner 5ms
+ ✓ tests/unit/application-packages/application-package-command-service.test.ts > ApplicationPackageCommandService catalog-transition boundary > deletes the folder of a listing package only from the transition finalizer after commit 2ms
+ ✓ tests/unit/application-packages/application-package-command-service.test.ts > ApplicationPackageCommandService catalog-transition boundary > restores removed registry state through the transition rollback callback 1ms
+ ✓ tests/unit/application-packages/application-package-command-service.test.ts > ApplicationPackageCommandService catalog-transition boundary > signals an agent definition change after a committed import, reload or removal, and never after a failed one 2ms
+ ✓ tests/unit/node-access/node-route-permissions.test.ts > route permissions > NA-6: only the endpoints a client needs before it holds a credential are exempt 2ms
+ ✓ tests/unit/node-access/node-route-permissions.test.ts > route permissions > NA-2: an endpoint nobody listed needs an owner or phone credential; a WebSocket nobody listed, an owner's 1ms
+ ✓ tests/unit/node-access/node-route-permissions.test.ts > route permissions > NAS-08 owner actions are open to owners only; NAS-24 peers reach only /rest/remote/*; NAS-26 memory sync sources only the hub routes 0ms
+ ✓ tests/unit/node-access/node-route-permissions.test.ts > route permissions > NAS-63 autobyteus-749 REQ-008: only an owner starts, stops, reloads or configures an application, or changes its link trust 0ms
+ ✓ tests/unit/node-access/node-route-permissions.test.ts > route permissions > NAS-63 autobyteus-749 REQ-008: the application reads and the selection preview stay open to phones 0ms
+ ✓ tests/unit/node-access/node-route-permissions.test.ts > route permissions > NAS-39 NAS-40 node files are an explicit owner-and-phone row: never a peer's or a memory sync source's 0ms
+ ✓ tests/unit/node-access/node-route-permissions.test.ts > route permissions > NAS-25 the MCP gateway is a tool endpoint: its own token decides after admission 0ms
+ ✓ tests/unit/node-access/node-route-permissions.test.ts > route permissions > decides by the matched route pattern, so `..` in a path never reaches an exempt row 0ms
+
+ Test Files  9 passed (9)
+      Tests  63 passed (63)
+   Start at  09:35:14
+   Duration  4.57s (transform 537ms, setup 528ms, import 766ms, tests 1.71s, environment 1ms)
+

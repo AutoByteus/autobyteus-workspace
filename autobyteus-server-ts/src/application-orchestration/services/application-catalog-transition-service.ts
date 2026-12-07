@@ -24,6 +24,11 @@ import {
   type ApplicationReentryParticipantToken,
   type ApplicationReentryService,
 } from "./application-reentry-service.js";
+import type { ApplicationLinkTrustService } from "./application-link-trust-service.js";
+
+const logger = {
+  warn: (...args: unknown[]) => console.warn(...args),
+};
 
 export type ApplicationPackageCatalogMutation<T> = Readonly<{
   kind: "import" | "update" | "reload" | "remove";
@@ -55,6 +60,8 @@ export class ApplicationCatalogTransitionService {
     >;
     /** Gone applications lose their configuration secrets after a committed transition (autobyteus-37, autobyteus-39). */
     configuration: Pick<ApplicationConfigurationService, "removeSecretsOfGoneApplications">;
+    /** Gone applications lose their link trust (autobyteus-749, REQ-007), next to their secrets. */
+    linkTrust: Pick<ApplicationLinkTrustService, "forgetApplications">;
   }>) {}
 
   runPackageTransition<T>(mutation: ApplicationPackageCatalogMutation<T>): Promise<T> {
@@ -87,8 +94,9 @@ export class ApplicationCatalogTransitionService {
         const plan = await this.commitAndRecover(token, candidate, oldInvalidApplicationIds, {
           recoverPreviouslyInactive: true,
         });
-        // Only after a committed reload: an application deleted from its package loses its secrets (never throws).
-        await this.dependencies.configuration.removeSecretsOfGoneApplications(plan.goneApplicationIds);
+        // Only after a committed reload: an application deleted from its package loses its secrets and its link trust
+        // (neither throws).
+        await this.forgetGoneApplications(plan.goneApplicationIds);
       } catch (error) {
         await this.dependencies.reentryService.quarantineParticipants(token, error);
       }
@@ -142,12 +150,23 @@ export class ApplicationCatalogTransitionService {
       }
       throw cause;
     }
-    // Every kind: after the commit and its readiness have succeeded, gone applications lose their secrets (an invalid
-    // application is not gone). A failure above rolls back and removes nothing. It never throws, so it runs before the
-    // finalizer, which may.
-    await this.dependencies.configuration.removeSecretsOfGoneApplications(committedPlan.goneApplicationIds);
+    // Every kind: after the commit and its readiness have succeeded, gone applications lose their secrets and their link
+    // trust (an invalid application is not gone). A failure above rolls back and removes nothing. It never throws, so it
+    // runs before the finalizer, which may.
+    await this.forgetGoneApplications(committedPlan.goneApplicationIds);
     await mutation.finalizeAfterCommit?.(appliedValue as T);
     return appliedValue as T;
+  }
+
+  /** What a committed catalog no longer lists loses its secrets and its link trust. Never throws after the commit. */
+  private async forgetGoneApplications(goneApplicationIds: readonly string[]): Promise<void> {
+    await this.dependencies.configuration.removeSecretsOfGoneApplications(goneApplicationIds);
+    try {
+      this.dependencies.linkTrust.forgetApplications(goneApplicationIds);
+    } catch (error) {
+      const reason = error instanceof Error ? error.name : "error";
+      logger.warn(`Could not forget the link trust of gone applications (${reason}).`);
+    }
   }
 
   private async commitAndRecover(

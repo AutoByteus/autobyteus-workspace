@@ -1,0 +1,36 @@
+
+DevTools listening on ws://127.0.0.1:9341/devtools/browser/80caf9c7-a811-4a27-b10e-d48dcb6f628c
+READY
+STATE isFullScreen=false isSimple=false
+WIN enter-html-full-screen isFullScreen=false
+CONSOLE FS-RESOLVED
+CONSOLE FULLSCREENCHANGE true
+WIN enter-full-screen
+STATE isFullScreen=true isSimple=false
+STATE isFullScreen=true isSimple=false
+CONSOLE APP-GOT-ESC
+STATE isFullScreen=true isSimple=false
+STATE isFullScreen=true isSimple=false
+STATE isFullScreen=true isSimple=false
+STATE isFullScreen=true isSimple=false
+STATE isFullScreen=true isSimple=false
+STATE isFullScreen=true isSimple=false
+STATE isFullScreen=true isSimple=false
+STATE isFullScreen=true isSimple=false
+STATE isFullScreen=true isSimple=false
+STATE isFullScreen=true isSimple=false
+STATE isFullScreen=true isSimple=false
+STATE isFullScreen=true isSimple=false
+STATE isFullScreen=true isSimple=false
+STATE isFullScreen=true isSimple=false
+CONSOLE FS-RESOLVED
+STATE isFullScreen=true isSimple=false
+CONSOLE APP-GOT-ESC
+STATE isFullScreen=true isSimple=false
+STATE isFullScreen=true isSimple=false
+STATE isFullScreen=true isSimple=false
+STATE isFullScreen=true isSimple=false
+STATE isFullScreen=true isSimple=false
+STATE isFullScreen=true isSimple=false
+STATE isFullScreen=true isSimple=false
+STATE isFullScreen=true isSimple=false

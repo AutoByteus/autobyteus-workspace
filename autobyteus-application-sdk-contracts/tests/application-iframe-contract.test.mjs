@@ -3,13 +3,16 @@ import assert from 'node:assert/strict';
 import {
   APPLICATION_IFRAME_BOOTSTRAP_EVENT,
   APPLICATION_IFRAME_CONTRACT_VERSION,
+  APPLICATION_IFRAME_OPEN_LINK_EVENT,
   APPLICATION_IFRAME_READY_EVENT,
   createApplicationHostBootstrapEnvelope,
+  createApplicationOpenLinkEnvelope,
   createApplicationUiReadyEnvelope,
   decodeApplicationAgentTargetUrl,
   doesApplicationHostOriginMatch,
   encodeApplicationAgentTargetUrl,
   isApplicationHostBootstrapEnvelope,
+  isApplicationOpenLinkEnvelope,
   isApplicationUiReadyEnvelope,
   normalizeApplicationHostOrigin,
   readApplicationIframeLaunchHints,
@@ -165,4 +168,37 @@ test('ready and bootstrap validators accept tight v4 envelopes and reject malfor
     }),
     false,
   );
+});
+
+test('the open-link event (autobyteus-749, L) is additive within contract "4" and carries exactly the app, the launch and the URL', () => {
+  const envelope = createApplicationOpenLinkEnvelope({
+    applicationId: 'bundle-app__pkg__sample-app',
+    iframeLaunchId: IFRAME_LAUNCH_ID,
+    url: 'https://news.ycombinator.com/item?id=1',
+  });
+  assert.deepEqual(envelope, {
+    channel: 'autobyteus.application.host',
+    contractVersion: '4',
+    eventName: 'autobyteus.application.ui.open-link',
+    payload: {
+      applicationId: 'bundle-app__pkg__sample-app',
+      iframeLaunchId: IFRAME_LAUNCH_ID,
+      url: 'https://news.ycombinator.com/item?id=1',
+    },
+  });
+  assert.equal(APPLICATION_IFRAME_OPEN_LINK_EVENT, 'autobyteus.application.ui.open-link');
+  assert.equal(APPLICATION_IFRAME_CONTRACT_VERSION, '4');
+  assert.equal(isApplicationOpenLinkEnvelope(envelope), true);
+  // Not a ready event, so an older host (which handles only ready) ignores it.
+  assert.equal(isApplicationUiReadyEnvelope(envelope), false);
+
+  for (const payload of [
+    { applicationId: 'a', iframeLaunchId: 'l' },
+    { applicationId: 'a', iframeLaunchId: 'l', url: '' },
+    { applicationId: 'a', iframeLaunchId: 'l', url: 42 },
+    { applicationId: 'a', iframeLaunchId: 'l', url: 'https://x.test', at: 1 },
+  ]) {
+    assert.equal(isApplicationOpenLinkEnvelope({ ...envelope, payload }), false);
+  }
+  assert.equal(isApplicationOpenLinkEnvelope({ ...envelope, contractVersion: '5' }), false);
 });

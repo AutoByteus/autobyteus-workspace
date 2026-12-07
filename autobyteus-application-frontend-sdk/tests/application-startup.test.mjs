@@ -26,6 +26,7 @@ const runtimeBootstrap = {
 };
 
 const flush = () => new Promise((resolve) => setTimeout(resolve, 0));
+const noLinks = () => ({ openExternalLink: () => undefined, dispose: () => undefined });
 
 test('startup coordinator acquires one runtime bootstrap and hands off once', async () => {
   const states = [];
@@ -38,7 +39,7 @@ test('startup coordinator acquires one runtime bootstrap and hands off once', as
       value.rootElement.innerHTML = '<main>mounted</main>';
     },
   }, {
-    provider: { acquire: async () => structuredClone(runtimeBootstrap) },
+    provider: { acquire: async () => structuredClone(runtimeBootstrap), createExternalLinks: noLinks },
     render: ({ state }) => states.push(state),
   });
   await flush();
@@ -52,6 +53,27 @@ test('startup coordinator acquires one runtime bootstrap and hands off once', as
   assert.match(rootElement.innerHTML, /mounted/);
 });
 
+test('startup coordinator hands the provider\'s openExternalLink to the app and disposes its links with the startup (autobyteus-749)', async () => {
+  const opened = [];
+  let disposedLinks = 0;
+  let context = null;
+  const handle = startApplicationWithDependencies({
+    rootElement: { innerHTML: '' },
+    onBootstrapped: (value) => { context = value; },
+  }, {
+    provider: {
+      acquire: async () => structuredClone(runtimeBootstrap),
+      createExternalLinks: () => ({ openExternalLink: (url) => opened.push(url), dispose: () => { disposedLinks += 1; } }),
+    },
+    render: () => undefined,
+  });
+  await flush();
+  context.openExternalLink('https://example.test/a');
+  assert.deepEqual(opened, ['https://example.test/a']);
+  handle.dispose();
+  assert.equal(disposedLinks, 1);
+});
+
 test('startup coordinator contains business mount failures', async () => {
   const rendered = [];
   const handle = startApplicationWithDependencies({
@@ -60,7 +82,7 @@ test('startup coordinator contains business mount failures', async () => {
       throw new Error('Mount failed');
     },
   }, {
-    provider: { acquire: async () => structuredClone(runtimeBootstrap) },
+    provider: { acquire: async () => structuredClone(runtimeBootstrap), createExternalLinks: noLinks },
     render: (input) => rendered.push(input),
   });
   await flush();
@@ -79,6 +101,7 @@ test('startup disposal aborts provider work and is idempotent', async () => {
         observedSignal = signal;
         return new Promise(() => undefined);
       },
+      createExternalLinks: noLinks,
     },
     render: () => undefined,
   });

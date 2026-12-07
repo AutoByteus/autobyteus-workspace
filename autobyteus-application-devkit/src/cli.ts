@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 import { realpathSync } from 'node:fs';
 import { pathToFileURL } from 'node:url';
+import type { InstallationLookupOptions } from './engine/autobyteus-installation.js';
 
 const HELP = `Usage: autobyteus-app <command> [options]
 
@@ -23,7 +24,12 @@ AutoByteus app, an extracted Linux AppImage folder (squashfs-root), or a built
 autobyteus-server-ts folder. pack and validate --target package need no installation.
 `;
 
-export const runCli = async (argv: string[] = process.argv.slice(2)): Promise<void> => {
+// `lookup` is where the installation lookup looks after --autobyteus and AUTOBYTEUS_INSTALLATION;
+// the `autobyteus-app` command leaves it out (the standard install locations).
+export const runCli = async (
+  argv: string[] = process.argv.slice(2),
+  lookup: InstallationLookupOptions = {},
+): Promise<void> => {
   const [command, ...args] = argv;
   if (!command || command === '--help' || command === '-h' || command === 'help') {
     console.log(HELP);
@@ -40,19 +46,19 @@ export const runCli = async (argv: string[] = process.argv.slice(2)): Promise<vo
       return;
     case 'validate':
       const { runValidateCommand } = await import('./commands/validate.js');
-      await runValidateCommand(args);
+      await runValidateCommand(args, lookup);
       return;
     case 'dev':
       const { runDevCommand } = await import('./commands/dev.js');
-      await runDevCommand(args);
+      await runDevCommand(args, lookup);
       return;
     case 'start':
       const { runStartCommand } = await import('./commands/start.js');
-      await runStartCommand(args);
+      await runStartCommand(args, lookup);
       return;
     case 'config':
       const { runConfigCommand } = await import('./commands/config.js');
-      await runConfigCommand(args);
+      await runConfigCommand(args, undefined, lookup);
       return;
     default:
       throw new Error(`Unknown command '${command}'.\n\n${HELP}`);
@@ -62,9 +68,14 @@ export const runCli = async (argv: string[] = process.argv.slice(2)): Promise<vo
 const invokedModuleUrl = process.argv[1]
   ? pathToFileURL(realpathSync(process.argv[1])).href
   : '';
-if (import.meta.url === invokedModuleUrl) {
-  runCli().catch((error) => {
+// The process: a failure prints its message alone (no stack trace) and exits 1.
+export const runCliProcess = (argv: string[], lookup: InstallationLookupOptions = {}): Promise<void> => (
+  runCli(argv, lookup).catch((error) => {
     console.error(error instanceof Error ? error.message : String(error));
     process.exitCode = 1;
-  });
+  })
+);
+
+if (import.meta.url === invokedModuleUrl) {
+  void runCliProcess(process.argv.slice(2));
 }

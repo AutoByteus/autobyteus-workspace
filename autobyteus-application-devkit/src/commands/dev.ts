@@ -7,8 +7,12 @@ import {
   readPortFlag,
   readStringFlag,
 } from './command-options.js';
+import type { InstallationLookupOptions } from '../engine/autobyteus-installation.js';
 
-export const runDevCommand = async (args: string[]): Promise<void> => {
+export const runDevCommand = async (
+  args: string[],
+  lookup: InstallationLookupOptions = {},
+): Promise<void> => {
   const options = parseCommandOptions(args);
   const projectRoot = path.resolve(
     readStringFlag(options, 'project-root') ?? process.cwd(),
@@ -31,5 +35,6 @@ export const runDevCommand = async (args: string[]): Promise<void> => {
     publicBaseUrl: readStringFlag(options, 'public-base-url'),
     autobyteusPath: readStringFlag(options, 'autobyteus'),
     openBrowser: !readBooleanFlag(options, 'no-open'),
+    lookup,
   });
 };

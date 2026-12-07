@@ -1,0 +1,78 @@
+# W-06 excerpt: phone probe on 48f3c1124e, stopped by decision (the phone shell does not reach 749's code)
+[mobile-shell] MSP-01 Pass
+[mobile-shell] MSP-15 Pass
+[mobile-shell] MSP-02 Fail: the same second line as the desktop Runs view
+[mobile-shell] MSP-03 Pass
+[mobile-shell] MSP-04 Pass
+[mobile-shell] MSP-05 Pass
+[mobile-shell] MSP-06 Pass
+[mobile-shell] MSP-07 Pass
+[mobile-shell] MSP-38 Pass
+[mobile-shell] MSP-08 Pass
+[mobile-shell] MSP-33 Pass
+[mobile-shell] MSP-36 Pass
+[mobile-shell] MSP-16 Pass
+[mobile-shell] MSP-43 Pass
+[mobile-shell] MSP-47 Pass
+[mobile-shell] MSP-48 Pass
+[mobile-shell] MSP-49 Pass
+[mobile-shell] MSP-59 Pass
+[mobile-shell] MSP-78 Pass
+[mobile-shell] MSP-104 Pass
+[mobile-shell] MSP-94 Pass
+[mobile-shell] MSP-95 Pass
+[mobile-shell] MSP-96 Pass
+[mobile-shell] MSP-97 Pass
+[mobile-shell] MSP-102 Fail: Timed out waiting for the desktop Stop button
+[mobile-shell] MSP-103 Fail: Timed out waiting for the lead's conversation on the desktop
+[mobile-shell] MSP-685-1 Fail: D1 the desktop's first page shows the "New task" row, its own row before the agent's answer (en); D1 the same in Chinese ("新任务")
+[mobile-shell] MSP-105 Pass
+[mobile-shell] MSP-688-1 Pass
+[mobile-shell] MSP-688-2 Fail: Timed out waiting for the end turn drawn
+[mobile-shell] MSP-60-1 Pass
+[mobile-shell] MSP-14 Pass
+[mobile-shell] MSP-10 Pass
+[mobile-shell] MSP-11 Pass
+[mobile-shell] MSP-12 Pass
+[mobile-shell] MSP-20 Fail: running shows on the desktop and the phone within the push budget; idle again shows on both within the push budget; a third child appears within the push budget, with its view read again on each surface; after the run stops, its children keep working and its rows show each child's own status (REQ-001)
+[mobile-shell] MSP-09 Pass
+[mobile-shell] MSP-19 Pass
+[mobile-shell] MSP-17 Pass
+[mobile-shell] MSP-73 Pass
+[mobile-shell] MSP-18 Pass
+[mobile-shell] MSP-66 Pass
+[mobile-shell] MSP-60 Pass
+[mobile-shell] MSP-74 Pass
+[mobile-shell] MSP-61 Pass
+[mobile-shell] MSP-62 Pass
+[mobile-shell] MSP-63 Pass
+[mobile-shell] MSP-64 Pass
+[mobile-shell] MSP-65 Pass
+[mobile-shell] MSP-67 Pass
+[mobile-shell] MSP-68 Pass
+[mobile-shell] MSP-69 Pass
+[mobile-shell] MSP-70 Pass
+[mobile-shell] MSP-71 Pass
+[mobile-shell] MSP-72 Pass
+[mobile-shell] MSP-80 Pass
+[mobile-shell] MSP-81 Pass
+[mobile-shell] MSP-82 Pass
+[mobile-shell] MSP-83 Pass
+[mobile-shell] MSP-84 Pass
+[mobile-shell] MSP-85 Pass
+[mobile-shell] MSP-86 Pass
+[mobile-shell] MSP-87 Pass
+[mobile-shell] MSP-88 Pass
+[mobile-shell] MSP-684-1 Fail: locator.waitFor: Timeout 120000ms exceeded.
+[mobile-shell] MSP-119 Pass
+[mobile-shell] MSP-120 Pass
+[mobile-shell] MSP-654-1 Pass
+[mobile-shell] MSP-121 Fail: desktop: the peer row shows the fallback
+[mobile-shell] MSP-123 Pass
+[mobile-shell] MSP-124 Pass
+[mobile-shell] MSP-685-2 Fail: Timed out waiting for the desktop's message on beta
+[mobile-shell] MSP-685-3 Pass
+[mobile-shell] MSP-13 Pass
+[mobile-shell] MSP-21 Pass
+[mobile-shell] MSP-22 Pass
+[mobile-shell] MSP-23 Pass

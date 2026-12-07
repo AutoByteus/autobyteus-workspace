@@ -1,0 +1,22 @@
+
+> autobyteus@1.5.15-beta.13 dev /private/tmp/api749/wt/autobyteus-web
+> nuxt dev --host 0.0.0.0 --host 127.0.0.1 --port 57116
+
+[log] │
+●  Nuxt 3.21.11 (with Nitro 2.13.5, Vite 7.3.7 and Vue 3.5.44)
+[log] 
+  ➜ Local:    http://127.0.0.1:57116/
+  ➜ Network:  use --host to expose
+
+[log] isElectronBuild false
+[log] [Electron Module] Skipping electron module setup: BUILD_TARGET is not electron
+[warn] Duplicated imports "getters", the one from "/private/tmp/api749/wt/autobyteus-web/stores/agentTeamContextsStore.ts" has been ignored and "/private/tmp/api749/wt/autobyteus-web/stores/serverStore.ts" is used
+[warn] Duplicated imports "getters", the one from "/private/tmp/api749/wt/autobyteus-web/stores/agentSelectionStore.ts" has been ignored and "/private/tmp/api749/wt/autobyteus-web/stores/serverStore.ts" is used
+[warn] Duplicated imports "actions", the one from "/private/tmp/api749/wt/autobyteus-web/stores/agentRunStore.ts" has been ignored and "/private/tmp/api749/wt/autobyteus-web/stores/semanticMemoryFolderStore.ts" is used
+[success] Vite client built in 84ms
+[warn] Duplicated imports "getters", the one from "/private/tmp/api749/wt/autobyteus-web/stores/agentTeamContextsStore.ts" has been ignored and "/private/tmp/api749/wt/autobyteus-web/stores/serverStore.ts" is used
+[warn] Duplicated imports "getters", the one from "/private/tmp/api749/wt/autobyteus-web/stores/agentSelectionStore.ts" has been ignored and "/private/tmp/api749/wt/autobyteus-web/stores/serverStore.ts" is used
+[warn] Duplicated imports "actions", the one from "/private/tmp/api749/wt/autobyteus-web/stores/agentRunStore.ts" has been ignored and "/private/tmp/api749/wt/autobyteus-web/stores/semanticMemoryFolderStore.ts" is used
+[success] Vite server built in 515ms
+[success] [nitro] Nuxt Nitro server built in 608ms
+[info] Vite client warmed up in 0ms

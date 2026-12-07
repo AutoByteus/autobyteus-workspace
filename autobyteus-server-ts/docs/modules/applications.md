@@ -242,7 +242,7 @@ These are authoring/sample roots, not current shipped built-ins. Future built-in
 - Backend: the worker capability `configuration` (`read`, `resolveSecret`), see [Application Engine](./application_engine.md).
 - Defaults are never stored: they come from the current declaration. After a package update an invalid saved value blocks
   entry until corrected and the backend sees `null` for it; a secret whose field is no longer declared cannot be resolved.
-- Secrets of gone applications (autobyteus-39): after every committed catalog transition (package import, reload or
+- Secrets of gone applications (autobyteus-39; their link trust goes with them, [Outside Links](#outside-links-autobyteus-749)): after every committed catalog transition (package import, reload or
   removal, and a single-application reload) whose readiness has succeeded, `ApplicationCatalogTransitionService` passes
   the plan's `goneApplicationIds` to `removeSecretsOfGoneApplications`, which removes every vault entry the application's
   secret rows reference and deletes those rows (through the `withExisting…` platform-state methods: the application has
@@ -355,6 +355,19 @@ What the node exposes:
 
 Known limit: after an upgrade, app runs that ended before it are listed in the user's run list until startup recovery
 (`recoverAfterListen`) has filled the run lookup.
+
+## Outside Links (autobyteus-749)
+
+An application's page cannot open a window. It asks AutoByteus, whose window decides and opens
+([web: Applications](../../../autobyteus-web/docs/applications.md)). The node's part is only what the user chose:
+
+- **Record T**, `__autobyteus_application_link_trust` in `_global/db/orchestration.sqlite` (`ApplicationLinkTrustStore`):
+  a row means "Don't ask again" for that application. The table is created empty; no row means "ask".
+- `GET` and `PUT /rest/applications/:applicationId/link-settings` (`ApplicationLinkTrustService`), owner only:
+  `{ askBeforeOpening: boolean }`. An unknown application is `404`; a `PUT` body that is not exactly that is `400`.
+- **Forgetting.** After every committed catalog transition, `ApplicationCatalogTransitionService` forgets the trust of
+  the plan's `goneApplicationIds`, next to their secrets: a removed package, and an update or reload that drops an
+  application. A failure is logged and never fails the committed transition.
 
 ## Dual-Host Servers And Application Runtime
 

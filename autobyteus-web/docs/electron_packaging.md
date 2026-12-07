@@ -352,6 +352,7 @@ unvalidated renderer URL path.
 | `read-log-file`        | Read last 500 lines of log       |
 | `read-local-text-file` | Securely read local file content |
 | `open-external-link`   | Open URL in system browser       |
+| `application-page:open-url` | Open an application's outside link in the system browser after the host's checks (`{ applicationId, url }`; `http`/`https` only, checked again here; logs the application, never the URL; autobyteus-749) |
 | `reset-server-data`    | Destructively clear the entire server app-data directory, including the application DB and derived vault key |
 | `get-platform`         | Return OS platform string        |
 

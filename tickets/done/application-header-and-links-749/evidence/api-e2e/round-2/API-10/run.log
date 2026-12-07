@@ -1,0 +1,5 @@
+
+> autobyteus@1.5.15-beta.13 test:e2e:application-header-and-links /private/tmp/api749r2/wt/autobyteus-web
+> node tests/e2e/application-header-and-links-probe.mjs -- --output-dir=/private/tmp/api749r2/ev/API-10/run
+
+Pass: /private/tmp/api749r2/ev/API-10/run/result.json

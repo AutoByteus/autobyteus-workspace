@@ -1,0 +1,17 @@
+# own-electron-specs
+# commit d7633505e60d53acb89bebb74a0ad53a4730b6a1
+# start Mon Dec  7 14:42:56 CET 2026
+14:42  up 5 days, 21:07, 9 users, load averages: 56.52 69.41 83.79
+# cmd: iso pnpm exec vitest run --config ./electron/vitest.config.ts electron/links/__tests__/externalLinkIpc.spec.ts --maxWorkers=2
+
+ RUN  v3.2.7 /Users/normy/autobyteus_org/autobyteus-worktrees/application-header-and-links-749/autobyteus-web/electron
+
+ ✓ links/__tests__/externalLinkIpc.spec.ts (5 tests) 6ms
+
+ Test Files  1 passed (1)
+      Tests  5 passed (5)
+   Start at  14:42:57
+   Duration  205ms (transform 27ms, setup 0ms, collect 19ms, tests 6ms, environment 0ms, prepare 43ms)
+
+# exit 0
+# end Mon Dec  7 14:42:57 CET 2026

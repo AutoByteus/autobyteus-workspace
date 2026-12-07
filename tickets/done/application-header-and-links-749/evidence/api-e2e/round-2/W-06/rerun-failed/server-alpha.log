@@ -1,0 +1,973 @@
+Platform detection: Windows=false
+App root directory: /private/tmp/api749r2/wt/autobyteus-server-ts
+App data directory: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/mobile-shell-probe-uB8HAr/alpha/data
+Config file path: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/mobile-shell-probe-uB8HAr/alpha/data/.env
+Loading environment from: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/mobile-shell-probe-uB8HAr/alpha/data/.env
+◇ injected env (0) from ../../../../var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/mobile-shell-probe-uB8HAr/alpha/data/.env // tip: ⌘ override existing { override: true }
+Environment variables loaded successfully
+Server public base URL configured to: http://127.0.0.1:63905
+=== Starting logging configuration ===
+Logging config file is ignored in Node.js: /private/tmp/api749r2/wt/autobyteus-server-ts/logging_config.ini
+============================================================
+SERVER PUBLIC URL: http://127.0.0.1:63905
+APP ROOT DIRECTORY: /private/tmp/api749r2/wt/autobyteus-server-ts
+APP DATA DIRECTORY: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/mobile-shell-probe-uB8HAr/alpha/data
+DB DIRECTORY: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/mobile-shell-probe-uB8HAr/alpha/data/db
+LOGS DIRECTORY: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/mobile-shell-probe-uB8HAr/alpha/data/logs
+DOWNLOAD DIRECTORY: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/mobile-shell-probe-uB8HAr/alpha/data/download
+MEMORY DIRECTORY: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/mobile-shell-probe-uB8HAr/alpha/data/memory
+============================================================
+AgentFactory (Singleton) initialized.
+Prisma schema loaded from prisma/schema.prisma
+Datasource "db": SQLite database "test.db" at "file:/private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/mobile-shell-probe-uB8HAr/alpha/data/db/test.db"
+
+SQLite database test.db created at file:/private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/mobile-shell-probe-uB8HAr/alpha/data/db/test.db
+
+27 migrations found in prisma/migrations
+
+Applying migration `20260203074245_init`
+Applying migration `20260208094000_add_external_channel_tables`
+Applying migration `20260209174500_add_channel_message_receipt_turn_id`
+Applying migration `20260209213000_remove_agent_conversation_tables`
+Applying migration `20260210101500_add_agent_avatar`
+Applying migration `20260210192000_add_agent_team_avatar`
+Applying migration `20260211214500_add_sync_columns_and_tombstones`
+Applying migration `20260212070000_remove_workflow_definition`
+Applying migration `20260309103000_add_channel_binding_launch_preset`
+Applying migration `20260310153000_add_channel_binding_team_definition_id`
+Applying migration `20260331102000_remove_channel_bindings_table`
+Applying migration `20260331130000_receipt_lifecycle_and_remove_channel_idempotency`
+Applying migration `20260517090000_add_app_data_migration_records`
+Applying migration `20260624090000_add_token_usage_ledger_events`
+Applying migration `20260625193000_token_usage_component_pricing_explainability`
+Applying migration `20260629120000_add_token_usage_display_fields`
+Applying migration `20260702093000_token_usage_execution_address`
+Applying migration `20260726090000_add_secret_vault`
+Applying migration `20260730090000_add_token_usage_provider_name`
+Applying migration `20260801090000_token_usage_member_display_name`
+Applying migration `20260814090000_team_run_execution_tree_v1`
+Applying migration `20260819090000_add_token_usage_run_records`
+Applying migration `20260820090000_redesign_app_data_migration_summary`
+Applying migration `20260822090000_add_token_usage_analytics`
+Applying migration `20260923130000_add_claude_sdk_usage_state`
+Applying migration `20260924120000_remove_external_channel_tables`
+Applying migration `20261009120000_token_meter_context_readings`
+
+The following migration(s) have been applied:
+
+migrations/
+  └─ 20260203074245_init/
+    └─ migration.sql
+  └─ 20260208094000_add_external_channel_tables/
+    └─ migration.sql
+  └─ 20260209174500_add_channel_message_receipt_turn_id/
+    └─ migration.sql
+  └─ 20260209213000_remove_agent_conversation_tables/
+    └─ migration.sql
+  └─ 20260210101500_add_agent_avatar/
+    └─ migration.sql
+  └─ 20260210192000_add_agent_team_avatar/
+    └─ migration.sql
+  └─ 20260211214500_add_sync_columns_and_tombstones/
+    └─ migration.sql
+  └─ 20260212070000_remove_workflow_definition/
+    └─ migration.sql
+  └─ 20260309103000_add_channel_binding_launch_preset/
+    └─ migration.sql
+  └─ 20260310153000_add_channel_binding_team_definition_id/
+    └─ migration.sql
+  └─ 20260331102000_remove_channel_bindings_table/
+    └─ migration.sql
+  └─ 20260331130000_receipt_lifecycle_and_remove_channel_idempotency/
+    └─ migration.sql
+  └─ 20260517090000_add_app_data_migration_records/
+    └─ migration.sql
+  └─ 20260624090000_add_token_usage_ledger_events/
+    └─ migration.sql
+  └─ 20260625193000_token_usage_component_pricing_explainability/
+    └─ migration.sql
+  └─ 20260629120000_add_token_usage_display_fields/
+    └─ migration.sql
+  └─ 20260702093000_token_usage_execution_address/
+    └─ migration.sql
+  └─ 20260726090000_add_secret_vault/
+    └─ migration.sql
+  └─ 20260730090000_add_token_usage_provider_name/
+    └─ migration.sql
+  └─ 20260801090000_token_usage_member_display_name/
+    └─ migration.sql
+  └─ 20260814090000_team_run_execution_tree_v1/
+    └─ migration.sql
+  └─ 20260819090000_add_token_usage_run_records/
+    └─ migration.sql
+  └─ 20260820090000_redesign_app_data_migration_summary/
+    └─ migration.sql
+  └─ 20260822090000_add_token_usage_analytics/
+    └─ migration.sql
+  └─ 20260923130000_add_claude_sdk_usage_state/
+    └─ migration.sql
+  └─ 20260924120000_remove_external_channel_tables/
+    └─ migration.sql
+  └─ 20261009120000_token_meter_context_readings/
+    └─ migration.sql
+      
+All migrations have been successfully applied.
+(node:15529) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+AgentRunManager initialized.
+Node access: local control socket not opened. The node's local control socket path is 124 bytes, longer than the 103 bytes a Unix socket path may have: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/mobile-shell-probe-uB8HAr/alpha/data/node-access/local-control.sock. Use a shorter data folder path.
+AgentRunManager initialized.
+Private network: caller socket not opened. The private network's caller socket path is 121 bytes, longer than the 103 bytes a Unix socket path may have: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/mobile-shell-probe-uB8HAr/alpha/data/private-network/caller.sock. Use a shorter data folder path.
+Overwriting existing tool definition for name: 'search_web'
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/mobile-shell-probe-uB8HAr/alpha/data/memory/agents/fact_checker_cd7c27268fca427284613d8b0b6883f0/raw_traces_manifest.json
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/mobile-shell-probe-uB8HAr/alpha/data/memory/agents/fact_checker_cd7c27268fca427284613d8b0b6883f0/raw_traces_manifest.json
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/mobile-shell-probe-uB8HAr/alpha/data/memory/agents/fact_checker_e4797340a48e4ebeb8b2ae2ab0d497b3/raw_traces_manifest.json
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/mobile-shell-probe-uB8HAr/alpha/data/memory/agents/fact_checker_e4797340a48e4ebeb8b2ae2ab0d497b3/raw_traces_manifest.json
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/mobile-shell-probe-uB8HAr/alpha/data/memory/agents/fact_checker_0b6ffe56085244a3a3569d509fa059a7/raw_traces_manifest.json
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/mobile-shell-probe-uB8HAr/alpha/data/memory/agents/fact_checker_0b6ffe56085244a3a3569d509fa059a7/raw_traces_manifest.json
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/mobile-shell-probe-uB8HAr/alpha/data/memory/agents/release_notes_writer_056c1a3ccbf04d26b30e319f272095be/raw_traces_manifest.json
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/mobile-shell-probe-uB8HAr/alpha/data/memory/agent_teams/delivery_team_0b6ef3f68b8f4a53b982ad6309493b43/fact_checker_25420e46c22d45ee838bd4c37acc9c64/raw_traces_manifest.json
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/mobile-shell-probe-uB8HAr/alpha/data/memory/agent_teams/delivery_team_0b6ef3f68b8f4a53b982ad6309493b43/fact_checker_25420e46c22d45ee838bd4c37acc9c64/raw_traces_manifest.json
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/mobile-shell-probe-uB8HAr/alpha/data/memory/agent_teams/delivery_team_0b6ef3f68b8f4a53b982ad6309493b43/release_notes_writer_a306d0c42a7e4a1694ba0c824e1b74be/raw_traces_manifest.json
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/mobile-shell-probe-uB8HAr/alpha/data/memory/agent_teams/delivery_team_0b6ef3f68b8f4a53b982ad6309493b43/fact_checker_25420e46c22d45ee838bd4c37acc9c64/raw_traces_manifest.json
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/mobile-shell-probe-uB8HAr/alpha/data/memory/agent_teams/delivery_team_0b6ef3f68b8f4a53b982ad6309493b43/fact_checker_25420e46c22d45ee838bd4c37acc9c64/raw_traces_manifest.json
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/mobile-shell-probe-uB8HAr/alpha/data/memory/agents/changelog_helper_ea3eb91100614adba9e501a93f41dccd/raw_traces_manifest.json
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/mobile-shell-probe-uB8HAr/alpha/data/memory/agent_teams/delivery_team_0b6ef3f68b8f4a53b982ad6309493b43/fact_checker_25420e46c22d45ee838bd4c37acc9c64/raw_traces_manifest.json
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/mobile-shell-probe-uB8HAr/alpha/data/memory/agents/approver_e2fb150bc61742979da0d4ce889b6b42/raw_traces_manifest.json
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/mobile-shell-probe-uB8HAr/alpha/data/memory/agents/project_task_manager_8fd3bf4a52de49d888362aad20bf4ae4/raw_traces_manifest.json
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/mobile-shell-probe-uB8HAr/alpha/data/memory/agents/project_task_manager_8fd3bf4a52de49d888362aad20bf4ae4/raw_traces_manifest.json
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/mobile-shell-probe-uB8HAr/alpha/data/memory/agents/project_task_manager_8fd3bf4a52de49d888362aad20bf4ae4/raw_traces_manifest.json
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/mobile-shell-probe-uB8HAr/alpha/data/memory/agents/release_notes_writer_09b09454a7f243cd8d869b01ff2386b0/raw_traces_manifest.json
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/mobile-shell-probe-uB8HAr/alpha/data/memory/agents/project_task_manager_8fd3bf4a52de49d888362aad20bf4ae4/raw_traces_manifest.json
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/mobile-shell-probe-uB8HAr/alpha/data/memory/agents/project_task_manager_8fd3bf4a52de49d888362aad20bf4ae4/raw_traces_manifest.json
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/mobile-shell-probe-uB8HAr/alpha/data/memory/agents/project_task_manager_8fd3bf4a52de49d888362aad20bf4ae4/raw_traces_manifest.json
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/mobile-shell-probe-uB8HAr/alpha/data/memory/agent_teams/docs_review_team_c4daf74956674d81a85a01959f6dd292/release_notes_writer_b7e35474a71444f188dfe64598ed4a60/raw_traces_manifest.json
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/mobile-shell-probe-uB8HAr/alpha/data/memory/agents/fact_checker_93d75dff7fde489bb8061d2a2364c17f/raw_traces_manifest.json
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/mobile-shell-probe-uB8HAr/alpha/data/memory/agents/project_task_manager_8fd3bf4a52de49d888362aad20bf4ae4/raw_traces_manifest.json
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/mobile-shell-probe-uB8HAr/alpha/data/memory/agents/project_task_manager_8fd3bf4a52de49d888362aad20bf4ae4/raw_traces_manifest.json
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/mobile-shell-probe-uB8HAr/alpha/data/memory/agents/project_task_manager_8fd3bf4a52de49d888362aad20bf4ae4/raw_traces_manifest.json
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/mobile-shell-probe-uB8HAr/alpha/data/memory/agents/project_task_manager_8fd3bf4a52de49d888362aad20bf4ae4/raw_traces_manifest.json
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/mobile-shell-probe-uB8HAr/alpha/data/memory/agents/project_task_manager_8fd3bf4a52de49d888362aad20bf4ae4/raw_traces_manifest.json
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/mobile-shell-probe-uB8HAr/alpha/data/memory/agents/project_task_manager_8fd3bf4a52de49d888362aad20bf4ae4/raw_traces_manifest.json
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/mobile-shell-probe-uB8HAr/alpha/data/memory/agents/project_task_manager_8fd3bf4a52de49d888362aad20bf4ae4/raw_traces_manifest.json
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/mobile-shell-probe-uB8HAr/alpha/data/memory/agents/project_task_manager_8fd3bf4a52de49d888362aad20bf4ae4/raw_traces_manifest.json
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/mobile-shell-probe-uB8HAr/alpha/data/memory/agents/project_task_manager_8fd3bf4a52de49d888362aad20bf4ae4/raw_traces_manifest.json
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/mobile-shell-probe-uB8HAr/alpha/data/memory/agents/changelog_helper_9c28d2afef714210b89ab8c686cfce2a/raw_traces_manifest.json
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/mobile-shell-probe-uB8HAr/alpha/data/memory/agents/project_task_manager_8fd3bf4a52de49d888362aad20bf4ae4/raw_traces_manifest.json
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/mobile-shell-probe-uB8HAr/alpha/data/memory/agents/approver_e2fb150bc61742979da0d4ce889b6b42/raw_traces_manifest.json
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/mobile-shell-probe-uB8HAr/alpha/data/memory/agents/fact_checker_0b6ffe56085244a3a3569d509fa059a7/raw_traces_manifest.json
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/mobile-shell-probe-uB8HAr/alpha/data/memory/agents/fact_checker_e4797340a48e4ebeb8b2ae2ab0d497b3/raw_traces_manifest.json
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/mobile-shell-probe-uB8HAr/alpha/data/memory/agents/fact_checker_cd7c27268fca427284613d8b0b6883f0/raw_traces_manifest.json
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/mobile-shell-probe-uB8HAr/alpha/data/memory/agents/project_task_manager_8fd3bf4a52de49d888362aad20bf4ae4/raw_traces_manifest.json
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/mobile-shell-probe-uB8HAr/alpha/data/memory/agent_teams/delivery_team_0b6ef3f68b8f4a53b982ad6309493b43/fact_checker_25420e46c22d45ee838bd4c37acc9c64/raw_traces_manifest.json
+Node request refused NODE_CREDENTIAL_REQUIRED /ws/agent-package-definitions from 127.0.0.1
+Node request refused NODE_CREDENTIAL_REQUIRED /ws/update-notifications from 127.0.0.1
+Node request refused NODE_CREDENTIAL_REQUIRED /ws/agent-package-definitions from 127.0.0.1
+Node request refused NODE_CREDENTIAL_REQUIRED /ws/update-notifications from 127.0.0.1
+Node request refused NODE_CREDENTIAL_REQUIRED /ws/agent/approver_e2fb150bc61742979da0d4ce889b6b42 from 127.0.0.1
+Node request refused NODE_CREDENTIAL_REQUIRED /ws/agent/fact_checker_0b6ffe56085244a3a3569d509fa059a7 from 127.0.0.1
+Node request refused NODE_CREDENTIAL_REQUIRED /ws/agent/fact_checker_e4797340a48e4ebeb8b2ae2ab0d497b3 from 127.0.0.1
+Node request refused NODE_CREDENTIAL_REQUIRED /ws/agent/fact_checker_cd7c27268fca427284613d8b0b6883f0 from 127.0.0.1
+Node request refused NODE_CREDENTIAL_REQUIRED /ws/run-status from 127.0.0.1
+Node request refused NODE_CREDENTIAL_REQUIRED /ws/agent/project_task_manager_8fd3bf4a52de49d888362aad20bf4ae4 from 127.0.0.1
+Node request refused NODE_CREDENTIAL_REQUIRED /ws/agent/fact_checker_25420e46c22d45ee838bd4c37acc9c64?root_kind=agent_team&root_run_id=delivery_team_0b6ef3f68b8f4a53b982ad6309493b43 from 127.0.0.1
+Node request refused NODE_CREDENTIAL_REQUIRED /ws/agent-team/delivery_team_0b6ef3f68b8f4a53b982ad6309493b43 from 127.0.0.1
+Node request refused NODE_CREDENTIAL_REQUIRED /ws/projects from 127.0.0.1
+Node request refused NODE_CREDENTIAL_REQUIRED /ws/agent/release_notes_writer_b7e35474a71444f188dfe64598ed4a60?root_kind=agent_team&root_run_id=docs_review_team_c4daf74956674d81a85a01959f6dd292 from 127.0.0.1
+Node request refused NODE_CREDENTIAL_REQUIRED /ws/agent-team/docs_review_team_c4daf74956674d81a85a01959f6dd292 from 127.0.0.1
+Node request refused NODE_CREDENTIAL_REQUIRED /ws/agent-collaboration/project_task_manager_8fd3bf4a52de49d888362aad20bf4ae4 from 127.0.0.1
+Node request refused NODE_CREDENTIAL_REQUIRED /ws/agent-org/review_org_a46ec863430f47c7b72189606823344b from 127.0.0.1
+Node request refused NODE_CREDENTIAL_REQUIRED /ws/agent-org/review_org_a46ec863430f47c7b72189606823344b from 127.0.0.1
+Node request refused NODE_CREDENTIAL_REQUIRED /ws/projects from 127.0.0.1
+Node request refused NODE_CREDENTIAL_REQUIRED /ws/agent-package-definitions from 127.0.0.1
+Node request refused NODE_CREDENTIAL_REQUIRED /ws/update-notifications from 127.0.0.1
+Node request refused NODE_CREDENTIAL_REQUIRED /ws/projects from 127.0.0.1
+Node request refused NODE_CREDENTIAL_REQUIRED /ws/agent-team/delivery_team_0b6ef3f68b8f4a53b982ad6309493b43 from 127.0.0.1
+Node request refused NODE_CREDENTIAL_REQUIRED /ws/agent-package-definitions from 127.0.0.1
+Node request refused NODE_CREDENTIAL_REQUIRED /ws/update-notifications from 127.0.0.1
+Node request refused NODE_CREDENTIAL_REQUIRED /ws/agent/fact_checker_25420e46c22d45ee838bd4c37acc9c64?root_kind=agent_team&root_run_id=delivery_team_0b6ef3f68b8f4a53b982ad6309493b43 from 127.0.0.1
+Node request refused NODE_CREDENTIAL_REQUIRED /ws/projects from 127.0.0.1
+Node request refused NODE_CREDENTIAL_REQUIRED /ws/agent-org/review_org_a46ec863430f47c7b72189606823344b from 127.0.0.1
+Node request refused NODE_CREDENTIAL_REQUIRED /ws/agent/release_notes_writer_d396f313101e46cba1d34d09435764a2?root_kind=agent_org&root_run_id=review_org_a46ec863430f47c7b72189606823344b from 127.0.0.1
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/mobile-shell-probe-uB8HAr/alpha/data/memory/agents/fact_checker_52dd1a5ab3ca43cface1b0ebce11a840/raw_traces_manifest.json
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/mobile-shell-probe-uB8HAr/alpha/data/memory/agents/fact_checker_52dd1a5ab3ca43cface1b0ebce11a840/raw_traces_manifest.json
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/mobile-shell-probe-uB8HAr/alpha/data/memory/agents/fact_checker_52dd1a5ab3ca43cface1b0ebce11a840/raw_traces_manifest.json
+Node request refused NODE_CREDENTIAL_REQUIRED /ws/agent-package-definitions from 127.0.0.1
+Node request refused NODE_CREDENTIAL_REQUIRED /ws/update-notifications from 127.0.0.1
+Node request refused NODE_CREDENTIAL_REQUIRED /ws/agent/approver_e2fb150bc61742979da0d4ce889b6b42 from 127.0.0.1
+Node request refused NODE_CREDENTIAL_REQUIRED /ws/agent/fact_checker_52dd1a5ab3ca43cface1b0ebce11a840 from 127.0.0.1
+Node request refused NODE_CREDENTIAL_REQUIRED /ws/agent/fact_checker_0b6ffe56085244a3a3569d509fa059a7 from 127.0.0.1
+Node request refused NODE_CREDENTIAL_REQUIRED /ws/agent/fact_checker_e4797340a48e4ebeb8b2ae2ab0d497b3 from 127.0.0.1
+Node request refused NODE_CREDENTIAL_REQUIRED /ws/agent/fact_checker_cd7c27268fca427284613d8b0b6883f0 from 127.0.0.1
+Node request refused NODE_CREDENTIAL_REQUIRED /ws/agent/project_task_manager_8fd3bf4a52de49d888362aad20bf4ae4 from 127.0.0.1
+Node request refused NODE_CREDENTIAL_REQUIRED /ws/agent/fact_checker_25420e46c22d45ee838bd4c37acc9c64?root_kind=agent_team&root_run_id=delivery_team_0b6ef3f68b8f4a53b982ad6309493b43 from 127.0.0.1
+Node request refused NODE_CREDENTIAL_REQUIRED /ws/agent-team/delivery_team_0b6ef3f68b8f4a53b982ad6309493b43 from 127.0.0.1
+Node request refused NODE_CREDENTIAL_REQUIRED /ws/run-status from 127.0.0.1
+Node request refused NODE_CREDENTIAL_REQUIRED /ws/projects from 127.0.0.1
+Node request refused NODE_CREDENTIAL_REQUIRED /ws/agent-team/delivery_team_0b6ef3f68b8f4a53b982ad6309493b43 from 127.0.0.1
+Node request refused NODE_CREDENTIAL_REQUIRED /ws/agent-collaboration/fact_checker_52dd1a5ab3ca43cface1b0ebce11a840 from 127.0.0.1
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/mobile-shell-probe-uB8HAr/alpha/data/memory/agents/fact_checker_52dd1a5ab3ca43cface1b0ebce11a840/raw_traces_manifest.json
+Node request refused NODE_CREDENTIAL_REQUIRED /ws/agent-package-definitions from 127.0.0.1
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/mobile-shell-probe-uB8HAr/alpha/data/memory/agents/fact_checker_52dd1a5ab3ca43cface1b0ebce11a840/raw_traces_manifest.json
+Node request refused NODE_CREDENTIAL_REQUIRED /ws/update-notifications from 127.0.0.1
+Node request refused NODE_CREDENTIAL_REQUIRED /ws/projects from 127.0.0.1
+Node request refused NODE_CREDENTIAL_REQUIRED /ws/agent-package-definitions from 127.0.0.1
+Node request refused NODE_CREDENTIAL_REQUIRED /ws/update-notifications from 127.0.0.1
+Node request refused NODE_CREDENTIAL_REQUIRED /ws/projects from 127.0.0.1
+Node request refused NODE_CREDENTIAL_REQUIRED /ws/agent-team/delivery_team_0b6ef3f68b8f4a53b982ad6309493b43 from 127.0.0.1
+Node request refused NODE_CREDENTIAL_REQUIRED /ws/agent-package-definitions from 127.0.0.1
+Node request refused NODE_CREDENTIAL_REQUIRED /ws/update-notifications from 127.0.0.1
+Node request refused NODE_CREDENTIAL_REQUIRED /ws/projects from 127.0.0.1
+Node request refused NODE_CREDENTIAL_REQUIRED /ws/agent-team/delivery_team_0b6ef3f68b8f4a53b982ad6309493b43 from 127.0.0.1
+Node request refused NODE_CREDENTIAL_REQUIRED /ws/agent-package-definitions from 127.0.0.1
+Node request refused NODE_CREDENTIAL_REQUIRED /ws/update-notifications from 127.0.0.1
+Node request refused NODE_CREDENTIAL_REQUIRED /ws/agent-team/delivery_team_0b6ef3f68b8f4a53b982ad6309493b43 from 127.0.0.1
+Node request refused NODE_CREDENTIAL_REQUIRED /ws/projects from 127.0.0.1
+Node request refused NODE_CREDENTIAL_REQUIRED /ws/agent-team/delivery_team_0b6ef3f68b8f4a53b982ad6309493b43 from 127.0.0.1
+Node request refused NODE_CREDENTIAL_REQUIRED /ws/agent-package-definitions from 127.0.0.1
+Node request refused NODE_CREDENTIAL_REQUIRED /ws/update-notifications from 127.0.0.1
+Node request refused NODE_CREDENTIAL_REQUIRED /ws/agent-team/delivery_team_0b6ef3f68b8f4a53b982ad6309493b43 from 127.0.0.1
+Node request refused NODE_CREDENTIAL_REQUIRED /ws/projects from 127.0.0.1
+Node request refused NODE_CREDENTIAL_REQUIRED /ws/agent-team/delivery_team_0b6ef3f68b8f4a53b982ad6309493b43 from 127.0.0.1
+Node request refused NODE_CREDENTIAL_REQUIRED /ws/agent-package-definitions from 127.0.0.1
+Node request refused NODE_CREDENTIAL_REQUIRED /ws/update-notifications from 127.0.0.1
+Node request refused NODE_CREDENTIAL_REQUIRED /ws/agent-team/delivery_team_0b6ef3f68b8f4a53b982ad6309493b43 from 127.0.0.1
+Node request refused NODE_CREDENTIAL_REQUIRED /ws/projects from 127.0.0.1
+Node request refused NODE_CREDENTIAL_REQUIRED /ws/agent-team/delivery_team_0b6ef3f68b8f4a53b982ad6309493b43 from 127.0.0.1
+Node request refused NODE_CREDENTIAL_REQUIRED /ws/agent-package-definitions from 127.0.0.1
+Node request refused NODE_CREDENTIAL_REQUIRED /ws/update-notifications from 127.0.0.1
+Node request refused NODE_CREDENTIAL_REQUIRED /ws/agent-team/delivery_team_0b6ef3f68b8f4a53b982ad6309493b43 from 127.0.0.1
+Node request refused NODE_CREDENTIAL_REQUIRED /ws/projects from 127.0.0.1
+Node request refused NODE_CREDENTIAL_REQUIRED /ws/agent-team/delivery_team_0b6ef3f68b8f4a53b982ad6309493b43 from 127.0.0.1
+Node request refused NODE_CREDENTIAL_REQUIRED /ws/agent-package-definitions from 127.0.0.1
+Node request refused NODE_CREDENTIAL_REQUIRED /ws/update-notifications from 127.0.0.1
+Node request refused NODE_CREDENTIAL_REQUIRED /ws/agent-team/delivery_team_0b6ef3f68b8f4a53b982ad6309493b43 from 127.0.0.1
+Node request refused NODE_CREDENTIAL_REQUIRED /ws/projects from 127.0.0.1
+Node request refused NODE_CREDENTIAL_REQUIRED /ws/agent-team/delivery_team_0b6ef3f68b8f4a53b982ad6309493b43 from 127.0.0.1
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/mobile-shell-probe-uB8HAr/alpha/data/memory/agents/fact_checker_52dd1a5ab3ca43cface1b0ebce11a840/raw_traces_manifest.json
+Node request refused NODE_CREDENTIAL_REQUIRED /ws/agent-package-definitions from 127.0.0.1
+Node request refused NODE_CREDENTIAL_REQUIRED /ws/update-notifications from 127.0.0.1
+Node request refused NODE_CREDENTIAL_REQUIRED /ws/agent-team/delivery_team_0b6ef3f68b8f4a53b982ad6309493b43 from 127.0.0.1
+Node request refused NODE_CREDENTIAL_REQUIRED /ws/projects from 127.0.0.1
+Node request refused NODE_CREDENTIAL_REQUIRED /ws/agent-team/delivery_team_0b6ef3f68b8f4a53b982ad6309493b43 from 127.0.0.1
+Node request refused NODE_CREDENTIAL_REQUIRED /ws/agent-package-definitions from 127.0.0.1
+Node request refused NODE_CREDENTIAL_REQUIRED /ws/update-notifications from 127.0.0.1
+Node request refused NODE_CREDENTIAL_REQUIRED /ws/agent-team/delivery_team_0b6ef3f68b8f4a53b982ad6309493b43 from 127.0.0.1
+Node request refused NODE_CREDENTIAL_REQUIRED /ws/projects from 127.0.0.1
+Node request refused NODE_CREDENTIAL_REQUIRED /ws/agent-team/delivery_team_0b6ef3f68b8f4a53b982ad6309493b43 from 127.0.0.1
+Node request refused NODE_CREDENTIAL_REQUIRED /ws/agent-package-definitions from 127.0.0.1
+Node request refused NODE_CREDENTIAL_REQUIRED /ws/update-notifications from 127.0.0.1
+Node request refused NODE_CREDENTIAL_REQUIRED /ws/agent-team/delivery_team_0b6ef3f68b8f4a53b982ad6309493b43 from 127.0.0.1
+Node request refused NODE_CREDENTIAL_REQUIRED /ws/projects from 127.0.0.1
+Node request refused NODE_CREDENTIAL_REQUIRED /ws/agent-team/delivery_team_0b6ef3f68b8f4a53b982ad6309493b43 from 127.0.0.1
+Node request refused NODE_CREDENTIAL_REQUIRED /ws/agent-package-definitions from 127.0.0.1
+Node request refused NODE_CREDENTIAL_REQUIRED /ws/update-notifications from 127.0.0.1
+Node request refused NODE_CREDENTIAL_REQUIRED /ws/agent-team/delivery_team_0b6ef3f68b8f4a53b982ad6309493b43 from 127.0.0.1
+Node request refused NODE_CREDENTIAL_REQUIRED /ws/projects from 127.0.0.1
+Node request refused NODE_CREDENTIAL_REQUIRED /ws/agent-team/delivery_team_0b6ef3f68b8f4a53b982ad6309493b43 from 127.0.0.1
+Node request refused NODE_CREDENTIAL_REQUIRED /ws/agent-package-definitions from 127.0.0.1
+Node request refused NODE_CREDENTIAL_REQUIRED /ws/update-notifications from 127.0.0.1
+Node request refused NODE_CREDENTIAL_REQUIRED /ws/agent-team/delivery_team_0b6ef3f68b8f4a53b982ad6309493b43 from 127.0.0.1
+Node request refused NODE_CREDENTIAL_REQUIRED /ws/projects from 127.0.0.1
+Node request refused NODE_CREDENTIAL_REQUIRED /ws/agent-team/delivery_team_0b6ef3f68b8f4a53b982ad6309493b43 from 127.0.0.1
+Node request refused NODE_CREDENTIAL_REQUIRED /ws/agent-package-definitions from 127.0.0.1
+Node request refused NODE_CREDENTIAL_REQUIRED /ws/update-notifications from 127.0.0.1
+Node request refused NODE_CREDENTIAL_REQUIRED /ws/agent-team/delivery_team_0b6ef3f68b8f4a53b982ad6309493b43 from 127.0.0.1
+Node request refused NODE_CREDENTIAL_REQUIRED /ws/projects from 127.0.0.1
+Node request refused NODE_CREDENTIAL_REQUIRED /ws/agent-team/delivery_team_0b6ef3f68b8f4a53b982ad6309493b43 from 127.0.0.1
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/mobile-shell-probe-uB8HAr/alpha/data/memory/agent_teams/delivery_team_470236f6ea7945a1850207a0556c2f42/fact_checker_f89e0b3f6c124f978457796c2ca9906f/raw_traces_manifest.json
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/mobile-shell-probe-uB8HAr/alpha/data/memory/agent_teams/delivery_team_470236f6ea7945a1850207a0556c2f42/fact_checker_f89e0b3f6c124f978457796c2ca9906f/raw_traces_manifest.json
+Node request refused NODE_CREDENTIAL_REQUIRED /ws/agent-package-definitions from 127.0.0.1
+Node request refused NODE_CREDENTIAL_REQUIRED /ws/update-notifications from 127.0.0.1
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/mobile-shell-probe-uB8HAr/alpha/data/memory/agent_teams/delivery_team_470236f6ea7945a1850207a0556c2f42/fact_checker_f89e0b3f6c124f978457796c2ca9906f/raw_traces_manifest.json
+Node request refused NODE_CREDENTIAL_REQUIRED /ws/agent/approver_e2fb150bc61742979da0d4ce889b6b42 from 127.0.0.1
+Node request refused NODE_CREDENTIAL_REQUIRED /ws/agent/fact_checker_52dd1a5ab3ca43cface1b0ebce11a840 from 127.0.0.1
+Node request refused NODE_CREDENTIAL_REQUIRED /ws/agent/fact_checker_0b6ffe56085244a3a3569d509fa059a7 from 127.0.0.1
+Node request refused NODE_CREDENTIAL_REQUIRED /ws/agent/fact_checker_e4797340a48e4ebeb8b2ae2ab0d497b3 from 127.0.0.1
+Node request refused NODE_CREDENTIAL_REQUIRED /ws/agent/fact_checker_cd7c27268fca427284613d8b0b6883f0 from 127.0.0.1
+Node request refused NODE_CREDENTIAL_REQUIRED /ws/agent/project_task_manager_8fd3bf4a52de49d888362aad20bf4ae4 from 127.0.0.1
+Node request refused NODE_CREDENTIAL_REQUIRED /ws/agent/fact_checker_f89e0b3f6c124f978457796c2ca9906f?root_kind=agent_team&root_run_id=delivery_team_470236f6ea7945a1850207a0556c2f42 from 127.0.0.1
+Node request refused NODE_CREDENTIAL_REQUIRED /ws/agent-team/delivery_team_470236f6ea7945a1850207a0556c2f42 from 127.0.0.1
+Node request refused NODE_CREDENTIAL_REQUIRED /ws/agent/fact_checker_25420e46c22d45ee838bd4c37acc9c64?root_kind=agent_team&root_run_id=delivery_team_0b6ef3f68b8f4a53b982ad6309493b43 from 127.0.0.1
+Node request refused NODE_CREDENTIAL_REQUIRED /ws/agent-team/delivery_team_0b6ef3f68b8f4a53b982ad6309493b43 from 127.0.0.1
+Node request refused NODE_CREDENTIAL_REQUIRED /ws/run-status from 127.0.0.1
+Node request refused NODE_CREDENTIAL_REQUIRED /ws/projects from 127.0.0.1
+Node request refused NODE_CREDENTIAL_REQUIRED /ws/agent-team/delivery_team_470236f6ea7945a1850207a0556c2f42 from 127.0.0.1
+Node request refused NODE_CREDENTIAL_REQUIRED /ws/agent-team/delivery_team_0b6ef3f68b8f4a53b982ad6309493b43 from 127.0.0.1
+Node request refused NODE_CREDENTIAL_REQUIRED /ws/agent/fact_checker_f89e0b3f6c124f978457796c2ca9906f?root_kind=agent_team&root_run_id=delivery_team_470236f6ea7945a1850207a0556c2f42 from 127.0.0.1
+Node request refused NODE_CREDENTIAL_REQUIRED /ws/agent-package-definitions from 127.0.0.1
+Node request refused NODE_CREDENTIAL_REQUIRED /ws/update-notifications from 127.0.0.1
+Node request refused NODE_CREDENTIAL_REQUIRED /ws/projects from 127.0.0.1
+Node request refused NODE_CREDENTIAL_REQUIRED /ws/agent-package-definitions from 127.0.0.1
+Node request refused NODE_CREDENTIAL_REQUIRED /ws/update-notifications from 127.0.0.1
+Node request refused NODE_CREDENTIAL_REQUIRED /ws/projects from 127.0.0.1
+Node request refused NODE_CREDENTIAL_REQUIRED /ws/agent-team/delivery_team_470236f6ea7945a1850207a0556c2f42 from 127.0.0.1
+Node request refused NODE_CREDENTIAL_REQUIRED /ws/agent-team/delivery_team_0b6ef3f68b8f4a53b982ad6309493b43 from 127.0.0.1
+Node request refused NODE_CREDENTIAL_REQUIRED /ws/agent-package-definitions from 127.0.0.1
+Node request refused NODE_CREDENTIAL_REQUIRED /ws/update-notifications from 127.0.0.1
+Node request refused NODE_CREDENTIAL_REQUIRED /ws/projects from 127.0.0.1
+Node request refused NODE_CREDENTIAL_REQUIRED /ws/agent-team/delivery_team_470236f6ea7945a1850207a0556c2f42 from 127.0.0.1
+Node request refused NODE_CREDENTIAL_REQUIRED /ws/agent-team/delivery_team_0b6ef3f68b8f4a53b982ad6309493b43 from 127.0.0.1
+Node request refused NODE_CREDENTIAL_REQUIRED /ws/agent-package-definitions from 127.0.0.1
+Node request refused NODE_CREDENTIAL_REQUIRED /ws/update-notifications from 127.0.0.1
+Node request refused NODE_CREDENTIAL_REQUIRED /ws/agent-team/delivery_team_470236f6ea7945a1850207a0556c2f42 from 127.0.0.1
+Node request refused NODE_CREDENTIAL_REQUIRED /ws/agent-team/delivery_team_0b6ef3f68b8f4a53b982ad6309493b43 from 127.0.0.1
+Node request refused NODE_CREDENTIAL_REQUIRED /ws/projects from 127.0.0.1
+Node request refused NODE_CREDENTIAL_REQUIRED /ws/agent-team/delivery_team_470236f6ea7945a1850207a0556c2f42 from 127.0.0.1
+Node request refused NODE_CREDENTIAL_REQUIRED /ws/agent-team/delivery_team_0b6ef3f68b8f4a53b982ad6309493b43 from 127.0.0.1
+Node request refused NODE_CREDENTIAL_REQUIRED /ws/agent-package-definitions from 127.0.0.1
+Node request refused NODE_CREDENTIAL_REQUIRED /ws/update-notifications from 127.0.0.1
+Node request refused NODE_CREDENTIAL_REQUIRED /ws/agent-team/delivery_team_470236f6ea7945a1850207a0556c2f42 from 127.0.0.1
+Node request refused NODE_CREDENTIAL_REQUIRED /ws/agent-team/delivery_team_0b6ef3f68b8f4a53b982ad6309493b43 from 127.0.0.1
+Node request refused NODE_CREDENTIAL_REQUIRED /ws/projects from 127.0.0.1
+Node request refused NODE_CREDENTIAL_REQUIRED /ws/agent-team/delivery_team_470236f6ea7945a1850207a0556c2f42 from 127.0.0.1
+Node request refused NODE_CREDENTIAL_REQUIRED /ws/agent-team/delivery_team_0b6ef3f68b8f4a53b982ad6309493b43 from 127.0.0.1
+Node request refused NODE_CREDENTIAL_REQUIRED /ws/agent-package-definitions from 127.0.0.1
+Node request refused NODE_CREDENTIAL_REQUIRED /ws/update-notifications from 127.0.0.1
+Node request refused NODE_CREDENTIAL_REQUIRED /ws/agent-team/delivery_team_470236f6ea7945a1850207a0556c2f42 from 127.0.0.1
+Node request refused NODE_CREDENTIAL_REQUIRED /ws/agent-team/delivery_team_0b6ef3f68b8f4a53b982ad6309493b43 from 127.0.0.1
+Node request refused NODE_CREDENTIAL_REQUIRED /ws/projects from 127.0.0.1
+Node request refused NODE_CREDENTIAL_REQUIRED /ws/agent-team/delivery_team_470236f6ea7945a1850207a0556c2f42 from 127.0.0.1
+Node request refused NODE_CREDENTIAL_REQUIRED /ws/agent-team/delivery_team_0b6ef3f68b8f4a53b982ad6309493b43 from 127.0.0.1
+Node request refused NODE_CREDENTIAL_REQUIRED /ws/agent-package-definitions from 127.0.0.1
+Node request refused NODE_CREDENTIAL_REQUIRED /ws/update-notifications from 127.0.0.1
+Node request refused NODE_CREDENTIAL_REQUIRED /ws/agent-team/delivery_team_470236f6ea7945a1850207a0556c2f42 from 127.0.0.1
+Node request refused NODE_CREDENTIAL_REQUIRED /ws/agent-team/delivery_team_0b6ef3f68b8f4a53b982ad6309493b43 from 127.0.0.1
+Node request refused NODE_CREDENTIAL_REQUIRED /ws/projects from 127.0.0.1
+Node request refused NODE_CREDENTIAL_REQUIRED /ws/agent-team/delivery_team_470236f6ea7945a1850207a0556c2f42 from 127.0.0.1
+Node request refused NODE_CREDENTIAL_REQUIRED /ws/agent-team/delivery_team_0b6ef3f68b8f4a53b982ad6309493b43 from 127.0.0.1
+Node request refused NODE_CREDENTIAL_REQUIRED /ws/agent-package-definitions from 127.0.0.1
+Node request refused NODE_CREDENTIAL_REQUIRED /ws/update-notifications from 127.0.0.1
+Node request refused NODE_CREDENTIAL_REQUIRED /ws/agent-team/delivery_team_470236f6ea7945a1850207a0556c2f42 from 127.0.0.1
+Node request refused NODE_CREDENTIAL_REQUIRED /ws/agent-team/delivery_team_0b6ef3f68b8f4a53b982ad6309493b43 from 127.0.0.1
+Node request refused NODE_CREDENTIAL_REQUIRED /ws/projects from 127.0.0.1
+Node request refused NODE_CREDENTIAL_REQUIRED /ws/agent-team/delivery_team_470236f6ea7945a1850207a0556c2f42 from 127.0.0.1
+Node request refused NODE_CREDENTIAL_REQUIRED /ws/agent-team/delivery_team_0b6ef3f68b8f4a53b982ad6309493b43 from 127.0.0.1
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/mobile-shell-probe-uB8HAr/alpha/data/memory/agents/project_task_manager_8fd3bf4a52de49d888362aad20bf4ae4/raw_traces_manifest.json
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/mobile-shell-probe-uB8HAr/alpha/data/memory/agents/project_task_manager_8fd3bf4a52de49d888362aad20bf4ae4/raw_traces_manifest.json
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/mobile-shell-probe-uB8HAr/alpha/data/memory/agents/release_notes_writer_f1d9abc09166455f9de1949ca578a5db/raw_traces_manifest.json
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/mobile-shell-probe-uB8HAr/alpha/data/memory/agents/project_task_manager_8fd3bf4a52de49d888362aad20bf4ae4/raw_traces_manifest.json
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/mobile-shell-probe-uB8HAr/alpha/data/memory/agents/release_notes_writer_f1d9abc09166455f9de1949ca578a5db/raw_traces_manifest.json
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/mobile-shell-probe-uB8HAr/alpha/data/memory/agents/release_notes_writer_f1d9abc09166455f9de1949ca578a5db/raw_traces_manifest.json
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/mobile-shell-probe-uB8HAr/alpha/data/memory/agents/release_notes_writer_f1d9abc09166455f9de1949ca578a5db/raw_traces_manifest.json
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/mobile-shell-probe-uB8HAr/alpha/data/memory/agents/release_notes_writer_f1d9abc09166455f9de1949ca578a5db/raw_traces_manifest.json
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/mobile-shell-probe-uB8HAr/alpha/data/memory/agents/release_notes_writer_f1d9abc09166455f9de1949ca578a5db/raw_traces_manifest.json
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/mobile-shell-probe-uB8HAr/alpha/data/memory/agents/release_notes_writer_f1d9abc09166455f9de1949ca578a5db/raw_traces_manifest.json
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/mobile-shell-probe-uB8HAr/alpha/data/memory/agents/release_notes_writer_f1d9abc09166455f9de1949ca578a5db/raw_traces_manifest.json
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/mobile-shell-probe-uB8HAr/alpha/data/memory/agents/release_notes_writer_f1d9abc09166455f9de1949ca578a5db/raw_traces_manifest.json
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/mobile-shell-probe-uB8HAr/alpha/data/memory/agents/release_notes_writer_f1d9abc09166455f9de1949ca578a5db/raw_traces_manifest.json
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/mobile-shell-probe-uB8HAr/alpha/data/memory/agents/release_notes_writer_f1d9abc09166455f9de1949ca578a5db/raw_traces_manifest.json
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/mobile-shell-probe-uB8HAr/alpha/data/memory/agents/release_notes_writer_f1d9abc09166455f9de1949ca578a5db/raw_traces_manifest.json
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/mobile-shell-probe-uB8HAr/alpha/data/memory/agents/release_notes_writer_f1d9abc09166455f9de1949ca578a5db/raw_traces_manifest.json
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/mobile-shell-probe-uB8HAr/alpha/data/memory/agents/release_notes_writer_f1d9abc09166455f9de1949ca578a5db/raw_traces_manifest.json
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/mobile-shell-probe-uB8HAr/alpha/data/memory/agents/release_notes_writer_f1d9abc09166455f9de1949ca578a5db/raw_traces_manifest.json
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/mobile-shell-probe-uB8HAr/alpha/data/memory/agents/release_notes_writer_f1d9abc09166455f9de1949ca578a5db/raw_traces_manifest.json
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/mobile-shell-probe-uB8HAr/alpha/data/memory/agents/release_notes_writer_f1d9abc09166455f9de1949ca578a5db/raw_traces_manifest.json
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/mobile-shell-probe-uB8HAr/alpha/data/memory/agents/release_notes_writer_f1d9abc09166455f9de1949ca578a5db/raw_traces_manifest.json
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/mobile-shell-probe-uB8HAr/alpha/data/memory/agents/release_notes_writer_f1d9abc09166455f9de1949ca578a5db/raw_traces_manifest.json
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/mobile-shell-probe-uB8HAr/alpha/data/memory/agents/release_notes_writer_f1d9abc09166455f9de1949ca578a5db/raw_traces_manifest.json
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/mobile-shell-probe-uB8HAr/alpha/data/memory/agents/release_notes_writer_f1d9abc09166455f9de1949ca578a5db/raw_traces_manifest.json
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/mobile-shell-probe-uB8HAr/alpha/data/memory/agents/release_notes_writer_f1d9abc09166455f9de1949ca578a5db/raw_traces_manifest.json
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/mobile-shell-probe-uB8HAr/alpha/data/memory/agents/release_notes_writer_f1d9abc09166455f9de1949ca578a5db/raw_traces_manifest.json
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/mobile-shell-probe-uB8HAr/alpha/data/memory/agents/release_notes_writer_f1d9abc09166455f9de1949ca578a5db/raw_traces_manifest.json
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/mobile-shell-probe-uB8HAr/alpha/data/memory/agents/release_notes_writer_f1d9abc09166455f9de1949ca578a5db/raw_traces_manifest.json
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/mobile-shell-probe-uB8HAr/alpha/data/memory/agents/release_notes_writer_f1d9abc09166455f9de1949ca578a5db/raw_traces_manifest.json
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/mobile-shell-probe-uB8HAr/alpha/data/memory/agents/release_notes_writer_f1d9abc09166455f9de1949ca578a5db/raw_traces_manifest.json
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/mobile-shell-probe-uB8HAr/alpha/data/memory/agents/release_notes_writer_f1d9abc09166455f9de1949ca578a5db/raw_traces_manifest.json
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/mobile-shell-probe-uB8HAr/alpha/data/memory/agents/release_notes_writer_f1d9abc09166455f9de1949ca578a5db/raw_traces_manifest.json
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/mobile-shell-probe-uB8HAr/alpha/data/memory/agents/release_notes_writer_f1d9abc09166455f9de1949ca578a5db/raw_traces_manifest.json
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/mobile-shell-probe-uB8HAr/alpha/data/memory/agents/release_notes_writer_f1d9abc09166455f9de1949ca578a5db/raw_traces_manifest.json
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/mobile-shell-probe-uB8HAr/alpha/data/memory/agents/release_notes_writer_f1d9abc09166455f9de1949ca578a5db/raw_traces_manifest.json
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/mobile-shell-probe-uB8HAr/alpha/data/memory/agents/release_notes_writer_f1d9abc09166455f9de1949ca578a5db/raw_traces_manifest.json
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/mobile-shell-probe-uB8HAr/alpha/data/memory/agents/release_notes_writer_f1d9abc09166455f9de1949ca578a5db/raw_traces_manifest.json
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/mobile-shell-probe-uB8HAr/alpha/data/memory/agents/release_notes_writer_f1d9abc09166455f9de1949ca578a5db/raw_traces_manifest.json
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/mobile-shell-probe-uB8HAr/alpha/data/memory/agents/release_notes_writer_f1d9abc09166455f9de1949ca578a5db/raw_traces_manifest.json
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/mobile-shell-probe-uB8HAr/alpha/data/memory/agents/release_notes_writer_f1d9abc09166455f9de1949ca578a5db/raw_traces_manifest.json
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/mobile-shell-probe-uB8HAr/alpha/data/memory/agents/release_notes_writer_f1d9abc09166455f9de1949ca578a5db/raw_traces_manifest.json
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/mobile-shell-probe-uB8HAr/alpha/data/memory/agents/release_notes_writer_f1d9abc09166455f9de1949ca578a5db/raw_traces_manifest.json
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/mobile-shell-probe-uB8HAr/alpha/data/memory/agents/release_notes_writer_f1d9abc09166455f9de1949ca578a5db/raw_traces_manifest.json
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/mobile-shell-probe-uB8HAr/alpha/data/memory/agents/release_notes_writer_f1d9abc09166455f9de1949ca578a5db/raw_traces_manifest.json
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/mobile-shell-probe-uB8HAr/alpha/data/memory/agents/release_notes_writer_f1d9abc09166455f9de1949ca578a5db/raw_traces_manifest.json
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/mobile-shell-probe-uB8HAr/alpha/data/memory/agents/release_notes_writer_f1d9abc09166455f9de1949ca578a5db/raw_traces_manifest.json
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/mobile-shell-probe-uB8HAr/alpha/data/memory/agents/release_notes_writer_f1d9abc09166455f9de1949ca578a5db/raw_traces_manifest.json
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/mobile-shell-probe-uB8HAr/alpha/data/memory/agents/release_notes_writer_f1d9abc09166455f9de1949ca578a5db/raw_traces_manifest.json
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/mobile-shell-probe-uB8HAr/alpha/data/memory/agents/release_notes_writer_f1d9abc09166455f9de1949ca578a5db/raw_traces_manifest.json
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/mobile-shell-probe-uB8HAr/alpha/data/memory/agents/release_notes_writer_f1d9abc09166455f9de1949ca578a5db/raw_traces_manifest.json
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/mobile-shell-probe-uB8HAr/alpha/data/memory/agents/release_notes_writer_f1d9abc09166455f9de1949ca578a5db/raw_traces_manifest.json
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/mobile-shell-probe-uB8HAr/alpha/data/memory/agents/release_notes_writer_f1d9abc09166455f9de1949ca578a5db/raw_traces_manifest.json
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/mobile-shell-probe-uB8HAr/alpha/data/memory/agents/release_notes_writer_f1d9abc09166455f9de1949ca578a5db/raw_traces_manifest.json
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/mobile-shell-probe-uB8HAr/alpha/data/memory/agents/release_notes_writer_f1d9abc09166455f9de1949ca578a5db/raw_traces_manifest.json
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/mobile-shell-probe-uB8HAr/alpha/data/memory/agents/release_notes_writer_f1d9abc09166455f9de1949ca578a5db/raw_traces_manifest.json
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/mobile-shell-probe-uB8HAr/alpha/data/memory/agents/release_notes_writer_f1d9abc09166455f9de1949ca578a5db/raw_traces_manifest.json
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/mobile-shell-probe-uB8HAr/alpha/data/memory/agents/release_notes_writer_f1d9abc09166455f9de1949ca578a5db/raw_traces_manifest.json
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/mobile-shell-probe-uB8HAr/alpha/data/memory/agents/release_notes_writer_f1d9abc09166455f9de1949ca578a5db/raw_traces_manifest.json
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/mobile-shell-probe-uB8HAr/alpha/data/memory/agents/release_notes_writer_f1d9abc09166455f9de1949ca578a5db/raw_traces_manifest.json
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/mobile-shell-probe-uB8HAr/alpha/data/memory/agents/release_notes_writer_f1d9abc09166455f9de1949ca578a5db/raw_traces_manifest.json
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/mobile-shell-probe-uB8HAr/alpha/data/memory/agents/release_notes_writer_f1d9abc09166455f9de1949ca578a5db/raw_traces_manifest.json
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/mobile-shell-probe-uB8HAr/alpha/data/memory/agents/release_notes_writer_f1d9abc09166455f9de1949ca578a5db/raw_traces_manifest.json
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/mobile-shell-probe-uB8HAr/alpha/data/memory/agents/release_notes_writer_f1d9abc09166455f9de1949ca578a5db/raw_traces_manifest.json
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/mobile-shell-probe-uB8HAr/alpha/data/memory/agents/release_notes_writer_f1d9abc09166455f9de1949ca578a5db/raw_traces_manifest.json
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/mobile-shell-probe-uB8HAr/alpha/data/memory/agents/release_notes_writer_f1d9abc09166455f9de1949ca578a5db/raw_traces_manifest.json
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/mobile-shell-probe-uB8HAr/alpha/data/memory/agents/release_notes_writer_f1d9abc09166455f9de1949ca578a5db/raw_traces_manifest.json
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/mobile-shell-probe-uB8HAr/alpha/data/memory/agents/release_notes_writer_f1d9abc09166455f9de1949ca578a5db/raw_traces_manifest.json
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/mobile-shell-probe-uB8HAr/alpha/data/memory/agents/release_notes_writer_f1d9abc09166455f9de1949ca578a5db/raw_traces_manifest.json
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/mobile-shell-probe-uB8HAr/alpha/data/memory/agents/release_notes_writer_f1d9abc09166455f9de1949ca578a5db/raw_traces_manifest.json
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/mobile-shell-probe-uB8HAr/alpha/data/memory/agents/release_notes_writer_f1d9abc09166455f9de1949ca578a5db/raw_traces_manifest.json
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/mobile-shell-probe-uB8HAr/alpha/data/memory/agents/release_notes_writer_f1d9abc09166455f9de1949ca578a5db/raw_traces_manifest.json
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/mobile-shell-probe-uB8HAr/alpha/data/memory/agents/release_notes_writer_f1d9abc09166455f9de1949ca578a5db/raw_traces_manifest.json
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/mobile-shell-probe-uB8HAr/alpha/data/memory/agents/release_notes_writer_f1d9abc09166455f9de1949ca578a5db/raw_traces_manifest.json
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/mobile-shell-probe-uB8HAr/alpha/data/memory/agents/release_notes_writer_f1d9abc09166455f9de1949ca578a5db/raw_traces_manifest.json
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/mobile-shell-probe-uB8HAr/alpha/data/memory/agents/release_notes_writer_f1d9abc09166455f9de1949ca578a5db/raw_traces_manifest.json
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/mobile-shell-probe-uB8HAr/alpha/data/memory/agents/release_notes_writer_f1d9abc09166455f9de1949ca578a5db/raw_traces_manifest.json
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/mobile-shell-probe-uB8HAr/alpha/data/memory/agents/release_notes_writer_f1d9abc09166455f9de1949ca578a5db/raw_traces_manifest.json
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/mobile-shell-probe-uB8HAr/alpha/data/memory/agents/release_notes_writer_f1d9abc09166455f9de1949ca578a5db/raw_traces_manifest.json
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/mobile-shell-probe-uB8HAr/alpha/data/memory/agents/release_notes_writer_f1d9abc09166455f9de1949ca578a5db/raw_traces_manifest.json
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/mobile-shell-probe-uB8HAr/alpha/data/memory/agents/release_notes_writer_f1d9abc09166455f9de1949ca578a5db/raw_traces_manifest.json
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/mobile-shell-probe-uB8HAr/alpha/data/memory/agents/release_notes_writer_f1d9abc09166455f9de1949ca578a5db/raw_traces_manifest.json
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/mobile-shell-probe-uB8HAr/alpha/data/memory/agents/release_notes_writer_f1d9abc09166455f9de1949ca578a5db/raw_traces_manifest.json
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/mobile-shell-probe-uB8HAr/alpha/data/memory/agents/release_notes_writer_f1d9abc09166455f9de1949ca578a5db/raw_traces_manifest.json
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/mobile-shell-probe-uB8HAr/alpha/data/memory/agents/release_notes_writer_f1d9abc09166455f9de1949ca578a5db/raw_traces_manifest.json
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/mobile-shell-probe-uB8HAr/alpha/data/memory/agents/release_notes_writer_f1d9abc09166455f9de1949ca578a5db/raw_traces_manifest.json
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/mobile-shell-probe-uB8HAr/alpha/data/memory/agents/release_notes_writer_f1d9abc09166455f9de1949ca578a5db/raw_traces_manifest.json
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/mobile-shell-probe-uB8HAr/alpha/data/memory/agents/release_notes_writer_f1d9abc09166455f9de1949ca578a5db/raw_traces_manifest.json
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/mobile-shell-probe-uB8HAr/alpha/data/memory/agents/release_notes_writer_f1d9abc09166455f9de1949ca578a5db/raw_traces_manifest.json
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/mobile-shell-probe-uB8HAr/alpha/data/memory/agents/release_notes_writer_f1d9abc09166455f9de1949ca578a5db/raw_traces_manifest.json
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/mobile-shell-probe-uB8HAr/alpha/data/memory/agents/release_notes_writer_f1d9abc09166455f9de1949ca578a5db/raw_traces_manifest.json
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/mobile-shell-probe-uB8HAr/alpha/data/memory/agents/release_notes_writer_f1d9abc09166455f9de1949ca578a5db/raw_traces_manifest.json
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/mobile-shell-probe-uB8HAr/alpha/data/memory/agents/release_notes_writer_f1d9abc09166455f9de1949ca578a5db/raw_traces_manifest.json
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/mobile-shell-probe-uB8HAr/alpha/data/memory/agents/release_notes_writer_f1d9abc09166455f9de1949ca578a5db/raw_traces_manifest.json
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/mobile-shell-probe-uB8HAr/alpha/data/memory/agents/release_notes_writer_f1d9abc09166455f9de1949ca578a5db/raw_traces_manifest.json
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/mobile-shell-probe-uB8HAr/alpha/data/memory/agents/release_notes_writer_f1d9abc09166455f9de1949ca578a5db/raw_traces_manifest.json
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/mobile-shell-probe-uB8HAr/alpha/data/memory/agents/release_notes_writer_f1d9abc09166455f9de1949ca578a5db/raw_traces_manifest.json
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/mobile-shell-probe-uB8HAr/alpha/data/memory/agents/release_notes_writer_f1d9abc09166455f9de1949ca578a5db/raw_traces_manifest.json
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/mobile-shell-probe-uB8HAr/alpha/data/memory/agents/release_notes_writer_f1d9abc09166455f9de1949ca578a5db/raw_traces_manifest.json
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/mobile-shell-probe-uB8HAr/alpha/data/memory/agents/release_notes_writer_f1d9abc09166455f9de1949ca578a5db/raw_traces_manifest.json
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/mobile-shell-probe-uB8HAr/alpha/data/memory/agents/release_notes_writer_f1d9abc09166455f9de1949ca578a5db/raw_traces_manifest.json
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/mobile-shell-probe-uB8HAr/alpha/data/memory/agents/release_notes_writer_f1d9abc09166455f9de1949ca578a5db/raw_traces_manifest.json
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/mobile-shell-probe-uB8HAr/alpha/data/memory/agents/release_notes_writer_f1d9abc09166455f9de1949ca578a5db/raw_traces_manifest.json
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/mobile-shell-probe-uB8HAr/alpha/data/memory/agents/release_notes_writer_f1d9abc09166455f9de1949ca578a5db/raw_traces_manifest.json
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/mobile-shell-probe-uB8HAr/alpha/data/memory/agents/release_notes_writer_f1d9abc09166455f9de1949ca578a5db/raw_traces_manifest.json
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/mobile-shell-probe-uB8HAr/alpha/data/memory/agents/release_notes_writer_f1d9abc09166455f9de1949ca578a5db/raw_traces_manifest.json
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/mobile-shell-probe-uB8HAr/alpha/data/memory/agents/release_notes_writer_f1d9abc09166455f9de1949ca578a5db/raw_traces_manifest.json
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/mobile-shell-probe-uB8HAr/alpha/data/memory/agents/release_notes_writer_f1d9abc09166455f9de1949ca578a5db/raw_traces_manifest.json
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/mobile-shell-probe-uB8HAr/alpha/data/memory/agents/release_notes_writer_f1d9abc09166455f9de1949ca578a5db/raw_traces_manifest.json
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/mobile-shell-probe-uB8HAr/alpha/data/memory/agents/release_notes_writer_f1d9abc09166455f9de1949ca578a5db/raw_traces_manifest.json
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/mobile-shell-probe-uB8HAr/alpha/data/memory/agents/release_notes_writer_f1d9abc09166455f9de1949ca578a5db/raw_traces_manifest.json
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/mobile-shell-probe-uB8HAr/alpha/data/memory/agents/release_notes_writer_f1d9abc09166455f9de1949ca578a5db/raw_traces_manifest.json
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/mobile-shell-probe-uB8HAr/alpha/data/memory/agents/release_notes_writer_f1d9abc09166455f9de1949ca578a5db/raw_traces_manifest.json
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/mobile-shell-probe-uB8HAr/alpha/data/memory/agents/release_notes_writer_f1d9abc09166455f9de1949ca578a5db/raw_traces_manifest.json
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/mobile-shell-probe-uB8HAr/alpha/data/memory/agents/release_notes_writer_f1d9abc09166455f9de1949ca578a5db/raw_traces_manifest.json
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/mobile-shell-probe-uB8HAr/alpha/data/memory/agents/release_notes_writer_f1d9abc09166455f9de1949ca578a5db/raw_traces_manifest.json
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/mobile-shell-probe-uB8HAr/alpha/data/memory/agents/release_notes_writer_f1d9abc09166455f9de1949ca578a5db/raw_traces_manifest.json
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/mobile-shell-probe-uB8HAr/alpha/data/memory/agents/release_notes_writer_f1d9abc09166455f9de1949ca578a5db/raw_traces_manifest.json
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/mobile-shell-probe-uB8HAr/alpha/data/memory/agents/release_notes_writer_f1d9abc09166455f9de1949ca578a5db/raw_traces_manifest.json
+Node request refused NODE_CREDENTIAL_REQUIRED /ws/agent-package-definitions from 127.0.0.1
+Node request refused NODE_CREDENTIAL_REQUIRED /ws/update-notifications from 127.0.0.1
+Node request refused NODE_CREDENTIAL_REQUIRED /ws/agent/release_notes_writer_f1d9abc09166455f9de1949ca578a5db from 127.0.0.1
+Node request refused NODE_CREDENTIAL_REQUIRED /ws/agent-collaboration/release_notes_writer_f1d9abc09166455f9de1949ca578a5db from 127.0.0.1
+Node request refused NODE_CREDENTIAL_REQUIRED /ws/run-status from 127.0.0.1
+Node request refused NODE_CREDENTIAL_REQUIRED /ws/agent/approver_e2fb150bc61742979da0d4ce889b6b42 from 127.0.0.1
+Node request refused NODE_CREDENTIAL_REQUIRED /ws/agent/fact_checker_52dd1a5ab3ca43cface1b0ebce11a840 from 127.0.0.1
+Node request refused NODE_CREDENTIAL_REQUIRED /ws/agent/fact_checker_0b6ffe56085244a3a3569d509fa059a7 from 127.0.0.1
+Node request refused NODE_CREDENTIAL_REQUIRED /ws/agent/fact_checker_e4797340a48e4ebeb8b2ae2ab0d497b3 from 127.0.0.1
+Node request refused NODE_CREDENTIAL_REQUIRED /ws/agent/fact_checker_cd7c27268fca427284613d8b0b6883f0 from 127.0.0.1
+Node request refused NODE_CREDENTIAL_REQUIRED /ws/agent/project_task_manager_8fd3bf4a52de49d888362aad20bf4ae4 from 127.0.0.1
+Node request refused NODE_CREDENTIAL_REQUIRED /ws/agent/fact_checker_f89e0b3f6c124f978457796c2ca9906f?root_kind=agent_team&root_run_id=delivery_team_470236f6ea7945a1850207a0556c2f42 from 127.0.0.1
+Node request refused NODE_CREDENTIAL_REQUIRED /ws/agent-team/delivery_team_470236f6ea7945a1850207a0556c2f42 from 127.0.0.1
+Node request refused NODE_CREDENTIAL_REQUIRED /ws/agent/fact_checker_25420e46c22d45ee838bd4c37acc9c64?root_kind=agent_team&root_run_id=delivery_team_0b6ef3f68b8f4a53b982ad6309493b43 from 127.0.0.1
+Node request refused NODE_CREDENTIAL_REQUIRED /ws/agent-team/delivery_team_0b6ef3f68b8f4a53b982ad6309493b43 from 127.0.0.1
+Node request refused NODE_CREDENTIAL_REQUIRED /ws/agent-package-definitions from 127.0.0.1
+Node request refused NODE_CREDENTIAL_REQUIRED /ws/update-notifications from 127.0.0.1
+Node request refused NODE_CREDENTIAL_REQUIRED /ws/agent-package-definitions from 127.0.0.1
+Node request refused NODE_CREDENTIAL_REQUIRED /ws/update-notifications from 127.0.0.1
+Node request refused NODE_CREDENTIAL_REQUIRED /ws/agent-team/delivery_team_470236f6ea7945a1850207a0556c2f42 from 127.0.0.1
+Node request refused NODE_CREDENTIAL_REQUIRED /ws/agent-team/delivery_team_0b6ef3f68b8f4a53b982ad6309493b43 from 127.0.0.1
+Node request refused NODE_CREDENTIAL_REQUIRED /ws/agent-package-definitions from 127.0.0.1
+Node request refused NODE_CREDENTIAL_REQUIRED /ws/update-notifications from 127.0.0.1
+Node request refused NODE_CREDENTIAL_REQUIRED /ws/agent-team/delivery_team_470236f6ea7945a1850207a0556c2f42 from 127.0.0.1
+Node request refused NODE_CREDENTIAL_REQUIRED /ws/agent-team/delivery_team_0b6ef3f68b8f4a53b982ad6309493b43 from 127.0.0.1
+Node request refused NODE_CREDENTIAL_REQUIRED /ws/agent-package-definitions from 127.0.0.1
+Node request refused NODE_CREDENTIAL_REQUIRED /ws/update-notifications from 127.0.0.1
+Node request refused NODE_CREDENTIAL_REQUIRED /ws/agent-team/delivery_team_470236f6ea7945a1850207a0556c2f42 from 127.0.0.1
+Node request refused NODE_CREDENTIAL_REQUIRED /ws/agent-team/delivery_team_0b6ef3f68b8f4a53b982ad6309493b43 from 127.0.0.1
+Node request refused NODE_CREDENTIAL_REQUIRED /ws/agent-team/delivery_team_470236f6ea7945a1850207a0556c2f42 from 127.0.0.1
+Node request refused NODE_CREDENTIAL_REQUIRED /ws/agent-team/delivery_team_0b6ef3f68b8f4a53b982ad6309493b43 from 127.0.0.1
+Node request refused NODE_CREDENTIAL_REQUIRED /ws/agent-package-definitions from 127.0.0.1
+Node request refused NODE_CREDENTIAL_REQUIRED /ws/update-notifications from 127.0.0.1
+Node request refused NODE_CREDENTIAL_REQUIRED /ws/agent/release_notes_writer_f1d9abc09166455f9de1949ca578a5db from 127.0.0.1
+Node request refused NODE_CREDENTIAL_REQUIRED /ws/agent-collaboration/release_notes_writer_f1d9abc09166455f9de1949ca578a5db from 127.0.0.1
+Node request refused NODE_CREDENTIAL_REQUIRED /ws/agent/approver_e2fb150bc61742979da0d4ce889b6b42 from 127.0.0.1
+Node request refused NODE_CREDENTIAL_REQUIRED /ws/agent/fact_checker_52dd1a5ab3ca43cface1b0ebce11a840 from 127.0.0.1
+Node request refused NODE_CREDENTIAL_REQUIRED /ws/agent/fact_checker_0b6ffe56085244a3a3569d509fa059a7 from 127.0.0.1
+Node request refused NODE_CREDENTIAL_REQUIRED /ws/agent/fact_checker_e4797340a48e4ebeb8b2ae2ab0d497b3 from 127.0.0.1
+Node request refused NODE_CREDENTIAL_REQUIRED /ws/agent/fact_checker_cd7c27268fca427284613d8b0b6883f0 from 127.0.0.1
+Node request refused NODE_CREDENTIAL_REQUIRED /ws/agent/project_task_manager_8fd3bf4a52de49d888362aad20bf4ae4 from 127.0.0.1
+Node request refused NODE_CREDENTIAL_REQUIRED /ws/agent/fact_checker_f89e0b3f6c124f978457796c2ca9906f?root_kind=agent_team&root_run_id=delivery_team_470236f6ea7945a1850207a0556c2f42 from 127.0.0.1
+Node request refused NODE_CREDENTIAL_REQUIRED /ws/agent-team/delivery_team_470236f6ea7945a1850207a0556c2f42 from 127.0.0.1
+Node request refused NODE_CREDENTIAL_REQUIRED /ws/run-status from 127.0.0.1
+Node request refused NODE_CREDENTIAL_REQUIRED /ws/agent/fact_checker_25420e46c22d45ee838bd4c37acc9c64?root_kind=agent_team&root_run_id=delivery_team_0b6ef3f68b8f4a53b982ad6309493b43 from 127.0.0.1
+Node request refused NODE_CREDENTIAL_REQUIRED /ws/agent-team/delivery_team_0b6ef3f68b8f4a53b982ad6309493b43 from 127.0.0.1
+Node request refused NODE_CREDENTIAL_REQUIRED /ws/agent-package-definitions from 127.0.0.1
+Node request refused NODE_CREDENTIAL_REQUIRED /ws/update-notifications from 127.0.0.1
+Node request refused NODE_CREDENTIAL_REQUIRED /ws/agent-package-definitions from 127.0.0.1
+Node request refused NODE_CREDENTIAL_REQUIRED /ws/update-notifications from 127.0.0.1
+Node request refused NODE_CREDENTIAL_REQUIRED /ws/agent-team/delivery_team_470236f6ea7945a1850207a0556c2f42 from 127.0.0.1
+Node request refused NODE_CREDENTIAL_REQUIRED /ws/agent-team/delivery_team_0b6ef3f68b8f4a53b982ad6309493b43 from 127.0.0.1
+Node request refused NODE_CREDENTIAL_REQUIRED /ws/agent-package-definitions from 127.0.0.1
+Node request refused NODE_CREDENTIAL_REQUIRED /ws/update-notifications from 127.0.0.1
+Node request refused NODE_CREDENTIAL_REQUIRED /ws/agent-team/delivery_team_470236f6ea7945a1850207a0556c2f42 from 127.0.0.1
+Node request refused NODE_CREDENTIAL_REQUIRED /ws/agent-team/delivery_team_0b6ef3f68b8f4a53b982ad6309493b43 from 127.0.0.1
+Node request refused NODE_CREDENTIAL_REQUIRED /ws/agent-package-definitions from 127.0.0.1
+Node request refused NODE_CREDENTIAL_REQUIRED /ws/update-notifications from 127.0.0.1
+Node request refused NODE_CREDENTIAL_REQUIRED /ws/agent-team/delivery_team_470236f6ea7945a1850207a0556c2f42 from 127.0.0.1
+Node request refused NODE_CREDENTIAL_REQUIRED /ws/agent-team/delivery_team_0b6ef3f68b8f4a53b982ad6309493b43 from 127.0.0.1
+Node request refused NODE_CREDENTIAL_REQUIRED /ws/agent-team/delivery_team_470236f6ea7945a1850207a0556c2f42 from 127.0.0.1
+Node request refused NODE_CREDENTIAL_REQUIRED /ws/agent-team/delivery_team_0b6ef3f68b8f4a53b982ad6309493b43 from 127.0.0.1
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/mobile-shell-probe-uB8HAr/alpha/data/memory/agents/release_notes_writer_f1d9abc09166455f9de1949ca578a5db/raw_traces_manifest.json
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/mobile-shell-probe-uB8HAr/alpha/data/memory/agents/release_notes_writer_f1d9abc09166455f9de1949ca578a5db/raw_traces_manifest.json
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/mobile-shell-probe-uB8HAr/alpha/data/memory/agents/fact_checker_a207ef9527b74aa1981d57adc0565a96/raw_traces_manifest.json
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/mobile-shell-probe-uB8HAr/alpha/data/memory/agents/fact_checker_a207ef9527b74aa1981d57adc0565a96/raw_traces_manifest.json
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/mobile-shell-probe-uB8HAr/alpha/data/memory/agents/fact_checker_a207ef9527b74aa1981d57adc0565a96/raw_traces_manifest.json
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/mobile-shell-probe-uB8HAr/alpha/data/memory/agents/fact_checker_a207ef9527b74aa1981d57adc0565a96/raw_traces_manifest.json
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/mobile-shell-probe-uB8HAr/alpha/data/memory/agents/fact_checker_a207ef9527b74aa1981d57adc0565a96/raw_traces_manifest.json
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/mobile-shell-probe-uB8HAr/alpha/data/memory/agents/fact_checker_a207ef9527b74aa1981d57adc0565a96/raw_traces_manifest.json
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/mobile-shell-probe-uB8HAr/alpha/data/memory/agents/fact_checker_a207ef9527b74aa1981d57adc0565a96/raw_traces_manifest.json
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/mobile-shell-probe-uB8HAr/alpha/data/memory/agents/fact_checker_a207ef9527b74aa1981d57adc0565a96/raw_traces_manifest.json
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/mobile-shell-probe-uB8HAr/alpha/data/memory/agents/fact_checker_a207ef9527b74aa1981d57adc0565a96/raw_traces_manifest.json
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/mobile-shell-probe-uB8HAr/alpha/data/memory/agents/fact_checker_a207ef9527b74aa1981d57adc0565a96/raw_traces_manifest.json
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/mobile-shell-probe-uB8HAr/alpha/data/memory/agents/fact_checker_a207ef9527b74aa1981d57adc0565a96/raw_traces_manifest.json
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/mobile-shell-probe-uB8HAr/alpha/data/memory/agents/fact_checker_a207ef9527b74aa1981d57adc0565a96/raw_traces_manifest.json
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/mobile-shell-probe-uB8HAr/alpha/data/memory/agents/fact_checker_a207ef9527b74aa1981d57adc0565a96/raw_traces_manifest.json
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/mobile-shell-probe-uB8HAr/alpha/data/memory/agents/fact_checker_a207ef9527b74aa1981d57adc0565a96/raw_traces_manifest.json
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/mobile-shell-probe-uB8HAr/alpha/data/memory/agents/fact_checker_a207ef9527b74aa1981d57adc0565a96/raw_traces_manifest.json
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/mobile-shell-probe-uB8HAr/alpha/data/memory/agents/fact_checker_a207ef9527b74aa1981d57adc0565a96/raw_traces_manifest.json
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/mobile-shell-probe-uB8HAr/alpha/data/memory/agents/fact_checker_a207ef9527b74aa1981d57adc0565a96/raw_traces_manifest.json
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/mobile-shell-probe-uB8HAr/alpha/data/memory/agents/fact_checker_a207ef9527b74aa1981d57adc0565a96/raw_traces_manifest.json
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/mobile-shell-probe-uB8HAr/alpha/data/memory/agents/fact_checker_a207ef9527b74aa1981d57adc0565a96/raw_traces_manifest.json
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/mobile-shell-probe-uB8HAr/alpha/data/memory/agents/fact_checker_a207ef9527b74aa1981d57adc0565a96/raw_traces_manifest.json
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/mobile-shell-probe-uB8HAr/alpha/data/memory/agents/fact_checker_a207ef9527b74aa1981d57adc0565a96/raw_traces_manifest.json
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/mobile-shell-probe-uB8HAr/alpha/data/memory/agents/fact_checker_a207ef9527b74aa1981d57adc0565a96/raw_traces_manifest.json
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/mobile-shell-probe-uB8HAr/alpha/data/memory/agents/fact_checker_a207ef9527b74aa1981d57adc0565a96/raw_traces_manifest.json
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/mobile-shell-probe-uB8HAr/alpha/data/memory/agents/fact_checker_a207ef9527b74aa1981d57adc0565a96/raw_traces_manifest.json
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/mobile-shell-probe-uB8HAr/alpha/data/memory/agents/fact_checker_a207ef9527b74aa1981d57adc0565a96/raw_traces_manifest.json
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/mobile-shell-probe-uB8HAr/alpha/data/memory/agents/fact_checker_a207ef9527b74aa1981d57adc0565a96/raw_traces_manifest.json
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/mobile-shell-probe-uB8HAr/alpha/data/memory/agents/fact_checker_a207ef9527b74aa1981d57adc0565a96/raw_traces_manifest.json
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/mobile-shell-probe-uB8HAr/alpha/data/memory/agents/fact_checker_a207ef9527b74aa1981d57adc0565a96/raw_traces_manifest.json
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/mobile-shell-probe-uB8HAr/alpha/data/memory/agents/fact_checker_a207ef9527b74aa1981d57adc0565a96/raw_traces_manifest.json
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/mobile-shell-probe-uB8HAr/alpha/data/memory/agents/fact_checker_a207ef9527b74aa1981d57adc0565a96/raw_traces_manifest.json
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/mobile-shell-probe-uB8HAr/alpha/data/memory/agents/fact_checker_a207ef9527b74aa1981d57adc0565a96/raw_traces_manifest.json
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/mobile-shell-probe-uB8HAr/alpha/data/memory/agents/fact_checker_a207ef9527b74aa1981d57adc0565a96/raw_traces_manifest.json
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/mobile-shell-probe-uB8HAr/alpha/data/memory/agents/fact_checker_a207ef9527b74aa1981d57adc0565a96/raw_traces_manifest.json
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/mobile-shell-probe-uB8HAr/alpha/data/memory/agents/fact_checker_a207ef9527b74aa1981d57adc0565a96/raw_traces_manifest.json
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/mobile-shell-probe-uB8HAr/alpha/data/memory/agents/fact_checker_a207ef9527b74aa1981d57adc0565a96/raw_traces_manifest.json
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/mobile-shell-probe-uB8HAr/alpha/data/memory/agents/fact_checker_a207ef9527b74aa1981d57adc0565a96/raw_traces_manifest.json
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/mobile-shell-probe-uB8HAr/alpha/data/memory/agents/fact_checker_a207ef9527b74aa1981d57adc0565a96/raw_traces_manifest.json
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/mobile-shell-probe-uB8HAr/alpha/data/memory/agents/fact_checker_a207ef9527b74aa1981d57adc0565a96/raw_traces_manifest.json
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/mobile-shell-probe-uB8HAr/alpha/data/memory/agents/fact_checker_a207ef9527b74aa1981d57adc0565a96/raw_traces_manifest.json
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/mobile-shell-probe-uB8HAr/alpha/data/memory/agents/fact_checker_a207ef9527b74aa1981d57adc0565a96/raw_traces_manifest.json
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/mobile-shell-probe-uB8HAr/alpha/data/memory/agents/fact_checker_a207ef9527b74aa1981d57adc0565a96/raw_traces_manifest.json
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/mobile-shell-probe-uB8HAr/alpha/data/memory/agents/fact_checker_a207ef9527b74aa1981d57adc0565a96/raw_traces_manifest.json
+Node request refused NODE_CREDENTIAL_REQUIRED /ws/agent-package-definitions from 127.0.0.1
+Node request refused NODE_CREDENTIAL_REQUIRED /ws/update-notifications from 127.0.0.1
+Node request refused NODE_CREDENTIAL_REQUIRED /ws/agent/approver_e2fb150bc61742979da0d4ce889b6b42 from 127.0.0.1
+Node request refused NODE_CREDENTIAL_REQUIRED /ws/agent/fact_checker_a207ef9527b74aa1981d57adc0565a96 from 127.0.0.1
+Node request refused NODE_CREDENTIAL_REQUIRED /ws/agent/fact_checker_52dd1a5ab3ca43cface1b0ebce11a840 from 127.0.0.1
+Node request refused NODE_CREDENTIAL_REQUIRED /ws/agent/fact_checker_0b6ffe56085244a3a3569d509fa059a7 from 127.0.0.1
+Node request refused NODE_CREDENTIAL_REQUIRED /ws/agent/fact_checker_e4797340a48e4ebeb8b2ae2ab0d497b3 from 127.0.0.1
+Node request refused NODE_CREDENTIAL_REQUIRED /ws/agent/fact_checker_cd7c27268fca427284613d8b0b6883f0 from 127.0.0.1
+Node request refused NODE_CREDENTIAL_REQUIRED /ws/agent/project_task_manager_8fd3bf4a52de49d888362aad20bf4ae4 from 127.0.0.1
+Node request refused NODE_CREDENTIAL_REQUIRED /ws/agent/fact_checker_f89e0b3f6c124f978457796c2ca9906f?root_kind=agent_team&root_run_id=delivery_team_470236f6ea7945a1850207a0556c2f42 from 127.0.0.1
+Node request refused NODE_CREDENTIAL_REQUIRED /ws/agent-team/delivery_team_470236f6ea7945a1850207a0556c2f42 from 127.0.0.1
+Node request refused NODE_CREDENTIAL_REQUIRED /ws/agent/fact_checker_25420e46c22d45ee838bd4c37acc9c64?root_kind=agent_team&root_run_id=delivery_team_0b6ef3f68b8f4a53b982ad6309493b43 from 127.0.0.1
+Node request refused NODE_CREDENTIAL_REQUIRED /ws/agent-team/delivery_team_0b6ef3f68b8f4a53b982ad6309493b43 from 127.0.0.1
+Node request refused NODE_CREDENTIAL_REQUIRED /ws/run-status from 127.0.0.1
+Node request refused NODE_CREDENTIAL_REQUIRED /ws/projects from 127.0.0.1
+Node request refused NODE_CREDENTIAL_REQUIRED /ws/agent-team/delivery_team_470236f6ea7945a1850207a0556c2f42 from 127.0.0.1
+Node request refused NODE_CREDENTIAL_REQUIRED /ws/agent-team/delivery_team_0b6ef3f68b8f4a53b982ad6309493b43 from 127.0.0.1
+Node request refused NODE_CREDENTIAL_REQUIRED /ws/agent-collaboration/fact_checker_a207ef9527b74aa1981d57adc0565a96 from 127.0.0.1
+Node request refused NODE_CREDENTIAL_REQUIRED /ws/agent-package-definitions from 127.0.0.1
+Node request refused NODE_CREDENTIAL_REQUIRED /ws/update-notifications from 127.0.0.1
+Node request refused NODE_CREDENTIAL_REQUIRED /ws/projects from 127.0.0.1
+Node request refused NODE_CREDENTIAL_REQUIRED /ws/agent-package-definitions from 127.0.0.1
+Node request refused NODE_CREDENTIAL_REQUIRED /ws/update-notifications from 127.0.0.1
+Node request refused NODE_CREDENTIAL_REQUIRED /ws/projects from 127.0.0.1
+Node request refused NODE_CREDENTIAL_REQUIRED /ws/agent-team/delivery_team_470236f6ea7945a1850207a0556c2f42 from 127.0.0.1
+Node request refused NODE_CREDENTIAL_REQUIRED /ws/agent-team/delivery_team_0b6ef3f68b8f4a53b982ad6309493b43 from 127.0.0.1
+Node request refused NODE_CREDENTIAL_REQUIRED /ws/agent-package-definitions from 127.0.0.1
+Node request refused NODE_CREDENTIAL_REQUIRED /ws/update-notifications from 127.0.0.1
+Node request refused NODE_CREDENTIAL_REQUIRED /ws/projects from 127.0.0.1
+Node request refused NODE_CREDENTIAL_REQUIRED /ws/agent-team/delivery_team_470236f6ea7945a1850207a0556c2f42 from 127.0.0.1
+Node request refused NODE_CREDENTIAL_REQUIRED /ws/agent-team/delivery_team_0b6ef3f68b8f4a53b982ad6309493b43 from 127.0.0.1
+Node request refused NODE_CREDENTIAL_REQUIRED /ws/agent-package-definitions from 127.0.0.1
+Node request refused NODE_CREDENTIAL_REQUIRED /ws/update-notifications from 127.0.0.1
+Node request refused NODE_CREDENTIAL_REQUIRED /ws/agent-team/delivery_team_470236f6ea7945a1850207a0556c2f42 from 127.0.0.1
+Node request refused NODE_CREDENTIAL_REQUIRED /ws/agent-team/delivery_team_0b6ef3f68b8f4a53b982ad6309493b43 from 127.0.0.1
+Node request refused NODE_CREDENTIAL_REQUIRED /ws/projects from 127.0.0.1
+Node request refused NODE_CREDENTIAL_REQUIRED /ws/agent-team/delivery_team_470236f6ea7945a1850207a0556c2f42 from 127.0.0.1
+Node request refused NODE_CREDENTIAL_REQUIRED /ws/agent-team/delivery_team_0b6ef3f68b8f4a53b982ad6309493b43 from 127.0.0.1
+Node request refused NODE_CREDENTIAL_REQUIRED /ws/agent-package-definitions from 127.0.0.1
+Node request refused NODE_CREDENTIAL_REQUIRED /ws/update-notifications from 127.0.0.1
+Node request refused NODE_CREDENTIAL_REQUIRED /ws/agent-team/delivery_team_470236f6ea7945a1850207a0556c2f42 from 127.0.0.1
+Node request refused NODE_CREDENTIAL_REQUIRED /ws/agent-team/delivery_team_0b6ef3f68b8f4a53b982ad6309493b43 from 127.0.0.1
+Node request refused NODE_CREDENTIAL_REQUIRED /ws/projects from 127.0.0.1
+Node request refused NODE_CREDENTIAL_REQUIRED /ws/agent-team/delivery_team_470236f6ea7945a1850207a0556c2f42 from 127.0.0.1
+Node request refused NODE_CREDENTIAL_REQUIRED /ws/agent-team/delivery_team_0b6ef3f68b8f4a53b982ad6309493b43 from 127.0.0.1
+Node request refused NODE_CREDENTIAL_REQUIRED /ws/agent-package-definitions from 127.0.0.1
+Node request refused NODE_CREDENTIAL_REQUIRED /ws/update-notifications from 127.0.0.1
+Node request refused NODE_CREDENTIAL_REQUIRED /ws/agent-team/delivery_team_470236f6ea7945a1850207a0556c2f42 from 127.0.0.1
+Node request refused NODE_CREDENTIAL_REQUIRED /ws/agent-team/delivery_team_0b6ef3f68b8f4a53b982ad6309493b43 from 127.0.0.1
+Node request refused NODE_CREDENTIAL_REQUIRED /ws/projects from 127.0.0.1
+Node request refused NODE_CREDENTIAL_REQUIRED /ws/agent-team/delivery_team_470236f6ea7945a1850207a0556c2f42 from 127.0.0.1
+Node request refused NODE_CREDENTIAL_REQUIRED /ws/agent-team/delivery_team_0b6ef3f68b8f4a53b982ad6309493b43 from 127.0.0.1
+Node request refused NODE_CREDENTIAL_REQUIRED /ws/agent-package-definitions from 127.0.0.1
+Node request refused NODE_CREDENTIAL_REQUIRED /ws/update-notifications from 127.0.0.1
+Node request refused NODE_CREDENTIAL_REQUIRED /ws/agent-team/delivery_team_470236f6ea7945a1850207a0556c2f42 from 127.0.0.1
+Node request refused NODE_CREDENTIAL_REQUIRED /ws/agent-team/delivery_team_0b6ef3f68b8f4a53b982ad6309493b43 from 127.0.0.1
+Node request refused NODE_CREDENTIAL_REQUIRED /ws/projects from 127.0.0.1
+Node request refused NODE_CREDENTIAL_REQUIRED /ws/agent-team/delivery_team_470236f6ea7945a1850207a0556c2f42 from 127.0.0.1
+Node request refused NODE_CREDENTIAL_REQUIRED /ws/agent-team/delivery_team_0b6ef3f68b8f4a53b982ad6309493b43 from 127.0.0.1
+Node request refused NODE_CREDENTIAL_REQUIRED /ws/agent-package-definitions from 127.0.0.1
+Node request refused NODE_CREDENTIAL_REQUIRED /ws/update-notifications from 127.0.0.1
+Node request refused NODE_CREDENTIAL_REQUIRED /ws/agent-team/delivery_team_470236f6ea7945a1850207a0556c2f42 from 127.0.0.1
+Node request refused NODE_CREDENTIAL_REQUIRED /ws/agent-team/delivery_team_0b6ef3f68b8f4a53b982ad6309493b43 from 127.0.0.1
+Node request refused NODE_CREDENTIAL_REQUIRED /ws/projects from 127.0.0.1
+Node request refused NODE_CREDENTIAL_REQUIRED /ws/agent-team/delivery_team_470236f6ea7945a1850207a0556c2f42 from 127.0.0.1
+Node request refused NODE_CREDENTIAL_REQUIRED /ws/agent-team/delivery_team_0b6ef3f68b8f4a53b982ad6309493b43 from 127.0.0.1
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/mobile-shell-probe-uB8HAr/alpha/data/memory/agents/status_hub_2f893545af0f422f8e86f76f01414d86/raw_traces_manifest.json
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/mobile-shell-probe-uB8HAr/alpha/data/memory/agents/status_hub_2f893545af0f422f8e86f76f01414d86/raw_traces_manifest.json
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/mobile-shell-probe-uB8HAr/alpha/data/memory/agents/status_hub_2f893545af0f422f8e86f76f01414d86/raw_traces_manifest.json
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/mobile-shell-probe-uB8HAr/alpha/data/memory/agents/changelog_helper_b364cb3200f1424aad35e0ebb5e6dff6/raw_traces_manifest.json
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/mobile-shell-probe-uB8HAr/alpha/data/memory/agents/status_hub_2f893545af0f422f8e86f76f01414d86/raw_traces_manifest.json
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/mobile-shell-probe-uB8HAr/alpha/data/memory/agents/status_hub_2f893545af0f422f8e86f76f01414d86/raw_traces_manifest.json
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/mobile-shell-probe-uB8HAr/alpha/data/memory/agents/status_hub_2f893545af0f422f8e86f76f01414d86/raw_traces_manifest.json
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/mobile-shell-probe-uB8HAr/alpha/data/memory/agents/release_notes_writer_815cc3cb95814d3395c1080c71b3b228/raw_traces_manifest.json
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/mobile-shell-probe-uB8HAr/alpha/data/memory/agents/status_hub_2f893545af0f422f8e86f76f01414d86/raw_traces_manifest.json
+Node request refused NODE_CREDENTIAL_REQUIRED /ws/agent-package-definitions from 127.0.0.1
+Node request refused NODE_CREDENTIAL_REQUIRED /ws/update-notifications from 127.0.0.1
+Node request refused NODE_CREDENTIAL_REQUIRED /ws/agent/approver_e2fb150bc61742979da0d4ce889b6b42 from 127.0.0.1
+Node request refused NODE_CREDENTIAL_REQUIRED /ws/agent/fact_checker_52dd1a5ab3ca43cface1b0ebce11a840 from 127.0.0.1
+Node request refused NODE_CREDENTIAL_REQUIRED /ws/agent/fact_checker_0b6ffe56085244a3a3569d509fa059a7 from 127.0.0.1
+Node request refused NODE_CREDENTIAL_REQUIRED /ws/agent/fact_checker_e4797340a48e4ebeb8b2ae2ab0d497b3 from 127.0.0.1
+Node request refused NODE_CREDENTIAL_REQUIRED /ws/agent/fact_checker_cd7c27268fca427284613d8b0b6883f0 from 127.0.0.1
+Node request refused NODE_CREDENTIAL_REQUIRED /ws/agent/project_task_manager_8fd3bf4a52de49d888362aad20bf4ae4 from 127.0.0.1
+Node request refused NODE_CREDENTIAL_REQUIRED /ws/agent/status_hub_2f893545af0f422f8e86f76f01414d86 from 127.0.0.1
+Node request refused NODE_CREDENTIAL_REQUIRED /ws/agent/fact_checker_f89e0b3f6c124f978457796c2ca9906f?root_kind=agent_team&root_run_id=delivery_team_470236f6ea7945a1850207a0556c2f42 from 127.0.0.1
+Node request refused NODE_CREDENTIAL_REQUIRED /ws/agent-team/delivery_team_470236f6ea7945a1850207a0556c2f42 from 127.0.0.1
+Node request refused NODE_CREDENTIAL_REQUIRED /ws/agent/fact_checker_25420e46c22d45ee838bd4c37acc9c64?root_kind=agent_team&root_run_id=delivery_team_0b6ef3f68b8f4a53b982ad6309493b43 from 127.0.0.1
+Node request refused NODE_CREDENTIAL_REQUIRED /ws/agent-team/delivery_team_0b6ef3f68b8f4a53b982ad6309493b43 from 127.0.0.1
+Node request refused NODE_CREDENTIAL_REQUIRED /ws/run-status from 127.0.0.1
+Node request refused NODE_CREDENTIAL_REQUIRED /ws/projects from 127.0.0.1
+Node request refused NODE_CREDENTIAL_REQUIRED /ws/agent-team/delivery_team_470236f6ea7945a1850207a0556c2f42 from 127.0.0.1
+Node request refused NODE_CREDENTIAL_REQUIRED /ws/agent-team/delivery_team_0b6ef3f68b8f4a53b982ad6309493b43 from 127.0.0.1
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/mobile-shell-probe-uB8HAr/alpha/data/memory/agents/status_hub_2f893545af0f422f8e86f76f01414d86/raw_traces_manifest.json
+Node request refused NODE_CREDENTIAL_REQUIRED /ws/agent-package-definitions from 127.0.0.1
+Node request refused NODE_CREDENTIAL_REQUIRED /ws/update-notifications from 127.0.0.1
+Node request refused NODE_CREDENTIAL_REQUIRED /ws/projects from 127.0.0.1
+Node request refused NODE_CREDENTIAL_REQUIRED /ws/agent-package-definitions from 127.0.0.1
+Node request refused NODE_CREDENTIAL_REQUIRED /ws/update-notifications from 127.0.0.1
+Node request refused NODE_CREDENTIAL_REQUIRED /ws/projects from 127.0.0.1
+Node request refused NODE_CREDENTIAL_REQUIRED /ws/agent-team/delivery_team_470236f6ea7945a1850207a0556c2f42 from 127.0.0.1
+Node request refused NODE_CREDENTIAL_REQUIRED /ws/agent-team/delivery_team_0b6ef3f68b8f4a53b982ad6309493b43 from 127.0.0.1
+Node request refused NODE_CREDENTIAL_REQUIRED /ws/agent-package-definitions from 127.0.0.1
+Node request refused NODE_CREDENTIAL_REQUIRED /ws/update-notifications from 127.0.0.1
+Node request refused NODE_CREDENTIAL_REQUIRED /ws/projects from 127.0.0.1
+Node request refused NODE_CREDENTIAL_REQUIRED /ws/agent-team/delivery_team_470236f6ea7945a1850207a0556c2f42 from 127.0.0.1
+Node request refused NODE_CREDENTIAL_REQUIRED /ws/agent-team/delivery_team_0b6ef3f68b8f4a53b982ad6309493b43 from 127.0.0.1
+Node request refused NODE_CREDENTIAL_REQUIRED /ws/agent-package-definitions from 127.0.0.1
+Node request refused NODE_CREDENTIAL_REQUIRED /ws/update-notifications from 127.0.0.1
+Node request refused NODE_CREDENTIAL_REQUIRED /ws/agent-team/delivery_team_470236f6ea7945a1850207a0556c2f42 from 127.0.0.1
+Node request refused NODE_CREDENTIAL_REQUIRED /ws/agent-team/delivery_team_0b6ef3f68b8f4a53b982ad6309493b43 from 127.0.0.1
+Node request refused NODE_CREDENTIAL_REQUIRED /ws/projects from 127.0.0.1
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/mobile-shell-probe-uB8HAr/alpha/data/memory/agents/fact_checker_a207ef9527b74aa1981d57adc0565a96/raw_traces_manifest.json
+Node request refused NODE_CREDENTIAL_REQUIRED /ws/agent-team/delivery_team_470236f6ea7945a1850207a0556c2f42 from 127.0.0.1
+Node request refused NODE_CREDENTIAL_REQUIRED /ws/agent-team/delivery_team_0b6ef3f68b8f4a53b982ad6309493b43 from 127.0.0.1
+Node request refused NODE_CREDENTIAL_REQUIRED /ws/agent-package-definitions from 127.0.0.1
+Node request refused NODE_CREDENTIAL_REQUIRED /ws/update-notifications from 127.0.0.1
+Node request refused NODE_CREDENTIAL_REQUIRED /ws/agent-team/delivery_team_470236f6ea7945a1850207a0556c2f42 from 127.0.0.1
+Node request refused NODE_CREDENTIAL_REQUIRED /ws/agent-team/delivery_team_0b6ef3f68b8f4a53b982ad6309493b43 from 127.0.0.1
+Node request refused NODE_CREDENTIAL_REQUIRED /ws/projects from 127.0.0.1
+Node request refused NODE_CREDENTIAL_REQUIRED /ws/agent-team/delivery_team_470236f6ea7945a1850207a0556c2f42 from 127.0.0.1
+Node request refused NODE_CREDENTIAL_REQUIRED /ws/agent-team/delivery_team_0b6ef3f68b8f4a53b982ad6309493b43 from 127.0.0.1
+Node request refused NODE_CREDENTIAL_REQUIRED /ws/agent-package-definitions from 127.0.0.1
+Node request refused NODE_CREDENTIAL_REQUIRED /ws/update-notifications from 127.0.0.1
+Node request refused NODE_CREDENTIAL_REQUIRED /ws/agent-team/delivery_team_470236f6ea7945a1850207a0556c2f42 from 127.0.0.1
+Node request refused NODE_CREDENTIAL_REQUIRED /ws/agent-team/delivery_team_0b6ef3f68b8f4a53b982ad6309493b43 from 127.0.0.1
+Node request refused NODE_CREDENTIAL_REQUIRED /ws/projects from 127.0.0.1
+Node request refused NODE_CREDENTIAL_REQUIRED /ws/agent-team/delivery_team_470236f6ea7945a1850207a0556c2f42 from 127.0.0.1
+Node request refused NODE_CREDENTIAL_REQUIRED /ws/agent-team/delivery_team_0b6ef3f68b8f4a53b982ad6309493b43 from 127.0.0.1
+Node request refused NODE_CREDENTIAL_REQUIRED /ws/agent-package-definitions from 127.0.0.1
+Node request refused NODE_CREDENTIAL_REQUIRED /ws/update-notifications from 127.0.0.1
+Node request refused NODE_CREDENTIAL_REQUIRED /ws/agent-team/delivery_team_470236f6ea7945a1850207a0556c2f42 from 127.0.0.1
+Node request refused NODE_CREDENTIAL_REQUIRED /ws/agent-team/delivery_team_0b6ef3f68b8f4a53b982ad6309493b43 from 127.0.0.1
+Node request refused NODE_CREDENTIAL_REQUIRED /ws/projects from 127.0.0.1
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/mobile-shell-probe-uB8HAr/alpha/data/memory/agents/changelog_helper_b364cb3200f1424aad35e0ebb5e6dff6/raw_traces_manifest.json
+Node request refused NODE_CREDENTIAL_REQUIRED /ws/agent-team/delivery_team_470236f6ea7945a1850207a0556c2f42 from 127.0.0.1
+Node request refused NODE_CREDENTIAL_REQUIRED /ws/agent-team/delivery_team_0b6ef3f68b8f4a53b982ad6309493b43 from 127.0.0.1
+Node request refused NODE_CREDENTIAL_REQUIRED /ws/agent-package-definitions from 127.0.0.1
+Node request refused NODE_CREDENTIAL_REQUIRED /ws/update-notifications from 127.0.0.1
+Node request refused NODE_CREDENTIAL_REQUIRED /ws/agent-team/delivery_team_470236f6ea7945a1850207a0556c2f42 from 127.0.0.1
+Node request refused NODE_CREDENTIAL_REQUIRED /ws/agent-team/delivery_team_0b6ef3f68b8f4a53b982ad6309493b43 from 127.0.0.1
+Node request refused NODE_CREDENTIAL_REQUIRED /ws/projects from 127.0.0.1
+Node request refused NODE_CREDENTIAL_REQUIRED /ws/agent-team/delivery_team_470236f6ea7945a1850207a0556c2f42 from 127.0.0.1
+Node request refused NODE_CREDENTIAL_REQUIRED /ws/agent-team/delivery_team_0b6ef3f68b8f4a53b982ad6309493b43 from 127.0.0.1
+Node request refused NODE_CREDENTIAL_REQUIRED /ws/agent-package-definitions from 127.0.0.1
+Node request refused NODE_CREDENTIAL_REQUIRED /ws/update-notifications from 127.0.0.1
+Node request refused NODE_CREDENTIAL_REQUIRED /ws/agent-team/delivery_team_470236f6ea7945a1850207a0556c2f42 from 127.0.0.1
+Node request refused NODE_CREDENTIAL_REQUIRED /ws/agent-team/delivery_team_0b6ef3f68b8f4a53b982ad6309493b43 from 127.0.0.1
+Node request refused NODE_CREDENTIAL_REQUIRED /ws/projects from 127.0.0.1
+Node request refused NODE_CREDENTIAL_REQUIRED /ws/agent-team/delivery_team_470236f6ea7945a1850207a0556c2f42 from 127.0.0.1
+Node request refused NODE_CREDENTIAL_REQUIRED /ws/agent-team/delivery_team_0b6ef3f68b8f4a53b982ad6309493b43 from 127.0.0.1
+Node request refused NODE_CREDENTIAL_REQUIRED /ws/agent-package-definitions from 127.0.0.1
+Node request refused NODE_CREDENTIAL_REQUIRED /ws/update-notifications from 127.0.0.1
+Node request refused NODE_CREDENTIAL_REQUIRED /ws/agent-team/delivery_team_470236f6ea7945a1850207a0556c2f42 from 127.0.0.1
+Node request refused NODE_CREDENTIAL_REQUIRED /ws/agent-team/delivery_team_0b6ef3f68b8f4a53b982ad6309493b43 from 127.0.0.1
+Node request refused NODE_CREDENTIAL_REQUIRED /ws/projects from 127.0.0.1
+Node request refused NODE_CREDENTIAL_REQUIRED /ws/agent-team/delivery_team_470236f6ea7945a1850207a0556c2f42 from 127.0.0.1
+Node request refused NODE_CREDENTIAL_REQUIRED /ws/agent-team/delivery_team_0b6ef3f68b8f4a53b982ad6309493b43 from 127.0.0.1
+Node request refused NODE_CREDENTIAL_REQUIRED /ws/agent-package-definitions from 127.0.0.1
+Node request refused NODE_CREDENTIAL_REQUIRED /ws/update-notifications from 127.0.0.1
+Node request refused NODE_CREDENTIAL_REQUIRED /ws/agent-team/delivery_team_470236f6ea7945a1850207a0556c2f42 from 127.0.0.1
+Node request refused NODE_CREDENTIAL_REQUIRED /ws/agent-team/delivery_team_0b6ef3f68b8f4a53b982ad6309493b43 from 127.0.0.1
+Node request refused NODE_CREDENTIAL_REQUIRED /ws/projects from 127.0.0.1
+Node request refused NODE_CREDENTIAL_REQUIRED /ws/agent-team/delivery_team_470236f6ea7945a1850207a0556c2f42 from 127.0.0.1
+Node request refused NODE_CREDENTIAL_REQUIRED /ws/agent-team/delivery_team_0b6ef3f68b8f4a53b982ad6309493b43 from 127.0.0.1
+Node request refused NODE_CREDENTIAL_REQUIRED /ws/agent-package-definitions from 127.0.0.1
+Node request refused NODE_CREDENTIAL_REQUIRED /ws/update-notifications from 127.0.0.1
+Node request refused NODE_CREDENTIAL_REQUIRED /ws/agent-team/delivery_team_470236f6ea7945a1850207a0556c2f42 from 127.0.0.1
+Node request refused NODE_CREDENTIAL_REQUIRED /ws/agent-team/delivery_team_0b6ef3f68b8f4a53b982ad6309493b43 from 127.0.0.1
+Node request refused NODE_CREDENTIAL_REQUIRED /ws/projects from 127.0.0.1
+Node request refused NODE_CREDENTIAL_REQUIRED /ws/agent-team/delivery_team_470236f6ea7945a1850207a0556c2f42 from 127.0.0.1
+Node request refused NODE_CREDENTIAL_REQUIRED /ws/agent-team/delivery_team_0b6ef3f68b8f4a53b982ad6309493b43 from 127.0.0.1
+Node request refused NODE_CREDENTIAL_REQUIRED /ws/agent-package-definitions from 127.0.0.1
+Node request refused NODE_CREDENTIAL_REQUIRED /ws/update-notifications from 127.0.0.1
+Node request refused NODE_CREDENTIAL_REQUIRED /ws/agent-team/delivery_team_470236f6ea7945a1850207a0556c2f42 from 127.0.0.1
+Node request refused NODE_CREDENTIAL_REQUIRED /ws/agent-team/delivery_team_0b6ef3f68b8f4a53b982ad6309493b43 from 127.0.0.1
+Node request refused NODE_CREDENTIAL_REQUIRED /ws/projects from 127.0.0.1
+Node request refused NODE_CREDENTIAL_REQUIRED /ws/agent-team/delivery_team_470236f6ea7945a1850207a0556c2f42 from 127.0.0.1
+Node request refused NODE_CREDENTIAL_REQUIRED /ws/agent-team/delivery_team_0b6ef3f68b8f4a53b982ad6309493b43 from 127.0.0.1
+Node request refused NODE_CREDENTIAL_REQUIRED /ws/agent-package-definitions from 127.0.0.1
+Node request refused NODE_CREDENTIAL_REQUIRED /ws/update-notifications from 127.0.0.1
+Node request refused NODE_CREDENTIAL_REQUIRED /ws/agent/approver_e2fb150bc61742979da0d4ce889b6b42 from 127.0.0.1
+Node request refused NODE_CREDENTIAL_REQUIRED /ws/agent/fact_checker_52dd1a5ab3ca43cface1b0ebce11a840 from 127.0.0.1
+Node request refused NODE_CREDENTIAL_REQUIRED /ws/agent/fact_checker_0b6ffe56085244a3a3569d509fa059a7 from 127.0.0.1
+Node request refused NODE_CREDENTIAL_REQUIRED /ws/agent/fact_checker_e4797340a48e4ebeb8b2ae2ab0d497b3 from 127.0.0.1
+Node request refused NODE_CREDENTIAL_REQUIRED /ws/agent/fact_checker_cd7c27268fca427284613d8b0b6883f0 from 127.0.0.1
+Node request refused NODE_CREDENTIAL_REQUIRED /ws/agent/project_task_manager_8fd3bf4a52de49d888362aad20bf4ae4 from 127.0.0.1
+Node request refused NODE_CREDENTIAL_REQUIRED /ws/agent/status_hub_2f893545af0f422f8e86f76f01414d86 from 127.0.0.1
+Node request refused NODE_CREDENTIAL_REQUIRED /ws/agent/fact_checker_f89e0b3f6c124f978457796c2ca9906f?root_kind=agent_team&root_run_id=delivery_team_470236f6ea7945a1850207a0556c2f42 from 127.0.0.1
+Node request refused NODE_CREDENTIAL_REQUIRED /ws/agent-team/delivery_team_470236f6ea7945a1850207a0556c2f42 from 127.0.0.1
+Node request refused NODE_CREDENTIAL_REQUIRED /ws/agent-team/delivery_team_0b6ef3f68b8f4a53b982ad6309493b43 from 127.0.0.1
+Node request refused NODE_CREDENTIAL_REQUIRED /ws/agent/fact_checker_25420e46c22d45ee838bd4c37acc9c64?root_kind=agent_team&root_run_id=delivery_team_0b6ef3f68b8f4a53b982ad6309493b43 from 127.0.0.1
+Node request refused NODE_CREDENTIAL_REQUIRED /ws/run-status from 127.0.0.1
+Node request refused NODE_CREDENTIAL_REQUIRED /ws/projects from 127.0.0.1
+Node request refused NODE_CREDENTIAL_REQUIRED /ws/agent-team/delivery_team_470236f6ea7945a1850207a0556c2f42 from 127.0.0.1
+Node request refused NODE_CREDENTIAL_REQUIRED /ws/agent-team/delivery_team_0b6ef3f68b8f4a53b982ad6309493b43 from 127.0.0.1
+Node request refused NODE_CREDENTIAL_REQUIRED /ws/agent-collaboration/status_hub_2f893545af0f422f8e86f76f01414d86 from 127.0.0.1
+Node request refused NODE_CREDENTIAL_REQUIRED /ws/agent-package-definitions from 127.0.0.1
+Node request refused NODE_CREDENTIAL_REQUIRED /ws/update-notifications from 127.0.0.1
+Node request refused NODE_CREDENTIAL_REQUIRED /ws/projects from 127.0.0.1
+Node request refused NODE_CREDENTIAL_REQUIRED /ws/agent-package-definitions from 127.0.0.1
+Node request refused NODE_CREDENTIAL_REQUIRED /ws/update-notifications from 127.0.0.1
+Node request refused NODE_CREDENTIAL_REQUIRED /ws/agent-package-definitions from 127.0.0.1
+Node request refused NODE_CREDENTIAL_REQUIRED /ws/update-notifications from 127.0.0.1
+Node request refused NODE_CREDENTIAL_REQUIRED /ws/agent-team/delivery_team_470236f6ea7945a1850207a0556c2f42 from 127.0.0.1
+Node request refused NODE_CREDENTIAL_REQUIRED /ws/agent-team/delivery_team_0b6ef3f68b8f4a53b982ad6309493b43 from 127.0.0.1
+Node request refused NODE_CREDENTIAL_REQUIRED /ws/projects from 127.0.0.1
+Node request refused NODE_CREDENTIAL_REQUIRED /ws/projects from 127.0.0.1
+Node request refused NODE_CREDENTIAL_REQUIRED /ws/agent-team/delivery_team_470236f6ea7945a1850207a0556c2f42 from 127.0.0.1
+Node request refused NODE_CREDENTIAL_REQUIRED /ws/agent-team/delivery_team_0b6ef3f68b8f4a53b982ad6309493b43 from 127.0.0.1
+Node request refused NODE_CREDENTIAL_REQUIRED /ws/agent-package-definitions from 127.0.0.1
+Node request refused NODE_CREDENTIAL_REQUIRED /ws/update-notifications from 127.0.0.1
+Node request refused NODE_CREDENTIAL_REQUIRED /ws/projects from 127.0.0.1
+Node request refused NODE_CREDENTIAL_REQUIRED /ws/agent-team/delivery_team_470236f6ea7945a1850207a0556c2f42 from 127.0.0.1
+Node request refused NODE_CREDENTIAL_REQUIRED /ws/agent-team/delivery_team_0b6ef3f68b8f4a53b982ad6309493b43 from 127.0.0.1
+Node request refused NODE_CREDENTIAL_REQUIRED /ws/agent-team/delivery_team_470236f6ea7945a1850207a0556c2f42 from 127.0.0.1
+Node request refused NODE_CREDENTIAL_REQUIRED /ws/agent-team/delivery_team_0b6ef3f68b8f4a53b982ad6309493b43 from 127.0.0.1
+Node request refused NODE_CREDENTIAL_REQUIRED /ws/agent-package-definitions from 127.0.0.1
+Node request refused NODE_CREDENTIAL_REQUIRED /ws/update-notifications from 127.0.0.1
+Node request refused NODE_CREDENTIAL_REQUIRED /ws/agent-team/delivery_team_470236f6ea7945a1850207a0556c2f42 from 127.0.0.1
+Node request refused NODE_CREDENTIAL_REQUIRED /ws/agent-team/delivery_team_0b6ef3f68b8f4a53b982ad6309493b43 from 127.0.0.1
+Node request refused NODE_CREDENTIAL_REQUIRED /ws/projects from 127.0.0.1
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/mobile-shell-probe-uB8HAr/alpha/data/memory/agents/status_hub_2f893545af0f422f8e86f76f01414d86/raw_traces_manifest.json
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/mobile-shell-probe-uB8HAr/alpha/data/memory/agents/status_hub_2f893545af0f422f8e86f76f01414d86/raw_traces_manifest.json
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/mobile-shell-probe-uB8HAr/alpha/data/memory/agents/changelog_helper_8348c07a8ca04bc8a956dc1a55b7c3c8/raw_traces_manifest.json
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/mobile-shell-probe-uB8HAr/alpha/data/memory/agents/status_hub_2f893545af0f422f8e86f76f01414d86/raw_traces_manifest.json
+Node request refused NODE_CREDENTIAL_REQUIRED /ws/agent-team/delivery_team_470236f6ea7945a1850207a0556c2f42 from 127.0.0.1
+Node request refused NODE_CREDENTIAL_REQUIRED /ws/agent-team/delivery_team_0b6ef3f68b8f4a53b982ad6309493b43 from 127.0.0.1
+Node request refused NODE_CREDENTIAL_REQUIRED /ws/agent-package-definitions from 127.0.0.1
+Node request refused NODE_CREDENTIAL_REQUIRED /ws/update-notifications from 127.0.0.1
+Node request refused NODE_CREDENTIAL_REQUIRED /ws/agent-team/delivery_team_470236f6ea7945a1850207a0556c2f42 from 127.0.0.1
+Node request refused NODE_CREDENTIAL_REQUIRED /ws/agent-team/delivery_team_0b6ef3f68b8f4a53b982ad6309493b43 from 127.0.0.1
+Node request refused NODE_CREDENTIAL_REQUIRED /ws/projects from 127.0.0.1
+Node request refused NODE_CREDENTIAL_REQUIRED /ws/agent-team/delivery_team_470236f6ea7945a1850207a0556c2f42 from 127.0.0.1
+Node request refused NODE_CREDENTIAL_REQUIRED /ws/agent-team/delivery_team_0b6ef3f68b8f4a53b982ad6309493b43 from 127.0.0.1
+Node request refused NODE_CREDENTIAL_REQUIRED /ws/agent-package-definitions from 127.0.0.1
+Node request refused NODE_CREDENTIAL_REQUIRED /ws/update-notifications from 127.0.0.1
+Node request refused NODE_CREDENTIAL_REQUIRED /ws/agent-team/delivery_team_470236f6ea7945a1850207a0556c2f42 from 127.0.0.1
+Node request refused NODE_CREDENTIAL_REQUIRED /ws/agent-team/delivery_team_0b6ef3f68b8f4a53b982ad6309493b43 from 127.0.0.1
+Node request refused NODE_CREDENTIAL_REQUIRED /ws/projects from 127.0.0.1
+Node request refused NODE_CREDENTIAL_REQUIRED /ws/agent-team/delivery_team_470236f6ea7945a1850207a0556c2f42 from 127.0.0.1
+Node request refused NODE_CREDENTIAL_REQUIRED /ws/agent-team/delivery_team_0b6ef3f68b8f4a53b982ad6309493b43 from 127.0.0.1
+Node request refused NODE_CREDENTIAL_REQUIRED /ws/agent-package-definitions from 127.0.0.1
+Node request refused NODE_CREDENTIAL_REQUIRED /ws/update-notifications from 127.0.0.1
+Node request refused NODE_CREDENTIAL_REQUIRED /ws/agent-team/delivery_team_470236f6ea7945a1850207a0556c2f42 from 127.0.0.1
+Node request refused NODE_CREDENTIAL_REQUIRED /ws/agent-team/delivery_team_0b6ef3f68b8f4a53b982ad6309493b43 from 127.0.0.1
+Node request refused NODE_CREDENTIAL_REQUIRED /ws/projects from 127.0.0.1
+Node request refused NODE_CREDENTIAL_REQUIRED /ws/agent-team/delivery_team_470236f6ea7945a1850207a0556c2f42 from 127.0.0.1
+Node request refused NODE_CREDENTIAL_REQUIRED /ws/agent-team/delivery_team_0b6ef3f68b8f4a53b982ad6309493b43 from 127.0.0.1
+Node request refused NODE_CREDENTIAL_REQUIRED /ws/agent-package-definitions from 127.0.0.1
+Node request refused NODE_CREDENTIAL_REQUIRED /ws/update-notifications from 127.0.0.1
+Node request refused NODE_CREDENTIAL_REQUIRED /ws/agent-team/delivery_team_470236f6ea7945a1850207a0556c2f42 from 127.0.0.1
+Node request refused NODE_CREDENTIAL_REQUIRED /ws/agent-team/delivery_team_0b6ef3f68b8f4a53b982ad6309493b43 from 127.0.0.1
+Node request refused NODE_CREDENTIAL_REQUIRED /ws/projects from 127.0.0.1
+Node request refused NODE_CREDENTIAL_REQUIRED /ws/agent-team/delivery_team_470236f6ea7945a1850207a0556c2f42 from 127.0.0.1
+Node request refused NODE_CREDENTIAL_REQUIRED /ws/agent-team/delivery_team_0b6ef3f68b8f4a53b982ad6309493b43 from 127.0.0.1
+Node request refused NODE_CREDENTIAL_REQUIRED /ws/agent-package-definitions from 127.0.0.1
+Node request refused NODE_CREDENTIAL_REQUIRED /ws/update-notifications from 127.0.0.1
+Node request refused NODE_CREDENTIAL_REQUIRED /ws/agent-team/delivery_team_470236f6ea7945a1850207a0556c2f42 from 127.0.0.1
+Node request refused NODE_CREDENTIAL_REQUIRED /ws/agent-team/delivery_team_0b6ef3f68b8f4a53b982ad6309493b43 from 127.0.0.1
+Node request refused NODE_CREDENTIAL_REQUIRED /ws/projects from 127.0.0.1
+Node request refused NODE_CREDENTIAL_REQUIRED /ws/agent-package-definitions from 127.0.0.1
+Node request refused NODE_CREDENTIAL_REQUIRED /ws/update-notifications from 127.0.0.1
+Node request refused NODE_CREDENTIAL_REQUIRED /ws/terminal/69d6ffa8-615f-47ea-b566-261b6a2071d5 from 127.0.0.1
+Node request refused NODE_CREDENTIAL_REQUIRED /ws/run-status from 127.0.0.1
+Node request refused NODE_CREDENTIAL_REQUIRED /ws/agent-org/delivery_org_8dfc39652efe4211b99186ee945cb76a from 127.0.0.1
+Node request refused NODE_CREDENTIAL_REQUIRED /ws/agent/approver_e2fb150bc61742979da0d4ce889b6b42 from 127.0.0.1
+Node request refused NODE_CREDENTIAL_REQUIRED /ws/agent/fact_checker_52dd1a5ab3ca43cface1b0ebce11a840 from 127.0.0.1
+Node request refused NODE_CREDENTIAL_REQUIRED /ws/agent/fact_checker_0b6ffe56085244a3a3569d509fa059a7 from 127.0.0.1
+Node request refused NODE_CREDENTIAL_REQUIRED /ws/agent/fact_checker_e4797340a48e4ebeb8b2ae2ab0d497b3 from 127.0.0.1
+Node request refused NODE_CREDENTIAL_REQUIRED /ws/agent/fact_checker_cd7c27268fca427284613d8b0b6883f0 from 127.0.0.1
+Node request refused NODE_CREDENTIAL_REQUIRED /ws/agent/project_task_manager_8fd3bf4a52de49d888362aad20bf4ae4 from 127.0.0.1
+Node request refused NODE_CREDENTIAL_REQUIRED /ws/agent/fact_checker_f89e0b3f6c124f978457796c2ca9906f?root_kind=agent_team&root_run_id=delivery_team_470236f6ea7945a1850207a0556c2f42 from 127.0.0.1
+Node request refused NODE_CREDENTIAL_REQUIRED /ws/agent-team/delivery_team_470236f6ea7945a1850207a0556c2f42 from 127.0.0.1
+Node request refused NODE_CREDENTIAL_REQUIRED /ws/agent-team/delivery_team_0b6ef3f68b8f4a53b982ad6309493b43 from 127.0.0.1
+Node request refused NODE_CREDENTIAL_REQUIRED /ws/agent/fact_checker_25420e46c22d45ee838bd4c37acc9c64?root_kind=agent_team&root_run_id=delivery_team_0b6ef3f68b8f4a53b982ad6309493b43 from 127.0.0.1
+Node request refused NODE_CREDENTIAL_REQUIRED /ws/agent-org/delivery_org_8dfc39652efe4211b99186ee945cb76a from 127.0.0.1
+Node request refused NODE_CREDENTIAL_REQUIRED /ws/agent/release_notes_writer_611b4b1e9cd74fde8cb65dff05ac266f?root_kind=agent_org&root_run_id=delivery_org_8dfc39652efe4211b99186ee945cb76a from 127.0.0.1
+Node request refused NODE_CREDENTIAL_REQUIRED /ws/agent-package-definitions from 127.0.0.1
+Node request refused NODE_CREDENTIAL_REQUIRED /ws/update-notifications from 127.0.0.1
+Node request refused NODE_CREDENTIAL_REQUIRED /ws/agent/approver_e2fb150bc61742979da0d4ce889b6b42 from 127.0.0.1
+Node request refused NODE_CREDENTIAL_REQUIRED /ws/agent/fact_checker_52dd1a5ab3ca43cface1b0ebce11a840 from 127.0.0.1
+Node request refused NODE_CREDENTIAL_REQUIRED /ws/agent/fact_checker_0b6ffe56085244a3a3569d509fa059a7 from 127.0.0.1
+Node request refused NODE_CREDENTIAL_REQUIRED /ws/agent/fact_checker_e4797340a48e4ebeb8b2ae2ab0d497b3 from 127.0.0.1
+Node request refused NODE_CREDENTIAL_REQUIRED /ws/agent/fact_checker_cd7c27268fca427284613d8b0b6883f0 from 127.0.0.1
+Node request refused NODE_CREDENTIAL_REQUIRED /ws/agent/project_task_manager_8fd3bf4a52de49d888362aad20bf4ae4 from 127.0.0.1
+Node request refused NODE_CREDENTIAL_REQUIRED /ws/agent/fact_checker_f89e0b3f6c124f978457796c2ca9906f?root_kind=agent_team&root_run_id=delivery_team_470236f6ea7945a1850207a0556c2f42 from 127.0.0.1
+Node request refused NODE_CREDENTIAL_REQUIRED /ws/agent-team/delivery_team_470236f6ea7945a1850207a0556c2f42 from 127.0.0.1
+Node request refused NODE_CREDENTIAL_REQUIRED /ws/agent/fact_checker_25420e46c22d45ee838bd4c37acc9c64?root_kind=agent_team&root_run_id=delivery_team_0b6ef3f68b8f4a53b982ad6309493b43 from 127.0.0.1
+Node request refused NODE_CREDENTIAL_REQUIRED /ws/agent-team/delivery_team_0b6ef3f68b8f4a53b982ad6309493b43 from 127.0.0.1
+Node request refused NODE_CREDENTIAL_REQUIRED /ws/run-status from 127.0.0.1
+Node request refused NODE_CREDENTIAL_REQUIRED /ws/projects from 127.0.0.1
+Node request refused NODE_CREDENTIAL_REQUIRED /ws/agent-team/delivery_team_470236f6ea7945a1850207a0556c2f42 from 127.0.0.1
+Node request refused NODE_CREDENTIAL_REQUIRED /ws/agent-team/delivery_team_0b6ef3f68b8f4a53b982ad6309493b43 from 127.0.0.1
+Node request refused NODE_CREDENTIAL_REQUIRED /ws/agent-org/delivery_org_8dfc39652efe4211b99186ee945cb76a from 127.0.0.1
+Node request refused NODE_CREDENTIAL_REQUIRED /ws/terminal/7fcdc440-3a6b-47be-ad3c-37a4ba8f9c92 from 127.0.0.1
+Node request refused NODE_CREDENTIAL_REQUIRED /ws/agent-package-definitions from 127.0.0.1
+Node request refused NODE_CREDENTIAL_REQUIRED /ws/update-notifications from 127.0.0.1
+Node request refused NODE_CREDENTIAL_REQUIRED /ws/agent-org/delivery_org_e1e9a2f850f84d0b95d00dc263532983 from 127.0.0.1
+Node request refused NODE_CREDENTIAL_REQUIRED /ws/agent-org/delivery_org_e1e9a2f850f84d0b95d00dc263532983 from 127.0.0.1
+Node request refused NODE_CREDENTIAL_REQUIRED /ws/agent-org/review_org_a46ec863430f47c7b72189606823344b from 127.0.0.1
+Node request refused NODE_CREDENTIAL_REQUIRED /ws/agent-org/review_org_a46ec863430f47c7b72189606823344b from 127.0.0.1
+Node request refused NODE_CREDENTIAL_REQUIRED /ws/projects from 127.0.0.1
+Node request refused NODE_CREDENTIAL_REQUIRED /ws/agent-package-definitions from 127.0.0.1
+Node request refused NODE_CREDENTIAL_REQUIRED /ws/update-notifications from 127.0.0.1
+Node request refused NODE_CREDENTIAL_REQUIRED /ws/projects from 127.0.0.1
+Node request refused NODE_CREDENTIAL_REQUIRED /ws/agent-team/delivery_team_470236f6ea7945a1850207a0556c2f42 from 127.0.0.1
+Node request refused NODE_CREDENTIAL_REQUIRED /ws/agent-team/delivery_team_0b6ef3f68b8f4a53b982ad6309493b43 from 127.0.0.1
+Node request refused NODE_CREDENTIAL_REQUIRED /ws/agent-package-definitions from 127.0.0.1
+Node request refused NODE_CREDENTIAL_REQUIRED /ws/update-notifications from 127.0.0.1
+Node request refused NODE_CREDENTIAL_REQUIRED /ws/projects from 127.0.0.1
+Node request refused NODE_CREDENTIAL_REQUIRED /ws/agent/release_notes_writer_9a43a60fc4034be0a1986253ed3656d8?root_kind=agent_org&root_run_id=delivery_org_8dfc39652efe4211b99186ee945cb76a from 127.0.0.1
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/mobile-shell-probe-uB8HAr/alpha/data/memory/agents/approver_e2fb150bc61742979da0d4ce889b6b42/raw_traces_manifest.json
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/mobile-shell-probe-uB8HAr/alpha/data/memory/agents/fact_checker_52dd1a5ab3ca43cface1b0ebce11a840/raw_traces_manifest.json
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/mobile-shell-probe-uB8HAr/alpha/data/memory/agents/fact_checker_0b6ffe56085244a3a3569d509fa059a7/raw_traces_manifest.json
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/mobile-shell-probe-uB8HAr/alpha/data/memory/agents/fact_checker_e4797340a48e4ebeb8b2ae2ab0d497b3/raw_traces_manifest.json
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/mobile-shell-probe-uB8HAr/alpha/data/memory/agents/fact_checker_cd7c27268fca427284613d8b0b6883f0/raw_traces_manifest.json
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/mobile-shell-probe-uB8HAr/alpha/data/memory/agents/project_task_manager_8fd3bf4a52de49d888362aad20bf4ae4/raw_traces_manifest.json
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/mobile-shell-probe-uB8HAr/alpha/data/memory/agent_teams/delivery_team_470236f6ea7945a1850207a0556c2f42/fact_checker_f89e0b3f6c124f978457796c2ca9906f/raw_traces_manifest.json
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/mobile-shell-probe-uB8HAr/alpha/data/memory/agent_teams/delivery_team_0b6ef3f68b8f4a53b982ad6309493b43/fact_checker_25420e46c22d45ee838bd4c37acc9c64/raw_traces_manifest.json
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/mobile-shell-probe-uB8HAr/alpha/data/memory/agents/approver_e2fb150bc61742979da0d4ce889b6b42/raw_traces_manifest.json
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/mobile-shell-probe-uB8HAr/alpha/data/memory/agents/fact_checker_52dd1a5ab3ca43cface1b0ebce11a840/raw_traces_manifest.json
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/mobile-shell-probe-uB8HAr/alpha/data/memory/agents/fact_checker_0b6ffe56085244a3a3569d509fa059a7/raw_traces_manifest.json
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/mobile-shell-probe-uB8HAr/alpha/data/memory/agents/fact_checker_e4797340a48e4ebeb8b2ae2ab0d497b3/raw_traces_manifest.json
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/mobile-shell-probe-uB8HAr/alpha/data/memory/agents/fact_checker_cd7c27268fca427284613d8b0b6883f0/raw_traces_manifest.json
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/mobile-shell-probe-uB8HAr/alpha/data/memory/agents/project_task_manager_8fd3bf4a52de49d888362aad20bf4ae4/raw_traces_manifest.json
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/mobile-shell-probe-uB8HAr/alpha/data/memory/agent_teams/delivery_team_470236f6ea7945a1850207a0556c2f42/fact_checker_f89e0b3f6c124f978457796c2ca9906f/raw_traces_manifest.json
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/mobile-shell-probe-uB8HAr/alpha/data/memory/agent_teams/delivery_team_0b6ef3f68b8f4a53b982ad6309493b43/fact_checker_25420e46c22d45ee838bd4c37acc9c64/raw_traces_manifest.json
+Node request refused NODE_CREDENTIAL_REQUIRED /ws/agent-package-definitions from 127.0.0.1
+Node request refused NODE_CREDENTIAL_REQUIRED /ws/update-notifications from 127.0.0.1
+Node request refused NODE_CREDENTIAL_REQUIRED /ws/agent/approver_e2fb150bc61742979da0d4ce889b6b42 from 127.0.0.1
+Node request refused NODE_CREDENTIAL_REQUIRED /ws/agent/fact_checker_52dd1a5ab3ca43cface1b0ebce11a840 from 127.0.0.1
+Node request refused NODE_CREDENTIAL_REQUIRED /ws/agent/fact_checker_0b6ffe56085244a3a3569d509fa059a7 from 127.0.0.1
+Node request refused NODE_CREDENTIAL_REQUIRED /ws/agent/fact_checker_e4797340a48e4ebeb8b2ae2ab0d497b3 from 127.0.0.1
+Node request refused NODE_CREDENTIAL_REQUIRED /ws/agent/fact_checker_cd7c27268fca427284613d8b0b6883f0 from 127.0.0.1
+Node request refused NODE_CREDENTIAL_REQUIRED /ws/agent/project_task_manager_8fd3bf4a52de49d888362aad20bf4ae4 from 127.0.0.1
+Node request refused NODE_CREDENTIAL_REQUIRED /ws/agent/fact_checker_f89e0b3f6c124f978457796c2ca9906f?root_kind=agent_team&root_run_id=delivery_team_470236f6ea7945a1850207a0556c2f42 from 127.0.0.1
+Node request refused NODE_CREDENTIAL_REQUIRED /ws/agent-team/delivery_team_470236f6ea7945a1850207a0556c2f42 from 127.0.0.1
+Node request refused NODE_CREDENTIAL_REQUIRED /ws/agent/fact_checker_25420e46c22d45ee838bd4c37acc9c64?root_kind=agent_team&root_run_id=delivery_team_0b6ef3f68b8f4a53b982ad6309493b43 from 127.0.0.1
+Node request refused NODE_CREDENTIAL_REQUIRED /ws/agent-team/delivery_team_0b6ef3f68b8f4a53b982ad6309493b43 from 127.0.0.1
+Node request refused NODE_CREDENTIAL_REQUIRED /ws/run-status from 127.0.0.1
+Node request refused NODE_CREDENTIAL_REQUIRED /ws/projects from 127.0.0.1
+Node request refused NODE_CREDENTIAL_REQUIRED /ws/agent-team/delivery_team_470236f6ea7945a1850207a0556c2f42 from 127.0.0.1
+Node request refused NODE_CREDENTIAL_REQUIRED /ws/agent-team/delivery_team_0b6ef3f68b8f4a53b982ad6309493b43 from 127.0.0.1
+Node request refused NODE_CREDENTIAL_REQUIRED /ws/agent-org/delivery_org_8dfc39652efe4211b99186ee945cb76a from 127.0.0.1
+Node request refused NODE_CREDENTIAL_REQUIRED /ws/terminal/62863f1d-b6c2-42f8-aa84-931e8f23b23a from 127.0.0.1
+Node request refused NODE_CREDENTIAL_REQUIRED /ws/agent-package-definitions from 127.0.0.1
+Node request refused NODE_CREDENTIAL_REQUIRED /ws/update-notifications from 127.0.0.1
+Node request refused NODE_CREDENTIAL_REQUIRED /ws/agent-org/delivery_org_e1e9a2f850f84d0b95d00dc263532983 from 127.0.0.1
+Node request refused NODE_CREDENTIAL_REQUIRED /ws/agent-org/delivery_org_e1e9a2f850f84d0b95d00dc263532983 from 127.0.0.1
+Node request refused NODE_CREDENTIAL_REQUIRED /ws/agent-org/review_org_a46ec863430f47c7b72189606823344b from 127.0.0.1
+Node request refused NODE_CREDENTIAL_REQUIRED /ws/agent-org/review_org_a46ec863430f47c7b72189606823344b from 127.0.0.1
+Node request refused NODE_CREDENTIAL_REQUIRED /ws/projects from 127.0.0.1
+Node request refused NODE_CREDENTIAL_REQUIRED /ws/agent-package-definitions from 127.0.0.1
+Node request refused NODE_CREDENTIAL_REQUIRED /ws/update-notifications from 127.0.0.1
+Node request refused NODE_CREDENTIAL_REQUIRED /ws/projects from 127.0.0.1
+Node request refused NODE_CREDENTIAL_REQUIRED /ws/agent-team/delivery_team_470236f6ea7945a1850207a0556c2f42 from 127.0.0.1
+Node request refused NODE_CREDENTIAL_REQUIRED /ws/agent-team/delivery_team_0b6ef3f68b8f4a53b982ad6309493b43 from 127.0.0.1
+Node request refused NODE_CREDENTIAL_REQUIRED /ws/agent-package-definitions from 127.0.0.1
+Node request refused NODE_CREDENTIAL_REQUIRED /ws/update-notifications from 127.0.0.1
+Node request refused NODE_CREDENTIAL_REQUIRED /ws/projects from 127.0.0.1
+Node request refused NODE_CREDENTIAL_REQUIRED /ws/peer-run/srv_1Jt_-PCITJpmupADiQsy6LndeOjmbGOB/agent/publisher_9cf0222b5a494cc0a5a5b639ad63c31f/publisher_9cf0222b5a494cc0a5a5b639ad63c31f from 127.0.0.1
+Node request refused NODE_CREDENTIAL_REQUIRED /ws/agent-collaboration/project_task_manager_8fd3bf4a52de49d888362aad20bf4ae4 from 127.0.0.1
+Node request refused NODE_CREDENTIAL_REQUIRED /ws/agent-team/delivery_team_470236f6ea7945a1850207a0556c2f42 from 127.0.0.1
+Node request refused NODE_CREDENTIAL_REQUIRED /ws/agent-team/delivery_team_0b6ef3f68b8f4a53b982ad6309493b43 from 127.0.0.1
+Node request refused NODE_CREDENTIAL_REQUIRED /ws/agent-package-definitions from 127.0.0.1
+Node request refused NODE_CREDENTIAL_REQUIRED /ws/update-notifications from 127.0.0.1
+Node request refused NODE_CREDENTIAL_REQUIRED /ws/agent-team/delivery_team_470236f6ea7945a1850207a0556c2f42 from 127.0.0.1
+Node request refused NODE_CREDENTIAL_REQUIRED /ws/agent-team/delivery_team_0b6ef3f68b8f4a53b982ad6309493b43 from 127.0.0.1
+Node request refused NODE_CREDENTIAL_REQUIRED /ws/projects from 127.0.0.1
+Node request refused NODE_CREDENTIAL_REQUIRED /ws/agent-team/delivery_team_470236f6ea7945a1850207a0556c2f42 from 127.0.0.1
+Node request refused NODE_CREDENTIAL_REQUIRED /ws/agent-team/delivery_team_0b6ef3f68b8f4a53b982ad6309493b43 from 127.0.0.1
+Node request refused NODE_CREDENTIAL_REQUIRED /ws/agent-package-definitions from 127.0.0.1
+Node request refused NODE_CREDENTIAL_REQUIRED /ws/update-notifications from 127.0.0.1
+Node request refused NODE_CREDENTIAL_REQUIRED /ws/agent-team/delivery_team_470236f6ea7945a1850207a0556c2f42 from 127.0.0.1
+Node request refused NODE_CREDENTIAL_REQUIRED /ws/agent-team/delivery_team_0b6ef3f68b8f4a53b982ad6309493b43 from 127.0.0.1
+Node request refused NODE_CREDENTIAL_REQUIRED /ws/projects from 127.0.0.1
+Node request refused NODE_CREDENTIAL_REQUIRED /ws/agent-team/delivery_team_470236f6ea7945a1850207a0556c2f42 from 127.0.0.1
+Node request refused NODE_CREDENTIAL_REQUIRED /ws/agent-team/delivery_team_0b6ef3f68b8f4a53b982ad6309493b43 from 127.0.0.1
+Node request refused NODE_CREDENTIAL_REQUIRED /ws/agent-package-definitions from 127.0.0.1
+Node request refused NODE_CREDENTIAL_REQUIRED /ws/update-notifications from 127.0.0.1
+Node request refused NODE_CREDENTIAL_REQUIRED /ws/agent-team/delivery_team_470236f6ea7945a1850207a0556c2f42 from 127.0.0.1
+Node request refused NODE_CREDENTIAL_REQUIRED /ws/agent-team/delivery_team_0b6ef3f68b8f4a53b982ad6309493b43 from 127.0.0.1
+Node request refused NODE_CREDENTIAL_REQUIRED /ws/projects from 127.0.0.1
+Node request refused NODE_CREDENTIAL_REQUIRED /ws/agent-team/delivery_team_470236f6ea7945a1850207a0556c2f42 from 127.0.0.1
+Node request refused NODE_CREDENTIAL_REQUIRED /ws/agent-team/delivery_team_0b6ef3f68b8f4a53b982ad6309493b43 from 127.0.0.1
+Node request refused NODE_CREDENTIAL_REQUIRED /ws/agent-package-definitions from 127.0.0.1
+Node request refused NODE_CREDENTIAL_REQUIRED /ws/update-notifications from 127.0.0.1
+Node request refused NODE_CREDENTIAL_REQUIRED /ws/agent-team/delivery_team_470236f6ea7945a1850207a0556c2f42 from 127.0.0.1
+Node request refused NODE_CREDENTIAL_REQUIRED /ws/agent-team/delivery_team_0b6ef3f68b8f4a53b982ad6309493b43 from 127.0.0.1
+Node request refused NODE_CREDENTIAL_REQUIRED /ws/projects from 127.0.0.1
+Node request refused NODE_CREDENTIAL_REQUIRED /ws/agent-team/delivery_team_470236f6ea7945a1850207a0556c2f42 from 127.0.0.1
+Node request refused NODE_CREDENTIAL_REQUIRED /ws/agent-team/delivery_team_0b6ef3f68b8f4a53b982ad6309493b43 from 127.0.0.1
+Node request refused NODE_CREDENTIAL_REQUIRED /ws/agent-package-definitions from 127.0.0.1
+Node request refused NODE_CREDENTIAL_REQUIRED /ws/update-notifications from 127.0.0.1
+Node request refused NODE_CREDENTIAL_REQUIRED /ws/agent-team/delivery_team_470236f6ea7945a1850207a0556c2f42 from 127.0.0.1
+Node request refused NODE_CREDENTIAL_REQUIRED /ws/agent-team/delivery_team_0b6ef3f68b8f4a53b982ad6309493b43 from 127.0.0.1
+Node request refused NODE_CREDENTIAL_REQUIRED /ws/projects from 127.0.0.1
+Node request refused NODE_CREDENTIAL_REQUIRED /ws/agent-team/delivery_team_470236f6ea7945a1850207a0556c2f42 from 127.0.0.1
+Node request refused NODE_CREDENTIAL_REQUIRED /ws/agent-team/delivery_team_0b6ef3f68b8f4a53b982ad6309493b43 from 127.0.0.1
+Node request refused NODE_CREDENTIAL_REQUIRED /ws/agent-package-definitions from 127.0.0.1
+Node request refused NODE_CREDENTIAL_REQUIRED /ws/update-notifications from 127.0.0.1
+Node request refused NODE_CREDENTIAL_REQUIRED /ws/agent-team/delivery_team_470236f6ea7945a1850207a0556c2f42 from 127.0.0.1
+Node request refused NODE_CREDENTIAL_REQUIRED /ws/agent-team/delivery_team_0b6ef3f68b8f4a53b982ad6309493b43 from 127.0.0.1
+Node request refused NODE_CREDENTIAL_REQUIRED /ws/projects from 127.0.0.1

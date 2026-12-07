@@ -1,0 +1,50 @@
+{
+ "electron": "42.11.16",
+ "chrome": "148.0.7778.280",
+ "mouseOnHost": [
+  "1788.5 pointerdown active=true",
+  "1789.5 mousedown active=true",
+  "1790.6 pointerup active=true",
+  "1790.6 mouseup active=true",
+  "1790.6 click active=true",
+  "1790.7 before-open active=true",
+  "1793.3 after-open active=false",
+  "1793.8 +0ms active=false",
+  "1799.0 +5ms active=false",
+  "1814.9 +20ms active=false",
+  "1844.0 +50ms active=false",
+  "1895.5 +100ms active=false",
+  "2094.8 +300ms active=false",
+  "2795.1 +1000ms active=false"
+ ],
+ "keyOnHost": [
+  "8587.7 keydown active=true",
+  "8589.0 click active=true",
+  "8589.0 before-open active=true",
+  "8590.2 after-open active=false",
+  "8590.3 keyup active=false",
+  "8590.6 +0ms active=false",
+  "8596.1 +5ms active=false",
+  "8612.5 +20ms active=false",
+  "8640.7 +50ms active=false",
+  "8692.3 +100ms active=false",
+  "8892.3 +300ms active=false",
+  "9591.6 +1000ms active=false"
+ ],
+ "mouseInFrameThenHostConsumes": [
+  "15391.7 pointerdown active=true",
+  "15391.7 mousedown active=true",
+  "15395.1 pointerup active=true",
+  "15395.1 mouseup active=true",
+  "15395.2 click active=true",
+  "15542.6 before-open active=true",
+  "15543.5 after-open active=false",
+  "15543.8 +0ms active=false",
+  "15549.5 +5ms active=false",
+  "15564.7 +20ms active=false",
+  "15594.9 +50ms active=false",
+  "15643.9 +100ms active=false",
+  "15845.0 +300ms active=false",
+  "16544.7 +1000ms active=false"
+ ]
+}

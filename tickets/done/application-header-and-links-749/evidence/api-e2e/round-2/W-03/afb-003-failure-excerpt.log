@@ -1,0 +1,30 @@
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/architecture/application-framework-boundaries.test.ts > application framework architecture boundaries > keeps the complete current TS/JS/Vue tree inside AFB-001 through AFB-005
+AssertionError: expected [ Array(1) ] to deeply equal []
+
+- Expected
++ Received
+
+- []
++ [
++   "[AFB-003] profile=server importer=autobyteus-server-ts/src/application-packages/services/application-package-command-service.ts:25:50 subject=../../application-orchestration/services/application-link-trust-service.js resolved=autobyteus-server-ts/src/application-orchestration/services/application-link-trust-service.ts reason=OUTWARD_OWNER_IMPORT correction=Keep package/bundle code on its owned contracts; only the package command service may invoke the application catalog transition owner.",
++ ]
+
+ ❯ tests/architecture/application-framework-boundaries.test.ts:2022:52
+    2020|     const checker = new ApplicationFrameworkBoundaryChecker(REPOSITORY…
+    2021|     const result = checker.checkCurrentTree();
+    2022|     expect(result.violations.map(formatViolation)).toEqual([]);
+       |                                                    ^
+    2023|     // + ApplicationConfigurationSection and ApplicationConfigurationF…
+    2024|     // fullMode components, ApplicationAgentActivityList, ApplicationI…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed | 1190 passed | 5 skipped (1196)
+      Tests  1 failed | 10043 passed | 9 skipped (10053)
+   Start at  12:17:16
+   Duration  803.50s (transform 19.83s, setup 36.83s, import 317.88s, tests 345.44s, environment 797ms)
+
+ ELIFECYCLE  Command failed with exit code 1.

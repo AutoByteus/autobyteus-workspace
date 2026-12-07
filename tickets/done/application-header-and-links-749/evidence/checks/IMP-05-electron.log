@@ -1,0 +1,65 @@
+
+ RUN  v3.2.7 /Users/normy/autobyteus_org/autobyteus-worktrees/application-header-and-links-749/autobyteus-web/electron
+
+ ✓ application/__tests__/ApplicationShutdown.spec.ts > prevents repeated quit until one cached preparation completes, then resumes once 2ms
+ ✓ application/__tests__/ApplicationShutdown.spec.ts > bounded failure never resumes clean quit 2ms
+ ✓ application/__tests__/ApplicationShutdown.spec.ts > records failed cleanup before the final logger flush and blocks updater preparation 1ms
+ ✓ application/__tests__/ApplicationShutdown.spec.ts > accepts an incomplete stop for install only after it settled as rejected; will-quit then passes 1ms
+ ✓ application/__tests__/ApplicationShutdown.spec.ts > a clean stop has nothing to accept 0ms
+ ✓ application/__tests__/managedUpdateSession.spec.ts > managed update session ownership > automatically reopens once immediately after verification, recording automatic consent 56ms
+ ✓ application/__tests__/managedUpdateSession.spec.ts > managed update session ownership > early Quit during automatic activation settles closed despite a later will-quit 103ms
+ ✓ application/__tests__/ElectronAutomaticUpdateWiring.spec.ts > sets the desktop ID during construction, before start can create windows, only for a verified packaged installation 2ms
+ ✓ application/__tests__/ElectronAutomaticUpdateWiring.spec.ts > recoverAfterFailedInstall (SR-003 AR-001) > is given to the packaged updater 0ms
+ ✓ application/__tests__/ElectronAutomaticUpdateWiring.spec.ts > recoverAfterFailedInstall (SR-003 AR-001) > is given to the test feed updater 0ms
+ ✓ application/__tests__/ElectronAutomaticUpdateWiring.spec.ts > recoverAfterFailedInstall (SR-003 AR-001) > relaunches this version when the server process is gone 0ms
+ ✓ application/__tests__/ElectronAutomaticUpdateWiring.spec.ts > recoverAfterFailedInstall (SR-003 AR-001) > stays open, without relaunching, when the server exit is not confirmed (284) 0ms
+ ✓ application/__tests__/ElectronAutomaticUpdateWiring.spec.ts > the node switch registry change (set-auto-update) > turns a remote entry on, then off by removing the field 2ms
+ ✓ application/__tests__/ElectronAutomaticUpdateWiring.spec.ts > the node switch registry change (set-auto-update) > an unchanged value is the same snapshot (nothing is written) 0ms
+ ✓ application/__tests__/ElectronAutomaticUpdateWiring.spec.ts > the node switch registry change (set-auto-update) > is refused for the embedded entry and an unknown entry 1ms
+ ✓ application/__tests__/ElectronAutomaticUpdateWiring.spec.ts > wires early Quit to the verified managed session, not its own passing quit 1ms
+ ✓ application/__tests__/managedUpdateSession.spec.ts > managed update session ownership > before-quit while restart status is pending settles old without reopening 102ms
+ ✓ application/__tests__/managedUpdateSession.spec.ts > managed update session ownership > before-quit while restart status is pending settles new without reopening 102ms
+ ✓ application/__tests__/managedUpdateSession.spec.ts > managed update session ownership > before-quit while restart status is pending settles stage-gone without reopening 103ms
+ ✓ links/__tests__/externalLinkIpc.spec.ts > registerExternalLinkIpc > opens an https link for an extension page and logs only that it did 3ms
+ ✓ links/__tests__/externalLinkIpc.spec.ts > registerExternalLinkIpc > refuses http, javascript, file and data links without opening or logging them 1ms
+ ✓ links/__tests__/externalLinkIpc.spec.ts > registerExternalLinkIpc > keeps the app's own open-external-link as it was 0ms
+ ✓ links/__tests__/externalLinkIpc.spec.ts > registerExternalLinkIpc > autobyteus-749: opens an application's http or https link once and logs only the application 1ms
+ ✓ links/__tests__/externalLinkIpc.spec.ts > registerExternalLinkIpc > autobyteus-749: checks the scheme again in main and refuses everything else without opening or logging it 1ms
+ ✓ application/__tests__/managedUpdateSession.spec.ts > managed update session ownership > before-quit while restart status is pending settles unknown without reopening 104ms
+ ✓ application/__tests__/managedUpdateSession.spec.ts > managed update session ownership > stale automatic admission cannot win after block 0ms
+ ✓ application/__tests__/managedUpdateSession.spec.ts > managed update session ownership > stale automatic admission cannot win after channel 1ms
+ ✓ application/__tests__/managedUpdateSession.spec.ts > managed update session ownership > stale automatic admission cannot win after quit 1ms
+ ✓ application/__tests__/managedUpdateSession.spec.ts > managed update session ownership > consumes an already verified release once when its independent automatic block clears 55ms
+ ✓ application/__tests__/managedUpdateSession.spec.ts > managed update session ownership > Quit latched at ready takes the ordinary ending even with a reopen channel 51ms
+ ✓ application/__tests__/managedUpdateSession.spec.ts > managed update session ownership > turning on the switch immediately installs an existing manually staged update 55ms
+ ✓ application/__tests__/ElectronNodeRemovalRevocation.spec.ts > a removal answers the new list and the revocation, awaited, after the list change is saved 3ms
+ ✓ application/__tests__/ElectronNodeRemovalRevocation.spec.ts > without the node-access service there was no credential to revoke 1ms
+ ✓ application/__tests__/ElectronNodeRemovalRevocation.spec.ts > a change that removes nothing answers the list only 1ms
+ ✓ application/__tests__/managedUpdateSession.spec.ts > managed update session ownership > automatic restart invalidated during stop checks baseline before ending (Quit=false) 56ms
+ ✓ application/__tests__/managedUpdateSession.spec.ts > managed update session ownership > automatic restart invalidated during stop checks baseline before ending (Quit=true) 51ms
+ ✓ application/__tests__/managedUpdateSession.spec.ts > managed update session ownership > a quit-only launch activates once without reopening 51ms
+ ✓ application/__tests__/managedUpdateSession.spec.ts > managed update session ownership > does not accept a late stage into a quit already underway 1ms
+ ✓ application/__tests__/managedUpdateSession.spec.ts > managed update session ownership > rechecks opt-out after stop and quits normally with old bytes 52ms
+ ✓ application/__tests__/ElectronInstallPreparation.spec.ts > AC-004: an incomplete stop installs when the server process is confirmed gone; the incomplete stop is logged 3ms
+ ✓ application/__tests__/ElectronInstallPreparation.spec.ts > AC-005: an unconfirmed server exit keeps the error and installs nothing 1ms
+ ✓ application/__tests__/ElectronInstallPreparation.spec.ts > AC-006: a clean stop prepares as before, without asking about the server process 0ms
+ ✓ application/__tests__/managedUpdateSession.spec.ts > managed update session ownership > rechecks the independent automatic block after stop, without recording or dispatching activation 51ms
+ ✓ application/__tests__/managedUpdateSession.spec.ts > managed update session ownership > does not block an unrelated release 51ms
+ ✓ application/__tests__/managedUpdateSession.spec.ts > managed update session ownership > allows verified manual restart with automation off, once, via the canonical outer image 51ms
+ ✓ application/__tests__/managedUpdateSession.spec.ts > managed update session ownership > still allows manual install after incomplete stop when server exit is confirmed 52ms
+ ✓ application/__tests__/managedUpdateSession.spec.ts > managed update session ownership > refuses manual restart before stopping when FD4 was not claimed 51ms
+ ✓ application/__tests__/managedUpdateSession.spec.ts > managed update session ownership > requires confirmed old baseline on cancelled manual stop (confirmed=true) 52ms
+ ✓ application/__tests__/managedUpdateSession.spec.ts > managed update session ownership > requires confirmed old baseline on cancelled manual stop (confirmed=false) 51ms
+ ✓ application/__tests__/managedUpdateSession.spec.ts > managed update session ownership > does not send a completion exit or reactivate after failed restart write 101ms
+ ✓ application/__tests__/managedUpdateSession.spec.ts > managed update session ownership > resolves a lost ACK against status rather than retrying activation 52ms
+ ✓ application/__tests__/managedUpdateSession.spec.ts > managed update session ownership > reports confirmed refusal before reopening old canonical bytes 51ms
+ ✓ application/__tests__/managedUpdateSession.spec.ts > managed update session ownership > does not reopen or activate if the server exit is unconfirmed 52ms
+ ✓ application/__tests__/managedUpdateSession.spec.ts > managed update session ownership > treats known receipt loss with confirmed old baseline as retryable, without reopening ordinary quit 51ms
+ ✓ application/__tests__/managedUpdateSession.spec.ts > managed update session ownership > does not label receipt loss retryable when the installed baseline is changed 52ms
+ ✓ application/__tests__/managedUpdateSession.spec.ts > managed update session ownership > keeps unknown commit outcome distinct from definite refusal 52ms
+
+ Test Files  6 passed (6)
+      Tests  56 passed (56)
+   Start at  09:36:05
+   Duration  1.99s (transform 213ms, setup 0ms, collect 398ms, tests 1.75s, environment 1ms, prepare 316ms)
+
