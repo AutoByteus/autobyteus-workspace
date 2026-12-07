@@ -71,7 +71,14 @@
 
 ## Repository Finalization
 
-@@FINALIZATION@@
+- Bootstrap context source: `handoff.md` (target `origin/personal`; extensions from `origin/main`).
+- Ticket branch: `codex/autobyteus-736-own-vpn` in both repositories.
+- AutoByteus: delivery commit `2470c391b0`, pushed to the ticket branch; merged `--no-ff` as `3100da2628` (tree equal to the ticket's) and pushed to `personal` (`4bc91e634e..3100da2628`). The target had not advanced.
+- Extensions: `ad34684` (with `5638867`) pushed to the ticket branch, then fast-forwarded to `main` (`7df8b5c..ad34684`). The target had not advanced.
+- Gates: Secret Gate on `origin/personal..HEAD` (8 commits) and again on the merged state: pass; gitleaks on the two extension commits: no leaks; artifact hygiene and licensing: pass.
+- What the pushes started: no workflow in either repository. Nothing published: the extensions releases and the `catalog` release (last updated 2026-12-06T20:14:42Z) are unchanged.
+- The founder's checkouts (fast-forward only): `/Users/normy/autobyteus_org/autobyteus-workspace-superrepo` `4bc91e634e` → `3100da2628`, its 48 uncommitted entries unchanged (status hash `67b7396df539c58c`, diff hash `2e0f0d67ab5bffad` before and after); fast-forwarded once more after this record commit (result in the `Delivery Completed` message). `/Users/normy/autobyteus_org/autobyteus-extensions` `7df8b5c` → `ad34684`, clean before and after.
+- Repository finalization status: `Completed` (this record is committed on top of the merge).
 
 ## Release / Publication / Deployment
 
@@ -79,7 +86,11 @@
 
 ## Post-Finalization Cleanup
 
-@@CLEANUP@@
+- Ticket worktrees `autobyteus-736-own-vpn` and `autobyteus-736-extensions` under `/Users/normy/autobyteus_org/autobyteus-worktrees/`: removed (no uncommitted files other than build output, no process using them).
+- Local and remote ticket branches in both repositories: deleted, after checking they were on their targets.
+- No `736` container or network is left in Docker.
+- Delivery's own finalize worktree, branch and `/tmp/del736`: removed right after this record commit.
+- Not removed: `/tmp/736-api` and `autobyteus-736-scratch` (below).
 
 ## Release Notes Summary
 
@@ -98,4 +109,9 @@
 
 ## Final Status
 
-@@FINAL@@
+- Verification complete: Yes (from evidence)
+- Repository finalization complete: Yes (both repositories)
+- Applicable release/deployment/rollout complete: Not required
+- Applicable safe cleanup complete: Yes (delivery's temporary worktree right after this commit)
+- Unresolved blocker: None
+- Terminal package sent to the Solution Designer: the `Delivery Completed` message that follows this commit
