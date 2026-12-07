@@ -1,7 +1,6 @@
 import { ref, computed, onBeforeUnmount, watch } from 'vue';
 import { useBrowserShellStore } from '~/stores/browserShellStore';
 import { useActiveContextStore } from '~/stores/activeContextStore';
-import { useAgentSelectionStore } from '~/stores/agentSelectionStore';
 import { isFeatureAvailableInRuntime } from '~/utils/mobileFeatureGates';
 import {
   getWorkspaceToolOrder,
@@ -24,30 +23,20 @@ const activeTab = ref<TabName>('terminal');
  * Contextual default tab (D-17, AR-010): Team members for a collaboration scope, Activity for a
  * standalone run. It is applied when a tabs host mounts or the scope changes, and only when the
  * scope differs from the last one it was applied for, so reopening the same run keeps its tab.
- * A tab chosen explicitly (strip or tab bar) while no host is mounted wins at the next mount. A tab chosen while an open is
- * in progress belongs to that open: its scope, when it arrives, does not take the tab back (autobyteus-685 REQ-H1).
- * An open is a run-tree selection: it begins with a new intent token (`agentSelectionStore.beginSelectionIntent`) and is
- * settled once its scope is shown. Its token does not mark its end: the open's route push clears it in
- * `onBeforeRouteUpdate` (`useWorkspaceRouteSelection`) before the scope arrives, and an open that pushes no route never
- * clears it. So the open settles at the first scope shown after it began: a scope key applied (a `null` key, no target
- * yet, is not a scope), or another run shown in the same scope (another member of the Org already shown). Once it has
- * settled, a pick is an ordinary one, and the next different scope gets its default. The scope of a picked open keeps
- * the pick when it comes back; another scope releases it and gets its default.
+ * A tab chosen explicitly (strip or tab bar) while no host is mounted wins at the next mount. A tab chosen while no run is
+ * shown yet (the scope key is null: an open has started and its target has not arrived, or nothing is open) stays when
+ * the next scope arrives: that scope's default does not take it back (autobyteus-685 REQ-H1). A tab chosen while a run
+ * is shown is an ordinary choice: the next different scope gets its default.
  */
 const lastAppliedScopeKey = ref<string | null | undefined>(undefined);
 const pendingExplicitTab = ref<TabName | null>(null);
-/** The open in progress (the token it began with) until it settles: its scope shown. */
-let openInProgress: symbol | null = null;
-/** The open in progress when the user last chose a tab; null when none was. */
-let explicitTabOpen: symbol | null = null;
-/** The scope of the open the user chose a tab during, once it arrived: the pick holds for it until another applies. */
-let pickedScopeKey: string | null = null;
+/** The user chose a tab while no run was shown: it holds for the next scope that arrives (REQ-H1). */
+let pickHeldForNextScope = false;
 let mountedTabHosts = 0;
 
 export function useRightSideTabs() {
   const browserShellStore = useBrowserShellStore();
   const activeContextStore = useActiveContextStore();
-  const selectionStore = useAgentSelectionStore();
   const { t, resolvedLocale } = useLocalization();
   const messages = computed(() => {
     const target = activeContextStore.activeWorkspaceTarget;
@@ -111,40 +100,12 @@ export function useRightSideTabs() {
   /** A user's tab choice (strip or tab bar); it is not overridden by a contextual default. */
   const selectTabExplicitly = (tab: TabName) => {
     activeTab.value = tab;
-    explicitTabOpen = openInProgress;
-    pickedScopeKey = null;
+    pickHeldForNextScope = contextualScopeKey.value === null;
     if (mountedTabHosts === 0) {
       pendingExplicitTab.value = tab;
     } else {
       lastAppliedScopeKey.value = contextualScopeKey.value;
     }
-  };
-
-  /** A new token begins an open. A cleared token changes nothing: an open ends when it settles (see the module comment). */
-  const followOpen = (intent: symbol | null) => {
-    if (intent && intent !== openInProgress) openInProgress = intent;
-  };
-
-  /** The open in progress settles at its scope; whether the user chose a tab during it (that choice then stands). */
-  const settleOpen = (scopeKey: string): boolean => {
-    if (openInProgress === null) return false;
-    const picked = explicitTabOpen === openInProgress;
-    openInProgress = null;
-    if (picked) pickedScopeKey = scopeKey;
-    return picked;
-  };
-
-  /** The run shown in the current scope; null while no scope is shown. */
-  const shownRunKey = computed<string | null>(() => {
-    const scopeKey = contextualScopeKey.value;
-    const runId = activeContextStore.activeWorkspaceTarget?.context?.state?.runId ?? null;
-    return scopeKey && runId ? `${scopeKey}|${runId}` : null;
-  });
-
-  /** Another run shown in the same scope (another member of the Org shown): an open in progress settles there. */
-  const followShownRun = (runKey: string | null) => {
-    const scopeKey = contextualScopeKey.value;
-    if (runKey !== null && scopeKey !== null && scopeKey === lastAppliedScopeKey.value) settleOpen(scopeKey);
   };
 
   const applyContextualDefault = () => {
@@ -153,18 +114,15 @@ export function useRightSideTabs() {
       activeTab.value = pendingExplicitTab.value;
       pendingExplicitTab.value = null;
       lastAppliedScopeKey.value = scopeKey;
+      // Applied for a scope already shown: it is not held for the next one.
+      if (scopeKey !== null) pickHeldForNextScope = false;
       return;
     }
     if (scopeKey === lastAppliedScopeKey.value) return;
     lastAppliedScopeKey.value = scopeKey;
-    // No target yet (a null key): not a scope. It neither settles an open nor changes the tab.
-    if (scopeKey === null) return;
-    // The first scope since the open began is the open's own: it settles, and a tab chosen during it stands (REQ-H1).
-    if (settleOpen(scopeKey)) return;
-    if (scopeKey === pickedScopeKey) return;
-    // Another scope: the pick is released, and that scope gets its default.
-    explicitTabOpen = null;
-    pickedScopeKey = null;
+    if (!scopeKey) return;
+    // A tab chosen while no run was shown stays for this scope (REQ-H1).
+    if (pickHeldForNextScope) { pickHeldForNextScope = false; return; }
     // Projects is not tied to a conversation scope: opening a worker from it keeps it (REQ-009).
     if (activeTab.value === 'projects') return;
     // A Team or an Org opens on its members' messages; a standalone run on its Activity (autobyteus-565).
@@ -178,10 +136,7 @@ export function useRightSideTabs() {
   const useContextualDefaultTab = () => {
     applyContextualDefault();
     mountedTabHosts += 1;
-    // Before the scope watcher: an open's token is seen before the scope that open brings (see the module comment).
-    watch(() => selectionStore.selectionIntent, followOpen, { immediate: true, flush: 'sync' });
     watch(contextualScopeKey, applyContextualDefault);
-    watch(shownRunKey, followShownRun);
     onBeforeUnmount(() => { mountedTabHosts -= 1; });
   };
 

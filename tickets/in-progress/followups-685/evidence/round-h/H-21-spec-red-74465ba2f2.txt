@@ -1,0 +1,111 @@
+H-21: the SR-020 spec against the composable at 74465ba2f2
+isElectronBuild false
+[Electron Module] Skipping electron module setup: BUILD_TARGET is not electron
+Duplicated imports "getters", the one from "/Users/normy/autobyteus_org/autobyteus-worktrees/followups-685-h/autobyteus-web/stores/agentTeamContextsStore.ts" has been ignored and "/Users/normy/autobyteus_org/autobyteus-worktrees/followups-685-h/autobyteus-web/stores/serverStore.ts" is used
+Duplicated imports "getters", the one from "/Users/normy/autobyteus_org/autobyteus-worktrees/followups-685-h/autobyteus-web/stores/agentSelectionStore.ts" has been ignored and "/Users/normy/autobyteus_org/autobyteus-worktrees/followups-685-h/autobyteus-web/stores/serverStore.ts" is used
+Duplicated imports "actions", the one from "/Users/normy/autobyteus_org/autobyteus-worktrees/followups-685-h/autobyteus-web/stores/agentRunStore.ts" has been ignored and "/Users/normy/autobyteus_org/autobyteus-worktrees/followups-685-h/autobyteus-web/stores/semanticMemoryFolderStore.ts" is used
+
+ RUN  v3.2.7 /Users/normy/autobyteus_org/autobyteus-worktrees/followups-685-h/autobyteus-web
+
+Duplicated imports "getters", the one from "/Users/normy/autobyteus_org/autobyteus-worktrees/followups-685-h/autobyteus-web/stores/agentTeamContextsStore.ts" has been ignored and "/Users/normy/autobyteus_org/autobyteus-worktrees/followups-685-h/autobyteus-web/stores/serverStore.ts" is used
+Duplicated imports "getters", the one from "/Users/normy/autobyteus_org/autobyteus-worktrees/followups-685-h/autobyteus-web/stores/agentSelectionStore.ts" has been ignored and "/Users/normy/autobyteus_org/autobyteus-worktrees/followups-685-h/autobyteus-web/stores/serverStore.ts" is used
+Duplicated imports "actions", the one from "/Users/normy/autobyteus_org/autobyteus-worktrees/followups-685-h/autobyteus-web/stores/agentRunStore.ts" has been ignored and "/Users/normy/autobyteus_org/autobyteus-worktrees/followups-685-h/autobyteus-web/stores/semanticMemoryFolderStore.ts" is used
+stderr | composables/__tests__/useRightSideTabs.contextualDefault.spec.ts
+Warning: KaTeX doesn't work in quirks mode. Make sure your website has a suitable doctype.
+
+stdout | composables/__tests__/useRightSideTabs.contextualDefault.spec.ts
+serverStore: Initializing server config
+serverStore: Not in Electron environment. Skipping server initialization.
+
+ ❯ composables/__tests__/useRightSideTabs.contextualDefault.spec.ts (14 tests | 4 failed) 453ms
+   ✓ useRightSideTabs contextual default (D-17) > Team (Team members) → a chat opens on Activity; a chat (Files) → Team opens on Team members 53ms
+   ✓ useRightSideTabs contextual default (D-17) > opens exactly the tab clicked on the collapsed strip, for Chat and Team 62ms
+   ✓ useRightSideTabs contextual default (D-17) > keeps the current tab when the same run is reopened, and re-defaults on a scope change 31ms
+   ✓ useRightSideTabs contextual default (D-17) > treats Team and AgentOrg roots with the same run id as different scopes 29ms
+   ✓ useRightSideTabs contextual default (D-17) > keeps Projects selected when the conversation scope changes 30ms
+   ✓ useRightSideTabs contextual default (D-17) > opens a standalone run with Messages on Activity; selecting a run it delegated keeps the chosen tab 28ms
+   ✓ useRightSideTabs contextual default (D-17) > keeps a tab picked while no run is shown when the scope of the open arrives (B-008) 28ms
+   ✓ useRightSideTabs contextual default (D-17) > keeps a tab picked after the open cleared its token and before its scope arrived 27ms
+   × useRightSideTabs contextual default (D-17) > keeps a tab picked with no run shown through a null interim; the scope after the next gets its default 29ms
+     → expected 'teamMembers' to be 'files' // Object.is equality
+   × useRightSideTabs contextual default (D-17) > applies the next scope's default to a tab picked while a run is shown, during an open too 29ms
+     → expected 'files' to be 'teamMembers' // Object.is equality
+   × useRightSideTabs contextual default (D-17) > applies Activity on Back to a chat after a click on the selected Team and a pick (H-17) 28ms
+     → expected 'artifacts' to be 'progress' // Object.is equality
+   × useRightSideTabs contextual default (D-17) > keeps a tab picked in an empty workspace for the first run opened 27ms
+     → expected 'teamMembers' to be 'terminal' // Object.is equality
+   ✓ useRightSideTabs contextual default (D-17) > does not hold a pick made with no host mounted once it applied to a run shown 25ms
+   ✓ useRightSideTabs contextual default (D-17) > applies the default when the pick was made with a run shown, whatever open began before or after it 26ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 4 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  composables/__tests__/useRightSideTabs.contextualDefault.spec.ts > useRightSideTabs contextual default (D-17) > keeps a tab picked with no run shown through a null interim; the scope after the next gets its default
+AssertionError: expected 'teamMembers' to be 'files' // Object.is equality
+
+Expected: [32m"[7mfile[27ms"[39m
+Received: [31m"[7mteamMember[27ms"[39m
+
+ ❯ composables/__tests__/useRightSideTabs.contextualDefault.spec.ts:182:35
+    180|     target.value = orgTarget('org-2', 'manager-2')
+    181|     await nextTick()
+    182|     expect(api().activeTab.value).toBe('files')
+       |                                   ^
+    183|     target.value = teamTarget('team-X')
+    184|     await nextTick()
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/4]⎯
+
+ FAIL  composables/__tests__/useRightSideTabs.contextualDefault.spec.ts > useRightSideTabs contextual default (D-17) > applies the next scope's default to a tab picked while a run is shown, during an open too
+AssertionError: expected 'files' to be 'teamMembers' // Object.is equality
+
+Expected: [32m"[7mteamMember[27ms"[39m
+Received: [31m"[7mfile[27ms"[39m
+
+ ❯ composables/__tests__/useRightSideTabs.contextualDefault.spec.ts:206:35
+    204|     target.value = orgTarget('org-2', 'manager-2')
+    205|     await nextTick()
+    206|     expect(api().activeTab.value).toBe('teamMembers')
+       |                                   ^
+    207|   })
+    208| 
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/4]⎯
+
+ FAIL  composables/__tests__/useRightSideTabs.contextualDefault.spec.ts > useRightSideTabs contextual default (D-17) > applies Activity on Back to a chat after a click on the selected Team and a pick (H-17)
+AssertionError: expected 'artifacts' to be 'progress' // Object.is equality
+
+Expected: [32m"[7mprogres[27ms"[39m
+Received: [31m"[7martifact[27ms"[39m
+
+ ❯ composables/__tests__/useRightSideTabs.contextualDefault.spec.ts:219:35
+    217|     target.value = chatTarget('chat-1')
+    218|     await nextTick()
+    219|     expect(api().activeTab.value).toBe('progress')
+       |                                   ^
+    220|   })
+    221| 
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/4]⎯
+
+ FAIL  composables/__tests__/useRightSideTabs.contextualDefault.spec.ts > useRightSideTabs contextual default (D-17) > keeps a tab picked in an empty workspace for the first run opened
+AssertionError: expected 'teamMembers' to be 'terminal' // Object.is equality
+
+Expected: [32m"te[7mrminal[27m"[39m
+Received: [31m"te[7mamMembers[27m"[39m
+
+ ❯ composables/__tests__/useRightSideTabs.contextualDefault.spec.ts:229:35
+    227|     target.value = teamTarget('team-3')
+    228|     await nextTick()
+    229|     expect(api().activeTab.value).toBe('terminal')
+       |                                   ^
+    230|     target.value = chatTarget('chat-3')
+    231|     await nextTick()
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/4]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  4 failed | 10 passed (14)
+   Start at  16:36:36
+   Duration  6.81s (transform 3.82s, setup 5.86s, collect 19ms, tests 453ms, environment 127ms, prepare 131ms)
+

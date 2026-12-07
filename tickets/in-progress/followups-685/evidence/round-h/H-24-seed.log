@@ -1,0 +1,6 @@
+H-24 seed at 4224d6a118 + the SR-020 working tree; 16:38:54 load { 10.04 14.50 15.78 }
+
+[2026-12-07T15:38:58.814Z] SEED start: Seed hub, Team and Org runs with member files, plus 0 unrelated saved team runs, through public APIs
+[2026-12-07T15:39:03.002Z] SEED Pass
+{"result":"Pass","cases":{"SEED":"Pass"},"failures":[],"cleanup":{"frontend":{"pid":null,"status":"not-running"},"backend":{"pid":71954,"status":"terminated","exit":0}},"evidencePath":"/tmp/imp685h/seed-seed-evidence/evidence.json"}
+exit 0
