@@ -221,6 +221,7 @@ Evidence is in `/home/autobyteus/workspace/autobyteus-55/tickets/in-progress/aut
 ## Downstream Coverage Hints / Suggested Scenarios
 
 - Rerun API-11 (declined sign-in), API-12 (button right after start and with update checks off) and API-16 (stale saved choice); my `probes/imp-signin-states.mjs` shows what to expect.
+- The sign-in fix's template and start changed, so API-10 (completed sign-in) and API-13 (node that cannot open a browser) are reached by IR-004 too.
 - A node with a signed-out Codex (or no CLI): Brief Studio and Socratic after a fresh start, an import and a reload: available, notice, launch 409; then another runtime and Save, or sign in from the notice, and enter with no restart.
 - Lead Radar 1.0.0 (AC-009): switch `leadFinder` to Claude or a native model, save, set `tavilyApiKey`, enter.
 - Check again with an unsaved agent change and an unsaved setting (AC-029), and with the node stopped (the plain failure line).
