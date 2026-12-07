@@ -10,6 +10,9 @@ vi.mock('~/stores/activeContextStore', () => ({
   useActiveContextStore: () => ({ get activeWorkspaceTarget() { return target.value } }),
 }))
 vi.mock('~/stores/browserShellStore', () => ({ useBrowserShellStore: () => ({ browserAvailable: false }) }))
+// The open in progress: each run-tree selection begins with a new intent token (agentSelectionStore.beginSelectionIntent).
+const selectionIntent = ref<symbol | null>(null)
+vi.mock('~/stores/agentSelectionStore', () => ({ useAgentSelectionStore: () => ({ get selectionIntent() { return selectionIntent.value } }) }))
 
 const teamTarget = (rootRunId = 'team-1') => ({
   kind: 'standalone_team_member', team: {},
@@ -34,7 +37,7 @@ const useRightSideTabsOutside = <T,>(factory: () => T): T => {
 }
 
 describe('useRightSideTabs contextual default (D-17)', () => {
-  beforeEach(() => { target.value = null })
+  beforeEach(() => { target.value = null; selectionIntent.value = null })
 
   it('Team (Team members) → a chat opens on Activity; a chat (Files) → Team opens on Team members', async () => {
     const { Host, api } = await loadSubject()
@@ -127,5 +130,45 @@ describe('useRightSideTabs contextual default (D-17)', () => {
     await nextTick()
     expect(api().activeTab.value).toBe('progress')
   })
-})
 
+  // autobyteus-685 REQ-H1 (FU-751-04, 751's B-003): opening an Org at a member, the user picks Artifacts at once, before
+  // the Org's scope arrives (no target yet: the key is null). The Org's scope then arrives for the same open: the pick stays.
+  it('keeps a tab picked while an open is in progress when the scope of that open arrives', async () => {
+    const { Host, api } = await loadSubject()
+    mount(Host)
+    selectionIntent.value = Symbol('the member click')
+    api().selectTabExplicitly('artifacts')
+    expect(api().contextualScopeKey.value).toBeNull()
+    target.value = { kind: 'agent_org_direct_agent', collaborationMessages: { rootKind: 'agent_org', rootRunId: 'org-1' }, context: { state: { runId: 'manager-1' } } }
+    await nextTick()
+    expect(api().contextualScopeKey.value).toBe('agent_org:org-1')
+    expect(api().activeTab.value).toBe('artifacts')
+    // The same run reopened keeps it; a new open (a new intent) applies its own default.
+    target.value = null
+    await nextTick()
+    target.value = { kind: 'agent_org_direct_agent', collaborationMessages: { rootKind: 'agent_org', rootRunId: 'org-1' }, context: { state: { runId: 'manager-1' } } }
+    await nextTick()
+    expect(api().activeTab.value).toBe('artifacts')
+    selectionIntent.value = Symbol('another open')
+    target.value = teamTarget('team-2')
+    await nextTick()
+    expect(api().activeTab.value).toBe('teamMembers')
+  })
+
+  it('applies the default when the pick was made with no open in progress, or for an earlier open', async () => {
+    const { Host, api } = await loadSubject()
+    mount(Host)
+    api().selectTabExplicitly('terminal')
+    selectionIntent.value = Symbol('a later open')
+    target.value = teamTarget('team-3')
+    await nextTick()
+    expect(api().activeTab.value).toBe('teamMembers')
+
+    selectionIntent.value = Symbol('open A')
+    api().selectTabExplicitly('artifacts')
+    selectionIntent.value = Symbol('open B')
+    target.value = teamTarget('team-4')
+    await nextTick()
+    expect(api().activeTab.value).toBe('teamMembers')
+  })
+})

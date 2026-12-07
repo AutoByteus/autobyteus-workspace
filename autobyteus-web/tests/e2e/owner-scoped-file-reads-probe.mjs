@@ -611,8 +611,8 @@ const journeys = [
     const managerFile = fileOf('org direct agent');
     await page.locator(`[data-test="agent-org-agent-row-${managerFile.subject.agentRunId}"]`).click();
     // The arrow only unfolds (autobyteus-751), so this click opens the Org, at its manager; the right panel then settles
-    // on the Org's Messages tab. Open Artifacts once the view shows it, as a user does (an Artifacts click while the Org
-    // is still opening is taken back by that settle: FU-751-04).
+    // on the Org's Messages tab. Open Artifacts once the view shows it (B-008 checks an Artifacts click while the Org is
+    // still opening, autobyteus-685 REQ-H1).
     await until('the manager\'s view with its Org tabs', async () => (await page.locator('[data-test="agent-workspace-title"]').first().innerText().catch(() => '')).includes('manager')
       && (await page.locator('[data-test="right-side-tab-content-shell"]').innerText().catch(() => '')).includes('Messages'), 60000);
     opened.push(await openArtifact(managerFile));
@@ -630,6 +630,29 @@ const journeys = [
     }
     await shot('B-003-org-task-agent-file');
     return { opened, requests: expectOnlyOwnerRequests(start, ['org direct agent', 'org member-team member', 'org-root task agent', 'org member-team task agent'].map(fileOf)) };
+  }],
+  ['B-008', 'Desktop: a tab picked while an Org opens at a member stays (autobyteus-685 REQ-H1, FU-751-04): a member click, then Artifacts at once', async () => {
+    await freshPage();
+    await page.locator('[data-test="agent-org-definition-osr-org"]').click();
+    const orgRun = page.locator(`[data-test="agent-org-run-open-${setup.orgRunId}"]`);
+    await orgRun.waitFor({ timeout: 120000 });
+    if (await orgRun.getAttribute('aria-expanded') !== 'true') await page.locator(`[data-test="agent-org-run-disclosure-${setup.orgRunId}"]`).click();
+    const managerFile = fileOf('org direct agent');
+    const clickedAt = Date.now();
+    await page.locator(`[data-test="agent-org-agent-row-${managerFile.subject.agentRunId}"]`).click();
+    // At once, as B-003's user did before 751's settle wait: the Org is still opening.
+    await page.locator('[data-test="right-side-tab-list"]').getByText('Artifacts', { exact: true }).click();
+    const pickedAt = Date.now();
+    const panel = () => page.locator('[data-test="right-side-tab-content-shell"]').innerText().catch(() => '');
+    const samples = [];
+    for (const at of [300, 3000, 15000]) {
+      await sleep(Math.max(0, pickedAt + at - Date.now()));
+      const text = (await panel()).replace(/\s+/g, ' ').slice(0, 160);
+      samples.push({ at, artifacts: text.includes('AGENT ARTIFACTS') || text.includes(managerFile.path), messages: /^Messages\b/.test(text), text });
+    }
+    await shot('B-008-org-open-artifacts-pick');
+    for (const sample of samples) assert(sample.artifacts && !sample.messages, `the panel stays on Artifacts at ${sample.at} ms`, { samples });
+    return { samples, pickedAfterClickMs: pickedAt - clickedAt };
   }],
   ['B-004', 'Desktop: a standalone run\'s own file opens through the run route (AC-006)', async () => {
     await freshPage(); const start = Date.now();

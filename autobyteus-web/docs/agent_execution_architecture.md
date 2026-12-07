@@ -1971,9 +1971,10 @@ decides how it connects, what counts as success, and how it catches up.
   - while `waiting`, it catches up now;
   - while `held`, `attempting` or `connected`, it does nothing;
   - while `idle`, it makes a plain connect.
-- Catching up the agent run before opening its socket narrows a window but does not close
-  it: a reply produced between the stored-state read and the socket opening is not
-  re-sent. This is accepted by design and has not been seen in testing.
+- An agent run's attempt reads nothing before its socket: it opens the socket, and the
+  stream's first snapshot (its stored part, its unconfirmed turns' frames and its base,
+  then the frames after the base) is the catch-up
+  (`services/agentStreaming/agentRunStreamReconnection.ts`).
 
 ### Server-Owned Stream-Content Cadence And Immediate Frontend Projection
 

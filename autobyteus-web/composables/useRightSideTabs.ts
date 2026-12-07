@@ -1,6 +1,7 @@
 import { ref, computed, onBeforeUnmount, watch } from 'vue';
 import { useBrowserShellStore } from '~/stores/browserShellStore';
 import { useActiveContextStore } from '~/stores/activeContextStore';
+import { useAgentSelectionStore } from '~/stores/agentSelectionStore';
 import { isFeatureAvailableInRuntime } from '~/utils/mobileFeatureGates';
 import {
   getWorkspaceToolOrder,
@@ -23,15 +24,20 @@ const activeTab = ref<TabName>('terminal');
  * Contextual default tab (D-17, AR-010): Team members for a collaboration scope, Activity for a
  * standalone run. It is applied when a tabs host mounts or the scope changes, and only when the
  * scope differs from the last one it was applied for, so reopening the same run keeps its tab.
- * A tab chosen explicitly (strip or tab bar) while no host is mounted wins at the next mount.
+ * A tab chosen explicitly (strip or tab bar) while no host is mounted wins at the next mount. A tab chosen while an open is
+ * in progress belongs to that open: its scope, when it arrives, does not take the tab back (autobyteus-685 REQ-H1). The
+ * open is the run-tree selection in progress, by its intent token (`agentSelectionStore.beginSelectionIntent`).
  */
 const lastAppliedScopeKey = ref<string | null | undefined>(undefined);
 const pendingExplicitTab = ref<TabName | null>(null);
+/** The selection intent of the open in progress when the user last chose a tab; null when no open was in progress. */
+let explicitTabIntent: symbol | null = null;
 let mountedTabHosts = 0;
 
 export function useRightSideTabs() {
   const browserShellStore = useBrowserShellStore();
   const activeContextStore = useActiveContextStore();
+  const selectionStore = useAgentSelectionStore();
   const { t, resolvedLocale } = useLocalization();
   const messages = computed(() => {
     const target = activeContextStore.activeWorkspaceTarget;
@@ -95,6 +101,7 @@ export function useRightSideTabs() {
   /** A user's tab choice (strip or tab bar); it is not overridden by a contextual default. */
   const selectTabExplicitly = (tab: TabName) => {
     activeTab.value = tab;
+    explicitTabIntent = selectionStore.selectionIntent;
     if (mountedTabHosts === 0) {
       pendingExplicitTab.value = tab;
     } else {
@@ -112,6 +119,8 @@ export function useRightSideTabs() {
     }
     if (scopeKey === lastAppliedScopeKey.value) return;
     lastAppliedScopeKey.value = scopeKey;
+    // The scope of the open the user chose a tab during: that choice stands (REQ-H1).
+    if (explicitTabIntent !== null && explicitTabIntent === selectionStore.selectionIntent) return;
     // Projects is not tied to a conversation scope: opening a worker from it keeps it (REQ-009).
     if (activeTab.value === 'projects') return;
     if (!scopeKey) return;

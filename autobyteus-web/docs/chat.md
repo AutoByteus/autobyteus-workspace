@@ -425,6 +425,9 @@ handle, the strip and the drawer, and a 57px header line. The center pane is
   is owned by `useRightSideTabs`: Activity for a standalone run, Team members
   for a collaboration scope. It is applied only when the scope differs from the
   last one it was applied for, and a strip click opens exactly the clicked tab.
+  A tab the user picks while a run is still opening (its scope not there yet)
+  belongs to that open: the open's scope, when it arrives, keeps the pick
+  (autobyteus-685 REQ-H1; the open is the run-tree selection's intent token).
 
 The New chat footer (model, thinking, workspace, approval) exists only before
 the first message (`chatDraftModelControls.ts`).
