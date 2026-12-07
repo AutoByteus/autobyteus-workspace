@@ -7,6 +7,7 @@
 | CRR-001 | `code-review-report.md` | Implementation Review, IR-001 | N/A | Pass | — |
 | CRR-002 | `api-e2e-test-review-report.md` | Proportional test-code review, API-REV-001 Pass | N/A (first test review) | Pass | — |
 | CRR-003 | `code-review-report.md` | Implementation Review (Targeted Delta, base merge), IR-002 / DR-001 | Pass | Fail (Local Fix) | CR-001 |
+| CRR-004 | `code-review-report.md` | Implementation Review (Targeted Delta), IR-003 | Fail | Pass | CR-001 ✓ |
 
 ## Revision Entries
 
@@ -84,3 +85,30 @@ None (no prior source finding).
 - Material score or classification changes: Naming Quality 9.4 → 9.0 until CR-001 is fixed
 - Recommended recipient: `/implementation_engineer`
 - Remaining risks or uncertainty: the release gate (DEC-008) as before.
+
+### CRR-004 — Targeted delta review of IR-003 (CR-001)
+
+- Canonical review report updated: `code-review-report.md` (section "Round 3" and Latest Authoritative Result)
+- Review entry point and round: Implementation Review, round 3
+- Review scope: `Targeted Delta Review` of `git diff c73d9198ed 1884520f82` (docs row IDs, one test title, the architecture test)
+- Triggering role, report path, and finding or scenario IDs: `/implementation_engineer`, `implementation-handoff.md` (IR-003; CR-001; IMP-19)
+- Relevant solution revision IDs: SR-009
+- Relevant architecture-review revision IDs: N/A
+- Relevant implementation revision IDs: IR-003
+- Relevant API/E2E revision IDs: API-REV-001
+- Relevant delivery revision IDs: DR-001
+- Prior authoritative result: Fail (CRR-003)
+- Current authoritative result: Pass
+- What changed in the review result and why: the IDs were renumbered to NAS-68 and NAS-69, and the architecture test now refuses duplicate IDs (negative check in IMP-19); my run: 13 passed.
+- Supported product scenario / material-premise basis changes: none.
+
+#### Prior Finding Resolution
+
+| Finding ID | Prior Status | Current Status | Related Revision References | Verification Evidence |
+| --- | --- | --- | --- | --- |
+| CR-001 | Open | Resolved | IR-003, `1884520f82` | `node_access_model.md:189-190` NAS-68/69; `node-access-boundaries.test.ts:91-95` duplicate check; `node-route-permissions.test.ts:95`; 13 tests passed |
+
+- New or remaining finding IDs: none
+- Material score or classification changes: Naming Quality 9.0 → 9.4
+- Recommended recipient: `/api_e2e_engineer` (then the informational notice to `/implementation_engineer`)
+- Remaining risks or uncertainty: the release gate (DEC-008).

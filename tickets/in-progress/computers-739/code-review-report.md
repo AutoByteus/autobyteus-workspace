@@ -22,6 +22,12 @@
 - Trigger: `/implementation_engineer` IR-001 (code `e180c02607`, panel probe `cb0b5db523`, docs `0912e2f186`; base `origin/personal` `7bba46634d`). The worktree is clean apart from the untracked `*/dist` folders; the commits were read with `git show`/`git diff`.
 - Failure-origin fields: N/A
 
+## Round 3 — Targeted Delta Review of IR-003 (CRR-004)
+
+- Scope: `git diff c73d9198ed 1884520f82`: three files, no product code.
+- **CR-001 resolved.** 739's rows are now NAS-68 and NAS-69 (`node_access_model.md:189-190`; 736's NAS-64..67 untouched; no other use of NAS-68 or NAS-69 anywhere). The test title in `node-route-permissions.test.ts:95` matches. `node-access-boundaries.test.ts:91-95` now fails on an ID defined twice, before the coverage check; IMP-19's negative check shows it fail with `['NAS-64']`. My run of the two files gave 13 passed.
+- Result: **Pass**. Naming Quality is back to 9.4. CRR-001's evidence for the ticket's code and CRR-003's merge review stand.
+
 ## Round 2 — Base Merge Review (CRR-003)
 
 - Trigger: `/implementation_engineer` IR-002, the Local Fix for DR-001 (merge conflicts). Merge `3a662cec26` of origin/personal `74c8df2408` into `25eaacb0c7`; handoff and evidence `6ecdf69a9b`. The base brought stable 1.5.15 (autobyteus-756) and Your VPN (autobyteus-736): 85 non-ticket files.
@@ -210,8 +216,8 @@ N/A (Pass).
 
 ## Latest Authoritative Result
 
-- Review Decision: **Fail** (round 2, CRR-003, the base merge): CR-001, duplicate NAS-64/NAS-65 IDs, a `Local Fix` owned by implementation. The two hand resolutions are correct; CRR-001's pass for the ticket's own code stands.
-- Review Entry Point: Implementation Review (Targeted Delta Review of the merge)
+- Review Decision: **Pass** (round 3, CRR-004). The base merge is correct, CR-001 is fixed, and the ticket's code is as passed in CRR-001.
+- Review Entry Point: Implementation Review (Targeted Delta Review)
 - Supported Product Scenario Gate: Pass; Material-Premise Gate: Pass
-- Score Summary: unchanged from CRR-001 (9.4), except Naming Quality 9.0 (CR-001) until fixed
-- Recommended Recipient: `/implementation_engineer`
+- Score Summary: 9.4 average, every category ≥ 9.2
+- Recommended Recipient: `/api_e2e_engineer` (no product code changed since API-REV-001; the merge's meeting points are listed in CRR-003 for its reuse decision)
