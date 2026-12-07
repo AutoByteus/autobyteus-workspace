@@ -1012,6 +1012,24 @@ not split; execution starts a new visual boundary after the preceding tool
 block. Terminal rows may remain visible, with failure details or neutral Stopped
 presentation as appropriate.
 
+A provider compaction (a `COMPACTION_STATUS` that names its `provider`: Claude,
+Codex, Grok, DeepSeek Harness, Antigravity) ends the agent's block where it
+happened, when its operation first enters a center-feed phase
+(`handleCompactionStatus`): the block is marked `AIMessage.endedAtCompaction`
+(in memory only, never stored or sent), and the rest of its turn opens a new
+block ([Run Reopen](#run-reopen)). The card is placed by its time, before the
+first block with a later time, so it sits between the output before and after the
+compaction, also for several compactions in one turn (autobyteus-60). Claude,
+Grok, DeepSeek Harness and Antigravity keep the turn id across a compaction, so
+the turn alone does not separate the two parts. Live frames, a load and a
+reconnect go through this one handler; a snapshot folded into an open view first
+clears the view's compaction state, so it ends the same blocks as a first open.
+What a view shows is what the node serves: a successful provider compaction can
+move the records before it into an archive segment the chat does not read, so a
+view that connects after the turn was stored then starts at the last such card
+([Run History](../../autobyteus-server-ts/docs/modules/run_history.md),
+Archive / Rotation / Retention Boundaries).
+
 Historical conversation content is the run's stored history, sent as frames
 (autobyteus-688). The Event Monitor shows the newest whole turns holding at least
 100 rows and reads earlier turns by page ([Event Monitor Window And Earlier
@@ -1080,8 +1098,11 @@ turn of its latest output (`AIMessage.turnId`, from its frames' `turn_id`; never
 stored), and `findOrCreateAIMessage`
 continues the last block when it is still open or holds the event's turn. So a
 run opened mid-turn, whose loaded blocks are complete, continues its last block
-with the rest of that turn. Another turn, a notice, a person's message, or an
-event with no turn id after a finished block starts a new block, as before. The
+with the rest of that turn. A block a provider compaction ended is never
+continued, even for the same turn
+([Compaction Lifecycle Activity And Center Feed](#compaction-lifecycle-activity-and-center-feed)).
+Another turn, a notice, a person's message, or an event with no turn id after a
+finished block starts a new block, as before. The
 running turn's own input is never placed after its output: an input-state entry
 the rows do not hold is appended as before, except a `forwarded` one whose node
 time is before every shown row's (the window starts mid-turn, or the live window
