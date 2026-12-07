@@ -1,0 +1,165 @@
+# Check: IMP-30
+# Command: one-line edits of the production files (listed per mutant), each followed by NUXT_TEST=true pnpm exec vitest run <the notice, adoption, gate, panel, settings-section, team editor and notice-view specs> --no-watch --maxWorkers=2; each edit reverted with git checkout (tree clean afterwards)
+# Commit: 9129bd7ea4 + one edit each
+# Environment: Linux 6.12 (linuxkit container), Node v22.23.5
+# Date: 2026-12-06
+
+== BASELINE
+ Test Files  8 passed (8)
+      Tests  72 passed (72)
+== M1 adoption never keeps a changed slot  (utils/application/applicationLaunchProfile.ts)
+   × Check again (autobyteus-55 REQ-005, AC-029) > keeps an agent with unsaved changes and the unsaved settings, and an agent the user left alone takes the new state 19ms
+   × adoptCheckedLaunchView > keeps the view and the draft of a slot with unsaved changes, and takes the rest 10ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+ Test Files  2 failed | 6 passed (8)
+      Tests  2 failed | 70 passed (72)
+== M2 adoption keeps the view but drops the edit  (utils/application/applicationLaunchProfile.ts)
+   × adoptCheckedLaunchView > keeps the view and the draft of a slot with unsaved changes, and takes the rest 8ms
+   × Check again (autobyteus-55 REQ-005, AC-029) > keeps an agent with unsaved changes and the unsaved settings, and an agent the user left alone takes the new state 19ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+ Test Files  2 failed | 6 passed (8)
+      Tests  2 failed | 70 passed (72)
+== M3 Check again ignores the new readiness  (components/applications/ApplicationLaunchSetupPanel.vue)
+   × Check again (autobyteus-55 REQ-005, AC-029) > reads only the agents' setup, takes the new readiness, and the notice goes away and Enter opens 15ms
+   × Check again (autobyteus-55 REQ-005, AC-029) > keeps an agent with unsaved changes and the unsaved settings, and an agent the user left alone takes the new state 16ms
+   × Check again (autobyteus-55 REQ-005, AC-029) > is busy while it reads, and a finished sign-in during that read does not start a second one 16ms
+   × Check again (autobyteus-55 REQ-005, AC-029) > adopts nothing when the read fails: the notice, the edits and the gate stay, and a plain line says so; a second try works 13ms
+   × Check again (autobyteus-55 REQ-005, AC-029) > checks again by itself when a sign-in started in the notice finishes, and not for another runtime 8ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 5 ⎯⎯⎯⎯⎯⎯⎯
+ Test Files  1 failed | 7 passed (8)
+      Tests  5 failed | 67 passed (72)
+== M4 Check again rebuilds every draft  (components/applications/ApplicationLaunchSetupPanel.vue)
+   × Check again (autobyteus-55 REQ-005, AC-029) > keeps an agent with unsaved changes and the unsaved settings, and an agent the user left alone takes the new state 23ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+ Test Files  1 failed | 7 passed (8)
+      Tests  1 failed | 71 passed (72)
+== M5 a failed Check again says nothing  (components/applications/ApplicationLaunchSetupPanel.vue)
+   × Check again (autobyteus-55 REQ-005, AC-029) > adopts nothing when the read fails: the notice, the edits and the gate stay, and a plain line says so; a second try works 23ms
+   × Check again (autobyteus-55 REQ-005, AC-029) > drops the failed-check line once a later reading arrives (a Save that still cannot run) 9ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+ Test Files  1 failed | 7 passed (8)
+      Tests  2 failed | 70 passed (72)
+== M6 the gate gives the server sentence  (utils/application/applicationSetupGate.ts)
+   × the Agents section of an application that cannot run > gives the plain reason under Enter and no server sentence: the gate carries TXT-ENTRY-NOT-RUNNABLE (AC-004, AC-023) 14ms
+   × the Agents section of an application that cannot run > follows a Save: a choice that runs removes the notice and opens the gate; one that does not shows its own problem (AC-003) 22ms
+   × a saved or chosen agent that cannot be used (autobyteus-55 REQ-022, AC-028) > says so once in plain words on the agent line, and in the notice and under Enter, with no identifier and no server sentence 11ms
+   × a saved or chosen agent that cannot be used (autobyteus-55 REQ-022, AC-028) > says the same for a saved team that is gone: plain line, no loading line, and the reason is the saved choice, not unsaved changes 7ms
+   × a saved or chosen agent that cannot be used (autobyteus-55 REQ-022, AC-028) > says a saved choice that still exists but cannot be used is not available right now, under its own name 7ms
+   × buildLaunchSetupGateState with application configuration > still gates on the launch readiness when the configuration is ready 5ms
+   × buildLaunchSetupGateState when the application cannot run (autobyteus-55 REQ-003, AC-004) > gives the plain reason it is handed and never the server sentence 1ms
+   × buildLaunchSetupGateState when the application cannot run (autobyteus-55 REQ-003, AC-004) > has no sentence of its own to give when it has no plain reason: it waits 1ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 8 ⎯⎯⎯⎯⎯⎯⎯
+ Test Files  2 failed | 6 passed (8)
+      Tests  8 failed | 64 passed (72)
+== M7 the slot editor never tells the team editor  (components/applications/setup/ApplicationExecutionResourceSlotEditor.vue)
+   × ApplicationTeamLaunchProfileEditor > a team that cannot be resolved (autobyteus-55 REQ-022, AC-028, code review CR-003) > through the slot editor: a saved shared team that is gone says so once on the line, with no raw senten
+   × ApplicationTeamLaunchProfileEditor > a team that cannot be resolved (autobyteus-55 REQ-022, AC-028, code review CR-003) > through the slot editor: a saved shared team that still exists but cannot be used shows the plain line
+   × ApplicationTeamLaunchProfileEditor > a team that cannot be resolved (autobyteus-55 REQ-022, AC-028, code review CR-003) > through the slot editor: a chosen team whose preview is invalid shows the plain line and no loading li
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 3 ⎯⎯⎯⎯⎯⎯⎯
+ Test Files  1 failed | 7 passed (8)
+      Tests  3 failed | 69 passed (72)
+== M8 a choice that cannot be used shows the server sentence  (components/applications/setup/ApplicationExecutionResourceSlotEditor.vue)
+   × ApplicationTeamLaunchProfileEditor > a team that cannot be resolved (autobyteus-55 REQ-022, AC-028, code review CR-003) > through the slot editor: a saved shared team that still exists but cannot be used shows the plain line
+   × a saved or chosen agent that cannot be used (autobyteus-55 REQ-022, AC-028) > says a saved choice that still exists but cannot be used is not available right now, under its own name 14ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+ Test Files  2 failed | 6 passed (8)
+      Tests  2 failed | 70 passed (72)
+== M9 a saved choice that is gone shows kind, source and id  (components/applications/setup/ApplicationExecutionResourceSlotEditor.vue)
+   × ApplicationTeamLaunchProfileEditor > a team that cannot be resolved (autobyteus-55 REQ-022, AC-028, code review CR-003) > through the slot editor: a saved shared team that is gone says so once on the line, with no raw senten
+   × a saved or chosen agent that cannot be used (autobyteus-55 REQ-022, AC-028) > says so once in plain words on the agent line, and in the notice and under Enter, with no identifier and no server sentence 11ms
+   × a saved or chosen agent that cannot be used (autobyteus-55 REQ-022, AC-028) > says the same for a saved team that is gone: plain line, no loading line, and the reason is the saved choice, not unsaved changes 8ms
+   × a saved or chosen agent that cannot be used (autobyteus-55 REQ-022, AC-028) > keeps the page plain when the user edits another part of that agent 7ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 4 ⎯⎯⎯⎯⎯⎯⎯
+ Test Files  2 failed | 6 passed (8)
+      Tests  4 failed | 68 passed (72)
+== M10 the team editor waits for members of an unusable choice  (components/applications/setup/ApplicationTeamLaunchProfileEditor.vue)
+   × ApplicationTeamLaunchProfileEditor > a team that cannot be resolved (autobyteus-55 REQ-022, AC-028, code review CR-003) > says nothing of members when the slot knows the choice cannot be used: no loading line, no member list
+   × ApplicationTeamLaunchProfileEditor > a team that cannot be resolved (autobyteus-55 REQ-022, AC-028, code review CR-003) > through the slot editor: a saved shared team that is gone says so once on the line, with no raw senten
+   × ApplicationTeamLaunchProfileEditor > a team that cannot be resolved (autobyteus-55 REQ-022, AC-028, code review CR-003) > through the slot editor: a saved shared team that still exists but cannot be used shows the plain line
+   × ApplicationTeamLaunchProfileEditor > a team that cannot be resolved (autobyteus-55 REQ-022, AC-028, code review CR-003) > through the slot editor: a chosen team whose preview is invalid shows the plain line and no loading li
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 4 ⎯⎯⎯⎯⎯⎯⎯
+ Test Files  1 failed | 7 passed (8)
+      Tests  4 failed | 68 passed (72)
+== M11 identical problems are not grouped  (utils/application/applicationLaunchReadinessNotice.ts)
+   × the Agents section of an application that cannot run > says it once when several agents share the problem, and names the slots in the fix 19ms
+   × ApplicationLaunchReadinessNotice > says what cannot run, why, and what it means, once for three members that share the problem 16ms
+   × buildLaunchReadinessNotice (autobyteus-55 REQ-004, REQ-005) > says it once when three members share a problem: Brief Studio, Codex signed out (AC-005) 9ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 3 ⎯⎯⎯⎯⎯⎯⎯
+ Test Files  3 failed | 5 passed (8)
+      Tests  3 failed | 69 passed (72)
+== M12 the reason under Enter is not the plain sentence  (utils/application/applicationLaunchReadinessNotice.ts)
+   × the Agents section of an application that cannot run > gives the plain reason under Enter and no server sentence: the gate carries TXT-ENTRY-NOT-RUNNABLE (AC-004, AC-023) 14ms
+   × the Agents section of an application that cannot run > follows a Save: a choice that runs removes the notice and opens the gate; one that does not shows its own problem (AC-003) 15ms
+   × a saved or chosen agent that cannot be used (autobyteus-55 REQ-022, AC-028) > says so once in plain words on the agent line, and in the notice and under Enter, with no identifier and no server sentence 5ms
+   × a saved or chosen agent that cannot be used (autobyteus-55 REQ-022, AC-028) > says the same for a saved team that is gone: plain line, no loading line, and the reason is the saved choice, not unsaved changes 8ms
+   × a saved or chosen agent that cannot be used (autobyteus-55 REQ-022, AC-028) > says a saved choice that still exists but cannot be used is not available right now, under its own name 6ms
+   × buildLaunchReadinessNotice (autobyteus-55 REQ-004, REQ-005) > says it once when three members share a problem: Brief Studio, Codex signed out (AC-005) 8ms
+   × buildLaunchReadinessNotice (autobyteus-55 REQ-004, REQ-005) > names the provider whose key is missing and links to API Keys 2ms
+   × buildLaunchReadinessNotice (autobyteus-55 REQ-004, REQ-005) > points a runtime that is not available to Agent Runtimes 2ms
+   × buildLaunchReadinessNotice (autobyteus-55 REQ-004, REQ-005) > says a model is not offered, with no extra fix beyond choosing another 3ms
+   × buildLaunchReadinessNotice (autobyteus-55 REQ-004, REQ-005) > reads a stale saved choice from its code, with the Reset fix, and names the slot 3ms
+   × buildLaunchReadinessNotice (autobyteus-55 REQ-004, REQ-005) > falls back to the general line for an issue it cannot explain, never showing the server text 1ms
+⎯⎯⎯⎯⎯⎯ Failed Tests 11 ⎯⎯⎯⎯⎯⎯⎯
+ Test Files  2 failed | 6 passed (8)
+      Tests  11 failed | 61 passed (72)
+== M13 a finished sign-in does not ask to check again  (components/applications/setup/ApplicationLaunchReadinessNotice.vue)
+   × Check again (autobyteus-55 REQ-005, AC-029) > checks again by itself when a sign-in started in the notice finishes, and not for another runtime 11ms
+   × ApplicationLaunchReadinessNotice > asks the page to check again when a sign-in started here finishes 12ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+ Test Files  2 failed | 6 passed (8)
+      Tests  2 failed | 70 passed (72)
+== M14 Check again is not busy while it reads  (components/applications/setup/ApplicationLaunchReadinessNotice.vue)
+   × ApplicationLaunchReadinessNotice > has a Check again button that asks the page to check, and is busy while the page reads 9ms
+   × Check again (autobyteus-55 REQ-005, AC-029) > is busy while it reads, and a finished sign-in during that read does not start a second one 13ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+ Test Files  2 failed | 6 passed (8)
+      Tests  2 failed | 70 passed (72)
+== M15 a gone saved team reads as changed (no empty draft)  (utils/application/applicationLaunchProfile.ts)
+   × a saved or chosen agent that cannot be used (autobyteus-55 REQ-022, AC-028) > says the same for a saved team that is gone: plain line, no loading line, and the reason is the saved choice, not unsaved changes 12ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+ Test Files  1 failed | 7 passed (8)
+      Tests  1 failed | 71 passed (72)
+== M16 a gone saved choice is said twice  (components/applications/setup/ApplicationExecutionResourceSlotEditor.vue)
+   × a saved or chosen agent that cannot be used (autobyteus-55 REQ-022, AC-028) > says so once in plain words on the agent line, and in the notice and under Enter, with no identifier and no server sentence 11ms
+   × a saved or chosen agent that cannot be used (autobyteus-55 REQ-022, AC-028) > says the same for a saved team that is gone: plain line, no loading line, and the reason is the saved choice, not unsaved changes 11ms
+   × ApplicationTeamLaunchProfileEditor > a team that cannot be resolved (autobyteus-55 REQ-022, AC-028, code review CR-003) > through the slot editor: a saved shared team that is gone says so once on the line, with no raw senten
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 3 ⎯⎯⎯⎯⎯⎯⎯
+ Test Files  2 failed | 6 passed (8)
+      Tests  3 failed | 69 passed (72)
+== M17 the agent Save/Cancel row is never pinned  (components/applications/ApplicationLaunchSetupPanel.vue)
+   × ApplicationLaunchSetupPanel > previews an alternate selection and saves only the sparse current launch override 35ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+ Test Files  1 failed | 7 passed (8)
+      Tests  1 failed | 71 passed (72)
+== M18 the agent row is pinned without changes  (components/applications/ApplicationLaunchSetupPanel.vue)
+   × ApplicationLaunchSetupPanel > previews an alternate selection and saves only the sparse current launch override 42ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+ Test Files  1 failed | 7 passed (8)
+      Tests  1 failed | 71 passed (72)
+== M19 the settings row is never pinned  (components/applications/setup/ApplicationConfigurationSection.vue)
+   × ApplicationConfigurationSection > pins its Save and Cancel row to the bottom of the view only while a change is unsaved 14ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+ Test Files  1 failed | 7 passed (8)
+      Tests  1 failed | 71 passed (72)
+== M20 the settings row is pinned without changes  (components/applications/setup/ApplicationConfigurationSection.vue)
+   × ApplicationConfigurationSection > pins its Save and Cancel row to the bottom of the view only while a change is unsaved 24ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+ Test Files  1 failed | 7 passed (8)
+      Tests  1 failed | 71 passed (72)
+== M21 the settings row stops above the panel padding  (components/applications/setup/ApplicationConfigurationSection.vue)
+   × ApplicationConfigurationSection > pins its Save and Cancel row to the bottom of the view only while a change is unsaved 16ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+ Test Files  1 failed | 7 passed (8)
+      Tests  1 failed | 71 passed (72)
+== M22 a check that was still running overwrites a Save  (components/applications/ApplicationLaunchSetupPanel.vue)
+   × Check again (autobyteus-55 REQ-005, AC-029) > does not undo a Save with the older reading of a check that was still running 20ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+ Test Files  1 failed | 7 passed (8)
+      Tests  1 failed | 71 passed (72)
+== M23 the failed-check line stays after a newer reading  (components/applications/ApplicationLaunchSetupPanel.vue)
+   × Check again (autobyteus-55 REQ-005, AC-029) > drops the failed-check line once a later reading arrives (a Save that still cannot run) 14ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+ Test Files  1 failed | 7 passed (8)
+      Tests  1 failed | 71 passed (72)
+== TREE (above: empty means clean)
+DONE-MUTATION

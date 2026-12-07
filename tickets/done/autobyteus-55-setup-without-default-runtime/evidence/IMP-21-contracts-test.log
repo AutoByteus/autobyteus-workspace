@@ -1,0 +1,104 @@
+# Check: IMP-21-contracts-test
+# Command: pnpm -C autobyteus-application-sdk-contracts test && pnpm check:contract-dist
+# Commit: 069aef6244
+# Environment: Linux 6.12 (linuxkit container), Node v22.23.5, pnpm 10.28.2
+# Date: 2026-12-06
+# (ANSI colour codes removed)
+
+
+> @autobyteus/application-sdk-contracts@0.1.1 test /home/autobyteus/workspace/autobyteus-55/autobyteus-application-sdk-contracts
+> pnpm build && node --test tests/application-iframe-contract.test.mjs tests/application-configuration.test.mjs
+
+
+> @autobyteus/application-sdk-contracts@0.1.1 build /home/autobyteus/workspace/autobyteus-55/autobyteus-application-sdk-contracts
+> tsc -p tsconfig.build.json
+
+TAP version 13
+# Subtest: parses every kind and keeps declared order
+ok 1 - parses every kind and keeps declared order
+  ---
+  duration_ms: 1.327541
+  type: 'test'
+  ...
+# Subtest: absent or null means no fields
+ok 2 - absent or null means no fields
+  ---
+  duration_ms: 0.090792
+  type: 'test'
+  ...
+# Subtest: refuses invalid declarations and names the field
+ok 3 - refuses invalid declarations and names the field
+  ---
+  duration_ms: 0.92975
+  type: 'test'
+  ...
+# Subtest: validates values per kind, pattern is a full match
+ok 4 - validates values per kind, pattern is a full match
+  ---
+  duration_ms: 0.350042
+  type: 'test'
+  ...
+# Subtest: ApplicationConfigurationError is recognised by name and code, also across copies of the class
+ok 5 - ApplicationConfigurationError is recognised by name and code, also across copies of the class
+  ---
+  duration_ms: 0.135
+  type: 'test'
+  ...
+# Subtest: application agent target URL codec round-trips logical root and nested member identities
+ok 6 - application agent target URL codec round-trips logical root and nested member identities
+  ---
+  duration_ms: 1.09125
+  type: 'test'
+  ...
+# Subtest: application agent target URL decoder rejects non-canonical and incomplete paths
+ok 7 - application agent target URL decoder rejects non-canonical and incomplete paths
+  ---
+  duration_ms: 0.189875
+  type: 'test'
+  ...
+# Subtest: readApplicationIframeLaunchHints parses a valid v4 iframe launch-hint query string
+ok 8 - readApplicationIframeLaunchHints parses a valid v4 iframe launch-hint query string
+  ---
+  duration_ms: 0.193625
+  type: 'test'
+  ...
+# Subtest: readApplicationIframeLaunchHints rejects missing, stale, or invalid launch-hint input
+ok 9 - readApplicationIframeLaunchHints rejects missing, stale, or invalid launch-hint input
+  ---
+  duration_ms: 0.167833
+  type: 'test'
+  ...
+# Subtest: packaged host-origin normalization preserves the file/null equivalence rule
+ok 10 - packaged host-origin normalization preserves the file/null equivalence rule
+  ---
+  duration_ms: 0.10875
+  type: 'test'
+  ...
+# Subtest: ready and bootstrap validators accept tight v4 envelopes and reject malformed variants
+ok 11 - ready and bootstrap validators accept tight v4 envelopes and reject malformed variants
+  ---
+  duration_ms: 0.257167
+  type: 'test'
+  ...
+1..11
+# tests 11
+# suites 0
+# pass 11
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 72.952375
+
+> autobyteus-workspace@ check:contract-dist /home/autobyteus/workspace/autobyteus-55
+> node scripts/check-contract-dist.mjs
+
+[check:contract-dist] building autobyteus-agent-presentation-contracts, autobyteus-collaboration-stream-contracts, autobyteus-team-stream-contracts
+Scope: 3 of 13 workspace projects
+autobyteus-agent-presentation-contracts build$ tsc -p tsconfig.build.json
+autobyteus-agent-presentation-contracts build: Done
+...byteus-collaboration-stream-contracts build$ tsc -p tsconfig.build.json
+...byteus-collaboration-stream-contracts build: Done
+autobyteus-team-stream-contracts build$ tsc -p tsconfig.build.json
+autobyteus-team-stream-contracts build: Done
+[check:contract-dist] PASS: the tracked dist/ of 3 contract packages matches their source.

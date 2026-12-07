@@ -1,0 +1,61 @@
+# DEL-01 post-merge cheap gates
+# Command: pnpm check:contract-dist; pnpm -C autobyteus-server-ts typecheck; pnpm -C autobyteus-web typecheck
+# Commit: f72884619d (merge of origin/personal db4d07c775)
+# Environment: Linux aarch64 container, root, Node v22; delivery engineer
+# Date: 2026-12-07
+# Look for: [typecheck] PASS for both packages
+
+contract-dist exit=0 seconds=5
+typecheck-server exit=0 seconds=81
+typecheck-web exit=0 seconds=129
+architecture exit=0 seconds=65
+scripts-tests exit=1 seconds=76
+
+== contract-dist
+
+> autobyteus-workspace@ check:contract-dist /home/autobyteus/workspace/autobyteus-55
+> node scripts/check-contract-dist.mjs
+
+[check:contract-dist] building autobyteus-agent-presentation-contracts, autobyteus-collaboration-stream-contracts, autobyteus-team-stream-contracts
+Scope: 3 of 13 workspace projects
+autobyteus-agent-presentation-contracts build$ tsc -p tsconfig.build.json
+autobyteus-agent-presentation-contracts build: Done
+...byteus-collaboration-stream-contracts build$ tsc -p tsconfig.build.json
+...byteus-collaboration-stream-contracts build: Done
+autobyteus-team-stream-contracts build$ tsc -p tsconfig.build.json
+autobyteus-team-stream-contracts build: Done
+[check:contract-dist] PASS: the tracked dist/ of 3 contract packages matches their source.
+
+== typecheck-server
+
+✔ Generated Prisma Client (v5.22.0) to ./../node_modules/.pnpm/@prisma+client@5.22.0_prisma@5.22.0/node_modules/@prisma/client in 252ms
+
+Start by importing your Prisma Client (See: https://pris.ly/d/importing-client)
+
+Tip: Want real-time updates to your database without manual polling? Discover how with Pulse: https://pris.ly/tip-0-pulse
+
+
+> autobyteus-server-ts@0.1.1 typecheck /home/autobyteus/workspace/autobyteus-55/autobyteus-server-ts
+> node ./scripts/typecheck.mjs
+
+[typecheck] server src (tsconfig.build.json): 0 errors, exit 0, 17.7s
+[typecheck] server tests (tsconfig.tests.json): 924 errors, exit 2, 52.9s
+[typecheck] production errors: 0; test-file errors: 924 in 291 files (baseline 924 in 291 files)
+[typecheck] PASS
+
+== typecheck-web
+
+
+ WARN  Duplicated imports "getters", the one from "/home/autobyteus/workspace/autobyteus-55/autobyteus-web/stores/agentSelectionStore.ts" has been ignored and "/home/autobyteus/workspace/autobyteus-55/autobyteus-web/stores/serverStore.ts" is used
+
+
+ WARN  Duplicated imports "actions", the one from "/home/autobyteus/workspace/autobyteus-55/autobyteus-web/stores/agentRunStore.ts" has been ignored and "/home/autobyteus/workspace/autobyteus-55/autobyteus-web/stores/semanticMemoryFolderStore.ts" is used
+
+│
+◆  Types generated in .nuxt.
+[typecheck] Nuxt app (tsconfig.json): 59 errors, exit 2, 70.1s
+[typecheck] Electron main (electron/tsconfig.typecheck.json): 26 errors, exit 2, 3.5s
+[typecheck] build scripts (build/tsconfig.json): 0 errors, exit 0, 1.1s
+[typecheck] cross-package tests (tsconfig.cross-package-tests.json): 0 errors, exit 0, 40.5s
+[typecheck] production errors: 0; test-file errors: 85 in 35 files (baseline 85 in 35 files)
+[typecheck] PASS

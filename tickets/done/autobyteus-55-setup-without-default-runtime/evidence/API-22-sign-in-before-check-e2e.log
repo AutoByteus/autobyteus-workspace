@@ -1,0 +1,40 @@
+# API-22: sign in on a never-checked server through the real GraphQL API (new durable E2E), with two negative controls
+# Command: env -i PATH HOME=<temp> TMPDIR pnpm -C autobyteus-server-ts exec vitest run tests/e2e/runtime/agent-runtimes-sign-in-before-check.e2e.test.ts --no-watch
+# Commit: 50324ace70 (test only; product code = 4ae48d0fcd). Environment: Linux aarch64 container, root, Node v22.23.5; real studio server, scripted runtime CLIs
+# Date: 2026-12-07. Case: API-22. Full logs on the validation host: /root/.autobyteus-e2e/a55/logs/API-22-*.log
+
+## the file as committed
+ ✓ tests/e2e/runtime/agent-runtimes-sign-in-before-check.e2e.test.ts > Sign in before any runtime check (real studio server, scripted runtime CLIs) > SB-01 starts the login on a runtime no check has read, reading only its installed version 119ms
+ ✓ tests/e2e/runtime/agent-runtimes-sign-in-before-check.e2e.test.ts > Sign in before any runtime check (real studio server, scripted runtime CLIs) > SB-02 a login that ends without signing in says so, and the next one starts and signs in 478ms
+ ✓ tests/e2e/runtime/agent-runtimes-sign-in-before-check.e2e.test.ts > Sign in before any runtime check (real studio server, scripted runtime CLIs) > SB-03 still refuses a runtime that is not installed, and starts no login 12ms
+ Test Files  1 passed (1)
+      Tests  3 passed (3)
+exit=0
+
+## control 1: agent-runtime-status-service.ts as before IR-004 (git show b80ee5774c:<file>), then restored
+     × SB-01 starts the login on a runtime no check has read, reading only its installed version 37ms
+     × SB-02 a login that ends without signing in says so, and the next one starts and signs in 1ms
+     ✓ SB-03 still refuses a runtime that is not installed, and starts no login 6ms
+AssertionError: expected { data: null, errors: [ { …(4) } ] } to deeply equal { data: { …(1) } }
++         "code": "AGENT_RUNTIME_NOT_INSTALLED",
++       "message": "This runtime is not installed.",
+ Test Files  1 failed (1)
+      Tests  2 failed | 1 passed (3)
+exit=1
+
+## control 2: the one-row version read replaced by checkAll() (design option rejected in SR-010), then restored
+     × SB-01 starts the login on a runtime no check has read, reading only its installed version 152ms
+     × SB-02 a login that ends without signing in says so, and the next one starts and signs in 118ms
+     × SB-03 still refuses a runtime that is not installed, and starts no login 9ms
+AssertionError: one version read, then the login: expected [ 'codex --version', …(8) ] to deeply equal [ 'codex --version', 'codex login' ]
+AssertionError: expected { …(10) } to match object { Object (operation, account, ...) }
+AssertionError: expected { runtimeKind: 'grok_build', …(9) } to match object { installed: false, …(3) }
+ Test Files  1 failed (1)
+      Tests  3 failed (3)
+exit=1
+
+## pnpm -C autobyteus-server-ts typecheck (with the new file)
+[typecheck] server src (tsconfig.build.json): 0 errors, exit 0, 24.5s
+[typecheck] server tests (tsconfig.tests.json): 924 errors, exit 2, 56.6s
+[typecheck] production errors: 0; test-file errors: 924 in 291 files (baseline 924 in 291 files)
+[typecheck] PASS

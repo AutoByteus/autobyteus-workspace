@@ -10,6 +10,7 @@ import {
 import { ApplicationLaunchHostCapabilityValidator } from "../../../src/application-platform/launch-configuration/application-launch-host-capability-validator.js";
 import type {
   ApplicationCredentialAuthority,
+  ApplicationProviderCredentialReadiness,
   ApplicationProviderCredentialReadinessPort,
 } from "../../../src/application-platform/launch-configuration/application-provider-credential-readiness-adapter.js";
 import { RuntimeKind } from "../../../src/runtime-management/runtime-kind-enum.js";
@@ -50,7 +51,7 @@ const credentialPort = (input?: {
   } as const)));
   const getAuthorityCacheKey = vi.fn(input?.getAuthorityCacheKey ?? ((authority) =>
     authority.kind === "provider" ? JSON.stringify([authority.kind, authority.providerId]) : null));
-  const getReadiness = vi.fn(async () => ({ configured: true, reason: null }));
+  const getReadiness = vi.fn(async (): Promise<ApplicationProviderCredentialReadiness> => ({ configured: true, reason: null, missing: null }));
   return { resolveAuthority, getAuthorityCacheKey, getReadiness };
 };
 
@@ -434,5 +435,97 @@ describe("ApplicationLaunchHostCapabilityValidator current model readiness", () 
       code: "CURRENT_MODEL_SELECTION_REQUIRED",
       memberAddress: "/",
     }));
+  });
+});
+
+describe("ApplicationLaunchHostCapabilityValidator issue cause (autobyteus-55)", () => {
+  const policyOk = () => new ApplicationCurrentModelSelectionPolicy({
+    ensureAutoByteusModelAvailable: async () => undefined,
+    requireCurrentAutoByteusModelIdentifier: async () => undefined,
+  });
+  const offered = (runtimeKind: string, id: string) => model(id, "provider-1", LLMRuntime.API);
+  const validatorFor = (input: {
+    credential?: ApplicationProviderCredentialReadiness;
+    availability?: { enabled: boolean; reason: string | null };
+    catalog?: (runtime: string, id: string) => Promise<unknown>;
+    policy?: ApplicationCurrentModelSelectionPolicy;
+  }) => new ApplicationLaunchHostCapabilityValidator({
+    currentModelSelectionPolicy: input.policy ?? policyOk(),
+    runtimeAvailabilityService: { getRuntimeAvailability: async (runtimeKind: RuntimeKind) => ({
+      runtimeKind, enabled: input.availability?.enabled ?? true, reason: input.availability?.reason ?? null }) },
+    modelCatalogService: { resolveExactCurrentLlmModel: (input.catalog ?? (async (runtime: string, id: string) => offered(runtime, id))) as never },
+    providerCredentialReadiness: {
+      ...credentialPort(),
+      getReadiness: vi.fn(async () => input.credential ?? { configured: true, reason: null, missing: null }),
+    },
+  });
+
+  it("names the runtime in a RUNTIME_NOT_AVAILABLE cause when the configured runtime is not registered", async () => {
+    const issues = await validatorFor({}).validate(configuration([{ runtimeKind: "future_runtime", llmModelIdentifier: "m" }]));
+    expect(issues).toEqual([expect.objectContaining({
+      scope: "HOST_CAPABILITY", code: "RUNTIME_UNAVAILABLE",
+      cause: { kind: "RUNTIME_NOT_AVAILABLE", runtimeKind: "future_runtime" },
+    })]);
+  });
+
+  it("names the runtime in a RUNTIME_NOT_AVAILABLE cause when the runtime is disabled", async () => {
+    const issues = await validatorFor({ availability: { enabled: false, reason: "Claude Agent SDK is not installed." } })
+      .validate(configuration([{ runtimeKind: RuntimeKind.CLAUDE_AGENT_SDK, llmModelIdentifier: "opus" }]));
+    expect(issues).toEqual([expect.objectContaining({
+      code: "RUNTIME_UNAVAILABLE", message: "Claude Agent SDK is not installed.",
+      cause: { kind: "RUNTIME_NOT_AVAILABLE", runtimeKind: RuntimeKind.CLAUDE_AGENT_SDK },
+    })]);
+  });
+
+  it("gives a MODEL_NOT_OFFERED cause when the current-model selection is required and when the model is not offered", async () => {
+    const required = await validatorFor({ policy: new ApplicationCurrentModelSelectionPolicy({
+      ensureAutoByteusModelAvailable: async () => undefined,
+      requireCurrentAutoByteusModelIdentifier: async (identifier) => { throw new CurrentModelSelectionRequiredError(identifier); },
+    }) }).validate(configuration([{ runtimeKind: RuntimeKind.AUTOBYTEUS, llmModelIdentifier: "removed-model" }]));
+    expect(required).toEqual([expect.objectContaining({
+      code: "CURRENT_MODEL_SELECTION_REQUIRED", cause: { kind: "MODEL_NOT_OFFERED", runtimeKind: RuntimeKind.AUTOBYTEUS },
+    })]);
+
+    const notOffered = await validatorFor({ catalog: async () => null })
+      .validate(configuration([{ runtimeKind: RuntimeKind.GROK_BUILD, llmModelIdentifier: "grok-9" }]));
+    expect(notOffered).toEqual([expect.objectContaining({
+      code: "MODEL_UNAVAILABLE", cause: { kind: "MODEL_NOT_OFFERED", runtimeKind: RuntimeKind.GROK_BUILD },
+    })]);
+  });
+
+  it("gives no cause when the model list cannot be read or the workspace is missing (the reason may be anything)", async () => {
+    const unreadable = await validatorFor({ catalog: async () => { throw new ModelListUnavailableError(RuntimeKind.CLAUDE_AGENT_SDK); } })
+      .validate(configuration([{ runtimeKind: RuntimeKind.CLAUDE_AGENT_SDK, llmModelIdentifier: "opus" }]));
+    expect(unreadable).toHaveLength(1);
+    expect(unreadable[0]).not.toHaveProperty("cause");
+
+    const noWorkspace = configuration([{ runtimeKind: RuntimeKind.CLAUDE_AGENT_SDK, llmModelIdentifier: "opus" }]);
+    (noWorkspace.leaves[0] as { workspaceRootPath: string | null }).workspaceRootPath = "  ";
+    const issues = await validatorFor({}).validate(noWorkspace);
+    expect(issues).toEqual([expect.objectContaining({ code: "RUNTIME_UNAVAILABLE" })]);
+    expect(issues[0]).not.toHaveProperty("cause");
+  });
+
+  it.each([
+    ["a sign-in", { configured: false, reason: "Codex App Server authentication is unavailable: no logged-in account.", missing: { kind: "SIGN_IN" } } as const,
+      { kind: "SIGN_IN_REQUIRED", runtimeKind: RuntimeKind.CODEX_APP_SERVER }],
+    ["a provider's key", { configured: false, reason: "Provider 'OpenAI' has no configured credential.", missing: { kind: "API_KEY", providerName: "OpenAI" } } as const,
+      { kind: "API_KEY_REQUIRED", runtimeKind: RuntimeKind.CODEX_APP_SERVER, providerName: "OpenAI" }],
+    ["the runtime's own key", { configured: false, reason: "DeepSeek Harness authentication is unavailable: no key.", missing: { kind: "API_KEY", providerName: null } } as const,
+      { kind: "API_KEY_REQUIRED", runtimeKind: RuntimeKind.CODEX_APP_SERVER, providerName: null }],
+  ])("derives the cause of a missing credential from what the adapter says is missing: %s", async (_label, credential, cause) => {
+    const issues = await validatorFor({ credential })
+      .validate(configuration([{ runtimeKind: RuntimeKind.CODEX_APP_SERVER, llmModelIdentifier: "gpt" }]));
+    expect(issues).toEqual([{
+      severity: "blocking", scope: "HOST_CAPABILITY", code: "RUNTIME_AUTHENTICATION_UNAVAILABLE",
+      slotKey: "draftingTeam", memberAddress: null, message: credential.reason, cause,
+    }]);
+  });
+
+  it("gives no cause when the adapter cannot say what is missing (an unknown reading, an unsupported runtime)", async () => {
+    const issues = await validatorFor({ credential: { configured: false, reason: "Credential readiness is unsupported for model runtime 'x'.", missing: null } })
+      .validate(configuration([{ runtimeKind: RuntimeKind.GROK_BUILD, llmModelIdentifier: "grok-4.7" }]));
+    expect(issues).toHaveLength(1);
+    expect(issues[0]).not.toHaveProperty("cause");
   });
 });

@@ -1,0 +1,32 @@
+# API-19: journey-standalone.mjs: startStandaloneApplicationHost on the server build, real codex signed out (refuses) and signed in (control)
+# Commit: 40a09f814e/50228f3111 (product code identical to 8ab9d66025; server built from it)
+# Environment: Linux aarch64 container, root, Node v22.23.5, Chromium headless; own built node, own HOME and data root;
+#   real codex-cli 0.172.0 and claude 2.1.335; native model = loopback LM Studio stand-in
+# Date: 2026-12-06. Case: API-19
+
+## journey-standalone.mjs output
+{
+  "startedAt": "2026-12-06T23:57:45.607Z",
+  "signedOut": {
+    "label": "signed-out",
+    "codexSignedIn": false,
+    "outcome": {
+      "kind": "refused",
+      "name": "ApplicationSetupRequiredError",
+      "message": "Application setup is required: standalone-probe/slot:probeTeam: Codex App Server authentication is unavailable: no logged-in account.; standalone-probe/slot:probeTeam: Codex App Server authentication is unavailable: no logged-in account.",
+      "issues": []
+    },
+    "exitCode": 92,
+    "seconds": 7,
+  },
+  "signedIn": {
+    "label": "signed-in",
+    "codexSignedIn": true,
+    "outcome": {
+      "kind": "ready"
+    },
+    "exitCode": 0,
+    "seconds": 6,
+  }
+}
+RESULT PASS: refused with ApplicationSetupRequiredError when signed out; starts when signed in

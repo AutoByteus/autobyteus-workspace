@@ -1,0 +1,68 @@
+# Check: IMP-49-server-architecture-sr010
+# Command: env -i (own HOME/TMPDIR) pnpm exec vitest run tests/architecture
+# Commit: 4ae48d0fcd
+# Environment: Linux 6.12 (linuxkit container), running as root, Node v22.23.5
+# Date: 2026-12-07
+# Exit code: 0
+# (ANSI colour codes removed; long output excerpted to its end)
+
+Applying migration `20260822090000_add_token_usage_analytics`
+Applying migration `20260923130000_add_claude_sdk_usage_state`
+Applying migration `20260924120000_remove_external_channel_tables`
+Applying migration `20261009120000_token_meter_context_readings`
+
+Database reset successful
+
+The following migration(s) have been applied:
+
+migrations/
+
+ ✓ tests/architecture/agent-provider-composition-boundaries.test.ts (13 tests) 14334ms
+     ✓ closes retired symbols and provider-specific construction below supported roots  1267ms
+     ✓ keeps the application kernel private to its builder and owning scope  392ms
+     ✓ keeps configured Agent and flat-Team construction inside their owned factories  665ms
+     ✓ keeps AgentTeamRunManager creation explicit and process access lookup-only  345ms
+     ✓ binds exactly two production flat-Team factories to complete lifecycle roots  337ms
+     ✓ closes complete Agent manager and AgentRun construction to production roots  3956ms
+     ✓ selects one host validator and propagates it to the two exact lifecycle roots  3343ms
+     ✓ keeps context translation provider-neutral and all path authority explicit  3234ms
+     ✓ creates one frozen context path value per host and shares it across both roots  339ms
+     ✓ rejects retired root-bound execution construction symbols  446ms
+ ✓ tests/architecture/server-package-contents.test.ts (5 tests) 9777ms
+ ✓ tests/architecture/application-framework-boundaries.test.ts (20 tests) 9476ms
+     ✓ keeps the complete current TS/JS/Vue tree inside AFB-001 through AFB-005  1705ms
+     ✓ keeps required tool registration behind the single lifecycle readiness owner  2698ms
+     ✓ guards the exact SR-011 host definition and public/general run authority  2797ms
+     ✓ guards SR-003 completion-only correlation and the two lifecycle control callsites  616ms
+     ✓ guards the revised root-neutral Agent and flat-Team execution boundary  1336ms
+stdout | tests/architecture/web-generated-graphql-current.test.ts
+AgentFactory (Singleton) initialized.
+
+ ✓ tests/architecture/web-generated-graphql-current.test.ts (1 test) 7874ms
+     ✓ equals the web codegen output for the current server schema, and the check fails on a changed schema  7847ms
+ ✓ tests/architecture/tracked-imports.test.ts (2 tests) 2561ms
+     ✓ finds no tracked code importing an untracked file in this repository  2481ms
+ ✓ tests/architecture/app-data-migration-boundaries.test.ts (3 tests) 2294ms
+     ✓ allows no import between production code and migration code, nor between migration folders  1273ms
+     ✓ reaches every frozen file from a migration folder  1017ms
+ ✓ tests/architecture/node-access-boundaries.test.ts (4 tests) 1151ms
+     ✓ leaves access decisions to the gate: handlers read the established identity and never import the gate or the permissions  399ms
+     ✓ names every scenario of the contract's table (NAS-01…) in at least one test  723ms
+ ✓ tests/architecture/runtime-labels-source-check.test.ts (1 test) 1332ms
+     ✓ do not occur as string literals in current source outside the sealed migration area  1331ms
+ ✓ tests/architecture/person-profile-boundaries.test.ts (2 tests) 447ms
+     ✓ is imported only by its GraphQL resolver  445ms
+ ✓ tests/architecture/application-database-opens.test.ts (2 tests) 368ms
+     ✓ every other bare open in the server is an explicitly excluded one  361ms
+ ✓ tests/architecture/e2e-node-credential-paths.test.ts (4 tests) 177ms
+ ✓ tests/architecture/projects-boundaries.test.ts (4 tests) 151ms
+ ✓ tests/architecture/user-file-replies.test.ts (3 tests) 135ms
+ ✓ tests/architecture/agent-tool-result-boundaries.test.ts (5 tests) 68ms
+ ✓ tests/architecture/application-agent-addressing-boundaries.test.ts (6 tests) 24ms
+ ✓ tests/architecture/studio-start-declares-mcp-startup-load.test.ts (2 tests) 3ms
+
+ Test Files  16 passed (16)
+      Tests  77 passed (77)
+   Start at  00:57:24
+   Duration  66.58s (transform 8.03s, setup 886ms, import 12.77s, tests 50.17s, environment 1ms)
+

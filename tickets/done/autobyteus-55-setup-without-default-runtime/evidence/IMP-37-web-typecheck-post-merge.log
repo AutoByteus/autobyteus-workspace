@@ -1,0 +1,18 @@
+# Check: IMP-37-web-typecheck-post-merge
+# Command: cd autobyteus-web && node scripts/typecheck.mjs
+# Commit: f19a9953c5 plus the then uncommitted Check-again fix (committed as 29d8bbdc07 while it ran)
+# Environment: Linux 6.12 (linuxkit container), running as root, Node v22.23.5
+# Date: 2026-12-06
+# (ANSI colour codes removed)
+
+[typecheck] Nuxt app (tsconfig.json): 60 errors, exit 2, 97.2s
+[typecheck] Electron main (electron/tsconfig.typecheck.json): 26 errors, exit 2, 7.4s
+[typecheck] build scripts (build/tsconfig.json): 0 errors, exit 0, 2.6s
+[typecheck] cross-package tests (tsconfig.cross-package-tests.json): 1 errors, exit 2, 103.5s
+
+Test files above their baseline count:
+components/applications/__tests__/ApplicationLaunchSetupPanel.notRunnable.spec.ts(345,20): error TS2698: Spread types may only be created from object types.
+components/applications/__tests__/ApplicationLaunchSetupPanel.notRunnable.spec.ts(345,20): error TS2698: Spread types may only be created from object types.
+[typecheck] new test file with errors: components/applications/__tests__/ApplicationLaunchSetupPanel.notRunnable.spec.ts (2)
+[typecheck] production errors: 0; test-file errors: 87 in 36 files (baseline 85 in 35 files)
+[typecheck] FAIL: fix the new type errors in the test files above

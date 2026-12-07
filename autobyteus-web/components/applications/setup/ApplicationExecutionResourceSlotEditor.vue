@@ -1,15 +1,9 @@
 <template>
   <!-- application-full-mode-exit-732 (DEC-012): only the choices a user makes. The baseline / override / effective grid,
-       the issue scope and code, and "Use manifest default ·" are gone; the fields share one two-column grid. -->
+       the issue scope and code, and "Use manifest default ·" are gone; the fields share one two-column grid.
+       autobyteus-55: the server's issue sentences are not shown here; the page's notice says what cannot run, and a choice
+       that cannot be used says so in a fixed plain text (below). -->
   <div class="grid gap-x-6 gap-y-4 md:grid-cols-2">
-    <div
-      v-if="view.issues.length"
-      data-testid="application-launch-slot-issues"
-      class="rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-sm text-amber-800 md:col-span-2"
-    >
-      <p v-for="(issue, issueIndex) in view.issues" :key="`${issue.scope}:${issue.code}:${issueIndex}`">{{ issue.message }}</p>
-    </div>
-
     <!-- Addition 2 (founder): the application uses the agent or team it names; the line only says which, with no chooser.
          Rare cases on the same line: an earlier saved choice of the user's own ("your earlier choice", one-way back to the
          app's), a saved choice that is gone (warning, back to the app's), an optional slot (on/off switch). Only a slot
@@ -95,7 +89,7 @@
       {{ $t('applications.components.applications.ApplicationLaunchSetupPanel.loading') }}
     </p>
     <p
-      v-else-if="selectionProjectionError"
+      v-else-if="selectionProjectionError && !agentLineSaysGone"
       data-testid="application-selection-preview-error"
       class="self-end pb-2 text-sm text-red-700"
     >
@@ -124,6 +118,7 @@
       :default-folder="defaultFolder"
       :server-origin-draft="serverOriginTeamDraft"
       :preserve-invalid-saved-override="preserveInvalidSavedTeamOverride"
+      :choice-unavailable="selectionProjectionError !== null"
       :disabled="editorDisabled"
       @update:draft="emit('update:launchProfile', $event)"
       @readiness-change="profileReadiness = $event"
@@ -200,13 +195,15 @@ const resourceNameForRef = (ref: ApplicationExecutionResourceRef): string => (
 /** Addition 2: what the slot uses now, said plainly. */
 const hasAppResource = computed(() => Boolean(defaultRefKey.value))
 const usingAppResource = computed(() => hasAppResource.value && displayedSelection.value === MANIFEST_DEFAULT_SELECTION)
+/** The agent line already says the saved choice is gone ("Your earlier choice isn't available any more"): no second line saying it again. */
+const agentLineSaysGone = computed(() => hasAppResource.value && Boolean(unavailableSavedSelection.value))
 /** An optional slot switched off (the app runs without it). */
 const slotOff = computed(() => hasAppResource.value && !props.view.slot.required && !props.draft.selection && !unavailableSavedSelection.value)
 const isTeamSlot = computed(() => resourceLabelKey.value.endsWith('teamLabel'))
 const appResourceName = computed(() => (props.view.slot.defaultExecutionResourceRef ? resourceNameForRef(props.view.slot.defaultExecutionResourceRef) : ''))
 const currentName = computed(() => {
   if (usingAppResource.value || slotOff.value) return appResourceName.value
-  if (unavailableSavedSelection.value) return describeResourceRefForView(unavailableSavedSelection.value)
+  if (unavailableSavedSelection.value) return $t(`${setupKey}.choiceSavedGone`)
   const ref = selectedResourceRef.value
   return ref ? resourceNameForRef(ref) : appResourceName.value
 })
@@ -216,6 +213,7 @@ const currentTag = computed(() => {
   return usingAppResource.value ? $t(`${editorKey}.comesWithApp`) : $t(`${editorKey}.yourEarlierChoice`)
 })
 const editorKey = 'applications.components.applications.ApplicationExecutionResourceSlotEditor'
+const setupKey = 'applications.components.applications.ApplicationSetup'
 const useAppResourceKey = computed(() => `${editorKey}.${isTeamSlot.value ? 'useAppTeam' : 'useAppAgent'}`)
 const choosePlaceholderKey = computed(() => `${editorKey}.${isTeamSlot.value ? 'chooseTeam' : 'chooseAgent'}`)
 const useSlotKey = computed(() => `${editorKey}.${isTeamSlot.value ? 'useTeamSwitch' : 'useAgentSwitch'}`)
@@ -266,15 +264,16 @@ const selectedBaseline = computed<ApplicationResolvedResourceLaunchBaseline | nu
 const selectionProjectionPending = computed(() => (
   !isPersistedSelection.value && props.selectionPreviewState?.status === 'PENDING'
 ))
-const selectionProjectionError = computed(() => (
-  isPersistedSelection.value
-    ? selectedResourceRef.value && !selectedBaseline.value
-      ? props.view.issues[0]?.message ?? null
-      : null
-    : props.selectionPreviewState?.status === 'INVALID'
-      ? props.selectionPreviewState.error
-      : null
-))
+/**
+ * autobyteus-55 (REQ-022): why the chosen agent or team cannot be used, in a fixed plain text (never the server's sentence).
+ * `null` while its setup can still arrive (a preview that is pending) and when nothing is wrong.
+ */
+const selectionProjectionError = computed(() => {
+  if (isPersistedSelection.value) {
+    return selectedResourceRef.value && !selectedBaseline.value ? $t(`${setupKey}.choiceUnavailable`) : null
+  }
+  return props.selectionPreviewState?.status === 'INVALID' ? $t(`${setupKey}.choiceInvalid`) : null
+})
 const selectionProjectionReady = computed(() => (
   !selectedResourceRef.value
     ? props.view.slot.required !== true

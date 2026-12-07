@@ -1,0 +1,709 @@
+# API-10, API-11, API-12: round 2: journey-r2-signin.mjs <out> just-started | unchecked (update checks off)
+# Commit: 50324ace70 (product code = 4ae48d0fcd; server dist rebuilt from it)
+# Environment: Linux aarch64 container, root, Node v22.23.5, Chromium headless; own built node, own HOME and data root;
+#   real codex-cli 0.172.0 and claude 2.1.335; native model = loopback LM Studio stand-in
+# Date: 2026-12-07. Case: API-10, API-11, API-12
+
+## r2-signin-just-started.json
+{
+  "startedAt": "2026-12-07T01:17:29.867Z",
+  "checks": [
+    {
+      "name": "API-12-r2-just-started: the node has checked no runtime before the press",
+      "ok": true,
+      "detail": [
+        [
+          "codex_app_server",
+          false,
+          null
+        ],
+        [
+          "claude_agent_sdk",
+          false,
+          null
+        ],
+        [
+          "antigravity_cli",
+          false,
+          null
+        ],
+        [
+          "grok_build",
+          false,
+          null
+        ],
+        [
+          "deepseek_harness",
+          false,
+          null
+        ]
+      ]
+    },
+    {
+      "name": "API-12-r2-just-started: the press shows \"waiting\" with the approved text",
+      "ok": true,
+      "detail": "Finish signing in to Codex App Server in your browser.Cancel"
+    },
+    {
+      "name": "API-12-r2-just-started: the real codex login runs and opened the vendor's sign-in page",
+      "ok": true,
+      "detail": [
+        1,
+        "auth.openai.com"
+      ]
+    },
+    {
+      "name": "API-12-r2-just-started: the node's Codex row signs in, installed version read, still never checked",
+      "ok": true,
+      "detail": {
+        "runtimeKind": "codex_app_server",
+        "installed": true,
+        "installedVersion": "0.172.0",
+        "account": "NOT_APPLICABLE",
+        "operation": {
+          "kind": "SIGN_IN",
+          "state": "RUNNING",
+          "error": null
+        },
+        "checkedAt": null
+      }
+    },
+    {
+      "name": "API-12-r2-just-started: no other runtime row was touched",
+      "ok": true
+    },
+    {
+      "name": "API-12-r2-just-started: the page started no check",
+      "ok": true,
+      "detail": [
+        {
+          "operation": "StartAgentRuntimeSignIn",
+          "errorCodes": null
+        },
+        {
+          "operation": "CancelAgentRuntimeSignIn",
+          "errorCodes": null
+        }
+      ]
+    },
+    {
+      "name": "API-10 (just started): Cancel returns the button with no failure text",
+      "ok": true,
+      "detail": {
+        "text": "Or sign in to Codex App Server here: Sign in to Codex App Server. The setup is checked again when you're done.",
+        "problem": [],
+        "command": [],
+        "button": 1,
+        "buttonDisabled": false,
+        "waiting": 0
+      }
+    },
+    {
+      "name": "just-started: no page error",
+      "ok": true,
+      "detail": []
+    }
+  ],
+  "observed": {
+    "API-12-r2-just-started": {
+      "secondsAfterNodeStartAtClick": 5,
+      "rowsBefore": [
+        {
+          "runtimeKind": "codex_app_server",
+          "installed": false,
+          "installedVersion": null,
+          "account": "NOT_APPLICABLE",
+          "operation": null,
+          "checkedAt": null
+        },
+        {
+          "runtimeKind": "claude_agent_sdk",
+          "installed": false,
+          "installedVersion": null,
+          "account": "NOT_APPLICABLE",
+          "operation": null,
+          "checkedAt": null
+        },
+        {
+          "runtimeKind": "antigravity_cli",
+          "installed": false,
+          "installedVersion": null,
+          "account": "NOT_APPLICABLE",
+          "operation": null,
+          "checkedAt": null
+        },
+        {
+          "runtimeKind": "grok_build",
+          "installed": false,
+          "installedVersion": null,
+          "account": "NOT_APPLICABLE",
+          "operation": null,
+          "checkedAt": null
+        },
+        {
+          "runtimeKind": "deepseek_harness",
+          "installed": false,
+          "installedVersion": null,
+          "account": "NOT_APPLICABLE",
+          "operation": null,
+          "checkedAt": null
+        }
+      ],
+      "signInPageHost": "auth.openai.com",
+      "page": {
+        "text": "Finish signing in to Codex App Server in your browser.Cancel",
+        "problem": [],
+        "command": [],
+        "button": 0,
+        "buttonDisabled": null,
+        "waiting": 1
+      },
+      "rowsAfter": [
+        {
+          "runtimeKind": "codex_app_server",
+          "installed": true,
+          "installedVersion": "0.172.0",
+          "account": "NOT_APPLICABLE",
+          "operation": {
+            "kind": "SIGN_IN",
+            "state": "RUNNING",
+            "error": null
+          },
+          "checkedAt": null
+        },
+        {
+          "runtimeKind": "claude_agent_sdk",
+          "installed": false,
+          "installedVersion": null,
+          "account": "NOT_APPLICABLE",
+          "operation": null,
+          "checkedAt": null
+        },
+        {
+          "runtimeKind": "antigravity_cli",
+          "installed": false,
+          "installedVersion": null,
+          "account": "NOT_APPLICABLE",
+          "operation": null,
+          "checkedAt": null
+        },
+        {
+          "runtimeKind": "grok_build",
+          "installed": false,
+          "installedVersion": null,
+          "account": "NOT_APPLICABLE",
+          "operation": null,
+          "checkedAt": null
+        },
+        {
+          "runtimeKind": "deepseek_harness",
+          "installed": false,
+          "installedVersion": null,
+          "account": "NOT_APPLICABLE",
+          "operation": null,
+          "checkedAt": null
+        }
+      ],
+      "ownCodexLoginProcesses": 1
+    },
+    "pageSignInTraffic": [
+      {
+        "operation": "StartAgentRuntimeSignIn",
+        "errorCodes": null
+      },
+      {
+        "operation": "CancelAgentRuntimeSignIn",
+        "errorCodes": null
+      }
+    ],
+    "pageErrors": []
+  },
+  "errors": [],
+  "finishedAt": "2026-12-07T01:18:13.118Z"
+}
+
+## r2-signin-unchecked.json
+{
+  "startedAt": "2026-12-07T01:18:18.208Z",
+  "checks": [
+    {
+      "name": "API-12-r2-checks-off: the node has checked no runtime before the press",
+      "ok": true,
+      "detail": [
+        [
+          "codex_app_server",
+          false,
+          null
+        ],
+        [
+          "claude_agent_sdk",
+          false,
+          null
+        ],
+        [
+          "antigravity_cli",
+          false,
+          null
+        ],
+        [
+          "grok_build",
+          false,
+          null
+        ],
+        [
+          "deepseek_harness",
+          false,
+          null
+        ]
+      ]
+    },
+    {
+      "name": "API-12-r2-checks-off: the press shows \"waiting\" with the approved text",
+      "ok": true,
+      "detail": "Finish signing in to Codex App Server in your browser.Cancel"
+    },
+    {
+      "name": "API-12-r2-checks-off: the real codex login runs and opened the vendor's sign-in page",
+      "ok": true,
+      "detail": [
+        1,
+        "auth.openai.com"
+      ]
+    },
+    {
+      "name": "API-12-r2-checks-off: the node's Codex row signs in, installed version read, still never checked",
+      "ok": true,
+      "detail": {
+        "runtimeKind": "codex_app_server",
+        "installed": true,
+        "installedVersion": "0.172.0",
+        "account": "NOT_APPLICABLE",
+        "operation": {
+          "kind": "SIGN_IN",
+          "state": "RUNNING",
+          "error": null
+        },
+        "checkedAt": null
+      }
+    },
+    {
+      "name": "API-12-r2-checks-off: no other runtime row was touched",
+      "ok": true
+    },
+    {
+      "name": "API-12-r2-checks-off: the page started no check",
+      "ok": true,
+      "detail": [
+        {
+          "operation": "StartAgentRuntimeSignIn",
+          "errorCodes": null
+        },
+        {
+          "operation": "StartAgentRuntimeSignIn",
+          "errorCodes": null
+        },
+        {
+          "operation": "CancelAgentRuntimeSignIn",
+          "errorCodes": null
+        },
+        {
+          "operation": "StartAgentRuntimeSignIn",
+          "errorCodes": null
+        },
+        {
+          "operation": "StartAgentRuntimeSignIn",
+          "errorCodes": null
+        },
+        {
+          "operation": "CheckAgentRuntimes",
+          "errorCodes": null
+        }
+      ]
+    },
+    {
+      "name": "API-11: the node says the sign-in did not finish",
+      "ok": true,
+      "detail": {
+        "kind": "SIGN_IN",
+        "state": "DID_NOT_FINISH",
+        "error": null
+      }
+    },
+    {
+      "name": "API-11: the notice says Studio's text, with the button again and no command",
+      "ok": true,
+      "detail": {
+        "text": "Or sign in to Codex App Server here: Sign in to Codex App Server. The setup is checked again when you're done. Sign-in didn't finish. Try again.",
+        "problem": [
+          "Sign-in didn't finish. Try again."
+        ],
+        "command": [],
+        "button": 1,
+        "buttonDisabled": false,
+        "waiting": 0
+      }
+    },
+    {
+      "name": "API-11: still said after the page is opened again",
+      "ok": true
+    },
+    {
+      "name": "API-11: zh-CN says its text",
+      "ok": true,
+      "detail": [
+        "登录未完成。请重试。"
+      ]
+    },
+    {
+      "name": "API-11: trying again shows \"waiting\" and drops the failure text",
+      "ok": true
+    },
+    {
+      "name": "API-10: Cancel stops the login and returns the button with no failure text",
+      "ok": true,
+      "detail": {
+        "afterCancel": {
+          "text": "Or sign in to Codex App Server here: Sign in to Codex App Server. The setup is checked again when you're done.",
+          "problem": [],
+          "command": [],
+          "button": 1,
+          "buttonDisabled": false,
+          "waiting": 0
+        },
+        "nodeAfterCancel": {
+          "runtimeKind": "codex_app_server",
+          "installed": true,
+          "installedVersion": "0.172.0",
+          "account": "SIGNED_OUT",
+          "operation": null,
+          "checkedAt": null
+        },
+        "completed": {
+          "node": {
+            "runtimeKind": "codex_app_server",
+            "installed": true,
+            "installedVersion": "0.172.0",
+            "account": "SIGNED_IN",
+            "operation": null,
+            "checkedAt": null
+          },
+          "setupReadsByThePage": 1,
+          "readiness": "RUNNABLE",
+          "reasonUnderEnter": 0
+        }
+      }
+    },
+    {
+      "name": "API-10: a completed sign-in re-reads the setup by itself; the notice goes and Enter enables",
+      "ok": true,
+      "detail": {
+        "node": {
+          "runtimeKind": "codex_app_server",
+          "installed": true,
+          "installedVersion": "0.172.0",
+          "account": "SIGNED_IN",
+          "operation": null,
+          "checkedAt": null
+        },
+        "setupReadsByThePage": 1,
+        "readiness": "RUNNABLE",
+        "reasonUnderEnter": 0
+      }
+    },
+    {
+      "name": "API-12: Settings afterwards checks every runtime; Codex reads installed and signed in, no failure text",
+      "ok": true,
+      "detail": {
+        "rows": [
+          [
+            "codex_app_server",
+            true,
+            "0.172.0",
+            "SIGNED_IN"
+          ],
+          [
+            "claude_agent_sdk",
+            true,
+            "2.1.335",
+            "SIGNED_OUT"
+          ],
+          [
+            "antigravity_cli",
+            true,
+            "1.5.25",
+            "SIGNED_OUT"
+          ],
+          [
+            "grok_build",
+            true,
+            "1.0.97",
+            "SIGNED_OUT"
+          ],
+          [
+            "deepseek_harness",
+            false,
+            null,
+            "NOT_APPLICABLE"
+          ]
+        ],
+        "codexRowText": "Codex App Server Installed Version 0.172.0 Updates Checking for updates… Account Signed in"
+      }
+    },
+    {
+      "name": "unchecked: no page error",
+      "ok": true,
+      "detail": []
+    }
+  ],
+  "observed": {
+    "API-12-r2-checks-off": {
+      "secondsAfterNodeStartAtClick": 140,
+      "rowsBefore": [
+        {
+          "runtimeKind": "codex_app_server",
+          "installed": false,
+          "installedVersion": null,
+          "account": "NOT_APPLICABLE",
+          "operation": null,
+          "checkedAt": null
+        },
+        {
+          "runtimeKind": "claude_agent_sdk",
+          "installed": false,
+          "installedVersion": null,
+          "account": "NOT_APPLICABLE",
+          "operation": null,
+          "checkedAt": null
+        },
+        {
+          "runtimeKind": "antigravity_cli",
+          "installed": false,
+          "installedVersion": null,
+          "account": "NOT_APPLICABLE",
+          "operation": null,
+          "checkedAt": null
+        },
+        {
+          "runtimeKind": "grok_build",
+          "installed": false,
+          "installedVersion": null,
+          "account": "NOT_APPLICABLE",
+          "operation": null,
+          "checkedAt": null
+        },
+        {
+          "runtimeKind": "deepseek_harness",
+          "installed": false,
+          "installedVersion": null,
+          "account": "NOT_APPLICABLE",
+          "operation": null,
+          "checkedAt": null
+        }
+      ],
+      "signInPageHost": "auth.openai.com",
+      "page": {
+        "text": "Finish signing in to Codex App Server in your browser.Cancel",
+        "problem": [],
+        "command": [],
+        "button": 0,
+        "buttonDisabled": null,
+        "waiting": 1
+      },
+      "rowsAfter": [
+        {
+          "runtimeKind": "codex_app_server",
+          "installed": true,
+          "installedVersion": "0.172.0",
+          "account": "NOT_APPLICABLE",
+          "operation": {
+            "kind": "SIGN_IN",
+            "state": "RUNNING",
+            "error": null
+          },
+          "checkedAt": null
+        },
+        {
+          "runtimeKind": "claude_agent_sdk",
+          "installed": false,
+          "installedVersion": null,
+          "account": "NOT_APPLICABLE",
+          "operation": null,
+          "checkedAt": null
+        },
+        {
+          "runtimeKind": "antigravity_cli",
+          "installed": false,
+          "installedVersion": null,
+          "account": "NOT_APPLICABLE",
+          "operation": null,
+          "checkedAt": null
+        },
+        {
+          "runtimeKind": "grok_build",
+          "installed": false,
+          "installedVersion": null,
+          "account": "NOT_APPLICABLE",
+          "operation": null,
+          "checkedAt": null
+        },
+        {
+          "runtimeKind": "deepseek_harness",
+          "installed": false,
+          "installedVersion": null,
+          "account": "NOT_APPLICABLE",
+          "operation": null,
+          "checkedAt": null
+        }
+      ],
+      "ownCodexLoginProcesses": 1
+    },
+    "API-11": {
+      "declineCallbackStatus": 200,
+      "page": {
+        "text": "Or sign in to Codex App Server here: Sign in to Codex App Server. The setup is checked again when you're done. Sign-in didn't finish. Try again.",
+        "problem": [
+          "Sign-in didn't finish. Try again."
+        ],
+        "command": [],
+        "button": 1,
+        "buttonDisabled": false,
+        "waiting": 0
+      },
+      "node": {
+        "runtimeKind": "codex_app_server",
+        "installed": true,
+        "installedVersion": "0.172.0",
+        "account": "SIGNED_OUT",
+        "operation": {
+          "kind": "SIGN_IN",
+          "state": "DID_NOT_FINISH",
+          "error": null
+        },
+        "checkedAt": null
+      },
+      "notice": {
+        "title": [
+          "Brief Studio can't run yet"
+        ],
+        "problem": [
+          "Brief Studio is set to use Codex App Server, which isn't signed in on this computer."
+        ],
+        "effect": [
+          "Until this is fixed, Brief Studio can't start its agents, so you can't enter it yet."
+        ],
+        "fixes": [
+          "Choose another runtime or model below (for example Claude, a model with an API key, or a local model), then press Save. Or sign in to Codex App Server here: Sign in to Codex App Server. The setup is checked again when you're done. Sign-in didn't finish. Try again."
+        ],
+        "reasonUnderEnter": [
+          "Can't run yet: Codex App Server isn't signed in."
+        ],
+        "enterDisabled": true
+      },
+      "zh": {
+        "text": "或者在这里登录 Codex App Server： 登录 Codex App Server。完成后会自动重新检查。 登录未完成。请重试。",
+        "problem": [
+          "登录未完成。请重试。"
+        ],
+        "command": [],
+        "button": 1,
+        "buttonDisabled": false,
+        "waiting": 0
+      }
+    },
+    "API-10": {
+      "afterCancel": {
+        "text": "Or sign in to Codex App Server here: Sign in to Codex App Server. The setup is checked again when you're done.",
+        "problem": [],
+        "command": [],
+        "button": 1,
+        "buttonDisabled": false,
+        "waiting": 0
+      },
+      "nodeAfterCancel": {
+        "runtimeKind": "codex_app_server",
+        "installed": true,
+        "installedVersion": "0.172.0",
+        "account": "SIGNED_OUT",
+        "operation": null,
+        "checkedAt": null
+      },
+      "completed": {
+        "node": {
+          "runtimeKind": "codex_app_server",
+          "installed": true,
+          "installedVersion": "0.172.0",
+          "account": "SIGNED_IN",
+          "operation": null,
+          "checkedAt": null
+        },
+        "setupReadsByThePage": 1,
+        "readiness": "RUNNABLE",
+        "reasonUnderEnter": 0
+      }
+    },
+    "settingsAfter": {
+      "rows": [
+        [
+          "codex_app_server",
+          true,
+          "0.172.0",
+          "SIGNED_IN"
+        ],
+        [
+          "claude_agent_sdk",
+          true,
+          "2.1.335",
+          "SIGNED_OUT"
+        ],
+        [
+          "antigravity_cli",
+          true,
+          "1.5.25",
+          "SIGNED_OUT"
+        ],
+        [
+          "grok_build",
+          true,
+          "1.0.97",
+          "SIGNED_OUT"
+        ],
+        [
+          "deepseek_harness",
+          false,
+          null,
+          "NOT_APPLICABLE"
+        ]
+      ],
+      "codexRowText": "Codex App Server Installed Version 0.172.0 Updates Checking for updates… Account Signed in"
+    },
+    "pageSignInTraffic": [
+      {
+        "operation": "StartAgentRuntimeSignIn",
+        "errorCodes": null
+      },
+      {
+        "operation": "StartAgentRuntimeSignIn",
+        "errorCodes": null
+      },
+      {
+        "operation": "CancelAgentRuntimeSignIn",
+        "errorCodes": null
+      },
+      {
+        "operation": "StartAgentRuntimeSignIn",
+        "errorCodes": null
+      },
+      {
+        "operation": "StartAgentRuntimeSignIn",
+        "errorCodes": null
+      },
+      {
+        "operation": "CheckAgentRuntimes",
+        "errorCodes": null
+      }
+    ],
+    "pageErrors": []
+  },
+  "errors": [],
+  "finishedAt": "2026-12-07T01:21:47.885Z"
+}

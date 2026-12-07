@@ -343,6 +343,9 @@ describe('ApplicationLaunchSetupPanel', () => {
       executionResourceRef: alternateRef,
     })
 
+    // autobyteus-55 REQ-023: while the agent has unsaved changes its Save/Cancel row is pinned to the bottom of the view.
+    expect(wrapper.get('[data-testid="application-launch-setup-slot-actions"]').classes()).toEqual(expect.arrayContaining(['sticky', '-bottom-5', 'bg-white']))
+
     await wrapper.get('[data-testid="set-sparse-team-override"]').trigger('click')
     await wrapper.get('[data-testid="mark-ready"]').trigger('click')
     await wrapper.get('[data-testid="application-launch-setup-save-draftingTeam"]').trigger('click')
@@ -358,6 +361,8 @@ describe('ApplicationLaunchSetupPanel', () => {
       launchOverride: savedLaunchOverride,
     })
     expect(wrapper.text()).toContain('Setup saved.')
+    // saved: the row only says so, it is not pinned any more
+    expect(wrapper.get('[data-testid="application-launch-setup-slot-actions"]').classes()).not.toContain('sticky')
     expect(wrapper.emitted('setup-state-change')?.at(-1)?.[0]).toMatchObject({
       phase: 'ready',
       isLaunchReady: true,

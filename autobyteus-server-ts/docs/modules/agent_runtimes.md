@@ -93,7 +93,10 @@ installed version. A failed sign-in read gives `UNKNOWN`.
   or exit 0 with the same version (for example Homebrew's "Claude is up to
   date!"), gives `FAILED` with the vendor's output.
 - `startAgentRuntimeSignIn(runtimeKind)` / `cancelAgentRuntimeSignIn(runtimeKind)`
-  — Codex and Grok only. When the login process exits, the account is read
+  — Codex and Grok only. A runtime that no check has read yet has only its
+  installed version read first, so a caller that never checks (an application's
+  setup page) can start a sign-in right after the server starts; the refusals
+  below then apply. When the login process exits, the account is read
   again: signed in ends the operation, anything else (or the time-out) gives
   `DID_NOT_FINISH`. The sign-in operation carries no command, step or error,
   and no output of a login process is kept, returned or logged.

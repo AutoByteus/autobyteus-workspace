@@ -94,6 +94,25 @@ describe('ApplicationConfigurationSection', () => {
     expect(wrapper.find('[data-testid="application-configuration-save"]').exists()).toBe(false)
   })
 
+  // autobyteus-55 REQ-023 (AC-031): the row stays at the bottom of the view only while something is unsaved or saving.
+  it('pins its Save and Cancel row to the bottom of the view only while a change is unsaved', async () => {
+    const { wrapper } = await mountSection(view('NOT_SET', 'Ryan'))
+    expect(wrapper.find('[data-testid="application-configuration-actions"]').exists()).toBe(false)
+
+    await wrapper.get('#application-configuration-maxLeads').setValue('20')
+    expect(wrapper.get('[data-testid="application-configuration-actions"]').classes()).toEqual(expect.arrayContaining(['sticky', 'bottom-0', 'bg-white', 'border-t']))
+    // in the Configure panel the row reaches the edge of the view, past the panel's own bottom padding
+    await wrapper.setProps({ presentation: 'panel' })
+    expect(wrapper.get('[data-testid="application-configuration-actions"]').classes()).toContain('-bottom-5')
+    await wrapper.setProps({ presentation: 'page' })
+
+    fetchMock.mockResolvedValueOnce(okJson(view('NOT_SET', 'Ryan')))
+    await wrapper.get('[data-testid="application-configuration-save"]').trigger('click')
+    await flushPromises()
+    expect(wrapper.get('[data-testid="application-configuration-actions"]').text()).toContain('Saved')
+    expect(wrapper.get('[data-testid="application-configuration-actions"]').classes()).not.toContain('sticky')
+  })
+
   // Founder (round 3): a secret is a password field saved with the other settings; its placeholder says Saved / Not set.
   it('saves a typed secret with Save, then removes it, without ever rendering a value', async () => {
     const { wrapper, configuration } = await mountSection(view('NOT_SET', 'Ryan'))

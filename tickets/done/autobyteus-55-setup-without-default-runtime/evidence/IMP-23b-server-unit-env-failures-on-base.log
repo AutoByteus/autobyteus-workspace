@@ -1,0 +1,988 @@
+# Check: IMP-23b (the six server unit failures other than the boundary count, on the base)
+# Command: env -i ... pnpm exec vitest run tests/unit/config/app-config.test.ts tests/unit/agent-package-definitions/unreadable-package-root.test.ts tests/unit/api/rest/user-file-routes.test.ts --no-watch  (in a detached worktree of origin/personal 262545ca43, no autobyteus-55 change; dependencies linked from the ticket worktree)
+# Commit: 262545ca43 (base)
+# Environment: Linux 6.12 (linuxkit container), running as root, Node v22.23.5
+# Date: 2026-12-06
+
+
+ RUN  v4.1.12 /tmp/ev55/base-wt/autobyteus-server-ts
+
+Prisma schema loaded from prisma/schema.prisma
+Datasource "db": SQLite database "test.db" at "file:/tmp/ev55/base-wt/autobyteus-server-ts/tests/.tmp/server-data/db/test.db"
+
+Applying migration `20260203074245_init`
+Applying migration `20260208094000_add_external_channel_tables`
+Applying migration `20260209174500_add_channel_message_receipt_turn_id`
+Applying migration `20260209213000_remove_agent_conversation_tables`
+Applying migration `20260210101500_add_agent_avatar`
+Applying migration `20260210192000_add_agent_team_avatar`
+Applying migration `20260211214500_add_sync_columns_and_tombstones`
+Applying migration `20260212070000_remove_workflow_definition`
+Applying migration `20260309103000_add_channel_binding_launch_preset`
+Applying migration `20260310153000_add_channel_binding_team_definition_id`
+Applying migration `20260331102000_remove_channel_bindings_table`
+Applying migration `20260331130000_receipt_lifecycle_and_remove_channel_idempotency`
+Applying migration `20260517090000_add_app_data_migration_records`
+Applying migration `20260624090000_add_token_usage_ledger_events`
+Applying migration `20260625193000_token_usage_component_pricing_explainability`
+Applying migration `20260629120000_add_token_usage_display_fields`
+Applying migration `20260702093000_token_usage_execution_address`
+Applying migration `20260726090000_add_secret_vault`
+Applying migration `20260730090000_add_token_usage_provider_name`
+Applying migration `20260801090000_token_usage_member_display_name`
+Applying migration `20260814090000_team_run_execution_tree_v1`
+Applying migration `20260819090000_add_token_usage_run_records`
+Applying migration `20260820090000_redesign_app_data_migration_summary`
+Applying migration `20260822090000_add_token_usage_analytics`
+Applying migration `20260923130000_add_claude_sdk_usage_state`
+Applying migration `20260924120000_remove_external_channel_tables`
+Applying migration `20261009120000_token_meter_context_readings`
+
+Database reset successful
+
+The following migration(s) have been applied:
+
+migrations/
+  └─ 20260203074245_init/
+    └─ migration.sql
+  └─ 20260208094000_add_external_channel_tables/
+    └─ migration.sql
+  └─ 20260209174500_add_channel_message_receipt_turn_id/
+    └─ migration.sql
+  └─ 20260209213000_remove_agent_conversation_tables/
+    └─ migration.sql
+  └─ 20260210101500_add_agent_avatar/
+    └─ migration.sql
+  └─ 20260210192000_add_agent_team_avatar/
+    └─ migration.sql
+  └─ 20260211214500_add_sync_columns_and_tombstones/
+    └─ migration.sql
+  └─ 20260212070000_remove_workflow_definition/
+    └─ migration.sql
+  └─ 20260309103000_add_channel_binding_launch_preset/
+    └─ migration.sql
+  └─ 20260310153000_add_channel_binding_team_definition_id/
+    └─ migration.sql
+  └─ 20260331102000_remove_channel_bindings_table/
+    └─ migration.sql
+  └─ 20260331130000_receipt_lifecycle_and_remove_channel_idempotency/
+    └─ migration.sql
+  └─ 20260517090000_add_app_data_migration_records/
+    └─ migration.sql
+  └─ 20260624090000_add_token_usage_ledger_events/
+    └─ migration.sql
+  └─ 20260625193000_token_usage_component_pricing_explainability/
+    └─ migration.sql
+  └─ 20260629120000_add_token_usage_display_fields/
+    └─ migration.sql
+  └─ 20260702093000_token_usage_execution_address/
+    └─ migration.sql
+  └─ 20260726090000_add_secret_vault/
+    └─ migration.sql
+  └─ 20260730090000_add_token_usage_provider_name/
+    └─ migration.sql
+  └─ 20260801090000_token_usage_member_display_name/
+    └─ migration.sql
+  └─ 20260814090000_team_run_execution_tree_v1/
+    └─ migration.sql
+  └─ 20260819090000_add_token_usage_run_records/
+    └─ migration.sql
+  └─ 20260820090000_redesign_app_data_migration_summary/
+    └─ migration.sql
+  └─ 20260822090000_add_token_usage_analytics/
+    └─ migration.sql
+  └─ 20260923130000_add_claude_sdk_usage_state/
+    └─ migration.sql
+  └─ 20260924120000_remove_external_channel_tables/
+    └─ migration.sql
+  └─ 20261009120000_token_meter_context_readings/
+    └─ migration.sql
+
+stdout | tests/unit/config/app-config.test.ts > AppConfig > throws if AUTOBYTEUS_SERVER_HOST is missing
+Platform detection: Windows=false
+App root directory: /tmp/ev55/base-wt/autobyteus-server-ts
+App data directory: /tmp/ev55/base-wt/autobyteus-server-ts
+Custom app data directory set to: /tmp/autobyteus-config-R4tCQ5
+Updated config file path to /tmp/autobyteus-config-R4tCQ5/.env
+Loading environment from: /tmp/autobyteus-config-R4tCQ5/.env
+◇ injected env (2) from ../../../autobyteus-config-R4tCQ5/.env // tip: ◈ encrypted .env [www.dotenvx.com]
+Environment variables loaded successfully
+
+stderr | tests/unit/config/app-config.test.ts > AppConfig > throws if AUTOBYTEUS_SERVER_HOST is missing
+CRITICAL: The 'AUTOBYTEUS_SERVER_HOST' environment variable is not set. This variable is mandatory and must be provided by the environment that launches the server (e.g., Docker Compose, Electron app, or a developer's .env file) to ensure correct URL generation for clients. The server cannot start without it.
+
+stdout | tests/unit/config/app-config.test.ts > AppConfig > initializes base URL and sqlite db path when sqlite DB config is selected
+Platform detection: Windows=false
+App root directory: /tmp/ev55/base-wt/autobyteus-server-ts
+App data directory: /tmp/ev55/base-wt/autobyteus-server-ts
+Custom app data directory set to: /tmp/autobyteus-config-H01h4S
+Updated config file path to /tmp/autobyteus-config-H01h4S/.env
+Loading environment from: /tmp/autobyteus-config-H01h4S/.env
+◇ injected env (3) from ../../../autobyteus-config-H01h4S/.env // tip: ⌘ override existing { override: true }
+Environment variables loaded successfully
+Server public base URL configured to: http://localhost:8000
+=== Starting logging configuration ===
+Logging config file is ignored in Node.js: /tmp/ev55/base-wt/autobyteus-server-ts/logging_config.ini
+============================================================
+SERVER PUBLIC URL: http://localhost:8000
+APP ROOT DIRECTORY: /tmp/ev55/base-wt/autobyteus-server-ts
+APP DATA DIRECTORY: /tmp/autobyteus-config-H01h4S
+DB DIRECTORY: /tmp/autobyteus-config-H01h4S/db
+LOGS DIRECTORY: /tmp/autobyteus-config-H01h4S/logs
+DOWNLOAD DIRECTORY: /tmp/autobyteus-config-H01h4S/download
+MEMORY DIRECTORY: /tmp/autobyteus-config-H01h4S/memory
+============================================================
+
+stdout | tests/unit/config/app-config.test.ts > AppConfig > ignores an inherited DATABASE_URL: the database is the data folder's own, and the process value is left alone
+Platform detection: Windows=false
+App root directory: /tmp/ev55/base-wt/autobyteus-server-ts
+App data directory: /tmp/autobyteus-config-REXj4T
+Config file path: /tmp/autobyteus-config-REXj4T/.env
+Loading environment from: /tmp/autobyteus-config-REXj4T/.env
+◇ injected env (2) from ../../../autobyteus-config-REXj4T/.env // tip: ⌘ multiple files { path: ['.env.local', '.env'] }
+Environment variables loaded successfully
+Server public base URL configured to: http://localhost:8000
+=== Starting logging configuration ===
+Logging config file is ignored in Node.js: /tmp/ev55/base-wt/autobyteus-server-ts/logging_config.ini
+============================================================
+SERVER PUBLIC URL: http://localhost:8000
+APP ROOT DIRECTORY: /tmp/ev55/base-wt/autobyteus-server-ts
+APP DATA DIRECTORY: /tmp/autobyteus-config-REXj4T
+DB DIRECTORY: /tmp/autobyteus-config-REXj4T/db
+LOGS DIRECTORY: /tmp/autobyteus-config-REXj4T/logs
+DOWNLOAD DIRECTORY: /tmp/autobyteus-config-REXj4T/download
+MEMORY DIRECTORY: /tmp/autobyteus-config-REXj4T/memory
+============================================================
+
+stdout | tests/unit/config/app-config.test.ts > AppConfig > retires DATABASE_URL, DB_TYPE and AUTOBYTEUS_LOG_DIR lines from the data folder's .env (file only; other bytes unchanged)
+Platform detection: Windows=false
+App root directory: /tmp/ev55/base-wt/autobyteus-server-ts
+App data directory: /tmp/autobyteus-config-KCysgY
+Config file path: /tmp/autobyteus-config-KCysgY/.env
+Loading environment from: /tmp/autobyteus-config-KCysgY/.env
+◇ injected env (6) from ../../../autobyteus-config-KCysgY/.env // tip: ⌘ multiple files { path: ['.env.local', '.env'] }
+Environment variables loaded successfully
+Server public base URL configured to: http://localhost:8000
+=== Starting logging configuration ===
+Logging config file is ignored in Node.js: /tmp/ev55/base-wt/autobyteus-server-ts/logging_config.ini
+============================================================
+SERVER PUBLIC URL: http://localhost:8000
+APP ROOT DIRECTORY: /tmp/ev55/base-wt/autobyteus-server-ts
+APP DATA DIRECTORY: /tmp/autobyteus-config-KCysgY
+DB DIRECTORY: /tmp/autobyteus-config-KCysgY/db
+LOGS DIRECTORY: /tmp/autobyteus-config-KCysgY/logs
+DOWNLOAD DIRECTORY: /tmp/autobyteus-config-KCysgY/download
+MEMORY DIRECTORY: /tmp/autobyteus-config-KCysgY/memory
+============================================================
+
+stdout | tests/unit/config/app-config.test.ts > AppConfig > names the database by APP_ENV=development: development.db
+Platform detection: Windows=false
+App root directory: /tmp/ev55/base-wt/autobyteus-server-ts
+App data directory: /tmp/autobyteus-config-ff5LZ1
+Config file path: /tmp/autobyteus-config-ff5LZ1/.env
+Loading environment from: /tmp/autobyteus-config-ff5LZ1/.env
+◇ injected env (2) from ../../../autobyteus-config-ff5LZ1/.env // tip: ⌁ auth for agents [www.vestauth.com]
+Environment variables loaded successfully
+Server public base URL configured to: http://localhost:8000
+=== Starting logging configuration ===
+Logging config file is ignored in Node.js: /tmp/ev55/base-wt/autobyteus-server-ts/logging_config.ini
+============================================================
+SERVER PUBLIC URL: http://localhost:8000
+APP ROOT DIRECTORY: /tmp/ev55/base-wt/autobyteus-server-ts
+APP DATA DIRECTORY: /tmp/autobyteus-config-ff5LZ1
+DB DIRECTORY: /tmp/autobyteus-config-ff5LZ1/db
+LOGS DIRECTORY: /tmp/autobyteus-config-ff5LZ1/logs
+DOWNLOAD DIRECTORY: /tmp/autobyteus-config-ff5LZ1/download
+MEMORY DIRECTORY: /tmp/autobyteus-config-ff5LZ1/memory
+============================================================
+
+stdout | tests/unit/config/app-config.test.ts > AppConfig > names the database by APP_ENV=test: test.db
+Platform detection: Windows=false
+App root directory: /tmp/ev55/base-wt/autobyteus-server-ts
+App data directory: /tmp/autobyteus-config-b0bLFE
+Config file path: /tmp/autobyteus-config-b0bLFE/.env
+Loading environment from: /tmp/autobyteus-config-b0bLFE/.env
+◇ injected env (2) from ../../../autobyteus-config-b0bLFE/.env // tip: ⌘ multiple files { path: ['.env.local', '.env'] }
+Environment variables loaded successfully
+Server public base URL configured to: http://localhost:8000
+=== Starting logging configuration ===
+Logging config file is ignored in Node.js: /tmp/ev55/base-wt/autobyteus-server-ts/logging_config.ini
+============================================================
+SERVER PUBLIC URL: http://localhost:8000
+APP ROOT DIRECTORY: /tmp/ev55/base-wt/autobyteus-server-ts
+APP DATA DIRECTORY: /tmp/autobyteus-config-b0bLFE
+DB DIRECTORY: /tmp/autobyteus-config-b0bLFE/db
+LOGS DIRECTORY: /tmp/autobyteus-config-b0bLFE/logs
+DOWNLOAD DIRECTORY: /tmp/autobyteus-config-b0bLFE/download
+MEMORY DIRECTORY: /tmp/autobyteus-config-b0bLFE/memory
+============================================================
+
+stdout | tests/unit/config/app-config.test.ts > AppConfig > names the database by APP_ENV=production: production.db
+Platform detection: Windows=false
+App root directory: /tmp/ev55/base-wt/autobyteus-server-ts
+App data directory: /tmp/autobyteus-config-djgDiK
+Config file path: /tmp/autobyteus-config-djgDiK/.env
+Loading environment from: /tmp/autobyteus-config-djgDiK/.env
+◇ injected env (2) from ../../../autobyteus-config-djgDiK/.env // tip: ⌘ enable debugging { debug: true }
+Environment variables loaded successfully
+Server public base URL configured to: http://localhost:8000
+=== Starting logging configuration ===
+Logging config file is ignored in Node.js: /tmp/ev55/base-wt/autobyteus-server-ts/logging_config.ini
+============================================================
+SERVER PUBLIC URL: http://localhost:8000
+APP ROOT DIRECTORY: /tmp/ev55/base-wt/autobyteus-server-ts
+APP DATA DIRECTORY: /tmp/autobyteus-config-djgDiK
+DB DIRECTORY: /tmp/autobyteus-config-djgDiK/db
+LOGS DIRECTORY: /tmp/autobyteus-config-djgDiK/logs
+DOWNLOAD DIRECTORY: /tmp/autobyteus-config-djgDiK/download
+MEMORY DIRECTORY: /tmp/autobyteus-config-djgDiK/memory
+============================================================
+
+stdout | tests/unit/config/app-config.test.ts > AppConfig > names the database by APP_ENV=staging: production.db
+Platform detection: Windows=false
+App root directory: /tmp/ev55/base-wt/autobyteus-server-ts
+App data directory: /tmp/autobyteus-config-0QvGxW
+Config file path: /tmp/autobyteus-config-0QvGxW/.env
+Loading environment from: /tmp/autobyteus-config-0QvGxW/.env
+◇ injected env (2) from ../../../autobyteus-config-0QvGxW/.env // tip: ◈ encrypted .env [www.dotenvx.com]
+Environment variables loaded successfully
+Server public base URL configured to: http://localhost:8000
+=== Starting logging configuration ===
+Logging config file is ignored in Node.js: /tmp/ev55/base-wt/autobyteus-server-ts/logging_config.ini
+============================================================
+SERVER PUBLIC URL: http://localhost:8000
+APP ROOT DIRECTORY: /tmp/ev55/base-wt/autobyteus-server-ts
+APP DATA DIRECTORY: /tmp/autobyteus-config-0QvGxW
+DB DIRECTORY: /tmp/autobyteus-config-0QvGxW/db
+LOGS DIRECTORY: /tmp/autobyteus-config-0QvGxW/logs
+DOWNLOAD DIRECTORY: /tmp/autobyteus-config-0QvGxW/download
+MEMORY DIRECTORY: /tmp/autobyteus-config-0QvGxW/memory
+============================================================
+
+stdout | tests/unit/config/app-config.test.ts > AppConfig > publishes the data folder's memory location, replacing an inherited AUTOBYTEUS_MEMORY_DIR
+Platform detection: Windows=false
+App root directory: /tmp/ev55/base-wt/autobyteus-server-ts
+App data directory: /tmp/autobyteus-config-zRVXEl
+Config file path: /tmp/autobyteus-config-zRVXEl/.env
+Loading environment from: /tmp/autobyteus-config-zRVXEl/.env
+◇ injected env (2) from ../../../autobyteus-config-zRVXEl/.env // tip: ⌘ enable debugging { debug: true }
+Environment variables loaded successfully
+Server public base URL configured to: http://localhost:8000
+=== Starting logging configuration ===
+Logging config file is ignored in Node.js: /tmp/ev55/base-wt/autobyteus-server-ts/logging_config.ini
+============================================================
+SERVER PUBLIC URL: http://localhost:8000
+APP ROOT DIRECTORY: /tmp/ev55/base-wt/autobyteus-server-ts
+APP DATA DIRECTORY: /tmp/autobyteus-config-zRVXEl
+DB DIRECTORY: /tmp/autobyteus-config-zRVXEl/db
+LOGS DIRECTORY: /tmp/autobyteus-config-zRVXEl/logs
+DOWNLOAD DIRECTORY: /tmp/autobyteus-config-zRVXEl/download
+MEMORY DIRECTORY: /tmp/autobyteus-config-zRVXEl/memory
+============================================================
+
+stdout | tests/unit/config/app-config.test.ts > AppConfig > refuses to set the retired location setting DATABASE_URL
+Platform detection: Windows=false
+App root directory: /tmp/ev55/base-wt/autobyteus-server-ts
+App data directory: /tmp/autobyteus-config-qsI4bT
+Config file path: /tmp/autobyteus-config-qsI4bT/.env
+Loading environment from: /tmp/autobyteus-config-qsI4bT/.env
+◇ injected env (2) from ../../../autobyteus-config-qsI4bT/.env // tip: ◈ secrets for agents [www.dotenvx.com]
+Environment variables loaded successfully
+Server public base URL configured to: http://localhost:8000
+=== Starting logging configuration ===
+Logging config file is ignored in Node.js: /tmp/ev55/base-wt/autobyteus-server-ts/logging_config.ini
+============================================================
+SERVER PUBLIC URL: http://localhost:8000
+APP ROOT DIRECTORY: /tmp/ev55/base-wt/autobyteus-server-ts
+APP DATA DIRECTORY: /tmp/autobyteus-config-qsI4bT
+DB DIRECTORY: /tmp/autobyteus-config-qsI4bT/db
+LOGS DIRECTORY: /tmp/autobyteus-config-qsI4bT/logs
+DOWNLOAD DIRECTORY: /tmp/autobyteus-config-qsI4bT/download
+MEMORY DIRECTORY: /tmp/autobyteus-config-qsI4bT/memory
+============================================================
+
+stdout | tests/unit/config/app-config.test.ts > AppConfig > refuses to set the retired location setting DB_TYPE
+Platform detection: Windows=false
+App root directory: /tmp/ev55/base-wt/autobyteus-server-ts
+App data directory: /tmp/autobyteus-config-tyFxf2
+Config file path: /tmp/autobyteus-config-tyFxf2/.env
+Loading environment from: /tmp/autobyteus-config-tyFxf2/.env
+◇ injected env (2) from ../../../autobyteus-config-tyFxf2/.env // tip: ⌁ auth for agents [www.vestauth.com]
+Environment variables loaded successfully
+Server public base URL configured to: http://localhost:8000
+=== Starting logging configuration ===
+Logging config file is ignored in Node.js: /tmp/ev55/base-wt/autobyteus-server-ts/logging_config.ini
+============================================================
+SERVER PUBLIC URL: http://localhost:8000
+APP ROOT DIRECTORY: /tmp/ev55/base-wt/autobyteus-server-ts
+APP DATA DIRECTORY: /tmp/autobyteus-config-tyFxf2
+DB DIRECTORY: /tmp/autobyteus-config-tyFxf2/db
+LOGS DIRECTORY: /tmp/autobyteus-config-tyFxf2/logs
+DOWNLOAD DIRECTORY: /tmp/autobyteus-config-tyFxf2/download
+MEMORY DIRECTORY: /tmp/autobyteus-config-tyFxf2/memory
+============================================================
+
+stdout | tests/unit/config/app-config.test.ts > AppConfig > refuses to set the retired location setting AUTOBYTEUS_LOG_DIR
+Platform detection: Windows=false
+App root directory: /tmp/ev55/base-wt/autobyteus-server-ts
+App data directory: /tmp/autobyteus-config-d5zRk5
+Config file path: /tmp/autobyteus-config-d5zRk5/.env
+Loading environment from: /tmp/autobyteus-config-d5zRk5/.env
+◇ injected env (2) from ../../../autobyteus-config-d5zRk5/.env // tip: ◈ encrypted .env [www.dotenvx.com]
+Environment variables loaded successfully
+Server public base URL configured to: http://localhost:8000
+=== Starting logging configuration ===
+Logging config file is ignored in Node.js: /tmp/ev55/base-wt/autobyteus-server-ts/logging_config.ini
+============================================================
+SERVER PUBLIC URL: http://localhost:8000
+APP ROOT DIRECTORY: /tmp/ev55/base-wt/autobyteus-server-ts
+APP DATA DIRECTORY: /tmp/autobyteus-config-d5zRk5
+DB DIRECTORY: /tmp/autobyteus-config-d5zRk5/db
+LOGS DIRECTORY: /tmp/autobyteus-config-d5zRk5/logs
+DOWNLOAD DIRECTORY: /tmp/autobyteus-config-d5zRk5/download
+MEMORY DIRECTORY: /tmp/autobyteus-config-d5zRk5/memory
+============================================================
+
+stdout | tests/unit/config/app-config.test.ts > AppConfig > throws if getBaseUrl is called before initialize
+Platform detection: Windows=false
+App root directory: /tmp/ev55/base-wt/autobyteus-server-ts
+App data directory: /tmp/ev55/base-wt/autobyteus-server-ts
+
+stdout | tests/unit/config/app-config.test.ts > AppConfig > sets custom app data dir when valid
+Platform detection: Windows=false
+App root directory: /tmp/ev55/base-wt/autobyteus-server-ts
+App data directory: /tmp/ev55/base-wt/autobyteus-server-ts
+Custom app data directory set to: /tmp/autobyteus-config-Z5jm6u
+Updated config file path to /tmp/autobyteus-config-Z5jm6u/.env
+
+stdout | tests/unit/config/app-config.test.ts > AppConfig > accepts an initial app data dir in the constructor
+Platform detection: Windows=false
+App root directory: /tmp/ev55/base-wt/autobyteus-server-ts
+App data directory: /tmp/autobyteus-config-lq9ZB4
+
+stdout | tests/unit/config/app-config.test.ts > AppConfig > clears stale AUTOBYTEUS_MEMORY_DIR when switching to a custom app data dir
+Platform detection: Windows=false
+App root directory: /tmp/ev55/base-wt/autobyteus-server-ts
+App data directory: /tmp/ev55/base-wt/autobyteus-server-ts
+Custom app data directory set to: /tmp/autobyteus-config-G3KNfv
+Updated config file path to /tmp/autobyteus-config-G3KNfv/.env
+Loading environment from: /tmp/autobyteus-config-G3KNfv/.env
+◇ injected env (1) from ../../../autobyteus-config-G3KNfv/.env // tip: ◈ encrypted .env [www.dotenvx.com]
+Environment variables loaded successfully
+Server public base URL configured to: http://localhost:8000
+=== Starting logging configuration ===
+Logging config file is ignored in Node.js: /tmp/ev55/base-wt/autobyteus-server-ts/logging_config.ini
+============================================================
+SERVER PUBLIC URL: http://localhost:8000
+APP ROOT DIRECTORY: /tmp/ev55/base-wt/autobyteus-server-ts
+APP DATA DIRECTORY: /tmp/autobyteus-config-G3KNfv
+DB DIRECTORY: /tmp/autobyteus-config-G3KNfv/db
+LOGS DIRECTORY: /tmp/autobyteus-config-G3KNfv/logs
+DOWNLOAD DIRECTORY: /tmp/autobyteus-config-G3KNfv/download
+MEMORY DIRECTORY: /tmp/autobyteus-config-G3KNfv/memory
+============================================================
+
+stdout | tests/unit/config/app-config.test.ts > AppConfig > throws when setting custom app data dir after initialize
+Platform detection: Windows=false
+App root directory: /tmp/ev55/base-wt/autobyteus-server-ts
+App data directory: /tmp/ev55/base-wt/autobyteus-server-ts
+Custom app data directory set to: /tmp/autobyteus-config-zeJ04f
+Updated config file path to /tmp/autobyteus-config-zeJ04f/.env
+Loading environment from: /tmp/autobyteus-config-zeJ04f/.env
+◇ injected env (1) from ../../../autobyteus-config-zeJ04f/.env // tip: ⌘ override existing { override: true }
+Environment variables loaded successfully
+Server public base URL configured to: http://localhost:8000
+=== Starting logging configuration ===
+Logging config file is ignored in Node.js: /tmp/ev55/base-wt/autobyteus-server-ts/logging_config.ini
+============================================================
+SERVER PUBLIC URL: http://localhost:8000
+APP ROOT DIRECTORY: /tmp/ev55/base-wt/autobyteus-server-ts
+APP DATA DIRECTORY: /tmp/autobyteus-config-zeJ04f
+DB DIRECTORY: /tmp/autobyteus-config-zeJ04f/db
+LOGS DIRECTORY: /tmp/autobyteus-config-zeJ04f/logs
+DOWNLOAD DIRECTORY: /tmp/autobyteus-config-zeJ04f/download
+MEMORY DIRECTORY: /tmp/autobyteus-config-zeJ04f/memory
+============================================================
+
+stdout | tests/unit/config/app-config.test.ts > AppConfig > throws when setting custom app data dir for non-existent path
+Platform detection: Windows=false
+App root directory: /tmp/ev55/base-wt/autobyteus-server-ts
+App data directory: /tmp/ev55/base-wt/autobyteus-server-ts
+
+stdout | tests/unit/config/app-config.test.ts > AppConfig > returns additional skills dirs that exist
+Platform detection: Windows=false
+App root directory: /tmp/ev55/base-wt/autobyteus-server-ts
+App data directory: /tmp/ev55/base-wt/autobyteus-server-ts
+
+stderr | tests/unit/config/app-config.test.ts > AppConfig > returns additional skills dirs that exist
+Skill path does not exist or is not a directory: /nope
+
+stdout | tests/unit/config/app-config.test.ts > AppConfig > returns additional agent package roots that are absolute and exist
+Platform detection: Windows=false
+App root directory: /tmp/ev55/base-wt/autobyteus-server-ts
+App data directory: /tmp/ev55/base-wt/autobyteus-server-ts
+
+stderr | tests/unit/config/app-config.test.ts > AppConfig > returns additional agent package roots that are absolute and exist
+Agent package root path must be absolute and will be ignored: relative-source
+Agent package root path does not exist or is not a directory: /nope
+
+stdout | tests/unit/config/app-config.test.ts > AppConfig > returns every registered agent package root, including missing ones, absolute and deduplicated
+Platform detection: Windows=false
+App root directory: /tmp/ev55/base-wt/autobyteus-server-ts
+App data directory: /tmp/ev55/base-wt/autobyteus-server-ts
+
+stderr | tests/unit/config/app-config.test.ts > AppConfig > returns every registered agent package root, including missing ones, absolute and deduplicated
+Agent package root path must be absolute and will be ignored: relative-source
+Agent package root path must be absolute and will be ignored: relative-source
+Agent package root path does not exist or is not a directory: /tmp/autobyteus-config-cQCvRC/moved-away
+
+stdout | tests/unit/config/app-config.test.ts > AppConfig > returns additional application package roots that are absolute, existing, and deduplicated
+Platform detection: Windows=false
+App root directory: /tmp/ev55/base-wt/autobyteus-server-ts
+App data directory: /tmp/ev55/base-wt/autobyteus-server-ts
+
+stderr | tests/unit/config/app-config.test.ts > AppConfig > returns additional application package roots that are absolute, existing, and deduplicated
+Application package root path must be absolute and will be ignored: relative-root
+Application package root path does not exist or is not a directory: /nope
+
+stdout | tests/unit/config/app-config.test.ts > AppConfig > exposes md-centric agent/team path helpers
+Platform detection: Windows=false
+App root directory: /tmp/ev55/base-wt/autobyteus-server-ts
+App data directory: /tmp/ev55/base-wt/autobyteus-server-ts
+Custom app data directory set to: /tmp/autobyteus-config-DmVpDG
+Updated config file path to /tmp/autobyteus-config-DmVpDG/.env
+Loading environment from: /tmp/autobyteus-config-DmVpDG/.env
+◇ injected env (1) from ../../../autobyteus-config-DmVpDG/.env // tip: ⌘ enable debugging { debug: true }
+Environment variables loaded successfully
+Server public base URL configured to: http://localhost:8000
+=== Starting logging configuration ===
+Logging config file is ignored in Node.js: /tmp/ev55/base-wt/autobyteus-server-ts/logging_config.ini
+============================================================
+SERVER PUBLIC URL: http://localhost:8000
+APP ROOT DIRECTORY: /tmp/ev55/base-wt/autobyteus-server-ts
+APP DATA DIRECTORY: /tmp/autobyteus-config-DmVpDG
+DB DIRECTORY: /tmp/autobyteus-config-DmVpDG/db
+LOGS DIRECTORY: /tmp/autobyteus-config-DmVpDG/logs
+DOWNLOAD DIRECTORY: /tmp/autobyteus-config-DmVpDG/download
+MEMORY DIRECTORY: /tmp/autobyteus-config-DmVpDG/memory
+============================================================
+
+stdout | tests/unit/config/app-config.test.ts > AppConfig > sets and gets config values and updates the env file
+Platform detection: Windows=false
+App root directory: /tmp/ev55/base-wt/autobyteus-server-ts
+App data directory: /tmp/ev55/base-wt/autobyteus-server-ts
+Custom app data directory set to: /tmp/autobyteus-config-GaWkru
+Updated config file path to /tmp/autobyteus-config-GaWkru/.env
+
+stdout | tests/unit/config/app-config.test.ts > AppConfig > discards the exact retired stream-parser key while preserving unrelated settings
+Platform detection: Windows=false
+App root directory: /tmp/ev55/base-wt/autobyteus-server-ts
+App data directory: /tmp/autobyteus-config-eIAt8f
+Config file path: /tmp/autobyteus-config-eIAt8f/.env
+Loading environment from: /tmp/autobyteus-config-eIAt8f/.env
+◇ injected env (3) from ../../../autobyteus-config-eIAt8f/.env // tip: ◈ encrypted .env [www.dotenvx.com]
+Environment variables loaded successfully
+Server public base URL configured to: http://localhost:8000
+=== Starting logging configuration ===
+Logging config file is ignored in Node.js: /tmp/ev55/base-wt/autobyteus-server-ts/logging_config.ini
+============================================================
+SERVER PUBLIC URL: http://localhost:8000
+APP ROOT DIRECTORY: /tmp/ev55/base-wt/autobyteus-server-ts
+APP DATA DIRECTORY: /tmp/autobyteus-config-eIAt8f
+DB DIRECTORY: /tmp/autobyteus-config-eIAt8f/db
+LOGS DIRECTORY: /tmp/autobyteus-config-eIAt8f/logs
+DOWNLOAD DIRECTORY: /tmp/autobyteus-config-eIAt8f/download
+MEMORY DIRECTORY: /tmp/autobyteus-config-eIAt8f/memory
+============================================================
+
+stdout | tests/unit/config/app-config.test.ts > AppConfig > discards the removed Skill Improvement settings and leaves every other line byte-identical (F-7)
+Platform detection: Windows=false
+App root directory: /tmp/ev55/base-wt/autobyteus-server-ts
+App data directory: /tmp/autobyteus-config-XI2smX
+Config file path: /tmp/autobyteus-config-XI2smX/.env
+Loading environment from: /tmp/autobyteus-config-XI2smX/.env
+◇ injected env (7) from ../../../autobyteus-config-XI2smX/.env // tip: ◈ secrets for agents [www.dotenvx.com]
+Environment variables loaded successfully
+Server public base URL configured to: http://localhost:8000
+=== Starting logging configuration ===
+Logging config file is ignored in Node.js: /tmp/ev55/base-wt/autobyteus-server-ts/logging_config.ini
+============================================================
+SERVER PUBLIC URL: http://localhost:8000
+APP ROOT DIRECTORY: /tmp/ev55/base-wt/autobyteus-server-ts
+APP DATA DIRECTORY: /tmp/autobyteus-config-XI2smX
+DB DIRECTORY: /tmp/autobyteus-config-XI2smX/db
+LOGS DIRECTORY: /tmp/autobyteus-config-XI2smX/logs
+DOWNLOAD DIRECTORY: /tmp/autobyteus-config-XI2smX/download
+MEMORY DIRECTORY: /tmp/autobyteus-config-XI2smX/memory
+============================================================
+
+stdout | tests/unit/config/app-config.test.ts > AppConfig > rejects the exact retired key through normal and durable writes
+Platform detection: Windows=false
+App root directory: /tmp/ev55/base-wt/autobyteus-server-ts
+App data directory: /tmp/autobyteus-config-QiFdoi
+
+stdout | tests/unit/config/app-config.test.ts > AppConfig > keeps the retired key inert in-session when its persisted file is read-only
+Platform detection: Windows=false
+App root directory: /tmp/ev55/base-wt/autobyteus-server-ts
+App data directory: /tmp/autobyteus-config-HY5Lf0
+Config file path: /tmp/autobyteus-config-HY5Lf0/.env
+Loading environment from: /tmp/autobyteus-config-HY5Lf0/.env
+◇ injected env (3) from ../../../autobyteus-config-HY5Lf0/.env // tip: ◈ secrets for agents [www.dotenvx.com]
+Environment variables loaded successfully
+Server public base URL configured to: http://localhost:8000
+=== Starting logging configuration ===
+Logging config file is ignored in Node.js: /tmp/ev55/base-wt/autobyteus-server-ts/logging_config.ini
+============================================================
+SERVER PUBLIC URL: http://localhost:8000
+APP ROOT DIRECTORY: /tmp/ev55/base-wt/autobyteus-server-ts
+APP DATA DIRECTORY: /tmp/autobyteus-config-HY5Lf0
+DB DIRECTORY: /tmp/autobyteus-config-HY5Lf0/db
+LOGS DIRECTORY: /tmp/autobyteus-config-HY5Lf0/logs
+DOWNLOAD DIRECTORY: /tmp/autobyteus-config-HY5Lf0/download
+MEMORY DIRECTORY: /tmp/autobyteus-config-HY5Lf0/memory
+============================================================
+
+stdout | tests/unit/config/app-config.test.ts > AppConfig > durably replaces the env file before publishing runtime state
+Platform detection: Windows=false
+App root directory: /tmp/ev55/base-wt/autobyteus-server-ts
+App data directory: /tmp/autobyteus-config-8onqBY
+Config file path: /tmp/autobyteus-config-8onqBY/.env
+Loading environment from: /tmp/autobyteus-config-8onqBY/.env
+◇ injected env (2) from ../../../autobyteus-config-8onqBY/.env // tip: ⌘ enable debugging { debug: true }
+Environment variables loaded successfully
+Server public base URL configured to: http://localhost:8000
+=== Starting logging configuration ===
+Logging config file is ignored in Node.js: /tmp/ev55/base-wt/autobyteus-server-ts/logging_config.ini
+============================================================
+SERVER PUBLIC URL: http://localhost:8000
+APP ROOT DIRECTORY: /tmp/ev55/base-wt/autobyteus-server-ts
+APP DATA DIRECTORY: /tmp/autobyteus-config-8onqBY
+DB DIRECTORY: /tmp/autobyteus-config-8onqBY/db
+LOGS DIRECTORY: /tmp/autobyteus-config-8onqBY/logs
+DOWNLOAD DIRECTORY: /tmp/autobyteus-config-8onqBY/download
+MEMORY DIRECTORY: /tmp/autobyteus-config-8onqBY/memory
+============================================================
+
+stdout | tests/unit/config/app-config.test.ts > AppConfig > preserves the exact env file mode under a restrictive process umask
+Platform detection: Windows=false
+App root directory: /tmp/ev55/base-wt/autobyteus-server-ts
+App data directory: /tmp/autobyteus-config-jSdqdd
+Config file path: /tmp/autobyteus-config-jSdqdd/.env
+Loading environment from: /tmp/autobyteus-config-jSdqdd/.env
+◇ injected env (2) from ../../../autobyteus-config-jSdqdd/.env // tip: ⌘ override existing { override: true }
+Environment variables loaded successfully
+Server public base URL configured to: http://localhost:8000
+=== Starting logging configuration ===
+Logging config file is ignored in Node.js: /tmp/ev55/base-wt/autobyteus-server-ts/logging_config.ini
+============================================================
+SERVER PUBLIC URL: http://localhost:8000
+APP ROOT DIRECTORY: /tmp/ev55/base-wt/autobyteus-server-ts
+APP DATA DIRECTORY: /tmp/autobyteus-config-jSdqdd
+DB DIRECTORY: /tmp/autobyteus-config-jSdqdd/db
+LOGS DIRECTORY: /tmp/autobyteus-config-jSdqdd/logs
+DOWNLOAD DIRECTORY: /tmp/autobyteus-config-jSdqdd/download
+MEMORY DIRECTORY: /tmp/autobyteus-config-jSdqdd/memory
+============================================================
+
+stdout | tests/unit/config/app-config.test.ts > AppConfig > keeps file and runtime state unchanged when durable replacement fails before commit
+Platform detection: Windows=false
+App root directory: /tmp/ev55/base-wt/autobyteus-server-ts
+App data directory: /tmp/autobyteus-config-lD9MRN
+Config file path: /tmp/autobyteus-config-lD9MRN/.env
+Loading environment from: /tmp/autobyteus-config-lD9MRN/.env
+◇ injected env (2) from ../../../autobyteus-config-lD9MRN/.env // tip: ⌘ multiple files { path: ['.env.local', '.env'] }
+Environment variables loaded successfully
+Server public base URL configured to: http://localhost:8000
+=== Starting logging configuration ===
+Logging config file is ignored in Node.js: /tmp/ev55/base-wt/autobyteus-server-ts/logging_config.ini
+============================================================
+SERVER PUBLIC URL: http://localhost:8000
+APP ROOT DIRECTORY: /tmp/ev55/base-wt/autobyteus-server-ts
+APP DATA DIRECTORY: /tmp/autobyteus-config-lD9MRN
+DB DIRECTORY: /tmp/autobyteus-config-lD9MRN/db
+LOGS DIRECTORY: /tmp/autobyteus-config-lD9MRN/logs
+DOWNLOAD DIRECTORY: /tmp/autobyteus-config-lD9MRN/download
+MEMORY DIRECTORY: /tmp/autobyteus-config-lD9MRN/memory
+============================================================
+
+stdout | tests/unit/config/app-config.test.ts > AppConfig > requires initialization and retains the sensitive-setting guard for durable writes
+Platform detection: Windows=false
+App root directory: /tmp/ev55/base-wt/autobyteus-server-ts
+App data directory: /tmp/autobyteus-config-zZCEdc
+Config file path: /tmp/autobyteus-config-zZCEdc/.env
+Loading environment from: /tmp/autobyteus-config-zZCEdc/.env
+◇ injected env (1) from ../../../autobyteus-config-zZCEdc/.env // tip: ◈ encrypted .env [www.dotenvx.com]
+Environment variables loaded successfully
+Server public base URL configured to: http://localhost:8000
+=== Starting logging configuration ===
+Logging config file is ignored in Node.js: /tmp/ev55/base-wt/autobyteus-server-ts/logging_config.ini
+============================================================
+SERVER PUBLIC URL: http://localhost:8000
+APP ROOT DIRECTORY: /tmp/ev55/base-wt/autobyteus-server-ts
+APP DATA DIRECTORY: /tmp/autobyteus-config-zZCEdc
+DB DIRECTORY: /tmp/autobyteus-config-zZCEdc/db
+LOGS DIRECTORY: /tmp/autobyteus-config-zZCEdc/logs
+DOWNLOAD DIRECTORY: /tmp/autobyteus-config-zZCEdc/download
+MEMORY DIRECTORY: /tmp/autobyteus-config-zZCEdc/memory
+============================================================
+
+stdout | tests/unit/config/app-config.test.ts > AppConfig > creates temp workspace directory under the app data dir by default
+Platform detection: Windows=false
+App root directory: /tmp/ev55/base-wt/autobyteus-server-ts
+App data directory: /tmp/ev55/base-wt/autobyteus-server-ts
+Custom app data directory set to: /tmp/autobyteus-config-n2u0VF
+Updated config file path to /tmp/autobyteus-config-n2u0VF/.env
+
+stdout | tests/unit/config/app-config.test.ts > AppConfig > resolves AUTOBYTEUS_TEMP_WORKSPACE_DIR relative to app data dir
+Platform detection: Windows=false
+App root directory: /tmp/ev55/base-wt/autobyteus-server-ts
+App data directory: /tmp/ev55/base-wt/autobyteus-server-ts
+Custom app data directory set to: /tmp/autobyteus-config-v31Aw8
+Updated config file path to /tmp/autobyteus-config-v31Aw8/.env
+
+stdout | tests/unit/config/app-config.test.ts > AppConfig > loadEnvironment returns false when .env is missing
+Platform detection: Windows=false
+App root directory: /tmp/ev55/base-wt/autobyteus-server-ts
+App data directory: /tmp/ev55/base-wt/autobyteus-server-ts
+Custom app data directory set to: /tmp/autobyteus-config-empty-teuVh8
+Config file not found in new data directory: Error: Configuration file not found: /tmp/autobyteus-config-empty-teuVh8/.env
+loadEnvironment() is deprecated. Use initialize() instead.
+
+stderr | tests/unit/config/app-config.test.ts > AppConfig > loadEnvironment returns false when .env is missing
+Failed to load environment: Error: Configuration file not found: /tmp/autobyteus-config-empty-teuVh8/.env
+
+stdout | tests/unit/config/app-config.test.ts > saved retired speech selection migration > migrates gemini-3.1-flash-tts-preview before runtime and preserves unrelated bytes and mode
+Platform detection: Windows=false
+App root directory: /tmp/ev55/base-wt/autobyteus-server-ts
+App data directory: /tmp/speech-setting-uk0uqj
+Config file path: /tmp/speech-setting-uk0uqj/.env
+Loading environment from: /tmp/speech-setting-uk0uqj/.env
+◇ injected env (3) from ../../../speech-setting-uk0uqj/.env // tip: ⌁ auth for agents [www.vestauth.com]
+Environment variables loaded successfully
+Server public base URL configured to: http://localhost:8000
+=== Starting logging configuration ===
+Logging config file is ignored in Node.js: /tmp/ev55/base-wt/autobyteus-server-ts/logging_config.ini
+============================================================
+SERVER PUBLIC URL: http://localhost:8000
+APP ROOT DIRECTORY: /tmp/ev55/base-wt/autobyteus-server-ts
+APP DATA DIRECTORY: /tmp/speech-setting-uk0uqj
+DB DIRECTORY: /tmp/speech-setting-uk0uqj/db
+LOGS DIRECTORY: /tmp/speech-setting-uk0uqj/logs
+DOWNLOAD DIRECTORY: /tmp/speech-setting-uk0uqj/download
+MEMORY DIRECTORY: /tmp/speech-setting-uk0uqj/memory
+============================================================
+
+stdout | tests/unit/config/app-config.test.ts > saved retired speech selection migration > migrates gemini-2.5-flash-tts before runtime and preserves unrelated bytes and mode
+Platform detection: Windows=false
+App root directory: /tmp/ev55/base-wt/autobyteus-server-ts
+App data directory: /tmp/speech-setting-6ScppW
+Config file path: /tmp/speech-setting-6ScppW/.env
+Loading environment from: /tmp/speech-setting-6ScppW/.env
+◇ injected env (1) from ../../../speech-setting-6ScppW/.env // tip: ⌘ override existing { override: true }
+Environment variables loaded successfully
+Server public base URL configured to: http://localhost:8000
+=== Starting logging configuration ===
+Logging config file is ignored in Node.js: /tmp/ev55/base-wt/autobyteus-server-ts/logging_config.ini
+============================================================
+SERVER PUBLIC URL: http://localhost:8000
+APP ROOT DIRECTORY: /tmp/ev55/base-wt/autobyteus-server-ts
+APP DATA DIRECTORY: /tmp/speech-setting-6ScppW
+DB DIRECTORY: /tmp/speech-setting-6ScppW/db
+LOGS DIRECTORY: /tmp/speech-setting-6ScppW/logs
+DOWNLOAD DIRECTORY: /tmp/speech-setting-6ScppW/download
+MEMORY DIRECTORY: /tmp/speech-setting-6ScppW/memory
+============================================================
+
+stdout | tests/unit/config/app-config.test.ts > saved retired speech selection migration > migrates gemini-2.5-pro-tts before runtime and preserves unrelated bytes and mode
+Platform detection: Windows=false
+App root directory: /tmp/ev55/base-wt/autobyteus-server-ts
+App data directory: /tmp/speech-setting-afRZTu
+Config file path: /tmp/speech-setting-afRZTu/.env
+Loading environment from: /tmp/speech-setting-afRZTu/.env
+◇ injected env (1) from ../../../speech-setting-afRZTu/.env // tip: ⌘ multiple files { path: ['.env.local', '.env'] }
+Environment variables loaded successfully
+Server public base URL configured to: http://localhost:8000
+=== Starting logging configuration ===
+Logging config file is ignored in Node.js: /tmp/ev55/base-wt/autobyteus-server-ts/logging_config.ini
+============================================================
+SERVER PUBLIC URL: http://localhost:8000
+APP ROOT DIRECTORY: /tmp/ev55/base-wt/autobyteus-server-ts
+APP DATA DIRECTORY: /tmp/speech-setting-afRZTu
+DB DIRECTORY: /tmp/speech-setting-afRZTu/db
+LOGS DIRECTORY: /tmp/speech-setting-afRZTu/logs
+DOWNLOAD DIRECTORY: /tmp/speech-setting-afRZTu/download
+MEMORY DIRECTORY: /tmp/speech-setting-afRZTu/memory
+============================================================
+
+stdout | tests/unit/config/app-config.test.ts > saved retired speech selection migration > does not rewrite non-retired selection undefined
+Platform detection: Windows=false
+App root directory: /tmp/ev55/base-wt/autobyteus-server-ts
+App data directory: /tmp/speech-setting-1r2Ant
+Config file path: /tmp/speech-setting-1r2Ant/.env
+Loading environment from: /tmp/speech-setting-1r2Ant/.env
+◇ injected env (0) from ../../../speech-setting-1r2Ant/.env // tip: ◈ secrets for agents [www.dotenvx.com]
+Environment variables loaded successfully
+Server public base URL configured to: http://localhost:8000
+=== Starting logging configuration ===
+Logging config file is ignored in Node.js: /tmp/ev55/base-wt/autobyteus-server-ts/logging_config.ini
+============================================================
+SERVER PUBLIC URL: http://localhost:8000
+APP ROOT DIRECTORY: /tmp/ev55/base-wt/autobyteus-server-ts
+APP DATA DIRECTORY: /tmp/speech-setting-1r2Ant
+DB DIRECTORY: /tmp/speech-setting-1r2Ant/db
+LOGS DIRECTORY: /tmp/speech-setting-1r2Ant/logs
+DOWNLOAD DIRECTORY: /tmp/speech-setting-1r2Ant/download
+MEMORY DIRECTORY: /tmp/speech-setting-1r2Ant/memory
+============================================================
+
+stdout | tests/unit/config/app-config.test.ts > saved retired speech selection migration > does not rewrite non-retired selection 
+Platform detection: Windows=false
+App root directory: /tmp/ev55/base-wt/autobyteus-server-ts
+App data directory: /tmp/speech-setting-FRgZLj
+Config file path: /tmp/speech-setting-FRgZLj/.env
+Loading environment from: /tmp/speech-setting-FRgZLj/.env
+◇ injected env (1) from ../../../speech-setting-FRgZLj/.env // tip: ⌁ auth for agents [www.vestauth.com]
+Environment variables loaded successfully
+Server public base URL configured to: http://localhost:8000
+=== Starting logging configuration ===
+Logging config file is ignored in Node.js: /tmp/ev55/base-wt/autobyteus-server-ts/logging_config.ini
+============================================================
+SERVER PUBLIC URL: http://localhost:8000
+APP ROOT DIRECTORY: /tmp/ev55/base-wt/autobyteus-server-ts
+APP DATA DIRECTORY: /tmp/speech-setting-FRgZLj
+DB DIRECTORY: /tmp/speech-setting-FRgZLj/db
+LOGS DIRECTORY: /tmp/speech-setting-FRgZLj/logs
+DOWNLOAD DIRECTORY: /tmp/speech-setting-FRgZLj/download
+MEMORY DIRECTORY: /tmp/speech-setting-FRgZLj/memory
+============================================================
+
+stdout | tests/unit/config/app-config.test.ts > saved retired speech selection migration > does not rewrite non-retired selection gemini-3.8-flash-lite-tts
+Platform detection: Windows=false
+App root directory: /tmp/ev55/base-wt/autobyteus-server-ts
+App data directory: /tmp/speech-setting-uj0BS6
+Config file path: /tmp/speech-setting-uj0BS6/.env
+Loading environment from: /tmp/speech-setting-uj0BS6/.env
+◇ injected env (1) from ../../../speech-setting-uj0BS6/.env // tip: ⌘ suppress logs { quiet: true }
+Environment variables loaded successfully
+Server public base URL configured to: http://localhost:8000
+=== Starting logging configuration ===
+Logging config file is ignored in Node.js: /tmp/ev55/base-wt/autobyteus-server-ts/logging_config.ini
+============================================================
+SERVER PUBLIC URL: http://localhost:8000
+APP ROOT DIRECTORY: /tmp/ev55/base-wt/autobyteus-server-ts
+APP DATA DIRECTORY: /tmp/speech-setting-uj0BS6
+DB DIRECTORY: /tmp/speech-setting-uj0BS6/db
+LOGS DIRECTORY: /tmp/speech-setting-uj0BS6/logs
+DOWNLOAD DIRECTORY: /tmp/speech-setting-uj0BS6/download
+MEMORY DIRECTORY: /tmp/speech-setting-uj0BS6/memory
+============================================================
+
+stdout | tests/unit/config/app-config.test.ts > saved retired speech selection migration > does not rewrite non-retired selection gpt-4o-mini-tts
+Platform detection: Windows=false
+App root directory: /tmp/ev55/base-wt/autobyteus-server-ts
+App data directory: /tmp/speech-setting-JT0qnz
+Config file path: /tmp/speech-setting-JT0qnz/.env
+Loading environment from: /tmp/speech-setting-JT0qnz/.env
+◇ injected env (1) from ../../../speech-setting-JT0qnz/.env // tip: ⌘ override existing { override: true }
+Environment variables loaded successfully
+Server public base URL configured to: http://localhost:8000
+=== Starting logging configuration ===
+Logging config file is ignored in Node.js: /tmp/ev55/base-wt/autobyteus-server-ts/logging_config.ini
+============================================================
+SERVER PUBLIC URL: http://localhost:8000
+APP ROOT DIRECTORY: /tmp/ev55/base-wt/autobyteus-server-ts
+APP DATA DIRECTORY: /tmp/speech-setting-JT0qnz
+DB DIRECTORY: /tmp/speech-setting-JT0qnz/db
+LOGS DIRECTORY: /tmp/speech-setting-JT0qnz/logs
+DOWNLOAD DIRECTORY: /tmp/speech-setting-JT0qnz/download
+MEMORY DIRECTORY: /tmp/speech-setting-JT0qnz/memory
+============================================================
+
+stdout | tests/unit/config/app-config.test.ts > saved retired speech selection migration > does not rewrite non-retired selection unknown-model
+Platform detection: Windows=false
+App root directory: /tmp/ev55/base-wt/autobyteus-server-ts
+App data directory: /tmp/speech-setting-epWnU3
+Config file path: /tmp/speech-setting-epWnU3/.env
+Loading environment from: /tmp/speech-setting-epWnU3/.env
+◇ injected env (1) from ../../../speech-setting-epWnU3/.env // tip: ⌁ auth for agents [www.vestauth.com]
+Environment variables loaded successfully
+Server public base URL configured to: http://localhost:8000
+=== Starting logging configuration ===
+Logging config file is ignored in Node.js: /tmp/ev55/base-wt/autobyteus-server-ts/logging_config.ini
+============================================================
+SERVER PUBLIC URL: http://localhost:8000
+APP ROOT DIRECTORY: /tmp/ev55/base-wt/autobyteus-server-ts
+APP DATA DIRECTORY: /tmp/speech-setting-epWnU3
+DB DIRECTORY: /tmp/speech-setting-epWnU3/db
+LOGS DIRECTORY: /tmp/speech-setting-epWnU3/logs
+DOWNLOAD DIRECTORY: /tmp/speech-setting-epWnU3/download
+MEMORY DIRECTORY: /tmp/speech-setting-epWnU3/memory
+============================================================
+
+stdout | tests/unit/config/app-config.test.ts > saved retired speech selection migration > migrates the file but preserves an inherited current override
+Platform detection: Windows=false
+App root directory: /tmp/ev55/base-wt/autobyteus-server-ts
+App data directory: /tmp/speech-setting-UEbamk
+Config file path: /tmp/speech-setting-UEbamk/.env
+Loading environment from: /tmp/speech-setting-UEbamk/.env
+◇ injected env (0) from ../../../speech-setting-UEbamk/.env // tip: ⌘ suppress logs { quiet: true }
+Environment variables loaded successfully
+Server public base URL configured to: http://localhost:8000
+=== Starting logging configuration ===
+Logging config file is ignored in Node.js: /tmp/ev55/base-wt/autobyteus-server-ts/logging_config.ini
+============================================================
+SERVER PUBLIC URL: http://localhost:8000
+APP ROOT DIRECTORY: /tmp/ev55/base-wt/autobyteus-server-ts
+APP DATA DIRECTORY: /tmp/speech-setting-UEbamk
+DB DIRECTORY: /tmp/speech-setting-UEbamk/db
+LOGS DIRECTORY: /tmp/speech-setting-UEbamk/logs
+DOWNLOAD DIRECTORY: /tmp/speech-setting-UEbamk/download
+MEMORY DIRECTORY: /tmp/speech-setting-UEbamk/memory
+============================================================
+
+stdout | tests/unit/config/app-config.test.ts > saved retired speech selection migration > rejects an inherited retired override without rewriting the file
+Platform detection: Windows=false
+App root directory: /tmp/ev55/base-wt/autobyteus-server-ts
+App data directory: /tmp/speech-setting-LLnNV4
+Config file path: /tmp/speech-setting-LLnNV4/.env
+Loading environment from: /tmp/speech-setting-LLnNV4/.env
+◇ injected env (0) from ../../../speech-setting-LLnNV4/.env // tip: ⌘ suppress logs { quiet: true }
+Environment variables loaded successfully
+
+ ❯ tests/unit/config/app-config.test.ts (45 tests | 1 failed) 101ms
+     ✓ throws if AUTOBYTEUS_SERVER_HOST is missing 6ms
+     ✓ initializes base URL and sqlite db path when sqlite DB config is selected 3ms
+     ✓ ignores an inherited DATABASE_URL: the database is the data folder's own, and the process value is left alone 2ms
+     ✓ retires DATABASE_URL, DB_TYPE and AUTOBYTEUS_LOG_DIR lines from the data folder's .env (file only; other bytes unchanged) 3ms
+     ✓ names the database by APP_ENV=development: development.db 2ms
+     ✓ names the database by APP_ENV=test: test.db 2ms
+     ✓ names the database by APP_ENV=production: production.db 2ms
+     ✓ names the database by APP_ENV=staging: production.db 2ms
+     ✓ publishes the data folder's memory location, replacing an inherited AUTOBYTEUS_MEMORY_DIR 3ms
+     ✓ refuses to set the retired location setting DATABASE_URL 3ms
+     ✓ refuses to set the retired location setting DB_TYPE 2ms
+     ✓ refuses to set the retired location setting AUTOBYTEUS_LOG_DIR 2ms
+     ✓ throws if getBaseUrl is called before initialize 0ms
+     ✓ sets custom app data dir when valid 1ms
+     ✓ accepts an initial app data dir in the constructor 1ms
+     ✓ clears stale AUTOBYTEUS_MEMORY_DIR when switching to a custom app data dir 2ms
+     ✓ throws when setting custom app data dir after initialize 2ms
+     ✓ throws when setting custom app data dir for non-existent path 0ms
+     ✓ returns additional skills dirs that exist 2ms
+     ✓ returns additional agent package roots that are absolute and exist 2ms
+     ✓ returns every registered agent package root, including missing ones, absolute and deduplicated 2ms
+     ✓ returns additional application package roots that are absolute, existing, and deduplicated 2ms
+     ✓ exposes md-centric agent/team path helpers 2ms
+     ✓ sets and gets config values and updates the env file 2ms
+     ✓ discards the exact retired stream-parser key while preserving unrelated settings 2ms
+     ✓ discards the removed Skill Improvement settings and leaves every other line byte-identical (F-7) 3ms
+     ✓ rejects the exact retired key through normal and durable writes 1ms
+     × keeps the retired key inert in-session when its persisted file is read-only 8ms
+     ✓ durably replaces the env file before publishing runtime state 4ms
+     ✓ preserves the exact env file mode under a restrictive process umask 3ms
+     ✓ keeps file and runtime state unchanged when durable replacement fails before commit 3ms
+     ✓ requires initialization and retains the sensitive-setting guard for durable writes 2ms
+     ✓ creates temp workspace directory under the app data dir by default 1ms
+     ✓ resolves AUTOBYTEUS_TEMP_WORKSPACE_DIR relative to app data dir 1ms
+     ✓ loadEnvironment returns false when .env is missing 1ms
+     ✓ migrates gemini-3.1-flash-tts-preview before runtime and preserves unrelated bytes and mode 4ms
+     ✓ migrates gemini-2.5-flash-tts before runtime and preserves unrelated bytes and mode 3ms
+     ✓ migrates gemini-2.5-pro-tts before runtime and preserves unrelated bytes and mode 3ms
+     ✓ does not rewrite non-retired selection undefined 2ms
+     ✓ does not rewrite non-retired selection  2ms
+     ✓ does not rewrite non-retired selection gemini-3.8-flash-lite-tts 1ms
+     ✓ does not rewrite non-retired selection gpt-4o-mini-tts 2ms
+     ✓ does not rewrite non-retired selection unknown-model 2ms
+     ✓ migrates the file but preserves an inherited current override 3ms
+     ✓ rejects an inherited retired override without rewriting the file 2ms
+stdout | tests/unit/agent-package-definitions/unreadable-package-root.test.ts
+AgentFactory (Singleton) initialized.
+
+(node:20230) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+stdout | tests/unit/agent-package-definitions/unreadable-package-root.test.ts > an unreadable registered package folder > does not block population: other packages, admission and Teams stay available
+Platform detection: Windows=false
+App root directory: /tmp/ev55/base-wt/autobyteus-server-ts
+App data directory: /tmp/ev55/base-wt/autobyteus-server-ts/tests/.tmp/server-data
+
+ ❯ tests/unit/agent-package-definitions/unreadable-package-root.test.ts (2 tests | 2 failed) 36ms
+     × does not block population: other packages, admission and Teams stay available 21ms
+     × keeps the folder's definitions at their last loaded version with an issue naming it, then recovers 14ms
+stdout | tests/unit/api/rest/user-file-routes.test.ts
+AgentFactory (Singleton) initialized.
+
+ ✓ tests/unit/api/rest/user-file-routes.test.ts (24 tests) 235ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 3 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/unit/agent-package-definitions/unreadable-package-root.test.ts > an unreadable registered package folder > does not block population: other packages, admission and Teams stay available
+AssertionError: expected [ 'alpha', 'ext' ] to deeply equal [ 'alpha' ]
+
+- Expected
++ Received
+
+  [
+    "alpha",
++   "ext",
+  ]
+
+ ❯ tests/unit/agent-package-definitions/unreadable-package-root.test.ts:55:97
+     53|   it("does not block population: other packages, admission and Teams s…
+     54|     await chmod(0o000);
+     55|     expect((await services.agents.getAllAgentDefinitions()).map((defin…
+       |                                                                                                 ^
+     56|     await expect(services.admission.scan()).resolves.toBeDefined();
+     57|     expect((await services.admission.requireAvailable("agent_team", "c…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/3]⎯
+
+ FAIL  tests/unit/agent-package-definitions/unreadable-package-root.test.ts > an unreadable registered package folder > keeps the folder's definitions at their last loaded version with an issue naming it, then recovers
+AssertionError: expected null to match object { …(3) }
+
+- Expected:
+{
+  "code": "DEFINITION_SOURCE_UNAVAILABLE",
+  "packageRoot": "/tmp/apar-unreadable-eLevoM/external",
+  "reason": StringContaining "could not be read",
+}
+
++ Received:
+null
+
+ ❯ tests/unit/agent-package-definitions/unreadable-package-root.test.ts:66:55
+     64|
+     65|     expect((await services.agents.getAgentDefinitionById("ext"))?.name…
+     66|     expect(await services.agents.getLoadIssue("ext")).toMatchObject({
+       |                                                       ^
+     67|       code: "DEFINITION_SOURCE_UNAVAILABLE",
+     68|       packageRoot: external,
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/3]⎯
+
+ FAIL  tests/unit/config/app-config.test.ts > AppConfig > keeps the retired key inert in-session when its persisted file is read-only
+AssertionError: expected 'AUTOBYTEUS_SERVER_HOST=http://localho…' to contain 'AUTOBYTEUS_STREAM_PARSER=json'
+
+- Expected
++ Received
+
+- AUTOBYTEUS_STREAM_PARSER=json
++ AUTOBYTEUS_SERVER_HOST=http://localhost:8000
++ UNRELATED_SETTING=preserved
++
+
+ ❯ tests/unit/config/app-config.test.ts:443:57
+    441|     expect(process.env.AUTOBYTEUS_STREAM_PARSER).toBeUndefined();
+    442|     expect(config.get("UNRELATED_SETTING")).toBe("preserved");
+    443|     expect(await fsPromises.readFile(envPath, "utf-8")).toContain("AUT…
+       |                                                         ^
+    444|
+    445|     await fsPromises.chmod(envPath, 0o600);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/3]⎯
+
+
+ Test Files  2 failed | 1 passed (3)
+      Tests  3 failed | 68 passed (71)
+   Start at  19:13:07
+   Duration  7.75s (transform 3.26s, setup 262ms, import 5.91s, tests 373ms, environment 0ms)
+

@@ -1,0 +1,33 @@
+# Check: IMP-14
+# Command: temporary edits (S1-S5) to ApplicationExecutionResourceSlotEditor.vue, ApplicationSlotResourceSelect.vue, applicationLaunchProfile.ts and ApplicationSlotTechnicalDetails.vue, each run against components/applications/__tests__/ApplicationLaunchSetupPanel.staleChoice.spec.ts; each edit reverted
+# Commit: 3c37eed92a plus the single mutation named in each block
+# Environment: Linux 6.12 (linuxkit container), Node v22.23.5, pnpm 10.28.2, Chromium 156.0.8078.73 (probes)
+# Date: 2026-12-04 (IR-002 round)
+# (ANSI colour codes removed)
+
+== S1 the card shows the server sentence for a saved choice that no longer works
+   × a slot whose saved choice no longer works (autobyteus-55 CR-001) > says so in plain words in the default view and the bar, with no identifier and no server sentence 40ms
+   × a slot whose saved choice no longer works (autobyteus-55 CR-001) > keeps the bar plain when the user edits another part of that slot (the editor reports why it is not ready) 14ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+ Test Files  1 failed (1)
+      Tests  2 failed | 2 passed (4)
+== S2 the card shows the server sentence for an invalid chosen resource
+   × a chosen agent or team that cannot be used (autobyteus-55 CR-001) > says so in plain words in the card and the bar; the server sentence stays behind the technical details 17ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+ Test Files  1 failed (1)
+      Tests  1 failed | 3 passed (4)
+== S3 the unavailable option shows kind, source, id and the server sentence
+   × a slot whose saved choice no longer works (autobyteus-55 CR-001) > says so in plain words in the default view and the bar, with no identifier and no server sentence 39ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+ Test Files  1 failed (1)
+      Tests  1 failed | 3 passed (4)
+== S4 the Now line says the application's own setup for a broken saved choice
+   × a slot whose saved choice no longer works (autobyteus-55 CR-001) > says so in plain words in the default view and the bar, with no identifier and no server sentence 39ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+ Test Files  1 failed (1)
+      Tests  1 failed | 3 passed (4)
+== S5 the technical details drop the preview sentence
+   × a chosen agent or team that cannot be used (autobyteus-55 CR-001) > says so in plain words in the card and the bar; the server sentence stays behind the technical details 22ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+ Test Files  1 failed (1)
+      Tests  1 failed | 3 passed (4)
