@@ -25,6 +25,7 @@ import MobileRunScreen from '../MobileRunScreen.vue';
 import { useMobileRunOpeningStore } from '~/stores/mobileRunOpeningStore';
 import { createMobileTestRouter } from '~/composables/mobile/__tests__/mobileTestRouter';
 import { useTeamStreamRecoveryStore } from '~/stores/teamStreamRecoveryStore';
+import { useAgentRunStreamReachabilityStore } from '~/stores/agentRunStreamReachabilityStore';
 import { localizationRuntime } from '~/localization/runtime/localizationRuntime';
 
 const contextOf = (runId: string, name: string) => reactive({
@@ -190,6 +191,30 @@ describe('MobileRunScreen', () => {
     await flushPromises();
     expect(wrapper.find('[data-testid="mobile-run-recovery-notice"]').exists()).toBe(false);
     await localizationRuntime.setPreference('en');
+  });
+
+  // autobyteus-738 D-2 (AC-008, AC-009): the run's own stream cannot reach its node: the bar says so, the conversation stays.
+  it.each([
+    ['standalone_agent', 'run-1', null, 'Idle'],
+    ['standalone_team_member', 'member-run', 'Team', 'Idle · in Team'],
+  ] as const)('a %s whose stream is not reachable shows the error dot and "Not reachable", then its status again', async (kind, runId, parent, status) => {
+    active.state!.target = targetOf(kind, runId, 'Worker');
+    const { wrapper } = await mountScreen(parent);
+    const dot = () => wrapper.get('[data-testid="mobile-run-title"] span[aria-hidden="true"]').classes();
+    const idleDot = dot();
+    useAgentRunStreamReachabilityStore().markNotReachable('another-run');
+    await flushPromises();
+    expect(wrapper.get('[data-testid="mobile-run-subtitle"]').text()).toBe(status);
+    useAgentRunStreamReachabilityStore().markNotReachable(runId);
+    await flushPromises();
+    expect(wrapper.get('[data-testid="mobile-run-subtitle"]').text()).toBe('Not reachable');
+    expect(dot()).not.toEqual(idleDot);
+    expect(wrapper.find('[data-testid="mobile-run-conversation"]').exists()).toBe(true);
+    expect(wrapper.find('[data-testid="mobile-run-unreachable"]').exists()).toBe(false);
+    useAgentRunStreamReachabilityStore().clear(runId);
+    await flushPromises();
+    expect(wrapper.get('[data-testid="mobile-run-subtitle"]').text()).toBe(status);
+    expect(dot()).toEqual(idleDot);
   });
 
   it('shows no Team recovery notice for a run that is not a Team member', async () => {

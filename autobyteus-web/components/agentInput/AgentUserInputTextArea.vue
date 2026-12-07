@@ -400,12 +400,13 @@ const voiceTarget = useComposerVoiceTarget(() => props.target);
 </script>
 
 <style scoped>
-/* A single metric policy for native glyphs and their decorative backgrounds. */
+/* A single metric policy for native glyphs and their decorative backgrounds. The size is 15 px unless a root sets
+   `--composer-font-size` (the phone's `/mobile` root sets 16 px: WebKit zooms a focused field under 16 px, autobyteus-738). */
 .composer-text {
   box-sizing: border-box;
   padding: 10px 56px 10px 12px;
   font-family: inherit;
-  font-size: 0.9375rem;
+  font-size: var(--composer-font-size, 0.9375rem);
   line-height: 24px;
   letter-spacing: normal;
   tab-size: 8;

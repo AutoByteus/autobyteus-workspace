@@ -48,12 +48,12 @@ const parts = computed(() => (mentionNames.value.length ? splitMentionText(props
   overflow: hidden;
   pointer-events: none;
 }
-/* The same metrics as both composer textareas (0.9375rem / 24px, pre-wrap). */
+/* The same metrics as both composer textareas (`--composer-font-size`, 0.9375rem by default / 24px, pre-wrap). */
 .mention-mirror {
   box-sizing: border-box;
   width: 100%;
   font-family: inherit;
-  font-size: 0.9375rem;
+  font-size: var(--composer-font-size, 0.9375rem);
   line-height: 24px;
   letter-spacing: normal;
   tab-size: 8;

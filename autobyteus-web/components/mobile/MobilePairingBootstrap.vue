@@ -71,7 +71,7 @@
             <Icon icon="heroicons:chevron-down-20-solid" class="h-5 w-5 text-slate-400 transition-transform group-open:rotate-180" aria-hidden="true" />
           </summary>
           <label for="mobile-pairing-text" class="mt-2 block text-sm font-medium text-slate-700">Paste a pairing link</label>
-          <textarea id="mobile-pairing-text" v-model="pastedText" class="mt-1.5 h-24 w-full rounded-xl border border-slate-300 p-3 font-mono text-sm shadow-sm placeholder:text-slate-400 focus:border-blue-400 focus:outline-none focus:ring-2 focus:ring-blue-100" placeholder="Paste the link from your computer" data-testid="mobile-pairing-text" />
+          <textarea id="mobile-pairing-text" v-model="pastedText" class="mt-1.5 h-24 w-full rounded-xl border border-slate-300 p-3 font-mono text-base shadow-sm placeholder:text-slate-400 focus:border-blue-400 focus:outline-none focus:ring-2 focus:ring-blue-100" placeholder="Paste the link from your computer" data-testid="mobile-pairing-text" />
           <button type="button" class="mt-3 h-12 w-full rounded-xl border border-slate-300 text-[0.9375rem] font-semibold text-slate-700 active:bg-slate-100 disabled:opacity-50" :disabled="!pastedText.trim() || sessionStore.isPairing" data-testid="mobile-paste-connect" @click="pairPasted">
             {{ sessionStore.isPairing ? 'Connecting…' : 'Connect' }}
           </button>

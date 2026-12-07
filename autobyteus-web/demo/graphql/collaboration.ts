@@ -3,6 +3,7 @@
  * agent's current tasks; a stopped agent's view is unavailable, `inactive`), the messages it exchanged in its root, and
  * the `@` menu's options (the node's candidate policy: every agent and Team definition except the viewer's own).
  */
+import { collaborationParticipantMessagesCursorSchema } from '@autobyteus/collaboration-stream-contracts';
 import { BackgroundTaskViewReason, type GetCollaboratorMentionCandidatesQuery } from '~/generated/graphql';
 import { backgroundTasksOf } from '../world/backgroundTasks';
 import { descriptionOf } from '../world/content/definitions';
@@ -55,7 +56,8 @@ export const collaborationHandlers = {
       },
     };
   },
-  CollaborationParticipantMessages: ({ rootKind, rootRunId, agentRunId }, world) => ({
-    collaborationParticipantMessages: participantMessagesOf(world, rootKind, rootRunId, agentRunId),
+  CollaborationParticipantMessages: ({ rootKind, rootRunId, agentRunId, before }, world) => ({
+    collaborationParticipantMessages: participantMessagesOf(world, rootKind, rootRunId, agentRunId,
+      before ? collaborationParticipantMessagesCursorSchema.parse(before) : null),
   }),
 } satisfies Partial<DemoGraphqlHandlers>;
