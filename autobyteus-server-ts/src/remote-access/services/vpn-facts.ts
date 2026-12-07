@@ -20,7 +20,8 @@ import { readIpv4Routes, type Ipv4Route } from "./vpn-routes.js";
  * - `range`: the VPN's network as the user sees it: the interface's own network when it is wider than one address,
  *   else the single private route through the interface, else `null` (not known);
  * - `acceptedRanges`: what a node using this VPN may accept connections from: private networks only, never a public
- *   one or `0.0.0.0/0`, and never a subnet this computer routes through another interface (the home LAN).
+ *   one or `0.0.0.0/0`, and never a subnet of another interface of this computer (the home LAN), whether or not its
+ *   routes can be read.
  */
 export type HostVpn = Readonly<{ interface: string; address: string; range: string | null; acceptedRanges: readonly string[] }>;
 
@@ -35,23 +36,29 @@ type ParsedRoute = Readonly<{ network: Ipv4Network; interfaceName: string }>;
 
 /**
  * Every VPN of this computer, from its interfaces and its routes (pure; DEC-736-03). A full tunnel (the default route,
- * or its two halves, through the VPN) accepts the private ranges minus every subnet routed through another interface;
- * any other VPN accepts its own network and the private routes through it, minus the same subnets.
+ * or its two halves, through the VPN) accepts the private ranges minus every subnet of another interface; any other VPN
+ * accepts its own network and the private routes through it, minus the same subnets. Those subnets come from the other
+ * interfaces' own networks first (always known) and from the routes through them (code review CR-001): a LAN stays
+ * refused even when the routes cannot be read (`readIpv4Routes` answers `[]` on a failure or a timeout).
  */
 export const describeVpns = (entries: readonly InterfaceAddress[], routes: readonly Ipv4Route[]): HostVpn[] => {
   const parsed: ParsedRoute[] = routes.flatMap((route) => {
     const network = parseIpv4Network(route.destination);
     return network ? [{ network, interfaceName: route.interfaceName }] : [];
   });
+  const interfaceNetworks: ParsedRoute[] = entries.flatMap((entry) => {
+    const network = entry.cidr ? parseIpv4Network(entry.cidr) : null;
+    return network && !isDefaultOrHalf(network) ? [{ network, interfaceName: entry.interfaceName }] : [];
+  });
   const seen = new Set<string>();
   return entries.filter(isVpnInterfaceAddress).flatMap((entry) => {
     if (seen.has(entry.interfaceName)) return [];
     seen.add(entry.interfaceName);
-    return [describeVpn(entry, parsed)];
+    return [describeVpn(entry, parsed, interfaceNetworks)];
   });
 };
 
-const describeVpn = (entry: InterfaceAddress, routes: readonly ParsedRoute[]): HostVpn => {
+const describeVpn = (entry: InterfaceAddress, routes: readonly ParsedRoute[], interfaceNetworks: readonly ParsedRoute[]): HostVpn => {
   const address = ipv4ToNumber(entry.address)!;
   const prefix = Number(entry.cidr?.split("/")[1] ?? 32);
   const own = routes.filter((route) => route.interfaceName === entry.interfaceName).map((route) => route.network);
@@ -63,9 +70,10 @@ const describeVpn = (entry: InterfaceAddress, routes: readonly ParsedRoute[]): H
     .flatMap(privatePartOf);
   const wider = routedPrivate.filter((network) => network.prefix < 32);
   const range = ownNetwork ?? (wider.length === 1 ? wider[0]! : null);
-  const holes = routes.filter((route) => route.interfaceName !== entry.interfaceName && !isDefaultOrHalf(route.network)).map((route) => route.network);
+  const holes = [...interfaceNetworks, ...routes]
+    .filter((route) => route.interfaceName !== entry.interfaceName && !isDefaultOrHalf(route.network)).map((route) => route.network);
   const candidates = fullTunnel ? [...PRIVATE_IPV4_NETWORKS] : [...(ownNetwork ? privatePartOf(ownNetwork) : []), ...routedPrivate];
-  // A subnet this computer routes through another interface never comes back through the VPN, even inside a routed one.
+  // A subnet of another interface (its own network, or routed through it) never comes back through the VPN, even inside a routed one.
   const accepted = minimalIpv4Networks(candidates.flatMap((network) => subtractIpv4Networks(network, holes)));
   return Object.freeze({
     interface: entry.interfaceName,

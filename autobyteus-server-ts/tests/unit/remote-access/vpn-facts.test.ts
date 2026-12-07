@@ -1,6 +1,8 @@
 import { describe, expect, it } from "vitest";
 import {
   formatIpv4Network,
+  ipv4NetworkContains,
+  ipv4ToNumber,
   minimalIpv4Networks,
   parseIpv4Network,
   subtractIpv4Networks,
@@ -129,6 +131,28 @@ describe("VPN facts (autobyteus-736 C-1, DEC-736-03)", () => {
     expect(vpn!.acceptedRanges).not.toContain("0.0.0.0/0");
     expect(vpn!.acceptedRanges.some((range) => range.startsWith("172.18."))).toBe(false);
     expect(vpn!.acceptedRanges).toEqual(["10.0.0.0/8", "172.16.0.0/15", "172.19.0.0/16", "172.20.0.0/14", "172.24.0.0/13", "192.168.0.0/16"]);
+  });
+
+  it("CR-001 NAS-66 a LAN inside the VPN's own network is never accepted, also when the routes cannot be read", () => {
+    const wifi: InterfaceAddress = { interfaceName: "en0", address: "10.0.1.5", family: "IPv4", internal: false, mac: "a4:83:e7:00:00:01", cidr: "10.0.1.5/24" };
+    const vpn = linuxVpn("utun4", "10.0.200.2/16");
+    const expected = ["10.0.0.0/24", "10.0.2.0/23", "10.0.4.0/22", "10.0.8.0/21", "10.0.16.0/20", "10.0.32.0/19", "10.0.64.0/18", "10.0.128.0/17"];
+    // Routes unreadable (`readIpv4Routes` answers [] on a failure or a timeout): the Wi-Fi's own network still decides.
+    const [unread] = describeVpns([wifi, vpn], []);
+    expect(unread).toMatchObject({ interface: "utun4", range: "10.0.0.0/16" });
+    expect(unread!.acceptedRanges).toEqual(expected);
+    // With the routes read, the same answer.
+    const [read] = describeVpns([wifi, vpn], [{ destination: "10.0.1.0/24", interfaceName: "en0" }, { destination: "10.0.0.0/16", interfaceName: "utun4" }]);
+    expect(read!.acceptedRanges).toEqual(expected);
+    // A full tunnel without readable routes: the Wi-Fi's network is left out of the private ranges too.
+    const [tunnel] = describeVpns([wifi, linuxVpn("wg0", "10.77.0.2/32")], [{ destination: "0.0.0.0/0", interfaceName: "wg0" }]);
+    const covers = (ranges: readonly string[], address: string): boolean => ranges.some((range) => {
+      const network = parseIpv4Network(range)!;
+      return ipv4NetworkContains(network, ipv4ToNumber(address)!);
+    });
+    expect(covers(tunnel!.acceptedRanges, "10.0.1.20")).toBe(false);
+    expect(covers(tunnel!.acceptedRanges, "10.0.0.20")).toBe(true);
+    expect(covers(unread!.acceptedRanges, "10.0.1.20")).toBe(false);
   });
 
   it("the two halves of the default route through the VPN (macOS and Windows full tunnels) are a full tunnel too", () => {
