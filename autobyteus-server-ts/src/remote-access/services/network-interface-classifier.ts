@@ -70,6 +70,14 @@ const isConsidered = (entry: InterfaceAddress): boolean =>
   && !isIpv4LinkLocal(parseIpv4Address(entry.address)!);
 
 /**
+ * A VPN address (rule 3): a considered, private IPv4 address of an interface without a hardware address. Tailscale's
+ * `100.64/10` addresses are not private, so they are never one. The VPN facts (`vpn-facts.ts`) take each VPN's address
+ * from this rule.
+ */
+export const isVpnInterfaceAddress = (entry: InterfaceAddress): boolean =>
+  isConsidered(entry) && !hasHardwareAddress(entry) && isIpv4Private(parseIpv4Address(entry.address)!);
+
+/**
  * The `100.64/10` addresses without a hardware address: the only ones whose reverse name decides Tailscale.
  * The caller looks them up and passes the names to `classifyInterfaces`.
  */
@@ -116,13 +124,10 @@ export const classifyInterfaces = (input: {
       }
       continue;
     }
-    if (!isIpv4Private(octets)) {
-      continue;
-    }
-    if (hasHardwareAddress(entry)) {
-      localEntries.push(entry);
-    } else {
+    if (isVpnInterfaceAddress(entry)) {
       vpnAddresses.push(entry.address);
+    } else if (isIpv4Private(octets)) {
+      localEntries.push(entry);
     }
   }
 

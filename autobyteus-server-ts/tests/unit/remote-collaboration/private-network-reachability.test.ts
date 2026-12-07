@@ -35,7 +35,7 @@ const setup = (machines: Record<string, boolean>, answers: Set<string>) => {
   });
     // The node's relay (the scripted program's `relay`): the private-network peers are reached through it.
   const connector = new PeerConnector({ networkRelay: async () => ({ port: 1, credential: "made-up-relay-credential" }),
-    networkProvider: { providerId: async () => "private-network-tailscale", providerName: async () => "Tailscale" } })
+    networkProvider: { providerId: async () => "private-network-tailscale", providerName: async () => "Tailscale", kindOf: async () => "overlay" as const } })
   const client = new PeerClient({ peers: directory, signer: testSigner(), connector, ownNodeId: async () => SELF, timeoutMs: 50,
     fetch: fetch as never, reachability });
   return { peers, reachability, machineOnline, discovery: new PeerNodeDiscovery({ peers: directory, client }) };

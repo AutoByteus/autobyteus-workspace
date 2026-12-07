@@ -23,10 +23,12 @@ export class ExtensionItemGql {
   @Field(() => [String]) platforms!: string[];
   /** The role this extension fills on a node (`private-network`), from the installed package, else the catalog entry. */
   @Field(() => String, { nullable: true }) provides!: string | null;
+  /** autobyteus-736: `routed` for a network provider that uses the computer's own VPN; `null` otherwise. */
+  @Field(() => String, { nullable: true }) networkKind!: string | null;
   /** `notAvailableHere` · `notInstalled` · `installing` · `updating` · `installed` · `failed`. */
   @Field(() => String) state!: string;
   @Field(() => String, { nullable: true }) catalogVersion!: string | null;
-  /** `platform` · `newerAutoByteus`. */
+  /** `platform` · `newerAutoByteus` · `container` (autobyteus-736: needs the computer's own network). */
   @Field(() => String, { nullable: true }) notAvailableReason!: string | null;
   @Field(() => ExtensionProgressGql, { nullable: true }) progress!: ExtensionProgressGql | null;
   @Field(() => String, { nullable: true }) installedVersion!: string | null;

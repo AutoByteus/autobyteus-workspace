@@ -1,0 +1,40 @@
+Sat Dec  5 08:25:05 UTC 2026
+--- docker ps -a
+autobyteus-server-2	autobyteus/autobyteus-server:beta	Up 2 days
+autobyteus-server-1	autobyteus/autobyteus-server:beta	Up 2 days
+autobyteus-server-0	6afd5fcec183	Up 2 days
+docker-nginx-1	nginx:latest	Up 3 days
+docker-worker-1	langgenius/dify-api:1.20.0	Up 3 days
+docker-api-1	langgenius/dify-api:1.20.0	Up 3 days (healthy)
+docker-agent_backend-1	langgenius/dify-agent-backend:1.20.0	Up 3 days
+docker-sandbox-1	langgenius/dify-sandbox:0.2.15	Up 3 days (healthy)
+docker-api_websocket-1	langgenius/dify-api:1.20.0	Up 3 days
+docker-plugin_daemon-1	langgenius/dify-plugin-daemon:0.6.15-local	Up 3 days
+docker-worker_beat-1	langgenius/dify-api:1.20.0	Up 3 days
+docker-web-1	langgenius/dify-web:1.20.0	Up 3 days
+docker-db_postgres-1	postgres:15-alpine	Up 3 days (healthy)
+docker-redis-1	redis:6-alpine	Up 3 days (healthy)
+docker-init_permissions-1	busybox:latest	Exited (0) 3 days ago
+docker-local_sandbox-1	langgenius/dify-agent-local-sandbox:1.20.0	Up 3 days (healthy)
+docker-weaviate-1	cr.weaviate.io/semitechnologies/weaviate:1.39.13	Up 3 days
+docker-ssrf_proxy-1	ubuntu/squid:latest	Up 3 days
+docker-agent_ssrf_proxy-1	ubuntu/squid:latest	Up 3 days
+buildx_buildkit_multi-platform-builder0	de10faf919fc	Up 3 days
+--- docker network ls
+add-node-local_default	bridge
+autobyteus-server_default	bridge
+autobyteus-workspace-superrepo_default	bridge
+bridge	bridge
+browser_docker_default	bridge
+claude-agent-sdk-runtime-support_default	bridge
+codex-team-runtime_default	bridge
+docker_agent_sandbox_network	bridge
+docker_default	bridge
+docker_local_sandbox_proxy_network	bridge
+docker_ssrf_proxy_network	bridge
+electron-cleanup-review_default	bridge
+host	host
+local-test_default	bridge
+none	null
+remote-browser-bridge-pairing_default	bridge
+server-docker-test_default	bridge

@@ -19,6 +19,9 @@ export type TestDescription = {
   platforms: string[];
   translations?: Record<string, { name: string; description: string }>;
   provides?: string;
+  /** Contract version 2 (autobyteus-736 C-1). */
+  networkKind?: string;
+  needsHostNetwork?: boolean;
 };
 
 export const TEST_PLATFORM = "test-os-arm64";

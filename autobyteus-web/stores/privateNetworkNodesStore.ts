@@ -35,6 +35,8 @@ export interface FoundOnPrivateNetwork {
   name: string
   address: string
   mine: boolean
+  /** The network provider it was found over. */
+  provider: string
   machine: { id: string; name: string; account: string | null; sharedBy: string | null }
 }
 export interface FoundOnLocalNetwork { nodeId: string; name: string; address: string }
@@ -182,9 +184,11 @@ export const usePrivateNetworkNodesStore = defineStore('privateNetworkNodes', ()
   }
 
   async function loadFound(): Promise<void> {
-    const data = await query<{ foundNodes: { privateNetwork: { nodes: FoundOnPrivateNetwork[] }; localNetwork: FoundOnLocalNetwork[] } }>(GetFoundNodes).catch(() => undefined)
+    type Found = Omit<FoundOnPrivateNetwork, 'machine'> & { machine: FoundOnPrivateNetwork['machine'] | null }
+    const data = await query<{ foundNodes: { privateNetwork: { nodes: Found[] }; localNetwork: FoundOnLocalNetwork[] } }>(GetFoundNodes).catch(() => undefined)
     if (!data) return
-    foundOnPrivate.value = data.foundNodes.privateNetwork.nodes
+    // autobyteus-736: a node found over a routed provider (Your VPN) has no machine: the VPN's own Found card lists it.
+    foundOnPrivate.value = data.foundNodes.privateNetwork.nodes.filter((node): node is FoundOnPrivateNetwork => node.machine !== null)
     foundOnLocal.value = data.foundNodes.localNetwork
   }
 

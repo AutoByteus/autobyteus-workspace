@@ -1,0 +1,91 @@
+# API/E2E throwaway probe for autobyteus-736 (DEC-736-05, DEC-736-06), on the branch api736-macos-probe only; the branch
+# and its runs are removed afterwards. It runs THIS ticket's VPN facts parser (probe/vpn-parser.mjs, bundled from
+# autobyteus-server-ts/src/remote-access/services/vpn-facts.ts and vpn-routes.ts at the commit named in the bundle)
+# on real WireGuard tunnels: macOS (wireguard-go, utun) and Windows (WireGuard for Windows). No real peer: every
+# endpoint is 127.0.0.1, so no traffic leaves the runner. Keys are generated here and never printed.
+name: api736-vpn-probe
+on:
+  push:
+    branches: [api736-macos-probe]
+permissions: {}
+jobs:
+  macos:
+    runs-on: macos-15
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install WireGuard tools (wg, wg-quick, wireguard-go)
+        run: brew install wireguard-tools wireguard-go >/dev/null
+      - name: The parser with no tunnel (baseline)
+        run: node probe/run-parser.mjs baseline
+      - name: Two tunnels, as client configs make them (a /32 address with its subnet in the routes, and a /24)
+        run: |
+          set -euo pipefail
+          umask 077; mkdir -p "$RUNNER_TEMP/wg"; cd "$RUNNER_TEMP/wg"
+          peer="$(wg genkey | wg pubkey)"
+          for spec in "wgA 10.77.0.2/32 10.77.0.0/24" "wgB 10.78.0.2/24 10.78.0.0/24"; do
+            set -- $spec
+            printf '[Interface]\nPrivateKey = %s\nAddress = %s\n\n[Peer]\nPublicKey = %s\nAllowedIPs = %s\nEndpoint = 127.0.0.1:51820\n' "$(wg genkey)" "$2" "$peer" "$3" > "$1.conf"
+            sudo "$(brew --prefix)/bin/wg-quick" up "$PWD/$1.conf" 2>&1 | sed -E 's/[A-Za-z0-9+/]{43}=/<key>/g'
+          done
+      - name: The parser on the tunnels (readHostVpns, real os.networkInterfaces and netstat)
+        run: node probe/run-parser.mjs tunnels
+      - name: The raw facts (for the parser's fixtures)
+        run: |
+          node -e 'const i=require("os").networkInterfaces();for(const[n,a]of Object.entries(i)){for(const e of a){if(e.family==="IPv4"&&!e.internal)console.log(JSON.stringify({name:n,address:e.address,netmask:e.netmask,cidr:e.cidr,mac:e.mac}))}}'
+          netstat -rn -f inet
+      - name: One tunnel down, then up again (the parser each time)
+        run: |
+          set -euo pipefail
+          cd "$RUNNER_TEMP/wg"
+          sudo "$(brew --prefix)/bin/wg-quick" down "$PWD/wgB.conf" >/dev/null 2>&1
+          node "$GITHUB_WORKSPACE/probe/run-parser.mjs" wgB-down
+          sudo "$(brew --prefix)/bin/wg-quick" up "$PWD/wgB.conf" 2>&1 | sed -E 's/[A-Za-z0-9+/]{43}=/<key>/g' >/dev/null
+          node "$GITHUB_WORKSPACE/probe/run-parser.mjs" wgB-up
+  windows:
+    runs-on: windows-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: The parser with no tunnel (baseline) and the raw Get-NetRoute (for the parser's fixture)
+        shell: pwsh
+        run: |
+          node probe/run-parser.mjs baseline
+          Get-NetRoute -AddressFamily IPv4 | Select-Object DestinationPrefix, InterfaceAlias | ConvertTo-Json -Compress
+      - name: Install WireGuard for Windows (the official MSI)
+        id: install
+        continue-on-error: true
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          Invoke-WebRequest -Uri 'https://download.wireguard.com/windows-client/wireguard-amd64-0.5.3.msi' -OutFile "$env:RUNNER_TEMP\wireguard.msi"
+          Start-Process msiexec.exe -ArgumentList '/i', "$env:RUNNER_TEMP\wireguard.msi", '/qn', 'DO_NOT_LAUNCH=1' -Wait
+          Test-Path 'C:\Program Files\WireGuard\wireguard.exe'
+      - name: A tunnel (a /32 address with its subnet routed; a full tunnel is left out, its kill switch would cut the runner off), then the parser
+        if: steps.install.outcome == 'success'
+        continue-on-error: true
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $wg = 'C:\Program Files\WireGuard\wg.exe'
+          $dir = "$env:RUNNER_TEMP\wgconf"; New-Item -ItemType Directory -Force $dir | Out-Null
+          $peer = (& $wg genkey | & $wg pubkey)
+          $key = (& $wg genkey)
+          "[Interface]`r`nPrivateKey = $key`r`nAddress = 10.77.0.2/32`r`n`r`n[Peer]`r`nPublicKey = $peer`r`nAllowedIPs = 10.77.0.0/24`r`nEndpoint = 127.0.0.1:51820`r`n" | Set-Content -Encoding ascii "$dir\wgA.conf"
+          & 'C:\Program Files\WireGuard\wireguard.exe' /installtunnelservice "$dir\wgA.conf"
+          Start-Sleep -Seconds 10
+          Get-Service -Name 'WireGuardTunnel*' | Format-Table Name, Status
+          Get-NetAdapter | Format-Table Name, Status, InterfaceDescription
+          Get-NetIPAddress -AddressFamily IPv4 | Format-Table InterfaceAlias, IPAddress, PrefixLength
+          node probe/run-parser.mjs tunnels
+          Get-NetRoute -AddressFamily IPv4 | Select-Object DestinationPrefix, InterfaceAlias | ConvertTo-Json -Compress
+      - name: The outcome of the Windows branch (DEC-736-06)
+        shell: pwsh
+        run: |
+          "install: ${{ steps.install.outcome }}"

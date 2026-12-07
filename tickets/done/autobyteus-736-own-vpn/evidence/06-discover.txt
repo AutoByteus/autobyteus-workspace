@@ -1,0 +1,7 @@
+== D0 before: a not visible
+scan of 254 addresses in 1565 ms; answers: none
+wg736-a: health 200
+wg736-b: health 200
+== D1 a with LOCAL_NETWORK_VISIBLE=true written directly (the UI refuses it, F4): scan from b
+scan of 254 addresses in 1554 ms; answers: 10.77.0.1 {"nodeId":"srv_GlEOdm3GNuG2-_KT0XjYdMskbic_k5AB","name":"wg736-a"}
+== D2 scan from c (no server; a phone or desktop on the VPN)

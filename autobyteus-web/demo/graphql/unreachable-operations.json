@@ -113,6 +113,7 @@
     "GetPeerNodeOffer": "peers",
     "GetPrivateNetworkMachines": "peers",
     "GetPrivateNetworkOverview": "peers",
+    "GetPrivateNetworkVpn": "peers",
     "GetProject": "projects",
     "GetProjectRunHistory": "projects",
     "GetProjectTasks": "projects",
@@ -143,6 +144,7 @@
     "GetUpdateChecksCapability": "settings",
     "GetUpdateNotifications": "settings",
     "GetUsageStatisticsInPeriod": "tokenUsage",
+    "GetVpnFoundNodes": "peers",
     "GetWorkspaceMetadata": "registeredWorkspace",
     "GetWorkspaceRunHistory": "desktopPages",
     "GlobalSemanticMemoryFolder": "memory",
@@ -223,6 +225,7 @@
     "StartAgentRuntimeSignIn": "settings",
     "StartMemoryIndexing": "memory",
     "StartMemorySync": "memory",
+    "StopUsingVpnNetwork": "peers",
     "TestIntegration": "settings",
     "TestMemoryHubConnection": "memory",
     "UnpairPeerNode": "peers",
@@ -245,6 +248,7 @@
     "UploadSkillFile": "skills",
     "UseEmbeddingModel": "settings",
     "UseGeminiMode": "settings",
+    "UseVpnNetwork": "peers",
     "WriteFileContent": "fileEditing"
   }
 }

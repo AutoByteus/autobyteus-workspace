@@ -215,6 +215,22 @@ describe('NodeRow', () => {
     expect(mountRow(row({ entryIds: [] }), settled()).find(`[data-testid="node-private-${B}"]`).exists()).toBe(false)
   })
 
+  it('autobyteus-736 VIS-015 VIS-044: a peer paired over Your VPN (provider, no machine) is tagged; while Your VPN is not on it says so with the hollow dot', async () => {
+    const extensions = useExtensionsStore()
+    const ownVpn = { id: 'private-network-own-vpn', name: 'Your VPN', provides: 'private-network', networkKind: 'routed', state: 'installed', enabled: true, translations: null }
+    extensions.list = { catalog: 'verified', platform: 'darwin-arm64', extensions: [ownVpn] } as never
+    const overVpn = row({ entryIds: [], peer: { ...peer, relation: 'teammate', address: 'http://10.77.0.5:29695', machine: null, account: null, provider: 'private-network-own-vpn' } })
+    const on = mountRow(overVpn, settled())
+    expect(get(on, 'node-private').text()).toBe('Paired over Your VPN')
+    expect(on.find(`[data-testid="node-provider-off-${B}"]`).exists()).toBe(false)
+    extensions.list = { catalog: 'verified', platform: 'darwin-arm64', extensions: [{ ...ownVpn, enabled: false }] } as never
+    const off = mountRow(overVpn, settled())
+    expect(get(off, 'node-provider-off').text()).toBe('Your VPN is not on')
+    const dot = get(off, 'node-dot')
+    expect(dot.attributes('aria-label')).toBe('Not reachable now')
+    expect(dot.find('span').classes()).toContain('border-slate-400')
+  })
+
   it('autobyteus-661 CR-T6-006: whose node it is comes from the pairing record only; peer-only own rows read own; nothing reads "you\'s"', async () => {
     const network = usePrivateNetworkNodesStore()
     network.overview = { state: 'joined', message: '', machine: { name: 'home-mac', ip: '100.88.10.10', id: 'm', account: 'alex@example.com' }, machines: [], possiblyBlocked: [] } as never

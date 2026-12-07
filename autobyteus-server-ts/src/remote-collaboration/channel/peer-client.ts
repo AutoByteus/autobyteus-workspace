@@ -399,11 +399,12 @@ export class PeerClient implements RemoteRunChannel, PeerIdentityProbe {
   }
 
   /**
-   * Who answers at a private address (contract §4): `POST /rest/remote/info` through this node's network relay. A node
-   * visible on the private network answers `{nodeId, name}`; anything else (not visible, not AutoByteus, nothing there,
-   * no answer within the bound) is `null`.
+   * Who answers at a private address (contract §4): `POST /rest/remote/info` through this node's network relay on that
+   * machine, or directly without one (a routed provider's VPN, autobyteus-736). A node visible on the private network
+   * answers `{nodeId, name}`; anything else (not visible, not AutoByteus, nothing there, no answer within the bound) is
+   * `null`.
    */
-  async fetchNodeInfo(address: string, on: NetworkMachine, timeoutMs: number): Promise<Readonly<{ nodeId: string; name: string }> | null> {
+  async fetchNodeInfo(address: string, on: NetworkMachine | null, timeoutMs: number): Promise<Readonly<{ nodeId: string; name: string }> | null> {
     const target = await this.dependencies.connector.target(routeOf(address, on), "/rest/remote/info");
     if (target.kind === "unavailable") return null;
     try {

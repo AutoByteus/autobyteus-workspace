@@ -1,0 +1,11 @@
+Delegating to an agent on a restarted node, released 1.5.14 image and released 1.5.14 desktop,
+started from the copy of the made-up data taken before the upgrade.
+
+First delegation after the node started (model list not loaded yet):
+OLD-COLD-756 [] {"delegated":false,"message":"The Agent Orchard Keeper on node \"Orchard\" cannot run there: its default model cannot be used: 'openai-compatible:provider_fake_lab:fake-model' is no longer offered by AutoByteus, and Model Routing is off on node \"Orchard\"."}
+
+Then the node's model list was loaded:
+{"ensureProviderModelCatalog":{"__typename":"ProviderModelCatalogSnapshotObject"}}
+
+Same delegation again:
+OLD-WARM-756 [] {"delegated":true,"target_kind":"agent","target_agent_run_id":"orchard_keeper_00640a57f72e4e4da5d496cb0d196124","node":"Orchard","task_id":"ad_hoc_task_d9cd8ca8-8d34-4fce-ade6-07f5d11a9c32"}

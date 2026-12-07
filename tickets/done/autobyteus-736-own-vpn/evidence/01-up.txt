@@ -1,0 +1,5 @@
+wg736-a: wg0 10.77.0.1/24, eth0 192.168.0.2/20
+wg736-b: wg0 10.77.0.2/24, eth0 192.168.0.3/20
+wg736-c: wg0 10.77.0.3/24, eth0 192.168.0.4/20
+c reaches the hub a (10.77.0.1)
+c reaches b (10.77.0.2) THROUGH the hub

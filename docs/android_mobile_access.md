@@ -41,7 +41,7 @@ Do not solve Docker-node Phone Access setup by exposing raw Docker ports broadly
 - The desktop app holds an owner credential for each node: its own node's comes with every start; a remote or Docker node's comes from an access code (a one-time setup code inside) created on that node's computer or by a desktop that already controls it.
 - Paired Android/mobile clients receive separate `mra_...` phone credentials from the pairing exchange.
 - Phone credentials open the phone's routes only; they do not open owner actions such as settings changes, pairing-session creation, device listing, or revocation (403 `NODE_ROUTE_NOT_PERMITTED`).
-- A node accepts phones only from networks it admits: Tailscale, a local network the owner allowed, or a network listed in its `AUTOBYTEUS_ALLOWED_CLIENT_NETWORKS` (a company VPN or proxy network); elsewhere it answers `NODE_NETWORK_REFUSED` and the phone says so.
+- A node accepts phones only from networks it admits: Tailscale, a local network the owner allowed, the VPN it uses through the Your VPN extension, or a network listed in its `AUTOBYTEUS_ALLOWED_CLIENT_NETWORKS` (a company VPN or proxy network); elsewhere it answers `NODE_NETWORK_REFUSED` and the phone says so.
 - Pairing payloads contain the one-time pairing code and server base URL; they must not contain desktop/owner authority.
 - Public server Docker images build and package the `/mobile` web shell into `autobyteus-server-ts/mobile-web`, so a fresh launcher-managed Docker container should serve `/mobile` without manual file copies.
 

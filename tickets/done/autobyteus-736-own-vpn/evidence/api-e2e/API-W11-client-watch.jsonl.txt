@@ -1,0 +1,56 @@
+# API-W11 client wg736-c watching wg736-a over WireGuard during the switch (GET /rest/remote-access/status every 500 ms; t in ms since epoch)
+# Command: node /tools/c.mjs watch http://10.77.0.1:8000 <s> <out>
+# Commit: 34552db31f (Linux server package built by docker-build.sh from git archive of that commit); extension private-network-own-vpn from extensions ad34684, served by a throwaway signed catalog
+# Env: Docker Desktop (macOS host), node:22-bookworm containers, real WireGuard as above; DEC-736-04 names only
+# Date: 2026-12-07/08 (container clocks UTC)
+{"samples":50,"by":{"403 NODE_NETWORK_REFUSED":1,"200 nodeId":49}}
+{"t":1796685603368,"http":403,"code":"NODE_NETWORK_REFUSED"}
+{"t":1796685603877,"http":200,"code":"nodeId"}
+{"t":1796685604381,"http":200,"code":"nodeId"}
+{"t":1796685604884,"http":200,"code":"nodeId"}
+{"t":1796685605387,"http":200,"code":"nodeId"}
+{"t":1796685605891,"http":200,"code":"nodeId"}
+{"t":1796685606397,"http":200,"code":"nodeId"}
+{"t":1796685606904,"http":200,"code":"nodeId"}
+{"t":1796685607413,"http":200,"code":"nodeId"}
+{"t":1796685607918,"http":200,"code":"nodeId"}
+{"t":1796685608420,"http":200,"code":"nodeId"}
+{"t":1796685608925,"http":200,"code":"nodeId"}
+{"t":1796685609437,"http":200,"code":"nodeId"}
+{"t":1796685609940,"http":200,"code":"nodeId"}
+{"t":1796685610447,"http":200,"code":"nodeId"}
+{"t":1796685610951,"http":200,"code":"nodeId"}
+{"t":1796685611458,"http":200,"code":"nodeId"}
+{"t":1796685611963,"http":200,"code":"nodeId"}
+{"t":1796685612470,"http":200,"code":"nodeId"}
+{"t":1796685612974,"http":200,"code":"nodeId"}
+{"t":1796685613476,"http":200,"code":"nodeId"}
+{"t":1796685613983,"http":200,"code":"nodeId"}
+{"t":1796685614493,"http":200,"code":"nodeId"}
+{"t":1796685615005,"http":200,"code":"nodeId"}
+{"t":1796685615506,"http":200,"code":"nodeId"}
+{"t":1796685616008,"http":200,"code":"nodeId"}
+{"t":1796685616512,"http":200,"code":"nodeId"}
+{"t":1796685617018,"http":200,"code":"nodeId"}
+{"t":1796685617520,"http":200,"code":"nodeId"}
+{"t":1796685618026,"http":200,"code":"nodeId"}
+{"t":1796685618530,"http":200,"code":"nodeId"}
+{"t":1796685619039,"http":200,"code":"nodeId"}
+{"t":1796685619542,"http":200,"code":"nodeId"}
+{"t":1796685620046,"http":200,"code":"nodeId"}
+{"t":1796685620550,"http":200,"code":"nodeId"}
+{"t":1796685621056,"http":200,"code":"nodeId"}
+{"t":1796685621559,"http":200,"code":"nodeId"}
+{"t":1796685622066,"http":200,"code":"nodeId"}
+{"t":1796685622569,"http":200,"code":"nodeId"}
+{"t":1796685623072,"http":200,"code":"nodeId"}
+{"t":1796685623585,"http":200,"code":"nodeId"}
+{"t":1796685624095,"http":200,"code":"nodeId"}
+{"t":1796685624606,"http":200,"code":"nodeId"}
+{"t":1796685625110,"http":200,"code":"nodeId"}
+{"t":1796685625616,"http":200,"code":"nodeId"}
+{"t":1796685626119,"http":200,"code":"nodeId"}
+{"t":1796685626624,"http":200,"code":"nodeId"}
+{"t":1796685627126,"http":200,"code":"nodeId"}
+{"t":1796685627630,"http":200,"code":"nodeId"}
+{"t":1796685628135,"http":200,"code":"nodeId"}

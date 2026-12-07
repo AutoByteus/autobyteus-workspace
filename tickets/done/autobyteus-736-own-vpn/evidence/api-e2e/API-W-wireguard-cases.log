@@ -1,0 +1,61 @@
+# API-W00..W12 WireGuard network: setup and cases
+# Command: harness/vpn-wg.sh up; harness/vpn-wg.sh cases
+# Commit: 34552db31f (Linux server package built by docker-build.sh from git archive of that commit); extension private-network-own-vpn from extensions ad34684, served by a throwaway signed catalog
+# Env: Docker Desktop (macOS host), node:22-bookworm containers, real WireGuard (kernel, wireguard-tools), hub wg736-a 10.77.0.1 + node wg736-b 10.77.0.2 + client wg736-c 10.77.0.3; DEC-736-04 names only
+# Date: 2026-12-07/08 (container clocks UTC)
+API736-V up wg736-a wg0=10.77.0.1/24 eth0=192.168.0.2
+API736-V up wg736-b wg0=10.77.0.2/24 eth0=192.168.0.3
+API736-V up wg736-c wg0=10.77.0.3/24 eth0=192.168.0.4
+API736-V up c->b through the hub: reachable
+API736-V start wg736-b (container) health 200
+API736-V V00 b in a container: extensions [{"id":"private-network-own-vpn","state":"notAvailableHere","enabled":null,"ready":null,"notAvailableReason":"container","installedVersion":null},{"id":"pn-joins","state":"notInstalled","enabled":null,"ready":null,"notAvailableReason":null,"installedVersion":null},{"id":"pn-never","state":"notInstalled","enabled":null,"ready":null,"notAvailableReason":null,"installedVersion":null}]
+API736-V start wg736-a (computer) health 200
+API736-V start wg736-b (computer) health 200
+API736-V V01 a extensions [{"id":"private-network-own-vpn","state":"installed","enabled":true,"ready":false,"notAvailableReason":null,"installedVersion":"1.0.0"},{"id":"pn-joins","state":"notInstalled","enabled":null,"ready":null,"notAvailableReason":null,"installedVersion":null},{"id":"pn-never","state":"notInstalled","enabled":null,"ready":null,"notAvailableReason":null,"installedVersion":null}]
+API736-V V01 a vpn {"data":{"privateNetwork":{"vpn":{"state":"offer","vpns":[{"address":"10.77.0.1","range":"10.77.0.0/24","interface":"wg0"}],"inUse":null,"previous":null}}}}
+API736-V V01 c->a over WireGuard before Use: {"http":403,"code":"NODE_NETWORK_REFUSED"}
+API736-V V02 a useVpnNetwork {"data":{"useVpnNetwork":{"state":"inUse","inUse":{"address":"10.77.0.1","range":"10.77.0.0/24"}}}}
+API736-V V02 c->a over WireGuard after Use: {"http":200,"code":"nodeId"}
+API736-V V02 c->a over the Docker LAN (192.168.0.2): {"http":403,"code":"NODE_NETWORK_REFUSED"}
+API736-V V03 a access-code address {"status":200,"body":"{\"address\":\"10.77.0.1:8000\"}"}
+API736-V V03 a created access code points to {"status":201,"address":"10.77.0.1:8000"}
+API736-V V04 b useVpnNetwork {"data":{"useVpnNetwork":{"state":"inUse"}}}
+API736-V V04 b found {"data":{"foundNodes":{"privateNetwork":{"state":"joined","nodes":[{"nodeId":"srv_1N137CpvWQNFMQQrnYY0Nk_9mMqA2EzM","name":"wg736-a","address":"http://10.77.0.1:8000","provider":"private-network-own-vpn"}]}}}}
+API736-V V05 b pairWithNode(a) {"data":{"pairWithNode":{"state":"waiting","requestId":"t-R8mfcVVBl2FB9NsxOycA"}}}
+API736-V V05 a acceptPairRequest {"data":{"acceptPairRequest":{"nodeId":"srv_OtUskkYB67rMbrLri03VZRmiz-oqSKMw","address":"http://10.77.0.2:8000","provider":"private-network-own-vpn","machine":null,"paired":true}}}
+API736-V V05 b peerNodes {"data":{"peerNodes":[{"nodeId":"srv_1N137CpvWQNFMQQrnYY0Nk_9mMqA2EzM","address":"http://10.77.0.1:8000","provider":"private-network-own-vpn","machine":null,"paired":true}]}}
+API736-V V05 a peerNodes {"data":{"peerNodes":[{"nodeId":"srv_OtUskkYB67rMbrLri03VZRmiz-oqSKMw","address":"http://10.77.0.2:8000","provider":"private-network-own-vpn","machine":null,"paired":true}]}}
+API736-V V05 b->a availability {"data":{"peerNodeAvailability":{"available":true,"refusalCode":null}}}
+API736-V V06 a vpn after its VPN went off {"data":{"privateNetwork":{"vpn":{"state":"vpnOff","vpns":[],"inUse":null,"previous":{"range":"10.77.0.0/24","address":null}}}}}
+API736-V V06 b->a availability while off {"data":{"peerNodeAvailability":{"available":false,"refusalCode":"PEER_UNREACHABLE"}}}
+API736-V V06 a vpn after it came back {"data":{"privateNetwork":{"vpn":{"state":"inUse","vpns":[{"address":"10.77.0.1","range":"10.77.0.0/24","interface":"wg0"}],"inUse":{"address":"10.77.0.1","range":"10.77.0.0/24"},"previous":null}}}}
+API736-V V06 c->a over WireGuard again: {"http":200,"code":"nodeId"}
+API736-V V06 b->a availability again {"data":{"peerNodeAvailability":{"available":true,"refusalCode":null}}}
+API736-V V07 a vpn with a different range {"data":{"privateNetwork":{"vpn":{"state":"vpnChanged","vpns":[{"address":"10.79.0.1","range":"10.79.0.0/24","interface":"wg0"}],"inUse":null,"previous":{"range":"10.77.0.0/24","address":null}}}}}
+API736-V V07 a vpn back on its range {"data":{"privateNetwork":{"vpn":{"state":"inUse","vpns":[{"address":"10.77.0.1","range":"10.77.0.0/24","interface":"wg0"}],"inUse":{"address":"10.77.0.1","range":"10.77.0.0/24"},"previous":null}}}}
+API736-V V08 control: c->b over the Docker LAN (192.168.0.3) with a split tunnel: {"http":403,"code":"NODE_NETWORK_REFUSED"}
+API736-V V08 b routes default dev wg0 table 51820 scope link ;default via 192.168.0.1 dev eth0 ;10.77.0.0/24 dev wg0 proto kernel scope link src 10.77.0.2 ;local 10.77.0.2 dev wg0 table local proto kernel scope host src 10.77.0.2 ;broadcast 10.77.0.255 dev wg0 table local proto kernel scope link src 10.77.0.2 ;
+API736-V V08 b vpn in a full tunnel {"data":{"privateNetwork":{"vpn":{"state":"inUse","vpns":[{"address":"10.77.0.2","range":"10.77.0.0/24","interface":"wg0"}],"inUse":{"address":"10.77.0.2","range":"10.77.0.0/24"},"previous":null}}}}
+API736-V V08 c->b over the Docker LAN (192.168.0.3) in b's full tunnel: {"http":403,"code":"NODE_NETWORK_REFUSED"}
+API736-V V08 c->b over WireGuard (10.77.0.2): {"http":0,"code":"EHOSTUNREACH"}
+API736-V V08 b vpn back to the /24 {"data":{"privateNetwork":{"vpn":{"state":"inUse","vpns":[{"address":"10.77.0.2","range":"10.77.0.0/24","interface":"wg0"}],"inUse":{"address":"10.77.0.2","range":"10.77.0.0/24"},"previous":null}}}}
+API736-V V09 a preview to pn-never {"status":200,"body":"{\"from\":\"private-network-own-vpn\",\"to\":\"pn-never\",\"toKind\":\"overlay\",\"vpns\":[{\"address\":\"10.77.0.1\",\"range\":\"10.77.0.0/24\",\"interface\":\"wg0\"}],\"pairedOverFrom\":[{\"nodeId\":\"srv_OtUskkYB67rMbrLri03VZRmiz-oqSKMw\",\"name\":\"wg736-b\"}],\"needsChoice\":false,\"blocked\":null,\"targetReady\":\"unknown\",\"switching\":false,\"lastSwitch\":null}"}
+API736-V V09 a POST switch to pn-never {"status":202,"body":"{\"started\":true}"}
+API736-V V09 a during the wait: extensions [{"id":"private-network-own-vpn","state":"installed","enabled":false,"ready":false,"notAvailableReason":null,"installedVersion":"1.0.0"},{"id":"pn-joins","state":"notInstalled","enabled":null,"ready":null,"notAvailableReason":null,"installedVersion":null},{"id":"pn-never","state":"installed","enabled":true,"ready":false,"notAvailableReason":null,"installedVersion":"1.0.0"}]
+API736-V V09 c watched a over WireGuard through the switch: {"samples":159,"by":{"200 nodeId":159}}
+API736-V V09 a lastSwitch read on a new request {"status":200,"body":"{\"from\":\"private-network-own-vpn\",\"to\":\"pn-never\",\"toKind\":\"overlay\",\"vpns\":[{\"address\":\"10.77.0.1\",\"range\":\"10.77.0.0/24\",\"interface\":\"wg0\"}],\"pairedOverFrom\":[{\"nodeId\":\"srv_OtUskkYB67rMbrLri03VZRmiz-oqSKMw\",\"name\":\"wg736-b\"}],\"needsChoice\":false,\"blocked\":null,\"targetReady\":\"unknown\",\"switching\":false,\"lastSwitch\":{\"to\":\"pn-never\",\"outcome\":\"failed\",\"reason\":\"Never Joins Overlay did not connect within 60 s: open Never Joins Overlay on this node to sign in, then switch again.\",\"at\":\"2026-12-07T23:19:29.151Z\"}}"}
+API736-V V09 a vpn after the rollback {"data":{"privateNetwork":{"vpn":{"state":"inUse","vpns":[{"address":"10.77.0.1","range":"10.77.0.0/24","interface":"wg0"}],"inUse":{"address":"10.77.0.1","range":"10.77.0.0/24"},"previous":null}}}}
+API736-V V09 c->a after the rollback: {"http":200,"code":"nodeId"}
+API736-V V10 a POST switch to pn-joins {"status":202,"body":"{\"started\":true}"}
+API736-V V10 a lastSwitch {"status":200,"body":"{\"from\":\"pn-joins\",\"to\":\"pn-joins\",\"toKind\":\"overlay\",\"vpns\":[{\"address\":\"10.77.0.1\",\"range\":\"10.77.0.0/24\",\"interface\":\"wg0\"}],\"pairedOverFrom\":[],\"needsChoice\":false,\"blocked\":null,\"targetReady\":\"unknown\",\"switching\":false,\"lastSwitch\":{\"to\":\"pn-joins\",\"outcome\":\"switched\",\"reason\":null,\"at\":\"2026-12-07T23:19:54.911Z\"}}"}
+API736-V V10 a visibility {"data":{"nodeVisibility":{"privateNetwork":false,"localNetwork":false}}}
+API736-V V10 c->a over WireGuard after the switch away from Your VPN: {"http":403,"code":"NODE_NETWORK_REFUSED"}
+API736-V V11 a POST switch to Your VPN {"status":202,"body":"{\"started\":true}"}
+API736-V V11 c watched a: {"samples":50,"by":{"403 NODE_NETWORK_REFUSED":1,"200 nodeId":49}}
+API736-V V11 a lastSwitch {"status":200,"body":"{\"from\":\"private-network-own-vpn\",\"to\":\"private-network-own-vpn\",\"toKind\":\"routed\",\"vpns\":[{\"address\":\"10.77.0.1\",\"range\":\"10.77.0.0/24\",\"interface\":\"wg0\"}],\"pairedOverFrom\":[{\"nodeId\":\"srv_OtUskkYB67rMbrLri03VZRmiz-oqSKMw\",\"name\":\"wg736-b\"}],\"needsChoice\":false,\"blocked\":null,\"targetReady\":\"yes\",\"switching\":false,\"lastSwitch\":{\"to\":\"private-network-own-vpn\",\"outcome\":\"switched\",\"reason\":null,\"at\":\"2026-12-07T23:20:03.374Z\"}}"}
+API736-V V11 a vpn {"data":{"privateNetwork":{"vpn":{"state":"inUse","vpns":[{"address":"10.77.0.1","range":"10.77.0.0/24","interface":"wg0"}],"inUse":{"address":"10.77.0.1","range":"10.77.0.0/24"},"previous":null}}}}
+API736-V V12 a visibility before {"data":{"nodeVisibility":{"privateNetwork":true}}}
+API736-V V12 a removeExtension {"data":{"removeExtension":{"id":"private-network-own-vpn","state":"notInstalled"}}}
+API736-V V12 a visibility after {"data":{"nodeVisibility":{"privateNetwork":false}}}
+API736-V V12 c->a over WireGuard after the removal: {"http":403,"code":"NODE_NETWORK_REFUSED"}
+API736-V V12 a choice.json gone: ls: cannot access '/data/extensions/private-network-own-vpn': No such file or directory

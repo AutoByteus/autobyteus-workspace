@@ -10,11 +10,16 @@ authentication, never app code) from any repository, and its token stays in the 
 capability to the node itself, runs code on it, and comes only from AutoByteus's signed catalog. They share words
 (installed, on/off, status), not machinery.
 
-## The extension contract (version 1)
+## The extension contract (versions 1 and 2)
 
 Parts 1–5 are what extensions build on. They are **frozen across versions** (DESIGN.md rule 9, second exception):
 they grow only by optional fields, and `contractVersion` changes only for a change an older AutoByteus cannot handle.
 Part 6 and the stored state are AutoByteus-internal and change with the app.
+
+**Version 2** (autobyteus-736) is version 1 plus a **routed network provider**: `networkKind` and `needsHostNetwork` in
+`extension.json`, and `ctx.hostNetwork` for its server part. A routed provider cannot work on an older AutoByteus (its
+core cannot admit, discover or address over the computer's VPN), so it needs the new version; an older AutoByteus shows
+"Needs a newer AutoByteus". This AutoByteus runs extensions of versions 1 and 2.
 
 ### 1. `extension.json` (package root)
 
@@ -41,6 +46,8 @@ Part 6 and the stored state are AutoByteus-internal and change with the app.
 | `platforms` | `<os>-<cpu>` values it supports (`process.platform`-`process.arch`); elsewhere "Not available on this computer" |
 | `translations` | optional; the card's name and description per app language |
 | `provides` | optional (added for autobyteus-661): a role the node itself uses, today only `"private-network"` (filled by a network provider, e.g. the Tailscale extension; the desktop's Extensions page groups the providers under "Network providers"). At most one extension that is on provides a role on a node. An unknown value reads as no role |
+| `networkKind` | version 2, only with `provides: "private-network"`: `"routed"`, a provider that uses the computer's own VPN (Your VPN). Absent: the **overlay** kind (Tailscale), whose program joins a network of its own. Any other value reads as absent |
+| `needsHostNetwork` | version 2, optional: `true` when the extension needs the computer's own network interfaces; a node in a container lists it `notAvailableHere` with the reason `container` ("This node runs in Docker and can't see this computer's VPN.") |
 
 ### 2. The package
 
@@ -70,9 +77,11 @@ export default {
   stop(ctx: Context): Promise<void>,             // turned off, updated, removed, or the node stops
   actions: { [name: string]: (ctx: Context, input: { json: unknown; bytes: Uint8Array | null }) => Promise<unknown> },
 }
-type Context = { dir: string; platform: string; log(line: string): void; privateNetwork?: PrivateNetworkContext };
+type Context = { dir: string; platform: string; log(line: string): void; privateNetwork?: PrivateNetworkContext; hostNetwork?: HostNetworkContext };
 type InstallContext = Context & { progress(p: { message: string; percent: number | null }): void };
 type PrivateNetworkContext = { callerSocketPath: string | null; nodePort: number | null };
+type HostNetworkContext = { vpns(): Promise<HostVpn[]>; changed(): void };   // version 2, a routed provider only
+type HostVpn = { interface: string; address: string; range: string | null; acceptedRanges: string[] };
 ```
 
 `ctx.privateNetwork` (optional, autobyteus-661) is given only to the extension with `provides: "private-network"`:
@@ -80,6 +89,14 @@ where its program hands each private-network connection to the node (a Unix sock
 every start) and the node's port; `null` until the node listens. The provider's actions are its role: `status`,
 `machines`, `relay` (and `signIn`, `useAuthKey`, `leave` for its page); the node reads their answers strictly (module
 doc `private_network.md`).
+
+`ctx.hostNetwork` (version 2, autobyteus-736) is given only to the provider with `networkKind: "routed"`. `vpns()` is
+core's reading of the VPNs this computer is connected to (`src/remote-access/services/vpn-facts.ts`, the one owner of
+those facts; the extension never reads interfaces itself): the interface, this computer's address on it, the `range`
+shown to the owner (the interface's prefix when wider than /32, else the single private route through it, else `null`)
+and the `acceptedRanges` admission may accept (private ranges only, never a LAN subnet routed elsewhere, a public range
+or `0.0.0.0/0`). `changed()` tells core to read the admission facts again now. A routed provider's actions are `status`,
+`useNetwork {address}` and `stopUsing` (`private_network.md`).
 
 `ctx.dir` is the extension's own folder (kept on update, deleted on remove); it deletes downloaded archives after
 unpacking. Only the module's own `actions` keys can be called. It registers no routes and opens no ports. It runs inside
@@ -115,7 +132,7 @@ and live in `src/distribution/` (autobyteus-46); `src/extensions/catalog/` keeps
 
 | Endpoint (owner credential only) | Does |
 | --- | --- |
-| GraphQL `extensions(refreshCatalog)` | the list: `catalog` (`verified` · `unverified` · `unreachable`), the node's `platform`, and one item per extension offered here plus every installed one, with its state (`notAvailableHere` · `notInstalled` · `installing` · `updating` · `installed` · `failed`) and the role it `provides` (from its installed package, else its catalog entry; `null` for none; autobyteus-737) |
+| GraphQL `extensions(refreshCatalog)` | the list: `catalog` (`verified` · `unverified` · `unreachable`), the node's `platform`, and one item per extension offered here plus every installed one, with its state (`notAvailableHere` · `notInstalled` · `installing` · `updating` · `installed` · `failed`; `notAvailableReason` `platform` · `newerAutoByteus` · `container`), the role it `provides` (from its installed package, else its catalog entry; `null` for none; autobyteus-737) and its `networkKind` (`routed` or `null`, autobyteus-736) |
 | GraphQL `extensionLog(id)` | the last 200 lines of its log |
 | GraphQL `installExtension`, `updateExtension`, `removeExtension`, `setExtensionEnabled` | lifecycle; Install and Update return at once and the page polls the list |
 | `POST /rest/extensions/:id/actions/:action` | one action: `application/json` → `input.json`, `audio/wav` (≤ 100 MB) → `input.bytes`; `200 { output }` or `{ code, message }` with `EXTENSION_NOT_INSTALLED`, `EXTENSION_OFF`, `EXTENSION_BUSY`, `UNKNOWN_ACTION`, `RECORDING_TOO_LONG`, `ACTION_FAILED` |
@@ -172,6 +189,10 @@ choice and the Test are AutoByteus's own (the renderer's storage, shared by ever
 The desktop deletes the old desktop-only install (`<base data folder>/extensions`) once, in the background, at its first
 start after the update; Voice Input is then installed again from its card.
 
+- **Removed listeners** (autobyteus-736): `manager.onRemoved(listener)` tells a listener each extension removed, with its
+  description and whether it was on; the private network uses it to turn "Visible on my private network" off when the
+  routed provider that was on is removed (REQ-008).
+
 ## Tailscale (`private-network-tailscale`)
 
 Offered on every node, `provides: "private-network"` (autobyteus-661): the network provider named Tailscale. Each
@@ -187,3 +208,14 @@ its own, and the program hands each private-network connection to the node with 
 (`src/private-network/`). Its actions are the role's (`status`, `machines`, `relay`) and its page's (`signIn`,
 `useAuthKey`, `leave`). The page opens Tailscale's sign-in link with the contract's `openUrl`. Sign-in links and auth
 keys travel only between the page and the program; neither is logged.
+
+## Your VPN (`private-network-own-vpn`)
+
+Offered on every node not in a container, contract version 2, `provides: "private-network"`, `networkKind: "routed"`,
+`needsHostNetwork: true` (autobyteus-736): the network provider that uses the VPN this computer is already on
+(WireGuard, OpenVPN, …). The owner's VPN app keeps the connection; nothing is downloaded or run. Its server part keeps
+the owner's choice in `ctx.dir/choice.json` (by the VPN's `range`, or by its `address` when the range is not known,
+with the facts of the VPN last used, for its page) and answers `status`, `useNetwork` and `stopUsing` from
+`ctx.hostNetwork`. Core does admission, discovery, pairing and the access code's address itself
+([private_network.md](./private_network.md#routed-providers-your-vpn)). Its page shows this computer's address, network
+and interface on the VPN, the other connected VPNs, and Stop using.

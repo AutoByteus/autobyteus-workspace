@@ -47,6 +47,11 @@ export type PairingPrivateNetwork = Readonly<{
   machineOnline?(machine: string): Promise<boolean | undefined>;
   /** autobyteus-661 PC-F2: where the network reaches the node on that machine (its private address); `undefined` when it does not list it. */
   machineAddress?(machine: string): Promise<string | undefined>;
+  /**
+   * autobyteus-736 C-4: the routed provider in use when `address` lies inside its VPN's accepted ranges (the pair is
+   * then made over that VPN and records the provider without a machine); `null` otherwise.
+   */
+  routedProviderFor?(address: string): Promise<string | null>;
 }>;
 
 /** A pair request waiting for this node's owner (contract §1): who asks, and where the acceptance goes. */
@@ -210,7 +215,7 @@ export class PeerPairing {
     await this.dependencies.peers.assertPairable(peer.nodeId);
     const saved = await this.dependencies.peers.savePairedPeer({
       nodeId: peer.nodeId, name: input.name?.trim() || peer.name, publicKey: peer.publicKey, address, machine, account: network?.account ?? null,
-      provider: on?.provider ?? null, relation: "own", computer: input.computer ?? false,
+      provider: on?.provider ?? await this.routedProviderFor(address), relation: "own", computer: input.computer ?? false,
     });
     return Object.freeze({ state: "paired", peer: saved });
   }
@@ -250,14 +255,15 @@ export class PeerPairing {
         if (!grant || !this.grants.delete(withGrant)) return refused(403, "PAIRING_GRANT_INVALID", "This pairing grant is not valid here. Pair again.");
         await this.dependencies.peers.savePairedPeer({
           nodeId: asker.nodeId, name: grant.nameForAsker ?? asker.name, publicKey: asker.publicKey, address,
-          machine: caller?.machine ?? null, account: caller?.account ?? null, provider: caller?.provider ?? null, relation: grant.relation,
+          machine: caller?.machine ?? null, account: caller?.account ?? null, provider: caller?.provider ?? await this.routedProviderFor(address),
+          relation: grant.relation,
         });
         return Object.freeze({ status: 200, answer: await this.ownIdentity() });
       }
       const request: Pending = Object.freeze({
         id: randomBytes(8).toString("hex"), requestId: message.requestId as string, nodeId: asker.nodeId, name: asker.name,
-        publicKey: asker.publicKey, address, machine: caller?.machine ?? null, account: caller?.account ?? null, provider: caller?.provider ?? null,
-        receivedAt: this.isoNow(),
+        publicKey: asker.publicKey, address, machine: caller?.machine ?? null, account: caller?.account ?? null,
+        provider: caller?.provider ?? await this.routedProviderFor(address), receivedAt: this.isoNow(),
       });
       this.pending = [...this.pending.filter((entry) => entry.nodeId !== asker.nodeId), request].slice(-PENDING_PAIR_REQUESTS_MAX);
       return Object.freeze({ status: 202, answer: { pending: true } });
@@ -328,7 +334,8 @@ export class PeerPairing {
       this.outstanding.delete(request.requestId);
       await this.dependencies.peers.savePairedPeer({
         nodeId: accepter.nodeId, name: request.name ?? accepter.name, publicKey: accepter.publicKey, address: request.address,
-        machine: caller?.machine ?? null, account: caller?.account ?? null, provider: caller?.provider ?? null, relation: "teammate",
+        machine: caller?.machine ?? null, account: caller?.account ?? null, provider: caller?.provider ?? await this.routedProviderFor(request.address),
+        relation: "teammate",
       });
       return Object.freeze({ status: 200, answer: { nodeId: ownNodeId } });
     });
@@ -394,6 +401,11 @@ export class PeerPairing {
       throw new RemoteCollaborationSettingsError("PEER_UNREACHABLE", "That machine is not on this node's private network now.");
     }
     return Object.freeze({ provider, ownAddress, account, machineAddress: (await network.machineAddress?.(machine)) ?? null });
+  }
+
+  /** autobyteus-736 C-4: a pair made over the VPN of the routed provider in use records that provider (without a machine). */
+  private async routedProviderFor(address: string): Promise<string | null> {
+    return (await this.dependencies.privateNetwork?.routedProviderFor?.(address).catch(() => null)) ?? null;
   }
 
   private async ownIdentity(): Promise<Identity> {

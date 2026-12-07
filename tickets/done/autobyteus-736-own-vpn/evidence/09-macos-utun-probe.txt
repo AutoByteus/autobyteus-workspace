@@ -1,0 +1,128 @@
+﻿2026-12-07T20:31:30.8744740Z Current runner version: '2.338.2'
+##[group]Runner Image Provisioner
+Hosted Compute Agent
+Version: 20261111.635
+Commit: b8a594ea514ff44cadb5342986c68b1eac6e22ed
+Build Date: 2026-11-11T01:49:01Z
+Worker ID: {1c898616-6ae5-406f-9f30-1bcfa339da43}
+Region: westus
+Cloud: MacCloud
+##[endgroup]
+##[group]Operating System
+macOS
+15.8.2
+24H232
+##[endgroup]
+##[group]Runner Image
+Image: macos-15-arm64
+Version: 20261130.0572.1
+Included Software: https://github.com/actions/runner-images/blob/macos-15-arm64/20261130.0572/images/macos/macos-15-arm64-Readme.md
+Image Release: https://github.com/actions/runner-images/releases/tag/macos-15-arm64%2F20261130.0572
+##[endgroup]
+##[group]GITHUB_TOKEN Permissions
+Metadata: read
+##[endgroup]
+Secret source: Actions
+Cache mode: write
+Prepare workflow directory
+Prepare all required actions
+Getting action download info
+Download action repository 'actions/setup-node@v4' (SHA:49933ea5288caeca8642d1e84afbd3f7d6820020)
+Complete job name: probe (macos-15)
+##[group]Run actions/setup-node@v4
+with:
+  node-version: 22
+  always-auth: false
+  check-latest: false
+  token: ***
+##[endgroup]
+Found in cache @ /Users/runner/hostedtoolcache/node/22.23.5/arm64
+(node:1016) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+##[group]Environment details
+node: v22.23.5
+npm: 10.9.9
+yarn: 1.22.22
+##[endgroup]
+##[group]Run brew install wireguard-tools wireguard-go >/dev/null
+brew install wireguard-tools wireguard-go >/dev/null
+shell: /bin/bash -e {0}
+##[endgroup]
+==> Downloading bottle manifests
+✔︎ Bottle Manifest wireguard-tools (1.0.20260223)
+✔︎ Bottle Manifest wireguard-go (0.0.20250522)
+==> Fetching downloads for: wireguard-tools and wireguard-go
+✔︎ Bottle Manifest bash (5.3.20)
+✔︎ Bottle Manifest ncurses (6.6)
+✔︎ Bottle wireguard-tools (1.0.20260223)
+✔︎ Bottle wireguard-go (0.0.20250522)
+✔︎ Bottle bash (5.3.20)
+✔︎ Bottle ncurses (6.6)
+##[group]Run set -euo pipefail
+set -euo pipefail
+umask 077; mkdir -p "$RUNNER_TEMP/wg"; cd "$RUNNER_TEMP/wg"
+peer="$(wg genkey | wg pubkey)"
+for spec in "wgA 10.77.0.2/32 10.77.0.0/24" "wgB 10.78.0.2/24 10.78.0.0/24"; do
+  set -- $spec
+  printf '[Interface]\nPrivateKey = %s\nAddress = %s\n\n[Peer]\nPublicKey = %s\nAllowedIPs = %s\nEndpoint = 127.0.0.1:51820\n' "$(wg genkey)" "$2" "$peer" "$3" > "$1.conf"
+  sudo "$(brew --prefix)/bin/wg-quick" up "$PWD/$1.conf" 2>&1 | sed -E 's/[A-Za-z0-9+/]{43}=/<key>/g'
+done
+shell: /opt/homebrew/bin/bash -e {0}
+##[endgroup]
+[#] wireguard-go utun
+[+] Interface for wgA is utun4
+[#] wg addconf utun4 /dev/fd/63
+[#] ifconfig utun4 inet 10.77.0.2/32 10.77.0.2 alias
+[#] ifconfig utun4 up
+[#] route -q -n add -inet 10.77.0.0/24 -interface utun4
+[+] Backgrounding route monitor
+[#] wireguard-go utun
+[+] Interface for wgB is utun5
+[#] wg addconf utun5 /dev/fd/63
+[#] ifconfig utun5 inet 10.78.0.2/24 10.78.0.2 alias
+[#] ifconfig utun5 up
+[#] route -q -n add -inet 10.78.0.0/24 -interface utun5
+[+] Backgrounding route monitor
+##[group]Run node -e 'const i=require("os").networkInterfaces();for(const[n,a]of Object.entries(i)){for(const e of a){if(e.family==="IPv4"&&!e.internal)console.log(JSON.stringify({name:n,address:e.address,netmask:e.netmask,cidr:e.cidr,mac:e.mac}))}}'
+node -e 'const i=require("os").networkInterfaces();for(const[n,a]of Object.entries(i)){for(const e of a){if(e.family==="IPv4"&&!e.internal)console.log(JSON.stringify({name:n,address:e.address,netmask:e.netmask,cidr:e.cidr,mac:e.mac}))}}'
+shell: /opt/homebrew/bin/bash -e {0}
+##[endgroup]
+{"name":"en0","address":"192.168.64.19","netmask":"255.255.255.0","cidr":"192.168.64.19/24","mac":"de:76:8b:98:38:8a"}
+{"name":"utun4","address":"10.77.0.2","netmask":"255.255.255.255","cidr":"10.77.0.2/32","mac":"00:00:00:00:00:00"}
+{"name":"utun5","address":"10.78.0.2","netmask":"255.255.255.0","cidr":"10.78.0.2/24","mac":"00:00:00:00:00:00"}
+##[group]Run netstat -rn -f inet | grep -E 'utun|Destination' ; route -n get 10.77.0.9 | grep -E 'interface|destination|mask' ; route -n get 10.78.0.9 | grep -E 'interface|destination|mask'
+netstat -rn -f inet | grep -E 'utun|Destination' ; route -n get 10.77.0.9 | grep -E 'interface|destination|mask' ; route -n get 10.78.0.9 | grep -E 'interface|destination|mask'
+shell: /opt/homebrew/bin/bash -e {0}
+##[endgroup]
+Destination        Gateway            Flags               Netif Expire
+10.77/24           utun4              USc                 utun4       
+10.77.0.2          10.77.0.2          UH                  utun4       
+10.78/24           utun5              USc                 utun5       
+10.78.0.2          10.78.0.2          UH                  utun5       
+destination: 10.77.0.0
+       mask: 255.255.255.0
+  interface: utun4
+destination: 10.78.0.0
+       mask: 255.255.255.0
+  interface: utun5
+##[group]Run ifconfig | grep -A3 -E '^utun' | grep -E 'utun|inet '
+ifconfig | grep -A3 -E '^utun' | grep -E 'utun|inet '
+shell: /opt/homebrew/bin/bash -e {0}
+##[endgroup]
+utun0: flags=8051<UP,POINTOPOINT,RUNNING,MULTICAST> mtu 1500
+	inet6 fe80::9686:e456:66b0:812c%utun0 prefixlen 64 scopeid 0x8 
+utun1: flags=8051<UP,POINTOPOINT,RUNNING,MULTICAST> mtu 1380
+	inet6 fe80::6634:f069:106d:47e6%utun1 prefixlen 64 scopeid 0x9 
+utun2: flags=8051<UP,POINTOPOINT,RUNNING,MULTICAST> mtu 2000
+	inet6 fe80::6e0e:6b1f:8778:4f8c%utun2 prefixlen 64 scopeid 0xa 
+utun3: flags=8051<UP,POINTOPOINT,RUNNING,MULTICAST> mtu 1000
+	inet6 fe80::ce81:b1c:bd2c:69e%utun3 prefixlen 64 scopeid 0xb 
+utun4: flags=8051<UP,POINTOPOINT,RUNNING,MULTICAST> mtu 1420
+	inet 10.77.0.2 --> 10.77.0.2 netmask 0xffffffff
+utun5: flags=8051<UP,POINTOPOINT,RUNNING,MULTICAST> mtu 1420
+	inet 10.78.0.2 --> 10.78.0.2 netmask 0xffffff00
+Post job cleanup.
+(node:1510) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+Cleaning up orphan processes
+##[warning]Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/setup-node@v4. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/

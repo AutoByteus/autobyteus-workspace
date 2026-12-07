@@ -1,0 +1,137 @@
+# DEC-736-04 Docker listings before and after (docker ps -a; volume ls; network ls)
+# Command: docker-listing.sh
+# Date: 2026-12-08
+
+#### BEFORE
+## 2026-12-08 00:12:16 CET
+### docker ps -a
+autobyteus-cmp_d5c9c0b196	autobyteus-local/autobyteus-server:739	Up 6 minutes
+autobyteus-server-2	autobyteus/autobyteus-server:beta	Up 4 days
+autobyteus-server-1	autobyteus/autobyteus-server:beta	Up 4 days
+autobyteus-server-0	6afd5fcec183	Up 5 days
+docker-nginx-1	nginx:latest	Up 6 days
+docker-worker-1	langgenius/dify-api:1.20.0	Up 6 days
+docker-api-1	langgenius/dify-api:1.20.0	Up 6 days (healthy)
+docker-agent_backend-1	langgenius/dify-agent-backend:1.20.0	Up 6 days
+docker-sandbox-1	langgenius/dify-sandbox:0.2.15	Up 6 days (healthy)
+docker-api_websocket-1	langgenius/dify-api:1.20.0	Up 6 days
+docker-plugin_daemon-1	langgenius/dify-plugin-daemon:0.6.15-local	Up 6 days
+docker-worker_beat-1	langgenius/dify-api:1.20.0	Up 6 days
+docker-web-1	langgenius/dify-web:1.20.0	Up 6 days
+docker-db_postgres-1	postgres:15-alpine	Up 6 days (healthy)
+docker-redis-1	redis:6-alpine	Up 6 days (healthy)
+docker-init_permissions-1	busybox:latest	Exited (0) 6 days ago
+docker-local_sandbox-1	langgenius/dify-agent-local-sandbox:1.20.0	Up 6 days (healthy)
+docker-weaviate-1	cr.weaviate.io/semitechnologies/weaviate:1.39.13	Up 6 days
+docker-ssrf_proxy-1	ubuntu/squid:latest	Up 6 days
+docker-agent_ssrf_proxy-1	ubuntu/squid:latest	Up 6 days
+buildx_buildkit_multi-platform-builder0	de10faf919fc	Up 6 days
+### docker volume ls
+3bf4f5dd7d80fd4f05a5dde796ef5a271a927cc98f54779552199ea182be65d8
+14ddcbf39312f447696afbb2a7e2872ba694c95606ea3a0ca4091872a0fb310c
+15d27e6c3afb8a56aa3d3471e3d0938c67a02a7e2e3f123a1d1e9be2b07d1e3b
+3110b73844d19d01061ae0c82f1c82ec8fe4f72d9ffad96f9788c3b7e0bd1f4a
+38033c23c2c54ddafc7e1035d98c4acc5b4c13a9629d0144164706dbfcac7bc0
+autobyteus-server-0-chromium-profile
+autobyteus-server-0-data
+autobyteus-server-0-root-home
+autobyteus-server-0-server-packages
+autobyteus-server-0-workspace
+autobyteus-server-1-chromium-profile
+autobyteus-server-1-data
+autobyteus-server-1-root-home
+autobyteus-server-1-server-packages
+autobyteus-server-1-workspace
+autobyteus-server-2-chromium-profile
+autobyteus-server-2-data
+autobyteus-server-2-root-home
+autobyteus-server-2-server-packages
+autobyteus-server-2-workspace
+b8ae275f8025f4e28afb5606d523c14913126813e638fb07a0c3375531bb95ac
+buildx_buildkit_multi-platform-builder0_state
+docker_dify_agent_local_sandbox_home
+docker_dify_agent_local_sandbox_workspace
+fde533d4b0cbe7ec35f06f06a5f8d0dc303a6da7738f3d313ca97a192227aaa4
+### docker network ls
+add-node-local_default
+autobyteus-server_default
+autobyteus-workspace-superrepo_default
+bridge
+browser_docker_default
+claude-agent-sdk-runtime-support_default
+codex-team-runtime_default
+docker_agent_sandbox_network
+docker_default
+docker_local_sandbox_proxy_network
+docker_ssrf_proxy_network
+electron-cleanup-review_default
+host
+local-test_default
+none
+remote-browser-bridge-pairing_default
+server-docker-test_default
+
+#### AFTER
+## 2026-12-08 00:23:00 CET
+### docker ps -a
+autobyteus-server-2	autobyteus/autobyteus-server:beta	Up 4 days
+autobyteus-server-1	autobyteus/autobyteus-server:beta	Up 4 days
+autobyteus-server-0	6afd5fcec183	Up 5 days
+docker-nginx-1	nginx:latest	Up 6 days
+docker-worker-1	langgenius/dify-api:1.20.0	Up 6 days
+docker-api-1	langgenius/dify-api:1.20.0	Up 6 days (healthy)
+docker-agent_backend-1	langgenius/dify-agent-backend:1.20.0	Up 6 days
+docker-sandbox-1	langgenius/dify-sandbox:0.2.15	Up 6 days (healthy)
+docker-api_websocket-1	langgenius/dify-api:1.20.0	Up 6 days
+docker-plugin_daemon-1	langgenius/dify-plugin-daemon:0.6.15-local	Up 6 days
+docker-worker_beat-1	langgenius/dify-api:1.20.0	Up 6 days
+docker-web-1	langgenius/dify-web:1.20.0	Up 6 days
+docker-db_postgres-1	postgres:15-alpine	Up 6 days (healthy)
+docker-redis-1	redis:6-alpine	Up 6 days (healthy)
+docker-init_permissions-1	busybox:latest	Exited (0) 6 days ago
+docker-local_sandbox-1	langgenius/dify-agent-local-sandbox:1.20.0	Up 6 days (healthy)
+docker-weaviate-1	cr.weaviate.io/semitechnologies/weaviate:1.39.13	Up 6 days
+docker-ssrf_proxy-1	ubuntu/squid:latest	Up 6 days
+docker-agent_ssrf_proxy-1	ubuntu/squid:latest	Up 6 days
+buildx_buildkit_multi-platform-builder0	de10faf919fc	Up 6 days
+### docker volume ls
+3110b73844d19d01061ae0c82f1c82ec8fe4f72d9ffad96f9788c3b7e0bd1f4a
+38033c23c2c54ddafc7e1035d98c4acc5b4c13a9629d0144164706dbfcac7bc0
+autobyteus-server-0-chromium-profile
+autobyteus-server-0-data
+autobyteus-server-0-root-home
+autobyteus-server-0-server-packages
+autobyteus-server-0-workspace
+autobyteus-server-1-chromium-profile
+autobyteus-server-1-data
+autobyteus-server-1-root-home
+autobyteus-server-1-server-packages
+autobyteus-server-1-workspace
+autobyteus-server-2-chromium-profile
+autobyteus-server-2-data
+autobyteus-server-2-root-home
+autobyteus-server-2-server-packages
+autobyteus-server-2-workspace
+b8ae275f8025f4e28afb5606d523c14913126813e638fb07a0c3375531bb95ac
+buildx_buildkit_multi-platform-builder0_state
+docker_dify_agent_local_sandbox_home
+docker_dify_agent_local_sandbox_workspace
+fde533d4b0cbe7ec35f06f06a5f8d0dc303a6da7738f3d313ca97a192227aaa4
+### docker network ls
+add-node-local_default
+autobyteus-server_default
+autobyteus-workspace-superrepo_default
+bridge
+browser_docker_default
+claude-agent-sdk-runtime-support_default
+codex-team-runtime_default
+docker_agent_sandbox_network
+docker_default
+docker_local_sandbox_proxy_network
+docker_ssrf_proxy_network
+electron-cleanup-review_default
+host
+local-test_default
+none
+remote-browser-bridge-pairing_default
+server-docker-test_default

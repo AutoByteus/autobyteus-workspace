@@ -65,10 +65,13 @@ const relayTo = async (peerPort: number, credential?: string): Promise<FakeNetwo
 };
 
 /** The installed providers' names (`PrivateNetworkRole.providerName`): the id for one this node does not know. */
-const PROVIDER_NAMES: Record<string, string> = { [TS]: "Tailscale", "private-network-wireguard": "WireGuard" };
+const PROVIDER_NAMES: Record<string, string> = { [TS]: "Tailscale", "private-network-wireguard": "WireGuard", "private-network-own-vpn": "Your VPN" };
+/** The installed providers' kinds: Your VPN is the routed one (autobyteus-736). */
+const PROVIDER_KINDS: Record<string, "routed" | "overlay"> = { [TS]: "overlay", "private-network-wireguard": "overlay", "private-network-own-vpn": "routed" };
 const connectorWith = (networkRelay?: () => Promise<{ port: number; credential: string }>, on: { id: string | null } = { id: TS }) => {
   const connector = new PeerConnector(networkRelay ? {
-    networkRelay, networkProvider: { providerId: async () => on.id, providerName: async (id) => PROVIDER_NAMES[id] ?? id },
+    networkRelay, networkProvider: { providerId: async () => on.id, providerName: async (id) => PROVIDER_NAMES[id] ?? id,
+      kindOf: async (id) => PROVIDER_KINDS[id] ?? null },
   } : {});
   cleanups.push(() => connector.close());
   return connector;
@@ -154,6 +157,27 @@ describe("PeerConnector", () => {
     on.id = TS;
     await expect(connectorWith(relay, on).target(PEER, "/rest/remote/availability")).resolves.toMatchObject({ kind: "relayed" });
     expect(asked).toBe(1);
+  });
+
+  it("autobyteus-736 C-4: a peer paired over Your VPN (provider, no machine) is reached directly while Your VPN is on, never through the relay; otherwise it is unavailable", async () => {
+    let asked = 0;
+    const relay = async () => { asked += 1; return { port: 1, credential: "c" }; };
+    const OWN_VPN = "private-network-own-vpn";
+    const overVpn = { address: "http://10.77.0.3:29695", machine: null, provider: OWN_VPN };
+    const on: { id: string | null } = { id: OWN_VPN };
+    await expect(connectorWith(relay, on).target(overVpn, "/rest/remote/availability")).resolves.toMatchObject({
+      kind: "direct", pathWithQuery: "/rest/remote/availability" });
+    on.id = TS;
+    await expect(connectorWith(relay, on).target(overVpn, "/x")).resolves.toEqual({ kind: "unavailable", detail: "Your VPN is not on" });
+    on.id = null;
+    await expect(connectorWith(relay, on).target(overVpn, "/x")).resolves.toEqual({ kind: "unavailable", detail: "Your VPN is not on" });
+    // A provider-alone row whose provider is not routed (written by nothing; read as unavailable, never direct).
+    on.id = TS;
+    await expect(connectorWith(relay, on).target({ ...overVpn, provider: TS }, "/x")).resolves.toEqual({
+      kind: "unavailable", detail: "it is on the private network, and this node's private network is not on" });
+    // Without a provider lookup a provider-alone row is unavailable too.
+    await expect(connectorWith().target(overVpn, "/x")).resolves.toMatchObject({ kind: "unavailable" });
+    expect(asked).toBe(0);
   });
 });
 

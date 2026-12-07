@@ -14,6 +14,8 @@ type AdmissionSnapshot = Readonly<{
   runsInContainer: boolean;
   tailscaleAddresses: ReadonlySet<string>;
   allowedLocalNetwork: IpNetworkSet;
+  /** autobyteus-736: the private ranges of the routed provider's VPN in use. */
+  vpnNetwork: IpNetworkSet;
 }>;
 
 const tailscaleNetworks = createIpNetworkSet(TAILSCALE_NETWORKS);
@@ -22,7 +24,11 @@ const EMPTY_SNAPSHOT: AdmissionSnapshot = Object.freeze({
   runsInContainer: false,
   tailscaleAddresses: new Set<string>(),
   allowedLocalNetwork: createIpNetworkSet([]),
+  vpnNetwork: createIpNetworkSet([]),
 });
+
+const networksOf = (values: readonly string[]): IpNetwork[] =>
+  values.map(parseIpNetwork).filter((network): network is IpNetwork => network !== null);
 
 const normalizedAddressSet = (addresses: readonly string[]): ReadonlySet<string> =>
   new Set(addresses.map((address) => normalizeClientAddress(address)?.normalized).filter((value): value is string => Boolean(value)));
@@ -30,20 +36,22 @@ const normalizedAddressSet = (addresses: readonly string[]): ReadonlySet<string>
 const toSnapshot = (facts: NetworkAdmissionFacts): AdmissionSnapshot => ({
   runsInContainer: facts.runsInContainer,
   tailscaleAddresses: normalizedAddressSet(facts.tailscaleAddresses),
-  allowedLocalNetwork: createIpNetworkSet(facts.localNetwork?.allowed
-    ? facts.localNetwork.subnets.map(parseIpNetwork).filter((network): network is IpNetwork => network !== null)
-    : []),
+  allowedLocalNetwork: createIpNetworkSet(facts.localNetwork?.allowed ? networksOf(facts.localNetwork.subnets) : []),
+  // Only private IPv4 networks come from the VPN facts; a malformed range is left out (it never widens admission).
+  vpnNetwork: createIpNetworkSet(networksOf(facts.vpnNetwork?.acceptedRanges ?? []).filter((network) => network.family === "ipv4" && network.prefix > 0)),
 });
 
 /**
  * Network admission (NA-3, NA-4; design M-6, DS-007): whether a connection arrived from a network this node accepts,
  * by its client address. A request is matched against an in-memory snapshot only; the snapshot is read every 30 s,
- * when the owner allows or disallows a local network, and when a refused address arrives (at most every 5 s, so a
- * Wi-Fi switch is noticed at once).
+ * when the owner allows or disallows a local network or a routed provider's VPN changes (autobyteus-736), and when a
+ * refused address arrives (at most every 5 s, so a Wi-Fi switch or a VPN coming back is noticed at once).
  */
 export class NetworkAdmission implements NetworkAdmissionCheck {
   private snapshot: AdmissionSnapshot | null = null;
   private refreshing: Promise<AdmissionSnapshot> | null = null;
+  /** The facts changed while a read was running: that read may be stale, so another follows it. */
+  private changedWhileReading = false;
   private lastRefreshAt = 0;
   private timer: NodeJS.Timeout | null = null;
   private readonly unsubscribe: () => void;
@@ -56,7 +64,10 @@ export class NetworkAdmission implements NetworkAdmissionCheck {
     private readonly now: () => number = Date.now,
   ) {
     this.configuredNetworks = createIpNetworkSet(configuredNetworks);
-    this.unsubscribe = factsSource.onAdmissionFactsChanged(() => { void this.refresh().catch(() => undefined); });
+    this.unsubscribe = factsSource.onAdmissionFactsChanged(() => {
+      if (this.refreshing) this.changedWhileReading = true;
+      void this.refresh().catch(() => undefined);
+    });
   }
 
   /** Starts the periodic refresh; `stop` ends it. */
@@ -94,6 +105,8 @@ export class NetworkAdmission implements NetworkAdmissionCheck {
       if (local && snapshot.tailscaleAddresses.has(local)) return true;
     }
     if (snapshot.allowedLocalNetwork.contains(client.normalized, client.family)) return true;
+    // autobyteus-736 C-3: the VPN of the routed network provider in use ("Use this network"), without a restart.
+    if (snapshot.vpnNetwork.contains(client.normalized, client.family)) return true;
     if (this.configuredNetworks.contains(client.normalized, client.family)) return true;
     return snapshot.runsInContainer;
   }
@@ -112,6 +125,11 @@ export class NetworkAdmission implements NetworkAdmissionCheck {
       .finally(() => {
         this.lastRefreshAt = this.now();
         this.refreshing = null;
+        // autobyteus-736: a change raised during the read (a switch's hold set and released) is read again at once.
+        if (this.changedWhileReading) {
+          this.changedWhileReading = false;
+          void this.refresh().catch(() => undefined);
+        }
       });
     return this.refreshing;
   }

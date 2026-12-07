@@ -1,0 +1,3089 @@
+{
+  "startedAt": "2026-12-07T22:22:58.998Z",
+  "result": "Pass",
+  "cases": [
+    {
+      "name": "800-default-en-setup",
+      "width": 800,
+      "size": "default",
+      "locale": "en",
+      "mode": "setup",
+      "result": "Pass",
+      "problems": [],
+      "rootPx": 16,
+      "cardsRem": [
+        26.8,
+        26.8,
+        26.8,
+        26.8,
+        26.8,
+        26.8
+      ],
+      "sideways": false,
+      "squeezed": [],
+      "directions": {
+        "pn-split": [
+          "column"
+        ],
+        "lnf-split": [
+          "column"
+        ],
+        "pba-split": [
+          "column"
+        ],
+        "ncp-split": [
+          "column"
+        ],
+        "nl-split": [
+          "column"
+        ],
+        "vf-split": []
+      },
+      "addColumns": [
+        1
+      ],
+      "present": {
+        "setupLine": 1,
+        "requests": 1,
+        "foundPrivate": 0,
+        "foundLocal": 2,
+        "pairByAddress": 1,
+        "accessCode": 1,
+        "outgoing": 2,
+        "vpnLine": [
+          "private-network-card-setup"
+        ],
+        "vpnOffers": 0,
+        "vpnUse": 0,
+        "foundVpn": 0,
+        "switchLink": 0
+      }
+    },
+    {
+      "name": "800-default-en-off",
+      "width": 800,
+      "size": "default",
+      "locale": "en",
+      "mode": "off",
+      "result": "Pass",
+      "problems": [],
+      "rootPx": 16,
+      "cardsRem": [
+        26.8,
+        26.8,
+        26.8,
+        26.8,
+        26.8,
+        26.8
+      ],
+      "sideways": false,
+      "squeezed": [],
+      "directions": {
+        "pn-split": [
+          "column"
+        ],
+        "lnf-split": [
+          "column"
+        ],
+        "pba-split": [
+          "column"
+        ],
+        "ncp-split": [
+          "column"
+        ],
+        "nl-split": [
+          "column"
+        ],
+        "vf-split": []
+      },
+      "addColumns": [
+        1
+      ],
+      "present": {
+        "setupLine": 1,
+        "requests": 1,
+        "foundPrivate": 0,
+        "foundLocal": 2,
+        "pairByAddress": 1,
+        "accessCode": 1,
+        "outgoing": 2,
+        "vpnLine": [
+          "private-network-card-setup"
+        ],
+        "vpnOffers": 0,
+        "vpnUse": 0,
+        "foundVpn": 0,
+        "switchLink": 0
+      }
+    },
+    {
+      "name": "800-default-en-notReady",
+      "width": 800,
+      "size": "default",
+      "locale": "en",
+      "mode": "notReady",
+      "result": "Pass",
+      "problems": [],
+      "rootPx": 16,
+      "cardsRem": [
+        26.8,
+        26.8,
+        26.8,
+        26.8,
+        26.8,
+        26.8
+      ],
+      "sideways": false,
+      "squeezed": [],
+      "directions": {
+        "pn-split": [
+          "column"
+        ],
+        "lnf-split": [
+          "column"
+        ],
+        "pba-split": [
+          "column"
+        ],
+        "ncp-split": [
+          "column"
+        ],
+        "nl-split": [
+          "column"
+        ],
+        "vf-split": []
+      },
+      "addColumns": [
+        1
+      ],
+      "present": {
+        "setupLine": 1,
+        "requests": 1,
+        "foundPrivate": 0,
+        "foundLocal": 2,
+        "pairByAddress": 1,
+        "accessCode": 1,
+        "outgoing": 2,
+        "vpnLine": [
+          "private-network-card-notReady"
+        ],
+        "vpnOffers": 0,
+        "vpnUse": 0,
+        "foundVpn": 0,
+        "switchLink": 0
+      }
+    },
+    {
+      "name": "800-default-en-joined",
+      "width": 800,
+      "size": "default",
+      "locale": "en",
+      "mode": "joined",
+      "result": "Pass",
+      "problems": [],
+      "rootPx": 16,
+      "cardsRem": [
+        26.8,
+        26.8,
+        26.8,
+        26.8,
+        26.8,
+        26.8,
+        26.8
+      ],
+      "sideways": false,
+      "squeezed": [],
+      "directions": {
+        "pn-split": [
+          "column"
+        ],
+        "lnf-split": [
+          "column"
+        ],
+        "pba-split": [
+          "column"
+        ],
+        "ncp-split": [
+          "column"
+        ],
+        "nl-split": [
+          "column"
+        ],
+        "vf-split": []
+      },
+      "addColumns": [
+        1
+      ],
+      "present": {
+        "setupLine": 0,
+        "requests": 2,
+        "foundPrivate": 3,
+        "foundLocal": 2,
+        "pairByAddress": 1,
+        "accessCode": 1,
+        "outgoing": 2,
+        "vpnLine": [],
+        "vpnOffers": 0,
+        "vpnUse": 0,
+        "foundVpn": 0,
+        "switchLink": 0
+      }
+    },
+    {
+      "name": "800-default-en-vpnOffer",
+      "width": 800,
+      "size": "default",
+      "locale": "en",
+      "mode": "vpnOffer",
+      "result": "Pass",
+      "problems": [],
+      "rootPx": 16,
+      "cardsRem": [
+        26.8,
+        26.8,
+        26.8,
+        26.8,
+        26.8,
+        26.8
+      ],
+      "sideways": false,
+      "squeezed": [],
+      "directions": {
+        "pn-split": [
+          "column"
+        ],
+        "lnf-split": [
+          "column"
+        ],
+        "pba-split": [
+          "column"
+        ],
+        "ncp-split": [
+          "column"
+        ],
+        "nl-split": [
+          "column"
+        ],
+        "vf-split": []
+      },
+      "addColumns": [
+        1
+      ],
+      "present": {
+        "setupLine": 1,
+        "requests": 1,
+        "foundPrivate": 0,
+        "foundLocal": 2,
+        "pairByAddress": 1,
+        "accessCode": 1,
+        "outgoing": 2,
+        "vpnLine": [
+          "private-network-card-vpnOffer"
+        ],
+        "vpnOffers": 0,
+        "vpnUse": 1,
+        "foundVpn": 0,
+        "switchLink": 0
+      }
+    },
+    {
+      "name": "800-default-en-vpnSeveral",
+      "width": 800,
+      "size": "default",
+      "locale": "en",
+      "mode": "vpnSeveral",
+      "result": "Pass",
+      "problems": [],
+      "rootPx": 16,
+      "cardsRem": [
+        26.8,
+        26.8,
+        26.8,
+        26.8,
+        26.8,
+        26.8
+      ],
+      "sideways": false,
+      "squeezed": [],
+      "directions": {
+        "pn-split": [
+          "column"
+        ],
+        "lnf-split": [
+          "column"
+        ],
+        "pba-split": [
+          "column"
+        ],
+        "ncp-split": [
+          "column"
+        ],
+        "nl-split": [
+          "column"
+        ],
+        "vf-split": []
+      },
+      "addColumns": [
+        1
+      ],
+      "present": {
+        "setupLine": 1,
+        "requests": 1,
+        "foundPrivate": 0,
+        "foundLocal": 2,
+        "pairByAddress": 1,
+        "accessCode": 1,
+        "outgoing": 2,
+        "vpnLine": [
+          "private-network-card-vpnOffer"
+        ],
+        "vpnOffers": 2,
+        "vpnUse": 0,
+        "foundVpn": 0,
+        "switchLink": 0
+      }
+    },
+    {
+      "name": "800-default-en-vpnChanged",
+      "width": 800,
+      "size": "default",
+      "locale": "en",
+      "mode": "vpnChanged",
+      "result": "Pass",
+      "problems": [],
+      "rootPx": 16,
+      "cardsRem": [
+        26.8,
+        26.8,
+        26.8,
+        26.8,
+        26.8,
+        26.8
+      ],
+      "sideways": false,
+      "squeezed": [],
+      "directions": {
+        "pn-split": [
+          "column"
+        ],
+        "lnf-split": [
+          "column"
+        ],
+        "pba-split": [
+          "column"
+        ],
+        "ncp-split": [
+          "column"
+        ],
+        "nl-split": [
+          "column"
+        ],
+        "vf-split": []
+      },
+      "addColumns": [
+        1
+      ],
+      "present": {
+        "setupLine": 1,
+        "requests": 1,
+        "foundPrivate": 0,
+        "foundLocal": 2,
+        "pairByAddress": 1,
+        "accessCode": 1,
+        "outgoing": 2,
+        "vpnLine": [
+          "private-network-card-vpnOffer"
+        ],
+        "vpnOffers": 0,
+        "vpnUse": 1,
+        "foundVpn": 0,
+        "switchLink": 0
+      }
+    },
+    {
+      "name": "800-default-en-vpnOff",
+      "width": 800,
+      "size": "default",
+      "locale": "en",
+      "mode": "vpnOff",
+      "result": "Pass",
+      "problems": [],
+      "rootPx": 16,
+      "cardsRem": [
+        26.8,
+        26.8,
+        26.8,
+        26.8,
+        26.8,
+        26.8
+      ],
+      "sideways": false,
+      "squeezed": [],
+      "directions": {
+        "pn-split": [
+          "column"
+        ],
+        "lnf-split": [
+          "column"
+        ],
+        "pba-split": [
+          "column"
+        ],
+        "ncp-split": [
+          "column"
+        ],
+        "nl-split": [
+          "column"
+        ],
+        "vf-split": []
+      },
+      "addColumns": [
+        1
+      ],
+      "present": {
+        "setupLine": 1,
+        "requests": 1,
+        "foundPrivate": 0,
+        "foundLocal": 2,
+        "pairByAddress": 1,
+        "accessCode": 1,
+        "outgoing": 2,
+        "vpnLine": [
+          "private-network-card-notReady"
+        ],
+        "vpnOffers": 0,
+        "vpnUse": 0,
+        "foundVpn": 0,
+        "switchLink": 0
+      }
+    },
+    {
+      "name": "800-default-en-noVpn",
+      "width": 800,
+      "size": "default",
+      "locale": "en",
+      "mode": "noVpn",
+      "result": "Pass",
+      "problems": [],
+      "rootPx": 16,
+      "cardsRem": [
+        26.8,
+        26.8,
+        26.8,
+        26.8,
+        26.8,
+        26.8
+      ],
+      "sideways": false,
+      "squeezed": [],
+      "directions": {
+        "pn-split": [
+          "column"
+        ],
+        "lnf-split": [
+          "column"
+        ],
+        "pba-split": [
+          "column"
+        ],
+        "ncp-split": [
+          "column"
+        ],
+        "nl-split": [
+          "column"
+        ],
+        "vf-split": []
+      },
+      "addColumns": [
+        1
+      ],
+      "present": {
+        "setupLine": 1,
+        "requests": 1,
+        "foundPrivate": 0,
+        "foundLocal": 2,
+        "pairByAddress": 1,
+        "accessCode": 1,
+        "outgoing": 2,
+        "vpnLine": [
+          "private-network-card-setup"
+        ],
+        "vpnOffers": 0,
+        "vpnUse": 0,
+        "foundVpn": 0,
+        "switchLink": 0
+      }
+    },
+    {
+      "name": "800-default-en-vpnInUse",
+      "width": 800,
+      "size": "default",
+      "locale": "en",
+      "mode": "vpnInUse",
+      "result": "Pass",
+      "problems": [],
+      "rootPx": 16,
+      "cardsRem": [
+        26.8,
+        26.8,
+        26.8,
+        26.8,
+        26.8,
+        26.8,
+        26.8
+      ],
+      "sideways": false,
+      "squeezed": [],
+      "directions": {
+        "pn-split": [
+          "column"
+        ],
+        "lnf-split": [
+          "column"
+        ],
+        "pba-split": [
+          "column"
+        ],
+        "ncp-split": [
+          "column"
+        ],
+        "nl-split": [
+          "column"
+        ],
+        "vf-split": [
+          "column"
+        ]
+      },
+      "addColumns": [
+        1
+      ],
+      "present": {
+        "setupLine": 0,
+        "requests": 2,
+        "foundPrivate": 0,
+        "foundLocal": 2,
+        "pairByAddress": 1,
+        "accessCode": 1,
+        "outgoing": 2,
+        "vpnLine": [],
+        "vpnOffers": 0,
+        "vpnUse": 0,
+        "foundVpn": 2,
+        "switchLink": 1
+      }
+    },
+    {
+      "name": "800-default-en-switch-to-private-network-own-vpn",
+      "width": 800,
+      "size": "default",
+      "locale": "en",
+      "mode": "switch-private-network-own-vpn",
+      "result": "Pass",
+      "problems": [],
+      "box": {
+        "x": 144,
+        "y": 401.5,
+        "width": 512,
+        "height": 397
+      }
+    },
+    {
+      "name": "800-default-en-switch-to-private-network-tailscale",
+      "width": 800,
+      "size": "default",
+      "locale": "en",
+      "mode": "switch-private-network-tailscale",
+      "result": "Pass",
+      "problems": [],
+      "box": {
+        "x": 144,
+        "y": 457,
+        "width": 512,
+        "height": 286
+      }
+    },
+    {
+      "name": "800-default-zh-CN-setup",
+      "width": 800,
+      "size": "default",
+      "locale": "zh-CN",
+      "mode": "setup",
+      "result": "Pass",
+      "problems": [],
+      "rootPx": 16,
+      "cardsRem": [
+        26.8,
+        26.8,
+        26.8,
+        26.8,
+        26.8,
+        26.8
+      ],
+      "sideways": false,
+      "squeezed": [],
+      "directions": {
+        "pn-split": [
+          "column"
+        ],
+        "lnf-split": [
+          "column"
+        ],
+        "pba-split": [
+          "column"
+        ],
+        "ncp-split": [
+          "column"
+        ],
+        "nl-split": [
+          "column"
+        ],
+        "vf-split": []
+      },
+      "addColumns": [
+        1
+      ],
+      "present": {
+        "setupLine": 1,
+        "requests": 1,
+        "foundPrivate": 0,
+        "foundLocal": 2,
+        "pairByAddress": 1,
+        "accessCode": 1,
+        "outgoing": 2,
+        "vpnLine": [
+          "private-network-card-setup"
+        ],
+        "vpnOffers": 0,
+        "vpnUse": 0,
+        "foundVpn": 0,
+        "switchLink": 0
+      }
+    },
+    {
+      "name": "800-default-zh-CN-off",
+      "width": 800,
+      "size": "default",
+      "locale": "zh-CN",
+      "mode": "off",
+      "result": "Pass",
+      "problems": [],
+      "rootPx": 16,
+      "cardsRem": [
+        26.8,
+        26.8,
+        26.8,
+        26.8,
+        26.8,
+        26.8
+      ],
+      "sideways": false,
+      "squeezed": [],
+      "directions": {
+        "pn-split": [
+          "column"
+        ],
+        "lnf-split": [
+          "column"
+        ],
+        "pba-split": [
+          "column"
+        ],
+        "ncp-split": [
+          "column"
+        ],
+        "nl-split": [
+          "column"
+        ],
+        "vf-split": []
+      },
+      "addColumns": [
+        1
+      ],
+      "present": {
+        "setupLine": 1,
+        "requests": 1,
+        "foundPrivate": 0,
+        "foundLocal": 2,
+        "pairByAddress": 1,
+        "accessCode": 1,
+        "outgoing": 2,
+        "vpnLine": [
+          "private-network-card-setup"
+        ],
+        "vpnOffers": 0,
+        "vpnUse": 0,
+        "foundVpn": 0,
+        "switchLink": 0
+      }
+    },
+    {
+      "name": "800-default-zh-CN-notReady",
+      "width": 800,
+      "size": "default",
+      "locale": "zh-CN",
+      "mode": "notReady",
+      "result": "Pass",
+      "problems": [],
+      "rootPx": 16,
+      "cardsRem": [
+        26.8,
+        26.8,
+        26.8,
+        26.8,
+        26.8,
+        26.8
+      ],
+      "sideways": false,
+      "squeezed": [],
+      "directions": {
+        "pn-split": [
+          "column"
+        ],
+        "lnf-split": [
+          "column"
+        ],
+        "pba-split": [
+          "column"
+        ],
+        "ncp-split": [
+          "column"
+        ],
+        "nl-split": [
+          "column"
+        ],
+        "vf-split": []
+      },
+      "addColumns": [
+        1
+      ],
+      "present": {
+        "setupLine": 1,
+        "requests": 1,
+        "foundPrivate": 0,
+        "foundLocal": 2,
+        "pairByAddress": 1,
+        "accessCode": 1,
+        "outgoing": 2,
+        "vpnLine": [
+          "private-network-card-notReady"
+        ],
+        "vpnOffers": 0,
+        "vpnUse": 0,
+        "foundVpn": 0,
+        "switchLink": 0
+      }
+    },
+    {
+      "name": "800-default-zh-CN-joined",
+      "width": 800,
+      "size": "default",
+      "locale": "zh-CN",
+      "mode": "joined",
+      "result": "Pass",
+      "problems": [],
+      "rootPx": 16,
+      "cardsRem": [
+        26.8,
+        26.8,
+        26.8,
+        26.8,
+        26.8,
+        26.8,
+        26.8
+      ],
+      "sideways": false,
+      "squeezed": [],
+      "directions": {
+        "pn-split": [
+          "column"
+        ],
+        "lnf-split": [
+          "column"
+        ],
+        "pba-split": [
+          "column"
+        ],
+        "ncp-split": [
+          "column"
+        ],
+        "nl-split": [
+          "column"
+        ],
+        "vf-split": []
+      },
+      "addColumns": [
+        1
+      ],
+      "present": {
+        "setupLine": 0,
+        "requests": 2,
+        "foundPrivate": 3,
+        "foundLocal": 2,
+        "pairByAddress": 1,
+        "accessCode": 1,
+        "outgoing": 2,
+        "vpnLine": [],
+        "vpnOffers": 0,
+        "vpnUse": 0,
+        "foundVpn": 0,
+        "switchLink": 0
+      }
+    },
+    {
+      "name": "800-default-zh-CN-vpnOffer",
+      "width": 800,
+      "size": "default",
+      "locale": "zh-CN",
+      "mode": "vpnOffer",
+      "result": "Pass",
+      "problems": [],
+      "rootPx": 16,
+      "cardsRem": [
+        26.8,
+        26.8,
+        26.8,
+        26.8,
+        26.8,
+        26.8
+      ],
+      "sideways": false,
+      "squeezed": [],
+      "directions": {
+        "pn-split": [
+          "column"
+        ],
+        "lnf-split": [
+          "column"
+        ],
+        "pba-split": [
+          "column"
+        ],
+        "ncp-split": [
+          "column"
+        ],
+        "nl-split": [
+          "column"
+        ],
+        "vf-split": []
+      },
+      "addColumns": [
+        1
+      ],
+      "present": {
+        "setupLine": 1,
+        "requests": 1,
+        "foundPrivate": 0,
+        "foundLocal": 2,
+        "pairByAddress": 1,
+        "accessCode": 1,
+        "outgoing": 2,
+        "vpnLine": [
+          "private-network-card-vpnOffer"
+        ],
+        "vpnOffers": 0,
+        "vpnUse": 1,
+        "foundVpn": 0,
+        "switchLink": 0
+      }
+    },
+    {
+      "name": "800-default-zh-CN-vpnSeveral",
+      "width": 800,
+      "size": "default",
+      "locale": "zh-CN",
+      "mode": "vpnSeveral",
+      "result": "Pass",
+      "problems": [],
+      "rootPx": 16,
+      "cardsRem": [
+        26.8,
+        26.8,
+        26.8,
+        26.8,
+        26.8,
+        26.8
+      ],
+      "sideways": false,
+      "squeezed": [],
+      "directions": {
+        "pn-split": [
+          "column"
+        ],
+        "lnf-split": [
+          "column"
+        ],
+        "pba-split": [
+          "column"
+        ],
+        "ncp-split": [
+          "column"
+        ],
+        "nl-split": [
+          "column"
+        ],
+        "vf-split": []
+      },
+      "addColumns": [
+        1
+      ],
+      "present": {
+        "setupLine": 1,
+        "requests": 1,
+        "foundPrivate": 0,
+        "foundLocal": 2,
+        "pairByAddress": 1,
+        "accessCode": 1,
+        "outgoing": 2,
+        "vpnLine": [
+          "private-network-card-vpnOffer"
+        ],
+        "vpnOffers": 2,
+        "vpnUse": 0,
+        "foundVpn": 0,
+        "switchLink": 0
+      }
+    },
+    {
+      "name": "800-default-zh-CN-vpnChanged",
+      "width": 800,
+      "size": "default",
+      "locale": "zh-CN",
+      "mode": "vpnChanged",
+      "result": "Pass",
+      "problems": [],
+      "rootPx": 16,
+      "cardsRem": [
+        26.8,
+        26.8,
+        26.8,
+        26.8,
+        26.8,
+        26.8
+      ],
+      "sideways": false,
+      "squeezed": [],
+      "directions": {
+        "pn-split": [
+          "column"
+        ],
+        "lnf-split": [
+          "column"
+        ],
+        "pba-split": [
+          "column"
+        ],
+        "ncp-split": [
+          "column"
+        ],
+        "nl-split": [
+          "column"
+        ],
+        "vf-split": []
+      },
+      "addColumns": [
+        1
+      ],
+      "present": {
+        "setupLine": 1,
+        "requests": 1,
+        "foundPrivate": 0,
+        "foundLocal": 2,
+        "pairByAddress": 1,
+        "accessCode": 1,
+        "outgoing": 2,
+        "vpnLine": [
+          "private-network-card-vpnOffer"
+        ],
+        "vpnOffers": 0,
+        "vpnUse": 1,
+        "foundVpn": 0,
+        "switchLink": 0
+      }
+    },
+    {
+      "name": "800-default-zh-CN-vpnOff",
+      "width": 800,
+      "size": "default",
+      "locale": "zh-CN",
+      "mode": "vpnOff",
+      "result": "Pass",
+      "problems": [],
+      "rootPx": 16,
+      "cardsRem": [
+        26.8,
+        26.8,
+        26.8,
+        26.8,
+        26.8,
+        26.8
+      ],
+      "sideways": false,
+      "squeezed": [],
+      "directions": {
+        "pn-split": [
+          "column"
+        ],
+        "lnf-split": [
+          "column"
+        ],
+        "pba-split": [
+          "column"
+        ],
+        "ncp-split": [
+          "column"
+        ],
+        "nl-split": [
+          "column"
+        ],
+        "vf-split": []
+      },
+      "addColumns": [
+        1
+      ],
+      "present": {
+        "setupLine": 1,
+        "requests": 1,
+        "foundPrivate": 0,
+        "foundLocal": 2,
+        "pairByAddress": 1,
+        "accessCode": 1,
+        "outgoing": 2,
+        "vpnLine": [
+          "private-network-card-notReady"
+        ],
+        "vpnOffers": 0,
+        "vpnUse": 0,
+        "foundVpn": 0,
+        "switchLink": 0
+      }
+    },
+    {
+      "name": "800-default-zh-CN-noVpn",
+      "width": 800,
+      "size": "default",
+      "locale": "zh-CN",
+      "mode": "noVpn",
+      "result": "Pass",
+      "problems": [],
+      "rootPx": 16,
+      "cardsRem": [
+        26.8,
+        26.8,
+        26.8,
+        26.8,
+        26.8,
+        26.8
+      ],
+      "sideways": false,
+      "squeezed": [],
+      "directions": {
+        "pn-split": [
+          "column"
+        ],
+        "lnf-split": [
+          "column"
+        ],
+        "pba-split": [
+          "column"
+        ],
+        "ncp-split": [
+          "column"
+        ],
+        "nl-split": [
+          "column"
+        ],
+        "vf-split": []
+      },
+      "addColumns": [
+        1
+      ],
+      "present": {
+        "setupLine": 1,
+        "requests": 1,
+        "foundPrivate": 0,
+        "foundLocal": 2,
+        "pairByAddress": 1,
+        "accessCode": 1,
+        "outgoing": 2,
+        "vpnLine": [
+          "private-network-card-setup"
+        ],
+        "vpnOffers": 0,
+        "vpnUse": 0,
+        "foundVpn": 0,
+        "switchLink": 0
+      }
+    },
+    {
+      "name": "800-default-zh-CN-vpnInUse",
+      "width": 800,
+      "size": "default",
+      "locale": "zh-CN",
+      "mode": "vpnInUse",
+      "result": "Pass",
+      "problems": [],
+      "rootPx": 16,
+      "cardsRem": [
+        26.8,
+        26.8,
+        26.8,
+        26.8,
+        26.8,
+        26.8,
+        26.8
+      ],
+      "sideways": false,
+      "squeezed": [],
+      "directions": {
+        "pn-split": [
+          "column"
+        ],
+        "lnf-split": [
+          "column"
+        ],
+        "pba-split": [
+          "column"
+        ],
+        "ncp-split": [
+          "column"
+        ],
+        "nl-split": [
+          "column"
+        ],
+        "vf-split": [
+          "column"
+        ]
+      },
+      "addColumns": [
+        1
+      ],
+      "present": {
+        "setupLine": 0,
+        "requests": 2,
+        "foundPrivate": 0,
+        "foundLocal": 2,
+        "pairByAddress": 1,
+        "accessCode": 1,
+        "outgoing": 2,
+        "vpnLine": [],
+        "vpnOffers": 0,
+        "vpnUse": 0,
+        "foundVpn": 2,
+        "switchLink": 1
+      }
+    },
+    {
+      "name": "800-default-zh-CN-switch-to-private-network-own-vpn",
+      "width": 800,
+      "size": "default",
+      "locale": "zh-CN",
+      "mode": "switch-private-network-own-vpn",
+      "result": "Pass",
+      "problems": [],
+      "box": {
+        "x": 144,
+        "y": 401.5,
+        "width": 512,
+        "height": 397
+      }
+    },
+    {
+      "name": "800-default-zh-CN-switch-to-private-network-tailscale",
+      "width": 800,
+      "size": "default",
+      "locale": "zh-CN",
+      "mode": "switch-private-network-tailscale",
+      "result": "Pass",
+      "problems": [],
+      "box": {
+        "x": 144,
+        "y": 457,
+        "width": 512,
+        "height": 286
+      }
+    },
+    {
+      "name": "800-extra-large-en-setup",
+      "width": 800,
+      "size": "extra-large",
+      "locale": "en",
+      "mode": "setup",
+      "result": "Pass",
+      "problems": [],
+      "rootPx": 20,
+      "cardsRem": [
+        20.9,
+        20.9,
+        20.9,
+        20.9,
+        20.9,
+        20.9
+      ],
+      "sideways": false,
+      "squeezed": [],
+      "directions": {
+        "pn-split": [
+          "column"
+        ],
+        "lnf-split": [
+          "column"
+        ],
+        "pba-split": [
+          "column"
+        ],
+        "ncp-split": [
+          "column"
+        ],
+        "nl-split": [
+          "column"
+        ],
+        "vf-split": []
+      },
+      "addColumns": [
+        1
+      ],
+      "present": {
+        "setupLine": 1,
+        "requests": 1,
+        "foundPrivate": 0,
+        "foundLocal": 2,
+        "pairByAddress": 1,
+        "accessCode": 1,
+        "outgoing": 2,
+        "vpnLine": [
+          "private-network-card-setup"
+        ],
+        "vpnOffers": 0,
+        "vpnUse": 0,
+        "foundVpn": 0,
+        "switchLink": 0
+      }
+    },
+    {
+      "name": "800-extra-large-en-off",
+      "width": 800,
+      "size": "extra-large",
+      "locale": "en",
+      "mode": "off",
+      "result": "Pass",
+      "problems": [],
+      "rootPx": 20,
+      "cardsRem": [
+        20.9,
+        20.9,
+        20.9,
+        20.9,
+        20.9,
+        20.9
+      ],
+      "sideways": false,
+      "squeezed": [],
+      "directions": {
+        "pn-split": [
+          "column"
+        ],
+        "lnf-split": [
+          "column"
+        ],
+        "pba-split": [
+          "column"
+        ],
+        "ncp-split": [
+          "column"
+        ],
+        "nl-split": [
+          "column"
+        ],
+        "vf-split": []
+      },
+      "addColumns": [
+        1
+      ],
+      "present": {
+        "setupLine": 1,
+        "requests": 1,
+        "foundPrivate": 0,
+        "foundLocal": 2,
+        "pairByAddress": 1,
+        "accessCode": 1,
+        "outgoing": 2,
+        "vpnLine": [
+          "private-network-card-setup"
+        ],
+        "vpnOffers": 0,
+        "vpnUse": 0,
+        "foundVpn": 0,
+        "switchLink": 0
+      }
+    },
+    {
+      "name": "800-extra-large-en-notReady",
+      "width": 800,
+      "size": "extra-large",
+      "locale": "en",
+      "mode": "notReady",
+      "result": "Pass",
+      "problems": [],
+      "rootPx": 20,
+      "cardsRem": [
+        20.9,
+        20.9,
+        20.9,
+        20.9,
+        20.9,
+        20.9
+      ],
+      "sideways": false,
+      "squeezed": [],
+      "directions": {
+        "pn-split": [
+          "column"
+        ],
+        "lnf-split": [
+          "column"
+        ],
+        "pba-split": [
+          "column"
+        ],
+        "ncp-split": [
+          "column"
+        ],
+        "nl-split": [
+          "column"
+        ],
+        "vf-split": []
+      },
+      "addColumns": [
+        1
+      ],
+      "present": {
+        "setupLine": 1,
+        "requests": 1,
+        "foundPrivate": 0,
+        "foundLocal": 2,
+        "pairByAddress": 1,
+        "accessCode": 1,
+        "outgoing": 2,
+        "vpnLine": [
+          "private-network-card-notReady"
+        ],
+        "vpnOffers": 0,
+        "vpnUse": 0,
+        "foundVpn": 0,
+        "switchLink": 0
+      }
+    },
+    {
+      "name": "800-extra-large-en-joined",
+      "width": 800,
+      "size": "extra-large",
+      "locale": "en",
+      "mode": "joined",
+      "result": "Pass",
+      "problems": [],
+      "rootPx": 20,
+      "cardsRem": [
+        20.9,
+        20.9,
+        20.9,
+        20.9,
+        20.9,
+        20.9,
+        20.9
+      ],
+      "sideways": false,
+      "squeezed": [],
+      "directions": {
+        "pn-split": [
+          "column"
+        ],
+        "lnf-split": [
+          "column"
+        ],
+        "pba-split": [
+          "column"
+        ],
+        "ncp-split": [
+          "column"
+        ],
+        "nl-split": [
+          "column"
+        ],
+        "vf-split": []
+      },
+      "addColumns": [
+        1
+      ],
+      "present": {
+        "setupLine": 0,
+        "requests": 2,
+        "foundPrivate": 3,
+        "foundLocal": 2,
+        "pairByAddress": 1,
+        "accessCode": 1,
+        "outgoing": 2,
+        "vpnLine": [],
+        "vpnOffers": 0,
+        "vpnUse": 0,
+        "foundVpn": 0,
+        "switchLink": 0
+      }
+    },
+    {
+      "name": "800-extra-large-en-vpnOffer",
+      "width": 800,
+      "size": "extra-large",
+      "locale": "en",
+      "mode": "vpnOffer",
+      "result": "Pass",
+      "problems": [],
+      "rootPx": 20,
+      "cardsRem": [
+        20.9,
+        20.9,
+        20.9,
+        20.9,
+        20.9,
+        20.9
+      ],
+      "sideways": false,
+      "squeezed": [],
+      "directions": {
+        "pn-split": [
+          "column"
+        ],
+        "lnf-split": [
+          "column"
+        ],
+        "pba-split": [
+          "column"
+        ],
+        "ncp-split": [
+          "column"
+        ],
+        "nl-split": [
+          "column"
+        ],
+        "vf-split": []
+      },
+      "addColumns": [
+        1
+      ],
+      "present": {
+        "setupLine": 1,
+        "requests": 1,
+        "foundPrivate": 0,
+        "foundLocal": 2,
+        "pairByAddress": 1,
+        "accessCode": 1,
+        "outgoing": 2,
+        "vpnLine": [
+          "private-network-card-vpnOffer"
+        ],
+        "vpnOffers": 0,
+        "vpnUse": 1,
+        "foundVpn": 0,
+        "switchLink": 0
+      }
+    },
+    {
+      "name": "800-extra-large-en-vpnSeveral",
+      "width": 800,
+      "size": "extra-large",
+      "locale": "en",
+      "mode": "vpnSeveral",
+      "result": "Pass",
+      "problems": [],
+      "rootPx": 20,
+      "cardsRem": [
+        20.9,
+        20.9,
+        20.9,
+        20.9,
+        20.9,
+        20.9
+      ],
+      "sideways": false,
+      "squeezed": [],
+      "directions": {
+        "pn-split": [
+          "column"
+        ],
+        "lnf-split": [
+          "column"
+        ],
+        "pba-split": [
+          "column"
+        ],
+        "ncp-split": [
+          "column"
+        ],
+        "nl-split": [
+          "column"
+        ],
+        "vf-split": []
+      },
+      "addColumns": [
+        1
+      ],
+      "present": {
+        "setupLine": 1,
+        "requests": 1,
+        "foundPrivate": 0,
+        "foundLocal": 2,
+        "pairByAddress": 1,
+        "accessCode": 1,
+        "outgoing": 2,
+        "vpnLine": [
+          "private-network-card-vpnOffer"
+        ],
+        "vpnOffers": 2,
+        "vpnUse": 0,
+        "foundVpn": 0,
+        "switchLink": 0
+      }
+    },
+    {
+      "name": "800-extra-large-en-vpnChanged",
+      "width": 800,
+      "size": "extra-large",
+      "locale": "en",
+      "mode": "vpnChanged",
+      "result": "Pass",
+      "problems": [],
+      "rootPx": 20,
+      "cardsRem": [
+        20.9,
+        20.9,
+        20.9,
+        20.9,
+        20.9,
+        20.9
+      ],
+      "sideways": false,
+      "squeezed": [],
+      "directions": {
+        "pn-split": [
+          "column"
+        ],
+        "lnf-split": [
+          "column"
+        ],
+        "pba-split": [
+          "column"
+        ],
+        "ncp-split": [
+          "column"
+        ],
+        "nl-split": [
+          "column"
+        ],
+        "vf-split": []
+      },
+      "addColumns": [
+        1
+      ],
+      "present": {
+        "setupLine": 1,
+        "requests": 1,
+        "foundPrivate": 0,
+        "foundLocal": 2,
+        "pairByAddress": 1,
+        "accessCode": 1,
+        "outgoing": 2,
+        "vpnLine": [
+          "private-network-card-vpnOffer"
+        ],
+        "vpnOffers": 0,
+        "vpnUse": 1,
+        "foundVpn": 0,
+        "switchLink": 0
+      }
+    },
+    {
+      "name": "800-extra-large-en-vpnOff",
+      "width": 800,
+      "size": "extra-large",
+      "locale": "en",
+      "mode": "vpnOff",
+      "result": "Pass",
+      "problems": [],
+      "rootPx": 20,
+      "cardsRem": [
+        20.9,
+        20.9,
+        20.9,
+        20.9,
+        20.9,
+        20.9
+      ],
+      "sideways": false,
+      "squeezed": [],
+      "directions": {
+        "pn-split": [
+          "column"
+        ],
+        "lnf-split": [
+          "column"
+        ],
+        "pba-split": [
+          "column"
+        ],
+        "ncp-split": [
+          "column"
+        ],
+        "nl-split": [
+          "column"
+        ],
+        "vf-split": []
+      },
+      "addColumns": [
+        1
+      ],
+      "present": {
+        "setupLine": 1,
+        "requests": 1,
+        "foundPrivate": 0,
+        "foundLocal": 2,
+        "pairByAddress": 1,
+        "accessCode": 1,
+        "outgoing": 2,
+        "vpnLine": [
+          "private-network-card-notReady"
+        ],
+        "vpnOffers": 0,
+        "vpnUse": 0,
+        "foundVpn": 0,
+        "switchLink": 0
+      }
+    },
+    {
+      "name": "800-extra-large-en-noVpn",
+      "width": 800,
+      "size": "extra-large",
+      "locale": "en",
+      "mode": "noVpn",
+      "result": "Pass",
+      "problems": [],
+      "rootPx": 20,
+      "cardsRem": [
+        20.9,
+        20.9,
+        20.9,
+        20.9,
+        20.9,
+        20.9
+      ],
+      "sideways": false,
+      "squeezed": [],
+      "directions": {
+        "pn-split": [
+          "column"
+        ],
+        "lnf-split": [
+          "column"
+        ],
+        "pba-split": [
+          "column"
+        ],
+        "ncp-split": [
+          "column"
+        ],
+        "nl-split": [
+          "column"
+        ],
+        "vf-split": []
+      },
+      "addColumns": [
+        1
+      ],
+      "present": {
+        "setupLine": 1,
+        "requests": 1,
+        "foundPrivate": 0,
+        "foundLocal": 2,
+        "pairByAddress": 1,
+        "accessCode": 1,
+        "outgoing": 2,
+        "vpnLine": [
+          "private-network-card-setup"
+        ],
+        "vpnOffers": 0,
+        "vpnUse": 0,
+        "foundVpn": 0,
+        "switchLink": 0
+      }
+    },
+    {
+      "name": "800-extra-large-en-vpnInUse",
+      "width": 800,
+      "size": "extra-large",
+      "locale": "en",
+      "mode": "vpnInUse",
+      "result": "Pass",
+      "problems": [],
+      "rootPx": 20,
+      "cardsRem": [
+        20.9,
+        20.9,
+        20.9,
+        20.9,
+        20.9,
+        20.9,
+        20.9
+      ],
+      "sideways": false,
+      "squeezed": [],
+      "directions": {
+        "pn-split": [
+          "column"
+        ],
+        "lnf-split": [
+          "column"
+        ],
+        "pba-split": [
+          "column"
+        ],
+        "ncp-split": [
+          "column"
+        ],
+        "nl-split": [
+          "column"
+        ],
+        "vf-split": [
+          "column"
+        ]
+      },
+      "addColumns": [
+        1
+      ],
+      "present": {
+        "setupLine": 0,
+        "requests": 2,
+        "foundPrivate": 0,
+        "foundLocal": 2,
+        "pairByAddress": 1,
+        "accessCode": 1,
+        "outgoing": 2,
+        "vpnLine": [],
+        "vpnOffers": 0,
+        "vpnUse": 0,
+        "foundVpn": 2,
+        "switchLink": 1
+      }
+    },
+    {
+      "name": "800-extra-large-en-switch-to-private-network-own-vpn",
+      "width": 800,
+      "size": "extra-large",
+      "locale": "en",
+      "mode": "switch-private-network-own-vpn",
+      "result": "Pass",
+      "problems": [],
+      "box": {
+        "x": 80,
+        "y": 351.5,
+        "width": 640,
+        "height": 497
+      }
+    },
+    {
+      "name": "800-extra-large-en-switch-to-private-network-tailscale",
+      "width": 800,
+      "size": "extra-large",
+      "locale": "en",
+      "mode": "switch-private-network-tailscale",
+      "result": "Pass",
+      "problems": [],
+      "box": {
+        "x": 80,
+        "y": 421.5,
+        "width": 640,
+        "height": 357
+      }
+    },
+    {
+      "name": "800-extra-large-zh-CN-setup",
+      "width": 800,
+      "size": "extra-large",
+      "locale": "zh-CN",
+      "mode": "setup",
+      "result": "Pass",
+      "problems": [],
+      "rootPx": 20,
+      "cardsRem": [
+        20.9,
+        20.9,
+        20.9,
+        20.9,
+        20.9,
+        20.9
+      ],
+      "sideways": false,
+      "squeezed": [],
+      "directions": {
+        "pn-split": [
+          "column"
+        ],
+        "lnf-split": [
+          "column"
+        ],
+        "pba-split": [
+          "column"
+        ],
+        "ncp-split": [
+          "column"
+        ],
+        "nl-split": [
+          "column"
+        ],
+        "vf-split": []
+      },
+      "addColumns": [
+        1
+      ],
+      "present": {
+        "setupLine": 1,
+        "requests": 1,
+        "foundPrivate": 0,
+        "foundLocal": 2,
+        "pairByAddress": 1,
+        "accessCode": 1,
+        "outgoing": 2,
+        "vpnLine": [
+          "private-network-card-setup"
+        ],
+        "vpnOffers": 0,
+        "vpnUse": 0,
+        "foundVpn": 0,
+        "switchLink": 0
+      }
+    },
+    {
+      "name": "800-extra-large-zh-CN-off",
+      "width": 800,
+      "size": "extra-large",
+      "locale": "zh-CN",
+      "mode": "off",
+      "result": "Pass",
+      "problems": [],
+      "rootPx": 20,
+      "cardsRem": [
+        20.9,
+        20.9,
+        20.9,
+        20.9,
+        20.9,
+        20.9
+      ],
+      "sideways": false,
+      "squeezed": [],
+      "directions": {
+        "pn-split": [
+          "column"
+        ],
+        "lnf-split": [
+          "column"
+        ],
+        "pba-split": [
+          "column"
+        ],
+        "ncp-split": [
+          "column"
+        ],
+        "nl-split": [
+          "column"
+        ],
+        "vf-split": []
+      },
+      "addColumns": [
+        1
+      ],
+      "present": {
+        "setupLine": 1,
+        "requests": 1,
+        "foundPrivate": 0,
+        "foundLocal": 2,
+        "pairByAddress": 1,
+        "accessCode": 1,
+        "outgoing": 2,
+        "vpnLine": [
+          "private-network-card-setup"
+        ],
+        "vpnOffers": 0,
+        "vpnUse": 0,
+        "foundVpn": 0,
+        "switchLink": 0
+      }
+    },
+    {
+      "name": "800-extra-large-zh-CN-notReady",
+      "width": 800,
+      "size": "extra-large",
+      "locale": "zh-CN",
+      "mode": "notReady",
+      "result": "Pass",
+      "problems": [],
+      "rootPx": 20,
+      "cardsRem": [
+        20.9,
+        20.9,
+        20.9,
+        20.9,
+        20.9,
+        20.9
+      ],
+      "sideways": false,
+      "squeezed": [],
+      "directions": {
+        "pn-split": [
+          "column"
+        ],
+        "lnf-split": [
+          "column"
+        ],
+        "pba-split": [
+          "column"
+        ],
+        "ncp-split": [
+          "column"
+        ],
+        "nl-split": [
+          "column"
+        ],
+        "vf-split": []
+      },
+      "addColumns": [
+        1
+      ],
+      "present": {
+        "setupLine": 1,
+        "requests": 1,
+        "foundPrivate": 0,
+        "foundLocal": 2,
+        "pairByAddress": 1,
+        "accessCode": 1,
+        "outgoing": 2,
+        "vpnLine": [
+          "private-network-card-notReady"
+        ],
+        "vpnOffers": 0,
+        "vpnUse": 0,
+        "foundVpn": 0,
+        "switchLink": 0
+      }
+    },
+    {
+      "name": "800-extra-large-zh-CN-joined",
+      "width": 800,
+      "size": "extra-large",
+      "locale": "zh-CN",
+      "mode": "joined",
+      "result": "Pass",
+      "problems": [],
+      "rootPx": 20,
+      "cardsRem": [
+        20.9,
+        20.9,
+        20.9,
+        20.9,
+        20.9,
+        20.9,
+        20.9
+      ],
+      "sideways": false,
+      "squeezed": [],
+      "directions": {
+        "pn-split": [
+          "column"
+        ],
+        "lnf-split": [
+          "column"
+        ],
+        "pba-split": [
+          "column"
+        ],
+        "ncp-split": [
+          "column"
+        ],
+        "nl-split": [
+          "column"
+        ],
+        "vf-split": []
+      },
+      "addColumns": [
+        1
+      ],
+      "present": {
+        "setupLine": 0,
+        "requests": 2,
+        "foundPrivate": 3,
+        "foundLocal": 2,
+        "pairByAddress": 1,
+        "accessCode": 1,
+        "outgoing": 2,
+        "vpnLine": [],
+        "vpnOffers": 0,
+        "vpnUse": 0,
+        "foundVpn": 0,
+        "switchLink": 0
+      }
+    },
+    {
+      "name": "800-extra-large-zh-CN-vpnOffer",
+      "width": 800,
+      "size": "extra-large",
+      "locale": "zh-CN",
+      "mode": "vpnOffer",
+      "result": "Pass",
+      "problems": [],
+      "rootPx": 20,
+      "cardsRem": [
+        20.9,
+        20.9,
+        20.9,
+        20.9,
+        20.9,
+        20.9
+      ],
+      "sideways": false,
+      "squeezed": [],
+      "directions": {
+        "pn-split": [
+          "column"
+        ],
+        "lnf-split": [
+          "column"
+        ],
+        "pba-split": [
+          "column"
+        ],
+        "ncp-split": [
+          "column"
+        ],
+        "nl-split": [
+          "column"
+        ],
+        "vf-split": []
+      },
+      "addColumns": [
+        1
+      ],
+      "present": {
+        "setupLine": 1,
+        "requests": 1,
+        "foundPrivate": 0,
+        "foundLocal": 2,
+        "pairByAddress": 1,
+        "accessCode": 1,
+        "outgoing": 2,
+        "vpnLine": [
+          "private-network-card-vpnOffer"
+        ],
+        "vpnOffers": 0,
+        "vpnUse": 1,
+        "foundVpn": 0,
+        "switchLink": 0
+      }
+    },
+    {
+      "name": "800-extra-large-zh-CN-vpnSeveral",
+      "width": 800,
+      "size": "extra-large",
+      "locale": "zh-CN",
+      "mode": "vpnSeveral",
+      "result": "Pass",
+      "problems": [],
+      "rootPx": 20,
+      "cardsRem": [
+        20.9,
+        20.9,
+        20.9,
+        20.9,
+        20.9,
+        20.9
+      ],
+      "sideways": false,
+      "squeezed": [],
+      "directions": {
+        "pn-split": [
+          "column"
+        ],
+        "lnf-split": [
+          "column"
+        ],
+        "pba-split": [
+          "column"
+        ],
+        "ncp-split": [
+          "column"
+        ],
+        "nl-split": [
+          "column"
+        ],
+        "vf-split": []
+      },
+      "addColumns": [
+        1
+      ],
+      "present": {
+        "setupLine": 1,
+        "requests": 1,
+        "foundPrivate": 0,
+        "foundLocal": 2,
+        "pairByAddress": 1,
+        "accessCode": 1,
+        "outgoing": 2,
+        "vpnLine": [
+          "private-network-card-vpnOffer"
+        ],
+        "vpnOffers": 2,
+        "vpnUse": 0,
+        "foundVpn": 0,
+        "switchLink": 0
+      }
+    },
+    {
+      "name": "800-extra-large-zh-CN-vpnChanged",
+      "width": 800,
+      "size": "extra-large",
+      "locale": "zh-CN",
+      "mode": "vpnChanged",
+      "result": "Pass",
+      "problems": [],
+      "rootPx": 20,
+      "cardsRem": [
+        20.9,
+        20.9,
+        20.9,
+        20.9,
+        20.9,
+        20.9
+      ],
+      "sideways": false,
+      "squeezed": [],
+      "directions": {
+        "pn-split": [
+          "column"
+        ],
+        "lnf-split": [
+          "column"
+        ],
+        "pba-split": [
+          "column"
+        ],
+        "ncp-split": [
+          "column"
+        ],
+        "nl-split": [
+          "column"
+        ],
+        "vf-split": []
+      },
+      "addColumns": [
+        1
+      ],
+      "present": {
+        "setupLine": 1,
+        "requests": 1,
+        "foundPrivate": 0,
+        "foundLocal": 2,
+        "pairByAddress": 1,
+        "accessCode": 1,
+        "outgoing": 2,
+        "vpnLine": [
+          "private-network-card-vpnOffer"
+        ],
+        "vpnOffers": 0,
+        "vpnUse": 1,
+        "foundVpn": 0,
+        "switchLink": 0
+      }
+    },
+    {
+      "name": "800-extra-large-zh-CN-vpnOff",
+      "width": 800,
+      "size": "extra-large",
+      "locale": "zh-CN",
+      "mode": "vpnOff",
+      "result": "Pass",
+      "problems": [],
+      "rootPx": 20,
+      "cardsRem": [
+        20.9,
+        20.9,
+        20.9,
+        20.9,
+        20.9,
+        20.9
+      ],
+      "sideways": false,
+      "squeezed": [],
+      "directions": {
+        "pn-split": [
+          "column"
+        ],
+        "lnf-split": [
+          "column"
+        ],
+        "pba-split": [
+          "column"
+        ],
+        "ncp-split": [
+          "column"
+        ],
+        "nl-split": [
+          "column"
+        ],
+        "vf-split": []
+      },
+      "addColumns": [
+        1
+      ],
+      "present": {
+        "setupLine": 1,
+        "requests": 1,
+        "foundPrivate": 0,
+        "foundLocal": 2,
+        "pairByAddress": 1,
+        "accessCode": 1,
+        "outgoing": 2,
+        "vpnLine": [
+          "private-network-card-notReady"
+        ],
+        "vpnOffers": 0,
+        "vpnUse": 0,
+        "foundVpn": 0,
+        "switchLink": 0
+      }
+    },
+    {
+      "name": "800-extra-large-zh-CN-noVpn",
+      "width": 800,
+      "size": "extra-large",
+      "locale": "zh-CN",
+      "mode": "noVpn",
+      "result": "Pass",
+      "problems": [],
+      "rootPx": 20,
+      "cardsRem": [
+        20.9,
+        20.9,
+        20.9,
+        20.9,
+        20.9,
+        20.9
+      ],
+      "sideways": false,
+      "squeezed": [],
+      "directions": {
+        "pn-split": [
+          "column"
+        ],
+        "lnf-split": [
+          "column"
+        ],
+        "pba-split": [
+          "column"
+        ],
+        "ncp-split": [
+          "column"
+        ],
+        "nl-split": [
+          "column"
+        ],
+        "vf-split": []
+      },
+      "addColumns": [
+        1
+      ],
+      "present": {
+        "setupLine": 1,
+        "requests": 1,
+        "foundPrivate": 0,
+        "foundLocal": 2,
+        "pairByAddress": 1,
+        "accessCode": 1,
+        "outgoing": 2,
+        "vpnLine": [
+          "private-network-card-setup"
+        ],
+        "vpnOffers": 0,
+        "vpnUse": 0,
+        "foundVpn": 0,
+        "switchLink": 0
+      }
+    },
+    {
+      "name": "800-extra-large-zh-CN-vpnInUse",
+      "width": 800,
+      "size": "extra-large",
+      "locale": "zh-CN",
+      "mode": "vpnInUse",
+      "result": "Pass",
+      "problems": [],
+      "rootPx": 20,
+      "cardsRem": [
+        20.9,
+        20.9,
+        20.9,
+        20.9,
+        20.9,
+        20.9,
+        20.9
+      ],
+      "sideways": false,
+      "squeezed": [],
+      "directions": {
+        "pn-split": [
+          "column"
+        ],
+        "lnf-split": [
+          "column"
+        ],
+        "pba-split": [
+          "column"
+        ],
+        "ncp-split": [
+          "column"
+        ],
+        "nl-split": [
+          "column"
+        ],
+        "vf-split": [
+          "column"
+        ]
+      },
+      "addColumns": [
+        1
+      ],
+      "present": {
+        "setupLine": 0,
+        "requests": 2,
+        "foundPrivate": 0,
+        "foundLocal": 2,
+        "pairByAddress": 1,
+        "accessCode": 1,
+        "outgoing": 2,
+        "vpnLine": [],
+        "vpnOffers": 0,
+        "vpnUse": 0,
+        "foundVpn": 2,
+        "switchLink": 1
+      }
+    },
+    {
+      "name": "800-extra-large-zh-CN-switch-to-private-network-own-vpn",
+      "width": 800,
+      "size": "extra-large",
+      "locale": "zh-CN",
+      "mode": "switch-private-network-own-vpn",
+      "result": "Pass",
+      "problems": [],
+      "box": {
+        "x": 80,
+        "y": 351.5,
+        "width": 640,
+        "height": 497
+      }
+    },
+    {
+      "name": "800-extra-large-zh-CN-switch-to-private-network-tailscale",
+      "width": 800,
+      "size": "extra-large",
+      "locale": "zh-CN",
+      "mode": "switch-private-network-tailscale",
+      "result": "Pass",
+      "problems": [],
+      "box": {
+        "x": 80,
+        "y": 421.5,
+        "width": 640,
+        "height": 357
+      }
+    },
+    {
+      "name": "1440-default-en-setup",
+      "width": 1440,
+      "size": "default",
+      "locale": "en",
+      "mode": "setup",
+      "result": "Pass",
+      "problems": [],
+      "rootPx": 16,
+      "cardsRem": [
+        65.8,
+        65.8,
+        65.8,
+        65.8,
+        65.8,
+        65.8
+      ],
+      "sideways": false,
+      "squeezed": [
+        {
+          "text": "No network provider is installed on this node.",
+          "width": 291,
+          "card": 1053
+        },
+        {
+          "text": "conference-room-mini-pc-second-floor at 192.168.2.31:29695",
+          "width": 420,
+          "card": 1053
+        }
+      ],
+      "directions": {
+        "pn-split": [
+          "row"
+        ],
+        "lnf-split": [
+          "row"
+        ],
+        "pba-split": [
+          "row"
+        ],
+        "ncp-split": [
+          "row"
+        ],
+        "nl-split": [
+          "row"
+        ],
+        "vf-split": []
+      },
+      "addColumns": [
+        4
+      ],
+      "present": {
+        "setupLine": 1,
+        "requests": 1,
+        "foundPrivate": 0,
+        "foundLocal": 2,
+        "pairByAddress": 1,
+        "accessCode": 1,
+        "outgoing": 2,
+        "vpnLine": [
+          "private-network-card-setup"
+        ],
+        "vpnOffers": 0,
+        "vpnUse": 0,
+        "foundVpn": 0,
+        "switchLink": 0
+      }
+    },
+    {
+      "name": "1440-default-en-off",
+      "width": 1440,
+      "size": "default",
+      "locale": "en",
+      "mode": "off",
+      "result": "Pass",
+      "problems": [],
+      "rootPx": 16,
+      "cardsRem": [
+        65.8,
+        65.8,
+        65.8,
+        65.8,
+        65.8,
+        65.8
+      ],
+      "sideways": false,
+      "squeezed": [
+        {
+          "text": "Tailscale is installed but turned off on this node.",
+          "width": 308,
+          "card": 1053
+        },
+        {
+          "text": "conference-room-mini-pc-second-floor at 192.168.2.31:29695",
+          "width": 420,
+          "card": 1053
+        }
+      ],
+      "directions": {
+        "pn-split": [
+          "row"
+        ],
+        "lnf-split": [
+          "row"
+        ],
+        "pba-split": [
+          "row"
+        ],
+        "ncp-split": [
+          "row"
+        ],
+        "nl-split": [
+          "row"
+        ],
+        "vf-split": []
+      },
+      "addColumns": [
+        4
+      ],
+      "present": {
+        "setupLine": 1,
+        "requests": 1,
+        "foundPrivate": 0,
+        "foundLocal": 2,
+        "pairByAddress": 1,
+        "accessCode": 1,
+        "outgoing": 2,
+        "vpnLine": [
+          "private-network-card-setup"
+        ],
+        "vpnOffers": 0,
+        "vpnUse": 0,
+        "foundVpn": 0,
+        "switchLink": 0
+      }
+    },
+    {
+      "name": "1440-default-en-notReady",
+      "width": 1440,
+      "size": "default",
+      "locale": "en",
+      "mode": "notReady",
+      "result": "Pass",
+      "problems": [],
+      "rootPx": 16,
+      "cardsRem": [
+        65.8,
+        65.8,
+        65.8,
+        65.8,
+        65.8,
+        65.8
+      ],
+      "sideways": false,
+      "squeezed": [
+        {
+          "text": "conference-room-mini-pc-second-floor at 192.168.2.31:29695",
+          "width": 420,
+          "card": 1053
+        }
+      ],
+      "directions": {
+        "pn-split": [
+          "row"
+        ],
+        "lnf-split": [
+          "row"
+        ],
+        "pba-split": [
+          "row"
+        ],
+        "ncp-split": [
+          "row"
+        ],
+        "nl-split": [
+          "row"
+        ],
+        "vf-split": []
+      },
+      "addColumns": [
+        4
+      ],
+      "present": {
+        "setupLine": 1,
+        "requests": 1,
+        "foundPrivate": 0,
+        "foundLocal": 2,
+        "pairByAddress": 1,
+        "accessCode": 1,
+        "outgoing": 2,
+        "vpnLine": [
+          "private-network-card-notReady"
+        ],
+        "vpnOffers": 0,
+        "vpnUse": 0,
+        "foundVpn": 0,
+        "switchLink": 0
+      }
+    },
+    {
+      "name": "1440-default-en-joined",
+      "width": 1440,
+      "size": "default",
+      "locale": "en",
+      "mode": "joined",
+      "result": "Pass",
+      "problems": [],
+      "rootPx": 16,
+      "cardsRem": [
+        65.8,
+        65.8,
+        65.8,
+        65.8,
+        65.8,
+        65.8,
+        65.8
+      ],
+      "sideways": false,
+      "squeezed": [
+        {
+          "text": "Added by your account; this AutoByteus does not control it",
+          "width": 341,
+          "card": 1053
+        },
+        {
+          "text": "conference-room-mini-pc-second-floor at 192.168.2.31:29695",
+          "width": 420,
+          "card": 1053
+        }
+      ],
+      "directions": {
+        "pn-split": [
+          "row"
+        ],
+        "lnf-split": [
+          "row"
+        ],
+        "pba-split": [
+          "row"
+        ],
+        "ncp-split": [
+          "row"
+        ],
+        "nl-split": [
+          "row"
+        ],
+        "vf-split": []
+      },
+      "addColumns": [
+        4
+      ],
+      "present": {
+        "setupLine": 0,
+        "requests": 2,
+        "foundPrivate": 3,
+        "foundLocal": 2,
+        "pairByAddress": 1,
+        "accessCode": 1,
+        "outgoing": 2,
+        "vpnLine": [],
+        "vpnOffers": 0,
+        "vpnUse": 0,
+        "foundVpn": 0,
+        "switchLink": 0
+      }
+    },
+    {
+      "name": "1440-default-en-vpnOffer",
+      "width": 1440,
+      "size": "default",
+      "locale": "en",
+      "mode": "vpnOffer",
+      "result": "Pass",
+      "problems": [],
+      "rootPx": 16,
+      "cardsRem": [
+        65.8,
+        65.8,
+        65.8,
+        65.8,
+        65.8,
+        65.8
+      ],
+      "sideways": false,
+      "squeezed": [
+        {
+          "text": "conference-room-mini-pc-second-floor at 192.168.2.31:29695",
+          "width": 420,
+          "card": 1053
+        }
+      ],
+      "directions": {
+        "pn-split": [
+          "row"
+        ],
+        "lnf-split": [
+          "row"
+        ],
+        "pba-split": [
+          "row"
+        ],
+        "ncp-split": [
+          "row"
+        ],
+        "nl-split": [
+          "row"
+        ],
+        "vf-split": []
+      },
+      "addColumns": [
+        4
+      ],
+      "present": {
+        "setupLine": 1,
+        "requests": 1,
+        "foundPrivate": 0,
+        "foundLocal": 2,
+        "pairByAddress": 1,
+        "accessCode": 1,
+        "outgoing": 2,
+        "vpnLine": [
+          "private-network-card-vpnOffer"
+        ],
+        "vpnOffers": 0,
+        "vpnUse": 1,
+        "foundVpn": 0,
+        "switchLink": 0
+      }
+    },
+    {
+      "name": "1440-default-en-vpnSeveral",
+      "width": 1440,
+      "size": "default",
+      "locale": "en",
+      "mode": "vpnSeveral",
+      "result": "Pass",
+      "problems": [],
+      "rootPx": 16,
+      "cardsRem": [
+        65.8,
+        65.8,
+        65.8,
+        65.8,
+        65.8,
+        65.8
+      ],
+      "sideways": false,
+      "squeezed": [
+        {
+          "text": "conference-room-mini-pc-second-floor at 192.168.2.31:29695",
+          "width": 420,
+          "card": 1053
+        }
+      ],
+      "directions": {
+        "pn-split": [
+          "row"
+        ],
+        "lnf-split": [
+          "row"
+        ],
+        "pba-split": [
+          "row"
+        ],
+        "ncp-split": [
+          "row"
+        ],
+        "nl-split": [
+          "row"
+        ],
+        "vf-split": []
+      },
+      "addColumns": [
+        4
+      ],
+      "present": {
+        "setupLine": 1,
+        "requests": 1,
+        "foundPrivate": 0,
+        "foundLocal": 2,
+        "pairByAddress": 1,
+        "accessCode": 1,
+        "outgoing": 2,
+        "vpnLine": [
+          "private-network-card-vpnOffer"
+        ],
+        "vpnOffers": 2,
+        "vpnUse": 0,
+        "foundVpn": 0,
+        "switchLink": 0
+      }
+    },
+    {
+      "name": "1440-default-en-vpnChanged",
+      "width": 1440,
+      "size": "default",
+      "locale": "en",
+      "mode": "vpnChanged",
+      "result": "Pass",
+      "problems": [],
+      "rootPx": 16,
+      "cardsRem": [
+        65.8,
+        65.8,
+        65.8,
+        65.8,
+        65.8,
+        65.8
+      ],
+      "sideways": false,
+      "squeezed": [
+        {
+          "text": "conference-room-mini-pc-second-floor at 192.168.2.31:29695",
+          "width": 420,
+          "card": 1053
+        }
+      ],
+      "directions": {
+        "pn-split": [
+          "row"
+        ],
+        "lnf-split": [
+          "row"
+        ],
+        "pba-split": [
+          "row"
+        ],
+        "ncp-split": [
+          "row"
+        ],
+        "nl-split": [
+          "row"
+        ],
+        "vf-split": []
+      },
+      "addColumns": [
+        4
+      ],
+      "present": {
+        "setupLine": 1,
+        "requests": 1,
+        "foundPrivate": 0,
+        "foundLocal": 2,
+        "pairByAddress": 1,
+        "accessCode": 1,
+        "outgoing": 2,
+        "vpnLine": [
+          "private-network-card-vpnOffer"
+        ],
+        "vpnOffers": 0,
+        "vpnUse": 1,
+        "foundVpn": 0,
+        "switchLink": 0
+      }
+    },
+    {
+      "name": "1440-default-en-vpnOff",
+      "width": 1440,
+      "size": "default",
+      "locale": "en",
+      "mode": "vpnOff",
+      "result": "Pass",
+      "problems": [],
+      "rootPx": 16,
+      "cardsRem": [
+        65.8,
+        65.8,
+        65.8,
+        65.8,
+        65.8,
+        65.8
+      ],
+      "sideways": false,
+      "squeezed": [
+        {
+          "text": "conference-room-mini-pc-second-floor at 192.168.2.31:29695",
+          "width": 420,
+          "card": 1053
+        }
+      ],
+      "directions": {
+        "pn-split": [
+          "row"
+        ],
+        "lnf-split": [
+          "row"
+        ],
+        "pba-split": [
+          "row"
+        ],
+        "ncp-split": [
+          "row"
+        ],
+        "nl-split": [
+          "row"
+        ],
+        "vf-split": []
+      },
+      "addColumns": [
+        4
+      ],
+      "present": {
+        "setupLine": 1,
+        "requests": 1,
+        "foundPrivate": 0,
+        "foundLocal": 2,
+        "pairByAddress": 1,
+        "accessCode": 1,
+        "outgoing": 2,
+        "vpnLine": [
+          "private-network-card-notReady"
+        ],
+        "vpnOffers": 0,
+        "vpnUse": 0,
+        "foundVpn": 0,
+        "switchLink": 0
+      }
+    },
+    {
+      "name": "1440-default-en-noVpn",
+      "width": 1440,
+      "size": "default",
+      "locale": "en",
+      "mode": "noVpn",
+      "result": "Pass",
+      "problems": [],
+      "rootPx": 16,
+      "cardsRem": [
+        65.8,
+        65.8,
+        65.8,
+        65.8,
+        65.8,
+        65.8
+      ],
+      "sideways": false,
+      "squeezed": [
+        {
+          "text": "conference-room-mini-pc-second-floor at 192.168.2.31:29695",
+          "width": 420,
+          "card": 1053
+        }
+      ],
+      "directions": {
+        "pn-split": [
+          "row"
+        ],
+        "lnf-split": [
+          "row"
+        ],
+        "pba-split": [
+          "row"
+        ],
+        "ncp-split": [
+          "row"
+        ],
+        "nl-split": [
+          "row"
+        ],
+        "vf-split": []
+      },
+      "addColumns": [
+        4
+      ],
+      "present": {
+        "setupLine": 1,
+        "requests": 1,
+        "foundPrivate": 0,
+        "foundLocal": 2,
+        "pairByAddress": 1,
+        "accessCode": 1,
+        "outgoing": 2,
+        "vpnLine": [
+          "private-network-card-setup"
+        ],
+        "vpnOffers": 0,
+        "vpnUse": 0,
+        "foundVpn": 0,
+        "switchLink": 0
+      }
+    },
+    {
+      "name": "1440-default-en-vpnInUse",
+      "width": 1440,
+      "size": "default",
+      "locale": "en",
+      "mode": "vpnInUse",
+      "result": "Pass",
+      "problems": [],
+      "rootPx": 16,
+      "cardsRem": [
+        65.8,
+        65.8,
+        65.8,
+        65.8,
+        65.8,
+        65.8,
+        65.8
+      ],
+      "sideways": false,
+      "squeezed": [
+        {
+          "text": "office-linux-build-server-rack-two at 10.77.0.5:29695",
+          "width": 361,
+          "card": 1053
+        },
+        {
+          "text": "conference-room-mini-pc-second-floor at 192.168.2.31:29695",
+          "width": 420,
+          "card": 1053
+        }
+      ],
+      "directions": {
+        "pn-split": [
+          "row"
+        ],
+        "lnf-split": [
+          "row"
+        ],
+        "pba-split": [
+          "row"
+        ],
+        "ncp-split": [
+          "row"
+        ],
+        "nl-split": [
+          "row"
+        ],
+        "vf-split": [
+          "row"
+        ]
+      },
+      "addColumns": [
+        4
+      ],
+      "present": {
+        "setupLine": 0,
+        "requests": 2,
+        "foundPrivate": 0,
+        "foundLocal": 2,
+        "pairByAddress": 1,
+        "accessCode": 1,
+        "outgoing": 2,
+        "vpnLine": [],
+        "vpnOffers": 0,
+        "vpnUse": 0,
+        "foundVpn": 2,
+        "switchLink": 1
+      }
+    },
+    {
+      "name": "1440-default-en-switch-to-private-network-own-vpn",
+      "width": 1440,
+      "size": "default",
+      "locale": "en",
+      "mode": "switch-private-network-own-vpn",
+      "result": "Pass",
+      "problems": [],
+      "box": {
+        "x": 464,
+        "y": 401.5,
+        "width": 512,
+        "height": 397
+      }
+    },
+    {
+      "name": "1440-default-en-switch-to-private-network-tailscale",
+      "width": 1440,
+      "size": "default",
+      "locale": "en",
+      "mode": "switch-private-network-tailscale",
+      "result": "Pass",
+      "problems": [],
+      "box": {
+        "x": 464,
+        "y": 457,
+        "width": 512,
+        "height": 286
+      }
+    }
+  ],
+  "failures": [],
+  "browserErrors": [],
+  "finishedAt": "2026-12-07T22:24:18.507Z"
+}

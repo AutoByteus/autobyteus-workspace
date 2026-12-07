@@ -63,6 +63,8 @@
     </template>
 
     <ExtensionDialogs :node-name="nodeName" />
+    <!-- autobyteus-736 (UI/UX spec own-vpn-736): switching network providers -->
+    <ProviderSwitchDialog />
   </div>
 </template>
 
@@ -70,6 +72,7 @@
 import { computed, onBeforeUnmount, onMounted } from 'vue';
 import ExtensionCard from '~/components/settings/extensions/ExtensionCard.vue';
 import ExtensionDialogs from '~/components/settings/extensions/ExtensionDialogs.vue';
+import ProviderSwitchDialog from '~/components/settings/nodes/ProviderSwitchDialog.vue';
 import VoiceMicrophonePanel from '~/components/settings/extensions/VoiceMicrophonePanel.vue';
 import PrivateNetworkBlockedNotice from '~/components/settings/extensions/PrivateNetworkBlockedNotice.vue';
 import { useLocalization } from '~/composables/useLocalization';

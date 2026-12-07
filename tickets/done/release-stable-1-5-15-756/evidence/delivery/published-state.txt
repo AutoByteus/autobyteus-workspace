@@ -1,0 +1,23 @@
+Public-side check of v1.5.15, 2026-12-07 about 20:50 UTC.
+
+GitHub release v1.5.15: GitHub "Latest"; not a draft, not a pre-release; 27 assets, all uploaded.
+  Page text equals the notes file (trailing newline aside).
+  The four latest*.yml were uploaded (20:03:20) after all six server package files (19:48:43-19:48:53).
+  latest.yml, latest-mac.yml, latest-linux.yml, latest-linux-arm64.yml, fetched through /releases/latest/download:
+  version 1.5.15, every listed file on the release with the listed size.
+  Android: the .sha256 file equals GitHub's digest of the APK.
+  Server packages x64 and arm64: version 1.5.15, system level 2, record names the tarball's digest,
+  signature verifies with autobyteus-server-ts/docker/server-package-signing-key.pem.
+  Linux AppImage records x64 and arm64: stable channel, size and sha256 equal GitHub's, signature verifies with the
+  repository's public desktop key.
+
+Docker Hub autobyteus/autobyteus-server (anonymous registry API), linux/amd64 and linux/arm64:
+  1.5.15          sha256:a5e0ed79228f998277a290d707b9fb33ce0fe6ce029dab701ff21d4abaf81ec9
+  latest          same
+  beta            same
+  1.5.14          sha256:70dee9a69e29e055e7608dc621ec6e4dffa8171fc0f260af81ae2ddb9060161f (unchanged)
+  1.5.15-beta.14  sha256:49ecad20b1054af1820504b0b698baebd9c065fbdfaa8fa464f17c668effe9d1
+
+After publishing: both signed lists still verify with the keys in the released source (extensions: voice-input,
+private-network-tailscale; applications: autobyteus/proofline, autobyteus/lead-radar). check-release-trust.mjs passes
+with v1.5.15-beta.14 (run 47835900380) as its witness.

@@ -1,0 +1,24 @@
+# IMP-03 server-unit
+# command: (cd /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-736-own-vpn/autobyteus-server-ts) ./node_modules/.bin/vitest run tests/unit tests/app-data-migrations tests/architecture tests/agent-work-journal --exclude **/*.integration.test.ts --maxWorkers=2
+# commit: 9c6631a471  date: 2026-12-07T21:52:55Z  env: macOS 26.5.2, node v22.23.1, env -i with PATH/HOME(temp)/TMPDIR/LANG
+# load before: { 20.55 18.73 16.01 }
+
+# excerpt: the failures and the totals; full log: IMP-03-server-unit.log.gz
+ FAIL  tests/architecture/node-access-boundaries.test.ts > node access boundaries > names every scenario of the contract's table (NAS-01…) in at least one test
+AssertionError: expected [ 'NAS-64', 'NAS-65', 'NAS-66', …(1) ] to deeply equal []
+
+- Expected
++ Received
+
+- []
++ [
++   "NAS-64",
++   "NAS-65",
++   "NAS-66",
++   "NAS-67",
++ ]
+
+ ❯ tests/architecture/node-access-boundaries.test.ts:113:21
+ Test Files  1 failed | 1193 passed | 5 skipped (1199)
+      Tests  1 failed | 10089 passed | 9 skipped (10099)
+# exit: 1

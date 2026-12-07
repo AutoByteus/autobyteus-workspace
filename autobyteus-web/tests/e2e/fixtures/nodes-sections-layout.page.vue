@@ -16,6 +16,7 @@
         <PrivateNetworkCard part="found" />
         <LocalNetworkFoundCard />
       </div>
+      <ProviderSwitchDialog />
     </div>
   </div>
 </template>
@@ -27,6 +28,8 @@ import NodeCodePanel from '~/components/settings/nodes/NodeCodePanel.vue'
 import PrivateNetworkCard from '~/components/settings/nodes/PrivateNetworkCard.vue'
 import NodeList from '~/components/settings/nodes/NodeList.vue'
 import LocalNetworkFoundCard from '~/components/settings/nodes/LocalNetworkFoundCard.vue'
+import ProviderSwitchDialog from '~/components/settings/nodes/ProviderSwitchDialog.vue'
+import { useOwnVpnStore, type OwnVpnStatus, type SwitchPreview } from '~/stores/ownVpnStore'
 import { usePrivateNetworkNodesStore } from '~/stores/privateNetworkNodesStore'
 import { useExtensionsStore } from '~/stores/extensionsStore'
 import { useNodeListStore } from '~/stores/nodeListStore'
@@ -45,6 +48,11 @@ stub(network as never, ['load', 'loadFound', 'loadRequests', 'followWaiting', 's
 stub(extensions as never, ['refresh'])
 stub(nodeList as never, ['open', 'askAll'])
 stub(access as never, ['refreshControllers', 'refreshCodeAddress'])
+// autobyteus-736: Your VPN's states come from the seed below; the switch dialog reads a seeded preview.
+const vpn = useOwnVpnStore()
+stub(vpn as never, ['refresh', 'look'])
+let preview: SwitchPreview | null = null
+;(vpn as unknown as { switchPreview: () => Promise<SwitchPreview | null> }).switchPreview = async () => preview
 // A pair request by address waits for the other owner (no node is asked): the outgoing requests come from the store's own
 // pairByAddress, as on the page.
 ;(useRemoteCollaborationStore() as unknown as { pair: () => Promise<unknown> }).pair = async () => ({ state: 'waiting', requestId: `r-${Math.random()}` })
@@ -61,10 +69,37 @@ const machines = [
 ]
 const item = (state: 'notInstalled' | 'installed', message: string | null, enabled = state === 'installed') => ({
   id: 'private-network-tailscale', name: 'Tailscale', description: 'Connect your AutoByteus nodes through your Tailscale account.',
-  translations: null, platforms: ['darwin-arm64'], provides: 'private-network', state, catalogVersion: '1.0.0', notAvailableReason: null, progress: null,
+  translations: null, platforms: ['darwin-arm64'], provides: 'private-network', networkKind: null, state, catalogVersion: '1.0.0', notAvailableReason: null, progress: null,
   installedVersion: state === 'installed' ? '1.0.0' : null, enabled: state === 'installed' ? enabled : null, ready: state === 'installed' && enabled, message, starting: false, update: 'none',
 })
+const ownVpn = (enabled = true) => ({
+  id: 'private-network-own-vpn', name: 'Your VPN', description: 'Use the VPN this computer is already on, such as WireGuard or OpenVPN.',
+  translations: { 'zh-CN': { name: '你的 VPN', description: '使用这台电脑已经连接的 VPN。' } }, platforms: ['darwin-arm64'], provides: 'private-network', networkKind: 'routed',
+  state: 'installed', catalogVersion: '1.0.0', notAvailableReason: null, progress: null, installedVersion: '1.0.0', enabled, ready: enabled, message: null, starting: false, update: 'none',
+})
+const WG = { address: '10.77.0.2', range: '10.77.0.0/24', interface: 'utun4' }
+const OFFICE = { address: '10.200.14.9', range: null, interface: 'utun7' }
+/** Your VPN on, Tailscale installed and off (the switch link), with the VPN status the node would answer. */
+const vpnMode = (status: OwnVpnStatus) => () => {
+  extensions.list = { catalog: 'ok', platform: 'darwin-arm64', extensions: [item('installed', null, false), ownVpn()] } as never
+  vpn.status = status
+  network.overview = status.state === 'using'
+    ? { state: 'joined', message: 'Using your VPN: 10.77.0.2 on 10.77.0.0/24.', machine: null, machines: [], possiblyBlocked: [] } as never
+    : { state: 'notJoined', message: '', machine: null, machines: [], possiblyBlocked: [] } as never
+  vpn.found = status.state === 'using'
+    ? [{ nodeId: 'srv_vpn1', name: 'office-linux-build-server-rack-two', address: 'http://10.77.0.5:29695' }, { nodeId: 'srv_vpn2', name: 'nas', address: 'http://10.77.0.9:8000' }]
+    : []
+  vpn.lookState = status.state === 'using' ? 'using' : null
+}
 const MODES = {
+  // autobyteus-736 (UI/UX spec own-vpn-736): Your VPN's This node states and Found on your VPN.
+  vpnOffer: vpnMode({ state: 'found', vpn: null, offers: [WG], previous: null }),
+  vpnSeveral: vpnMode({ state: 'found', vpn: null, offers: [WG, OFFICE], previous: null }),
+  vpnChanged: vpnMode({ state: 'changed', vpn: null, offers: [OFFICE], previous: '10.77.0.0/24' }),
+  vpnOff: vpnMode({ state: 'vpnOff', vpn: null, offers: [], previous: '10.77.0.0/24' }),
+  noVpn: vpnMode({ state: 'noVpn', vpn: null, offers: [], previous: null }),
+  vpnInUse: vpnMode({ state: 'using', vpn: { address: WG.address, range: WG.range }, offers: [], previous: null }),
+
   // Not set up: no network provider installed (the catalog offers Tailscale; the card does not; autobyteus-737 REQ-014).
   setup: () => {
     extensions.list = { catalog: 'ok', platform: 'darwin-arm64', extensions: [item('notInstalled', null)] } as never
@@ -88,6 +123,10 @@ const MODES = {
 } as const
 
 const seed = (mode: keyof typeof MODES) => {
+  vpn.switchFor = null
+  vpn.status = null
+  vpn.found = []
+  vpn.lookState = null
   MODES[mode]()
   network.visibility = { privateNetwork: true, localNetwork: true }
   network.localNetwork = { networkId: 'lan-1', addresses: ['192.168.2.50'], allowed: true }
@@ -96,8 +135,8 @@ const seed = (mode: keyof typeof MODES) => {
     { id: 'req-2', nodeId: 'srv_bob', name: 'bobs-laptop', address: 'http://100.88.80.81:8000', machine: 'm-bob', account: 'bob.longname@example.org', receivedAt: new Date().toISOString() },
   ]
   network.foundOnPrivate = [
-    { nodeId: 'srv_linux', name: 'linux-box-in-the-basement-workshop', address: 'http://100.88.80.80:8000', mine: true, machine: { id: 'm-linux', name: 'linux-box-in-the-basement-workshop', account: ACCOUNT, sharedBy: null } },
-    { nodeId: 'srv_bob2', name: 'bobs-laptop', address: 'http://100.88.80.81:8000', mine: false, machine: { id: 'm-bob', name: 'bobs-laptop', account: 'bob.longname@example.org', sharedBy: 'bob.longname@example.org' } },
+    { nodeId: 'srv_linux', name: 'linux-box-in-the-basement-workshop', address: 'http://100.88.80.80:8000', mine: true, provider: 'private-network-tailscale', machine: { id: 'm-linux', name: 'linux-box-in-the-basement-workshop', account: ACCOUNT, sharedBy: null } },
+    { nodeId: 'srv_bob2', name: 'bobs-laptop', address: 'http://100.88.80.81:8000', mine: false, provider: 'private-network-tailscale', machine: { id: 'm-bob', name: 'bobs-laptop', account: 'bob.longname@example.org', sharedBy: 'bob.longname@example.org' } },
   ]
   network.foundOnLocal = [
     { nodeId: 'srv_lan1', name: 'conference-room-mini-pc-second-floor', address: 'http://192.168.2.31:29695' },
@@ -115,6 +154,15 @@ let asked = false
 onMounted(() => {
   seed('setup')
   seeded.value = true;
-  (window as unknown as { __nodesSectionsProbe: unknown }).__nodesSectionsProbe = { setMode: (mode: keyof typeof MODES) => seed(mode) }
+  (window as unknown as { __nodesSectionsProbe: unknown }).__nodesSectionsProbe = {
+    setMode: (mode: keyof typeof MODES) => seed(mode),
+    // The switch dialog (UIS-005): to Your VPN with two VPNs to choose from, or back to Tailscale with peers paired over Your VPN.
+    openSwitch: (to: 'private-network-own-vpn' | 'private-network-tailscale') => {
+      preview = to === 'private-network-own-vpn'
+        ? { from: 'private-network-tailscale', toRouted: true, vpn: { connected: true, address: null, range: null, several: 2, offers: [WG, OFFICE] }, pairedOver: [{ nodeId: 'srv_bob', name: 'bobs-laptop' }] }
+        : { from: 'private-network-own-vpn', toRouted: false, vpn: { connected: true, address: WG.address, range: WG.range, several: 1, offers: [] }, pairedOver: [{ nodeId: 'srv_vpn2', name: 'nas' }] }
+      vpn.switchFor = to
+    },
+  }
 })
 </script>

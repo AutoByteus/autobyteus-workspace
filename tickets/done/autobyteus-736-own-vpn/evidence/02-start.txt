@@ -1,0 +1,2 @@
+wg736-a: health 200
+wg736-b: health 200

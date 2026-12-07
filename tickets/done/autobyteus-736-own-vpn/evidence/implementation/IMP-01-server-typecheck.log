@@ -1,0 +1,9 @@
+# IMP-01 server-typecheck
+# command: (cd /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-736-own-vpn/autobyteus-server-ts) node ./scripts/typecheck.mjs
+# commit: 9c6631a471  date: 2026-12-07T21:50:48Z  env: macOS 26.5.2, node v22.23.1, env -i with PATH/HOME(temp)/TMPDIR/LANG
+# load before: { 24.79 17.00 15.02 }
+[typecheck] server src (tsconfig.build.json): 0 errors, exit 0, 11.9s
+[typecheck] server tests (tsconfig.tests.json): 924 errors, exit 2, 33.8s
+[typecheck] production errors: 0; test-file errors: 924 in 291 files (baseline 924 in 291 files)
+[typecheck] PASS
+# exit: 0

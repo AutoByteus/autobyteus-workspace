@@ -59,7 +59,10 @@ export type PairedPeerInput = Readonly<{
   address: string;
   machine: string | null;
   account: string | null;
-  /** The provider extension whose network `machine` belongs to; `null` with `machine` when paired by plain address. */
+  /**
+   * The provider extension whose network `machine` belongs to; alone (no machine), the routed provider whose VPN the
+   * pair was made over (autobyteus-736 C-4); `null` with `machine` when paired by plain address.
+   */
   provider: string | null;
   relation: PeerRelation;
   computer?: boolean;
@@ -113,7 +116,8 @@ export class PeerDirectory implements ClientRevocationSource {
   savePairedPeer(input: PairedPeerInput): Promise<PeerNode> {
     return this.serialized(async () => {
       const peers = await this.storedPeers();
-      if ((input.machine === null) !== (input.provider === null)) throw new Error("A machine is saved with its network provider, and only with one.");
+      // A machine always names its network provider; a provider alone is a routed one's (autobyteus-736 C-4).
+      if (input.machine !== null && input.provider === null) throw new Error("A machine is saved with its network provider.");
       const existing = peers.find((peer) => peer.nodeId === input.nodeId);
       if (existing?.publicKey && existing.publicKey !== input.publicKey) {
         throw new RemoteCollaborationSettingsError("PEER_KEY_CONFLICT", `This node is already paired with '${existing.name}' under another key: Unpair it first.`);

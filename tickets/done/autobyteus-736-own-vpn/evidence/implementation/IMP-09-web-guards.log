@@ -1,0 +1,9 @@
+# IMP-09 web-guards
+# command: (cd autobyteus-web) node scripts/guard-web-boundary.mjs; node scripts/guard-localization-boundary.mjs; node scripts/audit-localization-literals.mjs
+# commit: 9c6631a471  date: 2026-12-07T21:50:59Z  env: macOS, node v22.23.1, env -i
+[guard:web-boundary] Passed.
+# guard-web-boundary exit: 0
+[guard:localization-boundary] Passed.
+# guard-localization-boundary exit: 0
+[audit:localization-literals] Passed with zero unresolved findings.
+# audit-localization-literals exit: 0

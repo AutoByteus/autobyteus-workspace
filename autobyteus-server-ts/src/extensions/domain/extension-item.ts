@@ -1,5 +1,5 @@
 import type { SignedListStatus } from "../../distribution/signed-list.js";
-import type { ExtensionRole, ExtensionTranslations } from "./extension-description.js";
+import type { ExtensionNetworkKind, ExtensionRole, ExtensionTranslations } from "./extension-description.js";
 
 /**
  * What a node answers about its extensions (extension-contract.md §6; the exact payload is design-spec.md, Data
@@ -9,7 +9,8 @@ import type { ExtensionRole, ExtensionTranslations } from "./extension-descripti
 
 export type ExtensionState = "notAvailableHere" | "notInstalled" | "installing" | "updating" | "installed" | "failed";
 
-export type ExtensionNotAvailableReason = "platform" | "newerAutoByteus";
+/** `container` (autobyteus-736 C-5): the extension needs the computer's own network, and this node runs in a container. */
+export type ExtensionNotAvailableReason = "platform" | "newerAutoByteus" | "container";
 
 export type ExtensionUpdate = "available" | "needsNewerAutoByteus" | "none";
 
@@ -25,6 +26,8 @@ export type ExtensionItem = Readonly<{
   platforms: readonly string[];
   /** The role this extension fills on a node: from the installed package, else the catalog entry; `null` for none. */
   provides: ExtensionRole | null;
+  /** A network provider's kind (autobyteus-736): `routed` (uses the computer's own VPN), else `null` (overlay, or no role). */
+  networkKind: ExtensionNetworkKind | null;
   state: ExtensionState;
   /** The catalog's version; `null` when no verified catalog lists the extension. */
   catalogVersion: string | null;

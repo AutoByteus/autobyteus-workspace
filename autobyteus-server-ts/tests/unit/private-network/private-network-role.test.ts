@@ -64,5 +64,73 @@ describe("PrivateNetworkRole", () => {
     await expect(roleWith(null, {}).role.overview()).resolves.toMatchObject({ state: "notSetUp", machines: [] });
     await expect(roleWith("private-network-tailscale", { status: { state: "nonsense" } }).role.overview()).resolves.toMatchObject({ state: "unreachable", machines: [] });
   });
+
+  describe("a routed provider (autobyteus-736 C-2, C-2a)", () => {
+    const OWN_VPN = "private-network-own-vpn";
+    const VPN = { interface: "utun4", address: "10.77.0.2", range: "10.77.0.0/24", acceptedRanges: ["10.77.0.0/24", "10.78.0.0/16"] };
+    const OTHER = { interface: "utun5", address: "10.9.0.4", range: "10.9.0.0/24", acceptedRanges: ["10.9.0.0/24"] };
+    const routedRole = (input: { provider?: string | null; status?: unknown; vpns?: typeof VPN[]; container?: boolean; kind?: "routed" | null }) => {
+      const callAction = vi.fn(async (_id: string, _action: string, _input: unknown) => input.status);
+      const changed = vi.fn();
+      const role = new PrivateNetworkRole({
+        extensions: { enabledProvider: vi.fn(async () => (input.provider === undefined ? OWN_VPN : input.provider)), callAction, list: vi.fn(),
+          installedDescription: vi.fn(async (id: string) => (id === OWN_VPN ? { provides: "private-network", networkKind: input.kind === undefined ? "routed" : input.kind }
+            : id === "private-network-tailscale" ? { provides: "private-network", networkKind: null } : null)) } as never,
+        hostVpns: async () => input.vpns ?? [VPN], runsInContainer: () => input.container === true, changed,
+      });
+      return { role, callAction, changed };
+    };
+    const status = (chosen: unknown, network: unknown) => ({ state: network ? "joined" : "notJoined", message: "", machine: null, chosen, network });
+    const IN_USE = status({ range: "10.77.0.0/24" }, { address: "10.77.0.2", range: "10.77.0.0/24", interface: "utun4" });
+
+    it("knows a provider's kind from its installed description", async () => {
+      const f = routedRole({});
+      await expect(f.role.kindOf(OWN_VPN)).resolves.toBe("routed");
+      await expect(f.role.kindOf("private-network-tailscale")).resolves.toBe("overlay");
+      await expect(f.role.kindOf("private-network-gone")).resolves.toBeNull();
+    });
+
+    it("the card's VPN state, in the rule order container → not routed → in use → changed → off → offer → none", async () => {
+      const vpnState = async (input: Parameters<typeof routedRole>[0]) => (await routedRole(input).role.vpnOverview());
+      await expect(vpnState({ container: true, status: IN_USE })).resolves.toEqual({ state: "container", vpns: [], inUse: null, previous: null });
+      await expect(vpnState({ provider: "private-network-tailscale" })).resolves.toMatchObject({ state: "notRouted" });
+      await expect(vpnState({ provider: null })).resolves.toMatchObject({ state: "notRouted" });
+      await expect(vpnState({ status: IN_USE })).resolves.toEqual({ state: "inUse", vpns: [{ address: "10.77.0.2", range: "10.77.0.0/24", interface: "utun4" }],
+        inUse: { address: "10.77.0.2", range: "10.77.0.0/24" }, previous: null });
+      await expect(vpnState({ status: status({ range: "10.77.0.0/24" }, null), vpns: [OTHER] })).resolves.toEqual({ state: "vpnChanged",
+        vpns: [{ address: "10.9.0.4", range: "10.9.0.0/24", interface: "utun5" }], inUse: null, previous: { range: "10.77.0.0/24" } });
+      await expect(vpnState({ status: status({ address: "10.77.0.2" }, null), vpns: [] })).resolves.toEqual({ state: "vpnOff", vpns: [], inUse: null,
+        previous: { address: "10.77.0.2" } });
+      await expect(vpnState({ status: status(null, null), vpns: [VPN, OTHER] })).resolves.toMatchObject({ state: "offer", vpns: [{ address: "10.77.0.2" }, { address: "10.9.0.4" }] });
+      await expect(vpnState({ status: status(null, null), vpns: [] })).resolves.toMatchObject({ state: "noVpn" });
+      // An answer the role does not read never throws here.
+      await expect(vpnState({ status: { state: "joined" } })).resolves.toMatchObject({ state: "notRouted" });
+    });
+
+    it("the VPN in use takes its accepted ranges from core's facts, matched by address; none when not in use or the VPN is gone", async () => {
+      await expect(routedRole({ status: IN_USE }).role.vpnInUse()).resolves.toEqual({ provider: OWN_VPN, address: "10.77.0.2", range: "10.77.0.0/24",
+        acceptedRanges: ["10.77.0.0/24", "10.78.0.0/16"] });
+      await expect(routedRole({ status: IN_USE, vpns: [] }).role.vpnInUse()).resolves.toBeNull();
+      await expect(routedRole({ status: status(null, null) }).role.vpnInUse()).resolves.toBeNull();
+      await expect(routedRole({ provider: "private-network-tailscale", status: IN_USE }).role.vpnInUse()).resolves.toBeNull();
+    });
+
+    it("useNetwork and stopUsing: only a connected VPN, only on a routed provider; admission is told after each", async () => {
+      const f = routedRole({ status: IN_USE });
+      await expect(f.role.useNetwork("10.77.0.2")).resolves.toMatchObject({ state: "joined", network: { address: "10.77.0.2" } });
+      expect(f.callAction).toHaveBeenLastCalledWith(OWN_VPN, "useNetwork", { json: { address: "10.77.0.2" }, bytes: null });
+      await expect(f.role.useNetwork("10.1.1.1")).rejects.toMatchObject({ code: "VPN_NOT_CONNECTED" });
+      await expect(f.role.stopUsing()).resolves.toMatchObject({ state: "joined" });
+      expect(f.callAction.mock.calls.map(([, action]) => action)).toEqual(["useNetwork", "stopUsing"]);
+      expect(f.changed).toHaveBeenCalledTimes(2);
+      const overlay = routedRole({ provider: "private-network-tailscale", status: IN_USE });
+      await expect(overlay.role.useNetwork("10.77.0.2")).rejects.toMatchObject({ code: "PRIVATE_NETWORK_NOT_SET_UP" });
+      await expect(overlay.role.stopUsing()).rejects.toMatchObject({ code: "PRIVATE_NETWORK_NOT_SET_UP" });
+      expect(overlay.callAction).not.toHaveBeenCalled();
+      // An answer in another form is refused.
+      await expect(routedRole({ status: { state: "joined", message: "", chosen: "10.77.0.0/24", network: null } }).role.routedStatus())
+        .rejects.toMatchObject({ code: "PRIVATE_NETWORK_BAD_ANSWER" });
+    });
+  });
 });
 
