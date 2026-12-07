@@ -8,6 +8,8 @@ On every run row in the desktop left panel, the arrow folds or unfolds the rows 
 - **Not a recent change:** so since the Runs view was added (2026-11-05, autobyteus-385); the Workspaces arrows are older.
 - The phone was already consistent and is unchanged.
 
+Absolute worktree paths in earlier documents were true when written; the worktrees are removed and this folder is now `tickets/done/run-row-arrow-751/`.
+
 ## Classification and route
 
 `task_size=Small`, `architectural_risk=Low`; direct route (architecture review, code review and test-code review: `N/A — not applicable`).
@@ -17,6 +19,7 @@ On every run row in the desktop left panel, the arrow folds or unfolds the rows 
 - Code: `d6aa025849` (8 renderer files and their specs). API/E2E added test-only commits (`7010782630`, `04876201f4`, `0ab37c1f1f`, `6c6f93851c`, `e983e4d2b4`, `9ed3a7e9fa`, `4510fe4deb`, `99e861fdbf`).
 - Base: `origin/personal` advanced from `127bc64358` to `d93be6519b` (autobyteus-738); merged as `6a2b37bba6`, no conflicts.
 - Docs: `workspace_layout.md`, `agent_orgs.md`, `agent_execution_architecture.md` (`docs-sync-report.md`).
+- Finalized: merged into `personal` as `73aa561c31`.
 - Release: none (the Task says finalize on `personal`, no release). The change ships with the next release; `release-notes.md` is ready for it.
 
 ## Verification

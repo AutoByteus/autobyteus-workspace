@@ -71,7 +71,7 @@ Gaps accepted as they are (neither bears on a criterion): no second whole web su
 
 - More evidence requested: `None`
 - User check needed: `No`
-- Re-verification after later re-integration: `Not needed` so far: `origin/personal` still `d93be6519b` when delivery committed
+- Re-verification after later re-integration: `Not needed`: `origin/personal` did not move before the merge
 
 ## Release Decision
 
@@ -95,7 +95,23 @@ None.
 
 ## Repository Finalization
 
-In progress at this commit; filled in by the record commit after the merge.
+- Bootstrap context source: `handoff-751-sr001.md` (finalization target `origin/personal`)
+- Ticket branch: `codex/autobyteus-751-run-row-arrow` (delivered from `delivery/run-row-arrow-751`, which contains it)
+- Ticket branch commit result: `1de355c314` (docs sync, delivery records, ticket archive)
+- Ticket branch push result: pushed as a new remote branch at `1de355c314`
+- Finalization target remote: `origin`
+- Finalization target branch: `personal`
+- Target advanced after verification / acceptance: `No` (`d93be6519b` right before the push)
+- Delivery-owned edits protected before re-integration: `Not needed`
+- Re-integration before final merge result: `Not needed`
+- Target branch update result: `finalize/run-row-arrow-751` from `origin/personal` `d93be6519b`
+- Merge into target result: `--no-ff` merge `73aa561c31`; its tree equals the ticket branch's (`4172e3ed9c`)
+- Gates: Secret Gate pass before the first push (16 commits) and on the merged state (17); repository hygiene pass; licensing check pass
+- Push target branch result: `d93be6519b..73aa561c31`
+- User's checkout of the target branch (`/Users/normy/autobyteus_org/autobyteus-workspace-superrepo`): `Updated to 73aa561c31` by fast-forward, its 48 uncommitted entries unchanged; fast-forwarded once more to this record commit after its push
+- Repository finalization status: `Completed`
+- Pipelines: none started by the three pushes (`gh run list` about 2 minutes later); no path filter of a push workflow matches the change
+- Blocker: none
 
 ## Release / Publication / Deployment
 
@@ -105,7 +121,12 @@ In progress at this commit; filled in by the record commit after the merge.
 
 ## Post-Finalization Cleanup
 
-After finalization; filled in by the record commit.
+- Dedicated ticket worktree path: `/Users/normy/autobyteus_org/autobyteus-worktrees/run-row-arrow-751`
+- Worktree cleanup result: `Completed` (ticket worktree and API/E2E's `run-row-arrow-751-api-e2e`: clean apart from build output, heads merged, no process in them). The delivery worktree is removed right after this record commit is pushed
+- Worktree prune result: `Completed`
+- Local ticket branch cleanup result: `Completed` right after this record commit (`codex/autobyteus-751-run-row-arrow`, `codex/autobyteus-751-api-e2e`, `delivery/…`, `finalize/…`)
+- Remote branch cleanup result: `Completed` (`codex/autobyteus-751-run-row-arrow` deleted, merged)
+- Blocker: none
 
 ## Release Notes Summary
 
@@ -123,4 +144,11 @@ Renderer-only. If an arrow or row misbehaves, revert the ticket's merge commit; 
 
 ## Final Status
 
-Filled in by the record commit.
+- Verification complete: `Yes` (from the evidence)
+- Repository finalization complete: `Yes`
+- Applicable release/deployment/rollout complete or not required: `Yes` (not required)
+- Applicable safe cleanup complete or not required: `Yes`
+- Unresolved blocker: `None`
+- Successful terminal package eligible for return: `Yes`
+- Terminal package sent to the Solution Designer: sent right after the cleanup
+- Terminal message/reference: `send_message_to` `/solution_designer`
