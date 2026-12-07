@@ -165,10 +165,17 @@ export const standardAutoByteusInstallLocations = (input: {
   return [];
 };
 
+// Where the lookup looks after --autobyteus and AUTOBYTEUS_INSTALLATION. A command leaves
+// `standardLocations` out and gets this machine's standard install locations, in their order;
+// a test passes its own, so it never finds the AutoByteus installed on the machine running it.
+export type InstallationLookupOptions = Readonly<{
+  standardLocations?: readonly string[];
+}>;
+
 // Finds the AutoByteus installation, in this order: the explicit path (--autobyteus), the
-// AUTOBYTEUS_INSTALLATION environment variable, then the standard desktop install location.
+// AUTOBYTEUS_INSTALLATION environment variable, then the first standard location that exists.
 // An explicit location that is wrong is refused; it never falls through to a standard one.
-export const resolveAutoByteusInstallation = async (input: {
+export const resolveAutoByteusInstallation = async (input: InstallationLookupOptions & {
   explicitPath: string | null;
   environment?: NodeJS.ProcessEnv;
   platform?: NodeJS.Platform;
@@ -185,7 +192,7 @@ export const resolveAutoByteusInstallation = async (input: {
       `The ${AUTOBYTEUS_INSTALLATION_ENVIRONMENT_VARIABLE} environment variable`,
     );
   }
-  const candidates = standardAutoByteusInstallLocations({
+  const candidates = input.standardLocations ?? standardAutoByteusInstallLocations({
     platform: input.platform ?? process.platform,
     environment,
     homeDirectory: input.homeDirectory ?? os.homedir(),

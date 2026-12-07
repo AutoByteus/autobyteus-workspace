@@ -181,19 +181,69 @@ test('standard install locations per operating system', () => {
   );
 });
 
-test('the standard location is found on macOS and Windows, and a missing one says how to install', async () => {
-  const home = await tempDirectory('home');
+// The macOS standard locations are /Applications first, then ~/Applications (pinned above). These
+// tests give the lookup their own locations in that order: a test must never find the AutoByteus
+// installed on the machine running it (/Applications/AutoByteus.app on a developer's Mac).
+const macStandardLocationsUnder = (root) => [
+  path.join(root, 'system', 'Applications', 'AutoByteus.app'),
+  path.join(root, 'home', 'Applications', 'AutoByteus.app'),
+];
+
+test('the first standard location that exists is used, in order', async () => {
+  const root = await tempDirectory('standard-order');
+  const [systemLocation, userLocation] = macStandardLocationsUnder(root);
   // createFakeInstallation puts AutoByteus.app directly under its root.
-  const applications = path.join(home, 'Applications');
-  await createFakeInstallation(applications);
-  const mac = await resolveAutoByteusInstallation({
+  await createFakeInstallation(path.dirname(userLocation));
+  const onlyUser = await resolveAutoByteusInstallation({
     explicitPath: null,
     environment: {},
-    platform: 'darwin',
-    homeDirectory: home,
+    standardLocations: [systemLocation, userLocation],
   });
-  assert.equal(mac.location, path.join(applications, 'AutoByteus.app'));
+  assert.equal(onlyUser.location, userLocation, 'a missing standard location is skipped');
 
+  await createFakeInstallation(path.dirname(systemLocation));
+  const both = await resolveAutoByteusInstallation({
+    explicitPath: null,
+    environment: {},
+    standardLocations: [systemLocation, userLocation],
+  });
+  assert.equal(both.location, systemLocation, 'the earlier standard location wins');
+});
+
+test('--autobyteus and AUTOBYTEUS_INSTALLATION come before an existing standard location', async () => {
+  const root = await tempDirectory('before-standard');
+  const standardLocations = macStandardLocationsUnder(root);
+  await createFakeInstallation(path.dirname(standardLocations[0]));
+  const explicit = await createFakeInstallation(path.join(root, 'explicit'));
+  const fromEnvironment = await createFakeInstallation(path.join(root, 'environment'));
+  const environment = { AUTOBYTEUS_INSTALLATION: fromEnvironment.location };
+
+  assert.equal(
+    (await resolveAutoByteusInstallation({ explicitPath: explicit.location, environment, standardLocations })).location,
+    explicit.location,
+  );
+  assert.equal(
+    (await resolveAutoByteusInstallation({ explicitPath: null, environment, standardLocations })).location,
+    fromEnvironment.location,
+  );
+  assert.equal(
+    (await resolveAutoByteusInstallation({ explicitPath: null, environment: {}, standardLocations })).location,
+    standardLocations[0],
+  );
+});
+
+test('no standard location finds nothing, even with AutoByteus installed on this machine', async () => {
+  await assert.rejects(
+    () => resolveAutoByteusInstallation({ explicitPath: null, environment: {}, standardLocations: [] }),
+    (error) => error instanceof AutoByteusInstallationNotFoundError
+      && /No AutoByteus installation found/.test(error.message),
+  );
+});
+
+// Without `standardLocations` the lookup uses standardAutoByteusInstallLocations for the platform,
+// as the real command does: shown on Windows and Linux, whose locations follow the given
+// environment and home and so never reach this machine's own installation.
+test('without given locations the standard install location is found on Windows, and a missing one says how to install', async () => {
   const windowsHome = await tempDirectory('win-home');
   const localAppData = path.join(windowsHome, 'AppData', 'Local');
   await createWindowsInstall(path.join(localAppData, 'Programs'));

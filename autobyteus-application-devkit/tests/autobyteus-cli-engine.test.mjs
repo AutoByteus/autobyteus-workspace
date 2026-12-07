@@ -49,8 +49,9 @@ after(async () => {
   await fs.rm(sharedHome, { recursive: true, force: true });
 });
 
-// No installation discoverable: no environment variable, no standard location on this
-// platform (a fresh HOME, no LOCALAPPDATA).
+// No installation discoverable from the environment: no AUTOBYTEUS_INSTALLATION, a fresh HOME,
+// no LOCALAPPDATA. The machine's own standard locations (/Applications/AutoByteus.app on a Mac
+// with AutoByteus installed) are kept out by `runCli` below, not by the environment.
 const cleanEnvironment = () => {
   const environment = { ...process.env, HOME: sharedHome, USERPROFILE: sharedHome };
   delete environment.AUTOBYTEUS_INSTALLATION;
@@ -69,9 +70,13 @@ const createStarter = async (name) => {
   return target;
 };
 
+// The CLI with no standard install location (helpers/cli-without-standard-locations.mjs), so
+// "no installation" holds on any machine. `spawnCli` below runs the real `dist/cli.js`; every
+// command it starts names its installation with --autobyteus.
+const cliWithoutStandardLocationsPath = path.join(packageRoot, 'tests', 'helpers', 'cli-without-standard-locations.mjs');
 const runCli = (args, cwd, environment = cleanEnvironment()) => spawnSync(
   process.execPath,
-  [cliPath, ...args],
+  [cliWithoutStandardLocationsPath, ...args],
   { cwd, env: environment, encoding: 'utf8', timeout: 60_000 },
 );
 
