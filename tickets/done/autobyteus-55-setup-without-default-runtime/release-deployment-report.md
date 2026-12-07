@@ -78,7 +78,7 @@ Repository finalization into `origin/personal`. No release, publication or deplo
 - User check needed: `No` (requirements DEC-016: Ryan waived his pre-merge check)
 - Not tested: the vendor's consent page; a missing DeepSeek Harness key on a real node; macOS, Windows and x64 builds and signing; the AppImage in a clean Ubuntu image.
 - Accepted unverified risks with `DEC-*` IDs: none
-- Re-verification after later re-integration: @@REVERIFY@@
+- Re-verification after later re-integration: `Not needed` (the target did not move between the integration and the merge)
 
 ## Release Decision
 
@@ -106,35 +106,35 @@ None.
 - Ticket branch: `autobyteus-55-setup-without-default-runtime`
 - Secret Gate before the first push: `scripts/check_secrets.sh origin/personal..HEAD`, 48 commits, `PASS`
 - Application SDK dry run (a contract package changed): ticket branch pushed at `f72884619d`; `release-application-sdk.yml` run 47731347061 `verify` `success`, publish job `skipped` (no tag) (`evidence/DEL-04-sdk-verify-run.log`)
-- Ticket branch commit result: @@BRANCHCOMMIT@@
-- Ticket branch push result: @@BRANCHPUSH@@
+- Ticket branch commit result: `Completed`: `e8e0463f6a` (delivery documents and the ticket archive) on the integration merge `f72884619d`
+- Ticket branch push result: `Completed`: `f72884619d` for the dry run, then `e8e0463f6a`
 - Finalization target remote: `origin`
 - Finalization target branch: `personal`
-- Target advanced after verification / acceptance: @@ADVANCED@@
-- Delivery-owned edits protected before re-integration: @@PROTECTED@@
-- Re-integration before final merge result: @@REINTEGRATION@@
-- Target branch update result: @@TARGETUPDATE@@
-- Merge into target result: @@MERGE@@
-- Push target branch result: @@PUSH@@
-- User's checkout of the target branch (`/home/autobyteus/workspace/autobyteus-workspace`): @@CHECKOUT@@
-- Repository finalization status: @@FINALSTATUS@@
+- Target advanced after verification / acceptance: `No` (`origin/personal` stayed `db4d07c775`)
+- Delivery-owned edits protected before re-integration: `Not needed`
+- Re-integration before final merge result: `Not needed`
+- Target branch update result: `finalize/autobyteus-55` created from `origin/personal` `db4d07c775`
+- Merge into target result: `Completed`: `93d880eefb` (`--no-ff`; the merged tree equals the ticket branch); Secret Gate on the merged state, 50 commits, `PASS`
+- Push target branch result: `Completed`: `db4d07c775..93d880eefb`; this record follows as one more commit
+- User's checkout of the target branch (`/home/autobyteus/workspace/autobyteus-workspace`): `Updated to 93d880eefb` (fast-forward; no local commit or change in tracked files); fast-forwarded once more after this record is pushed, and the terminal message gives that commit
+- Repository finalization status: `Completed`
 
 ## Release / Publication / Deployment
 
 - Applicable: `No`
 - Method: `Project Release Guide` (default: no release)
-- Pipelines triggered and their results: @@PIPELINES@@
-- Failed runs and jobs: @@FAILED@@
+- Pipelines triggered and their results: the merge push started `release-application-sdk.yml` run 47731949197 on `93d880eefb`: `verify` `success`, publish `skipped` (no tag). No other workflow started
+- Failed runs and jobs: none
 - Release/publication/deployment result: `Not required`
 - Release notes handoff result: `Not required` (`release-notes.md` is archived with the ticket for the next release)
 
 ## Post-Finalization Cleanup
 
 - Dedicated ticket worktree path: `/home/autobyteus/workspace/autobyteus-55`
-- Worktree cleanup result: @@WT@@
-- Worktree prune result: @@PRUNE@@
-- Local ticket branch cleanup result: @@LOCALBRANCH@@
-- Remote branch cleanup result: @@REMOTEBRANCH@@
+- Worktree cleanup result: `Completed` after this record is pushed (it holds the record); the terminal message confirms it
+- Worktree prune result: with the worktree removal; the terminal message confirms it
+- Local ticket branch cleanup result: `autobyteus-55-setup-without-default-runtime` deleted; `finalize/autobyteus-55` is deleted with the worktree. `autobyteus-55-before-732-base` is kept: it holds the retired pre-732 work, which is on no other branch
+- Remote branch cleanup result: `Completed`: `origin/autobyteus-55-setup-without-default-runtime` deleted after checking it is merged
 
 ## Release Notes Summary
 
@@ -162,9 +162,9 @@ Revert the finalization merge on `personal` if an application that could run bef
 ## Final Status
 
 - Verification complete: `Yes`
-- Repository finalization complete: @@DONE_FINAL@@
+- Repository finalization complete: `Yes`
 - Applicable release/deployment/rollout complete or not required: `Yes`
-- Applicable safe cleanup complete or not required: @@DONE_CLEAN@@
-- Unresolved blocker: @@BLOCKER@@
-- Successful terminal package eligible for return: @@ELIGIBLE@@
+- Applicable safe cleanup complete or not required: `Yes` (the worktree removal follows this record)
+- Unresolved blocker: `None`
+- Successful terminal package eligible for return: `Yes`
 - Terminal package sent to the Solution Designer: sent after this record; the terminal message carries the final commit and cleanup results

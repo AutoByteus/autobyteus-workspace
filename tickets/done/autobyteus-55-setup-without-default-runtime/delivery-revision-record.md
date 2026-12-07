@@ -4,7 +4,7 @@
 
 | Revision ID | Entry Point / Trigger | Prior Result | Current Result | Affected Canonical Artifacts |
 | --- | --- | --- | --- | --- |
-| DR-001 | API/E2E `Pass` (`API-REV-002`), direct route | N/A | @@RESULT@@ | `docs-sync-report.md`, `handoff-summary.md`, `release-deployment-report.md`, `release-notes.md`, `follow-ups.md` (FU-016) |
+| DR-001 | API/E2E `Pass` (`API-REV-002`), direct route | N/A | `Delivery Completed`: finalized in `93d880eefb`, no release | `docs-sync-report.md`, `handoff-summary.md`, `release-deployment-report.md`, `release-notes.md`, `follow-ups.md` (FU-016) |
 
 ## Revision Entries
 
@@ -13,7 +13,7 @@
 - Delivery round and trigger: 1; `/api_e2e_engineer`'s handoff of `API-REV-002`.
 - Triggering upstream report: `api-e2e-execution-coverage-report.md`.
 - Prior authoritative result: `N/A`
-- Current authoritative result: @@RESULT@@
+- Current authoritative result: `Delivery Completed`: finalized in `93d880eefb`, no release
 - Docs sync report: `docs-sync-report.md`
 - Handoff summary: `handoff-summary.md`
 - Release/publication/deployment report: `release-deployment-report.md`
