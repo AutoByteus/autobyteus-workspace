@@ -36,3 +36,4 @@
 | 2026-12-07T00:03:52Z | API-08 | Started | - | SDK verify job from a fresh clone of 3322f07d68, then API-07 desktop job; logs /root/.autobyteus-e2e/a55/fresh/sdk-job.log, /root/.autobyteus-e2e/a55/fresh/desktop-job.log |
 | 2026-12-07T00:06:57Z | API-08 | Completed | Pass | SDK verify job: 7 steps, exit=0 |
 | 2026-12-07T00:06:57Z | API-07 | Started | - | desktop release job from a fresh clone, running; log /root/.autobyteus-e2e/a55/fresh/desktop-job.log |
+| 2026-12-07T00:14:10Z | API-07 | Completed | Pass | desktop arm64 job from a fresh clone: FRESH_START_JOB_DONE, exit=0; root-limited units 84/84 as uid 65534; clean-image step needs docker |

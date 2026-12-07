@@ -29,4 +29,4 @@ None.
 - Current result and confidence: `Fail`, 92% final
 - New or remaining failure IDs: F1 (API-11), F2 (API-12), F3 (API-16)
 - Recommended owner: implementation engineer (`Local Fix`)
-- Remaining risks, blocked evidence, or untested scope: runtime-key-missing (DeepSeek Harness) on a real node (`dsh` not installed; unit and component tests only); the vendor's sign-in consent page; macOS, Windows and x64 builds and signing (runner only); the branch's own GitHub `verify` run (branch not pushed)
+- Remaining risks, blocked evidence, or untested scope: runtime-key-missing (DeepSeek Harness) on a real node (`dsh` not installed; unit and component tests only); the vendor's sign-in consent page; macOS, Windows and x64 builds and signing (runner only); the AppImage run in a clean Ubuntu image (no `docker`); the branch's own GitHub `verify` run (branch not pushed)

@@ -1,7 +1,7 @@
 # API-08: the application SDK workflow's verify job from a fresh clone (excerpt)
 # Command: gen-sdk-verify-job.py (the job's run: steps in order), then bash sdk-job.sh under env -i
 # Commit: 3322f07d68, git clone --no-local. Environment: Linux aarch64 container, node v22.23.5, pnpm 10.28.2, npm 10.9.9
-# Date: 2026-12-07. Case: API-08. Full log on the validation host (removed with the clone): /root/.autobyteus-e2e/a55/fresh/sdk-job.log
+# Date: 2026-12-07. Case: API-08. Full log on the validation host: /root/.autobyteus-e2e/a55/logs/API-08-sdk-job.log
 
 node v22.23.5 pnpm 10.28.2 npm 10.9.9
 == SKIP (action, emulated): actions/checkout@v4
