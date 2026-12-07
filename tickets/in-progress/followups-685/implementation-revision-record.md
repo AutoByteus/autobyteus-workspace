@@ -4,6 +4,7 @@
 
 | Revision ID | Triggering Role / Report / Round | Finding IDs | Classification | Related Revision IDs | Result |
 | --- | --- | --- | --- | --- | --- |
+| IR-H1 | `/solution_designer`, `design-spec.md` Round H (SR-019, `16bb02751e`) | FU-751-04, FU-738-005 | `Initial Baseline` (Round H) | SR-019 | H1: a pick during an open stands (the open by its selection intent; the latest open begun); cause confirmed on the real stack; spec red then green; B-008 Pass. H2: one doc bullet. Next `/api_e2e_engineer` |
 | IR-A1 | `/solution_designer`, `design-spec.md` Round A (SR-001, `32d1cfc3de`) | N/A | `Initial Baseline` (Round A) | SR-001 | A-1…A-4 implemented (test code only); every failure under load classified; next `/api_e2e_engineer` |
 | IR-B1 | `/solution_designer`, `design-spec.md` Round B (SR-002 `bb75067eb2`; SR-005 `c49e1ffd72`) | B-1 findings: the Org delete defect, §5.3 vs the 461 model (both decided in SR-005) | `Initial Baseline` (Round B) | SR-002, SR-005 | B-1…B-4 implemented; B-3 is the one product line; next `/api_e2e_engineer` |
 | IR-C1 | `/solution_designer`, `design-spec.md` Round C (SR-003, SR-006, SR-008) | C-3's cause not reproduced (decided in SR-008, option b) | `Initial Baseline` (Round C) | SR-003, SR-006, SR-008 | C-1…C-4 implemented and green; origin/personal 373d9e42cd merged; next `/api_e2e_engineer` |
@@ -127,3 +128,23 @@
   - **E3-2:** an embedded server's node-update route answers the version the desktop already starts it with (`AUTOBYTEUS_RELEASE_VERSION`). C1 only fills its existing field; the web needed no product change.
 - Approved behavior affected: REQ-E3-1, REQ-E3-2; AC-E3-1…3.
 - Implementation delta: `implementation-handoff.md` "Round E3 (IR-E3-1)".
+
+### IR-H1 — Round H
+
+- Triggering role, report path, and round: the Solution Designer, `design-spec.md` "Round H" (SR-019); Round H.
+- Triggering finding IDs: FU-751-04 (H1), FU-738-005 (H2).
+- Classification: `Initial Baseline` (Round H).
+- Prior authoritative result: N/A for this round.
+- Current authoritative result:
+  - **H1:** an explicit tab pick made while an open is in progress stands when that open's scope arrives. The open is identified by the run-tree selection's intent token, as the latest open begun. The D-17 rules are unchanged.
+  - **H2:** the stale bullet is rewritten to the code.
+- Related solution revision IDs: SR-019.
+- Related architecture-review, code-review, API/E2E and delivery revision IDs: N/A.
+- Why this baseline is recorded: Round H.
+- Approved behavior or requirement IDs affected: REQ-H1, REQ-H2.
+- Implementation delta:
+  - `b1c9836c3c`: the first fix, the spec, probe case B-008, both docs;
+  - `19d57ba0d5`: the latest-open rule, after the real stack showed the token cleared at commit.
+- Local validation and result: `implementation-handoff.md`, Round H, Checks Run.
+- Next recipient or routing: `/api_e2e_engineer`.
+- Remaining limitations or risks: the Team case (a Team member click, then a tab at once) is covered by the same rule, but only the Org case was probed.

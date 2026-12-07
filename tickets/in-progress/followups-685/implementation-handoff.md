@@ -1,6 +1,79 @@
 # Implementation Handoff — followups-685 (autobyteus-685)
 
-The newest round comes first. Round A (IR-A1) was handed to API/E2E earlier; its section follows unchanged.
+The newest round comes first (Round H, then E3, …). Round A (IR-A1) was handed to API/E2E earlier; its section follows unchanged.
+
+# Round H (IR-H1)
+
+## Upstream Artifact Package
+
+- Upstream review applicability and handoff-rule result: Small / Low, direct. Next: `/api_e2e_engineer`. No release.
+- **Requirements:** REQ-H1, REQ-H2; AC-H1…H3. **Design spec:** "Round H" (SR-019, `16bb02751e`).
+- **Base:** origin/personal `f40cb87d18`, as the branch was cut. No merge this round.
+
+## Current Implementation Summary
+
+**H1 (FU-751-04): a tab picked while an Org opens at a member stays.**
+- **The cause, confirmed on the real stack** (temporary logging, not committed):
+  - The member click begins a run-tree selection, with a new intent token.
+  - The user picks Artifacts 83 ms later. There is no target yet: the scope key is `null`, the route and the selection subject are empty. The pick records the key `null`.
+  - The Org's scope `agent_org:<id>` arrives 47 ms later, differs from `null`, and the contextual default re-applies Messages (H-03, H-04).
+  - The designer's likely cause was right.
+- **One more fact** (H-08, H-09): the selection clears its intent token as it commits, which is when the scope arrives. So "the pick's token equals the current token", my first fix (`b1c9836c3c`), still failed B-008 on the real stack.
+- **The fix** (`19d57ba0d5`, in `useRightSideTabs`, no timers):
+  - At an explicit pick, the composable records the open in progress, the selection's intent token.
+  - It tracks the latest open begun: a sync watch on the selection's intent while a tabs host is mounted, registered before the scope watch.
+  - When a scope arrives, the pick stands if its open is still the latest begun, and the key is taken as applied.
+  - A newer open, whether or not it has committed, applies its own default.
+- **Unchanged (D-17):**
+  - the default applies when nothing was picked, or when the pick was made with no open in progress;
+  - the same scope reopened keeps its tab;
+  - Projects is kept;
+  - a pick made with no mounted host wins at the next mount.
+- **`docs/chat.md`** gains one sentence on picks made during an open.
+- **The probe:** `owner-scoped-file-reads-probe.mjs` gains case **B-008**: a member click, then Artifacts at once; the panel is checked at 0.3 s, 3 s and 15 s. B-003's comment now points to B-008.
+
+**H2 (FU-738-005):** the last bullet of "Live Run Stream Reconnection" (`docs/agent_execution_architecture.md`) said the agent run is caught up from stored state before its socket opens. It now says what `agentRunStreamReconnection.ts` and the section's table say: the attempt opens the socket, and the stream's first snapshot is the catch-up. No other line in the web, server or root docs repeats the old claim. ("while `waiting`, it catches up now" stays: that catch-up is the attempt.)
+
+## Routing Classification
+
+- Small / Low: confirmed. One composable, its spec, a probe case and docs. No server, stored-data, contract or rule-file change (AC-H3).
+
+## Implementation Trace
+
+| Behavior | Path | Result |
+| --- | --- | --- |
+| REQ-H1 / AC-H1 | `composables/useRightSideTabs.ts` (`explicitTabIntent`, `latestIntent`, the sync intent watch, the check in `applyContextualDefault`) | spec red on the base (1 of 8, H-05), green after; B-008 on the real stack: Fail on the base (H-03/H-04), Pass after (H-10) |
+| REQ-H2 / AC-H2 | `docs/agent_execution_architecture.md` | the bullet rewritten |
+
+## Self-Review
+
+- **No timers.** The intent token is the one the selection already makes.
+- **The open's identity:** the selection store's own token, read and watched in the one owner. `agentSelectionStore` is unchanged.
+- **The guards** are in the spec:
+  - a pick with no open in progress;
+  - a pick during an earlier open;
+  - a newer open that begins and commits before its scope arrives;
+  - the existing D-17 specs, all green.
+- The temporary logging is gone (`git grep "H1 TEMP"` finds nothing).
+
+## Checks Run
+
+| Check | Commit | Environment | Result | Evidence (`evidence/round-h/`) |
+| --- | --- | --- | --- | --- |
+| H-00…H-02: install, the server build, `nuxi prepare`, the probe's seed | `16bb02751e` | env -i for the seed; synthetic root under `/tmp/imp685h` | Pass | `H-00-install.log`, `H-01-setup.log`, `H-02-seed.log` |
+| H-03, H-04: B-008 on the base, with the temporary logging | base composable | env -i, real stack (server dist, `nuxi dev`, headless Chrome) | Fail (the panel back on Messages at 0.3/3/15 s); the key sequence | `H-03-b008-base.log`, `H-04-b008-base-route.log`, `H-04-base-probe/` |
+| H-05: the contextual-default spec on the base composable | `f40cb87d18` composable | macOS | 1 Fail (expected red) | `H-05-spec-red-base.txt` |
+| H-08, H-09: B-008 on the first fix; the intent sequence | `b1c9836c3c` | env -i, real stack | Fail: the token is cleared at commit | `H-08-probe-fixed.log`, `H-09-b008-intent.log` |
+| H-10: B-003 and B-008 | `19d57ba0d5` | env -i, real stack | **Pass**: Artifacts at 0.3/3/15 s, no browser errors; B-003 Pass | `H-10-probe-final.log`, `H-10-probe-final/` |
+| H-11: every spec that touches `useRightSideTabs` (9 files; `RightSideTabs.spec.ts` included) | `19d57ba0d5` | macOS, `--maxWorkers=2` | 115/115 | `H-11-specs.txt` |
+| H-12: the web typecheck (`pnpm typecheck`) | `19d57ba0d5` | macOS | PASS (production 0; tests at the baseline 85 in 35 files) | `H-12-web-typecheck.txt` |
+
+- Not run: the whole web suite and other probes (API/E2E's).
+- The load was 13–110 from other work; one probe ran at a time; `/tmp/imp685h` was removed.
+
+## API / E2E Still Required
+
+- The whole web suite; B-008 and B-003 as you choose; the Team case (a Team member click, then a tab at once) if you want the same check for a Team.
 
 # Round E3 (IR-E3-1)
 
