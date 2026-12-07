@@ -1,0 +1,27 @@
+Mon Dec  7 12:11:54 CET 2026
+12:11  up 5 days, 18:36, 9 users, load averages: 40.56 67.20 69.46
+0ab37c1f1f5c2edd928cb518c15ea8977e8462a8
+=== team-group-icon
+      "signal": null
+    },
+    "routeRemoved": true,
+    "portsReleased": true
+  }
+}
+exit 0
+=== team-activity-presentation
+Team activity presentation browser probe passed. Evidence: /private/tmp/api751/probes/fx-team-activity-presentation/evidence.json
+exit 0
+=== background-agent-renderer-contention
+    at Connection.dispatch (/Users/normy/autobyteus_org/autobyteus-worktrees/run-row-arrow-751-api-e2e/node_modules/.pnpm/playwright-core@1.58.2/node_modules/playwright-core/lib/client/connection.js:176:21)
+    at Immediate.<anonymous> (/Users/normy/autobyteus_org/autobyteus-worktrees/run-row-arrow-751-api-e2e/node_modules/.pnpm/playwright-core@1.58.2/node_modules/playwright-core/lib/inProcessFactory.js:46:85)
+    at process.processImmediate (node:internal/timers:484:21)
+    at process.callbackTrampoline (node:internal/async_hooks:130:17)
+
+Node.js v22.23.1
+exit 1
+=== standalone-agent-error-stop
+Standalone Error Stop browser probe failed. See /private/tmp/api751/probes/fx-standalone-agent-error-stop/evidence.json
+exit 1
+Mon Dec  7 12:14:25 CET 2026
+12:14  up 5 days, 18:38, 9 users, load averages: 115.18 90.17 78.41

@@ -1,0 +1,414 @@
+{
+  "startedAt": "2026-12-07T09:14:19.261Z",
+  "platform": "darwin-arm64",
+  "node": "v22.23.1",
+  "browserExecutable": "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome",
+  "fixturePath": "/Users/normy/autobyteus_org/autobyteus-worktrees/run-row-arrow-751-api-e2e/autobyteus-web/tests/e2e/fixtures/agent-org-task-team-disclosure.page.vue",
+  "scenarios": {
+    "API-TTRC-B01": {
+      "result": "Pass",
+      "description": "Default: delegated Team rows open under their delegator, each with its chevron (AC-001, REQ-001/005; SR-084)",
+      "startedAt": "2026-12-07T09:14:30.946Z",
+      "details": {
+        "order": [
+          "agent-org-agent-row-teacher-run",
+          "team:/StudentStudyGroup#1",
+          "ssg1-s1",
+          "team:/Reviewers#1",
+          "reviewers-nested-chair",
+          "ssg1-s2",
+          "team:/StudentStudyGroup#2",
+          "ssg2-s1",
+          "ssg2-s2",
+          "teacher-task",
+          "agent-org-team-row-ssg-configured",
+          "agent-org-agent-row-ssg-configured-s1",
+          "agent-org-agent-row-ssg-configured-s2",
+          "agent-org-team-row-reviewers-configured"
+        ],
+        "geometry": {
+          "outer": {
+            "x": 84,
+            "y": 193.5,
+            "width": 14,
+            "height": 14,
+            "tag": "button"
+          },
+          "second": {
+            "x": 84,
+            "y": 343.5,
+            "width": 14,
+            "height": 14,
+            "tag": "button"
+          },
+          "nested": {
+            "x": 112,
+            "y": 253.5,
+            "width": 14,
+            "height": 14,
+            "tag": "button"
+          }
+        },
+        "rowLabel": "Temporary task team, StudentStudyGroup, level 2, offline, Started by Teacher, /StudentStudyGroup"
+      }
+    },
+    "API-TTRC-B02": {
+      "result": "Pass",
+      "description": "Chevron folds (descendants hidden, sibling follows) and unfolds (AC-002, AC-004; CR-461-108: only the chevron folds)",
+      "startedAt": "2026-12-07T09:14:31.242Z",
+      "details": {
+        "collapsedOrder": [
+          "agent-org-agent-row-teacher-run",
+          "team:/StudentStudyGroup#1",
+          "team:/StudentStudyGroup#2",
+          "ssg2-s1",
+          "ssg2-s2",
+          "teacher-task",
+          "agent-org-team-row-ssg-configured",
+          "agent-org-agent-row-ssg-configured-s1",
+          "agent-org-agent-row-ssg-configured-s2",
+          "agent-org-team-row-reviewers-configured"
+        ]
+      }
+    },
+    "API-TTRC-B03": {
+      "result": "Pass",
+      "description": "Keyboard: the row is focusable; Enter opens without folding; the chevron folds and unfolds by keyboard (REQ-004; CR-461-108)",
+      "startedAt": "2026-12-07T09:14:31.687Z",
+      "details": {
+        "focusable": true
+      }
+    },
+    "API-TTRC-B04": {
+      "result": "Pass",
+      "description": "Nested delegated Team folds independently and keeps its state across the outer fold (REQ-003)",
+      "startedAt": "2026-12-07T09:14:32.012Z",
+      "details": {
+        "order": [
+          "agent-org-agent-row-teacher-run",
+          "team:/StudentStudyGroup#1",
+          "ssg1-s1",
+          "team:/Reviewers#1",
+          "reviewers-nested-chair",
+          "ssg1-s2",
+          "team:/StudentStudyGroup#2",
+          "ssg2-s1",
+          "ssg2-s2",
+          "teacher-task",
+          "agent-org-team-row-ssg-configured",
+          "agent-org-agent-row-ssg-configured-s1",
+          "agent-org-agent-row-ssg-configured-s2",
+          "agent-org-team-row-reviewers-configured"
+        ]
+      }
+    },
+    "API-TTRC-B05": {
+      "result": "Pass",
+      "description": "Same-named mounted Team and a second delegation of the same Team keep independent state (AC-003)",
+      "startedAt": "2026-12-07T09:14:32.442Z",
+      "details": {
+        "snapshot": {
+          "mountedTeams": {
+            "/StudentStudyGroup": false,
+            "/Reviewers": false
+          },
+          "calls": {
+            "inspect": [],
+            "select": [
+              "/StudentStudyGroup"
+            ],
+            "open": 0
+          }
+        }
+      }
+    },
+    "API-TTRC-B07": {
+      "result": "Pass",
+      "description": "Mounted Team and Agent rows unchanged; delegated Agent and member rows have no disclosure (AC-005)",
+      "startedAt": "2026-12-07T09:14:33.194Z",
+      "details": {
+        "snapshot": {
+          "mountedTeams": {
+            "/StudentStudyGroup": true,
+            "/Reviewers": true
+          },
+          "calls": {
+            "inspect": [],
+            "select": [
+              "/Reviewers",
+              "/Teacher"
+            ],
+            "open": 0
+          }
+        }
+      }
+    },
+    "API-TTRC-B06": {
+      "result": "Pass",
+      "description": "Live tree update while folded keeps the delegated Team folded (REQ-003/005)",
+      "startedAt": "2026-12-07T09:14:33.520Z",
+      "details": {
+        "order": [
+          "agent-org-agent-row-teacher-run",
+          "team:/StudentStudyGroup#1",
+          "ssg1-s1",
+          "team:/Reviewers#1",
+          "reviewers-nested-chair",
+          "ssg1-s2",
+          "ssg1-late",
+          "team:/StudentStudyGroup#2",
+          "ssg2-s1",
+          "ssg2-s2",
+          "teacher-task",
+          "agent-org-team-row-ssg-configured",
+          "agent-org-agent-row-ssg-configured-s1",
+          "agent-org-agent-row-ssg-configured-s2",
+          "agent-org-team-row-reviewers-configured"
+        ]
+      }
+    },
+    "API-TTRC-B08": {
+      "result": "Pass",
+      "description": "Opening a delegated Team row reveals it: a click never folds it (CR-461-108)",
+      "startedAt": "2026-12-07T09:14:34.161Z",
+      "details": {
+        "after": "true"
+      }
+    },
+    "API-TTRC-751-01": {
+      "result": "Pass",
+      "description": "An Org's own Team row: its arrow is a button beside the row and only folds/unfolds; the row still selects and folds (AC-005, AC-007)",
+      "startedAt": "2026-12-07T09:14:34.974Z",
+      "details": {
+        "rowShape": {
+          "tag": "div",
+          "type": null,
+          "insideButton": false,
+          "containsButton": true,
+          "tabIndex": 0,
+          "role": "treeitem",
+          "ariaExpanded": "true",
+          "ariaLabel": "StudentStudyGroup. Team status: Offline"
+        },
+        "arrowShape": {
+          "tag": "button",
+          "type": "button",
+          "insideButton": false,
+          "containsButton": false,
+          "tabIndex": 0,
+          "role": null,
+          "ariaExpanded": "true",
+          "ariaLabel": "Collapse StudentStudyGroup"
+        },
+        "geometry": {
+          "x": 70,
+          "y": 493.5,
+          "width": 14,
+          "height": 14,
+          "tag": "button"
+        },
+        "afterRow": {
+          "inspect": [],
+          "select": [
+            "/StudentStudyGroup"
+          ],
+          "open": 0
+        }
+      }
+    },
+    "API-TTRC-751-02": {
+      "result": "Pass",
+      "description": "Keyboard: Tab reaches the Org Team arrow; Enter and Space on it fold/unfold without selecting; Enter/Space on the row still select (AC-008)",
+      "startedAt": "2026-12-07T09:14:35.395Z",
+      "details": {
+        "ring": {
+          "focused": true,
+          "focusVisible": true,
+          "boxShadow": "rgb(255, 255, 255) 0px 0px 0px 0px, rgb(99, 102, 241) 0px 0px 0px 2px, rgba(0, 0, 0, 0) 0px 0px 0px 0px"
+        },
+        "rowKeys": {
+          "inspect": [],
+          "select": [
+            "/StudentStudyGroup",
+            "/StudentStudyGroup"
+          ],
+          "open": 0
+        }
+      }
+    },
+    "API-TTRC-751-03": {
+      "result": "Pass",
+      "description": "An Org run row: its arrow is a button beside the open button and only folds/unfolds, by mouse and keyboard; the row still opens (AC-004, AC-007, AC-008)",
+      "startedAt": "2026-12-07T09:14:35.482Z",
+      "details": {
+        "arrowShape": {
+          "tag": "button",
+          "type": "button",
+          "insideButton": false,
+          "containsButton": false,
+          "tabIndex": 0,
+          "role": null,
+          "ariaExpanded": "true",
+          "ariaLabel": "Collapse Classroom run"
+        },
+        "controls": "org-hierarchy-ttrc-ws-ttrc-org-run",
+        "arrowBox": {
+          "x": 44,
+          "y": 135.5,
+          "width": 14,
+          "height": 14,
+          "tag": "button"
+        },
+        "openBox": {
+          "x": 62,
+          "y": 132.5,
+          "width": 238.34375,
+          "height": 20,
+          "tag": "button"
+        },
+        "ring": {
+          "focused": true,
+          "focusVisible": false,
+          "boxShadow": "none"
+        },
+        "after": {
+          "inspect": [],
+          "select": [],
+          "open": 1
+        }
+      }
+    }
+  },
+  "browserEvents": [
+    {
+      "type": "console:error",
+      "text": "An error occurred! For more details, see the full error text at https://go.apollo.dev/c/err#%7B%22version%22%3A%223.14.0%22%2C%22message%22%3A13%2C%22args%22%3A%5B%22taskWorkerTasks%22%2C%22%7B%7D%22%5D%7D"
+    },
+    {
+      "type": "console:error",
+      "text": "WebSocket connection to 'ws://127.0.0.1:65534/ws/projects' failed: Error in connection establishment: net::ERR_CONNECTION_REFUSED"
+    },
+    {
+      "type": "console:error",
+      "text": "An error occurred! For more details, see the full error text at https://go.apollo.dev/c/err#%7B%22version%22%3A%223.14.0%22%2C%22message%22%3A13%2C%22args%22%3A%5B%22taskWorkerTasks%22%2C%22%7B%7D%22%5D%7D"
+    },
+    {
+      "type": "console:error",
+      "text": "An error occurred! For more details, see the full error text at https://go.apollo.dev/c/err#%7B%22version%22%3A%223.14.0%22%2C%22message%22%3A13%2C%22args%22%3A%5B%22taskWorkerTasks%22%2C%22%7B%7D%22%5D%7D"
+    },
+    {
+      "type": "console:error",
+      "text": "WebSocket connection to 'ws://127.0.0.1:65534/ws/projects' failed: Error in connection establishment: net::ERR_CONNECTION_REFUSED"
+    },
+    {
+      "type": "console:error",
+      "text": "An error occurred! For more details, see the full error text at https://go.apollo.dev/c/err#%7B%22version%22%3A%223.14.0%22%2C%22message%22%3A13%2C%22args%22%3A%5B%22taskWorkerTasks%22%2C%22%7B%7D%22%5D%7D"
+    },
+    {
+      "type": "console:error",
+      "text": "WebSocket connection to 'ws://127.0.0.1:65534/ws/projects' failed: Error in connection establishment: net::ERR_CONNECTION_REFUSED"
+    },
+    {
+      "type": "console:error",
+      "text": "An error occurred! For more details, see the full error text at https://go.apollo.dev/c/err#%7B%22version%22%3A%223.14.0%22%2C%22message%22%3A13%2C%22args%22%3A%5B%22taskWorkerTasks%22%2C%22%7B%7D%22%5D%7D"
+    },
+    {
+      "type": "console:error",
+      "text": "WebSocket connection to 'ws://127.0.0.1:65534/ws/projects' failed: Error in connection establishment: net::ERR_CONNECTION_REFUSED"
+    },
+    {
+      "type": "console:error",
+      "text": "An error occurred! For more details, see the full error text at https://go.apollo.dev/c/err#%7B%22version%22%3A%223.14.0%22%2C%22message%22%3A13%2C%22args%22%3A%5B%22taskWorkerTasks%22%2C%22%7B%7D%22%5D%7D"
+    },
+    {
+      "type": "console:error",
+      "text": "WebSocket connection to 'ws://127.0.0.1:65534/ws/projects' failed: Error in connection establishment: net::ERR_CONNECTION_REFUSED"
+    },
+    {
+      "type": "console:error",
+      "text": "An error occurred! For more details, see the full error text at https://go.apollo.dev/c/err#%7B%22version%22%3A%223.14.0%22%2C%22message%22%3A13%2C%22args%22%3A%5B%22taskWorkerTasks%22%2C%22%7B%7D%22%5D%7D"
+    }
+  ],
+  "cleanup": {
+    "browserContext": "closed",
+    "browser": "closed",
+    "nuxt": {
+      "status": "terminated",
+      "pid": 83119,
+      "exitCode": null,
+      "signalCode": null,
+      "finalExitCode": null,
+      "finalSignalCode": "SIGTERM"
+    },
+    "nuxtLog": "closed",
+    "installedFixture": "removed"
+  },
+  "failures": [
+    {
+      "id": "HARNESS",
+      "description": "Run Agent Org delegated Team disclosure browser probe",
+      "message": "Unexpected browser error",
+      "details": [
+        {
+          "type": "console:error",
+          "text": "An error occurred! For more details, see the full error text at https://go.apollo.dev/c/err#%7B%22version%22%3A%223.14.0%22%2C%22message%22%3A13%2C%22args%22%3A%5B%22taskWorkerTasks%22%2C%22%7B%7D%22%5D%7D"
+        },
+        {
+          "type": "console:error",
+          "text": "WebSocket connection to 'ws://127.0.0.1:65534/ws/projects' failed: Error in connection establishment: net::ERR_CONNECTION_REFUSED"
+        },
+        {
+          "type": "console:error",
+          "text": "An error occurred! For more details, see the full error text at https://go.apollo.dev/c/err#%7B%22version%22%3A%223.14.0%22%2C%22message%22%3A13%2C%22args%22%3A%5B%22taskWorkerTasks%22%2C%22%7B%7D%22%5D%7D"
+        },
+        {
+          "type": "console:error",
+          "text": "An error occurred! For more details, see the full error text at https://go.apollo.dev/c/err#%7B%22version%22%3A%223.14.0%22%2C%22message%22%3A13%2C%22args%22%3A%5B%22taskWorkerTasks%22%2C%22%7B%7D%22%5D%7D"
+        },
+        {
+          "type": "console:error",
+          "text": "WebSocket connection to 'ws://127.0.0.1:65534/ws/projects' failed: Error in connection establishment: net::ERR_CONNECTION_REFUSED"
+        },
+        {
+          "type": "console:error",
+          "text": "An error occurred! For more details, see the full error text at https://go.apollo.dev/c/err#%7B%22version%22%3A%223.14.0%22%2C%22message%22%3A13%2C%22args%22%3A%5B%22taskWorkerTasks%22%2C%22%7B%7D%22%5D%7D"
+        },
+        {
+          "type": "console:error",
+          "text": "WebSocket connection to 'ws://127.0.0.1:65534/ws/projects' failed: Error in connection establishment: net::ERR_CONNECTION_REFUSED"
+        },
+        {
+          "type": "console:error",
+          "text": "An error occurred! For more details, see the full error text at https://go.apollo.dev/c/err#%7B%22version%22%3A%223.14.0%22%2C%22message%22%3A13%2C%22args%22%3A%5B%22taskWorkerTasks%22%2C%22%7B%7D%22%5D%7D"
+        },
+        {
+          "type": "console:error",
+          "text": "WebSocket connection to 'ws://127.0.0.1:65534/ws/projects' failed: Error in connection establishment: net::ERR_CONNECTION_REFUSED"
+        },
+        {
+          "type": "console:error",
+          "text": "An error occurred! For more details, see the full error text at https://go.apollo.dev/c/err#%7B%22version%22%3A%223.14.0%22%2C%22message%22%3A13%2C%22args%22%3A%5B%22taskWorkerTasks%22%2C%22%7B%7D%22%5D%7D"
+        }
+      ],
+      "stack": "Error: Unexpected browser error\n    at assert (file:///Users/normy/autobyteus_org/autobyteus-worktrees/run-row-arrow-751-api-e2e/autobyteus-web/tests/e2e/agent-org-task-team-disclosure-probe.mjs:73:19)\n    at file:///Users/normy/autobyteus_org/autobyteus-worktrees/run-row-arrow-751-api-e2e/autobyteus-web/tests/e2e/agent-org-task-team-disclosure-probe.mjs:522:3"
+    }
+  ],
+  "port": 65007,
+  "baseUrl": "http://127.0.0.1:65007",
+  "browserVersion": "158.0.8127.108",
+  "rotations": {
+    "ssg-task-1:true": 0,
+    "reviewers-task-nested:true": 0,
+    "ssg-task-2:true": 0,
+    "ssg-task-1:false": -90,
+    "reviewers-task-nested:false": -90
+  },
+  "failureDom": "Agent Org delegated Team disclosure probe\nORGS\nNested Classroom Test Org\n(1)\nClassroom run\n69d\nT\nTeacher\nStudentStudyGroup\nSO\nstudent one\nReviewers\nC\nchair\nST\nstudent two\nST\nstudent two\nStudentStudyGroup\nSO\nstudent one\nST\nstudent two\nT\nTeacher\nStudentStudyGroup\nSO\nstudent one\nST\nstudent two\nReviewers",
+  "result": "Fail",
+  "finishedAt": "2026-12-07T09:14:39.860Z",
+  "artifacts": {
+    "evidencePath": "/private/tmp/api751/probes/ttrc-ticket-1/evidence.json",
+    "nuxtLogPath": "/private/tmp/api751/probes/ttrc-ticket-1/nuxt.log",
+    "outputDir": "/private/tmp/api751/probes/ttrc-ticket-1"
+  }
+}

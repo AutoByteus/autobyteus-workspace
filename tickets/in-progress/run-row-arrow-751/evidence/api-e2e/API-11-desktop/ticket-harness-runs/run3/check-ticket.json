@@ -1,0 +1,1155 @@
+{
+  "variant": "ticket",
+  "phase": "check",
+  "startedAt": "2026-12-07T09:49:44.150Z",
+  "checks": {
+    "R-00": {
+      "title": "Runs view default state: arrow geometry and screenshot (AC-009)",
+      "result": "Pass",
+      "geometry": {
+        "agent": {
+          "arrow": {
+            "x": 8,
+            "y": 684,
+            "w": 14,
+            "h": 14,
+            "tag": "button"
+          },
+          "icon": {
+            "x": 8,
+            "y": 684,
+            "w": 14,
+            "h": 14,
+            "tag": "svg"
+          },
+          "main": {
+            "x": 22,
+            "y": 677,
+            "w": 243.8,
+            "h": 44,
+            "tag": "button"
+          },
+          "row": {
+            "x": 4,
+            "y": 677,
+            "w": 312,
+            "h": 138,
+            "tag": "li"
+          },
+          "name": {
+            "x": 68,
+            "y": 681,
+            "w": 193.8,
+            "h": 20,
+            "tag": "span"
+          },
+          "expanded": "true"
+        },
+        "team": {
+          "arrow": {
+            "x": 8,
+            "y": 592,
+            "w": 14,
+            "h": 14,
+            "tag": "button"
+          },
+          "icon": {
+            "x": 8,
+            "y": 592,
+            "w": 14,
+            "h": 14,
+            "tag": "svg"
+          },
+          "main": {
+            "x": 22,
+            "y": 585,
+            "w": 243.8,
+            "h": 44,
+            "tag": "button"
+          },
+          "row": {
+            "x": 4,
+            "y": 585,
+            "w": 312,
+            "h": 44,
+            "tag": "li"
+          },
+          "name": {
+            "x": 68,
+            "y": 589,
+            "w": 193.8,
+            "h": 20,
+            "tag": "span"
+          },
+          "expanded": "false"
+        },
+        "stoppedTeam": {
+          "arrow": {
+            "x": 8,
+            "y": 638,
+            "w": 14,
+            "h": 14,
+            "tag": "button"
+          },
+          "icon": {
+            "x": 8,
+            "y": 638,
+            "w": 14,
+            "h": 14,
+            "tag": "svg"
+          },
+          "main": {
+            "x": 22,
+            "y": 631,
+            "w": 219.8,
+            "h": 44,
+            "tag": "button"
+          },
+          "row": {
+            "x": 4,
+            "y": 631,
+            "w": 312,
+            "h": 44,
+            "tag": "li"
+          },
+          "name": {
+            "x": 68,
+            "y": 635,
+            "w": 169.8,
+            "h": 20,
+            "tag": "span"
+          },
+          "expanded": "false"
+        },
+        "org": {
+          "arrow": {
+            "x": 8,
+            "y": 410,
+            "w": 14,
+            "h": 14,
+            "tag": "button"
+          },
+          "icon": {
+            "x": 8,
+            "y": 410,
+            "w": 14,
+            "h": 14,
+            "tag": "svg"
+          },
+          "main": {
+            "x": 22,
+            "y": 403,
+            "w": 243.8,
+            "h": 44,
+            "tag": "button"
+          },
+          "row": {
+            "x": 4,
+            "y": 403,
+            "w": 312,
+            "h": 180,
+            "tag": "li"
+          },
+          "name": {
+            "x": 68,
+            "y": 407,
+            "w": 193.8,
+            "h": 20,
+            "tag": "span"
+          },
+          "expanded": "true"
+        }
+      },
+      "screenshot": "ticket-runs-default.png"
+    },
+    "R-01": {
+      "title": "Runs view, Agent run with delegated work: the arrow folds/unfolds only (AC-003, AC-011)",
+      "result": "Pass",
+      "expanded": [
+        "true",
+        "false",
+        "true"
+      ],
+      "rowsUnder": [
+        2,
+        0,
+        2
+      ],
+      "openAndSelectionUnchanged": true,
+      "snaps": [
+        {
+          "hash": "#/workspace?rootSubjectKind=agent_org&definitionId=delivery-org&orgRunId=delivery_org_ae8325b2bd1740b2bd2597b3c63a79ab&mode=active",
+          "current": [],
+          "selected": [
+            "agent-org-agent-row-campaign_lead_8c4ffad1e88e4988aae1f0258eb12e00"
+          ]
+        },
+        {
+          "hash": "#/workspace?rootSubjectKind=agent_org&definitionId=delivery-org&orgRunId=delivery_org_ae8325b2bd1740b2bd2597b3c63a79ab&mode=active",
+          "current": [],
+          "selected": [
+            "agent-org-agent-row-campaign_lead_8c4ffad1e88e4988aae1f0258eb12e00"
+          ]
+        },
+        {
+          "hash": "#/workspace?rootSubjectKind=agent_org&definitionId=delivery-org&orgRunId=delivery_org_ae8325b2bd1740b2bd2597b3c63a79ab&mode=active",
+          "current": [],
+          "selected": [
+            "agent-org-agent-row-campaign_lead_8c4ffad1e88e4988aae1f0258eb12e00"
+          ]
+        }
+      ]
+    },
+    "R-02": {
+      "title": "Runs view, Team run running and not selected: the arrow folds/unfolds only (AC-001, AC-011)",
+      "result": "Pass",
+      "expanded": [
+        "false",
+        "true",
+        "false"
+      ],
+      "rowsUnder": [
+        0,
+        3,
+        0
+      ],
+      "openAndSelectionUnchanged": true,
+      "snaps": [
+        {
+          "hash": "#/workspace?rootSubjectKind=agent_org&definitionId=delivery-org&orgRunId=delivery_org_ae8325b2bd1740b2bd2597b3c63a79ab&mode=active",
+          "current": [],
+          "selected": [
+            "agent-org-agent-row-campaign_lead_8c4ffad1e88e4988aae1f0258eb12e00"
+          ]
+        },
+        {
+          "hash": "#/workspace?rootSubjectKind=agent_org&definitionId=delivery-org&orgRunId=delivery_org_ae8325b2bd1740b2bd2597b3c63a79ab&mode=active",
+          "current": [],
+          "selected": [
+            "agent-org-agent-row-campaign_lead_8c4ffad1e88e4988aae1f0258eb12e00"
+          ]
+        },
+        {
+          "hash": "#/workspace?rootSubjectKind=agent_org&definitionId=delivery-org&orgRunId=delivery_org_ae8325b2bd1740b2bd2597b3c63a79ab&mode=active",
+          "current": [],
+          "selected": [
+            "agent-org-agent-row-campaign_lead_8c4ffad1e88e4988aae1f0258eb12e00"
+          ]
+        }
+      ]
+    },
+    "R-03": {
+      "title": "Runs view, stopped Team run: the arrow folds/unfolds only (AC-001, AC-011)",
+      "result": "Pass",
+      "expanded": [
+        "false",
+        "true",
+        "false"
+      ],
+      "rowsUnder": [
+        0,
+        2,
+        0
+      ],
+      "openAndSelectionUnchanged": true,
+      "snaps": [
+        {
+          "hash": "#/workspace?rootSubjectKind=agent_org&definitionId=delivery-org&orgRunId=delivery_org_ae8325b2bd1740b2bd2597b3c63a79ab&mode=active",
+          "current": [],
+          "selected": [
+            "agent-org-agent-row-campaign_lead_8c4ffad1e88e4988aae1f0258eb12e00"
+          ]
+        },
+        {
+          "hash": "#/workspace?rootSubjectKind=agent_org&definitionId=delivery-org&orgRunId=delivery_org_ae8325b2bd1740b2bd2597b3c63a79ab&mode=active",
+          "current": [],
+          "selected": [
+            "agent-org-agent-row-campaign_lead_8c4ffad1e88e4988aae1f0258eb12e00"
+          ]
+        },
+        {
+          "hash": "#/workspace?rootSubjectKind=agent_org&definitionId=delivery-org&orgRunId=delivery_org_ae8325b2bd1740b2bd2597b3c63a79ab&mode=active",
+          "current": [],
+          "selected": [
+            "agent-org-agent-row-campaign_lead_8c4ffad1e88e4988aae1f0258eb12e00"
+          ]
+        }
+      ]
+    },
+    "R-04": {
+      "title": "Runs view, Org run not selected: the arrow folds/unfolds only (AC-002, AC-011)",
+      "result": "Pass",
+      "expanded": [
+        "true",
+        "false",
+        "true"
+      ],
+      "rowsUnder": [
+        4,
+        0,
+        4
+      ],
+      "openAndSelectionUnchanged": true,
+      "snaps": [
+        {
+          "hash": "#/workspace?rootSubjectKind=agent_org&definitionId=delivery-org&orgRunId=delivery_org_ae8325b2bd1740b2bd2597b3c63a79ab&mode=active",
+          "current": [],
+          "selected": [
+            "agent-org-agent-row-campaign_lead_8c4ffad1e88e4988aae1f0258eb12e00"
+          ]
+        },
+        {
+          "hash": "#/workspace?rootSubjectKind=agent_org&definitionId=delivery-org&orgRunId=delivery_org_ae8325b2bd1740b2bd2597b3c63a79ab&mode=active",
+          "current": [],
+          "selected": []
+        },
+        {
+          "hash": "#/workspace?rootSubjectKind=agent_org&definitionId=delivery-org&orgRunId=delivery_org_ae8325b2bd1740b2bd2597b3c63a79ab&mode=active",
+          "current": [],
+          "selected": [
+            "agent-org-agent-row-campaign_lead_8c4ffad1e88e4988aae1f0258eb12e00"
+          ]
+        }
+      ]
+    },
+    "R-05": {
+      "title": "Runs view, row click on the Team run opens it (AC-007), then the arrow of the selected running Team folds/unfolds only (AC-001)",
+      "result": "Pass",
+      "rowClick": {
+        "before": {
+          "hash": "#/workspace?rootSubjectKind=agent_org&definitionId=delivery-org&orgRunId=delivery_org_ae8325b2bd1740b2bd2597b3c63a79ab&mode=active",
+          "current": [],
+          "selected": [
+            "agent-org-agent-row-campaign_lead_8c4ffad1e88e4988aae1f0258eb12e00"
+          ]
+        },
+        "opened": {
+          "hash": "#/workspace",
+          "current": [
+            "workspace-team-member-marketing_team_03f083ec8eb0420d8e159994dee7880c-/lead|",
+            "workspace-team-row-marketing_team_03f083ec8eb0420d8e159994dee7880c|marketing_team_03f083ec8eb0420d8e159994dee7880c"
+          ],
+          "selected": [
+            "workspace-team-member-marketing_team_03f083ec8eb0420d8e159994dee7880c-/lead"
+          ]
+        },
+        "selected": true
+      },
+      "arrow": {
+        "expanded": [
+          "true",
+          "false",
+          "true"
+        ],
+        "rowsUnder": [
+          3,
+          0,
+          3
+        ],
+        "openAndSelectionUnchanged": true,
+        "snaps": [
+          {
+            "hash": "#/workspace",
+            "current": [
+              "workspace-team-member-marketing_team_03f083ec8eb0420d8e159994dee7880c-/lead|",
+              "workspace-team-row-marketing_team_03f083ec8eb0420d8e159994dee7880c|marketing_team_03f083ec8eb0420d8e159994dee7880c"
+            ],
+            "selected": [
+              "workspace-team-member-marketing_team_03f083ec8eb0420d8e159994dee7880c-/lead"
+            ]
+          },
+          {
+            "hash": "#/workspace",
+            "current": [
+              "workspace-team-row-marketing_team_03f083ec8eb0420d8e159994dee7880c|marketing_team_03f083ec8eb0420d8e159994dee7880c"
+            ],
+            "selected": []
+          },
+          {
+            "hash": "#/workspace",
+            "current": [
+              "workspace-team-member-marketing_team_03f083ec8eb0420d8e159994dee7880c-/lead|",
+              "workspace-team-row-marketing_team_03f083ec8eb0420d8e159994dee7880c|marketing_team_03f083ec8eb0420d8e159994dee7880c"
+            ],
+            "selected": [
+              "workspace-team-member-marketing_team_03f083ec8eb0420d8e159994dee7880c-/lead"
+            ]
+          }
+        ]
+      },
+      "screenshot": "ticket-runs-team-selected.png"
+    },
+    "R-06": {
+      "title": "Runs view, selected Team folded by its arrow stays folded through a live update (SCN-A2, RSK-002 boundary)",
+      "result": "Pass",
+      "folded": "false",
+      "afterLiveUpdate": "false",
+      "rowsUnder": 0,
+      "restored": "true"
+    },
+    "R-07": {
+      "title": "Runs view, row click on the Org run opens and unfolds it (AC-007); the selected Org's arrow folds it and it stays folded through a live update, then unfolds (AC-002)",
+      "result": "Fail",
+      "error": "the Org row click did not open and unfold",
+      "details": {
+        "expandedBefore": "true",
+        "expandedAfter": "true",
+        "selected": false,
+        "snap": {
+          "hash": "#/workspace?rootSubjectKind=agent_org&definitionId=delivery-org&orgRunId=delivery_org_ae8325b2bd1740b2bd2597b3c63a79ab&mode=active",
+          "current": [],
+          "selected": [
+            "agent-org-agent-row-campaign_lead_8c4ffad1e88e4988aae1f0258eb12e00"
+          ]
+        }
+      }
+    },
+    "R-08": {
+      "title": "Runs view, an Org's own Team row: with an Org member selected, its arrow folds/unfolds only; the member stays selected (AC-005)",
+      "result": "Pass",
+      "memberSelectedBefore": "true",
+      "memberSelectedAfter": "true",
+      "expanded": [
+        "false",
+        "true",
+        "false"
+      ],
+      "rowsUnder": [
+        0,
+        2,
+        0
+      ],
+      "openAndSelectionUnchanged": true,
+      "snaps": [
+        {
+          "hash": "#/workspace?rootSubjectKind=agent_org&definitionId=delivery-org&orgRunId=delivery_org_ae8325b2bd1740b2bd2597b3c63a79ab&mode=active&memberAddress=/manager",
+          "current": [],
+          "selected": [
+            "agent-org-agent-row-campaign_lead_8c4ffad1e88e4988aae1f0258eb12e00"
+          ]
+        },
+        {
+          "hash": "#/workspace?rootSubjectKind=agent_org&definitionId=delivery-org&orgRunId=delivery_org_ae8325b2bd1740b2bd2597b3c63a79ab&mode=active&memberAddress=/manager",
+          "current": [],
+          "selected": [
+            "agent-org-agent-row-campaign_lead_8c4ffad1e88e4988aae1f0258eb12e00"
+          ]
+        },
+        {
+          "hash": "#/workspace?rootSubjectKind=agent_org&definitionId=delivery-org&orgRunId=delivery_org_ae8325b2bd1740b2bd2597b3c63a79ab&mode=active&memberAddress=/manager",
+          "current": [],
+          "selected": [
+            "agent-org-agent-row-campaign_lead_8c4ffad1e88e4988aae1f0258eb12e00"
+          ]
+        }
+      ]
+    },
+    "R-09": {
+      "title": "Runs view, delegated Team rows (under the Agent run and the Team run): their arrows fold/unfold only (AC-006)",
+      "result": "Pass",
+      "agentRun": {
+        "expanded": [
+          "false",
+          "true",
+          "false"
+        ],
+        "rowsUnder": [
+          1,
+          3,
+          1
+        ],
+        "openAndSelectionUnchanged": true,
+        "snaps": [
+          {
+            "hash": "#/workspace?rootSubjectKind=agent_org&definitionId=delivery-org&orgRunId=delivery_org_ae8325b2bd1740b2bd2597b3c63a79ab&mode=active&memberAddress=/manager",
+            "current": [],
+            "selected": [
+              "agent-org-agent-row-campaign_lead_8c4ffad1e88e4988aae1f0258eb12e00"
+            ]
+          },
+          {
+            "hash": "#/workspace?rootSubjectKind=agent_org&definitionId=delivery-org&orgRunId=delivery_org_ae8325b2bd1740b2bd2597b3c63a79ab&mode=active&memberAddress=/manager",
+            "current": [],
+            "selected": [
+              "agent-org-agent-row-campaign_lead_8c4ffad1e88e4988aae1f0258eb12e00"
+            ]
+          },
+          {
+            "hash": "#/workspace?rootSubjectKind=agent_org&definitionId=delivery-org&orgRunId=delivery_org_ae8325b2bd1740b2bd2597b3c63a79ab&mode=active&memberAddress=/manager",
+            "current": [],
+            "selected": [
+              "agent-org-agent-row-campaign_lead_8c4ffad1e88e4988aae1f0258eb12e00"
+            ]
+          }
+        ]
+      },
+      "teamRun": {
+        "expanded": [
+          "false",
+          "true",
+          "false"
+        ],
+        "rowsUnder": [
+          0,
+          2,
+          0
+        ],
+        "openAndSelectionUnchanged": true,
+        "snaps": [
+          {
+            "hash": "#/workspace?rootSubjectKind=agent_org&definitionId=delivery-org&orgRunId=delivery_org_ae8325b2bd1740b2bd2597b3c63a79ab&mode=active&memberAddress=/manager",
+            "current": [],
+            "selected": [
+              "agent-org-agent-row-campaign_lead_8c4ffad1e88e4988aae1f0258eb12e00"
+            ]
+          },
+          {
+            "hash": "#/workspace?rootSubjectKind=agent_org&definitionId=delivery-org&orgRunId=delivery_org_ae8325b2bd1740b2bd2597b3c63a79ab&mode=active&memberAddress=/manager",
+            "current": [],
+            "selected": [
+              "agent-org-agent-row-campaign_lead_8c4ffad1e88e4988aae1f0258eb12e00"
+            ]
+          },
+          {
+            "hash": "#/workspace?rootSubjectKind=agent_org&definitionId=delivery-org&orgRunId=delivery_org_ae8325b2bd1740b2bd2597b3c63a79ab&mode=active&memberAddress=/manager",
+            "current": [],
+            "selected": [
+              "agent-org-agent-row-campaign_lead_8c4ffad1e88e4988aae1f0258eb12e00"
+            ]
+          }
+        ]
+      }
+    },
+    "R-10": {
+      "title": "Runs view keyboard: Shift+Tab from a Team/Org row reaches its arrow; Enter and Space fold/unfold; nothing opens (AC-008)",
+      "result": "Pass",
+      "team": {
+        "ring": {
+          "focusVisible": true,
+          "boxShadow": "rgb(255, 255, 255) 0px 0px 0px 0px, rgb(99, 102, 241) 0px 0px 0px 2px, rgba(0, 0, 0, 0) 0px 0px 0px 0px"
+        },
+        "ringShot": "ticket-runs-team-arrow-focus.png",
+        "label": "Expand Marketing Team",
+        "keys": {
+          "expanded": [
+            "false",
+            "true",
+            "false"
+          ],
+          "rowsUnder": [
+            0,
+            2,
+            0
+          ],
+          "openAndSelectionUnchanged": true,
+          "snaps": [
+            {
+              "hash": "#/workspace?rootSubjectKind=agent_org&definitionId=delivery-org&orgRunId=delivery_org_ae8325b2bd1740b2bd2597b3c63a79ab&mode=active&memberAddress=/manager",
+              "current": [],
+              "selected": [
+                "agent-org-agent-row-campaign_lead_8c4ffad1e88e4988aae1f0258eb12e00"
+              ]
+            },
+            {
+              "hash": "#/workspace?rootSubjectKind=agent_org&definitionId=delivery-org&orgRunId=delivery_org_ae8325b2bd1740b2bd2597b3c63a79ab&mode=active&memberAddress=/manager",
+              "current": [],
+              "selected": [
+                "agent-org-agent-row-campaign_lead_8c4ffad1e88e4988aae1f0258eb12e00"
+              ]
+            },
+            {
+              "hash": "#/workspace?rootSubjectKind=agent_org&definitionId=delivery-org&orgRunId=delivery_org_ae8325b2bd1740b2bd2597b3c63a79ab&mode=active&memberAddress=/manager",
+              "current": [],
+              "selected": [
+                "agent-org-agent-row-campaign_lead_8c4ffad1e88e4988aae1f0258eb12e00"
+              ]
+            }
+          ]
+        }
+      },
+      "org": {
+        "ring": {
+          "focusVisible": true,
+          "boxShadow": "rgb(255, 255, 255) 0px 0px 0px 0px, rgb(99, 102, 241) 0px 0px 0px 2px, rgba(0, 0, 0, 0) 0px 0px 0px 0px"
+        },
+        "ringShot": "ticket-runs-org-arrow-focus.png",
+        "label": "Collapse Delivery Org",
+        "keys": {
+          "expanded": [
+            "true",
+            "false",
+            "true"
+          ],
+          "rowsUnder": [
+            4,
+            0,
+            4
+          ],
+          "openAndSelectionUnchanged": true,
+          "snaps": [
+            {
+              "hash": "#/workspace?rootSubjectKind=agent_org&definitionId=delivery-org&orgRunId=delivery_org_ae8325b2bd1740b2bd2597b3c63a79ab&mode=active&memberAddress=/manager",
+              "current": [],
+              "selected": [
+                "agent-org-agent-row-campaign_lead_8c4ffad1e88e4988aae1f0258eb12e00"
+              ]
+            },
+            {
+              "hash": "#/workspace?rootSubjectKind=agent_org&definitionId=delivery-org&orgRunId=delivery_org_ae8325b2bd1740b2bd2597b3c63a79ab&mode=active&memberAddress=/manager",
+              "current": [],
+              "selected": []
+            },
+            {
+              "hash": "#/workspace?rootSubjectKind=agent_org&definitionId=delivery-org&orgRunId=delivery_org_ae8325b2bd1740b2bd2597b3c63a79ab&mode=active&memberAddress=/manager",
+              "current": [],
+              "selected": [
+                "agent-org-agent-row-campaign_lead_8c4ffad1e88e4988aae1f0258eb12e00"
+              ]
+            }
+          ]
+        }
+      }
+    },
+    "R-11": {
+      "title": "Runs view screenshot after the journey",
+      "result": "Pass",
+      "screenshot": "ticket-runs-after.png"
+    },
+    "W-00": {
+      "title": "Workspaces view default state: arrow geometry and screenshot (AC-009)",
+      "result": "Pass",
+      "geometry": {
+        "team": {
+          "arrow": {
+            "x": 32,
+            "y": 702.5,
+            "w": 14,
+            "h": 14,
+            "tag": "button"
+          },
+          "icon": {
+            "x": 32,
+            "y": 702.5,
+            "w": 14,
+            "h": 14,
+            "tag": "svg"
+          },
+          "main": {
+            "x": 50,
+            "y": 699.5,
+            "w": 208.1,
+            "h": 20,
+            "tag": "button"
+          }
+        },
+        "stoppedTeam": {
+          "arrow": {
+            "x": 32,
+            "y": 614.5,
+            "w": 14,
+            "h": 14,
+            "tag": "button"
+          },
+          "main": {
+            "x": 50,
+            "y": 611.5,
+            "w": 184.1,
+            "h": 20,
+            "tag": "button"
+          }
+        },
+        "org": {
+          "arrow": {
+            "x": 32,
+            "y": 897,
+            "w": 14,
+            "h": 14,
+            "tag": "button"
+          },
+          "icon": {
+            "x": 32,
+            "y": 897,
+            "w": 14,
+            "h": 14,
+            "tag": "svg"
+          },
+          "open": {
+            "x": 50,
+            "y": 894,
+            "w": 204.1,
+            "h": 20,
+            "tag": "button"
+          }
+        }
+      },
+      "screenshot": "ticket-workspaces-default.png"
+    },
+    "W-01": {
+      "title": "Workspaces view, stopped Team run not selected: the arrow folds/unfolds only (AC-004)",
+      "result": "Pass",
+      "expanded": [
+        "true",
+        "false",
+        "true"
+      ],
+      "rowsUnder": [
+        2,
+        0,
+        2
+      ],
+      "openAndSelectionUnchanged": true,
+      "snaps": [
+        {
+          "hash": "#/workspace?rootSubjectKind=agent_org&definitionId=delivery-org&orgRunId=delivery_org_ae8325b2bd1740b2bd2597b3c63a79ab&mode=active&memberAddress=/manager",
+          "current": [],
+          "selected": [
+            "agent-org-agent-row-campaign_lead_8c4ffad1e88e4988aae1f0258eb12e00"
+          ]
+        },
+        {
+          "hash": "#/workspace?rootSubjectKind=agent_org&definitionId=delivery-org&orgRunId=delivery_org_ae8325b2bd1740b2bd2597b3c63a79ab&mode=active&memberAddress=/manager",
+          "current": [],
+          "selected": [
+            "agent-org-agent-row-campaign_lead_8c4ffad1e88e4988aae1f0258eb12e00"
+          ]
+        },
+        {
+          "hash": "#/workspace?rootSubjectKind=agent_org&definitionId=delivery-org&orgRunId=delivery_org_ae8325b2bd1740b2bd2597b3c63a79ab&mode=active&memberAddress=/manager",
+          "current": [],
+          "selected": [
+            "agent-org-agent-row-campaign_lead_8c4ffad1e88e4988aae1f0258eb12e00"
+          ]
+        }
+      ]
+    },
+    "W-02": {
+      "title": "Workspaces view, the running Team run (selected from the Runs view): the arrow folds/unfolds only (AC-004)",
+      "result": "Pass",
+      "expanded": [
+        "true",
+        "false",
+        "true"
+      ],
+      "rowsUnder": [
+        2,
+        0,
+        2
+      ],
+      "openAndSelectionUnchanged": true,
+      "snaps": [
+        {
+          "hash": "#/workspace?rootSubjectKind=agent_org&definitionId=delivery-org&orgRunId=delivery_org_ae8325b2bd1740b2bd2597b3c63a79ab&mode=active&memberAddress=/manager",
+          "current": [],
+          "selected": [
+            "agent-org-agent-row-campaign_lead_8c4ffad1e88e4988aae1f0258eb12e00"
+          ]
+        },
+        {
+          "hash": "#/workspace?rootSubjectKind=agent_org&definitionId=delivery-org&orgRunId=delivery_org_ae8325b2bd1740b2bd2597b3c63a79ab&mode=active&memberAddress=/manager",
+          "current": [],
+          "selected": [
+            "agent-org-agent-row-campaign_lead_8c4ffad1e88e4988aae1f0258eb12e00"
+          ]
+        },
+        {
+          "hash": "#/workspace?rootSubjectKind=agent_org&definitionId=delivery-org&orgRunId=delivery_org_ae8325b2bd1740b2bd2597b3c63a79ab&mode=active&memberAddress=/manager",
+          "current": [],
+          "selected": [
+            "agent-org-agent-row-campaign_lead_8c4ffad1e88e4988aae1f0258eb12e00"
+          ]
+        }
+      ]
+    },
+    "W-03": {
+      "title": "Workspaces view, Org run: the arrow folds/unfolds only (AC-004)",
+      "result": "Pass",
+      "expanded": [
+        "true",
+        "false",
+        "true"
+      ],
+      "rowsUnder": [
+        2,
+        0,
+        2
+      ],
+      "openAndSelectionUnchanged": true,
+      "snaps": [
+        {
+          "hash": "#/workspace?rootSubjectKind=agent_org&definitionId=delivery-org&orgRunId=delivery_org_ae8325b2bd1740b2bd2597b3c63a79ab&mode=active&memberAddress=/manager",
+          "current": [],
+          "selected": [
+            "agent-org-agent-row-campaign_lead_8c4ffad1e88e4988aae1f0258eb12e00"
+          ]
+        },
+        {
+          "hash": "#/workspace?rootSubjectKind=agent_org&definitionId=delivery-org&orgRunId=delivery_org_ae8325b2bd1740b2bd2597b3c63a79ab&mode=active&memberAddress=/manager",
+          "current": [],
+          "selected": []
+        },
+        {
+          "hash": "#/workspace?rootSubjectKind=agent_org&definitionId=delivery-org&orgRunId=delivery_org_ae8325b2bd1740b2bd2597b3c63a79ab&mode=active&memberAddress=/manager",
+          "current": [],
+          "selected": [
+            "agent-org-agent-row-campaign_lead_8c4ffad1e88e4988aae1f0258eb12e00"
+          ]
+        }
+      ]
+    },
+    "W-04": {
+      "title": "Workspaces view, an Org's own Team row: its arrow folds/unfolds only (AC-005)",
+      "result": "Pass",
+      "expanded": [
+        "false",
+        "true",
+        "false"
+      ],
+      "rowsUnder": [
+        0,
+        2,
+        0
+      ],
+      "openAndSelectionUnchanged": true,
+      "snaps": [
+        {
+          "hash": "#/workspace?rootSubjectKind=agent_org&definitionId=delivery-org&orgRunId=delivery_org_ae8325b2bd1740b2bd2597b3c63a79ab&mode=active&memberAddress=/manager",
+          "current": [],
+          "selected": [
+            "agent-org-agent-row-campaign_lead_8c4ffad1e88e4988aae1f0258eb12e00"
+          ]
+        },
+        {
+          "hash": "#/workspace?rootSubjectKind=agent_org&definitionId=delivery-org&orgRunId=delivery_org_ae8325b2bd1740b2bd2597b3c63a79ab&mode=active&memberAddress=/manager",
+          "current": [],
+          "selected": [
+            "agent-org-agent-row-campaign_lead_8c4ffad1e88e4988aae1f0258eb12e00"
+          ]
+        },
+        {
+          "hash": "#/workspace?rootSubjectKind=agent_org&definitionId=delivery-org&orgRunId=delivery_org_ae8325b2bd1740b2bd2597b3c63a79ab&mode=active&memberAddress=/manager",
+          "current": [],
+          "selected": [
+            "agent-org-agent-row-campaign_lead_8c4ffad1e88e4988aae1f0258eb12e00"
+          ]
+        }
+      ]
+    },
+    "W-05": {
+      "title": "Workspaces keyboard: Shift+Tab from the Team row reaches its arrow; Enter/Space fold/unfold; nothing opens (AC-008)",
+      "result": "Pass",
+      "ring": {
+        "focusVisible": true,
+        "boxShadow": "rgb(255, 255, 255) 0px 0px 0px 0px, rgb(99, 102, 241) 0px 0px 0px 2px, rgba(0, 0, 0, 0) 0px 0px 0px 0px"
+      },
+      "ringShot": "ticket-workspaces-team-arrow-focus.png",
+      "label": "Collapse Plan the launch.",
+      "keys": {
+        "expanded": [
+          "true",
+          "false",
+          "true"
+        ],
+        "rowsUnder": [
+          2,
+          0,
+          2
+        ],
+        "openAndSelectionUnchanged": true,
+        "snaps": [
+          {
+            "hash": "#/workspace?rootSubjectKind=agent_org&definitionId=delivery-org&orgRunId=delivery_org_ae8325b2bd1740b2bd2597b3c63a79ab&mode=active&memberAddress=/manager",
+            "current": [],
+            "selected": [
+              "agent-org-agent-row-campaign_lead_8c4ffad1e88e4988aae1f0258eb12e00"
+            ]
+          },
+          {
+            "hash": "#/workspace?rootSubjectKind=agent_org&definitionId=delivery-org&orgRunId=delivery_org_ae8325b2bd1740b2bd2597b3c63a79ab&mode=active&memberAddress=/manager",
+            "current": [],
+            "selected": [
+              "agent-org-agent-row-campaign_lead_8c4ffad1e88e4988aae1f0258eb12e00"
+            ]
+          },
+          {
+            "hash": "#/workspace?rootSubjectKind=agent_org&definitionId=delivery-org&orgRunId=delivery_org_ae8325b2bd1740b2bd2597b3c63a79ab&mode=active&memberAddress=/manager",
+            "current": [],
+            "selected": [
+              "agent-org-agent-row-campaign_lead_8c4ffad1e88e4988aae1f0258eb12e00"
+            ]
+          }
+        ]
+      }
+    },
+    "W-06": {
+      "title": "Workspaces view, row clicks: the stopped Team row opens it; the Org row opens it, with the base's fold outcome (AC-007)",
+      "result": "Pass",
+      "s0": {
+        "hash": "#/workspace?rootSubjectKind=agent_org&definitionId=delivery-org&orgRunId=delivery_org_ae8325b2bd1740b2bd2597b3c63a79ab&mode=active&memberAddress=/manager",
+        "current": [],
+        "selected": [
+          "agent-org-agent-row-campaign_lead_8c4ffad1e88e4988aae1f0258eb12e00"
+        ]
+      },
+      "teamOpened": {
+        "hash": "#/workspace",
+        "current": [
+          "workspace-team-member-marketing_team_23c85235bda64e018c2b42dcab735efc-/lead|"
+        ],
+        "selected": [
+          "workspace-team-member-marketing_team_23c85235bda64e018c2b42dcab735efc-/lead"
+        ]
+      },
+      "orgOpened": {
+        "hash": "#/workspace?rootSubjectKind=agent_org&definitionId=delivery-org&orgRunId=delivery_org_ae8325b2bd1740b2bd2597b3c63a79ab&mode=active",
+        "current": [],
+        "selected": [
+          "agent-org-agent-row-campaign_lead_8c4ffad1e88e4988aae1f0258eb12e00"
+        ]
+      },
+      "orgExpanded": [
+        "true",
+        "true"
+      ],
+      "screenshot": "ticket-workspaces-after.png"
+    },
+    "P-00": {
+      "title": "Projects view default state: arrow geometry and screenshot (AC-009); Org runs listed there",
+      "result": "Pass",
+      "geometry": {
+        "team": {
+          "arrow": {
+            "x": 32,
+            "y": 554.5,
+            "w": 14,
+            "h": 14,
+            "tag": "button"
+          },
+          "main": {
+            "x": 50,
+            "y": 551.5,
+            "w": 208.3,
+            "h": 20,
+            "tag": "button"
+          }
+        },
+        "stoppedTeam": {
+          "arrow": {
+            "x": 32,
+            "y": 524.5,
+            "w": 14,
+            "h": 14,
+            "tag": "button"
+          },
+          "main": {
+            "x": 50,
+            "y": 521.5,
+            "w": 184.3,
+            "h": 20,
+            "tag": "button"
+          }
+        }
+      },
+      "orgRunsListed": 0,
+      "screenshot": "ticket-projects-default.png"
+    },
+    "P-01": {
+      "title": "Projects view, stopped Team run: the arrow folds/unfolds only (AC-004)",
+      "result": "Pass",
+      "expanded": [
+        "false",
+        "true",
+        "false"
+      ],
+      "rowsUnder": [
+        0,
+        2,
+        0
+      ],
+      "openAndSelectionUnchanged": true,
+      "snaps": [
+        {
+          "hash": "#/workspace?rootSubjectKind=agent_org&definitionId=delivery-org&orgRunId=delivery_org_ae8325b2bd1740b2bd2597b3c63a79ab&mode=active",
+          "current": [
+            "project-row-select|"
+          ],
+          "selected": []
+        },
+        {
+          "hash": "#/workspace?rootSubjectKind=agent_org&definitionId=delivery-org&orgRunId=delivery_org_ae8325b2bd1740b2bd2597b3c63a79ab&mode=active",
+          "current": [
+            "project-row-select|"
+          ],
+          "selected": []
+        },
+        {
+          "hash": "#/workspace?rootSubjectKind=agent_org&definitionId=delivery-org&orgRunId=delivery_org_ae8325b2bd1740b2bd2597b3c63a79ab&mode=active",
+          "current": [
+            "project-row-select|"
+          ],
+          "selected": []
+        }
+      ]
+    },
+    "P-02": {
+      "title": "Projects view, running Team run: the arrow folds/unfolds only (AC-004)",
+      "result": "Pass",
+      "expanded": [
+        "false",
+        "true",
+        "false"
+      ],
+      "rowsUnder": [
+        0,
+        2,
+        0
+      ],
+      "openAndSelectionUnchanged": true,
+      "snaps": [
+        {
+          "hash": "#/workspace?rootSubjectKind=agent_org&definitionId=delivery-org&orgRunId=delivery_org_ae8325b2bd1740b2bd2597b3c63a79ab&mode=active",
+          "current": [
+            "project-row-select|"
+          ],
+          "selected": []
+        },
+        {
+          "hash": "#/workspace?rootSubjectKind=agent_org&definitionId=delivery-org&orgRunId=delivery_org_ae8325b2bd1740b2bd2597b3c63a79ab&mode=active",
+          "current": [
+            "project-row-select|"
+          ],
+          "selected": []
+        },
+        {
+          "hash": "#/workspace?rootSubjectKind=agent_org&definitionId=delivery-org&orgRunId=delivery_org_ae8325b2bd1740b2bd2597b3c63a79ab&mode=active",
+          "current": [
+            "project-row-select|"
+          ],
+          "selected": []
+        }
+      ]
+    },
+    "P-03": {
+      "title": "Projects view, row click: the running Team row opens it (AC-007); then its arrow, selected, folds/unfolds only (AC-004)",
+      "result": "Pass",
+      "rowClick": {
+        "s0": {
+          "hash": "#/workspace?rootSubjectKind=agent_org&definitionId=delivery-org&orgRunId=delivery_org_ae8325b2bd1740b2bd2597b3c63a79ab&mode=active",
+          "current": [
+            "project-row-select|"
+          ],
+          "selected": []
+        },
+        "s1": {
+          "hash": "#/workspace",
+          "current": [
+            "project-row-select|",
+            "workspace-team-member-marketing_team_c6df52d40b0a436789169d915aeeedb7-/lead|"
+          ],
+          "selected": [
+            "workspace-team-member-marketing_team_c6df52d40b0a436789169d915aeeedb7-/lead"
+          ]
+        }
+      },
+      "arrow": {
+        "expanded": [
+          "true",
+          "false",
+          "true"
+        ],
+        "rowsUnder": [
+          2,
+          0,
+          2
+        ],
+        "openAndSelectionUnchanged": true,
+        "snaps": [
+          {
+            "hash": "#/workspace",
+            "current": [
+              "project-row-select|",
+              "workspace-team-member-marketing_team_c6df52d40b0a436789169d915aeeedb7-/lead|"
+            ],
+            "selected": [
+              "workspace-team-member-marketing_team_c6df52d40b0a436789169d915aeeedb7-/lead"
+            ]
+          },
+          {
+            "hash": "#/workspace",
+            "current": [
+              "project-row-select|"
+            ],
+            "selected": []
+          },
+          {
+            "hash": "#/workspace",
+            "current": [
+              "project-row-select|",
+              "workspace-team-member-marketing_team_c6df52d40b0a436789169d915aeeedb7-/lead|"
+            ],
+            "selected": [
+              "workspace-team-member-marketing_team_c6df52d40b0a436789169d915aeeedb7-/lead"
+            ]
+          }
+        ]
+      },
+      "screenshot": "ticket-projects-after.png"
+    }
+  },
+  "failures": [
+    {
+      "id": "R-07",
+      "error": "the Org row click did not open and unfold"
+    }
+  ],
+  "browserErrors": [],
+  "window": {
+    "w": 1200,
+    "h": 768,
+    "dpr": 2,
+    "ua": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) autobyteus/1.5.15-beta.13 Chrome/148.0.7778.280 Electron/42.11.16 Safari/537.36"
+  },
+  "world": {
+    "workspace": "/private/tmp/api751/desk/workspace",
+    "names": {
+      "ptm": "Project Task Manager",
+      "lead": "Campaign Lead",
+      "writer": "Release Notes Writer",
+      "checker": "Fact Checker",
+      "squad": "Docs Review Team",
+      "team": "Marketing Team",
+      "org": "Delivery Org"
+    },
+    "ids": {
+      "ptm": "project-task-manager",
+      "lead": "campaign-lead",
+      "writer": "release-notes-writer",
+      "checker": "fact-checker",
+      "squad": "docs-review-team",
+      "team": "marketing-team",
+      "org": "delivery-org"
+    },
+    "project": "project_33844948-c075-48be-9642-27c9949ca2d0",
+    "agentRun": "project_task_manager_9d47fedc5dc1459ab6b8e56764c94c3a",
+    "agentTeamCopy": "docs_review_team_dcba5d38fed14764ad11a5f80f66417c",
+    "teamRun": "marketing_team_03f083ec8eb0420d8e159994dee7880c",
+    "teamLead": "campaign_lead_88b152e7300a4013befceb8a2b04f379",
+    "teamTeamCopy": "docs_review_team_87f4d62d9b42494ab1fc21d0a50610a1",
+    "stoppedTeamRun": "marketing_team_23c85235bda64e018c2b42dcab735efc",
+    "orgRun": "delivery_org_ae8325b2bd1740b2bd2597b3c63a79ab",
+    "orgManager": "campaign_lead_8c4ffad1e88e4988aae1f0258eb12e00",
+    "orgWriter": "release_notes_writer_12dfe23709d147ca910a2f1474391b9f",
+    "orgSquad": "docs_review_team_de030a50c52449b3abf589e81e180814",
+    "orgTask": "release_notes_writer_17fa20a31e1541338027bf1010a8d0fb",
+    "active": {
+      "agentRun": true,
+      "teamRun": true,
+      "stoppedTeamRun": false,
+      "orgRun": true
+    },
+    "projectTeamRun": "marketing_team_c6df52d40b0a436789169d915aeeedb7",
+    "projectStoppedTeamRun": "marketing_team_cff7131760d04403957ce234549c1f8c"
+  },
+  "browserErrorsCount": 0,
+  "finishedAt": "2026-12-07T09:50:42.070Z",
+  "result": "Fail"
+}

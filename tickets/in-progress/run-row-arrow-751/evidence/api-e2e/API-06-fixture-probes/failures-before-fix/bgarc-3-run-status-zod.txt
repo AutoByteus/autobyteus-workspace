@@ -1,0 +1,30 @@
+file:///Users/normy/autobyteus_org/autobyteus-worktrees/run-row-arrow-751-api-e2e/node_modules/.pnpm/zod@4.3.6/node_modules/zod/v4/core/parse.js:13
+        throw e;
+        ^
+
+ZodError: [
+  {
+    "expected": "string",
+    "code": "invalid_type",
+    "path": [
+      "payload",
+      "runs",
+      0,
+      "lastActivityAt"
+    ],
+    "message": "Invalid input: expected string, received undefined"
+  },
+  {
+    "expected": "string",
+    "code": "invalid_type",
+    "path": [
+      "payload",
+      "runs",
+      1,
+      "lastActivityAt"
+    ],
+    "message": "Invalid input: expected string, received undefined"
+  }
+]
+
+Node.js v22.23.1
