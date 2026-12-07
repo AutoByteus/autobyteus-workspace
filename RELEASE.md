@@ -85,15 +85,15 @@ authorized merely because an installation or preflight failed.
 ## Finalization Target
 
 - Remote `origin`, branch `personal`. The ticket branch is the one the
-  bootstrap recorded for the ticket worktree, currently `task/<ticket-name>-<date>`;
-  commands below call it `<ticket-branch>`. A release request has no ticket branch
+  bootstrap recorded for the ticket worktree, usually `codex/<ticket-key>-<short-name>`
+  (some are `task/<ticket-name>-<date>`); commands below call it `<ticket-branch>`. A release request has no ticket branch
   to merge: create `finalize/<ticket-name>` from `origin/personal` and let the
   release script add the release commit there.
 - Merge the ticket branch with `--no-ff`, then push. Before every push to
   `personal`, fetch and check that `origin/personal` has not moved since you
   last integrated it.
 - Do not finalize from the main checkout
-  (`/Users/normy/autobyteus-org/autobyteus-workspace`; `git worktree list` shows it first). It is usually
+  (`/Users/normy/autobyteus_org/autobyteus-workspace-superrepo`; `git worktree list` shows it first). It is usually
   on `personal`, often behind `origin`, and holds other people's uncommitted
   work. Instead, in the ticket worktree:
 
