@@ -10,6 +10,9 @@ import VpnFoundCard from '../VpnFoundCard.vue'
 import { useExtensionsStore } from '~/stores/extensionsStore'
 import { useOwnVpnStore, type OwnVpnStatus, type SwitchPreview } from '~/stores/ownVpnStore'
 import { usePrivateNetworkNodesStore } from '~/stores/privateNetworkNodesStore'
+import { useNodeStore } from '~/stores/nodeStore'
+import { useWindowNodeContextStore } from '~/stores/windowNodeContextStore'
+import { EMBEDDED_ENTRY_ID } from '~/types/node'
 
 /**
  * autobyteus-736 (UI/UX spec own-vpn-736, UIS-002, UIS-004, UIS-005): the Private network card with a routed provider
@@ -114,7 +117,7 @@ describe('Found on your VPN (UIS-004)', () => {
     vpn.found = [{ nodeId: 'srv_mini', name: 'mac-mini', address: 'http://10.77.0.3:29695' }]
     vpn.lookState = 'using'
     const network = usePrivateNetworkNodesStore()
-    const requestPair = vi.spyOn(network, 'requestPair').mockResolvedValue()
+    const requestPair = vi.spyOn(network, 'requestPair').mockResolvedValue('waiting')
     const wrapper = mount(VpnFoundCard)
     expect(wrapper.get('[data-testid="vpn-found-mac-mini"]').text()).toContain('mac-mini at 10.77.0.3:29695')
     await wrapper.get('[data-testid="vpn-pair-mac-mini"]').trigger('click')
@@ -186,6 +189,33 @@ describe('Provider switch dialog (UIS-005)', () => {
     expect(document.querySelector('[data-testid="provider-switch-no-vpn"]')?.textContent).toContain('Connect it first')
     expect(confirmButton().disabled).toBe(true)
     opened.wrapper.unmount()
+  })
+
+  it('VIS-039 VIS-043 a window that reaches the node over the network switched off is warned it may lose the node', async () => {
+    const windowNode = useWindowNodeContextStore()
+    const nodeStore = useNodeStore()
+    nodeStore.nodes = [{ id: 'office', name: 'Office Mac', baseUrl: 'http://100.88.20.20:8000', nodeType: 'remote' }] as never
+    windowNode.entryId = 'office'
+    windowNode.nodeBaseUrl = 'http://100.88.20.20:8000'
+    // Over Tailscale to Your VPN: the window reaches the node at its Tailscale address.
+    let opened = await open({ from: TAILSCALE, toRouted: true, vpn: { connected: true, address: '10.77.0.2', range: '10.77.0.0/24', several: 1, offers: [] }, pairedOver: [] })
+    expect(document.querySelector('[data-testid="provider-switch-remote"]')?.textContent)
+      .toContain('This window reaches Office Mac over Tailscale. If this computer isn’t on the same VPN, the window loses Office Mac after the switch.')
+    opened.wrapper.unmount()
+    // Over Your VPN back to Tailscale: an address in the VPN's range.
+    nodeStore.nodes = [{ id: 'office', name: 'Office Mac', baseUrl: 'http://10.77.0.2:29695', nodeType: 'remote' }] as never
+    windowNode.nodeBaseUrl = 'http://10.77.0.2:29695'
+    opened = await open({ from: OWN_VPN, toRouted: false, vpn: { connected: true, address: '10.77.0.2', range: '10.77.0.0/24', several: 0, offers: [] }, pairedOver: [] }, TAILSCALE)
+    expect(document.querySelector('[data-testid="provider-switch-remote"]')?.textContent).toContain('This window reaches Office Mac over Your VPN.')
+    opened.wrapper.unmount()
+    // A window on a LAN address reaches the node either way: no warning.
+    windowNode.nodeBaseUrl = 'http://192.168.2.40:29695'
+    nodeStore.nodes = [{ id: 'office', name: 'Office Mac', baseUrl: 'http://192.168.2.40:29695', nodeType: 'remote' }] as never
+    opened = await open({ from: OWN_VPN, toRouted: false, vpn: { connected: true, address: '10.77.0.2', range: '10.77.0.0/24', several: 0, offers: [] }, pairedOver: [] }, TAILSCALE)
+    expect(document.querySelector('[data-testid="provider-switch-remote"]')).toBeNull()
+    opened.wrapper.unmount()
+    windowNode.entryId = EMBEDDED_ENTRY_ID
+    nodeStore.nodes = []
   })
 
   it('VIS-043 back to Tailscale: "stops using Your VPN and goes back to Tailscale"', async () => {

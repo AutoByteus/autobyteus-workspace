@@ -97,7 +97,7 @@ describe.skipIf(process.platform === "win32")("PrivateNetworkResolver", () => {
     }
   });
 
-  it("autobyteus-736 C-5: Use / Stop using this network are the owner's and answer the card's VPN part; a refusal keeps its code", async () => {
+  it("autobyteus-736 C-5 NAS-67: Use / Stop using this network are the owner's and answer the card's VPN part; a refusal keeps its code", async () => {
     dataDir = fs.mkdtempSync(path.join("/tmp", "pnr-"));
     composed = await composePrivateNetwork({ dataDir, httpServer: () => http.createServer(), extensions: testExtensionManager(),
       remoteCollaboration: { peers: { list: async () => [] }, client: { fetchNodeInfo: async () => null } } });
@@ -120,7 +120,7 @@ describe.skipIf(process.platform === "win32")("PrivateNetworkResolver", () => {
     expect(stopUsing).toHaveBeenCalledOnce();
   });
 
-  it("autobyteus-736 REQ-008: removing the routed provider that was on turns visibility off; removing anything else changes nothing", async () => {
+  it("autobyteus-736 REQ-008 NAS-65: removing the routed provider that was on turns visibility off; removing anything else changes nothing", async () => {
     dataDir = fs.mkdtempSync(path.join("/tmp", "pnr-"));
     const extensions = testExtensionManager();
     let removed: (entry: RemovedExtension) => void = () => undefined;

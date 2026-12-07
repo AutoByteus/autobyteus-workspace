@@ -110,7 +110,7 @@ describe("NetworkAdmission", () => {
     warn.mockRestore();
   });
 
-  it("autobyteus-736 C-3: admits a client inside the accepted ranges of the VPN in use, read again at once when they change; never a public, LAN or 0/0 range", async () => {
+  it("autobyteus-736 C-3 NAS-64 NAS-65 NAS-66: admits a client inside the accepted ranges of the VPN in use, read again at once when they change; never a public, LAN or 0/0 range", async () => {
     const vpnNode: NetworkAdmissionFacts = { ...HOME, localNetwork: { subnets: ["192.168.2.10/24"], allowed: false }, vpnNetwork: null };
     const f = admission(vpnNode);
     await expect(f.admission.admits(from("10.77.0.9", "10.77.0.2"))).resolves.toBe(false);

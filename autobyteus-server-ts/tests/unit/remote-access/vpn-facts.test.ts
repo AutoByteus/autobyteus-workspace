@@ -121,7 +121,7 @@ describe("VPN facts (autobyteus-736 C-1, DEC-736-03)", () => {
       .toEqual([{ interface: "utun4", address: "10.77.0.2", range: null, acceptedRanges: [] }]);
   });
 
-  it("a full tunnel accepts the private ranges minus every subnet routed through another interface, never 0.0.0.0/0", () => {
+  it("NAS-66 a full tunnel accepts the private ranges minus every subnet routed through another interface, never 0.0.0.0/0", () => {
     const [vpn] = describeVpns([linuxLan("172.18.0.3/16"), linuxVpn("wg0", "10.77.0.2/32")], parseLinuxIpRoutes(LINUX_IP_ROUTES));
     expect(vpn).toMatchObject({ interface: "wg0", range: "10.77.0.0/24" });
     expect(vpn!.acceptedRanges).toContain("10.0.0.0/8");

@@ -222,7 +222,7 @@ describe("ExtensionManager (extension-contract.md §6, §7; design DS-001…DS-0
     expect(await manager.callAction("hello", "echo", { json: 1, bytes: null })).toMatchObject({ version: "1.0.0", json: 1 });
   });
 
-  it("autobyteus-736 C-1: a version-2 routed provider is offered and installs; the item says its kind; in a container one that needs the computer's network is not available", async () => {
+  it("autobyteus-736 C-1 NAS-67: a version-2 routed provider is offered and installs; the item says its kind; in a container one that needs the computer's network is not available", async () => {
     const OWN_VPN = describeTestExtension({ id: "own-vpn", name: "Your VPN", contractVersion: 2, provides: "private-network", networkKind: "routed", needsHostNetwork: true });
     publisher.publishCatalog([await publisher.publishPackage(OWN_VPN), await publisher.publishPackage(describeTestExtension())]);
     // In a container it is never installed; other extensions are offered as before.

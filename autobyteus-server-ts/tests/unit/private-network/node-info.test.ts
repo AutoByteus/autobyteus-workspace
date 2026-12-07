@@ -176,7 +176,7 @@ describe("/rest/private-network/provider-switch (autobyteus-736 C-5)", () => {
     return app;
   };
 
-  it("is the owner's: the preview (no-store) and the switch, which answers 202 once started; a refusal is 409 with its code", async () => {
+  it("NAS-67 is the owner's: the preview (no-store) and the switch, which answers 202 once started; a refusal is 409 with its code", async () => {
     for (const method of ["GET", "POST"] as const) {
       const access = routeAccessFor({ method, route: "/rest/private-network/provider-switch", isWebSocketUpgrade: false });
       expect(access.kind === "clients" ? [...access.permitted] : access.kind).toEqual(["owner"]);
