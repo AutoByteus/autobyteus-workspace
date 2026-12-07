@@ -3,7 +3,7 @@
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
-import { createWorld, writeResult, test, waitFor, sleep, serverDir, ROOT } from './harness.mjs';
+import { createWorld, writeResult, test, waitFor, sleep, serverDir, ROOT, portFree } from './harness.mjs';
 
 const { buildConfigurationProbePackage } = await import(pathToFileURL(path.join(serverDir, 'tests/fixtures/application-configuration/build-package.mjs')).href);
 const outputDir = path.resolve(process.argv[2]);
@@ -17,7 +17,7 @@ const measure = (page) => page.evaluate(() => {
   const width = window.innerWidth;
   const scroller = document.querySelector('[data-testid="application-setup-phase"]');
   const overflow = { document: document.documentElement.scrollWidth - document.documentElement.clientWidth, setup: scroller ? scroller.scrollWidth - scroller.clientWidth : null };
-  const named = ['application-launch-readiness-notice', 'application-launch-readiness-check-again', 'application-sign-in-button', 'application-sign-in-command', 'application-sign-in-copy',
+  const named = ['application-launch-readiness-notice', 'application-launch-readiness-check-again', 'application-sign-in-button', 'application-sign-in-command', 'application-sign-in-copy', 'application-sign-in-problem',
     'application-launch-setup-slot-actions', 'application-configuration-actions', 'application-page-enter', 'application-page-entry-reason'];
   const boxes = {};
   for (const id of named) {
@@ -139,6 +139,56 @@ try {
   world.backendEnv.BROWSER = '/bin/true';
   await world.startBackend();
   await sweep('button');
+
+  // Round 2 (SR-010): the two lines the notice can add under the sign-in button, at the same widths.
+  await world.stopBackend();
+  world.backendEnv.BROWSER = path.join(world.owned, 'browser-recorder'); // keeps the sign-in URL, to decline it
+  await world.startBackend();
+  const openAt = async (locale) => {
+    const page = await world.openStudio({ locale, width: 1200, height: HEIGHT });
+    await world.openApplication(page, id);
+    await page.locator(test('application-sign-in-button')).waitFor({ timeout: 90000 });
+    return page;
+  };
+  const widthsOf = async (variant, locale, page) => {
+    for (const width of WIDTHS) {
+      await page.setViewportSize({ width, height: HEIGHT });
+      await sleep(500);
+      await page.locator(test('application-sign-in-problem')).scrollIntoViewIfNeeded();
+      const measured = await measure(page);
+      measured.said = await page.locator(test('application-sign-in-problem')).innerText();
+      measured.command = await page.locator(test('application-sign-in-command')).allInnerTexts();
+      result.variants[`${variant}-${locale}-${width}`] = measured;
+      for (const problem of measured.problems) result.problems.push(`${variant} ${locale} ${width}px: ${problem}`);
+      await page.screenshot({ path: path.join(outputDir, `API-18-${variant}-${locale}-${width}.png`) });
+    }
+    result.variants[`${variant}-${locale}-pageErrors`] = page.pageErrors;
+  };
+  const first = await openAt('en');
+  await first.locator(test('application-sign-in-button')).click();
+  const url = new URL(await waitFor('the CLI opening its sign-in page', async () => (await fs.readFile(world.browserRecord, 'utf8').catch(() => '')).split('\n').filter(Boolean)[0] ?? null, 30000));
+  const callback = new URL(url.searchParams.get('redirect_uri')); // used for the decline only, never recorded
+  callback.searchParams.set('error', 'access_denied');
+  callback.searchParams.set('state', url.searchParams.get('state'));
+  await fetch(callback, { redirect: 'manual' });
+  await first.locator(test('application-sign-in-problem')).waitFor({ timeout: 40000 });
+  await waitFor('the sign-in port is free again', () => portFree(1455), 20000);
+  await widthsOf('did-not-finish', 'en', first);
+  const zh = await openAt('zh-CN');
+  await zh.locator(test('application-sign-in-problem')).waitFor({ timeout: 40000 });
+  await widthsOf('did-not-finish', 'zh-CN', zh);
+  await first.context().close();
+  await zh.context().close();
+  // the node stops with the pages open; the press cannot start
+  const pages = [['en', await openAt('en')], ['zh-CN', await openAt('zh-CN')]];
+  await world.stopBackend();
+  for (const [locale, page] of pages) {
+    await page.setViewportSize({ width: 1200, height: HEIGHT });
+    await page.locator(test('application-sign-in-button')).click();
+    await page.locator(test('application-sign-in-command')).waitFor({ timeout: 60000 });
+    await widthsOf('not-started', locale, page);
+    await page.context().close();
+  }
 } catch (error) {
   result.errors.push({ error: error.stack ?? String(error) });
 } finally {

@@ -4,27 +4,27 @@ The plan. Results, confidence and the broader-validation decision are in `api-e2
 
 ## Investigation Meta
 
-- Requirements Doc: `requirements-doc.md` (SR-009)
+- Requirements Doc: `requirements-doc.md` (SR-010)
 - Investigation Notes: `investigation-notes.md`
-- Solution Revision Record: `solution-revision-record.md`
-- Design Spec: `design-spec.md` (SR-009)
-- Supplemental Task Artifacts: `follow-ups.md` (FU-001..FU-011); autobyteus-36's `tickets/done/lead-radar-application/evidence/api-e2e/API-24-round3-no-codex-login-quarantine.log` and its FU-008
+- Solution Revision Record: `solution-revision-record.md` (SR-010)
+- Design Spec: `design-spec.md` (SR-010, § SR-010 Addition)
+- Supplemental Task Artifacts: `follow-ups.md` (FU-001..FU-014); autobyteus-36's `tickets/done/lead-radar-application/evidence/api-e2e/API-24-round3-no-codex-login-quarantine.log` and its FU-008
 - Design Review Report: `N/A — not applicable` (the report in the folder is of the retired SR-004 design)
 - Architecture Review Revision Record: `N/A — not applicable`
 - Implementation Handoff: `implementation-handoff.md`
-- Implementation Revision Record: `implementation-revision-record.md` (IR-003)
-- Code Review Report / Revision Record: `N/A — not applicable` (direct Medium / Low route; CRR-001/002 reviewed the retired web design)
+- Implementation Revision Record: `implementation-revision-record.md` (IR-004)
+- Code Review Report / Revision Record: `code-review-report.md` (CRR-003, failure origin of API-REV-001: CR-004 = F1, CR-005 = F2, CR-006 = F3). No source review of CR-004..CR-006 was requested: the handoff rule sends Medium / Low straight to API/E2E, although CRR-003 asked for one (reported by the implementation engineer)
 - Delivery Revision Record: `N/A`
-- API/E2E Revision Record: `api-e2e-revision-record.md` (written with the first result)
-- Current API/E2E Revision ID: `API-REV-001`
-- Current Investigation Round: 1
-- Trigger: `/implementation_engineer`, IR-003 handoff
-- Prior Investigation Reviewed: `N/A`
+- API/E2E Revision Record: `api-e2e-revision-record.md`
+- Current API/E2E Revision ID: `API-REV-002` (written with this round's result)
+- Current Investigation Round: 2
+- Trigger: `/implementation_engineer`, IR-004 handoff
+- Prior Investigation Reviewed: round 1 (API-REV-001, `Fail`: F1, F2, F3)
 - Latest Authoritative Investigation: this file
 
 ## Current Requirement And Design Basis
 
-An application whose required slot cannot run for a host reason stays `ACTIVE`: its setup reads and saves, launches are refused (409 `APPLICATION_SETUP_REQUIRED`), and only definition errors quarantine. The application page (autobyteus-732's layout, unchanged) shows one plain notice at the top of Agents with the fixes in order and "Check again", a plain reason under Enter, plain texts for a saved or chosen agent or team that cannot be used, and a part's Save/Cancel row stays in view while it has unsaved changes. Commit under test: `4dad7584b7` (code identical to `8ab9d66025`; base `e787c3a0dd` merged). `origin/personal` is 5 commits ahead with `RELEASE.md` and ticket documents only.
+An application whose required slot cannot run for a host reason stays `ACTIVE`: its setup reads and saves, launches are refused (409 `APPLICATION_SETUP_REQUIRED`), and only definition errors quarantine. The application page (autobyteus-732's layout, unchanged) shows one plain notice at the top of Agents with the fixes in order and "Check again", a plain reason under Enter, plain texts for a saved or chosen agent or team that cannot be used, and a part's Save/Cancel row stays in view while it has unsaved changes. SR-010 adds: "Sign in" works on a runtime the node has not checked yet (the node reads that one runtime's installed version first; the page never starts a check); a start that is refused says TXT-SIGNIN-NOT-STARTED with the command; a sign-in that ends without signing in says Studio's "Sign-in didn't finish. Try again."; a stale saved choice gets TXT-FIX-SAVED only; TXT-KEY-PROVIDER reads "a model from {provider}". Commit under test: `7c96d004a1` (code final at `4ae48d0fcd`; no base merged since round 1). `origin/personal` is ahead of the merge base `e787c3a0dd` and is the delivery stage's to integrate.
 
 ## Supported Scenarios And Real Usage
 
@@ -32,6 +32,8 @@ An application whose required slot cannot run for a host reason stays `ACTIVE`: 
 - Real-use scenarios added, each with its real trigger:
   - SCN-A1: the user presses "Sign in to Codex App Server" right after the node started (the desktop app starts its server on launch) or on a node whose update checks are off. Trigger: the notice's button. Reason to add: the node accepts a sign-in only for a runtime it has checked (`AgentRuntimeStatusService.requireIdleInstalledRow`), and the page only reads.
   - SCN-A2: the user installs Lead Radar from Studio's application list (the real catalog), not by a local import. Trigger: the list's Install.
+  - SCN-A3 (round 2): the user presses the button while the runtime cannot take a sign-in: the node is stopped or restarting, or a Codex update started from Settings → Agent Runtimes is still running. Triggers: Settings' Update button, then the application page's button.
+  - SCN-A4 (round 2): the user's own saved team gains a member, so the saved choice is stale but its fields can be edited. Trigger: editing the team in Studio.
 - Designer scenarios recorded as contrived: none.
 
 ## Changed Behavior Summary
@@ -45,6 +47,9 @@ An application whose required slot cannot run for a host reason stays `ACTIVE`: 
 | BEH-009: Save/Cancel stays in view | Added | SR-009 | Reuse the probe at 1280×800; add narrow widths |
 | BEH-010: gone or refused choice in plain words | Changed | REQ-022 | A really deleted shared agent or team, not a rewritten response |
 | `ApplicationLaunchIssue.cause` (optional) | Added | design § Data Contract | Real causes from real CLIs; fresh-start build (contract package) |
+| SR-010: `AgentRuntimeStatusService.startSignIn` is async with a one-row version read | Changed | design § SR-010 Addition | Real never-checked nodes; the GraphQL mutation on a never-checked server (durable) |
+| SR-010: sign-in fix says refused and unfinished; button waits while starting | Changed | AC-006, TXT-SIGNIN-NOT-STARTED | Real refusals (not staged), real declined sign-in, double press during a slow read |
+| SR-010: "Choose another" only for capability issues; provider-key wording | Changed | CR-006 | Deleted and changed saved teams; the causes that keep "Choose another" |
 
 ## Changed Surface And Boundary Classification
 
@@ -107,33 +112,37 @@ An application whose required slot cannot run for a host reason stays `ACTIVE`: 
 | web specs (notice util, notice view, sign-in fix, panel, team editor, gate, adoption, settings) | TXT texts and states with a faked sign-in and fake node | AC-004..AC-008, AC-023, AC-028..AC-030 | `Still Valid` for what they assert; **no case for a sign-in that does not finish**, and the faked `useAgentRuntimes` cannot show the node refusing a sign-in | read | IMP-39 reused; real checks API-10..API-12 |
 | web probe `application-setup-without-default-runtime-probe.mjs` | page journeys with one rewritten GET | AC-003, 005, 012, 021, 023, 028, 031 | `Still Valid` | IMP-32 | reuse |
 | (none) | a deleted saved shared team does not quarantine, at reload and restart, and Reset works | REQ-001, AC-028, SCN-007 | `Add Durable Coverage` | only unit tests with fakes | API-05 |
+| server `tests/e2e/runtime/agent-runtimes-graphql.e2e.test.ts` | check, update, sign-in, cancel, time-out, refusals through GraphQL | AC-006 | `Still Valid`; every sign-in in it follows a check, so it cannot show the F2 state | read | rerun (API-22); add a never-checked file |
+| server unit `agent-runtime-status-service.test.ts` | SR-010 read, refusals | AC-006 | `Still Valid` | IMP-46 | reuse |
+| web `ApplicationRuntimeSignInFix.spec.ts`, notice builder spec | refused, unfinished, stale-choice fixes, with a faked `useAgentRuntimes` | AC-006, AC-008 | `Still Valid` for what they assert; the fake cannot show what a real refusal does | IMP-50 | reuse; real refusals in API-21 |
 
 ## Planned Cases
 
+Round 2 plan. Prior failures first (API-11, API-12, API-16). The delta since round 1 is nine files: the runtime status service, the sign-in fix, the notice builder, two locale files, and their tests.
+
 | Case ID | Criteria | Boundary / Surface | Kind | Planned Command Or Steps | Why |
 | --- | --- | --- | --- | --- | --- |
-| API-01 | AC-008, AC-010, AC-011, AC-013 | server unit, integration, typecheck, architecture, migrations | `Reused` | IMP-23/23e, IMP-24, IMP-33, IMP-34, IMP-42, IMP-43 | no server file changed since |
-| API-02 | AC-004..AC-008, AC-012, AC-013, AC-023, AC-028..AC-030 | web suite, typecheck, guards, mutants, contracts | `Reused` | IMP-21, IMP-30, IMP-39, IMP-40, IMP-41, IMP-44, IMP-45 | no web file changed after `8ab9d66025`; IMP-39 ran one commit group earlier and the later commits are covered by IMP-30/44 |
-| API-03 | AC-001, AC-002 | red on the base and under mutation | `Reused` | IMP-29, IMP-31 | readiness unchanged |
-| API-04 | AC-003, AC-005, AC-012, AC-021, AC-023, AC-028, AC-031 | probe at 1280×800 | `Reused` | IMP-32 | same source |
-| API-05 | AC-003, AC-028, REQ-001 | server E2E | `Durable` | new cases; run the files | gaps above |
-| API-06 | AC-013, all server | whole server E2E suite | `Existing Test` | `pnpm test:e2e` under `env -i` | TESTING.md gives it to API/E2E |
-| API-07 | — (build) | desktop release job, linux arm64 | `Temporary Probe` | fresh clone, job steps in order | contract package changed |
-| API-08 | — (build) | application SDK `verify` job | `Temporary Probe` | fresh clone, job steps | SDK contract package changed |
-| API-09 | AC-002, AC-005, AC-009, AC-023, AC-003 | Lead Radar 1.0.0 from the list, real signed-out Codex | `Journey` | install → page → notice → switch to a native model and to Claude → key → Enter → a search starts a run | autobyteus-36 API-24 rerun |
-| API-10 | AC-006 | real Codex sign-in from the notice | `Journey` | button → waiting → Cancel; button → sign-in completes → page re-reads by itself | the only real proof of the button |
-| API-11 | AC-006, SCN-004 | sign-in that does not finish | `Journey` | decline in the browser → expect "Sign-in didn't finish. Try again." | named alternate outcome |
-| API-12 | AC-006, SCN-A1 | button on a just-started node, and with update checks off | `Journey` | press → expect the sign-in to start | node accepts sign-in only after a runtime check |
-| API-13 | AC-006 | node that cannot open a browser | `Journey` | expect TXT-FIX-COMMAND-NODE with `codex login` | named alternate |
-| API-14 | AC-007, AC-029 | real Claude signed out → signed in | `Journey` | command + Copy; unsaved edits; Check again; node stopped → TXT-CHECK-FAILED | real CLI |
-| API-15 | AC-008 | other causes on a real node | `Journey` | provider key missing → API Keys → Check again; runtime not available → Agent Runtimes; model not offered | real causes |
-| API-16 | AC-028, SCN-007 | really deleted saved team | `Journey` | plain line, no IDs, restart, "Use the app's team" | the probe only rewrote it |
-| API-17 | AC-030 | Configure of an entered app after sign-out | `Journey` | enter → sign out → Configure | real full mode |
-| API-18 | REQ-004, REQ-023, AC-012 | narrow widths | `Temporary Probe` | 1200, 1024, 800, 640, 390 px; EN, zh-CN | not inspected by implementation |
-| API-19 | AC-011 | standalone host, real signed-out Codex | `Temporary Probe` | start the host → `ApplicationSetupRequiredError` | preserved behavior on the changed throw |
-| API-20 | — | phone bundle | `Temporary Probe` | `build:mobile-web`; `/applications` gated on the phone | see below |
-
-Phone probe: `/applications` maps to the phone's unsupported `applicationIframe` feature (`utils/mobileFeatureGates.ts`), and every changed component and util is imported only by application components. The one changed file the phone loads is the localization catalog (added `applications.*` keys). The phone offers none of the changed behavior, so the whole phone probe is not planned; API-20 builds the phone bundle and checks the gate.
+| API-11 | AC-006, SCN-004 | sign-in that does not finish | `Journey` (rerun first) | decline in the browser → Studio's failure text and the button; reload; zh-CN; try again → completes | F1 |
+| API-12 | AC-006, SCN-A1 | button before any runtime check | `Journey` (rerun first) | just started; update checks off; slow version read with a double press; the node's other rows untouched | F2 |
+| API-16 | AC-028, AC-008, SCN-007, SCN-A4 | stale saved choice | `Journey` (rerun first) | deleted team: one fix, both ways back; a team that gained a member | F3 |
+| API-21 | AC-006 (SR-010 refused) | a start the node cannot take | `Journey` (new) | Codex update running; node stopped → TXT-SIGNIN-NOT-STARTED + command; the next press works | implementation staged this state by rewriting the answer |
+| API-22 | AC-006 | server E2E, real studio server over GraphQL | `Durable` (new) | sign-in on a never-checked server; unfinished then completed; not installed; existing runtime suites; negative control; typecheck | nothing durable reaches F2's state through the API |
+| API-09 | AC-002, AC-003, AC-005, AC-009, AC-023 | Lead Radar 1.0.0, real signed-out Codex | `Journey` (rerun) | as round 1 | its page shows the changed notice and fix |
+| API-10 | AC-006 | real Codex sign-in | `Journey` (rerun) | Cancel; completion → notice gone | sign-in start and template changed |
+| API-13 | AC-006 | node that cannot open a browser | `Journey` (rerun) | as round 1 | template changed |
+| API-14 | AC-007, AC-029 | real Claude | `Journey` (rerun) | as round 1 | the command line's template changed |
+| API-15 | AC-008 | other causes | `Journey` (rerun) | as round 1 | provider wording; "Choose another" filter |
+| API-17 | AC-030 | Configure panel | `Journey` (rerun) | as round 1 | it renders the changed fix |
+| API-18 | REQ-004, REQ-023, AC-012, AC-031 | narrow widths | `Temporary Probe` (rerun) | as round 1, plus the unfinished and refused lines | new lines in the notice |
+| API-01 | AC-008, AC-010, AC-011, AC-013 | server unit, typecheck, architecture | `Reused` | IMP-46, IMP-48, IMP-49; IMP-23, IMP-24, IMP-42, IMP-43 stand | the changed service is covered by the newer runs; readiness untouched |
+| API-02 | AC-004..AC-008, AC-012, AC-013, AC-023, AC-028..AC-030 | web specs, typecheck, guards, mutants | `Reused` | IMP-50..IMP-53; IMP-21, IMP-30, IMP-39..IMP-41 stand | newer runs on the changed files |
+| API-03 | AC-001, AC-002 | red on the base and under mutation | `Reused` | IMP-29, IMP-31 | readiness untouched |
+| API-04 | AC-003, AC-005, AC-012, AC-021, AC-023, AC-028, AC-031 | browser probe | `Reused` | IMP-55 (on `4ae48d0fcd`) | newer run |
+| API-05 | AC-003, AC-028, REQ-001 | server E2E, setup and launch | `Reused` | round 1 | the delta touches no readiness or setup code |
+| API-06 | AC-013, all server | whole server E2E suite | `Reused` | round 1 | `TESTING.md`: once per ticket; the delta reaches the runtime suites only (API-22) |
+| API-07, API-08 | — (build) | desktop and SDK jobs from a fresh clone | `Reused` | round 1 (`3322f07d68`) | no build input and no new cross-package import since |
+| API-19 | AC-011 | standalone host | `Reused` | round 1 | startup and readiness untouched |
+| API-20 | — | phone bundle | `Reused` | round 1 | the phone offers no application page; the delta is application components and their texts |
 
 - Test progress log needed: `Yes`
 
@@ -143,6 +152,7 @@ Phone probe: `/applications` maps to the phone's unsupported `applicationIframe`
 | --- | --- | --- |
 | API-05 | `tests/e2e/runtime/application-setup-without-default-runtime-startup.e2e.test.ts` (SU-04) | AC-003's launch after the switch |
 | API-05 | `tests/e2e/runtime/application-setup-without-default-runtime-import.e2e.test.ts` (SI-04) | a deleted saved team never quarantines and Reset works (real configuration service) |
+| API-22 | `tests/e2e/runtime/agent-runtimes-sign-in-before-check.e2e.test.ts` (round 2) | AC-006: the mutation on a server that has checked nothing; a separate server, because the existing file checks first |
 
 ## Durable Coverage To Update / Remove
 
@@ -171,7 +181,7 @@ None beyond the additions. No test became untrue (the implementation updated the
 
 ## Investigation Decision
 
-- Proceed To API/E2E Execution: `Yes`
+- Proceed To API/E2E Execution: `Yes` (rounds 1 and 2)
 - Repository-Resident Durable Coverage Will Be Added / Updated / Removed: `Yes`
 - Reroute Required Before Validation Execution: `No`
-- Notes: —
+- Notes: execution discovery, environment and data above are unchanged in round 2. Round-2 evidence files carry `-r2` so the round-1 failure evidence that CRR-003 cites stays as it was.

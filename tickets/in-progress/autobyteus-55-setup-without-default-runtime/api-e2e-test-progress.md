@@ -37,3 +37,21 @@
 | 2026-12-07T00:06:57Z | API-08 | Completed | Pass | SDK verify job: 7 steps, exit=0 |
 | 2026-12-07T00:06:57Z | API-07 | Started | - | desktop release job from a fresh clone, running; log /root/.autobyteus-e2e/a55/fresh/desktop-job.log |
 | 2026-12-07T00:14:10Z | API-07 | Completed | Pass | desktop arm64 job from a fresh clone: FRESH_START_JOB_DONE, exit=0; root-limited units 84/84 as uid 65534; clean-image step needs docker |
+| 2026-12-07T01:10:32Z | Round-2 | Checkpoint | - | IR-004 received (code 4ae48d0fcd, docs 7c96d004a1); plan updated: rerun API-11/12/16 first, then API-21/22 new and API-09/10/13/14/15/17/18 reached |
+| 2026-12-07T01:11:03Z | API-22 | Started | - | new never-checked sign-in E2E; temp HOME /tmp/a55-r2-home.AfFzGH |
+| 2026-12-07T01:16:02Z | API-22 | Completed | Pass | 3/3; both controls red; typecheck pass; test committed 50324ace70; runtime suites reused from IMP-47 |
+| 2026-12-07T01:17:29Z | API-12 | Started | - | r2 just-started node; also API-10 Cancel |
+| 2026-12-07T01:18:17Z | API-11 | Started | - | r2 node with update checks off (API-12 b, API-11, API-10) |
+| 2026-12-07T01:21:59Z | API-12 | Completed | Pass | never-checked nodes (5 s; checks off 140 s): press starts the real login; other rows untouched; no check from the page |
+| 2026-12-07T01:21:59Z | API-11 | Completed | Pass | declined: Studio failure text EN and zh-CN, button stays, retry works |
+| 2026-12-07T01:21:59Z | API-10 | Completed | Pass | Cancel without failure text; completion re-reads and enables Enter |
+| 2026-12-07T01:22:40Z | API-21 | Started | - | refused starts: update running, node stopped; slow read double press |
+| 2026-12-07T01:24:00Z | API-21 | Completed | Pass | BUSY during a real Settings update and node stopped: message + codex login; double press during a 4 s read: one request |
+| 2026-12-07T01:24:39Z | API-16 | Started | - | r2 stale choices: team gained a member; deleted team with both ways back |
+| 2026-12-07T01:29:57Z | API-16 | Completed | Pass | 15/15: saved team deleted (EN, zh-CN) and saved team gained a member give only TXT-FIX-SAVED; all ways back reach RUNNABLE. Older locked box recorded as FU-015 |
+| 2026-12-07T01:33:16Z | API-17 | Completed | Pass | Configure panel of an entered app, signed out: notice with button; Check again after sign-in clears it, app stays open |
+| 2026-12-07T01:33:16Z | API-09 | Completed | Pass | Released Lead Radar 1.0.0: signed-out notice, Claude and native choices runnable, Enter, search reaches the model. Command flashes 33-63 ms before the button (unchanged logic) |
+| 2026-12-07T01:35:49Z | API-13 | Completed | Pass | Node that cannot open a browser (EN, zh-CN): command line for the node's computer, Copy works, no button |
+| 2026-12-07T01:35:49Z | API-14 | Completed | Pass | Claude signed out: command and Copy; Check again after sign-in keeps unsaved edits; failed check keeps notice and edits |
+| 2026-12-07T01:35:49Z | API-15 | Completed | Pass | Missing key (new 'a model from Anthropic' wording), model not offered, runtime not available: texts and links EN/zh-CN |
+| 2026-12-07T01:38:35Z | API-18 | Completed | Pass | 60 measurements (command, button, did-not-finish, not-started; EN, zh-CN; 5 widths): nothing outside or cut off; pinned rows hold |

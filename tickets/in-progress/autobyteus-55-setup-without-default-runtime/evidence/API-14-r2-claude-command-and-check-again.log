@@ -1,0 +1,136 @@
+# API-14: node journey-claude-and-causes.mjs <out> (Claude journey)
+# Commit: 50324ace70 (product code = 4ae48d0fcd; server dist rebuilt from it)
+# Environment: Linux aarch64 container, root, Node v22.23.5, Chromium headless; own built node, own HOME and data root;
+#   real codex-cli 0.172.0 and claude 2.1.335; native model = loopback LM Studio stand-in
+# Date: 2026-12-07. Case: API-14
+
+## api14.json
+{
+  "startedAt": "2026-12-07T01:34:02.129Z",
+  "finishedAt": "2026-12-07T01:35:31.449Z",
+  "errors": [],
+  "cases": {
+    "API-14": {
+      "start": {
+        "title": [
+          "Sign-in Probe can't run yet"
+        ],
+        "problem": [
+          "Sign-in Probe is set to use Codex App Server, which isn't signed in on this computer."
+        ],
+        "effect": [
+          "Until this is fixed, Sign-in Probe can't start its agents, so you can't enter it yet."
+        ],
+        "fixes": [
+          "Choose another runtime or model below (for example Claude, a model with an API key, or a local model), then press Save. Or sign in to Codex App Server here: Sign in to Codex App Server. The setup is checked again when you're done."
+        ],
+        "reasonUnderEnter": [
+          "Can't run yet: Codex App Server isn't signed in."
+        ],
+        "enterDisabled": true
+      },
+      "model": {
+        "picked": "claude-opus-5-5 Recommended Opus · Opus 5.5 · Best for everyday, complex tasks · $4/$20 per Mtok",
+        "offered": [
+          "claude-opus-5-5 Recommended Opus · Opus 5.5 · Best for everyday, complex tasks · $4/$20 per Mtok",
+          "claude-fable-5-2 Fable · Fable 5.2 · Most capable for your hardest and longest-running tasks · $8/$40 per Mtok",
+          "claude-haiku-5-5 Haiku · Haiku 5.5 · Fastest for quick answers · $0.10/$0.50 per Mtok ($0.50/$2.50 for prompts over 100k)",
+          "claude-sonnet-5-5 Sonnet · Sonnet 5.5 · Efficient for routine tasks · $2/$10 per Mtok"
+        ]
+      },
+      "signedOut": {
+        "notice": {
+          "title": [
+            "Sign-in Probe can't run yet"
+          ],
+          "problem": [
+            "Sign-in Probe is set to use Claude Agent SDK, which isn't signed in on this computer."
+          ],
+          "effect": [
+            "Until this is fixed, Sign-in Probe can't start its agents, so you can't enter it yet."
+          ],
+          "fixes": [
+            "Choose another runtime or model below (for example Claude, a model with an API key, or a local model), then press Save. Or sign in to Claude Agent SDK: open a terminal on this computer, run this command, then press Check again: claude auth loginCopy"
+          ],
+          "reasonUnderEnter": [
+            "Can't run yet: Claude Agent SDK isn't signed in."
+          ],
+          "enterDisabled": true
+        },
+        "stored": "claude_agent_sdk",
+        "issues": [
+          {
+            "code": "RUNTIME_AUTHENTICATION_UNAVAILABLE",
+            "scope": "HOST_CAPABILITY",
+            "cause": {
+              "kind": "SIGN_IN_REQUIRED",
+              "runtimeKind": "claude_agent_sdk"
+            }
+          },
+          {
+            "code": "RUNTIME_AUTHENTICATION_UNAVAILABLE",
+            "scope": "HOST_CAPABILITY",
+            "cause": {
+              "kind": "SIGN_IN_REQUIRED",
+              "runtimeKind": "claude_agent_sdk"
+            }
+          }
+        ],
+        "command": "claude auth login",
+        "button": 0,
+        "clipboard": "claude auth login",
+        "copyLabelAfterClick": "Copied"
+      },
+      "unsaved": {
+        "agentModel": "Anthropic / claude-haiku-5-5",
+        "pickedFromList": "claude-haiku-5-5 Haiku · Haiku 5.5 · Fastest for quick answers · $0.10/$0.50 per Mtok ($0.50/$2.50 for prompts over 100k)",
+        "note": "unsaved note kept",
+        "agentRow": 1,
+        "settingsRow": 1
+      },
+      "afterCheckAgain": {
+        "agentModel": "Anthropic / claude-haiku-5-5",
+        "note": "unsaved note kept",
+        "agentRow": 1,
+        "settingsRow": 1,
+        "nodeReadiness": "RUNNABLE",
+        "reasonUnderEnter": [
+          "Save or cancel your changes first."
+        ],
+        "enterDisabled": true
+      },
+      "runnableWithoutUnsaved": {
+        "enterDisabled": false,
+        "notice": 0
+      },
+      "checkFailed": {
+        "line": "Couldn't check again. Try once more in a moment.",
+        "noticeStays": 1,
+        "note": "typed before the node stopped",
+        "notice": {
+          "title": [
+            "Sign-in Probe can't run yet"
+          ],
+          "problem": [
+            "Sign-in Probe is set to use Claude Agent SDK, which isn't signed in on this computer."
+          ],
+          "effect": [
+            "Until this is fixed, Sign-in Probe can't start its agents, so you can't enter it yet."
+          ],
+          "fixes": [
+            "Choose another runtime or model below (for example Claude, a model with an API key, or a local model), then press Save. Or sign in to Claude Agent SDK: open a terminal on this computer, run this command, then press Check again: claude auth loginCopy"
+          ],
+          "reasonUnderEnter": [
+            "Save or cancel your changes first."
+          ],
+          "enterDisabled": true
+        },
+        "afterNodeBack": {
+          "notice": 0,
+          "note": "typed before the node stopped"
+        }
+      },
+      "pageErrors": []
+    }
+  }
+}

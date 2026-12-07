@@ -1,0 +1,639 @@
+# API-18: node journey-narrow.mjs <out> (command, button, did-not-finish, not-started; EN and zh-CN; 1200..390 px)
+# Commit: 50324ace70 (product code = 4ae48d0fcd; server dist rebuilt from it)
+# Environment: Linux aarch64 container, root, Node v22.23.5, Chromium headless; own built node, own HOME and data root;
+#   real codex-cli 0.172.0 and claude 2.1.335; native model = loopback LM Studio stand-in
+# Date: 2026-12-07. Case: API-18
+
+## narrow-summary.json
+{
+ "startedAt": "2026-12-07T01:36:16.998Z",
+ "finishedAt": "2026-12-07T01:38:22.005Z",
+ "errors": [],
+ "problems": [],
+ "measurements": {
+  "command-en-1200": {
+   "overflow": {
+    "document": 0,
+    "setup": 0
+   },
+   "problems": []
+  },
+  "command-en-1024": {
+   "overflow": {
+    "document": 0,
+    "setup": 0
+   },
+   "problems": []
+  },
+  "command-en-800": {
+   "overflow": {
+    "document": 0,
+    "setup": 0
+   },
+   "problems": []
+  },
+  "command-en-640": {
+   "overflow": {
+    "document": 0,
+    "setup": 0
+   },
+   "problems": []
+  },
+  "command-en-390": {
+   "overflow": {
+    "document": 0,
+    "setup": 0
+   },
+   "problems": []
+  },
+  "command-en-1200-unsaved": {
+   "overflow": {
+    "document": 0,
+    "setup": 0
+   },
+   "problems": [],
+   "rows": {
+    "scrollable": true,
+    "problems": [],
+    "sectionJustEntering": [
+     "the settings row ends 16px below the view at scroll 400; 92px of its section is visible; the row sits 0px below the highest place its holder allows"
+    ]
+   }
+  },
+  "command-en-1024-unsaved": {
+   "overflow": {
+    "document": 0,
+    "setup": 0
+   },
+   "problems": [],
+   "rows": {
+    "scrollable": true,
+    "problems": [],
+    "sectionJustEntering": [
+     "the settings row ends 32px below the view at scroll 480; 76px of its section is visible; the row sits 0px below the highest place its holder allows"
+    ]
+   }
+  },
+  "command-en-800-unsaved": {
+   "overflow": {
+    "document": 0,
+    "setup": 0
+   },
+   "problems": [],
+   "rows": {
+    "scrollable": true,
+    "problems": [],
+    "sectionJustEntering": []
+   }
+  },
+  "command-en-640-unsaved": {
+   "overflow": {
+    "document": 0,
+    "setup": 0
+   },
+   "problems": [],
+   "rows": {
+    "scrollable": true,
+    "problems": [],
+    "sectionJustEntering": [
+     "the settings row ends 6px below the view at scroll 640; 102px of its section is visible; the row sits 0px below the highest place its holder allows"
+    ]
+   }
+  },
+  "command-en-390-unsaved": {
+   "overflow": {
+    "document": 0,
+    "setup": 0
+   },
+   "problems": [],
+   "rows": {
+    "scrollable": true,
+    "problems": [],
+    "sectionJustEntering": [
+     "the settings row ends 34px below the view at scroll 960; 74px of its section is visible; the row sits 0px below the highest place its holder allows"
+    ]
+   }
+  },
+  "command-en-pageErrors": [],
+  "command-zh-CN-1200": {
+   "overflow": {
+    "document": 0,
+    "setup": 0
+   },
+   "problems": []
+  },
+  "command-zh-CN-1024": {
+   "overflow": {
+    "document": 0,
+    "setup": 0
+   },
+   "problems": []
+  },
+  "command-zh-CN-800": {
+   "overflow": {
+    "document": 0,
+    "setup": 0
+   },
+   "problems": []
+  },
+  "command-zh-CN-640": {
+   "overflow": {
+    "document": 0,
+    "setup": 0
+   },
+   "problems": []
+  },
+  "command-zh-CN-390": {
+   "overflow": {
+    "document": 0,
+    "setup": 0
+   },
+   "problems": []
+  },
+  "command-zh-CN-1200-unsaved": {
+   "overflow": {
+    "document": 0,
+    "setup": 0
+   },
+   "problems": [],
+   "rows": {
+    "scrollable": true,
+    "problems": [],
+    "sectionJustEntering": []
+   }
+  },
+  "command-zh-CN-1024-unsaved": {
+   "overflow": {
+    "document": 0,
+    "setup": 0
+   },
+   "problems": [],
+   "rows": {
+    "scrollable": true,
+    "problems": [],
+    "sectionJustEntering": [
+     "the agent row ends 12px below the view at scroll 0; 67px of its section is visible; the row sits 0px below the highest place its holder allows"
+    ]
+   }
+  },
+  "command-zh-CN-800-unsaved": {
+   "overflow": {
+    "document": 0,
+    "setup": 0
+   },
+   "problems": [],
+   "rows": {
+    "scrollable": true,
+    "problems": [],
+    "sectionJustEntering": [
+     "the settings row ends 32px below the view at scroll 560; 76px of its section is visible; the row sits 0px below the highest place its holder allows"
+    ]
+   }
+  },
+  "command-zh-CN-640-unsaved": {
+   "overflow": {
+    "document": 0,
+    "setup": 0
+   },
+   "problems": [],
+   "rows": {
+    "scrollable": true,
+    "problems": [],
+    "sectionJustEntering": [
+     "the settings row ends 38px below the view at scroll 560; 70px of its section is visible; the row sits 0px below the highest place its holder allows"
+    ]
+   }
+  },
+  "command-zh-CN-390-unsaved": {
+   "overflow": {
+    "document": 0,
+    "setup": 0
+   },
+   "problems": [],
+   "rows": {
+    "scrollable": true,
+    "problems": [],
+    "sectionJustEntering": [
+     "the agent row ends 4px below the view at scroll 400; 75px of its section is visible; the row sits 0px below the highest place its holder allows"
+    ]
+   }
+  },
+  "command-zh-CN-pageErrors": [],
+  "button-en-1200": {
+   "overflow": {
+    "document": 0,
+    "setup": 0
+   },
+   "problems": []
+  },
+  "button-en-1024": {
+   "overflow": {
+    "document": 0,
+    "setup": 0
+   },
+   "problems": []
+  },
+  "button-en-800": {
+   "overflow": {
+    "document": 0,
+    "setup": 0
+   },
+   "problems": []
+  },
+  "button-en-640": {
+   "overflow": {
+    "document": 0,
+    "setup": 0
+   },
+   "problems": []
+  },
+  "button-en-390": {
+   "overflow": {
+    "document": 0,
+    "setup": 0
+   },
+   "problems": []
+  },
+  "button-en-1200-unsaved": {
+   "overflow": {
+    "document": 0,
+    "setup": 0
+   },
+   "problems": [],
+   "rows": {
+    "scrollable": true,
+    "problems": [],
+    "sectionJustEntering": [
+     "the settings row ends 15px below the view at scroll 400; 93px of its section is visible; the row sits 0px below the highest place its holder allows"
+    ]
+   }
+  },
+  "button-en-1024-unsaved": {
+   "overflow": {
+    "document": 0,
+    "setup": 0
+   },
+   "problems": [],
+   "rows": {
+    "scrollable": true,
+    "problems": [],
+    "sectionJustEntering": [
+     "the settings row ends 7px below the view at scroll 480; 101px of its section is visible; the row sits 0px below the highest place its holder allows"
+    ]
+   }
+  },
+  "button-en-800-unsaved": {
+   "overflow": {
+    "document": 0,
+    "setup": 0
+   },
+   "problems": [],
+   "rows": {
+    "scrollable": true,
+    "problems": [],
+    "sectionJustEntering": [
+     "the agent row ends 3px below the view at scroll 160; 76px of its section is visible; the row sits 0px below the highest place its holder allows"
+    ]
+   }
+  },
+  "button-en-640-unsaved": {
+   "overflow": {
+    "document": 0,
+    "setup": 0
+   },
+   "problems": [],
+   "rows": {
+    "scrollable": true,
+    "problems": [],
+    "sectionJustEntering": [
+     "the settings row ends 5px below the view at scroll 640; 103px of its section is visible; the row sits 0px below the highest place its holder allows"
+    ]
+   }
+  },
+  "button-en-390-unsaved": {
+   "overflow": {
+    "document": 0,
+    "setup": 0
+   },
+   "problems": [],
+   "rows": {
+    "scrollable": true,
+    "problems": [],
+    "sectionJustEntering": [
+     "the settings row ends 24px below the view at scroll 960; 84px of its section is visible; the row sits 0px below the highest place its holder allows"
+    ]
+   }
+  },
+  "button-en-pageErrors": [],
+  "button-zh-CN-1200": {
+   "overflow": {
+    "document": 0,
+    "setup": 0
+   },
+   "problems": []
+  },
+  "button-zh-CN-1024": {
+   "overflow": {
+    "document": 0,
+    "setup": 0
+   },
+   "problems": []
+  },
+  "button-zh-CN-800": {
+   "overflow": {
+    "document": 0,
+    "setup": 0
+   },
+   "problems": []
+  },
+  "button-zh-CN-640": {
+   "overflow": {
+    "document": 0,
+    "setup": 0
+   },
+   "problems": []
+  },
+  "button-zh-CN-390": {
+   "overflow": {
+    "document": 0,
+    "setup": 0
+   },
+   "problems": []
+  },
+  "button-zh-CN-1200-unsaved": {
+   "overflow": {
+    "document": 0,
+    "setup": 0
+   },
+   "problems": [],
+   "rows": {
+    "scrollable": true,
+    "problems": [],
+    "sectionJustEntering": [
+     "the settings row ends 23px below the view at scroll 320; 85px of its section is visible; the row sits 0px below the highest place its holder allows"
+    ]
+   }
+  },
+  "button-zh-CN-1024-unsaved": {
+   "overflow": {
+    "document": 0,
+    "setup": 0
+   },
+   "problems": [],
+   "rows": {
+    "scrollable": true,
+    "problems": [],
+    "sectionJustEntering": [
+     "the agent row ends 11px below the view at scroll 0; 68px of its section is visible; the row sits 0px below the highest place its holder allows"
+    ]
+   }
+  },
+  "button-zh-CN-800-unsaved": {
+   "overflow": {
+    "document": 0,
+    "setup": 0
+   },
+   "problems": [],
+   "rows": {
+    "scrollable": true,
+    "problems": [],
+    "sectionJustEntering": [
+     "the settings row ends 31px below the view at scroll 560; 77px of its section is visible; the row sits 0px below the highest place its holder allows"
+    ]
+   }
+  },
+  "button-zh-CN-640-unsaved": {
+   "overflow": {
+    "document": 0,
+    "setup": 0
+   },
+   "problems": [],
+   "rows": {
+    "scrollable": true,
+    "problems": [],
+    "sectionJustEntering": [
+     "the settings row ends 37px below the view at scroll 560; 71px of its section is visible; the row sits 0px below the highest place its holder allows"
+    ]
+   }
+  },
+  "button-zh-CN-390-unsaved": {
+   "overflow": {
+    "document": 0,
+    "setup": 0
+   },
+   "problems": [],
+   "rows": {
+    "scrollable": true,
+    "problems": [],
+    "sectionJustEntering": [
+     "the settings row ends 29px below the view at scroll 880; 79px of its section is visible; the row sits 0px below the highest place its holder allows"
+    ]
+   }
+  },
+  "button-zh-CN-pageErrors": [],
+  "did-not-finish-en-1200": {
+   "overflow": {
+    "document": 0,
+    "setup": 0
+   },
+   "problems": [],
+   "said": "Sign-in didn't finish. Try again.",
+   "command": []
+  },
+  "did-not-finish-en-1024": {
+   "overflow": {
+    "document": 0,
+    "setup": 0
+   },
+   "problems": [],
+   "said": "Sign-in didn't finish. Try again.",
+   "command": []
+  },
+  "did-not-finish-en-800": {
+   "overflow": {
+    "document": 0,
+    "setup": 0
+   },
+   "problems": [],
+   "said": "Sign-in didn't finish. Try again.",
+   "command": []
+  },
+  "did-not-finish-en-640": {
+   "overflow": {
+    "document": 0,
+    "setup": 0
+   },
+   "problems": [],
+   "said": "Sign-in didn't finish. Try again.",
+   "command": []
+  },
+  "did-not-finish-en-390": {
+   "overflow": {
+    "document": 0,
+    "setup": 0
+   },
+   "problems": [],
+   "said": "Sign-in didn't finish. Try again.",
+   "command": []
+  },
+  "did-not-finish-en-pageErrors": [],
+  "did-not-finish-zh-CN-1200": {
+   "overflow": {
+    "document": 0,
+    "setup": 0
+   },
+   "problems": [],
+   "said": "登录未完成。请重试。",
+   "command": []
+  },
+  "did-not-finish-zh-CN-1024": {
+   "overflow": {
+    "document": 0,
+    "setup": 0
+   },
+   "problems": [],
+   "said": "登录未完成。请重试。",
+   "command": []
+  },
+  "did-not-finish-zh-CN-800": {
+   "overflow": {
+    "document": 0,
+    "setup": 0
+   },
+   "problems": [],
+   "said": "登录未完成。请重试。",
+   "command": []
+  },
+  "did-not-finish-zh-CN-640": {
+   "overflow": {
+    "document": 0,
+    "setup": 0
+   },
+   "problems": [],
+   "said": "登录未完成。请重试。",
+   "command": []
+  },
+  "did-not-finish-zh-CN-390": {
+   "overflow": {
+    "document": 0,
+    "setup": 0
+   },
+   "problems": [],
+   "said": "登录未完成。请重试。",
+   "command": []
+  },
+  "did-not-finish-zh-CN-pageErrors": [],
+  "not-started-en-1200": {
+   "overflow": {
+    "document": 0,
+    "setup": 0
+   },
+   "problems": [],
+   "said": "Couldn't start signing in to Codex App Server. Try again in a moment.",
+   "command": [
+    "codex login"
+   ]
+  },
+  "not-started-en-1024": {
+   "overflow": {
+    "document": 0,
+    "setup": 0
+   },
+   "problems": [],
+   "said": "Couldn't start signing in to Codex App Server. Try again in a moment.",
+   "command": [
+    "codex login"
+   ]
+  },
+  "not-started-en-800": {
+   "overflow": {
+    "document": 0,
+    "setup": 0
+   },
+   "problems": [],
+   "said": "Couldn't start signing in to Codex App Server. Try again in a moment.",
+   "command": [
+    "codex login"
+   ]
+  },
+  "not-started-en-640": {
+   "overflow": {
+    "document": 0,
+    "setup": 0
+   },
+   "problems": [],
+   "said": "Couldn't start signing in to Codex App Server. Try again in a moment.",
+   "command": [
+    "codex login"
+   ]
+  },
+  "not-started-en-390": {
+   "overflow": {
+    "document": 0,
+    "setup": 0
+   },
+   "problems": [],
+   "said": "Couldn't start signing in to Codex App Server. Try again in a moment.",
+   "command": [
+    "codex login"
+   ]
+  },
+  "not-started-en-pageErrors": [],
+  "not-started-zh-CN-1200": {
+   "overflow": {
+    "document": 0,
+    "setup": 0
+   },
+   "problems": [],
+   "said": "无法开始登录 Codex App Server，请稍后再试。",
+   "command": [
+    "codex login"
+   ]
+  },
+  "not-started-zh-CN-1024": {
+   "overflow": {
+    "document": 0,
+    "setup": 0
+   },
+   "problems": [],
+   "said": "无法开始登录 Codex App Server，请稍后再试。",
+   "command": [
+    "codex login"
+   ]
+  },
+  "not-started-zh-CN-800": {
+   "overflow": {
+    "document": 0,
+    "setup": 0
+   },
+   "problems": [],
+   "said": "无法开始登录 Codex App Server，请稍后再试。",
+   "command": [
+    "codex login"
+   ]
+  },
+  "not-started-zh-CN-640": {
+   "overflow": {
+    "document": 0,
+    "setup": 0
+   },
+   "problems": [],
+   "said": "无法开始登录 Codex App Server，请稍后再试。",
+   "command": [
+    "codex login"
+   ]
+  },
+  "not-started-zh-CN-390": {
+   "overflow": {
+    "document": 0,
+    "setup": 0
+   },
+   "problems": [],
+   "said": "无法开始登录 Codex App Server，请稍后再试。",
+   "command": [
+    "codex login"
+   ]
+  },
+  "not-started-zh-CN-pageErrors": []
+ }
+}
