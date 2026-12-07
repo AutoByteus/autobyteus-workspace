@@ -9,10 +9,10 @@ import { createDemoWorld, type DemoAgent, type DemoRun } from '../world/DemoWorl
 
 const ROOT_KIND = { agent: 'agent', team: 'agent_team', org: 'agent_org' } as const;
 
-const messagesOf = (world: ReturnType<typeof createDemoWorld>, root: DemoRun, agent: DemoAgent, before: { createdAt: string; messageId: string } | null = null) =>
-  collaborationParticipantMessagesDtoSchema.parse(demoGraphqlHandlers.CollaborationParticipantMessages(
+const messagesOf = async (world: ReturnType<typeof createDemoWorld>, root: DemoRun, agent: DemoAgent, before: { createdAt: string; messageId: string } | null = null) =>
+  collaborationParticipantMessagesDtoSchema.parse((await demoGraphqlHandlers.CollaborationParticipantMessages(
     { rootKind: ROOT_KIND[root.kind], rootRunId: root.runId, agentRunId: agent.agentRunId, before }, world,
-  ).collaborationParticipantMessages);
+  )).collaborationParticipantMessages);
 
 /** A standalone run's participant (a hub's own agent, it has a delegated run to talk to), a Team member and an Org member. */
 const participantsOf = (world: ReturnType<typeof createDemoWorld>): Array<[string, DemoRun, DemoAgent]> => {
@@ -23,10 +23,10 @@ const participantsOf = (world: ReturnType<typeof createDemoWorld>): Array<[strin
 };
 
 describe('the demo Messages answer', () => {
-  it.each([0, 1, 2])('participant %#: parsed by the contract, newest first, no counterparts, no more', (index) => {
+  it.each([0, 1, 2])('participant %#: parsed by the contract, newest first, no counterparts, no more', async (index) => {
     const world = createDemoWorld(new Date('2026-11-19T12:00:00Z'));
     const [, root, agent] = participantsOf(world)[index]!;
-    const page = messagesOf(world, root, agent);
+    const page = await messagesOf(world, root, agent);
     expect(page.messages.length).toBeGreaterThan(1);
     expect(page.counterparts).toEqual([]);
     expect(page.hasMore).toBe(false);
@@ -37,15 +37,15 @@ describe('the demo Messages answer', () => {
     }
   });
 
-  it('a `before` at the newest message returns only the older ones', () => {
+  it('a `before` at the newest message returns only the older ones', async () => {
     const world = createDemoWorld(new Date('2026-11-19T12:00:00Z'));
     for (const [, root, agent] of participantsOf(world)) {
-      const first = messagesOf(world, root, agent);
+      const first = await messagesOf(world, root, agent);
       const newest = first.messages[0]!;
-      const next = messagesOf(world, root, agent, { createdAt: newest.createdAt, messageId: newest.messageId });
+      const next = await messagesOf(world, root, agent, { createdAt: newest.createdAt, messageId: newest.messageId });
       expect(next).toEqual({ messages: first.messages.slice(1), counterparts: [], hasMore: false });
       const last = first.messages.at(-1)!;
-      expect(messagesOf(world, root, agent, { createdAt: last.createdAt, messageId: last.messageId }).messages).toEqual([]);
+      expect((await messagesOf(world, root, agent, { createdAt: last.createdAt, messageId: last.messageId })).messages).toEqual([]);
     }
   });
 
@@ -58,10 +58,10 @@ describe('the demo Messages answer', () => {
       .toThrow(/is not a participant/);
   });
 
-  it('a message reference still finds its message among every participant', () => {
+  it('a message reference still finds its message among every participant', async () => {
     const world = createDemoWorld(new Date('2026-11-19T12:00:00Z'));
     for (const [, root, agent] of participantsOf(world)) {
-      const message = messagesOf(world, root, agent).messages.at(-1)!;
+      const message = (await messagesOf(world, root, agent)).messages.at(-1)!;
       expect(participantMessageOf(world, ROOT_KIND[root.kind], root.runId, message.messageId)).toEqual(message);
     }
   });
