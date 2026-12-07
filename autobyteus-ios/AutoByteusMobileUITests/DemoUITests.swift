@@ -57,6 +57,8 @@ final class DemoUITests: XCTestCase {
         tap(app.buttons["start.tryDemo"])
         waitForDemo(app, "demo-run-list-for-rows")
         openRow(app, "software engineering team, Image context", showing: "The requirements are approved", "demo-team")
+        // The Team's members are folded in the list: unfold them to open another member.
+        tap(app.webViews.buttons["Show members of software engineering team"].firstMatch)
         openRow(app, "implementation engineer", showing: "The export screen now restores the saved filters", "demo-team-member")
         openRow(app, "Product Launch Org", showing: "for the announcement and the pilot email", "demo-org")
     }
