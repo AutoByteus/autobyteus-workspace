@@ -21,6 +21,8 @@ export class ExtensionItemGql {
   /** The contract's optional `translations` map: `{ "<locale>": { name, description } }`. */
   @Field(() => GraphQLJSON, { nullable: true }) translations!: Record<string, { name: string; description: string }> | null;
   @Field(() => [String]) platforms!: string[];
+  /** The role this extension fills on a node (`private-network`), from the installed package, else the catalog entry. */
+  @Field(() => String, { nullable: true }) provides!: string | null;
   /** `notAvailableHere` · `notInstalled` · `installing` · `updating` · `installed` · `failed`. */
   @Field(() => String) state!: string;
   @Field(() => String, { nullable: true }) catalogVersion!: string | null;

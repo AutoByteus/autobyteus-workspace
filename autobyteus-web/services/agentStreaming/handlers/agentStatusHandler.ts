@@ -110,7 +110,7 @@ export function handleCompactionStatus(
   const conversationChanged = Boolean(payload.provider) && shouldCloseCurrentAIMessageForCenterCompaction(
     projection.status,
     previousStatus,
-  ) && markConversationComplete(context);
+  ) && endBlockAtCompaction(context);
 
   const activityStore = useAgentActivityStore();
   const activityChanged = activityStore.upsertCompactionActivity(
@@ -251,6 +251,20 @@ function markConversationComplete(context: AgentContext): boolean {
     return changed;
   }
   return false;
+}
+
+/**
+ * Ends the current agent block where a provider compaction happened (autobyteus-60): it is complete, and the rest of its
+ * turn opens a new block. The block records this also when it was already complete (a load's synthetic turn end closed
+ * it before this compaction arrived live). Returns whether the block changed.
+ */
+function endBlockAtCompaction(context: AgentContext): boolean {
+  const lastMessage = context.conversation.messages[context.conversation.messages.length - 1];
+  if (lastMessage?.type !== 'ai') return false;
+  const completed = markConversationComplete(context);
+  if (lastMessage.endedAtCompaction) return completed;
+  lastMessage.endedAtCompaction = true;
+  return true;
 }
 
 function shouldCloseCurrentAIMessageForCenterCompaction(

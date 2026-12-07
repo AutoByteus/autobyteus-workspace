@@ -1,0 +1,50 @@
+{
+  "extensions": [
+    {
+      "id": "voice-input",
+      "name": "Voice Input",
+      "description": "Dictate instead of typing. Speech becomes text on this computer. Uses the microphone; downloads about 2 GB on install.",
+      "version": "1.0.0",
+      "contractVersion": 1,
+      "offeredOn": "desktop-node",
+      "platforms": [
+        "darwin-arm64",
+        "darwin-x64",
+        "linux-x64",
+        "win32-x64"
+      ],
+      "translations": {
+        "zh-CN": {
+          "name": "语音输入",
+          "description": "用说话代替打字。语音在这台电脑上转成文字。使用麦克风；安装时下载约 2 GB。"
+        }
+      },
+      "packageUrl": "https://github.com/AutoByteus/autobyteus-extensions/releases/download/voice-input-v1.0.0/voice-input-1.0.0.tar.gz",
+      "sha256": "57e0a541be18f3af12b0b18c177dfe98f29b63952dfed5dcef8903670a8caf8d"
+    },
+    {
+      "id": "private-network-tailscale",
+      "name": "Tailscale",
+      "description": "Connect your AutoByteus nodes through your Tailscale account. This computer needs no Tailscale app: AutoByteus joins as a machine of its own. AutoByteus is never opened to the internet. Needs no administrator password; downloads about 30 MB on install.",
+      "version": "1.1.0",
+      "contractVersion": 1,
+      "offeredOn": "every-node",
+      "provides": "private-network",
+      "platforms": [
+        "darwin-arm64",
+        "darwin-x64",
+        "linux-x64",
+        "linux-arm64",
+        "win32-x64"
+      ],
+      "translations": {
+        "zh-CN": {
+          "name": "Tailscale",
+          "description": "通过你的 Tailscale 账号连接你的 AutoByteus 节点。这台电脑不需要 Tailscale 应用：AutoByteus 以一台独立的机器加入。AutoByteus 永远不会暴露到互联网。无需管理员密码；安装时下载约 30 MB。"
+        }
+      },
+      "packageUrl": "https://github.com/AutoByteus/autobyteus-extensions/releases/download/private-network-tailscale-v1.1.0/private-network-tailscale-1.1.0.tar.gz",
+      "sha256": "2a28b43a867b591c4fcadab9855ea3e8ff8bc08a4758bb9432405e5680988f4d"
+    }
+  ]
+}

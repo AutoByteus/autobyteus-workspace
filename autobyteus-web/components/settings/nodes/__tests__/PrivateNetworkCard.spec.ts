@@ -27,9 +27,11 @@ const found = [
   { nodeId: BOB_NODE, name: 'bob-box', address: 'http://100.64.9.9:8000', mine: false, machine: { id: 'm-bob', name: 'bob-box', account: 'bob@example.com', sharedBy: null } },
   { nodeId: MY_NODE, name: 'mini', address: 'http://100.64.3.3:8000', mine: true, machine: { id: 'm-mini', name: 'mini', account: ME, sharedBy: null } },
 ]
+/** The node's network extension, found by its role (autobyteus-737): Tailscale unless the test names another provider. */
 const setExtension = (item: Record<string, unknown> | null) => {
   const extensions = useExtensionsStore()
-  extensions.list = item ? { catalog: 'verified', extensions: [{ id: 'private-network', ...item }] } as never : null as never
+  const network = { id: 'private-network-tailscale', name: 'Tailscale', description: '', translations: null, provides: 'private-network', ...item }
+  extensions.list = item ? { catalog: 'verified', extensions: [{ id: 'voice-input', name: 'Voice Input', provides: null, state: 'installed', enabled: true }, network] } as never : null as never
   vi.spyOn(extensions, 'refresh').mockResolvedValue()
 }
 
@@ -44,15 +46,27 @@ describe('PrivateNetworkCard', () => {
     h.add = vi.fn(async () => ({ ok: true, nodeId: MY_NODE, name: 'mini' }))
   })
 
-  it('This node: Set up when not installed; installed but off; the network\'s own message while not ready', async () => {
+  it('AC-015 This node: only installed providers; none installed links to Extensions; installed but off; the network\'s own message while not ready', async () => {
     setExtension(null)
     network.overview = null
     let wrapper = mount(PrivateNetworkCard, { props: { part: 'thisNode' } })
-    expect(wrapper.get('[data-testid="private-network-card-setup"]').text()).toContain('Set up Private Network')
+    // No network provider known (no list): none installed.
+    expect(wrapper.get('[data-testid="private-network-card-setup"]').text()).toContain('No network provider is installed on this node.')
+    const link = wrapper.get('[data-testid="private-network-setup-link"]')
+    expect(link.text()).toBe('Install one in Extensions')
+    expect(link.attributes('href') ?? link.attributes('to')).toBe('/settings?section=extensions#network-providers')
+    expect(wrapper.find('[data-testid="private-network-provider"]').exists()).toBe(false)
+    // A provider the catalog offers but this node has not installed is not shown here (installing is on the Extensions page).
+    setExtension({ state: 'notInstalled', enabled: null, ready: null })
+    wrapper = mount(PrivateNetworkCard, { props: { part: 'thisNode' } })
+    expect(wrapper.get('[data-testid="private-network-card-setup"]').text()).toContain('No network provider is installed on this node.')
+    expect(wrapper.text()).not.toContain('Tailscale')
     setExtension({ state: 'installed', enabled: false, ready: false })
     wrapper = mount(PrivateNetworkCard, { props: { part: 'thisNode' } })
-    expect(wrapper.text()).toContain('Private Network is installed but turned off on this node.')
-    expect(wrapper.text()).toContain('Open Private Network')
+    expect(wrapper.get('[data-testid="private-network-provider"]').text()).toBe('Provider: Tailscale')
+    expect(wrapper.text()).toContain('Tailscale is installed but turned off on this node.')
+    expect(wrapper.text()).toContain('Open Tailscale')
+    expect(wrapper.text()).not.toContain('Private Network')
     setExtension({ state: 'installed', enabled: true, ready: false })
     network.overview = { ...joined, state: 'signedOut', message: 'Signed out of Tailscale. Sign in again.' }
     wrapper = mount(PrivateNetworkCard, { props: { part: 'thisNode' } })
@@ -69,6 +83,17 @@ describe('PrivateNetworkCard', () => {
     expect(wrapper.text()).toContain(`Tailscale · ${ME}`)
     await wrapper.get('[data-testid="private-network-findable-switch"]').trigger('click')
     expect(setVisibility).toHaveBeenCalledWith({ privateNetwork: true })
+  })
+
+  it('autobyteus-737 AC-004: another network extension, with its own id and name, is found by its role and names the network', async () => {
+    setExtension({ id: 'wireguard-network', name: 'WireGuard', state: 'installed', enabled: true, ready: true })
+    let wrapper = mount(PrivateNetworkCard, { props: { part: 'thisNode' } })
+    expect(wrapper.text()).toContain(`WireGuard · ${ME}`)
+    expect(wrapper.text()).not.toContain('Tailscale ·')
+    setExtension({ id: 'wireguard-network', name: 'WireGuard', state: 'installed', enabled: false, ready: false })
+    wrapper = mount(PrivateNetworkCard, { props: { part: 'thisNode' } })
+    expect(wrapper.text()).toContain('WireGuard is installed but turned off on this node.')
+    expect(wrapper.text()).toContain('Open WireGuard')
   })
 
   it('TR-014 Asking to pair: a request over the network names the account; Accept; a plain-address request shows without the network', async () => {

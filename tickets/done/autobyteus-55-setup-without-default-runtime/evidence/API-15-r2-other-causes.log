@@ -1,0 +1,235 @@
+# API-15: node journey-claude-and-causes.mjs <out> (other causes)
+# Commit: 50324ace70 (product code = 4ae48d0fcd; server dist rebuilt from it)
+# Environment: Linux aarch64 container, root, Node v22.23.5, Chromium headless; own built node, own HOME and data root;
+#   real codex-cli 0.172.0 and claude 2.1.335; native model = loopback LM Studio stand-in
+# Date: 2026-12-07. Case: API-15
+
+## api15.json
+{
+  "startedAt": "2026-12-07T01:34:02.129Z",
+  "finishedAt": "2026-12-07T01:35:31.449Z",
+  "errors": [],
+  "cases": {
+    "API-15": {
+      "catalog": {
+        "provider": "ANTHROPIC",
+        "firstModel": "claude-fable-5"
+      },
+      "providerKeyMissing": {
+        "issues": [
+          {
+            "code": "RUNTIME_AUTHENTICATION_UNAVAILABLE",
+            "scope": "HOST_CAPABILITY",
+            "cause": {
+              "kind": "API_KEY_REQUIRED",
+              "runtimeKind": "autobyteus",
+              "providerName": "Anthropic"
+            },
+            "message": "Provider 'Anthropic' has no configured credential."
+          },
+          {
+            "code": "RUNTIME_AUTHENTICATION_UNAVAILABLE",
+            "scope": "HOST_CAPABILITY",
+            "cause": {
+              "kind": "API_KEY_REQUIRED",
+              "runtimeKind": "autobyteus",
+              "providerName": "Anthropic"
+            },
+            "message": "Provider 'Anthropic' has no configured credential."
+          }
+        ],
+        "zh-CN": {
+          "title": [
+            "Key Probe 暂时还不能运行"
+          ],
+          "problem": [
+            "Key Probe 设置为使用 Anthropic 的模型，但 AutoByteus 中还没有保存 Anthropic 的 API 密钥。"
+          ],
+          "effect": [
+            "在解决之前，Key Probe 无法启动它的智能体，所以暂时还不能进入。"
+          ],
+          "fixes": [
+            "在下方选择其他运行时或模型（例如 Claude、使用 API 密钥的模型或本地模型），然后点击“保存”。 或者在 设置 → API 密钥 中保存 Anthropic 的 API 密钥，然后点击“重新检查”。"
+          ],
+          "reasonUnderEnter": [
+            "暂时还不能运行：缺少 API 密钥。"
+          ],
+          "enterDisabled": true,
+          "links": [
+            {
+              "text": "设置 → API 密钥",
+              "href": "/settings?section=api-keys"
+            }
+          ]
+        },
+        "en": {
+          "title": [
+            "Key Probe can't run yet"
+          ],
+          "problem": [
+            "Key Probe is set to use a model from Anthropic, and no Anthropic API key is saved in AutoByteus."
+          ],
+          "effect": [
+            "Until this is fixed, Key Probe can't start its agents, so you can't enter it yet."
+          ],
+          "fixes": [
+            "Choose another runtime or model below (for example Claude, a model with an API key, or a local model), then press Save. Or save the Anthropic API key in Settings → API Keys, then press Check again."
+          ],
+          "reasonUnderEnter": [
+            "Can't run yet: an API key is missing."
+          ],
+          "enterDisabled": true,
+          "links": [
+            {
+              "text": "Settings → API Keys",
+              "href": "/settings?section=api-keys"
+            }
+          ]
+        },
+        "linkOpens": {
+          "url": "/settings?section=api-keys",
+          "apiKeysShown": true
+        },
+        "dummyKeySaved": true,
+        "afterKeySaved": {
+          "readiness": "RUNNABLE",
+          "notice": 0
+        }
+      },
+      "modelNotOffered": {
+        "issues": [
+          {
+            "code": "MODEL_UNAVAILABLE",
+            "scope": "HOST_CAPABILITY",
+            "cause": {
+              "kind": "MODEL_NOT_OFFERED",
+              "runtimeKind": "codex_app_server"
+            },
+            "message": "'gpt-0-not-offered' is not offered by Codex App Server now (for 'team /'). Refresh the model list and choose again."
+          },
+          {
+            "code": "MODEL_UNAVAILABLE",
+            "scope": "HOST_CAPABILITY",
+            "cause": {
+              "kind": "MODEL_NOT_OFFERED",
+              "runtimeKind": "codex_app_server"
+            },
+            "message": "'gpt-0-not-offered' is not offered by Codex App Server now (for 'team member /probe'). Refresh the model list and choose again."
+          }
+        ],
+        "zh-CN": {
+          "title": [
+            "Model Probe 暂时还不能运行"
+          ],
+          "problem": [
+            "Model Probe 设置使用的模型，这台电脑上的 Codex App Server 并不提供。"
+          ],
+          "effect": [
+            "在解决之前，Model Probe 无法启动它的智能体，所以暂时还不能进入。"
+          ],
+          "fixes": [
+            "在下方选择其他运行时或模型（例如 Claude、使用 API 密钥的模型或本地模型），然后点击“保存”。"
+          ],
+          "reasonUnderEnter": [
+            "暂时还不能运行：不提供该模型。"
+          ],
+          "enterDisabled": true,
+          "links": []
+        },
+        "en": {
+          "title": [
+            "Model Probe can't run yet"
+          ],
+          "problem": [
+            "Model Probe is set to use a model that Codex App Server doesn't offer on this computer."
+          ],
+          "effect": [
+            "Until this is fixed, Model Probe can't start its agents, so you can't enter it yet."
+          ],
+          "fixes": [
+            "Choose another runtime or model below (for example Claude, a model with an API key, or a local model), then press Save."
+          ],
+          "reasonUnderEnter": [
+            "Can't run yet: the model isn't offered."
+          ],
+          "enterDisabled": true,
+          "links": []
+        }
+      },
+      "runtimeNotAvailable": {
+        "issues": [
+          {
+            "code": "RUNTIME_UNAVAILABLE",
+            "scope": "HOST_CAPABILITY",
+            "cause": {
+              "kind": "RUNTIME_NOT_AVAILABLE",
+              "runtimeKind": "codex_app_server"
+            },
+            "message": "Codex App Server command '/root/.autobyteus-e2e/a55/world-causes-pQkE1M/no-such-codex' is not available."
+          },
+          {
+            "code": "RUNTIME_UNAVAILABLE",
+            "scope": "HOST_CAPABILITY",
+            "cause": {
+              "kind": "RUNTIME_NOT_AVAILABLE",
+              "runtimeKind": "codex_app_server"
+            },
+            "message": "Codex App Server command '/root/.autobyteus-e2e/a55/world-causes-pQkE1M/no-such-codex' is not available."
+          }
+        ],
+        "en": {
+          "title": [
+            "Model Probe can't run yet"
+          ],
+          "problem": [
+            "Model Probe is set to use Codex App Server, which isn't available on this computer."
+          ],
+          "effect": [
+            "Until this is fixed, Model Probe can't start its agents, so you can't enter it yet."
+          ],
+          "fixes": [
+            "Choose another runtime or model below (for example Claude, a model with an API key, or a local model), then press Save. Or install Codex App Server in Settings → Agent Runtimes, then press Check again."
+          ],
+          "reasonUnderEnter": [
+            "Can't run yet: Codex App Server isn't available."
+          ],
+          "enterDisabled": true,
+          "links": [
+            {
+              "text": "Settings → Agent Runtimes",
+              "href": "/settings?section=agent-runtimes"
+            }
+          ]
+        },
+        "linkOpens": {
+          "url": "/settings?section=agent-runtimes",
+          "agentRuntimesShown": true
+        },
+        "zh-CN": {
+          "title": [
+            "Model Probe 暂时还不能运行"
+          ],
+          "problem": [
+            "Model Probe 设置为使用 Codex App Server，但这台电脑上没有可用的 Codex App Server。"
+          ],
+          "effect": [
+            "在解决之前，Model Probe 无法启动它的智能体，所以暂时还不能进入。"
+          ],
+          "fixes": [
+            "在下方选择其他运行时或模型（例如 Claude、使用 API 密钥的模型或本地模型），然后点击“保存”。 或者在 设置 → 智能体运行时 中安装 Codex App Server，然后点击“重新检查”。"
+          ],
+          "reasonUnderEnter": [
+            "暂时还不能运行：Codex App Server 不可用。"
+          ],
+          "enterDisabled": true,
+          "links": [
+            {
+              "text": "设置 → 智能体运行时",
+              "href": "/settings?section=agent-runtimes"
+            }
+          ]
+        }
+      }
+    }
+  }
+}

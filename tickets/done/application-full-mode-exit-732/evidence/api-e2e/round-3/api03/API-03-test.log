@@ -1,0 +1,654 @@
+
+> @autobyteus/application-devkit@0.1.1 test /private/tmp/api732r3/wt/autobyteus-application-devkit
+> pnpm build && node --test tests/application-devkit.test.mjs tests/autobyteus-installation.test.mjs tests/autobyteus-engine.test.mjs tests/autobyteus-cli-engine.test.mjs tests/application-config-engine.test.mjs tests/application-config-format.test.mjs tests/hidden-line-editor.test.mjs
+
+
+> @autobyteus/application-devkit@0.1.1 build /private/tmp/api732r3/wt/autobyteus-application-devkit
+> tsc -p tsconfig.build.json
+
+TAP version 13
+# Subtest: openConfigureEngine: the capability is known first; run returns the result; the announcement goes to stderr
+ok 1 - openConfigureEngine: the capability is known first; run returns the result; the announcement goes to stderr
+  ---
+  duration_ms: 352.252458
+  type: 'test'
+  ...
+# Subtest: an engine without configureStandaloneApplication: canConfigure is false, and the runner refuses at run too
+ok 2 - an engine without configureStandaloneApplication: canConfigure is false, and the runner refuses at run too
+  ---
+  duration_ms: 42.547042
+  type: 'test'
+  ...
+# Subtest: the export's error passes through unchanged, and an installation below the minimum is refused first
+ok 3 - the export's error passes through unchanged, and an installation below the minimum is refused first
+  ---
+  duration_ms: 820.495667
+  type: 'test'
+  ...
+# Subtest: config list: stdout holds only the command's lines; the engine's own output and the announcement go to stderr
+ok 4 - config list: stdout holds only the command's lines; the engine's own output and the announcement go to stderr
+  ---
+  duration_ms: 122.694084
+  type: 'test'
+  ...
+# Subtest: config set types the value by the kind the package declares; an unknown kind is sent as text
+ok 5 - config set types the value by the kind the package declares; an unknown kind is sent as text
+  ---
+  duration_ms: 795.05175
+  type: 'test'
+  ...
+# Subtest: config set-secret: the secret reaches the engine only over its private channel and appears in no output
+ok 6 - config set-secret: the secret reaches the engine only over its private channel and appears in no output
+  ---
+  duration_ms: 235.051917
+  type: 'test'
+  ...
+# Subtest: config set-secret with an engine that cannot configure: refused with the update line before any prompt
+ok 7 - config set-secret with an engine that cannot configure: refused with the update line before any prompt
+  ---
+  duration_ms: 167.366833
+  type: 'test'
+  ...
+# Subtest: config list from a newer engine: unknown words are shown as given, extra properties ignored, the command succeeds
+ok 8 - config list from a newer engine: unknown words are shown as given, extra properties ignored, the command succeeds
+  ---
+  duration_ms: 120.036792
+  type: 'test'
+  ...
+# Subtest: known secret states map to Set, Not set and Vault unavailable
+ok 9 - known secret states map to Set, Not set and Vault unavailable
+  ---
+  duration_ms: 1.249458
+  type: 'test'
+  ...
+# Subtest: known value sources map to "= value", "= value (default)" and "(none)"
+ok 10 - known value sources map to "= value", "= value (default)" and "(none)"
+  ---
+  duration_ms: 0.778792
+  type: 'test'
+  ...
+# Subtest: an unknown secret state is shown as given, never as another state
+ok 11 - an unknown secret state is shown as given, never as another state
+  ---
+  duration_ms: 0.249083
+  type: 'test'
+  ...
+# Subtest: an unknown value source is shown with its word, or (none) without a value
+ok 12 - an unknown value source is shown with its word, or (none) without a value
+  ---
+  duration_ms: 0.1115
+  type: 'test'
+  ...
+# Subtest: an unknown kind is shown as given
+ok 13 - an unknown kind is shown as given
+  ---
+  duration_ms: 0.380958
+  type: 'test'
+  ...
+# Subtest: extra properties are ignored and missing optional properties are (none)
+ok 14 - extra properties are ignored and missing optional properties are (none)
+  ---
+  duration_ms: 0.446125
+  type: 'test'
+  ...
+# Subtest: a field's readiness issues and its own issue are printed once each
+ok 15 - a field's readiness issues and its own issue are printed once each
+  ---
+  duration_ms: 0.223625
+  type: 'test'
+  ...
+# Subtest: the changed field's line, or its key when the result does not have it
+ok 16 - the changed field's line, or its key when the result does not have it
+  ---
+  duration_ms: 0.114709
+  type: 'test'
+  ...
+# Subtest: values are typed by the declared kind; text that is not of the kind's form, and an unknown kind, stay text
+ok 17 - values are typed by the declared kind; text that is not of the kind's form, and an unknown kind, stay text
+  ---
+  duration_ms: 0.436167
+  type: 'test'
+  ...
+# Subtest: create materializes the canonical source/dist project layout
+ok 18 - create materializes the canonical source/dist project layout
+  ---
+  duration_ms: 18.2395
+  type: 'test'
+  ...
+# Subtest: create writes the starter .gitignore (kept as `gitignore` in the template: npm and pnpm never pack a .gitignore)
+ok 19 - create writes the starter .gitignore (kept as `gitignore` in the template: npm and pnpm never pack a .gitignore)
+  ---
+  duration_ms: 8.807167
+  type: 'test'
+  ...
+# Subtest: create writes the starter pnpm-workspace.yaml that approves esbuild's build script (pnpm 11 and later fail the install without it)
+ok 20 - create writes the starter pnpm-workspace.yaml that approves esbuild's build script (pnpm 11 and later fail the install without it)
+  ---
+  duration_ms: 9.8895
+  type: 'test'
+  ...
+# Subtest: pack emits a valid importable package under dist/importable-package
+ok 21 - pack emits a valid importable package under dist/importable-package
+  ---
+  duration_ms: 45.321084
+  type: 'test'
+  ...
+# Subtest: pack validates the real Brief Studio Team package through every current definition root
+ok 22 - pack validates the real Brief Studio Team package through every current definition root
+  ---
+  duration_ms: 61.607875
+  type: 'test'
+  ...
+# Subtest: pack builds a Team slot package without the engine's standalone Team-scope default check (validate runs it)
+ok 23 - pack builds a Team slot package without the engine's standalone Team-scope default check (validate runs it)
+  ---
+  duration_ms: 55.496833
+  type: 'test'
+  ...
+# Subtest: atomic development pack keeps generated package metadata canonical after staging rename
+ok 24 - atomic development pack keeps generated package metadata canonical after staging rename
+  ---
+  duration_ms: 30.226875
+  type: 'test'
+  ...
+# Subtest: validator rejects stale manifests, nested exposure authority, and six-flag backend bundles
+    # Subtest: stale-application-v4
+    ok 1 - stale-application-v4
+      ---
+      duration_ms: 31.695833
+      type: 'test'
+      ...
+    # Subtest: nested-application-exposures
+    ok 2 - nested-application-exposures
+      ---
+      duration_ms: 27.888167
+      type: 'test'
+      ...
+    # Subtest: secret-configuration-field-with-default
+    ok 3 - secret-configuration-field-with-default
+      ---
+      duration_ms: 33.608208
+      type: 'test'
+      ...
+    # Subtest: missing-websocket-exposure
+    ok 4 - missing-websocket-exposure
+      ---
+      duration_ms: 28.032625
+      type: 'test'
+      ...
+    1..4
+ok 25 - validator rejects stale manifests, nested exposure authority, and six-flag backend bundles
+  ---
+  duration_ms: 122.117709
+  type: 'test'
+  ...
+# Subtest: validator accepts declared configuration fields of every kind
+ok 26 - validator accepts declared configuration fields of every kind
+  ---
+  duration_ms: 28.905167
+  type: 'test'
+  ...
+# Subtest: validator reports actionable diagnostics for missing generated files
+ok 27 - validator reports actionable diagnostics for missing generated files
+  ---
+  duration_ms: 29.757625
+  type: 'test'
+  ...
+# Subtest: validator rejects an explicit v6 backend-definition compatibility fixture
+ok 28 - validator rejects an explicit v6 backend-definition compatibility fixture
+  ---
+  duration_ms: 25.917833
+  type: 'test'
+  ...
+# Subtest: pack rejects unsafe application ids before package writes
+    # Subtest: ../escaped
+    ok 1 - ../escaped
+      ---
+      duration_ms: 10.246
+      type: 'test'
+      ...
+    # Subtest: a/b
+    ok 2 - a/b
+      ---
+      duration_ms: 8.476917
+      type: 'test'
+      ...
+    1..2
+ok 29 - pack rejects unsafe application ids before package writes
+  ---
+  duration_ms: 18.992917
+  type: 'test'
+  ...
+# Subtest: pack validates generated application roots as direct applications children
+ok 30 - pack validates generated application roots as direct applications children
+  ---
+  duration_ms: 7.131958
+  type: 'test'
+  ...
+# Subtest: pack rejects agents and agent-teams source/output overlap before output cleanup
+    # Subtest: agentsDir
+    ok 1 - agentsDir
+      ---
+      duration_ms: 5.688542
+      type: 'test'
+      ...
+    # Subtest: agentTeamsDir
+    ok 2 - agentTeamsDir
+      ---
+      duration_ms: 5.865125
+      type: 'test'
+      ...
+    1..2
+ok 31 - pack rejects agents and agent-teams source/output overlap before output cleanup
+  ---
+  duration_ms: 11.8415
+  type: 'test'
+  ...
+# Subtest: validator reports unsafe local application ids in generated packages
+ok 32 - validator reports unsafe local application ids in generated packages
+  ---
+  duration_ms: 30.461333
+  type: 'test'
+  ...
+# Subtest: controlled development browser retains and explicitly reloads the active page
+ok 33 - controlled development browser retains and explicitly reloads the active page
+  ---
+  duration_ms: 281.019917
+  type: 'test'
+  ...
+# Subtest: project watcher replaces resolved input subscriptions after config changes
+ok 34 - project watcher replaces resolved input subscriptions after config changes
+  ---
+  duration_ms: 332.207792
+  type: 'test'
+  ...
+# Subtest: Studio client imports once, refreshes the existing package, resolves current identity, and then reloads its backend
+ok 35 - Studio client imports once, refreshes the existing package, resolves current identity, and then reloads its backend
+  ---
+  duration_ms: 4.195833
+  type: 'test'
+  ...
+# Subtest: pack needs no AutoByteus installation, with standalone enabled
+ok 36 - pack needs no AutoByteus installation, with standalone enabled
+  ---
+  duration_ms: 152.346958
+  type: 'test'
+  ...
+# Subtest: validate --target package passes without an installation
+ok 37 - validate --target package passes without an installation
+  ---
+  duration_ms: 104.009875
+  type: 'test'
+  ...
+# Subtest: validate (standalone check), start and dev refuse without an installation, with the fix and no stack trace
+not ok 38 - validate (standalone check), start and dev refuse without an installation, with the fix and no stack trace
+  ---
+  duration_ms: 2272.3145
+  type: 'test'
+  location: '/private/tmp/api732r3/wt/autobyteus-application-devkit/tests/autobyteus-cli-engine.test.mjs:113:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    validate: Using AutoByteus 1.5.15-beta.10 at /Applications/AutoByteus.app
+    AgentFactory (Singleton) initialized.
+    Package is valid: /private/tmp/api732r3/wt/autobyteus-application-devkit/.tmp-tests/cli-engine-75969/no-installation-1796537172506/sample-app/dist/importable-package
+    
+    
+    0 !== 1
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 1
+  actual: 0
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///private/tmp/api732r3/wt/autobyteus-application-devkit/tests/autobyteus-cli-engine.test.mjs:117:12)
+    async Test.run (node:internal/test_runner/test:1054:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: validate runs the engine check in the given installation and names it
+ok 39 - validate runs the engine check in the given installation and names it
+  ---
+  duration_ms: 281.840542
+  type: 'test'
+  ...
+# Subtest: AUTOBYTEUS_INSTALLATION selects the installation, and a built server folder needs no version
+ok 40 - AUTOBYTEUS_INSTALLATION selects the installation, and a built server folder needs no version
+  ---
+  duration_ms: 135.876625
+  type: 'test'
+  ...
+# Subtest: validate fails with the engine message and exit code 1 when the engine refuses the package
+ok 41 - validate fails with the engine message and exit code 1 when the engine refuses the package
+  ---
+  duration_ms: 393.337125
+  type: 'test'
+  ...
+# Subtest: an installation older than the devkit minimum is refused before any engine work, by validate and start
+ok 42 - an installation older than the devkit minimum is refused before any engine work, by validate and start
+  ---
+  duration_ms: 540.236541
+  type: 'test'
+  ...
+# Subtest: start serves through the engine and Ctrl-C stops the host once and leaves no process
+ok 43 - start serves through the engine and Ctrl-C stops the host once and leaves no process
+  ---
+  duration_ms: 295.6105
+  type: 'test'
+  ...
+# Subtest: dev packs, serves through the engine, restarts the host on a source change and stops cleanly
+ok 44 - dev packs, serves through the engine, restarts the host on a source change and stops cleanly
+  ---
+  duration_ms: 2306.550042
+  type: 'test'
+  ...
+# Subtest: dev reports an engine crash, keeps watching and starts a new host on the next change
+ok 45 - dev reports an engine crash, keeps watching and starts a new host on the next change
+  ---
+  duration_ms: 2295.085792
+  type: 'test'
+  ...
+# Subtest: Ctrl-C on dev and on start force-stops an engine whose close never yields, and leaves no process
+ok 46 - Ctrl-C on dev and on start force-stops an engine whose close never yields, and leaves no process
+  ---
+  duration_ms: 17294.099375
+  type: 'test'
+  ...
+# Subtest: closing the terminal that runs dev or start closes the host once and leaves no process
+ok 47 - closing the terminal that runs dev or start closes the host once and leaves no process
+  ---
+  duration_ms: 1601.991041
+  type: 'test'
+  ...
+# Subtest: start exits 1 when the engine stops by itself
+ok 48 - start exits 1 when the engine stops by itself
+  ---
+  duration_ms: 583.26875
+  type: 'test'
+  ...
+# Subtest: minimum check orders beta releases and names both versions on refusal
+ok 49 - minimum check orders beta releases and names both versions on refusal
+  ---
+  duration_ms: 1.03875
+  type: 'test'
+  ...
+# Subtest: the recorded minimum is a valid AutoByteus release version
+ok 50 - the recorded minimum is a valid AutoByteus release version
+  ---
+  duration_ms: 0.120542
+  type: 'test'
+  ...
+# Subtest: validate runs the engine check in a separate process and reports the installation version
+ok 51 - validate runs the engine check in a separate process and reports the installation version
+  ---
+  duration_ms: 220.673417
+  type: 'test'
+  ...
+# Subtest: validate rejects with the engine message when the engine refuses the package
+ok 52 - validate rejects with the engine message when the engine refuses the package
+  ---
+  duration_ms: 478.285167
+  type: 'test'
+  ...
+# Subtest: a server folder runs under the developer Node with no version line and no minimum check
+ok 53 - a server folder runs under the developer Node with no version line and no minimum check
+  ---
+  duration_ms: 39.658625
+  type: 'test'
+  ...
+# Subtest: an installation older than the minimum is refused before the engine is imported
+ok 54 - an installation older than the minimum is refused before the engine is imported
+  ---
+  duration_ms: 489.470208
+  type: 'test'
+  ...
+# Subtest: host starts, passes the input to the engine and stops by IPC with one close and a clean exit
+ok 55 - host starts, passes the input to the engine and stops by IPC with one close and a clean exit
+  ---
+  duration_ms: 303.264333
+  type: 'test'
+  ...
+# Subtest: an engine that exits before it is ready is a failure that names the exit code
+ok 56 - an engine that exits before it is ready is a failure that names the exit code
+  ---
+  duration_ms: 293.749542
+  type: 'test'
+  ...
+# Subtest: an executable that cannot start is a failure, not a hang
+ok 57 - an executable that cannot start is a failure, not a hang
+  ---
+  duration_ms: 4.833666
+  type: 'test'
+  ...
+# Subtest: an engine that crashes after ready is reported through exited; stop then does nothing
+ok 58 - an engine that crashes after ready is reported through exited; stop then does nothing
+  ---
+  duration_ms: 597.014167
+  type: 'test'
+  ...
+# Subtest: stop does not report the engine as crashed
+ok 59 - stop does not report the engine as crashed
+  ---
+  duration_ms: 285.096791
+  type: 'test'
+  ...
+# Subtest: an engine that never finishes closing is force-killed after the stop timeout
+ok 60 - an engine that never finishes closing is force-killed after the stop timeout
+  ---
+  duration_ms: 725.123958
+  type: 'test'
+  ...
+# The AutoByteus engine could not close the host: closing the host took longer than 10000ms
+# Subtest: the runner gives up on a host that never closes after its own 10 s budget, before the controller would force-kill
+ok 61 - the runner gives up on a host that never closes after its own 10 s budget, before the controller would force-kill
+  ---
+  duration_ms: 10452.60525
+  type: 'test'
+  ...
+# Subtest: Ctrl-C: SIGINT to the process group closes the host once and leaves no process
+ok 62 - Ctrl-C: SIGINT to the process group closes the host once and leaves no process
+  ---
+  duration_ms: 269.254625
+  type: 'test'
+  ...
+# Subtest: terminal close with the terminal gone: the host closes once, the engine process and the devkit exit, no process is left
+ok 63 - terminal close with the terminal gone: the host closes once, the engine process and the devkit exit, no process is left
+  ---
+  duration_ms: 1363.294834
+  type: 'test'
+  ...
+# Subtest: terminal close with an engine that never finishes closing: the devkit stays to force-kill it, then exits
+ok 64 - terminal close with an engine that never finishes closing: the devkit stays to force-kill it, then exits
+  ---
+  duration_ms: 15815.735542
+  type: 'test'
+  ...
+# Subtest: a write error on the runner's stdout during close does not end the close
+ok 65 - a write error on the runner's stdout during close does not end the close
+  ---
+  duration_ms: 498.016416
+  type: 'test'
+  ...
+# Subtest: SIGTERM to the devkit stops the host once through IPC
+ok 66 - SIGTERM to the devkit stops the host once through IPC
+  ---
+  duration_ms: 299.164917
+  type: 'test'
+  ...
+# Subtest: a devkit killed outright still closes the host: the lost IPC channel starts the close
+ok 67 - a devkit killed outright still closes the host: the lost IPC channel starts the close
+  ---
+  duration_ms: 263.74925
+  type: 'test'
+  ...
+# Subtest: an engine crash ends the stand-in start command with an error
+ok 68 - an engine crash ends the stand-in start command with an error
+  ---
+  duration_ms: 531.86275
+  type: 'test'
+  ...
+# Subtest: an explicit .app path is an installation run in Node mode
+ok 69 - an explicit .app path is an installation run in Node mode
+  ---
+  duration_ms: 22.294458
+  type: 'test'
+  ...
+# Subtest: an extracted Linux AppImage folder is an installation
+ok 70 - an extracted Linux AppImage folder is an installation
+  ---
+  duration_ms: 4.335459
+  type: 'test'
+  ...
+# Subtest: a Windows install folder is an installation
+ok 71 - a Windows install folder is an installation
+  ---
+  duration_ms: 1.944166
+  type: 'test'
+  ...
+# Subtest: an executable path finds its resources folder, on macOS and elsewhere
+ok 72 - an executable path finds its resources folder, on macOS and elsewhere
+  ---
+  duration_ms: 4.661834
+  type: 'test'
+  ...
+# Subtest: a built server folder is run by the developer Node and has no version source
+ok 73 - a built server folder is run by the developer Node and has no version source
+  ---
+  duration_ms: 2.013542
+  type: 'test'
+  ...
+# Subtest: a server folder without a build says to build it
+ok 74 - a server folder without a build says to build it
+  ---
+  duration_ms: 1.179834
+  type: 'test'
+  ...
+# Subtest: a packed AppImage is refused with the extraction command
+ok 75 - a packed AppImage is refused with the extraction command
+  ---
+  duration_ms: 0.638291
+  type: 'test'
+  ...
+# Subtest: a folder that is no installation and a missing path are refused with a fix
+ok 76 - a folder that is no installation and a missing path are refused with a fix
+  ---
+  duration_ms: 0.829542
+  type: 'test'
+  ...
+# Subtest: an installation without an engine is refused
+ok 77 - an installation without an engine is refused
+  ---
+  duration_ms: 1.487917
+  type: 'test'
+  ...
+# Subtest: the order is --autobyteus, then AUTOBYTEUS_INSTALLATION, then the standard location
+ok 78 - the order is --autobyteus, then AUTOBYTEUS_INSTALLATION, then the standard location
+  ---
+  duration_ms: 6.04625
+  type: 'test'
+  ...
+# Subtest: a wrong explicit location is refused and never falls through to the environment
+ok 79 - a wrong explicit location is refused and never falls through to the environment
+  ---
+  duration_ms: 3.461958
+  type: 'test'
+  ...
+# Subtest: standard install locations per operating system
+ok 80 - standard install locations per operating system
+  ---
+  duration_ms: 0.245167
+  type: 'test'
+  ...
+# Subtest: the standard location is found on macOS and Windows, and a missing one says how to install
+not ok 81 - the standard location is found on macOS and Windows, and a missing one says how to install
+  ---
+  duration_ms: 3.533625
+  type: 'test'
+  location: '/private/tmp/api732r3/wt/autobyteus-application-devkit/tests/autobyteus-installation.test.mjs:184:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    + actual - expected
+    
+    + '/Applications/AutoByteus.app'
+    - '/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/abx-installation-home-NK8vsm/Applications/AutoByteus.app'
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: '/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/abx-installation-home-NK8vsm/Applications/AutoByteus.app'
+  actual: '/Applications/AutoByteus.app'
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///private/tmp/api732r3/wt/autobyteus-application-devkit/tests/autobyteus-installation.test.mjs:195:10)
+    async Test.run (node:internal/test_runner/test:1054:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: Enter ends the line; printable text, pasted text and non-ASCII are kept as typed
+ok 82 - Enter ends the line; printable text, pasted text and non-ASCII are kept as typed
+  ---
+  duration_ms: 0.939583
+  type: 'test'
+  ...
+# Subtest: Backspace removes the last character; Ctrl-U clears the line
+ok 83 - Backspace removes the last character; Ctrl-U clears the line
+  ---
+  duration_ms: 1.967708
+  type: 'test'
+  ...
+# Subtest: arrow keys, Delete, Home, function keys and bracketed-paste markers are ignored as whole sequences
+ok 84 - arrow keys, Delete, Home, function keys and bracketed-paste markers are ignored as whole sequences
+  ---
+  duration_ms: 0.271292
+  type: 'test'
+  ...
+# Subtest: a CSI or SS3 sequence split across writes is still ignored as a whole
+ok 85 - a CSI or SS3 sequence split across writes is still ignored as a whole
+  ---
+  duration_ms: 0.078916
+  type: 'test'
+  ...
+# Subtest: a bare Escape before the first character has no effect
+ok 86 - a bare Escape before the first character has no effect
+  ---
+  duration_ms: 0.124167
+  type: 'test'
+  ...
+# Subtest: a bare Escape between characters has no effect on the text after it
+ok 87 - a bare Escape between characters has no effect on the text after it
+  ---
+  duration_ms: 0.051959
+  type: 'test'
+  ...
+# Subtest: a bare Escape before a capital O or a [ does not start a sequence
+ok 88 - a bare Escape before a capital O or a [ does not start a sequence
+  ---
+  duration_ms: 0.15125
+  type: 'test'
+  ...
+# Subtest: a bare Escape before Enter: the line still ends at that Enter
+ok 89 - a bare Escape before Enter: the line still ends at that Enter
+  ---
+  duration_ms: 0.050834
+  type: 'test'
+  ...
+# Subtest: ESC and one character in the same write (an Alt key) is still dropped as one key
+ok 90 - ESC and one character in the same write (an Alt key) is still dropped as one key
+  ---
+  duration_ms: 0.268375
+  type: 'test'
+  ...
+# Subtest: Ctrl-C cancels; Ctrl-D cancels on an empty line and is ignored otherwise; other control characters are ignored
+ok 91 - Ctrl-C cancels; Ctrl-D cancels on an empty line and is ignored otherwise; other control characters are ignored
+  ---
+  duration_ms: 0.4125
+  type: 'test'
+  ...
+1..91
+# tests 99
+# suites 0
+# pass 97
+# fail 2
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 33290.870667
+ ELIFECYCLE  Test failed. See above for more details.

@@ -9,6 +9,7 @@ import {
   Resolver,
 } from "type-graphql";
 import { GraphQLJSON } from "graphql-scalars";
+import { RunOwnedByApplicationError } from "../../../runtime-management/domain/application-owned-run.js";
 import { runtimeKindFromString } from "../../../runtime-management/runtime-kind-enum.js";
 import {
   getStudioAgentRunService,
@@ -30,6 +31,10 @@ export class TerminateAgentRunResult {
 
   @Field(() => String)
   message!: string;
+
+  /** A refusal's code: `RUN_OWNED_BY_APPLICATION` for a member run of an application's team (autobyteus-732). */
+  @Field(() => String, { nullable: true })
+  code?: string | null;
 }
 
 @InputType()
@@ -152,6 +157,7 @@ export class AgentRunResolver {
     try {
       return await this.agentRunService.terminateAgentRun(agentRunId);
     } catch (error) {
+      if (error instanceof RunOwnedByApplicationError) return { success: false, message: error.message, code: error.code };
       logger.error(`Error terminating agent run with ID ${agentRunId}: ${String(error)}`);
       return {
         success: false,

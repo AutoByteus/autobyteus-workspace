@@ -7,7 +7,7 @@ import type { ExtensionItem } from '~/types/extensions'
 
 /** The common extension card in each state of the list payload (VIS-V1…V13; ui-ux-spec card component). */
 const item = (overrides: Partial<ExtensionItem> = {}): ExtensionItem => ({
-  id: 'voice-input', name: 'Voice Input', description: 'Dictate instead of typing.', platforms: ['darwin-arm64', 'win32-x64'],
+  id: 'voice-input', name: 'Voice Input', description: 'Dictate instead of typing.', platforms: ['darwin-arm64', 'win32-x64'], provides: null,
   translations: { 'zh-CN': { name: '语音输入', description: '用说话代替打字。' } }, state: 'notInstalled', catalogVersion: '1.0.0',
   notAvailableReason: null, progress: null, installedVersion: null, enabled: null, ready: null, message: null, starting: false,
   update: null, failureMessage: null, ...overrides,

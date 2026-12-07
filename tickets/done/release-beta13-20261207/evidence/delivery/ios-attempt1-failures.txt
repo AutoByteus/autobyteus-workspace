@@ -1,0 +1,26 @@
+# iOS App Store Connect Release 47756236252, attempt 1, job 146420705114 'Build And Test iOS App'
+# Excerpt of 'gh run view 47756236252 --log-failed' (the lines that show the cause)
+--- UI test results
+2026-12-07T05:46:46.3024900Z Test Case '-[AutoByteusMobileUITests.AutoByteusMobileUITests testFakeNodeOpensAndRestoresWithFakeMobileMarker]' passed (87.007 seconds).
+2026-12-07T05:47:13.9454720Z Test Case '-[AutoByteusMobileUITests.AutoByteusMobileUITests testUnreachableNodeShowsNativeDiagnosticWhenSmokeEnvironmentIsPresent]' passed (27.652 seconds).
+2026-12-07T05:48:30.8507980Z Test Case '-[AutoByteusMobileUITests.DemoUITests testAKeptShareIsUsedOnce]' passed (75.505 seconds).
+2026-12-07T05:49:43.0627110Z Test Case '-[AutoByteusMobileUITests.DemoUITests testFirstScreen]' failed (73.367 seconds).
+2026-12-07T05:50:35.2020620Z Test Case '-[AutoByteusMobileUITests.DemoUITests testScanningTheDemoCodeOpensTheDemo]' failed (52.279 seconds).
+2026-12-07T05:51:13.9515720Z Test Case '-[AutoByteusMobileUITests.DemoUITests testTheDemoLinkOpensTheDemo]' passed (38.452 seconds).
+2026-12-07T05:51:45.1116880Z Test Case '-[AutoByteusMobileUITests.DemoUITests testTheDemoWebViewBlocksTheNetwork]' passed (31.430 seconds).
+2026-12-07T05:52:43.6606960Z Test Case '-[AutoByteusMobileUITests.DemoUITests testTryDemoThenLeaveDemoThenColdLaunch]' passed (58.545 seconds).
+--- the two errors
+2026-12-07T05:49:36.6694020Z /Users/runner/work/autobyteus-workspace/autobyteus-workspace/autobyteus-ios/AutoByteusMobileUITests/DemoUITests.swift:127: error: -[AutoByteusMobileUITests.DemoUITests testFirstScreen] : Failed to terminate org.autobyteus.mobile:31370: Failed to terminate org.autobyteus.mobile:0
+2026-12-07T05:50:34.5667240Z /Users/runner/work/autobyteus-workspace/autobyteus-workspace/autobyteus-ios/AutoByteusMobileUITests/DemoUITests.swift:48: error: -[AutoByteusMobileUITests.DemoUITests testScanningTheDemoCodeOpensTheDemo] : XCTAssertTrue failed
+--- testScanningTheDemoCodeOpensTheDemo: the tap, then the first checks for a message the app shows for 0.7 s
+2026-12-07T05:50:02.3539350Z     t =    19.15s             Tap "start.scan" Button
+2026-12-07T05:50:03.2810490Z     t =    20.27s                 Synthesize event
+2026-12-07T05:50:04.8041730Z     t =    21.32s             Waiting 30.0s for "Demo code found" StaticText to exist
+2026-12-07T05:50:06.3711420Z     t =    22.38s                     Checking existence of `"Demo code found" StaticText`
+2026-12-07T05:50:09.2903940Z     t =    26.33s                     Checking existence of `"Demo code found" StaticText`
+--- end
+2026-12-07T05:53:20.7735980Z Failing tests:
+2026-12-07T05:53:20.8590160Z 	DemoUITests.testFirstScreen()
+2026-12-07T05:53:20.8701180Z 	DemoUITests.testScanningTheDemoCodeOpensTheDemo()
+2026-12-07T05:53:20.8922150Z ** TEST FAILED **
+2026-12-07T05:53:26.4526950Z ##[error]Process completed with exit code 65.

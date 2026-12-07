@@ -13,6 +13,7 @@ describe('nodeEndpoints', () => {
     expect(endpoints.orgWs).toBe('ws://localhost:29695/ws/agent-org');
     expect(endpoints.terminalWs).toBe('ws://localhost:29695/ws/terminal');
     expect(endpoints.fileExplorerWs).toBe('ws://localhost:29695/ws/file-explorer');
+    expect(endpoints.runningApplicationsWs).toBe('ws://localhost:29695/ws/applications/running');
     expect(endpoints.health).toBe('http://localhost:29695/rest/health');
   });
 

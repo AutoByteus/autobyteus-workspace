@@ -2,8 +2,10 @@
 
 ## Scope
 
-When an agent definition's tools change, every running agent with that
-definition gets its new tool list, with its conversation kept:
+When an agent definition's tools change, or the configured MCP tools available
+change (the startup load, a re-discovery, a server enabled, disabled or deleted;
+autobyteus-741), every running agent concerned gets its new tool list, with its
+conversation kept:
 
 - at once where its runtime can take a new list in a running session
   (AutoByteus, Claude, Antigravity): from the runtime's next model call;
@@ -22,6 +24,8 @@ notice of what changed, and the user sees a "Tools updated" notice row in the ru
 - `src/tool-list-updates/services/tool-list-update-notice-builder.ts`
 - `src/tool-list-updates/providers/seen-tool-names-store.ts`
 - `src/agent-definition/services/agent-definition-change-signal.ts`
+- `src/mcp-server-management/services/configured-mcp-tool-change-signal.ts`
+  (written only by `McpConfigService`)
 - `src/agent-execution/domain/agent-run-platform-notices.ts`
 - backends: `applyDefinitionTools` / `getToolNames` on each `AgentRunBackend`;
   `src/agent-execution/backends/shared/runtime-session-reopen.ts` (the failed
@@ -30,7 +34,12 @@ notice of what changed, and the user sees a "Tools updated" notice row in the ru
 - Agent Tools endpoint: `replaceForRun` / `describeForRun` and
   `AgentToolsMcpSessionStreams` (see [Agent Tools MCP Server](./agent_tools_mcp_server.md#live-tool-list))
 
-## Change Signal
+## Change Signals
+
+Two signals start a pass: `onDefinitionsChanged` for definition changes and
+`onConfiguredToolsChanged` for changes of configured MCP tools (see
+[Configured MCP Tools](#configured-mcp-tools)). Both request the same coalesced
+pass.
 
 `AgentDefinitionChangeSignal` is one signal for every way an agent definition
 can change. It carries no IDs: definitions are read on demand by ID, so the
@@ -48,20 +57,59 @@ team-local, org-owned and application-owned agents alike. Its sources:
 On each signal `ToolListUpdateService` runs one pass over the tracked runs (a
 signal during a pass asks for exactly one more pass). For each run it re-reads
 the run's definition (a missing definition leaves the run as it is) and calls
-`AgentRun.applyDefinitionTools(definition)`. The backend compares the
-definition's tools with what its runtime has and returns
-`{ kind, toolNames }`:
+`AgentRun.applyDefinitionTools(definition)`. The backend always resolves the
+definition against the tools available now, even an unchanged definition (a
+configured MCP tool may have come or gone), and returns `{ kind, toolNames }`.
+Whether anything changed is decided by the owner of the resolution:
+`AgentToolMcpSessionService.replaceForRun` replaces and notifies nothing when
+the exposure, the enabled tools and the route table are the same (application
+routes compared by identity and `declarationSnapshot.fingerprint`); the native
+backend compares the names before and after `Agent.replaceTools`. A run's
+applies run one after another.
 
 | Runtime | How it takes the list | Result |
 | --- | --- | --- |
-| AutoByteus | `Agent.replaceTools`: the next LLM call lists the new tools; a tool whose name stays keeps its existing instance; removed and unused instances are cleaned up | `applied` |
-| Claude | the Agent Tools session is replaced (the CLI re-lists over its held GET stream); the run context keeps the exposure for later process generations; tools in the current descriptor are allowed without asking | `applied` |
-| AGY | the Agent Tools session is replaced (AGY re-lists over its held GET stream) | `applied` |
+| AutoByteus | `Agent.replaceTools`: the next LLM call lists the new tools; a tool whose name stays keeps its existing instance; removed and unused instances are cleaned up | `applied` (`unchanged` when the names are the same) |
+| Claude | the Agent Tools session is replaced (the CLI re-lists over its held GET stream); the run context keeps the exposure for later process generations; tools in the current descriptor are allowed without asking | `applied` (`unchanged` when the names are the same) |
+| AGY | the Agent Tools session is replaced (AGY re-lists over its held GET stream) | `applied` (`unchanged` when the names are the same) |
 | Codex | the session is replaced (removal enforced at once); `reopenPending` is set | `on_next_turn` |
 | Grok | the session is replaced (removal enforced at once); `reopenPending` is set | `on_next_turn` |
 
 An unchanged list (a save without tool changes, or a change reverted before the
 next turn start) returns `unchanged` and needs no reopen.
+
+## Configured MCP Tools
+
+`McpConfigService` is the only code that changes configured MCP tools in the
+tool registry, and it signals every change through its
+`ConfiguredMcpToolChangeSignal` (`toolChanges`): an operation that replaces a
+server's tools (the startup load `loadAllAndRegister`, a re-discovery, the
+re-registration after a move to the vault) runs inside `runReplacement`, which
+tells the listeners when it ends, with success or failure; an unregistration
+(a server disabled or deleted) calls `notifyChanged`. The signal carries no
+data. `createToolListUpdates` subscribes `onConfiguredToolsChanged` to it.
+
+The configured MCP tools are **settled** when no declared startup load is
+pending and no replacement runs. A new signal is settled. The Studio start path
+(`server-runtime.ts`) declares the startup load with
+`getMcpConfigService().declareStartupLoad()` right after `buildStudioServer`,
+before restart resume and the background task that runs the load; the load
+completes it when it ends, also when it fails (a failing config read included).
+A host that runs no startup load declares nothing: the in-process E2E host is
+settled, and the standalone application host, which registers no configured MCP
+tools, passes `NO_CONFIGURED_MCP_TOOL_CHANGES`.
+
+A removal is announced only when it is **confirmed** for the run: the tools are
+settled, and the run was re-resolved after the last configured-tool change
+(`onConfiguredToolsChanged` counts each change at once; each run keeps the count
+it read before its last re-resolution). Until then neither the notice nor the
+seen record changes, so a run restored before its MCP servers are loaded never
+hears that their tools are gone; if the load ends without a tool, the removal is
+announced then. Additions are announced at once.
+
+Every run is re-resolved once when it is tracked, before its tracking settles:
+a run whose tools were resolved in its preparation, before a change, still gets
+them, and its first input waits for that.
 
 ## Reopen (Codex, Grok)
 
@@ -129,7 +177,9 @@ search_memory." once, when its seen record was written before that.
 - A run waiting for a reopen gets it only with a `start_turn` dispatch, the one
   that reopens its runtime.
 - A busy run whose runtime took the change at once gets it now through
-  `AgentRun.postUserMessage`, as skill notices do.
+  `AgentRun.postUserMessage`, as skill notices do. It is offered after every
+  apply, whatever the kind, so a removal that a later pass confirms reaches a
+  busy run too; a notice already on its way is not sent twice.
 - A delivered notice publishes the run's `SYSTEM_TASK_NOTIFICATION`; the web
   shows it as a "Tools updated" notice row (its own light row, autobyteus-585) with "Now available: … No longer
   available: …". A notice not delivered stays pending for the next input.
@@ -151,10 +201,12 @@ migration. Runs without a memory folder keep the record in memory only.
 
 Both hosts (`build-studio-server.ts`, `start-standalone-application-host.ts`)
 create it through `compositions/platform-notice-sources.ts`, with the host
-definition services' change signal, together with skill and background task
+definition services' change signal and the host's configured MCP tools (the
+Studio: `getMcpConfigService().toolChanges`; the standalone host:
+`NO_CONFIGURED_MCP_TOOL_CHANGES`), together with skill and background task
 notices, and pass `new AgentRunPlatformNotices([...sources])` (tool list first)
-as `platformInputNotices`. Shutdown closes it first (no new passes; it waits for
-passes and record writes in progress).
+as `platformInputNotices`. Shutdown closes it first (both subscriptions end, no
+new passes; it waits for passes and record writes in progress).
 
 The same signal also drives [Skill Update Notices](./skill_update_notices.md):
 a skill added to or removed from the definition is set up on the runtime and
@@ -165,7 +217,11 @@ notice with this input and the skill notice with the next.
 ## Ownership Rules
 
 - The service never touches runtime details; it calls
-  `AgentRun.applyDefinitionTools` and `getToolNames`.
+  `AgentRun.applyDefinitionTools` and `getToolNames`. It is the only caller of
+  `AgentRun.applyDefinitionTools`.
+- Only `McpConfigService` changes configured MCP tools in the registry and
+  writes their change signal; `mcp-server-management` knows nothing of tool
+  list updates or runs.
 - Backends never diff or notify the agent, and publish no notice events: a
   failed reopen is only a failed dispatch.
 - Only the session service changes a session's exposure, and only

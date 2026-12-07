@@ -1,0 +1,320 @@
+# rerun-server-e2e-phone-access-running-routes
+# node v22.23.3 | head ef5bd7be68 | start 2026-12-06T11:09:21Z | load 21.33 15.31 15.41
+$ env -i PATH=/opt/homebrew/opt/node@22/bin:/opt/homebrew/bin:/opt/homebrew/sbin:/Users/normy/.local/bin:/usr/local/bin:/System/Cryptexes/App/usr/bin:/usr/bin:/bin:/usr/sbin:/sbin:/var/run/com.apple.security.cryptexd/codex.system/bootstrap/usr/local/bin:/var/run/com.apple.security.cryptexd/codex.system/bootstrap/usr/bin:/var/run/com.apple.security.cryptexd/codex.system/bootstrap/usr/appleinternal/bin:/pkg/env/global/bin:/opt/homebrew/bin:/Users/normy/.docker/bin HOME=/var/folders/hz/4tttqxm93gg0bm4cbxdz3rmr0000gp/T/tmp.ZPKoEyATCU TMPDIR=/var/folders/hz/4tttqxm93gg0bm4cbxdz3rmr0000gp/T/ pnpm -C autobyteus-server-ts exec vitest run tests/e2e/remote-access
+! Corepack is about to download https://registry.npmjs.org/pnpm/-/pnpm-10.28.2.tgz
+
+[1m[30m[46m RUN [49m[39m[22m [36mv4.1.12 [39m[90m/Users/normy/autobyteus-org/autobyteus-task-worktrees/phone-setup-followups-20261205/autobyteus-server-ts[39m
+
+Prisma schema loaded from prisma/schema.prisma
+Datasource "db": SQLite database "test.db" at "file:/Users/normy/autobyteus-org/autobyteus-task-worktrees/phone-setup-followups-20261205/autobyteus-server-ts/tests/.tmp/server-data/db/test.db"
+
+Applying migration `20260203074245_init`
+Applying migration `20260208094000_add_external_channel_tables`
+Applying migration `20260209174500_add_channel_message_receipt_turn_id`
+Applying migration `20260209213000_remove_agent_conversation_tables`
+Applying migration `20260210101500_add_agent_avatar`
+Applying migration `20260210192000_add_agent_team_avatar`
+Applying migration `20260211214500_add_sync_columns_and_tombstones`
+Applying migration `20260212070000_remove_workflow_definition`
+Applying migration `20260309103000_add_channel_binding_launch_preset`
+Applying migration `20260310153000_add_channel_binding_team_definition_id`
+Applying migration `20260331102000_remove_channel_bindings_table`
+Applying migration `20260331130000_receipt_lifecycle_and_remove_channel_idempotency`
+Applying migration `20260517090000_add_app_data_migration_records`
+Applying migration `20260624090000_add_token_usage_ledger_events`
+Applying migration `20260625193000_token_usage_component_pricing_explainability`
+Applying migration `20260629120000_add_token_usage_display_fields`
+Applying migration `20260702093000_token_usage_execution_address`
+Applying migration `20260726090000_add_secret_vault`
+Applying migration `20260730090000_add_token_usage_provider_name`
+Applying migration `20260801090000_token_usage_member_display_name`
+Applying migration `20260814090000_team_run_execution_tree_v1`
+Applying migration `20260819090000_add_token_usage_run_records`
+Applying migration `20260820090000_redesign_app_data_migration_summary`
+Applying migration `20260822090000_add_token_usage_analytics`
+Applying migration `20260923130000_add_claude_sdk_usage_state`
+Applying migration `20260924120000_remove_external_channel_tables`
+Applying migration `20261009120000_token_meter_context_readings`
+
+Database reset successful
+
+The following migration(s) have been applied:
+
+migrations/
+  └─ 20260203074245_init/
+    └─ migration.sql
+  └─ 20260208094000_add_external_channel_tables/
+    └─ migration.sql
+  └─ 20260209174500_add_channel_message_receipt_turn_id/
+    └─ migration.sql
+  └─ 20260209213000_remove_agent_conversation_tables/
+    └─ migration.sql
+  └─ 20260210101500_add_agent_avatar/
+    └─ migration.sql
+  └─ 20260210192000_add_agent_team_avatar/
+    └─ migration.sql
+  └─ 20260211214500_add_sync_columns_and_tombstones/
+    └─ migration.sql
+  └─ 20260212070000_remove_workflow_definition/
+    └─ migration.sql
+  └─ 20260309103000_add_channel_binding_launch_preset/
+    └─ migration.sql
+  └─ 20260310153000_add_channel_binding_team_definition_id/
+    └─ migration.sql
+  └─ 20260331102000_remove_channel_bindings_table/
+    └─ migration.sql
+  └─ 20260331130000_receipt_lifecycle_and_remove_channel_idempotency/
+    └─ migration.sql
+  └─ 20260517090000_add_app_data_migration_records/
+    └─ migration.sql
+  └─ 20260624090000_add_token_usage_ledger_events/
+    └─ migration.sql
+  └─ 20260625193000_token_usage_component_pricing_explainability/
+    └─ migration.sql
+  └─ 20260629120000_add_token_usage_display_fields/
+    └─ migration.sql
+  └─ 20260702093000_token_usage_execution_address/
+    └─ migration.sql
+  └─ 20260726090000_add_secret_vault/
+    └─ migration.sql
+  └─ 20260730090000_add_token_usage_provider_name/
+    └─ migration.sql
+  └─ 20260801090000_token_usage_member_display_name/
+    └─ migration.sql
+  └─ 20260814090000_team_run_execution_tree_v1/
+    └─ migration.sql
+  └─ 20260819090000_add_token_usage_run_records/
+    └─ migration.sql
+  └─ 20260820090000_redesign_app_data_migration_summary/
+    └─ migration.sql
+  └─ 20260822090000_add_token_usage_analytics/
+    └─ migration.sql
+  └─ 20260923130000_add_claude_sdk_usage_state/
+    └─ migration.sql
+  └─ 20260924120000_remove_external_channel_tables/
+    └─ migration.sql
+  └─ 20261009120000_token_meter_context_readings/
+    └─ migration.sql
+
+[90mstdout[2m | tests/e2e/remote-access/request-origin-and-phone-routes.e2e.test.ts
+[22m[39mAgentFactory (Singleton) initialized.
+
+(node:91510) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+[90mstdout[2m | tests/e2e/remote-access/request-origin-and-phone-routes.e2e.test.ts[2m > [22m[2mNode allowed-origin gate and phone WebSocket routes
+[22m[39mPlatform detection: Windows=false
+App root directory: /Users/normy/autobyteus-org/autobyteus-task-worktrees/phone-setup-followups-20261205/autobyteus-server-ts
+App data directory: /Users/normy/autobyteus-org/autobyteus-task-worktrees/phone-setup-followups-20261205/autobyteus-server-ts/tests/.tmp/server-data
+Custom app data directory set to: /var/folders/hz/4tttqxm93gg0bm4cbxdz3rmr0000gp/T/request-origin-and-phone-routes-kBQeeq
+Updated config file path to /var/folders/hz/4tttqxm93gg0bm4cbxdz3rmr0000gp/T/request-origin-and-phone-routes-kBQeeq/.env
+Loading environment from: /var/folders/hz/4tttqxm93gg0bm4cbxdz3rmr0000gp/T/request-origin-and-phone-routes-kBQeeq/.env
+◇ injected env (4) from ../../../../../../var/folders/hz/4tttqxm93gg0bm4cbxdz3rmr0000gp/T/request-origin-and-phone-routes-kBQeeq/.env // tip: ◈ encrypted .env [www.dotenvx.com]
+Environment variables loaded successfully
+Server public base URL configured to: http://studio-node.company.example:8000
+=== Starting logging configuration ===
+Logging config file is ignored in Node.js: /Users/normy/autobyteus-org/autobyteus-task-worktrees/phone-setup-followups-20261205/autobyteus-server-ts/logging_config.ini
+============================================================
+SERVER PUBLIC URL: http://studio-node.company.example:8000
+APP ROOT DIRECTORY: /Users/normy/autobyteus-org/autobyteus-task-worktrees/phone-setup-followups-20261205/autobyteus-server-ts
+APP DATA DIRECTORY: /var/folders/hz/4tttqxm93gg0bm4cbxdz3rmr0000gp/T/request-origin-and-phone-routes-kBQeeq
+DB DIRECTORY: /var/folders/hz/4tttqxm93gg0bm4cbxdz3rmr0000gp/T/request-origin-and-phone-routes-kBQeeq/db
+LOGS DIRECTORY: /var/folders/hz/4tttqxm93gg0bm4cbxdz3rmr0000gp/T/request-origin-and-phone-routes-kBQeeq/logs
+DOWNLOAD DIRECTORY: /var/folders/hz/4tttqxm93gg0bm4cbxdz3rmr0000gp/T/request-origin-and-phone-routes-kBQeeq/download
+MEMORY DIRECTORY: /var/folders/hz/4tttqxm93gg0bm4cbxdz3rmr0000gp/T/request-origin-and-phone-routes-kBQeeq/memory
+============================================================
+Initialized server settings service with 40 predefined settings
+
+[90mstdout[2m | tests/e2e/remote-access/request-origin-and-phone-routes.e2e.test.ts[2m > [22m[2mNode allowed-origin gate and phone WebSocket routes
+[22m[39mAgentRunManager initialized.
+
+[90mstderr[2m | tests/e2e/remote-access/request-origin-and-phone-routes.e2e.test.ts[2m > [22m[2mNode allowed-origin gate and phone WebSocket routes
+[22m[39mNode access: local control socket not opened. The node's local control socket path is 118 bytes, longer than the 103 bytes a Unix socket path may have: /var/folders/hz/4tttqxm93gg0bm4cbxdz3rmr0000gp/T/request-origin-and-phone-routes-kBQeeq/node-access/local-control.sock. Use a shorter data folder path.
+
+[90mstdout[2m | tests/e2e/remote-access/request-origin-and-phone-routes.e2e.test.ts[2m > [22m[2mNode allowed-origin gate and phone WebSocket routes
+[22m[39mAgentRunManager initialized.
+
+[90mstderr[2m | tests/e2e/remote-access/request-origin-and-phone-routes.e2e.test.ts[2m > [22m[2mNode allowed-origin gate and phone WebSocket routes
+[22m[39mPrivate network: caller socket not opened. The private network's caller socket path is 115 bytes, longer than the 103 bytes a Unix socket path may have: /var/folders/hz/4tttqxm93gg0bm4cbxdz3rmr0000gp/T/request-origin-and-phone-routes-kBQeeq/private-network/caller.sock. Use a shorter data folder path.
+
+[90mstdout[2m | tests/e2e/remote-access/request-origin-and-phone-routes.e2e.test.ts[2m > [22m[2mNode allowed-origin gate and phone WebSocket routes
+[22m[39mLoading workspace packages to trigger registration...
+
+[90mstdout[2m | tests/e2e/remote-access/request-origin-and-phone-routes.e2e.test.ts[2m > [22m[2mNode allowed-origin gate and phone WebSocket routes
+[22m[39mSuccessfully loaded workspace packages.
+
+[90mstdout[2m | tests/e2e/remote-access/request-origin-and-phone-routes.e2e.test.ts[2m > [22m[2mNode allowed-origin gate and phone WebSocket routes
+[22m[39mCreating temp workspace at: /var/folders/hz/4tttqxm93gg0bm4cbxdz3rmr0000gp/T/request-origin-and-phone-routes-kBQeeq/temp_workspace
+Created metadata-only FileSystemWorkspace at /var/folders/hz/4tttqxm93gg0bm4cbxdz3rmr0000gp/T/request-origin-and-phone-routes-kBQeeq/temp_workspace.
+Initialized TempWorkspace at /var/folders/hz/4tttqxm93gg0bm4cbxdz3rmr0000gp/T/request-origin-and-phone-routes-kBQeeq/temp_workspace with fixed ID 'temp_ws_default'
+Temp workspace created and cached with ID: temp_ws_default
+
+[90mstdout[2m | tests/e2e/remote-access/request-origin-and-phone-routes.e2e.test.ts[2m > [22m[2mNode allowed-origin gate and phone WebSocket routes
+[22m[39mRegistering agent customization processors...
+Input processor definition 'WorkspacePathSanitizationProcessor' (class: 'WorkspacePathSanitizationProcessor') registered successfully.
+Registered input processor 'WorkspacePathSanitizationProcessor'.
+Input processor definition 'UserInputContextBuildingProcessor' (class: 'UserInputContextBuildingProcessor') registered successfully.
+Registered input processor 'UserInputContextBuildingProcessor'.
+LLM response processor definition 'MediaUrlTransformerProcessor' (class: 'MediaUrlTransformerProcessor') registered successfully.
+Registered LLM response processor 'MediaUrlTransformerProcessor'.
+Agent customization processor registration complete.
+
+[90mstdout[2m | tests/e2e/remote-access/request-origin-and-phone-routes.e2e.test.ts[2m > [22m[2mNode allowed-origin gate and phone WebSocket routes
+[22m[39mSuccessfully registered tool definition: 'read_file'
+Successfully registered tool definition: 'write_file'
+Successfully registered tool definition: 'edit_file'
+Successfully registered tool definition: 'run_bash'
+Successfully registered tool definition: 'search_web'
+Successfully registered tool definition: 'download_media'
+Successfully registered tool definition: 'read_url'
+
+[90mstdout[2m | tests/e2e/remote-access/request-origin-and-phone-routes.e2e.test.ts[2m > [22m[2mNode allowed-origin gate and phone WebSocket routes
+[22m[39mRegistered required tool unit: Core Tools
+
+[90mstdout[2m | tests/e2e/remote-access/request-origin-and-phone-routes.e2e.test.ts[2m > [22m[2mNode allowed-origin gate and phone WebSocket routes
+[22m[39mSuccessfully registered tool definition: 'get_project_task'
+Successfully registered tool definition: 'list_projects'
+Successfully registered tool definition: 'list_project_tasks'
+Successfully registered tool definition: 'search_project_tasks'
+Successfully registered tool definition: 'create_project'
+Successfully registered tool definition: 'update_project'
+Successfully registered tool definition: 'create_task'
+Successfully registered tool definition: 'update_task'
+
+[90mstdout[2m | tests/e2e/remote-access/request-origin-and-phone-routes.e2e.test.ts[2m > [22m[2mNode allowed-origin gate and phone WebSocket routes
+[22m[39mRegistered required tool unit: Project Task Tools
+
+[90mstdout[2m | tests/e2e/remote-access/request-origin-and-phone-routes.e2e.test.ts[2m > [22m[2mNode allowed-origin gate and phone WebSocket routes
+[22m[39mSuccessfully registered tool definition: 'delegate_task'
+Successfully registered tool definition: 'generate_image'
+Successfully registered tool definition: 'edit_image'
+Successfully registered tool definition: 'generate_speech'
+Successfully registered tool definition: 'generate_video'
+Registered required tool unit: Task Delegation Tools
+Registered required tool unit: Media Tools
+
+[90mstdout[2m | tests/e2e/remote-access/request-origin-and-phone-routes.e2e.test.ts[2m > [22m[2mNode allowed-origin gate and phone WebSocket routes
+[22m[39mSuccessfully registered tool definition: 'publish_artifacts'
+
+[90mstdout[2m | tests/e2e/remote-access/request-origin-and-phone-routes.e2e.test.ts[2m > [22m[2mNode allowed-origin gate and phone WebSocket routes
+[22m[39mRegistered required tool unit: Published Artifact Tools
+
+[90mstdout[2m | tests/e2e/remote-access/request-origin-and-phone-routes.e2e.test.ts[2m > [22m[2mNode allowed-origin gate and phone WebSocket routes
+[22m[39mSuccessfully registered tool definition: 'list_available_agents'
+Successfully registered tool definition: 'list_peer_nodes'
+Successfully registered tool definition: 'list_running_agents'
+
+[90mstdout[2m | tests/e2e/remote-access/request-origin-and-phone-routes.e2e.test.ts[2m > [22m[2mNode allowed-origin gate and phone WebSocket routes
+[22m[39mRegistered required tool unit: Agent Discovery Tools
+
+[90mstdout[2m | tests/e2e/remote-access/request-origin-and-phone-routes.e2e.test.ts[2m > [22m[2mNode allowed-origin gate and phone WebSocket routes
+[22m[39mSuccessfully registered tool definition: 'send_message_to'
+Successfully registered tool definition: 'get_handoff_rules'
+Successfully registered tool definition: 'create_sandbox'
+Successfully registered tool definition: 'run_in_sandbox'
+Successfully registered tool definition: 'destroy_sandbox'
+Registered required tool unit: Agent Communication Tools
+Registered required tool unit: Sandbox Tools
+
+[90mstdout[2m | tests/e2e/remote-access/request-origin-and-phone-routes.e2e.test.ts[2m > [22m[2mNode allowed-origin gate and phone WebSocket routes
+[22m[39mSuccessfully registered tool definition: 'search_memory'
+
+[90mstdout[2m | tests/e2e/remote-access/request-origin-and-phone-routes.e2e.test.ts[2m > [22m[2mNode allowed-origin gate and phone WebSocket routes
+[22m[39mRegistered required tool unit: Memory Tools
+
+[90mstdout[2m | tests/e2e/remote-access/request-origin-and-phone-routes.e2e.test.ts[2m > [22m[2mNode allowed-origin gate and phone WebSocket routes
+[22m[39mSuccessfully registered tool definition: 'list_available_agent_runtimes'
+Successfully registered tool definition: 'submit_launch_choices'
+Successfully registered tool definition: 'submit_runtime_switch'
+
+[90mstdout[2m | tests/e2e/remote-access/request-origin-and-phone-routes.e2e.test.ts[2m > [22m[2mNode allowed-origin gate and phone WebSocket routes
+[22m[39mRegistered required tool unit: Agent Runtime Tools
+
+[90mstdout[2m | tests/e2e/remote-access/request-origin-and-phone-routes.e2e.test.ts[2m > [22m[2mNode allowed-origin gate and phone WebSocket routes
+[22m[39mRegistered required tool unit: Browser Tools
+
+[90mstdout[2m | tests/e2e/remote-access/request-origin-and-phone-routes.e2e.test.ts[2m > [22m[2mNode allowed-origin gate and phone WebSocket routes
+[22m[39mSuccessfully registered tool definition: 'search_web'
+
+[90mstdout[2m | tests/e2e/remote-access/request-origin-and-phone-routes.e2e.test.ts[2m > [22m[2mNode allowed-origin gate and phone WebSocket routes
+[22m[39mRegistered required tool unit: Search Tools
+
+[90mstdout[2m | tests/e2e/remote-access/request-origin-and-phone-routes.e2e.test.ts[2m > [22m[2mNode allowed-origin gate and phone WebSocket routes[2m > [22m[2mNAS-05 accepts a phone credential on every phone WebSocket route (AC-005)
+[22m[39mAgent websocket attached for run phone-probe
+
+[90mstdout[2m | tests/e2e/remote-access/request-origin-and-phone-routes.e2e.test.ts[2m > [22m[2mNode allowed-origin gate and phone WebSocket routes[2m > [22m[2mNAS-05 accepts a phone credential on every phone WebSocket route (AC-005)
+[22m[39mCreated agent session 679f27e0-af97-45b4-9c47-8164b1382ee9 for run phone-probe
+Agent team websocket attached for team run phone-probe
+
+[90mstdout[2m | tests/e2e/remote-access/request-origin-and-phone-routes.e2e.test.ts[2m > [22m[2mNode allowed-origin gate and phone WebSocket routes[2m > [22m[2mNAS-05 accepts a phone credential on every phone WebSocket route (AC-005)
+[22m[39mClosed agent session 679f27e0-af97-45b4-9c47-8164b1382ee9
+
+[90mstdout[2m | tests/e2e/remote-access/request-origin-and-phone-routes.e2e.test.ts[2m > [22m[2mNode allowed-origin gate and phone WebSocket routes[2m > [22m[2mNAS-05 accepts a phone credential on every phone WebSocket route (AC-005)
+[22m[39mFile explorer websocket attached for workspace phone-probe
+
+ [32m✓[39m tests/e2e/remote-access/request-origin-and-phone-routes.e2e.test.ts [2m([22m[2m11 tests[22m[2m)[22m[33m 1653[2mms[22m[39m
+     [33m[2m✓[22m[39m accepts each allowed-origin class and refuses near misses (AC-002) [33m 423[2mms[22m[39m
+     [33m[2m✓[22m[39m NAS-05 accepts a phone credential on every phone WebSocket route (AC-005) [33m 413[2mms[22m[39m
+     [33m[2m✓[22m[39m accepts every allowed-host class, configured name and paired-phone host, and refuses other public names (416 AC-002, AC-003) [33m 433[2mms[22m[39m
+[90mstdout[2m | tests/e2e/remote-access/phone-access-running-routes.e2e.test.ts[2m > [22m[2mPhone Access running REST route behavior[2m > [22m[2mkeeps active and revoked device routes separate while proving HTTPS and trusted LAN HTTP QR policy
+[22m[39mPlatform detection: Windows=false
+App root directory: /Users/normy/autobyteus-org/autobyteus-task-worktrees/phone-setup-followups-20261205/autobyteus-server-ts
+App data directory: /var/folders/hz/4tttqxm93gg0bm4cbxdz3rmr0000gp/T/autobyteus-phone-access-routes-da4u9r
+
+[90mstderr[2m | tests/e2e/remote-access/phone-access-running-routes.e2e.test.ts[2m > [22m[2mPhone Access running REST route behavior[2m > [22m[2mkeeps active and revoked device routes separate while proving HTTPS and trusted LAN HTTP QR policy
+[22m[39mNode request refused NODE_ROUTE_NOT_PERMITTED /rest/remote-access/devices/revoked from 100.64.1.2
+
+[90mstderr[2m | tests/e2e/remote-access/phone-access-running-routes.e2e.test.ts[2m > [22m[2mPhone Access running REST route behavior[2m > [22m[2mkeeps active and revoked device routes separate while proving HTTPS and trusted LAN HTTP QR policy
+[22m[39mNode request refused REMOTE_ACCESS_DEVICE_REVOKED /rest/protected-probe from 100.64.1.2
+
+[90mstdout[2m | tests/e2e/remote-access/phone-access-running-routes.e2e.test.ts[2m > [22m[2mPhone Access running REST route behavior[2m > [22m[2mNAS-14 serves the status without a credential, and owner management and protected routes only with the owner credential
+[22m[39mPlatform detection: Windows=false
+App root directory: /Users/normy/autobyteus-org/autobyteus-task-worktrees/phone-setup-followups-20261205/autobyteus-server-ts
+App data directory: /var/folders/hz/4tttqxm93gg0bm4cbxdz3rmr0000gp/T/autobyteus-phone-access-routes-3iCdQj
+
+[90mstderr[2m | tests/e2e/remote-access/phone-access-running-routes.e2e.test.ts[2m > [22m[2mPhone Access running REST route behavior[2m > [22m[2mNAS-14 serves the status without a credential, and owner management and protected routes only with the owner credential
+[22m[39mNode request refused NODE_CREDENTIAL_REQUIRED /rest/remote-access/settings from 100.64.1.2
+
+[90mstderr[2m | tests/e2e/remote-access/phone-access-running-routes.e2e.test.ts[2m > [22m[2mPhone Access running REST route behavior[2m > [22m[2mNAS-14 serves the status without a credential, and owner management and protected routes only with the owner credential
+[22m[39mNode request refused NODE_CREDENTIAL_REQUIRED /rest/protected-probe from 100.64.1.2
+
+[90mstderr[2m | tests/e2e/remote-access/phone-access-running-routes.e2e.test.ts[2m > [22m[2mPhone Access running REST route behavior[2m > [22m[2mNAS-14 serves the status without a credential, and owner management and protected routes only with the owner credential
+[22m[39mNode request refused NODE_CREDENTIAL_REQUIRED /graphql from 100.64.1.2
+
+[90mstdout[2m | tests/e2e/remote-access/phone-access-running-routes.e2e.test.ts[2m > [22m[2mPhone Access running REST route behavior[2m > [22m[2mserves the node's network facts, remembers an allowed local network, discards a session by its ID and records each phone's way
+[22m[39mPlatform detection: Windows=false
+App root directory: /Users/normy/autobyteus-org/autobyteus-task-worktrees/phone-setup-followups-20261205/autobyteus-server-ts
+App data directory: /var/folders/hz/4tttqxm93gg0bm4cbxdz3rmr0000gp/T/autobyteus-phone-access-routes-LSTTJc
+
+[90mstdout[2m | tests/e2e/remote-access/phone-access-running-routes.e2e.test.ts[2m > [22m[2mPhone Access running REST route behavior[2m > [22m[2mserves the node's network facts, remembers an allowed local network, discards a session by its ID and records each phone's way
+[22m[39mConfig file path: /var/folders/hz/4tttqxm93gg0bm4cbxdz3rmr0000gp/T/autobyteus-phone-access-routes-LSTTJc/.env
+Loading environment from: /var/folders/hz/4tttqxm93gg0bm4cbxdz3rmr0000gp/T/autobyteus-phone-access-routes-LSTTJc/.env
+◇ injected env (1) from ../../../../../../var/folders/hz/4tttqxm93gg0bm4cbxdz3rmr0000gp/T/autobyteus-phone-access-routes-LSTTJc/.env // tip: ◈ secrets for agents [www.dotenvx.com]
+Environment variables loaded successfully
+Server public base URL configured to: http://127.0.0.1:29695
+=== Starting logging configuration ===
+Logging config file is ignored in Node.js: /Users/normy/autobyteus-org/autobyteus-task-worktrees/phone-setup-followups-20261205/autobyteus-server-ts/logging_config.ini
+============================================================
+SERVER PUBLIC URL: http://127.0.0.1:29695
+APP ROOT DIRECTORY: /Users/normy/autobyteus-org/autobyteus-task-worktrees/phone-setup-followups-20261205/autobyteus-server-ts
+APP DATA DIRECTORY: /var/folders/hz/4tttqxm93gg0bm4cbxdz3rmr0000gp/T/autobyteus-phone-access-routes-LSTTJc
+DB DIRECTORY: /var/folders/hz/4tttqxm93gg0bm4cbxdz3rmr0000gp/T/autobyteus-phone-access-routes-LSTTJc/db
+LOGS DIRECTORY: /var/folders/hz/4tttqxm93gg0bm4cbxdz3rmr0000gp/T/autobyteus-phone-access-routes-LSTTJc/logs
+DOWNLOAD DIRECTORY: /var/folders/hz/4tttqxm93gg0bm4cbxdz3rmr0000gp/T/autobyteus-phone-access-routes-LSTTJc/download
+MEMORY DIRECTORY: /var/folders/hz/4tttqxm93gg0bm4cbxdz3rmr0000gp/T/autobyteus-phone-access-routes-LSTTJc/memory
+============================================================
+
+[90mstderr[2m | tests/e2e/remote-access/phone-access-running-routes.e2e.test.ts[2m > [22m[2mPhone Access running REST route behavior[2m > [22m[2mserves the node's network facts, remembers an allowed local network, discards a session by its ID and records each phone's way
+[22m[39mNode request refused NODE_ROUTE_NOT_PERMITTED /rest/remote-access/network from 192.168.1.30
+
+[90mstderr[2m | tests/e2e/remote-access/phone-access-running-routes.e2e.test.ts[2m > [22m[2mPhone Access running REST route behavior[2m > [22m[2mserves the node's network facts, remembers an allowed local network, discards a session by its ID and records each phone's way
+[22m[39mNode request refused NODE_ROUTE_NOT_PERMITTED /rest/remote-access/network/tailscale-serve from 192.168.1.30
+
+ [32m✓[39m tests/e2e/remote-access/phone-access-running-routes.e2e.test.ts [2m([22m[2m3 tests[22m[2m)[22m[33m 505[2mms[22m[39m
+     [33m[2m✓[22m[39m keeps active and revoked device routes separate while proving HTTPS and trusted LAN HTTP QR policy [33m 368[2mms[22m[39m
+
+[2m Test Files [22m [1m[32m2 passed[39m[22m[90m (2)[39m
+[2m      Tests [22m [1m[32m14 passed[39m[22m[90m (14)[39m
+[2m   Start at [22m 12:09:22
+[2m   Duration [22m 12.57s[2m (transform 6.95s, setup 176ms, import 9.25s, tests 2.16s, environment 0ms)[22m
+
+# exit 0 | end 2026-12-06T11:09:35Z

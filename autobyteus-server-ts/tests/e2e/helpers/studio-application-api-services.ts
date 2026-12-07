@@ -93,5 +93,7 @@ export const configureE2eStudioApplicationApiServices = (
       ?? unavailableService<StudioApplicationApiServices["packageCommands"]>("packageCommands"),
     applicationListing: overrides.applicationListing
       ?? unavailableService<StudioApplicationApiServices["applicationListing"]>("applicationListing"),
+    applicationAgentActivity: overrides.applicationAgentActivity
+      ?? unavailableService<StudioApplicationApiServices["applicationAgentActivity"]>("applicationAgentActivity"),
   });
 };

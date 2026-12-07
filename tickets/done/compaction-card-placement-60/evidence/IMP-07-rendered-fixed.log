@@ -1,0 +1,15 @@
+check: IMP-07
+step: rendered check of the committed fix
+command: env -u NODE_ENV node /tmp/ab60/render.mjs /tmp/ab60/render fixed
+commit: cd09098aecce6dd4166bb0a598d630a0dd20ac5a
+environment: Linux aarch64 container (root), Node v22.23.5, pnpm 10.28.2
+date: 2026-12-06T22:16:56Z
+---
+live: finalMatchesExpected=true  user | agent:BEFORE+ls components/settings | CARD | agent:BETWEEN+pnpm test settings | CARD | agent:AFTER+git status
+history: finalMatchesExpected=true  user | agent:BEFORE+ls components/settings | CARD | agent:BETWEEN+pnpm test settings | CARD | agent:AFTER+git status
+midturn: finalMatchesExpected=true  user | agent:BEFORE+ls components/settings | CARD | agent:BETWEEN+pnpm test settings | CARD | agent:AFTER+git status
+reconnect: finalMatchesExpected=true  user | agent:BEFORE+ls components/settings | CARD | agent:BETWEEN+pnpm test settings | CARD | agent:AFTER+git status
+browserErrors=1 ["console: Failed to load resource: net::ERR_CONNECTION_REFUSED"]
+failedRequests=["POST http://127.0.0.1:65534/graphql net::ERR_CONNECTION_REFUSED","POST http://127.0.0.1:65534/graphql net::ERR_CONNECTION_REFUSED"]
+cleanup: fixture page removed=true
+exit=0

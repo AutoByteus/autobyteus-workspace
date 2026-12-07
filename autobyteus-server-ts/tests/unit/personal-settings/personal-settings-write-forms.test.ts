@@ -246,7 +246,7 @@ describe("Orgs", () => {
     const registration = configureStudioApplicationApiServices({ runViewChildren: {} as never, delegatedRunAgents: {} as never, runTree: {} as never, runViewStreams: {} as never, ...definitions, bundleService, agentOrgDefinitionService: orgs,
       agentRunService: unused, teamRunService: unused, agentOrgRunService: unused, definitionAdmissionService: unused,
       collaborationRootHistoryService: unused, runModelConfigService: unused,
-      capabilityService: unused, packageQueries: unused, packageCommands: unused, applicationListing: unused } as never);
+      capabilityService: unused, packageQueries: unused, packageCommands: unused, applicationListing: unused, applicationAgentActivity: unused } as never);
     try {
       const schema = await buildSchema({ resolvers: [AgentOrgDefinitionResolver], validate: false });
       const current = (await orgs.getDefinitionById("my-org"))!;

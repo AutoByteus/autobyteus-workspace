@@ -5,7 +5,10 @@ import "reflect-metadata";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const mocks = vi.hoisted(() => ({
-  history: {},
+  history: {
+    applicationOwnerOf: vi.fn(async (): Promise<unknown> => null),
+    deleteStoredTeamRun: vi.fn(async (): Promise<unknown> => ({ success: true, message: "deleted" })),
+  },
   getProjection: vi.fn(),
   getFileChanges: vi.fn(),
   getActiveTeamRun: vi.fn(),
@@ -67,6 +70,7 @@ describe("TeamRunHistoryResolver execution checkpoint", () => {
         liveSequenceId: "live-team-1",
         baseChangeSequence: 12,
         lastMessageChangeSequence: 9,
+        application: null,
       });
     expect(mocks.getTeamRunResumeConfig).toHaveBeenCalledWith("team-run-1");
     expect(mocks.projectExecutionTree).toHaveBeenCalledTimes(1);
@@ -112,5 +116,23 @@ describe("TeamRunHistoryResolver execution checkpoint", () => {
     mocks.viewStreams = streams;
     expect(new TeamRunHistoryResolver().getTeamRunExecutionCheckpoint("team-run-1"))
       .toEqual({ rootTeamRunId: "team-run-1", changeSequence: 1, hasOpenExecutionWork: false });
+  });
+
+  it("names an application's run's owner on its run view, and refuses its delete with RUN_OWNED_BY_APPLICATION (autobyteus-732)", async () => {
+    const owner = { applicationId: "bundle-app__brief", name: "Brief Studio" };
+    mocks.history.applicationOwnerOf.mockResolvedValueOnce(owner);
+    mocks.getTeamRunResumeConfig.mockResolvedValue({
+      teamRunId: "team-run-1",
+      isActive: false,
+      executionTree: { rootTeam: { address: "/", members: [] } },
+      modelConfigEditability: { editable: true, reason: null },
+    });
+    await expect(new TeamRunHistoryResolver().getTeamRunResumeConfig("team-run-1")).resolves.toMatchObject({ application: owner });
+
+    const { RunOwnedByApplicationError } = await import("../../../../../src/runtime-management/domain/application-owned-run.js");
+    mocks.history.deleteStoredTeamRun.mockRejectedValueOnce(new RunOwnedByApplicationError("team-run-1", "This run belongs to Brief Studio."));
+    await expect(new TeamRunHistoryResolver().deleteStoredTeamRun("team-run-1")).resolves.toEqual({
+      success: false, message: "This run belongs to Brief Studio.", code: "RUN_OWNED_BY_APPLICATION",
+    });
   });
 });

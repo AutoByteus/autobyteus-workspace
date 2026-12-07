@@ -1,0 +1,4 @@
+Verified signed desktop release 1.5.15-beta.11 x64
+verify x64 exit 0
+Verified signed desktop release 1.5.15-beta.11 arm64
+verify arm64 exit 0

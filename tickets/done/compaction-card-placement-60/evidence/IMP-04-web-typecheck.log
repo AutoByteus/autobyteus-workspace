@@ -1,0 +1,15 @@
+check: IMP-04
+step: web typecheck
+command: env -u NODE_ENV pnpm -C autobyteus-web typecheck
+commit: f089860e4025a24d19574112798680bb229eac5e
+environment: Linux aarch64 container (root), Node v22.23.5, pnpm 10.28.2
+date: 2026-12-06T23:05:37Z
+---
+(excerpt: the lines matching /\[typecheck\]|^exit=/ of the full log, 59 lines; the full log stayed in /tmp/ab60/IMP-04-web-full.log, not committed)
+[typecheck] Nuxt app (tsconfig.json): 59 errors, exit 2, 76.1s
+[typecheck] Electron main (electron/tsconfig.typecheck.json): 26 errors, exit 2, 4.2s
+[typecheck] build scripts (build/tsconfig.json): 0 errors, exit 0, 1.5s
+[typecheck] cross-package tests (tsconfig.cross-package-tests.json): 0 errors, exit 0, 45.4s
+[typecheck] production errors: 0; test-file errors: 85 in 35 files (baseline 85 in 35 files)
+[typecheck] PASS
+exit=0

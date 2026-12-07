@@ -1,0 +1,84 @@
+{
+  "startedAt": "2026-12-05T21:14:04.543Z",
+  "result": "Pass with browser errors (see browserErrors)",
+  "node": "v22.23.1",
+  "commit": "7ba57b7c4d",
+  "steps": {
+    "A_list": {
+      "cardRunningChip": false
+    },
+    "B_page": {
+      "header": [
+        "CP",
+        "Configuration Probe",
+        "Test fixture (autobyteus-37): declares every configuration field kind; its backend uses them and, on purpose, mishandles the resolved secret.",
+        "Enter"
+      ],
+      "agentsSection": true,
+      "settingsSection": true,
+      "stopShown": false,
+      "defaultFolder": "/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/render-check-732-olDkNv/server-data/applications/configuration-probe/workspace",
+      "technicalDetailsGone": true
+    },
+    "C_entered": {
+      "url": "/applications/bundle-app__6170706c69636174696f6e2d6c6f63616c3a253246766172253246666f6c6465727325324637772532463972345f73315f7334327a3366376331333662706a66307230303030676e2532465425324672656e6465722d636865636b2d3733322d6f6c446b4e762532467061636b616765__636f6e66696775726174696f6e2d70726f6265?view=app",
+      "barName": "Configuration Probe",
+      "stripDot": false,
+      "runningRow": true,
+      "navigationVisible": true
+    },
+    "D_left": {
+      "hostHidden": true,
+      "hostInert": true,
+      "frameStillAttached": true,
+      "stripDot": false,
+      "runningRow": true
+    },
+    "E_returned": {
+      "sameFrame": true,
+      "counter": 2
+    },
+    "F_fullScreen": {
+      "bar": false,
+      "navigation": false,
+      "exitedNavigation": true
+    },
+    "G_panels": {
+      "activity": [
+        "Configuration Probe: agent activity",
+        "The agents Configuration Probe started. They aren't in your run list. Open one to see its work."
+      ]
+    },
+    "H_stop": {
+      "body": "Configuration Probe stops now. What it saved is kept. It starts again the next time you enter it.",
+      "returnedTo": "/agents",
+      "frameGone": true,
+      "backendStatus": {
+        "applicationId": "bundle-app__6170706c69636174696f6e2d6c6f63616c3a253246766172253246666f6c6465727325324637772532463972345f73315f7334327a3366376331333662706a66307230303030676e2532465425324672656e6465722d636865636b2d3733322d6f6c446b4e762532467061636b616765__636f6e66696775726174696f6e2d70726f6265",
+        "state": "stopped",
+        "ready": false,
+        "startedAt": null,
+        "lastFailure": null,
+        "exposures": null
+      }
+    },
+    "I_stoppedPage": {
+      "stopShown": false,
+      "chip": false
+    },
+    "J_settings": {
+      "checked": "false"
+    }
+  },
+  "browserErrors": [
+    "pageerror: Failed to read the 'localStorage' property from 'Window': The document is sandboxed and lacks the 'allow-same-origin' flag.",
+    "Failed to fetch runtime availabilities: Error: Failed to fetch\n    at http://127.0.0.1:52755/_nuxt/stores/runtimeAvailabilityStore.ts:94:30",
+    "Failed to fetch runtime availabilities: Error: Failed to fetch\n    at http://127.0.0.1:52755/_nuxt/stores/runtimeAvailabilityStore.ts:94:30"
+  ],
+  "error": null,
+  "applicationId": "bundle-app__6170706c69636174696f6e2d6c6f63616c3a253246766172253246666f6c6465727325324637772532463972345f73315f7334327a3366376331333662706a66307230303030676e2532465425324672656e6465722d636865636b2d3733322d6f6c446b4e762532467061636b616765__636f6e66696775726174696f6e2d70726f6265",
+  "cleanup": {
+    "ownedRootRemoved": true
+  },
+  "finishedAt": "2026-12-05T21:14:31.847Z"
+}

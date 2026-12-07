@@ -1,0 +1,5 @@
+
+> autobyteus-workspace@ application-sdk:verify /Users/normy/autobyteus_org/autobyteus-worktrees/release-beta13-20261207
+> node scripts/application-sdk/application-sdk-release.mjs verify
+
+Application SDK versions are consistent.

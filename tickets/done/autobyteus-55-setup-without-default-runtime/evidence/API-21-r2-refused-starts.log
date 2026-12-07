@@ -1,0 +1,293 @@
+# API-21 (and API-12 slow read): round 2: journey-r2-refused.mjs <out>; codex = a wrapper holding 'update' and delaying '--version' in front of the real CLI
+# Commit: 50324ace70 (product code = 4ae48d0fcd; server dist rebuilt from it)
+# Environment: Linux aarch64 container, root, Node v22.23.5, Chromium headless; own built node, own HOME and data root;
+#   real codex-cli 0.172.0 and claude 2.1.335; native model = loopback LM Studio stand-in
+# Date: 2026-12-07. Case: API-21 (and API-12 slow read)
+
+## r2-refused.json
+{
+  "startedAt": "2026-12-07T01:22:40.673Z",
+  "checks": [
+    {
+      "name": "API-21 busy: the node refuses with AGENT_RUNTIME_BUSY and starts no login",
+      "ok": true,
+      "detail": [
+        {
+          "operation": "StartAgentRuntimeSignIn",
+          "errorCodes": [
+            "AGENT_RUNTIME_BUSY"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "API-21 busy: the page says it could not start, shows the command, and keeps the button",
+      "ok": true,
+      "detail": {
+        "text": "Or sign in to Codex App Server here: Sign in to Codex App Server. The setup is checked again when you're done. Couldn't start signing in to Codex App Server. Try again in a moment. Or sign in to Codex App Server: open a terminal on this computer, run this command, then press Check again: codex loginCopy",
+        "problem": [
+          "Couldn't start signing in to Codex App Server. Try again in a moment."
+        ],
+        "command": [
+          "codex login"
+        ],
+        "button": 1,
+        "buttonDisabled": false,
+        "waiting": 0
+      }
+    },
+    {
+      "name": "API-21 busy: Copy copies the command",
+      "ok": true,
+      "detail": "codex login"
+    },
+    {
+      "name": "API-21 busy zh-CN: its text and the command",
+      "ok": true,
+      "detail": {
+        "text": "或者在这里登录 Codex App Server： 登录 Codex App Server。完成后会自动重新检查。 无法开始登录 Codex App Server，请稍后再试。 或者登录 Codex App Server：在这台电脑上打开终端，运行下面的命令，然后点击“重新检查”： codex login复制",
+        "problem": [
+          "无法开始登录 Codex App Server，请稍后再试。"
+        ],
+        "command": [
+          "codex login"
+        ],
+        "button": 1,
+        "buttonDisabled": false,
+        "waiting": 0
+      }
+    },
+    {
+      "name": "API-21 busy: after the update the next press starts the sign-in",
+      "ok": true
+    },
+    {
+      "name": "API-21 busy: and Cancel leaves no old message behind",
+      "ok": true,
+      "detail": {
+        "text": "Or sign in to Codex App Server here: Sign in to Codex App Server. The setup is checked again when you're done.",
+        "problem": [],
+        "command": [],
+        "button": 1,
+        "buttonDisabled": false,
+        "waiting": 0
+      }
+    },
+    {
+      "name": "API-21 node stopped: the same message and the command, button usable",
+      "ok": true,
+      "detail": {
+        "page": {
+          "text": "Or sign in to Codex App Server here: Sign in to Codex App Server. The setup is checked again when you're done. Couldn't start signing in to Codex App Server. Try again in a moment. Or sign in to Codex App Server: open a terminal on this computer, run this command, then press Check again: codex loginCopy",
+          "problem": [
+            "Couldn't start signing in to Codex App Server. Try again in a moment."
+          ],
+          "command": [
+            "codex login"
+          ],
+          "button": 1,
+          "buttonDisabled": false,
+          "waiting": 0
+        },
+        "requestsSent": [
+          {
+            "operation": "StartAgentRuntimeSignIn",
+            "errorCodes": "no answer"
+          }
+        ]
+      }
+    },
+    {
+      "name": "API-12 slow read: the button waits while starting, with no message",
+      "ok": true,
+      "detail": [
+        {
+          "text": "Or sign in to Codex App Server here: Sign in to Codex App Server. The setup is checked again when you're done.",
+          "problem": [],
+          "command": [],
+          "button": 1,
+          "buttonDisabled": true,
+          "waiting": 0
+        },
+        {
+          "text": "Or sign in to Codex App Server here: Sign in to Codex App Server. The setup is checked again when you're done.",
+          "problem": [],
+          "command": [],
+          "button": 1,
+          "buttonDisabled": true,
+          "waiting": 0
+        }
+      ]
+    },
+    {
+      "name": "API-12 slow read: one request, one login, then \"waiting\"",
+      "ok": true,
+      "detail": {
+        "nodeBefore": {
+          "installed": false,
+          "installedVersion": null,
+          "operation": null,
+          "checkedAt": null
+        },
+        "during": {
+          "text": "Or sign in to Codex App Server here: Sign in to Codex App Server. The setup is checked again when you're done.",
+          "problem": [],
+          "command": [],
+          "button": 1,
+          "buttonDisabled": true,
+          "waiting": 0
+        },
+        "secondPress": {
+          "text": "Or sign in to Codex App Server here: Sign in to Codex App Server. The setup is checked again when you're done.",
+          "problem": [],
+          "command": [],
+          "button": 1,
+          "buttonDisabled": true,
+          "waiting": 0
+        },
+        "after": {
+          "text": "Finish signing in to Codex App Server in your browser.Cancel",
+          "problem": [],
+          "command": [],
+          "button": 0,
+          "buttonDisabled": null,
+          "waiting": 1
+        },
+        "mutations": [
+          {
+            "operation": "StartAgentRuntimeSignIn",
+            "errorCodes": null
+          }
+        ],
+        "browserPagesOpened": 1,
+        "ownCodexLoginProcesses": 1
+      }
+    },
+    {
+      "name": "no page error",
+      "ok": true,
+      "detail": []
+    }
+  ],
+  "observed": {
+    "updating": {
+      "installed": true,
+      "installedVersion": "0.100.0",
+      "operation": {
+        "kind": "UPDATE",
+        "state": "RUNNING",
+        "error": null
+      },
+      "checkedAt": "2026-12-07T01:23:08.831Z"
+    },
+    "busy": {
+      "page": {
+        "text": "Or sign in to Codex App Server here: Sign in to Codex App Server. The setup is checked again when you're done. Couldn't start signing in to Codex App Server. Try again in a moment. Or sign in to Codex App Server: open a terminal on this computer, run this command, then press Check again: codex loginCopy",
+        "problem": [
+          "Couldn't start signing in to Codex App Server. Try again in a moment."
+        ],
+        "command": [
+          "codex login"
+        ],
+        "button": 1,
+        "buttonDisabled": false,
+        "waiting": 0
+      },
+      "node": {
+        "installed": true,
+        "installedVersion": "0.100.0",
+        "operation": {
+          "kind": "UPDATE",
+          "state": "RUNNING",
+          "error": null
+        },
+        "checkedAt": "2026-12-07T01:23:08.831Z"
+      },
+      "traffic": [
+        {
+          "operation": "StartAgentRuntimeSignIn",
+          "errorCodes": [
+            "AGENT_RUNTIME_BUSY"
+          ]
+        }
+      ],
+      "ownCodexLoginProcesses": 0,
+      "clipboard": "codex login"
+    },
+    "busyZh": {
+      "text": "或者在这里登录 Codex App Server： 登录 Codex App Server。完成后会自动重新检查。 无法开始登录 Codex App Server，请稍后再试。 或者登录 Codex App Server：在这台电脑上打开终端，运行下面的命令，然后点击“重新检查”： codex login复制",
+      "problem": [
+        "无法开始登录 Codex App Server，请稍后再试。"
+      ],
+      "command": [
+        "codex login"
+      ],
+      "button": 1,
+      "buttonDisabled": false,
+      "waiting": 0
+    },
+    "nodeStopped": {
+      "page": {
+        "text": "Or sign in to Codex App Server here: Sign in to Codex App Server. The setup is checked again when you're done. Couldn't start signing in to Codex App Server. Try again in a moment. Or sign in to Codex App Server: open a terminal on this computer, run this command, then press Check again: codex loginCopy",
+        "problem": [
+          "Couldn't start signing in to Codex App Server. Try again in a moment."
+        ],
+        "command": [
+          "codex login"
+        ],
+        "button": 1,
+        "buttonDisabled": false,
+        "waiting": 0
+      },
+      "requestsSent": [
+        {
+          "operation": "StartAgentRuntimeSignIn",
+          "errorCodes": "no answer"
+        }
+      ]
+    },
+    "slowRead": {
+      "nodeBefore": {
+        "installed": false,
+        "installedVersion": null,
+        "operation": null,
+        "checkedAt": null
+      },
+      "during": {
+        "text": "Or sign in to Codex App Server here: Sign in to Codex App Server. The setup is checked again when you're done.",
+        "problem": [],
+        "command": [],
+        "button": 1,
+        "buttonDisabled": true,
+        "waiting": 0
+      },
+      "secondPress": {
+        "text": "Or sign in to Codex App Server here: Sign in to Codex App Server. The setup is checked again when you're done.",
+        "problem": [],
+        "command": [],
+        "button": 1,
+        "buttonDisabled": true,
+        "waiting": 0
+      },
+      "after": {
+        "text": "Finish signing in to Codex App Server in your browser.Cancel",
+        "problem": [],
+        "command": [],
+        "button": 0,
+        "buttonDisabled": null,
+        "waiting": 1
+      },
+      "mutations": [
+        {
+          "operation": "StartAgentRuntimeSignIn",
+          "errorCodes": null
+        }
+      ],
+      "browserPagesOpened": 1,
+      "ownCodexLoginProcesses": 1
+    },
+    "pageErrors": []
+  },
+  "errors": [],
+  "finishedAt": "2026-12-07T01:23:50.675Z"
+}

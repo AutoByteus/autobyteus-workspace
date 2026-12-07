@@ -35,7 +35,15 @@ Owns the platform-facing transport boundary for application backends: engine sta
 - `GET /rest/applications/:applicationId/backend/status`
   - reads current engine status without forcing startup.
 - `POST /rest/applications/:applicationId/backend/ensure-ready`
-  - ensures storage + worker startup and returns the resulting engine status.
+  - Enter (autobyteus-732, K'): through `ApplicationRunControlService.enter`, clears the user's stop mark (record C),
+    opens the application-tool lane, ensures storage + worker startup, resumes held events and returns the resulting
+    engine status. It is the only route that clears a stop mark.
+- `POST /rest/applications/:applicationId/backend/stop`
+  - Stop (autobyteus-732, K): through `ApplicationRunControlService.stop`, marks the app stopped (record C), holds its
+    events, drains its tool calls, ends each open binding as `application_stopped`, stops the worker and returns the
+    engine status: `stopped` with `lastFailure: null`, or the failure in `lastFailure` (the mark stays; Stop again is
+    idempotent). While the mark stands nothing but Enter starts the app, also after a restart: a backend call is
+    refused with 409 `APPLICATION_STOPPED`, an application-tool call is refused as stopped, and events wait.
 - `POST /rest/applications/:applicationId/backend/reload`
   - asks the application-availability owner to reload and re-enter one repaired application. During the `REENTERING` window, concurrent backend admission stays blocked with retryable availability detail; a successful reload returns the app to `ACTIVE` with the worker still stopped (a crashed worker is reset to `stopped`), and the next `ensure-ready`, application tool call or pending event boots a fresh worker (see [Application Orchestration](application_orchestration.md)).
 The application page's backend routes live under its application page path (autobyteus-39; see [Node Access Model, Application pages](../design/node_access_model.md#application-pages)). The page token in the path is checked before any of them runs (404 `APPLICATION_PAGE_NOT_FOUND`), and these are the only routes that admit the page's `Origin: null`:

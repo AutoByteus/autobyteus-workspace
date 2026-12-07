@@ -6,6 +6,7 @@ import type {
 } from "./application-availability-service.js";
 import type { ApplicationExecutionEventDispatchService } from "./application-execution-event-dispatch-service.js";
 import type { ApplicationOrchestrationRecoveryService } from "./application-orchestration-recovery-service.js";
+import type { ApplicationRunControlService } from "./application-run-control-service.js";
 
 type ParticipantRecord = Readonly<{
   applicationId: string;
@@ -38,6 +39,8 @@ export class ApplicationReentryService {
     // Reentry only stops workers; a returned application's worker starts on demand once it is ACTIVE.
     engineLauncher: Pick<ApplicationEngineLauncher, "stop">;
     applicationAgentToolCallLifecycle: ApplicationAgentToolCallLifecycle;
+    /** Returns a participant's tool lane to service: open, or closed as stopped for an app the user stopped. */
+    runControl: Pick<ApplicationRunControlService, "returnToolLaneToService">;
   }) {}
 
   async prepareParticipants(
@@ -74,7 +77,7 @@ export class ApplicationReentryService {
 
   /**
    * Returns each participant to service, as startup does: bindings recovered, ACTIVE with the worker stopped, pending
-   * events dispatched, tools open. The worker starts on demand (ensure-ready, a tool call, a pending event), when its
+   * events dispatched, tools open (closed as stopped, events held, for an app the user stopped). The worker starts on demand (ensure-ready, a tool call, a pending event), when its
    * own host calls are admitted. A current application with a setup-required detail is quarantined with it.
    */
   async recoverParticipants(
@@ -120,7 +123,7 @@ export class ApplicationReentryService {
         try {
           const record = this.dependencies.availabilityService
             .activateApplication(applicationId);
-          this.dependencies.applicationAgentToolCallLifecycle.open(applicationId);
+          await this.dependencies.runControl.returnToolLaneToService(applicationId);
           results.set(applicationId, record);
         } catch (error) {
           this.dependencies.applicationAgentToolCallLifecycle.close(applicationId);
@@ -156,7 +159,7 @@ export class ApplicationReentryService {
         // Dispatch needs ACTIVE; it starts the worker for a pending event.
         await this.dependencies.eventDispatchService
           .resumePendingEventsForApplication(applicationId);
-        this.dependencies.applicationAgentToolCallLifecycle.open(applicationId);
+        await this.dependencies.runControl.returnToolLaneToService(applicationId);
         results.set(applicationId, record);
       } catch (error) {
         let detail = error instanceof Error ? error.message : String(error);

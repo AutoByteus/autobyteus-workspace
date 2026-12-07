@@ -1,0 +1,14 @@
+check: IMP-07a
+step: rendered check against the base's four production files (db4d07c775)
+command: env -u NODE_ENV node /tmp/ab60/render.mjs /tmp/ab60/render base
+commit: cd09098aecce6dd4166bb0a598d630a0dd20ac5a
+environment: Linux aarch64 container (root), Node v22.23.5, pnpm 10.28.2
+date: 2026-12-06T22:15:56Z
+---
+live: finalMatchesExpected=false  user | agent:BEFORE+BETWEEN+AFTER+ls components/settings+pnpm test settings+git status | CARD | CARD
+history: finalMatchesExpected=false  user | agent:BEFORE+BETWEEN+AFTER+ls components/settings+pnpm test settings+git status | CARD | CARD
+midturn: finalMatchesExpected=false  user | agent:BEFORE+BETWEEN+AFTER+ls components/settings+pnpm test settings+git status | CARD | CARD
+reconnect: finalMatchesExpected=false  user | agent:BEFORE+BETWEEN+AFTER+ls components/settings+pnpm test settings+git status | CARD | CARD
+browserErrors=1
+cleanup: fixture page removed=true
+exit=1

@@ -1,0 +1,31 @@
+# Temporary reproduction patch for MSP-08 (API-16). Usage: python3 -I <this file> autobyteus-web/tests/e2e/mobile-shell-probe.mjs ; run --cases=MSP-08 ; restore the probe with git.
+import sys
+p=sys.argv[1]
+s=open(p).read()
+old="""    await menuOpen(page, 'files');
+    await page.locator(sel('mobile-files-list')).waitFor({ timeout: 30_000 });
+    const filesTop ="""
+new="""    // REPRO (temporary): root folder reads answer after 1.5 s, a sub folder read after 3 s, as on a slow connection.
+    const reproAt = Date.now();
+    await page.route('**/graphql', async (route) => {
+      let body = null; try { body = route.request().postDataJSON(); } catch { /* not JSON */ }
+      if (body?.operationName === 'GetFolderChildren') {
+        const folder = body.variables?.folderPath ?? '';
+        console.log(`[repro] ${Date.now() - reproAt} ms read folder '${folder}' sent`);
+        await sleep(folder === '' ? 1500 : 3000);
+        console.log(`[repro] ${Date.now() - reproAt} ms read folder '${folder}' answered`);
+      }
+      await route.fallback();
+    });
+    await menuOpen(page, 'files');
+    await page.locator(sel('mobile-files-list')).waitFor({ timeout: 30_000 });
+    console.log(`[repro] ${Date.now() - reproAt} ms rows shown, tapping docs next`);
+    const filesTop ="""
+assert s.count(old)==1; s=s.replace(old,new)
+old2="""    await page.locator(sel('mobile-files-row')).filter({ hasText: 'guide.md' }).first().click();
+    await page.locator(sel('mobile-file-viewer')).waitFor({ timeout: 20_000 });"""
+new2="""    console.log(`[repro] path line after the tap: '${pathLine}'; rows: ${JSON.stringify((await page.locator(sel('mobile-files-row')).allInnerTexts()).map((t) => t.replace(/\\s+/g, ' ')))}`);
+    await shot(page, 'MSP-08-REPRO-after-tap');
+""" + old2
+assert s.count(old2)==1; s=s.replace(old2,new2)
+open(p,"w").write(s)

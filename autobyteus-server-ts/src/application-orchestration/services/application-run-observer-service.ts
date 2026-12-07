@@ -28,7 +28,12 @@ type ObserverRegistration = {
   initialAttachedEventSettled: boolean;
   resolveInitialAttachedEvent: () => void;
   rejectInitialAttachedEvent: (error: unknown) => void;
+  /** The run is doing work now (autobyteus-732, DS-011): its `WORKING` / `WAITING` phases. */
+  working: boolean;
 };
+
+const isWorkingPhase = (phase: ObservedRunLifecycleEvent["phase"]): phase is "WORKING" | "WAITING" =>
+  phase === "WORKING" || phase === "WAITING";
 
 const buildRuntimeDescriptor = (binding: ApplicationAgentBindingRecord): BoundRunRuntimeDescriptor =>
   binding.runtime.subject === "AGENT_RUN"
@@ -55,6 +60,7 @@ const createDeferredPromise = (): DeferredPromise => {
 
 export class ApplicationRunObserverService {
   private readonly registrations = new Map<string, ObserverRegistration>();
+  private readonly workingListeners = new Set<(applicationId: string) => void>();
 
   constructor(
     private readonly dependencies: {
@@ -86,6 +92,26 @@ export class ApplicationRunObserverService {
     return this.dependencies.terminalTransitionService;
   }
 
+  /**
+   * Whether the binding's run is working now; false when it is not observed. Every stop of an app run reads it here,
+   * through the host, before the observer is detached and the run interrupted: record D (SR-007).
+   */
+  isWorking(bindingId: string): boolean {
+    return this.registrations.get(bindingId)?.working ?? false;
+  }
+
+  /** The number of the app's observed bindings whose run is working (the running feed's `workingAgentCount`). */
+  countWorkingBindings(applicationId: string): number {
+    return [...this.registrations.values()]
+      .filter((registration) => registration.applicationId === applicationId && registration.working).length;
+  }
+
+  /** Told the app's ID whenever one of its bindings starts or stops working, or a working binding stops being observed. */
+  onWorkingChanged(listener: (applicationId: string) => void): () => void {
+    this.workingListeners.add(listener);
+    return () => { this.workingListeners.delete(listener); };
+  }
+
   async attachBinding(
     binding: ApplicationAgentBindingRecord,
     options: { emitAttachedEvent?: boolean } = {},
@@ -115,6 +141,7 @@ export class ApplicationRunObserverService {
         registration.initialAttachedEventSettled = true;
         initialAttachedEventDeferred.reject(error);
       },
+      working: false,
     };
     this.registrations.set(binding.bindingId, registration);
 
@@ -124,7 +151,7 @@ export class ApplicationRunObserverService {
         (event) => this.queueObservedEvent(binding.bindingId, event),
       );
       if (!stop) {
-        this.registrations.delete(binding.bindingId);
+        this.forget(binding.bindingId, registration);
         return false;
       }
       registration.stop = stop;
@@ -134,7 +161,7 @@ export class ApplicationRunObserverService {
       return true;
     } catch (error) {
       registration.rejectInitialAttachedEvent(error);
-      this.registrations.delete(binding.bindingId);
+      this.forget(binding.bindingId, registration);
       throw error;
     }
   }
@@ -144,7 +171,7 @@ export class ApplicationRunObserverService {
     if (!registration) {
       return;
     }
-    this.registrations.delete(bindingId);
+    this.forget(bindingId, registration);
     try {
       registration.stop();
     } catch {
@@ -172,6 +199,10 @@ export class ApplicationRunObserverService {
   ): Promise<void> {
     const registration = this.registrations.get(bindingId);
     if (!registration) {
+      return;
+    }
+    if (isWorkingPhase(event.phase)) {
+      this.handleWorkingPhase(registration, event.phase);
       return;
     }
 
@@ -283,6 +314,7 @@ export class ApplicationRunObserverService {
         status: "TERMINATED",
         occurredAt: event.occurredAt,
         reason: "runtime_terminated",
+        endedWhileWorking: this.isWorking(bindingId),
       });
     } finally {
       this.releaseRegistration(bindingId);
@@ -302,12 +334,35 @@ export class ApplicationRunObserverService {
     if (!registration) {
       return;
     }
-    this.registrations.delete(bindingId);
+    this.forget(bindingId, registration);
     registration.resolveInitialAttachedEvent();
     try {
       registration.stop();
     } catch {
       // no-op
+    }
+  }
+
+  private handleWorkingPhase(registration: ObserverRegistration, phase: "WORKING" | "WAITING"): void {
+    const working = phase === "WORKING";
+    if (registration.working === working) return;
+    registration.working = working;
+    this.notifyWorkingChanged(registration.applicationId);
+  }
+
+  private forget(bindingId: string, registration: ObserverRegistration): void {
+    if (this.registrations.get(bindingId) !== registration) return;
+    this.registrations.delete(bindingId);
+    if (registration.working) this.notifyWorkingChanged(registration.applicationId);
+  }
+
+  private notifyWorkingChanged(applicationId: string): void {
+    for (const listener of [...this.workingListeners]) {
+      try {
+        listener(applicationId);
+      } catch (error) {
+        logger.error(`Working-state listener failed for '${applicationId}': ${String(error)}`);
+      }
     }
   }
 

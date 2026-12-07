@@ -26,6 +26,7 @@ const facts = (overrides: Partial<NodeNetworkFactsSource> = {}): NodeNetworkFact
   reverseLookup: async (address) => (address === "100.101.102.103" ? "laptop.example-tailnet.ts.net" : null),
   defaultRoute: async () => ({ interfaceName: "en0", gatewayHardwareAddress: "02:00:00:0a:0b:0c" }),
   computerName: async () => "Test Computer",
+  tailscaleServeStatus: async () => ({ status: "read", servedPorts: [] }),
   ...overrides,
 });
 
@@ -137,5 +138,25 @@ describe("NodeNetworkService", () => {
   it("M-6: in a container, admission is decided by where the port is published (every arrival)", async () => {
     const { service } = build(facts({ runsInContainer: () => true }));
     await expect(service.readAdmissionFacts()).resolves.toEqual({ runsInContainer: true, tailscaleAddresses: [], localNetwork: null });
+  });
+
+  it("PFU-004: delegates the Tailscale Serve read to the facts source", async () => {
+    const tailscaleServeStatus = vi.fn(async () => ({
+      status: "read" as const,
+      servedPorts: [{ port: 8443, localPort: 8001 }],
+    }));
+    const { service } = build(facts({ tailscaleServeStatus }));
+    await expect(service.getTailscaleServe()).resolves.toEqual({
+      status: "read",
+      servedPorts: [{ port: 8443, localPort: 8001 }],
+    });
+    expect(tailscaleServeStatus).toHaveBeenCalledOnce();
+  });
+
+  it("PFU-004: in a container, Tailscale Serve is unreadable without running anything (it cannot see the host's state)", async () => {
+    const tailscaleServeStatus = vi.fn(async () => ({ status: "read" as const, servedPorts: [] }));
+    const { service } = build(facts({ runsInContainer: () => true, tailscaleServeStatus }));
+    await expect(service.getTailscaleServe()).resolves.toEqual({ status: "unreadable" });
+    expect(tailscaleServeStatus).not.toHaveBeenCalled();
   });
 });

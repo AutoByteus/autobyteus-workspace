@@ -22,7 +22,7 @@ type PeerOnNetwork = Readonly<{ nodeId: string; name: string; machine: string | 
 
 /**
  * Tells a peer that does not answer over the private network apart (REQ-017), and keeps the peers that last looked
- * blocked, for the Private Network page's notice. A peer is no longer listed once it answers again, goes offline or
+ * blocked, for the Private network card's notice. A peer is no longer listed once it answers again, goes offline or
  * leaves the network's list. In memory only: the Nodes page asks every peer when it opens.
  */
 export class PrivateNetworkReachability {

@@ -89,7 +89,7 @@ const buildHarness = (input: {
     getSetupRequiredDetail: vi.fn((_applicationId: string): string | null => null),
   };
   const storageLifecycleService = {
-    ensureRuntimeDirectoryPrepared: vi.fn(async (applicationId: string) => {
+    ensureWorkingDirectoriesPrepared: vi.fn(async (applicationId: string) => {
       order.push(`runtime:${applicationId}`);
       return {} as never;
     }),
@@ -298,7 +298,7 @@ describe("ApplicationCatalogTransitionService", () => {
 
     await harness.service.reloadAndReenter("app-a");
 
-    expect(harness.storageLifecycleService.ensureRuntimeDirectoryPrepared)
+    expect(harness.storageLifecycleService.ensureWorkingDirectoriesPrepared)
       .toHaveBeenCalledExactlyOnceWith("app-a");
     expect(harness.order.indexOf("runtime:app-a")).toBeGreaterThan(harness.order.indexOf("tool.commit"));
     expect(harness.order.indexOf("runtime:app-a")).toBeLessThan(harness.order.indexOf("readiness"));

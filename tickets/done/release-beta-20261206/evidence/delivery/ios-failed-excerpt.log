@@ -1,0 +1,15 @@
+Build And Test iOS App	Generate, build, ion checks	2026-12-06T20:08:39.3573450Z Test Suite 'All tests' started at 2026-12-06 20:08:39.218.
+Build And Test iOS App	Generate, build, ion checks	2026-12-06T20:08:39.3708450Z Test Suite 'AutoByteusMobileAppHostedTests.xctest' started at 2026-12-06 20:08:39.220.
+Build And Test iOS App	Generate, build, ion checks	2026-12-06T20:08:39.4478830Z Test Suite 'TransportSecurityPolicyTests' started at 2026-12-06 20:08:39.221.
+Build And Test iOS App	Generate, build, ion checks	2026-12-06T20:08:39.4636120Z Test Case '-[AutoByteusMobileAppHostedTests.TransportSecurityPolicyTests testATSDecisionPerAddress]' started.
+Build And Test iOS App	Generate, build, ion checks	2026-12-06T20:08:48.7585080Z 2026-12-06 20:08:46.397938+0000 AutoBytTest Case '-[AutoByteusMobileAppHostedTests.TransportSecurityPolicyTests testATSDecisionPerAddress]' passed (7.187 seconds).
+Build And Test iOS App	Generate, build, ion checks	2026-12-06T20:08:48.7586710Z Test Suite 'TransportSecurityPolicyTests' passed at 2026-12-06 20:08:46.864.
+Build And Test iOS App	Generate, build, ion checks	2026-12-06T20:08:48.7587640Z 	 Executed 1 test, with 0 failures (0 unexpected) in 7.187 (7.644) seconds
+Build And Test iOS App	Generate, build, ion checks	2026-12-06T20:08:48.7588580Z Test Suite 'AutoByteusMobileAppHostedTests.xctest' passed at 2026-12-06 20:08:46.866.
+Build And Test iOS App	Generate, build, ion checks	2026-12-06T20:08:48.7589820Z 	 Executed 1 test, with 0 failures (0 unexpected) in 7.187 (7.646) seconds
+Build And Test iOS App	Generate, build, ion checks	2026-12-06T20:08:48.7592630Z Test Suite 'All tests' passed at 2026-12-06 20:08:46.867.
+Build And Test iOS App	Generate, build, ion checks	2026-12-06T20:08:48.7595500Z 	 Executed 1 test, with 0 failures (0 unexpected) in 7.187 (7.650) seconds
+Build And Test iOS App	Generate, build, ion checks	2026-12-06T20:11:24.7666330Z Testing failed:
+Build And Test iOS App	Generate, build, ion checks	2026-12-06T20:11:24.7805560Z 	xctest (14376) encountered an error (The test runner hung before establishing connection.)
+Build And Test iOS App	Generate, build, ion checks	2026-12-06T20:11:24.8256690Z ** TEST FAILED **
+Build And Test iOS App	Generate, build, ion checks	2026-12-06T20:11:53.3219470Z ##[error]Process completed with exit code 65.

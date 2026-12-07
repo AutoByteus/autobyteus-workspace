@@ -46,7 +46,7 @@ export const registerTestNodeAccess = async (app: FastifyInstance, options: Read
   const ownerCredentials = new OwnerCredentialService(memoryOwnerCredentialStore(), options.launchCredential ?? null);
   const peerVerifier = options.peerVerifier ?? new NodeKeyPeerVerifier({
     ownNodeId: async () => options.ownNodeId ?? "srv_test_node",
-    peerKey: async (nodeId) => (options.peerKeys?.[nodeId] ? { publicKey: options.peerKeys[nodeId]!, machine: null } : null),
+    peerKey: async (nodeId) => (options.peerKeys?.[nodeId] ? { publicKey: options.peerKeys[nodeId]!, provider: null, machine: null } : null),
   });
   const resolver = new NodeCredentialResolver([ownerCredentials, ...(options.verifiers ?? [])], peerVerifier);
   const openSockets = new OpenSocketRegistry();

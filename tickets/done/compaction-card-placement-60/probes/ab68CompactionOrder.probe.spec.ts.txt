@@ -1,0 +1,66 @@
+// autobyteus-68 investigation probe (temporary, never committed): feeds a Claude-shaped turn through the
+// production stream handlers and the production presentation builder, and prints the shown row order.
+import { beforeEach, describe, expect, it } from 'vitest';
+import { createPinia, setActivePinia } from 'pinia';
+import { handleCompactionStatus } from '~/services/agentStreaming/handlers/agentStatusHandler';
+import { handleSegmentStart, handleSegmentContent, handleSegmentEnd } from '~/services/agentStreaming/handlers/segmentHandler';
+import { buildRecentEventMonitorPresentation } from '~/services/eventMonitor/recentEventMonitorWindow';
+import { useAgentActivityStore } from '~/stores/agentActivityStore';
+
+const RUN = 'run-ab68';
+const ctx = () => {
+  const conversation: any = { id: RUN, createdAt: '2026-12-06T10:00:00.000Z', updatedAt: '2026-12-06T10:00:00.000Z',
+    messages: [{ type: 'user', text: 'Do the work.', timestamp: new Date('2026-12-06T10:00:00.000Z') }] };
+  return { state: { runId: RUN, conversation, compactionStatus: null }, conversation, submissionPending: false, config: {} } as any;
+};
+const text = (c: any, id: string, turn: string, at: string, body: string) => {
+  handleSegmentStart({ occurred_at: at, id, turn_id: turn, segment_type: 'text' } as any, c);
+  handleSegmentContent({ occurred_at: at, id, turn_id: turn, segment_type: 'text', delta: body } as any, c);
+  handleSegmentEnd({ occurred_at: at, id, turn_id: turn } as any, c);
+};
+const claudeCompaction = (c: any, turn: string, op: string, at: string) => {
+  const base = { kind: 'provider_compaction_boundary', provider: 'claude', provider_session_id: 'sess-1',
+    provider_event_id: op, turn_id: turn, semantic_compaction: false };
+  handleCompactionStatus({ ...base, occurred_at: at, source_surface: 'claude.status_compacting', status: 'compacting',
+    boundary_key: `claude:sess-1:claude.status_compacting:${op}:${turn}`, rotation_eligible: false } as any, c);
+  handleCompactionStatus({ ...base, occurred_at: at.replace(/\d\d\.\d+Z$/, (s) => s), source_surface: 'claude.compact_boundary',
+    status: 'compacted', boundary_key: `claude:sess-1:claude.compact_boundary:${op}-frame:${turn}`, rotation_eligible: true } as any, c);
+};
+const rows = (c: any) => buildRecentEventMonitorPresentation(c.conversation,
+  useAgentActivityStore().getCompactionActivities(RUN)).map((item: any) => item.kind === 'compaction'
+    ? `CARD(${item.activity.phase})`
+    : item.message.type === 'user' ? `USER:${item.message.text}`
+      : `AGENT:[${item.message.segments.map((s: any) => s.content ?? s.type).join(' | ')}]`);
+
+describe('autobyteus-68 probe: where the compaction card is shown', () => {
+  beforeEach(() => setActivePinia(createPinia()));
+
+  it('P1 Claude shape: one turn, text, compaction, more text of the same turn', () => {
+    const c = ctx();
+    text(c, 's1', 'turn-T', '2026-12-06T10:00:01.000Z', 'before compaction');
+    claudeCompaction(c, 'turn-T', 'op-1', '2026-12-06T10:00:02.000Z');
+    text(c, 's2', 'turn-T', '2026-12-06T10:00:03.000Z', 'after compaction');
+    const shown = rows(c);
+    console.log('P1', JSON.stringify(shown));
+    expect(shown.indexOf('AGENT:[after compaction]') >= 0 || shown.some((r) => r.includes('after compaction'))).toBe(true);
+  });
+
+  it('P2 Claude shape, two compactions in one turn', () => {
+    const c = ctx();
+    text(c, 's1', 'turn-T', '2026-12-06T10:00:01.000Z', 'part 1');
+    claudeCompaction(c, 'turn-T', 'op-1', '2026-12-06T10:00:02.000Z');
+    text(c, 's2', 'turn-T', '2026-12-06T10:00:03.000Z', 'part 2');
+    claudeCompaction(c, 'turn-T', 'op-2', '2026-12-06T10:00:04.000Z');
+    text(c, 's3', 'turn-T', '2026-12-06T10:00:05.000Z', 'part 3');
+    console.log('P2', JSON.stringify(rows(c)));
+  });
+
+  it('P3 Codex shape (control): continuation in a new turn id', () => {
+    const c = ctx();
+    text(c, 's1', 'turn-1', '2026-12-06T10:00:01.000Z', 'before compaction');
+    handleCompactionStatus({ occurred_at: '2026-12-06T10:00:02.000Z', phase: 'started', provider: 'codex',
+      compaction_operation_id: 'op-x', requested_turn_id: 'turn-1', execution_turn_id: 'turn-2' } as any, c);
+    text(c, 's2', 'turn-2', '2026-12-06T10:00:03.000Z', 'after compaction');
+    console.log('P3', JSON.stringify(rows(c)));
+  });
+});

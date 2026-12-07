@@ -1,0 +1,12 @@
+0 tests/e2e/applications/application-run-control.e2e.test.ts  Tests 6 passed (6)
+0 tests/e2e/applications/application-run-request.e2e.test.ts  Tests 1 passed (1)
+0 tests/e2e/applications/application-configuration.e2e.test.ts  Tests 14 passed (14)
+0 tests/e2e/applications/application-listing-lifecycle.e2e.test.ts  Tests 10 passed (10)
+0 tests/e2e/applications/application-listing.e2e.test.ts  Tests 9 passed (9)
+0 tests/e2e/applications/application-page-isolation.e2e.test.ts  Tests 8 passed (8)
+0 tests/e2e/applications/native-application-tool-search.e2e.test.ts  Tests 4 skipped (4)
+0 tests/e2e/applications/standalone-application-configuration.e2e.test.ts  Tests 1 passed (1)
+0 tests/e2e/runtime/application-import-codex-launch.e2e.test.ts  Tests 3 passed (3)
+0 tests/e2e/runtime/application-reload-repair.e2e.test.ts  Tests 5 passed (5)
+0 tests/e2e/runtime/agent-runtimes-running-agents.e2e.test.ts  Tests 4 passed (4)
+DONE

@@ -15,7 +15,7 @@ import { testSigner } from "../../helpers/peer-node-keys.js";
 const SELF = "srv_selfSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSS";
 const HOSTS: Record<string, number> = { blocked: 11, off: 12, gone: 13, fine: 14, lan: 15 }
 const peerOn = (name: string, machine: string | null): PeerNode => ({ nodeId: `srv_${name}`.padEnd(40, "N"), name, address: `http://100.88.1.${HOSTS[name]}:8000`,
-  addedAt: "2026-11-30T09:00:00.000Z", paired: true, machine, account: "alex@example.com", relation: "own", sandbox: false });
+  addedAt: "2026-11-30T09:00:00.000Z", paired: true, machine, account: "alex@example.com", provider: machine ? "private-network-tailscale" : null, relation: "own", sandbox: false });
 
 const setup = (machines: Record<string, boolean>, answers: Set<string>) => {
   const peers = [peerOn("blocked", "mBlocked"), peerOn("off", "mOff"), peerOn("gone", "mGone"), peerOn("fine", "mFine"), peerOn("lan", null)];
@@ -34,7 +34,8 @@ const setup = (machines: Record<string, boolean>, answers: Set<string>) => {
     throw Object.assign(new Error("The operation was aborted due to timeout"), { name: "TimeoutError" });
   });
     // The node's relay (the scripted program's `relay`): the private-network peers are reached through it.
-  const connector = new PeerConnector({ networkRelay: async () => ({ port: 1, credential: "made-up-relay-credential" }) })
+  const connector = new PeerConnector({ networkRelay: async () => ({ port: 1, credential: "made-up-relay-credential" }),
+    networkProvider: { providerId: async () => "private-network-tailscale", providerName: async () => "Tailscale" } })
   const client = new PeerClient({ peers: directory, signer: testSigner(), connector, ownNodeId: async () => SELF, timeoutMs: 50,
     fetch: fetch as never, reachability });
   return { peers, reachability, machineOnline, discovery: new PeerNodeDiscovery({ peers: directory, client }) };

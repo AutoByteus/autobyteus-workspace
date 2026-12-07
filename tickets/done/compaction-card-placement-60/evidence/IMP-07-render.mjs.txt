@@ -1,0 +1,104 @@
+// autobyteus-60 implementation rendered check (temporary): installs the fixture page into pages/ for this run only, starts
+// `nuxi dev` with no node, drives every view step by step in headless Chromium, records the shown rows and screenshots,
+// and removes the page again. usage: node render.mjs <outputDir> <label>
+import { createWriteStream, existsSync } from 'node:fs';
+import fs from 'node:fs/promises';
+import net from 'node:net';
+import path from 'node:path';
+import { spawn } from 'node:child_process';
+import { createRequire } from 'node:module';
+
+const webDir = '/home/autobyteus/workspace/autobyteus-60/autobyteus-web';
+const { chromium } = createRequire(path.join(webDir, 'package.json'))('playwright-core');
+const [outputDir, label] = process.argv.slice(2);
+const pagePath = path.join(webDir, 'pages/zz-ab60-compaction-placement.vue');
+const route = '/zz-ab60-compaction-placement';
+const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+const freePort = () => new Promise((resolve) => {
+  const server = net.createServer();
+  server.listen(0, '127.0.0.1', () => { const { port } = server.address(); server.close(() => resolve(port)); });
+});
+
+const EXPECTED = ['user', 'agent:BEFORE+ls components/settings', 'CARD', 'agent:BETWEEN+pnpm test settings', 'CARD', 'agent:AFTER+git status'];
+const browserErrors = [];
+const failedRequests = [];
+let nuxt; let browser; let installed = false; let failed = false;
+await fs.mkdir(outputDir, { recursive: true });
+try {
+  if (existsSync(pagePath)) throw new Error(`Refusing to overwrite ${pagePath}`);
+  await fs.copyFile('/tmp/ab60/fixture.page.vue', pagePath);
+  installed = true;
+  const port = await freePort();
+  const base = `http://127.0.0.1:${port}`;
+  const log = createWriteStream(`/tmp/ab60/nuxt-${label}.log`);
+  nuxt = spawn('pnpm', ['exec', 'nuxi', 'dev', '--host', '127.0.0.1', '--port', String(port)], {
+    cwd: webDir, detached: true, env: { ...process.env, BACKEND_NODE_BASE_URL: 'http://127.0.0.1:65534' }, stdio: ['ignore', 'pipe', 'pipe'],
+  });
+  nuxt.stdout.pipe(log); nuxt.stderr.pipe(log);
+  for (const started = Date.now(); ; await sleep(500)) {
+    if (nuxt.exitCode !== null) throw new Error(`nuxi dev exited ${nuxt.exitCode}`);
+    if (Date.now() - started > 480_000) throw new Error('nuxi dev did not serve the fixture route');
+    if (await fetch(`${base}${route}`).then((response) => response.ok).catch(() => false)) break;
+  }
+  browser = await chromium.launch({ headless: true, executablePath: '/usr/bin/chromium' });
+  const context = await browser.newContext({ viewport: { width: 1840, height: 1580 }, locale: 'en-US', colorScheme: 'light' });
+  await context.route('**/rest/health', (r) => r.fulfill({ status: 200, contentType: 'application/json', body: '{"status":"ok"}' }));
+  await context.routeWebSocket(/\/ws\/(agent-package-definitions|update-notifications)(\?|$)/, () => undefined);
+  const page = await context.newPage();
+  page.on('console', (m) => { if (m.type() === 'error') browserErrors.push(`console: ${m.text()}`); });
+  page.on('pageerror', (e) => browserErrors.push(`pageerror: ${e.message}`));
+  page.on('requestfailed', (r) => failedRequests.push(`${r.method()} ${r.url()} ${r.failure()?.errorText}`));
+  await page.goto(`${base}${route}`, { waitUntil: 'domcontentloaded', timeout: 180_000 });
+  await page.locator('[data-view="history"] .conv-row').first().waitFor({ timeout: 180_000 });
+  await sleep(4_000);
+  await page.reload({ waitUntil: 'domcontentloaded', timeout: 180_000 });
+  browserErrors.length = 0;
+  await page.locator('[data-view="history"] .conv-row').first().waitFor({ timeout: 180_000 });
+  await sleep(2_000);
+
+  const rows = (view) => page.evaluate((id) => [...document.querySelectorAll(`[data-view="${id}"] [data-testid="agent-conversation-feed"] .conv-row`)]
+    .map((row) => {
+      if (row.getAttribute('data-event-monitor-visual-key')?.startsWith('compaction-')) return 'CARD';
+      if (row.getAttribute('data-speaker') === 'user') return 'user';
+      const text = row.innerText;
+      const parts = ['BEFORE', 'BETWEEN', 'AFTER'].filter((word) => text.includes(word));
+      const commands = ['ls components/settings', 'pnpm test settings', 'git status'].filter((command) => text.includes(command));
+      return `agent:${[...parts, ...commands].join('+')}`;
+    }), view);
+
+  const result = { label, views: {} };
+  for (const view of ['live', 'history', 'midturn', 'reconnect']) {
+    const record = [{ step: 'opened', rows: await rows(view) }];
+    const button = page.locator(`[data-action="${view}"]`);
+    while (await button.isEnabled()) {
+      const step = (await button.innerText()).replace('Next: ', '');
+      await button.click();
+      await sleep(400);
+      record.push({ step, rows: await rows(view) });
+    }
+    const final = record.at(-1).rows;
+    result.views[view] = { steps: record, finalMatchesExpected: JSON.stringify(final) === JSON.stringify(EXPECTED) };
+  }
+  await sleep(1_000);
+  await page.screenshot({ path: path.join(outputDir, `${label}-four-views.png`), fullPage: false, clip: { x: 0, y: 0, width: 1840, height: 1000 } });
+  result.cardText = await page.locator('[data-view="live"] [data-event-monitor-visual-key^="compaction-"]').first().innerText().catch(() => null);
+  result.browserErrors = browserErrors;
+  result.failedRequests = failedRequests;
+  await fs.writeFile(path.join(outputDir, `${label}-rows.json`), `${JSON.stringify(result, null, 1)}\n`);
+  for (const [view, data] of Object.entries(result.views)) {
+    console.log(`${view}: finalMatchesExpected=${data.finalMatchesExpected}  ${data.steps.at(-1).rows.join(' | ')}`);
+  }
+  console.log(`browserErrors=${browserErrors.length} ${JSON.stringify(browserErrors)}`);
+  console.log(`failedRequests=${JSON.stringify(failedRequests)}`);
+  failed = Object.values(result.views).some((data) => !data.finalMatchesExpected)
+    || browserErrors.some((error) => !error.includes('ERR_CONNECTION_REFUSED'));
+} catch (error) {
+  failed = true;
+  console.error(error);
+} finally {
+  await browser?.close();
+  if (nuxt && nuxt.exitCode === null) { try { process.kill(-nuxt.pid, 'SIGTERM'); } catch {} await sleep(2_000); try { process.kill(-nuxt.pid, 'SIGKILL'); } catch {} }
+  if (installed) await fs.rm(pagePath, { force: true });
+  console.log(`cleanup: fixture page removed=${!existsSync(pagePath)}`);
+}
+process.exit(failed ? 1 : 0);

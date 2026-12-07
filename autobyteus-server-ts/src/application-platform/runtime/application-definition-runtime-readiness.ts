@@ -20,8 +20,17 @@ export class ApplicationSetupRequiredError extends Error {
   }
 }
 
+/**
+ * What makes an application not ready: a definition error only (a package-scope launch issue, or a failed definition
+ * check). A host issue (`HOST_OVERRIDE` or `HOST_CAPABILITY`: this computer or the saved choice lacks something) never does:
+ * the application stays available so its setup can be read and saved, and its launches are refused by the launch
+ * configuration (`APPLICATION_SETUP_REQUIRED`). The standalone host has no setup page, so there (selected mode) a host
+ * issue still fails startup.
+ */
 export class ApplicationDefinitionRuntimeReadiness {
   private readonly diagnosticsByApplicationId = new Map<string, string[]>();
+  /** Host issues per application, kept for the selected mode's startup error; never a reason to quarantine. */
+  private readonly hostIssuesByApplicationId = new Map<string, string[]>();
 
   constructor(private readonly dependencies: {
     bundleService: ApplicationBundleService;
@@ -43,9 +52,11 @@ export class ApplicationDefinitionRuntimeReadiness {
       : applications;
     const validator = new ApplicationRuntimeDefinitionValidator(this.dependencies);
     this.diagnosticsByApplicationId.clear();
+    this.hostIssuesByApplicationId.clear();
 
     for (const application of activeApplications) {
       const diagnostics: string[] = [];
+      const hostIssues: string[] = [];
       for (const toolName of this.dependencies.applicationAgentToolCatalog
         .listToolNames(application.id)) {
         if (this.dependencies.staticAdapterToolNames.has(toolName)) {
@@ -67,9 +78,9 @@ export class ApplicationDefinitionRuntimeReadiness {
       try {
         const launchView = await this.dependencies.configurationService
           .getApplicationLaunchConfigurationView(application.id);
-        if (launchView.readiness.status !== "RUNNABLE") {
-          diagnostics.push(...launchView.readiness.issues.map((entry) =>
-            `${application.localApplicationId}/slot:${entry.slotKey}: ${entry.message}`));
+        for (const entry of launchView.readiness.issues) {
+          const text = `${application.localApplicationId}/slot:${entry.slotKey}: ${entry.message}`;
+          (entry.scope === "PACKAGE" ? diagnostics : hostIssues).push(text);
         }
         for (const view of launchView.slots) {
           if (!view.effectiveConfiguration) continue;
@@ -100,12 +111,17 @@ export class ApplicationDefinitionRuntimeReadiness {
       if (diagnostics.length > 0) {
         this.diagnosticsByApplicationId.set(application.id, diagnostics);
       }
+      if (hostIssues.length > 0) {
+        this.hostIssuesByApplicationId.set(application.id, hostIssues);
+      }
     }
 
-    if (this.dependencies.activeApplicationIds && this.diagnosticsByApplicationId.size > 0) {
-      throw new ApplicationSetupRequiredError(
-        Array.from(this.diagnosticsByApplicationId.values()).flat(),
-      );
+    if (this.dependencies.activeApplicationIds) {
+      const startupErrors = [
+        ...Array.from(this.diagnosticsByApplicationId.values()).flat(),
+        ...Array.from(this.hostIssuesByApplicationId.values()).flat(),
+      ];
+      if (startupErrors.length > 0) throw new ApplicationSetupRequiredError(startupErrors);
     }
   }
 

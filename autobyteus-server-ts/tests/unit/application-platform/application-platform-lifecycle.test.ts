@@ -1,14 +1,18 @@
 import fs from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
-import { describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 import { ApplicationPlatformLifecycle } from "../../../src/application-platform/runtime/application-platform-lifecycle.js";
-import { ApplicationStorageLifecycleService } from "../../../src/application-storage/services/application-storage-lifecycle-service.js";
 import { ApplicationProviderCredentialReadinessAdapter } from "../../../src/application-platform/launch-configuration/application-provider-credential-readiness-adapter.js";
 import { AgentRuntimeSignInReader } from "../../../src/runtime-management/agent-runtimes/agent-runtime-sign-in-reader.js";
 import { createCodexAgentRuntimeStrategy } from "../../../src/runtime-management/agent-runtimes/strategies/codex-agent-runtime-strategy.js";
 import { RuntimeKind } from "../../../src/runtime-management/runtime-kind-enum.js";
 import { ApplicationAgentToolCallLifecycle } from "../../../src/application-agent-tools/services/application-agent-tool-call-lifecycle.js";
+import { createTestApplicationStorage } from "../../helpers/application-storage-composition.js";
+import {
+  ApplicationStorageNotMigratedError,
+  configureApplicationStorageCapability,
+} from "../../../src/application-storage/application-storage-capability.js";
 
 const createDependencies = () => ({
   preparation: {
@@ -34,10 +38,10 @@ const createDependencies = () => ({
     })),
   },
   storageLifecycleService: {
-    ensureRuntimeDirectoryPrepared: vi.fn(async () => undefined),
+    ensureWorkingDirectoriesPrepared: vi.fn(async () => undefined),
   },
   platformStateStore: {
-    listKnownApplicationIds: vi.fn(async () => ["dormant-app", "selected-app"]),
+    listApplicationIdsWithPlatformState: vi.fn(async () => ["dormant-app", "selected-app"]),
   },
   recoveryService: {
     resumeBindings: vi.fn(async () => [{
@@ -47,7 +51,7 @@ const createDependencies = () => ({
     }]),
   },
   availabilityService: {
-    reconcileCatalogSnapshotWithKnownApplications: vi.fn(),
+    reconcileCatalogSnapshotWithPlatformState: vi.fn(),
     quarantineApplication: vi.fn(),
   },
   eventDispatchService: {
@@ -81,10 +85,36 @@ const createDependencies = () => ({
     quiesceAndDrainAll: vi.fn(async () => undefined),
     closeAll: vi.fn(async () => undefined),
   },
+  runControl: { returnToolLaneToService: vi.fn(async () => undefined) },
   applicationAgentToolCapability: { close: vi.fn() },
 });
 
 describe("ApplicationPlatformLifecycle", () => {
+  beforeEach(() => {
+    configureApplicationStorageCapability(true);
+  });
+
+  it("holds Applications while the folder migration is not terminal; the rest of the server still prepares and starts (autobyteus-732 SCN-008)", async () => {
+    configureApplicationStorageCapability(false);
+    const dependencies = createDependencies();
+    const lifecycle = new ApplicationPlatformLifecycle(dependencies as never);
+
+    await expect(lifecycle.prepareBeforeListen()).resolves.toBeUndefined();
+    expect(lifecycle.getState()).toBe("held");
+    // Server-wide preparation runs; nothing of an application's storage, readiness or recovery does.
+    expect(dependencies.preparation.prepareWorkspaceRuntime).toHaveBeenCalledTimes(1);
+    expect(dependencies.preparation.bootstrapBuiltInAgents).toHaveBeenCalledTimes(1);
+    expect(dependencies.bundleService.getCatalogSnapshot).not.toHaveBeenCalled();
+    expect(dependencies.storageLifecycleService.ensureWorkingDirectoriesPrepared).not.toHaveBeenCalled();
+    expect(dependencies.preparation.definitionRuntimeReadiness.prepare).not.toHaveBeenCalled();
+
+    await expect(lifecycle.recoverAfterListen()).resolves.toBeUndefined();
+    expect(dependencies.recoveryService.resumeBindings).not.toHaveBeenCalled();
+    expect(dependencies.runControl.returnToolLaneToService).not.toHaveBeenCalled();
+    await expect(lifecycle.awaitReady()).rejects.toBeInstanceOf(ApplicationStorageNotMigratedError);
+    await expect(lifecycle.stop()).resolves.toBeUndefined();
+  });
+
   it("awaits named readiness and recovers only the selected canonical application", async () => {
     const dependencies = createDependencies();
     const lifecycle = new ApplicationPlatformLifecycle(dependencies as never);
@@ -103,10 +133,10 @@ describe("ApplicationPlatformLifecycle", () => {
       dependencies.preparation.toolReadiness.registerRequiredGroups,
     );
     expect(
-      dependencies.storageLifecycleService.ensureRuntimeDirectoryPrepared,
+      dependencies.storageLifecycleService.ensureWorkingDirectoriesPrepared,
     ).toHaveBeenCalledExactlyOnceWith("selected-app");
     expect(
-      dependencies.storageLifecycleService.ensureRuntimeDirectoryPrepared,
+      dependencies.storageLifecycleService.ensureWorkingDirectoriesPrepared,
     ).toHaveBeenCalledBefore(
       dependencies.preparation.definitionRuntimeReadiness.prepare,
     );
@@ -126,7 +156,7 @@ describe("ApplicationPlatformLifecycle", () => {
     expect(
       dependencies.eventDispatchService.resumePendingEventsForApplication,
     ).toHaveBeenCalledWith("selected-app");
-    expect(dependencies.applicationAgentToolCallLifecycle.open)
+    expect(dependencies.runControl.returnToolLaneToService)
       .toHaveBeenCalledExactlyOnceWith("selected-app");
     await expect(lifecycle.awaitReady()).resolves.toBeUndefined();
   });
@@ -147,21 +177,22 @@ describe("ApplicationPlatformLifecycle", () => {
     // Only the selected catalog applications are asked; the dormant one is not.
     expect(readiness.getSetupRequiredDetail).not.toHaveBeenCalledWith("dormant-app");
     expect(dependencies.eventDispatchService.resumePendingEventsForApplication).not.toHaveBeenCalled();
-    expect(dependencies.applicationAgentToolCallLifecycle.open).not.toHaveBeenCalled();
+    expect(dependencies.runControl.returnToolLaneToService).not.toHaveBeenCalled();
   });
 
   it("materializes a fresh selected application runtime cwd before definition/provider readiness", async () => {
     const tempRoot = await fs.mkdtemp(path.join(os.tmpdir(), "application-runtime-readiness-"));
     try {
       const dependencies = createDependencies();
-      const storageLifecycleService = new ApplicationStorageLifecycleService({
+      const storage = createTestApplicationStorage({
         appConfig: { getAppDataDir: () => tempRoot },
         applicationBundleService: {
           getApplicationById: vi.fn(async (applicationId: string) =>
             applicationId === "selected-app" ? { id: applicationId } : null),
         } as never,
       });
-      const layout = storageLifecycleService.getStorageLayout("selected-app");
+      const storageLifecycleService = storage.storageLifecycleService;
+      const layout = storage.layoutOf("selected-app");
       const acquire = vi.fn();
       const release = vi.fn(async () => undefined);
       const beginAcquire = vi.fn((workspaceRootPath: string) => {
@@ -188,7 +219,7 @@ describe("ApplicationPlatformLifecycle", () => {
           workspaceRootPath: layout.runtimeDir,
         });
         await expect(credentialReadiness.getReadiness(authority))
-          .resolves.toEqual({ configured: true, reason: null });
+          .resolves.toEqual({ configured: true, reason: null, missing: null });
         await expect(fs.access(layout.platformDatabasePath)).rejects.toThrow();
         await expect(fs.access(layout.appDatabasePath)).rejects.toThrow();
       });
@@ -210,7 +241,7 @@ describe("ApplicationPlatformLifecycle", () => {
 
   it("keeps full lifecycle cleanup available when runtime directory preparation fails", async () => {
     const dependencies = createDependencies();
-    dependencies.storageLifecycleService.ensureRuntimeDirectoryPrepared = vi.fn(
+    dependencies.storageLifecycleService.ensureWorkingDirectoriesPrepared = vi.fn(
       async () => { throw new Error("runtime directory preparation failed"); },
     );
     const lifecycle = new ApplicationPlatformLifecycle(dependencies as never);

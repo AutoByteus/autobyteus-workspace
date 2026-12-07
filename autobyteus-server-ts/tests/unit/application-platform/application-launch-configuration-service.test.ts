@@ -262,6 +262,27 @@ describe("ApplicationLaunchConfigurationService selected-resource resolution", (
     expect(harness.validate).toHaveBeenCalledWith(row.effectiveConfiguration);
   });
 
+  // autobyteus-732 (SR-009, record L): the view names the app's default folder, also while a custom one is saved.
+  it("names the app's default folder in every view, whether or not a custom folder is saved", async () => {
+    const harness = createHarness();
+    expect((await harness.service.getApplicationLaunchConfigurationView(applicationId)).defaultWorkspaceRootPath)
+      .toBe("/runtime/brief-app");
+
+    const saved = await harness.service.upsertOverride(applicationId, slot.slotKey, {
+      executionResourceRef: packageRef,
+      launchOverride: {
+        kind: "AGENT_TEAM",
+        defaults: { workspaceRootPath: "/home/me/briefs" },
+        memberProfiles: memberIdentityOnly(packageBaseline()),
+      },
+    });
+    expect(saved.slots[0]!.effectiveConfiguration?.leaves[0]).toMatchObject({
+      workspaceRootPath: "/home/me/briefs",
+      provenance: expect.objectContaining({ workspaceRootPath: "HOST_OVERRIDE" }),
+    });
+    expect(saved.defaultWorkspaceRootPath).toBe("/runtime/brief-app");
+  });
+
   it("previews an exact alternate baseline without reading or writing override state", async () => {
     const harness = createHarness();
 

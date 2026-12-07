@@ -51,9 +51,11 @@ beforeEach(async () => { appDataDir = await fs.mkdtemp(path.join(os.tmpdir(), "a
 afterEach(async () => { await fs.rm(appDataDir, { recursive: true, force: true }); });
 
 describe("PeersToNodeKeysMigration (20261201_peers_to_node_keys)", () => {
-  it("is registered last and runs on startup without holding back anything (no lockout: the rest of the node works)", () => {
-    // The registered definition: the last one, this migration, under its dated ID (guideline §4).
-    const registered = new AppDataMigrationRegistry().listDefinitions().at(-1);
+  it("is registered after every released migration and runs on startup without holding back anything (no lockout: the rest of the node works)", () => {
+    // The registered definition under its dated ID, right before autobyteus-732's folder migration (guideline §4).
+    const definitions = new AppDataMigrationRegistry().listDefinitions();
+    const at = definitions.findIndex((definition) => definition.id === "20261204_application_short_folders");
+    const registered = definitions[at - 1];
     expect(registered).toBeInstanceOf(PeersToNodeKeysMigration);
     expect(registered!.id).toBe("20261201_peers_to_node_keys");
     const migration = new PeersToNodeKeysMigration("/unused");
@@ -96,7 +98,7 @@ describe("PeersToNodeKeysMigration (20261201_peers_to_node_keys)", () => {
     const listed = await directory.list();
     expect(listed.map((peer) => [peer.name, peer.address, peer.paired, peer.relation])).toEqual([
       ["docker-a", "http://localhost:18001", false, null], ["docker-b", "http://localhost:18003", false, null], ["linux-box", "http://100.64.0.9:8000", false, null]]);
-    await expect(directory.peerKey(id("docka"))).resolves.toEqual({ publicKey: null, machine: null });
+    await expect(directory.peerKey(id("docka"))).resolves.toEqual({ publicKey: null, provider: null, machine: null });
   });
 
   it("removes only the switch's assignment lines (export form, CRLF endings, no final newline), every other byte unchanged", async () => {

@@ -1,4 +1,3 @@
-import { useLocalization } from '~/composables/useLocalization'
 import type {
   ApplicationAgentLaunchOverride,
   ApplicationLaunchOverride,
@@ -163,12 +162,6 @@ export const resolveEffectiveResourceRef = (
   return resolveSelectedResourceRef(draft.selection, availableResources)
 }
 
-export const hasEffectiveResourceSelection = (
-  view: ApplicationLaunchSlotView,
-  draft: ApplicationSlotDraft | null | undefined,
-  availableResources: ApplicationExecutionResourceSummary[],
-): boolean => Boolean(resolveEffectiveResourceRef(view, draft, availableResources))
-
 const buildAgentLaunchProfileDraft = (
   launchProfile: ApplicationAgentLaunchOverride | null | undefined,
 ): ApplicationAgentLaunchProfileDraft => ({
@@ -257,7 +250,8 @@ export const buildDraftFromView = (
         }
       : view.selectedResourceBaseline?.resourceKind === 'AGENT'
         ? buildAgentLaunchProfileDraft(null)
-        : null
+        // A saved choice with no baseline (its agent or team is gone): the empty draft the editors set themselves, so it is not "changed".
+        : currentResourceRef ? buildEmptyLaunchProfileDraft(currentResourceRef.kind) : null
 
   return {
     selection: usingManifestDefault
@@ -364,7 +358,41 @@ export const hasUnsavedDraftChanges = (
   return JSON.stringify(normalizeDraft(draft)) !== JSON.stringify(normalizeDraft(buildDraftFromView(view)))
 }
 
-export const describeResourceSummary = (
+/**
+ * What the page keeps when it re-reads the agents' setup ("Check again", autobyteus-55): a slot the user has not changed takes
+ * the new view and a draft built from it (`refreshedSlotKeys`, whose selection previews are stale now); a slot with unsaved
+ * changes keeps its view and draft, so the edit and its Save stay as they were; a slot new in the response is added and one
+ * gone from it is dropped. The response's slot order wins.
+ */
+export const adoptCheckedLaunchView = (input: {
+  views: readonly ApplicationLaunchSlotView[]
+  drafts: Readonly<Record<string, ApplicationSlotDraft>>
+  next: readonly ApplicationLaunchSlotView[]
+}): {
+  views: ApplicationLaunchSlotView[]
+  drafts: Record<string, ApplicationSlotDraft>
+  refreshedSlotKeys: string[]
+} => {
+  const views: ApplicationLaunchSlotView[] = []
+  const drafts: Record<string, ApplicationSlotDraft> = {}
+  const refreshedSlotKeys: string[] = []
+  for (const nextView of input.next) {
+    const slotKey = nextView.slot.slotKey
+    const currentView = input.views.find((view) => view.slot.slotKey === slotKey)
+    const currentDraft = input.drafts[slotKey]
+    if (currentView && currentDraft && hasUnsavedDraftChanges(currentView, currentDraft)) {
+      views.push(currentView)
+      drafts[slotKey] = currentDraft
+    } else {
+      views.push(nextView)
+      drafts[slotKey] = buildDraftFromView(nextView)
+      refreshedSlotKeys.push(slotKey)
+    }
+  }
+  return { views, drafts, refreshedSlotKeys }
+}
+
+const describeResourceSummary = (
   resource: ApplicationExecutionResourceSummary,
   t: ApplicationLaunchSetupTranslate,
 ): string => {
@@ -389,36 +417,4 @@ export const describeResourceRef = (
 
   const identifier = executionResourceRef.source === 'bundle' ? executionResourceRef.localId : executionResourceRef.definitionId
   return `${executionResourceRef.kind} · ${executionResourceRef.source} · ${identifier}`
-}
-
-export const describeCurrentSelection = (
-  view: ApplicationLaunchSlotView,
-  availableResources: ApplicationExecutionResourceSummary[],
-  t: ApplicationLaunchSetupTranslate,
-): string => {
-  const candidateConfiguration = view.savedOverride
-    ?? view.selectedResourceBaseline
-    ?? view.packageBaseline
-    ?? null
-  if (candidateConfiguration?.executionResourceRef) {
-    return describeResourceRef(candidateConfiguration.executionResourceRef, availableResources, t)
-  }
-  if (view.slot.defaultExecutionResourceRef) {
-    return t('applications.components.applications.ApplicationLaunchSetupPanel.usingManifestDefault', {
-      resource: describeResourceRef(view.slot.defaultExecutionResourceRef, availableResources, t),
-    })
-  }
-  return t('applications.components.applications.ApplicationLaunchSetupPanel.notConfigured')
-}
-
-export const formatUpdatedAt = (
-  updatedAt: string | null,
-  t: ApplicationLaunchSetupTranslate,
-): string => {
-  if (!updatedAt) {
-    return t('applications.components.applications.ApplicationLaunchSetupPanel.notSavedYet')
-  }
-  return t('applications.components.applications.ApplicationLaunchSetupPanel.lastUpdated', {
-    value: new Date(updatedAt).toLocaleString(useLocalization().resolvedLocale.value),
-  })
 }

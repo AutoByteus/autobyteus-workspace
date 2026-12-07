@@ -1,62 +1,56 @@
 import type { DatabaseSync } from "node:sqlite";
 import { openApplicationDatabase } from "../utils/open-application-database.js";
-import { appConfigProvider } from "../../config/app-config-provider.js";
-import {
-  ApplicationBundleService,
-  getGeneralProcessApplicationBundleService,
-} from "../../application-bundles/services/application-bundle-service.js";
+import type { ApplicationBundleService } from "../../application-bundles/services/application-bundle-service.js";
 import type { ApplicationStorageLayout } from "../domain/models.js";
+import type { ApplicationFolderStore } from "../stores/application-folder-store.js";
 import {
   buildApplicationStorageLayout,
-  ensureApplicationRuntimeDirectory,
+  ensureApplicationWorkingDirectories,
   ensureApplicationStorageDirectories,
   type ApplicationStoragePathConfig,
 } from "../utils/application-storage-paths.js";
 import { ApplicationMigrationService } from "./application-migration-service.js";
 
+/**
+ * The owner of application storage layouts (DS-009). An application's folder is a stored fact (record A, through the
+ * folder store); preparing an installed app's storage allocates it once. Callers never compute a folder name.
+ */
 export class ApplicationStorageLifecycleService {
-  private static instance: ApplicationStorageLifecycleService | null = null;
-
-  static getInstance(
-    dependencies: ConstructorParameters<typeof ApplicationStorageLifecycleService>[0] = {},
-  ): ApplicationStorageLifecycleService {
-    if (!ApplicationStorageLifecycleService.instance) {
-      ApplicationStorageLifecycleService.instance = new ApplicationStorageLifecycleService(dependencies);
-    }
-    return ApplicationStorageLifecycleService.instance;
-  }
-
-  static resetInstance(): void {
-    ApplicationStorageLifecycleService.instance = null;
-  }
-
   private readonly platformPreparationPromiseByApplicationId = new Map<string, Promise<ApplicationStorageLayout>>();
   private readonly preparationPromiseByApplicationId = new Map<string, Promise<ApplicationStorageLayout>>();
-  private readonly runtimePreparationPromiseByApplicationId = new Map<string, Promise<ApplicationStorageLayout>>();
+  private readonly workingDirectoriesPreparationPromiseByApplicationId = new Map<string, Promise<ApplicationStorageLayout>>();
 
   constructor(
     private readonly dependencies: {
-      appConfig?: ApplicationStoragePathConfig;
-      applicationBundleService?: ApplicationBundleService;
+      appConfig: ApplicationStoragePathConfig;
+      applicationBundleService: Pick<ApplicationBundleService, "getApplicationById">;
+      folderStore: ApplicationFolderStore;
       migrationService?: ApplicationMigrationService;
-    } = {},
+    },
   ) {}
-
-  private get appConfig(): ApplicationStoragePathConfig {
-    return this.dependencies.appConfig ?? appConfigProvider.config;
-  }
-
-  private get applicationBundleService(): ApplicationBundleService {
-    return this.dependencies.applicationBundleService
-      ?? getGeneralProcessApplicationBundleService();
-  }
 
   private get migrationService(): ApplicationMigrationService {
     return this.dependencies.migrationService ?? new ApplicationMigrationService();
   }
 
-  getStorageLayout(applicationId: string): ApplicationStorageLayout {
-    return buildApplicationStorageLayout(this.appConfig, applicationId);
+  /** The layout of an application that has a folder, or `null` when it has none (it never had storage prepared). */
+  findStorageLayout(applicationId: string): ApplicationStorageLayout | null {
+    const folderName = this.dependencies.folderStore.find(applicationId);
+    return folderName ? buildApplicationStorageLayout(this.dependencies.appConfig, applicationId, folderName) : null;
+  }
+
+  /** The layout of an application whose storage must exist (a ready engine, a running app starting a run). */
+  requireStorageLayout(applicationId: string): ApplicationStorageLayout {
+    const layout = this.findStorageLayout(applicationId);
+    if (!layout) {
+      throw new Error(`Application '${applicationId}' has no storage folder.`);
+    }
+    return layout;
+  }
+
+  /** The applications that have a folder: the known applications. */
+  listApplicationIds(): string[] {
+    return this.dependencies.folderStore.listApplicationIds();
   }
 
   async ensurePlatformStatePrepared(applicationId: string): Promise<ApplicationStorageLayout> {
@@ -67,11 +61,12 @@ export class ApplicationStorageLifecycleService {
     );
   }
 
-  async ensureRuntimeDirectoryPrepared(applicationId: string): Promise<ApplicationStorageLayout> {
+  /** Allocates the folder when needed and creates its `runtime/` and `workspace/` (startup and catalog preparation). */
+  async ensureWorkingDirectoriesPrepared(applicationId: string): Promise<ApplicationStorageLayout> {
     return this.cachePreparation(
       applicationId,
-      this.runtimePreparationPromiseByApplicationId,
-      () => this.prepareRuntimeDirectory(applicationId),
+      this.workingDirectoriesPreparationPromiseByApplicationId,
+      () => this.prepareWorkingDirectories(applicationId),
     );
   }
 
@@ -101,9 +96,7 @@ export class ApplicationStorageLifecycleService {
   }
 
   private async preparePlatformState(applicationId: string): Promise<ApplicationStorageLayout> {
-    await this.requireApplicationBundle(applicationId);
-
-    const layout = this.getStorageLayout(applicationId);
+    const layout = this.allocateLayout(await this.requireApplicationBundle(applicationId));
     ensureApplicationStorageDirectories(layout);
 
     const platformDb = openApplicationDatabase(layout.platformDatabasePath);
@@ -116,11 +109,15 @@ export class ApplicationStorageLifecycleService {
     return layout;
   }
 
-  private async prepareRuntimeDirectory(applicationId: string): Promise<ApplicationStorageLayout> {
-    await this.requireApplicationBundle(applicationId);
-    const layout = this.getStorageLayout(applicationId);
-    ensureApplicationRuntimeDirectory(layout);
+  private async prepareWorkingDirectories(applicationId: string): Promise<ApplicationStorageLayout> {
+    const layout = this.allocateLayout(await this.requireApplicationBundle(applicationId));
+    ensureApplicationWorkingDirectories(layout);
     return layout;
+  }
+
+  private allocateLayout(bundle: { id: string; localApplicationId: string }): ApplicationStorageLayout {
+    const folderName = this.dependencies.folderStore.allocate(bundle.id, bundle.localApplicationId);
+    return buildApplicationStorageLayout(this.dependencies.appConfig, bundle.id, folderName);
   }
 
   private async prepareStorage(applicationId: string): Promise<ApplicationStorageLayout> {
@@ -180,7 +177,7 @@ export class ApplicationStorageLifecycleService {
   }
 
   private async requireApplicationBundle(applicationId: string) {
-    const bundle = await this.applicationBundleService.getApplicationById(applicationId);
+    const bundle = await this.dependencies.applicationBundleService.getApplicationById(applicationId);
     if (!bundle) {
       throw new Error(`Application '${applicationId}' was not found.`);
     }
@@ -281,12 +278,3 @@ export class ApplicationStorageLifecycleService {
       .run(applicationId, now);
   }
 }
-
-let cachedApplicationStorageLifecycleService: ApplicationStorageLifecycleService | null = null;
-
-export const getApplicationStorageLifecycleService = (): ApplicationStorageLifecycleService => {
-  if (!cachedApplicationStorageLifecycleService) {
-    cachedApplicationStorageLifecycleService = ApplicationStorageLifecycleService.getInstance();
-  }
-  return cachedApplicationStorageLifecycleService;
-};

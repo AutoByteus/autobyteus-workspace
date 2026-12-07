@@ -41,6 +41,20 @@ writer, and the same events through the node's live mapper. The stored history a
 folded by the web's stream handlers, must give the rows the live frames give, each tool row with its card kind and
 arguments. DeepSeek has no converter fixture and is not covered.
 
+## A compaction inside a turn (autobyteus-60)
+
+`compaction-card.integration.test.ts` compares each view with the order the work happened in, not with another view: a
+card that every way of opening puts in the same wrong place would pass the equality above. One turn is compacted twice
+between its texts and tools, with each runtime's own payload code (Claude's recorded SDK frames through its tracker and
+converter; Grok, DeepSeek Harness and Antigravity builders). It is opened at every step, reconnected at every step, and
+followed with the connection lost around each compaction report.
+
+A view that connects while the turn runs shows every row, each card between the output before and after it. A view that
+connects once the turn is stored shows the node's stored history: from the last successful compaction's card on, since
+that compaction moved the earlier records into an archive segment the chat does not read
+(`autobyteus-server-ts/docs/modules/run_history.md`, Archive / Rotation / Retention Boundaries). A failed compaction
+moves nothing.
+
 ## Entry points
 
 | ID | Way of opening | Path |

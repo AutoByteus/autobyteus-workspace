@@ -10,6 +10,7 @@ import { createServerLogger, initializeServerAppLogger } from "./logging/server-
 import { runMigrations } from "./startup/migrations.js";
 import { getAppDataMigrationRunner } from "./app-data-migrations/app-data-migration-runner.js";
 import { scheduleStudioBackgroundTasks } from "./startup/background-runner.js";
+import { getMcpConfigService } from "./mcp-server-management/services/mcp-config-service.js";
 import type { ServerOptions } from "./app.js";
 import { disableEnvironmentProviderApiKeySource } from "autobyteus-ts/secrets/provider-api-key-resolver.js";
 import { getSecretVaultRuntime } from "./secret-management/secret-vault-runtime.js";
@@ -204,6 +205,9 @@ async function initializeConfiguredServer(options: ServerOptions, shutdown: Serv
         vaultInitializationStarted = false;
       },
     });
+    // autobyteus-741: runs come back below, and the background tasks register the configured MCP tools only after
+    // that; until that load ends, a run lacking them must not hear that they are gone.
+    getMcpConfigService().declareStartupLoad();
     app = studioServer.fastify;
     applicationRuntime = studioServer.applicationRuntime;
     const { recorder } = studioServer.restartResume;

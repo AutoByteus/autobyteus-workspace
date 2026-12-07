@@ -4,33 +4,27 @@ import path from "node:path";
 import { DatabaseSync } from "node:sqlite";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { ApplicationLaunchOverrideStore } from "../../../src/application-orchestration/stores/application-launch-override-store.js";
-import { ApplicationStorageLifecycleService } from "../../../src/application-storage/services/application-storage-lifecycle-service.js";
-import { ApplicationPlatformStateStore } from "../../../src/application-storage/stores/application-platform-state-store.js";
+import { createTestApplicationStorage, type TestApplicationStorage } from "../../helpers/application-storage-composition.js";
 
 const APPLICATION_ID = "local-package::brief-studio";
 const TABLE_NAME = "__autobyteus_resource_configurations";
 
 describe("ApplicationLaunchOverrideStore SQLite mutation boundaries", () => {
   let tempRoot: string;
-  let lifecycle: ApplicationStorageLifecycleService;
+  let storage: TestApplicationStorage;
   let store: ApplicationLaunchOverrideStore;
 
   beforeEach(async () => {
     tempRoot = await fs.mkdtemp(path.join(os.tmpdir(), "application-launch-overrides-"));
-    lifecycle = new ApplicationStorageLifecycleService({
+    storage = createTestApplicationStorage({
       appConfig: { getAppDataDir: () => tempRoot },
       applicationBundleService: {
         getApplicationById: async (applicationId: string) => (
-          applicationId === APPLICATION_ID ? { id: applicationId } : null
+          applicationId === APPLICATION_ID ? { id: applicationId, localApplicationId: "brief-studio" } : null
         ),
       } as never,
     });
-    store = new ApplicationLaunchOverrideStore({
-      platformStateStore: new ApplicationPlatformStateStore({
-        appConfig: { getAppDataDir: () => tempRoot },
-        storageLifecycleService: lifecycle,
-      }),
-    });
+    store = new ApplicationLaunchOverrideStore({ platformStateStore: storage.platformStateStore });
   });
 
   afterEach(async () => {
@@ -38,7 +32,7 @@ describe("ApplicationLaunchOverrideStore SQLite mutation boundaries", () => {
   });
 
   it("does not create a database or table while reading an application with no saved state", async () => {
-    const databasePath = lifecycle.getStorageLayout(APPLICATION_ID).platformDatabasePath;
+    const databasePath = storage.layoutOf(APPLICATION_ID).platformDatabasePath;
 
     await expect(store.getOverride(APPLICATION_ID, "writer")).resolves.toBeNull();
     await expect(store.listOverrides(APPLICATION_ID)).resolves.toEqual([]);
@@ -47,7 +41,7 @@ describe("ApplicationLaunchOverrideStore SQLite mutation boundaries", () => {
   });
 
   it("keeps an existing empty SQLite schema and bytes unchanged across get/list", async () => {
-    const databasePath = lifecycle.getStorageLayout(APPLICATION_ID).platformDatabasePath;
+    const databasePath = storage.layoutOf(APPLICATION_ID).platformDatabasePath;
     await fs.mkdir(path.dirname(databasePath), { recursive: true });
     new DatabaseSync(databasePath).close();
     const before = await fs.readFile(databasePath);
@@ -69,7 +63,7 @@ describe("ApplicationLaunchOverrideStore SQLite mutation boundaries", () => {
   });
 
   it("hydrates current rows without changing bytes or updated_at", async () => {
-    const databasePath = lifecycle.getStorageLayout(APPLICATION_ID).platformDatabasePath;
+    const databasePath = storage.layoutOf(APPLICATION_ID).platformDatabasePath;
     await fs.mkdir(path.dirname(databasePath), { recursive: true });
     const db = new DatabaseSync(databasePath);
     db.exec(`

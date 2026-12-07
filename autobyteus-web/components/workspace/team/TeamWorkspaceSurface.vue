@@ -16,6 +16,7 @@
       </div>
       <WorkspaceHeaderActions
         v-if="showHeaderActions && remoteView.headerActionsAllowed.value"
+        :show-new-run="!owningApplication"
         @new-agent="$emit('new-team')"
         @edit-config="$emit('edit-config')"
       />
@@ -35,6 +36,7 @@
         :presentation-revision="target.context.state.eventMonitorPresentationRevision"
         :history-context="target.context"
         :browse-subject="target.browse"
+        :owning-application="owningApplication"
         :composer-placeholder="remoteView.composerPlaceholder(null)"
         class="h-full"
       />
@@ -54,6 +56,7 @@ import RemoteNodeChip from '~/components/workspace/remote/RemoteNodeChip.vue'
 import RemoteRunNotice from '~/components/workspace/remote/RemoteRunNotice.vue'
 import { useTargetConversation } from '~/composables/workspace/useTargetConversation'
 import DefinitionAvatar from '~/components/common/DefinitionAvatar.vue'
+import { useApplicationRunOwner } from '~/composables/applications/useApplicationRunOwner'
 
 type TeamTarget = Extract<ActiveAgentWorkspaceTarget,
   { kind: 'standalone_team_member' | 'agent_org_team_member' | 'agent_org_task_team_member' }>
@@ -65,6 +68,9 @@ const props = withDefaults(defineProps<{
 defineEmits<{ (event: 'new-team'): void; (event: 'edit-config'): void }>()
 
 const definitions = useAgentDefinitionStore()
+// autobyteus-732 (G): a team run an installed application started: no box, no "+", ⚙ read-only.
+const { applicationOwnerOfRun } = useApplicationRunOwner()
+const owningApplication = computed(() => applicationOwnerOfRun(props.target.team.teamRunId))
 // autobyteus-278: a member of a Team another node runs shows its node, has no ⚙ or ＋, a notice and a box naming the node.
 const { displayName: memberName, readOnly, senderNameByAgentRunId, remoteView } = useTargetConversation(() => props.target)
 const remote = remoteView.remote

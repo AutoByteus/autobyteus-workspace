@@ -51,7 +51,7 @@ export class ApplicationCatalogTransitionService {
     availabilityService: ApplicationAvailabilityService;
     storageLifecycleService: Pick<
       ApplicationStorageLifecycleService,
-      "ensureRuntimeDirectoryPrepared"
+      "ensureWorkingDirectoriesPrepared"
     >;
     /** Gone applications lose their configuration secrets after a committed transition (autobyteus-37, autobyteus-39). */
     configuration: Pick<ApplicationConfigurationService, "removeSecretsOfGoneApplications">;
@@ -174,7 +174,7 @@ export class ApplicationCatalogTransitionService {
     // As at startup: readiness runs each application's runtime in its runtime folder.
     for (const applicationId of transitionPlan.currentApplicationIds) {
       await this.dependencies.storageLifecycleService
-        .ensureRuntimeDirectoryPrepared(applicationId);
+        .ensureWorkingDirectoriesPrepared(applicationId);
     }
     const snapshot = await this.dependencies.bundleService.getCatalogSnapshot();
     await this.dependencies.catalogReconciliation.reconcile(snapshot);

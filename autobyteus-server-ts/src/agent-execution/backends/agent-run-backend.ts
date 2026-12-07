@@ -83,9 +83,10 @@ export interface AgentRunBackend {
   interrupt(turnId: string | null): Promise<AgentOperationResult>;
   terminate(): Promise<AgentOperationResult>;
   /**
-   * Resolves the runtime's tools from this definition and gives them to the runtime: at once
-   * where it can take them, otherwise at its next turn start. Removal is enforced by the Agent
-   * Tools endpoint at once on every runtime.
+   * Resolves the runtime's tools from this definition against the tools available now, and gives them to the
+   * runtime: at once where it can take them, otherwise at its next turn start. An unchanged definition is resolved
+   * too (a configured MCP tool may have come or gone); the kind says whether the names changed. Removal is
+   * enforced by the Agent Tools endpoint at once on every runtime.
    */
   applyDefinitionTools(definition: AgentDefinition): Promise<AgentRunToolListApplyResult>;
   /** The tool names the runtime has now. */

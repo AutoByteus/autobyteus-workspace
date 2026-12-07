@@ -44,6 +44,8 @@ describe("route permissions", () => {
   it("NAS-08 owner actions are open to owners only; NAS-24 peers reach only /rest/remote/*; NAS-26 memory sync sources only the hub routes", () => {
     for (const route of [
       "/rest/remote-access/settings", "/rest/remote-access/network", "/rest/remote-access/network/local-networks/:networkId",
+      // phone-setup-followups PFU-004 (D-3): the `/remote-access/network/` prefix already covers this read-only route.
+      "/rest/remote-access/network/tailscale-serve",
       "/rest/remote-access/pairing-sessions", "/rest/remote-access/pairing-sessions/:sessionId", "/rest/remote-access/devices",
       "/rest/remote-access/devices/revoked", "/rest/remote-access/devices/:deviceId", "/rest/node-update",
       "/rest/node-access/setup-codes", "/rest/node-access/owner-credentials", "/rest/node-access/owner-credentials/:credentialId",

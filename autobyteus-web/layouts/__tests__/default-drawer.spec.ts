@@ -8,6 +8,7 @@ const routeMock = {
   path: '/agents',
   fullPath: '/agents',
   query: {},
+  meta: {} as Record<string, unknown>,
 }
 const routerMock = {
   push: vi.fn(),
@@ -22,6 +23,7 @@ describe('default layout drawer lifecycle', () => {
   beforeEach(() => {
     routeMock.path = '/agents'
     routeMock.fullPath = '/agents'
+    routeMock.meta = {}
     Object.defineProperty(window, 'innerWidth', { configurable: true, value: 700 })
     Object.defineProperty(window, 'innerHeight', { configurable: true, value: 700 })
     routerMock.push.mockClear()
@@ -168,6 +170,34 @@ describe('default layout drawer lifecycle', () => {
     expect(wrapper.get('[data-test="workspace-left-navigation-strip"]').exists()).toBe(true)
     expect(wrapper.find('[data-test="workspace-right-tool-strip"]').exists()).toBe(false)
     expect(wrapper.find('[data-test="workspace-right-panel"]').exists()).toBe(false)
+    wrapper.unmount()
+  })
+
+  // autobyteus-732 (SR-009): Settings renders in this layout with `hostNavigation: false`.
+  it('shows a page that asks for no navigation without the left panel, drawer or strip, in the same main area', async () => {
+    routeMock.path = '/settings'
+    routeMock.fullPath = '/settings'
+    routeMock.meta = { hostNavigation: false }
+
+    const wrapper = mount(DefaultLayout, {
+      attachTo: document.body,
+      global: {
+        plugins: [createTestingPinia({ createSpy: vi.fn, stubActions: false })],
+        stubs: { Icon: true, ApplicationFullModeHost: { template: '<div data-test="application-host-stub"></div>' } },
+        mocks: { $t: (key: string) => key },
+      },
+      slots: { default: '<div data-test="settings-slot"></div>' },
+    })
+    await nextTick()
+    await nextTick()
+
+    expect(wrapper.find('[data-test="workspace-left-navigation-strip"]').exists()).toBe(false)
+    expect(wrapper.find('[data-test="app-left-panel-shell"]').exists()).toBe(false)
+    expect(wrapper.find('[data-test="app-left-navigation-drawer"]').exists()).toBe(false)
+    expect(wrapper.find('.left-panel-drag-handle').exists()).toBe(false)
+    const main = wrapper.get('main')
+    expect(main.find('[data-test="settings-slot"]').exists()).toBe(true)
+    expect(main.find('[data-test="application-host-stub"]').exists()).toBe(true)
     wrapper.unmount()
   })
 

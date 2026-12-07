@@ -1,0 +1,25 @@
+# API-05: server E2E, the two ticket files with the new cases SU-04 and SI-04
+# Command: env -i PATH HOME=<temp> TMPDIR pnpm -C autobyteus-server-ts exec vitest run <the two files> --no-watch
+# Commit: 40a09f814e (test-only commit on 4dad7584b7)
+# Environment: Linux aarch64 container, root, Node v22.23.5; scripted CLIs, loopback LM Studio stand-in
+# Date: 2026-12-06. Case: API-05
+
+ ✓ tests/e2e/runtime/application-setup-without-default-runtime-startup.e2e.test.ts (4 tests) 6783ms
+     ✓ SU-01 started with Codex signed out, Brief Studio is available: its setup reads with the sign-in cause on each member (AC-001)  435ms
+     ✓ SU-02 its launches are refused while no slot can run, and no run is created (AC-004)  743ms
+     ✓ SU-03 another runtime saves and runs, a reset returns to the default, and signing in needs no restart (AC-003, AC-007)  3000ms
+     ✓ SU-04 after the switch to a native model, a launch from the application starts its run on that model (AC-003)  719ms
+ ✓ tests/e2e/runtime/application-setup-without-default-runtime-import.e2e.test.ts (4 tests) 7930ms
+     ✓ SI-01 imported while Codex is signed out, Brief Studio is available: its setup reads with the sign-in cause (AC-002)  1023ms
+     ✓ SI-02 a package reload while Codex is still signed out keeps it available (AC-002)  954ms
+     ✓ SI-03 another runtime saves and runs, a reset returns to the default, and signing in needs no restart (AC-003, AC-007)  2925ms
+     ✓ SI-04 a saved team of the user's own that is deleted later never quarantines: the setup is served, launches are refused, Reset works (REQ-001, AC-028)  1462ms
+ Test Files  2 passed (2)
+      Tests  8 passed (8)
+   Duration  38.08s (transform 11.99s, setup 265ms, import 21.78s, tests 14.71s, environment 0ms)
+
+## server typecheck on the same files
+[typecheck] server src (tsconfig.build.json): 0 errors, exit 0, 20.9s
+[typecheck] server tests (tsconfig.tests.json): 924 errors, exit 2, 59.3s
+[typecheck] production errors: 0; test-file errors: 924 in 291 files (baseline 924 in 291 files)
+[typecheck] PASS

@@ -1,0 +1,113 @@
+{
+  "released shape": {
+    "stateHash": "d68ac8387dcce186357a0b187792784896ba107203ad81be322ed8fa2ef2defb",
+    "installation": {
+      "programVersion": "0.1.0",
+      "binary": "autobyteus-network"
+    },
+    "packageId": "private-network",
+    "dataFiles": [
+      "installation.json",
+      "last-machine.json",
+      "program",
+      "state"
+    ]
+  },
+  "migrations": [
+    {
+      "migrationId": "20260727_custom_provider_v1_secret_migration",
+      "status": "SUCCEEDED",
+      "attempts": 1
+    },
+    {
+      "migrationId": "20260730_token_usage_custom_provider_model_value_backfill",
+      "status": "SUCCEEDED",
+      "attempts": 1
+    },
+    {
+      "migrationId": "20260730_token_usage_provider_name_snapshot_backfill",
+      "status": "SUCCEEDED",
+      "attempts": 1
+    },
+    {
+      "migrationId": "20260803_custom_provider_readable_identity",
+      "status": "SUCCEEDED",
+      "attempts": 1
+    },
+    {
+      "migrationId": "20261206_extension_private_network_tailscale_id",
+      "status": "SUCCEEDED",
+      "attempts": 1
+    },
+    {
+      "migrationId": "20261206_peer_private_network_provider",
+      "status": "SUCCEEDED",
+      "attempts": 1
+    }
+  ],
+  "after start": {
+    "oldFolderGone": true,
+    "newFolder": true,
+    "packageId": "private-network-tailscale",
+    "packageVersion": "1.0.0",
+    "stateJson": {
+      "private-network-tailscale": {
+        "enabled": true
+      }
+    },
+    "stateHashUnchanged": true
+  },
+  "listed after start": {
+    "id": "private-network-tailscale",
+    "name": "Private Network",
+    "state": "installed",
+    "installedVersion": "1.0.0",
+    "catalogVersion": "1.1.0",
+    "update": "available",
+    "enabled": true,
+    "ready": true,
+    "message": "Connected to your private network as home-mac.",
+    "provides": "private-network"
+  },
+  "network after start": {
+    "state": "joined",
+    "message": "Connected to your private network as home-mac."
+  },
+  "program launched after start": {
+    "version": "0.1.0",
+    "stateDir": "/private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/a737-pKjtA9/a/data/extensions/private-network-tailscale/data/state"
+  },
+  "listed after update": {
+    "id": "private-network-tailscale",
+    "name": "Tailscale",
+    "state": "installed",
+    "installedVersion": "1.1.0",
+    "catalogVersion": "1.1.0",
+    "update": "none",
+    "enabled": true,
+    "ready": true,
+    "message": "Connected to your Tailscale network as home-mac.",
+    "provides": "private-network"
+  },
+  "after update": {
+    "installation": {
+      "programVersion": "0.2.0",
+      "binary": "autobyteus-tailscale"
+    },
+    "stateHashUnchanged": true,
+    "lastLaunch": {
+      "version": "0.2.0",
+      "binary": "autobyteus-tailscale"
+    }
+  },
+  "network after update": {
+    "state": "joined",
+    "message": "Connected to your Tailscale network as home-mac."
+  },
+  "second start": {
+    "stateJsonUnchanged": true,
+    "stateUnchanged": true,
+    "oldFolderStillGone": true,
+    "installedVersion": "1.1.0"
+  }
+}

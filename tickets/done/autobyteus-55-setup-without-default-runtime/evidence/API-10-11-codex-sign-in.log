@@ -1,0 +1,257 @@
+# API-10, API-11: journey-codex-signin.mjs signin: button, waiting, Cancel; declined sign-in; completed sign-in
+# Commit: 40a09f814e/50228f3111 (product code identical to 8ab9d66025; server built from it)
+# Environment: Linux aarch64 container, root, Node v22.23.5, Chromium headless; own built node, own HOME and data root;
+#   real codex-cli 0.172.0 and claude 2.1.335; native model = loopback LM Studio stand-in
+# Date: 2026-12-06. Case: API-10, API-11
+
+## codex-signin-signin.json
+{
+  "startedAt": "2026-12-06T23:35:08.052Z",
+  "cases": {
+    "API-10": {
+      "nodeChecked": {
+        "signInBrowserAvailable": true,
+        "installed": true,
+        "installedVersion": "0.172.0",
+        "account": "CHECKING",
+        "signInRoute": "BROWSER",
+        "operation": null,
+        "checkedAt": null
+      },
+      "before": {
+        "notice": {
+          "title": [
+            "Brief Studio can't run yet"
+          ],
+          "problem": [
+            "Brief Studio is set to use Codex App Server, which isn't signed in on this computer."
+          ],
+          "effect": [
+            "Until this is fixed, Brief Studio can't start its agents, so you can't enter it yet."
+          ],
+          "fixes": [
+            "Choose another runtime or model below (for example Claude, a model with an API key, or a local model), then press Save. Or sign in to Codex App Server here: Sign in to Codex App Server. The setup is checked again when you're done."
+          ],
+          "reasonUnderEnter": [
+            "Can't run yet: Codex App Server isn't signed in."
+          ],
+          "enterDisabled": true
+        },
+        "signIn": {
+          "present": 1,
+          "text": "Or sign in to Codex App Server here: Sign in to Codex App Server. The setup is checked again when you're done.",
+          "button": 1,
+          "waiting": 0,
+          "cancel": 0,
+          "command": null
+        }
+      },
+      "signInPageOpened": {
+        "host": "auth.openai.com",
+        "redirectUri": "http://127.0.0.1:1455/auth/callback",
+        "stateParameterPresent": true
+      },
+      "waiting": {
+        "signIn": {
+          "present": 1,
+          "text": "Finish signing in to Codex App Server in your browser.Cancel",
+          "button": 0,
+          "waiting": 1,
+          "cancel": 1,
+          "command": null
+        },
+        "node": {
+          "signInBrowserAvailable": true,
+          "installed": true,
+          "installedVersion": "0.172.0",
+          "account": "SIGNED_OUT",
+          "signInRoute": "BROWSER",
+          "operation": {
+            "kind": "SIGN_IN",
+            "state": "RUNNING",
+            "error": null
+          },
+          "checkedAt": "2026-12-06T23:35:39.689Z"
+        },
+        "codexLoginProcesses": 1
+      },
+      "afterCancel": {
+        "signIn": {
+          "present": 1,
+          "text": "Or sign in to Codex App Server here: Sign in to Codex App Server. The setup is checked again when you're done.",
+          "button": 1,
+          "waiting": 0,
+          "cancel": 0,
+          "command": null
+        },
+        "node": {
+          "signInBrowserAvailable": true,
+          "installed": true,
+          "installedVersion": "0.172.0",
+          "account": "SIGNED_OUT",
+          "signInRoute": "BROWSER",
+          "operation": null,
+          "checkedAt": "2026-12-06T23:35:39.689Z"
+        },
+        "codexLoginProcesses": 0,
+        "port1455Free": true,
+        "notice": {
+          "title": [
+            "Brief Studio can't run yet"
+          ],
+          "problem": [
+            "Brief Studio is set to use Codex App Server, which isn't signed in on this computer."
+          ],
+          "effect": [
+            "Until this is fixed, Brief Studio can't start its agents, so you can't enter it yet."
+          ],
+          "fixes": [
+            "Choose another runtime or model below (for example Claude, a model with an API key, or a local model), then press Save. Or sign in to Codex App Server here: Sign in to Codex App Server. The setup is checked again when you're done."
+          ],
+          "reasonUnderEnter": [
+            "Can't run yet: Codex App Server isn't signed in."
+          ],
+          "enterDisabled": true
+        }
+      },
+      "completes": {
+        "callbackStatus": 200,
+        "node": {
+          "signInBrowserAvailable": true,
+          "installed": true,
+          "installedVersion": "0.172.0",
+          "account": "SIGNED_IN",
+          "signInRoute": "BROWSER",
+          "operation": null,
+          "checkedAt": "2026-12-06T23:35:52.098Z"
+        },
+        "setupReadsByThePageAfterSignIn": 1,
+        "enterDisabled": false,
+        "readiness": "RUNNABLE",
+        "reasonUnderEnter": 0
+      },
+      "pageSignInTraffic": [
+        {
+          "operation": "StartAgentRuntimeSignIn",
+          "sentAt": "2026-12-06T23:35:43.539Z",
+          "errors": null,
+          "data": {
+            "startAgentRuntimeSignIn": true
+          }
+        },
+        {
+          "operation": "CancelAgentRuntimeSignIn",
+          "sentAt": "2026-12-06T23:35:43.940Z",
+          "errors": null,
+          "data": {
+            "cancelAgentRuntimeSignIn": true
+          }
+        },
+        {
+          "operation": "StartAgentRuntimeSignIn",
+          "sentAt": "2026-12-06T23:35:44.071Z",
+          "errors": null,
+          "data": {
+            "startAgentRuntimeSignIn": true
+          }
+        },
+        {
+          "operation": "StartAgentRuntimeSignIn",
+          "sentAt": "2026-12-06T23:35:59.669Z",
+          "errors": null,
+          "data": {
+            "startAgentRuntimeSignIn": true
+          }
+        }
+      ],
+      "pageErrors": []
+    },
+    "API-11": {
+      "declineCallbackStatus": 200,
+      "node": {
+        "signInBrowserAvailable": true,
+        "installed": true,
+        "installedVersion": "0.172.0",
+        "account": "SIGNED_OUT",
+        "signInRoute": "BROWSER",
+        "operation": {
+          "kind": "SIGN_IN",
+          "state": "DID_NOT_FINISH",
+          "error": null
+        },
+        "checkedAt": "2026-12-06T23:35:39.689Z"
+      },
+      "page": {
+        "signIn": {
+          "present": 1,
+          "text": "Or sign in to Codex App Server here: Sign in to Codex App Server. The setup is checked again when you're done.",
+          "button": 1,
+          "waiting": 0,
+          "cancel": 0,
+          "command": null
+        },
+        "notice": {
+          "title": [
+            "Brief Studio can't run yet"
+          ],
+          "problem": [
+            "Brief Studio is set to use Codex App Server, which isn't signed in on this computer."
+          ],
+          "effect": [
+            "Until this is fixed, Brief Studio can't start its agents, so you can't enter it yet."
+          ],
+          "fixes": [
+            "Choose another runtime or model below (for example Claude, a model with an API key, or a local model), then press Save. Or sign in to Codex App Server here: Sign in to Codex App Server. The setup is checked again when you're done."
+          ],
+          "reasonUnderEnter": [
+            "Can't run yet: Codex App Server isn't signed in."
+          ],
+          "enterDisabled": true
+        },
+        "failureTextShown": false
+      },
+      "settingsPage": {
+        "failureTextShown": false,
+        "nodeAfterVisit": {
+          "signInBrowserAvailable": true,
+          "installed": true,
+          "installedVersion": "0.172.0",
+          "account": "SIGNED_OUT",
+          "signInRoute": "BROWSER",
+          "operation": null,
+          "checkedAt": "2026-12-06T23:35:52.098Z"
+        }
+      }
+    }
+  },
+  "errors": [],
+  "finishedAt": "2026-12-06T23:36:04.844Z"
+}
+
+## codex-signin-settings-control.json
+{
+  "startedAt": "2026-12-06T23:36:22.383Z",
+  "cases": {
+    "API-11": {
+      "settingsControl": {
+        "declineCallbackStatus": 200,
+        "rowText": "Codex App Server Installed Version 0.172.0 Updates Update available (version 0.174.0) Account Not signed in Try again Update Sign-in didn't finish. Try again.",
+        "node": {
+          "signInBrowserAvailable": true,
+          "installed": true,
+          "installedVersion": "0.172.0",
+          "account": "SIGNED_OUT",
+          "signInRoute": "BROWSER",
+          "operation": {
+            "kind": "SIGN_IN",
+            "state": "DID_NOT_FINISH",
+            "error": null
+          },
+          "checkedAt": "2026-12-06T23:36:46.162Z"
+        }
+      }
+    }
+  },
+  "errors": [],
+  "finishedAt": "2026-12-06T23:36:50.191Z"
+}

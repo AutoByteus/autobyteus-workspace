@@ -3,6 +3,7 @@ import type { TranslationCatalog } from '../../runtime/types';
 /** Settings → Extensions (autobyteus-516): texts from the approved Product catalogs (extensions-ui-516). */
 const extensionsMessages = {
   'extensions.page.eyebrow': 'Extensions',
+  'extensions.page.networkProviders': 'Network providers',
   'extensions.page.lead': 'Extensions add capabilities to a node. AutoByteus offers only extensions it has signed, and each one says what it needs before you install it.',
   'extensions.page.nodeLine': 'Extensions of',
   'extensions.page.thisComputer': 'this computer',

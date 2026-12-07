@@ -43,7 +43,8 @@ import { RunFileChangeService } from "../../services/run-file-changes/run-file-c
 import { TeamCommunicationStore } from "../../services/team-communication/team-communication-store.js";
 import { TokenUsageCapability } from "../../token-usage/providers/token-usage-capability.js";
 import { ApplicationExecutionShutdownCoordinator } from "./application-execution-shutdown-coordinator.js";
-import type { ApplicationExecutionScopeBuildInput } from "./application-execution-scope-contracts.js";
+import type { ApplicationExecutionRunRows, ApplicationExecutionScopeBuildInput } from "./application-execution-scope-contracts.js";
+import { createApplicationExecutionRunRows } from "./application-execution-run-rows.js";
 import { ContextFileLayout } from "../../context-files/store/context-file-layout.js";
 import { ContextFileOwnerResolver } from "../../context-files/services/context-file-owner-resolver.js";
 import { ContextFileLocalPathResolver } from "../../context-files/services/context-file-local-path-resolver.js";
@@ -59,6 +60,8 @@ export type ApplicationExecutionScopeKernel = Readonly<{
   memoryLocationService: AgentMemoryLocationService;
   /** This scope's live agent runs (standalone and Team members), for counting them by runtime. */
   activeAgentRuns: Pick<AgentRunManager, "listActiveRuns" | "getActiveRun">;
+  /** This scope's runs' history rows, for Agent activity (autobyteus-732). */
+  runRows: ApplicationExecutionRunRows;
   abortConstruction(): void;
 }>;
 
@@ -207,7 +210,7 @@ export const buildApplicationExecutionScopeKernel = (
       membershipPlanner: NO_TEAM_DEFINITION_FOLLOWING,
       changeNotices: new TeamChangeNoticeSource(),
     });
-    const { agentRunService, teamRunService } = buildRunServices(input, {
+    const { agentRunService, teamRunService, teamRunHistoryCatalogService } = buildRunServices(input, {
       memoryLocationService,
       activationRegistry,
       publicationService,
@@ -240,6 +243,8 @@ export const buildApplicationExecutionScopeKernel = (
       }),
       memoryLocationService,
       activeAgentRuns: agentRunManager,
+      runRows: createApplicationExecutionRunRows({ memoryDir: input.memoryDir, tree: input.delegationIndex,
+        agentCatalog: historyCatalogService, teamCatalog: teamRunHistoryCatalogService }),
       abortConstruction,
     });
     return kernel;
@@ -298,6 +303,10 @@ const buildRunServices = (
       switching: { memory: getDefaultRuntimeSwitchMemory() },
     },
   );
+  const teamRunHistoryCatalogService = new TeamRunHistoryCatalogService(
+    input.memoryDir,
+    { teamRunManager: kernel.teamRunManager },
+  );
   const agentRunService = new AgentRunService(input.memoryDir, {
     agentRunManager: kernel.agentRunManager,
     metadataService,
@@ -314,10 +323,7 @@ const buildRunServices = (
     teamDefinitionService: input.agentTeamDefinitionService,
     agentRunIdentityAllocator,
     teamRunIdentityAllocator: new TeamRunIdentityAllocator(),
-    teamRunHistoryCatalogService: new TeamRunHistoryCatalogService(
-      input.memoryDir,
-      { teamRunManager: kernel.teamRunManager },
-    ),
+    teamRunHistoryCatalogService,
     workspaceManager: input.workspaceManager,
     memoryDir: input.memoryDir,
     memoryLocationService: kernel.memoryLocationService,
@@ -333,7 +339,7 @@ const buildRunServices = (
       },
     },
   });
-  return { agentRunService, teamRunService, metadataService };
+  return { agentRunService, teamRunService, metadataService, teamRunHistoryCatalogService };
 };
 
 const assertBuildInput = (input: ApplicationExecutionScopeBuildInput): void => {

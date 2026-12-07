@@ -147,7 +147,7 @@ describe("provider relay through a paired relay node (C4)", () => {
       peerRelayClient: () => new PeerRelayClient({
                 peers: {
           findByNodeId: async (nodeId) => (nodeId === RELAY && pairedHere
-            ? { nodeId: RELAY, name: "host", address: relayAddress, addedAt: "2026-11-26T00:00:00.000Z", paired: true, machine: null, account: null, relation: "own" as const, sandbox: false }
+            ? { nodeId: RELAY, name: "host", address: relayAddress, addedAt: "2026-11-26T00:00:00.000Z", paired: true, machine: null, account: null, provider: null, relation: "own" as const, sandbox: false }
             : null),
         },
         signer: { headers: (input) => testSigner(ownKey).headers(input) },

@@ -1,0 +1,629 @@
+# API-16: node journey-r2-stale.mjs <out> (saved team deleted; saved team gained a member)
+# Commit: 50324ace70 (product code = 4ae48d0fcd; server dist rebuilt from it)
+# Environment: Linux aarch64 container, root, Node v22.23.5, Chromium headless; own built node, own HOME and data root;
+#   real codex-cli 0.172.0 and claude 2.1.335; native model = loopback LM Studio stand-in
+# Date: 2026-12-07. Case: API-16
+
+## r2-stale.json
+{
+  "startedAt": "2026-12-07T01:26:47.988Z",
+  "checks": [
+    {
+      "name": "gained-member zh-CN: the only fix is TXT-FIX-SAVED; no \"Choose another\"",
+      "ok": true,
+      "detail": [
+        "点击“恢复默认”，或重新选择后点击“保存”。"
+      ]
+    },
+    {
+      "name": "gained-member zh-CN: no identifier shown; Enter disabled",
+      "ok": true,
+      "detail": [
+        null,
+        [
+          "暂时还不能运行：保存的选择已失效。"
+        ]
+      ]
+    },
+    {
+      "name": "gained-member en: the only fix is TXT-FIX-SAVED; no \"Choose another\"",
+      "ok": true,
+      "detail": [
+        "Press Reset to defaults, or choose again and press Save."
+      ]
+    },
+    {
+      "name": "gained-member en: no identifier shown; Enter disabled",
+      "ok": true,
+      "detail": [
+        null,
+        [
+          "Can't run yet: the saved choice no longer works."
+        ]
+      ]
+    },
+    {
+      "name": "gained-member: \"Replace with current team topology\" unlocks the choice and offers Save",
+      "ok": true,
+      "detail": {
+        "controls": [
+          {
+            "testid": "application-slot-use-app-resource",
+            "text": "Use the app's team",
+            "disabled": false
+          },
+          {
+            "testid": null,
+            "text": "Codex App Server",
+            "disabled": false
+          },
+          {
+            "testid": null,
+            "text": "OpenAI / GPT-5.6-Luna (default reasoning: medium)",
+            "disabled": false
+          },
+          {
+            "testid": "application-folder-default-tab",
+            "text": "Default folder",
+            "disabled": false
+          },
+          {
+            "testid": "application-folder-custom-tab",
+            "text": "Custom folder",
+            "disabled": false
+          },
+          {
+            "testid": null,
+            "text": "Codex App Server",
+            "disabled": false
+          },
+          {
+            "testid": null,
+            "text": "OpenAI / GPT-5.6-Luna (default reasoning: medium)",
+            "disabled": false
+          },
+          {
+            "testid": null,
+            "text": "Same runtime as the team",
+            "disabled": false
+          },
+          {
+            "testid": null,
+            "text": "Same model as the team",
+            "disabled": false
+          },
+          {
+            "testid": "application-launch-setup-save-draftingTeam",
+            "text": "Save",
+            "disabled": false
+          },
+          {
+            "testid": "application-launch-setup-reset-draftingTeam",
+            "text": "Cancel",
+            "disabled": false
+          }
+        ],
+        "lockedBoxLeft": 0,
+        "modelEnabled": true,
+        "saveOffered": 1,
+        "saveEnabled": true,
+        "after": {
+          "readiness": "RUNNABLE",
+          "issues": [],
+          "savedRef": {
+            "source": "shared",
+            "kind": "AGENT_TEAM",
+            "definitionId": "own-drafting-team"
+          }
+        }
+      }
+    },
+    {
+      "name": "gained-member: then Save makes it runnable with the own team",
+      "ok": true,
+      "detail": {
+        "readiness": "RUNNABLE",
+        "issues": [],
+        "savedRef": {
+          "source": "shared",
+          "kind": "AGENT_TEAM",
+          "definitionId": "own-drafting-team"
+        }
+      }
+    },
+    {
+      "name": "deleted zh-CN: the only fix is TXT-FIX-SAVED; no \"Choose another\"",
+      "ok": true,
+      "detail": [
+        "点击“恢复默认”，或重新选择后点击“保存”。"
+      ]
+    },
+    {
+      "name": "deleted zh-CN: no identifier shown; Enter disabled",
+      "ok": true,
+      "detail": [
+        null,
+        [
+          "暂时还不能运行：保存的选择已失效。"
+        ]
+      ]
+    },
+    {
+      "name": "deleted en: the only fix is TXT-FIX-SAVED; no \"Choose another\"",
+      "ok": true,
+      "detail": [
+        "Press Reset to defaults, or choose again and press Save."
+      ]
+    },
+    {
+      "name": "deleted en: no identifier shown; Enter disabled",
+      "ok": true,
+      "detail": [
+        null,
+        [
+          "Can't run yet: the saved choice no longer works."
+        ]
+      ]
+    },
+    {
+      "name": "deleted: \"Use the app's team\" gives a runnable application",
+      "ok": true,
+      "detail": {
+        "saveOffered": 1,
+        "after": {
+          "readiness": "RUNNABLE",
+          "issues": [],
+          "savedRef": {
+            "source": "bundle",
+            "kind": "AGENT_TEAM",
+            "localId": "brief-studio-team"
+          }
+        }
+      }
+    },
+    {
+      "name": "deleted-again en: the only fix is TXT-FIX-SAVED; no \"Choose another\"",
+      "ok": true,
+      "detail": [
+        "Press Reset to defaults, or choose again and press Save."
+      ]
+    },
+    {
+      "name": "deleted-again en: no identifier shown; Enter disabled",
+      "ok": true,
+      "detail": [
+        null,
+        [
+          "Can't run yet: the saved choice no longer works."
+        ]
+      ]
+    },
+    {
+      "name": "deleted: \"Reset to defaults\" gives a runnable application with no saved choice",
+      "ok": true,
+      "detail": {
+        "readiness": "RUNNABLE",
+        "issues": [],
+        "savedRef": null
+      }
+    },
+    {
+      "name": "no page error",
+      "ok": true,
+      "detail": []
+    }
+  ],
+  "observed": {
+    "gainedMemberNode": {
+      "readiness": "HOST_REQUIREMENT_MISSING",
+      "issues": [
+        {
+          "scope": "HOST_OVERRIDE",
+          "code": "SAVED_MEMBER_TOPOLOGY_STALE",
+          "cause": null
+        }
+      ],
+      "savedRef": {
+        "source": "shared",
+        "kind": "AGENT_TEAM",
+        "definitionId": "own-drafting-team"
+      }
+    },
+    "gained-member-zh-CN": {
+      "notice": {
+        "title": [
+          "Brief Studio 暂时还不能运行"
+        ],
+        "problem": [
+          "你为 Drafting Team 保存的选择已不适用于当前版本的 Brief Studio。"
+        ],
+        "effect": [
+          "在解决之前，Brief Studio 无法启动它的智能体，所以暂时还不能进入。"
+        ],
+        "fixes": [
+          "点击“恢复默认”，或重新选择后点击“保存”。"
+        ],
+        "reasonUnderEnter": [
+          "暂时还不能运行：保存的选择已失效。"
+        ],
+        "enterDisabled": true
+      },
+      "controls": [
+        {
+          "testid": "application-slot-use-app-resource",
+          "text": "使用应用的团队",
+          "disabled": false
+        },
+        {
+          "testid": null,
+          "text": "Codex App Server",
+          "disabled": true
+        },
+        {
+          "testid": null,
+          "text": "OpenAI / GPT-5.6-Luna (default reasoning: medium)",
+          "disabled": true
+        },
+        {
+          "testid": "application-folder-default-tab",
+          "text": "默认文件夹",
+          "disabled": true
+        },
+        {
+          "testid": "application-folder-custom-tab",
+          "text": "自定义文件夹",
+          "disabled": true
+        },
+        {
+          "testid": "application-replace-stale-team-topology",
+          "text": "使用当前团队拓扑替换",
+          "disabled": false
+        },
+        {
+          "testid": "application-launch-setup-package-reset-draftingTeam",
+          "text": "恢复默认",
+          "disabled": false
+        }
+      ],
+      "identifiersShown": null,
+      "slotLine": "团队 OD Own drafting team 你之前的选择 使用应用的团队",
+      "loadingMembers": 0
+    },
+    "gained-member-en": {
+      "notice": {
+        "title": [
+          "Brief Studio can't run yet"
+        ],
+        "problem": [
+          "Your saved choice for Drafting Team no longer works with this version of Brief Studio."
+        ],
+        "effect": [
+          "Until this is fixed, Brief Studio can't start its agents, so you can't enter it yet."
+        ],
+        "fixes": [
+          "Press Reset to defaults, or choose again and press Save."
+        ],
+        "reasonUnderEnter": [
+          "Can't run yet: the saved choice no longer works."
+        ],
+        "enterDisabled": true
+      },
+      "controls": [
+        {
+          "testid": "application-slot-use-app-resource",
+          "text": "Use the app's team",
+          "disabled": false
+        },
+        {
+          "testid": null,
+          "text": "Codex App Server",
+          "disabled": true
+        },
+        {
+          "testid": null,
+          "text": "OpenAI / GPT-5.6-Luna (default reasoning: medium)",
+          "disabled": true
+        },
+        {
+          "testid": "application-folder-default-tab",
+          "text": "Default folder",
+          "disabled": true
+        },
+        {
+          "testid": "application-folder-custom-tab",
+          "text": "Custom folder",
+          "disabled": true
+        },
+        {
+          "testid": "application-replace-stale-team-topology",
+          "text": "Replace with current team topology",
+          "disabled": false
+        },
+        {
+          "testid": "application-launch-setup-package-reset-draftingTeam",
+          "text": "Reset to defaults",
+          "disabled": false
+        }
+      ],
+      "identifiersShown": null,
+      "slotLine": "Team OD Own drafting team your earlier choice Use the app's team",
+      "loadingMembers": 0
+    },
+    "lockedCard": {
+      "text": "This saved team topology is stale. Select a replacement resource or reset to package defaults before editing launch values. Replace with current team topology",
+      "modelEnabled": false
+    },
+    "chooseAgain": {
+      "controls": [
+        {
+          "testid": "application-slot-use-app-resource",
+          "text": "Use the app's team",
+          "disabled": false
+        },
+        {
+          "testid": null,
+          "text": "Codex App Server",
+          "disabled": false
+        },
+        {
+          "testid": null,
+          "text": "OpenAI / GPT-5.6-Luna (default reasoning: medium)",
+          "disabled": false
+        },
+        {
+          "testid": "application-folder-default-tab",
+          "text": "Default folder",
+          "disabled": false
+        },
+        {
+          "testid": "application-folder-custom-tab",
+          "text": "Custom folder",
+          "disabled": false
+        },
+        {
+          "testid": null,
+          "text": "Codex App Server",
+          "disabled": false
+        },
+        {
+          "testid": null,
+          "text": "OpenAI / GPT-5.6-Luna (default reasoning: medium)",
+          "disabled": false
+        },
+        {
+          "testid": null,
+          "text": "Same runtime as the team",
+          "disabled": false
+        },
+        {
+          "testid": null,
+          "text": "Same model as the team",
+          "disabled": false
+        },
+        {
+          "testid": "application-launch-setup-save-draftingTeam",
+          "text": "Save",
+          "disabled": false
+        },
+        {
+          "testid": "application-launch-setup-reset-draftingTeam",
+          "text": "Cancel",
+          "disabled": false
+        }
+      ],
+      "lockedBoxLeft": 0,
+      "modelEnabled": true,
+      "saveOffered": 1,
+      "saveEnabled": true,
+      "after": {
+        "readiness": "RUNNABLE",
+        "issues": [],
+        "savedRef": {
+          "source": "shared",
+          "kind": "AGENT_TEAM",
+          "definitionId": "own-drafting-team"
+        }
+      }
+    },
+    "deletedNode": {
+      "readiness": "HOST_REQUIREMENT_MISSING",
+      "issues": [
+        {
+          "scope": "HOST_OVERRIDE",
+          "code": "SAVED_RESOURCE_UNAVAILABLE",
+          "cause": null
+        }
+      ],
+      "savedRef": {
+        "source": "shared",
+        "kind": "AGENT_TEAM",
+        "definitionId": "own-drafting-team"
+      }
+    },
+    "deleted-zh-CN": {
+      "notice": {
+        "title": [
+          "Brief Studio 暂时还不能运行"
+        ],
+        "problem": [
+          "你为 Drafting Team 保存的选择已不适用于当前版本的 Brief Studio。"
+        ],
+        "effect": [
+          "在解决之前，Brief Studio 无法启动它的智能体，所以暂时还不能进入。"
+        ],
+        "fixes": [
+          "点击“恢复默认”，或重新选择后点击“保存”。"
+        ],
+        "reasonUnderEnter": [
+          "暂时还不能运行：保存的选择已失效。"
+        ],
+        "enterDisabled": true
+      },
+      "controls": [
+        {
+          "testid": "application-slot-use-app-resource",
+          "text": "使用应用的团队",
+          "disabled": false
+        },
+        {
+          "testid": null,
+          "text": "Codex App Server",
+          "disabled": true
+        },
+        {
+          "testid": null,
+          "text": "OpenAI / GPT-5.6-Luna (default reasoning: medium)",
+          "disabled": true
+        },
+        {
+          "testid": "application-folder-default-tab",
+          "text": "默认文件夹",
+          "disabled": true
+        },
+        {
+          "testid": "application-folder-custom-tab",
+          "text": "自定义文件夹",
+          "disabled": true
+        },
+        {
+          "testid": "application-launch-setup-package-reset-draftingTeam",
+          "text": "恢复默认",
+          "disabled": false
+        }
+      ],
+      "identifiersShown": null,
+      "slotLine": "团队 你 你之前的选择 已不可用 使用应用的团队",
+      "loadingMembers": 0
+    },
+    "deleted-en": {
+      "notice": {
+        "title": [
+          "Brief Studio can't run yet"
+        ],
+        "problem": [
+          "Your saved choice for Drafting Team no longer works with this version of Brief Studio."
+        ],
+        "effect": [
+          "Until this is fixed, Brief Studio can't start its agents, so you can't enter it yet."
+        ],
+        "fixes": [
+          "Press Reset to defaults, or choose again and press Save."
+        ],
+        "reasonUnderEnter": [
+          "Can't run yet: the saved choice no longer works."
+        ],
+        "enterDisabled": true
+      },
+      "controls": [
+        {
+          "testid": "application-slot-use-app-resource",
+          "text": "Use the app's team",
+          "disabled": false
+        },
+        {
+          "testid": null,
+          "text": "Codex App Server",
+          "disabled": true
+        },
+        {
+          "testid": null,
+          "text": "OpenAI / GPT-5.6-Luna (default reasoning: medium)",
+          "disabled": true
+        },
+        {
+          "testid": "application-folder-default-tab",
+          "text": "Default folder",
+          "disabled": true
+        },
+        {
+          "testid": "application-folder-custom-tab",
+          "text": "Custom folder",
+          "disabled": true
+        },
+        {
+          "testid": "application-launch-setup-package-reset-draftingTeam",
+          "text": "Reset to defaults",
+          "disabled": false
+        }
+      ],
+      "identifiersShown": null,
+      "slotLine": "Team YE Your earlier choice isn't available any more Use the app's team",
+      "loadingMembers": 0
+    },
+    "useAppTeam": {
+      "saveOffered": 1,
+      "after": {
+        "readiness": "RUNNABLE",
+        "issues": [],
+        "savedRef": {
+          "source": "bundle",
+          "kind": "AGENT_TEAM",
+          "localId": "brief-studio-team"
+        }
+      }
+    },
+    "deleted-again-en": {
+      "notice": {
+        "title": [
+          "Brief Studio can't run yet"
+        ],
+        "problem": [
+          "Your saved choice for Drafting Team no longer works with this version of Brief Studio."
+        ],
+        "effect": [
+          "Until this is fixed, Brief Studio can't start its agents, so you can't enter it yet."
+        ],
+        "fixes": [
+          "Press Reset to defaults, or choose again and press Save."
+        ],
+        "reasonUnderEnter": [
+          "Can't run yet: the saved choice no longer works."
+        ],
+        "enterDisabled": true
+      },
+      "controls": [
+        {
+          "testid": "application-slot-use-app-resource",
+          "text": "Use the app's team",
+          "disabled": false
+        },
+        {
+          "testid": null,
+          "text": "Codex App Server",
+          "disabled": true
+        },
+        {
+          "testid": null,
+          "text": "OpenAI / GPT-5.6-Luna (default reasoning: medium)",
+          "disabled": true
+        },
+        {
+          "testid": "application-folder-default-tab",
+          "text": "Default folder",
+          "disabled": true
+        },
+        {
+          "testid": "application-folder-custom-tab",
+          "text": "Custom folder",
+          "disabled": true
+        },
+        {
+          "testid": "application-launch-setup-package-reset-draftingTeam",
+          "text": "Reset to defaults",
+          "disabled": false
+        }
+      ],
+      "identifiersShown": null,
+      "slotLine": "Team YE Your earlier choice isn't available any more Use the app's team",
+      "loadingMembers": 0
+    },
+    "reset": {
+      "readiness": "RUNNABLE",
+      "issues": [],
+      "savedRef": null
+    },
+    "pageErrors": []
+  },
+  "errors": [],
+  "finishedAt": "2026-12-07T01:27:45.777Z"
+}

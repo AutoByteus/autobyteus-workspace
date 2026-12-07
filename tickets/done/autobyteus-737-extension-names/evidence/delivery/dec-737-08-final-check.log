@@ -1,0 +1,2 @@
+checkCatalog: PASS ["voice-input 1.0.0","private-network-tailscale 1.1.0"]
+fetches [{"url":"https://github.com/AutoByteus/autobyteus-extensions/releases/download/voice-input-v1.0.0/voice-input-1.0.0.tar.gz","by":"real fetch"},{"url":"https://github.com/AutoByteus/autobyteus-extensions/releases/download/private-network-tailscale-v1.1.0/private-network-tailscale-1.1.0.tar.gz","by":"local packed file","bytes":14027}]

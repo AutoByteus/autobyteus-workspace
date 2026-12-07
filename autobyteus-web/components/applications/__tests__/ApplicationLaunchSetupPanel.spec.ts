@@ -35,20 +35,12 @@ vi.mock('~/composables/useLocalization', () => ({
         'applications.components.applications.ApplicationLaunchSetupPanel.saveOrResetChangesBeforeEntry': 'Save or reset changes before entry',
         'applications.components.applications.ApplicationLaunchSetupPanel.bundleResource': 'Bundled',
         'applications.components.applications.ApplicationLaunchSetupPanel.sharedResource': 'Shared',
-        'applications.components.applications.ApplicationLaunchSetupPanel.notConfigured': 'Not configured',
-        'applications.components.applications.ApplicationLaunchSetupPanel.notSavedYet': 'Using manifest defaults only',
         'applications.components.applications.ApplicationLaunchSetupPanel.applicationIdMissing': 'Application id is required.',
         'applications.shared.agentTeam': 'Agent team',
         'applications.shared.singleAgent': 'Single agent',
       }
       if (key === 'applications.components.applications.ApplicationLaunchSetupPanel.useManifestDefault') {
         return `Use manifest default · ${params?.resource}`
-      }
-      if (key === 'applications.components.applications.ApplicationLaunchSetupPanel.usingManifestDefault') {
-        return `Using manifest default · ${params?.resource}`
-      }
-      if (key === 'applications.components.applications.ApplicationLaunchSetupPanel.lastUpdated') {
-        return `Saved ${params?.value}`
       }
       return translations[key] ?? key
     },
@@ -225,6 +217,8 @@ const effective = (selectedBaseline: ReturnType<typeof baseline>) => ({
       workspaceRootPath: 'APPLICATION_RUNTIME',
     },
   })),
+  // A team's effective configuration always carries its scopes (the contract's AGENT_TEAM shape).
+  teamScopes: [],
 })
 
 const packageView = {
@@ -241,6 +235,7 @@ const packageView = {
     updatedAt: null,
   }],
   readiness: { status: 'RUNNABLE', issues: [] },
+  defaultWorkspaceRootPath: '/data/applications/brief-app/workspace',
 }
 
 const savedLaunchOverride = {
@@ -280,6 +275,7 @@ const savedView = {
     updatedAt: '2026-07-29T12:00:00.000Z',
   }],
   readiness: { status: 'RUNNABLE', issues: [] },
+  defaultWorkspaceRootPath: '/data/applications/brief-app/workspace',
 }
 
 const resources = [
@@ -347,6 +343,9 @@ describe('ApplicationLaunchSetupPanel', () => {
       executionResourceRef: alternateRef,
     })
 
+    // autobyteus-55 REQ-023: while the agent has unsaved changes its Save/Cancel row is pinned to the bottom of the view.
+    expect(wrapper.get('[data-testid="application-launch-setup-slot-actions"]').classes()).toEqual(expect.arrayContaining(['sticky', '-bottom-5', 'bg-white']))
+
     await wrapper.get('[data-testid="set-sparse-team-override"]').trigger('click')
     await wrapper.get('[data-testid="mark-ready"]').trigger('click')
     await wrapper.get('[data-testid="application-launch-setup-save-draftingTeam"]').trigger('click')
@@ -362,6 +361,8 @@ describe('ApplicationLaunchSetupPanel', () => {
       launchOverride: savedLaunchOverride,
     })
     expect(wrapper.text()).toContain('Setup saved.')
+    // saved: the row only says so, it is not pinned any more
+    expect(wrapper.get('[data-testid="application-launch-setup-slot-actions"]').classes()).not.toContain('sticky')
     expect(wrapper.emitted('setup-state-change')?.at(-1)?.[0]).toMatchObject({
       phase: 'ready',
       isLaunchReady: true,
@@ -377,14 +378,16 @@ describe('ApplicationLaunchSetupPanel', () => {
     const editor = reopened.getComponent(ApplicationExecutionResourceSlotEditor)
     expect(isReactive(editor.props('view'))).toBe(true)
     expect(isReactive(editor.props('view').savedOverride?.executionResourceRef)).toBe(true)
-    expect((editor.get('select').element as HTMLSelectElement).value)
-      .toBe('shared:AGENT_TEAM:shared-writing-team')
+    // Addition 2: the app names its team, so the saved other team is a line ("your earlier choice"), not a dropdown.
+    expect(editor.find('select').exists()).toBe(false)
+    expect(editor.find('[data-testid="application-slot-use-app-resource"]').exists()).toBe(true)
     expect(reopened.getComponent({ name: 'ApplicationTeamLaunchProfileEditor' }).props('serverOriginDraft'))
       .toMatchObject({ kind: 'AGENT_TEAM', memberProfiles: [
         { memberAddress: '/researcher' },
         { memberAddress: '/writer', llmConfig: { effort: 'high' } },
       ] })
-    expect(reopened.text()).toContain('VALID')
+    // autobyteus-732 (DEC-012): the saved choice's status code is not shown.
+    expect(reopened.text()).not.toContain('VALID')
   })
 
   it('reopens a saved Claude exact-default Agent resource through the real slot editor', async () => {
@@ -398,9 +401,10 @@ describe('ApplicationLaunchSetupPanel', () => {
         llmModelIdentifier: { kind: 'SELECTED_RESOURCE_AGENT_DEFAULT', agentDefinitionId: agentRef.definitionId }, llmConfig: null } }
     const selectedResourceBaseline = { slotKey: agentSlot.slotKey, executionResourceRef: agentRef,
       resourceDefinitionId: agentRef.definitionId, resourceKind: 'AGENT', leaves: [leaf] }
+    // A custom folder is saved: the default folder still comes from the view (record L, SR-009).
     const effectiveConfiguration = { ...selectedResourceBaseline, leaves: [{ ...leaf,
-      workspaceRootPath: '/runtime/brief-app',
-      provenance: { ...leaf.provenance, workspaceRootPath: 'APPLICATION_RUNTIME' } }] }
+      workspaceRootPath: '/home/me/briefs',
+      provenance: { ...leaf.provenance, workspaceRootPath: 'HOST_OVERRIDE' } }] }
     const agentView = { applicationId: 'brief-app', slots: [{ slot: agentSlot,
       packageBaseline: null, selectedResourceBaseline,
       savedOverride: { slotKey: agentSlot.slotKey, executionResourceRef: agentRef,
@@ -408,7 +412,7 @@ describe('ApplicationLaunchSetupPanel', () => {
           llmConfig: { effort: 'high' } } },
       savedOverrideState: 'VALID', effectiveConfiguration,
       issues: [], canResetToPackageDefaults: true, updatedAt: '2026-09-25T00:00:00.000Z' }],
-      readiness: { status: 'RUNNABLE', issues: [] } }
+      readiness: { status: 'RUNNABLE', issues: [] }, defaultWorkspaceRootPath: '/data/applications/brief-app/workspace' }
     const agentResources = [{ source: 'shared', kind: 'AGENT', localId: null,
       definitionId: agentRef.definitionId, name: 'Saved Claude Agent', applicationId: null }]
     fetchMock.mockResolvedValueOnce(okJson(agentView)).mockResolvedValueOnce(okJson(agentResources))
@@ -425,51 +429,12 @@ describe('ApplicationLaunchSetupPanel', () => {
       .toBe('shared:AGENT:saved-claude-agent')
     expect(wrapper.getComponent({ name: 'ApplicationAgentLaunchProfileEditor' }).props('serverOriginDraft'))
       .toMatchObject({ llmModelIdentifier: 'default', llmConfig: { effort: 'high' } })
-    expect(wrapper.text()).toContain('default')
-    expect(wrapper.text()).toContain('VALID')
-    // autobyteus-320 (AC-003, CRR-001 FO-001): the launch-authority summary names the runtime, never its kind.
-    const summary = wrapper.get('[data-testid="application-launch-authority-summary"]').text()
-    expect(summary).toContain('Primary Agent · Claude Agent SDK · default')
-    expect(summary).not.toContain('claude_agent_sdk')
-  })
-
-  it('shows nothing for the runtime of a baseline leaf without one, and the name in the effective configuration (autobyteus-320, CRR-002 FO-003)', async () => {
-    const agentRef = { source: 'shared' as const, kind: 'AGENT' as const, definitionId: 'unset-agent' }
-    const agentSlot = { ...slot, slotKey: 'primaryAgent', name: 'Primary Agent',
-      allowedExecutionResourceKinds: ['AGENT'], defaultExecutionResourceRef: null,
-      supportedLaunchConfig: { AGENT: { runtimeKind: true, llmModelIdentifier: true, workspaceRootPath: true } } }
-    // The definition sets no runtime and no model: its baseline leaf carries null for both.
-    const baselineLeaf = { memberAddress: null, displayName: 'Primary Agent', agentDefinitionId: agentRef.definitionId,
-      runtimeKind: null, llmModelIdentifier: null, llmConfig: null,
-      provenance: { runtimeKind: null, llmModelIdentifier: null, llmConfig: null } }
-    const selectedResourceBaseline = { slotKey: agentSlot.slotKey, executionResourceRef: agentRef,
-      resourceDefinitionId: agentRef.definitionId, resourceKind: 'AGENT', leaves: [baselineLeaf] }
-    const effectiveConfiguration = { ...selectedResourceBaseline, leaves: [{ ...baselineLeaf,
-      runtimeKind: 'codex_app_server', llmModelIdentifier: 'gpt-5.6-luna', workspaceRootPath: '/runtime/brief-app',
-      provenance: { runtimeKind: { kind: 'SAVED_OVERRIDE' }, llmModelIdentifier: { kind: 'SAVED_OVERRIDE' }, llmConfig: null,
-        workspaceRootPath: 'APPLICATION_RUNTIME' } }] }
-    const agentView = { applicationId: 'brief-app', slots: [{ slot: agentSlot,
-      packageBaseline: null, selectedResourceBaseline,
-      savedOverride: { slotKey: agentSlot.slotKey, executionResourceRef: agentRef,
-        launchOverride: { kind: 'AGENT', runtimeKind: 'codex_app_server', llmModelIdentifier: 'gpt-5.6-luna', llmConfig: null } },
-      savedOverrideState: 'VALID', effectiveConfiguration,
-      issues: [], canResetToPackageDefaults: true, updatedAt: '2026-09-25T00:00:00.000Z' }],
-      readiness: { status: 'RUNNABLE', issues: [] } }
-    const agentResources = [{ source: 'shared', kind: 'AGENT', localId: null,
-      definitionId: agentRef.definitionId, name: 'Unset Agent', applicationId: null }]
-    fetchMock.mockResolvedValueOnce(okJson(agentView)).mockResolvedValueOnce(okJson(agentResources))
-
-    const wrapper = mount(ApplicationLaunchSetupPanel, {
-      props: { applicationId: 'brief-app', presentation: 'panel' },
-      global: { stubs: { ApplicationAgentLaunchProfileEditor: true, ApplicationTeamLaunchProfileEditor: true } },
-    })
-    await flushPromises()
-    const rows = wrapper.get('[data-testid="application-launch-authority-summary"]').findAll('p')
-      .map((row) => row.text().replace(/\s+/g, ' ').trim())
-    // Selected resource baseline: no runtime and no model, both empty (as before), never "null".
-    expect(rows).toContain('Primary Agent · ·')
-    expect(rows.some((row) => row.startsWith('Primary Agent · Codex App Server · gpt-5.6-luna'))).toBe(true)
-    expect(rows.join(' ')).not.toMatch(/null|codex_app_server/)
+    expect(wrapper.getComponent({ name: 'ApplicationAgentLaunchProfileEditor' }).props('defaultFolder'))
+      .toBe('/data/applications/brief-app/workspace')
+    // autobyteus-732 (DEC-012): no status code and no launch-authority grid; a runtime is never shown by its kind.
+    expect(wrapper.text()).not.toContain('VALID')
+    expect(wrapper.find('[data-testid="application-launch-authority-summary"]').exists()).toBe(false)
+    expect(wrapper.text()).not.toContain('claude_agent_sdk')
   })
 
   it('uses DELETE for explicit Reset and restores the package-selected view', async () => {

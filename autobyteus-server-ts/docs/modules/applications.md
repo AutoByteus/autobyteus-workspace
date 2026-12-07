@@ -216,7 +216,7 @@ These are authoring/sample roots, not current shipped built-ins. Future built-in
 - The standard application-agent target is logical and binding-owned: `{ bindingId, memberAddress: null }` selects the bound Agent or Team root, while a canonical rooted member address selects one configured Team member. Packages and SDKs never use a physical run ID as the public selector; orchestration authorization performs the sole translation to exact runtime identities.
 - Bundles may expose zero or more bundled execution resources. Application backends can also choose shared agents/teams later through `context.agentResources`.
 - Discovery now produces a diagnostic-aware catalog snapshot: valid bundles remain visible while invalid bundles are quarantined with per-application diagnostics instead of aborting the whole catalog refresh.
-- App-scoped reload/reentry can repair one quarantined application and return it to service without restarting unrelated applications. Re-entry preserves `REENTERING` until binding recovery finishes, then returns the app to `ACTIVE` with the worker still stopped (a crashed worker is reset to stopped too), then resumes pending-event dispatch; the next `ensure-ready`, application tool call or pending event boots a fresh worker. An application that is not ready after a catalog change is quarantined with its readiness diagnostics (`Application setup is required: …`), as at startup. See [`application_orchestration.md`](./application_orchestration.md).
+- App-scoped reload/reentry can repair one quarantined application and return it to service without restarting unrelated applications. Re-entry preserves `REENTERING` until binding recovery finishes, then returns the app to `ACTIVE` with the worker still stopped (a crashed worker is reset to stopped too), then resumes pending-event dispatch; the next `ensure-ready`, application tool call or pending event boots a fresh worker. An application with a definition error after a catalog change (a package-scope launch issue, or a failed definition check such as a missing definition, an unregistered tool or a missing skill) is quarantined with its readiness diagnostics (`Application setup is required: …`), as at startup. A slot that cannot run for a host reason (the runtime is not signed in, its key is missing, the runtime or model is not available, the saved choice no longer works) does not quarantine: the application stays `ACTIVE`, its setup is read and saved, and its launches are refused (409 `APPLICATION_SETUP_REQUIRED`) until the slot can run. Each such issue carries an optional `cause` (`ApplicationLaunchIssue.cause`: what is missing for which runtime or provider) so a client can explain it and offer the fix. The standalone host keeps failing at startup on any setup issue. See [`application_orchestration.md`](./application_orchestration.md).
 - When a package is removed or temporarily undiscoverable but platform state still exists, persisted-known reconciliation keeps the real canonical `applicationId` under `QUARANTINED` ownership instead of dropping admission ownership or falling back to the hashed storage-key identity.
 
 ## Application Configuration
@@ -281,9 +281,9 @@ These are authoring/sample roots, not current shipped built-ins. Future built-in
   re-entry; closes and drains affected application-tool calls; stops affected
   workers; stages the target bundle slice and matching application-tool delta;
   commits those validated in-memory assignments together; prepares each
-  current application's runtime folder
-  (`<data>/applications/<storageKey>/runtime`, through
-  `ApplicationStorageLifecycleService.ensureRuntimeDirectoryPrepared`), as
+  current application's working folders
+  (`<data>/applications/<folder name>/runtime` and `…/workspace`, through
+  `ApplicationStorageLifecycleService.ensureWorkingDirectoriesPrepared`), as
   startup does, before launch readiness runs, so a readiness probe that starts
   a runtime in that folder (Codex) works for an application imported or
   reloaded while the server runs; and then reconciles, recovers, or quarantines
@@ -312,6 +312,49 @@ These are authoring/sample roots, not current shipped built-ins. Future built-in
   worker, and result capability. The catalog never enters the process-global
   tool registry or a general-process execution scope.
 - Bundles therefore remain the durable package/distribution boundary, while orchestration, backend transport, engine startup, and storage state have separate authoritative owners.
+
+## Running, Stopping And The Runs An Application Starts (autobyteus-732)
+
+An entered application keeps running until the user stops it. The node keeps these records (the letters are the
+design's):
+
+| Record | Where | Owner | What it says |
+| --- | --- | --- | --- |
+| A, folder name | `__autobyteus_application_folders` in `_global/db/orchestration.sqlite` | `ApplicationFolderStore` | where an app's folder is: `applications/<folder name>/` with `runtime/` and `workspace/`; see [Application Storage](./application_storage.md#storage-layout) |
+| C, stopped by the user | `__autobyteus_user_stopped_applications` in the same database | `ApplicationStopMarks`, written only by `ApplicationRunControlService` | Stop marks it, Enter clears it; it survives a restart |
+| D, how a run ended | `ended_as` (`DONE`, `STOPPED` or `FAILED`; default `DONE`) on `__autobyteus_run_bindings` (per-app `platform.sqlite`) | `ApplicationRunBindingStore`, written once at a binding's terminal transition | `FAILED` when the binding was failed at its end; else `STOPPED` when its run was still working; else `DONE`. Agent activity shows it for an ended binding |
+| L, default folder | `defaultWorkspaceRootPath` in the launch configuration view (`GET …/execution-resource-configurations`) | `ApplicationLaunchConfigurationService`, from the app's storage layout | the app's own folder for its agents and teams (`<folder name>/workspace`), shown as the Default folder whether or not a custom folder is saved |
+
+What the node exposes:
+
+- **K' Enter and K Stop**: `POST /rest/applications/:applicationId/backend/ensure-ready` and `…/backend/stop`,
+  described in [Application Backend API Gateway](./application_backend_api_gateway.md#rest). `GET …/backend/status`
+  reads the state without starting anything.
+- **E Agent activity**: GraphQL `applicationAgentActivity(applicationId)` (`ApplicationAgentActivityService`): one row per
+  binding, newest first, `{ runId, runKind AGENT|AGENT_TEAM, name, request, status, lastActivityAt }`. Status rule:
+  binding `FAILED` → `FAILED`; `TERMINATED`/`ORPHANED` → its record D (`DONE`, `STOPPED` or `FAILED`);
+  `ATTACHED`/`TERMINATING` → `WORKING` while the run observer says its run works, else `DONE`. A run whose history row is
+  gone keeps its row, named by the app's resource. `request` is the run's history title: the first input the app sent
+  it (a launch's `initialInput` or a later `sendInput`), recorded by the application execution scope's
+  `postAgentInput` / `postTeamInput` through the run service's `recordRunTitle` once the run accepts it (SR-010); the
+  catalog keeps the first non-empty text. An app run from before this has none.
+- **F Running applications**: WebSocket `/ws/applications/running` (`RunningApplicationsFeed`, owner windows only, not
+  a phone route). On connect and on every change it sends the whole list:
+  `{ type: "RUNNING_APPLICATIONS", payload: { applications: [{ applicationId, state STARTING|RUNNING|STOPPING,
+  workingAgentCount }], stoppedApplicationIds } }`. Engine `stopped` and `failed` are not listed; while application
+  storage is held (the folder migration not terminal) the list is empty. A window closes an app's kept page only when
+  the app is in `stoppedApplicationIds`.
+- **G and H Owners**: the run history's agent runs, team runs and workspace groups carry `application { applicationId
+  name }` (`ApplicationRunOwners`): a run through the run lookup, which keeps an app's runs while their binding record
+  exists; a folder through record A by its `<appData>/applications/<folder name>/` prefix. A removed application owns
+  nothing: its runs and folders become ordinary.
+- **I Show application runs**: server setting `AUTOBYTEUS_SHOW_APPLICATION_RUNS` (`true`/`false`, absent is off, read on
+  each use). Off: the run list and Workspaces leave out installed applications' runs and folders; on: they are listed,
+  labelled with their app (`ApplicationRunVisibility`). Deleting a run an installed application owns is refused either
+  way (`This run belongs to <app>. Remove the application to delete its runs.`).
+
+Known limit: after an upgrade, app runs that ended before it are listed in the user's run list until startup recovery
+(`recoverAfterListen`) has filled the run lookup.
 
 ## Dual-Host Servers And Application Runtime
 

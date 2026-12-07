@@ -1,0 +1,77 @@
+Case API-01 (rerun, round 2) — D-3/D-4 Serve read, live on this real Mac, against IR-006's fix
+Commit tested: working tree with IR-006 applied (uncommitted, on top of 436981221f)
+Environment: macOS 26.6.2 (25G83), Tailscale CLI 1.104.7, this machine's real Tailscale Serve
+  configuration (unchanged since round 1 — read-only; no `tailscale serve` command other than
+  `status` was ever run)
+Date: 2026-12-06
+Trigger: /code_reviewer CRR-004 (round 4, Pass) — a targeted re-review of IR-006, the Local Fix
+  for CRR-003's failure-origin review of this round's own API-01 Fail.
+
+### The fix (IR-006), independently reviewed
+
+autobyteus-server-ts/src/remote-access/services/tailscale-serve-status.ts now runs every
+candidate program with `env: { ...process.env, TAILSCALE_BE_CLI: "1" }` instead of relying on
+inherited SHLVL. Confirmed this is a real, documented Tailscale switch, not a fabricated or
+coincidental fix:
+
+$ strings /Applications/Tailscale.app/Contents/MacOS/Tailscale | grep -i TAILSCALE_BE_CLI
+TAILSCALE_BE_CLI
+Warning: TAILSCALE_BE_CLI set to
+TAILSCALE_BE_CLI
+Warning: TAILSCALE_BE_CLI set to
+
+(the literal string is embedded in the real binary; https://tailscale.com/kb/1080/cli/?tab=macos
+documents it as the CLI-mode switch for the macOS app bundle.)
+
+### 1. Rebuild and rerun through the real route (same method as round 1)
+
+$ pnpm -C autobyteus-server-ts build
+$ node check-tailscale-serve-route.mjs   # unchanged from round 1's script
+REAL tailscale serve status --json: {"TCP":{"443":...},"Web":{...}}  (unchanged ground truth,
+  identical to round 1's §1 — this machine's real Serve configuration did not change)
+ROUTE http status: 200
+ROUTE body: {"tailscaleServe":{"status":"read","servedPorts":[{"port":443,"localPort":29695},{"port":8443,"localPort":8001},{"port":8444,"localPort":5193},{"port":8445,"localPort":4851},{"port":8446,"localPort":5233}]}}
+MATCH: the route's parsed servedPorts exactly match the real `tailscale serve status --json` output.
+RESULT: PASS
+
+(`startBuiltTestServer`'s own sanitized child environment never includes SHLVL either — confirmed
+by its own `inheritedEnvironmentKeys` list — so this round's rerun already reproduces the real
+no-shell condition without any extra setup.)
+
+### 2. Independent re-verification under a hand-built copy of the real production environment
+
+Same method as the triggering round's original finding (not merely trusting the implementer's own
+evidence log): spawned a Node child given exactly the real running production AutoByteus server's
+actual environment variables (USER, PATH, LOGNAME, HOME, SHELL, TMPDIR; deliberately no SHLVL —
+re-confirmed absent from that real process by `ps eww` in round 1 and unchanged since), then called
+the real, compiled `readTailscaleServeStatus()` directly:
+
+$ node verify-fix-real-function-under-production-env.mjs
+has SHLVL in the child env I am about to use? false
+CHILD process.env has SHLVL? false
+VERIFY_FIX_RESULT {"status":"read","servedPorts":[{"port":443,"localPort":29695},{"port":8443,"localPort":8001},{"port":8444,"localPort":5193},{"port":8445,"localPort":4851},{"port":8446,"localPort":5233}]}
+
+This confirms the fix works because of `TAILSCALE_BE_CLI=1` (which the code now sets explicitly,
+regardless of the calling process's own environment), not because of SHLVL happening to be present
+— the exact distinction CRR-003's failure-origin review drew, and the implementer's own evidence
+log (CRR-003-tailscale-serve-real-read-with-fix.log) already showed from a different angle; this
+is an independent repetition of that confirmation.
+
+### 3. Regression check
+
+$ pnpm exec vitest run tests/unit/remote-access/tailscale-serve-status.test.ts tests/unit/remote-access/node-network-service.test.ts tests/unit/node-access/node-route-permissions.test.ts tests/e2e/remote-access/phone-access-running-routes.e2e.test.ts
+Test Files  4 passed (4)
+     Tests  31 passed (31)
+
+$ pnpm run typecheck
+[typecheck] server src (tsconfig.build.json): 0 errors, exit 0
+[typecheck] production errors: 0; test-file errors: 925 in 291 files (baseline 925 in 291 files)
+[typecheck] PASS
+
+### Conclusion
+
+AC-006/AC-007/AC-008's "read" branch is now reached under the real production launch condition
+this ticket is for (a GUI-launched node with no shell ancestry), confirmed both through the real
+HTTP route of a rebuilt server and by direct re-verification of the compiled function under a
+hand-built copy of the real production environment, independently of the implementer's own
+evidence. Round-1's API-01 Fail is resolved.

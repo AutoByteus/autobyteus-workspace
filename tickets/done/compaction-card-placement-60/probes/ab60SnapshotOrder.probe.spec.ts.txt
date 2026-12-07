@@ -1,0 +1,50 @@
+import { describe, it } from 'vitest';
+import { createPinia, setActivePinia } from 'pinia';
+import { foldHistory, historyFrame, type HistoryFrame } from '~/test-support/historyFrames';
+import { buildRecentEventMonitorPresentation } from '~/services/eventMonitor/recentEventMonitorWindow';
+import { useAgentActivityStore } from '~/stores/agentActivityStore';
+import { handleSegmentStart, handleSegmentContent } from '~/services/agentStreaming/handlers/segmentHandler';
+import { handleCompactionStatus } from '~/services/agentStreaming/handlers/agentStatusHandler';
+import { applyAgentStreamSnapshot } from '~/services/agentStreaming/agentStreamSnapshotApplication';
+import { parseServerMessage } from '~/services/agentStreaming/protocol/messageParser';
+
+const RUN = 'run-1';
+const iso = (s: number) => new Date(s * 1000).toISOString();
+// A stored Claude compaction: two frames (compacting, then the boundary), both with the live operation id.
+const storedFrame = (surface: 'claude.status_compacting' | 'claude.compact_boundary', ts: number): HistoryFrame => {
+  const started = surface === 'claude.status_compacting';
+  return { type: 'COMPACTION_STATUS', payload: {
+    phase: started ? 'started' : 'completed', turn_id: 'turn-T', compaction_operation_id: null, requested_turn_id: null, execution_turn_id: null,
+    raw_trace_count: null, kind: 'provider_compaction_boundary', status: started ? 'started' : 'compacted', provider: 'claude', source_surface: surface,
+    boundary_key: `claude:sess-1:${surface}:op-1:turn-T`, provider_event_id: 'op-1', provider_session_id: 'sess-1', trigger: null, pre_tokens: null,
+    rotation_eligible: !started, semantic_compaction: false, occurred_at: iso(ts) } };
+};
+const stored = (ts: number): HistoryFrame[] => [storedFrame('claude.status_compacting', ts), storedFrame('claude.compact_boundary', ts + 0.5)];
+const live = (status: string, ts: number) => ({ kind: 'provider_compaction_boundary', provider: 'claude',
+  source_surface: status === 'compacting' ? 'claude.status_compacting' : 'claude.compact_boundary', boundary_key: 'bk-1',
+  provider_event_id: 'op-1', provider_session_id: 'sess-1', turn_id: 'turn-T', status, rotation_eligible: false, semantic_compaction: false,
+  occurred_at: iso(ts) }) as any;
+const text = (ctx: any, id: string, s: number, c: string) => {
+  handleSegmentStart({ occurred_at: iso(s), id, turn_id: 'turn-T', segment_type: 'text' } as any, ctx);
+  handleSegmentContent({ occurred_at: iso(s), id, turn_id: 'turn-T', segment_type: 'text', delta: c } as any, ctx);
+};
+const rows = (ctx: any) => buildRecentEventMonitorPresentation(ctx.conversation, useAgentActivityStore().getCompactionActivities(RUN))
+  .map((i: any) => i.kind === 'compaction' ? `CARD(${i.activity.phase})` : i.message.type === 'user' ? `USER`
+    : `AGENT:[${i.message.segments.map((s: any) => s.content).join(' | ')}]`);
+describe('ab60 snapshot probe', () => {
+  it('S1 live compaction, reconnect snapshot into the same context, live output', () => {
+    setActivePinia(createPinia());
+    const ctx = foldHistory(RUN, [historyFrame.turnStarted('turn-T', 1), historyFrame.user({ turnId: 'turn-T', messageId: 'u1', content: 'Do.', ts: 1 }),
+      ...historyFrame.segment({ turnId: 'turn-T', id: 's1', content: 'before', ts: 2 })]);
+    handleCompactionStatus(live('compacting', 3), ctx); handleCompactionStatus(live('compacted', 3.5), ctx);
+    text(ctx, 's2', 4, 'after');
+    console.log('S1 live      ', JSON.stringify(rows(ctx)));
+    const frames: HistoryFrame[] = [historyFrame.turnStarted('turn-T', 1), historyFrame.user({ turnId: 'turn-T', messageId: 'u1', content: 'Do.', ts: 1 }),
+      ...historyFrame.segment({ turnId: 'turn-T', id: 's1', content: 'before', ts: 2 }), ...stored(3),
+      ...historyFrame.segment({ turnId: 'turn-T', id: 's2', content: 'after', ts: 4 }), historyFrame.turnCompleted('turn-T', 4)];
+    applyAgentStreamSnapshot(RUN, ctx, { frames: frames.map((f) => parseServerMessage(JSON.stringify(f))), input_state: null, earlier: null,
+      base_sequence: 0, live_sequence_id: 'x' } as any, { kind: 'peerRun' } as any);
+    text(ctx, 's3', 5, 'live after reconnect');
+    console.log('S1 reconnect ', JSON.stringify(rows(ctx)));
+  });
+});

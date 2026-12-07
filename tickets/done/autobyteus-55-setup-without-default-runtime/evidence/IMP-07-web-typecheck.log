@@ -1,0 +1,13 @@
+# Check: IMP-07
+# Command: cd autobyteus-web && node scripts/typecheck.mjs
+# Commit: 3c37eed92a (a252815143 adds only one probe line)
+# Environment: Linux 6.12 (linuxkit container), Node v22.23.5, pnpm 10.28.2, Chromium 156.0.8078.73 (probes)
+# Date: 2026-12-04 (IR-002 round)
+# (ANSI colour codes removed)
+
+[typecheck] Nuxt app (tsconfig.json): 59 errors, exit 2, 75.2s
+[typecheck] Electron main (electron/tsconfig.typecheck.json): 26 errors, exit 2, 4.6s
+[typecheck] build scripts (build/tsconfig.json): 0 errors, exit 0, 1.2s
+[typecheck] cross-package tests (tsconfig.cross-package-tests.json): 0 errors, exit 0, 63.2s
+[typecheck] production errors: 0; test-file errors: 85 in 35 files (baseline 85 in 35 files)
+[typecheck] PASS

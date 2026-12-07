@@ -1,5 +1,6 @@
 import type { AgentDefinitionChangeSignal } from "../agent-definition/services/agent-definition-change-signal.js";
 import type { AgentDefinitionService } from "../agent-definition/services/agent-definition-service.js";
+import type { ConfiguredMcpToolChangeSignal } from "../mcp-server-management/services/configured-mcp-tool-change-signal.js";
 import { SeenToolNamesStore } from "./providers/seen-tool-names-store.js";
 import { ToolListUpdateService } from "./services/tool-list-update-service.js";
 
@@ -11,27 +12,32 @@ export type ToolListUpdates = Readonly<{
 }>;
 
 /**
- * Builds the subsystem: on every agent definition change, each tracked run is given the tools of
- * its own definition (re-read by ID), and told what changed.
+ * Builds the subsystem: on every agent definition change and every change of configured MCP tools, each tracked
+ * run is given the tools of its own definition (re-read by ID) as available now, and told what changed.
  */
 export const createToolListUpdates = (input: Readonly<{
   agentDefinitionService: Pick<AgentDefinitionService, "getAgentDefinitionById">;
   definitionChanges: Pick<AgentDefinitionChangeSignal, "subscribe">;
+  /** The host's configured MCP tools: `NO_CONFIGURED_MCP_TOOL_CHANGES` on a host that registers none. */
+  configuredMcpTools: Pick<ConfiguredMcpToolChangeSignal, "isSettled" | "subscribe">;
   seenToolNamesRetryDelaysMs?: readonly number[];
 }>): ToolListUpdates => {
   const service = new ToolListUpdateService({
     agentDefinitionService: input.agentDefinitionService,
     store: new SeenToolNamesStore(),
+    configuredMcpTools: input.configuredMcpTools,
     seenToolNamesRetryDelaysMs: input.seenToolNamesRetryDelaysMs,
   });
-  const unsubscribe = input.definitionChanges.subscribe(() => { void service.onDefinitionsChanged(); });
+  const unsubscribeDefinitions = input.definitionChanges.subscribe(() => { void service.onDefinitionsChanged(); });
+  const unsubscribeConfiguredTools = input.configuredMcpTools.subscribe(() => { void service.onConfiguredToolsChanged(); });
   let closing: Promise<void> | null = null;
   return Object.freeze({
     service,
     close: () => {
       // No new passes, then the service waits for passes and record writes in progress.
       closing ??= (async () => {
-        unsubscribe();
+        unsubscribeDefinitions();
+        unsubscribeConfiguredTools();
         await service.close();
       })();
       return closing;

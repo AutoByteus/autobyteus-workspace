@@ -72,5 +72,8 @@
   "20261122_agent_org_units_after_task_agent_own_run_v1",
   "20261122_agent_org_units_after_delegated_copy_own_file_complete_v1",
   "20261130_message_sender_marks",
-  "20261201_peers_to_node_keys"
+  "20261201_peers_to_node_keys",
+  "20261204_application_short_folders",
+  "20261206_extension_private_network_tailscale_id",
+  "20261206_peer_private_network_provider"
 ]

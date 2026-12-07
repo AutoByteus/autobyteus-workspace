@@ -1,0 +1,655 @@
+{
+  "startedAt": "2026-12-04T11:52:07.680Z",
+  "node": "v22.23.1",
+  "steps": {
+    "import": "ok",
+    "setupPage": {
+      "url": "http://127.0.0.1:51466/applications/bundle-app__6170706c69636174696f6e2d6c6f63616c3a253246766172253246666f6c6465727325324637772532463972345f73315f7334327a3366376331333662706a66307230303030676e253246542532466175746f6279746575732d3733322d726570726f2d58796278426a2532467061636b616765__6a6f622d70726f6265",
+      "engine": {
+        "applicationId": "bundle-app__6170706c69636174696f6e2d6c6f63616c3a253246766172253246666f6c6465727325324637772532463972345f73315f7334327a3366376331333662706a66307230303030676e253246542532466175746f6279746575732d3733322d726570726f2d58796278426a2532467061636b616765__6a6f622d70726f6265",
+        "state": "stopped",
+        "ready": false,
+        "startedAt": null,
+        "lastFailure": null,
+        "exposures": null
+      }
+    },
+    "entered": {
+      "url": "http://127.0.0.1:51466/applications/bundle-app__6170706c69636174696f6e2d6c6f63616c3a253246766172253246666f6c6465727325324637772532463972345f73315f7334327a3366376331333662706a66307230303030676e253246542532466175746f6279746575732d3733322d726570726f2d58796278426a2532467061636b616765__6a6f622d70726f6265",
+      "status": {
+        "workerPid": 80549,
+        "job": {
+          "startedAt": 1796385147680,
+          "ticks": 6,
+          "elapsedMs": 1513
+        }
+      },
+      "pageId": "76vdp9ag",
+      "engine": {
+        "applicationId": "bundle-app__6170706c69636174696f6e2d6c6f63616c3a253246766172253246666f6c6465727325324637772532463972345f73315f7334327a3366376331333662706a66307230303030676e253246542532466175746f6279746575732d3733322d726570726f2d58796278426a2532467061636b616765__6a6f622d70726f6265",
+        "state": "ready",
+        "ready": true,
+        "startedAt": "2026-12-04T11:52:27.290Z",
+        "lastFailure": null,
+        "exposures": {
+          "supportedExposures": {
+            "queries": true,
+            "commands": false,
+            "routes": false,
+            "graphql": false,
+            "notifications": true,
+            "eventHandlers": false,
+            "webSockets": true
+          },
+          "queries": [
+            "jobStatus",
+            "startJob"
+          ],
+          "commands": [],
+          "routes": [],
+          "webSocketRoutes": [],
+          "graphql": false,
+          "notifications": true,
+          "eventHandlers": [],
+          "agentTools": [
+            "search_with_key"
+          ]
+        }
+      },
+      "host": {
+        "leftPanel": false,
+        "leftStrip": false,
+        "buttons": [
+          {
+            "text": "",
+            "aria": "Open host controls",
+            "box": [
+              1368,
+              24,
+              48,
+              48
+            ]
+          }
+        ]
+      }
+    },
+    "panelOpen": {
+      "host": {
+        "leftPanel": false,
+        "leftStrip": false,
+        "buttons": [
+          {
+            "text": "",
+            "aria": "Close controls panel",
+            "box": [
+              1380,
+              20,
+              40,
+              40
+            ]
+          },
+          {
+            "text": "Details",
+            "aria": null,
+            "box": [
+              897,
+              165,
+              527,
+              46
+            ]
+          },
+          {
+            "text": "Configure",
+            "aria": null,
+            "box": [
+              897,
+              227,
+              527,
+              46
+            ]
+          },
+          {
+            "text": "Reload application",
+            "aria": null,
+            "box": [
+              897,
+              790,
+              527,
+              40
+            ]
+          },
+          {
+            "text": "Exit application",
+            "aria": null,
+            "box": [
+              897,
+              842,
+              527,
+              42
+            ]
+          }
+        ]
+      }
+    },
+    "afterExit": {
+      "url": "http://127.0.0.1:51466/applications",
+      "engine": {
+        "applicationId": "bundle-app__6170706c69636174696f6e2d6c6f63616c3a253246766172253246666f6c6465727325324637772532463972345f73315f7334327a3366376331333662706a66307230303030676e253246542532466175746f6279746575732d3733322d726570726f2d58796278426a2532467061636b616765__6a6f622d70726f6265",
+        "state": "ready",
+        "ready": true,
+        "startedAt": "2026-12-04T11:52:27.290Z",
+        "lastFailure": null,
+        "exposures": {
+          "supportedExposures": {
+            "queries": true,
+            "commands": false,
+            "routes": false,
+            "graphql": false,
+            "notifications": true,
+            "eventHandlers": false,
+            "webSockets": true
+          },
+          "queries": [
+            "jobStatus",
+            "startJob"
+          ],
+          "commands": [],
+          "routes": [],
+          "webSocketRoutes": [],
+          "graphql": false,
+          "notifications": true,
+          "eventHandlers": [],
+          "agentTools": [
+            "search_with_key"
+          ]
+        }
+      },
+      "host": {
+        "leftPanel": true,
+        "leftStrip": false,
+        "buttons": [
+          {
+            "text": "Chat",
+            "aria": null,
+            "box": [
+              8,
+              12,
+              304,
+              36
+            ]
+          },
+          {
+            "text": "",
+            "aria": "New chat",
+            "box": [
+              238,
+              13,
+              34,
+              34
+            ]
+          },
+          {
+            "text": "",
+            "aria": null,
+            "box": [
+              272,
+              13,
+              34,
+              34
+            ]
+          },
+          {
+            "text": "Agents",
+            "aria": null,
+            "box": [
+              8,
+              52,
+              304,
+              36
+            ]
+          },
+          {
+            "text": "Agent Teams",
+            "aria": null,
+            "box": [
+              8,
+              92,
+              304,
+              36
+            ]
+          },
+          {
+            "text": "Agent Orgs",
+            "aria": null,
+            "box": [
+              8,
+              132,
+              304,
+              36
+            ]
+          },
+          {
+            "text": "Projects",
+            "aria": null,
+            "box": [
+              8,
+              172,
+              304,
+              36
+            ]
+          },
+          {
+            "text": "Applications",
+            "aria": null,
+            "box": [
+              8,
+              212,
+              304,
+              36
+            ]
+          },
+          {
+            "text": "Skills",
+            "aria": null,
+            "box": [
+              8,
+              252,
+              304,
+              36
+            ]
+          },
+          {
+            "text": "Memory",
+            "aria": null,
+            "box": [
+              8,
+              292,
+              304,
+              36
+            ]
+          },
+          {
+            "text": "Nodes",
+            "aria": null,
+            "box": [
+              8,
+              332,
+              304,
+              36
+            ]
+          },
+          {
+            "text": "Integrations",
+            "aria": null,
+            "box": [
+              8,
+              372,
+              304,
+              36
+            ]
+          },
+          {
+            "text": "",
+            "aria": "View",
+            "box": [
+              284,
+              430,
+              24,
+              24
+            ]
+          },
+          {
+            "text": "Settings",
+            "aria": null,
+            "box": [
+              8,
+              856,
+              304,
+              36
+            ]
+          },
+          {
+            "text": "Refresh catalog",
+            "aria": null,
+            "box": [
+              1270,
+              24,
+              138,
+              38
+            ]
+          },
+          {
+            "text": "JPJob ProbeTest fixture (autobyteus-37): declares every conf",
+            "aria": null,
+            "box": [
+              355,
+              108,
+              340,
+              195
+            ]
+          }
+        ]
+      },
+      "iframes": 0,
+      "listText": "Applications\n\nBrowse bundled applications and open their iframe hosts. Runtime orchestration now belongs to each application.\n\nRefresh catalog\nJP\nJob Probe\n\nTest fixture (autobyteus-37): declares every configuration field kind; its backend uses them and, on purpose, mishandles the resolved secret.\n\nOpen app →"
+    },
+    "usingAutoByteus": {
+      "url": "http://127.0.0.1:51466/agents",
+      "engine": {
+        "applicationId": "bundle-app__6170706c69636174696f6e2d6c6f63616c3a253246766172253246666f6c6465727325324637772532463972345f73315f7334327a3366376331333662706a66307230303030676e253246542532466175746f6279746575732d3733322d726570726f2d58796278426a2532467061636b616765__6a6f622d70726f6265",
+        "state": "ready",
+        "ready": true,
+        "startedAt": "2026-12-04T11:52:27.290Z",
+        "lastFailure": null,
+        "exposures": {
+          "supportedExposures": {
+            "queries": true,
+            "commands": false,
+            "routes": false,
+            "graphql": false,
+            "notifications": true,
+            "eventHandlers": false,
+            "webSockets": true
+          },
+          "queries": [
+            "jobStatus",
+            "startJob"
+          ],
+          "commands": [],
+          "routes": [],
+          "webSocketRoutes": [],
+          "graphql": false,
+          "notifications": true,
+          "eventHandlers": [],
+          "agentTools": [
+            "search_with_key"
+          ]
+        }
+      },
+      "host": {
+        "leftPanel": true,
+        "leftStrip": false,
+        "buttons": [
+          {
+            "text": "Chat",
+            "aria": null,
+            "box": [
+              8,
+              12,
+              304,
+              36
+            ]
+          },
+          {
+            "text": "",
+            "aria": "New chat",
+            "box": [
+              238,
+              13,
+              34,
+              34
+            ]
+          },
+          {
+            "text": "",
+            "aria": null,
+            "box": [
+              272,
+              13,
+              34,
+              34
+            ]
+          },
+          {
+            "text": "Agents",
+            "aria": null,
+            "box": [
+              8,
+              52,
+              304,
+              36
+            ]
+          },
+          {
+            "text": "Agent Teams",
+            "aria": null,
+            "box": [
+              8,
+              92,
+              304,
+              36
+            ]
+          },
+          {
+            "text": "Agent Orgs",
+            "aria": null,
+            "box": [
+              8,
+              132,
+              304,
+              36
+            ]
+          },
+          {
+            "text": "Projects",
+            "aria": null,
+            "box": [
+              8,
+              172,
+              304,
+              36
+            ]
+          },
+          {
+            "text": "Applications",
+            "aria": null,
+            "box": [
+              8,
+              212,
+              304,
+              36
+            ]
+          },
+          {
+            "text": "Skills",
+            "aria": null,
+            "box": [
+              8,
+              252,
+              304,
+              36
+            ]
+          },
+          {
+            "text": "Memory",
+            "aria": null,
+            "box": [
+              8,
+              292,
+              304,
+              36
+            ]
+          },
+          {
+            "text": "Nodes",
+            "aria": null,
+            "box": [
+              8,
+              332,
+              304,
+              36
+            ]
+          },
+          {
+            "text": "Integrations",
+            "aria": null,
+            "box": [
+              8,
+              372,
+              304,
+              36
+            ]
+          },
+          {
+            "text": "",
+            "aria": "View",
+            "box": [
+              284,
+              430,
+              24,
+              24
+            ]
+          },
+          {
+            "text": "Settings",
+            "aria": null,
+            "box": [
+              8,
+              856,
+              304,
+              36
+            ]
+          },
+          {
+            "text": "Reload",
+            "aria": null,
+            "box": [
+              1175,
+              26,
+              104,
+              38
+            ]
+          },
+          {
+            "text": "Create Agent",
+            "aria": null,
+            "box": [
+              1287,
+              27,
+              121,
+              36
+            ]
+          },
+          {
+            "text": "Run",
+            "aria": null,
+            "box": [
+              773,
+              151,
+              84,
+              36
+            ]
+          },
+          {
+            "text": "View Details→",
+            "aria": null,
+            "box": [
+              759,
+              199,
+              98,
+              20
+            ]
+          }
+        ]
+      }
+    },
+    "reentrySetupPage": {
+      "url": "http://127.0.0.1:51466/applications/bundle-app__6170706c69636174696f6e2d6c6f63616c3a253246766172253246666f6c6465727325324637772532463972345f73315f7334327a3366376331333662706a66307230303030676e253246542532466175746f6279746575732d3733322d726570726f2d58796278426a2532467061636b616765__6a6f622d70726f6265",
+      "phase": "setup page again"
+    },
+    "reentered": {
+      "status": {
+        "workerPid": 80549,
+        "job": {
+          "startedAt": 1796385147680,
+          "ticks": 30,
+          "elapsedMs": 7774
+        }
+      },
+      "pageId": "88kcnwkn",
+      "draft": "",
+      "engine": {
+        "applicationId": "bundle-app__6170706c69636174696f6e2d6c6f63616c3a253246766172253246666f6c6465727325324637772532463972345f73315f7334327a3366376331333662706a66307230303030676e253246542532466175746f6279746575732d3733322d726570726f2d58796278426a2532467061636b616765__6a6f622d70726f6265",
+        "state": "ready",
+        "ready": true,
+        "startedAt": "2026-12-04T11:52:27.290Z",
+        "lastFailure": null,
+        "exposures": {
+          "supportedExposures": {
+            "queries": true,
+            "commands": false,
+            "routes": false,
+            "graphql": false,
+            "notifications": true,
+            "eventHandlers": false,
+            "webSockets": true
+          },
+          "queries": [
+            "jobStatus",
+            "startJob"
+          ],
+          "commands": [],
+          "routes": [],
+          "webSocketRoutes": [],
+          "graphql": false,
+          "notifications": true,
+          "eventHandlers": [],
+          "agentTools": [
+            "search_with_key"
+          ]
+        }
+      },
+      "sameWorker": true,
+      "jobContinued": true
+    },
+    "reload": {
+      "status": {
+        "workerPid": 80549,
+        "job": {
+          "startedAt": 1796385147680,
+          "ticks": 38,
+          "elapsedMs": 9652
+        }
+      },
+      "sameWorker": true,
+      "pageId": "ibkzivuo"
+    },
+    "browserBack": {
+      "url": "http://127.0.0.1:51466/applications",
+      "engine": {
+        "applicationId": "bundle-app__6170706c69636174696f6e2d6c6f63616c3a253246766172253246666f6c6465727325324637772532463972345f73315f7334327a3366376331333662706a66307230303030676e253246542532466175746f6279746575732d3733322d726570726f2d58796278426a2532467061636b616765__6a6f622d70726f6265",
+        "state": "ready",
+        "ready": true,
+        "startedAt": "2026-12-04T11:52:27.290Z",
+        "lastFailure": null,
+        "exposures": {
+          "supportedExposures": {
+            "queries": true,
+            "commands": false,
+            "routes": false,
+            "graphql": false,
+            "notifications": true,
+            "eventHandlers": false,
+            "webSockets": true
+          },
+          "queries": [
+            "jobStatus",
+            "startJob"
+          ],
+          "commands": [],
+          "routes": [],
+          "webSocketRoutes": [],
+          "graphql": false,
+          "notifications": true,
+          "eventHandlers": [],
+          "agentTools": [
+            "search_with_key"
+          ]
+        }
+      }
+    }
+  },
+  "error": null,
+  "result": "Done",
+  "finishedAt": "2026-12-04T11:52:43.049Z"
+}

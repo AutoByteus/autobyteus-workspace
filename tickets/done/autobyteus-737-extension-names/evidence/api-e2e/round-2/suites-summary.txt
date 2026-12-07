@@ -1,0 +1,15 @@
+## server-unit-integration 16:44:24 load: 45.10 41.27 32.42
+server-unit-integration exit 0  Test Files 1169 passed | 25 skipped (1194)  Tests 9520 passed | 79 skipped (9599) 
+## web-test-nuxt 16:58:19 load: 181.48 118.51 73.79
+web-test-nuxt exit 0  Test Files 851 passed | 1 skipped (852)  Tests 6641 passed | 3 skipped (6644) 
+## web-test-electron 17:09:42 load: 108.83 129.83 106.59
+web-test-electron exit 0  Test Files 69 passed (69)  Tests 580 passed (580) 
+## server-e2e 17:10:02 load: 126.82 131.92 107.84
+server-e2e exit 0  Test Files 143 passed | 190 skipped (333)  Tests 658 passed | 900 skipped (1558) 
+## web-build-mobile 17:36:21 load: 111.30 76.31 65.55
+web-build-mobile exit 0 
+## phone-probe 17:36:46 load: 89.74 74.06 65.05
+phone-probe exit 1 
+## all done 18:36:14
+
+[exited with code 0]

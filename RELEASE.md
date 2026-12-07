@@ -23,6 +23,16 @@ check automatically, **including with `--no-push`**, before changing the
 release tree or creating a tag. A missing permission or incomplete response is
 not evidence of a safe configuration.
 
+- **The login needs admin on the official repository; push access is not
+  enough.** With a push-only login the check stops with "Official repo admin
+  inspection required". Check with
+  `gh api repos/AutoByteus/autobyteus-workspace --jq .permissions` before the
+  release. On the founder's Mac, `ryan-zheng-teki` has admin and `NormyWang`
+  has push only. The founder decided on 2026-12-06 that releases use
+  `ryan-zheng-teki` (`gh auth switch --user ryan-zheng-teki`) for the check,
+  the release script and the branch and tag pushes, and that it stays active
+  afterwards.
+
 - Builds get **only** the repository Ed25519 public variable. The matching
   private secret must exist only in the desktop signing environment with
   one custom **tag** policy `v*.*.*`, no branches, reviewer or timer.
@@ -74,20 +84,24 @@ authorized merely because an installation or preflight failed.
 
 ## Finalization Target
 
-- Remote `origin`, branch `personal`. Ticket branches are `codex/<ticket-name>`.
+- Remote `origin`, branch `personal`. The ticket branch is the one the
+  bootstrap recorded for the ticket worktree, currently `task/<ticket-name>-<date>`;
+  commands below call it `<ticket-branch>`. A release request has no ticket branch
+  to merge: create `finalize/<ticket-name>` from `origin/personal` and let the
+  release script add the release commit there.
 - Merge the ticket branch with `--no-ff`, then push. Before every push to
   `personal`, fetch and check that `origin/personal` has not moved since you
   last integrated it.
 - Do not finalize from the main checkout
-  (`/Users/normy/autobyteus_org/autobyteus-workspace-superrepo`). It is usually
+  (`/Users/normy/autobyteus-org/autobyteus-workspace`; `git worktree list` shows it first). It is usually
   on `personal`, often behind `origin`, and holds other people's uncommitted
   work. Instead, in the ticket worktree:
 
   ```bash
   git fetch origin personal
-  scripts/check_secrets.sh origin/personal..codex/<ticket-name>   # Secret Gate, before the first push
+  scripts/check_secrets.sh origin/personal..<ticket-branch>   # Secret Gate, before the first push
   git checkout -b finalize/<ticket-name> origin/personal
-  git merge --no-ff codex/<ticket-name>
+  git merge --no-ff <ticket-branch>
   scripts/check_secrets.sh                                        # again on the merged state
   git push origin HEAD:personal
   ```
@@ -228,7 +242,10 @@ otherwise ship unnoticed.
   runtime, the scenario and the reason, and the step logs stay in the temp
   folder it prints. Find the cause first (TESTING.md Rule 9). The only
   exception is the user explicitly waiving a named runtime at the release
-  decision. Record the waiver and its reason in the delivery report.
+  decision. Record the waiver and its reason in the delivery report. A waived
+  runtime's rows still print `FAIL` and the script still exits 1: the report
+  shows that only the waived rows failed and that every other row passed, and
+  the release notes list the waiver as a known gap.
 
 ### Extensions catalog check
 
@@ -458,7 +475,7 @@ gh run list --limit 4   # repeat every few minutes until all four have finished
 gh release view vX.Y.Z[-beta.N] --json isPrerelease,assets --jq '{pre: .isPrerelease, assets: [.assets[].name]}'
 ```
 
-Compare the assets with the table above: a complete release has 23. Until all
+Compare the assets with the table above: a complete release has 27 (beta.10 and beta.11 both did). Until all
 four runs have succeeded and the assets are complete, the release is in
 progress: report it as "tagged, workflows running", never as released. The
 workflows publish independently, so a desktop failure still leaves the Android
@@ -481,8 +498,10 @@ the log line that shows it, the action and the result in the delivery report.
 - **The platform's** (GitHub runners, Apple notarization or stapling, an app
   store, a package CDN, the network): the same commit would pass on a rerun.
   Examples: "The job was not acquired by Runner", `NSURLErrorDomain … The
-  network connection was lost` followed by "staple … failed", and
-  `ERR_PNPM_FETCH_503`. Rerun only the failed jobs (below).
+  network connection was lost` followed by "staple … failed",
+  `ERR_PNPM_FETCH_503`, and on the iOS workflow's simulator tests "The test
+  runner hung before establishing connection" (v1.5.15-beta.12: the rerun
+  passed). Rerun only the failed jobs (below).
 - **Ours** (our code, configuration, scripts, dependencies or workflow files):
   the same commit would fail again, so do not keep rerunning it.
   1. Hand it to API/E2E with the run, the job and the failing log lines.
@@ -722,6 +741,7 @@ What the release workflows build, validate and need.
   - simulator build/test and App Store archive/upload jobs run on GitHub's `xcode-27` runner image and select Xcode through `IOS_XCODE_APP_PATH` (default `/Applications/Xcode_27.2.app`) with `autobyteus-ios/scripts/select-release-xcode.sh`, which fails the job unless the Xcode and its iPhoneOS SDK are major version 27 or newer (App Store Connect refuses apps built with an older SDK, ITMS-90725) and logs the selected Xcode plus iPhoneOS SDK before invoking `xcodebuild`
   - publish requests with missing iOS secrets fail fast with exact missing `IOS_*` / `APP_STORE_CONNECT_*` names before keychain/profile/archive/upload
   - the `build-ios` job checks the app icon set against the product logo (`pnpm --dir autobyteus-web ios-icon:check`: every slot present, exact size, no alpha, pixels within tolerance) before building, so a set that drifts from the logo stops the release; `AutoByteusMobile/Info.plist` declares `ITSAppUsesNonExemptEncryption = false`, so uploads need no manual export-compliance answer (`autobyteus-ios/README.md`, App icon and Export compliance)
+  - the `build-ios` core-test step also runs `AutoByteusMobileAppHostedTests`, a hosted unit test of ATS's decision per address (`autobyteus-ios/README.md`, Private HTTP and ATS): the four private ranges must not be refused (`-1022`) and a public address, a nearby public range and a hostname must be. It runs only on the runner, so the contract check does not replace it. `autobyteus-ios/scripts/ios-release-contract-check.py` pins the four `NSExceptionDomains` ranges in `Info.plist` and the step's wiring
   - prerelease tags split metadata for App Store compatibility: `v1.2.7-rc1` builds with `MARKETING_VERSION=1.2.7`, uses numeric GitHub run number for `CURRENT_PROJECT_VERSION`, and keeps `1.2.7-rc1` only in artifact names/summaries
   - `IOS_BUNDLE_ID` and `IOS_SHARE_EXTENSION_BUNDLE_ID` drive generated Xcode target bundle IDs, simulator build/test/smoke, profile verification, archive/export mapping, and summaries
   - the workflow uploads to App Store Connect/TestFlight only; final public App Store review, listing, privacy, and release approval remain external
@@ -848,11 +868,14 @@ release run, never by it.
   exception) and the node's side are documented in
   `autobyteus-server-ts/docs/modules/application_listing.md`.
 
-### AutoByteus Network program
+### AutoByteus Tailscale program
 
-The program the Private Network extension runs (a Tailscale `tsnet` build that
-joins the owner's private network in userspace) is maintained in the
-independent `AutoByteus/autobyteus-network` repository, with its own workflows
+The program the Tailscale extension (id `private-network-tailscale`) runs (a Tailscale
+`tsnet` build that joins the owner's tailnet in userspace) is maintained in the
+independent `AutoByteus/autobyteus-tailscale` repository (named
+`AutoByteus/autobyteus-network` until its first release under the new name;
+never give a new repository the old name, or GitHub's redirect of the old
+download links breaks), with its own workflows
 (`ci.yml` on every push; `release.yml`, run by hand, builds the five platforms
 from one commit and publishes only with `publish`) and its own versions. The
 app does not ship it: the extension downloads the release its package pins.
@@ -860,11 +883,18 @@ Nothing in that repository is released without the founder's word.
 
 - **Order, each step on the founder's word:** release the program
   (`v<version>`) → fill each platform's archive SHA-256 (`PROGRAM_SHA256`, from
-  that release's `SHA256SUMS`) into the extension package → release the package
-  (`private-network-v<version>`) → its catalog entry and the catalog → the
+  that release's `SHA256SUMS`) into the extension package, whose test then
+  asserts a SHA-256 per platform (its placeholder-refusal test keeps its own
+  placeholder fixture) → release the package
+  (`private-network-tailscale-v<version>`) → its catalog entry and the catalog → the
   AutoByteus app that uses it. A package whose `PROGRAM_SHA256` still holds
   placeholders is never released, and until the catalog lists
-  `private-network` the app's Private Network card has nothing to install.
+  `private-network-tailscale` the Tailscale extension is not offered under
+  Settings → Extensions → Network providers.
+- **When a package changes its id and the app carries the migration for it**
+  (autobyteus-737), the app is released before the catalog, and the catalog
+  follows in the same session; the app's release notes tell users on an older
+  app not to install the second entry.
 - **Before the program release:** its CI is green on the release commit on all
   three operating systems; the binary is built with
   `-tags ts_omit_logtail,ts_omit_peerapiserver` (`go version -m` shows both)

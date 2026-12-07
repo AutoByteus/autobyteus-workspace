@@ -1,0 +1,11 @@
+latest.yml: version 1.5.15-beta.11; files 1
+latest-mac.yml: version 1.5.15-beta.11; files 4
+  AutoByteus_personal_macos-arm64-1.5.15-beta.11.zip: feed size 398964936, asset size 398964936 -> OK
+  AutoByteus_personal_macos-arm64-1.5.15-beta.11.dmg: feed size 402505831, asset size 402505831 -> OK
+  AutoByteus_personal_macos-x64-1.5.15-beta.11.zip: feed size 422730440, asset size 422730440 -> OK
+  AutoByteus_personal_macos-x64-1.5.15-beta.11.dmg: feed size 426681526, asset size 426681526 -> OK
+latest-linux.yml: version 1.5.15-beta.11; files 1
+  AutoByteus_personal_linux-x64-1.5.15-beta.11.AppImage: feed size 360827113, asset size 360827113 -> OK
+latest-linux-arm64.yml: version 1.5.15-beta.11; files 1
+  AutoByteus_personal_linux-arm64-1.5.15-beta.11.AppImage: feed size 351518338, asset size 351518338 -> OK
+FEED CHECK PASS

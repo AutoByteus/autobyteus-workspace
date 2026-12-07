@@ -182,6 +182,18 @@ export type ApplicationLaunchIssueCode =
   | "CURRENT_MODEL_SELECTION_REQUIRED"
   | "RUNTIME_AUTHENTICATION_UNAVAILABLE";
 
+/**
+ * What a `HOST_CAPABILITY` issue says is missing, in structured form, so a client can explain it and offer the fix
+ * without reading the server's sentence. `runtimeKind` is the runtime as the launch configuration names it
+ * (`codex_app_server`, ...). Absent on an issue when the server cannot say what is missing.
+ */
+export type ApplicationLaunchIssueCause =
+  | { kind: "RUNTIME_NOT_AVAILABLE"; runtimeKind: string }
+  | { kind: "SIGN_IN_REQUIRED"; runtimeKind: string }
+  /** `providerName` is the provider whose key is missing; `null` when the key belongs to the runtime itself. */
+  | { kind: "API_KEY_REQUIRED"; runtimeKind: string; providerName: string | null }
+  | { kind: "MODEL_NOT_OFFERED"; runtimeKind: string };
+
 export type ApplicationLaunchIssue = {
   severity: "blocking";
   scope: ApplicationLaunchIssueScope;
@@ -189,6 +201,7 @@ export type ApplicationLaunchIssue = {
   slotKey: string;
   message: string;
   memberAddress?: string | null;
+  cause?: ApplicationLaunchIssueCause;
   staleMembers?: Array<{
     memberAddress: string;
     displayName: string;
@@ -255,4 +268,6 @@ export type ApplicationLaunchConfigurationView = {
   applicationId: string;
   slots: ApplicationLaunchSlotView[];
   readiness: ApplicationLaunchReadiness;
+  /** The application's own folder for its agents and teams (`<app folder>/workspace`): the "Default folder", whether or not a custom folder is saved. */
+  defaultWorkspaceRootPath: string;
 };

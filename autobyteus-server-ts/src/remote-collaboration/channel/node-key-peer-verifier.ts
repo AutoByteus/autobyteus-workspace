@@ -32,15 +32,19 @@ const PEER_HEADERS = [
 const single = (value: string | string[] | undefined): string | null =>
   typeof value === "string" && value.length > 0 ? value : null;
 
-/** What this node holds of a peer to check its requests: its public key (none: paired before node keys) and machine. */
-export type PeerVerificationKey = Readonly<{ publicKey: string | null; machine: string | null }>;
+/**
+ * What this node holds of a peer to check its requests: its public key (none: paired before node keys), and the network
+ * provider and machine it was paired over (both `null` when paired by plain address).
+ */
+export type PeerVerificationKey = Readonly<{ publicKey: string | null; provider: string | null; machine: string | null }>;
 
 /**
  * The only checker of peer requests (autobyteus-661 AR-002/AR-003, contract §5), the gate's peer credential kind. A
  * request is accepted only when all of these hold: the sender has a peer record here with a public key; it names this
  * node as its receiver; its timestamp is within ±300 s and not before this node started; its nonce is new within twice
  * the window; the signature verifies with the record's key; and the connection's private-network caller is the
- * record's `machine` (no caller for a record paired by plain address, the paired machine otherwise). Every refusal is
+ * record's `provider` and `machine` (no caller for a record paired by plain address; otherwise the paired machine on the
+ * paired provider's network, NAS-47: the same machine ID on another provider's network is another machine). Every refusal is
  * the same `credentialInvalid`, so a caller learns nothing about which rule failed.
  */
 export class NodeKeyPeerVerifier implements PeerRequestVerifier {
@@ -49,7 +53,7 @@ export class NodeKeyPeerVerifier implements PeerRequestVerifier {
 
   constructor(private readonly dependencies: Readonly<{
     ownNodeId(): Promise<string>;
-    /** The peer's key and machine, from memory; `null` when `nodeId` is not a peer of this node. */
+    /** The peer's key, provider and machine, from memory; `null` when `nodeId` is not a peer of this node. */
     peerKey(nodeId: string): Promise<PeerVerificationKey | null>;
     now?(): number;
   }>) {
@@ -87,7 +91,8 @@ export class NodeKeyPeerVerifier implements PeerRequestVerifier {
     if (!record?.publicKey) return invalid;
     const text = peerSignedText({ fromNodeId, toNodeId, timestamp, nonce, method: request.method, pathWithQuery: request.pathWithQuery, bodySha256 });
     if (!verifyNodeSignature(record.publicKey, text, signature)) return invalid;
-    if ((request.privateNetworkCaller?.machine ?? null) !== record.machine) return invalid;
+    const caller = request.privateNetworkCaller ?? null;
+    if ((caller?.machine ?? null) !== record.machine || (caller && caller.provider !== record.provider)) return invalid;
 
     this.forgetOldNonces(nowMs);
     const nonceKey = `${fromNodeId}\n${nonce}`;

@@ -1,0 +1,291 @@
+Platform detection: Windows=false
+App root directory: /private/tmp/api732r2/wt/autobyteus-server-ts
+App data directory: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/autobyteus-app-listing-probe-g5DSth/server-data
+Config file path: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/autobyteus-app-listing-probe-g5DSth/server-data/.env
+Loading environment from: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/autobyteus-app-listing-probe-g5DSth/server-data/.env
+◇ injected env (0) from ../../../../../var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/autobyteus-app-listing-probe-g5DSth/server-data/.env // tip: ⌘ override existing { override: true }
+Environment variables loaded successfully
+Server public base URL configured to: http://127.0.0.1:50318
+=== Starting logging configuration ===
+Logging config file is ignored in Node.js: /private/tmp/api732r2/wt/autobyteus-server-ts/logging_config.ini
+============================================================
+SERVER PUBLIC URL: http://127.0.0.1:50318
+APP ROOT DIRECTORY: /private/tmp/api732r2/wt/autobyteus-server-ts
+APP DATA DIRECTORY: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/autobyteus-app-listing-probe-g5DSth/server-data
+DB DIRECTORY: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/autobyteus-app-listing-probe-g5DSth/server-data/db
+LOGS DIRECTORY: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/autobyteus-app-listing-probe-g5DSth/server-data/logs
+DOWNLOAD DIRECTORY: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/autobyteus-app-listing-probe-g5DSth/server-data/download
+MEMORY DIRECTORY: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/autobyteus-app-listing-probe-g5DSth/server-data/memory
+============================================================
+AgentFactory (Singleton) initialized.
+Running Prisma migrations...
+Using Prisma engine overrides from bundled: /private/tmp/api732r2/wt/node_modules/.pnpm/@prisma+engines@5.22.0/node_modules/@prisma/engines (query=libquery_engine-darwin-arm64.dylib.node, schema=schema-engine-darwin-arm64)
+Prisma schema loaded from prisma/schema.prisma
+Datasource "db": SQLite database "development.db" at "file:/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/autobyteus-app-listing-probe-g5DSth/server-data/db/development.db"
+
+SQLite database development.db created at file:/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/autobyteus-app-listing-probe-g5DSth/server-data/db/development.db
+
+27 migrations found in prisma/migrations
+
+Applying migration `20260203074245_init`
+Applying migration `20260208094000_add_external_channel_tables`
+Applying migration `20260209174500_add_channel_message_receipt_turn_id`
+Applying migration `20260209213000_remove_agent_conversation_tables`
+Applying migration `20260210101500_add_agent_avatar`
+Applying migration `20260210192000_add_agent_team_avatar`
+Applying migration `20260211214500_add_sync_columns_and_tombstones`
+Applying migration `20260212070000_remove_workflow_definition`
+Applying migration `20260309103000_add_channel_binding_launch_preset`
+Applying migration `20260310153000_add_channel_binding_team_definition_id`
+Applying migration `20260331102000_remove_channel_bindings_table`
+Applying migration `20260331130000_receipt_lifecycle_and_remove_channel_idempotency`
+Applying migration `20260517090000_add_app_data_migration_records`
+Applying migration `20260624090000_add_token_usage_ledger_events`
+Applying migration `20260625193000_token_usage_component_pricing_explainability`
+Applying migration `20260629120000_add_token_usage_display_fields`
+Applying migration `20260702093000_token_usage_execution_address`
+Applying migration `20260726090000_add_secret_vault`
+Applying migration `20260730090000_add_token_usage_provider_name`
+Applying migration `20260801090000_token_usage_member_display_name`
+Applying migration `20260814090000_team_run_execution_tree_v1`
+Applying migration `20260819090000_add_token_usage_run_records`
+Applying migration `20260820090000_redesign_app_data_migration_summary`
+Applying migration `20260822090000_add_token_usage_analytics`
+Applying migration `20260923130000_add_claude_sdk_usage_state`
+Applying migration `20260924120000_remove_external_channel_tables`
+Applying migration `20261009120000_token_meter_context_readings`
+
+The following migration(s) have been applied:
+
+migrations/
+  └─ 20260203074245_init/
+    └─ migration.sql
+  └─ 20260208094000_add_external_channel_tables/
+    └─ migration.sql
+  └─ 20260209174500_add_channel_message_receipt_turn_id/
+    └─ migration.sql
+  └─ 20260209213000_remove_agent_conversation_tables/
+    └─ migration.sql
+  └─ 20260210101500_add_agent_avatar/
+    └─ migration.sql
+  └─ 20260210192000_add_agent_team_avatar/
+    └─ migration.sql
+  └─ 20260211214500_add_sync_columns_and_tombstones/
+    └─ migration.sql
+  └─ 20260212070000_remove_workflow_definition/
+    └─ migration.sql
+  └─ 20260309103000_add_channel_binding_launch_preset/
+    └─ migration.sql
+  └─ 20260310153000_add_channel_binding_team_definition_id/
+    └─ migration.sql
+  └─ 20260331102000_remove_channel_bindings_table/
+    └─ migration.sql
+  └─ 20260331130000_receipt_lifecycle_and_remove_channel_idempotency/
+    └─ migration.sql
+  └─ 20260517090000_add_app_data_migration_records/
+    └─ migration.sql
+  └─ 20260624090000_add_token_usage_ledger_events/
+    └─ migration.sql
+  └─ 20260625193000_token_usage_component_pricing_explainability/
+    └─ migration.sql
+  └─ 20260629120000_add_token_usage_display_fields/
+    └─ migration.sql
+  └─ 20260702093000_token_usage_execution_address/
+    └─ migration.sql
+  └─ 20260726090000_add_secret_vault/
+    └─ migration.sql
+  └─ 20260730090000_add_token_usage_provider_name/
+    └─ migration.sql
+  └─ 20260801090000_token_usage_member_display_name/
+    └─ migration.sql
+  └─ 20260814090000_team_run_execution_tree_v1/
+    └─ migration.sql
+  └─ 20260819090000_add_token_usage_run_records/
+    └─ migration.sql
+  └─ 20260820090000_redesign_app_data_migration_summary/
+    └─ migration.sql
+  └─ 20260822090000_add_token_usage_analytics/
+    └─ migration.sql
+  └─ 20260923130000_add_claude_sdk_usage_state/
+    └─ migration.sql
+  └─ 20260924120000_remove_external_channel_tables/
+    └─ migration.sql
+  └─ 20261009120000_token_meter_context_readings/
+    └─ migration.sql
+      
+All migrations have been successfully applied.
+Database migrations completed successfully.
+(node:76335) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+prisma:info Starting a sqlite pool with 21 connections.
+[2026-12-06T01:48:55.721Z] [INFO] [secret-management.vault] Secret vault: application database
+20261130_message_sender_marks: 0 trace file(s) scanned, 0 converted (0 work packet(s), 0 peer owner message(s)), 0 failed.
+Initialized server settings service with 40 predefined settings
+AgentRunManager initialized.
+Node access: local control socket not opened. The node's local control socket path is 127 bytes, longer than the 103 bytes a Unix socket path may have: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/autobyteus-app-listing-probe-g5DSth/server-data/node-access/local-control.sock. Use a shorter data folder path.
+AgentRunManager initialized.
+Private network: caller socket not opened. The private network's caller socket path is 124 bytes, longer than the 103 bytes a Unix socket path may have: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/autobyteus-app-listing-probe-g5DSth/server-data/private-network/caller.sock. Use a shorter data folder path.
+Loading workspace packages to trigger registration...
+Successfully loaded workspace packages.
+Creating temp workspace at: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/autobyteus-app-listing-probe-g5DSth/server-data/temp_workspace
+Created metadata-only FileSystemWorkspace at /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/autobyteus-app-listing-probe-g5DSth/server-data/temp_workspace.
+Initialized TempWorkspace at /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/autobyteus-app-listing-probe-g5DSth/server-data/temp_workspace with fixed ID 'temp_ws_default'
+Temp workspace created and cached with ID: temp_ws_default
+Registering agent customization processors...
+Input processor definition 'WorkspacePathSanitizationProcessor' (class: 'WorkspacePathSanitizationProcessor') registered successfully.
+Registered input processor 'WorkspacePathSanitizationProcessor'.
+Input processor definition 'UserInputContextBuildingProcessor' (class: 'UserInputContextBuildingProcessor') registered successfully.
+Registered input processor 'UserInputContextBuildingProcessor'.
+LLM response processor definition 'MediaUrlTransformerProcessor' (class: 'MediaUrlTransformerProcessor') registered successfully.
+Registered LLM response processor 'MediaUrlTransformerProcessor'.
+Agent customization processor registration complete.
+Successfully registered tool definition: 'read_file'
+Successfully registered tool definition: 'write_file'
+Successfully registered tool definition: 'edit_file'
+Successfully registered tool definition: 'run_bash'
+Successfully registered tool definition: 'search_web'
+Successfully registered tool definition: 'download_media'
+Successfully registered tool definition: 'read_url'
+Registered required tool unit: Core Tools
+Successfully registered tool definition: 'get_project_task'
+Successfully registered tool definition: 'list_projects'
+Successfully registered tool definition: 'list_project_tasks'
+Successfully registered tool definition: 'search_project_tasks'
+Successfully registered tool definition: 'create_project'
+Successfully registered tool definition: 'update_project'
+Successfully registered tool definition: 'create_task'
+Successfully registered tool definition: 'update_task'
+Successfully registered tool definition: 'delegate_task'
+Successfully registered tool definition: 'generate_image'
+Successfully registered tool definition: 'edit_image'
+Successfully registered tool definition: 'generate_speech'
+Successfully registered tool definition: 'generate_video'
+Registered required tool unit: Project Task Tools
+Registered required tool unit: Task Delegation Tools
+Registered required tool unit: Media Tools
+Successfully registered tool definition: 'list_available_agents'
+Successfully registered tool definition: 'list_peer_nodes'
+Successfully registered tool definition: 'list_running_agents'
+Registered required tool unit: Agent Discovery Tools
+Successfully registered tool definition: 'send_message_to'
+Successfully registered tool definition: 'get_handoff_rules'
+Registered required tool unit: Agent Communication Tools
+Successfully registered tool definition: 'list_available_agent_runtimes'
+Successfully registered tool definition: 'submit_launch_choices'
+Successfully registered tool definition: 'submit_runtime_switch'
+Registered required tool unit: Agent Runtime Tools
+Successfully registered tool definition: 'create_sandbox'
+Successfully registered tool definition: 'run_in_sandbox'
+Successfully registered tool definition: 'destroy_sandbox'
+Registered required tool unit: Sandbox Tools
+Registered required tool unit: Browser Tools
+Successfully registered tool definition: 'publish_artifacts'
+Registered required tool unit: Published Artifact Tools
+Successfully registered tool definition: 'search_memory'
+Registered required tool unit: Memory Tools
+Overwriting existing tool definition for name: 'search_web'
+Successfully registered tool definition: 'search_web'
+Registered required tool unit: Search Tools
+{"level":30,"time":1796521736144,"pid":76335,"hostname":"MacBookPro","msg":"Server listening at http://127.0.0.1:50340"}
+{"level":30,"time":1796521736170,"pid":76335,"hostname":"MacBookPro","msg":"Server listening at http://127.0.0.1:50318"}
+[2026-12-06T01:48:56.170Z] [INFO] [server.runtime] Server listening on 127.0.0.1:50318
+Scheduling Studio-only non-critical startup tasks...
+Background cache pre-loading process has started.
+CachedMcpServerConfigProvider initialized with a full in-memory cache strategy.
+Populating MCP server config cache for the first time...
+Running MCP tool registration background task...
+Loading and registering all MCP server configurations from file...
+Background task 'Memory Sync Worker' completed successfully.
+Background task 'Memory Hub Staging Sweep' completed successfully.
+Background task 'Memory Search' completed successfully.
+MCP server config cache populated with 0 items.
+Found 0 total MCP server configs.
+Synchronized cached configurations with the core MCP config service.
+Pre-loaded 0 MCP server configs into cache.
+Finished loading and registering all MCP server configurations.
+Background task 'MCP Tool Registration' completed successfully.
+Pre-loaded 33 LLM models into cache.
+Pre-loaded 7 image models into cache.
+Pre-loaded 3 audio models into cache.
+Background application cache pre-loading completed.
+Background task 'Cache Pre-loading' completed successfully.
+Node request refused NODE_CREDENTIAL_REQUIRED /ws/agent-package-definitions from 127.0.0.1
+Node request refused NODE_CREDENTIAL_REQUIRED /ws/update-notifications from 127.0.0.1
+Node request refused NODE_CREDENTIAL_REQUIRED /ws/agent-package-definitions from 127.0.0.1
+Node request refused NODE_CREDENTIAL_REQUIRED /ws/update-notifications from 127.0.0.1
+Discovering Ollama models from host: http://localhost:11434
+Discovering LM Studio models from host: http://localhost:1234
+Could not connect to Ollama server at http://localhost:11434. Ensure it's running. fetch failed
+Node request refused NODE_CREDENTIAL_REQUIRED /ws/agent-package-definitions from 127.0.0.1
+Node request refused NODE_CREDENTIAL_REQUIRED /ws/update-notifications from 127.0.0.1
+Node request refused NODE_CREDENTIAL_REQUIRED /ws/applications/running from 127.0.0.1
+Added new custom server setting: AUTOBYTEUS_APPLICATION_PACKAGE_ROOTS
+Server setting 'AUTOBYTEUS_APPLICATION_PACKAGE_ROOTS' updated
+Node request refused NODE_CREDENTIAL_REQUIRED /ws/agent-package-definitions from 127.0.0.1
+Node request refused NODE_CREDENTIAL_REQUIRED /ws/update-notifications from 127.0.0.1
+Node request refused NODE_CREDENTIAL_REQUIRED /ws/applications/running from 127.0.0.1
+{"level":30,"time":1796521749474,"pid":76335,"hostname":"MacBookPro","reqId":"req-1r","err":{"type":"GraphQLError","message":"Not signed in on this node. Run `agy` to sign in.","stack":"AgyDiscoveryError: Not signed in on this node. Run `agy` to sign in.\n    at ChildProcess.<anonymous> (file:///private/tmp/api732r2/wt/autobyteus-server-ts/dist/runtime-management/antigravity-cli-capability.js:98:27)\n    at Object.onceWrapper (node:events:634:26)\n    at ChildProcess.emit (node:events:519:28)\n    at maybeClose (node:internal/child_process:1101:16)\n    at Socket.<anonymous> (node:internal/child_process:456:11)\n    at Socket.emit (node:events:519:28)\n    at Pipe.<anonymous> (node:net:347:12)\n    at Pipe.callbackTrampoline (node:internal/async_hooks:130:17)","path":["runtimeCurrentModelDescriptors"],"locations":[{"line":2,"column":3}],"extensions":{}},"msg":"Not signed in on this node. Run `agy` to sign in."}
+{"level":30,"time":1796521749480,"pid":76335,"hostname":"MacBookPro","reqId":"req-1q","err":{"type":"GraphQLError","message":"Not signed in on this node. Run `agy` to sign in.","stack":"AgyDiscoveryError: Not signed in on this node. Run `agy` to sign in.\n    at ChildProcess.<anonymous> (file:///private/tmp/api732r2/wt/autobyteus-server-ts/dist/runtime-management/antigravity-cli-capability.js:98:27)\n    at Object.onceWrapper (node:events:634:26)\n    at ChildProcess.emit (node:events:519:28)\n    at maybeClose (node:internal/child_process:1101:16)\n    at ChildProcess._handle.onexit (node:internal/child_process:304:5)\n    at Process.callbackTrampoline (node:internal/async_hooks:130:17)","path":["providerModelCatalogSnapshots"],"locations":[{"line":2,"column":3}],"extensions":{}},"msg":"Not signed in on this node. Run `agy` to sign in."}
+Node request refused NODE_CREDENTIAL_REQUIRED /ws/agent-package-definitions from 127.0.0.1
+Node request refused NODE_CREDENTIAL_REQUIRED /ws/update-notifications from 127.0.0.1
+Node request refused NODE_CREDENTIAL_REQUIRED /ws/applications/running from 127.0.0.1
+Node request refused NODE_CREDENTIAL_REQUIRED /ws/agent-package-definitions from 127.0.0.1
+Node request refused NODE_CREDENTIAL_REQUIRED /ws/update-notifications from 127.0.0.1
+Node request refused NODE_CREDENTIAL_REQUIRED /ws/applications/running from 127.0.0.1
+Node request refused NODE_CREDENTIAL_REQUIRED /ws/agent-package-definitions from 127.0.0.1
+Node request refused NODE_CREDENTIAL_REQUIRED /ws/update-notifications from 127.0.0.1
+Node request refused NODE_CREDENTIAL_REQUIRED /ws/applications/running from 127.0.0.1
+Node request refused NODE_CREDENTIAL_REQUIRED /ws/agent-package-definitions from 127.0.0.1
+Node request refused NODE_CREDENTIAL_REQUIRED /ws/update-notifications from 127.0.0.1
+Node request refused NODE_CREDENTIAL_REQUIRED /ws/applications/running from 127.0.0.1
+Node request refused NODE_CREDENTIAL_REQUIRED /ws/agent-package-definitions from 127.0.0.1
+Node request refused NODE_CREDENTIAL_REQUIRED /ws/update-notifications from 127.0.0.1
+Node request refused NODE_CREDENTIAL_REQUIRED /ws/applications/running from 127.0.0.1
+Node request refused NODE_CREDENTIAL_REQUIRED /ws/agent-package-definitions from 127.0.0.1
+Node request refused NODE_CREDENTIAL_REQUIRED /ws/update-notifications from 127.0.0.1
+Node request refused NODE_CREDENTIAL_REQUIRED /ws/applications/running from 127.0.0.1
+{"level":30,"time":1796521756823,"pid":76335,"hostname":"MacBookPro","reqId":"req-4k","err":{"type":"GraphQLError","message":"The download of Configuration Probe 1.2.0 does not match the application listing (SHA-256). Nothing was installed.","stack":"GraphQLError: The download of Configuration Probe 1.2.0 does not match the application listing (SHA-256). Nothing was installed.\n    at reportingRefusals (file:///private/tmp/api732r2/wt/autobyteus-server-ts/dist/api/graphql/application-package-refusals.js:15:15)\n    at process.processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at async Object.fastifyGraphQl [as graphql] (/private/tmp/api732r2/wt/node_modules/.pnpm/mercurius@16.12.1_graphql@16.12.0/node_modules/mercurius/index.js:713:23)","path":["updateListedApplication"],"locations":[{"line":2,"column":3}],"extensions":{"code":"APPLICATION_PACKAGE_REFUSED"}},"msg":"The download of Configuration Probe 1.2.0 does not match the application listing (SHA-256). Nothing was installed."}
+{"level":30,"time":1796521757445,"pid":76335,"hostname":"MacBookPro","reqId":"req-3h","err":{"type":"GraphQLError","message":"Not signed in on this node. Run `agy` to sign in.","stack":"AgyDiscoveryError: Not signed in on this node. Run `agy` to sign in.\n    at ChildProcess.<anonymous> (file:///private/tmp/api732r2/wt/autobyteus-server-ts/dist/runtime-management/antigravity-cli-capability.js:98:27)\n    at Object.onceWrapper (node:events:634:26)\n    at ChildProcess.emit (node:events:519:28)\n    at maybeClose (node:internal/child_process:1101:16)\n    at ChildProcess._handle.onexit (node:internal/child_process:304:5)\n    at Process.callbackTrampoline (node:internal/async_hooks:130:17)","path":["providerModelCatalogSnapshots"],"locations":[{"line":2,"column":3}],"extensions":{}},"msg":"Not signed in on this node. Run `agy` to sign in."}
+Node request refused NODE_CREDENTIAL_REQUIRED /ws/agent-package-definitions from 127.0.0.1
+Node request refused NODE_CREDENTIAL_REQUIRED /ws/update-notifications from 127.0.0.1
+{"level":30,"time":1796521757729,"pid":76335,"hostname":"MacBookPro","reqId":"req-3i","err":{"type":"GraphQLError","message":"Not signed in on this node. Run `agy` to sign in.","stack":"AgyDiscoveryError: Not signed in on this node. Run `agy` to sign in.\n    at ChildProcess.<anonymous> (file:///private/tmp/api732r2/wt/autobyteus-server-ts/dist/runtime-management/antigravity-cli-capability.js:98:27)\n    at Object.onceWrapper (node:events:634:26)\n    at ChildProcess.emit (node:events:519:28)\n    at maybeClose (node:internal/child_process:1101:16)\n    at ChildProcess._handle.onexit (node:internal/child_process:304:5)\n    at Process.callbackTrampoline (node:internal/async_hooks:130:17)","path":["runtimeCurrentModelDescriptors"],"locations":[{"line":2,"column":3}],"extensions":{}},"msg":"Not signed in on this node. Run `agy` to sign in."}
+Node request refused NODE_CREDENTIAL_REQUIRED /ws/applications/running from 127.0.0.1
+Node request refused NODE_CREDENTIAL_REQUIRED /ws/agent-package-definitions from 127.0.0.1
+Node request refused NODE_CREDENTIAL_REQUIRED /ws/update-notifications from 127.0.0.1
+Node request refused NODE_CREDENTIAL_REQUIRED /ws/applications/running from 127.0.0.1
+Node request refused NODE_CREDENTIAL_REQUIRED /ws/agent-package-definitions from 127.0.0.1
+Node request refused NODE_CREDENTIAL_REQUIRED /ws/update-notifications from 127.0.0.1
+Node request refused NODE_CREDENTIAL_REQUIRED /ws/applications/running from 127.0.0.1
+APPLICATIONS_LISTING_UNREACHABLE: https://127.0.0.1:50320/applications-listing.json: Error: HTTP 503
+APPLICATIONS_LISTING_UNVERIFIED: https://127.0.0.1:50320/applications-listing.json: its signature does not verify with this AutoByteus's public key
+Node request refused NODE_CREDENTIAL_REQUIRED /ws/agent-package-definitions from 127.0.0.1
+Node request refused NODE_CREDENTIAL_REQUIRED /ws/update-notifications from 127.0.0.1
+Node request refused NODE_CREDENTIAL_REQUIRED /ws/applications/running from 127.0.0.1
+Node request refused NODE_CREDENTIAL_REQUIRED /ws/agent-package-definitions from 127.0.0.1
+Node request refused NODE_CREDENTIAL_REQUIRED /ws/update-notifications from 127.0.0.1
+Server setting 'AUTOBYTEUS_APPLICATION_PACKAGE_ROOTS' updated
+Node request refused NODE_CREDENTIAL_REQUIRED /ws/applications/running from 127.0.0.1
+Node request refused NODE_CREDENTIAL_REQUIRED /ws/agent-package-definitions from 127.0.0.1
+Node request refused NODE_CREDENTIAL_REQUIRED /ws/update-notifications from 127.0.0.1
+Node request refused NODE_CREDENTIAL_REQUIRED /ws/applications/running from 127.0.0.1
+Server setting 'AUTOBYTEUS_APPLICATION_PACKAGE_ROOTS' updated
+Node request refused NODE_CREDENTIAL_REQUIRED /ws/agent-package-definitions from 127.0.0.1
+Node request refused NODE_CREDENTIAL_REQUIRED /ws/update-notifications from 127.0.0.1
+Server setting 'AUTOBYTEUS_APPLICATION_PACKAGE_ROOTS' updated
+Server setting 'AUTOBYTEUS_APPLICATION_PACKAGE_ROOTS' updated
+Node request refused NODE_CREDENTIAL_REQUIRED /ws/applications/running from 127.0.0.1
+{"level":40,"time":1796521764216,"pid":76335,"hostname":"MacBookPro","reqId":"req-7c","method":"POST","url":"/rest/application-package-files?fileName=v11.tar.gz&replace=false","statusCode":409,"elapsedMs":8.268625000000611,"msg":"http request completed"}
+{"level":40,"time":1796521764387,"pid":76335,"hostname":"MacBookPro","reqId":"req-7j","method":"POST","url":"/rest/application-package-files?fileName=broken.tar.gz&replace=false","statusCode":400,"elapsedMs":2.180166999998619,"msg":"http request completed"}
+Node request refused NODE_CREDENTIAL_REQUIRED /ws/agent-package-definitions from 127.0.0.1
+Node request refused NODE_CREDENTIAL_REQUIRED /ws/update-notifications from 127.0.0.1
+Node request refused NODE_CREDENTIAL_REQUIRED /ws/applications/running from 127.0.0.1
+{"level":40,"time":1796521766336,"pid":76335,"hostname":"MacBookPro","reqId":"req-7n","method":"POST","url":"/rest/application-package-files?fileName=huge.tar.gz&replace=false","statusCode":413,"elapsedMs":0.6025829999998678,"msg":"http request completed"}
+{"level":30,"time":1796521767498,"pid":76335,"hostname":"MacBookPro","reqId":"req-7s","err":{"type":"GraphQLError","message":"This credential does not open this action.","stack":"GraphQLError: This credential does not open this action.\n    at requireOwner (file:///private/tmp/api732r2/wt/autobyteus-server-ts/dist/api/graphql/owner-access.js:8:15)\n    at ExtensionsResolver.extensions (file:///private/tmp/api732r2/wt/autobyteus-server-ts/dist/api/graphql/types/extensions.js:173:9)\n    at file:///private/tmp/api732r2/wt/node_modules/.pnpm/type-graphql@2.0.0-rc.4_graphql-scalars@1.25.0_graphql@16.12.0__graphql@16.12.0/node_modules/type-graphql/build/esm/resolvers/create.js:26:98\n    at process.processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at async Promise.all (index 0)\n    at async Object.fastifyGraphQl [as graphql] (/private/tmp/api732r2/wt/node_modules/.pnpm/mercurius@16.12.1_graphql@16.12.0/node_modules/mercurius/index.js:713:23)","path":["extensions"],"locations":[{"line":2,"column":3}],"extensions":{"code":"NODE_ROUTE_NOT_PERMITTED"}},"msg":"This credential does not open this action."}
+Node request refused NODE_CREDENTIAL_REQUIRED /ws/agent-package-definitions from 127.0.0.1
+Node request refused NODE_CREDENTIAL_REQUIRED /ws/update-notifications from 127.0.0.1
+Node request refused NODE_CREDENTIAL_REQUIRED /ws/applications/running from 127.0.0.1
+{"level":30,"time":1796521767821,"pid":76335,"hostname":"MacBookPro","reqId":"req-81","err":{"type":"GraphQLError","message":"This credential does not open this action.","stack":"GraphQLError: This credential does not open this action.\n    at requireOwner (file:///private/tmp/api732r2/wt/autobyteus-server-ts/dist/api/graphql/owner-access.js:8:15)\n    at ApplicationListingResolver.applicationListing (file:///private/tmp/api732r2/wt/autobyteus-server-ts/dist/api/graphql/types/application-listing.js:125:9)\n    at file:///private/tmp/api732r2/wt/node_modules/.pnpm/type-graphql@2.0.0-rc.4_graphql-scalars@1.25.0_graphql@16.12.0__graphql@16.12.0/node_modules/type-graphql/build/esm/resolvers/create.js:26:98\n    at process.processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at async Promise.all (index 0)\n    at async Object.fastifyGraphQl [as graphql] (/private/tmp/api732r2/wt/node_modules/.pnpm/mercurius@16.12.1_graphql@16.12.0/node_modules/mercurius/index.js:713:23)","path":["applicationListing"],"locations":[{"line":2,"column":3}],"extensions":{"code":"NODE_ROUTE_NOT_PERMITTED"}},"msg":"This credential does not open this action."}
+{"level":30,"time":1796521767822,"pid":76335,"hostname":"MacBookPro","reqId":"req-82","err":{"type":"GraphQLError","message":"This credential does not open this action.","stack":"GraphQLError: This credential does not open this action.\n    at requireOwner (file:///private/tmp/api732r2/wt/autobyteus-server-ts/dist/api/graphql/owner-access.js:8:15)\n    at ApplicationPackageResolver.applicationPackages (file:///private/tmp/api732r2/wt/autobyteus-server-ts/dist/api/graphql/types/application-packages.js:188:9)\n    at file:///private/tmp/api732r2/wt/node_modules/.pnpm/type-graphql@2.0.0-rc.4_graphql-scalars@1.25.0_graphql@16.12.0__graphql@16.12.0/node_modules/type-graphql/build/esm/resolvers/create.js:28:64\n    at applyMiddlewares (file:///private/tmp/api732r2/wt/node_modules/.pnpm/type-graphql@2.0.0-rc.4_graphql-scalars@1.25.0_graphql@16.12.0__graphql@16.12.0/node_modules/type-graphql/build/esm/resolvers/helpers.js:51:16)\n    at file:///private/tmp/api732r2/wt/node_modules/.pnpm/type-graphql@2.0.0-rc.4_graphql-scalars@1.25.0_graphql@16.12.0__graphql@16.12.0/node_modules/type-graphql/build/esm/resolvers/create.js:22:16\n    at executeField (/private/tmp/api732r2/wt/node_modules/.pnpm/graphql@16.12.0/node_modules/graphql/execution/execute.js:500:20)\n    at executeFields (/private/tmp/api732r2/wt/node_modules/.pnpm/graphql@16.12.0/node_modules/graphql/execution/execute.js:422:22)\n    at executeOperation (/private/tmp/api732r2/wt/node_modules/.pnpm/graphql@16.12.0/node_modules/graphql/execution/execute.js:352:14)\n    at execute (/private/tmp/api732r2/wt/node_modules/.pnpm/graphql@16.12.0/node_modules/graphql/execution/execute.js:136:20)\n    at Object.fastifyGraphQl [as graphql] (/private/tmp/api732r2/wt/node_modules/.pnpm/mercurius@16.12.1_graphql@16.12.0/node_modules/mercurius/index.js:713:69)","path":["applicationPackages"],"locations":[{"line":2,"column":3}],"extensions":{"code":"NODE_ROUTE_NOT_PERMITTED"}},"msg":"This credential does not open this action."}
+Node request refused NODE_CREDENTIAL_REQUIRED /ws/agent-package-definitions from 127.0.0.1
+Node request refused NODE_CREDENTIAL_REQUIRED /ws/update-notifications from 127.0.0.1
+Node request refused NODE_CREDENTIAL_REQUIRED /ws/applications/running from 127.0.0.1

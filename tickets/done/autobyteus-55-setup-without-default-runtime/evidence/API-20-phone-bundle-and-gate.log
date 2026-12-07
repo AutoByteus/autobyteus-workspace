@@ -1,0 +1,15 @@
+# API-20: pnpm -C autobyteus-web build:mobile-web; vitest run utils/__tests__/mobileFeatureGates.spec.ts scripts/__tests__/mobileBuildChecks.spec.ts (the gate maps /applications to applicationIframe, which the phone does not support)
+# Commit: 40a09f814e/50228f3111 (product code identical to 8ab9d66025; server built from it)
+# Environment: Linux aarch64 container, root, Node v22.23.5, Chromium headless; own built node, own HOME and data root;
+#   real codex-cli 0.172.0 and claude 2.1.335; native model = loopback LM Studio stand-in
+# Date: 2026-12-07. Case: API-20
+
+## output (excerpt)
+The /mobile build holds no demo code.
+Mobile web assets written to /home/autobyteus/workspace/autobyteus-55/autobyteus-web/dist-mobile/public
+build exit=0
+ ✓ scripts/__tests__/mobileBuildChecks.spec.ts (8 tests) 660ms
+ ✓ utils/__tests__/mobileFeatureGates.spec.ts (4 tests) 3ms
+ Test Files  2 passed (2)
+      Tests  12 passed (12)
+specs exit=0

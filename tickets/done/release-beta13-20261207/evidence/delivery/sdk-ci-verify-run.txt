@@ -1,0 +1,19 @@
+run 47755707274 workflow_dispatch 1e6a528034805c626f733c5cb388c9ee3398849d success
+Verify the four packages: success
+  success Set up job
+  success Run actions/checkout@v4
+  success Setup pnpm
+  success Setup Node
+  success Test the publish step with the real npm
+  success Install dependencies
+  success Build the four packages
+  success Test the four packages
+  success Check the versions and, for a tag, the tag and the minimum AutoByteus version
+  success Pack, inspect and install the packed packages from an empty folder
+  success Dry-run npm publish for each tarball
+  success Keep the verified tarballs
+  success Post Setup Node
+  success Post Setup pnpm
+  success Post Run actions/checkout@v4
+  success Complete job
+Publish to npm: skipped

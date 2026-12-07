@@ -106,4 +106,26 @@ describe("ApplicationEngineController", () => {
       applicationId: "app-1", state: "stopped", ready: false, startedAt: null, lastFailure: null, exposures: null,
     });
   });
+
+  it("lists the statuses and tells each status update until its listener is removed or listeners are cleared (autobyteus-732)", () => {
+    const controller = new ApplicationEngineController();
+    const changed: string[] = [];
+    const remove = controller.onStatusChanged((applicationId) => changed.push(`a:${applicationId}`));
+    controller.onStatusChanged((applicationId) => changed.push(`b:${applicationId}`));
+    const ready = (applicationId: string) => ({
+      applicationId, state: "ready" as const, ready: true, startedAt: null, lastFailure: null, exposures: null,
+    });
+
+    controller.updateStatus("app-1", ready("app-1"));
+    remove();
+    controller.updateStatus("app-2", ready("app-2"));
+    controller.clearListeners();
+    controller.updateStatus("app-1", { ...ready("app-1"), state: "stopped", ready: false });
+
+    expect(changed).toEqual(["a:app-1", "b:app-1", "b:app-2"]);
+    expect(controller.listStatuses().map((status) => [status.applicationId, status.state])).toEqual([
+      ["app-1", "stopped"],
+      ["app-2", "ready"],
+    ]);
+  });
 });

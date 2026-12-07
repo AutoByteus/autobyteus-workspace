@@ -277,7 +277,7 @@ describe("standalone application host latest-Personal prerequisite lifecycle", (
   beforeEach(() => {
     vi.clearAllMocks();
     mocks.runPending.mockResolvedValue(successfulStatuses());
-    mocks.capabilityReadiness.mockResolvedValue({ token_usage_history: true, custom_llm_providers: true, node_identity: true, memory_sync: true });
+    mocks.capabilityReadiness.mockResolvedValue({ token_usage_history: true, custom_llm_providers: true, node_identity: true, memory_sync: true, application_storage: true });
   });
 
   it("opens the data dir in the host's order (design case 39): Part 1, logging, Part 2, file-tool paths, Prisma, token usage, vault, app data", async () => {
@@ -503,7 +503,7 @@ describe("standalone application host latest-Personal prerequisite lifecycle", (
       status(TEAM_MIGRATION_ID, "FAILED", { logPath: "/tmp/team.log", errorMessage: "legacy package" }),
       status(READABLE_MIGRATION_ID, "SUCCEEDED"),
     ]);
-    mocks.capabilityReadiness.mockResolvedValueOnce({ token_usage_history: false, custom_llm_providers: true, node_identity: true, memory_sync: true });
+    mocks.capabilityReadiness.mockResolvedValueOnce({ token_usage_history: false, custom_llm_providers: true, node_identity: true, memory_sync: true, application_storage: true });
 
     const handle = await startStandaloneApplicationHost(input);
 
@@ -525,7 +525,7 @@ describe("standalone application host latest-Personal prerequisite lifecycle", (
     "starts with only custom providers held back while readable-provider identity is %s (AC-004)",
     async (_label, statuses) => {
       mocks.runPending.mockResolvedValueOnce([status(ATTACHMENT_MIGRATION_ID, "SUCCEEDED"), ...statuses]);
-      mocks.capabilityReadiness.mockResolvedValueOnce({ token_usage_history: true, custom_llm_providers: false, node_identity: true, memory_sync: true });
+      mocks.capabilityReadiness.mockResolvedValueOnce({ token_usage_history: true, custom_llm_providers: false, node_identity: true, memory_sync: true, application_storage: true });
 
       const handle = await startStandaloneApplicationHost(input);
 

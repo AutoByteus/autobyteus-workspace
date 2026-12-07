@@ -1,0 +1,11 @@
+Rerun plan inputs (delivery, 2026-12-06)
+merge-base of the ticket and the new base : b441ecbb5ca1ab34e14f6f237a90ce76ca3c387c
+new base commits                          : a650d25c4b chore(release): bump workspace release version to 1.5.15-beta.11
+                                            aabfedf64a docs(release): record beta v1.5.15-beta.11 and correct RELEASE.md from it
+merged as                                 : 5cbbabf281 (clean, no conflicts)
+validated before the merge                : f4863b4852 (API/E2E round 4; product code aef781e599), then e60ee1caf5 (documents only)
+files changed by the base outside tickets/: RELEASE.md, autobyteus-web/package.json (the "version" line 1.5.15-beta.10 -> 1.5.15-beta.11)
+files changed by the ticket outside tickets/: 288 (own-changed-files-vs-base-b441ecbb5c.txt)
+shared path                               : autobyteus-web/package.json (ticket: script list; base: version line)
+checks of the shared path                 : merged file parses; version 1.5.15-beta.11; script test:e2e:application-full-mode present; test:e2e:application-setup-header absent
+readers of the version                    : none among tests (git grep of autobyteus-web/package.json: workflows, release script, Dockerfile, prepare-server.mjs, release script tests; the one architecture test writes its own fixture file)

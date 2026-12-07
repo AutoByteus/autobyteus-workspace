@@ -38,7 +38,7 @@ export type SyntheticHistory = Readonly<{
 const START = Date.UTC(2026, 10, 30, 18, 0, 0);
 
 /** Builds one run's steps with a clock that moves 40 ms a step (and more between turns). */
-class HistoryBuilder {
+export class HistoryBuilder {
   private readonly steps: HistoryStep[] = [];
   private clock = START;
   private inputs = 0;
@@ -98,7 +98,9 @@ class HistoryBuilder {
     /** A platform notice the input carries (`combinePreface`), published as the run's notice once forwarded. */
     preface?: Readonly<{ senderId: string; content: string }>;
     /** `queue`: the person sends the next input here, while this turn runs; it waits in the input state for its turn. */
-    parts: readonly (Readonly<{ tool: string; command: string; result: string }> | Readonly<{ text: string }> | Readonly<{ queue: string }>)[];
+    parts: readonly (Readonly<{ tool: string; command: string; result: string }> | Readonly<{ text: string }> | Readonly<{ queue: string }>
+      /** A provider compaction inside the turn: its COMPACTION_STATUS payloads, as the runtime's own code builds them. */
+      | Readonly<{ compact: (turnId: string) => readonly Record<string, unknown>[] }>)[];
   }>): this {
     const queued = this.queuedNext?.text === input.text ? this.queuedNext : null;
     this.queuedNext = null;
@@ -135,6 +137,10 @@ class HistoryBuilder {
           content: part.queue, sender_type: 'user', file_attachments: [], accepted_at: new Date(this.tick()).toISOString() };
         this.queuedNext = { text: part.queue, entry };
         this.inputState([forwarded, entry]);
+        return;
+      }
+      if ('compact' in part) {
+        for (const payload of part.compact(turnId)) this.event(AgentRunEventType.COMPACTION_STATUS, { ...payload });
         return;
       }
       if ('tool' in part) {

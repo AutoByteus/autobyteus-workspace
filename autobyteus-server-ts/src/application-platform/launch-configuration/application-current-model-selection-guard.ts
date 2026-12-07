@@ -1,6 +1,10 @@
-import type { ApplicationEffectiveLaunchConfiguration } from "@autobyteus/application-sdk-contracts";
+import type {
+  ApplicationEffectiveLaunchConfiguration,
+  ApplicationLaunchIssue,
+} from "@autobyteus/application-sdk-contracts";
 import { CurrentModelSelectionRequiredError } from "autobyteus-ts/llm/index.js";
 import { ApplicationLaunchConfigurationError } from "./application-launch-configuration-diagnostics.js";
+import { hostCapabilityIssue } from "./application-launch-host-capability-validator.js";
 import {
   ApplicationModelAvailabilityError,
   type ApplicationCurrentModelSelectionPolicy,
@@ -10,7 +14,7 @@ export const requireApplicationCurrentModelSelections = async (
   policy: ApplicationCurrentModelSelectionPolicy,
   configuration: ApplicationEffectiveLaunchConfiguration,
 ): Promise<void> => {
-  const issues = [];
+  const issues: ApplicationLaunchIssue[] = [];
   const subjects = configuration.resourceKind === "AGENT_TEAM"
     ? [...configuration.teamScopes, ...configuration.leaves]
     : configuration.leaves;
@@ -29,16 +33,15 @@ export const requireApplicationCurrentModelSelections = async (
       ) {
         throw error;
       }
-      issues.push({
-        severity: "blocking" as const,
-        scope: "HOST_CAPABILITY" as const,
-        code: error instanceof CurrentModelSelectionRequiredError
-          ? "CURRENT_MODEL_SELECTION_REQUIRED" as const
-          : "MODEL_UNAVAILABLE" as const,
-        slotKey: configuration.slotKey,
-        memberAddress: "memberAddress" in leaf ? leaf.memberAddress : leaf.teamAddress,
-        message: error.message,
-      });
+      issues.push(hostCapabilityIssue(
+        configuration,
+        leaf,
+        error instanceof CurrentModelSelectionRequiredError
+          ? "CURRENT_MODEL_SELECTION_REQUIRED"
+          : "MODEL_UNAVAILABLE",
+        error.message,
+        { kind: "MODEL_NOT_OFFERED", runtimeKind },
+      ));
     }
   }
   if (issues.length > 0) {

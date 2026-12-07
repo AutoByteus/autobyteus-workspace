@@ -115,12 +115,12 @@ describe("ApplicationAvailabilityService", () => {
   it("reconciles persisted-known applications back into quarantined ownership during live catalog refresh", async () => {
     const service = createAvailabilityService();
 
-    service.reconcileCatalogSnapshotWithKnownApplications({
+    service.reconcileCatalogSnapshotWithPlatformState({
       refreshedAt,
       applications: [],
       diagnostics: [],
     }, {
-      persistedKnownApplicationIds: ["bundle-app__persisted-only"],
+      applicationIdsWithPlatformState: ["bundle-app__persisted-only"],
     });
 
     await expect(service.getAvailability("bundle-app__persisted-only")).resolves.toMatchObject({

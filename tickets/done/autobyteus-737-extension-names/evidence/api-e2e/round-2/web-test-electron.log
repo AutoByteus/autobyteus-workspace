@@ -1,0 +1,94 @@
+
+ RUN  v3.2.7 /private/tmp/737-api/clone/autobyteus-web/electron
+
+RESULT {"electron":"42.11.16","cases":[{"id":"AC-002","ok":true,"ms":275,"size":{"width":2560,"height":1800},"tabId":"fe3e37"},{"id":"AC-001","ok":true,"ms":278,"size":{"width":2560,"height":1800},"tabId":"fe3e37"},{"id":"AC-005","ok":true,"ms":383,"size":{"width":2560,"height":8000},"tabId":"fe3e37","boundsBefore":{"x":0,"y":0,"width":1280,"height":900},"boundsAfter":{"x":0,"y":0,"width":1280,"height":900}},{"id":"AC-003","ok":true,"ms":143,"size":{"width":810,"height":1800},"tabId":"d8d2a5","viewportBefore":[980,2176],"viewportAfter":[980,2176]},{"id":"AC-004","ok":true,"ms":181,"size":{"width":2560,"height":1800},"tabId":"f98405","attachedWhileShown":true,"attachedWhileMinimized":false},{"id":"AC-004-restored","ok":true,"ms":67,"size":{"width":2560,"height":1800},"tabId":"f98405","attachedAfterRestore":true}]}
+ ✓ browser/__tests__/browser-screenshot-capture.electron.spec.ts (7 tests) 5329ms
+stdout | server/__tests__/PortOwnerInspectorFaults.spec.ts > actual advisory inspector faults > enforces the real 1000ms subprocess deadline and reaps only its owned child
+AC002 actual deadline receipt {"elapsedMs":1008,"pid":27885,"absent":true}
+
+ ✓ server/__tests__/PortOwnerInspectorFaults.spec.ts (11 tests) 3787ms
+   ✓ actual advisory inspector faults > enforces the real 1000ms subprocess deadline and reaps only its owned child  1014ms
+   ✓ actual advisory inspector faults > rejects over-32KiB output rather than publishing a truncated owner  329ms
+   ✓ actual advisory inspector faults > empty or malformed evidence "" does not fabricate an owner  312ms
+   ✓ actual advisory inspector faults > empty or malformed evidence "p0\ncnode\n" does not fabricate an owner  344ms
+   ✓ actual advisory inspector faults > empty or malformed evidence "pNaN\ncnode\n" does not fabricate an owner  300ms
+   ✓ actual advisory inspector faults > empty or malformed evidence "p9007199254740992\ncnode\n" does not fabricate an owner  304ms
+   ✓ actual advisory inspector faults > empty or malformed evidence "p12\ncnode\npbad\n" does not fabricate an owner  512ms
+   ✓ actual advisory inspector faults > discards racing/nonzero partial evidence, recovers fresh, then forgets vanished owners  363ms
+ ✓ browser/__tests__/browser-file-document-request.electron.spec.ts (4 tests) 10069ms
+ ✓ server/__tests__/ServerForceStopTree.spec.ts (2 tests) 1959ms
+   ✓ force-stops a wedged server and its whole tree, leaving no process behind  1958ms
+ ✓ application/__tests__/managedUpdateSession.spec.ts (31 tests) 1727ms
+ ✓ server/__tests__/BackendPortAvailability.spec.ts (4 tests) 664ms
+   ✓ reports a conflict from an [::] dual-stack holder (the incident shape) without killing it; recovers once it exits (AC-005)  328ms
+   ✓ reports real loopback conflict without killing listener; fresh retry succeeds  334ms
+ ✓ updater/__tests__/appUpdater.spec.ts (46 tests) 1252ms
+ ✓ nodeAutoUpdate/__tests__/nodeUpdateClient.spec.ts (8 tests) 419ms
+   ✓ nodeUpdateClient (C1) > gives up on a node that does not answer within the timeout (real fetch)  414ms
+ ✓ privateNetwork/__tests__/nodeRequestFetch.spec.ts (4 tests) 267ms
+ ✓ server/__tests__/serverOutputLogging.spec.ts (4 tests) 133ms
+ ✓ server/__tests__/StartupDelayLifecycle.spec.ts (16 tests) 112ms
+ ✓ server/__tests__/serverProcessTree.spec.ts (5 tests) 106ms
+ ✓ __tests__/logger.spec.ts (4 tests) 104ms
+ ✓ local-file-protocol/__tests__/local-file-response.spec.ts (12 tests) 59ms
+ ✓ server/services/__tests__/HealthChecker.spec.ts (9 tests) 84ms
+ ✓ server/__tests__/BaseServerManager.spec.ts (4 tests) 70ms
+ ✓ browser/__tests__/browser-tab-manager.spec.ts (14 tests) 75ms
+ ✓ updater/__tests__/appUpdaterAutomaticMac.spec.ts (17 tests) 41ms
+ ✓ updater/__tests__/appUpdaterAutomatic.spec.ts (23 tests) 57ms
+ ✓ updater/__tests__/appUpdateNotificationRecord.spec.ts (19 tests) 25ms
+ ✓ nodeAutoUpdate/__tests__/nodeAutoUpdater.spec.ts (32 tests) 31ms
+ ✓ __tests__/preload.spec.ts (5 tests) 15ms
+ ✓ updater/__tests__/appUpdaterAutoCheck.spec.ts (9 tests) 18ms
+ ✓ updater/__tests__/appUpdateCheckSchedule.spec.ts (9 tests) 15ms
+ ✓ launch-profile/__tests__/electronLaunchProfile.spec.ts (6 tests) 16ms
+ ✓ nodeAccess/__tests__/nodeConnectService.spec.ts (15 tests) 12ms
+ ✓ server/__tests__/platformServerEnvironment.spec.ts (4 tests) 13ms
+ ✓ browser/__tests__/browser-screenshot-artifact-writer.spec.ts (2 tests) 6ms
+ ✓ nodeAutoUpdate/__tests__/nodeAutoUpdateRecord.spec.ts (10 tests) 10ms
+ ✓ browser/__tests__/browser-shell-controller.spec.ts (12 tests) 9ms
+ ✓ server/__tests__/ManagedBackendShutdown.spec.ts (7 tests) 10ms
+ ✓ updater/__tests__/appUpdateChannelStore.spec.ts (9 tests) 7ms
+ ✓ browser/__tests__/browser-tab-page-operations.spec.ts (4 tests) 9ms
+ ✓ server/services/__tests__/AppDataService.spec.ts (13 tests) 7ms
+ ✓ launch-profile/__tests__/e2eLaunchPreflight.spec.ts (1 test) 7ms
+ ✓ launch-profile/__tests__/e2eDataRootSafety.spec.ts (6 tests) 9ms
+ ✓ __tests__/nodeRegistryStore.spec.ts (9 tests) 7ms
+ ✓ privateNetwork/__tests__/privateNetworkProxy.spec.ts (8 tests) 6ms
+ ✓ local-file-protocol/__tests__/local-file-protocol.spec.ts (6 tests) 7ms
+ ✓ server/__tests__/BackendPortBindFaults.spec.ts (5 tests) 7ms
+ ✓ server/__tests__/WindowsServerManagerShutdown.spec.ts (2 tests) 6ms
+ ✓ nodeAutoUpdate/__tests__/nodeAutoUpdateIpc.spec.ts (4 tests) 5ms
+ ✓ application/__tests__/ElectronAutomaticUpdateWiring.spec.ts (9 tests) 6ms
+ ✓ application/__tests__/ApplicationShutdown.spec.ts (5 tests) 6ms
+ ✓ updater/__tests__/electronUpdaterCachedDownload.spec.ts (1 test) 5ms
+ ✓ updater/__tests__/appUpdateAutomaticStore.spec.ts (4 tests) 5ms
+ ✓ nodeAccess/__tests__/nodeCredentialStore.spec.ts (3 tests) 4ms
+ ✓ updater/__tests__/appUpdateErrorClassifier.spec.ts (4 tests) 5ms
+ ✓ server/__tests__/serverRuntimeEnv.spec.ts (19 tests) 5ms
+ ✓ application/__tests__/ElectronNodeRemovalRevocation.spec.ts (3 tests) 5ms
+ ✓ __tests__/rendererConsoleDiagnostics.spec.ts (6 tests) 4ms
+ ✓ application/__tests__/ElectronInstallPreparation.spec.ts (3 tests) 4ms
+ ✓ server/__tests__/ServerStatusManager.spec.ts (5 tests) 4ms
+ ✓ nodeAutoUpdate/__tests__/decideNodeAutoUpdate.spec.ts (36 tests) 5ms
+ ✓ updater/__tests__/appReleasePage.spec.ts (3 tests) 4ms
+ ✓ extensions/__tests__/externalLinkIpc.spec.ts (3 tests) 5ms
+ ✓ __tests__/localFileValidation.spec.ts (1 test) 3ms
+ ✓ nodeAccess/__tests__/nodeCredentialAttacher.spec.ts (4 tests) 3ms
+ ✓ browser/__tests__/browser-view-factory.spec.ts (3 tests) 3ms
+ ✓ browser/__tests__/browser-session-profile.spec.ts (3 tests) 3ms
+ ✓ browser/__tests__/register-browser-shell-ipc-handlers.spec.ts (2 tests) 3ms
+ ✓ updater/__tests__/disabledAppUpdater.spec.ts (3 tests) 3ms
+ ✓ shell/__tests__/workspace-shell-window-registry.spec.ts (3 tests) 3ms
+ ✓ browser/__tests__/browser-file-document-request.spec.ts (25 tests) 3ms
+ ✓ browser/__tests__/browser-runtime.spec.ts (1 test) 3ms
+ ✓ launch-profile/__tests__/e2eSecretStoreIsolation.spec.ts (3 tests) 2ms
+ ✓ shell/__tests__/workspace-shell-window.spec.ts (4 tests) 2ms
+ ✓ browser/__tests__/browser-tab-observers.spec.ts (1 test) 2ms
+ ✓ __tests__/appDataPaths.spec.ts (1 test) 1ms
+
+ Test Files  69 passed (69)
+      Tests  580 passed (580)
+   Start at  17:09:42
+   Duration  19.35s (transform 593ms, setup 0ms, collect 2.15s, tests 26.67s, environment 6ms, prepare 2.52s)
+

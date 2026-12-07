@@ -6,8 +6,8 @@ import type { PeerOffer } from '~/stores/remoteCollaborationOffersStore'
 
 const A = 'srv_thisNodeAAAAAAAAAAAAAAAAAAAAAAAAAAAA'
 const B = 'srv_otherNodeBBBBBBBBBBBBBBBBBBBBBBBBBBB'
-const peerB = { nodeId: B, name: 'studio', address: 'http://192.168.2.31:29695', machine: null, account: null, relation: 'own' as const, sandbox: false, addedAt: '2026-10-23T08:00:00.000Z', paired: true }
-const peerA = { nodeId: A, name: 'Embedded Node', address: 'http://host.docker.internal:29695', machine: null, account: null, relation: 'own' as const, sandbox: false, addedAt: '2026-10-23T08:00:00.000Z', paired: true }
+const peerB = { nodeId: B, name: 'studio', address: 'http://192.168.2.31:29695', machine: null, account: null, provider: null, relation: 'own' as const, sandbox: false, addedAt: '2026-10-23T08:00:00.000Z', paired: true }
+const peerA = { nodeId: A, name: 'Embedded Node', address: 'http://host.docker.internal:29695', machine: null, account: null, provider: null, relation: 'own' as const, sandbox: false, addedAt: '2026-10-23T08:00:00.000Z', paired: true }
 
 const row = (overrides: Partial<NodeRow> = {}): NodeRow => ({
   key: B, nodeId: B, entryIds: ['remote-1'], windowAddress: 'http://192.168.2.31:29695', peer: peerB, name: 'studio', isEmbedded: false, ...overrides,

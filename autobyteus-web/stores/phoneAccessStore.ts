@@ -11,8 +11,11 @@ import type {
   RemoteAccessPairingSessionResponse,
   RemoteAccessSettings,
   RemoteAccessStatus,
+  TailscaleServeStatus,
 } from '~/types/remoteAccess';
+import { useLocalization } from '~/composables/useLocalization';
 import { normalizeNodeBaseUrl } from '~/utils/nodeEndpoints';
+import { probeNodeIdentity } from '~/utils/nodeIdentityProbe';
 import {
   blockedReason as computeBlockedReason,
   composeConnectionWays,
@@ -22,16 +25,26 @@ import {
   recommendedWay as computeRecommendedWay,
   portOfBaseUrl,
   thisComputerAddressesOf,
+  wifiAllowOffer,
   type BlockedReason,
   type ComposedWays,
   type PhoneNodeKind,
   type WayReadiness,
 } from '~/utils/phoneAccess/phoneConnectionWays';
-import { tailscaleServeHttpsPortFor } from '~/utils/phoneAccess/tailscaleServeCommand';
+import { phoneFacingNodeName } from '~/utils/phoneAccess/phoneNodeName';
+import {
+  chooseTailscaleServePort,
+  FIRST_EXTRA_SERVE_HTTPS_PORT,
+  preferredTailscaleServePort,
+} from '~/utils/phoneAccess/tailscaleServeCommand';
 import { fetchRemoteAccessStatusFromBaseUrl, formatPhoneAccessRequestError } from '~/utils/phoneAccessRemoteNode';
 
 /** Each address check gives up after 2 s; all run at once (QR-004). */
 const ADDRESS_CHECK_TIMEOUT_MS = 2000;
+/** D-6's re-check rounds after the allow, one second apart, while the node refreshes its admission (REQ-011). */
+const WIFI_ALLOW_RECHECK_ROUNDS = 3;
+const WIFI_ALLOW_RECHECK_DELAY_MS = 1000;
+const delay = (ms: number): Promise<void> => new Promise((resolve) => setTimeout(resolve, ms));
 
 export type PhoneCodePhase = 'none' | 'creating' | 'shown' | 'expired';
 
@@ -81,10 +94,17 @@ export const usePhoneAccessStore = defineStore('phoneAccess', () => {
   const kind = ref<PhoneNodeKind>('embedded');
   const targetNodeId = ref<string | null>(null);
   const targetNetwork = ref<NodeNetwork | null>(null);
+  /** This computer's name, known only for a `local_container` entry (the embedded node's own report; D-5). */
+  const hostComputerName = ref<string | null>(null);
   const composed = ref<ComposedWays | null>(null);
   const readiness = ref<WayReadiness>(emptyReadiness());
   const reachedAddresses = ref<Set<string>>(new Set());
+  /** Candidates that answered "network not allowed" on the last check (D-6; REQ-011). */
+  const networkRefusedAddresses = ref<Set<string>>(new Set());
   const isChecking = ref(false);
+  /** The chosen Tailscale Serve HTTPS port (D-4) and whether it could not be confirmed free (REQ-004…006). */
+  const tailscaleServePort = ref(FIRST_EXTRA_SERVE_HTTPS_PORT);
+  const tailscaleServePortUnconfirmed = ref(false);
   /** Ways whose "Check again" found nothing (the plain note under the status). */
   const stillNotFound = ref<Set<ConnectionWay>>(new Set());
 
@@ -99,25 +119,52 @@ export const usePhoneAccessStore = defineStore('phoneAccess', () => {
   const targetBaseUrl = computed(() =>
     normalizeNodeBaseUrl(currentEntry.value?.baseUrl || windowNodeContextStore.nodeBaseUrl));
 
-  /** The node's name on the phone (DEC-016): this computer's name for the desktop's own node, else its name here. */
-  const nodeName = computed(() => {
-    const registryName = currentEntry.value?.name ?? '';
-    if (kind.value === 'embedded') return targetNetwork.value?.computerName || registryName;
-    return registryName;
-  });
+  /** The node's name on the phone (D-5, REQ-008): never an address. */
+  const nodeName = computed(() => phoneFacingNodeName({
+    kind: kind.value,
+    registryName: currentEntry.value?.name ?? '',
+    nodePort: nodePort.value,
+    targetNetwork: targetNetwork.value
+      ? { computerName: targetNetwork.value.computerName, runsInContainer: targetNetwork.value.runsInContainer }
+      : null,
+    hostComputerName: hostComputerName.value,
+  }));
 
   const recommendedWay = computed(() => computeRecommendedWay(readiness.value));
   const blockedReason = computed<BlockedReason | null>(() =>
     composed.value && !isLoading.value ? computeBlockedReason(kind.value, composed.value, readiness.value) : null);
   const localNetworkAllowed = computed(() => composed.value?.localNetwork.allowed ?? false);
+  /** D-6: whether "Allow and show QR code" should be offered though `local_network` is not ready (REQ-011). */
+  const localNetworkAllowable = computed(() => Boolean(composed.value && wifiAllowOffer({
+    composed: composed.value,
+    readiness: readiness.value,
+    networkRefusedAddresses: networkRefusedAddresses.value,
+  })));
   const tailscaleHttpsReady = computed(() =>
     Boolean(composed.value?.tailscaleHttpsUrl && reachedAddresses.value.has(composed.value.tailscaleHttpsUrl)));
-  /** The Tailscale Serve HTTPS port for a node on this computer other than the desktop's own; `null` otherwise. */
-  const tailscaleServeHttpsPort = computed(() =>
-    kind.value === 'local_container' ? tailscaleServeHttpsPortFor(windowNodeContextStore.entryId, nodeStore.nodes) : null);
   /** The Advanced command applies to nodes on this computer, where its Tailscale runs. */
   const offersTailscaleServeCommand = computed(() => kind.value !== 'remote' && readiness.value.tailscale.ready);
   const nodePort = computed(() => portOfBaseUrl(targetBaseUrl.value));
+
+  /** This computer's Tailscale Serve configuration, always from the embedded node (D-3); `unreadable` on any error. */
+  async function readTailscaleServe(): Promise<TailscaleServeStatus> {
+    try {
+      if (windowNodeContextStore.isEmbeddedWindow) {
+        const response = await apiService.get<{ tailscaleServe: TailscaleServeStatus }>('/remote-access/network/tailscale-serve');
+        return response.data.tailscaleServe;
+      }
+      if (embeddedEntry.value) {
+        const result = await requestEmbeddedNode<{ tailscaleServe: TailscaleServeStatus }>(
+          embeddedEntry.value.baseUrl,
+          '/remote-access/network/tailscale-serve',
+        );
+        return result.tailscaleServe;
+      }
+      return { status: 'unreadable' };
+    } catch {
+      return { status: 'unreadable' };
+    }
+  }
 
   async function readNetworkFacts(): Promise<void> {
     const response = await apiService.get<{ network: NodeNetwork }>('/remote-access/network');
@@ -133,25 +180,56 @@ export const usePhoneAccessStore = defineStore('phoneAccess', () => {
       thisComputerAddresses: thisComputerAddressesOf(embeddedNetwork),
     });
     const hostNetwork = kind.value === 'local_container' ? embeddedNetwork : null;
+    hostComputerName.value = hostNetwork?.computerName ?? null;
+
+    // D-4: the port for the `https://` candidate and the Advanced command. `remote` keeps 443 (that computer's
+    // default Serve name, as today). For embedded/local_container, the Serve read happens only when this computer
+    // runs Tailscale (N-2: with no Tailscale facts, the port has no effect on the composed ways; a number is still
+    // required, so the preferred port, or 8443 when there is none, without marking it unconfirmed).
+    const facts = kind.value === 'local_container' ? hostNetwork : response.data.network;
+    if (kind.value === 'remote') {
+      tailscaleServePort.value = 443;
+      tailscaleServePortUnconfirmed.value = false;
+    } else {
+      const preferredPort = preferredTailscaleServePort(kind.value, windowNodeContextStore.entryId, nodeStore.nodes);
+      if (facts?.tailscale) {
+        const serve = await readTailscaleServe();
+        const choice = chooseTailscaleServePort({ preferredPort, nodePort: nodePort.value, serve });
+        tailscaleServePort.value = choice.port;
+        tailscaleServePortUnconfirmed.value = choice.portUnconfirmed;
+      } else {
+        tailscaleServePort.value = preferredPort ?? FIRST_EXTRA_SERVE_HTTPS_PORT;
+        tailscaleServePortUnconfirmed.value = false;
+      }
+    }
+
     composed.value = composeConnectionWays({
       kind: kind.value,
       targetBaseUrl: targetBaseUrl.value,
       targetNetwork: response.data.network,
       hostNetwork,
-      tailscaleServePort: tailscaleServeHttpsPortFor(windowNodeContextStore.entryId, nodeStore.nodes),
+      tailscaleHttpsPort: tailscaleServePort.value,
     });
   }
 
-  /** Checks every candidate at once; an address counts only when it answers with this node's ID (REQ-003). */
+  /**
+   * Checks every candidate at once through the existing node-identity probe (D-6): an address counts only when it
+   * answers with this node's ID (REQ-003), and one that answers "network not allowed" is recorded separately so
+   * `local_network` can offer the allow on a refusal (REQ-011) instead of looking merely unreachable.
+   */
   async function checkAddresses(): Promise<void> {
     const ways = composed.value;
     if (!ways) return;
     const all = [...new Set(Object.values(ways.candidates).flat())];
-    const results = await Promise.allSettled(all.map((address) =>
-      fetchRemoteAccessStatusFromBaseUrl(address, { timeoutMs: ADDRESS_CHECK_TIMEOUT_MS })));
+    const results = await Promise.all(all.map((address) =>
+      probeNodeIdentity(address, { timeoutMs: ADDRESS_CHECK_TIMEOUT_MS })));
     reachedAddresses.value = new Set(all.filter((_address, index) => {
       const result = results[index];
-      return result?.status === 'fulfilled' && Boolean(targetNodeId.value) && result.value.nodeId === targetNodeId.value;
+      return result.ok && Boolean(targetNodeId.value) && result.nodeId === targetNodeId.value;
+    }));
+    networkRefusedAddresses.value = new Set(all.filter((_address, index) => {
+      const result = results[index];
+      return !result.ok && result.cause === 'network_refused';
     }));
     readiness.value = readinessFromChecks(ways.candidates, reachedAddresses.value);
   }
@@ -264,9 +342,61 @@ export const usePhoneAccessStore = defineStore('phoneAccess', () => {
     codePhase.value = 'shown';
   }
 
+  /**
+   * D-6 (PFU-001, REQ-011): allows the network this node just refused, re-checks for up to three rounds one second
+   * apart while the node refreshes its admission, then either makes the code (confirmed) or takes the allow back
+   * (DEC-011, unconfirmed). `codePhase` stays `creating` for the whole sequence, so the button stays disabled
+   * throughout (N-3).
+   */
+  async function allowThenConfirm(): Promise<void> {
+    codeError.value = null;
+    codePhase.value = 'creating';
+    try {
+      await ensurePhoneAccessOn();
+      await writeLocalNetworkAllowed(true);
+    } catch (error) {
+      // The first write failed: nothing was allowed, so there is nothing to take back.
+      codePhase.value = 'none';
+      codeError.value = formatPhoneAccessRequestError(error);
+      return;
+    }
+    for (let round = 0; round < WIFI_ALLOW_RECHECK_ROUNDS; round += 1) {
+      if (round > 0) await delay(WIFI_ALLOW_RECHECK_DELAY_MS);
+      await checkAddresses();
+      if (readiness.value.local_network.ready) break;
+      const stillRefused = (composed.value?.candidates.local_network ?? [])
+        .some((address) => networkRefusedAddresses.value.has(address));
+      if (!stillRefused) break;
+    }
+    const confirmedAddress = readiness.value.local_network.address;
+    if (confirmedAddress) {
+      try {
+        await createCode('local_network', confirmedAddress, false);
+      } catch (error) {
+        codePhase.value = 'none';
+        codeError.value = formatPhoneAccessRequestError(error);
+      }
+      return;
+    }
+    const notConfirmed = useLocalization().t('settings.components.settings.phone.wifi.notConfirmed');
+    try {
+      await writeLocalNetworkAllowed(false); // DEC-011: the address never confirmed, so the allow is not kept
+      codeError.value = notConfirmed;
+    } catch (error) {
+      // The take-back write itself failed: say so too, and the "allowed" row keeps showing it allowed (not silent).
+      codeError.value = `${notConfirmed} ${formatPhoneAccessRequestError(error)}`;
+    }
+    codePhase.value = 'none';
+  }
+
   /** "Show QR code" (also "Allow and show QR code", "Turn on and show QR code", "New code") for the open tab (DS-003). */
   async function showCode(): Promise<void> {
     const way = selectedWay.value;
+    if (way === 'local_network' && !readiness.value.local_network.ready && localNetworkAllowable.value) {
+      await discardCode();
+      await allowThenConfirm();
+      return;
+    }
     const address = readiness.value[way].address;
     if (!address) return;
     await discardCode();
@@ -364,8 +494,10 @@ export const usePhoneAccessStore = defineStore('phoneAccess', () => {
     recommendedWay,
     blockedReason,
     localNetworkAllowed,
+    localNetworkAllowable,
     tailscaleHttpsReady,
-    tailscaleServeHttpsPort,
+    tailscaleServePort,
+    tailscaleServePortUnconfirmed,
     offersTailscaleServeCommand,
     stillNotFound,
     selectedWay,

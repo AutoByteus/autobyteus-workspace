@@ -15,6 +15,7 @@ import { WorkspaceRemovalGuard } from "./workspace-removal-guard.js";
 import { canonicalizeWorkspaceRootPath } from "./workspace-path-utils.js";
 import { assertWorkspaceFolder } from "./workspace-folder-check.js";
 import { InternalWorkspaces } from "./internal-workspaces.js";
+import type { ApplicationRunVisibility } from "../run-history/services/application-run-visibility.js";
 import { readShowInternalAgents } from "../config/show-internal-agents-setting.js";
 
 const logger = {
@@ -37,6 +38,8 @@ export class WorkspaceManager {
   private readonly workspaceRegistryStore: WorkspaceRegistryStore;
   private readonly workspaceRemovalGuard: WorkspaceRemovalGuard;
   private readonly internalWorkspaces = new InternalWorkspaces();
+  /** Installed applications' folders, shown only while "Show application runs" is on (autobyteus-732, DS-007). */
+  private applicationRunVisibility: Pick<ApplicationRunVisibility, "isFolderListed"> | null = null;
 
   static getInstance(): WorkspaceManager {
     if (!WorkspaceManager.instance) {
@@ -52,6 +55,11 @@ export class WorkspaceManager {
       undefined,
       (workspaceId) => this.activeWorkspaces.get(workspaceId)?.getBasePath() ?? null,
     );
+  }
+
+  /** Set once by the studio composition, which creates the visibility before the application platform exists. */
+  useApplicationRunVisibility(visibility: Pick<ApplicationRunVisibility, "isFolderListed">): void {
+    this.applicationRunVisibility = visibility;
   }
 
   async createWorkspace(config: WorkspaceInput): Promise<FileSystemWorkspace> {
@@ -181,7 +189,7 @@ export class WorkspaceManager {
   /**
    * The Workspaces list: registered and active workspaces, never a semantic memory view's (autobyteus-554), and no
    * internal workspaces while internal agents are hidden (autobyteus-32 REQ-008; the autobyteus-308 setting, read on
-   * each list). Opening a run by ID still resolves its workspace (`getOrCreateRunWorkspace`).
+   * each list), and no installed application's folder while application runs are hidden (autobyteus-732). Opening a run by ID still resolves its workspace (`getOrCreateRunWorkspace`).
    */
   async listVisibleWorkspaces(): Promise<FileSystemWorkspace[]> {
     const registeredWorkspaces = await this.listRegisteredFilesystemWorkspaces();
@@ -192,8 +200,13 @@ export class WorkspaceManager {
     const all = [...registeredWorkspaces, ...transientActiveWorkspaces].filter(
       (workspace) => workspace.metadata.kind !== "semantic_memory",
     );
-    if (readShowInternalAgents()) return all;
-    return all.filter((workspace) => !this.internalWorkspaces.isInternal(workspace.getBasePath()));
+    const shown = readShowInternalAgents()
+      ? all
+      : all.filter((workspace) => !this.internalWorkspaces.isInternal(workspace.getBasePath()));
+    const visibility = this.applicationRunVisibility;
+    if (!visibility) return shown;
+    const listed = await Promise.all(shown.map((workspace) => visibility.isFolderListed(workspace.getBasePath())));
+    return shown.filter((_workspace, index) => listed[index]);
   }
 
   /** Pure registration snapshot: no workspace activation, filesystem checks or temp cleanup. */

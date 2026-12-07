@@ -1,0 +1,12 @@
+# IMP-17 — conversation-order suite (web boundary guard + the conversation-order harness)
+# Command: env -i PATH HOME TMPDIR pnpm test:conversation-order --maxWorkers=2 (repository root)
+# Commit: fdf22583b6; macOS, Node 22; 2026-12-05 22:57 local
+
+> pnpm -C autobyteus-web guard:web-boundary && pnpm -C autobyteus-web test:nuxt --config ../test-support/conversation-order/vitest.config.mts --run --maxWorkers=2
+> autobyteus@1.5.15-beta.10 guard:web-boundary /Users/normy/autobyteus_org/autobyteus-worktrees/application-full-mode-exit-732/autobyteus-web
+> node ./scripts/guard-web-boundary.mjs
+[guard:web-boundary] Passed.
+ ✓ ../test-support/conversation-order/history-frames-writers.integration.test.ts (11 tests) 210ms
+ ✓ ../test-support/conversation-order/conversation-order.integration.test.ts (41 tests) 3190ms
+ Test Files  2 passed (2)
+      Tests  52 passed (52)

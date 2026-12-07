@@ -17,12 +17,14 @@ import { ApplicationEngineController } from "../../application-engine/services/a
 import { ApplicationExecutionEventDispatchQueue } from "../../application-orchestration/services/application-execution-event-dispatch-queue.js";
 import { ApplicationPublishedArtifactDeliveryQueue } from "../../application-orchestration/services/application-published-artifact-delivery-queue.js";
 import { ApplicationStorageLifecycleService } from "../../application-storage/services/application-storage-lifecycle-service.js";
+import { ApplicationFolderStore } from "../../application-storage/stores/application-folder-store.js";
 import { ApplicationGlobalPlatformStateStore } from "../../application-storage/stores/application-global-platform-state-store.js";
 import { ApplicationPlatformStateStore } from "../../application-storage/stores/application-platform-state-store.js";
 import { ApplicationExecutionEventJournalStore } from "../../application-orchestration/stores/application-execution-event-journal-store.js";
 import { ApplicationLaunchOverrideStore } from "../../application-orchestration/stores/application-launch-override-store.js";
 import { ApplicationRunBindingStore } from "../../application-orchestration/stores/application-run-binding-store.js";
 import { ApplicationRunLookupStore } from "../../application-orchestration/stores/application-run-lookup-store.js";
+import { ApplicationStopMarks } from "../../application-orchestration/stores/application-stop-marks-store.js";
 import { AgentToolRegistryReadiness } from "../../startup/agent-tool-loader.js";
 import { loadAgentCustomizations } from "../../startup/agent-customization-loader.js";
 import { loadWorkspaces } from "../../startup/workspace-loader.js";
@@ -97,17 +99,14 @@ export type ApplicationPlatformBuildInput = Readonly<{
 export const buildApplicationPlatformRuntime = (
   input: ApplicationPlatformBuildInput,
 ): ApplicationPlatformRuntime => {
+  const globalPlatformStateStore = new ApplicationGlobalPlatformStateStore(input.appConfig);
+  const folderStore = new ApplicationFolderStore({ appConfig: input.appConfig, globalPlatformStateStore });
   const storageLifecycleService = new ApplicationStorageLifecycleService({
     appConfig: input.appConfig,
     applicationBundleService: input.bundleService,
+    folderStore,
   });
-  const platformStateStore = new ApplicationPlatformStateStore({
-    appConfig: input.appConfig,
-    storageLifecycleService,
-  });
-  const globalPlatformStateStore = new ApplicationGlobalPlatformStateStore(
-    input.appConfig,
-  );
+  const platformStateStore = new ApplicationPlatformStateStore({ storageLifecycleService });
   const availabilityRegistry = new ApplicationAvailabilityStateRegistry();
   const engineController = new ApplicationEngineController();
   const eventDispatchQueue = new ApplicationExecutionEventDispatchQueue();
@@ -116,6 +115,7 @@ export const buildApplicationPlatformRuntime = (
   const bindingStore = new ApplicationRunBindingStore({ platformStateStore });
   const overrideStore = new ApplicationLaunchOverrideStore({ platformStateStore });
   const journalStore = new ApplicationExecutionEventJournalStore({ platformStateStore });
+  const stopMarks = new ApplicationStopMarks({ globalPlatformStateStore });
   // Both hosts initialize the vault runtime before building this one; `requireService()` fails loudly if not.
   const applicationConfiguration = new ApplicationConfigurationService({
     bundleService: input.bundleService,
@@ -160,7 +160,6 @@ export const buildApplicationPlatformRuntime = (
   }
   try {
     const services = createApplicationOrchestrationServices({
-    appConfig: input.appConfig,
     bundleService: input.bundleService,
     storageLifecycleService,
     platformStateStore,
@@ -174,11 +173,14 @@ export const buildApplicationPlatformRuntime = (
     bindingStore,
     overrideStore,
     journalStore,
+    stopMarks,
+    folderStore,
     agentExecution: executionScope.agentExecution,
     teamExecution: executionScope.teamExecution,
     streaming: executionScope.streaming,
     artifacts: executionScope.artifacts,
     memory: executionScope.memory,
+    runRows: executionScope.runRows,
     runtimeAvailabilityService: input.runtimeAvailabilityService,
     modelCatalogService: input.modelCatalogService,
     modelAvailabilityService: input.modelAvailabilityService,
@@ -215,6 +217,7 @@ export const buildApplicationPlatformRuntime = (
       availabilityService: services.availabilityService,
       engineController,
       engineLauncher: services.engineLauncher,
+      runControl: services.runControlService,
       notificationHub,
       webSocketSessionService: backendWebSocketSessionService,
     });
@@ -271,6 +274,7 @@ export const buildApplicationPlatformRuntime = (
       streamingService: services.agentStreamingService,
       applicationAgentToolCatalog,
       applicationAgentToolCallLifecycle,
+      runControl: services.runControlService,
       applicationAgentToolCapability,
     });
 
@@ -286,8 +290,8 @@ export const buildApplicationPlatformRuntime = (
         backend: Object.freeze({
           getApplicationEngineStatus: (applicationId: string) =>
             backendGateway.getApplicationEngineStatus(applicationId),
-          ensureApplicationReady: (applicationId: string) =>
-            backendGateway.ensureApplicationReady(applicationId),
+          enterApplication: (applicationId: string) => backendGateway.enterApplication(applicationId),
+          stopApplication: (applicationId: string) => backendGateway.stopApplication(applicationId),
           invokeApplicationQuery: backendGateway.invokeApplicationQuery.bind(backendGateway),
           invokeApplicationCommand: backendGateway.invokeApplicationCommand.bind(backendGateway),
           routeApplicationRequest: backendGateway.routeApplicationRequest.bind(backendGateway),
@@ -327,10 +331,21 @@ export const buildApplicationPlatformRuntime = (
           connect: services.agentCommunicationService.connect
             .bind(services.agentCommunicationService),
         }),
+        runningApplications: Object.freeze({
+          subscribe: services.runningApplicationsFeed.subscribe.bind(services.runningApplicationsFeed),
+        }),
+      }),
+      queries: Object.freeze({
+        agentActivity: Object.freeze({
+          listActivity: services.agentActivityService.listActivity.bind(services.agentActivityService),
+        }),
       }),
       hostManagement: Object.freeze({
         catalogTransition,
         runOwnership: services.runOwnershipService,
+        /** The studio's run services stop an application's run through its host (SR-007). */
+        applicationRunOf: services.applicationRunOf,
+        runOwners: services.runOwners,
         activeAgentRuns: Object.freeze({
           countByRuntimeKind: (runtimeKind: RuntimeKind) => executionScope.countActiveAgentRuns(runtimeKind),
         }),

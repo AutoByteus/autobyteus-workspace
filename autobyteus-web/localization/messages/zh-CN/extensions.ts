@@ -3,6 +3,7 @@ import type { TranslationCatalog } from '../../runtime/types';
 /** Settings → Extensions (autobyteus-516): texts from the approved Product catalogs (extensions-ui-516). */
 const extensionsMessages = {
   'extensions.page.eyebrow': '扩展',
+  'extensions.page.networkProviders': '网络提供方',
   'extensions.page.lead': '扩展为节点增加功能。AutoByteus 只提供经它签名的扩展，安装前每个扩展都会说明它需要什么。',
   'extensions.page.nodeLine': '所属节点：',
   'extensions.page.thisComputer': '本电脑',

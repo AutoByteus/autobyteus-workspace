@@ -1,0 +1,11 @@
+Resolve iOS Release Metadata	Summarize iOS release plan	2026-12-06T07:12:50.8793489Z ^[[36;1m  echo "Build number: \`375\`"^[[0m
+Resolve iOS Release Metadata	Complete job	2026-12-06T07:12:51.4919079Z Set output 'ios_marketing_version'
+Build And Test iOS App	Generate, build, and run implementation checks	2026-12-06T07:18:02.4203390Z ^[[36;1m  MARKETING_VERSION="$MARKETING_VERSION" \^[[0m
+Build And Test iOS App	Generate, build, and run implementation checks	2026-12-06T07:18:02.4203680Z ^[[36;1m  CURRENT_PROJECT_VERSION="$CURRENT_PROJECT_VERSION" \^[[0m
+Build And Test iOS App	Generate, build, and run implementation checks	2026-12-06T07:18:02.4207380Z ^[[36;1m  MARKETING_VERSION="$MARKETING_VERSION" \^[[0m
+Build And Test iOS App	Generate, build, and run implementation checks	2026-12-06T07:18:02.4207680Z ^[[36;1m  CURRENT_PROJECT_VERSION="$CURRENT_PROJECT_VERSION" \^[[0m
+Build And Test iOS App	Generate, build, and run implementation checks	2026-12-06T07:18:02.4445540Z   MARKETING_VERSION: 1.5.15
+Build And Test iOS App	Generate, build, and run implementation checks	2026-12-06T07:18:02.4445730Z   CURRENT_PROJECT_VERSION: 375
+Archive And Upload To App Store Connect	Upload IPA to App Store Connect/TestFlight	2026-12-06T07:49:21.1852090Z UPLOAD SUCCEEDED with no errors
+Archive And Upload To App Store Connect	Upload IPA to App Store Connect/TestFlight	2026-12-06T07:49:21.1852740Z Delivery UUID: d4f7b7fe-a812-42e8-94d3-501366a29f2a
+Archive And Upload To App Store Connect	Upload IPA to App Store Connect/TestFlight	2026-12-06T07:49:21.1906580Z No errors uploading archive at '/Users/runner/work/_temp/ios-publish-output/AutoByteus_personal_ios-1.5.15-beta.11.ipa'.

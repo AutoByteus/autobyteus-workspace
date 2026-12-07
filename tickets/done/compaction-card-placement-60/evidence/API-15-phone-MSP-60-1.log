@@ -1,0 +1,16 @@
+# Case: API-15 (MSP-60-1, phone bundle), with its negative control
+# Command: env -i PATH=<pnpm shim>:$PATH HOME=<temp> pnpm -C autobyteus-web test:e2e:mobile-shell --cases=MSP-60-1 --output-dir=<fresh>; control: the same with the phone bundle built from the four web files at db4d07c775, then rebuilt at HEAD
+# Commit: c3be20704b (reviewed code f089860e40) + this round's test files; Linux aarch64, Node 22.23.5, headless Chromium 390x844; 2026-12-07
+# Look for: HEAD 'result Pass' and its six row lists; base 'result Fail' with one merged block before the card
+
+HEAD: result Pass (7.9 s)
+  opened after the first compaction: user, agent[A | tool-a], card(completed), agent[B | tool-b]
+  compacting live: user, agent[A | tool-a], card(completed), agent[B | tool-b], card(compacting)
+  after the live compaction: user, agent[A | tool-a], card(completed), agent[B | tool-b], card(completed), agent[C | tool-c]
+  the turn ended live: user, agent[A | tool-a], card(completed), agent[B | tool-b], card(completed), agent[C | tool-c | D]
+  reopened after the turn: card(completed), agent[C | tool-c | D]
+  opened with the failed compactions stored: user, agent[A | tool-a], card(failed), agent[B | tool-b], card(failed), agent[C | tool-c | D]
+
+BASE web files: result Fail - opened after the first compaction: the phone's rows differ
+  shown:    user, agent[A | tool-a | B | tool-b], card(completed)
+  expected: user, agent[A | tool-a], card(completed), agent[B | tool-b]

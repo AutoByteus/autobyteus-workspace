@@ -1,0 +1,64 @@
+# delivery rerun g4-restart-resume (merged commit e94b60c383); first 12 lines, then every line with a result marker, then the last 40 lines
+
+ RUN  v4.1.12 /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-737-extension-names/autobyteus-server-ts
+
+Prisma schema loaded from prisma/schema.prisma
+Datasource "db": SQLite database "test.db" at "file:/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-737-extension-names/autobyteus-server-ts/tests/.tmp/server-data/db/test.db"
+
+Applying migration `20260203074245_init`
+Applying migration `20260208094000_add_external_channel_tables`
+Applying migration `20260209174500_add_channel_message_receipt_turn_id`
+Applying migration `20260209213000_remove_agent_conversation_tables`
+Applying migration `20260210101500_add_agent_avatar`
+Applying migration `20260210192000_add_agent_team_avatar`
+...
+ ✓ tests/e2e/restart-resume/configured-mcp-tools-after-restart.e2e.test.ts (7 tests | 2 skipped) 67072ms
+     ✓ CMR-01: a restored run gets its configured MCP tool after the background load, with no false removal; a new run hears it came  17880ms
+     ✓ CMR-02: a server that fails at the restart: held while not settled, then a confirmed removal  9596ms
+     ✓ CMR-03: re-discovery gives the tool back with "Now available"; a re-discovery with no change says nothing  8947ms
+     ✓ CMR-04: disable, enable and delete reach the running agent with true notices  13490ms
+     ✓ CMR-05: a definition save during a held re-discovery: the removal waits until settled  13803ms
+ Test Files  1 passed (1)
+      Tests  5 passed | 2 skipped (7)
+   Duration  67.98s (transform 220ms, setup 154ms, import 243ms, tests 67.07s, environment 0ms)
+...
+    └─ migration.sql
+  └─ 20260625193000_token_usage_component_pricing_explainability/
+    └─ migration.sql
+  └─ 20260629120000_add_token_usage_display_fields/
+    └─ migration.sql
+  └─ 20260702093000_token_usage_execution_address/
+    └─ migration.sql
+  └─ 20260726090000_add_secret_vault/
+    └─ migration.sql
+  └─ 20260730090000_add_token_usage_provider_name/
+    └─ migration.sql
+  └─ 20260801090000_token_usage_member_display_name/
+    └─ migration.sql
+  └─ 20260814090000_team_run_execution_tree_v1/
+    └─ migration.sql
+  └─ 20260819090000_add_token_usage_run_records/
+    └─ migration.sql
+  └─ 20260820090000_redesign_app_data_migration_summary/
+    └─ migration.sql
+  └─ 20260822090000_add_token_usage_analytics/
+    └─ migration.sql
+  └─ 20260923130000_add_claude_sdk_usage_state/
+    └─ migration.sql
+  └─ 20260924120000_remove_external_channel_tables/
+    └─ migration.sql
+  └─ 20261009120000_token_meter_context_readings/
+    └─ migration.sql
+
+ ✓ tests/e2e/restart-resume/configured-mcp-tools-after-restart.e2e.test.ts (7 tests | 2 skipped) 67072ms
+     ✓ CMR-01: a restored run gets its configured MCP tool after the background load, with no false removal; a new run hears it came  17880ms
+     ✓ CMR-02: a server that fails at the restart: held while not settled, then a confirmed removal  9596ms
+     ✓ CMR-03: re-discovery gives the tool back with "Now available"; a re-discovery with no change says nothing  8947ms
+     ✓ CMR-04: disable, enable and delete reach the running agent with true notices  13490ms
+     ✓ CMR-05: a definition save during a held re-discovery: the removal waits until settled  13803ms
+
+ Test Files  1 passed (1)
+      Tests  5 passed | 2 skipped (7)
+   Start at  19:21:11
+   Duration  67.98s (transform 220ms, setup 154ms, import 243ms, tests 67.07s, environment 0ms)
+

@@ -1,0 +1,11 @@
+# IMP-18 — whole server unit suite (test:unit: tests/unit, tests/app-data-migrations, tests/architecture, tests/agent-work-journal)
+# Command: cd autobyteus-server-ts && env -i PATH HOME TMPDIR pnpm test:unit --maxWorkers=2
+# Commit: 2d31c6e49b; macOS, Node 22; 2026-12-05 22:36-22:49 local
+# Result: 1186 files; 1 failed | 9936 passed | 9 skipped. The failure: application-framework-boundaries pinned 13 governed
+# Vue files; this change makes 22 (no violation). Count updated in the next commit; the file rerun passes.
+
+ FAIL  tests/architecture/application-framework-boundaries.test.ts > application framework architecture boundaries > keeps the complete current TS/JS/Vue tree inside AFB-001 through AFB-005
+AssertionError: expected [ …(22) ] to have a length of 13 but got 22
+    2023|     expect(result.vueFiles).toHaveLength(13); // + ApplicationConfigur…
+ Test Files  1 failed | 1180 passed | 5 skipped (1186)
+      Tests  1 failed | 9936 passed | 9 skipped (9946)

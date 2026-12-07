@@ -1,0 +1,16 @@
+tests/e2e/agent-org-runs/stopped-org-workspace-graphql.e2e.test.ts
+tests/e2e/app-data-migrations/remove-built-in-project-task-manager-startup.e2e.test.ts
+tests/e2e/applications/application-configuration.e2e.test.ts
+tests/e2e/llm-management/custom-provider-model-metadata-graphql.e2e.test.ts
+tests/e2e/projects/projects-startup-migration.e2e.test.ts
+tests/e2e/run-history/removed-skill-access-mode-history-graphql.e2e.test.ts
+tests/e2e/run-history/stopped-run-model-config-graphql.e2e.test.ts
+tests/e2e/runtime/agent-runtimes-running-agents.e2e.test.ts
+tests/e2e/runtime/application-import-codex-launch.e2e.test.ts
+tests/e2e/runtime/application-reload-repair.e2e.test.ts
+tests/e2e/runtime/autobyteus-anthropic-stored-config-edit-launch.e2e.test.ts
+tests/e2e/runtime/autobyteus-anthropic-stored-config-resume.e2e.test.ts
+tests/e2e/secret-management/custom-provider-readable-id-startup-migration.e2e.test.ts
+tests/e2e/tool-management/mcp-http-redirect-and-transport.e2e.test.ts
+tests/e2e/tool-management/mcp-secrets-in-vault.e2e.test.ts
+tests/e2e/update-notifications/agent-runtime-update-notifications.e2e.test.ts

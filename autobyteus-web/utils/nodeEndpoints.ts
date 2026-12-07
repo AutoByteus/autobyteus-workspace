@@ -76,6 +76,7 @@ export function deriveNodeEndpoints(baseUrl: string): NodeEndpoints {
     orgWs: `${wsBase}/ws/agent-org`,
     agentCollaborationWs: `${wsBase}/ws/agent-collaboration`,
     projectsWs: `${wsBase}/ws/projects`,
+    runningApplicationsWs: `${wsBase}/ws/applications/running`,
     runStatusWs: `${wsBase}/ws/run-status`,
     peerRunWs: `${wsBase}/ws/peer-run`,
     agentPackageDefinitionsWs: `${wsBase}/ws/agent-package-definitions`,

@@ -64,7 +64,7 @@ describe.skipIf(process.platform === "win32")("PrivateNetworkResolver", () => {
     const resolver = new PrivateNetworkResolver();
     await expect(resolver.privateNetwork(context("phone"))).rejects.toMatchObject({ extensions: { code: "NODE_ROUTE_NOT_PERMITTED" } });
     // Not joined: no peer is read as possibly blocked (REQ-017).
-    await expect(resolver.privateNetwork(context("owner"))).resolves.toEqual({ state: "notSetUp", message: "Private Network is not set up on this node.",
+    await expect(resolver.privateNetwork(context("owner"))).resolves.toEqual({ state: "notSetUp", message: "No private network is set up on this node.",
       machine: null, machines: [], possiblyBlocked: [] });
   });
 

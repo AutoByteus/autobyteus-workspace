@@ -1,0 +1,7 @@
+NODE                     CONTAINER                STATUS         BACKEND                         
+autobyteus-server-0      autobyteus-server-0      running        http://localhost:8001 (autobyteus/autobyteus-server:beta)
+  server: 1.5.15-beta.13
+autobyteus-server-1      autobyteus-server-1      running        http://localhost:50433 (autobyteus/autobyteus-server:beta)
+  server: 1.5.15-beta.13
+autobyteus-server-2      autobyteus-server-2      running        http://localhost:8003 (autobyteus/autobyteus-server:beta)
+  server: 1.5.15-beta.13

@@ -1,0 +1,212 @@
+# Case: API-05 (durable compaction suite, in the whole conversation-order run)
+# Command: env -i PATH=<pnpm shim>:$PATH HOME=<temp> TMPDIR=/tmp pnpm test:conversation-order   (cwd: worktree root)
+# Commit: c3be20704b + test-support/conversation-order changes of this round
+# Environment: Linux aarch64 container, Node v22.23.5, 2026-12-06T23:39:58Z
+# Look for: 'Test Files  3 passed' and the compaction-card.integration.test.ts line
+> autobyteus-workspace@ test:conversation-order /home/autobyteus/workspace/autobyteus-60
+> pnpm -C autobyteus-web guard:web-boundary && pnpm -C autobyteus-web test:nuxt --config ../test-support/conversation-order/vitest.config.mts --run
+> autobyteus@1.5.15-beta.12 guard:web-boundary /home/autobyteus/workspace/autobyteus-60/autobyteus-web
+> node ./scripts/guard-web-boundary.mjs
+[guard:web-boundary] Passed.
+> autobyteus@1.5.15-beta.12 test:nuxt /home/autobyteus/workspace/autobyteus-60/autobyteus-web
+> cross-env NUXT_TEST=true vitest --config ../test-support/conversation-order/vitest.config.mts --run
+isElectronBuild false
+[Electron Module] Skipping electron module setup: BUILD_TARGET is not electron
+ RUN  v3.2.7 /home/autobyteus/workspace/autobyteus-60/autobyteus-web
+(node:63125) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+[writer-gate] Codex live:
+user | Check the build.
+think | Run the build first. | codex-turn-1
+text | Let me look. | codex-turn-1
+tool | run_bash [terminal_command {"command":"/bin/bash -lc 'make build'","cwd":"/w"}] | c-1:success | codex-turn-1
+tool | run_bash [terminal_command {"command":"/bin/bash -lc 'make test'","cwd":"/w"}] | c-2:error | codex-turn-1
+text | The build is green; one test fails. | codex-turn-1
+user | Thanks.
+text | You're welcome. | codex-turn-2
+[writer-gate] Codex history:
+user | Check the build.
+think | Run the build first. | codex-turn-1
+text | Let me look. | codex-turn-1
+tool | run_bash [terminal_command {"command":"/bin/bash -lc 'make build'","cwd":"/w"}] | c-1:success | codex-turn-1
+tool | run_bash [terminal_command {"command":"/bin/bash -lc 'make test'","cwd":"/w"}] | c-2:error | codex-turn-1
+text | The build is green; one test fails. | codex-turn-1
+user | Thanks.
+text | You're welcome. | codex-turn-2
+[writer-gate] Claude live:
+user | Check the build.
+think | Run the build first. | claude-turn-1
+text | Let me look. | claude-turn-1
+tool | Bash [terminal_command {"command":"make build"}] | toolu-1:success | claude-turn-1
+text | The build is green. | claude-turn-1
+user | Thanks.
+text | You're welcome. | claude-turn-2
+user | Clean the cache.
+tool | Bash [terminal_command {"command":"rm -rf /tmp/cache"}] | toolu-2:denied | claude-turn-3
+text | Understood, I left the cache. | claude-turn-3
+user | Watch the logs.
+tool | Bash [terminal_command {"command":"tail -f app.log"}] | toolu-3:interrupted | claude-turn-4
+[writer-gate] Claude history:
+user | Check the build.
+think | Run the build first. | claude-turn-1
+text | Let me look. | claude-turn-1
+tool | Bash [terminal_command {"command":"make build"}] | toolu-1:success | claude-turn-1
+text | The build is green. | claude-turn-1
+user | Thanks.
+text | You're welcome. | claude-turn-2
+user | Clean the cache.
+tool | Bash [terminal_command {"command":"rm -rf /tmp/cache"}] | toolu-2:denied | claude-turn-3
+text | Understood, I left the cache. | claude-turn-3
+user | Watch the logs.
+tool | Bash [terminal_command {"command":"tail -f app.log"}] | toolu-3:interrupted | claude-turn-4
+[writer-gate] Grok/ACP prompt live:
+user | go
+think | The user wants me to use list_dir on the current directory and reply with exactly one short sentence naming the files I found. There's also a human rule that says to begin every reply with PINEAPPLE. The user asked for exactly one short sentence. The human rule says begin every reply with PINEAPPLE. I should follow both - start with PINEAPPLE then one sentence. | acp-turn-1
+tool | list_dir [tool_call {"target_directory":"/tmp/grok-acp-exp/ws"}] | call-70e13b1e-5f2e-4022-89e4-e98f5206a803-0:success | acp-turn-1
+think | The user asked for exactly one short sentence naming the files. Human rule says begin with PINEAPPLE. I'll do both. | acp-turn-1
+text | PINEAPPLE
+The directory contains alpha.txt and beta.txt. | acp-turn-1
+[writer-gate] Grok/ACP prompt history:
+user | go
+think | The user wants me to use list_dir on the current directory and reply with exactly one short sentence naming the files I found. There's also a human rule that says to begin every reply with PINEAPPLE. The user asked for exactly one short sentence. The human rule says begin every reply with PINEAPPLE. I should follow both - start with PINEAPPLE then one sentence. | acp-turn-1
+tool | list_dir [tool_call {"target_directory":"/tmp/grok-acp-exp/ws"}] | call-70e13b1e-5f2e-4022-89e4-e98f5206a803-0:success | acp-turn-1
+think | The user asked for exactly one short sentence naming the files. Human rule says begin with PINEAPPLE. I'll do both. | acp-turn-1
+text | PINEAPPLE
+The directory contains alpha.txt and beta.txt. | acp-turn-1
+[writer-gate] Grok/ACP mcp2 live:
+user | go
+think | The user wants me to call MCP tools. I need to search for the tools first, then call them. Also there's a human rule that says begin every reply with PINEAPPLE. The user wants one sentence quoting both exact results. | acp-turn-1
+tool | search_tool [tool_call {"query":"autobyteus_probe_tools echo get_handoff_rules","limit":5}] | call-626794a0-076b-43c9-8bff-4991d5294cbd-0:success | acp-turn-1
+think | Call both tools. Echo first then handoff as user requested sequential. I can call echo first then handoff. | acp-turn-1
+tool | autobyteus_probe_tools__echo [tool_call {"message":"ping"}] | call-9ea07c6d-73fc-4295-b21e-88b67f5278bd-1:success | acp-turn-1
+think | Now get_handoff_rules | acp-turn-1
+tool | autobyteus_probe_tools__get_handoff_rules [tool_call {}] | call-c96dfc52-2ab4-4c93-9f78-b91c9d8321d5-2:success | acp-turn-1
+think | Reply with one sentence quoting both exact results, begin with PINEAPPLE per human rules. The user asked for one sentence. I'll start with PINEAPPLE then the sentence. | acp-turn-1
+text | PINEAPPLE
+The echo tool returned "ECHO:ping" and the get_handoff_rules tool returned {"rules":[{"when":"always","recipient_address":"/probe_reviewer"}]}. | acp-turn-1
+[writer-gate] Grok/ACP mcp2 history:
+user | go
+think | The user wants me to call MCP tools. I need to search for the tools first, then call them. Also there's a human rule that says begin every reply with PINEAPPLE. The user wants one sentence quoting both exact results. | acp-turn-1
+tool | search_tool [tool_call {"query":"autobyteus_probe_tools echo get_handoff_rules","limit":5}] | call-626794a0-076b-43c9-8bff-4991d5294cbd-0:success | acp-turn-1
+think | Call both tools. Echo first then handoff as user requested sequential. I can call echo first then handoff. | acp-turn-1
+tool | autobyteus_probe_tools__echo [tool_call {"message":"ping"}] | call-9ea07c6d-73fc-4295-b21e-88b67f5278bd-1:success | acp-turn-1
+think | Now get_handoff_rules | acp-turn-1
+tool | autobyteus_probe_tools__get_handoff_rules [tool_call {}] | call-c96dfc52-2ab4-4c93-9f78-b91c9d8321d5-2:success | acp-turn-1
+think | Reply with one sentence quoting both exact results, begin with PINEAPPLE per human rules. The user asked for one sentence. I'll start with PINEAPPLE then the sentence. | acp-turn-1
+text | PINEAPPLE
+The echo tool returned "ECHO:ping" and the get_handoff_rules tool returned {"rules":[{"when":"always","recipient_address":"/probe_reviewer"}]}. | acp-turn-1
+[writer-gate] Antigravity multi_turn live:
+user | Turn 1 of multi_turn.
+tool | run_command [tool_call {"CommandLine":"printf FIRST-TURN-TOOL"}] | agy-tool-agy-turn-1-2:success | agy-turn-1
+text | The command output is:
+```
+FIRST-TURN-TOOL
+``` | agy-turn-1
+user | Turn 2 of multi_turn.
+tool | run_command [tool_call {"CommandLine":"printf SECOND-TURN-TOOL"}] | agy-tool-agy-turn-2-6:success | agy-turn-2
+text | The command output is:
+```
+SECOND-TURN-TOOL
+``` | agy-turn-2
+[writer-gate] Antigravity multi_turn history:
+user | Turn 1 of multi_turn.
+tool | run_command [tool_call {"CommandLine":"printf FIRST-TURN-TOOL"}] | agy-tool-agy-turn-1-2:success | agy-turn-1
+text | The command output is:
+```
+FIRST-TURN-TOOL
+``` | agy-turn-1
+user | Turn 2 of multi_turn.
+tool | run_command [tool_call {"CommandLine":"printf SECOND-TURN-TOOL"}] | agy-tool-agy-turn-2-6:success | agy-turn-2
+text | The command output is:
+```
+SECOND-TURN-TOOL
+``` | agy-turn-2
+[writer-gate] Antigravity run_command_allowed live:
+user | Turn 1 of run_command_allowed.
+tool | run_command [tool_call {"CommandLine":"printf TOOL-EVENT-ALLOWED"}] | agy-tool-agy-turn-1-2:success | agy-turn-1
+text | The command output is:
+```
+TOOL-EVENT-ALLOWED
+``` | agy-turn-1
+[writer-gate] Antigravity run_command_allowed history:
+user | Turn 1 of run_command_allowed.
+tool | run_command [tool_call {"CommandLine":"printf TOOL-EVENT-ALLOWED"}] | agy-tool-agy-turn-1-2:success | agy-turn-1
+text | The command output is:
+```
+TOOL-EVENT-ALLOWED
+``` | agy-turn-1
+[writer-gate] Antigravity run_command_nonzero live:
+user | Turn 1 of run_command_nonzero.
+tool | run_command [tool_call {"CommandLine":"sh -c 'exit 7'"}] | agy-tool-agy-turn-1-2:success | agy-turn-1
+text | The command `sh -c 'exit 7'` was executed once and failed with exit code `7`. | agy-turn-1
+[writer-gate] Antigravity run_command_nonzero history:
+user | Turn 1 of run_command_nonzero.
+tool | run_command [tool_call {"CommandLine":"sh -c 'exit 7'"}] | agy-tool-agy-turn-1-2:success | agy-turn-1
+text | The command `sh -c 'exit 7'` was executed once and failed with exit code `7`. | agy-turn-1
+[writer-gate] Antigravity run_command_denied live:
+user | Turn 1 of run_command_denied.
+tool | run_command [tool_call {"CommandLine":"printf TOOL-EVENT-DENIED"}] | agy-tool-agy-turn-1-2:denied | agy-turn-1
+[writer-gate] Antigravity run_command_denied history:
+user | Turn 1 of run_command_denied.
+tool | run_command [tool_call {"CommandLine":"printf TOOL-EVENT-DENIED"}] | agy-tool-agy-turn-1-2:denied | agy-turn-1
+ ✓ ../test-support/conversation-order/conversation-order.integration.test.ts (41 tests) 3727ms
+   ✓ H-long > E1 live from the start shows the stopped run's rows, in its order  309ms
+[writer-gate] Antigravity file_write_allowed live:
+user | Turn 1 of file_write_allowed.
+tool | write_to_file [tool_call {"TargetFile":"/private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/autobyteus-agy-file_write_allowed-70kjqzx_/primary/created.txt"}] | agy-tool-agy-turn-1-2:success | agy-turn-1
+text | The file [created.txt](file:///private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/autobyteus-agy-file_write_allowed-70kjqzx_/primary/created.txt) has been created with the requested content. | agy-turn-1
+[writer-gate] Antigravity file_write_allowed history:
+user | Turn 1 of file_write_allowed.
+tool | write_to_file [tool_call {"TargetFile":"/private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/autobyteus-agy-file_write_allowed-70kjqzx_/primary/created.txt"}] | agy-tool-agy-turn-1-2:success | agy-turn-1
+text | The file [created.txt](file:///private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/autobyteus-agy-file_write_allowed-70kjqzx_/primary/created.txt) has been created with the requested content. | agy-turn-1
+[writer-gate] Antigravity view_file live:
+user | Turn 1 of view_file.
+tool | view_file [tool_call {"AbsolutePath":"/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/autobyteus-agy-view_file-9kj6s6q6/fixture/probe.txt"}] | agy-tool-agy-turn-1-2:success | agy-turn-1
+text | TOOL-EVENT-VIEW | agy-turn-1
+[writer-gate] Antigravity view_file history:
+user | Turn 1 of view_file.
+tool | view_file [tool_call {"AbsolutePath":"/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/autobyteus-agy-view_file-9kj6s6q6/fixture/probe.txt"}] | agy-tool-agy-turn-1-2:success | agy-turn-1
+text | TOOL-EVENT-VIEW | agy-turn-1
+[writer-gate] native live:
+user | Check the build.
+text | Let me look. | nat-1
+tool | run_bash [terminal_command {"command":"make build"}] | nat-1-a:success | nat-1
+tool | run_bash [terminal_command {"command":"make test"}] | nat-1-b:error | nat-1
+think | One command failed. | nat-1
+text | The build is green; the tests fail. | nat-1
+user | Thanks.
+text | You're welcome. | nat-2
+[writer-gate] native history:
+user | Check the build.
+text | Let me look. | nat-1
+tool | run_bash [terminal_command {"command":"make build"}] | nat-1-a:success | nat-1
+tool | run_bash [terminal_command {"command":"make test"}] | nat-1-b:error | nat-1
+think | One command failed. | nat-1
+text | The build is green; the tests fail. | nat-1
+user | Thanks.
+text | You're welcome. | nat-2
+ ✓ ../test-support/conversation-order/history-frames-writers.integration.test.ts (11 tests) 274ms
+ ✓ ../test-support/conversation-order/compaction-card.integration.test.ts (24 tests) 31148ms
+   ✓ autobyteus-60 a compaction inside a turn: 'Claude' > shows them there when the run is opened at any step, also while it compacts  937ms
+   ✓ autobyteus-60 a compaction inside a turn: 'Claude' > shows them there when the page reconnects at any step, also while the run compacts  1013ms
+   ✓ autobyteus-60 a compaction inside a turn: 'Claude' > shows them there when the run goes on while the page is disconnected  4609ms
+   ✓ autobyteus-60 a compaction inside a turn: 'Claude, the second compaction failed' > shows them there when the run is opened at any step, also while it compacts  583ms
+   ✓ autobyteus-60 a compaction inside a turn: 'Claude, the second compaction failed' > shows them there when the page reconnects at any step, also while the run compacts  716ms
+   ✓ autobyteus-60 a compaction inside a turn: 'Claude, the second compaction failed' > shows them there when the run goes on while the page is disconnected  3539ms
+   ✓ autobyteus-60 a compaction inside a turn: 'Claude, both compactions failed' > shows them there when the run is opened at any step, also while it compacts  429ms
+   ✓ autobyteus-60 a compaction inside a turn: 'Claude, both compactions failed' > shows them there when the page reconnects at any step, also while the run compacts  678ms
+   ✓ autobyteus-60 a compaction inside a turn: 'Claude, both compactions failed' > shows them there when the run goes on while the page is disconnected  2805ms
+   ✓ autobyteus-60 a compaction inside a turn: 'Grok' > shows them there when the run is opened at any step, also while it compacts  706ms
+   ✓ autobyteus-60 a compaction inside a turn: 'Grok' > shows them there when the page reconnects at any step, also while the run compacts  1013ms
+   ✓ autobyteus-60 a compaction inside a turn: 'Grok' > shows them there when the run goes on while the page is disconnected  4225ms
+   ✓ autobyteus-60 a compaction inside a turn: 'DeepSeek Harness' > shows them there when the run is opened at any step, also while it compacts  674ms
+   ✓ autobyteus-60 a compaction inside a turn: 'DeepSeek Harness' > shows them there when the page reconnects at any step, also while the run compacts  880ms
+   ✓ autobyteus-60 a compaction inside a turn: 'DeepSeek Harness' > shows them there when the run goes on while the page is disconnected  4248ms
+   ✓ autobyteus-60 a compaction inside a turn: 'Antigravity (completion only)' > shows them there when the run is opened at any step, also while it compacts  667ms
+   ✓ autobyteus-60 a compaction inside a turn: 'Antigravity (completion only)' > shows them there when the page reconnects at any step, also while the run compacts  898ms
+   ✓ autobyteus-60 a compaction inside a turn: 'Antigravity (completion only)' > shows them there when the run goes on while the page is disconnected  2337ms
+ Test Files  3 passed (3)
+      Tests  76 passed (76)
+   Start at  23:40:05
+   Duration  48.70s (transform 11.89s, setup 32.53s, collect 18.98s, tests 35.15s, environment 2.22s, prepare 1.14s)
+# exit=0

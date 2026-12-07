@@ -1,0 +1,35 @@
+  ...
+# Subtest: validate (standalone check), start and dev refuse without an installation, with the fix and no stack trace
+not ok 38 - validate (standalone check), start and dev refuse without an installation, with the fix and no stack trace
+  ---
+  duration_ms: 2074.495209
+  type: 'test'
+  location: '/Users/normy/autobyteus_org/autobyteus-worktrees/release-beta13-20261207/autobyteus-application-devkit/tests/autobyteus-cli-engine.test.mjs:113:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    validate: Using AutoByteus 1.5.15-beta.12 at /Applications/AutoByteus.app
+    AgentFactory (Singleton) initialized.
+    Package is valid: /Users/normy/autobyteus_org/autobyteus-worktrees/release-beta13-20261207/autobyteus-application-devkit/.tmp-tests/cli-engine-95149/no-installation-1796620838099/sample-app/dist/importable-package
+    
+    
+    0 !== 1
+    
+  code: 'ERR_ASSERTION'
+--
+  ...
+# Subtest: the standard location is found on macOS and Windows, and a missing one says how to install
+not ok 81 - the standard location is found on macOS and Windows, and a missing one says how to install
+  ---
+  duration_ms: 9.478291
+  type: 'test'
+  location: '/Users/normy/autobyteus_org/autobyteus-worktrees/release-beta13-20261207/autobyteus-application-devkit/tests/autobyteus-installation.test.mjs:184:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    + actual - expected
+    
+    + '/Applications/AutoByteus.app'
+    - '/private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/abx-installation-home-8q8bNW/Applications/AutoByteus.app'
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'

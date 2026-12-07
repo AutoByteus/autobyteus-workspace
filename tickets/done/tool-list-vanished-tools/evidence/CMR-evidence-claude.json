@@ -1,0 +1,115 @@
+{
+  "label": "claude",
+  "runtimeKind": "claude_agent_sdk",
+  "cases": {
+    "CMR-01-CLAUDE": {
+      "caseId": "CMR-01-CLAUDE",
+      "before": {
+        "ok": true,
+        "notices": [],
+        "added": [
+          {
+            "kind": "message",
+            "role": "user",
+            "content": "Look up your cmr_echo tool (an MCP tool) and call it once with text \"CMR-FC901E\". Then reply with exactly: DONE"
+          },
+          {
+            "kind": "tool_call",
+            "toolName": "cmr_echo",
+            "toolStatus": "success",
+            "toolError": null,
+            "toolResult": "[{\"type\":\"text\",\"text\":\"CMR-FC901E\"}]"
+          },
+          {
+            "kind": "message",
+            "role": "assistant",
+            "content": "DONE"
+          }
+        ]
+      },
+      "summary": "Running runs after the restart: 1 brought back, 0 skipped, 0 failed",
+      "window": {
+        "r1Tools": null,
+        "r1Notices": [],
+        "r1Seen": [
+          "cmr_echo",
+          "delegate_task",
+          "list_projects",
+          "search_memory",
+          "send_message_to"
+        ],
+        "r2Tools": null,
+        "r2Notices": null,
+        "loadDoneInWindow": false
+      },
+      "r1After": {
+        "ok": true,
+        "notices": [],
+        "seen": [
+          "cmr_echo",
+          "delegate_task",
+          "list_projects",
+          "search_memory",
+          "send_message_to"
+        ],
+        "added": [
+          {
+            "kind": "message",
+            "role": "user",
+            "content": "Look up your cmr_echo tool (an MCP tool) and call it once with text \"CMR-B2C51C\". Then reply with exactly: DONE"
+          },
+          {
+            "kind": "tool_call",
+            "toolName": "cmr_echo",
+            "toolStatus": "success",
+            "toolError": null,
+            "toolResult": "[{\"type\":\"text\",\"text\":\"CMR-B2C51C\"}]"
+          },
+          {
+            "kind": "message",
+            "role": "assistant",
+            "content": "DONE"
+          }
+        ]
+      },
+      "r2After": {
+        "ok": true,
+        "notices": [
+          "[Platform notice — tools updated]\n\nYour tools changed. Now available: cmr_echo."
+        ],
+        "seen": [
+          "cmr_echo",
+          "delegate_task",
+          "list_projects",
+          "search_memory",
+          "send_message_to"
+        ],
+        "added": [
+          {
+            "kind": "message",
+            "role": "user",
+            "content": "Look up your cmr_echo tool (an MCP tool) and call it once with text \"CMR-1B051D\". Then reply with exactly: DONE"
+          },
+          {
+            "kind": "system_task_notification",
+            "role": null,
+            "content": "[Platform notice — tools updated]\n\nYour tools changed. Now available: cmr_echo."
+          },
+          {
+            "kind": "tool_call",
+            "toolName": "cmr_echo",
+            "toolStatus": "success",
+            "toolError": null,
+            "toolResult": "[{\"type\":\"text\",\"text\":\"CMR-1B051D\"}]"
+          },
+          {
+            "kind": "message",
+            "role": "assistant",
+            "content": "DONE"
+          }
+        ]
+      }
+    }
+  },
+  "model": "haiku"
+}

@@ -512,7 +512,10 @@ For an Agent or Team run a peer node starts by delegation (see [Remote Collabora
 it is the delegated task description: once the run's root accepts the peer's work packet,
 `RemoteMessageReceiver` records the packet's content (the description, not the task notification built on this
 node) through `AgentRunService.recordRunTitle` / `TeamRunService.recordRunTitle`, which the window paths also go
-through (autobyteus-269). The catalogs apply the same rule to both: compacted to one line of at most 100
+through (autobyteus-269). For a run an application starts, it is the first input the application sent the run (a
+launch's initial input included): the application execution scope records it through the same `recordRunTitle` once
+the run accepts it (autobyteus-732, SR-010); Agent activity shows it as the run's request. The catalogs apply the same
+rule to all of them: compacted to one line of at most 100
 characters, and the first non-empty value wins, so a later owner message does not replace it. Runs stored before
 this rule keep their empty title (no migration).
 

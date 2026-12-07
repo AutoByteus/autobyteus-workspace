@@ -47,7 +47,7 @@ describe('privateNetworkNodesStore', () => {
     const store = usePrivateNetworkNodesStore()
     await store.load({ isEmbeddedWindow: true })
     expect(store.ready).toBe(true)
-    expect(store.networkLabel).toBe('Tailscale · alex@example.com')
+    expect(store.ownerAccount).toBe('alex@example.com')
     expect(store.accountLabel('alex@example.com')).toBe('you')
     expect(store.accountLabel('bob@example.com')).toBe('bob@example.com')
     expect(store.visibility).toEqual({ privateNetwork: true, localNetwork: false })

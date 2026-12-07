@@ -1,0 +1,246 @@
+{
+  "startedAt": "2026-12-06T08:37:35.416Z",
+  "result": "Pass",
+  "platform": "darwin-arm64",
+  "node": "v22.23.1",
+  "cases": {
+    "FM-01": {
+      "removedWording": [],
+      "defaultFolder": "/private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/application-full-mode-probe-09qUkF/server-data/applications/configuration-probe/workspace",
+      "agentsSection": [
+        "Agents",
+        "Team",
+        "PT",
+        "Probe Team",
+        "comes with the app",
+        "Runtime",
+        "Antigravity CLI",
+        "AutoByteus",
+        "Codex App Server",
+        "Claude Agent SDK",
+        "Grok Build",
+        "DeepSeek Harness",
+        "Model",
+        "Choose a model",
+        "Folder",
+        "Default folder",
+        "Custom folder",
+        "/private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/application-full-mode-probe-09qUkF/server-data/applications/configuration-probe/workspace",
+        "Different model for each member"
+      ],
+      "unsavedReason": "Save or cancel your changes first.",
+      "chooser": false,
+      "stopBeforeRunning": false
+    },
+    "FM-02": {
+      "bar": "CP Configuration Probe 1 agent working",
+      "navigationShown": true,
+      "panel": [
+        "Configuration Probe: agent activity",
+        "The agents Configuration Probe started. They aren't in your run list. Open one to see its work.",
+        "PT",
+        "Probe Team",
+        "Working",
+        "now",
+        "HOLD_TURN look for leads",
+        "PT",
+        "Probe Team",
+        "Done",
+        "now",
+        "hello from the probe"
+      ],
+      "worker": {
+        "pid": 7843,
+        "startedAt": "2026-12-06T08:38:04.193Z",
+        "ticks": 0
+      },
+      "startedAt": "2026-12-06T08:38:04.197Z"
+    },
+    "FM-03": {
+      "away": {
+        "hostHidden": true,
+        "frameAttached": true,
+        "runningRow": true
+      },
+      "back": {
+        "sameFrame": true,
+        "sameLoad": true,
+        "note": "kept while away",
+        "scrollTop": 300,
+        "counter": 2
+      },
+      "workerBack": {
+        "pid": 7843,
+        "startedAt": "2026-12-06T08:38:04.193Z",
+        "ticks": 13
+      },
+      "ticksAway": 12
+    },
+    "FM-04": {
+      "fromPanel": {
+        "onSettingsFrameAttached": true,
+        "back": {
+          "sameFrame": true,
+          "sameLoad": true,
+          "note": "kept while away",
+          "scrollTop": 300,
+          "counter": 2
+        }
+      },
+      "fromStrip": {
+        "onSettingsFrameAttached": true,
+        "back": {
+          "sameFrame": true,
+          "sameLoad": true,
+          "note": "kept while away",
+          "scrollTop": 300,
+          "counter": 2
+        }
+      }
+    },
+    "FM-05": {
+      "fullScreen": {
+        "bar": false,
+        "navigation": false
+      },
+      "fullScreenMenu": [
+        "CP",
+        "Configuration Probe",
+        "1 agent working",
+        "Exit full screen",
+        "Back to AutoByteus",
+        "Configure",
+        "Reload page",
+        "Stop application"
+      ],
+      "backTo": "/agents",
+      "fullScreenAgain": false,
+      "browserBackTo": "/agents",
+      "workerAfterBack": {
+        "pid": 7843,
+        "startedAt": "2026-12-06T08:38:04.193Z",
+        "ticks": 146
+      },
+      "startedAt": "2026-12-06T08:38:04.197Z"
+    },
+    "FM-06": {
+      "newLoad": true,
+      "counter": 0,
+      "worker": {
+        "pid": 7843,
+        "startedAt": "2026-12-06T08:38:04.193Z",
+        "ticks": 148
+      },
+      "ticksBeforeReload": 147
+    },
+    "FM-07": {
+      "worker": {
+        "pid": 7843,
+        "startedAt": "2026-12-06T08:38:04.193Z",
+        "ticks": 153
+      },
+      "bar": "CP Configuration Probe 1 agent working"
+    },
+    "FM-08": {
+      "card": [
+        "CP",
+        "Configuration Probe",
+        "Running · 1 agent working",
+        "Test fixture (autobyteus-37): declares every configuration field kind; its backend uses them and, on purpose, mishandles the resolved secret.",
+        "Stop",
+        "Enter"
+      ],
+      "cardStop": true,
+      "cardEnter": true
+    },
+    "FM-09": {
+      "bar": "CP Configuration Probe 1 个智能体工作中",
+      "menu": [
+        "智能体活动",
+        "配置",
+        "重新加载页面",
+        "停止应用"
+      ],
+      "panel": [
+        "Configuration Probe：智能体活动",
+        "Configuration Probe 启动的智能体。它们不在你的运行列表中。打开一个即可查看其工作。",
+        "PT",
+        "Probe Team",
+        "工作中",
+        "刚刚",
+        "HOLD_TURN look for leads",
+        "PT",
+        "Probe Team",
+        "已完成",
+        "刚刚",
+        "hello from the probe"
+      ]
+    },
+    "FM-10": {
+      "barBox": {
+        "x": 50,
+        "y": 0,
+        "width": 340,
+        "height": 40
+      },
+      "workingText": "1",
+      "menuBox": {
+        "x": 114,
+        "y": 76,
+        "width": 256,
+        "height": 295
+      },
+      "strip": true
+    },
+    "FM-11": {
+      "stopBody": "Configuration Probe and its working agent stop now. What it saved is kept. It starts again the next time you enter it.",
+      "afterStop": {
+        "returnedTo": "/agents",
+        "frameGone": true,
+        "status": {
+          "applicationId": "bundle-app__6170706c69636174696f6e2d6c6f63616c3a25324670726976617465253246766172253246666f6c6465727325324637772532463972345f73315f7334327a3366376331333662706a66307230303030676e253246542532466170706c69636174696f6e2d66756c6c2d6d6f64652d70726f62652d303971556b462532467061636b616765__636f6e66696775726174696f6e2d70726f6265",
+          "state": "stopped",
+          "ready": false,
+          "startedAt": null,
+          "lastFailure": null,
+          "exposures": null
+        },
+        "pageQuery": 409,
+        "activity": [
+          {
+            "runId": "probe_team_c91686cf4bb94d018a95875ef2d6d422",
+            "request": "HOLD_TURN look for leads",
+            "status": "STOPPED"
+          },
+          {
+            "runId": "probe_team_190796d1115047e3aadb805a4ef48327",
+            "request": "hello from the probe",
+            "status": "DONE"
+          }
+        ]
+      },
+      "greeting": "kept through Stop",
+      "newWorker": {
+        "pid": 8056,
+        "startedAt": "2026-12-06T08:38:48.903Z",
+        "ticks": 0
+      }
+    }
+  },
+  "browserErrors": [],
+  "cleanup": {
+    "frontend": "terminated:7594",
+    "backend": "terminated:7530",
+    "tempRoot": "removed"
+  },
+  "error": null,
+  "isolation": {
+    "tempRoot": "/private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/application-full-mode-probe-09qUkF",
+    "backendPort": 65344,
+    "frontendPort": 65345
+  },
+  "applicationId": "bundle-app__6170706c69636174696f6e2d6c6f63616c3a25324670726976617465253246766172253246666f6c6465727325324637772532463972345f73315f7334327a3366376331333662706a66307230303030676e253246542532466170706c69636174696f6e2d66756c6c2d6d6f64652d70726f62652d303971556b462532467061636b616765__636f6e66696775726174696f6e2d70726f6265",
+  "warmupBrowserErrors": [],
+  "unexpectedBrowserErrors": [],
+  "finishedAt": "2026-12-06T08:38:49.277Z"
+}

@@ -1,0 +1,6 @@
+p-install exit 0 06:15:39
+p-prebuild exit 0 06:15:46
+p-server-build exit 0 06:16:06
+p-server-typecheck exit 0 06:16:53
+p-web-typecheck exit 0 06:18:10
+prep done 06:18:10

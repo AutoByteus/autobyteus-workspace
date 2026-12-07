@@ -1,0 +1,20 @@
+# Temporary patch used for API-15 round 2 (TR-001). Usage: python3 -I <this file> <case source> <autobyteus-web/tests/e2e/mobile-compaction-card-cases.mjs> original|suggested|fixed ; 'original' and 'suggested' take the case as of dbf7485c9f, 'fixed' the current one; restore the case with git afterwards.
+import sys
+src, out, variant = sys.argv[1], sys.argv[2], sys.argv[3]
+s = open(src).read()
+def sub(old, new):
+    global s
+    assert s.count(old) == 1, (variant, old); s = s.replace(old, new)
+sub("...part(2), ...gate('closing'), { text: TEXTS[3] }] }));", "...part(2), ...gate('closing'), { text: TEXTS[3] }, ...gate('ending')] }));")
+history = "JSON.stringify((await node.gql('query($a:String!){agentRunHistoryPage(agentRunId:$a){frames}}', { a: succeeded })).agentRunHistoryPage.frames).includes('TURN_COMPLETED')"
+inject = "\n      await turn.reached('ending');\n      console.log(`[inject] turn still running; history query already has TURN_COMPLETED=${" + history + "}`);\n"
+if variant == 'fixed':
+    inject += "      console.log(`[inject] turn still running; numbered frames in the connect snapshot=${(await connectSnapshot(succeeded)).filter((f) => f.sequence !== undefined).length}`);\n"
+inject += "      const heldAt = Date.now(); setTimeout(() => { console.log('[inject] turn end released after 15 s'); void turn.open('ending'); }, 15_000);\n"
+marker = "      await expectRows('the turn ended live', ['user', BLOCK(0), done, BLOCK(1), done, LAST_BLOCK]);"
+sub(marker, marker + inject.rstrip("\n"))
+if variant == 'suggested':
+    sub("      await sleep(1_000);\n", "      await waitFor('the first run\\'s turn stored', async () => " + history + ", 60_000);\n")
+reopen = "      await open(succeeded);\n      await expectRows('reopened after the turn'"
+sub(reopen, "      console.log(`[inject] reopening ${Date.now() - heldAt} ms after the turn end was held`);\n" + reopen)
+open(out, "w").write(s)

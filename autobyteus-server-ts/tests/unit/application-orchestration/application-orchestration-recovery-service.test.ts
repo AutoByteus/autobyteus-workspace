@@ -4,13 +4,14 @@ import os from "node:os";
 import path from "node:path";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { appConfigProvider } from "../../../src/config/app-config-provider.js";
-import { ApplicationStorageLifecycleService } from "../../../src/application-storage/services/application-storage-lifecycle-service.js";
-import { ApplicationPlatformStateStore } from "../../../src/application-storage/stores/application-platform-state-store.js";
+import type { ApplicationStorageLifecycleService } from "../../../src/application-storage/services/application-storage-lifecycle-service.js";
+import type { ApplicationPlatformStateStore } from "../../../src/application-storage/stores/application-platform-state-store.js";
 import { ApplicationOrchestrationRecoveryService } from "../../../src/application-orchestration/services/application-orchestration-recovery-service.js";
 import { ApplicationRunBindingLifecycleHub } from "../../../src/application-orchestration/services/application-run-binding-lifecycle-hub.js";
 import { ApplicationRunBindingTerminalTransitionService } from "../../../src/application-orchestration/services/application-run-binding-terminal-transition-service.js";
 import { ApplicationRunBindingStore } from "../../../src/application-orchestration/stores/application-run-binding-store.js";
 import { ApplicationRunLookupStore } from "../../../src/application-orchestration/stores/application-run-lookup-store.js";
+import { createTestApplicationStorage, type TestApplicationStorage } from "../../helpers/application-storage-composition.js";
 
 const applicationId = "bundle-app__pkg__brief-studio";
 
@@ -50,6 +51,7 @@ const buildBinding = (): ApplicationAgentBindingRecord => ({
 describe("ApplicationOrchestrationRecoveryService", () => {
   let tempRoot: string;
   let storageLifecycleService: ApplicationStorageLifecycleService;
+  let storage: TestApplicationStorage;
   let bindingStore: ApplicationRunBindingStore;
   let lookupStore: ApplicationRunLookupStore;
   let platformStateStore: ApplicationPlatformStateStore;
@@ -72,21 +74,20 @@ describe("ApplicationOrchestrationRecoveryService", () => {
       )),
     };
 
-    storageLifecycleService = new ApplicationStorageLifecycleService({
+    storage = createTestApplicationStorage({
       appConfig: {
         getAppDataDir: () => tempRoot,
       } as never,
       applicationBundleService: fakeBundleService as never,
     });
+    storageLifecycleService = storage.storageLifecycleService;
 
-    platformStateStore = new ApplicationPlatformStateStore({
-      storageLifecycleService,
-    });
+    platformStateStore = storage.platformStateStore;
 
     bindingStore = new ApplicationRunBindingStore({
       platformStateStore,
     });
-    lookupStore = new ApplicationRunLookupStore();
+    lookupStore = new ApplicationRunLookupStore({ globalPlatformStateStore: storage.globalPlatformStateStore });
   });
 
   afterEach(async () => {
@@ -106,7 +107,6 @@ describe("ApplicationOrchestrationRecoveryService", () => {
     };
     const terminalTransitionService = new ApplicationRunBindingTerminalTransitionService({
       bindingStore,
-      lookupStore,
       ingressService: ingressService as never,
       lifecycleHub: new ApplicationRunBindingLifecycleHub(),
     });
@@ -149,6 +149,53 @@ describe("ApplicationOrchestrationRecoveryService", () => {
     expect(ingressService.appendBindingLifecycleEvent).not.toHaveBeenCalled();
   });
 
+  it("rebuilds the lookup rows of an ended binding that are missing, and observes only the open bindings (SR-008)", async () => {
+    const open = buildBinding();
+    const ended: ApplicationAgentBindingRecord = {
+      ...buildBinding(),
+      bindingId: "binding-ended",
+      launchRequestId: "launch-request-ended",
+      status: "TERMINATED",
+      runtime: { subject: "AGENT_RUN", agentRunId: "ended-agent-run", definitionId: "researcher", members: [] },
+      terminatedAt: "2026-04-19T11:00:00.000Z",
+    };
+    await bindingStore.persistBinding(open);
+    await bindingStore.persistBinding(ended);
+    // Before SR-008 an ending deleted the binding's lookup rows: the ended run has none.
+    expect(lookupStore.getLookupByRunId("ended-agent-run")).toBeNull();
+
+    const runObserverService = { attachBinding: vi.fn(async () => true) };
+    const ingressService = { appendBindingLifecycleEvent: vi.fn() };
+    const recoveryService = new ApplicationOrchestrationRecoveryService({
+      applicationBundleService: {
+        getCatalogSnapshot: async () => ({ applications: [{ id: applicationId }], diagnostics: [] }),
+      } as never,
+      platformStateStore,
+      bindingStore,
+      lookupStore,
+      runObserverService: runObserverService as never,
+      ingressService: ingressService as never,
+      terminalTransitionService: new ApplicationRunBindingTerminalTransitionService({
+        bindingStore,
+        ingressService: ingressService as never,
+        lifecycleHub: new ApplicationRunBindingLifecycleHub(),
+      }),
+    });
+
+    await recoveryService.resumeApplication(applicationId);
+
+    expect(lookupStore.getLookupByRunId("ended-agent-run")).toEqual({
+      runId: "ended-agent-run",
+      applicationId,
+      bindingId: "binding-ended",
+    });
+    expect(lookupStore.getLookupByRunId(open.runtime.subject === "TEAM_RUN" ? open.runtime.teamRunId : "")).toMatchObject({
+      bindingId: open.bindingId,
+    });
+    expect(runObserverService.attachBinding).toHaveBeenCalledTimes(1);
+    expect(runObserverService.attachBinding).toHaveBeenCalledWith(open, { emitAttachedEvent: false });
+  });
+
   it("returns NO_PERSISTED_STATE without preparing a new platform database during startup recovery", async () => {
     const runObserverService = {
       attachBinding: vi.fn(async () => true),
@@ -158,7 +205,6 @@ describe("ApplicationOrchestrationRecoveryService", () => {
     };
     const terminalTransitionService = new ApplicationRunBindingTerminalTransitionService({
       bindingStore,
-      lookupStore,
       ingressService: ingressService as never,
       lifecycleHub: new ApplicationRunBindingLifecycleHub(),
     });
@@ -186,13 +232,13 @@ describe("ApplicationOrchestrationRecoveryService", () => {
       detail: null,
     });
     await expect(
-      new ApplicationPlatformStateStore({ storageLifecycleService }).getExistingStatePresence(applicationId),
+      storage.platformStateStore.getExistingStatePresence(applicationId),
     ).resolves.toBe("ABSENT");
     expect(runObserverService.attachBinding).not.toHaveBeenCalled();
     expect(ingressService.appendBindingLifecycleEvent).not.toHaveBeenCalled();
   });
 
-  it("marks bindings orphaned and removes lookups when reattachment is unavailable", async () => {
+  it("marks bindings orphaned and keeps their lookups when reattachment is unavailable (SR-008)", async () => {
     const binding = buildBinding();
     await bindingStore.persistBinding(binding);
 
@@ -205,7 +251,6 @@ describe("ApplicationOrchestrationRecoveryService", () => {
     };
     const terminalTransitionService = new ApplicationRunBindingTerminalTransitionService({
       bindingStore,
-      lookupStore,
       ingressService: ingressService as never,
       lifecycleHub: new ApplicationRunBindingLifecycleHub(),
     });
@@ -235,9 +280,10 @@ describe("ApplicationOrchestrationRecoveryService", () => {
       applicationId,
     });
     expect(persisted?.terminatedAt).toEqual(expect.any(String));
-    expect(lookupStore.getLookupByRunId(binding.runtime.teamRunId)).toBeNull();
-    expect(lookupStore.getLookupByRunId(binding.runtime.members[0]!.agentRunId)).toBeNull();
-    expect(lookupStore.getLookupByRunId(binding.runtime.members[1]!.agentRunId)).toBeNull();
+    // The runs stay the app's runs after the binding ends (SR-008).
+    for (const runId of [binding.runtime.teamRunId, ...binding.runtime.members.map((member) => member.agentRunId)]) {
+      expect(lookupStore.getLookupByRunId(runId)).toMatchObject({ applicationId, bindingId: binding.bindingId });
+    }
     expect(runObserverService.detachBinding).toHaveBeenCalledWith(binding.bindingId);
     expect(ingressService.appendBindingLifecycleEvent).toHaveBeenCalledWith(
       expect.objectContaining({

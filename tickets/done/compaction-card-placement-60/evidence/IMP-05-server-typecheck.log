@@ -1,0 +1,13 @@
+check: IMP-05
+step: server typecheck
+command: env -u NODE_ENV pnpm -C autobyteus-server-ts typecheck
+commit: f089860e4025a24d19574112798680bb229eac5e
+environment: Linux aarch64 container (root), Node v22.23.5, pnpm 10.28.2
+date: 2026-12-06T23:08:01Z
+---
+(excerpt: the lines matching /\[typecheck\]|^exit=/ of the full log, 44 lines; the full log stayed in /tmp/ab60/IMP-05-server-full.log, not committed)
+[typecheck] server src (tsconfig.build.json): 0 errors, exit 0, 17.1s
+[typecheck] server tests (tsconfig.tests.json): 924 errors, exit 2, 51.8s
+[typecheck] production errors: 0; test-file errors: 924 in 291 files (baseline 924 in 291 files)
+[typecheck] PASS
+exit=0
