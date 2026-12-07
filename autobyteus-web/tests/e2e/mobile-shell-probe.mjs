@@ -853,10 +853,16 @@ const runCases = async () => {
   frontend = spawn('corepack', ['pnpm', 'dev', '--host', '127.0.0.1', '--port', String(frontendPort)], { cwd: webDir, detached: true,
     stdio: ['ignore', 'pipe', 'pipe'], env: { ...process.env, NODE_ENV: 'development', BACKEND_NODE_BASE_URL: alpha.baseUrl } });
   frontend.stdout.pipe(frontendLog); frontend.stderr.pipe(frontendLog);
+  // A spawn that cannot start (e.g. no `corepack` on PATH) emits 'error': unhandled, it ended the process before `finally`
+  // and left alpha and beta running (baseline fix, autobyteus-751 API/E2E). It now fails the run through `finally`.
+  let frontendSpawnError = null;
+  frontend.on('error', (error) => { frontendSpawnError = error; });
   await waitFor('frontend', async () => {
+    if (frontendSpawnError) return true;
     if (exited(frontend)) throw new Error(`frontend exited ${frontend.exitCode}`);
     return fetch(frontendUrl).then(response => response.ok).catch(() => false);
   }, 240_000);
+  if (frontendSpawnError) throw new Error(`frontend did not start: ${frontendSpawnError.message}`);
   stack.frontendUrl = frontendUrl;
   browser = await chromium.launch({ headless: true, executablePath, args: ['--no-sandbox', '--disable-dev-shm-usage'] });
 
