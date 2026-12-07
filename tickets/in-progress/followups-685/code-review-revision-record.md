@@ -7,6 +7,7 @@
 | CRR-001 | `code-review-report.md` | API/E2E Failure-Origin Review; API-REV-H Fail (AC-H1, B-008) | N/A | Fail — Local Fix (implementation) | CR-H-001 |
 | CRR-002 | `code-review-report.md` | API/E2E Failure-Origin Review; API-REV-H2 Fail (D-17 regression: X4, X5, B-010) | Fail — Local Fix (CR-H-001) | Fail — Local Fix (implementation) | CR-H-001 (resolved), CR-H-002 |
 | CRR-003 | `api-e2e-test-review-report.md` | Test-code review; API-REV-H3 Pass (B-009, B-010) | Fail — Local Fix (CR-H-002) | Fail — Local Fix (API/E2E) | CR-H-002 (superseded by SR-020), CR-T-001 |
+| CRR-004 | `api-e2e-test-review-report.md` | Test-code re-review; API-REV-H3a (CR-T-001 fix, `52610c9988`) | Fail — Local Fix (CR-T-001) | Pass | CR-T-001 (resolved) |
 
 ## Revision Entries
 
@@ -88,3 +89,30 @@ None.
 - Material score or classification changes: N/A; Small/Low unchanged
 - Recommended recipient: `/api_e2e_engineer`
 - Remaining risks or uncertainty: none for the product code. B-010's discrimination depends on CR-T-001's fix.
+
+### CRR-004 — Round H test-code re-review: B-010 observes its scopes; Pass
+
+- Canonical review report updated: `api-e2e-test-review-report.md`
+- Review entry point and round: proportional test-code re-review, round 2
+- Review scope: `N/A` (test review; B-010 only, B-009 unchanged)
+- Triggering role, report path, and finding or scenario IDs: API/E2E, `api-e2e-execution-coverage-report.md` "Addendum: CR-T-001"; B-010
+- Relevant solution revision IDs: SR-020
+- Relevant architecture-review revision IDs: N/A
+- Relevant implementation revision IDs: IR-H4
+- Relevant API/E2E revision IDs: API-REV-H3a
+- Relevant delivery revision IDs: N/A
+- Prior authoritative result: Fail, Local Fix owned by API/E2E (CR-T-001)
+- Current authoritative result: Pass
+- What changed in the review result and why: B-010 replaces its sleeps with bounded waits on the collaboration tab's label. That label comes from the shown target's `rootKind`, the same source as the scope key. The case asserts the pick stands just before Back, and after Back it waits for the Org, then for its default, then holds 3 s. Rerun: at the fix Pass ×2; with `79b4426c67`'s composable it fails at the default after Back, with the Team observed before the pick.
+- Supported product scenario / material-premise basis changes: none
+
+#### Prior Finding Resolution
+
+| Finding ID | Prior Status | Current Status | Related Revision References | Verification Evidence |
+| --- | --- | --- | --- | --- |
+| CR-T-001 | Open (CRR-003) | Resolved | API-REV-H3a, `52610c9988` | `evidence/api-e2e/API-K04-b010-review-fix/t1-b010-fix`, `t1-b010-fix2`, `t1-b010-79b` |
+
+- New or remaining finding IDs: none
+- Material score or classification changes: N/A; Small/Low unchanged
+- Recommended recipient: `/delivery_engineer`
+- Remaining risks or uncertainty: none for the tests. FU-H-1 open (non-urgent).
