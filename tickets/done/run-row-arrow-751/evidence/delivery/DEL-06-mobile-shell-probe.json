@@ -1,0 +1,1558 @@
+{
+  "startedAt": "2026-12-07T12:25:02.285Z",
+  "result": "Pass",
+  "node": "v22.23.1",
+  "servers": {
+    "beta": {
+      "port": 49961,
+      "nodeId": "srv_PdhlxxqhO4vL_5H_gv3-JU3zNSa91WXL",
+      "statusFields": [
+        "nodeId",
+        "pairingAvailable",
+        "phoneAccessEnabled"
+      ]
+    },
+    "alpha": {
+      "port": 49960,
+      "nodeId": "srv_TqfaepX8aOenQFfM8JvcDr4OOWsvjK7o",
+      "statusFields": [
+        "nodeId",
+        "pairingAvailable",
+        "phoneAccessEnabled"
+      ]
+    },
+    "reach738": {
+      "port": 50449,
+      "nodeId": "srv_y3z-uJPA8WLy6-xfX6wjp4kMlQ5EWtMv",
+      "statusFields": [
+        "nodeId",
+        "pairingAvailable",
+        "phoneAccessEnabled"
+      ]
+    }
+  },
+  "runs": {
+    "ptm": "project_task_manager_d7fc9f4375df499fa683375ac9706f29",
+    "writerRun": "release_notes_writer_de5d730bd578411292b9cead69abb6be",
+    "squadRun": "docs_review_team_0c51b885ba3b42028d13506ea9ae9cb6",
+    "reviewer": "release_notes_writer_c944d8fc1aa044cf902a90b58a22de44",
+    "memberDelegated": "fact_checker_1358cedfcc3143e891eea608778f4ec0",
+    "remoteAgentRun": "publisher_11d11eb729344659a8031de3225b7172",
+    "remoteTeamRun": "studio_team_67c98488a67749ca89bf089f89e1d6c0",
+    "plain": [
+      "fact_checker_17c675d3bef2479dadd7a19e50e1d8ff",
+      "fact_checker_9c51fc3b222c4065abe1f7216c1041f4",
+      "fact_checker_867ff492b39148ec94925194a7e9e015"
+    ],
+    "org": "delivery_org_5d2c8124e7004ddb9ffc4547757582ac",
+    "orgPlanner": "release_notes_writer_756ec4b03b8441909ecc84ff58bad473",
+    "reviewOrg": "review_org_6c0d2eb08af14452936ff790e1e4b905",
+    "reviewOrgCoordinator": {
+      "address": "/squad/reviewer",
+      "agentRunId": "release_notes_writer_b6a87ccd1ba94dbaab9e2d8aee40fbe4",
+      "teamRunId": null
+    },
+    "delivery": "delivery_team_71074b8c68f9421a88b7770d6ab08ba9",
+    "deliveryLead": "fact_checker_d6c6dae203ab4722847443c623fa8667",
+    "deliveryMate": "release_notes_writer_87676e0155004dacb9d10f622d63daa1",
+    "leadDelegated": "changelog_helper_66ec98fa3818417eb5fc14c753d75894",
+    "approver": "approver_c49da2edec384a0d906a78d7f0404045",
+    "taskA": "launch-97be0c-1",
+    "taskB": "launch-97be0c-2"
+  },
+  "cases": {
+    "MSP-01": {
+      "result": "Pass",
+      "seconds": 19.4,
+      "desktopIds": [
+        "project_task_manager_d7fc9f4375df499fa683375ac9706f29",
+        "approver_c49da2edec384a0d906a78d7f0404045",
+        "delivery_team_71074b8c68f9421a88b7770d6ab08ba9",
+        "delivery_org_5d2c8124e7004ddb9ffc4547757582ac",
+        "review_org_6c0d2eb08af14452936ff790e1e4b905",
+        "fact_checker_867ff492b39148ec94925194a7e9e015",
+        "fact_checker_9c51fc3b222c4065abe1f7216c1041f4",
+        "fact_checker_17c675d3bef2479dadd7a19e50e1d8ff"
+      ],
+      "phoneIds": [
+        "project_task_manager_d7fc9f4375df499fa683375ac9706f29",
+        "approver_c49da2edec384a0d906a78d7f0404045",
+        "delivery_team_71074b8c68f9421a88b7770d6ab08ba9",
+        "delivery_org_5d2c8124e7004ddb9ffc4547757582ac",
+        "review_org_6c0d2eb08af14452936ff790e1e4b905",
+        "fact_checker_867ff492b39148ec94925194a7e9e015",
+        "fact_checker_9c51fc3b222c4065abe1f7216c1041f4",
+        "fact_checker_17c675d3bef2479dadd7a19e50e1d8ff"
+      ],
+      "foldBefore": "Show older (3)",
+      "foldOpen": "Show fewer",
+      "ages": [
+        "now",
+        "now",
+        "now",
+        "now",
+        "now",
+        "now",
+        "now",
+        "now"
+      ],
+      "desktopFold": "Show older (3)"
+    },
+    "MSP-02": {
+      "result": "Pass",
+      "seconds": 16.2,
+      "phonePlace": {
+        "lead": 1,
+        "leadDelegated": 2
+      },
+      "desktopPlace": {
+        "lead": null,
+        "leadDelegated": 16,
+        "reviewer": 16,
+        "reviewerDelegated": 16
+      },
+      "phoneTitles": {
+        "writer": "Write the release notes.",
+        "squad": "Review the docs site.",
+        "spare": "Spare work. Marker SPARE.",
+        "leadDelegated": "Draft the changelog. Marker LEAD-DELEGATED."
+      },
+      "memberTitles": {
+        "lead": null,
+        "mate": null,
+        "reviewer": null,
+        "editor": null
+      },
+      "desktopTitles": {
+        "writer": [
+          "RN",
+          "release notes writer",
+          "Write the release notes."
+        ],
+        "spare": [
+          "CH",
+          "changelog helper",
+          "Spare work. Marker SPARE."
+        ],
+        "leadDelegated": [
+          "CH",
+          "changelog helper",
+          "Draft the changelog. Marker LEAD-DELEGATED."
+        ]
+      },
+      "liveStatuses": [
+        "idle",
+        "offline"
+      ],
+      "terminated": {
+        "success": true,
+        "message": "Agent run terminated successfully."
+      },
+      "unselected": {
+        "seen": [
+          "idle",
+          "offline"
+        ],
+        "changeMs": 1,
+        "terminated": {
+          "success": true,
+          "message": "Agent run terminated successfully."
+        },
+        "afterRootOpened": "offline"
+      },
+      "reloaded": false,
+      "ptm": {
+        "key": "agent:project_task_manager_d7fc9f4375df499fa683375ac9706f29",
+        "depth": 0,
+        "expanded": "true",
+        "current": null,
+        "status": "idle",
+        "name": "Project Task Manager",
+        "title": "CALL_TOOL:{\"name\":\"delegate_task\",\"arguments\":{\"recipient_address\":\"/release_notes_writer\",\"task_...",
+        "chip": null,
+        "unreachable": false,
+        "age": "now",
+        "buttons": [
+          "mobile-run-open",
+          "mobile-run-toggle"
+        ],
+        "label": "Project Task Manager, CALL_TOOL:{\"name\":\"delegate_task\",\"arguments\":{\"recipient_address\":\"/release_notes_writer\",\"task_..., Idle"
+      },
+      "writer": {
+        "key": "agent:project_task_manager_d7fc9f4375df499fa683375ac9706f29/agent:release_notes_writer_de5d730bd578411292b9cead69abb6be",
+        "depth": 1,
+        "expanded": null,
+        "current": null,
+        "status": "idle",
+        "name": "release notes writer",
+        "title": "Write the release notes.",
+        "chip": null,
+        "unreachable": false,
+        "age": null,
+        "buttons": [
+          "mobile-run-open"
+        ],
+        "label": "release notes writer, Write the release notes., Idle"
+      },
+      "squad": {
+        "key": "agent:project_task_manager_d7fc9f4375df499fa683375ac9706f29/team:docs_review_team_0c51b885ba3b42028d13506ea9ae9cb6",
+        "depth": 1,
+        "expanded": "false",
+        "current": null,
+        "status": "idle",
+        "name": "docs review team",
+        "title": "Review the docs site.",
+        "chip": null,
+        "unreachable": false,
+        "age": null,
+        "buttons": [
+          "mobile-run-open",
+          "mobile-run-toggle"
+        ],
+        "label": "docs review team, Review the docs site., Idle"
+      },
+      "members": [
+        {
+          "key": "agent:project_task_manager_d7fc9f4375df499fa683375ac9706f29/team_member:docs_review_team_0c51b885ba3b42028d13506ea9ae9cb6:release_notes_writer_c944d8fc1aa044cf902a90b58a22de44",
+          "depth": 2,
+          "expanded": "true",
+          "current": null,
+          "status": "idle",
+          "name": "reviewer",
+          "title": null,
+          "chip": null,
+          "unreachable": false,
+          "age": null,
+          "buttons": [
+            "mobile-run-open",
+            "mobile-run-toggle"
+          ],
+          "label": "reviewer, Idle"
+        },
+        {
+          "key": "agent:project_task_manager_d7fc9f4375df499fa683375ac9706f29/team_member:docs_review_team_0c51b885ba3b42028d13506ea9ae9cb6:fact_checker_9532aa8f5d1a4982a6d0ea4de3db3a4f",
+          "depth": 2,
+          "expanded": null,
+          "current": null,
+          "status": "offline",
+          "name": "editor",
+          "title": null,
+          "chip": null,
+          "unreachable": false,
+          "age": null,
+          "buttons": [
+            "mobile-run-open"
+          ],
+          "label": "editor, Stopped"
+        }
+      ],
+      "remoteAgent": {
+        "key": "agent:project_task_manager_d7fc9f4375df499fa683375ac9706f29/peer_agent:publisher_11d11eb729344659a8031de3225b7172",
+        "depth": 1,
+        "expanded": null,
+        "current": null,
+        "status": "idle",
+        "name": "publisher",
+        "title": "Publish the draft. Marker REMOTE-AGENT.",
+        "chip": "beta-node",
+        "unreachable": false,
+        "age": null,
+        "buttons": [
+          "mobile-run-open"
+        ],
+        "label": "publisher, Publish the draft. Marker REMOTE-AGENT., Runs on beta-node, Idle"
+      },
+      "remoteTeam": {
+        "key": "agent:project_task_manager_d7fc9f4375df499fa683375ac9706f29/peer_team:studio_team_67c98488a67749ca89bf089f89e1d6c0",
+        "depth": 1,
+        "expanded": "false",
+        "current": null,
+        "status": "idle",
+        "name": "studio team",
+        "title": "Cut the launch trailer. Marker REMOTE-TEAM.",
+        "chip": "beta-node",
+        "unreachable": false,
+        "age": null,
+        "buttons": [
+          "mobile-run-open",
+          "mobile-run-toggle"
+        ],
+        "label": "studio team, Cut the launch trailer. Marker REMOTE-TEAM., Runs on beta-node, Idle"
+      },
+      "team": {
+        "teamRow": {
+          "key": "team:delivery_team_71074b8c68f9421a88b7770d6ab08ba9",
+          "depth": 0,
+          "expanded": "false",
+          "current": null,
+          "status": "offline",
+          "name": "Delivery Team",
+          "title": "GENERATE_IMAGE:/private/tmp/del751/tmp/mobile-shell-probe-IzrlRh/alpha/workspace/notes.md Produce...",
+          "chip": null,
+          "unreachable": false,
+          "age": "now",
+          "buttons": [
+            "mobile-run-open",
+            "mobile-run-toggle"
+          ],
+          "label": "Delivery Team, GENERATE_IMAGE:/private/tmp/del751/tmp/mobile-shell-probe-IzrlRh/alpha/workspace/notes.md Produce..., Stopped"
+        },
+        "lead": {
+          "key": "team:delivery_team_71074b8c68f9421a88b7770d6ab08ba9/team_member:delivery_team_71074b8c68f9421a88b7770d6ab08ba9:fact_checker_d6c6dae203ab4722847443c623fa8667",
+          "depth": 1,
+          "expanded": "true",
+          "current": null,
+          "status": "idle",
+          "name": "lead",
+          "title": null,
+          "chip": null,
+          "unreachable": false,
+          "age": null,
+          "buttons": [
+            "mobile-run-open",
+            "mobile-run-toggle"
+          ],
+          "label": "lead, Idle"
+        },
+        "mate": {
+          "key": "team:delivery_team_71074b8c68f9421a88b7770d6ab08ba9/team_member:delivery_team_71074b8c68f9421a88b7770d6ab08ba9:release_notes_writer_87676e0155004dacb9d10f622d63daa1",
+          "depth": 1,
+          "expanded": null,
+          "current": null,
+          "status": "idle",
+          "name": "mate",
+          "title": null,
+          "chip": null,
+          "unreachable": false,
+          "age": null,
+          "buttons": [
+            "mobile-run-open"
+          ],
+          "label": "mate, Idle"
+        },
+        "leadDelegatedNested": {
+          "key": "team:delivery_team_71074b8c68f9421a88b7770d6ab08ba9/agent:changelog_helper_66ec98fa3818417eb5fc14c753d75894",
+          "depth": 2,
+          "expanded": null,
+          "current": null,
+          "status": "idle",
+          "name": "changelog helper",
+          "title": "Draft the changelog. Marker LEAD-DELEGATED.",
+          "chip": null,
+          "unreachable": false,
+          "age": null,
+          "buttons": [
+            "mobile-run-open"
+          ],
+          "label": "changelog helper, Draft the changelog. Marker LEAD-DELEGATED., Idle"
+        }
+      },
+      "orgRow": {
+        "key": "org:delivery_org_5d2c8124e7004ddb9ffc4547757582ac",
+        "depth": 0,
+        "expanded": "true",
+        "current": null,
+        "status": "running",
+        "name": "Delivery Org",
+        "title": "Plan the delivery. Marker ORG-PLANNER.",
+        "chip": null,
+        "unreachable": false,
+        "age": "now",
+        "buttons": [
+          "mobile-run-open",
+          "mobile-run-toggle"
+        ],
+        "label": "Delivery Org, Plan the delivery. Marker ORG-PLANNER., Running"
+      },
+      "orgMembers": [
+        "planner",
+        "squad"
+      ],
+      "teamRows": [
+        [
+          "Delivery Team",
+          0
+        ],
+        [
+          "lead",
+          1
+        ],
+        [
+          "changelog helper",
+          2
+        ],
+        [
+          "mate",
+          1
+        ]
+      ]
+    },
+    "MSP-738-1": {
+      "result": "Pass",
+      "seconds": 0.3,
+      "pairingField": {
+        "fontSize": "16px",
+        "viewport": "width=device-width, initial-scale=1"
+      },
+      "screens": {
+        "agent": {
+          "composer": {
+            "fontSize": "16px",
+            "lineHeight": "24px"
+          },
+          "mirror": null,
+          "fields": [
+            {
+              "field": "Message",
+              "fontSize": 16
+            }
+          ],
+          "rootProperty": "1rem",
+          "viewport": "width=device-width, initial-scale=1"
+        },
+        "team": {
+          "composer": {
+            "fontSize": "16px",
+            "lineHeight": "24px"
+          },
+          "mirror": {
+            "fontSize": "16px",
+            "lineHeight": "24px"
+          },
+          "fields": [
+            {
+              "field": "Message",
+              "fontSize": 16
+            }
+          ],
+          "rootProperty": "1rem",
+          "viewport": "width=device-width, initial-scale=1"
+        },
+        "org": {
+          "composer": {
+            "fontSize": "16px",
+            "lineHeight": "24px"
+          },
+          "mirror": null,
+          "fields": [
+            {
+              "field": "Message",
+              "fontSize": 16
+            }
+          ],
+          "rootProperty": "1rem",
+          "viewport": "width=device-width, initial-scale=1"
+        }
+      }
+    },
+    "MSP-738-2": {
+      "result": "Pass",
+      "seconds": 34.6,
+      "phones": {
+        "agent": {
+          "before": {
+            "at": 1796646391963,
+            "subtitle": "Idle",
+            "dot": "h-2.5 w-2.5 flex-shrink-0 rounded-full bg-green-500",
+            "conversation": true,
+            "unreachableBody": false
+          },
+          "notReachable": {
+            "afterMs": 1073,
+            "dot": "h-2.5 w-2.5 flex-shrink-0 rounded-full bg-red-500",
+            "conversation": true,
+            "unreachableBody": false
+          },
+          "whileDown": [],
+          "back": {
+            "afterStartMs": 14703,
+            "subtitle": "Idle",
+            "dot": "h-2.5 w-2.5 flex-shrink-0 rounded-full bg-green-500"
+          },
+          "conversationKept": true
+        },
+        "team": {
+          "before": {
+            "at": 1796646392776,
+            "subtitle": "Idle · in Reach Team",
+            "dot": "h-2.5 w-2.5 flex-shrink-0 rounded-full bg-green-500",
+            "conversation": true,
+            "unreachableBody": false
+          },
+          "notReachable": {
+            "afterMs": 1044,
+            "dot": "h-2.5 w-2.5 flex-shrink-0 rounded-full bg-red-500",
+            "conversation": true,
+            "unreachableBody": false
+          },
+          "whileDown": [],
+          "back": {
+            "afterStartMs": 14673,
+            "subtitle": "Idle · in Reach Team",
+            "dot": "h-2.5 w-2.5 flex-shrink-0 rounded-full bg-green-500"
+          },
+          "conversationKept": true
+        },
+        "org": {
+          "before": {
+            "at": 1796646393615,
+            "subtitle": "Idle · in Reach Org",
+            "dot": "h-2.5 w-2.5 flex-shrink-0 rounded-full bg-green-500",
+            "conversation": true,
+            "unreachableBody": false
+          },
+          "notReachable": {
+            "afterMs": 1073,
+            "dot": "h-2.5 w-2.5 flex-shrink-0 rounded-full bg-red-500",
+            "conversation": true,
+            "unreachableBody": false
+          },
+          "whileDown": [],
+          "back": {
+            "afterStartMs": 14699,
+            "subtitle": "Stopped · in Reach Org",
+            "dot": "h-2.5 w-2.5 flex-shrink-0 rounded-full bg-gray-400"
+          },
+          "conversationKept": true
+        }
+      },
+      "answeredAfterBack": true
+    },
+    "MSP-738-3": {
+      "result": "Pass",
+      "seconds": 62.5,
+      "blip": {
+        "connectionsDestroyed": 39,
+        "agent": {
+          "subtitles": [],
+          "last": "Idle",
+          "socketsReopened": 7
+        },
+        "team": {
+          "subtitles": [],
+          "last": "Idle · in Reach Team",
+          "socketsReopened": 6
+        },
+        "org": {
+          "subtitles": [],
+          "last": "Stopped · in Reach Org",
+          "socketsReopened": 8
+        }
+      },
+      "hidden": {
+        "agent": {
+          "subtitles": [],
+          "last": "Idle",
+          "conversation": true
+        },
+        "team": {
+          "subtitles": [],
+          "last": "Idle · in Reach Team",
+          "conversation": true
+        },
+        "org": {
+          "subtitles": [],
+          "last": "Stopped · in Reach Org",
+          "conversation": true
+        }
+      }
+    }
+  },
+  "browserErrors": [
+    {
+      "case": "reach738-setup",
+      "line": "phone-pairing console: Failed to load resource: the server responded with a status of 401 (Unauthorized)",
+      "known": true,
+      "cause": "the browser's favicon request at the origin root (401 /favicon.ico, no credential)"
+    },
+    {
+      "case": "reach738-setup",
+      "line": "phone-agent console: Failed to load resource: the server responded with a status of 401 (Unauthorized)",
+      "known": true,
+      "cause": "the browser's favicon request at the origin root (401 /favicon.ico, no credential)"
+    },
+    {
+      "case": "reach738-setup",
+      "line": "phone-agent console: Failed to load resource: the server responded with a status of 401 (Unauthorized)",
+      "known": true,
+      "cause": "the browser's favicon request at the origin root (401 /favicon.ico, no credential)"
+    },
+    {
+      "case": "reach738-setup",
+      "line": "phone-agent console: Failed to load resource: the server responded with a status of 401 (Unauthorized)",
+      "known": true,
+      "cause": "the browser's favicon request at the origin root (401 /favicon.ico, no credential)"
+    },
+    {
+      "case": "reach738-setup",
+      "line": "phone-agent console: Failed to load resource: the server responded with a status of 401 (Unauthorized)",
+      "known": true,
+      "cause": "the browser's favicon request at the origin root (401 /favicon.ico, no credential)"
+    },
+    {
+      "case": "reach738-setup",
+      "line": "phone-team console: Failed to load resource: the server responded with a status of 401 (Unauthorized)",
+      "known": true,
+      "cause": "the browser's favicon request at the origin root (401 /favicon.ico, no credential)"
+    },
+    {
+      "case": "reach738-setup",
+      "line": "phone-team console: Failed to load resource: the server responded with a status of 401 (Unauthorized)",
+      "known": true,
+      "cause": "the browser's favicon request at the origin root (401 /favicon.ico, no credential)"
+    },
+    {
+      "case": "reach738-setup",
+      "line": "phone-team console: Failed to load resource: the server responded with a status of 401 (Unauthorized)",
+      "known": true,
+      "cause": "the browser's favicon request at the origin root (401 /favicon.ico, no credential)"
+    },
+    {
+      "case": "reach738-setup",
+      "line": "phone-org console: Failed to load resource: the server responded with a status of 401 (Unauthorized)",
+      "known": true,
+      "cause": "the browser's favicon request at the origin root (401 /favicon.ico, no credential)"
+    },
+    {
+      "case": "reach738-setup",
+      "line": "phone-org console: Failed to load resource: the server responded with a status of 401 (Unauthorized)",
+      "known": true,
+      "cause": "the browser's favicon request at the origin root (401 /favicon.ico, no credential)"
+    },
+    {
+      "case": "reach738-setup",
+      "line": "phone-org console: Failed to load resource: the server responded with a status of 401 (Unauthorized)",
+      "known": true,
+      "cause": "the browser's favicon request at the origin root (401 /favicon.ico, no credential)"
+    },
+    {
+      "case": "MSP-738-2",
+      "line": "phone-org console: Failed to load resource: net::ERR_EMPTY_RESPONSE",
+      "known": true,
+      "cause": "the case stopped the node or refused the phone's path on purpose"
+    },
+    {
+      "case": "MSP-738-2",
+      "line": "phone-team console: WebSocket connection to 'ws://192.168.77.21:50483/ws/agent-team/reach_team_9f4719f4682945cb8dfc5d8be4c302fe?access_token=…' failed: Connection closed before receiving a handshake response",
+      "known": true,
+      "cause": "the case stopped the node or refused the phone's path on purpose"
+    },
+    {
+      "case": "MSP-738-2",
+      "line": "phone-org console: WebSocket connection to 'ws://192.168.77.21:50483/ws/agent/reach_agent_956ab7305df84cfc9ecbbcd9037ee1d3?access_token=…' failed: Connection closed before receiving a handshake response",
+      "known": true,
+      "cause": "the case stopped the node or refused the phone's path on purpose"
+    },
+    {
+      "case": "MSP-738-2",
+      "line": "phone-agent console: WebSocket connection to 'ws://192.168.77.21:50483/ws/agent-collaboration/reach_agent_956ab7305df84cfc9ecbbcd9037ee1d3?access_token=…' failed: Connection closed before receiving a handshake response",
+      "known": true,
+      "cause": "the case stopped the node or refused the phone's path on purpose"
+    },
+    {
+      "case": "MSP-738-2",
+      "line": "phone-org console: Agent WebSocket error: Error: WebSocket error\n    at t.onerror (http://192.168.77.21:50483/mobile/_nuxt/Cbl2aLy_.js:1069:5003)",
+      "known": true,
+      "cause": "the case stopped the node or refused the phone's path on purpose"
+    },
+    {
+      "case": "MSP-738-2",
+      "line": "phone-team console: Team WebSocket error: Error: WebSocket error\n    at t.onerror (http://192.168.77.21:50483/mobile/_nuxt/Cbl2aLy_.js:1069:5003)",
+      "known": true,
+      "cause": "the case stopped the node or refused the phone's path on purpose"
+    },
+    {
+      "case": "MSP-738-2",
+      "line": "phone-org console: WebSocket connection to 'ws://192.168.77.21:50483/ws/run-status?access_token=…' failed: Connection closed before receiving a handshake response",
+      "known": true,
+      "cause": "the case stopped the node or refused the phone's path on purpose"
+    },
+    {
+      "case": "MSP-738-2",
+      "line": "phone-team console: WebSocket connection to 'ws://192.168.77.21:50483/ws/agent/reach_lead_9a0d126459124ecb92671ec846c135bd?root_kind=agent_team&root_run_id=reach_team_9f4719f4682945cb8dfc5d8be4c302fe&access_token=…' failed: Connection closed before receiving a handshake response",
+      "known": true,
+      "cause": "the case stopped the node or refused the phone's path on purpose"
+    },
+    {
+      "case": "MSP-738-2",
+      "line": "phone-team console: Agent WebSocket error: Error: WebSocket error\n    at t.onerror (http://192.168.77.21:50483/mobile/_nuxt/Cbl2aLy_.js:1069:5003)",
+      "known": true,
+      "cause": "the case stopped the node or refused the phone's path on purpose"
+    },
+    {
+      "case": "MSP-738-2",
+      "line": "phone-agent console: WebSocket connection to 'ws://192.168.77.21:50483/ws/agent-team/reach_team_9f4719f4682945cb8dfc5d8be4c302fe?access_token=…' failed: Connection closed before receiving a handshake response",
+      "known": true,
+      "cause": "the case stopped the node or refused the phone's path on purpose"
+    },
+    {
+      "case": "MSP-738-2",
+      "line": "phone-agent console: Team WebSocket error: Error: WebSocket error\n    at t.onerror (http://192.168.77.21:50483/mobile/_nuxt/Cbl2aLy_.js:1069:5003)",
+      "known": true,
+      "cause": "the case stopped the node or refused the phone's path on purpose"
+    },
+    {
+      "case": "MSP-738-2",
+      "line": "phone-org console: WebSocket connection to 'ws://192.168.77.21:50483/ws/agent-package-definitions?access_token=…' failed: Connection closed before receiving a handshake response",
+      "known": true,
+      "cause": "the case stopped the node or refused the phone's path on purpose"
+    },
+    {
+      "case": "MSP-738-2",
+      "line": "phone-team console: WebSocket connection to 'ws://192.168.77.21:50483/ws/projects?access_token=…' failed: Connection closed before receiving a handshake response",
+      "known": true,
+      "cause": "the case stopped the node or refused the phone's path on purpose"
+    },
+    {
+      "case": "MSP-738-2",
+      "line": "phone-agent console: WebSocket connection to 'ws://192.168.77.21:50483/ws/agent/reach_lead_9a0d126459124ecb92671ec846c135bd?root_kind=agent_team&root_run_id=reach_team_9f4719f4682945cb8dfc5d8be4c302fe&access_token=…' failed: Connection closed before receiving a handshake response",
+      "known": true,
+      "cause": "the case stopped the node or refused the phone's path on purpose"
+    },
+    {
+      "case": "MSP-738-2",
+      "line": "phone-agent console: Agent WebSocket error: Error: WebSocket error\n    at t.onerror (http://192.168.77.21:50483/mobile/_nuxt/Cbl2aLy_.js:1069:5003)",
+      "known": true,
+      "cause": "the case stopped the node or refused the phone's path on purpose"
+    },
+    {
+      "case": "MSP-738-2",
+      "line": "phone-org console: WebSocket connection to 'ws://192.168.77.21:50483/ws/agent/reach_planner_24dd33da5150480b8fef344f8d505967?root_kind=agent_org&root_run_id=reach_org_5dc6139ce8e54af8ad7cbb9f12238395&access_token=…' failed: Connection closed before receiving a handshake response",
+      "known": true,
+      "cause": "the case stopped the node or refused the phone's path on purpose"
+    },
+    {
+      "case": "MSP-738-2",
+      "line": "phone-org console: Agent WebSocket error: Error: WebSocket error\n    at t.onerror (http://192.168.77.21:50483/mobile/_nuxt/Cbl2aLy_.js:1069:5003)",
+      "known": true,
+      "cause": "the case stopped the node or refused the phone's path on purpose"
+    },
+    {
+      "case": "MSP-738-2",
+      "line": "phone-team console: WebSocket connection to 'ws://192.168.77.21:50483/ws/agent/reach_agent_956ab7305df84cfc9ecbbcd9037ee1d3?access_token=…' failed: Connection closed before receiving a handshake response",
+      "known": true,
+      "cause": "the case stopped the node or refused the phone's path on purpose"
+    },
+    {
+      "case": "MSP-738-2",
+      "line": "phone-team console: Agent WebSocket error: Error: WebSocket error\n    at t.onerror (http://192.168.77.21:50483/mobile/_nuxt/Cbl2aLy_.js:1069:5003)",
+      "known": true,
+      "cause": "the case stopped the node or refused the phone's path on purpose"
+    },
+    {
+      "case": "MSP-738-2",
+      "line": "phone-agent console: WebSocket connection to 'ws://192.168.77.21:50483/ws/agent/reach_agent_956ab7305df84cfc9ecbbcd9037ee1d3?access_token=…' failed: Connection closed before receiving a handshake response",
+      "known": true,
+      "cause": "the case stopped the node or refused the phone's path on purpose"
+    },
+    {
+      "case": "MSP-738-2",
+      "line": "phone-agent console: Agent WebSocket error: Error: WebSocket error\n    at t.onerror (http://192.168.77.21:50483/mobile/_nuxt/Cbl2aLy_.js:1069:5003)",
+      "known": true,
+      "cause": "the case stopped the node or refused the phone's path on purpose"
+    },
+    {
+      "case": "MSP-738-2",
+      "line": "phone-org console: WebSocket connection to 'ws://192.168.77.21:50483/ws/agent-team/reach_team_9f4719f4682945cb8dfc5d8be4c302fe?access_token=…' failed: Connection closed before receiving a handshake response",
+      "known": true,
+      "cause": "the case stopped the node or refused the phone's path on purpose"
+    },
+    {
+      "case": "MSP-738-2",
+      "line": "phone-org console: Team WebSocket error: Error: WebSocket error\n    at t.onerror (http://192.168.77.21:50483/mobile/_nuxt/Cbl2aLy_.js:1069:5003)",
+      "known": true,
+      "cause": "the case stopped the node or refused the phone's path on purpose"
+    },
+    {
+      "case": "MSP-738-2",
+      "line": "phone-team console: WebSocket connection to 'ws://192.168.77.21:50483/ws/run-status?access_token=…' failed: Connection closed before receiving a handshake response",
+      "known": true,
+      "cause": "the case stopped the node or refused the phone's path on purpose"
+    },
+    {
+      "case": "MSP-738-2",
+      "line": "phone-agent console: WebSocket connection to 'ws://192.168.77.21:50483/ws/projects?access_token=…' failed: Connection closed before receiving a handshake response",
+      "known": true,
+      "cause": "the case stopped the node or refused the phone's path on purpose"
+    },
+    {
+      "case": "MSP-738-2",
+      "line": "phone-org console: WebSocket connection to 'ws://192.168.77.21:50483/ws/agent/reach_lead_9a0d126459124ecb92671ec846c135bd?root_kind=agent_team&root_run_id=reach_team_9f4719f4682945cb8dfc5d8be4c302fe&access_token=…' failed: Connection closed before receiving a handshake response",
+      "known": true,
+      "cause": "the case stopped the node or refused the phone's path on purpose"
+    },
+    {
+      "case": "MSP-738-2",
+      "line": "phone-org console: Agent WebSocket error: Error: WebSocket error\n    at t.onerror (http://192.168.77.21:50483/mobile/_nuxt/Cbl2aLy_.js:1069:5003)",
+      "known": true,
+      "cause": "the case stopped the node or refused the phone's path on purpose"
+    },
+    {
+      "case": "MSP-738-2",
+      "line": "phone-team console: WebSocket connection to 'ws://192.168.77.21:50483/ws/agent-package-definitions?access_token=…' failed: Connection closed before receiving a handshake response",
+      "known": true,
+      "cause": "the case stopped the node or refused the phone's path on purpose"
+    },
+    {
+      "case": "MSP-738-2",
+      "line": "phone-agent console: WebSocket connection to 'ws://192.168.77.21:50483/ws/run-status?access_token=…' failed: Connection closed before receiving a handshake response",
+      "known": true,
+      "cause": "the case stopped the node or refused the phone's path on purpose"
+    },
+    {
+      "case": "MSP-738-2",
+      "line": "phone-org console: WebSocket connection to 'ws://192.168.77.21:50483/ws/projects?access_token=…' failed: Connection closed before receiving a handshake response",
+      "known": true,
+      "cause": "the case stopped the node or refused the phone's path on purpose"
+    },
+    {
+      "case": "MSP-738-2",
+      "line": "phone-agent console: WebSocket connection to 'ws://192.168.77.21:50483/ws/agent-package-definitions?access_token=…' failed: Connection closed before receiving a handshake response",
+      "known": true,
+      "cause": "the case stopped the node or refused the phone's path on purpose"
+    },
+    {
+      "case": "MSP-738-2",
+      "line": "phone-org console: Failed to load resource: net::ERR_CONNECTION_RESET",
+      "known": true,
+      "cause": "the case stopped the node or refused the phone's path on purpose"
+    },
+    {
+      "case": "MSP-738-2",
+      "line": "phone-org console: WebSocket connection to 'ws://192.168.77.21:50483/ws/agent/reach_agent_956ab7305df84cfc9ecbbcd9037ee1d3?access_token=…' failed: Error during WebSocket handshake: net::ERR_CONNECTION_RESET",
+      "known": true,
+      "cause": "the case stopped the node or refused the phone's path on purpose"
+    },
+    {
+      "case": "MSP-738-2",
+      "line": "phone-org console: Agent WebSocket error: Error: WebSocket error\n    at t.onerror (http://192.168.77.21:50483/mobile/_nuxt/Cbl2aLy_.js:1069:5003)",
+      "known": true,
+      "cause": "the case stopped the node or refused the phone's path on purpose"
+    },
+    {
+      "case": "MSP-738-2",
+      "line": "phone-agent console: WebSocket connection to 'ws://192.168.77.21:50483/ws/agent-collaboration/reach_agent_956ab7305df84cfc9ecbbcd9037ee1d3?access_token=…' failed: Connection closed before receiving a handshake response",
+      "known": true,
+      "cause": "the case stopped the node or refused the phone's path on purpose"
+    },
+    {
+      "case": "MSP-738-2",
+      "line": "phone-team console: WebSocket connection to 'ws://192.168.77.21:50483/ws/agent-team/reach_team_9f4719f4682945cb8dfc5d8be4c302fe?access_token=…' failed: Connection closed before receiving a handshake response",
+      "known": true,
+      "cause": "the case stopped the node or refused the phone's path on purpose"
+    },
+    {
+      "case": "MSP-738-2",
+      "line": "phone-team console: Team WebSocket error: Error: WebSocket error\n    at t.onerror (http://192.168.77.21:50483/mobile/_nuxt/Cbl2aLy_.js:1069:5003)",
+      "known": true,
+      "cause": "the case stopped the node or refused the phone's path on purpose"
+    },
+    {
+      "case": "MSP-738-2",
+      "line": "phone-org console: WebSocket connection to 'ws://192.168.77.21:50483/ws/run-status?access_token=…' failed: Connection closed before receiving a handshake response",
+      "known": true,
+      "cause": "the case stopped the node or refused the phone's path on purpose"
+    },
+    {
+      "case": "MSP-738-2",
+      "line": "phone-agent console: WebSocket connection to 'ws://192.168.77.21:50483/ws/agent-team/reach_team_9f4719f4682945cb8dfc5d8be4c302fe?access_token=…' failed: Connection closed before receiving a handshake response",
+      "known": true,
+      "cause": "the case stopped the node or refused the phone's path on purpose"
+    },
+    {
+      "case": "MSP-738-2",
+      "line": "phone-agent console: Team WebSocket error: Error: WebSocket error\n    at t.onerror (http://192.168.77.21:50483/mobile/_nuxt/Cbl2aLy_.js:1069:5003)",
+      "known": true,
+      "cause": "the case stopped the node or refused the phone's path on purpose"
+    },
+    {
+      "case": "MSP-738-2",
+      "line": "phone-team console: WebSocket connection to 'ws://192.168.77.21:50483/ws/agent/reach_lead_9a0d126459124ecb92671ec846c135bd?root_kind=agent_team&root_run_id=reach_team_9f4719f4682945cb8dfc5d8be4c302fe&access_token=…' failed: Connection closed before receiving a handshake response",
+      "known": true,
+      "cause": "the case stopped the node or refused the phone's path on purpose"
+    },
+    {
+      "case": "MSP-738-2",
+      "line": "phone-team console: Agent WebSocket error: Error: WebSocket error\n    at t.onerror (http://192.168.77.21:50483/mobile/_nuxt/Cbl2aLy_.js:1069:5003)",
+      "known": true,
+      "cause": "the case stopped the node or refused the phone's path on purpose"
+    },
+    {
+      "case": "MSP-738-2",
+      "line": "phone-team console: WebSocket connection to 'ws://192.168.77.21:50483/ws/projects?access_token=…' failed: Connection closed before receiving a handshake response",
+      "known": true,
+      "cause": "the case stopped the node or refused the phone's path on purpose"
+    },
+    {
+      "case": "MSP-738-2",
+      "line": "phone-org console: WebSocket connection to 'ws://192.168.77.21:50483/ws/agent-package-definitions?access_token=…' failed: Connection closed before receiving a handshake response",
+      "known": true,
+      "cause": "the case stopped the node or refused the phone's path on purpose"
+    },
+    {
+      "case": "MSP-738-2",
+      "line": "phone-agent console: WebSocket connection to 'ws://192.168.77.21:50483/ws/agent/reach_lead_9a0d126459124ecb92671ec846c135bd?root_kind=agent_team&root_run_id=reach_team_9f4719f4682945cb8dfc5d8be4c302fe&access_token=…' failed: Connection closed before receiving a handshake response",
+      "known": true,
+      "cause": "the case stopped the node or refused the phone's path on purpose"
+    },
+    {
+      "case": "MSP-738-2",
+      "line": "phone-agent console: Agent WebSocket error: Error: WebSocket error\n    at t.onerror (http://192.168.77.21:50483/mobile/_nuxt/Cbl2aLy_.js:1069:5003)",
+      "known": true,
+      "cause": "the case stopped the node or refused the phone's path on purpose"
+    },
+    {
+      "case": "MSP-738-2",
+      "line": "phone-org console: WebSocket connection to 'ws://192.168.77.21:50483/ws/agent/reach_planner_24dd33da5150480b8fef344f8d505967?root_kind=agent_org&root_run_id=reach_org_5dc6139ce8e54af8ad7cbb9f12238395&access_token=…' failed: Connection closed before receiving a handshake response",
+      "known": true,
+      "cause": "the case stopped the node or refused the phone's path on purpose"
+    },
+    {
+      "case": "MSP-738-2",
+      "line": "phone-org console: Agent WebSocket error: Error: WebSocket error\n    at t.onerror (http://192.168.77.21:50483/mobile/_nuxt/Cbl2aLy_.js:1069:5003)",
+      "known": true,
+      "cause": "the case stopped the node or refused the phone's path on purpose"
+    },
+    {
+      "case": "MSP-738-2",
+      "line": "phone-team console: WebSocket connection to 'ws://192.168.77.21:50483/ws/agent/reach_agent_956ab7305df84cfc9ecbbcd9037ee1d3?access_token=…' failed: Error in connection establishment: net::ERR_SOCKET_NOT_CONNECTED",
+      "known": true,
+      "cause": "the case stopped the node or refused the phone's path on purpose"
+    },
+    {
+      "case": "MSP-738-2",
+      "line": "phone-team console: Agent WebSocket error: Error: WebSocket error\n    at t.onerror (http://192.168.77.21:50483/mobile/_nuxt/Cbl2aLy_.js:1069:5003)",
+      "known": true,
+      "cause": "the case stopped the node or refused the phone's path on purpose"
+    },
+    {
+      "case": "MSP-738-2",
+      "line": "phone-agent console: WebSocket connection to 'ws://192.168.77.21:50483/ws/agent/reach_agent_956ab7305df84cfc9ecbbcd9037ee1d3?access_token=…' failed: Error during WebSocket handshake: net::ERR_CONNECTION_RESET",
+      "known": true,
+      "cause": "the case stopped the node or refused the phone's path on purpose"
+    },
+    {
+      "case": "MSP-738-2",
+      "line": "phone-agent console: Agent WebSocket error: Error: WebSocket error\n    at t.onerror (http://192.168.77.21:50483/mobile/_nuxt/Cbl2aLy_.js:1069:5003)",
+      "known": true,
+      "cause": "the case stopped the node or refused the phone's path on purpose"
+    },
+    {
+      "case": "MSP-738-2",
+      "line": "phone-org console: WebSocket connection to 'ws://192.168.77.21:50483/ws/agent-team/reach_team_9f4719f4682945cb8dfc5d8be4c302fe?access_token=…' failed: Connection closed before receiving a handshake response",
+      "known": true,
+      "cause": "the case stopped the node or refused the phone's path on purpose"
+    },
+    {
+      "case": "MSP-738-2",
+      "line": "phone-org console: Team WebSocket error: Error: WebSocket error\n    at t.onerror (http://192.168.77.21:50483/mobile/_nuxt/Cbl2aLy_.js:1069:5003)",
+      "known": true,
+      "cause": "the case stopped the node or refused the phone's path on purpose"
+    },
+    {
+      "case": "MSP-738-2",
+      "line": "phone-team console: WebSocket connection to 'ws://192.168.77.21:50483/ws/run-status?access_token=…' failed: Connection closed before receiving a handshake response",
+      "known": true,
+      "cause": "the case stopped the node or refused the phone's path on purpose"
+    },
+    {
+      "case": "MSP-738-2",
+      "line": "phone-agent console: WebSocket connection to 'ws://192.168.77.21:50483/ws/projects?access_token=…' failed: Connection closed before receiving a handshake response",
+      "known": true,
+      "cause": "the case stopped the node or refused the phone's path on purpose"
+    },
+    {
+      "case": "MSP-738-2",
+      "line": "phone-team console: WebSocket connection to 'ws://192.168.77.21:50483/ws/agent-package-definitions?access_token=…' failed: Connection closed before receiving a handshake response",
+      "known": true,
+      "cause": "the case stopped the node or refused the phone's path on purpose"
+    },
+    {
+      "case": "MSP-738-2",
+      "line": "phone-org console: WebSocket connection to 'ws://192.168.77.21:50483/ws/agent/reach_lead_9a0d126459124ecb92671ec846c135bd?root_kind=agent_team&root_run_id=reach_team_9f4719f4682945cb8dfc5d8be4c302fe&access_token=…' failed: Connection closed before receiving a handshake response",
+      "known": true,
+      "cause": "the case stopped the node or refused the phone's path on purpose"
+    },
+    {
+      "case": "MSP-738-2",
+      "line": "phone-org console: Agent WebSocket error: Error: WebSocket error\n    at t.onerror (http://192.168.77.21:50483/mobile/_nuxt/Cbl2aLy_.js:1069:5003)",
+      "known": true,
+      "cause": "the case stopped the node or refused the phone's path on purpose"
+    },
+    {
+      "case": "MSP-738-2",
+      "line": "phone-agent console: WebSocket connection to 'ws://192.168.77.21:50483/ws/run-status?access_token=…' failed: Connection closed before receiving a handshake response",
+      "known": true,
+      "cause": "the case stopped the node or refused the phone's path on purpose"
+    },
+    {
+      "case": "MSP-738-2",
+      "line": "phone-org console: WebSocket connection to 'ws://192.168.77.21:50483/ws/projects?access_token=…' failed: Connection closed before receiving a handshake response",
+      "known": true,
+      "cause": "the case stopped the node or refused the phone's path on purpose"
+    },
+    {
+      "case": "MSP-738-2",
+      "line": "phone-agent console: WebSocket connection to 'ws://192.168.77.21:50483/ws/agent-package-definitions?access_token=…' failed: Connection closed before receiving a handshake response",
+      "known": true,
+      "cause": "the case stopped the node or refused the phone's path on purpose"
+    },
+    {
+      "case": "MSP-738-2",
+      "line": "phone-org console: Failed to load resource: net::ERR_EMPTY_RESPONSE",
+      "known": true,
+      "cause": "the case stopped the node or refused the phone's path on purpose"
+    },
+    {
+      "case": "MSP-738-2",
+      "line": "phone-team console: WebSocket connection to 'ws://192.168.77.21:50483/ws/agent-team/reach_team_9f4719f4682945cb8dfc5d8be4c302fe?access_token=…' failed: Connection closed before receiving a handshake response",
+      "known": true,
+      "cause": "the case stopped the node or refused the phone's path on purpose"
+    },
+    {
+      "case": "MSP-738-2",
+      "line": "phone-team console: Team WebSocket error: Error: WebSocket error\n    at t.onerror (http://192.168.77.21:50483/mobile/_nuxt/Cbl2aLy_.js:1069:5003)",
+      "known": true,
+      "cause": "the case stopped the node or refused the phone's path on purpose"
+    },
+    {
+      "case": "MSP-738-2",
+      "line": "phone-agent console: WebSocket connection to 'ws://192.168.77.21:50483/ws/agent-collaboration/reach_agent_956ab7305df84cfc9ecbbcd9037ee1d3?access_token=…' failed: Connection closed before receiving a handshake response",
+      "known": true,
+      "cause": "the case stopped the node or refused the phone's path on purpose"
+    },
+    {
+      "case": "MSP-738-2",
+      "line": "phone-org console: WebSocket connection to 'ws://192.168.77.21:50483/ws/agent/reach_agent_956ab7305df84cfc9ecbbcd9037ee1d3?access_token=…' failed: Connection closed before receiving a handshake response",
+      "known": true,
+      "cause": "the case stopped the node or refused the phone's path on purpose"
+    },
+    {
+      "case": "MSP-738-2",
+      "line": "phone-org console: Agent WebSocket error: Error: WebSocket error\n    at t.onerror (http://192.168.77.21:50483/mobile/_nuxt/Cbl2aLy_.js:1069:5003)",
+      "known": true,
+      "cause": "the case stopped the node or refused the phone's path on purpose"
+    },
+    {
+      "case": "MSP-738-2",
+      "line": "phone-team console: WebSocket connection to 'ws://192.168.77.21:50483/ws/agent/reach_lead_9a0d126459124ecb92671ec846c135bd?root_kind=agent_team&root_run_id=reach_team_9f4719f4682945cb8dfc5d8be4c302fe&access_token=…' failed: Connection closed before receiving a handshake response",
+      "known": true,
+      "cause": "the case stopped the node or refused the phone's path on purpose"
+    },
+    {
+      "case": "MSP-738-2",
+      "line": "phone-agent console: WebSocket connection to 'ws://192.168.77.21:50483/ws/agent-team/reach_team_9f4719f4682945cb8dfc5d8be4c302fe?access_token=…' failed: Connection closed before receiving a handshake response",
+      "known": true,
+      "cause": "the case stopped the node or refused the phone's path on purpose"
+    },
+    {
+      "case": "MSP-738-2",
+      "line": "phone-agent console: Team WebSocket error: Error: WebSocket error\n    at t.onerror (http://192.168.77.21:50483/mobile/_nuxt/Cbl2aLy_.js:1069:5003)",
+      "known": true,
+      "cause": "the case stopped the node or refused the phone's path on purpose"
+    },
+    {
+      "case": "MSP-738-2",
+      "line": "phone-team console: Agent WebSocket error: Error: WebSocket error\n    at t.onerror (http://192.168.77.21:50483/mobile/_nuxt/Cbl2aLy_.js:1069:5003)",
+      "known": true,
+      "cause": "the case stopped the node or refused the phone's path on purpose"
+    },
+    {
+      "case": "MSP-738-2",
+      "line": "phone-org console: WebSocket connection to 'ws://192.168.77.21:50483/ws/run-status?access_token=…' failed: Connection closed before receiving a handshake response",
+      "known": true,
+      "cause": "the case stopped the node or refused the phone's path on purpose"
+    },
+    {
+      "case": "MSP-738-2",
+      "line": "phone-team console: WebSocket connection to 'ws://192.168.77.21:50483/ws/projects?access_token=…' failed: Connection closed before receiving a handshake response",
+      "known": true,
+      "cause": "the case stopped the node or refused the phone's path on purpose"
+    },
+    {
+      "case": "MSP-738-2",
+      "line": "phone-agent console: WebSocket connection to 'ws://192.168.77.21:50483/ws/agent/reach_lead_9a0d126459124ecb92671ec846c135bd?root_kind=agent_team&root_run_id=reach_team_9f4719f4682945cb8dfc5d8be4c302fe&access_token=…' failed: Connection closed before receiving a handshake response",
+      "known": true,
+      "cause": "the case stopped the node or refused the phone's path on purpose"
+    },
+    {
+      "case": "MSP-738-2",
+      "line": "phone-agent console: Agent WebSocket error: Error: WebSocket error\n    at t.onerror (http://192.168.77.21:50483/mobile/_nuxt/Cbl2aLy_.js:1069:5003)",
+      "known": true,
+      "cause": "the case stopped the node or refused the phone's path on purpose"
+    },
+    {
+      "case": "MSP-738-2",
+      "line": "phone-org console: WebSocket connection to 'ws://192.168.77.21:50483/ws/agent-package-definitions?access_token=…' failed: Connection closed before receiving a handshake response",
+      "known": true,
+      "cause": "the case stopped the node or refused the phone's path on purpose"
+    },
+    {
+      "case": "MSP-738-2",
+      "line": "phone-team console: WebSocket connection to 'ws://192.168.77.21:50483/ws/agent/reach_agent_956ab7305df84cfc9ecbbcd9037ee1d3?access_token=…' failed: Connection closed before receiving a handshake response",
+      "known": true,
+      "cause": "the case stopped the node or refused the phone's path on purpose"
+    },
+    {
+      "case": "MSP-738-2",
+      "line": "phone-team console: Agent WebSocket error: Error: WebSocket error\n    at t.onerror (http://192.168.77.21:50483/mobile/_nuxt/Cbl2aLy_.js:1069:5003)",
+      "known": true,
+      "cause": "the case stopped the node or refused the phone's path on purpose"
+    },
+    {
+      "case": "MSP-738-2",
+      "line": "phone-agent console: WebSocket connection to 'ws://192.168.77.21:50483/ws/agent/reach_agent_956ab7305df84cfc9ecbbcd9037ee1d3?access_token=…' failed: Connection closed before receiving a handshake response",
+      "known": true,
+      "cause": "the case stopped the node or refused the phone's path on purpose"
+    },
+    {
+      "case": "MSP-738-2",
+      "line": "phone-agent console: Agent WebSocket error: Error: WebSocket error\n    at t.onerror (http://192.168.77.21:50483/mobile/_nuxt/Cbl2aLy_.js:1069:5003)",
+      "known": true,
+      "cause": "the case stopped the node or refused the phone's path on purpose"
+    },
+    {
+      "case": "MSP-738-2",
+      "line": "phone-org console: WebSocket connection to 'ws://192.168.77.21:50483/ws/agent/reach_planner_24dd33da5150480b8fef344f8d505967?root_kind=agent_org&root_run_id=reach_org_5dc6139ce8e54af8ad7cbb9f12238395&access_token=…' failed: Connection closed before receiving a handshake response",
+      "known": true,
+      "cause": "the case stopped the node or refused the phone's path on purpose"
+    },
+    {
+      "case": "MSP-738-2",
+      "line": "phone-org console: Agent WebSocket error: Error: WebSocket error\n    at t.onerror (http://192.168.77.21:50483/mobile/_nuxt/Cbl2aLy_.js:1069:5003)",
+      "known": true,
+      "cause": "the case stopped the node or refused the phone's path on purpose"
+    },
+    {
+      "case": "MSP-738-2",
+      "line": "phone-team console: WebSocket connection to 'ws://192.168.77.21:50483/ws/run-status?access_token=…' failed: Connection closed before receiving a handshake response",
+      "known": true,
+      "cause": "the case stopped the node or refused the phone's path on purpose"
+    },
+    {
+      "case": "MSP-738-2",
+      "line": "phone-agent console: WebSocket connection to 'ws://192.168.77.21:50483/ws/projects?access_token=…' failed: Connection closed before receiving a handshake response",
+      "known": true,
+      "cause": "the case stopped the node or refused the phone's path on purpose"
+    },
+    {
+      "case": "MSP-738-2",
+      "line": "phone-org console: WebSocket connection to 'ws://192.168.77.21:50483/ws/agent-team/reach_team_9f4719f4682945cb8dfc5d8be4c302fe?access_token=…' failed: Connection closed before receiving a handshake response",
+      "known": true,
+      "cause": "the case stopped the node or refused the phone's path on purpose"
+    },
+    {
+      "case": "MSP-738-2",
+      "line": "phone-org console: Team WebSocket error: Error: WebSocket error\n    at t.onerror (http://192.168.77.21:50483/mobile/_nuxt/Cbl2aLy_.js:1069:5003)",
+      "known": true,
+      "cause": "the case stopped the node or refused the phone's path on purpose"
+    },
+    {
+      "case": "MSP-738-2",
+      "line": "phone-team console: WebSocket connection to 'ws://192.168.77.21:50483/ws/agent-package-definitions?access_token=…' failed: Connection closed before receiving a handshake response",
+      "known": true,
+      "cause": "the case stopped the node or refused the phone's path on purpose"
+    },
+    {
+      "case": "MSP-738-2",
+      "line": "phone-agent console: WebSocket connection to 'ws://192.168.77.21:50483/ws/run-status?access_token=…' failed: Connection closed before receiving a handshake response",
+      "known": true,
+      "cause": "the case stopped the node or refused the phone's path on purpose"
+    },
+    {
+      "case": "MSP-738-2",
+      "line": "phone-org console: WebSocket connection to 'ws://192.168.77.21:50483/ws/agent/reach_lead_9a0d126459124ecb92671ec846c135bd?root_kind=agent_team&root_run_id=reach_team_9f4719f4682945cb8dfc5d8be4c302fe&access_token=…' failed: Connection closed before receiving a handshake response",
+      "known": true,
+      "cause": "the case stopped the node or refused the phone's path on purpose"
+    },
+    {
+      "case": "MSP-738-2",
+      "line": "phone-org console: Agent WebSocket error: Error: WebSocket error\n    at t.onerror (http://192.168.77.21:50483/mobile/_nuxt/Cbl2aLy_.js:1069:5003)",
+      "known": true,
+      "cause": "the case stopped the node or refused the phone's path on purpose"
+    },
+    {
+      "case": "MSP-738-2",
+      "line": "phone-agent console: WebSocket connection to 'ws://192.168.77.21:50483/ws/agent-package-definitions?access_token=…' failed: Connection closed before receiving a handshake response",
+      "known": true,
+      "cause": "the case stopped the node or refused the phone's path on purpose"
+    },
+    {
+      "case": "MSP-738-2",
+      "line": "phone-org console: WebSocket connection to 'ws://192.168.77.21:50483/ws/projects?access_token=…' failed: Connection closed before receiving a handshake response",
+      "known": true,
+      "cause": "the case stopped the node or refused the phone's path on purpose"
+    },
+    {
+      "case": "MSP-738-2",
+      "line": "phone-org console: Failed to load resource: net::ERR_EMPTY_RESPONSE",
+      "known": true,
+      "cause": "the case stopped the node or refused the phone's path on purpose"
+    },
+    {
+      "case": "MSP-738-2",
+      "line": "phone-team console: WebSocket connection to 'ws://192.168.77.21:50483/ws/agent-team/reach_team_9f4719f4682945cb8dfc5d8be4c302fe?access_token=…' failed: Connection closed before receiving a handshake response",
+      "known": true,
+      "cause": "the case stopped the node or refused the phone's path on purpose"
+    },
+    {
+      "case": "MSP-738-2",
+      "line": "phone-agent console: WebSocket connection to 'ws://192.168.77.21:50483/ws/agent-collaboration/reach_agent_956ab7305df84cfc9ecbbcd9037ee1d3?access_token=…' failed: Connection closed before receiving a handshake response",
+      "known": true,
+      "cause": "the case stopped the node or refused the phone's path on purpose"
+    },
+    {
+      "case": "MSP-738-2",
+      "line": "phone-org console: WebSocket connection to 'ws://192.168.77.21:50483/ws/agent/reach_agent_956ab7305df84cfc9ecbbcd9037ee1d3?access_token=…' failed: Connection closed before receiving a handshake response",
+      "known": true,
+      "cause": "the case stopped the node or refused the phone's path on purpose"
+    },
+    {
+      "case": "MSP-738-2",
+      "line": "phone-team console: Team WebSocket error: Error: WebSocket error\n    at t.onerror (http://192.168.77.21:50483/mobile/_nuxt/Cbl2aLy_.js:1069:5003)",
+      "known": true,
+      "cause": "the case stopped the node or refused the phone's path on purpose"
+    },
+    {
+      "case": "MSP-738-2",
+      "line": "phone-org console: Agent WebSocket error: Error: WebSocket error\n    at t.onerror (http://192.168.77.21:50483/mobile/_nuxt/Cbl2aLy_.js:1069:5003)",
+      "known": true,
+      "cause": "the case stopped the node or refused the phone's path on purpose"
+    },
+    {
+      "case": "MSP-738-2",
+      "line": "phone-org console: WebSocket connection to 'ws://192.168.77.21:50483/ws/run-status?access_token=…' failed: Error during WebSocket handshake: net::ERR_CONNECTION_RESET",
+      "known": true,
+      "cause": "the case stopped the node or refused the phone's path on purpose"
+    },
+    {
+      "case": "MSP-738-2",
+      "line": "phone-agent console: WebSocket connection to 'ws://192.168.77.21:50483/ws/agent-team/reach_team_9f4719f4682945cb8dfc5d8be4c302fe?access_token=…' failed: Connection closed before receiving a handshake response",
+      "known": true,
+      "cause": "the case stopped the node or refused the phone's path on purpose"
+    },
+    {
+      "case": "MSP-738-2",
+      "line": "phone-agent console: Team WebSocket error: Error: WebSocket error\n    at t.onerror (http://192.168.77.21:50483/mobile/_nuxt/Cbl2aLy_.js:1069:5003)",
+      "known": true,
+      "cause": "the case stopped the node or refused the phone's path on purpose"
+    },
+    {
+      "case": "MSP-738-2",
+      "line": "phone-team console: WebSocket connection to 'ws://192.168.77.21:50483/ws/agent/reach_lead_9a0d126459124ecb92671ec846c135bd?root_kind=agent_team&root_run_id=reach_team_9f4719f4682945cb8dfc5d8be4c302fe&access_token=…' failed: Connection closed before receiving a handshake response",
+      "known": true,
+      "cause": "the case stopped the node or refused the phone's path on purpose"
+    },
+    {
+      "case": "MSP-738-2",
+      "line": "phone-team console: Agent WebSocket error: Error: WebSocket error\n    at t.onerror (http://192.168.77.21:50483/mobile/_nuxt/Cbl2aLy_.js:1069:5003)",
+      "known": true,
+      "cause": "the case stopped the node or refused the phone's path on purpose"
+    },
+    {
+      "case": "MSP-738-2",
+      "line": "phone-agent console: WebSocket connection to 'ws://192.168.77.21:50483/ws/agent/reach_lead_9a0d126459124ecb92671ec846c135bd?root_kind=agent_team&root_run_id=reach_team_9f4719f4682945cb8dfc5d8be4c302fe&access_token=…' failed: Connection closed before receiving a handshake response",
+      "known": true,
+      "cause": "the case stopped the node or refused the phone's path on purpose"
+    },
+    {
+      "case": "MSP-738-2",
+      "line": "phone-org console: WebSocket connection to 'ws://192.168.77.21:50483/ws/agent-package-definitions?access_token=…' failed: Connection closed before receiving a handshake response",
+      "known": true,
+      "cause": "the case stopped the node or refused the phone's path on purpose"
+    },
+    {
+      "case": "MSP-738-2",
+      "line": "phone-agent console: Agent WebSocket error: Error: WebSocket error\n    at t.onerror (http://192.168.77.21:50483/mobile/_nuxt/Cbl2aLy_.js:1069:5003)",
+      "known": true,
+      "cause": "the case stopped the node or refused the phone's path on purpose"
+    },
+    {
+      "case": "MSP-738-2",
+      "line": "phone-team console: WebSocket connection to 'ws://192.168.77.21:50483/ws/projects?access_token=…' failed: Connection closed before receiving a handshake response",
+      "known": true,
+      "cause": "the case stopped the node or refused the phone's path on purpose"
+    },
+    {
+      "case": "MSP-738-2",
+      "line": "phone-team console: WebSocket connection to 'ws://192.168.77.21:50483/ws/agent/reach_agent_956ab7305df84cfc9ecbbcd9037ee1d3?access_token=…' failed: Connection closed before receiving a handshake response",
+      "known": true,
+      "cause": "the case stopped the node or refused the phone's path on purpose"
+    },
+    {
+      "case": "MSP-738-2",
+      "line": "phone-team console: Agent WebSocket error: Error: WebSocket error\n    at t.onerror (http://192.168.77.21:50483/mobile/_nuxt/Cbl2aLy_.js:1069:5003)",
+      "known": true,
+      "cause": "the case stopped the node or refused the phone's path on purpose"
+    },
+    {
+      "case": "MSP-738-2",
+      "line": "phone-org console: WebSocket connection to 'ws://192.168.77.21:50483/ws/agent/reach_planner_24dd33da5150480b8fef344f8d505967?root_kind=agent_org&root_run_id=reach_org_5dc6139ce8e54af8ad7cbb9f12238395&access_token=…' failed: Connection closed before receiving a handshake response",
+      "known": true,
+      "cause": "the case stopped the node or refused the phone's path on purpose"
+    },
+    {
+      "case": "MSP-738-2",
+      "line": "phone-org console: Agent WebSocket error: Error: WebSocket error\n    at t.onerror (http://192.168.77.21:50483/mobile/_nuxt/Cbl2aLy_.js:1069:5003)",
+      "known": true,
+      "cause": "the case stopped the node or refused the phone's path on purpose"
+    },
+    {
+      "case": "MSP-738-2",
+      "line": "phone-agent console: WebSocket connection to 'ws://192.168.77.21:50483/ws/agent/reach_agent_956ab7305df84cfc9ecbbcd9037ee1d3?access_token=…' failed: Connection closed before receiving a handshake response",
+      "known": true,
+      "cause": "the case stopped the node or refused the phone's path on purpose"
+    },
+    {
+      "case": "MSP-738-2",
+      "line": "phone-agent console: Agent WebSocket error: Error: WebSocket error\n    at t.onerror (http://192.168.77.21:50483/mobile/_nuxt/Cbl2aLy_.js:1069:5003)",
+      "known": true,
+      "cause": "the case stopped the node or refused the phone's path on purpose"
+    },
+    {
+      "case": "MSP-738-2",
+      "line": "phone-team console: WebSocket connection to 'ws://192.168.77.21:50483/ws/run-status?access_token=…' failed: Connection closed before receiving a handshake response",
+      "known": true,
+      "cause": "the case stopped the node or refused the phone's path on purpose"
+    },
+    {
+      "case": "MSP-738-2",
+      "line": "phone-org console: WebSocket connection to 'ws://192.168.77.21:50483/ws/agent-team/reach_team_9f4719f4682945cb8dfc5d8be4c302fe?access_token=…' failed: Connection closed before receiving a handshake response",
+      "known": true,
+      "cause": "the case stopped the node or refused the phone's path on purpose"
+    },
+    {
+      "case": "MSP-738-2",
+      "line": "phone-org console: Team WebSocket error: Error: WebSocket error\n    at t.onerror (http://192.168.77.21:50483/mobile/_nuxt/Cbl2aLy_.js:1069:5003)",
+      "known": true,
+      "cause": "the case stopped the node or refused the phone's path on purpose"
+    },
+    {
+      "case": "MSP-738-2",
+      "line": "phone-agent console: WebSocket connection to 'ws://192.168.77.21:50483/ws/projects?access_token=…' failed: Connection closed before receiving a handshake response",
+      "known": true,
+      "cause": "the case stopped the node or refused the phone's path on purpose"
+    },
+    {
+      "case": "MSP-738-2",
+      "line": "phone-team console: WebSocket connection to 'ws://192.168.77.21:50483/ws/agent-package-definitions?access_token=…' failed: Connection closed before receiving a handshake response",
+      "known": true,
+      "cause": "the case stopped the node or refused the phone's path on purpose"
+    },
+    {
+      "case": "MSP-738-2",
+      "line": "phone-agent console: WebSocket connection to 'ws://192.168.77.21:50483/ws/run-status?access_token=…' failed: Connection closed before receiving a handshake response",
+      "known": true,
+      "cause": "the case stopped the node or refused the phone's path on purpose"
+    },
+    {
+      "case": "MSP-738-2",
+      "line": "phone-org console: WebSocket connection to 'ws://192.168.77.21:50483/ws/agent/reach_lead_9a0d126459124ecb92671ec846c135bd?root_kind=agent_team&root_run_id=reach_team_9f4719f4682945cb8dfc5d8be4c302fe&access_token=…' failed: Connection closed before receiving a handshake response",
+      "known": true,
+      "cause": "the case stopped the node or refused the phone's path on purpose"
+    },
+    {
+      "case": "MSP-738-2",
+      "line": "phone-org console: Agent WebSocket error: Error: WebSocket error\n    at t.onerror (http://192.168.77.21:50483/mobile/_nuxt/Cbl2aLy_.js:1069:5003)",
+      "known": true,
+      "cause": "the case stopped the node or refused the phone's path on purpose"
+    },
+    {
+      "case": "MSP-738-2",
+      "line": "phone-org console: WebSocket connection to 'ws://192.168.77.21:50483/ws/projects?access_token=…' failed: Connection closed before receiving a handshake response",
+      "known": true,
+      "cause": "the case stopped the node or refused the phone's path on purpose"
+    },
+    {
+      "case": "MSP-738-2",
+      "line": "phone-agent console: WebSocket connection to 'ws://192.168.77.21:50483/ws/agent-package-definitions?access_token=…' failed: Connection closed before receiving a handshake response",
+      "known": true,
+      "cause": "the case stopped the node or refused the phone's path on purpose"
+    }
+  ],
+  "failedRequests": [
+    {
+      "case": "MSP-738-2",
+      "label": "phone-org",
+      "url": "http://192.168.77.21:50483/graphql",
+      "error": "net::ERR_EMPTY_RESPONSE"
+    },
+    {
+      "case": "MSP-738-2",
+      "label": "phone-org",
+      "url": "http://192.168.77.21:50483/graphql",
+      "error": "net::ERR_CONNECTION_RESET"
+    },
+    {
+      "case": "MSP-738-2",
+      "label": "phone-org",
+      "url": "http://192.168.77.21:50483/graphql",
+      "error": "net::ERR_EMPTY_RESPONSE"
+    },
+    {
+      "case": "MSP-738-2",
+      "label": "phone-org",
+      "url": "http://192.168.77.21:50483/graphql",
+      "error": "net::ERR_EMPTY_RESPONSE"
+    }
+  ],
+  "openFailures": [],
+  "network": {},
+  "cleanup": {
+    "frontendExited": true,
+    "serversLeft": 0,
+    "rootRemoved": true
+  },
+  "error": null,
+  "runReachability738": {
+    "log": [
+      {
+        "t": 9141,
+        "event": "phones open",
+        "agent": "agent:reach_agent_956ab7305df84cfc9ecbbcd9037ee1d3",
+        "team": "team:reach_team_9f4719f4682945cb8dfc5d8be4c302fe",
+        "org": "org:reach_org_5dc6139ce8e54af8ad7cbb9f12238395"
+      },
+      {
+        "t": 12458,
+        "event": "node stopping"
+      },
+      {
+        "t": 13689,
+        "event": "node stopped",
+        "exitCode": 0,
+        "signal": null
+      },
+      {
+        "t": 28867,
+        "event": "node starting"
+      },
+      {
+        "t": 31476,
+        "event": "node started"
+      },
+      {
+        "t": 44053,
+        "event": "path refused",
+        "destroyed": 39
+      },
+      {
+        "t": 44355,
+        "event": "path passes"
+      }
+    ],
+    "runs": {
+      "teamRun": "reach_team_9f4719f4682945cb8dfc5d8be4c302fe",
+      "leadRun": "reach_lead_9a0d126459124ecb92671ec846c135bd",
+      "agentRun": "reach_agent_956ab7305df84cfc9ecbbcd9037ee1d3",
+      "orgRun": "reach_org_5dc6139ce8e54af8ad7cbb9f12238395",
+      "orgPlanner": "reach_planner_24dd33da5150480b8fef344f8d505967"
+    },
+    "header-agent": [
+      {
+        "at": 1796646391963,
+        "subtitle": "Idle",
+        "dot": "h-2.5 w-2.5 flex-shrink-0 rounded-full bg-green-500",
+        "conversation": true,
+        "unreachableBody": false
+      },
+      {
+        "at": 1796646398008,
+        "subtitle": "Not reachable",
+        "dot": "h-2.5 w-2.5 flex-shrink-0 rounded-full bg-red-500",
+        "conversation": true,
+        "unreachableBody": false
+      },
+      {
+        "at": 1796646428047,
+        "subtitle": "Idle",
+        "dot": "h-2.5 w-2.5 flex-shrink-0 rounded-full bg-green-500",
+        "conversation": true,
+        "unreachableBody": false
+      },
+      {
+        "at": 1796646428321,
+        "subtitle": "Starting",
+        "dot": "h-2.5 w-2.5 flex-shrink-0 rounded-full bg-amber-500 animate-pulse",
+        "conversation": true,
+        "unreachableBody": false
+      },
+      {
+        "at": 1796646428325,
+        "subtitle": "Running",
+        "dot": "h-2.5 w-2.5 flex-shrink-0 rounded-full bg-blue-500 animate-pulse",
+        "conversation": true,
+        "unreachableBody": false
+      },
+      {
+        "at": 1796646428334,
+        "subtitle": "Idle",
+        "dot": "h-2.5 w-2.5 flex-shrink-0 rounded-full bg-green-500",
+        "conversation": true,
+        "unreachableBody": false
+      }
+    ],
+    "header-team": [
+      {
+        "at": 1796646392776,
+        "subtitle": "Idle · in Reach Team",
+        "dot": "h-2.5 w-2.5 flex-shrink-0 rounded-full bg-green-500",
+        "conversation": true,
+        "unreachableBody": false
+      },
+      {
+        "at": 1796646397979,
+        "subtitle": "Not reachable",
+        "dot": "h-2.5 w-2.5 flex-shrink-0 rounded-full bg-red-500",
+        "conversation": true,
+        "unreachableBody": false
+      },
+      {
+        "at": 1796646428017,
+        "subtitle": "Idle · in Reach Team",
+        "dot": "h-2.5 w-2.5 flex-shrink-0 rounded-full bg-green-500",
+        "conversation": true,
+        "unreachableBody": false
+      }
+    ],
+    "header-org": [
+      {
+        "at": 1796646393615,
+        "subtitle": "Idle · in Reach Org",
+        "dot": "h-2.5 w-2.5 flex-shrink-0 rounded-full bg-green-500",
+        "conversation": true,
+        "unreachableBody": false
+      },
+      {
+        "at": 1796646398008,
+        "subtitle": "Not reachable",
+        "dot": "h-2.5 w-2.5 flex-shrink-0 rounded-full bg-red-500",
+        "conversation": true,
+        "unreachableBody": false
+      },
+      {
+        "at": 1796646428043,
+        "subtitle": "Stopped · in Reach Org",
+        "dot": "h-2.5 w-2.5 flex-shrink-0 rounded-full bg-gray-400",
+        "conversation": true,
+        "unreachableBody": false
+      }
+    ],
+    "cleanup": {
+      "browserClosed": true,
+      "proxyClosed": true,
+      "nodeStopped": true
+    }
+  },
+  "summary": {
+    "cases": {
+      "MSP-01": "Pass",
+      "MSP-02": "Pass",
+      "MSP-738-1": "Pass",
+      "MSP-738-2": "Pass",
+      "MSP-738-3": "Pass"
+    },
+    "unknownBrowserErrors": 0
+  },
+  "finishedAt": "2026-12-07T12:28:15.042Z"
+}

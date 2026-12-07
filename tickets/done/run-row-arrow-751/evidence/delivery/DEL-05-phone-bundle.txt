@@ -1,0 +1,3 @@
+# DEL-05-phone-bundle  commit 6a2b37bba6  start 13:24:34  load averages: 42.63 53.12 56.00
+# pnpm -C autobyteus-web build:mobile-web
+# end 13:25:01 exit 0

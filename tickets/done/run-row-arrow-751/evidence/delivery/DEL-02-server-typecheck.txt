@@ -1,0 +1,7 @@
+# DEL-02-server-typecheck  commit 6a2b37bba6  start 13:22:27  load averages: 111.82 53.28 55.87
+# pnpm -C autobyteus-server-ts typecheck
+[typecheck] server src (tsconfig.build.json): 0 errors, exit 0, 10.3s
+[typecheck] server tests (tsconfig.tests.json): 924 errors, exit 2, 33.7s
+[typecheck] production errors: 0; test-file errors: 924 in 291 files (baseline 924 in 291 files)
+[typecheck] PASS
+# end 13:23:17 exit 0
