@@ -311,7 +311,8 @@ the approved design repository's `tickets/done/manage-nodes-professional/ui-ux-s
 
 - **Layout.** Sections top to bottom, each a white card (`border-slate-200`, `rounded-2xl`), each
   node in exactly one: This node · Asking to pair (only while someone asks) · Controlled nodes ·
-  Paired nodes · Found on your private network (only while joined) · Found on your local network.
+  Paired nodes · Found on your private network, or Found on your VPN (only while joined) ·
+  Found on your local network.
   The two node lists are CSS size containers (`.nodes-card`, `container-type: inline-size`), and
   each row lays out its cells by the card's width, not the window's (`NodeRow.vue`,
   `@container`, the compact grid of autobyteus-654 DEC-002): from 48 rem who · Pair · actions on
@@ -344,7 +345,16 @@ the approved design repository's `tickets/done/manage-nodes-professional/ui-ux-s
   the Extensions page only; "Visible on my local network" (`LocalNetworkVisibility.vue`,
   asking to allow the local network first, `LocalAllowPrompt.vue`). While on, it shows "Visible as
   <name> at <address>": this node's local-network address with the port of the window's node (its
-  URL's port), never the app page's own port. In owner windows (the
+  URL's port), never the app page's own port.
+  A **routed** provider (the extension's `networkKind: "routed"`, today **Your VPN**; autobyteus-736,
+  `stores/ownVpnStore.ts`) uses the VPN the node's computer is already on, so the same card says what
+  it sees there: no VPN; one VPN with "Use this network"; several VPNs, one offer each; a different
+  VPN than the one used before, offered and never used by itself; or the VPN app disconnected (the
+  node uses it again by itself when it returns). In use it reads "On Your VPN · <VPN address>", with
+  "Visible on my VPN". While joined (either kind of provider) with another network provider installed,
+  the card links "Switch to <name>": `ProviderSwitchDialog.vue` lists what changes (peers paired over
+  the old provider, nodes this computer reaches over it, a window that would lose the node, the VPN to
+  choose when several are connected), and the node finishes the switch even if this window loses it. In owner windows (the
   desktop's own node, or a node this desktop holds a key for) also:
   - **Controlled by** (`ThisNodeControllers.vue`, `stores/thisNodeAccessStore.ts`): the node's
     owner credentials (`GET /rest/node-access/owner-credentials`): name, since, last used;
@@ -354,7 +364,8 @@ the approved design repository's `tickets/done/manage-nodes-professional/ui-ux-s
   - **Create access code** (`NodeCodePanel.vue`), shown only when the node reports an address
     another computer reaches (`GET /rest/node-access/access-codes/address`): the node makes the
     code (`POST /rest/node-access/access-codes`), shown with its QR, Copy, a 30-minute countdown
-    and the password warning; "Used" once a new entry appears in Controlled by.
+    and the password warning; "Used" once a new entry appears in Controlled by. While Your VPN is in
+    use, a line says the code carries the node's VPN address.
 - **Asking to pair** (`PrivateNetworkCard.vue` part `requests`): requests from nodes this
   AutoByteus does not control, by account over the private network or "<name> at <address>" by
   plain address; Accept / Reject.
@@ -389,8 +400,9 @@ the approved design repository's `tickets/done/manage-nodes-professional/ui-ux-s
   machine, through its network relay, so both records keep the other's machine (autobyteus-661 PC-F2); otherwise the
   pair goes by plain address. A paired
   node shows "Paired · [Paired over Tailscale] · Unpair" (over a private network: its provider's
-  name from the extension list, else the provider id; "Tailscale is not on" beside it while that
-  provider is not the one on, autobyteus-737 REQ-016) and whose it is, from the pairing record's
+  name from the extension list, else the provider id; "Tailscale is not on" beside it, with a hollow
+  dot, while that provider is not the one on, autobyteus-737 REQ-016; a pair made over Your VPN has no
+  machine and reads "Paired over Your VPN") and whose it is, from the pairing record's
   `relation` only (an own node paired by an own grant reads own also when it is not in this
   desktop's list); a "{account}'s node" text names someone else's account only, never the owner's.
   Unpair asks below the row (`unpairDirect` for a controlled node; someone else's node is unpaired
@@ -507,6 +519,14 @@ the approved design repository's `tickets/done/manage-nodes-professional/ui-ux-s
   Pair again. A machine of your own account that this AutoByteus does not control is flagged
   ("You did not add this node…") and comes under control only with its access code (Control, the
   code inline). A node found on both networks appears once, under the private network.
+- **Found on your VPN** (`VpnFoundCard.vue`, routed providers): nodes in neither list that turned on
+  "Visible on my VPN", found by asking every address of a VPN range of /24 or smaller on ports 29695
+  and 8000. A VPN says nothing about whose node it is, so each row offers Control (access code) and
+  Pair (its owner accepts). A larger range, or one the VPN does not say, shows how to add a node by
+  its access code or pair by address instead.
+- **Extensions → Network providers** (`ExtensionCard.vue`): one provider is on per node, so turning a
+  second one on opens the switch dialog above. On a node in a container, Your VPN is "Not available on
+  this node": the container cannot see the computer's VPN.
 - **Changes on both nodes** (`NodeChangeDialog.vue`, `stores/nodeChangeDialogStore.ts`): Pair
   and Unpair on a row run their plan directly; a fixing button (Pair again, Try again) and Remove
   confirm in the dialog. Remove says in words that this AutoByteus gives up control (its access

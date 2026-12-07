@@ -69,8 +69,9 @@ autobyteus-736. A routed provider uses the VPN this computer is already on. Core
 
 - **VPN facts** (`src/remote-access/services/vpn-facts.ts`, `readHostVpns`): each VPN interface (the interface
   classifier's rule) with this computer's address, its `range` and its `acceptedRanges`, read from the routes
-  (macOS `netstat -rn -f inet`, Linux `/proc/net/route`, Windows `Get-NetRoute` through PowerShell; a reading is reused
-  for 2 s). The `range` is the interface's prefix when wider than /32, else the single private route through it
+  (macOS `netstat -rn -f inet`; Linux `ip -4 route show table all`, which also lists a full tunnel's own table, with
+  `/proc/net/route` (the main table only) when `ip` cannot be run; Windows `Get-NetRoute` through PowerShell; a reading
+  is reused for 2 s). The `range` is the interface's prefix when wider than /32, else the single private route through it
   (macOS gives a WireGuard `utun` a /32 address), else `null`. `acceptedRanges` are the private routes through the
   interface or its prefix; for a full tunnel, the private ranges. Every other interface's own network (from its
   address and prefix, always known) and every subnet routed through another interface are then left out, so the LAN

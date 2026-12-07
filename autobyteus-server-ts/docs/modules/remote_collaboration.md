@@ -40,7 +40,9 @@ later slices.
 - A peer record (contract §1 of autobyteus-661): `publicKey`, the peer's node key (base64 SPKI); `address`, where this
   node reaches it; `machine` and `account`, the private network's stable machine ID and the account that added it,
   and `provider`, the network provider extension that machine is on (e.g. `private-network-tailscale`; autobyteus-737:
-  written with `machine` at pairing from the provider that is on; all three `null` when paired by plain address); `relation`, `own` or `teammate` (never control); `sandbox: true` on a host's
+  written with `machine` at pairing from the provider that is on). A pair made over a routed provider's VPN (Your VPN,
+  autobyteus-736) has `provider` alone, with `machine` and `account` `null`; all three are `null` when paired by plain
+  address. `relation`, `own` or `teammate` (never control); `sandbox: true` on a host's
   record of a sandbox it created (autobyteus-581; it changes no route or permission, it labels the peer and lets the
   host's start sweep remove it, [Sandboxes](./sandboxes.md)). A record without `publicKey` (a pair made before node
   keys, written by the migration `20261201_peers_to_node_keys`) is `paired: false`: "Pair again", and the verifier

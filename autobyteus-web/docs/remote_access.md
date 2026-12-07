@@ -77,6 +77,8 @@ AutoByteus does not require or special-case a VPN vendor, and Phone Access never
 
 The node reports the network facts of the computer it runs on (`GET /rest/remote-access/network`; the rules are in `autobyteus-server-ts/docs/features/remote_access.md`, Node Network And Ways To Connect). The desktop turns them into four **ways to connect**, in this order of preference:
 
+The **Your VPN** network provider extension (Settings → Extensions → Network providers) shares its name with the third way below and is a separate thing: it lets a node accept, find and pair with AutoByteus nodes on a VPN, and while it is in use the node also admits clients from that VPN.
+
 | Way (`connectionWay`) | Address used | Trust decision |
 | --- | --- | --- |
 | Company address (`company_address`) | The node's configured address (`AUTOBYTEUS_SERVER_HOST`), or one the user types ("Enter the address your IT gave you") | None: typing it and pressing **Use this address** is the decision |
