@@ -25,7 +25,7 @@ The current code and `implementation-handoff.md` remain authoritative.
 - Why this baseline or implementation revision is recorded: first implementation of the package
 - Approved behavior or requirement IDs affected: REQ-001..008, REQ-011 (BEH-001..005); REQ-009/010 are the re-check's
 - Implementation delta: demo member route and command refusal; demo Messages contract page; composer font property with the `/mobile` root at 16 px, pairing field 16 px, keyboard scroll restore; reconnection's not-reachable rule, its store and the run header; the iOS demo test and the scan test change; the base `origin/personal` 127bc64358 merged (merge commit 8bb13c28c3, no conflict)
-- Changed files or areas: see `implementation-handoff.md` "Key Files Or Areas"; commits 66de618cbc (implementation and ticket documents), 8bb13c28c3 (base merge), 6b50ef8590 (spec type fix), and the evidence commit named in the handoff
+- Changed files or areas: see `implementation-handoff.md` "Key Files Or Areas"; commits 66de618cbc (implementation and ticket documents), 8bb13c28c3 (base merge), 6b50ef8590 (spec type fix), 8d84962915 (the iOS test unfolds the Team's members), and the documents and evidence commits 64c6f0c1ba, 1014aab5b0 and the final one on the branch
 - Local validation and result: `implementation-handoff.md` "Checks Run"
 - Next recipient or routing: the recipient `get_handoff_rules` returns for the direct route (API/E2E)
 - Remaining limitations or risks: `implementation-handoff.md` "Known Risks"
