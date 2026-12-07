@@ -145,6 +145,14 @@ Notes: "What you need to do" (nothing beyond matching node versions), "What chan
 - `verify-packed --registry` first failed in this Mac's corepack 0.34.0, before any check. It passed with corepack 0.37.0 installed in a temporary folder with its own `COREPACK_HOME`; the machine's corepack was not changed.
 - The SDK version commit also names SDK 0.1.2 and AutoByteus 1.5.15-beta.14 in the developer guide's "Links to outside sites".
 
+### Docker node deployment (DR-002, the PM's request of 2026-12-07 through the Solution Designer)
+
+- Condition: update node 50433 (`autobyteus-server-1`) only if nothing is working there. Nodes 8001 and 8003 were already on `v1.5.15-beta.14`.
+- Idle, checked read-only twice at 15:15:47Z right before the update: no process under the server, no agent runtime or detached script, no busy-runs file, no data written in 60 s, no application run (`__autobyteus_application_run_lookup` empty). Its only stored runs are two Codex runs of 2026-06-28.
+- Backup first: its `applications` folder, `/Users/normy/autobyteus_org/release-backups-20261207/server-1-applications-before-beta.14` (36 KB, outside every repository).
+- `autobyteus-docker update --name autobyteus-server-1 --version 1.5.15-beta.14`: "Updated to 1.5.15-beta.14" (15:15:47Z to 15:17:13Z).
+- Check: `autobyteus-docker status` shows `1.5.15-beta.14` on all three nodes; `GET http://localhost:50433/rest/health` 200; the server runs from `packages/1.5.15-beta.14`; no app-data migration ran; no ERROR or FATAL line in `server.log`.
+
 ## Post-Finalization Cleanup
 
 - Deleted, each first confirmed contained in `origin/personal`: remote `codex/autobyteus-749-application-header-and-links` and `finalize/application-sdk-0.1.2-749`; local `codex/autobyteus-749-application-header-and-links`, `codex/autobyteus-749-api-e2e-r1`, `finalize/application-sdk-0.1.2-749`.
