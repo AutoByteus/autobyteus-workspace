@@ -112,3 +112,35 @@ None.
 ## Rollback Criteria
 
 Revert the merge on `personal` if the demo or the phone screens regress. No stored data changes, so reverting is safe. Nothing has been published.
+
+## Finalization Record (2026-12-07)
+
+- Ticket branch commit: `ab0dc51af4` (on API/E2E's `b381e96c32`)
+- Ticket branch push: `codex/ios-1515-demo-fixes-738`, new remote branch at `ab0dc51af4`
+- Pipelines triggered: "Application SDK Release" run `47794808166` on the ticket branch (a new branch's push): `success`; "Verify the four packages" passed, "Publish to npm" skipped. The push to `personal` started no run.
+- Target advanced after verification: `No` (`origin/personal` was `127bc64358` right before the push), so no re-integration and no re-verification
+- Merge into target: `b08d945ecd` (`--no-ff`, on `finalize/ios-1515-demo-fixes-738`); its tree equals the ticket branch's tree
+- Gates on the merged state: Secret Gate pass; artifact hygiene pass; licensing pass (on the ticket commit)
+- Push of `personal`: `127bc64358..b08d945ecd`, then this record commit
+- **Safe to submit the build from `b08d945ecd`: yes**, on API/E2E's evidence. `git diff --name-only 8d84962915 b08d945ecd -- . ':!tickets' ':!docs' ':!autobyteus-web/docs' ':!autobyteus-web/tests'` is empty: no app source differs from what was validated. Limits: iOS 27 and real devices not run; a later tag with more commits needs its own check.
+- User's checkout (`/Users/normy/autobyteus_org/autobyteus-workspace-superrepo`, on `personal`): fast-forwarded `127bc64358` → `b08d945ecd`, and again to this record commit; its 48 uncommitted entries unchanged
+- Repository finalization status: `Completed`
+
+## Post-Finalization Cleanup
+
+- API/E2E worktree `autobyteus-worktrees/ios-1515-demo-fixes-738-api-e2e`: removed (it held only untracked `dist/` build output)
+- Local branches `codex/ios-1515-demo-fixes-738-api-e2e` and `codex/ios-1515-demo-fixes-738`: deleted (merged)
+- Remote branch `codex/ios-1515-demo-fixes-738`: deleted (merged)
+- Ticket worktree `autobyteus-worktrees/ios-1515-demo-fixes-738` and `finalize/ios-1515-demo-fixes-738`: removed right after this record commit is pushed
+- Processes, simulators and temp folders of this ticket: none left (checked)
+- Not this ticket's, left as it is: the detached worktree `ios-1515-presubmit-734`
+
+## Final Status
+
+- Verification complete: `Yes` (from the evidence)
+- Repository finalization complete: `Yes`
+- Applicable release/deployment/rollout complete or not required: `Yes` (not required)
+- Applicable safe cleanup complete or not required: `Yes`
+- Unresolved blocker: `None`
+- Successful terminal package eligible for return: `Yes`
+- Terminal package sent to the Solution Designer: sent after this record commit
