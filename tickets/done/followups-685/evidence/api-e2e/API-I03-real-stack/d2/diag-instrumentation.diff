@@ -1,0 +1,39 @@
+--- /tmp/api685h/clone/autobyteus-web/tests/e2e/owner-scoped-file-reads-probe.mjs	2026-12-07 14:02:01
++++ zz-api685h-diag-probe.mjs	2026-12-07 14:34:37
+@@ -638,6 +638,27 @@
+     await orgRun.waitFor({ timeout: 120000 });
+     if (await orgRun.getAttribute('aria-expanded') !== 'true') await page.locator(`[data-test="agent-org-run-disclosure-${setup.orgRunId}"]`).click();
+     const managerFile = fileOf('org direct agent');
++    await page.evaluate(() => {
++      const app = document.querySelector('#__nuxt').__vue_app__;
++      const pinia = app.config.globalProperties.$pinia; const router = app.config.globalProperties.$router;
++      const log = window.__diag = []; const ids = new Map(); const t0 = performance.now(); const at = () => Math.round(performance.now() - t0);
++      const idOf = (s) => { if (!s) return null; if (!ids.has(s)) ids.set(s, ids.size + 1); return 'T' + ids.get(s); };
++      const sel = pinia._s.get('agentSelection'); let last = idOf(sel.selectionIntent);
++      log.push([at(), 'intent-initial', last, JSON.stringify(sel.subject)]);
++      sel.$subscribe((_m, s) => { const id = idOf(s.selectionIntent); if (id !== last) { log.push([at(), 'intent', id]); last = id; } }, { flush: 'sync' });
++      router.beforeEach((to) => { log.push([at(), 'beforeEach', to.fullPath.slice(0, 140)]); });
++      router.afterEach((to) => { log.push([at(), 'afterEach', to.fullPath.slice(0, 140)]); });
++      document.addEventListener('click', (e) => { log.push([at(), 'click', (e.target.innerText || e.target.getAttribute('data-test') || '').slice(0, 40)]); }, true);
++      const tabOf = () => document.querySelector('[data-test="right-side-tab-list"] [role="tab"][aria-selected="true"]')?.getAttribute('data-tab-name') ?? null;
++      let tab = tabOf(); log.push([at(), 'tab-initial', tab]);
++      const ac = pinia._s.get('activeContext');
++      const scopeOf = () => { try { const t = ac.activeWorkspaceTarget; const m = t && t.collaborationMessages; return t ? (t.kind + '|' + (m ? m.rootKind + ':' + String(m.rootRunId).slice(0, 12) : '-')) : null; } catch (e) { return 'err:' + e.message; } };
++      let scope = scopeOf(); log.push([at(), 'scope-initial', scope]);
++      const checkScope = () => { const n = scopeOf(); if (n !== scope) { log.push([at(), 'scope', n]); scope = n; } };
++      setInterval(checkScope, 5);
++      router.afterEach(() => { checkScope(); });
++      new MutationObserver(() => { checkScope(); const n = tabOf(); if (n !== tab) { log.push([at(), 'tab', n]); tab = n; } }).observe(document.body, { subtree: true, attributes: true, childList: true });
++    });
+     const clickedAt = Date.now();
+     await page.locator(`[data-test="agent-org-agent-row-${managerFile.subject.agentRunId}"]`).click();
+     // At once, as B-003's user did before 751's settle wait: the Org is still opening.
+@@ -651,6 +672,8 @@
+       samples.push({ at, artifacts: text.includes('AGENT ARTIFACTS') || text.includes(managerFile.path), messages: /^Messages\b/.test(text), text });
+     }
+     await shot('B-008-org-open-artifacts-pick');
++    const diag = await page.evaluate(() => window.__diag);
++    fs.writeFileSync(path.join(outputDir, 'diag-B-008.json'), JSON.stringify({ pickedAfterClickMs: pickedAt - clickedAt, samples, diag }, null, 1));
+     for (const sample of samples) assert(sample.artifacts && !sample.messages, `the panel stays on Artifacts at ${sample.at} ms`, { samples });
+     return { samples, pickedAfterClickMs: pickedAt - clickedAt };
+   }],

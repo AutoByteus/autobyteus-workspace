@@ -954,3 +954,104 @@ Written after the push of the merge, the way earlier rounds recorded theirs. Thi
 - This record: committed on `finalize/followups-685-round-e3` and pushed to `origin/personal` as the commit that follows `fda2356f0a`.
 - The user's checkout (`/Users/normy/autobyteus_org/autobyteus-workspace-superrepo`, on `personal`): `git fetch`, then `git merge --ff-only origin/personal` after this record's push, only if it is on `personal` with no local commits and git accepts it; nothing is stashed, reset or checked out there. Its six locally modified files under `tickets/done/antigravity-tool-argument-visibility/` and `tickets/done/embedded-browser-open-tab-investigation/` do not overlap the files the merge changes. The result (commit, or why not) is in the terminal message.
 - Cleanup, after this record's push: delivery's own (`git worktree remove --force` of `/Users/normy/autobyteus_org/autobyteus-worktrees/followups-685-delivery-e3`, `git worktree prune`, the local branches `finalize/followups-685-round-e3` and `delivery/followups-685-round-e3`, `/tmp/del685e3`), and, because this is the last round, the ticket's own: the worktree `/Users/normy/autobyteus_org/autobyteus-worktrees/followups-685` and the local branch `codex/followups-685`, **only after** `git status` there shows nothing of a teammate's uncommitted (its only untracked ticket files are the architecture reviewer's two Round D2 documents, now archived byte-identically, and regenerable `dist/` build folders). The remote branch `origin/codex/followups-685` stays. API/E2E's `/tmp/api685` and the designer's `/tmp/sd685*` are theirs and are left alone.
+
+# Delivery / Release / Deployment Report — autobyteus-685 (followups-685), Round H
+
+Delivery ran in one round, `DR-009`: merged the moved base into a delivery branch, ran the merge's rerun plan, verified from the evidence, synced docs, archived the ticket again and finalized without a release.
+
+## Release / Publication / Deployment Scope
+
+Finalize Round H on `origin/personal`, without a release: the PM asked for "your next round, normal route, no release" (SR-019).
+
+## Project Release Guide
+
+- Guide: `RELEASE.md` at the repository root, revision `f40cb87d18` (testing rules: `TESTING.md`, `77227df91d`).
+- Deviations from the guide and why: none.
+
+## Handoff Summary
+
+- Handoff summary artifact: `tickets/done/followups-685/handoff-summary.md`
+- Handoff summary status: `Updated` (Round H)
+
+## Initial Delivery Integration Refresh
+
+- Bootstrap base: `f40cb87d18`. Latest tracked base: `origin/personal` `7a1ae3d340` (28 commits: autobyteus-749 application header and links, beta `v1.5.15-beta.14`, Application SDK 0.1.2).
+- Method: `git merge --no-ff origin/personal` into `delivery/followups-685-round-h` (cut at `0c5847def1`), merge commit `ffc81e87d8`, no conflicts. No checkpoint commit was needed (the validated state was committed).
+- Sets: own 5 files outside `tickets/` (`useRightSideTabs.ts`, its contextual-default spec, `docs/chat.md`, `docs/agent_execution_architecture.md`, `owner-scoped-file-reads-probe.mjs`); incoming 102 files; both: none.
+
+### Rerun plan for the integrated base commits
+
+| Step | What | Result |
+| --- | --- | --- |
+| 1 cheap gates | both typechecks; `check:contract-dist` (the base changed `autobyteus-application-sdk-contracts`) | `DEL-I02`, `I03`, `I04`: pass. `codegen:check` not needed: no GraphQL operation or generated file on either side |
+| 2 files both sides changed | none | nothing |
+| 3 the ticket's own tests that exercise an incoming file | its spec is run in any case; its probe cases B-008, B-009, B-010 drive the run tree, the right tabs and the Artifacts view | `DEL-I05`: 14 of 14. The probe cases stand: the incoming web changes are the applications feature (its components, store, desktop links, the left strip's running-application tile) and the server changes its application routes, permissions and storage |
+| 4 incoming tests that exercise a ticket file | none: no incoming file imports `useRightSideTabs`; the one incoming change to a workspace probe (`workspace-responsive-probe.mjs`) is in its application-page scenario, which asserts the workspace's right tools are absent there | nothing |
+| 5 a change that alters how a layer runs | none: no lockfile, configuration, test setup, probe fixture or schema; `package.json` changes are versions and two script lines | nothing |
+| 6 lists both sides extend | none | nothing |
+
+Everything else stands with the commit it passed on, whole-suite results included.
+
+## Verification
+
+- Evidence judgement: `Sufficient`; no user check needed; no `DEC-*` decision.
+
+| Acceptance criterion | Result | Evidence relied on |
+| --- | --- | --- |
+| AC-H1 (a pick with no run shown stays; ordinary picks and D-17 unchanged) | `Proven` | `API-K01-specs/h4-cd-fix.txt` (14 passed) and `h4-cd-base.txt` (4 failed on the base's composable); `API-K02-real-stack/h4-probe-whole/` (B-008 and B-009 Artifacts at 0.3, 3, 15 s; 11 of 11); `h4-gap/diag-B-008.json` (the forced gap pick is kept); `API-K04-b010-review-fix/` (B-010 passes twice on the fix, fails on the regressed composable) |
+| AC-H2 (the doc bullet) | `Proven` | the diff against `agentRunStreamReconnection.ts` and the section's table, read by delivery |
+| AC-H3 (no data, server or rule change) | `Proven` | the 5 files above |
+
+- Final validation confidence: 95 % (API/E2E), no category below 90 %.
+- Reused by impact: the whole web suite (6751 passed, 1 unrelated failure = FU-H-1) and the whole phone probe, run on `c63eb934eb`.
+- Not tested: the accepted residual (SR-020: a pick while Org A is shown, during an open of Org B); browser Back in the packaged desktop app.
+- Findings of delivery: `FU-H-2` (follow-up, not urgent, outside this round).
+
+## Release Decision
+
+- `No release` (the PM's request; the guide's default).
+
+## Docs Sync Result
+
+- `Pass` (`docs-sync-report.md`, Round H). Delivery changed no long-lived doc.
+
+## Ticket State Transition
+
+- Ticket moved to `tickets/done/followups-685`: `Yes` (again; SR-019 had moved it to `tickets/in-progress/` for this round).
+
+## Version / Tag / Release Commit
+
+- None.
+
+## Repository Finalization
+
+@@FINALIZATION@@
+
+## Release / Publication / Deployment
+
+- Applicable: `No`
+- Pipelines triggered and their results: @@PIPELINES@@
+- Release/publication/deployment result: `Not required`
+- Release notes: updated for the next stable release.
+
+## Post-Finalization Cleanup
+
+@@CLEANUP@@
+
+## Environment Or Persisted-Data Transition Notes
+
+- None: no stored data, migration or server change.
+
+## Verification Checks
+
+- At the integrated state: `DEL-I01` to `DEL-I05`.
+- Before each push: secret gate and repository hygiene check (results in "Repository Finalization").
+
+## Rollback Criteria
+
+- Revert the merge commit on `personal`. Roll back if a right-panel tab no longer follows the run's default after switching runs, or a picked tab is lost while a run opens.
+
+## Final Status
+
+@@FINAL@@
+

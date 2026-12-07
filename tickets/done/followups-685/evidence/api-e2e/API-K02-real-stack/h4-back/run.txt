@@ -1,0 +1,5 @@
+start 16:48:16 { 11.79 11.34 13.10 }
+end 16:48:56 exit 0
+[2026-12-07T15:48:42.782Z] B-010 start: THROWAWAY (API/E2E 685 X4): a pick made after opens settled, then browser Back to the Org: the selected tab
+[2026-12-07T15:48:54.591Z] B-010 Pass
+{"result":"Pass","cases":{"T-API":"Not Run (filtered)","B-001":"Not Run (filtered)","B-002":"Not Run (filtered)","B-003":"Not Run (filtered)","B-008":"Not Run (filtered)","B-010":"Pass","B-009":"Not Run (filtered)","B-004":"Not Run (filtered)","B-005":"Not Run (filtered)","B-006":"Not Run (filtered)","B-007":"Not Run (filtered)"},"failures":[],"cleanup":{"frontend":{"pid":80340,"status":"terminated","exit":"SIGTERM"},"backend":{"pid":80288,"status":"terminated","exit":0},"dataCopyRemoved":"/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/owner-scoped-reads-run-YUVVzO"},"evidencePath":"/private/tmp/api685h/h4-back/evidence.json"}

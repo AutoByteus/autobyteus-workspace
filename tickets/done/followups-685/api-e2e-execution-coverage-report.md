@@ -604,3 +604,357 @@
 - Not proven, user-only or accepted risk: `None`.
 - Next recipient: `/delivery_engineer`.
 - Notes: validated commit `8754accb99`. OBS-E3-1 is for the designer.
+
+---
+
+# API/E2E Execution Coverage Report — Round H (H1, H2)
+
+## Round
+
+- Coverage investigation: `api-e2e-coverage-investigation.md`, section "Round H".
+- Revision: `API-REV-H`. Progress log: section "Round H".
+- Trigger: IR-H1, `c63eb934eb` (fix `19d57ba0d5`), base `origin/personal` `f40cb87d18`.
+- Prior round: Round E3 (`API-REV-E3`, Pass).
+- Evidence folder: `evidence/api-e2e/` (`API-I01…I07`).
+- Load: one heavy run at a time, `--maxWorkers=2`. The machine's load was 35–160 throughout, mostly from system daemons. Every
+  run records its load.
+  - I held my real-stack run while another agent's phone probe (`/private/tmp/api749r2`) was running.
+  - **The B-008 failure shows only under this load.** It is a real timing gap in the product, not a slow test (API-I03).
+
+## Routing Classification
+
+- Task size: `Small`. Architectural risk: `Low`. Input route: `Direct Low-Risk`.
+- Result: **Fail** → `/code_reviewer` (failure-origin review). My classification: **Local Fix**. The requirement and the
+  design's fix rule are clear; the chosen identity for "the open" (the selection intent token) is cleared about 10 ms before
+  that open's scope arrives.
+
+## Tested Builds And Environments
+
+| Env ID | Commit Tested | Platform / OS | Runtime, Browser, Or App Build | Other Settings That Matter |
+| --- | --- | --- | --- | --- |
+| ENV-I1 | `c63eb934eb`, my `git clone --no-local` at `/tmp/api685h/clone` (server built, Nuxt prepared) | macOS arm64, Node 22 | vitest (web); guards | `env -i`, a fresh HOME per run |
+| ENV-I2 | the same | macOS arm64 | `owner-scoped-file-reads-probe.mjs`: the server's `dist/app.js`, Nuxt dev, the system **Google Chrome** (`--browser-executable`), 1600×1000 | a synthetic seed under `/private/tmp/api685h/seed` (copied per run); `env -i`; the probe's node credential is never printed |
+
+## Cases
+
+| Case ID | Criteria | Boundary / Surface | Command Or Steps | Env | Result | Evidence Files | Look For | Notes |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| API-I01 | AC-H1 (red first) | unit (web) | `useRightSideTabs.contextualDefault.spec.ts` at the fix, and with `useRightSideTabs.ts` from the base | ENV-I1 | Pass | `API-I01-specs/spec-fix.txt`, `spec-base.txt` | fix `8 passed`; base `1 failed \| 7 passed` (`expected 'teamMembers' to be 'artifacts'`) | the spec reproduces the order "open begins → pick → scope arrives" only while the token is still set |
+| API-I02 | AC-H1 (the token's lifetime) | unit (web), throwaway | `useRightSideTabs.apiProbe.spec.ts` (copied in, run, removed): X1, X2, **X3** | ENV-I1 | X3 **Fail** (a defect); X1, X2 observations | `API-I02-token-lifetime/*` | X3: token begun, token cleared (the route guard), pick, scope arrives → `expected 'teamMembers' to be 'artifacts'` | X3 is the deterministic form of API-I03's failure. X1/X2: see OBS-H-1 |
+| API-I03 | AC-H1 (rendered) | browser, real stack | B-008 (Org: member click, then Artifacts at once) alone ×4, after B-003 ×3, with B-003 and B-009 ×1; two instrumented runs (d1, d2) | ENV-I2 | **Fail** | `API-I03-real-stack/<run>/run.txt`, `evidence.json`, `B-008-*.png`; `d1/`, `d2/diag-B-008.json`, `d2/diag-instrumentation.diff` | B-008 failed **3 of 9** (probe-h5, seq-r2, d2; 1-min loads 160, 144, 149): the panel shows the Org's Messages at 0.3, 3 and 15 s. It passed alone 4 of 4 | see "The failure" below. The d2 trace shows the pick landing between the token's clearing and the scope |
+| API-I04 | all | guards | `guard:web-boundary`, `guard:localization-boundary`, `audit:localization-literals` | ENV-I1 | Pass | `API-I04-guards/*` | "Passed"; "Passed with zero unresolved findings" | — |
+| API-I05 | regression | web, whole | `NUXT_TEST=true vitest run --maxWorkers=2` | ENV-I1 | Pass (1 unrelated flake, OBS-H-3) | `API-I05-web-suite/test-nuxt-summary.txt`, `projectStore-alone-x3.txt` | `1 failed \| 860 passed \| 1 skipped` files; `1 failed \| 6751 passed \| 3 skipped` tests; the failed file passes alone 3/3 (13/13) | due once per ticket (web source); started at a 1-minute load of 161 |
+| API-I06 | regression | phone bundle, whole | `pnpm -C autobyteus-web test:e2e:mobile-shell` | ENV-I1 | Pass | `API-I06-phone/phone-summary.txt`, `mobile-shell-probe.json` | `mobile-shell probe: Pass`, 131 cases Pass, none failed (14:49–15:51, start load 69); system Chrome; `build:mobile-web` in my clone first | due: `stores/agentTeamRunStore.ts` imports `useRightSideTabs` |
+| API-I07 | AC-H2, AC-H3 | diff | the bullet against `agentRunStreamReconnection.ts` (header comment, `attempt()`) and the section's table; `git diff --stat f40cb87d18 c63eb934eb` | — | Pass | this report | the bullet says what `attempt()` does (open the socket; the first snapshot is the catch-up), as the table's row does | product files: `useRightSideTabs.ts`, its spec, two docs, the probe. No server, stored data or rule file |
+| API-I08 | AC-H1 (the Team case, requested as optional) | browser, real stack | **new durable case B-009**: a Team member click, then Artifacts at once; samples at 0.3, 3, 15 s | ENV-I2 | Pass (1 run) | `API-I03-real-stack/probe-h5/evidence.json`, `B-009-team-open-artifacts-pick.png` | Artifacts selected at every sample and the member's file listed | pick 489 ms after the click |
+
+## The failure (API-I03, API-I02 X3)
+
+- **What the user sees.** In the Workspaces view, the user unfolds an Org, clicks a member, then picks Artifacts at once. The
+  right panel goes back to the Org tab (Messages) and stays there (0.3 s, 3 s, 15 s). This is REQ-H1's exact case. It happened
+  in 3 of 9 runs at the fix, under a 1-minute load of 144–160.
+- **Why (the d2 trace, ms after the trace began).**
+
+  | ms | Event |
+  | --- | --- |
+  | 46 | the member click; the open begins its intent token T1 |
+  | 83 | `router.beforeEach` to the Org route; **the token is cleared** (`useWorkspaceRouteSelection`'s `onBeforeRouteUpdate` → `invalidateSelectionIntent`, because `memberAddress` and `orgRunId` change the route key) |
+  | 84 | **the Artifacts click**; `selectTabExplicitly` records `explicitTabIntent = null` |
+  | 86 | the Artifacts tab is selected |
+  | 93 | `router.afterEach`; the Org's scope arrives (`agent_org_direct_agent`, `agent_org:<id>`) |
+  | 119 | the contextual default applies: `teamMembers` |
+
+  - `useWorkspaceHistorySubjectActions.execute` commits the open, then `router.push`es the Org route. The route update's guard
+    clears the token **before** the route, and so the scope, is updated. That gap was 8–10 ms in d1 and d2 and
+    spans real time: the click at 84 ms is a separate browser task.
+  - A pick inside the gap has no token. `applyContextualDefault` then sees `explicitTabIntent === null` and applies the
+    default.
+  - The code comment in `useRightSideTabs.ts` (lines 29–30) assumes "the selection clears its token when it commits, which is
+    when the scope arrives". The trace shows otherwise.
+- **d1, for contrast.** The open finished by 91 ms and the pick came at 122 ms, after the scope, so it held. A pick **before**
+  83 ms holds too (the implementer's spec). Only the gap loses, and load widens it.
+- **The base** loses every pick made before the scope arrives (the implementer's H-04 base Fail; API-I01 red). The fix narrows the loss to the gap; it
+  does not close it.
+- **Where the gap applies (from the code, not run).** It applies to any open that changes the route key. On a plain
+  `/workspace`, a Team member click pushes no route (`AppLeftPanel.onRunningRunSelected` returns on the current route), so its
+  token stays set and B-009 has no gap. A Team member opened **while an Org is shown** does push `/workspace`, and the
+  active target follows the route first. So the same guard-then-scope order applies there.
+- **For the fix (a suggestion, not a design).** The design's fix rule offers "the selection the run-tree click starts, or the
+  target's root run" as the open's identity. A pick made while the open's token is already cleared but its scope has not
+  arrived should still belong to that open. X3 (`API-I02`, kept as `useRightSideTabs.apiProbe.spec.ts.txt`) is a ready red
+  spec for it.
+
+## Observations
+
+- **OBS-H-1 (hardening, not a failure).** With the fix, a pick is never released. A later scope change with no observed new
+  intent keeps the picked tab, where the default would apply (X1: an open begun and committed while no tabs host is mounted;
+  X2: a scope change with no new open). I found no reachable real path for either. Navigation and opens begin an intent while
+  the host is mounted (`AppLeftPanel`, the run tree, `chatLaunchService`). If the identity is revised, releasing the pick once
+  its scope applies would remove the question.
+- **OBS-H-2 (environment, for the probe's users).** With Playwright's Chrome for Testing 1208/1217, every `/ws` upgrade was
+  refused (`NODE_CREDENTIAL_REQUIRED`): that browser did not send the context's extra HTTP header on WebSocket upgrades. The
+  page showed "AgentRun … could not be opened: its node refused it" (`API-I03-real-stack/env-probe-h3/`). With the system
+  Google Chrome (`--browser-executable`), all cases ran. The earlier runs probe-h and probe-h2 also hit a Vite cold optimize
+  (`504 Outdated Optimize Dep`) and a strict-mode locator in my first B-009; they are kept as `env-probe-h*` and are not
+  product results.
+
+- **OBS-H-3 (a follow-up candidate, outside this ticket).** In the whole web suite, `stores/__tests__/projectStore.spec.ts`
+  "clears the cache when the bound node changes and ignores late responses" failed once (`:164`, the cache still held p1
+  after the node switch). It passes alone 3 of 3. The test assumes one `nextTick()` is enough for the store to react to
+  `bindNodeContext`, which is a timing assumption under a loaded whole-suite run. Round H touches neither the store nor its
+  spec, and `projectStore` does not import `useRightSideTabs`. It is not urgent: no security or data risk, and I did not run
+  it on the base.
+
+## Acceptance-Criteria Proof
+
+| Acceptance-Criteria ID | Critical | Proven By Case IDs | Result | For A User-Only Or Accepted-Risk Part |
+| --- | --- | --- | --- | --- |
+| AC-H1 | Yes | API-I01, API-I02, API-I03, API-I08 | **Not proven: Fail** | red-first spec Pass; the rendered check fails 3 of 9 (the gap) |
+| AC-H2 | Yes | API-I07 | Proven | — |
+| AC-H3 | Yes | API-I07 | Proven | — |
+
+## Validation Confidence Scorecard (Mandatory)
+
+| Confidence Category | Post-Repository Score | Final Score | What Supports It | Residual Uncertainty | What Could Improve It |
+| --- | --- | --- | --- | --- | --- |
+| Requirement and acceptance-criteria proof | 60% | 55% | the spec red/green; the rendered failure | AC-H1 fails | a fix for the gap |
+| Changed-boundary execution directness | 90% | 95% | the real stack and an in-page trace of the token, route, scope and tab | — | — |
+| Cross-boundary integration realism and mock gap | 85% | 95% | the real router guard, stores and Org open | — | — |
+| Environment, configuration, identity, and fixture fidelity | 90% | 92% | `env -i`, a synthetic seed, the system Chrome | the failure needs load to show | — |
+| Failure, edge-case, lifecycle, and recovery evidence | 85% | 95% | the gap reproduced and explained (d2), with a deterministic spec (X3) | — | — |
+| User-surface, browser, and desktop-shell confidence | 80% | 90% | B-003, B-008, B-009 rendered; screenshots | — | — |
+| Durable regression coverage quality and relevance | 85% | 85% | B-008 catches the gap only under load; B-009 added | no deterministic durable case for the gap yet | X3 as a durable spec with the fix |
+
+- Overall final confidence in the **finding**: 95%; in the change as delivered: **Fail** (AC-H1 not met).
+- Every critical acceptance criterion directly proven: `No` (AC-H1).
+
+## Broader Validation Decision (Mandatory)
+
+- Decision: `Required`, run. Execution mode: `Browser` (the desktop real stack), plus the phone probe.
+- Gap it closed: the spec reproduces only a pick made while the token is set. Only the real router shows when the token is
+  cleared.
+
+## Durable Coverage Changed In The Codebase
+
+- `autobyteus-web/tests/e2e/owner-scoped-file-reads-probe.mjs`: **new case B-009**, the Team case of B-008 (the implementer
+  asked for it as optional). It uses `:not([inert])`, because two member rows share the `data-test` while the tree animates.
+- No test-code review is needed for a Fail round. Re-review it with the next round.
+
+## Temporary Methods And Cleanup
+
+| Item | Owned By This Run | Cleanup Action | Result |
+| --- | --- | --- | --- |
+| `useRightSideTabs.apiProbe.spec.ts` (X1–X3) | Yes | copied into the clone, run, removed; kept as evidence (`.txt`) | removed |
+| `zz-api685h-diag-probe.mjs` (the instrumented copy) | Yes | moved out of the clone to `/tmp/api685h/probe`; its diff kept as evidence | removed from the clone |
+| `/private/tmp/api685h` (clone, seed, runs, homes, logs) | Yes | removed by its exact name at Terminal | kept until Terminal |
+| `/private/tmp/api749r2` (another agent's phone probe) | No | left alone | — |
+
+## Latest Authoritative Result
+
+- Result: **Fail**.
+- Not proven: AC-H1 (the rendered check).
+- Next recipient: `/code_reviewer` (failure-origin review). Classification: Local Fix.
+- Notes: validated commit `c63eb934eb`. OBS-H-1 and OBS-H-2 are not failures.
+
+---
+
+# API/E2E Execution Coverage Report — Round H, round 2 (IR-H2: CR-H-001)
+
+## Round
+
+- Coverage investigation: section "Round H, round 2". Revision: `API-REV-H2`. Progress log: section "Round H, round 2".
+- Trigger: IR-H2, `577287feed` (fix `79b4426c67`), validated in my clone `/tmp/api685h/clone` at that commit.
+- Prior round: `API-REV-H` (Fail, CR-H-001).
+- Load: 7–24 for every run this round (low). So the gap was forced on purpose (API-J03 gap-*), not waited for.
+
+## Routing Classification
+
+- Task size: `Small`. Architectural risk: `Low`. Input route: `Direct Low-Risk`.
+- Result: **Fail** → `/code_reviewer` (failure-origin review). My classification: **Local Fix**.
+
+## Tested Builds And Environments
+
+As Round H (ENV-I1, ENV-I2), at `577287feed`. The server `dist` is unchanged: the round changes no server file.
+
+## Cases
+
+| Case ID | Criteria | Boundary / Surface | Command Or Steps | Env | Result | Evidence Files | Look For | Notes |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| API-J01 | AC-H1 (specs) | unit (web) | the 11 spec files that reference `useRightSideTabs`; the contextual-default spec with `useRightSideTabs.ts` from `19d57ba0d5` | ENV-I1 | Pass | `API-J01-specs/*` | fix `11 passed`, `131 passed`; at `19d57ba0d5` the two new cases fail (`2 failed \| 8 passed`) | the implementer's 9 files plus `ToolCallIndicator.spec.ts` and `localizationLiteralAudit.spec.ts` |
+| API-J02 | AC-H1, D-17 (unchanged) | unit (web), throwaway | `useRightSideTabs.apiProbe.spec.ts`: X1–X5 at the fix, the base and `19d57ba0d5` | ENV-I1 | **Fail** (X4, X5) | `API-J02-token-lifetime/*` | fix: X1–X3 ✓, **X4, X5 ×** (`expected 'artifacts' to be 'progress'`); base: X4, X5 ✓; `19d57ba0d5`: X4 ✓, X5 × | X4/X5: an open settles with no pick; then the user picks Artifacts; then a scope change that begins no token |
+| API-J03 | AC-H1 (rendered; CR-H-001) | browser, real stack | B-003, B-008, B-009 ×3 (the committed probe); **gap variant**: a one-shot `router.beforeResolve` hook clicks Artifacts after the update guard cleared the token and before the route updates; no probe click (`gap-fix/gap-variant.diff`) | ENV-I2 | Pass | `API-J03-real-stack/h2-seq-1..3/`, `gap-fix/`, `gap-prev/` (`diag-B-008.json`) | ×3: all Pass (B-008 picks 84–101 ms after the click; B-009 402–502 ms). Gap at the fix: forced pick at 108 ms (token `null`), scope at 112, **Artifacts at 0.3/3/15 s**. Gap at `19d57ba0d5`: the same order, then `teamMembers` at 140 ms | CR-H-001 resolved, deterministically on the real router |
+| API-J04 | D-17 (unchanged by REQ-H1) | browser, real stack, throwaway case B-010 | open the Org member (the Org's default applies), open the Team member (its default applies, settled 3 s), pick Artifacts, `page.goBack()` to the Org route; the selected tab at +0.3 and +3 s | ENV-I2 | **Fail** | `API-J04-back-navigation/back-fix/`, `back-base/` (`evidence.json`, `B-010-back-to-org.png`), `b010-throwaway-case.diff` | fix: `artifacts`, `artifacts` (the Org's manager shown, its file listed); base: `teamMembers`, `teamMembers` | the real path of X4 |
+| API-J05 | regression | typecheck | `pnpm typecheck` (web) | ENV-I1 | Pass | `API-J05-typecheck/web-typecheck.txt` | `production errors: 0`; test-file errors 85 = baseline; PASS | — |
+| API-I05, API-I06 | regression | whole web suite; whole phone probe | — | — | Pass (reused) | Round H | — | the change stays in `useRightSideTabs.ts` |
+
+## The failure (API-J02 X4/X5, API-J04)
+
+- **What the user sees.** The user opens an Org at a member: the Org tab shows, as D-17 says. They open a Team member: the
+  Team tab shows. They pick Artifacts, then press Back. The Org shows again, still on Artifacts. On the base, the Org gets its
+  default (the Org tab).
+- **Why (the code at `79b4426c67`).**
+  - `followOpen` begins an open at a new token and commits it when the token is cleared.
+  - The open is ended (`openInProgress = null`) **only inside the branch where the user picked during it**
+    (`explicitTabOpen === openInProgress`). An open whose scope arrives with no pick is never ended.
+  - A later pick records `explicitTabOpen = openInProgress`, the stale open. The next scope change (here the Back
+    navigation, which begins no token) is then taken as that open's own scope: `pickedScopeKey` is set, and the default is
+    skipped.
+  - X5: for an open whose token is never cleared (a Team member on plain `/workspace` pushes no route), `openCommitted` stays
+    `false`. The explicit branch then returns without ending it, so the pick holds across every token-less scope change.
+- **Against what.** The module comment's own rule: "Once the open's scope has applied, that scope coming back keeps the
+  pick; another scope releases it and gets its default." Also REQ-H1's "Unchanged" list (D-17) and the base's behavior.
+- **What is not affected.** CR-H-001 is resolved (API-J03). A pick during an open, before or inside the gap, holds.
+- **For the fix (a suggestion).** End the open when its scope applies, picked or not. An open that never clears its token
+  needs its own end. If the Solution Designer instead wants a pick to survive Back, that is a requirement change to D-17,
+  not this fix.
+
+## Acceptance-Criteria Proof
+
+| Acceptance-Criteria ID | Critical | Proven By Case IDs | Result | For A User-Only Or Accepted-Risk Part |
+| --- | --- | --- | --- | --- |
+| AC-H1 | Yes | API-J01, API-J02, API-J03, API-J04 | **Not proven: Fail** | the pick during an open: proven (J03). The unchanged D-17 default after a later scope change: broken (J02 X4/X5, J04) |
+| AC-H2 | Yes | API-I07 | Proven (unchanged) | — |
+| AC-H3 | Yes | API-I07; the round's diff (`useRightSideTabs.ts`, its spec, ticket documents) | Proven | — |
+
+## Validation Confidence Scorecard (Mandatory)
+
+| Confidence Category | Post-Repository Score | Final Score | What Supports It | Residual Uncertainty | What Could Improve It |
+| --- | --- | --- | --- | --- | --- |
+| Requirement and acceptance-criteria proof | 70% | 60% | the gap fixed; the D-17 regression shown | AC-H1 fails | ending the open when its scope applies |
+| Changed-boundary execution directness | 95% | 95% | the real router, a forced gap pick, real Back navigation | — | — |
+| Cross-boundary integration realism and mock gap | 90% | 95% | real stores, guards and history | — | — |
+| Environment, configuration, identity, and fixture fidelity | 92% | 92% | `env -i`, a synthetic seed, the system Chrome | load was low this round; the gap was forced | — |
+| Failure, edge-case, lifecycle, and recovery evidence | 90% | 95% | X1–X5 at three commits; gap and Back on the real stack at two | — | — |
+| User-surface, browser, and desktop-shell confidence | 90% | 92% | screenshots of B-008/B-009/B-010 | Back in the packaged desktop app not tried | — |
+| Durable regression coverage quality and relevance | 85% | 85% | the two new spec cases discriminate; B-009 | no durable case for X4/X5 | X4/X5 as spec cases with the fix |
+
+- Overall final confidence in the **finding**: 95%. The change as delivered: **Fail** (AC-H1).
+
+## Broader Validation Decision (Mandatory)
+
+- `Required`, run: `Browser` on the desktop real stack. Only the real router shows when the token is cleared and that Back
+  begins no token.
+
+## Temporary Methods And Cleanup
+
+| Item | Owned By This Run | Cleanup Action | Result |
+| --- | --- | --- | --- |
+| `useRightSideTabs.apiProbe.spec.ts` (X1–X5) | Yes | copied in, run, removed; kept as `.txt` | removed |
+| `zz-api685h-gap-probe.mjs`, `zz-api685h-back-probe.mjs` | Yes | run from the clone, moved out; kept as diffs | removed from the clone |
+| `useRightSideTabs.ts` swapped to the base / `19d57ba0d5` for red runs | Yes | `git checkout --` after each | clone clean at `577287feed` |
+| `/private/tmp/api685h` | Yes | removed by its exact name at Terminal | kept until Terminal |
+
+## Latest Authoritative Result
+
+- Result: **Fail**. CR-H-001: resolved. New: the D-17 default is skipped after a pick made once an open has settled (X4/X5, B-010).
+- Next recipient: `/code_reviewer` (failure-origin review). Classification: Local Fix.
+- Notes: validated `577287feed`. B-009 still awaits the test-code review with the passing round.
+
+---
+
+# API/E2E Execution Coverage Report — Round H, round 3 (IR-H4, SR-020)
+
+## Round
+
+- Coverage investigation: section "Round H, round 3". Revision: `API-REV-H3`. Progress log: section "Round H, round 3".
+- Trigger: IR-H4, `34ecd8c636` (code `0575203b85`), validated in my clone `/tmp/api685h/clone` at that commit.
+- Prior round: `API-REV-H2` (Fail). The rule is now SR-020's revised REQ-H1 and AC-H1.
+- Load: 7–12 for every run (low). The gap was forced on purpose, as in round 2.
+
+## Routing Classification
+
+- Task size: `Small`. Architectural risk: `Low`. Input route: `Direct Low-Risk`.
+- Result: **Pass**. Durable test code changed in this ticket by me: B-009 (Round H) and B-010 (this round). The code
+  reviewer's CRR-002 plan asks to review them after a pass, so the result goes to `/code_reviewer`.
+
+## Tested Builds And Environments
+
+As Round H (ENV-I1, ENV-I2), at `34ecd8c636`. The round changes no server file.
+
+## Cases
+
+| Case ID | Criteria | Boundary / Surface | Command Or Steps | Env | Result | Evidence Files | Look For | Notes |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| API-K01 | AC-H1 (specs) | unit (web) | the contextual-default spec at the fix and with the base's composable; my throwaway X1–X5; the 11 spec files that reference `useRightSideTabs` | ENV-I1 | Pass | `API-K01-specs/*` | fix `14 passed`; base `4 failed \| 10 passed` (the B-008 order, the gap, the null interim, the empty workspace); X1–X5 `5 passed`; `135 passed` | X4/X5 check outcomes only (an ordinary pick, then a token-less scope change → the default), so they still apply |
+| API-K02 | AC-H1 (rendered), D-17 | browser, real stack | B-003/B-008/B-009 ×2; the forced-gap variant (round 2's `gap-variant.diff`); B-010 throwaway, then **durable** B-010 at the fix and with `79b4426c67`'s composable; the whole owner-scoped probe | ENV-I2 | Pass | `API-K02-real-stack/h4-*/` (`evidence.json`, screenshots, `diag-B-008.json`) | B-008 Artifacts at 0.3/3/15 s (picks 102–103 ms after the click); B-009 Pass; gap: forced pick at 107 ms with the scope null, Artifacts at 0.3/3/15 s; B-010 at the fix: `teamMembers` at +0.3 and +3 s; **B-010 with `79b4426c67`: Fail** (`artifacts`); the whole probe: 11/11 Pass (T-API, B-001…B-010) | the accepted residual (a pick while Org A is shown, during an open of Org B) is not tested: SR-020 accepts it |
+| API-K03 | regression | typecheck | `pnpm typecheck` (web) | ENV-I1 | Pass | `API-K03-typecheck/web-typecheck.txt` | `production errors: 0`; test-file errors 85 = baseline; PASS | — |
+| API-I05, API-I06, API-I07 | regression; AC-H2; AC-H3 | whole web suite; whole phone probe; diff | — | — | Pass (reused) | Round H | — | one flag in one composable; `chat.md` gains one paragraph; no server, stored data or rule file |
+
+## Reading the code against SR-020
+
+- `selectTabExplicitly` sets `pickHeldForNextScope` only when the scope key is null. `applyContextualDefault` consumes it at
+  the next new non-null key. Nothing reads a token.
+- Paths where the scope is null while the user can pick are all "no run shown" under SR-020's wording:
+  - an open still arriving;
+  - a New chat or Team draft before its first message (the selection is no run);
+  - a delegated run still opening (`isSelectedChildOpening`).
+
+  A pick there holds for the run that follows. That is the revised rule, not a gap.
+- The extra line (a no-host pick applied at mount to a shown run clears the flag) matches "a pick made while a run is shown
+  is ordinary": the pick is applied to that run's scope.
+
+## Acceptance-Criteria Proof
+
+| Acceptance-Criteria ID | Critical | Proven By Case IDs | Result | For A User-Only Or Accepted-Risk Part |
+| --- | --- | --- | --- | --- |
+| AC-H1 (SR-020) | Yes | API-K01, API-K02 | Proven | the Org-A-to-Org-B residual is accepted by SR-020 and not tested |
+| AC-H2 | Yes | API-I07 | Proven | — |
+| AC-H3 | Yes | API-I07 and this round's diff | Proven | — |
+
+## Validation Confidence Scorecard (Mandatory)
+
+| Confidence Category | Post-Repository Score | Final Score | What Supports It | Residual Uncertainty | What Could Improve It |
+| --- | --- | --- | --- | --- | --- |
+| Requirement and acceptance-criteria proof | 92% | 96% | the specs red on the base; B-008, the forced gap and B-010 on the real stack | the accepted residual | — |
+| Changed-boundary execution directness | 92% | 96% | the real router: a forced gap pick and real Back navigation | — | — |
+| Cross-boundary integration realism and mock gap | 90% | 95% | real stores, guards and history | — | — |
+| Environment, configuration, identity, and fixture fidelity | 92% | 92% | `env -i`, a synthetic seed, the system Chrome | load low this round; the gap was forced | — |
+| Failure, edge-case, lifecycle, and recovery evidence | 90% | 95% | X1–X5; red runs at the base and `79b4426c67` | — | — |
+| User-surface, browser, and desktop-shell confidence | 90% | 94% | screenshots of B-008/B-009/B-010; the phone probe (Round H) | Back in the packaged desktop app not tried | — |
+| Durable regression coverage quality and relevance | 92% | 95% | the spec's new cases; B-009; **B-010 (red on round 2's code)** | — | — |
+
+- Overall post-repository confidence: 91%. Overall final confidence: 95%. Calculation: a simple average, rounded.
+- Every critical acceptance criterion directly proven: `Yes`. Any final category below `90%`: `No`. Target met: `Yes`.
+
+## Broader Validation Decision (Mandatory)
+
+- `Required`, run: `Browser` on the desktop real stack. Only the real router shows the null scope during an open and that
+  Back begins no open.
+
+## Durable Coverage Changed In The Codebase
+
+- `autobyteus-web/tests/e2e/owner-scoped-file-reads-probe.mjs`:
+  - **B-010 (new):** Org member → Team member (settled) → Artifacts → Back. It asserts the Org's default at +0.3 s and +3 s.
+    It waits on the URL, not on time, for each navigation. It uses `:not([inert])` for the Team member row, like B-009.
+  - **B-009 (Round H):** unchanged.
+  - Both are for the code reviewer's test-code review.
+
+## Temporary Methods And Cleanup
+
+| Item | Owned By This Run | Cleanup Action | Result |
+| --- | --- | --- | --- |
+| X1–X5 spec, gap and back probe copies | Yes | copied into the clone, run, removed | removed; the clone is clean at `34ecd8c636` apart from the B-010 probe file (the same file as committed) |
+| `useRightSideTabs.ts` swapped to the base / `79b4426c67` for red runs | Yes | `git checkout --` after each | restored |
+| `/private/tmp/api685h` | Yes | removed by its exact name at Terminal | kept until Terminal |
+
+## Latest Authoritative Result
+
+- Result: **Pass**, 95%.
+- Not proven, user-only or accepted risk: the Org-A-to-Org-B residual (accepted by SR-020).
+- Next recipient: `/code_reviewer` (the test-code review of B-009 and B-010), then delivery.
+- Notes: validated `34ecd8c636`. OBS-H-2 (Chrome for Testing) and OBS-H-3 (the `projectStore` flake) stand.
+
+## Addendum: CR-T-001 (B-010 timing), after CRR-003
+
+- **Changed (test code only, B-010):**
+  - The preconditions are observed: the collaboration tab's label ("Org" / "Team", from the shown target's root kind) with
+    its default selected, after each open.
+  - "Team" on Artifacts is asserted just before Back.
+  - After Back: bounded waits for the Org's scope (30 s), then for its default (10 s), then the default asserted at
+    +3 s from the Org being shown.
+- **API-K04** (`evidence/api-e2e/API-K04-b010-review-fix/`):
+  - at `53e3884c3e` (product = `34ecd8c636`): Pass ×2 (loads 6–7);
+  - with `79b4426c67`'s composable: **Fail** ("Back to the Org shows its default…"). The Team was shown before the pick,
+    and the tab stayed `artifacts` through the 10 s limit.
+- The result stands: **Pass**, 95%. Next: `/code_reviewer` for the re-review of B-010.
+

@@ -1,0 +1,60 @@
+isElectronBuild false
+[Electron Module] Skipping electron module setup: BUILD_TARGET is not electron
+Duplicated imports "getters", the one from "/Users/normy/autobyteus_org/autobyteus-worktrees/followups-685-h/autobyteus-web/stores/agentTeamContextsStore.ts" has been ignored and "/Users/normy/autobyteus_org/autobyteus-worktrees/followups-685-h/autobyteus-web/stores/serverStore.ts" is used
+Duplicated imports "getters", the one from "/Users/normy/autobyteus_org/autobyteus-worktrees/followups-685-h/autobyteus-web/stores/agentSelectionStore.ts" has been ignored and "/Users/normy/autobyteus_org/autobyteus-worktrees/followups-685-h/autobyteus-web/stores/serverStore.ts" is used
+Duplicated imports "actions", the one from "/Users/normy/autobyteus_org/autobyteus-worktrees/followups-685-h/autobyteus-web/stores/agentRunStore.ts" has been ignored and "/Users/normy/autobyteus_org/autobyteus-worktrees/followups-685-h/autobyteus-web/stores/semanticMemoryFolderStore.ts" is used
+
+ RUN  v3.2.7 /Users/normy/autobyteus_org/autobyteus-worktrees/followups-685-h/autobyteus-web
+
+Duplicated imports "getters", the one from "/Users/normy/autobyteus_org/autobyteus-worktrees/followups-685-h/autobyteus-web/stores/agentTeamContextsStore.ts" has been ignored and "/Users/normy/autobyteus_org/autobyteus-worktrees/followups-685-h/autobyteus-web/stores/serverStore.ts" is used
+Duplicated imports "getters", the one from "/Users/normy/autobyteus_org/autobyteus-worktrees/followups-685-h/autobyteus-web/stores/agentSelectionStore.ts" has been ignored and "/Users/normy/autobyteus_org/autobyteus-worktrees/followups-685-h/autobyteus-web/stores/serverStore.ts" is used
+Duplicated imports "actions", the one from "/Users/normy/autobyteus_org/autobyteus-worktrees/followups-685-h/autobyteus-web/stores/agentRunStore.ts" has been ignored and "/Users/normy/autobyteus_org/autobyteus-worktrees/followups-685-h/autobyteus-web/stores/semanticMemoryFolderStore.ts" is used
+stderr | composables/__tests__/zz-imp685h-throwaway.spec.ts
+Warning: KaTeX doesn't work in quirks mode. Make sure your website has a suitable doctype.
+
+stdout | composables/__tests__/zz-imp685h-throwaway.spec.ts
+serverStore: Initializing server config
+serverStore: Not in Electron environment. Skipping server initialization.
+
+ ❯ composables/__tests__/zz-imp685h-throwaway.spec.ts (15 tests | 1 failed | 14 skipped) 55ms
+   ↓ useRightSideTabs contextual default (D-17) > Team (Team members) → a chat opens on Activity; a chat (Files) → Team opens on Team members
+   ↓ useRightSideTabs contextual default (D-17) > opens exactly the tab clicked on the collapsed strip, for Chat and Team
+   ↓ useRightSideTabs contextual default (D-17) > keeps the current tab when the same run is reopened, and re-defaults on a scope change
+   ↓ useRightSideTabs contextual default (D-17) > treats Team and AgentOrg roots with the same run id as different scopes
+   ↓ useRightSideTabs contextual default (D-17) > keeps Projects selected when the conversation scope changes
+   ↓ useRightSideTabs contextual default (D-17) > opens a standalone run with Messages on Activity; selecting a run it delegated keeps the chosen tab
+   ↓ useRightSideTabs contextual default (D-17) > keeps a tab picked while an open is in progress when the scope of that open arrives
+   ↓ useRightSideTabs contextual default (D-17) > keeps a tab picked after the open cleared its token and before its scope arrived
+   ↓ useRightSideTabs contextual default (D-17) > keeps the pick through a null interim of the open, then releases it for another scope (OBS-H-1)
+   ↓ useRightSideTabs contextual default (D-17) > X4: a pick after an open settled with no pick is ordinary: the next scope gets its default
+   ↓ useRightSideTabs contextual default (D-17) > X5: an open whose token is never cleared settles at its scope; a later pick is ordinary
+   ↓ useRightSideTabs contextual default (D-17) > S-H4: an open of another member of the Org shown settles when that member is shown; a later pick is ordinary
+   ↓ useRightSideTabs contextual default (D-17) > S-H4: a tab picked before that member is shown stays for the Org, and is released for a chat after it
+   ↓ useRightSideTabs contextual default (D-17) > applies the default when the pick was made with no open in progress, or for an earlier open
+   × useRightSideTabs contextual default (D-17) > THROWAWAY H-17: a click on the Team row shown (toggle: a token, no route, no target change), a pick, then Back to a chat 54ms
+     → expected 'artifacts' to be 'progress' // Object.is equality
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  composables/__tests__/zz-imp685h-throwaway.spec.ts > useRightSideTabs contextual default (D-17) > THROWAWAY H-17: a click on the Team row shown (toggle: a token, no route, no target change), a pick, then Back to a chat
+AssertionError: expected 'artifacts' to be 'progress' // Object.is equality
+
+Expected: [32m"[7mprogres[27ms"[39m
+Received: [31m"[7martifact[27ms"[39m
+
+ ❯ composables/__tests__/zz-imp685h-throwaway.spec.ts:294:35
+    292|     target.value = chatTarget('chat-1')
+    293|     await nextTick()
+    294|     expect(api().activeTab.value).toBe('progress')
+       |                                   ^
+    295|   })
+    296| })
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 14 skipped (15)
+   Start at  16:30:33
+   Duration  7.64s (transform 4.22s, setup 7.02s, collect 22ms, tests 55ms, environment 186ms, prepare 136ms)
+

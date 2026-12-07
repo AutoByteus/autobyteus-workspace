@@ -1,0 +1,5 @@
+seed at 16bb02751e; 13:38:56 load { 96.28 52.74 46.91 }
+[2026-12-07T12:39:00.409Z] SEED start: Seed hub, Team and Org runs with member files, plus 0 unrelated saved team runs, through public APIs
+[2026-12-07T12:39:04.763Z] SEED Pass
+{"result":"Pass","cases":{"SEED":"Pass"},"failures":[],"cleanup":{"frontend":{"pid":null,"status":"not-running"},"backend":{"pid":62288,"status":"terminated","exit":0}},"evidencePath":"/tmp/imp685h/seed-seed-evidence/evidence.json"}
+exit 0

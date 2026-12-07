@@ -1,0 +1,5 @@
+start 16:08:26 { 8.60 10.71 30.97 }
+end 16:08:49 exit 0
+files: components/conversation/__tests__/ToolCallIndicator.spec.ts components/layout/__tests__/RightSideTabs.spec.ts components/layout/__tests__/RightSideTabs.workspaceTarget.spec.ts components/layout/__tests__/RightSidebarStrip.spec.ts components/layout/__tests__/WorkspaceToolShell.spec.ts components/layout/__tests__/WorkspaceToolShell.taskLocate.spec.ts composables/__tests__/useRightSideTabs.contextualDefault.spec.ts composables/__tests__/useRightSideTabs.spec.ts scripts/__tests__/localizationLiteralAudit.spec.ts services/agentStreaming/browser/__tests__/browserToolExecutionSucceededHandler.spec.ts stores/__tests__/agentTeamRunStore.spec.ts 
+ Test Files  11 passed (11)
+      Tests  131 passed (131)

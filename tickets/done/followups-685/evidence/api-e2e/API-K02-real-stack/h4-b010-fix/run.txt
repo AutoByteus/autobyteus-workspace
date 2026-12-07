@@ -1,0 +1,9 @@
+start 16:49:38 { 8.30 10.40 12.57 }
+end 16:50:54 exit 0
+[2026-12-07T15:50:06.471Z] B-008 start: Desktop: a tab picked while an Org opens at a member stays (autobyteus-685 REQ-H1, FU-751-04): a member click, then Artifacts at once
+[2026-12-07T15:50:23.694Z] B-008 Pass
+[2026-12-07T15:50:23.694Z] B-009 start: Desktop: a tab picked while a Team opens at a member stays (autobyteus-685 REQ-H1, the Team case of B-008): a member click, then Artifacts at once
+[2026-12-07T15:50:41.364Z] B-009 Pass
+[2026-12-07T15:50:41.364Z] B-010 start: Desktop: a tab picked while a run is shown is an ordinary pick (autobyteus-685 REQ-H1, D-17): Org, then a Team member, Artifacts, then Back to the Org gives the Org its default
+[2026-12-07T15:50:52.475Z] B-010 Pass
+{"result":"Pass","cases":{"T-API":"Not Run (filtered)","B-001":"Not Run (filtered)","B-002":"Not Run (filtered)","B-003":"Not Run (filtered)","B-008":"Pass","B-009":"Pass","B-010":"Pass","B-004":"Not Run (filtered)","B-005":"Not Run (filtered)","B-006":"Not Run (filtered)","B-007":"Not Run (filtered)"},"failures":[],"cleanup":{"frontend":{"pid":82749,"status":"terminated","exit":"SIGTERM"},"backend":{"pid":82677,"status":"terminated","exit":0},"dataCopyRemoved":"/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/owner-scoped-reads-run-WRWrnS"},"evidencePath":"/private/tmp/api685h/h4-b010-fix/evidence.json"}

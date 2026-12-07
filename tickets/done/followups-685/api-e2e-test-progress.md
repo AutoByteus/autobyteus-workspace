@@ -112,3 +112,45 @@ Ticket autobyteus-685 (followups-685), Round A, head `5b0a723b0d`. Working root 
 | 08:04 | API-H03 | Completed: Pass | run 3 with an in-page observer: no step lines rendered on success (OBS-E3-1); B's peers and credential rows empty; desktop peers empty |
 | 09:04–09:37 | API-H04 | Completed: Pass | web 6617 (started at load 100: my slip), electron 576, server 9533, typechecks, guards |
 | 09:40 | API-H03 | Completed: Pass | packaged embedded server answers version 1.5.15-beta.7; instance stopped |
+
+## Round H (`c63eb934eb`; my clone `/tmp/api685h/clone`; one heavy run at a time)
+
+| Time (2026-12-07) | Case | Event | Note |
+| --- | --- | --- | --- |
+| 13:56 | API-I04 | Completed: Pass | guards and the audit |
+| 13:56 | API-I01 | Completed: Pass | spec fix 8/8; base 1 failed |
+| 13:57 | API-I02 | Checkpoint | X1, X2: a pick is never released (OBS-H-1) |
+| 13:59–14:08 | API-I03 | Environment | probe-h, h2, h3: Vite cold optimize; a strict-mode locator in my B-009 (fixed with `:not([inert])`); Chrome for Testing refuses every `/ws` (OBS-H-2) |
+| 14:08–14:15 | API-I03 | Checkpoint | system Chrome: B-008 alone 4/4 Pass; after B-003 1 Pass, 2 Fail (loads 160, 144); B-009 Pass |
+| 14:18 | API-I02 | Checkpoint | X3 (pick after the token is cleared, before the scope): Fail on the fix |
+| 14:19–14:33 | — | Held | another agent's phone probe running |
+| 14:33–14:35 | API-I03 | Completed: **Fail** | d1 Pass (pick after the scope); d2 Fail with the trace: token cleared at 83 ms, pick at 84, scope at 93, default at 119 |
+| 14:36 | API-I05 | Started | whole web suite |
+| 14:48 | API-I05 | Completed: Pass | 860 files passed, 1 failed (`projectStore.spec.ts`, unrelated; passes alone 3/3; OBS-H-3) |
+| 14:49 | API-I06 | Started | `build:mobile-web` in my clone, then the whole phone probe with the system Chrome |
+| 15:51 | API-I06 | Completed: Pass | whole phone probe: 131 cases Pass |
+| 15:53 | — | Result | **Fail** (AC-H1, Local Fix) → `/code_reviewer` |
+
+## Round H, round 2 (`577287feed`; my clone at that commit)
+
+| Time (2026-12-07) | Case | Event | Note |
+| --- | --- | --- | --- |
+| 16:07 | API-J02 | Completed: **Fail** | X1–X3 ✓; X4, X5 × at the fix (base ✓) |
+| 16:08–16:09 | API-J01 | Completed: Pass | 11 files, 131 tests; the two new cases red at `19d57ba0d5` |
+| 16:09–16:11 | API-J04 | Completed: **Fail** | B-010: Back to the Org keeps Artifacts at the fix; the base gives the Org tab |
+| 16:11–16:14 | API-J03 | Checkpoint | B-003, B-008, B-009 ×3: Pass (load 7–24) |
+| 16:15–16:16 | API-J03 | Completed: Pass | forced gap pick: holds at the fix, lost at `19d57ba0d5` |
+| 16:17–16:18 | API-J05 | Completed: Pass | web typecheck |
+| 16:22 | — | Result | **Fail** (Local Fix) → `/code_reviewer` |
+
+## Round H, round 3 (`34ecd8c636`; my clone at that commit)
+
+| Time (2026-12-07) | Case | Event | Note |
+| --- | --- | --- | --- |
+| 16:42 | API-K01 | Completed: Pass | contextual-default 14/14 (base: 4 failed); X1–X5 5/5; 11 files 135/135 |
+| 16:43 | API-K03 | Completed: Pass | web typecheck |
+| 16:44–16:49 | API-K02 | Checkpoint | B-003/B-008/B-009 ×2 Pass; forced gap holds; Back → the Org's default |
+| 16:49–16:51 | API-K02 | Checkpoint | durable B-010: Pass at the fix, Fail with `79b4426c67`'s composable |
+| 16:51–16:53 | API-K02 | Completed: Pass | the whole owner-scoped probe, 11/11 |
+| 16:55 | — | Result | Pass → `/code_reviewer` (test-code review of B-009, B-010) |
+| 16:57–16:59 | API-K04 | Completed: Pass | CR-T-001: B-010 reworked; Pass ×2 at `53e3884c3e`, Fail with `79b4426c67`'s composable |

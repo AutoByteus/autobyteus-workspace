@@ -1,0 +1,87 @@
+{
+ "pickedAfterClickMs": 150,
+ "samples": [
+  {
+   "at": 300,
+   "artifacts": true,
+   "messages": false,
+   "text": "AGENT ARTIFACTS org-manager-notes.md org-manager-notes.md Owner-scoped file of org direct agent (org-manager-notes.md) 8cbf4749"
+  },
+  {
+   "at": 3000,
+   "artifacts": true,
+   "messages": false,
+   "text": "AGENT ARTIFACTS org-manager-notes.md org-manager-notes.md Owner-scoped file of org direct agent (org-manager-notes.md) 8cbf4749"
+  },
+  {
+   "at": 15000,
+   "artifacts": true,
+   "messages": false,
+   "text": "AGENT ARTIFACTS org-manager-notes.md org-manager-notes.md Owner-scoped file of org direct agent (org-manager-notes.md) 8cbf4749"
+  }
+ ],
+ "diag": [
+  [
+   0,
+   "intent-initial",
+   null,
+   "null"
+  ],
+  [
+   0,
+   "tab-initial",
+   "terminal"
+  ],
+  [
+   0,
+   "scope-initial",
+   null
+  ],
+  [
+   59,
+   "click",
+   "M\nmanager"
+  ],
+  [
+   59,
+   "intent",
+   "T1"
+  ],
+  [
+   100,
+   "beforeEach",
+   "/workspace?rootSubjectKind=agent_org&definitionId=osr-org&orgRunId=osr_org_c27b27231bbf445b991da9d651d0cbb7&mode=history&memberAddress=/mana"
+  ],
+  [
+   100,
+   "intent",
+   null
+  ],
+  [
+   107,
+   "forced-pick-in-gap (beforeResolve)",
+   true,
+   null
+  ],
+  [
+   107,
+   "click",
+   "Artifacts"
+  ],
+  [
+   109,
+   "tab",
+   "artifacts"
+  ],
+  [
+   112,
+   "afterEach",
+   "/workspace?rootSubjectKind=agent_org&definitionId=osr-org&orgRunId=osr_org_c27b27231bbf445b991da9d651d0cbb7&mode=history&memberAddress=/mana"
+  ],
+  [
+   112,
+   "scope",
+   "agent_org_direct_agent|agent_org:osr_org_c27b"
+  ]
+ ]
+}

@@ -1,0 +1,30 @@
+start 14:36:01 { 161.26 120.50 102.87 }
+end 14:48:13 exit 1
+ ❯ stores/__tests__/projectStore.spec.ts (13 tests | 1 failed) 128ms
+ ❯ stores/__tests__/projectStore.spec.ts:164:28
+ Test Files  1 failed | 860 passed | 1 skipped (862)
+      Tests  1 failed | 6751 passed | 3 skipped (6755)
+   Duration  729.23s (transform 21.44s, setup 1018.43s, collect 77.73s, tests 82.67s, environment 107.45s, prepare 65.02s)
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  stores/__tests__/projectStore.spec.ts > projectStore > clears the cache when the bound node changes and ignores late responses
+AssertionError: expected [ { projectId: 'p1', …(7) } ] to deeply equal []
+
+- Expected
++ Received
+
+- []
++ [
++   {
++     "createdAt": "2026-09-26T00:00:00.000Z",
++     "description": "",
++     "name": "node A project",
++     "openTaskCount": 0,
++     "projectId": "p1",
++     "taskCount": 0,
++     "updatedAt": "2026-09-26T00:00:00.000Z",
++     "workspaces": [],
++   },
++ ]
+
+ ❯ stores/__tests__/projectStore.spec.ts:164:28

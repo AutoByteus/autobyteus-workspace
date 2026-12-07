@@ -15,12 +15,14 @@
 
 ## Fixes
 
+- **A tab you pick while a run is still opening stays.** On the desktop, choosing a tab of the right panel (for example **Artifacts**) right after clicking a member of an Org or a Team no longer jumps back to that run's default tab once the run has loaded. A tab chosen in an empty workspace stays for the first run you open. A tab chosen while a run is already shown behaves as before: another run opens on its own default tab.
 - **Unpair and Remove no longer report a failure when the other node already dropped the record.** A node that no longer has the record you asked it to remove (for example because your unpair already told it) counts as done.
 - **Tapping a member of a live Team always opens it.** When the Team was already open (for example because the run history mounts every active Team), the first tap sometimes did nothing and needed a second one. The first tap now opens it, on the desktop, in the phone layout's selection mode and for delegated runs.
 - **The first request to a peer after the peer restarted no longer fails with "fetch failed".** Requests that one node sends directly to a paired node now open their own connection instead of reusing one the restart had left stale (0 failures in 24 trials where the old way failed in 11 of 24).
 
 ## Good to know
 
+- While one run is already on screen, a tab you pick in the moment before another Org's view replaces it can still give way to that Org's default tab, as before.
 - On a successful **Remove**, the dialog closes without listing its steps; only a failed step keeps the dialog open with its reason. The Remove dialog already behaved this way before these changes.
 - In the desktop app, **Remove** waits for the node's answer to the revocation; a node whose address answers nothing can keep the dialog working for up to 20 seconds before it shows the failed step.
 - The server version of a desktop app's node comes from the version the app starts its server with; a server started some other way shows "Server version unknown".

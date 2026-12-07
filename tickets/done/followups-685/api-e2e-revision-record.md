@@ -12,6 +12,10 @@
 | API-REV-E1 | Implementation Engineer, IR-E1 + E-7/E-8 + IR-E3 (E-9), Round E | SR-011, SR-012, SR-014, IR-E1, IR-E3 | N/A (new round) | Pass / 94% |
 | API-REV-E2 | Implementation Engineer, IR-E2-1 and its additions (E2-5, E2-6), Round E2 | SR-013, SR-015, SR-016, SR-017 | N/A (new round) | Pass / 95% |
 | API-REV-E3 | Implementation Engineer, IR-E3-1, Round E3 | SR-018 | N/A (new round) | Pass / 95% |
+| API-REV-H | Implementation Engineer, IR-H1 (direct), Round H round 1 | SR-019, IR-H1 | N/A (new round) | **Fail** (AC-H1) |
+| API-REV-H2 | Implementation Engineer, IR-H2 (CR-H-001 Local Fix), Round H round 2 | SR-019, CRR-001, IR-H2 | Fail (AC-H1) | **Fail** (AC-H1: D-17 regression, X4) |
+| API-REV-H3 | Implementation Engineer, IR-H4 (SR-020), Round H round 3 | SR-020, CRR-002, IR-H4 | Fail (AC-H1) | Pass / 95% |
+| API-REV-H3a | Code Reviewer, CRR-003 (test-code review): CR-T-001 on B-010 | CRR-003 | Pass / 95% | Pass / 95% (B-010 reworked) |
 
 ## Revision Entries
 
@@ -161,3 +165,76 @@ None.
 None.
 
 - Current: `Pass`, 95%. Recommended owner: `/delivery_engineer`.
+
+### API-REV-H — Round H: a tab picked during an Org's open; the stale doc bullet
+
+- Trigger: IR-H1, `c63eb934eb` (fix `19d57ba0d5`). Related: SR-019.
+- Durable test paths changed by me: `autobyteus-web/tests/e2e/owner-scoped-file-reads-probe.mjs`, new case B-009 (the Team
+  case).
+- Reused under the skill's rule: the implementer's H-11 (9 spec files, 115/115) and H-12 (web typecheck) at `19d57ba0d5`.
+  `c63eb934eb` changes ticket documents only.
+- Broader validation: the desktop real stack with an in-page trace (API-I03).
+- **Failure (AC-H1).** B-008 failed 3 of 9 under load. The Org open's route update clears the selection intent token about
+  10 ms before the Org's scope arrives, and a pick in that gap is lost to the default. X3 is the deterministic spec.
+  Classification: Local Fix.
+- Observations: OBS-H-1 (a pick is never released; not reachable that I found), OBS-H-2 (Chrome for Testing sends no node
+  credential on WebSocket upgrades; use the system Chrome).
+
+#### Prior Failure Resolution
+
+None.
+
+- Current: **Fail**. Recommended owner: `/code_reviewer` (failure-origin review).
+
+### API-REV-H2 — Round H round 2: the open tracked by the composable (CR-H-001)
+
+- Trigger: IR-H2, `577287feed` (fix `79b4426c67`). Related: CRR-001.
+- Durable test paths changed by me: none (B-009 from API-REV-H is unchanged).
+- Reused: API-I05 (the whole web suite) and API-I06 (the whole phone probe), per the reviewer's plan.
+
+#### Prior Failure Resolution
+
+- **CR-H-001 (the gap): resolved.** A pick forced into the gap holds on the real stack at the fix and is lost at
+  `19d57ba0d5` (API-J03 gap-fix / gap-prev). X3 passes. The two new spec cases are red at `19d57ba0d5`.
+- **New failure (API-J02 X4/X5, API-J04 B-010).** The open ends only when the user picked during it. Without a pick, the
+  open stays "in progress" after its scope applies. A later, ordinary pick is then counted as that open's pick and survives
+  a scope change that begins no token. On the real stack, a pick of Artifacts on a Team followed by browser Back to the Org
+  keeps Artifacts; the base gives the Org its default (D-17). This contradicts the fix's own rule ("another scope releases
+  it and gets its default") and REQ-H1's unchanged D-17. Classification: Local Fix.
+
+- Current: **Fail**. Recommended owner: `/code_reviewer` (failure-origin review).
+
+### API-REV-H3 — Round H round 3: a pick with no run shown holds for the next scope (SR-020)
+
+- Trigger: IR-H4, `34ecd8c636` (code `0575203b85`). Related: SR-020 (the revised REQ-H1, AC-H1), CRR-002.
+- Durable test paths changed by me: `autobyteus-web/tests/e2e/owner-scoped-file-reads-probe.mjs`, **new case B-010** (Back to
+  the Org gives its default after an ordinary pick). B-009 (API-REV-H) is unchanged.
+- Reused: API-I05 (the whole web suite) and API-I06 (the whole phone probe). The change is one flag in one composable.
+
+#### Prior Failure Resolution
+
+- **CR-H-001 (the gap):** still resolved under the new rule. A pick forced into the gap holds, because the scope is null
+  there (API-K02 `h4-gap`).
+- **CR-H-002 / API-REV-H2's D-17 regression (X4/X5, B-010):** resolved. X4/X5 pass. B-010 gives the Org its default at
+  +0.3 s and +3 s, and fails with `79b4426c67`'s composable.
+
+- Current: `Pass`, 95%. Recommended owner: `/code_reviewer`, for the test-code review of B-009 and B-010 that CRR-002 asked for.
+
+### API-REV-H3a — CR-T-001: B-010's timing (test code only)
+
+- Trigger: CRR-003 (`53e3884c3e`), CR-T-001, owned by API/E2E. B-009 needs no change.
+- Durable test path changed: `owner-scoped-file-reads-probe.mjs` B-010 only. The product code is unchanged since `34ecd8c636`.
+- (a) The preconditions are now observed, not slept:
+  - The shown scope is read from the collaboration tab's label ("Org" / "Team"), which comes from the shown target's root
+    kind.
+  - After the Org opens: "Org" with its default. After the Team member opens: "Team" with its default.
+  - Just before Back: "Team" on Artifacts, asserted.
+- (b) After Back: a bounded wait (30 s) for "Org", then a bounded wait (10 s) for its default, then the default asserted 3 s
+  after the Org is shown. `pickedAt` is gone (`orgShownAt`).
+- Rerun (API-K04): at `53e3884c3e` Pass ×2; with `79b4426c67`'s composable **Fail**, at "Back to the Org shows its default".
+  The Team was observed shown before the pick in both.
+
+#### Prior Failure Resolution
+
+- **CR-T-001:** resolved, pending the code reviewer's re-review of B-010.
+- Current: `Pass`, 95%. Recommended owner: `/code_reviewer` (proportional re-review of B-010).

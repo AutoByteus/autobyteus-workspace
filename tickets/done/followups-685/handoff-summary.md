@@ -2,12 +2,12 @@
 
 This is the ticket-level summary, written with the last round's delivery. Each round's own summary follows it, unchanged (Round A to Round E3).
 
-Paths in the earlier sections and in the other records that name `tickets/in-progress/followups-685` were true when written; the ticket now lives at `tickets/done/followups-685` (archived by Round E3's delivery). One pointer outside the ticket is stale: `tickets/done/release-v1.5.15-beta.6/follow-ups.md` (FU-008) names the in-progress path; delivery left that release record alone.
+Paths in the earlier sections and in the other records that name `tickets/in-progress/followups-685` were true when written; the ticket now lives at `tickets/done/followups-685` (archived by Round E3's delivery; moved back to `tickets/in-progress/` for Round H and archived again by Round H's delivery, 2026-12-07). One pointer outside the ticket is stale: `tickets/done/release-v1.5.15-beta.6/follow-ups.md` (FU-008) names the in-progress path; delivery left that release record alone.
 
 ## Ticket Summary
 
-- Ticket: `followups-685` (Project Task `autobyteus-685`; requested by `/project_task_manager` for the founder, 2026-12-01: one Task for the small follow-ups of 654, 677, 661 and others). Branch `codex/followups-685`; archived to `tickets/done/followups-685` by Round E3's delivery. No release was made; `release-notes.md` (Rounds B to E3) is for the release that carries it.
-- Rounds delivered, each by a `--no-ff` merge into `origin/personal` (`DR-001` to `DR-008`, `delivery-revision-record.md`; each round's record is in `release-deployment-report.md`):
+- Ticket: `followups-685` (Project Task `autobyteus-685`; requested by `/project_task_manager` for the founder, 2026-12-01: one Task for the small follow-ups of 654, 677, 661 and others). Branch `codex/followups-685`; archived to `tickets/done/followups-685` by Round E3's delivery. No release was made by this ticket; `release-notes.md` (Rounds B to E3 and H) is for the next stable release.
+- Rounds delivered, each by a `--no-ff` merge into `origin/personal` (`DR-001` to `DR-009`, `delivery-revision-record.md`; each round's record is in `release-deployment-report.md`):
 
 | Round | Delivery | What it was | Merge on `personal` | API/E2E |
 | --- | --- | --- | --- | --- |
@@ -19,12 +19,13 @@ Paths in the earlier sections and in the other records that name `tickets/in-pro
 | E | `DR-006` | A failed AGY Stop names its `ps` cause; direct peer requests without keep-alive; the RC-57, RC-33 and stop-probe fixes; the live suites skip with the missing capability | `dd6a503c1a` | `API-REV-E1` Pass 94 % |
 | E2 | `DR-007` | 661's test and doc follow-ups; the registry-order test on its own released list (BASE-E1); strict live mode | `63ceab0627` | `API-REV-E2` Pass 95 % |
 | E3 | `DR-008` | Remove/Unpair outcome and the credential revocation as a step; a desktop node's server version; the ticket archived | `fda2356f0a` | `API-REV-E3` Pass 95 % |
+| H | `DR-009` | A tab picked while no run is shown stays when the run arrives; one stale doc bullet | `@@MERGE@@` | `API-REV-H3`/`H3a` Pass 95 % |
 
-- What a user sees (all of it in `release-notes.md`): Rounds B to E3. Rounds A and E2 are tests, test tooling and one doc; nothing stored changed in any round. Two rounds touched a build input and got a fresh-start check: Round B (`typecheck-baseline.json`; delivery's clean-clone check, `DEL-B04`) and Round D1 (`autobyteus-web/generated/graphql.ts`; API/E2E's full packaged-desktop build, `API-D01`). No other round changed a build input.
+- What a user sees (all of it in `release-notes.md`): Rounds B to E3 and H. Rounds A and E2 are tests, test tooling and one doc; nothing stored changed in any round. Two rounds touched a build input and got a fresh-start check: Round B (`typecheck-baseline.json`; delivery's clean-clone check, `DEL-B04`) and Round D1 (`autobyteus-web/generated/graphql.ts`; API/E2E's full packaged-desktop build, `API-D01`). No other round changed a build input.
 - Classification: every round was direct (no independent review of its final design): `Small` to `Medium`, `Low` architectural risk. Round D2's first design was the one exception, a `Large / High` change that went to architecture review, failed (AR-001 Requirement Gap, AR-002 and AR-003 Design Impact) and was replaced. The review's two documents (`design-review-report.md`, `architecture-review-revision-record.md`) were never committed on the ticket branch; delivery found them untracked in the ticket's worktree and archived them byte-identically with the ticket (the solution revision record's SR-010 cites ARCH-REV-001).
 - Project rule files: **only TESTING.md Rule 11** (Round A, `9f39fa40e3`, with the founder); it is with the founder for a decision (a revert is `git revert 9f39fa40e3`). Rounds B to E3 changed none (PM rule, 2026-12-01). The proposals delivery recorded instead are in the release/deployment report ("Proposed guide fixes"): one TESTING.md statement in Round E, withdrawn in Round E2 (strict mode now holds).
 - The Solution Designer's own records: design case 36 (`docs/design-cases.md`, from Round D2) and the dated clarification line in autobyteus-661's archived REQ-014 (Round E2) stay on `personal`.
-- Open follow-ups (`follow-ups.md`): **FU-D2-1** (a peer run's queued messages are missing from the delegating node's window after a reload until forwarded; autobyteus-540 D-8, `peer-agent-stream.ts:35`, a deliberate omission) and **FU-E3-1** (a design question: a successful Remove lists no steps; `NodeChangeDialog.vue:19`, the extensions-ui-516 decision). Every other follow-up the rounds found (FU-A1 to A4, FU-B1, FU-C1, FU-E1, BASE-E1) is resolved.
+- Open follow-ups (`follow-ups.md`): **FU-D2-1** (a peer run's queued messages are missing from the delegating node's window after a reload until forwarded; autobyteus-540 D-8, `peer-agent-stream.ts:35`, a deliberate omission) and **FU-E3-1** (a design question: a successful Remove lists no steps; `NodeChangeDialog.vue:19`, the extensions-ui-516 decision). Round H added **FU-H-1** (a web test that failed once in a whole-suite run) and **FU-H-2** (after browser Back the run tree highlights a row under the Team as well as the Org; unverified on the base), both non-urgent. Every other follow-up the rounds found (FU-A1 to A4, FU-B1, FU-C1, FU-E1, BASE-E1) is resolved.
 - What was not tested across the ticket: the Remove flow and the packaged desktop on Linux and Windows; a node that actively refuses a removal (specs only); a Remove against a node whose address answers nothing at all, for the full 20 s (not timed); the queued-message reload case (FU-D2-1); E2-1's original flake under load (five quiet passes).
 
 ---
@@ -443,3 +444,47 @@ Paths in the earlier sections and in the other records that name `tickets/in-pro
 ## Release
 
 - No release: no release was asked for (the requirements' Scope Guardrail lists "any release" as out of scope) and `RELEASE.md` makes none the default. Round E3 changes what a user sees, so the ticket-level `release-notes.md` (Rounds B to E3) was written for the release that carries these changes.
+
+---
+
+# Handoff Summary — Round H
+
+## Summary Meta
+
+- Ticket: `followups-685` (Project Task `autobyteus-685`). The PM asked for this round on 2026-12-07 (Task comments FU-751-04 and FU-738-005: "your next round, normal route, no release"; SR-019, SR-020).
+- Date: `2026-12-07`
+- Classification: `task_size: Small`, `architectural_risk: Low`; route: direct (no architecture or source review). Code review took part as failure-origin review (`CRR-001`, `CRR-002`) and test-code review (`CRR-003`, `CRR-004` `Pass`). API/E2E `API-REV-H3` and `H3a` `Pass`, 95 %.
+- Branch: `codex/followups-685-round-h`, ticket head `0c5847def1` (product code `0575203b85`); delivery branch `delivery/followups-685-round-h`, `origin/personal` `7a1ae3d340` merged in as `ffc81e87d8`.
+- Delivery round: `DR-009`.
+- Release decision: `No release`.
+
+## Delivery Summary
+
+- **H1, the defect:** on the desktop, a user who clicked a member of an Org and picked a right-panel tab at once (Artifacts) was moved back to the Org's Messages tab when the Org's run arrived.
+- **H1, the fix** (`useRightSideTabs.ts`, one flag): a tab picked while no run is shown (the scope key is null) stays for the next scope; a tab picked while a run is shown is an ordinary pick, and the next different scope gets its default as before. No timer or open tracking.
+- **H2:** one stale bullet of `docs/agent_execution_architecture.md` now says what the reconnection does (open the socket; its first snapshot is the catch-up).
+- **Durable tests:** the contextual-default spec (14 cases) and two real-stack probe cases in `owner-scoped-file-reads-probe.mjs` (B-009, B-010).
+- **How it got there:** the first two forms tracked "the open" and failed (a pick lost in a 10 ms gap under load, then a regression after Back); SR-020 replaced them with the simpler rule above.
+
+## Verification Summary
+
+- Verified from evidence by delivery: AC-H1, AC-H2, AC-H3 `Proven`. No user check needed; no `DEC-*` evidence decision.
+- What delivery opened: the spec on the fix (`14 passed`) and on the base's composable (`4 failed | 10 passed`); the real-stack runs (B-008 and B-009 show Artifacts at 0.3, 3 and 15 s; the whole probe 11 of 11); the forced-gap trace (token cleared at 100 ms, pick at 107 ms with no scope, scope at 112 ms, Artifacts kept); B-010 passing on the fix and failing on the earlier regressed composable; two screenshots; the product diff; the doc bullet against the code's header comment and the section's table.
+- Integrated state (`ffc81e87d8`, 28 base commits, no file on both sides): both typechecks at baseline, `check:contract-dist` pass, the ticket's spec 14 of 14 (`evidence/delivery/DEL-I01` to `I05`). The real-stack probe was not rerun: the base changed the applications feature, nothing the ticket's code or probe cases drive.
+- Not tested: the accepted residual below; browser Back in the packaged desktop app.
+- The whole web suite (one unrelated failure, FU-H-1) and the whole phone probe (131 cases) ran on the first form of the change (`c63eb934eb`) and are reused by impact, as TESTING.md prescribes; the later forms changed only `useRightSideTabs`, whose pick path only the desktop panel calls.
+
+## Residual Risks For The User
+
+- Accepted by SR-020: while Org A is still on screen, a tab picked during the opening of Org B can give way to Org B's default, as before the change.
+- A tab picked in an empty workspace now stays for the first run opened (intended by the new rule).
+
+## Follow-ups
+
+- `FU-H-1` (test flake, `projectStore.spec.ts`) and `FU-H-2` (the run tree's highlight after browser Back; seen in a screenshot, not reproduced on the base): open, not urgent.
+- `FU-D2-1`, `FU-E3-1` and the founder's items (R, F, G) are unchanged by this round.
+
+## Release
+
+- No release, as the PM asked. The fix is in `release-notes.md` for the next stable release.
+

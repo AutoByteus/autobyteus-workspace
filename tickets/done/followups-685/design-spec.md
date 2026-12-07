@@ -439,3 +439,64 @@ It is the same error, made readable, with no new branch. The 2 s limit stays: `p
   - docs: the node-update and settings docs;
   - specs.
 - **Not changed:** stored data, the pairing protocol, the starter (C2), project rule files.
+
+## Round H: two small items (SR-019)
+
+### Task Size And Architectural Risk
+
+- `task_size`: **Small**: one web composable (or its caller) and one doc bullet.
+- `architectural_risk`: **Low**: no data, server or contract change.
+- Route: **direct**.
+
+### H1: a tab picked during an Org's open is taken back
+
+- **The code:** `autobyteus-web/composables/useRightSideTabs.ts`.
+  - `applyContextualDefault` runs when a tab host mounts and whenever `contextualScopeKey` changes.
+  - When the key differs from `lastAppliedScopeKey`, it sets Team or Org → `teamMembers` (the Messages tab), standalone → `progress`.
+  - `selectTabExplicitly` records the user's pick only by setting `lastAppliedScopeKey` to the key **at the moment of the pick**, or as `pendingExplicitTab` when no host is mounted.
+- **The likely cause** (from reading the code; to confirm first): opening an Org at a member shows the member's view before the Org's collaboration scope is the active target's. The user's Artifacts pick records an interim key (null, or another target's). When the Org's `collaborationMessages` arrive, the key changes to `agent_org:<id>`, the default applies, and the pick is lost. B-003 fits this: a pick 3 s later sticks, after the scope settled.
+  - **Before writing the fix**, log the key's sequence in the spec or the probe: at the click, at the pick, and when the Org's scope arrives. If the cause is different (for example a host remount that consumes no pending pick), fix that cause instead and say so.
+- **Fix rule:** the user's explicit pick belongs to the open that is in progress. A contextual default for the same open does not override it.
+  - **Where:** in `useRightSideTabs`, in its one owner.
+  - **The open's identity:** for example the selection the run-tree click starts, or the target's root run. When the scope key's next change belongs to the same root run as the open in progress at the pick, take that key as applied without changing the tab.
+  - **Keep** the existing rules: the default applies when nothing was picked; reopening the same scope keeps its tab; Projects is kept; a pick with no mounted host wins at the next mount.
+  - **No timers:** no delay window, and no "ignore defaults for N seconds".
+- **Proof (AC-H1):**
+  - the red spec first;
+  - `RightSideTabs.spec.ts` and the specs of the files changed;
+  - the web typecheck;
+  - one rendered probe of B-003 on the desktop real stack: `env -i`, a synthetic data root under `/tmp/imp685h`, one browser probe at a time.
+  - API/E2E may reuse autobyteus-751's B-003 harness (`tickets/done/run-row-arrow-751/evidence/api-e2e/API-09-real-stack/`).
+
+### SR-020: IR-H3 decided, option (b)
+
+- **The evidence:** the confirmed cause (IR-H1, H-03/H-04, real stack). At the user's pick there is **no target yet**: the scope key is `null`, and the route and the selection subject are empty. The open's token is cleared by the route push before the scope arrives, so it cannot mark the open. Every round that tracked the open (token, settle, shown run) met a case it could not tell apart: X5, the no-change open (H-17, a D-17 regression), and the gap. The rule needs the one fact the composable does know at the pick: whether a scope is shown.
+- **Decision (b), in plain words:** a tab you pick while no run is shown yet stays when the next run's scope arrives. A tab picked while a run is shown is an ordinary pick, as on the base.
+- **The rule's code:**
+  - **Remove the open tracking:** `openInProgress`, `explicitTabOpen`, `pickedScopeKey`, `followOpen`, `settleOpen`, `shownRunKey`, `followShownRun`, the `selectionIntent` and `shownRunKey` watchers, and the `agentSelectionStore` import.
+  - **Add one flag:** `selectTabExplicitly` records `pickHeldForNextScope = contextualScopeKey.value === null`, alongside the existing mounted or pending logic.
+  - **`applyContextualDefault` on a new non-null key:**
+    - if the flag is set, keep the tab, record the key and clear the flag;
+    - otherwise, the existing default.
+  - A null key still changes nothing. `pendingExplicitTab` (no host mounted) is unchanged.
+- **Why not (a):** about 25 callers would carry an open's target to fix a case the composable can decide from what it sees (DESIGN.md rule 5).
+- **Why not (c):** H-17 is a D-17 regression on an ordinary path (a click on the selected Team); it must not ship.
+- **Accepted consequences**, approved within the direction and stated in the docs (`chat.md`'s tab paragraph):
+  - (1) a pick made in an empty workspace (nothing open) also holds for the first run opened; the user's own pick wins, consistent with REQ-H1;
+  - (2) the gap pick (Org A shown, during an open of Org B) gives way to B's default, as on the base. That is a residual, not a regression, and no follow-up is needed.
+- **Specs:** replace the token-based cases (X4, X5, S-H4) with the behavior cases of AC-H1. Keep X1–X3, "open C", the same-scope reopen, Projects and the pick with no host mounted. H-17 becomes a committed case (Back to a chat → Activity).
+- **Proof:** the red spec first, on `f40cb87d18`'s composable; then the reviewer's rerun plan.
+
+### H2: the stale doc bullet
+
+- Remove the last bullet of "Live Run Stream Reconnection" (`agent_execution_architecture.md`, about line 1974), or rewrite it to what the code does.
+- The code: `services/agentStreaming/agentRunStreamReconnection.ts`. Each attempt only opens the socket, and the socket's first snapshot is the catch-up; there is no stored-state read before the socket.
+- Check that no other line in the section or the doc repeats the old claim.
+
+### Change Scope
+
+- **Changed:**
+  - `autobyteus-web/composables/useRightSideTabs.ts` (or the one place the cause lies);
+  - its specs;
+  - `autobyteus-web/docs/agent_execution_architecture.md`: one bullet, plus a sentence in the right-panel tab docs if they describe the default.
+- **Not changed:** the server, stored data, contracts, project rule files.

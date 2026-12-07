@@ -1,0 +1,5 @@
+start 16:42:07 { 6.70 10.72 13.91 }
+end 16:42:18 exit 0
+ ✓ composables/__tests__/useRightSideTabs.contextualDefault.spec.ts (14 tests) 449ms
+ Test Files  1 passed (1)
+      Tests  14 passed (14)

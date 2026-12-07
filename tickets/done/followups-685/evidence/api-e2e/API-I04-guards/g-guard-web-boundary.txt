@@ -1,0 +1,8 @@
+start 13:56:14 { 67.26 73.35 61.24 }
+end 13:56:15 exit 0
+! Corepack is about to download https://registry.npmjs.org/pnpm/-/pnpm-10.28.2.tgz
+
+> autobyteus@1.5.15-beta.13 guard:web-boundary /private/tmp/api685h/clone/autobyteus-web
+> node ./scripts/guard-web-boundary.mjs
+
+[guard:web-boundary] Passed.

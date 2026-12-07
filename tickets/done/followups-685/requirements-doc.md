@@ -176,3 +176,20 @@
 | AC-E3-1 | E3-1 | Two isolated nodes, paired: Remove from one shows every step Done (including the credential revocation), and neither node holds a record of the other afterwards. Specs: `PEER_NOT_FOUND` on a removal step is Done; a refused step shows "refused: <reason>"; an unreachable one shows "could not be reached"; a failed revocation shows as a failed step with its reason. en and zh-CN texts | Two-node probe or E2E; specs; a rendered dialog screenshot |
 | AC-E3-2 | E3-2 | A desktop-app node seen from another node's Nodes page shows "Server <version>". The node-update route of an embedded server answers its version, with `inPlaceUpdate: "unavailable"`, so no update button appears. Docker nodes are unchanged. The C1 contract only fills an existing field | Specs; a rendered row; the C1 check |
 | AC-E3-3 | all | No stored-data change and no project rule file. C1 (frozen) grows only as its rule allows | Diff |
+
+## Requirements: Round H (two small items; SR-019, approved within the direction)
+
+Source: the Task's comments of 2026-12-07 (the PM). Normal route, no release.
+
+| ID | Requirement | Source |
+| --- | --- | --- |
+| REQ-H1 | **(SR-020 wording; it replaces the text after this cell's first sentence for the rule.)** A tab the user picks **while no run is shown yet** (the scope key is null: an open has started and its target has not arrived, as in B-008, or nothing is open) stays when the next scope arrives; that scope's contextual default does not apply. A tab picked while a run is shown is an ordinary pick: the next different scope gets its default (D-17), as on the base. No selection token, timer or open tracking decides it. **Accepted residual:** a pick made while Org A is still shown, during an open of Org B whose key never passes through null, gives way to B's default, as on the base. Original text: On the desktop, opening an Org at one of its members (Workspaces view: the Org unfolded but not open, a member clicked) keeps a right-panel tab the user picks once that open has started. The contextual default (the Org's Messages tab, D-17) applies only when the user has not picked a tab for this open. Unchanged: the default still applies when the user picks nothing; reopening the same run keeps its tab; Projects is kept (REQ-009); a pick made while no tab host is mounted wins at the next mount | FU-751-04 (autobyteus-751 API-09 B-003) |
+| REQ-H2 | `autobyteus-web/docs/agent_execution_architecture.md`, "Live Run Stream Reconnection": the last bullet ("Catching up the agent run before opening its socket narrows a window…") is removed or rewritten to match the code and the section's table (the attempt opens the socket, and its snapshot is the catch-up) | FU-738-005 (autobyteus-738 docs sync) |
+
+## Acceptance Criteria: Round H
+
+| AC | REQ | Expected | Verification |
+| --- | --- | --- | --- |
+| AC-H1 | H1 | **(SR-020)** Specs, by behavior: the B-008 order (an open, a pick with a null key, then the Org's scope) keeps the pick, and fails on the base. H-17's no-change open (a click on the Team already selected, then a pick, then Back to a chat) shows Activity, as on the base. A pick with a scope shown, then another scope: the default. Nothing open, a pick, then a run opened: the pick stays. The D-17 specs stay green. Real stack: B-008 at 0.3, 3 and 15 s, and B-009 and B-010 as the reviewer's plan lists. Original text: **Red first:** a spec of `useRightSideTabs` (or the component that opens the Org) that reproduces B-003's order: the open starts, the user picks Artifacts, then the Org's scope arrives. It fails on the base (Messages wins) and passes after (Artifacts stays). The existing D-17 specs (`RightSideTabs.spec.ts`) stay green. A rendered check of B-003's case on the desktop real stack (a member click, then Artifacts at once): the panel stays on Artifacts at 0.3 s, 3 s and 15 s | Spec logs (base red); one rendered probe, synthetic data |
+| AC-H2 | H2 | The bullet matches `services/agentStreaming/agentRunStreamReconnection.ts` (header comment, `attempt()`) and the section's table | Diff |
+| AC-H3 | all | No stored-data change, no server change, no project rule file | Diff |

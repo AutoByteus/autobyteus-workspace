@@ -161,3 +161,43 @@ build input changed, so no fresh-start build is needed.
 | E3-1 revocation outcome | `ElectronNodeRemovalRevocation.spec.ts`, `nodeConnectService.spec.ts` | a failed revocation in the real app | the same app: remove a node that no longer answers |
 | E3-2 embedded server version | route spec; MN-E3-2 (a test server with `AUTOBYTEUS_RELEASE_VERSION=9.9.9-probe`) | the packaged app's own embedded server | `GET /rest/node-update` on the isolated instance's embedded server, from its window |
 | Regression | — | — | the whole web, electron and server unit suites, both typechecks, the guards |
+
+# API/E2E Coverage Investigation — Round H (H1, H2)
+
+Round H, Small / Low, direct, web only. Commit `c63eb934eb` on `codex/followups-685-round-h`; base `origin/personal`
+`f40cb87d18`. The fix is `19d57ba0d5` (`useRightSideTabs.ts`, after `b1c9836c3c`); `c63eb934eb` adds ticket documents
+only. REQ-H1, REQ-H2, AC-H1…AC-H3; design SR-019. Testing guideline: `TESTING.md` (root).
+
+| Item | Existing coverage | Gap | Plan |
+| --- | --- | --- | --- |
+| H1 the pick during an open (Org) | `useRightSideTabs.contextualDefault.spec.ts` (red on the base, H-05); probe case B-008 (the implementer's H-04 base Fail, H-10 Pass) | B-008 ran once at the fix; **no Team case**; nothing about a pick between the open's commit and its scope | the spec red/green myself; B-008 alone and after B-003 several times on the real stack; a **new durable case B-009** (the Team member click, then Artifacts at once); a throwaway spec for the token's lifetime (X1–X3); a throwaway instrumented copy of the probe that logs the intent token, the route, the scope and the selected tab |
+| H1 the bundle | — | `stores/agentTeamRunStore.ts` imports `useRightSideTabs`, so the change is in the phone bundle | the whole phone probe (`test:e2e:mobile-shell`), as `TESTING.md` places it for renderer code in the phone bundle |
+| H2 doc bullet | — | — | the bullet against `agentRunStreamReconnection.ts` (header comment, `attempt()`) and the section's table |
+| H3 scope | — | — | the diff: web files and ticket documents only |
+| Regression | the implementer's 9 spec files (H-11, 115/115) and web typecheck (H-12) at `19d57ba0d5`; **reused**, as the code they exercise is unchanged at `c63eb934eb` | — | the web guards and `audit:localization-literals`; the whole `test:nuxt` (`--maxWorkers=2`) |
+
+## Round H, round 2 (IR-H2, CR-H-001 Local Fix)
+
+Commit `577287feed` (fix `79b4426c67`, `useRightSideTabs.ts` only, plus two durable spec cases). Rerun plan from CRR-001:
+X3, the contextual-default spec, `RightSideTabs.spec.ts`, the web typecheck; B-008 repeated and B-009 on the real stack.
+The whole web suite (API-I05) and the whole phone probe (API-I06) stand: the change stays in the one composable and does
+not change how those layers run.
+
+| Item | Plan |
+| --- | --- |
+| the gap (CR-H-001) | X3 and the two new spec cases (red at `19d57ba0d5`); **a real-stack pick forced into the gap** (a throwaway `router.beforeResolve` hook clicks Artifacts after the guard cleared the token and before the route updates), at the fix and at `19d57ba0d5` |
+| the open's new lifetime (`followOpen`) | throwaway X4/X5: a pick made **after** an open settled with no pick, then a scope change that begins no token; base, `19d57ba0d5`, fix. The real path for it: browser Back (throwaway B-010), at the fix and the base |
+| regression | every spec that references `useRightSideTabs` (11 files); web typecheck; B-003, B-008, B-009 ×3 |
+
+## Round H, round 3 (IR-H4, SR-020)
+
+Commit `34ecd8c636` (code `0575203b85`). REQ-H1 and AC-H1 are revised by SR-020: a pick made while the scope key is null holds
+for the next scope; any other pick is ordinary (D-17), as on the base. The composable is the base plus one flag. IR-H3
+(`74465ba2f2`) was superseded by SR-020 before it reached me.
+
+| Item | Plan |
+| --- | --- |
+| the revised rule | the contextual-default spec at the fix and with the base's composable; my X1–X5 (their outcomes still apply); the 11 spec files that reference `useRightSideTabs` |
+| the real stack | B-003/B-008/B-009 ×2; the forced-gap variant (the scope is null at the pick, so it must hold); B-010 (Back to the Org → its default) |
+| durable | **B-010 as a durable probe case** (the round-2 regression's guard), red with `79b4426c67`'s composable; then the whole owner-scoped probe once |
+| regression | web typecheck. The whole web suite (API-I05) and the phone probe (API-I06) stand: one composable, one flag |

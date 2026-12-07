@@ -1,0 +1,257 @@
+{
+  "mode": "real-stack",
+  "startedAt": "2026-12-07T15:39:08.740Z",
+  "stackRoot": "/Users/normy/autobyteus_org/autobyteus-worktrees/followups-685-h",
+  "stackHead": "4224d6a118",
+  "dirty": [
+    "M autobyteus-web/composables/__tests__/useRightSideTabs.contextualDefault.spec.ts",
+    " M autobyteus-web/composables/useRightSideTabs.ts",
+    " M autobyteus-web/docs/chat.md"
+  ],
+  "platform": "darwin-arm64",
+  "node": "v22.23.1",
+  "cpus": 10,
+  "loadAtStart": [
+    8.8,
+    14,
+    15.6
+  ],
+  "cases": {
+    "T-API": {
+      "result": "Not Run (filtered)",
+      "description": "Server time of owner-scoped list and content reads, member run-id reads and a scanning control (AC-010, QR-001, QR-002)"
+    },
+    "B-001": {
+      "result": "Not Run (filtered)",
+      "description": "Desktop: a delegated copy's file opens through the hub route (AC-001, REQ-007)"
+    },
+    "B-002": {
+      "result": "Not Run (filtered)",
+      "description": "Desktop: a Team run's configured member and team task agent files open through the team route (AC-002, AC-003, REQ-007)"
+    },
+    "B-003": {
+      "result": "Pass",
+      "description": "Desktop: an Org run's direct agent, member-team member, org-root and member-team task agent files open through the org route (AC-004, AC-005, REQ-007)",
+      "ms": 13758,
+      "load": [
+        7.7,
+        13.1,
+        15.2
+      ],
+      "details": {
+        "opened": [
+          {
+            "label": "org direct agent",
+            "subject": {
+              "kind": "agentOrgMember",
+              "orgRunId": "osr_org_18d9b18647cd4b5dbfa3c110e9bfb960",
+              "memberAddress": "/manager",
+              "agentRunId": "osr_manager_cdaf4854680c4d5faf97411b8b9fef72"
+            },
+            "path": "org-manager-notes.md",
+            "requestUrl": "/rest/agent-org-runs/osr_org_18d9b18647cd4b5dbfa3c110e9bfb960/agent-runs/osr_manager_cdaf4854680c4d5faf97411b8b9fef72/file-change-content?memberAddress=%2Fmanager&path=org-manager-notes.md",
+            "statuses": [
+              200,
+              200
+            ],
+            "requestsOnTabOpen": 1,
+            "requestsOnItemClick": 1,
+            "shown": "org-manager-notes.md Owner-scoped file of org direct agent (org-manager-notes.md) 80b6a4a2",
+            "sinceClickMs": 1179
+          },
+          {
+            "label": "org member-team member",
+            "subject": {
+              "kind": "agentOrgMember",
+              "orgRunId": "osr_org_18d9b18647cd4b5dbfa3c110e9bfb960",
+              "memberAddress": "/squad/lead",
+              "agentRunId": "osr_lead_e4ae6c93d9864c848a72d80e9bd0d74a"
+            },
+            "path": "org-squad-lead-notes.md",
+            "requestUrl": "/rest/agent-org-runs/osr_org_18d9b18647cd4b5dbfa3c110e9bfb960/agent-runs/osr_lead_e4ae6c93d9864c848a72d80e9bd0d74a/file-change-content?memberAddress=%2Fsquad%2Flead&path=org-squad-lead-notes.md",
+            "statuses": [
+              200
+            ],
+            "requestsOnTabOpen": 0,
+            "requestsOnItemClick": 1,
+            "shown": "org-squad-lead-notes.md Owner-scoped file of org member-team member (org-squad-lead-notes.md) 6a39e81c",
+            "sinceClickMs": 1175
+          },
+          {
+            "label": "org-root task agent",
+            "subject": {
+              "kind": "run",
+              "runId": "osr_helper_5781d05e71744e5c990dd1edc7f1e0ce"
+            },
+            "path": "org-task-agent-notes.md",
+            "requestUrl": "/rest/runs/osr_helper_5781d05e71744e5c990dd1edc7f1e0ce/file-change-content?path=org-task-agent-notes.md",
+            "statuses": [
+              200,
+              200
+            ],
+            "requestsOnTabOpen": 1,
+            "requestsOnItemClick": 1,
+            "shown": "org-task-agent-notes.md Owner-scoped file of org-root task agent (org-task-agent-notes.md) 96370f5a",
+            "sinceClickMs": 1198
+          },
+          {
+            "label": "org member-team task agent",
+            "subject": {
+              "kind": "run",
+              "runId": "osr_helper_d5659a3dd6fb4eedb4d1f59cf8f4baec"
+            },
+            "path": "org-squad-task-agent-notes.md",
+            "requestUrl": "/rest/runs/osr_helper_d5659a3dd6fb4eedb4d1f59cf8f4baec/file-change-content?path=org-squad-task-agent-notes.md",
+            "statuses": [
+              200,
+              200
+            ],
+            "requestsOnTabOpen": 1,
+            "requestsOnItemClick": 1,
+            "shown": "org-squad-task-agent-notes.md Owner-scoped file of org member-team task agent (org-squad-task-agent-notes.md) 14bd772f",
+            "sinceClickMs": 1190
+          }
+        ],
+        "requests": [
+          "200 /rest/agent-org-runs/osr_org_18d9b18647cd4b5dbfa3c110e9bfb960/agent-runs/osr_manager_cdaf4854680c4d5faf97411b8b9fef72/file-change-content?memberAddress=%2Fmanager&path=org-manager-notes.md",
+          "200 /rest/agent-org-runs/osr_org_18d9b18647cd4b5dbfa3c110e9bfb960/agent-runs/osr_manager_cdaf4854680c4d5faf97411b8b9fef72/file-change-content?memberAddress=%2Fmanager&path=org-manager-notes.md",
+          "200 /rest/agent-org-runs/osr_org_18d9b18647cd4b5dbfa3c110e9bfb960/agent-runs/osr_lead_e4ae6c93d9864c848a72d80e9bd0d74a/file-change-content?memberAddress=%2Fsquad%2Flead&path=org-squad-lead-notes.md",
+          "200 /rest/agent-org-runs/osr_org_18d9b18647cd4b5dbfa3c110e9bfb960/agent-runs/osr_lead_e4ae6c93d9864c848a72d80e9bd0d74a/file-change-content?memberAddress=%2Fsquad%2Flead&path=org-squad-lead-notes.md",
+          "200 /rest/runs/osr_helper_5781d05e71744e5c990dd1edc7f1e0ce/file-change-content?path=org-task-agent-notes.md",
+          "200 /rest/runs/osr_helper_5781d05e71744e5c990dd1edc7f1e0ce/file-change-content?path=org-task-agent-notes.md",
+          "200 /rest/runs/osr_helper_d5659a3dd6fb4eedb4d1f59cf8f4baec/file-change-content?path=org-squad-task-agent-notes.md",
+          "200 /rest/runs/osr_helper_d5659a3dd6fb4eedb4d1f59cf8f4baec/file-change-content?path=org-squad-task-agent-notes.md"
+        ],
+        "browserErrors": [],
+        "allowedContent404Errors": 0,
+        "content404Responses": 0
+      }
+    },
+    "B-008": {
+      "result": "Pass",
+      "description": "Desktop: a tab picked while an Org opens at a member stays (autobyteus-685 REQ-H1, FU-751-04): a member click, then Artifacts at once",
+      "ms": 17243,
+      "load": [
+        6.9,
+        12.6,
+        15
+      ],
+      "details": {
+        "samples": [
+          {
+            "at": 300,
+            "artifacts": true,
+            "messages": false,
+            "text": "AGENT ARTIFACTS org-manager-notes.md org-manager-notes.md Owner-scoped file of org direct agent (org-manager-notes.md) 80b6a4a2"
+          },
+          {
+            "at": 3000,
+            "artifacts": true,
+            "messages": false,
+            "text": "AGENT ARTIFACTS org-manager-notes.md org-manager-notes.md Owner-scoped file of org direct agent (org-manager-notes.md) 80b6a4a2"
+          },
+          {
+            "at": 15000,
+            "artifacts": true,
+            "messages": false,
+            "text": "AGENT ARTIFACTS org-manager-notes.md org-manager-notes.md Owner-scoped file of org direct agent (org-manager-notes.md) 80b6a4a2"
+          }
+        ],
+        "pickedAfterClickMs": 85,
+        "browserErrors": [],
+        "allowedContent404Errors": 0,
+        "content404Responses": 0
+      }
+    },
+    "B-009": {
+      "result": "Pass",
+      "description": "Desktop: a tab picked while a Team opens at a member stays (autobyteus-685 REQ-H1, the Team case of B-008): a member click, then Artifacts at once",
+      "ms": 17578,
+      "load": [
+        7.4,
+        12.4,
+        14.9
+      ],
+      "details": {
+        "samples": [
+          {
+            "at": 300,
+            "selectedTab": "artifacts",
+            "artifacts": true,
+            "text": "AGENT ARTIFACTS team-manager-notes.md team-manager-notes.md Owner-scoped file of team configured member (team-manager-notes.md) e77492e7"
+          },
+          {
+            "at": 3000,
+            "selectedTab": "artifacts",
+            "artifacts": true,
+            "text": "AGENT ARTIFACTS team-manager-notes.md team-manager-notes.md Owner-scoped file of team configured member (team-manager-notes.md) e77492e7"
+          },
+          {
+            "at": 15000,
+            "selectedTab": "artifacts",
+            "artifacts": true,
+            "text": "AGENT ARTIFACTS team-manager-notes.md team-manager-notes.md Owner-scoped file of team configured member (team-manager-notes.md) e77492e7"
+          }
+        ],
+        "pickedAfterClickMs": 472,
+        "browserErrors": [],
+        "allowedContent404Errors": 0,
+        "content404Responses": 0
+      }
+    },
+    "B-004": {
+      "result": "Not Run (filtered)",
+      "description": "Desktop: a standalone run's own file opens through the run route (AC-006)"
+    },
+    "B-005": {
+      "result": "Not Run (filtered)",
+      "description": "Desktop: a delegated copy's deleted file shows \"File not found\" through the hub route (AC-001 alternate, REQ-008)"
+    },
+    "B-006": {
+      "result": "Not Run (filtered)",
+      "description": "Mobile (Phone Access): an agent run's file opens in the mobile Artifacts view through the run route (AC-012, REQ-007)"
+    },
+    "B-007": {
+      "result": "Not Run (filtered)",
+      "description": "Mobile (Phone Access): a Team run member's file opens in the mobile Artifacts view through the team route (AC-012, REQ-007)"
+    }
+  },
+  "cleanup": {
+    "frontend": {
+      "pid": 72697,
+      "status": "terminated",
+      "exit": "SIGTERM"
+    },
+    "backend": {
+      "pid": 72635,
+      "status": "terminated",
+      "exit": 0
+    },
+    "dataCopyRemoved": "/tmp/imp685h/tmp/owner-scoped-reads-run-XoW1dN"
+  },
+  "failures": [],
+  "seed": {
+    "from": "/tmp/imp685h/seed",
+    "copy": "/tmp/imp685h/tmp/owner-scoped-reads-run-XoW1dN",
+    "unrelatedTeamRuns": 0,
+    "memoryFolders": {
+      "agent_org_run_history_index.json": 0,
+      "agent_orgs": 1,
+      "agent_teams": 2,
+      "agents": 7,
+      "episodic": 1,
+      "run_history_index.json": 0,
+      "semantic": 3,
+      "semantic-global": 0,
+      "team_run_history_index.json": 0
+    }
+  },
+  "warmUpBrowserErrors": [],
+  "browserErrors": [],
+  "finishedAt": "2026-12-07T15:40:22.835Z",
+  "loadAtEnd": [
+    7.4,
+    12.4,
+    14.9
+  ]
+}

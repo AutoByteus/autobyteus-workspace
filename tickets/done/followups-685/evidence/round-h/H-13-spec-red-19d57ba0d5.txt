@@ -1,0 +1,73 @@
+H-13: the contextual default spec (with the CR-H-001 cases) on the composable at 19d57ba0d5; 16:00:25
+isElectronBuild false
+[Electron Module] Skipping electron module setup: BUILD_TARGET is not electron
+Duplicated imports "getters", the one from "/Users/normy/autobyteus_org/autobyteus-worktrees/followups-685-h/autobyteus-web/stores/agentTeamContextsStore.ts" has been ignored and "/Users/normy/autobyteus_org/autobyteus-worktrees/followups-685-h/autobyteus-web/stores/serverStore.ts" is used
+Duplicated imports "getters", the one from "/Users/normy/autobyteus_org/autobyteus-worktrees/followups-685-h/autobyteus-web/stores/agentSelectionStore.ts" has been ignored and "/Users/normy/autobyteus_org/autobyteus-worktrees/followups-685-h/autobyteus-web/stores/serverStore.ts" is used
+Duplicated imports "actions", the one from "/Users/normy/autobyteus_org/autobyteus-worktrees/followups-685-h/autobyteus-web/stores/agentRunStore.ts" has been ignored and "/Users/normy/autobyteus_org/autobyteus-worktrees/followups-685-h/autobyteus-web/stores/semanticMemoryFolderStore.ts" is used
+
+ RUN  v3.2.7 /Users/normy/autobyteus_org/autobyteus-worktrees/followups-685-h/autobyteus-web
+
+Duplicated imports "getters", the one from "/Users/normy/autobyteus_org/autobyteus-worktrees/followups-685-h/autobyteus-web/stores/agentTeamContextsStore.ts" has been ignored and "/Users/normy/autobyteus_org/autobyteus-worktrees/followups-685-h/autobyteus-web/stores/serverStore.ts" is used
+Duplicated imports "getters", the one from "/Users/normy/autobyteus_org/autobyteus-worktrees/followups-685-h/autobyteus-web/stores/agentSelectionStore.ts" has been ignored and "/Users/normy/autobyteus_org/autobyteus-worktrees/followups-685-h/autobyteus-web/stores/serverStore.ts" is used
+Duplicated imports "actions", the one from "/Users/normy/autobyteus_org/autobyteus-worktrees/followups-685-h/autobyteus-web/stores/agentRunStore.ts" has been ignored and "/Users/normy/autobyteus_org/autobyteus-worktrees/followups-685-h/autobyteus-web/stores/semanticMemoryFolderStore.ts" is used
+stderr | composables/__tests__/useRightSideTabs.contextualDefault.spec.ts
+Warning: KaTeX doesn't work in quirks mode. Make sure your website has a suitable doctype.
+
+stdout | composables/__tests__/useRightSideTabs.contextualDefault.spec.ts
+serverStore: Initializing server config
+serverStore: Not in Electron environment. Skipping server initialization.
+
+ ✓ composables/__tests__/useRightSideTabs.contextualDefault.spec.ts > useRightSideTabs contextual default (D-17) > Team (Team members) → a chat opens on Activity; a chat (Files) → Team opens on Team members 46ms
+ ✓ composables/__tests__/useRightSideTabs.contextualDefault.spec.ts > useRightSideTabs contextual default (D-17) > opens exactly the tab clicked on the collapsed strip, for Chat and Team 72ms
+ ✓ composables/__tests__/useRightSideTabs.contextualDefault.spec.ts > useRightSideTabs contextual default (D-17) > keeps the current tab when the same run is reopened, and re-defaults on a scope change 34ms
+ ✓ composables/__tests__/useRightSideTabs.contextualDefault.spec.ts > useRightSideTabs contextual default (D-17) > treats Team and AgentOrg roots with the same run id as different scopes 34ms
+ ✓ composables/__tests__/useRightSideTabs.contextualDefault.spec.ts > useRightSideTabs contextual default (D-17) > keeps Projects selected when the conversation scope changes 30ms
+ ✓ composables/__tests__/useRightSideTabs.contextualDefault.spec.ts > useRightSideTabs contextual default (D-17) > opens a standalone run with Messages on Activity; selecting a run it delegated keeps the chosen tab 27ms
+ ✓ composables/__tests__/useRightSideTabs.contextualDefault.spec.ts > useRightSideTabs contextual default (D-17) > keeps a tab picked while an open is in progress when the scope of that open arrives 28ms
+ × composables/__tests__/useRightSideTabs.contextualDefault.spec.ts > useRightSideTabs contextual default (D-17) > keeps a tab picked after the open cleared its token and before its scope arrived 31ms
+   → expected 'teamMembers' to be 'artifacts' // Object.is equality
+ × composables/__tests__/useRightSideTabs.contextualDefault.spec.ts > useRightSideTabs contextual default (D-17) > keeps the pick through an interim scope of the open, then releases it for another scope (OBS-H-1) 42ms
+   → expected 'files' to be 'teamMembers' // Object.is equality
+ ✓ composables/__tests__/useRightSideTabs.contextualDefault.spec.ts > useRightSideTabs contextual default (D-17) > applies the default when the pick was made with no open in progress, or for an earlier open 30ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  composables/__tests__/useRightSideTabs.contextualDefault.spec.ts > useRightSideTabs contextual default (D-17) > keeps a tab picked after the open cleared its token and before its scope arrived
+AssertionError: expected 'teamMembers' to be 'artifacts' // Object.is equality
+
+Expected: [32m"[7martifact[27ms"[39m
+Received: [31m"[7mteamMember[27ms"[39m
+
+ ❯ composables/__tests__/useRightSideTabs.contextualDefault.spec.ts:170:35
+    168|     target.value = { kind: 'agent_org_direct_agent', collaborationMess…
+    169|     await nextTick()
+    170|     expect(api().activeTab.value).toBe('artifacts')
+       |                                   ^
+    171|   })
+    172| 
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  composables/__tests__/useRightSideTabs.contextualDefault.spec.ts > useRightSideTabs contextual default (D-17) > keeps the pick through an interim scope of the open, then releases it for another scope (OBS-H-1)
+AssertionError: expected 'files' to be 'teamMembers' // Object.is equality
+
+Expected: [32m"[7mteamMember[27ms"[39m
+Received: [31m"[7mfile[27ms"[39m
+
+ ❯ composables/__tests__/useRightSideTabs.contextualDefault.spec.ts:189:35
+    187|     target.value = teamTarget('team-X')
+    188|     await nextTick()
+    189|     expect(api().activeTab.value).toBe('teamMembers')
+       |                                   ^
+    190|   })
+    191| 
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  2 failed | 8 passed (10)
+   Start at  16:00:27
+   Duration  6.37s (transform 3.63s, setup 5.52s, collect 20ms, tests 373ms, environment 122ms, prepare 106ms)
+
+exit 1

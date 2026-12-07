@@ -1,0 +1,22 @@
+start 16:42:18 { 7.49 10.70 13.84 }
+end 16:42:26 exit 1
+   ✓ useRightSideTabs contextual default (D-17) > Team (Team members) → a chat opens on Activity; a chat (Files) → Team opens on Team members 42ms
+   ✓ useRightSideTabs contextual default (D-17) > opens exactly the tab clicked on the collapsed strip, for Chat and Team 73ms
+   ✓ useRightSideTabs contextual default (D-17) > keeps the current tab when the same run is reopened, and re-defaults on a scope change 58ms
+   ✓ useRightSideTabs contextual default (D-17) > treats Team and AgentOrg roots with the same run id as different scopes 34ms
+   ✓ useRightSideTabs contextual default (D-17) > keeps Projects selected when the conversation scope changes 29ms
+   ✓ useRightSideTabs contextual default (D-17) > opens a standalone run with Messages on Activity; selecting a run it delegated keeps the chosen tab 30ms
+   × useRightSideTabs contextual default (D-17) > keeps a tab picked while no run is shown when the scope of the open arrives (B-008) 38ms
+   × useRightSideTabs contextual default (D-17) > keeps a tab picked after the open cleared its token and before its scope arrived 40ms
+   × useRightSideTabs contextual default (D-17) > keeps a tab picked with no run shown through a null interim; the scope after the next gets its default 37ms
+   ✓ useRightSideTabs contextual default (D-17) > applies the next scope's default to a tab picked while a run is shown, during an open too 43ms
+   ✓ useRightSideTabs contextual default (D-17) > applies Activity on Back to a chat after a click on the selected Team and a pick (H-17) 32ms
+   × useRightSideTabs contextual default (D-17) > keeps a tab picked in an empty workspace for the first run opened 28ms
+   ✓ useRightSideTabs contextual default (D-17) > does not hold a pick made with no host mounted once it applied to a run shown 31ms
+   ✓ useRightSideTabs contextual default (D-17) > applies the default when the pick was made with a run shown, whatever open began before or after it 27ms
+AssertionError: expected 'teamMembers' to be 'artifacts' // Object.is equality
+AssertionError: expected 'teamMembers' to be 'artifacts' // Object.is equality
+AssertionError: expected 'teamMembers' to be 'files' // Object.is equality
+AssertionError: expected 'teamMembers' to be 'terminal' // Object.is equality
+ Test Files  1 failed (1)
+      Tests  4 failed | 10 passed (14)

@@ -1,0 +1,12 @@
+start 14:48:22 { 87.94 106.45 98.71 }
+end 14:48:29 exit 0
+ Test Files  1 passed (1)
+      Tests  13 passed (13)
+start 14:48:29 { 83.71 104.93 98.26 }
+end 14:48:37 exit 0
+ Test Files  1 passed (1)
+      Tests  13 passed (13)
+start 14:48:37 { 80.61 103.94 97.95 }
+end 14:48:44 exit 0
+ Test Files  1 passed (1)
+      Tests  13 passed (13)

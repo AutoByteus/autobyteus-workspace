@@ -1,0 +1,5 @@
+start 14:11:19 { 112.69 105.17 80.29 }
+end 14:12:02 exit 0
+[2026-12-07T13:11:43.812Z] B-008 start: Desktop: a tab picked while an Org opens at a member stays (autobyteus-685 REQ-H1, FU-751-04): a member click, then Artifacts at once
+[2026-12-07T13:12:01.007Z] B-008 Pass
+{"result":"Pass","cases":{"T-API":"Not Run (filtered)","B-001":"Not Run (filtered)","B-002":"Not Run (filtered)","B-003":"Not Run (filtered)","B-008":"Pass","B-009":"Not Run (filtered)","B-004":"Not Run (filtered)","B-005":"Not Run (filtered)","B-006":"Not Run (filtered)","B-007":"Not Run (filtered)"},"failures":[],"cleanup":{"frontend":{"pid":6738,"status":"terminated","exit":"SIGTERM"},"backend":{"pid":6686,"status":"terminated","exit":0},"dataCopyRemoved":"/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/owner-scoped-reads-run-f6Ol4y"},"evidencePath":"/private/tmp/api685h/b008-r1/evidence.json"}

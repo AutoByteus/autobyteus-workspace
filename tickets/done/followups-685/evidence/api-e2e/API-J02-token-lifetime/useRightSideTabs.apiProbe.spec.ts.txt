@@ -1,0 +1,112 @@
+import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { mount } from '@vue/test-utils'
+import { defineComponent, h, nextTick, ref } from 'vue'
+
+// D-17 (AR-010): the contextual default tab (Team members / Activity) is shared by Chat, Team and
+// Org. It applies on mount or scope change only when the scope differs from the last one applied,
+// and an explicit strip choice made while no tabs host is mounted wins at the next mount.
+const target = ref<any>(null)
+vi.mock('~/stores/activeContextStore', () => ({
+  useActiveContextStore: () => ({ get activeWorkspaceTarget() { return target.value } }),
+}))
+vi.mock('~/stores/browserShellStore', () => ({ useBrowserShellStore: () => ({ browserAvailable: false }) }))
+// The open in progress: each run-tree selection begins with a new intent token (agentSelectionStore.beginSelectionIntent).
+const selectionIntent = ref<symbol | null>(null)
+vi.mock('~/stores/agentSelectionStore', () => ({ useAgentSelectionStore: () => ({ get selectionIntent() { return selectionIntent.value } }) }))
+
+const teamTarget = (rootRunId = 'team-1') => ({
+  kind: 'standalone_team_member', team: {},
+  collaborationMessages: { rootKind: 'agent_team', rootRunId },
+  context: { state: { runId: 'member-1' } },
+})
+const chatTarget = (runId = 'chat-1') => ({ kind: 'standalone_agent', context: { state: { runId } } })
+
+const loadSubject = async () => {
+  vi.resetModules()
+  const { useRightSideTabs } = await import('../useRightSideTabs')
+  let api!: ReturnType<typeof useRightSideTabs>
+  const Host = defineComponent({ setup() { api = useRightSideTabs(); api.useContextualDefaultTab(); return () => h('div') } })
+  const tabs = () => useRightSideTabsOutside(useRightSideTabs)
+  return { Host, api: () => api, tabs }
+}
+// A caller outside any tabs host (e.g. the collapsed strip).
+const useRightSideTabsOutside = <T,>(factory: () => T): T => {
+  let result!: T
+  mount(defineComponent({ setup() { result = factory(); return () => h('div') } }))
+  return result
+}
+
+const orgTarget = (id = 'org-1') => ({ kind: 'agent_org_direct_agent', collaborationMessages: { rootKind: 'agent_org', rootRunId: id }, context: { state: { runId: 'manager-1' } } })
+
+describe('API/E2E probe (autobyteus-685 Round H): a pick during an open, later opens', () => {
+  beforeEach(() => { target.value = null; selectionIntent.value = null })
+
+  it('X1: a later open that begins and commits while no tabs host is mounted gets its default at the next mount', async () => {
+    const { Host, api } = await loadSubject()
+    const host = mount(Host)
+    selectionIntent.value = Symbol('open A (member click)')
+    api().selectTabExplicitly('artifacts')
+    selectionIntent.value = null
+    target.value = orgTarget('org-1')
+    await nextTick()
+    expect(api().activeTab.value).toBe('artifacts')
+    host.unmount()
+    // The user leaves the workspace; open B begins and commits elsewhere (e.g. a run opened from another page).
+    selectionIntent.value = Symbol('open B')
+    selectionIntent.value = null
+    target.value = teamTarget('team-B')
+    mount(Host)
+    expect(api().activeTab.value).toBe('teamMembers')
+  })
+
+  it('X2: a scope change with no new open after the picked open: the default of the new scope', async () => {
+    const { Host, api } = await loadSubject()
+    mount(Host)
+    selectionIntent.value = Symbol('open A (member click)')
+    api().selectTabExplicitly('artifacts')
+    selectionIntent.value = null
+    target.value = orgTarget('org-1')
+    await nextTick()
+    expect(api().activeTab.value).toBe('artifacts')
+    target.value = teamTarget('team-X')
+    await nextTick()
+    expect(api().activeTab.value).toBe('teamMembers')
+  })
+  it('X3: a pick after the open\'s route update cleared its token but before its scope arrived keeps the tab (REQ-H1)', async () => {
+    const { Host, api } = await loadSubject()
+    mount(Host)
+    selectionIntent.value = Symbol('open A (member click)')
+    // The open commits and pushes the Org route: onBeforeRouteUpdate invalidates the token before the route (the scope) updates.
+    selectionIntent.value = null
+    api().selectTabExplicitly('artifacts')
+    target.value = orgTarget('org-1')
+    await nextTick()
+    expect(api().activeTab.value).toBe('artifacts')
+  })
+  it('X4: a pick made after an open settled (no pick during it) is plain: a later token-less scope change gets its default (D-17)', async () => {
+    const { Host, api } = await loadSubject()
+    mount(Host)
+    selectionIntent.value = Symbol('open A (Org member click)')
+    selectionIntent.value = null // the route push clears it
+    target.value = orgTarget('org-1')
+    await nextTick()
+    expect(api().activeTab.value).toBe('teamMembers')
+    api().selectTabExplicitly('artifacts') // later, with no open in progress
+    target.value = chatTarget('chat-1') // e.g. browser back: a route change that begins no token
+    await nextTick()
+    expect(api().activeTab.value).toBe('progress')
+  })
+
+  it('X5: the same after an open whose token is never cleared (a Team member on plain /workspace pushes no route)', async () => {
+    const { Host, api } = await loadSubject()
+    mount(Host)
+    selectionIntent.value = Symbol('open A (Team member click)')
+    target.value = teamTarget('team-1')
+    await nextTick()
+    expect(api().activeTab.value).toBe('teamMembers')
+    api().selectTabExplicitly('artifacts')
+    target.value = chatTarget('chat-1')
+    await nextTick()
+    expect(api().activeTab.value).toBe('progress')
+  })
+})

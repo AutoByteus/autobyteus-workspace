@@ -1,0 +1,5 @@
+start 16:42:26 { 7.45 10.64 13.80 }
+end 16:42:35 exit 0
+ ✓ composables/__tests__/useRightSideTabs.apiProbe.spec.ts (5 tests) 182ms
+ Test Files  1 passed (1)
+      Tests  5 passed (5)

@@ -234,3 +234,16 @@ Not run by delivery, with the reason:
 
 - the whole web suite (API/E2E: `6617 passed | 3 skipped`, started at a 1-minute load of 100, which API/E2E reported as a slip of its own; a pass at high load is still a pass), the whole electron suite (576 passed), the whole server unit suite (9533 passed), the nodes probe, the packaged desktop runs: API/E2E ran them on the code this tree holds (`git diff 8754accb99 f40297fd0f -- . ':!tickets'` is empty), and the merge brought in only ticket documents;
 - the fresh-start build: no build input among E3's files; API/E2E nonetheless built the packaged desktop from the same code (`build:electron:mac -- --arm64`, ENV-H2).
+
+## Round H (2026-12-07, `DR-009`)
+
+Run on the delivery worktree at merge commit `ffc81e87d8` (ticket head `0c5847def1` + `origin/personal` `7a1ae3d340`). Each log starts with its commit, time, load and command and ends with its exit code. The 1-minute load was about 8 to 10.
+
+| File | Check | What it shows |
+| --- | --- | --- |
+| `DEL-I01-install.log` | `pnpm install --frozen-lockfile --offline` | exit 0 |
+| `DEL-I02-server-typecheck.log` | server typecheck | `PASS`; production errors 0; test-file errors 924 in 291 files, equal to the baseline |
+| `DEL-I03-web-typecheck.log` | web typecheck | `PASS`; production errors 0; test-file errors 85 in 35 files, equal to the baseline |
+| `DEL-I04-contract-dist.log` | `pnpm check:contract-dist` (the base changed a contract package) | `PASS`: the tracked `dist/` of 3 contract packages matches their source |
+| `DEL-I05-contextual-default-spec.log` | the ticket's own spec | 14 of 14 passed |
+

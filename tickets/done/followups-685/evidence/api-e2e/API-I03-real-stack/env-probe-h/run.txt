@@ -1,0 +1,25 @@
+start 13:59:37 { 34.63 60.51 58.96 }
+end 14:01:40 exit 1
+[2026-12-07T13:00:04.634Z] B-003 start: Desktop: an Org run's direct agent, member-team member, org-root and member-team task agent files open through the org route (AC-004, AC-005, REQ-007)
+[2026-12-07T13:01:06.767Z] B-003 Fail: Timed out: the manager's view with its Org tabs 
+[2026-12-07T13:01:06.767Z] B-008 start: Desktop: a tab picked while an Org opens at a member stays (autobyteus-685 REQ-H1, FU-751-04): a member click, then Artifacts at once
+[2026-12-07T13:01:38.634Z] B-008 Fail: locator.click: Timeout 30000ms exceeded.
+Call log:
+  - waiting for locator('[data-test="right-side-tab-list"]').getByText('Artifacts', { exact: true })
+    - locator resolved to <button role="tab" data-v-d42eb971="" data-v-0cfca117="" aria-selected="false" data-tab-name="artifacts" class="tab-button relative shrink-0 whitespace-nowrap px-5 py-3 font-medium text-base transition-all duration-200 ease-out focus:outline-none focus:ring-2 focus:ring-blue-500/20 text-gray-600 hover:text-gray-900 hover:bg-gray-50">…</button>
+  - attempting click action
+    - waiting for element to be visible, enabled and stable
+    - element is not stable
+  - retrying click action
+    - waiting for element to be visible, enabled and stable
+  - element was detached from the DOM, retrying
+ 
+[2026-12-07T13:01:38.635Z] B-009 start: Desktop: a tab picked while a Team opens at a member stays (autobyteus-685 REQ-H1, the Team case of B-008): a member click, then Artifacts at once
+[2026-12-07T13:01:40.366Z] B-009 Fail: locator.click: Error: strict mode violation: locator('[data-test="workspace-team-member-osr_team_abd912f305284f6380da89ddc255b107-/manager"]') resolved to 2 elements:
+    1) <div inert="" tabindex="0" aria-level="1" role="treeitem" data-v-6491131e="" data-v-0a39d3e0="" aria-hidden="true" data-tree-depth="0" aria-selected="false" data-node-kind="agent" data-row-kind="stable_member" data-member-address="/manager" title="Agent · manager · /manager" aria-label="Agent, manager, level 1, offline, /manager" data-team-run-id="osr_team_abd912f305284f6380da89ddc255b107" data-test="workspace-team-member-osr_team_abd912f305284f6380da89ddc255b107-/manager" class="workspace-team-exe…>…</div> aka locator('[data-test="workspace-team-member-osr_team_abd912f305284f6380da89ddc255b107-/manager"]').first()
+    2) <div tabindex="0" aria-level="1" role="treeitem" data-v-6491131e="" data-v-0a39d3e0="" data-tree-depth="0" aria-expanded="true" aria-selected="false" data-node-kind="agent" data-row-kind="stable_member" data-member-address="/manager" title="Agent · manager · /manager" aria-label="Agent, manager, level 1, offline, /manager" data-team-run-id="osr_team_abd912f305284f6380da89ddc255b107" data-test="workspace-team-member-osr_team_abd912f305284f6380da89ddc255b107-/manager" class="workspace-team-execution-…>…</div> aka getByRole('treeitem', { name: 'Agent, manager, level 1,' })
+
+Call log:
+  - waiting for locator('[data-test="workspace-team-member-osr_team_abd912f305284f6380da89ddc255b107-/manager"]')
+ 
+{"result":"Fail","cases":{"T-API":"Not Run (filtered)","B-001":"Not Run (filtered)","B-002":"Not Run (filtered)","B-003":"Fail","B-008":"Fail","B-009":"Fail","B-004":"Not Run (filtered)","B-005":"Not Run (filtered)","B-006":"Not Run (filtered)","B-007":"Not Run (filtered)"},"failures":["B-003","B-008","B-009"],"cleanup":{"frontend":{"pid":95667,"status":"terminated","exit":"SIGTERM"},"backend":{"pid":95599,"status":"terminated","exit":0},"dataCopyRemoved":"/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/owner-scoped-reads-run-miZpf7"},"evidencePath":"/private/tmp/api685h/probe-h/evidence.json"}

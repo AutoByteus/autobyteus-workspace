@@ -1,0 +1,732 @@
+H-22: the 9 spec files that reference useRightSideTabs, at the SR-020 fix; 16:36 load 7.40
+isElectronBuild false
+[Electron Module] Skipping electron module setup: BUILD_TARGET is not electron
+Duplicated imports "getters", the one from "/Users/normy/autobyteus_org/autobyteus-worktrees/followups-685-h/autobyteus-web/stores/agentTeamContextsStore.ts" has been ignored and "/Users/normy/autobyteus_org/autobyteus-worktrees/followups-685-h/autobyteus-web/stores/serverStore.ts" is used
+Duplicated imports "getters", the one from "/Users/normy/autobyteus_org/autobyteus-worktrees/followups-685-h/autobyteus-web/stores/agentSelectionStore.ts" has been ignored and "/Users/normy/autobyteus_org/autobyteus-worktrees/followups-685-h/autobyteus-web/stores/serverStore.ts" is used
+Duplicated imports "actions", the one from "/Users/normy/autobyteus_org/autobyteus-worktrees/followups-685-h/autobyteus-web/stores/agentRunStore.ts" has been ignored and "/Users/normy/autobyteus_org/autobyteus-worktrees/followups-685-h/autobyteus-web/stores/semanticMemoryFolderStore.ts" is used
+
+ RUN  v3.2.7 /Users/normy/autobyteus_org/autobyteus-worktrees/followups-685-h/autobyteus-web
+
+Duplicated imports "getters", the one from "/Users/normy/autobyteus_org/autobyteus-worktrees/followups-685-h/autobyteus-web/stores/agentTeamContextsStore.ts" has been ignored and "/Users/normy/autobyteus_org/autobyteus-worktrees/followups-685-h/autobyteus-web/stores/serverStore.ts" is used
+Duplicated imports "getters", the one from "/Users/normy/autobyteus_org/autobyteus-worktrees/followups-685-h/autobyteus-web/stores/agentSelectionStore.ts" has been ignored and "/Users/normy/autobyteus_org/autobyteus-worktrees/followups-685-h/autobyteus-web/stores/serverStore.ts" is used
+Duplicated imports "actions", the one from "/Users/normy/autobyteus_org/autobyteus-worktrees/followups-685-h/autobyteus-web/stores/agentRunStore.ts" has been ignored and "/Users/normy/autobyteus_org/autobyteus-worktrees/followups-685-h/autobyteus-web/stores/semanticMemoryFolderStore.ts" is used
+stderr | components/layout/__tests__/RightSideTabs.workspaceTarget.spec.ts
+Warning: KaTeX doesn't work in quirks mode. Make sure your website has a suitable doctype.
+
+stderr | composables/__tests__/useRightSideTabs.contextualDefault.spec.ts
+Warning: KaTeX doesn't work in quirks mode. Make sure your website has a suitable doctype.
+
+stdout | composables/__tests__/useRightSideTabs.contextualDefault.spec.ts
+serverStore: Initializing server config
+serverStore: Not in Electron environment. Skipping server initialization.
+
+stdout | components/layout/__tests__/RightSideTabs.workspaceTarget.spec.ts
+serverStore: Initializing server config
+serverStore: Not in Electron environment. Skipping server initialization.
+
+stdout | components/layout/__tests__/RightSideTabs.workspaceTarget.spec.ts > retains A while canonical B metadata fails; prior consumers mounted: false
+[FileExplorer] Opening file: A.txt
+
+stdout | components/layout/__tests__/RightSideTabs.workspaceTarget.spec.ts > retains A while canonical B metadata fails; prior consumers mounted: false
+[FileExplorer] Determined file type for "A.txt": Text
+[FileExplorer] Pushed new initial file state: {
+  path: [32m'A.txt'[39m,
+  type: [32m'Text'[39m,
+  mode: [32m'edit'[39m,
+  accessIntent: [1mnull[22m,
+  content: [1mnull[22m,
+  url: [1mnull[22m,
+  contentRevision: [33m0[39m,
+  relativeResourceContext: [1mnull[22m,
+  isLoading: [33mtrue[39m,
+  error: [1mnull[22m
+}
+[FileExplorer] Handling as a workspace path.
+[FileExplorer] Fetching text content for "A.txt" via GraphQL.
+
+stdout | components/layout/__tests__/RightSideTabs.workspaceTarget.spec.ts > retains A while canonical B metadata fails; prior consumers mounted: false
+[FileExplorer] Opening file: C.txt
+
+stdout | components/layout/__tests__/RightSideTabs.workspaceTarget.spec.ts > retains A while canonical B metadata fails; prior consumers mounted: false
+[FileExplorer] Determined file type for "C.txt": Text
+[FileExplorer] Pushed new initial file state: {
+  path: [32m'C.txt'[39m,
+  type: [32m'Text'[39m,
+  mode: [32m'edit'[39m,
+  accessIntent: [1mnull[22m,
+  content: [1mnull[22m,
+  url: [1mnull[22m,
+  contentRevision: [33m0[39m,
+  relativeResourceContext: [1mnull[22m,
+  isLoading: [33mtrue[39m,
+  error: [1mnull[22m
+}
+[FileExplorer] Handling as a workspace path.
+[FileExplorer] Fetching text content for "C.txt" via GraphQL.
+
+ ✓ composables/__tests__/useRightSideTabs.contextualDefault.spec.ts (14 tests) 990ms
+stdout | components/layout/__tests__/RightSideTabs.workspaceTarget.spec.ts > retains A while canonical B metadata fails; prior consumers mounted: false
+[FileExplorer] Opening file: B.txt
+
+stdout | components/layout/__tests__/RightSideTabs.workspaceTarget.spec.ts > retains A while canonical B metadata fails; prior consumers mounted: false
+[FileExplorer] Determined file type for "B.txt": Text
+[FileExplorer] Pushed new initial file state: {
+  path: [32m'B.txt'[39m,
+  type: [32m'Text'[39m,
+  mode: [32m'edit'[39m,
+  accessIntent: [1mnull[22m,
+  content: [1mnull[22m,
+  url: [1mnull[22m,
+  contentRevision: [33m0[39m,
+  relativeResourceContext: [1mnull[22m,
+  isLoading: [33mtrue[39m,
+  error: [1mnull[22m
+}
+[FileExplorer] Handling as a workspace path.
+[FileExplorer] Fetching text content for "B.txt" via GraphQL.
+
+stdout | components/layout/__tests__/RightSideTabs.workspaceTarget.spec.ts > retains A while canonical B metadata fails; prior consumers mounted: true
+[FileExplorer] Opening file: A.txt
+
+stdout | components/layout/__tests__/RightSideTabs.workspaceTarget.spec.ts > retains A while canonical B metadata fails; prior consumers mounted: true
+[FileExplorer] Determined file type for "A.txt": Text
+[FileExplorer] Pushed new initial file state: {
+  path: [32m'A.txt'[39m,
+  type: [32m'Text'[39m,
+  mode: [32m'edit'[39m,
+  accessIntent: [1mnull[22m,
+  content: [1mnull[22m,
+  url: [1mnull[22m,
+  contentRevision: [33m0[39m,
+  relativeResourceContext: [1mnull[22m,
+  isLoading: [33mtrue[39m,
+  error: [1mnull[22m
+}
+[FileExplorer] Handling as a workspace path.
+[FileExplorer] Fetching text content for "A.txt" via GraphQL.
+
+stdout | components/layout/__tests__/RightSideTabs.workspaceTarget.spec.ts > retains A while canonical B metadata fails; prior consumers mounted: true
+[FileExplorer] Opening file: C.txt
+
+stdout | components/layout/__tests__/RightSideTabs.workspaceTarget.spec.ts > retains A while canonical B metadata fails; prior consumers mounted: true
+[FileExplorer] Determined file type for "C.txt": Text
+[FileExplorer] Pushed new initial file state: {
+  path: [32m'C.txt'[39m,
+  type: [32m'Text'[39m,
+  mode: [32m'edit'[39m,
+  accessIntent: [1mnull[22m,
+  content: [1mnull[22m,
+  url: [1mnull[22m,
+  contentRevision: [33m0[39m,
+  relativeResourceContext: [1mnull[22m,
+  isLoading: [33mtrue[39m,
+  error: [1mnull[22m
+}
+[FileExplorer] Handling as a workspace path.
+[FileExplorer] Fetching text content for "C.txt" via GraphQL.
+
+stderr | components/layout/__tests__/WorkspaceToolShell.spec.ts
+Warning: KaTeX doesn't work in quirks mode. Make sure your website has a suitable doctype.
+
+stdout | components/layout/__tests__/RightSideTabs.workspaceTarget.spec.ts > retains A while canonical B metadata fails; prior consumers mounted: true
+[FileExplorer] Opening file: B.txt
+
+stdout | components/layout/__tests__/RightSideTabs.workspaceTarget.spec.ts > retains A while canonical B metadata fails; prior consumers mounted: true
+[FileExplorer] Determined file type for "B.txt": Text
+[FileExplorer] Pushed new initial file state: {
+  path: [32m'B.txt'[39m,
+  type: [32m'Text'[39m,
+  mode: [32m'edit'[39m,
+  accessIntent: [1mnull[22m,
+  content: [1mnull[22m,
+  url: [1mnull[22m,
+  contentRevision: [33m0[39m,
+  relativeResourceContext: [1mnull[22m,
+  isLoading: [33mtrue[39m,
+  error: [1mnull[22m
+}
+[FileExplorer] Handling as a workspace path.
+[FileExplorer] Fetching text content for "B.txt" via GraphQL.
+
+stdout | components/layout/__tests__/RightSideTabs.workspaceTarget.spec.ts > binds native preview visibly to selected B with null metadata; known ID: false
+[FileExplorer] Opening file: /workspace/B/user.md
+
+stdout | components/layout/__tests__/RightSideTabs.workspaceTarget.spec.ts > binds native preview visibly to selected B with null metadata; known ID: false
+[FileExplorer] Determined file type for "/workspace/B/user.md": Text
+[FileExplorer] Pushed new initial file state: {
+  path: [32m'/workspace/B/user.md'[39m,
+  type: [32m'Text'[39m,
+  mode: [32m'preview'[39m,
+  accessIntent: [1mnull[22m,
+  content: [1mnull[22m,
+  url: [1mnull[22m,
+  contentRevision: [33m0[39m,
+  relativeResourceContext: [1mnull[22m,
+  isLoading: [33mtrue[39m,
+  error: [1mnull[22m
+}
+[FileExplorer] Handling as a local absolute path in Electron.
+
+stdout | components/layout/__tests__/RightSideTabs.workspaceTarget.spec.ts > binds native preview visibly to selected B with null metadata; known ID: false
+[FileExplorer] Opening file: /workspace/B/brief.md
+
+stdout | components/layout/__tests__/RightSideTabs.workspaceTarget.spec.ts > binds native preview visibly to selected B with null metadata; known ID: false
+[FileExplorer] Determined file type for "/workspace/B/brief.md": Text
+[FileExplorer] Pushed new initial file state: {
+  path: [32m'/workspace/B/brief.md'[39m,
+  type: [32m'Text'[39m,
+  mode: [32m'preview'[39m,
+  accessIntent: { source: [32m'event-monitor'[39m, readOnly: [33mtrue[39m },
+  content: [1mnull[22m,
+  url: [1mnull[22m,
+  contentRevision: [33m0[39m,
+  relativeResourceContext: [1mnull[22m,
+  isLoading: [33mtrue[39m,
+  error: [1mnull[22m
+}
+[FileExplorer] Handling as a local absolute path in Electron.
+
+stdout | components/layout/__tests__/RightSideTabs.workspaceTarget.spec.ts > binds native preview visibly to selected B with null metadata; known ID: false
+[FileExplorer] Opening file: /workspace/B/brief.md
+[FileExplorer] Handling as a local absolute path in Electron.
+
+stdout | components/layout/__tests__/RightSideTabs.workspaceTarget.spec.ts > binds native preview visibly to selected B with null metadata; known ID: true
+[FileExplorer] Opening file: /workspace/B/user.md
+
+stdout | components/layout/__tests__/RightSideTabs.workspaceTarget.spec.ts > binds native preview visibly to selected B with null metadata; known ID: true
+[FileExplorer] Determined file type for "/workspace/B/user.md": Text
+[FileExplorer] Pushed new initial file state: {
+  path: [32m'/workspace/B/user.md'[39m,
+  type: [32m'Text'[39m,
+  mode: [32m'preview'[39m,
+  accessIntent: [1mnull[22m,
+  content: [1mnull[22m,
+  url: [1mnull[22m,
+  contentRevision: [33m0[39m,
+  relativeResourceContext: [1mnull[22m,
+  isLoading: [33mtrue[39m,
+  error: [1mnull[22m
+}
+[FileExplorer] Handling as a local absolute path in Electron.
+
+stdout | components/layout/__tests__/RightSideTabs.workspaceTarget.spec.ts > binds native preview visibly to selected B with null metadata; known ID: true
+[FileExplorer] Opening file: /workspace/B/brief.md
+
+stdout | components/layout/__tests__/RightSideTabs.workspaceTarget.spec.ts > binds native preview visibly to selected B with null metadata; known ID: true
+[FileExplorer] Determined file type for "/workspace/B/brief.md": Text
+[FileExplorer] Pushed new initial file state: {
+  path: [32m'/workspace/B/brief.md'[39m,
+  type: [32m'Text'[39m,
+  mode: [32m'preview'[39m,
+  accessIntent: { source: [32m'event-monitor'[39m, readOnly: [33mtrue[39m },
+  content: [1mnull[22m,
+  url: [1mnull[22m,
+  contentRevision: [33m0[39m,
+  relativeResourceContext: [1mnull[22m,
+  isLoading: [33mtrue[39m,
+  error: [1mnull[22m
+}
+[FileExplorer] Handling as a local absolute path in Electron.
+
+stdout | components/layout/__tests__/RightSideTabs.workspaceTarget.spec.ts > binds native preview visibly to selected B with null metadata; known ID: true
+[FileExplorer] Opening file: /workspace/B/brief.md
+[FileExplorer] Handling as a local absolute path in Electron.
+
+ ✓ components/layout/__tests__/RightSideTabs.workspaceTarget.spec.ts (4 tests) 1257ms
+   ✓ retains A while canonical B metadata fails; prior consumers mounted: false  633ms
+   ✓ retains A while canonical B metadata fails; prior consumers mounted: true  594ms
+stdout | components/layout/__tests__/WorkspaceToolShell.spec.ts
+serverStore: Initializing server config
+serverStore: Not in Electron environment. Skipping server initialization.
+
+stdout | components/layout/__tests__/WorkspaceToolShell.spec.ts > one activation visibly reveals selected B read-only: ordinary first host
+[FileExplorer] Opening file: /workspace/B/brief.md
+
+stdout | components/layout/__tests__/WorkspaceToolShell.spec.ts > one activation visibly reveals selected B read-only: ordinary first host
+[FileExplorer] Determined file type for "/workspace/B/brief.md": Text
+[FileExplorer] Pushed new initial file state: {
+  path: [32m'/workspace/B/brief.md'[39m,
+  type: [32m'Text'[39m,
+  mode: [32m'preview'[39m,
+  accessIntent: { source: [32m'event-monitor'[39m, readOnly: [33mtrue[39m },
+  content: [1mnull[22m,
+  url: [1mnull[22m,
+  contentRevision: [33m0[39m,
+  relativeResourceContext: [1mnull[22m,
+  isLoading: [33mtrue[39m,
+  error: [1mnull[22m
+}
+[FileExplorer] Handling as a local absolute path in Electron.
+
+stdout | components/layout/__tests__/WorkspaceToolShell.spec.ts > one activation visibly reveals selected B read-only: ordinary first host
+[FileExplorer] Opening file: /workspace/B/brief.md
+[FileExplorer] Handling as a local absolute path in Electron.
+
+stdout | components/layout/__tests__/WorkspaceToolShell.spec.ts > one activation visibly reveals selected B read-only: narrow
+[FileExplorer] Opening file: /workspace/B/brief.md
+
+stdout | components/layout/__tests__/WorkspaceToolShell.spec.ts > one activation visibly reveals selected B read-only: narrow
+[FileExplorer] Determined file type for "/workspace/B/brief.md": Text
+[FileExplorer] Pushed new initial file state: {
+  path: [32m'/workspace/B/brief.md'[39m,
+  type: [32m'Text'[39m,
+  mode: [32m'preview'[39m,
+  accessIntent: { source: [32m'event-monitor'[39m, readOnly: [33mtrue[39m },
+  content: [1mnull[22m,
+  url: [1mnull[22m,
+  contentRevision: [33m0[39m,
+  relativeResourceContext: [1mnull[22m,
+  isLoading: [33mtrue[39m,
+  error: [1mnull[22m
+}
+[FileExplorer] Handling as a local absolute path in Electron.
+
+stdout | components/layout/__tests__/WorkspaceToolShell.spec.ts > one activation visibly reveals selected B read-only: narrow
+[FileExplorer] Opening file: /workspace/B/brief.md
+[FileExplorer] Handling as a local absolute path in Electron.
+
+stdout | components/layout/__tests__/WorkspaceToolShell.spec.ts > one activation visibly reveals selected B read-only: short height
+[FileExplorer] Opening file: /workspace/B/brief.md
+
+stdout | components/layout/__tests__/WorkspaceToolShell.spec.ts > one activation visibly reveals selected B read-only: short height
+[FileExplorer] Determined file type for "/workspace/B/brief.md": Text
+[FileExplorer] Pushed new initial file state: {
+  path: [32m'/workspace/B/brief.md'[39m,
+  type: [32m'Text'[39m,
+  mode: [32m'preview'[39m,
+  accessIntent: { source: [32m'event-monitor'[39m, readOnly: [33mtrue[39m },
+  content: [1mnull[22m,
+  url: [1mnull[22m,
+  contentRevision: [33m0[39m,
+  relativeResourceContext: [1mnull[22m,
+  isLoading: [33mtrue[39m,
+  error: [1mnull[22m
+}
+[FileExplorer] Handling as a local absolute path in Electron.
+
+stdout | components/layout/__tests__/WorkspaceToolShell.spec.ts > one activation visibly reveals selected B read-only: short height
+[FileExplorer] Opening file: /workspace/B/brief.md
+[FileExplorer] Handling as a local absolute path in Electron.
+
+stdout | components/layout/__tests__/WorkspaceToolShell.spec.ts > one activation visibly reveals selected B read-only: wide visible dock
+[FileExplorer] Opening file: /workspace/B/brief.md
+
+stdout | components/layout/__tests__/WorkspaceToolShell.spec.ts > one activation visibly reveals selected B read-only: wide visible dock
+[FileExplorer] Determined file type for "/workspace/B/brief.md": Text
+[FileExplorer] Pushed new initial file state: {
+  path: [32m'/workspace/B/brief.md'[39m,
+  type: [32m'Text'[39m,
+  mode: [32m'preview'[39m,
+  accessIntent: { source: [32m'event-monitor'[39m, readOnly: [33mtrue[39m },
+  content: [1mnull[22m,
+  url: [1mnull[22m,
+  contentRevision: [33m0[39m,
+  relativeResourceContext: [1mnull[22m,
+  isLoading: [33mtrue[39m,
+  error: [1mnull[22m
+}
+[FileExplorer] Handling as a local absolute path in Electron.
+
+stdout | components/layout/__tests__/WorkspaceToolShell.spec.ts > one activation visibly reveals selected B read-only: wide user-hidden redocks
+[FileExplorer] Opening file: /workspace/B/brief.md
+
+stdout | components/layout/__tests__/WorkspaceToolShell.spec.ts > one activation visibly reveals selected B read-only: wide user-hidden redocks
+[FileExplorer] Determined file type for "/workspace/B/brief.md": Text
+[FileExplorer] Pushed new initial file state: {
+  path: [32m'/workspace/B/brief.md'[39m,
+  type: [32m'Text'[39m,
+  mode: [32m'preview'[39m,
+  accessIntent: { source: [32m'event-monitor'[39m, readOnly: [33mtrue[39m },
+  content: [1mnull[22m,
+  url: [1mnull[22m,
+  contentRevision: [33m0[39m,
+  relativeResourceContext: [1mnull[22m,
+  isLoading: [33mtrue[39m,
+  error: [1mnull[22m
+}
+[FileExplorer] Handling as a local absolute path in Electron.
+
+stdout | components/layout/__tests__/WorkspaceToolShell.spec.ts > reveals the stored ordinary error on the fresh drawer with one activation: local-file-preview:unavailable
+[FileExplorer] Opening file: /workspace/B/missing.md
+
+stdout | components/layout/__tests__/WorkspaceToolShell.spec.ts > reveals the stored ordinary error on the fresh drawer with one activation: local-file-preview:unavailable
+[FileExplorer] Determined file type for "/workspace/B/missing.md": Text
+[FileExplorer] Pushed new initial file state: {
+  path: [32m'/workspace/B/missing.md'[39m,
+  type: [32m'Text'[39m,
+  mode: [32m'preview'[39m,
+  accessIntent: { source: [32m'event-monitor'[39m, readOnly: [33mtrue[39m },
+  content: [1mnull[22m,
+  url: [1mnull[22m,
+  contentRevision: [33m0[39m,
+  relativeResourceContext: [1mnull[22m,
+  isLoading: [33mtrue[39m,
+  error: [1mnull[22m
+}
+[FileExplorer] Handling as a local absolute path in Electron.
+
+stdout | components/layout/__tests__/WorkspaceToolShell.spec.ts > reveals the stored ordinary error on the fresh drawer with one activation: local-file-preview:not-regular-file
+[FileExplorer] Opening file: /workspace/B/missing.md
+
+stdout | components/layout/__tests__/WorkspaceToolShell.spec.ts > reveals the stored ordinary error on the fresh drawer with one activation: local-file-preview:not-regular-file
+[FileExplorer] Determined file type for "/workspace/B/missing.md": Text
+[FileExplorer] Pushed new initial file state: {
+  path: [32m'/workspace/B/missing.md'[39m,
+  type: [32m'Text'[39m,
+  mode: [32m'preview'[39m,
+  accessIntent: { source: [32m'event-monitor'[39m, readOnly: [33mtrue[39m },
+  content: [1mnull[22m,
+  url: [1mnull[22m,
+  contentRevision: [33m0[39m,
+  relativeResourceContext: [1mnull[22m,
+  isLoading: [33mtrue[39m,
+  error: [1mnull[22m
+}
+[FileExplorer] Handling as a local absolute path in Electron.
+
+stderr | components/layout/__tests__/WorkspaceToolShell.spec.ts > real monitor lazily imports the real launcher and reveals the setup-bound fresh Files host
+Your picture could not be read. TypeError: Cannot read properties of undefined (reading 'agentRunId')
+    at Object.<anonymous> [90m(/Users/normy/autobyteus_org/autobyteus-worktrees/followups-685-h/autobyteus-web/[39mcomponents/layout/__tests__/WorkspaceToolShell.spec.ts:76:19[90m)[39m
+    at Object.mockCall (file:///Users/normy/autobyteus_org/autobyteus-worktrees/followups-685-h/node_modules/[4m.pnpm[24m/@vitest+spy@3.2.7/node_modules/[4m@vitest/spy[24m/dist/index.js:96:15)
+    at Object.spy [as query] (file:///Users/normy/autobyteus_org/autobyteus-worktrees/followups-685-h/node_modules/[4m.pnpm[24m/tinyspy@4.0.6/node_modules/[4mtinyspy[24m/dist/index.js:47:80)
+    at [90m/Users/normy/autobyteus_org/autobyteus-worktrees/followups-685-h/autobyteus-web/[39mstores/personProfileStore.ts:25:37
+
+stdout | components/layout/__tests__/WorkspaceToolShell.spec.ts > real monitor lazily imports the real launcher and reveals the setup-bound fresh Files host
+[FileExplorer] Opening file: /workspace/B/brief.md
+
+stdout | components/layout/__tests__/WorkspaceToolShell.spec.ts > real monitor lazily imports the real launcher and reveals the setup-bound fresh Files host
+[FileExplorer] Determined file type for "/workspace/B/brief.md": Text
+[FileExplorer] Pushed new initial file state: {
+  path: [32m'/workspace/B/brief.md'[39m,
+  type: [32m'Text'[39m,
+  mode: [32m'preview'[39m,
+  accessIntent: { source: [32m'event-monitor'[39m, readOnly: [33mtrue[39m },
+  content: [1mnull[22m,
+  url: [1mnull[22m,
+  contentRevision: [33m0[39m,
+  relativeResourceContext: [1mnull[22m,
+  isLoading: [33mtrue[39m,
+  error: [1mnull[22m
+}
+[FileExplorer] Handling as a local absolute path in Electron.
+
+stderr | components/layout/__tests__/WorkspaceToolShell.spec.ts > real lazy monitor does not reveal/focus obsolete content after run-switch
+Your picture could not be read. TypeError: Cannot read properties of undefined (reading 'agentRunId')
+    at Object.<anonymous> [90m(/Users/normy/autobyteus_org/autobyteus-worktrees/followups-685-h/autobyteus-web/[39mcomponents/layout/__tests__/WorkspaceToolShell.spec.ts:76:19[90m)[39m
+    at Object.mockCall (file:///Users/normy/autobyteus_org/autobyteus-worktrees/followups-685-h/node_modules/[4m.pnpm[24m/@vitest+spy@3.2.7/node_modules/[4m@vitest/spy[24m/dist/index.js:96:15)
+    at Object.spy [as query] (file:///Users/normy/autobyteus_org/autobyteus-worktrees/followups-685-h/node_modules/[4m.pnpm[24m/tinyspy@4.0.6/node_modules/[4mtinyspy[24m/dist/index.js:47:80)
+    at [90m/Users/normy/autobyteus_org/autobyteus-worktrees/followups-685-h/autobyteus-web/[39mstores/personProfileStore.ts:25:37
+
+stdout | components/layout/__tests__/WorkspaceToolShell.spec.ts > real lazy monitor does not reveal/focus obsolete content after run-switch
+[FileExplorer] Opening file: /workspace/B/brief.md
+
+stdout | components/layout/__tests__/WorkspaceToolShell.spec.ts > real lazy monitor does not reveal/focus obsolete content after run-switch
+[FileExplorer] Determined file type for "/workspace/B/brief.md": Text
+[FileExplorer] Pushed new initial file state: {
+  path: [32m'/workspace/B/brief.md'[39m,
+  type: [32m'Text'[39m,
+  mode: [32m'preview'[39m,
+  accessIntent: { source: [32m'event-monitor'[39m, readOnly: [33mtrue[39m },
+  content: [1mnull[22m,
+  url: [1mnull[22m,
+  contentRevision: [33m0[39m,
+  relativeResourceContext: [1mnull[22m,
+  isLoading: [33mtrue[39m,
+  error: [1mnull[22m
+}
+[FileExplorer] Handling as a local absolute path in Electron.
+
+stderr | components/layout/__tests__/RightSideTabs.spec.ts
+Warning: KaTeX doesn't work in quirks mode. Make sure your website has a suitable doctype.
+
+stderr | components/layout/__tests__/WorkspaceToolShell.spec.ts > real lazy monitor does not reveal/focus obsolete content after monitor-unmount
+Your picture could not be read. TypeError: Cannot read properties of undefined (reading 'agentRunId')
+    at Object.<anonymous> [90m(/Users/normy/autobyteus_org/autobyteus-worktrees/followups-685-h/autobyteus-web/[39mcomponents/layout/__tests__/WorkspaceToolShell.spec.ts:76:19[90m)[39m
+    at Object.mockCall (file:///Users/normy/autobyteus_org/autobyteus-worktrees/followups-685-h/node_modules/[4m.pnpm[24m/@vitest+spy@3.2.7/node_modules/[4m@vitest/spy[24m/dist/index.js:96:15)
+    at Object.spy [as query] (file:///Users/normy/autobyteus_org/autobyteus-worktrees/followups-685-h/node_modules/[4m.pnpm[24m/tinyspy@4.0.6/node_modules/[4mtinyspy[24m/dist/index.js:47:80)
+    at [90m/Users/normy/autobyteus_org/autobyteus-worktrees/followups-685-h/autobyteus-web/[39mstores/personProfileStore.ts:25:37
+
+stdout | components/layout/__tests__/WorkspaceToolShell.spec.ts > real lazy monitor does not reveal/focus obsolete content after monitor-unmount
+[FileExplorer] Opening file: /workspace/B/brief.md
+
+stdout | components/layout/__tests__/WorkspaceToolShell.spec.ts > real lazy monitor does not reveal/focus obsolete content after monitor-unmount
+[FileExplorer] Determined file type for "/workspace/B/brief.md": Text
+[FileExplorer] Pushed new initial file state: {
+  path: [32m'/workspace/B/brief.md'[39m,
+  type: [32m'Text'[39m,
+  mode: [32m'preview'[39m,
+  accessIntent: { source: [32m'event-monitor'[39m, readOnly: [33mtrue[39m },
+  content: [1mnull[22m,
+  url: [1mnull[22m,
+  contentRevision: [33m0[39m,
+  relativeResourceContext: [1mnull[22m,
+  isLoading: [33mtrue[39m,
+  error: [1mnull[22m
+}
+[FileExplorer] Handling as a local absolute path in Electron.
+
+stderr | components/layout/__tests__/WorkspaceToolShell.spec.ts > actual selected mapper/Files boundary remote-electron, inside true (outside: a node file, autobyteus-471)
+Your picture could not be read. TypeError: Cannot read properties of undefined (reading 'agentRunId')
+    at [90m/Users/normy/autobyteus_org/autobyteus-worktrees/followups-685-h/autobyteus-web/[39mcomponents/layout/__tests__/WorkspaceToolShell.spec.ts:76:19
+    at Object.<anonymous> [90m(/Users/normy/autobyteus_org/autobyteus-worktrees/followups-685-h/autobyteus-web/[39mcomponents/layout/__tests__/WorkspaceToolShell.spec.ts:253:45[90m)[39m
+    at Object.mockCall (file:///Users/normy/autobyteus_org/autobyteus-worktrees/followups-685-h/node_modules/[4m.pnpm[24m/@vitest+spy@3.2.7/node_modules/[4m@vitest/spy[24m/dist/index.js:96:15)
+    at Object.spy [as query] (file:///Users/normy/autobyteus_org/autobyteus-worktrees/followups-685-h/node_modules/[4m.pnpm[24m/tinyspy@4.0.6/node_modules/[4mtinyspy[24m/dist/index.js:47:80)
+    at [90m/Users/normy/autobyteus_org/autobyteus-worktrees/followups-685-h/autobyteus-web/[39mstores/personProfileStore.ts:25:37
+
+stdout | components/layout/__tests__/WorkspaceToolShell.spec.ts > actual selected mapper/Files boundary remote-electron, inside true (outside: a node file, autobyteus-471)
+[FileExplorer] Opening file: brief.md
+
+stdout | components/layout/__tests__/WorkspaceToolShell.spec.ts > actual selected mapper/Files boundary remote-electron, inside true (outside: a node file, autobyteus-471)
+[FileExplorer] Determined file type for "brief.md": Text
+[FileExplorer] Pushed new initial file state: {
+  path: [32m'brief.md'[39m,
+  type: [32m'Text'[39m,
+  mode: [32m'preview'[39m,
+  accessIntent: { source: [32m'event-monitor'[39m, readOnly: [33mtrue[39m },
+  content: [1mnull[22m,
+  url: [1mnull[22m,
+  contentRevision: [33m0[39m,
+  relativeResourceContext: [1mnull[22m,
+  isLoading: [33mtrue[39m,
+  error: [1mnull[22m
+}
+[FileExplorer] Handling as a workspace path.
+[FileExplorer] Fetching text content for "brief.md" via GraphQL.
+
+stderr | components/layout/__tests__/WorkspaceToolShell.spec.ts > actual selected mapper/Files boundary remote-electron, inside false (outside: a node file, autobyteus-471)
+Your picture could not be read. TypeError: Cannot read properties of undefined (reading 'agentRunId')
+    at [90m/Users/normy/autobyteus_org/autobyteus-worktrees/followups-685-h/autobyteus-web/[39mcomponents/layout/__tests__/WorkspaceToolShell.spec.ts:76:19
+    at Object.<anonymous> [90m(/Users/normy/autobyteus_org/autobyteus-worktrees/followups-685-h/autobyteus-web/[39mcomponents/layout/__tests__/WorkspaceToolShell.spec.ts:253:45[90m)[39m
+    at Object.mockCall (file:///Users/normy/autobyteus_org/autobyteus-worktrees/followups-685-h/node_modules/[4m.pnpm[24m/@vitest+spy@3.2.7/node_modules/[4m@vitest/spy[24m/dist/index.js:96:15)
+    at Object.spy [as query] (file:///Users/normy/autobyteus_org/autobyteus-worktrees/followups-685-h/node_modules/[4m.pnpm[24m/tinyspy@4.0.6/node_modules/[4mtinyspy[24m/dist/index.js:47:80)
+    at [90m/Users/normy/autobyteus_org/autobyteus-worktrees/followups-685-h/autobyteus-web/[39mstores/personProfileStore.ts:25:37
+
+stdout | components/layout/__tests__/WorkspaceToolShell.spec.ts > actual selected mapper/Files boundary remote-electron, inside false (outside: a node file, autobyteus-471)
+[FileExplorer] Opening file: /workspace/A/private.md
+
+stdout | components/layout/__tests__/WorkspaceToolShell.spec.ts > actual selected mapper/Files boundary remote-electron, inside false (outside: a node file, autobyteus-471)
+[FileExplorer] Determined file type for "/workspace/A/private.md": Text
+[FileExplorer] Pushed new initial file state: {
+  path: [32m'/workspace/A/private.md'[39m,
+  type: [32m'Text'[39m,
+  mode: [32m'preview'[39m,
+  accessIntent: { source: [32m'event-monitor'[39m, readOnly: [33mtrue[39m },
+  content: [1mnull[22m,
+  url: [1mnull[22m,
+  contentRevision: [33m0[39m,
+  relativeResourceContext: [1mnull[22m,
+  isLoading: [33mtrue[39m,
+  error: [1mnull[22m
+}
+
+stderr | components/layout/__tests__/WorkspaceToolShell.spec.ts > actual selected mapper/Files boundary embedded-no-bridge, inside true (outside: a node file, autobyteus-471)
+Your picture could not be read. TypeError: Cannot read properties of undefined (reading 'agentRunId')
+    at [90m/Users/normy/autobyteus_org/autobyteus-worktrees/followups-685-h/autobyteus-web/[39mcomponents/layout/__tests__/WorkspaceToolShell.spec.ts:76:19
+    at Object.<anonymous> [90m(/Users/normy/autobyteus_org/autobyteus-worktrees/followups-685-h/autobyteus-web/[39mcomponents/layout/__tests__/WorkspaceToolShell.spec.ts:253:45[90m)[39m
+    at Object.mockCall (file:///Users/normy/autobyteus_org/autobyteus-worktrees/followups-685-h/node_modules/[4m.pnpm[24m/@vitest+spy@3.2.7/node_modules/[4m@vitest/spy[24m/dist/index.js:96:15)
+    at Object.spy [as query] (file:///Users/normy/autobyteus_org/autobyteus-worktrees/followups-685-h/node_modules/[4m.pnpm[24m/tinyspy@4.0.6/node_modules/[4mtinyspy[24m/dist/index.js:47:80)
+    at [90m/Users/normy/autobyteus_org/autobyteus-worktrees/followups-685-h/autobyteus-web/[39mstores/personProfileStore.ts:25:37
+
+stdout | components/layout/__tests__/WorkspaceToolShell.spec.ts > actual selected mapper/Files boundary embedded-no-bridge, inside true (outside: a node file, autobyteus-471)
+[FileExplorer] Opening file: brief.md
+
+stdout | components/layout/__tests__/WorkspaceToolShell.spec.ts > actual selected mapper/Files boundary embedded-no-bridge, inside true (outside: a node file, autobyteus-471)
+[FileExplorer] Determined file type for "brief.md": Text
+[FileExplorer] Pushed new initial file state: {
+  path: [32m'brief.md'[39m,
+  type: [32m'Text'[39m,
+  mode: [32m'preview'[39m,
+  accessIntent: { source: [32m'event-monitor'[39m, readOnly: [33mtrue[39m },
+  content: [1mnull[22m,
+  url: [1mnull[22m,
+  contentRevision: [33m0[39m,
+  relativeResourceContext: [1mnull[22m,
+  isLoading: [33mtrue[39m,
+  error: [1mnull[22m
+}
+[FileExplorer] Handling as a workspace path.
+[FileExplorer] Fetching text content for "brief.md" via GraphQL.
+
+stderr | components/layout/__tests__/WorkspaceToolShell.spec.ts > actual selected mapper/Files boundary embedded-no-bridge, inside false (outside: a node file, autobyteus-471)
+Your picture could not be read. TypeError: Cannot read properties of undefined (reading 'agentRunId')
+    at [90m/Users/normy/autobyteus_org/autobyteus-worktrees/followups-685-h/autobyteus-web/[39mcomponents/layout/__tests__/WorkspaceToolShell.spec.ts:76:19
+    at Object.<anonymous> [90m(/Users/normy/autobyteus_org/autobyteus-worktrees/followups-685-h/autobyteus-web/[39mcomponents/layout/__tests__/WorkspaceToolShell.spec.ts:253:45[90m)[39m
+    at Object.mockCall (file:///Users/normy/autobyteus_org/autobyteus-worktrees/followups-685-h/node_modules/[4m.pnpm[24m/@vitest+spy@3.2.7/node_modules/[4m@vitest/spy[24m/dist/index.js:96:15)
+    at Object.spy [as query] (file:///Users/normy/autobyteus_org/autobyteus-worktrees/followups-685-h/node_modules/[4m.pnpm[24m/tinyspy@4.0.6/node_modules/[4mtinyspy[24m/dist/index.js:47:80)
+    at [90m/Users/normy/autobyteus_org/autobyteus-worktrees/followups-685-h/autobyteus-web/[39mstores/personProfileStore.ts:25:37
+
+stdout | components/layout/__tests__/WorkspaceToolShell.spec.ts > actual selected mapper/Files boundary embedded-no-bridge, inside false (outside: a node file, autobyteus-471)
+[FileExplorer] Opening file: /workspace/A/private.md
+
+stdout | components/layout/__tests__/WorkspaceToolShell.spec.ts > actual selected mapper/Files boundary embedded-no-bridge, inside false (outside: a node file, autobyteus-471)
+[FileExplorer] Determined file type for "/workspace/A/private.md": Text
+[FileExplorer] Pushed new initial file state: {
+  path: [32m'/workspace/A/private.md'[39m,
+  type: [32m'Text'[39m,
+  mode: [32m'preview'[39m,
+  accessIntent: { source: [32m'event-monitor'[39m, readOnly: [33mtrue[39m },
+  content: [1mnull[22m,
+  url: [1mnull[22m,
+  contentRevision: [33m0[39m,
+  relativeResourceContext: [1mnull[22m,
+  isLoading: [33mtrue[39m,
+  error: [1mnull[22m
+}
+
+ ✓ components/layout/__tests__/WorkspaceToolShell.spec.ts (15 tests) 380ms
+stdout | components/layout/__tests__/RightSideTabs.spec.ts
+serverStore: Initializing server config
+serverStore: Not in Electron environment. Skipping server initialization.
+
+ ✓ components/layout/__tests__/RightSideTabs.spec.ts (24 tests) 113ms
+stderr | stores/__tests__/agentTeamRunStore.spec.ts
+Warning: KaTeX doesn't work in quirks mode. Make sure your website has a suitable doctype.
+
+stdout | stores/__tests__/agentTeamRunStore.spec.ts
+serverStore: Initializing server config
+serverStore: Not in Electron environment. Skipping server initialization.
+
+stderr | stores/__tests__/agentTeamRunStore.spec.ts > agentTeamRunStore current rooted execution contract > does not mutate local lifecycle when backend termination rejects
+Error terminating Team 'team-terminate-reject': Error: not found
+    at Proxy.terminateTeamRun [90m(/Users/normy/autobyteus_org/autobyteus-worktrees/followups-685-h/autobyteus-web/[39mstores/agentTeamRunStore.ts:214:58[90m)[39m
+[90m    at processTicksAndRejections (node:internal/process/task_queues:103:5)[39m
+    at [90m/Users/normy/autobyteus_org/autobyteus-worktrees/followups-685-h/autobyteus-web/[39mstores/__tests__/agentTeamRunStore.spec.ts:457:12
+    at file:///Users/normy/autobyteus_org/autobyteus-worktrees/followups-685-h/node_modules/[4m.pnpm[24m/@vitest+runner@3.2.7/node_modules/[4m@vitest/runner[24m/dist/chunk-hooks.js:752:20
+
+stdout | stores/__tests__/agentTeamRunStore.spec.ts > agentTeamRunStore current rooted execution contract > launches a flat mixed-runtime draft with exact direct memberAddress inputs and focus
+Agent WebSocket disconnected: Invalid URL: undefined/review-run?root_kind=agent_team&root_run_id=team-flat-live
+
+stderr | stores/__tests__/agentTeamRunStore.spec.ts > agentTeamRunStore current rooted execution contract > launches a flat mixed-runtime draft with exact direct memberAddress inputs and focus
+Agent WebSocket error: SyntaxError: Invalid URL: undefined/review-run?root_kind=agent_team&root_run_id=team-flat-live
+    at initAsClient (/Users/normy/autobyteus_org/autobyteus-worktrees/followups-685-h/node_modules/[4m.pnpm[24m/ws@8.22.0/node_modules/[4mws[24m/lib/websocket.js:723:13)
+    at new WebSocket (/Users/normy/autobyteus_org/autobyteus-worktrees/followups-685-h/node_modules/[4m.pnpm[24m/ws@8.22.0/node_modules/[4mws[24m/lib/websocket.js:101:7)
+    at WebSocketClient.connect [90m(/Users/normy/autobyteus_org/autobyteus-worktrees/followups-685-h/autobyteus-web/[39mservices/agentStreaming/transport/WebSocketClient.ts:52:17[90m)[39m
+    at AgentStreamingService.connect [90m(/Users/normy/autobyteus_org/autobyteus-worktrees/followups-685-h/autobyteus-web/[39mservices/agentStreaming/AgentStreamingService.ts:187:19[90m)[39m
+    at AgentRunStreamReconnection.requestConnect [90m(/Users/normy/autobyteus_org/autobyteus-worktrees/followups-685-h/autobyteus-web/[39mservices/agentStreaming/agentRunStreamReconnection.ts:76:22[90m)[39m
+    at showMemberStream [90m(/Users/normy/autobyteus_org/autobyteus-worktrees/followups-685-h/autobyteus-web/[39mservices/agentStreaming/memberAgentStreams.ts:117:23[90m)[39m
+    at showTeamMember [90m(/Users/normy/autobyteus_org/autobyteus-worktrees/followups-685-h/autobyteus-web/[39mservices/teamExecution/teamMemberStreams.ts:19:10[90m)[39m
+    at showFocusedTeamMember [90m(/Users/normy/autobyteus_org/autobyteus-worktrees/followups-685-h/autobyteus-web/[39mservices/teamExecution/teamMemberStreams.ts:30:3[90m)[39m
+    at markCommittedTeamRunHydrationAuthority [90m(/Users/normy/autobyteus_org/autobyteus-worktrees/followups-685-h/autobyteus-web/[39mservices/runHydration/teamRunHydrationCommit.ts:15:3[90m)[39m
+    at Proxy.launchDraft [90m(/Users/normy/autobyteus_org/autobyteus-worktrees/followups-685-h/autobyteus-web/[39mstores/agentTeamRunStore.ts:471:9[90m)[39m
+
+stdout | stores/__tests__/agentTeamRunStore.spec.ts > agentTeamRunStore current rooted execution contract > registers the one flat Team root workspace and creates exactly one TeamRun
+Agent WebSocket disconnected: Invalid URL: undefined/review-run?root_kind=agent_team&root_run_id=team-flat-live
+
+stderr | stores/__tests__/agentTeamRunStore.spec.ts > agentTeamRunStore current rooted execution contract > registers the one flat Team root workspace and creates exactly one TeamRun
+Agent WebSocket error: SyntaxError: Invalid URL: undefined/review-run?root_kind=agent_team&root_run_id=team-flat-live
+    at initAsClient (/Users/normy/autobyteus_org/autobyteus-worktrees/followups-685-h/node_modules/[4m.pnpm[24m/ws@8.22.0/node_modules/[4mws[24m/lib/websocket.js:723:13)
+    at new WebSocket (/Users/normy/autobyteus_org/autobyteus-worktrees/followups-685-h/node_modules/[4m.pnpm[24m/ws@8.22.0/node_modules/[4mws[24m/lib/websocket.js:101:7)
+    at WebSocketClient.connect [90m(/Users/normy/autobyteus_org/autobyteus-worktrees/followups-685-h/autobyteus-web/[39mservices/agentStreaming/transport/WebSocketClient.ts:52:17[90m)[39m
+    at AgentStreamingService.connect [90m(/Users/normy/autobyteus_org/autobyteus-worktrees/followups-685-h/autobyteus-web/[39mservices/agentStreaming/AgentStreamingService.ts:187:19[90m)[39m
+    at AgentRunStreamReconnection.requestConnect [90m(/Users/normy/autobyteus_org/autobyteus-worktrees/followups-685-h/autobyteus-web/[39mservices/agentStreaming/agentRunStreamReconnection.ts:76:22[90m)[39m
+    at showMemberStream [90m(/Users/normy/autobyteus_org/autobyteus-worktrees/followups-685-h/autobyteus-web/[39mservices/agentStreaming/memberAgentStreams.ts:117:23[90m)[39m
+    at showTeamMember [90m(/Users/normy/autobyteus_org/autobyteus-worktrees/followups-685-h/autobyteus-web/[39mservices/teamExecution/teamMemberStreams.ts:19:10[90m)[39m
+    at showFocusedTeamMember [90m(/Users/normy/autobyteus_org/autobyteus-worktrees/followups-685-h/autobyteus-web/[39mservices/teamExecution/teamMemberStreams.ts:30:3[90m)[39m
+    at markCommittedTeamRunHydrationAuthority [90m(/Users/normy/autobyteus_org/autobyteus-worktrees/followups-685-h/autobyteus-web/[39mservices/runHydration/teamRunHydrationCommit.ts:15:3[90m)[39m
+    at Proxy.launchDraft [90m(/Users/normy/autobyteus_org/autobyteus-worktrees/followups-685-h/autobyteus-web/[39mstores/agentTeamRunStore.ts:471:9[90m)[39m
+
+stderr | components/layout/__tests__/WorkspaceToolShell.taskLocate.spec.ts
+Warning: KaTeX doesn't work in quirks mode. Make sure your website has a suitable doctype.
+
+stdout | stores/__tests__/agentTeamRunStore.spec.ts > agentTeamRunStore current rooted execution contract > admits one exact draft before allocation and blocks edits, selection changes, and duplicate allocation until success
+Agent WebSocket disconnected: Invalid URL: undefined/review-run?root_kind=agent_team&root_run_id=team-flat-live
+
+stderr | stores/__tests__/agentTeamRunStore.spec.ts > agentTeamRunStore current rooted execution contract > admits one exact draft before allocation and blocks edits, selection changes, and duplicate allocation until success
+Agent WebSocket error: SyntaxError: Invalid URL: undefined/review-run?root_kind=agent_team&root_run_id=team-flat-live
+    at initAsClient (/Users/normy/autobyteus_org/autobyteus-worktrees/followups-685-h/node_modules/[4m.pnpm[24m/ws@8.22.0/node_modules/[4mws[24m/lib/websocket.js:723:13)
+    at new WebSocket (/Users/normy/autobyteus_org/autobyteus-worktrees/followups-685-h/node_modules/[4m.pnpm[24m/ws@8.22.0/node_modules/[4mws[24m/lib/websocket.js:101:7)
+    at WebSocketClient.connect [90m(/Users/normy/autobyteus_org/autobyteus-worktrees/followups-685-h/autobyteus-web/[39mservices/agentStreaming/transport/WebSocketClient.ts:52:17[90m)[39m
+    at AgentStreamingService.connect [90m(/Users/normy/autobyteus_org/autobyteus-worktrees/followups-685-h/autobyteus-web/[39mservices/agentStreaming/AgentStreamingService.ts:187:19[90m)[39m
+    at AgentRunStreamReconnection.requestConnect [90m(/Users/normy/autobyteus_org/autobyteus-worktrees/followups-685-h/autobyteus-web/[39mservices/agentStreaming/agentRunStreamReconnection.ts:76:22[90m)[39m
+    at showMemberStream [90m(/Users/normy/autobyteus_org/autobyteus-worktrees/followups-685-h/autobyteus-web/[39mservices/agentStreaming/memberAgentStreams.ts:117:23[90m)[39m
+    at showTeamMember [90m(/Users/normy/autobyteus_org/autobyteus-worktrees/followups-685-h/autobyteus-web/[39mservices/teamExecution/teamMemberStreams.ts:19:10[90m)[39m
+    at showFocusedTeamMember [90m(/Users/normy/autobyteus_org/autobyteus-worktrees/followups-685-h/autobyteus-web/[39mservices/teamExecution/teamMemberStreams.ts:30:3[90m)[39m
+    at markCommittedTeamRunHydrationAuthority [90m(/Users/normy/autobyteus_org/autobyteus-worktrees/followups-685-h/autobyteus-web/[39mservices/runHydration/teamRunHydrationCommit.ts:15:3[90m)[39m
+    at Proxy.launchDraft [90m(/Users/normy/autobyteus_org/autobyteus-worktrees/followups-685-h/autobyteus-web/[39mstores/agentTeamRunStore.ts:471:9[90m)[39m
+
+stdout | stores/__tests__/agentTeamRunStore.spec.ts > agentTeamRunStore current rooted execution contract > preserves and unlocks the exact selected draft after allocation failure, then permits one later canonical launch
+Agent WebSocket disconnected: Invalid URL: undefined/review-run?root_kind=agent_team&root_run_id=team-flat-live
+
+stderr | stores/__tests__/agentTeamRunStore.spec.ts > agentTeamRunStore current rooted execution contract > preserves and unlocks the exact selected draft after allocation failure, then permits one later canonical launch
+Agent WebSocket error: SyntaxError: Invalid URL: undefined/review-run?root_kind=agent_team&root_run_id=team-flat-live
+    at initAsClient (/Users/normy/autobyteus_org/autobyteus-worktrees/followups-685-h/node_modules/[4m.pnpm[24m/ws@8.22.0/node_modules/[4mws[24m/lib/websocket.js:723:13)
+    at new WebSocket (/Users/normy/autobyteus_org/autobyteus-worktrees/followups-685-h/node_modules/[4m.pnpm[24m/ws@8.22.0/node_modules/[4mws[24m/lib/websocket.js:101:7)
+    at WebSocketClient.connect [90m(/Users/normy/autobyteus_org/autobyteus-worktrees/followups-685-h/autobyteus-web/[39mservices/agentStreaming/transport/WebSocketClient.ts:52:17[90m)[39m
+    at AgentStreamingService.connect [90m(/Users/normy/autobyteus_org/autobyteus-worktrees/followups-685-h/autobyteus-web/[39mservices/agentStreaming/AgentStreamingService.ts:187:19[90m)[39m
+    at AgentRunStreamReconnection.requestConnect [90m(/Users/normy/autobyteus_org/autobyteus-worktrees/followups-685-h/autobyteus-web/[39mservices/agentStreaming/agentRunStreamReconnection.ts:76:22[90m)[39m
+    at showMemberStream [90m(/Users/normy/autobyteus_org/autobyteus-worktrees/followups-685-h/autobyteus-web/[39mservices/agentStreaming/memberAgentStreams.ts:117:23[90m)[39m
+    at showTeamMember [90m(/Users/normy/autobyteus_org/autobyteus-worktrees/followups-685-h/autobyteus-web/[39mservices/teamExecution/teamMemberStreams.ts:19:10[90m)[39m
+    at showFocusedTeamMember [90m(/Users/normy/autobyteus_org/autobyteus-worktrees/followups-685-h/autobyteus-web/[39mservices/teamExecution/teamMemberStreams.ts:30:3[90m)[39m
+    at markCommittedTeamRunHydrationAuthority [90m(/Users/normy/autobyteus_org/autobyteus-worktrees/followups-685-h/autobyteus-web/[39mservices/runHydration/teamRunHydrationCommit.ts:15:3[90m)[39m
+    at Proxy.launchDraft [90m(/Users/normy/autobyteus_org/autobyteus-worktrees/followups-685-h/autobyteus-web/[39mstores/agentTeamRunStore.ts:471:9[90m)[39m
+
+stdout | stores/__tests__/agentTeamRunStore.spec.ts > agentTeamRunStore current rooted execution contract > first-send launch uses the admitted selected draft and sends once to the exact promoted execution
+Agent WebSocket disconnected: Invalid URL: undefined/review-run?root_kind=agent_team&root_run_id=team-flat-live
+
+stderr | stores/__tests__/agentTeamRunStore.spec.ts > agentTeamRunStore current rooted execution contract > first-send launch uses the admitted selected draft and sends once to the exact promoted execution
+Agent WebSocket error: SyntaxError: Invalid URL: undefined/review-run?root_kind=agent_team&root_run_id=team-flat-live
+    at initAsClient (/Users/normy/autobyteus_org/autobyteus-worktrees/followups-685-h/node_modules/[4m.pnpm[24m/ws@8.22.0/node_modules/[4mws[24m/lib/websocket.js:723:13)
+    at new WebSocket (/Users/normy/autobyteus_org/autobyteus-worktrees/followups-685-h/node_modules/[4m.pnpm[24m/ws@8.22.0/node_modules/[4mws[24m/lib/websocket.js:101:7)
+    at WebSocketClient.connect [90m(/Users/normy/autobyteus_org/autobyteus-worktrees/followups-685-h/autobyteus-web/[39mservices/agentStreaming/transport/WebSocketClient.ts:52:17[90m)[39m
+    at AgentStreamingService.connect [90m(/Users/normy/autobyteus_org/autobyteus-worktrees/followups-685-h/autobyteus-web/[39mservices/agentStreaming/AgentStreamingService.ts:187:19[90m)[39m
+    at AgentRunStreamReconnection.requestConnect [90m(/Users/normy/autobyteus_org/autobyteus-worktrees/followups-685-h/autobyteus-web/[39mservices/agentStreaming/agentRunStreamReconnection.ts:76:22[90m)[39m
+    at showMemberStream [90m(/Users/normy/autobyteus_org/autobyteus-worktrees/followups-685-h/autobyteus-web/[39mservices/agentStreaming/memberAgentStreams.ts:117:23[90m)[39m
+    at showTeamMember [90m(/Users/normy/autobyteus_org/autobyteus-worktrees/followups-685-h/autobyteus-web/[39mservices/teamExecution/teamMemberStreams.ts:19:10[90m)[39m
+    at showFocusedTeamMember [90m(/Users/normy/autobyteus_org/autobyteus-worktrees/followups-685-h/autobyteus-web/[39mservices/teamExecution/teamMemberStreams.ts:30:3[90m)[39m
+    at markCommittedTeamRunHydrationAuthority [90m(/Users/normy/autobyteus_org/autobyteus-worktrees/followups-685-h/autobyteus-web/[39mservices/runHydration/teamRunHydrationCommit.ts:15:3[90m)[39m
+    at Proxy.launchDraft [90m(/Users/normy/autobyteus_org/autobyteus-worktrees/followups-685-h/autobyteus-web/[39mstores/agentTeamRunStore.ts:471:9[90m)[39m
+
+ ✓ stores/__tests__/agentTeamRunStore.spec.ts (33 tests) 119ms
+stdout | components/layout/__tests__/WorkspaceToolShell.taskLocate.spec.ts
+serverStore: Initializing server config
+serverStore: Not in Electron environment. Skipping server initialization.
+
+stderr | components/layout/__tests__/WorkspaceToolShell.taskLocate.spec.ts > WorkspaceToolShell: "Show Task in Projects" reveal (delegated-copy-task-locator REQ-004) > shows Projects in the docked panel and marks the request revealed
+[Vue warn]: inject() can only be used inside setup() or functional components.
+
+stderr | components/layout/__tests__/WorkspaceToolShell.taskLocate.spec.ts > WorkspaceToolShell: "Show Task in Projects" reveal (delegated-copy-task-locator REQ-004) > reopens a hidden panel docked (VIS-011)
+[Vue warn]: inject() can only be used inside setup() or functional components.
+
+stderr | components/layout/__tests__/WorkspaceToolShell.taskLocate.spec.ts > WorkspaceToolShell: "Show Task in Projects" reveal (delegated-copy-task-locator REQ-004) > opens the right drawer on Projects in a narrow window (VIS-013)
+[Vue warn]: inject() can only be used inside setup() or functional components.
+
+stderr | components/layout/__tests__/WorkspaceToolShell.taskLocate.spec.ts > WorkspaceToolShell: "Show Task in Projects" reveal (delegated-copy-task-locator REQ-004) > opens the tools of a start surface first
+[Vue warn]: inject() can only be used inside setup() or functional components.
+
+stderr | components/layout/__tests__/WorkspaceToolShell.taskLocate.spec.ts > WorkspaceToolShell: "Show Task in Projects" reveal (delegated-copy-task-locator REQ-004) > reveals a request placed before it mounted (a run opened from a page with no right panel, REQ-012)
+[Vue warn]: inject() can only be used inside setup() or functional components.
+
+stderr | components/layout/__tests__/WorkspaceToolShell.taskLocate.spec.ts > WorkspaceToolShell: "Show Task in Projects" reveal (delegated-copy-task-locator REQ-004) > stops being the shell when it unmounts
+[Vue warn]: inject() can only be used inside setup() or functional components.
+
+ ✓ components/layout/__tests__/WorkspaceToolShell.taskLocate.spec.ts (6 tests) 37ms
+stderr | components/conversation/__tests__/ToolCallIndicator.spec.ts
+Warning: KaTeX doesn't work in quirks mode. Make sure your website has a suitable doctype.
+
+stdout | components/conversation/__tests__/ToolCallIndicator.spec.ts
+serverStore: Initializing server config
+serverStore: Not in Electron environment. Skipping server initialization.
+
+ ✓ components/conversation/__tests__/ToolCallIndicator.spec.ts (17 tests) 35ms
+stderr | components/layout/__tests__/RightSidebarStrip.spec.ts
+Warning: KaTeX doesn't work in quirks mode. Make sure your website has a suitable doctype.
+
+stdout | components/layout/__tests__/RightSidebarStrip.spec.ts
+serverStore: Initializing server config
+serverStore: Not in Electron environment. Skipping server initialization.
+
+ ✓ components/layout/__tests__/RightSidebarStrip.spec.ts (2 tests) 14ms
+stderr | composables/__tests__/useRightSideTabs.spec.ts
+Warning: KaTeX doesn't work in quirks mode. Make sure your website has a suitable doctype.
+
+stdout | composables/__tests__/useRightSideTabs.spec.ts
+serverStore: Initializing server config
+serverStore: Not in Electron environment. Skipping server initialization.
+
+ ✓ composables/__tests__/useRightSideTabs.spec.ts (6 tests) 4ms
+
+ Test Files  9 passed (9)
+      Tests  121 passed (121)
+   Start at  16:36:57
+   Duration  14.94s (transform 4.46s, setup 20.66s, collect 2.28s, tests 2.95s, environment 1.24s, prepare 816ms)
+

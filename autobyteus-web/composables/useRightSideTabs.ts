@@ -23,10 +23,15 @@ const activeTab = ref<TabName>('terminal');
  * Contextual default tab (D-17, AR-010): Team members for a collaboration scope, Activity for a
  * standalone run. It is applied when a tabs host mounts or the scope changes, and only when the
  * scope differs from the last one it was applied for, so reopening the same run keeps its tab.
- * A tab chosen explicitly (strip or tab bar) while no host is mounted wins at the next mount.
+ * A tab chosen explicitly (strip or tab bar) while no host is mounted wins at the next mount. A tab chosen while no run is
+ * shown yet (the scope key is null: an open has started and its target has not arrived, or nothing is open) stays when
+ * the next scope arrives: that scope's default does not take it back (autobyteus-685 REQ-H1). A tab chosen while a run
+ * is shown is an ordinary choice: the next different scope gets its default.
  */
 const lastAppliedScopeKey = ref<string | null | undefined>(undefined);
 const pendingExplicitTab = ref<TabName | null>(null);
+/** The user chose a tab while no run was shown: it holds for the next scope that arrives (REQ-H1). */
+let pickHeldForNextScope = false;
 let mountedTabHosts = 0;
 
 export function useRightSideTabs() {
@@ -95,6 +100,7 @@ export function useRightSideTabs() {
   /** A user's tab choice (strip or tab bar); it is not overridden by a contextual default. */
   const selectTabExplicitly = (tab: TabName) => {
     activeTab.value = tab;
+    pickHeldForNextScope = contextualScopeKey.value === null;
     if (mountedTabHosts === 0) {
       pendingExplicitTab.value = tab;
     } else {
@@ -108,13 +114,17 @@ export function useRightSideTabs() {
       activeTab.value = pendingExplicitTab.value;
       pendingExplicitTab.value = null;
       lastAppliedScopeKey.value = scopeKey;
+      // Applied for a scope already shown: it is not held for the next one.
+      if (scopeKey !== null) pickHeldForNextScope = false;
       return;
     }
     if (scopeKey === lastAppliedScopeKey.value) return;
     lastAppliedScopeKey.value = scopeKey;
+    if (!scopeKey) return;
+    // A tab chosen while no run was shown stays for this scope (REQ-H1).
+    if (pickHeldForNextScope) { pickHeldForNextScope = false; return; }
     // Projects is not tied to a conversation scope: opening a worker from it keeps it (REQ-009).
     if (activeTab.value === 'projects') return;
-    if (!scopeKey) return;
     // A Team or an Org opens on its members' messages; a standalone run on its Activity (autobyteus-565).
     activeTab.value = messages.value && messages.value.rootKind !== 'agent' ? 'teamMembers' : 'progress';
   };
