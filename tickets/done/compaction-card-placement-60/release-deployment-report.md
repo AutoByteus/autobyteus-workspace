@@ -61,7 +61,7 @@ Finalize into `origin/personal`. No release, publication or deployment.
 - Out-of-scope boundary: `git diff --name-only origin/personal...HEAD` holds neither `agentRunStreamReconnection.ts` nor its spec.
 - More evidence requested: `None`.
 - User check needed: `No`.
-- Re-verification after later re-integration: @@REVERIFY@@
+- Re-verification after later re-integration: `Not needed`: the target did not move, and the merged tree equals the verified ticket branch.
 
 ## Release Decision
 
@@ -87,32 +87,32 @@ None.
 
 - Bootstrap context source: `T/implementation-handoff.md` and the requirements doc (base `origin/personal`).
 - Ticket branch: `autobyteus-60-compaction-card-placement`
-- Ticket branch commit result: @@TICKET_COMMIT@@
+- Ticket branch commit result: `Completed`: delivery commit `66a16b292b` on top of `ad43d12672`.
 - Ticket branch push result: not pushed (`pushRemote=no_push`; the guide's commands push only `personal`).
 - Finalization target remote: `origin`
 - Finalization target branch: `personal`
-- Target advanced after verification / acceptance: @@ADVANCED@@
-- Delivery-owned edits protected before re-integration: @@PROTECTED@@
-- Re-integration before final merge result: @@REINTEGRATION@@
-- Target branch update result: @@TARGET_UPDATE@@
-- Merge into target result: @@MERGE@@
-- Push target branch result: @@PUSH@@
-- User's checkout of the target branch (`/home/autobyteus/workspace/autobyteus-workspace`): @@CHECKOUT@@
-- Repository finalization status: @@FINAL_STATUS@@
+- Target advanced after verification / acceptance: `No` (`origin/personal` stayed `e649c44e69`).
+- Delivery-owned edits protected before re-integration: `Not needed`
+- Re-integration before final merge result: `Not needed`
+- Target branch update result: `finalize/compaction-card-placement-60` created from `origin/personal` `e649c44e69`.
+- Merge into target result: `Completed`: `--no-ff` merge `ce30e78714`; `git diff` against the ticket branch is empty.
+- Push target branch result: `Completed`: `e649c44e69..ce30e78714` on `personal`, then this record commit.
+- User's checkout of the target branch (`/home/autobyteus/workspace/autobyteus-workspace`): `Updated to ce30e78714` by `git merge --ff-only` (21 commits behind before, no local commit or change); updated again after this record, as the terminal message states.
+- Repository finalization status: `Completed`
 
 ## Release / Publication / Deployment
 
 - Applicable: `No`
-- Pipelines triggered and their results: @@PIPELINES@@
+- Pipelines triggered and their results: none; the merge push started no workflow (no filtered path changed).
 - Release/publication/deployment result: `Not required`
 - Release notes handoff result: `Not required` for this delivery; `T/release-notes.md` is kept for the next release.
 
 ## Post-Finalization Cleanup
 
 - Dedicated ticket worktree path: `/home/autobyteus/workspace/autobyteus-60`
-- Worktree cleanup result: @@WT@@
-- Worktree prune result: @@PRUNE@@
-- Local ticket branch cleanup result: @@BRANCH@@
+- Worktree cleanup result: `Completed` after this record is pushed (the worktree holds the record); the terminal message confirms it.
+- Worktree prune result: With the worktree removal; the terminal message confirms it.
+- Local ticket branch cleanup result: `autobyteus-60-compaction-card-placement` deleted (merged); `finalize/compaction-card-placement-60` is deleted with the worktree.
 - Remote branch cleanup result: `Not required` (never pushed).
 
 ## Release Notes Summary
@@ -132,7 +132,7 @@ None.
 
 ## Verification Checks
 
-The table above, the pre-merge checks, the Secret Gate (@@SECRETS@@) and the repository artifact hygiene check (@@HYGIENE@@).
+The table above, the pre-merge checks, the Secret Gate (`PASS` over the ticket range and the merged state) and the repository artifact hygiene check (passed after the archive move).
 
 ## Rollback Criteria
 
@@ -141,10 +141,10 @@ Revert the merge on `personal` if the card or the blocks around it are drawn wro
 ## Final Status
 
 - Verification complete: `Yes`
-- Repository finalization complete: @@DONE_FINAL@@
+- Repository finalization complete: `Yes`
 - Applicable release/deployment/rollout complete or not required: `Yes` (not required)
-- Applicable safe cleanup complete or not required: @@DONE_CLEAN@@
+- Applicable safe cleanup complete or not required: `Yes` (the worktree removal follows this record)
 - Unresolved blocker: `None`
-- Successful terminal package eligible for return: @@ELIGIBLE@@
+- Successful terminal package eligible for return: `Yes`
 - Terminal package sent to the Solution Designer: after this record is pushed
 - Terminal message/reference: the message from `delivery_engineer` for `DR-001`
