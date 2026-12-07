@@ -1,0 +1,15 @@
+# API-03 built app identity (autobyteus-738)
+# commit 1171aff2e5 (+ untracked probe files only); xcodebuild -configuration Release build-for-testing ENABLE_TESTABILITY=YES IOS_BUNDLE_ID=org.autobyteus.mobile IOS_SHARE_EXTENSION_BUNDLE_ID=org.autobyteus.mobile.share MARKETING_VERSION=1.5.15 CURRENT_PROJECT_VERSION=380; Xcode 26.1.1 (17B100); 2026-12-07T07:41:00Z
+app CFBundleShortVersionString=1.5.15
+app CFBundleVersion=380
+app CFBundleIdentifier=org.autobyteus.mobile
+app MinimumOSVersion=17.0
+app DTSDKName=iphonesimulator26.1
+app ITSAppUsesNonExemptEncryption=false
+share CFBundleShortVersionString=1.5.15
+share CFBundleVersion=380
+share CFBundleIdentifier=org.autobyteus.mobile.share
+DemoWeb entries=23
+DemoWeb files containing COMMAND_NOT_ON_MEMBER_STREAM (738 D-4): 1
+DemoWeb files containing --composer-font-size (738 D-1): 2
+** TEST BUILD SUCCEEDED **

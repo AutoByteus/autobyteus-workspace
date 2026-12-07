@@ -1,5 +1,6 @@
 import { toRaw } from 'vue';
 import { useAgentContextsStore } from '~/stores/agentContextsStore';
+import { useAgentRunStreamReachabilityStore } from '~/stores/agentRunStreamReachabilityStore';
 import { LiveStreamReconnectScheduler } from '~/services/liveStreamLifecycle/liveStreamReconnectScheduler';
 import { AgentStreamingService, type AgentStreamingServiceOptions } from './AgentStreamingService';
 import { ConnectionState } from './transport';
@@ -23,6 +24,8 @@ export class AgentRunStreamReconnection {
   private disposed = false;
   /** The node refused this page's credential on this stream (autobyteus-688 F-API-9): it is closed for good. */
   private credentialRefused = false;
+  /** Retryable losses since the node last bound this stream (autobyteus-738 DEC-005: at the second, not reachable). */
+  private lossesSinceBound = 0;
 
   constructor(
     private readonly runId: string,
@@ -37,9 +40,14 @@ export class AgentRunStreamReconnection {
     openStreams.add(this);
     this.stopListening = service.onConnectionChange((event) => {
       if (event.kind === 'opened') this.reconnect.connected();
+      else if (event.kind === 'bound') this.reachable();
       else if (event.kind !== 'lost') return;
-      else if (event.retryable) this.reconnect.connectionLost();
-      else {
+      else if (event.retryable) {
+        this.lostRetryably();
+        this.reconnect.connectionLost();
+      } else {
+        // The node answered (it refused or ended the stream): it is reachable.
+        this.reachable();
         // A credential the node refuses (4401) stays refused: no later connect request opens this stream again.
         if (event.credentialRefused) this.credentialRefused = true;
         this.reconnect.startOver();
@@ -90,6 +98,24 @@ export class AgentRunStreamReconnection {
     this.disposed = true;
     this.stopListening();
     this.reconnect.dispose();
+    // A later view of the run starts without this stream's mark (AC-009).
+    this.reachable();
+  }
+
+  /**
+   * A retryable loss (autobyteus-738 DEC-005). One loss that reconnects at its first attempt (a snapshot gap's reopen)
+   * shows nothing; the second loss since the last bind means the attempt failed too: the run is not reachable. A
+   * re-synchronisation drops on purpose and reports no loss.
+   */
+  private lostRetryably(): void {
+    this.lossesSinceBound += 1;
+    if (this.lossesSinceBound >= 2) useAgentRunStreamReachabilityStore().markNotReachable(this.runId);
+  }
+
+  /** The node bound the stream, or answered it, or the stream is gone: nothing says the run is not reachable. */
+  private reachable(): void {
+    this.lossesSinceBound = 0;
+    useAgentRunStreamReachabilityStore().clear(this.runId);
   }
 
   /** The scheduler's attempt: open the socket; its snapshot catches up (SR-087). The open reports `connected()`. */

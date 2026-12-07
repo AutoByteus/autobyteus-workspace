@@ -52,6 +52,115 @@ describe('the demo streams', () => {
     expect(errors).not.toHaveBeenCalled();
   });
 
+  // autobyteus-738 D-4: a Team's or Org's member on its own stream, named with its root (688 C-6), as the node serves it.
+  describe('/ws/agent: a member named with its root', () => {
+    type Session = { sent: Array<{ type: string; payload: Record<string, unknown> }>; closed: number[]; send: (message: unknown) => void };
+    const openMember = (world: DemoWorld, path: string): Session => {
+      const sent: string[] = [];
+      const closed: number[] = [];
+      const session = openDemoStream(new URL(path, DEMO_ORIGIN.replace(/^http/, 'ws')), world, (data) => sent.push(String(data)), (code) => closed.push(code));
+      if (!session) throw new Error(`no stream for ${path}`);
+      session.opened?.();
+      return {
+        get sent() { return sent.map((raw) => parseAgentStreamMessage(raw) as unknown as { type: string; payload: Record<string, unknown> }); },
+        closed,
+        send: (message) => session.received(JSON.stringify(message)),
+      };
+    };
+    const memberPath = (agent: DemoAgent, rootKind: string, rootRunId: string) =>
+      `/ws/agent/${agent.agentRunId}?root_kind=${rootKind}&root_run_id=${encodeURIComponent(rootRunId)}`;
+    const rootKindOf = (run: DemoRun) => (run.kind === 'team' ? 'agent_team' : 'agent_org');
+
+    it.each(['team', 'org'] as const)('every member of every %s opens: CONNECTED, its status, its snapshot with its history', (kind) => {
+      const world = createDemoWorld(new Date('2026-11-19T12:00:00Z'));
+      const roots = world.allRuns().filter((run) => run.kind === kind);
+      expect(roots.length).toBeGreaterThan(0);
+      for (const root of roots) {
+        for (const agent of root.agents) {
+          const stream = openMember(world, memberPath(agent, rootKindOf(root), root.runId));
+          vi.advanceTimersByTime(0);
+          const [connected, status, snapshot] = stream.sent;
+          expect(connected).toMatchObject({ type: 'CONNECTED', payload: { agent_id: agent.agentRunId } });
+          expect(status).toMatchObject({ type: 'AGENT_STATUS', payload: { status: agent.status } });
+          expect(snapshot!.type).toBe('AGENT_STREAM_SNAPSHOT');
+          expect((snapshot!.payload.frames as unknown[]).length).toBeGreaterThan(0);
+          expect(stream.closed).toEqual([]);
+        }
+      }
+      expect(errors).not.toHaveBeenCalled();
+    });
+
+    it('a message sent to a Team member on the Team stream comes back as its frames on its own stream (AC-004)', () => {
+      const world = createDemoWorld(new Date('2026-11-19T12:00:00Z'));
+      const team = world.allRuns().find((run) => run.kind === 'team' && run.agents.length > 1)!;
+      const member = team.agents[1]!;
+      const own = openMember(world, memberPath(member, 'agent_team', team.runId));
+      const before = own.sent.length;
+      open(world, `/ws/agent-team/${team.runId}`).send({ type: 'SEND_MESSAGE',
+        payload: { ...message(), context_file_paths: [], image_urls: [], agent_run_id: member.agentRunId } });
+      playOut();
+      const after = own.sent.slice(before);
+      expect(after.some((item) => item.type === 'SEGMENT_CONTENT' || item.type === 'SEGMENT_START')).toBe(true);
+      expect(errors).not.toHaveBeenCalled();
+    });
+
+    it('an Org member streams its frames too', () => {
+      const world = createDemoWorld(new Date('2026-11-19T12:00:00Z'));
+      const org = world.allRuns().find((run) => run.kind === 'org')!;
+      const member = org.agents[0]!;
+      const own = openMember(world, memberPath(member, 'agent_org', org.runId));
+      const before = own.sent.length;
+      open(world, `/ws/agent-org/${org.runId}`).send({ type: 'SEND_MESSAGE', payload: { root_subject_kind: 'agent_org', root_run_id: org.runId,
+        ...message(), target_agent_run_id: member.agentRunId, command_id: 'c-member', context_file_paths: [], image_urls: [] } });
+      playOut();
+      expect(own.sent.slice(before).some((item) => item.type === 'SEGMENT_CONTENT' || item.type === 'SEGMENT_START')).toBe(true);
+      expect(errors).not.toHaveBeenCalled();
+    });
+
+    it('a command on a member stream is refused with COMMAND_NOT_ON_MEMBER_STREAM and nothing is sent', () => {
+      const world = createDemoWorld(new Date('2026-11-19T12:00:00Z'));
+      const team = world.allRuns().find((run) => run.kind === 'team' && run.agents.every((agent) => agent.status === 'offline'))!;
+      const member = team.agents[0]!;
+      const stream = openMember(world, memberPath(member, 'agent_team', team.runId));
+      const before = stream.sent.length;
+      stream.send({ type: 'SEND_MESSAGE', payload: message() });
+      stream.send({ type: 'INTERRUPT_GENERATION', payload: { command_id: 'c-stop' } });
+      playOut();
+      const after = stream.sent.slice(before);
+      expect(after.map((item) => [item.type, item.payload.code])).toEqual([
+        ['ERROR', 'COMMAND_NOT_ON_MEMBER_STREAM'], ['ERROR', 'COMMAND_NOT_ON_MEMBER_STREAM'],
+      ]);
+      expect(after[0]!.payload).toMatchObject({ error_scope: null, error_effect: null, turn_id: null });
+      expect(world.statusOf(team)).toBe('offline');
+    });
+
+    it('a root of the wrong kind, another root, one of the two parameters, or an unknown member: not found (4004)', () => {
+      const world = createDemoWorld(new Date('2026-11-19T12:00:00Z'));
+      const team = world.allRuns().find((run) => run.kind === 'team')!;
+      const otherTeam = world.allRuns().find((run) => run.kind === 'team' && run !== team)!;
+      const member = team.agents[0]!;
+      const refused = (path: string) => {
+        const stream = openMember(world, path);
+        vi.advanceTimersByTime(0);
+        return { closed: stream.closed, types: stream.sent.map((item) => [item.type, item.payload.code]) };
+      };
+      // Partly or wrongly named root: the node's route answers AGENT_NOT_FOUND, then closes.
+      for (const path of [
+        `/ws/agent/${member.agentRunId}?root_kind=agent_team`,
+        `/ws/agent/${member.agentRunId}?root_run_id=${team.runId}`,
+        `/ws/agent/${member.agentRunId}?root_kind=agent&root_run_id=${team.runId}`,
+      ]) expect(refused(path)).toEqual({ closed: [4004], types: [['ERROR', 'AGENT_NOT_FOUND']] });
+      // A root that does not hold the agent, or an unknown member: not found.
+      for (const path of [
+        memberPath(member, 'agent_org', team.runId),
+        memberPath(member, 'agent_team', otherTeam.runId),
+        memberPath({ ...member, agentRunId: 'no-such-member' }, 'agent_team', team.runId),
+      ]) expect(refused(path)).toEqual({ closed: [4004], types: [] });
+      // A member without its root is not a standalone run.
+      expect(refused(`/ws/agent/${member.agentRunId}`)).toEqual({ closed: [4004], types: [] });
+    });
+  });
+
   it('/ws/agent-team: every Team, a message to each member, parses with the Team stream contract', () => {
     const world = createDemoWorld(new Date('2026-11-19T12:00:00Z'));
     const teams = world.allRuns().filter((run) => run.kind === 'team');

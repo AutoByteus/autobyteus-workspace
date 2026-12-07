@@ -1,0 +1,473 @@
+import XCTest
+
+/// ticket-734 PROBE (untracked, never committed; deleted after the validation): the app against a throwaway beta.10 node
+/// (`autobyteus-web/tests/e2e/ticket-734-node.mjs`, a probe copy of `native-video-node.mjs` with `/pair`, `/node-stop`,
+/// `/node-start`), walked like a user. Tests run in name order on one stack. Each pairing uses its own one-time link from
+/// the secrets file (`TICKET734_PAIR_KEY_*`). Screens are attached full size; steps print `CHECK <name> <true|false>`.
+/// The same file runs in the 1.5.14 (352) worktree for the compatibility steps (`TICKET734_COMPAT=1`: only the steps an
+/// old app has, the media in the page instead of the app's player).
+final class Ticket734RealNodeWalkProbe: XCTestCase {
+    private let timeout: TimeInterval = 90
+    private var shot = 0
+    private var compat: Bool { env("TICKET734_COMPAT") == "1" }
+    private var prefix: String { compat ? "old-1514-352" : "new-1515-372" }
+
+    override func setUp() { continueAfterFailure = true }
+
+    // MARK: Pairing
+
+    /// Paste a link: a fresh app, the link on the pasteboard, Other ways to connect → Paste a link.
+    func test0PairsByPastingTheLink() throws {
+        let link = try secret(env("TICKET734_PAIR_KEY_PASTE") ?? "paste")
+        let app = launch(reset: true)
+        XCTAssertTrue(app.buttons["start.scan"].waitForExistence(timeout: timeout))
+        snap(app, "first-screen")
+        UIPasteboard.general.string = link
+        app.buttons["start.otherWays"].tap()
+        let paste = app.buttons["start.pasteLink"]
+        XCTAssertTrue(paste.waitForExistence(timeout: 10))
+        snap(app, "other-ways-to-connect")
+        paste.tap()
+        allowSystemPrompt()
+        snap(app, "after-paste")
+        check("paste-pairs-run-list", runRow(app, "Video Checker").waitForExistence(timeout: timeout))
+        snap(app, "run-list-after-paste-pairing")
+    }
+
+    /// The pairing link opened from outside the app (as a link the Camera app or Safari opens), on a fresh app.
+    func test1PairsByTheLink() throws {
+        let link = try secret(env("TICKET734_PAIR_KEY_LINK") ?? "link")
+        let app = launch(reset: true)
+        XCTAssertTrue(app.buttons["start.scan"].waitForExistence(timeout: timeout))
+        var components = URLComponents()
+        components.scheme = "autobyteus"
+        components.host = "open"
+        components.queryItems = [URLQueryItem(name: "input", value: link)]
+        XCUIDevice.shared.system.open(components.url!)
+        allowSystemPrompt()
+        check("link-pairs-run-list", runRow(app, "Video Checker").waitForExistence(timeout: timeout))
+        sleep(2)
+        snap(app, "run-list-after-link-pairing")
+    }
+
+    // MARK: The node's screens
+
+    func testARunListAndARun() throws {
+        let app = launchSaved()
+        let row = runRow(app, "Video Checker")
+        check("run-list", row.waitForExistence(timeout: timeout))
+        check("team-row", runRow(app, "Reference Team").exists)
+        snap(app, "run-list")
+        row.tap()
+        check("run-opens", app.webViews.buttons["Back to runs"].waitForExistence(timeout: timeout))
+        check("run-message", app.webViews.staticTexts.matching(NSPredicate(format: "label CONTAINS 'VIDEO-574'")).firstMatch.waitForExistence(timeout: 30))
+        sleep(2)
+        snap(app, "agent-run-conversation")
+    }
+
+    func testBFilesViewer() throws {
+        let app = launchSaved()
+        openRun(app, "Video Checker")
+        guard openMore(app, "Files") else { return }
+        sleep(2)
+        snap(app, "files")
+        let refs = app.webViews.buttons.matching(NSPredicate(format: "label BEGINSWITH 'refs'")).firstMatch
+        if refs.waitForExistence(timeout: 10) { refs.tap(); sleep(2); snap(app, "files-refs-folder") }
+        for name in ["ref-642.md", "ref-642.pdf", "ref-642.png"] {
+            let row = app.webViews.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", name)).firstMatch
+            guard row.waitForExistence(timeout: 10) else { check("file-\(name)", false); dump(app); continue }
+            row.tap()
+            sleep(4)
+            let marker = name.hasSuffix(".md") ? "REF-642 notes" : (name.hasSuffix(".pdf") ? "REF-642 PDF" : "")
+            if name.hasSuffix(".md") { check("viewer-\(name)", app.webViews.staticTexts.matching(NSPredicate(format: "label CONTAINS %@", marker)).firstMatch.waitForExistence(timeout: 20)) }
+            snap(app, "file-viewer-\(name)")
+            pageBack(app)
+        }
+    }
+
+    /// The media: the new app plays a node video in its own player; an old app (no `mediaPlayer` in its hello) plays it in
+    /// the page.
+    func testCMediaFromTheChatLink() throws {
+        let app = launchSaved()
+        openRun(app, "Video Checker")
+        let link = app.webViews.buttons["Open wide-574.mp4 in Files"]
+        guard link.waitForExistence(timeout: timeout) else { check("video-link", false); dump(app); return }
+        link.tap()
+        if compat {
+            sleep(8)
+            check("no-native-player", !app.otherElements["media.player"].exists)
+            check("page-video", app.webViews.otherElements.matching(NSPredicate(format: "label CONTAINS[c] 'video' OR label CONTAINS[c] 'wide-574'")).firstMatch.exists)
+            snap(app, "video-in-the-page")
+            let play = app.webViews.buttons.matching(NSPredicate(format: "label CONTAINS[c] 'play'")).firstMatch
+            if play.exists { play.tap(); sleep(6); snap(app, "video-in-the-page-playing") }
+            pageBack(app)
+        } else {
+            let player = app.otherElements["media.player"]
+            check("native-player", player.waitForExistence(timeout: timeout))
+            sleep(6)
+            check("plays", !app.staticTexts["media.couldNotPlay"].exists)
+            snap(app, "video-in-the-apps-player")
+            let close = app.buttons["Close Button"]
+            if !close.exists { player.coordinate(withNormalizedOffset: CGVector(dx: 0.3, dy: 0.7)).tap() }
+            if close.waitForExistence(timeout: 5) { close.tap() }
+            check("player-closes", wait(20) { !player.exists })
+            XCUIDevice.shared.orientation = .portrait
+            pageBack(app)
+        }
+        let audio = app.webViews.buttons["Open memo-642.mp3 in Files"]
+        if audio.waitForExistence(timeout: 30) {
+            audio.tap()
+            sleep(6)
+            snap(app, compat ? "audio-in-the-page" : "audio-in-the-apps-player")
+            if !compat {
+                let close = app.buttons["Close Button"]
+                if !close.exists { app.otherElements["media.player"].coordinate(withNormalizedOffset: CGVector(dx: 0.3, dy: 0.7)).tap() }
+                if close.waitForExistence(timeout: 5) { close.tap() }
+            }
+        }
+    }
+
+    /// A Team, a member's conversation and its earlier history (autobyteus-688 Part B), the Team's Messages.
+    func testDTeamAndMember() throws {
+        let app = launchSaved()
+        let row = runRow(app, "Reference Team")
+        guard row.waitForExistence(timeout: timeout) else { check("team-row", false); dump(app); return }
+        row.tap()
+        check("team-opens", app.webViews.buttons["Back to runs"].waitForExistence(timeout: timeout))
+        sleep(3)
+        snap(app, "team-run")
+        // The members: the run screen's member switcher, or the run list's "Show members".
+        let member = app.webViews.buttons.matching(NSPredicate(format: "label BEGINSWITH[c] 'mate' OR label BEGINSWITH[c] 'lead' OR label CONTAINS[c] 'Ref Mate' OR label CONTAINS[c] 'Ref Lead'")).allElementsBoundByIndex.first { $0.isHittable }
+        if let member {
+            member.tap(); sleep(3); snap(app, "team-member-picker-or-member")
+        } else { print("NO-MEMBER-BUTTON on the run screen"); dump(app) }
+        check("lead-message", app.webViews.staticTexts.matching(NSPredicate(format: "label CONTAINS 'REF-642' OR label CONTAINS 'send_message_to'")).firstMatch.waitForExistence(timeout: 30))
+        app.webViews.firstMatch.swipeDown(); app.webViews.firstMatch.swipeDown(); sleep(2)
+        snap(app, "team-member-earlier-history")
+        if openMore(app, "Messages") {
+            sleep(3)
+            check("messages-reference", app.webViews.buttons.matching(NSPredicate(format: "label CONTAINS 'ref-642'")).firstMatch.waitForExistence(timeout: 30))
+            snap(app, "team-messages-with-references")
+            let pdf = app.webViews.buttons.matching(NSPredicate(format: "label CONTAINS 'ref-642.pdf'")).firstMatch
+            if pdf.exists { pdf.tap(); sleep(5); snap(app, "team-reference-pdf"); pageBack(app) }
+        }
+        backToRuns(app)
+        let show = app.webViews.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Show members of Reference Team'")).firstMatch
+        if show.waitForExistence(timeout: 5) { show.tap(); sleep(2) }
+        snap(app, "run-list-team-members")
+        let mate = app.webViews.buttons.matching(NSPredicate(format: "label BEGINSWITH 'mate,'")).firstMatch
+        guard mate.waitForExistence(timeout: 10) else { check("member-row", false); dump(app); return }
+        mate.tap()
+        check("member-opens", app.webViews.buttons["Back to runs"].waitForExistence(timeout: timeout))
+        check("member-name", app.webViews.staticTexts["mate"].waitForExistence(timeout: 10))
+        check("member-received-message", app.webViews.staticTexts.matching(NSPredicate(format: "label CONTAINS 'REF-642'")).firstMatch.waitForExistence(timeout: 30))
+        sleep(2)
+        snap(app, "team-member-mate-conversation")
+        app.webViews.firstMatch.swipeDown(); app.webViews.firstMatch.swipeDown(); sleep(2)
+        snap(app, "team-member-mate-earlier-history")
+        // A message to the member from the phone; the scripted runtime answers it.
+        if typeInComposer(app, "ECHO_INPUT MATE-734 hello mate") {
+            app.webViews.buttons["Send message"].tap()
+            check("member-reply", app.webViews.staticTexts.matching(NSPredicate(format: "label CONTAINS 'MATE-734'")).firstMatch.waitForExistence(timeout: timeout))
+            sleep(5)
+            snap(app, "team-member-mate-after-send")
+        }
+    }
+
+    /// New run: +, an agent, a first message; the new run appears with the (scripted) runtime's reply.
+    func testENewRun() throws {
+        let app = launchSaved()
+        XCTAssertTrue(runRow(app, "Video Checker").waitForExistence(timeout: timeout))
+        let plus = app.webViews.buttons["New run"]
+        guard plus.waitForExistence(timeout: 10) else { check("new-run-button", false); dump(app); return }
+        plus.tap()
+        sleep(2)
+        snap(app, "new-run-form")
+        print("TREE-NEW-RUN-FORM0\n\(app.debugDescription)")
+        let anyRow = { (prefix: String) in app.webViews.descendants(matching: .any).matching(NSPredicate(format: "label BEGINSWITH %@", prefix)).firstMatch }
+        let agentRow = anyRow("Agent ")
+        guard agentRow.waitForExistence(timeout: 10) else { check("new-run-agent-row", false); dump(app); return }
+        agentRow.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap()
+        sleep(2)
+        snap(app, "new-run-agent-list")
+        print("TREE-AGENT-LIST\n\(app.debugDescription)")
+        let agent = app.webViews.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS 'Video Checker'")).firstMatch
+        guard agent.waitForExistence(timeout: 10) else { check("new-run-agent-choice", false); return }
+        agent.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap()
+        sleep(2)
+        snap(app, "new-run-agent-chosen")
+        print("TREE-NEW-RUN-FORM\n\(app.debugDescription)")
+        if app.webViews.staticTexts["Choose a model before creating the run."].exists {
+            let model = anyRow("Model ")
+            model.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap(); sleep(2); snap(app, "new-run-model-list")
+            print("TREE-MODEL-LIST\n\(app.debugDescription)")
+            let first = app.webViews.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS[c] 'gemini' OR label CONTAINS[c] 'flash'")).firstMatch
+            if first.waitForExistence(timeout: 10) { first.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap(); sleep(1) }
+        }
+        let create = app.webViews.buttons["Create run"]
+        guard create.waitForExistence(timeout: 10), create.isEnabled else { check("new-run-create-enabled", false); dump(app); return }
+        snap(app, "new-run-ready")
+        create.tap()
+        check("new-run-opens", app.webViews.buttons["Back to runs"].waitForExistence(timeout: timeout))
+        sleep(2)
+        snap(app, "new-run-opened")
+        guard typeInComposer(app, "ECHO_INPUT NEWRUN-734 hello from the simulator") else { check("new-run-composer", false); return }
+        let send = app.webViews.buttons["Send message"]
+        guard send.waitForExistence(timeout: 10) else { check("new-run-send", false); dump(app); return }
+        send.tap()
+        check("new-run-message-shows", app.webViews.staticTexts.matching(NSPredicate(format: "label CONTAINS 'NEWRUN-734'")).firstMatch.waitForExistence(timeout: timeout))
+        check("new-run-reply", app.webViews.staticTexts.matching(NSPredicate(format: "label BEGINSWITH 'ECHO:'")).firstMatch.waitForExistence(timeout: timeout))
+        sleep(3)
+        snap(app, "new-run-after-send")
+        backToRuns(app)
+        sleep(2)
+        snap(app, "run-list-with-new-run")
+    }
+
+    /// The node stops while a Team is open; the page and the app say so; the node comes back and the screen recovers.
+    func testFNodeStoppedWhileOpenThenBack() throws {
+        let app = launchSaved()
+        openRun(app, "Reference Team")
+        sleep(3)
+        try control("POST", "/node-stop")
+        sleep(20)
+        snap(app, "node-stopped-while-open")
+        print("TREE-STOPPED-OPEN\n\(app.debugDescription)")
+        try control("POST", "/node-start")
+        let recovered = wait(120) { app.webViews.buttons["Back to runs"].exists && !app.otherElements["webshell.recoveryOverlay"].exists && !self.pageShowsOffline(app) }
+        sleep(5)
+        snap(app, "node-back-while-open")
+        check("recovers-while-open", recovered)
+        print("TREE-BACK-OPEN\n\(app.debugDescription)")
+    }
+
+    /// The node stops while a Team member is open; the user sends a message meanwhile (what is the user told?); the node
+    /// comes back; a new message from the lead arrives live on the open screen (the Team stream recovers, autobyteus-541).
+    func testF2NodeStoppedSendThenLiveAfterBack() throws {
+        let app = launchSaved()
+        openRun(app, "Reference Team")
+        sleep(3)
+        try control("POST", "/node-stop")
+        sleep(10)
+        snap(app, "stopped-10s")
+        if typeInComposer(app, "ECHO_INPUT OFFLINE-734 sent while the node is stopped") {
+            let send = app.webViews.buttons["Send message"]
+            if send.exists { send.tap() }
+            sleep(8)
+            snap(app, "stopped-after-send")
+            print("TREE-STOPPED-SEND\n\(app.debugDescription)")
+        }
+        sleep(30)
+        snap(app, "stopped-50s")
+        print("TREE-STOPPED-50S\n\(app.debugDescription)")
+        try control("POST", "/node-start")
+        sleep(15)
+        snap(app, "back-15s")
+        try control("POST", "/team-message")
+        let live = app.webViews.staticTexts.matching(NSPredicate(format: "label CONTAINS 'REF-642-MORE'")).allElementsBoundByIndex.count
+        print("LIVE-BEFORE \(live)")
+        let arrived = wait(90) { app.webViews.staticTexts.matching(NSPredicate(format: "label CONTAINS 'REF-642-MORE'")).allElementsBoundByIndex.count > live }
+        check("live-message-after-node-back", arrived)
+        app.webViews.firstMatch.swipeUp(); sleep(2)
+        snap(app, "back-live-message")
+        check("offline-send-visible-after-back", app.webViews.staticTexts.matching(NSPredicate(format: "label CONTAINS 'OFFLINE-734'")).firstMatch.exists)
+        print("TREE-BACK\n\(app.debugDescription)")
+    }
+
+    /// The node is stopped when the app opens: Can't reach; the node comes back; Try again opens it.
+    func testGNodeStoppedAtLaunchCantReachThenBack() throws {
+        try control("POST", "/node-stop")
+        let app = launch(reset: false)
+        let cant = app.otherElements["cantReach.root"]
+        let title = app.staticTexts["cantReach.title"]
+        let shown = wait(timeout) { cant.exists || title.exists || app.otherElements["webshell.recoveryOverlay"].exists }
+        check("cant-reach-shows", shown)
+        sleep(2)
+        snap(app, "cant-reach")
+        print("TREE-CANT-REACH\n\(app.debugDescription)")
+        try control("POST", "/node-start")
+        let retry = app.buttons["cantReach.retry"]
+        if retry.waitForExistence(timeout: 10) { retry.tap() } else {
+            let any = app.buttons.matching(NSPredicate(format: "label CONTAINS[c] 'Try again' OR label CONTAINS[c] 'Retry'")).firstMatch
+            if any.exists { any.tap() }
+        }
+        check("recovers-after-cant-reach", runRow(app, "Video Checker").waitForExistence(timeout: timeout))
+        sleep(2)
+        snap(app, "after-node-back-run-list")
+    }
+
+    /// Leave the app (Home) for a while and come back: the same screen, live.
+    func testHLeaveTheAppAndComeBack() throws {
+        let app = launchSaved()
+        openRun(app, "Video Checker")
+        snap(app, "before-leaving")
+        XCUIDevice.shared.press(.home)
+        sleep(45)
+        app.activate()
+        check("same-screen-after-return", app.webViews.buttons["Back to runs"].waitForExistence(timeout: 30))
+        sleep(3)
+        snap(app, "after-coming-back")
+        // A message the runtime answers after the return shows: the page is live.
+        if typeInComposer(app, "ECHO_INPUT BACK-734 after coming back") {
+            app.webViews.buttons["Send message"].tap()
+            check("live-after-return", app.webViews.staticTexts.matching(NSPredicate(format: "label CONTAINS 'BACK-734'")).firstMatch.waitForExistence(timeout: 60))
+            sleep(8)
+            snap(app, "message-after-coming-back")
+        }
+        // Background long enough for the system to suspend the page's sockets, then a cold relaunch restores the node.
+        app.terminate()
+        let again = launch(reset: false)
+        check("restore-after-relaunch", runRow(again, "Video Checker").waitForExistence(timeout: timeout))
+        snap(again, "restored-after-relaunch")
+    }
+
+    /// Removing the node from the app.
+    func testZRemovesTheNode() throws {
+        let app = launchSaved()
+        XCTAssertTrue(runRow(app, "Video Checker").waitForExistence(timeout: timeout))
+        let header = app.webViews.otherElements.matching(NSPredicate(format: "label BEGINSWITH 'Video Test Node'")).firstMatch
+        guard header.waitForExistence(timeout: 20) else { check("node-header", false); dump(app); return }
+        header.tap()
+        sleep(1)
+        snap(app, "node-sheet")
+        let switchNode = app.webViews.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Switch node'")).firstMatch
+        guard switchNode.waitForExistence(timeout: 10) else { check("switch-node", false); dump(app); return }
+        switchNode.tap()
+        let more = app.buttons["start.row.more"]
+        check("start-with-saved-node", more.waitForExistence(timeout: 20))
+        snap(app, "your-nodes")
+        more.tap()
+        sleep(1)
+        snap(app, "remove-node-sheet")
+        app.buttons["removeNode.remove"].tap()
+        let confirm = app.buttons["removeNode.confirm"]
+        if confirm.waitForExistence(timeout: 5) { snap(app, "remove-node-confirm"); confirm.tap() }
+        check("node-removed", wait(20) { !app.buttons["start.row.more"].exists })
+        snap(app, "after-removal")
+    }
+
+    // MARK: Helpers
+
+    private func env(_ key: String) -> String? { ProcessInfo.processInfo.environment[key] }
+
+    private func secret(_ key: String) throws -> String {
+        guard let path = env("TICKET734_SECRETS") else { throw XCTSkip("TICKET734_SECRETS") }
+        let secrets = try JSONSerialization.jsonObject(with: Data(contentsOf: URL(fileURLWithPath: path))) as? [String: Any] ?? [:]
+        guard let link = secrets[key] as? String else { throw XCTSkip("no pairing link \(key)") }
+        return link
+    }
+
+    private func launch(reset: Bool) -> XCUIApplication {
+        XCUIDevice.shared.orientation = .portrait
+        let app = XCUIApplication()
+        app.launchEnvironment["AUTOBYTEUS_CONNECTION_TIMEOUT_SECONDS"] = "20"
+        if reset { app.launchEnvironment["AUTOBYTEUS_RESET_SAVED_NODES"] = "1" }
+        app.launch()
+        return app
+    }
+
+    private func launchSaved() -> XCUIApplication {
+        let app = launch(reset: false)
+        XCTAssertTrue(app.webViews.firstMatch.waitForExistence(timeout: timeout), "the node's page")
+        return app
+    }
+
+    private func runRow(_ app: XCUIApplication, _ start: String) -> XCUIElement {
+        // Several "Video Checker" runs exist once New run has been walked; the media run is the VIDEO-574 one.
+        start == "Video Checker"
+            ? app.webViews.buttons.matching(NSPredicate(format: "label BEGINSWITH %@ AND label CONTAINS 'VIDEO-574'", start)).firstMatch
+            : app.webViews.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", start)).firstMatch
+    }
+
+    private func openRun(_ app: XCUIApplication, _ start: String) {
+        let row = runRow(app, start)
+        if row.waitForExistence(timeout: timeout) { row.tap() } else { dump(app) }
+        check("open-\(start)", app.webViews.buttons["Back to runs"].waitForExistence(timeout: timeout))
+    }
+
+    @discardableResult
+    private func openMore(_ app: XCUIApplication, _ item: String) -> Bool {
+        let more = app.webViews.otherElements["More"].exists ? app.webViews.otherElements["More"] : app.webViews.buttons["More"]
+        guard more.waitForExistence(timeout: 10) else { check("more-\(item)", false); dump(app); return false }
+        more.tap()
+        let entry = app.webViews.menuItems[item]
+        guard entry.waitForExistence(timeout: 10) else { check("menu-\(item)", false); dump(app); return false }
+        entry.tap()
+        return true
+    }
+
+    /// The page's composer (a rich-text field shown by its placeholder, not a text view).
+    private func typeInComposer(_ app: XCUIApplication, _ text: String) -> Bool {
+        let field = app.webViews.textViews.firstMatch.exists ? app.webViews.textViews.firstMatch
+            : app.webViews.staticTexts.matching(NSPredicate(format: "label BEGINSWITH 'Ask anything' OR label BEGINSWITH 'Message' OR label BEGINSWITH 'Send a message'")).firstMatch
+        guard field.waitForExistence(timeout: 20) else { dump(app); return false }
+        field.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap()
+        sleep(1)
+        app.typeText(text)
+        return true
+    }
+
+    private func pageBack(_ app: XCUIApplication) {
+        let backs = app.webViews.buttons.matching(NSPredicate(format: "label == 'Back'"))
+        _ = wait(5) { backs.allElementsBoundByIndex.contains { $0.isHittable } }
+        backs.allElementsBoundByIndex.first { $0.isHittable }?.tap()
+        sleep(1)
+    }
+
+    private func backToRuns(_ app: XCUIApplication) {
+        for _ in 0..<3 {
+            let back = app.webViews.buttons["Back to runs"]
+            if back.exists && back.isHittable { back.tap(); sleep(2); return }
+            pageBack(app)
+        }
+    }
+
+    private func pageShowsOffline(_ app: XCUIApplication) -> Bool {
+        app.webViews.staticTexts.matching(NSPredicate(format: "label CONTAINS[c] 'reconnect' OR label CONTAINS[c] 'offline' OR label CONTAINS[c] \"can't reach\" OR label CONTAINS[c] 'not reachable'")).firstMatch.exists
+    }
+
+    private func allowSystemPrompt() {
+        let springboard = XCUIApplication(bundleIdentifier: "com.apple.springboard")
+        for _ in 0..<2 {
+            let alert = springboard.alerts.firstMatch
+            guard alert.waitForExistence(timeout: 4) else { return }
+            let allow = alert.buttons.matching(NSPredicate(format: "label == 'Allow Paste' OR label == 'Open' OR label == 'Allow'")).firstMatch
+            if allow.exists { allow.tap() } else { alert.buttons.element(boundBy: alert.buttons.count - 1).tap() }
+        }
+    }
+
+    private func control(_ method: String, _ path: String) throws {
+        guard let port = env("TICKET734_CONTROL_PORT") else { throw XCTSkip("TICKET734_CONTROL_PORT") }
+        var request = URLRequest(url: URL(string: "http://127.0.0.1:\(port)\(path)")!)
+        request.httpMethod = method
+        request.timeoutInterval = 150
+        let done = expectation(description: "control \(path)")
+        URLSession.shared.dataTask(with: request) { data, _, _ in print("CONTROL \(path) \(String(data: data ?? Data(), encoding: .utf8) ?? "")"); done.fulfill() }.resume()
+        wait(for: [done], timeout: 150)
+    }
+
+    private func check(_ name: String, _ ok: Bool) {
+        print("CHECK \(prefix) \(name) \(ok)")
+        XCTAssertTrue(ok, name)
+    }
+
+    private func dump(_ app: XCUIApplication) { print("TREE\n\(app.debugDescription)") }
+
+    private func wait(_ timeout: TimeInterval, until condition: @escaping () -> Bool) -> Bool {
+        let deadline = Date().addingTimeInterval(timeout)
+        while Date() < deadline {
+            if condition() { return true }
+            Thread.sleep(forTimeInterval: 0.3)
+        }
+        return false
+    }
+
+    private func snap(_ app: XCUIApplication, _ name: String) {
+        shot += 1
+        let attachment = XCTAttachment(screenshot: XCUIScreen.main.screenshot())
+        attachment.name = String(format: "%@-%02d-%@", prefix, shot, name)
+        attachment.lifetime = .keepAlways
+        add(attachment)
+        print("SHOT \(attachment.name ?? name)")
+    }
+}

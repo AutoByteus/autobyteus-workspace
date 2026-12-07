@@ -1,0 +1,14 @@
+# API-10 static proof (AC-011): who reads the reachability store, who sets --composer-font-size; commit 1171aff2e5
+## readers of useAgentRunStreamReachabilityStore (excluding tests)
+./stores/agentRunStreamReachabilityStore.ts:9:export const useAgentRunStreamReachabilityStore = defineStore('agentRunStreamReachability', {
+./components/mobile/runScreen/MobileRunTargetView.vue:55:import { useAgentRunStreamReachabilityStore } from '~/stores/agentRunStreamReachabilityStore';
+./components/mobile/runScreen/MobileRunTargetView.vue:74:const reachability = useAgentRunStreamReachabilityStore();
+./services/agentStreaming/agentRunStreamReconnection.ts:3:import { useAgentRunStreamReachabilityStore } from '~/stores/agentRunStreamReachabilityStore';
+./services/agentStreaming/agentRunStreamReconnection.ts:112:    if (this.lossesSinceBound >= 2) useAgentRunStreamReachabilityStore().markNotReachable(this.runId);
+./services/agentStreaming/agentRunStreamReconnection.ts:118:    useAgentRunStreamReachabilityStore().clear(this.runId);
+## setters/readers of --composer-font-size (excluding tests)
+./components/mobile/MobileRemoteAccessShell.vue:91:  --composer-font-size: 1rem;
+./components/agentInput/ComposerMentionMirror.vue:51:/* The same metrics as both composer textareas (`--composer-font-size`, 0.9375rem by default / 24px, pre-wrap). */
+./components/agentInput/ComposerMentionMirror.vue:56:  font-size: var(--composer-font-size, 0.9375rem);
+./components/agentInput/AgentUserInputTextArea.vue:404:   `--composer-font-size` (the phone's `/mobile` root sets 16 px: WebKit zooms a focused field under 16 px, autobyteus-738). */
+./components/agentInput/AgentUserInputTextArea.vue:409:  font-size: var(--composer-font-size, 0.9375rem);

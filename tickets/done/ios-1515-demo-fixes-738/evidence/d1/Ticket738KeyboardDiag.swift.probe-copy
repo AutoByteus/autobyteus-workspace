@@ -1,0 +1,63 @@
+import UIKit
+import WebKit
+
+/// ticket-738 TEMPORARY DIAGNOSTIC (never committed; removed after the D-1 measurement): logs, at each keyboard
+/// show and hide, the web view's native scroll state and the page's own scroll state, as `T738DIAG <tag> <event> {…}`.
+/// `TICKET738_FIX=page|native` then tries one candidate repair after the keyboard has hidden and logs the state again.
+enum Ticket738KeyboardDiag {
+    private static var tokens: [NSObjectProtocol] = []
+
+    static func install(on webView: WKWebView, tag: String) {
+        if (ProcessInfo.processInfo.environment["TICKET738_FIX"] ?? "").hasPrefix("font16") {
+            let css = "var s=document.createElement('style');s.textContent='textarea,input{font-size:16px !important}';document.head.appendChild(s);"
+            webView.configuration.userContentController.addUserScript(WKUserScript(source: css, injectionTime: .atDocumentEnd, forMainFrameOnly: true))
+        }
+        let center = NotificationCenter.default
+        let events: [(Notification.Name, String)] = [
+            (UIResponder.keyboardWillShowNotification, "willShow"), (UIResponder.keyboardDidShowNotification, "didShow"),
+            (UIResponder.keyboardWillHideNotification, "willHide"), (UIResponder.keyboardDidHideNotification, "didHide"),
+        ]
+        for (name, label) in events {
+            tokens.append(center.addObserver(forName: name, object: nil, queue: .main) { [weak webView] _ in
+                guard let webView else { return }
+                log(webView, tag, label)
+                if label == "didHide" {
+                    DispatchQueue.main.asyncAfter(deadline: .now() + 1.0) { log(webView, tag, "didHide+1s") }
+                    DispatchQueue.main.asyncAfter(deadline: .now() + 1.5) { repair(webView, tag) }
+                }
+            })
+        }
+        log(webView, tag, "installed")
+    }
+
+    private static func repair(_ webView: WKWebView, _ tag: String) {
+        switch ProcessInfo.processInfo.environment["TICKET738_FIX"] {
+        case "page", "font16page":
+            webView.evaluateJavaScript("window.scrollTo(0, 0)") { _, _ in log(webView, tag, "after-fix-page") }
+        case "native":
+            let inset = webView.scrollView.adjustedContentInset
+            webView.scrollView.setContentOffset(CGPoint(x: -inset.left, y: -inset.top), animated: false)
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.3) { log(webView, tag, "after-fix-native") }
+        default:
+            return
+        }
+    }
+
+    private static func log(_ webView: WKWebView, _ tag: String, _ event: String) {
+        let s = webView.scrollView
+        let native = String(format: "offset=(%.1f,%.1f) inset.top=%.1f adjusted.top=%.1f adjusted.bottom=%.1f size=(%.1f,%.1f) bounds.h=%.1f zoom=%.2f",
+            s.contentOffset.x, s.contentOffset.y, s.contentInset.top, s.adjustedContentInset.top, s.adjustedContentInset.bottom,
+            s.contentSize.width, s.contentSize.height, s.bounds.height, s.zoomScale)
+        let script = """
+        (() => { const v = window.visualViewport; const se = document.scrollingElement;
+          const scr = document.querySelector('[data-testid="mobile-run-screen"]');
+          return JSON.stringify({ scrollY: window.scrollY, scrollX: window.scrollX, innerH: window.innerHeight,
+            vv: v ? [v.offsetTop, v.pageTop, v.height, v.scale] : null, seTop: se ? se.scrollTop : null,
+            seH: se ? [se.scrollHeight, se.clientHeight] : null, active: document.activeElement ? document.activeElement.tagName : null,
+            screenTop: scr ? scr.getBoundingClientRect().top : null }); })()
+        """
+        webView.evaluateJavaScript(script) { result, error in
+            NSLog("T738DIAG %@ %@ native{%@} page%@", tag, event, native, (result as? String) ?? "error:\(String(describing: error))")
+        }
+    }
+}

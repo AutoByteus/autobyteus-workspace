@@ -1,0 +1,232 @@
+import XCTest
+
+/// ticket-734 PROBE (untracked, never committed; deleted after the validation): walks the whole demo the way Apple's
+/// reviewer would and attaches a full-resolution screenshot of every screen, named by screen. Steps are soft: a missing
+/// element is recorded (`MISSING <step>` plus the element tree) and the walk goes on, so one run shows every screen.
+final class Ticket734DemoWalkProbe: XCTestCase {
+    private let ready: TimeInterval = 30
+    private let demoLoad: TimeInterval = 90
+    private var shot = 0
+    private var prefix: String { UIDevice.current.userInterfaceIdiom == .pad ? "ipad" : "iphone" }
+
+    override func setUp() { continueAfterFailure = true }
+
+    func testWalkTheWholeDemo() {
+        if UIDevice.current.userInterfaceIdiom == .pad { XCUIDevice.shared.orientation = .landscapeLeft } else { XCUIDevice.shared.orientation = .portrait }
+        let app = XCUIApplication()
+        app.launchEnvironment["AUTOBYTEUS_RESET_SAVED_NODES"] = "1"
+        app.launch()
+
+        // Native first screens.
+        guard app.buttons["start.scan"].waitForExistence(timeout: ready) else { return missing("first-screen", app) }
+        snap(app, "first-screen")
+        app.buttons["start.otherWays"].tap()
+        if app.buttons["start.typeAddress"].waitForExistence(timeout: ready) { snap(app, "first-screen-other-ways") }
+        app.buttons["start.typeAddress"].tap()
+        if app.textFields["typeAddress.field"].waitForExistence(timeout: ready) {
+            let hint = app.buttons["Continue"]
+            if hint.waitForExistence(timeout: 2) { hint.tap(); sleep(1) }
+            snap(app, "type-an-address")
+        }
+        if app.otherElements["typeAddress.root"].exists { app.otherElements["typeAddress.root"].swipeDown(velocity: .fast); sleep(2) }
+        if app.otherElements["typeAddress.root"].exists { closeAnything(app) }
+        if app.keyboards.count > 0 { app.swipeDown(); sleep(1) }
+        if app.buttons["start.pasteLink"].exists || app.buttons["start.otherWays"].exists {
+            if !app.buttons["start.pasteLink"].exists { app.buttons["start.otherWays"].tap() }
+            if app.buttons["start.pasteLink"].waitForExistence(timeout: 5) {
+                app.buttons["start.pasteLink"].tap()
+                sleep(2)
+                allowPasteIfAsked()
+                snap(app, "paste-a-link")
+                closeAnything(app)
+            }
+        }
+
+        // The demo.
+        tapIfExists(app.buttons["start.tryDemo"], "try-demo", app)
+        let welcome = app.webViews.staticTexts["Welcome to the demo"]
+        guard welcome.waitForExistence(timeout: demoLoad) else { return missing("demo-run-list", app) }
+        sleep(1)
+        snap(app, "demo-run-list-welcome")
+        // The welcome card's Close.
+        let closeWelcome = app.webViews.buttons["Close"].firstMatch
+        if closeWelcome.exists { closeWelcome.tap(); sleep(1); snap(app, "demo-run-list") }
+        let older = app.webViews.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Show older'")).firstMatch
+        if older.exists { older.tap(); sleep(1); app.webViews.firstMatch.swipeUp(); sleep(1); snap(app, "demo-run-list-older"); app.webViews.firstMatch.swipeDown(); app.webViews.firstMatch.swipeDown(); sleep(1) }
+
+        // An agent run and each of its views.
+        openRow(app, "Daily Assistant", "demo-agent-run")
+        let toolCall = app.webViews.otherElements.matching(NSPredicate(format: "label CONTAINS 'read_file'")).firstMatch
+        if toolCall.exists { toolCall.tap(); sleep(2); snap(app, "demo-agent-run-tool-call-detail"); pageBack(app) }
+        for view in ["Artifacts", "Files", "Messages", "Activity", "VNC Viewer", "Settings"] {
+            guard openMore(app, view) else { continue }
+            sleep(2)
+            snap(app, "demo-agent-run-\(view.lowercased().replacingOccurrences(of: " ", with: "-"))")
+            if view == "Files" {
+                let file = app.webViews.buttons.matching(NSPredicate(format: "label CONTAINS '.md'")).firstMatch
+                if file.waitForExistence(timeout: 5) { file.tap(); sleep(2); snap(app, "demo-agent-run-file-viewer"); pageBack(app) }
+            }
+            if view == "Activity" {
+                let item = app.webViews.buttons.matching(NSPredicate(format: "label CONTAINS 'run_terminal_command' OR label CONTAINS 'edit_file'")).firstMatch
+                if item.waitForExistence(timeout: 5) { item.tap(); sleep(2); snap(app, "demo-agent-run-activity-detail"); pageBack(app) }
+            }
+            pageBack(app)
+        }
+        backToRuns(app)
+
+        // A Team, its members and a member's conversation.
+        openRow(app, "software engineering team, Image context", "demo-team-run")
+        let members = app.webViews.buttons.matching(NSPredicate(format: "label CONTAINS[c] 'members' OR label CONTAINS[c] 'Members'")).firstMatch
+        if members.exists { members.tap(); sleep(2); snap(app, "demo-team-members") }
+        let member = app.webViews.buttons.matching(NSPredicate(format: "label BEGINSWITH[c] 'solution designer' OR label BEGINSWITH[c] 'implementation engineer' OR label BEGINSWITH[c] 'code reviewer'")).firstMatch
+        if member.exists { member.tap(); sleep(2); snap(app, "demo-team-member-conversation") } else { print("MISSING team member\n\(app.debugDescription)") }
+        if openMore(app, "Messages") { sleep(2); snap(app, "demo-team-messages"); pageBack(app) }
+        backToRuns(app)
+
+        // The run list's Team members under the row, and a member opened from there.
+        let showMembers = app.webViews.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Show members of marketing team'")).firstMatch
+        if showMembers.exists { showMembers.tap(); sleep(1); snap(app, "demo-run-list-team-members-expanded") }
+
+        // An Org and a member.
+        openRow(app, "Product Launch Org", "demo-org-run")
+        backToRuns(app)
+        openRow(app, "launch lead", "demo-org-member-launch-lead")
+        backToRuns(app)
+
+        // Delegated work and a stopped run.
+        openRow(app, "agent package creator", "demo-delegated-agent-run")
+        backToRuns(app)
+        openRow(app, "support team", "demo-stopped-team-run")
+        backToRuns(app)
+        openRow(app, "Codex", "demo-stopped-agent-run")
+        backToRuns(app)
+
+        // On this phone, the demo's sheet and Leave demo.
+        let node = app.webViews.otherElements["Demo, sample data. About the demo"]
+        if node.waitForExistence(timeout: 10) {
+            node.tap(); sleep(2); snap(app, "demo-about-the-demo")
+            let leave = app.webViews.buttons.containing(NSPredicate(format: "label CONTAINS %@", "Leave demo")).firstMatch
+            if leave.waitForExistence(timeout: 10) {
+                leave.tap()
+                if app.buttons["start.scan"].waitForExistence(timeout: ready) { snap(app, "after-leave-demo-first-screen") }
+            }
+        } else { missing("demo node button", app) }
+
+        // Second pass, the typing screens last: typing can leave the page shifted (D-1), so the screens above stay clean.
+        tapIfExists(app.buttons["start.tryDemo"], "try-demo-again", app)
+        guard app.webViews.staticTexts["Welcome to the demo"].waitForExistence(timeout: demoLoad) else { return missing("demo-again", app) }
+        let closeAgain = app.webViews.buttons["Close"].firstMatch
+        if closeAgain.exists { closeAgain.tap(); sleep(1) }
+        // New run: the form, the agent list, Create run, the first message.
+        let newRun = app.webViews.buttons["New run"]
+        if newRun.waitForExistence(timeout: 10) {
+            newRun.tap(); sleep(2); snap(app, "demo-new-run-form")
+            let any = { (p: String) in app.webViews.descendants(matching: .any).matching(NSPredicate(format: "label BEGINSWITH %@", p)).firstMatch }
+            let agentRow = any("Agent ")
+            if agentRow.waitForExistence(timeout: 10) {
+                agentRow.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap(); sleep(2); snap(app, "demo-new-run-agent-list")
+                let choice = app.webViews.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Daily Assistant'")).firstMatch
+                if choice.waitForExistence(timeout: 5) { choice.tap(); sleep(2) } else { closeAnything(app) }
+            }
+            for row in ["Runtime ", "Model "] {
+                let r = any(row)
+                if r.exists { r.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap(); sleep(2); snap(app, "demo-new-run-\(row.lowercased().trimmingCharacters(in: .whitespaces))-list")
+                    let first = app.webViews.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS[c] 'Opus' OR label CONTAINS[c] 'Sonnet' OR label CONTAINS[c] 'GPT' OR label CONTAINS[c] 'Gemini' OR label CONTAINS[c] 'AutoByteus'")).firstMatch
+                    if row == "Model ", first.exists { first.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap(); sleep(1) } else { closeAnything(app) }
+                }
+            }
+            snap(app, "demo-new-run-ready")
+            let create = app.webViews.buttons["Create run"]
+            if create.exists && create.isEnabled {
+                create.tap(); sleep(3); snap(app, "demo-new-run-opened")
+                if typeInComposer(app, "Draft a thank-you note to the pilot customers.") {
+                    app.webViews.buttons["Send message"].tap(); sleep(8); snap(app, "demo-new-run-reply")
+                }
+                backToRuns(app)
+            } else { print("NEW-RUN-NOT-CREATABLE\n\(app.debugDescription)"); closeAnything(app) }
+        }
+
+        // Last: the On this phone menu (its overlay can stay over the header).
+        let phone = app.webViews.descendants(matching: .any).matching(NSPredicate(format: "label == 'On this phone'")).firstMatch
+        if phone.waitForExistence(timeout: 5) { phone.tap(); sleep(2); snap(app, "demo-on-this-phone"); app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.6)).tap(); sleep(1) }
+    }
+
+    // MARK: Helpers
+
+    private func openRow(_ app: XCUIApplication, _ start: String, _ name: String) {
+        let row = app.webViews.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", start)).firstMatch
+        if !row.waitForExistence(timeout: 10) {
+            app.webViews.firstMatch.swipeUp(); sleep(1)
+            if !row.exists { return missing("row \(start)", app) }
+        }
+        if !row.isHittable { app.webViews.firstMatch.swipeUp(); sleep(1) }
+        row.tap()
+        sleep(3)
+        snap(app, name)
+    }
+
+    @discardableResult
+    private func openMore(_ app: XCUIApplication, _ item: String) -> Bool {
+        let more = app.webViews.buttons.matching(NSPredicate(format: "label == 'More'")).allElementsBoundByIndex.first { $0.isHittable }
+            ?? app.webViews.otherElements.matching(NSPredicate(format: "label == 'More'")).allElementsBoundByIndex.first { $0.isHittable }
+        guard let more else { print("MISSING More for \(item)"); return false }
+        more.tap()
+        let entry = app.webViews.menuItems[item]
+        guard entry.waitForExistence(timeout: 5) else { missing("menu \(item)", app); closeAnything(app); return false }
+        if item == "Artifacts" { snap(app, "demo-agent-run-more-menu") }
+        entry.tap()
+        return true
+    }
+
+    private func typeInComposer(_ app: XCUIApplication, _ text: String) -> Bool {
+        let field = app.webViews.staticTexts.matching(NSPredicate(format: "label BEGINSWITH 'Ask anything'")).firstMatch
+        guard field.waitForExistence(timeout: 10) else { print("MISSING composer\n\(app.debugDescription)"); return false }
+        field.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap()
+        sleep(1)
+        app.typeText(text)
+        return true
+    }
+
+    private func pageBack(_ app: XCUIApplication) {
+        let backs = app.webViews.buttons.matching(NSPredicate(format: "label == 'Back'"))
+        if let back = backs.allElementsBoundByIndex.first(where: { $0.isHittable }) { back.tap(); sleep(1) }
+    }
+
+    private func backToRuns(_ app: XCUIApplication) {
+        for _ in 0..<3 {
+            let back = app.webViews.buttons["Back to runs"]
+            if back.exists && back.isHittable { back.tap(); sleep(2); return }
+            pageBack(app)
+        }
+    }
+
+    private func closeAnything(_ app: XCUIApplication) {
+        for close in [app.buttons["Close"].firstMatch, app.webViews.buttons["Close"].firstMatch, app.buttons["Cancel"].firstMatch] where close.exists && close.isHittable {
+            close.tap(); sleep(1); return
+        }
+    }
+
+    private func allowPasteIfAsked() {
+        let springboard = XCUIApplication(bundleIdentifier: "com.apple.springboard")
+        let allow = springboard.buttons["Allow Paste"]
+        if allow.waitForExistence(timeout: 2) { allow.tap() }
+    }
+
+    private func tapIfExists(_ element: XCUIElement, _ name: String, _ app: XCUIApplication) {
+        if element.waitForExistence(timeout: ready) { element.tap() } else { missing(name, app) }
+    }
+
+    private func missing(_ step: String, _ app: XCUIApplication) {
+        print("MISSING \(step)\n\(app.debugDescription)")
+        snap(app, "MISSING-\(step.replacingOccurrences(of: " ", with: "-"))")
+    }
+
+    private func snap(_ app: XCUIApplication, _ name: String) {
+        shot += 1
+        let attachment = XCTAttachment(screenshot: XCUIScreen.main.screenshot())
+        attachment.name = String(format: "%@-%02d-%@", prefix, shot, name)
+        attachment.lifetime = .keepAlways
+        add(attachment)
+        print("SHOT \(attachment.name ?? name)")
+    }
+}

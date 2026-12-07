@@ -52,6 +52,7 @@ import RemoteRunNotice from '~/components/workspace/remote/RemoteRunNotice.vue';
 import MobileRunMenu from '~/components/mobile/runScreen/MobileRunMenu.vue';
 import WorkspaceRecoveryNotice from '~/components/workspace/common/WorkspaceRecoveryNotice.vue';
 import { useTeamStreamRecoveryStore } from '~/stores/teamStreamRecoveryStore';
+import { useAgentRunStreamReachabilityStore } from '~/stores/agentRunStreamReachabilityStore';
 import type { MobileView } from '~/composables/mobile/useMobileNavigation';
 import { useNodeDesktopAvailability } from '~/composables/useNodeDesktopAvailability';
 import { useTargetConversation } from '~/composables/workspace/useTargetConversation';
@@ -69,9 +70,11 @@ const { t } = useLocalization();
 const remote = remoteView.remote;
 const unreachable = remoteView.unreachable;
 
+/** The run's own stream lost its node and could not reconnect (autobyteus-738 D-2): the bar says so, the body stays. */
+const reachability = useAgentRunStreamReachabilityStore();
 const subjectLine = computed(() => mobileRunSubjectLine({
   status: props.target.context.state.currentStatus, backgroundTasksRunning: props.target.context.state.backgroundTasksRunning,
-  unreachable: unreachable.value, parentName: props.parentName, t,
+  unreachable: unreachable.value || reachability.isNotReachable(props.target.context.state.runId), parentName: props.parentName, t,
 }));
 const dotClass = computed(() => subjectLine.value.dotClass);
 /** A Team member's stream that keeps failing to recover says so, as on the desktop (autobyteus-541 D-A5). */

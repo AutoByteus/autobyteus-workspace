@@ -1,5 +1,5 @@
 <template>
-  <main class="min-h-screen bg-white text-slate-900" data-testid="mobile-remote-access-shell">
+  <main class="mobile-remote-access-shell min-h-screen bg-white text-slate-900" data-testid="mobile-remote-access-shell">
     <MobilePairingBootstrap
       v-if="!sessionStore.isPaired || hasRoutePairingParam"
       @paired="onPaired"
@@ -28,12 +28,15 @@ import type { MobileFeatureId } from '~/utils/mobileFeatureGates';
 import { getShellBridge } from '~/utils/remoteAccess/shellBridge';
 import { closeAllLiveStreams } from '~/services/liveStreamLifecycle/closeAllLiveStreams';
 import { resumeMemberStreams } from '~/services/agentStreaming/memberAgentStreams';
+import { useMobileKeyboardScrollRestore } from '~/composables/mobile/useMobileKeyboardScrollRestore';
 
 // Keep the component name in the compiled chunk stable for existing page tests.
 defineOptions({ name: 'MobileRemoteAccessShell' });
 
 const sessionStore = useMobileNodeSessionStore();
 const route = useRoute();
+// The page's scroll comes back when the keyboard closes (autobyteus-738 D-1).
+useMobileKeyboardScrollRestore();
 
 /** Just paired: the paired shell shows "Connected to <node>" until its first check ends. */
 const postPair = ref(false);
@@ -80,3 +83,11 @@ onMounted(() => {
   getShellBridge()?.pageReady();
 });
 </script>
+
+<style scoped>
+/* The phone's composer text is 16 px: WebKit zooms a focused field under 16 px and keeps the zoom after the keyboard
+   closes (autobyteus-738 D-1). Set on the `/mobile` root only; the desktop composer keeps its 15 px default. */
+.mobile-remote-access-shell {
+  --composer-font-size: 1rem;
+}
+</style>

@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { createPinia, setActivePinia } from 'pinia';
 import { useAgentContextsStore } from '~/stores/agentContextsStore';
+import { useAgentRunStreamReachabilityStore } from '~/stores/agentRunStreamReachabilityStore';
 import { AgentStatus } from '~/types/agent/AgentStatus';
 import type { AgentContext } from '~/types/agent/AgentContext';
 import { renewViewSnapshot, createAgentRunStream, type AgentRunStream } from '../agentRunStreamReconnection';
@@ -259,6 +260,86 @@ describe('AgentRunStreamReconnection', () => {
     ws.lose(false);
     await vi.advanceTimersByTimeAsync(120_000);
     expect(ws.connects).toBe(1);
+  });
+
+  // autobyteus-738 D-2 (DEC-005, AC-008, AC-009, QR-001): the run is not reachable when its stream is lost and the next
+  // attempt fails too; it is reachable again when the node binds the stream.
+  describe('not reachable', () => {
+    const notReachable = () => useAgentRunStreamReachabilityStore().isNotReachable(runId);
+    const bind = (session: string) => { ws.open(); ws.message('CONNECTED', { agent_id: runId, session_id: session }); };
+
+    it('a loss, then a failed attempt: not reachable; the stream bound again: reachable', async () => {
+      stream.reconnection.requestConnect();
+      bind('s-1');
+      ws.lose();
+      expect(notReachable()).toBe(false);
+      await vi.advanceTimersByTimeAsync(1_000);
+      expect(ws.connects).toBe(2);
+      ws.lose(); // the node is gone: the attempt fails
+      expect(notReachable()).toBe(true);
+      await vi.advanceTimersByTimeAsync(2_000);
+      expect(ws.connects).toBe(3);
+      ws.lose();
+      expect(notReachable()).toBe(true);
+      await vi.advanceTimersByTimeAsync(4_000);
+      expect(ws.connects).toBe(4);
+      bind('s-2');
+      expect(notReachable()).toBe(false);
+    });
+
+    it('a loss that reconnects at its first attempt never shows it, and the next single loss neither', async () => {
+      stream.reconnection.requestConnect();
+      bind('s-1');
+      ws.lose();
+      await vi.advanceTimersByTimeAsync(1_000);
+      bind('s-2');
+      ws.lose();
+      expect(notReachable()).toBe(false);
+      await vi.advanceTimersByTimeAsync(1_000);
+      bind('s-3');
+      expect(notReachable()).toBe(false);
+    });
+
+    it('a snapshot gap\'s reopen (one loss) and a re-synchronisation after ≥ 30 s hidden (no loss) never show it', async () => {
+      stream.reconnection.requestConnect();
+      bind('s-1');
+      snapshot('stored', 3);
+      ws.frame('SEGMENT_START', { occurred_at: '2026-11-23T16:55:09.697Z', id: 'seg-gap', turn_id: 'turn-1', segment_type: 'text' }, 5);
+      await vi.advanceTimersByTimeAsync(1_000);
+      expect(ws.connects).toBe(2);
+      expect(notReachable()).toBe(false);
+      bind('s-2');
+      hidePage();
+      await vi.advanceTimersByTimeAsync(30_000);
+      showPage();
+      await flush();
+      expect(ws.connects).toBe(3);
+      expect(notReachable()).toBe(false);
+      bind('s-3');
+      expect(notReachable()).toBe(false);
+    });
+
+    it('the node answers (a non-retryable close) or the stream is disposed: the mark goes', async () => {
+      stream.reconnection.requestConnect();
+      bind('s-1');
+      ws.lose();
+      await vi.advanceTimersByTimeAsync(1_000);
+      ws.lose();
+      expect(notReachable()).toBe(true);
+      await vi.advanceTimersByTimeAsync(2_000);
+      ws.lose(false);
+      expect(notReachable()).toBe(false);
+
+      stream.reconnection.requestConnect();
+      bind('s-2');
+      ws.lose();
+      await vi.advanceTimersByTimeAsync(1_000);
+      ws.lose();
+      expect(notReachable()).toBe(true);
+      // The view closed while unreachable: nothing remains for a later view of the run.
+      stream.reconnection.dispose();
+      expect(notReachable()).toBe(false);
+    });
   });
 });
 

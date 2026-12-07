@@ -1,0 +1,228 @@
+{
+ "command": "cd autobyteus-web && env -i PATH HOME=<fresh> TMPDIR USER node tests/e2e/mobile-shell-probe.mjs --cases=MSP-738-1,MSP-738-2,MSP-738-3 --output-dir=/private/tmp/api738/msp-738",
+ "commit": "1171aff2e5 + the probe module (this branch)",
+ "result": "Pass",
+ "summary": {
+  "cases": {
+   "MSP-738-1": "Pass",
+   "MSP-738-2": "Pass",
+   "MSP-738-3": "Pass"
+  },
+  "unknownBrowserErrors": 0
+ },
+ "cases": {
+  "MSP-738-1": {
+   "result": "Pass",
+   "seconds": 0.3,
+   "pairingField": {
+    "fontSize": "16px",
+    "viewport": "width=device-width, initial-scale=1"
+   },
+   "screens": {
+    "agent": {
+     "composer": {
+      "fontSize": "16px",
+      "lineHeight": "24px"
+     },
+     "mirror": null,
+     "fields": [
+      {
+       "field": "Message",
+       "fontSize": 16
+      }
+     ],
+     "rootProperty": "1rem",
+     "viewport": "width=device-width, initial-scale=1"
+    },
+    "team": {
+     "composer": {
+      "fontSize": "16px",
+      "lineHeight": "24px"
+     },
+     "mirror": {
+      "fontSize": "16px",
+      "lineHeight": "24px"
+     },
+     "fields": [
+      {
+       "field": "Message",
+       "fontSize": 16
+      }
+     ],
+     "rootProperty": "1rem",
+     "viewport": "width=device-width, initial-scale=1"
+    },
+    "org": {
+     "composer": {
+      "fontSize": "16px",
+      "lineHeight": "24px"
+     },
+     "mirror": null,
+     "fields": [
+      {
+       "field": "Message",
+       "fontSize": 16
+      }
+     ],
+     "rootProperty": "1rem",
+     "viewport": "width=device-width, initial-scale=1"
+    }
+   }
+  },
+  "MSP-738-2": {
+   "result": "Pass",
+   "seconds": 34.6,
+   "phones": {
+    "agent": {
+     "before": {
+      "at": 1796631632109,
+      "subtitle": "Idle",
+      "dot": "h-2.5 w-2.5 flex-shrink-0 rounded-full bg-green-500",
+      "conversation": true,
+      "unreachableBody": false
+     },
+     "notReachable": {
+      "afterMs": 1075,
+      "dot": "h-2.5 w-2.5 flex-shrink-0 rounded-full bg-red-500",
+      "conversation": true,
+      "unreachableBody": false
+     },
+     "whileDown": [],
+     "back": {
+      "afterStartMs": 14690,
+      "subtitle": "Idle",
+      "dot": "h-2.5 w-2.5 flex-shrink-0 rounded-full bg-green-500"
+     },
+     "conversationKept": true
+    },
+    "team": {
+     "before": {
+      "at": 1796631633034,
+      "subtitle": "Idle \u00b7 in Reach Team",
+      "dot": "h-2.5 w-2.5 flex-shrink-0 rounded-full bg-green-500",
+      "conversation": true,
+      "unreachableBody": false
+     },
+     "notReachable": {
+      "afterMs": 1038,
+      "dot": "h-2.5 w-2.5 flex-shrink-0 rounded-full bg-red-500",
+      "conversation": true,
+      "unreachableBody": false
+     },
+     "whileDown": [],
+     "back": {
+      "afterStartMs": 14651,
+      "subtitle": "Idle \u00b7 in Reach Team",
+      "dot": "h-2.5 w-2.5 flex-shrink-0 rounded-full bg-green-500"
+     },
+     "conversationKept": true
+    },
+    "org": {
+     "before": {
+      "at": 1796631634026,
+      "subtitle": "Idle \u00b7 in Reach Org",
+      "dot": "h-2.5 w-2.5 flex-shrink-0 rounded-full bg-green-500",
+      "conversation": true,
+      "unreachableBody": false
+     },
+     "notReachable": {
+      "afterMs": 1100,
+      "dot": "h-2.5 w-2.5 flex-shrink-0 rounded-full bg-red-500",
+      "conversation": true,
+      "unreachableBody": false
+     },
+     "whileDown": [],
+     "back": {
+      "afterStartMs": 14673,
+      "subtitle": "Stopped \u00b7 in Reach Org",
+      "dot": "h-2.5 w-2.5 flex-shrink-0 rounded-full bg-gray-400"
+     },
+     "conversationKept": true
+    }
+   },
+   "answeredAfterBack": true
+  },
+  "MSP-738-3": {
+   "result": "Pass",
+   "seconds": 62.5,
+   "blip": {
+    "connectionsDestroyed": 39,
+    "agent": {
+     "subtitles": [],
+     "last": "Idle",
+     "socketsReopened": 7
+    },
+    "team": {
+     "subtitles": [],
+     "last": "Idle \u00b7 in Reach Team",
+     "socketsReopened": 6
+    },
+    "org": {
+     "subtitles": [],
+     "last": "Stopped \u00b7 in Reach Org",
+     "socketsReopened": 8
+    }
+   },
+   "hidden": {
+    "agent": {
+     "subtitles": [],
+     "last": "Idle",
+     "conversation": true
+    },
+    "team": {
+     "subtitles": [],
+     "last": "Idle \u00b7 in Reach Team",
+     "conversation": true
+    },
+    "org": {
+     "subtitles": [],
+     "last": "Stopped \u00b7 in Reach Org",
+     "conversation": true
+    }
+   }
+  }
+ },
+ "unknownBrowserErrors": [],
+ "knownBrowserErrors": 135,
+ "timeline": [
+  {
+   "t": 10298,
+   "event": "phones open",
+   "agent": "agent:reach_agent_<id>",
+   "team": "team:reach_team_<id>",
+   "org": "org:reach_org_<id>"
+  },
+  {
+   "t": 13585,
+   "event": "node stopping"
+  },
+  {
+   "t": 14805,
+   "event": "node stopped",
+   "exitCode": 0,
+   "signal": null
+  },
+  {
+   "t": 30000,
+   "event": "node starting"
+  },
+  {
+   "t": 33748,
+   "event": "node started"
+  },
+  {
+   "t": 45149,
+   "event": "path refused",
+   "destroyed": 39
+  },
+  {
+   "t": 45450,
+   "event": "path passes"
+  }
+ ],
+ "cleanup": {
+  "browserClosed": true,
+  "proxyClosed": true,
+  "nodeStopped": true
+ }
+}

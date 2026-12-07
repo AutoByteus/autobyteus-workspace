@@ -1,0 +1,12 @@
+#!/bin/bash
+# autobyteus-738 API-06/07/08: start the throwaway real-node stack (734 probe copy) under env -i. $1 = name, $2 = origin host, $3 = listen host.
+set -euo pipefail
+W=/Users/normy/autobyteus_org/autobyteus-worktrees/ios-1515-demo-fixes-738-api-e2e
+OUT="/private/tmp/api738/node/stack-$1"
+mkdir -p "$OUT"
+cd "$W"
+H="$(mktemp -d /private/tmp/api738/node/home-XXXX)"
+umask 077
+exec env -i PATH="/Users/normy/.local/bin:/opt/homebrew/bin:/usr/bin:/bin:/usr/sbin:/sbin" HOME="$H" TMPDIR="$TMPDIR" USER="$USER" \
+  node autobyteus-web/tests/e2e/ticket-734-node.mjs --output-dir="$OUT" --origin-host="$2" --listen-host="$3" \
+  --secrets-file="/private/tmp/api738/node/secrets-$1.json"
