@@ -125,6 +125,8 @@ const buildWorkspaceNode = (): RunTreeWorkspaceNode => {
             createdAt: '2026-09-03T12:03:00.000Z',
             updatedAt: '2026-09-03T12:03:30.000Z',
           },
+          // Required since autobyteus-688 (the row summary falls back to queued input); baseline fix, autobyteus-751 API/E2E.
+          pendingMessages: [],
         },
       }],
       [INACTIVE_ERROR_RUN, {
@@ -141,6 +143,8 @@ const buildWorkspaceNode = (): RunTreeWorkspaceNode => {
             createdAt: '2026-09-03T12:01:00.000Z',
             updatedAt: '2026-09-03T12:01:30.000Z',
           },
+          // Required since autobyteus-688 (the row summary falls back to queued input); baseline fix, autobyteus-751 API/E2E.
+          pendingMessages: [],
         },
       }],
     ]),
