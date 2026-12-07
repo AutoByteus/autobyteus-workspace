@@ -29,3 +29,8 @@
 - Downstream impact: implementation starts from the reproduction
 - Remaining gaps: desktop reproduction on the base build left to API/E2E (machine load 146-168 during investigation); FU-751-01, FU-751-02
 - Next action: implementation
+
+## Follow-up sends
+
+- 2026-12-07: FU-751-03 (urgent, added by API/E2E in its worktree `run-row-arrow-751-api-e2e`, `follow-ups.md`; the voice-input extension integration test's teardown race that fails the whole web suite) sent to `/project_task_manager` with its evidence and a suggested Task. Its `Sent` cell is filled when API/E2E's `follow-ups.md` is merged into this ticket; FU-751-01 and FU-751-02 are still to be sent with the ticket's result.
+- 2026-12-07: PM decision on FU-751-03: no separate Task. Under TESTING.md Rule 9 (second point) it is fixed in this ticket as its own commit, labelled as a baseline fix. Cause, traced by reading: after the test's last dictation gets EXTENSION_OFF, `transcribe` (`autobyteus-web/stores/voiceInput/localVoiceInput.ts`) starts an unawaited `refreshAvailability()`. That runs `ExtensionManager.list()` → `loadedPart()` after the test's `afterEach` `stopAll()` has cleared the loaded parts. The result is a fresh `?load=3` import from the folder that `fs.rm` is deleting, which gives "Cannot find module" and ENOTEMPTY. Not a product defect: in the app the same refresh reuses the loaded part or loads it from an existing folder, and `stopAll` runs only at node shutdown. So nothing goes back to the PM. The fix is sent to `/api_e2e_engineer` for its branch: the test teardown awaits the list queries its doubles started before closing. No product code changes. The ticket's result names the test and the cause.
