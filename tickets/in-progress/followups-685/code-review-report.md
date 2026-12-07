@@ -3,7 +3,7 @@
 ## Review Round Meta
 
 - Review Entry Point: `API/E2E Failure-Origin Review`
-- Requirements Doc Reviewed As Context: `requirements-doc.md`, Round H (REQ-H1, AC-H1)
+- Requirements Doc Reviewed As Context: `requirements-doc.md`, Round H (REQ-H1 and its "Unchanged" list, AC-H1)
 - Investigation Notes Reviewed As Context: not needed beyond the design's Round H cause note
 - Solution Revision Record Reviewed As Context: `solution-revision-record.md` (SR-019)
 - Design Spec Reviewed As Context: `design-spec.md`, "Round H", "H1" (fix rule, lines 451–469)
@@ -12,105 +12,124 @@
 - Design Review Report Reviewed As Context: N/A (direct route, Small/Low)
 - Architecture Review Revision Record Reviewed As Context: N/A
 - Relevant Architecture Review Revision IDs: N/A
-- Implementation Handoff Reviewed As Context: `implementation-handoff.md` (Round H)
+- Implementation Handoff Reviewed As Context: `implementation-handoff.md` ("Round H, Local Fix CR-H-001 (IR-H2)")
 - Implementation Revision Record Reviewed As Context: `implementation-revision-record.md`
-- Relevant Implementation Revision IDs: IR-H1
+- Relevant Implementation Revision IDs: IR-H1, IR-H2
 - Code Review Revision Record: `code-review-revision-record.md`
-- Current Code Review Revision ID: `CRR-001`
-- Current Review Round: 1 (no earlier code-review result exists for this ticket)
+- Current Code Review Revision ID: `CRR-002`
+- Current Review Round: 2
 - Review Scope: `N/A` (failure-origin round)
-- Trigger: API/E2E Fail, `API-REV-H`, AC-H1 not proven
-- Prior Review Round Reviewed: none
-- Latest Authoritative Round: 1
-- Coverage Investigation Reviewed (failure-origin entry point): `api-e2e-coverage-investigation.md`, "Round H"
-- Execution Coverage Report Reviewed (failure-origin entry point): `api-e2e-execution-coverage-report.md`, "Round H"
+- Trigger: API/E2E Fail, `API-REV-H2` (`577287feed`, fix `79b4426c67`), AC-H1 not proven: the D-17 default is skipped after a later pick
+- Prior Review Round Reviewed: 1 (`CRR-001`, CR-H-001)
+- Latest Authoritative Round: 2
+- Coverage Investigation Reviewed (failure-origin entry point): `api-e2e-coverage-investigation.md`, "Round H, round 2"
+- Execution Coverage Report Reviewed (failure-origin entry point): `api-e2e-execution-coverage-report.md`, "Round H, round 2"
 - API/E2E Revision Record Reviewed (failure-origin entry point): `api-e2e-revision-record.md`
-- Relevant API/E2E Revision IDs: API-REV-H
+- Relevant API/E2E Revision IDs: API-REV-H, API-REV-H2
 - Delivery Revision Record Reviewed (delivery re-entry only): N/A
 - Relevant Delivery Revision IDs: N/A
-- Failing Scenario IDs: API-I03 (B-008 on the desktop real stack, 3 of 9 runs), API-I02 X3 (deterministic)
-- Exact Failing Commands / Execution Mode: `owner-scoped-file-reads-probe.mjs` B-008 (system Chrome, `env -i`, synthetic seed); the throwaway `useRightSideTabs.apiProbe.spec.ts` X3 under vitest
-- Failure Evidence Paths: `evidence/api-e2e/API-I03-real-stack/d2/diag-B-008.json`, `d2/diag-instrumentation.diff`, `evidence/api-e2e/API-I02-token-lifetime/useRightSideTabs.apiProbe.spec.ts.txt`, `x3-fix.txt`
+- Failing Scenario IDs: API-J02 X4, X5 (throwaway spec); API-J04 B-010 (Back to the Org, real stack)
+- Exact Failing Commands / Execution Mode: `useRightSideTabs.apiProbe.spec.ts` X4/X5 under vitest at the fix, the base and `19d57ba0d5`; the throwaway probe case B-010 (`page.goBack()`), system Chrome, `env -i`, synthetic seed
+- Failure Evidence Paths: `evidence/api-e2e/API-J02-token-lifetime/useRightSideTabs.apiProbe.spec.ts.txt`, `xr2-fix.txt`, `xr2-f40cb87d18.txt`, `xr2-19d57ba0d5.txt`; `evidence/api-e2e/API-J04-back-navigation/back-fix/`, `back-base/`, `b010-throwaway-case.diff`
 
 ## Routing Classification Review
 
 - Task size: `Small`
 - Architectural risk: `Low`
 - Selected route: `API/E2E Failure-Origin Review`
-- Independent source review required by the classification: `Failure-origin exception` (direct route; no implementation review was selected)
-- Classification evidence or correction required: none. The fix stays in `useRightSideTabs.ts`; Small/Low still holds.
+- Independent source review required by the classification: `Failure-origin exception` (direct route)
+- Classification evidence or correction required: none. The fix stays in `useRightSideTabs.ts`.
 
 ## Review Scope
 
-- Changed implementation and behavior reviewed: `19d57ba0d5` (with `b1c9836c3c`): `useRightSideTabs.ts` (`explicitTabIntent`, `latestIntent`, the intent watcher, the early return in `applyContextualDefault`) and its spec `useRightSideTabs.contextualDefault.spec.ts`.
-- Files / areas reviewed to classify: `composables/useRightSideTabs.ts`; `composables/workspace/useWorkspaceRouteSelection.ts` (`onBeforeRouteUpdate` → `invalidateSelectionIntent`); `stores/agentSelectionStore.ts` (`beginSelectionIntent`, `invalidateSelectionIntent`); `composables/useWorkspaceHistorySubjectActions.ts` (`execute`); `components/AppLeftPanel.vue` (intent sites).
-- Explicit exclusions: H2 (the doc bullet; API-I07 passed). No general source audit or scorecard (failure-origin round). The durable probe case B-009 is test-reviewed with the next passing round.
+- Changed implementation and behavior reviewed: `79b4426c67`: `useRightSideTabs.ts` (`followOpen`, `openInProgress`, `openCommitted`, `explicitTabOpen`, `pickedScopeKey`, the explicit branch of `applyContextualDefault`) and its two new spec cases.
+- Files / areas reviewed to classify: `composables/useRightSideTabs.ts` (lines 27–45, 111–165); `composables/workspace/useWorkspaceRouteSelection.ts` (a route change begins a token only when its query is an execution link; `onBeforeRouteUpdate` only clears); the round's spec diff.
+- Explicit exclusions: H2 (passed in round 1). No general source audit or scorecard. B-009 is test-reviewed with the next passing round.
 
 ## Upstream Behavior And Production-Path Basis Confirmation
 
-- Approved requirements basis understood: REQ-H1: a tab the user picks "once that open has started" stays when the Org's scope arrives; the default applies only when nothing was picked for this open.
-- Design-spec behavior map verified against the implementation: the fix rule (design H1) names the open's identity as "the selection the run-tree click starts, or the target's root run" and says a pick belongs to "the open that is in progress". The implementation chose the selection intent token, and assumes the token lives until the open's scope arrives (`useRightSideTabs.ts:27–30`: "the selection clears its token when it commits, which is when the scope arrives"). That premise is false; see below.
-- Design review report and round confirmed: N/A (direct)
-- Behavior-basis status: `Confirmed` (the failing scenario is REQ-H1's own case)
+- Approved requirements basis understood: REQ-H1 keeps a pick made during an open for that open's scope. Its "Unchanged" list keeps D-17: the default applies when the user has not picked a tab **for this open**, and a scope change otherwise gets its default.
+- Design-spec behavior map verified against the implementation: design H1: "When the scope key's next change belongs to the same root run as the open in progress at the pick, take that key as applied"; "Keep the existing rules". The module comment of `79b4426c67` states the same: "another scope releases it and gets its default". The code does not do that for a pick made after an open settled.
+- Behavior-basis status: `Confirmed`
 - Changed or newly discovered behavior: none
-- Remaining material ambiguity: none
+- Remaining material ambiguity: none. A pick surviving Back would be a D-17 change, which nobody approved.
 
 | Behavior ID | Current Status | Current Implementation Path And Lifecycle Evidence | Contradicting Or Newly Discovered Supported Behavior Evidence |
 | --- | --- | --- | --- |
-| REQ-H1 | Confirmed | Member click → `useWorkspaceHistorySubjectActions.execute` begins token T1 → `openForInspection`, row selection → `router.push` of the Org route → `useWorkspaceRouteSelection`'s `onBeforeRouteUpdate` sees `orgRunId`/`memberAddress` change the `selectionRouteKey` and calls `invalidateSelectionIntent()` (T1 → null) → route commits (`afterEach`) → the active target follows the route and `contextualScopeKey` becomes `agent_org:<id>` → `applyContextualDefault` | — |
+| REQ-H1 (pick during an open) | Confirmed | API-J03: the forced gap pick holds at `79b4426c67` and fails at `19d57ba0d5` on the real router | — |
+| REQ-H1 "Unchanged" (D-17 default after a scope change) | Confirmed | Back to the Org route changes the selection key; `onBeforeRouteUpdate` clears (no token begins, as the query is not an execution link); the target follows the route; `contextualScopeKey` changes; `applyContextualDefault` must apply the default | — |
 
 ## Supported Product Scenario And Reachability Gate (Mandatory)
 
 | Scenario ID | Related Behavior / Contract IDs | Kind | Actor / Initiator | Coherent Goal Or Governing Event | Supported Entry Surface / Event | Scenario Shape | Forward Production Path / Lifecycle | Expected Outcome / Consequence | Independent Evidence | Scenario Validity | Review Use |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| S-H1 | REQ-H1, AC-H1 | User | desktop user | open an Org at a member and look at its Artifacts at once | Workspaces view: unfolded Org, member row click, then the Artifacts tab | Normal | as REQ-H1's row above | Artifacts stays at 0.3, 3, 15 s | REQ-H1 names this exact case (FU-751-04, 751's B-003); API-I03 d2 trace | Supported Normal Scenario | Use |
-| S-H2 | REQ-H1 | User | desktop user | open a Team member while an Org is shown, then pick a tab | run tree, Team member row while on the Org route | Normal | the click pushes `/workspace`; the route key changes, so the same guard-then-scope order applies (API/E2E, from the code; not run) | the pick stays | `useWorkspaceRouteSelection.ts:27–29`; REQ-H1's rule is stated for "this open", not only Orgs | Supported Normal Scenario | Use (as an affected path, not a separate finding) |
+| S-H1 | REQ-H1, AC-H1 | User | desktop user | open an Org at a member and look at its Artifacts at once | member row click, then Artifacts | Normal | as round 1 | Artifacts stays | REQ-H1; API-J03 | Supported Normal Scenario | Use (resolved) |
+| S-H3 | REQ-H1 "Unchanged", D-17 | User | desktop user | look at a Team member's Artifacts, then go back to the Org seen before | Org member open; Team member open; Artifacts; browser Back | Normal | Back changes the route key with no token; the target follows the route; the scope changes | the Org's default (Messages), as on the base | API-J04 real stack (fix `artifacts`, base `teamMembers`); the web client runs in a browser (`nodeStore.removeRemoteNode`: "null in a browser"), and Back there is an ordinary action | Supported Normal Scenario | Use |
+| S-H4 | D-17 | User | desktop user | open another member of the Org already shown, later pick a tab, then go Back to an earlier run | member click (scope key unchanged), pick, Back | Normal | the open's route push clears its token; its scope key does not change, so no scope "arrives" for it | the earlier run's default | my reading of `79b4426c67` (below); not run | Supported Normal Scenario | Use (a case the fix must also cover) |
 
 ### Candidate Finding And Mechanism Gate
 
 | Candidate ID | Observation Or Mechanism | Scenario / Contract ID | Independent Trigger | Forward Path / Lifecycle / Consequence | Evidence | Disposition | Scope, if promoted | Reason / Proportionate Response |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| C-1 | The open's identity (the intent token) is cleared by the route guard before that open's scope arrives; a pick in that gap records `explicitTabIntent = null`, and the default then takes the tab back | S-H1, S-H2 | the user's tab click during the open | d2: 46 ms T1 begun; 83 ms `beforeEach`, token cleared; 84 ms Artifacts click (`explicitTabIntent = null`); 93 ms `afterEach`, scope arrives; 119 ms default → `teamMembers` | `d2/diag-B-008.json`; X3 red at `19d57ba0d5` (`x3-fix.txt`); my reading of `useWorkspaceRouteSelection.ts:27–29` and `agentSelectionStore.ts:48–54` | Promote | This ticket | Local Fix in `useRightSideTabs.ts`: the open that a pick belongs to must outlive its token until its scope arrives |
-| C-2 | A pick is never released once made (OBS-H-1: X1, X2) | — | none found: every real open and navigation begins an intent while a host is mounted | — | API/E2E's X1/X2; the intent sites listed above | Hold for Evidence | — | Not a finding. A fix for C-1 that ends the pick's open when its scope applies removes the question; no separate mechanism is required |
-| C-3 | `projectStore.spec.ts:164` failed once in the whole web suite (OBS-H-3) | — | whole-suite load | unrelated to Round H (no import of `useRightSideTabs`) | `API-I05-web-suite/*` | Promote | Follow-up | FU-H-1 |
+| C-1 | CR-H-001 (gap pick) | S-H1 | — | — | API-J03 at `79b4426c67` vs `19d57ba0d5` | Resolved | This ticket | — |
+| C-2 (round 1, held) | A pick is never released (OBS-H-1) | S-H3, S-H4 | browser Back, or any route change that begins no token | the stale open captures a later pick; the next token-less scope keeps it | API-J02 X4/X5, API-J04 | **Promote** (was Hold for Evidence in CRR-001) | This ticket | CR-H-002 |
+| C-4 | A non-null interim scope during an open (before its scope) | — | none seen: the real-stack traces (round 1 d1/d2; IR-H2) show `null` → the Org's key | — | the implementer's spec case "keeps the pick through an interim scope" constructs it | Hold for Evidence | — | Do not let a constructed case shape the rule. A `null` interim is real and must not end the open |
 
 ## Findings
 
-### CR-H-001 (Local Fix, implementation): a tab picked between the open's route guard and its scope is taken back
+### CR-H-001 — Resolved (CRR-002)
 
-- **Scenario:** S-H1 (REQ-H1's case), also S-H2. Fails AC-H1's rendered check 3 of 9 under load; X3 reproduces it deterministically.
-- **Cause (confirmed):** `useRightSideTabs` identifies "the open in progress" by `agentSelectionStore.selectionIntent` read **at the pick** (`selectTabExplicitly`, line 107). That token is not alive until the scope arrives: `useWorkspaceRouteSelection`'s `onBeforeRouteUpdate` invalidates it as soon as the open pushes a route with a different selection key, and the route (so the active target and `contextualScopeKey`) updates only after the guards. A pick in between sees `null`, and `applyContextualDefault`'s check `explicitTabIntent !== null && explicitTabIntent === latestIntent` is false, so the default applies.
-- **Where the premise is written:** the comment at `useRightSideTabs.ts:27–30` and the spec's first new case (`selectionIntent.value = null` set together with the scope, "as on the real stack"). The spec never models the real order (token cleared, then pick, then scope), which is why it passes.
-- **Required outcome (within design H1's rule; the mechanism is the implementer's):** a pick made after an open began and before that open's scope arrives belongs to that open, whether or not the open's token is still set. Keep the spec's existing cases: a pick during an earlier open, or with no open in progress, still gets the default when a newer open's scope arrives (the "open C began and committed" case must stay green). No timers. A possible shape, not prescribed: remember the latest open begun until a scope change applies for it, and attribute a token-less pick to that unapplied open; ending it there also releases the pick (C-2). If you key by the open, check that an interim scope change during the open (for example `null` or the member's own view before the Org's) does not end the open early.
-- **Tests to add:** X3 as a durable case in `useRightSideTabs.contextualDefault.spec.ts` (`evidence/api-e2e/API-I02-token-lifetime/useRightSideTabs.apiProbe.spec.ts.txt`), red at `19d57ba0d5`; correct the comment at lines 27–30 to the real token lifetime.
-- **Review gap:** none for code review (no implementation review was selected on the direct route). It was not visible from the spec alone; the implementer's own real-stack probe passed at a lower load, where the pick landed after the scope.
+- API-J03: a pick forced into the gap (token cleared, route not yet updated) holds at 0.3/3/15 s at `79b4426c67`; the same order fails at `19d57ba0d5`. The two new durable spec cases fail at `19d57ba0d5`.
+
+### CR-H-002 (Local Fix, implementation): an open that settles without a pick is never ended, so a later pick is held across scope changes
+
+- **Scenario:** S-H3 (API-J04 B-010, real stack): Org member open → Team member open → Artifacts → Back. The Org shows Artifacts; on the base it shows its default. Same as X4 and X5 in the spec. Also S-H4.
+- **Cause (confirmed by reading `79b4426c67`, matching X4/X5):**
+  - `openInProgress` is set to `null` only inside `if (explicitTabOpen !== null && explicitTabOpen === openInProgress)`, and only when `openCommitted` is true (line 143). An open whose scope arrives with no pick stays "in progress".
+  - A later, ordinary pick then records `explicitTabOpen = openInProgress` (line 114): the stale open.
+  - The next scope change that begins no token (Back) enters the explicit branch, sets `pickedScopeKey`, and skips the default.
+  - X5: an open that pushes no route (a Team member on plain `/workspace`) never clears its token. `openCommitted` stays false, so even a picked open never ends; the explicit branch returns on every later scope change.
+  - S-H4: an open whose scope key does not change (another member of the Org already shown) gets no `applyContextualDefault` call at all, so "end at its scope" alone does not end it either.
+- **Against:** REQ-H1's "Unchanged" D-17 list, design H1 ("Keep the existing rules"), the module comment's own last sentence, and the base.
+- **Required outcome (the mechanism is the implementer's; within design H1):**
+  - A pick belongs to an open only while that open's scope has not yet arrived. Once the open has settled (its scope applied, picked or not, or its scope turned out to be the one already shown), a pick is an ordinary pick: the next different scope gets its default, as on the base.
+  - The end must not depend on the token being cleared: some opens never clear it (X5).
+  - Keep green: X1–X3, the "open C began and committed" case, the same scope reopened keeps its tab, Projects, a pick with no host mounted.
+  - A `null` key during an open is not its scope. Only build in a non-null interim-scope rule if you can show one on the real stack (C-4). Otherwise rewrite that spec case to the evidenced shape (a `null` interim), per rule 11.
+  - No timers.
+  - Design H1 also allows "the target's root run" as the open's identity. If the token cannot express "settled" for S-H4, that is an option. If neither works within `useRightSideTabs`, return it to the Solution Designer rather than widening the fix.
+- **Tests to add:** X4 and X5 as durable cases (source: `API-J02-token-lifetime/useRightSideTabs.apiProbe.spec.ts.txt`), red at `79b4426c67`, plus an S-H4 case: an Org shown, a new token, the token cleared with the scope unchanged, a pick, then a token-less change to a chat → `progress`.
+- **Review gap (mine, CRR-001):** I held OBS-H-1 (a pick never released) for evidence on API/E2E's note that no reachable path was found, and called releasing it optional. One check would have found the path: `useWorkspaceRouteSelection` begins a token only for an execution-link query, so an ordinary route change such as Back changes the scope with no token. That gap was already present at `19d57ba0d5` (X5 fails there too). My CR-H-001 note about an interim scope also pointed toward gating the open's end on something other than its scope. The implementer's choice of `openCommitted` follows from it.
 
 ## Follow-ups
 
-- Follow-ups this review added: **FU-H-1** (OBS-H-3, `projectStore.spec.ts:164`, non-urgent: no security or data risk; not yet run on the base). Note: the store's `bindingRevision` watcher is `flush: 'sync'`, so the "one `nextTick()` is not enough" reading may not be the cause; the cause is not traced.
+- Follow-ups this review added: None (FU-H-1 from CRR-001 stands).
 
 ## Classification
 
-- `Local Fix`, owned by implementation (CR-H-001).
+- `Local Fix`, owned by implementation (CR-H-002).
 
 ## Recommended Recipient
 
 - `/implementation_engineer`.
-- Rerun plan after the fix (per `reusing-test-results.md`; the fix stays in `useRightSideTabs.ts`): the durable X3 case and `useRightSideTabs.contextualDefault.spec.ts`, `RightSideTabs.spec.ts`, the web typecheck; on the real stack B-008 (repeated, under load as API-I03 ran it) and B-009. The phone probe and the whole web suite stand unless the fix reaches beyond `useRightSideTabs.ts`.
-- After API/E2E passes, B-009 (`owner-scoped-file-reads-probe.mjs`) needs its test-code review.
+- Rerun plan after the fix (`reusing-test-results.md`; the fix stays in `useRightSideTabs.ts`):
+  - X1–X5, the S-H4 case, the contextual-default spec and the other spec files that reference `useRightSideTabs`, and the web typecheck;
+  - on the real stack: the forced-gap variant, B-010 (Back), and B-008/B-009.
+  - The whole web suite and the phone probe stand unless the fix reaches further.
+- After API/E2E passes, B-009 (and B-010, if it becomes durable) need test-code review.
 
 ## Residual Risks
 
-- B-008 catches the gap only under load; X3 as a durable spec is the deterministic guard.
-- S-H2 (a Team member opened while an Org is shown) is from the code, not run; the X3-style spec covers it if the fix is keyed by the open, not by Org kind.
+- S-H4 is from the code, not run.
+- Back in the packaged desktop app was not tried; the browser client is enough to establish the path.
 
 ## Latest Authoritative Result
 
 - Review Decision: **Fail** (failure origin confirmed)
 - Review Entry Point: `API/E2E Failure-Origin Review`
-- Supported Product Scenario Gate: `Pass` (S-H1 is REQ-H1's own case)
-- Material-Premise Gate: `Fail` — the implementation's premise that the intent token lives until the open's scope arrives is false (CR-H-001)
+- Supported Product Scenario Gate: `Pass` (S-H3 is an ordinary navigation; D-17 is an approved "Unchanged" rule)
+- Material-Premise Gate: `Fail`. The fix assumes every open ends by a picked branch at a committed scope; opens with no pick, no token clearing, or no scope change never end (CR-H-002).
 - Score Summary: N/A (failure-origin round)
-- Failure Origin: implementation defect: the open's identity was cleared before its scope arrived (CR-H-001)
+- Failure Origin: implementation defect (CR-H-002), with an earlier review gap of mine (CRR-001 held C-2)
 - Recommended Recipient: `/implementation_engineer`
-- Notes: validated commit `c63eb934eb` (fix `19d57ba0d5`), API/E2E commit `753da4de84`. OBS-H-1 held (no reachable path); OBS-H-2 is environment only; OBS-H-3 → FU-H-1.
+- Notes: validated `577287feed` (fix `79b4426c67`), API/E2E commit `997950ceb9`. CR-H-001 resolved.

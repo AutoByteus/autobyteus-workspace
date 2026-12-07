@@ -5,6 +5,7 @@
 | Revision ID | Canonical Review Report | Entry Point / Trigger | Prior Result | Current Result | Affected Finding IDs |
 | --- | --- | --- | --- | --- | --- |
 | CRR-001 | `code-review-report.md` | API/E2E Failure-Origin Review; API-REV-H Fail (AC-H1, B-008) | N/A | Fail — Local Fix (implementation) | CR-H-001 |
+| CRR-002 | `code-review-report.md` | API/E2E Failure-Origin Review; API-REV-H2 Fail (D-17 regression: X4, X5, B-010) | Fail — Local Fix (CR-H-001) | Fail — Local Fix (implementation) | CR-H-001 (resolved), CR-H-002 |
 
 ## Revision Entries
 
@@ -32,3 +33,30 @@ None.
 - Material score or classification changes: N/A (failure-origin round); Small/Low unchanged
 - Recommended recipient: `/implementation_engineer`
 - Remaining risks or uncertainty: B-008 shows the gap only under load; X3 as a durable spec is the deterministic guard. B-009 awaits test-code review after a passing round.
+
+### CRR-002 — Round H round 2 failure origin: an open that settles without a pick is never ended
+
+- Canonical review report updated: `code-review-report.md`
+- Review entry point and round: API/E2E Failure-Origin Review, round 2
+- Review scope: `N/A` (failure-origin)
+- Triggering role, report path, and finding or scenario IDs: API/E2E, `api-e2e-execution-coverage-report.md` "Round H, round 2"; API-J02 X4/X5, API-J04 B-010
+- Relevant solution revision IDs: SR-019
+- Relevant architecture-review revision IDs: N/A
+- Relevant implementation revision IDs: IR-H2
+- Relevant API/E2E revision IDs: API-REV-H2
+- Relevant delivery revision IDs: N/A
+- Prior authoritative result: Fail, Local Fix (CR-H-001)
+- Current authoritative result: Fail, Local Fix owned by implementation (CR-H-002)
+- What changed in the review result and why: CR-H-001 is resolved on the real router (API-J03, forced gap). The fix ends an open only in the picked branch at a committed scope (`useRightSideTabs.ts:143`). An open that settles with no pick, never clears its token (X5), or brings no scope change (S-H4, from the code) stays "in progress". A later ordinary pick is then attributed to it, and the next token-less scope change (Back) skips the D-17 default. This contradicts REQ-H1's "Unchanged" list and the module comment.
+- Supported product scenario / material-premise basis changes: C-2 (OBS-H-1), held in CRR-001, is promoted. Browser Back is an ordinary path, and `useWorkspaceRouteSelection` begins a token only for an execution-link query. New S-H3 (Back, real stack) and S-H4 (another member of the shown Org; from the code). C-4 (a non-null interim scope) is held for evidence; no real-stack trace shows one.
+
+#### Prior Finding Resolution
+
+| Finding ID | Prior Status | Current Status | Related Revision References | Verification Evidence |
+| --- | --- | --- | --- | --- |
+| CR-H-001 | Open (CRR-001) | Resolved | IR-H2, API-REV-H2 | API-J03 gap-fix vs gap-prev (`diag-B-008.json`); the two new durable spec cases are red at `19d57ba0d5` |
+
+- New or remaining finding IDs: CR-H-002
+- Material score or classification changes: N/A; Small/Low unchanged
+- Recommended recipient: `/implementation_engineer`
+- Remaining risks or uncertainty: S-H4 is not run. A review gap of mine in CRR-001: I held C-2 without checking for a route change that begins no token, and my interim-scope note steered the fix toward gating on the commit.
