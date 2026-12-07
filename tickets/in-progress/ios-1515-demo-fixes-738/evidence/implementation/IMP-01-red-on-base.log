@@ -1,0 +1,752 @@
+# IMP-01 red on base: tickets/in-progress/ios-1515-demo-fixes-738/evidence/implementation/run-red-on-base.sh; tree = merge 8bb13c28c3 with the changed production files at 127bc64358; macOS, Node v22.23.1; 2026-12-07T06:39:47Z
+isElectronBuild false
+[Electron Module] Skipping electron module setup: BUILD_TARGET is not electron
+
+ RUN  v3.2.7 /Users/normy/autobyteus_org/autobyteus-worktrees/ios-1515-demo-fixes-738/autobyteus-web
+
+stderr | demo/__tests__/demoStreams.spec.ts
+Warning: KaTeX doesn't work in quirks mode. Make sure your website has a suitable doctype.
+
+stderr | components/mobile/runScreen/__tests__/MobileRunScreen.spec.ts
+Warning: KaTeX doesn't work in quirks mode. Make sure your website has a suitable doctype.
+
+stdout | demo/__tests__/demoStreams.spec.ts
+serverStore: Initializing server config
+serverStore: Not in Electron environment. Skipping server initialization.
+
+stdout | components/mobile/runScreen/__tests__/MobileRunScreen.spec.ts
+serverStore: Initializing server config
+serverStore: Not in Electron environment. Skipping server initialization.
+
+stderr | demo/__tests__/demoStreams.spec.ts > the demo streams > /ws/agent: a member named with its root > every member of every team opens: CONNECTED, its status, its snapshot with its history
+[demo] no run solution_designer_0279a6f2 for /ws/agent/solution_designer_0279a6f2
+
+stderr | demo/__tests__/demoStreams.spec.ts > the demo streams > /ws/agent: a member named with its root > every member of every org opens: CONNECTED, its status, its snapshot with its history
+[demo] no run launch_lead_1d2da480 for /ws/agent/launch_lead_1d2da480
+
+stderr | demo/__tests__/demoStreams.spec.ts > the demo streams > /ws/agent: a member named with its root > a message sent to a Team member on the Team stream comes back as its frames on its own stream (AC-004)
+[demo] no run implementation_engineer_d5045df5 for /ws/agent/implementation_engineer_d5045df5
+
+stderr | demo/__tests__/demoStreams.spec.ts > the demo streams > /ws/agent: a member named with its root > an Org member streams its frames too
+[demo] no run launch_lead_1d2da480 for /ws/agent/launch_lead_1d2da480
+
+stderr | demo/__tests__/demoStreams.spec.ts > the demo streams > /ws/agent: a member named with its root > a command on a member stream is refused with COMMAND_NOT_ON_MEMBER_STREAM and nothing is sent
+[demo] no run triage_lead_60977c78 for /ws/agent/triage_lead_60977c78
+
+stderr | demo/__tests__/demoStreams.spec.ts > the demo streams > /ws/agent: a member named with its root > a root of the wrong kind, another root, one of the two parameters, or an unknown member: not found (4004)
+[demo] no run solution_designer_0279a6f2 for /ws/agent/solution_designer_0279a6f2
+
+ ❯ components/mobile/runScreen/__tests__/MobileRunScreen.spec.ts (27 tests | 2 failed) 127ms
+   ✓ MobileRunScreen > while an open is pending it shows "Opening…" only, never the previous target 7ms
+   ✓ MobileRunScreen > then the open target: its name, its state and where it is, and its conversation 12ms
+   ✓ MobileRunScreen > hosts the conversation in a clipping root (overflow: clip, not hidden) 5ms
+   ✓ MobileRunScreen > a top-level run has no "in" 3ms
+   ✓ MobileRunScreen > keeps the conversation open when the run's temporary id is promoted 3ms
+   ✓ MobileRunScreen > a failed open goes back to the list 2ms
+   ✓ MobileRunScreen > with neither an open pending nor a target (a reload) it is replaced by the list 1ms
+   ✓ MobileRunScreen > the ⋮ menu of a standalone_agent offers Messages=false and Settings (remote=false) 8ms
+   ✓ MobileRunScreen > the ⋮ menu of a standalone_agent offers Messages=true and Settings (remote=false) 5ms
+   ✓ MobileRunScreen > the ⋮ menu of a agent_run_task_agent offers Messages=true and Settings (remote=false) 4ms
+   ✓ MobileRunScreen > the ⋮ menu of a standalone_team_member offers Messages=true and Settings (remote=false) 4ms
+   ✓ MobileRunScreen > the ⋮ menu of a agent_run_task_team_member offers Messages=true and Settings (remote=false) 6ms
+   ✓ MobileRunScreen > the ⋮ menu of a agent_run_task_agent offers Messages=true and Settings (remote=true) 4ms
+   ✓ MobileRunScreen > VNC Viewer is offered when the node desktop is available and the run is remote=false: true (AC-S3-2) 3ms
+   ✓ MobileRunScreen > VNC Viewer is offered when the node desktop is unavailable and the run is remote=false: false (AC-S3-2) 3ms
+   ✓ MobileRunScreen > VNC Viewer is offered when the node desktop is loading and the run is remote=false: false (AC-S3-2) 3ms
+   ✓ MobileRunScreen > VNC Viewer is offered when the node desktop is error and the run is remote=false: false (AC-S3-2) 6ms
+   ✓ MobileRunScreen > VNC Viewer is offered when the node desktop is available and the run is remote=true: false (AC-S3-2) 3ms
+   ✓ MobileRunScreen > VNC Viewer opens the desktop screen 4ms
+   ✓ MobileRunScreen > a menu item opens its view screen 3ms
+   ✓ MobileRunScreen > a run on a node that does not answer shows the remote notice instead of the conversation 3ms
+   ✓ MobileRunScreen > shows the en Team recovery notice only once the recovery keeps failing 9ms
+   ✓ MobileRunScreen > shows the zh-CN Team recovery notice only once the recovery keeps failing 11ms
+   × MobileRunScreen > a standalone_agent whose stream is not reachable shows the error dot and "Not reachable", then its status again 6ms
+     → expected 'Idle' to be 'Not reachable' // Object.is equality
+   × MobileRunScreen > a standalone_team_member whose stream is not reachable shows the error dot and "Not reachable", then its status again 3ms
+     → expected 'Idle · in Team' to be 'Not reachable' // Object.is equality
+   ✓ MobileRunScreen > shows no Team recovery notice for a run that is not a Team member 2ms
+   ✓ MobileRunScreen > has no Back to runs at 1024 px and wider, and has it below 4ms
+ ❯ demo/__tests__/demoStreams.spec.ts (11 tests | 6 failed) 133ms
+   ✓ the demo streams > /ws/agent: every agent run, opened, sent to and played out, parses as the client parses it 58ms
+   × the demo streams > /ws/agent: a member named with its root > every member of every team opens: CONNECTED, its status, its snapshot with its history 7ms
+     → expected undefined to match object { type: 'CONNECTED', …(1) }
+   × the demo streams > /ws/agent: a member named with its root > every member of every org opens: CONNECTED, its status, its snapshot with its history 1ms
+     → expected undefined to match object { type: 'CONNECTED', …(1) }
+   × the demo streams > /ws/agent: a member named with its root > a message sent to a Team member on the Team stream comes back as its frames on its own stream (AC-004) 7ms
+     → expected false to be true // Object.is equality
+   × the demo streams > /ws/agent: a member named with its root > an Org member streams its frames too 5ms
+     → expected false to be true // Object.is equality
+   × the demo streams > /ws/agent: a member named with its root > a command on a member stream is refused with COMMAND_NOT_ON_MEMBER_STREAM and nothing is sent 2ms
+     → expected [] to deeply equal [ Array(2) ]
+   × the demo streams > /ws/agent: a member named with its root > a root of the wrong kind, another root, one of the two parameters, or an unknown member: not found (4004) 1ms
+     → expected { closed: [ 4004 ], types: [] } to deeply equal { closed: [ 4004 ], …(1) }
+   ✓ the demo streams > /ws/agent-team: every Team, a message to each member, parses with the Team stream contract 39ms
+   ✓ the demo streams > /ws/agent-org and /ws/agent-collaboration parse with the collaboration contract, and commands are acknowledged 7ms
+   ✓ the demo streams > /ws/run-status: a snapshot of every run, then each change, parses with the run-status contract 3ms
+   ✓ the demo streams > terminate stops a run and its delegated runs, and a later message starts it again 2ms
+stderr | components/agentInput/__tests__/composerFontSize.spec.ts
+Warning: KaTeX doesn't work in quirks mode. Make sure your website has a suitable doctype.
+
+stderr | services/agentStreaming/__tests__/agentRunStreamReconnection.spec.ts
+Warning: KaTeX doesn't work in quirks mode. Make sure your website has a suitable doctype.
+
+stdout | components/agentInput/__tests__/composerFontSize.spec.ts
+serverStore: Initializing server config
+serverStore: Not in Electron environment. Skipping server initialization.
+
+stdout | services/agentStreaming/__tests__/agentRunStreamReconnection.spec.ts
+serverStore: Initializing server config
+serverStore: Not in Electron environment. Skipping server initialization.
+
+ ❯ components/agentInput/__tests__/composerFontSize.spec.ts (3 tests | 2 failed) 64ms
+   × the composer font size > the composer and its mention mirror read the same property, 15 px by default 4ms
+     → expected '0.9375rem' to be 'var(--composer-font-size, 0.9375rem)' // Object.is equality
+   × the composer font size > only the /mobile root sets it, to 16 px 59ms
+     → expected [] to deeply equal [ Array(1) ]
+   ✓ the composer font size > the page keeps pinch zoom: no maximum-scale or user-scalable=no 0ms
+stdout | services/agentStreaming/__tests__/agentRunStreamReconnection.spec.ts > AgentRunStreamReconnection > the snapshot shows the stored part, replays the unconfirmed turn, and the frames after its base continue it
+Agent WebSocket connected
+
+stdout | services/agentStreaming/__tests__/agentRunStreamReconnection.spec.ts > AgentRunStreamReconnection > a frame at or below the base is already shown; a gap reopens the stream for a fresh snapshot
+Agent WebSocket connected
+
+stderr | services/agentStreaming/__tests__/agentRunStreamReconnection.spec.ts > AgentRunStreamReconnection > a frame at or below the base is already shown; a gap reopens the stream for a fresh snapshot
+Agent stream sequence gap: expected 4, received 5.
+
+stdout | services/agentStreaming/__tests__/agentRunStreamReconnection.spec.ts > AgentRunStreamReconnection > a frame at or below the base is already shown; a gap reopens the stream for a fresh snapshot
+Agent WebSocket dropped: Agent stream sequence gap: expected 4, received 5.
+
+stdout | services/agentStreaming/__tests__/agentRunStreamReconnection.spec.ts > AgentRunStreamReconnection > a frame at or below the base is already shown; a gap reopens the stream for a fresh snapshot
+Agent WebSocket connected
+
+stdout | services/agentStreaming/__tests__/agentRunStreamReconnection.spec.ts > AgentRunStreamReconnection > after a loss the attempt just opens: the new snapshot replaces what was shown
+Agent WebSocket connected
+Agent WebSocket disconnected: lost
+
+stdout | services/agentStreaming/__tests__/agentRunStreamReconnection.spec.ts > AgentRunStreamReconnection > after a loss the attempt just opens: the new snapshot replaces what was shown
+Agent WebSocket connected
+
+stdout | services/agentStreaming/__tests__/agentRunStreamReconnection.spec.ts > AgentRunStreamReconnection > a restore while the stream is open sends one in-band snapshot of the new sequence, with no gap
+Agent WebSocket connected
+
+stdout | services/agentStreaming/__tests__/agentRunStreamReconnection.spec.ts > AgentRunStreamReconnection > a view whose cursor expired renews its snapshot: its stream drops and opens again, and the snapshot replaces the view
+Agent WebSocket connected
+
+stdout | services/agentStreaming/__tests__/agentRunStreamReconnection.spec.ts > AgentRunStreamReconnection > a view whose cursor expired renews its snapshot: its stream drops and opens again, and the snapshot replaces the view
+Agent WebSocket dropped: Agent stream is re-synchronizing.
+Agent WebSocket connected
+
+stdout | services/agentStreaming/__tests__/agentRunStreamReconnection.spec.ts > AgentRunStreamReconnection > a stopped run's snapshot is its whole stored conversation, and no frame follows it
+Agent WebSocket connected
+Agent WebSocket dropped: Agent stream frame 1 arrived before its snapshot.
+
+stderr | services/agentStreaming/__tests__/agentRunStreamReconnection.spec.ts > AgentRunStreamReconnection > a stopped run's snapshot is its whole stored conversation, and no frame follows it
+Agent stream frame 1 arrived before its snapshot.
+
+stdout | services/agentStreaming/__tests__/agentRunStreamReconnection.spec.ts > AgentRunStreamReconnection > P-004: a connect request during a wait connects at once; while held it attempts nothing
+Agent WebSocket connected
+Agent WebSocket disconnected: lost
+
+stdout | services/agentStreaming/__tests__/agentRunStreamReconnection.spec.ts > AgentRunStreamReconnection > P-004: a connect request during a wait connects at once; while held it attempts nothing
+Agent WebSocket connected
+Agent WebSocket disconnected: lost
+
+stdout | services/agentStreaming/__tests__/agentRunStreamReconnection.spec.ts > AgentRunStreamReconnection > P-005 and N-6: an owner-opened stream re-syncs after ≥ 30 s hidden; a waiting send and a waiting Stop are held until the rebind decides them (autobyteus-533 D-W7, autobyteus-540 D-3)
+Agent WebSocket connected
+
+stdout | services/agentStreaming/__tests__/agentRunStreamReconnection.spec.ts > AgentRunStreamReconnection > P-005 and N-6: an owner-opened stream re-syncs after ≥ 30 s hidden; a waiting send and a waiting Stop are held until the rebind decides them (autobyteus-533 D-W7, autobyteus-540 D-3)
+Agent WebSocket dropped: Agent stream is re-synchronizing.
+
+stdout | services/agentStreaming/__tests__/agentRunStreamReconnection.spec.ts > AgentRunStreamReconnection > P-005 and N-6: an owner-opened stream re-syncs after ≥ 30 s hidden; a waiting send and a waiting Stop are held until the rebind decides them (autobyteus-533 D-W7, autobyteus-540 D-3)
+Agent WebSocket connected
+
+stdout | services/agentStreaming/__tests__/agentRunStreamReconnection.spec.ts > AgentRunStreamReconnection > a short hide (< 30 s) of a connected stream does nothing
+Agent WebSocket connected
+
+stdout | services/agentStreaming/__tests__/agentRunStreamReconnection.spec.ts > AgentRunStreamReconnection > N-7: the context removed during a wait ends the attempt idle: no open, no retry, and a later connect is plain
+Agent WebSocket connected
+Agent WebSocket disconnected: lost
+
+stdout | services/agentStreaming/__tests__/agentRunStreamReconnection.spec.ts > AgentRunStreamReconnection > a non-retryable close (4004/4005) is not retried
+Agent WebSocket connected
+Agent WebSocket disconnected: lost
+
+stdout | services/agentStreaming/__tests__/agentRunStreamReconnection.spec.ts > AgentRunStreamReconnection > not reachable > a loss, then a failed attempt: not reachable; the stream bound again: reachable
+Agent WebSocket connected
+Agent WebSocket disconnected: lost
+
+stdout | services/agentStreaming/__tests__/agentRunStreamReconnection.spec.ts > AgentRunStreamReconnection > not reachable > a loss, then a failed attempt: not reachable; the stream bound again: reachable
+Agent WebSocket disconnected: lost
+
+stdout | services/agentStreaming/__tests__/agentRunStreamReconnection.spec.ts > AgentRunStreamReconnection > not reachable > a loss that reconnects at its first attempt never shows it, and the next single loss neither
+Agent WebSocket connected
+Agent WebSocket disconnected: lost
+
+stdout | services/agentStreaming/__tests__/agentRunStreamReconnection.spec.ts > AgentRunStreamReconnection > not reachable > a loss that reconnects at its first attempt never shows it, and the next single loss neither
+Agent WebSocket connected
+Agent WebSocket disconnected: lost
+
+stdout | services/agentStreaming/__tests__/agentRunStreamReconnection.spec.ts > AgentRunStreamReconnection > not reachable > a loss that reconnects at its first attempt never shows it, and the next single loss neither
+Agent WebSocket connected
+
+stdout | services/agentStreaming/__tests__/agentRunStreamReconnection.spec.ts > AgentRunStreamReconnection > not reachable > a snapshot gap's reopen (one loss) and a re-synchronisation after ≥ 30 s hidden (no loss) never show it
+Agent WebSocket connected
+Agent WebSocket dropped: Agent stream sequence gap: expected 4, received 5.
+
+stderr | services/agentStreaming/__tests__/agentRunStreamReconnection.spec.ts > AgentRunStreamReconnection > not reachable > a snapshot gap's reopen (one loss) and a re-synchronisation after ≥ 30 s hidden (no loss) never show it
+Agent stream sequence gap: expected 4, received 5.
+
+stdout | services/agentStreaming/__tests__/agentRunStreamReconnection.spec.ts > AgentRunStreamReconnection > not reachable > a snapshot gap's reopen (one loss) and a re-synchronisation after ≥ 30 s hidden (no loss) never show it
+Agent WebSocket connected
+
+stdout | services/agentStreaming/__tests__/agentRunStreamReconnection.spec.ts > AgentRunStreamReconnection > not reachable > a snapshot gap's reopen (one loss) and a re-synchronisation after ≥ 30 s hidden (no loss) never show it
+Agent WebSocket dropped: Agent stream is re-synchronizing.
+
+stdout | services/agentStreaming/__tests__/agentRunStreamReconnection.spec.ts > AgentRunStreamReconnection > not reachable > a snapshot gap's reopen (one loss) and a re-synchronisation after ≥ 30 s hidden (no loss) never show it
+Agent WebSocket connected
+
+stdout | services/agentStreaming/__tests__/agentRunStreamReconnection.spec.ts > AgentRunStreamReconnection > not reachable > the node answers (a non-retryable close) or the stream is disposed: the mark goes
+Agent WebSocket connected
+Agent WebSocket disconnected: lost
+
+stdout | services/agentStreaming/__tests__/agentRunStreamReconnection.spec.ts > AgentRunStreamReconnection > not reachable > the node answers (a non-retryable close) or the stream is disposed: the mark goes
+Agent WebSocket disconnected: lost
+
+stdout | services/agentStreaming/__tests__/agentRunStreamReconnection.spec.ts > agentRunStore.connectToAgentStream (P-004 through the store) > a history read during a wait shows the gap's events: it opens at once, and the snapshot carries them
+Agent WebSocket connected
+Agent WebSocket disconnected: lost
+
+stdout | services/agentStreaming/__tests__/agentRunStreamReconnection.spec.ts > agentRunStore.connectToAgentStream (P-004 through the store) > a history read during a wait shows the gap's events: it opens at once, and the snapshot carries them
+Agent WebSocket connected
+
+ ❯ services/agentStreaming/__tests__/agentRunStreamReconnection.spec.ts (17 tests | 2 failed) 36ms
+   ✓ AgentRunStreamReconnection > an owner connect on an idle stream connects, and reads nothing beside the stream 3ms
+   ✓ AgentRunStreamReconnection > the snapshot shows the stored part, replays the unconfirmed turn, and the frames after its base continue it 5ms
+   ✓ AgentRunStreamReconnection > a frame at or below the base is already shown; a gap reopens the stream for a fresh snapshot 3ms
+   ✓ AgentRunStreamReconnection > after a loss the attempt just opens: the new snapshot replaces what was shown 2ms
+   ✓ AgentRunStreamReconnection > a restore while the stream is open sends one in-band snapshot of the new sequence, with no gap 2ms
+   ✓ AgentRunStreamReconnection > a view whose cursor expired renews its snapshot: its stream drops and opens again, and the snapshot replaces the view 2ms
+   ✓ AgentRunStreamReconnection > a stopped run's snapshot is its whole stored conversation, and no frame follows it 1ms
+   ✓ AgentRunStreamReconnection > P-004: a connect request during a wait connects at once; while held it attempts nothing 1ms
+   ✓ AgentRunStreamReconnection > P-005 and N-6: an owner-opened stream re-syncs after ≥ 30 s hidden; a waiting send and a waiting Stop are held until the rebind decides them (autobyteus-533 D-W7, autobyteus-540 D-3) 5ms
+   ✓ AgentRunStreamReconnection > a short hide (< 30 s) of a connected stream does nothing 1ms
+   ✓ AgentRunStreamReconnection > N-7: the context removed during a wait ends the attempt idle: no open, no retry, and a later connect is plain 1ms
+   ✓ AgentRunStreamReconnection > a non-retryable close (4004/4005) is not retried 0ms
+   × AgentRunStreamReconnection > not reachable > a loss, then a failed attempt: not reachable; the stream bound again: reachable 4ms
+     → expected false to be true // Object.is equality
+   ✓ AgentRunStreamReconnection > not reachable > a loss that reconnects at its first attempt never shows it, and the next single loss neither 1ms
+   ✓ AgentRunStreamReconnection > not reachable > a snapshot gap's reopen (one loss) and a re-synchronisation after ≥ 30 s hidden (no loss) never show it 1ms
+   × AgentRunStreamReconnection > not reachable > the node answers (a non-retryable close) or the stream is disposed: the mark goes 1ms
+     → expected false to be true // Object.is equality
+   ✓ agentRunStore.connectToAgentStream (P-004 through the store) > a history read during a wait shows the gap's events: it opens at once, and the snapshot carries them 1ms
+stderr | demo/__tests__/demoParticipantMessages.spec.ts
+Warning: KaTeX doesn't work in quirks mode. Make sure your website has a suitable doctype.
+
+stderr | composables/mobile/__tests__/useMobileKeyboardScrollRestore.spec.ts
+Warning: KaTeX doesn't work in quirks mode. Make sure your website has a suitable doctype.
+
+stdout | demo/__tests__/demoParticipantMessages.spec.ts
+serverStore: Initializing server config
+serverStore: Not in Electron environment. Skipping server initialization.
+
+stdout | composables/mobile/__tests__/useMobileKeyboardScrollRestore.spec.ts
+serverStore: Initializing server config
+serverStore: Not in Electron environment. Skipping server initialization.
+
+ ✓ composables/mobile/__tests__/useMobileKeyboardScrollRestore.spec.ts (4 tests) 21ms
+ ❯ demo/__tests__/demoParticipantMessages.spec.ts (6 tests | 5 failed) 9ms
+   × the demo Messages answer > participant 0: parsed by the contract, newest first, no counterparts, no more 5ms
+     → [
+  {
+    "expected": "array",
+    "code": "invalid_type",
+    "path": [
+      "counterparts"
+    ],
+    "message": "Invalid input: expected array, received undefined"
+  },
+  {
+    "expected": "boolean",
+    "code": "invalid_type",
+    "path": [
+      "hasMore"
+    ],
+    "message": "Invalid input: expected boolean, received undefined"
+  },
+  {
+    "code": "unrecognized_keys",
+    "keys": [
+      "pastParticipants"
+    ],
+    "path": [],
+    "message": "Unrecognized key: \"pastParticipants\""
+  }
+]
+   × the demo Messages answer > participant 1: parsed by the contract, newest first, no counterparts, no more 1ms
+     → [
+  {
+    "expected": "array",
+    "code": "invalid_type",
+    "path": [
+      "counterparts"
+    ],
+    "message": "Invalid input: expected array, received undefined"
+  },
+  {
+    "expected": "boolean",
+    "code": "invalid_type",
+    "path": [
+      "hasMore"
+    ],
+    "message": "Invalid input: expected boolean, received undefined"
+  },
+  {
+    "code": "unrecognized_keys",
+    "keys": [
+      "pastParticipants"
+    ],
+    "path": [],
+    "message": "Unrecognized key: \"pastParticipants\""
+  }
+]
+   × the demo Messages answer > participant 2: parsed by the contract, newest first, no counterparts, no more 1ms
+     → [
+  {
+    "expected": "array",
+    "code": "invalid_type",
+    "path": [
+      "counterparts"
+    ],
+    "message": "Invalid input: expected array, received undefined"
+  },
+  {
+    "expected": "boolean",
+    "code": "invalid_type",
+    "path": [
+      "hasMore"
+    ],
+    "message": "Invalid input: expected boolean, received undefined"
+  },
+  {
+    "code": "unrecognized_keys",
+    "keys": [
+      "pastParticipants"
+    ],
+    "path": [],
+    "message": "Unrecognized key: \"pastParticipants\""
+  }
+]
+   × the demo Messages answer > a `before` at the newest message returns only the older ones 1ms
+     → [
+  {
+    "expected": "array",
+    "code": "invalid_type",
+    "path": [
+      "counterparts"
+    ],
+    "message": "Invalid input: expected array, received undefined"
+  },
+  {
+    "expected": "boolean",
+    "code": "invalid_type",
+    "path": [
+      "hasMore"
+    ],
+    "message": "Invalid input: expected boolean, received undefined"
+  },
+  {
+    "code": "unrecognized_keys",
+    "keys": [
+      "pastParticipants"
+    ],
+    "path": [],
+    "message": "Unrecognized key: \"pastParticipants\""
+  }
+]
+   ✓ the demo Messages answer > an unknown root or participant is an error, as now 1ms
+   × the demo Messages answer > a message reference still finds its message among every participant 0ms
+     → [
+  {
+    "expected": "array",
+    "code": "invalid_type",
+    "path": [
+      "counterparts"
+    ],
+    "message": "Invalid input: expected array, received undefined"
+  },
+  {
+    "expected": "boolean",
+    "code": "invalid_type",
+    "path": [
+      "hasMore"
+    ],
+    "message": "Invalid input: expected boolean, received undefined"
+  },
+  {
+    "code": "unrecognized_keys",
+    "keys": [
+      "pastParticipants"
+    ],
+    "path": [],
+    "message": "Unrecognized key: \"pastParticipants\""
+  }
+]
+
+⎯⎯⎯⎯⎯⎯ Failed Tests 17 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  demo/__tests__/demoParticipantMessages.spec.ts > the demo Messages answer > participant 0: parsed by the contract, newest first, no counterparts, no more
+ FAIL  demo/__tests__/demoParticipantMessages.spec.ts > the demo Messages answer > participant 1: parsed by the contract, newest first, no counterparts, no more
+ FAIL  demo/__tests__/demoParticipantMessages.spec.ts > the demo Messages answer > participant 2: parsed by the contract, newest first, no counterparts, no more
+ZodError: [
+  {
+    "expected": "array",
+    "code": "invalid_type",
+    "path": [
+      "counterparts"
+    ],
+    "message": "Invalid input: expected array, received undefined"
+  },
+  {
+    "expected": "boolean",
+    "code": "invalid_type",
+    "path": [
+      "hasMore"
+    ],
+    "message": "Invalid input: expected boolean, received undefined"
+  },
+  {
+    "code": "unrecognized_keys",
+    "keys": [
+      "pastParticipants"
+    ],
+    "path": [],
+    "message": "Unrecognized key: \"pastParticipants\""
+  }
+]
+ ❯ participantMessagesOf demo/world/participantMessages.ts:37:52
+     35|     participants.map((candidate) => ({ id: candidate.agentRunId, name:…
+     36|   const absolute = (file: string) => `${DEMO_WORKSPACE_ROOT}/${file}`;
+     37|   return collaborationParticipantMessagesDtoSchema.parse({
+       |                                                    ^
+     38|     messages: (messages?.messages ?? []).map((message) => ({ ...messag…
+     39|     pastParticipants: messages?.pastParticipants ?? [],
+ ❯ Object.CollaborationParticipantMessages demo/graphql/collaboration.ts:59:39
+ ❯ messagesOf demo/__tests__/demoParticipantMessages.spec.ts:13:71
+ ❯ demo/__tests__/demoParticipantMessages.spec.ts:29:18
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/17]⎯
+
+ FAIL  demo/__tests__/demoParticipantMessages.spec.ts > the demo Messages answer > a `before` at the newest message returns only the older ones
+ZodError: [
+  {
+    "expected": "array",
+    "code": "invalid_type",
+    "path": [
+      "counterparts"
+    ],
+    "message": "Invalid input: expected array, received undefined"
+  },
+  {
+    "expected": "boolean",
+    "code": "invalid_type",
+    "path": [
+      "hasMore"
+    ],
+    "message": "Invalid input: expected boolean, received undefined"
+  },
+  {
+    "code": "unrecognized_keys",
+    "keys": [
+      "pastParticipants"
+    ],
+    "path": [],
+    "message": "Unrecognized key: \"pastParticipants\""
+  }
+]
+ ❯ participantMessagesOf demo/world/participantMessages.ts:37:52
+     35|     participants.map((candidate) => ({ id: candidate.agentRunId, name:…
+     36|   const absolute = (file: string) => `${DEMO_WORKSPACE_ROOT}/${file}`;
+     37|   return collaborationParticipantMessagesDtoSchema.parse({
+       |                                                    ^
+     38|     messages: (messages?.messages ?? []).map((message) => ({ ...messag…
+     39|     pastParticipants: messages?.pastParticipants ?? [],
+ ❯ Object.CollaborationParticipantMessages demo/graphql/collaboration.ts:59:39
+ ❯ messagesOf demo/__tests__/demoParticipantMessages.spec.ts:13:71
+ ❯ demo/__tests__/demoParticipantMessages.spec.ts:43:21
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/17]⎯
+
+ FAIL  demo/__tests__/demoParticipantMessages.spec.ts > the demo Messages answer > a message reference still finds its message among every participant
+ZodError: [
+  {
+    "expected": "array",
+    "code": "invalid_type",
+    "path": [
+      "counterparts"
+    ],
+    "message": "Invalid input: expected array, received undefined"
+  },
+  {
+    "expected": "boolean",
+    "code": "invalid_type",
+    "path": [
+      "hasMore"
+    ],
+    "message": "Invalid input: expected boolean, received undefined"
+  },
+  {
+    "code": "unrecognized_keys",
+    "keys": [
+      "pastParticipants"
+    ],
+    "path": [],
+    "message": "Unrecognized key: \"pastParticipants\""
+  }
+]
+ ❯ participantMessagesOf demo/world/participantMessages.ts:37:52
+     35|     participants.map((candidate) => ({ id: candidate.agentRunId, name:…
+     36|   const absolute = (file: string) => `${DEMO_WORKSPACE_ROOT}/${file}`;
+     37|   return collaborationParticipantMessagesDtoSchema.parse({
+       |                                                    ^
+     38|     messages: (messages?.messages ?? []).map((message) => ({ ...messag…
+     39|     pastParticipants: messages?.pastParticipants ?? [],
+ ❯ Object.CollaborationParticipantMessages demo/graphql/collaboration.ts:59:39
+ ❯ messagesOf demo/__tests__/demoParticipantMessages.spec.ts:13:71
+ ❯ demo/__tests__/demoParticipantMessages.spec.ts:64:23
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/17]⎯
+
+ FAIL  demo/__tests__/demoStreams.spec.ts > the demo streams > /ws/agent: a member named with its root > every member of every team opens: CONNECTED, its status, its snapshot with its history
+ FAIL  demo/__tests__/demoStreams.spec.ts > the demo streams > /ws/agent: a member named with its root > every member of every org opens: CONNECTED, its status, its snapshot with its history
+AssertionError: expected undefined to match object { type: 'CONNECTED', …(1) }
+
+[32m- Expected:[39m 
+{
+  "payload": {
+    "agent_id": "solution_designer_0279a6f2",
+  },
+  "type": "CONNECTED",
+}
+
+[31m+ Received:[39m 
+undefined
+
+ ❯ demo/__tests__/demoStreams.spec.ts:83:29
+     81|           vi.advanceTimersByTime(0);
+     82|           const [connected, status, snapshot] = stream.sent;
+     83|           expect(connected).toMatchObject({ type: 'CONNECTED', payload…
+       |                             ^
+     84|           expect(status).toMatchObject({ type: 'AGENT_STATUS', payload…
+     85|           expect(snapshot!.type).toBe('AGENT_STREAM_SNAPSHOT');
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/17]⎯
+
+ FAIL  demo/__tests__/demoStreams.spec.ts > the demo streams > /ws/agent: a member named with its root > a message sent to a Team member on the Team stream comes back as its frames on its own stream (AC-004)
+AssertionError: expected false to be true // Object.is equality
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- true[39m
+[31m+ false[39m
+
+ ❯ demo/__tests__/demoStreams.spec.ts:103:102
+    101|       playOut();
+    102|       const after = own.sent.slice(before);
+    103|       expect(after.some((item) => item.type === 'SEGMENT_CONTENT' || i…
+       |                                                                                                      ^
+    104|       expect(errors).not.toHaveBeenCalled();
+    105|     });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/17]⎯
+
+ FAIL  demo/__tests__/demoStreams.spec.ts > the demo streams > /ws/agent: a member named with its root > an Org member streams its frames too
+AssertionError: expected false to be true // Object.is equality
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- true[39m
+[31m+ false[39m
+
+ ❯ demo/__tests__/demoStreams.spec.ts:116:119
+    114|         ...message(), target_agent_run_id: member.agentRunId, command_…
+    115|       playOut();
+    116|       expect(own.sent.slice(before).some((item) => item.type === 'SEGM…
+       |                                                                                                                       ^
+    117|       expect(errors).not.toHaveBeenCalled();
+    118|     });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/17]⎯
+
+ FAIL  demo/__tests__/demoStreams.spec.ts > the demo streams > /ws/agent: a member named with its root > a command on a member stream is refused with COMMAND_NOT_ON_MEMBER_STREAM and nothing is sent
+AssertionError: expected [] to deeply equal [ Array(2) ]
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- [[39m
+[32m-   [[39m
+[32m-     "ERROR",[39m
+[32m-     "COMMAND_NOT_ON_MEMBER_STREAM",[39m
+[32m-   ],[39m
+[32m-   [[39m
+[32m-     "ERROR",[39m
+[32m-     "COMMAND_NOT_ON_MEMBER_STREAM",[39m
+[32m-   ],[39m
+[32m- ][39m
+[31m+ [][39m
+
+ ❯ demo/__tests__/demoStreams.spec.ts:130:67
+    128|       playOut();
+    129|       const after = stream.sent.slice(before);
+    130|       expect(after.map((item) => [item.type, item.payload.code])).toEq…
+       |                                                                   ^
+    131|         ['ERROR', 'COMMAND_NOT_ON_MEMBER_STREAM'], ['ERROR', 'COMMAND_…
+    132|       ]);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[7/17]⎯
+
+ FAIL  demo/__tests__/demoStreams.spec.ts > the demo streams > /ws/agent: a member named with its root > a root of the wrong kind, another root, one of the two parameters, or an unknown member: not found (4004)
+AssertionError: expected { closed: [ 4004 ], types: [] } to deeply equal { closed: [ 4004 ], …(1) }
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[2m  {[22m
+[2m    "closed": [[22m
+[2m      4004,[22m
+[2m    ],[22m
+[32m-   "types": [[39m
+[32m-     [[39m
+[32m-       "ERROR",[39m
+[32m-       "AGENT_NOT_FOUND",[39m
+[32m-     ],[39m
+[32m-   ],[39m
+[31m+   "types": [],[39m
+[2m  }[22m
+
+ ❯ demo/__tests__/demoStreams.spec.ts:152:32
+    150|         `/ws/agent/${member.agentRunId}?root_run_id=${team.runId}`,
+    151|         `/ws/agent/${member.agentRunId}?root_kind=agent&root_run_id=${…
+    152|       ]) expect(refused(path)).toEqual({ closed: [4004], types: [['ERR…
+       |                                ^
+    153|       // A root that does not hold the agent, or an unknown member: no…
+    154|       for (const path of [
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[8/17]⎯
+
+ FAIL  components/agentInput/__tests__/composerFontSize.spec.ts > the composer font size > the composer and its mention mirror read the same property, 15 px by default
+AssertionError: expected '0.9375rem' to be 'var(--composer-font-size, 0.9375rem)' // Object.is equality
+
+Expected: [32m"[7mvar(--composer-font-size, [27m0.9375rem[7m)[27m"[39m
+Received: [31m"0.9375rem"[39m
+
+ ❯ components/agentInput/__tests__/composerFontSize.spec.ts:16:90
+     14|   it('the composer and its mention mirror read the same property, 15 p…
+     15|     const fontOf = (path: string, selector: string) => /font-size:\s*(…
+     16|     expect(fontOf('components/agentInput/AgentUserInputTextArea.vue', …
+       |                                                                                          ^
+     17|     expect(fontOf('components/agentInput/ComposerMentionMirror.vue', '…
+     18|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[9/17]⎯
+
+ FAIL  components/agentInput/__tests__/composerFontSize.spec.ts > the composer font size > only the /mobile root sets it, to 16 px
+AssertionError: expected [] to deeply equal [ Array(1) ]
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- [[39m
+[32m-   "components/mobile/MobileRemoteAccessShell.vue",[39m
+[32m- ][39m
+[31m+ [][39m
+
+ ❯ components/agentInput/__tests__/composerFontSize.spec.ts:29:63
+     27|       .flatMap((dir) => files(resolve(web, dir)))
+     28|       .filter((path) => /--composer-font-size\s*:/.test(readFileSync(p…
+     29|     expect(setters.map((path) => path.slice(web.length + 1))).toEqual(…
+       |                                                               ^
+     30|     expect(rule(source('components/mobile/MobileRemoteAccessShell.vue'…
+     31|     expect(source('components/mobile/MobileRemoteAccessShell.vue')).to…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[10/17]⎯
+
+ FAIL  services/agentStreaming/__tests__/agentRunStreamReconnection.spec.ts > AgentRunStreamReconnection > not reachable > a loss, then a failed attempt: not reachable; the stream bound again: reachable
+AssertionError: expected false to be true // Object.is equality
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- true[39m
+[31m+ false[39m
+
+ ❯ services/agentStreaming/__tests__/agentRunStreamReconnection.spec.ts:279:30
+    277|       expect(ws.connects).toBe(2);
+    278|       ws.lose(); // the node is gone: the attempt fails
+    279|       expect(notReachable()).toBe(true);
+       |                              ^
+    280|       await vi.advanceTimersByTimeAsync(2_000);
+    281|       expect(ws.connects).toBe(3);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[11/17]⎯
+
+ FAIL  services/agentStreaming/__tests__/agentRunStreamReconnection.spec.ts > AgentRunStreamReconnection > not reachable > the node answers (a non-retryable close) or the stream is disposed: the mark goes
+AssertionError: expected false to be true // Object.is equality
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- true[39m
+[31m+ false[39m
+
+ ❯ services/agentStreaming/__tests__/agentRunStreamReconnection.spec.ts:328:30
+    326|       await vi.advanceTimersByTimeAsync(1_000);
+    327|       ws.lose();
+    328|       expect(notReachable()).toBe(true);
+       |                              ^
+    329|       await vi.advanceTimersByTimeAsync(2_000);
+    330|       ws.lose(false);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[12/17]⎯
+
+ FAIL  components/mobile/runScreen/__tests__/MobileRunScreen.spec.ts > MobileRunScreen > a standalone_agent whose stream is not reachable shows the error dot and "Not reachable", then its status again
+AssertionError: expected 'Idle' to be 'Not reachable' // Object.is equality
+
+Expected: [32m"[7mNot reachab[27mle"[39m
+Received: [31m"[7mId[27mle"[39m
+
+ ❯ components/mobile/runScreen/__tests__/MobileRunScreen.spec.ts:210:71
+    208|     useAgentRunStreamReachabilityStore().markNotReachable(runId);
+    209|     await flushPromises();
+    210|     expect(wrapper.get('[data-testid="mobile-run-subtitle"]').text()).…
+       |                                                                       ^
+    211|     expect(dot()).not.toEqual(idleDot);
+    212|     expect(wrapper.find('[data-testid="mobile-run-conversation"]').exi…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[13/17]⎯
+
+ FAIL  components/mobile/runScreen/__tests__/MobileRunScreen.spec.ts > MobileRunScreen > a standalone_team_member whose stream is not reachable shows the error dot and "Not reachable", then its status again
+AssertionError: expected 'Idle · in Team' to be 'Not reachable' // Object.is equality
+
+Expected: [32m"Not reachable"[39m
+Received: [31m"Idle · in Team"[39m
+
+ ❯ components/mobile/runScreen/__tests__/MobileRunScreen.spec.ts:210:71
+    208|     useAgentRunStreamReachabilityStore().markNotReachable(runId);
+    209|     await flushPromises();
+    210|     expect(wrapper.get('[data-testid="mobile-run-subtitle"]').text()).…
+       |                                                                       ^
+    211|     expect(dot()).not.toEqual(idleDot);
+    212|     expect(wrapper.find('[data-testid="mobile-run-conversation"]').exi…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[14/17]⎯
+
+
+ Test Files  5 failed | 1 passed (6)
+      Tests  17 failed | 51 passed (68)
+   Start at  07:39:49
+   Duration  9.74s (transform 3.71s, setup 15.87s, collect 953ms, tests 389ms, environment 839ms, prepare 537ms)
+
+restored and identical; vitest exit 1

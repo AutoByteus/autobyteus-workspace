@@ -1,0 +1,13 @@
+# IMP-06 demo operation coverage: NUXT_TEST=true pnpm -C autobyteus-web exec vitest run scripts/__tests__/mobileBuildChecks.spec.ts; commit 6b50ef8590; 2026-12-07T06:44:23Z
+isElectronBuild false
+[Electron Module] Skipping electron module setup: BUILD_TARGET is not electron
+
+ RUN  v3.2.7 /Users/normy/autobyteus_org/autobyteus-worktrees/ios-1515-demo-fixes-738/autobyteus-web
+
+ ✓ scripts/__tests__/mobileBuildChecks.spec.ts (8 tests) 103ms
+
+ Test Files  1 passed (1)
+      Tests  8 passed (8)
+   Start at  07:44:26
+   Duration  411ms (transform 45ms, setup 105ms, collect 14ms, tests 103ms, environment 0ms, prepare 55ms)
+

@@ -1,0 +1,101 @@
+# IMP-08 touched components' and demo specs: NUXT_TEST=true pnpm exec vitest run --maxWorkers=2 components/agentInput/__tests__/AgentUserInputTextArea.focusedInterrupt.e2e.spec.ts components/agentInput/__tests__/AgentUserInputTextArea.runMentions.spec.ts components/agentInput/__tests__/AgentUserInputTextArea.spec.ts components/agentInput/__tests__/AgentUserInputTextArea.stopping.e2e.spec.ts components/agentInput/__tests__/composerFontSize.spec.ts components/chat/__tests__/ChatMessageInput.spec.ts components/mobile/__tests__/MobilePairingBootstrap.spec.ts components/mobile/__tests__/MobileRemoteAccessShell.spec.ts demo/__tests__/demoInventory.spec.ts demo/__tests__/demoWorld.spec.ts ; commit 6b50ef8590; 2026-12-07T06:45:48Z
+isElectronBuild false
+[Electron Module] Skipping electron module setup: BUILD_TARGET is not electron
+
+ RUN  v3.2.7 /Users/normy/autobyteus_org/autobyteus-worktrees/ios-1515-demo-fixes-738/autobyteus-web
+
+stderr | components/agentInput/__tests__/AgentUserInputTextArea.spec.ts
+Warning: KaTeX doesn't work in quirks mode. Make sure your website has a suitable doctype.
+
+stderr | components/mobile/__tests__/MobileRemoteAccessShell.spec.ts
+Warning: KaTeX doesn't work in quirks mode. Make sure your website has a suitable doctype.
+
+stdout | components/agentInput/__tests__/AgentUserInputTextArea.spec.ts
+serverStore: Initializing server config
+serverStore: Not in Electron environment. Skipping server initialization.
+
+stdout | components/mobile/__tests__/MobileRemoteAccessShell.spec.ts
+serverStore: Initializing server config
+serverStore: Not in Electron environment. Skipping server initialization.
+
+ ✓ components/agentInput/__tests__/AgentUserInputTextArea.spec.ts (20 tests) 216ms
+ ✓ components/mobile/__tests__/MobileRemoteAccessShell.spec.ts (28 tests) 353ms
+stderr | components/agentInput/__tests__/AgentUserInputTextArea.runMentions.spec.ts
+Warning: KaTeX doesn't work in quirks mode. Make sure your website has a suitable doctype.
+
+stderr | components/agentInput/__tests__/AgentUserInputTextArea.stopping.e2e.spec.ts
+Warning: KaTeX doesn't work in quirks mode. Make sure your website has a suitable doctype.
+
+stdout | components/agentInput/__tests__/AgentUserInputTextArea.runMentions.spec.ts
+serverStore: Initializing server config
+serverStore: Not in Electron environment. Skipping server initialization.
+
+stdout | components/agentInput/__tests__/AgentUserInputTextArea.stopping.e2e.spec.ts
+serverStore: Initializing server config
+serverStore: Not in Electron environment. Skipping server initialization.
+
+ ✓ components/agentInput/__tests__/AgentUserInputTextArea.runMentions.spec.ts (11 tests) 104ms
+stdout | components/agentInput/__tests__/AgentUserInputTextArea.stopping.e2e.spec.ts > composer Stop: Stopping, one Stop, quiet outcomes (autobyteus-533) > a connection loss while Stopping: Stopping holds, a press sends and shows nothing; a rebind with running decides (AC-008)
+Team WebSocket transport connected
+
+stdout | components/agentInput/__tests__/AgentUserInputTextArea.stopping.e2e.spec.ts > composer Stop: Stopping, one Stop, quiet outcomes (autobyteus-533) > a connection loss while Stopping: Stopping holds, a press sends and shows nothing; a rebind with idle decides (AC-008)
+Team WebSocket transport connected
+
+ ✓ components/agentInput/__tests__/AgentUserInputTextArea.stopping.e2e.spec.ts (6 tests) 71ms
+stderr | components/mobile/__tests__/MobilePairingBootstrap.spec.ts
+Warning: KaTeX doesn't work in quirks mode. Make sure your website has a suitable doctype.
+
+stderr | components/agentInput/__tests__/AgentUserInputTextArea.focusedInterrupt.e2e.spec.ts
+Warning: KaTeX doesn't work in quirks mode. Make sure your website has a suitable doctype.
+
+stdout | components/mobile/__tests__/MobilePairingBootstrap.spec.ts
+serverStore: Initializing server config
+serverStore: Not in Electron environment. Skipping server initialization.
+
+ ✓ components/mobile/__tests__/MobilePairingBootstrap.spec.ts (8 tests) 42ms
+stdout | components/agentInput/__tests__/AgentUserInputTextArea.focusedInterrupt.e2e.spec.ts
+serverStore: Initializing server config
+serverStore: Not in Electron environment. Skipping server initialization.
+
+stderr | components/agentInput/__tests__/AgentUserInputTextArea.focusedInterrupt.e2e.spec.ts > focused team member interrupt UI-to-WebSocket e2e > clicking stop after switching focus sends the WebSocket interrupt to the visible focused member
+[Vue warn]: inject() can only be used inside setup() or functional components.
+
+ ✓ components/agentInput/__tests__/AgentUserInputTextArea.focusedInterrupt.e2e.spec.ts (1 test) 33ms
+stderr | components/chat/__tests__/ChatMessageInput.spec.ts
+Warning: KaTeX doesn't work in quirks mode. Make sure your website has a suitable doctype.
+
+stderr | demo/__tests__/demoWorld.spec.ts
+Warning: KaTeX doesn't work in quirks mode. Make sure your website has a suitable doctype.
+
+stdout | components/chat/__tests__/ChatMessageInput.spec.ts
+serverStore: Initializing server config
+serverStore: Not in Electron environment. Skipping server initialization.
+
+ ✓ components/chat/__tests__/ChatMessageInput.spec.ts (4 tests) 38ms
+stdout | demo/__tests__/demoWorld.spec.ts
+serverStore: Initializing server config
+serverStore: Not in Electron environment. Skipping server initialization.
+
+ ✓ demo/__tests__/demoWorld.spec.ts (5 tests) 21ms
+stderr | demo/__tests__/demoInventory.spec.ts
+Warning: KaTeX doesn't work in quirks mode. Make sure your website has a suitable doctype.
+
+stdout | demo/__tests__/demoInventory.spec.ts
+serverStore: Initializing server config
+serverStore: Not in Electron environment. Skipping server initialization.
+
+stderr | components/agentInput/__tests__/composerFontSize.spec.ts
+Warning: KaTeX doesn't work in quirks mode. Make sure your website has a suitable doctype.
+
+ ✓ demo/__tests__/demoInventory.spec.ts (3 tests) 15ms
+stdout | components/agentInput/__tests__/composerFontSize.spec.ts
+serverStore: Initializing server config
+serverStore: Not in Electron environment. Skipping server initialization.
+
+ ✓ components/agentInput/__tests__/composerFontSize.spec.ts (3 tests) 28ms
+
+ Test Files  10 passed (10)
+      Tests  89 passed (89)
+   Start at  07:45:50
+   Duration  14.79s (transform 3.98s, setup 22.96s, collect 1.49s, tests 920ms, environment 1.48s, prepare 887ms)
+

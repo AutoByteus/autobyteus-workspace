@@ -1,0 +1,43 @@
+import XCTest
+
+/// ticket-738 IMP-10 PROBE (never committed; installed only while measuring, then removed): the D-1 measurement of
+/// `Ticket738KeyboardProbe` (evidence/d1) in the demo instead of a node: opens Daily Assistant, taps the composer, types
+/// and sends, then records where "Back to runs" is and whether it returns to the list. With `Ticket738KeyboardDiag`
+/// installed on the demo's web view (tag `demo`), the app logs `T738DIAG` lines at each keyboard event.
+final class Ticket738KeyboardDemoProbe: XCTestCase {
+    override func setUp() { continueAfterFailure = true }
+
+    func testDemoSendAndGoBack() {
+        XCUIDevice.shared.orientation = .portrait
+        let app = XCUIApplication()
+        app.launchEnvironment["AUTOBYTEUS_RESET_SAVED_NODES"] = "1"
+        app.launchEnvironment["TICKET738_FIX"] = "none"
+        app.launch()
+        XCTAssertTrue(app.buttons["start.tryDemo"].waitForExistence(timeout: 60))
+        app.buttons["start.tryDemo"].tap()
+        let row = app.webViews.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Daily Assistant'")).firstMatch
+        guard row.waitForExistence(timeout: 90) else { print("CHECK demo run-list false"); return }
+        row.tap()
+        let back = app.webViews.buttons["Back to runs"]
+        guard back.waitForExistence(timeout: 60) else { print("CHECK demo run-open false"); return }
+        print("BACK-FRAME demo before \(back.frame)")
+        let field = app.webViews.staticTexts.matching(NSPredicate(format: "label BEGINSWITH 'Ask anything'")).firstMatch
+        guard field.waitForExistence(timeout: 20) else { print("CHECK demo composer false"); return }
+        field.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap(); sleep(2)
+        print("BACK-FRAME demo keyboard-open \(back.frame)")
+        attach(app, "demo-keyboard-open")
+        app.typeText("Please send me the short version.")
+        app.webViews.buttons["Send message"].tap()
+        sleep(6)
+        print("BACK-FRAME demo after-send \(back.frame) keyboard=\(app.keyboards.count)")
+        attach(app, "demo-after-send")
+        back.tap()
+        let returned = app.webViews.buttons["New run"].waitForExistence(timeout: 10)
+        print("CHECK demo back-returns \(returned)")
+        attach(app, "demo-after-back")
+    }
+
+    private func attach(_ app: XCUIApplication, _ name: String) {
+        let a = XCTAttachment(screenshot: XCUIScreen.main.screenshot()); a.name = name; a.lifetime = .keepAlways; add(a)
+    }
+}
