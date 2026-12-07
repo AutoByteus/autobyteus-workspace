@@ -4,6 +4,9 @@
 // Proves delegated (task) Team rows in the Agent Org history tree disclose like mounted Team rows
 // (REQ-001..006 / AC-001..005 of task-team-row-collapse-chevron) through the production projector,
 // collection component and tree-state composable in a real headless Chrome with trusted input.
+// API-TTRC-751-01..03 (autobyteus-751): the Org run's arrow and an Org's own Team row's arrow are buttons beside the row
+// that only fold/unfold, by mouse and by keyboard (Tab, Enter, Space), while the rows keep their own click and keys.
+// On the base (before autobyteus-751) API-TTRC-751-01 fails: the Org Team arrow was an icon inside the row button.
 // Starts its own Nuxt dev server on a free port against a dead backend URL; the temporary Nuxt route,
 // browser and process are always removed in finally.
 
@@ -403,6 +406,122 @@ try {
     assert(after === 'true' || after === null, 'A click folded the delegated Team row', { after });
     await screenshot('b08-opened');
     return { after };
+  });
+
+  // autobyteus-751: every run row's arrow is its own button that only folds or unfolds; the row keeps its own click
+  // (REQ-003, REQ-004, REQ-006, REQ-007; AC-004, AC-005, AC-007, AC-008). Trusted mouse and keyboard input.
+  const orgRunArrow = page.locator('[data-test="agent-org-run-disclosure-ttrc-org-run"]');
+  const orgRunOpen = page.locator('[data-test="agent-org-run-open-ttrc-org-run"]');
+  const mountedTeamArrow = (id) => page.locator(`[data-test="agent-org-team-disclosure-${id}"]`);
+  const shape = (locator) => locator.evaluate((el) => ({
+    tag: el.tagName.toLowerCase(), type: el.getAttribute('type'), insideButton: Boolean(el.parentElement?.closest('button')),
+    containsButton: Boolean(el.querySelector('button')), tabIndex: el.tabIndex, role: el.getAttribute('role'),
+    ariaExpanded: el.getAttribute('aria-expanded'), ariaLabel: el.getAttribute('aria-label'),
+  }));
+  const focusRing = (locator) => locator.evaluate((el) => ({ focused: document.activeElement === el,
+    focusVisible: el.matches(':focus-visible'), boxShadow: getComputedStyle(el).boxShadow }));
+  const calls = async () => (await state(page)).calls;
+  const noRowAction = async (label) => {
+    const now = await calls();
+    assert(now.open === 0 && now.select.length === 0 && now.inspect.length === 0, `${label}: the arrow reached a row action`, now);
+  };
+  const orgMembersShown = async () => await agentRow('teacher-run').count() > 0 && await agentRow('teacher-run').isVisible();
+
+  await scenario('API-TTRC-751-01', 'An Org\'s own Team row: its arrow is a button beside the row and only folds/unfolds; the row still selects and folds (AC-005, AC-007)', async () => {
+    await page.evaluate(() => window.__taskTeamDisclosureProbe.resetCalls());
+    const row = mountedTeam('ssg-configured');
+    const arrow = mountedTeamArrow('ssg-configured');
+    await waitFor('mounted Team unfolded', async () => await row.getAttribute('aria-expanded') === 'true');
+    const rowShape = await shape(row);
+    const arrowShape = await shape(arrow);
+    assert(rowShape.tag === 'div' && rowShape.role === 'treeitem' && rowShape.tabIndex === 0, 'The Org Team row is not a focusable treeitem', rowShape);
+    assert(arrowShape.tag === 'button' && arrowShape.type === 'button' && !arrowShape.insideButton && !arrowShape.containsButton,
+      'The Org Team arrow is not a plain button outside any button', arrowShape);
+    assert(arrowShape.ariaExpanded === 'true' && arrowShape.ariaLabel === 'Collapse StudentStudyGroup', 'Arrow state or label wrong (unfolded)', arrowShape);
+    const geometry = await box(arrow);
+    assert(geometry.width === 14 && geometry.height === 14, 'Arrow is not 14 x 14 px', geometry);
+    await arrow.click();
+    await waitFor('arrow folds the Team', async () => await row.getAttribute('aria-expanded') === 'false');
+    assert(await afterLeave(async () => await agentRow('ssg-configured-s1').count() === 0), 'Folded Team still shows its members');
+    assert(await arrow.getAttribute('aria-label') === 'Expand StudentStudyGroup' && await arrow.getAttribute('aria-expanded') === 'false', 'Arrow state or label wrong (folded)');
+    await noRowAction('Org Team arrow fold');
+    await screenshot('751-01-org-team-folded-by-arrow');
+    await arrow.click();
+    await waitFor('arrow unfolds the Team', async () => await row.getAttribute('aria-expanded') === 'true');
+    assert(await visible(agentRow('ssg-configured-s1')), 'Unfolded Team does not show its members');
+    await noRowAction('Org Team arrow unfold');
+    // The row (not its arrow) keeps today's click: select the Team, and fold it (BEH-008).
+    await row.click({ position: { x: 200, y: 10 } });
+    await waitFor('row click folds', async () => await row.getAttribute('aria-expanded') === 'false');
+    const afterRow = await calls();
+    assert(JSON.stringify(afterRow.select) === JSON.stringify(['/StudentStudyGroup']) && afterRow.open === 0, 'Row click semantics changed', afterRow);
+    await row.click({ position: { x: 200, y: 10 } });
+    await waitFor('row click unfolds again', async () => await row.getAttribute('aria-expanded') === 'true');
+    return { rowShape, arrowShape, geometry, afterRow };
+  });
+
+  await scenario('API-TTRC-751-02', 'Keyboard: Tab reaches the Org Team arrow; Enter and Space on it fold/unfold without selecting; Enter/Space on the row still select (AC-008)', async () => {
+    await page.evaluate(() => window.__taskTeamDisclosureProbe.resetCalls());
+    const row = mountedTeam('ssg-configured');
+    const arrow = mountedTeamArrow('ssg-configured');
+    await row.focus();
+    await page.keyboard.press('Tab');
+    assert(await arrow.evaluate((el) => document.activeElement === el), 'Tab from the row did not reach its arrow');
+    const ring = await focusRing(arrow);
+    assert(ring.focusVisible && ring.boxShadow && ring.boxShadow !== 'none', 'Keyboard focus on the arrow shows no focus ring', ring);
+    await screenshot('751-02-org-team-arrow-focus-ring');
+    await page.keyboard.press('Enter');
+    await waitFor('Enter on the arrow folds', async () => await row.getAttribute('aria-expanded') === 'false');
+    await noRowAction('Enter on the Org Team arrow');
+    await page.keyboard.press('Space');
+    await waitFor('Space on the arrow unfolds', async () => await row.getAttribute('aria-expanded') === 'true');
+    await noRowAction('Space on the Org Team arrow');
+    assert(await arrow.evaluate((el) => document.activeElement === el), 'The arrow lost focus');
+    await row.focus();
+    await page.keyboard.press('Enter');
+    await waitFor('Enter on the row folds', async () => await row.getAttribute('aria-expanded') === 'false');
+    await page.keyboard.press('Space');
+    await waitFor('Space on the row unfolds', async () => await row.getAttribute('aria-expanded') === 'true');
+    const rowKeys = await calls();
+    assert(JSON.stringify(rowKeys.select) === JSON.stringify(['/StudentStudyGroup', '/StudentStudyGroup']) && rowKeys.open === 0,
+      'Enter/Space on the row did not select as before', rowKeys);
+    return { ring, rowKeys };
+  });
+
+  await scenario('API-TTRC-751-03', 'An Org run row: its arrow is a button beside the open button and only folds/unfolds, by mouse and keyboard; the row still opens (AC-004, AC-007, AC-008)', async () => {
+    await page.evaluate(() => window.__taskTeamDisclosureProbe.resetCalls());
+    const arrowShape = await shape(orgRunArrow);
+    assert(arrowShape.tag === 'button' && !arrowShape.insideButton && !arrowShape.containsButton, 'The Org run arrow is not a plain button outside the row button', arrowShape);
+    assert(await orgRunOpen.locator('[data-test^="agent-org-run-disclosure-"]').count() === 0, 'The arrow is still inside the open button');
+    assert(arrowShape.ariaExpanded === 'true' && arrowShape.ariaLabel === 'Collapse Classroom run', 'Org run arrow state or label wrong', arrowShape);
+    const controls = await orgRunArrow.getAttribute('aria-controls');
+    assert(controls && await page.locator(`[id="${controls}"]`).count() === 1, 'aria-controls does not name the Org tree', { controls });
+    const arrowBox = await box(orgRunArrow);
+    const openBox = await box(orgRunOpen);
+    assert(arrowBox.width === 14 && arrowBox.height === 14 && arrowBox.x + arrowBox.width <= openBox.x + 0.5, 'Arrow size or place wrong', { arrowBox, openBox });
+    await orgRunArrow.click();
+    await waitFor('arrow folds the Org', async () => await orgRunArrow.getAttribute('aria-expanded') === 'false');
+    assert(await afterLeave(async () => !(await orgMembersShown())), 'Folded Org still shows its members');
+    await noRowAction('Org run arrow fold');
+    await screenshot('751-03-org-folded-by-arrow');
+    await orgRunArrow.click();
+    await waitFor('arrow unfolds the Org', async () => await orgRunArrow.getAttribute('aria-expanded') === 'true' && await orgMembersShown());
+    await noRowAction('Org run arrow unfold');
+    await orgRunArrow.focus();
+    const ring = await focusRing(orgRunArrow);
+    await page.keyboard.press('Enter');
+    await waitFor('Enter folds the Org', async () => await orgRunArrow.getAttribute('aria-expanded') === 'false');
+    await page.keyboard.press('Space');
+    await waitFor('Space unfolds the Org', async () => await orgRunArrow.getAttribute('aria-expanded') === 'true');
+    await noRowAction('Enter/Space on the Org run arrow');
+    // The row (not its arrow) keeps today's click: fold/unfold and open (BEH-008).
+    await orgRunOpen.click();
+    await waitFor('row click folds and opens', async () => await orgRunArrow.getAttribute('aria-expanded') === 'false' && (await calls()).open === 1);
+    await orgRunArrow.click();
+    await waitFor('arrow unfolds after the row click', async () => await orgRunArrow.getAttribute('aria-expanded') === 'true');
+    const after = await calls();
+    assert(after.open === 1 && after.select.length === 0, 'Arrow after a row click reached a row action', after);
+    return { arrowShape, controls, arrowBox, openBox, ring, after };
   });
 
   const browserErrors = evidence.browserEvents.filter(event => event.type === 'pageerror'
