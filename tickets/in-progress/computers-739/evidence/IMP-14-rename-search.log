@@ -1,0 +1,17 @@
+# IMP-14 the rename search (design Change Sequence step 8)
+# Command: python3 tickets/in-progress/computers-739/evidence/IMP-14-classify-sandbox-hits.py <worktree root> > ../rename-search-classified.txt
+# Commit: e180c02607
+# Environment: macOS 26, Python 3
+# Date: 2026-12-07
+
+K1: 19
+K2: 80
+K3: 6
+K4: 68
+K5: 46
+K6: 1
+K7: 9
+K8: 1
+TOTAL: 230 files; unclassified (??): 0
+
+# Classified list: ../rename-search-classified.txt; the summary: ../rename-inventory.md (Final search)

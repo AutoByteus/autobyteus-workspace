@@ -1,0 +1,23 @@
+2026-12-07T16:10:28.462Z no-switch: CDP within 25 s: no answer (expected)
+2026-12-07T16:10:28.784Z destroy: {"name":"autobyteus-cmp_probe739n","exit":0}
+2026-12-07T16:10:31.075Z create_computer ready: {"browser":"Chrome/156.0.8078.73","readyMs":2289,"screenPort":50117}
+2026-12-07T16:10:31.262Z processes inside: ["Thunar","Xvnc","at-spi-bus-laun","at-spi2-registr","chrome_crashpad","chromium","copyq","dbus-daemon","gpg-agent","gvfsd","migrate","ps","sleep","socat","ssh-agent","supervisord","websockify","xdg-desktop-por","xdg-permission-","xfce4-notifyd","xfce4-panel","xfce4-session","xfconfd","xfsettingsd","xfwm4"]
+2026-12-07T16:10:31.263Z autobyteus server inside: none
+2026-12-07T16:10:31.381Z credential-like env names: []
+2026-12-07T16:10:31.420Z sweep by label: cmp_probe739a
+2026-12-07T16:10:31.552Z run_in_computer echo: {"exitCode":0,"timedOut":false,"ms":132,"stdout":"hello from ff7d5626f27e\n","stderr":""}
+2026-12-07T16:10:31.634Z start nohup job: {"exitCode":0,"timedOut":false,"ms":82,"stdout":"started\n","stderr":""}
+2026-12-07T16:10:33.727Z run_in_computer timeout: {"exitCode":null,"timedOut":true,"ms":2092,"stdout":"","stderr":""}
+2026-12-07T16:10:33.794Z sleep processes after timeout: 44 sleep infinity
+  437 sleep 300
+2026-12-07T16:10:42.003Z open-tab: {"exit":0,"ms":8177,"out":"{\"schema_version\":\"1\",\"ok\":true,\"command\":\"open-tab\",\"result\":{\"tab_id\":\"C05F942C92E6DD65E2DFD0B0B7062523\",\"url\":\"https://example.com/\",\"title\":\"Example Domain\"}}\n","err":""}
+2026-12-07T16:10:43.242Z run-script: {"schema_version":"1","ok":true,"command":"run-script","result":{"tab_id":"C05F942C92E6DD65E2DFD0B0B7062523","url":"https://example.com/","output_mode":"inline","result":{"title":"Example Domain","h1":null}}}
+
+2026-12-07T16:10:44.402Z screenshot: {"exit":0,"inWorkspace":85783}
+2026-12-07T16:10:44.951Z rfb view: {"version":"RFB 003.008","securityTypes":[1],"securityResult":0,"size":"1920x1080"}
+2026-12-07T16:10:45.456Z rfb control pointer: {"version":"RFB 003.008","securityTypes":[1],"securityResult":0,"size":"1920x1080","pointerSent":{"x":321,"y":234}}
+2026-12-07T16:10:45.531Z pointer on display: x:321 y:234 screen:0 window:2097155
+2026-12-07T16:10:45.552Z screen port binding: 127.0.0.1:50117
+2026-12-07T16:10:46.060Z destroy: {"name":"autobyteus-cmp_probe739a","exit":0}
+2026-12-07T16:10:46.085Z container after destroy: gone
+2026-12-07T16:10:46.086Z workspace kept: true

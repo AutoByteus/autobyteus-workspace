@@ -1,0 +1,11 @@
+{
+  "aliveWhileDown": true,
+  "recordsBeforeRestart": 0,
+  "afterStart": {
+    "container": false,
+    "computerPeers": 0,
+    "records": 0,
+    "peersOfThatNode": 0,
+    "foldersKept": true
+  }
+}

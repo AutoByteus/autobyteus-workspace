@@ -1,0 +1,5 @@
+# 2026-12-07 node-kind screen probe: autobyteus/autobyteus-server:1.5.15-beta.7, -p 127.0.0.1::5900 (port 50255), no other settings
+server version: "RFB 003.008\n"
+security types: 1
+security result: 0
+ServerInit: 1920x1080 name="vncuser@abe067b52aac"

@@ -1,0 +1,17 @@
+# IMP-02 server unit suite (excerpt; full log /tmp/cmp739/server-unit.log, not committed: 56 KB of warnings)
+# Command: pnpm -C autobyteus-server-ts test:unit
+# Commit: working tree equal to e180c02607 except the two fixes named below
+# Environment: macOS 26 (Darwin 25.5), arm64, Node 22, Docker Desktop
+# Date: 2026-12-07
+
+      Tests  2 failed | 10098 passed | 9 skipped (10109)
+ FAIL  tests/architecture/node-access-boundaries.test.ts > node access boundaries > names every scenario of the contract's table (NAS-01…) in at least one test
+ FAIL  tests/architecture/tracked-imports.test.ts > tracked imports > finds no tracked code importing an untracked file in this repository
+ Test Files  2 failed | 1196 passed | 5 skipped (1203)
+UNIT EXIT 1
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+# After: NAS-64/NAS-65 named in node-route-permissions.test.ts; new files staged (tracked-imports). Rerun of the 4 affected files:
+# npx vitest run tests/architecture/node-access-boundaries.test.ts tests/architecture/tracked-imports.test.ts tests/unit/node-access/node-route-permissions.test.ts tests/unit/api/websocket/computer-desktop.test.ts
+ Test Files  4 passed (4)
+      Tests  23 passed (23)

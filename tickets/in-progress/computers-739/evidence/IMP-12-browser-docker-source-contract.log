@@ -1,0 +1,7 @@
+# IMP-12 browser-docker source-contract
+# Command: tests/validate-*.sh (see name) in browser_docker-worktrees/chromium-no-sandbox-switch
+# Commit: browser-docker 186fbd6
+# Environment: macOS 26 (Darwin 25.5), arm64, Node 22, Docker Desktop
+# Date: 2026-12-07
+
+PASS: source, build, release, runtime-path, port, no-keyring, X socket directory, and documentation contracts are consistent.

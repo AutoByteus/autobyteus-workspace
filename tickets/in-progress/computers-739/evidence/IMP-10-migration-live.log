@@ -1,0 +1,36 @@
+# IMP-10 the upgrade from sandboxes, live (MIG-01)
+# Command: RUN_COMPUTER_LIVE_E2E=1 SANDBOXES_MIGRATION_LIVE_E2E_IMAGE=autobyteus-local/chrome-vnc:739-default pnpm -C autobyteus-server-ts exec vitest run tests/e2e/computers/sandboxes-migration-live.e2e.test.ts
+# Commit: working tree equal to e180c02607 (dist built from it)
+# Environment: macOS 26 (Darwin 25.5), arm64, Node 22, Docker Desktop
+# Date: 2026-12-07
+
+ Test Files  1 passed (1)
+      Tests  1 passed (1)
+
+{
+  "after": {
+    "container": false,
+    "volume": false,
+    "recordsFile": false,
+    "sandboxesFolder": false,
+    "results": [
+      {
+        "workspace": true,
+        "transcript": true
+      },
+      {
+        "workspace": true,
+        "transcript": true
+      }
+    ],
+    "peers": [
+      "lan-peer"
+    ],
+    "env": [
+      "AUTOBYTEUS_COMPUTER_NODE_IMAGE=<the old value>"
+    ]
+  },
+  "unchanged": true,
+  "firstStartMigrationLines": [],
+  "secondStartMigrationLines": []
+}

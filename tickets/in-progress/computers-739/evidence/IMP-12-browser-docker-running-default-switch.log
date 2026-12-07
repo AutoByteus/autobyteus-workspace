@@ -1,0 +1,19 @@
+# IMP-12 browser-docker running-default-switch
+# Command: tests/validate-*.sh (see name) in browser_docker-worktrees/chromium-no-sandbox-switch
+# Commit: browser-docker 186fbd6
+# Environment: macOS 26 (Darwin 25.5), arm64, Node 22, Docker Desktop
+# Date: 2026-12-07
+
+chrome                           RUNNING   pid 46, uptime 0:00:05
+copyq                            RUNNING   pid 43, uptime 0:00:05
+dbus                             RUNNING   pid 37, uptime 0:00:05
+disable_screensaver              EXITED    Dec 07 08:07 PM
+fcitx                            RUNNING   pid 40, uptime 0:00:05
+socat                            RUNNING   pid 48, uptime 0:00:05
+tigervnc                         RUNNING   pid 38, uptime 0:00:05
+websockify                       RUNNING   pid 53, uptime 0:00:05
+xfce                             RUNNING   pid 39, uptime 0:00:05
+PASS: isolated Supervisor 4.3.0, Python 3.13 process ownership, UID/XDG/DBus, VNC, websockify, DevTools, Chromium password-store and profile-write contracts validated.
+PASS: Chromium rendered semantic DOM through DevTools: {"title":"BRD-UBUNTU24-001","evidence":"Noble browser render passed"}
+PASS: Chromium loaded http://127.0.0.1:6080/ unattended in 46 ms: {"url":"http://127.0.0.1:6080/","readyState":"complete","title":"Directory listing for /"}
+PASS: no keyring prompt/provider process or Secret Service activation; vncuser Secret Service request failed in 9 ms: Error org.freedesktop.DBus.Error.ServiceUnknown: The name org.freedesktop.secrets was not provided by any .service files

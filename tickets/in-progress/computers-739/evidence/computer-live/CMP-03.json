@@ -1,0 +1,49 @@
+{
+  "delegatedTo": "/computer_worker",
+  "answer": {
+    "content": "done",
+    "referenceFiles": 1
+  },
+  "referenceContentMatches": true,
+  "workspaceFile": "report-b1666e03.md",
+  "transcripts": [
+    "agents/computer_worker_c87527b429ae41069c0fe86d75a092c1/raw_traces_active.jsonl",
+    "agents/latency_computer_2dbd86_3d5a3582ae794371b4696d2748344980/raw_traces_active.jsonl",
+    "agents/turn_autobyteus_dca2a6_d3dbf72b88734c68b01ec51766f545f2/raw_traces_active.jsonl",
+    "agents/turn_claude_agent_sdk_412a86_7664849b351a4b1b8ef1590b8c771623/raw_traces_active.jsonl",
+    "agents/turn_codex_app_server_7b90ce_42551750b12b4bfd9a990e2f5677e267/raw_traces_active.jsonl"
+  ],
+  "sharedReadOnly": "shared input\ntouch=1",
+  "leakScan": {
+    "needleIds": 11,
+    "computerFiles": {
+      "roots": [
+        "/home",
+        "/root",
+        "/run",
+        "/tmp",
+        "/var"
+      ],
+      "bytes": 649943040,
+      "hits": []
+    },
+    "processes": {
+      "count": 59,
+      "bytes": 17279,
+      "hits": []
+    },
+    "containerEnv": [],
+    "workspace": {
+      "hits": {},
+      "files": 1,
+      "links": 0
+    },
+    "runMemory": {
+      "hits": {},
+      "files": 40,
+      "links": 0
+    },
+    "c5Log": [],
+    "toolResults": []
+  }
+}

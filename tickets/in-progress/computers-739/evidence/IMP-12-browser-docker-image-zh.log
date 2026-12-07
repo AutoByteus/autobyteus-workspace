@@ -1,0 +1,7 @@
+# IMP-12 browser-docker image-zh
+# Command: tests/validate-*.sh (see name) in browser_docker-worktrees/chromium-no-sandbox-switch
+# Commit: browser-docker 186fbd6
+# Environment: macOS 26 (Darwin 25.5), arm64, Node 22, Docker Desktop
+# Date: 2026-12-07
+
+PASS: image identity, public/OS Python ownership, isolated Supervisor/tool origin, utility, no-keyring/Chromium password-store, locale, variant, X socket directory and launcher check, and UID/GID contracts validated.
