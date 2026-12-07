@@ -41,6 +41,7 @@
 | `autobyteus-server-ts/docs/modules/application_storage.md` | Correction | All four global tables listed | The ticket added the fourth |
 | `docs/custom-application-development.md` | Correction | **⋯** → **Reload page** is on the application's row under Applications or its strip tile | REQ-002 |
 | `docs/design-cases.md` | Merge resolution | Case 42 → Case 44 | Two tickets took number 42 |
+| `docs/custom-application-development.md` | Addition, in the SDK release commit `7a9c21cd19` | Compatibility row for SDK 0.1.2; "Links to outside sites" names SDK 0.1.2 and AutoByteus 1.5.15-beta.14 | The release steps; the versions were known only then |
 
 ## Durable Design / Runtime Knowledge Promoted
 
@@ -61,5 +62,5 @@ A search of all Markdown outside `tickets/` finds no mention of the removed bar,
 ## Delivery Continuation
 
 - Result: `Pass`
-- Next delivery action: verification from the evidence, finalization, then the beta and Application SDK releases.
+- Next delivery action: none; finalization and both releases are done (`release-deployment-report.md`).
 - Notes: documents only; no code or test was changed by delivery.

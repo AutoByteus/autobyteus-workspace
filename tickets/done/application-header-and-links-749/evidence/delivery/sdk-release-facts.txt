@@ -1,0 +1,13 @@
+# Application SDK 0.1.2: runs
+47836065442	finalize/application-sdk-0.1.2-749	7a9c21cd19	Verify the four packages: success; Publish to npm: skipped
+47847172596	personal	dd3ac1ea85	Verify the four packages: success; Publish to npm: skipped
+47847914724	application-sdk-v0.1.2	dd3ac1ea85	Verify the four packages: success; Publish to npm: success
+
+# npm dist.integrity (equal to the sha512 of the tarballs of run 47847914724)
+@autobyteus/application-sdk-contracts@0.1.2 latest=0.1.2 sha512-B1RUOPjOV+KL3jvsivFcLXPm6hpAnOd7a3m/3Q5QgtktfiIVGlBtE8lFbHfy94BxeKVLE2y+aSVPYnkGYnFyeg==
+@autobyteus/application-frontend-sdk@0.1.2 latest=0.1.2 sha512-vR5XwtZPAeKACAyhoe1T5c1q/0HD8kDpwh+FtHocSPRdxw45p5LZGksOr0BxnHuCjQT455rTJpXsckwLgSVvXw==
+@autobyteus/application-backend-sdk@0.1.2 latest=0.1.2 sha512-PIN3ksdyU5+fQ2DTmRa+oXXpQ4v7yRoZ7quWleRAKlNNW3wrr1xxwHEJvobrEe+dE3hzmBWBL0I2DruNdPAnZA==
+@autobyteus/application-devkit@0.1.2 latest=0.1.2 sha512-/DQ4yNXMl4+ZJk6pyOqncUJvRu0HOBC7QJUZoHj3vJgxXZifBBYJ8RXeRUDZpJOzgMh8QncH2/tzKnLca8Il8g==
+
+# verify-packed --registry: first run failed in this Mac's corepack 0.34.0 (Cannot find module .../corepack/v1/pnpm/12.26.0/bin/pnpm.cjs);
+# passed with corepack 0.37.0 installed in a temporary folder with its own COREPACK_HOME (sdk-verify-registry.log).

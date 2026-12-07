@@ -1,0 +1,20 @@
+
+> autobyteus-workspace@ application-sdk:verify-packed /Users/normy/autobyteus_org/autobyteus-worktrees/application-header-and-links-749
+> node scripts/application-sdk/verify-packed-packages.mjs --registry
+
+[verify-packed] npm: installing the devkit into an empty folder
+[verify-packed] npm: create a starter with the installed devkit
+[verify-packed] npm: installing the starter
+[verify-packed] npm: pack (no AutoByteus installation)
+[verify-packed] npm: validate --target package (no AutoByteus installation)
+[verify-packed] pnpm 12.26.0: installing the devkit into an empty folder
+[verify-packed] pnpm 12.26.0: create a starter with the installed devkit
+[verify-packed] pnpm 12.26.0: installing the starter
+[verify-packed] pnpm 12.26.0: pack (no AutoByteus installation)
+[verify-packed] pnpm 12.26.0: validate --target package (no AutoByteus installation)
+[verify-packed] pnpm 11.29.0: installing the devkit into an empty folder
+[verify-packed] pnpm 11.29.0: create a starter with the installed devkit
+[verify-packed] pnpm 11.29.0: installing the starter
+[verify-packed] pnpm 11.29.0: pack (no AutoByteus installation)
+[verify-packed] pnpm 11.29.0: validate --target package (no AutoByteus installation)
+[verify-packed] the registry packages at 0.1.2 install, create a starter, pack and validate

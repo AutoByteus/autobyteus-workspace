@@ -6,9 +6,9 @@ Finalize into `origin/personal`, then release, on the founder's words (requireme
 
 ## Project Release Guide
 
-- Release guide path and revision: `RELEASE.md` @ `f40cb87d18`.
-- Deviations from the guide and why: recorded under Release / Publication / Deployment.
-- Proposed guide fixes, and whether the user agreed: none from delivery. API/E2E's TESTING.md proposal is FU-749-08.
+- Release guide path and revision: `RELEASE.md` @ `f40cb87d18` (unchanged through `dd3ac1ea85`).
+- Deviations from the guide and why: see Release / Publication / Deployment, Deviations.
+- Proposed guide fixes, and whether the user agreed: one from delivery, not applied and not yet put to the founder: the SDK steps should say that `verify-packed` needs a corepack that can start the latest pnpm (0.34.0 cannot start pnpm 12.26.0; 0.37.0 can). API/E2E's TESTING.md proposal is FU-749-08.
 
 ## Handoff Summary
 
@@ -89,19 +89,71 @@ Revert the merge on `personal` and cut a newer beta. No data is converted, and a
 
 ## Repository Finalization
 
-Pending.
+- Ticket branch `codex/autobyteus-749-application-header-and-links`: delivery documents and archive in `8e133434f0`; hygiene, licensing and the Secret Gate (22 commits) passed before its first push.
+- Merge into the target: `finalize/application-header-and-links-749` from `origin/personal` `f40cb87d18`, `--no-ff`, **`4f65a2f5d1`**; its tree equals the ticket branch's (`18a162998d`). Secret Gate (23 commits), licensing and hygiene passed on the merged state; pushed to `personal`.
+- The base did not move after the verification, so nothing was re-integrated.
+- Release commit `d8d546d8e2` (beta.14), then the SDK 0.1.2 merge **`dd3ac1ea85`** (version commit `7a9c21cd19`), then this record commit.
+- `release-application-sdk.yml` `verify` passed on the ticket branch (47834066339) and on `personal` (47835086129) with `publish` skipped.
+- The user's checkout (`/Users/normy/autobyteus_org/autobyteus-workspace-superrepo`, on `personal`, no local commits): `git merge --ff-only`, `f40cb87d18` -> `dd3ac1ea85`; its 48 uncommitted entries were the same before and after. It is fast-forwarded once more after this record commit.
 
 ## Release / Publication / Deployment
 
-Pending.
+### AutoByteus beta `v1.5.15-beta.14` — released
+
+Tickets in it since `v1.5.15-beta.13`: autobyteus-749, -751, -738. No app-data migration.
+
+Checks before tagging, on `4f65a2f5d1`:
+
+| Check | Result |
+| --- | --- |
+| Licensing, repository hygiene | Pass |
+| Secret Gate `v1.5.15-beta.13..HEAD` | Pass (55 commits) |
+| Release smoke | **Pass 13/13**: claude (haiku) 3/3, codex (gpt-5.6-luna) 3/3, grok (grok-4.7) 3/3, antigravity 2/2, autobyteus 2/2; `env -i` allowlist, no waiver (`evidence/delivery/release-smoke.log`) |
+| Extensions catalog | Pass: built-in key equals the repository's; `catalog` holds both files and lists `voice-input` |
+| Applications listing | Pass: keys equal; a built node verifies the released listing, 2 entries (`evidence/delivery/release-listing-check.log`) |
+| Desktop signing readiness | Pass; witness `v1.5.15-beta.13`, run 47756236327 (`evidence/delivery/release-script.log`) |
+| Build-only run | Not needed: since beta.13 no release workflow, packaging, runner or build step changed (two `package.json` files gained test scripts only) |
+
+Tag `v1.5.15-beta.14` (annotated) on `d8d546d8e2`. Facts: `evidence/delivery/beta-release-facts.txt`.
+
+| Workflow | Run | Result |
+| --- | --- | --- |
+| Desktop Release | 47835900380 | Success on attempt 2 (below) |
+| Android APK Release | 47835900431 | Success |
+| iOS App Store Connect Release | 47835900435 | Success (TestFlight upload) |
+| Server Docker Release | 47835900506 | Success |
+
+| Failed Run And Job | Classification | Log Lines That Show The Cause | Action | Result |
+| --- | --- | --- | --- | --- |
+| 47835900380 attempt 1, Build macOS Intel x64 (cancelled after 15 min; publish skipped) | Platform | "The job was not acquired by Runner of type hosted even after multiple attempts" (no runner, no step) | `gh run rerun 47835900380 --failed` | Passed; publish ran |
+
+Published: 27 assets; pre-release; GitHub Latest stays `v1.5.14`; Docker `:beta` equals `1.5.15-beta.14` (`sha256:49ecad20...`, amd64 and arm64), `:latest` unchanged; the four `latest*.yml` name `1.5.15-beta.14` and went up (14:51:02Z) after the six server package files (14:04-14:05Z). The desktop app on this Mac restarted at 14:54 UTC to update to `v1.5.15-beta.14` (platform notice).
+
+Notes: "What you need to do" (nothing beyond matching node versions), "What changed", "Known gaps" (application Full screen not tried in a real desktop window; the phone Files screen; one out-of-date test) and one Full Changelog line.
+
+### Application SDK `0.1.2` — released
+
+- `pnpm application-sdk:version 0.1.2`: the four packages, the starter's ranges, minimum AutoByteus `1.5.15-beta.14`. Compatibility row `0.1.2 | 5 | 6 | 7 | 1 | 1.5.15-beta.14` (contract versions unchanged since 0.1.1).
+- Dry run `verify` on the version branch (47836065442) and on the merge on `personal` (47847172596): pass.
+- Tag `application-sdk-v0.1.2` (annotated) on `dd3ac1ea85`; run 47847914724: `verify` and `publish` succeeded.
+- npm: all four at `0.1.2`, `latest`, visible at 15:07:44Z (publish ended 15:00:23Z); each `dist.integrity` equals the sha512 of the run's tarball.
+- `pnpm application-sdk:verify-packed --registry` from the tagged commit: pass with npm, pnpm 12.26.0 and pnpm 11.29.0 (`evidence/delivery/sdk-verify-registry.log`). Facts: `evidence/delivery/sdk-release-facts.txt`.
+
+### Deviations
+
+- Beta notes carry "What changed" and "Known gaps" although none of the three tickets has a user action (the guide then leaves the generated notes alone): the shape of the beta.11-13 notes.
+- `verify-packed --registry` first failed in this Mac's corepack 0.34.0, before any check. It passed with corepack 0.37.0 installed in a temporary folder with its own `COREPACK_HOME`; the machine's corepack was not changed.
+- The SDK version commit also names SDK 0.1.2 and AutoByteus 1.5.15-beta.14 in the developer guide's "Links to outside sites".
 
 ## Post-Finalization Cleanup
 
-Pending.
+- Deleted, each first confirmed contained in `origin/personal`: remote `codex/autobyteus-749-application-header-and-links` and `finalize/application-sdk-0.1.2-749`; local `codex/autobyteus-749-application-header-and-links`, `codex/autobyteus-749-api-e2e-r1`, `finalize/application-sdk-0.1.2-749`.
+- Right after this record commit: the ticket worktree, the local `finalize/application-header-and-links-749` and delivery's `/private/tmp/del749` are removed, and a record copy is kept at `/Users/normy/autobyteus_org/autobyteus-delivery-records/application-header-and-links-749-20261207/`.
 
 ## Final Status
 
 - Verification complete: `Yes`
-- Repository finalization complete: `No`
-- Applicable release complete: `No`
+- Repository finalization complete: `Yes`
+- Applicable release complete: `Yes` (AutoByteus `v1.5.15-beta.14`; Application SDK `0.1.2`)
 - Unresolved blocker: `None`
+- Open, not blocking: the founder's check of Full screen in the desktop app (FU-749-04).

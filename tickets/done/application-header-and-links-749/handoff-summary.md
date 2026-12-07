@@ -26,7 +26,12 @@ Sufficient, from the evidence; no user check needed to finalize. One accepted un
 
 ## Release
 
-The founder asked for it in this ticket ("lets include release also in this ticket please"): an AutoByteus beta, then an Application SDK release. `release-notes.md` holds this ticket's notes. Results are in `release-deployment-report.md`.
+The founder asked for it in this ticket ("lets include release also in this ticket please"). Both are released:
+
+- AutoByteus `v1.5.15-beta.14` (pre-release, 27 assets; one macOS Intel job rerun after GitHub gave it no runner).
+- Application SDK `0.1.2` on npm (minimum AutoByteus `1.5.15-beta.14`).
+
+Merged into `personal` as `4f65a2f5d1`; release commit `d8d546d8e2`; SDK merge `dd3ac1ea85`. `release-notes.md` holds this ticket's notes. Details are in `release-deployment-report.md`.
 
 ## Not Tested
 

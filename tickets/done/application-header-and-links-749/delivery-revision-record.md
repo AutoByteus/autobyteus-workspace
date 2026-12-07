@@ -4,7 +4,7 @@
 
 | Revision ID | Entry Point / Trigger | Prior Result | Current Result | Affected Canonical Artifacts |
 | --- | --- | --- | --- | --- |
-| DR-001 | Code reviewer's handoff, CRR-007 Pass | N/A | In progress: verified; finalization and release running | `docs-sync-report.md`, `handoff-summary.md`, `release-notes.md`, `release-deployment-report.md` |
+| DR-001 | Code reviewer's handoff, CRR-007 Pass | N/A | Delivery Completed: finalized, `v1.5.15-beta.14` and Application SDK `0.1.2` released | `docs-sync-report.md`, `handoff-summary.md`, `release-notes.md`, `release-deployment-report.md` |
 
 ## Revision Entries
 
@@ -19,5 +19,6 @@
 - Release/publication/deployment report: `release-deployment-report.md`
 - Integration and post-integration verification: `origin/personal` `f40cb87d18` merged (`d7633505e6`); rerun plan passed.
 - Verification: evidence sufficient; accepted risk DEC-005; no user check.
-- Terminal return to the Solution Designer: `Not yet eligible`
+- Finalization and release: merge `4f65a2f5d1`; beta `v1.5.15-beta.14` (`d8d546d8e2`); SDK merge and tag `dd3ac1ea85`.
+- Terminal return to the Solution Designer: `Eligible`, sent after the cleanup.
 - Remaining blockers, rollback concerns, or untested scope: see `handoff-summary.md`, Not Tested.
