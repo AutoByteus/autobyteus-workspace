@@ -1,0 +1,26 @@
+# API-O01..O06 OpenVPN network: setup and cases
+# Command: harness/vpn-ovpn.sh up; harness/vpn-ovpn.sh cases
+# Commit: 34552db31f (Linux server package built by docker-build.sh from git archive of that commit); extension private-network-own-vpn from extensions ad34684, served by a throwaway signed catalog
+# Env: Docker Desktop (macOS host), node:22-bookworm containers, real OpenVPN 2.6 (tun, topology subnet, client-to-client), server ovpn736-a 10.88.0.1 + node ovpn736-b 10.88.0.2 + client ovpn736-c 10.88.0.3; DEC-736-04 names only
+# Date: 2026-12-07/08 (container clocks UTC)
+API736-O up ovpn736-a tun0=10.88.0.1/24 eth0=192.168.0.2
+API736-O up ovpn736-b tun0=10.88.0.2/24 eth0=192.168.0.3
+API736-O up ovpn736-c tun0=10.88.0.3/24 eth0=192.168.0.4
+API736-O start ovpn736-a health 200
+API736-O start ovpn736-b health 200
+API736-O O01 a vpn offered {"data":{"privateNetwork":{"vpn":{"state":"offer","vpns":[{"address":"10.88.0.1","range":"10.88.0.0/24","interface":"tun0"}],"inUse":null,"previous":null}}}}
+API736-O O01 c->a over OpenVPN before Use: {"http":403,"code":"NODE_NETWORK_REFUSED"}
+API736-O O02 a useVpnNetwork {"data":{"useVpnNetwork":{"state":"inUse","inUse":{"address":"10.88.0.1","range":"10.88.0.0/24"}}}}
+API736-O O02 c->a over OpenVPN after Use: {"http":200,"code":"nodeId"}
+API736-O O02 c->a over the Docker LAN: {"http":403,"code":"NODE_NETWORK_REFUSED"}
+API736-O O03 a created access code points to {"status":201,"address":"10.88.0.1:8000"}
+API736-O O04 b useVpnNetwork {"data":{"useVpnNetwork":{"state":"inUse"}}}
+API736-O O04 b found {"data":{"foundNodes":{"privateNetwork":{"state":"joined","nodes":[{"nodeId":"srv_kIZELmaxkXgtoB5oafgkm3rL9v0cvglk","name":"ovpn736-a","address":"http://10.88.0.1:8000","provider":"private-network-own-vpn"}]}}}}
+API736-O O05 b pairWithNode(a) {"data":{"pairWithNode":{"state":"waiting","requestId":"GlcENhUOEL7PWgYu2SZ7tg"}}}
+API736-O O05 a acceptPairRequest {"data":{"acceptPairRequest":{"nodeId":"srv_iBwKkfNCrvr0-8R3grCMOvjtesohyGqU","address":"http://10.88.0.2:8000","provider":"private-network-own-vpn","machine":null,"paired":true}}}
+API736-O O05 b peerNodes {"data":{"peerNodes":[{"nodeId":"srv_kIZELmaxkXgtoB5oafgkm3rL9v0cvglk","address":"http://10.88.0.1:8000","provider":"private-network-own-vpn","machine":null,"paired":true}]}}
+API736-O O05 b->a availability {"data":{"peerNodeAvailability":{"available":true,"refusalCode":null}}}
+API736-O O06 a vpn while OpenVPN is down {"data":{"privateNetwork":{"vpn":{"state":"vpnOff","vpns":[],"inUse":null,"previous":{"range":"10.88.0.0/24","address":null}}}}}
+API736-O O06 a vpn after OpenVPN came back {"data":{"privateNetwork":{"vpn":{"state":"inUse","vpns":[{"address":"10.88.0.1","range":"10.88.0.0/24","interface":"tun0"}],"inUse":{"address":"10.88.0.1","range":"10.88.0.0/24"},"previous":null}}}}
+API736-O O06 c->a over OpenVPN again: {"http":0,"code":"TIMEOUT"}
+API736-O O06b c->a over OpenVPN after the client reconnected (+5s): {"http":200,"code":"nodeId"}

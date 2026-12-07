@@ -1,0 +1,12 @@
+# API-W08b the full-tunnel VPN-client half again after a fresh handshake
+# Command: harness/v08b.sh
+# Commit: 34552db31f (Linux server package built by docker-build.sh from git archive of that commit); extension private-network-own-vpn from extensions ad34684, served by a throwaway signed catalog
+# Env: Docker Desktop (macOS host), node:22-bookworm containers, real WireGuard as above; DEC-736-04 names only
+# Date: 2026-12-07/08 (container clocks UTC)
+API736-V V08b a's peers before: 192.168.0.3:51820 192.168.0.4:51820 
+API736-V V08b split tunnel, c->b over WireGuard before b re-handshakes: {"http":200,"code":"nodeId"}
+b-reaches-hub
+API736-V V08b split tunnel, c->b over WireGuard after b re-handshakes: {"http":200,"code":"nodeId"}
+API736-V V08b b vpn in a full tunnel {"data":{"privateNetwork":{"vpn":{"state":"inUse","inUse":{"address":"10.77.0.2","range":"10.77.0.0/24"}}}}}
+API736-V V08b full tunnel, c->b over WireGuard (10.77.0.2): {"http":200,"code":"nodeId"}
+API736-V V08b full tunnel, c->b over the Docker LAN: {"http":403,"code":"NODE_NETWORK_REFUSED"}

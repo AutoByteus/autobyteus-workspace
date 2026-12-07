@@ -1,0 +1,15 @@
+# API-05 phone bundle (build:mobile-web) from this commit, and the Your VPN code in it
+# Command: env -i PATH HOME=<scratch> TMPDIR COREPACK_HOME=<scratch>/.cache/node/corepack pnpm -C autobyteus-web build:mobile-web; grep -rlF <string> dist-mobile/public
+# Commit: 34552db31f
+# Env: macOS host, Node 22, env -i
+# Date: 2026-12-08
+│
+└  ✨ You can now deploy dist/public to any static hosting!
+The /mobile build holds no demo code.
+Mobile web assets written to /private/tmp/736-api/clone/autobyteus-web/dist-mobile/public
+grep "useVpnNetwork": BCpq07oG.js 
+grep "stopUsingVpnNetwork": BCpq07oG.js 
+grep "provider-switch": BCpq07oG.js 
+grep "lastSwitch": BCpq07oG.js 
+grep "Use this network": Cg7luvL_.js 
+grep "使用此网络": Cg7luvL_.js 

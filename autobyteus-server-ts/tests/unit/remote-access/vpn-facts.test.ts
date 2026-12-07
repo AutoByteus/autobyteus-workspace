@@ -66,7 +66,29 @@ const WINDOWS_NET_ROUTES = JSON.stringify([
   { DestinationPrefix: "192.168.2.0/24", InterfaceAlias: "Ethernet" },
 ]);
 
-const linuxVpn = (name: string, cidr: string): InterfaceAddress => (
+/**
+ * autobyteus-736 API/E2E API-04 (DEC-736-06 branch a): verbatim `Get-NetRoute … | ConvertTo-Json -Compress` on a GitHub
+ * Windows runner with WireGuard for Windows 0.5.3 and the tunnel `wgA` up (Address 10.77.0.2/32, AllowedIPs 10.77.0.0/24).
+ * WireGuard for Windows also routes the subnet's broadcast address (10.77.0.255/32) through the tunnel.
+ */
+const WINDOWS_RUNNER_NET_ROUTES = '[{"DestinationPrefix":"255.255.255.255/32","InterfaceAlias":"Ethernet 3"},'
+  + '{"DestinationPrefix":"255.255.255.255/32","InterfaceAlias":"Loopback Pseudo-Interface 1"},'
+  + '{"DestinationPrefix":"224.0.0.0/4","InterfaceAlias":"Ethernet 3"},'
+  + '{"DestinationPrefix":"224.0.0.0/4","InterfaceAlias":"Loopback Pseudo-Interface 1"},'
+  + '{"DestinationPrefix":"169.254.169.254/32","InterfaceAlias":"Ethernet 3"},'
+  + '{"DestinationPrefix":"168.63.129.16/32","InterfaceAlias":"Ethernet 3"},'
+  + '{"DestinationPrefix":"127.255.255.255/32","InterfaceAlias":"Loopback Pseudo-Interface 1"},'
+  + '{"DestinationPrefix":"127.0.0.1/32","InterfaceAlias":"Loopback Pseudo-Interface 1"},'
+  + '{"DestinationPrefix":"127.0.0.0/8","InterfaceAlias":"Loopback Pseudo-Interface 1"},'
+  + '{"DestinationPrefix":"10.77.0.255/32","InterfaceAlias":"wgA"},'
+  + '{"DestinationPrefix":"10.77.0.2/32","InterfaceAlias":"wgA"},'
+  + '{"DestinationPrefix":"10.77.0.0/24","InterfaceAlias":"wgA"},'
+  + '{"DestinationPrefix":"10.1.15.255/32","InterfaceAlias":"Ethernet 3"},'
+  + '{"DestinationPrefix":"10.1.0.26/32","InterfaceAlias":"Ethernet 3"},'
+  + '{"DestinationPrefix":"10.1.0.0/20","InterfaceAlias":"Ethernet 3"},'
+  + '{"DestinationPrefix":"0.0.0.0/0","InterfaceAlias":"Ethernet 3"}]';
+
+const linuxVpn =(name: string, cidr: string): InterfaceAddress => (
   { interfaceName: name, address: cidr.split("/")[0]!, family: "IPv4", internal: false, mac: "00:00:00:00:00:00", cidr });
 const linuxLan = (cidr: string): InterfaceAddress => (
   { interfaceName: "eth0", address: cidr.split("/")[0]!, family: "IPv4", internal: false, mac: "02:42:ac:12:00:03", cidr });
@@ -179,6 +201,14 @@ describe("VPN facts (autobyteus-736 C-1, DEC-736-03)", () => {
   it("Windows: the tunnel's alias names it, as os.networkInterfaces() does", () => {
     expect(describeVpns([linuxVpn("wg-home", "10.77.0.2/32")], parseWindowsNetRoutes(WINDOWS_NET_ROUTES)))
       .toEqual([{ interface: "wg-home", address: "10.77.0.2", range: "10.77.0.0/24", acceptedRanges: ["10.77.0.0/24"] }]);
+  });
+
+  it("Windows runner (WireGuard for Windows): the subnet's broadcast route does not change the range; the LAN stays out", () => {
+    const routes = parseWindowsNetRoutes(WINDOWS_RUNNER_NET_ROUTES);
+    expect(routes).toHaveLength(16);
+    const ethernet: InterfaceAddress = { interfaceName: "Ethernet 3", address: "10.1.0.26", family: "IPv4", internal: false, mac: "00:0d:3a:12:34:56", cidr: "10.1.0.26/20" };
+    expect(describeVpns([ethernet, linuxVpn("wgA", "10.77.0.2/32")], routes))
+      .toEqual([{ interface: "wgA", address: "10.77.0.2", range: "10.77.0.0/24", acceptedRanges: ["10.77.0.0/24"] }]);
   });
 
   it("Tailscale's addresses and the LAN are not VPNs", () => {
