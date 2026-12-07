@@ -1,0 +1,9 @@
+
+> autobyteus@1.5.15-beta.13 test:e2e:application-links-desktop /private/tmp/api749/wt/autobyteus-web
+> node tests/e2e/application-links-desktop-probe.mjs -- --output-dir=/private/tmp/api749/ev/API-40/run --app-web-root=/private/tmp/api749/fresh-desktop/autobyteus-web
+
+Error: one "opened" line per open: ["Applications: opened a link for bundle-app__6170706c69636174696f6e2d6c6f63616c3a25324670726976617465253246766172253246666f6c6465727325324637772532463972","Applications: opened a link for bundle-app__6170706c69636174696f6e2d6c6f63616c3a25324670726976617465253246766172253246666f6c6465727325324637772532463972","Applications: opened a link for bundle-app__6170706c69636174696f6e2d6c6f63616c3a25324670726976617465253246766172253246666f6c6465727325324637772532463972","Applications: opened a link for bundle-app__6170706c69636174696f6e2d6c6f63616c3a25324670726976617465253246766172253246666f6c6465727325324637772532463972","Applications: refused a link for bundle-app__6170706c69636174696f6e2d6c6f63616c3a25324670726976617465253246766172253246666f6c6465727325324637772532463972: only http and https links open","Applications: refused a link for bundle-app__6170706c69636174696f6e2d6c6f63616c3a25324670726976617465253246766172253246666f6c6465727325324637772532463972: only http and https links open"]
+    at assert (file:///private/tmp/api749/wt/autobyteus-web/tests/e2e/application-links-desktop-probe.mjs:58:64)
+    at file:///private/tmp/api749/wt/autobyteus-web/tests/e2e/application-links-desktop-probe.mjs:294:3
+Fail: /private/tmp/api749/ev/API-40/run/result.json
+ ELIFECYCLE  Command failed with exit code 1.

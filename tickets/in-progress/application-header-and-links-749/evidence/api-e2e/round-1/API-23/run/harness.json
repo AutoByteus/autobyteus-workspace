@@ -1,0 +1,16 @@
+{
+  "startedAt": "2026-12-07T10:40:37.293Z",
+  "cleanup": {
+    "frontend": "terminated:62658",
+    "backend": "terminated:62631",
+    "ownedRoot": "removed"
+  },
+  "ownedRoot": "/private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/workspace-responsive-749-SEYN5z",
+  "backendUrl": "http://127.0.0.1:57418",
+  "frontendUrl": "http://127.0.0.1:57419",
+  "applications": [
+    "configuration-probe"
+  ],
+  "probeExitCode": 0,
+  "finishedAt": "2026-12-07T10:42:02.352Z"
+}

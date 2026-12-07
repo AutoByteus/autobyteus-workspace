@@ -1,0 +1,60 @@
+start 2026-12-07T10:13:20Z corepack 0.34.6
+== Pack, inspect and install the packed packages
+
+> autobyteus-workspace@ application-sdk:verify-packed /private/tmp/api749/fresh-sdk
+> node scripts/application-sdk/verify-packed-packages.mjs --keep /private/tmp/api749/ev/F-02/tarballs
+
+[verify-packed] packing the four packages at 0.1.1
+[verify-packed] npm: installing the devkit into an empty folder
+[verify-packed] npm: create a starter with the installed devkit
+[verify-packed] npm: installing the starter
+[verify-packed] npm: pack (no AutoByteus installation)
+[verify-packed] npm: validate --target package (no AutoByteus installation)
+[verify-packed] pnpm 10.28.2: installing the devkit into an empty folder
+[verify-packed] pnpm 10.28.2: create a starter with the installed devkit
+[verify-packed] pnpm 10.28.2: installing the starter
+[verify-packed] pnpm 10.28.2: pack (no AutoByteus installation)
+[verify-packed] pnpm 10.28.2: validate --target package (no AutoByteus installation)
+[verify-packed] pnpm 11.29.0: installing the devkit into an empty folder
+[verify-packed] pnpm 11.29.0: create a starter with the installed devkit
+[verify-packed] pnpm 11.29.0: installing the starter
+[verify-packed] pnpm 11.29.0: pack (no AutoByteus installation)
+[verify-packed] pnpm 11.29.0: validate --target package (no AutoByteus installation)
+[verify-packed] pnpm 12.26.0: installing the devkit into an empty folder
+[verify-packed] pnpm 12.26.0: create a starter with the installed devkit
+[verify-packed] pnpm 12.26.0: installing the starter
+[verify-packed] pnpm 12.26.0: pack (no AutoByteus installation)
+[verify-packed] pnpm 12.26.0: validate --target package (no AutoByteus installation)
+[verify-packed] the packed packages at 0.1.1 install, create a starter, pack and validate
+== Dry-run npm publish (npm 11.21.3)
+npm notice
+npm notice 📦  @autobyteus/application-backend-sdk@0.1.1
+npm notice Tarball Contents
+npm notice 11.4kB LICENSE
+npm notice 8.3kB README.md
+npm notice 583B dist/application-agent-target-address.d.ts
+npm notice 393B dist/application-agent-target-address.d.ts.map
+npm notice 1.9kB dist/application-agent-target-address.js
+npm notice 1.7kB dist/application-agent-target-address.js.map
+npm notice 2.9kB dist/index.d.ts
+npm notice 1.4kB dist/index.d.ts.map
+npm notice 273B dist/index.js
+npm notice 261B dist/index.js.map
+npm notice 505B dist/launch-profile.d.ts
+npm notice 364B dist/launch-profile.d.ts.map
+npm notice 2.5kB dist/launch-profile.js
+npm notice 2.3kB dist/launch-profile.js.map
+npm notice 1.0kB package.json
+npm notice Tarball Details
+npm notice name: @autobyteus/application-backend-sdk
+npm notice version: 0.1.1
+npm notice filename: autobyteus-application-backend-sdk-0.1.1.tgz
+npm notice package size: 11.2 kB
+npm notice unpacked size: 35.8 kB
+npm notice shasum: e7cf5690154f7e889ba620ab13cd6b0e3eed2a5c
+npm notice integrity: sha512-a/ec5sbxatTBl[...]pmM79T8NUpteQ==
+npm notice total files: 15
+npm notice
+npm warn publish This command requires you to be logged in to https://registry.npmjs.org/ (dry-run)
+npm error You cannot publish over the previously published versions: 0.1.1.
+npm error A complete log of this run can be found in: /private/tmp/api749/home/.npm/_logs/2026-12-07T10_13_46_768Z-debug-0.log

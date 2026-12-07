@@ -1,0 +1,18 @@
+
+> autobyteus@1.5.15-beta.13 test:electron /private/tmp/api749/wt/autobyteus-web
+> vitest --config ./electron/vitest.config.ts --run server/__tests__/PortOwnerInspectorFaults.spec.ts
+
+
+[1m[46m RUN [49m[22m [36mv3.2.7 [39m[90m/private/tmp/api749/wt/autobyteus-web/electron[39m
+
+[90mstdout[2m | server/__tests__/PortOwnerInspectorFaults.spec.ts[2m > [22m[2mactual advisory inspector faults[2m > [22m[2menforces the real 1000ms subprocess deadline and reaps only its owned child
+[22m[39mAC002 actual deadline receipt {"elapsedMs":1003,"pid":6537,"absent":true}
+
+ [32m✓[39m server/__tests__/PortOwnerInspectorFaults.spec.ts [2m([22m[2m11 tests[22m[2m)[22m[33m 2438[2mms[22m[39m
+   [33m[2m✓[22m[39m actual advisory inspector faults[2m > [22menforces the real 1000ms subprocess deadline and reaps only its owned child [33m 1006[2mms[22m[39m
+
+[2m Test Files [22m [1m[32m1 passed[39m[22m[90m (1)[39m
+[2m      Tests [22m [1m[32m11 passed[39m[22m[90m (11)[39m
+[2m   Start at [22m 12:00:23
+[2m   Duration [22m 2.83s[2m (transform 29ms, setup 0ms, collect 27ms, tests 2.44s, environment 0ms, prepare 64ms)[22m
+

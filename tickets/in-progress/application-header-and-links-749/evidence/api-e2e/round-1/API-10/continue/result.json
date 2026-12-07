@@ -1,0 +1,294 @@
+{
+  "startedAt": "2026-12-07T10:29:37.839Z",
+  "result": "Pass",
+  "platform": "darwin-arm64",
+  "node": "v22.23.1",
+  "cases": {
+    "HL-01": {
+      "oldBar": 0,
+      "pageTopOffset": 0,
+      "rowText": "Configuration Probe Running",
+      "rowBold": "600",
+      "rowStatus": "running",
+      "sandbox": "allow-scripts allow-forms allow-modals",
+      "menuItems": [
+        "fullScreen",
+        "activity",
+        "configure",
+        "reload",
+        "stop"
+      ],
+      "focusAfterEsc": "application-controls-menu-button-row"
+    },
+    "HL-02": {
+      "askSwitch": "true"
+    },
+    "HL-03": {
+      "inFull": {
+        "navigation": false,
+        "focus": "IFRAME",
+        "escNote": false
+      },
+      "focusAfter": "application-controls-menu-button-row"
+    },
+    "HL-04": {
+      "ask": {
+        "requests": 1,
+        "tabs": 0,
+        "box": true,
+        "activationAfterClick": true
+      },
+      "boxText": "Open link? Configuration Probe wants to open this address in your browser. http://127.0.0.1:52262/lead-1?q=founders&ref=probe Don't ask again for Configuration Probe Cancel Open",
+      "address": "http://127.0.0.1:52262/lead-1?q=founders&ref=probe",
+      "site": "127.0.0.1:52262",
+      "focusInBox": "application-link-open",
+      "openRecord": {
+        "url": "http://127.0.0.1:52262/lead-1?q=founders&ref=probe",
+        "features": "noopener,noreferrer",
+        "before": true,
+        "after": false
+      },
+      "activationLaterCdpArtifact": true,
+      "tabUrl": "http://127.0.0.1:52262/lead-1?q=founders&ref=probe",
+      "tabOpener": true,
+      "hits": [
+        "/lead-1?q=founders&ref=probe"
+      ]
+    },
+    "HL-05": {
+      "quiet1": {
+        "requests": 1,
+        "tabs": 0,
+        "box": false,
+        "activationAfterClick": true
+      },
+      "afterQuiet": {
+        "requests": 1,
+        "tabs": 0,
+        "box": true,
+        "activationAfterClick": true
+      },
+      "visitQuiet": {
+        "requests": 1,
+        "tabs": 0,
+        "box": false,
+        "activationAfterClick": true
+      },
+      "stopReachable": true,
+      "hits": [
+        "/lead-1?q=founders&ref=probe"
+      ]
+    },
+    "HL-06": {
+      "requests": 1,
+      "tabs": 0,
+      "box": false,
+      "activationAfterClick": true
+    },
+    "HL-07": {
+      "loopStart": {
+        "requests": 2,
+        "tabs": 0,
+        "box": true,
+        "activationAfterClick": true
+      },
+      "away": {
+        "requests": 4,
+        "box": false,
+        "tabs": 1
+      },
+      "backBox": true,
+      "navigationReachable": true,
+      "hits": [
+        "/lead-1?q=founders&ref=probe"
+      ]
+    },
+    "HL-08": {
+      "trusted": {
+        "askBeforeOpening": false
+      },
+      "atOnce": {
+        "requests": 1,
+        "tabs": 1,
+        "box": false,
+        "activationAfterClick": true
+      },
+      "twice": {
+        "requests": 2,
+        "tabs": 1,
+        "box": false,
+        "activationAfterClick": true
+      },
+      "hits": [
+        "/lead-1?q=founders&ref=probe",
+        "/lead-1?q=founders&ref=probe",
+        "/lead-1?q=founders&ref=probe",
+        "/twice-a"
+      ]
+    },
+    "HL-09": {
+      "settingsAfter": {
+        "askBeforeOpening": true
+      },
+      "focusAfterToggle": {
+        "testId": "BODY",
+        "inPanel": false
+      },
+      "asksAgain": {
+        "requests": 1,
+        "tabs": 0,
+        "box": true,
+        "activationAfterClick": true
+      }
+    },
+    "HL-10": {
+      "stripOrder": [
+        "chat",
+        "agents",
+        "agentTeams",
+        "agentOrgs",
+        "projects",
+        "applications",
+        "strip-shown-application",
+        "skills",
+        "memory",
+        "nodes",
+        "integrations",
+        "workspaces",
+        "settings"
+      ],
+      "stripItems": [
+        "fullScreen",
+        "activity",
+        "configure",
+        "reload",
+        "stop"
+      ],
+      "stripMenuText": "CP Configuration Probe",
+      "focusAfterEsc": "strip-shown-application"
+    },
+    "HL-11": {
+      "drawerDots": true
+    },
+    "HL-13": {
+      "releasedSdkRef": "application-sdk-v0.1.1",
+      "bundleHasOpenLink": false,
+      "releasedHeading": "Released SDK app",
+      "releasedClick": {
+        "requests": 0,
+        "tabs": 0,
+        "box": false,
+        "activationAfterClick": true
+      },
+      "newHits": [],
+      "framePath": "/rest/application-pages/bundle-app__6170706c69636174696f6e2d6c6f63616c3a25324670726976617465253246766172253246666f6c6465727325324637772532463972345f73315f7334327a3366376331333662706a66307230303030676e253246542532466865616465722d616e642d6c696e6b732d70726f62652d576d554d747225324672656c65617365642d7061636b616765__6c696e6b732d72656c65617365642d73646b/qJ7TZlSyF6UTwntyrNldLhhXXPlrpjnt37W2TO8yiJk/assets/ui/index.html"
+    },
+    "HL-14": {
+      "nodeAddressOrigin": "http://127.0.0.1:52261",
+      "windowOrigin": "http://127.0.0.1:52261",
+      "crafted": {
+        "c-js": {
+          "requests": 1,
+          "tabs": 0,
+          "box": false,
+          "activationAfterClick": true
+        },
+        "c-file": {
+          "requests": 1,
+          "tabs": 0,
+          "box": false,
+          "activationAfterClick": true
+        },
+        "c-data": {
+          "requests": 1,
+          "tabs": 0,
+          "box": false,
+          "activationAfterClick": true
+        },
+        "c-window": {
+          "requests": 1,
+          "tabs": 0,
+          "box": false,
+          "activationAfterClick": true
+        },
+        "c-node": {
+          "requests": 1,
+          "tabs": 0,
+          "box": false,
+          "activationAfterClick": true
+        }
+      },
+      "control": {
+        "requests": 1,
+        "tabs": 0,
+        "box": true,
+        "activationAfterClick": true
+      },
+      "hits": [
+        "/lead-1?q=founders&ref=probe",
+        "/lead-1?q=founders&ref=probe",
+        "/lead-1?q=founders&ref=probe",
+        "/twice-a"
+      ]
+    },
+    "HL-15": {
+      "requests": 0,
+      "tabs": 0,
+      "box": false,
+      "activationAfterClick": true,
+      "frameShowsSecondPage": true,
+      "tabsTotal": 4
+    },
+    "HL-12": {
+      "stopFrom": "row",
+      "returnedTo": "/applications"
+    }
+  },
+  "linkServerLog": [
+    {
+      "at": "2026-12-07T10:30:03.230Z",
+      "method": "GET",
+      "path": "/lead-1?q=founders&ref=probe"
+    },
+    {
+      "at": "2026-12-07T10:30:36.873Z",
+      "method": "GET",
+      "path": "/lead-1?q=founders&ref=probe"
+    },
+    {
+      "at": "2026-12-07T10:30:37.069Z",
+      "method": "GET",
+      "path": "/lead-1?q=founders&ref=probe"
+    },
+    {
+      "at": "2026-12-07T10:30:38.586Z",
+      "method": "GET",
+      "path": "/twice-a"
+    }
+  ],
+  "browserErrors": [
+    "console: Blocked opening 'http://127.0.0.1:52262/released-newtab' in a new window because the request was made in a sandboxed frame whose 'allow-popups' permission is not set."
+  ],
+  "cleanup": {
+    "frontend": "terminated:39974",
+    "backend": "terminated:39954",
+    "linkServer": "closed",
+    "tempRoot": "removed"
+  },
+  "error": null,
+  "isolation": {
+    "tempRoot": "/private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/header-and-links-probe-WmUMtr",
+    "backendPort": 52260,
+    "frontendPort": 52261,
+    "linkPort": 52262
+  },
+  "releasedSdkRef": "application-sdk-v0.1.1",
+  "releasedBundleHasOpenLink": false,
+  "applicationId": "bundle-app__6170706c69636174696f6e2d6c6f63616c3a25324670726976617465253246766172253246666f6c6465727325324637772532463972345f73315f7334327a3366376331333662706a66307230303030676e253246542532466865616465722d616e642d6c696e6b732d70726f62652d576d554d74722532467061636b616765__636f6e66696775726174696f6e2d70726f6265",
+  "releasedApplicationId": "bundle-app__6170706c69636174696f6e2d6c6f63616c3a25324670726976617465253246766172253246666f6c6465727325324637772532463972345f73315f7334327a3366376331333662706a66307230303030676e253246542532466865616465722d616e642d6c696e6b732d70726f62652d576d554d747225324672656c65617365642d7061636b616765__6c696e6b732d72656c65617365642d73646b",
+  "warmupBrowserErrors": [],
+  "sandboxBlockedReleasedLink": 1,
+  "unexpectedBrowserErrors": [],
+  "linkRequestsSeen": 24,
+  "finishedAt": "2026-12-07T10:30:59.381Z"
+}

@@ -1,0 +1,5 @@
+DIAG {"point":{"x":422.109375,"y":98.5},"hit":"IFRAME h-full min-h-[28rem] w-full bg-white","winInfo":[{"url":"file:///private/tmp/api749/fresh-desktop/autobyteus-web/electron-dist/mac-arm64/","bounds":{"x":156,"y":91,"width":1200,"height":800},"content":{"x":156,"y":123,"width":1200,"height":768},"focused":false,"visible":true,"zoom":1,"scale":2}],"clicks":[],"box":false,"opened":[],"pageUrl":"file:///private/tmp/api749/fresh-desktop/autobyteus-web/electron-dist/mac-arm64/AutoByteus.app/Contents/Resources/app.asar/dist/renderer/index.html"}
+Error: Timed out waiting for the box
+    at waitFor (file:///private/tmp/api749/wt/autobyteus-web/tests/e2e/tmp-desktop-diag.mjs:62:9)
+    at async file:///private/tmp/api749/wt/autobyteus-web/tests/e2e/tmp-desktop-diag.mjs:227:3
+Fail: /private/tmp/api749/ev/API-40/diag/result.json

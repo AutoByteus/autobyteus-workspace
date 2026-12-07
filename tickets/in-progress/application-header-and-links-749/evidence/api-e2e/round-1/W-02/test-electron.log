@@ -1,0 +1,116 @@
+
+> autobyteus@1.5.15-beta.13 test:electron /private/tmp/api749/wt/autobyteus-web
+> vitest --config ./electron/vitest.config.ts --run
+
+
+[1m[46m RUN [49m[22m [36mv3.2.7 [39m[90m/private/tmp/api749/wt/autobyteus-web/electron[39m
+
+Downloading Electron binary...
+ [32m✓[39m updater/__tests__/appUpdateNotificationRecord.spec.ts [2m([22m[2m19 tests[22m[2m)[22m[32m 50[2mms[22m[39m
+ [32m✓[39m nodeAutoUpdate/__tests__/nodeAutoUpdater.spec.ts [2m([22m[2m32 tests[22m[2m)[22m[32m 60[2mms[22m[39m
+ [32m✓[39m browser/__tests__/browser-shell-controller.spec.ts [2m([22m[2m12 tests[22m[2m)[22m[32m 11[2mms[22m[39m
+ [32m✓[39m browser/__tests__/browser-tab-manager.spec.ts [2m([22m[2m14 tests[22m[2m)[22m[32m 75[2mms[22m[39m
+ [32m✓[39m updater/__tests__/appUpdaterAutomaticMac.spec.ts [2m([22m[2m17 tests[22m[2m)[22m[32m 117[2mms[22m[39m
+ [32m✓[39m updater/__tests__/appUpdaterAutomatic.spec.ts [2m([22m[2m23 tests[22m[2m)[22m[32m 130[2mms[22m[39m
+ [32m✓[39m server/__tests__/StartupDelayLifecycle.spec.ts [2m([22m[2m16 tests[22m[2m)[22m[32m 224[2mms[22m[39m
+ [32m✓[39m server/__tests__/serverRuntimeEnv.spec.ts [2m([22m[2m19 tests[22m[2m)[22m[32m 5[2mms[22m[39m
+ [32m✓[39m nodeAccess/__tests__/nodeConnectService.spec.ts [2m([22m[2m15 tests[22m[2m)[22m[32m 19[2mms[22m[39m
+ [32m✓[39m __tests__/nodeRegistryStore.spec.ts [2m([22m[2m9 tests[22m[2m)[22m[32m 12[2mms[22m[39m
+ [32m✓[39m server/services/__tests__/AppDataService.spec.ts [2m([22m[2m13 tests[22m[2m)[22m[32m 11[2mms[22m[39m
+ [32m✓[39m local-file-protocol/__tests__/local-file-response.spec.ts [2m([22m[2m12 tests[22m[2m)[22m[32m 164[2mms[22m[39m
+ [32m✓[39m privateNetwork/__tests__/privateNetworkProxy.spec.ts [2m([22m[2m8 tests[22m[2m)[22m[32m 7[2mms[22m[39m
+ [32m✓[39m application/__tests__/ElectronAutomaticUpdateWiring.spec.ts [2m([22m[2m9 tests[22m[2m)[22m[32m 6[2mms[22m[39m
+ [32m✓[39m updater/__tests__/appUpdaterAutoCheck.spec.ts [2m([22m[2m9 tests[22m[2m)[22m[32m 23[2mms[22m[39m
+ [32m✓[39m server/__tests__/BaseServerManager.spec.ts [2m([22m[2m4 tests[22m[2m)[22m[32m 66[2mms[22m[39m
+ [32m✓[39m server/__tests__/platformServerEnvironment.spec.ts [2m([22m[2m4 tests[22m[2m)[22m[32m 17[2mms[22m[39m
+ [32m✓[39m nodeAutoUpdate/__tests__/decideNodeAutoUpdate.spec.ts [2m([22m[2m36 tests[22m[2m)[22m[32m 4[2mms[22m[39m
+ [32m✓[39m updater/__tests__/appUpdateCheckSchedule.spec.ts [2m([22m[2m9 tests[22m[2m)[22m[32m 21[2mms[22m[39m
+ [32m✓[39m application/__tests__/ElectronNodeRemovalRevocation.spec.ts [2m([22m[2m3 tests[22m[2m)[22m[32m 5[2mms[22m[39m
+ [32m✓[39m local-file-protocol/__tests__/local-file-protocol.spec.ts [2m([22m[2m6 tests[22m[2m)[22m[32m 7[2mms[22m[39m
+ [32m✓[39m __tests__/rendererConsoleDiagnostics.spec.ts [2m([22m[2m6 tests[22m[2m)[22m[32m 4[2mms[22m[39m
+ [32m✓[39m launch-profile/__tests__/electronLaunchProfile.spec.ts [2m([22m[2m6 tests[22m[2m)[22m[32m 38[2mms[22m[39m
+ [32m✓[39m updater/__tests__/appUpdater.spec.ts [2m([22m[2m46 tests[22m[2m)[22m[33m 1361[2mms[22m[39m
+ [32m✓[39m server/__tests__/ServerStatusManager.spec.ts [2m([22m[2m5 tests[22m[2m)[22m[32m 5[2mms[22m[39m
+ [32m✓[39m shell/__tests__/workspace-shell-window.spec.ts [2m([22m[2m4 tests[22m[2m)[22m[32m 3[2mms[22m[39m
+ [32m✓[39m application/__tests__/ElectronInstallPreparation.spec.ts [2m([22m[2m3 tests[22m[2m)[22m[32m 4[2mms[22m[39m
+ [32m✓[39m application/__tests__/managedUpdateSession.spec.ts [2m([22m[2m31 tests[22m[2m)[22m[33m 1758[2mms[22m[39m
+ [32m✓[39m launch-profile/__tests__/e2eDataRootSafety.spec.ts [2m([22m[2m6 tests[22m[2m)[22m[32m 9[2mms[22m[39m
+ [32m✓[39m privateNetwork/__tests__/nodeRequestFetch.spec.ts [2m([22m[2m4 tests[22m[2m)[22m[32m 274[2mms[22m[39m
+ [32m✓[39m browser/__tests__/browser-file-document-request.spec.ts [2m([22m[2m25 tests[22m[2m)[22m[32m 4[2mms[22m[39m
+ [32m✓[39m nodeAutoUpdate/__tests__/nodeAutoUpdateRecord.spec.ts [2m([22m[2m10 tests[22m[2m)[22m[32m 18[2mms[22m[39m
+ [32m✓[39m nodeAutoUpdate/__tests__/nodeUpdateClient.spec.ts [2m([22m[2m8 tests[22m[2m)[22m[33m 418[2mms[22m[39m
+   [33m[2m✓[22m[39m nodeUpdateClient (C1)[2m > [22mgives up on a node that does not answer within the timeout (real fetch) [33m 413[2mms[22m[39m
+ [32m✓[39m links/__tests__/externalLinkIpc.spec.ts [2m([22m[2m5 tests[22m[2m)[22m[32m 8[2mms[22m[39m
+ [32m✓[39m browser/__tests__/browser-tab-page-operations.spec.ts [2m([22m[2m4 tests[22m[2m)[22m[32m 29[2mms[22m[39m
+ [32m✓[39m browser/__tests__/browser-view-factory.spec.ts [2m([22m[2m3 tests[22m[2m)[22m[32m 4[2mms[22m[39m
+ [32m✓[39m server/services/__tests__/HealthChecker.spec.ts [2m([22m[2m9 tests[22m[2m)[22m[32m 85[2mms[22m[39m
+ [32m✓[39m browser/__tests__/browser-session-profile.spec.ts [2m([22m[2m3 tests[22m[2m)[22m[32m 4[2mms[22m[39m
+ [32m✓[39m server/__tests__/serverOutputLogging.spec.ts [2m([22m[2m4 tests[22m[2m)[22m[32m 160[2mms[22m[39m
+ [32m✓[39m server/__tests__/BackendPortBindFaults.spec.ts [2m([22m[2m5 tests[22m[2m)[22m[32m 8[2mms[22m[39m
+ [32m✓[39m browser/__tests__/browser-runtime.spec.ts [2m([22m[2m1 test[22m[2m)[22m[32m 3[2mms[22m[39m
+ [32m✓[39m updater/__tests__/disabledAppUpdater.spec.ts [2m([22m[2m3 tests[22m[2m)[22m[32m 4[2mms[22m[39m
+ [32m✓[39m server/__tests__/WindowsServerManagerShutdown.spec.ts [2m([22m[2m2 tests[22m[2m)[22m[32m 8[2mms[22m[39m
+ [32m✓[39m shell/__tests__/workspace-shell-window-registry.spec.ts [2m([22m[2m3 tests[22m[2m)[22m[32m 4[2mms[22m[39m
+ [32m✓[39m nodeAccess/__tests__/nodeCredentialAttacher.spec.ts [2m([22m[2m4 tests[22m[2m)[22m[32m 4[2mms[22m[39m
+ [32m✓[39m __tests__/logger.spec.ts [2m([22m[2m4 tests[22m[2m)[22m[32m 167[2mms[22m[39m
+ [32m✓[39m application/__tests__/ApplicationShutdown.spec.ts [2m([22m[2m5 tests[22m[2m)[22m[32m 12[2mms[22m[39m
+ [32m✓[39m server/__tests__/ManagedBackendShutdown.spec.ts [2m([22m[2m7 tests[22m[2m)[22m[32m 10[2mms[22m[39m
+ [32m✓[39m updater/__tests__/appUpdateChannelStore.spec.ts [2m([22m[2m9 tests[22m[2m)[22m[32m 26[2mms[22m[39m
+ [32m✓[39m nodeAccess/__tests__/nodeCredentialStore.spec.ts [2m([22m[2m3 tests[22m[2m)[22m[32m 19[2mms[22m[39m
+ [32m✓[39m __tests__/preload.spec.ts [2m([22m[2m5 tests[22m[2m)[22m[32m 221[2mms[22m[39m
+ [32m✓[39m updater/__tests__/electronUpdaterCachedDownload.spec.ts [2m([22m[2m1 test[22m[2m)[22m[32m 12[2mms[22m[39m
+ [32m✓[39m server/__tests__/serverProcessTree.spec.ts [2m([22m[2m5 tests[22m[2m)[22m[32m 107[2mms[22m[39m
+ [32m✓[39m updater/__tests__/appUpdateErrorClassifier.spec.ts [2m([22m[2m4 tests[22m[2m)[22m[32m 7[2mms[22m[39m
+ [32m✓[39m server/__tests__/ServerForceStopTree.spec.ts [2m([22m[2m2 tests[22m[2m)[22m[33m 2008[2mms[22m[39m
+   [33m[2m✓[22m[39m force-stops a wedged server and its whole tree, leaving no process behind [33m 2007[2mms[22m[39m
+ [32m✓[39m browser/__tests__/browser-tab-observers.spec.ts [2m([22m[2m1 test[22m[2m)[22m[32m 3[2mms[22m[39m
+ [32m✓[39m nodeAutoUpdate/__tests__/nodeAutoUpdateIpc.spec.ts [2m([22m[2m4 tests[22m[2m)[22m[32m 22[2mms[22m[39m
+ [32m✓[39m updater/__tests__/appUpdateAutomaticStore.spec.ts [2m([22m[2m4 tests[22m[2m)[22m[32m 24[2mms[22m[39m
+ [32m✓[39m updater/__tests__/appReleasePage.spec.ts [2m([22m[2m3 tests[22m[2m)[22m[32m 8[2mms[22m[39m
+ [32m✓[39m browser/__tests__/browser-screenshot-artifact-writer.spec.ts [2m([22m[2m2 tests[22m[2m)[22m[32m 73[2mms[22m[39m
+ [32m✓[39m __tests__/localFileValidation.spec.ts [2m([22m[2m1 test[22m[2m)[22m[32m 7[2mms[22m[39m
+ [32m✓[39m browser/__tests__/register-browser-shell-ipc-handlers.spec.ts [2m([22m[2m2 tests[22m[2m)[22m[32m 4[2mms[22m[39m
+ [32m✓[39m launch-profile/__tests__/e2eLaunchPreflight.spec.ts [2m([22m[2m1 test[22m[2m)[22m[32m 9[2mms[22m[39m
+ [32m✓[39m launch-profile/__tests__/e2eSecretStoreIsolation.spec.ts [2m([22m[2m3 tests[22m[2m)[22m[32m 4[2mms[22m[39m
+ [32m✓[39m __tests__/appDataPaths.spec.ts [2m([22m[2m1 test[22m[2m)[22m[32m 1[2mms[22m[39m
+ [32m✓[39m server/__tests__/BackendPortAvailability.spec.ts [2m([22m[2m4 tests[22m[2m)[22m[33m 1915[2mms[22m[39m
+   [33m[2m✓[22m[39m reports a conflict from an [::] dual-stack holder (the incident shape) without killing it; recovers once it exits (AC-005) [33m 1086[2mms[22m[39m
+   [33m[2m✓[22m[39m reports real loopback conflict without killing listener; fresh retry succeeds [33m 828[2mms[22m[39m
+ [31m❯[39m server/__tests__/PortOwnerInspectorFaults.spec.ts [2m([22m[2m11 tests[22m[2m | [22m[31m1 failed[39m[2m)[22m[33m 3935[2mms[22m[39m
+   [32m✓[39m actual advisory inspector faults[2m > [22mmissing diagnostic binary returns unavailable without obscuring the conflict[32m 33[2mms[22m[39m
+   [32m✓[39m actual advisory inspector faults[2m > [22mpermission-denied executable returns unavailable[32m 11[2mms[22m[39m
+[31m   [31m×[31m actual advisory inspector faults[2m > [22menforces the real 1000ms subprocess deadline and reaps only its owned child[39m[33m 1012[2mms[22m[39m
+[31m     → ENOENT: no such file or directory, open '/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/port-owner-fault-TQkYaC/child-pid'[39m
+   [33m[2m✓[22m[39m actual advisory inspector faults[2m > [22mrejects over-32KiB output rather than publishing a truncated owner [33m 516[2mms[22m[39m
+   [33m[2m✓[22m[39m actual advisory inspector faults[2m > [22mempty or malformed evidence "" does not fabricate an owner [33m 432[2mms[22m[39m
+   [33m[2m✓[22m[39m actual advisory inspector faults[2m > [22mempty or malformed evidence "unstructured text" does not fabricate an owner [33m 309[2mms[22m[39m
+   [33m[2m✓[22m[39m actual advisory inspector faults[2m > [22mempty or malformed evidence "p0\ncnode\n" does not fabricate an owner [33m 346[2mms[22m[39m
+   [33m[2m✓[22m[39m actual advisory inspector faults[2m > [22mempty or malformed evidence "pNaN\ncnode\n" does not fabricate an owner [33m 307[2mms[22m[39m
+   [33m[2m✓[22m[39m actual advisory inspector faults[2m > [22mempty or malformed evidence "p9007199254740992\ncnode\n" does not fabricate an owner [33m 304[2mms[22m[39m
+   [33m[2m✓[22m[39m actual advisory inspector faults[2m > [22mempty or malformed evidence "p12\ncnode\npbad\n" does not fabricate an owner [33m 307[2mms[22m[39m
+   [33m[2m✓[22m[39m actual advisory inspector faults[2m > [22mdiscards racing/nonzero partial evidence, recovers fresh, then forgets vanished owners [33m 357[2mms[22m[39m
+RESULT {"electron":"42.11.16","cases":[{"id":"AC-002","ok":true,"ms":581,"size":{"width":2560,"height":1800},"tabId":"73b55a"},{"id":"AC-001","ok":true,"ms":168,"size":{"width":2560,"height":1800},"tabId":"73b55a"},{"id":"AC-005","ok":true,"ms":409,"size":{"width":2560,"height":8000},"tabId":"73b55a","boundsBefore":{"x":0,"y":0,"width":1280,"height":900},"boundsAfter":{"x":0,"y":0,"width":1280,"height":900}},{"id":"AC-003","ok":true,"ms":332,"size":{"width":810,"height":1800},"tabId":"551dcf","viewportBefore":[980,2176],"viewportAfter":[980,2176]},{"id":"AC-004","ok":true,"ms":162,"size":{"width":2560,"height":1800},"tabId":"fd92e5","attachedWhileShown":true,"attachedWhileMinimized":false},{"id":"AC-004-restored","ok":true,"ms":43,"size":{"width":2560,"height":1800},"tabId":"fd92e5","attachedAfterRestore":true}]}
+ [32m✓[39m browser/__tests__/browser-screenshot-capture.electron.spec.ts [2m([22m[2m7 tests[22m[2m)[22m[33m 9431[2mms[22m[39m
+ [32m✓[39m browser/__tests__/browser-file-document-request.electron.spec.ts [2m([22m[2m4 tests[22m[2m)[22m[33m 12613[2mms[22m[39m
+
+[31m⎯⎯⎯⎯⎯⎯⎯[39m[1m[41m Failed Tests 1 [49m[22m[31m⎯⎯⎯⎯⎯⎯⎯[39m
+
+[41m[1m FAIL [22m[49m server/__tests__/PortOwnerInspectorFaults.spec.ts[2m > [22mactual advisory inspector faults[2m > [22menforces the real 1000ms subprocess deadline and reaps only its owned child
+[31m[1mError[22m: ENOENT: no such file or directory, open '/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/port-owner-fault-TQkYaC/child-pid'[39m
+[36m [2m❯[22m server/__tests__/PortOwnerInspectorFaults.spec.ts:[2m81:24[22m[39m
+    [90m 79| [39m    [34mexpect[39m(signalSpy)[33m.[39mnot[33m.[39m[34mtoHaveBeenCalled[39m()
+    [90m 80| [39m    signalSpy[33m.[39m[34mmockRestore[39m()
+    [90m 81| [39m    [35mconst[39m pid [33m=[39m [33mNumber[39m([34mreadFileSync[39m(receipt[33m,[39m [32m'utf8'[39m))
+    [90m   | [39m                       [31m^[39m
+    [90m 82| [39m    expect(() => process.kill(pid, 0)).toThrow(expect.objectContaining…
+    [90m 83| [39m    // Restore guard for the shared sentinel checks; no production cal…
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯[22m[39m
+
+
+[2m Test Files [22m [1m[31m1 failed[39m[22m[2m | [22m[1m[32m68 passed[39m[22m[90m (69)[39m
+[2m      Tests [22m [1m[31m1 failed[39m[22m[2m | [22m[1m[32m581 passed[39m[22m[90m (582)[39m
+[2m   Start at [22m 11:59:49
+[2m   Duration [22m 25.75s[2m (transform 1.86s, setup 0ms, collect 6.36s, tests 35.89s, environment 17ms, prepare 5.24s)[22m
+
+ ELIFECYCLE  Command failed with exit code 1.
