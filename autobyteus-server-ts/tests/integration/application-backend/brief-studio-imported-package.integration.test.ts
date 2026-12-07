@@ -856,6 +856,7 @@ describe("Brief Studio imported package integration", () => {
         gateway: applicationBackendState.apiGatewayService!,
         availabilityService,
         lifecycle,
+        linkSettings: {} as never,
       });
       await registerApplicationPageRestRoutes(restApp, {
         pageTokens,

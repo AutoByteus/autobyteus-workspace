@@ -37,6 +37,7 @@ describe("application backend REST routes under /rest prefix", () => {
         gateway: applicationBackendApiGatewayMock as never,
         lifecycle: applicationLifecycleMock as never,
         availabilityService: {} as never,
+        linkSettings: {} as never,
       });
     }, { prefix: "/rest" });
 
