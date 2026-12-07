@@ -45,3 +45,10 @@ My working log while cases run. The result is in `api-e2e-execution-coverage-rep
 | 11:59 | 1 | W-02 | Started | test:electron |
 | 12:00 | 1 | W-02 | Completed | Pass on rerun: whole suite 1 failed / 581 passed: PortOwnerInspectorFaults deadline test ENOENT under load (untouched code; FU-749-06); that file alone 11/11 |
 | 12:03 | 1 | Round 1 | Completed | Fail (HL-09); report and revision record written; W-03…W-06 next round; routed to /code_reviewer for failure-origin review |
+| 12:14 | 2 | setup | Completed | fresh clone of codex/autobyteus-749-api-e2e-r1 + merge of ad01c6a3dd (857cece85c fix, 0f7cb6daf4, CRR-004) = 5a4fb357b7; frozen install |
+| 12:15 | 2 | API-10..12 | Started | whole header-and-links probe on 5a4fb357b7 (fix 857cece85c) |
+| 12:16 | 2 | API-10..12 | Completed | Pass (API-10/run): HL-01…15; HL-09 focusAfterToggle application-links-ask-switch, inPanel true |
+| 12:16 | 2 | W-01a | Started | the two specs that render ApplicationLinksSection |
+| 12:17 | 2 | W-01a | Completed | Pass: 2 files, 16 tests |
+| 12:17 | 2 | W-03 | Started | server test:unit; load 110 (user: heavy runs one at a time) |
+| 12:31 | 2 | W-03 | Completed | Fail: 1 failed / 10043 passed (1190 files): tests/architecture/application-framework-boundaries.test.ts AFB-003 OUTWARD_OWNER_IMPORT: application-package-command-service.ts:25 imports application-orchestration/services/application-link-trust-service (added by 1619dc6c7c, as design SR-007 line 262 says); the rule allows only the catalog-transition seam. Design Impact (preliminary), sent to /code_reviewer |

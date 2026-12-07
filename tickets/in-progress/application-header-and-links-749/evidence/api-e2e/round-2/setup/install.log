@@ -1,0 +1,81 @@
+10.28.2
+Scope: all 13 workspace projects
+Lockfile is up to date, resolution step is skipped
+Progress: resolved 1, reused 0, downloaded 0, added 0
+Packages: +1672
+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+Progress: resolved 1672, reused 0, downloaded 77, added 75
+Progress: resolved 1672, reused 0, downloaded 208, added 204
+Progress: resolved 1672, reused 0, downloaded 297, added 293
+Progress: resolved 1672, reused 0, downloaded 353, added 355
+Progress: resolved 1672, reused 0, downloaded 440, added 427
+Progress: resolved 1672, reused 0, downloaded 500, added 502
+Progress: resolved 1672, reused 0, downloaded 582, added 583
+Progress: resolved 1672, reused 0, downloaded 625, added 627
+Progress: resolved 1672, reused 0, downloaded 656, added 657
+Progress: resolved 1672, reused 0, downloaded 722, added 717
+Progress: resolved 1672, reused 0, downloaded 798, added 799
+Progress: resolved 1672, reused 0, downloaded 906, added 906
+Progress: resolved 1672, reused 0, downloaded 1004, added 1006
+Progress: resolved 1672, reused 0, downloaded 1088, added 1087
+Progress: resolved 1672, reused 0, downloaded 1221, added 1221
+Progress: resolved 1672, reused 0, downloaded 1328, added 1332
+Progress: resolved 1672, reused 0, downloaded 1424, added 1428
+Progress: resolved 1672, reused 0, downloaded 1507, added 1511
+Progress: resolved 1672, reused 0, downloaded 1568, added 1572
+Progress: resolved 1672, reused 0, downloaded 1650, added 1653
+Progress: resolved 1672, reused 0, downloaded 1655, added 1659
+Progress: resolved 1672, reused 0, downloaded 1658, added 1662
+Progress: resolved 1672, reused 0, downloaded 1661, added 1665
+Progress: resolved 1672, reused 0, downloaded 1663, added 1666
+Progress: resolved 1672, reused 0, downloaded 1664, added 1668
+Progress: resolved 1672, reused 0, downloaded 1665, added 1669
+Progress: resolved 1672, reused 0, downloaded 1666, added 1670
+Progress: resolved 1672, reused 0, downloaded 1667, added 1670
+Progress: resolved 1672, reused 0, downloaded 1668, added 1672, done
+.../node_modules/@parcel/watcher install$ node scripts/build-from-source.js
+.../node-pty@1.1.0/node_modules/node-pty install$ node scripts/prebuild.js || node-gyp rebuild
+.../node_modules/protobufjs postinstall$ node scripts/postinstall
+.../node_modules/@prisma/engines postinstall$ node scripts/postinstall.js
+.../esbuild@0.27.3/node_modules/esbuild postinstall$ node install.js
+.../node-pty@1.1.0/node_modules/node-pty install: [32m> Checking prebuilds...[0m
+.../node_modules/@parcel/watcher install: Done
+.../node-pty@1.1.0/node_modules/node-pty install: Done
+.../node_modules/protobufjs postinstall: Done
+.../node-pty@1.1.0/node_modules/node-pty postinstall$ node scripts/post-install.js
+.../node_modules/vue-demi postinstall$ node -e "try{require('./scripts/postinstall.js')}catch(e){}"
+.../node-pty@1.1.0/node_modules/node-pty postinstall: [32m> Cleaning release folder...[0m
+.../node-pty@1.1.0/node_modules/node-pty postinstall: [32m> Moving conpty.dll...[0m
+.../node-pty@1.1.0/node_modules/node-pty postinstall:   SKIPPED (not Windows)
+.../node-pty@1.1.0/node_modules/node-pty postinstall: Done
+.../esbuild@0.28.2/node_modules/esbuild postinstall$ node install.js
+.../node_modules/vue-demi postinstall: Done
+.../sharp@0.33.5/node_modules/sharp install$ node install/check
+.../esbuild@0.27.3/node_modules/esbuild postinstall: Done
+.../esbuild@0.28.2/node_modules/esbuild postinstall: Done
+.../node_modules/@prisma/engines postinstall: Done
+.../sharp@0.33.5/node_modules/sharp install: Done
+.../prisma@5.22.0/node_modules/prisma preinstall$ node scripts/preinstall-entry.js
+.../prisma@5.22.0/node_modules/prisma preinstall: Done
+.../node_modules/@prisma/client postinstall$ node scripts/postinstall.js
+.../node_modules/@prisma/client postinstall: prisma:warn We could not find your Prisma schema in the default locations (see: https://pris.ly/d/prisma-schema-location).
+.../node_modules/@prisma/client postinstall: If you have a Prisma schema file in a custom path, you will need to run
+.../node_modules/@prisma/client postinstall: `prisma generate --schema=./path/to/your/schema.prisma` to generate Prisma Client.
+.../node_modules/@prisma/client postinstall: If you do not have a Prisma schema file yet, you can ignore this message.
+.../node_modules/@prisma/client postinstall: Done
+ WARN  Failed to create bin at /private/tmp/api749r2/wt/applications/brief-studio/node_modules/.bin/autobyteus-app. ENOENT: no such file or directory, open '/private/tmp/api749r2/wt/autobyteus-application-devkit/dist/cli.js'
+ WARN  Failed to create bin at /private/tmp/api749r2/wt/applications/socratic-math-teacher/node_modules/.bin/autobyteus-app. ENOENT: no such file or directory, open '/private/tmp/api749r2/wt/autobyteus-application-devkit/dist/cli.js'
+
+autobyteus-ts postinstall$ node ./scripts/fix-node-pty-permissions.mjs
+autobyteus-ts postinstall: [node-pty-fix] repaired: /private/tmp/api749r2/wt/node_modules/.pnpm/node-pty@1.1.0/node_modules/node-pty/prebuilds/darwin-arm64/spawn-helper
+autobyteus-ts postinstall: Done
+ WARN  Failed to create bin at /private/tmp/api749r2/wt/applications/brief-studio/node_modules/.bin/autobyteus-app. ENOENT: no such file or directory, open '/private/tmp/api749r2/wt/applications/brief-studio/node_modules/@autobyteus/application-devkit/dist/cli.js'
+ WARN  Failed to create bin at /private/tmp/api749r2/wt/applications/socratic-math-teacher/node_modules/.bin/autobyteus-app. ENOENT: no such file or directory, open '/private/tmp/api749r2/wt/applications/socratic-math-teacher/node_modules/@autobyteus/application-devkit/dist/cli.js'
+╭ Warning ─────────────────────────────────────────────────────────────────────╮
+│                                                                              │
+│   Ignored build scripts: @google/genai@2.24.0.                               │
+│   Run "pnpm approve-builds" to pick which dependencies should be allowed     │
+│   to run scripts.                                                            │
+│                                                                              │
+╰──────────────────────────────────────────────────────────────────────────────╯
+Done in 42.3s using pnpm v10.28.2
