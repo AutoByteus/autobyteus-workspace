@@ -6,6 +6,7 @@
 | --- | --- | --- | --- | --- | --- |
 | CRR-001 | `code-review-report.md` | Implementation Review, IR-001 | N/A | Pass | — |
 | CRR-002 | `api-e2e-test-review-report.md` | Proportional test-code review, API-REV-001 Pass | N/A (first test review) | Pass | — |
+| CRR-003 | `code-review-report.md` | Implementation Review (Targeted Delta, base merge), IR-002 / DR-001 | Pass | Fail (Local Fix) | CR-001 |
 
 ## Revision Entries
 
@@ -58,3 +59,28 @@ None.
 - Material score or classification changes: none
 - Recommended recipient: `/delivery_engineer`
 - Remaining risks or uncertainty: the release gate (DEC-008, step 11); `pnpm release:test`; AC-003's paid Codex turn accepted (DEC-012).
+
+### CRR-003 — Review of the base merge (IR-002, DR-001)
+
+- Canonical review report updated: `code-review-report.md` (section "Round 2" and Latest Authoritative Result)
+- Review entry point and round: Implementation Review, round 2
+- Review scope: `Targeted Delta Review` of merge `3a662cec26` (remerge diff plus the meeting points; 85 incoming non-ticket files)
+- Triggering role, report path, and finding or scenario IDs: `/implementation_engineer`, `implementation-handoff.md` (IR-002); delivery DR-001 (Blocked on conflicts)
+- Relevant solution revision IDs: SR-009
+- Relevant architecture-review revision IDs: N/A
+- Relevant implementation revision IDs: IR-002
+- Relevant API/E2E revision IDs: API-REV-001
+- Relevant delivery revision IDs: DR-001
+- Prior authoritative result: Pass (CRR-001 source, CRR-002 tests)
+- Current authoritative result: Fail, Local Fix CR-001
+- What changed in the review result and why: both hand resolutions are correct (`peer-pairing.ts:218`; `remote_collaboration.md`). The merge left NAS-64 and NAS-65 defined twice (736 Your VPN and 739 computer routes) in `node_access_model.md`, which the architecture coverage test cannot see because it dedups IDs. My extra run on the merged tree: 5 unit folders, 582 tests passed.
+- Supported product scenario / material-premise basis changes: none.
+
+#### Prior Finding Resolution
+
+None (no prior source finding).
+
+- New or remaining finding IDs: CR-001
+- Material score or classification changes: Naming Quality 9.4 → 9.0 until CR-001 is fixed
+- Recommended recipient: `/implementation_engineer`
+- Remaining risks or uncertainty: the release gate (DEC-008) as before.

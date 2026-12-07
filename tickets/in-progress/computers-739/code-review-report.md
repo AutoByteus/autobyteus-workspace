@@ -22,6 +22,31 @@
 - Trigger: `/implementation_engineer` IR-001 (code `e180c02607`, panel probe `cb0b5db523`, docs `0912e2f186`; base `origin/personal` `7bba46634d`). The worktree is clean apart from the untracked `*/dist` folders; the commits were read with `git show`/`git diff`.
 - Failure-origin fields: N/A
 
+## Round 2 — Base Merge Review (CRR-003)
+
+- Trigger: `/implementation_engineer` IR-002, the Local Fix for DR-001 (merge conflicts). Merge `3a662cec26` of origin/personal `74c8df2408` into `25eaacb0c7`; handoff and evidence `6ecdf69a9b`. The base brought stable 1.5.15 (autobyteus-756) and Your VPN (autobyteus-736): 85 non-ticket files.
+- Review Scope: `Targeted Delta Review` of the merge's meeting points. The ticket's own code is unchanged since CRR-001, so CRR-001's evidence for it stands.
+- Hand resolutions (`git show --remerge-diff 3a662cec26`): two.
+  - `peer-pairing.ts:218`: 736's `on?.provider ?? await this.routedProviderFor(address)` with 739's `computer: input.computer ?? false`. Correct. `routedProviderFor` catches its own errors and answers `null` (`:407-409`), so a computer's pairing gains no new failure. A computer's node address is `127.0.0.1:<port>`, which is outside every VPN's accepted ranges, so its record keeps `provider: null`.
+  - `docs/modules/remote_collaboration.md`, the peer record paragraph: correct, with no `sandbox` left.
+- Other meeting points checked:
+  - The incoming files name no `sandbox` concept: grep over the 85 base files, apart from other meanings.
+  - The migration registry and `released-migration-order.json` are unchanged by the base, so 739's migration stays appended after every released one.
+  - 736's admission change adds VPN ranges only; the loopback path computer nodes use is unaffected.
+  - `api/rest/index.ts` merged both changes.
+  - My run of `tests/unit/{node-access,private-network,remote-access,remote-collaboration,extensions}` on the merged tree: 69 files, 582 tests passed. This adds to the implementer's IMP-16/17/18.
+- **CR-001 (Local Fix, implementation; this ticket): duplicate node-access scenario IDs after the merge.**
+  - 736 added NAS-64 to NAS-67 (Your VPN), and 739 added NAS-64 and NAS-65 (the computer routes). `docs/design/node_access_model.md:184-190` now has two rows each for NAS-64 and NAS-65.
+  - The tests cite them ambiguously: `network-admission.test.ts:113` and `private-network-resolver.test.ts:123` for 736, `node-route-permissions.test.ts:95` for 739.
+  - The guard `tests/architecture/node-access-boundaries.test.ts:91` collects the IDs into a `Set`, so the duplicate passes, and each side's tests "cover" the other side's rows.
+  - Consequence: one ID with two meanings (Principle 15) in the contract every node-access test cites. A later change to "NAS-64" cannot tell which scenario it touches, and coverage of either row is no longer proven.
+  - Required action:
+    - renumber 739's rows to the next free IDs, NAS-68 and NAS-69, in `node_access_model.md:189-190`;
+    - change the 739 test title in `node-route-permissions.test.ts:95`;
+    - change any 739 ticket text that cites them (the handoff).
+  - Per the team rule (project-documents: the local check for a problem a later stage caught), also make the architecture test refuse duplicate IDs in the contract table: compare the matched IDs with their `Set`.
+- Round result: **Fail**, with one Local Fix owned by implementation. After it: a targeted source review. API/E2E's results stand, because no product code changes; API/E2E decides by its reuse rules.
+
 ## Routing Classification Review
 
 - Task size: `Large`; architectural risk: `High`; route: Implementation Review; independent source review required: `Yes`.
@@ -185,9 +210,8 @@ N/A (Pass).
 
 ## Latest Authoritative Result
 
-- Review Decision: **Pass** (CRR-001)
-- Review Entry Point: Implementation Review (Full Review)
+- Review Decision: **Fail** (round 2, CRR-003, the base merge): CR-001, duplicate NAS-64/NAS-65 IDs, a `Local Fix` owned by implementation. The two hand resolutions are correct; CRR-001's pass for the ticket's own code stands.
+- Review Entry Point: Implementation Review (Targeted Delta Review of the merge)
 - Supported Product Scenario Gate: Pass; Material-Premise Gate: Pass
-- Score Summary: 9.4 average; every category at or above 9.2
-- Recommended Recipient: `/api_e2e_engineer`
-- Notes: the handoff's "Not run" list plus the TESTING.md tool-unit rule (whole unit, integration and E2E suites, gated tool-list search) are API/E2E's.
+- Score Summary: unchanged from CRR-001 (9.4), except Naming Quality 9.0 (CR-001) until fixed
+- Recommended Recipient: `/implementation_engineer`
