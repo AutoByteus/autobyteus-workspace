@@ -1,0 +1,12 @@
+Founder's desktop node, read-only, 2026-12-06 20:57-20:58 UTC, about 5 minutes after the extension update to 1.1.0.
+Nothing was changed, no sign-in or pairing, no key read or used. Addresses and device names are left out (public repository).
+
+extensions/private-network-tailscale/data/state/membership.json: {"joined":true,"keyExpiry":"2027-05-31T04:32:03Z"}
+Network program: autobyteus-tailscale (0.2.0 per extension.log) running; no autobyteus-network (0.1.0) process left.
+Its established connections: one to Tailscale's control server (port 80), one to a Tailscale DERP relay (port 443).
+extension.log since the update: no join, sign-in or login-link line.
+Paired nodes on the private network (peers.json, provider private-network-tailscale): 1.
+Open tunnels through the program's local relay at the time of the check: 0.
+This Mac's own Tailscale app: Stopped (so no second vantage point from this computer).
+Not available without the node's key: the extension's own status answer, and a request to the paired node through the relay
+(the relay requires a per-run credential that only the server holds).

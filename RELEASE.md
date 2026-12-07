@@ -498,8 +498,10 @@ the log line that shows it, the action and the result in the delivery report.
 - **The platform's** (GitHub runners, Apple notarization or stapling, an app
   store, a package CDN, the network): the same commit would pass on a rerun.
   Examples: "The job was not acquired by Runner", `NSURLErrorDomain … The
-  network connection was lost` followed by "staple … failed", and
-  `ERR_PNPM_FETCH_503`. Rerun only the failed jobs (below).
+  network connection was lost` followed by "staple … failed",
+  `ERR_PNPM_FETCH_503`, and on the iOS workflow's simulator tests "The test
+  runner hung before establishing connection" (v1.5.15-beta.12: the rerun
+  passed). Rerun only the failed jobs (below).
 - **Ours** (our code, configuration, scripts, dependencies or workflow files):
   the same commit would fail again, so do not keep rerunning it.
   1. Hand it to API/E2E with the run, the job and the failing log lines.
@@ -881,7 +883,9 @@ Nothing in that repository is released without the founder's word.
 
 - **Order, each step on the founder's word:** release the program
   (`v<version>`) → fill each platform's archive SHA-256 (`PROGRAM_SHA256`, from
-  that release's `SHA256SUMS`) into the extension package → release the package
+  that release's `SHA256SUMS`) into the extension package, whose test then
+  asserts a SHA-256 per platform (its placeholder-refusal test keeps its own
+  placeholder fixture) → release the package
   (`private-network-tailscale-v<version>`) → its catalog entry and the catalog → the
   AutoByteus app that uses it. A package whose `PROGRAM_SHA256` still holds
   placeholders is never released, and until the catalog lists

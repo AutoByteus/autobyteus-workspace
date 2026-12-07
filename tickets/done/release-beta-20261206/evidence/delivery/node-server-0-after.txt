@@ -1,0 +1,43 @@
+== 20261206_peer_private_network_provider-2026-12-06T20-38-13-353Z.log
+migrationId=20261206_peer_private_network_provider
+displayName=Peer private-network provider migration
+statusSummary={"scannedCount":1,"migratedCount":0,"skippedCount":1,"failedCount":0}
+error=
+details=
+{"itemId":"remote-collaboration/peers","filePath":"/home/autobyteus/data/remote-collaboration/peers.json","status":"SKIPPED","message":"Every peer paired over the private network already names its provider."}
+== 20261206_extension_private_network_tailscale_id-2026-12-06T20-38-13-346Z.log
+migrationId=20261206_extension_private_network_tailscale_id
+displayName=Tailscale extension id migration
+statusSummary={"scannedCount":1,"migratedCount":0,"skippedCount":1,"failedCount":0}
+error=
+details=
+{"itemId":"extensions/private-network","filePath":"/home/autobyteus/data/extensions/private-network","status":"SKIPPED","message":"private-network is not installed."}
+== 20261204_application_short_folders-2026-12-06T20-38-13-339Z.log
+migrationId=20261204_application_short_folders
+displayName=Short application folder names
+statusSummary={"scannedCount":0,"migratedCount":0,"skippedCount":0,"failedCount":0}
+error=
+details=
+health http 200
+error-level log lines since start: 15
+Created agent session 2561baea-1d06-4daf-866f-46914b74ef80 for run project_task_manager_2f41a1df4e464bf2aa8970327d9d7ad0
+Agent WebSocket connected: session=2561baea-1d06-4daf-866f-46914b74ef80, run=project_task_manager_2f41a1df4e464bf2aa8970327d9d7ad0
+Agent websocket attached for run project_task_manager_5def73d0ea524e15bf96b1b228286a1b
+Created agent session e547cfcc-81de-484e-b6fc-73b1ca508c88 for run project_task_manager_5def73d0ea524e15bf96b1b228286a1b
+Agent WebSocket connected: session=e547cfcc-81de-484e-b6fc-73b1ca508c88, run=project_task_manager_5def73d0ea524e15bf96b1b228286a1b
+Memory Sync background cycle completed.
+_global
+-- restart-resume:
+{
+  "runs": [
+    {
+      "rootSubjectKind": "agent",
+      "rootRunId": "project_task_manager_2f41a1df4e464bf2aa8970327d9d7ad0"
+    },
+    {
+      "rootSubjectKind": "agent",
+      "rootRunId": "project_task_manager_5def73d0ea524e15bf96b1b228286a1b"
+    }
+  ]
+}
+93629       01:11 /usr/bin/node /home/autobyteus/server-packages/packages/1.5.15-beta.12/dist/app.js --host 0.0.0.0 --port 8000 --data-dir /
