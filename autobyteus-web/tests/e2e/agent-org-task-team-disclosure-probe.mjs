@@ -148,6 +148,8 @@ const graphQlData = (operationName, query) => {
   }
   if (operationName === 'GetAllWorkspaces' || query.includes('workspaces')) return { workspaces: [] };
   if (operationName === 'GetServerSettings' || query.includes('serverSettings')) return { serverSettings: [] };
+  // Baseline fix (autobyteus-751 API/E2E): delegated rows ask which Task their workers are on (autobyteus-260); none here.
+  if (operationName === 'GetTaskWorkerTasks' || query.includes('taskWorkerTasks')) return { taskWorkerTasks: [] };
   return {};
 };
 
@@ -214,6 +216,8 @@ try {
   await page.routeWebSocket(/\/ws\/update-notifications(\?|$)/, () => undefined);
   // autobyteus-461 SR-082: the window holds the shown runs' statuses on `/ws/run-status`; the fixture has no backend.
   await page.routeWebSocket(/\/ws\/run-status(\?|$)/, () => undefined);
+  // Baseline fix (autobyteus-751 API/E2E): the Task worker store retains the Projects change feed; the fixture has no backend.
+  await page.routeWebSocket(/\/ws\/projects(\?|$)/, (ws) => ws.send(JSON.stringify({ type: 'connected' })));
   await page.goto(`${baseUrl}${routePath}`, { waitUntil: 'domcontentloaded', timeout: timeoutMs });
   await page.locator('[data-test="ttrc-disclosure-probe-root"]').waitFor({ state: 'visible' });
   await page.waitForFunction(() => Boolean(window.__taskTeamDisclosureProbe));
