@@ -10,7 +10,9 @@
 // Cases: CP-01 a ready computer's tile connects (screen drawn) beside a starting computer's card; the node-desktop
 // error card and its Retry. CP-02 Open computer on the successful card focuses the tile; the running card has no
 // button. CP-03 a stream that ends gone shows the gone overlay and asks the node again; once the node lists none, the
-// empty state. CP-04 the list's error state and its Retry. CP-05 zh-CN labels. Screenshots of each state.
+// empty state. CP-04 the list's error state and its Retry. CP-05 zh-CN labels. CP-06 typing in View changes nothing
+// in the computer's Chromium; in Control it opens the typed address (read through CDP inside the container).
+// Screenshots of each state.
 // Usage: node tests/e2e/computers-panel-probe.mjs --image=<base image with the Chromium switch> [--output-dir=...]
 import { createWriteStream, existsSync } from 'node:fs';
 import http from 'node:http';
@@ -196,6 +198,38 @@ try {
   check('CP-02', 'Open computer on the successful card (only) focuses and connects its tile', cardButtons === 1 && /Open computer/.test(cardLabel)
     && streams.slice(before).some((s) => s.computerId === REAL && s.mode === 'view'), { cardButtons, cardLabel, newStreams: streams.slice(before) });
 
+  // CP-06: what the user types reaches the computer's Chromium only in Control. The stub passes every byte the page
+  // sends, so View's "no input" is the page's own (the node's input filter is unit-tested).
+  const pageUrls = () => {
+    const listed = docker('exec', container, 'curl', '-s', 'http://127.0.0.1:9222/json/list');
+    try { return JSON.parse(listed.stdout).map((target) => String(target.url)); } catch { return []; }
+  };
+  const typeUrl = async (text) => {
+    const box = await tile(REAL).locator('canvas').first().boundingBox();
+    await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2);
+    await page.keyboard.press('Control+l');
+    await sleep(500);
+    await page.keyboard.type(text, { delay: 40 });
+    await page.keyboard.press('Enter');
+    await sleep(3_000);
+  };
+  await typeUrl('about:blank#cmp739view');
+  const afterView = pageUrls();
+  const beforeControl = streams.length;
+  await tile(REAL).locator('[data-testid="desktop-tile-mode"]').click();
+  await page.waitForFunction(() => /control/i.test(document.querySelector('[data-testid="desktop-tile-status"]')?.textContent ?? ''), null, { timeout: 30_000 }).catch(() => undefined);
+  await sleep(2_000);
+  const controlStatus = await tile(REAL).locator('[data-testid="desktop-tile-status"]').innerText();
+  await typeUrl('about:blank#cmp739control');
+  const afterControl = pageUrls();
+  await shot('CP-06-control-typed');
+  check('CP-06', 'View sends no input; in Control, typing reaches the computer\'s Chromium', afterView.length > 0
+    && !afterView.some((url) => url.includes('cmp739view')) && afterControl.some((url) => url.includes('cmp739control'))
+    && streams.slice(beforeControl).some((s) => s.computerId === REAL && s.mode === 'control'),
+  { afterView, afterControl, controlStatus, newStreams: streams.slice(beforeControl) });
+  await tile(REAL).locator('[data-testid="desktop-tile-mode"]').click();
+  await sleep(1_000);
+
   // CP-03
   await page.evaluate(() => window.__computersProbe.select('probe-run-b'));
   await tile(GONE).waitFor({ timeout: 30_000 });
@@ -240,7 +274,9 @@ try {
   await shot('CP-05b-zh-empty');
   check('CP-05', 'zh-CN labels', zhTitle === `电脑 ${REAL}` && zhCard.includes('打开电脑') && /[一-鿿]/.test(zhEmpty), { zhTitle, zhCard, zhEmpty });
 
-  const unexpectedErrors = evidence.browserErrors.filter((text) => !/WebSocket|4404|COMPUTER_DESKTOP|computers\]|50[03] \((Internal Server Error|Service Unavailable)\)|ApolloError|Failed to fetch|ERR_CONNECTION_REFUSED/.test(text));
+  // Expected: the stub's refusals and errors, and noVNC's clipboard sync on focus in Control ("Clipboard read
+  // failed"), refused because the probe does not grant clipboard access (granting it would send this Mac's clipboard).
+  const unexpectedErrors = evidence.browserErrors.filter((text) => !/WebSocket|4404|COMPUTER_DESKTOP|computers\]|50[03] \((Internal Server Error|Service Unavailable)\)|ApolloError|Failed to fetch|ERR_CONNECTION_REFUSED|Clipboard read failed: +NotAllowedError/.test(text));
   evidence.unexpectedBrowserErrors = unexpectedErrors;
   if (unexpectedErrors.length) evidence.failures.push('browser errors');
   evidence.result = evidence.failures.length === 0 ? 'Pass' : 'Fail';
