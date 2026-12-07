@@ -1,0 +1,132 @@
+{
+  "mode": "real-stack",
+  "startedAt": "2026-12-07T12:59:37.550Z",
+  "stackRoot": "/private/tmp/api685h/clone",
+  "stackHead": "c63eb934eb",
+  "dirty": [
+    "M autobyteus-web/tests/e2e/owner-scoped-file-reads-probe.mjs"
+  ],
+  "platform": "darwin-arm64",
+  "node": "v22.23.1",
+  "cpus": 10,
+  "loadAtStart": [
+    34.6,
+    60.5,
+    59
+  ],
+  "cases": {
+    "T-API": {
+      "result": "Not Run (filtered)",
+      "description": "Server time of owner-scoped list and content reads, member run-id reads and a scanning control (AC-010, QR-001, QR-002)"
+    },
+    "B-001": {
+      "result": "Not Run (filtered)",
+      "description": "Desktop: a delegated copy's file opens through the hub route (AC-001, REQ-007)"
+    },
+    "B-002": {
+      "result": "Not Run (filtered)",
+      "description": "Desktop: a Team run's configured member and team task agent files open through the team route (AC-002, AC-003, REQ-007)"
+    },
+    "B-003": {
+      "result": "Fail",
+      "description": "Desktop: an Org run's direct agent, member-team member, org-root and member-team task agent files open through the org route (AC-004, AC-005, REQ-007)",
+      "ms": 62128,
+      "message": "Timed out: the manager's view with its Org tabs"
+    },
+    "B-008": {
+      "result": "Fail",
+      "description": "Desktop: a tab picked while an Org opens at a member stays (autobyteus-685 REQ-H1, FU-751-04): a member click, then Artifacts at once",
+      "ms": 31865,
+      "message": "locator.click: Timeout 30000ms exceeded.\nCall log:\n  - waiting for locator('[data-test=\"right-side-tab-list\"]').getByText('Artifacts', { exact: true })\n    - locator resolved to <button role=\"tab\" data-v-d42eb971=\"\" data-v-0cfca117=\"\" aria-selected=\"false\" data-tab-name=\"artifacts\" class=\"tab-button relative shrink-0 whitespace-nowrap px-5 py-3 font-medium text-base transition-all duration-200 ease-out focus:outline-none focus:ring-2 focus:ring-blue-500/20 text-gray-600 hover:text-gray-900 hover:bg-gray-50\">…</button>\n  - attempting click action\n    - waiting for element to be visible, enabled and stable\n    - element is not stable\n  - retrying click action\n    - waiting for element to be visible, enabled and stable\n  - element was detached from the DOM, retrying\n"
+    },
+    "B-009": {
+      "result": "Fail",
+      "description": "Desktop: a tab picked while a Team opens at a member stays (autobyteus-685 REQ-H1, the Team case of B-008): a member click, then Artifacts at once",
+      "ms": 1731,
+      "message": "locator.click: Error: strict mode violation: locator('[data-test=\"workspace-team-member-osr_team_abd912f305284f6380da89ddc255b107-/manager\"]') resolved to 2 elements:\n    1) <div inert=\"\" tabindex=\"0\" aria-level=\"1\" role=\"treeitem\" data-v-6491131e=\"\" data-v-0a39d3e0=\"\" aria-hidden=\"true\" data-tree-depth=\"0\" aria-selected=\"false\" data-node-kind=\"agent\" data-row-kind=\"stable_member\" data-member-address=\"/manager\" title=\"Agent · manager · /manager\" aria-label=\"Agent, manager, level 1, offline, /manager\" data-team-run-id=\"osr_team_abd912f305284f6380da89ddc255b107\" data-test=\"workspace-team-member-osr_team_abd912f305284f6380da89ddc255b107-/manager\" class=\"workspace-team-exe…>…</div> aka locator('[data-test=\"workspace-team-member-osr_team_abd912f305284f6380da89ddc255b107-/manager\"]').first()\n    2) <div tabindex=\"0\" aria-level=\"1\" role=\"treeitem\" data-v-6491131e=\"\" data-v-0a39d3e0=\"\" data-tree-depth=\"0\" aria-expanded=\"true\" aria-selected=\"false\" data-node-kind=\"agent\" data-row-kind=\"stable_member\" data-member-address=\"/manager\" title=\"Agent · manager · /manager\" aria-label=\"Agent, manager, level 1, offline, /manager\" data-team-run-id=\"osr_team_abd912f305284f6380da89ddc255b107\" data-test=\"workspace-team-member-osr_team_abd912f305284f6380da89ddc255b107-/manager\" class=\"workspace-team-execution-…>…</div> aka getByRole('treeitem', { name: 'Agent, manager, level 1,' })\n\nCall log:\n  - waiting for locator('[data-test=\"workspace-team-member-osr_team_abd912f305284f6380da89ddc255b107-/manager\"]')\n"
+    },
+    "B-004": {
+      "result": "Not Run (filtered)",
+      "description": "Desktop: a standalone run's own file opens through the run route (AC-006)"
+    },
+    "B-005": {
+      "result": "Not Run (filtered)",
+      "description": "Desktop: a delegated copy's deleted file shows \"File not found\" through the hub route (AC-001 alternate, REQ-008)"
+    },
+    "B-006": {
+      "result": "Not Run (filtered)",
+      "description": "Mobile (Phone Access): an agent run's file opens in the mobile Artifacts view through the run route (AC-012, REQ-007)"
+    },
+    "B-007": {
+      "result": "Not Run (filtered)",
+      "description": "Mobile (Phone Access): a Team run member's file opens in the mobile Artifacts view through the team route (AC-012, REQ-007)"
+    }
+  },
+  "cleanup": {
+    "frontend": {
+      "pid": 95667,
+      "status": "terminated",
+      "exit": "SIGTERM"
+    },
+    "backend": {
+      "pid": 95599,
+      "status": "terminated",
+      "exit": 0
+    },
+    "dataCopyRemoved": "/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/owner-scoped-reads-run-miZpf7"
+  },
+  "failures": [
+    "B-003",
+    "B-008",
+    "B-009"
+  ],
+  "seed": {
+    "from": "/private/tmp/api685h/seed",
+    "copy": "/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/owner-scoped-reads-run-miZpf7",
+    "unrelatedTeamRuns": 0,
+    "memoryFolders": {
+      "agent_org_run_history_index.json": 0,
+      "agent_orgs": 1,
+      "agent_teams": 2,
+      "agents": 7,
+      "episodic": 1,
+      "run_history_index.json": 0,
+      "semantic": 3,
+      "semantic-global": 0,
+      "team_run_history_index.json": 0
+    }
+  },
+  "warmUpBrowserErrors": [
+    {
+      "at": 1796648390968,
+      "kind": "console",
+      "text": "Failed to load resource: the server responded with a status of 504 (Outdated Optimize Dep)",
+      "url": "http://127.0.0.1:59618/_nuxt/node_modules/.cache/vite/client/deps/dompurify.js?v=f8bfd613"
+    },
+    {
+      "at": 1796648390968,
+      "kind": "console",
+      "text": "TypeError: Failed to fetch dynamically imported module: http://127.0.0.1:59618/_nuxt/pages/workspace.vue",
+      "url": "http://127.0.0.1:59618/_nuxt/@fs/private/tmp/api685h/clone/node_modules/.pnpm/vue-router@4.6.4_vue@3.5.44_typescript@5.9.3_/node_modules/vue-router/dist/vue-router.mjs?v=94b96aa4"
+    },
+    {
+      "at": 1796648390968,
+      "kind": "console",
+      "text": "[nuxt] error caught during app initialization H3Error: Failed to fetch dynamically imported module: http://127.0.0.1:59618/_nuxt/pages/workspace.vue",
+      "url": "http://127.0.0.1:59618/_nuxt/@fs/private/tmp/api685h/clone/node_modules/.pnpm/nuxt@3.21.11_@oxc-project+types@0.143.0_@parcel+watcher@2.5.6_@types+node@22.19.11_@vue_48df65f25770ced49579eea28c5a5682/node_modules/nuxt/dist/app/nuxt.js?v=94b96aa4"
+    },
+    {
+      "at": 1796648390997,
+      "kind": "console",
+      "text": "[nuxt] error caught during app initialization H3Error: Failed to fetch dynamically imported module: http://127.0.0.1:59618/_nuxt/pages/workspace.vue",
+      "url": "http://127.0.0.1:59618/_nuxt/plugins/uiErrorCapture.client.ts"
+    }
+  ],
+  "browserErrors": [],
+  "finishedAt": "2026-12-07T13:01:40.765Z",
+  "loadAtEnd": [
+    80.5,
+    73.2,
+    64.4
+  ]
+}

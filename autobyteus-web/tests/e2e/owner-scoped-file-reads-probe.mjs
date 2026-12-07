@@ -654,6 +654,31 @@ const journeys = [
     for (const sample of samples) assert(sample.artifacts && !sample.messages, `the panel stays on Artifacts at ${sample.at} ms`, { samples });
     return { samples, pickedAfterClickMs: pickedAt - clickedAt };
   }],
+  ['B-009', 'Desktop: a tab picked while a Team opens at a member stays (autobyteus-685 REQ-H1, the Team case of B-008): a member click, then Artifacts at once', async () => {
+    await freshPage();
+    await page.locator(`[data-test="workspace-team-definition-row-${setup.teamDefinitionId ?? 'osr-team'}"]`).click();
+    const teamRow = page.locator(`[data-test="workspace-team-row-${setup.teamRunId}"]`);
+    await teamRow.waitFor({ timeout: 120000 });
+    if (await teamRow.getAttribute('aria-expanded') !== 'true') await teamRow.locator('xpath=..').locator('[data-test="workspace-team-run-disclosure"]').click();
+    const memberFile = fileOf('team configured member');
+    const clickedAt = Date.now();
+    // Not the inert copy the tree keeps while a row animates (two rows share the data-test for a moment).
+    await page.locator(`[data-test="workspace-team-member-${setup.teamRunId}-/manager"]:not([inert])`).click();
+    // At once: the Team is still opening, so its default (the Team tab) has not been applied yet.
+    await page.locator('[data-test="right-side-tab-list"]').getByText('Artifacts', { exact: true }).click();
+    const pickedAt = Date.now();
+    const selected = () => page.locator('[data-test="right-side-tab-list"] [role="tab"][aria-selected="true"]').getAttribute('data-tab-name').catch(() => null);
+    const panel = () => page.locator('[data-test="right-side-tab-content-shell"]').innerText().catch(() => '');
+    const samples = [];
+    for (const at of [300, 3000, 15000]) {
+      await sleep(Math.max(0, pickedAt + at - Date.now()));
+      const text = (await panel()).replace(/\s+/g, ' ').slice(0, 160);
+      samples.push({ at, selectedTab: await selected(), artifacts: text.includes('AGENT ARTIFACTS') || text.includes(memberFile.path), text });
+    }
+    await shot('B-009-team-open-artifacts-pick');
+    for (const sample of samples) assert(sample.selectedTab === 'artifacts' && sample.artifacts, `the panel stays on Artifacts at ${sample.at} ms`, { samples });
+    return { samples, pickedAfterClickMs: pickedAt - clickedAt };
+  }],
   ['B-004', 'Desktop: a standalone run\'s own file opens through the run route (AC-006)', async () => {
     await freshPage(); const start = Date.now();
     await (await expandAgentGroup()).click();

@@ -112,3 +112,21 @@ Ticket autobyteus-685 (followups-685), Round A, head `5b0a723b0d`. Working root 
 | 08:04 | API-H03 | Completed: Pass | run 3 with an in-page observer: no step lines rendered on success (OBS-E3-1); B's peers and credential rows empty; desktop peers empty |
 | 09:04–09:37 | API-H04 | Completed: Pass | web 6617 (started at load 100: my slip), electron 576, server 9533, typechecks, guards |
 | 09:40 | API-H03 | Completed: Pass | packaged embedded server answers version 1.5.15-beta.7; instance stopped |
+
+## Round H (`c63eb934eb`; my clone `/tmp/api685h/clone`; one heavy run at a time)
+
+| Time (2026-12-07) | Case | Event | Note |
+| --- | --- | --- | --- |
+| 13:56 | API-I04 | Completed: Pass | guards and the audit |
+| 13:56 | API-I01 | Completed: Pass | spec fix 8/8; base 1 failed |
+| 13:57 | API-I02 | Checkpoint | X1, X2: a pick is never released (OBS-H-1) |
+| 13:59–14:08 | API-I03 | Environment | probe-h, h2, h3: Vite cold optimize; a strict-mode locator in my B-009 (fixed with `:not([inert])`); Chrome for Testing refuses every `/ws` (OBS-H-2) |
+| 14:08–14:15 | API-I03 | Checkpoint | system Chrome: B-008 alone 4/4 Pass; after B-003 1 Pass, 2 Fail (loads 160, 144); B-009 Pass |
+| 14:18 | API-I02 | Checkpoint | X3 (pick after the token is cleared, before the scope): Fail on the fix |
+| 14:19–14:33 | — | Held | another agent's phone probe running |
+| 14:33–14:35 | API-I03 | Completed: **Fail** | d1 Pass (pick after the scope); d2 Fail with the trace: token cleared at 83 ms, pick at 84, scope at 93, default at 119 |
+| 14:36 | API-I05 | Started | whole web suite |
+| 14:48 | API-I05 | Completed: Pass | 860 files passed, 1 failed (`projectStore.spec.ts`, unrelated; passes alone 3/3; OBS-H-3) |
+| 14:49 | API-I06 | Started | `build:mobile-web` in my clone, then the whole phone probe with the system Chrome |
+| 15:51 | API-I06 | Completed: Pass | whole phone probe: 131 cases Pass |
+| 15:53 | — | Result | **Fail** (AC-H1, Local Fix) → `/code_reviewer` |

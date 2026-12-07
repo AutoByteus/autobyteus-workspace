@@ -1,0 +1,84 @@
+start 14:18:56 { 138.20 118.73 94.76 }
+end 14:19:07 exit 1
+isElectronBuild false
+[Electron Module] Skipping electron module setup: BUILD_TARGET is not electron
+Duplicated imports "getters", the one from "/private/tmp/api685h/clone/autobyteus-web/stores/agentTeamContextsStore.ts" has been ignored and "/private/tmp/api685h/clone/autobyteus-web/stores/serverStore.ts" is used
+Duplicated imports "getters", the one from "/private/tmp/api685h/clone/autobyteus-web/stores/agentSelectionStore.ts" has been ignored and "/private/tmp/api685h/clone/autobyteus-web/stores/serverStore.ts" is used
+Duplicated imports "actions", the one from "/private/tmp/api685h/clone/autobyteus-web/stores/agentRunStore.ts" has been ignored and "/private/tmp/api685h/clone/autobyteus-web/stores/semanticMemoryFolderStore.ts" is used
+
+ RUN  v3.2.7 /private/tmp/api685h/clone/autobyteus-web
+
+Duplicated imports "getters", the one from "/private/tmp/api685h/clone/autobyteus-web/stores/agentTeamContextsStore.ts" has been ignored and "/private/tmp/api685h/clone/autobyteus-web/stores/serverStore.ts" is used
+Duplicated imports "getters", the one from "/private/tmp/api685h/clone/autobyteus-web/stores/agentSelectionStore.ts" has been ignored and "/private/tmp/api685h/clone/autobyteus-web/stores/serverStore.ts" is used
+Duplicated imports "actions", the one from "/private/tmp/api685h/clone/autobyteus-web/stores/agentRunStore.ts" has been ignored and "/private/tmp/api685h/clone/autobyteus-web/stores/semanticMemoryFolderStore.ts" is used
+stderr | composables/__tests__/useRightSideTabs.apiProbe.spec.ts
+Warning: KaTeX doesn't work in quirks mode. Make sure your website has a suitable doctype.
+
+stdout | composables/__tests__/useRightSideTabs.apiProbe.spec.ts
+serverStore: Initializing server config
+serverStore: Not in Electron environment. Skipping server initialization.
+
+ ❯ composables/__tests__/useRightSideTabs.apiProbe.spec.ts (3 tests | 3 failed) 101ms
+   × API/E2E probe (autobyteus-685 Round H): a pick during an open, later opens > X1: a later open that begins and commits while no tabs host is mounted gets its default at the next mount 39ms
+     → expected 'artifacts' to be 'teamMembers' // Object.is equality
+   × API/E2E probe (autobyteus-685 Round H): a pick during an open, later opens > X2: a scope change with no new open after the picked open: the default of the new scope 32ms
+     → expected 'artifacts' to be 'teamMembers' // Object.is equality
+   × API/E2E probe (autobyteus-685 Round H): a pick during an open, later opens > X3: a pick after the open's route update cleared its token but before its scope arrived keeps the tab (REQ-H1) 29ms
+     → expected 'teamMembers' to be 'artifacts' // Object.is equality
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 3 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  composables/__tests__/useRightSideTabs.apiProbe.spec.ts > API/E2E probe (autobyteus-685 Round H): a pick during an open, later opens > X1: a later open that begins and commits while no tabs host is mounted gets its default at the next mount
+AssertionError: expected 'artifacts' to be 'teamMembers' // Object.is equality
+
+Expected: [32m"[7mteamMember[27ms"[39m
+Received: [31m"[7martifact[27ms"[39m
+
+ ❯ composables/__tests__/useRightSideTabs.apiProbe.spec.ts:59:35
+     57|     target.value = teamTarget('team-B')
+     58|     mount(Host)
+     59|     expect(api().activeTab.value).toBe('teamMembers')
+       |                                   ^
+     60|   })
+     61| 
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/3]⎯
+
+ FAIL  composables/__tests__/useRightSideTabs.apiProbe.spec.ts > API/E2E probe (autobyteus-685 Round H): a pick during an open, later opens > X2: a scope change with no new open after the picked open: the default of the new scope
+AssertionError: expected 'artifacts' to be 'teamMembers' // Object.is equality
+
+Expected: [32m"[7mteamMember[27ms"[39m
+Received: [31m"[7martifact[27ms"[39m
+
+ ❯ composables/__tests__/useRightSideTabs.apiProbe.spec.ts:73:35
+     71|     target.value = teamTarget('team-X')
+     72|     await nextTick()
+     73|     expect(api().activeTab.value).toBe('teamMembers')
+       |                                   ^
+     74|   })
+     75|   it('X3: a pick after the open\'s route update cleared its token but …
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/3]⎯
+
+ FAIL  composables/__tests__/useRightSideTabs.apiProbe.spec.ts > API/E2E probe (autobyteus-685 Round H): a pick during an open, later opens > X3: a pick after the open's route update cleared its token but before its scope arrived keeps the tab (REQ-H1)
+AssertionError: expected 'teamMembers' to be 'artifacts' // Object.is equality
+
+Expected: [32m"[7martifact[27ms"[39m
+Received: [31m"[7mteamMember[27ms"[39m
+
+ ❯ composables/__tests__/useRightSideTabs.apiProbe.spec.ts:84:35
+     82|     target.value = orgTarget('org-1')
+     83|     await nextTick()
+     84|     expect(api().activeTab.value).toBe('artifacts')
+       |                                   ^
+     85|   })
+     86| })
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/3]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  3 failed (3)
+   Start at  14:18:59
+   Duration  7.70s (transform 3.75s, setup 7.04s, collect 13ms, tests 101ms, environment 225ms, prepare 132ms)
+

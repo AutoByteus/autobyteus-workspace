@@ -1,0 +1,8 @@
+start 13:56:16 { 68.20 73.44 61.34 }
+end 13:56:18 exit 0
+! Corepack is about to download https://registry.npmjs.org/pnpm/-/pnpm-10.28.2.tgz
+
+> autobyteus@1.5.15-beta.13 audit:localization-literals /private/tmp/api685h/clone/autobyteus-web
+> node ./scripts/audit-localization-literals.mjs
+
+[audit:localization-literals] Passed with zero unresolved findings.

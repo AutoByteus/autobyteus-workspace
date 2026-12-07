@@ -161,3 +161,17 @@ build input changed, so no fresh-start build is needed.
 | E3-1 revocation outcome | `ElectronNodeRemovalRevocation.spec.ts`, `nodeConnectService.spec.ts` | a failed revocation in the real app | the same app: remove a node that no longer answers |
 | E3-2 embedded server version | route spec; MN-E3-2 (a test server with `AUTOBYTEUS_RELEASE_VERSION=9.9.9-probe`) | the packaged app's own embedded server | `GET /rest/node-update` on the isolated instance's embedded server, from its window |
 | Regression | — | — | the whole web, electron and server unit suites, both typechecks, the guards |
+
+# API/E2E Coverage Investigation — Round H (H1, H2)
+
+Round H, Small / Low, direct, web only. Commit `c63eb934eb` on `codex/followups-685-round-h`; base `origin/personal`
+`f40cb87d18`. The fix is `19d57ba0d5` (`useRightSideTabs.ts`, after `b1c9836c3c`); `c63eb934eb` adds ticket documents
+only. REQ-H1, REQ-H2, AC-H1…AC-H3; design SR-019. Testing guideline: `TESTING.md` (root).
+
+| Item | Existing coverage | Gap | Plan |
+| --- | --- | --- | --- |
+| H1 the pick during an open (Org) | `useRightSideTabs.contextualDefault.spec.ts` (red on the base, H-05); probe case B-008 (the implementer's H-04 base Fail, H-10 Pass) | B-008 ran once at the fix; **no Team case**; nothing about a pick between the open's commit and its scope | the spec red/green myself; B-008 alone and after B-003 several times on the real stack; a **new durable case B-009** (the Team member click, then Artifacts at once); a throwaway spec for the token's lifetime (X1–X3); a throwaway instrumented copy of the probe that logs the intent token, the route, the scope and the selected tab |
+| H1 the bundle | — | `stores/agentTeamRunStore.ts` imports `useRightSideTabs`, so the change is in the phone bundle | the whole phone probe (`test:e2e:mobile-shell`), as `TESTING.md` places it for renderer code in the phone bundle |
+| H2 doc bullet | — | — | the bullet against `agentRunStreamReconnection.ts` (header comment, `attempt()`) and the section's table |
+| H3 scope | — | — | the diff: web files and ticket documents only |
+| Regression | the implementer's 9 spec files (H-11, 115/115) and web typecheck (H-12) at `19d57ba0d5`; **reused**, as the code they exercise is unchanged at `c63eb934eb` | — | the web guards and `audit:localization-literals`; the whole `test:nuxt` (`--maxWorkers=2`) |

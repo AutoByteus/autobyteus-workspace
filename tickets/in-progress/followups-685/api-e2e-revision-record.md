@@ -12,6 +12,7 @@
 | API-REV-E1 | Implementation Engineer, IR-E1 + E-7/E-8 + IR-E3 (E-9), Round E | SR-011, SR-012, SR-014, IR-E1, IR-E3 | N/A (new round) | Pass / 94% |
 | API-REV-E2 | Implementation Engineer, IR-E2-1 and its additions (E2-5, E2-6), Round E2 | SR-013, SR-015, SR-016, SR-017 | N/A (new round) | Pass / 95% |
 | API-REV-E3 | Implementation Engineer, IR-E3-1, Round E3 | SR-018 | N/A (new round) | Pass / 95% |
+| API-REV-H | Implementation Engineer, IR-H1 (direct), Round H round 1 | SR-019, IR-H1 | N/A (new round) | **Fail** (AC-H1) |
 
 ## Revision Entries
 
@@ -161,3 +162,23 @@ None.
 None.
 
 - Current: `Pass`, 95%. Recommended owner: `/delivery_engineer`.
+
+### API-REV-H — Round H: a tab picked during an Org's open; the stale doc bullet
+
+- Trigger: IR-H1, `c63eb934eb` (fix `19d57ba0d5`). Related: SR-019.
+- Durable test paths changed by me: `autobyteus-web/tests/e2e/owner-scoped-file-reads-probe.mjs`, new case B-009 (the Team
+  case).
+- Reused under the skill's rule: the implementer's H-11 (9 spec files, 115/115) and H-12 (web typecheck) at `19d57ba0d5`.
+  `c63eb934eb` changes ticket documents only.
+- Broader validation: the desktop real stack with an in-page trace (API-I03).
+- **Failure (AC-H1).** B-008 failed 3 of 9 under load. The Org open's route update clears the selection intent token about
+  10 ms before the Org's scope arrives, and a pick in that gap is lost to the default. X3 is the deterministic spec.
+  Classification: Local Fix.
+- Observations: OBS-H-1 (a pick is never released; not reachable that I found), OBS-H-2 (Chrome for Testing sends no node
+  credential on WebSocket upgrades; use the system Chrome).
+
+#### Prior Failure Resolution
+
+None.
+
+- Current: **Fail**. Recommended owner: `/code_reviewer` (failure-origin review).

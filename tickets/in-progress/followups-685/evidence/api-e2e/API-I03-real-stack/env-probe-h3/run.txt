@@ -1,0 +1,5 @@
+start 14:06:19 { 18.48 42.43 53.24 }
+end 14:08:18 exit 1
+[2026-12-07T13:06:45.778Z] B-008 start: Desktop: a tab picked while an Org opens at a member stays (autobyteus-685 REQ-H1, FU-751-04): a member click, then Artifacts at once
+[2026-12-07T13:08:18.045Z] B-008 Fail: the panel stays on Artifacts at 300 ms {"samples":[{"at":300,"artifacts":false,"messages":false,"text":""},{"at":3000,"artifacts":false,"messages":false,"text":""},{"at":15000,"artifacts":false,"messages":false,"text":""}]}
+{"result":"Fail","cases":{"T-API":"Not Run (filtered)","B-001":"Not Run (filtered)","B-002":"Not Run (filtered)","B-003":"Not Run (filtered)","B-008":"Fail","B-009":"Not Run (filtered)","B-004":"Not Run (filtered)","B-005":"Not Run (filtered)","B-006":"Not Run (filtered)","B-007":"Not Run (filtered)"},"failures":["B-008"],"cleanup":{"frontend":{"pid":2040,"status":"terminated","exit":"SIGTERM"},"backend":{"pid":1978,"status":"terminated","exit":0},"dataCopyRemoved":"/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/owner-scoped-reads-run-KR22XD"},"evidencePath":"/private/tmp/api685h/probe-h3/evidence.json"}
