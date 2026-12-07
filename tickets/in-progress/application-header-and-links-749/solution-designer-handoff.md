@@ -65,3 +65,5 @@ The Task asked for reproduction, one recommendation each, his yes, a test-first 
 - Release added by the founder (2026-12-07): AutoByteus beta + Application SDK npm release after finalization (requirements-doc.md, Scope). The delivery engineer carries it out at the end.
 - SR-009 (2026-12-07): FU-749-02 moved in (REQ-008). The implementation engineer was told; `/architecture_reviewer` got a narrow re-review. PM note: before delivery updates node 8001, message the PM, who agrees a quiet window with the two project managers who work there.
 - ARCH-REV-005 (SR-009): Pass, 10/10. FU-749-03 recorded (sent with the final result).
+- DEC-005 evidence decision (2026-12-07) sent to `/api_e2e_engineer`.
+- SR-010 (2026-12-07): CRR-005 CR-004 answered with option (a). Sent to the implementation engineer and to `/architecture_reviewer` (narrow). Design case 42 added to docs/design-cases.md.

@@ -11,6 +11,7 @@ The latest `design-review-report.md` is authoritative.
 | ARCH-REV-003 | Round 3, SR-007 (the founder's link box, DEC-003 b') (2026-12-07) | SR-005…SR-007 | Fail | Fail (Design Impact) | 9.8; 8 (category 4) | AR-001, AR-003, AR-004, AR-005 resolved; new AR-006 (Low), AR-007 (Medium) |
 | ARCH-REV-004 | Round 4, SR-008 (2026-12-07) | SR-008 | Fail | Pass | 10; 10 | AR-006, AR-007 resolved; no new finding |
 | ARCH-REV-005 | Round 5 (narrow), SR-009: owner-only application actions (2026-12-07) | SR-009 | Pass | Pass | 10; 10 | No new finding |
+| ARCH-REV-006 | Round 6 (narrow), SR-010: link trust forgotten by the catalog transition owner (CRR-005 CR-004) (2026-12-07) | SR-010 | Pass | Pass | 9.8; 9 (categories 9, 10) | New AR-008 (Low, non-blocking: file map omits the SR-010 removals) |
 
 ## Revision Entries
 
@@ -132,3 +133,29 @@ None.
 - Material classification changes: none (`Medium` / `High`)
 - Score change: none (10).
 - Recommended recipient: `/implementation_engineer` (primary); `/solution_designer` informational
+
+### ARCH-REV-006: Narrow re-review of SR-010
+
+- Canonical design review report: `/Users/normy/autobyteus_org/autobyteus-worktrees/application-header-and-links-749/tickets/in-progress/application-header-and-links-749/design-review-report.md`
+- Review round and trigger: round 6, narrow. Solution Designer's SR-010, answering code review CRR-005 CR-004: SR-007's import from `application-packages` into the trust service broke the architecture test AFB-003.
+- Relevant solution revision IDs: SR-010
+- Prior authoritative decision: Pass (ARCH-REV-005, 10)
+- Current authoritative decision: `Pass` (9.8)
+- What changed:
+  - Forgetting moves to `ApplicationCatalogTransitionService`, which already removes gone applications' secrets in both committed paths: package transitions of every kind, and the single-application reload. It uses a narrow `Pick<…, "forgetApplications">` and logs instead of throwing. Verified in code, including `goneApplicationIds` (removal and dropped-by-update both land there; newly invalid applications do not).
+  - AFB-003 is unchanged and satisfied: packages reach orchestration only through `runPackageTransition`.
+  - REQ-007's widening to "an update that drops it" stays within DEC-003.
+  - Design case 42 is accurate. ARCH-REV-003 to ARCH-REV-005 also passed the SR-007 import without checking the repository's boundary tests; the lesson is recorded in the reviewer's memory.
+- New finding IDs: AR-008 (Low, Design Impact, non-blocking).
+  - The file map lacks rows for removing `linkTrust` from the package command service and the packages composition.
+  - `:387` says the composition and `build-studio-server.ts` stay as they are, but both change against the branch.
+  - The runtime's `hostManagement.linkTrust` should go too.
+- Material classification changes: none (`Medium` / `High`)
+- Score change: 10 → 9.8. Categories 9 (Cleanup Completeness) and 10 (Design Actionability) are 9, for AR-008.
+- Recommended recipient: `/implementation_engineer` (primary); `/solution_designer` informational
+
+#### Prior Finding Resolution
+
+| Finding | Prior state | Current state | Evidence |
+| --- | --- | --- | --- |
+| AR-001…AR-007 | Resolved | Resolved | Unchanged by SR-010 |

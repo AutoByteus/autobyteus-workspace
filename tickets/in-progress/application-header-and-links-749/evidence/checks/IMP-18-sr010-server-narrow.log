@@ -1,0 +1,478 @@
+# source: working tree on ad01c6a3dd + SR-010 change + AFB Vue count; load before: { 97.83 97.97 92.66 }
+
+[1m[30m[46m RUN [49m[39m[22m [36mv4.1.12 [39m[90m/Users/normy/autobyteus_org/autobyteus-worktrees/application-header-and-links-749/autobyteus-server-ts[39m
+
+Prisma schema loaded from prisma/schema.prisma
+Datasource "db": SQLite database "test.db" at "file:/Users/normy/autobyteus_org/autobyteus-worktrees/application-header-and-links-749/autobyteus-server-ts/tests/.tmp/server-data/db/test.db"
+
+Applying migration `20260203074245_init`
+Applying migration `20260208094000_add_external_channel_tables`
+Applying migration `20260209174500_add_channel_message_receipt_turn_id`
+Applying migration `20260209213000_remove_agent_conversation_tables`
+Applying migration `20260210101500_add_agent_avatar`
+Applying migration `20260210192000_add_agent_team_avatar`
+Applying migration `20260211214500_add_sync_columns_and_tombstones`
+Applying migration `20260212070000_remove_workflow_definition`
+Applying migration `20260309103000_add_channel_binding_launch_preset`
+Applying migration `20260310153000_add_channel_binding_team_definition_id`
+Applying migration `20260331102000_remove_channel_bindings_table`
+Applying migration `20260331130000_receipt_lifecycle_and_remove_channel_idempotency`
+Applying migration `20260517090000_add_app_data_migration_records`
+Applying migration `20260624090000_add_token_usage_ledger_events`
+Applying migration `20260625193000_token_usage_component_pricing_explainability`
+Applying migration `20260629120000_add_token_usage_display_fields`
+Applying migration `20260702093000_token_usage_execution_address`
+Applying migration `20260726090000_add_secret_vault`
+Applying migration `20260730090000_add_token_usage_provider_name`
+Applying migration `20260801090000_token_usage_member_display_name`
+Applying migration `20260814090000_team_run_execution_tree_v1`
+Applying migration `20260819090000_add_token_usage_run_records`
+Applying migration `20260820090000_redesign_app_data_migration_summary`
+Applying migration `20260822090000_add_token_usage_analytics`
+Applying migration `20260923130000_add_claude_sdk_usage_state`
+Applying migration `20260924120000_remove_external_channel_tables`
+Applying migration `20261009120000_token_meter_context_readings`
+
+Database reset successful
+
+The following migration(s) have been applied:
+
+migrations/
+  └─ 20260203074245_init/
+    └─ migration.sql
+  └─ 20260208094000_add_external_channel_tables/
+    └─ migration.sql
+  └─ 20260209174500_add_channel_message_receipt_turn_id/
+    └─ migration.sql
+  └─ 20260209213000_remove_agent_conversation_tables/
+    └─ migration.sql
+  └─ 20260210101500_add_agent_avatar/
+    └─ migration.sql
+  └─ 20260210192000_add_agent_team_avatar/
+    └─ migration.sql
+  └─ 20260211214500_add_sync_columns_and_tombstones/
+    └─ migration.sql
+  └─ 20260212070000_remove_workflow_definition/
+    └─ migration.sql
+  └─ 20260309103000_add_channel_binding_launch_preset/
+    └─ migration.sql
+  └─ 20260310153000_add_channel_binding_team_definition_id/
+    └─ migration.sql
+  └─ 20260331102000_remove_channel_bindings_table/
+    └─ migration.sql
+  └─ 20260331130000_receipt_lifecycle_and_remove_channel_idempotency/
+    └─ migration.sql
+  └─ 20260517090000_add_app_data_migration_records/
+    └─ migration.sql
+  └─ 20260624090000_add_token_usage_ledger_events/
+    └─ migration.sql
+  └─ 20260625193000_token_usage_component_pricing_explainability/
+    └─ migration.sql
+  └─ 20260629120000_add_token_usage_display_fields/
+    └─ migration.sql
+  └─ 20260702093000_token_usage_execution_address/
+    └─ migration.sql
+  └─ 20260726090000_add_secret_vault/
+    └─ migration.sql
+  └─ 20260730090000_add_token_usage_provider_name/
+    └─ migration.sql
+  └─ 20260801090000_token_usage_member_display_name/
+    └─ migration.sql
+  └─ 20260814090000_team_run_execution_tree_v1/
+    └─ migration.sql
+  └─ 20260819090000_add_token_usage_run_records/
+    └─ migration.sql
+  └─ 20260820090000_redesign_app_data_migration_summary/
+    └─ migration.sql
+  └─ 20260822090000_add_token_usage_analytics/
+    └─ migration.sql
+  └─ 20260923130000_add_claude_sdk_usage_state/
+    └─ migration.sql
+  └─ 20260924120000_remove_external_channel_tables/
+    └─ migration.sql
+  └─ 20261009120000_token_meter_context_readings/
+    └─ migration.sql
+
+ [32m✓[39m tests/architecture/application-framework-boundaries.test.ts[2m > [22mapplication framework architecture boundaries[2m > [22mkeeps the complete current TS/JS/Vue tree inside AFB-001 through AFB-005[33m 710[2mms[22m[39m
+ [32m✓[39m tests/architecture/application-framework-boundaries.test.ts[2m > [22mapplication framework architecture boundaries[2m > [22mkeeps required tool registration behind the single lifecycle readiness owner[33m 1742[2mms[22m[39m
+ [32m✓[39m tests/architecture/application-framework-boundaries.test.ts[2m > [22mapplication framework architecture boundaries[2m > [22mextracts every governed import form without reading comments or arbitrary strings[32m 8[2mms[22m[39m
+ [32m✓[39m tests/architecture/application-framework-boundaries.test.ts[2m > [22mapplication framework architecture boundaries[2m > [22menforces every named AFB-001 private runtime category while retaining exact inputs[32m 21[2mms[22m[39m
+ [32m✓[39m tests/architecture/application-framework-boundaries.test.ts[2m > [22mapplication framework architecture boundaries[2m > [22menforces each GraphQL and Studio presentation direction in AFB-002[32m 13[2mms[22m[39m
+ [32m✓[39m tests/architecture/application-framework-boundaries.test.ts[2m > [22mapplication framework architecture boundaries[2m > [22menforces every AFB-003 outward owner direction with only the named catalog-transition seam[32m 18[2mms[22m[39m
+ [32m✓[39m tests/architecture/application-framework-boundaries.test.ts[2m > [22mapplication framework architecture boundaries[2m > [22mfails closed for malformed Vue and unresolved governed source[32m 7[2mms[22m[39m
+ [32m✓[39m tests/architecture/application-framework-boundaries.test.ts[2m > [22mapplication framework architecture boundaries[2m > [22mresolves Vue external-script imports from that script while keeping SFC-owned diagnostics[32m 7[2mms[22m[39m
+ [32m✓[39m tests/architecture/application-framework-boundaries.test.ts[2m > [22mapplication framework architecture boundaries[2m > [22mgoverns Vue external-script targets under AFB-002 and AFB-005[32m 8[2mms[22m[39m
+ [32m✓[39m tests/architecture/application-framework-boundaries.test.ts[2m > [22mapplication framework architecture boundaries[2m > [22mresolves package imports only from the owning manifest[32m 9[2mms[22m[39m
+ [32m✓[39m tests/architecture/application-framework-boundaries.test.ts[2m > [22mapplication framework architecture boundaries[2m > [22muses each AFB-005 importer's own manifest and project root[32m 10[2mms[22m[39m
+ [32m✓[39m tests/architecture/application-framework-boundaries.test.ts[2m > [22mapplication framework architecture boundaries[2m > [22mresolves named aliases and namespace members for every direct AFB-004 callee[32m 14[2mms[22m[39m
+ [32m✓[39m tests/architecture/application-framework-boundaries.test.ts[2m > [22mapplication framework architecture boundaries[2m > [22maccepts only the two named assembly roots as general-process selection exemptions[32m 9[2mms[22m[39m
+ [32m✓[39m tests/architecture/application-framework-boundaries.test.ts[2m > [22mapplication framework architecture boundaries[2m > [22maccepts complete construction shapes and rejects every omission, null, undefined, and opaque spread[32m 219[2mms[22m[39m
+ [32m✓[39m tests/architecture/application-framework-boundaries.test.ts[2m > [22mapplication framework architecture boundaries[2m > [22menforces the exact scope, orchestration, and platform assembly call shapes[32m 34[2mms[22m[39m
+ [32m✓[39m tests/architecture/application-framework-boundaries.test.ts[2m > [22mapplication framework architecture boundaries[2m > [22mguards the exact ApplicationExecutionScope containment and consumer shapes[32m 40[2mms[22m[39m
+ [32m✓[39m tests/architecture/application-framework-boundaries.test.ts[2m > [22mapplication framework architecture boundaries[2m > [22mrejects synthetic live-aggregate escape and direct consumer access[32m 1[2mms[22m[39m
+ [32m✓[39m tests/architecture/application-framework-boundaries.test.ts[2m > [22mapplication framework architecture boundaries[2m > [22mguards the exact SR-011 host definition and public/general run authority[33m 863[2mms[22m[39m
+ [32m✓[39m tests/architecture/application-framework-boundaries.test.ts[2m > [22mapplication framework architecture boundaries[2m > [22mguards SR-003 completion-only correlation and the two lifecycle control callsites[32m 69[2mms[22m[39m
+ [32m✓[39m tests/architecture/application-framework-boundaries.test.ts[2m > [22mapplication framework architecture boundaries[2m > [22mguards the revised root-neutral Agent and flat-Team execution boundary[32m 262[2mms[22m[39m
+ [32m✓[39m tests/architecture/agent-provider-composition-boundaries.test.ts[2m > [22magent provider composition boundaries[2m > [22mkeeps each supported root on one exact workspace, builder, Host, and authority family[32m 2[2mms[22m[39m
+ [32m✓[39m tests/architecture/agent-provider-composition-boundaries.test.ts[2m > [22magent provider composition boundaries[2m > [22mkeeps application capability injection tight on the tokenless run-session foundation[32m 1[2mms[22m[39m
+ [32m✓[39m tests/architecture/agent-provider-composition-boundaries.test.ts[2m > [22magent provider composition boundaries[2m > [22mcloses retired symbols and provider-specific construction below supported roots[33m 621[2mms[22m[39m
+ [32m✓[39m tests/architecture/agent-provider-composition-boundaries.test.ts[2m > [22magent provider composition boundaries[2m > [22mkeeps activation provider-local and deactivation at the AgentRun resource owner[32m 1[2mms[22m[39m
+ [32m✓[39m tests/architecture/agent-provider-composition-boundaries.test.ts[2m > [22magent provider composition boundaries[2m > [22mkeeps the application kernel private to its builder and owning scope[32m 105[2mms[22m[39m
+ [32m✓[39m tests/architecture/agent-provider-composition-boundaries.test.ts[2m > [22magent provider composition boundaries[2m > [22mkeeps configured Agent and flat-Team construction inside their owned factories[32m 159[2mms[22m[39m
+ [32m✓[39m tests/architecture/agent-provider-composition-boundaries.test.ts[2m > [22magent provider composition boundaries[2m > [22mkeeps AgentTeamRunManager creation explicit and process access lookup-only[32m 77[2mms[22m[39m
+ [32m✓[39m tests/architecture/agent-provider-composition-boundaries.test.ts[2m > [22magent provider composition boundaries[2m > [22mbinds exactly two production flat-Team factories to complete lifecycle roots[32m 76[2mms[22m[39m
+ [32m✓[39m tests/architecture/agent-provider-composition-boundaries.test.ts[2m > [22magent provider composition boundaries[2m > [22mcloses complete Agent manager and AgentRun construction to production roots[33m 2251[2mms[22m[39m
+ [32m✓[39m tests/architecture/agent-provider-composition-boundaries.test.ts[2m > [22magent provider composition boundaries[2m > [22mselects one host validator and propagates it to the two exact lifecycle roots[33m 1905[2mms[22m[39m
+ [32m✓[39m tests/architecture/agent-provider-composition-boundaries.test.ts[2m > [22magent provider composition boundaries[2m > [22mkeeps context translation provider-neutral and all path authority explicit[33m 1872[2mms[22m[39m
+ [32m✓[39m tests/architecture/agent-provider-composition-boundaries.test.ts[2m > [22magent provider composition boundaries[2m > [22mcreates one frozen context path value per host and shares it across both roots[32m 74[2mms[22m[39m
+ [32m✓[39m tests/architecture/agent-provider-composition-boundaries.test.ts[2m > [22magent provider composition boundaries[2m > [22mrejects retired root-bound execution construction symbols[32m 152[2mms[22m[39m
+(node:4742) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+[90mstdout[2m | tests/integration/application-configuration/application-catalog-transition-secrets.integration.test.ts[2m > [22m[2mcatalog transitions remove the secrets of gone applications only (real vault and platform.sqlite)
+[22m[39mprisma:info Starting a sqlite pool with 21 connections.
+
+ [32m✓[39m tests/integration/application-configuration/application-catalog-transition-secrets.integration.test.ts[2m > [22mcatalog transitions remove the secrets of gone applications only (real vault and platform.sqlite)[2m > [22mAC-010 a package reload where A was deleted removes A's entry and secret row, keeps A's value row, and leaves B alone[32m 74[2mms[22m[39m
+ [32m✓[39m tests/integration/application-configuration/application-catalog-transition-secrets.integration.test.ts[2m > [22mcatalog transitions remove the secrets of gone applications only (real vault and platform.sqlite)[2m > [22mAC-010 a package update to a version without A removes A's entry and secret row, keeps A's value row, and leaves B alone[32m 37[2mms[22m[39m
+ [32m✓[39m tests/integration/application-configuration/application-catalog-transition-secrets.integration.test.ts[2m > [22mcatalog transitions remove the secrets of gone applications only (real vault and platform.sqlite)[2m > [22mAC-010 a single-application reload of a deleted A removes A's secrets only[32m 28[2mms[22m[39m
+ [32m✓[39m tests/integration/application-configuration/application-catalog-transition-secrets.integration.test.ts[2m > [22mcatalog transitions remove the secrets of gone applications only (real vault and platform.sqlite)[2m > [22mAC-011 while A is invalid its entry is kept, through a package reload and a single-application reload; fixed, its secret is Set again[32m 32[2mms[22m[39m
+ [32m✓[39m tests/integration/application-configuration/application-catalog-transition-secrets.integration.test.ts[2m > [22mcatalog transitions remove the secrets of gone applications only (real vault and platform.sqlite)[2m > [22mAC-012 removing a package whose A is invalid in the live catalog removes A's and B's secrets[32m 29[2mms[22m[39m
+ [32m✓[39m tests/integration/application-configuration/application-catalog-transition-secrets.integration.test.ts[2m > [22mcatalog transitions remove the secrets of gone applications only (real vault and platform.sqlite)[2m > [22mAC-012 a removal whose staging throws before the commit is rolled back and removes no secret[32m 27[2mms[22m[39m
+ [32m✓[39m tests/integration/application-configuration/application-catalog-transition-secrets.integration.test.ts[2m > [22mcatalog transitions remove the secrets of gone applications only (real vault and platform.sqlite)[2m > [22mAC-012 a reload whose readiness fails after the commit is rolled back by the restoring commit and removes no secret[32m 32[2mms[22m[39m
+ [32m✓[39m tests/integration/application-configuration/application-catalog-transition-secrets.integration.test.ts[2m > [22mcatalog transitions remove the secrets of gone applications only (real vault and platform.sqlite)[2m > [22mAC-012 a single-application reload of a deleted A whose readiness fails is quarantined and removes no secret[32m 25[2mms[22m[39m
+(node:5050) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+ [32m✓[39m tests/unit/application-orchestration/application-execution-event-journal-recovery.test.ts[2m > [22mapplication execution-event journal recovery[2m > [22mdoes not create platform or journal state while inspecting absent recovery state[32m 9[2mms[22m[39m
+ [32m✓[39m tests/unit/application-orchestration/application-execution-event-journal-recovery.test.ts[2m > [22mapplication execution-event journal recovery[2m > [22mleaves an existing database without journal state byte-for-byte unchanged[32m 8[2mms[22m[39m
+ [32m✓[39m tests/unit/application-orchestration/application-execution-event-journal-recovery.test.ts[2m > [22mapplication execution-event journal recovery[2m > [22mreads an appended pending record through a new read-only store without changing SQLite bytes[32m 124[2mms[22m[39m
+ [32m✓[39m tests/unit/application-orchestration/application-execution-event-journal-recovery.test.ts[2m > [22mapplication execution-event journal recovery[2m > [22mprojects old binding and producer supersets, then dispatches and acknowledges them[32m 72[2mms[22m[39m
+ [32m✓[39m tests/unit/application-orchestration/application-execution-event-journal-recovery.test.ts[2m > [22mapplication execution-event journal recovery[2m > [22mlets lifecycle restart recovery reach ready and dispatch an existing pending event[32m 64[2mms[22m[39m
+ [32m✓[39m tests/unit/application-orchestration/application-execution-event-journal-recovery.test.ts[2m > [22mapplication execution-event journal recovery[2m > [22mlets reload/reentry dispatch existing journal state once the application is active again (autobyteus-296)[32m 86[2mms[22m[39m
+ [32m✓[39m tests/unit/application-packages/application-package-command-service-archive.test.ts[2m > [22minstall from the listing[2m > [22mstages the entry's package, validates it as the stable package ID, and commits it as an import[32m 27[2mms[22m[39m
+ [32m✓[39m tests/unit/application-packages/application-package-command-service-archive.test.ts[2m > [22minstall from the listing[2m > [22mtakes busy before the download: a second action on the same entry is refused while the first downloads[32m 11[2mms[22m[39m
+ [32m✓[39m tests/unit/application-packages/application-package-command-service-archive.test.ts[2m > [22minstall from the listing[2m > [22mrefuses Remove and Reload of a package while an action on it runs, and removes the folder AutoByteus owns after a committed Remove[32m 65[2mms[22m[39m
+ [32m✓[39m tests/unit/application-packages/application-package-command-service-archive.test.ts[2m > [22minstall from the listing[2m > [22mrefuses an application that is already installed, and installs nothing on a failed check[32m 11[2mms[22m[39m
+ [32m✓[39m tests/unit/application-packages/application-package-command-service-archive.test.ts[2m > [22minstall from the listing[2m > [22mrefuses a package the bundle validation refuses, removing <root>.new, and never runs the transition[32m 9[2mms[22m[39m
+ [32m✓[39m tests/unit/application-packages/application-package-command-service-archive.test.ts[2m > [22minstall from the listing[2m > [22mputs everything back when the transition fails on an install: no root, no setting, no record, no folder[32m 7[2mms[22m[39m
+ [32m✓[39m tests/unit/application-packages/application-package-command-service-archive.test.ts[2m > [22mupdate from the listing[2m > [22mreplaces the files under the same package ID and root, records the new version, and drops the previous files[32m 15[2mms[22m[39m
+ [32m✓[39m tests/unit/application-packages/application-package-command-service-archive.test.ts[2m > [22mupdate from the listing[2m > [22mkeeps the previous version, record and files when the update's transition fails[32m 16[2mms[22m[39m
+ [32m✓[39m tests/unit/application-packages/application-package-command-service-archive.test.ts[2m > [22mupdate from the listing[2m > [22mtakes busy for an Update too: a second Update, and an Install, of the same entry are refused while the first downloads (AR-006)[32m 16[2mms[22m[39m
+ [32m✓[39m tests/unit/application-packages/application-package-command-service-archive.test.ts[2m > [22mupdate from the listing[2m > [22mrefuses an update of an application that is not installed from the listing[32m 4[2mms[22m[39m
+ [32m✓[39m tests/unit/application-packages/application-package-command-service-archive.test.ts[2m > [22minstall from a file (order of the design's steps 1–7)[2m > [22minstalls an application from the bytes under application-file:<id>, naming the application and the file[32m 12[2mms[22m[39m
+ [32m✓[39m tests/unit/application-packages/application-package-command-service-archive.test.ts[2m > [22minstall from a file (order of the design's steps 1–7)[2m > [22manswers APPLICATION_ALREADY_INSTALLED for a second file and leaves no staging folder and no <root>.new; replace=true updates[32m 21[2mms[22m[39m
+ [32m✓[39m tests/unit/application-packages/application-package-command-service-archive.test.ts[2m > [22minstall from a file (order of the design's steps 1–7)[2m > [22mrefuses with APPLICATION_BUSY once the application id is known, discarding the staging folder[32m 60[2mms[22m[39m
+ [32m✓[39m tests/unit/application-packages/application-package-command-service-archive.test.ts[2m > [22minstall from a file (order of the design's steps 1–7)[2m > [22mtwo files of different applications at once do not collide[32m 9[2mms[22m[39m
+ [32m✓[39m tests/unit/application-packages/application-package-command-service-archive.test.ts[2m > [22minstall from a file (order of the design's steps 1–7)[2m > [22mrefuses an unusable file before anything is taken: no busy, no record, no folder[32m 9[2mms[22m[39m
+ [32m✓[39m tests/unit/application-packages/application-package-command-service-archive.test.ts[2m > [22minstall from a file (order of the design's steps 1–7)[2m > [22mremoves <root>.new and staging when the bundle validation refuses the package[32m 7[2mms[22m[39m
+ [32m✓[39m tests/unit/application-packages/application-package-command-service-archive.test.ts[2m > [22minstall from a file (order of the design's steps 1–7)[2m > [22mkeeps only the base name of the file it records[32m 8[2mms[22m[39m
+ [32m✓[39m tests/unit/application-packages/application-package-archive-installer.test.ts[2m > [22mroots[2m > [22mkeep a listing application under its publisher and a file application under file/[32m 2[2mms[22m[39m
+ [32m✓[39m tests/unit/application-packages/application-package-archive-installer.test.ts[2m > [22mstaging a package file (AC-003, QR-001)[2m > [22mstages exactly one application with its name, in a folder of its own[32m 17[2mms[22m[39m
+ [32m✓[39m tests/unit/application-packages/application-package-archive-installer.test.ts[2m > [22mstaging a package file (AC-003, QR-001)[2m > [22mtwo files staged at once do not share a folder[32m 32[2mms[22m[39m
+ [32m✓[39m tests/unit/application-packages/application-package-archive-installer.test.ts[2m > [22mstaging a package file (AC-003, QR-001)[2m > [22mrefuses, and leaves nothing behind, a link, an absolute path, a .. path, two applications, none, a stray file and a bad id[32m 36[2mms[22m[39m
+ [32m✓[39m tests/unit/application-packages/application-package-archive-installer.test.ts[2m > [22mstaging a package file (AC-003, QR-001)[2m > [22mremoves staging folders an interrupted run left, before the first new one[32m 12[2mms[22m[39m
+ [32m✓[39m tests/unit/application-packages/application-package-archive-installer.test.ts[2m > [22mstaging a listed package (AC-003)[2m > [22mdownloads it, checks the SHA-256 of the entry and that its application is the entry's[32m 13[2mms[22m[39m
+ [32m✓[39m tests/unit/application-packages/application-package-archive-installer.test.ts[2m > [22mstaging a listed package (AC-003)[2m > [22mrefuses bytes that differ from the entry's SHA-256, a package of another application, and a missing download[32m 9[2mms[22m[39m
+ [32m✓[39m tests/unit/application-packages/application-package-archive-installer.test.ts[2m > [22mthe folder it owns[2m > [22mmoves a staged package to <root>.new, swaps it in over the previous files, and finalizes by deleting them[32m 5[2mms[22m[39m
+ [32m✓[39m tests/unit/application-packages/application-package-archive-installer.test.ts[2m > [22mthe folder it owns[2m > [22mswaps back after a failure: the previous files stand again and no .new or .old is left[32m 8[2mms[22m[39m
+ [32m✓[39m tests/unit/application-packages/application-package-archive-installer.test.ts[2m > [22mthe folder it owns[2m > [22mswaps back a first install to nothing, and discards a pending package that was never swapped[32m 20[2mms[22m[39m
+[90mstdout[2m | tests/unit/api/rest/application-owner-actions-route.test.ts[2m > [22m[2mapplication owner actions behind the node access gate
+[22m[39mPlatform detection: Windows=false
+App root directory: /Users/normy/autobyteus_org/autobyteus-worktrees/application-header-and-links-749/autobyteus-server-ts
+App data directory: /Users/normy/autobyteus_org/autobyteus-worktrees/application-header-and-links-749/autobyteus-server-ts/tests/.tmp/server-data
+
+[90mstderr[2m | tests/unit/api/rest/application-owner-actions-route.test.ts[2m > [22m[2mapplication owner actions behind the node access gate[2m > [22m[2mNAS-63 refuses a phone credential with NODE_ROUTE_NOT_PERMITTED on every application action, before any service
+[22m[39mNode request refused NODE_ROUTE_NOT_PERMITTED /rest/applications/bundle-app__pkg__desk/backend/ensure-ready from 127.0.0.1
+
+[90mstderr[2m | tests/unit/api/rest/application-owner-actions-route.test.ts[2m > [22m[2mapplication owner actions behind the node access gate[2m > [22m[2mNAS-63 refuses a phone credential with NODE_ROUTE_NOT_PERMITTED on every application action, before any service
+[22m[39mNode request refused NODE_ROUTE_NOT_PERMITTED /rest/applications/bundle-app__pkg__desk/backend/stop from 127.0.0.1
+
+[90mstderr[2m | tests/unit/api/rest/application-owner-actions-route.test.ts[2m > [22m[2mapplication owner actions behind the node access gate[2m > [22m[2mNAS-63 refuses a phone credential with NODE_ROUTE_NOT_PERMITTED on every application action, before any service
+[22m[39mNode request refused NODE_ROUTE_NOT_PERMITTED /rest/applications/bundle-app__pkg__desk/backend/reload from 127.0.0.1
+
+[90mstderr[2m | tests/unit/api/rest/application-owner-actions-route.test.ts[2m > [22m[2mapplication owner actions behind the node access gate[2m > [22m[2mNAS-63 refuses a phone credential with NODE_ROUTE_NOT_PERMITTED on every application action, before any service
+[22m[39mNode request refused NODE_ROUTE_NOT_PERMITTED /rest/applications/bundle-app__pkg__desk/configuration from 127.0.0.1
+
+[90mstderr[2m | tests/unit/api/rest/application-owner-actions-route.test.ts[2m > [22m[2mapplication owner actions behind the node access gate[2m > [22m[2mNAS-63 refuses a phone credential with NODE_ROUTE_NOT_PERMITTED on every application action, before any service
+[22m[39mNode request refused NODE_ROUTE_NOT_PERMITTED /rest/applications/bundle-app__pkg__desk/execution-resource-configurations/writer from 127.0.0.1
+
+[90mstderr[2m | tests/unit/api/rest/application-owner-actions-route.test.ts[2m > [22m[2mapplication owner actions behind the node access gate[2m > [22m[2mNAS-63 refuses a phone credential with NODE_ROUTE_NOT_PERMITTED on every application action, before any service
+[22m[39mNode request refused NODE_ROUTE_NOT_PERMITTED /rest/applications/bundle-app__pkg__desk/execution-resource-configurations/writer from 127.0.0.1
+
+[90mstderr[2m | tests/unit/api/rest/application-owner-actions-route.test.ts[2m > [22m[2mapplication owner actions behind the node access gate[2m > [22m[2mNAS-63 refuses a phone credential with NODE_ROUTE_NOT_PERMITTED on every application action, before any service
+[22m[39mNode request refused NODE_ROUTE_NOT_PERMITTED /rest/applications/bundle-app__pkg__desk/link-settings from 127.0.0.1
+
+[90mstderr[2m | tests/unit/api/rest/application-owner-actions-route.test.ts[2m > [22m[2mapplication owner actions behind the node access gate[2m > [22m[2mNAS-63 refuses a phone credential with NODE_ROUTE_NOT_PERMITTED on every application action, before any service
+[22m[39mNode request refused NODE_ROUTE_NOT_PERMITTED /rest/applications/bundle-app__pkg__desk/link-settings from 127.0.0.1
+
+ [32m✓[39m tests/unit/api/rest/application-owner-actions-route.test.ts[2m > [22mapplication owner actions behind the node access gate[2m > [22mNAS-63 refuses a phone credential with NODE_ROUTE_NOT_PERMITTED on every application action, before any service[32m 19[2mms[22m[39m
+ [32m✓[39m tests/unit/api/rest/application-owner-actions-route.test.ts[2m > [22mapplication owner actions behind the node access gate[2m > [22mNAS-63 lets an owner credential through to every application action[32m 6[2mms[22m[39m
+ [32m✓[39m tests/unit/api/rest/application-owner-actions-route.test.ts[2m > [22mapplication owner actions behind the node access gate[2m > [22mNAS-63 keeps the application reads and the selection preview open to a phone[32m 1[2mms[22m[39m
+ [32m✓[39m tests/unit/application-packages/application-package-registry-store.test.ts[2m > [22mApplicationPackageRegistryStore (design-spec C-3)[2m > [22mpersists a folder, a listing and a file record with their contract fields only[32m 37[2mms[22m[39m
+ [32m✓[39m tests/unit/application-packages/application-package-registry-store.test.ts[2m > [22mApplicationPackageRegistryStore (design-spec C-3)[2m > [22mupdates a listing record in place: same package ID, new version, first creation date kept[32m 19[2mms[22m[39m
+ [32m✓[39m tests/unit/application-packages/application-package-registry-store.test.ts[2m > [22mApplicationPackageRegistryStore (design-spec C-3)[2m > [22mrestores a record exactly as it was, and removes one by package ID[32m 42[2mms[22m[39m
+ [32m✓[39m tests/unit/application-packages/application-package-registry-store.test.ts[2m > [22mApplicationPackageRegistryStore (design-spec C-3)[2m > [22mreads a row the released version wrote for a folder (it carries source fields), and drops those fields on the next write[32m 14[2mms[22m[39m
+ [32m✓[39m tests/unit/application-packages/application-package-registry-store.test.ts[2m > [22mApplicationPackageRegistryStore (design-spec C-3)[2m > [22mdoes not read a GitHub row, names it in a warning, and keeps reading the others[32m 3[2mms[22m[39m
+ [32m✓[39m tests/unit/application-orchestration/application-catalog-transition-service.test.ts[2m > [22mApplicationCatalogTransitionService[2m > [22mdrains only old target-package participants before mutation and commits paired target slices before recovery[32m 4[2mms[22m[39m
+ [32m✓[39m tests/unit/application-orchestration/application-catalog-transition-service.test.ts[2m > [22mApplicationCatalogTransitionService[2m > [22mserializes concurrent package transitions while ordinary work remains outside its mutex[32m 54[2mms[22m[39m
+ [32m✓[39m tests/unit/application-orchestration/application-catalog-transition-service.test.ts[2m > [22mApplicationCatalogTransitionService[2m > [22mrestores and re-stages actual source state before rethrowing the original transition failure[32m 1[2mms[22m[39m
+ [32m✓[39m tests/unit/application-orchestration/application-catalog-transition-service.test.ts[2m > [22mApplicationCatalogTransitionService[2m > [22mquarantines affected participants and releases the mutex when rollback restoration also fails[32m 1[2mms[22m[39m
+ [32m✓[39m tests/unit/application-orchestration/application-catalog-transition-service.test.ts[2m > [22mApplicationCatalogTransitionService[2m > [22mprepares each current application's runtime folder after the commits and before readiness on import[32m 0[2mms[22m[39m
+ [32m✓[39m tests/unit/application-orchestration/application-catalog-transition-service.test.ts[2m > [22mApplicationCatalogTransitionService[2m > [22mprepares the reloaded application's runtime folder before readiness[32m 0[2mms[22m[39m
+ [32m✓[39m tests/unit/application-orchestration/application-catalog-transition-service.test.ts[2m > [22mApplicationCatalogTransitionService[2m > [22muses the same staged owner for exact-application repair and can recover a previously inactive participant[32m 1[2mms[22m[39m
+ [32m✓[39m tests/unit/application-orchestration/application-catalog-transition-service.test.ts[2m > [22mApplicationCatalogTransitionService[2m > [22mpasses each not-ready current application's setup reason from readiness to reentry (autobyteus-296, AC-006)[32m 0[2mms[22m[39m
+ [32m✓[39m tests/unit/application-orchestration/application-catalog-transition-service.test.ts[2m > [22mApplicationCatalogTransitionService[2m > [22mremoves the secrets of the gone applications after a package removal, after readiness and recovery[32m 1[2mms[22m[39m
+ [32m✓[39m tests/unit/application-orchestration/application-catalog-transition-service.test.ts[2m > [22mApplicationCatalogTransitionService[2m > [22mremoves the secrets of applications a package import leaves gone (autobyteus-39 DEC-005)[32m 0[2mms[22m[39m
+ [32m✓[39m tests/unit/application-orchestration/application-catalog-transition-service.test.ts[2m > [22mApplicationCatalogTransitionService[2m > [22mremoves the secrets of applications a package reload leaves gone (autobyteus-39 DEC-005)[32m 0[2mms[22m[39m
+ [32m✓[39m tests/unit/application-orchestration/application-catalog-transition-service.test.ts[2m > [22mApplicationCatalogTransitionService[2m > [22mremoves the secrets of applications a package remove leaves gone (autobyteus-39 DEC-005)[32m 0[2mms[22m[39m
+ [32m✓[39m tests/unit/application-orchestration/application-catalog-transition-service.test.ts[2m > [22mApplicationCatalogTransitionService[2m > [22mkeeps the secrets of an application whose manifest only became invalid in a package reload[32m 0[2mms[22m[39m
+ [32m✓[39m tests/unit/application-orchestration/application-catalog-transition-service.test.ts[2m > [22mApplicationCatalogTransitionService[2m > [22mremoves the secrets of an application that is invalid in the live catalog when its package is removed (AC-012)[32m 0[2mms[22m[39m
+ [32m✓[39m tests/unit/application-orchestration/application-catalog-transition-service.test.ts[2m > [22mApplicationCatalogTransitionService[2m > [22mkeeps the secrets when a removal is rolled back after a readiness failure (after the commit)[32m 0[2mms[22m[39m
+ [32m✓[39m tests/unit/application-orchestration/application-catalog-transition-service.test.ts[2m > [22mApplicationCatalogTransitionService[2m > [22mkeeps the secrets when a removal fails before its commit (staging throws) and the source is rolled back[32m 0[2mms[22m[39m
+ [32m✓[39m tests/unit/application-orchestration/application-catalog-transition-service.test.ts[2m > [22mApplicationCatalogTransitionService[2m > [22mremoves the secrets of an application a single-application reload finds deleted, and keeps those of an invalid one[32m 0[2mms[22m[39m
+ [32m✓[39m tests/unit/application-orchestration/application-catalog-transition-service.test.ts[2m > [22mApplicationCatalogTransitionService[2m > [22mremoves nothing when a single-application reload fails after its commit[32m 0[2mms[22m[39m
+ [32m✓[39m tests/unit/application-orchestration/application-catalog-transition-service.test.ts[2m > [22mApplicationCatalogTransitionService[2m > [22mlink trust of gone applications (autobyteus-749, REQ-007, SR-010)[2m > [22mforgets the link trust of applications a package import leaves gone[32m 0[2mms[22m[39m
+ [32m✓[39m tests/unit/application-orchestration/application-catalog-transition-service.test.ts[2m > [22mApplicationCatalogTransitionService[2m > [22mlink trust of gone applications (autobyteus-749, REQ-007, SR-010)[2m > [22mforgets the link trust of applications a package update leaves gone[32m 0[2mms[22m[39m
+ [32m✓[39m tests/unit/application-orchestration/application-catalog-transition-service.test.ts[2m > [22mApplicationCatalogTransitionService[2m > [22mlink trust of gone applications (autobyteus-749, REQ-007, SR-010)[2m > [22mforgets the link trust of applications a package reload leaves gone[32m 0[2mms[22m[39m
+ [32m✓[39m tests/unit/application-orchestration/application-catalog-transition-service.test.ts[2m > [22mApplicationCatalogTransitionService[2m > [22mlink trust of gone applications (autobyteus-749, REQ-007, SR-010)[2m > [22mforgets the link trust of applications a package remove leaves gone[32m 0[2mms[22m[39m
+ [32m✓[39m tests/unit/application-orchestration/application-catalog-transition-service.test.ts[2m > [22mApplicationCatalogTransitionService[2m > [22mlink trust of gone applications (autobyteus-749, REQ-007, SR-010)[2m > [22man update that drops one application forgets only its trust, after the commit and before the finalizer[32m 0[2mms[22m[39m
+ [32m✓[39m tests/unit/application-orchestration/application-catalog-transition-service.test.ts[2m > [22mApplicationCatalogTransitionService[2m > [22mlink trust of gone applications (autobyteus-749, REQ-007, SR-010)[2m > [22mkeeps the trust of an application whose manifest only became invalid[32m 0[2mms[22m[39m
+ [32m✓[39m tests/unit/application-orchestration/application-catalog-transition-service.test.ts[2m > [22mApplicationCatalogTransitionService[2m > [22mlink trust of gone applications (autobyteus-749, REQ-007, SR-010)[2m > [22mforgets the trust of an application a single-application reload finds deleted; removes nothing when it fails[32m 0[2mms[22m[39m
+ [32m✓[39m tests/unit/application-orchestration/application-catalog-transition-service.test.ts[2m > [22mApplicationCatalogTransitionService[2m > [22mlink trust of gone applications (autobyteus-749, REQ-007, SR-010)[2m > [22mlogs a failure to forget and never throws after the commit: the transition and its finalizer complete[32m 0[2mms[22m[39m
+ [32m✓[39m tests/unit/application-packages/application-listing-service.test.ts[2m > [22mview (REQ-001, REQ-008, REQ-009; AC-001, AC-006, AC-007)[2m > [22mlists every verified entry with its state, and the installed ones the listing no longer holds[32m 16[2mms[22m[39m
+ [32m✓[39m tests/unit/application-packages/application-listing-service.test.ts[2m > [22mview (REQ-001, REQ-008, REQ-009; AC-001, AC-006, AC-007)[2m > [22moffers no update to an entry that needs a newer AutoByteus, even with a higher version[32m 5[2mms[22m[39m
+ [32m✓[39m tests/unit/application-packages/application-listing-service.test.ts[2m > [22mview (REQ-001, REQ-008, REQ-009; AC-001, AC-006, AC-007)[2m > [22man unreachable listing shows only the installed applications with their versions[32m 5[2mms[22m[39m
+ [32m✓[39m tests/unit/application-packages/application-listing-service.test.ts[2m > [22mview (REQ-001, REQ-008, REQ-009; AC-001, AC-006, AC-007)[2m > [22ma listing that does not verify offers nothing, even after an earlier verified fetch[32m 6[2mms[22m[39m
+ [32m✓[39m tests/unit/application-packages/application-listing-service.test.ts[2m > [22mview (REQ-001, REQ-008, REQ-009; AC-001, AC-006, AC-007)[2m > [22mwithout refresh it answers from memory and fetches nothing[32m 7[2mms[22m[39m
+ [32m✓[39m tests/unit/application-packages/application-listing-service.test.ts[2m > [22mview (REQ-001, REQ-008, REQ-009; AC-001, AC-006, AC-007)[2m > [22mskips an entry that does not read, naming its id, and keeps the first of a repeated id[32m 5[2mms[22m[39m
+ [32m✓[39m tests/unit/application-packages/application-listing-service.test.ts[2m > [22minstall and update (REQ-002, REQ-004, REQ-006, REQ-009; AC-006, AC-007)[2m > [22mfetches the listing first and hands the entry to the command service, then answers the view[32m 4[2mms[22m[39m
+ [32m✓[39m tests/unit/application-packages/application-listing-service.test.ts[2m > [22minstall and update (REQ-002, REQ-004, REQ-006, REQ-009; AC-006, AC-007)[2m > [22mrefuses Install and Update unless the listing verifies now: unreachable, unverified[32m 4[2mms[22m[39m
+ [32m✓[39m tests/unit/application-packages/application-listing-service.test.ts[2m > [22minstall and update (REQ-002, REQ-004, REQ-006, REQ-009; AC-006, AC-007)[2m > [22mrefuses an entry that is not listed, and one that needs a newer AutoByteus, also for a direct request[32m 4[2mms[22m[39m
+ [32m✓[39m tests/unit/application-packages/application-listing-service.test.ts[2m > [22minstall and update (REQ-002, REQ-004, REQ-006, REQ-009; AC-006, AC-007)[2m > [22mrefuses an Update unless the listed version is higher than the installed one[32m 4[2mms[22m[39m
+ [32m✓[39m tests/unit/application-packages/application-listing-service.test.ts[2m > [22minstall and update (REQ-002, REQ-004, REQ-006, REQ-009; AC-006, AC-007)[2m > [22mdecides no install state itself: Install and Update go to the command service whatever the records and the busy set say, and its refusals pass through (AR-006)[32m 4[2mms[22m[39m
+ [32m✓[39m tests/architecture/app-data-migration-boundaries.test.ts[2m > [22msealed app-data migration area[2m > [22mallows no import between production code and migration code, nor between migration folders[33m 529[2mms[22m[39m
+ [32m✓[39m tests/architecture/app-data-migration-boundaries.test.ts[2m > [22msealed app-data migration area[2m > [22mreaches every frozen file from a migration folder[33m 366[2mms[22m[39m
+ [32m✓[39m tests/architecture/app-data-migration-boundaries.test.ts[2m > [22msealed app-data migration area[2m > [22mfails on each kind of crossing and reports an unused frozen file[32m 6[2mms[22m[39m
+[90mstdout[2m | tests/unit/application-packages/application-package-root-settings-store.test.ts
+[22m[39mAgentFactory (Singleton) initialized.
+
+(node:5389) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+ [32m✓[39m tests/unit/application-packages/application-package-root-settings-store.test.ts[2m > [22mApplicationPackageRootSettingsStore[2m > [22mfilters the built-in applications root out of configured additional roots[32m 5[2mms[22m[39m
+ [32m✓[39m tests/unit/application-packages/application-package-root-settings-store.test.ts[2m > [22mApplicationPackageRootSettingsStore[2m > [22mrejects registering the built-in applications root as an additional application package root[32m 5[2mms[22m[39m
+ [32m✓[39m tests/unit/application-packages/application-package-root-settings-store.test.ts[2m > [22mApplicationPackageRootSettingsStore[2m > [22mrejects registering the bundled platform source root as an additional application package root[32m 5[2mms[22m[39m
+ [32m✓[39m tests/unit/application-packages/application-package-root-settings-store.test.ts[2m > [22mApplicationPackageRootSettingsStore[2m > [22mretains raw configured missing roots for reconciliation even when runtime config filters them out[32m 3[2mms[22m[39m
+ [32m✓[39m tests/unit/application-packages/application-package-command-service.test.ts[2m > [22mApplicationPackageCommandService catalog-transition boundary[2m > [22mgives local-import source mutation and rollback to the catalog transition owner[32m 5[2mms[22m[39m
+ [32m✓[39m tests/unit/application-packages/application-package-command-service.test.ts[2m > [22mApplicationPackageCommandService catalog-transition boundary[2m > [22mdeletes the folder of a listing package only from the transition finalizer after commit[32m 2[2mms[22m[39m
+ [32m✓[39m tests/unit/application-packages/application-package-command-service.test.ts[2m > [22mApplicationPackageCommandService catalog-transition boundary[2m > [22mrestores removed registry state through the transition rollback callback[32m 1[2mms[22m[39m
+ [32m✓[39m tests/unit/application-packages/application-package-command-service.test.ts[2m > [22mApplicationPackageCommandService catalog-transition boundary[2m > [22msignals an agent definition change after a committed import, reload or removal, and never after a failed one[32m 2[2mms[22m[39m
+ [32m✓[39m tests/architecture/application-agent-addressing-boundaries.test.ts[2m > [22mlogical application-agent addressing boundaries[2m > [22mkeeps the public contract exact and rooted-member canonical[32m 1[2mms[22m[39m
+ [32m✓[39m tests/architecture/application-agent-addressing-boundaries.test.ts[2m > [22mlogical application-agent addressing boundaries[2m > [22mkeeps authorization as the sole public-to-runtime translator[32m 1[2mms[22m[39m
+ [32m✓[39m tests/architecture/application-agent-addressing-boundaries.test.ts[2m > [22mlogical application-agent addressing boundaries[2m > [22mremoves old target, URL, and application-role shapes from supported production copies[32m 13[2mms[22m[39m
+ [32m✓[39m tests/architecture/application-agent-addressing-boundaries.test.ts[2m > [22mlogical application-agent addressing boundaries[2m > [22mkeeps only logical root/member backend builders[32m 0[2mms[22m[39m
+ [32m✓[39m tests/architecture/application-agent-addressing-boundaries.test.ts[2m > [22mlogical application-agent addressing boundaries[2m > [22mrequires owned current-schema projectors and the one private physical role constant[32m 0[2mms[22m[39m
+ [32m✓[39m tests/architecture/application-agent-addressing-boundaries.test.ts[2m > [22mlogical application-agent addressing boundaries[2m > [22mkeeps old wire literals only as explicit rejection fixtures[32m 1[2mms[22m[39m
+(node:5724) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+[90mstdout[2m | tests/unit/compositions/update-notifications-composition.test.ts
+[22m[39mAgentFactory (Singleton) initialized.
+
+ [32m✓[39m tests/unit/compositions/update-notifications-composition.test.ts[2m > [22mcomposeUpdateNotifications[2m > [22mreconciles when an owner announces a change, runs the pass through the owners, and closes cleanly[32m 12[2mms[22m[39m
+ [32m✓[39m tests/unit/compositions/update-notifications-composition.test.ts[2m > [22mcomposeUpdateNotifications[2m > [22mleaves agent runtimes out on a node that is not the desktop's embedded node (AR-005)[32m 1[2mms[22m[39m
+ [32m✓[39m tests/unit/compositions/update-notifications-composition.test.ts[2m > [22mcomposeUpdateNotifications[2m > [22ma failing reconcile is logged and never reaches the source owner[32m 54[2mms[22m[39m
+ [32m✓[39m tests/architecture/node-access-boundaries.test.ts[2m > [22mnode access boundaries[2m > [22mregisters every node WebSocket route behind the gate, except /graphql and /rest/remote/run-observations[32m 8[2mms[22m[39m
+ [32m✓[39m tests/architecture/node-access-boundaries.test.ts[2m > [22mnode access boundaries[2m > [22mlists only registered WebSocket routes as phone routes, and every registered one has a permission (owner, phones only when listed)[32m 2[2mms[22m[39m
+ [32m✓[39m tests/architecture/node-access-boundaries.test.ts[2m > [22mnode access boundaries[2m > [22mleaves access decisions to the gate: handlers read the established identity and never import the gate or the permissions[32m 147[2mms[22m[39m
+ [32m✓[39m tests/architecture/node-access-boundaries.test.ts[2m > [22mnode access boundaries[2m > [22mnames every scenario of the contract's table (NAS-01…) in at least one test[33m 609[2mms[22m[39m
+ [32m✓[39m tests/unit/application-packages/application-listing-entry.test.ts[2m > [22mreadApplicationListingEntry (design-spec C-1)[2m > [22mreads every field of an entry and ignores fields it does not know, at either level[32m 2[2mms[22m[39m
+ [32m✓[39m tests/unit/application-packages/application-listing-entry.test.ts[2m > [22mreadApplicationListingEntry (design-spec C-1)[2m > [22mrefuses an entry whose own fields do not read, naming the field[32m 2[2mms[22m[39m
+ [32m✓[39m tests/unit/application-packages/application-listing-entry.test.ts[2m > [22mreadApplicationListingEntry (design-spec C-1)[2m > [22mnames the application the package must hold: the listing ID's second part[32m 0[2mms[22m[39m
+ [32m✓[39m tests/unit/application-packages/application-listing-entry.test.ts[2m > [22misRunnableHere (REQ-003, REQ-009)[2m > [22mruns an entry whose every requirement is a supported one, including one that requires nothing[32m 0[2mms[22m[39m
+ [32m✓[39m tests/unit/application-packages/application-listing-entry.test.ts[2m > [22misRunnableHere (REQ-003, REQ-009)[2m > [22mneeds a newer AutoByteus for an unsupported value or for a key it does not know[32m 0[2mms[22m[39m
+ [32m✓[39m tests/unit/application-packages/application-listing-entry.test.ts[2m > [22mthe listing's source (REQ-002, REQ-013, AC-012)[2m > [22mis the fixed release of AutoByteus/autobyteus-applications with the built-in key, unless a developer's listing is set[32m 0[2mms[22m[39m
+ [32m✓[39m tests/unit/application-packages/application-listing-entry.test.ts[2m > [22mthe listing's source (REQ-002, REQ-013, AC-012)[2m > [22mhas the listing's public key built in: Ed25519, the key of AutoByteus/autobyteus-applications, not the Extensions' one[32m 1[2mms[22m[39m
+ [32m✓[39m tests/architecture/e2e-node-credential-paths.test.ts[2m > [22mserver E2E node credential paths[2m > [22mcomposes in-process nodes only through startStudioE2eRuntimeServer[32m 38[2mms[22m[39m
+ [32m✓[39m tests/architecture/e2e-node-credential-paths.test.ts[2m > [22mserver E2E node credential paths[2m > [22mopens the MCP gateway only through connectMcpGatewayClient[32m 37[2mms[22m[39m
+ [32m✓[39m tests/architecture/e2e-node-credential-paths.test.ts[2m > [22mserver E2E node credential paths[2m > [22mflags a directly composed node, naming the file, the cause and the helper[32m 1[2mms[22m[39m
+ [32m✓[39m tests/architecture/e2e-node-credential-paths.test.ts[2m > [22mserver E2E node credential paths[2m > [22mflags a gateway transport without the helper across lines, and leaves other MCP transports alone[32m 0[2mms[22m[39m
+ [32m✓[39m tests/architecture/agent-tool-result-boundaries.test.ts[2m > [22magent tool result boundaries (one result rule)[2m > [22mscans the platform tool adapters[32m 6[2mms[22m[39m
+ [32m✓[39m tests/architecture/agent-tool-result-boundaries.test.ts[2m > [22magent tool result boundaries (one result rule)[2m > [22mhas no removed serializer left[32m 7[2mms[22m[39m
+ [32m✓[39m tests/architecture/agent-tool-result-boundaries.test.ts[2m > [22magent tool result boundaries (one result rule)[2m > [22mserializes no tool result with JSON.stringify outside the allow-list[32m 5[2mms[22m[39m
+ [32m✓[39m tests/architecture/agent-tool-result-boundaries.test.ts[2m > [22magent tool result boundaries (one result rule)[2m > [22mbuilds structuredContent only in the MCP structured helper[32m 6[2mms[22m[39m
+ [32m✓[39m tests/architecture/agent-tool-result-boundaries.test.ts[2m > [22magent tool result boundaries (one result rule)[2m > [22mkeeps each allow-list entry needed (no stale entry)[32m 0[2mms[22m[39m
+ [32m✓[39m tests/architecture/user-file-replies.test.ts[2m > [22muser file replies (autobyteus-416)[2m > [22mstreams a file only in sendUserFile[32m 48[2mms[22m[39m
+ [32m✓[39m tests/architecture/user-file-replies.test.ts[2m > [22muser file replies (autobyteus-416)[2m > [22mleaves the user-file headers to sendUserFile[32m 18[2mms[22m[39m
+ [32m✓[39m tests/architecture/user-file-replies.test.ts[2m > [22muser file replies (autobyteus-416)[2m > [22mfinds sendUserFile in every file route (F1-F15) and a stream in every named exception[32m 3[2mms[22m[39m
+[90mstdout[2m | tests/unit/compositions/required-host-owners.test.ts
+[22m[39mAgentFactory (Singleton) initialized.
+
+(node:6097) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+ [32m✓[39m tests/unit/compositions/required-host-owners.test.ts[2m > [22mrequired host owners[2m > [22mthe run supervisor names a missing remoteChannel or peerDiscovery[32m 2[2mms[22m[39m
+ [32m✓[39m tests/unit/compositions/required-host-owners.test.ts[2m > [22mrequired host owners[2m > [22mthe Agent Tools MCP host and its catalog need the host's discovery and adapters[32m 0[2mms[22m[39m
+ [32m✓[39m tests/unit/compositions/required-host-owners.test.ts[2m > [22mrequired host owners[2m > [22mAgentRunService needs its standalone runs; an application scope passes its explicit 'not eligible' port[32m 1[2mms[22m[39m
+ [32m✓[39m tests/unit/compositions/required-host-owners.test.ts[2m > [22mrequired host owners[2m > [22mthe Task service is the composition's: asked before it, it fails instead of answering unbound[32m 0[2mms[22m[39m
+ [32m✓[39m tests/unit/compositions/required-host-owners.test.ts[2m > [22mrequired host owners[2m > [22ma host without remote collaboration answers the discovery tools with the 'turned off' refusal[32m 1[2mms[22m[39m
+ [32m✓[39m tests/architecture/projects-boundaries.test.ts[2m > [22mprojects subsystem boundaries[2m > [22mkeeps the workspace subsystem unaware of projects[32m 2[2mms[22m[39m
+ [32m✓[39m tests/architecture/projects-boundaries.test.ts[2m > [22mprojects subsystem boundaries[2m > [22mreads workspace registration only through WorkspaceManager[32m 3[2mms[22m[39m
+ [32m✓[39m tests/architecture/projects-boundaries.test.ts[2m > [22mprojects subsystem boundaries[2m > [22mkeeps GraphQL transport off the project store[32m 6[2mms[22m[39m
+ [32m✓[39m tests/architecture/projects-boundaries.test.ts[2m > [22mprojects subsystem boundaries[2m > [22mkeeps Project Tasks and execution-internal delegated tasks apart (REQ-012, SR-021/SR-023)[32m 38[2mms[22m[39m
+(node:6447) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+[90mstdout[2m | tests/unit/compositions/studio-preclose-order.test.ts
+[22m[39mAgentFactory (Singleton) initialized.
+
+[90mstdout[2m | tests/unit/compositions/studio-preclose-order.test.ts[2m > [22m[2mstudio server preClose order[2m > [22m[2mruns the client-connection close last, after the native drain and the WebSocket plugin
+[22m[39mPlatform detection: Windows=false
+App root directory: /Users/normy/autobyteus_org/autobyteus-worktrees/application-header-and-links-749/autobyteus-server-ts
+App data directory: /Users/normy/autobyteus_org/autobyteus-worktrees/application-header-and-links-749/autobyteus-server-ts/tests/.tmp/server-data
+Custom app data directory set to: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/studio-preclose-order-aeUjPB
+Updated config file path to /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/studio-preclose-order-aeUjPB/.env
+Loading environment from: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/studio-preclose-order-aeUjPB/.env
+◇ injected env (2) from ../../../../../../private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/studio-preclose-order-aeUjPB/.env // tip: ⌘ enable debugging { debug: true }
+Environment variables loaded successfully
+Server public base URL configured to: http://localhost:8000
+=== Starting logging configuration ===
+Logging config file is ignored in Node.js: /Users/normy/autobyteus_org/autobyteus-worktrees/application-header-and-links-749/autobyteus-server-ts/logging_config.ini
+============================================================
+SERVER PUBLIC URL: http://localhost:8000
+APP ROOT DIRECTORY: /Users/normy/autobyteus_org/autobyteus-worktrees/application-header-and-links-749/autobyteus-server-ts
+APP DATA DIRECTORY: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/studio-preclose-order-aeUjPB
+DB DIRECTORY: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/studio-preclose-order-aeUjPB/db
+LOGS DIRECTORY: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/studio-preclose-order-aeUjPB/logs
+DOWNLOAD DIRECTORY: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/studio-preclose-order-aeUjPB/download
+MEMORY DIRECTORY: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/studio-preclose-order-aeUjPB/memory
+============================================================
+Initialized server settings service with 40 predefined settings
+
+[90mstdout[2m | tests/unit/compositions/studio-preclose-order.test.ts[2m > [22m[2mstudio server preClose order[2m > [22m[2mruns the client-connection close last, after the native drain and the WebSocket plugin
+[22m[39mCachedMcpServerConfigProvider initialized with a full in-memory cache strategy.
+
+[90mstdout[2m | tests/unit/compositions/studio-preclose-order.test.ts[2m > [22m[2mstudio server preClose order[2m > [22m[2mruns the client-connection close last, after the native drain and the WebSocket plugin
+[22m[39mAgentRunManager initialized.
+
+[90mstderr[2m | tests/unit/compositions/studio-preclose-order.test.ts[2m > [22m[2mstudio server preClose order[2m > [22m[2mruns the client-connection close last, after the native drain and the WebSocket plugin
+[22m[39m[2026-12-07T11:36:57.574Z] [WARN] [sandboxes] The sandbox start sweep did not finish: NodeIdentityNotMigratedError: This node's identity is waiting for its data migration.
+
+[90mstderr[2m | tests/unit/compositions/studio-preclose-order.test.ts[2m > [22m[2mstudio server preClose order[2m > [22m[2mruns the client-connection close last, after the native drain and the WebSocket plugin
+[22m[39mNode access: local control socket not opened. The node's local control socket path is 116 bytes, longer than the 103 bytes a Unix socket path may have: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/studio-preclose-order-aeUjPB/node-access/local-control.sock. Use a shorter data folder path.
+
+[90mstdout[2m | tests/unit/compositions/studio-preclose-order.test.ts[2m > [22m[2mstudio server preClose order[2m > [22m[2mruns the client-connection close last, after the native drain and the WebSocket plugin
+[22m[39mAgentRunManager initialized.
+
+[90mstderr[2m | tests/unit/compositions/studio-preclose-order.test.ts[2m > [22m[2mstudio server preClose order[2m > [22m[2mruns the client-connection close last, after the native drain and the WebSocket plugin
+[22m[39mPrivate network: caller socket not opened. The private network's caller socket path is 113 bytes, longer than the 103 bytes a Unix socket path may have: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/studio-preclose-order-aeUjPB/private-network/caller.sock. Use a shorter data folder path.
+
+ [32m✓[39m tests/unit/compositions/studio-preclose-order.test.ts[2m > [22mstudio server preClose order[2m > [22mruns the client-connection close last, after the native drain and the WebSocket plugin[32m 192[2mms[22m[39m
+ [32m✓[39m tests/architecture/server-package-contents.test.ts[2m > [22mthe server package[2m > [22mlists exactly dist, prisma and application-packages[32m 1[2mms[22m[39m
+ [32m✓[39m tests/architecture/server-package-contents.test.ts[2m > [22mthe server package[2m > [22mdeclares the Prisma CLI as a production dependency, once[32m 0[2mms[22m[39m
+ [32m✓[39m tests/architecture/server-package-contents.test.ts[2m > [22mthe server package[2m > [22mhas no file nothing refers to (canuse-ok.txt is gone)[32m 0[2mms[22m[39m
+ [32m✓[39m tests/architecture/server-package-contents.test.ts[2m > [22mthe server package[2m > [22mpacks the runtime content and nothing else[32m 8[2mms[22m[39m
+ [32m✓[39m tests/architecture/server-package-contents.test.ts[2m > [22mthe server package[2m > [22mkeeps every migration folder of prisma/ in the package[32m 2[2mms[22m[39m
+(node:6939) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+[90mstdout[2m | tests/unit/compositions/studio-file-watch-exit.test.ts
+[22m[39mAgentFactory (Singleton) initialized.
+
+[90mstdout[2m | tests/unit/compositions/studio-file-watch-exit.test.ts[2m > [22m[2mstudio file watches at process exit[2m > [22m[2mstops both watchers for the exit before the close; the close then finds them stopped
+[22m[39mPlatform detection: Windows=false
+App root directory: /Users/normy/autobyteus_org/autobyteus-worktrees/application-header-and-links-749/autobyteus-server-ts
+App data directory: /Users/normy/autobyteus_org/autobyteus-worktrees/application-header-and-links-749/autobyteus-server-ts/tests/.tmp/server-data
+Custom app data directory set to: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/studio-file-watch-exit-YPO3CL
+Updated config file path to /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/studio-file-watch-exit-YPO3CL/.env
+Loading environment from: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/studio-file-watch-exit-YPO3CL/.env
+◇ injected env (2) from ../../../../../../private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/studio-file-watch-exit-YPO3CL/.env // tip: ⌘ multiple files { path: ['.env.local', '.env'] }
+Environment variables loaded successfully
+Server public base URL configured to: http://localhost:8000
+=== Starting logging configuration ===
+Logging config file is ignored in Node.js: /Users/normy/autobyteus_org/autobyteus-worktrees/application-header-and-links-749/autobyteus-server-ts/logging_config.ini
+============================================================
+SERVER PUBLIC URL: http://localhost:8000
+APP ROOT DIRECTORY: /Users/normy/autobyteus_org/autobyteus-worktrees/application-header-and-links-749/autobyteus-server-ts
+APP DATA DIRECTORY: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/studio-file-watch-exit-YPO3CL
+DB DIRECTORY: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/studio-file-watch-exit-YPO3CL/db
+LOGS DIRECTORY: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/studio-file-watch-exit-YPO3CL/logs
+DOWNLOAD DIRECTORY: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/studio-file-watch-exit-YPO3CL/download
+MEMORY DIRECTORY: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/studio-file-watch-exit-YPO3CL/memory
+============================================================
+Initialized server settings service with 40 predefined settings
+
+[90mstdout[2m | tests/unit/compositions/studio-file-watch-exit.test.ts[2m > [22m[2mstudio file watches at process exit[2m > [22m[2mstops both watchers for the exit before the close; the close then finds them stopped
+[22m[39mCachedMcpServerConfigProvider initialized with a full in-memory cache strategy.
+
+[90mstdout[2m | tests/unit/compositions/studio-file-watch-exit.test.ts[2m > [22m[2mstudio file watches at process exit[2m > [22m[2mstops both watchers for the exit before the close; the close then finds them stopped
+[22m[39mAgentRunManager initialized.
+
+[90mstderr[2m | tests/unit/compositions/studio-file-watch-exit.test.ts[2m > [22m[2mstudio file watches at process exit[2m > [22m[2mstops both watchers for the exit before the close; the close then finds them stopped
+[22m[39m[2026-12-07T11:37:08.665Z] [WARN] [sandboxes] The sandbox start sweep did not finish: NodeIdentityNotMigratedError: This node's identity is waiting for its data migration.
+
+[90mstderr[2m | tests/unit/compositions/studio-file-watch-exit.test.ts[2m > [22m[2mstudio file watches at process exit[2m > [22m[2mstops both watchers for the exit before the close; the close then finds them stopped
+[22m[39mNode access: local control socket not opened. The node's local control socket path is 117 bytes, longer than the 103 bytes a Unix socket path may have: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/studio-file-watch-exit-YPO3CL/node-access/local-control.sock. Use a shorter data folder path.
+
+[90mstdout[2m | tests/unit/compositions/studio-file-watch-exit.test.ts[2m > [22m[2mstudio file watches at process exit[2m > [22m[2mstops both watchers for the exit before the close; the close then finds them stopped
+[22m[39mAgentRunManager initialized.
+
+[90mstderr[2m | tests/unit/compositions/studio-file-watch-exit.test.ts[2m > [22m[2mstudio file watches at process exit[2m > [22m[2mstops both watchers for the exit before the close; the close then finds them stopped
+[22m[39mPrivate network: caller socket not opened. The private network's caller socket path is 114 bytes, longer than the 103 bytes a Unix socket path may have: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/studio-file-watch-exit-YPO3CL/private-network/caller.sock. Use a shorter data folder path.
+
+[90mstdout[2m | tests/unit/compositions/studio-file-watch-exit.test.ts[2m > [22m[2mstudio file watches at process exit[2m > [22m[2mcloses both watchers normally (OS watches released) when the studio is closed without the exit stop
+[22m[39mAgentRunManager initialized.
+
+[90mstderr[2m | tests/unit/compositions/studio-file-watch-exit.test.ts[2m > [22m[2mstudio file watches at process exit[2m > [22m[2mcloses both watchers normally (OS watches released) when the studio is closed without the exit stop
+[22m[39m[2026-12-07T11:37:08.816Z] [WARN] [sandboxes] The sandbox start sweep did not finish: NodeIdentityNotMigratedError: This node's identity is waiting for its data migration.
+
+[90mstderr[2m | tests/unit/compositions/studio-file-watch-exit.test.ts[2m > [22m[2mstudio file watches at process exit[2m > [22m[2mcloses both watchers normally (OS watches released) when the studio is closed without the exit stop
+[22m[39mNode access: local control socket not opened. The node's local control socket path is 117 bytes, longer than the 103 bytes a Unix socket path may have: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/studio-file-watch-exit-YPO3CL/node-access/local-control.sock. Use a shorter data folder path.
+
+[90mstdout[2m | tests/unit/compositions/studio-file-watch-exit.test.ts[2m > [22m[2mstudio file watches at process exit[2m > [22m[2mcloses both watchers normally (OS watches released) when the studio is closed without the exit stop
+[22m[39mAgentRunManager initialized.
+
+[90mstderr[2m | tests/unit/compositions/studio-file-watch-exit.test.ts[2m > [22m[2mstudio file watches at process exit[2m > [22m[2mcloses both watchers normally (OS watches released) when the studio is closed without the exit stop
+[22m[39mPrivate network: caller socket not opened. The private network's caller socket path is 114 bytes, longer than the 103 bytes a Unix socket path may have: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/studio-file-watch-exit-YPO3CL/private-network/caller.sock. Use a shorter data folder path.
+
+ [32m✓[39m tests/unit/compositions/studio-file-watch-exit.test.ts[2m > [22mstudio file watches at process exit[2m > [22mstops both watchers for the exit before the close; the close then finds them stopped[32m 196[2mms[22m[39m
+ [32m✓[39m tests/unit/compositions/studio-file-watch-exit.test.ts[2m > [22mstudio file watches at process exit[2m > [22mcloses both watchers normally (OS watches released) when the studio is closed without the exit stop[32m 80[2mms[22m[39m
+[90mstdout[2m | tests/unit/compositions/host-definition-services.test.ts
+[22m[39mAgentFactory (Singleton) initialized.
+
+(node:7029) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+ [32m✓[39m tests/unit/compositions/host-definition-services.test.ts[2m > [22mHostDefinitionServices[2m > [22mbinds one exact Agent/Team pair, closes idempotently, and permits a second host[32m 2[2mms[22m[39m
+ [32m✓[39m tests/unit/compositions/host-definition-services.test.ts[2m > [22mHostDefinitionServices[2m > [22mfails on an early Agent definition singleton without replacing it[32m 1[2mms[22m[39m
+ [32m✓[39m tests/unit/compositions/host-definition-services.test.ts[2m > [22mHostDefinitionServices[2m > [22munwinds the Agent binding when Team binding fails[32m 0[2mms[22m[39m
+ [32m✓[39m tests/unit/compositions/application-packages-composition.test.ts[2m > [22mcomposeApplicationPackages[2m > [22mbuilds the command service and a listing service that reads the given source with the given fetch[32m 52[2mms[22m[39m
+ [32m✓[39m tests/unit/compositions/application-packages-composition.test.ts[2m > [22mcomposeApplicationPackages[2m > [22mthe running node's composition reads the listing's address and key from the environment once, which fails closed without a key[32m 5[2mms[22m[39m
+ [32m✓[39m tests/architecture/application-database-opens.test.ts[2m > [22mapplication database opens[2m > [22mapplication storage has no bare new DatabaseSync( outside openApplicationDatabase[32m 8[2mms[22m[39m
+ [32m✓[39m tests/architecture/application-database-opens.test.ts[2m > [22mapplication database opens[2m > [22mevery other bare open in the server is an explicitly excluded one[33m 371[2mms[22m[39m
+ [32m✓[39m tests/architecture/tracked-imports.test.ts[2m > [22mtracked imports[2m > [22mfinds no tracked code importing an untracked file in this repository[33m 2682[2mms[22m[39m
+ [32m✓[39m tests/architecture/tracked-imports.test.ts[2m > [22mtracked imports[2m > [22mfails on tracked code importing an untracked or ignored file, and passes once it is tracked[32m 266[2mms[22m[39m
+ [32m✓[39m tests/unit/api/rest/application-link-settings-route.test.ts[2m > [22mapplication link-settings REST routes[2m > [22mGET answers whether AutoByteus asks before the application's links open[32m 71[2mms[22m[39m
+ [32m✓[39m tests/unit/api/rest/application-link-settings-route.test.ts[2m > [22mapplication link-settings REST routes[2m > [22mPUT keeps the choice for the route's application[32m 3[2mms[22m[39m
+ [32m✓[39m tests/unit/api/rest/application-link-settings-route.test.ts[2m > [22mapplication link-settings REST routes[2m > [22mPUT refuses any other body before calling the service[32m 3[2mms[22m[39m
+ [32m✓[39m tests/unit/api/rest/application-link-settings-route.test.ts[2m > [22mapplication link-settings REST routes[2m > [22manswers 404 for an application that is not installed[32m 2[2mms[22m[39m
+(node:7564) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+ [32m✓[39m tests/unit/application-orchestration/application-link-trust-service.test.ts[2m > [22mApplicationLinkTrustService[2m > [22masks by default, trusts after Don't ask again, and asks again after the Links switch[32m 9[2mms[22m[39m
+ [32m✓[39m tests/unit/application-orchestration/application-link-trust-service.test.ts[2m > [22mApplicationLinkTrustService[2m > [22mforgets the removed package's applications and keeps the others[32m 13[2mms[22m[39m
+ [32m✓[39m tests/unit/application-orchestration/application-link-trust-service.test.ts[2m > [22mApplicationLinkTrustService[2m > [22mrefuses an application that is not installed, so no row outlives its application[32m 6[2mms[22m[39m
+[90mstdout[2m | tests/architecture/web-generated-graphql-current.test.ts
+[22m[39mAgentFactory (Singleton) initialized.
+
+(node:7566) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+ [32m✓[39m tests/architecture/web-generated-graphql-current.test.ts[2m > [22mautobyteus-web/generated/graphql.ts[2m > [22mequals the web codegen output for the current server schema, and the check fails on a changed schema[33m 3966[2mms[22m[39m
+ [32m✓[39m tests/architecture/person-profile-boundaries.test.ts[2m > [22mperson profile boundaries[2m > [22mis imported only by its GraphQL resolver[32m 172[2mms[22m[39m
+ [32m✓[39m tests/architecture/person-profile-boundaries.test.ts[2m > [22mperson profile boundaries[2m > [22mimports nothing of agent execution, memory, journals, transcripts or run history[32m 1[2mms[22m[39m
+ [32m✓[39m tests/architecture/studio-start-declares-mcp-startup-load.test.ts[2m > [22mthe Studio start path declares the startup load of configured MCP tools[2m > [22mdeclares it once, right after the Studio is built and before restart resume and the background load[32m 2[2mms[22m[39m
+ [32m✓[39m tests/architecture/studio-start-declares-mcp-startup-load.test.ts[2m > [22mthe Studio start path declares the startup load of configured MCP tools[2m > [22mis not declared by the in-process E2E host, which runs no startup load[32m 1[2mms[22m[39m
+ [32m✓[39m tests/architecture/runtime-labels-source-check.test.ts[2m > [22mold runtime labels[2m > [22mdo not occur as string literals in current source outside the sealed migration area[33m 962[2mms[22m[39m
+[90mstdout[2m | tests/unit/compositions/native-command-shutdown.test.ts
+[22m[39mAgentFactory (Singleton) initialized.
+
+ [32m✓[39m tests/unit/compositions/native-command-shutdown.test.ts[2m > [22mdrains real commands before the remaining Fastify cleanup, retaining commands after their manager is discarded[33m 965[2mms[22m[39m
+ [32m✓[39m tests/unit/compositions/native-command-shutdown.test.ts[2m > [22mstill attempts remaining host cleanup after native failure and caches the aggregate[32m 1[2mms[22m[39m
+
+[2m Test Files [22m [1m[32m36 passed[39m[22m[90m (36)[39m
+[2m      Tests [22m [1m[32m203 passed[39m[22m[90m (203)[39m
+[2m   Start at [22m 12:36:22
+[2m   Duration [22m 61.24s[2m (transform 9.76s, setup 1.51s, import 23.34s, tests 32.51s, environment 2ms)[22m
+
+# exit=0
