@@ -1,0 +1,66 @@
+{
+  "label": "after",
+  "startedAt": "2026-12-07T07:05:09.962Z",
+  "composers": {
+    "desktop": {
+      "textarea": {
+        "fontSize": "15px",
+        "lineHeight": "24px",
+        "fontFamily": "ui-sans-serif, system-ui, sans-serif, \"Apple Color Emoji\", \"Segoe UI Emoji\", \"Segoe UI Symbol\", \"Noto Color Emoji\"",
+        "letterSpacing": "normal",
+        "whiteSpace": "pre-wrap",
+        "overflowWrap": "break-word",
+        "tabSize": "8"
+      },
+      "mirror": {
+        "fontSize": "15px",
+        "lineHeight": "24px",
+        "fontFamily": "ui-sans-serif, system-ui, sans-serif, \"Apple Color Emoji\", \"Segoe UI Emoji\", \"Segoe UI Symbol\", \"Noto Color Emoji\"",
+        "letterSpacing": "normal",
+        "whiteSpace": "pre-wrap",
+        "overflowWrap": "break-word",
+        "tabSize": "8"
+      },
+      "sameMetrics": true,
+      "textareaPadding": "10px 56px 10px 12px",
+      "mirrorPadding": "0px",
+      "highlight": {
+        "x": 397.25,
+        "y": 70,
+        "width": 116.109375,
+        "height": 18
+      }
+    },
+    "mobile-root": {
+      "textarea": {
+        "fontSize": "16px",
+        "lineHeight": "24px",
+        "fontFamily": "ui-sans-serif, system-ui, sans-serif, \"Apple Color Emoji\", \"Segoe UI Emoji\", \"Segoe UI Symbol\", \"Noto Color Emoji\"",
+        "letterSpacing": "normal",
+        "whiteSpace": "pre-wrap",
+        "overflowWrap": "break-word",
+        "tabSize": "8"
+      },
+      "mirror": {
+        "fontSize": "16px",
+        "lineHeight": "24px",
+        "fontFamily": "ui-sans-serif, system-ui, sans-serif, \"Apple Color Emoji\", \"Segoe UI Emoji\", \"Segoe UI Symbol\", \"Noto Color Emoji\"",
+        "letterSpacing": "normal",
+        "whiteSpace": "pre-wrap",
+        "overflowWrap": "break-word",
+        "tabSize": "8"
+      },
+      "sameMetrics": true,
+      "textareaPadding": "10px 56px 10px 12px",
+      "mirrorPadding": "0px",
+      "highlight": {
+        "x": 398.9375,
+        "y": 202,
+        "width": 122.96875,
+        "height": 18
+      }
+    }
+  },
+  "browserErrors": [],
+  "finishedAt": "2026-12-07T07:05:25.721Z"
+}
