@@ -88,7 +88,10 @@ describe("node access boundaries", () => {
   });
 
   it("names every scenario of the contract's table (NAS-01…) in at least one test", () => {
-    const contractIds = [...new Set([...read(CONTRACT).matchAll(/^\| (NAS-\d{2}) \|/gm)].map((match) => match[1]!))];
+    const rowIds = [...read(CONTRACT).matchAll(/^\| (NAS-\d{2}) \|/gm)].map((match) => match[1]!);
+    const contractIds = [...new Set(rowIds)];
+    // One ID, one scenario: two rows with one ID would let either side's tests cover the other's (autobyteus-739 CR-001).
+    expect(rowIds.filter((id, index) => rowIds.indexOf(id) !== index), "scenario IDs defined twice in the contract").toEqual([]);
     expect(contractIds.length).toBeGreaterThanOrEqual(38);
 
     const testNames: string[] = [];

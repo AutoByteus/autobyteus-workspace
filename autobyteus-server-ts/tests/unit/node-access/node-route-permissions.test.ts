@@ -92,7 +92,7 @@ describe("route permissions", () => {
     expect(permitted(http("GET", "/rest/node-files/content"))).toEqual(["owner", "phone"]);
   });
 
-  it("NAS-64, NAS-65 (autobyteus-739): a run's computers and their screens are the owner's only; a phone is refused (no phone screen shows computers yet)", () => {
+  it("NAS-68, NAS-69 (autobyteus-739): a run's computers and their screens are the owner's only; a phone is refused (no phone screen shows computers yet)", () => {
     expect(permitted(http("GET", "/rest/computers"))).toEqual(["owner"]);
     expect(permitted(upgrade("/ws/computer-desktop"))).toEqual(["owner"]);
     expect(PHONE_WEBSOCKET_ROUTES.has("/ws/computer-desktop")).toBe(false);
