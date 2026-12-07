@@ -1,0 +1,15 @@
+# Case: API-14 (ASM-001, forced equal and near-equal times through the live handlers and feed builder)
+# Command: pnpm -C autobyteus-web exec vitest run services/eventMonitor/__tests__/zzAsm001.probe.spec.ts (temporary spec, kept as probes/zzAsm001.probe.spec.ts.txt)
+# Commit: c3be20704b; Linux aarch64, Node v22.23.5, 2026-12-06T23:54:40Z
+# Look for: the 'ASM-001 …' lines
+ASM-001 live Claude, next-card=-1ms: USER, AGENT:[before], AGENT:[after], CARD(completed)
+ASM-001 live Claude, next-card=0ms: USER, AGENT:[before], AGENT:[after], CARD(completed)
+ASM-001 live Claude, next-card=1ms: USER, AGENT:[before], CARD(completed), AGENT:[after]
+ASM-001 live Claude, compacting 16 s earlier, boundary-next=0ms: USER, AGENT:[before], CARD(completed), AGENT:[after]
+ASM-001 live completion-only, next-card=0ms: USER, AGENT:[before], AGENT:[after], CARD(completed)
+ASM-001 live completion-only, next-card=1ms: USER, AGENT:[before], CARD(completed), AGENT:[after]
+ASM-001 reloaded, next-card=0ms: USER, AGENT:[before], AGENT:[after], CARD(completed)
+ASM-001 reloaded, next-card=1ms: USER, AGENT:[before], CARD(completed), AGENT:[after]
+ ✓ services/eventMonitor/__tests__/zzAsm001.probe.spec.ts (8 tests) 13ms
+ Test Files  1 passed (1)
+      Tests  8 passed (8)

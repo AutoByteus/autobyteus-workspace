@@ -1,0 +1,116 @@
+<template>
+  <!-- autobyteus-60 implementation rendered check (temporary, never committed): the real conversation feed, fed by the real
+       live-frame path, history fold and reconnect snapshot, with text and a tool call before, between and after two
+       Claude-shaped compactions. -->
+  <main class="grid grid-cols-4 gap-3 bg-gray-50 p-3">
+    <section v-for="view in views" :key="view.id" :data-view="view.id" class="flex h-[1500px] min-h-0 flex-col rounded-xl border border-gray-300 bg-white">
+      <header class="border-b border-gray-200 px-3 py-2 text-sm font-semibold text-gray-800">
+        <div>{{ view.title }}</div>
+        <button type="button" class="mt-1 rounded border border-gray-300 px-2 py-1 text-xs font-normal" :data-action="view.id" :disabled="view.next >= view.steps.length" @click="advance(view)">
+          {{ view.next < view.steps.length ? `Next: ${view.steps[view.next].label}` : 'All steps done' }}
+        </button>
+      </header>
+      <div class="min-h-0 flex-1">
+        <AgentConversationFeed :conversation="view.context.state.conversation" :run-id="view.id" agent-name="Builder"
+          :compaction-activities="activityStore.getCompactionActivities(view.id)"
+          :presentation-revision="view.context.state.eventMonitorPresentationRevision" />
+      </div>
+    </section>
+  </main>
+</template>
+
+<script setup lang="ts">
+import { reactive } from 'vue';
+import AgentConversationFeed from '~/components/workspace/agent/AgentConversationFeed.vue';
+import { applyAgentStreamSnapshot } from '~/services/agentStreaming/agentStreamSnapshotApplication';
+import { applyLiveAgentFrame, foldAgentFrames } from '~/services/agentStreaming/agentStreamMessageProjector';
+import { parseServerMessage } from '~/services/agentStreaming/protocol/messageParser';
+import { useAgentActivityStore } from '~/stores/agentActivityStore';
+import { historyFrame, type HistoryFrame } from '~/test-support/historyFrames';
+import { AgentContext } from '~/types/agent/AgentContext';
+import { AgentRunState } from '~/types/agent/AgentRunState';
+import '~/assets/css/phone-conversation.css';
+
+definePageMeta({ layout: false });
+
+const activityStore = useAgentActivityStore();
+const T = 'turn-T';
+const T0 = Date.UTC(2026, 11, 6, 10, 0, 0) / 1000;
+const iso = (seconds: number) => new Date(seconds * 1000).toISOString();
+
+const claude = (op: string, surface: 'claude.status_compacting' | 'claude.compact_boundary', ts: number) => ({
+  kind: 'provider_compaction_boundary', provider: 'claude', source_surface: surface, boundary_key: `claude:sess-1:${surface}:${op}:${T}`,
+  provider_session_id: 'sess-1', provider_event_id: op, turn_id: T, status: surface === 'claude.status_compacting' ? 'compacting' : 'compacted',
+  rotation_eligible: surface === 'claude.compact_boundary', occurred_at: iso(ts),
+});
+const liveCompaction = (op: string, ts: number): HistoryFrame[] => [
+  { type: 'COMPACTION_STATUS', payload: claude(op, 'claude.status_compacting', ts) },
+  { type: 'COMPACTION_STATUS', payload: claude(op, 'claude.compact_boundary', ts + 1) },
+];
+const storedCompaction = (op: string, ts: number): HistoryFrame[] => [
+  { type: 'COMPACTION_STATUS', payload: { ...claude(op, 'claude.status_compacting', ts), phase: 'started', status: 'started' } },
+  { type: 'COMPACTION_STATUS', payload: { ...claude(op, 'claude.compact_boundary', ts + 1), phase: 'completed' } },
+];
+const work = (id: string, text: string, command: string, ts: number): HistoryFrame[] => [
+  ...historyFrame.segment({ turnId: T, id: `text-${id}`, content: text, ts }),
+  ...historyFrame.tool({ turnId: T, invocationId: `call-${id}`, toolName: 'run_bash', arguments: { command }, result: 'ok', ts: ts + 1 }),
+];
+
+const OPENING: HistoryFrame[] = [
+  historyFrame.turnStarted(T, T0),
+  historyFrame.user({ turnId: T, messageId: 'u1', content: 'Refactor the settings page and run its tests.', ts: T0 }),
+];
+const BEFORE = work('1', 'BEFORE the first compaction: I am reading the settings page.', 'ls components/settings', T0 + 10);
+const BETWEEN = work('2', 'BETWEEN the two compactions: the refactor is in place.', 'pnpm test settings', T0 + 40);
+const AFTER = work('3', 'AFTER the second compaction: all settings tests pass.', 'git status', T0 + 70);
+const END = historyFrame.turnCompleted(T, T0 + 80);
+
+type Step = { label: string; run: (context: AgentContext, runId: string) => void };
+type View = { id: string; title: string; context: AgentContext; steps: Step[]; next: number };
+
+const parsed = (frames: HistoryFrame[]) => frames.map((frame) => parseServerMessage(JSON.stringify(frame)));
+const live = (label: string, frames: HistoryFrame[]): Step => ({
+  label,
+  run: (context, runId) => parsed(frames).forEach((frame) => applyLiveAgentFrame(frame, { kind: 'standalone', context, runId })),
+});
+const reconnect = (label: string, frames: HistoryFrame[]): Step => ({
+  label,
+  run: (context, runId) => applyAgentStreamSnapshot(runId, context,
+    { frames: parsed(frames), earlier: null, input_state: null, base_sequence: 0, live_sequence_id: null },
+    { kind: 'peerRun', nodeId: 'node-2', runId, agentRunId: runId }),
+});
+
+const view = (id: string, title: string, opened: HistoryFrame[], steps: Step[]): View => {
+  const at = iso(T0);
+  const context = reactive(new AgentContext(
+    { agentDefinitionId: 'agent-1', agentDefinitionName: 'Builder', llmModelIdentifier: 'model' } as never,
+    new AgentRunState(id, { id, messages: [], createdAt: at, updatedAt: at }),
+  )) as AgentContext;
+  foldAgentFrames(context, parsed(opened));
+  return reactive({ id, title, context, steps, next: 0 }) as View;
+};
+
+const advance = (target: View) => {
+  target.steps[target.next]!.run(target.context, target.id);
+  target.next += 1;
+};
+
+const views = [
+  view('live', 'Watched live', OPENING, [
+    live('output before', BEFORE), live('compaction 1', liveCompaction('op-1', T0 + 25)), live('output between', BETWEEN),
+    live('compaction 2', liveCompaction('op-2', T0 + 55)), live('output after', AFTER),
+  ]),
+  view('history', 'Opened from history', [...OPENING, ...BEFORE, ...storedCompaction('op-1', T0 + 25), ...BETWEEN,
+    ...storedCompaction('op-2', T0 + 55), ...AFTER, END], []),
+  view('midturn', 'Opened mid-turn, then live', [...OPENING, ...BEFORE, historyFrame.turnCompleted(T, T0 + 12)], [
+    live('compaction 1', liveCompaction('op-1', T0 + 25)), live('output between', BETWEEN),
+    live('compaction 2', liveCompaction('op-2', T0 + 55)), live('output after', AFTER),
+  ]),
+  view('reconnect', 'Live, then reconnected', OPENING, [
+    live('output before', BEFORE), live('compaction 1', liveCompaction('op-1', T0 + 25)), live('output between', BETWEEN),
+    reconnect('reconnect (snapshot)', [...OPENING, ...BEFORE, ...storedCompaction('op-1', T0 + 25), ...BETWEEN,
+      historyFrame.turnCompleted(T, T0 + 42)]),
+    live('compaction 2', liveCompaction('op-2', T0 + 55)), live('output after', AFTER),
+  ]),
+];
+</script>

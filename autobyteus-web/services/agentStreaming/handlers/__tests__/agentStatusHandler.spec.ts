@@ -283,6 +283,20 @@ describe('agentStatusHandler', () => {
     });
 
 
+    it('records that a compaction ended the block, also on a block that was already complete (autobyteus-60)', () => {
+      // A load's synthetic turn end left the block complete; the compaction then arrives live.
+      const aiMsg = { type: 'ai', isComplete: true, turnId: 'turn-1', segments: [{ type: 'text', content: 'before compaction' }] };
+      mockContext.conversation.messages.push(aiMsg);
+
+      const result = handleCompactionStatus({ occurred_at: '2026-11-23T16:55:09.697Z',
+        kind: 'provider_compaction_boundary', provider: 'claude', status: 'compacting', turn_id: 'turn-1',
+        source_surface: 'claude.status_compacting', boundary_key: 'boundary-1', provider_event_id: 'operation-1',
+      }, mockContext);
+
+      expect(aiMsg).toMatchObject({ isComplete: true, endedAtCompaction: true });
+      expect(result.conversationChanged).toBe(true);
+    });
+
     it('normalizes provider compaction boundary status into a compaction activity', () => {
       const payload: CompactionStatusPayload = { occurred_at: '2026-11-23T16:55:09.697Z',
         kind: 'provider_compaction_boundary',

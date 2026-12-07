@@ -1,0 +1,26 @@
+check: IMP-03
+step: mutation checks, one per production decision; each file restored from HEAD
+command: python3 -I /tmp/ab60/mutate.py
+commit: cd09098aecce6dd4166bb0a598d630a0dd20ac5a
+environment: Linux aarch64 container (root), Node v22.23.5, pnpm 10.28.2
+date: 2026-12-06T22:10:14Z
+---
+M-01 D-3 removed: the continue rule ignores endedAtCompaction
+  result: CAUGHT  Tests  7 failed | 37 passed (44)
+    × a response stays one block across a load (autobyteus-681) > a loaded block that a compaction ended is not continued: its turn's output opens one new block (autobyteus-60) 8ms
+    × the compaction card while a run is watched live > sits between the output before and after a compaction of the same turn 10ms
+    × the compaction card while a run is watched live > keeps each of two compactions of one turn in its place 2ms
+    × the compaction card in a run opened from its history > sits where the stored compaction happened 2ms
+    × the compaction card in a run opened from its history > keeps its place when the opened turn writes on: the live output joins the block after the card 1ms
+    × the compaction card in a run opened from its history > sits after the loaded output when the opened turn compacts live 1ms
+    × the compaction card in a run opened from its history > stays in place when a live view that saw the compaction reconnects and its snapshot replaces the view 3ms
+M-02 D-2 weakened: the field is set only when completing changed the block (E-7 variant)
+  result: CAUGHT  Tests  3 failed | 41 passed (44)
+    × the compaction card in a run opened from its history > sits after the loaded output when the opened turn compacts live 6ms
+    × a response stays one block across a load (autobyteus-681) > a loaded block that a compaction ended is not continued: its turn's output opens one new block (autobyteus-60) 8ms
+    × agentStatusHandler > handleCompactionStatus > records that a compaction ended the block, also on a block that was already complete (autobyteus-60) 10ms
+M-03 D-4 removed: the snapshot fold keeps the compaction state
+  result: CAUGHT  Tests  1 failed | 43 passed (44)
+    × the compaction card in a run opened from its history > stays in place when a live view that saw the compaction reconnects and its snapshot replaces the view 7ms
+survivors: 0
+exit=0

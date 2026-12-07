@@ -274,6 +274,7 @@ import { runEarlierPageNoticeCases } from './earlier-page-notice-cases.mjs';
 import { runConversationOrderCases } from './mobile-conversation-order-cases.mjs';
 import { runConversationOrder688Cases } from './mobile-conversation-order-688-cases.mjs';
 import { runConversationOrderLiveCases } from './mobile-conversation-order-live-cases.mjs';
+import { runCompactionCardCases } from './mobile-compaction-card-cases.mjs';
 import { runHeadingLinksCases } from './mobile-heading-links-cases.mjs';
 import { runCodeWrapCases } from './mobile-code-wrap-cases.mjs';
 import { runFileWordWrapCases } from './mobile-file-word-wrap-cases.mjs';
@@ -1911,6 +1912,8 @@ const runCases = async () => {
   await runConversationOrder688Cases({ runCase, page, stack, alpha, browser, desktopRunsView, shot, waitFor, sleep, assert, selected, sendOver, toList, ensureUnfolded, openRow, rowsOf, childRow });
   // autobyteus-628, gated (real models): the order and the node's row times on Claude and native runs (`mobile-conversation-order-live-cases.mjs`).
   await runConversationOrderLiveCases({ runCase, serverAt, freePort, chromium, executablePath, root, waitFor, sleep, assert, selected, shot, sendOver, ensureUnfolded, openRow, rowsOf, childRow });
+  // autobyteus-60: the compaction card sits where the compaction happened (`mobile-compaction-card-cases.mjs`; scripted Claude).
+  await runCompactionCardCases({ runCase, serverAt, freePort, chromium, executablePath, root, waitFor, sleep, assert, selected, shot, sendOver, openRow });
 
   await runCase('MSP-14', async () => {
     await toList(page);

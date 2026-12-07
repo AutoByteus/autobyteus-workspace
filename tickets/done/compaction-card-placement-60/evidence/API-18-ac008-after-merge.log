@@ -1,0 +1,31 @@
+# API-18 AC-008 after merging the newest origin/personal, with the merge rerun plan | merged commit 89a7a07962 (ticket 15380a6342 + origin/personal e649c44e69, autobyteus-55; no conflicts; no file changed on both sides) | Linux aarch64 root container, Node 22.23.5, pnpm 10.28.2 | 2026-12-07
+
+## AC-008: env -u NODE_ENV pnpm -C autobyteus-web test:nuxt --run --maxWorkers=2
+   × projectRunsStore > keeps one read per Project in flight and one queued; an older answer never replaces a newer one 13ms
+     → expected "spy" to be called 2 times, but got 3 times
+ FAIL  stores/__tests__/projectRunsStore.spec.ts > projectRunsStore > keeps one read per Project in flight and one queued; an older answer never replaces a newer one
+ Test Files  1 failed | 856 passed | 1 skipped (858)
+      Tests  1 failed | 6716 passed | 3 skipped (6720)
+   Start at  02:26:38
+   Duration  1924.40s (transform 35.74s, setup 2726.54s, collect 124.22s, tests 98.62s, environment 516.65s, prepare 241.46s)
+
+## AC-008: env -i ... pnpm -C autobyteus-server-ts exec vitest run tests/architecture
+ Test Files  16 passed (16)
+      Tests  77 passed (77)
+
+## AC-008: env -i ... python3 -m unittest discover -s scripts/tests
+FAIL: test_targeted_destroy_reports_partial_cleanup_when_state_delete_fails (test_public_docker_launcher_shared_workspace.PublicDockerLauncherSharedWorkspaceTest.test_targeted_destroy_reports_partial_cleanup_when_state_delete_fails)
+Ran 278 tests in 73.764s
+FAILED (failures=1, skipped=3)
+
+## Merge group 1, whole-tree checks
+server typecheck: production errors: 0; test-file errors: 924 in 291 files (baseline 924 in 291 files)
+web typecheck: production errors: 0; test-file errors: 85 in 35 files (baseline 85 in 35 files)
+guard:web-boundary, guard:localization-boundary, audit:localization-literals: exit 0 each
+[check:contract-dist] PASS: the tracked dist/ of 3 contract packages matches their source.
+
+## Merge groups 2-4
+2 (files resolved by hand): none.
+3 (this ticket's tests whose code, fixtures or data the base changed): none; the base changed application setup (web components/applications, utils/application, server application-platform and runtime-management) and added one script line to autobyteus-web/package.json.
+4 (incoming tests that exercise code this ticket changed): none; the incoming specs are application setup specs. They ran anyway in the AC-008 web suite.
+Everything else stands: API-01..17.

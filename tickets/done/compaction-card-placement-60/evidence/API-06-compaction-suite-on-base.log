@@ -1,0 +1,87 @@
+# Case: API-06 (negative control of API-05)
+# Command: the compaction-card suite with autobyteus-web/types/conversation.ts, services/agentStreaming/handlers/agentStatusHandler.ts,
+#   handlers/segmentHandler.ts and agentStreamSnapshotApplication.ts taken from base db4d07c775; restored by 'git checkout HEAD --' after the run
+# Commit under control: c3be20704b (+ this round's test files); Linux aarch64, Node v22.23.5, 2026-12-06T23:41:00Z
+# Look for: 'Tests  24 failed (24)'; in the first diff below the base places both cards after the whole block
+
+   × autobyteus-60 a compaction inside a turn: 'Claude' > shows both cards where they happened live, and the stored cards in their places after a reload 88ms
+   × autobyteus-60 a compaction inside a turn: 'Claude' > shows them there when the run is opened at any step, also while it compacts 752ms
+   × autobyteus-60 a compaction inside a turn: 'Claude' > shows them there when the page reconnects at any step, also while the run compacts 896ms
+   × autobyteus-60 a compaction inside a turn: 'Claude' > shows them there when the run goes on while the page is disconnected 4838ms
+   × autobyteus-60 a compaction inside a turn: 'Claude, the second compaction failed' > shows both cards where they happened live, and the stored cards in their places after a reload 25ms
+   × autobyteus-60 a compaction inside a turn: 'Claude, the second compaction failed' > shows them there when the run is opened at any step, also while it compacts 654ms
+   × autobyteus-60 a compaction inside a turn: 'Claude, the second compaction failed' > shows them there when the page reconnects at any step, also while the run compacts 764ms
+   × autobyteus-60 a compaction inside a turn: 'Claude, the second compaction failed' > shows them there when the run goes on while the page is disconnected 3801ms
+   × autobyteus-60 a compaction inside a turn: 'Claude, both compactions failed' > shows both cards where they happened live, and the stored cards in their places after a reload 15ms
+   × autobyteus-60 a compaction inside a turn: 'Claude, both compactions failed' > shows them there when the run is opened at any step, also while it compacts 421ms
+   × autobyteus-60 a compaction inside a turn: 'Claude, both compactions failed' > shows them there when the page reconnects at any step, also while the run compacts 572ms
+   × autobyteus-60 a compaction inside a turn: 'Claude, both compactions failed' > shows them there when the run goes on while the page is disconnected 2821ms
+   × autobyteus-60 a compaction inside a turn: 'Grok' > shows both cards where they happened live, and the stored cards in their places after a reload 31ms
+   × autobyteus-60 a compaction inside a turn: 'Grok' > shows them there when the run is opened at any step, also while it compacts 763ms
+   × autobyteus-60 a compaction inside a turn: 'Grok' > shows them there when the page reconnects at any step, also while the run compacts 980ms
+   × autobyteus-60 a compaction inside a turn: 'Grok' > shows them there when the run goes on while the page is disconnected 4438ms
+   × autobyteus-60 a compaction inside a turn: 'DeepSeek Harness' > shows both cards where they happened live, and the stored cards in their places after a reload 29ms
+   × autobyteus-60 a compaction inside a turn: 'DeepSeek Harness' > shows them there when the run is opened at any step, also while it compacts 773ms
+   × autobyteus-60 a compaction inside a turn: 'DeepSeek Harness' > shows them there when the page reconnects at any step, also while the run compacts 977ms
+   × autobyteus-60 a compaction inside a turn: 'DeepSeek Harness' > shows them there when the run goes on while the page is disconnected 4957ms
+   × autobyteus-60 a compaction inside a turn: 'Antigravity (completion only)' > shows both cards where they happened live, and the stored cards in their places after a reload 30ms
+   × autobyteus-60 a compaction inside a turn: 'Antigravity (completion only)' > shows them there when the run is opened at any step, also while it compacts 721ms
+   × autobyteus-60 a compaction inside a turn: 'Antigravity (completion only)' > shows them there when the page reconnects at any step, also while the run compacts 813ms
+   × autobyteus-60 a compaction inside a turn: 'Antigravity (completion only)' > shows them there when the run goes on while the page is disconnected 2102ms
+⎯⎯⎯⎯⎯⎯ Failed Tests 24 ⎯⎯⎯⎯⎯⎯⎯
+ Test Files  1 failed (1)
+      Tests  24 failed (24)
+
+## One received view (base): vitest prints one diff for the failures that share a message
+AssertionError: expected { …(2) } to deeply equal { wrong: [], first: null }
+
+- Expected
++ Received
+
+  {
+-   "first": null,
+-   "wrong": [],
++   "first": {
++     "expected": [
++       "user | Run the long job; the context will be compacted twice.",
++       "text | Part one. | turn-1",
++       "tool | run_bash | turn-1-call-2:success | turn-1",
++       "compaction | completed | turn-1",
++       "text | Part two. | turn-1",
++       "tool | run_bash | turn-1-call-5:success | turn-1",
++       "compaction | completed | turn-1",
++       "text | Part three. | turn-1",
++       "tool | run_bash | turn-1-call-8:success | turn-1",
++       "text | All three are done. | turn-1",
++       "user | And one more.",
++       "text | One more is done. | turn-2",
++     ],
++     "shown": [
++       "user | Run the long job; the context will be compacted twice.",
++       "text | Part one. | turn-1",
++       "tool | run_bash | turn-1-call-2:success | turn-1",
++       "text | Part two. | turn-1",
++       "tool | run_bash | turn-1-call-5:success | turn-1",
++       "text | Part three. | turn-1",
++       "tool | run_bash | turn-1-call-8:success | turn-1",
++       "text | All three are done. | turn-1",
++       "compaction | completed | turn-1",
++       "compaction | completed | turn-1",
++       "user | And one more.",
++       "text | One more is done. | turn-2",
++     ],
++   },
++   "wrong": [
++     "live from the start",
++   ],
+  }
+
+ ❯ expectRows ../test-support/conversation-order/compaction-card.integration.test.ts:131:28
+    129|     first ??= { shown, expected: view.rows };
+    130|   }
+    131|   expect({ wrong, first }).toEqual({ wrong: [], first: null });
+       |                            ^
+    132| };
+    133| 
+ ❯ ../test-support/conversation-order/compaction-card.integration.test.ts:148:5
+

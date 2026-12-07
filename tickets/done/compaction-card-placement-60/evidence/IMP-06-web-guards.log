@@ -1,0 +1,12 @@
+check: IMP-06
+step: web guards
+command: env -u NODE_ENV pnpm -C autobyteus-web guard:web-boundary && env -u NODE_ENV pnpm -C autobyteus-web guard:localization-boundary && env -u NODE_ENV pnpm -C autobyteus-web audit:localization-literals
+commit: cd09098aecce6dd4166bb0a598d630a0dd20ac5a
+environment: Linux aarch64 container (root), Node v22.23.5, pnpm 10.28.2
+date: 2026-12-06T22:15:49Z
+---
+(excerpt: the lines matching /Passed|Failed|\[guard|\[audit|^exit=/ of the full log, 27 lines; the full log stayed in /tmp/ab60/IMP-06-full.log, not committed)
+[guard:web-boundary] Passed.
+[guard:localization-boundary] Passed.
+[audit:localization-literals] Passed with zero unresolved findings.
+exit=0

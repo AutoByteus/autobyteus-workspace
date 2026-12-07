@@ -1,0 +1,195 @@
+check: IMP-01
+step: new spec against the base's four production files (db4d07c775)
+command: cd autobyteus-web && NUXT_TEST=true timeout 600 npx vitest run services/eventMonitor/__tests__/compactionCardPlacement.spec.ts --maxWorkers=2
+commit: cd09098aecce6dd4166bb0a598d630a0dd20ac5a
+environment: Linux aarch64 container (root), Node v22.23.5, pnpm 10.28.2
+date: 2026-12-06T22:07:48Z
+---
+isElectronBuild false
+[Electron Module] Skipping electron module setup: BUILD_TARGET is not electron
+Duplicated imports "getters", the one from "/home/autobyteus/workspace/autobyteus-60/autobyteus-web/stores/agentTeamContextsStore.ts" has been ignored and "/home/autobyteus/workspace/autobyteus-60/autobyteus-web/stores/serverStore.ts" is used
+Duplicated imports "getters", the one from "/home/autobyteus/workspace/autobyteus-60/autobyteus-web/stores/agentSelectionStore.ts" has been ignored and "/home/autobyteus/workspace/autobyteus-60/autobyteus-web/stores/serverStore.ts" is used
+Duplicated imports "actions", the one from "/home/autobyteus/workspace/autobyteus-60/autobyteus-web/stores/agentRunStore.ts" has been ignored and "/home/autobyteus/workspace/autobyteus-60/autobyteus-web/stores/semanticMemoryFolderStore.ts" is used
+
+ RUN  v3.2.7 /home/autobyteus/workspace/autobyteus-60/autobyteus-web
+
+Duplicated imports "getters", the one from "/home/autobyteus/workspace/autobyteus-60/autobyteus-web/stores/agentTeamContextsStore.ts" has been ignored and "/home/autobyteus/workspace/autobyteus-60/autobyteus-web/stores/serverStore.ts" is used
+Duplicated imports "getters", the one from "/home/autobyteus/workspace/autobyteus-60/autobyteus-web/stores/agentSelectionStore.ts" has been ignored and "/home/autobyteus/workspace/autobyteus-60/autobyteus-web/stores/serverStore.ts" is used
+Duplicated imports "actions", the one from "/home/autobyteus/workspace/autobyteus-60/autobyteus-web/stores/agentRunStore.ts" has been ignored and "/home/autobyteus/workspace/autobyteus-60/autobyteus-web/stores/semanticMemoryFolderStore.ts" is used
+stderr | services/eventMonitor/__tests__/compactionCardPlacement.spec.ts
+Warning: KaTeX doesn't work in quirks mode. Make sure your website has a suitable doctype.
+
+stdout | services/eventMonitor/__tests__/compactionCardPlacement.spec.ts
+serverStore: Initializing server config
+serverStore: Not in Electron environment. Skipping server initialization.
+
+ ❯ services/eventMonitor/__tests__/compactionCardPlacement.spec.ts (7 tests | 6 failed) 27ms
+   × the compaction card while a run is watched live > sits between the output before and after a compaction of the same turn 11ms
+     → expected [ 'USER:Do the work.', …(2) ] to deeply equal [ 'USER:Do the work.', …(3) ]
+   × the compaction card while a run is watched live > keeps each of two compactions of one turn in its place 3ms
+     → expected [ 'USER:Do the work.', …(3) ] to deeply equal [ 'USER:Do the work.', …(5) ]
+   ✓ the compaction card while a run is watched live > sits between the two parts when the runtime continues in a new turn (Codex) 1ms
+   × the compaction card in a run opened from its history > sits where the stored compaction happened 4ms
+     → expected [ 'USER:Do the work.', …(2) ] to deeply equal [ 'USER:Do the work.', …(3) ]
+   × the compaction card in a run opened from its history > keeps its place when the opened turn writes on: the live output joins the block after the card 2ms
+     → expected [ 'USER:Do the work.', …(2) ] to deeply equal [ 'USER:Do the work.', …(3) ]
+   × the compaction card in a run opened from its history > sits after the loaded output when the opened turn compacts live 3ms
+     → expected [ 'USER:Do the work.', …(2) ] to deeply equal [ 'USER:Do the work.', …(3) ]
+   × the compaction card in a run opened from its history > stays in place when a live view that saw the compaction reconnects and its snapshot replaces the view 3ms
+     → expected [ 'USER:Do the work.', …(2) ] to deeply equal [ 'USER:Do the work.', …(3) ]
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 6 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  services/eventMonitor/__tests__/compactionCardPlacement.spec.ts > the compaction card while a run is watched live > sits between the output before and after a compaction of the same turn
+AssertionError: expected [ 'USER:Do the work.', …(2) ] to deeply equal [ 'USER:Do the work.', …(3) ]
+
+- Expected
++ Received
+
+  [
+    "USER:Do the work.",
+-   "AGENT:[before]",
++   "AGENT:[before | after]",
+    "CARD(completed)",
+-   "AGENT:[after]",
+  ]
+
+ ❯ services/eventMonitor/__tests__/compactionCardPlacement.spec.ts:84:27
+     82|     writeLive(context, 's2', 'after', 4);
+     83|
+     84|     expect(rows(context)).toEqual([USER, 'AGENT:[before]', 'CARD(compl…
+       |                           ^
+     85|   });
+     86|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/6]⎯
+
+ FAIL  services/eventMonitor/__tests__/compactionCardPlacement.spec.ts > the compaction card while a run is watched live > keeps each of two compactions of one turn in its place
+AssertionError: expected [ 'USER:Do the work.', …(3) ] to deeply equal [ 'USER:Do the work.', …(5) ]
+
+- Expected
++ Received
+
+  [
+    "USER:Do the work.",
+-   "AGENT:[part 1]",
++   "AGENT:[part 1 | part 2 | part 3]",
+    "CARD(completed)",
+-   "AGENT:[part 2]",
+    "CARD(completed)",
+-   "AGENT:[part 3]",
+  ]
+
+ ❯ services/eventMonitor/__tests__/compactionCardPlacement.spec.ts:95:27
+     93|     writeLive(context, 's3', 'part 3', 6);
+     94|
+     95|     expect(rows(context)).toEqual([
+       |                           ^
+     96|       USER, 'AGENT:[part 1]', 'CARD(completed)', 'AGENT:[part 2]', 'CA…
+     97|     ]);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/6]⎯
+
+ FAIL  services/eventMonitor/__tests__/compactionCardPlacement.spec.ts > the compaction card in a run opened from its history > sits where the stored compaction happened
+AssertionError: expected [ 'USER:Do the work.', …(2) ] to deeply equal [ 'USER:Do the work.', …(3) ]
+
+- Expected
++ Received
+
+  [
+    "USER:Do the work.",
+-   "AGENT:[before]",
++   "AGENT:[before | after]",
+    "CARD(completed)",
+-   "AGENT:[after]",
+  ]
+
+ ❯ services/eventMonitor/__tests__/compactionCardPlacement.spec.ts:120:27
+    118|     const context = foldHistory(RUN, COMPACTED_TURN);
+    119|
+    120|     expect(rows(context)).toEqual([USER, 'AGENT:[before]', 'CARD(compl…
+       |                           ^
+    121|   });
+    122|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/6]⎯
+
+ FAIL  services/eventMonitor/__tests__/compactionCardPlacement.spec.ts > the compaction card in a run opened from its history > keeps its place when the opened turn writes on: the live output joins the block after the card
+AssertionError: expected [ 'USER:Do the work.', …(2) ] to deeply equal [ 'USER:Do the work.', …(3) ]
+
+- Expected
++ Received
+
+  [
+    "USER:Do the work.",
+-   "AGENT:[before]",
++   "AGENT:[before | after | live]",
+    "CARD(completed)",
+-   "AGENT:[after | live]",
+  ]
+
+ ❯ services/eventMonitor/__tests__/compactionCardPlacement.spec.ts:127:27
+    125|     writeLive(context, 's3', 'live', 5);
+    126|
+    127|     expect(rows(context)).toEqual([USER, 'AGENT:[before]', 'CARD(compl…
+       |                           ^
+    128|   });
+    129|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/6]⎯
+
+ FAIL  services/eventMonitor/__tests__/compactionCardPlacement.spec.ts > the compaction card in a run opened from its history > sits after the loaded output when the opened turn compacts live
+AssertionError: expected [ 'USER:Do the work.', …(2) ] to deeply equal [ 'USER:Do the work.', …(3) ]
+
+- Expected
++ Received
+
+  [
+    "USER:Do the work.",
+-   "AGENT:[before]",
++   "AGENT:[before | live after]",
+    "CARD(completed)",
+-   "AGENT:[live after]",
+  ]
+
+ ❯ services/eventMonitor/__tests__/compactionCardPlacement.spec.ts:136:27
+    134|     writeLive(context, 's2', 'live after', 4);
+    135|
+    136|     expect(rows(context)).toEqual([USER, 'AGENT:[before]', 'CARD(compl…
+       |                           ^
+    137|   });
+    138|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/6]⎯
+
+ FAIL  services/eventMonitor/__tests__/compactionCardPlacement.spec.ts > the compaction card in a run opened from its history > stays in place when a live view that saw the compaction reconnects and its snapshot replaces the view
+AssertionError: expected [ 'USER:Do the work.', …(2) ] to deeply equal [ 'USER:Do the work.', …(3) ]
+
+- Expected
++ Received
+
+  [
+    "USER:Do the work.",
+-   "AGENT:[before]",
++   "AGENT:[before | after | live after reconnect]",
+    "CARD(completed)",
+-   "AGENT:[after | live after reconnect]",
+  ]
+
+ ❯ services/eventMonitor/__tests__/compactionCardPlacement.spec.ts:152:27
+    150|     writeLive(context, 's3', 'live after reconnect', 5);
+    151|
+    152|     expect(rows(context)).toEqual([USER, 'AGENT:[before]', 'CARD(compl…
+       |                           ^
+    153|   });
+    154| });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/6]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  6 failed | 1 passed (7)
+   Start at  22:07:53
+   Duration  13.99s (transform 7.57s, setup 12.05s, collect 257ms, tests 27ms, environment 806ms, prepare 531ms)
+
+exit=1

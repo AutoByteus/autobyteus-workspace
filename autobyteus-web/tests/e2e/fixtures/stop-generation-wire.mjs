@@ -243,7 +243,8 @@ export const createStopWire = () => {
 };
 
 /**
- * Starts (once per page) an in-page recorder of the composer's primary button and the toasts, sampled every 10 ms:
+ * Starts (once per page) an in-page recorder of the composer's primary button (every state it renders) and the toasts
+ * (sampled every 10 ms):
  * `window.__stopTrace = { button: [[time, label, busy, enabled]], toasts: [[time, text]] }`. `scope` is a CSS selector
  * that holds the open run's composer (its last visible textarea).
  */
@@ -264,11 +265,18 @@ export const startStopTrace = (page, scope) => page.evaluate((scopeSelector) => 
   };
   let lastButton = '';
   let lastToasts = '';
-  setInterval(() => {
+  const sampleButton = () => {
     const button = primary();
     const state = button ? [button.getAttribute('aria-label'), button.getAttribute('aria-busy') === 'true', !button.disabled] : ['none', false, false];
     const key = JSON.stringify(state);
     if (key !== lastButton) { lastButton = key; trace.button.push([Date.now(), ...state]); }
+  };
+  // Also on every change of the button, not only at a tick: right after a press the page is busy and the 10 ms timer fires
+  // tens of milliseconds late, while a node on the same machine answers a Stop within 25 ms, so a whole "Stopping…" can
+  // begin and end between two ticks.
+  new MutationObserver(sampleButton).observe(document.documentElement, { subtree: true, childList: true, attributeFilter: ['aria-label', 'aria-busy', 'disabled'] });
+  setInterval(() => {
+    sampleButton();
     const toasts = document.querySelector('[data-testid="toast-container"]')?.innerText?.trim() ?? '';
     if (toasts !== lastToasts) { lastToasts = toasts; if (toasts) trace.toasts.push([Date.now(), toasts]); }
   }, 10);

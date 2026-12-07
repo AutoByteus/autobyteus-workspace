@@ -1,0 +1,25 @@
+# API-16 MSP-08: cause (phone Files screen loses a folder tap) | HEAD c3be20704b | Linux aarch64 root container, Node 22.23.5, pnpm 10.28.2, /usr/bin/chromium; env -i with a temporary HOME | 2026-12-07
+# command: pnpm -C autobyteus-web test:e2e:mobile-shell --cases=MSP-08 --output-dir=<dir>, with the temporary patch probes/msp08-slow-folder-read.py.txt (removed afterwards)
+# Sources involved, all identical to base db4d07c775: composables/mobile/useMobileWorkspaceFileExplorer.ts (ensureFolderChildren), stores/workspaceFileExplorerLiveActions.ts (refreshFileExplorerSnapshotForStore), utils/fileExplorer/openFolderRefresh.ts (replaceFolderChildren)
+
+## Without the patch, HEAD
+mshell-six-head: [mobile-shell] MSP-08 Pass
+mshell-08-prefix1: [mobile-shell] MSP-08 Pass
+mshell-08-prefix2: [mobile-shell] MSP-08 Pass
+
+## With the patch: root folder reads answered after 1.5 s, the docs read after 3 s; the product is unchanged
+[repro] 284 ms read folder '' sent
+[repro] 1785 ms read folder '' answered
+[repro] 1827 ms read folder '' sent
+[repro] 2122 ms rows shown, tapping docs next
+[repro] 2171 ms read folder 'docs' sent
+[repro] 3327 ms read folder '' answered
+[repro] 5180 ms read folder 'docs' answered
+[repro] path line after the tap: 'workspace'; rows: ["docs Folder contents could not be loaded.","src","notes.md","README.md"]
+[mobile-shell] MSP-08 Fail: locator.click: Timeout 30000ms exceeded.
+  - waiting for locator('[data-testid="mobile-files-row"]').filter({ hasText: 'guide.md' }).first()
+
+## The same patch on a BASE bundle (web production files as origin/personal e649c44e69; no endedAtCompaction in dist-mobile)
+[repro] path line after the tap: 'workspace'; rows: ["docs Folder contents could not be loaded.","src","notes.md","README.md"]
+[mobile-shell] MSP-08 Fail: locator.click: Timeout 30000ms exceeded.
+  - waiting for locator('[data-testid="mobile-files-row"]').filter({ hasText: 'guide.md' }).first()

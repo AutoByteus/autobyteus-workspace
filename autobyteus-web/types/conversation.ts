@@ -98,15 +98,18 @@ export interface AIMessage extends Message {
   isComplete: boolean;
   /**
    * The turn of the latest output this block holds (autobyteus-681 S-1), from its frames' turn id. It continues the block
-   * with more output of the same turn, and names the block's turn for the window (autobyteus-688 C-5); never stored.
+   * with more output of the same turn, unless a compaction ended it, and names the block's turn for the window
+   * (autobyteus-688 C-5); never stored.
    */
   turnId?: string;
+  /**
+   * This block ended where a provider compaction happened (autobyteus-60). The rest of its turn opens a new block after
+   * the compaction's card. In-memory only, set by the compaction close, never stored or sent.
+   */
+  endedAtCompaction?: true;
   completionTokens?: number;
   completionCost?: number;
   reasoning?: string | null;
-  imageUrls?: string[] | null;
-  audioUrls?: string[] | null;
-  videoUrls?: string[] | null;
 }
 
 export interface Conversation {
