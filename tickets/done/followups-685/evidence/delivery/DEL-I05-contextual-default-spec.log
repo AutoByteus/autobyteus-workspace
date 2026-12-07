@@ -1,0 +1,29 @@
+### DEL-I05-contextual-default-spec
+commit ffc81e87d8; start 17:06:14; load 61.88 41.63 24.71
+command: env NUXT_TEST=true pnpm exec vitest run composables/__tests__/useRightSideTabs.contextualDefault.spec.ts --maxWorkers=2 --no-watch
+isElectronBuild false
+[Electron Module] Skipping electron module setup: BUILD_TARGET is not electron
+Duplicated imports "getters", the one from "/Users/normy/autobyteus_org/autobyteus-worktrees/followups-685-h-delivery/autobyteus-web/stores/agentTeamContextsStore.ts" has been ignored and "/Users/normy/autobyteus_org/autobyteus-worktrees/followups-685-h-delivery/autobyteus-web/stores/serverStore.ts" is used
+Duplicated imports "getters", the one from "/Users/normy/autobyteus_org/autobyteus-worktrees/followups-685-h-delivery/autobyteus-web/stores/agentSelectionStore.ts" has been ignored and "/Users/normy/autobyteus_org/autobyteus-worktrees/followups-685-h-delivery/autobyteus-web/stores/serverStore.ts" is used
+Duplicated imports "actions", the one from "/Users/normy/autobyteus_org/autobyteus-worktrees/followups-685-h-delivery/autobyteus-web/stores/agentRunStore.ts" has been ignored and "/Users/normy/autobyteus_org/autobyteus-worktrees/followups-685-h-delivery/autobyteus-web/stores/semanticMemoryFolderStore.ts" is used
+
+ RUN  v3.2.7 /Users/normy/autobyteus_org/autobyteus-worktrees/followups-685-h-delivery/autobyteus-web
+
+Duplicated imports "getters", the one from "/Users/normy/autobyteus_org/autobyteus-worktrees/followups-685-h-delivery/autobyteus-web/stores/agentTeamContextsStore.ts" has been ignored and "/Users/normy/autobyteus_org/autobyteus-worktrees/followups-685-h-delivery/autobyteus-web/stores/serverStore.ts" is used
+Duplicated imports "getters", the one from "/Users/normy/autobyteus_org/autobyteus-worktrees/followups-685-h-delivery/autobyteus-web/stores/agentSelectionStore.ts" has been ignored and "/Users/normy/autobyteus_org/autobyteus-worktrees/followups-685-h-delivery/autobyteus-web/stores/serverStore.ts" is used
+Duplicated imports "actions", the one from "/Users/normy/autobyteus_org/autobyteus-worktrees/followups-685-h-delivery/autobyteus-web/stores/agentRunStore.ts" has been ignored and "/Users/normy/autobyteus_org/autobyteus-worktrees/followups-685-h-delivery/autobyteus-web/stores/semanticMemoryFolderStore.ts" is used
+stderr | composables/__tests__/useRightSideTabs.contextualDefault.spec.ts
+Warning: KaTeX doesn't work in quirks mode. Make sure your website has a suitable doctype.
+
+stdout | composables/__tests__/useRightSideTabs.contextualDefault.spec.ts
+serverStore: Initializing server config
+serverStore: Not in Electron environment. Skipping server initialization.
+
+ ✓ composables/__tests__/useRightSideTabs.contextualDefault.spec.ts (14 tests) 639ms
+
+ Test Files  1 passed (1)
+      Tests  14 passed (14)
+   Start at  17:06:18
+   Duration  10.37s (transform 4.88s, setup 9.17s, collect 21ms, tests 639ms, environment 232ms, prepare 137ms)
+
+end 17:06:29; exit 0

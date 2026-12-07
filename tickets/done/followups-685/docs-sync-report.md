@@ -428,3 +428,38 @@
 - Result: `Pass`
 - Next delivery action: the Round E3 sections of the handoff summary, the release/deployment report and the revision record, the ticket-level release notes and summary, archiving, then finalization.
 - Notes: this is the last round; `DR-008` is the ticket's last delivery revision.
+
+# Docs Sync Report — Round H
+
+## Scope
+
+- Ticket: `followups-685` (autobyteus-685). This section covers **Round H** (H1: a tab picked while no run is shown stays; H2: one stale doc bullet).
+- Trigger: code review's handoff after the test-code review `CRR-004` `Pass`; API/E2E `API-REV-H3`/`H3a` `Pass` 95 %. `task_size: Small`, `architectural_risk: Low`, direct.
+- Bootstrap base reference: `f40cb87d18`.
+- Integrated base reference used for docs sync: `origin/personal` `7a1ae3d340`, merged as `ffc81e87d8`.
+- Post-integration verification reference: `evidence/delivery/DEL-I01` to `DEL-I05`.
+
+## Long-Lived Docs Reviewed
+
+| Doc Path | Why It Was Reviewed | Result | Notes |
+| --- | --- | --- | --- |
+| `autobyteus-web/docs/chat.md` | owns the contextual default tab (D-17) | `Updated` (implementation) | The added sentences match `useRightSideTabs.ts` and REQ-H1 as SR-020 words it |
+| `autobyteus-web/docs/agent_execution_architecture.md` | REQ-H2 | `Updated` (implementation) | The bullet matches the header comment of `agentRunStreamReconnection.ts` and the section's table; no other copy of the old claim in the docs |
+| `autobyteus-web/docs/workspace_layout.md` | "a scope change keeps Projects selected" | `No change` | Still true: the Projects rule is unchanged |
+| `autobyteus-web/docs/file_explorer.md` | relies on an explicit pick surviving a fresh tabs host's default | `No change` | Still true: the no-host path is unchanged, apart from not holding the pick past the scope it was applied to |
+| `DESIGN.md`, `TESTING.md`, `RELEASE.md` | project rule files | `No change` | Round H changes none of them |
+
+## Docs Updated
+
+| Doc Path | Type Of Update | What Changed | Why |
+| --- | --- | --- | --- |
+| `autobyteus-web/docs/chat.md` | Behavior | when a picked tab stays and when the next run gets its default | H1 |
+| `autobyteus-web/docs/agent_execution_architecture.md` | Correction | the agent run's catch-up is the stream's first snapshot | H2 |
+
+Delivery changed no long-lived doc in this round.
+
+## Delivery Continuation
+
+- Result: `Pass`
+- Next delivery action: finalize.
+

@@ -12,6 +12,7 @@
 | DR-006 | API/E2E: ready for delivery after `API-REV-E1` `Pass` (94 %), Round E (E-1 to E-9), on implementation `IR-E1` to `IR-E3` (2026-12-01 to 12-02), direct route, `Medium` / `Low`; the PM's machine-load rule as corrected (no wait loops) applied | N/A (Rounds A to D2: DR-001 to DR-005) | **Delivered** (Round E): the round assembled without Round E2's code, no new base content (the implementer's merge of `fb5ee68322` was already validated), both typechecks, the targeted server run and the stop probe's spec rerun, evidence opened (the E-9 trace counted by delivery), two product docs updated, finalized, no release. The ticket stays in `tickets/in-progress/` for Round E2 | `docs-sync-report.md`, `handoff-summary.md`, `release-deployment-report.md`, `evidence/delivery/`, `follow-ups.md`, `antigravity_cli_runtime.md`, `remote_collaboration.md` |
 | DR-007 | API/E2E: ready for delivery after `API-REV-E2` `Pass` (95 %), Round E2 (E2-1 to E2-6), on implementation `IR-E2-1` and the later E2-5 and E2-6 commits (2026-12-02), direct low-risk route, `Small` / `Low`; the PM's machine-load rule as corrected (no wait loops) applied | N/A (Rounds A to E: DR-001 to DR-006) | **Delivered** (Round E2): the round assembled without Round E3's design and code, no new base content, both typechecks, a targeted server run and the case-ID guard spec rerun, evidence opened (three citations re-fetched by delivery, two reuse claims checked by diff), finalized, no release. The ticket stays in `tickets/in-progress/` for Round E3 | `docs-sync-report.md`, `handoff-summary.md`, `release-deployment-report.md`, `evidence/delivery/`, `follow-ups.md` |
 | DR-008 | API/E2E: ready for delivery after `API-REV-E3` `Pass` (95 %), Round E3 (E3-1, E3-2), on implementation `8754accb99` (2026-12-02), direct route, `Medium` / `Low`; the PM's machine-load rule as corrected (no wait loops) applied; **the ticket's last round** | N/A (Rounds A to E2: DR-001 to DR-007) | **Delivered** (Round E3 and the ticket): the round assembled from the ticket branch up to `31dc73d22f` with the moved base merged in (ticket documents only) and API/E2E's report applied on top; the validated code byte-identical to the delivery tree; both typechecks and the targeted server, electron and web specs and the guards green; two readings flagged (FU-E3-1; E3-2 proven in two halves); ticket archived, ticket-level release notes and summary written | `handoff-summary.md`, `docs-sync-report.md`, `release-deployment-report.md`, `release-notes.md`, `follow-ups.md`, `evidence/delivery/` (`DEL-H01` to `DEL-H05`) |
+| DR-009 | Code review: ready for delivery after `CRR-004` `Pass` (API/E2E `API-REV-H3`/`H3a` `Pass` 95 %), Round H, `Small` / `Low`, direct; no release (PM) | N/A (Rounds A to E3: DR-001 to DR-008) | **Delivered** (Round H): base `7a1ae3d340` merged with no file on both sides, cheap gates and the ticket's spec rerun, ticket archived again, finalized | `docs-sync-report.md`, `handoff-summary.md`, `release-deployment-report.md`, `release-notes.md`, `follow-ups.md`, `evidence/delivery/` |
 
 ## Revision Entries
 
@@ -166,3 +167,21 @@
 - Why this baseline was recorded: the eighth and last of the ticket's delivery rounds; one product change set and one design question left open.
 - Next recipient/action: `/solution_designer` (`Delivery Completed` for Round E3 and the ticket, by `get_handoff_rules`).
 - Remaining blockers, rollback concerns, or untested scope: none blocking. Rollback: revert the finalization merge (the desktop's removal, the registry IPC's answer, the Nodes page's Remove steps and a desktop node's version). Untested: a node that actively refuses a removal (specs only); the Remove flow on Linux and Windows; a full 20 s revocation timeout; open follow-ups FU-D2-1 and FU-E3-1.
+
+### DR-009 — Round H: delivered
+
+- Delivery round and trigger: ninth delivery round, for Round H (reopened on 2026-12-07 for FU-751-04 and FU-738-005); code review's handoff after `CRR-004` `Pass` on `0c5847def1`.
+- Triggering upstream report, verification, or evidence: `api-e2e-test-review-report.md` (`CRR-004`), `api-e2e-execution-coverage-report.md` (Round H, round 3: API-K01 to API-K04; API-I05 to I07 reused), `requirements-doc.md` (REQ-H1, REQ-H2, AC-H1 to AC-H3), `solution-revision-record.md` (SR-019, SR-020).
+- Prior authoritative result: `Delivered` (Rounds A to E3).
+- Current authoritative result: `Delivered` (Round H).
+- Docs sync report: `Updated` (Round H section: the implementer's two doc edits checked and kept).
+- Handoff summary: `Updated` (ticket-level summary and Round H section).
+- Release/publication/deployment report: `Updated` (Round H section). Release notes: one fix and one "Good to know" line added.
+- Integration and post-integration verification: `origin/personal` `7a1ae3d340` (28 commits: autobyteus-749, beta v1.5.15-beta.14, Application SDK 0.1.2) merged as `ffc81e87d8`; rerun plan in the report.
+- Verification (evidence judgement or user check) and finalization state: evidence judged `Sufficient`; finalization in the report.
+- Deviations from the usual delivery steps, and why: none. The ticket folder had been moved back to `tickets/in-progress/` for this round (SR-019) and is archived again.
+- Terminal return to the Solution Designer: see the report.
+- Why this baseline was recorded: a new round after the ticket's close.
+- Next recipient/action: `/solution_designer`.
+- Remaining blockers, rollback concerns, or untested scope: none blocking. Rollback: revert the finalization merge (one web composable, its tests, two docs). Untested: the accepted Org A to Org B residual; browser Back in the packaged desktop.
+
