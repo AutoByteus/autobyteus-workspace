@@ -26,6 +26,7 @@ export interface RunListSectionState {
   isRunExpanded: (runId: string) => boolean;
   toggleRun: (runId: string) => void;
   isTeamExpanded: (teamRunId: string) => boolean;
+  toggleTeam: (teamRunId: string) => void;
   isTeamMemberExpanded: (teamRunId: string, rowKey: string) => boolean;
   toggleTeamMember: (teamRunId: string, rowKey: string) => void;
   isAgentOrgRunExpanded: (rootRunId: string) => boolean;

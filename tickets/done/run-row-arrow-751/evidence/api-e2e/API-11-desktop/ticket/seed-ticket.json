@@ -1,0 +1,55 @@
+{
+  "variant": "ticket",
+  "phase": "seed",
+  "startedAt": "2026-12-07T09:45:03.732Z",
+  "checks": {},
+  "failures": [],
+  "browserErrors": [],
+  "window": {
+    "w": 1200,
+    "h": 768,
+    "dpr": 2,
+    "ua": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) autobyteus/1.5.15-beta.13 Chrome/148.0.7778.280 Electron/42.11.16 Safari/537.36"
+  },
+  "world": {
+    "workspace": "/private/tmp/api751/desk/workspace",
+    "names": {
+      "ptm": "Project Task Manager",
+      "lead": "Campaign Lead",
+      "writer": "Release Notes Writer",
+      "checker": "Fact Checker",
+      "squad": "Docs Review Team",
+      "team": "Marketing Team",
+      "org": "Delivery Org"
+    },
+    "ids": {
+      "ptm": "project-task-manager",
+      "lead": "campaign-lead",
+      "writer": "release-notes-writer",
+      "checker": "fact-checker",
+      "squad": "docs-review-team",
+      "team": "marketing-team",
+      "org": "delivery-org"
+    },
+    "project": "project_33844948-c075-48be-9642-27c9949ca2d0",
+    "agentRun": "project_task_manager_9d47fedc5dc1459ab6b8e56764c94c3a",
+    "agentTeamCopy": "docs_review_team_dcba5d38fed14764ad11a5f80f66417c",
+    "teamRun": "marketing_team_03f083ec8eb0420d8e159994dee7880c",
+    "teamLead": "campaign_lead_88b152e7300a4013befceb8a2b04f379",
+    "teamTeamCopy": "docs_review_team_87f4d62d9b42494ab1fc21d0a50610a1",
+    "stoppedTeamRun": "marketing_team_23c85235bda64e018c2b42dcab735efc",
+    "orgRun": "delivery_org_ae8325b2bd1740b2bd2597b3c63a79ab",
+    "orgManager": "campaign_lead_8c4ffad1e88e4988aae1f0258eb12e00",
+    "orgWriter": "release_notes_writer_12dfe23709d147ca910a2f1474391b9f",
+    "orgSquad": "docs_review_team_de030a50c52449b3abf589e81e180814",
+    "orgTask": "release_notes_writer_17fa20a31e1541338027bf1010a8d0fb",
+    "active": {
+      "agentRun": true,
+      "teamRun": true,
+      "stoppedTeamRun": false,
+      "orgRun": true
+    }
+  },
+  "finishedAt": "2026-12-07T09:45:14.024Z",
+  "result": "Pass"
+}

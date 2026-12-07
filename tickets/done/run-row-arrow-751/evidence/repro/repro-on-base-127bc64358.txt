@@ -1,0 +1,17 @@
+   ✓ autobyteus-751: the arrow of every top-level row in "Your runs" folds and unfolds it > agent run, selected=true: a click on the arrow flips its delegated work and opens nothing 45ms
+   ✓ autobyteus-751: the arrow of every top-level row in "Your runs" folds and unfolds it > agent run, selected=false: a click on the arrow flips its delegated work and opens nothing 6ms
+   × autobyteus-751: the arrow of every top-level row in "Your runs" folds and unfolds it > team run, selected=true: a click on the arrow flips its delegated work and opens nothing 6ms
+   × autobyteus-751: the arrow of every top-level row in "Your runs" folds and unfolds it > team run, selected=false: a click on the arrow flips its delegated work and opens nothing 3ms
+   × autobyteus-751: the arrow of every top-level row in "Your runs" folds and unfolds it > org run, selected=true: a click on the arrow flips its delegated work and opens nothing 3ms
+   × autobyteus-751: the arrow of every top-level row in "Your runs" folds and unfolds it > org run, selected=false: a click on the arrow flips its delegated work and opens nothing 4ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 4 ⎯⎯⎯⎯⎯⎯⎯
+ FAIL  components/runList/__tests__/RunListRow.arrow-751.repro.spec.ts > autobyteus-751: the arrow of every top-level row in "Your runs" folds and unfolds it > team run, selected=true: a click on the arrow flips its delegated work and opens nothing
+AssertionError: the team arrow changed nothing (expanded stayed true): expected true to be false // Object.is equality
+ FAIL  components/runList/__tests__/RunListRow.arrow-751.repro.spec.ts > autobyteus-751: the arrow of every top-level row in "Your runs" folds and unfolds it > team run, selected=false: a click on the arrow flips its delegated work and opens nothing
+AssertionError: the team arrow changed nothing (expanded stayed false): expected false to be true // Object.is equality
+ FAIL  components/runList/__tests__/RunListRow.arrow-751.repro.spec.ts > autobyteus-751: the arrow of every top-level row in "Your runs" folds and unfolds it > org run, selected=true: a click on the arrow flips its delegated work and opens nothing
+AssertionError: the org arrow changed nothing (expanded stayed true): expected true to be false // Object.is equality
+ FAIL  components/runList/__tests__/RunListRow.arrow-751.repro.spec.ts > autobyteus-751: the arrow of every top-level row in "Your runs" folds and unfolds it > org run, selected=false: a click on the arrow flips its delegated work and opens nothing
+AssertionError: the org arrow changed nothing (expanded stayed false): expected false to be true // Object.is equality
+ Test Files  1 failed (1)
+      Tests  4 failed | 2 passed (6)

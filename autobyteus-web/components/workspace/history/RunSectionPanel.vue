@@ -292,6 +292,7 @@ const sectionState: WorkspaceHistorySectionState = {
   isTeamDefinitionExpanded: treeState.isTeamDefinitionExpanded,
   toggleTeamDefinition: treeState.toggleTeamDefinition,
   isTeamExpanded: treeState.isTeamExpanded,
+  toggleTeam: treeState.toggleTeam,
   isTeamMemberExpanded: treeState.isTeamMemberExpanded,
   toggleTeamMember: treeState.toggleTeamMember,
   isAgentOrgDefinitionExpanded: treeState.isAgentOrgDefinitionExpanded,

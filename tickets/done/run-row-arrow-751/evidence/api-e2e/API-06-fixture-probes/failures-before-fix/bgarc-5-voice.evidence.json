@@ -1,0 +1,474 @@
+{
+  "startedAt": "2026-12-07T11:16:05.344Z",
+  "platform": "darwin-arm64",
+  "node": "v22.23.1",
+  "browserExecutable": "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome",
+  "webDir": "/Users/normy/autobyteus_org/autobyteus-worktrees/run-row-arrow-751-api-e2e/autobyteus-web",
+  "fixturePath": "/Users/normy/autobyteus_org/autobyteus-worktrees/run-row-arrow-751-api-e2e/autobyteus-web/tests/e2e/fixtures/background-agent-renderer-contention.page.vue",
+  "installedPagePath": "/Users/normy/autobyteus_org/autobyteus-worktrees/run-row-arrow-751-api-e2e/autobyteus-web/pages/api-e2e-background-agent-renderer-contention.vue",
+  "routePath": "/api-e2e-background-agent-renderer-contention",
+  "scenarios": {
+    "BG-BROWSER-000": {
+      "description": "Production fixture seeds the approved 26-workspace/38-team topology",
+      "result": "Pass",
+      "startedAt": "2026-12-07T11:16:24.187Z",
+      "details": {
+        "topologyText": " workspaces=26 teams=38 topology=2 patches=0"
+      }
+    },
+    "BG-BROWSER-001A": {
+      "description": "Warmed foreground Files/Teams latency at idle",
+      "result": "Pass",
+      "startedAt": "2026-12-07T11:16:24.188Z",
+      "details": {
+        "mode": "idle",
+        "elapsedMs": 6501.699999988079,
+        "windows": 0,
+        "dispatches": 0,
+        "topologyDelta": 0,
+        "navigationReasons": [],
+        "patchDelta": 0,
+        "presentationRevisionDelta": 0,
+        "contentCharacterDelta": 0,
+        "statusValues": [
+          "idle",
+          "running",
+          "running",
+          "running",
+          "running",
+          "running",
+          "running",
+          "running",
+          "running",
+          "running",
+          "running",
+          "running",
+          "running",
+          "running",
+          "running",
+          "running",
+          "running",
+          "running",
+          "running",
+          "running"
+        ],
+        "longTasks": [],
+        "actionLatencies": [
+          14.800000011920929,
+          12.700000047683716,
+          12.199999988079071,
+          11.399999976158142,
+          14,
+          14.299999952316284,
+          14.699999988079071,
+          14.600000023841858,
+          15.100000023841858,
+          14.699999988079071,
+          12.699999988079071,
+          8.600000023841858,
+          14.899999976158142,
+          3.5,
+          14.100000023841858,
+          14.099999964237213,
+          15,
+          14.899999976158142,
+          14.599999964237213,
+          11.899999976158142,
+          15.199999988079071,
+          15,
+          14.300000011920929,
+          13.700000047683716,
+          15,
+          10.5,
+          15.800000011920929,
+          14.600000023841858
+        ],
+        "latency": {
+          "count": 28,
+          "min": 3.5,
+          "mean": 13.46071428486279,
+          "p95": 15.199999988079071,
+          "max": 15.800000011920929
+        }
+      }
+    },
+    "BG-BROWSER-001B": {
+      "description": "One background run at two windows per second remains responsive",
+      "result": "Pass",
+      "startedAt": "2026-12-07T11:16:30.693Z",
+      "details": {
+        "mode": "one",
+        "elapsedMs": 6502.400000035763,
+        "windows": 13,
+        "dispatches": 26,
+        "topologyDelta": 0,
+        "navigationReasons": [],
+        "patchDelta": 1,
+        "presentationRevisionDelta": 13,
+        "contentCharacterDelta": 42,
+        "statusValues": [
+          "running",
+          "running",
+          "running",
+          "running",
+          "running",
+          "running",
+          "running",
+          "running",
+          "running",
+          "running",
+          "running",
+          "running",
+          "running",
+          "running",
+          "running",
+          "running",
+          "running",
+          "running",
+          "running",
+          "running"
+        ],
+        "longTasks": [],
+        "actionLatencies": [
+          14.5,
+          14.600000023841858,
+          15.199999988079071,
+          14.800000011920929,
+          14.699999988079071,
+          8.899999976158142,
+          13.199999988079071,
+          14.5,
+          13.899999976158142,
+          14.600000023841858,
+          15,
+          15,
+          15.299999952316284,
+          14.600000023841858,
+          14.800000011920929,
+          13.400000035762787,
+          15.799999952316284,
+          13.100000023841858,
+          14.399999976158142,
+          15.099999964237213,
+          15.100000023841858,
+          14.399999976158142,
+          11.099999964237213,
+          8.400000035762787,
+          13.099999964237213,
+          14,
+          15.5,
+          14.800000011920929
+        ],
+        "latency": {
+          "count": 28,
+          "min": 8.400000035762787,
+          "mean": 13.992857139025416,
+          "p95": 15.5,
+          "max": 15.799999952316284
+        }
+      }
+    },
+    "BG-BROWSER-001C": {
+      "description": "Twenty-run aggregate-equivalent 40 windows/80 dispatches per second remains responsive",
+      "result": "Pass",
+      "startedAt": "2026-12-07T11:16:37.197Z",
+      "details": {
+        "mode": "aggregate",
+        "elapsedMs": 6501.899999976158,
+        "windows": 260,
+        "dispatches": 520,
+        "topologyDelta": 0,
+        "navigationReasons": [],
+        "patchDelta": 0,
+        "presentationRevisionDelta": 260,
+        "contentCharacterDelta": 1190,
+        "statusValues": [
+          "running",
+          "running",
+          "running",
+          "running",
+          "running",
+          "running",
+          "running",
+          "running",
+          "running",
+          "running",
+          "running",
+          "running",
+          "running",
+          "running",
+          "running",
+          "running",
+          "running",
+          "running",
+          "running",
+          "running"
+        ],
+        "longTasks": [],
+        "actionLatencies": [
+          13.400000035762787,
+          14.5,
+          14.600000023841858,
+          14.600000023841858,
+          14.800000011920929,
+          14.300000011920929,
+          12.199999988079071,
+          13.5,
+          14.300000011920929,
+          14.100000023841858,
+          13.899999976158142,
+          13.100000023841858,
+          12.699999988079071,
+          11.5,
+          14.899999976158142,
+          14.5,
+          11.899999976158142,
+          14.700000047683716,
+          11.699999988079071,
+          15,
+          14,
+          15,
+          15,
+          10.300000011920929,
+          15.599999964237213,
+          14.699999988079071,
+          15.399999976158142,
+          13.400000035762787
+        ],
+        "latency": {
+          "count": 28,
+          "min": 10.300000011920929,
+          "mean": 13.842857145837375,
+          "p95": 15.399999976158142,
+          "max": 15.599999964237213
+        }
+      }
+    },
+    "BG-BROWSER-002": {
+      "description": "CONNECTED and exact repeated status cause no presentation or navigation work",
+      "result": "Pass",
+      "startedAt": "2026-12-07T11:16:43.702Z",
+      "details": {
+        "topologyDelta": 0,
+        "patchDelta": 0,
+        "presentationRevisionDelta": 0,
+        "status": "running"
+      }
+    },
+    "BG-BROWSER-003": {
+      "description": "Latest-100 retention remains exact after 110 completed segment lifecycles",
+      "result": "Pass",
+      "startedAt": "2026-12-07T11:16:43.704Z",
+      "details": {
+        "visualCount": 100,
+        "segmentCount": 100,
+        "firstContent": "retained-10",
+        "lastContent": "retained-109",
+        "topologyRevision": 2,
+        "revisions": {
+          "before": {
+            "topology": 2,
+            "patch": 1
+          },
+          "after": {
+            "topology": 2,
+            "patch": 1
+          }
+        }
+      }
+    },
+    "BG-BROWSER-004": {
+      "description": "Collapsed/unfocused stable, task-agent, task-team, child, status, and focus survive sustained traffic",
+      "result": "Pass",
+      "startedAt": "2026-12-07T11:16:43.719Z",
+      "details": {
+        "hierarchy": {
+          "rows": [
+            {
+              "kind": "stable_member",
+              "memberAddress": "/worker",
+              "agentRunId": null,
+              "status": null
+            },
+            {
+              "kind": "task_agent",
+              "memberAddress": "/fact_checker",
+              "agentRunId": "rich-delegated-agent-run",
+              "status": "running"
+            },
+            {
+              "kind": "task_team",
+              "memberAddress": "/ReviewTeam",
+              "agentRunId": null,
+              "status": "running"
+            },
+            {
+              "kind": "task_team_child",
+              "memberAddress": "/ReviewTeam/reviewer",
+              "agentRunId": "rich-review-child-run",
+              "status": "running"
+            },
+            {
+              "kind": "stable_member",
+              "memberAddress": "/reviewer",
+              "agentRunId": null,
+              "status": null
+            }
+          ]
+        },
+        "beforeDetail": {
+          "topology": 3,
+          "patch": 1
+        },
+        "afterDetail": {
+          "topology": 3,
+          "patch": 1
+        },
+        "transientRowsVisible": 3
+      }
+    },
+    "BG-BROWSER-005A": {
+      "description": "Delayed-upload paste-to-placeholder at idle",
+      "result": "Pass",
+      "startedAt": "2026-12-07T11:16:44.431Z",
+      "details": {
+        "latency": {
+          "count": 10,
+          "min": 14,
+          "mean": 15.450000005960465,
+          "p95": 16.80000001192093,
+          "max": 16.80000001192093
+        },
+        "load": {
+          "mode": "idle",
+          "elapsedMs": 4001.5,
+          "windows": 0,
+          "dispatches": 0,
+          "topologyDelta": 0,
+          "navigationReasons": [],
+          "patchDelta": 0,
+          "presentationRevisionDelta": 0,
+          "contentCharacterDelta": 0,
+          "statusValues": [
+            "running",
+            "running",
+            "running",
+            "running",
+            "running",
+            "running",
+            "running",
+            "running",
+            "running",
+            "running",
+            "running",
+            "running",
+            "running",
+            "running",
+            "running",
+            "running",
+            "running",
+            "running",
+            "running",
+            "running"
+          ],
+          "longTasks": [],
+          "actionLatencies": []
+        }
+      }
+    },
+    "BG-BROWSER-005B": {
+      "description": "Delayed-upload paste-to-placeholder under aggregate traffic",
+      "result": "Pass",
+      "startedAt": "2026-12-07T11:16:48.435Z",
+      "details": {
+        "latency": {
+          "count": 10,
+          "min": 9.399999976158142,
+          "mean": 14.389999997615813,
+          "p95": 15.899999976158142,
+          "max": 15.899999976158142
+        },
+        "load": {
+          "mode": "aggregate",
+          "elapsedMs": 4001.800000011921,
+          "windows": 160,
+          "dispatches": 320,
+          "topologyDelta": 0,
+          "navigationReasons": [],
+          "patchDelta": 0,
+          "presentationRevisionDelta": 160,
+          "contentCharacterDelta": 690,
+          "statusValues": [
+            "running",
+            "running",
+            "running",
+            "running",
+            "running",
+            "running",
+            "running",
+            "running",
+            "running",
+            "running",
+            "running",
+            "running",
+            "running",
+            "running",
+            "running",
+            "running",
+            "running",
+            "running",
+            "running",
+            "running"
+          ],
+          "longTasks": [],
+          "actionLatencies": []
+        }
+      }
+    }
+  },
+  "browserEvents": [
+    {
+      "type": "console:log",
+      "text": "Download the Apollo DevTools for a better development experience: %s https://chrome.google.com/webstore/detail/apollo-client-developer-t/jdkknkkbebbapilgoeccciglkfbmbnfm"
+    }
+  ],
+  "failures": [
+    {
+      "id": "HARNESS",
+      "description": "Run background contention browser probe",
+      "message": "locator.click: Timeout 30000ms exceeded.\nCall log:\n  - waiting for getByTitle('Start voice input')\n",
+      "stack": "locator.click: Timeout 30000ms exceeded.\nCall log:\n  - waiting for getByTitle('Start voice input')\n\n    at voiceSample (/Users/normy/autobyteus_org/autobyteus-worktrees/run-row-arrow-751-api-e2e/autobyteus-web/tests/e2e/background-agent-renderer-contention-probe.mjs:384:48)\n    at async file:///Users/normy/autobyteus_org/autobyteus-worktrees/run-row-arrow-751-api-e2e/autobyteus-web/tests/e2e/background-agent-renderer-contention-probe.mjs:400:3"
+    }
+  ],
+  "cleanup": {
+    "browserContext": "closed",
+    "browser": "closed",
+    "nuxt": {
+      "status": "terminated",
+      "pid": 50245,
+      "exitCode": null,
+      "signalCode": null,
+      "finalExitCode": null,
+      "finalSignalCode": "SIGTERM"
+    },
+    "nuxtLog": "closed",
+    "installedFixture": "removed"
+  },
+  "port": 52157,
+  "baseUrl": "http://127.0.0.1:52157",
+  "performanceComparison": {
+    "idleP95": 15.199999988079071,
+    "oneP95": 15.5,
+    "aggregateP95": 15.399999976158142,
+    "oneToIdle": 1.0197368429050138,
+    "aggregateToIdle": 1.0131578939628898
+  },
+  "result": "Fail",
+  "finishedAt": "2026-12-07T11:17:23.579Z",
+  "artifacts": {
+    "evidencePath": "/private/tmp/api751/probes/fx-bgarc-5/evidence.json",
+    "nuxtLogPath": "/private/tmp/api751/probes/fx-bgarc-5/nuxt.log",
+    "desktopScreenshotPath": "/private/tmp/api751/probes/fx-bgarc-5/desktop-hierarchy.png",
+    "mobileScreenshotPath": "/private/tmp/api751/probes/fx-bgarc-5/mobile-composer.png"
+  }
+}

@@ -6,22 +6,21 @@
       class="group/run-row flex w-full items-stretch rounded-md text-sm transition-colors"
       :class="selected ? 'bg-indigo-50 text-indigo-900' : 'text-gray-700 hover:bg-gray-50'"
     >
+      <!-- The arrow folds or unfolds the rows under the run, and does nothing else (autobyteus-751). -->
       <button
-        v-if="entry.kind === 'agent' && hasDelegated"
+        v-if="hasRowsUnder"
         type="button"
         class="ml-1 mt-[0.4375rem] inline-flex h-3.5 w-3.5 flex-shrink-0 items-center justify-center self-start rounded text-gray-400 transition-colors hover:bg-gray-100 hover:text-gray-600 focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500"
         data-test="run-list-disclosure"
-        :aria-expanded="state.isRunExpanded(entry.runId)"
-        :aria-label="disclosureLabel"
-        :title="disclosureLabel"
-        @click="state.toggleRun(entry.runId)"
+        :aria-expanded="rowExpanded"
+        :aria-controls="entry.kind === 'org' && rowExpanded ? orgTreeId : undefined"
+        :aria-label="arrowLabel"
+        :title="arrowLabel"
+        @click="toggleRowsUnder"
       >
-        <Icon icon="heroicons:chevron-down-20-solid" class="h-3.5 w-3.5 transition-transform" :class="state.isRunExpanded(entry.runId) ? 'rotate-0' : '-rotate-90'" aria-hidden="true" />
+        <Icon icon="heroicons:chevron-down-20-solid" class="h-3.5 w-3.5 transition-transform" :class="rowExpanded ? 'rotate-0' : '-rotate-90'" aria-hidden="true" />
       </button>
-      <span v-else-if="entry.kind === 'agent'" class="ml-1 h-3.5 w-3.5 flex-shrink-0" aria-hidden="true" />
-      <span v-else class="ml-1 mt-[0.4375rem] inline-flex h-3.5 w-3.5 flex-shrink-0 items-center justify-center self-start text-gray-400" aria-hidden="true">
-        <Icon icon="heroicons:chevron-down-20-solid" class="h-3.5 w-3.5 transition-transform" :class="expanded ? 'rotate-0' : '-rotate-90'" data-test="run-list-row-chevron" />
-      </span>
+      <span v-else class="ml-1 h-3.5 w-3.5 flex-shrink-0" aria-hidden="true" />
 
       <button
         type="button"
@@ -184,7 +183,20 @@ useHeldRunStates(() => [{ kind: props.entry.kind === 'team' ? 'agent_team' : pro
 // The run's tree (SR-084) has rows under its own agent: it delegated runs that are still listed.
 const trees = useRunTreeStore()
 const hasDelegated = computed(() => props.entry.kind === 'agent' && trees.rowsOf({ kind: 'agent', runId: props.entry.runId }).length > 1)
-const disclosureLabel = computed(() => t(props.state.isRunExpanded(props.entry.runId) ? 'runList.collapse' : 'runList.expand', { name: props.entry.name }))
+// An Agent run has rows under it when it delegated work; a Team or an Org run always has its members.
+const hasRowsUnder = computed(() => props.entry.kind !== 'agent' || hasDelegated.value)
+const rowExpanded = computed(() => props.entry.kind === 'agent' ? props.state.isRunExpanded(props.entry.runId) : expanded.value)
+const arrowLabel = computed(() => {
+  const name = props.entry.name
+  if (props.entry.kind === 'agent') return t(rowExpanded.value ? 'runList.collapse' : 'runList.expand', { name })
+  return t(rowExpanded.value ? 'workspace.history.hierarchy.collapse' : 'workspace.history.hierarchy.expand', { name })
+})
+const toggleRowsUnder = () => {
+  const entry = props.entry
+  if (entry.kind === 'agent') return props.state.toggleRun(entry.runId)
+  if (entry.kind === 'team') return props.state.toggleTeam(entry.runId)
+  return props.state.toggleAgentOrgRun(entry.runId)
+}
 
 /** Stopped and stored: Archive and Delete are offered. */
 const stored = computed(() => {

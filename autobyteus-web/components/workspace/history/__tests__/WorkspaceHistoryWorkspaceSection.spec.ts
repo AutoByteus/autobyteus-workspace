@@ -199,6 +199,7 @@ const mountSubject = (options: {
     isAgentExpanded: () => Boolean(options.agents?.length), toggleAgent: vi.fn(),
     isTeamDefinitionExpanded: () => true, toggleTeamDefinition: vi.fn(),
     isTeamExpanded: () => options.teamExpanded ?? true,
+    toggleTeam: vi.fn(),
     isTeamMemberExpanded: vi.fn((workspaceId: string, teamRunId: string, rowKey: string) =>
       Boolean(expandedTeamMembers[expansionKey(workspaceId, teamRunId, rowKey)])),
     toggleTeamMember: vi.fn((workspaceId: string, teamRunId: string, rowKey: string) => {

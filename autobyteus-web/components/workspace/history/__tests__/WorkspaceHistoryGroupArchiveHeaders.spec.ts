@@ -46,7 +46,7 @@ const mountSection = (options: { agents?: any[]; archivingKeys?: string[]; withG
     isWorkspaceHistoryLoading: () => false, workspaceHistoryError: () => null,
     formatRelativeTime: () => 'now', isWorkspaceExpanded: () => true, toggleWorkspace: vi.fn(),
     isAgentExpanded: () => false, toggleAgent: vi.fn(), isTeamDefinitionExpanded: () => false,
-    toggleTeamDefinition: vi.fn(), isTeamExpanded: () => false, isTeamMemberExpanded: () => false,
+    toggleTeamDefinition: vi.fn(), isTeamExpanded: () => false, toggleTeam: vi.fn(), isTeamMemberExpanded: () => false,
     toggleTeamMember: vi.fn(), isAgentOrgDefinitionExpanded: () => false, toggleAgentOrgDefinition: vi.fn(),
     isGroupArchiving: (key: string) => archivingKeys.has(key),
   };

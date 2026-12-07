@@ -1,0 +1,2 @@
+  10  [ERROR] [electron.embedded-server.stderr] Memory file missing: /private/tmp/api751/desk/root/server-data/memory/a
+   1  [ERROR] [electron.embedded-server.stderr] Overwriting existing tool definition for name: 'search_web'

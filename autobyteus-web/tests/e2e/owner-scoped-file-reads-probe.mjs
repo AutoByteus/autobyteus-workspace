@@ -590,7 +590,7 @@ const journeys = [
     await page.locator(`[data-test="workspace-team-definition-row-${setup.teamDefinitionId ?? 'osr-team'}"]`).click();
     const teamRow = page.locator(`[data-test="workspace-team-row-${setup.teamRunId}"]`);
     await teamRow.waitFor({ timeout: 120000 });
-    if (await teamRow.getAttribute('aria-expanded') !== 'true') await teamRow.locator('[data-test="workspace-team-run-disclosure"]').click();
+    if (await teamRow.getAttribute('aria-expanded') !== 'true') await teamRow.locator('xpath=..').locator('[data-test="workspace-team-run-disclosure"]').click();
     const opened = [];
     await page.locator(`[data-test="workspace-team-member-${setup.teamRunId}-/manager"]`).click();
     opened.push(await openArtifact(fileOf('team configured member')));
@@ -610,6 +610,11 @@ const journeys = [
     const opened = [];
     const managerFile = fileOf('org direct agent');
     await page.locator(`[data-test="agent-org-agent-row-${managerFile.subject.agentRunId}"]`).click();
+    // The arrow only unfolds (autobyteus-751), so this click opens the Org, at its manager; the right panel then settles
+    // on the Org's Messages tab. Open Artifacts once the view shows it, as a user does (an Artifacts click while the Org
+    // is still opening is taken back by that settle: FU-751-04).
+    await until('the manager\'s view with its Org tabs', async () => (await page.locator('[data-test="agent-workspace-title"]').first().innerText().catch(() => '')).includes('manager')
+      && (await page.locator('[data-test="right-side-tab-content-shell"]').innerText().catch(() => '')).includes('Messages'), 60000);
     opened.push(await openArtifact(managerFile));
     await shot('B-003-org-direct-agent-file');
     const leadFile = fileOf('org member-team member');

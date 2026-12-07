@@ -1,0 +1,14 @@
+# DEL-03-ticket-specs  commit 6a2b37bba6  start 13:23:17  load averages: 114.16 64.26 59.86
+# pnpm -C autobyteus-web exec cross-env NUXT_TEST=true vitest run --maxWorkers=2 components/runList/__tests__/RunListRow.arrow-751.spec.ts components/runList/__tests__/RunListRow.org.spec.ts components/workspace/history/__tests__/ProjectsRunsTree.spec.ts components/workspace/history/__tests__/RunSectionPanel.spec.ts components/workspace/history/__tests__/WorkspaceAgentOrgDisclosure.spec.ts compone
+ ✓ components/workspace/history/__tests__/WorkspaceHistoryWorkspaceSection.spec.ts (17 tests) 447ms
+ ✓ components/workspace/history/__tests__/RunSectionPanel.spec.ts (59 tests) 1598ms
+ ✓ components/workspace/history/__tests__/WorkspaceAgentOrgDisclosure.spec.ts (11 tests) 135ms
+ ✓ components/runList/__tests__/RunListRow.org.spec.ts (9 tests) 102ms
+ ✓ components/workspace/history/__tests__/ProjectsRunsTree.spec.ts (6 tests) 65ms
+ ✓ components/workspace/history/__tests__/WorkspaceHistoryGroupArchiveHeaders.spec.ts (6 tests) 51ms
+ ✓ components/runList/__tests__/RunListRow.arrow-751.spec.ts (6 tests) 47ms
+ ✓ tests/e2e/__tests__/mobile-shell-case-ids.spec.ts (4 tests) 13ms
+ ✓ tests/integration/voice-input-extension.integration.test.ts (2 tests) 292ms
+ Test Files  9 passed (9)
+      Tests  120 passed (120)
+# end 13:23:40 exit 0

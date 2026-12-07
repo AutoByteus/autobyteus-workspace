@@ -219,6 +219,7 @@ const sectionState: RunListSectionState = {
   isRunExpanded: disclosure.isRunExpanded,
   toggleRun: disclosure.toggleRun,
   isTeamExpanded: disclosure.isTeamExpanded,
+  toggleTeam: disclosure.toggleTeam,
   isTeamMemberExpanded: disclosure.isRowExpanded,
   toggleTeamMember: disclosure.toggleTeamMember,
   isAgentOrgRunExpanded: disclosure.isAgentOrgRunExpanded,

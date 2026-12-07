@@ -182,6 +182,7 @@ const historyState: WorkspaceHistorySectionState = {
     historyDefinitionExpanded.value = !historyDefinitionExpanded.value;
   },
   isTeamExpanded: () => false,
+  toggleTeam: () => {},
   isTeamMemberExpanded: () => false,
   toggleTeamMember: () => {},
   canTerminateTeam: (isActive) => isActive && !stopPending.value,

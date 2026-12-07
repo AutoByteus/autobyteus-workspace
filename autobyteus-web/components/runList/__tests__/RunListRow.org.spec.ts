@@ -100,18 +100,27 @@ describe('an Org run row in "Your runs" (UIT-003)', () => {
     const children = () => wrapper.find('[data-test="agent-org-run-children-org-run"]');
     expect(primary.element.tagName).toBe('BUTTON');
     expect(primary.attributes('type')).toBe('button');
-    // The chevron is decoration in its own cell; the row's one control is the main button.
-    const chevron = wrapper.get('[data-test="run-list-row-chevron"]');
-    expect(chevron.element.closest('button')).toBeNull();
+    // The arrow is its own button beside the main button (autobyteus-751); it only folds.
+    const arrow = wrapper.get('[data-test="run-list-disclosure"]');
+    expect(arrow.element.tagName).toBe('BUTTON');
+    expect(primary.element.contains(arrow.element)).toBe(false);
+    expect(arrow.attributes('aria-expanded')).toBe('true');
+    expect(arrow.attributes('aria-controls')).toBe('run-list-org-org-run');
     expect(primary.attributes('aria-expanded')).toBe('true');
     expect(primary.attributes('aria-controls')).toBe('run-list-org-org-run');
     expect(children().exists()).toBe(true);
     expect(wrapper.get('[data-test="agent-org-agent-row-implementation-run"]').attributes('aria-selected')).toBe(String(selected));
 
-    // Opening an open Org run keeps its members open (it never collapses them).
+    // Opening an open Org run keeps its members open; its arrow is what folds them.
     await primary.trigger('click');
     expect(actions.onOpenAgentOrgRun).toHaveBeenCalledExactlyOnceWith(run);
     expect(primary.attributes('aria-expanded')).toBe('true');
+    await arrow.trigger('click');
+    expect(primary.attributes('aria-expanded')).toBe('false');
+    expect(children().exists()).toBe(false);
+    await arrow.trigger('click');
+    expect(primary.attributes('aria-expanded')).toBe('true');
+    expect(actions.onOpenAgentOrgRun).toHaveBeenCalledOnce();
 
     history.navigationTopologyRevision++;
     runList.entries = [orgEntry({ ...run, summary: 'Refreshed history' })];

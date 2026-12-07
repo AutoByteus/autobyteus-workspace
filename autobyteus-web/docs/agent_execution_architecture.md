@@ -1312,9 +1312,12 @@ current expansion state.
 - Standalone run rows and team-run rows stay collapsed until the user expands
   the specific agent group or team-definition group.
 - Team-definition group rows and individual team-run rows use the same compact
-  standalone chevron size, shape, and gray color. The row button remains the
-  single interaction boundary, and team-run rows expose `aria-expanded` so
-  visual, keyboard, and assistive-technology state stay in sync.
+  standalone chevron size, shape, and gray color. A group row is one button that
+  folds. A team-run row has two: its arrow, which only folds or unfolds the run,
+  and the row button, which opens it
+  ([run-row arrows](./workspace_layout.md#run-row-arrows)). Both expose
+  `aria-expanded` so visual, keyboard, and assistive-technology state stay in
+  sync.
 - Manual workspace, definition-group, root-run, mounted-Team, and task-execution
   expansion choices are kept in component-local tree state and are not reset by
   quiet history refreshes while the relevant history panel remains mounted.

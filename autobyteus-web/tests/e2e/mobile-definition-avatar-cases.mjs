@@ -83,7 +83,7 @@ export const runDefinitionAvatarPeerCases = async (probe) => {
       const older = desk.locator('[data-test="run-list-show-older"]');
       if (await older.count() && (await older.innerText()).startsWith('Show older')) await older.click();
       for (let round = 0; round < 6; round += 1) {
-        for (const handle of await desk.locator('[data-test="run-list-scroll"] [aria-expanded="false"]').all()) await handle.click({ timeout: 1_500 }).catch(() => undefined);
+        for (const handle of await desk.locator('[data-test="run-list-scroll"] [aria-expanded="false"]:not([data-test="run-list-disclosure"]):not([data-test^="agent-org-team-disclosure-"]), [data-test="run-list-scroll"] [data-test="run-list-row"][data-kind="agent"] [data-test="run-list-disclosure"][aria-expanded="false"]').all()) await handle.click({ timeout: 1_500 }).catch(() => undefined);
         await sleep(700);
       }
       const readDesk = () => desk.evaluate(({ runId, title }) => {

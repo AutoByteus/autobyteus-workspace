@@ -588,16 +588,19 @@ Normal quiet refresh, selection, disclosure and stopped-run non-activation remai
 unchanged. This is a frontend scheduling change, not a migration, backend index
 redesign, fixed latency guarantee or measurement of a particular user's startup.
 
-Each individual Org run has one native primary summary control containing its
-chevron, lifecycle dot and summary. Pointer activation on either the text or
-chevron pixels and native Enter/Space activation all follow the same exact path:
-toggle that run's hierarchy, then retain its existing open/select action once.
-The presentational chevron is not a second focus target or independently labeled
-button. Only the primary control exposes `aria-expanded` and publishes
-`aria-controls` while its hierarchy is rendered. The control can collapse active
-or stopped, selected or unselected runs without inspection, Stop or runtime
-activation. Collapse preserves the selected conversation and draft, mounted-Team
-expansion and sibling run state. History refresh does not undo a manual collapse.
+In the Workspaces view each Org run row has two sibling controls: its arrow
+(autobyteus-751) and the primary summary control with the lifecycle dot and
+summary. The arrow only folds or unfolds that run's hierarchy: it opens,
+selects, inspects, stops and activates nothing, so it can collapse active or
+stopped, selected or unselected runs. The primary control keeps its own action:
+pointer or Enter/Space activation toggles the hierarchy, then opens the run once.
+The two expose `aria-expanded`, and `aria-controls` while the hierarchy is
+rendered; the arrow is named "Expand/Collapse <name>". A mounted Team row follows
+the same rule: its arrow only folds or unfolds the Team, and the row itself
+(pointer or Enter/Space) selects the Team and toggles it
+([run-row arrows](./workspace_layout.md#run-row-arrows)). Collapse preserves the
+selected conversation and draft, mounted-Team expansion and sibling run state.
+History refresh does not undo a manual collapse.
 Stop remains a separate isolated sibling action; explicit member navigation can
 reveal its owning hierarchy. Expansion state is local UI state, not persisted
 across application restart.

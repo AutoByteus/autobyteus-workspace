@@ -1,0 +1,27 @@
+e983e4d2b425b7e2ea22e48580b4ada1ba5e6251
+=== osfr-seed 12:36:44 118.71 102.97 94.62
+exit osfr-seed 0
+[2026-12-07T11:36:53.771Z] SEED Pass
+{"result":"Pass","cases":{"SEED":"Pass"},"failures":[],"cleanup":{"frontend":{"pid":null,"status":"not-running"},"backend":{"pid":6071,"status":"terminated","exit":0}},"evidencePath":"/private/tmp/api
+=== osfr-check 12:36:53 121.54 104.07 95.11
+exit osfr-check 1
+ 
+{"result":"Fail","cases":{"T-API":"Not Run (filtered)","B-001":"Not Run (filtered)","B-002":"Pass","B-003":"Fail","B-004":"Not Run (filtered)","B-005":"Not Run (filtered)","B-006":"Not Run (filtered)"
+=== rrit 12:38:35 169.63 125.57 104.46
+exit rrit 1
+remote-runs-in-tree probe: Fail
+=== tct 12:43:53 121.23 118.60 108.48
+exit tct 1
+Task closure tree probe: Fail. Evidence: /private/tmp/api751/probes/tct/evidence.json
+=== sdv 12:44:05 126.53 119.92 109.13
+exit sdv 0
+Stopped delegator views probe: Pass. Evidence: /private/tmp/api751/probes/sdv/evidence.json
+=== lrl 12:44:35 131.89 121.80 110.19
+exit lrl 0
+LRL-005 Pass Reload rule (SR-004…SR-006): a running Team opens with one participant request; a live message adds none; a stop and resume reloads the list
+Summary: 5 Pass, 0 Fail
+=== afs 12:48:12 72.39 113.41 110.39
+exit afs 0
+AFS-003 Pass AC-004, AC-005 (Team): one member's edit leaves the others; a Team-wide model change reaches followers, and the customized member keeps its own; next messages run on those models
+Summary: 3 Pass, 0 Fail
+=== done 12:51:49

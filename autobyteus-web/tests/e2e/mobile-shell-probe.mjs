@@ -859,10 +859,16 @@ const runCases = async () => {
   frontend = spawn('corepack', ['pnpm', 'dev', '--host', '127.0.0.1', '--port', String(frontendPort)], { cwd: webDir, detached: true,
     stdio: ['ignore', 'pipe', 'pipe'], env: { ...process.env, NODE_ENV: 'development', BACKEND_NODE_BASE_URL: alpha.baseUrl } });
   frontend.stdout.pipe(frontendLog); frontend.stderr.pipe(frontendLog);
+  // A spawn that cannot start (e.g. no `corepack` on PATH) emits 'error': unhandled, it ended the process before `finally`
+  // and left alpha and beta running (baseline fix, autobyteus-751 API/E2E). It now fails the run through `finally`.
+  let frontendSpawnError = null;
+  frontend.on('error', (error) => { frontendSpawnError = error; });
   await waitFor('frontend', async () => {
+    if (frontendSpawnError) return true;
     if (exited(frontend)) throw new Error(`frontend exited ${frontend.exitCode}`);
     return fetch(frontendUrl).then(response => response.ok).catch(() => false);
   }, 240_000);
+  if (frontendSpawnError) throw new Error(`frontend did not start: ${frontendSpawnError.message}`);
   stack.frontendUrl = frontendUrl;
   browser = await chromium.launch({ headless: true, executablePath, args: ['--no-sandbox', '--disable-dev-shm-usage'] });
 
@@ -1002,7 +1008,7 @@ const runCases = async () => {
     await desktopRunsView(desktop);
     if (await desktop.locator('[data-test="run-list-show-older"]').count() && (await desktop.locator('[data-test="run-list-show-older"]').innerText()).startsWith('Show older')) await desktop.locator('[data-test="run-list-show-older"]').click();
     for (let round = 0; round < 6; round += 1) {
-      for (const handle of await desktop.locator('[data-test="run-list-scroll"] [aria-expanded="false"]').all()) await handle.click({ timeout: 1_500 }).catch(() => undefined);
+      for (const handle of await desktop.locator('[data-test="run-list-scroll"] [aria-expanded="false"]:not([data-test="run-list-disclosure"]):not([data-test^="agent-org-team-disclosure-"]), [data-test="run-list-scroll"] [data-test="run-list-row"][data-kind="agent"] [data-test="run-list-disclosure"][aria-expanded="false"]').all()) await handle.click({ timeout: 1_500 }).catch(() => undefined);
       await sleep(700);
     }
     const desktopPlace = await desktop.evaluate((ids) => Object.fromEntries(Object.entries(ids).map(([label, id]) => {

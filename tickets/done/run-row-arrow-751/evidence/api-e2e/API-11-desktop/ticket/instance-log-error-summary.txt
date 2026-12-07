@@ -1,0 +1,8 @@
+  18  [ERROR] [electron.embedded-server.stderr] Memory file missing: /private/tmp/api751/desk/root/server-data/memory/a
+   2  [ERROR] [electron.embedded-server.stderr] │                                                         │
+   1  [ERROR] [electron.embedded-server.stderr] └──────────────────────�
+   1  [ERROR] [electron.embedded-server.stderr] ┌──────────────────────�
+   1  [ERROR] [electron.embedded-server.stderr] │  https://pris.ly/d/major-version-upgrade                │
+   1  [ERROR] [electron.embedded-server.stderr] │  Update available 5.22.0 -> 8.0.0-rc.40                 │
+   1  [ERROR] [electron.embedded-server.stderr] │  This is a major update - please follow the guide at    │
+   1  [ERROR] [electron.embedded-server.stderr] │  Run the following to update                            │

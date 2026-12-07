@@ -97,31 +97,36 @@ const harness = (active = true, selected = true) => {
 };
 
 describe('Org disclosure through real tree and rendered hierarchy', () => {
-  it.each([[true,true],[true,false],[false,true],[false,false]])('preserves selection and draft state through unified row disclosure active=%s selected=%s', async (active, selected) => {
+  it.each([[true,true],[true,false],[false,true],[false,false]])('preserves selection and draft state when the arrow folds the Org run active=%s selected=%s', async (active, selected) => {
     const {wrapper, tree, history, selectedOrg, draft, actions, group} = harness(active, selected);
     await nextTick();
     const selectedBefore = selectedOrg.value;
     const conversation = draft.conversation;
     const primary = wrapper.get('[data-test="agent-org-run-open-org-run"]');
-    const chevron = primary.get('[data-test="agent-org-run-disclosure-org-run"]');
+    const arrow = wrapper.get('[data-test="agent-org-run-disclosure-org-run"]');
     const children = () => wrapper.get('[data-test="agent-org-run-children-org-run"]');
     expect(primary.element.tagName).toBe('BUTTON');
     expect(primary.attributes('type')).toBe('button');
     expect(primary.attributes('role')).toBe('treeitem');
     expect(primary.attributes('tabindex')).toBeUndefined();
-    expect(chevron.element.closest('button')).toBe(primary.element);
-    expect(chevron.attributes('tabindex')).toBeUndefined();
-    expect(chevron.attributes('role')).toBeUndefined();
-    expect(chevron.attributes('aria-expanded')).toBeUndefined();
-    expect(chevron.attributes('aria-hidden')).toBe('true');
+    // The arrow is its own button beside the row's button, not inside it (autobyteus-751, QR-001).
+    expect(arrow.element.tagName).toBe('BUTTON');
+    expect(arrow.attributes('type')).toBe('button');
+    expect(arrow.element.closest('button')).toBe(arrow.element);
+    expect(primary.element.contains(arrow.element)).toBe(false);
+    expect(arrow.attributes('aria-expanded')).toBe('true');
+    expect(arrow.attributes('aria-controls')).toBe('org-hierarchy-ws-org-run');
+    expect(arrow.attributes('aria-label')).toBe('Collapse Deliver current package');
     expect(primary.attributes('aria-expanded')).toBe('true');
     expect(children().isVisible()).toBe(true);
     expect(wrapper.get('[data-test="agent-org-agent-row-implementation-run"]').attributes('aria-selected')).toBe(String(selected));
-    await chevron.trigger('click');
+    await arrow.trigger('click');
     expect(primary.attributes('aria-expanded')).toBe('false');
+    expect(arrow.attributes('aria-expanded')).toBe('false');
+    expect(arrow.attributes('aria-controls')).toBeUndefined();
+    expect(arrow.attributes('aria-label')).toBe('Expand Deliver current package');
     expect(wrapper.find('[data-test="agent-org-run-children-org-run"]').exists()).toBe(false);
     expect(primary.attributes('aria-controls')).toBeUndefined();
-    expect(actions.onOpenAgentOrgRun).toHaveBeenCalledExactlyOnceWith(group.runs[0]);
     history.navigationTopologyRevision++;
     group.runs[0] = { ...group.runs[0]!, summary: 'Refreshed history' };
     await nextTick();
@@ -131,63 +136,53 @@ describe('Org disclosure through real tree and rendered hierarchy', () => {
     expect(selectedOrg.value).toBe(selectedBefore);
     expect(draft.conversation).toBe(conversation);
     expect(draft.text).toBe('Unsaved work');
-    for (const [name, action] of Object.entries(actions)) {
-      if (name !== 'onOpenAgentOrgRun') expect(action).not.toHaveBeenCalled();
-    }
+    // The arrow opens nothing.
+    for (const action of Object.values(actions)) expect(action).not.toHaveBeenCalled();
+    // The row still opens the Org run and unfolds it (REQ-007).
     await primary.get('span.truncate').trigger('click');
-    expect(actions.onOpenAgentOrgRun).toHaveBeenCalledTimes(2);
+    expect(actions.onOpenAgentOrgRun).toHaveBeenCalledExactlyOnceWith(group.runs[0]);
     expect(children().isVisible()).toBe(true);
     expect(wrapper.get('[data-test="agent-org-agent-row-implementation-run"]').isVisible()).toBe(true);
     wrapper.unmount();
   });
 
-  it.each([true, false])('uses one primary path from summary and chevron while isolating Stop active=%s', async (active) => {
+  it.each([true, false])('the row opens and folds, the arrow only folds, and Stop is isolated active=%s', async (active) => {
     const {wrapper, tree, selectedOrg, actions, group} = harness(active);
     const primary = wrapper.get('[data-test="agent-org-run-open-org-run"]');
-    const chevron = primary.get('[data-test="agent-org-run-disclosure-org-run"]');
+    const arrow = wrapper.get('button[data-test="agent-org-run-disclosure-org-run"]');
     const summary = primary.get('span.truncate');
     const toggle = vi.spyOn(tree, 'toggleAgentOrgRun');
-    expect(wrapper.find('button[data-test="agent-org-run-disclosure-org-run"]').exists()).toBe(false);
     expect(wrapper.findAll('[data-test="agent-org-run-open-org-run"]')).toHaveLength(1);
-    expect(primary.element.tagName).toBe('BUTTON');
-    expect(primary.attributes('type')).toBe('button');
-    expect(primary.attributes('role')).toBe('treeitem');
-    expect(primary.attributes('tabindex')).toBeUndefined();
-    expect(chevron.element.closest('button')).toBe(primary.element);
-    expect(chevron.attributes('tabindex')).toBeUndefined();
-    expect(chevron.attributes('aria-label')).toBeUndefined();
-    expect(chevron.attributes('aria-hidden')).toBe('true');
+    expect(primary.find('[data-test="agent-org-run-disclosure-org-run"]').exists()).toBe(false);
     await summary.trigger('click');
     expect(primary.attributes('aria-expanded')).toBe('false');
     expect(primary.attributes('aria-controls')).toBeUndefined();
     expect(toggle).toHaveBeenCalledExactlyOnceWith('org-run');
     expect(actions.onOpenAgentOrgRun).toHaveBeenCalledExactlyOnceWith(group.runs[0]);
-    await chevron.trigger('click');
+    await arrow.trigger('click');
     expect(tree.isAgentOrgRunExpanded('org-run')).toBe(true);
     expect(primary.attributes('aria-expanded')).toBe('true');
     expect(primary.attributes('aria-controls')).toBe('org-hierarchy-ws-org-run');
     expect(toggle).toHaveBeenCalledTimes(2);
     expect(toggle).toHaveBeenLastCalledWith('org-run');
-    expect(actions.onOpenAgentOrgRun).toHaveBeenCalledTimes(2);
-    expect(actions.onOpenAgentOrgRun).toHaveBeenLastCalledWith(group.runs[0]);
+    expect(actions.onOpenAgentOrgRun).toHaveBeenCalledTimes(1);
     await primary.trigger('click');
     expect(tree.isAgentOrgRunExpanded('org-run')).toBe(false);
     expect(primary.attributes('aria-expanded')).toBe('false');
-    expect(primary.attributes('aria-controls')).toBeUndefined();
     expect(toggle).toHaveBeenCalledTimes(3);
-    expect(actions.onOpenAgentOrgRun).toHaveBeenCalledTimes(3);
+    expect(actions.onOpenAgentOrgRun).toHaveBeenCalledTimes(2);
     expect(actions.onOpenAgentOrgRun).toHaveBeenLastCalledWith(group.runs[0]);
     if (active) {
       await wrapper.get('button[aria-label="Stop Agent Org"]').trigger('click');
       expect(actions.onTerminateAgentOrg).toHaveBeenCalledExactlyOnceWith(group.runs[0]);
       expect(tree.isAgentOrgRunExpanded('org-run')).toBe(false);
       expect(toggle).toHaveBeenCalledTimes(3);
-      expect(actions.onOpenAgentOrgRun).toHaveBeenCalledTimes(3);
+      expect(actions.onOpenAgentOrgRun).toHaveBeenCalledTimes(2);
     } else expect(wrapper.find('button[aria-label="Stop Agent Org"]').exists()).toBe(false);
-    await chevron.trigger('click');
+    await arrow.trigger('click');
     expect(tree.isAgentOrgRunExpanded('org-run')).toBe(true);
     expect(toggle).toHaveBeenCalledTimes(4);
-    expect(actions.onOpenAgentOrgRun).toHaveBeenCalledTimes(4);
+    expect(actions.onOpenAgentOrgRun).toHaveBeenCalledTimes(2);
     await wrapper.get('[data-test="agent-org-team-row-mounted-team-run"]').trigger('click');
     expect(tree.isAgentOrgTeamExpanded('org-run', '/software')).toBe(false);
     expect(actions.onSelectAgentOrgMember).toHaveBeenCalledWith(group.runs[0], '/software');
@@ -196,6 +191,47 @@ describe('Org disclosure through real tree and rendered hierarchy', () => {
     await nextTick();
     expect(tree.isAgentOrgRunExpanded('org-run')).toBe(true);
     expect(tree.isAgentOrgTeamExpanded('org-run', '/software')).toBe(true);
+    wrapper.unmount();
+  });
+
+  it.each([true, false])("an Org's own Team row: its arrow only folds, by click and keyboard; the row still selects and folds selected=%s", async (selected) => {
+    const {wrapper, tree, actions} = harness(true, selected);
+    await nextTick();
+    const row = wrapper.get('[data-test="agent-org-team-row-mounted-team-run"]');
+    const arrow = wrapper.get('[data-test="agent-org-team-disclosure-mounted-team-run"]');
+    const expanded = () => tree.isAgentOrgTeamExpanded('org-run', '/software');
+    const before = expanded();
+    const selectedBefore = row.attributes('aria-selected');
+    // The row is a focusable treeitem (no button holds the arrow button, QR-001); the arrow is a button inside it.
+    expect(row.element.tagName).toBe('DIV');
+    expect(row.attributes('role')).toBe('treeitem');
+    expect(row.attributes('tabindex')).toBe('0');
+    expect(row.attributes('aria-expanded')).toBe(String(before));
+    expect(arrow.element.tagName).toBe('BUTTON');
+    expect(arrow.element.parentElement!.closest('button')).toBeNull();
+    expect(arrow.attributes('aria-expanded')).toBe(String(before));
+    expect(arrow.attributes('aria-label')).toBe(`${before ? 'Collapse' : 'Expand'} software`);
+    await arrow.trigger('click');
+    expect(expanded()).toBe(!before);
+    expect(arrow.attributes('aria-expanded')).toBe(String(!before));
+    expect(row.attributes('aria-expanded')).toBe(String(!before));
+    await arrow.trigger('click');
+    expect(expanded()).toBe(before);
+    // Enter and Space on the arrow stay with the arrow: the row's own keys do not select the Team.
+    await arrow.trigger('keydown', { key: 'Enter' });
+    await arrow.trigger('keydown', { key: ' ' });
+    expect(expanded()).toBe(before);
+    expect(row.attributes('aria-selected')).toBe(selectedBefore);
+    for (const action of Object.values(actions)) expect(action).not.toHaveBeenCalled();
+    // The row's click and its Enter/Space select the Team and fold it, as before (REQ-007).
+    await row.trigger('click');
+    expect(actions.onSelectAgentOrgMember).toHaveBeenCalledTimes(1);
+    expect(expanded()).toBe(!before);
+    await row.trigger('keydown', { key: 'Enter' });
+    expect(actions.onSelectAgentOrgMember).toHaveBeenCalledTimes(2);
+    await row.trigger('keydown', { key: ' ' });
+    expect(actions.onSelectAgentOrgMember).toHaveBeenCalledTimes(3);
+    expect(expanded()).toBe(!before);
     wrapper.unmount();
   });
 

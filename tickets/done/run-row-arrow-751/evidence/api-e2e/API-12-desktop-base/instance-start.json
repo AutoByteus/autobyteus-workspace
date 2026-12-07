@@ -1,0 +1,21 @@
+{
+  "schemaVersion": 1,
+  "ok": true,
+  "command": "start",
+  "result": {
+    "instanceId": "iso-58907-df42",
+    "pid": 44301,
+    "executablePath": "/Applications/AutoByteus.app/Contents/MacOS/AutoByteus",
+    "backendUrl": "http://127.0.0.1:58908",
+    "graphqlUrl": "http://127.0.0.1:58908/graphql",
+    "controlEndpoint": "http://127.0.0.1:58907",
+    "controlPort": 58907,
+    "serverPort": 58908,
+    "dataRoot": "/private/tmp/api751/desk/root",
+    "ownsDataRoot": false,
+    "keepDataRoot": false,
+    "testUpdateFeedUrl": null,
+    "databaseUrl": "file:/private/tmp/api751/desk/root/server-data/db/production.db",
+    "logPath": "/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/autobyteus-isolated-app/iso-58907-df42.log"
+  }
+}

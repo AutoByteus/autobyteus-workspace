@@ -1,0 +1,37 @@
+Mon Dec  7 09:18:02 UTC 2026
+10:18  up 5 days, 16:42, 9 users, load averages: 142.69 135.82 129.03
+7010782630d9266e8c036414b0d5e42dce799bae
+v22.23.1
+...
+52280-stderr | tests/integration/voice-input-extension.integration.test.ts > voice input extension integration (renderer → node action route → Extension Manager) > reports no speech, and hides the microphone at once when Voice Input was turned off elsewhere
+52281:EXTENSION_FAILED: voice-input: server/index.mjs could not be loaded: Cannot find module '/private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/voice-input-extension-integration-T88qHy/extensions/voice-input/package/server/index.mjs?load=3' imported from '/Users/normy/autobyteus_org/autobyteus-worktrees/run-row-arrow-751-api-e2e/autobyteus-server-ts/src/extensions/server-parts/server-part-host.ts'
+52282-
+52283: ❯ tests/integration/voice-input-extension.integration.test.ts (2 tests | 1 failed) 316ms
+52284-   ✓ voice input extension integration (renderer → node action route → Extension Manager) > installs (On at once), shows the microphone, and inserts the transcript into the draft, never sent 245ms
+52285-   × voice input extension integration (renderer → node action route → Extension Manager) > reports no speech, and hides the microphone at once when Voice Input was turned off elsewhere 70ms
+52286:     → ENOTEMPTY: directory not empty, rmdir '/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/voice-input-extension-integration-T88qHy/extensions/voice-input'
+52287-stderr | components/fileExplorer/viewers/__tests__/ExcelViewer.spec.ts > ExcelViewer.vue (real SheetJS parser) > shows the fetch error with Retry, and Retry loads the file
+52288-[ExcelViewer] Error loading Excel file: Error: Failed to fetch file: 500 Server Error
+52289-    at loadExcel (/Users/normy/autobyteus_org/autobyteus-worktrees/run-row-arrow-751-api-e2e/autobyteus-web/components/fileExplorer/viewers/ExcelViewer.vue:89:15)
+--
+52297-
+52298:⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+52299-
+52300- FAIL  tests/integration/voice-input-extension.integration.test.ts > voice input extension integration (renderer → node action route → Extension Manager) > reports no speech, and hides the microphone at once when Voice Input was turned off elsewhere
+52301:Error: ENOTEMPTY: directory not empty, rmdir '/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/voice-input-extension-integration-T88qHy/extensions/voice-input'
+52302-⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+52303-
+52304-
+...
+Error: ENOTEMPTY: directory not empty, rmdir '/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/voice-input-extension-integration-T88qHy/extensions/voice-input'
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed | 857 passed | 1 skipped (859)
+      Tests  1 failed | 6724 passed | 3 skipped (6728)
+   Start at  10:18:06
+   Duration  792.26s (transform 23.20s, setup 1114.37s, collect 86.77s, tests 84.04s, environment 116.09s, prepare 72.01s)
+
+test:nuxt exit 1
+Mon Dec  7 09:31:19 UTC 2026
+10:31  up 5 days, 16:55, 9 users, load averages: 356.37 374.93 250.54

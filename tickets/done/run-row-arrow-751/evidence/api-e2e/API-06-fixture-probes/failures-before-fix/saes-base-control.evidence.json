@@ -1,0 +1,131 @@
+{
+  "startedAt": "2026-12-07T11:30:56.656Z",
+  "platform": "darwin-arm64",
+  "node": "v22.23.1",
+  "browserExecutable": "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome",
+  "fixturePath": "/Users/normy/autobyteus_org/autobyteus-worktrees/run-row-arrow-751-api-e2e/autobyteus-web/tests/e2e/fixtures/standalone-agent-error-stop.page.vue",
+  "scenarios": {},
+  "terminationRequests": [],
+  "otherGraphqlOperations": [
+    {
+      "operationName": "GetExtensions",
+      "receivedAt": "2026-12-07T11:31:05.262Z"
+    },
+    {
+      "operationName": "GetApplicationsCapability",
+      "receivedAt": "2026-12-07T11:31:05.757Z"
+    },
+    {
+      "operationName": "ListWorkspaceRunHistory",
+      "receivedAt": "2026-12-07T11:31:05.759Z"
+    },
+    {
+      "operationName": "ListCollaborationRootHistory",
+      "receivedAt": "2026-12-07T11:31:05.759Z"
+    },
+    {
+      "operationName": "GetAllWorkspaces",
+      "receivedAt": "2026-12-07T11:31:05.761Z"
+    },
+    {
+      "operationName": "GetAgentDefinitions",
+      "receivedAt": "2026-12-07T11:31:05.762Z"
+    },
+    {
+      "operationName": "GetAgentTeamDefinitions",
+      "receivedAt": "2026-12-07T11:31:05.763Z"
+    },
+    {
+      "operationName": "GetAgentOrgDefinitions",
+      "receivedAt": "2026-12-07T11:31:05.764Z"
+    }
+  ],
+  "browserEvents": [
+    {
+      "type": "console:debug",
+      "text": "[vite] connecting...",
+      "terminationMode": "success"
+    },
+    {
+      "type": "console:debug",
+      "text": "[vite] connected.",
+      "terminationMode": "success"
+    },
+    {
+      "type": "console:log",
+      "text": "serverStore: Initializing server config",
+      "terminationMode": "success"
+    },
+    {
+      "type": "console:log",
+      "text": "serverStore: Not in Electron environment. Skipping server initialization.",
+      "terminationMode": "success"
+    },
+    {
+      "type": "console:info",
+      "text": "<Suspense> is an experimental feature and its API will likely change.",
+      "terminationMode": "success"
+    },
+    {
+      "type": "console:warning",
+      "text": "[Vue warn]: Invalid vnode type when creating vnode: undefined. \n  at <ApiE2eStandaloneAgentErrorStop onVnodeUnmounted=fn<onVnodeUnmounted> ref=Ref< undefined > > \n  at <RouteProvider key=\"/api-e2e-standalone-agent-error-stop\" vnode= {__v_isVNode: true, __v_skip: true, type: Object, props: Object, key: null} route= {fullPath: /api-e2e-standalone-agent-error-stop?backendUrl=http://127.0.0.1:53781, hash: , query: Object, name: api-e2e-standalone-agent-error-stop, path: /api-e2e-standalone-agent-error-stop}  ... > \n  at <RouterView name=undefined route=undefined > \n  at <NuxtPage> \n  at <Default ref=Ref< undefined > > \n  at <AsyncComponentWrapper ref=Ref< undefined > > \n  at <LayoutLoader key=\"default\" layoutProps= {ref: RefImpl} name=\"default\" > \n  at <NuxtLayoutProvider layoutProps= {ref: RefImpl} key=\"default\" name=\"default\"  ... > \n  at <NuxtLayout key=3 > \n  at <AppLocalizationGate> \n  at <App key=4 > \n  at <NuxtRoot>",
+      "terminationMode": "success"
+    },
+    {
+      "type": "console:error",
+      "text": "An error occurred! For more details, see the full error text at https://go.apollo.dev/c/err#%7B%22version%22%3A%223.14.0%22%2C%22message%22%3A13%2C%22args%22%3A%5B%22listWorkspaceRunHistory%22%2C%22%7B%5Cn%20%20%5C%22agentDefinitions%5C%22%3A%20%5B%5D%5Cn%7D%22%5D%7D",
+      "terminationMode": "success"
+    },
+    {
+      "type": "console:error",
+      "text": "An error occurred! For more details, see the full error text at https://go.apollo.dev/c/err#%7B%22version%22%3A%223.14.0%22%2C%22message%22%3A13%2C%22args%22%3A%5B%22listCollaborationRootHistory%22%2C%22%7B%7D%22%5D%7D",
+      "terminationMode": "success"
+    },
+    {
+      "type": "console:error",
+      "text": "An error occurred! For more details, see the full error text at https://go.apollo.dev/c/err#%7B%22version%22%3A%223.14.0%22%2C%22message%22%3A13%2C%22args%22%3A%5B%22agentOrgDefinitions%22%2C%22%7B%7D%22%5D%7D",
+      "terminationMode": "success"
+    },
+    {
+      "type": "console:log",
+      "text": "Download the Apollo DevTools for a better development experience: %s https://chrome.google.com/webstore/detail/apollo-client-developer-t/jdkknkkbebbapilgoeccciglkfbmbnfm",
+      "terminationMode": "success"
+    }
+  ],
+  "cleanup": {
+    "browserContext": "closed",
+    "browser": "closed",
+    "nuxt": {
+      "status": "terminated",
+      "pid": 78661,
+      "exitCode": null,
+      "signalCode": null,
+      "finalExitCode": 0,
+      "finalSignalCode": null
+    },
+    "apiServer": "closed",
+    "nuxtLog": "closed",
+    "installedFixture": "removed"
+  },
+  "failures": [
+    {
+      "id": "HARNESS",
+      "description": "Run standalone Error Stop browser probe",
+      "message": "locator.waitFor: Timeout 90000ms exceeded.\nCall log:\n  - waiting for locator('[data-test=\"standalone-agent-error-stop-probe\"]') to be visible\n",
+      "stack": "locator.waitFor: Timeout 90000ms exceeded.\nCall log:\n  - waiting for locator('[data-test=\"standalone-agent-error-stop-probe\"]') to be visible\n\n    at /Users/normy/autobyteus_org/autobyteus-worktrees/run-row-arrow-751-api-e2e/autobyteus-web/tests/e2e/standalone-agent-error-stop-probe.mjs:311:73"
+    }
+  ],
+  "apiBaseUrl": "http://127.0.0.1:53781",
+  "port": 53782,
+  "baseUrl": "http://127.0.0.1:53782",
+  "result": "Fail",
+  "finishedAt": "2026-12-07T11:32:36.193Z",
+  "artifacts": {
+    "evidencePath": "/private/tmp/api751/probes/fx-saes-base/evidence.json",
+    "nuxtLogPath": "/private/tmp/api751/probes/fx-saes-base/nuxt.log",
+    "initialScreenshotPath": "/private/tmp/api751/probes/fx-saes-base/initial-error-matrix.png",
+    "pendingScreenshotPath": "/private/tmp/api751/probes/fx-saes-base/pending-exact-run.png",
+    "successScreenshotPath": "/private/tmp/api751/probes/fx-saes-base/confirmed-success.png",
+    "failureScreenshotPath": "/private/tmp/api751/probes/fx-saes-base/failure-retry-narrow.png"
+  }
+}

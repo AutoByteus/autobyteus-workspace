@@ -1,0 +1,167 @@
+{
+  "mode": "real-stack",
+  "startedAt": "2026-12-07T11:36:54.275Z",
+  "stackRoot": "/Users/normy/autobyteus_org/autobyteus-worktrees/run-row-arrow-751-api-e2e",
+  "stackHead": "e983e4d2b4",
+  "dirty": [
+    "M tickets/in-progress/run-row-arrow-751/follow-ups.md"
+  ],
+  "platform": "darwin-arm64",
+  "node": "v22.23.1",
+  "cpus": 10,
+  "loadAtStart": [
+    121.5,
+    104.1,
+    95.1
+  ],
+  "cases": {
+    "T-API": {
+      "result": "Not Run (filtered)",
+      "description": "Server time of owner-scoped list and content reads, member run-id reads and a scanning control (AC-010, QR-001, QR-002)"
+    },
+    "B-001": {
+      "result": "Not Run (filtered)",
+      "description": "Desktop: a delegated copy's file opens through the hub route (AC-001, REQ-007)"
+    },
+    "B-002": {
+      "result": "Pass",
+      "description": "Desktop: a Team run's configured member and team task agent files open through the team route (AC-002, AC-003, REQ-007)",
+      "ms": 8108,
+      "load": [
+        145.2,
+        112.1,
+        98.4
+      ],
+      "details": {
+        "opened": [
+          {
+            "label": "team configured member",
+            "subject": {
+              "kind": "teamMember",
+              "teamRunId": "osr_team_1d87a22c9ae243139a819cafe49382cc",
+              "memberAddress": "/manager",
+              "agentRunId": "osr_manager_d1f80165f99d4f16be8ae95269b25f23"
+            },
+            "path": "team-manager-notes.md",
+            "requestUrl": "/rest/team-runs/osr_team_1d87a22c9ae243139a819cafe49382cc/agent-runs/osr_manager_d1f80165f99d4f16be8ae95269b25f23/file-change-content?path=team-manager-notes.md",
+            "statuses": [
+              200,
+              200
+            ],
+            "requestsOnTabOpen": 1,
+            "requestsOnItemClick": 1,
+            "shown": "team-manager-notes.md Owner-scoped file of team configured member (team-manager-notes.md) 21dce165",
+            "sinceClickMs": 1177
+          },
+          {
+            "label": "team task agent",
+            "subject": {
+              "kind": "run",
+              "runId": "osr_helper_5258cdc20cbc472aa5f9f18c002e4c82"
+            },
+            "path": "team-task-agent-notes.md",
+            "requestUrl": "/rest/runs/osr_helper_5258cdc20cbc472aa5f9f18c002e4c82/file-change-content?path=team-task-agent-notes.md",
+            "statuses": [
+              200,
+              200
+            ],
+            "requestsOnTabOpen": 1,
+            "requestsOnItemClick": 1,
+            "shown": "team-task-agent-notes.md Owner-scoped file of team task agent (team-task-agent-notes.md) e9b11298",
+            "sinceClickMs": 1194
+          }
+        ],
+        "requests": [
+          "200 /rest/team-runs/osr_team_1d87a22c9ae243139a819cafe49382cc/agent-runs/osr_manager_d1f80165f99d4f16be8ae95269b25f23/file-change-content?path=team-manager-notes.md",
+          "200 /rest/team-runs/osr_team_1d87a22c9ae243139a819cafe49382cc/agent-runs/osr_manager_d1f80165f99d4f16be8ae95269b25f23/file-change-content?path=team-manager-notes.md",
+          "200 /rest/runs/osr_helper_5258cdc20cbc472aa5f9f18c002e4c82/file-change-content?path=team-task-agent-notes.md",
+          "200 /rest/runs/osr_helper_5258cdc20cbc472aa5f9f18c002e4c82/file-change-content?path=team-task-agent-notes.md"
+        ],
+        "browserErrors": [],
+        "allowedContent404Errors": 0,
+        "content404Responses": 0
+      }
+    },
+    "B-003": {
+      "result": "Fail",
+      "description": "Desktop: an Org run's direct agent, member-team member, org-root and member-team task agent files open through the org route (AC-004, AC-005, REQ-007)",
+      "ms": 61720,
+      "message": "locator.waitFor: Timeout 60000ms exceeded.\nCall log:\n  - waiting for locator('[data-test=\"right-side-tab-content-shell\"]').getByText('org-manager-notes.md', { exact: true }).first() to be visible\n"
+    },
+    "B-004": {
+      "result": "Not Run (filtered)",
+      "description": "Desktop: a standalone run's own file opens through the run route (AC-006)"
+    },
+    "B-005": {
+      "result": "Not Run (filtered)",
+      "description": "Desktop: a delegated copy's deleted file shows \"File not found\" through the hub route (AC-001 alternate, REQ-008)"
+    },
+    "B-006": {
+      "result": "Not Run (filtered)",
+      "description": "Mobile (Phone Access): an agent run's file opens in the mobile Artifacts view through the run route (AC-012, REQ-007)"
+    },
+    "B-007": {
+      "result": "Not Run (filtered)",
+      "description": "Mobile (Phone Access): a Team run member's file opens in the mobile Artifacts view through the team route (AC-012, REQ-007)"
+    }
+  },
+  "cleanup": {
+    "frontend": {
+      "pid": 6870,
+      "status": "terminated",
+      "exit": "SIGTERM"
+    },
+    "backend": {
+      "pid": 6516,
+      "status": "terminated",
+      "exit": 0
+    },
+    "dataCopyRemoved": "/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/owner-scoped-reads-run-CDd9Iw"
+  },
+  "failures": [
+    "B-003"
+  ],
+  "seed": {
+    "from": "/private/tmp/api751/probes/osfr-seed",
+    "copy": "/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/owner-scoped-reads-run-CDd9Iw",
+    "unrelatedTeamRuns": 0,
+    "memoryFolders": {
+      "agent_org_run_history_index.json": 0,
+      "agent_orgs": 1,
+      "agent_teams": 2,
+      "agents": 7,
+      "episodic": 1,
+      "run_history_index.json": 0,
+      "semantic": 3,
+      "semantic-global": 0,
+      "team_run_history_index.json": 0
+    }
+  },
+  "warmUpBrowserErrors": [
+    {
+      "at": 1796643430512,
+      "kind": "console",
+      "text": "Failed to load resource: the server responded with a status of 504 (Outdated Optimize Dep)",
+      "url": "http://127.0.0.1:54800/_nuxt/node_modules/.cache/vite/client/deps/dompurify.js?v=900e6f12"
+    },
+    {
+      "at": 1796643430515,
+      "kind": "console",
+      "text": "TypeError: Failed to fetch dynamically imported module: http://127.0.0.1:54800/_nuxt/pages/workspace.vue",
+      "url": "http://127.0.0.1:54800/_nuxt/@fs/Users/normy/autobyteus_org/autobyteus-worktrees/run-row-arrow-751-api-e2e/node_modules/.pnpm/vue-router@4.6.4_vue@3.5.44_typescript@5.9.3_/node_modules/vue-router/dist/vue-router.mjs?v=c28f1a9c"
+    },
+    {
+      "at": 1796643430516,
+      "kind": "console",
+      "text": "[nuxt] error caught during app initialization H3Error: Failed to fetch dynamically imported module: http://127.0.0.1:54800/_nuxt/pages/workspace.vue",
+      "url": "http://127.0.0.1:54800/_nuxt/@fs/Users/normy/autobyteus_org/autobyteus-worktrees/run-row-arrow-751-api-e2e/node_modules/.pnpm/nuxt@3.21.11_@oxc-project+types@0.143.0_@parcel+watcher@2.5.6_@types+node@22.19.11_@vue_48df65f25770ced49579eea28c5a5682/node_modules/nuxt/dist/app/nuxt.js?v=c28f1a9c"
+    }
+  ],
+  "browserErrors": [],
+  "finishedAt": "2026-12-07T11:38:35.141Z",
+  "loadAtEnd": [
+    169.6,
+    125.6,
+    104.5
+  ]
+}
