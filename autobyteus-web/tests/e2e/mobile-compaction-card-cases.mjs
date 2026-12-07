@@ -14,6 +14,7 @@ import path from 'node:path';
 import { existsSync } from 'node:fs';
 import { randomUUID } from 'node:crypto';
 import { fileURLToPath } from 'node:url';
+import { ownerSocketUrl } from './fixtures/probe-node-access.mjs';
 
 const PHONE_HOST = '192.168.77.82';
 const SCRIPTED_CLI = path.resolve(path.dirname(fileURLToPath(import.meta.url)),
@@ -25,7 +26,7 @@ const BLOCK = (n) => `agent[${TEXTS[n]} | ${TOOLS[n]}]`;
 const LAST_BLOCK = `agent[${TEXTS[2]} | ${TOOLS[2]} | ${TEXTS[3]}]`;
 
 export const runCompactionCardCases = async (probe) => {
-  const { runCase, serverAt, freePort, chromium, executablePath, root, waitFor, sleep, assert, selected, shot, sendOver, openRow } = probe;
+  const { runCase, serverAt, freePort, chromium, executablePath, root, waitFor, assert, selected, shot, sendOver, openRow } = probe;
   if (selected && !selected.has('MSP-60-1')) return;
   const node = await serverAt('kappa', await freePort(), { CLAUDE_CODE_EXECUTABLE_PATH: SCRIPTED_CLI });
   const phoneOrigin = `http://${PHONE_HOST}:${node.port}`;
@@ -59,6 +60,25 @@ export const runCompactionCardCases = async (probe) => {
           open: (name) => fs.writeFile(path.join(dir, name), ''),
         };
       };
+      /** The frames a view that opens the run now is given: the node's connect snapshot. */
+      const connectSnapshot = async (runId) => {
+        const socket = new WebSocket(ownerSocketUrl(`${node.baseUrl.replace(/^http/, 'ws')}/ws/agent/${runId}`));
+        let frames = null;
+        socket.onmessage = (event) => { const message = JSON.parse(String(event.data)); if (message.type === 'AGENT_STREAM_SNAPSHOT') frames = message.payload.frames; };
+        try {
+          await waitFor('the connect snapshot', () => frames !== null, 10_000);
+          return frames;
+        } finally { socket.close(); }
+      };
+      /**
+       * Waits until the node serves the run's finished turn from storage, which is what a reopen then shows: the turn's
+       * closing text is in the connect snapshot and no frame there is a live (numbered) one. The history query cannot
+       * tell this: it closes every stored turn with TURN_COMPLETED, also one that is still running.
+       */
+      const turnStored = (runId) => waitFor(`the node serving the turn of ${runId} from storage`, async () => {
+        const frames = await connectSnapshot(runId);
+        return JSON.stringify(frames).includes(TEXTS[3]) && frames.every((frame) => frame.sequence === undefined);
+      }, 60_000);
 
       const settings = await node.rest('PUT', '/remote-access/settings', { phoneAccessEnabled: true });
       assert(settings.status === 200, 'kappa: Phone Access on', settings.status);
@@ -107,15 +127,14 @@ export const runCompactionCardCases = async (probe) => {
       await expectRows('after the live compaction', ['user', BLOCK(0), done, BLOCK(1), done, BLOCK(2)]);
       await turn.open('closing');
       await expectRows('the turn ended live', ['user', BLOCK(0), done, BLOCK(1), done, LAST_BLOCK]);
-      await sleep(1_000);
+      await turnStored(succeeded);
       await open(succeeded);
       await expectRows('reopened after the turn', [done, LAST_BLOCK]);
 
       // (b) Both compactions fail: the node's history keeps the whole turn.
       const failed = await newRun();
       await startTurn(failed, { compactionFailed: true }, false);
-      await waitFor('the second run\'s turn stored', async () => JSON.stringify((await node.gql(
-        'query($a:String!){agentRunHistoryPage(agentRunId:$a){frames}}', { a: failed })).agentRunHistoryPage.frames).includes('TURN_COMPLETED'), 60_000);
+      await turnStored(failed);
       await open(failed);
       await expectRows('opened with the failed compactions stored', ['user', BLOCK(0), 'card(failed)', BLOCK(1), 'card(failed)', LAST_BLOCK]);
 
