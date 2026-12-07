@@ -1,0 +1,41 @@
+migrationId=20261130_message_sender_marks
+displayName=Conversation rows name who wrote each message
+statusSummary={"scannedCount":8,"migratedCount":2,"skippedCount":6,"failedCount":0}
+error=
+details=
+{"itemId":"agents/upgrade_helper_353f7f68d15d4111a4eae29dc254a96e/raw_traces_active.jsonl","filePath":"/private/tmp/dlv756/data/A/server-data/memory/agents/upgrade_helper_353f7f68d15d4111a4eae29dc254a96e/raw_traces_active.jsonl","status":"MIGRATED","message":"1 work packet(s) as New task notices, 0 peer owner message(s) marked"}
+{"itemId":"agents/upgrade_helper_889b9fce88294944afdbe3479ed730a7/raw_traces_active.jsonl","filePath":"/private/tmp/dlv756/data/A/server-data/memory/agents/upgrade_helper_889b9fce88294944afdbe3479ed730a7/raw_traces_active.jsonl","status":"MIGRATED","message":"1 work packet(s) as New task notices, 1 peer owner message(s) marked"}
+
+migrationId=20261201_peers_to_node_keys
+displayName=Peers to node keys migration
+statusSummary={"scannedCount":2,"migratedCount":2,"skippedCount":0,"failedCount":0}
+error=
+details=
+{"itemId":"remote-collaboration/peers","filePath":"/private/tmp/dlv756/data/A/server-data/remote-collaboration/peers.json","status":"MIGRATED","message":"1 peer(s) kept without their shared secret; each shows \"Pair again\"."}
+{"itemId":"env/ENABLE_REMOTE_COLLABORATION","filePath":"/private/tmp/dlv756/data/A/server-data/.env","status":"MIGRATED","message":"ENABLE_REMOTE_COLLABORATION was deleted."}
+
+migrationId=20261204_application_short_folders
+displayName=Short application folder names
+statusSummary={"scannedCount":5,"migratedCount":5,"skippedCount":0,"failedCount":0}
+error=
+details=
+{"itemId":"bundle-app__<PKG>__62726965662d73747564696f","filePath":"/private/tmp/dlv756/data/A/server-data/applications/brief-studio","status":"MIGRATED","message":"moved to applications/brief-studio"}
+{"itemId":"memory/agent_teams/brief_studio_team_f1525f82bbdd4186af8833cb0f55558a/team_run_execution_tree.json","filePath":"/private/tmp/dlv756/data/A/server-data/memory/agent_teams/brief_studio_team_f1525f82bbdd4186af8833cb0f55558a/team_run_execution_tree.json","status":"MIGRATED","message":"3 folder path(s) rewritten"}
+{"itemId":"memory/team_run_history_index.json","filePath":"/private/tmp/dlv756/data/A/server-data/memory/team_run_history_index.json","status":"MIGRATED","message":"1 folder path(s) rewritten"}
+{"itemId":"workspaces.json","filePath":"/private/tmp/dlv756/data/A/server-data/workspaces.json","status":"MIGRATED","message":"1 folder path(s) rewritten"}
+{"itemId":"applications/brief-studio/db/platform.sqlite","filePath":"/private/tmp/dlv756/data/A/server-data/applications/brief-studio/db/platform.sqlite","status":"MIGRATED","message":"1 saved launch folder(s) rewritten"}
+
+migrationId=20261206_extension_private_network_tailscale_id
+displayName=Tailscale extension id migration
+statusSummary={"scannedCount":1,"migratedCount":0,"skippedCount":1,"failedCount":0}
+error=
+details=
+{"itemId":"extensions/private-network","filePath":"/private/tmp/dlv756/data/A/server-data/extensions/private-network","status":"SKIPPED","message":"private-network is not installed."}
+
+migrationId=20261206_peer_private_network_provider
+displayName=Peer private-network provider migration
+statusSummary={"scannedCount":1,"migratedCount":0,"skippedCount":1,"failedCount":0}
+error=
+details=
+{"itemId":"remote-collaboration/peers","filePath":"/private/tmp/dlv756/data/A/server-data/remote-collaboration/peers.json","status":"SKIPPED","message":"Every peer paired over the private network already names its provider."}
+

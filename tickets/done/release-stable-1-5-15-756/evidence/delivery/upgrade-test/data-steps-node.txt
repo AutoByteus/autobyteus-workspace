@@ -1,0 +1,35 @@
+migrationId=20261130_message_sender_marks
+displayName=Conversation rows name who wrote each message
+statusSummary={"scannedCount":2,"migratedCount":1,"skippedCount":1,"failedCount":0}
+error=
+details=
+{"itemId":"agents/orchard_keeper_dad285430eb5423c9cda513e7a88752f/raw_traces_active.jsonl","filePath":"/home/autobyteus/data/memory/agents/orchard_keeper_dad285430eb5423c9cda513e7a88752f/raw_traces_active.jsonl","status":"MIGRATED","message":"1 work packet(s) as New task notices, 1 peer owner message(s) marked"}
+
+migrationId=20261201_peers_to_node_keys
+displayName=Peers to node keys migration
+statusSummary={"scannedCount":2,"migratedCount":2,"skippedCount":0,"failedCount":0}
+error=
+details=
+{"itemId":"remote-collaboration/peers","filePath":"/home/autobyteus/data/remote-collaboration/peers.json","status":"MIGRATED","message":"1 peer(s) kept without their shared secret; each shows \"Pair again\"."}
+{"itemId":"env/ENABLE_REMOTE_COLLABORATION","filePath":"/home/autobyteus/data/.env","status":"MIGRATED","message":"ENABLE_REMOTE_COLLABORATION was deleted."}
+
+migrationId=20261204_application_short_folders
+displayName=Short application folder names
+statusSummary={"scannedCount":0,"migratedCount":0,"skippedCount":0,"failedCount":0}
+error=
+details=
+
+migrationId=20261206_extension_private_network_tailscale_id
+displayName=Tailscale extension id migration
+statusSummary={"scannedCount":1,"migratedCount":0,"skippedCount":1,"failedCount":0}
+error=
+details=
+{"itemId":"extensions/private-network","filePath":"/home/autobyteus/data/extensions/private-network","status":"SKIPPED","message":"private-network is not installed."}
+
+migrationId=20261206_peer_private_network_provider
+displayName=Peer private-network provider migration
+statusSummary={"scannedCount":1,"migratedCount":0,"skippedCount":1,"failedCount":0}
+error=
+details=
+{"itemId":"remote-collaboration/peers","filePath":"/home/autobyteus/data/remote-collaboration/peers.json","status":"SKIPPED","message":"Every peer paired over the private network already names its provider."}
+

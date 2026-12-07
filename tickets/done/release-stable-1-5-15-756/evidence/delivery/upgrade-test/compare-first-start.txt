@@ -1,0 +1,38 @@
+A upgrade_helper_353f7f68d15d4111a4e old messages 2 new frames 7 missing 0 
+A upgrade_helper_6883571a24e24a2f966 old messages 4 new frames 13 missing 0 
+A upgrade_helper_889b9fce88294944afd old messages 4 new frames 13 missing 0 
+A upgrade_writer_2acd882a7d3645d09f1 old messages 4 new frames 9 missing 0 
+A upgrade_writer_ac4176900c5a42d4b94 old messages 10 new frames 23 missing 0 
+A brief_studio_researcher_e79b538ca3 old messages 2 new frames 7 missing 0 
+A brief_studio_writer_321cd5d8be3c4f old messages 0 new frames 0 missing 0 
+A upgrade_writer_2a5121f2f08e4c1a855 old messages 6 new frames 15 missing 0 
+A upgrade_helper_31e4c9ca672d446f93d old messages 2 new frames 7 missing 1 
+     ('inter_agent_message', 'user', 'You received a message from the agent with sender address "/lead" and ')
+A DIFF workspaces (length) | 5 => 4
+A DIFF workspaces[662d73747564696f/runtime] | {'workspaceId': 'agent_ws_ade7ed4d65d52ac49807e175b82328537c7d62573f37f4cedcbb952aca66af63', 'name': 'runtime', 'display => <absent>
+A DIFF workspaces[ivate/tmp/dlv756/ws/main].config.workspaceId | None => agent_ws_eca0d9c9ff7e7420c637759a633781eb7ddc98e7ce69cec85c659d3d4c361667
+A DIFF workspaces[rivate/tmp/dlv756/ws/org].config.workspaceId | None => agent_ws_02c175baf4f1df3eb7702203e66180856da43a03726a4f4c3d872d212d68d37d
+A DIFF workspaces[ivate/tmp/dlv756/ws/team].config.workspaceId | None => agent_ws_9534970d6971fbf667bb7254629625302348cfe11e2bd86ade255a4ec0577cfe
+A DIFF peerNodes[p58vNLLs7HOY5JXnr4iNaUtP].baseUrl | http://127.0.0.1:47563 => <absent>
+A DIFF peerNodes[p58vNLLs7HOY5JXnr4iNaUtP].paired | True => False
+A DIFF listApplications[62726965662d73747564696f].entryHtmlAssetPath | /application-bundles/bundle-app__<PKG>__62726965662d73747564696f/assets/ui/index.html => <absent>
+A DIFF orgHistory.is_active | True => False
+A migrations new: [('20261130_message_sender_marks', 'SUCCEEDED'), ('20261201_peers_to_node_keys', 'SUCCEEDED'), ('20261204_application_short_folders', 'SUCCEEDED'), ('20261206_extension_private_network_tailscale_id', 'SUCCEEDED'), ('20261206_peer_private_network_provider', 'SUCCEEDED')]
+A migrations not succeeded: []
+B orchard_keeper_dad285430eb5423c9cd old messages 4 new frames 13 missing 0 
+B orchard_keeper_b3f071bfd8004dc6912 old messages 4 new frames 9 missing 0 
+B DIFF peerNodes[mnJIsvaxSiHn0ceoyM0FrxNJ].baseUrl | http://host.docker.internal:47561 => <absent>
+B DIFF peerNodes[mnJIsvaxSiHn0ceoyM0FrxNJ].paired | True => False
+B migrations new: [('20261130_message_sender_marks', 'SUCCEEDED'), ('20261201_peers_to_node_keys', 'SUCCEEDED'), ('20261204_application_short_folders', 'SUCCEEDED'), ('20261206_extension_private_network_tailscale_id', 'SUCCEEDED'), ('20261206_peer_private_network_provider', 'SUCCEEDED')]
+B migrations not succeeded: []
+attachments same: True
+application savedOverrideState same
+application issues same
+application briefs DIFF {"message": "Route POST:/rest/applications/bundle-app__<PKG>__62726965662d73747564696f/backend/graphql not found", "error": "Not Found", "statusCode": 404}
+application brief DIFF {"message": "Route POST:/rest/applications/bundle-app__<PKG>__62726965662d73747564696f/backend/graphql not found", "error": "Not Found", "statusCode": 404}
+application executions DIFF {"message": "Route POST:/rest/applications/bundle-app__<PKG>__62726965662d73747564696f/backend/graphql not found", "error": "Not Found", "statusCode": 404}
+application configurationStatus same
+application savedOverride DIFF {"slotKey": "draftingTeam", "executionResourceRef": {"source": "bundle", "kind": "AGENT_TEAM", "localId": "brief-studio-team"}, "launchOverride": {"kind": "AGENT_TEAM", "defaults": {"llmModelIdentifier": "openai-compatible:provider_fake_lab:fake-model", "runtimeKind": "autobyteus", "workspaceRootPath": "/private/tmp/dlv756/data/A/server-data/applications/brief-studio/runtime"}, "memberProfiles": [
+desktop registry same
+desktop access same
+desktop localStorage DIFF {'autobyteus.app-left-panel.primary-nav-height': '380', 'autobyteus.localization.preference-mode': 'system'} => {'autobyteus.app-left-panel.primary-nav-height': '454', 'autobyteus.localization.preference-mode': 'system'}
