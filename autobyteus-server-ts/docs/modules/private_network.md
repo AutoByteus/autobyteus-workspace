@@ -72,7 +72,9 @@ autobyteus-736. A routed provider uses the VPN this computer is already on. Core
   (macOS `netstat -rn -f inet`, Linux `/proc/net/route`, Windows `Get-NetRoute` through PowerShell; a reading is reused
   for 2 s). The `range` is the interface's prefix when wider than /32, else the single private route through it
   (macOS gives a WireGuard `utun` a /32 address), else `null`. `acceptedRanges` are the private routes through the
-  interface or its prefix; for a full tunnel, the private ranges minus every subnet routed through another interface.
+  interface or its prefix; for a full tunnel, the private ranges. Every other interface's own network (from its
+  address and prefix, always known) and every subnet routed through another interface are then left out, so the LAN
+  stays refused also when the routes cannot be read (code review CR-001).
   Never a public range, never `0.0.0.0/0`. The server part gets them as `ctx.hostNetwork.vpns()`.
 - **The role's actions** (C-2): `status` → `{state: notJoined·joined·unreachable, message, machine: null, chosen:
   {range}·{address}·null, network: {address, range, interface}·null}` (`joined` ⇔ `network`), `useNetwork {address}`

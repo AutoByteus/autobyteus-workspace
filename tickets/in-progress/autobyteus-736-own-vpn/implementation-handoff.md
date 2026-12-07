@@ -10,13 +10,13 @@
 - Supplemental task artifacts: the approved UI/UX spec `/Users/normy/autobyteus_org/autobyteus-web-design/tickets/done/own-vpn-736/ui-ux-spec.md` (VIS-001…054; design repository `personal` @ `28f89215`)
 - Design review report: `tickets/in-progress/autobyteus-736-own-vpn/design-review-report.md` (ARCH-REV-002 Pass)
 - Architecture review revision record: `tickets/in-progress/autobyteus-736-own-vpn/architecture-review-revision-record.md`
-- Triggering rework report, revision record, or evidence, when applicable: N/A (initial)
+- Triggering rework report, revision record, or evidence, when applicable: `code-review-report.md` and `code-review-revision-record.md` (CRR-001, CR-001)
 
 Paths are relative to the ticket worktree `/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-736-own-vpn` (branch `codex/autobyteus-736-own-vpn`).
 
 **Two repositories:**
-- **AutoByteus:** the ticket worktree above, branch `codex/autobyteus-736-own-vpn`. Code commit `9c6631a471` and test-only commit `9d163b59b6` on base `4bc91e634e`; the ticket documents and evidence are in the commit after them.
-- **`AutoByteus/autobyteus-extensions`:** worktree `/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-736-extensions`, branch `codex/autobyteus-736-own-vpn`, commit `5638867` on `origin/main` `7df8b5c`. No upstream; not pushed.
+- **AutoByteus:** the ticket worktree above, branch `codex/autobyteus-736-own-vpn`. Code commit `9c6631a471`, test-only commit `9d163b59b6`, the CR-001 fix `49c597235b`, and the ticket documents and evidence in the commit after it; base `4bc91e634e`.
+- **`AutoByteus/autobyteus-extensions`:** worktree `/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-736-extensions`, branch `codex/autobyteus-736-own-vpn`, commits `5638867` and `ad34684` (unique temporary name for `choice.json`) on `origin/main` `7df8b5c`. No upstream; not pushed.
 
 ## Current Implementation Summary
 
@@ -35,15 +35,15 @@ The design is implemented in full (Change Sequence 1–7):
 - **Docs.**
 
 Revision tracking:
-- Implementation cycle: `Initial`
+- Implementation cycle: `Rework` (IR-002, after CRR-001)
 - Implementation revision record: `tickets/in-progress/autobyteus-736-own-vpn/implementation-revision-record.md`
-- Current implementation revision ID: `IR-001`
+- Current implementation revision ID: `IR-002`
 - Related solution revision IDs: SR-001, SR-002
 - Related architecture-review revision IDs: ARCH-REV-001, ARCH-REV-002
-- Related code-review revision IDs: N/A
+- Related code-review revision IDs: CRR-001
 - Related API/E2E revision IDs: N/A
 - Related delivery revision IDs: N/A
-- Triggering finding IDs: N/A
+- Triggering finding IDs: CR-001 (and the review's optional temp-name note)
 
 ## Routing Classification (Mandatory)
 
@@ -60,7 +60,7 @@ Revision tracking:
 
 | Behavior ID | Approved Change / Preserved Outcome | Implemented Production Path / Key Files | Result / Notes |
 | --- | --- | --- | --- |
-| REQ-001, C-1 `HostVpn` | Detect each connected VPN; address and range (prefix, else the single private route; /32 macOS) | `remote-access/services/vpn-facts.ts` (`readHostVpns`, 2 s reuse), `vpn-routes.ts` (macOS `netstat -rn -f inet`, Linux `/proc/net/route`, Windows `Get-NetRoute` JSON), `ipv4-networks.ts`, `network-interface-classifier.ts` (`isVpnInterfaceAddress`, Tailscale excluded) | Implemented; parsers tested on captured outputs (macOS evidence 09, Linux 01–08). Windows parser tested on a constructed `Get-NetRoute` output, not on a real Windows VPN |
+| REQ-001, C-1 `HostVpn` | Detect each connected VPN; address and range (prefix, else the single private route; /32 macOS); accepted ranges exclude every other interface's own network and the subnets routed through it, also when routes cannot be read (CR-001) | `remote-access/services/vpn-facts.ts` (`readHostVpns`, 2 s reuse), `vpn-routes.ts` (macOS `netstat -rn -f inet`, Linux `/proc/net/route`, Windows `Get-NetRoute` JSON), `ipv4-networks.ts`, `network-interface-classifier.ts` (`isVpnInterfaceAddress`, Tailscale excluded) | Implemented; parsers tested on captured outputs (macOS evidence 09, Linux 01–08). Windows parser tested on a constructed `Get-NetRoute` output, not on a real Windows VPN |
 | REQ-002, C-2, C-2a, C-3, DS-1 | Use this network: admitted at once, choice by range, VPN off / back, a different VPN offered, several offered | Role `private-network-role.ts` (`useNetwork` refuses a non-VPN address `VPN_NOT_CONNECTED`; `vpnInUse`; `vpnOverview` in the order container → not routed → in use → changed → off → offer → none) → extension `useNetwork` (`choice.json`) → `hostNetwork.changed` / role `changed` → `NodeNetworkService.admissionFactsChanged` → `NetworkAdmission` (`vpnNetwork`); GraphQL `useVpnNetwork`, `stopUsingVpnNetwork`, `privateNetwork.vpn`; web `ownVpnStore.ts`, `PrivateNetworkCard.vue` | Implemented. `NetworkAdmission` now reads again when a change arrives during a refresh (`changedWhileReading`), which a lost hold release exposed |
 | REQ-003, DS-6 | Access code carries the VPN address and listen port (app and CLI) | `compositions/node-access-composition.ts` `reachableAddressFor` (VPN address when the node listens on it; after the private-network address and the container check, before Tailscale) → `AccessCodeService` (shared by REST and the control-socket CLI); web `NodeCodePanel.vue` line | Implemented |
 | REQ-004, DS-3 | Visible on my VPN; Found on your VPN (≤ /24, ports 29695, 8000); guidance for larger or unknown ranges | `node-info-responder.ts` (`onVpnInUse`: visible and the caller inside the accepted ranges), `vpn-scanner.ts` (1.5 s, 512 at a time, own address left out), `found-nodes.ts` routed branch (`tooLarge`, `rangeUnknown`); web `VpnFoundCard.vue` | Implemented |
@@ -69,7 +69,7 @@ Revision tracking:
 | REQ-007 | Container: not available here | `extension-manager.ts` / `extension-item.ts` (`needsHostNetwork` + `runsInContainer` → `notAvailableHere`, `container`); `vpnOverview` → `container`; web `ExtensionCard.vue` text | Implemented |
 | REQ-008 | Removing Your VPN stops using it and turns visibility off | `extension-manager.ts` `onRemoved` (`RemovedExtension {id, description, wasOn}`) → `private-network-composition.ts` (routed private-network provider that was on: `visibility.set({privateNetwork:false})`, `changed()`); `choice.json` goes with the extension folder | Implemented |
 | DEC-736-01 | The name "Your VPN", id `private-network-own-vpn` | `autobyteus-extensions/private-network-own-vpn/extension.json` (zh-CN "你的 VPN") | Implemented |
-| DEC-736-03 | Unknown range: private sources routed back through that interface; never public, never the LAN | `vpn-facts.ts` `acceptedRanges` (full tunnel: private ranges minus subnets routed elsewhere) | Implemented; the full-tunnel case is unit-tested, real proof is API/E2E's |
+| DEC-736-03 | Unknown range: private sources routed back through that interface; never public, never the LAN | `vpn-facts.ts` `acceptedRanges` (full tunnel: private ranges minus the other interfaces' own networks and the subnets routed through them) | Implemented; the LAN-overlap case without readable routes is unit-tested (IR-002); real proof is API/E2E's |
 | UIS-001…007 | The approved UI | Web components above; texts from the design repository (`localization/messages/{en,zh-CN}/ownVpn.ts`, `extensions.ts`) | Implemented; rendered check below |
 | UIS-003 | Your VPN's page | `autobyteus-extensions/private-network-own-vpn/ui/index.html` (adapted from the design's page) | Implemented; standby cannot be shown (FU-736-01) |
 
@@ -189,7 +189,11 @@ Evidence folder: `tickets/in-progress/autobyteus-736-own-vpn/evidence/implementa
 | IMP-11 | `vitest run` the architecture boundary test and the five server test files whose names changed | `9d163b59b6` | same | IMP-03's failure and the renamed tests | NAS-64…67 | Pass | `IMP-11-server-unit-rerun.log` | "Tests  62 passed (62)" |
 | IMP-12 | `NUXT_TEST=true vitest run scripts/__tests__/mobileBuildChecks.spec.ts components/settings/nodes/__tests__/OwnVpn.spec.ts` | `9d163b59b6` | same | IMP-06's failure; the new VIS-039 case | UIS-005, VIS-039, VIS-043 | Pass | `IMP-12-web-nuxt-rerun.log` | "Tests  17 passed (17)" |
 
-`9d163b59b6` changes tests and the demo's operation list only (no source). Everything else IMP-03 and IMP-06 ran stands on `9c6631a471`; IMP-11 and IMP-12 rerun what the change reaches.
+| IMP-13 | `node ./scripts/typecheck.mjs` (server) | `49c597235b` | same | server `src` and tests after CR-001 | all | Pass | `IMP-13-server-typecheck.log` | "production errors: 0; test-file errors: 924 in 291 files (baseline 924 in 291 files)" |
+| IMP-14 | `vitest run tests/unit/remote-access tests/unit/node-access tests/unit/private-network tests/architecture/node-access-boundaries.test.ts --maxWorkers=2` | `49c597235b` | same | every test that reaches `describeVpns` / `readHostVpns`; admission; the role, switch and resolver | REQ-001, REQ-002, DEC-736-03, NAS-64…67 | Pass | `IMP-14-server-unit-vpn-consumers.log` | "Tests  286 passed (286)"; includes "CR-001 NAS-66 a LAN inside the VPN's own network is never accepted, also when the routes cannot be read" |
+| IMP-15 | `node --test "tests/*.test.mjs"` (extensions) | extensions `ad34684` | same | the Your VPN part incl. concurrent status reads | C-2, UIS-003 | Pass | `IMP-15-extensions-npm-test.log` | "# tests 37", "# pass 37" |
+
+`9d163b59b6` changes tests and the demo's operation list only (no source). Everything else IMP-03 and IMP-06 ran stands on `9c6631a471`; IMP-11 and IMP-12 rerun what the change reaches. `49c597235b` (CR-001) changes `vpn-facts.ts` and its test only; IMP-13 and IMP-14 rerun what reaches it (no web code reads it). Each new IR-002 test was first run against the unfixed source, and failed there.
 
 - Base merged this round: `No`
 - Not run, and why:
