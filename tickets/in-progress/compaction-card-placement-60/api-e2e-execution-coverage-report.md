@@ -5,10 +5,11 @@
 ## Round
 
 - Coverage investigation (the plan; it lists the upstream documents): `T/api-e2e-coverage-investigation.md`
-- API/E2E revision record and current revision ID: `T/api-e2e-revision-record.md`, `API-REV-001`
+- API/E2E revision record and current revision ID: `T/api-e2e-revision-record.md`, `API-REV-002`
 - Test progress log: `T/api-e2e-test-progress.md`
-- Round and trigger: 1; code review CRR-001 Pass
-- Prior round reviewed: none
+- Round and trigger: 2; test-code review CRR-002 Fail, `TR-001` (Local Fix: `MSP-60-1` reopened after a fixed 1 s sleep)
+- Prior round reviewed: 1 (`API-REV-001`, Pass; triggered by code review CRR-001)
+- Round 2 scope: API-15 only. Since `f2841baf45` only the review documents and the phone case file changed, and `origin/personal` is still `e649c44e69`, so every other result still holds. The Cases table is the current record; the round 1 notes below stay as written.
 - Base merged since the prior round: `Yes`, during this round. `origin/personal` moved from `db4d07c775` to `e649c44e69` (autobyteus-55) and was merged into the branch as `89a7a07962`, with no conflicts, for AC-008 (API-18 holds the rerun plan).
 - Deviations from the investigation's plan, and why:
   - API-07 gained a second run whose compactions fail, after execution showed what the node stores after a successful compaction (see "What A Reload Shows" below).
@@ -48,6 +49,7 @@ a product question outside this ticket: `FU-003`.
 | ENV-2 | same | same | built server `dist/app.js`, `nuxi dev`, headless Chromium 1440×900, Claude Agent SDK 0.3.280 with the scripted CLI | probe-owned data root, HOME, ports and owner credential; a TCP proxy between the page and the node |
 | ENV-3 | same | same | production phone bundle served by the node, headless Chromium 390×844 | paired through Phone Access |
 | ENV-4 | `89a7a07962` (merged with `origin/personal` `e649c44e69`) | same | Node 22.23.5, pnpm 10.28.2, Vitest, Python unittest | `env -i` for the server and script tests |
+| ENV-5 | `dbf7485c9f` + the fixed phone case (round 2) | same | server `dist/app.js` and phone bundle rebuilt from the merged tree, headless Chromium 390×844 | as ENV-3 |
 
 ## Cases
 
@@ -67,7 +69,7 @@ a product question outside this ticket: `FU-003`.
 | API-12 | AC-007, AC-009 | Team member and Org member views | Claude member: live, connection lost, reload while running, reload after the turn | ENV-2 | Pass | same log; `API-12-team-1-reconnected.png`, `API-12-org-2-reloaded-while-running.png` | `ok   Org member: reconnected while the turn runs` | |
 | API-13 | AC-007 | negative control of the journeys | API-07 and API-11 with the four production web files at `db4d07c775`, then restored | ENV-2 | Pass (shows the defect) | `API-13-journeys-on-base.log`, `API-13-base-live-finished.png` | `DIFF` lines: one merged block, then both cards | The real frames reproduce the reported bug without the fix |
 | API-14 | ASM-001 | card time against the next output's time | forced equal and ±1 ms times through the live handlers; on the node, five turns with the compaction frames and the next text in one write | ENV-1, ENV-2 | Pass (see ASM-001 below) | `API-14-asm001-equal-times.log`, `API-07-14-journey-rows.log` | `ASM-001 live Claude, next-card=0ms: … AGENT:[after], CARD(completed)`; `burst 1: as expected=True next-block minus card ms=[6, 6]` or similar | |
-| API-15 | AC-007 | phone bundle | `test:e2e:mobile-shell --cases=MSP-60-1`; control with the base bundle | ENV-3 | Pass | `API-15-phone-MSP-60-1.log`, `API-15-phone-turn-ended-live.png`, `API-15-phone-failed-compactions-reopened.png` | `HEAD: result Pass`; `BASE web files: result Fail` | New durable case |
+| API-15 | AC-007 | phone bundle | `test:e2e:mobile-shell --cases=MSP-60-1`; round 1 control with the base bundle; round 2 with the turn end held 15 s; case-ID spec and boundary guard | ENV-3, ENV-5 | Pass (round 2) | `API-15-r2-MSP-60-1.log`; round 1: `API-15-phone-MSP-60-1.log`, `API-15-phone-turn-ended-live.png`, `API-15-phone-failed-compactions-reopened.png` | round 2: `MSP-60-1 Pass`; held end: original and history-query waits `Fail`, snapshot wait `Pass`. Round 1: `BASE web files: result Fail` | New durable case. The base fails at its first check, before the lines changed in round 2, so the control still holds |
 | API-16 | AC-008 | whole phone probe; then each failure's cause | `pnpm -C autobyteus-web test:e2e:mobile-shell`; failed cases rerun at HEAD and on a base bundle; `test:e2e:stop-generation`; fixture specs | ENV-3, ENV-2 | Pass for this ticket: the run was red on six cases, none caused by the change | `API-16-phone-probe-whole.log`, `API-16-stop-cases-cause.log`, `API-16-files-case-cause.log`, `API-16-files-folder-tap-lost.png` | `122 Pass, 6 Fail`; `MSP-60-1 Pass`; with the fixed recorder `MSP-80`..`84 Pass` twice; `docs Folder contents could not be loaded.` on HEAD and base | See "Whole Phone Probe Failures" below |
 | API-17 | — | typechecks, architecture rules, case-ID spec, secret and licensing gates for the added files | both typechecks; server `tests/architecture`; `tests/e2e/__tests__/mobile-shell-case-ids.spec.ts` (run with API-16's fixture spec); `scripts/check_secrets.sh`; `check_licensing.py` | ENV-1 | Pass | `API-17-typechecks-and-gates.log`, `API-16-stop-cases-cause.log` (specs) | `production errors: 0` twice; `Tests  77 passed (77)`; `secret gate: PASS` | |
 | API-18 | AC-008 | merged state | fetch and merge `origin/personal`; whole web suite, `tests/architecture`, script tests; typechecks, web guards, `check:contract-dist` | ENV-4 | Pass (the known failures only) | `API-18-ac008-after-merge.log` | web `1 failed \| 6716 passed \| 3 skipped`; architecture `77 passed (77)`; scripts `Ran 278 tests`, `failures=1` | The two failures are the ones recorded in autobyteus-16 (`projectRunsStore` flaky spec; a root-user script test). Delivery merges again if the base moves |
@@ -78,6 +80,21 @@ a product question outside this ticket: `FU-003`.
 | --- | --- | --- | --- |
 | `MSP-80`..`MSP-84` | Test fault. The button recorder read on a 10 ms timer that fires up to 40 ms late right after a press, while the node answers within 25 ms, so a whole "Stopping…" fell between two ticks. The product renders it every time. | No (21 of 25 case runs failed, on this branch and on a base bundle) | Fixed here as its own baseline commit `ce3a8c3963`; 10 of 10 case runs pass, desktop `SGD-01`..`SGD-08` pass |
 | `MSP-08` | Product defect. On the phone's Files screen, a folder tapped while the open-time refresh is in flight does not open and shows "Folder contents could not be loaded." | No (files unchanged; the forced order fails on the base too) | Urgent follow-up `FU-005`, Solution Designer told. The case is unchanged: it taps as a user does, so it can turn red again until the fix |
+
+### TR-001: what `MSP-60-1` waits for before it reopens (round 2)
+
+- The finding is right: a reopen shows the stored view only once the node has stored the turn, and a fixed 1 s sleep
+  does not make that so.
+- The fix differs from the one suggested. The suggested wait, `agentRunHistoryPage` frames including `TURN_COMPLETED`,
+  is true while the turn still runs: the node closes every stored turn with that frame when it builds history
+  (`run-history/projection/history-run-events.ts`). With the turn end held 15 s, that wait reopened after 2 ms and
+  failed. Case (b) used this wait in round 1; its rows are the same either way, so it passed without proving that the
+  turn was stored.
+- Both cases now use `turnStored`: the connect snapshot, which is what a reopen reads, holds the turn's closing text and
+  no numbered (not yet stored) frame; bounded at 60 s.
+- Round 1's temporary desktop journeys also slept 1 s before their idle reloads (API-07, API-12). Their results stand:
+  the stored view they expected cannot be drawn before the turn is stored, and the one reload whose rows would be the
+  same either way (failed compactions) is followed by a reopen of the stopped run.
 
 ### ASM-001: a card whose time equals the next output's time
 
@@ -164,12 +181,12 @@ a product question outside this ticket: `FU-003`.
 | `test-support/conversation-order/conversationEntryPoints.ts` | Updated: the live entry point can lose and regain its connection | API-05 | |
 | `test-support/conversation-order/README.md` | Updated | API-05 | |
 | `autobyteus-server-ts/tests/fixtures/claude-compaction/claude-scripted-turn-cli.mjs` | Added | API-15 (also the journeys) | |
-| `autobyteus-web/tests/e2e/mobile-compaction-card-cases.mjs` (`MSP-60-1`) | Added | API-15 | |
+| `autobyteus-web/tests/e2e/mobile-compaction-card-cases.mjs` (`MSP-60-1`) | Added; round 2: both reopen checks wait for the node to serve the turn from storage (`TR-001`) | API-15 | |
 | `autobyteus-web/tests/e2e/mobile-shell-probe.mjs` | Updated: imports and calls the new cases | API-15, API-16 | |
 | `autobyteus-web/tests/e2e/fixtures/stop-generation-wire.mjs` | Updated (baseline fix): the button recorder also samples on every change of the button | API-16 | |
 
 - Added or updated paths attached for proportional test-code review: `Yes`
-- Commits: `ce3a8c3963` (recorder baseline fix), `15380a6342` (this ticket's coverage). No production file was changed by API/E2E.
+- Commits: `ce3a8c3963` (recorder baseline fix), `15380a6342` (this ticket's coverage), and round 2's test commit (see the handoff). No production file was changed by API/E2E.
 
 ## Dependencies Mocked Or Emulated
 
@@ -192,6 +209,8 @@ a product question outside this ticket: `FU-003`.
 | Probe nodes, dev servers, browsers, temp data roots | Yes | stopped by their probes; roots removed | no process and no probe data root left |
 | Temporary HOMEs of the `env -i` runs under `/tmp` | Yes | removed those whose creation time matches this run's logs | 29 removed; three from the same half hour hold only a pnpm download cache, could not be attributed and were left |
 | Probe output and full logs under `/root/.autobyteus-e2e/a60/` | Yes | kept for the review; outside the repository | kept |
+| Round 2: temporary patch of the phone case | Yes | restored from copy; kept as `probes/tr001-held-turn-end.py.txt` | removed from the case |
+| Round 2: probe nodes, browsers, temp data roots and temporary HOMEs | Yes | as above | none left |
 | Build outputs (`autobyteus-server-ts/dist`, `autobyteus-web/dist`, the two SDK `dist/` folders) | build outputs | left untracked, not committed | untracked |
 
 ## Latest Authoritative Result

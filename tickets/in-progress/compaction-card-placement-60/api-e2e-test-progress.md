@@ -31,3 +31,6 @@
 | 2026-12-07T02:22:48Z | API-18 | Started | - | origin/personal moved to e649c44e69; merged as 89a7a07962 (no conflicts); rerun plan checks, then the AC-008 set |
 | 2026-12-07T03:01:30Z | API-18 | Completed | Pass | on 89a7a07962: web 6716 pass/1 known; architecture 77/77; scripts 278 run/1 known root-user; typechecks, guards, contract dist pass |
 | 2026-12-07T03:06:20Z | Result | Completed | Pass | API-REV-001: Pass, 95%; committing evidence and handing off to code review |
+| 2026-12-07T03:11:16Z | API-15 | Started | - | round 2, TR-001: server rebuilt on the current commit, then MSP-60-1 with the turn end held 15 s, three wait variants |
+| 2026-12-07T03:18:10Z | API-15 | Completed | Pass | round 2: MSP-60-1 passes; with the turn end held 15 s the old sleep and the history-query wait both fail, the snapshot wait passes |
+| 2026-12-07T03:18:49Z | Result | Completed | Pass | API-REV-002: TR-001 resolved; returning to test-code review |

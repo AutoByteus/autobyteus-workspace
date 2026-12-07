@@ -18,10 +18,10 @@
 - Delivery Revision Record: `N/A`
 - Relevant Delivery Revision IDs: `N/A`
 - API/E2E Revision Record: `T/api-e2e-revision-record.md` (created with the first result)
-- Current API/E2E Revision ID: `API-REV-001`
-- Current Investigation Round: 1
-- Trigger: code review CRR-001 Pass (`/code_reviewer`)
-- Prior Investigation Reviewed: none
+- Current API/E2E Revision ID: `API-REV-002`
+- Current Investigation Round: 2
+- Trigger: test-code review CRR-002 Fail, `TR-001` (`/code_reviewer`, `T/api-e2e-test-review-report.md`); round 1: CRR-001 Pass
+- Prior Investigation Reviewed: round 1 of this document
 - Latest Authoritative Investigation: this document
 
 ## Current Requirement And Design Basis
@@ -87,6 +87,14 @@ The whole phone probe failed `MSP-08` and `MSP-80`..`MSP-84`. `TESTING.md` Rule 
 - `MSP-08` (product defect, not this ticket): on the phone's Files screen a folder read that is still in flight when the
   open-time refresh replaces the tree fills a node the screen no longer checks. Reproduced by forcing that order, on this
   branch and on the base. Urgent follow-up `FU-005`; the case is left as it is, because it taps as a user does.
+
+## Round 2: What Tells That A Turn Is Stored (TR-001)
+
+`agentRunHistoryPage` cannot: `history-run-events.ts` closes every stored turn with `TURN_COMPLETED`, running or not.
+The connect snapshot of an active run takes a turn from storage only after its end is seen and its records are written
+(`agent-stream-sequence.ts`); until then the turn's frames are numbered. So `MSP-60-1` waits until the snapshot holds
+the closing text and no numbered frame. Plan: API-15 only; prove the old and the suggested wait fail, and the new one
+passes, with the turn end held on purpose.
 
 ## Changed Surface And Boundary Classification
 

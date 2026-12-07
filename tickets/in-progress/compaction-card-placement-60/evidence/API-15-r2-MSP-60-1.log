@@ -1,0 +1,42 @@
+# API-15 round 2 (TR-001): MSP-60-1 waits for the node to serve the turn from storage | HEAD dbf7485c9f + the fixed autobyteus-web/tests/e2e/mobile-compaction-card-cases.mjs (committed with this file); server and phone bundle built from that tree | Linux aarch64 root container, Node 22.23.5, pnpm 10.28.2, /usr/bin/chromium; env -i with a temporary HOME | 2026-12-07
+# command: pnpm -C autobyteus-web test:e2e:mobile-shell --cases=MSP-60-1 --output-dir=<dir>
+
+## The fixed case, unpatched
+[mobile-shell] MSP-60-1 Pass
+mobile-shell probe: Pass
+  opened after the first compaction: ['user', 'agent[Alpha, before any compaction. | echo alpha-one]', 'card(completed)', 'agent[Bravo, between the two. | echo bravo-two]']
+  compacting live: ['user', 'agent[Alpha, before any compaction. | echo alpha-one]', 'card(completed)', 'agent[Bravo, between the two. | echo bravo-two]', 'card(compacting)']
+  after the live compaction: ['user', 'agent[Alpha, before any compaction. | echo alpha-one]', 'card(completed)', 'agent[Bravo, between the two. | echo bravo-two]', 'card(completed)', 'agent[Charlie, after both. | echo charlie-three]']
+  the turn ended live: ['user', 'agent[Alpha, before any compaction. | echo alpha-one]', 'card(completed)', 'agent[Bravo, between the two. | echo bravo-two]', 'card(completed)', 'agent[Charlie, after both. | echo charlie-three | Delta, closing.]']
+  reopened after the turn: ['card(completed)', 'agent[Charlie, after both. | echo charlie-three | Delta, closing.]']
+  opened with the failed compactions stored: ['user', 'agent[Alpha, before any compaction. | echo alpha-one]', 'card(failed)', 'agent[Bravo, between the two. | echo bravo-two]', 'card(failed)', 'agent[Charlie, after both. | echo charlie-three | Delta, closing.]']
+
+## Proof of the cause and of the fix: probes/tr001-held-turn-end.py.txt holds run (a)'s turn open for 15 s after its closing text (temporary patch, removed afterwards)
+
+### original case: sleep(1_000)
+[inject] turn still running; history query already has TURN_COMPLETED=true
+[inject] reopening 1001 ms after the turn end was held
+[inject] turn end released after 15 s
+[mobile-shell] MSP-60-1 Fail: reopened after the turn: the phone's rows differ
+  shown: ['user', 'agent[Alpha, before any compaction. | echo alpha-one]', 'card(completed)', 'agent[Bravo, between the two. | echo bravo-two]', 'card(completed)', 'agent[Charlie, after both. | echo charlie-three | Delta, closing.]']
+  expected: ['card(completed)', 'agent[Charlie, after both. | echo charlie-three | Delta, closing.]']
+
+### history-query wait: agentRunHistoryPage frames include TURN_COMPLETED
+[inject] turn still running; history query already has TURN_COMPLETED=true
+[inject] reopening 2 ms after the turn end was held
+[inject] turn end released after 15 s
+[mobile-shell] MSP-60-1 Fail: reopened after the turn: the phone's rows differ
+  shown: ['user', 'agent[Alpha, before any compaction. | echo alpha-one]', 'card(completed)', 'agent[Bravo, between the two. | echo bravo-two]', 'card(completed)', 'agent[Charlie, after both. | echo charlie-three | Delta, closing.]']
+  expected: ['card(completed)', 'agent[Charlie, after both. | echo charlie-three | Delta, closing.]']
+
+### fixed case: connect snapshot has the closing text and no numbered frame
+[inject] turn still running; history query already has TURN_COMPLETED=true
+[inject] turn still running; numbered frames in the connect snapshot=30
+[inject] turn end released after 15 s
+[inject] reopening 15449 ms after the turn end was held
+[mobile-shell] MSP-60-1 Pass
+
+## Case-ID spec and web boundary guard
+ Test Files  1 passed (1)
+      Tests  4 passed (4)
+[guard:web-boundary] Passed.
