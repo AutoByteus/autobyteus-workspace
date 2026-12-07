@@ -6,6 +6,7 @@
 | --- | --- | --- | --- | --- | --- |
 | CRR-001 | `code-review-report.md` | API/E2E Failure-Origin Review; API-REV-H Fail (AC-H1, B-008) | N/A | Fail — Local Fix (implementation) | CR-H-001 |
 | CRR-002 | `code-review-report.md` | API/E2E Failure-Origin Review; API-REV-H2 Fail (D-17 regression: X4, X5, B-010) | Fail — Local Fix (CR-H-001) | Fail — Local Fix (implementation) | CR-H-001 (resolved), CR-H-002 |
+| CRR-003 | `api-e2e-test-review-report.md` | Test-code review; API-REV-H3 Pass (B-009, B-010) | Fail — Local Fix (CR-H-002) | Fail — Local Fix (API/E2E) | CR-H-002 (superseded by SR-020), CR-T-001 |
 
 ## Revision Entries
 
@@ -60,3 +61,30 @@ None.
 - Material score or classification changes: N/A; Small/Low unchanged
 - Recommended recipient: `/implementation_engineer`
 - Remaining risks or uncertainty: S-H4 is not run. A review gap of mine in CRR-001: I held C-2 without checking for a route change that begins no token, and my interim-scope note steered the fix toward gating on the commit.
+
+### CRR-003 — Round H test-code review: B-009 sound; B-010 times its precondition and its first sample
+
+- Canonical review report updated: `api-e2e-test-review-report.md` (new)
+- Review entry point and round: proportional test-code review after API/E2E Pass, round 1 of the Round H test review
+- Review scope: `N/A` (test review)
+- Triggering role, report path, and finding or scenario IDs: API/E2E, `api-e2e-execution-coverage-report.md` "Round H, round 3"; B-009, B-010
+- Relevant solution revision IDs: SR-019, SR-020
+- Relevant architecture-review revision IDs: N/A
+- Relevant implementation revision IDs: IR-H3, IR-H4
+- Relevant API/E2E revision IDs: API-REV-H3
+- Relevant delivery revision IDs: N/A
+- Prior authoritative result: Fail, Local Fix (CR-H-002)
+- Current authoritative result: Fail, Local Fix owned by API/E2E (CR-T-001)
+- What changed in the review result and why: the implementer returned CR-H-002 as a Design Impact (IR-H3). SR-020 replaced the open tracking with "a pick made while no scope is shown holds for the next scope", and API/E2E passed it (API-REV-H3). B-009 is sound. B-010 settles its precondition with `sleep(3000)`. If the pick lands before the Team's scope under load, the case passes with `79b4426c67`'s composable too (a false pass). Its +300 ms sample after Back starts at the URL change, before the router has run, so a slow scope fails a correct product.
+- Supported product scenario / material-premise basis changes: none. B-010 tests S-H3 (CRR-002).
+
+#### Prior Finding Resolution
+
+| Finding ID | Prior Status | Current Status | Related Revision References | Verification Evidence |
+| --- | --- | --- | --- | --- |
+| CR-H-002 | Open (CRR-002) | Resolved by design revision | IR-H3 (Design Impact), SR-020, IR-H4, API-REV-H3 | open tracking removed (`0575203b85`); X4/X5 pass; B-010 red with `79b4426c67`'s composable, green at the fix (`h4-b010-79b/`, `h4-b010-fix/`) |
+
+- New or remaining finding IDs: CR-T-001
+- Material score or classification changes: N/A; Small/Low unchanged
+- Recommended recipient: `/api_e2e_engineer`
+- Remaining risks or uncertainty: none for the product code. B-010's discrimination depends on CR-T-001's fix.
