@@ -1,0 +1,110 @@
+isElectronBuild false
+[Electron Module] Skipping electron module setup: BUILD_TARGET is not electron
+Duplicated imports "getters", the one from "/Users/normy/autobyteus_org/autobyteus-worktrees/followups-685-h/autobyteus-web/stores/agentTeamContextsStore.ts" has been ignored and "/Users/normy/autobyteus_org/autobyteus-worktrees/followups-685-h/autobyteus-web/stores/serverStore.ts" is used
+Duplicated imports "getters", the one from "/Users/normy/autobyteus_org/autobyteus-worktrees/followups-685-h/autobyteus-web/stores/agentSelectionStore.ts" has been ignored and "/Users/normy/autobyteus_org/autobyteus-worktrees/followups-685-h/autobyteus-web/stores/serverStore.ts" is used
+Duplicated imports "actions", the one from "/Users/normy/autobyteus_org/autobyteus-worktrees/followups-685-h/autobyteus-web/stores/agentRunStore.ts" has been ignored and "/Users/normy/autobyteus_org/autobyteus-worktrees/followups-685-h/autobyteus-web/stores/semanticMemoryFolderStore.ts" is used
+
+ RUN  v3.2.7 /Users/normy/autobyteus_org/autobyteus-worktrees/followups-685-h/autobyteus-web
+
+Duplicated imports "getters", the one from "/Users/normy/autobyteus_org/autobyteus-worktrees/followups-685-h/autobyteus-web/stores/agentTeamContextsStore.ts" has been ignored and "/Users/normy/autobyteus_org/autobyteus-worktrees/followups-685-h/autobyteus-web/stores/serverStore.ts" is used
+Duplicated imports "getters", the one from "/Users/normy/autobyteus_org/autobyteus-worktrees/followups-685-h/autobyteus-web/stores/agentSelectionStore.ts" has been ignored and "/Users/normy/autobyteus_org/autobyteus-worktrees/followups-685-h/autobyteus-web/stores/serverStore.ts" is used
+Duplicated imports "actions", the one from "/Users/normy/autobyteus_org/autobyteus-worktrees/followups-685-h/autobyteus-web/stores/agentRunStore.ts" has been ignored and "/Users/normy/autobyteus_org/autobyteus-worktrees/followups-685-h/autobyteus-web/stores/semanticMemoryFolderStore.ts" is used
+stderr | composables/__tests__/useRightSideTabs.contextualDefault.spec.ts
+Warning: KaTeX doesn't work in quirks mode. Make sure your website has a suitable doctype.
+
+stdout | composables/__tests__/useRightSideTabs.contextualDefault.spec.ts
+serverStore: Initializing server config
+serverStore: Not in Electron environment. Skipping server initialization.
+
+ ❯ composables/__tests__/useRightSideTabs.contextualDefault.spec.ts (14 tests | 4 failed) 474ms
+   ✓ useRightSideTabs contextual default (D-17) > Team (Team members) → a chat opens on Activity; a chat (Files) → Team opens on Team members 41ms
+   ✓ useRightSideTabs contextual default (D-17) > opens exactly the tab clicked on the collapsed strip, for Chat and Team 62ms
+   ✓ useRightSideTabs contextual default (D-17) > keeps the current tab when the same run is reopened, and re-defaults on a scope change 29ms
+   ✓ useRightSideTabs contextual default (D-17) > treats Team and AgentOrg roots with the same run id as different scopes 31ms
+   ✓ useRightSideTabs contextual default (D-17) > keeps Projects selected when the conversation scope changes 28ms
+   ✓ useRightSideTabs contextual default (D-17) > opens a standalone run with Messages on Activity; selecting a run it delegated keeps the chosen tab 29ms
+   ✓ useRightSideTabs contextual default (D-17) > keeps a tab picked while an open is in progress when the scope of that open arrives 41ms
+   ✓ useRightSideTabs contextual default (D-17) > keeps a tab picked after the open cleared its token and before its scope arrived 31ms
+   ✓ useRightSideTabs contextual default (D-17) > keeps the pick through a null interim of the open, then releases it for another scope (OBS-H-1) 27ms
+   × useRightSideTabs contextual default (D-17) > X4: a pick after an open settled with no pick is ordinary: the next scope gets its default 31ms
+     → expected 'artifacts' to be 'progress' // Object.is equality
+   × useRightSideTabs contextual default (D-17) > X5: an open whose token is never cleared settles at its scope; a later pick is ordinary 30ms
+     → expected 'artifacts' to be 'progress' // Object.is equality
+   × useRightSideTabs contextual default (D-17) > S-H4: an open of another member of the Org shown settles when that member is shown; a later pick is ordinary 28ms
+     → expected 'artifacts' to be 'progress' // Object.is equality
+   × useRightSideTabs contextual default (D-17) > S-H4: a tab picked before that member is shown stays for the Org, and is released for a chat after it 31ms
+     → expected 'artifacts' to be 'progress' // Object.is equality
+   ✓ useRightSideTabs contextual default (D-17) > applies the default when the pick was made with no open in progress, or for an earlier open 34ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 4 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  composables/__tests__/useRightSideTabs.contextualDefault.spec.ts > useRightSideTabs contextual default (D-17) > X4: a pick after an open settled with no pick is ordinary: the next scope gets its default
+AssertionError: expected 'artifacts' to be 'progress' // Object.is equality
+
+Expected: [32m"[7mprogres[27ms"[39m
+Received: [31m"[7martifact[27ms"[39m
+
+ ❯ composables/__tests__/useRightSideTabs.contextualDefault.spec.ts:208:35
+    206|     target.value = chatTarget('chat-1')
+    207|     await nextTick()
+    208|     expect(api().activeTab.value).toBe('progress')
+       |                                   ^
+    209|   })
+    210| 
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/4]⎯
+
+ FAIL  composables/__tests__/useRightSideTabs.contextualDefault.spec.ts > useRightSideTabs contextual default (D-17) > X5: an open whose token is never cleared settles at its scope; a later pick is ordinary
+AssertionError: expected 'artifacts' to be 'progress' // Object.is equality
+
+Expected: [32m"[7mprogres[27ms"[39m
+Received: [31m"[7martifact[27ms"[39m
+
+ ❯ composables/__tests__/useRightSideTabs.contextualDefault.spec.ts:223:35
+    221|     target.value = chatTarget('chat-1')
+    222|     await nextTick()
+    223|     expect(api().activeTab.value).toBe('progress')
+       |                                   ^
+    224|   })
+    225| 
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/4]⎯
+
+ FAIL  composables/__tests__/useRightSideTabs.contextualDefault.spec.ts > useRightSideTabs contextual default (D-17) > S-H4: an open of another member of the Org shown settles when that member is shown; a later pick is ordinary
+AssertionError: expected 'artifacts' to be 'progress' // Object.is equality
+
+Expected: [32m"[7mprogres[27ms"[39m
+Received: [31m"[7martifact[27ms"[39m
+
+ ❯ composables/__tests__/useRightSideTabs.contextualDefault.spec.ts:243:35
+    241|     target.value = chatTarget('chat-1')
+    242|     await nextTick()
+    243|     expect(api().activeTab.value).toBe('progress')
+       |                                   ^
+    244|   })
+    245| 
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/4]⎯
+
+ FAIL  composables/__tests__/useRightSideTabs.contextualDefault.spec.ts > useRightSideTabs contextual default (D-17) > S-H4: a tab picked before that member is shown stays for the Org, and is released for a chat after it
+AssertionError: expected 'artifacts' to be 'progress' // Object.is equality
+
+Expected: [32m"[7mprogres[27ms"[39m
+Received: [31m"[7martifact[27ms"[39m
+
+ ❯ composables/__tests__/useRightSideTabs.contextualDefault.spec.ts:258:35
+    256|     target.value = chatTarget('chat-1')
+    257|     await nextTick()
+    258|     expect(api().activeTab.value).toBe('progress')
+       |                                   ^
+    259|   })
+    260| 
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/4]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  4 failed | 10 passed (14)
+   Start at  16:30:16
+   Duration  6.68s (transform 3.72s, setup 5.70s, collect 19ms, tests 474ms, environment 128ms, prepare 126ms)
+

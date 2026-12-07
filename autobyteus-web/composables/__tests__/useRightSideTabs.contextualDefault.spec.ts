@@ -20,6 +20,8 @@ const teamTarget = (rootRunId = 'team-1') => ({
   context: { state: { runId: 'member-1' } },
 })
 const chatTarget = (runId = 'chat-1') => ({ kind: 'standalone_agent', context: { state: { runId } } })
+const orgTarget = (rootRunId = 'org-1', memberRunId = 'manager-1') => ({ kind: 'agent_org_direct_agent',
+  collaborationMessages: { rootKind: 'agent_org', rootRunId }, context: { state: { runId: memberRunId } } })
 
 const loadSubject = async () => {
   vi.resetModules()
@@ -170,23 +172,90 @@ describe('useRightSideTabs contextual default (D-17)', () => {
     expect(api().activeTab.value).toBe('artifacts')
   })
 
-  it('keeps the pick through an interim scope of the open, then releases it for another scope (OBS-H-1)', async () => {
+  // A null key during an open (no target yet, as the real-stack traces show) is not its scope: the pick waits for it.
+  it('keeps the pick through a null interim of the open, then releases it for another scope (OBS-H-1)', async () => {
     const { Host, api } = await loadSubject()
+    target.value = chatTarget('chat-0')
     mount(Host)
     selectionIntent.value = Symbol('a member click while a chat is shown')
     api().selectTabExplicitly('files')
-    // An interim view before the open commits (its token still set): the pick stays and the open goes on.
-    target.value = chatTarget('member-own-view')
+    target.value = null
     await nextTick()
     expect(api().activeTab.value).toBe('files')
     selectionIntent.value = null
-    target.value = { kind: 'agent_org_direct_agent', collaborationMessages: { rootKind: 'agent_org', rootRunId: 'org-2' }, context: { state: { runId: 'manager-2' } } }
+    target.value = orgTarget('org-2', 'manager-2')
     await nextTick()
     expect(api().activeTab.value).toBe('files')
     // Another scope with no new open: the pick is released, and it gets its default.
     target.value = teamTarget('team-X')
     await nextTick()
     expect(api().activeTab.value).toBe('teamMembers')
+  })
+
+  // CR-H-002 (API/E2E X4, B-010): an open that settled with no pick ends; a later pick is ordinary, so a scope change
+  // that begins no token (browser Back) gets its default.
+  it('X4: a pick after an open settled with no pick is ordinary: the next scope gets its default', async () => {
+    const { Host, api } = await loadSubject()
+    mount(Host)
+    selectionIntent.value = Symbol('open A')
+    selectionIntent.value = null
+    target.value = orgTarget('org-1')
+    await nextTick()
+    expect(api().activeTab.value).toBe('teamMembers')
+    api().selectTabExplicitly('artifacts')
+    target.value = chatTarget('chat-1')
+    await nextTick()
+    expect(api().activeTab.value).toBe('progress')
+  })
+
+  // CR-H-002 (API/E2E X5): an open that pushes no route (a Team member on plain /workspace) never clears its token. It
+  // still settles at its scope.
+  it('X5: an open whose token is never cleared settles at its scope; a later pick is ordinary', async () => {
+    const { Host, api } = await loadSubject()
+    mount(Host)
+    selectionIntent.value = Symbol('open A (Team member click)')
+    target.value = teamTarget('team-1')
+    await nextTick()
+    expect(api().activeTab.value).toBe('teamMembers')
+    api().selectTabExplicitly('artifacts')
+    target.value = chatTarget('chat-1')
+    await nextTick()
+    expect(api().activeTab.value).toBe('progress')
+  })
+
+  // CR-H-002 (S-H4): another member of the Org already shown. Its route push clears the token and its scope key does not
+  // change, but another run is shown in it: the open settles there.
+  it('S-H4: an open of another member of the Org shown settles when that member is shown; a later pick is ordinary', async () => {
+    const { Host, api } = await loadSubject()
+    target.value = orgTarget('org-1', 'manager-1')
+    mount(Host)
+    expect(api().activeTab.value).toBe('teamMembers')
+    selectionIntent.value = Symbol('another member of the Org shown')
+    selectionIntent.value = null
+    target.value = orgTarget('org-1', 'worker-1')
+    await nextTick()
+    expect(api().contextualScopeKey.value).toBe('agent_org:org-1')
+    expect(api().activeTab.value).toBe('teamMembers')
+    api().selectTabExplicitly('artifacts')
+    // Back to a chat (no token): its default.
+    target.value = chatTarget('chat-1')
+    await nextTick()
+    expect(api().activeTab.value).toBe('progress')
+  })
+
+  it('S-H4: a tab picked before that member is shown stays for the Org, and is released for a chat after it', async () => {
+    const { Host, api } = await loadSubject()
+    target.value = orgTarget('org-1', 'manager-1')
+    mount(Host)
+    selectionIntent.value = Symbol('another member of the Org shown')
+    selectionIntent.value = null
+    api().selectTabExplicitly('artifacts')
+    target.value = orgTarget('org-1', 'worker-1')
+    await nextTick()
+    expect(api().activeTab.value).toBe('artifacts')
+    target.value = chatTarget('chat-1')
+    await nextTick()
+    expect(api().activeTab.value).toBe('progress')
   })
 
   it('applies the default when the pick was made with no open in progress, or for an earlier open', async () => {
