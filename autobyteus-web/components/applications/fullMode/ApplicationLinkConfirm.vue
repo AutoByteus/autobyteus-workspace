@@ -17,6 +17,7 @@
           aria-labelledby="application-link-title"
           aria-describedby="application-link-body application-link-address"
           @keydown="onKeydown"
+          @keyup="onKeyup"
         >
           <h3 id="application-link-title" class="text-lg font-semibold text-gray-900">{{ t('applications.links.title') }}</h3>
           <p id="application-link-body" class="mt-2 text-sm text-gray-600">{{ t('applications.links.body', { name }) }}</p>
@@ -108,8 +109,21 @@ const cancel = (): void => {
   void nextTick(() => focusApplicationPage(applicationId))
 }
 
+/**
+ * Keys pressed while the box is shown (their first keydown came here). A key held from before the box reaches it only as
+ * repeat keydowns and a keyup: those do nothing, and their default is prevented, so a held Space never makes the focused
+ * button active and its keyup never clicks it (SR-008).
+ */
+const keysPressedHere = new Set<string>()
+const keyOf = (event: KeyboardEvent): string => event.code || event.key
+
 /** Enter opens (except on Cancel, which Enter presses); a held key (its keydown began before the box) is ignored. */
 const onKeydown = (event: KeyboardEvent): void => {
+  if (!event.repeat) keysPressedHere.add(keyOf(event))
+  else if (!keysPressedHere.has(keyOf(event))) {
+    event.preventDefault()
+    return
+  }
   if (event.key === 'Escape') {
     event.preventDefault()
     cancel()
@@ -126,8 +140,13 @@ const onKeydown = (event: KeyboardEvent): void => {
   }
 }
 
+const onKeyup = (event: KeyboardEvent): void => {
+  if (!keysPressedHere.delete(keyOf(event))) event.preventDefault()
+}
+
 watch(link, (value, previous) => {
   if (value && value !== previous) {
+    keysPressedHere.clear()
     dontAskAgain.value = false
     void nextTick(() => openButton.value?.focus())
   }

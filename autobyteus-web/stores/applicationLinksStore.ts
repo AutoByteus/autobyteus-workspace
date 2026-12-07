@@ -88,8 +88,8 @@ export const useApplicationLinksStore = defineStore('applicationLinks', () => {
   }
   const opener = createApplicationExternalLinkOpener(dependencies)
 
-  // A visit ends when the shown application changes (leaving, or another one); entering again starts a new one.
-  watch(() => host.shownApplicationId, () => opener.endVisit())
+  // The visit ends when the user leaves the shown application, another one is shown, or the user enters it again.
+  watch(() => host.visit, () => opener.endVisit())
 
   const request = (input: ApplicationLinkRequest): Promise<ApplicationLinkDecision> => opener.request(input)
   const confirm = (dontAskAgain: boolean): boolean => opener.confirm(dontAskAgain)

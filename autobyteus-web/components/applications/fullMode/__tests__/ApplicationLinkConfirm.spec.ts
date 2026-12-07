@@ -168,6 +168,50 @@ describe('application links (autobyteus-749, REQ-006, REQ-007)', () => {
     expect(openInDesktop).toHaveBeenCalledTimes(1)
   })
 
+  it('CR-002: a Space held from before the box never presses Open; a Space pressed in the box keeps its own press', async () => {
+    showRunningApp()
+    mountBox()
+    await useApplicationLinksStore().request({ applicationId: APP, url: LINK })
+    await flushPromises()
+    now += APPLICATION_LINK_OPEN_GUARD_MS + 300
+    const open = get('application-link-open')
+    const keyup = (init: KeyboardEventInit) => open.dispatchEvent(new KeyboardEvent('keyup', { bubbles: true, cancelable: true, ...init }))
+
+    // Held from before: only repeat keydowns and a keyup reach the box. Their default (the button's active state and its
+    // click on keyup) is prevented, past the 500 ms guard too.
+    for (let i = 0; i < 20; i += 1) expect(key(open, { key: ' ', code: 'Space', repeat: true })).toBe(false)
+    expect(keyup({ key: ' ', code: 'Space' })).toBe(false)
+    await flushPromises()
+    expect(box()).not.toBeNull()
+    expect(openInDesktop).not.toHaveBeenCalled()
+
+    // Pressed in the box: its keydown, repeats and keyup keep their default (the button's own Space press).
+    expect(key(open, { key: ' ', code: 'Space' })).toBe(true)
+    expect(key(open, { key: ' ', code: 'Space', repeat: true })).toBe(true)
+    expect(keyup({ key: ' ', code: 'Space' })).toBe(true)
+  })
+
+  it('CR-001: after two Cancels, entering the shown app again starts a new visit and the box can ask again', async () => {
+    showRunningApp()
+    mountBox()
+    const links = useApplicationLinksStore()
+    for (let i = 0; i < 2; i += 1) {
+      now += 10_000
+      await links.request({ applicationId: APP, url: LINK })
+      await flushPromises()
+      get('application-link-cancel').click()
+      await flushPromises()
+    }
+    now += 10_000
+    await expect(links.request({ applicationId: APP, url: LINK })).resolves.toEqual({ kind: 'refused', reason: 'quiet' })
+
+    useApplicationHostStore().enter(APP, '/applications')
+    await flushPromises()
+    await expect(links.request({ applicationId: APP, url: LINK })).resolves.toEqual({ kind: 'asking' })
+    await flushPromises()
+    expect(box()).not.toBeNull()
+  })
+
   it('Tab stays inside the box', async () => {
     showRunningApp()
     mountBox()

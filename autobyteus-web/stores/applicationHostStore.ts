@@ -61,6 +61,8 @@ export const useApplicationHostStore = defineStore('applicationHost', () => {
    * the browser's own controls or leaving all end it the same way. It lasts one visit.
    */
   const fullScreen = ref(false)
+  /** Counts visits: a new one each time the user enters an app (also the shown one again) or the shown app changes. */
+  const visit = ref(0)
   const screen = typeof document === 'undefined' ? null : createApplicationFullScreen(document)
   /** The shown app's open side panel. */
   const sidePanel = ref<ApplicationSidePanel | null>(null)
@@ -260,6 +262,7 @@ export const useApplicationHostStore = defineStore('applicationHost', () => {
   const enter = (applicationId: string, returnTo: string): void => {
     returnRoute.value = returnTo
     endFullScreen()
+    visit.value += 1
     const status = launches.value[applicationId]?.status
     if (status !== 'ready' && status !== 'preparing') {
       void startLaunch(applicationId).catch(() => undefined)
@@ -292,6 +295,7 @@ export const useApplicationHostStore = defineStore('applicationHost', () => {
     if (shownApplicationId.value !== applicationId) {
       endFullScreen()
       sidePanel.value = null
+      visit.value += 1
     }
     shownApplicationId.value = applicationId
   }
@@ -409,6 +413,7 @@ export const useApplicationHostStore = defineStore('applicationHost', () => {
     shownApplicationId,
     returnRoute,
     fullScreen,
+    visit,
     sidePanel,
     controlsMenuOpen,
     stopRequestApplicationId,
