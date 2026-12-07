@@ -1,0 +1,22 @@
+# Handoff — autobyteus-736 (Architecture Design Complete, SR-001)
+
+- **Request:** Project Task autobyteus-736 from `/project_task_manager` (run `project_task_manager_7c8dce0c4a8b44f88e776a83809dee03`): the network provider "Your VPN" (`private-network-own-vpn`) and the safe provider switch; the founder's "Alex" case.
+- **Approval:**
+  - the founder delegated the design approval to the Solution Designer's validation;
+  - the Product Team's design is approved and integrated (`/Users/normy/autobyteus_org/autobyteus-web-design/tickets/done/own-vpn-736/`, `personal` @ `28f89215`).
+- **Workspaces:**
+  - **This repository:** `/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-736-own-vpn`, branch `codex/autobyteus-736-own-vpn`, base `origin/personal` @ `4bc91e634e`; target `origin/personal`. The ticket folder is uncommitted; commit it with the first commit.
+  - **The extension:** `AutoByteus/autobyteus-extensions`, a ticket worktree from `origin/main`. Never the founder's checkout.
+- **Ticket folder:** `/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-736-own-vpn/tickets/in-progress/autobyteus-736-own-vpn/`
+- **Documents:** `requirements-doc.md` (Approved), `investigation-notes.md`, `design-spec.md`, `solution-revision-record.md` (SR-001), `product-design-request.md`; probes in `probes/`, evidence 01–09 in `evidence/`.
+- **Classification:** Large / High.
+- **Constraints:**
+  - nothing exposed to the public internet;
+  - no keys, codes or credentials printed;
+  - no change to the founder's nodes, Alex's Mac mini or the router;
+  - tests on synthesized data and throwaway networks;
+  - no release (the extension, the catalog and the app each on the founder's word).
+- **Route:** `/architecture_reviewer`, 2026-12-07.
+- **Route recorded:** `/architecture_reviewer`, 2026-12-07 (architectural_risk High).
+- **SR-002 (2026-12-07):** ARCH-REV-001 AR-001 and AR-002 resolved in design-spec (C-2 `chosen`, C-2a, C-6). Back to `/architecture_reviewer`.
+- **Architecture review:** Pass, ARCH-REV-002 on SR-001 + SR-002 (10/10), `design-review-report.md`, 2026-12-07. The reviewer sent the package on to `/implementation_engineer`. Residual note accepted: a node restart during the 60 s wait loses the in-memory hold (an interrupted execution, outside the supported scenarios by the Data Migration Guideline §5 reasoning); recorded as a known risk.

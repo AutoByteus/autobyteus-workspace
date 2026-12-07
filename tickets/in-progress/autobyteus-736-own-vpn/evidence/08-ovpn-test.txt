@@ -1,0 +1,11 @@
+ovpn736-a: health 200
+ovpn736-b: health 200
+== O1 c -> a over OpenVPN, no setting: NODE_NETWORK_REFUSED HTTP=403
+ovpn736-a: health 200
+ovpn736-b: health 200
+== O2 c -> a with the range set: nodeId=srv_E-k8FpMZ3l5s9_sJwXaEpcsgjS7lvvHP HTTP=200
+== O3 b -> a (node to node): nodeId=srv_E-k8FpMZ3l5s9_sJwXaEpcsgjS7lvvHP HTTP=200
+== O4 a network facts: {"network":{"computerName":"ovpn736-a","runsInContainer":false,"configuredBaseUrl":null,"tailscale":null,"vpnAddresses":["10.88.0.1"],"localNetwork":{"networkId":"gw_5c2bc7f9f5771708","addresses":["192.168.0.2"],"allowed":false}}}
+ovpn736-a: health 200
+ovpn736-b: health 200
+== O5 scan of 254 addresses from b in 1568 ms; answers: 10.88.0.1 {"nodeId":"srv_E-k8FpMZ3l5s9_sJwXaEpcsgjS7lvvHP","name":"ovpn736-a"}

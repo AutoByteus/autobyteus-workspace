@@ -1,0 +1,11 @@
+credB exchange HTTP=201
+credA kept on a: yes
+== F1 a's access-code address (This node card): {"address":null}
+== F2 a's network facts (Phone Setup's ways): {"network":{"computerName":"wg736-a","runsInContainer":false,"configuredBaseUrl":null,"tailscale":null,"vpnAddresses":["10.77.0.1"],"localNetwork":{"networkId":"gw_81942c96d33f6ea0","addresses":["192.168.0.2"],"allowed":false}}}
+== F3 a's visibility now: {"data":{"nodeVisibility":{"privateNetwork":false,"localNetwork":false}}}
+== F4 turn on Visible on my local network on a (the VPN is not its local network): {"data":null,"errors":[{"message":"To be visible on the local network, this node must accept connections from this local network first.","locations":[{"line":1,"column":12}],"path":["setNodeVisibility"],"extensions":{"code":"LOCAL_NETWORK_NOT_ALLOWED"}}]}
+== P1 b pairWithNode(a at 10.77.0.1): {"data":{"pairWithNode":{"__typename":"PairOutcomeGql"}}}
+== P2 a pendingPairRequests: {"data":{"pendingPairRequests":[{"id":"fd82884ffdd56da0","nodeId":"srv_j8AwEcfdtd0Kb1GYVelqJ48Kw0-BLlZ4","name":"wg736-b","address":"http://10.77.0.2:8000","machine":null}]}}
+== P3 a acceptPairRequest: {"data":{"acceptPairRequest":{"nodeId":"srv_j8AwEcfdtd0Kb1GYVelqJ48Kw0-BLlZ4","name":"wg736-b","address":"http://10.77.0.2:8000"}}}
+== P4 b peerNodes: {"data":{"peerNodes":[{"nodeId":"srv_GlEOdm3GNuG2-_KT0XjYdMskbic_k5AB","name":"wg736-a","address":"http://10.77.0.1:8000"}]}}
+== P5 a peerNodes: {"data":{"peerNodes":[{"nodeId":"srv_j8AwEcfdtd0Kb1GYVelqJ48Kw0-BLlZ4","name":"wg736-b","address":"http://10.77.0.2:8000"}]}}

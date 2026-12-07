@@ -1,0 +1,39 @@
+# Throwaway probe for autobyteus-736 (removed with its branch): how macOS reports a WireGuard tunnel to Node
+# (os.networkInterfaces: utun name, hardware address, cidr) and its routes, for a /32 client address and a /24 one.
+# No real peer: the endpoint is 127.0.0.1, so no traffic leaves the runner. Keys are generated here and never printed.
+name: probe-736-macos-vpn
+on:
+  push:
+    branches: [probe/736-macos-vpn]
+    paths: [.github/workflows/probe-736-macos-vpn.yml]
+permissions: {}
+jobs:
+  probe:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-15, macos-14]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+    steps:
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install WireGuard tools (wg, wg-quick, wireguard-go)
+        run: brew install wireguard-tools wireguard-go >/dev/null
+      - name: Two tunnels, as a WireGuard client config makes them
+        run: |
+          set -euo pipefail
+          umask 077; mkdir -p "$RUNNER_TEMP/wg"; cd "$RUNNER_TEMP/wg"
+          peer="$(wg genkey | wg pubkey)"
+          for spec in "wgA 10.77.0.2/32 10.77.0.0/24" "wgB 10.78.0.2/24 10.78.0.0/24"; do
+            set -- $spec
+            printf '[Interface]\nPrivateKey = %s\nAddress = %s\n\n[Peer]\nPublicKey = %s\nAllowedIPs = %s\nEndpoint = 127.0.0.1:51820\n' "$(wg genkey)" "$2" "$peer" "$3" > "$1.conf"
+            sudo "$(brew --prefix)/bin/wg-quick" up "$PWD/$1.conf" 2>&1 | sed -E 's/[A-Za-z0-9+/]{43}=/<key>/g'
+          done
+      - name: What Node sees (os.networkInterfaces) for the tunnels
+        run: node -e 'const i=require("os").networkInterfaces();for(const[n,a]of Object.entries(i)){for(const e of a){if(e.family==="IPv4"&&!e.internal)console.log(JSON.stringify({name:n,address:e.address,netmask:e.netmask,cidr:e.cidr,mac:e.mac}))}}'
+      - name: The routes for the tunnels
+        run: netstat -rn -f inet | grep -E 'utun|Destination' ; route -n get 10.77.0.9 | grep -E 'interface|destination|mask' ; route -n get 10.78.0.9 | grep -E 'interface|destination|mask'
+      - name: ifconfig of the tunnels
+        run: ifconfig | grep -A3 -E '^utun' | grep -E 'utun|inet '
