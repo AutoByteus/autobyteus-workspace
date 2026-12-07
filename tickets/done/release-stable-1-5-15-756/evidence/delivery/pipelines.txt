@@ -1,0 +1,25 @@
+v1.5.15 pipelines, 2026-12-07, times in UTC (the founder's local time is UTC+1).
+
+19:12:09  tag v1.5.15 pushed (annotated 19111bfd67 -> commit 9ab48cc582). No workflow run started
+          (event=push, branch=v1.5.15: 0 runs, still 0 at 20:49).
+19:24:40  the four workflows started by hand from the tag: gh workflow run <file> --ref v1.5.15
+          47900413978 Desktop  -> startup_failure   "An unexpected error has occurred and we've been automatically notified."
+          47900416305 Android  -> startup_failure   (same message on the run page: "Errors are sometimes temporary, so please try again.")
+          47900418451 iOS      -> stays "queued", no job ever created
+          47900420621 Docker   -> stays "queued", no job ever created
+19:29:21  GitHub status: "Disruption with GitHub Actions" (resolved 20:09:21)
+19:30:08  Desktop and Android started again (47900835059, 47900838796)
+19:39:20  iOS and Docker started again (47901838768, 47901841907).
+          47900418451 / 47900420621: cancel -> "Cannot cancel a workflow run that is completed";
+          force-cancel -> "has not been queued yet" (409); later delete -> 403. They are still listed as queued.
+19:45:04  Android APK Release: success
+19:48:59  Server Docker Release: success
+20:00:45  iOS attempt 1, job "Build And Test iOS App": failed
+          "xctest (45369) encountered an error (The test runner hung before establishing connection.)"  ** TEST FAILED **
+          No test case reported a failure.
+20:02:20  gh run rerun 47901838768 --failed
+20:03:24  Desktop Release: success
+20:48:39  iOS App Store Connect Release (attempt 2): success
+
+Final: 47900835059 Desktop success, 47900838796 Android success, 47901838768 iOS success (attempt 2),
+47901841907 Server Docker success. All on 9ab48cc582.

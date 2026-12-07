@@ -1,0 +1,11 @@
+Run 47901838768, attempt 2 (job log lines):
+  iOS build number: 382
+  MARKETING_VERSION="1.5.15"  CURRENT_PROJECT_VERSION="382"
+  ** EXPORT SUCCEEDED **
+  UPLOAD SUCCEEDED with no errors
+  Delivery UUID: 3d690116-1483-49c3-a7c5-ac8c496b2193
+  No errors uploading archive at '.../AutoByteus_personal_ios-1.5.15.ipa'.
+  "Test Case ... passed" lines: 100; "Test Case ... failed" lines: 0.
+
+Apple accepted the upload; the refusal the request expected did not happen.
+Nothing was done in App Store Connect (no submission, no release, no cancel).
