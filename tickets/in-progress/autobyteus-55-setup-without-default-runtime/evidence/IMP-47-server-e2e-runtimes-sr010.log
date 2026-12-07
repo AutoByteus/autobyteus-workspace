@@ -1,0 +1,68 @@
+# Check: IMP-47-server-e2e-runtimes-sr010
+# Command: env -i (own HOME/TMPDIR) pnpm exec vitest run tests/e2e/runtime/agent-runtimes-graphql.e2e.test.ts tests/e2e/update-notifications/agent-runtime-update-notifications.e2e.test.ts
+# Commit: 4ae48d0fcd
+# Environment: Linux 6.12 (linuxkit container), running as root, Node v22.23.5
+# Date: 2026-12-07
+# Exit code: 0
+# (ANSI colour codes removed; long output excerpted to its end)
+
+Successfully registered tool definition: 'run_in_sandbox'
+Successfully registered tool definition: 'destroy_sandbox'
+Successfully registered tool definition: 'send_message_to'
+Successfully registered tool definition: 'get_handoff_rules'
+Registered required tool unit: Sandbox Tools
+Registered required tool unit: Agent Communication Tools
+
+stdout | tests/e2e/update-notifications/agent-runtime-update-notifications.e2e.test.ts > Agent-runtime update notifications and automatic runtime updates (real studio server, embedded node, scripted CLIs)
+Successfully registered tool definition: 'list_available_agent_runtimes'
+Successfully registered tool definition: 'submit_launch_choices'
+Successfully registered tool definition: 'submit_runtime_switch'
+
+stdout | tests/e2e/update-notifications/agent-runtime-update-notifications.e2e.test.ts > Agent-runtime update notifications and automatic runtime updates (real studio server, embedded node, scripted CLIs)
+Registered required tool unit: Agent Runtime Tools
+
+stdout | tests/e2e/update-notifications/agent-runtime-update-notifications.e2e.test.ts > Agent-runtime update notifications and automatic runtime updates (real studio server, embedded node, scripted CLIs)
+Registered required tool unit: Browser Tools
+
+stdout | tests/e2e/update-notifications/agent-runtime-update-notifications.e2e.test.ts > Agent-runtime update notifications and automatic runtime updates (real studio server, embedded node, scripted CLIs)
+Successfully registered tool definition: 'search_web'
+
+stderr | tests/e2e/update-notifications/agent-runtime-update-notifications.e2e.test.ts > Agent-runtime update notifications and automatic runtime updates (real studio server, embedded node, scripted CLIs)
+Overwriting existing tool definition for name: 'search_web'
+
+stdout | tests/e2e/update-notifications/agent-runtime-update-notifications.e2e.test.ts > Agent-runtime update notifications and automatic runtime updates (real studio server, embedded node, scripted CLIs)
+Registered required tool unit: Search Tools
+
+stdout | tests/e2e/update-notifications/agent-runtime-update-notifications.e2e.test.ts > Agent-runtime update notifications and automatic runtime updates (real studio server, embedded node, scripted CLIs) > API-21 (AC-019, REQ-021): the panel's runtime Update is refused while that runtime's agents run; a success is handled, a failure keeps the notification
+Agent Definition created successfully with ID: runtime-update-agent
+
+stdout | tests/e2e/update-notifications/agent-runtime-update-notifications.e2e.test.ts > Agent-runtime update notifications and automatic runtime updates (real studio server, embedded node, scripted CLIs) > API-21 (AC-019, REQ-021): the panel's runtime Update is refused while that runtime's agents run; a success is handled, a failure keeps the notification
+Creating new workspace for rootPath: /tmp/tmp.dJ2C7SdPDl/agent-runtime-update-notifications-e2e-qcnt9c/data/workspace
+Created metadata-only FileSystemWorkspace at /tmp/tmp.dJ2C7SdPDl/agent-runtime-update-notifications-e2e-qcnt9c/data/workspace.
+
+stdout | tests/e2e/update-notifications/agent-runtime-update-notifications.e2e.test.ts > Agent-runtime update notifications and automatic runtime updates (real studio server, embedded node, scripted CLIs) > API-21 (AC-019, REQ-021): the panel's runtime Update is refused while that runtime's agents run; a success is handled, a failure keeps the notification
+Created and registered workspace ID: agent_ws_93632e69906addaef1868b63d9e128ede9a448a35ffa53903fb95a02b07adf53
+
+stdout | tests/e2e/update-notifications/agent-runtime-update-notifications.e2e.test.ts > Agent-runtime update notifications and automatic runtime updates (real studio server, embedded node, scripted CLIs) > API-21 (AC-019, REQ-021): the panel's runtime Update is refused while that runtime's agents run; a success is handled, a failure keeps the notification
+Creating new workspace for rootPath: /tmp/tmp.dJ2C7SdPDl/agent-runtime-update-notifications-e2e-qcnt9c/data/workspace
+Created metadata-only FileSystemWorkspace at /tmp/tmp.dJ2C7SdPDl/agent-runtime-update-notifications-e2e-qcnt9c/data/workspace.
+
+stdout | tests/e2e/update-notifications/agent-runtime-update-notifications.e2e.test.ts > Agent-runtime update notifications and automatic runtime updates (real studio server, embedded node, scripted CLIs) > API-21 (AC-019, REQ-021): the panel's runtime Update is refused while that runtime's agents run; a success is handled, a failure keeps the notification
+Reusing registered workspace ID: agent_ws_93632e69906addaef1868b63d9e128ede9a448a35ffa53903fb95a02b07adf53
+
+stderr | tests/e2e/update-notifications/agent-runtime-update-notifications.e2e.test.ts > Agent-runtime update notifications and automatic runtime updates (real studio server, embedded node, scripted CLIs) > API-21 (AC-019, REQ-021): the panel's runtime Update is refused while that runtime's agents run; a success is handled, a failure keeps the notification
+Memory file missing: /tmp/tmp.dJ2C7SdPDl/agent-runtime-update-notifications-e2e-qcnt9c/data/memory/agents/runtime_update_agent_a41e5ae9bfb14dfeb67c52a9c71cdba6/raw_traces_manifest.json
+
+stdout | tests/e2e/update-notifications/agent-runtime-update-notifications.e2e.test.ts > Agent-runtime update notifications and automatic runtime updates (real studio server, embedded node, scripted CLIs) > API-22 (AC-020, REQ-022, REQ-009): with runtime updates on, Codex waits while its agent runs, then updates by itself; Claude's failure is recorded once
+Server setting 'AUTO_UPDATE_AGENT_RUNTIMES' updated
+
+ ✓ tests/e2e/update-notifications/agent-runtime-update-notifications.e2e.test.ts (3 tests) 12053ms
+     ✓ API-20 (AC-018, AC-005 runtimes, AR-007): the first tick checks the installed runtimes in the background; newer versions are notified, nothing is updated  1792ms
+     ✓ API-21 (AC-019, REQ-021): the panel's runtime Update is refused while that runtime's agents run; a success is handled, a failure keeps the notification  2544ms
+     ✓ API-22 (AC-020, REQ-022, REQ-009): with runtime updates on, Codex waits while its agent runs, then updates by itself; Claude's failure is recorded once  6598ms
+
+ Test Files  2 passed (2)
+      Tests  17 passed (17)
+   Start at  00:55:13
+   Duration  51.05s (transform 10.53s, setup 275ms, import 16.93s, tests 33.04s, environment 0ms)
+

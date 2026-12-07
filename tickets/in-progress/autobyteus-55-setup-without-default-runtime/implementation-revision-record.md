@@ -9,6 +9,7 @@ The current code and `implementation-handoff.md` are authoritative. This record 
 | IR-001 | Architecture Reviewer, `design-review-report.md`, ARCH-REV-002 (Pass) | `N/A` | `Initial Baseline` | `SR-003`, `SR-004`, `ARCH-REV-001`, `ARCH-REV-002` | Implemented and self-checked; routed to `/code_reviewer` (Large / High) |
 | IR-002 | Code Reviewer, `code-review-report.md`, CRR-001 (Fail, Local Fix) | `CR-001`, `CR-002` | `Local Fix` | `CRR-001`, `IR-001` | Both fixed and checked; returns to `/code_reviewer` for source review |
 | IR-003 | Solution Designer, `solution-revision-record.md` SR-005..SR-009 (re-base on autobyteus-732; AC-021 finding) | IMP-32 AC-021 finding | `Design Impact` (re-designed upstream) | `SR-005`..`SR-009`, `IR-001`, `IR-002` | Rebuilt on 732's page and checked; routed to `/api_e2e_engineer` (Medium / Low) |
+| IR-004 | Solution Designer SR-010, after Code Reviewer CRR-003 on API/E2E API-REV-001 (Fail) | `CR-004`, `CR-005`, `CR-006` | `Design Impact` (CR-005, re-designed upstream) and `Local Fix` (CR-004, CR-006) | `SR-010`, `CRR-003`, `API-REV-001`, `IR-003` | Fixed and checked; routed to `/api_e2e_engineer` (Medium / Low) |
 
 IR-001 and IR-002 describe the implementation before autobyteus-732. It is kept on branch `autobyteus-55-before-732-base`; their commits, web files and IMP-01..IMP-14 are not part of this branch's code (the server change was re-applied as `017ab39c28`, `e6af2c65d2`).
 
@@ -88,3 +89,29 @@ IR-001 and IR-002 describe the implementation before autobyteus-732. It is kept 
 - Local validation and result: server unit and integration suites (6 unit failures also on the base: FU-008, FU-009), server typecheck, architecture and application e2e pass; web typecheck and guards pass; whole web suite 6700 passed with one test that is flaky on the base too (FU-011); one repository script test fails as root, also on the base (FU-010); startup and import e2e red on the base and under mutation; 23/23 web mutants red; browser probe passes in EN and zh-CN with no findings.
 - Next recipient or routing: `/api_e2e_engineer` (handoff rule: Medium / Low, implementation, validation and lightweight self-review complete).
 - Remaining limitations or risks: no real signed-out Codex or Claude login; AC-009 (Lead Radar 1.0.0, API-24) left to API/E2E; narrow widths not inspected; `autobyteus-web/docs/applications.md` to be synced by Delivery.
+
+### IR-004 — Sign-in works before any runtime check and says when it fails (CR-004..CR-006)
+
+- Triggering role, report path, and round: Solution Designer, `/home/autobyteus/workspace/autobyteus-55/tickets/in-progress/autobyteus-55-setup-without-default-runtime/handoff.md` § Round SR-010, answering `/home/autobyteus/workspace/autobyteus-55/tickets/in-progress/autobyteus-55-setup-without-default-runtime/code-review-report.md` (CRR-003), the failure-origin review of `/home/autobyteus/workspace/autobyteus-55/tickets/in-progress/autobyteus-55-setup-without-default-runtime/api-e2e-execution-coverage-report.md` (API-REV-001, Fail).
+- Triggering finding IDs: `CR-004` (F1, API-11), `CR-005` (F2, API-12), `CR-006` (F3, API-16)
+- Classification: `Design Impact` (CR-005); `Local Fix` (CR-004, CR-006)
+- Prior authoritative result: IR-003, code at `8ab9d66025`; API-REV-001 `Fail`.
+- Current authoritative result: code at `4ae48d0fcd`. Checks IMP-46..IMP-55 (`implementation-handoff.md` § Checks Run).
+- Related solution revision IDs: `SR-010`
+- Related architecture-review revision IDs: `N/A`
+- Related code-review revision IDs: `CRR-003`
+- Related API/E2E revision IDs: `API-REV-001`
+- Related delivery revision IDs: `N/A`
+- Why this baseline or implementation revision is recorded: three defects of the notice on a real node, one of them in the design's mechanism.
+- Approved behavior or requirement IDs affected: BEH-003, BEH-010; REQ-005; AC-006, AC-008, AC-028; TXT-SIGNIN-NOT-STARTED, TXT-KEY-PROVIDER.
+- Implementation delta:
+  - CR-005, server: `AgentRuntimeStatusService.startSignIn` is async; for a runtime never checked and not being checked it reads the installed version first (no newest version, no sign-in state, no `checkedAt`, no other row), then refuses as before. The version read of `check` and `checkInBackground` and this one are one private `readInstalled`.
+  - CR-005, web: `ApplicationRuntimeSignInFix.vue` remembers a refused start and shows TXT-SIGNIN-NOT-STARTED with the command line; the button is disabled while the start request runs; a sign-in that is running after all replaces the refusal. It still only reads the runtimes.
+  - CR-004: the same component shows `settings.agentRuntimes.signIn.failed` when the node says the sign-in did not finish.
+  - CR-006: "Choose another runtime or model" counts only `HOST_CAPABILITY` issues (`applicationLaunchReadinessNotice.ts`); the reading is under `implementation-handoff.md` § Important Assumptions.
+  - Wording: EN `problemKeyProvider` is "… a model from {provider} …" (zh-CN unchanged); new key `signInNotStarted` (EN, zh-CN).
+  - Self-review: the command no longer breaks across lines (`4ae48d0fcd`).
+- Changed files or areas: `git diff b80ee5774c 4ae48d0fcd` (9 files: the status service and its test; the sign-in fix, the notice util, their specs, two locale files, one test-support file).
+- Local validation and result: server runtime unit tests 179, runtime e2e 17, architecture 77, typecheck; web application and runtime-settings specs 191, typecheck, guards; 17/17 mutants red; a real node with the real codex CLI signed out shows each state (IMP-54); the ticket's browser probe passes again (IMP-55). All `Pass`.
+- Next recipient or routing: `/api_e2e_engineer` (handoff rule: Medium / Low, implementation, validation and lightweight self-review complete). The code reviewer asked for a source review of CR-004..CR-006; the configured rules give a Medium / Low package no source-review route.
+- Remaining limitations or risks: no completed account sign-in run by me; the refused state is staged in the browser; API-11, API-12 and API-16 are API/E2E's to rerun.
