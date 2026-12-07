@@ -1,0 +1,21 @@
+{
+  "screen": {
+    "width": 1920,
+    "height": 1080
+  },
+  "afterView": [
+    "chrome://newtab/",
+    "chrome://omnibox-popup.top-chrome/",
+    "chrome://omnibox-popup.top-chrome/omnibox_popup_aim.html"
+  ],
+  "afterControl": [
+    "chrome://newtab/",
+    "chrome://omnibox-popup.top-chrome/",
+    "chrome://omnibox-popup.top-chrome/omnibox_popup_aim.html"
+  ],
+  "lastUsedAt": {
+    "start": "2026-12-07T22:31:09.883Z",
+    "afterView": "2026-12-07T22:31:09.883Z",
+    "afterControl": "2026-12-07T22:32:15.793Z"
+  }
+}

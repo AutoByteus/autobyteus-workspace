@@ -1,0 +1,37 @@
+# API-R08 fresh-start desktop build
+# commit: 2b5b27791c23ef66090e50a244ddaee4360f4238 (code e180c02607); Node v22.23.1; date 2026-12-07T23:14:12Z
+
+clone at 2b5b27791c
+== pnpm install --frozen-lockfile
+│                                                                              │
+╰──────────────────────────────────────────────────────────────────────────────╯
+Done in 8.6s using pnpm v10.28.2
+install exit 0
+== build:electron:mac -- --arm64
+[guard:web-boundary] Passed.
+[guard:localization-boundary] Passed.
+[audit:localization-literals] Passed with zero unresolved findings.
+[typecheck] Nuxt app (tsconfig.json): 59 errors, exit 2, 41.7s
+[typecheck] Electron main (electron/tsconfig.typecheck.json): 26 errors, exit 2, 2.0s
+[typecheck] build scripts (build/tsconfig.json): 0 errors, exit 0, 0.6s
+[typecheck] cross-package tests (tsconfig.cross-package-tests.json): 0 errors, exit 0, 24.1s
+[typecheck] production errors: 0; test-file errors: 85 in 35 files (baseline 85 in 35 files)
+[typecheck] PASS
+  '/private/tmp/cmp739api/fresh/clone/autobyteus-web/electron-dist/AutoByteus_personal_macos-arm64-1.5.15-beta.14.dmg',
+  '/private/tmp/cmp739api/fresh/clone/autobyteus-web/electron-dist/AutoByteus_personal_macos-arm64-1.5.15-beta.14.zip.blockmap',
+  '/private/tmp/cmp739api/fresh/clone/autobyteus-web/electron-dist/AutoByteus_personal_macos-arm64-1.5.15-beta.14.zip'
+]
+build exit 0
+== Verify bundled Prisma ARM64 engine target
+prisma verify exit 0
+== Verify packaged terminal runtime ARM64
+[terminal-runtime] ok selected helper: /private/tmp/cmp739api/fresh/clone/autobyteus-web/resources/server/node_modules/.pnpm/node-pty@1.1.0/node_modules/node-pty/build/Release/spawn-helper
+terminal verify (resources) exit 0
+[terminal-runtime] ok selected helper: /private/tmp/cmp739api/fresh/clone/autobyteus-web/electron-dist/mac-arm64/AutoByteus.app/Contents/Resources/server/node_modules/.pnpm/node-pty@1.1.0/node_modules/node-pty/build/Release/spawn-helper
+terminal verify (app) exit 0
+[terminal-runtime] ok: node-pty spawn probe
+spawn probe exit 0
+== This ticket's packaging: docker/system-level.json (server package.json files)
+present and equal to the source: autobyteus-web/resources/server/docker/system-level.json
+present and equal to the source: autobyteus-web/electron-dist/mac-arm64/AutoByteus.app/Contents/Resources/server/docker/system-level.json
+app bundle: autobyteus-web/electron-dist/mac-arm64/AutoByteus.app

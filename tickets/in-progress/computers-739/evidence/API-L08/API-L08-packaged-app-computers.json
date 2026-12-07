@@ -1,0 +1,66 @@
+{
+  "startedAt": "2026-12-07T23:32:19.110Z",
+  "app": "/private/tmp/cmp739api/fresh/clone/autobyteus-web/electron-dist/mac-arm64/AutoByteus.app",
+  "nodeImage": "autobyteus-local/autobyteus-server:739",
+  "result": "Pass",
+  "checks": {
+    "stagedSystemLevel": {
+      "present": true,
+      "equalToSource": true
+    },
+    "serverPath": {
+      "serverProcessFound": true,
+      "pathHasDockerIn": [
+        "/usr/local/bin"
+      ]
+    },
+    "plainOnShippedPin": {
+      "codes": [
+        "COMPUTER_NOT_FOUND",
+        "COMPUTER_START_FAILED"
+      ],
+      "seconds": 64,
+      "recordsAfter": 0,
+      "dockerUnavailable": false,
+      "imageUnknown": false
+    },
+    "journey": {
+      "openComputerButtons": 1,
+      "tileInView": {
+        "status": "Connected · View only",
+        "mode": "View only",
+        "canvas": {
+          "x": 759,
+          "y": 140.5,
+          "w": 432,
+          "h": 243
+        },
+        "tabActive": false
+      },
+      "tileInControl": {
+        "status": "Connected · Control",
+        "mode": "Control"
+      },
+      "viewTypingReached": false,
+      "controlTypingReached": true,
+      "afterView": [
+        "chrome://newtab/",
+        "chrome://omnibox-popup.top-chrome/",
+        "chrome://omnibox-popup.top-chrome/omnibox_popup_aim.html"
+      ],
+      "afterControl": [
+        "chrome://omnibox-popup.top-chrome/",
+        "https://example.com/cmp739control",
+        "chrome://omnibox-popup.top-chrome/omnibox_popup_aim.html"
+      ]
+    },
+    "destroyed": true
+  },
+  "error": null,
+  "stop": {
+    "ok": true,
+    "wasRunning": true,
+    "dataRootRemoved": false
+  },
+  "finishedAt": "2026-12-07T23:34:10.251Z"
+}

@@ -1,0 +1,24 @@
+{
+  "readyMs": 2219,
+  "result": {
+    "computerId": "cmp_11e1dca954",
+    "workspaceFolder": "/private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/computer-desktop-live-home-evL5Pd/data-7E58n0/computers/cmp_11e1dca954/workspace"
+  },
+  "ownList": {
+    "status": 200,
+    "body": {
+      "computers": [
+        {
+          "computerId": "cmp_11e1dca954",
+          "state": "ready"
+        }
+      ]
+    }
+  },
+  "otherRunList": {
+    "status": 200,
+    "body": {
+      "computers": []
+    }
+  }
+}

@@ -76,3 +76,15 @@ The phone's view is labelled "Computers" (DEC-009) but shows only the node deskt
 `/rest/computers` are owner-only in 739 because no phone screen uses them (design SR-007). Suggested Task: computer
 tiles in the phone's Computers view for the viewed run, and the two routes opened to phones (Node Access Model rows,
 2 streams per phone as today). Not urgent. Sent: no.
+
+## FU-739-06: An isolated instance's default data root is too deep for its node's control socket (found in API/E2E, 2026-12-08)
+
+Found by the API/E2E engineer (execution report, API-L08). `pnpm isolated-app start` without `--data-root` creates
+the data root under the macOS temp folder (`/private/var/folders/…/T/autobyteus-isolated-root-XXXXXX/server-data`).
+The node's local control socket there is 131 bytes long, over the 103 a Unix socket path may have. So the node opens
+no control socket, and `node dist/node-access-cli.js access-code --data-dir <root>/server-data` (and any other client of
+that socket) fails with "The node's local control socket path is 131 bytes, longer than the 103 bytes a Unix socket
+path may have … Use a shorter data folder path." Evidence: `evidence/API-L08/` (the probe now passes a short
+`--data-root` under `/tmp`). Outside this ticket: the isolated-app launcher and the node-access socket are unchanged
+by 739. Suggested Task: give isolated instances a short default data root on macOS (for example under `/tmp`), or say
+in `docs/isolated-app-instances.md` that the access-code CLI needs `--data-root` with a short path. Not urgent. Sent: no.

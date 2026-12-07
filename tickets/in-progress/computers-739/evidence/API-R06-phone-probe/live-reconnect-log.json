@@ -1,0 +1,177 @@
+[
+  {
+    "t": 8586,
+    "event": "phones open",
+    "team": "team:live_team_62d727a467304b13966f86f8e5d522d7",
+    "agent": "agent:live_agent_f3fbddd7cb4a4073bf584eb98c3a2220",
+    "org": "org:live_org_fe71078b1e5d4f43b5467d86693dd783"
+  },
+  {
+    "t": 8586,
+    "event": "path refused",
+    "open": 39
+  },
+  {
+    "t": 53588,
+    "event": "path passes"
+  },
+  {
+    "t": 53588,
+    "event": "marker sent",
+    "id": "MK-T-1"
+  },
+  {
+    "t": 53588,
+    "event": "marker sent",
+    "id": "MK-A-1"
+  },
+  {
+    "t": 53588,
+    "event": "marker sent",
+    "id": "MK-O-1"
+  },
+  {
+    "t": 53588,
+    "event": "marker sent",
+    "id": "MK-A-2"
+  },
+  {
+    "t": 55591,
+    "event": "marker sent",
+    "id": "MK-A-3"
+  },
+  {
+    "t": 57595,
+    "event": "marker sent",
+    "id": "MK-A-4"
+  },
+  {
+    "t": 59596,
+    "event": "marker sent",
+    "id": "MK-A-5"
+  },
+  {
+    "t": 61599,
+    "event": "marker sent",
+    "id": "MK-A-6"
+  },
+  {
+    "t": 63601,
+    "event": "marker sent",
+    "id": "MK-A-7"
+  },
+  {
+    "t": 65604,
+    "event": "marker sent",
+    "id": "MK-A-8"
+  },
+  {
+    "t": 67606,
+    "event": "marker sent",
+    "id": "MK-A-9"
+  },
+  {
+    "t": 69607,
+    "event": "marker sent",
+    "id": "MK-A-10"
+  },
+  {
+    "t": 71608,
+    "event": "marker sent",
+    "id": "MK-A-11"
+  },
+  {
+    "t": 73609,
+    "event": "marker sent",
+    "id": "MK-A-12"
+  },
+  {
+    "t": 75611,
+    "event": "marker sent",
+    "id": "MK-A-13"
+  },
+  {
+    "t": 77615,
+    "event": "marker sent",
+    "id": "MK-A-14"
+  },
+  {
+    "t": 79617,
+    "event": "marker sent",
+    "id": "MK-A-15"
+  },
+  {
+    "t": 81619,
+    "event": "marker sent",
+    "id": "MK-A-16"
+  },
+  {
+    "t": 86625,
+    "event": "marker sent",
+    "id": "MK-T-2"
+  },
+  {
+    "t": 86776,
+    "event": "marker sent",
+    "id": "MK-A-17"
+  },
+  {
+    "t": 86930,
+    "event": "marker sent",
+    "id": "MK-O-2"
+  },
+  {
+    "t": 95119,
+    "event": "marker sent",
+    "id": "MK-T-3"
+  },
+  {
+    "t": 95272,
+    "event": "marker sent",
+    "id": "MK-A-18"
+  },
+  {
+    "t": 95429,
+    "event": "open WebSocket connections black-holed",
+    "count": 21
+  },
+  {
+    "t": 95429,
+    "event": "marker sent",
+    "id": "MK-T-4"
+  },
+  {
+    "t": 95429,
+    "event": "marker sent",
+    "id": "MK-A-19"
+  },
+  {
+    "t": 130588,
+    "event": "marker sent",
+    "id": "MK-T-5"
+  },
+  {
+    "t": 130740,
+    "event": "marker sent",
+    "id": "MK-A-20"
+  },
+  {
+    "t": 131401,
+    "event": "path refused",
+    "open": 34
+  },
+  {
+    "t": 154410,
+    "event": "path passes"
+  },
+  {
+    "t": 154410,
+    "event": "marker sent",
+    "id": "MK-T-6"
+  },
+  {
+    "t": 154410,
+    "event": "marker sent",
+    "id": "MK-A-21"
+  }
+]
