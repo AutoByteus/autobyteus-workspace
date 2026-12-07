@@ -1,0 +1,8 @@
+# API-09 pairing-link scan of the kept evidence (QR-002, AC-014)
+# pattern (a link with a token, not the bare search words): pairing(=|%3D)eyJ[A-Za-z0-9_%-]{8,}|autobyteus://open\?input=[A-Za-z0-9%]{8,}
+# text: grep -rIlE <pattern> evidence/api-e2e api-e2e-*.md; images: strings <png> | grep -E 'pairing(=|%3D)eyJ'
+text files with a link: 0
+PNG files with a link in their strings: 0
+the bare words appear only in this file and in the coverage investigation's plan row API-09
+files scanned: 178
+# date 2026-12-07T09:45:39Z

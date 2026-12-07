@@ -1,0 +1,195 @@
+# IMP-02 ticket specs green: NUXT_TEST=true pnpm exec vitest run --maxWorkers=2 <6 specs>; commit 8bb13c28c3; 2026-12-07T06:40:10Z
+isElectronBuild false
+[Electron Module] Skipping electron module setup: BUILD_TARGET is not electron
+
+ RUN  v3.2.7 /Users/normy/autobyteus_org/autobyteus-worktrees/ios-1515-demo-fixes-738/autobyteus-web
+
+stderr | components/mobile/runScreen/__tests__/MobileRunScreen.spec.ts
+Warning: KaTeX doesn't work in quirks mode. Make sure your website has a suitable doctype.
+
+stderr | demo/__tests__/demoStreams.spec.ts
+Warning: KaTeX doesn't work in quirks mode. Make sure your website has a suitable doctype.
+
+stdout | components/mobile/runScreen/__tests__/MobileRunScreen.spec.ts
+serverStore: Initializing server config
+serverStore: Not in Electron environment. Skipping server initialization.
+
+stdout | demo/__tests__/demoStreams.spec.ts
+serverStore: Initializing server config
+serverStore: Not in Electron environment. Skipping server initialization.
+
+stderr | demo/__tests__/demoStreams.spec.ts > the demo streams > /ws/agent: a member named with its root > a root of the wrong kind, another root, one of the two parameters, or an unknown member: not found (4004)
+[demo] no run solution_designer_0279a6f2 for /ws/agent/solution_designer_0279a6f2
+[demo] no run solution_designer_0279a6f2 for /ws/agent/solution_designer_0279a6f2
+[demo] no run no-such-member for /ws/agent/no-such-member
+[demo] no run solution_designer_0279a6f2 for /ws/agent/solution_designer_0279a6f2
+
+ ✓ demo/__tests__/demoStreams.spec.ts (11 tests) 119ms
+ ✓ components/mobile/runScreen/__tests__/MobileRunScreen.spec.ts (27 tests) 120ms
+stderr | components/agentInput/__tests__/composerFontSize.spec.ts
+Warning: KaTeX doesn't work in quirks mode. Make sure your website has a suitable doctype.
+
+stderr | services/agentStreaming/__tests__/agentRunStreamReconnection.spec.ts
+Warning: KaTeX doesn't work in quirks mode. Make sure your website has a suitable doctype.
+
+stdout | components/agentInput/__tests__/composerFontSize.spec.ts
+serverStore: Initializing server config
+serverStore: Not in Electron environment. Skipping server initialization.
+
+stdout | services/agentStreaming/__tests__/agentRunStreamReconnection.spec.ts
+serverStore: Initializing server config
+serverStore: Not in Electron environment. Skipping server initialization.
+
+ ✓ components/agentInput/__tests__/composerFontSize.spec.ts (3 tests) 28ms
+stdout | services/agentStreaming/__tests__/agentRunStreamReconnection.spec.ts > AgentRunStreamReconnection > the snapshot shows the stored part, replays the unconfirmed turn, and the frames after its base continue it
+Agent WebSocket connected
+
+stdout | services/agentStreaming/__tests__/agentRunStreamReconnection.spec.ts > AgentRunStreamReconnection > a frame at or below the base is already shown; a gap reopens the stream for a fresh snapshot
+Agent WebSocket connected
+
+stderr | services/agentStreaming/__tests__/agentRunStreamReconnection.spec.ts > AgentRunStreamReconnection > a frame at or below the base is already shown; a gap reopens the stream for a fresh snapshot
+Agent stream sequence gap: expected 4, received 5.
+
+stdout | services/agentStreaming/__tests__/agentRunStreamReconnection.spec.ts > AgentRunStreamReconnection > a frame at or below the base is already shown; a gap reopens the stream for a fresh snapshot
+Agent WebSocket dropped: Agent stream sequence gap: expected 4, received 5.
+
+stdout | services/agentStreaming/__tests__/agentRunStreamReconnection.spec.ts > AgentRunStreamReconnection > a frame at or below the base is already shown; a gap reopens the stream for a fresh snapshot
+Agent WebSocket connected
+
+stdout | services/agentStreaming/__tests__/agentRunStreamReconnection.spec.ts > AgentRunStreamReconnection > after a loss the attempt just opens: the new snapshot replaces what was shown
+Agent WebSocket connected
+Agent WebSocket disconnected: lost
+
+stdout | services/agentStreaming/__tests__/agentRunStreamReconnection.spec.ts > AgentRunStreamReconnection > after a loss the attempt just opens: the new snapshot replaces what was shown
+Agent WebSocket connected
+
+stdout | services/agentStreaming/__tests__/agentRunStreamReconnection.spec.ts > AgentRunStreamReconnection > a restore while the stream is open sends one in-band snapshot of the new sequence, with no gap
+Agent WebSocket connected
+
+stdout | services/agentStreaming/__tests__/agentRunStreamReconnection.spec.ts > AgentRunStreamReconnection > a view whose cursor expired renews its snapshot: its stream drops and opens again, and the snapshot replaces the view
+Agent WebSocket connected
+
+stdout | services/agentStreaming/__tests__/agentRunStreamReconnection.spec.ts > AgentRunStreamReconnection > a view whose cursor expired renews its snapshot: its stream drops and opens again, and the snapshot replaces the view
+Agent WebSocket dropped: Agent stream is re-synchronizing.
+Agent WebSocket connected
+
+stdout | services/agentStreaming/__tests__/agentRunStreamReconnection.spec.ts > AgentRunStreamReconnection > a stopped run's snapshot is its whole stored conversation, and no frame follows it
+Agent WebSocket connected
+Agent WebSocket dropped: Agent stream frame 1 arrived before its snapshot.
+
+stderr | services/agentStreaming/__tests__/agentRunStreamReconnection.spec.ts > AgentRunStreamReconnection > a stopped run's snapshot is its whole stored conversation, and no frame follows it
+Agent stream frame 1 arrived before its snapshot.
+
+stdout | services/agentStreaming/__tests__/agentRunStreamReconnection.spec.ts > AgentRunStreamReconnection > P-004: a connect request during a wait connects at once; while held it attempts nothing
+Agent WebSocket connected
+Agent WebSocket disconnected: lost
+
+stdout | services/agentStreaming/__tests__/agentRunStreamReconnection.spec.ts > AgentRunStreamReconnection > P-004: a connect request during a wait connects at once; while held it attempts nothing
+Agent WebSocket connected
+Agent WebSocket disconnected: lost
+
+stdout | services/agentStreaming/__tests__/agentRunStreamReconnection.spec.ts > AgentRunStreamReconnection > P-005 and N-6: an owner-opened stream re-syncs after ≥ 30 s hidden; a waiting send and a waiting Stop are held until the rebind decides them (autobyteus-533 D-W7, autobyteus-540 D-3)
+Agent WebSocket connected
+
+stdout | services/agentStreaming/__tests__/agentRunStreamReconnection.spec.ts > AgentRunStreamReconnection > P-005 and N-6: an owner-opened stream re-syncs after ≥ 30 s hidden; a waiting send and a waiting Stop are held until the rebind decides them (autobyteus-533 D-W7, autobyteus-540 D-3)
+Agent WebSocket dropped: Agent stream is re-synchronizing.
+
+stdout | services/agentStreaming/__tests__/agentRunStreamReconnection.spec.ts > AgentRunStreamReconnection > P-005 and N-6: an owner-opened stream re-syncs after ≥ 30 s hidden; a waiting send and a waiting Stop are held until the rebind decides them (autobyteus-533 D-W7, autobyteus-540 D-3)
+Agent WebSocket connected
+
+stdout | services/agentStreaming/__tests__/agentRunStreamReconnection.spec.ts > AgentRunStreamReconnection > a short hide (< 30 s) of a connected stream does nothing
+Agent WebSocket connected
+
+stdout | services/agentStreaming/__tests__/agentRunStreamReconnection.spec.ts > AgentRunStreamReconnection > N-7: the context removed during a wait ends the attempt idle: no open, no retry, and a later connect is plain
+Agent WebSocket connected
+Agent WebSocket disconnected: lost
+
+stdout | services/agentStreaming/__tests__/agentRunStreamReconnection.spec.ts > AgentRunStreamReconnection > a non-retryable close (4004/4005) is not retried
+Agent WebSocket connected
+Agent WebSocket disconnected: lost
+
+stdout | services/agentStreaming/__tests__/agentRunStreamReconnection.spec.ts > AgentRunStreamReconnection > not reachable > a loss, then a failed attempt: not reachable; the stream bound again: reachable
+Agent WebSocket connected
+Agent WebSocket disconnected: lost
+
+stdout | services/agentStreaming/__tests__/agentRunStreamReconnection.spec.ts > AgentRunStreamReconnection > not reachable > a loss, then a failed attempt: not reachable; the stream bound again: reachable
+Agent WebSocket disconnected: lost
+
+stdout | services/agentStreaming/__tests__/agentRunStreamReconnection.spec.ts > AgentRunStreamReconnection > not reachable > a loss, then a failed attempt: not reachable; the stream bound again: reachable
+Agent WebSocket disconnected: lost
+
+stdout | services/agentStreaming/__tests__/agentRunStreamReconnection.spec.ts > AgentRunStreamReconnection > not reachable > a loss, then a failed attempt: not reachable; the stream bound again: reachable
+Agent WebSocket connected
+
+stdout | services/agentStreaming/__tests__/agentRunStreamReconnection.spec.ts > AgentRunStreamReconnection > not reachable > a loss that reconnects at its first attempt never shows it, and the next single loss neither
+Agent WebSocket connected
+Agent WebSocket disconnected: lost
+
+stdout | services/agentStreaming/__tests__/agentRunStreamReconnection.spec.ts > AgentRunStreamReconnection > not reachable > a loss that reconnects at its first attempt never shows it, and the next single loss neither
+Agent WebSocket connected
+Agent WebSocket disconnected: lost
+
+stdout | services/agentStreaming/__tests__/agentRunStreamReconnection.spec.ts > AgentRunStreamReconnection > not reachable > a loss that reconnects at its first attempt never shows it, and the next single loss neither
+Agent WebSocket connected
+
+stdout | services/agentStreaming/__tests__/agentRunStreamReconnection.spec.ts > AgentRunStreamReconnection > not reachable > a snapshot gap's reopen (one loss) and a re-synchronisation after ≥ 30 s hidden (no loss) never show it
+Agent WebSocket connected
+Agent WebSocket dropped: Agent stream sequence gap: expected 4, received 5.
+
+stderr | services/agentStreaming/__tests__/agentRunStreamReconnection.spec.ts > AgentRunStreamReconnection > not reachable > a snapshot gap's reopen (one loss) and a re-synchronisation after ≥ 30 s hidden (no loss) never show it
+Agent stream sequence gap: expected 4, received 5.
+
+stdout | services/agentStreaming/__tests__/agentRunStreamReconnection.spec.ts > AgentRunStreamReconnection > not reachable > a snapshot gap's reopen (one loss) and a re-synchronisation after ≥ 30 s hidden (no loss) never show it
+Agent WebSocket connected
+
+stdout | services/agentStreaming/__tests__/agentRunStreamReconnection.spec.ts > AgentRunStreamReconnection > not reachable > a snapshot gap's reopen (one loss) and a re-synchronisation after ≥ 30 s hidden (no loss) never show it
+Agent WebSocket dropped: Agent stream is re-synchronizing.
+
+stdout | services/agentStreaming/__tests__/agentRunStreamReconnection.spec.ts > AgentRunStreamReconnection > not reachable > a snapshot gap's reopen (one loss) and a re-synchronisation after ≥ 30 s hidden (no loss) never show it
+Agent WebSocket connected
+
+stdout | services/agentStreaming/__tests__/agentRunStreamReconnection.spec.ts > AgentRunStreamReconnection > not reachable > the node answers (a non-retryable close) or the stream is disposed: the mark goes
+Agent WebSocket connected
+Agent WebSocket disconnected: lost
+
+stdout | services/agentStreaming/__tests__/agentRunStreamReconnection.spec.ts > AgentRunStreamReconnection > not reachable > the node answers (a non-retryable close) or the stream is disposed: the mark goes
+Agent WebSocket disconnected: lost
+
+stdout | services/agentStreaming/__tests__/agentRunStreamReconnection.spec.ts > AgentRunStreamReconnection > not reachable > the node answers (a non-retryable close) or the stream is disposed: the mark goes
+Agent WebSocket disconnected: lost
+Agent WebSocket connected
+Agent WebSocket disconnected: lost
+
+stdout | services/agentStreaming/__tests__/agentRunStreamReconnection.spec.ts > AgentRunStreamReconnection > not reachable > the node answers (a non-retryable close) or the stream is disposed: the mark goes
+Agent WebSocket disconnected: lost
+
+stdout | services/agentStreaming/__tests__/agentRunStreamReconnection.spec.ts > agentRunStore.connectToAgentStream (P-004 through the store) > a history read during a wait shows the gap's events: it opens at once, and the snapshot carries them
+Agent WebSocket connected
+Agent WebSocket disconnected: lost
+
+stdout | services/agentStreaming/__tests__/agentRunStreamReconnection.spec.ts > agentRunStore.connectToAgentStream (P-004 through the store) > a history read during a wait shows the gap's events: it opens at once, and the snapshot carries them
+Agent WebSocket connected
+
+ ✓ services/agentStreaming/__tests__/agentRunStreamReconnection.spec.ts (17 tests) 36ms
+stderr | demo/__tests__/demoParticipantMessages.spec.ts
+Warning: KaTeX doesn't work in quirks mode. Make sure your website has a suitable doctype.
+
+stderr | composables/mobile/__tests__/useMobileKeyboardScrollRestore.spec.ts
+Warning: KaTeX doesn't work in quirks mode. Make sure your website has a suitable doctype.
+
+stdout | demo/__tests__/demoParticipantMessages.spec.ts
+serverStore: Initializing server config
+serverStore: Not in Electron environment. Skipping server initialization.
+
+stdout | composables/mobile/__tests__/useMobileKeyboardScrollRestore.spec.ts
+serverStore: Initializing server config
+serverStore: Not in Electron environment. Skipping server initialization.
+
+ ✓ demo/__tests__/demoParticipantMessages.spec.ts (6 tests) 16ms
+ ✓ composables/mobile/__tests__/useMobileKeyboardScrollRestore.spec.ts (4 tests) 19ms
+
+ Test Files  6 passed (6)
+      Tests  68 passed (68)
+   Start at  07:40:13
+   Duration  9.55s (transform 3.69s, setup 15.62s, collect 967ms, tests 339ms, environment 785ms, prepare 537ms)
+

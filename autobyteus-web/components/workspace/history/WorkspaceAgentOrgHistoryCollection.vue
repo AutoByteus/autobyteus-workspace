@@ -35,6 +35,24 @@
       <div v-if="isDefinitionExpanded(group.definitionId)" class="ml-3 mt-0.5 space-y-0.5">
         <div v-for="run in group.runs" :key="run.stableKey" class="rounded-md">
           <div class="group/org-row flex items-center justify-between rounded-md px-2 py-1 text-sm text-gray-700 hover:bg-gray-50">
+            <!-- The arrow only folds or unfolds the Org run; the row opens it (autobyteus-751). -->
+            <button
+              type="button"
+              class="mr-1 inline-flex h-3.5 w-3.5 flex-none items-center justify-center rounded text-gray-400 transition-colors hover:bg-gray-100 hover:text-gray-600 focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500"
+              :data-test="`agent-org-run-disclosure-${run.rootRunId}`"
+              :aria-expanded="isRunExpanded(run.rootRunId)"
+              :aria-controls="isRunExpanded(run.rootRunId) ? hierarchyId(run.rootRunId) : undefined"
+              :aria-label="runArrowLabel(run, group.name)"
+              :title="runArrowLabel(run, group.name)"
+              @click="toggleRun(run.rootRunId)"
+            >
+              <Icon
+                icon="heroicons:chevron-down-20-solid"
+                class="h-3.5 w-3.5 transition-transform"
+                :class="isRunExpanded(run.rootRunId) ? '' : '-rotate-90'"
+                aria-hidden="true"
+              />
+            </button>
             <button
               type="button"
               :data-test="`agent-org-run-open-${run.rootRunId}`"
@@ -47,15 +65,8 @@
               role="treeitem"
               @click="openRun(run)"
             >
-              <Icon
-                icon="heroicons:chevron-down-20-solid"
-                class="mr-1 h-3.5 w-3.5 flex-none text-gray-400 transition-transform"
-                :class="isRunExpanded(run.rootRunId) ? '' : '-rotate-90'"
-                :data-test="`agent-org-run-disclosure-${run.rootRunId}`"
-                aria-hidden="true"
-              />
               <span class="mr-1.5 h-2 w-2 flex-none rounded-full" :class="run.isActive ? 'bg-emerald-500' : 'bg-gray-300'" :aria-label="run.isActive ? t('workspace.agentOrg.history.running') : t('workspace.agentOrg.history.stopped')" />
-              <span class="truncate font-medium">{{ run.summary || t('workspace.agentOrg.history.newRun', { name: group.name }) }}</span>
+              <span class="truncate font-medium">{{ runLabel(run, group.name) }}</span>
             </button>
             <div class="ml-2 flex flex-none items-center gap-1">
               <button
@@ -132,6 +143,7 @@ const hierarchyId = (rootRunId: string) => `org-hierarchy-${encodeURIComponent(p
 const isDefinitionExpanded = (definitionId: string) => props.state.isAgentOrgDefinitionExpanded?.(props.workspaceId, definitionId) ?? false
 const toggleDefinition = (definitionId: string) => props.state.toggleAgentOrgDefinition?.(props.workspaceId, definitionId)
 const isRunExpanded = (rootRunId: string) => props.state.isAgentOrgRunExpanded?.(rootRunId) ?? false
+const toggleRun = (rootRunId: string) => props.state.toggleAgentOrgRun?.(rootRunId)
 const isRunSelected = (rootRunId: string) => props.state.isAgentOrgRunSelected?.(rootRunId) ?? false
 const isTerminating = (rootRunId: string) => props.state.isAgentOrgTerminating?.(rootRunId) ?? false
 const isDeleting = (rootRunId: string) => props.state.isAgentOrgDeleting?.(rootRunId) ?? false
@@ -144,15 +156,11 @@ const relative = (createdAt: string) => {
   if (seconds < 86400) return t('workspace.agentOrg.history.relativeHours', { count: Math.floor(seconds / 3600) })
   return t('workspace.agentOrg.history.relativeDays', { count: Math.floor(seconds / 86400) })
 }
+const runLabel = (run: AgentOrgRunHistoryItem, orgName: string) => run.summary || t('workspace.agentOrg.history.newRun', { name: orgName })
+const runArrowLabel = (run: AgentOrgRunHistoryItem, orgName: string) => t(isRunExpanded(run.rootRunId)
+  ? 'workspace.history.hierarchy.collapse' : 'workspace.history.hierarchy.expand', { name: runLabel(run, orgName) })
 const openRun = (run: AgentOrgRunHistoryItem) => {
-  props.state.toggleAgentOrgRun?.(run.rootRunId)
+  toggleRun(run.rootRunId)
   return props.actions.onOpenAgentOrgRun?.(run)
 }
 </script>
-
-<style scoped src="./treeRowLeave.css"></style>
-<style scoped>
-.org-execution-row { isolation: isolate; }
-.org-execution-row > :not(.hierarchy-branches) { position: relative; z-index: 2; }
-.org-execution-row.is-selected { border-radius: 0; background-color: #eef2ff; box-shadow: inset 2px 0 #6366f1; }
-</style>

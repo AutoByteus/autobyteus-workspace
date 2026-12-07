@@ -572,7 +572,29 @@ Principle 1 (trace each form of an entry), applied to **the state a fold starts 
 - **Notice it by:** a design that says "a reload goes through the same handlers". List every fold entry (`grep foldAgentFrames(`), note which ones fold into an existing view, and list the state outside the replaced data that the handlers read (here `context.state.compactionStatus`). Build probe frames from the server's writer, not by hand.
 
 
-### Case 42: A New Dependency Placed Without The Repository's Boundary Tests And Without The Owner That Already Does The Same Work (autobyteus-749 SR-007 → SR-010, CRR-005 CR-004)
+### Case 42: A Guard Against A Race The Existing Reconcile Already Excludes (autobyteus-695, CRR-001 CR-001)
+
+Principles 6 and 11.
+
+- **The design said (SR-002, after ARCH-REV-002 MP-001):** a Claude self-turn start that the runtime refuses while the agent's own turn is running waits for that turn's end: a new contract field `blockingTurnId`, `waitsForTerminalOf` on queued entries, `claimTerminalsSeen` on the claim, `observeTurnEnd`, and a head-of-line stop in `claimNext`. The premise: "`claimNextInput` decides from `lifecycleState.activeTurn` only; it does not consult `backend.getLifecycleSnapshot()`".
+- **What the code did:** `AgentRun.claimNextInput` calls `reconcileRecovery()` before every claim (`agent-run.ts` L360, the same at the base), which applies `backend.getLifecycleSnapshot()` to the lifecycle; the open turn is then seen, and `claimNext` returns nothing on a runtime without append. The wait guarded a state that no reachable sequence produced.
+- **The fix (SR-003):** the wait and its fields were removed; the lifecycle, reconciled before every claim, holds the requeued start. The contract docs say so.
+- **Why it mattered:** a second derivation of "the agent's turn blocks a start" (Principle 11), a contract field with no needed reader (Principle 17) and 34 lines that took a file to the size limit, all for an unreachable premise.
+- **Notice it by:** before guarding a decision against a race, trace every path into that decision, including what runs right before it (reconcile, refresh, re-read), at the cited lines; a premise of the form "X decides from A only" needs the call that would bring B in, read.
+
+### Case 43: A Disclosure Built For One Row Kind (autobyteus-751; from autobyteus-378/385)
+
+Principle 1 (several kinds or forms).
+
+- **The design said:** the Runs view's row has a disclosure cell whose chevron "folds or unfolds" the run's work (the approved autobyteus-378 spec, UIT-005). The implementation (autobyteus-385) made it a button for an Agent run only; for Team and Org runs it drew the chevron as decoration beside the row's button, and the row test asserted "the chevron is decoration". In the Workspaces view the Team and Org chevrons sat inside the row's button and did what the row did (open, select).
+- **What the user saw:** the arrow on the Project Task Manager run folded its work; the arrow on a Team he started did nothing. A Runs-view Org run could not be folded at all.
+- **The fix:** every arrow is a button that calls only its view's toggle for that kind (`toggleRun`, `toggleTeam`, `toggleAgentOrgRun`, `toggleAgentOrgTeam`); row clicks unchanged. Tests per kind.
+- **Why it mattered:** one control looked the same on every row and behaved three ways, for a month, under a test that pinned the broken kind.
+- **Notice it by:** a control shared by several row or subject kinds that is wired per kind (`v-if="kind === 'agent'"` for the working one, `v-else` for a picture); trace and test the control for each kind the spec names.
+
+### Case 44: A New Dependency Placed Without The Repository's Boundary Tests And Without The Owner That Already Does The Same Work (autobyteus-749 SR-007 → SR-010, CRR-005 CR-004)
+
+Cited as Case 42 in autobyteus-749's records.
 
 Principles 4 (capability-area reuse) and 9 (dependency direction).
 

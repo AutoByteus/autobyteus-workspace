@@ -1,0 +1,30 @@
+# IMP-09 rendered self-check of the changed rows (real components, real Tailwind CSS, Chromium via the agent browser)
+# Steps: copy IMP-09-preview-page.vue to autobyteus-web/pages/impl-751-arrow-preview.vue (temporary, removed after);
+#        node_modules/.bin/nuxi dev --host 127.0.0.1 --port <free>; open /impl-751-arrow-preview; scripted clicks below.
+# Commit: d6aa025849 (run on the uncommitted working tree that was then committed unchanged as d6aa025849; base 414de4c888)
+# Environment: macOS, Nuxt dev server, Chromium tab of the agent browser; viewport 1280x900 CSS px, DPR 2
+# Date: 2026-12-07
+# The page records every row action in its "opened=… selected=…" line.
+
+1. Initial (IMP-09-rendered-folded.png): Runs view Agent (unfolded), Team and Org (folded) all show an arrow; Workspaces Team run and Org run arrows folded.
+2. Arrow clicks (one click each, 500 ms apart), aria-expanded before -> after, then the page's action line:
+   runs team arrow   BUTTON "Collapse Marketing Team"     false -> true   opened=- selected=-   (team tree mounted: true)
+   runs org arrow    BUTTON "Collapse Delivery Org"       false -> true   opened=- selected=-   (org tree mounted: true; 1 Org-Team arrow inside)
+   ws team arrow     BUTTON "Collapse Launch campaign"    false -> true   opened=- selected=-
+   ws org arrow      BUTTON "Collapse Delivery Org run"   false -> true   opened=- selected=-
+   ws org-team arrow BUTTON "Collapse team"               false -> true   opened=- selected=-
+   ws org-team arrow BUTTON "Expand team"                 true -> false   opened=- selected=-
+   Result screenshot (fresh full-page paint): IMP-09-rendered-after-arrow-clicks.png. Both views show the same tree, the
+   folded Org Team without its members.
+   Note: IMP-09-stale-paint-not-product.png is a viewport capture taken just after the fold. It still showed the leaving
+   member rows, but the DOM held no such element (only one "lead" in the Workspaces view, at y=419). A full-page capture
+   repainted it correctly. That is a capture artifact of the background tab, not product behavior.
+3. Geometry (left, top, width, height in CSS px): Runs arrows Agent [28,95,14,14], Team [28,199,14,14], Org [28,273,14,14]
+   (one column, same size); Workspaces Team-definition chevron [376,158,14,14]; Team run arrow [388,188,14,14]; Org run
+   arrow [388,304,14,14] (the old icon's place: first item of the row at px-2 under ml-3); Org Team arrow [414,512,14,14].
+4. Focus: every new arrow is a BUTTON with tabIndex 0 that takes focus; the Org Team row is a DIV treeitem with tabIndex 0.
+5. Row clicks unchanged: Runs Team main button -> runs:onSelectTeam; Runs Org main button -> runs:onOpenAgentOrgRun;
+   Workspaces Team row -> onSelectTeam (aria-expanded true -> false through the page's select stub: a selected Team folds);
+   Workspaces Org Team row -> onSelectAgentOrgMember('/team').
+Not exercised here: native keyboard activation (Enter/Space on a focused button) and focus-visible rings. A script cannot
+produce trusted key events. The component tests cover that the arrow's keydown does not reach the row.

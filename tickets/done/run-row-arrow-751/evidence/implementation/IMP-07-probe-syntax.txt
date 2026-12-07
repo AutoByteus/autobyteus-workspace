@@ -1,0 +1,12 @@
+# IMP-07 probe syntax
+# Command: node --check autobyteus-web/tests/e2e/<each changed probe>.mjs
+# Commit: d6aa025849 (run on the uncommitted working tree that was then committed unchanged as d6aa025849; base 414de4c888)
+# Environment: macOS 26.5.2, node v22.23.1, pnpm; worktree run-row-arrow-751
+# Date: 2026-12-07
+
+ok owner-scoped-file-reads-probe
+ok delegated-launch-defaults-probe
+ok remote-runs-in-tree-probe
+ok mobile-definition-avatar-cases
+ok mobile-person-avatar-cases
+ok mobile-shell-probe

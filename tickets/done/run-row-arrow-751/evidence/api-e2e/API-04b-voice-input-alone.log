@@ -1,0 +1,29 @@
+Mon Dec  7 09:35:40 UTC 2026
+10:35  up 5 days, 16:59, 9 users, load averages: 314.59 341.19 268.89
+7010782630d9266e8c036414b0d5e42dce799bae
+isElectronBuild false
+[Electron Module] Skipping electron module setup: BUILD_TARGET is not electron
+Duplicated imports "getters", the one from "/Users/normy/autobyteus_org/autobyteus-worktrees/run-row-arrow-751-api-e2e/autobyteus-web/stores/agentTeamContextsStore.ts" has been ignored and "/Users/normy/autobyteus_org/autobyteus-worktrees/run-row-arrow-751-api-e2e/autobyteus-web/stores/serverStore.ts" is used
+Duplicated imports "getters", the one from "/Users/normy/autobyteus_org/autobyteus-worktrees/run-row-arrow-751-api-e2e/autobyteus-web/stores/agentSelectionStore.ts" has been ignored and "/Users/normy/autobyteus_org/autobyteus-worktrees/run-row-arrow-751-api-e2e/autobyteus-web/stores/serverStore.ts" is used
+Duplicated imports "actions", the one from "/Users/normy/autobyteus_org/autobyteus-worktrees/run-row-arrow-751-api-e2e/autobyteus-web/stores/agentRunStore.ts" has been ignored and "/Users/normy/autobyteus_org/autobyteus-worktrees/run-row-arrow-751-api-e2e/autobyteus-web/stores/semanticMemoryFolderStore.ts" is used
+
+ RUN  v3.2.7 /Users/normy/autobyteus_org/autobyteus-worktrees/run-row-arrow-751-api-e2e/autobyteus-web
+
+Duplicated imports "getters", the one from "/Users/normy/autobyteus_org/autobyteus-worktrees/run-row-arrow-751-api-e2e/autobyteus-web/stores/agentTeamContextsStore.ts" has been ignored and "/Users/normy/autobyteus_org/autobyteus-worktrees/run-row-arrow-751-api-e2e/autobyteus-web/stores/serverStore.ts" is used
+Duplicated imports "getters", the one from "/Users/normy/autobyteus_org/autobyteus-worktrees/run-row-arrow-751-api-e2e/autobyteus-web/stores/agentSelectionStore.ts" has been ignored and "/Users/normy/autobyteus_org/autobyteus-worktrees/run-row-arrow-751-api-e2e/autobyteus-web/stores/serverStore.ts" is used
+Duplicated imports "actions", the one from "/Users/normy/autobyteus_org/autobyteus-worktrees/run-row-arrow-751-api-e2e/autobyteus-web/stores/agentRunStore.ts" has been ignored and "/Users/normy/autobyteus_org/autobyteus-worktrees/run-row-arrow-751-api-e2e/autobyteus-web/stores/semanticMemoryFolderStore.ts" is used
+stdout | tests/integration/voice-input-extension.integration.test.ts
+AgentFactory (Singleton) initialized.
+
+(node:50387) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+stderr | tests/integration/voice-input-extension.integration.test.ts > voice input extension integration (renderer → node action route → Extension Manager) > reports no speech, and hides the microphone at once when Voice Input was turned off elsewhere
+EXTENSION_FAILED: voice-input: server/index.mjs could not be loaded: Cannot find module '/private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/voice-input-extension-integration-LGCm91/extensions/voice-input/package/server/index.mjs?load=3' imported from '/Users/normy/autobyteus_org/autobyteus-worktrees/run-row-arrow-751-api-e2e/autobyteus-server-ts/src/extensions/server-parts/server-part-host.ts'
+
+ ✓ tests/integration/voice-input-extension.integration.test.ts (2 tests) 281ms
+
+ Test Files  1 passed (1)
+      Tests  2 passed (2)
+   Start at  10:35:43
+   Duration  4.06s (transform 1.91s, setup 111ms, collect 3.44s, tests 281ms, environment 0ms, prepare 52ms)
+

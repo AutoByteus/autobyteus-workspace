@@ -1,0 +1,38 @@
+{
+  "startedAt": "2026-12-07T11:44:05.571Z",
+  "executablePath": "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome",
+  "cases": {
+    "SDV-07": {
+      "result": "Pass",
+      "description": "CR-461-076, SR-083 (FU-031): a running delegated Team opens from its own row, at its coordinator, in Agent, Team and Org delegators",
+      "details": {
+        "agent": "opened",
+        "team": "opened",
+        "org": "opened"
+      }
+    }
+  },
+  "cleanup": {
+    "browser": "closed",
+    "frontend": {
+      "pid": 20977,
+      "status": "terminated",
+      "exit": "SIGTERM"
+    },
+    "backend": {
+      "pid": 20959,
+      "status": "terminated",
+      "exit": 0
+    },
+    "dataRootRemoved": true
+  },
+  "failures": [],
+  "stack": {
+    "backendUrl": "http://127.0.0.1:56695",
+    "frontendUrl": "http://127.0.0.1:56696",
+    "dataRoot": "/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/stopped-delegator-views-sOSfh4"
+  },
+  "browserVersion": "158.0.8127.108",
+  "result": "Pass",
+  "finishedAt": "2026-12-07T11:44:35.466Z"
+}

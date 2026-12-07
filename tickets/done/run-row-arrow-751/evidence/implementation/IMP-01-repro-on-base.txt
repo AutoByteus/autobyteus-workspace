@@ -1,0 +1,15 @@
+# IMP-01 reproduction on base (before the fix)
+# Command: cp evidence/repro/RunListRow.arrow-751.repro.spec.ts autobyteus-web/components/runList/__tests__/RunListRow.arrow-751.spec.ts && pnpm exec cross-env NUXT_TEST=true vitest run components/runList/__tests__/RunListRow.arrow-751.spec.ts --maxWorkers=1
+# Commit: 414de4c888 (base source, before any component change)
+# Environment: macOS 26.5.2, node v22.23.1, pnpm; worktree run-row-arrow-751
+# Date: 2026-12-07
+
+# Note: run on 414de4c888 source (no component change yet); output copied from the terminal.
+   ✓ ... agent run, selected=true: a click on the arrow flips its delegated work and opens nothing 28ms
+   ✓ ... agent run, selected=false: a click on the arrow flips its delegated work and opens nothing 6ms
+   × ... team run, selected=true: a click on the arrow flips its delegated work and opens nothing 7ms
+   × ... team run, selected=false: a click on the arrow flips its delegated work and opens nothing 3ms
+   × ... org run, selected=true: a click on the arrow flips its delegated work and opens nothing 3ms
+   × ... org run, selected=false: a click on the arrow flips its delegated work and opens nothing 2ms
+ Test Files  1 failed (1)
+      Tests  4 failed | 2 passed (6)

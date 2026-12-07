@@ -1,0 +1,21 @@
+{
+  "schemaVersion": 1,
+  "ok": true,
+  "command": "start",
+  "result": {
+    "instanceId": "iso-57594-53f4",
+    "pid": 4642,
+    "executablePath": "/Users/normy/autobyteus_org/autobyteus-worktrees/run-row-arrow-751-api-e2e/autobyteus-web/electron-dist/mac-arm64/AutoByteus.app/Contents/MacOS/AutoByteus",
+    "backendUrl": "http://127.0.0.1:57595",
+    "graphqlUrl": "http://127.0.0.1:57595/graphql",
+    "controlEndpoint": "http://127.0.0.1:57594",
+    "controlPort": 57594,
+    "serverPort": 57595,
+    "dataRoot": "/private/tmp/api751/desk/root",
+    "ownsDataRoot": false,
+    "keepDataRoot": false,
+    "testUpdateFeedUrl": null,
+    "databaseUrl": "file:/private/tmp/api751/desk/root/server-data/db/production.db",
+    "logPath": "/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/autobyteus-isolated-app/iso-57594-53f4.log"
+  }
+}

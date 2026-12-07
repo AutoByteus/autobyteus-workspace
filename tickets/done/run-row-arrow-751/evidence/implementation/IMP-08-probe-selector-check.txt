@@ -1,0 +1,7 @@
+# IMP-08 Runs-view probe unfold selector against a sample DOM (jsdom)
+# Command: cd autobyteus-web && node ../tickets/in-progress/run-row-arrow-751/evidence/implementation/IMP-08-probe-selector-check.cjs
+# Commit: d6aa025849 (run on the uncommitted working tree that was then committed unchanged as d6aa025849; base 414de4c888)
+# Environment: macOS 26.5.2, node v22.23.1, pnpm; worktree run-row-arrow-751
+# Date: 2026-12-07
+
+runs-view loop clicks: a1,t2,o2,ot1

@@ -1,0 +1,60 @@
+import XCTest
+
+/// ticket-738 PROBE (never committed; removed after the D-1 measurement): pairs once with the throwaway node, opens a
+/// run, types and sends; records where "Back to runs" is and whether it returns to the list, for TICKET738_FIX
+/// none, page and native (the app logs `T738DIAG` lines; see Ticket738KeyboardDiag).
+final class Ticket738KeyboardProbe: XCTestCase {
+    override func setUp() { continueAfterFailure = true }
+
+    func test0Pair() throws {
+        let path = try XCTUnwrap(ProcessInfo.processInfo.environment["TICKET738_SECRETS"])
+        let secrets = try JSONSerialization.jsonObject(with: Data(contentsOf: URL(fileURLWithPath: path))) as? [String: Any] ?? [:]
+        let link = try XCTUnwrap(secrets["pairingLink"] as? String)
+        let app = XCUIApplication()
+        app.launchEnvironment["AUTOBYTEUS_RESET_SAVED_NODES"] = "1"
+        app.launch()
+        XCTAssertTrue(app.buttons["start.scan"].waitForExistence(timeout: 60))
+        var components = URLComponents(); components.scheme = "autobyteus"; components.host = "open"
+        components.queryItems = [URLQueryItem(name: "input", value: link)]
+        XCUIDevice.shared.system.open(components.url!)
+        let allow = XCUIApplication(bundleIdentifier: "com.apple.springboard").buttons.matching(NSPredicate(format: "label IN {'Open', 'Öffnen'}")).firstMatch
+        if allow.waitForExistence(timeout: 5) { allow.tap() }
+        print("CHECK paired \(app.webViews.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Video Checker'")).firstMatch.waitForExistence(timeout: 90))")
+    }
+
+    func test1None() { sendAndGoBack("none") }
+    func test2Page() { sendAndGoBack("page") }
+    func test3Native() { sendAndGoBack("native") }
+    func test4Font16() { sendAndGoBack("font16") }
+    func test5Font16Page() { sendAndGoBack("font16page") }
+
+    private func sendAndGoBack(_ fix: String) {
+        XCUIDevice.shared.orientation = .portrait
+        let app = XCUIApplication()
+        app.launchEnvironment["TICKET738_FIX"] = fix
+        app.launch()
+        let row = app.webViews.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Video Checker'")).firstMatch
+        guard row.waitForExistence(timeout: 90) else { print("CHECK \(fix) run-list false"); return }
+        row.tap()
+        let back = app.webViews.buttons["Back to runs"]
+        guard back.waitForExistence(timeout: 60) else { print("CHECK \(fix) run-open false"); return }
+        print("BACK-FRAME \(fix) before \(back.frame)")
+        let field = app.webViews.staticTexts.matching(NSPredicate(format: "label BEGINSWITH 'Ask anything'")).firstMatch
+        guard field.waitForExistence(timeout: 20) else { print("CHECK \(fix) composer false"); return }
+        field.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap(); sleep(2)
+        print("BACK-FRAME \(fix) keyboard-open \(back.frame)")
+        app.typeText("ECHO_INPUT KEYBOARD-738 \(fix)")
+        app.webViews.buttons["Send message"].tap()
+        sleep(6)
+        print("BACK-FRAME \(fix) after-send \(back.frame) keyboard=\(app.keyboards.count)")
+        attach(app, "\(fix)-after-send")
+        back.tap()
+        let returned = app.webViews.buttons["New run"].waitForExistence(timeout: 10)
+        print("CHECK \(fix) back-returns \(returned)")
+        attach(app, "\(fix)-after-back")
+    }
+
+    private func attach(_ app: XCUIApplication, _ name: String) {
+        let a = XCTAttachment(screenshot: XCUIScreen.main.screenshot()); a.name = name; a.lifetime = .keepAlways; add(a)
+    }
+}

@@ -13,11 +13,11 @@ const LAUNCH_MESSAGES: Array<[string, string, string, string[]]> = [
   ['content_writer', 'launch_lead', 'Both drafts are ready for your review.', ['launch/announcement.md', 'launch/pilot-email.md']],
   ['release_manager', 'launch_lead', 'Checklist done. Two items wait for the connector 2.4 build.', ['launch/checklist.md']],
 ]
-export function demoParticipantMessages(node: { id: string; key: string; name: string }, members: Array<{ id: string; name: string }>, at: number, team: Team = null): { messages: Entry[]; pastParticipants: Entry[] } | null {
+export function demoParticipantMessages(node: { id: string; key: string; name: string }, members: Array<{ id: string; name: string }>, at: number, team: Team = null): { messages: Entry[] } {
   if (!node.key.startsWith('product-launch-org-1/')) {
     // Any other member: the messages with its Team's coordinator about the Team's work.
     const lead = members.find((member) => member.id !== node.id)
-    if (!lead) return { messages: [], pastParticipants: [] }
+    if (!lead) return { messages: [] }
     const row = (n: number, from: { id: string }, to: { id: string }, content: string, files: string[] = []): Entry => ({
       messageId: `${node.id}-demo-m${n}`, senderAgentRunId: from.id, receiverAgentRunId: to.id, content, messageType: 'direct_message',
       referenceFiles: files, createdAt: new Date(at + (n + 1) * 90_000).toISOString(),
@@ -25,7 +25,7 @@ export function demoParticipantMessages(node: { id: string; key: string; name: s
     return { messages: [
       row(0, lead, node, team ? `${team.summary}. Please take your part.` : 'Please take your part of the Task.', ['README.md']),
       row(1, node, lead, 'My part is done; the result is in the folder.'),
-    ], pastParticipants: [] }
+    ] }
   }
   const byName = new Map(members.map((member) => [member.name, member]))
   const messages = LAUNCH_MESSAGES
@@ -34,6 +34,6 @@ export function demoParticipantMessages(node: { id: string; key: string; name: s
       messageId: `${node.id}-demo-m${n}`, senderAgentRunId: byName.get(from)?.id ?? from, receiverAgentRunId: byName.get(to)?.id ?? to,
       content, messageType: 'direct_message', referenceFiles: files, createdAt: new Date(at + (n + 1) * 90_000).toISOString(),
     }))
-  return { messages, pastParticipants: [] }
+  return { messages }
 }
 

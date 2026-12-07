@@ -749,7 +749,7 @@ describe('RunSectionPanel', () => {
     expect(wrapper.find('[data-test="workspace-team-definition-row-team-def-1"]').attributes('aria-expanded')).toBe('false');
   });
 
-  it('keeps the individual team run disclosure chevron visually consistent with the parent team chevron', async () => {
+  it('folds a team run with its own arrow, sized like the parent team chevron, and opens it from the row', async () => {
     runHistoryState.teamNodesByWorkspace['/ws/a'] = [
       {
         teamRunId: 'team-1',
@@ -789,29 +789,41 @@ describe('RunSectionPanel', () => {
     const teamRow = wrapper.get('[data-test="workspace-team-row-team-1"]');
     expect(teamRow.attributes('aria-expanded')).toBe('false');
 
-    const teamRunDisclosure = wrapper.get('[data-test="workspace-team-run-disclosure"]');
-    expect(teamRunDisclosure.classes()).toEqual(expect.arrayContaining([
-      'h-3.5',
-      'w-3.5',
-      'text-gray-400',
-      '-rotate-90',
-    ]));
-    expect(teamRunDisclosure.classes()).not.toContain('h-5');
-    expect(teamRunDisclosure.classes()).not.toContain('w-5');
-    expect(teamRunDisclosure.classes()).not.toContain('text-indigo-500');
-    expect(teamRunDisclosure.classes()).not.toContain('text-indigo-600');
-    expect(teamRunDisclosure.classes()).not.toContain('rounded-md');
-    expect(teamRunDisclosure.classes()).not.toContain('border');
-    expect(teamRunDisclosure.classes()).not.toContain('shadow-sm');
+    // The arrow is its own button beside the row's button, the size and grey of the parent chevron (autobyteus-751).
+    const teamRunArrow = wrapper.get('[data-test="workspace-team-run-disclosure"]');
+    expect(teamRunArrow.element.tagName).toBe('BUTTON');
+    expect(teamRow.element.contains(teamRunArrow.element)).toBe(false);
+    expect(teamRunArrow.attributes('aria-expanded')).toBe('false');
+    expect(teamRunArrow.attributes('aria-label')).toBe('Expand Team summary');
+    expect(teamRunArrow.classes()).toEqual(expect.arrayContaining(['h-3.5', 'w-3.5', 'text-gray-400']));
+    for (const absent of ['h-5', 'w-5', 'text-indigo-500', 'text-indigo-600', 'rounded-md', 'border', 'shadow-sm']) {
+      expect(teamRunArrow.classes()).not.toContain(absent);
+    }
+    const chevron = () => wrapper.get('[data-test="workspace-team-run-disclosure"] > *');
+    expect(chevron().classes()).toContain('-rotate-90');
 
+    // The arrow only folds and unfolds: it opens nothing.
+    await teamRunArrow.trigger('click');
+    await flushPromises();
+    expect(teamRow.attributes('aria-expanded')).toBe('true');
+    expect(teamRunArrow.attributes('aria-expanded')).toBe('true');
+    expect(teamRunArrow.attributes('aria-label')).toBe('Collapse Team summary');
+    expect(chevron().classes()).toContain('rotate-0');
+    expect(wrapper.find('[data-test="workspace-team-member-team-1-/super_agent"]').exists()).toBe(true);
+    expect(selectionStoreMock.selectRun).not.toHaveBeenCalled();
+    expect(wrapper.emitted('run-selected')).toBeUndefined();
+    await teamRunArrow.trigger('click');
+    await flushPromises();
+    expect(teamRow.attributes('aria-expanded')).toBe('false');
+    expect(wrapper.find('[data-test="workspace-team-member-team-1-/super_agent"]').exists()).toBe(false);
+    expect(selectionStoreMock.selectRun).not.toHaveBeenCalled();
+
+    // The row still opens the Team run and unfolds it (REQ-007).
     await teamRow.trigger('click');
     await flushPromises();
 
     expect(teamRow.attributes('aria-expanded')).toBe('true');
-    expect(wrapper.get('[data-test="workspace-team-run-disclosure"]').classes()).toEqual(expect.arrayContaining([
-      'rotate-0',
-      'text-gray-400',
-    ]));
+    expect(selectionStoreMock.selectRun).toHaveBeenCalledWith('team-1', 'team');
     expect(wrapper.find('[data-test="workspace-team-member-team-1-/super_agent"]').exists()).toBe(true);
   });
 

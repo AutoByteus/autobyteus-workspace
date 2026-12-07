@@ -40,7 +40,8 @@ const RUN_ANSWERS = {
 };
 const runStatusAnswer = (ref) => {
   const known = RUN_ANSWERS[`${ref.kind}:${ref.runId}`];
-  return { kind: ref.kind, runId: ref.runId, answer: 'ok', node: null, status: known?.status ?? 'offline', backgroundTasksRunning: 0,
+  // `lastActivityAt: null`: no event yet (autobyteus-688 C-8 made the field required; baseline fix, autobyteus-751 API/E2E).
+  return { kind: ref.kind, runId: ref.runId, answer: 'ok', node: null, status: known?.status ?? 'offline', backgroundTasksRunning: 0, lastActivityAt: null,
     agents: Object.entries(known?.agents ?? {}).map(([agentRunId, status]) => ({ agentRunId, status, backgroundTasksRunning: 0 })) };
 };
 
@@ -199,6 +200,15 @@ try {
         teamDefinitions: [],
       },
     };
+
+    // This computer's Voice Input (installed, on and ready), answered here too (baseline fix, autobyteus-751 API/E2E):
+    // the app's own start-up availability read runs before the fixture page stubs `window.fetch`, and its answer, not the
+    // page's, is the one the voice store kept; with no `extensions` the microphone never showed (BG-BROWSER-006A..007).
+    if (query.includes('GetExtensions')) {
+      await route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ data: { extensions: { catalog: 'verified', platform: 'darwin-arm64',
+        extensions: [{ id: 'voice-input', state: 'installed', enabled: true, ready: true }] } } }) });
+      return;
+    }
 
     // The rich Team's tree (the other Teams are never expanded here: their own rows serve).
     if (query.includes('runTree')) {

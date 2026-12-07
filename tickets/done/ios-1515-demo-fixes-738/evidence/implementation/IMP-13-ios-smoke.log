@@ -1,0 +1,18 @@
+# IMP-13 full iOS simulator smoke on HEAD 8d84962915 (2026-12-07T07:03:14Z)
+# Command: IOS_SIMULATOR_NAME="738 impl iPhone 17" AUTOBYTEUS_FAKE_NODE_PORT=29738 autobyteus-ios/scripts/ios-simulator-smoke.sh $PWD/autobyteus-ios/build/smoke-738
+# Fake node and demo only; no pairing links. Excerpt of xcodebuild-test.log:
+Test Case '-[AutoByteusMobileUITests.AutoByteusMobileUITests testFakeNodeOpensAndRestoresWithFakeMobileMarker]' passed (24.891 seconds).
+Test Case '-[AutoByteusMobileUITests.AutoByteusMobileUITests testUnreachableNodeShowsNativeDiagnosticWhenSmokeEnvironmentIsPresent]' passed (18.644 seconds).
+	 Executed 2 tests, with 0 failures (0 unexpected) in 43.535 (43.538) seconds
+Test Case '-[AutoByteusMobileUITests.DemoUITests testAKeptShareIsUsedOnce]' passed (13.308 seconds).
+Test Case '-[AutoByteusMobileUITests.DemoUITests testFirstScreen]' passed (6.287 seconds).
+Test Case '-[AutoByteusMobileUITests.DemoUITests testScanningTheDemoCodeOpensTheDemo]' passed (7.962 seconds).
+Test Case '-[AutoByteusMobileUITests.DemoUITests testTheDemoLinkOpensTheDemo]' passed (23.271 seconds).
+Test Case '-[AutoByteusMobileUITests.DemoUITests testTheDemoOpensATeamAMemberAndAnOrg]' passed (24.056 seconds).
+Test Case '-[AutoByteusMobileUITests.DemoUITests testTheDemoWebViewBlocksTheNetwork]' passed (6.143 seconds).
+Test Case '-[AutoByteusMobileUITests.DemoUITests testTryDemoThenLeaveDemoThenColdLaunch]' passed (19.069 seconds).
+	 Executed 7 tests, with 0 failures (0 unexpected) in 100.096 (100.105) seconds
+	 Executed 9 tests, with 0 failures (0 unexpected) in 143.631 (143.646) seconds
+	 Executed 9 tests, with 0 failures (0 unexpected) in 143.631 (143.647) seconds
+** TEST SUCCEEDED **
+# script: exit 0

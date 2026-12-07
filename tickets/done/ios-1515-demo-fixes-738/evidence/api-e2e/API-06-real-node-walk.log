@@ -1,0 +1,52 @@
+# API-06 real-node walk (Ticket734RealNodeWalkProbe probe copy; prefix new-1515-372 is the copy's own label) — excerpt
+# commit 1171aff2e5 + untracked probes; Release 1.5.15 (380); '738 api iPhone 17' iOS 26.1; throwaway node ticket-734-node.mjs (env -i, LAN address); xcodebuild test-without-building -only-testing:AutoByteusMobileUITests/Ticket734RealNodeWalkProbe; 2026-12-07
+CHECK new-1515-372 paste-pairs-run-list true
+Test Case '-[AutoByteusMobileUITests.Ticket734RealNodeWalkProbe test0PairsByPastingTheLink]' passed (80.005 seconds).
+CHECK new-1515-372 link-pairs-run-list true
+Test Case '-[AutoByteusMobileUITests.Ticket734RealNodeWalkProbe test1PairsByTheLink]' passed (22.100 seconds).
+CHECK new-1515-372 run-list true
+CHECK new-1515-372 team-row true
+CHECK new-1515-372 run-opens true
+CHECK new-1515-372 run-message true
+Test Case '-[AutoByteusMobileUITests.Ticket734RealNodeWalkProbe testARunListAndARun]' passed (10.559 seconds).
+CHECK new-1515-372 open-Video Checker true
+CHECK new-1515-372 viewer-ref-642.md true
+Test Case '-[AutoByteusMobileUITests.Ticket734RealNodeWalkProbe testBFilesViewer]' passed (38.074 seconds).
+CHECK new-1515-372 open-Video Checker true
+CHECK new-1515-372 native-player true
+CHECK new-1515-372 plays true
+CHECK new-1515-372 player-closes true
+Test Case '-[AutoByteusMobileUITests.Ticket734RealNodeWalkProbe testCMediaFromTheChatLink]' passed (31.213 seconds).
+CHECK new-1515-372 team-opens true
+CHECK new-1515-372 lead-message true
+CHECK new-1515-372 messages-reference true
+CHECK new-1515-372 member-opens true
+CHECK new-1515-372 member-name true
+CHECK new-1515-372 member-received-message true
+CHECK new-1515-372 member-reply true
+Test Case '-[AutoByteusMobileUITests.Ticket734RealNodeWalkProbe testDTeamAndMember]' passed (60.861 seconds).
+CHECK new-1515-372 new-run-opens true
+CHECK new-1515-372 new-run-message-shows true
+CHECK new-1515-372 new-run-reply true
+Test Case '-[AutoByteusMobileUITests.Ticket734RealNodeWalkProbe testENewRun]' passed (83.588 seconds).
+CHECK new-1515-372 open-Reference Team true
+CHECK new-1515-372 live-message-after-node-back true
+CHECK new-1515-372 offline-send-visible-after-back true
+Test Case '-[AutoByteusMobileUITests.Ticket734RealNodeWalkProbe testF2NodeStoppedSendThenLiveAfterBack]' passed (102.056 seconds).
+CHECK new-1515-372 open-Reference Team true
+CHECK new-1515-372 recovers-while-open true
+Test Case '-[AutoByteusMobileUITests.Ticket734RealNodeWalkProbe testFNodeStoppedWhileOpenThenBack]' passed (89.520 seconds).
+CHECK new-1515-372 cant-reach-shows true
+CHECK new-1515-372 recovers-after-cant-reach true
+Test Case '-[AutoByteusMobileUITests.Ticket734RealNodeWalkProbe testGNodeStoppedAtLaunchCantReachThenBack]' passed (22.993 seconds).
+CHECK new-1515-372 open-Video Checker true
+CHECK new-1515-372 same-screen-after-return true
+CHECK new-1515-372 live-after-return true
+CHECK new-1515-372 restore-after-relaunch true
+Test Case '-[AutoByteusMobileUITests.Ticket734RealNodeWalkProbe testHLeaveTheAppAndComeBack]' passed (85.202 seconds).
+CHECK new-1515-372 start-with-saved-node true
+CHECK new-1515-372 node-removed true
+Test Case '-[AutoByteusMobileUITests.Ticket734RealNodeWalkProbe testZRemovesTheNode]' passed (16.288 seconds).
+	 Executed 12 tests, with 0 failures (0 unexpected) in 642.459 (642.473) seconds
+	 Executed 12 tests, with 0 failures (0 unexpected) in 642.459 (642.477) seconds
+	 Executed 12 tests, with 0 failures (0 unexpected) in 642.459 (642.478) seconds

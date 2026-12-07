@@ -24,13 +24,25 @@ import {
   extensionRoutesApp,
 } from '../../../autobyteus-server-ts/tests/fixtures/extension-packages'
 
-const { addToastMock, manager } = vi.hoisted(() => ({ addToastMock: vi.fn(), manager: { current: null as ExtensionManager | null } }))
+const { addToastMock, manager, inFlightLists } = vi.hoisted(() => ({
+  addToastMock: vi.fn(), manager: { current: null as ExtensionManager | null }, inFlightLists: new Set<Promise<unknown>>(),
+}))
 vi.mock('~/composables/useToasts', () => ({ useToasts: () => ({ addToast: addToastMock }) }))
 vi.mock('~/stores/nodeStore', () => ({
   useNodeStore: () => ({ getEntryById: (id: string) => (id === 'embedded-local' ? { id, baseUrl: 'http://127.0.0.1:29695' } : null) }),
 }))
+// The store's own refresh after EXTENSION_OFF is not awaited (product behavior), so its list can still be running when a
+// test ends. Each list is recorded here and the teardown waits for it: a list that ran after stopAll() would load the
+// server part again from the folder being removed (autobyteus-751 API-04, baseline fix).
 vi.mock('~/services/nodeCollaboration/directNodeApolloClient', () => ({
-  directNodeApolloClient: () => ({ query: async () => ({ data: { extensions: await manager.current!.list({ refreshCatalog: false }) } }) }),
+  directNodeApolloClient: () => ({
+    query: () => {
+      const list = (async () => ({ data: { extensions: await manager.current!.list({ refreshCatalog: false }) } }))()
+      inFlightLists.add(list)
+      list.then(() => inFlightLists.delete(list), () => inFlightLists.delete(list))
+      return list
+    },
+  }),
 }))
 
 import { useVoiceInputStore } from '~/stores/voiceInputStore'
@@ -96,6 +108,7 @@ describe('voice input extension integration (renderer → node action route → 
   })
 
   afterEach(async () => {
+    while (inFlightLists.size) await Promise.allSettled([...inFlightLists])
     vi.unstubAllGlobals()
     await app.close()
     await manager.current?.stopAll()

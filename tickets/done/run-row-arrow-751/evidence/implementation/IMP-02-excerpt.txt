@@ -1,0 +1,5 @@
+ Test Files  1 failed | 31 passed (32)
+      Tests  391 passed (391)
+22:  message: [32m'Failed to resolve entry for package "@autobyteus/application-sdk-contracts". The package may have incorrect main/module/exports specified in its package.json.'[39m,
+23:  stack: [32m'Error: Failed to resolve entry for package "@autobyteus/application-sdk-contracts". The package may have incorrect main/module/exports specified in its package.json.\n'[39m +
+56:  message: [32m'Failed to resolve entry for package "@autobyteus/application-sdk-contracts". The package may have incorrect main/module/exports specified in its package.json.'[39m,

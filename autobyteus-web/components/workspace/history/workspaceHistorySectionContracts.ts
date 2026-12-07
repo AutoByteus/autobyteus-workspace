@@ -30,6 +30,7 @@ export interface WorkspaceHistorySectionState {
   isTeamDefinitionExpanded: (workspaceId: string, groupKey: string) => boolean;
   toggleTeamDefinition: (workspaceId: string, groupKey: string) => void;
   isTeamExpanded: (teamRunId: string) => boolean;
+  toggleTeam: (teamRunId: string) => void;
   isTeamMemberExpanded: (
     workspaceId: string,
     teamRunId: string,

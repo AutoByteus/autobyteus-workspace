@@ -1,0 +1,98 @@
+{
+  "startedAt": "2026-12-07T12:04:30.673Z",
+  "executablePath": "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome",
+  "cases": {
+    "BR-003": {
+      "result": "Pass",
+      "description": "Agent Org root live DONE (same journey; fallback to the delegating Manager)",
+      "details": {
+        "root": {
+          "kind": "org",
+          "rootId": "delivery_org_brorg_963e_26594513e1434535ac67cb662834ad6c",
+          "managerRunId": "manager_brorg_963e_dacc813c53d745b3a1f2a46b44a10fce"
+        },
+        "latencyMs": 315,
+        "leave": {
+          "firstHiddenAt": 40,
+          "goneAt": 271,
+          "leaveMs": 231,
+          "midOpacityFrames": 9,
+          "hiddenAndInertAtOnce": true,
+          "moveClassAtLeaveStart": [
+            false,
+            true,
+            true
+          ],
+          "activeAtFirstHidden": "agent-org-run-open-delivery_org_brorg_963e_26594513e1434535ac67cb662834ad6c"
+        },
+        "bLeave": {
+          "firstHiddenAt": 39,
+          "goneAt": 273,
+          "leaveMs": 234,
+          "midOpacityFrames": 9,
+          "hiddenAndInertAtOnce": true,
+          "moveClassAtLeaveStart": [
+            false,
+            false,
+            false
+          ],
+          "activeAtFirstHidden": "TEXTAREA"
+        },
+        "selection": "true",
+        "active": "agent-org-run-open-delivery_org_brorg_963e_26594513e1434535ac67cb662834ad6c",
+        "storedLocalEntriesAfterA": 0,
+        "teamTab": {
+          "beforeA": [
+            "heroicons:paper-airplane | to worker | Status of the release notes?"
+          ],
+          "afterA": [
+            "heroicons:paper-airplane | to worker | Status of the release notes?"
+          ],
+          "beforeB": [
+            "heroicons:paper-airplane | to worker | Status of the release notes?"
+          ],
+          "afterB": [
+            "heroicons:paper-airplane | to worker | Status of the release notes?"
+          ],
+          "duringB": {
+            "frames": 284,
+            "framesDiffering": 0,
+            "firstDiffering": null,
+            "unknownTeammateFrames": 0
+          }
+        }
+      }
+    },
+    "BR-007": {
+      "result": "Pass",
+      "description": "SP-3: stopped Org run expanded from history before hydration renders no closed rows",
+      "details": {
+        "closedIds": 6,
+        "seen": []
+      }
+    }
+  },
+  "cleanup": {
+    "browser": "closed",
+    "frontend": {
+      "pid": 43907,
+      "status": "terminated",
+      "exit": "SIGTERM"
+    },
+    "backend": {
+      "pid": 43722,
+      "status": "terminated",
+      "exit": 0
+    },
+    "dataRootRemoved": true
+  },
+  "failures": [],
+  "stack": {
+    "backendUrl": "http://127.0.0.1:61431",
+    "frontendUrl": "http://127.0.0.1:61432",
+    "dataRoot": "/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/task-closure-tree-dgnFXD"
+  },
+  "browserVersion": "158.0.8127.108",
+  "result": "Pass",
+  "finishedAt": "2026-12-07T12:05:03.458Z"
+}

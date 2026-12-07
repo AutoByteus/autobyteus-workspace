@@ -1,0 +1,274 @@
+{
+  "startedAt": "2026-12-07T11:44:35.804Z",
+  "cases": {
+    "LRL-001": {
+      "title": "AC-003, QR-005 (Team): opening a stopped six-member Team run loads only the focused member; another member loads when opened; the Team tab asks once for the focused participant",
+      "result": "Pass",
+      "ms": 44625,
+      "details": {
+        "names": {
+          "team": "LRL Team 675d"
+        },
+        "teamDefinitionId": "lrl-team-675d",
+        "teamRunId": "lrl_team_675d_f0f13a820c8d47818947da26d11c612e",
+        "members": {
+          "lead": "lrl_lead_675d_5f3a1e3dc18e4adbb9f339253941d405",
+          "designer": "lrl_designer_675d_978374b2aa2e4faa970bd4dc66266b5c",
+          "builder": "lrl_builder_675d_4c1e6f952906440db37cd9dfb7448a9f",
+          "reviewer": "lrl_reviewer_675d_701073d55ee142d2b9d7787310b23931",
+          "tester": "lrl_tester_675d_af238e3464c24db298fe48910b11a615",
+          "writer": "lrl_writer_675d_701ebda236c8427b8e3e9211db13ee2e"
+        },
+        "openMs": 10000,
+        "othersAtOpen": {},
+        "openOps": {
+          "CollaborationParticipantMessages:lrl_lead_675d_5f3a1e3dc18e4adbb9f339253941d405": 1,
+          "MemberStream:lrl_lead_675d_5f3a1e3dc18e4adbb9f339253941d405": 1,
+          "GetTeamMemberFileChanges:lrl_lead_675d_5f3a1e3dc18e4adbb9f339253941d405": 1
+        },
+        "loadedAtOpen": [
+          "lrl_lead_675d_5f3a1e3dc18e4adbb9f339253941d405"
+        ],
+        "focused": "lrl_lead_675d_5f3a1e3dc18e4adbb9f339253941d405",
+        "memberRowsShown": 6,
+        "opened": "lrl_designer_675d_978374b2aa2e4faa970bd4dc66266b5c",
+        "otherOps": {
+          "MemberStream:lrl_designer_675d_978374b2aa2e4faa970bd4dc66266b5c": 1,
+          "GetTeamMemberFileChanges:lrl_designer_675d_978374b2aa2e4faa970bd4dc66266b5c": 1
+        },
+        "backOps": {
+          "MemberStream:lrl_lead_675d_5f3a1e3dc18e4adbb9f339253941d405": 1,
+          "GetTeamMemberFileChanges:lrl_lead_675d_5f3a1e3dc18e4adbb9f339253941d405": 1
+        },
+        "tabOps": {},
+        "participantRequestsTotal": {
+          "CollaborationParticipantMessages:lrl_lead_675d_5f3a1e3dc18e4adbb9f339253941d405": 1,
+          "CollaborationParticipantMessages:lrl_designer_675d_978374b2aa2e4faa970bd4dc66266b5c": 1
+        },
+        "storedForFocused": 5
+      }
+    },
+    "LRL-002": {
+      "title": "AC-003, QR-005 (Org): opening a stopped Org run loads at most the focused member (none with no selection); another member loads when opened",
+      "result": "Pass",
+      "ms": 32040,
+      "details": {
+        "names": {
+          "org": "LRL Org b8b1"
+        },
+        "orgDefinitionId": "lrl-org-b8b1",
+        "orgRunId": "lrl_org_b8b1_76656fc1a9074184b3afbf8b1b694282",
+        "orgAgents": [
+          {
+            "address": "/manager",
+            "agentRunId": "lrlo_manager_b8b1_a0a204fab72646bfbad9ce10390a931c"
+          },
+          {
+            "address": "/writer",
+            "agentRunId": "lrlo_writer_b8b1_f588c2c4b5ea4405a900b36fb9c74b89"
+          },
+          {
+            "address": "/analyst",
+            "agentRunId": "lrlo_analyst_b8b1_01fbc977171041c1af0f735e4ef2d9c1"
+          },
+          {
+            "address": "/pair/lead",
+            "agentRunId": "lrlo_lead_b8b1_aeb6558fe1c24b9cb433768faca77e42"
+          },
+          {
+            "address": "/pair/engineer",
+            "agentRunId": "lrlo_engineer_b8b1_a48c4a6bae964c5a9bb0dd0881d55d89"
+          }
+        ],
+        "openMs": 3527,
+        "openOps": {},
+        "loadedAtOpen": [],
+        "centerAtOpen": "Stopped Agent Org Select a member from the historical run in the sidebar to continue from its saved state.",
+        "writerOps": {
+          "MemberStream:lrlo_writer_b8b1_f588c2c4b5ea4405a900b36fb9c74b89": 1,
+          "GetAgentOrgMemberFileChanges:lrlo_writer_b8b1_f588c2c4b5ea4405a900b36fb9c74b89": 1
+        },
+        "memberRowsShown": 3,
+        "allOrgMemberLoads": {
+          "MemberStream:lrlo_writer_b8b1_f588c2c4b5ea4405a900b36fb9c74b89": 1,
+          "GetAgentOrgMemberFileChanges:lrlo_writer_b8b1_f588c2c4b5ea4405a900b36fb9c74b89": 1
+        }
+      }
+    },
+    "LRL-003": {
+      "title": "AC-002 live: a message sent while the Team tab loads, and while the stream is down, appears once; the list equals the stored log",
+      "result": "Pass",
+      "ms": 27715,
+      "details": {
+        "names": {
+          "team": "LRL Live 6eda"
+        },
+        "teamDefinitionId": "lrl-live-6eda",
+        "teamRunId": "lrl_live_6eda_e6df9aa77d87433badd0ff9787f770cc",
+        "members": {
+          "lead": "lrll_lead_6eda_d9d58cff695c43cfa3fb09cbbe757997",
+          "worker": "lrll_worker_6eda_c3284fcceb644be5ac4d2ebf1f4fd113"
+        },
+        "heldResponseHasM2": false,
+        "loadingShownWhileHeld": true,
+        "afterLoad": [
+          "Message Dec 7, 12:46 PM from lead During 6eda M2",
+          "Message Dec 7, 12:46 PM from lead Before 6eda M1"
+        ],
+        "shownWhileDown": false,
+        "afterReconnect": [
+          "Message Dec 7, 12:46 PM from lead Offline 6eda M3",
+          "Message Dec 7, 12:46 PM from lead During 6eda M2",
+          "Message Dec 7, 12:46 PM from lead Before 6eda M1"
+        ]
+      }
+    },
+    "LRL-004": {
+      "title": "AC-006: a Team run with a damaged stored message log opens; its Team tab and the phone show the messages as unavailable with the reason; a message to it is refused with the reason",
+      "result": "Pass",
+      "ms": 28759,
+      "details": {
+        "names": {
+          "team": "LRL Damaged 0d8f"
+        },
+        "teamDefinitionId": "lrl-damaged-0d8f",
+        "teamRunId": "lrl_damaged_0d8f_be8054faac394d449d6172b64f8e319c",
+        "members": {
+          "lead": "lrld_lead_0d8f_62d250be2be348cdb69782dbb4f32692",
+          "worker": "lrld_worker_0d8f_3c8af94fae86488693922279127b42ec"
+        },
+        "logFiles": [
+          "team_communication_messages_active.jsonl"
+        ],
+        "damaged": {
+          "file": "team_communication_messages_active.jsonl",
+          "line": 2,
+          "nonEmptyLines": 3
+        },
+        "memberRowsShown": 2,
+        "teamTabText": "These messages can't be shown team_communication_messages_active.jsonl:line 2 is not valid JSON.",
+        "serverReason": "GraphQL: [{\"message\":\"team_communication_messages_active.jsonl:line 2 is not valid JSON.\",\"locations\":[{\"line\":1,\"column\":41}],\"path\":[\"collaborationParticipantMessages\"]}]",
+        "expectedReason": "team_communication_messages_active.jsonl:line 2 is not valid JSON",
+        "refusalSeen": true,
+        "userMessageShown": true,
+        "restoreResponses": [
+          "{\"type\":\"ERROR\",\"payload\":{\"code\":\"TEAM_SEND_MESSAGE_REJECTED\",\"message\":\"Team run 'lrl_damaged_0d8f_be8054faac394d449d6172b64f8e319c' cannot be restored: its message log (team_communication_messages_active.jsonl) is damaged at line 2. Its files were left unchanged; start a new run, or repair or remove that file.\",\"details\":\"TEAM_RUN_NOT_RESTORABLE\",\"occurred_at\":\"2026-12-07T11:47:20.367Z\",\"error_scope\":null,\"error_effect\":null,\"turn_id\":null,\"change_sequence\":null,\"agent_run_id\":\"lrld_lead_0d8f_62d250be2be348cdb69782dbb4f32692\"}}"
+        ],
+        "resumeConsoleErrors": [],
+        "activeAfterResume": false,
+        "composerStillHolds": true,
+        "reasonVisibleAfterResume": 1,
+        "phoneText": "These messages can't be shown team_communication_messages_active.jsonl:line 2 is not valid JSON.",
+        "phoneRows": 0
+      }
+    },
+    "LRL-005": {
+      "title": "Reload rule (SR-004…SR-006): a running Team opens with one participant request; a live message adds none; a stop and resume reloads the list",
+      "result": "Pass",
+      "ms": 32262,
+      "details": {
+        "names": {
+          "team": "LRL Running a423"
+        },
+        "teamDefinitionId": "lrl-running-a423",
+        "teamRunId": "lrl_running_a423_674b78210a8543fa99312a61e4c4b259",
+        "members": {
+          "lead": "lrlr_lead_a423_b5a8e633829c40879abd2a102783f13e",
+          "worker": "lrlr_worker_a423_b0a8256e05e542bdbc29a80d898f8fae"
+        },
+        "openParticipantOps": {
+          "CollaborationParticipantMessages:lrlr_lead_a423_b5a8e633829c40879abd2a102783f13e": 1
+        },
+        "focused": "lrlr_lead_a423_b5a8e633829c40879abd2a102783f13e",
+        "liveParticipantOps": {},
+        "resumeParticipantOps": {},
+        "afterResume": [
+          "Message Dec 7, 12:47 PM to worker Resumed a423 M3",
+          "Message Dec 7, 12:47 PM to worker Running a423 M2",
+          "Message Dec 7, 12:47 PM to worker Running a423 M1"
+        ]
+      }
+    }
+  },
+  "processes": [
+    {
+      "label": "backend",
+      "pid": 21162
+    },
+    {
+      "label": "frontend",
+      "pid": 21188
+    },
+    {
+      "label": "backend-damaged-log",
+      "pid": 22640
+    }
+  ],
+  "cleanup": [
+    {
+      "pid": 22640,
+      "stop": "SIGTERM"
+    },
+    {
+      "pid": 21188,
+      "stop": "SIGTERM"
+    },
+    {
+      "pid": 21162,
+      "stop": "already-exited"
+    },
+    {
+      "removed": "/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/delegated-launch-defaults-vZTKWL"
+    }
+  ],
+  "observations": [],
+  "ownedRoot": "/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/delegated-launch-defaults-vZTKWL",
+  "backendUrl": "http://127.0.0.1:56873",
+  "frontUrl": "http://127.0.0.1:56874",
+  "definitions": {
+    "ids": {
+      "manager": "manager-e506",
+      "lead": "lead-fffe",
+      "worker": "worker-81d8",
+      "plain": "plain-2252",
+      "engineer": "engineer-f630",
+      "reviewer": "reviewer-239e",
+      "writer": "writer-2935",
+      "offline": "offline-f852",
+      "unoffered": "unoffered-bf5f",
+      "badsettings": "badsettings-67a5",
+      "incomplete": "incomplete-6d9e",
+      "build": "build-team-1a5f",
+      "pair": "pair-team-0ce7",
+      "squad": "squad-team-fdae",
+      "home": "home-team-a944",
+      "launchOrg": "launchorg-org-71ad",
+      "hostOrg": "hostorg-org-cccd"
+    },
+    "names": {
+      "manager": "Manager e506",
+      "lead": "Lead fffe",
+      "worker": "Worker 81d8",
+      "plain": "Plain 2252",
+      "engineer": "Engineer f630",
+      "reviewer": "Reviewer 239e",
+      "writer": "Writer 2935",
+      "offline": "Offline f852",
+      "unoffered": "Unoffered bf5f",
+      "badsettings": "Badsettings 67a5",
+      "incomplete": "Incomplete 6d9e",
+      "build": "Build Team 1a5f",
+      "pair": "Pair Team 0ce7",
+      "squad": "Squad Team fdae",
+      "home": "Home Team a944",
+      "launchOrg": "LaunchOrg Org 71ad",
+      "hostOrg": "HostOrg Org cccd"
+    }
+  },
+  "browserErrors": [],
+  "summary": {
+    "pass": 5,
+    "fail": 0
+  },
+  "completedAt": "2026-12-07T11:47:57.524Z"
+}

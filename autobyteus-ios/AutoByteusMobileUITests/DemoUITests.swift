@@ -1,7 +1,8 @@
 import XCTest
 
 /// The iOS app's built-in demo (autobyteus-279; AC-001, AC-002, AC-005, AC-006 in the simulator): the start screen, Try
-/// demo, the demo code and link, Leave demo, a cold launch, and a share kept for the app. The demo needs no node.
+/// demo, the demo code and link, Leave demo, a cold launch, a share kept for the app, and a Team, a member and an Org
+/// opening (autobyteus-738). The demo needs no node.
 final class DemoUITests: XCTestCase {
     override func setUp() {
         continueAfterFailure = false
@@ -40,14 +41,26 @@ final class DemoUITests: XCTestCase {
         XCTAssertFalse(app.buttons["start.row.open"].exists, "The demo is never a saved computer")
     }
 
-    /// The demo's QR code: "Demo code found", then the demo.
+    /// The demo's QR code opens the demo. The scanner's "Demo code found" hint shows for 0.7 s only, shorter than XCUITest's
+    /// polling on a slow simulator, so the test waits for the state that stays: the demo open (autobyteus-738 DEC-007).
     func testScanningTheDemoCodeOpensTheDemo() {
         let app = launch(["AUTOBYTEUS_UI_TEST_SCANNED_CODE": "autobyteus://demo"])
         tap(app.buttons["start.scan"])
-        let found = app.staticTexts["Demo code found"]
-        XCTAssertTrue(found.waitForExistence(timeout: uiReadyTimeout))
-        attach(app, "demo-code-found")
         waitForDemo(app, "demo-from-scan")
+    }
+
+    /// A Team, another member of it and an Org open their member's conversation from the demo's run list (autobyteus-738
+    /// D-4, REQ-002): since autobyteus-688 C-6 each opens on the member's own stream, which the demo node serves. A row
+    /// whose open fails returns to the run list, where the member's conversation is not.
+    func testTheDemoOpensATeamAMemberAndAnOrg() {
+        let app = launch()
+        tap(app.buttons["start.tryDemo"])
+        waitForDemo(app, "demo-run-list-for-rows")
+        openRow(app, "software engineering team, Image context", showing: "The requirements are approved", "demo-team")
+        // The Team's members are folded in the list: unfold them to open another member.
+        tap(app.webViews.buttons["Show members of software engineering team"].firstMatch)
+        openRow(app, "implementation engineer", showing: "The export screen now restores the saved filters", "demo-team-member")
+        openRow(app, "Product Launch Org", showing: "for the announcement and the pilot email", "demo-org")
     }
 
     /// `autobyteus://demo` from outside the app (the Camera app's link) opens the demo.
@@ -138,6 +151,17 @@ private extension XCTestCase {
     /// The node button that names the demo (WebKit exposes its `aria-haspopup="dialog"` button as an other element).
     func demoNodeButton(_ app: XCUIApplication) -> XCUIElement {
         app.webViews.otherElements["Demo, sample data. About the demo"]
+    }
+
+    /// Taps the run list's row whose label starts with `row`, waits for the run screen with a line of the opened member's
+    /// conversation, then goes back to the run list.
+    func openRow(_ app: XCUIApplication, _ row: String, showing line: String, _ name: String) {
+        tap(app.webViews.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", row)).firstMatch)
+        let conversation = app.webViews.staticTexts.matching(NSPredicate(format: "label CONTAINS %@", line)).firstMatch
+        XCTAssertTrue(conversation.waitForExistence(timeout: demoLoadTimeout), "\(row) opens its member's conversation")
+        attach(app, name)
+        tap(app.webViews.buttons["Back to runs"])
+        XCTAssertTrue(app.webViews.buttons["New run"].waitForExistence(timeout: uiReadyTimeout), "Back to the run list")
     }
 
     func tap(_ element: XCUIElement) {

@@ -1,0 +1,20 @@
+e983e4d2b425b7e2ea22e48580b4ada1ba5e6251
+ M autobyteus-web/tests/e2e/mobile-shell-probe.mjs
+ M autobyteus-web/tests/e2e/owner-scoped-file-reads-probe.mjs
+ M autobyteus-web/tests/e2e/remote-runs-in-tree-probe.mjs
+ M tickets/in-progress/run-row-arrow-751/follow-ups.md
+=== osfr-check-2 12:55:59 66.23 80.38 93.19
+exit osfr-check-2 1
+[2026-12-07T11:57:34.564Z] B-003 Fail: Timed out: the manager's view with its Org tabs 
+{"result":"Fail","cases":{"T-API":"Not Run (filtered)","B-001":"Not Run (filtered)","B-002":"Pass","B-003":"Fail","B-004":"Not Run (filtered)","B-005":"Not Run (filtered)","B-006":"Not Run (filtered)","B-007":"Not Run (filtered)"},"failures":["B-003"],"cleanup
+=== osfr-check-3 12:57:36 87.05 79.10 90.96
+exit osfr-check-3 1
+[2026-12-07T11:59:04.640Z] B-003 Fail: Timed out: the manager's view with its Org tabs 
+{"result":"Fail","cases":{"T-API":"Not Run (filtered)","B-001":"Not Run (filtered)","B-002":"Not Run (filtered)","B-003":"Fail","B-004":"Not Run (filtered)","B-005":"Not Run (filtered)","B-006":"Not Run (filtered)","B-007":"Not Run (filtered)"},"failures":["B-
+=== rrit-2 12:59:06 73.80 80.82 90.72
+exit rrit-2 0
+remote-runs-in-tree probe: Pass
+=== tct-2 13:04:30 57.39 82.09 90.26
+exit tct-2 0
+Task closure tree probe: Pass. Evidence: /private/tmp/api751/probes/tct-2/evidence.json
+=== done 13:05:03

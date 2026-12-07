@@ -1,0 +1,45 @@
+# API-07 Ticket738RealNodeReachabilityProbe (probe copy, never committed) — excerpt
+# commit 1171aff2e5 + untracked probes; Release 1.5.15 (380); '738 api iPhone 17' iOS 26.1; same throwaway node as API-06 (/node-stop: proxy closed, sockets destroyed, process stopped; /node-start); 2026-12-07
+CHECK real-node link-pairs-run-list true
+Test Case '-[AutoByteusMobileUITests.Ticket738RealNodeReachabilityProbe test0PairsByTheLink]' passed (11.694 seconds).
+CHECK real-node open-Video Checker true
+BACK-FRAME real-node before (4.0, 65.0, 48.0, 49.0)
+BACK-FRAME real-node keyboard-open (4.0, -314.0, 48.0, 49.0) keyboard=1
+CHECK real-node reply true
+BACK-FRAME real-node after-send (4.0, 65.0, 48.0, 49.0) keyboard=0 hittable=true
+CHECK real-node keyboard-closed true
+CHECK real-node back-below-status-bar true
+CHECK real-node back-returns true
+Test Case '-[AutoByteusMobileUITests.Ticket738RealNodeReachabilityProbe testAKeyboardSendAndBack]' passed (16.645 seconds).
+CHECK real-node open-Video Checker true
+CHECK real-node standalone-body-before true
+CHECK real-node standalone-reachable-before true
+TIMING standalone-not-reachable-after-stop-request 1388
+CHECK real-node standalone-not-reachable-within-10s true
+CHECK real-node standalone-body-kept true
+CHECK real-node standalone-no-recovery-overlay true
+CONTROL /node-stop {"stopped":true,"at":1796636399170}
+CHECK real-node standalone-still-not-reachable true
+CONTROL /node-start {"started":true,"at":1796636412061}
+TIMING standalone-status-after-start 11268
+CHECK real-node standalone-status-again true
+CHECK real-node standalone-body-after true
+Test Case '-[AutoByteusMobileUITests.Ticket738RealNodeReachabilityProbe testBNotReachableOnAStandaloneRun]' passed (51.102 seconds).
+CHECK real-node member-opens true
+CHECK real-node member-name true
+CHECK real-node team-member-body-before true
+CHECK real-node team-member-reachable-before true
+TIMING team-member-not-reachable-after-stop-request 1390
+CHECK real-node team-member-not-reachable-within-10s true
+CHECK real-node team-member-body-kept true
+CHECK real-node team-member-no-recovery-overlay true
+CONTROL /node-stop {"stopped":true,"at":1796636461723}
+CHECK real-node team-member-still-not-reachable true
+CONTROL /node-start {"started":true,"at":1796636474910}
+TIMING team-member-status-after-start 11530
+CHECK real-node team-member-status-again true
+CHECK real-node team-member-body-after true
+Test Case '-[AutoByteusMobileUITests.Ticket738RealNodeReachabilityProbe testCNotReachableOnATeamMember]' passed (62.853 seconds).
+	 Executed 4 tests, with 0 failures (0 unexpected) in 142.294 (142.297) seconds
+	 Executed 4 tests, with 0 failures (0 unexpected) in 142.294 (142.298) seconds
+	 Executed 4 tests, with 0 failures (0 unexpected) in 142.294 (142.299) seconds

@@ -1312,9 +1312,12 @@ current expansion state.
 - Standalone run rows and team-run rows stay collapsed until the user expands
   the specific agent group or team-definition group.
 - Team-definition group rows and individual team-run rows use the same compact
-  standalone chevron size, shape, and gray color. The row button remains the
-  single interaction boundary, and team-run rows expose `aria-expanded` so
-  visual, keyboard, and assistive-technology state stay in sync.
+  standalone chevron size, shape, and gray color. A group row is one button that
+  folds. A team-run row has two: its arrow, which only folds or unfolds the run,
+  and the row button, which opens it
+  ([run-row arrows](./workspace_layout.md#run-row-arrows)). Both expose
+  `aria-expanded` so visual, keyboard, and assistive-technology state stay in
+  sync.
 - Manual workspace, definition-group, root-run, mounted-Team, and task-execution
   expansion choices are kept in component-local tree state and are not reset by
   quiet history refreshes while the relevant history panel remains mounted.
@@ -1956,6 +1959,13 @@ decides how it connects, what counts as success, and how it catches up.
   - Org and collaboration: a persistent failure reports the error and rejects readiness.
     A 4004 close starts the collaboration scheduler over; a credential-refusal close starts
     either one over (the Org's context still requires a reopen).
+  - Agent run: whether the node is reachable is the reconnection's fact (autobyteus-738).
+    It counts retryable losses since the node last bound the stream; at the second one it
+    marks the agent run in `stores/agentRunStreamReachabilityStore.ts`, and a bind, a
+    non-retryable close (the node answered) or the stream's disposal clears the mark. A
+    re-synchronization drops on purpose and counts nothing. The store holds data only and
+    this owner alone writes it; the phone's run screen reads it for its "Not reachable"
+    bar.
 - The store's Agent Connect Rule (`agentRunStore.connectToAgentStream` →
   `requestConnect()`):
   - while `waiting`, it catches up now;

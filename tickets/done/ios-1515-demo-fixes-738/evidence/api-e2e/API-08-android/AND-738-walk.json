@@ -1,0 +1,93 @@
+{
+  "serial": "emulator-5738",
+  "log": [
+    {
+      "step": "webview",
+      "left": 0,
+      "top": 136,
+      "dpr": 2.625,
+      "found": true
+    },
+    {
+      "step": "list",
+      "scrollX": 0,
+      "scrollY": 0,
+      "zoom": 1,
+      "vvOffsetTop": 0,
+      "vvHeight": 839.2380981445312,
+      "innerHeight": 839,
+      "backTop": null,
+      "composerFont": null,
+      "composerFits": null,
+      "focused": "",
+      "viewport": "width=device-width, initial-scale=1"
+    },
+    {
+      "step": "run-open",
+      "scrollX": 0,
+      "scrollY": 0,
+      "zoom": 1,
+      "vvOffsetTop": 0,
+      "vvHeight": 839.2380981445312,
+      "innerHeight": 839,
+      "backTop": 3.6190476417541504,
+      "composerFont": "16px",
+      "composerFits": true,
+      "focused": "",
+      "viewport": "width=device-width, initial-scale=1"
+    },
+    {
+      "step": "keyboard-open",
+      "scrollX": 0,
+      "scrollY": 0,
+      "zoom": 1,
+      "vvOffsetTop": 0,
+      "vvHeight": 527.2380981445312,
+      "innerHeight": 527,
+      "backTop": 3.6190476417541504,
+      "composerFont": "16px",
+      "composerFits": true,
+      "focused": "composer-text relative w-full border-0 focus:ring-0 focus:outline-none resize-none bg-transparent",
+      "viewport": "width=device-width, initial-scale=1",
+      "keyboard": true
+    },
+    {
+      "step": "after-send",
+      "scrollX": 0,
+      "scrollY": 0,
+      "zoom": 1,
+      "vvOffsetTop": 0,
+      "vvHeight": 839.2380981445312,
+      "innerHeight": 839,
+      "backTop": 3.6190476417541504,
+      "composerFont": "16px",
+      "composerFits": true,
+      "focused": "",
+      "viewport": "width=device-width, initial-scale=1",
+      "keyboard": false
+    },
+    {
+      "step": "results",
+      "opens": true,
+      "keyboardOpened": true,
+      "reply": true,
+      "keyboardClosed": true,
+      "noZoom": true,
+      "noShift": true,
+      "composer16": true,
+      "composerFits": true,
+      "backReturns": true
+    }
+  ],
+  "results": {
+    "opens": true,
+    "keyboardOpened": true,
+    "reply": true,
+    "keyboardClosed": true,
+    "noZoom": true,
+    "noShift": true,
+    "composer16": true,
+    "composerFits": true,
+    "backReturns": true
+  }
+}

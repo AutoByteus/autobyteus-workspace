@@ -1,0 +1,13 @@
+// autobyteus-738 API-08 (temporary): evaluate one expression in the Android app WebView's /mobile page over raw CDP.
+// Usage: node cdp.mjs <forwarded port> '<expression>'   (awaits promises, prints the JSON value)
+const [port, expression] = process.argv.slice(2);
+const pages = await (await fetch(`http://127.0.0.1:${port}/json`)).json();
+const page = pages.find(p => p.type === 'page' && /\/mobile/.test(p.url)) ?? pages.find(p => p.type === 'page');
+if (!page) { console.error('no page', JSON.stringify(pages.map(p => p.url.replace(/pairing=[^&#]*/g, 'pairing=<redacted>')))); process.exit(2); }
+const ws = new WebSocket(page.webSocketDebuggerUrl);
+await new Promise((resolve, reject) => { ws.onopen = resolve; ws.onerror = reject; });
+ws.send(JSON.stringify({ id: 1, method: 'Runtime.evaluate', params: { expression, awaitPromise: true, returnByValue: true } }));
+const answer = await new Promise(resolve => { ws.onmessage = event => { const m = JSON.parse(event.data); if (m.id === 1) resolve(m); }; });
+ws.close();
+if (answer.result?.exceptionDetails) { console.error(JSON.stringify(answer.result.exceptionDetails).slice(0, 600)); process.exit(1); }
+console.log(JSON.stringify(answer.result?.result?.value ?? null));

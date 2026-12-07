@@ -28,10 +28,10 @@
           :title="t('workspace.history.hierarchy.leaving_title')"
         >{{ t('workspace.history.hierarchy.leaving') }}</span>
       </button>
-      <button
+      <!-- An Org's own Team: the row selects it (and folds it, as before); its arrow only folds (autobyteus-751). -->
+      <div
         v-else-if="display.row.kind === 'team'"
-        type="button"
-        class="org-execution-row relative flex min-h-7 w-full items-center rounded-md text-left text-sm disabled:cursor-wait disabled:opacity-60"
+        class="org-execution-row relative flex min-h-7 w-full cursor-pointer items-center rounded-md text-left text-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500"
         :class="isMemberSelected(display.row.address) ? 'is-selected text-indigo-900' : 'text-gray-600 hover:bg-gray-50'"
         :style="rowStyle(display.row.depth)"
         :aria-expanded="isTeamExpanded(display.row.address)"
@@ -40,10 +40,25 @@
         :aria-selected="isMemberSelected(display.row.address)"
         :data-test="`agent-org-team-row-${display.row.teamRunId}`"
         role="treeitem"
+        tabindex="0"
         @click="selectTeam(display.row.address)"
+        @keydown.enter="selectTeam(display.row.address)"
+        @keydown.space.prevent="selectTeam(display.row.address)"
       >
         <WorkspaceHierarchyBranches :depth="display.row.depth" :continuing-ancestor-depths="display.continuingAncestorDepths" :has-following-sibling="display.hasFollowingSibling" />
-        <Icon icon="heroicons:chevron-down-20-solid" class="ml-2 mr-1 h-3.5 w-3.5 text-gray-400" :class="isTeamExpanded(display.row.address) ? '' : '-rotate-90'" />
+        <button
+          type="button"
+          class="ml-2 mr-1 inline-flex h-3.5 w-3.5 flex-none items-center justify-center rounded text-gray-400 transition-colors hover:bg-gray-100 hover:text-gray-600 focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500"
+          :data-test="`agent-org-team-disclosure-${display.row.teamRunId}`"
+          :aria-expanded="isTeamExpanded(display.row.address)"
+          :aria-label="teamArrowLabel(display.row.address)"
+          :title="teamArrowLabel(display.row.address)"
+          @click.stop="state.toggleAgentOrgTeam?.(run.rootRunId, display.row.address)"
+          @keydown.enter.stop
+          @keydown.space.stop
+        >
+          <Icon icon="heroicons:chevron-down-20-solid" class="h-3.5 w-3.5 transition-transform" :class="isTeamExpanded(display.row.address) ? '' : '-rotate-90'" aria-hidden="true" />
+        </button>
         <TeamAggregateStatusDot class="mr-1.5" :status="display.row.status" :background-tasks-running="display.row.backgroundTasksRunning" />
         <Icon icon="heroicons:user-group-20-solid" class="mr-1.5 h-4 w-4 text-gray-500" />
         <span class="truncate font-semibold">{{ label(display.row.address) }}</span>
@@ -53,7 +68,7 @@
           data-test="workspace-member-leaving"
           :title="t('workspace.history.hierarchy.leaving_title')"
         >{{ t('workspace.history.hierarchy.leaving') }}</span>
-      </button>
+      </div>
       <!-- A run this Org delegated, here or on another node (SR-084): the shared delegated row, as in every view (FU-031). -->
       <WorkspaceDelegatedRunRow
         v-else
@@ -120,6 +135,7 @@ const agentStatusLabelKey = (status: AgentStatus) => `workspace.history.hierarch
 const teamStatusLabelKey = (status: TeamStatus) => `workspace.components.workspace.history.WorkspaceHistoryWorkspaceSection.team_status_${status}`
 const agentRowLabel = (row: OrgAgentRow) => `${label(row.address)}, ${agentActivityLabel(row, t, () => t(agentStatusLabelKey(row.status)))}, ${row.address}, ${row.agentRunId}`
 const teamRowLabel = (row: OrgTeamRow) => `${label(row.address)}. ${agentActivityLabel(teamActivityOf(row.status, row.backgroundTasksRunning), t, () => t(teamStatusLabelKey(row.status)))}`
+const teamArrowLabel = (address: string) => t(isTeamExpanded(address) ? 'workspace.history.hierarchy.collapse' : 'workspace.history.hierarchy.expand', { name: label(address) })
 const rowStyle = (depth: number) => ({ paddingLeft: `calc((${depth} + 1) * 0.875rem)` })
 
 // The Org run's tree, built on the server (autobyteus-461 SR-084): its open view's stream feeds it, else it is read while

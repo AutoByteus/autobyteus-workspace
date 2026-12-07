@@ -1,0 +1,236 @@
+{
+  "startedAt": "2026-12-07T09:15:43.880Z",
+  "platform": "darwin-arm64",
+  "node": "v22.23.1",
+  "browserExecutable": "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome",
+  "fixturePath": "/Users/normy/autobyteus_org/autobyteus-worktrees/run-row-arrow-751-api-e2e/autobyteus-web/tests/e2e/fixtures/agent-org-task-team-disclosure.page.vue",
+  "scenarios": {
+    "API-TTRC-B01": {
+      "result": "Pass",
+      "description": "Default: delegated Team rows open under their delegator, each with its chevron (AC-001, REQ-001/005; SR-084)",
+      "startedAt": "2026-12-07T09:15:54.102Z",
+      "details": {
+        "order": [
+          "agent-org-agent-row-teacher-run",
+          "team:/StudentStudyGroup#1",
+          "ssg1-s1",
+          "team:/Reviewers#1",
+          "reviewers-nested-chair",
+          "ssg1-s2",
+          "team:/StudentStudyGroup#2",
+          "ssg2-s1",
+          "ssg2-s2",
+          "teacher-task",
+          "agent-org-team-row-ssg-configured",
+          "agent-org-agent-row-ssg-configured-s1",
+          "agent-org-agent-row-ssg-configured-s2",
+          "agent-org-team-row-reviewers-configured"
+        ],
+        "geometry": {
+          "outer": {
+            "x": 84,
+            "y": 193.5,
+            "width": 14,
+            "height": 14,
+            "tag": "button"
+          },
+          "second": {
+            "x": 84,
+            "y": 343.5,
+            "width": 14,
+            "height": 14,
+            "tag": "button"
+          },
+          "nested": {
+            "x": 112,
+            "y": 253.5,
+            "width": 14,
+            "height": 14,
+            "tag": "button"
+          }
+        },
+        "rowLabel": "Temporary task team, StudentStudyGroup, level 2, offline, Started by Teacher, /StudentStudyGroup"
+      }
+    },
+    "API-TTRC-B02": {
+      "result": "Pass",
+      "description": "Chevron folds (descendants hidden, sibling follows) and unfolds (AC-002, AC-004; CR-461-108: only the chevron folds)",
+      "startedAt": "2026-12-07T09:15:54.197Z",
+      "details": {
+        "collapsedOrder": [
+          "agent-org-agent-row-teacher-run",
+          "team:/StudentStudyGroup#1",
+          "team:/StudentStudyGroup#2",
+          "ssg2-s1",
+          "ssg2-s2",
+          "teacher-task",
+          "agent-org-team-row-ssg-configured",
+          "agent-org-agent-row-ssg-configured-s1",
+          "agent-org-agent-row-ssg-configured-s2",
+          "agent-org-team-row-reviewers-configured"
+        ]
+      }
+    },
+    "API-TTRC-B03": {
+      "result": "Pass",
+      "description": "Keyboard: the row is focusable; Enter opens without folding; the chevron folds and unfolds by keyboard (REQ-004; CR-461-108)",
+      "startedAt": "2026-12-07T09:15:54.593Z",
+      "details": {
+        "focusable": true
+      }
+    },
+    "API-TTRC-B04": {
+      "result": "Pass",
+      "description": "Nested delegated Team folds independently and keeps its state across the outer fold (REQ-003)",
+      "startedAt": "2026-12-07T09:15:54.923Z",
+      "details": {
+        "order": [
+          "agent-org-agent-row-teacher-run",
+          "team:/StudentStudyGroup#1",
+          "ssg1-s1",
+          "team:/Reviewers#1",
+          "reviewers-nested-chair",
+          "ssg1-s2",
+          "team:/StudentStudyGroup#2",
+          "ssg2-s1",
+          "ssg2-s2",
+          "teacher-task",
+          "agent-org-team-row-ssg-configured",
+          "agent-org-agent-row-ssg-configured-s1",
+          "agent-org-agent-row-ssg-configured-s2",
+          "agent-org-team-row-reviewers-configured"
+        ]
+      }
+    },
+    "API-TTRC-B05": {
+      "result": "Pass",
+      "description": "Same-named mounted Team and a second delegation of the same Team keep independent state (AC-003)",
+      "startedAt": "2026-12-07T09:15:55.381Z",
+      "details": {
+        "snapshot": {
+          "mountedTeams": {
+            "/StudentStudyGroup": false,
+            "/Reviewers": false
+          },
+          "calls": {
+            "inspect": [],
+            "select": [
+              "/StudentStudyGroup"
+            ],
+            "open": 0
+          }
+        }
+      }
+    },
+    "API-TTRC-B07": {
+      "result": "Pass",
+      "description": "Mounted Team and Agent rows unchanged; delegated Agent and member rows have no disclosure (AC-005)",
+      "startedAt": "2026-12-07T09:15:56.051Z",
+      "details": {
+        "snapshot": {
+          "mountedTeams": {
+            "/StudentStudyGroup": true,
+            "/Reviewers": true
+          },
+          "calls": {
+            "inspect": [],
+            "select": [
+              "/Reviewers",
+              "/Teacher"
+            ],
+            "open": 0
+          }
+        }
+      }
+    },
+    "API-TTRC-B06": {
+      "result": "Pass",
+      "description": "Live tree update while folded keeps the delegated Team folded (REQ-003/005)",
+      "startedAt": "2026-12-07T09:15:56.375Z",
+      "details": {
+        "order": [
+          "agent-org-agent-row-teacher-run",
+          "team:/StudentStudyGroup#1",
+          "ssg1-s1",
+          "team:/Reviewers#1",
+          "reviewers-nested-chair",
+          "ssg1-s2",
+          "ssg1-late",
+          "team:/StudentStudyGroup#2",
+          "ssg2-s1",
+          "ssg2-s2",
+          "teacher-task",
+          "agent-org-team-row-ssg-configured",
+          "agent-org-agent-row-ssg-configured-s1",
+          "agent-org-agent-row-ssg-configured-s2",
+          "agent-org-team-row-reviewers-configured"
+        ]
+      }
+    },
+    "API-TTRC-B08": {
+      "result": "Pass",
+      "description": "Opening a delegated Team row reveals it: a click never folds it (CR-461-108)",
+      "startedAt": "2026-12-07T09:15:57.015Z",
+      "details": {
+        "after": "true"
+      }
+    },
+    "API-TTRC-751-01": {
+      "result": "Fail",
+      "description": "An Org's own Team row: its arrow is a button beside the row and only folds/unfolds; the row still selects and folds (AC-005, AC-007)",
+      "startedAt": "2026-12-07T09:15:57.806Z",
+      "failure": {
+        "id": "API-TTRC-751-01",
+        "description": "An Org's own Team row: its arrow is a button beside the row and only folds/unfolds; the row still selects and folds (AC-005, AC-007)",
+        "message": "locator.evaluate: Timeout 90000ms exceeded.\nCall log:\n  - waiting for locator('[data-test=\"agent-org-team-disclosure-ssg-configured\"]')\n",
+        "stack": "locator.evaluate: Timeout 90000ms exceeded.\nCall log:\n  - waiting for locator('[data-test=\"agent-org-team-disclosure-ssg-configured\"]')\n\n    at shape (/Users/normy/autobyteus_org/autobyteus-worktrees/run-row-arrow-751-api-e2e/autobyteus-web/tests/e2e/agent-org-task-team-disclosure-probe.mjs:416:38)\n    at /Users/normy/autobyteus_org/autobyteus-worktrees/run-row-arrow-751-api-e2e/autobyteus-web/tests/e2e/agent-org-task-team-disclosure-probe.mjs:436:30\n    at async scenario (/Users/normy/autobyteus_org/autobyteus-worktrees/run-row-arrow-751-api-e2e/autobyteus-web/tests/e2e/agent-org-task-team-disclosure-probe.mjs:88:21)\n    at async file:///Users/normy/autobyteus_org/autobyteus-worktrees/run-row-arrow-751-api-e2e/autobyteus-web/tests/e2e/agent-org-task-team-disclosure-probe.mjs:430:3"
+      }
+    }
+  },
+  "browserEvents": [
+    {
+      "type": "console:log",
+      "text": "Download the Apollo DevTools for a better development experience: %s https://chrome.google.com/webstore/detail/apollo-client-developer-t/jdkknkkbebbapilgoeccciglkfbmbnfm"
+    }
+  ],
+  "cleanup": {
+    "browserContext": "closed",
+    "browser": "closed",
+    "nuxt": {
+      "status": "terminated",
+      "pid": 87132,
+      "exitCode": null,
+      "signalCode": null,
+      "finalExitCode": null,
+      "finalSignalCode": "SIGTERM"
+    },
+    "nuxtLog": "closed",
+    "installedFixture": "removed"
+  },
+  "failures": [
+    {
+      "id": "API-TTRC-751-01",
+      "description": "An Org's own Team row: its arrow is a button beside the row and only folds/unfolds; the row still selects and folds (AC-005, AC-007)",
+      "message": "locator.evaluate: Timeout 90000ms exceeded.\nCall log:\n  - waiting for locator('[data-test=\"agent-org-team-disclosure-ssg-configured\"]')\n",
+      "stack": "locator.evaluate: Timeout 90000ms exceeded.\nCall log:\n  - waiting for locator('[data-test=\"agent-org-team-disclosure-ssg-configured\"]')\n\n    at shape (/Users/normy/autobyteus_org/autobyteus-worktrees/run-row-arrow-751-api-e2e/autobyteus-web/tests/e2e/agent-org-task-team-disclosure-probe.mjs:416:38)\n    at /Users/normy/autobyteus_org/autobyteus-worktrees/run-row-arrow-751-api-e2e/autobyteus-web/tests/e2e/agent-org-task-team-disclosure-probe.mjs:436:30\n    at async scenario (/Users/normy/autobyteus_org/autobyteus-worktrees/run-row-arrow-751-api-e2e/autobyteus-web/tests/e2e/agent-org-task-team-disclosure-probe.mjs:88:21)\n    at async file:///Users/normy/autobyteus_org/autobyteus-worktrees/run-row-arrow-751-api-e2e/autobyteus-web/tests/e2e/agent-org-task-team-disclosure-probe.mjs:430:3"
+    }
+  ],
+  "port": 65437,
+  "baseUrl": "http://127.0.0.1:65437",
+  "browserVersion": "158.0.8127.108",
+  "rotations": {
+    "ssg-task-1:true": 0,
+    "reviewers-task-nested:true": 0,
+    "ssg-task-2:true": 0,
+    "ssg-task-1:false": -90,
+    "reviewers-task-nested:false": -90
+  },
+  "failureDom": "Agent Org delegated Team disclosure probe\nORGS\nNested Classroom Test Org\n(1)\nClassroom run\n69d\nT\nTeacher\nStudentStudyGroup\nSO\nstudent one\nReviewers\nC\nchair\nST\nstudent two\nST\nstudent two\nStudentStudyGroup\nSO\nstudent one\nST\nstudent two\nT\nTeacher\nStudentStudyGroup\nSO\nstudent one\nST\nstudent two\nReviewers",
+  "result": "Fail",
+  "finishedAt": "2026-12-07T09:17:29.312Z",
+  "artifacts": {
+    "evidencePath": "/private/tmp/api751/probes/ttrc-base-control/evidence.json",
+    "nuxtLogPath": "/private/tmp/api751/probes/ttrc-base-control/nuxt.log",
+    "outputDir": "/private/tmp/api751/probes/ttrc-base-control"
+  }
+}

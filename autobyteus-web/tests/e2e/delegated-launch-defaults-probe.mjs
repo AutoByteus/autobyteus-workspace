@@ -437,7 +437,7 @@ const openTeamRun = async (page, teamRunId, teamDefinitionId) => {
   await teamRow.click(); await settle(page, 2500)
   // Selection may toggle a previously expanded persisted row closed. Explicitly expose its children.
   if (await teamRow.getAttribute('aria-expanded') === 'false') {
-    await teamRow.locator(sel('workspace-team-run-disclosure')).click(); await settle(page, 800)
+    await teamRow.locator('xpath=..').locator(sel('workspace-team-run-disclosure')).click(); await settle(page, 800)
   }
 }
 const openSettings = async (page) => {
