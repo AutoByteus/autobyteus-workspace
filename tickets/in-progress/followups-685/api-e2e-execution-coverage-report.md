@@ -943,3 +943,18 @@ As Round H (ENV-I1, ENV-I2), at `34ecd8c636`. The round changes no server file.
 - Not proven, user-only or accepted risk: the Org-A-to-Org-B residual (accepted by SR-020).
 - Next recipient: `/code_reviewer` (the test-code review of B-009 and B-010), then delivery.
 - Notes: validated `34ecd8c636`. OBS-H-2 (Chrome for Testing) and OBS-H-3 (the `projectStore` flake) stand.
+
+## Addendum: CR-T-001 (B-010 timing), after CRR-003
+
+- **Changed (test code only, B-010):**
+  - The preconditions are observed: the collaboration tab's label ("Org" / "Team", from the shown target's root kind) with
+    its default selected, after each open.
+  - "Team" on Artifacts is asserted just before Back.
+  - After Back: bounded waits for the Org's scope (30 s), then for its default (10 s), then the default asserted at
+    +3 s from the Org being shown.
+- **API-K04** (`evidence/api-e2e/API-K04-b010-review-fix/`):
+  - at `53e3884c3e` (product = `34ecd8c636`): Pass ×2 (loads 6–7);
+  - with `79b4426c67`'s composable: **Fail** ("Back to the Org shows its default…"). The Team was shown before the pick,
+    and the tab stayed `artifacts` through the 10 s limit.
+- The result stands: **Pass**, 95%. Next: `/code_reviewer` for the re-review of B-010.
+

@@ -681,40 +681,52 @@ const journeys = [
   }],
   ['B-010', 'Desktop: a tab picked while a run is shown is an ordinary pick (autobyteus-685 REQ-H1, D-17): Org, then a Team member, Artifacts, then Back to the Org gives the Org its default', async () => {
     await freshPage();
-    const selected = () => page.locator('[data-test="right-side-tab-list"] [role="tab"][aria-selected="true"]').getAttribute('data-tab-name').catch(() => null);
-    const waitTab = async (name, ms = 60000) => { const end = Date.now() + ms; while (Date.now() < end) { if (await selected() === name) return true; await sleep(100); } return false; };
+    const tabs = '[data-test="right-side-tab-list"]';
+    const selected = () => page.locator(`${tabs} [role="tab"][aria-selected="true"]`).getAttribute('data-tab-name').catch(() => null);
+    // The shown scope, observed: the collaboration tab is labelled from the shown target's root kind ("Org" or "Team").
+    const scopeLabel = () => page.locator(`${tabs} [role="tab"][data-tab-name="teamMembers"]`).innerText().then((t) => t.trim()).catch(() => null);
+    const until = async (check, ms) => { const end = Date.now() + ms; while (Date.now() < end) { if (await check()) return true; await sleep(100); } return false; };
     const steps = [];
+    const note = async (step) => steps.push({ step, scope: await scopeLabel(), selectedTab: await selected() });
     await page.locator('[data-test="agent-org-definition-osr-org"]').click();
     const orgRun = page.locator(`[data-test="agent-org-run-open-${setup.orgRunId}"]`);
     await orgRun.waitFor({ timeout: 120000 });
     if (await orgRun.getAttribute('aria-expanded') !== 'true') await page.locator(`[data-test="agent-org-run-disclosure-${setup.orgRunId}"]`).click();
     await page.locator(`[data-test="agent-org-agent-row-${fileOf('org direct agent').subject.agentRunId}"]`).click();
-    assert(await waitTab('teamMembers'), 'the Org opens on its default (the Org tab)', { steps });
-    await page.waitForURL((url) => url.searchParams.get('orgRunId') === setup.orgRunId, { timeout: 60000 });
-    steps.push({ step: 'org member opened', selectedTab: await selected() });
-    await sleep(2000);
+    // The Org is shown and its default applied.
+    const orgShown = await until(async () => await scopeLabel() === 'Org' && await selected() === 'teamMembers', 60000);
+    await note('org member opened');
+    assert(orgShown, 'the Org is shown, on its default (the Org tab)', { steps });
     await page.locator(`[data-test="workspace-team-definition-row-${setup.teamDefinitionId ?? 'osr-team'}"]`).click();
     const teamRow = page.locator(`[data-test="workspace-team-row-${setup.teamRunId}"]`);
     await teamRow.waitFor({ timeout: 120000 });
     if (await teamRow.getAttribute('aria-expanded') !== 'true') await teamRow.locator('xpath=..').locator('[data-test="workspace-team-run-disclosure"]').click();
     // Not the inert copy the tree keeps while a row animates.
     await page.locator(`[data-test="workspace-team-member-${setup.teamRunId}-/manager"]:not([inert])`).click();
-    await page.waitForURL((url) => !url.searchParams.get('orgRunId'), { timeout: 60000 });
-    // Settled: the Team is shown before the pick, so the pick is an ordinary one.
-    await sleep(3000);
-    steps.push({ step: 'team member opened, settled 3 s', selectedTab: await selected() });
-    await page.locator('[data-test="right-side-tab-list"]').getByText('Artifacts', { exact: true }).click();
-    assert(await waitTab('artifacts', 10000), 'the Artifacts pick shows', { steps });
-    steps.push({ step: 'Artifacts picked', selectedTab: await selected() });
+    // The Team is shown (its scope, not only its URL) before the pick, so the pick is an ordinary one.
+    const teamShown = await until(async () => await scopeLabel() === 'Team' && await selected() === 'teamMembers', 60000);
+    await note('team member opened');
+    assert(teamShown, 'the Team is shown, on its default (the Team tab)', { steps });
+    await page.locator(tabs).getByText('Artifacts', { exact: true }).click();
+    const picked = await until(async () => await selected() === 'artifacts', 10000);
+    await note('Artifacts picked');
+    assert(picked, 'the Artifacts pick shows', { steps });
+    await sleep(500);
+    await note('just before Back');
+    assert(steps.at(-1).scope === 'Team' && steps.at(-1).selectedTab === 'artifacts', 'the Team is still shown on Artifacts just before Back', { steps });
     await page.goBack();
-    await page.waitForURL((url) => url.searchParams.get('orgRunId') === setup.orgRunId, { timeout: 60000 });
-    const pickedAt = Date.now();
-    for (const at of [300, 3000]) {
-      await sleep(Math.max(0, pickedAt + at - Date.now()));
-      steps.push({ step: `after Back +${at} ms`, selectedTab: await selected() });
-    }
+    // The Org is shown again (its scope), then its default: bounded, so a slow router or scope is waited for.
+    const orgBack = await until(async () => await scopeLabel() === 'Org', 30000);
+    await note('Back: the Org shown');
+    assert(orgBack, 'Back shows the Org', { steps });
+    const orgShownAt = Date.now();
+    const defaulted = await until(async () => await selected() === 'teamMembers', 10000);
+    await note('Back: the Org default');
+    assert(defaulted, 'Back to the Org shows its default (the Org tab), not the pick made on the Team', { steps });
+    await sleep(Math.max(0, orgShownAt + 3000 - Date.now()));
+    await note('Back: +3 s');
     await shot('B-010-back-to-org');
-    for (const s of steps.slice(-2)) assert(s.selectedTab === 'teamMembers', `Back to the Org shows its default (${s.step})`, { steps });
+    assert(steps.at(-1).scope === 'Org' && steps.at(-1).selectedTab === 'teamMembers', 'the Org default still holds 3 s after the Org is shown', { steps });
     return { steps };
   }],
   ['B-004', 'Desktop: a standalone run\'s own file opens through the run route (AC-006)', async () => {

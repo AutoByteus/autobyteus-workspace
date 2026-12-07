@@ -15,6 +15,7 @@
 | API-REV-H | Implementation Engineer, IR-H1 (direct), Round H round 1 | SR-019, IR-H1 | N/A (new round) | **Fail** (AC-H1) |
 | API-REV-H2 | Implementation Engineer, IR-H2 (CR-H-001 Local Fix), Round H round 2 | SR-019, CRR-001, IR-H2 | Fail (AC-H1) | **Fail** (AC-H1: D-17 regression, X4) |
 | API-REV-H3 | Implementation Engineer, IR-H4 (SR-020), Round H round 3 | SR-020, CRR-002, IR-H4 | Fail (AC-H1) | Pass / 95% |
+| API-REV-H3a | Code Reviewer, CRR-003 (test-code review): CR-T-001 on B-010 | CRR-003 | Pass / 95% | Pass / 95% (B-010 reworked) |
 
 ## Revision Entries
 
@@ -218,3 +219,22 @@ None.
   +0.3 s and +3 s, and fails with `79b4426c67`'s composable.
 
 - Current: `Pass`, 95%. Recommended owner: `/code_reviewer`, for the test-code review of B-009 and B-010 that CRR-002 asked for.
+
+### API-REV-H3a — CR-T-001: B-010's timing (test code only)
+
+- Trigger: CRR-003 (`53e3884c3e`), CR-T-001, owned by API/E2E. B-009 needs no change.
+- Durable test path changed: `owner-scoped-file-reads-probe.mjs` B-010 only. The product code is unchanged since `34ecd8c636`.
+- (a) The preconditions are now observed, not slept:
+  - The shown scope is read from the collaboration tab's label ("Org" / "Team"), which comes from the shown target's root
+    kind.
+  - After the Org opens: "Org" with its default. After the Team member opens: "Team" with its default.
+  - Just before Back: "Team" on Artifacts, asserted.
+- (b) After Back: a bounded wait (30 s) for "Org", then a bounded wait (10 s) for its default, then the default asserted 3 s
+  after the Org is shown. `pickedAt` is gone (`orgShownAt`).
+- Rerun (API-K04): at `53e3884c3e` Pass ×2; with `79b4426c67`'s composable **Fail**, at "Back to the Org shows its default".
+  The Team was observed shown before the pick in both.
+
+#### Prior Failure Resolution
+
+- **CR-T-001:** resolved, pending the code reviewer's re-review of B-010.
+- Current: `Pass`, 95%. Recommended owner: `/code_reviewer` (proportional re-review of B-010).

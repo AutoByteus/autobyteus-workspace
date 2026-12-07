@@ -153,3 +153,4 @@ Ticket autobyteus-685 (followups-685), Round A, head `5b0a723b0d`. Working root 
 | 16:49–16:51 | API-K02 | Checkpoint | durable B-010: Pass at the fix, Fail with `79b4426c67`'s composable |
 | 16:51–16:53 | API-K02 | Completed: Pass | the whole owner-scoped probe, 11/11 |
 | 16:55 | — | Result | Pass → `/code_reviewer` (test-code review of B-009, B-010) |
+| 16:57–16:59 | API-K04 | Completed: Pass | CR-T-001: B-010 reworked; Pass ×2 at `53e3884c3e`, Fail with `79b4426c67`'s composable |
