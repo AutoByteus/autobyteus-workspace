@@ -3,8 +3,12 @@ import { computed, ref, watch } from 'vue'
 import { useApplicationsCapabilityStore } from '~/stores/applicationsCapabilityStore'
 import { useWindowNodeContextStore } from '~/stores/windowNodeContextStore'
 import { createApplicationIframeLaunchId } from '~/utils/application/applicationLaunchDescriptor'
+import { createApplicationFullScreen } from '~/utils/application/applicationFullScreen'
 
 export type ApplicationHostLaunchStatus = 'idle' | 'preparing' | 'ready' | 'failed'
+
+/** The side panel over the shown application: Agent activity or Configure (autobyteus-732), opened from its controls. */
+export type ApplicationSidePanel = 'activity' | 'configure'
 
 export type ApplicationHostLaunchState = {
   applicationId: string
@@ -42,16 +46,26 @@ const readErrorMessage = async (response: Response): Promise<string> => {
  * The window's entered applications (autobyteus-732, DS-001, DS-002, DS-003): one kept page per entered app (its launch
  * state), the app shown, the screen to return to, Full screen for this visit, and Enter, Stop and the page's reload. The
  * node owns whether an app runs (`runningApplicationsStore`); this store owns only this window's pages.
+ * autobyteus-749 (DS-001, DS-002): it also owns what the shown app's controls open (its side panel, the Stop question),
+ * whether a controls menu is open, and Full screen as the screen's own full screen.
  */
 export const useApplicationHostStore = defineStore('applicationHost', () => {
   /** The kept pages: an entry per entered app, oldest first, until Stop, a binding change or Applications going off. */
   const launches = ref<Record<string, ApplicationHostLaunchState>>({})
   /** The app this window shows (route `/applications/:id?view=app`), or null. */
   const shownApplicationId = ref<string | null>(null)
-  /** The AutoByteus screen used before entering: "Back to AutoByteus" and Stop return there. */
+  /** The AutoByteus screen used before entering: Stop returns there. */
   const returnRoute = ref('/applications')
-  /** Full screen lasts one visit: it ends when the shown app changes or the user leaves. */
+  /**
+   * Full screen (749): the screen's full screen while an app is shown; it follows the screen's `fullscreenchange`, so Esc,
+   * the browser's own controls or leaving all end it the same way. It lasts one visit.
+   */
   const fullScreen = ref(false)
+  const screen = typeof document === 'undefined' ? null : createApplicationFullScreen(document)
+  /** The shown app's open side panel. */
+  const sidePanel = ref<ApplicationSidePanel | null>(null)
+  /** A ⋯ (row) or strip controls menu is open: the link rules refuse requests meanwhile. */
+  const controlsMenuOpen = ref(false)
   /** The app whose Stop confirmation is open, whether its stop is under way, and the last stop failure. */
   const stopRequestApplicationId = ref<string | null>(null)
   const stopPending = ref(false)
@@ -245,7 +259,7 @@ export const useApplicationHostStore = defineStore('applicationHost', () => {
    */
   const enter = (applicationId: string, returnTo: string): void => {
     returnRoute.value = returnTo
-    fullScreen.value = false
+    endFullScreen()
     const status = launches.value[applicationId]?.status
     if (status !== 'ready' && status !== 'preparing') {
       void startLaunch(applicationId).catch(() => undefined)
@@ -268,13 +282,38 @@ export const useApplicationHostStore = defineStore('applicationHost', () => {
     clearLaunchState(applicationId)
   }
 
+  /** Leaving Full screen from AutoByteus's side (the shown app changes, Stop, Enter again). */
+  const endFullScreen = (): void => {
+    fullScreen.value = false
+    screen?.exit()
+  }
+
   const setShownApplication = (applicationId: string | null): void => {
-    if (shownApplicationId.value !== applicationId) fullScreen.value = false
+    if (shownApplicationId.value !== applicationId) {
+      endFullScreen()
+      sidePanel.value = null
+    }
     shownApplicationId.value = applicationId
   }
 
-  const setFullScreen = (on: boolean): void => {
-    fullScreen.value = on && shownApplicationId.value !== null
+  /** Full screen from the controls menu (a user gesture). If the screen refuses, nothing changes. */
+  const enterFullScreen = async (): Promise<boolean> => {
+    if (!shownApplicationId.value || !screen) return false
+    const entered = await screen.request()
+    fullScreen.value = entered && shownApplicationId.value !== null
+    return fullScreen.value
+  }
+
+  const openSidePanel = (panel: ApplicationSidePanel): void => {
+    if (shownApplicationId.value) sidePanel.value = panel
+  }
+
+  const closeSidePanel = (): void => {
+    sidePanel.value = null
+  }
+
+  const setControlsMenuOpen = (open: boolean): void => {
+    controlsMenuOpen.value = open
   }
 
   const requestStop = (applicationId: string): void => {
@@ -319,6 +358,7 @@ export const useApplicationHostStore = defineStore('applicationHost', () => {
       }
       closePage(applicationId)
       stopRequestApplicationId.value = null
+      if (shownApplicationId.value === applicationId) endFullScreen()
       return applicationId
     } catch (cause) {
       stopFailure.value = cause instanceof Error ? cause.message : String(cause)
@@ -334,6 +374,11 @@ export const useApplicationHostStore = defineStore('applicationHost', () => {
     }
 
     const applicationsCapabilityStore = useApplicationsCapabilityStore()
+
+    // Esc (the screen's own way out) or any other end of the screen's full screen ends Full screen here too.
+    screen?.onChange((active) => {
+      fullScreen.value = active && shownApplicationId.value !== null
+    })
 
     watch(
       () => windowNodeContextStore.bindingRevision,
@@ -364,6 +409,8 @@ export const useApplicationHostStore = defineStore('applicationHost', () => {
     shownApplicationId,
     returnRoute,
     fullScreen,
+    sidePanel,
+    controlsMenuOpen,
     stopRequestApplicationId,
     stopPending,
     stopFailure,
@@ -376,7 +423,10 @@ export const useApplicationHostStore = defineStore('applicationHost', () => {
     reloadPage,
     closePage,
     setShownApplication,
-    setFullScreen,
+    enterFullScreen,
+    openSidePanel,
+    closeSidePanel,
+    setControlsMenuOpen,
     requestStop,
     cancelStop,
     confirmStop,

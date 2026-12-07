@@ -29,7 +29,8 @@ export type ApplicationPackageCatalogMutation<T> = Readonly<{
   kind: "import" | "update" | "reload" | "remove";
   packageId: string;
   applyBeforeStage: () => Promise<T>;
-  finalizeAfterCommit?: (value: T) => Promise<void>;
+  /** After the commit; `goneApplicationIds` are the package's applications the committed catalog no longer has. */
+  finalizeAfterCommit?: (value: T, committed: Readonly<{ goneApplicationIds: readonly string[] }>) => Promise<void>;
   rollbackSource: (value: T | undefined, cause: unknown) => Promise<void>;
 }>;
 
@@ -146,7 +147,7 @@ export class ApplicationCatalogTransitionService {
     // application is not gone). A failure above rolls back and removes nothing. It never throws, so it runs before the
     // finalizer, which may.
     await this.dependencies.configuration.removeSecretsOfGoneApplications(committedPlan.goneApplicationIds);
-    await mutation.finalizeAfterCommit?.(appliedValue as T);
+    await mutation.finalizeAfterCommit?.(appliedValue as T, { goneApplicationIds: committedPlan.goneApplicationIds });
     return appliedValue as T;
   }
 

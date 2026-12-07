@@ -84,6 +84,7 @@ declare global {
       openLogFile: (filePath: string) => Promise<{ success: boolean; error?: string }>;
       openExternalLink: (url: string) => Promise<{ success: boolean; error?: string }>;
       openExtensionPageUrl: (extensionId: string, url: string) => Promise<{ opened: boolean }>;
+      openApplicationLink: (applicationId: string, url: string) => Promise<{ opened: boolean }>;
       readLogFile: (
         filePath: string,
       ) => Promise<{ success: true; content: string; filePath: string } | { success: false; error: string }>;

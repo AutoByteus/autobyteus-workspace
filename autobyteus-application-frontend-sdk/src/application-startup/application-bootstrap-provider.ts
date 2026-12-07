@@ -1,7 +1,10 @@
 import type { ApplicationRuntimeBootstrap } from "@autobyteus/application-sdk-contracts";
+import type { ApplicationExternalLinks, ApplicationLinksWindow } from "../application-external-links.js";
 
 export type ApplicationBootstrapProvider = {
   acquire: (signal: AbortSignal) => Promise<ApplicationRuntimeBootstrap>;
+  /** After bootstrap: how this page opens outside links (autobyteus-749). */
+  createExternalLinks: () => ApplicationExternalLinks;
 };
 
 export type ApplicationMessageEvent = {
@@ -10,7 +13,7 @@ export type ApplicationMessageEvent = {
   source: unknown;
 };
 
-export type ApplicationStartupWindow = {
+export type ApplicationStartupWindow = ApplicationLinksWindow & {
   location: {
     origin: string;
     protocol: string;

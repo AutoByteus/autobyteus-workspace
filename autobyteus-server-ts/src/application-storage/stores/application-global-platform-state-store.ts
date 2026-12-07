@@ -31,6 +31,9 @@ const ensureGlobalDatabasePrepared = (appConfig: ApplicationStoragePathConfig): 
       CREATE TABLE IF NOT EXISTS __autobyteus_user_stopped_applications (
         application_id TEXT PRIMARY KEY
       );
+      CREATE TABLE IF NOT EXISTS __autobyteus_application_link_trust (
+        application_id TEXT PRIMARY KEY
+      );
     `);
   } finally {
     db.close();

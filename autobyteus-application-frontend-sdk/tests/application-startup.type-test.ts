@@ -61,3 +61,5 @@ startApplication({
 
 const context = null as unknown as ApplicationBootstrappedContext;
 context.rootElement.querySelector('#mounted');
+// autobyteus-749: an app opens a link from its own code through the context.
+context.openExternalLink('https://example.com/docs');

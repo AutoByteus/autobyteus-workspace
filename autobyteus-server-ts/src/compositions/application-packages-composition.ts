@@ -16,7 +16,8 @@ export const composeApplicationPackages = (input: Readonly<{
   dataDir: string;
   registry: ConstructorParameters<typeof ApplicationPackageCommandService>[0]["registry"];
   provider: ConstructorParameters<typeof ApplicationPackageCommandService>[0]["provider"];
-  catalogTransition: ConstructorParameters<typeof ApplicationPackageCommandService>[0]["catalogTransition"];
+  /** The application runtime's catalog transition, and its link trust, which a removal forgets (autobyteus-749). */
+  hostManagement: Pick<ConstructorParameters<typeof ApplicationPackageCommandService>[0], "catalogTransition" | "linkTrust">;
   definitionChanges: ConstructorParameters<typeof ApplicationPackageCommandService>[0]["definitionChanges"];
   listingSource: SignedListSource;
   fetch: typeof fetch;
@@ -24,9 +25,10 @@ export const composeApplicationPackages = (input: Readonly<{
   const packageCommandService = new ApplicationPackageCommandService({
     registry: input.registry,
     provider: input.provider,
-    catalogTransition: input.catalogTransition,
+    catalogTransition: input.hostManagement.catalogTransition,
     installer: new ApplicationPackageArchiveInstaller({ dataDir: input.dataDir, fetchUrl: input.fetch }),
     definitionChanges: input.definitionChanges,
+    linkTrust: input.hostManagement.linkTrust,
   });
   const applicationListingService = new ApplicationListingService({
     list: new SignedList({

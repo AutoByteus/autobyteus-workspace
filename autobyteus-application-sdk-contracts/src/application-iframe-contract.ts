@@ -2,6 +2,11 @@ export const APPLICATION_IFRAME_CHANNEL = "autobyteus.application.host" as const
 export const APPLICATION_IFRAME_CONTRACT_VERSION = "4" as const;
 export const APPLICATION_IFRAME_READY_EVENT = "autobyteus.application.ui.ready" as const;
 export const APPLICATION_IFRAME_BOOTSTRAP_EVENT = "autobyteus.application.host.bootstrap" as const;
+/**
+ * The page asks AutoByteus to open an outside link (autobyteus-749, event L). Additive within contract "4": a host
+ * without it ignores the event. The host never answers it.
+ */
+export const APPLICATION_IFRAME_OPEN_LINK_EVENT = "autobyteus.application.ui.open-link" as const;
 export const APPLICATION_IFRAME_QUERY_CONTRACT_VERSION = "autobyteusContractVersion" as const;
 export const APPLICATION_IFRAME_QUERY_APPLICATION_ID = "autobyteusApplicationId" as const;
 export const APPLICATION_IFRAME_QUERY_IFRAME_LAUNCH_ID = "autobyteusIframeLaunchId" as const;
@@ -46,6 +51,18 @@ export type ApplicationIframeReadySignal = ApplicationUiReadyPayload & {
 export type ApplicationUiReadyEnvelope =
   ApplicationIframeEnvelope<ApplicationUiReadyPayload> & {
     eventName: typeof APPLICATION_IFRAME_READY_EVENT;
+  };
+
+export type ApplicationOpenLinkPayload = {
+  applicationId: string;
+  iframeLaunchId: string;
+  /** The absolute URL to open; AutoByteus decides whether it opens. */
+  url: string;
+};
+
+export type ApplicationOpenLinkEnvelope =
+  ApplicationIframeEnvelope<ApplicationOpenLinkPayload> & {
+    eventName: typeof APPLICATION_IFRAME_OPEN_LINK_EVENT;
   };
 
 export type ApplicationBootstrapPayload = {
@@ -157,6 +174,30 @@ export const isApplicationUiReadyEnvelope = (
   && isApplicationUiReadyPayload(value.payload)
 );
 
+export const isApplicationOpenLinkPayload = (
+  value: unknown,
+): value is ApplicationOpenLinkPayload => {
+  if (!isObjectRecord(value)) {
+    return false;
+  }
+
+  return (
+    hasOnlyKeys(value, ["applicationId", "iframeLaunchId", "url"])
+    && isNonEmptyString(value.applicationId)
+    && isNonEmptyString(value.iframeLaunchId)
+    && isNonEmptyString(value.url)
+  );
+};
+
+export const isApplicationOpenLinkEnvelope = (
+  value: unknown,
+): value is ApplicationOpenLinkEnvelope => (
+  isApplicationIframeEnvelope(value)
+  && value.contractVersion === APPLICATION_IFRAME_CONTRACT_VERSION
+  && value.eventName === APPLICATION_IFRAME_OPEN_LINK_EVENT
+  && isApplicationOpenLinkPayload(value.payload)
+);
+
 const isApplicationHostTransport = (
   value: unknown,
 ): value is ApplicationHostTransport => {
@@ -219,6 +260,15 @@ export const createApplicationUiReadyEnvelope = (
   channel: APPLICATION_IFRAME_CHANNEL,
   contractVersion: APPLICATION_IFRAME_CONTRACT_VERSION,
   eventName: APPLICATION_IFRAME_READY_EVENT,
+  payload,
+});
+
+export const createApplicationOpenLinkEnvelope = (
+  payload: ApplicationOpenLinkPayload,
+): ApplicationOpenLinkEnvelope => ({
+  channel: APPLICATION_IFRAME_CHANNEL,
+  contractVersion: APPLICATION_IFRAME_CONTRACT_VERSION,
+  eventName: APPLICATION_IFRAME_OPEN_LINK_EVENT,
   payload,
 });
 

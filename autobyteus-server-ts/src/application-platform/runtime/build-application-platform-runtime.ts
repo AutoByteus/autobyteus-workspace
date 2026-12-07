@@ -25,6 +25,8 @@ import { ApplicationLaunchOverrideStore } from "../../application-orchestration/
 import { ApplicationRunBindingStore } from "../../application-orchestration/stores/application-run-binding-store.js";
 import { ApplicationRunLookupStore } from "../../application-orchestration/stores/application-run-lookup-store.js";
 import { ApplicationStopMarks } from "../../application-orchestration/stores/application-stop-marks-store.js";
+import { ApplicationLinkTrustStore } from "../../application-orchestration/stores/application-link-trust-store.js";
+import { ApplicationLinkTrustService } from "../../application-orchestration/services/application-link-trust-service.js";
 import { AgentToolRegistryReadiness } from "../../startup/agent-tool-loader.js";
 import { loadAgentCustomizations } from "../../startup/agent-customization-loader.js";
 import { loadWorkspaces } from "../../startup/workspace-loader.js";
@@ -116,6 +118,10 @@ export const buildApplicationPlatformRuntime = (
   const overrideStore = new ApplicationLaunchOverrideStore({ platformStateStore });
   const journalStore = new ApplicationExecutionEventJournalStore({ platformStateStore });
   const stopMarks = new ApplicationStopMarks({ globalPlatformStateStore });
+  const linkTrust = new ApplicationLinkTrustService({
+    store: new ApplicationLinkTrustStore({ globalPlatformStateStore }),
+    bundleService: input.bundleService,
+  });
   // Both hosts initialize the vault runtime before building this one; `requireService()` fails loudly if not.
   const applicationConfiguration = new ApplicationConfigurationService({
     bundleService: input.bundleService,
@@ -317,6 +323,10 @@ export const buildApplicationPlatformRuntime = (
           getView: applicationConfiguration.getView.bind(applicationConfiguration),
           saveChanges: applicationConfiguration.saveChanges.bind(applicationConfiguration),
         }),
+        linkSettings: Object.freeze({
+          getLinkSettings: linkTrust.getLinkSettings.bind(linkTrust),
+          setLinkSettings: linkTrust.setLinkSettings.bind(linkTrust),
+        }),
       }),
       realtime: Object.freeze({
         backend: Object.freeze({
@@ -346,6 +356,7 @@ export const buildApplicationPlatformRuntime = (
         /** The studio's run services stop an application's run through its host (SR-007). */
         applicationRunOf: services.applicationRunOf,
         runOwners: services.runOwners,
+        linkTrust: Object.freeze({ forgetApplications: linkTrust.forgetApplications.bind(linkTrust) }),
         activeAgentRuns: Object.freeze({
           countByRuntimeKind: (runtimeKind: RuntimeKind) => executionScope.countActiveAgentRuns(runtimeKind),
         }),

@@ -111,6 +111,8 @@ contextBridge.exposeInMainWorld('electronAPI', {
   openExternalLink: (url: string) => ipcRenderer.invoke('open-external-link', url),
   // Extension contract §5 `openUrl` (autobyteus-661): a link an extension page asked for; https only, checked in main.
   openExtensionPageUrl: (extensionId: string, url: string) => ipcRenderer.invoke('extension-page:open-url', { extensionId, url }),
+  // autobyteus-749 (L-IPC): an application's link, after AutoByteus's Link Opening Rules; http/https, checked in main.
+  openApplicationLink: (applicationId: string, url: string) => ipcRenderer.invoke('application-page:open-url', { applicationId, url }),
 
   // Method to read log file content
   readLogFile: (filePath: string) => ipcRenderer.invoke('read-log-file', filePath),

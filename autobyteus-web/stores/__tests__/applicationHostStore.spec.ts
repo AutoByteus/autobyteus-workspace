@@ -1,5 +1,6 @@
-import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { createPinia, setActivePinia } from 'pinia'
+import { installFullScreenDouble, type FullScreenDouble } from '~/utils/application/__tests__/fullScreenDouble'
 
 const {
   applicationsCapabilityStoreMock,
@@ -46,7 +47,11 @@ const okJson = (payload: unknown) => ({
 }) as unknown as Response
 
 describe('applicationHostStore', () => {
+  let fullScreenDouble: FullScreenDouble
+  afterEach(() => fullScreenDouble.restore())
+
   beforeEach(() => {
+    fullScreenDouble = installFullScreenDouble()
     setActivePinia(createPinia())
     vi.clearAllMocks()
     vi.stubGlobal('fetch', fetchMock)
@@ -130,7 +135,8 @@ describe('applicationHostStore', () => {
       fetchMock.mockResolvedValue(okJson(ready))
       const store = useApplicationHostStore()
       store.setShownApplication(APP)
-      store.setFullScreen(true)
+      await store.enterFullScreen()
+      expect(store.fullScreen).toBe(true)
 
       store.enter(APP, '/agents')
       await vi.waitFor(() => expect(store.getLaunchState(APP).status).toBe('ready'))
@@ -140,18 +146,55 @@ describe('applicationHostStore', () => {
       expect(String(fetchMock.mock.calls[0]?.[0])).toContain(`/applications/${APP}/backend/ensure-ready`)
       expect(store.returnRoute).toBe('/workspace')
       expect(store.fullScreen).toBe(false)
+      expect(fullScreenDouble.element()).toBeNull()
       expect(store.keptApplicationIds).toEqual([APP])
     })
 
-    it('Full screen lasts one visit: it ends when the shown app changes', () => {
+    it('Full screen (749) is the screen\'s own full screen, only while an app is shown, and lasts one visit', async () => {
       const store = useApplicationHostStore()
-      store.setFullScreen(true)
-      expect(store.fullScreen).toBe(false)
+      await expect(store.enterFullScreen()).resolves.toBe(false)
+      expect(fullScreenDouble.element()).toBeNull()
+
       store.setShownApplication(APP)
-      store.setFullScreen(true)
-      expect(store.fullScreen).toBe(true)
+      await expect(store.enterFullScreen()).resolves.toBe(true)
+      expect(fullScreenDouble.element()).toBe(document.documentElement)
+      store.openSidePanel('activity')
+
       store.setShownApplication(null)
       expect(store.fullScreen).toBe(false)
+      expect(fullScreenDouble.element()).toBeNull()
+      expect(store.sidePanel).toBeNull()
+    })
+
+    it('Esc (the screen ending full screen) ends Full screen; another element\'s full screen is not Full screen', async () => {
+      const store = useApplicationHostStore()
+      store.setShownApplication(APP)
+      await store.enterFullScreen()
+      fullScreenDouble.pressEsc()
+      expect(store.fullScreen).toBe(false)
+
+      fullScreenDouble.enterElement(document.createElement('video'))
+      expect(store.fullScreen).toBe(false)
+    })
+
+    it('when the screen refuses full screen, nothing changes', async () => {
+      const store = useApplicationHostStore()
+      store.setShownApplication(APP)
+      fullScreenDouble.refuse()
+      await expect(store.enterFullScreen()).resolves.toBe(false)
+      expect(store.fullScreen).toBe(false)
+    })
+
+    it('Stop of the shown app ends Full screen', async () => {
+      const store = useApplicationHostStore()
+      store.attach(APP)
+      store.setShownApplication(APP)
+      await store.enterFullScreen()
+      fetchMock.mockResolvedValueOnce(okJson({ state: 'stopped', ready: false, lastFailure: null }))
+      store.requestStop(APP)
+      await expect(store.confirmStop()).resolves.toBe(APP)
+      expect(store.fullScreen).toBe(false)
+      expect(fullScreenDouble.element()).toBeNull()
     })
 
     it('attaches a new page without ensure-ready, and Reload page opens a new page for the same backend', () => {

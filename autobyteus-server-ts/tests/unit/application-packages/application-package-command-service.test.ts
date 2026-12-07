@@ -93,21 +93,24 @@ describe("ApplicationPackageCommandService catalog-transition boundary", () => {
       runPackageTransition: vi.fn(async (mutation: {
         kind: string;
         applyBeforeStage: () => Promise<unknown>;
-        finalizeAfterCommit?: (value: unknown) => Promise<void>;
+        finalizeAfterCommit?: (value: unknown, committed: { goneApplicationIds: readonly string[] }) => Promise<void>;
       }) => {
         expect(mutation.kind).toBe("remove");
         const value = await mutation.applyBeforeStage();
         await expect(fs.stat(managedInstallPath)).resolves.toBeDefined();
         order.push("transition.commit");
-        await mutation.finalizeAfterCommit?.(value);
+        await mutation.finalizeAfterCommit?.(value, { goneApplicationIds: ["application-listing:acme/todo::todo"] });
         order.push("transition.finalized");
         return value;
       }),
     };
+    // autobyteus-749 (REQ-007): the removed package's applications lose "Don't ask again" for links, after the commit.
+    const linkTrust = { forgetApplications: vi.fn((ids: readonly string[]) => { order.push(`trust.forget:${ids.join(",")}`); }) };
     const service = new ApplicationPackageCommandService({
       registry,
       provider: {} as never,
       catalogTransition,
+      linkTrust,
     } as never);
 
     await expect(service.removeApplicationPackage(target.packageId)).resolves.toEqual([]);
@@ -115,6 +118,7 @@ describe("ApplicationPackageCommandService catalog-transition boundary", () => {
       "root.remove",
       "record.remove",
       "transition.commit",
+      "trust.forget:application-listing:acme/todo::todo",
       "transition.finalized",
       "list",
     ]);
@@ -211,6 +215,7 @@ describe("ApplicationPackageCommandService catalog-transition boundary", () => {
       provider: { validatePackageRoot: vi.fn(async () => undefined) },
       catalogTransition,
       definitionChanges: { notifyChanged },
+      linkTrust: { forgetApplications: vi.fn() },
     } as never);
 
     await service.importApplicationPackage({ sourceKind: "LOCAL_PATH", source: root });

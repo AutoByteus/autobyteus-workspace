@@ -5,6 +5,7 @@ import type {
   ApplicationStartupWindow,
 } from "./application-bootstrap-provider.js";
 import { resolveApplicationStartupWindow } from "./application-bootstrap-provider.js";
+import type { ApplicationExternalLinks } from "../application-external-links.js";
 import type {
   ApplicationStartupHandle,
   ApplicationStartupState,
@@ -35,6 +36,7 @@ export const startApplicationWithDependencies = (
   const render = dependencies.render ?? renderDefaultApplicationStartupScreen;
   let state: ApplicationStartupState = "resolving_provider";
   let disposed = false;
+  let externalLinks: ApplicationExternalLinks | null = null;
 
   const setState = (
     nextState: ApplicationStartupState,
@@ -59,6 +61,7 @@ export const startApplicationWithDependencies = (
         return;
       }
       setState("starting_application");
+      externalLinks = provider.createExternalLinks();
 
       const applicationClient = createApplicationClient({
         applicationId: runtimeBootstrap.application.applicationId,
@@ -74,6 +77,7 @@ export const startApplicationWithDependencies = (
         runtimeBootstrap,
         applicationClient,
         rootElement,
+        openExternalLink: externalLinks.openExternalLink,
       }));
       if (!disposed) {
         state = "handoff_complete";
@@ -96,6 +100,7 @@ export const startApplicationWithDependencies = (
       disposed = true;
       state = "disposed";
       abortController.abort();
+      externalLinks?.dispose();
     },
     getState: () => state,
   };

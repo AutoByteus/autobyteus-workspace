@@ -11,6 +11,7 @@ import type { RuntimeKind } from "../../runtime-management/runtime-kind-enum.js"
 import type { ApplicationRunOf, ApplicationRunOwnersReader } from "../../runtime-management/domain/application-owned-run.js";
 import type { ApplicationAgentActivityService } from "../../application-orchestration/services/application-agent-activity-service.js";
 import type { RunningApplicationsFeed } from "../../application-orchestration/services/running-applications-feed.js";
+import type { ApplicationLinkTrustService } from "../../application-orchestration/services/application-link-trust-service.js";
 
 /** The refusal of a stopped application (autobyteus-732): the API maps it to 409 APPLICATION_STOPPED. */
 export { ApplicationStoppedError } from "../../application-engine/domain/application-stopped-error.js";
@@ -35,6 +36,9 @@ export type ApplicationAvailabilityRestContract = Pick<
   ApplicationCatalogTransitionService,
   "reloadAndReenter"
 >;
+
+/** `link-settings` (autobyteus-749, T-API). */
+export type ApplicationLinkSettingsRestContract = Pick<ApplicationLinkTrustService, "getLinkSettings" | "setLinkSettings">;
 
 export type ApplicationExecutionResourceRestContract = Pick<
   ApplicationOrchestrationHostService,
@@ -61,6 +65,7 @@ export type ApplicationPlatformRestContracts = Readonly<{
   availability: ApplicationAvailabilityRestContract;
   executionResources: ApplicationExecutionResourceRestContract;
   configuration: ApplicationConfigurationRestContract;
+  linkSettings: ApplicationLinkSettingsRestContract;
 }>;
 
 export type ApplicationBackendRealtimeContract = Pick<
@@ -100,4 +105,6 @@ export type ApplicationPlatformHostManagementContracts = Readonly<{
   applicationRunOf: ApplicationRunOf;
   /** Which installed application owns a run or a folder: the studio's run lists and Workspaces (DS-007). */
   runOwners: ApplicationRunOwnersReader;
+  /** Removing a package forgets its applications' link trust (autobyteus-749, REQ-007). */
+  linkTrust: Pick<ApplicationLinkTrustService, "forgetApplications">;
 }>;

@@ -144,8 +144,10 @@ describe("ApplicationCatalogTransitionService", () => {
         harness.order.push("apply");
         return mutationValue;
       },
-      finalizeAfterCommit: async (value) => {
+      finalizeAfterCommit: async (value, committed) => {
         expect(value).toBe(mutationValue);
+        // autobyteus-749: the finalizer learns the package's gone applications (removal forgets their link trust).
+        expect(committed.goneApplicationIds).toEqual(["app-a", "app-b"]);
         harness.order.push("finalize");
       },
       rollbackSource: async () => { harness.order.push("rollback"); },

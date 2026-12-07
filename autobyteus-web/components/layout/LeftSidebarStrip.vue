@@ -9,9 +9,8 @@
   >
     <!-- On short windows the icons sit closer so Settings still fits (REQ-010). -->
     <div class="flex flex-col space-y-2 [@media(max-height:540px)]:space-y-1">
+      <template v-for="item in primaryNavItems" :key="item.key">
       <button
-        v-for="item in primaryNavItems"
-        :key="item.key"
         type="button"
         class="group relative rounded-md p-2 transition-colors hover:bg-gray-100"
         :class="isPrimaryNavActive(item.key) ? 'bg-gray-100 text-gray-900' : ''"
@@ -52,6 +51,33 @@
           {{ item.key === 'applications' && runningNames ? t('applications.fullMode.stripTooltip', { names: runningNames }) : t(item.labelKey) }}
         </div>
       </button>
+
+      <!-- autobyteus-749 (VIS-011, VIS-012): the application on screen has its tile right under Applications; it opens
+           AutoByteus's controls for it, headed by its name. None while it stops (nothing can be done). -->
+      <ApplicationControlsMenu
+        v-if="item.key === 'applications' && shownApplication && !shownStopping"
+        :application="shownApplication"
+        variant="strip"
+        @open-change="stripMenuOpen = $event"
+      >
+        <template #trigger="{ toggle, setRef, aria }">
+          <button
+            :ref="setRef"
+            type="button"
+            data-test="strip-shown-application"
+            data-full-screen-return
+            class="relative flex items-center justify-center rounded-md p-1.5 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500"
+            :class="stripMenuOpen ? 'bg-gray-200' : 'hover:bg-gray-100'"
+            v-bind="aria"
+            :title="t('applications.fullMode.stripTileTitle', { name: shownApplication.name })"
+            :aria-label="t('applications.fullMode.stripTileTitle', { name: shownApplication.name })"
+            @click.stop="toggle"
+          >
+            <ApplicationIconTile :application="shownApplication" size="bar" />
+          </button>
+        </template>
+      </ApplicationControlsMenu>
+      </template>
 
       <!-- The Workspaces tree's place in the strip, after the pages as in the panel. Lit while a run is
            shown; opens the panel on that run and never navigates (REQ-001, REQ-002, REQ-008). -->
@@ -103,13 +129,17 @@
 
 <script setup lang="ts">
 import { Icon } from '@iconify/vue';
-import { computed, nextTick, onMounted } from 'vue';
+import { computed, nextTick, onMounted, ref } from 'vue';
 import { useRoute, useRouter, type RouteLocationRaw } from 'vue-router';
 import { useAppLayoutStore } from '~/stores/appLayoutStore';
 import { useRunSectionModeStore } from '~/stores/runSectionModeStore';
 import { useApplicationStore } from '~/stores/applicationStore';
 import { useRunningApplicationsStore } from '~/stores/runningApplicationsStore';
 import SidebarNotificationsEntry from '~/components/layout/SidebarNotificationsEntry.vue';
+import ApplicationControlsMenu from '~/components/applications/fullMode/ApplicationControlsMenu.vue';
+import ApplicationIconTile from '~/components/applications/ApplicationIconTile.vue';
+import { useApplicationControlStatus } from '~/composables/useApplicationControls';
+import { useApplicationHostStore } from '~/stores/applicationHostStore';
 import { rememberDrawerTrigger } from '~/composables/useAccessibleDrawer';
 import { useShellPrimaryNavigation, type ShellPrimaryNavKey } from '~/composables/useShellPrimaryNavigation';
 import { isFeatureAvailableInRuntime } from '~/utils/mobileFeatureGates';
@@ -139,6 +169,15 @@ const runningNames = computed(() => runningApplications.runningIds
   .map((id) => applicationCatalog.getCatalogEntryById(id)?.name)
   .filter(Boolean)
   .join(', '));
+// autobyteus-749: the application on screen, for its tile and controls under Applications.
+const applicationHost = useApplicationHostStore();
+const { statusOf: applicationStatusOf } = useApplicationControlStatus();
+const shownApplication = computed(() => (applicationHost.shownApplicationId
+  ? applicationCatalog.getCatalogEntryById(applicationHost.shownApplicationId) ?? null
+  : null));
+const shownStopping = computed(() => Boolean(applicationHost.shownApplicationId)
+  && applicationStatusOf(applicationHost.shownApplicationId!) === 'stopping');
+const stripMenuOpen = ref(false);
 
 const props = withDefaults(defineProps<{
   stripBehavior?: StripBehavior
