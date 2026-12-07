@@ -1,0 +1,12 @@
+# Check: IMP-23d (the user-file ETag tests are flaky here, on the base as well)
+# Command: for 3 runs each: env -i ... pnpm exec vitest run tests/unit/api/rest/user-file-routes.test.ts --no-watch, in the detached base worktree (262545ca43) and in the ticket worktree
+# Commit: 262545ca43 (base worktree) and the ticket HEAD
+# Environment: Linux 6.12 (linuxkit container), running as root, other suites running at the same time
+# Date: 2026-12-06
+
+/tmp/ev55/base-wt run1:       Tests  2 failed | 22 passed (24)
+/tmp/ev55/base-wt run2:       Tests  3 failed | 21 passed (24)
+/tmp/ev55/base-wt run3:       Tests  3 failed | 21 passed (24)
+/home/autobyteus/workspace/autobyteus-55 run1:       Tests  1 failed | 23 passed (24)
+/home/autobyteus/workspace/autobyteus-55 run2:       Tests  1 failed | 23 passed (24)
+/home/autobyteus/workspace/autobyteus-55 run3:       Tests  24 passed (24)

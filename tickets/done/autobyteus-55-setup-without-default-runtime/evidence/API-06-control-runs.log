@@ -1,0 +1,30 @@
+# API-06: control runs, one per failure cause of the whole suite (each failing file again with one host condition removed)
+# Commit: 40a09f814e. Environment: as API-06. Date: 2026-12-06. Case: API-06
+# Control 1: NODE_OPTIONS=--require <preload hiding /.dockerenv>; the node admits every network in a container
+#            (src/node-access/services/network-admission.ts matches() ends with `return snapshot.runsInContainer`)
+# Control 2: setpriv --bounding-set=-dac_override,-dac_read_search --inh-caps=(same): chmod 0o555 then stops root too
+# Control 3: PATH with a stand-in sqlite3 (python3 sqlite3 module); the host has no sqlite3 CLI
+
+=== control 1: node-access-model with /.dockerenv hidden
+ ✓ tests/e2e/node-access/node-access-model.e2e.test.ts (23 tests) 2129ms
+     ✓ NAS-01 the launch owner credential opens GraphQL, REST and a WebSocket route  1509ms
+ Test Files  1 passed (1)
+      Tests  23 passed (23)
+control1 exit=0
+=== control 2: removal suite without CAP_DAC_OVERRIDE (file permissions apply to root)
+ ✓ tests/e2e/app-data-migrations/remove-built-in-project-task-manager-startup.e2e.test.ts (4 tests) 71281ms
+     ✓ E-001 Studio upgrade: removes the installed copy once, lists one Project Task Manager and does not rerun on restart  21138ms
+     ✓ E-002 Studio: a failed removal never blocks work and retries on restart; the old conversation stays readable and cannot be continued  18572ms
+     ✓ E-003 Studio fresh install: creates no installed copy and records nothing to remove  14090ms
+     ✓ E-004 standalone host first: a failed removal never blocks the host, the next host start removes it, and Studio shares the record  17479ms
+ Test Files  1 passed (1)
+      Tests  4 passed (4)
+control2 exit=0
+=== control 3: node-vocabulary with an sqlite3 stand-in on PATH
+ ✓ tests/e2e/app-data-migrations/node-vocabulary-stored-names-startup.e2e.test.ts (3 tests) 46077ms
+     ✓ NV-01 upgrade: same node IDs, renamed files with their values and backups, peers recognize each other, Memory Sync continues into the same import, a third start changes nothing  15734ms
+     ✓ NV-02 a damaged identity file: 503 NODE_IDENTITY_NOT_MIGRATED, no new node ID, the file kept and named, peers refuse with that reason, the rest works; restored, the next start migrates it  13216ms
+     ✓ NV-03 damaged hub credentials: ingestion 503 MEMORY_SYNC_NOT_MIGRATED, reads refuse with the text, only local memory is listed, the files kept; restored, the next start migrates them and alpha syncs again  8694ms
+ Test Files  1 passed (1)
+      Tests  3 passed (3)
+control3 exit=0

@@ -1,0 +1,59 @@
+# API-07: the desktop release workflow's build-linux-arm64 job from a fresh clone (excerpt)
+# Command: gen-arm64-job.py (the job's run: steps in order, build-only trust), then bash desktop-job.sh under env -i
+# Commit: 3322f07d68, git clone --no-local, no build output. Environment: Linux aarch64 container, root, Node v22.23.5, Go 1.27.4, no docker
+# Date: 2026-12-07. Case: API-07. Full log on the validation host: /root/.autobyteus-e2e/a55/logs/API-07-desktop-job.log
+
+## Steps and result lines
+4:== SKIP (action, emulated): Checkout workspace + submodules
+5:== SKIP (action, emulated): Setup pnpm
+6:== SKIP (action, emulated): Setup Node
+7:== SKIP (host package install): Install Linux build deps
+8:== STEP: Install workspace dependencies
+32:== SKIP (action, emulated): Setup pinned native toolchain
+33:== STEP: Prepare desktop public trust or disposable build-only identity
+34:== STEP: Check native and signed-record units
+1247:# tests 84
+1249:# pass 57
+1250:# fail 27
+1257:ok  	autobyteus.local/desktop/linux-install/cmd/provision	0.003s
+1258:ok  	autobyteus.local/desktop/linux-install/cmd/writer	0.003s
+1259:ok  	autobyteus.local/desktop/linux-install/internal/acquire	0.004s
+1263:ok  	autobyteus.local/desktop/linux-install/internal/launch	0.681s
+1265:ok  	autobyteus.local/desktop/linux-install/internal/release	0.005s
+1266:ok  	autobyteus.local/desktop/linux-install/internal/sealed	0.004s
+1267:ok  	autobyteus.local/desktop/linux-install/internal/store	0.453s
+1268:== STEP: Build Electron Linux ARM64
+1342:[typecheck] PASS
+1428:Built-in agents bootstrap smoke check passed.
+1429:Sanitized built-module/bootstrap smoke passed without DATABASE_URL.
+1795:✓ Prisma Linux arm64 engine targets verified in <clone>/autobyteus-web/resources/server/node_modules/.pnpm/@prisma+engines@5.22.0/node_modules/@prisma/engines
+1796:✓ Prisma client Linux arm64 runtime engines verified in <clone>/autobyteus-web/resources/server/node_modules/.pnpm/@prisma+client@5.22.0_prisma@5.22.0/node_modules/.prisma/client
+2171:  • building        target=AppImage arch=arm64 file=electron-dist/AutoByteus_personal_linux-arm64-1.5.15-beta.12.AppImage
+2176:== STEP: Sign build-only final bytes with disposable trust
+2177:Verified signed desktop release 1.5.15-beta.12 arm64
+2178:== STEP: Verify Linux ARM64 AppImage and updater metadata
+2179:Verified native AppRun, unchanged Electron ELF, provisioner/client and sandbox-preserving desktop Exec
+2180:autobyteus-web/electron-dist/AutoByteus_personal_linux-arm64-1.5.15-beta.12.AppImage: ELF 64-bit LSB pie executable, ARM aarch64, version 1 (SYSV), static-pie linked, BuildID[sha1]=2cb1b8138bf851
+2182:== STEP: Verify Linux ARM64 AppImage runs in a clean Ubuntu image
+2184:if (result.error) throw Error(`Clean-image runtime check needs docker: ${result.error.message}`);
+2187:Error: Clean-image runtime check needs docker: spawnSync docker ENOENT
+2194:STEP FAILED (tolerated: needs docker (not installed here)): Verify Linux ARM64 AppImage runs in a clean Ubuntu image
+2195:== STEP: Verify Linux ARM64 Prisma engines
+2196:Prisma engines dir: autobyteus-web/resources/server/node_modules/.pnpm/@prisma+engines@5.22.0/node_modules/@prisma/engines
+2197:Prisma client dir: autobyteus-web/resources/server/node_modules/.pnpm/@prisma+client@5.22.0_prisma@5.22.0/node_modules/.prisma/client
+2198:== STEP: Verify Linux ARM64 packaged server startup
+2407:Packaged server startup validation passed for <clone>/autobyteus-web/electron-dist/linux-arm64-unpacked/resources/server
+2408:== SKIP (action, emulated): Upload Linux ARM64 artifacts
+2409:FRESH_START_JOB_DONE
+2410:exit=0
+
+## The 27 native-unit failures (step 'Check native and signed-record units')
+# This step's wrapper ('( ... ) || echo') turned set -e off inside, and its last command (go test) passed, so no STEP FAILED line was printed.
+# Cause: scripts/desktop-package/generate-desktop-signing-key.mjs requires uid !== 0 ('Trusted login home required'); the ticket changes nothing under scripts/ or autobyteus-web/linux-install.
+  error: 'Trusted login home required'
+
+## Control: the same units from 3322f07d68 (git archive) as uid 65534
+# setpriv --reuid=65534 --regid=65534 --clear-groups env -i ... node --test scripts/desktop-package/*.test.mjs
+# tests 84
+# pass 84
+# fail 0

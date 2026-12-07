@@ -1,0 +1,107 @@
+{
+  "startedAt": "2026-12-04T16:13:12.900Z",
+  "result": "Pass",
+  "platform": "linux-arm64",
+  "node": "v22.23.5",
+  "browserExecutable": "/usr/bin/chromium",
+  "cases": {
+    "API-30a": {
+      "result": "Pass",
+      "labels": [
+        "Operator name",
+        "Greeting",
+        "Draft tone",
+        "Platforms",
+        "Maximum leads",
+        "Verbose",
+        "API key"
+      ],
+      "enterInert": true,
+      "reason": "Fill in Operator name to continue."
+    },
+    "API-30b": {
+      "result": "Pass",
+      "rangeMessage": "Maximum leads must be at most 50.",
+      "saveDisabled": true
+    },
+    "API-30c-kinds": {
+      "result": "Pass",
+      "savedStates": {
+        "operator": "Ada Lovelace",
+        "greeting": "hello",
+        "draftTone": "direct",
+        "platforms": [
+          "reddit",
+          "hackernews"
+        ],
+        "maxLeads": 20,
+        "verbose": true
+      }
+    },
+    "API-30c": {
+      "result": "Pass",
+      "unsavedReason": "You changed Operator name, Draft tone and 3 more: save to continue. Fill in API key to continue.",
+      "secretReason": "Fill in API key to continue.",
+      "secretState": "Set",
+      "enterEnabled": true,
+      "passwordFieldType": "password"
+    },
+    "API-30d": {
+      "result": "Pass",
+      "fakeServiceReceivedExactValue": true
+    },
+    "API-30e": {
+      "result": "Pass",
+      "replacedValueUsedByBackend": true,
+      "removedState": "Not set"
+    },
+    "API-30f": {
+      "result": "Pass",
+      "responsesSeen": 1908,
+      "responsesHoldingSecret": [],
+      "requestsSeen": 1909,
+      "requestsHoldingSecret": [
+        "PUT /rest/applications/bundle-app__6170706c69636174696f6e2d6c6f63616c3a253246746d702532466175746f6279746575732d6170702d636f6e6669672d70726f62652d655a614872552532467061636b616765__636f6e66696775726174696f6e2d70726f6265/configuration",
+        "PUT /rest/applications/bundle-app__6170706c69636174696f6e2d6c6f63616c3a253246746d702532466175746f6279746575732d6170702d636f6e6669672d70726f62652d655a614872552532467061636b616765__636f6e66696775726174696f6e2d70726f6265/configuration"
+      ],
+      "domHoldsSecret": 0,
+      "storageHoldsSecret": 0,
+      "consoleHoldsSecret": 0,
+      "dataFilesSearched": 107,
+      "dataFilesHoldingSecret": []
+    }
+  },
+  "browserErrors": [
+    "pageerror: Failed to read the 'localStorage' property from 'Window': The document is sandboxed and lacks the 'allow-same-origin' flag."
+  ],
+  "cleanup": {
+    "frontend": "terminated:77787",
+    "backend": "terminated:77686",
+    "tempRoot": "removed"
+  },
+  "error": null,
+  "search": {
+    "responsesSeen": 1908,
+    "responsesHoldingSecret": [],
+    "requestsSeen": 1909,
+    "requestsHoldingSecret": [
+      "PUT /rest/applications/bundle-app__6170706c69636174696f6e2d6c6f63616c3a253246746d702532466175746f6279746575732d6170702d636f6e6669672d70726f62652d655a614872552532467061636b616765__636f6e66696775726174696f6e2d70726f6265/configuration",
+      "PUT /rest/applications/bundle-app__6170706c69636174696f6e2d6c6f63616c3a253246746d702532466175746f6279746575732d6170702d636f6e6669672d70726f62652d655a614872552532467061636b616765__636f6e66696775726174696f6e2d70726f6265/configuration"
+    ],
+    "domHoldsSecret": 0,
+    "storageHoldsSecret": 0,
+    "consoleHoldsSecret": 0,
+    "dataFilesSearched": 107,
+    "dataFilesHoldingSecret": [],
+    "logFilesSearched": 77,
+    "logFilesHoldingSecret": 0,
+    "probeLogFilesHoldingSecret": 0
+  },
+  "isolation": {
+    "tempRoot": "/tmp/autobyteus-app-config-probe-eZaHrU",
+    "backendPort": 36281,
+    "frontendPort": 40131
+  },
+  "consoleLineCount": 14,
+  "finishedAt": "2026-12-04T16:13:41.147Z"
+}

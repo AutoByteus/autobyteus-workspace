@@ -1,0 +1,96 @@
+# API-13: node journey-codex-signin.mjs <out> nobrowser
+# Commit: 50324ace70 (product code = 4ae48d0fcd; server dist rebuilt from it)
+# Environment: Linux aarch64 container, root, Node v22.23.5, Chromium headless; own built node, own HOME and data root;
+#   real codex-cli 0.172.0 and claude 2.1.335; native model = loopback LM Studio stand-in
+# Date: 2026-12-07. Case: API-13
+
+## codex-signin-nobrowser.json
+{
+  "startedAt": "2026-12-07T01:33:22.464Z",
+  "cases": {
+    "API-13": {
+      "en": {
+        "firstRenderText": "Or sign in to Codex App Server: open a terminal on the computer that runs this node, run this command, then press Check again: codex loginCopy",
+        "signIn": {
+          "present": 1,
+          "text": "Or sign in to Codex App Server: open a terminal on the computer that runs this node, run this command, then press Check again: codex loginCopy",
+          "button": 0,
+          "waiting": 0,
+          "cancel": 0,
+          "command": "codex login"
+        },
+        "notice": {
+          "title": [
+            "Brief Studio can't run yet"
+          ],
+          "problem": [
+            "Brief Studio is set to use Codex App Server, which isn't signed in on this computer."
+          ],
+          "effect": [
+            "Until this is fixed, Brief Studio can't start its agents, so you can't enter it yet."
+          ],
+          "fixes": [
+            "Choose another runtime or model below (for example Claude, a model with an API key, or a local model), then press Save. Or sign in to Codex App Server: open a terminal on the computer that runs this node, run this command, then press Check again: codex loginCopy"
+          ],
+          "reasonUnderEnter": [
+            "Can't run yet: Codex App Server isn't signed in."
+          ],
+          "enterDisabled": true
+        },
+        "node": {
+          "signInBrowserAvailable": false,
+          "installed": false,
+          "installedVersion": null,
+          "account": "NOT_APPLICABLE",
+          "signInRoute": "BROWSER",
+          "operation": null,
+          "checkedAt": null
+        },
+        "clipboard": "codex login",
+        "copyLabelAfterClick": "Copied"
+      },
+      "zh-CN": {
+        "firstRenderText": "或者登录 Codex App Server：在运行此节点的电脑上打开终端，运行下面的命令，然后点击“重新检查”： codex login复制",
+        "signIn": {
+          "present": 1,
+          "text": "或者登录 Codex App Server：在运行此节点的电脑上打开终端，运行下面的命令，然后点击“重新检查”： codex login复制",
+          "button": 0,
+          "waiting": 0,
+          "cancel": 0,
+          "command": "codex login"
+        },
+        "notice": {
+          "title": [
+            "Brief Studio 暂时还不能运行"
+          ],
+          "problem": [
+            "Brief Studio 设置为使用 Codex App Server，但这台电脑上的 Codex App Server 尚未登录。"
+          ],
+          "effect": [
+            "在解决之前，Brief Studio 无法启动它的智能体，所以暂时还不能进入。"
+          ],
+          "fixes": [
+            "在下方选择其他运行时或模型（例如 Claude、使用 API 密钥的模型或本地模型），然后点击“保存”。 或者登录 Codex App Server：在运行此节点的电脑上打开终端，运行下面的命令，然后点击“重新检查”： codex login复制"
+          ],
+          "reasonUnderEnter": [
+            "暂时还不能运行：Codex App Server 尚未登录。"
+          ],
+          "enterDisabled": true
+        },
+        "node": {
+          "signInBrowserAvailable": false,
+          "installed": false,
+          "installedVersion": null,
+          "account": "NOT_APPLICABLE",
+          "signInRoute": "BROWSER",
+          "operation": null,
+          "checkedAt": null
+        },
+        "clipboard": "codex login",
+        "copyLabelAfterClick": "已复制"
+      }
+    }
+  },
+  "errors": [],
+  "finishedAt": "2026-12-07T01:34:01.703Z"
+}

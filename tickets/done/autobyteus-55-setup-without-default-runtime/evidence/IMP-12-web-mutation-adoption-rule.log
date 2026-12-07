@@ -1,0 +1,59 @@
+# Check: IMP-12
+# Command: temporary one-line edits to useApplicationLaunchSetup.ts (M1-M5) and useApplicationConfiguration.ts (M6-M8), each run against composables/__tests__/useApplicationSetup.spec.ts + ApplicationLaunchSetupPanel.spec.ts (M6-M8: useApplicationSetup.spec.ts + useApplicationConfiguration.spec.ts + ApplicationLaunchSetupPanel.configuration.spec.ts); each edit reverted (tree clean afterwards). Rerun after the IR-002 spec changes
+# Commit: a252815143 plus the single mutation named in each block
+# Environment: Linux 6.12 (linuxkit container), Node v22.23.5, pnpm 10.28.2, Chromium 156.0.8078.73 (probes)
+# Date: 2026-12-04 (IR-002 round)
+# (ANSI colour codes removed)
+
+== BASELINE (no mutation)
+ Test Files  2 passed (2)
+      Tests  29 passed (29)
+== M1 readiness not the latest when an edit is kept
+   × useApplicationSetup (autobyteus-55) > adopting a server response (AR-001) > (1b) keeps a slot edit when the setup is read again, and the readiness is still the new response's 8ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+ Test Files  1 failed | 1 passed (2)
+      Tests  1 failed | 28 passed (29)
+== M2 nothing is kept (every response overwrites edits)
+   × useApplicationSetup (autobyteus-55) > adopting a server response (AR-001) > (1b) keeps a slot edit when the setup is read again, and the readiness is still the new response's 7ms
+   × useApplicationSetup (autobyteus-55) > adopting a server response (AR-001) > (2) saving slot A leaves slot B with its view, draft and resolved preview, and still saveable 4ms
+   × useApplicationSetup (autobyteus-55) > adopting a server response (AR-001) > (3) resetting slot A to package defaults keeps slot B’s edits 1ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 3 ⎯⎯⎯⎯⎯⎯⎯
+ Test Files  1 failed | 1 passed (2)
+      Tests  3 failed | 26 passed (29)
+== M3 a kept slot loses its draft
+   × useApplicationSetup (autobyteus-55) > adopting a server response (AR-001) > (1b) keeps a slot edit when the setup is read again, and the readiness is still the new response's 8ms
+   × useApplicationSetup (autobyteus-55) > adopting a server response (AR-001) > (2) saving slot A leaves slot B with its view, draft and resolved preview, and still saveable 4ms
+   × useApplicationSetup (autobyteus-55) > adopting a server response (AR-001) > (3) resetting slot A to package defaults keeps slot B’s edits 2ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 3 ⎯⎯⎯⎯⎯⎯⎯
+ Test Files  1 failed | 1 passed (2)
+      Tests  3 failed | 26 passed (29)
+== M4 a kept slot loses its preview
+   × useApplicationSetup (autobyteus-55) > adopting a server response (AR-001) > (2) saving slot A leaves slot B with its view, draft and resolved preview, and still saveable 7ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+ Test Files  1 failed | 1 passed (2)
+      Tests  1 failed | 28 passed (29)
+== M5 the saved slot is kept as an edit
+   × useApplicationSetup (autobyteus-55) > adopting a server response (AR-001) > (2) saving slot A leaves slot B with its view, draft and resolved preview, and still saveable 8ms
+   × useApplicationSetup (autobyteus-55) > adopting a server response (AR-001) > (3) resetting slot A to package defaults keeps slot B’s edits 2ms
+   × useApplicationSetup (autobyteus-55) > the page save (DS-004) > saves each changed slot in page order, then the settings, each with its own request, and shows "Saved" 5ms
+   × useApplicationSetup (autobyteus-55) > the page save (DS-004) > removes the "Saved" mark with the next edit 1ms
+   × useApplicationSetup (autobyteus-55) > the page save (DS-004) > "Save and enter" says to enter only when the saved result can run 2ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 5 ⎯⎯⎯⎯⎯⎯⎯
+ Test Files  1 failed | 1 passed (2)
+      Tests  5 failed | 24 passed (29)
+== M6 settings: a typed secret is not kept when the settings are read again
+   × useApplicationConfiguration > keeps the draft of a changed field, a typed secret included, when the settings are read again; every other field takes the new view 9ms
+   × useApplicationSetup (autobyteus-55) > adopting a server response (AR-001) > (1) keeps a typed secret and its "Changed" mark when the setup is read again, and takes the new readiness 11ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+ Test Files  2 failed | 1 passed (3)
+      Tests  2 failed | 32 passed (34)
+== M7 settings: the view is not adopted while an edit exists (readiness stale)
+   × useApplicationConfiguration > keeps the draft of a changed field, a typed secret included, when the settings are read again; every other field takes the new view 7ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+ Test Files  1 failed | 2 passed (3)
+      Tests  1 failed | 33 passed (34)
+== M8 settings: a failed read clears the drafts
+   × useApplicationConfiguration > adopts nothing from a failed read: the view and the drafts stay, the load error shows 7ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+ Test Files  1 failed | 2 passed (3)
+      Tests  1 failed | 33 passed (34)

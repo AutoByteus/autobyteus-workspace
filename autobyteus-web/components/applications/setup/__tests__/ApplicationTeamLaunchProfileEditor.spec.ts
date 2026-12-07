@@ -2,6 +2,9 @@ import { computed, defineComponent } from 'vue'
 import { flushPromises, mount } from '@vue/test-utils'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import ApplicationTeamLaunchProfileEditor from '../ApplicationTeamLaunchProfileEditor.vue'
+import ApplicationExecutionResourceSlotEditor from '../ApplicationExecutionResourceSlotEditor.vue'
+import { slotViewFixture } from '~/test-support/applicationSetupFixtures'
+import { buildResourceRefKey } from '~/utils/application/applicationLaunchProfile'
 import type {
   ApplicationExecutionResourceSlotDeclaration,
   ApplicationResolvedLaunchBaselineLeaf,
@@ -323,6 +326,105 @@ describe('ApplicationTeamLaunchProfileEditor', () => {
           llmModelIdentifier: '',
         },
       ],
+    })
+  })
+
+  describe('a team that cannot be resolved (autobyteus-55 REQ-022, AC-028, code review CR-003)', () => {
+    const LOADING = '[data-testid="application-team-members-loading"]'
+    const MEMBER_MODELS = '[data-testid="application-member-models"]'
+    const emptyTeamDraft = () => ({
+      kind: 'AGENT_TEAM' as const,
+      defaults: { runtimeKind: '', llmModelIdentifier: '', workspaceRootPath: '' },
+      memberProfiles: [],
+    })
+    const draftWithMembers = () => ({
+      ...emptyTeamDraft(),
+      memberProfiles: inheritedProfiles.map((profile) => ({
+        memberAddress: profile.memberAddress ?? '/', displayName: profile.displayName, agentDefinitionId: profile.agentDefinitionId, runtimeKind: '', llmModelIdentifier: '',
+      })),
+    })
+    const goneRef = { source: 'shared', kind: 'AGENT_TEAM', definitionId: 'deleted-team-42' } as const
+    const staleTeamView = () => ({
+      ...slotViewFixture('draftingTeam', 'Drafting Team', { kind: 'AGENT_TEAM' }),
+      savedOverride: { executionResourceRef: goneRef, launchOverride: null },
+      savedOverrideState: 'INVALID',
+      selectedResourceBaseline: null,
+      effectiveConfiguration: null,
+      issues: [{ severity: 'blocking', scope: 'HOST_OVERRIDE', code: 'SAVED_RESOURCE_UNAVAILABLE', slotKey: 'draftingTeam', memberAddress: null, message: "Agent team definition 'deleted-team-42' was not found." }],
+    }) as never
+    const otherTeam = { source: 'shared', kind: 'AGENT_TEAM', definitionId: 'other-team', localId: null, name: 'Other team', description: '' }
+    const mountSlotEditor = (props: Record<string, unknown>) => mount(ApplicationExecutionResourceSlotEditor, {
+      props: { availableResources: [], defaultFolder: null, disabled: false, ...props } as never,
+    })
+
+    it('waits for members that can still arrive: the loading line shows', async () => {
+      const wrapper = mount(ApplicationTeamLaunchProfileEditor, { props: { slot, inheritedProfiles: [], draft: emptyTeamDraft() } })
+      await flushPromises()
+      expect(wrapper.find(LOADING).exists()).toBe(true)
+    })
+
+    it('says nothing of members when the slot knows the choice cannot be used: no loading line, no member list', async () => {
+      const wrapper = mount(ApplicationTeamLaunchProfileEditor, { props: { slot, inheritedProfiles: [], draft: emptyTeamDraft(), choiceUnavailable: true } })
+      await flushPromises()
+      expect(wrapper.find(LOADING).exists()).toBe(false)
+      expect(wrapper.find(MEMBER_MODELS).exists()).toBe(false)
+      expect(wrapper.findAllComponents({ name: 'ApplicationTeamMemberOverrideItem' })).toHaveLength(0)
+    })
+
+    it('lists no members of a choice that cannot be used, even when the draft still carries some', async () => {
+      const usable = mount(ApplicationTeamLaunchProfileEditor, { props: { slot, inheritedProfiles, draft: draftWithMembers() } })
+      await flushPromises()
+      expect(usable.findAllComponents({ name: 'ApplicationTeamMemberOverrideItem' })).toHaveLength(2)
+
+      const unusable = mount(ApplicationTeamLaunchProfileEditor, { props: { slot, inheritedProfiles, draft: draftWithMembers(), choiceUnavailable: true } })
+      await flushPromises()
+      expect(unusable.find(MEMBER_MODELS).exists()).toBe(false)
+      expect(unusable.findAllComponents({ name: 'ApplicationTeamMemberOverrideItem' })).toHaveLength(0)
+      expect(unusable.find(LOADING).exists()).toBe(false)
+    })
+
+    it('through the slot editor: a saved shared team that is gone says so once on the line, with no raw sentence or id, and no loading line', async () => {
+      const wrapper = mountSlotEditor({ view: staleTeamView(), draft: { selection: buildResourceRefKey(goneRef), launchProfile: emptyTeamDraft() } })
+      await flushPromises()
+      expect(wrapper.get('[data-testid="application-slot-resource"]').text()).toContain('choiceSavedGone')
+      expect(wrapper.get('[data-testid="application-slot-resource-tag"]').text()).toContain('notAvailable')
+      expect(wrapper.find('[data-testid="application-selection-preview-error"]').exists()).toBe(false)
+      expect(wrapper.find(LOADING).exists()).toBe(false)
+      expect(wrapper.find('[data-testid="application-launch-slot-issues"]').exists()).toBe(false)
+      expect(wrapper.text()).not.toMatch(/deleted-team-42|was not found|AGENT_TEAM|shared ·/)
+      expect(wrapper.find('[data-testid="application-slot-use-app-resource"]').exists()).toBe(true)
+    })
+
+    it('through the slot editor: a saved shared team that still exists but cannot be used shows the plain line and no loading line', async () => {
+      const wrapper = mountSlotEditor({
+        view: staleTeamView(), availableResources: [{ ...otherTeam, definitionId: 'deleted-team-42', name: 'Our team' }],
+        draft: { selection: buildResourceRefKey(goneRef), launchProfile: emptyTeamDraft() },
+      })
+      await flushPromises()
+      expect(wrapper.get('[data-testid="application-selection-preview-error"]').text()).toContain('choiceUnavailable')
+      expect(wrapper.get('[data-testid="application-slot-resource"]').text()).not.toContain('choiceSavedGone')
+      expect(wrapper.find(LOADING).exists()).toBe(false)
+    })
+
+    it('through the slot editor: a chosen team whose preview is invalid shows the plain line and no loading line; a pending one still waits', async () => {
+      const view = { ...slotViewFixture('draftingTeam', 'Drafting Team', { kind: 'AGENT_TEAM' }), slot: { ...slotViewFixture('draftingTeam', 'Drafting Team', { kind: 'AGENT_TEAM' }).slot, defaultExecutionResourceRef: null } } as never
+      const draft = { selection: buildResourceRefKey({ source: 'shared', kind: 'AGENT_TEAM', definitionId: 'other-team' }), launchProfile: emptyTeamDraft() }
+      const invalid = mountSlotEditor({
+        view, draft, availableResources: [otherTeam],
+        selectionPreviewState: { status: 'INVALID', identity: 'x', preview: null },
+      })
+      await flushPromises()
+      expect(invalid.get('[data-testid="application-selection-preview-error"]').text()).toContain('choiceInvalid')
+      expect(invalid.find(LOADING).exists()).toBe(false)
+      expect(invalid.text()).not.toContain('was not found')
+
+      const pending = mountSlotEditor({
+        view, draft, availableResources: [otherTeam],
+        selectionPreviewState: { status: 'PENDING', identity: 'x', preview: null },
+      })
+      await flushPromises()
+      expect(pending.find('[data-testid="application-selection-preview-pending"]').exists()).toBe(true)
+      expect(pending.find(LOADING).exists()).toBe(true)
     })
   })
 })

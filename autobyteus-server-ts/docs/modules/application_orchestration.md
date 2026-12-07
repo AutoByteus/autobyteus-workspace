@@ -150,6 +150,20 @@ editors show it as the Default folder whether or not a custom folder is saved. A
 reported separately so an invalid override cannot be confused with a missing
 package default.
 
+Only the issue's scope decides what quarantines: `PACKAGE` issues are definition
+errors and quarantine the application; `HOST_OVERRIDE` and `HOST_CAPABILITY`
+issues (this computer or the saved choice lacks something) never do, so an
+application whose bundled default cannot run (for example Codex is signed out)
+stays `ACTIVE` with its setup readable and savable, and a launch of it is
+refused with 409 `APPLICATION_SETUP_REQUIRED` until a slot can run. A
+`HOST_CAPABILITY` issue may carry `cause` (`RUNTIME_NOT_AVAILABLE`,
+`SIGN_IN_REQUIRED`, `API_KEY_REQUIRED` with the provider name, or
+`MODEL_NOT_OFFERED`, each with the `runtimeKind`), set by
+`hostCapabilityIssue()` in the host-capability validator module (the
+current-model-selection guard builds its issues with the same function); it is
+absent when the server cannot say what is missing (an unreadable model list, a
+missing workspace, an unknown credential reading).
+
 Application backends still keep business launch timing app-owned. They consume
 the resolved effective configuration through the shared helpers in
 `@autobyteus/application-backend-sdk` to build the concrete runtime launch
@@ -187,7 +201,7 @@ application-local definition state.
 - then restores `ACTIVE` with the worker still `stopped`,
 - then resumes pending-event dispatch (dispatch runs only for an `ACTIVE` application), and opens its application tools.
 
-Reentry never starts the worker. The next `ensure-ready`, application tool call or pending event boots a fresh worker from the repaired bundle, so the worker's own host calls on start (for example Brief Studio's) are admitted. An application that launch readiness finds not ready after the catalog change is quarantined with readiness's reason, `Application setup is required: <diagnostics>`, the same text startup uses (`ApplicationDefinitionRuntimeReadiness.getSetupRequiredDetail`); after the cause is fixed (for example Codex signed in), a repair returns it to `ACTIVE` without a restart.
+Reentry never starts the worker. The next `ensure-ready`, application tool call or pending event boots a fresh worker from the repaired bundle, so the worker's own host calls on start (for example Brief Studio's) are admitted. An application with a definition error after the catalog change (a package-scope launch issue, or a failed definition check) is quarantined with readiness's reason, `Application setup is required: <diagnostics>`, the same text startup uses (`ApplicationDefinitionRuntimeReadiness.getSetupRequiredDetail`); after the cause is fixed (for example the package is corrected), a repair returns it to `ACTIVE` without a restart. A host issue is not a definition error: such an application is `ACTIVE` from startup and from every catalog change, and only the standalone host (selected-application mode, no setup page) still fails startup on one.
 
 ## Durable Binding And Lookup State
 

@@ -16,7 +16,6 @@ export type ApplicationSelectionPreviewState = {
   status: 'PENDING' | 'RESOLVED' | 'INVALID'
   identity: string
   preview: ApplicationLaunchSelectionPreview | null
-  error: string | null
 }
 
 const persistedSelectionRef = (
@@ -76,7 +75,7 @@ export const useApplicationLaunchSelectionPreviews = (input: {
     generationBySlot.set(slotKey, generation)
     stateBySlot.value = {
       ...stateBySlot.value,
-      [slotKey]: { status: 'PENDING', identity, preview: null, error: null },
+      [slotKey]: { status: 'PENDING', identity, preview: null },
     }
 
     try {
@@ -97,10 +96,9 @@ export const useApplicationLaunchSelectionPreviews = (input: {
           status: preview.status === 'RESOLVED' ? 'RESOLVED' : 'INVALID',
           identity,
           preview,
-          error: preview.issues[0]?.message ?? null,
         },
       }
-    } catch (error) {
+    } catch {
       if (generationBySlot.get(slotKey) !== generation) return
       stateBySlot.value = {
         ...stateBySlot.value,
@@ -108,7 +106,6 @@ export const useApplicationLaunchSelectionPreviews = (input: {
           status: 'INVALID',
           identity,
           preview: null,
-          error: error instanceof Error ? error.message : String(error),
         },
       }
     }

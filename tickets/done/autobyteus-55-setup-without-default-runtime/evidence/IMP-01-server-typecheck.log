@@ -1,0 +1,11 @@
+# Check: IMP-01
+# Command: cd autobyteus-server-ts && node scripts/typecheck.mjs
+# Commit: 5e3650d40b
+# Environment: Linux 6.12 (linuxkit container), Node v22.23.5, pnpm 10.28.2, Chromium 156.0.8078.73 (probes)
+# Date: 2026-12-04
+# (ANSI colour codes removed)
+
+[typecheck] server src (tsconfig.build.json): 0 errors, exit 0, 17.5s
+[typecheck] server tests (tsconfig.tests.json): 925 errors, exit 2, 51.4s
+[typecheck] production errors: 0; test-file errors: 925 in 291 files (baseline 925 in 291 files)
+[typecheck] PASS

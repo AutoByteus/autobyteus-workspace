@@ -86,11 +86,11 @@
       </button>
     </div>
 
-    <div v-else-if="!resolvedMembers.length" class="text-sm text-slate-500 md:col-span-2">
+    <div v-else-if="!choiceUnavailable && !resolvedMembers.length" data-testid="application-team-members-loading" class="text-sm text-slate-500 md:col-span-2">
       {{ $t('applications.components.applications.ApplicationTeamLaunchProfileEditor.loadingMembers') }}
     </div>
 
-    <details v-else class="group md:col-span-2" :open="hasMemberOverride" data-testid="application-member-models">
+    <details v-else-if="!choiceUnavailable" class="group md:col-span-2" :open="hasMemberOverride" data-testid="application-member-models">
       <summary class="inline-flex cursor-pointer list-none items-center gap-1.5 rounded text-sm font-medium text-slate-600 hover:text-slate-900 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500">
         <Icon icon="heroicons:chevron-right-20-solid" class="h-4 w-4 transition-transform group-open:rotate-90" aria-hidden="true" />
         {{ $t('applications.components.applications.ApplicationTeamLaunchProfileEditor.memberOverridesHeading') }}
@@ -150,6 +150,7 @@ const props = withDefaults(defineProps<{
   defaultFolder?: string | null
   serverOriginDraft?: ApplicationTeamLaunchProfileDraft | null
   preserveInvalidSavedOverride?: boolean
+  choiceUnavailable?: boolean
   disabled?: boolean
 }>(), {
   inheritedProfiles: () => [],

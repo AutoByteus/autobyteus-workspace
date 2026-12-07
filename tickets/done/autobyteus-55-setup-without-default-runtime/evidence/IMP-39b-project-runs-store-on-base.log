@@ -1,0 +1,24 @@
+# Check: IMP-39b-project-runs-store-on-base
+# Command: NUXT_TEST=true pnpm exec vitest run stores/__tests__/projectRunsStore.spec.ts --no-watch --maxWorkers=1, six runs, on a clean export of autobyteus-web at origin/personal e787c3a0dd (temporary folder in the worktree, node_modules linked, removed afterwards)
+# Commit: e787c3a0dd (base, no change of this ticket)
+# Environment: Linux 6.12 (linuxkit container), Node v22.23.5; the ticket's whole web suite running at the same time
+# Date: 2026-12-06
+
+== run 1
+      Tests  11 passed (11)
+== run 2
+   × projectRunsStore > keeps one read per Project in flight and one queued; an older answer never replaces a newer one 13ms
+AssertionError: expected "spy" to be called 2 times, but got 4 times
+      Tests  1 failed | 10 passed (11)
+== run 3
+      Tests  11 passed (11)
+== run 4
+   × projectRunsStore > keeps one read per Project in flight and one queued; an older answer never replaces a newer one 14ms
+AssertionError: expected "spy" to be called 2 times, but got 4 times
+      Tests  1 failed | 10 passed (11)
+== run 5
+   × projectRunsStore > keeps one read per Project in flight and one queued; an older answer never replaces a newer one 14ms
+AssertionError: expected "spy" to be called 2 times, but got 3 times
+      Tests  1 failed | 10 passed (11)
+== run 6
+      Tests  11 passed (11)

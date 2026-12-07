@@ -1,0 +1,218 @@
+# Check: IMP-55-browser-probe-sr010
+# Command: node tests/e2e/application-setup-without-default-runtime-probe.mjs --lead-radar-package=/tmp/ev55/lead-radar-package (from autobyteus-web)
+# Commit: 4ae48d0fcd
+# Environment: Linux 6.12 (linuxkit container), running as root, Node v22.23.5; Chromium /usr/bin/chromium
+# Date: 2026-12-07
+# Screenshots of this run are not kept again; the stale-choice one is IMP-55-*-stale-choice.png (the IMP-32 set holds the others).
+
+{
+  "startedAt": "2026-12-07T01:01:58.024Z",
+  "result": "Pass",
+  "findings": [],
+  "failures": [],
+  "leadRadarPackage": "/tmp/ev55/lead-radar-package",
+  "platform": "linux-arm64",
+  "node": "v22.23.5",
+  "browserExecutable": "/usr/bin/chromium",
+  "cases": {
+    "en": {
+      "notice": {
+        "title": "Brief Studio can't run yet",
+        "problems": [
+          "Brief Studio is set to use Codex App Server, which isn't signed in on this computer."
+        ],
+        "reasonUnderEnter": "Can't run yet: Codex App Server isn't signed in."
+      },
+      "checkAgain": {
+        "unsavedRuntimeKept": "autobyteus",
+        "noticeAfter": "Brief Studio can't run yet Brief Studio is set to use a model that Codex App Server doesn't offer on this computer. Until this is fixed, Brief Studio can't start its agents, so you can't enter it yet. Fix it in one of these ways: Choose another runtime or model below (for example Claude, a model wit"
+      },
+      "anotherChoice": {
+        "runtime": "autobyteus",
+        "modelPicked": "claude-fable-5",
+        "stored": {
+          "runtimeKind": "autobyteus",
+          "model": "claude-fable-5"
+        }
+      },
+      "leadRadarRyanCase": {
+        "oneViewShowsEnterReasonAndSaveCancelRow": true,
+        "oneView": {
+          "reddit": {
+            "inside": false,
+            "uncovered": false,
+            "top": 808,
+            "bottom": 824
+          },
+          "enter": {
+            "inside": true,
+            "uncovered": true,
+            "top": 48,
+            "bottom": 84
+          },
+          "reasonUnderEnter": {
+            "inside": true,
+            "uncovered": true,
+            "top": 92,
+            "bottom": 112
+          },
+          "saveAndCancelRow": {
+            "inside": true,
+            "uncovered": true,
+            "top": 737,
+            "bottom": 800
+          },
+          "enterDisabled": true,
+          "reasonText": "Save or cancel your changes first.",
+          "scrolledTo": [
+            [
+              "window",
+              0
+            ],
+            [
+              "application-setup-phase",
+              37
+            ]
+          ],
+          "redditBeforeTick": {
+            "top": 784,
+            "bottom": 800
+          },
+          "settingsSectionTopBeforeAndAfter": [
+            549,
+            573
+          ]
+        },
+        "afterSave": "Enter enabled",
+        "storedSites": [
+          "hackernews",
+          "reddit"
+        ]
+      },
+      "staleSavedChoice": {
+        "secondLine": "none",
+        "name": "Your earlier choice",
+        "tag": "isn't available any more",
+        "reasonUnderEnter": "Can't run yet: the saved choice no longer works.",
+        "noLoadingLine": true
+      },
+      "ac031": {
+        "agentCard": {
+          "cardHeight": 428,
+          "viewHeight": 420,
+          "problems": []
+        },
+        "twoParts": {
+          "scrollable": true,
+          "problems": []
+        },
+        "configurePanel": {
+          "viewHeight": 520,
+          "problems": []
+        }
+      },
+      "pageErrors": []
+    },
+    "zh-CN": {
+      "notice": {
+        "title": "Brief Studio 暂时还不能运行",
+        "problems": [
+          "Brief Studio 设置为使用 Codex App Server，但这台电脑上的 Codex App Server 尚未登录。"
+        ],
+        "reasonUnderEnter": "暂时还不能运行：Codex App Server 尚未登录。"
+      },
+      "checkAgain": {
+        "unsavedRuntimeKept": "autobyteus",
+        "noticeAfter": "Brief Studio 暂时还不能运行 Brief Studio 设置使用的模型，这台电脑上的 Codex App Server 并不提供。 在解决之前，Brief Studio 无法启动它的智能体，所以暂时还不能进入。 可以用以下任一方式解决： 在下方选择其他运行时或模型（例如 Claude、使用 API 密钥的模型或本地模型），然后点击“保存”。 重新检查"
+      },
+      "anotherChoice": {
+        "runtime": "autobyteus",
+        "modelPicked": "claude-fable-5",
+        "stored": {
+          "runtimeKind": "autobyteus",
+          "model": "claude-fable-5"
+        }
+      },
+      "leadRadarRyanCase": {
+        "oneViewShowsEnterReasonAndSaveCancelRow": true,
+        "oneView": {
+          "reddit": {
+            "inside": true,
+            "uncovered": false,
+            "top": 784,
+            "bottom": 800
+          },
+          "enter": {
+            "inside": true,
+            "uncovered": true,
+            "top": 48,
+            "bottom": 84
+          },
+          "reasonUnderEnter": {
+            "inside": true,
+            "uncovered": true,
+            "top": 92,
+            "bottom": 112
+          },
+          "saveAndCancelRow": {
+            "inside": true,
+            "uncovered": true,
+            "top": 737,
+            "bottom": 800
+          },
+          "enterDisabled": true,
+          "reasonText": "请先保存或取消你的更改。",
+          "scrolledTo": [
+            [
+              "window",
+              0
+            ],
+            [
+              "application-setup-phase",
+              37
+            ]
+          ],
+          "redditBeforeTick": {
+            "top": 784,
+            "bottom": 800
+          },
+          "settingsSectionTopBeforeAndAfter": [
+            549,
+            549
+          ]
+        },
+        "afterSave": "Enter enabled",
+        "storedSites": [
+          "hackernews",
+          "reddit"
+        ]
+      },
+      "staleSavedChoice": {
+        "secondLine": "none",
+        "name": "你之前的选择",
+        "tag": "已不可用",
+        "reasonUnderEnter": "暂时还不能运行：保存的选择已失效。",
+        "noLoadingLine": true
+      },
+      "ac031": {
+        "agentCard": {
+          "cardHeight": 428,
+          "viewHeight": 420,
+          "problems": []
+        },
+        "twoParts": {
+          "scrollable": true,
+          "problems": []
+        },
+        "configurePanel": {
+          "viewHeight": 520,
+          "problems": []
+        }
+      },
+      "pageErrors": []
+    }
+  },
+  "error": null,
+  "nodeReadinessOfBriefStudioWithoutRewrite": "HOST_REQUIREMENT_MISSING",
+  "finishedAt": "2026-12-07T01:03:13.047Z"
+}

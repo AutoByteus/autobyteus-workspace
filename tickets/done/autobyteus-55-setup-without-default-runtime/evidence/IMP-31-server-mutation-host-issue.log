@@ -1,0 +1,21 @@
+# Check: IMP-31-server-mutation-host-issue
+# Command: one edit: (entry.scope === "PACKAGE" ? diagnostics : hostIssues).push(text) -> diagnostics.push(text); then the startup and import e2e (env -i); git checkout
+# Commit: da0ece15fb + one edit
+# Environment: Linux 6.12 (linuxkit container), running as root, Node v22.23.5
+# Date: 2026-12-06
+# (ANSI colour codes removed; only the failing cases, assertions and totals are kept)
+
+     × SI-01 imported while Codex is signed out, Brief Studio is available: its setup reads with the sign-in cause (AC-002) 529ms
+     × SI-02 a package reload while Codex is still signed out keeps it available (AC-002) 481ms
+     × SI-03 another runtime saves and runs, a reset returns to the default, and signing in needs no restart (AC-003, AC-007) 2ms
+     × SU-01 started with Codex signed out, Brief Studio is available: its setup reads with the sign-in cause on each member (AC-001) 9ms
+     × SU-02 its launches are refused while no slot can run, and no run is created (AC-004) 3ms
+     × SU-03 another runtime saves and runs, a reset returns to the default, and signing in needs no restart (AC-003, AC-007) 2ms
+AssertionError: {"detail":"Application 'bundle-app__6170706c69636174696f6e2d6c6f63616c3a253246686f6d652532466175746f627974657573253246776f726b73706163652532466175746f6279746575732d35352532466170706c69636174696f6e7325324662726965662d73747564696f2532466469737425
+AssertionError: {"detail":"Application 'bundle-app__6170706c69636174696f6e2d6c6f63616c3a253246686f6d652532466175746f627974657573253246776f726b73706163652532466175746f6279746575732d35352532466170706c69636174696f6e7325324662726965662d73747564696f2532466469737425
+AssertionError: {"detail":"Application 'bundle-app__6170706c69636174696f6e2d6c6f63616c3a253246686f6d652532466175746f627974657573253246776f726b73706163652532466175746f6279746575732d35352532466170706c69636174696f6e7325324662726965662d73747564696f2532466469737425
+AssertionError: {"detail":"Application 'bundle-app__6170706c69636174696f6e2d6c6f63616c3a253246686f6d652532466175746f627974657573253246776f726b73706163652532466175746f6279746575732d35352532466170706c69636174696f6e7325324662726965662d73747564696f2532466469737425
+AssertionError: expected 503 to be 200 // Object.is equality
+AssertionError: {"detail":"Application 'bundle-app__6170706c69636174696f6e2d6c6f63616c3a253246686f6d652532466175746f627974657573253246776f726b73706163652532466175746f6279746575732d35352532466170706c69636174696f6e7325324662726965662d73747564696f2532466469737425
+ Test Files  2 failed (2)
+      Tests  6 failed (6)

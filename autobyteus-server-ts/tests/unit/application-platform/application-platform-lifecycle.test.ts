@@ -219,7 +219,7 @@ describe("ApplicationPlatformLifecycle", () => {
           workspaceRootPath: layout.runtimeDir,
         });
         await expect(credentialReadiness.getReadiness(authority))
-          .resolves.toEqual({ configured: true, reason: null });
+          .resolves.toEqual({ configured: true, reason: null, missing: null });
         await expect(fs.access(layout.platformDatabasePath)).rejects.toThrow();
         await expect(fs.access(layout.appDatabasePath)).rejects.toThrow();
       });

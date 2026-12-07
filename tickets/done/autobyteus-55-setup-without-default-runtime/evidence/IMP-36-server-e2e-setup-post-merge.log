@@ -1,0 +1,27 @@
+# Check: IMP-36-server-e2e-setup-post-merge
+# Command: pnpm -C autobyteus-server-ts exec vitest run tests/e2e/runtime/application-setup-without-default-runtime-startup.e2e.test.ts tests/e2e/runtime/application-setup-without-default-runtime-import.e2e.test.ts tests/e2e/applications tests/e2e/runtime/application-reload-repair.e2e.test.ts tests/e2e/runtime/application-import-codex-launch.e2e.test.ts --no-watch (env -i, scratch HOME)
+# Commit: 6c2f5209fb (server source and e2e unchanged through the final commit; the merge 8fa517c1eb is below it)
+# Environment: Linux 6.12 (linuxkit container), running as root, Node v22.23.5
+# Date: 2026-12-06
+# (ANSI colour codes removed)
+# Excerpt: the result lines and the totals; the full log (820 lines) stayed at /tmp/ev55/post/IMP-36-server-e2e-setup-post-merge.log
+
+ ✓ tests/e2e/applications/application-listing-lifecycle.e2e.test.ts (10 tests) 129205ms
+ ✓ tests/e2e/applications/application-configuration.e2e.test.ts (14 tests) 71632ms
+ ✓ tests/e2e/applications/application-run-control.e2e.test.ts (6 tests) 19128ms
+ ✓ tests/e2e/runtime/application-reload-repair.e2e.test.ts (6 tests) 12158ms
+ ✓ tests/e2e/applications/application-page-isolation.e2e.test.ts (8 tests) 16270ms
+ ✓ tests/e2e/runtime/application-import-codex-launch.e2e.test.ts (3 tests) 7876ms
+ ✓ tests/e2e/runtime/application-setup-without-default-runtime-startup.e2e.test.ts (3 tests) 6219ms
+ ✓ tests/e2e/applications/application-listing.e2e.test.ts (9 tests) 11203ms
+ ↓ tests/e2e/applications/native-application-tool-search.e2e.test.ts (4 tests | 4 skipped)
+ ✓ tests/e2e/applications/application-run-request.e2e.test.ts (1 test) 11282ms
+ ✓ tests/e2e/applications/standalone-application-configuration.e2e.test.ts (1 test) 6812ms
+ ✓ tests/e2e/applications/application-removed-never-started-restart.e2e.test.ts (1 test) 16360ms
+ ✓ tests/e2e/runtime/application-setup-without-default-runtime-import.e2e.test.ts (3 tests) 6510ms
+
+ Test Files  12 passed | 1 skipped (13)
+      Tests  65 passed | 4 skipped (69)
+   Start at  21:04:04
+   Duration  352.91s (transform 14.74s, setup 1.03s, import 33.51s, tests 314.65s, environment 1ms)
+

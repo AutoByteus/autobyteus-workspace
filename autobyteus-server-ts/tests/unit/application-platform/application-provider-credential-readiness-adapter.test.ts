@@ -59,6 +59,7 @@ describe("ApplicationProviderCredentialReadinessAdapter", () => {
     await expect(adapter.getReadiness(authority)).resolves.toEqual({
       configured: true,
       reason: null,
+      missing: null,
     });
     expect(getProviderCredentialSetting).toHaveBeenCalledExactlyOnceWith(
       expectedProviderId,
@@ -83,6 +84,7 @@ describe("ApplicationProviderCredentialReadinessAdapter", () => {
       await expect(adapter.getReadiness(authority)).resolves.toEqual({
         configured: true,
         reason: null,
+        missing: null,
       });
       expect(getProviderCredentialSetting).not.toHaveBeenCalled();
     },
@@ -99,6 +101,7 @@ describe("ApplicationProviderCredentialReadinessAdapter", () => {
     await expect(adapter.getReadiness(authority)).resolves.toEqual({
       configured: false,
       reason: "Provider 'Provider provider-a' has no configured credential.",
+      missing: { kind: "API_KEY", providerName: "Provider provider-a" },
     });
     expect(getProviderCredentialSetting).toHaveBeenCalledOnce();
   });
@@ -122,6 +125,7 @@ describe("ApplicationProviderCredentialReadinessAdapter", () => {
     await expect(adapter.getReadiness(authority)).resolves.toEqual({
       configured: true,
       reason: null,
+      missing: null,
     });
     expect(read).toHaveBeenCalledExactlyOnceWith(RuntimeKind.CODEX_APP_SERVER, {
       cwd: resolvePath("./relative-workspace"),
@@ -129,15 +133,19 @@ describe("ApplicationProviderCredentialReadinessAdapter", () => {
   });
 
   it.each([
-    [{ state: "signedIn" } as const, { configured: true, reason: null }],
-    [{ state: "notRequired" } as const, { configured: true, reason: null }],
+    [{ state: "signedIn" } as const, { configured: true, reason: null, missing: null }],
+    [{ state: "notRequired" } as const, { configured: true, reason: null, missing: null }],
     [
       { state: "signedOut", detail: "no logged-in account." } as const,
-      { configured: false, reason: "Codex App Server authentication is unavailable: no logged-in account." },
+      {
+        configured: false,
+        reason: "Codex App Server authentication is unavailable: no logged-in account.",
+        missing: { kind: "SIGN_IN" },
+      },
     ],
     [
       { state: "unknown", detail: "spawn codex ENOENT" } as const,
-      { configured: false, reason: "Codex App Server authentication is unavailable: spawn codex ENOENT" },
+      { configured: false, reason: "Codex App Server authentication is unavailable: spawn codex ENOENT", missing: null },
     ],
   ])("maps the Codex reading %o to launch readiness", async (reading, expected) => {
     const { adapter } = buildAdapter({ codex: reading });
@@ -145,11 +153,47 @@ describe("ApplicationProviderCredentialReadinessAdapter", () => {
       .resolves.toEqual(expected);
   });
 
-  it("keeps Claude's failure text in its reason", async () => {
+  it("keeps Claude's failure text in its reason and says nothing is missing when the reading is unknown", async () => {
     const { adapter } = buildAdapter({ claude: { state: "unknown", detail: "Command timed out after 10000ms." } });
     await expect(adapter.getReadiness({ kind: "claude_process" })).resolves.toEqual({
       configured: false,
       reason: "Claude Agent SDK authentication is unavailable: Command timed out after 10000ms.",
+      missing: null,
+    });
+  });
+
+  it("says a signed-out Claude lacks its sign-in", async () => {
+    const { adapter } = buildAdapter({ claude: { state: "signedOut", detail: "" } });
+    await expect(adapter.getReadiness({ kind: "claude_process" })).resolves.toEqual({
+      configured: false,
+      reason: "Claude Agent SDK authentication is unavailable: ",
+      missing: { kind: "SIGN_IN" },
+    });
+  });
+
+  it("says a signed-out DeepSeek Harness lacks its own key, not a provider's", async () => {
+    const read = vi.fn(async (_runtimeKind: RuntimeKind): Promise<SignInReading> => ({ state: "signedOut", detail: "no DeepSeek key in the vault." }));
+    const adapter = new ApplicationProviderCredentialReadinessAdapter({
+      llmProviderService: { getProviderCredentialSetting: vi.fn() },
+      signInReader: { read },
+    });
+    await expect(adapter.getReadiness({ kind: "deepseek_harness_key" })).resolves.toEqual({
+      configured: false,
+      reason: "DeepSeek Harness authentication is unavailable: no DeepSeek key in the vault.",
+      missing: { kind: "API_KEY", providerName: null },
+    });
+    expect(read.mock.calls[0]?.[0]).toBe(RuntimeKind.DEEPSEEK_HARNESS);
+  });
+
+  it("says nothing is missing when the provider's credential cannot be read", async () => {
+    const adapter = new ApplicationProviderCredentialReadinessAdapter({
+      llmProviderService: { getProviderCredentialSetting: vi.fn(async () => { throw new Error("vault locked"); }) },
+      signInReader: { read: vi.fn() },
+    });
+    await expect(adapter.getReadiness({ kind: "provider", providerId: "provider-a" })).resolves.toEqual({
+      configured: false,
+      reason: "Provider credential readiness could not be determined: vault locked",
+      missing: null,
     });
   });
 
@@ -166,6 +210,7 @@ describe("ApplicationProviderCredentialReadinessAdapter", () => {
     await expect(adapter.getReadiness(authority)).resolves.toEqual({
       configured: true,
       reason: null,
+      missing: null,
     });
     expect(read).toHaveBeenCalledOnce();
     expect(read.mock.calls[0]?.[0]).toBe(RuntimeKind.CLAUDE_AGENT_SDK);
@@ -184,6 +229,7 @@ describe("ApplicationProviderCredentialReadinessAdapter", () => {
     await expect(adapter.getReadiness(authority)).resolves.toEqual({
       configured: false,
       reason: "Credential readiness is unsupported for model runtime 'future-runtime'.",
+      missing: null,
     });
     expect(getProviderCredentialSetting).not.toHaveBeenCalled();
   });

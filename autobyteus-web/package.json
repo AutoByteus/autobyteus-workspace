@@ -67,6 +67,7 @@
     "test:e2e:application-configuration": "node tests/e2e/application-configuration-probe.mjs",
     "test:e2e:application-full-mode": "node tests/e2e/application-full-mode-probe.mjs",
     "test:e2e:application-listing": "node tests/e2e/application-listing-probe.mjs",
+    "test:e2e:application-setup-without-default-runtime": "node tests/e2e/application-setup-without-default-runtime-probe.mjs",
     "test:e2e:application-page-isolation": "node tests/e2e/application-page-isolation-probe.mjs",
     "test:e2e:remote-runs-in-tree": "node tests/e2e/remote-runs-in-tree-probe.mjs",
     "test:e2e:standalone-messages": "node tests/e2e/standalone-messages-probe.mjs",

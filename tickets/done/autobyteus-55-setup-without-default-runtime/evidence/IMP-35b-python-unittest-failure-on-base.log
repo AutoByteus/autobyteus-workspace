@@ -1,0 +1,20 @@
+# Check: IMP-35b-python-unittest-failure-on-base
+# Command: python3 -m unittest test_public_docker_launcher_shared_workspace.PublicDockerLauncherSharedWorkspaceTest.test_targeted_destroy_reports_partial_cleanup_when_state_delete_fails (from scripts/tests of a clean export of origin/personal e787c3a0dd)
+# Commit: e787c3a0dd (the merged base, no change of this ticket)
+# Environment: Linux 6.12 (linuxkit container), running as uid 0, Python 3.13.18
+# Date: 2026-12-06
+
+F
+======================================================================
+FAIL: test_targeted_destroy_reports_partial_cleanup_when_state_delete_fails (test_public_docker_launcher_shared_workspace.PublicDockerLauncherSharedWorkspaceTest.test_targeted_destroy_reports_partial_cleanup_when_state_delete_fails)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/ev55/base-scripts/scripts/tests/test_public_docker_launcher_shared_workspace.py", line 189, in test_targeted_destroy_reports_partial_cleanup_when_state_delete_fails
+    self.assertNotEqual(0, result.returncode)
+    ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 0 == 0
+
+----------------------------------------------------------------------
+Ran 1 test in 0.251s
+
+FAILED (failures=1)

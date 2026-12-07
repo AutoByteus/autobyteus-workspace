@@ -43,6 +43,9 @@
           {{ $t('applications.components.applications.ApplicationLaunchSetupPanel.heading') }}
         </h2>
 
+        <!-- autobyteus-55: when the application cannot run, one plain account of why and how to fix it, in place of the server's sentences. -->
+        <ApplicationLaunchReadinessNotice v-if="notice" :notice="notice" :checking="checking" :check-failed="checkFailed" @check-again="checkAgain" />
+
         <article
           v-for="view in configurationViews"
           :key="view.slot.slotKey"
@@ -71,7 +74,7 @@
           <div
             v-if="isSlotDirty(view) || saveMessages[view.slot.slotKey] || saveErrors[view.slot.slotKey] || view.canResetToPackageDefaults"
             data-testid="application-launch-setup-slot-actions"
-            class="mt-4 flex flex-wrap items-center gap-3"
+            class="mt-4 flex flex-wrap items-center gap-3" :class="(isSlotDirty(view) || isSaving(view.slot.slotKey)) && ['sticky z-10 -mx-1 border-t border-slate-200 bg-white px-1 py-3', isPanel ? '-bottom-5' : 'bottom-0']"
           >
             <template v-if="isSlotDirty(view) || isSaving(view.slot.slotKey)">
               <button
@@ -140,6 +143,7 @@ import type {
 } from '@autobyteus/application-sdk-contracts'
 import ApplicationConfigurationSection from '~/components/applications/setup/ApplicationConfigurationSection.vue'
 import ApplicationExecutionResourceSlotEditor from '~/components/applications/setup/ApplicationExecutionResourceSlotEditor.vue'
+import ApplicationLaunchReadinessNotice from '~/components/applications/setup/ApplicationLaunchReadinessNotice.vue'
 import { useLocalization } from '~/composables/useLocalization'
 import { useWindowNodeContextStore } from '~/stores/windowNodeContextStore'
 import { useApplicationStore } from '~/stores/applicationStore'
@@ -150,14 +154,16 @@ import { useApplicationLaunchSetupPresentation } from '~/composables/useApplicat
 import { fetchApplicationJson } from '~/utils/application/applicationRestClient'
 import {
   MANIFEST_DEFAULT_SELECTION,
+  adoptCheckedLaunchView,
   buildDraftFromView,
   buildLaunchProfile,
+  hasUnsavedDraftChanges,
   resolveSelectedResourceRef,
   type ApplicationSlotDraft,
   type ApplicationSlotEditorReadiness,
 } from '~/utils/application/applicationLaunchProfile'
+import { buildLaunchReadinessNotice } from '~/utils/application/applicationLaunchReadinessNotice'
 import { buildLaunchSetupGateState, type ApplicationLaunchSetupGateState } from '~/utils/application/applicationSetupGate'
-import { hasUnsavedDraftChanges } from '~/utils/application/applicationLaunchProfile'
 
 const props = withDefaults(defineProps<{
   applicationId: string
@@ -177,11 +183,10 @@ const applicationCatalog = useApplicationStore()
  * Solution Designer review, change 1: an application reads its agent setup and settings each time it starts new work,
  * so changes saved while it runs apply to its new work; agents already working keep theirs. Shown by Save, only then.
  */
-const runningNote = computed(() => {
-  if (!runningApplications.isRunning(props.applicationId)) return ''
-  const name = applicationCatalog.getCatalogEntryById(props.applicationId)?.name ?? ''
-  return $t('applications.fullMode.changesApplyNote', { name })
-})
+const applicationName = computed(() => applicationCatalog.getCatalogEntryById(props.applicationId)?.name ?? '')
+const runningNote = computed(() => (
+  runningApplications.isRunning(props.applicationId) ? $t('applications.fullMode.changesApplyNote', { name: applicationName.value }) : ''
+))
 
 // autobyteus-732: one look for the page (cards) and the Configure panel (plain sections).
 const isPanel = computed(() => props.presentation === 'panel')
@@ -233,6 +238,9 @@ const resetTransientMessages = (): void => {
   saveMessages.value = {}; saveErrors.value = {}
 }
 
+/** autobyteus-55: the plain account of why the application cannot run (null when it can); its reason goes under Enter. */
+const notice = computed(() => buildLaunchReadinessNotice({ readiness: launchReadiness.value, views: configurationViews.value, appName: applicationName.value, t: $t }))
+
 const gateState = computed<ApplicationLaunchSetupGateState>(() => buildLaunchSetupGateState({
   loading: loading.value,
   loadError: loadError.value,
@@ -243,6 +251,7 @@ const gateState = computed<ApplicationLaunchSetupGateState>(() => buildLaunchSet
   savingSlotKeys: savingSlotKeys.value,
   saveErrors: saveErrors.value,
   configuration: configuration.gateInput,
+  notRunnableReason: notice.value?.entryReason ?? null,
   t: $t,
 }))
 
@@ -293,6 +302,32 @@ const loadSetup = async (): Promise<void> => {
     loadError.value = error instanceof Error ? error.message : String(error)
   } finally {
     loading.value = false
+  }
+}
+
+/** autobyteus-55 "Check again": re-reads only the agents' setup, keeping unsaved changes and the settings; a failed read adopts nothing. */
+const checking = ref(false); const checkFailed = ref(false)
+watch(launchReadiness, () => { checkFailed.value = false }) // a newer reading (load, save, reset) supersedes a failed check
+const checkAgain = async (): Promise<void> => {
+  if (checking.value) return
+  checking.value = true
+  checkFailed.value = false
+  const readingBefore = launchReadiness.value
+  try {
+    const next = await fetchJson<ApplicationLaunchConfigurationView>(
+      `/applications/${encodeURIComponent(props.applicationId.trim())}/execution-resource-configurations`,
+    )
+    if (launchReadiness.value !== readingBefore) return // a save or reset answered meanwhile: its reading is the newer one
+    const adopted = adoptCheckedLaunchView({ views: configurationViews.value, drafts: drafts.value, next: next.slots })
+    configurationViews.value = adopted.views
+    drafts.value = adopted.drafts
+    adopted.refreshedSlotKeys.forEach((slotKey) => clearSelectionPreview(slotKey))
+    launchReadiness.value = next.readiness
+    defaultWorkspaceRootPath.value = next.defaultWorkspaceRootPath
+  } catch {
+    checkFailed.value = true
+  } finally {
+    checking.value = false
   }
 }
 
