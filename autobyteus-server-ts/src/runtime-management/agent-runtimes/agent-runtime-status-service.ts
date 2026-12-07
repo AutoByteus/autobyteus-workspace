@@ -177,14 +177,7 @@ export class AgentRuntimeStatusService {
     const current = () => row.generation === generation && !this.closed;
     row.checking = true;
     row.updateState = "checking";
-    let executable: string | null = null;
-    let version: string | null = null;
-    try {
-      executable = row.strategy.resolveExecutable();
-      version = await row.strategy.readVersion(executable);
-    } catch {
-      version = null;
-    }
+    const { executable, version } = await this.readInstalled(row);
     if (!current()) return;
     row.installedVersion = version;
     row.installed = version !== null;
@@ -225,11 +218,20 @@ export class AgentRuntimeStatusService {
     this.updateStateListener = listener;
   }
 
-  /** Starts the runtime's own browser login (Codex, Grok); the vendor CLI opens the browser. */
-  startSignIn(runtimeKind: AgentRuntimeKind): void {
+  /**
+   * Starts the runtime's own browser login (Codex, Grok); the vendor CLI opens the browser. A
+   * runtime that was never checked (an application's setup page can ask first) has only its
+   * installed version read before the refusals apply.
+   */
+  async startSignIn(runtimeKind: AgentRuntimeKind): Promise<void> {
     const row = this.requireRow(runtimeKind);
     if (!row.strategy.signInArgv) {
       throw new AgentRuntimeError("AGENT_RUNTIME_SIGN_IN_UNSUPPORTED", "Sign in from this runtime's command line.");
+    }
+    if (row.checkedAt === null && !row.checking) {
+      const { version } = await this.readInstalled(row);
+      row.installedVersion = version;
+      row.installed = version !== null;
     }
     this.requireIdleInstalledRow(runtimeKind);
     const process = this.createProcess(
@@ -274,14 +276,7 @@ export class AgentRuntimeStatusService {
     row.checking = true;
     row.updateState = "checking";
     if (!row.installed) row.accountState = "checking";
-    let executable: string | null = null;
-    let version: string | null = null;
-    try {
-      executable = row.strategy.resolveExecutable();
-      version = await row.strategy.readVersion(executable);
-    } catch {
-      version = null;
-    }
+    const { executable, version } = await this.readInstalled(row);
     if (!current()) return;
     row.installedVersion = version;
     row.installed = version !== null;
@@ -307,6 +302,17 @@ export class AgentRuntimeStatusService {
     });
     // The installed version is known: the caller settles now; the rest finishes on its own.
     void Promise.all([latest, account]).then(() => { if (current()) this.finishCheck(row); });
+  }
+
+  /** The runtime's executable and installed version; the version is null when it cannot be read. */
+  private async readInstalled(row: Row): Promise<{ executable: string | null; version: string | null }> {
+    let executable: string | null = null;
+    try {
+      executable = row.strategy.resolveExecutable();
+      return { executable, version: await row.strategy.readVersion(executable) };
+    } catch {
+      return { executable, version: null };
+    }
   }
 
   private finishCheck(row: Row): void {

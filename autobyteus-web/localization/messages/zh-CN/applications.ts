@@ -187,6 +187,7 @@ const applicationMessages = {
   'applications.components.applications.ApplicationSetup.fixSignInAfter': '。完成后会自动重新检查。',
   'applications.components.applications.ApplicationSetup.signInWaiting': '请在浏览器中完成 {{runtime}} 的登录。',
   'applications.components.applications.ApplicationSetup.signInCancel': '取消',
+  'applications.components.applications.ApplicationSetup.signInNotStarted': '无法开始登录 {{runtime}}，请稍后再试。',
   'applications.components.applications.ApplicationSetup.fixCommandBefore': '或者登录 {{runtime}}：在这台电脑上打开终端，运行下面的命令，然后点击“重新检查”：',
   'applications.components.applications.ApplicationSetup.fixCommandNodeBefore': '或者登录 {{runtime}}：在运行此节点的电脑上打开终端，运行下面的命令，然后点击“重新检查”：',
   'applications.components.applications.ApplicationSetup.copy': '复制',

@@ -143,9 +143,11 @@ export const buildLaunchReadinessNotice = (input: {
     }
   }
 
-  // "Choose another" comes first, and only for slots whose runtime or model the user can choose. An application with one
-  // slot needs no slot name (the page shows none then); with several, the fix names the slots (TXT-FIX-CHOOSE-SLOT).
+  // "Choose another" comes first, and only for slots whose runtime or model cannot run here (a stale saved choice has its
+  // own fix) and can be chosen by the user. An application with one slot needs no slot name (the page shows none then);
+  // with several, the fix names the slots (TXT-FIX-CHOOSE-SLOT).
   const choosable = [...new Set(input.readiness.issues
+    .filter((issue) => issue.scope === 'HOST_CAPABILITY')
     .map((issue) => input.views.find((view) => view.slot.slotKey === issue.slotKey))
     .filter((view): view is ApplicationLaunchSlotView => slotLetsUserChoose(view))
     .map((view) => view.slot.name))]

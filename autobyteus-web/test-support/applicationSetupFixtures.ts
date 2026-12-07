@@ -1,3 +1,4 @@
+import agentRuntimesSettingsEn from '~/localization/messages/en/agentRuntimesSettings'
 import en from '~/localization/messages/en/applications'
 import type {
   ApplicationConfigurationView,
@@ -15,7 +16,7 @@ export const translateWith = (catalog: Record<string, string>) => (key: string, 
 }
 
 /** The English catalog as the page's translate function: keys resolve to the approved texts (autobyteus-55 TXT-*). */
-export const tEn = translateWith(en as Record<string, string>)
+export const tEn = translateWith({ ...agentRuntimesSettingsEn, ...en } as Record<string, string>)
 
 /**
  * Makes the template's `$t` (a global mock in `tests/setup/localization.ts` that humanizes the key) resolve to the approved
@@ -191,7 +192,8 @@ export const createFakeAgentRuntimes = (vue: typeof import('vue'), vi: typeof im
   const signInBrowserAvailable = vue.ref(true)
   const calls: string[] = []
   const refresh = vi.fn(async () => { calls.push('refresh') })
-  const signIn = vi.fn(async (runtimeKind: string) => { calls.push(`signIn:${runtimeKind}`) })
+  /** Resolves whether the node started the sign-in, as `useAgentRuntimes` does. */
+  const signIn = vi.fn(async (runtimeKind: string) => { calls.push(`signIn:${runtimeKind}`); return true })
   const cancelSignIn = vi.fn(async (runtimeKind: string) => { calls.push(`cancel:${runtimeKind}`) })
   return {
     state: { runtimes, announcements, signInBrowserAvailable, refresh, signIn, cancelSignIn },

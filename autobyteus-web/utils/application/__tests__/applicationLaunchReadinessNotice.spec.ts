@@ -81,7 +81,7 @@ describe('buildLaunchReadinessNotice (autobyteus-55 REQ-004, REQ-005)', () => {
 
   it('names the provider whose key is missing and links to API Keys', () => {
     const result = notice([issue({ cause: { kind: 'API_KEY_REQUIRED', runtimeKind: 'autobyteus', providerName: 'OpenAI' } })])!
-    expect(result.problems).toEqual([{ kind: 'KEY_PROVIDER', text: 'Brief Studio is set to use a OpenAI model, and no OpenAI API key is saved in AutoByteus.' }])
+    expect(result.problems).toEqual([{ kind: 'KEY_PROVIDER', text: 'Brief Studio is set to use a model from OpenAI, and no OpenAI API key is saved in AutoByteus.' }])
     expect(result.entryReason).toBe("Can't run yet: an API key is missing.")
     expect(result.fixes.at(-1)).toEqual({
       kind: 'API_KEY', before: 'Or save the OpenAI API key in ', link: 'Settings → API Keys', after: ', then press Check again.', to: '/settings?section=api-keys',
@@ -112,13 +112,26 @@ describe('buildLaunchReadinessNotice (autobyteus-55 REQ-004, REQ-005)', () => {
     const result = notice([issue({ scope: 'HOST_OVERRIDE', code: 'SAVED_MEMBER_TOPOLOGY_STALE', cause: undefined })])!
     expect(result.problems).toEqual([{ kind: 'SAVED', text: 'Your saved choice for Brief Studio team no longer works with this version of Brief Studio.' }])
     expect(result.entryReason).toBe("Can't run yet: the saved choice no longer works.")
-    expect(result.fixes.at(-1)).toEqual({ kind: 'SAVED', text: 'Press Reset to defaults, or choose again and press Save.' })
+    // Only its own fix: "choose another runtime or model" is for a slot whose runtime or model cannot run (CR-006).
+    expect(result.fixes).toEqual([{ kind: 'SAVED', text: 'Press Reset to defaults, or choose again and press Save.' }])
+  })
+
+  it('names only the slot that cannot run in the choose fix, not the one whose saved choice is stale (CR-006)', () => {
+    const views = [slotView('lead', 'Lead finder'), slotView('writer', 'Brief writer')]
+    const result = notice([
+      issue({ slotKey: 'lead', scope: 'HOST_OVERRIDE', code: 'SAVED_RESOURCE_UNAVAILABLE' }),
+      issue({ slotKey: 'writer', cause: { kind: 'SIGN_IN_REQUIRED', runtimeKind: 'codex_app_server' } }),
+    ], views)!
+    expect(result.fixes.map((fix) => fix.kind)).toEqual(['CHOOSE', 'SAVED', 'SIGN_IN'])
+    expect(result.fixes[0]).toMatchObject({ text: expect.stringContaining('for Brief writer below') })
+    expect(JSON.stringify(result.fixes[0])).not.toContain('Lead finder')
   })
 
   it('falls back to the general line for an issue it cannot explain, never showing the server text', () => {
     const result = notice([issue({ message: 'Antigravity CLI could not list models: spawn agy ENOENT' })])!
     expect(result.problems).toEqual([{ kind: 'OTHER', text: "Brief Studio can't use its current runtime on this computer." }])
     expect(result.entryReason).toBe("Can't run yet: its runtime can't be used.")
+    expect(result.fixes.map((fix) => fix.kind)).toEqual(['CHOOSE'])
     expect(JSON.stringify(result)).not.toMatch(/Antigravity CLI could not list models|ENOENT/)
   })
 
