@@ -1,0 +1,7 @@
+extensions key download exit 0
+applications key download exit 0
+extensions: built-in key non-empty and equals the repository key: True
+applications: built-in key non-empty and equals the repository key: True
+["extensions-catalog.json","extensions-catalog.json.sig"]
+["applications-listing.json","applications-listing.json.sig"]
+catalog lists: [('voice-input', '1.0.0'), ('private-network-tailscale', '1.1.0')]
