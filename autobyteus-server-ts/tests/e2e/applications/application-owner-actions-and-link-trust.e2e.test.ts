@@ -15,6 +15,9 @@
  * - LT-02 (persisted data, design "Not Affected"): a global database written before table T existed (the table dropped
  *   while the node is stopped, as an earlier AutoByteus left it) starts without a migration, answers "ask" and stores
  *   trust again.
+ * - LT-03 (REQ-007 as SR-010 widens it): an application a package transition leaves gone loses its trust, not only on
+ *   removal. A developer's linked folder holds two applications, both trusted; one application's folder is deleted and
+ *   the owner reloads the package: only that application's row is gone and its route answers 404; the other stays trusted.
  *
  * Boundary: `dist/app.js` as a child process on a test-owned runtime root and database (the listing harness), the
  * configuration fixture package with a backend job. No model, no account, no key.
@@ -230,5 +233,38 @@ describe("autobyteus-749 owner-only application actions and link trust (built se
     expect((await studio.rest("PUT", route("/link-settings"), { askBeforeOpening: false })).status).toBe(200);
     expect(trustRows()).toEqual([applicationId]);
     receipt["LT-02"] = { rows: trustRows() };
+  }, 300_000);
+
+  it("LT-03 a reload that finds an application's folder gone forgets that application's trust only (REQ-007, SR-010)", async () => {
+    // A developer's linked folder with two applications (the builder adds each under `applications/<id>`).
+    const twoApps = path.join(tempFolder("two-apps"), "package");
+    buildConfigurationProbePackage({ destination: twoApps, applicationId: "links-kept" });
+    const dropped = buildConfigurationProbePackage({ destination: twoApps, applicationId: "links-dropped" });
+    const before = new Set((await studio.packages()).map((item) => item.packageId));
+    const imported = await studio.graphql("mutation($input: ImportApplicationPackageInput!) { importApplicationPackage(input: $input) { packageId } }",
+      { input: { sourceKind: "LOCAL_PATH", source: twoApps } });
+    expect(imported.errors, JSON.stringify(imported.errors)).toBeUndefined();
+    const packageId = (await studio.packages()).map((item) => item.packageId as string).find((id) => !before.has(id));
+    const keptId = await studio.applicationId("links-kept");
+    const droppedId = await studio.applicationId("links-dropped");
+    expect({ packageId, keptId, droppedId }).toEqual({ packageId: expect.any(String), keptId: expect.any(String), droppedId: expect.any(String) });
+    const settings = (id: string): string => `/applications/${encodeURIComponent(id)}/link-settings`;
+    for (const id of [keptId!, droppedId!]) {
+      expect((await studio.rest("PUT", settings(id), { askBeforeOpening: false })).status).toBe(200);
+    }
+    expect(trustRows()).toEqual(expect.arrayContaining([keptId, droppedId]));
+
+    fs.rmSync(dropped.applicationRoot, { recursive: true, force: true });
+    const reloaded = await studio.graphql("mutation($id: String!) { reloadApplicationPackage(packageId: $id) { packageId } }", { id: packageId });
+    expect(reloaded.errors, JSON.stringify(reloaded.errors)).toBeUndefined();
+
+    const rows = trustRows();
+    const droppedRoute = await studio.rest("GET", settings(droppedId!));
+    const keptRoute = await studio.rest("GET", settings(keptId!));
+    receipt["LT-03"] = { rows, dropped: { status: droppedRoute.status, code: droppedRoute.body?.code }, kept: keptRoute.body };
+    expect(rows).toContain(keptId);
+    expect(rows).not.toContain(droppedId);
+    expect(droppedRoute.status).toBe(404);
+    expect(keptRoute.body).toEqual({ askBeforeOpening: false });
   }, 300_000);
 });

@@ -276,3 +276,28 @@ scores and the broader-validation decision are in `api-e2e-execution-coverage-re
 - FU-749-05 (devkit tests found the machine's installed AutoByteus) was moved into this ticket by the PM and fixed by me as baseline-fix commit `d9e09e49d8`; F-02's devkit step passes with it.
 - Whole server suites W-03…W-05 and W-06 move to round 2: the HL-09 fix is expected in web code; they run against the fixed commit and are not affected by a web-only fix.
 
+
+## Round 2 Changes To The Plan
+
+Round 2 validates `48f3c1124e`: my round-1 branch with two merges of the implementation branch. The first brings CR-003's fix (`857cece85c`, the Links switch stays focusable while it saves). The second brings CR-004's fix (`56effce537`, SR-010: the catalog transition forgets link trust).
+
+- What the two fixes touch (`git diff --name-only 6d53e6e6a0 48f3c1124e`, without tickets):
+  - Web: only `ApplicationLinksSection.vue` and one spec.
+  - Server:
+    - `application-catalog-transition-service.ts` gains a `linkTrust` dependency. After a committed transition of any kind, and after a committed whole-catalog reload, it forgets the trust of gone applications next to their secrets. A forget failure logs a warning and is never thrown.
+    - The command service, compositions and runtime contracts are rewired back to base.
+    - `application-link-trust-service.ts` changes only its comments; the read and write paths are unchanged.
+- Reruns, because the fixes touch what these cases exercise:
+  - API-10 (whole header-and-links probe; HL-09 is CR-003's case);
+  - W-01a (the two specs that render `ApplicationLinksSection`);
+  - API-30 (LT-01 now goes through the transition);
+  - W-03 and W-04 (CR-004 asked for them; the transition service sits under both).
+- Carried over unchanged:
+  - API-11 and API-12 (the same probe file; API-10's run on the fix includes HL-13…15);
+  - API-20…24 and API-40: no other probe touches the Links switch (`grep ask-switch`). They reach the changed server code only where an import commits a transition with nothing gone (an empty forget);
+  - W-01 and W-02: no web code outside the one component changed, and no `electron/` file changed;
+  - F-01, F-02, G-01, R-02…R-05: no build input, SDK, contract or Electron file changed;
+  - R-01 is superseded by W-03.
+- Added: LT-03 in the API-30 file, for SR-010's widened REQ-007. A reload that finds one of a package's two applications gone forgets that application's trust, keeps the other's, and the gone one's settings answer 404. LT-01 covers removal; update shares the same committed-transition line as reload (`forgetGoneApplications`, every kind), so LT-03 does not repeat it for update.
+- W-05 (the whole server E2E suite) and W-06 (the phone probe) have never completed on any commit of this ticket. Round 1 deferred them, and round 2's first W-05 start was stopped after 3 minutes when CR-004 arrived. So this is their one run for this ticket, as TESTING.md (lines 187, 190) places it for server source and for renderer code in the phone bundle. It is not a rerun caused by CR-004. The user confirmed: follow the plan. W-06 was later stopped on the founder's decision, on my recommendation: checking reach showed the phone shell does not reach 749's code (`pages/mobile.vue` has `layout: false`; `MobileRemoteAccessShell.vue:47` keeps application surfaces off the phone). The built bundle loading with 749's code is the evidence kept. I should have checked reach before planning W-06 (FU-749-08).
+- G-02 reruns the server typecheck for the LT-03 edit.

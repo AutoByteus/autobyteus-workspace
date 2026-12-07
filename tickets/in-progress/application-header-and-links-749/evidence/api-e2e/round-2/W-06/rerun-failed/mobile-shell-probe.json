@@ -1,0 +1,552 @@
+{
+  "startedAt": "2026-12-07T13:16:20.547Z",
+  "result": "Fail",
+  "node": "v22.23.1",
+  "servers": {
+    "alpha": {
+      "port": 63905,
+      "nodeId": "srv_Rgb4q7b87i2sRHUbnywXkai67JwmpHjE",
+      "statusFields": [
+        "nodeId",
+        "pairingAvailable",
+        "phoneAccessEnabled"
+      ]
+    },
+    "beta": {
+      "port": 63906,
+      "nodeId": "srv_1Jt_-PCITJpmupADiQsy6LndeOjmbGOB",
+      "statusFields": [
+        "nodeId",
+        "pairingAvailable",
+        "phoneAccessEnabled"
+      ]
+    }
+  },
+  "runs": {
+    "ptm": "project_task_manager_8fd3bf4a52de49d888362aad20bf4ae4",
+    "writerRun": "release_notes_writer_09b09454a7f243cd8d869b01ff2386b0",
+    "squadRun": "docs_review_team_c4daf74956674d81a85a01959f6dd292",
+    "reviewer": "release_notes_writer_b7e35474a71444f188dfe64598ed4a60",
+    "memberDelegated": "fact_checker_93d75dff7fde489bb8061d2a2364c17f",
+    "remoteAgentRun": "publisher_9cf0222b5a494cc0a5a5b639ad63c31f",
+    "remoteTeamRun": "studio_team_43e079672f0f4a7897cb0a657d883314",
+    "plain": [
+      "fact_checker_cd7c27268fca427284613d8b0b6883f0",
+      "fact_checker_e4797340a48e4ebeb8b2ae2ab0d497b3",
+      "fact_checker_0b6ffe56085244a3a3569d509fa059a7"
+    ],
+    "org": "delivery_org_e1e9a2f850f84d0b95d00dc263532983",
+    "orgPlanner": "release_notes_writer_056c1a3ccbf04d26b30e319f272095be",
+    "reviewOrg": "review_org_a46ec863430f47c7b72189606823344b",
+    "reviewOrgCoordinator": {
+      "address": "/squad/reviewer",
+      "agentRunId": "release_notes_writer_d396f313101e46cba1d34d09435764a2",
+      "teamRunId": null
+    },
+    "delivery": "delivery_team_0b6ef3f68b8f4a53b982ad6309493b43",
+    "deliveryLead": "fact_checker_25420e46c22d45ee838bd4c37acc9c64",
+    "deliveryMate": "release_notes_writer_a306d0c42a7e4a1694ba0c824e1b74be",
+    "leadDelegated": "changelog_helper_ea3eb91100614adba9e501a93f41dccd",
+    "approver": "approver_e2fb150bc61742979da0d4ce889b6b42",
+    "taskA": "launch-5b236e-1",
+    "taskB": "launch-5b236e-2"
+  },
+  "cases": {
+    "MSP-02": {
+      "result": "Fail",
+      "seconds": 18.9,
+      "error": "the same second line as the desktop Runs view",
+      "details": {
+        "phonePlace": {
+          "lead": 1,
+          "leadDelegated": 2
+        },
+        "desktopPlace": {
+          "lead": null,
+          "leadDelegated": null,
+          "reviewer": null,
+          "reviewerDelegated": null
+        },
+        "phoneTitles": {
+          "writer": "Write the release notes.",
+          "squad": "Review the docs site.",
+          "spare": "Spare work. Marker SPARE.",
+          "leadDelegated": "Draft the changelog. Marker LEAD-DELEGATED."
+        },
+        "memberTitles": {
+          "lead": null,
+          "mate": null,
+          "reviewer": null,
+          "editor": null
+        },
+        "desktopTitles": {
+          "writer": null,
+          "spare": null,
+          "leadDelegated": null
+        },
+        "liveStatuses": [
+          "idle",
+          "offline"
+        ],
+        "terminated": {
+          "success": true,
+          "message": "Agent run terminated successfully."
+        },
+        "unselected": {
+          "seen": [
+            "idle",
+            "offline"
+          ],
+          "changeMs": 0,
+          "terminated": {
+            "success": true,
+            "message": "Agent run terminated successfully."
+          },
+          "afterRootOpened": "offline"
+        },
+        "reloaded": false,
+        "ptm": {
+          "key": "agent:project_task_manager_8fd3bf4a52de49d888362aad20bf4ae4",
+          "depth": 0,
+          "expanded": "true",
+          "current": null,
+          "status": "idle",
+          "name": "Project Task Manager",
+          "title": "CALL_TOOL:{\"name\":\"delegate_task\",\"arguments\":{\"recipient_address\":\"/release_notes_writer\",\"task_...",
+          "chip": null,
+          "unreachable": false,
+          "age": "now",
+          "buttons": [
+            "mobile-run-open",
+            "mobile-run-toggle"
+          ],
+          "label": "Project Task Manager, CALL_TOOL:{\"name\":\"delegate_task\",\"arguments\":{\"recipient_address\":\"/release_notes_writer\",\"task_..., Idle"
+        },
+        "writer": {
+          "key": "agent:project_task_manager_8fd3bf4a52de49d888362aad20bf4ae4/agent:release_notes_writer_09b09454a7f243cd8d869b01ff2386b0",
+          "depth": 1,
+          "expanded": null,
+          "current": null,
+          "status": "idle",
+          "name": "release notes writer",
+          "title": "Write the release notes.",
+          "chip": null,
+          "unreachable": false,
+          "age": null,
+          "buttons": [
+            "mobile-run-open"
+          ],
+          "label": "release notes writer, Write the release notes., Idle"
+        },
+        "squad": {
+          "key": "agent:project_task_manager_8fd3bf4a52de49d888362aad20bf4ae4/team:docs_review_team_c4daf74956674d81a85a01959f6dd292",
+          "depth": 1,
+          "expanded": "false",
+          "current": null,
+          "status": "idle",
+          "name": "docs review team",
+          "title": "Review the docs site.",
+          "chip": null,
+          "unreachable": false,
+          "age": null,
+          "buttons": [
+            "mobile-run-open",
+            "mobile-run-toggle"
+          ],
+          "label": "docs review team, Review the docs site., Idle"
+        },
+        "members": [
+          {
+            "key": "agent:project_task_manager_8fd3bf4a52de49d888362aad20bf4ae4/team_member:docs_review_team_c4daf74956674d81a85a01959f6dd292:release_notes_writer_b7e35474a71444f188dfe64598ed4a60",
+            "depth": 2,
+            "expanded": "true",
+            "current": null,
+            "status": "idle",
+            "name": "reviewer",
+            "title": null,
+            "chip": null,
+            "unreachable": false,
+            "age": null,
+            "buttons": [
+              "mobile-run-open",
+              "mobile-run-toggle"
+            ],
+            "label": "reviewer, Idle"
+          },
+          {
+            "key": "agent:project_task_manager_8fd3bf4a52de49d888362aad20bf4ae4/team_member:docs_review_team_c4daf74956674d81a85a01959f6dd292:fact_checker_f56cac7c96784db1be56cf8013b505f5",
+            "depth": 2,
+            "expanded": null,
+            "current": null,
+            "status": "offline",
+            "name": "editor",
+            "title": null,
+            "chip": null,
+            "unreachable": false,
+            "age": null,
+            "buttons": [
+              "mobile-run-open"
+            ],
+            "label": "editor, Stopped"
+          }
+        ],
+        "remoteAgent": {
+          "key": "agent:project_task_manager_8fd3bf4a52de49d888362aad20bf4ae4/peer_agent:publisher_9cf0222b5a494cc0a5a5b639ad63c31f",
+          "depth": 1,
+          "expanded": null,
+          "current": null,
+          "status": "idle",
+          "name": "publisher",
+          "title": "Publish the draft. Marker REMOTE-AGENT.",
+          "chip": "beta-node",
+          "unreachable": false,
+          "age": null,
+          "buttons": [
+            "mobile-run-open"
+          ],
+          "label": "publisher, Publish the draft. Marker REMOTE-AGENT., Runs on beta-node, Idle"
+        },
+        "remoteTeam": {
+          "key": "agent:project_task_manager_8fd3bf4a52de49d888362aad20bf4ae4/peer_team:studio_team_43e079672f0f4a7897cb0a657d883314",
+          "depth": 1,
+          "expanded": "false",
+          "current": null,
+          "status": "idle",
+          "name": "studio team",
+          "title": "Cut the launch trailer. Marker REMOTE-TEAM.",
+          "chip": "beta-node",
+          "unreachable": false,
+          "age": null,
+          "buttons": [
+            "mobile-run-open",
+            "mobile-run-toggle"
+          ],
+          "label": "studio team, Cut the launch trailer. Marker REMOTE-TEAM., Runs on beta-node, Idle"
+        },
+        "team": {
+          "teamRow": {
+            "key": "team:delivery_team_0b6ef3f68b8f4a53b982ad6309493b43",
+            "depth": 0,
+            "expanded": "false",
+            "current": null,
+            "status": "offline",
+            "name": "Delivery Team",
+            "title": "GENERATE_IMAGE:/private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/mobile-shell-probe-uB8HAr...",
+            "chip": null,
+            "unreachable": false,
+            "age": "now",
+            "buttons": [
+              "mobile-run-open",
+              "mobile-run-toggle"
+            ],
+            "label": "Delivery Team, GENERATE_IMAGE:/private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/mobile-shell-probe-uB8HAr..., Stopped"
+          },
+          "lead": {
+            "key": "team:delivery_team_0b6ef3f68b8f4a53b982ad6309493b43/team_member:delivery_team_0b6ef3f68b8f4a53b982ad6309493b43:fact_checker_25420e46c22d45ee838bd4c37acc9c64",
+            "depth": 1,
+            "expanded": "true",
+            "current": null,
+            "status": "idle",
+            "name": "lead",
+            "title": null,
+            "chip": null,
+            "unreachable": false,
+            "age": null,
+            "buttons": [
+              "mobile-run-open",
+              "mobile-run-toggle"
+            ],
+            "label": "lead, Idle"
+          },
+          "mate": {
+            "key": "team:delivery_team_0b6ef3f68b8f4a53b982ad6309493b43/team_member:delivery_team_0b6ef3f68b8f4a53b982ad6309493b43:release_notes_writer_a306d0c42a7e4a1694ba0c824e1b74be",
+            "depth": 1,
+            "expanded": null,
+            "current": null,
+            "status": "idle",
+            "name": "mate",
+            "title": null,
+            "chip": null,
+            "unreachable": false,
+            "age": null,
+            "buttons": [
+              "mobile-run-open"
+            ],
+            "label": "mate, Idle"
+          },
+          "leadDelegatedNested": {
+            "key": "team:delivery_team_0b6ef3f68b8f4a53b982ad6309493b43/agent:changelog_helper_ea3eb91100614adba9e501a93f41dccd",
+            "depth": 2,
+            "expanded": null,
+            "current": null,
+            "status": "idle",
+            "name": "changelog helper",
+            "title": "Draft the changelog. Marker LEAD-DELEGATED.",
+            "chip": null,
+            "unreachable": false,
+            "age": null,
+            "buttons": [
+              "mobile-run-open"
+            ],
+            "label": "changelog helper, Draft the changelog. Marker LEAD-DELEGATED., Idle"
+          }
+        },
+        "orgRow": {
+          "key": "org:delivery_org_e1e9a2f850f84d0b95d00dc263532983",
+          "depth": 0,
+          "expanded": "true",
+          "current": null,
+          "status": "running",
+          "name": "Delivery Org",
+          "title": "Plan the delivery. Marker ORG-PLANNER.",
+          "chip": null,
+          "unreachable": false,
+          "age": "now",
+          "buttons": [
+            "mobile-run-open",
+            "mobile-run-toggle"
+          ],
+          "label": "Delivery Org, Plan the delivery. Marker ORG-PLANNER., Running"
+        },
+        "orgMembers": [
+          "planner",
+          "squad"
+        ],
+        "teamRows": [
+          [
+            "Delivery Team",
+            0
+          ],
+          [
+            "lead",
+            1
+          ],
+          [
+            "changelog helper",
+            2
+          ],
+          [
+            "mate",
+            1
+          ]
+        ]
+      }
+    },
+    "MSP-102": {
+      "result": "Fail",
+      "seconds": 126.1,
+      "error": "Timed out waiting for the desktop Stop button",
+      "details": null
+    },
+    "MSP-103": {
+      "result": "Fail",
+      "seconds": 63.5,
+      "error": "Timed out waiting for the lead's conversation on the desktop",
+      "details": null
+    },
+    "MSP-685-1": {
+      "result": "Fail",
+      "seconds": 114.3,
+      "error": "D1 the desktop's first page shows the \"New task\" row, its own row before the agent's answer (en); D1 the same in Chinese (\"新任务\")",
+      "details": {
+        "run": "release_notes_writer_f1d9abc09166455f9de1949ca578a5db",
+        "fillers": 50,
+        "api": {
+          "latestNotices": 0,
+          "earlierNotices": [
+            {
+              "kind": "system_task_notification",
+              "role": null,
+              "content": "You have a new task from the agent with sender address \"/project_task_manager\" and sender run id \"project_task_manager_8fd3bf4a52de49d888362aad20bf4ae4\".\nWhen you finish, or need something you can't get yourself, tell that agent using send_message_to with recipient_address set to that sender address or target_agent_run_id set to that sender run id (one of them, not both).\n\nDescription:\nSynthetic work packet: list the release notes of the demo. Marker D1-PACKET.",
+              "senderId": "system.task_delegation",
+              "messageId": "2125d1dc-5bb6-489c-9c69-723c30bbf272"
+            }
+          ]
+        },
+        "desktop": {
+          "en": {
+            "at": -1,
+            "notice": null,
+            "next": null,
+            "rows": 0
+          },
+          "zh-CN": {
+            "at": -1,
+            "notice": null,
+            "next": null,
+            "rows": 0
+          }
+        },
+        "phone": {
+          "at": 0,
+          "notice": {
+            "speaker": "system",
+            "text": "New taskNew taskYou have a new task from the agent with sender address \"/project_task_manager\" and sender run id \"projec",
+            "onScreen": true
+          },
+          "next": {
+            "speaker": "agent",
+            "text": "RNrelease notes writerrelease notes writerOK",
+            "onScreen": true
+          },
+          "rows": 102
+        }
+      }
+    },
+    "MSP-688-2": {
+      "result": "Fail",
+      "seconds": 86.6,
+      "error": "Timed out waiting for the end turn drawn",
+      "details": null
+    },
+    "MSP-20": {
+      "result": "Fail",
+      "seconds": 184.4,
+      "error": "running shows on the desktop and the phone within the push budget; idle again shows on both within the push budget; a third child appears within the push budget, with its view read again on each surface; after the run stops, its children keep working and its rows show each child's own status (REQ-001)",
+      "details": {
+        "hub": "status_hub_2f893545af0f422f8e86f76f01414d86",
+        "childA": "changelog_helper_b364cb3200f1424aad35e0ebb5e6dff6",
+        "childB": "release_notes_writer_815cc3cb95814d3395c1080c71b3b228",
+        "childC": "changelog_helper_8348c07a8ca04bc8a956dc1a55b7c3c8",
+        "hubTreeChanged": true,
+        "runStatusSockets": {
+          "desktop": 1,
+          "phone": 1
+        },
+        "statusPolls": {
+          "desktop": 0,
+          "phone": 0
+        },
+        "quiet": {
+          "desktopStatusReads": 0,
+          "desktopViewReads": 0,
+          "phoneStatusReads": 0,
+          "phoneViewReads": 0,
+          "desktopStatusBytes": [],
+          "phoneStatusBytes": [],
+          "hubInDesktopRead": true,
+          "hubInPhoneRead": true
+        },
+        "phoneHidden": {
+          "otherKey": "agent:fact_checker_a207ef9527b74aa1981d57adc0565a96",
+          "onRunScreen": 0,
+          "inBackground": 0,
+          "firstReadAfterShownMs": null
+        },
+        "running": {
+          "label": "child A running",
+          "want": "running",
+          "nodeMs": 715,
+          "desktopAfterNodeMs": null,
+          "phoneAfterNodeMs": 11,
+          "desktopViewReads": 0,
+          "phoneViewReads": 0,
+          "desktopStatusReads": 0,
+          "phoneStatusReads": 0
+        },
+        "idleAgain": {
+          "label": "child A idle again",
+          "want": "idle",
+          "nodeMs": 0,
+          "desktopAfterNodeMs": null,
+          "phoneAfterNodeMs": 4,
+          "desktopViewReads": 0,
+          "phoneViewReads": 0,
+          "desktopStatusReads": 0,
+          "phoneStatusReads": 0
+        },
+        "openRun": {
+          "url": "/chat?id=status_hub_2f893545af0f422f8e86f76f01414d86",
+          "statusReads": 0,
+          "hubInRead": 0
+        },
+        "third": {
+          "childC": "changelog_helper_8348c07a8ca04bc8a956dc1a55b7c3c8",
+          "desktopAfterNodeMs": null,
+          "phoneAfterNodeMs": 1638,
+          "desktopViewReads": 0,
+          "phoneViewReads": 1
+        },
+        "stop": {
+          "success": true,
+          "desktopOfflineMs": null,
+          "phoneOfflineMs": 1524,
+          "desktopViewReads": 0,
+          "phoneViewReads": 0,
+          "finalNode": [
+            "idle",
+            "idle",
+            "idle"
+          ],
+          "finalDesktop": [
+            "offline",
+            "offline",
+            null
+          ],
+          "finalPhone": [
+            "idle",
+            "idle",
+            "idle"
+          ]
+        }
+      }
+    },
+    "MSP-684-1": {
+      "result": "Fail",
+      "seconds": 181.2,
+      "error": "locator.waitFor: Timeout 120000ms exceeded.\nCall log:\n  - waiting for locator('textarea.composer-text').last() to be visible\n",
+      "details": null
+    },
+    "MSP-121": {
+      "result": "Fail",
+      "seconds": 51.8,
+      "error": "desktop: the peer row shows the fallback",
+      "details": {
+        "peerDefinitionId": "publisher",
+        "pickedUpBy": "the folder watcher",
+        "alphaPicture": "/rest/definition-avatars/agent/publisher?v=9d37f1c22167",
+        "phone": {
+          "key": "agent:project_task_manager_8fd3bf4a52de49d888362aad20bf4ae4/peer_agent:publisher_9cf0222b5a494cc0a5a5b639ad63c31f",
+          "state": "fallback",
+          "kind": "agent",
+          "src": null
+        },
+        "desktop": {
+          "peer": null,
+          "matchedBy": null
+        }
+      }
+    },
+    "MSP-685-2": {
+      "result": "Fail",
+      "seconds": 133.4,
+      "error": "Timed out waiting for the desktop's message on beta",
+      "details": null
+    }
+  },
+  "browserErrors": [],
+  "failedRequests": [],
+  "openFailures": [],
+  "network": {},
+  "cleanup": {
+    "frontendExited": true,
+    "serversLeft": 0,
+    "rootRemoved": true
+  },
+  "error": null,
+  "summary": {
+    "cases": {
+      "MSP-02": "Fail",
+      "MSP-102": "Fail",
+      "MSP-103": "Fail",
+      "MSP-685-1": "Fail",
+      "MSP-688-2": "Fail",
+      "MSP-20": "Fail",
+      "MSP-684-1": "Fail",
+      "MSP-121": "Fail",
+      "MSP-685-2": "Fail"
+    },
+    "unknownBrowserErrors": 0
+  },
+  "finishedAt": "2026-12-07T13:33:05.657Z"
+}

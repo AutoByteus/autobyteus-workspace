@@ -1,0 +1,164 @@
+
+[1m[30m[46m RUN [49m[39m[22m [36mv4.1.12 [39m[90m/private/tmp/api749r2/wt/autobyteus-server-ts[39m
+
+Prisma schema loaded from prisma/schema.prisma
+Datasource "db": SQLite database "test.db" at "file:/private/tmp/api749r2/wt/autobyteus-server-ts/tests/.tmp/server-data/db/test.db"
+
+Applying migration `20260203074245_init`
+Applying migration `20260208094000_add_external_channel_tables`
+Applying migration `20260209174500_add_channel_message_receipt_turn_id`
+Applying migration `20260209213000_remove_agent_conversation_tables`
+Applying migration `20260210101500_add_agent_avatar`
+Applying migration `20260210192000_add_agent_team_avatar`
+Applying migration `20260211214500_add_sync_columns_and_tombstones`
+Applying migration `20260212070000_remove_workflow_definition`
+Applying migration `20260309103000_add_channel_binding_launch_preset`
+Applying migration `20260310153000_add_channel_binding_team_definition_id`
+Applying migration `20260331102000_remove_channel_bindings_table`
+Applying migration `20260331130000_receipt_lifecycle_and_remove_channel_idempotency`
+Applying migration `20260517090000_add_app_data_migration_records`
+Applying migration `20260624090000_add_token_usage_ledger_events`
+Applying migration `20260625193000_token_usage_component_pricing_explainability`
+Applying migration `20260629120000_add_token_usage_display_fields`
+Applying migration `20260702093000_token_usage_execution_address`
+Applying migration `20260726090000_add_secret_vault`
+Applying migration `20260730090000_add_token_usage_provider_name`
+Applying migration `20260801090000_token_usage_member_display_name`
+Applying migration `20260814090000_team_run_execution_tree_v1`
+Applying migration `20260819090000_add_token_usage_run_records`
+Applying migration `20260820090000_redesign_app_data_migration_summary`
+Applying migration `20260822090000_add_token_usage_analytics`
+Applying migration `20260923130000_add_claude_sdk_usage_state`
+Applying migration `20260924120000_remove_external_channel_tables`
+Applying migration `20261009120000_token_meter_context_readings`
+
+Database reset successful
+
+The following migration(s) have been applied:
+
+migrations/
+  └─ 20260203074245_init/
+    └─ migration.sql
+  └─ 20260208094000_add_external_channel_tables/
+    └─ migration.sql
+  └─ 20260209174500_add_channel_message_receipt_turn_id/
+    └─ migration.sql
+  └─ 20260209213000_remove_agent_conversation_tables/
+    └─ migration.sql
+  └─ 20260210101500_add_agent_avatar/
+    └─ migration.sql
+  └─ 20260210192000_add_agent_team_avatar/
+    └─ migration.sql
+  └─ 20260211214500_add_sync_columns_and_tombstones/
+    └─ migration.sql
+  └─ 20260212070000_remove_workflow_definition/
+    └─ migration.sql
+  └─ 20260309103000_add_channel_binding_launch_preset/
+    └─ migration.sql
+  └─ 20260310153000_add_channel_binding_team_definition_id/
+    └─ migration.sql
+  └─ 20260331102000_remove_channel_bindings_table/
+    └─ migration.sql
+  └─ 20260331130000_receipt_lifecycle_and_remove_channel_idempotency/
+    └─ migration.sql
+  └─ 20260517090000_add_app_data_migration_records/
+    └─ migration.sql
+  └─ 20260624090000_add_token_usage_ledger_events/
+    └─ migration.sql
+  └─ 20260625193000_token_usage_component_pricing_explainability/
+    └─ migration.sql
+  └─ 20260629120000_add_token_usage_display_fields/
+    └─ migration.sql
+  └─ 20260702093000_token_usage_execution_address/
+    └─ migration.sql
+  └─ 20260726090000_add_secret_vault/
+    └─ migration.sql
+  └─ 20260730090000_add_token_usage_provider_name/
+    └─ migration.sql
+  └─ 20260801090000_token_usage_member_display_name/
+    └─ migration.sql
+  └─ 20260814090000_team_run_execution_tree_v1/
+    └─ migration.sql
+  └─ 20260819090000_add_token_usage_run_records/
+    └─ migration.sql
+  └─ 20260820090000_redesign_app_data_migration_summary/
+    └─ migration.sql
+  └─ 20260822090000_add_token_usage_analytics/
+    └─ migration.sql
+  └─ 20260923130000_add_claude_sdk_usage_state/
+    └─ migration.sql
+  └─ 20260924120000_remove_external_channel_tables/
+    └─ migration.sql
+  └─ 20261009120000_token_meter_context_readings/
+    └─ migration.sql
+
+(node:25119) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+ [31m❯[39m tests/e2e/applications/application-owner-actions-and-link-trust.e2e.test.ts [2m([22m[2m4 tests[22m[2m | [22m[31m3 failed[39m[2m)[22m[33m 6791[2mms[22m[39m
+     [32m✓[39m OA-01 refuses a paired phone on every application action and changes nothing; reads stay open; the owner can act (AC-007, NAS-63)[32m 268[2mms[22m[39m
+[31m     [31m×[31m LT-01 stores link trust on the node, keeps it across a restart and forgets it with the package (REQ-007)[39m[33m 1977[2mms[22m[39m
+[31m     [31m×[31m LT-02 starts on a global database written before table T existed: no migration, ask, trust stores again[39m[33m 1744[2mms[22m[39m
+[31m     [31m×[31m LT-03 a reload that finds an application's folder gone forgets that application's trust only (REQ-007, SR-010)[39m[32m 154[2mms[22m[39m
+
+[31m⎯⎯⎯⎯⎯⎯⎯[39m[1m[41m Failed Tests 3 [49m[22m[31m⎯⎯⎯⎯⎯⎯⎯[39m
+
+[41m[1m FAIL [22m[49m tests/e2e/applications/application-owner-actions-and-link-trust.e2e.test.ts[2m > [22mautobyteus-749 owner-only application actions and link trust (built server)[2m > [22mLT-01 stores link trust on the node, keeps it across a restart and forgets it with the package (REQ-007)
+[31m[1mAssertionError[22m: expected [ Array(1) ] to deeply equal [][39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- [][39m
+[31m+ [[39m
+[31m+   "bundle-app__6170706c69636174696f6e2d6c6f63616c3a25324670726976617465253246766172253246666f6c6465727325324637772532463972345f73315f7334327a3366376331333662706a66307230303030676e253246542532466170702d6c697374696e672d7061636b6167652d4f687177645a2532467061636b616765__636f6e66696775726174696f6e2d70726f6265",[39m
+[31m+ ][39m
+
+[36m [2m❯[22m tests/e2e/applications/application-owner-actions-and-link-trust.e2e.test.ts:[2m218:30[22m[39m
+    [90m216|[39m     const routeAfterRemoval = await studio.rest("GET", route("/link-se…
+    [90m217|[39m     receipt["LT-01.afterRemoval"] = { rows: rowsAfterRemoval, status: …
+    [90m218|[39m     [34mexpect[39m(rowsAfterRemoval)[33m.[39m[34mtoEqual[39m([])[33m;[39m
+    [90m   |[39m                              [31m^[39m
+    [90m219|[39m     [34mexpect[39m(routeAfterRemoval[33m.[39mstatus)[33m.[39m[34mtoBe[39m([34m404[39m)[33m;[39m
+    [90m220|[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/3]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m tests/e2e/applications/application-owner-actions-and-link-trust.e2e.test.ts[2m > [22mautobyteus-749 owner-only application actions and link trust (built server)[2m > [22mLT-02 starts on a global database written before table T existed: no migration, ask, trust stores again
+[31m[1mAssertionError[22m: expected { Object (detail) } to deeply equal { askBeforeOpening: true }[39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[2m  {[22m
+[32m-   "askBeforeOpening": true,[39m
+[31m+   "detail": "Application 'bundle-app__6170706c69636174696f6e2d6c6f63616c3a25324670726976617465253246766172253246666f6c6465727325324637772532463972345f73315f7334327a3366376331333662706a66307230303030676e253246542532466170702d6c697374696e672d7061636b6167652d4f687177645a2532467061636b616765__636f6e66696775726174696f6e2d70726f6265' was not found.",[39m
+[2m  }[22m
+
+[36m [2m❯[22m tests/e2e/applications/application-owner-actions-and-link-trust.e2e.test.ts:[2m232:70[22m[39m
+    [90m230|[39m       [34mexpect[39m([34mtrustRows[39m())[33m.[39m[34mtoEqual[39m([[32m"<no table>"[39m])[33m;[39m
+    [90m231|[39m     })[33m;[39m
+    [90m232|[39m     expect((await studio.rest("GET", route("/link-settings"))).body).t…
+    [90m   |[39m                                                                      [31m^[39m
+    [90m233|[39m     expect((await studio.rest("PUT", route("/link-settings"), { askBef…
+    [90m234|[39m     [34mexpect[39m([34mtrustRows[39m())[33m.[39m[34mtoEqual[39m([applicationId])[33m;[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/3]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m tests/e2e/applications/application-owner-actions-and-link-trust.e2e.test.ts[2m > [22mautobyteus-749 owner-only application actions and link trust (built server)[2m > [22mLT-03 a reload that finds an application's folder gone forgets that application's trust only (REQ-007, SR-010)
+[31m[1mAssertionError[22m: expected [ …(2) ] to not include 'bundle-app__6170706c69636174696f6e2d6…'[39m
+[36m [2m❯[22m tests/e2e/applications/application-owner-actions-and-link-trust.e2e.test.ts:[2m266:22[22m[39m
+    [90m264|[39m     receipt["LT-03"] = { rows, dropped: { status: droppedRoute.status,…
+    [90m265|[39m     [34mexpect[39m(rows)[33m.[39m[34mtoContain[39m(keptId)[33m;[39m
+    [90m266|[39m     [34mexpect[39m(rows)[33m.[39mnot[33m.[39m[34mtoContain[39m(droppedId)[33m;[39m
+    [90m   |[39m                      [31m^[39m
+    [90m267|[39m     [34mexpect[39m(droppedRoute[33m.[39mstatus)[33m.[39m[34mtoBe[39m([34m404[39m)[33m;[39m
+    [90m268|[39m     [34mexpect[39m(keptRoute[33m.[39mbody)[33m.[39m[34mtoEqual[39m({ askBeforeOpening[33m:[39m [35mfalse[39m })[33m;[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/3]⎯[22m[39m
+
+
+[2m Test Files [22m [1m[31m1 failed[39m[22m[90m (1)[39m
+[2m      Tests [22m [1m[31m3 failed[39m[22m[2m | [22m[1m[32m1 passed[39m[22m[90m (4)[39m
+[2m   Start at [22m 13:24:58
+[2m   Duration [22m 7.77s[2m (transform 173ms, setup 182ms, import 48ms, tests 6.79s, environment 0ms)[22m
+
