@@ -1,8 +1,9 @@
 # Implementation Handoff — autobyteus-749 (application header and links)
 
 Worktree `/Users/normy/autobyteus_org/autobyteus-worktrees/application-header-and-links-749`, branch
-`codex/autobyteus-749-application-header-and-links`, base `origin/personal` @ `032c69e8e1`. Implementation commit
-`1619dc6c7c`; ticket documents and evidence in the commit after it.
+`codex/autobyteus-749-application-header-and-links`, base `origin/personal` @ `032c69e8e1`. Commits: `1619dc6c7c`
+(implementation), `e72c3b13b4` (ticket documents and evidence), `0fab85e3af` (three older server route tests pass the new
+`linkSettings` dependency; found by IMP-08), then a last commit with this handoff's final state.
 
 ## Upstream Artifact Package
 
@@ -79,8 +80,9 @@ switch to take that back. A paired phone can no longer start, stop, reload or co
   `stores/applicationLinksStore.ts` (the opener util stays pure; the store gives it the window's facts and serves the
   box and the Links section). The SDK's `index.ts` needs no new export: `openExternalLink` is on the startup context.
 - The design's dependency row "the host check follows the extension bridge's rate limit" (1 per second) is read as
-  superseded by the Link Opening Rules (SR-007/SR-008): no separate per-second limit was added; the 3 s quiet period uses
-  the bridge's interval (`EXTENSION_PAGE_OPEN_URL_INTERVAL_MS` = 3 s).
+  superseded by the Link Opening Rules (SR-007/SR-008): no separate per-second limit was added; the 3 s quiet period
+  after a Cancel is the opener's own `APPLICATION_LINK_QUIET_MS` (same length as the extension bridge's
+  `EXTENSION_PAGE_OPEN_URL_INTERVAL_MS`; the bridge is unchanged).
 - A visit ends whenever the shown application changes (leaving it, or another app shown). Entering the same app again
   while it is shown does not change it, so the Cancel count is kept then.
 - The packages composition now takes the runtime's `hostManagement` (catalog transition and link trust) as one input, so
@@ -90,7 +92,7 @@ switch to take that back. A paired phone can no longer start, stop, reload or co
   `POST …/selection-preview`, and the page's own backend and asset routes (page tokens) are unchanged.
 - **Phone search (ARCH-REV-005):** `grep -rlE "backend/(ensure-ready|stop|reload)|/configuration\b|execution-resource-configurations|link-settings"`
   over `autobyteus-android` and `autobyteus-ios` (`*.kt, *.java, *.swift, *.ts, *.js`): 0 files each. The phone runtime
-  in `autobyteus-web` refuses `/applications` (`utils/mobileFeatureGates.ts:55`, feature `applicationIframe`). The web
+  in `autobyteus-web` refuses `/applications` (`utils/mobileFeatureGates.ts:56`, feature `applicationIframe`). The web
   callers are desktop-only (`applicationHostStore`, `applicationLinksStore`, `ApplicationLaunchSetupPanel`). The devkit
   calls `/backend/reload` to a local node as its owner (`studio-application-client.ts`): unaffected. No phone flow breaks.
 
@@ -154,8 +156,10 @@ Evidence files are in `tickets/in-progress/application-header-and-links-749/evid
 | IMP-05 | `vitest run --config ./electron/vitest.config.ts electron/links electron/application` | `1619dc6c7c` | node env | `application-page:open-url`: scheme check, log line, ID cut | REQ-004 | Pass | `checks/IMP-05-electron.log` | `Tests  56 passed (56)` |
 | IMP-06 | `pnpm -C autobyteus-web typecheck` | working tree = `1619dc6c7c` for `autobyteus-web` (no web file changed after it) | same | web + Electron main types | — | Pass | `checks/IMP-06-web-typecheck.log` | `production errors: 0; test-file errors: 85 in 35 files (baseline 85 in 35 files)`, `PASS` |
 | IMP-07 | `pnpm guard:web-boundary`, `guard:localization-boundary`, `audit:localization-literals` | `1619dc6c7c` | same | web imports, en/zh-CN keys | — | Pass | `checks/IMP-07-web-guards.log` | three `Passed` lines |
-| IMP-08 | `node ./scripts/typecheck.mjs` (server) | see row | same | server types | — | see row | `checks/IMP-08-server-typecheck.log` | see row |
-| IMP-09 | Browser probe, hidden headless Chromium, own built node + Nuxt dev + link-target server: `node evidence/probe/header-and-links-browser-probe.mjs --output-dir=evidence/probe-browser-run3` | see row | headless Chromium 145 | the whole journey HL-01…HL-12 | AC-001…AC-004, AC-006 (browser) | see row | `probe-browser-run3/result.json`, screenshots | `"result": "Pass"` |
+| IMP-08a | `tsc --noEmit -p tsconfig.build.json` (server src only), run at load 83 | `1619dc6c7c` | same | server production types | — | Pass | `checks/IMP-08a-server-src-typecheck.log` | `# exit=0`, no `error TS` |
+| IMP-08 | `node ./scripts/typecheck.mjs` (server gate, src + tests), run at load 63 then 136 (single process) | run 1 `1619dc6c7c`; run 2 `0fab85e3af` | same | server + test types | — | Run 1 Fail (two older route tests lacked `linkSettings`) → fixed in `0fab85e3af` → run 2 Pass | `checks/IMP-08-server-typecheck-run1-fail.log`, `checks/IMP-08-server-typecheck.log` | run 2: `production errors: 0; test-file errors: 924 in 291 files (baseline 924 in 291 files)`, `PASS` |
+| IMP-08b | `vitest run --maxWorkers=2` prefix, link-settings and owner-actions route tests | `0fab85e3af` | same | availability routes registration | REQ-007, REQ-008 | Pass | `checks/IMP-08b-server-rest-route-tests.log` | `Tests  9 passed (9)` |
+| IMP-09 | Browser probe run 3, HL-01…HL-12 | — | — | — | — | **Not run**: the 1-minute load stayed 63–162 (limit 20) for the whole window; TESTING.md's rule | — | — |
 | IMP-10 | Hidden Electron 42 window, native input (`sendInputEvent`): does consumption hold after `window.open`? `electron evidence/premise6/main.cjs` | n/a (harness only) | Electron 42.11.16 / Chromium 148 | Chromium activation (design premise A-14) | REQ-004 | Pass (holds) | `premise6/drive.log`, `premise6/README.md` | `after-open active=false` and every `+Nms active=false` |
 | IMP-11 | Run 2 of the browser probe (before the P6 fix of the probe) | `1619dc6c7c`'s code (pre-commit tree) | headless Chromium | HL-01…HL-04 | AC-001, AC-006 | HL-01…03 Pass; HL-04 failed on a CDP artifact (P6) | `probe-browser-run2/result.json`, `HL-0*.png` | `"activationAfterOpen": true` |
 
@@ -167,6 +171,14 @@ Evidence files are in `tickets/in-progress/application-header-and-links-749/evid
     (A-12). Covered instead by IMP-05 (main channel), IMP-04 (desktop branch of the opener: consume before L-IPC; Esc note)
     and IMP-10 (native input). Left to API/E2E, who may need an evidence decision from the Solution Designer (a test seam
     for `shell.openExternal`, or a hidden packaged harness).
+  - **Browser probe run 3 (IMP-09)**: not run; load 63–162 against a limit of 20. The probe script
+    (`evidence/probe/header-and-links-browser-probe.mjs`) is ready, with the P6 fix (consumption read inside the
+    `window.open` wrapper). Run: `env -i PATH="$PATH" HOME="$(mktemp -d)" TMPDIR="${TMPDIR:-/tmp}"
+    PLAYWRIGHT_BROWSERS_PATH="$HOME/Library/Caches/ms-playwright" node evidence/probe/header-and-links-browser-probe.mjs
+    --output-dir=evidence/probe-browser-run3` (expand the real `$HOME` for the browsers path before `env -i`; needs the
+    SDK `dist/` builds and the server's `dist/app.js`).
+  - The two integration files changed in `0fab85e3af` (`application-backend-rest-ws`, `brief-studio-imported-package`):
+    not run; the added `linkSettings: {}` is only read by the link-settings handlers, which they do not call.
   - Server full `test:unit`, web full suite: not run (heavy; the changed areas are covered above).
   - The 732 durable probe `application-full-mode-probe.mjs`: not run; it targets the removed bar (Known Risks).
 
@@ -176,14 +188,17 @@ Evidence files are in `tickets/in-progress/application-header-and-links-749/evid
   box, Configure's Links section (panel and page), the couldn't-start card.
 - References: VIS-001…VIS-030 (both Product specs); Menu Items By State; the product's ConfirmationModal and switch.
 - Reviewed: 732's bar menu style (kept for the controls menu), `ConfirmationModal` (box style), the Team switch in Configure.
-- Surface: TESTING.md "Browser probes": a probe-owned Nuxt dev server and built node in hidden headless Chromium (IMP-09).
-- Inspected: 1440×900 entered app (nothing above the page: page top offset 0), row menu (224 px, right-aligned, dividers,
-  red Stop), Agent activity and Configure panels (Links last, switch on), Full screen (no navigation, page focused; focus
-  back on ⋯), the box (title, name, full address with the bold site, unchecked checkbox, focus on Open), Cancel/quiet,
-  trusted open, Links off/on, collapsed panel strip tile and its named menu, 390 px strip and drawer row ⋯, Stop dialog.
-- Issues found and corrected: none visual. The Links switch is blue while the Team switch is green: as VIS-026 asks.
-- Limitations: the desktop Esc note and the desktop Full screen were checked in component tests only (no packaged run);
-  zh-CN rendering not screenshotted (keys checked by the localization guards and present in both files).
+- Surface: TESTING.md "Browser probes": a probe-owned Nuxt dev server and built node in hidden headless Chromium
+  (run 2, IMP-11; same product code as `1619dc6c7c`).
+- Inspected in run 2 (screenshots `probe-browser-run2/HL-01…HL-04.png`): 1440×900 entered app with nothing above the
+  page, the row ⋯ menu (right-aligned, dividers, red Stop: VIS-001/002), Configure with the Links section last and its
+  switch (blue, as VIS-026 asks; the Team switch stays green), Full screen showing only the app, the link box (title, app
+  name, full address with the site in bold, unchecked "Don't ask again", focus on Open: VIS-022).
+- Issues found and corrected: none visual.
+- Limitations: HL-05…HL-12 (Cancel/quiet and trusted open as seen on screen, Links off/on, collapsed strip tile and its
+  named menu, 390 px strip and drawer row ⋯, Stop dialog) were **not rendered**: run 3 did not start (load). They are
+  covered by component tests only (IMP-04). The desktop Esc note and desktop Full screen: component tests only (no
+  packaged run). zh-CN not screenshotted (keys checked by the localization guards).
 
 ## Downstream Coverage Hints / Suggested Scenarios
 
@@ -197,6 +212,7 @@ Evidence files are in `tickets/in-progress/application-header-and-links-749/evid
 
 ## API / E2E / Executable Coverage Investigation And Execution Still Required
 
+- The browser probe HL-01…HL-12 (IMP-09 not run; the script is ready) when the load allows.
 - AC-001 and AC-003 on the packaged desktop app (see Not run).
 - AC-005 with an older-SDK app.
 - AC-007 end to end with a paired phone credential on a built node.

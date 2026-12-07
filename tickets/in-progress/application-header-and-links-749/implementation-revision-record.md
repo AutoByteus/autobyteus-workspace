@@ -30,9 +30,11 @@ The current code and `implementation-handoff.md` remain authoritative. This reco
   - Server: link trust T (table, store, service, `GET`/`PUT /rest/applications/:id/link-settings`), forgotten when a package removal commits; owner-only application actions (REQ-008) in `node-route-permissions.ts`; NA-7 and NAS-63 in the node access model.
   - Docs: `applications.md`, `application-bundle-iframe-contract.md`, `custom-application-development.md`, `electron_packaging.md`, `GLOSSARY.md`.
 - Changed files or areas: see `implementation-handoff.md`, Key Files Or Areas.
-- Implementation commit: `1619dc6c7c`.
+- Commits: `1619dc6c7c` (implementation), `e72c3b13b4` (ticket folder), `0fab85e3af` (three older server route tests
+  pass `linkSettings`).
 - Local validation and result: see `implementation-handoff.md`, Checks Run (IMP-01…IMP-11): unit, contract, SDK, Electron,
-  web typecheck and guards pass on `1619dc6c7c`; server typecheck (IMP-08) and the browser probe run 3 (IMP-09) as recorded
-  there; the native-input harness (IMP-10) shows a click's activation stays consumed after `window.open`.
+  web typecheck and guards pass on `1619dc6c7c`; the server typecheck gate passes on `0fab85e3af` (IMP-08, after its first
+  run caught the two route tests); the native-input harness (IMP-10) shows a click's activation stays consumed after
+  `window.open`. The browser probe run 3 (IMP-09) did not start: the load stayed 63–162.
 - Next recipient or routing: Code Reviewer (Medium / High).
-- Remaining limitations or risks: the packaged desktop probe was not run (Checks Run, Not run); the 732 durable probe `application-full-mode-probe.mjs` still expects the removed bar (left to API/E2E).
+- Remaining limitations or risks: the browser probe HL-05…HL-12 was not rendered (load); the packaged desktop probe was not run (Checks Run, Not run); the 732 durable probe `application-full-mode-probe.mjs` still expects the removed bar (left to API/E2E).

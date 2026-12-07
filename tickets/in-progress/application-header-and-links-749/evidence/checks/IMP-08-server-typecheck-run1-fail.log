@@ -1,0 +1,18 @@
+# HEAD e72c3b13b4 (source = 1619dc6c7c)
+# load before: { 56.99 82.50 113.39 }
+# node ./scripts/typecheck.mjs
+[typecheck] server src (tsconfig.build.json): 0 errors, exit 0, 11.8s
+[typecheck] server tests (tsconfig.tests.json): 926 errors, exit 2, 35.5s
+
+Test files above their baseline count:
+tests/integration/application-backend/application-backend-rest-ws.integration.test.ts(11,8): error TS2724: '"../../../src/application-backend-api-gateway/notifications/application-backend-notification-hub.js"' has no exported member named 'ApplicationBackendNotificationStreamMessage'. Did you mean 'ApplicationBackendNotificationHubMessage'?
+tests/integration/application-backend/application-backend-rest-ws.integration.test.ts(70,3): error TS2353: Object literal may only specify known properties, and 'runtimeTarget' does not exist in type 'ApplicationBundle'.
+tests/integration/application-backend/application-backend-rest-ws.integration.test.ts(356,60): error TS2345: Argument of type '{ gateway: ApplicationBackendApiGatewayService; availabilityService: never; lifecycle: never; }' is not assignable to parameter of type '{ gateway: ApplicationBackendRestContract; availabilityService: ApplicationAvailabilityRestContract; lifecycle: ApplicationPlatformLifecycleReadiness; linkSettings: ApplicationLinkSettingsRestContract; }'.
+  Property 'linkSettings' is missing in type '{ gateway: ApplicationBackendApiGatewayService; availabilityService: never; lifecycle: never; }' but required in type '{ gateway: ApplicationBackendRestContract; availabilityService: ApplicationAvailabilityRestContract; lifecycle: ApplicationPlatformLifecycleReadiness; linkSettings: ApplicationLinkSettingsRestContract; }'.
+tests/unit/api/rest/application-backends-prefix.test.ts(36,60): error TS2345: Argument of type '{ gateway: never; lifecycle: never; availabilityService: never; }' is not assignable to parameter of type '{ gateway: ApplicationBackendRestContract; availabilityService: ApplicationAvailabilityRestContract; lifecycle: ApplicationPlatformLifecycleReadiness; linkSettings: ApplicationLinkSettingsRestContract; }'.
+  Property 'linkSettings' is missing in type '{ gateway: never; lifecycle: never; availabilityService: never; }' but required in type '{ gateway: ApplicationBackendRestContract; availabilityService: ApplicationAvailabilityRestContract; lifecycle: ApplicationPlatformLifecycleReadiness; linkSettings: ApplicationLinkSettingsRestContract; }'.
+[typecheck] new test file with errors: tests/unit/api/rest/application-backends-prefix.test.ts (1)
+[typecheck] more errors than the baseline: tests/integration/application-backend/application-backend-rest-ws.integration.test.ts (3, baseline 2)
+[typecheck] production errors: 0; test-file errors: 926 in 292 files (baseline 924 in 291 files)
+[typecheck] FAIL: fix the new type errors in the test files above
+# exit=1
