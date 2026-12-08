@@ -1,0 +1,14 @@
+# API-L12 build: Brief Studio at tag application-sdk-v0.1.2 (dd3ac1ea85), git archive into a temp folder
+ WARN  Failed to create bin at /private/tmp/a752/sdk012/applications/brief-studio/node_modules/.bin/autobyteus-app. ENOENT: no such file or directory, open '/private/tmp/a752/sdk012/applications/brief-studio/node_modules/@autobyteus/application-devkit/dist/cli.js'
+Done in 1.9s using pnpm v10.28.2
+install exit 0
+build autobyteus-application-sdk-contracts exit 0
+build autobyteus-application-frontend-sdk exit 0
+build autobyteus-application-backend-sdk exit 0
+build autobyteus-application-devkit exit 0
+Done in 605ms using pnpm v10.28.2
+Generated importable package at /private/tmp/a752/sdk012/applications/brief-studio/dist/importable-package
+Generated application root at /private/tmp/a752/sdk012/applications/brief-studio/dist/importable-package/applications/brief-studio
+pack exit 0
+autobyteus-application-frontend-sdk/package.json:  "version": "0.1.2",
+autobyteus-application-backend-sdk/package.json:  "version": "0.1.2",

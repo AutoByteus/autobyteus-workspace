@@ -1,0 +1,6 @@
+# API-L13 packaged-app journey, 2026-12-08, app from the fresh clone at 82e3f147aa (ENV-3); command in ../API-README.md
+[7.6s] instance iso-61925-bf4c server http://127.0.0.1:61926 control 61925
+[10.6s] setup: {"application":"computer-desk","model":"claude-haiku-5-5","configured":200,"readiness":{"status":"RUNNABLE","issues":[]}}
+[24.7s] computer cmp_ff7f343e69 ready
+[47.9s] journey: {"listed":["ready"],"eventsAfterReady":1,"screen":{"canvas":{"w":483,"h":271.6875}},"viewTypingReached":false,"controlTypingReached":true,"screenNoticeWhileShown":null,"eventsAfterRemove":["removed (removed_by_application) · cmp_ff7f343e69","ready · cmp_ff7f343e69"],"listAfterRemove":["No computers yet. Ask the agent to use one."],"screenNoticeAfterRemove":"The computer was removed.","containerGone":true}
+[47.9s] result Pass

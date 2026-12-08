@@ -1,0 +1,95 @@
+{
+  "at": "2026-12-08T14:41:49.120Z",
+  "hosts": {
+    "demo": {
+      "pageList": {
+        "status": 409,
+        "body": {
+          "code": "COMPUTERS_NEED_STUDIO",
+          "message": "Computers need AutoByteus Studio."
+        }
+      },
+      "removeCommand": {
+        "status": 500,
+        "body": {
+          "detail": "Computers need AutoByteus Studio."
+        }
+      },
+      "ask": {
+        "status": 200,
+        "bindingStarted": true
+      },
+      "createComputer": {
+        "refusalTextInRunRecords": true,
+        "recordFile": "memory/agents/computer_desk_agent_549e9a560e0d4163bfc50c4a3343e504/raw_traces_active.jsonl"
+      },
+      "eventsQuery": {
+        "status": 200,
+        "result": []
+      },
+      "pageStatus": 200
+    },
+    "probe": {
+      "listComputers": {
+        "status": 200,
+        "body": {
+          "result": {
+            "error": {
+              "name": "ApplicationComputersError",
+              "code": "COMPUTERS_NEED_STUDIO",
+              "message": "Computers need AutoByteus Studio."
+            }
+          }
+        }
+      },
+      "removeComputer": {
+        "status": 200,
+        "body": {
+          "result": {
+            "error": {
+              "name": "ApplicationComputersError",
+              "code": "COMPUTERS_NEED_STUDIO",
+              "message": "Computers need AutoByteus Studio."
+            }
+          }
+        }
+      },
+      "pageList": {
+        "status": 409,
+        "body": {
+          "code": "COMPUTERS_NEED_STUDIO",
+          "message": "Computers need AutoByteus Studio."
+        }
+      },
+      "launch": {
+        "status": 200,
+        "ok": true
+      },
+      "createComputer": {
+        "isError": true,
+        "error": null,
+        "result": {
+          "error": {
+            "code": "COMPUTER_TOOL_FAILED",
+            "message": "Computers are not available on this server."
+          }
+        }
+      },
+      "events": {
+        "events": []
+      }
+    }
+  },
+  "checks": {
+    "demoPageList409": true,
+    "demoRemoveRefused": true,
+    "demoPageLoads": true,
+    "demoAgentCreateRefused": true,
+    "probeListRefused": true,
+    "probeRemoveRefused": true,
+    "probePageList409": true,
+    "agentCreateRefused": true,
+    "noEvents": true
+  },
+  "pass": true
+}

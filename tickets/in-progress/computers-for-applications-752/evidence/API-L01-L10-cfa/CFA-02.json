@@ -1,0 +1,48 @@
+{
+  "screen": {
+    "width": 1920,
+    "height": 1080
+  },
+  "afterView": [
+    "chrome://newtab/",
+    "chrome://omnibox-popup.top-chrome/",
+    "chrome://omnibox-popup.top-chrome/omnibox_popup_aim.html"
+  ],
+  "afterControl": [
+    "chrome://omnibox-popup.top-chrome/",
+    "about:blank#cfa02control",
+    "chrome://omnibox-popup.top-chrome/omnibox_popup_aim.html"
+  ],
+  "lastUsedAt": {
+    "start": "2026-12-08T14:52:34.547Z",
+    "afterView": "2026-12-08T14:52:34.547Z",
+    "afterControl": "2026-12-08T14:53:43.028Z"
+  },
+  "otherApp": {
+    "opened": false,
+    "status": null,
+    "closeCode": 4404,
+    "reason": "COMPUTER_DESKTOP_UNAVAILABLE"
+  },
+  "unknown": {
+    "opened": false,
+    "status": null,
+    "closeCode": 4404,
+    "reason": "COMPUTER_DESKTOP_UNAVAILABLE"
+  },
+  "wrongToken": {
+    "list": 404,
+    "stream": {
+      "opened": false,
+      "status": 404,
+      "closeCode": null,
+      "reason": "HTTP 404"
+    }
+  },
+  "badMode": {
+    "opened": false,
+    "status": null,
+    "closeCode": 4400,
+    "reason": "COMPUTER_DESKTOP_INVALID_REQUEST"
+  }
+}

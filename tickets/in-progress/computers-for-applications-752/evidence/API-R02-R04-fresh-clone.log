@@ -1,0 +1,92 @@
+# autobyteus-752 fresh clone: API-R02, API-R03, API-R04
+# commit: 82e3f147aa02ef634e7644949c39faace273182a; Node v22.23.1; pnpm 10.28.2; npm 10.9.8; date 2026-12-08T14:28:10Z
+
+clone at 82e3f147aa
+== pnpm install --frozen-lockfile
+│                                                                              │
+╰──────────────────────────────────────────────────────────────────────────────╯
+Done in 9.5s using pnpm v10.28.2
+install exit 0
+
+######## API-R02 desktop build (macOS ARM64 job)
+[guard:web-boundary] Passed.
+[guard:localization-boundary] Passed.
+[audit:localization-literals] Passed with zero unresolved findings.
+[typecheck] Nuxt app (tsconfig.json): 59 errors, exit 2, 52.6s
+[typecheck] Electron main (electron/tsconfig.typecheck.json): 26 errors, exit 2, 2.3s
+[typecheck] build scripts (build/tsconfig.json): 0 errors, exit 0, 0.7s
+[typecheck] cross-package tests (tsconfig.cross-package-tests.json): 0 errors, exit 0, 28.4s
+[typecheck] production errors: 0; test-file errors: 85 in 35 files (baseline 85 in 35 files)
+[typecheck] PASS
+  '/private/tmp/a752/fresh/clone/autobyteus-web/electron-dist/AutoByteus_personal_macos-arm64-1.5.15.dmg',
+  '/private/tmp/a752/fresh/clone/autobyteus-web/electron-dist/AutoByteus_personal_macos-arm64-1.5.15.zip.blockmap',
+  '/private/tmp/a752/fresh/clone/autobyteus-web/electron-dist/AutoByteus_personal_macos-arm64-1.5.15.zip'
+]
+build exit 0
+== Verify bundled Prisma ARM64 engine target
+prisma verify exit 0
+== Verify packaged terminal runtime ARM64
+[terminal-runtime] ok selected helper: /private/tmp/a752/fresh/clone/autobyteus-web/resources/server/node_modules/.pnpm/node-pty@1.1.0/node_modules/node-pty/build/Release/spawn-helper
+terminal verify (resources) exit 0
+[terminal-runtime] ok selected helper: /private/tmp/a752/fresh/clone/autobyteus-web/electron-dist/mac-arm64/AutoByteus.app/Contents/Resources/server/node_modules/.pnpm/node-pty@1.1.0/node_modules/node-pty/build/Release/spawn-helper
+terminal verify (app) exit 0
+[terminal-runtime] ok: node-pty spawn probe
+spawn probe exit 0
+== This ticket's packaging: the packaged server has the application computers modules and the SDK contracts' computers
+present: dist/application-computers/studio-application-computer-service.js
+present: dist/api/websocket/application-page-computer-desktop.js
+contracts with computers: autobyteus-web/electron-dist/mac-arm64/AutoByteus.app/Contents/Resources/server/node_modules/@autobyteus/application-sdk-contracts/dist/application-computers.d.ts
+app bundle: autobyteus-web/electron-dist/mac-arm64/AutoByteus.app
+
+######## API-R03 application SDK workflow verify job (runner's npm)
+== python3 -m unittest scripts/tests/test_application_sdk_release_workflow.py
+Ran 11 tests in 6.301s
+
+OK
+unittest exit 0
+build autobyteus-application-sdk-contracts exit 0
+build autobyteus-application-frontend-sdk exit 0
+build autobyteus-application-backend-sdk exit 0
+build autobyteus-application-devkit exit 0
+# tests 15 # pass 15 # fail 0 test autobyteus-application-sdk-contracts exit 0
+# tests 34 # pass 34 # fail 0 test autobyteus-application-frontend-sdk exit 0
+      Tests  10 passed (10) test autobyteus-application-backend-sdk exit 0
+# tests 102 # pass 102 # fail 0 test autobyteus-application-devkit exit 0
+# tests 13 # pass 13 # fail 0 release script test exit 0
+> node scripts/application-sdk/application-sdk-release.mjs verify
+
+Application SDK versions are consistent.
+application-sdk:verify exit 0
+}
+
+Node.js v22.23.1
+
+ ELIFECYCLE  Command failed with exit code 1.
+verify-packed exit 1
+npm publish --dry-run autobyteus-application-backend-sdk-0.1.2.tgz exit 0
+npm publish --dry-run autobyteus-application-devkit-0.1.2.tgz exit 0
+npm publish --dry-run autobyteus-application-frontend-sdk-0.1.2.tgz exit 0
+npm publish --dry-run autobyteus-application-sdk-contracts-0.1.2.tgz exit 0
+packed frontend sdk: version 0.1.2 deps {"@novnc/novnc":"1.7.0-g7c36fab","@autobyteus/application-sdk-contracts":"0.1.2"} exports .,./computer-screen
+
+######## API-R04 in-repository applications pack and validate
+server build exit 0
+Done in 1.6s using pnpm v10.28.2
+computer-desk: pack exit 0; validate exit 0; Package is valid: /private/tmp/a752/fresh/clone/applications/computer-desk/dist/importable-package
+brief-studio: pack exit 0; validate exit 0; Package is valid: /private/tmp/a752/fresh/clone/applications/brief-studio/dist/importable-package
+socratic-math-teacher: pack exit 0; validate exit 0; Package is valid: /private/tmp/a752/fresh/clone/applications/socratic-math-teacher/dist/importable-package
+computer-desk typecheck exit 0
+== done 2026-12-08T14:38:22Z
+
+######## API-R03 verify-packed reruns (the corepack pnpm@latest launch failed; see API-R03-verify-packed-corepack.log)
+== corepack 0.34.0; pnpm@latest = 12.26.0 (published 2026-12-02): its package has no bin/pnpm.cjs (bin: pnpm, pn, pnpx, pnx; native binary), which corepack 0.34.0 runs
+== --installed-pnpm-only (pnpm 10.28.2): exit 0
+[verify-packed] the packed packages at 0.1.2 install, create a starter, pack and validate
+== a copy of the script with NEWER_PNPM_SPECS = ['11'] (corepack pnpm@11 -> 11.7.0): exit 0
+[verify-packed] the packed packages at 0.1.2 install, create a starter, pack and validate
+== --installed-pnpm-only with pnpm 12.26.0 (npm-installed, first on PATH): exit 0
+[verify-packed] pnpm 12.26.0: installing the devkit into an empty folder
+[verify-packed] the packed packages at 0.1.2 install, create a starter, pack and validate
+
+== in an empty temp folder (no repository): corepack pnpm@latest --version
+Error: Cannot find module '~/.cache/node/corepack/v1/pnpm/12.26.0/bin/pnpm.cjs'
