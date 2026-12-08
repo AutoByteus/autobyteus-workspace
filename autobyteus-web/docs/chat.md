@@ -601,6 +601,13 @@ The message composer (`ContextFilePathInputArea.vue`, on desktop and the phone) 
   interrupted connection, and a generic "couldn't attach" line. Any file type can be attached
   (autobyteus-101): logs, patches, archives; a file the app can't preview shows its icon and name. A failed removal names the file only. The
   server's own error text is never shown (it goes to the console).
+- **Opening an uploaded file** (`contextAttachmentPresentation.openAttachment`, autobyteus-101). A file the viewer
+  can show (`utils/fileExplorer/fileTypePolicy.ts`: image, PDF, text such as `.log`, `.patch` or `.diff`, audio,
+  video, spreadsheet) opens in the in-app file viewer, read-only, on the desktop and in a browser; its text is read
+  with the window's credential. Any other file (`.zip`, `.tar.gz`, `.exe`, a name without a type) is never previewed:
+  it downloads under its name (`utils/contextFiles/contextFileDownload.ts`; on the desktop, the system's save
+  dialog). The phone page opens its own file viewer; a file it can't show says so, with **Download** in a phone
+  browser (in the phone apps, Download is for PDFs and images only).
 - **Large files and the agent.** The agent receives the absolute path to the full file in `Reference files:`.
   The native runtime does not send a local media file larger than 25 MB inline to the model.
 
