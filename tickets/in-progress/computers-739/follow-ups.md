@@ -88,3 +88,20 @@ path may have … Use a shorter data folder path." Evidence: `evidence/API-L08/`
 `--data-root` under `/tmp`). Outside this ticket: the isolated-app launcher and the node-access socket are unchanged
 by 739. Suggested Task: give isolated instances a short default data root on macOS (for example under `/tmp`), or say
 in `docs/isolated-app-instances.md` that the access-code CLI needs `--data-root` with a short path. Not urgent. Sent: no.
+
+## FU-739-07: A computer's browser shows Chromium's `--no-sandbox` warning bar (found in delivery, 2026-12-08)
+
+- **Found by:** delivery engineer, verification from the evidence.
+- **What is wrong, where:** every computer's Chromium starts with `--no-sandbox` (the base image's
+  `CHROMIUM_NO_SANDBOX=1` switch), so it shows its own bar "You are using an unsupported command-line flag:
+  --no-sandbox. Stability and security will suffer." The user sees it when viewing or controlling a computer. Neither
+  the requirements nor the design says whether it may show.
+- **Evidence:** `evidence/API-L08/API-L08-tile-control-typed.png` (the bar under the address bar).
+- **Why it is outside this ticket:** every acceptance criterion passes with it; the risk it names is stated in the
+  data contract's security statement. Removing it is a visible choice nobody has approved.
+- **Urgent:** No.
+- **Suggested Task description:** decide whether the bar should show; if not, turn the warning off in the desktop base
+  image for the switch (for example Chromium's managed policy `CommandLineFlagSecurityWarningsEnabled`) and publish
+  the next image version. Cheapest before `autobyteus/chrome-vnc` 1.5.0 is published, so the question goes with the
+  publish decision (DEC-008).
+- **Sent:** no.

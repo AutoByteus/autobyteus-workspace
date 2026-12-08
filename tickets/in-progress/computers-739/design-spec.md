@@ -305,12 +305,15 @@ Two invariants this design relies on:
 - Trigger: `Startup` (`STARTUP_ONLY`), gating nothing (`holdsBackCapabilities: []`).
 - Owner and location: `src/app-data-migrations/migrations/sandboxes-to-computers/`:
   - `sandboxes-to-computers-migration.ts`;
-  - `frozen/released-sandbox-records.ts`: the strict classifier of the old records file;
+  - `frozen/released-sandbox-data.ts`: the released records file, folder, ID and peer-row shapes (with the strict
+    reader of the records file);
+  - `frozen/released-node-identity.ts`: where the released node identity file is;
   - `released-sandbox-containers.ts`: a small `docker` CLI caller through `node:child_process`, with an injectable
     command, `ps --filter label=autobyteus.sandbox.host=<id>` and `rm -f -v`.
-  - The host node ID comes from the shared `frozen/released-node-identity-file.ts`.
+  - The node ID's shape check (`isReleasedNodeId`) comes from the shared `frozen/released-node-identity-file.ts`.
 - Registry: one line in `app-data-migration-registry.ts`, constructed with `appDataDir`, `dockerCommand: "docker"`
-  and `platform: process.platform`. Its ID is appended to `released-migration-order.json`.
+  and `platform: process.platform`. The release records its ID in `released-migration-order.json` (RELEASE.md,
+  Cutting The Release); nobody edits that list by hand.
   `prerequisiteMigrationIds: ["20261206_peer_private_network_provider"]`.
 - Normal runtime path: current-schema only. `ComputerManager`, `PeerStore` and the settings never read a sandbox
   name.
@@ -323,8 +326,9 @@ Two invariants this design relies on:
   The runner's item detail has `MIGRATED`, `SKIPPED` and `FAILED`; both failure kinds are recorded as `FAILED`, and
   the item's message starts with "Will retry at the next start:" or "Needs a manual fix:" (ARCH-REV-001 AR-002).
   1. **`containers`**
-     - Runs only if `sandboxes/sandboxes.json` exists or any peer row has `sandbox: true`. Otherwise `SKIPPED`
-       without calling Docker: every node that never used sandboxes.
+     - Runs only if `sandboxes/sandboxes.json` exists, any peer row has `sandbox: true`, or a `sbx_*` folder is under
+       `sandboxes/` or `computers/` (so a retried run still finds a node whose records and peers are gone). Otherwise
+       `SKIPPED` without calling Docker: every node that never used sandboxes.
      - Not macOS, or the `docker` command is not installed (spawn `ENOENT`): `SKIPPED` ("Docker is not installed;
        no sandbox container can exist"). Sandboxes only ever ran on macOS with Docker Desktop (DEC-105), and an
        uninstalled Docker takes its containers with it.
@@ -461,7 +465,7 @@ defined state.
 | --- | --- | --- | --- |
 | UC-001 plain computer: create, use, destroy | DS-001, DS-002, DS-003 | Caller run ID: native `this.agentId`, MCP `session.owner.runId` (`sandbox-native-tools.ts:22`, MCP provider), unchanged. Plain image: `new URL("../../docker/system-level.json", import.meta.url)` resolves to `autobyteus-server-ts/docker/` from both `src/computers/` and `dist/computers/` (`tsconfig.build.json` `rootDir: src`, `outDir: dist`), and in the packaged server once "files" lists it. Container start, CDP readiness with `curl`, workspace `-w`, `timeout` stop, `nohup` survival, removal keeping the folders: all proven on real Docker (probe log). Failed start: the existing cleanup path (`sandbox-manager.ts:142-151`) removes container, record and new folders. | Holds |
 | UC-002 screen in Studio, login handoff | DS-004, DS-005, DS-006 | Viewed run = `activeContextStore.activeAgentContext.state.runId` (`RightSideTabs.vue:137`; `activeContextStore.ts:153-154`), the same run ID the tools record as `createdByRunId`; results per run in `agentActivityStore` (ASM-003); a run on another node shows the existing remote-run note (`RightSideTabs.vue:137-140`). Stream: gate → owner-only route → `desktopTarget` (ready only) → shared viewers → bridge; RFB and Control input proven (probe). Control input → `noteControlInput` keeps it alive; View does not. Removal while viewed → TCP close → 4502 → list refresh. | Holds, with refinements 1 and 2 |
-| UC-004 computer with AutoByteus | DS-001, DS-002, DS-003, DS-006, DS-009 | As 581 (pairing, relay env, package import, `peerName` = `computerId`), plus the published screen port (the server image answers RFB on 5900, probe) and the CDP wait (its Chromium runs with the switch once the server image is built on the new base, Change Sequence step 9 uses a locally built one). Removal unpairs by `node.nodeId`, or by the `computer`-marked peer named `computerId` while `nodeId` is still `null`. Idle (revised for ARCH-REV-001 AR-001): an agent delegates to the computer's node (`delegate_task` with `node = computerId`) and waits. The delegated run's model calls arrive at this node's provider relay as signed peer requests (`/remote/provider-relays/:relayId/:kind/*`, caller from `getClientIdentity`, `api/rest/remote.ts:88-96`); its messages and results arrive on the other `/remote/*` routes (`remote.ts:51-68`) with the same caller identity. DS-009 turns each into `lastUsedAt`, so DS-006 never removes a computer whose node is working. Residual: a delegated run silent for 30 minutes (no model call, no message), for example one tool step running that long, is treated as idle, as a plain computer with no command for 30 minutes is. | Holds (revised) |
+| UC-004 computer with AutoByteus | DS-001, DS-002, DS-003, DS-006, DS-009 | As 581 (pairing, relay env, package import, `peerName` = `computerId`), plus the published screen port (the server image answers RFB on 5900, probe) and the CDP wait (its Chromium runs with the switch once the server image is built on the new base, Change Sequence step 9 uses a locally built one). Removal unpairs by `node.nodeId`, or by the `computer`-marked peer named `computerId` while `nodeId` is still `null`. Idle (revised for ARCH-REV-001 AR-001): an agent delegates to the computer's node (`delegate_task` with `node = computerId`) and waits. The delegated run's model calls arrive at this node's provider relay as signed peer requests (`/remote/provider-relays/:relayId/:kind/*`, caller from `getClientIdentity`, `api/rest/remote.ts`); its messages and results arrive on the other `/remote/*` routes (`remote.ts`, the gateway posts) with the same caller identity. DS-009 turns each into `lastUsedAt`, so DS-006 never removes a computer whose node is working. Residual: a delegated run silent for 30 minutes (no model call, no message), for example one tool step running that long, is treated as idle, as a plain computer with no command for 30 minutes is. | Holds (revised) |
 | UC-005 removal: destroy, idle, start, upgrade | DS-003, DS-006, DS-007 | One removal method for all three runtime paths. Start sweep: records, `autobyteus.computer.host` label, `computer: true` peers. Upgrade: app-data migrations run before the studio server is built (`server-runtime.ts:174` before `:201`), so the start sweep never sees old names; the migration's items and fixtures cover every stored shape. | Holds |
 | UC-006 base image switch and pin | DS-008 | Only `start-chrome.sh:11` reads `mobile-safe` (browser-docker `origin/main`); no product code sets it; Docker nodes keep Chromium's own sandbox through `SYS_ADMIN` + `seccomp=unconfined` (ASM-002). Pin: `system-level.json` (both variants, `level` 3, hash) and `Dockerfile.monorepo`, checked by `check-system-level.mjs`. | Holds |
 | UC-007 skill | — | Skills `origin/main`: `autobyteus-sandboxes/SKILL.md` and `README.md:31`; the skill tells agents to copy `browser-automation` into `workspaceFolder` and run it inside, as the probe did (`computer-flow-probe.mjs:96-97`). | Holds |

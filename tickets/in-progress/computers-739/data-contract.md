@@ -46,6 +46,9 @@ Output (returned only when the computer is ready: Chromium's debugging port answ
 | `runMemoryFolder` | absolute path on this computer | The agent: transcripts of the delegated runs |
 | `agents`, `teams` | `[{ name, address }]` | The agent: `recipient_address` in `delegate_task` |
 
+Over MCP (as every tool result there) empty fields are left out: `node` is absent when it is `null`, and `teams`
+is absent when it is empty. An absent key reads as `null` or as an empty list.
+
 Removed from today's result because nothing reads them: `nodeId`, `image`.
 
 ### 1.2 `run_in_computer`
@@ -260,7 +263,7 @@ node (§2); the switch's name (§3.2).
   viewed run, with Open computer as a shortcut; no new design round. *Taken as recommended.* Tab name (DEC-009): "Computers", in Studio and on the phone; the call's
   action reads "Open computer" (revised 2026-12-07 through the PM).
 
-## 8. Security statement (draft)
+## 8. Security statement
 
 - **Removes the main risk of 731** for a plain computer: a website that takes over the browser gets the
   container only, with no AutoByteus, no keys, no pairing and no path to your providers.
