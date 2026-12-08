@@ -1,5 +1,12 @@
 # API/E2E Test Review Report: Computers (autobyteus-739)
 
+## Round 2 (CRR-005), after the base merge, API-REV-002
+
+- Trigger: `/api_e2e_engineer` API-REV-002 **Pass** (HEAD `ffa3b05565`, product code = merge `3a662cec26`; documents `0fb5f89499`).
+- Changed durable test: `autobyteus-server-ts/tests/e2e/computers/computer-desktop-live.e2e.test.ts`, DSK-06 (Updated, +8/−3). It now asserts the merge's meeting point, which the implementation reasoned only from code: the computer's peer record is `{ computer: true, provider: null }` (736's routed provider beside 739's mark). It is read through the real GraphQL `peerNodes` right after the real `create_computer({autobyteus})` pairing, and recorded in the evidence. The header line is updated to match.
+- Checks: one focused assertion on an approved contract (data-contract §3.3; the merged `peer-pairing.ts:218`); real trigger and no setup; observed live in run 6 (`DSK-06.json`: `"provider": null`). No stale, disabled or compatibility-only code.
+- Result: **Pass**, with no findings.
+
 ## Review Meta
 
 - Review Round: 1
@@ -49,8 +56,8 @@ None.
 
 ## Latest Authoritative Result
 
-- Result: `Pass`
-- Changed durable test paths reviewed: `autobyteus-server-ts/tests/e2e/computers/computer-desktop-live.e2e.test.ts`
+- Result: `Pass` (round 2, CRR-005)
+- Changed durable test paths reviewed: `autobyteus-server-ts/tests/e2e/computers/computer-desktop-live.e2e.test.ts` (round 1: added; round 2: DSK-06 updated)
 - Unresolved finding IDs: none
 - Recommended Recipient: `/delivery_engineer`
-- Notes: the release gate (DEC-008, step 11: publish the base, pin it, rebuild the server image, recheck a plain computer in the packaged app) and `pnpm release:test` are delivery's. The doc lines from CRR-001's Docs-Impact Verdict also go to delivery's sync.
+- Notes: the release gate (DEC-008, step 11) and `pnpm release:test` are delivery's; the doc lines from CRR-001's Docs-Impact Verdict go to delivery's sync.
