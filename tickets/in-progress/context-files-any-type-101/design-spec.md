@@ -28,3 +28,17 @@
 
 - **Changed:** `context-files/domain/*`, `context-files/services/*`, `api/rest/context-files.ts` and `project-task-context-files.ts` (the 415 branches), `projects/context/project-task-context-store.ts`, `agent-tools/project-tasks/project-task-tool-contract.ts`, the runtime input owner (if needed), the web context-file utils, components and texts, docs, specs.
 - **Not changed:** `/upload-file`, serving headers, stored files, contracts, project rule files.
+
+## SR-002: how "open" works for a file the app cannot preview (implementation's question, 2026-12-08)
+
+The facts, from implementation's reading:
+- On the desktop, every uploaded chat file except an image goes to `window.open`, which the shell window denies. A PDF, `.log` or `.zip` does nothing.
+- On the phone, the viewer's Download action covers only PDF and images.
+- The Task context list already downloads any type.
+
+Decision (no new IPC: an open-with-system-app action would be new scope and would work only on the local node):
+1. **Chat, desktop and browser** (`contextAttachmentPresentation.openAttachment`), one rule on both surfaces:
+   - a file the app's viewer can show (its `fileTypePolicy`: image, PDF, text, including `.log` and `.patch`) opens **in the in-app file viewer**, the path images already take. This also fixes the dead click on the desktop for a PDF or `.log`;
+   - any other file (`Unsupported`: `.zip`, `.tar.gz`, no extension, and so on) **downloads** as the Task list does: a fetch with the window's credential, an object URL, and `a[download]=displayName`. On the desktop that is Electron's save dialog.
+2. **Phone:** the viewer's Download extends to any type, with `application/octet-stream` when the name gives no type. "This file can't be shown on the phone" then comes with Download.
+3. **Specs** for both rules. Add one rendered check per surface (desktop, browser and phone width) to AC-004.
