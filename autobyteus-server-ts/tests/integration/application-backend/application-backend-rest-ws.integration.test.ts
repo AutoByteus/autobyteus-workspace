@@ -52,6 +52,7 @@ vi.mock("../../../src/application-backend-api-gateway/notifications/application-
 import { registerApplicationPageRestRoutes } from "../../../src/api/rest/application-pages.js";
 import { registerApplicationAvailabilityRoutes } from "../../../src/api/rest/application-availability.js";
 import { registerApplicationPageWebsocketRoutes } from "../../../src/api/websocket/application-pages.js";
+import { DesktopViewers } from "../../../src/desktop-streams/desktop-viewers.js";
 import { ApplicationPageTokens } from "../../../src/application-platform/page-access/application-page-tokens.js";
 import { createTestApplicationStorage } from "../../helpers/application-storage-composition.js";
 
@@ -364,6 +365,7 @@ export default {
         assets: {} as never,
         gateway: applicationBackendState.apiGatewayService!,
         lifecycle,
+        computers: {} as never,
       });
     }, { prefix: "/rest" });
     await registerApplicationPageWebsocketRoutes(app, {
@@ -373,8 +375,10 @@ export default {
         backend: applicationBackendState.apiGatewayService!,
         agentCommunication: {} as never,
         runningApplications: { subscribe: () => () => undefined },
+        computers: {} as never,
       },
       lifecycle: { awaitReady: async () => undefined } as never,
+      viewers: new DesktopViewers(),
     });
     await app.listen({ host: "127.0.0.1", port: 0 });
     baseUrl = buildBaseUrl(app.server.address() as { port: number; address: string });

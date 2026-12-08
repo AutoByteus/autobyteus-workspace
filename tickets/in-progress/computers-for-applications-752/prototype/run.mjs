@@ -1,0 +1,10 @@
+import { createRequire } from "node:module";
+const require = createRequire("/Users/normy/autobyteus_org/autobyteus-workspace-superrepo/node_modules/.pnpm/playwright-core@1.58.2/node_modules/playwright-core/package.json");
+const { chromium } = require("playwright-core");
+const [, , port] = process.argv;
+const browser = await chromium.launch({ executablePath: "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome", headless: true });
+const page = await browser.newPage();
+await page.goto(`http://127.0.0.1:${port}/host.html`);
+await page.waitForFunction(() => window.__result, null, { timeout: 30000 });
+console.log(JSON.stringify(await page.evaluate(() => window.__result), null, 2));
+await browser.close();

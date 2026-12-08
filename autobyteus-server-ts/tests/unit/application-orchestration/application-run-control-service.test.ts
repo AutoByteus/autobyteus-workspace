@@ -52,6 +52,7 @@ describe("ApplicationRunControlService (autobyteus-732, Stop and Enter)", () => 
     endRunBinding?: (applicationId: string, bindingId: string) => Promise<unknown>;
     launcherStop?: (applicationId: string) => Promise<void>;
     bindings?: string[];
+    computerFailures?: Array<{ computerId: string | null; error: unknown }>;
   } = {}) => {
     const order: string[] = [];
     const controller = new ApplicationEngineController();
@@ -94,11 +95,17 @@ describe("ApplicationRunControlService (autobyteus-732, Stop and Enter)", () => 
       },
       launcher,
       controller,
+      computers: {
+        removeAll: vi.fn(async (applicationId: string, reason: string) => {
+          order.push(`computers.removeAll:${applicationId === APP ? "app" : applicationId}:${reason}`);
+          return overrides.computerFailures ?? [];
+        }),
+      },
     });
     return { service, order, controller, toolCallLifecycle, eventDispatch, orchestrationHost, launcher };
   };
 
-  it("stops in order: mark, hold events, drain tools, then refuse them as stopped, STOPPING, end runs one at a time, stop the worker", async () => {
+  it("stops in order: mark, hold events, drain tools, then refuse them as stopped, STOPPING, end runs one at a time, remove the app's computers (autobyteus-752 DS-006), stop the worker", async () => {
     const { service, order, toolCallLifecycle, controller } = buildHarness();
     const inFlight = deferred<void>();
     const admitted = toolCallLifecycle.runAdmitted(APP, async () => {
@@ -119,6 +126,7 @@ describe("ApplicationRunControlService (autobyteus-732, Stop and Enter)", () => 
       "tool.finish:stopped",
       "binding.end:binding-a:stopping",
       "binding.end:binding-b:stopping",
+      "computers.removeAll:app:application_stopped",
       "launcher.stop",
     ]);
     expect(status).toMatchObject({ state: "stopped", lastFailure: null });
@@ -155,6 +163,22 @@ describe("ApplicationRunControlService (autobyteus-732, Stop and Enter)", () => 
     expect(status).toMatchObject({ state: "stopped", lastFailure: "run run-a did not end" });
     expect(order).toContain("binding.end:binding-b:stopping");
     expect(order).toContain("launcher.stop");
+    expect(stopMarks.isStopped(APP)).toBe(true);
+  });
+
+  it("a computer that could not be removed joins lastFailure and keeps the mark; the worker is still stopped (autobyteus-752)", async () => {
+    const { service, order } = buildHarness({
+      bindings: [],
+      computerFailures: [{ computerId: "cmp_0123456789", error: new Error("docker rm failed") }, { computerId: null, error: new Error("unreadable") }],
+    });
+
+    const status = await service.stop(APP);
+
+    expect(status).toMatchObject({
+      state: "stopped",
+      lastFailure: "Computer cmp_0123456789 was not removed: docker rm failed The application's computers could not be listed: unreadable",
+    });
+    expect(order).toEqual(["events.suspend", "computers.removeAll:app:application_stopped", "launcher.stop"]);
     expect(stopMarks.isStopped(APP)).toBe(true);
   });
 
@@ -224,6 +248,7 @@ describe("ApplicationRunControlService (autobyteus-732, Stop and Enter)", () => 
       orchestrationHostService: {} as never,
       agentStreamingService: { stopApplication: vi.fn() } as never,
       applicationConfiguration: {} as never,
+      computers: {} as never,
       controller,
       stopMarks,
     });

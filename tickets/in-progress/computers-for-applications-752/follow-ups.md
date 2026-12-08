@@ -1,0 +1,7 @@
+# Follow-ups: Computers for applications (autobyteus-752)
+
+| ID | Follow-up | Why not in this ticket | Urgency | Sent |
+| --- | --- | --- | --- | --- |
+| FU-752-01 | Computers in standalone application hosts (plain computers; the host has no peers, so no computer with AutoByteus), with a decision on exposure when the host is bound to a public address (it has no access gate). | The founder, 2026-12-08: applications run inside Studio; standalone exists to make development easier, and `autobyteus-app dev --host studio` already develops against Studio (DEC-001). | Low | Not yet |
+| FU-752-02 | Keep a computer's browser sign-ins between computers of the same application (a per-application browser profile kept on the node), with its security and privacy rules. | Proposed in DEC-008 (approved by the founder 2026-12-08): a new decision about storing the user's account cookies and a change to the 739 computer. | Medium (the job-application journey, SCN-010) | Not yet |
+| FU-752-03 | The computer start sweep (739, `computer-manager.ts` `sweepAtStart`) removes every Docker container labelled with this node; a computer an agent creates while that sweep still runs (a run resumed at start) would be removed with them. Pre-existing; this ticket only moves when the sweep starts. | Not caused or widened by this ticket (the sweep still starts before the server serves); a fix changes 739's start sweep. | Low | Not yet |

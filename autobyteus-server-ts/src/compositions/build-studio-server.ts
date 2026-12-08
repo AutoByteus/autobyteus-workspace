@@ -1,11 +1,7 @@
 import { createCredentialProxyHost, type CredentialProxyHost } from "../credential-proxy/credential-proxy-host.js";
 import type { ListenAddress } from "../server-addressing/listen-address.js";
 import { composeRemoteFiles } from "./remote-files-composition.js";
-import type { ReceivedFilesPlacement } from "../agent-collaboration/execution/remote/transferred-files.js";
-import type { StoredModelOfferCheck } from "../llm-management/services/run-model-selection-service.js";
-import type { ProviderRelayAccess } from "../credential-proxy/provider-relays/provider-relay-access.js";
 import { setProcessProviderRelayAccess } from "../credential-proxy/provider-relays/provider-relay-process-access.js";
-import type { RunPassRevocation } from "../credential-proxy/run-pass-revocation.js";
 import { NativeCommandShutdown } from "./native-command-shutdown.js";
 import fastify, { LogController, type FastifyInstance } from "fastify";
 import { installClientConnectionClose } from "../shutdown/client-connection-close.js";
@@ -25,9 +21,7 @@ import { registerRestRoutes } from "../api/rest/index.js";
 import { registerWebsocketRoutes } from "../api/websocket/index.js";
 import { registerGraphql } from "../api/graphql/index.js";
 import { ApplicationPackageRegistryService } from "../application-packages/services/application-package-registry-service.js";
-import { composeNodeApplicationPackages } from "./application-packages-composition.js";
 import { ApplicationCapabilityService } from "../application-capability/services/application-capability-service.js";
-import { buildApplicationPlatformRuntime } from "../application-platform/runtime/build-application-platform-runtime.js";
 import type { ApplicationPlatformRuntime } from "../application-platform/runtime/application-platform-runtime.js";
 import { configureStudioApplicationApiServices } from "../api/graphql/studio-application-api-services.js";
 import {
@@ -38,13 +32,14 @@ import type { ScopedAgentToolMcpSessionAuthority } from "../agent-tools/mcp/agen
 import { getGeneralProcessPublishedArtifactPublisher } from "../services/published-artifacts/published-artifact-publication-service.js";
 import { StudioRunModelConfigService } from "../run-history/services/studio-run-model-config-service.js";
 import { createStudioPackageServices } from "./studio-package-services.js";
-import { composeStudioRemoteCollaboration, createLateRemoteCollaborationBinding, type LateRemoteCollaborationBinding } from "./remote-collaboration-composition.js";
+import { composeStudioRemoteCollaboration, createLateRemoteCollaborationBinding } from "./remote-collaboration-composition.js";
 import { createLateApplicationHost } from "./late-application-host.js";
 import { composeComputers } from "./computer-composition.js";
+import { createStudioApplicationServices } from "./studio-application-services.js";
 import { createCollaborationRootResolver } from "./collaboration-root-resolver.js";
 import { composeRunningAgents } from "./running-agents-composition.js";
 import { RunOwnAgentsReader } from "../run-history/store/run-own-agents-reader.js";
-import { composeCollaboration, composeTaskSide, type Collaboration, type TaskSide } from "./collaboration-composition.js";
+import { composeCollaboration, composeTaskSide, type Collaboration } from "./collaboration-composition.js";
 import { ClosedDelegations } from "../remote-collaboration/inbound/closed-delegations.js";
 import type { RootExecutionIdentity } from "../agent-collaboration/execution/domain/root-execution-identity.js";
 import { createAgentStreamHandler } from "../services/agent-streaming/agent-stream-handler.js";
@@ -56,31 +51,14 @@ import {
   createGeneralProcessRunSupervisor,
   type GeneralProcessRunSupervisor,
 } from "../agent-execution/runtime/general-process-run-supervisor.js";
-import {
-  createHostDefinitionServices,
-  type HostDefinitionServices,
-} from "./host-definition-services.js";
+import { createHostDefinitionServices } from "./host-definition-services.js";
 import { getWorkspaceManager } from "../workspaces/workspace-manager.js";
-import { getRuntimeAvailabilityService } from "../runtime-management/runtime-availability-service.js";
-import {
-  getModelCatalogService,
-  type ModelCatalogService,
-} from "../llm-management/services/model-catalog-service.js";
-import {
-  RunModelSelectionService,
-  type RunModelSelectionValidator,
-} from "../llm-management/services/run-model-selection-service.js";
+import { getModelCatalogService } from "../llm-management/services/model-catalog-service.js";
+import { RunModelSelectionService } from "../llm-management/services/run-model-selection-service.js";
 import { getModelAvailabilityService } from "../llm-management/services/model-availability-service.js";
-import { getLlmProviderService } from "../llm-management/llm-providers/services/llm-provider-service.js";
 import { getCodexAppServerClientManager } from "../runtime-management/codex/client/codex-app-server-client-manager.js";
-import { LLMFactory } from "autobyteus-ts/llm/llm-factory.js";
-import type { WorkspaceManager } from "../workspaces/workspace-manager.js";
-import type { AgentProviderFactoryBuilder } from "../agent-execution/providers/agent-provider-factory-builder.js";
 import { createProcessAgentProviderFactoryBuilder } from "./create-process-agent-provider-factory-builder.js";
-import {
-  createContextFilePathEnvironment,
-  type ContextFilePathEnvironment,
-} from "../context-files/domain/context-file-path-environment.js";
+import { createContextFilePathEnvironment } from "../context-files/domain/context-file-path-environment.js";
 import { getActiveCollaborationRootDirectory } from "../agent-collaboration/execution/services/active-collaboration-root-directory.js";
 import { composeAgentPackageDefinitionFeed, type AgentPackageDefinitionFeed } from "./agent-package-definition-feed-composition.js";
 import { closeStudioProcessResources, stopStudioFileWatchesForProcessExit, type StudioApiHandle } from "./studio-process-resources.js";
@@ -117,52 +95,6 @@ export type StudioServer = Readonly<{
   /** autobyteus-516: the node's extensions; started after listen, stopped with the process resources. */
   extensions: ExtensionManager;
 }>;
-
-const createStudioApplicationServices = (input: {
-  appConfig: AppConfig;
-  packages: ReturnType<typeof createStudioPackageServices>;
-  definitions: HostDefinitionServices;
-  agentToolsMcpHost: AgentToolsMcpHost;
-  agentProviderFactoryBuilder: AgentProviderFactoryBuilder;
-  workspaceManager: WorkspaceManager;
-  contextFilePathEnvironment: ContextFilePathEnvironment;
-  modelCatalogService: ModelCatalogService;
-  modelSelectionValidator: RunModelSelectionValidator & StoredModelOfferCheck;
-  providerRelayAccess: ProviderRelayAccess;
-  runPasses: RunPassRevocation;
-  taskSide: TaskSide;
-  remote: LateRemoteCollaborationBinding;
-  receivedFiles: ReceivedFilesPlacement;
-}) => {
-  const applicationRuntime = buildApplicationPlatformRuntime({
-    appConfig: input.appConfig, delegationIndex: input.taskSide.tree, viewStreams: input.taskSide.viewStreams, taskRecords: input.taskSide.taskRecords,
-    contextFilePathEnvironment: input.contextFilePathEnvironment,
-    bundleService: input.packages.bundleService,
-    agentDefinitionService: input.definitions.agentDefinitionService,
-    agentTeamDefinitionService: input.definitions.agentTeamDefinitionService,
-    agentToolMcpSessionAuthorities: input.agentToolsMcpHost.sessionAuthorities,
-    agentProviderFactoryBuilder: input.agentProviderFactoryBuilder,
-    workspaceManager: input.workspaceManager,
-    runtimeAvailabilityService: getRuntimeAvailabilityService(),
-    modelCatalogService: input.modelCatalogService,
-    modelSelectionValidator: input.modelSelectionValidator,
-    // The studio's application launches get its provider relays and end their passes through the same host.
-    providerRelayAccess: input.providerRelayAccess,
-    runPasses: input.runPasses,
-    remoteChannel: input.remote.channel, peerDiscovery: input.remote.discovery, receivedFiles: input.receivedFiles,
-    modelAvailabilityService: getModelAvailabilityService(),
-    llmProviderService: getLlmProviderService(),
-    codexClientManager: getCodexAppServerClientManager(),
-    requireCurrentModelIdentifier: (modelIdentifier) =>
-      LLMFactory.requireCurrentModelIdentifier(modelIdentifier),
-    staticAdapterToolNames: input.agentToolsMcpHost.staticAdapterToolNames,
-  });
-  const { packageCommandService, applicationListingService } = composeNodeApplicationPackages({
-    dataDir: input.appConfig.getAppDataDir(), registry: input.packages.packageRegistryService, provider: input.packages.bundleProvider,
-    catalogTransition: applicationRuntime.hostManagement.catalogTransition, definitionChanges: input.definitions.agentDefinitionChanges,
-  });
-  return { applicationRuntime, packageCommandService, applicationListingService };
-};
 
 export const buildStudioServer = async (input: {
   appConfig: AppConfig;
@@ -382,9 +314,12 @@ export const buildStudioServer = async (input: {
       runPasses: credentialProxyHost.runPasses,
       remote,
       receivedFiles: files.receivedFiles,
+      computers: computers.manager,
     });
     const currentApplicationRuntime = applicationServices.applicationRuntime;
     applicationRuntime = currentApplicationRuntime; applicationRuns.bind(currentApplicationRuntime.hostManagement);
+    // autobyteus-752 DS-009: the computer sweeps start once the application side listens to the computers.
+    void computers.manager.start();
     const runModelConfigService = new StudioRunModelConfigService({
       modelSelectionService: modelSelectionValidator,
       applicationRunOwnership: currentApplicationRuntime.hostManagement.runOwnership,

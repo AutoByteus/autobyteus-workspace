@@ -15,8 +15,9 @@ const TEST_VAULT_SETTING = "AUTOBYTEUS_TEST_VAULT";
 
 /**
  * autobyteus-739: the studio's computers, composed after remote collaboration (a computer with AutoByteus pairs as a
- * peer) and bound for the computer tools before the server serves. The start sweep runs in the background, then the
- * idle sweep starts; the release unbinds the tools and stops the idle sweep.
+ * peer) and bound for the computer tools before the server serves. The sweeps start with `manager.start()`, which the
+ * Studio composition root calls once the application side listens (autobyteus-752, DS-009); the release unbinds the
+ * tools and stops the idle sweep.
  */
 export const composeComputers = (input: Readonly<{
   appDataDir: string;
@@ -44,7 +45,6 @@ export const composeComputers = (input: Readonly<{
     testVault: read(TEST_VAULT_SETTING)?.trim() || null,
   });
   bindProcessComputerManager(manager);
-  void manager.sweepAtStart().then(() => manager.startIdleSweep());
   return Object.freeze({
     manager,
     release: () => {

@@ -25,6 +25,7 @@ import {
   type ApplicationEngineRuntimeHandle,
 } from "./application-engine-state-registry.js";
 import { ApplicationEngineContextCapabilityHandler } from "./application-engine-context-capability-handler.js";
+import type { ApplicationComputerService } from "../../application-computers/application-computer-service.js";
 import { runApplicationEngineControlRequest } from "./application-engine-control-request.js";
 
 export class ApplicationEngineLauncher {
@@ -38,6 +39,8 @@ export class ApplicationEngineLauncher {
     orchestrationHostService: ApplicationOrchestrationHostService;
     agentStreamingService: ApplicationAgentStreamingService;
     applicationConfiguration: Pick<ApplicationConfigurationService, "readForBackend" | "resolveSecretForBackend">;
+    /** autobyteus-752: the backend's `context.computers`. */
+    computers: Pick<ApplicationComputerService, "list" | "remove">;
     controller: ApplicationEngineController;
     /** Record C, read only: the launcher refuses an app the user stopped; only Enter (run control) clears it. */
     stopMarks: Pick<ApplicationStopMarks, "isStopped">;
@@ -46,6 +49,7 @@ export class ApplicationEngineLauncher {
       orchestrationHostService: dependencies.orchestrationHostService,
       agentStreamingService: dependencies.agentStreamingService,
       applicationConfiguration: dependencies.applicationConfiguration,
+      computers: dependencies.computers,
     });
   }
 

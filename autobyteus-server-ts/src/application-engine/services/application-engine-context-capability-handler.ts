@@ -6,6 +6,7 @@ import {
   ApplicationEngineResponseAfterWrite,
 } from "../runtime/application-engine-client.js";
 import type { ApplicationWorkerContextCapabilityInput } from "../runtime/protocol.js";
+import type { ApplicationComputerService } from "../../application-computers/application-computer-service.js";
 import { createApplicationAgentStreamObserverActivationBarrier } from "./application-agent-stream-observer-activation-barrier.js";
 
 export class ApplicationEngineContextCapabilityHandler {
@@ -13,6 +14,8 @@ export class ApplicationEngineContextCapabilityHandler {
     orchestrationHostService: ApplicationOrchestrationHostService;
     agentStreamingService: ApplicationAgentStreamingService;
     applicationConfiguration: Pick<ApplicationConfigurationService, "readForBackend" | "resolveSecretForBackend">;
+    /** autobyteus-752: `context.computers`, bound to the calling application. */
+    computers: Pick<ApplicationComputerService, "list" | "remove">;
   }) {}
 
   async handle(
@@ -88,6 +91,14 @@ export class ApplicationEngineContextCapabilityHandler {
             applicationId,
             input.input,
           );
+      }
+    }
+    if (input.capability === "computers") {
+      switch (input.operation) {
+        case "list": return this.dependencies.computers.list(applicationId);
+        case "remove":
+          await this.dependencies.computers.remove(applicationId, input.input.computerId);
+          return null;
       }
     }
     throw new Error("Unsupported application context capability request.");

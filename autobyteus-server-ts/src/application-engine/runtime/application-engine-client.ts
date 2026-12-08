@@ -6,6 +6,7 @@ import {
 import { JsonLineFrameWriter } from "./json-line-frame-writer.js";
 import {
   ApplicationAgentEventStreamSubscribeError,
+  ApplicationComputersError,
   ApplicationConfigurationError,
 } from "@autobyteus/application-sdk-contracts";
 
@@ -262,6 +263,7 @@ export class ApplicationEngineClient {
     } catch (error) {
       const streamError = error instanceof ApplicationAgentEventStreamSubscribeError ? error : null;
       const configurationError = error instanceof ApplicationConfigurationError ? error : null;
+      const computersError = error instanceof ApplicationComputersError ? error : null;
       await this.writeFrame({
         jsonrpc: "2.0",
         id,
@@ -269,6 +271,7 @@ export class ApplicationEngineClient {
           message: error instanceof Error ? error.message : String(error),
           ...(streamError ? { code: streamError.code, recoverable: streamError.recoverable } : {}),
           ...(configurationError ? { code: configurationError.code } : {}),
+          ...(computersError ? { code: computersError.code } : {}),
         },
       });
     }

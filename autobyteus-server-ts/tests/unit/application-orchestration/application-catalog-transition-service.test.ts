@@ -111,9 +111,17 @@ const buildHarness = (input: {
   const linkTrust = {
     forgetApplications: vi.fn((ids: readonly string[]) => { order.push(`trust:${ids.join(",")}`); }),
   };
+  // autobyteus-752 (DS-007): gone applications' computers are removed, with no event.
+  const computers = {
+    removeAll: vi.fn(async (id: string, reason: string) => {
+      order.push(`computers:${id}:${reason}`);
+      return [] as Array<{ computerId: string | null; error: unknown }>;
+    }),
+  };
   const service = new ApplicationCatalogTransitionService({
     configuration,
     linkTrust,
+    computers,
     bundleService,
     applicationAgentToolCatalog,
     reentryService,
@@ -130,6 +138,7 @@ const buildHarness = (input: {
     storageLifecycleService,
     configuration,
     linkTrust,
+    computers,
     bundleService,
     applicationAgentToolCatalog,
     reentryService,
@@ -172,6 +181,8 @@ describe("ApplicationCatalogTransitionService", () => {
       "recover:::{}",
       "secrets:app-a,app-b",
       "trust:app-a,app-b",
+      "computers:app-a:application_removed",
+      "computers:app-b:application_removed",
       "finalize",
     ]);
     expect(harness.reentryService.prepareParticipants).not.toHaveBeenCalledWith(
@@ -481,6 +492,42 @@ describe("ApplicationCatalogTransitionService", () => {
 
     expect(harness.reentryService.quarantineParticipants).toHaveBeenCalledTimes(1);
     expect(harness.configuration.removeSecretsOfGoneApplications).not.toHaveBeenCalled();
+  });
+
+  describe("computers of gone applications (autobyteus-752, DS-007)", () => {
+    it("a removal removes each gone application's computers with application_removed, after the commit and before the finalizer", async () => {
+      const harness = buildHarness({ packageCandidate: candidate([]) });
+
+      await harness.service.runPackageTransition({
+        kind: "remove",
+        packageId: "pkg-a",
+        applyBeforeStage: async () => "removed",
+        finalizeAfterCommit: async () => { harness.order.push("finalize"); },
+        rollbackSource: async () => undefined,
+      });
+
+      expect(harness.computers.removeAll.mock.calls).toEqual([["app-a", "application_removed"], ["app-b", "application_removed"]]);
+      expect(harness.order.indexOf("computers:app-a:application_removed")).toBeGreaterThan(harness.order.indexOf("bundle.commit"));
+      expect(harness.order.indexOf("computers:app-b:application_removed")).toBeLessThan(harness.order.indexOf("finalize"));
+    });
+
+    it("an application kept by an update keeps its computers; a failed removal is logged and never thrown", async () => {
+      const harness = buildHarness({ packageCandidate: candidate([application("app-a")]) });
+      harness.computers.removeAll.mockResolvedValueOnce([{ computerId: "cmp_0123456789", error: new Error("docker rm failed") }]);
+      const warn = vi.spyOn(console, "warn").mockImplementation(() => undefined);
+      try {
+        await expect(harness.service.runPackageTransition({
+          kind: "update",
+          packageId: "pkg-a",
+          applyBeforeStage: async () => "updated",
+          rollbackSource: async () => undefined,
+        })).resolves.toBe("updated");
+        expect(harness.computers.removeAll.mock.calls).toEqual([["app-b", "application_removed"]]);
+        expect(warn.mock.calls.flat().join(" ")).toContain("cmp_0123456789");
+      } finally {
+        warn.mockRestore();
+      }
+    });
   });
 
   describe("link trust of gone applications (autobyteus-749, REQ-007, SR-010)", () => {

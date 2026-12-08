@@ -21,6 +21,7 @@ import type {
 } from "./application-agent-bindings.js";
 import type { ApplicationWebSocketRouteDefinition } from "./application-websockets.js";
 import type { ApplicationConfiguration } from "./application-configuration.js";
+import type { ApplicationComputers } from "./application-computers.js";
 import type {
   ApplicationAgentToolHandlerContext,
   ApplicationAgentToolResult,
@@ -40,6 +41,7 @@ export * from "./standalone-application-bootstrap.js";
 export * from "./application-agent-tools.js";
 export * from "./application-configuration.js";
 export * from "./application-page.js";
+export * from "./application-computers.js";
 
 export const APPLICATION_BACKEND_BUNDLE_CONTRACT_VERSION = "1" as const;
 export const APPLICATION_BACKEND_DEFINITION_CONTRACT_VERSION = "7" as const;
@@ -201,7 +203,9 @@ export type ApplicationExecutionEventFamily =
   | "RUN_STARTED"
   | "RUN_TERMINATED"
   | "RUN_FAILED"
-  | "RUN_ORPHANED";
+  | "RUN_ORPHANED"
+  | "COMPUTER_READY"
+  | "COMPUTER_REMOVED";
 
 export type ApplicationExecutionEvent<TPayload = unknown> = {
   eventId: string;
@@ -277,6 +281,8 @@ export type ApplicationHandlerContext = {
   agentResources: ApplicationAgentResources;
   publishedArtifacts: ApplicationPublishedArtifacts;
   configuration: ApplicationConfiguration;
+  /** The application's computers (Studio only; a standalone host answers `COMPUTERS_NEED_STUDIO`). */
+  computers: ApplicationComputers;
 };
 
 export type ApplicationAgentToolContext = ApplicationHandlerContext
@@ -346,7 +352,9 @@ export type ApplicationEventHandlerKey =
   | "runStarted"
   | "runTerminated"
   | "runFailed"
-  | "runOrphaned";
+  | "runOrphaned"
+  | "computerReady"
+  | "computerRemoved";
 
 export type ApplicationLifecycleHook = (
   context: Omit<ApplicationHandlerContext, "requestContext"> & { requestContext: null },

@@ -10,6 +10,8 @@ import { APPLICATION_PAGE_ROUTE_BASE } from "../security/application-page-origin
 import { getWebSocketRefusal } from "../security/node-access-gate.js";
 import { refuseRequest, type RequestRefusal } from "../security/request-refusal.js";
 import { registerApplicationBackendRoutes } from "./application-backends.js";
+import { registerApplicationPageComputerRoutes } from "./application-page-computers.js";
+import type { ApplicationComputerService } from "../../application-computers/application-computer-service.js";
 import { sendApplicationUiAsset } from "./application-bundles.js";
 
 const APPLICATION_PAGE_NOT_FOUND: RequestRefusal = {
@@ -42,6 +44,8 @@ export async function registerApplicationPageRestRoutes(
     assets: ApplicationAssetRestContract;
     gateway: ApplicationBackendRestContract;
     lifecycle: ApplicationPlatformLifecycleReadiness;
+    /** The page's computer list (autobyteus-752). */
+    computers: Pick<ApplicationComputerService, "list">;
   },
 ): Promise<void> {
   app.get<{ Params: { applicationId: string } }>("/applications/:applicationId/page", async (request, reply) => {
@@ -68,5 +72,6 @@ export async function registerApplicationPageRestRoutes(
       gateway: dependencies.gateway,
       lifecycle: dependencies.lifecycle,
     });
+    await registerApplicationPageComputerRoutes(pages, { computers: dependencies.computers, lifecycle: dependencies.lifecycle });
   });
 }

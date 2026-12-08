@@ -7,7 +7,9 @@ import {
 import type { WorkerFrameWriter, WorkerFrameMemberPath } from "./application-worker-output-redactor.js";
 import {
   ApplicationAgentEventStreamSubscribeError,
+  ApplicationComputersError,
   ApplicationConfigurationError,
+  isApplicationComputersErrorCode,
   isApplicationConfigurationErrorCode,
   type ApplicationAgentEventStreamSubscribeErrorCode,
 } from "@autobyteus/application-sdk-contracts";
@@ -89,6 +91,8 @@ export class ApplicationWorkerHostBridgeClient {
         }));
       } else if (isApplicationConfigurationErrorCode(errorPayload?.code)) {
         pending.reject(new ApplicationConfigurationError(errorPayload.code, message));
+      } else if (isApplicationComputersErrorCode(errorPayload?.code)) {
+        pending.reject(new ApplicationComputersError(errorPayload.code, message));
       } else {
         pending.reject(new Error(message));
       }

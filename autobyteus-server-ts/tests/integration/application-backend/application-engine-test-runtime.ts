@@ -30,6 +30,7 @@ export const createApplicationEngineTestRuntime = (input: {
       stopApplication: () => undefined,
     } as unknown as ApplicationAgentStreamingService),
     applicationConfiguration: input.applicationConfiguration ?? ({} as never),
+    computers: {} as never,
     controller: engineController,
     stopMarks: input.stopMarks ?? { isStopped: () => false },
   });

@@ -99,6 +99,15 @@ describe("route permissions", () => {
     expect(permitted(upgrade("/ws/node-desktop"))).toEqual(["owner", "phone"]);
   });
 
+  it("NAS-70, NAS-71 (autobyteus-752): an application page's computer list and computer screens are the owner's only; a phone is refused", () => {
+    expect(permitted(http("GET", "/rest/application-pages/:applicationId/:pageToken/computers"))).toEqual(["owner"]);
+    const screen = "/ws/application-pages/:applicationId/:pageToken/computers/:computerId/desktop";
+    expect(permitted(upgrade(screen))).toEqual(["owner"]);
+    expect(PHONE_WEBSOCKET_ROUTES.has(screen)).toBe(false);
+    // The page's other routes keep their access.
+    expect(permitted(http("POST", "/rest/application-pages/:applicationId/:pageToken/backend/queries/:queryName"))).toEqual(["owner", "phone"]);
+  });
+
   it("NAS-25 the MCP gateway is a tool endpoint: its own token decides after admission", () => {
     expect(http("POST", "/mcp/gateway").kind).toBe("tool_endpoint");
   });

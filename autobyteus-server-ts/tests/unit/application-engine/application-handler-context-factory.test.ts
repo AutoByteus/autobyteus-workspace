@@ -133,4 +133,17 @@ describe("ApplicationHandlerContextFactory configuration", () => {
     await expect(context.configuration.resolveSecret("apiKey")).rejects.toBe(refusal);
     expect(rememberSecret).not.toHaveBeenCalled();
   });
+
+  it("lists and removes the application's computers through the computers capability (autobyteus-752)", async () => {
+    const computers = [{ computerId: "cmp_0123456789", state: "ready", kind: "plain", agentRunId: "run-1", bindingId: "binding-1" }];
+    const invoke = vi.fn(async (input: { operation: string }) => (input.operation === "list" ? computers : null));
+    const { context } = createContext(invoke as never);
+
+    await expect(context.computers.list()).resolves.toBe(computers);
+    await expect(context.computers.remove("cmp_0123456789")).resolves.toBeUndefined();
+    expect(invoke.mock.calls).toEqual([
+      [{ capability: "computers", operation: "list", input: null }],
+      [{ capability: "computers", operation: "remove", input: { computerId: "cmp_0123456789" } }],
+    ]);
+  });
 });

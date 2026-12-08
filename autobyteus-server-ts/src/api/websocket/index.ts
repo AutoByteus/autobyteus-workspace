@@ -77,5 +77,6 @@ export async function registerWebsocketRoutes(
     pageTokens: dependencies.pageTokens,
     application: dependencies.application,
     lifecycle: dependencies.lifecycleReadiness,
+    viewers: desktopViewers,
   });
 }

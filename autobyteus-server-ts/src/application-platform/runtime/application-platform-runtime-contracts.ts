@@ -12,6 +12,7 @@ import type { ApplicationRunOf, ApplicationRunOwnersReader } from "../../runtime
 import type { ApplicationAgentActivityService } from "../../application-orchestration/services/application-agent-activity-service.js";
 import type { RunningApplicationsFeed } from "../../application-orchestration/services/running-applications-feed.js";
 import type { ApplicationLinkTrustService } from "../../application-orchestration/services/application-link-trust-service.js";
+import type { ApplicationComputerService } from "../../application-computers/application-computer-service.js";
 
 /** The refusal of a stopped application (autobyteus-732): the API maps it to 409 APPLICATION_STOPPED. */
 export { ApplicationStoppedError } from "../../application-engine/domain/application-stopped-error.js";
@@ -66,6 +67,8 @@ export type ApplicationPlatformRestContracts = Readonly<{
   executionResources: ApplicationExecutionResourceRestContract;
   configuration: ApplicationConfigurationRestContract;
   linkSettings: ApplicationLinkSettingsRestContract;
+  /** The page's computer list (autobyteus-752); the standalone host's answers `COMPUTERS_NEED_STUDIO`. */
+  computers: Pick<ApplicationComputerService, "list">;
 }>;
 
 export type ApplicationBackendRealtimeContract = Pick<
@@ -89,6 +92,8 @@ export type ApplicationPlatformRealtimeContracts = Readonly<{
   agentCommunication: ApplicationAgentCommunicationContract;
   /** `/ws/applications/running` (autobyteus-732, record F). */
   runningApplications: Pick<RunningApplicationsFeed, "subscribe">;
+  /** The page's computer screens (autobyteus-752). */
+  computers: Pick<ApplicationComputerService, "desktopOf">;
 }>;
 
 export type ApplicationPlatformQueryContracts = Readonly<{

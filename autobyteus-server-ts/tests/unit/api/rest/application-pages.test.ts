@@ -25,6 +25,7 @@ import { SERVER_ROUTE_PARAM_MAX_LENGTH } from "../../../../src/api/fastify-runti
 import { registerApplicationPageRestRoutes } from "../../../../src/api/rest/application-pages.js";
 import { registerApplicationPageWebsocketRoutes } from "../../../../src/api/websocket/application-pages.js";
 import { registerGatedWebSocketRoute } from "../../../../src/api/websocket/gated-websocket-route.js";
+import { DesktopViewers } from "../../../../src/desktop-streams/desktop-viewers.js";
 import { ApplicationPageTokens } from "../../../../src/application-platform/page-access/application-page-tokens.js";
 import { registerTestNodeAccess } from "../../../helpers/node-access-test-gate.js";
 
@@ -99,13 +100,14 @@ describe("application pages: the node admits Origin null only on an application'
         },
         gateway: gateway as never,
         lifecycle,
+        computers: { list: async () => [] },
       });
       rest.get("/applications/:applicationId/configuration", async () => { studioHandlers("configuration"); return {}; });
       rest.get("/node-access", async () => { studioHandlers("node-access"); return {}; });
     }, { prefix: "/rest" });
     app.post("/graphql", async () => { studioHandlers("graphql"); return {}; });
     registerGatedWebSocketRoute(app, "/ws/terminal/:workspaceId/:sessionId", (socket) => { studioHandlers("terminal"); socket.send("terminal-open"); });
-    await registerApplicationPageWebsocketRoutes(app, { pageTokens: tokens, application: realtime as never, lifecycle });
+    await registerApplicationPageWebsocketRoutes(app, { pageTokens: tokens, application: realtime as never, lifecycle, viewers: new DesktopViewers() });
     await app.listen({ host: "127.0.0.1", port: 0 });
     const address = app.server.address() as { port: number };
     wsBase = `ws://127.0.0.1:${address.port}`;

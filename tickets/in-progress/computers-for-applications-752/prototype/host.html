@@ -1,0 +1,11 @@
+<!doctype html>
+<iframe id="page" sandbox="allow-scripts allow-forms allow-modals" style="width:700px;height:450px"></iframe>
+<script>
+  const base = location.origin;
+  const transport = {
+    backendBaseUrl: `${base}/rest/application-pages/app1/TOKEN/backend`,
+    agentCommunicationWebSocketBaseUrl: `${base.replace("http", "ws")}/ws/application-pages/app1/TOKEN/agent-communication`,
+  };
+  window.addEventListener("message", (e) => { window.__result = e.data.prototype; });
+  document.getElementById("page").src = `${base}/rest/application-pages/app1/TOKEN/assets/index.html#${encodeURIComponent(JSON.stringify(transport))}`;
+</script>

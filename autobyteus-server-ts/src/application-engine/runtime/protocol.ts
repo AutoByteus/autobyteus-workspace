@@ -127,6 +127,8 @@ export type ApplicationWorkerContextCapabilityInput =
   | { capability: "agentResources"; operation: "requireRunnable"; input: { slotKey: string } }
   | { capability: "configuration"; operation: "read"; input: null }
   | { capability: "configuration"; operation: "resolveSecret"; input: { key: string } }
+  | { capability: "computers"; operation: "list"; input: null }
+  | { capability: "computers"; operation: "remove"; input: { computerId: string } }
   | { capability: "publishedArtifacts"; operation: "list"; input: { runId: string } }
   | {
       capability: "publishedArtifacts";

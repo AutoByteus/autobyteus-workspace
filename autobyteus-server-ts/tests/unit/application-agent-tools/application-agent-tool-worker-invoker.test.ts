@@ -28,6 +28,7 @@ const buildHarness = () => {
     orchestrationHostService: {} as never,
     agentStreamingService: { stopApplication: vi.fn() } as never,
     applicationConfiguration: {} as never,
+    computers: {} as never,
     controller,
     stopMarks: { isStopped: (applicationId: string) => stopped.has(applicationId) },
   });
