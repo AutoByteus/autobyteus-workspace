@@ -42,3 +42,12 @@ Decision (no new IPC: an open-with-system-app action would be new scope and woul
    - any other file (`Unsupported`: `.zip`, `.tar.gz`, no extension, and so on) **downloads** as the Task list does: a fetch with the window's credential, an object URL, and `a[download]=displayName`. On the desktop that is Electron's save dialog.
 2. **Phone:** the viewer's Download extends to any type, with `application/octet-stream` when the name gives no type. "This file can't be shown on the phone" then comes with Download.
 3. **Specs** for both rules. Add one rendered check per surface (desktop, browser and phone width) to AC-004.
+
+## SR-003: the phone apps' Download (implementation's question, 2026-12-08)
+
+- **Fact:** in the Android and iOS apps, Download goes through the shell bridge's `saveFile`, which accepts only PDF and images (`ShellBridge.kt` `SAVE_FILE_EXTENSIONS`, `ShellFileSaver.swift` `allowed`). A `.zip` would be ignored silently. Widening that needs native changes and an app release, which this ticket can't ship.
+- **Decision (b):**
+  - **In a phone browser,** Download works for any type: `downloadMimeTypeOf` allows any type, with `application/octet-stream` as the fallback.
+  - **In the phone apps,** a type the bridge refuses shows "This file can't be shown on the phone." with **no** Download button; PDF and images keep it. Never show a button that does nothing.
+  - **Uploading any type** from the apps (the founder's case) is unaffected and in scope. Only saving a non-PDF, non-image file back onto the phone is left out.
+- **Follow-up FU-001 (not urgent):** widen both apps' `saveFile` to any plain file name, with `application/octet-stream` for unknown types. That needs native tests and an app release.
