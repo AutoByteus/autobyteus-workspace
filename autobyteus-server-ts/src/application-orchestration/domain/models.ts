@@ -1,6 +1,5 @@
 import type {
   ApplicationExecutionEvent,
-  ApplicationExecutionProducer,
   ApplicationAgentBinding,
   ApplicationAgentBindingStatus,
   ApplicationAgentTeamBinding,

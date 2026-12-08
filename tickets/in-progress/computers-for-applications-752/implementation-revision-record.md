@@ -7,7 +7,8 @@ delta.
 
 | Revision ID | Triggering Role / Report / Round | Finding IDs | Classification | Related Revision IDs | Result |
 | --- | --- | --- | --- | --- | --- |
-| IR-001 | Solution Designer, `handoff-implementation.md`, initial implementation | N/A | `Initial Baseline` | SR-003, ARCH-REV-002 | Implemented; ready for code review |
+| IR-001 | Solution Designer, `handoff-implementation.md`, initial implementation | N/A | `Initial Baseline` | SR-003, ARCH-REV-002 | Implemented; CRR-001 Fail (CR-001 only) |
+| IR-002 | Code Reviewer, `code-review-report.md`, CRR-001 | CR-001 | `Local Fix` | SR-003, ARCH-REV-002, CRR-001 | Fixed; back to code review |
 
 ## Revision Entries
 
@@ -48,3 +49,33 @@ delta.
 - Remaining limitations or risks: see `implementation-handoff.md`, Known Risks (the crash gap between `ready` and the
   journal append, a pairing peer left until the next start sweep, FU-752-03, a starting computer whose removal fails
   stays `removing` until the next start sweep).
+
+### IR-002 — CR-001: unused type imports removed
+
+- Triggering role, report path, and round: Code Reviewer,
+  `tickets/in-progress/computers-for-applications-752/code-review-report.md`, CRR-001 (revision record committed in
+  `e6c968badf`).
+- Triggering finding IDs: CR-001 (low; dead code in touched files, Principle 7).
+- Classification: `Local Fix`.
+- Prior authoritative result: IR-001, CRR-001 `Fail` with CR-001 as the only finding.
+- Current authoritative result: the three unused type imports are removed; nothing else changed.
+- Related solution revision IDs: SR-003.
+- Related architecture-review revision IDs: ARCH-REV-002.
+- Related code-review revision IDs: CRR-001.
+- Related API/E2E revision IDs: N/A.
+- Related delivery revision IDs: N/A.
+- Why this implementation revision is recorded: the reviewer's Local Fix.
+- Approved behavior or requirement IDs affected: none (no behavior change).
+- Implementation delta: removed `ApplicationWorkerContextCapabilityInput` and `ApplicationWorkerNotificationParams` from
+  the type import in `application-engine/worker/application-backend-host.ts`, and `ApplicationExecutionProducer` from
+  the type import in `application-orchestration/domain/models.ts`. Each name appeared only on its import line.
+- Changed files or areas: `autobyteus-server-ts/src/application-engine/worker/application-backend-host.ts`,
+  `autobyteus-server-ts/src/application-orchestration/domain/models.ts`.
+- Local validation and result: IMP-12, server typecheck at the baseline (`production errors: 0; test-file errors: 924 in
+  291 files (baseline 924 in 291 files)`, `[typecheck] PASS`). `tsc -p tsconfig.build.json --noEmit --noUnusedLocals
+  --noUnusedParameters` reports nothing for the two files. Type-only imports; no runtime check is affected, so IMP-01
+  to IMP-11 stand.
+- Next recipient or routing: Code Reviewer (Large / High), targeted review of the two files.
+- Remaining limitations or risks: unchanged from IR-001. The reviewer's C-03 (a crash during a removal of a ready
+  computer loses its `COMPUTER_REMOVED`; the backend reconciles with `list()`) is a residual risk to record, not a
+  mechanism to add; the skill and docs lines are for delivery.

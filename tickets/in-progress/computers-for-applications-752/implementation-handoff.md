@@ -22,20 +22,22 @@ its backend lists and removes them and receives `COMPUTER_READY` / `COMPUTER_REM
 them, and a standalone host answers "Computers need AutoByteus Studio". The computer manager gained one lifecycle rule
 (AR-001) that every removal path goes through.
 
-- Implementation cycle: `Initial`
+- Implementation cycle: `Rework` (IR-002, the Local Fix for CR-001; IR-001 was the initial implementation)
 - Implementation revision record: `implementation-revision-record.md`
-- Current implementation revision ID: `IR-001`
+- Current implementation revision ID: `IR-002`
 - Related solution revision IDs: `SR-003`
 - Related architecture-review revision IDs: `ARCH-REV-002`
-- Related code-review revision IDs: `N/A`
+- Related code-review revision IDs: `CRR-001`
 - Related API/E2E revision IDs: `N/A`
 - Related delivery revision IDs: `N/A`
-- Triggering finding IDs: `N/A`
+- Triggering finding IDs: `CR-001`
 - Branch `codex/computers-for-applications-752`, base `origin/personal` `7d7e6b621d`. Commits:
   - `c92cc8895d` feat(computers): computers for applications, server side;
   - `aca4dc3851` feat(computers): computers for applications, SDK, demo and docs;
   - `3457dcf130` fix(computers): read a screen's close code before noVNC's disconnect (found in the rendered check);
-  - the following docs commit: this handoff, the revision record and the evidence.
+  - `889178f709` docs: the IR-001 handoff, revision record and evidence;
+  - the IR-002 commit: CR-001's three unused type imports removed (`application-backend-host.ts`,
+    `application-orchestration/domain/models.ts`), with this handoff and IMP-12.
 
 ## Routing Classification (Mandatory)
 
@@ -146,7 +148,8 @@ Demo and docs:
 - Legacy old-behavior retained in scope: `No`
 - Dead code in the touched files and modules removed: `Yes` (the manager's `update` and `removeRecord` are gone; the
   route-local close codes moved; unused imports in `build-studio-server.ts` removed).
-- Dead code found elsewhere, added to `follow-ups.md`: None
+- Dead code found elsewhere, added to `follow-ups.md`: None. CR-001 (IR-002) removed three unused type imports that the
+  base already had in two touched files.
 - Shared structures remain tight: `Yes` (`ApplicationComputer` is one type for the page list and backend list; the
   event payloads carry only `computerId`, `kind`, `reason`).
 - Canonical shared design guidance was reapplied during implementation: `Yes`
@@ -192,6 +195,9 @@ were rerun on it) changed. The server and web checks do not read the files `3457
 | IMP-09 | demo on the real standalone host: `pnpm dev --no-open` in `applications/computer-desk`, page opened, list and backend calls | `aca4dc3851` | same; this worktree's server build | standalone route, standalone service through the engine capability, SDK error mapping, demo page | BEH-006, AC-009 (page and backend side) | Pass | `IMP-09-standalone-calls.txt`, `IMP-09-standalone-page.png`, `IMP-09-standalone-dev.log` | `409 {"code":"COMPUTERS_NEED_STUDIO",…}`; `removeComputer -> 500 {"detail":"Computers need AutoByteus Studio."}`; page text "Computers need AutoByteus Studio." |
 | IMP-10 | demo `pnpm typecheck && pnpm build && autobyteus-app validate --target package` | `3457dcf130` | same | the demo's TypeScript, the devkit pack (noVNC bundled), package validation | AC-011 | Pass | `IMP-10-demo-pack-validate.log` | `Package is valid:` |
 | IMP-11 | Rendered check of the packed demo page: `evidence/implementation/render-harness/harness-server.mjs` (a standalone-shaped fake host: bootstrap, list, backend calls) whose desktop stream relays to one container `impl752-render-cmp` (`autobyteus/chrome-vnc:1.5.0`, removed by exact name afterwards); page driven in a browser tab | `3457dcf130` (run 1 on `aca4dc3851` found the defect) | same; one container, one tab | the page, `computers.list()`, `showComputerScreen` over real noVNC and a real RFB server, View → Control switch, end on removal, the demo's Remove and events list | BEH-002 (page side), AC-002/003/004 shapes | Pass after the fix | `IMP-11-harness-server.log`, `IMP-11-control-screen.png`, `IMP-11-removed-by-application.png`, `IMP-11-run1-view-screen.png`, `IMP-11-run1-list-before-row-fix.png`, `IMP-11-harness-server-run1-before-fix.log` | `stream ended cmp_render01 mode=view …` then `upgrade …/cmp_render01/desktop mode=control` 1 ms later; page notice "The computer was removed." after the 4502 close; canvas 1920×1080 |
+| IMP-12 | `pnpm -C autobyteus-server-ts typecheck`; `tsc -p tsconfig.build.json --noEmit --noUnusedLocals --noUnusedParameters` filtered to the two files | the IR-002 commit | same | `application-backend-host.ts`, `application-orchestration/domain/models.ts` (CR-001) | — | Pass | `IMP-12-server-typecheck-cr001.log` | `[typecheck] production errors: 0; test-file errors: 924 in 291 files (baseline 924 in 291 files)`; no unused-locals errors in the two files |
+
+- IR-002 changed only type-only imports, so no runtime check reads them differently; IMP-01 to IMP-11 stand.
 
 - Base merged this round: `No`
 - Not run, and why: the E2E acceptance criteria with a real computer in real Studio (AC-001–AC-008), AC-009's agent

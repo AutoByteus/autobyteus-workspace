@@ -8,7 +8,6 @@ import type {
 import type {
   ApplicationExecutionEventDispatchResult,
   ApplicationWorkerCloseWebSocketInput,
-  ApplicationWorkerContextCapabilityInput,
   ApplicationWorkerExecuteGraphqlInput,
   ApplicationWorkerInvokeArtifactHandlerInput,
   ApplicationWorkerInvokeCommandInput,
@@ -18,7 +17,6 @@ import type {
   ApplicationWorkerInvokeAgentToolResult,
   ApplicationWorkerLoadDefinitionInput,
   ApplicationWorkerLoadDefinitionResult,
-  ApplicationWorkerNotificationParams,
   ApplicationWorkerOpenWebSocketInput,
   ApplicationWorkerRouteRequestInput,
   ApplicationWorkerStatusResult,
