@@ -2,67 +2,113 @@
 
 `task_size`: Large. `architectural_risk`: High. Route: reviewed (architecture, source, API/E2E, test-code).
 
-## Status: Blocked (DR-001)
+## Status: Blocked on the founder's word (DR-002)
 
-1. **Merge conflicts** with the latest `origin/personal`. To `/implementation_engineer` (`Local Fix`).
-2. **DEC-008 release gate** (design Change Sequence step 11): the merge into `personal` waits for the founder's word
-   to publish browser-docker 1.5.0. Asked through the Solution Designer.
+Everything before the merge is done. The merge into `personal` waits for DEC-008: publishing the desktop base image
+`autobyteus/chrome-vnc` 1.5.0 (design Change Sequence step 11). Asked through the Solution Designer.
 
-No delivery docs, release notes or handoff summary were written: the integrated state does not exist yet. Nothing was
-pushed, tagged or published.
+## Release / Publication / Deployment Scope
+
+- This ticket: merge into `personal`. Before it, publish the base image and pin it (step 11).
+- No product release was asked. Nothing has been published, tagged or merged.
 
 ## Project Release Guide
 
-- `RELEASE.md` at the repository root (`origin/personal` `3100da2628`).
-- Deviations: None. Proposed guide fixes: None.
+- `RELEASE.md` at the repository root (`origin/personal` `74c8df2408`).
+- Deviations: the Server Docker build-only run is run once, after the base image pin, not also now: the only
+  `autobyteus-server-ts/docker/**` change today is `docker/README.md`, and the pin changes the image itself.
+- Proposed guide fixes: None.
+
+## Handoff Summary
+
+- Handoff summary: `handoff-summary.md` (Updated).
+- Delivery revision record: `delivery-revision-record.md`, current `DR-002`.
 
 ## Initial Delivery Integration Refresh
 
 - Bootstrap base: `origin/personal` `7bba46634d`.
-- Latest base checked: `origin/personal` `3100da2628` (13 commits: autobyteus-756 stable v1.5.15 and autobyteus-736
-  "Your VPN"). The merge condition "after the stable v1.5.15 tag" is met: `v1.5.15` is on `origin` at `9ab48cc582`.
-- Local checkpoint commit: Completed, `5414008a8a` (the Solution Designer's DEC-012 edits).
-- Integration method: Merge. Result: **Blocked** (trial merge with `git merge-tree`; the ticket branch is untouched):
-  - `autobyteus-server-ts/src/remote-collaboration/pairing/peer-pairing.ts`: the new peer record line. The ticket has
-    `computer: input.computer ?? false`; the base has
-    `provider: on?.provider ?? await this.routedProviderFor(address)` with `sandbox: input.sandbox ?? false`.
-    Both sides are needed: the base's `provider` expression with the ticket's `computer` field.
-  - `autobyteus-server-ts/docs/modules/remote_collaboration.md`: the peer record paragraph. Keep 736's routed
-    provider sentences with the ticket's `computer: true` wording and the `computers.md` link.
+- Latest tracked base checked: `origin/personal` `74c8df2408`.
+- Base advanced since the last validated state: `No`. Integration method: `Already current` (implementation merged
+  `74c8df2408` in `3a662cec26`; DR-001's conflicts are resolved there).
+- Rerun plan: `Not needed — already current`. The merge's own plan ran in IR-002/IR-003 (IMP-16..19) and API-REV-002.
+- The condition "merge after the stable v1.5.15 tag" is met: `v1.5.15` is on `origin` at `9ab48cc582`.
+- Delivery edits started only after the integrated state was current: `Yes`.
 
-### Rerun plan for the integrated base commits
+## Verification
 
-Merged commit: `3100da2628`. Validated before it: code `cb0b5db523` (documents to `3fba29fc15`).
+- Evidence judged: `Sufficient` for the code on the locally built base image. The published, pinned image does not
+  exist yet; a plain computer on it is step 11's own check.
+- Evidence relied on: the execution report (API-REV-002, 95%, no category below 95%), IMP checks, round 2 reruns.
 
-| Group | To run |
-| --- | --- |
-| 1. Cheap whole-tree gates | `pnpm -C autobyteus-server-ts typecheck`; `pnpm -C autobyteus-web typecheck`; `pnpm -C autobyteus-web codegen:check` (generated types changed on both sides). `check:contract-dist`: not needed (no contract package changed on either side). The ticket's own rename gate (`git grep -il sandbox` outside `tickets/`): in the incoming code, our meaning of "sandbox" appears only in the two conflict hunks; `.github/release-notes/release-notes.md` is the released 1.5.15 text (history). |
-| 2. Tests of hand-resolved files | `tests/unit/remote-collaboration/peer-pairing.test.ts`; the two-node pairing and relay integration (`tests/integration/credential-proxy`). The document has no test. |
-| 3. Ticket tests whose code the base changed | `tests/unit/remote-collaboration/{peer-directory,peer-connector,private-network-reachability}.test.ts`; `autobyteus-web/components/settings/nodes/__tests__/NodeRow.spec.ts`. Where the two meet in behavior: pairing a computer with AutoByteus now also runs 736's `routedProviderFor(address)`; confirm its peer record still has no provider for the computer's address. |
-| 4. Incoming tests that exercise ticket code | The same remote-collaboration files and `NodeRow.spec.ts` (run once). |
+| AC | Cases And Files Checked | What I Saw | Judgement |
+| --- | --- | --- | --- |
+| AC-001 | IMP-14, IMP-18; my own search for old names | No unclassified "sandbox" hit; old tool names only in history | Proven |
+| AC-002 | `plain-computer-live/PLC-01.json`, run 6 `DSK-01`, `DSK-07` | `node: null`, no AutoByteus process, no credential-like variable, screen port on loopback; ready in about 3 s | Proven (local base) |
+| AC-003 | `IMP-09-computer-live.log`, run 6 `DSK-06.json` | CMP-01..08 pass, CMP-01 without the Codex turn; delegated run worked; peer `{computer: true, provider: null}` | Proven; Codex paid turn: Accepted Risk (DEC-012) |
+| AC-004 | run 6 `DSK-02`, `03`, `05`, `06`; `PLC-03`, `04`; CMP-04; CMP-07 round 2 | View leaves `lastUsedAt`, Control moves it; a watched computer goes at 165 s of a 2-minute idle time; fifth and another run refused; removed at start | Proven |
+| AC-005 | `PLC-02.json` | `timedOut: true`, `exitCode: null`; the timed-out sleep is gone, the earlier background job runs | Proven |
+| AC-006 | `API-L08` JSON and screenshots, round 2 panel probe `CP-02`, `CP-06`, `DSK-04` | In the packaged app View typing did not reach the browser, Control typing did; Open computer connects the tile | Proven |
+| AC-009 | `IMP-12` logs, `IMP-13-docker-node-regression.log` | With the switch `--no-sandbox`, without it Chromium's own sandbox (`Seccomp: 2`) | Proven for the built image |
+| AC-010 | `migration-live/MIG-01.json` | Container, volume, records file and old folder gone; results under `computers/`; key renamed; second start unchanged | Proven |
+| AC-011 | `DSK-07.json`; PR #12 | A real agent used the skill through a sign-in handoff; PR open and mergeable | Proven |
+| AC-012 | `data-contract.md` §8 | Matches the built behavior | Proven |
 
-Everything else stands.
-
-## Delivery's own checks still open (on the integrated branch)
-
-- `pnpm release:test --ref codex/computers-739` (a renamed file in the gate's lists changed: `nuxt.config.ts`,
-  `tsconfig.cross-package-tests.json`).
-- Server Docker build-only run: `autobyteus-server-ts/docker/**` changed (`docker/README.md`).
-- Docs sync with the review's Docs-Impact lines; verification from evidence (AC-003's paid Codex turn: accepted risk,
-  DEC-012).
+- Not tested: signing and notarization; one paid Codex turn (DEC-012); a plain computer on the published image.
+- Seen in the evidence and not settled by requirements or design: Chromium's `--no-sandbox` warning bar in a
+  computer's browser (FU-739-07).
+- More evidence requested: None. User check needed: `No`.
 
 ## Release Decision
 
-- Product release: none asked. The founder's later word (Task constraint, DEC-008).
-- Base image `autobyteus/chrome-vnc` 1.5.0 (default and `zh`): needs the founder's word. Not published.
+- Decision: `No release` (product). The founder's later word (Task constraint).
+- Base image publish: **needs the founder's word** (DEC-008, browser-docker `RELEASE.md`).
+
+## Docs Sync Result
+
+- `docs-sync-report.md`: `Updated` (ticket design and data contract; long-lived docs already current).
+
+## Ticket State Transition
+
+- Moved to `tickets/done/`: `No` (waits for the merge).
+
+## Checks Delivery Ran
+
+| Check | Result |
+| --- | --- |
+| `scripts/check_secrets.sh origin/personal..HEAD` (17 commits, before the first push) | PASS |
+| `python3 scripts/check_repository_artifact_hygiene.py`; `python3 scripts/check_licensing.py` | PASS |
+| `pnpm release:test --ref codex/computers-739` (run 47974144615, head `f6944a5e8e`) | PASS: macOS ARM64 and Intel, Windows x64, Linux x64 and ARM64 built; publish and Linux signing skipped |
+| Server Docker build-only run | Deferred to after the pin (see Project Release Guide) |
+
+## Repository Finalization
+
+- Ticket branch: `codex/computers-739`, pushed at `f6944a5e8e`.
+- Finalization target: `origin` `personal`. Merge: not started.
+- User's checkout: not touched in this ticket yet.
 - Other repositories: browser-docker `codex/chromium-no-sandbox-switch` `186fbd6` (one commit ahead of `origin/main`,
-  not pushed to `main`); skills PR https://github.com/AutoByteus/autobyteus-skills/pull/12 (not merged).
+  not pushed); skills PR https://github.com/AutoByteus/autobyteus-skills/pull/12 (open, mergeable).
 
-## Repository Finalization / Cleanup
+## Post-Finalization Cleanup
 
-Not started. Ticket stays in `tickets/in-progress/computers-739/`.
+- Not started. Worktree `/Users/normy/autobyteus_org/autobyteus-worktrees/computers-739`; local images
+  `autobyteus-local/chrome-vnc:739-default`, `:739-zh`, `autobyteus-local/autobyteus-server:739`, `:739-r2` and the
+  probe image are kept for step 11 and removed after it.
 
-## Escalation
+## Environment Or Persisted-Data Transition Notes
 
-- Classification: `Local Fix` (merge conflicts).
-- Recipient: `/implementation_engineer`.
+- Approved decision: migration required (DEC-004 A), `20261207_sandboxes_to_computers`.
+- Delivery action: none now; the next release records the migration ID. Its notes say rolling back is not supported.
+
+## Rollback Criteria
+
+- Before the merge: nothing to roll back. After it: revert the merge on `personal` while unreleased.
+
+## Escalation / Reroute
+
+- Classification: waiting for a user decision (DEC-008), not a defect.
+- Recommended recipient: `/solution_designer`.
+
+## Final Status
+
+- Verification complete: `Yes` (apart from step 11's check). Repository finalization: `No`. Release: not required.
+- Successful terminal package eligible: `No`.
