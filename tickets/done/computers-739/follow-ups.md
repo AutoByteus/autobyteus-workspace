@@ -101,7 +101,8 @@ in `docs/isolated-app-instances.md` that the access-code CLI needs `--data-root`
   data contract's security statement. Removing it is a visible choice nobody has approved.
 - **Urgent:** No.
 - **Suggested Task description:** decide whether the bar should show; if not, turn the warning off in the desktop base
-  image for the switch (for example Chromium's managed policy `CommandLineFlagSecurityWarningsEnabled`) and publish
-  the next image version. Cheapest before `autobyteus/chrome-vnc` 1.5.0 is published, so the question goes with the
-  publish decision (DEC-008).
+  image for the switch (for example Chromium's managed policy `CommandLineFlagSecurityWarningsEnabled`), publish
+  `autobyteus/chrome-vnc` 1.5.1 and move the pin.
+- **Decision so far (2026-12-08):** 1.5.0 was published with the bar. That is the Solution Designer's decision; the
+  founder approved publishing the image, not the bar, and the PM has told him about it.
 - **Sent:** no.

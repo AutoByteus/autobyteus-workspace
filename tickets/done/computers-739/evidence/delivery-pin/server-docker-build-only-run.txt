@@ -1,0 +1,13 @@
+run 48008276273 completed success bef09e1362e777845ac2f6bb0fb4c33e62bae3cb
+Resolve Release Metadata: success
+Build Server Image (linux/arm64): success
+Build Server Image (linux/amd64): success
+Publish Server Image: success
+  skipped: Checkout tags for the beta decision
+  skipped: Move beta tag
+Publish Server Package (linux/arm64): success
+  skipped: Wait for the GitHub release
+  skipped: Upload the server package to the release
+Publish Server Package (linux/amd64): success
+  skipped: Wait for the GitHub release
+  skipped: Upload the server package to the release

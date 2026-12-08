@@ -6,6 +6,7 @@
 | --- | --- | --- | --- | --- |
 | DR-001 | Validated package from the code reviewer (CRR-002 Pass) | N/A | Blocked: merge conflicts with `origin/personal` `3100da2628` | release-deployment-report.md |
 | DR-002 | Revalidated after the base merge (CRR-005 Pass) | Blocked (DR-001) | Blocked: waiting for the founder's word, DEC-008 | release-deployment-report.md, docs-sync-report.md, handoff-summary.md, release-notes.md, follow-ups.md |
+| DR-003 | DEC-008 approved | Blocked (DR-002) | Delivery Completed | release-deployment-report.md, handoff-summary.md, follow-ups.md |
 
 ## Revision Entries
 
@@ -49,4 +50,23 @@
   Server Docker build-only run, recheck a plain computer, merge.
 - Remaining blockers, rollback concerns, or untested scope: DEC-008; a plain computer on the published image; one paid
   Codex turn (DEC-012).
+
+### DR-003 — Image published, pinned, checked; merged
+
+- Delivery round and trigger: third round; the Solution Designer relayed the founder's DEC-008 word, 2026-12-08, and
+  then corrected that it covers publishing only (the warning bar is the Solution Designer's decision).
+- Triggering upstream report, verification, or evidence: requirements-doc DEC-008, solution-revision-record "SR-009 dec".
+- Prior authoritative result: DR-002, Blocked on DEC-008.
+- Current authoritative result: Delivery Completed.
+- Docs sync report: `docs-sync-report.md` (unchanged).
+- Handoff summary: `handoff-summary.md`.
+- Release/publication/deployment report: `release-deployment-report.md`.
+- Integration and post-integration verification: already current with `origin/personal` `74c8df2408`.
+- Verification and finalization state: pin checks, server image build-only run and a plain computer in a packaged app
+  passed; finalization in the report.
+- Terminal return to the Solution Designer: Sent after the report's finalization facts were recorded.
+- Terminal return message/reference: the `Delivery Completed` message of 2026-12-08.
+- Why this revision was recorded: the round that completed delivery.
+- Next recipient/action: `/solution_designer`.
+- Remaining blockers, rollback concerns, or untested scope: none blocking; DEC-012; FU-739-07.
 

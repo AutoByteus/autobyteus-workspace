@@ -53,6 +53,6 @@ No user sees them.
 ## Delivery Continuation
 
 - Result: `Pass`
-- Next delivery action: push the ticket branch and run the build-only release runs. The merge waits for DEC-008.
-- Notes: the base image pin (after publishing) changes `system-level.json` and `Dockerfile.monorepo`; the docs
-  already describe the pin generically, so no further doc change is expected.
+- Next delivery action: none; the build-only runs passed and DEC-008 is approved.
+- Notes: the base image pin (`bef09e1362`) changed `system-level.json` and `Dockerfile.monorepo`; the docs already
+  describe the pin generically, so no further doc change.

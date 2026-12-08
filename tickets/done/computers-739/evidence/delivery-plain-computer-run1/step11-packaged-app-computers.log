@@ -1,0 +1,7 @@
+[0.0s] staged system-level.json: {"present":true,"equalToSource":true}
+[8.9s] instance iso-64630-26f5 server http://127.0.0.1:64631 control 64630
+[9.0s] embedded server PATH resolves docker in: /usr/local/bin
+[130.9s] plain computer: {"codes":["COMPUTER_NOT_FOUND"],"secondsIncludingModelAndPull":122,"state":"ready","image":"autobyteus/chrome-vnc@sha256:665ba198007c7d93d33e2ba61918413f7abf10a611bfcb78aef0a96b7ee66247","imageIsThePin":true}
+[135.3s] tile: {"status":"Connected · View only","mode":"View only","canvas":{"x":759,"y":140.5,"w":432,"h":243},"tabActive":false}
+[150.9s] journey: {"openComputerButtons":1,"tileInView":{"status":"Connected · View only","mode":"View only","canvas":{"x":759,"y":140.5,"w":432,"h":243},"tabActive":false},"tileInControl":{"status":"Connected · Control","mode":"Control"},"viewTypingReached":false,"controlTypingReached":true}
+[153.4s] result Fail
