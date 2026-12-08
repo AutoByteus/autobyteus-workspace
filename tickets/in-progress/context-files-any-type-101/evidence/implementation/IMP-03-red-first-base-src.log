@@ -1,0 +1,251 @@
+
+ RUN  v4.1.12 /Users/normy/autobyteus_org/autobyteus-worktrees/context-files-any-type-101/autobyteus-server-ts
+
+Prisma schema loaded from prisma/schema.prisma
+Datasource "db": SQLite database "test.db" at "file:/Users/normy/autobyteus_org/autobyteus-worktrees/context-files-any-type-101/autobyteus-server-ts/tests/.tmp/server-data/db/test.db"
+
+Applying migration `20260203074245_init`
+Applying migration `20260208094000_add_external_channel_tables`
+Applying migration `20260209174500_add_channel_message_receipt_turn_id`
+Applying migration `20260209213000_remove_agent_conversation_tables`
+Applying migration `20260210101500_add_agent_avatar`
+Applying migration `20260210192000_add_agent_team_avatar`
+Applying migration `20260211214500_add_sync_columns_and_tombstones`
+Applying migration `20260212070000_remove_workflow_definition`
+Applying migration `20260309103000_add_channel_binding_launch_preset`
+Applying migration `20260310153000_add_channel_binding_team_definition_id`
+Applying migration `20260331102000_remove_channel_bindings_table`
+Applying migration `20260331130000_receipt_lifecycle_and_remove_channel_idempotency`
+Applying migration `20260517090000_add_app_data_migration_records`
+Applying migration `20260624090000_add_token_usage_ledger_events`
+Applying migration `20260625193000_token_usage_component_pricing_explainability`
+Applying migration `20260629120000_add_token_usage_display_fields`
+Applying migration `20260702093000_token_usage_execution_address`
+Applying migration `20260726090000_add_secret_vault`
+Applying migration `20260730090000_add_token_usage_provider_name`
+Applying migration `20260801090000_token_usage_member_display_name`
+Applying migration `20260814090000_team_run_execution_tree_v1`
+Applying migration `20260819090000_add_token_usage_run_records`
+Applying migration `20260820090000_redesign_app_data_migration_summary`
+Applying migration `20260822090000_add_token_usage_analytics`
+Applying migration `20260923130000_add_claude_sdk_usage_state`
+Applying migration `20260924120000_remove_external_channel_tables`
+Applying migration `20261009120000_token_meter_context_readings`
+
+Database reset successful
+
+The following migration(s) have been applied:
+
+migrations/
+  └─ 20260203074245_init/
+    └─ migration.sql
+  └─ 20260208094000_add_external_channel_tables/
+    └─ migration.sql
+  └─ 20260209174500_add_channel_message_receipt_turn_id/
+    └─ migration.sql
+  └─ 20260209213000_remove_agent_conversation_tables/
+    └─ migration.sql
+  └─ 20260210101500_add_agent_avatar/
+    └─ migration.sql
+  └─ 20260210192000_add_agent_team_avatar/
+    └─ migration.sql
+  └─ 20260211214500_add_sync_columns_and_tombstones/
+    └─ migration.sql
+  └─ 20260212070000_remove_workflow_definition/
+    └─ migration.sql
+  └─ 20260309103000_add_channel_binding_launch_preset/
+    └─ migration.sql
+  └─ 20260310153000_add_channel_binding_team_definition_id/
+    └─ migration.sql
+  └─ 20260331102000_remove_channel_bindings_table/
+    └─ migration.sql
+  └─ 20260331130000_receipt_lifecycle_and_remove_channel_idempotency/
+    └─ migration.sql
+  └─ 20260517090000_add_app_data_migration_records/
+    └─ migration.sql
+  └─ 20260624090000_add_token_usage_ledger_events/
+    └─ migration.sql
+  └─ 20260625193000_token_usage_component_pricing_explainability/
+    └─ migration.sql
+  └─ 20260629120000_add_token_usage_display_fields/
+    └─ migration.sql
+  └─ 20260702093000_token_usage_execution_address/
+    └─ migration.sql
+  └─ 20260726090000_add_secret_vault/
+    └─ migration.sql
+  └─ 20260730090000_add_token_usage_provider_name/
+    └─ migration.sql
+  └─ 20260801090000_token_usage_member_display_name/
+    └─ migration.sql
+  └─ 20260814090000_team_run_execution_tree_v1/
+    └─ migration.sql
+  └─ 20260819090000_add_token_usage_run_records/
+    └─ migration.sql
+  └─ 20260820090000_redesign_app_data_migration_summary/
+    └─ migration.sql
+  └─ 20260822090000_add_token_usage_analytics/
+    └─ migration.sql
+  └─ 20260923130000_add_claude_sdk_usage_state/
+    └─ migration.sql
+  └─ 20260924120000_remove_external_channel_tables/
+    └─ migration.sql
+  └─ 20261009120000_token_meter_context_readings/
+    └─ migration.sql
+
+(node:72727) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+stdout | tests/unit/projects/project-task-context-store.test.ts
+AgentFactory (Singleton) initialized.
+
+ ❯ tests/unit/projects/project-task-context-store.test.ts (11 tests | 1 failed) 1319ms
+     × accepts a Task upload of any type, keeps its extension and records its type (autobyteus-101 AC-001) 60ms
+(node:72742) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+stdout | tests/unit/projects/project-task-local-context-files.test.ts
+AgentFactory (Singleton) initialized.
+
+ ❯ tests/unit/projects/project-task-local-context-files.test.ts (18 tests | 2 failed) 917ms
+     × records a file's type from its extension, else the declared type, else octet-stream; never null 24ms
+     × attaches local files of any type, a .patch among them, each under its own extension (autobyteus-101 AC-001) 26ms
+stderr | tests/integration/api/rest/context-files.integration.test.ts > REST context-files routes > accepts app.log declared as 'application/octet-stream' and stores it under its own extension (autobyteus-101 AC-001)
+Failed to upload context file: UnsupportedContextFileTypeError: Unsupported file type: application/octet-stream
+
+stderr | tests/integration/api/rest/context-files.integration.test.ts > REST context-files routes > accepts x.patch declared as 'application/octet-stream' and stores it under its own extension (autobyteus-101 AC-001)
+Failed to upload context file: UnsupportedContextFileTypeError: Unsupported file type: application/octet-stream
+
+stderr | tests/integration/api/rest/context-files.integration.test.ts > REST context-files routes > accepts x.diff declared as 'text/x-diff' and stores it under its own extension (autobyteus-101 AC-001)
+Failed to upload context file: UnsupportedContextFileTypeError: Unsupported file type: text/x-diff
+
+stderr | tests/integration/api/rest/context-files.integration.test.ts > REST context-files routes > accepts x.zip declared as 'application/zip' and stores it under its own extension (autobyteus-101 AC-001)
+Failed to upload context file: UnsupportedContextFileTypeError: Unsupported file type: application/zip
+
+stderr | tests/integration/api/rest/context-files.integration.test.ts > REST context-files routes > accepts x.tar.gz declared as 'application/gzip' and stores it under its own extension (autobyteus-101 AC-001)
+Failed to upload context file: UnsupportedContextFileTypeError: Unsupported file type: application/gzip
+
+stderr | tests/integration/api/rest/context-files.integration.test.ts > REST context-files routes > accepts README declared as 'application/octet-stream' and stores it under its own extension (autobyteus-101 AC-001)
+Failed to upload context file: UnsupportedContextFileTypeError: Unsupported file type: application/octet-stream
+
+stderr | tests/integration/api/rest/context-files.integration.test.ts > REST context-files routes > accepts Makefile declared as 'application/x-unregistered' and stores it under its own extension (autobyteus-101 AC-001)
+Failed to upload context file: UnsupportedContextFileTypeError: Unsupported file type: application/x-unregistered
+
+stderr | tests/integration/api/rest/context-files.integration.test.ts > REST context-files routes > serves an uploaded drawing.svg sandboxed with nosniff (autobyteus-101 AC-002)
+Failed to upload context file: UnsupportedContextFileTypeError: Unsupported file type: image/svg+xml
+
+stderr | tests/integration/api/rest/context-files.integration.test.ts > REST context-files routes > serves an uploaded bundle.zip sandboxed with nosniff (autobyteus-101 AC-002)
+Failed to upload context file: UnsupportedContextFileTypeError: Unsupported file type: application/zip
+
+stderr | tests/integration/api/rest/context-files.integration.test.ts > REST context-files routes > serves an uploaded app.log sandboxed with nosniff (autobyteus-101 AC-002)
+Failed to upload context file: UnsupportedContextFileTypeError: Unsupported file type: application/octet-stream
+
+ ❯ tests/integration/api/rest/context-files.integration.test.ts (23 tests | 10 failed) 491ms
+     × accepts app.log declared as 'application/octet-stream' and stores it under its own extension (autobyteus-101 AC-001) 10ms
+     × accepts x.patch declared as 'application/octet-stream' and stores it under its own extension (autobyteus-101 AC-001) 5ms
+     × accepts x.diff declared as 'text/x-diff' and stores it under its own extension (autobyteus-101 AC-001) 6ms
+     × accepts x.zip declared as 'application/zip' and stores it under its own extension (autobyteus-101 AC-001) 5ms
+     × accepts x.tar.gz declared as 'application/gzip' and stores it under its own extension (autobyteus-101 AC-001) 6ms
+     × accepts README declared as 'application/octet-stream' and stores it under its own extension (autobyteus-101 AC-001) 5ms
+     × accepts Makefile declared as 'application/x-unregistered' and stores it under its own extension (autobyteus-101 AC-001) 5ms
+     × serves an uploaded drawing.svg sandboxed with nosniff (autobyteus-101 AC-002) 5ms
+     × serves an uploaded bundle.zip sandboxed with nosniff (autobyteus-101 AC-002) 5ms
+     × serves an uploaded app.log sandboxed with nosniff (autobyteus-101 AC-002) 6ms
+
+⎯⎯⎯⎯⎯⎯ Failed Tests 13 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/unit/projects/project-task-context-store.test.ts > Task-owned context transaction > accepts a Task upload of any type, keeps its extension and records its type (autobyteus-101 AC-001)
+UnsupportedContextFileTypeError: Unsupported file type: application/octet-stream
+ ❯ writeContextFileUpload src/context-files/services/context-file-upload-writer.ts:23:51
+     21|  */
+     22| export async function writeContextFileUpload(file: MultipartFile, file…
+     23|   if (!allowedMimeTypes.has(file.mimetype)) throw new UnsupportedConte…
+       |                                                   ^
+     24|   let bytes = 0;
+     25|   const count = new Transform({ transform(chunk, _encoding, callback) …
+ ❯ src/projects/context/project-task-context-store.ts:52:31
+ ❯ withFilePathLock src/persistence/file/store-utils.ts:119:12
+ ❯ tests/unit/projects/project-task-context-store.test.ts:70:55
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/13]⎯
+
+ FAIL  tests/unit/projects/project-task-local-context-files.test.ts > Project Task local context files > records a file's type from its extension, else the declared type, else octet-stream; never null
+TypeError: contextFileMimeType is not a function
+ ❯ tests/unit/projects/project-task-local-context-files.test.ts:86:12
+     84|   // application/octet-stream.
+     85|   it("records a file's type from its extension, else the declared type…
+     86|     expect(contextFileMimeType("/a/shot.PNG")).toBe("image/png");
+       |            ^
+     87|     expect(contextFileMimeType("/a/notes.md")).toBe("text/markdown");
+     88|     expect(contextFileMimeType("/a/server.log", "application/octet-str…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/13]⎯
+
+ FAIL  tests/unit/projects/project-task-local-context-files.test.ts > Project Task local context files > attaches local files of any type, a .patch among them, each under its own extension (autobyteus-101 AC-001)
+ProjectError: Context file '/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/task-local-context-5u4c7e/agent-sources/fix.patch' has a file type the app does not accept as context.
+ ❯ invalidSource src/projects/context/project-task-context-store.ts:19:63
+     17| interface LocalContextSource { sourcePath: string; displayName: string…
+     18| const missing = (): never => { throw new ProjectError("TASK_CONTEXT_NO…
+     19| const invalidSource = (sourcePath: string, reason: string) => new Proj…
+       |                                                               ^
+     20| const unavailableSource = (sourcePath: string, reason: string) => new …
+     21| /**
+ ❯ localContextSource src/projects/context/project-task-context-store.ts:31:24
+ ❯ ProjectTaskContextStore.importLocalFiles src/projects/context/project-task-context-store.ts:132:56
+ ❯ src/projects/services/project-task-service.ts:399:24
+ ❯ ProjectTaskService.create src/projects/services/project-task-service.ts:398:32
+ ❯ tests/unit/projects/project-task-local-context-files.test.ts:100:18
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/13]⎯
+
+ FAIL  tests/integration/api/rest/context-files.integration.test.ts > REST context-files routes > accepts app.log declared as 'application/octet-stream' and stores it under its own extension (autobyteus-101 AC-001)
+ FAIL  tests/integration/api/rest/context-files.integration.test.ts > REST context-files routes > accepts x.patch declared as 'application/octet-stream' and stores it under its own extension (autobyteus-101 AC-001)
+ FAIL  tests/integration/api/rest/context-files.integration.test.ts > REST context-files routes > accepts x.diff declared as 'text/x-diff' and stores it under its own extension (autobyteus-101 AC-001)
+ FAIL  tests/integration/api/rest/context-files.integration.test.ts > REST context-files routes > accepts x.zip declared as 'application/zip' and stores it under its own extension (autobyteus-101 AC-001)
+ FAIL  tests/integration/api/rest/context-files.integration.test.ts > REST context-files routes > accepts x.tar.gz declared as 'application/gzip' and stores it under its own extension (autobyteus-101 AC-001)
+ FAIL  tests/integration/api/rest/context-files.integration.test.ts > REST context-files routes > accepts README declared as 'application/octet-stream' and stores it under its own extension (autobyteus-101 AC-001)
+ FAIL  tests/integration/api/rest/context-files.integration.test.ts > REST context-files routes > accepts Makefile declared as 'application/x-unregistered' and stores it under its own extension (autobyteus-101 AC-001)
+AssertionError: expected 415 to be 200 // Object.is equality
+
+- Expected
++ Received
+
+- 200
++ 415
+
+ ❯ uploadDraftAttachment tests/integration/api/rest/context-files.integration.test.ts:103:31
+    101|     payload: upload.payload,
+    102|   });
+    103|   expect(response.statusCode).toBe(200);
+       |                               ^
+    104|   return response.json() as UploadedAttachment;
+    105| };
+ ❯ tests/integration/api/rest/context-files.integration.test.ts:498:22
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/13]⎯
+
+ FAIL  tests/integration/api/rest/context-files.integration.test.ts > REST context-files routes > serves an uploaded drawing.svg sandboxed with nosniff (autobyteus-101 AC-002)
+ FAIL  tests/integration/api/rest/context-files.integration.test.ts > REST context-files routes > serves an uploaded bundle.zip sandboxed with nosniff (autobyteus-101 AC-002)
+ FAIL  tests/integration/api/rest/context-files.integration.test.ts > REST context-files routes > serves an uploaded app.log sandboxed with nosniff (autobyteus-101 AC-002)
+AssertionError: expected 415 to be 200 // Object.is equality
+
+- Expected
++ Received
+
+- 200
++ 415
+
+ ❯ uploadDraftAttachment tests/integration/api/rest/context-files.integration.test.ts:103:31
+    101|     payload: upload.payload,
+    102|   });
+    103|   expect(response.statusCode).toBe(200);
+       |                               ^
+    104|   return response.json() as UploadedAttachment;
+    105| };
+ ❯ tests/integration/api/rest/context-files.integration.test.ts:516:22
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/13]⎯
+
+
+ Test Files  3 failed (3)
+      Tests  13 failed | 39 passed (52)
+   Start at  09:54:57
+   Duration  10.56s (transform 3.72s, setup 232ms, import 6.74s, tests 2.73s, environment 0ms)
+
