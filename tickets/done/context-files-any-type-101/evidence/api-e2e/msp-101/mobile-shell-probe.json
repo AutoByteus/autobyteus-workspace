@@ -1,0 +1,289 @@
+{
+  "startedAt": "2026-12-08T12:11:06.278Z",
+  "result": "Pass",
+  "node": "v22.23.1",
+  "servers": {
+    "alpha": {
+      "port": 57706,
+      "nodeId": "srv_63Xk5ZyXiH3rhlhDkf_ckZ8OUiICvMqh",
+      "statusFields": [
+        "nodeId",
+        "pairingAvailable",
+        "phoneAccessEnabled"
+      ]
+    },
+    "beta": {
+      "port": 57707,
+      "nodeId": "srv_OjSOnq6ytWg3xRJNJWmc1i9neKnMTKrZ",
+      "statusFields": [
+        "nodeId",
+        "pairingAvailable",
+        "phoneAccessEnabled"
+      ]
+    },
+    "anytype101": {
+      "port": 58087,
+      "nodeId": "srv__3Ogpey3v1E_aZn9AcQxntrBNLS8ahVG",
+      "statusFields": [
+        "nodeId",
+        "pairingAvailable",
+        "phoneAccessEnabled"
+      ]
+    }
+  },
+  "runs": {
+    "ptm": "project_task_manager_f316062547f74665b1cf906e7a05b9c2",
+    "writerRun": "release_notes_writer_62f28a5d13074d1190849f630306068a",
+    "squadRun": "docs_review_team_957ca112cd3f4d0a8fd1de8ca6dba45c",
+    "reviewer": "release_notes_writer_f8be3531dab44d47a42d240096b772b3",
+    "memberDelegated": "fact_checker_722f224a64e34203be0ab8fa9f00ceb6",
+    "remoteAgentRun": "publisher_c480dd644c5a4d86995ea1bcaa974ebd",
+    "remoteTeamRun": "studio_team_a0364990ca2e4a428fb69319ffe4e86e",
+    "plain": [
+      "fact_checker_d41e2df361034766a733e663ef2ba0b3",
+      "fact_checker_7e1a83e397c9452286cdd84818f10724",
+      "fact_checker_38483f5abee64c22b765cdc43b252757"
+    ],
+    "org": "delivery_org_84f6919ca68d4c6f95e42043e93c291d",
+    "orgPlanner": "release_notes_writer_b9909d784d8e4c46ae8a9772ac54f23d",
+    "reviewOrg": "review_org_4ed0241b4dc14681acfbae8d58bff92f",
+    "reviewOrgCoordinator": {
+      "address": "/squad/reviewer",
+      "agentRunId": "release_notes_writer_edc26424b9c7458099954cd4b108adbe",
+      "teamRunId": null
+    },
+    "delivery": "delivery_team_5384c07f32a542acbd3923c5b2043768",
+    "deliveryLead": "fact_checker_6bd81532c32c4b9d8013459e83ec865f",
+    "deliveryMate": "release_notes_writer_bbc9da552fc1479f8bd09b355baef536",
+    "leadDelegated": "changelog_helper_5015e142d9f74e3da17b8d102cf8bc5e",
+    "approver": "approver_028d122ed1094233823aef889bc0cbb6",
+    "taskA": "launch-42a13b-1",
+    "taskB": "launch-42a13b-2"
+  },
+  "cases": {
+    "MSP-101-4": {
+      "result": "Pass",
+      "seconds": 12.9,
+      "errorLines": [],
+      "log": {
+        "shown": true,
+        "text": "ctx_2b6f4c257ce9__app.log 2026-12-08T09:00:00Z INFO DESKTOP-LOG-101 started",
+        "editControls": 0
+      },
+      "patch": {
+        "shown": true,
+        "text": "ctx_2b6f4c257ce9__app.log ctx_47c010462adf__x.patch diff --git a/y b/y --- a/y +++ b/y @@ -1 +1 @@ -old +DESKTOP-PATCH-101",
+        "editControls": 0
+      },
+      "downloaded": {
+        "suggestedFilename": "x.zip",
+        "size": 1156,
+        "equal": true
+      },
+      "viewerTabs": {
+        "before": 0,
+        "after": 0
+      }
+    },
+    "MSP-101-1": {
+      "result": "Pass",
+      "seconds": 0.5,
+      "pickedTypes": [],
+      "errorLines": [],
+      "uploadStatuses": [
+        200,
+        200,
+        200,
+        200,
+        200
+      ],
+      "finalNames": [
+        "ctx_…__NOTES.bin",
+        "ctx_…__app.log",
+        "ctx_…__spec-101.pdf",
+        "ctx_…__x.patch",
+        "ctx_…__x.zip"
+      ],
+      "listed": [
+        "<theta data dir>/memory/agents/any_type_reader_e19e0cf0e5be4099aab16f06f9270ec5/context_files/ctx_8171afd6d64b__app.log",
+        "<theta data dir>/memory/agents/any_type_reader_e19e0cf0e5be4099aab16f06f9270ec5/context_files/ctx_0db4035c910a__x.zip",
+        "<theta data dir>/memory/agents/any_type_reader_e19e0cf0e5be4099aab16f06f9270ec5/context_files/ctx_f148e2872df4__spec-101.pdf",
+        "<theta data dir>/memory/agents/any_type_reader_e19e0cf0e5be4099aab16f06f9270ec5/context_files/ctx_c1afa0c9e878__x.patch",
+        "<theta data dir>/memory/agents/any_type_reader_e19e0cf0e5be4099aab16f06f9270ec5/context_files/ctx_794fb5c888eb__NOTES.bin"
+      ],
+      "agentOpenedWholeFile": {
+        "app.log": true,
+        "x.zip": true,
+        "x.patch": true,
+        "NOTES": true,
+        "spec-101.pdf": true
+      }
+    },
+    "MSP-101-2": {
+      "result": "Pass",
+      "seconds": 1.5,
+      "log": {
+        "title": "app.log",
+        "text": "app.log 2026-12-08T09:00:00Z INFO LOG-MARKER-101 node started 2026-12-08T09:00:01Z ERROR boom",
+        "unsupported": null,
+        "error": null,
+        "download": false,
+        "pdfCanvases": 3
+      },
+      "patch": {
+        "title": "x.patch",
+        "text": "x.patch diff --git a/x b/x --- a/x +++ b/x @@ -1 +1 @@ -old +PATCH-MARKER-101",
+        "unsupported": null,
+        "error": null,
+        "download": false,
+        "pdfCanvases": 3
+      },
+      "zip": {
+        "title": "x.zip",
+        "text": "x.zip This file can’t be shown on the phone.",
+        "unsupported": "This file can’t be shown on the phone.",
+        "error": null,
+        "download": true,
+        "pdfCanvases": 0
+      },
+      "downloaded": {
+        "suggestedFilename": "x.zip",
+        "size": 2308,
+        "equal": true
+      }
+    },
+    "MSP-101-3": {
+      "result": "Pass",
+      "seconds": 1.1,
+      "zip": {
+        "title": "x.zip",
+        "text": "x.zip This file can’t be shown on the phone.",
+        "unsupported": "This file can’t be shown on the phone.",
+        "error": null,
+        "download": false,
+        "pdfCanvases": 0
+      },
+      "pdf": {
+        "title": "spec-101.pdf",
+        "text": "spec-101.pdf",
+        "unsupported": null,
+        "error": null,
+        "download": true,
+        "pdfCanvases": 1
+      },
+      "saveFilePosts": [
+        {
+          "type": "saveFile",
+          "fileName": "spec-101.pdf",
+          "mimeType": "application/pdf",
+          "hasBytes": true
+        }
+      ]
+    }
+  },
+  "browserErrors": [
+    {
+      "case": "any-type-setup",
+      "line": "phone-theta console: Failed to load resource: the server responded with a status of 401 (Unauthorized)",
+      "known": true,
+      "cause": "the browser's own favicon request at the origin root (/favicon.ico)"
+    },
+    {
+      "case": "any-type-setup",
+      "line": "phone-theta console: Failed to load resource: the server responded with a status of 401 (Unauthorized)",
+      "known": true,
+      "cause": "the browser's own favicon request at the origin root (/favicon.ico)"
+    },
+    {
+      "case": "any-type-setup",
+      "line": "phone-theta console: Failed to load resource: the server responded with a status of 401 (Unauthorized)",
+      "known": true,
+      "cause": "the browser's own favicon request at the origin root (/favicon.ico)"
+    },
+    {
+      "case": "any-type-setup",
+      "line": "phone-theta console: Failed to load resource: the server responded with a status of 401 (Unauthorized)",
+      "known": true,
+      "cause": "the browser's own favicon request at the origin root (/favicon.ico)"
+    },
+    {
+      "case": "MSP-101-2",
+      "line": "phone-theta console: Failed to load resource: the server responded with a status of 401 (Unauthorized)",
+      "known": true,
+      "cause": "the browser's own favicon request at the origin root (/favicon.ico)"
+    },
+    {
+      "case": "MSP-101-2",
+      "line": "phone-theta console: Failed to load resource: the server responded with a status of 401 (Unauthorized)",
+      "known": true,
+      "cause": "the browser's own favicon request at the origin root (/favicon.ico)"
+    },
+    {
+      "case": "MSP-101-2",
+      "line": "phone-theta console: Failed to load resource: the server responded with a status of 401 (Unauthorized)",
+      "known": true,
+      "cause": "the browser's own favicon request at the origin root (/favicon.ico)"
+    },
+    {
+      "case": "MSP-101-2",
+      "line": "phone-theta console: Failed to load resource: the server responded with a status of 401 (Unauthorized)",
+      "known": true,
+      "cause": "the browser's own favicon request at the origin root (/favicon.ico)"
+    },
+    {
+      "case": "MSP-101-2",
+      "line": "phone-theta console: Failed to load resource: the server responded with a status of 401 (Unauthorized)",
+      "known": true,
+      "cause": "the browser's own favicon request at the origin root (/favicon.ico)"
+    },
+    {
+      "case": "MSP-101-2",
+      "line": "phone-theta console: Failed to load resource: the server responded with a status of 401 (Unauthorized)",
+      "known": true,
+      "cause": "the browser's own favicon request at the origin root (/favicon.ico)"
+    },
+    {
+      "case": "MSP-101-3",
+      "line": "phone-theta console: Failed to load resource: the server responded with a status of 401 (Unauthorized)",
+      "known": true,
+      "cause": "the browser's own favicon request at the origin root (/favicon.ico)"
+    },
+    {
+      "case": "MSP-101-3",
+      "line": "phone-theta console: Failed to load resource: the server responded with a status of 401 (Unauthorized)",
+      "known": true,
+      "cause": "the browser's own favicon request at the origin root (/favicon.ico)"
+    },
+    {
+      "case": "MSP-101-3",
+      "line": "phone-theta console: Failed to load resource: the server responded with a status of 401 (Unauthorized)",
+      "known": true,
+      "cause": "the browser's own favicon request at the origin root (/favicon.ico)"
+    },
+    {
+      "case": "MSP-101-3",
+      "line": "phone-theta console: Failed to load resource: the server responded with a status of 401 (Unauthorized)",
+      "known": true,
+      "cause": "the browser's own favicon request at the origin root (/favicon.ico)"
+    }
+  ],
+  "failedRequests": [],
+  "openFailures": [],
+  "network": {},
+  "cleanup": {
+    "frontendExited": true,
+    "serversLeft": 0,
+    "rootRemoved": true
+  },
+  "error": null,
+  "summary": {
+    "cases": {
+      "MSP-101-4": "Pass",
+      "MSP-101-1": "Pass",
+      "MSP-101-2": "Pass",
+      "MSP-101-3": "Pass"
+    },
+    "unknownBrowserErrors": 0
+  },
+  "finishedAt": "2026-12-08T12:12:13.541Z"
+}

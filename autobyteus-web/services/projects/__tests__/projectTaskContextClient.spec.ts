@@ -16,7 +16,7 @@ describe('Project Task context client: upload failures', () => {
   beforeEach(() => { vi.resetAllMocks(); node.waitForBoundBackendReady.mockResolvedValue(true) })
 
   it.each([
-    [json(415, {error: {code: 'CONTEXT_FILE_TYPE_UNSUPPORTED', message: 'Unsupported file type: x'}}), {reason: 'unsupported_type'}],
+    [json(415, {error: {code: 'CONTEXT_FILE_TYPE_UNSUPPORTED', message: 'Unsupported file type: x'}}), {reason: 'other'}],
     [json(507, {error: {code: 'CONTEXT_FILE_DISK_FULL', message: 'The node has no free disk space for this file.'}}), {reason: 'disk_full'}],
     [json(400, {error: {code: 'TASK_CONTEXT_INVALID', message: 'Context bytes are incomplete.'}}), {reason: 'other'}],
     [json(404, {error: {code: 'PROJECT_NOT_FOUND', message: 'Project was not found.'}}), {reason: 'other'}],

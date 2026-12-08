@@ -72,6 +72,8 @@ const TEXT_EXTENSIONS = new Set([
   '.cfg',
   '.conf',
   '.log',
+  '.patch',
+  '.diff',
   '.rst',
   '.adoc',
   '.tex',

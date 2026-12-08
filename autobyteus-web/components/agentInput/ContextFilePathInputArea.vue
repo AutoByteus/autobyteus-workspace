@@ -196,6 +196,7 @@ import MessageAttachmentThumbnail from '~/components/conversation/MessageAttachm
 import { useLocalization } from '~/composables/useLocalization';
 import { useContextFileUploadStore } from '~/stores/contextFileUploadStore';
 import { useFileExplorerStore } from '~/stores/fileExplorer';
+import { CONTEXT_FILE_ACCESS_INTENT } from '~/stores/fileExplorerState';
 import { useWindowNodeContextStore } from '~/stores/windowNodeContextStore';
 import { useWorkspaceStore } from '~/stores/workspace';
 import type { AgentContext } from '~/types/agent/AgentContext';
@@ -270,6 +271,9 @@ const {
   getCurrentTarget: () => getTargetForContext(activeContext.value),
   commitAttachments: (target, updater) => {
     target.subject.contextFilePaths = updater(target.subject.contextFilePaths);
+  },
+  openContextFilePreview: (url, resolvedWorkspaceId) => {
+    void fileExplorerStore.openFilePreview(url, resolvedWorkspaceId, { accessIntent: CONTEXT_FILE_ACCESS_INTENT });
   },
   openWorkspaceFile: (locator, resolvedWorkspaceId) => {
     if (!resolvedWorkspaceId) return;

@@ -24,7 +24,7 @@ import { buildWorkspaceContentUrl } from '~/utils/fileExplorer/workspaceResource
 import { hasTrustedElectronLocalFileCapability } from '~/utils/fileExplorer/localFileCapability'
 import { localFilePreviewError } from '~/utils/fileExplorer/localFileError'
 import { buildLocalFileUrl } from '~/shared/localFileUrl'
-import { loadNodeFile, nodeFilePreviewError } from '~/utils/fileExplorer/nodeFileContent'
+import { loadNodeFile, loadNodeFileFromUrl, nodeFilePreviewError } from '~/utils/fileExplorer/nodeFileContent'
 
 function isAbsoluteLocalPath(path: string): boolean {
   if (path.startsWith('/')) {
@@ -64,6 +64,9 @@ const NODE_FILE_BLOB_TYPES = new Set(['Image', 'Audio', 'Video', 'Excel', 'PDF']
 
 /** A node file is read-only whoever opens it (autobyteus-471 REQ-001): a caller's own read-only intent, else this one. */
 const NODE_FILE_ACCESS_INTENT: FilePreviewAccessIntent = { source: 'node-file', readOnly: true }
+
+const isContextFileText = (fileState: Pick<OpenFileState, 'type' | 'accessIntent'>): boolean =>
+  fileState.type === 'Text' && fileState.accessIntent?.source === 'context-file'
 
 const accessIntentOf = (route: FileLoadRoute, requested: FilePreviewAccessIntent | undefined): FilePreviewAccessIntent | null =>
   requested ?? (route === 'node-file' ? NODE_FILE_ACCESS_INTENT : null)
@@ -160,6 +163,10 @@ export const fileExplorerContentActions = {
       fileState.contentRevision += 1
       return
     }
+    if (isContextFileText(fileState)) {
+      void this._loadContextFileText(filePath, workspaceId)
+      return
+    }
     if (route === 'local') {
       void this._loadLocalFile(fileState, filePath)
       return
@@ -167,6 +174,27 @@ export const fileExplorerContentActions = {
     if (fileState.relativeResourceContext) {
       this.invalidateFileContent(filePath, workspaceId)
     }
+  },
+
+  /** A message's attached text file (`.log`, `.patch`, …): its node URL read once as text, with the window's credential. */
+  async _loadContextFileText(this: any, url: string, workspaceId: string) {
+    const openFileState = (): OpenFileState | undefined =>
+      this._getOrCreateWorkspaceState(workspaceId).openFiles.find((file: OpenFileState) => file.path === url)
+    const fileState = openFileState()
+    if (!fileState) return
+    fileState.isLoading = true
+    const loaded = await loadNodeFileFromUrl(url, true)
+    // Closed while it was read: nothing is kept.
+    const current = openFileState()
+    if (!current) return
+    if (loaded.kind === 'text') {
+      current.content = loaded.content
+      current.error = null
+    } else {
+      current.content = null
+      current.error = nodeFilePreviewError(loaded.kind === 'refused' ? loaded.refusal : 'failed')
+    }
+    current.isLoading = false
   },
 
   async _loadLocalFile(this: any, fileState: OpenFileState, filePath: string) {
@@ -243,6 +271,10 @@ export const fileExplorerContentActions = {
   ) {
     const isExternalUrl = filePath.startsWith('http://') || filePath.startsWith('https://')
     if (isExternalUrl) {
+      if (isContextFileText(fileState)) {
+        void this._loadContextFileText(filePath, workspaceId)
+        return
+      }
       console.log('[FileExplorer] Handling as an external URL.')
       fileState.url = filePath
       fileState.isLoading = false

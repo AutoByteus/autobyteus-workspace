@@ -723,7 +723,6 @@ describe('ContextFilePathInputArea', () => {
       });
 
       it.each([
-        [{ reason: 'unsupported_type' }, "Couldn't attach a.exe: this file type isn't supported."],
         [{ reason: 'interrupted' }, "Couldn't attach a.exe: the upload was interrupted. Check your connection and try again."],
         [{ reason: 'other' }, "Couldn't attach a.exe."],
         [{ reason: 'disk_full' }, "Couldn't attach a.exe: the node has no free disk space for this file."],

@@ -1,0 +1,13 @@
+
+> autobyteus@1.5.15 test:e2e:mobile-shell /private/tmp/api101/clone/autobyteus-web
+> node tests/e2e/mobile-shell-probe.mjs --output-dir=/private/tmp/api101/msp101-ev '--browser-executable=/Applications/Google Chrome.app/Contents/MacOS/Google Chrome' --cases=MSP-101-1,MSP-101-2,MSP-101-3,MSP-101-4
+
+[mobile-shell] MSP-101-4 …
+[mobile-shell] MSP-101-4 Pass
+[mobile-shell] MSP-101-1 …
+[mobile-shell] MSP-101-1 Pass
+[mobile-shell] MSP-101-2 …
+[mobile-shell] MSP-101-2 Pass
+[mobile-shell] MSP-101-3 …
+[mobile-shell] MSP-101-3 Pass
+mobile-shell probe: Pass

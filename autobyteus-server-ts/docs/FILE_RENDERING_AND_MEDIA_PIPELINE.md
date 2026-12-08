@@ -209,6 +209,24 @@ checksum, not that label alone, to distinguish them.
 5. Prompt-building, Codex mapping, and Claude session text mapping resolve only the final `/rest/.../context-files/...` locators back to local filesystem paths.
 6. If one or more context files resolve to local absolute paths, the runtime-visible current user message text includes one generated `Reference files:` block listing those paths. Native AutoByteus and Codex still preserve their existing media payloads (`image_urls` / `localImage`) in addition to the text block; Claude receives the text reference only.
 
+### Context-file type
+
+**Any file** can be a context file (autobyteus-101): logs, patches, archives, a name without an extension. No route
+refuses a file for its type: not the composer upload, not the Project Task upload, not the agent tools'
+`context_files`. `src/context-files/domain/context-file-upload-policy.ts` is the one owner of what a context file is:
+
+- **Its type** (`contextFileMimeType`) is recorded, never checked: the extension's type (`mime-types`), else the type
+  the uploading device declared (a plain `type/subtype`), else `application/octet-stream`.
+- **Its stored name** (`buildStoredFilename`) keeps the name's own extension, sanitized to `[a-z0-9]` and at most 16
+  characters, so `app.log` declared as `application/octet-stream` is stored as `…__app.log`, not `.bin`. The type's
+  extension is used only for a name without one.
+- **The agent** gets every non-image file by its absolute path in `Reference files:` (step 6 above), on every runtime;
+  images go as before.
+- **Serving protects** what the old type list never did: every chat context file is served by `sendUserFile` with the
+  sandbox CSP and `nosniff`, its type from its extension; a Project Task context file is `inline` only for jpeg, png,
+  gif and webp and an `attachment` otherwise, with `nosniff`. So uploaded markup (`.html`, `.svg`) never runs with the
+  app's origin.
+
 ### Context-file size
 
 A context file has **no size limit** (autobyteus-673): documents, images, audio and video of any size, on the desktop and the phone, through the composer upload (`POST /rest/context-files/upload`), the Project Task upload (`POST /rest/projects/:projectId/task-context-drafts/:draftId/context-files`) and the Project Task agent tools' `context_files` local copies. There is no size setting: the former `AUTOBYTEUS_CONTEXT_FILE_AUDIO_VIDEO_MAX_MB` and `AUTOBYTEUS_CONTEXT_FILE_OTHER_MAX_MB` are ignored (a stored value is an ordinary custom setting the owner can remove), and `GET /rest/context-files/size-limits` is gone (404).
@@ -216,9 +234,9 @@ A context file has **no size limit** (autobyteus-673): documents, images, audio 
 - **The disk is the bound.** An upload shares the node's disk with the node's own data (database, memory, runs). A full disk ends the upload with `507 CONTEXT_FILE_DISK_FULL` ("The node has no free disk space for this file") and nothing left behind.
 - **The multipart limit.** Each of the two upload routes passes `CONTEXT_FILE_MULTIPART_FILE_SIZE` (`Infinity`, `src/context-files/domain/context-file-upload-policy.ts`) as `request.file({ limits: { fileSize } })`. A route must never omit it: the multipart plugin is registered without options, and `@fastify/multipart` then caps each file at the app's body limit, 1 MiB. `/upload-file` (avatars and other media) keeps its own 25 MiB limit.
 - **Refusals** are machine-readable; the English `detail` is for logs and API users, and the web localizes by `code`:
-  - composer upload: `415 {code: "CONTEXT_FILE_TYPE_UNSUPPORTED", detail}`, `507 {code: "CONTEXT_FILE_DISK_FULL", detail}` (the write failed with `ENOSPC` or `EDQUOT`); any other failure stays `400 {detail}`;
+  - composer upload: `507 {code: "CONTEXT_FILE_DISK_FULL", detail}` (the write failed with `ENOSPC` or `EDQUOT`); any other failure stays `400 {detail}`. There is no type refusal (autobyteus-101);
   - Project Task upload: the same codes in the route group's envelope, `{error: {code, message}}`.
-- **Writer behavior.** A file the disk has no room for (`ContextFileDiskFullError`) is read to its end and discarded (not cut off), then removed, so the keep-alive connection stays usable. The route also reads the rest of the file before any refusal that comes after `request.file()` (unsupported type, owner-field errors). A client that disconnects mid-upload leaves no file.
+- **Writer behavior.** A file the disk has no room for (`ContextFileDiskFullError`) is read to its end and discarded (not cut off), then removed, so the keep-alive connection stays usable. The route also reads the rest of the file before any refusal that comes after `request.file()` (owner-field errors). A client that disconnects mid-upload leaves no file.
 - The native AutoByteus runtime never base64-inlines a local image, audio or video file larger than 25 MiB into a model request (`INLINE_MEDIA_MAX_BYTES` in `autobyteus-ts` `media-input-sanitizer.ts`); the path stays in the message's `Reference files:` block and the agent opens the file itself.
 
 ### Run-scoped artifact preview flow

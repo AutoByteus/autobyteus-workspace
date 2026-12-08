@@ -1,11 +1,3 @@
-/** An upload whose type the app does not accept as a context file. */
-export class UnsupportedContextFileTypeError extends Error {
-  constructor(readonly mimeType: string) {
-    super(`Unsupported file type: ${mimeType}`);
-    this.name = "UnsupportedContextFileTypeError";
-  }
-}
-
 /** An upload the node's disk had no room for (`ENOSPC`, or a full quota `EDQUOT`); its partial file is removed. */
 export class ContextFileDiskFullError extends Error {
   constructor(readonly causeCode: string) {

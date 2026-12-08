@@ -10,7 +10,7 @@ import {
 } from "../../context-files/domain/context-file-owner-types.js";
 import { ContextFileDraftCleanupService } from "../../context-files/services/context-file-draft-cleanup-service.js";
 import { CONTEXT_FILE_MULTIPART_FILE_SIZE } from "../../context-files/domain/context-file-upload-policy.js";
-import { ContextFileDiskFullError, UnsupportedContextFileTypeError } from "../../context-files/domain/context-file-upload-errors.js";
+import { ContextFileDiskFullError } from "../../context-files/domain/context-file-upload-errors.js";
 import { discardUploadedFile } from "../../context-files/services/context-file-upload-writer.js";
 import { ContextFileUploadService } from "../../context-files/services/context-file-upload-service.js";
 import { ContextFileFinalizationService } from "../../context-files/services/context-file-finalization-service.js";
@@ -113,9 +113,6 @@ export async function registerContextFileRoutes(app: FastifyInstance): Promise<v
     } catch (error) {
       logger.error(`Failed to upload context file: ${String(error)}`);
       await discardUploadedFile(file);
-      if (error instanceof UnsupportedContextFileTypeError) {
-        return reply.code(415).send({ code: "CONTEXT_FILE_TYPE_UNSUPPORTED", detail: error.message });
-      }
       if (error instanceof ContextFileDiskFullError) {
         return reply.code(507).send({ code: "CONTEXT_FILE_DISK_FULL", detail: error.message });
       }

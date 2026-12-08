@@ -1,0 +1,59 @@
+{
+  "startedAt": "2026-12-08T09:45:58.393Z",
+  "result": "Pass",
+  "cases": {
+    "UI-02": {
+      "result": "Pass",
+      "chips": [
+        "app.log",
+        "x.patch",
+        "x.zip"
+      ],
+      "viewerShowsLog": true,
+      "downloaded": "x.zip"
+    },
+    "UI-01": {
+      "result": "Pass",
+      "items": [
+        {
+          "name": "x.zip",
+          "hasIcon": true
+        },
+        {
+          "name": "app.log",
+          "hasIcon": true
+        },
+        {
+          "name": "x.patch",
+          "hasIcon": true
+        }
+      ],
+      "refusals": [],
+      "viewerShowsPatch": true,
+      "downloaded": "x.zip"
+    },
+    "UI-03": {
+      "result": "Pass",
+      "downloaded": "x.zip"
+    }
+  },
+  "browserErrors": [],
+  "cleanup": {
+    "rootRemoved": true,
+    "processesStopped": true
+  },
+  "serverEnvironmentKeys": [
+    "AGY_FAKE_CASE",
+    "ANTIGRAVITY_CLI_COMMAND",
+    "APP_ENV",
+    "AUTOBYTEUS_ALLOWED_ORIGINS",
+    "AUTOBYTEUS_LAUNCH_OWNER_CREDENTIAL",
+    "AUTOBYTEUS_SERVER_HOST",
+    "HOME",
+    "LOG_LEVEL",
+    "PATH",
+    "TMPDIR"
+  ],
+  "warmupErrors": [],
+  "finishedAt": "2026-12-08T09:46:24.158Z"
+}

@@ -109,6 +109,8 @@ export function useContextAttachmentComposer<TSubject>(options: {
     updater: (current: ContextAttachment[]) => ContextAttachment[],
   ) => void;
   openWorkspaceFile: (locator: string, workspaceId: string | null) => void;
+  /** Opens a message's uploaded file in the in-app file viewer (autobyteus-101 SR-002). */
+  openContextFilePreview?: (url: string, workspaceId: string) => void;
   getWorkspaceId: () => string | null;
   getIsEmbeddedElectronRuntime: () => boolean;
 }) {
@@ -144,15 +146,13 @@ export function useContextAttachmentComposer<TSubject>(options: {
     }
   };
 
-  /** The raw error goes to the console only (a refusal for size or type is expected, not an error); the user sees the localized reason. */
+  /** The raw error goes to the console only; the user sees the localized reason. */
   const reportFailure = (
     target: ContextAttachmentComposerTarget<TSubject>,
     kind: 'upload_failed' | 'remove_failed',
     failures: Array<{ fileName: string; error: unknown }>,
   ): void => {
     for (const failure of failures) {
-      const reason = failureOfUploadError(failure.error).reason;
-      if (reason === 'unsupported_type') continue;
       console.error(`Context file ${kind === 'upload_failed' ? 'upload' : 'removal'} failed for '${failure.fileName}':`, failure.error);
     }
     setAttachmentError(
@@ -400,6 +400,9 @@ export function useContextAttachmentComposer<TSubject>(options: {
       workspaceId: options.getWorkspaceId(),
       isEmbeddedElectronRuntime: options.getIsEmbeddedElectronRuntime(),
       openWorkspaceFile: options.openWorkspaceFile,
+      openFilePreview: options.openContextFilePreview
+        ? (url, workspaceId, source) => { if (source.contextFile) options.openContextFilePreview!(url, workspaceId); }
+        : undefined,
     });
   };
 

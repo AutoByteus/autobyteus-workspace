@@ -610,9 +610,9 @@ or publish to another active page. A captured server save may already commit
 after the page closes; local guards are not server rollback.
 
 `useProjectTaskDraft` uploads every picked file: a context file has no size limit
-(autobyteus-673). The server's `415`, its `507` (the node's disk is full), a lost connection and
-any other upload failure are shown as the message composer's localized lines (unsupported type,
-disk full, interrupted, other), never the server's own text. A failed file does not stop the others from uploading.
+(autobyteus-673) and any type (autobyteus-101). The server's `507` (the node's disk is full), a lost
+connection and any other upload failure are shown as the message composer's localized lines (disk full,
+interrupted, other), never the server's own text. A failed file does not stop the others from uploading.
 
 The server prepares immutable copies before metadata commit and preserves
 omitted context on text/status writes, including DONE. Drafts expire after 24h;

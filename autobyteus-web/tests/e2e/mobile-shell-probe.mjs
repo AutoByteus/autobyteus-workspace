@@ -167,6 +167,11 @@
 //                  interrupted line and leaves no draft; a 600 MiB `.pptx` and a 3 GiB `.mp4` attach with no limits read
 //                  (MSP-54, the size-limit refusals, was removed with the limit): `mobile-context-file-size-cases.mjs` (its own
 //                  node eta).
+//   MSP-101-1..3 autobyteus-101  Any file type as a context file on the phone: `app.log`, `x.zip`, `x.patch` and `NOTES` attach
+//                  with no line, keep their names on the node and reach the agent whole; the phone browser opens text in the viewer
+//                  and offers Download for the zip; the phone apps offer Download only for PDFs and images; MSP-101-4: alpha's
+//                  desktop window opens a sent `.log`/`.patch` in the Files panel and downloads a sent `.zip` by its name:
+//                  `mobile-any-type-context-files-cases.mjs` (its own node anytype101).
 //   MSP-75 autobyteus-526  A native run restarted twice (each time with a background build running), on the phone in
 //                  Europe/Berlin: live and after a reload, every input and reply once and one reminder card per restart, its
 //                  time in the viewer's zone; the agent got UTC. MSP-76, MSP-77 (SR-002): a Team's coordinator and an Org's
@@ -265,6 +270,8 @@ import { runFileOpenCases } from './mobile-file-open-cases.mjs';
 // base merge; those IDs are autobyteus-workspace-6's context-file size cases).
 import { runStoppedDelegatorCases } from './mobile-stopped-delegator-cases.mjs';
 import { runContextFileSizeCases } from './mobile-context-file-size-cases.mjs';
+// MSP-101-1..3 (autobyteus-101): any file type as a context file on the phone (its own node).
+import { runAnyTypeContextFileCases, runAnyTypeContextFileDesktopCases } from './mobile-any-type-context-files-cases.mjs';
 // MSP-75..77 (autobyteus-526): platform notices of native runs on the phone (its own node, Europe/Berlin).
 import { runRestoredRunCases } from './mobile-restored-run-cases.mjs';
 // MSP-93 (autobyteus-591 AC-006): a closed Task's run on this node, for a peer, leaves the phone's and the desktop's lists.
@@ -2785,6 +2792,7 @@ const runCases = async () => {
   await runLiveReconnectCases({ runCase, serverAt, freePort, chromium, executablePath, outputDir, evidence, selected, sleep, waitFor, assert, redact });
   await runClosedTaskRowsCases({ runCase, serverAt, freePort, chromium, executablePath, outputDir, evidence, selected, sleep, waitFor, assert, redact, browser, alpha, stack, desktopRunsView });
   await runFileOpenCases({ runCase, serverAt, freePort, chromium, executablePath, outputDir, evidence, selected, sleep, waitFor, assert, redact, browser, alpha, stack, desktopRunsView });
+  await runAnyTypeContextFileDesktopCases({ runCase, outputDir, evidence, selected, sleep, waitFor, assert, redact, browser, alpha, stack, desktopRunsView });
   await runStoppedDelegatorCases({ runCase, serverAt, freePort, chromium, executablePath, outputDir, evidence, selected, sleep, waitFor, assert, redact });
   await runLiveFileRefreshCases({ runCase, chromium, executablePath, outputDir, evidence, selected, sleep, waitFor, assert, redact, browser, alpha, stack, desktopRunsView });
   await runHeadingLinksCases({ runCase, chromium, executablePath, outputDir, evidence, selected, sleep, waitFor, assert, redact, browser, alpha, stack, desktopRunsView, sendOver });
@@ -2793,6 +2801,7 @@ const runCases = async () => {
   await runFileViewerMediaCases({ runCase, chromium, executablePath, outputDir, evidence, selected, sleep, waitFor, assert, redact, browser, alpha, stack, desktopRunsView });
   await runViewerPolishCases({ runCase, chromium, executablePath, outputDir, evidence, selected, sleep, waitFor, assert, redact, browser, alpha, stack, desktopRunsView });
   await runContextFileSizeCases({ runCase, serverAt, freePort, chromium, executablePath, outputDir, evidence, selected, sleep, waitFor, assert, redact });
+  await runAnyTypeContextFileCases({ runCase, serverAt, freePort, chromium, executablePath, outputDir, evidence, selected, sleep, waitFor, assert, redact });
   await runRestoredRunCases({ runCase, serverAt, freePort, chromium, executablePath, outputDir, evidence, selected, sleep, waitFor, assert, redact });
   await runClosedDelegationCases({ runCase, chromium, executablePath, outputDir, evidence, selected, sleep, waitFor, assert, redact, browser, alpha, beta, stack, desktopRunsView });
   await runRunReachability738Cases({ runCase, serverAt, freePort, chromium, executablePath, outputDir, evidence, selected, sleep, waitFor, assert, redact });

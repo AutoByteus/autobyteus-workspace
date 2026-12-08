@@ -9,7 +9,7 @@
 //         credential uploads; a forged credential is refused (AC-003, QR-004)
 //   BS-03 a value saved for an old key through GraphQL is an ordinary custom setting (deletable) and changes nothing: a
 //         40 MiB document is still accepted (AC-002)
-//   BS-05 an unsupported type is refused 415; a connection dropped mid-body leaves no file and the node still serves
+//   BS-05 any type is accepted (autobyteus-101); a connection dropped mid-body leaves no file and the node still serves
 //         (AC-008, QR-002)
 //   BS-06 a large draft is read back whole, with the sent SHA-256, at its locator (finalize and the agent's path are
 //         proven by the phone journey MSP-53, which sends the message)
@@ -242,10 +242,11 @@ describe("context-file uploads on the built server (old size keys set; no size l
     for (const file of draftFiles(target.runtimeRoot)) fs.rmSync(file);
   }, 60_000);
 
-  it("BS-05: an unsupported type is refused 415; a dropped connection leaves no file and the node keeps serving", async () => {
-    const unsupported = await streamUpload(server.port, { bytes: 1024, filename: "tool.exe", type: "application/x-msdownload" });
-    expect(unsupported.status).toBe(415);
-    expect(unsupported.json).toMatchObject({ code: "CONTEXT_FILE_TYPE_UNSUPPORTED" });
+  it("BS-05: any type is accepted; a dropped connection leaves no file and the node keeps serving", async () => {
+    const anyType = await streamUpload(server.port, { bytes: 1024, filename: "tool.exe", type: "application/x-msdownload" });
+    expect(anyType.status).toBe(200);
+    expect(anyType.json).toMatchObject({ storedFilename: expect.stringMatching(/__tool\.exe$/) });
+    for (const file of draftFiles(target.runtimeRoot)) fs.rmSync(file);
     const dropped = await streamUpload(server.port, { bytes: 8 * MiB, abortAfter: 3 * MiB });
     expect(dropped.status).toBeNull();
     // The server notices the closed socket asynchronously.

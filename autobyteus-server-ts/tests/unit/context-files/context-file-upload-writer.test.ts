@@ -6,7 +6,7 @@ import { Readable } from "node:stream";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { MultipartFile } from "@fastify/multipart";
 import { writeContextFileUpload, discardUploadedFile } from "../../../src/context-files/services/context-file-upload-writer.js";
-import { ContextFileDiskFullError, UnsupportedContextFileTypeError } from "../../../src/context-files/domain/context-file-upload-errors.js";
+import { ContextFileDiskFullError } from "../../../src/context-files/domain/context-file-upload-errors.js";
 
 describe("Neutral context byte writer (no size limit; autobyteus-673 SR-004)", () => {
   let dir: string;
@@ -18,13 +18,13 @@ describe("Neutral context byte writer (no size limit; autobyteus-673 SR-004)", (
   };
   const gone = (p: string) => expect(fs.stat(p)).rejects.toMatchObject({ code: "ENOENT" });
 
-  it("refuses an unaccepted type with a typed error before creating a file", async () => {
-    const target = path.join(dir, "unsupported");
-    const refused = await writeContextFileUpload(input(1, "application/octet-stream").file, target).catch((e) => e);
-    expect(refused).toBeInstanceOf(UnsupportedContextFileTypeError);
-    expect(refused.mimeType).toBe("application/octet-stream");
-    await gone(target);
-  });
+  // autobyteus-101 REQ-001: the writer does not look at the type.
+  it.each(["application/octet-stream", "application/x-executable", "application/zip", ""])(
+    "writes a file whatever type it declares ('%s')", async (mimetype) => {
+      const target = path.join(dir, "any");
+      expect(await writeContextFileUpload(input(3, mimetype).file, target)).toBe(3);
+      expect((await fs.stat(target)).size).toBe(3);
+    });
 
   it("never replaces an existing file (exclusive create)", async () => {
     const target = path.join(dir, "file");

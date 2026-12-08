@@ -114,6 +114,7 @@ describe('UserMessage', () => {
     expect(fileExplorerStoreMock.openFilePreview).toHaveBeenCalledWith(
       'https://node.example/rest/runs/run-1/context-files/ctx_upload__proof.png',
       'ws-1',
+      { accessIntent: { source: 'context-file', readOnly: true } },
     );
     expect(fileExplorerStoreMock.openFile).not.toHaveBeenCalledWith(
       'https://node.example/rest/runs/run-1/context-files/ctx_upload__proof.png',

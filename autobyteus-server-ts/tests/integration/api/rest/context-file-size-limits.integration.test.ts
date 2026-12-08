@@ -3,7 +3,7 @@
 // The multipart plugin is registered without limits, as `build-studio-server.ts` does: its own file limit is then the
 // app's body limit, 1 MiB, so each route must pass its own `limits.fileSize` (Infinity; AR-001) — the 2 MiB and 40 MiB
 // cases fail if a route omits it.
-// Also: the 415 refusal, owner-field errors, abort (P3), memory (AC-015) and the Project Task route's envelope (AC-012).
+// Also: any type accepted (autobyteus-101), owner-field errors, abort (P3), memory (AC-015) and the Project Task route's envelope (AC-012).
 // Every refusal case also closes the app within a few seconds: an undrained refusal keeps the connection busy (P4).
 // Run: pnpm -C autobyteus-server-ts exec vitest run tests/integration/api/rest/context-file-size-limits.integration.test.ts --no-watch
 import fs from "node:fs";
@@ -148,11 +148,12 @@ describe("context-file uploads over real HTTP (no size limit)", () => {
     await expectPromptClose();
   }, 60_000);
 
-  it("an unaccepted type is refused with 415 CONTEXT_FILE_TYPE_UNSUPPORTED, the rest of the file is read, nothing is left, closes promptly (AR-008)", async () => {
+  // autobyteus-101 REQ-001: no type is refused; a 30 MiB file declared as octet-stream is stored whole, under its own name.
+  it("a file of any type is accepted and stored whole under its own extension (autobyteus-101)", async () => {
     const result = await upload({ bytes: 30 * MiB, filename: "tool.exe", type: "application/octet-stream" });
-    expect(result.status).toBe(415);
-    expect(result.json).toEqual({ code: "CONTEXT_FILE_TYPE_UNSUPPORTED", detail: "Unsupported file type: application/octet-stream" });
-    expect(draftFiles()).toEqual([]);
+    expect(result.status).toBe(200);
+    expect(result.json).toMatchObject({ phase: "draft", displayName: "tool.exe", storedFilename: expect.stringMatching(/__tool\.exe$/) });
+    expect(draftFiles().map((f) => fs.statSync(f).size)).toEqual([30 * MiB]);
     await expectPromptClose();
   }, 60_000);
 
@@ -190,15 +191,14 @@ describe("context-file uploads over real HTTP (no size limit)", () => {
     const taskUpload = (opts: Parameters<typeof streamUpload>[2]) =>
       streamUpload(port, "/rest/projects/p1/task-context-drafts/d1/context-files", opts);
 
-    it("accepts a 26 MiB document and a 26 MiB video; answers 415 and 507 in its own error envelope, leaving no file", async () => {
+    it("accepts a 26 MiB document, a 26 MiB video and a file of any type; answers 507 in its own error envelope, leaving no file", async () => {
       expect((await taskUpload({ bytes: 26 * MiB, filename: "a.pdf", type: "application/pdf" })).status).toBe(200);
       expect((await taskUpload({ bytes: 26 * MiB })).status).toBe(200);
-      const unsupported = await taskUpload({ bytes: 5 * MiB, filename: "a.exe", type: "application/octet-stream" });
-      expect(unsupported).toMatchObject({ status: 415, json: { error: { code: "CONTEXT_FILE_TYPE_UNSUPPORTED" } } });
+      expect((await taskUpload({ bytes: 5 * MiB, filename: "a.exe", type: "application/octet-stream" })).status).toBe(200);
       diskFullAfterFirstWrite();
       const full = await taskUpload({ bytes: 8 * MiB, filename: "full.pdf", type: "application/pdf" });
       expect(full).toMatchObject({ status: 507, json: { error: { code: "CONTEXT_FILE_DISK_FULL", message: "The node has no free disk space for this file." } } });
-      expect(filesUnder(projectTaskUploads.dir).map((f) => fs.statSync(f).size)).toEqual([26 * MiB, 26 * MiB]);
+      expect(filesUnder(projectTaskUploads.dir).map((f) => fs.statSync(f).size).sort((x, y) => x - y)).toEqual([5 * MiB, 26 * MiB, 26 * MiB]);
       await expectPromptClose();
     }, 60_000);
   });
