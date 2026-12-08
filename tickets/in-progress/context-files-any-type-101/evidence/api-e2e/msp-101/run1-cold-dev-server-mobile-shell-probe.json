@@ -1,0 +1,309 @@
+{
+  "startedAt": "2026-12-08T12:09:22.417Z",
+  "result": "Fail",
+  "node": "v22.23.1",
+  "servers": {
+    "beta": {
+      "port": 57007,
+      "nodeId": "srv_tbqm-1T6mKuy-GGvmCfAioPRfRp1tqTm",
+      "statusFields": [
+        "nodeId",
+        "pairingAvailable",
+        "phoneAccessEnabled"
+      ]
+    },
+    "alpha": {
+      "port": 57006,
+      "nodeId": "srv_PgV5Uh_DvP1iudli4M3hzTsbpNFowXr0",
+      "statusFields": [
+        "nodeId",
+        "pairingAvailable",
+        "phoneAccessEnabled"
+      ]
+    },
+    "anytype101": {
+      "port": 57546,
+      "nodeId": "srv_WOG_1E0sOBeDG-9Mle8mrDlMdc-P_h7z",
+      "statusFields": [
+        "nodeId",
+        "pairingAvailable",
+        "phoneAccessEnabled"
+      ]
+    }
+  },
+  "runs": {
+    "ptm": "project_task_manager_a819dd5efc9a4fcc95774c3a63beec5f",
+    "writerRun": "release_notes_writer_c665533fe2aa41a5831985d2c716443b",
+    "squadRun": "docs_review_team_81678075c68e43fb85824f0330b2e324",
+    "reviewer": "release_notes_writer_c5ea077dac044600bd96808945717d92",
+    "memberDelegated": "fact_checker_47993c2ccf664f47815c53dd8d6b2c80",
+    "remoteAgentRun": "publisher_f0999af0eadf44948183109d91042e41",
+    "remoteTeamRun": "studio_team_ac748c8a8cb945868ad315dd6a28d1ae",
+    "plain": [
+      "fact_checker_4f3b86420e4f478fb583eb1552e9332f",
+      "fact_checker_f1c7dae3df88404b8b0f688e34ccc4cb",
+      "fact_checker_e732aadf256e41ee8a0177d136b3102b"
+    ],
+    "org": "delivery_org_d83c0cfe0a1d493785fc1c3d02776849",
+    "orgPlanner": "release_notes_writer_5490ba6732954088ae7383232a2781d8",
+    "reviewOrg": "review_org_31b10b70bcbd4592ad6744ea23e50780",
+    "reviewOrgCoordinator": {
+      "address": "/squad/reviewer",
+      "agentRunId": "release_notes_writer_c4729cc35e344bd2909425436d950585",
+      "teamRunId": null
+    },
+    "delivery": "delivery_team_43b1679997854725a14a4aa9e810d6c2",
+    "deliveryLead": "fact_checker_56dca603be1f401980c22094e419f404",
+    "deliveryMate": "release_notes_writer_16dbcb3c5e8c4e2f8aad01941deee48d",
+    "leadDelegated": "changelog_helper_53229c1d15664e93a31ea80b358c04e5",
+    "approver": "approver_99fd1c57a7c54c398d951ce8d2604617",
+    "taskA": "launch-451d02-1",
+    "taskB": "launch-451d02-2"
+  },
+  "cases": {
+    "MSP-101-4": {
+      "result": "Pass",
+      "seconds": 19.4,
+      "errorLines": [],
+      "log": {
+        "shown": true,
+        "text": "ctx_2cd481695d2c__app.log 2026-12-08T09:00:00Z INFO DESKTOP-LOG-101 started",
+        "editControls": 0
+      },
+      "patch": {
+        "shown": true,
+        "text": "ctx_2cd481695d2c__app.log ctx_668612c7f1bd__x.patch diff --git a/y b/y --- a/y +++ b/y @@ -1 +1 @@ -old +DESKTOP-PATCH-101",
+        "editControls": 0
+      },
+      "downloaded": {
+        "suggestedFilename": "x.zip",
+        "size": 1156,
+        "equal": true
+      },
+      "viewerTabs": {
+        "before": 0,
+        "after": 0
+      }
+    },
+    "MSP-101-1": {
+      "result": "Pass",
+      "seconds": 0.5,
+      "pickedTypes": [],
+      "errorLines": [],
+      "uploadStatuses": [
+        200,
+        200,
+        200,
+        200,
+        200
+      ],
+      "finalNames": [
+        "ctx_…__NOTES.bin",
+        "ctx_…__app.log",
+        "ctx_…__spec-101.pdf",
+        "ctx_…__x.patch",
+        "ctx_…__x.zip"
+      ],
+      "listed": [
+        "<theta data dir>/memory/agents/any_type_reader_c08cfa413df44fe381b7602c0f25941c/context_files/ctx_58bf1d8f9a86__spec-101.pdf",
+        "<theta data dir>/memory/agents/any_type_reader_c08cfa413df44fe381b7602c0f25941c/context_files/ctx_97d1ec4650b0__NOTES.bin",
+        "<theta data dir>/memory/agents/any_type_reader_c08cfa413df44fe381b7602c0f25941c/context_files/ctx_6774b5279e71__app.log",
+        "<theta data dir>/memory/agents/any_type_reader_c08cfa413df44fe381b7602c0f25941c/context_files/ctx_638549989852__x.zip",
+        "<theta data dir>/memory/agents/any_type_reader_c08cfa413df44fe381b7602c0f25941c/context_files/ctx_3190e1a3ddd0__x.patch"
+      ],
+      "agentOpenedWholeFile": {
+        "app.log": true,
+        "x.zip": true,
+        "x.patch": true,
+        "NOTES": true,
+        "spec-101.pdf": true
+      }
+    },
+    "MSP-101-2": {
+      "result": "Pass",
+      "seconds": 1.5,
+      "log": {
+        "title": "app.log",
+        "text": "app.log 2026-12-08T09:00:00Z INFO LOG-MARKER-101 node started 2026-12-08T09:00:01Z ERROR boom",
+        "unsupported": null,
+        "error": null,
+        "download": false,
+        "pdfCanvases": 3
+      },
+      "patch": {
+        "title": "x.patch",
+        "text": "x.patch diff --git a/x b/x --- a/x +++ b/x @@ -1 +1 @@ -old +PATCH-MARKER-101",
+        "unsupported": null,
+        "error": null,
+        "download": false,
+        "pdfCanvases": 3
+      },
+      "zip": {
+        "title": "x.zip",
+        "text": "x.zip This file can’t be shown on the phone.",
+        "unsupported": "This file can’t be shown on the phone.",
+        "error": null,
+        "download": true,
+        "pdfCanvases": 0
+      },
+      "downloaded": {
+        "suggestedFilename": "x.zip",
+        "size": 2308,
+        "equal": true
+      }
+    },
+    "MSP-101-3": {
+      "result": "Pass",
+      "seconds": 0.9,
+      "zip": {
+        "title": "x.zip",
+        "text": "x.zip This file can’t be shown on the phone.",
+        "unsupported": "This file can’t be shown on the phone.",
+        "error": null,
+        "download": false,
+        "pdfCanvases": 0
+      },
+      "pdf": {
+        "title": "spec-101.pdf",
+        "text": "spec-101.pdf",
+        "unsupported": null,
+        "error": null,
+        "download": true,
+        "pdfCanvases": 1
+      },
+      "saveFilePosts": [
+        {
+          "type": "saveFile",
+          "fileName": "spec-101.pdf",
+          "mimeType": "application/pdf",
+          "hasBytes": true
+        }
+      ]
+    }
+  },
+  "browserErrors": [
+    {
+      "case": "MSP-101-4",
+      "line": "desktop console: Failed to load resource: the server responded with a status of 504 (Outdated Optimize Dep)",
+      "known": false
+    },
+    {
+      "case": "MSP-101-4",
+      "line": "desktop console: TypeError: Failed to fetch dynamically imported module: http://127.0.0.1:57005/_nuxt/pages/index.vue",
+      "known": false
+    },
+    {
+      "case": "MSP-101-4",
+      "line": "desktop console: [nuxt] error caught during app initialization H3Error: Failed to fetch dynamically imported module: http://127.0.0.1:57005/_nuxt/pages/index.vue",
+      "known": false
+    },
+    {
+      "case": "MSP-101-4",
+      "line": "desktop console: Failed to load resource: the server responded with a status of 504 (Outdated Optimize Dep)",
+      "known": false
+    },
+    {
+      "case": "any-type-setup",
+      "line": "phone-theta console: Failed to load resource: the server responded with a status of 401 (Unauthorized)",
+      "known": true,
+      "cause": "the browser's own favicon request at the origin root (/favicon.ico)"
+    },
+    {
+      "case": "any-type-setup",
+      "line": "phone-theta console: Failed to load resource: the server responded with a status of 401 (Unauthorized)",
+      "known": true,
+      "cause": "the browser's own favicon request at the origin root (/favicon.ico)"
+    },
+    {
+      "case": "any-type-setup",
+      "line": "phone-theta console: Failed to load resource: the server responded with a status of 401 (Unauthorized)",
+      "known": true,
+      "cause": "the browser's own favicon request at the origin root (/favicon.ico)"
+    },
+    {
+      "case": "any-type-setup",
+      "line": "phone-theta console: Failed to load resource: the server responded with a status of 401 (Unauthorized)",
+      "known": true,
+      "cause": "the browser's own favicon request at the origin root (/favicon.ico)"
+    },
+    {
+      "case": "MSP-101-2",
+      "line": "phone-theta console: Failed to load resource: the server responded with a status of 401 (Unauthorized)",
+      "known": true,
+      "cause": "the browser's own favicon request at the origin root (/favicon.ico)"
+    },
+    {
+      "case": "MSP-101-2",
+      "line": "phone-theta console: Failed to load resource: the server responded with a status of 401 (Unauthorized)",
+      "known": true,
+      "cause": "the browser's own favicon request at the origin root (/favicon.ico)"
+    },
+    {
+      "case": "MSP-101-2",
+      "line": "phone-theta console: Failed to load resource: the server responded with a status of 401 (Unauthorized)",
+      "known": true,
+      "cause": "the browser's own favicon request at the origin root (/favicon.ico)"
+    },
+    {
+      "case": "MSP-101-2",
+      "line": "phone-theta console: Failed to load resource: the server responded with a status of 401 (Unauthorized)",
+      "known": true,
+      "cause": "the browser's own favicon request at the origin root (/favicon.ico)"
+    },
+    {
+      "case": "MSP-101-2",
+      "line": "phone-theta console: Failed to load resource: the server responded with a status of 401 (Unauthorized)",
+      "known": true,
+      "cause": "the browser's own favicon request at the origin root (/favicon.ico)"
+    },
+    {
+      "case": "MSP-101-2",
+      "line": "phone-theta console: Failed to load resource: the server responded with a status of 401 (Unauthorized)",
+      "known": true,
+      "cause": "the browser's own favicon request at the origin root (/favicon.ico)"
+    },
+    {
+      "case": "MSP-101-3",
+      "line": "phone-theta console: Failed to load resource: the server responded with a status of 401 (Unauthorized)",
+      "known": true,
+      "cause": "the browser's own favicon request at the origin root (/favicon.ico)"
+    },
+    {
+      "case": "MSP-101-3",
+      "line": "phone-theta console: Failed to load resource: the server responded with a status of 401 (Unauthorized)",
+      "known": true,
+      "cause": "the browser's own favicon request at the origin root (/favicon.ico)"
+    },
+    {
+      "case": "MSP-101-3",
+      "line": "phone-theta console: Failed to load resource: the server responded with a status of 401 (Unauthorized)",
+      "known": true,
+      "cause": "the browser's own favicon request at the origin root (/favicon.ico)"
+    },
+    {
+      "case": "MSP-101-3",
+      "line": "phone-theta console: Failed to load resource: the server responded with a status of 401 (Unauthorized)",
+      "known": true,
+      "cause": "the browser's own favicon request at the origin root (/favicon.ico)"
+    }
+  ],
+  "failedRequests": [],
+  "openFailures": [],
+  "network": {},
+  "cleanup": {
+    "frontendExited": true,
+    "serversLeft": 0,
+    "rootRemoved": true
+  },
+  "error": null,
+  "summary": {
+    "cases": {
+      "MSP-101-4": "Pass",
+      "MSP-101-1": "Pass",
+      "MSP-101-2": "Pass",
+      "MSP-101-3": "Pass"
+    },
+    "unknownBrowserErrors": 4
+  },
+  "finishedAt": "2026-12-08T12:10:38.296Z"
+}

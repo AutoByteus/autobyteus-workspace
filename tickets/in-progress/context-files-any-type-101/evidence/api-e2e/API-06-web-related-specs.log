@@ -1,0 +1,2206 @@
+isElectronBuild false
+[Electron Module] Skipping electron module setup: BUILD_TARGET is not electron
+Duplicated imports "getters", the one from "/private/tmp/api101/clone/autobyteus-web/stores/agentTeamContextsStore.ts" has been ignored and "/private/tmp/api101/clone/autobyteus-web/stores/serverStore.ts" is used
+Duplicated imports "getters", the one from "/private/tmp/api101/clone/autobyteus-web/stores/agentSelectionStore.ts" has been ignored and "/private/tmp/api101/clone/autobyteus-web/stores/serverStore.ts" is used
+Duplicated imports "actions", the one from "/private/tmp/api101/clone/autobyteus-web/stores/agentRunStore.ts" has been ignored and "/private/tmp/api101/clone/autobyteus-web/stores/semanticMemoryFolderStore.ts" is used
+
+ RUN  v3.2.7 /private/tmp/api101/clone/autobyteus-web
+
+Duplicated imports "getters", the one from "/private/tmp/api101/clone/autobyteus-web/stores/agentTeamContextsStore.ts" has been ignored and "/private/tmp/api101/clone/autobyteus-web/stores/serverStore.ts" is used
+Duplicated imports "getters", the one from "/private/tmp/api101/clone/autobyteus-web/stores/agentSelectionStore.ts" has been ignored and "/private/tmp/api101/clone/autobyteus-web/stores/serverStore.ts" is used
+Duplicated imports "actions", the one from "/private/tmp/api101/clone/autobyteus-web/stores/agentRunStore.ts" has been ignored and "/private/tmp/api101/clone/autobyteus-web/stores/semanticMemoryFolderStore.ts" is used
+stderr | stores/__tests__/agentTeamRunStore.spec.ts
+Warning: KaTeX doesn't work in quirks mode. Make sure your website has a suitable doctype.
+
+stderr | components/agentInput/__tests__/ContextFilePathInputArea.spec.ts
+Warning: KaTeX doesn't work in quirks mode. Make sure your website has a suitable doctype.
+
+stdout | stores/__tests__/agentTeamRunStore.spec.ts
+serverStore: Initializing server config
+serverStore: Not in Electron environment. Skipping server initialization.
+
+stdout | components/agentInput/__tests__/ContextFilePathInputArea.spec.ts
+serverStore: Initializing server config
+serverStore: Not in Electron environment. Skipping server initialization.
+
+stderr | stores/__tests__/agentTeamRunStore.spec.ts > agentTeamRunStore current rooted execution contract > does not mutate local lifecycle when backend termination rejects
+Error terminating Team 'team-terminate-reject': Error: not found
+    at Proxy.terminateTeamRun [90m(/private/tmp/api101/clone/autobyteus-web/[39mstores/agentTeamRunStore.ts:214:58[90m)[39m
+[90m    at processTicksAndRejections (node:internal/process/task_queues:103:5)[39m
+    at [90m/private/tmp/api101/clone/autobyteus-web/[39mstores/__tests__/agentTeamRunStore.spec.ts:457:12
+    at file:///private/tmp/api101/clone/node_modules/[4m.pnpm[24m/@vitest+runner@3.2.7/node_modules/[4m@vitest/runner[24m/dist/chunk-hooks.js:752:20
+
+stdout | stores/__tests__/agentTeamRunStore.spec.ts > agentTeamRunStore current rooted execution contract > launches a flat mixed-runtime draft with exact direct memberAddress inputs and focus
+Agent WebSocket disconnected: Invalid URL: undefined/review-run?root_kind=agent_team&root_run_id=team-flat-live
+
+stderr | stores/__tests__/agentTeamRunStore.spec.ts > agentTeamRunStore current rooted execution contract > launches a flat mixed-runtime draft with exact direct memberAddress inputs and focus
+Agent WebSocket error: SyntaxError: Invalid URL: undefined/review-run?root_kind=agent_team&root_run_id=team-flat-live
+    at initAsClient (/private/tmp/api101/clone/node_modules/[4m.pnpm[24m/ws@8.22.0/node_modules/[4mws[24m/lib/websocket.js:723:13)
+    at new WebSocket (/private/tmp/api101/clone/node_modules/[4m.pnpm[24m/ws@8.22.0/node_modules/[4mws[24m/lib/websocket.js:101:7)
+    at WebSocketClient.connect [90m(/private/tmp/api101/clone/autobyteus-web/[39mservices/agentStreaming/transport/WebSocketClient.ts:52:17[90m)[39m
+    at AgentStreamingService.connect [90m(/private/tmp/api101/clone/autobyteus-web/[39mservices/agentStreaming/AgentStreamingService.ts:187:19[90m)[39m
+    at AgentRunStreamReconnection.requestConnect [90m(/private/tmp/api101/clone/autobyteus-web/[39mservices/agentStreaming/agentRunStreamReconnection.ts:76:22[90m)[39m
+    at showMemberStream [90m(/private/tmp/api101/clone/autobyteus-web/[39mservices/agentStreaming/memberAgentStreams.ts:117:23[90m)[39m
+    at showTeamMember [90m(/private/tmp/api101/clone/autobyteus-web/[39mservices/teamExecution/teamMemberStreams.ts:19:10[90m)[39m
+    at showFocusedTeamMember [90m(/private/tmp/api101/clone/autobyteus-web/[39mservices/teamExecution/teamMemberStreams.ts:30:3[90m)[39m
+    at markCommittedTeamRunHydrationAuthority [90m(/private/tmp/api101/clone/autobyteus-web/[39mservices/runHydration/teamRunHydrationCommit.ts:15:3[90m)[39m
+    at Proxy.launchDraft [90m(/private/tmp/api101/clone/autobyteus-web/[39mstores/agentTeamRunStore.ts:471:9[90m)[39m
+
+stdout | stores/__tests__/agentTeamRunStore.spec.ts > agentTeamRunStore current rooted execution contract > registers the one flat Team root workspace and creates exactly one TeamRun
+Agent WebSocket disconnected: Invalid URL: undefined/review-run?root_kind=agent_team&root_run_id=team-flat-live
+
+stderr | stores/__tests__/agentTeamRunStore.spec.ts > agentTeamRunStore current rooted execution contract > registers the one flat Team root workspace and creates exactly one TeamRun
+Agent WebSocket error: SyntaxError: Invalid URL: undefined/review-run?root_kind=agent_team&root_run_id=team-flat-live
+    at initAsClient (/private/tmp/api101/clone/node_modules/[4m.pnpm[24m/ws@8.22.0/node_modules/[4mws[24m/lib/websocket.js:723:13)
+    at new WebSocket (/private/tmp/api101/clone/node_modules/[4m.pnpm[24m/ws@8.22.0/node_modules/[4mws[24m/lib/websocket.js:101:7)
+    at WebSocketClient.connect [90m(/private/tmp/api101/clone/autobyteus-web/[39mservices/agentStreaming/transport/WebSocketClient.ts:52:17[90m)[39m
+    at AgentStreamingService.connect [90m(/private/tmp/api101/clone/autobyteus-web/[39mservices/agentStreaming/AgentStreamingService.ts:187:19[90m)[39m
+    at AgentRunStreamReconnection.requestConnect [90m(/private/tmp/api101/clone/autobyteus-web/[39mservices/agentStreaming/agentRunStreamReconnection.ts:76:22[90m)[39m
+    at showMemberStream [90m(/private/tmp/api101/clone/autobyteus-web/[39mservices/agentStreaming/memberAgentStreams.ts:117:23[90m)[39m
+    at showTeamMember [90m(/private/tmp/api101/clone/autobyteus-web/[39mservices/teamExecution/teamMemberStreams.ts:19:10[90m)[39m
+    at showFocusedTeamMember [90m(/private/tmp/api101/clone/autobyteus-web/[39mservices/teamExecution/teamMemberStreams.ts:30:3[90m)[39m
+    at markCommittedTeamRunHydrationAuthority [90m(/private/tmp/api101/clone/autobyteus-web/[39mservices/runHydration/teamRunHydrationCommit.ts:15:3[90m)[39m
+    at Proxy.launchDraft [90m(/private/tmp/api101/clone/autobyteus-web/[39mstores/agentTeamRunStore.ts:471:9[90m)[39m
+
+stdout | stores/__tests__/agentTeamRunStore.spec.ts > agentTeamRunStore current rooted execution contract > admits one exact draft before allocation and blocks edits, selection changes, and duplicate allocation until success
+Agent WebSocket disconnected: Invalid URL: undefined/review-run?root_kind=agent_team&root_run_id=team-flat-live
+
+stderr | stores/__tests__/agentTeamRunStore.spec.ts > agentTeamRunStore current rooted execution contract > admits one exact draft before allocation and blocks edits, selection changes, and duplicate allocation until success
+Agent WebSocket error: SyntaxError: Invalid URL: undefined/review-run?root_kind=agent_team&root_run_id=team-flat-live
+    at initAsClient (/private/tmp/api101/clone/node_modules/[4m.pnpm[24m/ws@8.22.0/node_modules/[4mws[24m/lib/websocket.js:723:13)
+    at new WebSocket (/private/tmp/api101/clone/node_modules/[4m.pnpm[24m/ws@8.22.0/node_modules/[4mws[24m/lib/websocket.js:101:7)
+    at WebSocketClient.connect [90m(/private/tmp/api101/clone/autobyteus-web/[39mservices/agentStreaming/transport/WebSocketClient.ts:52:17[90m)[39m
+    at AgentStreamingService.connect [90m(/private/tmp/api101/clone/autobyteus-web/[39mservices/agentStreaming/AgentStreamingService.ts:187:19[90m)[39m
+    at AgentRunStreamReconnection.requestConnect [90m(/private/tmp/api101/clone/autobyteus-web/[39mservices/agentStreaming/agentRunStreamReconnection.ts:76:22[90m)[39m
+    at showMemberStream [90m(/private/tmp/api101/clone/autobyteus-web/[39mservices/agentStreaming/memberAgentStreams.ts:117:23[90m)[39m
+    at showTeamMember [90m(/private/tmp/api101/clone/autobyteus-web/[39mservices/teamExecution/teamMemberStreams.ts:19:10[90m)[39m
+    at showFocusedTeamMember [90m(/private/tmp/api101/clone/autobyteus-web/[39mservices/teamExecution/teamMemberStreams.ts:30:3[90m)[39m
+    at markCommittedTeamRunHydrationAuthority [90m(/private/tmp/api101/clone/autobyteus-web/[39mservices/runHydration/teamRunHydrationCommit.ts:15:3[90m)[39m
+    at Proxy.launchDraft [90m(/private/tmp/api101/clone/autobyteus-web/[39mstores/agentTeamRunStore.ts:471:9[90m)[39m
+
+stdout | stores/__tests__/agentTeamRunStore.spec.ts > agentTeamRunStore current rooted execution contract > preserves and unlocks the exact selected draft after allocation failure, then permits one later canonical launch
+Agent WebSocket disconnected: Invalid URL: undefined/review-run?root_kind=agent_team&root_run_id=team-flat-live
+
+stderr | stores/__tests__/agentTeamRunStore.spec.ts > agentTeamRunStore current rooted execution contract > preserves and unlocks the exact selected draft after allocation failure, then permits one later canonical launch
+Agent WebSocket error: SyntaxError: Invalid URL: undefined/review-run?root_kind=agent_team&root_run_id=team-flat-live
+    at initAsClient (/private/tmp/api101/clone/node_modules/[4m.pnpm[24m/ws@8.22.0/node_modules/[4mws[24m/lib/websocket.js:723:13)
+    at new WebSocket (/private/tmp/api101/clone/node_modules/[4m.pnpm[24m/ws@8.22.0/node_modules/[4mws[24m/lib/websocket.js:101:7)
+    at WebSocketClient.connect [90m(/private/tmp/api101/clone/autobyteus-web/[39mservices/agentStreaming/transport/WebSocketClient.ts:52:17[90m)[39m
+    at AgentStreamingService.connect [90m(/private/tmp/api101/clone/autobyteus-web/[39mservices/agentStreaming/AgentStreamingService.ts:187:19[90m)[39m
+    at AgentRunStreamReconnection.requestConnect [90m(/private/tmp/api101/clone/autobyteus-web/[39mservices/agentStreaming/agentRunStreamReconnection.ts:76:22[90m)[39m
+    at showMemberStream [90m(/private/tmp/api101/clone/autobyteus-web/[39mservices/agentStreaming/memberAgentStreams.ts:117:23[90m)[39m
+    at showTeamMember [90m(/private/tmp/api101/clone/autobyteus-web/[39mservices/teamExecution/teamMemberStreams.ts:19:10[90m)[39m
+    at showFocusedTeamMember [90m(/private/tmp/api101/clone/autobyteus-web/[39mservices/teamExecution/teamMemberStreams.ts:30:3[90m)[39m
+    at markCommittedTeamRunHydrationAuthority [90m(/private/tmp/api101/clone/autobyteus-web/[39mservices/runHydration/teamRunHydrationCommit.ts:15:3[90m)[39m
+    at Proxy.launchDraft [90m(/private/tmp/api101/clone/autobyteus-web/[39mstores/agentTeamRunStore.ts:471:9[90m)[39m
+
+stdout | stores/__tests__/agentTeamRunStore.spec.ts > agentTeamRunStore current rooted execution contract > first-send launch uses the admitted selected draft and sends once to the exact promoted execution
+Agent WebSocket disconnected: Invalid URL: undefined/review-run?root_kind=agent_team&root_run_id=team-flat-live
+
+stderr | stores/__tests__/agentTeamRunStore.spec.ts > agentTeamRunStore current rooted execution contract > first-send launch uses the admitted selected draft and sends once to the exact promoted execution
+Agent WebSocket error: SyntaxError: Invalid URL: undefined/review-run?root_kind=agent_team&root_run_id=team-flat-live
+    at initAsClient (/private/tmp/api101/clone/node_modules/[4m.pnpm[24m/ws@8.22.0/node_modules/[4mws[24m/lib/websocket.js:723:13)
+    at new WebSocket (/private/tmp/api101/clone/node_modules/[4m.pnpm[24m/ws@8.22.0/node_modules/[4mws[24m/lib/websocket.js:101:7)
+    at WebSocketClient.connect [90m(/private/tmp/api101/clone/autobyteus-web/[39mservices/agentStreaming/transport/WebSocketClient.ts:52:17[90m)[39m
+    at AgentStreamingService.connect [90m(/private/tmp/api101/clone/autobyteus-web/[39mservices/agentStreaming/AgentStreamingService.ts:187:19[90m)[39m
+    at AgentRunStreamReconnection.requestConnect [90m(/private/tmp/api101/clone/autobyteus-web/[39mservices/agentStreaming/agentRunStreamReconnection.ts:76:22[90m)[39m
+    at showMemberStream [90m(/private/tmp/api101/clone/autobyteus-web/[39mservices/agentStreaming/memberAgentStreams.ts:117:23[90m)[39m
+    at showTeamMember [90m(/private/tmp/api101/clone/autobyteus-web/[39mservices/teamExecution/teamMemberStreams.ts:19:10[90m)[39m
+    at showFocusedTeamMember [90m(/private/tmp/api101/clone/autobyteus-web/[39mservices/teamExecution/teamMemberStreams.ts:30:3[90m)[39m
+    at markCommittedTeamRunHydrationAuthority [90m(/private/tmp/api101/clone/autobyteus-web/[39mservices/runHydration/teamRunHydrationCommit.ts:15:3[90m)[39m
+    at Proxy.launchDraft [90m(/private/tmp/api101/clone/autobyteus-web/[39mstores/agentTeamRunStore.ts:471:9[90m)[39m
+
+ ✓ stores/__tests__/agentTeamRunStore.spec.ts (33 tests) 122ms
+ ✓ components/agentInput/__tests__/ContextFilePathInputArea.spec.ts (29 tests) 435ms
+stderr | stores/__tests__/agentRunStore.spec.ts
+Warning: KaTeX doesn't work in quirks mode. Make sure your website has a suitable doctype.
+
+stderr | components/workspace/agent/__tests__/ArtifactContentViewer.spec.ts
+Warning: KaTeX doesn't work in quirks mode. Make sure your website has a suitable doctype.
+
+stdout | stores/__tests__/agentRunStore.spec.ts
+serverStore: Initializing server config
+serverStore: Not in Electron environment. Skipping server initialization.
+
+stderr | stores/__tests__/agentRunStore.spec.ts > agentRunStore > publishes the authoritative Error status with exact navigation when preparation fails
+Error sending user input: Error: preparation failed
+    at Proxy.sendUserInputAndSubscribe [90m(/private/tmp/api101/clone/autobyteus-web/[39mstores/agentRunStore.ts:193:19[90m)[39m
+[90m    at processTicksAndRejections (node:internal/process/task_queues:103:5)[39m
+    at [90m/private/tmp/api101/clone/autobyteus-web/[39mstores/__tests__/agentRunStore.spec.ts:305:9
+    at file:///private/tmp/api101/clone/node_modules/[4m.pnpm[24m/@vitest+runner@3.2.7/node_modules/[4m@vitest/runner[24m/dist/chunk-hooks.js:752:20
+
+stderr | stores/__tests__/agentRunStore.spec.ts > agentRunStore > terminateRun should not teardown local runtime when persisted termination fails
+Error terminating run 'run-1': Error: failure
+    at Proxy.terminateRun [90m(/private/tmp/api101/clone/autobyteus-web/[39mstores/agentRunStore.ts:430:17[90m)[39m
+[90m    at processTicksAndRejections (node:internal/process/task_queues:103:5)[39m
+    at [90m/private/tmp/api101/clone/autobyteus-web/[39mstores/__tests__/agentRunStore.spec.ts:509:24
+    at file:///private/tmp/api101/clone/node_modules/[4m.pnpm[24m/@vitest+runner@3.2.7/node_modules/[4m@vitest/runner[24m/dist/chunk-hooks.js:752:20
+
+stderr | stores/__tests__/agentRunStore.spec.ts > agentRunStore > closeAgent should keep context when backend termination fails
+Error terminating run 'run-1': Error: failure
+    at Proxy.terminateRun [90m(/private/tmp/api101/clone/autobyteus-web/[39mstores/agentRunStore.ts:430:17[90m)[39m
+[90m    at processTicksAndRejections (node:internal/process/task_queues:103:5)[39m
+    at Proxy.closeAgent [90m(/private/tmp/api101/clone/autobyteus-web/[39mstores/agentRunStore.ts:462:28[90m)[39m
+    at [90m/private/tmp/api101/clone/autobyteus-web/[39mstores/__tests__/agentRunStore.spec.ts:604:9
+    at file:///private/tmp/api101/clone/node_modules/[4m.pnpm[24m/@vitest+runner@3.2.7/node_modules/[4m@vitest/runner[24m/dist/chunk-hooks.js:752:20
+
+stderr | stores/__tests__/agentRunStore.spec.ts > agentRunStore > activation pending marker (D-14) > clears the marker on a handled failure after promotion
+Error sending user input: Error: finalize failed
+    at [90m/private/tmp/api101/clone/autobyteus-web/[39mstores/__tests__/agentRunStore.spec.ts:692:87
+    at file:///private/tmp/api101/clone/node_modules/[4m.pnpm[24m/@vitest+runner@3.2.7/node_modules/[4m@vitest/runner[24m/dist/chunk-hooks.js:155:11
+    at file:///private/tmp/api101/clone/node_modules/[4m.pnpm[24m/@vitest+runner@3.2.7/node_modules/[4m@vitest/runner[24m/dist/chunk-hooks.js:752:26
+    at file:///private/tmp/api101/clone/node_modules/[4m.pnpm[24m/@vitest+runner@3.2.7/node_modules/[4m@vitest/runner[24m/dist/chunk-hooks.js:1897:20
+    at new Promise (<anonymous>)
+    at runWithTimeout (file:///private/tmp/api101/clone/node_modules/[4m.pnpm[24m/@vitest+runner@3.2.7/node_modules/[4m@vitest/runner[24m/dist/chunk-hooks.js:1863:10)
+    at runTest (file:///private/tmp/api101/clone/node_modules/[4m.pnpm[24m/@vitest+runner@3.2.7/node_modules/[4m@vitest/runner[24m/dist/chunk-hooks.js:1574:12)
+[90m    at processTicksAndRejections (node:internal/process/task_queues:103:5)[39m
+    at runSuite (file:///private/tmp/api101/clone/node_modules/[4m.pnpm[24m/@vitest+runner@3.2.7/node_modules/[4m@vitest/runner[24m/dist/chunk-hooks.js:1729:8)
+    at runSuite (file:///private/tmp/api101/clone/node_modules/[4m.pnpm[24m/@vitest+runner@3.2.7/node_modules/[4m@vitest/runner[24m/dist/chunk-hooks.js:1729:8)
+
+stderr | stores/__tests__/agentRunStore.spec.ts > agentRunStore > activation pending marker (D-14) > clears the marker when the stream connection times out
+Error sending user input: MessageNotDeliveredError: not bound
+    at [90m/private/tmp/api101/clone/autobyteus-web/[39mstores/__tests__/agentRunStore.spec.ts:82:73
+    at callTimer (file:///private/tmp/api101/clone/node_modules/[4m.pnpm[24m/vitest@3.2.7_@types+debug@4.1.12_@types+node@22.19.11_happy-dom@15.11.7_jiti@1.21.7_jsd_4c7f804b6c25cfd5d52af62a0d4b9013/node_modules/[4mvitest[24m/dist/chunks/vi.bdSIJ99Y.js:2211:25)
+    at doTickInner (file:///private/tmp/api101/clone/node_modules/[4m.pnpm[24m/vitest@3.2.7_@types+debug@4.1.12_@types+node@22.19.11_happy-dom@15.11.7_jiti@1.21.7_jsd_4c7f804b6c25cfd5d52af62a0d4b9013/node_modules/[4mvitest[24m/dist/chunks/vi.bdSIJ99Y.js:2814:30)
+    at doTick (file:///private/tmp/api101/clone/node_modules/[4m.pnpm[24m/vitest@3.2.7_@types+debug@4.1.12_@types+node@22.19.11_happy-dom@15.11.7_jiti@1.21.7_jsd_4c7f804b6c25cfd5d52af62a0d4b9013/node_modules/[4mvitest[24m/dist/chunks/vi.bdSIJ99Y.js:2895:21)
+    at Immediate.<anonymous> (file:///private/tmp/api101/clone/node_modules/[4m.pnpm[24m/vitest@3.2.7_@types+debug@4.1.12_@types+node@22.19.11_happy-dom@15.11.7_jiti@1.21.7_jsd_4c7f804b6c25cfd5d52af62a0d4b9013/node_modules/[4mvitest[24m/dist/chunks/vi.bdSIJ99Y.js:2915:30)
+[90m    at processImmediate (node:internal/timers:484:21)[39m {
+  certainty: [32m'not_sent'[39m
+}
+
+ ✓ stores/__tests__/agentRunStore.spec.ts (30 tests) 38ms
+stdout | components/workspace/agent/__tests__/ArtifactContentViewer.spec.ts
+serverStore: Initializing server config
+serverStore: Not in Electron environment. Skipping server initialization.
+
+ ✓ components/workspace/agent/__tests__/ArtifactContentViewer.spec.ts (24 tests) 101ms
+stderr | stores/__tests__/agentOrgRetainedRecovery.spec.ts
+Warning: KaTeX doesn't work in quirks mode. Make sure your website has a suitable doctype.
+
+stderr | components/workspace/collaboration/__tests__/CollaborationMessageReferenceViewer.spec.ts
+Warning: KaTeX doesn't work in quirks mode. Make sure your website has a suitable doctype.
+
+stdout | stores/__tests__/agentOrgRetainedRecovery.spec.ts
+serverStore: Initializing server config
+serverStore: Not in Electron environment. Skipping server initialization.
+
+stdout | components/workspace/collaboration/__tests__/CollaborationMessageReferenceViewer.spec.ts
+serverStore: Initializing server config
+serverStore: Not in Electron environment. Skipping server initialization.
+
+ ✓ stores/__tests__/agentOrgRetainedRecovery.spec.ts (18 tests) 75ms
+ ✓ components/workspace/collaboration/__tests__/CollaborationMessageReferenceViewer.spec.ts (24 tests) 89ms
+stderr | components/mobile/views/__tests__/MobileViews.spec.ts
+Warning: KaTeX doesn't work in quirks mode. Make sure your website has a suitable doctype.
+
+stderr | components/layout/__tests__/RightSideTabs.workspaceTarget.spec.ts
+Warning: KaTeX doesn't work in quirks mode. Make sure your website has a suitable doctype.
+
+stdout | components/mobile/views/__tests__/MobileViews.spec.ts
+serverStore: Initializing server config
+serverStore: Not in Electron environment. Skipping server initialization.
+
+stdout | components/layout/__tests__/RightSideTabs.workspaceTarget.spec.ts
+serverStore: Initializing server config
+serverStore: Not in Electron environment. Skipping server initialization.
+
+stderr | components/mobile/views/__tests__/MobileViews.spec.ts > the phone's view screens read the open target (autobyteus-277 DS-005, REQ-007) > Files > AC-001 a node file (autobyteus-436) opens full screen, read-only, fetched by its absolute path with the phone credential; ← closes it
+Error fetching folder children: Error: Folder children response was missing.
+    at createFolderChildrenError [90m(/private/tmp/api101/clone/autobyteus-web/[39mstores/fileExplorerTreeActions.ts:27:3[90m)[39m
+    at Proxy.fetchFolderChildren [90m(/private/tmp/api101/clone/autobyteus-web/[39mstores/fileExplorerTreeActions.ts:128:15[90m)[39m
+    at resolveWorkspaceForContext [90m(/private/tmp/api101/clone/autobyteus-web/[39mcomposables/mobile/useMobileWorkspaceFileExplorer.ts:142:9[90m)[39m
+
+stderr | components/mobile/views/__tests__/MobileViews.spec.ts > the phone's view screens read the open target (autobyteus-277 DS-005, REQ-007) > Files > AC-004 a missing node file and a folder say so; another failure says the preview could not be opened
+Error fetching folder children: Error: Folder children response was missing.
+    at createFolderChildrenError [90m(/private/tmp/api101/clone/autobyteus-web/[39mstores/fileExplorerTreeActions.ts:27:3[90m)[39m
+    at Proxy.fetchFolderChildren [90m(/private/tmp/api101/clone/autobyteus-web/[39mstores/fileExplorerTreeActions.ts:128:15[90m)[39m
+    at resolveWorkspaceForContext [90m(/private/tmp/api101/clone/autobyteus-web/[39mcomposables/mobile/useMobileWorkspaceFileExplorer.ts:142:9[90m)[39m
+
+stderr | components/mobile/views/__tests__/MobileViews.spec.ts > the phone's view screens read the open target (autobyteus-277 DS-005, REQ-007) > Files > AC-004 a missing node file and a folder say so; another failure says the preview could not be opened
+Error fetching folder children: Error: Folder children response was missing.
+    at createFolderChildrenError [90m(/private/tmp/api101/clone/autobyteus-web/[39mstores/fileExplorerTreeActions.ts:27:3[90m)[39m
+    at Proxy.fetchFolderChildren [90m(/private/tmp/api101/clone/autobyteus-web/[39mstores/fileExplorerTreeActions.ts:128:15[90m)[39m
+    at resolveWorkspaceForContext [90m(/private/tmp/api101/clone/autobyteus-web/[39mcomposables/mobile/useMobileWorkspaceFileExplorer.ts:142:9[90m)[39m
+
+stderr | components/mobile/views/__tests__/MobileViews.spec.ts > the phone's view screens read the open target (autobyteus-277 DS-005, REQ-007) > Files > AC-004 a missing node file and a folder say so; another failure says the preview could not be opened
+Error fetching folder children: Error: Folder children response was missing.
+    at createFolderChildrenError [90m(/private/tmp/api101/clone/autobyteus-web/[39mstores/fileExplorerTreeActions.ts:27:3[90m)[39m
+    at Proxy.fetchFolderChildren [90m(/private/tmp/api101/clone/autobyteus-web/[39mstores/fileExplorerTreeActions.ts:128:15[90m)[39m
+    at resolveWorkspaceForContext [90m(/private/tmp/api101/clone/autobyteus-web/[39mcomposables/mobile/useMobileWorkspaceFileExplorer.ts:142:9[90m)[39m
+
+stderr | components/mobile/views/__tests__/MobileViews.spec.ts > the phone's view screens read the open target (autobyteus-277 DS-005, REQ-007) > Files > a node file that was not there offers Retry, which reads it again and opens it; a folder offers no Retry
+Error fetching folder children: Error: Folder children response was missing.
+    at createFolderChildrenError [90m(/private/tmp/api101/clone/autobyteus-web/[39mstores/fileExplorerTreeActions.ts:27:3[90m)[39m
+    at Proxy.fetchFolderChildren [90m(/private/tmp/api101/clone/autobyteus-web/[39mstores/fileExplorerTreeActions.ts:128:15[90m)[39m
+    at resolveWorkspaceForContext [90m(/private/tmp/api101/clone/autobyteus-web/[39mcomposables/mobile/useMobileWorkspaceFileExplorer.ts:142:9[90m)[39m
+
+stderr | components/mobile/views/__tests__/MobileViews.spec.ts > the phone's view screens read the open target (autobyteus-277 DS-005, REQ-007) > Files > a node file that was not there offers Retry, which reads it again and opens it; a folder offers no Retry
+Error fetching folder children: Error: Folder children response was missing.
+    at createFolderChildrenError [90m(/private/tmp/api101/clone/autobyteus-web/[39mstores/fileExplorerTreeActions.ts:27:3[90m)[39m
+    at Proxy.fetchFolderChildren [90m(/private/tmp/api101/clone/autobyteus-web/[39mstores/fileExplorerTreeActions.ts:128:15[90m)[39m
+    at resolveWorkspaceForContext [90m(/private/tmp/api101/clone/autobyteus-web/[39mcomposables/mobile/useMobileWorkspaceFileExplorer.ts:142:9[90m)[39m
+
+ ✓ components/mobile/views/__tests__/MobileViews.spec.ts (17 tests) 133ms
+stdout | components/layout/__tests__/RightSideTabs.workspaceTarget.spec.ts > retains A while canonical B metadata fails; prior consumers mounted: false
+[FileExplorer] Opening file: A.txt
+
+stdout | components/layout/__tests__/RightSideTabs.workspaceTarget.spec.ts > retains A while canonical B metadata fails; prior consumers mounted: false
+[FileExplorer] Determined file type for "A.txt": Text
+[FileExplorer] Pushed new initial file state: {
+  path: [32m'A.txt'[39m,
+  type: [32m'Text'[39m,
+  mode: [32m'edit'[39m,
+  accessIntent: [1mnull[22m,
+  content: [1mnull[22m,
+  url: [1mnull[22m,
+  contentRevision: [33m0[39m,
+  relativeResourceContext: [1mnull[22m,
+  isLoading: [33mtrue[39m,
+  error: [1mnull[22m
+}
+[FileExplorer] Handling as a workspace path.
+[FileExplorer] Fetching text content for "A.txt" via GraphQL.
+
+stdout | components/layout/__tests__/RightSideTabs.workspaceTarget.spec.ts > retains A while canonical B metadata fails; prior consumers mounted: false
+[FileExplorer] Opening file: C.txt
+
+stdout | components/layout/__tests__/RightSideTabs.workspaceTarget.spec.ts > retains A while canonical B metadata fails; prior consumers mounted: false
+[FileExplorer] Determined file type for "C.txt": Text
+[FileExplorer] Pushed new initial file state: {
+  path: [32m'C.txt'[39m,
+  type: [32m'Text'[39m,
+  mode: [32m'edit'[39m,
+  accessIntent: [1mnull[22m,
+  content: [1mnull[22m,
+  url: [1mnull[22m,
+  contentRevision: [33m0[39m,
+  relativeResourceContext: [1mnull[22m,
+  isLoading: [33mtrue[39m,
+  error: [1mnull[22m
+}
+[FileExplorer] Handling as a workspace path.
+[FileExplorer] Fetching text content for "C.txt" via GraphQL.
+
+stderr | stores/__tests__/workspaceStore.spec.ts
+Warning: KaTeX doesn't work in quirks mode. Make sure your website has a suitable doctype.
+
+stdout | components/layout/__tests__/RightSideTabs.workspaceTarget.spec.ts > retains A while canonical B metadata fails; prior consumers mounted: false
+[FileExplorer] Opening file: B.txt
+
+stdout | components/layout/__tests__/RightSideTabs.workspaceTarget.spec.ts > retains A while canonical B metadata fails; prior consumers mounted: false
+[FileExplorer] Determined file type for "B.txt": Text
+[FileExplorer] Pushed new initial file state: {
+  path: [32m'B.txt'[39m,
+  type: [32m'Text'[39m,
+  mode: [32m'edit'[39m,
+  accessIntent: [1mnull[22m,
+  content: [1mnull[22m,
+  url: [1mnull[22m,
+  contentRevision: [33m0[39m,
+  relativeResourceContext: [1mnull[22m,
+  isLoading: [33mtrue[39m,
+  error: [1mnull[22m
+}
+[FileExplorer] Handling as a workspace path.
+[FileExplorer] Fetching text content for "B.txt" via GraphQL.
+
+stdout | components/layout/__tests__/RightSideTabs.workspaceTarget.spec.ts > retains A while canonical B metadata fails; prior consumers mounted: true
+[FileExplorer] Opening file: A.txt
+
+stdout | components/layout/__tests__/RightSideTabs.workspaceTarget.spec.ts > retains A while canonical B metadata fails; prior consumers mounted: true
+[FileExplorer] Determined file type for "A.txt": Text
+[FileExplorer] Pushed new initial file state: {
+  path: [32m'A.txt'[39m,
+  type: [32m'Text'[39m,
+  mode: [32m'edit'[39m,
+  accessIntent: [1mnull[22m,
+  content: [1mnull[22m,
+  url: [1mnull[22m,
+  contentRevision: [33m0[39m,
+  relativeResourceContext: [1mnull[22m,
+  isLoading: [33mtrue[39m,
+  error: [1mnull[22m
+}
+[FileExplorer] Handling as a workspace path.
+[FileExplorer] Fetching text content for "A.txt" via GraphQL.
+
+stdout | components/layout/__tests__/RightSideTabs.workspaceTarget.spec.ts > retains A while canonical B metadata fails; prior consumers mounted: true
+[FileExplorer] Opening file: C.txt
+
+stdout | components/layout/__tests__/RightSideTabs.workspaceTarget.spec.ts > retains A while canonical B metadata fails; prior consumers mounted: true
+[FileExplorer] Determined file type for "C.txt": Text
+[FileExplorer] Pushed new initial file state: {
+  path: [32m'C.txt'[39m,
+  type: [32m'Text'[39m,
+  mode: [32m'edit'[39m,
+  accessIntent: [1mnull[22m,
+  content: [1mnull[22m,
+  url: [1mnull[22m,
+  contentRevision: [33m0[39m,
+  relativeResourceContext: [1mnull[22m,
+  isLoading: [33mtrue[39m,
+  error: [1mnull[22m
+}
+[FileExplorer] Handling as a workspace path.
+[FileExplorer] Fetching text content for "C.txt" via GraphQL.
+
+stdout | stores/__tests__/workspaceStore.spec.ts
+serverStore: Initializing server config
+serverStore: Not in Electron environment. Skipping server initialization.
+
+stderr | stores/__tests__/workspaceStore.spec.ts > workspaceStore > createWorkspace > throws error if mutation fails
+Error creating workspace metadata: Error: GraphQL Error
+    at Proxy.createWorkspace [90m(/private/tmp/api101/clone/autobyteus-web/[39mstores/workspace.ts:193:17[90m)[39m
+[90m    at processTicksAndRejections (node:internal/process/task_queues:103:5)[39m
+
+stdout | stores/__tests__/workspaceStore.spec.ts > workspaceStore > createWorkspace > replaces stale metadata entries with the same root path and clears file-explorer state
+[Workspace] Disconnected from file system watcher for workspace: stale-ws
+
+stderr | stores/__tests__/workspaceStore.spec.ts > workspaceStore > fetchAllWorkspaces > ignores stale query results when backend binding revision changes mid-flight
+[Workspace] Ignoring workspace query result for stale revision 1; current revision is 2
+
+stdout | stores/__tests__/workspaceStore.spec.ts > workspaceStore > removeWorkspace > removes workspace metadata and clears file explorer live state after backend success
+[Workspace] Disconnected from file system watcher for workspace: ws-remove
+
+stderr | stores/__tests__/workspaceStore.spec.ts > workspaceStore > removeWorkspace > keeps workspace and file explorer state when backend removal fails
+Error removing workspace: Error: Stop active runs before removing this workspace.
+    at removeWorkspaceForStore [90m(/private/tmp/api101/clone/autobyteus-web/[39mstores/workspaceRemovalActions.ts:40:11[90m)[39m
+[90m    at processTicksAndRejections (node:internal/process/task_queues:103:5)[39m
+    at Proxy.removeWorkspace [90m(/private/tmp/api101/clone/autobyteus-web/[39mstores/workspace.ts:221:16[90m)[39m
+
+stdout | stores/__tests__/workspaceStore.spec.ts > workspaceStore > resetWorkspaceStateForBackendContextChange > disconnects all streams and clears metadata/file-explorer state without reload
+[Workspace] Resetting workspace state due to backend_context_changed
+[Workspace] Disconnected from file system watcher for workspace: ws-1
+
+stdout | stores/__tests__/workspaceStore.spec.ts > workspaceStore > file explorer live sessions > opens one stream for multiple visible consumers and disconnects after final release
+[Workspace] Connecting to file system changes for workspace: ws-1
+[Workspace] Disconnected from file system watcher for workspace: ws-1
+
+stdout | stores/__tests__/workspaceStore.spec.ts > workspaceStore > file explorer live sessions > returns an idempotent release function for duplicate consumer acquisition
+[Workspace] Connecting to file system changes for workspace: ws-1
+[Workspace] Disconnected from file system watcher for workspace: ws-1
+
+stdout | stores/__tests__/workspaceStore.spec.ts > workspaceStore > file explorer live sessions > refreshes already-open folders in fileExplorerStore when a visible file explorer is reacquired
+[Workspace] Connecting to file system changes for workspace: ws-1
+
+stdout | stores/__tests__/workspaceStore.spec.ts > workspaceStore > file explorer live sessions > aborts snapshot refresh generation and ignores late folder responses after final release
+[Workspace] Connecting to file system changes for workspace: ws-1
+[Workspace] Disconnected from file system watcher for workspace: ws-1
+
+ ✓ stores/__tests__/workspaceStore.spec.ts (14 tests) 33ms
+stdout | components/layout/__tests__/RightSideTabs.workspaceTarget.spec.ts > retains A while canonical B metadata fails; prior consumers mounted: true
+[FileExplorer] Opening file: B.txt
+
+stdout | components/layout/__tests__/RightSideTabs.workspaceTarget.spec.ts > retains A while canonical B metadata fails; prior consumers mounted: true
+[FileExplorer] Determined file type for "B.txt": Text
+[FileExplorer] Pushed new initial file state: {
+  path: [32m'B.txt'[39m,
+  type: [32m'Text'[39m,
+  mode: [32m'edit'[39m,
+  accessIntent: [1mnull[22m,
+  content: [1mnull[22m,
+  url: [1mnull[22m,
+  contentRevision: [33m0[39m,
+  relativeResourceContext: [1mnull[22m,
+  isLoading: [33mtrue[39m,
+  error: [1mnull[22m
+}
+[FileExplorer] Handling as a workspace path.
+[FileExplorer] Fetching text content for "B.txt" via GraphQL.
+
+stdout | components/layout/__tests__/RightSideTabs.workspaceTarget.spec.ts > binds native preview visibly to selected B with null metadata; known ID: false
+[FileExplorer] Opening file: /workspace/B/user.md
+
+stdout | components/layout/__tests__/RightSideTabs.workspaceTarget.spec.ts > binds native preview visibly to selected B with null metadata; known ID: false
+[FileExplorer] Determined file type for "/workspace/B/user.md": Text
+[FileExplorer] Pushed new initial file state: {
+  path: [32m'/workspace/B/user.md'[39m,
+  type: [32m'Text'[39m,
+  mode: [32m'preview'[39m,
+  accessIntent: [1mnull[22m,
+  content: [1mnull[22m,
+  url: [1mnull[22m,
+  contentRevision: [33m0[39m,
+  relativeResourceContext: [1mnull[22m,
+  isLoading: [33mtrue[39m,
+  error: [1mnull[22m
+}
+[FileExplorer] Handling as a local absolute path in Electron.
+
+stdout | components/layout/__tests__/RightSideTabs.workspaceTarget.spec.ts > binds native preview visibly to selected B with null metadata; known ID: false
+[FileExplorer] Opening file: /workspace/B/brief.md
+
+stdout | components/layout/__tests__/RightSideTabs.workspaceTarget.spec.ts > binds native preview visibly to selected B with null metadata; known ID: false
+[FileExplorer] Determined file type for "/workspace/B/brief.md": Text
+[FileExplorer] Pushed new initial file state: {
+  path: [32m'/workspace/B/brief.md'[39m,
+  type: [32m'Text'[39m,
+  mode: [32m'preview'[39m,
+  accessIntent: { source: [32m'event-monitor'[39m, readOnly: [33mtrue[39m },
+  content: [1mnull[22m,
+  url: [1mnull[22m,
+  contentRevision: [33m0[39m,
+  relativeResourceContext: [1mnull[22m,
+  isLoading: [33mtrue[39m,
+  error: [1mnull[22m
+}
+[FileExplorer] Handling as a local absolute path in Electron.
+
+stdout | components/layout/__tests__/RightSideTabs.workspaceTarget.spec.ts > binds native preview visibly to selected B with null metadata; known ID: false
+[FileExplorer] Opening file: /workspace/B/brief.md
+[FileExplorer] Handling as a local absolute path in Electron.
+
+stdout | components/layout/__tests__/RightSideTabs.workspaceTarget.spec.ts > binds native preview visibly to selected B with null metadata; known ID: true
+[FileExplorer] Opening file: /workspace/B/user.md
+
+stdout | components/layout/__tests__/RightSideTabs.workspaceTarget.spec.ts > binds native preview visibly to selected B with null metadata; known ID: true
+[FileExplorer] Determined file type for "/workspace/B/user.md": Text
+[FileExplorer] Pushed new initial file state: {
+  path: [32m'/workspace/B/user.md'[39m,
+  type: [32m'Text'[39m,
+  mode: [32m'preview'[39m,
+  accessIntent: [1mnull[22m,
+  content: [1mnull[22m,
+  url: [1mnull[22m,
+  contentRevision: [33m0[39m,
+  relativeResourceContext: [1mnull[22m,
+  isLoading: [33mtrue[39m,
+  error: [1mnull[22m
+}
+[FileExplorer] Handling as a local absolute path in Electron.
+
+stdout | components/layout/__tests__/RightSideTabs.workspaceTarget.spec.ts > binds native preview visibly to selected B with null metadata; known ID: true
+[FileExplorer] Opening file: /workspace/B/brief.md
+
+stdout | components/layout/__tests__/RightSideTabs.workspaceTarget.spec.ts > binds native preview visibly to selected B with null metadata; known ID: true
+[FileExplorer] Determined file type for "/workspace/B/brief.md": Text
+[FileExplorer] Pushed new initial file state: {
+  path: [32m'/workspace/B/brief.md'[39m,
+  type: [32m'Text'[39m,
+  mode: [32m'preview'[39m,
+  accessIntent: { source: [32m'event-monitor'[39m, readOnly: [33mtrue[39m },
+  content: [1mnull[22m,
+  url: [1mnull[22m,
+  contentRevision: [33m0[39m,
+  relativeResourceContext: [1mnull[22m,
+  isLoading: [33mtrue[39m,
+  error: [1mnull[22m
+}
+[FileExplorer] Handling as a local absolute path in Electron.
+
+stdout | components/layout/__tests__/RightSideTabs.workspaceTarget.spec.ts > binds native preview visibly to selected B with null metadata; known ID: true
+[FileExplorer] Opening file: /workspace/B/brief.md
+[FileExplorer] Handling as a local absolute path in Electron.
+
+ ✓ components/layout/__tests__/RightSideTabs.workspaceTarget.spec.ts (4 tests) 1258ms
+   ✓ retains A while canonical B metadata fails; prior consumers mounted: false  635ms
+   ✓ retains A while canonical B metadata fails; prior consumers mounted: true  592ms
+stderr | components/agentInput/__tests__/AgentUserInputTextArea.spec.ts
+Warning: KaTeX doesn't work in quirks mode. Make sure your website has a suitable doctype.
+
+stderr | components/layout/__tests__/WorkspaceToolShell.spec.ts
+Warning: KaTeX doesn't work in quirks mode. Make sure your website has a suitable doctype.
+
+stdout | components/agentInput/__tests__/AgentUserInputTextArea.spec.ts
+serverStore: Initializing server config
+serverStore: Not in Electron environment. Skipping server initialization.
+
+stdout | components/layout/__tests__/WorkspaceToolShell.spec.ts
+serverStore: Initializing server config
+serverStore: Not in Electron environment. Skipping server initialization.
+
+ ✓ components/agentInput/__tests__/AgentUserInputTextArea.spec.ts (20 tests) 218ms
+stdout | components/layout/__tests__/WorkspaceToolShell.spec.ts > one activation visibly reveals selected B read-only: ordinary first host
+[FileExplorer] Opening file: /workspace/B/brief.md
+
+stdout | components/layout/__tests__/WorkspaceToolShell.spec.ts > one activation visibly reveals selected B read-only: ordinary first host
+[FileExplorer] Determined file type for "/workspace/B/brief.md": Text
+[FileExplorer] Pushed new initial file state: {
+  path: [32m'/workspace/B/brief.md'[39m,
+  type: [32m'Text'[39m,
+  mode: [32m'preview'[39m,
+  accessIntent: { source: [32m'event-monitor'[39m, readOnly: [33mtrue[39m },
+  content: [1mnull[22m,
+  url: [1mnull[22m,
+  contentRevision: [33m0[39m,
+  relativeResourceContext: [1mnull[22m,
+  isLoading: [33mtrue[39m,
+  error: [1mnull[22m
+}
+[FileExplorer] Handling as a local absolute path in Electron.
+
+stdout | components/layout/__tests__/WorkspaceToolShell.spec.ts > one activation visibly reveals selected B read-only: ordinary first host
+[FileExplorer] Opening file: /workspace/B/brief.md
+[FileExplorer] Handling as a local absolute path in Electron.
+
+stdout | components/layout/__tests__/WorkspaceToolShell.spec.ts > one activation visibly reveals selected B read-only: narrow
+[FileExplorer] Opening file: /workspace/B/brief.md
+
+stdout | components/layout/__tests__/WorkspaceToolShell.spec.ts > one activation visibly reveals selected B read-only: narrow
+[FileExplorer] Determined file type for "/workspace/B/brief.md": Text
+[FileExplorer] Pushed new initial file state: {
+  path: [32m'/workspace/B/brief.md'[39m,
+  type: [32m'Text'[39m,
+  mode: [32m'preview'[39m,
+  accessIntent: { source: [32m'event-monitor'[39m, readOnly: [33mtrue[39m },
+  content: [1mnull[22m,
+  url: [1mnull[22m,
+  contentRevision: [33m0[39m,
+  relativeResourceContext: [1mnull[22m,
+  isLoading: [33mtrue[39m,
+  error: [1mnull[22m
+}
+[FileExplorer] Handling as a local absolute path in Electron.
+
+stdout | components/layout/__tests__/WorkspaceToolShell.spec.ts > one activation visibly reveals selected B read-only: narrow
+[FileExplorer] Opening file: /workspace/B/brief.md
+[FileExplorer] Handling as a local absolute path in Electron.
+
+stdout | components/layout/__tests__/WorkspaceToolShell.spec.ts > one activation visibly reveals selected B read-only: short height
+[FileExplorer] Opening file: /workspace/B/brief.md
+
+stdout | components/layout/__tests__/WorkspaceToolShell.spec.ts > one activation visibly reveals selected B read-only: short height
+[FileExplorer] Determined file type for "/workspace/B/brief.md": Text
+[FileExplorer] Pushed new initial file state: {
+  path: [32m'/workspace/B/brief.md'[39m,
+  type: [32m'Text'[39m,
+  mode: [32m'preview'[39m,
+  accessIntent: { source: [32m'event-monitor'[39m, readOnly: [33mtrue[39m },
+  content: [1mnull[22m,
+  url: [1mnull[22m,
+  contentRevision: [33m0[39m,
+  relativeResourceContext: [1mnull[22m,
+  isLoading: [33mtrue[39m,
+  error: [1mnull[22m
+}
+[FileExplorer] Handling as a local absolute path in Electron.
+
+stdout | components/layout/__tests__/WorkspaceToolShell.spec.ts > one activation visibly reveals selected B read-only: short height
+[FileExplorer] Opening file: /workspace/B/brief.md
+[FileExplorer] Handling as a local absolute path in Electron.
+
+stdout | components/layout/__tests__/WorkspaceToolShell.spec.ts > one activation visibly reveals selected B read-only: wide visible dock
+[FileExplorer] Opening file: /workspace/B/brief.md
+
+stdout | components/layout/__tests__/WorkspaceToolShell.spec.ts > one activation visibly reveals selected B read-only: wide visible dock
+[FileExplorer] Determined file type for "/workspace/B/brief.md": Text
+[FileExplorer] Pushed new initial file state: {
+  path: [32m'/workspace/B/brief.md'[39m,
+  type: [32m'Text'[39m,
+  mode: [32m'preview'[39m,
+  accessIntent: { source: [32m'event-monitor'[39m, readOnly: [33mtrue[39m },
+  content: [1mnull[22m,
+  url: [1mnull[22m,
+  contentRevision: [33m0[39m,
+  relativeResourceContext: [1mnull[22m,
+  isLoading: [33mtrue[39m,
+  error: [1mnull[22m
+}
+[FileExplorer] Handling as a local absolute path in Electron.
+
+stdout | components/layout/__tests__/WorkspaceToolShell.spec.ts > one activation visibly reveals selected B read-only: wide user-hidden redocks
+[FileExplorer] Opening file: /workspace/B/brief.md
+
+stdout | components/layout/__tests__/WorkspaceToolShell.spec.ts > one activation visibly reveals selected B read-only: wide user-hidden redocks
+[FileExplorer] Determined file type for "/workspace/B/brief.md": Text
+[FileExplorer] Pushed new initial file state: {
+  path: [32m'/workspace/B/brief.md'[39m,
+  type: [32m'Text'[39m,
+  mode: [32m'preview'[39m,
+  accessIntent: { source: [32m'event-monitor'[39m, readOnly: [33mtrue[39m },
+  content: [1mnull[22m,
+  url: [1mnull[22m,
+  contentRevision: [33m0[39m,
+  relativeResourceContext: [1mnull[22m,
+  isLoading: [33mtrue[39m,
+  error: [1mnull[22m
+}
+[FileExplorer] Handling as a local absolute path in Electron.
+
+stdout | components/layout/__tests__/WorkspaceToolShell.spec.ts > reveals the stored ordinary error on the fresh drawer with one activation: local-file-preview:unavailable
+[FileExplorer] Opening file: /workspace/B/missing.md
+
+stdout | components/layout/__tests__/WorkspaceToolShell.spec.ts > reveals the stored ordinary error on the fresh drawer with one activation: local-file-preview:unavailable
+[FileExplorer] Determined file type for "/workspace/B/missing.md": Text
+[FileExplorer] Pushed new initial file state: {
+  path: [32m'/workspace/B/missing.md'[39m,
+  type: [32m'Text'[39m,
+  mode: [32m'preview'[39m,
+  accessIntent: { source: [32m'event-monitor'[39m, readOnly: [33mtrue[39m },
+  content: [1mnull[22m,
+  url: [1mnull[22m,
+  contentRevision: [33m0[39m,
+  relativeResourceContext: [1mnull[22m,
+  isLoading: [33mtrue[39m,
+  error: [1mnull[22m
+}
+[FileExplorer] Handling as a local absolute path in Electron.
+
+stdout | components/layout/__tests__/WorkspaceToolShell.spec.ts > reveals the stored ordinary error on the fresh drawer with one activation: local-file-preview:not-regular-file
+[FileExplorer] Opening file: /workspace/B/missing.md
+
+stdout | components/layout/__tests__/WorkspaceToolShell.spec.ts > reveals the stored ordinary error on the fresh drawer with one activation: local-file-preview:not-regular-file
+[FileExplorer] Determined file type for "/workspace/B/missing.md": Text
+[FileExplorer] Pushed new initial file state: {
+  path: [32m'/workspace/B/missing.md'[39m,
+  type: [32m'Text'[39m,
+  mode: [32m'preview'[39m,
+  accessIntent: { source: [32m'event-monitor'[39m, readOnly: [33mtrue[39m },
+  content: [1mnull[22m,
+  url: [1mnull[22m,
+  contentRevision: [33m0[39m,
+  relativeResourceContext: [1mnull[22m,
+  isLoading: [33mtrue[39m,
+  error: [1mnull[22m
+}
+[FileExplorer] Handling as a local absolute path in Electron.
+
+stderr | components/layout/__tests__/WorkspaceToolShell.spec.ts > real monitor lazily imports the real launcher and reveals the setup-bound fresh Files host
+Your picture could not be read. TypeError: Cannot read properties of undefined (reading 'agentRunId')
+    at Object.<anonymous> [90m(/private/tmp/api101/clone/autobyteus-web/[39mcomponents/layout/__tests__/WorkspaceToolShell.spec.ts:76:19[90m)[39m
+    at Object.mockCall (file:///private/tmp/api101/clone/node_modules/[4m.pnpm[24m/@vitest+spy@3.2.7/node_modules/[4m@vitest/spy[24m/dist/index.js:96:15)
+    at Object.spy [as query] (file:///private/tmp/api101/clone/node_modules/[4m.pnpm[24m/tinyspy@4.0.6/node_modules/[4mtinyspy[24m/dist/index.js:47:80)
+    at [90m/private/tmp/api101/clone/autobyteus-web/[39mstores/personProfileStore.ts:25:37
+
+stdout | components/layout/__tests__/WorkspaceToolShell.spec.ts > real monitor lazily imports the real launcher and reveals the setup-bound fresh Files host
+[FileExplorer] Opening file: /workspace/B/brief.md
+
+stdout | components/layout/__tests__/WorkspaceToolShell.spec.ts > real monitor lazily imports the real launcher and reveals the setup-bound fresh Files host
+[FileExplorer] Determined file type for "/workspace/B/brief.md": Text
+[FileExplorer] Pushed new initial file state: {
+  path: [32m'/workspace/B/brief.md'[39m,
+  type: [32m'Text'[39m,
+  mode: [32m'preview'[39m,
+  accessIntent: { source: [32m'event-monitor'[39m, readOnly: [33mtrue[39m },
+  content: [1mnull[22m,
+  url: [1mnull[22m,
+  contentRevision: [33m0[39m,
+  relativeResourceContext: [1mnull[22m,
+  isLoading: [33mtrue[39m,
+  error: [1mnull[22m
+}
+[FileExplorer] Handling as a local absolute path in Electron.
+
+stderr | components/layout/__tests__/WorkspaceToolShell.spec.ts > real lazy monitor does not reveal/focus obsolete content after run-switch
+Your picture could not be read. TypeError: Cannot read properties of undefined (reading 'agentRunId')
+    at Object.<anonymous> [90m(/private/tmp/api101/clone/autobyteus-web/[39mcomponents/layout/__tests__/WorkspaceToolShell.spec.ts:76:19[90m)[39m
+    at Object.mockCall (file:///private/tmp/api101/clone/node_modules/[4m.pnpm[24m/@vitest+spy@3.2.7/node_modules/[4m@vitest/spy[24m/dist/index.js:96:15)
+    at Object.spy [as query] (file:///private/tmp/api101/clone/node_modules/[4m.pnpm[24m/tinyspy@4.0.6/node_modules/[4mtinyspy[24m/dist/index.js:47:80)
+    at [90m/private/tmp/api101/clone/autobyteus-web/[39mstores/personProfileStore.ts:25:37
+
+stdout | components/layout/__tests__/WorkspaceToolShell.spec.ts > real lazy monitor does not reveal/focus obsolete content after run-switch
+[FileExplorer] Opening file: /workspace/B/brief.md
+
+stdout | components/layout/__tests__/WorkspaceToolShell.spec.ts > real lazy monitor does not reveal/focus obsolete content after run-switch
+[FileExplorer] Determined file type for "/workspace/B/brief.md": Text
+[FileExplorer] Pushed new initial file state: {
+  path: [32m'/workspace/B/brief.md'[39m,
+  type: [32m'Text'[39m,
+  mode: [32m'preview'[39m,
+  accessIntent: { source: [32m'event-monitor'[39m, readOnly: [33mtrue[39m },
+  content: [1mnull[22m,
+  url: [1mnull[22m,
+  contentRevision: [33m0[39m,
+  relativeResourceContext: [1mnull[22m,
+  isLoading: [33mtrue[39m,
+  error: [1mnull[22m
+}
+[FileExplorer] Handling as a local absolute path in Electron.
+
+stderr | components/layout/__tests__/WorkspaceToolShell.spec.ts > real lazy monitor does not reveal/focus obsolete content after monitor-unmount
+Your picture could not be read. TypeError: Cannot read properties of undefined (reading 'agentRunId')
+    at Object.<anonymous> [90m(/private/tmp/api101/clone/autobyteus-web/[39mcomponents/layout/__tests__/WorkspaceToolShell.spec.ts:76:19[90m)[39m
+    at Object.mockCall (file:///private/tmp/api101/clone/node_modules/[4m.pnpm[24m/@vitest+spy@3.2.7/node_modules/[4m@vitest/spy[24m/dist/index.js:96:15)
+    at Object.spy [as query] (file:///private/tmp/api101/clone/node_modules/[4m.pnpm[24m/tinyspy@4.0.6/node_modules/[4mtinyspy[24m/dist/index.js:47:80)
+    at [90m/private/tmp/api101/clone/autobyteus-web/[39mstores/personProfileStore.ts:25:37
+
+stdout | components/layout/__tests__/WorkspaceToolShell.spec.ts > real lazy monitor does not reveal/focus obsolete content after monitor-unmount
+[FileExplorer] Opening file: /workspace/B/brief.md
+
+stdout | components/layout/__tests__/WorkspaceToolShell.spec.ts > real lazy monitor does not reveal/focus obsolete content after monitor-unmount
+[FileExplorer] Determined file type for "/workspace/B/brief.md": Text
+[FileExplorer] Pushed new initial file state: {
+  path: [32m'/workspace/B/brief.md'[39m,
+  type: [32m'Text'[39m,
+  mode: [32m'preview'[39m,
+  accessIntent: { source: [32m'event-monitor'[39m, readOnly: [33mtrue[39m },
+  content: [1mnull[22m,
+  url: [1mnull[22m,
+  contentRevision: [33m0[39m,
+  relativeResourceContext: [1mnull[22m,
+  isLoading: [33mtrue[39m,
+  error: [1mnull[22m
+}
+[FileExplorer] Handling as a local absolute path in Electron.
+
+stderr | components/layout/__tests__/WorkspaceToolShell.spec.ts > actual selected mapper/Files boundary remote-electron, inside true (outside: a node file, autobyteus-471)
+Your picture could not be read. TypeError: Cannot read properties of undefined (reading 'agentRunId')
+    at [90m/private/tmp/api101/clone/autobyteus-web/[39mcomponents/layout/__tests__/WorkspaceToolShell.spec.ts:76:19
+    at Object.<anonymous> [90m(/private/tmp/api101/clone/autobyteus-web/[39mcomponents/layout/__tests__/WorkspaceToolShell.spec.ts:253:45[90m)[39m
+    at Object.mockCall (file:///private/tmp/api101/clone/node_modules/[4m.pnpm[24m/@vitest+spy@3.2.7/node_modules/[4m@vitest/spy[24m/dist/index.js:96:15)
+    at Object.spy [as query] (file:///private/tmp/api101/clone/node_modules/[4m.pnpm[24m/tinyspy@4.0.6/node_modules/[4mtinyspy[24m/dist/index.js:47:80)
+    at [90m/private/tmp/api101/clone/autobyteus-web/[39mstores/personProfileStore.ts:25:37
+
+stdout | components/layout/__tests__/WorkspaceToolShell.spec.ts > actual selected mapper/Files boundary remote-electron, inside true (outside: a node file, autobyteus-471)
+[FileExplorer] Opening file: brief.md
+
+stdout | components/layout/__tests__/WorkspaceToolShell.spec.ts > actual selected mapper/Files boundary remote-electron, inside true (outside: a node file, autobyteus-471)
+[FileExplorer] Determined file type for "brief.md": Text
+[FileExplorer] Pushed new initial file state: {
+  path: [32m'brief.md'[39m,
+  type: [32m'Text'[39m,
+  mode: [32m'preview'[39m,
+  accessIntent: { source: [32m'event-monitor'[39m, readOnly: [33mtrue[39m },
+  content: [1mnull[22m,
+  url: [1mnull[22m,
+  contentRevision: [33m0[39m,
+  relativeResourceContext: [1mnull[22m,
+  isLoading: [33mtrue[39m,
+  error: [1mnull[22m
+}
+[FileExplorer] Handling as a workspace path.
+[FileExplorer] Fetching text content for "brief.md" via GraphQL.
+
+stderr | components/layout/__tests__/WorkspaceToolShell.spec.ts > actual selected mapper/Files boundary remote-electron, inside false (outside: a node file, autobyteus-471)
+Your picture could not be read. TypeError: Cannot read properties of undefined (reading 'agentRunId')
+    at [90m/private/tmp/api101/clone/autobyteus-web/[39mcomponents/layout/__tests__/WorkspaceToolShell.spec.ts:76:19
+    at Object.<anonymous> [90m(/private/tmp/api101/clone/autobyteus-web/[39mcomponents/layout/__tests__/WorkspaceToolShell.spec.ts:253:45[90m)[39m
+    at Object.mockCall (file:///private/tmp/api101/clone/node_modules/[4m.pnpm[24m/@vitest+spy@3.2.7/node_modules/[4m@vitest/spy[24m/dist/index.js:96:15)
+    at Object.spy [as query] (file:///private/tmp/api101/clone/node_modules/[4m.pnpm[24m/tinyspy@4.0.6/node_modules/[4mtinyspy[24m/dist/index.js:47:80)
+    at [90m/private/tmp/api101/clone/autobyteus-web/[39mstores/personProfileStore.ts:25:37
+
+stdout | components/layout/__tests__/WorkspaceToolShell.spec.ts > actual selected mapper/Files boundary remote-electron, inside false (outside: a node file, autobyteus-471)
+[FileExplorer] Opening file: /workspace/A/private.md
+
+stdout | components/layout/__tests__/WorkspaceToolShell.spec.ts > actual selected mapper/Files boundary remote-electron, inside false (outside: a node file, autobyteus-471)
+[FileExplorer] Determined file type for "/workspace/A/private.md": Text
+[FileExplorer] Pushed new initial file state: {
+  path: [32m'/workspace/A/private.md'[39m,
+  type: [32m'Text'[39m,
+  mode: [32m'preview'[39m,
+  accessIntent: { source: [32m'event-monitor'[39m, readOnly: [33mtrue[39m },
+  content: [1mnull[22m,
+  url: [1mnull[22m,
+  contentRevision: [33m0[39m,
+  relativeResourceContext: [1mnull[22m,
+  isLoading: [33mtrue[39m,
+  error: [1mnull[22m
+}
+
+stderr | components/layout/__tests__/WorkspaceToolShell.spec.ts > actual selected mapper/Files boundary embedded-no-bridge, inside true (outside: a node file, autobyteus-471)
+Your picture could not be read. TypeError: Cannot read properties of undefined (reading 'agentRunId')
+    at [90m/private/tmp/api101/clone/autobyteus-web/[39mcomponents/layout/__tests__/WorkspaceToolShell.spec.ts:76:19
+    at Object.<anonymous> [90m(/private/tmp/api101/clone/autobyteus-web/[39mcomponents/layout/__tests__/WorkspaceToolShell.spec.ts:253:45[90m)[39m
+    at Object.mockCall (file:///private/tmp/api101/clone/node_modules/[4m.pnpm[24m/@vitest+spy@3.2.7/node_modules/[4m@vitest/spy[24m/dist/index.js:96:15)
+    at Object.spy [as query] (file:///private/tmp/api101/clone/node_modules/[4m.pnpm[24m/tinyspy@4.0.6/node_modules/[4mtinyspy[24m/dist/index.js:47:80)
+    at [90m/private/tmp/api101/clone/autobyteus-web/[39mstores/personProfileStore.ts:25:37
+
+stdout | components/layout/__tests__/WorkspaceToolShell.spec.ts > actual selected mapper/Files boundary embedded-no-bridge, inside true (outside: a node file, autobyteus-471)
+[FileExplorer] Opening file: brief.md
+
+stdout | components/layout/__tests__/WorkspaceToolShell.spec.ts > actual selected mapper/Files boundary embedded-no-bridge, inside true (outside: a node file, autobyteus-471)
+[FileExplorer] Determined file type for "brief.md": Text
+[FileExplorer] Pushed new initial file state: {
+  path: [32m'brief.md'[39m,
+  type: [32m'Text'[39m,
+  mode: [32m'preview'[39m,
+  accessIntent: { source: [32m'event-monitor'[39m, readOnly: [33mtrue[39m },
+  content: [1mnull[22m,
+  url: [1mnull[22m,
+  contentRevision: [33m0[39m,
+  relativeResourceContext: [1mnull[22m,
+  isLoading: [33mtrue[39m,
+  error: [1mnull[22m
+}
+[FileExplorer] Handling as a workspace path.
+[FileExplorer] Fetching text content for "brief.md" via GraphQL.
+
+stderr | components/layout/__tests__/WorkspaceToolShell.spec.ts > actual selected mapper/Files boundary embedded-no-bridge, inside false (outside: a node file, autobyteus-471)
+Your picture could not be read. TypeError: Cannot read properties of undefined (reading 'agentRunId')
+    at [90m/private/tmp/api101/clone/autobyteus-web/[39mcomponents/layout/__tests__/WorkspaceToolShell.spec.ts:76:19
+    at Object.<anonymous> [90m(/private/tmp/api101/clone/autobyteus-web/[39mcomponents/layout/__tests__/WorkspaceToolShell.spec.ts:253:45[90m)[39m
+    at Object.mockCall (file:///private/tmp/api101/clone/node_modules/[4m.pnpm[24m/@vitest+spy@3.2.7/node_modules/[4m@vitest/spy[24m/dist/index.js:96:15)
+    at Object.spy [as query] (file:///private/tmp/api101/clone/node_modules/[4m.pnpm[24m/tinyspy@4.0.6/node_modules/[4mtinyspy[24m/dist/index.js:47:80)
+    at [90m/private/tmp/api101/clone/autobyteus-web/[39mstores/personProfileStore.ts:25:37
+
+stdout | components/layout/__tests__/WorkspaceToolShell.spec.ts > actual selected mapper/Files boundary embedded-no-bridge, inside false (outside: a node file, autobyteus-471)
+[FileExplorer] Opening file: /workspace/A/private.md
+
+stdout | components/layout/__tests__/WorkspaceToolShell.spec.ts > actual selected mapper/Files boundary embedded-no-bridge, inside false (outside: a node file, autobyteus-471)
+[FileExplorer] Determined file type for "/workspace/A/private.md": Text
+[FileExplorer] Pushed new initial file state: {
+  path: [32m'/workspace/A/private.md'[39m,
+  type: [32m'Text'[39m,
+  mode: [32m'preview'[39m,
+  accessIntent: { source: [32m'event-monitor'[39m, readOnly: [33mtrue[39m },
+  content: [1mnull[22m,
+  url: [1mnull[22m,
+  contentRevision: [33m0[39m,
+  relativeResourceContext: [1mnull[22m,
+  isLoading: [33mtrue[39m,
+  error: [1mnull[22m
+}
+
+ ✓ components/layout/__tests__/WorkspaceToolShell.spec.ts (15 tests) 394ms
+stderr | components/fileExplorer/__tests__/FileExplorer.spec.ts
+Warning: KaTeX doesn't work in quirks mode. Make sure your website has a suitable doctype.
+
+stdout | components/fileExplorer/__tests__/FileExplorer.spec.ts
+serverStore: Initializing server config
+serverStore: Not in Electron environment. Skipping server initialization.
+
+stderr | services/agentOrgExecution/__tests__/agentOrgContextFiles.spec.ts
+Warning: KaTeX doesn't work in quirks mode. Make sure your website has a suitable doctype.
+
+ ✓ components/fileExplorer/__tests__/FileExplorer.spec.ts (10 tests) 188ms
+stdout | services/agentOrgExecution/__tests__/agentOrgContextFiles.spec.ts
+serverStore: Initializing server config
+serverStore: Not in Electron environment. Skipping server initialization.
+
+stderr | services/agentOrgExecution/__tests__/agentOrgContextFiles.spec.ts > actual shared Org file input -> active target -> attachment upload owner > reports upload failure without replay and preserves a newer real textarea draft
+Context file upload failed for 'notes.txt': ContextFileUploadError: Context file upload failed: other
+    at contextFileUploadErrorFromAxios [90m(/private/tmp/api101/clone/autobyteus-web/[39mutils/contextFiles/contextFileUploadFailure.ts:34:42[90m)[39m
+    at Proxy.uploadAttachment [90m(/private/tmp/api101/clone/autobyteus-web/[39mstores/contextFileUploadStore.ts:91:15[90m)[39m
+    at [90m/private/tmp/api101/clone/autobyteus-web/[39mcomposables/useContextAttachmentComposer.ts:369:30
+    at async Promise.all (index 0)
+    at uploadFiles [90m(/private/tmp/api101/clone/autobyteus-web/[39mcomposables/useContextAttachmentComposer.ts:348:5[90m)[39m
+    at onFileSelect [90m(/private/tmp/api101/clone/autobyteus-web/[39mcomponents/agentInput/ContextFilePathInputArea.vue:357:5[90m)[39m {
+  failure: { reason: [32m'other'[39m }
+}
+
+stderr | services/agentOrgExecution/__tests__/agentOrgContextFiles.spec.ts > actual shared Org file input -> active target -> attachment upload owner > reports finalize failure without replay and preserves a newer real textarea draft
+Failed to send message via activeContextStore: Error: finalize rejected
+    at [90m/private/tmp/api101/clone/autobyteus-web/[39mservices/agentOrgExecution/__tests__/agentOrgContextFiles.spec.ts:214:12
+    at file:///private/tmp/api101/clone/node_modules/[4m.pnpm[24m/@vitest+runner@3.2.7/node_modules/[4m@vitest/runner[24m/dist/chunk-hooks.js:752:20
+
+stderr | services/agentOrgExecution/__tests__/agentOrgContextFiles.spec.ts > actual shared Org file input -> active target -> attachment upload owner > reports finalize failure without replay and preserves a newer real textarea draft
+Error sending requirement: Error: finalize rejected
+    at [90m/private/tmp/api101/clone/autobyteus-web/[39mservices/agentOrgExecution/__tests__/agentOrgContextFiles.spec.ts:214:12
+    at file:///private/tmp/api101/clone/node_modules/[4m.pnpm[24m/@vitest+runner@3.2.7/node_modules/[4m@vitest/runner[24m/dist/chunk-hooks.js:752:20
+
+stderr | services/agentOrgExecution/__tests__/agentOrgContextFiles.spec.ts > actual shared Org file input -> active target -> attachment upload owner > restores a finalized attachment after rejected Send and opens/removes it without deleting the retained file
+Failed to send message via activeContextStore: Error: Input rejected
+    at AgentOrgPendingCommands.acknowledge [90m(/private/tmp/api101/clone/autobyteus-web/[39mservices/agentOrgExecution/agentOrgPendingCommands.ts:84:10[90m)[39m
+    at AgentOrgStreamingService.handleMessage [90m(/private/tmp/api101/clone/autobyteus-web/[39mservices/agentOrgExecution/agentOrgStreamingService.ts:265:21[90m)[39m
+    at AgentOrgStreamingService.processFrame [90m(/private/tmp/api101/clone/autobyteus-web/[39mservices/agentOrgExecution/agentOrgStreamingService.ts:329:18[90m)[39m
+    at [90m/private/tmp/api101/clone/autobyteus-web/[39mservices/agentOrgExecution/agentOrgStreamingService.ts:127:26
+
+stderr | services/agentOrgExecution/__tests__/agentOrgContextFiles.spec.ts > actual shared Org file input -> active target -> attachment upload owner > restores a finalized attachment after rejected Send and opens/removes it without deleting the retained file
+Error sending requirement: Error: Input rejected
+    at AgentOrgPendingCommands.acknowledge [90m(/private/tmp/api101/clone/autobyteus-web/[39mservices/agentOrgExecution/agentOrgPendingCommands.ts:84:10[90m)[39m
+    at AgentOrgStreamingService.handleMessage [90m(/private/tmp/api101/clone/autobyteus-web/[39mservices/agentOrgExecution/agentOrgStreamingService.ts:265:21[90m)[39m
+    at AgentOrgStreamingService.processFrame [90m(/private/tmp/api101/clone/autobyteus-web/[39mservices/agentOrgExecution/agentOrgStreamingService.ts:329:18[90m)[39m
+    at [90m/private/tmp/api101/clone/autobyteus-web/[39mservices/agentOrgExecution/agentOrgStreamingService.ts:127:26
+
+ ✓ services/agentOrgExecution/__tests__/agentOrgContextFiles.spec.ts (9 tests) 411ms
+stderr | composables/__tests__/useEventMonitorFilePreview.spec.ts
+Warning: KaTeX doesn't work in quirks mode. Make sure your website has a suitable doctype.
+
+stdout | composables/__tests__/useEventMonitorFilePreview.spec.ts
+serverStore: Initializing server config
+serverStore: Not in Electron environment. Skipping server initialization.
+
+ ✓ composables/__tests__/useEventMonitorFilePreview.spec.ts (25 tests) 23ms
+stderr | tests/integration/composer-voice-lifetime.integration.test.ts
+Warning: KaTeX doesn't work in quirks mode. Make sure your website has a suitable doctype.
+
+stdout | tests/integration/composer-voice-lifetime.integration.test.ts
+serverStore: Initializing server config
+serverStore: Not in Electron environment. Skipping server initialization.
+
+stderr | components/agentInput/__tests__/AgentUserInputTextArea.runMentions.spec.ts
+Warning: KaTeX doesn't work in quirks mode. Make sure your website has a suitable doctype.
+
+ ✓ tests/integration/composer-voice-lifetime.integration.test.ts (13 tests) 196ms
+stdout | components/agentInput/__tests__/AgentUserInputTextArea.runMentions.spec.ts
+serverStore: Initializing server config
+serverStore: Not in Electron environment. Skipping server initialization.
+
+ ✓ components/agentInput/__tests__/AgentUserInputTextArea.runMentions.spec.ts (11 tests) 98ms
+stderr | components/layout/__tests__/RightSideTabs.spec.ts
+Warning: KaTeX doesn't work in quirks mode. Make sure your website has a suitable doctype.
+
+stdout | components/layout/__tests__/RightSideTabs.spec.ts
+serverStore: Initializing server config
+serverStore: Not in Electron environment. Skipping server initialization.
+
+stderr | components/fileExplorer/__tests__/FileExplorer.metadataActivation.spec.ts
+Warning: KaTeX doesn't work in quirks mode. Make sure your website has a suitable doctype.
+
+ ✓ components/layout/__tests__/RightSideTabs.spec.ts (24 tests) 107ms
+stdout | components/fileExplorer/__tests__/FileExplorer.metadataActivation.spec.ts
+serverStore: Initializing server config
+serverStore: Not in Electron environment. Skipping server initialization.
+
+ ✓ components/fileExplorer/__tests__/FileExplorer.metadataActivation.spec.ts (14 tests) 57ms
+stderr | stores/__tests__/agentTeamRunStore.streamRecovery.spec.ts
+Warning: KaTeX doesn't work in quirks mode. Make sure your website has a suitable doctype.
+
+stderr | components/memory/__tests__/SemanticMemoryFolder.spec.ts
+Warning: KaTeX doesn't work in quirks mode. Make sure your website has a suitable doctype.
+
+stdout | stores/__tests__/agentTeamRunStore.streamRecovery.spec.ts
+serverStore: Initializing server config
+serverStore: Not in Electron environment. Skipping server initialization.
+
+stderr | stores/__tests__/agentTeamRunStore.streamRecovery.spec.ts > agentTeamRunStore across a Team stream recovery (autobyteus-541 A) > a send whose 10 s wait ends before a later commit: the draft and its notice come back and are carried (DEC-002)
+Message not delivered (not_sent): Timed out waiting for Team stream handshake for 'team-r'.
+
+stderr | stores/__tests__/agentTeamRunStore.streamRecovery.spec.ts > agentTeamRunStore across a Team stream recovery (autobyteus-541 A) > a send the failed stream had taken: its draft and unknown notice settle on the old member and are carried
+Message not delivered (unknown): Team message admission was cancelled because Team stream recovery is required.
+
+stderr | stores/__tests__/agentTeamRunStore.streamRecovery.spec.ts > agentTeamRunStore across a Team stream recovery (autobyteus-541 A) > a send whose Team stream is closed while it waits gives the not-sent notice at once
+Message not delivered (not_sent): Team stream for 'team-r' was closed.
+
+ ✓ stores/__tests__/agentTeamRunStore.streamRecovery.spec.ts (7 tests) 28ms
+stdout | components/memory/__tests__/SemanticMemoryFolder.spec.ts
+serverStore: Initializing server config
+serverStore: Not in Electron environment. Skipping server initialization.
+
+ ✓ components/memory/__tests__/SemanticMemoryFolder.spec.ts (10 tests) 54ms
+stderr | utils/fileExplorer/__tests__/fileUtils.test.ts
+Warning: KaTeX doesn't work in quirks mode. Make sure your website has a suitable doctype.
+
+stderr | components/fileExplorer/__tests__/FileExplorerTabs.draftViewer.spec.ts
+Warning: KaTeX doesn't work in quirks mode. Make sure your website has a suitable doctype.
+
+stdout | utils/fileExplorer/__tests__/fileUtils.test.ts
+serverStore: Initializing server config
+serverStore: Not in Electron environment. Skipping server initialization.
+
+ ✓ utils/fileExplorer/__tests__/fileUtils.test.ts (24 tests) 13ms
+stdout | components/fileExplorer/__tests__/FileExplorerTabs.draftViewer.spec.ts
+serverStore: Initializing server config
+serverStore: Not in Electron environment. Skipping server initialization.
+
+stdout | components/fileExplorer/__tests__/FileExplorerTabs.draftViewer.spec.ts > FileExplorerTabs visible draft lifecycle > keeps drafts through tab/workspace selection, reopening an open path, and component remount
+[FileExplorer] Opening file: notes.md
+
+stdout | components/fileExplorer/__tests__/FileExplorerTabs.draftViewer.spec.ts > FileExplorerTabs visible draft lifecycle > keeps drafts through Zen remount and previews committed bytes without exposing a draft
+[FileExplorer] Opening file: notes.md
+
+stderr | components/fileExplorer/__tests__/FileExplorerTabs.draftViewer.spec.ts > FileExplorerTabs visible draft lifecycle > retains failed-save drafts and later keystrokes while a save is pending
+Core file write operation failed: Error: write refused
+    at [90m/private/tmp/api101/clone/autobyteus-web/[39mcomponents/fileExplorer/__tests__/FileExplorerTabs.draftViewer.spec.ts:132:34
+    at file:///private/tmp/api101/clone/node_modules/[4m.pnpm[24m/@vitest+runner@3.2.7/node_modules/[4m@vitest/runner[24m/dist/chunk-hooks.js:752:20
+
+stderr | components/fileExplorer/__tests__/FileExplorerTabs.draftViewer.spec.ts > FileExplorerTabs visible draft lifecycle > retains failed-save drafts and later keystrokes while a save is pending
+Save operation failed: Error: write refused
+    at [90m/private/tmp/api101/clone/autobyteus-web/[39mcomponents/fileExplorer/__tests__/FileExplorerTabs.draftViewer.spec.ts:132:34
+    at file:///private/tmp/api101/clone/node_modules/[4m.pnpm[24m/@vitest+runner@3.2.7/node_modules/[4m@vitest/runner[24m/dist/chunk-hooks.js:752:20
+
+stderr | components/fileExplorer/__tests__/FileExplorerTabs.draftViewer.spec.ts > FileExplorerTabs visible draft lifecycle > shows a refresh error without hiding an existing draft
+Failed to fetch file content Error: read refused
+    at [90m/private/tmp/api101/clone/autobyteus-web/[39mcomponents/fileExplorer/__tests__/FileExplorerTabs.draftViewer.spec.ts:143:54
+    at file:///private/tmp/api101/clone/node_modules/[4m.pnpm[24m/@vitest+runner@3.2.7/node_modules/[4m@vitest/runner[24m/dist/chunk-hooks.js:752:20
+
+stdout | components/fileExplorer/__tests__/FileExplorerTabs.draftViewer.spec.ts > FileExplorerTabs visible draft lifecycle > discards only on explicit close and reopens committed content, not the retired draft
+[FileExplorer] Opening file: notes.md
+
+stdout | components/fileExplorer/__tests__/FileExplorerTabs.draftViewer.spec.ts > FileExplorerTabs visible draft lifecycle > discards only on explicit close and reopens committed content, not the retired draft
+[FileExplorer] Determined file type for "notes.md": Text
+[FileExplorer] Pushed new initial file state: {
+  path: [32m'notes.md'[39m,
+  type: [32m'Text'[39m,
+  mode: [32m'edit'[39m,
+  accessIntent: [1mnull[22m,
+  content: [1mnull[22m,
+  url: [1mnull[22m,
+  contentRevision: [33m0[39m,
+  relativeResourceContext: [1mnull[22m,
+  isLoading: [33mtrue[39m,
+  error: [1mnull[22m
+}
+[FileExplorer] Handling as a workspace path.
+[FileExplorer] Fetching text content for "notes.md" via GraphQL.
+
+stderr | components/fileExplorer/__tests__/FileExplorerTabs.draftViewer.spec.ts > FileExplorerTabs visible draft lifecycle > later input while a Save is pending > AC-004a failed Save keeps a later input that differs from committed text, with the error
+Core file write operation failed: Error: write refused
+    at [90m/private/tmp/api101/clone/autobyteus-web/[39mcomponents/fileExplorer/__tests__/FileExplorerTabs.draftViewer.spec.ts:195:22
+    at file:///private/tmp/api101/clone/node_modules/[4m.pnpm[24m/@vitest+runner@3.2.7/node_modules/[4m@vitest/runner[24m/dist/chunk-hooks.js:752:20
+
+stderr | components/fileExplorer/__tests__/FileExplorerTabs.draftViewer.spec.ts > FileExplorerTabs visible draft lifecycle > later input while a Save is pending > AC-004a failed Save keeps a later input that differs from committed text, with the error
+Save operation failed: Error: write refused
+    at [90m/private/tmp/api101/clone/autobyteus-web/[39mcomponents/fileExplorer/__tests__/FileExplorerTabs.draftViewer.spec.ts:195:22
+    at file:///private/tmp/api101/clone/node_modules/[4m.pnpm[24m/@vitest+runner@3.2.7/node_modules/[4m@vitest/runner[24m/dist/chunk-hooks.js:752:20
+
+stderr | components/fileExplorer/__tests__/FileExplorerTabs.draftViewer.spec.ts > FileExplorerTabs visible draft lifecycle > later input while a Save is pending > AC-004b failed Save with later input equal to the unchanged committed text is clean and refreshes
+Core file write operation failed: Error: write refused
+    at [90m/private/tmp/api101/clone/autobyteus-web/[39mcomponents/fileExplorer/__tests__/FileExplorerTabs.draftViewer.spec.ts:207:22
+    at file:///private/tmp/api101/clone/node_modules/[4m.pnpm[24m/@vitest+runner@3.2.7/node_modules/[4m@vitest/runner[24m/dist/chunk-hooks.js:752:20
+
+stderr | components/fileExplorer/__tests__/FileExplorerTabs.draftViewer.spec.ts > FileExplorerTabs visible draft lifecycle > later input while a Save is pending > AC-004b failed Save with later input equal to the unchanged committed text is clean and refreshes
+Save operation failed: Error: write refused
+    at [90m/private/tmp/api101/clone/autobyteus-web/[39mcomponents/fileExplorer/__tests__/FileExplorerTabs.draftViewer.spec.ts:207:22
+    at file:///private/tmp/api101/clone/node_modules/[4m.pnpm[24m/@vitest+runner@3.2.7/node_modules/[4m@vitest/runner[24m/dist/chunk-hooks.js:752:20
+
+ ✓ components/fileExplorer/__tests__/FileExplorerTabs.draftViewer.spec.ts (16 tests) 143ms
+stderr | stores/__tests__/fileExplorerNodeRouting.spec.ts
+Warning: KaTeX doesn't work in quirks mode. Make sure your website has a suitable doctype.
+
+stdout | stores/__tests__/fileExplorerNodeRouting.spec.ts
+serverStore: Initializing server config
+serverStore: Not in Electron environment. Skipping server initialization.
+
+stdout | stores/__tests__/fileExplorerNodeRouting.spec.ts > fileExplorerStore node routing behavior > opens an absolute media path in a node window as a node file: fetched once, shown from an object URL (autobyteus-471)
+[FileExplorer] Opening file: /tmp/diagram.SVG
+
+stdout | stores/__tests__/fileExplorerNodeRouting.spec.ts > fileExplorerStore node routing behavior > opens an absolute media path in a node window as a node file: fetched once, shown from an object URL (autobyteus-471)
+[FileExplorer] Determined file type for "/tmp/diagram.SVG": Image
+[FileExplorer] Pushed new initial file state: {
+  path: [32m'/tmp/diagram.SVG'[39m,
+  type: [32m'Image'[39m,
+  mode: [32m'preview'[39m,
+  accessIntent: { source: [32m'event-monitor'[39m, readOnly: [33mtrue[39m },
+  content: [1mnull[22m,
+  url: [1mnull[22m,
+  contentRevision: [33m0[39m,
+  relativeResourceContext: [1mnull[22m,
+  isLoading: [33mtrue[39m,
+  error: [1mnull[22m
+}
+
+stdout | stores/__tests__/fileExplorerNodeRouting.spec.ts > fileExplorerStore node routing behavior > opens an attached text file by its context-file URL with its text, read with the credential (autobyteus-101)
+[FileExplorer] Opening file: https://node.example/rest/runs/run-1/context-files/ctx_a1__app.log
+
+stdout | stores/__tests__/fileExplorerNodeRouting.spec.ts > fileExplorerStore node routing behavior > opens an attached text file by its context-file URL with its text, read with the credential (autobyteus-101)
+[FileExplorer] Determined file type for "https://node.example/rest/runs/run-1/context-files/ctx_a1__app.log": Text
+[FileExplorer] Pushed new initial file state: {
+  path: [32m'https://node.example/rest/runs/run-1/context-files/ctx_a1__app.log'[39m,
+  type: [32m'Text'[39m,
+  mode: [32m'preview'[39m,
+  accessIntent: { source: [32m'context-file'[39m, readOnly: [33mtrue[39m },
+  content: [1mnull[22m,
+  url: [1mnull[22m,
+  contentRevision: [33m0[39m,
+  relativeResourceContext: [1mnull[22m,
+  isLoading: [33mtrue[39m,
+  error: [1mnull[22m
+}
+
+stdout | stores/__tests__/fileExplorerNodeRouting.spec.ts > fileExplorerStore node routing behavior > says an attached text file could not be read when its context-file URL refuses (autobyteus-101)
+[FileExplorer] Opening file: https://node.example/rest/runs/run-1/context-files/ctx_b2__gone.log
+
+stdout | stores/__tests__/fileExplorerNodeRouting.spec.ts > fileExplorerStore node routing behavior > says an attached text file could not be read when its context-file URL refuses (autobyteus-101)
+[FileExplorer] Determined file type for "https://node.example/rest/runs/run-1/context-files/ctx_b2__gone.log": Text
+[FileExplorer] Pushed new initial file state: {
+  path: [32m'https://node.example/rest/runs/run-1/context-files/ctx_b2__gone.log'[39m,
+  type: [32m'Text'[39m,
+  mode: [32m'preview'[39m,
+  accessIntent: { source: [32m'context-file'[39m, readOnly: [33mtrue[39m },
+  content: [1mnull[22m,
+  url: [1mnull[22m,
+  contentRevision: [33m0[39m,
+  relativeResourceContext: [1mnull[22m,
+  isLoading: [33mtrue[39m,
+  error: [1mnull[22m
+}
+
+stdout | stores/__tests__/fileExplorerNodeRouting.spec.ts > fileExplorerStore node routing behavior > a node file is read-only whoever opens it: openFilePreview with no intent (autobyteus-471 REQ-001, CR-003)
+[FileExplorer] Opening file: /srv/notes.md
+
+stdout | stores/__tests__/fileExplorerNodeRouting.spec.ts > fileExplorerStore node routing behavior > a node file is read-only whoever opens it: openFilePreview with no intent (autobyteus-471 REQ-001, CR-003)
+[FileExplorer] Determined file type for "/srv/notes.md": Text
+[FileExplorer] Pushed new initial file state: {
+  path: [32m'/srv/notes.md'[39m,
+  type: [32m'Text'[39m,
+  mode: [32m'preview'[39m,
+  accessIntent: { source: [32m'node-file'[39m, readOnly: [33mtrue[39m },
+  content: [1mnull[22m,
+  url: [1mnull[22m,
+  contentRevision: [33m0[39m,
+  relativeResourceContext: [1mnull[22m,
+  isLoading: [33mtrue[39m,
+  error: [1mnull[22m
+}
+
+stdout | stores/__tests__/fileExplorerNodeRouting.spec.ts > fileExplorerStore node routing behavior > a node file is read-only whoever opens it: openFilePreview with no intent (autobyteus-471 REQ-001, CR-003)
+[FileExplorer] Opening file: /srv/notes.md
+
+stdout | stores/__tests__/fileExplorerNodeRouting.spec.ts > fileExplorerStore node routing behavior > a node file is read-only whoever opens it: openFile with no intent (autobyteus-471 REQ-001, CR-003)
+[FileExplorer] Opening file: /srv/notes.md
+
+stdout | stores/__tests__/fileExplorerNodeRouting.spec.ts > fileExplorerStore node routing behavior > a node file is read-only whoever opens it: openFile with no intent (autobyteus-471 REQ-001, CR-003)
+[FileExplorer] Determined file type for "/srv/notes.md": Text
+[FileExplorer] Pushed new initial file state: {
+  path: [32m'/srv/notes.md'[39m,
+  type: [32m'Text'[39m,
+  mode: [32m'preview'[39m,
+  accessIntent: { source: [32m'node-file'[39m, readOnly: [33mtrue[39m },
+  content: [1mnull[22m,
+  url: [1mnull[22m,
+  contentRevision: [33m0[39m,
+  relativeResourceContext: [1mnull[22m,
+  isLoading: [33mtrue[39m,
+  error: [1mnull[22m
+}
+
+stdout | stores/__tests__/fileExplorerNodeRouting.spec.ts > fileExplorerStore node routing behavior > a node file is read-only whoever opens it: openFile with no intent (autobyteus-471 REQ-001, CR-003)
+[FileExplorer] Opening file: /srv/notes.md
+
+stdout | stores/__tests__/fileExplorerNodeRouting.spec.ts > fileExplorerStore node routing behavior > a caller's own read-only intent is kept for a node file; a workspace file without one stays editable
+[FileExplorer] Opening file: /srv/notes.md
+
+stdout | stores/__tests__/fileExplorerNodeRouting.spec.ts > fileExplorerStore node routing behavior > a caller's own read-only intent is kept for a node file; a workspace file without one stays editable
+[FileExplorer] Determined file type for "/srv/notes.md": Text
+[FileExplorer] Pushed new initial file state: {
+  path: [32m'/srv/notes.md'[39m,
+  type: [32m'Text'[39m,
+  mode: [32m'preview'[39m,
+  accessIntent: { source: [32m'event-monitor'[39m, readOnly: [33mtrue[39m },
+  content: [1mnull[22m,
+  url: [1mnull[22m,
+  contentRevision: [33m0[39m,
+  relativeResourceContext: [1mnull[22m,
+  isLoading: [33mtrue[39m,
+  error: [1mnull[22m
+}
+
+stdout | stores/__tests__/fileExplorerNodeRouting.spec.ts > fileExplorerStore node routing behavior > a caller's own read-only intent is kept for a node file; a workspace file without one stays editable
+[FileExplorer] Opening file: docs/plan.md
+
+stdout | stores/__tests__/fileExplorerNodeRouting.spec.ts > fileExplorerStore node routing behavior > a caller's own read-only intent is kept for a node file; a workspace file without one stays editable
+[FileExplorer] Determined file type for "docs/plan.md": Text
+[FileExplorer] Pushed new initial file state: {
+  path: [32m'docs/plan.md'[39m,
+  type: [32m'Text'[39m,
+  mode: [32m'edit'[39m,
+  accessIntent: [1mnull[22m,
+  content: [1mnull[22m,
+  url: [1mnull[22m,
+  contentRevision: [33m0[39m,
+  relativeResourceContext: [1mnull[22m,
+  isLoading: [33mtrue[39m,
+  error: [1mnull[22m
+}
+[FileExplorer] Handling as a workspace path.
+[FileExplorer] Fetching text content for "docs/plan.md" via GraphQL.
+
+stdout | stores/__tests__/fileExplorerNodeRouting.spec.ts > fileExplorerStore node routing behavior > opens an absolute text path in a node window as a node file's content; a refusal is the plain reason
+[FileExplorer] Opening file: /w/data-contract.md
+
+stdout | stores/__tests__/fileExplorerNodeRouting.spec.ts > fileExplorerStore node routing behavior > opens an absolute text path in a node window as a node file's content; a refusal is the plain reason
+[FileExplorer] Determined file type for "/w/data-contract.md": Text
+[FileExplorer] Pushed new initial file state: {
+  path: [32m'/w/data-contract.md'[39m,
+  type: [32m'Text'[39m,
+  mode: [32m'preview'[39m,
+  accessIntent: { source: [32m'event-monitor'[39m, readOnly: [33mtrue[39m },
+  content: [1mnull[22m,
+  url: [1mnull[22m,
+  contentRevision: [33m0[39m,
+  relativeResourceContext: [1mnull[22m,
+  isLoading: [33mtrue[39m,
+  error: [1mnull[22m
+}
+
+stdout | stores/__tests__/fileExplorerNodeRouting.spec.ts > fileExplorerStore node routing behavior > opens an absolute text path in a node window as a node file's content; a refusal is the plain reason
+[FileExplorer] Opening file: /w/node-file-preview:not-found.md
+
+stdout | stores/__tests__/fileExplorerNodeRouting.spec.ts > fileExplorerStore node routing behavior > opens an absolute text path in a node window as a node file's content; a refusal is the plain reason
+[FileExplorer] Determined file type for "/w/node-file-preview:not-found.md": Text
+[FileExplorer] Pushed new initial file state: {
+  path: [32m'/w/node-file-preview:not-found.md'[39m,
+  type: [32m'Text'[39m,
+  mode: [32m'preview'[39m,
+  accessIntent: { source: [32m'event-monitor'[39m, readOnly: [33mtrue[39m },
+  content: [1mnull[22m,
+  url: [1mnull[22m,
+  contentRevision: [33m0[39m,
+  relativeResourceContext: [1mnull[22m,
+  isLoading: [33mtrue[39m,
+  error: [1mnull[22m
+}
+
+stdout | stores/__tests__/fileExplorerNodeRouting.spec.ts > fileExplorerStore node routing behavior > opens an absolute text path in a node window as a node file's content; a refusal is the plain reason
+[FileExplorer] Opening file: /w/node-file-preview:folder.md
+
+stdout | stores/__tests__/fileExplorerNodeRouting.spec.ts > fileExplorerStore node routing behavior > opens an absolute text path in a node window as a node file's content; a refusal is the plain reason
+[FileExplorer] Determined file type for "/w/node-file-preview:folder.md": Text
+[FileExplorer] Pushed new initial file state: {
+  path: [32m'/w/node-file-preview:folder.md'[39m,
+  type: [32m'Text'[39m,
+  mode: [32m'preview'[39m,
+  accessIntent: { source: [32m'event-monitor'[39m, readOnly: [33mtrue[39m },
+  content: [1mnull[22m,
+  url: [1mnull[22m,
+  contentRevision: [33m0[39m,
+  relativeResourceContext: [1mnull[22m,
+  isLoading: [33mtrue[39m,
+  error: [1mnull[22m
+}
+
+stdout | stores/__tests__/fileExplorerNodeRouting.spec.ts > fileExplorerStore node routing behavior > opens an absolute text path in a node window as a node file's content; a refusal is the plain reason
+[FileExplorer] Opening file: /w/node-file-preview:failed.md
+
+stdout | stores/__tests__/fileExplorerNodeRouting.spec.ts > fileExplorerStore node routing behavior > opens an absolute text path in a node window as a node file's content; a refusal is the plain reason
+[FileExplorer] Determined file type for "/w/node-file-preview:failed.md": Text
+[FileExplorer] Pushed new initial file state: {
+  path: [32m'/w/node-file-preview:failed.md'[39m,
+  type: [32m'Text'[39m,
+  mode: [32m'preview'[39m,
+  accessIntent: { source: [32m'event-monitor'[39m, readOnly: [33mtrue[39m },
+  content: [1mnull[22m,
+  url: [1mnull[22m,
+  contentRevision: [33m0[39m,
+  relativeResourceContext: [1mnull[22m,
+  isLoading: [33mtrue[39m,
+  error: [1mnull[22m
+}
+
+stdout | stores/__tests__/fileExplorerNodeRouting.spec.ts > fileExplorerStore node routing behavior > reads a node file again on an explicit open, and revokes its object URLs when read again and when closed
+[FileExplorer] Opening file: /w/a.png
+
+stdout | stores/__tests__/fileExplorerNodeRouting.spec.ts > fileExplorerStore node routing behavior > reads a node file again on an explicit open, and revokes its object URLs when read again and when closed
+[FileExplorer] Determined file type for "/w/a.png": Image
+[FileExplorer] Pushed new initial file state: {
+  path: [32m'/w/a.png'[39m,
+  type: [32m'Image'[39m,
+  mode: [32m'preview'[39m,
+  accessIntent: { source: [32m'node-file'[39m, readOnly: [33mtrue[39m },
+  content: [1mnull[22m,
+  url: [1mnull[22m,
+  contentRevision: [33m0[39m,
+  relativeResourceContext: [1mnull[22m,
+  isLoading: [33mtrue[39m,
+  error: [1mnull[22m
+}
+
+stdout | stores/__tests__/fileExplorerNodeRouting.spec.ts > fileExplorerStore node routing behavior > reads a node file again on an explicit open, and revokes its object URLs when read again and when closed
+[FileExplorer] Opening file: /w/a.png
+
+stderr | components/mobile/views/__tests__/MobileFileViewer.zoom.spec.ts
+Warning: KaTeX doesn't work in quirks mode. Make sure your website has a suitable doctype.
+
+stdout | stores/__tests__/fileExplorerNodeRouting.spec.ts > fileExplorerStore node routing behavior > keeps no object URL for a node file closed while it was read
+[FileExplorer] Opening file: /w/b.png
+
+stdout | stores/__tests__/fileExplorerNodeRouting.spec.ts > fileExplorerStore node routing behavior > keeps no object URL for a node file closed while it was read
+[FileExplorer] Determined file type for "/w/b.png": Image
+[FileExplorer] Pushed new initial file state: {
+  path: [32m'/w/b.png'[39m,
+  type: [32m'Image'[39m,
+  mode: [32m'preview'[39m,
+  accessIntent: { source: [32m'node-file'[39m, readOnly: [33mtrue[39m },
+  content: [1mnull[22m,
+  url: [1mnull[22m,
+  contentRevision: [33m0[39m,
+  relativeResourceContext: [1mnull[22m,
+  isLoading: [33mtrue[39m,
+  error: [1mnull[22m
+}
+
+stdout | stores/__tests__/fileExplorerNodeRouting.spec.ts > fileExplorerStore node routing behavior > uses local-file protocol for embedded window local media paths
+[FileExplorer] Opening file: /tmp/diagram.svg
+
+stdout | stores/__tests__/fileExplorerNodeRouting.spec.ts > fileExplorerStore node routing behavior > uses local-file protocol for embedded window local media paths
+[FileExplorer] Determined file type for "/tmp/diagram.svg": Image
+[FileExplorer] Pushed new initial file state: {
+  path: [32m'/tmp/diagram.svg'[39m,
+  type: [32m'Image'[39m,
+  mode: [32m'edit'[39m,
+  accessIntent: [1mnull[22m,
+  content: [1mnull[22m,
+  url: [1mnull[22m,
+  contentRevision: [33m0[39m,
+  relativeResourceContext: [1mnull[22m,
+  isLoading: [33mtrue[39m,
+  error: [1mnull[22m
+}
+[FileExplorer] Handling as a local absolute path in Electron.
+[FileExplorer] Constructed local media URL: local-file://local/tmp/diagram.svg
+
+stdout | stores/__tests__/fileExplorerNodeRouting.spec.ts > fileExplorerStore node routing behavior > opens an absolute path as a node file in an embedded window without the desktop app (no local file capability)
+[FileExplorer] Opening file: /tmp/notes.md
+
+stdout | stores/__tests__/fileExplorerNodeRouting.spec.ts > fileExplorerStore node routing behavior > opens an absolute path as a node file in an embedded window without the desktop app (no local file capability)
+[FileExplorer] Determined file type for "/tmp/notes.md": Text
+[FileExplorer] Pushed new initial file state: {
+  path: [32m'/tmp/notes.md'[39m,
+  type: [32m'Text'[39m,
+  mode: [32m'preview'[39m,
+  accessIntent: { source: [32m'node-file'[39m, readOnly: [33mtrue[39m },
+  content: [1mnull[22m,
+  url: [1mnull[22m,
+  contentRevision: [33m0[39m,
+  relativeResourceContext: [1mnull[22m,
+  isLoading: [33mtrue[39m,
+  error: [1mnull[22m
+}
+
+stdout | stores/__tests__/fileExplorerNodeRouting.spec.ts > fileExplorerStore node routing behavior > keeps a relative path a workspace file in a node window
+[FileExplorer] Opening file: docs/diagram.svg
+
+stdout | stores/__tests__/fileExplorerNodeRouting.spec.ts > fileExplorerStore node routing behavior > keeps a relative path a workspace file in a node window
+[FileExplorer] Determined file type for "docs/diagram.svg": Image
+[FileExplorer] Pushed new initial file state: {
+  path: [32m'docs/diagram.svg'[39m,
+  type: [32m'Image'[39m,
+  mode: [32m'edit'[39m,
+  accessIntent: [1mnull[22m,
+  content: [1mnull[22m,
+  url: [1mnull[22m,
+  contentRevision: [33m0[39m,
+  relativeResourceContext: [1mnull[22m,
+  isLoading: [33mtrue[39m,
+  error: [1mnull[22m
+}
+[FileExplorer] Handling as a workspace path.
+[FileExplorer] Constructed absolute media URL for "docs/diagram.svg": https://node.example/rest/workspaces/ws-1/content?path=docs%2Fdiagram.svg
+
+stdout | stores/__tests__/fileExplorerNodeRouting.spec.ts > fileExplorerStore node routing behavior > does not read, construct a URL, or fetch workspace content for Unsupported files
+[FileExplorer] Opening file: /tmp/archive.zip
+
+stdout | stores/__tests__/fileExplorerNodeRouting.spec.ts > fileExplorerStore node routing behavior > does not read, construct a URL, or fetch workspace content for Unsupported files
+[FileExplorer] Determined file type for "/tmp/archive.zip": Unsupported
+[FileExplorer] Pushed new initial file state: {
+  path: [32m'/tmp/archive.zip'[39m,
+  type: [32m'Unsupported'[39m,
+  mode: [32m'edit'[39m,
+  accessIntent: [1mnull[22m,
+  content: [1mnull[22m,
+  url: [1mnull[22m,
+  contentRevision: [33m0[39m,
+  relativeResourceContext: [1mnull[22m,
+  isLoading: [33mtrue[39m,
+  error: [1mnull[22m
+}
+[FileExplorer] Handling as a local absolute path in Electron.
+
+stderr | stores/__tests__/fileExplorerNodeRouting.spec.ts > fileExplorerStore node routing behavior > does not read, construct a URL, or fetch workspace content for Unsupported files
+[FileExplorer] Unsupported local file type "Unsupported" for "/tmp/archive.zip".
+
+stdout | stores/__tests__/fileExplorerNodeRouting.spec.ts > fileExplorerStore node routing behavior > routes supported Lua code through the text reader instead of Unsupported
+[FileExplorer] Opening file: /tmp/script.lua
+
+stdout | stores/__tests__/fileExplorerNodeRouting.spec.ts > fileExplorerStore node routing behavior > routes supported Lua code through the text reader instead of Unsupported
+[FileExplorer] Determined file type for "/tmp/script.lua": Text
+[FileExplorer] Pushed new initial file state: {
+  path: [32m'/tmp/script.lua'[39m,
+  type: [32m'Text'[39m,
+  mode: [32m'edit'[39m,
+  accessIntent: [1mnull[22m,
+  content: [1mnull[22m,
+  url: [1mnull[22m,
+  contentRevision: [33m0[39m,
+  relativeResourceContext: [1mnull[22m,
+  isLoading: [33mtrue[39m,
+  error: [1mnull[22m
+}
+[FileExplorer] Handling as a local absolute path in Electron.
+
+ ✓ stores/__tests__/fileExplorerNodeRouting.spec.ts (14 tests) 228ms
+stdout | components/mobile/views/__tests__/MobileFileViewer.zoom.spec.ts
+serverStore: Initializing server config
+serverStore: Not in Electron environment. Skipping server initialization.
+
+stderr | composables/mobile/__tests__/useMobileNodeFile.spec.ts
+Warning: KaTeX doesn't work in quirks mode. Make sure your website has a suitable doctype.
+
+ ✓ components/mobile/views/__tests__/MobileFileViewer.zoom.spec.ts (4 tests) 619ms
+   ✓ the phone viewer zooms PDFs and images by touch (autobyteus-472) > AC-005 a zoomed PDF keeps its zoom and position across a live refresh in place, also when one rewrite redraws twice  411ms
+stdout | composables/mobile/__tests__/useMobileNodeFile.spec.ts
+serverStore: Initializing server config
+serverStore: Not in Electron environment. Skipping server initialization.
+
+ ✓ composables/mobile/__tests__/useMobileNodeFile.spec.ts (11 tests) 25ms
+stderr | components/agentInput/__tests__/AgentUserInputTextArea.stopping.e2e.spec.ts
+Warning: KaTeX doesn't work in quirks mode. Make sure your website has a suitable doctype.
+
+stderr | services/eventMonitor/__tests__/recentEventMonitorPresentationWitness.spec.ts
+Warning: KaTeX doesn't work in quirks mode. Make sure your website has a suitable doctype.
+
+stdout | components/agentInput/__tests__/AgentUserInputTextArea.stopping.e2e.spec.ts
+serverStore: Initializing server config
+serverStore: Not in Electron environment. Skipping server initialization.
+
+stdout | components/agentInput/__tests__/AgentUserInputTextArea.stopping.e2e.spec.ts > composer Stop: Stopping, one Stop, quiet outcomes (autobyteus-533) > a connection loss while Stopping: Stopping holds, a press sends and shows nothing; a rebind with running decides (AC-008)
+Team WebSocket transport connected
+
+stdout | components/agentInput/__tests__/AgentUserInputTextArea.stopping.e2e.spec.ts > composer Stop: Stopping, one Stop, quiet outcomes (autobyteus-533) > a connection loss while Stopping: Stopping holds, a press sends and shows nothing; a rebind with idle decides (AC-008)
+Team WebSocket transport connected
+
+ ✓ components/agentInput/__tests__/AgentUserInputTextArea.stopping.e2e.spec.ts (6 tests) 73ms
+stdout | services/eventMonitor/__tests__/recentEventMonitorPresentationWitness.spec.ts
+serverStore: Initializing server config
+serverStore: Not in Electron environment. Skipping server initialization.
+
+ ✓ services/eventMonitor/__tests__/recentEventMonitorPresentationWitness.spec.ts (36 tests) 7ms
+stderr | composables/projects/__tests__/useProjectTaskDraft.spec.ts
+Warning: KaTeX doesn't work in quirks mode. Make sure your website has a suitable doctype.
+
+stderr | composables/__tests__/useContextAttachmentComposer.spec.ts
+Warning: KaTeX doesn't work in quirks mode. Make sure your website has a suitable doctype.
+
+stdout | composables/projects/__tests__/useProjectTaskDraft.spec.ts
+serverStore: Initializing server config
+serverStore: Not in Electron environment. Skipping server initialization.
+
+stdout | composables/__tests__/useContextAttachmentComposer.spec.ts
+serverStore: Initializing server config
+serverStore: Not in Electron environment. Skipping server initialization.
+
+ ✓ composables/projects/__tests__/useProjectTaskDraft.spec.ts (13 tests) 36ms
+ ✓ composables/__tests__/useContextAttachmentComposer.spec.ts (13 tests) 18ms
+stderr | services/runOpen/__tests__/teamStreamAutoRecovery.integration.spec.ts
+Warning: KaTeX doesn't work in quirks mode. Make sure your website has a suitable doctype.
+
+stderr | components/mobile/views/__tests__/MobileFileViewer.spec.ts
+Warning: KaTeX doesn't work in quirks mode. Make sure your website has a suitable doctype.
+
+stdout | services/runOpen/__tests__/teamStreamAutoRecovery.integration.spec.ts
+serverStore: Initializing server config
+serverStore: Not in Electron environment. Skipping server initialization.
+
+stdout | components/mobile/views/__tests__/MobileFileViewer.spec.ts
+serverStore: Initializing server config
+serverStore: Not in Electron environment. Skipping server initialization.
+
+stdout | services/runOpen/__tests__/teamStreamAutoRecovery.integration.spec.ts > a Team stream recovers by itself after a real gap (autobyteus-541 AC-001, N-2) > an event past a gap: the view recovers in one attempt, the members show the node's status, and a send goes
+Team WebSocket transport connected
+
+stdout | services/runOpen/__tests__/teamStreamAutoRecovery.integration.spec.ts > a Team stream recovers by itself after a real gap (autobyteus-541 AC-001, N-2) > an event past a gap: the view recovers in one attempt, the members show the node's status, and a send goes
+Team WebSocket transport connected
+
+stdout | services/runOpen/__tests__/teamStreamAutoRecovery.integration.spec.ts > a Team stream recovers by itself after a real gap (autobyteus-541 AC-001, N-2) > a candidate with an invalid snapshot fails that attempt; the next one recovers
+Team WebSocket transport connected
+
+stdout | services/runOpen/__tests__/teamStreamAutoRecovery.integration.spec.ts > a Team stream recovers by itself after a real gap (autobyteus-541 AC-001, N-2) > a candidate with an invalid snapshot fails that attempt; the next one recovers
+Team WebSocket transport connected
+
+stdout | services/runOpen/__tests__/teamStreamAutoRecovery.integration.spec.ts > a Team stream recovers by itself after a real gap (autobyteus-541 AC-001, N-2) > a candidate with an invalid snapshot fails that attempt; the next one recovers
+Team WebSocket transport connected
+
+stdout | services/runOpen/__tests__/teamStreamAutoRecovery.integration.spec.ts > a Team stream recovers by itself after a real gap (autobyteus-541 AC-001, N-2) > a candidate whose socket closes before its snapshot fails that attempt; the next one recovers
+Team WebSocket transport connected
+
+stdout | services/runOpen/__tests__/teamStreamAutoRecovery.integration.spec.ts > a Team stream recovers by itself after a real gap (autobyteus-541 AC-001, N-2) > a candidate whose socket closes before its snapshot fails that attempt; the next one recovers
+Team WebSocket transport connected
+
+stdout | services/runOpen/__tests__/teamStreamAutoRecovery.integration.spec.ts > a Team stream recovers by itself after a real gap (autobyteus-541 AC-001, N-2) > a candidate whose socket closes before its snapshot fails that attempt; the next one recovers
+Team WebSocket transport connected
+
+ ✓ services/runOpen/__tests__/teamStreamAutoRecovery.integration.spec.ts (3 tests) 24ms
+ ✓ components/mobile/views/__tests__/MobileFileViewer.spec.ts (27 tests) 59ms
+stderr | components/workspace/agent/__tests__/AgentEventMonitor.messageSender.spec.ts
+Warning: KaTeX doesn't work in quirks mode. Make sure your website has a suitable doctype.
+
+stderr | components/conversation/__tests__/UserMessage.spec.ts
+Warning: KaTeX doesn't work in quirks mode. Make sure your website has a suitable doctype.
+
+stdout | components/conversation/__tests__/UserMessage.spec.ts
+serverStore: Initializing server config
+serverStore: Not in Electron environment. Skipping server initialization.
+
+stdout | components/workspace/agent/__tests__/AgentEventMonitor.messageSender.spec.ts
+serverStore: Initializing server config
+serverStore: Not in Electron environment. Skipping server initialization.
+
+ ✓ components/conversation/__tests__/UserMessage.spec.ts (12 tests) 40ms
+ ✓ components/workspace/agent/__tests__/AgentEventMonitor.messageSender.spec.ts (4 tests) 75ms
+stderr | stores/__tests__/contextFileUploadStore.spec.ts
+Warning: KaTeX doesn't work in quirks mode. Make sure your website has a suitable doctype.
+
+stderr | components/mobile/views/__tests__/MobileArtifactsContentViewerIntegration.spec.ts
+Warning: KaTeX doesn't work in quirks mode. Make sure your website has a suitable doctype.
+
+stdout | stores/__tests__/contextFileUploadStore.spec.ts
+serverStore: Initializing server config
+serverStore: Not in Electron environment. Skipping server initialization.
+
+stdout | components/mobile/views/__tests__/MobileArtifactsContentViewerIntegration.spec.ts
+serverStore: Initializing server config
+serverStore: Not in Electron environment. Skipping server initialization.
+
+ ✓ stores/__tests__/contextFileUploadStore.spec.ts (7 tests) 8ms
+stderr | components/mobile/views/__tests__/MobileArtifactsContentViewerIntegration.spec.ts > MobileArtifacts content viewer integration > fetches selected text, PDF, and SVG artifact content through the active mobile credential
+[Vue warn]: inject() can only be used inside setup() or functional components.
+
+ ✓ components/mobile/views/__tests__/MobileArtifactsContentViewerIntegration.spec.ts (1 test) 45ms
+stderr | components/projects/__tests__/ProjectTaskDraftEditor.spec.ts
+Warning: KaTeX doesn't work in quirks mode. Make sure your website has a suitable doctype.
+
+stderr | stores/__tests__/fileExplorerStore.spec.ts
+Warning: KaTeX doesn't work in quirks mode. Make sure your website has a suitable doctype.
+
+stdout | components/projects/__tests__/ProjectTaskDraftEditor.spec.ts
+serverStore: Initializing server config
+serverStore: Not in Electron environment. Skipping server initialization.
+
+stdout | stores/__tests__/fileExplorerStore.spec.ts
+serverStore: Initializing server config
+serverStore: Not in Electron environment. Skipping server initialization.
+
+ ✓ components/projects/__tests__/ProjectTaskDraftEditor.spec.ts (11 tests) 89ms
+stderr | stores/__tests__/fileExplorerStore.spec.ts > fileExplorerStore > throws folder-children GraphQL errors instead of converting them to an empty tree
+Error fetching folder children: Error: Workspace root is unavailable
+    at createFolderChildrenError [90m(/private/tmp/api101/clone/autobyteus-web/[39mstores/fileExplorerTreeActions.ts:27:3[90m)[39m
+    at Proxy.fetchFolderChildren [90m(/private/tmp/api101/clone/autobyteus-web/[39mstores/fileExplorerTreeActions.ts:125:15[90m)[39m
+[90m    at processTicksAndRejections (node:internal/process/task_queues:103:5)[39m
+
+stderr | stores/__tests__/fileExplorerStore.spec.ts > fileExplorerStore > throws folder-children payload errors instead of converting them to an empty tree
+Error fetching folder children: Error: Workspace not found
+    at createFolderChildrenError [90m(/private/tmp/api101/clone/autobyteus-web/[39mstores/fileExplorerTreeActions.ts:27:3[90m)[39m
+    at Proxy.fetchFolderChildren [90m(/private/tmp/api101/clone/autobyteus-web/[39mstores/fileExplorerTreeActions.ts:142:15[90m)[39m
+[90m    at processTicksAndRejections (node:internal/process/task_queues:103:5)[39m
+
+ ✓ stores/__tests__/fileExplorerStore.spec.ts (7 tests) 8ms
+stderr | components/agentInput/__tests__/AgentUserInputTextArea.focusedInterrupt.e2e.spec.ts
+Warning: KaTeX doesn't work in quirks mode. Make sure your website has a suitable doctype.
+
+stderr | utils/contextFiles/__tests__/contextAttachmentPresentation.spec.ts
+Warning: KaTeX doesn't work in quirks mode. Make sure your website has a suitable doctype.
+
+stdout | components/agentInput/__tests__/AgentUserInputTextArea.focusedInterrupt.e2e.spec.ts
+serverStore: Initializing server config
+serverStore: Not in Electron environment. Skipping server initialization.
+
+stdout | utils/contextFiles/__tests__/contextAttachmentPresentation.spec.ts
+serverStore: Initializing server config
+serverStore: Not in Electron environment. Skipping server initialization.
+
+ ✓ utils/contextFiles/__tests__/contextAttachmentPresentation.spec.ts (17 tests) 8ms
+stderr | components/agentInput/__tests__/AgentUserInputTextArea.focusedInterrupt.e2e.spec.ts > focused team member interrupt UI-to-WebSocket e2e > clicking stop after switching focus sends the WebSocket interrupt to the visible focused member
+[Vue warn]: inject() can only be used inside setup() or functional components.
+
+ ✓ components/agentInput/__tests__/AgentUserInputTextArea.focusedInterrupt.e2e.spec.ts (1 test) 32ms
+stderr | components/workspace/agent/__tests__/AgentEventMonitor.remoteRunFiles.spec.ts
+Warning: KaTeX doesn't work in quirks mode. Make sure your website has a suitable doctype.
+
+stderr | utils/eventMonitorFilePaths/__tests__/absoluteFilePathAction.spec.ts
+Warning: KaTeX doesn't work in quirks mode. Make sure your website has a suitable doctype.
+
+stdout | components/workspace/agent/__tests__/AgentEventMonitor.remoteRunFiles.spec.ts
+serverStore: Initializing server config
+serverStore: Not in Electron environment. Skipping server initialization.
+
+stdout | utils/eventMonitorFilePaths/__tests__/absoluteFilePathAction.spec.ts
+serverStore: Initializing server config
+serverStore: Not in Electron environment. Skipping server initialization.
+
+ ✓ utils/eventMonitorFilePaths/__tests__/absoluteFilePathAction.spec.ts (46 tests) 6ms
+ ✓ components/workspace/agent/__tests__/AgentEventMonitor.remoteRunFiles.spec.ts (5 tests) 225ms
+stderr | composables/mobile/__tests__/useMobileFileDownload.spec.ts
+Warning: KaTeX doesn't work in quirks mode. Make sure your website has a suitable doctype.
+
+stderr | composables/__tests__/useEventMonitorFilePreview.mobileBoundary.spec.ts
+Warning: KaTeX doesn't work in quirks mode. Make sure your website has a suitable doctype.
+
+stdout | composables/mobile/__tests__/useMobileFileDownload.spec.ts
+serverStore: Initializing server config
+serverStore: Not in Electron environment. Skipping server initialization.
+
+ ✓ composables/mobile/__tests__/useMobileFileDownload.spec.ts (6 tests) 7ms
+stdout | composables/__tests__/useEventMonitorFilePreview.mobileBoundary.spec.ts
+serverStore: Initializing server config
+serverStore: Not in Electron environment. Skipping server initialization.
+
+ ✓ composables/__tests__/useEventMonitorFilePreview.mobileBoundary.spec.ts (9 tests) 9ms
+stderr | composables/__tests__/useEventMonitorFilePreview.runRelative.spec.ts
+Warning: KaTeX doesn't work in quirks mode. Make sure your website has a suitable doctype.
+
+stderr | stores/__tests__/fileExplorerReopen.spec.ts
+Warning: KaTeX doesn't work in quirks mode. Make sure your website has a suitable doctype.
+
+stdout | composables/__tests__/useEventMonitorFilePreview.runRelative.spec.ts
+serverStore: Initializing server config
+serverStore: Not in Electron environment. Skipping server initialization.
+
+ ✓ composables/__tests__/useEventMonitorFilePreview.runRelative.spec.ts (9 tests) 6ms
+stdout | stores/__tests__/fileExplorerReopen.spec.ts
+serverStore: Initializing server config
+serverStore: Not in Electron environment. Skipping server initialization.
+
+stdout | stores/__tests__/fileExplorerReopen.spec.ts > fileExplorerStore: an explicit open of an already-open file > a first open reads the file once, at revision 0
+[FileExplorer] Opening file: posts/post.md
+
+stdout | stores/__tests__/fileExplorerReopen.spec.ts > fileExplorerStore: an explicit open of an already-open file > a first open reads the file once, at revision 0
+[FileExplorer] Determined file type for "posts/post.md": Text
+[FileExplorer] Pushed new initial file state: {
+  path: [32m'posts/post.md'[39m,
+  type: [32m'Text'[39m,
+  mode: [32m'edit'[39m,
+  accessIntent: [1mnull[22m,
+  content: [1mnull[22m,
+  url: [1mnull[22m,
+  contentRevision: [33m0[39m,
+  relativeResourceContext: [1mnull[22m,
+  isLoading: [33mtrue[39m,
+  error: [1mnull[22m
+}
+[FileExplorer] Handling as a workspace path.
+[FileExplorer] Fetching text content for "posts/post.md" via GraphQL.
+
+stdout | stores/__tests__/fileExplorerReopen.spec.ts > fileExplorerStore: an explicit open of an already-open file > reads a text file again on every open (link, link again, Files tab), one read each
+[FileExplorer] Opening file: posts/post.md
+
+stdout | stores/__tests__/fileExplorerReopen.spec.ts > fileExplorerStore: an explicit open of an already-open file > reads a text file again on every open (link, link again, Files tab), one read each
+[FileExplorer] Determined file type for "posts/post.md": Text
+[FileExplorer] Pushed new initial file state: {
+  path: [32m'posts/post.md'[39m,
+  type: [32m'Text'[39m,
+  mode: [32m'preview'[39m,
+  accessIntent: { source: [32m'event-monitor'[39m, readOnly: [33mtrue[39m },
+  content: [1mnull[22m,
+  url: [1mnull[22m,
+  contentRevision: [33m0[39m,
+  relativeResourceContext: [1mnull[22m,
+  isLoading: [33mtrue[39m,
+  error: [1mnull[22m
+}
+[FileExplorer] Handling as a workspace path.
+[FileExplorer] Fetching text content for "posts/post.md" via GraphQL.
+
+stdout | stores/__tests__/fileExplorerReopen.spec.ts > fileExplorerStore: an explicit open of an already-open file > reads a text file again on every open (link, link again, Files tab), one read each
+[FileExplorer] Opening file: posts/post.md
+
+stdout | stores/__tests__/fileExplorerReopen.spec.ts > fileExplorerStore: an explicit open of an already-open file > reads a text file again on every open (link, link again, Files tab), one read each
+[FileExplorer] Opening file: posts/post.md
+
+stdout | stores/__tests__/fileExplorerReopen.spec.ts > fileExplorerStore: an explicit open of an already-open file > keeps an unsaved edit: the committed content is read again, the draft stays
+[FileExplorer] Opening file: notes.txt
+
+stdout | stores/__tests__/fileExplorerReopen.spec.ts > fileExplorerStore: an explicit open of an already-open file > keeps an unsaved edit: the committed content is read again, the draft stays
+[FileExplorer] Determined file type for "notes.txt": Text
+[FileExplorer] Pushed new initial file state: {
+  path: [32m'notes.txt'[39m,
+  type: [32m'Text'[39m,
+  mode: [32m'edit'[39m,
+  accessIntent: [1mnull[22m,
+  content: [1mnull[22m,
+  url: [1mnull[22m,
+  contentRevision: [33m0[39m,
+  relativeResourceContext: [1mnull[22m,
+  isLoading: [33mtrue[39m,
+  error: [1mnull[22m
+}
+[FileExplorer] Handling as a workspace path.
+[FileExplorer] Fetching text content for "notes.txt" via GraphQL.
+
+stdout | stores/__tests__/fileExplorerReopen.spec.ts > fileExplorerStore: an explicit open of an already-open file > keeps an unsaved edit: the committed content is read again, the draft stays
+[FileExplorer] Opening file: notes.txt
+
+stdout | stores/__tests__/fileExplorerReopen.spec.ts > fileExplorerStore: an explicit open of an already-open file > bumps the revision of a media file (same URL) and reads nothing itself
+[FileExplorer] Opening file: images/chart.png
+
+stdout | stores/__tests__/fileExplorerReopen.spec.ts > fileExplorerStore: an explicit open of an already-open file > bumps the revision of a media file (same URL) and reads nothing itself
+[FileExplorer] Determined file type for "images/chart.png": Image
+[FileExplorer] Pushed new initial file state: {
+  path: [32m'images/chart.png'[39m,
+  type: [32m'Image'[39m,
+  mode: [32m'edit'[39m,
+  accessIntent: [1mnull[22m,
+  content: [1mnull[22m,
+  url: [1mnull[22m,
+  contentRevision: [33m0[39m,
+  relativeResourceContext: [1mnull[22m,
+  isLoading: [33mtrue[39m,
+  error: [1mnull[22m
+}
+[FileExplorer] Handling as a workspace path.
+[FileExplorer] Constructed absolute media URL for "images/chart.png": https://node.example/rest/workspaces/ws-1/content?path=images%2Fchart.png
+
+stdout | stores/__tests__/fileExplorerReopen.spec.ts > fileExplorerStore: an explicit open of an already-open file > bumps the revision of a media file (same URL) and reads nothing itself
+[FileExplorer] Opening file: images/chart.png
+
+stdout | stores/__tests__/fileExplorerReopen.spec.ts > fileExplorerStore: an explicit open of an already-open file > bumps the revision of a media file (same URL) and reads nothing itself
+[FileExplorer] Opening file: images/chart.png
+
+stdout | stores/__tests__/fileExplorerReopen.spec.ts > fileExplorerStore: an explicit open of an already-open file > reads an embedded window's local text file again through the desktop app
+[FileExplorer] Opening file: /Users/me/post.md
+
+stdout | stores/__tests__/fileExplorerReopen.spec.ts > fileExplorerStore: an explicit open of an already-open file > reads an embedded window's local text file again through the desktop app
+[FileExplorer] Determined file type for "/Users/me/post.md": Text
+[FileExplorer] Pushed new initial file state: {
+  path: [32m'/Users/me/post.md'[39m,
+  type: [32m'Text'[39m,
+  mode: [32m'preview'[39m,
+  accessIntent: { source: [32m'event-monitor'[39m, readOnly: [33mtrue[39m },
+  content: [1mnull[22m,
+  url: [1mnull[22m,
+  contentRevision: [33m0[39m,
+  relativeResourceContext: [1mnull[22m,
+  isLoading: [33mtrue[39m,
+  error: [1mnull[22m
+}
+[FileExplorer] Handling as a local absolute path in Electron.
+
+stdout | stores/__tests__/fileExplorerReopen.spec.ts > fileExplorerStore: an explicit open of an already-open file > reads an embedded window's local text file again through the desktop app
+[FileExplorer] Opening file: /Users/me/post.md
+[FileExplorer] Handling as a local absolute path in Electron.
+
+stdout | stores/__tests__/fileExplorerReopen.spec.ts > fileExplorerStore: an explicit open of an already-open file > switching tabs (setActiveFile) reads nothing
+[FileExplorer] Opening file: a.txt
+
+stdout | stores/__tests__/fileExplorerReopen.spec.ts > fileExplorerStore: an explicit open of an already-open file > switching tabs (setActiveFile) reads nothing
+[FileExplorer] Determined file type for "a.txt": Text
+[FileExplorer] Pushed new initial file state: {
+  path: [32m'a.txt'[39m,
+  type: [32m'Text'[39m,
+  mode: [32m'edit'[39m,
+  accessIntent: [1mnull[22m,
+  content: [1mnull[22m,
+  url: [1mnull[22m,
+  contentRevision: [33m0[39m,
+  relativeResourceContext: [1mnull[22m,
+  isLoading: [33mtrue[39m,
+  error: [1mnull[22m
+}
+[FileExplorer] Handling as a workspace path.
+[FileExplorer] Fetching text content for "a.txt" via GraphQL.
+
+stdout | stores/__tests__/fileExplorerReopen.spec.ts > fileExplorerStore: an explicit open of an already-open file > switching tabs (setActiveFile) reads nothing
+[FileExplorer] Opening file: b.txt
+
+stdout | stores/__tests__/fileExplorerReopen.spec.ts > fileExplorerStore: an explicit open of an already-open file > switching tabs (setActiveFile) reads nothing
+[FileExplorer] Determined file type for "b.txt": Text
+[FileExplorer] Pushed new initial file state: {
+  path: [32m'b.txt'[39m,
+  type: [32m'Text'[39m,
+  mode: [32m'edit'[39m,
+  accessIntent: [1mnull[22m,
+  content: [1mnull[22m,
+  url: [1mnull[22m,
+  contentRevision: [33m0[39m,
+  relativeResourceContext: [1mnull[22m,
+  isLoading: [33mtrue[39m,
+  error: [1mnull[22m
+}
+[FileExplorer] Handling as a workspace path.
+[FileExplorer] Fetching text content for "b.txt" via GraphQL.
+
+ ✓ stores/__tests__/fileExplorerReopen.spec.ts (6 tests) 22ms
+stderr | localization/runtime/__tests__/localizationRuntime.spec.ts
+Warning: KaTeX doesn't work in quirks mode. Make sure your website has a suitable doctype.
+
+stderr | components/fileExplorer/__tests__/FileViewer.spec.ts
+Warning: KaTeX doesn't work in quirks mode. Make sure your website has a suitable doctype.
+
+stdout | localization/runtime/__tests__/localizationRuntime.spec.ts
+serverStore: Initializing server config
+serverStore: Not in Electron environment. Skipping server initialization.
+
+ ✓ localization/runtime/__tests__/localizationRuntime.spec.ts (4 tests) 15ms
+stdout | components/fileExplorer/__tests__/FileViewer.spec.ts
+serverStore: Initializing server config
+serverStore: Not in Electron environment. Skipping server initialization.
+
+ ✓ components/fileExplorer/__tests__/FileViewer.spec.ts (9 tests) 20ms
+stderr | components/fileExplorer/viewers/__tests__/MarkdownPreviewer.relativeLinks.spec.ts
+Warning: KaTeX doesn't work in quirks mode. Make sure your website has a suitable doctype.
+
+stderr | components/workspace/agent/__tests__/AgentEventMonitor.personAvatar.spec.ts
+Warning: KaTeX doesn't work in quirks mode. Make sure your website has a suitable doctype.
+
+stdout | components/fileExplorer/viewers/__tests__/MarkdownPreviewer.relativeLinks.spec.ts
+serverStore: Initializing server config
+serverStore: Not in Electron environment. Skipping server initialization.
+
+ ✓ components/fileExplorer/viewers/__tests__/MarkdownPreviewer.relativeLinks.spec.ts (5 tests) 41ms
+stdout | components/workspace/agent/__tests__/AgentEventMonitor.personAvatar.spec.ts
+serverStore: Initializing server config
+serverStore: Not in Electron environment. Skipping server initialization.
+
+ ✓ components/workspace/agent/__tests__/AgentEventMonitor.personAvatar.spec.ts (3 tests) 49ms
+stderr | stores/__tests__/fileExplorerLiveRefresh.spec.ts
+Warning: KaTeX doesn't work in quirks mode. Make sure your website has a suitable doctype.
+
+stderr | components/chat/__tests__/ChatComposer.spec.ts
+Warning: KaTeX doesn't work in quirks mode. Make sure your website has a suitable doctype.
+
+stdout | stores/__tests__/fileExplorerLiveRefresh.spec.ts
+serverStore: Initializing server config
+serverStore: Not in Electron environment. Skipping server initialization.
+
+ ✓ stores/__tests__/fileExplorerLiveRefresh.spec.ts (6 tests) 12ms
+stdout | components/chat/__tests__/ChatComposer.spec.ts
+serverStore: Initializing server config
+serverStore: Not in Electron environment. Skipping server initialization.
+
+ ✓ components/chat/__tests__/ChatComposer.spec.ts (5 tests) 51ms
+stderr | composables/mobile/__tests__/useMobileAttachmentOpening.spec.ts
+Warning: KaTeX doesn't work in quirks mode. Make sure your website has a suitable doctype.
+
+stdout | composables/mobile/__tests__/useMobileAttachmentOpening.spec.ts
+serverStore: Initializing server config
+serverStore: Not in Electron environment. Skipping server initialization.
+
+stderr | localization/messages/__tests__/agentOrgTicketSurfaceCatalog.spec.ts
+Warning: KaTeX doesn't work in quirks mode. Make sure your website has a suitable doctype.
+
+ ✓ composables/mobile/__tests__/useMobileAttachmentOpening.spec.ts (5 tests) 4ms
+stdout | localization/messages/__tests__/agentOrgTicketSurfaceCatalog.spec.ts
+serverStore: Initializing server config
+serverStore: Not in Electron environment. Skipping server initialization.
+
+ ✓ localization/messages/__tests__/agentOrgTicketSurfaceCatalog.spec.ts (3 tests) 3ms
+stderr | components/conversation/__tests__/UserMessageHistoryFiles.spec.ts
+Warning: KaTeX doesn't work in quirks mode. Make sure your website has a suitable doctype.
+
+stderr | components/projects/__tests__/ProjectTaskDetail.parts.spec.ts
+Warning: KaTeX doesn't work in quirks mode. Make sure your website has a suitable doctype.
+
+stdout | components/conversation/__tests__/UserMessageHistoryFiles.spec.ts
+serverStore: Initializing server config
+serverStore: Not in Electron environment. Skipping server initialization.
+
+ ✓ components/conversation/__tests__/UserMessageHistoryFiles.spec.ts (4 tests) 20ms
+stdout | components/projects/__tests__/ProjectTaskDetail.parts.spec.ts
+serverStore: Initializing server config
+serverStore: Not in Electron environment. Skipping server initialization.
+
+ ✓ components/projects/__tests__/ProjectTaskDetail.parts.spec.ts (2 tests) 57ms
+stderr | components/agentInput/__tests__/AgentUserInputForm.skillTagging.spec.ts
+Warning: KaTeX doesn't work in quirks mode. Make sure your website has a suitable doctype.
+
+stdout | components/agentInput/__tests__/AgentUserInputForm.skillTagging.spec.ts
+serverStore: Initializing server config
+serverStore: Not in Electron environment. Skipping server initialization.
+
+stderr | components/conversation/__tests__/UserMessageFirstSubmission.spec.ts
+Warning: KaTeX doesn't work in quirks mode. Make sure your website has a suitable doctype.
+
+ ✓ components/agentInput/__tests__/AgentUserInputForm.skillTagging.spec.ts (3 tests) 38ms
+stdout | components/conversation/__tests__/UserMessageFirstSubmission.spec.ts
+serverStore: Initializing server config
+serverStore: Not in Electron environment. Skipping server initialization.
+
+ ✓ components/conversation/__tests__/UserMessageFirstSubmission.spec.ts (3 tests) 27ms
+stderr | components/conversation/__tests__/UserMessageMobileAttachments.spec.ts
+Warning: KaTeX doesn't work in quirks mode. Make sure your website has a suitable doctype.
+
+stderr | components/fileExplorer/__tests__/FileExplorerTabs.spec.ts
+Warning: KaTeX doesn't work in quirks mode. Make sure your website has a suitable doctype.
+
+stdout | components/conversation/__tests__/UserMessageMobileAttachments.spec.ts
+serverStore: Initializing server config
+serverStore: Not in Electron environment. Skipping server initialization.
+
+ ✓ components/conversation/__tests__/UserMessageMobileAttachments.spec.ts (3 tests) 21ms
+stdout | components/fileExplorer/__tests__/FileExplorerTabs.spec.ts
+serverStore: Initializing server config
+serverStore: Not in Electron environment. Skipping server initialization.
+
+ ✓ components/fileExplorer/__tests__/FileExplorerTabs.spec.ts (4 tests) 31ms
+stderr | components/fileExplorer/viewers/__tests__/HtmlPreviewer.spec.ts
+Warning: KaTeX doesn't work in quirks mode. Make sure your website has a suitable doctype.
+
+stderr | components/conversation/__tests__/UserMessageStoredUploadNames.spec.ts
+Warning: KaTeX doesn't work in quirks mode. Make sure your website has a suitable doctype.
+
+stdout | components/fileExplorer/viewers/__tests__/HtmlPreviewer.spec.ts
+serverStore: Initializing server config
+serverStore: Not in Electron environment. Skipping server initialization.
+
+ ✓ components/fileExplorer/viewers/__tests__/HtmlPreviewer.spec.ts (4 tests) 19ms
+stdout | components/conversation/__tests__/UserMessageStoredUploadNames.spec.ts
+serverStore: Initializing server config
+serverStore: Not in Electron environment. Skipping server initialization.
+
+stderr | components/projects/__tests__/ProjectTaskDetail.taskReference.spec.ts
+Warning: KaTeX doesn't work in quirks mode. Make sure your website has a suitable doctype.
+
+stdout | components/projects/__tests__/ProjectTaskDetail.taskReference.spec.ts
+serverStore: Initializing server config
+serverStore: Not in Electron environment. Skipping server initialization.
+
+ ✓ components/projects/__tests__/ProjectTaskDetail.taskReference.spec.ts (1 test) 26ms
+stdout | components/conversation/__tests__/UserMessageStoredUploadNames.spec.ts
+AgentFactory (Singleton) initialized.
+
+ ✓ components/conversation/__tests__/UserMessageStoredUploadNames.spec.ts (3 tests) 60ms
+stderr | localization/messages/__tests__/projectsCatalog.spec.ts
+Warning: KaTeX doesn't work in quirks mode. Make sure your website has a suitable doctype.
+
+stdout | localization/messages/__tests__/projectsCatalog.spec.ts
+serverStore: Initializing server config
+serverStore: Not in Electron environment. Skipping server initialization.
+
+ ✓ localization/messages/__tests__/projectsCatalog.spec.ts (7 tests) 4ms
+stderr | localization/messages/__tests__/zhCnGlossaryConsistency.spec.ts
+Warning: KaTeX doesn't work in quirks mode. Make sure your website has a suitable doctype.
+
+stdout | localization/messages/__tests__/zhCnGlossaryConsistency.spec.ts
+serverStore: Initializing server config
+serverStore: Not in Electron environment. Skipping server initialization.
+
+ ✓ localization/messages/__tests__/zhCnGlossaryConsistency.spec.ts (2 tests) 73ms
+stderr | utils/contextFiles/__tests__/contextFileUploadFailure.spec.ts
+Warning: KaTeX doesn't work in quirks mode. Make sure your website has a suitable doctype.
+
+stdout | utils/contextFiles/__tests__/contextFileUploadFailure.spec.ts
+serverStore: Initializing server config
+serverStore: Not in Electron environment. Skipping server initialization.
+
+ ✓ utils/contextFiles/__tests__/contextFileUploadFailure.spec.ts (4 tests) 3ms
+stderr | stores/__tests__/fileExplorerUnreadableFile.spec.ts
+Warning: KaTeX doesn't work in quirks mode. Make sure your website has a suitable doctype.
+
+stdout | stores/__tests__/fileExplorerUnreadableFile.spec.ts
+serverStore: Initializing server config
+serverStore: Not in Electron environment. Skipping server initialization.
+
+stdout | stores/__tests__/fileExplorerUnreadableFile.spec.ts > fileExplorerStore: a file the node does not give > a missing file opens in the error state with the node's message, never as text (AC-001)
+[FileExplorer] Opening file: notes.md
+
+stdout | stores/__tests__/fileExplorerUnreadableFile.spec.ts > fileExplorerStore: a file the node does not give > a missing file opens in the error state with the node's message, never as text (AC-001)
+[FileExplorer] Determined file type for "notes.md": Text
+[FileExplorer] Pushed new initial file state: {
+  path: [32m'notes.md'[39m,
+  type: [32m'Text'[39m,
+  mode: [32m'edit'[39m,
+  accessIntent: [1mnull[22m,
+  content: [1mnull[22m,
+  url: [1mnull[22m,
+  contentRevision: [33m0[39m,
+  relativeResourceContext: [1mnull[22m,
+  isLoading: [33mtrue[39m,
+  error: [1mnull[22m
+}
+[FileExplorer] Handling as a workspace path.
+[FileExplorer] Fetching text content for "notes.md" via GraphQL.
+
+stdout | stores/__tests__/fileExplorerUnreadableFile.spec.ts > fileExplorerStore: a file the node does not give > a file outside the workspace opens in the error state with the node's message, never as text (AC-001)
+[FileExplorer] Opening file: notes.md
+
+stdout | stores/__tests__/fileExplorerUnreadableFile.spec.ts > fileExplorerStore: a file the node does not give > a file outside the workspace opens in the error state with the node's message, never as text (AC-001)
+[FileExplorer] Determined file type for "notes.md": Text
+[FileExplorer] Pushed new initial file state: {
+  path: [32m'notes.md'[39m,
+  type: [32m'Text'[39m,
+  mode: [32m'edit'[39m,
+  accessIntent: [1mnull[22m,
+  content: [1mnull[22m,
+  url: [1mnull[22m,
+  contentRevision: [33m0[39m,
+  relativeResourceContext: [1mnull[22m,
+  isLoading: [33mtrue[39m,
+  error: [1mnull[22m
+}
+[FileExplorer] Handling as a workspace path.
+[FileExplorer] Fetching text content for "notes.md" via GraphQL.
+
+stdout | stores/__tests__/fileExplorerUnreadableFile.spec.ts > fileExplorerStore: a file the node does not give > a semantic-memory link that is not opened opens in the error state with the node's message, never as text (AC-001)
+[FileExplorer] Opening file: notes.md
+
+stdout | stores/__tests__/fileExplorerUnreadableFile.spec.ts > fileExplorerStore: a file the node does not give > a semantic-memory link that is not opened opens in the error state with the node's message, never as text (AC-001)
+[FileExplorer] Determined file type for "notes.md": Text
+[FileExplorer] Pushed new initial file state: {
+  path: [32m'notes.md'[39m,
+  type: [32m'Text'[39m,
+  mode: [32m'edit'[39m,
+  accessIntent: [1mnull[22m,
+  content: [1mnull[22m,
+  url: [1mnull[22m,
+  contentRevision: [33m0[39m,
+  relativeResourceContext: [1mnull[22m,
+  isLoading: [33mtrue[39m,
+  error: [1mnull[22m
+}
+[FileExplorer] Handling as a workspace path.
+[FileExplorer] Fetching text content for "notes.md" via GraphQL.
+
+stdout | stores/__tests__/fileExplorerUnreadableFile.spec.ts > fileExplorerStore: a file the node does not give > a file whose text is an error-shaped JSON shows as that text (AC-002)
+[FileExplorer] Opening file: error.json
+
+stdout | stores/__tests__/fileExplorerUnreadableFile.spec.ts > fileExplorerStore: a file the node does not give > a file whose text is an error-shaped JSON shows as that text (AC-002)
+[FileExplorer] Determined file type for "error.json": Text
+[FileExplorer] Pushed new initial file state: {
+  path: [32m'error.json'[39m,
+  type: [32m'Text'[39m,
+  mode: [32m'edit'[39m,
+  accessIntent: [1mnull[22m,
+  content: [1mnull[22m,
+  url: [1mnull[22m,
+  contentRevision: [33m0[39m,
+  relativeResourceContext: [1mnull[22m,
+  isLoading: [33mtrue[39m,
+  error: [1mnull[22m
+}
+[FileExplorer] Handling as a workspace path.
+[FileExplorer] Fetching text content for "error.json" via GraphQL.
+
+ ✓ stores/__tests__/fileExplorerUnreadableFile.spec.ts (4 tests) 13ms
+stderr | components/conversation/segments/__tests__/ThinkSegment.spec.ts
+Warning: KaTeX doesn't work in quirks mode. Make sure your website has a suitable doctype.
+
+stdout | components/conversation/segments/__tests__/ThinkSegment.spec.ts
+serverStore: Initializing server config
+serverStore: Not in Electron environment. Skipping server initialization.
+
+ ✓ components/conversation/segments/__tests__/ThinkSegment.spec.ts (2 tests) 37ms
+stderr | localization/messages/__tests__/runSettingsCatalog.spec.ts
+Warning: KaTeX doesn't work in quirks mode. Make sure your website has a suitable doctype.
+
+stdout | localization/messages/__tests__/runSettingsCatalog.spec.ts
+serverStore: Initializing server config
+serverStore: Not in Electron environment. Skipping server initialization.
+
+ ✓ localization/messages/__tests__/runSettingsCatalog.spec.ts (3 tests) 4ms
+stderr | localization/messages/__tests__/flatTeamAgentOrgCatalog.spec.ts
+Warning: KaTeX doesn't work in quirks mode. Make sure your website has a suitable doctype.
+
+stdout | localization/messages/__tests__/flatTeamAgentOrgCatalog.spec.ts
+serverStore: Initializing server config
+serverStore: Not in Electron environment. Skipping server initialization.
+
+ ✓ localization/messages/__tests__/flatTeamAgentOrgCatalog.spec.ts (1 test) 2ms
+stderr | components/fileExplorer/__tests__/FileViewer.touchZoom.spec.ts
+Warning: KaTeX doesn't work in quirks mode. Make sure your website has a suitable doctype.
+
+stdout | components/fileExplorer/__tests__/FileViewer.touchZoom.spec.ts
+serverStore: Initializing server config
+serverStore: Not in Electron environment. Skipping server initialization.
+
+stderr | services/projects/__tests__/projectTaskContextClient.spec.ts
+Warning: KaTeX doesn't work in quirks mode. Make sure your website has a suitable doctype.
+
+ ✓ components/fileExplorer/__tests__/FileViewer.touchZoom.spec.ts (2 tests) 10ms
+stdout | services/projects/__tests__/projectTaskContextClient.spec.ts
+serverStore: Initializing server config
+serverStore: Not in Electron environment. Skipping server initialization.
+
+ ✓ services/projects/__tests__/projectTaskContextClient.spec.ts (6 tests) 5ms
+stderr | pages/__tests__/workspace-chat-redirect.spec.ts
+Warning: KaTeX doesn't work in quirks mode. Make sure your website has a suitable doctype.
+
+stdout | pages/__tests__/workspace-chat-redirect.spec.ts
+serverStore: Initializing server config
+serverStore: Not in Electron environment. Skipping server initialization.
+
+stderr | components/fileExplorer/__tests__/FileExplorerTabs.unsaved.spec.ts
+Warning: KaTeX doesn't work in quirks mode. Make sure your website has a suitable doctype.
+
+stdout | components/fileExplorer/__tests__/FileExplorerTabs.unsaved.spec.ts
+serverStore: Initializing server config
+serverStore: Not in Electron environment. Skipping server initialization.
+
+stdout | pages/__tests__/workspace-chat-redirect.spec.ts > /workspace → /chat redirect for standalone agent runs > redirects a committed standalone selection change to the chat view
+Workspace.vue: Mounted. Fetching server settings and loading profiles...
+
+stdout | pages/__tests__/workspace-chat-redirect.spec.ts > /workspace → /chat redirect for standalone agent runs > does not redirect a stale standalone selection on mount
+Workspace.vue: Mounted. Fetching server settings and loading profiles...
+
+stdout | pages/__tests__/workspace-chat-redirect.spec.ts > /workspace → /chat redirect for standalone agent runs > never redirects while an Agent Org route is shown, and leaves team selections alone
+Workspace.vue: Mounted. Fetching server settings and loading profiles...
+
+ ✓ pages/__tests__/workspace-chat-redirect.spec.ts (3 tests) 14ms
+ ✓ components/fileExplorer/__tests__/FileExplorerTabs.unsaved.spec.ts (2 tests) 24ms
+stderr | components/conversation/segments/__tests__/TextSegment.spec.ts
+Warning: KaTeX doesn't work in quirks mode. Make sure your website has a suitable doctype.
+
+stderr | components/fileExplorer/__tests__/FileViewer.reload.spec.ts
+Warning: KaTeX doesn't work in quirks mode. Make sure your website has a suitable doctype.
+
+stdout | components/conversation/segments/__tests__/TextSegment.spec.ts
+serverStore: Initializing server config
+serverStore: Not in Electron environment. Skipping server initialization.
+
+stdout | components/fileExplorer/__tests__/FileViewer.reload.spec.ts
+serverStore: Initializing server config
+serverStore: Not in Electron environment. Skipping server initialization.
+
+ ✓ components/conversation/segments/__tests__/TextSegment.spec.ts (3 tests) 26ms
+ ✓ components/fileExplorer/__tests__/FileViewer.reload.spec.ts (2 tests) 9ms
+stderr | localization/runtime/__tests__/systemLocaleResolver.spec.ts
+Warning: KaTeX doesn't work in quirks mode. Make sure your website has a suitable doctype.
+
+stderr | components/fileExplorer/viewers/__tests__/MarkdownPreviewer.spec.ts
+Warning: KaTeX doesn't work in quirks mode. Make sure your website has a suitable doctype.
+
+stdout | localization/runtime/__tests__/systemLocaleResolver.spec.ts
+serverStore: Initializing server config
+serverStore: Not in Electron environment. Skipping server initialization.
+
+ ✓ localization/runtime/__tests__/systemLocaleResolver.spec.ts (4 tests) 3ms
+stdout | components/fileExplorer/viewers/__tests__/MarkdownPreviewer.spec.ts
+serverStore: Initializing server config
+serverStore: Not in Electron environment. Skipping server initialization.
+
+ ✓ components/fileExplorer/viewers/__tests__/MarkdownPreviewer.spec.ts (2 tests) 10ms
+stderr | utils/fileExplorer/__tests__/workspaceResourceUrl.spec.ts
+Warning: KaTeX doesn't work in quirks mode. Make sure your website has a suitable doctype.
+
+stderr | localization/messages/__tests__/backgroundTaskPanelCatalog.spec.ts
+Warning: KaTeX doesn't work in quirks mode. Make sure your website has a suitable doctype.
+
+stdout | utils/fileExplorer/__tests__/workspaceResourceUrl.spec.ts
+serverStore: Initializing server config
+serverStore: Not in Electron environment. Skipping server initialization.
+
+ ✓ utils/fileExplorer/__tests__/workspaceResourceUrl.spec.ts (13 tests) 3ms
+stdout | localization/messages/__tests__/backgroundTaskPanelCatalog.spec.ts
+serverStore: Initializing server config
+serverStore: Not in Electron environment. Skipping server initialization.
+
+ ✓ localization/messages/__tests__/backgroundTaskPanelCatalog.spec.ts (2 tests) 2ms
+stderr | localization/messages/__tests__/agentRuntimesSettingsCatalog.spec.ts
+Warning: KaTeX doesn't work in quirks mode. Make sure your website has a suitable doctype.
+
+stderr | utils/contextFiles/__tests__/contextFileFailureMessage.spec.ts
+Warning: KaTeX doesn't work in quirks mode. Make sure your website has a suitable doctype.
+
+stdout | localization/messages/__tests__/agentRuntimesSettingsCatalog.spec.ts
+serverStore: Initializing server config
+serverStore: Not in Electron environment. Skipping server initialization.
+
+ ✓ localization/messages/__tests__/agentRuntimesSettingsCatalog.spec.ts (2 tests) 2ms
+stdout | utils/contextFiles/__tests__/contextFileFailureMessage.spec.ts
+serverStore: Initializing server config
+serverStore: Not in Electron environment. Skipping server initialization.
+
+ ✓ utils/contextFiles/__tests__/contextFileFailureMessage.spec.ts (2 tests) 9ms
+stderr | localization/messages/__tests__/mobileSettingsCatalog.spec.ts
+Warning: KaTeX doesn't work in quirks mode. Make sure your website has a suitable doctype.
+
+stderr | localization/messages/__tests__/stopInterruptCatalog.spec.ts
+Warning: KaTeX doesn't work in quirks mode. Make sure your website has a suitable doctype.
+
+stdout | localization/messages/__tests__/mobileSettingsCatalog.spec.ts
+serverStore: Initializing server config
+serverStore: Not in Electron environment. Skipping server initialization.
+
+ ✓ localization/messages/__tests__/mobileSettingsCatalog.spec.ts (1 test) 3ms
+stdout | localization/messages/__tests__/stopInterruptCatalog.spec.ts
+serverStore: Initializing server config
+serverStore: Not in Electron environment. Skipping server initialization.
+
+ ✓ localization/messages/__tests__/stopInterruptCatalog.spec.ts (3 tests) 2ms
+stderr | localization/messages/__tests__/sendNotDeliveredCatalog.spec.ts
+Warning: KaTeX doesn't work in quirks mode. Make sure your website has a suitable doctype.
+
+stderr | localization/messages/__tests__/eventMonitorFeedCatalog.spec.ts
+Warning: KaTeX doesn't work in quirks mode. Make sure your website has a suitable doctype.
+
+stdout | localization/messages/__tests__/sendNotDeliveredCatalog.spec.ts
+serverStore: Initializing server config
+serverStore: Not in Electron environment. Skipping server initialization.
+
+ ✓ localization/messages/__tests__/sendNotDeliveredCatalog.spec.ts (3 tests) 2ms
+stdout | localization/messages/__tests__/eventMonitorFeedCatalog.spec.ts
+serverStore: Initializing server config
+serverStore: Not in Electron environment. Skipping server initialization.
+
+ ✓ localization/messages/__tests__/eventMonitorFeedCatalog.spec.ts (1 test) 1ms
+stderr | localization/messages/__tests__/zhCnActionLabelConsistency.spec.ts
+Warning: KaTeX doesn't work in quirks mode. Make sure your website has a suitable doctype.
+
+stderr | localization/messages/__tests__/shellCatalog.spec.ts
+Warning: KaTeX doesn't work in quirks mode. Make sure your website has a suitable doctype.
+
+stdout | localization/messages/__tests__/zhCnActionLabelConsistency.spec.ts
+serverStore: Initializing server config
+serverStore: Not in Electron environment. Skipping server initialization.
+
+ ✓ localization/messages/__tests__/zhCnActionLabelConsistency.spec.ts (1 test) 1ms
+stdout | localization/messages/__tests__/shellCatalog.spec.ts
+serverStore: Initializing server config
+serverStore: Not in Electron environment. Skipping server initialization.
+
+ ✓ localization/messages/__tests__/shellCatalog.spec.ts (1 test) 1ms
+
+ Test Files  87 passed (87)
+      Tests  802 passed (802)
+   Start at  13:04:48
+   Duration  80.25s (transform 6.58s, setup 113.70s, collect 11.11s, tests 6.64s, environment 11.00s, prepare 6.64s)
+
