@@ -1,0 +1,7 @@
+extensions builtInKeyEqualsPublished=true signatureValid=true ids=voice-input@1.0.0,private-network-tailscale@1.1.0,private-network-own-vpn@1.0.0
+applications builtInKeyEqualsPublished=true signatureValid=true ids=autobyteus/proofline@0.2.2,autobyteus/lead-radar@1.0.1
+published bytes = catalog.json at 627cf13
+before ids ['voice-input', 'private-network-tailscale']
+after ids ['voice-input', 'private-network-tailscale', 'private-network-own-vpn']
+voice-input unchanged
+private-network-tailscale unchanged
