@@ -109,7 +109,7 @@ describe('RightSideTabs', () => {
           props: ['active', 'workspaceMetadata'],
           template: '<div class="terminal-panel-stub" />',
         },
-        VncViewer: { template: '<div class="vnc-stub" />' },
+        ComputersPanel: { template: '<div class="computers-stub" />' },
         FileExplorerLayout: {
           name: 'FileExplorerLayout',
           props: ['active', 'layout', 'workspaceId'],
@@ -124,7 +124,7 @@ describe('RightSideTabs', () => {
   });
 
   // autobyteus-278 UIS-004: for a run another node runs, Files, Terminal, Artifacts and the screen say where it is.
-  it.each(['files', 'terminal', 'artifacts', 'vnc'] as const)('replaces the %s panel with a note naming the node of a remote run', async (tab) => {
+  it.each(['files', 'terminal', 'artifacts', 'computers'] as const)('replaces the %s panel with a note naming the node of a remote run', async (tab) => {
     // The peer row in its delegator's tree names its node (autobyteus-461 G-D1).
     seedPeerRows(useRunTreeStore(), 'manager-run', [peerAgentRow('researcher-run', 'agent:manager-run', { nodeId: 'srv_docker', nodeName: 'docker' })]);
     activeTab.value = tab;

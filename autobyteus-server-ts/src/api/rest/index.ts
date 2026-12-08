@@ -23,6 +23,8 @@ import { registerPrivateNetworkRoutes } from "./private-network.js";
 import type { PrivateNetwork } from "../../compositions/private-network-composition.js";
 import { registerNodeUpdateRoutes } from "../../node-update/node-update-routes.js";
 import { registerNodeDesktopRoutes } from "./node-desktop.js";
+import { registerComputerRoutes } from "./computers.js";
+import type { ComputerManager } from "../../computers/computer-manager.js";
 import { registerNodeAccessRoutes } from "./node-access.js";
 import { registerMcpGatewayTokenRoutes } from "./mcp-gateway-token.js";
 import { registerExtensionRoutes } from "./extensions.js";
@@ -53,6 +55,8 @@ export async function registerRestRoutes(
     applicationPackages: Pick<ApplicationPackageCommandService, "installPackageFile">;
     /** The application page tokens: application pages and their backend routes live under each page path. */
     pageTokens: ApplicationPageTokens;
+    /** autobyteus-739: the node's computers, behind `/rest/computers`, and peer activity from the remote routes (DS-009). */
+    computers: Pick<ComputerManager, "listForRun" | "notePeerActivity">;
   },
 ): Promise<void> {
   await registerHealthRoutes(app);
@@ -61,8 +65,11 @@ export async function registerRestRoutes(
   await registerMcpGatewayTokenRoutes(app, dependencies.nodeAccess.mcpGatewayTokens);
   await registerNodeUpdateRoutes(app);
   await registerNodeDesktopRoutes(app);
+  await registerComputerRoutes(app, dependencies.computers);
   await registerMemorySyncRoutes(app);
-  await registerRemoteCollaborationRoutes(app, dependencies.remoteCollaboration, dependencies.providerRelayPeerHandler);
+  const { computers } = dependencies;
+  await registerRemoteCollaborationRoutes(app, dependencies.remoteCollaboration, dependencies.providerRelayPeerHandler,
+    (nodeId) => computers.notePeerActivity(nodeId));
   if (dependencies.privateNetwork) await registerPrivateNetworkRoutes(app, dependencies.privateNetwork);
   await registerExtensionRoutes(app, { extensions: dependencies.extensions });
   await registerApplicationPackageFileRoutes(app, { commands: dependencies.applicationPackages });

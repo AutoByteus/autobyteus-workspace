@@ -1,0 +1,43 @@
+# IMP-06 every web spec the commit adds or changes
+# Command: npx vitest run <the 28 .spec/.test files in git show --name-only e180c02607 -- autobyteus-web, outside electron/>
+# Commit: e180c02607
+# Environment: macOS 26 (Darwin 25.5), arm64, Node 22, Docker Desktop
+# Date: 2026-12-07
+
+ ✓ components/conversation/__tests__/ToolCallIndicator.spec.ts (19 tests) 48ms
+ ✓ components/settings/agent-runtimes/__tests__/AgentRuntimesManager.spec.ts (14 tests) 190ms
+ ✓ components/mobile/views/__tests__/MobileNodeDesktop.spec.ts (21 tests) 406ms
+ ✓ components/settings/nodes/__tests__/NodeRow.spec.ts (24 tests) 295ms
+ ✓ components/mobile/runScreen/__tests__/MobileRunScreen.spec.ts (27 tests) 238ms
+ ✓ components/workspace/tools/__tests__/ComputersPanel.spec.ts (10 tests) 3048ms
+   ✓ ComputersPanel > shows a tile per computer of the viewed run, above the node desktop tile (AC-006)  429ms
+   ✓ ComputersPanel > says the run has no computers when it has none and the node has no desktop  374ms
+   ✓ ComputersPanel > on a Docker node with no computers, shows the node desktop alone  362ms
+   ✓ ComputersPanel > another run's view shows its own computers  301ms
+   ✓ ComputersPanel > asks again when one of the run's create_computer or destroy_computer calls settles, not for other tools  396ms
+ ✓ components/layout/__tests__/RightSideTabs.spec.ts (24 tests) 148ms
+ ✓ components/layout/__tests__/WorkspaceToolShell.spec.ts (15 tests) 753ms
+ ✓ components/layout/__tests__/RightSideTabs.workspaceTarget.spec.ts (4 tests) 1357ms
+   ✓ retains A while canonical B metadata fails; prior consumers mounted: false  670ms
+   ✓ retains A while canonical B metadata fails; prior consumers mounted: true  654ms
+ ✓ composables/mobile/__tests__/useMobileNavigation.spec.ts (19 tests) 33ms
+ ✓ components/settings/nodes/__tests__/NodeSections.spec.ts (5 tests) 48ms
+ ✓ components/workspace/tools/__tests__/DesktopTile.spec.ts (12 tests) 230ms
+ ✓ stores/__tests__/nodeListStore.spec.ts (15 tests) 28ms
+ ✓ components/mobile/runScreen/__tests__/MobileRunMenu.spec.ts (5 tests) 46ms
+ ✓ stores/__tests__/privateNetworkNodesStore.spec.ts (7 tests) 11ms
+ ✓ composables/__tests__/useDesktopConnection.spec.ts (11 tests) 65ms
+ ✓ composables/__tests__/useNodeDesktopAvailability.spec.ts (4 tests) 52ms
+ ✓ composables/__tests__/useVncSession.spec.ts (30 tests) 30ms
+ ✓ services/nodeCollaboration/__tests__/nodeCollaborationConnector.spec.ts (21 tests) 12ms
+ ✓ tests/integration/app-font-size-fixed-px-audit.integration.test.ts (2 tests) 31ms
+ ✓ tests/integration/novnc-desktop-stream-filter-contract.integration.test.ts (18 tests) 12ms
+ ✓ stores/__tests__/remoteCollaborationStore.spec.ts (4 tests) 5ms
+ ✓ utils/__tests__/desktopStreamClient.spec.ts (9 tests) 9ms
+ ✓ stores/__tests__/nodeRowStatus.spec.ts (9 tests) 4ms
+ ✓ utils/__tests__/toolCardPresentation.spec.ts (13 tests) 6ms
+ ✓ utils/__tests__/computerToolResult.spec.ts (3 tests) 3ms
+ ✓ localization/messages/__tests__/agentRuntimesSettingsCatalog.spec.ts (2 tests) 5ms
+ ✓ utils/layout/__tests__/workspaceSurfaceOrder.spec.ts (2 tests) 2ms
+ Test Files  28 passed (28)
+      Tests  349 passed (349)

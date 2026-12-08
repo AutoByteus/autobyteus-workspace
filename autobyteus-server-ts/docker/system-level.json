@@ -1,8 +1,8 @@
 {
-  "level": 2,
+  "level": 3,
   "baseImages": {
-    "default": "sha256:86b7891d3d1d74e1b3bd42c44df9729d56343127b6f745f1f3fda8d6a6e6a50b",
-    "zh": "sha256:c381f2e82fc0f0da9a74367e1c4e5029e195c90016e0dd187f9269768dd68783"
+    "default": "sha256:665ba198007c7d93d33e2ba61918413f7abf10a611bfcb78aef0a96b7ee66247",
+    "zh": "sha256:4cc0144fb34687a3ac4760f037886628efbdc75114a1f45bf2246dcb2233f39f"
   },
-  "systemInputsSha256": "61cd87f9a8cca3c3df207db0d7b36807f3dace192b9288b00102ff9c809725b7"
+  "systemInputsSha256": "09a0a182cad75bb84aead5d5468263eda0e7ed87bbcbe6f3594bd47b6cc7ccdb"
 }

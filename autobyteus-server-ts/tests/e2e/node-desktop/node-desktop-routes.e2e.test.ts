@@ -33,6 +33,7 @@ import { resetRemoteAccessPairingServiceForTests } from "../../../src/remote-acc
 import { resetRemoteAccessSettingsServiceForTests } from "../../../src/remote-access/services/remote-access-settings-service.js";
 import { resetPairedDeviceStoreForTests } from "../../../src/remote-access/stores/paired-device-store.js";
 import { resetRemoteAccessSettingsStoreForTests } from "../../../src/remote-access/stores/remote-access-settings-store.js";
+import { DesktopViewers } from "../../../src/desktop-streams/desktop-viewers.js";
 
 const RFB_VERSION = Buffer.from("RFB 003.008\n", "latin1");
 const OWNER_ADDRESS = "100.64.1.2";
@@ -79,7 +80,7 @@ describe("node desktop routes", () => {
       await registerRemoteAccessRoutes(restApp);
       await registerNodeDesktopRoutes(restApp);
     }, { prefix: "/rest" });
-    await registerNodeDesktopWebsocket(app, () => (nodeHasDesktop ? { host: "127.0.0.1", port: desktopPort } : null));
+    await registerNodeDesktopWebsocket(app, { viewers: new DesktopViewers(), resolveTarget: () => (nodeHasDesktop ? { host: "127.0.0.1", port: desktopPort } : null) });
     await app.listen({ host: "127.0.0.1", port: 0 });
     baseUrl = `ws://127.0.0.1:${(app.server.address() as AddressInfo).port}`;
     detachOwner = attachOwnerCredential(baseUrl.replace(/^ws/, "http"), OWNER);

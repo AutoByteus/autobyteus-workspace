@@ -490,12 +490,15 @@ or because Gradle's cache already holds a dependency the runner must download.
   - If a run touched a user's node anyway, stop at once, tell the user, and restore it only
     with their OK, with their own launcher and saved state (`autobyteus-docker upgrade --all`
     in their own shell recreates each node from its saved image, port and workspace).
-- **Sandbox nodes.** A test that creates sandboxes (`create_sandbox`) does it from a test-owned host node, never the
-  user's AutoByteus, with `AUTOBYTEUS_SANDBOX_IMAGE` set to an image that runs this worktree's server package (the
-  published image of the base release with the worktree's server package copied over
-  `/opt/autobyteus/server-package`, as above); a host without a release version and without that setting refuses. A
-  sandbox's relayed calls spend the host's test-vault keys. Afterwards `docker ps -a --filter label=autobyteus.sandbox`
-  shows none of the test's containers.
+- **Computers.** A test that creates computers (`create_computer`) does it from a test-owned host node, never the
+  user's AutoByteus, one computer at a time where it can, each named and removed by its exact container name
+  (`autobyteus-<computerId>`). A computer with AutoByteus needs `AUTOBYTEUS_COMPUTER_NODE_IMAGE` set to an image that
+  runs this worktree's server package (the published image of the base release with the worktree's server package
+  copied over `/opt/autobyteus/server-package`, as above); a host without a release version and without that setting
+  refuses. Its relayed calls spend the host's test-vault keys. A plain computer starts from the base image pinned in
+  `autobyteus-server-ts/docker/system-level.json`; to check a base image change before it is published, the test
+  builds the manager in-process with the locally built image instead of a host node. Afterwards
+  `docker ps -a --filter label=autobyteus.computer` shows none of the test's containers.
 - **Data.** Every run uses its own data root, database, ports and processes. Create data
   through public APIs or the UI, never by editing another run's files.
 - **Migrations and upgrades are tested on small synthesized data.** The source is a few

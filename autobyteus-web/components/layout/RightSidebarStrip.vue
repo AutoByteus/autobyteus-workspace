@@ -77,7 +77,7 @@ const getIcon = (name: TabName): string => {
     case 'files': return 'heroicons:document-text';
     case 'teamMembers': return 'heroicons:user-group';
     case 'terminal': return 'heroicons:command-line';
-    case 'vnc': return 'heroicons:computer-desktop';
+    case 'computers': return 'heroicons:computer-desktop';
     case 'progress': return 'heroicons:clock';
     case 'usage': return 'heroicons:chart-bar';
     case 'artifacts': return 'heroicons:cube';

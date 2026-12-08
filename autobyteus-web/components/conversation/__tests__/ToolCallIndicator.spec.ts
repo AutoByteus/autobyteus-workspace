@@ -32,6 +32,9 @@ vi.mock('~/composables/useRightSideTabs', () => ({
   }),
 }));
 
+const phone = vi.hoisted(() => ({ isPhone: false }));
+vi.mock('~/utils/remoteAccess/mobileRuntime', () => ({ isMobileRemoteAccessRuntime: () => phone.isPhone }));
+
 vi.mock('~/stores/agentActivityStore', () => ({
   useAgentActivityStore: () => ({
     setHighlightedActivity,
@@ -213,5 +216,33 @@ describe('ToolCallIndicator.vue', () => {
 
     await wrapper.get('button:last-of-type').trigger('click');
     expect(postToolExecutionApproval).toHaveBeenCalledWith('abc123def456', true, null, null);
+  });
+
+  describe('Open computer (autobyteus-739)', () => {
+    const created = { computerId: 'cmp_0a1b2c3d4e', workspaceFolder: '/w', sharedFolders: [], node: null };
+
+    beforeEach(() => { phone.isPhone = false; });
+
+    it('a successful create_computer card opens the Computers tab and asks for that tile, without opening Activity', async () => {
+      const { useComputerFocus } = await import('~/composables/useComputerFocus');
+      const wrapper = mountIndicator({ toolName: 'create_computer', result: created });
+      const button = wrapper.get('[data-testid="tool-card-open-computer"]');
+      expect(button.text()).toBe('workspace.components.conversation.ToolCallIndicator.open_computer');
+      await button.trigger('click');
+      expect(setActiveTab).toHaveBeenCalledTimes(1);
+      expect(setActiveTab).toHaveBeenCalledWith('computers');
+      expect(setHighlightedActivity).not.toHaveBeenCalled();
+      expect(useComputerFocus().focusRequest.value?.computerId).toBe('cmp_0a1b2c3d4e');
+    });
+
+    it('offers nothing for a refused create_computer, another tool, or on the phone', () => {
+      expect(mountIndicator({ toolName: 'create_computer', status: 'error', result: { error: { code: 'X', message: 'm' } } })
+        .find('[data-testid="tool-card-open-computer"]').exists()).toBe(false);
+      expect(mountIndicator({ toolName: 'destroy_computer', result: { computerId: 'cmp_0a1b2c3d4e' } })
+        .find('[data-testid="tool-card-open-computer"]').exists()).toBe(false);
+      phone.isPhone = true;
+      expect(mountIndicator({ toolName: 'create_computer', result: created })
+        .find('[data-testid="tool-card-open-computer"]').exists()).toBe(false);
+    });
   });
 });

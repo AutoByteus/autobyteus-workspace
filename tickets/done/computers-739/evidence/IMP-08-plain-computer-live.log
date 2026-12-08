@@ -1,0 +1,9 @@
+# IMP-08 plain computers live (PLC-01..04)
+# Command: RUN_COMPUTER_LIVE_E2E=1 PLAIN_COMPUTER_LIVE_E2E_IMAGE=autobyteus-local/chrome-vnc:739-default pnpm -C autobyteus-server-ts exec vitest run tests/e2e/computers/plain-computer-live.e2e.test.ts
+# Commit: working tree equal to e180c02607
+# Environment: macOS 26 (Darwin 25.5), arm64, Node 22, Docker Desktop
+# Date: 2026-12-07
+
+ Test Files  1 passed (1)
+      Tests  4 passed (4)
+# Per-case summaries: plain-computer-live/PLC-0*.json

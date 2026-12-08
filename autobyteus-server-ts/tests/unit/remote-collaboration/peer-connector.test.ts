@@ -23,7 +23,7 @@ const SELF_MACHINE = "machine-self";
 const PRIVATE_ADDRESS = "http://100.88.80.80:8000";
 const TS = "private-network-tailscale";
 const PEER: PeerNode = { nodeId: "srv_peer_node_000000000000000000000000", name: "linux-box", address: PRIVATE_ADDRESS, machine: "machine-peer",
-  account: "ryan@example.com", provider: TS, relation: "own", sandbox: false, addedAt: "2026-11-27T09:00:00.000Z", paired: true };
+  account: "ryan@example.com", provider: TS, relation: "own", computer: false, addedAt: "2026-11-27T09:00:00.000Z", paired: true };
 const SELF_KEY = testNodeKey();
 /** The peer's verifier: it holds this node's key and machine, and sees the caller the network proved. */
 const VERIFIER = new NodeKeyPeerVerifier({ ownNodeId: async () => PEER.nodeId,

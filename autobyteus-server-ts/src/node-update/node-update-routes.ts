@@ -1,6 +1,6 @@
 import type { FastifyInstance } from "fastify";
 import { normalizeClientAddress } from "../node-access/domain/client-address.js";
-import { RELEASE_VERSION_SETTING } from "../sandboxes/sandbox-settings.js";
+import { RELEASE_VERSION_SETTING } from "../computers/computer-settings.js";
 import { starterClientFromEnvironment, type StarterClient } from "./starter-client.js";
 
 /**

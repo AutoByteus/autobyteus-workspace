@@ -12,7 +12,7 @@ import { remoteCollaborationSettingsPath, type AppDataDirSource } from "./settin
 /**
  * One row of `peers.json` (autobyteus-661 contract §1): the peer, its public node key (`null` for a pair made before
  * node keys), where this node reaches it, its private-network machine and account and the network provider they belong
- * to (all `null` when paired by plain address; autobyteus-737 REQ-012), whose node it is, and the sandbox mark.
+ * to (all `null` when paired by plain address; autobyteus-737 REQ-012), whose node it is, and the computer mark.
  */
 export type StoredPeer = Readonly<{
   nodeId: string;
@@ -24,7 +24,7 @@ export type StoredPeer = Readonly<{
   /** The provider extension's id whose network `machine` belongs to (e.g. `private-network-tailscale`). */
   provider: string | null;
   relation: PeerRelation | null;
-  sandbox: boolean;
+  computer: boolean;
   addedAt: string;
 }>;
 
@@ -40,12 +40,12 @@ const parseRelation = (value: unknown, label: string): PeerRelation | null => {
 /**
  * A row read tolerantly (Data Migration Guideline §3): the fields this node uses, each checked; unknown fields are
  * ignored and dropped on the next write. `publicKey`, `machine`, `account` and `relation` absent mean a pair made
- * before node keys (the migration's rows); `sandbox` absent means no mark.
+ * before node keys (the migration's rows); `computer` absent means no mark.
  */
 const parsePeer = (value: unknown, label: string): StoredPeer => {
   const peer = objectRecord(value, label);
   requireKeys(peer, ["nodeId", "name", "address", "addedAt"], label);
-  if (peer.sandbox !== undefined && typeof peer.sandbox !== "boolean") throw new Error(`${label}.sandbox must be a boolean when present.`);
+  if (peer.computer !== undefined && typeof peer.computer !== "boolean") throw new Error(`${label}.computer must be a boolean when present.`);
   return {
     nodeId: requiredString(peer.nodeId, `${label}.nodeId`),
     name: requiredString(peer.name, `${label}.name`),
@@ -55,12 +55,12 @@ const parsePeer = (value: unknown, label: string): StoredPeer => {
     account: optionalString(peer.account, `${label}.account`),
     provider: optionalString(peer.provider, `${label}.provider`),
     relation: parseRelation(peer.relation, `${label}.relation`),
-    sandbox: peer.sandbox === true,
+    computer: peer.computer === true,
     addedAt: isoTimestamp(peer.addedAt, `${label}.addedAt`),
   };
 };
 
-/** The exact row written: every field, `null` where unknown; `sandbox` only when set (contract §1, "absent otherwise"). */
+/** The exact row written: every field, `null` where unknown; `computer` only when set (contract §1, "absent otherwise"). */
 const toRow = (peer: StoredPeer): Record<string, string | boolean | null> => ({
   nodeId: peer.nodeId,
   name: peer.name,
@@ -70,7 +70,7 @@ const toRow = (peer: StoredPeer): Record<string, string | boolean | null> => ({
   account: peer.account,
   provider: peer.provider,
   relation: peer.relation,
-  ...(peer.sandbox ? { sandbox: true } : {}),
+  ...(peer.computer ? { computer: true } : {}),
   addedAt: peer.addedAt,
 });
 

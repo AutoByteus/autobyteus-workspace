@@ -1,0 +1,20 @@
+# API-R09 skills PR vs. the tool contracts (AC-011, REQ-012)
+# compared: /Users/normy/autobyteus_org/autobyteus-skills-worktrees/autobyteus-computers-739 (a06a1eb, branch codex/autobyteus-computers) with autobyteus-server-ts/src/agent-tools/computers/* and src/computers/* (code e180c02607); date 2026-12-07T23:14:24Z
+
+## Folders
+autobyteus-computers: present
+autobyteus-sandboxes: removed
+README mentions sandboxes skill: 0
+README mentions computers skill: 1
+sandbox mentions in the computers skill: 0
+
+## Codes: source vs skill
+4a5
+> COMPUTER_NODE_IMAGE
+
+## Tool names and parameters (source)
+name: "agentPackages" name: "argv" name: "autobyteus" name: "computerId" name: "name" name: "path" name: "sharedFolders" name: "timeoutSeconds" 
+"create_computer" "destroy_computer" "run_in_computer" 
+skill names them: create_computer destroy_computer run_in_computer 
+
+## Live use of the skill: API-L07 (DSK-07): a Claude agent with this skill and browser-automation followed § 3 (attach-only launcher inside the computer) and the login handoff

@@ -240,7 +240,7 @@ describe('AgentRuntimesManager', () => {
     await mountPage()
     expect(textOf(get('agent-runtimes-node'))).toBe('Docker Node · Remote node')
     expect(textOf(get('agent-runtimes-remote-note'))).toBe(
-      "Sign-in opens the browser on that node; finish it in the VNC Viewer. Update these runtimes on that node's computer.",
+      "Sign-in opens the browser on that node; finish it in the Computers tab. Update these runtimes on that node's computer.",
     )
     expect(get('runtime-codex_app_server-signin-button').attributes('aria-label')).toBe('Sign in Codex App Server')
     expect(textOf(get('runtime-claude_agent_sdk-signin-hint'))).toBe('Sign in from its command line on that node.')
@@ -259,7 +259,7 @@ describe('AgentRuntimesManager', () => {
     set('codex_app_server', { operation: { kind: 'SIGN_IN', state: 'RUNNING', command: null, step: null, fromVersion: null, toVersion: null, error: null } })
     await poll()
     expect(get('runtime-codex_app_server-signin-button').text()).toBe('Signing in…')
-    expect(textOf(get('runtime-codex_app_server-signin-waiting'))).toBe('Finish signing in to Codex App Server in the browser on that node (VNC Viewer).')
+    expect(textOf(get('runtime-codex_app_server-signin-waiting'))).toBe('Finish signing in to Codex App Server in the browser on that node (Computers tab).')
     io.mutate.mockClear()
     await get('runtime-codex_app_server-signin-cancel').trigger('click')
     await flushPromises()

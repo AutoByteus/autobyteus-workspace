@@ -1,0 +1,12 @@
+{
+  "fourAtOnce": [
+    "COMPUTER_START_FAILED",
+    "COMPUTER_START_FAILED",
+    "COMPUTER_START_FAILED",
+    "COMPUTER_START_FAILED"
+  ],
+  "aliveAtOnce": 0,
+  "fifth": "COMPUTER_START_FAILED",
+  "recordsAfterFifth": 0,
+  "recordsAfterDestroy": 0
+}

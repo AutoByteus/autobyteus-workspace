@@ -13,16 +13,16 @@ describe('Agent Runtimes settings localization', () => {
     expect(Object.keys(zhCn).sort()).toEqual(Object.keys(en).sort());
   });
 
-  it("words remote sign-in in both languages, naming the workspace's VNC Viewer tab as it is labelled", () => {
-    const vncTab = { en: (enShell as TranslationCatalog)['shell.rightTabs.vncViewer'], zhCn: (zhCnShell as TranslationCatalog)['shell.rightTabs.vncViewer'] };
+  it("words remote sign-in in both languages, naming the workspace's Computers tab as it is labelled", () => {
+    const computersTab = { en: (enShell as TranslationCatalog)['shell.rightTabs.computers'], zhCn: (zhCnShell as TranslationCatalog)['shell.rightTabs.computers'] };
     expect(en['settings.agentRuntimes.node.remoteDesktopNote']).toBe(
-      "Sign-in opens the browser on that node; finish it in the VNC Viewer. Update these runtimes on that node's computer.",
+      "Sign-in opens the browser on that node; finish it in the Computers tab. Update these runtimes on that node's computer.",
     );
-    expect(en['settings.agentRuntimes.signIn.waitingOnNode']).toBe('Finish signing in to {{name}} in the browser on that node (VNC Viewer).');
+    expect(en['settings.agentRuntimes.signIn.waitingOnNode']).toBe('Finish signing in to {{name}} in the browser on that node (Computers tab).');
     expect(en['settings.agentRuntimes.signIn.hintOnNode']).toBe('Sign in from its command line on that node.');
     for (const key of ['settings.agentRuntimes.node.remoteDesktopNote', 'settings.agentRuntimes.signIn.waitingOnNode']) {
-      expect(en[key]).toContain(vncTab.en);
-      expect(zhCn[key]).toContain(vncTab.zhCn);
+      expect(en[key]).toContain(computersTab.en);
+      expect(zhCn[key]).toContain(computersTab.zhCn);
     }
     expect(zhCn['settings.agentRuntimes.signIn.waitingOnNode']).toContain('{{name}}');
     expect(zhCn['settings.agentRuntimes.signIn.hintOnNode']).toBe('请在该节点的命令行中登录。');

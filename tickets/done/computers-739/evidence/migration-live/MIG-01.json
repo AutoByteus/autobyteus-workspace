@@ -1,0 +1,27 @@
+{
+  "after": {
+    "container": false,
+    "volume": false,
+    "recordsFile": false,
+    "sandboxesFolder": false,
+    "results": [
+      {
+        "workspace": true,
+        "transcript": true
+      },
+      {
+        "workspace": true,
+        "transcript": true
+      }
+    ],
+    "peers": [
+      "lan-peer"
+    ],
+    "env": [
+      "AUTOBYTEUS_COMPUTER_NODE_IMAGE=<the old value>"
+    ]
+  },
+  "unchanged": true,
+  "firstStartMigrationLines": [],
+  "secondStartMigrationLines": []
+}

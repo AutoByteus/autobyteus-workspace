@@ -43,7 +43,7 @@ export interface CredentialProxyHost {
   readonly providerRelayAccess: ProviderRelayAccess;
   /** The relay node's side of relayed calls from peers (C4), behind `/rest/remote/provider-relays`. */
   readonly providerRelayPeerHandler: ProviderRelayPeerHandler;
-  /** C1's relay lists this node offers a node it starts now (a sandbox, DEC-109). */
+  /** C1's relay lists this node offers a node it starts now (a computer with AutoByteus, DEC-109). */
   relayOffer(): Promise<Readonly<Record<string, string>>>;
   readonly runPasses: RunPassRevocation;
   listen(): Promise<void>;

@@ -1,6 +1,6 @@
 import { computed, ref, shallowRef, watch, type Ref } from 'vue';
 import { useWindowNodeContextStore } from '~/stores/windowNodeContextStore';
-import { fetchNodeDesktop } from '~/utils/nodeDesktopClient';
+import { fetchNodeDesktop } from '~/utils/desktopStreamClient';
 
 export type NodeDesktopAvailability = 'loading' | 'available' | 'unavailable' | 'error';
 

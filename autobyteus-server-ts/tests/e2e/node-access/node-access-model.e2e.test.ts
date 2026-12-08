@@ -387,7 +387,7 @@ describe("Node access model (NA-1…NA-15): every request needs a key", () => {
     try {
       const gatewayUrl = `http://127.0.0.1:${(gateway.address() as { port: number }).port}/autobyteus`;
       // This test acts as PEER_A's node: its client signs with PEER_A's node key, whose public half the node holds.
-      const thisNodeSeenFromPeerA = { nodeId: ownNodeId, name: "via-gateway", address: gatewayUrl, addedAt: new Date().toISOString(), paired: true, machine: null, account: null, provider: null, relation: "own" as const, sandbox: false };
+      const thisNodeSeenFromPeerA = { nodeId: ownNodeId, name: "via-gateway", address: gatewayUrl, addedAt: new Date().toISOString(), paired: true, machine: null, account: null, provider: null, relation: "own" as const, computer: false };
       const client = new PeerClient({
         peers: { findByName: async () => thisNodeSeenFromPeerA, findByNodeId: async () => thisNodeSeenFromPeerA },
         signer: testSigner(PEER_A.key), connector: testConnector(),

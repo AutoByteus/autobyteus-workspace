@@ -4,7 +4,7 @@ import type { TranslationCatalog } from '../../runtime/types';
 const nodesPageMessages = {
   'settings.components.settings.NodesPage.thisNode.title': 'This node',
   'settings.components.settings.NodesPage.list.title': 'Nodes',
-  'settings.components.settings.NodesPage.row.sandboxLabel': 'sandbox',
+  'settings.components.settings.NodesPage.row.computerLabel': 'computer',
   'settings.components.settings.NodesPage.row.rename': 'Click to rename',
   'settings.components.settings.NodesPage.row.reachable': 'Reachable now',
   'settings.components.settings.NodesPage.row.notReachable': 'Not reachable now',

@@ -154,7 +154,8 @@ describe("20261019_delegated_copy_own_file_complete_v1", () => {
       // autobyteus-661: pairings move to node keys (its own files only).
       "20261201_peers_to_node_keys", "20261204_application_short_folders",
       // autobyteus-737: the Tailscale extension's id (its extensions/ folder and state.json only), then the peers' provider (peers.json only).
-      "20261206_extension_private_network_tailscale_id", "20261206_peer_private_network_provider"]);
+      "20261206_extension_private_network_tailscale_id", "20261206_peer_private_network_provider",
+      "20261207_sandboxes_to_computers"]);
     expect(definitions.findIndex((definition) => definition.id === TASK_AGENT_OWN_RUN_V1_MIGRATION_ID)).toBeLessThan(at);
   });
 

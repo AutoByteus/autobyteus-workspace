@@ -1,0 +1,22 @@
+# IMP-11 Computers tab rendered probe (CP-01..06)
+# Command: node autobyteus-web/tests/e2e/computers-panel-probe.mjs --image=autobyteus-local/chrome-vnc:739-default --output-dir=<this folder>/computers-panel-probe
+# Commit: cb0b5db523 (the probe gained CP-06; product code as at e180c02607)
+# Environment: macOS 26 arm64, Node 22, Playwright Chromium (headless), Nuxt dev server, one real computer container (base image 739-default) behind a node stub
+# Date: 2026-12-07
+
+result: Pass
+CP-01 ok - a ready computer's tile connects and draws its screen; a starting computer shows a card
+CP-01 ok - the node desktop error card shows, and its Retry asks again
+CP-02 ok - Open computer on the successful card (only) focuses and connects its tile
+CP-06 ok - View sends no input; in Control, typing reaches the computer's Chromium
+CP-03 ok - a stream that ends gone shows its overlay and asks the node again; none listed shows the empty state
+CP-04 ok - the list error shows with Retry; Retry asks again and shows the answer
+CP-05 ok - zh-CN labels
+
+CP-06 page URLs after typing in View: chrome://newtab/, chrome://omnibox-popup.top-chrome/, chrome://omnibox-popup.top-chrome/omnibox_popup_aim.html
+CP-06 page URLs after typing in Control: chrome://omnibox-popup.top-chrome/, about:blank#cmp739control, chrome://omnibox-popup.top-chrome/omnibox_popup_aim.html
+CP-06 tile status: Connected · Control
+browser errors seen: 55 (the stub's refusals; noVNC's clipboard read refused in Control); unexpected: []
+cleanup: {'container': 'removed', 'page': 'removed'}
+
+# Screenshots: computers-panel-probe/CP-*.png

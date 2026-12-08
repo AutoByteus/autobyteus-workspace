@@ -73,7 +73,7 @@ const register = (id: string) => {
 const mountPanel = (errors: unknown[]) => {
   const wrapper = mount(RightSideTabs, { global: { plugins: [getActivePinia()!], config: { errorHandler: error => { errors.push(error) } }, stubs: {
     FileViewer: EditorRenderer, ProgressPanel: true, TerminalPanel: { props: ['workspaceMetadata'], template: '<div />' },
-    BrowserPanel: true, VncViewer: true, ArtifactsTab: true, CollaborationOverviewPanel: true,
+    BrowserPanel: true, ComputersPanel: true, ArtifactsTab: true, CollaborationOverviewPanel: true,
   } } })
   mounted.push(wrapper); return wrapper
 }

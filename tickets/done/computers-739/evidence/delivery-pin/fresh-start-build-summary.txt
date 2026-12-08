@@ -1,0 +1,7 @@
+# fresh-start desktop build
+# commit: bef09e1362e777845ac2f6bb0fb4c33e62bae3cb; Node v22.23.1; date 2026-12-08T07:10:14Z
+clone at bef09e1362
+install exit 0
+build exit 0
+packaged system-level.json equals the source
+app: /tmp/del739/fresh/clone/autobyteus-web/electron-dist/mac-arm64/AutoByteus.app

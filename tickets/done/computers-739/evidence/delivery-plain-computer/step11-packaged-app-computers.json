@@ -1,0 +1,67 @@
+{
+  "startedAt": "2026-12-08T07:25:16.922Z",
+  "app": "/private/tmp/del739/fresh/clone/autobyteus-web/electron-dist/mac-arm64/AutoByteus.app",
+  "result": "Pass",
+  "checks": {
+    "stagedSystemLevel": {
+      "present": true,
+      "equalToSource": true
+    },
+    "serverPath": {
+      "serverProcessFound": true,
+      "pathHasDockerIn": [
+        "/usr/local/bin"
+      ]
+    },
+    "plain": {
+      "codes": [],
+      "framesNamingNotFound": [
+        "TOOL_LOG",
+        "TOOL_EXECUTION_SUCCEEDED",
+        "TOOL_LOG"
+      ],
+      "secondsIncludingModelAndPull": 6,
+      "state": "ready",
+      "image": "autobyteus/chrome-vnc@sha256:665ba198007c7d93d33e2ba61918413f7abf10a611bfcb78aef0a96b7ee66247",
+      "imageIsThePin": true
+    },
+    "journey": {
+      "openComputerButtons": 1,
+      "tileInView": {
+        "status": "Connected · View only",
+        "mode": "View only",
+        "canvas": {
+          "x": 759,
+          "y": 140.5,
+          "w": 432,
+          "h": 243
+        },
+        "tabActive": false
+      },
+      "tileInControl": {
+        "status": "Connected · Control",
+        "mode": "Control"
+      },
+      "viewTypingReached": false,
+      "controlTypingReached": true,
+      "afterView": [
+        "chrome://newtab/",
+        "chrome://omnibox-popup.top-chrome/",
+        "chrome://omnibox-popup.top-chrome/omnibox_popup_aim.html"
+      ],
+      "afterControl": [
+        "chrome://omnibox-popup.top-chrome/",
+        "https://example.com/del739control",
+        "chrome://omnibox-popup.top-chrome/omnibox_popup_aim.html"
+      ]
+    },
+    "destroyed": true
+  },
+  "error": null,
+  "stop": {
+    "ok": true,
+    "wasRunning": true,
+    "dataRootRemoved": false
+  },
+  "finishedAt": "2026-12-08T07:26:00.901Z"
+}

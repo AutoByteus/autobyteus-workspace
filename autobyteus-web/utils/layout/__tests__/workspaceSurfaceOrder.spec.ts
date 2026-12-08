@@ -12,7 +12,7 @@ describe('workspaceSurfaceOrder', () => {
       'usage',
       'artifacts',
       'browser',
-      'vnc',
+      'computers',
     ])
   })
 
@@ -27,7 +27,7 @@ describe('workspaceSurfaceOrder', () => {
       'progress',
       'usage',
       'artifacts',
-      'vnc',
+      'computers',
     ])
   })
 })

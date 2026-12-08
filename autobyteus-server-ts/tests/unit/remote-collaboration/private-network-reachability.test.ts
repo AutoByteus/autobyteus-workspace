@@ -15,7 +15,7 @@ import { testSigner } from "../../helpers/peer-node-keys.js";
 const SELF = "srv_selfSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSS";
 const HOSTS: Record<string, number> = { blocked: 11, off: 12, gone: 13, fine: 14, lan: 15 }
 const peerOn = (name: string, machine: string | null): PeerNode => ({ nodeId: `srv_${name}`.padEnd(40, "N"), name, address: `http://100.88.1.${HOSTS[name]}:8000`,
-  addedAt: "2026-11-30T09:00:00.000Z", paired: true, machine, account: "alex@example.com", provider: machine ? "private-network-tailscale" : null, relation: "own", sandbox: false });
+  addedAt: "2026-11-30T09:00:00.000Z", paired: true, machine, account: "alex@example.com", provider: machine ? "private-network-tailscale" : null, relation: "own", computer: false });
 
 const setup = (machines: Record<string, boolean>, answers: Set<string>) => {
   const peers = [peerOn("blocked", "mBlocked"), peerOn("off", "mOff"), peerOn("gone", "mGone"), peerOn("fine", "mFine"), peerOn("lan", null)];

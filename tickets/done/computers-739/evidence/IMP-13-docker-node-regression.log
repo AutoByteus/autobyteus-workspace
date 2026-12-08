@@ -1,0 +1,20 @@
+# IMP-13 a Docker node on the new base, run as the launcher runs it (AC-009)
+# Command: bash IMP-13-ac009-node-regression.sh (this folder)
+# Commit: e180c02607; image autobyteus-local/autobyteus-server:739 (Dockerfile.monorepo, runtime FROM autobyteus-local/chrome-vnc:739-default = browser-docker 186fbd6)
+# Environment: macOS 26 arm64, Docker Desktop
+# Date: 2026-12-07
+
+container: cmp739-ac009-node image: autobyteus-local/autobyteus-server:739 (sha256:3da7b7626151) host config: [CAP_SYS_ADMIN] [seccomp=unconfined]
+server /rest/health: 200 after about 8 s
+CDP inside: Chrome/156.0.8078.129
+CHROMIUM_NO_SANDBOX in the container's env: 0
+AUTOBYTEUS_NODE_PROFILE in the container's env: 0
+chromium processes: 13
+chromium processes with --no-sandbox: 0
+zygote processes: 3
+a renderer's seccomp mode (2 = filter: Chromium's own sandbox): Seccomp:	2
+supervisor programs: autobyteus_server=RUNNING chrome=RUNNING copyq=RUNNING dbus=RUNNING disable_screensaver=EXITED fcitx=RUNNING socat=RUNNING tigervnc=RUNNING websockify=RUNNING xfce=RUNNING 
+removed: cmp739-ac009-node
+left: 0
+
+# disable_screensaver is a one-shot program (EXITED after it runs).

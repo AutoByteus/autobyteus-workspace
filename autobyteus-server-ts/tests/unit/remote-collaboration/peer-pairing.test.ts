@@ -155,13 +155,13 @@ describe("PeerPairing: your own nodes, one click (contract §3 case 1)", () => {
     expect(await a.peers.list()).toEqual([]);
   });
 
-  it("NAS-46 a host pairs its sandbox: the sandbox names it `host`, the host saves the sandbox marked `sandbox`", async () => {
-    const host = await makeNode("host"); const sandbox = await makeNode("sbx");
-    const { grant } = sandbox.pairing.createGrant({ relation: "own", forNodeId: host.nodeId, nameForAsker: "host" });
-    await expect(host.pairing.pair({ address: sandbox.address, grant, name: "sbx_0a1b2c3d4e", sandbox: true }))
-      .resolves.toMatchObject({ state: "paired", peer: { name: "sbx_0a1b2c3d4e", sandbox: true, relation: "own" } });
-    await expect(sandbox.peers.findByNodeId(host.nodeId)).resolves.toMatchObject({ name: "host", sandbox: false });
-    expect(JSON.parse(await fs.readFile(host.file, "utf8")).peers[0]).toMatchObject({ sandbox: true });
+  it("NAS-46 a host pairs its computer's node: that node names it `host`, the host saves it marked `computer`", async () => {
+    const host = await makeNode("host"); const computerNode = await makeNode("cmp");
+    const { grant } = computerNode.pairing.createGrant({ relation: "own", forNodeId: host.nodeId, nameForAsker: "host" });
+    await expect(host.pairing.pair({ address: computerNode.address, grant, name: "cmp_0a1b2c3d4e", computer: true }))
+      .resolves.toMatchObject({ state: "paired", peer: { name: "cmp_0a1b2c3d4e", computer: true, relation: "own" } });
+    await expect(computerNode.peers.findByNodeId(host.nodeId)).resolves.toMatchObject({ name: "host", computer: false });
+    expect(JSON.parse(await fs.readFile(host.file, "utf8")).peers[0]).toMatchObject({ computer: true });
   });
 
   it("refuses another node answering at the address, and pairing with this node itself", async () => {

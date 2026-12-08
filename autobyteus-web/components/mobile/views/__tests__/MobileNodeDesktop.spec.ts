@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { flushPromises, mount } from '@vue/test-utils';
 import { computed, ref } from 'vue';
-import type { NodeDesktopStreamEnd } from '~/utils/nodeDesktopClient';
+import type { DesktopStreamEnd } from '~/utils/desktopStreamClient';
 
 const session = vi.hoisted(() => ({ current: null as any }));
 vi.mock('~/composables/useVncSession', () => ({ useVncSession: () => session.current }));
@@ -15,7 +15,7 @@ const SENTINEL = '_'.repeat(32);
 const makeSession = () => {
   const connectionStatus = ref<'disconnected' | 'connecting' | 'connected'>('disconnected');
   const mode = ref<'view' | 'control'>('view');
-  const streamEnd = ref<NodeDesktopStreamEnd | null>(null);
+  const streamEnd = ref<DesktopStreamEnd | null>(null);
   return {
     connectionStatus,
     mode,
@@ -105,7 +105,7 @@ describe('MobileNodeDesktop', () => {
   it('shows "too many viewers" with Retry, which opens View only (AC-021)', async () => {
     const { wrapper } = await mountView();
     session.current.connectionStatus.value = 'disconnected';
-    session.current.streamEnd.value = { state: 'too-many', messageKey: 'workspace.components.workspace.tools.NodeDesktopTile.too_many_viewers' };
+    session.current.streamEnd.value = { state: 'too-many', messageKey: 'workspace.components.workspace.tools.DesktopTile.too_many_viewers' };
     await flushPromises();
     expect(wrapper.get('[data-testid="mobile-node-desktop-status"]').text()).toBe('Too many viewers on this node right now');
     const retry = wrapper.get('[data-testid="mobile-node-desktop-connect"]');

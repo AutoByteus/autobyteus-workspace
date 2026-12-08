@@ -52,9 +52,10 @@ beforeEach(async () => { appDataDir = await fs.mkdtemp(path.join(os.tmpdir(), "a
 afterEach(async () => { await fs.rm(appDataDir, { recursive: true, force: true }); });
 
 describe("PeerPrivateNetworkProviderMigration (20261206_peer_private_network_provider)", () => {
-  it("is registered last, runs at startup only and holds nothing back", () => {
+  it("is registered after every released migration (only 739's sandboxes_to_computers follows it), runs at startup only and holds nothing back", () => {
     const definitions = new AppDataMigrationRegistry().listDefinitions();
-    expect(definitions.at(-1)).toBeInstanceOf(PeerPrivateNetworkProviderMigration);
+    expect(definitions.at(-2)).toBeInstanceOf(PeerPrivateNetworkProviderMigration);
+    expect(definitions.at(-1)?.id).toBe("20261207_sandboxes_to_computers");
     const migration = new PeerPrivateNetworkProviderMigration("/unused");
     expect(migration).toMatchObject({ id: PEER_PRIVATE_NETWORK_PROVIDER_MIGRATION_ID, requiredOnStartup: true, executionPolicy: "STARTUP_ONLY" });
     expect((migration as { holdsBackCapabilities?: unknown }).holdsBackCapabilities).toBeUndefined();
@@ -80,11 +81,12 @@ describe("PeerPrivateNetworkProviderMigration (20261206_peer_private_network_pro
     await writeReleasedPeers([BEFORE_KEYS_ROW, PLAIN_ROW, NETWORK_ROW, NETWORK_SANDBOX_ROW]);
     await run();
     const peers = await new PeerStore({ getAppDataDir: () => appDataDir }).read();
-    expect(peers.map((peer) => [peer.name, peer.provider, peer.machine, peer.sandbox])).toEqual([
-      ["old-peer", null, null, false],
-      ["lan-peer", null, null, false],
-      ["mac-mini", PROVIDER, "nXyZ123CNTRL", false],
-      ["sbx_9f8e7d6c5b", PROVIDER, "nAbC456CNTRL", true],
+    // The sandbox mark is not read any more: 20261207_sandboxes_to_computers removes such rows (autobyteus-739).
+    expect(peers.map((peer) => [peer.name, peer.provider, peer.machine])).toEqual([
+      ["old-peer", null, null],
+      ["lan-peer", null, null],
+      ["mac-mini", PROVIDER, "nXyZ123CNTRL"],
+      ["sbx_9f8e7d6c5b", PROVIDER, "nAbC456CNTRL"],
     ]);
   });
 
@@ -168,6 +170,9 @@ describe("PeerPrivateNetworkProviderMigration (20261206_peer_private_network_pro
       "app-data-migration-registry.ts", // comments
       path.join("frozen", "released-peers-file.ts"), // 20261201_peers_to_node_keys' reader: rows without a machine
       path.join("migrations", "peers-to-node-keys", "peers-to-node-keys-migration.ts"), // writes rows without a machine
+      // autobyteus-739, after this one: removes sandbox rows and keeps every other row as it was serialized.
+      path.join("migrations", "sandboxes-to-computers", "frozen", "released-sandbox-data.ts"),
+      path.join("migrations", "sandboxes-to-computers", "sandboxes-to-computers-migration.ts"),
     ]);
     expect(await naming(/["']extensions["']|extensions\//)).toEqual([
       "app-data-migration-registry.ts", // remove_external_messaging_data's retired extensions/messaging-gateway/, and comments

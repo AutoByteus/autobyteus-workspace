@@ -54,6 +54,7 @@ import { MessageSenderMarksMigration } from "./migrations/message-sender-marks/m
 import { ApplicationShortFoldersMigration } from "./migrations/application-short-folders/application-short-folders-migration.js";
 import { ExtensionPrivateNetworkTailscaleIdMigration } from "./migrations/extension-private-network-tailscale-id/extension-private-network-tailscale-id-migration.js";
 import { PeerPrivateNetworkProviderMigration } from "./migrations/peer-private-network-provider/peer-private-network-provider-migration.js";
+import { SandboxesToComputersMigration } from "./migrations/sandboxes-to-computers/sandboxes-to-computers-migration.js";
 
 /**
  * Definition names as the application resolves them. The definition providers are loaded only when a migration needs a
@@ -212,6 +213,11 @@ const registeredMigrations = (): AppDataMigrationDefinition[] => {
     // Appended after every released and pending migration.
     new ExtensionPrivateNetworkTailscaleIdMigration(appDataDir),
     new PeerPrivateNetworkProviderMigration(appDataDir),
+    // autobyteus-739 (data-contract §3.4, DEC-004 A): sandboxes are renamed computers. Leftover sandbox containers and
+    // sandbox peers are removed, the records file deleted, the result folders and the image setting renamed. It reads
+    // peers.json in the layout 20261206_peer_private_network_provider leaves (its prerequisite); no other migration
+    // writes the sandboxes folder, the computers folder or the image setting. Appended after every released migration.
+    new SandboxesToComputersMigration({ appDataDir, dockerCommand: "docker", platform: process.platform }),
   ];
 };
 

@@ -4,7 +4,7 @@ import { getShellBridge } from '~/utils/remoteAccess/shellBridge';
 type OrientationWithLock = ScreenOrientation & { lock?: (orientation: 'landscape') => Promise<void> };
 
 /**
- * How much of the phone the VNC Viewer's full screen (route `full=1`) takes (autobyteus-432). The route state is
+ * How much of the phone the Computers view's full screen (route `full=1`) takes (autobyteus-432). The route state is
  * the in-page full screen; this adds what the platform allows, chosen explicitly:
  * - in the Android app (the shell bridge is there): the app turns to landscape and hides Android's bars;
  * - in a browser with the Fullscreen API: the browser's full screen, then a landscape lock where the browser allows

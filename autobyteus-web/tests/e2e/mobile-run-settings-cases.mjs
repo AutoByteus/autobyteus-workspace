@@ -354,7 +354,7 @@ export const runRunSettingsCases = async (probe) => {
 
   await runCase('MSP-74', async () => {
     // autobyteus-525 AC-005: every phone screen at Largest, 412 and 360 px wide: screenshots for review and the fit check.
-    // Not covered here: VNC Viewer (alpha has no node desktop; its controls are rem like every phone screen).
+    // Not covered here: Computers view (alpha has no node desktop; its controls are rem like every phone screen).
     await chooseTextSize('largest');
     const screens = {};
     const record = async (target, key) => {

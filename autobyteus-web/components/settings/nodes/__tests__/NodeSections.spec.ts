@@ -25,7 +25,7 @@ const ctrl = (overrides: Partial<NodeRow> = {}): NodeRow => ({
 })
 const teammate = (paired = true): NodeRow => ({
   key: 'srv_bobBoxBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB', nodeId: 'srv_bobBoxBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB', entryIds: [], windowAddress: null,
-  peer: { nodeId: 'srv_bobBoxBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB', name: 'bob-box', address: 'http://192.168.2.50:29695', machine: null, account: null, provider: null, relation: 'teammate', sandbox: false, addedAt: 'x', paired },
+  peer: { nodeId: 'srv_bobBoxBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB', name: 'bob-box', address: 'http://192.168.2.50:29695', machine: null, account: null, provider: null, relation: 'teammate', computer: false, addedAt: 'x', paired },
   name: 'bob-box', isEmbedded: false,
 })
 const stubs = { AddNodePanel: true, NodeRow: { props: ['row'], template: '<li :data-testid="`row-${row.name}`" />' }, NodeChangeDialog: true }

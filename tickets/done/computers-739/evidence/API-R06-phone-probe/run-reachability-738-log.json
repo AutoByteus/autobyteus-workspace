@@ -1,0 +1,36 @@
+[
+  {
+    "t": 7643,
+    "event": "phones open",
+    "agent": "agent:reach_agent_a5c35337470a44d2a579c92d9c085c52",
+    "team": "team:reach_team_2c05934e3b6f40058c0d57eabce59313",
+    "org": "org:reach_org_af2a268809ed4bd59a2ecbb01153c6f6"
+  },
+  {
+    "t": 10885,
+    "event": "node stopping"
+  },
+  {
+    "t": 12139,
+    "event": "node stopped",
+    "exitCode": 0,
+    "signal": null
+  },
+  {
+    "t": 27412,
+    "event": "node starting"
+  },
+  {
+    "t": 30072,
+    "event": "node started"
+  },
+  {
+    "t": 42543,
+    "event": "path refused",
+    "destroyed": 39
+  },
+  {
+    "t": 42846,
+    "event": "path passes"
+  }
+]

@@ -83,6 +83,7 @@ export function deriveNodeEndpoints(baseUrl: string): NodeEndpoints {
     updateNotificationsWs: `${wsBase}/ws/update-notifications`,
     terminalWs: `${wsBase}/ws/terminal`,
     nodeDesktopWs: `${wsBase}/ws/node-desktop`,
+    computerDesktopWs: `${wsBase}/ws/computer-desktop`,
     fileExplorerWs: `${wsBase}/ws/file-explorer`,
     health: `${httpBase}/rest/health`,
   };

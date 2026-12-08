@@ -70,7 +70,7 @@ Each node publishes one host port, its Backend port, on this computer
 address: a container cannot tell this computer from the local network, so the
 published addresses decide who reaches it. `new-container --allow-local-network`
 publishes the node on every address of this computer, your local network too
-(kept in the node's launcher state). The desktop app's VNC Viewer
+(kept in the node's launcher state). The desktop app's Computers tab
 shows the node's desktop through that same Backend address
 (`/ws/node-desktop`), so it works for a node on this computer, another machine
 or a cloud VM; View only is the default and the node enforces it. The node's
@@ -376,7 +376,7 @@ provider configuration. ZCode and DSH are not included. The intended auth flow i
 
 For Codex and Grok, the app can start this login for you: in that node's window,
 open Settings -> Agent Runtimes and choose **Sign in**. The login runs on the node
-and opens in its Chromium; finish it in the workspace's **VNC Viewer**. The row
+and opens in its Chromium; finish it in the workspace's **Computers** tab. The row
 shows Signed in when it is done. Claude and Antigravity are signed in from the
 terminal as listed above.
 
@@ -713,7 +713,7 @@ Manual republish:
 - GraphQL: `http://localhost:8001/graphql`
 - REST: `http://localhost:8001/rest/*`
 - WS: `ws://localhost:8001/ws/...`
-- Node desktop (the VNC Viewer tab): through the Backend, `ws://localhost:8001/ws/node-desktop`
+- Node desktop (its tile in the Computers tab): through the Backend, `ws://localhost:8001/ws/node-desktop`
   ([Node Desktop](../docs/modules/node_desktop.md))
 
 VNC (container port 5900), websockify (6080) and the Chrome debug proxy (9223) are not published.

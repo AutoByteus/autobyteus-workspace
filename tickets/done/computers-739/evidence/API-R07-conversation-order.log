@@ -1,0 +1,8 @@
+# API-R07 conversation-order suite (conversation code changed: ToolCallIndicator.vue)
+# command: pnpm test:conversation-order
+# commit: 2b5b27791c (code e180c02607); Node v22.23.1; date 2026-12-07T21:23:22Z
+
+[guard:web-boundary] Passed.
+ Test Files  3 passed (3)
+      Tests  76 passed (76)
+exit 0

@@ -36,8 +36,28 @@ type PeerSocket = Readonly<{
  * node access gate admitted a paired peer by its node-key signature (`pair`, `pair-accepted`, `pair-rejected` are
  * exempt); every other rule lives behind the gateway and `PeerPairing`. Registered by the studio with its remote collaboration (autobyteus-500 FU-011); a host without one has
  * no such routes.
+ *
+ * autobyteus-739 DS-009: every request a paired peer makes on these routes is reported to `notePeerActivity` with the
+ * peer's node ID (a computer's node calling keeps its computer in use). The hook lives in a child scope that holds only
+ * these routes, runs after the gate's request hooks, and never waits for or fails the request.
  */
 export async function registerRemoteCollaborationRoutes(
+  app: FastifyInstance,
+  remote: RemoteCollaborationServices,
+  providerRelays: Pick<ProviderRelayPeerHandler, "handle">,
+  notePeerActivity: (nodeId: string) => void,
+): Promise<void> {
+  await app.register(async (remoteScope) => {
+    remoteScope.addHook("preHandler", async (request) => {
+      const caller = getClientIdentity(request);
+      if (caller?.kind !== "peer") return;
+      try { notePeerActivity(caller.nodeId); } catch { /* observing only: a failure here never fails the request */ }
+    });
+    await registerRemoteRoutes(remoteScope, remote, providerRelays);
+  });
+}
+
+async function registerRemoteRoutes(
   app: FastifyInstance,
   remote: RemoteCollaborationServices,
   providerRelays: Pick<ProviderRelayPeerHandler, "handle">,

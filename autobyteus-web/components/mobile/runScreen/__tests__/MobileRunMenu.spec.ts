@@ -1,5 +1,5 @@
 // The run screen's ⋮ menu (autobyteus-458, autobyteus-522, autobyteus-525 REQ-003, autobyteus-534 REQ-005): Settings for
-// every run, the last entry; Messages and VNC Viewer when they apply; no Text size (the phone's Text size is on the run
+// every run, the last entry; Messages and Computers when they apply; no Text size (the phone's Text size is on the run
 // list).
 import { afterEach, describe, expect, it } from 'vitest';
 import { enableAutoUnmount, mount } from '@vue/test-utils';
@@ -19,8 +19,8 @@ describe('the run menu\'s entries', () => {
   it.each([
     [{ showMessages: false, showDesktop: false }, ['Artifacts', 'Files', 'Activity', 'Settings']],
     [{ showMessages: true, showDesktop: false }, ['Artifacts', 'Files', 'Messages', 'Activity', 'Settings']],
-    [{ showMessages: false, showDesktop: true }, ['Artifacts', 'Files', 'Activity', 'VNC Viewer', 'Settings']],
-    [{ showMessages: true, showDesktop: true }, ['Artifacts', 'Files', 'Messages', 'Activity', 'VNC Viewer', 'Settings']],
+    [{ showMessages: false, showDesktop: true }, ['Artifacts', 'Files', 'Activity', 'Computers', 'Settings']],
+    [{ showMessages: true, showDesktop: true }, ['Artifacts', 'Files', 'Messages', 'Activity', 'Computers', 'Settings']],
   ])('%j: Settings always, and last (autobyteus-522, autobyteus-534)', async (props, entries) => {
     expect(await entriesOf(props)).toEqual(entries);
   });

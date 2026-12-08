@@ -113,7 +113,7 @@ const identityOf = (body: Readonly<Record<string, unknown>>): Identity | null =>
  * Two ways, one model:
  * - **Your own nodes, one click.** The AutoByteus app that controls both has B make a grant (`createGrant`: relation,
  *   optionally the asking machine and B's name for it; one use, 10 minutes, in memory) and A send `pair` with it: B
- *   stores A and answers its identity, A stores B. A host pairs its sandbox the same way (autobyteus-581).
+ *   stores A and answers its identity, A stores B. A host pairs its computer's node the same way (autobyteus-739).
  * - **A node this app does not control.** A sends `pair` with a `requestId`; B keeps a pending request until its
  *   owner Accepts (B stores A as `teammate`, sends `pair-accepted`; A confirms with a signed `pair-confirm` to the
  *   address it asked at, and stores B only when the same node answers) or Rejects (`pair-rejected`). A may Cancel.
@@ -172,7 +172,7 @@ export class PeerPairing {
    * account that added it and the network provider that is on, so both ways go over that provider's network.
    */
   async pair(input: Readonly<{
-    address: string; addresses?: readonly string[] | null; grant?: string | null; nodeId?: string | null; name?: string | null; sandbox?: boolean;
+    address: string; addresses?: readonly string[] | null; grant?: string | null; nodeId?: string | null; name?: string | null; computer?: boolean;
     machine?: string | null;
   }>): Promise<PairOutcome> {
     addressOf(input.address);
@@ -215,7 +215,7 @@ export class PeerPairing {
     await this.dependencies.peers.assertPairable(peer.nodeId);
     const saved = await this.dependencies.peers.savePairedPeer({
       nodeId: peer.nodeId, name: input.name?.trim() || peer.name, publicKey: peer.publicKey, address, machine, account: network?.account ?? null,
-      provider: on?.provider ?? await this.routedProviderFor(address), relation: "own", sandbox: input.sandbox ?? false,
+      provider: on?.provider ?? await this.routedProviderFor(address), relation: "own", computer: input.computer ?? false,
     });
     return Object.freeze({ state: "paired", peer: saved });
   }

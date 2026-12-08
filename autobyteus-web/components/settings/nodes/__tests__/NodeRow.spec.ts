@@ -20,7 +20,7 @@ import { usePrivateNetworkNodesStore } from '~/stores/privateNetworkNodesStore'
 
 const B = 'srv_studioBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB'
 const peer = { nodeId: B, name: 'studio', address: 'http://192.168.2.31:29695', machine: null, account: null, provider: null, relation: 'own' as const,
-  sandbox: false, addedAt: 'x', paired: true }
+  computer: false, addedAt: 'x', paired: true }
 const row = (overrides: Partial<Row> = {}): Row => ({
   key: B, nodeId: B, entryIds: ['remote-1'], windowAddress: 'http://192.168.2.31:29695', peer, name: 'studio', isEmbedded: false, ...overrides,
 })
@@ -63,15 +63,15 @@ describe('NodeRow', () => {
     expect(summary(wrapper)).toBe('1 Agent')
   })
 
-  it('labels a sandbox peer "sandbox" next to its name, and a normal peer not', () => {
-    const sandbox = mountRow(row({ peer: { ...peer, name: 'sbx_0a1b2c3d4e', sandbox: true }, name: 'sbx_0a1b2c3d4e' }), settled())
-    expect(get(sandbox, 'node-sandbox-label').text()).toBe('sandbox')
+  it('labels a computer peer "computer" next to its name, and a normal peer not', () => {
+    const computer = mountRow(row({ peer: { ...peer, name: 'cmp_0a1b2c3d4e', computer: true }, name: 'cmp_0a1b2c3d4e' }), settled())
+    expect(get(computer, 'node-computer-label').text()).toBe('computer')
     // autobyteus-670 REQ-002: it sizes by the app's rem scale (11 px at the default Text size, 100% = 16 px), not by pixels.
-    const classes = get(sandbox, 'node-sandbox-label').classes()
+    const classes = get(computer, 'node-computer-label').classes()
     expect(classes).toContain('text-[0.6875rem]')
     expect(classes.filter((name) => /^text-\[\d+px\]$/.test(name))).toEqual([])
     const normal = mountRow(row(), settled())
-    expect(normal.find(`[data-testid="node-sandbox-label-${B}"]`).exists()).toBe(false)
+    expect(normal.find(`[data-testid="node-computer-label-${B}"]`).exists()).toBe(false)
   })
 
   it('shows the server version line for a remote node only', () => {

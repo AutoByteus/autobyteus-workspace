@@ -1,0 +1,12 @@
+# IMP-01 server typecheck (run before commit; rerun on e180c02607: see IMP-01-server-typecheck-final.log)
+# Command: pnpm -C autobyteus-server-ts typecheck
+# Commit: working tree before e180c02607
+# Environment: macOS 26 (Darwin 25.5), arm64, Node 22, Docker Desktop
+# Date: 2026-12-07
+
+[typecheck] server src (tsconfig.build.json): 0 errors, exit 0, 12.9s
+[typecheck] server tests (tsconfig.tests.json): 925 errors, exit 2, 167.0s
+[typecheck] new test file with errors: tests/unit/api/websocket/computer-desktop.test.ts (1)
+[typecheck] production errors: 0; test-file errors: 925 in 292 files (baseline 924 in 291 files)
+[typecheck] FAIL: fix the new type errors in the test files above
+TYPECHECK EXIT 1

@@ -1,0 +1,29 @@
+# IMP-05 web full suites (excerpt; run before the last spec and layout edits, see IMP-06)
+# Command: pnpm -C autobyteus-web test:nuxt; test:electron
+# Commit: working tree before e180c02607
+# Environment: macOS 26 (Darwin 25.5), arm64, Node 22, Docker Desktop
+# Date: 2026-12-07
+
+## nuxt
+      Tests  4 failed | 6828 passed | 3 skipped (6835)
+ FAIL  components/mobile/runScreen/__tests__/MobileRunMenu.spec.ts > the run menu's entries > {"showMessages":false,"showDesktop":true}: Settings always, and last (autobyteus-522, autobyteus-534)
+ FAIL  components/mobile/runScreen/__tests__/MobileRunMenu.spec.ts > the run menu's entries > {"showMessages":true,"showDesktop":true}: Settings always, and last (autobyteus-522, autobyteus-534)
+ FAIL  components/settings/agent-runtimes/__tests__/AgentRuntimesManager.spec.ts > AgentRuntimesManager > offers Sign in on a remote node that can open a browser on its own desktop, finished in that node's browser
+ FAIL  tests/integration/app-font-size-fixed-px-audit.integration.test.ts > app font-size fixed-px audit > keeps the reviewed V1 typography perimeter free of fixed-px text sizing
+ Test Files  3 failed | 862 passed | 1 skipped (866)
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 4 ⎯⎯⎯⎯⎯⎯⎯
+## electron
+      Tests  1 failed | 581 passed (582)
+ FAIL  server/__tests__/PortOwnerInspectorFaults.spec.ts > actual advisory inspector faults > enforces the real 1000ms subprocess deadline and reaps only its owned child
+ Test Files  1 failed | 68 passed (69)
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+# Causes: MobileRunMenu/AgentRuntimesManager specs were edited after the run started; the font audit listed NodeDesktopTile.vue (fixed to DesktopTile.vue); PortOwnerInspectorFaults is a timing test that passed alone (11/11).
+ ✓ components/settings/nodes/__tests__/AddNodePanel.spec.ts (4 tests) 65ms
+ ✓ components/settings/nodes/__tests__/NodeSections.spec.ts (5 tests) 105ms
+
+ Test Files  14 passed (14)
+      Tests  154 passed (154)
+   Start at  20:42:29
+   Duration  16.32s (transform 7.56s, setup 107.33s, collect 7.95s, tests 2.23s, environment 6.36s, prepare 3.89s)
+

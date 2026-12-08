@@ -1,0 +1,715 @@
+# API-L01..L07 computer-desktop-live.e2e.test.ts (DSK-01..DSK-07), run 1
+# command: env -i PATH HOME USER LOGNAME TMPDIR AUTOBYTEUS_TEST_VAULT=~/.autobyteus-test/vault RUN_COMPUTER_LIVE_E2E=1 COMPUTER_DESKTOP_LIVE_E2E_IMAGE=autobyteus-local/chrome-vnc:739-default COMPUTER_DESKTOP_LIVE_E2E_NODE_IMAGE=autobyteus-local/autobyteus-server:739 COMPUTER_DESKTOP_LIVE_E2E_SKILLS=<skills worktree a06a1eb> ANTIGRAVITY_CLI_COMMAND=<fixture> COMPUTER_DESKTOP_LIVE_E2E_EVIDENCE_DIR=<this folder> pnpm -C autobyteus-server-ts exec vitest run tests/e2e/computers/computer-desktop-live.e2e.test.ts --no-watch
+# commit: 2b5b27791c (code e180c02607) + the uncommitted new suite; images chrome-vnc:739-default (c4fa37e080ba), autobyteus-server:739 (3da7b7626151); Node v22.23.1; Docker 29.0.1; date 2026-12-07T22:30:02Z
+
+
+ RUN  v4.1.12 /Users/normy/autobyteus_org/autobyteus-worktrees/computers-739/autobyteus-server-ts
+
+Prisma schema loaded from prisma/schema.prisma
+Datasource "db": SQLite database "test.db" at "file:/Users/normy/autobyteus_org/autobyteus-worktrees/computers-739/autobyteus-server-ts/tests/.tmp/server-data/db/test.db"
+
+Applying migration `20260203074245_init`
+Applying migration `20260208094000_add_external_channel_tables`
+Applying migration `20260209174500_add_channel_message_receipt_turn_id`
+Applying migration `20260209213000_remove_agent_conversation_tables`
+Applying migration `20260210101500_add_agent_avatar`
+Applying migration `20260210192000_add_agent_team_avatar`
+Applying migration `20260211214500_add_sync_columns_and_tombstones`
+Applying migration `20260212070000_remove_workflow_definition`
+Applying migration `20260309103000_add_channel_binding_launch_preset`
+Applying migration `20260310153000_add_channel_binding_team_definition_id`
+Applying migration `20260331102000_remove_channel_bindings_table`
+Applying migration `20260331130000_receipt_lifecycle_and_remove_channel_idempotency`
+Applying migration `20260517090000_add_app_data_migration_records`
+Applying migration `20260624090000_add_token_usage_ledger_events`
+Applying migration `20260625193000_token_usage_component_pricing_explainability`
+Applying migration `20260629120000_add_token_usage_display_fields`
+Applying migration `20260702093000_token_usage_execution_address`
+Applying migration `20260726090000_add_secret_vault`
+Applying migration `20260730090000_add_token_usage_provider_name`
+Applying migration `20260801090000_token_usage_member_display_name`
+Applying migration `20260814090000_team_run_execution_tree_v1`
+Applying migration `20260819090000_add_token_usage_run_records`
+Applying migration `20260820090000_redesign_app_data_migration_summary`
+Applying migration `20260822090000_add_token_usage_analytics`
+Applying migration `20260923130000_add_claude_sdk_usage_state`
+Applying migration `20260924120000_remove_external_channel_tables`
+Applying migration `20261009120000_token_meter_context_readings`
+
+Database reset successful
+
+The following migration(s) have been applied:
+
+migrations/
+  └─ 20260203074245_init/
+    └─ migration.sql
+  └─ 20260208094000_add_external_channel_tables/
+    └─ migration.sql
+  └─ 20260209174500_add_channel_message_receipt_turn_id/
+    └─ migration.sql
+  └─ 20260209213000_remove_agent_conversation_tables/
+    └─ migration.sql
+  └─ 20260210101500_add_agent_avatar/
+    └─ migration.sql
+  └─ 20260210192000_add_agent_team_avatar/
+    └─ migration.sql
+  └─ 20260211214500_add_sync_columns_and_tombstones/
+    └─ migration.sql
+  └─ 20260212070000_remove_workflow_definition/
+    └─ migration.sql
+  └─ 20260309103000_add_channel_binding_launch_preset/
+    └─ migration.sql
+  └─ 20260310153000_add_channel_binding_team_definition_id/
+    └─ migration.sql
+  └─ 20260331102000_remove_channel_bindings_table/
+    └─ migration.sql
+  └─ 20260331130000_receipt_lifecycle_and_remove_channel_idempotency/
+    └─ migration.sql
+  └─ 20260517090000_add_app_data_migration_records/
+    └─ migration.sql
+  └─ 20260624090000_add_token_usage_ledger_events/
+    └─ migration.sql
+  └─ 20260625193000_token_usage_component_pricing_explainability/
+    └─ migration.sql
+  └─ 20260629120000_add_token_usage_display_fields/
+    └─ migration.sql
+  └─ 20260702093000_token_usage_execution_address/
+    └─ migration.sql
+  └─ 20260726090000_add_secret_vault/
+    └─ migration.sql
+  └─ 20260730090000_add_token_usage_provider_name/
+    └─ migration.sql
+  └─ 20260801090000_token_usage_member_display_name/
+    └─ migration.sql
+  └─ 20260814090000_team_run_execution_tree_v1/
+    └─ migration.sql
+  └─ 20260819090000_add_token_usage_run_records/
+    └─ migration.sql
+  └─ 20260820090000_redesign_app_data_migration_summary/
+    └─ migration.sql
+  └─ 20260822090000_add_token_usage_analytics/
+    └─ migration.sql
+  └─ 20260923130000_add_claude_sdk_usage_state/
+    └─ migration.sql
+  └─ 20260924120000_remove_external_channel_tables/
+    └─ migration.sql
+  └─ 20261009120000_token_meter_context_readings/
+    └─ migration.sql
+
+(node:3401) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+stdout | tests/e2e/computers/computer-desktop-live.e2e.test.ts
+AgentFactory (Singleton) initialized.
+
+stdout | tests/e2e/computers/computer-desktop-live.e2e.test.ts > a computer's screen and lifetime through the node's real routes (autobyteus-739)
+Platform detection: Windows=false
+App root directory: /Users/normy/autobyteus_org/autobyteus-worktrees/computers-739/autobyteus-server-ts
+App data directory: /Users/normy/autobyteus_org/autobyteus-worktrees/computers-739/autobyteus-server-ts/tests/.tmp/server-data
+Custom app data directory set to: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/computer-desktop-live-home-ab2v5L/data-rkIqw7
+Updated config file path to /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/computer-desktop-live-home-ab2v5L/data-rkIqw7/.env
+
+stdout | tests/e2e/computers/computer-desktop-live.e2e.test.ts > a computer's screen and lifetime through the node's real routes (autobyteus-739)
+[2026-12-07T22:30:14.574Z] [INFO] [secret-management.vault] Secret vault: test vault /Users/normy/.autobyteus-test/vault (read-only)
+
+stdout | tests/e2e/computers/computer-desktop-live.e2e.test.ts > a computer's screen and lifetime through the node's real routes (autobyteus-739)
+Loading environment from: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/computer-desktop-live-home-ab2v5L/data-rkIqw7/.env
+◇ injected env (2) from ../../../../../../private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/computer-desktop-live-home-ab2v5L/data-rkIqw7/.env // tip: ◈ secrets for agents [www.dotenvx.com]
+Environment variables loaded successfully
+Server public base URL configured to: http://localhost:8000
+=== Starting logging configuration ===
+Logging config file is ignored in Node.js: /Users/normy/autobyteus_org/autobyteus-worktrees/computers-739/autobyteus-server-ts/logging_config.ini
+============================================================
+SERVER PUBLIC URL: http://localhost:8000
+APP ROOT DIRECTORY: /Users/normy/autobyteus_org/autobyteus-worktrees/computers-739/autobyteus-server-ts
+APP DATA DIRECTORY: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/computer-desktop-live-home-ab2v5L/data-rkIqw7
+DB DIRECTORY: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/computer-desktop-live-home-ab2v5L/data-rkIqw7/db
+LOGS DIRECTORY: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/computer-desktop-live-home-ab2v5L/data-rkIqw7/logs
+DOWNLOAD DIRECTORY: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/computer-desktop-live-home-ab2v5L/data-rkIqw7/download
+MEMORY DIRECTORY: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/computer-desktop-live-home-ab2v5L/data-rkIqw7/memory
+============================================================
+Initialized server settings service with 40 predefined settings
+
+stdout | tests/e2e/computers/computer-desktop-live.e2e.test.ts > a computer's screen and lifetime through the node's real routes (autobyteus-739)
+CachedMcpServerConfigProvider initialized with a full in-memory cache strategy.
+
+stdout | tests/e2e/computers/computer-desktop-live.e2e.test.ts > a computer's screen and lifetime through the node's real routes (autobyteus-739)
+AgentRunManager initialized.
+
+stderr | tests/e2e/computers/computer-desktop-live.e2e.test.ts > a computer's screen and lifetime through the node's real routes (autobyteus-739)
+[2026-12-07T22:30:14.641Z] [WARN] [computers] The computer start sweep did not finish: NodeIdentityNotMigratedError: This node's identity is waiting for its data migration.
+
+stderr | tests/e2e/computers/computer-desktop-live.e2e.test.ts > a computer's screen and lifetime through the node's real routes (autobyteus-739)
+Node access: local control socket not opened. The node's local control socket path is 133 bytes, longer than the 103 bytes a Unix socket path may have: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/computer-desktop-live-home-ab2v5L/data-rkIqw7/node-access/local-control.sock. Use a shorter data folder path.
+
+stdout | tests/e2e/computers/computer-desktop-live.e2e.test.ts > a computer's screen and lifetime through the node's real routes (autobyteus-739)
+AgentRunManager initialized.
+
+stderr | tests/e2e/computers/computer-desktop-live.e2e.test.ts > a computer's screen and lifetime through the node's real routes (autobyteus-739)
+Private network: caller socket not opened. The private network's caller socket path is 130 bytes, longer than the 103 bytes a Unix socket path may have: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/computer-desktop-live-home-ab2v5L/data-rkIqw7/private-network/caller.sock. Use a shorter data folder path.
+
+stdout | tests/e2e/computers/computer-desktop-live.e2e.test.ts > a computer's screen and lifetime through the node's real routes (autobyteus-739)
+Loading workspace packages to trigger registration...
+
+stdout | tests/e2e/computers/computer-desktop-live.e2e.test.ts > a computer's screen and lifetime through the node's real routes (autobyteus-739)
+Successfully loaded workspace packages.
+
+stdout | tests/e2e/computers/computer-desktop-live.e2e.test.ts > a computer's screen and lifetime through the node's real routes (autobyteus-739)
+Creating temp workspace at: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/computer-desktop-live-home-ab2v5L/data-rkIqw7/temp_workspace
+Created metadata-only FileSystemWorkspace at /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/computer-desktop-live-home-ab2v5L/data-rkIqw7/temp_workspace.
+Initialized TempWorkspace at /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/computer-desktop-live-home-ab2v5L/data-rkIqw7/temp_workspace with fixed ID 'temp_ws_default'
+Temp workspace created and cached with ID: temp_ws_default
+
+stdout | tests/e2e/computers/computer-desktop-live.e2e.test.ts > a computer's screen and lifetime through the node's real routes (autobyteus-739)
+Registering agent customization processors...
+Input processor definition 'WorkspacePathSanitizationProcessor' (class: 'WorkspacePathSanitizationProcessor') registered successfully.
+Registered input processor 'WorkspacePathSanitizationProcessor'.
+Input processor definition 'UserInputContextBuildingProcessor' (class: 'UserInputContextBuildingProcessor') registered successfully.
+Registered input processor 'UserInputContextBuildingProcessor'.
+LLM response processor definition 'MediaUrlTransformerProcessor' (class: 'MediaUrlTransformerProcessor') registered successfully.
+Registered LLM response processor 'MediaUrlTransformerProcessor'.
+Agent customization processor registration complete.
+
+stdout | tests/e2e/computers/computer-desktop-live.e2e.test.ts > a computer's screen and lifetime through the node's real routes (autobyteus-739)
+Successfully registered tool definition: 'read_file'
+Successfully registered tool definition: 'write_file'
+Successfully registered tool definition: 'edit_file'
+Successfully registered tool definition: 'run_bash'
+Successfully registered tool definition: 'search_web'
+Successfully registered tool definition: 'download_media'
+Successfully registered tool definition: 'read_url'
+
+stdout | tests/e2e/computers/computer-desktop-live.e2e.test.ts > a computer's screen and lifetime through the node's real routes (autobyteus-739)
+Registered required tool unit: Core Tools
+
+stdout | tests/e2e/computers/computer-desktop-live.e2e.test.ts > a computer's screen and lifetime through the node's real routes (autobyteus-739)
+Successfully registered tool definition: 'get_project_task'
+Successfully registered tool definition: 'list_projects'
+Successfully registered tool definition: 'list_project_tasks'
+Successfully registered tool definition: 'search_project_tasks'
+Successfully registered tool definition: 'create_project'
+Successfully registered tool definition: 'update_project'
+Successfully registered tool definition: 'create_task'
+Successfully registered tool definition: 'update_task'
+Successfully registered tool definition: 'delegate_task'
+Successfully registered tool definition: 'generate_image'
+Successfully registered tool definition: 'edit_image'
+Successfully registered tool definition: 'generate_speech'
+Successfully registered tool definition: 'generate_video'
+Registered required tool unit: Project Task Tools
+Registered required tool unit: Task Delegation Tools
+Registered required tool unit: Media Tools
+
+stdout | tests/e2e/computers/computer-desktop-live.e2e.test.ts > a computer's screen and lifetime through the node's real routes (autobyteus-739)
+Successfully registered tool definition: 'list_available_agents'
+Successfully registered tool definition: 'list_peer_nodes'
+Successfully registered tool definition: 'list_running_agents'
+
+stdout | tests/e2e/computers/computer-desktop-live.e2e.test.ts > a computer's screen and lifetime through the node's real routes (autobyteus-739)
+Registered required tool unit: Agent Discovery Tools
+
+stdout | tests/e2e/computers/computer-desktop-live.e2e.test.ts > a computer's screen and lifetime through the node's real routes (autobyteus-739)
+Successfully registered tool definition: 'publish_artifacts'
+
+stdout | tests/e2e/computers/computer-desktop-live.e2e.test.ts > a computer's screen and lifetime through the node's real routes (autobyteus-739)
+Registered required tool unit: Published Artifact Tools
+
+stdout | tests/e2e/computers/computer-desktop-live.e2e.test.ts > a computer's screen and lifetime through the node's real routes (autobyteus-739)
+Successfully registered tool definition: 'send_message_to'
+Successfully registered tool definition: 'get_handoff_rules'
+Successfully registered tool definition: 'create_computer'
+Successfully registered tool definition: 'run_in_computer'
+Successfully registered tool definition: 'destroy_computer'
+Registered required tool unit: Agent Communication Tools
+Registered required tool unit: Computer Tools
+
+stdout | tests/e2e/computers/computer-desktop-live.e2e.test.ts > a computer's screen and lifetime through the node's real routes (autobyteus-739)
+Successfully registered tool definition: 'search_memory'
+
+stdout | tests/e2e/computers/computer-desktop-live.e2e.test.ts > a computer's screen and lifetime through the node's real routes (autobyteus-739)
+Registered required tool unit: Memory Tools
+
+stdout | tests/e2e/computers/computer-desktop-live.e2e.test.ts > a computer's screen and lifetime through the node's real routes (autobyteus-739)
+Successfully registered tool definition: 'list_available_agent_runtimes'
+Successfully registered tool definition: 'submit_launch_choices'
+Successfully registered tool definition: 'submit_runtime_switch'
+
+stdout | tests/e2e/computers/computer-desktop-live.e2e.test.ts > a computer's screen and lifetime through the node's real routes (autobyteus-739)
+Registered required tool unit: Agent Runtime Tools
+
+stdout | tests/e2e/computers/computer-desktop-live.e2e.test.ts > a computer's screen and lifetime through the node's real routes (autobyteus-739)
+Registered required tool unit: Browser Tools
+
+stdout | tests/e2e/computers/computer-desktop-live.e2e.test.ts > a computer's screen and lifetime through the node's real routes (autobyteus-739)
+Successfully registered tool definition: 'search_web'
+
+stderr | tests/e2e/computers/computer-desktop-live.e2e.test.ts > a computer's screen and lifetime through the node's real routes (autobyteus-739)
+Overwriting existing tool definition for name: 'search_web'
+
+stdout | tests/e2e/computers/computer-desktop-live.e2e.test.ts > a computer's screen and lifetime through the node's real routes (autobyteus-739)
+Registered required tool unit: Search Tools
+
+stdout | tests/e2e/computers/computer-desktop-live.e2e.test.ts > a computer's screen and lifetime through the node's real routes (autobyteus-739)
+Agent Definition created successfully with ID: dsk-agent-b16ebf
+
+stdout | tests/e2e/computers/computer-desktop-live.e2e.test.ts > a computer's screen and lifetime through the node's real routes (autobyteus-739)
+Creating new workspace for rootPath: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/computer-desktop-live-home-ab2v5L
+Created metadata-only FileSystemWorkspace at /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/computer-desktop-live-home-ab2v5L.
+
+stdout | tests/e2e/computers/computer-desktop-live.e2e.test.ts > a computer's screen and lifetime through the node's real routes (autobyteus-739)
+Created and registered workspace ID: agent_ws_ca883c3e8a093bb21d8455ef7395c814ff92de55db2228dad5d84f437000e717
+
+stdout | tests/e2e/computers/computer-desktop-live.e2e.test.ts > a computer's screen and lifetime through the node's real routes (autobyteus-739)
+Creating new workspace for rootPath: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/computer-desktop-live-home-ab2v5L
+Created metadata-only FileSystemWorkspace at /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/computer-desktop-live-home-ab2v5L.
+
+stdout | tests/e2e/computers/computer-desktop-live.e2e.test.ts > a computer's screen and lifetime through the node's real routes (autobyteus-739)
+Reusing registered workspace ID: agent_ws_ca883c3e8a093bb21d8455ef7395c814ff92de55db2228dad5d84f437000e717
+
+stdout | tests/e2e/computers/computer-desktop-live.e2e.test.ts > a computer's screen and lifetime through the node's real routes (autobyteus-739)
+AGY compaction detection off for run dsk_agent_b16ebf_d76f4e243a1b4d59b74f873f442277e9: CLI version agy version 1.2.11 is below 1.2.16 or unreadable.
+
+stderr | tests/e2e/computers/computer-desktop-live.e2e.test.ts > a computer's screen and lifetime through the node's real routes (autobyteus-739)
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/computer-desktop-live-home-ab2v5L/data-rkIqw7/memory/agents/dsk_agent_b16ebf_d76f4e243a1b4d59b74f873f442277e9/raw_traces_manifest.json
+
+stdout | tests/e2e/computers/computer-desktop-live.e2e.test.ts > a computer's screen and lifetime through the node's real routes (autobyteus-739) > DSK-01: a run's computer is listed for that run, ready; another run's list is empty
+Agent websocket attached for run dsk_agent_b16ebf_d76f4e243a1b4d59b74f873f442277e9
+Created agent session a9584585-9fee-4760-a8ad-727e4258fbfa for run dsk_agent_b16ebf_d76f4e243a1b4d59b74f873f442277e9
+Agent WebSocket connected: session=a9584585-9fee-4760-a8ad-727e4258fbfa, run=dsk_agent_b16ebf_d76f4e243a1b4d59b74f873f442277e9
+
+stderr | tests/e2e/computers/computer-desktop-live.e2e.test.ts > a computer's screen and lifetime through the node's real routes (autobyteus-739) > DSK-01: a run's computer is listed for that run, ready; another run's list is empty
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/computer-desktop-live-home-ab2v5L/data-rkIqw7/memory/agents/dsk_agent_b16ebf_d76f4e243a1b4d59b74f873f442277e9/raw_traces_manifest.json
+
+stdout | tests/e2e/computers/computer-desktop-live.e2e.test.ts > a computer's screen and lifetime through the node's real routes (autobyteus-739) > DSK-04: a phone is refused; a removed or unknown computer closes 4404; a fifth desktop stream closes 4429
+Closed agent session a9584585-9fee-4760-a8ad-727e4258fbfa
+Agent WebSocket disconnected: a9584585-9fee-4760-a8ad-727e4258fbfa
+
+stdout | tests/e2e/computers/computer-desktop-live.e2e.test.ts > a computer's screen and lifetime through the node's real routes (autobyteus-739) > DSK-04: a phone is refused; a removed or unknown computer closes 4404; a fifth desktop stream closes 4429
+Agent Definition created successfully with ID: dsk-agent-1d3085
+
+stdout | tests/e2e/computers/computer-desktop-live.e2e.test.ts > a computer's screen and lifetime through the node's real routes (autobyteus-739) > DSK-04: a phone is refused; a removed or unknown computer closes 4404; a fifth desktop stream closes 4429
+Creating new workspace for rootPath: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/computer-desktop-live-home-ab2v5L
+Created metadata-only FileSystemWorkspace at /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/computer-desktop-live-home-ab2v5L.
+
+stdout | tests/e2e/computers/computer-desktop-live.e2e.test.ts > a computer's screen and lifetime through the node's real routes (autobyteus-739) > DSK-04: a phone is refused; a removed or unknown computer closes 4404; a fifth desktop stream closes 4429
+Reusing registered workspace ID: agent_ws_ca883c3e8a093bb21d8455ef7395c814ff92de55db2228dad5d84f437000e717
+
+stdout | tests/e2e/computers/computer-desktop-live.e2e.test.ts > a computer's screen and lifetime through the node's real routes (autobyteus-739) > DSK-04: a phone is refused; a removed or unknown computer closes 4404; a fifth desktop stream closes 4429
+Creating new workspace for rootPath: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/computer-desktop-live-home-ab2v5L
+Created metadata-only FileSystemWorkspace at /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/computer-desktop-live-home-ab2v5L.
+
+stdout | tests/e2e/computers/computer-desktop-live.e2e.test.ts > a computer's screen and lifetime through the node's real routes (autobyteus-739) > DSK-04: a phone is refused; a removed or unknown computer closes 4404; a fifth desktop stream closes 4429
+Reusing registered workspace ID: agent_ws_ca883c3e8a093bb21d8455ef7395c814ff92de55db2228dad5d84f437000e717
+
+stdout | tests/e2e/computers/computer-desktop-live.e2e.test.ts > a computer's screen and lifetime through the node's real routes (autobyteus-739) > DSK-04: a phone is refused; a removed or unknown computer closes 4404; a fifth desktop stream closes 4429
+AGY compaction detection off for run dsk_agent_1d3085_8986c0834f5941369eb0bee8cebbf38c: CLI version agy version 1.2.11 is below 1.2.16 or unreadable.
+
+stderr | tests/e2e/computers/computer-desktop-live.e2e.test.ts > a computer's screen and lifetime through the node's real routes (autobyteus-739) > DSK-04: a phone is refused; a removed or unknown computer closes 4404; a fifth desktop stream closes 4429
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/computer-desktop-live-home-ab2v5L/data-rkIqw7/memory/agents/dsk_agent_1d3085_8986c0834f5941369eb0bee8cebbf38c/raw_traces_manifest.json
+
+stdout | tests/e2e/computers/computer-desktop-live.e2e.test.ts > a computer's screen and lifetime through the node's real routes (autobyteus-739) > DSK-04: a phone is refused; a removed or unknown computer closes 4404; a fifth desktop stream closes 4429
+Agent websocket attached for run dsk_agent_1d3085_8986c0834f5941369eb0bee8cebbf38c
+Created agent session a46f486c-4836-42ab-bb40-4853d64e9ae8 for run dsk_agent_1d3085_8986c0834f5941369eb0bee8cebbf38c
+Agent WebSocket connected: session=a46f486c-4836-42ab-bb40-4853d64e9ae8, run=dsk_agent_1d3085_8986c0834f5941369eb0bee8cebbf38c
+
+stderr | tests/e2e/computers/computer-desktop-live.e2e.test.ts > a computer's screen and lifetime through the node's real routes (autobyteus-739) > DSK-04: a phone is refused; a removed or unknown computer closes 4404; a fifth desktop stream closes 4429
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/computer-desktop-live-home-ab2v5L/data-rkIqw7/memory/agents/dsk_agent_1d3085_8986c0834f5941369eb0bee8cebbf38c/raw_traces_manifest.json
+
+stdout | tests/e2e/computers/computer-desktop-live.e2e.test.ts > a computer's screen and lifetime through the node's real routes (autobyteus-739) > DSK-05: four runs create a computer at the same moment; a fifth is refused COMPUTER_LIMIT_REACHED
+Closed agent session a46f486c-4836-42ab-bb40-4853d64e9ae8
+Agent WebSocket disconnected: a46f486c-4836-42ab-bb40-4853d64e9ae8
+
+stdout | tests/e2e/computers/computer-desktop-live.e2e.test.ts > a computer's screen and lifetime through the node's real routes (autobyteus-739) > DSK-05: four runs create a computer at the same moment; a fifth is refused COMPUTER_LIMIT_REACHED
+Agent Definition created successfully with ID: dsk-agent-bff8dc
+
+stdout | tests/e2e/computers/computer-desktop-live.e2e.test.ts > a computer's screen and lifetime through the node's real routes (autobyteus-739) > DSK-05: four runs create a computer at the same moment; a fifth is refused COMPUTER_LIMIT_REACHED
+Creating new workspace for rootPath: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/computer-desktop-live-home-ab2v5L
+Created metadata-only FileSystemWorkspace at /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/computer-desktop-live-home-ab2v5L.
+
+stdout | tests/e2e/computers/computer-desktop-live.e2e.test.ts > a computer's screen and lifetime through the node's real routes (autobyteus-739) > DSK-05: four runs create a computer at the same moment; a fifth is refused COMPUTER_LIMIT_REACHED
+Reusing registered workspace ID: agent_ws_ca883c3e8a093bb21d8455ef7395c814ff92de55db2228dad5d84f437000e717
+
+stdout | tests/e2e/computers/computer-desktop-live.e2e.test.ts > a computer's screen and lifetime through the node's real routes (autobyteus-739) > DSK-05: four runs create a computer at the same moment; a fifth is refused COMPUTER_LIMIT_REACHED
+Agent Definition created successfully with ID: dsk-agent-a1fb30
+
+stdout | tests/e2e/computers/computer-desktop-live.e2e.test.ts > a computer's screen and lifetime through the node's real routes (autobyteus-739) > DSK-05: four runs create a computer at the same moment; a fifth is refused COMPUTER_LIMIT_REACHED
+Creating new workspace for rootPath: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/computer-desktop-live-home-ab2v5L
+Created metadata-only FileSystemWorkspace at /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/computer-desktop-live-home-ab2v5L.
+
+stdout | tests/e2e/computers/computer-desktop-live.e2e.test.ts > a computer's screen and lifetime through the node's real routes (autobyteus-739) > DSK-05: four runs create a computer at the same moment; a fifth is refused COMPUTER_LIMIT_REACHED
+Reusing registered workspace ID: agent_ws_ca883c3e8a093bb21d8455ef7395c814ff92de55db2228dad5d84f437000e717
+
+stdout | tests/e2e/computers/computer-desktop-live.e2e.test.ts > a computer's screen and lifetime through the node's real routes (autobyteus-739) > DSK-05: four runs create a computer at the same moment; a fifth is refused COMPUTER_LIMIT_REACHED
+Agent Definition created successfully with ID: dsk-agent-b70f90
+
+stdout | tests/e2e/computers/computer-desktop-live.e2e.test.ts > a computer's screen and lifetime through the node's real routes (autobyteus-739) > DSK-05: four runs create a computer at the same moment; a fifth is refused COMPUTER_LIMIT_REACHED
+Creating new workspace for rootPath: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/computer-desktop-live-home-ab2v5L
+Created metadata-only FileSystemWorkspace at /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/computer-desktop-live-home-ab2v5L.
+
+stdout | tests/e2e/computers/computer-desktop-live.e2e.test.ts > a computer's screen and lifetime through the node's real routes (autobyteus-739) > DSK-05: four runs create a computer at the same moment; a fifth is refused COMPUTER_LIMIT_REACHED
+Reusing registered workspace ID: agent_ws_ca883c3e8a093bb21d8455ef7395c814ff92de55db2228dad5d84f437000e717
+
+stdout | tests/e2e/computers/computer-desktop-live.e2e.test.ts > a computer's screen and lifetime through the node's real routes (autobyteus-739) > DSK-05: four runs create a computer at the same moment; a fifth is refused COMPUTER_LIMIT_REACHED
+Agent Definition created successfully with ID: dsk-agent-caf7d8
+
+stdout | tests/e2e/computers/computer-desktop-live.e2e.test.ts > a computer's screen and lifetime through the node's real routes (autobyteus-739) > DSK-05: four runs create a computer at the same moment; a fifth is refused COMPUTER_LIMIT_REACHED
+Creating new workspace for rootPath: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/computer-desktop-live-home-ab2v5L
+Created metadata-only FileSystemWorkspace at /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/computer-desktop-live-home-ab2v5L.
+
+stdout | tests/e2e/computers/computer-desktop-live.e2e.test.ts > a computer's screen and lifetime through the node's real routes (autobyteus-739) > DSK-05: four runs create a computer at the same moment; a fifth is refused COMPUTER_LIMIT_REACHED
+Reusing registered workspace ID: agent_ws_ca883c3e8a093bb21d8455ef7395c814ff92de55db2228dad5d84f437000e717
+
+stdout | tests/e2e/computers/computer-desktop-live.e2e.test.ts > a computer's screen and lifetime through the node's real routes (autobyteus-739) > DSK-05: four runs create a computer at the same moment; a fifth is refused COMPUTER_LIMIT_REACHED
+Agent Definition created successfully with ID: dsk-agent-171831
+
+stdout | tests/e2e/computers/computer-desktop-live.e2e.test.ts > a computer's screen and lifetime through the node's real routes (autobyteus-739) > DSK-05: four runs create a computer at the same moment; a fifth is refused COMPUTER_LIMIT_REACHED
+Creating new workspace for rootPath: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/computer-desktop-live-home-ab2v5L
+Created metadata-only FileSystemWorkspace at /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/computer-desktop-live-home-ab2v5L.
+
+stdout | tests/e2e/computers/computer-desktop-live.e2e.test.ts > a computer's screen and lifetime through the node's real routes (autobyteus-739) > DSK-05: four runs create a computer at the same moment; a fifth is refused COMPUTER_LIMIT_REACHED
+Reusing registered workspace ID: agent_ws_ca883c3e8a093bb21d8455ef7395c814ff92de55db2228dad5d84f437000e717
+
+stdout | tests/e2e/computers/computer-desktop-live.e2e.test.ts > a computer's screen and lifetime through the node's real routes (autobyteus-739) > DSK-05: four runs create a computer at the same moment; a fifth is refused COMPUTER_LIMIT_REACHED
+Creating new workspace for rootPath: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/computer-desktop-live-home-ab2v5L
+Created metadata-only FileSystemWorkspace at /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/computer-desktop-live-home-ab2v5L.
+
+stdout | tests/e2e/computers/computer-desktop-live.e2e.test.ts > a computer's screen and lifetime through the node's real routes (autobyteus-739) > DSK-05: four runs create a computer at the same moment; a fifth is refused COMPUTER_LIMIT_REACHED
+Reusing registered workspace ID: agent_ws_ca883c3e8a093bb21d8455ef7395c814ff92de55db2228dad5d84f437000e717
+
+stdout | tests/e2e/computers/computer-desktop-live.e2e.test.ts > a computer's screen and lifetime through the node's real routes (autobyteus-739) > DSK-05: four runs create a computer at the same moment; a fifth is refused COMPUTER_LIMIT_REACHED
+Creating new workspace for rootPath: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/computer-desktop-live-home-ab2v5L
+Created metadata-only FileSystemWorkspace at /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/computer-desktop-live-home-ab2v5L.
+
+stdout | tests/e2e/computers/computer-desktop-live.e2e.test.ts > a computer's screen and lifetime through the node's real routes (autobyteus-739) > DSK-05: four runs create a computer at the same moment; a fifth is refused COMPUTER_LIMIT_REACHED
+Reusing registered workspace ID: agent_ws_ca883c3e8a093bb21d8455ef7395c814ff92de55db2228dad5d84f437000e717
+
+stdout | tests/e2e/computers/computer-desktop-live.e2e.test.ts > a computer's screen and lifetime through the node's real routes (autobyteus-739) > DSK-05: four runs create a computer at the same moment; a fifth is refused COMPUTER_LIMIT_REACHED
+Creating new workspace for rootPath: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/computer-desktop-live-home-ab2v5L
+Created metadata-only FileSystemWorkspace at /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/computer-desktop-live-home-ab2v5L.
+
+stdout | tests/e2e/computers/computer-desktop-live.e2e.test.ts > a computer's screen and lifetime through the node's real routes (autobyteus-739) > DSK-05: four runs create a computer at the same moment; a fifth is refused COMPUTER_LIMIT_REACHED
+Reusing registered workspace ID: agent_ws_ca883c3e8a093bb21d8455ef7395c814ff92de55db2228dad5d84f437000e717
+
+stdout | tests/e2e/computers/computer-desktop-live.e2e.test.ts > a computer's screen and lifetime through the node's real routes (autobyteus-739) > DSK-05: four runs create a computer at the same moment; a fifth is refused COMPUTER_LIMIT_REACHED
+Creating new workspace for rootPath: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/computer-desktop-live-home-ab2v5L
+Created metadata-only FileSystemWorkspace at /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/computer-desktop-live-home-ab2v5L.
+
+stdout | tests/e2e/computers/computer-desktop-live.e2e.test.ts > a computer's screen and lifetime through the node's real routes (autobyteus-739) > DSK-05: four runs create a computer at the same moment; a fifth is refused COMPUTER_LIMIT_REACHED
+Reusing registered workspace ID: agent_ws_ca883c3e8a093bb21d8455ef7395c814ff92de55db2228dad5d84f437000e717
+
+stdout | tests/e2e/computers/computer-desktop-live.e2e.test.ts > a computer's screen and lifetime through the node's real routes (autobyteus-739) > DSK-05: four runs create a computer at the same moment; a fifth is refused COMPUTER_LIMIT_REACHED
+AGY compaction detection off for run dsk_agent_bff8dc_6189a849fc364e40bc80402cd0f51613: CLI version agy version 1.2.11 is below 1.2.16 or unreadable.
+
+stdout | tests/e2e/computers/computer-desktop-live.e2e.test.ts > a computer's screen and lifetime through the node's real routes (autobyteus-739) > DSK-05: four runs create a computer at the same moment; a fifth is refused COMPUTER_LIMIT_REACHED
+AGY compaction detection off for run dsk_agent_a1fb30_0ec82637db0e49358392bc8f11d78c16: CLI version agy version 1.2.11 is below 1.2.16 or unreadable.
+
+stdout | tests/e2e/computers/computer-desktop-live.e2e.test.ts > a computer's screen and lifetime through the node's real routes (autobyteus-739) > DSK-05: four runs create a computer at the same moment; a fifth is refused COMPUTER_LIMIT_REACHED
+Creating new workspace for rootPath: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/computer-desktop-live-home-ab2v5L
+Created metadata-only FileSystemWorkspace at /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/computer-desktop-live-home-ab2v5L.
+
+stdout | tests/e2e/computers/computer-desktop-live.e2e.test.ts > a computer's screen and lifetime through the node's real routes (autobyteus-739) > DSK-05: four runs create a computer at the same moment; a fifth is refused COMPUTER_LIMIT_REACHED
+Reusing registered workspace ID: agent_ws_ca883c3e8a093bb21d8455ef7395c814ff92de55db2228dad5d84f437000e717
+
+stderr | tests/e2e/computers/computer-desktop-live.e2e.test.ts > a computer's screen and lifetime through the node's real routes (autobyteus-739) > DSK-05: four runs create a computer at the same moment; a fifth is refused COMPUTER_LIMIT_REACHED
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/computer-desktop-live-home-ab2v5L/data-rkIqw7/memory/agents/dsk_agent_bff8dc_6189a849fc364e40bc80402cd0f51613/raw_traces_manifest.json
+
+stdout | tests/e2e/computers/computer-desktop-live.e2e.test.ts > a computer's screen and lifetime through the node's real routes (autobyteus-739) > DSK-05: four runs create a computer at the same moment; a fifth is refused COMPUTER_LIMIT_REACHED
+AGY compaction detection off for run dsk_agent_b70f90_fbafe078f6874155896a5f26ffb22708: CLI version agy version 1.2.11 is below 1.2.16 or unreadable.
+
+stderr | tests/e2e/computers/computer-desktop-live.e2e.test.ts > a computer's screen and lifetime through the node's real routes (autobyteus-739) > DSK-05: four runs create a computer at the same moment; a fifth is refused COMPUTER_LIMIT_REACHED
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/computer-desktop-live-home-ab2v5L/data-rkIqw7/memory/agents/dsk_agent_a1fb30_0ec82637db0e49358392bc8f11d78c16/raw_traces_manifest.json
+
+stdout | tests/e2e/computers/computer-desktop-live.e2e.test.ts > a computer's screen and lifetime through the node's real routes (autobyteus-739) > DSK-05: four runs create a computer at the same moment; a fifth is refused COMPUTER_LIMIT_REACHED
+AGY compaction detection off for run dsk_agent_caf7d8_3499cdca57ec4fec9647d0b6f5e3486b: CLI version agy version 1.2.11 is below 1.2.16 or unreadable.
+
+stderr | tests/e2e/computers/computer-desktop-live.e2e.test.ts > a computer's screen and lifetime through the node's real routes (autobyteus-739) > DSK-05: four runs create a computer at the same moment; a fifth is refused COMPUTER_LIMIT_REACHED
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/computer-desktop-live-home-ab2v5L/data-rkIqw7/memory/agents/dsk_agent_b70f90_fbafe078f6874155896a5f26ffb22708/raw_traces_manifest.json
+
+stderr | tests/e2e/computers/computer-desktop-live.e2e.test.ts > a computer's screen and lifetime through the node's real routes (autobyteus-739) > DSK-05: four runs create a computer at the same moment; a fifth is refused COMPUTER_LIMIT_REACHED
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/computer-desktop-live-home-ab2v5L/data-rkIqw7/memory/agents/dsk_agent_caf7d8_3499cdca57ec4fec9647d0b6f5e3486b/raw_traces_manifest.json
+
+stdout | tests/e2e/computers/computer-desktop-live.e2e.test.ts > a computer's screen and lifetime through the node's real routes (autobyteus-739) > DSK-05: four runs create a computer at the same moment; a fifth is refused COMPUTER_LIMIT_REACHED
+AGY compaction detection off for run dsk_agent_171831_0d9fc206fc524b87a4a71b0d18979980: CLI version agy version 1.2.11 is below 1.2.16 or unreadable.
+
+stderr | tests/e2e/computers/computer-desktop-live.e2e.test.ts > a computer's screen and lifetime through the node's real routes (autobyteus-739) > DSK-05: four runs create a computer at the same moment; a fifth is refused COMPUTER_LIMIT_REACHED
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/computer-desktop-live-home-ab2v5L/data-rkIqw7/memory/agents/dsk_agent_171831_0d9fc206fc524b87a4a71b0d18979980/raw_traces_manifest.json
+
+stdout | tests/e2e/computers/computer-desktop-live.e2e.test.ts > a computer's screen and lifetime through the node's real routes (autobyteus-739) > DSK-05: four runs create a computer at the same moment; a fifth is refused COMPUTER_LIMIT_REACHED
+Agent websocket attached for run dsk_agent_caf7d8_3499cdca57ec4fec9647d0b6f5e3486b
+Created agent session 490784e7-2a9e-4d28-97d6-7e833955c874 for run dsk_agent_caf7d8_3499cdca57ec4fec9647d0b6f5e3486b
+Agent WebSocket connected: session=490784e7-2a9e-4d28-97d6-7e833955c874, run=dsk_agent_caf7d8_3499cdca57ec4fec9647d0b6f5e3486b
+
+stdout | tests/e2e/computers/computer-desktop-live.e2e.test.ts > a computer's screen and lifetime through the node's real routes (autobyteus-739) > DSK-05: four runs create a computer at the same moment; a fifth is refused COMPUTER_LIMIT_REACHED
+Agent websocket attached for run dsk_agent_a1fb30_0ec82637db0e49358392bc8f11d78c16
+Created agent session 7996a822-23ff-4f70-9ebe-b956f9f88adb for run dsk_agent_a1fb30_0ec82637db0e49358392bc8f11d78c16
+Agent WebSocket connected: session=7996a822-23ff-4f70-9ebe-b956f9f88adb, run=dsk_agent_a1fb30_0ec82637db0e49358392bc8f11d78c16
+
+stdout | tests/e2e/computers/computer-desktop-live.e2e.test.ts > a computer's screen and lifetime through the node's real routes (autobyteus-739) > DSK-05: four runs create a computer at the same moment; a fifth is refused COMPUTER_LIMIT_REACHED
+Agent websocket attached for run dsk_agent_bff8dc_6189a849fc364e40bc80402cd0f51613
+Created agent session 369c0bb7-4434-446a-a820-4604473cb037 for run dsk_agent_bff8dc_6189a849fc364e40bc80402cd0f51613
+Agent WebSocket connected: session=369c0bb7-4434-446a-a820-4604473cb037, run=dsk_agent_bff8dc_6189a849fc364e40bc80402cd0f51613
+
+stdout | tests/e2e/computers/computer-desktop-live.e2e.test.ts > a computer's screen and lifetime through the node's real routes (autobyteus-739) > DSK-05: four runs create a computer at the same moment; a fifth is refused COMPUTER_LIMIT_REACHED
+Agent websocket attached for run dsk_agent_b70f90_fbafe078f6874155896a5f26ffb22708
+Created agent session c96355a8-6f79-443b-aa0e-734bd6ea2984 for run dsk_agent_b70f90_fbafe078f6874155896a5f26ffb22708
+Agent WebSocket connected: session=c96355a8-6f79-443b-aa0e-734bd6ea2984, run=dsk_agent_b70f90_fbafe078f6874155896a5f26ffb22708
+
+stderr | tests/e2e/computers/computer-desktop-live.e2e.test.ts > a computer's screen and lifetime through the node's real routes (autobyteus-739) > DSK-05: four runs create a computer at the same moment; a fifth is refused COMPUTER_LIMIT_REACHED
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/computer-desktop-live-home-ab2v5L/data-rkIqw7/memory/agents/dsk_agent_caf7d8_3499cdca57ec4fec9647d0b6f5e3486b/raw_traces_manifest.json
+
+stderr | tests/e2e/computers/computer-desktop-live.e2e.test.ts > a computer's screen and lifetime through the node's real routes (autobyteus-739) > DSK-05: four runs create a computer at the same moment; a fifth is refused COMPUTER_LIMIT_REACHED
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/computer-desktop-live-home-ab2v5L/data-rkIqw7/memory/agents/dsk_agent_a1fb30_0ec82637db0e49358392bc8f11d78c16/raw_traces_manifest.json
+
+stderr | tests/e2e/computers/computer-desktop-live.e2e.test.ts > a computer's screen and lifetime through the node's real routes (autobyteus-739) > DSK-05: four runs create a computer at the same moment; a fifth is refused COMPUTER_LIMIT_REACHED
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/computer-desktop-live-home-ab2v5L/data-rkIqw7/memory/agents/dsk_agent_bff8dc_6189a849fc364e40bc80402cd0f51613/raw_traces_manifest.json
+
+stderr | tests/e2e/computers/computer-desktop-live.e2e.test.ts > a computer's screen and lifetime through the node's real routes (autobyteus-739) > DSK-05: four runs create a computer at the same moment; a fifth is refused COMPUTER_LIMIT_REACHED
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/computer-desktop-live-home-ab2v5L/data-rkIqw7/memory/agents/dsk_agent_b70f90_fbafe078f6874155896a5f26ffb22708/raw_traces_manifest.json
+
+stdout | tests/e2e/computers/computer-desktop-live.e2e.test.ts > a computer's screen and lifetime through the node's real routes (autobyteus-739) > DSK-05: four runs create a computer at the same moment; a fifth is refused COMPUTER_LIMIT_REACHED
+Closed agent session 369c0bb7-4434-446a-a820-4604473cb037
+Agent WebSocket disconnected: 369c0bb7-4434-446a-a820-4604473cb037
+
+stdout | tests/e2e/computers/computer-desktop-live.e2e.test.ts > a computer's screen and lifetime through the node's real routes (autobyteus-739) > DSK-05: four runs create a computer at the same moment; a fifth is refused COMPUTER_LIMIT_REACHED
+Closed agent session 7996a822-23ff-4f70-9ebe-b956f9f88adb
+Agent WebSocket disconnected: 7996a822-23ff-4f70-9ebe-b956f9f88adb
+
+stdout | tests/e2e/computers/computer-desktop-live.e2e.test.ts > a computer's screen and lifetime through the node's real routes (autobyteus-739) > DSK-05: four runs create a computer at the same moment; a fifth is refused COMPUTER_LIMIT_REACHED
+Closed agent session 490784e7-2a9e-4d28-97d6-7e833955c874
+Agent WebSocket disconnected: 490784e7-2a9e-4d28-97d6-7e833955c874
+
+stdout | tests/e2e/computers/computer-desktop-live.e2e.test.ts > a computer's screen and lifetime through the node's real routes (autobyteus-739) > DSK-05: four runs create a computer at the same moment; a fifth is refused COMPUTER_LIMIT_REACHED
+Agent websocket attached for run dsk_agent_171831_0d9fc206fc524b87a4a71b0d18979980
+Created agent session 54928ede-9e4e-4443-9020-20a94ce655e9 for run dsk_agent_171831_0d9fc206fc524b87a4a71b0d18979980
+Agent WebSocket connected: session=54928ede-9e4e-4443-9020-20a94ce655e9, run=dsk_agent_171831_0d9fc206fc524b87a4a71b0d18979980
+
+stdout | tests/e2e/computers/computer-desktop-live.e2e.test.ts > a computer's screen and lifetime through the node's real routes (autobyteus-739) > DSK-05: four runs create a computer at the same moment; a fifth is refused COMPUTER_LIMIT_REACHED
+Closed agent session c96355a8-6f79-443b-aa0e-734bd6ea2984
+Agent WebSocket disconnected: c96355a8-6f79-443b-aa0e-734bd6ea2984
+
+stderr | tests/e2e/computers/computer-desktop-live.e2e.test.ts > a computer's screen and lifetime through the node's real routes (autobyteus-739) > DSK-05: four runs create a computer at the same moment; a fifth is refused COMPUTER_LIMIT_REACHED
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/computer-desktop-live-home-ab2v5L/data-rkIqw7/memory/agents/dsk_agent_171831_0d9fc206fc524b87a4a71b0d18979980/raw_traces_manifest.json
+
+stdout | tests/e2e/computers/computer-desktop-live.e2e.test.ts > a computer's screen and lifetime through the node's real routes (autobyteus-739) > DSK-06: a delegated run longer than the idle time keeps a computer with AutoByteus; then it is removed
+Closed agent session 54928ede-9e4e-4443-9020-20a94ce655e9
+Agent WebSocket disconnected: 54928ede-9e4e-4443-9020-20a94ce655e9
+
+stdout | tests/e2e/computers/computer-desktop-live.e2e.test.ts > a computer's screen and lifetime through the node's real routes (autobyteus-739) > DSK-06: a delegated run longer than the idle time keeps a computer with AutoByteus; then it is removed
+Agent Definition created successfully with ID: dsk-agent-0197a3
+
+stdout | tests/e2e/computers/computer-desktop-live.e2e.test.ts > a computer's screen and lifetime through the node's real routes (autobyteus-739) > DSK-06: a delegated run longer than the idle time keeps a computer with AutoByteus; then it is removed
+Creating new workspace for rootPath: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/computer-desktop-live-home-ab2v5L
+Created metadata-only FileSystemWorkspace at /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/computer-desktop-live-home-ab2v5L.
+
+stdout | tests/e2e/computers/computer-desktop-live.e2e.test.ts > a computer's screen and lifetime through the node's real routes (autobyteus-739) > DSK-06: a delegated run longer than the idle time keeps a computer with AutoByteus; then it is removed
+Reusing registered workspace ID: agent_ws_ca883c3e8a093bb21d8455ef7395c814ff92de55db2228dad5d84f437000e717
+
+stdout | tests/e2e/computers/computer-desktop-live.e2e.test.ts > a computer's screen and lifetime through the node's real routes (autobyteus-739) > DSK-06: a delegated run longer than the idle time keeps a computer with AutoByteus; then it is removed
+Creating new workspace for rootPath: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/computer-desktop-live-home-ab2v5L
+Created metadata-only FileSystemWorkspace at /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/computer-desktop-live-home-ab2v5L.
+
+stdout | tests/e2e/computers/computer-desktop-live.e2e.test.ts > a computer's screen and lifetime through the node's real routes (autobyteus-739) > DSK-06: a delegated run longer than the idle time keeps a computer with AutoByteus; then it is removed
+Reusing registered workspace ID: agent_ws_ca883c3e8a093bb21d8455ef7395c814ff92de55db2228dad5d84f437000e717
+
+stdout | tests/e2e/computers/computer-desktop-live.e2e.test.ts > a computer's screen and lifetime through the node's real routes (autobyteus-739) > DSK-06: a delegated run longer than the idle time keeps a computer with AutoByteus; then it is removed
+AGY compaction detection off for run dsk_agent_0197a3_acdbd4724c3e4cdcbe24703b53b3a309: CLI version agy version 1.2.11 is below 1.2.16 or unreadable.
+
+stderr | tests/e2e/computers/computer-desktop-live.e2e.test.ts > a computer's screen and lifetime through the node's real routes (autobyteus-739) > DSK-06: a delegated run longer than the idle time keeps a computer with AutoByteus; then it is removed
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/computer-desktop-live-home-ab2v5L/data-rkIqw7/memory/agents/dsk_agent_0197a3_acdbd4724c3e4cdcbe24703b53b3a309/raw_traces_manifest.json
+
+stdout | tests/e2e/computers/computer-desktop-live.e2e.test.ts > a computer's screen and lifetime through the node's real routes (autobyteus-739) > DSK-06: a delegated run longer than the idle time keeps a computer with AutoByteus; then it is removed
+Agent websocket attached for run dsk_agent_0197a3_acdbd4724c3e4cdcbe24703b53b3a309
+Created agent session 7f4c0606-1ee0-4571-bb81-7eb190d018e3 for run dsk_agent_0197a3_acdbd4724c3e4cdcbe24703b53b3a309
+Agent WebSocket connected: session=7f4c0606-1ee0-4571-bb81-7eb190d018e3, run=dsk_agent_0197a3_acdbd4724c3e4cdcbe24703b53b3a309
+
+stderr | tests/e2e/computers/computer-desktop-live.e2e.test.ts > a computer's screen and lifetime through the node's real routes (autobyteus-739) > DSK-06: a delegated run longer than the idle time keeps a computer with AutoByteus; then it is removed
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/computer-desktop-live-home-ab2v5L/data-rkIqw7/memory/agents/dsk_agent_0197a3_acdbd4724c3e4cdcbe24703b53b3a309/raw_traces_manifest.json
+
+stdout | tests/e2e/computers/computer-desktop-live.e2e.test.ts > a computer's screen and lifetime through the node's real routes (autobyteus-739) > DSK-07: a Claude agent with the skills drives the computer's Chromium and hands the sign-in to the user
+Closed agent session 7f4c0606-1ee0-4571-bb81-7eb190d018e3
+Agent WebSocket disconnected: 7f4c0606-1ee0-4571-bb81-7eb190d018e3
+
+stdout | tests/e2e/computers/computer-desktop-live.e2e.test.ts > a computer's screen and lifetime through the node's real routes (autobyteus-739) > DSK-07: a Claude agent with the skills drives the computer's Chromium and hands the sign-in to the user
+Added new custom server setting: AUTOBYTEUS_SKILLS_PATHS
+Server setting 'AUTOBYTEUS_SKILLS_PATHS' updated
+
+stdout | tests/e2e/computers/computer-desktop-live.e2e.test.ts > a computer's screen and lifetime through the node's real routes (autobyteus-739) > DSK-07: a Claude agent with the skills drives the computer's Chromium and hands the sign-in to the user
+Agent Definition created successfully with ID: web-helper
+
+stdout | tests/e2e/computers/computer-desktop-live.e2e.test.ts > a computer's screen and lifetime through the node's real routes (autobyteus-739) > DSK-07: a Claude agent with the skills drives the computer's Chromium and hands the sign-in to the user
+Creating new workspace for rootPath: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/computer-desktop-live-home-ab2v5L/agent-ws-jGRF3l
+Created metadata-only FileSystemWorkspace at /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/computer-desktop-live-home-ab2v5L/agent-ws-jGRF3l.
+
+stdout | tests/e2e/computers/computer-desktop-live.e2e.test.ts > a computer's screen and lifetime through the node's real routes (autobyteus-739) > DSK-07: a Claude agent with the skills drives the computer's Chromium and hands the sign-in to the user
+Created and registered workspace ID: agent_ws_f80321fc1e31b3582372a45c31bbc9abd0120b6634ac0a7bb24d8a34aa0674d5
+
+stdout | tests/e2e/computers/computer-desktop-live.e2e.test.ts > a computer's screen and lifetime through the node's real routes (autobyteus-739) > DSK-07: a Claude agent with the skills drives the computer's Chromium and hands the sign-in to the user
+Creating new workspace for rootPath: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/computer-desktop-live-home-ab2v5L/agent-ws-jGRF3l
+Created metadata-only FileSystemWorkspace at /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/computer-desktop-live-home-ab2v5L/agent-ws-jGRF3l.
+
+stdout | tests/e2e/computers/computer-desktop-live.e2e.test.ts > a computer's screen and lifetime through the node's real routes (autobyteus-739) > DSK-07: a Claude agent with the skills drives the computer's Chromium and hands the sign-in to the user
+Reusing registered workspace ID: agent_ws_f80321fc1e31b3582372a45c31bbc9abd0120b6634ac0a7bb24d8a34aa0674d5
+
+stderr | tests/e2e/computers/computer-desktop-live.e2e.test.ts > a computer's screen and lifetime through the node's real routes (autobyteus-739) > DSK-07: a Claude agent with the skills drives the computer's Chromium and hands the sign-in to the user
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/computer-desktop-live-home-ab2v5L/data-rkIqw7/memory/agents/web_helper_b49916e30eb041e2a84d87ec5c386e0c/raw_traces_manifest.json
+
+stdout | tests/e2e/computers/computer-desktop-live.e2e.test.ts > a computer's screen and lifetime through the node's real routes (autobyteus-739) > DSK-07: a Claude agent with the skills drives the computer's Chromium and hands the sign-in to the user
+Agent websocket attached for run web_helper_b49916e30eb041e2a84d87ec5c386e0c
+Created agent session 699eae9c-9c0f-403f-81bd-0710c844e97c for run web_helper_b49916e30eb041e2a84d87ec5c386e0c
+Agent WebSocket connected: session=699eae9c-9c0f-403f-81bd-0710c844e97c, run=web_helper_b49916e30eb041e2a84d87ec5c386e0c
+
+stderr | tests/e2e/computers/computer-desktop-live.e2e.test.ts > a computer's screen and lifetime through the node's real routes (autobyteus-739) > DSK-07: a Claude agent with the skills drives the computer's Chromium and hands the sign-in to the user
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/computer-desktop-live-home-ab2v5L/data-rkIqw7/memory/agents/web_helper_b49916e30eb041e2a84d87ec5c386e0c/raw_traces_manifest.json
+
+(node:3401) [CLAUDE_SDK_CAN_USE_TOOL_SHADOWED] Warning: canUseTool will not be invoked for: Skill. Bare allowedTools entries auto-approve the whole tool before the callback is consulted. To gate every tool call, use a PreToolUse hook; or remove the bare names from allowedTools so they fall through to canUseTool. Allow rules from settings files can also shadow the callback but are not visible here.
+stdout | tests/e2e/computers/computer-desktop-live.e2e.test.ts > a computer's screen and lifetime through the node's real routes (autobyteus-739) > DSK-07: a Claude agent with the skills drives the computer's Chromium and hands the sign-in to the user
+prisma:info Starting a sqlite pool with 21 connections.
+
+stdout | tests/e2e/computers/computer-desktop-live.e2e.test.ts > a computer's screen and lifetime through the node's real routes (autobyteus-739)
+Closed agent session 699eae9c-9c0f-403f-81bd-0710c844e97c
+Agent WebSocket disconnected: 699eae9c-9c0f-403f-81bd-0710c844e97c
+
+ ❯ tests/e2e/computers/computer-desktop-live.e2e.test.ts (7 tests | 7 failed) 14637ms
+     × DSK-01: a run's computer is listed for that run, ready; another run's list is empty 413ms
+     × DSK-02: View streams the screen and drops keys (no use); Control types into Chromium (use) 1ms
+     × DSK-03: only watched, a computer is removed after the idle time (its stream ends 4502); typed into, it is kept 0ms
+     × DSK-04: a phone is refused; a removed or unknown computer closes 4404; a fifth desktop stream closes 4429 427ms
+     × DSK-05: four runs create a computer at the same moment; a fifth is refused COMPUTER_LIMIT_REACHED 1014ms
+     × DSK-06: a delegated run longer than the idle time keeps a computer with AutoByteus; then it is removed 411ms
+     × DSK-07: a Claude agent with the skills drives the computer's Chromium and hands the sign-in to the user 10626ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 7 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/e2e/computers/computer-desktop-live.e2e.test.ts > a computer's screen and lifetime through the node's real routes (autobyteus-739) > DSK-01: a run's computer is listed for that run, ready; another run's list is empty
+AssertionError: COMPUTER_START_FAILED: The computer could not start: This node's identity is waiting for its data migration.: expected false to be true // Object.is equality
+
+- Expected
++ Received
+
+- true
++ false
+
+ ❯ tests/e2e/computers/computer-desktop-live.e2e.test.ts:299:54
+    297|     const made = await callTool(runA, "create_computer", {});
+    298|     const readyMs = Date.now() - startedAt;
+    299|     expect(made.ok, `${made.code}: ${made.message}`).toBe(true);
+       |                                                      ^
+    300|     computerA = made.result!.computerId;
+    301|     const own = await listFor(runA);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/7]⎯
+
+ FAIL  tests/e2e/computers/computer-desktop-live.e2e.test.ts > a computer's screen and lifetime through the node's real routes (autobyteus-739) > DSK-02: View streams the screen and drops keys (no use); Control types into Chromium (use)
+AssertionError: DSK-01 created the computer: expected '' not to be '' // Object.is equality
+ ❯ tests/e2e/computers/computer-desktop-live.e2e.test.ts:311:58
+    309|
+    310|   it("DSK-02: View streams the screen and drops keys (no use); Control…
+    311|     expect(computerA, "DSK-01 created the computer").not.toBe("");
+       |                                                          ^
+    312|     await wait(61_000); // past the once-a-minute use throttle since c…
+    313|     const usedAtStart = recordOf(computerA)!.lastUsedAt as string;
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/7]⎯
+
+ FAIL  tests/e2e/computers/computer-desktop-live.e2e.test.ts > a computer's screen and lifetime through the node's real routes (autobyteus-739) > DSK-03: only watched, a computer is removed after the idle time (its stream ends 4502); typed into, it is kept
+AssertionError: DSK-01 created the computer: expected '' not to be '' // Object.is equality
+ ❯ tests/e2e/computers/computer-desktop-live.e2e.test.ts:337:58
+    335|
+    336|   it("DSK-03: only watched, a computer is removed after the idle time …
+    337|     expect(computerA, "DSK-01 created the computer").not.toBe("");
+       |                                                          ^
+    338|     const watchedRun = runA;
+    339|     const watched = computerA;
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/7]⎯
+
+ FAIL  tests/e2e/computers/computer-desktop-live.e2e.test.ts > a computer's screen and lifetime through the node's real routes (autobyteus-739) > DSK-04: a phone is refused; a removed or unknown computer closes 4404; a fifth desktop stream closes 4429
+AssertionError: COMPUTER_START_FAILED: The computer could not start: This node's identity is waiting for its data migration.: expected false to be true // Object.is equality
+
+- Expected
++ Received
+
+- true
++ false
+
+ ❯ tests/e2e/computers/computer-desktop-live.e2e.test.ts:390:54
+    388|     const run = await evaluatorRun();
+    389|     const made = await callTool(run, "create_computer", {});
+    390|     expect(made.ok, `${made.code}: ${made.message}`).toBe(true);
+       |                                                      ^
+    391|     const id = made.result!.computerId as string;
+    392|     // A paired phone (owner: pairing session; phone: exchange).
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/7]⎯
+
+ FAIL  tests/e2e/computers/computer-desktop-live.e2e.test.ts > a computer's screen and lifetime through the node's real routes (autobyteus-739) > DSK-05: four runs create a computer at the same moment; a fifth is refused COMPUTER_LIMIT_REACHED
+AssertionError: expected [ false, false, false, false ] to deeply equal [ true, true, true, true ]
+
+- Expected
++ Received
+
+  [
+-   true,
+-   true,
+-   true,
+-   true,
++   false,
++   false,
++   false,
++   false,
+  ]
+
+ ❯ tests/e2e/computers/computer-desktop-live.e2e.test.ts:435:35
+    433|     for (const o of four) if (o.ok) created.delete(o.result!.computerI…
+    434|     evidence("DSK-05", { fourAtOnce: four.map((o) => (o.ok ? "ready" :…
+    435|     expect(four.map((o) => o.ok)).toEqual([true, true, true, true]);
+       |                                   ^
+    436|     expect(alive).toBe(4);
+    437|     expect(fifth.code).toBe("COMPUTER_LIMIT_REACHED");
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/7]⎯
+
+ FAIL  tests/e2e/computers/computer-desktop-live.e2e.test.ts > a computer's screen and lifetime through the node's real routes (autobyteus-739) > DSK-06: a delegated run longer than the idle time keeps a computer with AutoByteus; then it is removed
+AssertionError: COMPUTER_START_FAILED: The computer could not start: This node's identity is waiting for its data migration.: expected false to be true // Object.is equality
+
+- Expected
++ Received
+
+- true
++ false
+
+ ❯ tests/e2e/computers/computer-desktop-live.e2e.test.ts:454:54
+    452|       defaultLaunchConfig: { runtimeKind: "autobyteus", llmModelIdenti…
+    453|     const made = await callTool(run, "create_computer", { autobyteus: …
+    454|     expect(made.ok, `${made.code}: ${made.message}`).toBe(true);
+       |                                                      ^
+    455|     const id = made.result!.computerId as string;
+    456|     const createdAt = Date.parse(recordOf(id)!.createdAt);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/7]⎯
+
+ FAIL  tests/e2e/computers/computer-desktop-live.e2e.test.ts > a computer's screen and lifetime through the node's real routes (autobyteus-739) > DSK-07: a Claude agent with the skills drives the computer's Chromium and hands the sign-in to the user
+AssertionError: the agent created a computer: expected undefined to be truthy
+
+- Expected:
+true
+
++ Received:
+undefined
+
+ ❯ tests/e2e/computers/computer-desktop-live.e2e.test.ts:525:52
+    523|         + "that the site shows after sign-in. I will sign in for you w…
+    524|       const made = records().find((r) => r.createdByRunId === run.runI…
+    525|       expect(made, "the agent created a computer").toBeTruthy();
+       |                                                    ^
+    526|       created.add(made!.computerId);
+    527|       const loginShown = (await tabUrls(made!.computerId)).some((u) =>…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[7/7]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  7 failed (7)
+   Start at  23:30:02
+   Duration  26.58s (transform 8.15s, setup 137ms, import 11.24s, tests 14.64s, environment 0ms)
+
+exit 1

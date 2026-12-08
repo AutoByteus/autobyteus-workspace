@@ -1,0 +1,8 @@
+[0.0s] staged system-level.json: {"present":true,"equalToSource":true}
+[4.0s] instance iso-49878-452b server http://127.0.0.1:49879 control 49878
+[4.1s] embedded server PATH resolves docker in: /usr/local/bin
+[68.5s] plain computer on the shipped pin: {"codes":["COMPUTER_NOT_FOUND","COMPUTER_START_FAILED"],"seconds":64,"recordsAfter":0,"dockerUnavailable":false,"imageUnknown":false}
+[77.5s] computer with AutoByteus cmp_65cd406996 ready
+[81.9s] tile: {"status":"Connected · View only","mode":"View only","canvas":{"x":759,"y":140.5,"w":432,"h":243},"tabActive":false}
+[97.7s] journey: {"openComputerButtons":1,"tileInView":{"status":"Connected · View only","mode":"View only","canvas":{"x":759,"y":140.5,"w":432,"h":243},"tabActive":false},"tileInControl":{"status":"Connected · Control","mode":"Control"},"viewTypingReached":false,"controlTypingReached":true}
+[100.7s] result Pass

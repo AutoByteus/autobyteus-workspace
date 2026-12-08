@@ -22,8 +22,8 @@ export class PeerNodeGql {
   @Field(() => String, { nullable: true }) provider!: string | null;
   /** `own` or `teammate`; null for a pair made before node keys. */
   @Field(() => String, { nullable: true }) relation!: string | null;
-  /** autobyteus-581: a sandbox this node created (the Nodes page labels it). */
-  @Field(() => Boolean) sandbox!: boolean;
+  /** autobyteus-739: the node of a computer this node created (the Nodes page labels it). */
+  @Field(() => Boolean) computer!: boolean;
   @Field(() => String) addedAt!: string;
   /** This node holds the peer's node key; false for a pair made before node keys ("Pair again"). */
   @Field(() => Boolean) paired!: boolean;

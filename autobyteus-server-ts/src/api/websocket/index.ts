@@ -2,6 +2,9 @@ import type { FastifyInstance } from "fastify";
 import { registerFileExplorerWebsocket } from "./file-explorer.js";
 import { registerTerminalWebsocket } from "./terminal.js";
 import { registerNodeDesktopWebsocket } from "./node-desktop.js";
+import { registerComputerDesktopWebsocket } from "./computer-desktop.js";
+import { DesktopViewers } from "../../desktop-streams/desktop-viewers.js";
+import type { ComputerManager } from "../../computers/computer-manager.js";
 import { registerProjectChangesWebsocket } from "./projects.js";
 import { registerRunningApplicationsWebsocket } from "./running-applications.js";
 import { registerRunStatusWebsocket } from "./run-status.js";
@@ -43,11 +46,16 @@ export async function registerWebsocketRoutes(
     agentStreamHandler: AgentStreamHandler;
     /** The application page tokens: an application page's WebSockets live under its page path. */
     pageTokens: ApplicationPageTokens;
+    /** autobyteus-739: the node's computers, for `/ws/computer-desktop`. */
+    computers: Pick<ComputerManager, "desktopTarget" | "noteControlInput">;
   },
 ): Promise<void> {
   await registerFileExplorerWebsocket(app);
   await registerTerminalWebsocket(app);
-  await registerNodeDesktopWebsocket(app);
+  // One viewer count for every desktop stream on this node: the node desktop and the computers (data-contract §2.1).
+  const desktopViewers = new DesktopViewers();
+  await registerNodeDesktopWebsocket(app, { viewers: desktopViewers });
+  await registerComputerDesktopWebsocket(app, { viewers: desktopViewers, computers: dependencies.computers });
   await registerProjectChangesWebsocket(app);
   await registerRunningApplicationsWebsocket(app, dependencies.application.runningApplications);
   await registerRunStatusWebsocket(app, dependencies.runStatus);

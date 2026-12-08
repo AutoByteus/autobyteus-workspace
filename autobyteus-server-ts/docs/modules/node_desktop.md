@@ -2,13 +2,14 @@
 
 The **node desktop** is the virtual graphical desktop inside a Docker node: Xvnc display `:99`
 with RFB on `127.0.0.1:5900` in the server's own network namespace, where the node's agents run
-their browser and sign-ins. The desktop app's **VNC Viewer** tab shows it. Every viewer reaches it
+their browser and sign-ins. The desktop app's **Computers** tab shows it (below the tiles of the viewed run's computers, [computers.md](./computers.md)). Every viewer reaches it
 only through the node's own server address; the node decides whether it has one, checks access with
 the same rules as its other WebSocket routes, enforces View only, and never lets a viewer resize it.
 
-Source: `src/node-desktop/` (availability, input filter, stream) and the entries
+Source: `src/node-desktop/` (availability), `src/desktop-streams/` (input filter, stream, viewer limits;
+shared with the computers' screens) and the entries
 `src/api/rest/node-desktop.ts`, `src/api/websocket/node-desktop.ts`. Client contract:
-`autobyteus-web/utils/nodeDesktopClient.ts`, `composables/useVncSession.ts`.
+`autobyteus-web/utils/desktopStreamClient.ts`, `composables/useVncSession.ts`.
 
 ## Availability
 
@@ -56,7 +57,7 @@ with Reconnect, cannot reach the node, closed).
 
 ## Viewer limits and live revocation
 
-`NodeDesktopViewers` (`node-desktop-viewers.ts`, one per server, created with the route) is the node's list of open desktop streams. After the route has authorized the viewer, validated the query and resolved the node desktop, it constructs the stream (which opens nothing yet) and asks the registry to admit it:
+`DesktopViewers` (`src/desktop-streams/desktop-viewers.ts`, one per server, shared by the node desktop route and the computer route) is the node's list of open desktop streams. After the route has authorized the viewer, validated the query and resolved the node desktop, it constructs the stream (which opens nothing yet) and asks the registry to admit it:
 
 - at most **4** streams at once on the node, of every kind, and at most **2** per paired phone (by its device id); a further stream is closed with **4429 `NODE_DESKTOP_TOO_MANY_VIEWERS`** before any connection to Xvnc. Trusted-network and loopback viewers count toward the node-wide limit only.
 - An admitted stream is started at once; the registry forgets it when the stream ends (`onEnd`).
@@ -68,7 +69,7 @@ with Reconnect, cannot reach the node, closed).
 The mode is fixed per stream; switching between View only and Control reconnects. Every stream the
 viewer opens on its own (first open, Reconnect, window visible again) is View only.
 
-`RfbViewerInputFilter` (`rfb-viewer-input-filter.ts`) frames the RFB 3.7/3.8 client→server stream
+`RfbViewerInputFilter` (`src/desktop-streams/rfb-viewer-input-filter.ts`) frames the RFB 3.7/3.8 client→server stream
 (version, security type None, ClientInit forced to shared, then messages) and decides per message:
 
 | Type | Message | view | control |
@@ -99,12 +100,12 @@ viewer opens on its own (first open, Reconnect, window visible again) is View on
   as a Provide, which noVNC 1.7.0 misreads in View only and which would put the clipboard on the
   viewer's device. Plain text, Request, Peek, Notify and Provide are dropped.
 
-The web contract test `autobyteus-web/tests/integration/novnc-node-desktop-filter-contract.integration.test.ts`
+The web contract test `autobyteus-web/tests/integration/novnc-desktop-stream-filter-contract.integration.test.ts`
 runs every encoder of noVNC's `RFB.messages` through the filter and fails when a noVNC upgrade adds one.
 
 ## Stream lifecycle
 
-`NodeDesktopStream` (`node-desktop-stream.ts`) bridges one viewer WebSocket to Xvnc's TCP port:
+`DesktopStream` (`src/desktop-streams/desktop-stream.ts`) bridges one viewer WebSocket to Xvnc's TCP port:
 
 - Xvnc bytes go to the viewer unchanged. When the viewer's `bufferedAmount` reaches
   8 MiB − 64 KiB − 16 bytes, reading from Xvnc pauses; it resumes below 1 MiB. One TCP read is at
@@ -113,7 +114,7 @@ runs every encoder of noVNC's `RFB.messages` through the filter and fails when a
 - When Xvnc's socket is full, reading from the viewer pauses until it drains.
 - Whichever side ends first, the other is closed at once (Xvnc's connection within the same tick
   of the viewer's close).
-- A stream exists only while a VNC Viewer tile is open and its window visible: the tile disconnects
+- A stream exists only while a node desktop tile is open and its window visible: the tile disconnects
   when it unmounts or the window is hidden, and reconnects (View only) when the window is visible
   again. Server shutdown closes every stream through the WebSocket plugin's `preClose`.
 

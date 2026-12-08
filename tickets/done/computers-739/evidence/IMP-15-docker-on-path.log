@@ -1,0 +1,9 @@
+# IMP-15 docker on the packaged app's PATH (code path and this Mac's login shell)
+# Command: zsh -lc 'command -v docker'; readlink
+# Commit: e180c02607
+# Environment: macOS 26, Docker Desktop
+# Date: 2026-12-07
+
+Code: autobyteus-web/electron/server/macOSServerManager.ts:33-37 reads the login shell's PATH; serverRuntimeEnv.ts:96 passes it to the server; ComputerDocker spawns 'docker' from that PATH.
+login shell: /usr/local/bin/docker
+target: /Applications/Docker.app/Contents/Resources/bin/docker

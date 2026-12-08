@@ -17,7 +17,7 @@ const remoteRunsMessages = {
   'remote.panel.files': "The files of this run are on {{node}}. Open it in that node's window to see them.",
   'remote.panel.terminal': "The terminal of this run is on {{node}}. Open it in that node's window to use it.",
   'remote.panel.artifacts': "The files this run wrote are on {{node}}. Open it in that node's window to see them.",
-  'remote.panel.vnc': "The screen of this run is on {{node}}. Open it in that node's window to see it.",
+  'remote.panel.computers': "The computers of this run are on {{node}}. Open it in that node's window to see them.",
   'remote.composer.placeholder': 'Message {{agent}} on {{node}}…',
 } satisfies TranslationCatalog;
 

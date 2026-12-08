@@ -109,7 +109,7 @@ const shellMessages = {
   'shell.rightTabs.activity': '活动',
   'shell.rightTabs.artifacts': '产物',
   'shell.rightTabs.browser': '浏览器',
-  'shell.rightTabs.vncViewer': 'VNC 查看器',
+  'shell.rightTabs.computers': '电脑',
   'shell.rightTabs.ariaLabel': '工作区工具',
   'shell.mobile.configuration': '配置',
   'shell.mobile.running': '运行中',

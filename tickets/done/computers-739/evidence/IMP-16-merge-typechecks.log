@@ -1,0 +1,22 @@
+# IMP-16 typechecks and codegen check after the merge
+# Command: pnpm -C autobyteus-server-ts typecheck; pnpm -C autobyteus-web typecheck; pnpm -C autobyteus-web codegen:check
+# Commit: 3a662cec26 (merge of origin/personal 74c8df2408)
+# Environment: macOS 26 (Darwin 25.5), arm64, Node 22, pnpm 10.28.2
+# Date: 2026-12-08
+
+## server-typecheck
+[typecheck] production errors: 0; test-file errors: 924 in 291 files (baseline 924 in 291 files)
+[typecheck] PASS
+SERVER TYPECHECK EXIT 0
+## web-typecheck
+[typecheck] production errors: 0; test-file errors: 85 in 35 files (baseline 85 in 35 files)
+[typecheck] PASS
+WEB TYPECHECK EXIT 0
+## web-codegen-check
+[SUCCESS] Parse Configuration
+[SUCCESS] Load GraphQL schemas
+[SUCCESS] Load GraphQL documents
+[SUCCESS] Generate
+[SUCCESS] Generate to <tmp>
+[SUCCESS] Generate outputs
+CODEGEN CHECK EXIT 0

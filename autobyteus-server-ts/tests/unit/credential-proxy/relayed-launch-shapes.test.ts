@@ -184,7 +184,7 @@ describe("Claude in API-key mode reads its sign-in from the vault (FU-001)", () 
   });
 });
 
-describe("the relay offer a new sandbox gets (DEC-109, autobyteus-19)", () => {
+describe("the relay offer a new computer with AutoByteus gets (DEC-109, autobyteus-19)", () => {
   const relays = new ProviderRelays();
   const management = (configured: string[]) => () => ({
     getStatusForConsumer: async (consumer: SecretConsumerIdentity) =>

@@ -1,7 +1,7 @@
 /**
  * The phone app's shell bridge (`window.AutoByteusShell`): a web-message object the app gives only to the main frame of
  * the open origin (Android: androidx.webkit; iOS: a `WKScriptMessageHandler`, autobyteus-279, with the same contract).
- * The page tells the app it is ready or paired, asks it to show its node list or its scanner, turns the VNC Viewer's
+ * The page tells the app it is ready or paired, asks it to show its node list or its scanner, turns the Computers view's
  * desktop full screen (landscape, hidden system bars) on or off, hands it a PDF or image to save to the phone's
  * Downloads (autobyteus-472), hands it a protected node video or audio file to play in its own player (autobyteus-574,
  * autobyteus-642), or (in the iOS demo) asks it to leave the demo; the app's `hello` reply tells the page about this phone,

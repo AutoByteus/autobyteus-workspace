@@ -1,0 +1,11 @@
+import net from "node:net";
+const [port, x, y] = process.argv.slice(2).map(Number);
+const sock = net.connect(port, "127.0.0.1"); let buf = Buffer.alloc(0); let wake = null;
+sock.on("data", (d) => { buf = Buffer.concat([buf, d]); wake?.(); });
+const need = async (n) => { while (buf.length < n) await new Promise((r) => { wake = r; }); const o = buf.subarray(0, n); buf = buf.subarray(n); return o; };
+await new Promise((r) => sock.once("connect", r));
+await need(12); sock.write("RFB 003.008\n"); const n = (await need(1))[0]; await need(n); sock.write(Buffer.from([1])); await need(4); sock.write(Buffer.from([1]));
+const init = await need(24); await need(init.readUInt32BE(20)); sock.on("data", () => {});
+const ptr = (m, px, py) => { const b = Buffer.alloc(6); b[0] = 5; b[1] = m; b.writeUInt16BE(px, 2); b.writeUInt16BE(py, 4); sock.write(b); };
+ptr(0, x, y); await new Promise((r) => setTimeout(r, 100)); ptr(1, x, y); await new Promise((r) => setTimeout(r, 100)); ptr(0, x, y);
+await new Promise((r) => setTimeout(r, 500)); sock.end();

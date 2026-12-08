@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import RFB from '@novnc/novnc';
 import { keysymForCodepoint, useVncSession } from '../useVncSession';
+import { NODE_DESKTOP_TARGET } from '~/utils/desktopStreamClient';
 
 const calls: string[] = [];
 const credential = { value: null as string | null };
@@ -75,7 +76,10 @@ vi.mock('@novnc/novnc', () => {
 
 vi.mock('~/stores/windowNodeContextStore', () => ({
   useWindowNodeContextStore: () => ({
-    getBoundEndpoints: () => ({ nodeDesktopWs: 'ws://node-a.example:8001/ws/node-desktop' }),
+    getBoundEndpoints: () => ({
+      nodeDesktopWs: 'ws://node-a.example:8001/ws/node-desktop',
+      computerDesktopWs: 'ws://node-a.example:8001/ws/computer-desktop',
+    }),
   }),
 }));
 
@@ -97,7 +101,7 @@ const createContainer = () => {
 };
 
 const connectedSession = (mode: 'view' | 'control' = 'view') => {
-  const session = useVncSession();
+  const session = useVncSession(NODE_DESKTOP_TARGET);
   session.setContainer(createContainer());
   session.connect(mode);
   const rfb = rfbs().at(-1)!;
@@ -124,7 +128,7 @@ describe('useVncSession', () => {
 
   it('creates the stream socket, registers its close listener, then hands the socket to noVNC', () => {
     const container = createContainer();
-    const session = useVncSession();
+    const session = useVncSession(NODE_DESKTOP_TARGET);
     session.setContainer(container);
     session.connect();
 
@@ -137,9 +141,16 @@ describe('useVncSession', () => {
     expect(session.connectionStatus.value).toBe('connecting');
   });
 
+  it("opens a computer's screen on the computer route (autobyteus-739)", () => {
+    const session = useVncSession({ kind: 'computer', computerId: 'cmp_0a1b2c3d4e' });
+    session.setContainer(createContainer());
+    session.connect();
+    expect(FakeWebSocket.instances[0]!.url).toBe('ws://node-a.example:8001/ws/computer-desktop?computerId=cmp_0a1b2c3d4e&mode=view');
+  });
+
   it('adds the phone credential to the stream URL when one is active', () => {
     credential.value = 'mra_phone';
-    const session = useVncSession();
+    const session = useVncSession(NODE_DESKTOP_TARGET);
     session.setContainer(createContainer());
     session.connect('control');
     expect(FakeWebSocket.instances[0]!.url)
@@ -201,7 +212,7 @@ describe('useVncSession', () => {
   });
 
   describe('maps how the node closed the stream (D-7)', () => {
-    const tile = 'workspace.components.workspace.tools.NodeDesktopTile';
+    const tile = 'workspace.components.workspace.tools.DesktopTile';
     it.each([
       [4401, 'REMOTE_ACCESS_AUTH_INVALID', 'not-allowed', `${tile}.not_allowed`],
       [4403, 'REMOTE_ACCESS_DEVICE_REVOKED', 'not-allowed', `${tile}.not_allowed`],
@@ -257,7 +268,7 @@ describe('useVncSession', () => {
     });
 
     it('maps a refusal while connecting the same way', () => {
-      const session = useVncSession();
+      const session = useVncSession(NODE_DESKTOP_TARGET);
       session.setContainer(createContainer());
       session.connect();
       const rfb = rfbs()[0]!;
@@ -321,7 +332,7 @@ describe('useVncSession', () => {
       session.pressKey('Enter');
       expect(rfb.sendKey).not.toHaveBeenCalled();
 
-      const pending = useVncSession();
+      const pending = useVncSession(NODE_DESKTOP_TARGET);
       pending.setContainer(createContainer());
       pending.connect('control');
       pending.typeText('x');

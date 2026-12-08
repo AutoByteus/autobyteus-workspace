@@ -1,0 +1,6 @@
+# 2026-12-07 screen probe: autobyteus/chrome-vnc@sha256:86b7891d…, -e AUTOBYTEUS_NODE_PROFILE=mobile-safe, -p 127.0.0.1::5900
+CDP 9222 answered inside after ~2s
+server version: "RFB 003.008\n"
+security types: 1
+security result: 0
+ServerInit: 1920x1080 name="vncuser@446f25803e2e"

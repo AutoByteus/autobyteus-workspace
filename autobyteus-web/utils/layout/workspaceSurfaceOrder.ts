@@ -1,4 +1,4 @@
-export type WorkspaceToolName = 'projects' | 'files' | 'teamMembers' | 'terminal' | 'progress' | 'usage' | 'artifacts' | 'browser' | 'vnc'
+export type WorkspaceToolName = 'projects' | 'files' | 'teamMembers' | 'terminal' | 'progress' | 'usage' | 'artifacts' | 'browser' | 'computers'
 
 /** Projects comes first, before Files (projects-always-on D-002). */
 export const WORKSPACE_TOOL_ORDER: readonly WorkspaceToolName[] = [
@@ -10,7 +10,7 @@ export const WORKSPACE_TOOL_ORDER: readonly WorkspaceToolName[] = [
   'usage',
   'artifacts',
   'browser',
-  'vnc',
+  'computers',
 ]
 
 export interface WorkspaceToolOrderInput {
@@ -18,7 +18,6 @@ export interface WorkspaceToolOrderInput {
   includeFiles?: boolean
   includeTeam?: boolean
   includeBrowser?: boolean
-  includeVnc?: boolean
 }
 
 export const getWorkspaceToolOrder = ({
@@ -26,14 +25,12 @@ export const getWorkspaceToolOrder = ({
   includeFiles = true,
   includeTeam = true,
   includeBrowser = true,
-  includeVnc = true,
 }: WorkspaceToolOrderInput = {}): WorkspaceToolName[] => {
   return WORKSPACE_TOOL_ORDER.filter((tool) => {
     if (tool === 'projects') return includeProjects
     if (tool === 'files') return includeFiles
     if (tool === 'teamMembers') return includeTeam
     if (tool === 'browser') return includeBrowser
-    if (tool === 'vnc') return includeVnc
     return true
   })
 }

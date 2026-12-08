@@ -1,0 +1,67 @@
+# IMP-17 the meeting-point tests after the merge
+# Command: (autobyteus-server-ts) npx vitest run tests/unit/remote-collaboration/{peer-pairing,peer-directory,peer-connector,private-network-reachability}.test.ts tests/integration/credential-proxy tests/unit/computers tests/unit/api/rest tests/architecture; (autobyteus-web) npx vitest run components/settings/nodes/__tests__/NodeRow.spec.ts
+# Commit: 3a662cec26 (merge of origin/personal 74c8df2408)
+# Environment: macOS 26 (Darwin 25.5), arm64, Node 22, pnpm 10.28.2
+# Date: 2026-12-08
+
+## server
+ Test Files  50 passed (50)
+      Tests  344 passed (344)
+SERVER TESTS EXIT 0
+## web
+ ✓ components/settings/nodes/__tests__/NodeRow.spec.ts (25 tests) 155ms
+ Test Files  1 passed (1)
+      Tests  25 passed (25)
+WEB TESTS EXIT 0
+
+## The 50 server test files the filters selected (npx vitest list --filesOnly, same filters)
+tests/architecture/agent-provider-composition-boundaries.test.ts
+tests/architecture/agent-tool-result-boundaries.test.ts
+tests/architecture/app-data-migration-boundaries.test.ts
+tests/architecture/application-agent-addressing-boundaries.test.ts
+tests/architecture/application-database-opens.test.ts
+tests/architecture/application-framework-boundaries.test.ts
+tests/architecture/e2e-node-credential-paths.test.ts
+tests/architecture/node-access-boundaries.test.ts
+tests/architecture/person-profile-boundaries.test.ts
+tests/architecture/projects-boundaries.test.ts
+tests/architecture/runtime-labels-source-check.test.ts
+tests/architecture/server-package-contents.test.ts
+tests/architecture/studio-start-declares-mcp-startup-load.test.ts
+tests/architecture/tracked-imports.test.ts
+tests/architecture/user-file-replies.test.ts
+tests/architecture/web-generated-graphql-current.test.ts
+tests/integration/credential-proxy/credential-proxy-git-smart-http.integration.test.ts
+tests/integration/credential-proxy/credential-proxy-host.integration.test.ts
+tests/integration/credential-proxy/integration-catalog.integration.test.ts
+tests/integration/credential-proxy/integration-connection-service.integration.test.ts
+tests/integration/credential-proxy/provider-relay-peer.integration.test.ts
+tests/integration/credential-proxy/provider-relay.integration.test.ts
+tests/unit/computers/computer-images-and-records.test.ts
+tests/unit/computers/computer-manager.test.ts
+tests/unit/computers/computer-pairing.test.ts
+tests/unit/computers/computer-readiness.test.ts
+tests/unit/remote-collaboration/peer-connector.test.ts
+tests/unit/remote-collaboration/peer-directory.test.ts
+tests/unit/remote-collaboration/peer-pairing.test.ts
+tests/unit/remote-collaboration/private-network-reachability.test.ts
+tests/unit/api/rest/application-backend-node-credential.test.ts
+tests/unit/api/rest/application-backends-execution-resource-configurations.test.ts
+tests/unit/api/rest/application-backends-prefix.test.ts
+tests/unit/api/rest/application-configuration.test.ts
+tests/unit/api/rest/application-link-settings-route.test.ts
+tests/unit/api/rest/application-owner-actions-route.test.ts
+tests/unit/api/rest/application-package-files-route.test.ts
+tests/unit/api/rest/application-pages.test.ts
+tests/unit/api/rest/collaboration-message-references.test.ts
+tests/unit/api/rest/computers-route.test.ts
+tests/unit/api/rest/definition-avatars.test.ts
+tests/unit/api/rest/extensions-routes.test.ts
+tests/unit/api/rest/person-picture-access.test.ts
+tests/unit/api/rest/remote-peer-activity-hook.test.ts
+tests/unit/api/rest/remote-run-observations-route.test.ts
+tests/unit/api/rest/run-file-changes.test.ts
+tests/unit/api/rest/user-file-ranges.test.ts
+tests/unit/api/rest/user-file-reply.test.ts
+tests/unit/api/rest/user-file-routes.test.ts
+tests/unit/api/rest/workspaces.test.ts

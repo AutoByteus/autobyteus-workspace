@@ -40,7 +40,7 @@ import { StudioRunModelConfigService } from "../run-history/services/studio-run-
 import { createStudioPackageServices } from "./studio-package-services.js";
 import { composeStudioRemoteCollaboration, createLateRemoteCollaborationBinding, type LateRemoteCollaborationBinding } from "./remote-collaboration-composition.js";
 import { createLateApplicationHost } from "./late-application-host.js";
-import { composeSandboxes } from "./sandbox-composition.js";
+import { composeComputers } from "./computer-composition.js";
 import { createCollaborationRootResolver } from "./collaboration-root-resolver.js";
 import { composeRunningAgents } from "./running-agents-composition.js";
 import { RunOwnAgentsReader } from "../run-history/store/run-own-agents-reader.js";
@@ -351,9 +351,9 @@ export const buildStudioServer = async (input: {
       closedDelegations,
       taskResources: taskSide.resources,
     });
-    const sandboxes = composeSandboxes({ appDataDir: input.appConfig.getAppDataDir(), remote: remoteCollaboration.services,
+    const computers = composeComputers({ appDataDir: input.appConfig.getAppDataDir(), remote: remoteCollaboration.services,
       relayOffer: () => currentCredentialProxyHost.relayOffer() });
-    releaseRemoteCollaboration = () => { sandboxes.release(); remoteCollaboration.release(); };
+    releaseRemoteCollaboration = () => { computers.release(); remoteCollaboration.release(); };
     remote.bind(remoteCollaboration.services);
     // autobyteus-461 SR-047 steps 4–8: the Task service, delegation and messages between runs, the views' owners, their consumers.
     const currentCollaboration = collaboration = await composeCollaboration({ memoryDir: input.appConfig.getMemoryDir(), taskSide,
@@ -467,7 +467,7 @@ export const buildStudioServer = async (input: {
           nodeAccess: currentNodeAccess, remoteCollaboration: remoteCollaboration.services,
           providerRelayPeerHandler: currentCredentialProxyHost.providerRelayPeerHandler,
           extensions: nodeExtensions, applicationPackages: applicationServices.packageCommandService, privateNetwork: privateNetwork ?? undefined, pageTokens,
-        }),
+          computers: computers.manager }),
         { prefix: "/rest" },
       );
       await registerWebsocketRoutes(app, {
@@ -477,7 +477,7 @@ export const buildStudioServer = async (input: {
         agentPackageDefinitionChangeHub: agentPackageDefinitionFeed.hub,
         views: currentCollaboration.views, runStatus: currentCollaboration.runStatus, pageTokens,
         remoteChannel: remoteCollaboration.services.client,
-        agentStreamHandler: createAgentStreamHandler(generalProcessRunSupervisor.agentRunCommandCoordinator),
+        agentStreamHandler: createAgentStreamHandler(generalProcessRunSupervisor.agentRunCommandCoordinator), computers: computers.manager,
       });
       await registerGraphql(app, { extensions: nodeExtensions });
       // Last preClose hook: after the native drain and the WebSocket plugin's client close (AR-003).

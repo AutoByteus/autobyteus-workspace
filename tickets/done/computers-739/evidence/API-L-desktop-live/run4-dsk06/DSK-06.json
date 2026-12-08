@@ -1,0 +1,95 @@
+{
+  "model": "claude-haiku-5-5",
+  "workedS": 249,
+  "aliveAtAnswer": "ready",
+  "removedAfterAnswerS": 175,
+  "lastUsedAtSamples": [
+    {
+      "atS": 9,
+      "state": "ready",
+      "lastUsedAt": "2026-12-07T22:50:58.563Z"
+    },
+    {
+      "atS": 24,
+      "state": "ready",
+      "lastUsedAt": "2026-12-07T22:50:58.563Z"
+    },
+    {
+      "atS": 39,
+      "state": "ready",
+      "lastUsedAt": "2026-12-07T22:50:58.563Z"
+    },
+    {
+      "atS": 54,
+      "state": "ready",
+      "lastUsedAt": "2026-12-07T22:50:58.563Z"
+    },
+    {
+      "atS": 69,
+      "state": "ready",
+      "lastUsedAt": "2026-12-07T22:50:58.563Z"
+    },
+    {
+      "atS": 84,
+      "state": "ready",
+      "lastUsedAt": "2026-12-07T22:50:58.563Z"
+    },
+    {
+      "atS": 99,
+      "state": "ready",
+      "lastUsedAt": "2026-12-07T22:52:16.062Z"
+    },
+    {
+      "atS": 114,
+      "state": "ready",
+      "lastUsedAt": "2026-12-07T22:52:16.062Z"
+    },
+    {
+      "atS": 129,
+      "state": "ready",
+      "lastUsedAt": "2026-12-07T22:52:16.062Z"
+    },
+    {
+      "atS": 144,
+      "state": "ready",
+      "lastUsedAt": "2026-12-07T22:52:16.062Z"
+    },
+    {
+      "atS": 159,
+      "state": "ready",
+      "lastUsedAt": "2026-12-07T22:52:16.062Z"
+    },
+    {
+      "atS": 174,
+      "state": "ready",
+      "lastUsedAt": "2026-12-07T22:53:33.677Z"
+    },
+    {
+      "atS": 189,
+      "state": "ready",
+      "lastUsedAt": "2026-12-07T22:53:33.677Z"
+    },
+    {
+      "atS": 204,
+      "state": "ready",
+      "lastUsedAt": "2026-12-07T22:53:33.677Z"
+    },
+    {
+      "atS": 219,
+      "state": "ready",
+      "lastUsedAt": "2026-12-07T22:53:33.677Z"
+    },
+    {
+      "atS": 234,
+      "state": "ready",
+      "lastUsedAt": "2026-12-07T22:53:33.677Z"
+    },
+    {
+      "atS": 249,
+      "state": "ready",
+      "lastUsedAt": "2026-12-07T22:54:51.282Z"
+    }
+  ],
+  "peersLeft": 0,
+  "foldersKept": true
+}

@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * Live VNC Viewer probe: the web app's VNC Viewer tab against a test-owned Docker node, through the
+ * Live node desktop probe: the web app's Computers tab (its node desktop tile) against a test-owned Docker node, through the
  * node's own server (`/ws/node-desktop`). Prerequisites: a web app at --base-url whose bound node is
  * the test container's server, and the container labelled com.autobyteus.api-e2e-owner=<label>.
  * Cases: VNC-LIVE-001-003 connect/reconnect, Maximize keeps the agent desktop's size, View only by
@@ -165,9 +165,9 @@ const locateAndOpenVnc = async (page, scenarioId) => {
   await page.locator('[data-test="workspace-adaptive-layout"]').waitFor({ state: 'visible', timeout: timeoutMs });
 
   const selectors = [
-    '[data-test="workspace-right-panel"] [data-tab-name="vnc"]',
-    '[data-test="workspace-right-tool-drawer"] [data-tab-name="vnc"]',
-    '[data-test="workspace-right-tool-strip"] [data-tab-name="vnc"]',
+    '[data-test="workspace-right-panel"] [data-tab-name="computers"]',
+    '[data-test="workspace-right-tool-drawer"] [data-tab-name="computers"]',
+    '[data-test="workspace-right-tool-strip"] [data-tab-name="computers"]',
   ];
   let selected = false;
   for (const selector of selectors) {
@@ -178,12 +178,12 @@ const locateAndOpenVnc = async (page, scenarioId) => {
       break;
     }
   }
-  if (!selected) throw new Error(`${scenarioId}: no visible VNC tab/strip control found`);
+  if (!selected) throw new Error(`${scenarioId}: no visible Computers tab/strip control found`);
 
-  const viewer = page.locator('.vnc-viewer');
+  const viewer = page.locator('.computers-panel');
   await viewer.waitFor({ state: 'visible', timeout: timeoutMs });
 
-  const tile = viewer.locator('[data-testid="node-desktop-tile"]').first();
+  const tile = viewer.locator('[data-testid="desktop-tile"][data-desktop-target="node"]').first();
   await tile.waitFor({ state: 'visible', timeout: timeoutMs });
   await waitForStatus(tile, 'Connected · View only');
   const canvas = tile.locator('canvas').first();
@@ -199,7 +199,7 @@ const locateAndOpenVnc = async (page, scenarioId) => {
 };
 
 const waitForStatus = (tile, text) =>
-  tile.locator('[data-testid="node-desktop-status"]').getByText(text, { exact: true })
+  tile.locator('[data-testid="desktop-tile-status"]').getByText(text, { exact: true })
     .waitFor({ state: 'visible', timeout: timeoutMs });
 
 const switchMode = async (tile, from, to) => {

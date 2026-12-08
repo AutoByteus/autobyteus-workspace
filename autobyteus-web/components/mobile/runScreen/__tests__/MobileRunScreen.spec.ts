@@ -134,17 +134,17 @@ describe('MobileRunScreen', () => {
     ['loading', false, false],
     ['error', false, false],
     ['available', true, false],
-  ])('VNC Viewer is offered when the node desktop is %s and the run is remote=%s: %s (AC-S3-2)', async (availability, onOtherNode, shown) => {
+  ])('Computers is offered when the node desktop is %s and the run is remote=%s: %s (AC-S3-2)', async (availability, onOtherNode, shown) => {
     desktop.availability = availability;
     remote.onOtherNode = onOtherNode;
     active.state!.target = targetOf('standalone_agent', 'r', 'Agent');
     const { wrapper } = await mountScreen();
     await wrapper.get('[data-testid="mobile-run-menu-button"]').trigger('click');
     expect(wrapper.find('[data-testid="mobile-run-menu-desktop"]').exists()).toBe(shown);
-    if (shown) expect(wrapper.findAll('[role="menuitem"]').map((item) => item.text())).toEqual(['Artifacts', 'Files', 'Activity', 'VNC Viewer', 'Settings']);
+    if (shown) expect(wrapper.findAll('[role="menuitem"]').map((item) => item.text())).toEqual(['Artifacts', 'Files', 'Activity', 'Computers', 'Settings']);
   });
 
-  it('VNC Viewer opens the desktop screen', async () => {
+  it('Computers opens the desktop screen', async () => {
     desktop.availability = 'available';
     active.state!.target = targetOf('standalone_agent', 'r', 'Agent');
     const { router, wrapper } = await mountScreen();
