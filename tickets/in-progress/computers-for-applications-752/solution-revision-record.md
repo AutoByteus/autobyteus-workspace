@@ -78,3 +78,6 @@
   the design, then implementation.
 - Design approval (2026-12-08): the founder: "if architecture reviewer approves, then it's approval." Change Scope now
   states that the project rule files are not changed. Next: implementation (`handoff-implementation.md`).
+- Follow-up sent early (2026-12-08): FU-752-04 (urgent: `application-sdk:verify-packed` fails with pnpm@latest 12.26.0
+  under corepack 0.34.0) went to `/project_task_manager` at once. Its "Sent" column in `follow-ups.md` is set when
+  API/E2E's round is committed, so its uncommitted edit is not touched.
