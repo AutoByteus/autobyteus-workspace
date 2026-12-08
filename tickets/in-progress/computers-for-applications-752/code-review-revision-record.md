@@ -6,6 +6,7 @@
 | --- | --- | --- | --- | --- | --- |
 | CRR-001 | `code-review-report.md` | Implementation Review, IR-001 | N/A | Fail (Local Fix) | CR-001 |
 | CRR-002 | `code-review-report.md` | Implementation Review (Targeted Delta), IR-002 | Fail | Pass | CR-001 ✓ |
+| CRR-003 | `api-e2e-test-review-report.md` | API/E2E Test Review, API-REV-001 | Pass (CRR-002) | Pass | TR-001 (non-blocking) |
 
 ## Revision Entries
 
@@ -60,3 +61,33 @@ None.
 - Material score or classification changes: Cleanup 9.0 → 9.4
 - Recommended recipient: `/api_e2e_engineer` (then the informational notice to `/implementation_engineer`)
 - Remaining risks or uncertainty: C-03; AC-001..010 with a real computer in Studio.
+
+### CRR-003 — Proportional test-code review of API-REV-001
+
+- Canonical review report updated: `api-e2e-test-review-report.md` (new)
+- Review entry point and round: API/E2E Test Review, round 1
+- Review scope: the five durable test files in `git diff 82e3f147aa 7a20ad2ff0 -- . ':!tickets'`: the live suite CFA-01..10, `build-package.mjs`/`.d.mts`, `short-idle-hook.mjs` and `short-idle-loader.mjs`. The probes are not in scope.
+- Triggering role, report path, and finding or scenario IDs: `/api_e2e_engineer`, `api-e2e-execution-coverage-report.md` (API-L01..L13, API-R01..R06)
+- Relevant solution revision IDs: SR-003
+- Relevant architecture-review revision IDs: ARCH-REV-002
+- Relevant implementation revision IDs: IR-002
+- Relevant API/E2E revision IDs: API-REV-001
+- Relevant delivery revision IDs: N/A
+- Prior authoritative result: Pass (CRR-002, implementation review)
+- Current authoritative result: Pass
+- What changed in the review result and why: all nine proportional checks pass. Every computer and removal comes from a real trigger, and cleanup is by exact container name. Counting distinct `eventId`s matches the documented at-least-once contract (FU-752-05). The short-idle hook fails loudly and is approved by AC-006. TR-001, which does not block: the suite header cites `TESTING.md` § Computers for the shortened limit, but that section has no such rule (AC-006 is the authority), and the loader default 2 disagrees with the suite's 3.
+- Supported product scenario / material-premise basis changes: none.
+
+#### Prior Finding Resolution
+
+| Finding ID | Prior Status | Current Status | Related Revision References | Verification Evidence |
+| --- | --- | --- | --- | --- |
+| — | — | — | — | first test review |
+
+- New or remaining finding IDs: TR-001 (non-blocking)
+- Material score or classification changes: N/A (proportional review, no scorecard)
+- Recommended recipient: `/delivery_engineer`
+- Remaining risks or uncertainty:
+  - C-03, an interrupted removal: reconciled by `list()`.
+  - FU-752-05, the duplicate delivery after a restart.
+  - The suite's cases depend on running in order and on the 3-minute idle margin (~100 s of headroom in run3).
