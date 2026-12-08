@@ -10,6 +10,13 @@
 - Code Review Revision Record: `code-review-revision-record.md`; Current: `CRR-001`; Round 1; Review Scope: `Full Review`
 - Trigger: `/implementation_engineer` IR-001. Code `c92cc8895d`, `aca4dc3851`, `3457dcf130`; docs `889178f709`; base `origin/personal` `7d7e6b621d`. Clean worktree (only untracked `*/dist`); commits read with `git show`/`git diff`.
 
+## Round 2 — Targeted Delta Review of IR-002 (CRR-002)
+
+- Scope: `git diff e6c968badf 623b7706bb`: three removed type-import lines in `application-backend-host.ts` and `models.ts`, nothing else.
+- **CR-001 resolved.** The three unused imports are gone. IMP-12 shows the typecheck at baseline, and the unused-code check reports nothing for the two files. No behavior changed, so CRR-001's evidence stands for everything else.
+- Cleanup Completeness 9.0 → 9.4; average 9.4, every category ≥ 9.2.
+- Result: **Pass**.
+
 ## Routing Classification Review
 
 - `Large` / `High`, route Implementation Review, independent review required: `Yes`. Confirmed: new public SDK contracts, a page reaching a computer screen, a backend removing computers, a lifecycle rule across five removal triggers.
@@ -159,7 +166,8 @@ None new; ARCH-REV-002's premises hold in code.
 
 ## Latest Authoritative Result
 
-- Review Decision: **Fail** (CRR-001), with one small Local Fix, CR-001. The design is implemented faithfully, and the implementation's decisions (put-back, size moves, SDK close order, backend re-exports) hold.
-- Entry Point: Implementation Review (Full Review); Scenario Gate: Pass; Material-Premise Gate: Pass
-- Score Summary: 9.4 average; Cleanup 9.0 until CR-001 is fixed
-- Recommended Recipient: `/implementation_engineer`
+- Review Decision: **Pass** (round 2, CRR-002). CR-001 is resolved. The design is implemented faithfully, and the implementation's decisions hold.
+- Entry Point: Implementation Review (Targeted Delta Review); Scenario Gate: Pass; Material-Premise Gate: Pass
+- Score Summary: 9.4 average, every category ≥ 9.2
+- Recommended Recipient: `/api_e2e_engineer`
+- Notes: Residual Risks above (C-03, shared limits, FU-752-03); doc lines for delivery in the Docs-Impact Verdict.
