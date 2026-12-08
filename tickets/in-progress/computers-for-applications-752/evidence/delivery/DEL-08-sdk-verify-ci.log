@@ -1,0 +1,36 @@
+# DEL-08 Application SDK Release run 48091508855 on codex/computers-for-applications-752 at 992277351e
+# trimmed from `gh run view 48091508855 --log`; conclusion success: Verify the four packages success, Publish to npm skipped
+
+Setup Node | node: v22.23.5
+Test the four packages | # pass 15
+Test the four packages | # fail 0
+Test the four packages | # pass 34
+Test the four packages | # fail 0
+Test the four packages |       Tests  10 passed (10)
+Test the four packages | # pass 102
+Test the four packages | # fail 0
+Test the four packages | # pass 13
+Test the four packages | # fail 0
+Check the versions and, for a tag, the tag and the minimum AutoByteus version | Application SDK versions are consistent.
+Pack, inspect and install the packed packages from an empty folder | [verify-packed] packing the four packages at 0.1.2
+Pack, inspect and install the packed packages from an empty folder | [verify-packed] npm: installing the devkit into an empty folder
+Pack, inspect and install the packed packages from an empty folder | [verify-packed] npm: create a starter with the installed devkit
+Pack, inspect and install the packed packages from an empty folder | [verify-packed] npm: installing the starter
+Pack, inspect and install the packed packages from an empty folder | [verify-packed] npm: pack (no AutoByteus installation)
+Pack, inspect and install the packed packages from an empty folder | [verify-packed] npm: validate --target package (no AutoByteus installation)
+Pack, inspect and install the packed packages from an empty folder | [verify-packed] pnpm 10.28.2: installing the devkit into an empty folder
+Pack, inspect and install the packed packages from an empty folder | [verify-packed] pnpm 10.28.2: create a starter with the installed devkit
+Pack, inspect and install the packed packages from an empty folder | [verify-packed] pnpm 10.28.2: installing the starter
+Pack, inspect and install the packed packages from an empty folder | [verify-packed] pnpm 10.28.2: pack (no AutoByteus installation)
+Pack, inspect and install the packed packages from an empty folder | [verify-packed] pnpm 10.28.2: validate --target package (no AutoByteus installation)
+Pack, inspect and install the packed packages from an empty folder | [verify-packed] pnpm 11.29.0: installing the devkit into an empty folder
+Pack, inspect and install the packed packages from an empty folder | [verify-packed] pnpm 11.29.0: create a starter with the installed devkit
+Pack, inspect and install the packed packages from an empty folder | [verify-packed] pnpm 11.29.0: installing the starter
+Pack, inspect and install the packed packages from an empty folder | [verify-packed] pnpm 11.29.0: pack (no AutoByteus installation)
+Pack, inspect and install the packed packages from an empty folder | [verify-packed] pnpm 11.29.0: validate --target package (no AutoByteus installation)
+Pack, inspect and install the packed packages from an empty folder | [verify-packed] pnpm 12.26.0: installing the devkit into an empty folder
+Pack, inspect and install the packed packages from an empty folder | [verify-packed] pnpm 12.26.0: create a starter with the installed devkit
+Pack, inspect and install the packed packages from an empty folder | [verify-packed] pnpm 12.26.0: installing the starter
+Pack, inspect and install the packed packages from an empty folder | [verify-packed] pnpm 12.26.0: pack (no AutoByteus installation)
+Pack, inspect and install the packed packages from an empty folder | [verify-packed] pnpm 12.26.0: validate --target package (no AutoByteus installation)
+Pack, inspect and install the packed packages from an empty folder | [verify-packed] the packed packages at 0.1.2 install, create a starter, pack and validate
