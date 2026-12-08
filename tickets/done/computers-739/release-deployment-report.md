@@ -100,7 +100,24 @@ desktop targets and published nothing.
 
 ## Repository Finalization
 
-FINALIZATION
+- Bootstrap context: base `origin/personal`, branch `codex/computers-739`.
+- Ticket branch: committed and pushed at `7bc645e138`.
+- Finalization target: `origin` `personal`. It did not move after verification (`74c8df2408`).
+- Merge: `--no-ff` `c1e41c79a4`, from a `finalize/computers-739` worktree; its tree equals the ticket branch's. Secret
+  gate on the merged state: PASS. Pushed 2026-12-08.
+- User's checkout `/Users/normy/autobyteus_org/autobyteus-workspace-superrepo`: updated with `--ff-only` to
+  `c1e41c79a4` (then to this record commit); the 48 uncommitted entries there are untouched.
+- browser-docker: `main` `3a9e3e4`. The user's checkout `/Users/normy/autobyteus_org/browser_docker` is on
+  `codex/python313-supervisor-compatibility`, not `main`: not updated.
+- Skills PR #12: open, not merged.
+
+## Post-Finalization Cleanup
+
+- Removed: the workspace ticket worktree and `codex/computers-739` (local and remote); the browser-docker ticket
+  worktree and `codex/chromium-no-sandbox-switch` (local and remote); the test images
+  `autobyteus-local/chrome-vnc:739-default`, `:739-zh`, `autobyteus-local/autobyteus-server:739`, `:739-r2`, delivery's
+  throwaway builds and pulled images; delivery's temporary files. No computer container is left.
+- Kept: the skills worktree `autobyteus-skills-worktrees/autobyteus-computers-739` while PR #12 is open.
 
 ## Environment Or Persisted-Data Transition Notes
 
@@ -119,4 +136,6 @@ FINALIZATION
 
 ## Final Status
 
-FINALSTATUS
+- Verification complete: `Yes`. Repository finalization: `Yes`. Base image publication: `Completed`. Product release:
+  `Not required`. Cleanup: `Completed`. Unresolved blocker: `None`.
+- Successful terminal package eligible: `Yes`. Sent to the Solution Designer: after this record was pushed.
