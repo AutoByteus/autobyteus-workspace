@@ -12,7 +12,7 @@ import { ProjectService } from "../../../src/projects/services/project-service.j
 import { ProjectTaskService } from "../../../src/projects/services/project-task-service.js";
 import { ProjectTaskContextDrafts } from "../../../src/projects/services/project-task-context-drafts.js";
 import { ProjectTaskContextStore } from "../../../src/projects/context/project-task-context-store.js";
-import { contextFileMimeTypeForPath } from "../../../src/context-files/domain/context-file-upload-policy.js";
+import { contextFileMimeType } from "../../../src/context-files/domain/context-file-upload-policy.js";
 const MiB = 1024 * 1024;
 import { appConfigProvider } from "../../../src/config/app-config-provider.js";
 import { createRootExecutionIdentity } from "../../../src/agent-collaboration/execution/domain/root-execution-identity.js";
@@ -80,13 +80,28 @@ describe("Project Task local context files", () => {
     }
   });
 
-  it("maps a path to an app-accepted MIME type by extension only", () => {
-    expect(contextFileMimeTypeForPath("/a/shot.PNG")).toBe("image/png");
-    expect(contextFileMimeTypeForPath("/a/notes.md")).toBe("text/markdown");
-    expect(contextFileMimeTypeForPath("/a/server.log")).toBe("text/plain");
-    for (const rejected of ["/a/code.ts", "/a/conf.yaml", "/a/run.sh", "/a/Makefile", "/a/archive.zip"]) {
-      expect(contextFileMimeTypeForPath(rejected)).toBeNull();
-    }
+  // autobyteus-101 REQ-002: the type is recorded, never refused: the extension's type, else the declared one, else
+  // application/octet-stream.
+  it("records a file's type from its extension, else the declared type, else octet-stream; never null", () => {
+    expect(contextFileMimeType("/a/shot.PNG")).toBe("image/png");
+    expect(contextFileMimeType("/a/notes.md")).toBe("text/markdown");
+    expect(contextFileMimeType("/a/server.log", "application/octet-stream")).toBe("text/plain");
+    expect(contextFileMimeType("/a/archive.zip")).toBe("application/zip");
+    expect(contextFileMimeType("/a/Makefile")).toBe("application/octet-stream");
+    expect(contextFileMimeType("/a/Makefile", "Text/X-Makefile")).toBe("text/x-makefile");
+    expect(contextFileMimeType("/a/Makefile", "text/plain; charset=utf-8")).toBe("application/octet-stream");
+    expect(contextFileMimeType("/a/Makefile", "  ")).toBe("application/octet-stream");
+  });
+
+  // autobyteus-101 AC-001: an agent's context_files of any type attach, the name's own extension kept.
+  it("attaches local files of any type, a .patch among them, each under its own extension (autobyteus-101 AC-001)", async () => {
+    const files = [await source("fix.patch"), await source("x.diff"), await source("bundle.zip"), await source("logs.tar.gz"),
+      await source("code.ts"), await source("README")];
+    const view = await tasks.createTaskWithLocalContextFiles({ projectId, title: "Any type", description: "Any type", localContextFiles: files });
+    expect(view.contextFiles.map((f) => f.displayName)).toEqual(["fix.patch", "x.diff", "bundle.zip", "logs.tar.gz", "code.ts", "README"]);
+    expect(view.contextFiles.map((f) => f.storedFilename.replace(/^ctx_[a-f0-9]+__/, ""))).toEqual(
+      ["fix.patch", "x.diff", "bundle.zip", "logs.tar.gz", "code.ts", "README.bin"]);
+    for (const file of view.contextFiles) expect(await fs.readFile(file.localPath!, "utf8")).toBe(`bytes of ${file.displayName}`);
   });
 
   it("creates a TODO Task with copies of every file, original display names, and bytes that outlive the sources (AC-001, AC-006)", async () => {
@@ -122,12 +137,9 @@ describe("Project Task local context files", () => {
     ["non-normalized", (dir: string) => `${dir}/../agent-sources/notes.md`, "TASK_CONTEXT_INVALID"],
     ["missing", (dir: string) => path.join(dir, "missing.md"), "TASK_CONTEXT_FILE_UNAVAILABLE"],
     ["a directory", (dir: string) => path.join(dir, "folder.md"), "TASK_CONTEXT_FILE_UNAVAILABLE"],
-    ["an unsupported type", (dir: string) => path.join(dir, "code.ts"), "TASK_CONTEXT_INVALID"],
-    ["extensionless", (dir: string) => path.join(dir, "README"), "TASK_CONTEXT_INVALID"],
   ])("rejects a create whose second file is %s, naming the path and creating nothing (AC-005)", async (_case, bad, code) => {
     const good = await source("notes.md");
     await fs.mkdir(path.join(sources, "folder.md"));
-    await source("code.ts"); await source("README");
     const badPath = bad(sources);
     const error = await tasks.createTaskWithLocalContextFiles({ projectId, title: "Never", description: "Never", localContextFiles: [good, badPath] }).catch(e => e);
     expect(error).toMatchObject({ code, message: expect.stringContaining(`'${badPath}'`) });

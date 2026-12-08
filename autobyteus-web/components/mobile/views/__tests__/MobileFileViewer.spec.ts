@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { mount } from '@vue/test-utils';
 import { createPinia, setActivePinia, type Pinia } from 'pinia';
 import MobileFileViewer from '../MobileFileViewer.vue';
@@ -143,5 +143,38 @@ describe('MobileFileViewer', () => {
     expect(wrapper.get('[data-testid="mobile-screen-title"]').text()).toBe('notes.md');
     await wrapper.get('[data-testid="mobile-screen-back"]').trigger('click');
     expect(wrapper.emitted('close')).toHaveLength(1);
+  });
+
+  // autobyteus-101 SR-003: an attached file of any type opens here. A phone browser can download any file it fetched;
+  // the phone apps save only PDFs and images (their `saveFile` refuses the rest), so there a file the phone cannot show
+  // says so with no Download button, never a button that does nothing. `window.AutoByteusShell` is the app shell.
+  describe('Download of a file the phone cannot show (autobyteus-101 SR-003)', () => {
+    const loaded = (path: string, type: FileDataType): OpenFileState => ({ path, type, mode: 'edit', content: null,
+      url: `blob:http://node/${path}`, contentRevision: 0, relativeResourceContext: null, isLoading: false, error: null });
+    const inAppShell = () => {
+      (window as unknown as { AutoByteusShell?: unknown }).AutoByteusShell = { postMessage: vi.fn(), addEventListener: vi.fn(), removeEventListener: vi.fn() };
+    };
+    afterEach(() => { delete (window as unknown as { AutoByteusShell?: unknown }).AutoByteusShell; });
+
+    it.each(['ctx_a1__app.zip', 'ctx_b2__logs.tar.gz', 'ctx_c3__tool.exe', 'ctx_d4__README.bin'])('in a phone browser %s says it cannot be shown and has Download', (name) => {
+      const wrapper = mountSubject(loaded(name, 'Unsupported'));
+      expect(wrapper.get('[data-testid="mobile-file-preview-unsupported"]').text()).toBe('This file can’t be shown on the phone.');
+      expect(wrapper.get('[data-testid="mobile-file-download"]').attributes('aria-label')).toBe('Download');
+    });
+
+    it.each(['ctx_a1__app.zip', 'ctx_c3__tool.exe'])('in the phone apps %s says it cannot be shown with no Download button', (name) => {
+      inAppShell();
+      const wrapper = mountSubject(loaded(name, 'Unsupported'));
+      expect(wrapper.get('[data-testid="mobile-file-preview-unsupported"]').text()).toBe('This file can’t be shown on the phone.');
+      expect(wrapper.find('[data-testid="mobile-file-download"]').exists()).toBe(false);
+    });
+
+    it.each([
+      ['ctx_e5__resume.pdf', 'PDF'],
+      ['ctx_f6__shot.png', 'Image'],
+    ] satisfies Array<[string, FileDataType]>)('in the phone apps %s keeps its Download button', (name, type) => {
+      inAppShell();
+      expect(mountSubject(loaded(name, type)).get('[data-testid="mobile-file-download"]').attributes('aria-label')).toBe('Download');
+    });
   });
 });

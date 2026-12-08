@@ -15,8 +15,7 @@ const axiosFailure = (status: number | undefined, data?: unknown) => {
 };
 
 describe('context-file upload failures', () => {
-  it('maps a refusal to one reason: type, a full disk, no response, anything else (no size refusal, autobyteus-673)', () => {
-    expect(contextFileUploadFailureFor({ status: 415, code: 'CONTEXT_FILE_TYPE_UNSUPPORTED' })).toEqual({ reason: 'unsupported_type' });
+  it('maps a refusal to one reason: a full disk, no response, anything else (no size refusal, autobyteus-673; no type refusal, autobyteus-101)', () => {
     // autobyteus-673 REQ-005: a full disk on the node.
     expect(contextFileUploadFailureFor({ status: 507, code: 'CONTEXT_FILE_DISK_FULL' })).toEqual({ reason: 'disk_full' });
     expect(contextFileUploadFailureFor({ status: 507 })).toEqual({ reason: 'other' });
@@ -24,6 +23,7 @@ describe('context-file upload failures', () => {
     for (const input of [
       { status: 413 }, // a proxy's own 413 carries no code
       { status: 413, code: 'CONTEXT_FILE_TOO_LARGE' }, // the node sends none any more: an old node's refusal is generic
+      { status: 415, code: 'CONTEXT_FILE_TYPE_UNSUPPORTED' }, // likewise: no type is refused any more (autobyteus-101)
       { status: 500 },
     ]) {
       expect(contextFileUploadFailureFor(input)).toEqual({ reason: 'other' });
@@ -31,7 +31,6 @@ describe('context-file upload failures', () => {
   });
 
   it('translates the composer transport error (top-level code) and a lost connection', () => {
-    expect(contextFileUploadErrorFromAxios(axiosFailure(415, { code: 'CONTEXT_FILE_TYPE_UNSUPPORTED' })).failure).toEqual({ reason: 'unsupported_type' });
     expect(contextFileUploadErrorFromAxios(axiosFailure(507, { code: 'CONTEXT_FILE_DISK_FULL', detail: 'x' })).failure).toEqual({ reason: 'disk_full' });
     expect(contextFileUploadErrorFromAxios(axiosFailure(undefined)).failure).toEqual({ reason: 'interrupted' });
     expect(contextFileUploadErrorFromAxios(axiosFailure(400, { detail: 'owner is required.' })).failure).toEqual({ reason: 'other' });
@@ -47,14 +46,14 @@ describe('context-file upload failures', () => {
   it('groups by reason in first-failure order', () => {
     const groups = groupContextFileFailures([
       { fileName: 'a.mp4', failure: { reason: 'disk_full' } },
-      { fileName: 'c.exe', failure: { reason: 'unsupported_type' } },
+      { fileName: 'c.exe', failure: { reason: 'interrupted' } },
       { fileName: 'd.mp4', failure: { reason: 'disk_full' } },
       { fileName: 'e.png', failure: { reason: 'other' } },
       { fileName: 'f.png', failure: { reason: 'other' } },
     ]);
     expect(groups.map((g) => [g.key, g.fileNames])).toEqual([
       ['disk_full', ['a.mp4', 'd.mp4']],
-      ['unsupported_type', ['c.exe']],
+      ['interrupted', ['c.exe']],
       ['other', ['e.png', 'f.png']],
     ]);
   });

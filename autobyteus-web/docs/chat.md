@@ -597,8 +597,9 @@ The message composer (`ContextFilePathInputArea.vue`, on desktop and the phone) 
   "Cancel upload of <name>"). Cancel stops the transfer, removes the item without an error message, and
   the node removes the partial file. Send stays blocked while any upload runs.
 - **Messages.** Failures appear in the same place as before, one localized line per reason, naming the files:
-  unsupported type, a full disk on the node ("the node has no free disk space for this file"),
-  interrupted connection, and a generic "couldn't attach" line. A failed removal names the file only. The
+  a full disk on the node ("the node has no free disk space for this file"),
+  interrupted connection, and a generic "couldn't attach" line. Any file type can be attached
+  (autobyteus-101): logs, patches, archives; a file the app can't preview shows its icon and name. A failed removal names the file only. The
   server's own error text is never shown (it goes to the console).
 - **Large files and the agent.** The agent receives the absolute path to the full file in `Reference files:`.
   The native runtime does not send a local media file larger than 25 MB inline to the model.

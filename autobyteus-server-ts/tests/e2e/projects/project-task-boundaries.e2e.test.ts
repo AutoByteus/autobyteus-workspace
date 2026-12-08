@@ -274,9 +274,21 @@ describe("Project Task production HTTP boundaries", () => {
     await expect(fs.stat(projected.contextFiles[0].path)).rejects.toMatchObject({ code: "ENOENT" });
     expect(await (await fetch(`${origin}${updated.contextFiles[0]!.locator}`)).text()).toBe("replacement");
     const replacementPath = (await call("get_project_task", { project_id: projectId, task_id: task.taskId })).structuredContent.contextFiles[0].path;
-    const rejected = await draft(projectId); const unsupported = await upload(projectId, rejected.draftId, "bad", "application/x-executable", "bad.exe");
-    expect(unsupported.status).toBe(415);
-    expect(await unsupported.json()).toMatchObject({ error: { code: "CONTEXT_FILE_TYPE_UNSUPPORTED" } });
+    // autobyteus-101: any type is accepted (AC-001), and none is rendered with the app's origin (AC-002): only the four
+    // image types are inline; markup and archives are attachments, all with nosniff.
+    const rejected = await draft(projectId);
+    for (const [filename, mime, bytes] of [["bad.exe", "application/x-executable", "bad"], ["page.html", "text/html", "<script>parent.x=1</script>"],
+      ["drawing.svg", "image/svg+xml", "<svg xmlns='http://www.w3.org/2000/svg'><script>parent.x=1</script></svg>"], ["bundle.zip", "application/zip", "PK"],
+      ["shot.png", "image/png", "png"]] as const) {
+      const accepted = await upload(projectId, rejected.draftId, bytes, mime, filename);
+      expect(accepted.status).toBe(200);
+      const stored = await accepted.json() as FileRef;
+      expect(stored.storedFilename).toMatch(new RegExp(`__${filename.replace(".", "\\.")}$`));
+      const served = await fetch(`${origin}/rest/projects/${projectId}/task-context-drafts/${rejected.draftId}/context-files/${stored.storedFilename}`);
+      expect({ filename, status: served.status, nosniff: served.headers.get("x-content-type-options"), disposition: served.headers.get("content-disposition")?.split(";")[0] })
+        .toEqual({ filename, status: 200, nosniff: "nosniff", disposition: filename === "shot.png" ? "inline" : "attachment" });
+      expect(await served.text()).toBe(bytes);
+    }
     // No size limit (autobyteus-673 SR-004): a file over the old 25 MiB default is accepted.
     const large = await upload(projectId, rejected.draftId, "x".repeat(25 * 1024 * 1024 + 1));
     expect(large.status).toBe(200);
@@ -599,14 +611,13 @@ describe("Project Task production HTTP boundaries", () => {
     }
   }, 60000);
 
+  // A file's type is never a reason (autobyteus-101): `.ts`, `.exe` and extensionless files attach (unit:
+  // project-task-local-context-files, AC-001).
   it("CTX-E2E-002: invalid context_files fail with a path-naming error and change nothing, including no DONE closure (AC-004, 005, 008)", async () => {
     const sources = await ownedSources("errors");
     const valid = path.join(sources, "valid.png"); await fs.writeFile(valid, PNG);
     const folder = path.join(sources, "folder"); await fs.mkdir(folder);
     const unreadable = path.join(sources, "secret.txt"); await fs.writeFile(unreadable, "secret"); await fs.chmod(unreadable, 0o000);
-    const script = path.join(sources, "script.ts"); await fs.writeFile(script, "export {};\n");
-    const extensionless = path.join(sources, "Makefile"); await fs.writeFile(extensionless, "all:\n");
-    const exe = path.join(sources, "tool.exe"); await fs.writeFile(exe, "MZ");
     // The old 25 MiB default and one byte over it: there is no size limit any more (autobyteus-673 SR-004).
     const oldLimit = 25 * 1024 * 1024;
     const huge = path.join(sources, "huge.txt"); await fs.writeFile(huge, ""); await fs.truncate(huge, oldLimit + 1);
@@ -638,9 +649,6 @@ describe("Project Task production HTTP boundaries", () => {
       ["missing", path.join(sources, "missing.png"), "TASK_CONTEXT_FILE_UNAVAILABLE"],
       ["directory", folder, "TASK_CONTEXT_FILE_UNAVAILABLE"],
       ...(process.getuid?.() === 0 ? [] : [["unreadable", unreadable, "TASK_CONTEXT_FILE_UNAVAILABLE"] as [string, string, string]]),
-      ["unsupported .ts", script, "TASK_CONTEXT_INVALID"],
-      ["unsupported .exe", exe, "TASK_CONTEXT_INVALID"],
-      ["extensionless", extensionless, "TASK_CONTEXT_INVALID"],
     ];
     for (const [, bad, code] of fileCases) {
       await expectTaskError({ project_id: projectId, description: "Must not be created", context_files: [valid, bad] }, code, bad);

@@ -706,9 +706,10 @@ Project-only boundary; local paths never travel on those GraphQL commands.
 - Each path must be normalized and absolute, and name an existing, readable
   regular file (symlinks to files are followed), as for
   `delegate_task.reference_files`. Paths within one call must be unique.
-- The app's upload policy applies: the type, taken from the file extension,
-  must be on the app's allowlist (so `.ts`, `.js`, `.yaml`, `.sh`, `.py` and
-  files without an extension are rejected). There is no size limit (see
+- Any file type is accepted (autobyteus-101): `.patch`, `.log`, `.zip`, `.ts`, a
+  file without an extension. Its recorded type comes from its extension, else
+  `application/octet-stream` (see
+  [context-file type](../FILE_RENDERING_AND_MEDIA_PIPELINE.md#context-file-type)). There is no size limit (see
   [context-file size](../FILE_RENDERING_AND_MEDIA_PIPELINE.md#context-file-size)).
 - All or nothing: if any entry is invalid, the call fails, naming the path, and
   changes nothing (no Task created, no text/status change, no DONE closure, no
@@ -736,8 +737,7 @@ Task input validation (Project rules are above):
   `context_files: []` is empty.
 - `context_files` that is not an array, or has a non-string or blank entry,
   fails with `PROJECT_TOOL_ARGUMENT_INVALID`. A path that is not normalized and
-  absolute, is listed twice, has a type the app does not accept or is larger
-  than the limit of its type fails with `TASK_CONTEXT_INVALID` (the message names the limit). A missing, non-regular or
+  absolute or is listed twice fails with `TASK_CONTEXT_INVALID`, naming the path. A missing, non-regular or
   unreadable file, or one that cannot be copied, fails with
   `TASK_CONTEXT_FILE_UNAVAILABLE`.
 - There is no batch update, workspace discovery/registration, context
@@ -1255,9 +1255,11 @@ client path, locator fetch or run-context fallback.
 Uploads use the neutral policy and writer in
 `src/context-files/domain/context-file-upload-policy.ts` and
 `services/context-file-upload-writer.ts`, shared with existing run uploads:
-- MIME allowlist and no size limit (see
+- any file type and no size limit (see
+  [context-file type](../FILE_RENDERING_AND_MEDIA_PIPELINE.md#context-file-type) and
   [context-file size](../FILE_RENDERING_AND_MEDIA_PIPELINE.md#context-file-size)); the upload route answers
-  `415`/`507` with `{error: {code: "CONTEXT_FILE_TYPE_UNSUPPORTED" | "CONTEXT_FILE_DISK_FULL", message}}`;
+  `507` with `{error: {code: "CONTEXT_FILE_DISK_FULL", message}}`. The recorded `mimeType` comes from the extension,
+  else the declared type, else `application/octet-stream`;
 - safe generated names and exclusive writes;
 - rejection of truncated multipart uploads;
 - descendant symlinks and traversal fail closed. A configured root symlink is
@@ -1274,9 +1276,9 @@ A successful Task metadata Save is the only publication boundary.
 
 Agent-attached files (`create_task` / `update_task` `context_files`) use the same
 publication boundary without a draft. `ProjectTaskContextStore.importLocalFiles`
-first validates every source (path, regular readable file, policy type by
-extension through `contextFileMimeTypeForPath`, size), writing nothing on
-failure. It then copies each source exclusively into the Task's `context/`
+first validates every source (path, regular readable file, size; any type is
+accepted, its recorded type comes from its extension through
+`contextFileMimeType`), writing nothing on failure. It then copies each source exclusively into the Task's `context/`
 directory under a generated name and records the copied size. If a copy fails,
 it removes the copies it made. Its result enters the same in-lock validation and
 metadata commit as a draft's copies, appended to the current list. For DONE the

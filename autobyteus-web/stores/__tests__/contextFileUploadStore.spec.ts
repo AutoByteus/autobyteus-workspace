@@ -200,7 +200,8 @@ describe('contextFileUploadStore', () => {
         expect(thrown.failure).toEqual(failure);
       };
       await expectFailure(refusal(507, { code: 'CONTEXT_FILE_DISK_FULL', detail: 'The node has no free disk space for this file.' }), { reason: 'disk_full' });
-      await expectFailure(refusal(415, { code: 'CONTEXT_FILE_TYPE_UNSUPPORTED', detail: 'Unsupported file type: x' }), { reason: 'unsupported_type' });
+      // No type refusal (autobyteus-101): an old node's 415 is a generic failure.
+      await expectFailure(refusal(415, { code: 'CONTEXT_FILE_TYPE_UNSUPPORTED', detail: 'Unsupported file type: x' }), { reason: 'other' });
       await expectFailure(refusal(undefined), { reason: 'interrupted' });
       await expectFailure(refusal(400, { detail: 'owner is required.' }), { reason: 'other' });
       expect(store.isUploading).toBe(false);

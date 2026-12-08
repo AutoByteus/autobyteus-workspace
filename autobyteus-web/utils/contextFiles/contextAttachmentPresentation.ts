@@ -3,6 +3,8 @@ import { getBrowserServerBaseUrl, getBrowserServerUrls } from '~/utils/browserSe
 import { useWindowNodeContextStore } from '~/stores/windowNodeContextStore';
 import { buildLocalFileUrl, LOCAL_FILE_SCHEME, parseLocalFileUrl } from '~/shared/localFileUrl';
 import { isBrowserOpenableContextAttachment } from '~/utils/contextFiles/contextAttachmentModel';
+import { determineFilePreviewType } from '~/utils/fileExplorer/fileTypePolicy';
+import { downloadContextFile } from '~/utils/contextFiles/contextFileDownload';
 
 const isAbsoluteLocalPath = (value: string): boolean => value.startsWith('/') || /^[a-zA-Z]:[\\/]/.test(value);
 
@@ -138,15 +140,29 @@ export const contextAttachmentPresentation = {
     return normalizeBrowserUrl(attachment.locator);
   },
 
+  /**
+   * Whether the app's file viewer can show an uploaded file (`fileTypePolicy`: image, PDF, text such as `.log` or
+   * `.patch`, audio, video, a spreadsheet), decided by its stored name, as the viewer decides. Any other file
+   * (`.zip`, `.tar.gz`, a name without a type) is downloaded, never previewed (autobyteus-101 SR-002).
+   */
+  isViewable(attachment: ContextAttachment): boolean {
+    return attachment.kind !== 'uploaded' || determineFilePreviewType(attachment.locator) !== 'Unsupported';
+  },
+
+  /**
+   * Opens an attachment. An uploaded file the viewer can show opens in the in-app file viewer, read-only; any other
+   * uploaded file downloads (autobyteus-101 SR-002): on the desktop, where the shell window refuses `window.open`, this is
+   * what makes a click do something.
+   */
   openAttachment(
     attachment: ContextAttachment,
     options: {
       workspaceId?: string | null;
       isEmbeddedElectronRuntime?: boolean;
       failedKeys?: Set<string>;
-      preferFileViewerForPreviewableImages?: boolean;
       openWorkspaceFile?: (locator: string, workspaceId: string) => void;
-      openFilePreview?: (url: string, workspaceId: string) => void;
+      /** Opens a node URL in the in-app file viewer; `contextFile` when it is a message's uploaded file. */
+      openFilePreview?: (url: string, workspaceId: string, source: { contextFile: boolean }) => void;
       openBrowserUrl?: (url: string) => void;
     } = {},
   ): void {
@@ -159,22 +175,28 @@ export const contextAttachmentPresentation = {
       return;
     }
 
-    const previewUrl =
-      attachment.kind !== 'workspace_path'
-        ? this.resolveImagePreviewUrl(attachment, {
-            workspaceId: options.workspaceId,
-            isEmbeddedElectronRuntime: options.isEmbeddedElectronRuntime,
-            failedKeys: options.failedKeys,
-          })
-        : null;
-    if (
-      previewUrl &&
-      options.preferFileViewerForPreviewableImages &&
-      options.workspaceId &&
-      options.openFilePreview
-    ) {
-      options.openFilePreview(previewUrl, options.workspaceId);
-      return;
+    if (attachment.kind === 'uploaded') {
+      const url = normalizeBrowserUrl(attachment.locator);
+      if (!this.isViewable(attachment)) {
+        downloadContextFile(url, attachment.displayName).catch((error) => {
+          console.error(`Context file download failed for '${attachment.displayName}':`, error);
+        });
+        return;
+      }
+      if (!options.failedKeys?.has(attachment.id) && options.workspaceId && options.openFilePreview) {
+        options.openFilePreview(url, options.workspaceId, { contextFile: true });
+        return;
+      }
+    } else if (attachment.kind === 'external_url') {
+      const previewUrl = this.resolveImagePreviewUrl(attachment, {
+        workspaceId: options.workspaceId,
+        isEmbeddedElectronRuntime: options.isEmbeddedElectronRuntime,
+        failedKeys: options.failedKeys,
+      });
+      if (previewUrl && options.workspaceId && options.openFilePreview) {
+        options.openFilePreview(previewUrl, options.workspaceId, { contextFile: false });
+        return;
+      }
     }
 
     const fallbackWorkspaceUrl =
