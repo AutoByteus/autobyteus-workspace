@@ -1,0 +1,28 @@
+# IMP-11 (autobyteus-752) render harness server log
+# Command: node render-harness/harness-server.mjs 59962 59961 <demo ui>; container impl752-render-cmp (autobyteus/chrome-vnc:1.5.0, 127.0.0.1:59961->5900), removed by exact name afterwards
+# Commit: aca4dc3851 + row CSS fix, before the close-listener fix
+# Environment: macOS 25.5 (arm64), Node 22, pnpm 10.28.2
+# Date: 2026-12-08
+
+2026-12-08T13:32:18.503Z listening 59962
+2026-12-08T13:32:20.109Z list mode=studio
+2026-12-08T13:32:21.805Z list mode=studio
+2026-12-08T13:32:27.614Z list mode=studio
+2026-12-08T13:32:29.871Z list mode=studio
+2026-12-08T13:32:32.666Z upgrade /_autobyteus/computers/cmp_render01/desktop mode=view found=true
+2026-12-08T13:32:35.609Z list mode=studio
+2026-12-08T13:32:40.609Z list mode=studio
+2026-12-08T13:32:45.609Z list mode=studio
+2026-12-08T13:32:46.120Z stream ended cmp_render01 mode=view bytesToViewer=1821359 viewerMessages=234
+2026-12-08T13:32:46.121Z upgrade /_autobyteus/computers/cmp_render01/desktop mode=control found=true
+2026-12-08T13:32:50.610Z list mode=studio
+2026-12-08T13:32:55.608Z list mode=studio
+2026-12-08T13:32:55.610Z stream ended cmp_render01 mode=control bytesToViewer=1779622 viewerMessages=169
+2026-12-08T13:33:00.610Z list mode=studio
+2026-12-08T13:33:05.608Z list mode=studio
+2026-12-08T13:33:10.608Z list mode=studio
+2026-12-08T13:33:15.609Z list mode=studio
+2026-12-08T13:33:20.607Z list mode=studio
+2026-12-08T13:33:25.607Z list mode=studio
+2026-12-08T13:33:30.606Z list mode=studio
+2026-12-08T13:33:35.607Z list mode=studio

@@ -1,0 +1,11 @@
+# IMP-05 (autobyteus-752)
+# Command: pnpm -C autobyteus-server-ts test:integration (load average 67 at start; fseventsd 77% CPU)
+# Commit: the working tree later committed as aca4dc3851 (on c92cc8895d)
+# Environment: macOS 25.5 (arm64), Node 22, pnpm 10.28.2
+# Date: 2026-12-08
+
+ ❯ tests/integration/file-explorer/file-system-watcher.integration.test.ts (14 tests | 1 failed) 46965ms
+ FAIL  tests/integration/file-explorer/file-system-watcher.integration.test.ts > FileSystemWatcher integration > does not emit events for pre-existing nested .gitignore excluded directories
+ ❯ tests/integration/file-explorer/file-system-watcher.integration.test.ts:205:9
+ Test Files  1 failed | 98 passed | 21 skipped (120)
+      Tests  1 failed | 571 passed | 72 skipped (644)

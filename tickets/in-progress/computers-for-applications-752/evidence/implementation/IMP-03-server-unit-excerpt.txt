@@ -1,0 +1,11 @@
+# IMP-03 (autobyteus-752)
+# Command: pnpm -C autobyteus-server-ts test:unit
+# Commit: the working tree later committed as aca4dc3851 (on c92cc8895d); before the architecture test fix (IMP-04)
+# Environment: macOS 25.5 (arm64), Node 22, pnpm 10.28.2
+# Date: 2026-12-08
+
+ ❯ tests/architecture/agent-provider-composition-boundaries.test.ts (13 tests | 1 failed) 7270ms
+ FAIL  tests/architecture/agent-provider-composition-boundaries.test.ts > agent provider composition boundaries > keeps each supported root on one exact workspace, builder, Host, and authority family
+ ❯ tests/architecture/agent-provider-composition-boundaries.test.ts:391:22
+ Test Files  1 failed | 1204 passed | 5 skipped (1210)
+      Tests  1 failed | 10187 passed | 9 skipped (10197)

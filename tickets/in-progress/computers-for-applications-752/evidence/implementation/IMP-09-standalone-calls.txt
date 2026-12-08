@@ -1,0 +1,10 @@
+# IMP-09 Demo on the real standalone host (autobyteus-752)
+# Command: (applications/computer-desk) pnpm dev --no-open  -> "Using the AutoByteus server at <worktree>/autobyteus-server-ts",
+#          "Standalone application ready: http://127.0.0.1:43124"; page opened in a browser tab; calls run from the page.
+# Commit: aca4dc3851 (server built by test:integration:prepare on this commit's source)
+# Environment: macOS 25.5, Node 22; data folder applications/computer-desk/.autobyteus (removed afterwards)
+# Date: 2026-12-08
+GET  /_autobyteus/computers                          -> 409 {"code":"COMPUTERS_NEED_STUDIO","message":"Computers need AutoByteus Studio."}
+POST /_autobyteus/backend/commands/removeComputer    -> 500 {"detail":"Computers need AutoByteus Studio."}   (backend context.computers.remove through the engine capability)
+POST /_autobyteus/backend/queries/computerEvents     -> 200 {"result":[]}
+Page: the Computers card shows "Computers need AutoByteus Studio." (IMP-09-standalone-page.png)
