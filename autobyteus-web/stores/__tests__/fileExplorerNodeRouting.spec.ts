@@ -1,6 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { createPinia, setActivePinia } from 'pinia';
 import { useFileExplorerStore } from '../fileExplorer';
+import { CONTEXT_FILE_ACCESS_INTENT } from '../fileExplorerState';
 
 const { apolloClientMock, determineFileTypeMock, windowNodeContextStoreMock, transport } = vi.hoisted(() => ({
   transport: { fetch: vi.fn() },
@@ -74,6 +75,39 @@ describe('fileExplorerStore node routing behavior', () => {
     expect(wsState.openFiles).toHaveLength(1);
     expect(wsState.openFiles[0]).toMatchObject({ url: 'blob:node/1', isLoading: false, error: null, mode: 'preview' });
     expect(apolloClientMock.query).not.toHaveBeenCalled();
+  });
+
+  // autobyteus-101 SR-002: an attached text file of any type (a `.log`, a `.patch`) opens in the viewer with its text,
+  // read from its context-file URL with the window's credential; its URL alone would show an empty editor.
+  it('opens an attached text file by its context-file URL with its text, read with the credential (autobyteus-101)', async () => {
+    determineFileTypeMock.mockResolvedValue('Text');
+    transport.fetch.mockResolvedValue(new Response('2026-12-08 ERROR boom\n', { status: 200 }));
+    const store = useFileExplorerStore();
+    const url = 'https://node.example/rest/runs/run-1/context-files/ctx_a1__app.log';
+
+    await store.openFilePreview(url, 'ws-1', { accessIntent: CONTEXT_FILE_ACCESS_INTENT });
+
+    await vi.waitFor(() => expect(store._getOrCreateWorkspaceState('ws-1').openFiles[0]).toMatchObject({
+      path: url, type: 'Text', content: '2026-12-08 ERROR boom\n', isLoading: false, error: null,
+      accessIntent: { source: 'context-file', readOnly: true },
+    }));
+    expect(transport.fetch).toHaveBeenCalledWith(url);
+    expect(apolloClientMock.query).not.toHaveBeenCalled();
+  });
+
+  it('says an attached text file could not be read when its context-file URL refuses (autobyteus-101)', async () => {
+    determineFileTypeMock.mockResolvedValue('Text');
+    transport.fetch.mockResolvedValue(new Response('', { status: 404 }));
+    const store = useFileExplorerStore();
+
+    await store.openFilePreview('https://node.example/rest/runs/run-1/context-files/ctx_b2__gone.log', 'ws-1', { accessIntent: CONTEXT_FILE_ACCESS_INTENT });
+
+    await vi.waitFor(() => {
+      const opened = store._getOrCreateWorkspaceState('ws-1').openFiles[0];
+      expect(opened?.isLoading).toBe(false);
+      expect(opened?.error).toBeTruthy();
+      expect(opened?.content).toBeNull();
+    });
   });
 
   it.each([

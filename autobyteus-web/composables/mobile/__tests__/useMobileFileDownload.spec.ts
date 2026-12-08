@@ -77,18 +77,37 @@ describe('useMobileFileDownload', () => {
     expect(SAVE_FAILED_MESSAGE).toBe("Couldn't save the file.");
   });
 
-  it('saves only PDFs and images, under a name whose extension matches the type', async () => {
+  it('in the phone apps saves only PDFs and images, under a name whose extension matches the type', async () => {
+    const shell = installShell();
     expect(downloadMimeTypeOf({ path: '/a/b.pdf', type: 'PDF' })).toBe('application/pdf');
     expect(downloadMimeTypeOf({ path: '/a/b.jpg', type: 'Image' })).toBe('image/jpeg');
     expect(downloadMimeTypeOf({ path: '/a/b.svg', type: 'Image' })).toBe('image/svg+xml');
     expect(downloadMimeTypeOf({ path: '/a/b.md', type: 'Text' })).toBeNull();
     expect(downloadMimeTypeOf({ path: '/a/b.mp4', type: 'Video' })).toBeNull();
+    expect(downloadMimeTypeOf({ path: '/a/b.zip', type: 'Unsupported' })).toBeNull();
     expect(downloadMimeTypeOf({ path: '/a/b.pdf', type: 'Image' })).toBeNull();
     expect(downloadMimeTypeOf({ path: '/a/b', type: 'PDF' })).toBeNull();
 
-    const shell = installShell();
     await useMobileFileDownload().download({ path: '/w/notes.md', type: 'Text', url: 'blob:x' });
+    await useMobileFileDownload().download({ path: '/w/bundle.zip', type: 'Unsupported', url: 'blob:y' });
     expect(io.fetch).not.toHaveBeenCalled();
     expect(shell.postMessage).not.toHaveBeenCalled();
+  });
+
+  // autobyteus-101 SR-003: a phone browser downloads any file, a type the apps do not know as application/octet-stream.
+  it('in a phone browser saves any file, under its own name', async () => {
+    expect(downloadMimeTypeOf({ path: '/a/b.pdf', type: 'PDF' })).toBe('application/pdf');
+    expect(downloadMimeTypeOf({ path: '/a/b.png', type: 'Image' })).toBe('image/png');
+    expect(downloadMimeTypeOf({ path: '/a/ctx_a1__bundle.zip', type: 'Unsupported' })).toBe('application/octet-stream');
+    expect(downloadMimeTypeOf({ path: '/a/README', type: 'Unsupported' })).toBe('application/octet-stream');
+    expect(downloadMimeTypeOf({ path: '/a/app.log', type: 'Text' })).toBe('application/octet-stream');
+
+    vi.spyOn(URL, 'createObjectURL').mockReturnValue('blob:download-2');
+    vi.spyOn(URL, 'revokeObjectURL').mockImplementation(() => undefined);
+    const clicked: string[] = [];
+    vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(function (this: HTMLAnchorElement) { clicked.push(this.download); });
+    await useMobileFileDownload().download({ path: '/w/ctx_a1__bundle.zip', type: 'Unsupported', url: 'blob:http://node/zip' });
+    expect(io.fetch.mock.calls[0][0]).toBe('blob:http://node/zip');
+    expect(clicked).toEqual(['ctx_a1__bundle.zip']);
   });
 });

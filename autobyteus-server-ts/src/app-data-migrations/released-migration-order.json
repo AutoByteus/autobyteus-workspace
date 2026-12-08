@@ -75,5 +75,6 @@
   "20261201_peers_to_node_keys",
   "20261204_application_short_folders",
   "20261206_extension_private_network_tailscale_id",
-  "20261206_peer_private_network_provider"
+  "20261206_peer_private_network_provider",
+  "20261207_sandboxes_to_computers"
 ]

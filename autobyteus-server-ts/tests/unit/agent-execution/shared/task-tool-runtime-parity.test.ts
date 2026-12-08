@@ -88,7 +88,7 @@ describe("task tool exposure and schemas across runtimes", () => {
       {
         "properties": {
           "context_files": {
-            "description": "Absolute local file paths on this node to copy into the new Task's saved context. Same file types as the app; no size limit.",
+            "description": "Absolute local file paths on this node to copy into the new Task's saved context. Any file type; no size limit.",
             "items": {
               "type": "string",
             },
@@ -134,7 +134,7 @@ describe("task tool exposure and schemas across runtimes", () => {
             "type": "string",
           },
           "context_files": {
-            "description": "Absolute local file paths on this node to copy into the Project Task's saved context (appended; never removes). Same file types as the app; no size limit.",
+            "description": "Absolute local file paths on this node to copy into the Project Task's saved context (appended; never removes). Any file type; no size limit.",
             "items": {
               "type": "string",
             },

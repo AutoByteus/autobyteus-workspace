@@ -19,7 +19,6 @@ const messages = {
   'agentInput.components.agentInput.ContextFilePathInputArea.upload_files': '上传文件',
   'agentInput.components.agentInput.ContextFilePathInputArea.upload_interrupted': '无法附加 {{name}}：上传中断，请检查网络后重试。',
   'agentInput.components.agentInput.ContextFilePathInputArea.upload_progress': '{{percent}}%',
-  'agentInput.components.agentInput.ContextFilePathInputArea.upload_unsupported_type': '无法附加 {{name}}：不支持此文件类型。',
   'agentInput.components.agentInput.ContextFilePathInputArea.uploads_unavailable': '该智能体当前无法接收上传的文件。',
   'agentInput.components.agentInput.GroupedSelect.auto_execute_tools': '自动执行工具',
   'agentInput.components.agentInput.GroupedSelect.no_models_found': '没有找到型号。',

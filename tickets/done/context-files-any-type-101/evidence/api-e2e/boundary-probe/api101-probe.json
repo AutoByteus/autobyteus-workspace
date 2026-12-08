@@ -1,0 +1,2017 @@
+{
+  "startedAt": "2026-12-08T12:03:36.486Z",
+  "result": "Pass",
+  "checks": [
+    {
+      "id": "A-upload app.log",
+      "ok": true,
+      "status": 200,
+      "storedFilename": "ctx_e2ca9540cebf__app.log"
+    },
+    {
+      "id": "A-draft-served app.log",
+      "ok": true,
+      "status": 200,
+      "contentType": "text/plain",
+      "csp": "sandbox allow-scripts",
+      "nosniff": "nosniff",
+      "same": true
+    },
+    {
+      "id": "A-upload x.patch",
+      "ok": true,
+      "status": 200,
+      "storedFilename": "ctx_ed398c0d70a2__x.patch"
+    },
+    {
+      "id": "A-draft-served x.patch",
+      "ok": true,
+      "status": 200,
+      "contentType": "application/octet-stream",
+      "csp": "sandbox allow-scripts",
+      "nosniff": "nosniff",
+      "same": true
+    },
+    {
+      "id": "A-upload x.diff",
+      "ok": true,
+      "status": 200,
+      "storedFilename": "ctx_f700d1bef678__x.diff"
+    },
+    {
+      "id": "A-draft-served x.diff",
+      "ok": true,
+      "status": 200,
+      "contentType": "application/octet-stream",
+      "csp": "sandbox allow-scripts",
+      "nosniff": "nosniff",
+      "same": true
+    },
+    {
+      "id": "A-upload x.zip",
+      "ok": true,
+      "status": 200,
+      "storedFilename": "ctx_fc9b316ae292__x.zip"
+    },
+    {
+      "id": "A-draft-served x.zip",
+      "ok": true,
+      "status": 200,
+      "contentType": "application/zip",
+      "csp": "sandbox allow-scripts",
+      "nosniff": "nosniff",
+      "same": true
+    },
+    {
+      "id": "A-upload x.tar.gz",
+      "ok": true,
+      "status": 200,
+      "storedFilename": "ctx_41125d18da74__x.tar.gz"
+    },
+    {
+      "id": "A-draft-served x.tar.gz",
+      "ok": true,
+      "status": 200,
+      "contentType": "application/gzip",
+      "csp": "sandbox allow-scripts",
+      "nosniff": "nosniff",
+      "same": true
+    },
+    {
+      "id": "A-upload Makefile",
+      "ok": true,
+      "status": 200,
+      "storedFilename": "ctx_43dbf4257e05__Makefile.bin"
+    },
+    {
+      "id": "A-draft-served Makefile",
+      "ok": true,
+      "status": 200,
+      "contentType": "application/octet-stream",
+      "csp": "sandbox allow-scripts",
+      "nosniff": "nosniff",
+      "same": true
+    },
+    {
+      "id": "A-upload noext-declared-html",
+      "ok": true,
+      "status": 200,
+      "storedFilename": "ctx_c3f2fe084f96__noext-declared-html.html"
+    },
+    {
+      "id": "A-draft-served noext-declared-html",
+      "ok": true,
+      "status": 200,
+      "contentType": "text/html",
+      "csp": "sandbox allow-scripts",
+      "nosniff": "nosniff",
+      "same": true
+    },
+    {
+      "id": "A-upload noext-declared-png",
+      "ok": true,
+      "status": 200,
+      "storedFilename": "ctx_da6ddd767dc6__noext-declared-png.png"
+    },
+    {
+      "id": "A-draft-served noext-declared-png",
+      "ok": true,
+      "status": 200,
+      "contentType": "image/png",
+      "csp": "sandbox allow-scripts",
+      "nosniff": "nosniff",
+      "same": true
+    },
+    {
+      "id": "A-upload noext-declared-svg",
+      "ok": true,
+      "status": 200,
+      "storedFilename": "ctx_f3ef5866ee15__noext-declared-svg.svg"
+    },
+    {
+      "id": "A-draft-served noext-declared-svg",
+      "ok": true,
+      "status": 200,
+      "contentType": "image/svg+xml",
+      "csp": "sandbox allow-scripts",
+      "nosniff": "nosniff",
+      "same": true
+    },
+    {
+      "id": "A-upload junk-type",
+      "ok": true,
+      "status": 200,
+      "storedFilename": "ctx_e35ec090adf1__junk-type.html"
+    },
+    {
+      "id": "A-draft-served junk-type",
+      "ok": true,
+      "status": 200,
+      "contentType": "text/html",
+      "csp": "sandbox allow-scripts",
+      "nosniff": "nosniff",
+      "same": true
+    },
+    {
+      "id": "A-upload no-declared-type.log",
+      "ok": true,
+      "status": 200,
+      "storedFilename": "ctx_0b6dde8ea953__no-declared-type.log"
+    },
+    {
+      "id": "A-draft-served no-declared-type.log",
+      "ok": true,
+      "status": 200,
+      "contentType": "text/plain",
+      "csp": "sandbox allow-scripts",
+      "nosniff": "nosniff",
+      "same": true
+    },
+    {
+      "id": "A-upload evil.html",
+      "ok": true,
+      "status": 200,
+      "storedFilename": "ctx_704dc90bfb54__evil.html"
+    },
+    {
+      "id": "A-draft-served evil.html",
+      "ok": true,
+      "status": 200,
+      "contentType": "text/html",
+      "csp": "sandbox allow-scripts",
+      "nosniff": "nosniff",
+      "same": true
+    },
+    {
+      "id": "A-upload evil.svg",
+      "ok": true,
+      "status": 200,
+      "storedFilename": "ctx_7323fe1ac8fb__evil.svg"
+    },
+    {
+      "id": "A-draft-served evil.svg",
+      "ok": true,
+      "status": 200,
+      "contentType": "image/svg+xml",
+      "csp": "sandbox allow-scripts",
+      "nosniff": "nosniff",
+      "same": true
+    },
+    {
+      "id": "A-upload .bashrc",
+      "ok": true,
+      "status": 200,
+      "storedFilename": "ctx_652a4cedc0dc__bashrc.bin"
+    },
+    {
+      "id": "A-draft-served .bashrc",
+      "ok": true,
+      "status": 200,
+      "contentType": "application/octet-stream",
+      "csp": "sandbox allow-scripts",
+      "nosniff": "nosniff",
+      "same": true
+    },
+    {
+      "id": "A-upload 名前.log",
+      "ok": true,
+      "status": 200,
+      "storedFilename": "ctx_28d745898a13__file.log"
+    },
+    {
+      "id": "A-draft-served 名前.log",
+      "ok": true,
+      "status": 200,
+      "contentType": "text/plain",
+      "csp": "sandbox allow-scripts",
+      "nosniff": "nosniff",
+      "same": true
+    },
+    {
+      "id": "A-upload ../../etc/passwd",
+      "ok": true,
+      "status": 200,
+      "storedFilename": "ctx_bf6c78c4807c__passwd.bin"
+    },
+    {
+      "id": "A-draft-served ../../etc/passwd",
+      "ok": true,
+      "status": 200,
+      "contentType": "application/octet-stream",
+      "csp": "sandbox allow-scripts",
+      "nosniff": "nosniff",
+      "same": true
+    },
+    {
+      "id": "A-upload x.AVeryLongExtensionNameIsHere123",
+      "ok": true,
+      "status": 200,
+      "storedFilename": "ctx_3429629b8ef7__x.averylongextensi"
+    },
+    {
+      "id": "A-draft-served x.AVeryLongExtensionNameIsHere123",
+      "ok": true,
+      "status": 200,
+      "contentType": "application/octet-stream",
+      "csp": "sandbox allow-scripts",
+      "nosniff": "nosniff",
+      "same": true
+    },
+    {
+      "id": "A-upload empty.log",
+      "ok": true,
+      "status": 200,
+      "storedFilename": "ctx_a83a0633a379__empty.log"
+    },
+    {
+      "id": "A-draft-served empty.log",
+      "ok": true,
+      "status": 200,
+      "contentType": "text/plain",
+      "csp": "sandbox allow-scripts",
+      "nosniff": "nosniff",
+      "same": true
+    },
+    {
+      "id": "A-upload big.bin",
+      "ok": true,
+      "status": 200,
+      "storedFilename": "ctx_df62795b9771__big.bin"
+    },
+    {
+      "id": "A-draft-served big.bin",
+      "ok": true,
+      "status": 200,
+      "contentType": "application/octet-stream",
+      "csp": "sandbox allow-scripts",
+      "nosniff": "nosniff",
+      "same": true
+    },
+    {
+      "id": "A-upload photo.png",
+      "ok": true,
+      "status": 200,
+      "storedFilename": "ctx_f6893cfff6c0__photo.png"
+    },
+    {
+      "id": "A-draft-served photo.png",
+      "ok": true,
+      "status": 200,
+      "contentType": "image/png",
+      "csp": "sandbox allow-scripts",
+      "nosniff": "nosniff",
+      "same": true
+    },
+    {
+      "id": "A-finalize",
+      "ok": true,
+      "status": 200,
+      "count": 20
+    },
+    {
+      "id": "A-final-served app.log",
+      "ok": true,
+      "status": 200,
+      "contentType": "text/plain",
+      "csp": "sandbox allow-scripts"
+    },
+    {
+      "id": "A-final-served x.patch",
+      "ok": true,
+      "status": 200,
+      "contentType": "application/octet-stream",
+      "csp": "sandbox allow-scripts"
+    },
+    {
+      "id": "A-final-served x.diff",
+      "ok": true,
+      "status": 200,
+      "contentType": "application/octet-stream",
+      "csp": "sandbox allow-scripts"
+    },
+    {
+      "id": "A-final-served x.zip",
+      "ok": true,
+      "status": 200,
+      "contentType": "application/zip",
+      "csp": "sandbox allow-scripts"
+    },
+    {
+      "id": "A-final-served x.tar.gz",
+      "ok": true,
+      "status": 200,
+      "contentType": "application/gzip",
+      "csp": "sandbox allow-scripts"
+    },
+    {
+      "id": "A-final-served Makefile",
+      "ok": true,
+      "status": 200,
+      "contentType": "application/octet-stream",
+      "csp": "sandbox allow-scripts"
+    },
+    {
+      "id": "A-final-served noext-declared-html",
+      "ok": true,
+      "status": 200,
+      "contentType": "text/html",
+      "csp": "sandbox allow-scripts"
+    },
+    {
+      "id": "A-final-served noext-declared-png",
+      "ok": true,
+      "status": 200,
+      "contentType": "image/png",
+      "csp": "sandbox allow-scripts"
+    },
+    {
+      "id": "A-final-served noext-declared-svg",
+      "ok": true,
+      "status": 200,
+      "contentType": "image/svg+xml",
+      "csp": "sandbox allow-scripts"
+    },
+    {
+      "id": "A-final-served junk-type",
+      "ok": true,
+      "status": 200,
+      "contentType": "text/html",
+      "csp": "sandbox allow-scripts"
+    },
+    {
+      "id": "A-final-served no-declared-type.log",
+      "ok": true,
+      "status": 200,
+      "contentType": "text/plain",
+      "csp": "sandbox allow-scripts"
+    },
+    {
+      "id": "A-final-served evil.html",
+      "ok": true,
+      "status": 200,
+      "contentType": "text/html",
+      "csp": "sandbox allow-scripts"
+    },
+    {
+      "id": "A-final-served evil.svg",
+      "ok": true,
+      "status": 200,
+      "contentType": "image/svg+xml",
+      "csp": "sandbox allow-scripts"
+    },
+    {
+      "id": "A-final-served .bashrc",
+      "ok": true,
+      "status": 200,
+      "contentType": "application/octet-stream",
+      "csp": "sandbox allow-scripts"
+    },
+    {
+      "id": "A-final-served 名前.log",
+      "ok": true,
+      "status": 200,
+      "contentType": "text/plain",
+      "csp": "sandbox allow-scripts"
+    },
+    {
+      "id": "A-final-served ../../etc/passwd",
+      "ok": true,
+      "status": 200,
+      "contentType": "application/octet-stream",
+      "csp": "sandbox allow-scripts"
+    },
+    {
+      "id": "A-final-served x.AVeryLongExtensionNameIsHere123",
+      "ok": true,
+      "status": 200,
+      "contentType": "application/octet-stream",
+      "csp": "sandbox allow-scripts"
+    },
+    {
+      "id": "A-final-served empty.log",
+      "ok": true,
+      "status": 200,
+      "contentType": "text/plain",
+      "csp": "sandbox allow-scripts"
+    },
+    {
+      "id": "A-final-served big.bin",
+      "ok": true,
+      "status": 200,
+      "contentType": "application/octet-stream",
+      "csp": "sandbox allow-scripts"
+    },
+    {
+      "id": "A-final-served photo.png",
+      "ok": true,
+      "status": 200,
+      "contentType": "image/png",
+      "csp": "sandbox allow-scripts"
+    },
+    {
+      "id": "B-upload app.log",
+      "ok": true,
+      "status": 200,
+      "storedFilename": "ctx_e448fb4193e0__app.log",
+      "mimeType": "text/plain"
+    },
+    {
+      "id": "B-upload x.patch",
+      "ok": true,
+      "status": 200,
+      "storedFilename": "ctx_a442bd0be970__x.patch",
+      "mimeType": "text/x-patch"
+    },
+    {
+      "id": "B-upload x.diff",
+      "ok": true,
+      "status": 200,
+      "storedFilename": "ctx_864604d16f01__x.diff",
+      "mimeType": "application/octet-stream"
+    },
+    {
+      "id": "B-upload x.zip",
+      "ok": true,
+      "status": 200,
+      "storedFilename": "ctx_2911e9ef0a24__x.zip",
+      "mimeType": "application/zip"
+    },
+    {
+      "id": "B-upload x.tar.gz",
+      "ok": true,
+      "status": 200,
+      "storedFilename": "ctx_00d885334f40__x.tar.gz",
+      "mimeType": "application/gzip"
+    },
+    {
+      "id": "B-upload Makefile",
+      "ok": true,
+      "status": 200,
+      "storedFilename": "ctx_0f5baaaafbdd__Makefile.bin",
+      "mimeType": "application/octet-stream"
+    },
+    {
+      "id": "B-upload noext-declared-html",
+      "ok": true,
+      "status": 200,
+      "storedFilename": "ctx_4e8d2c008beb__noext-declared-html.html",
+      "mimeType": "text/html"
+    },
+    {
+      "id": "B-upload noext-declared-png",
+      "ok": true,
+      "status": 200,
+      "storedFilename": "ctx_7ceff369b34f__noext-declared-png.png",
+      "mimeType": "image/png"
+    },
+    {
+      "id": "B-upload noext-declared-svg",
+      "ok": true,
+      "status": 200,
+      "storedFilename": "ctx_b790cabec58f__noext-declared-svg.svg",
+      "mimeType": "image/svg+xml"
+    },
+    {
+      "id": "B-upload junk-type",
+      "ok": true,
+      "status": 200,
+      "storedFilename": "ctx_e5720ac6ddb8__junk-type.html",
+      "mimeType": "text/html"
+    },
+    {
+      "id": "B-upload no-declared-type.log",
+      "ok": true,
+      "status": 200,
+      "storedFilename": "ctx_41d9905ac417__no-declared-type.log",
+      "mimeType": "text/plain"
+    },
+    {
+      "id": "B-upload evil.html",
+      "ok": true,
+      "status": 200,
+      "storedFilename": "ctx_edd98c4732cd__evil.html",
+      "mimeType": "text/html"
+    },
+    {
+      "id": "B-upload evil.svg",
+      "ok": true,
+      "status": 200,
+      "storedFilename": "ctx_4d804f7de429__evil.svg",
+      "mimeType": "image/svg+xml"
+    },
+    {
+      "id": "B-upload .bashrc",
+      "ok": true,
+      "status": 200,
+      "storedFilename": "ctx_9d24e1ba7bd1__bashrc.bin",
+      "mimeType": "application/octet-stream"
+    },
+    {
+      "id": "B-upload 名前.log",
+      "ok": true,
+      "status": 200,
+      "storedFilename": "ctx_8f7604721dd6__file.log",
+      "mimeType": "text/plain"
+    },
+    {
+      "id": "B-upload ../../etc/passwd",
+      "ok": true,
+      "status": 200,
+      "storedFilename": "ctx_e46fd9d9bbb0__passwd.bin",
+      "mimeType": "application/octet-stream"
+    },
+    {
+      "id": "B-upload x.AVeryLongExtensionNameIsHere123",
+      "ok": true,
+      "status": 200,
+      "storedFilename": "ctx_b10dbc20e2cf__x.averylongextensi",
+      "mimeType": "application/octet-stream"
+    },
+    {
+      "id": "B-upload empty.log",
+      "ok": true,
+      "status": 200,
+      "storedFilename": "ctx_236f788bded6__empty.log",
+      "mimeType": "text/plain"
+    },
+    {
+      "id": "B-upload big.bin",
+      "ok": true,
+      "status": 200,
+      "storedFilename": "ctx_92b08df4df62__big.bin",
+      "mimeType": "application/octet-stream"
+    },
+    {
+      "id": "B-upload photo.png",
+      "ok": true,
+      "status": 200,
+      "storedFilename": "ctx_e6cf109f7ca1__photo.png",
+      "mimeType": "image/png"
+    },
+    {
+      "id": "B-task-saved",
+      "ok": true,
+      "saved": 20
+    },
+    {
+      "id": "B-served app.log",
+      "ok": true,
+      "mimeType": "text/plain",
+      "contentType": "text/plain",
+      "disposition": "attachment; filename*=UTF-8''app.log"
+    },
+    {
+      "id": "B-served x.patch",
+      "ok": true,
+      "mimeType": "text/x-patch",
+      "contentType": "text/x-patch",
+      "disposition": "attachment; filename*=UTF-8''x.patch"
+    },
+    {
+      "id": "B-served x.diff",
+      "ok": true,
+      "mimeType": "application/octet-stream",
+      "contentType": "application/octet-stream",
+      "disposition": "attachment; filename*=UTF-8''x.diff"
+    },
+    {
+      "id": "B-served x.zip",
+      "ok": true,
+      "mimeType": "application/zip",
+      "contentType": "application/zip",
+      "disposition": "attachment; filename*=UTF-8''x.zip"
+    },
+    {
+      "id": "B-served x.tar.gz",
+      "ok": true,
+      "mimeType": "application/gzip",
+      "contentType": "application/gzip",
+      "disposition": "attachment; filename*=UTF-8''x.tar.gz"
+    },
+    {
+      "id": "B-served Makefile",
+      "ok": true,
+      "mimeType": "application/octet-stream",
+      "contentType": "application/octet-stream",
+      "disposition": "attachment; filename*=UTF-8''Makefile"
+    },
+    {
+      "id": "B-served noext-declared-html",
+      "ok": true,
+      "mimeType": "text/html",
+      "contentType": "text/html",
+      "disposition": "attachment; filename*=UTF-8''noext-declared-html"
+    },
+    {
+      "id": "B-served noext-declared-png",
+      "ok": true,
+      "mimeType": "image/png",
+      "contentType": "image/png",
+      "disposition": "inline; filename*=UTF-8''noext-declared-png"
+    },
+    {
+      "id": "B-served noext-declared-svg",
+      "ok": true,
+      "mimeType": "image/svg+xml",
+      "contentType": "image/svg+xml",
+      "disposition": "attachment; filename*=UTF-8''noext-declared-svg"
+    },
+    {
+      "id": "B-served junk-type",
+      "ok": true,
+      "mimeType": "text/html",
+      "contentType": "text/html",
+      "disposition": "attachment; filename*=UTF-8''junk-type"
+    },
+    {
+      "id": "B-served no-declared-type.log",
+      "ok": true,
+      "mimeType": "text/plain",
+      "contentType": "text/plain",
+      "disposition": "attachment; filename*=UTF-8''no-declared-type.log"
+    },
+    {
+      "id": "B-served evil.html",
+      "ok": true,
+      "mimeType": "text/html",
+      "contentType": "text/html",
+      "disposition": "attachment; filename*=UTF-8''evil.html"
+    },
+    {
+      "id": "B-served evil.svg",
+      "ok": true,
+      "mimeType": "image/svg+xml",
+      "contentType": "image/svg+xml",
+      "disposition": "attachment; filename*=UTF-8''evil.svg"
+    },
+    {
+      "id": "B-served .bashrc",
+      "ok": true,
+      "mimeType": "application/octet-stream",
+      "contentType": "application/octet-stream",
+      "disposition": "attachment; filename*=UTF-8''.bashrc"
+    },
+    {
+      "id": "B-served 名前.log",
+      "ok": true,
+      "mimeType": "text/plain",
+      "contentType": "text/plain",
+      "disposition": "attachment; filename*=UTF-8''%E5%90%8D%E5%89%8D.log"
+    },
+    {
+      "id": "B-served ../../etc/passwd",
+      "ok": true,
+      "mimeType": "application/octet-stream",
+      "contentType": "application/octet-stream",
+      "disposition": "attachment; filename*=UTF-8''passwd"
+    },
+    {
+      "id": "B-served x.AVeryLongExtensionNameIsHere123",
+      "ok": true,
+      "mimeType": "application/octet-stream",
+      "contentType": "application/octet-stream",
+      "disposition": "attachment; filename*=UTF-8''x.AVeryLongExtensionNameIsHere123"
+    },
+    {
+      "id": "B-served empty.log",
+      "ok": true,
+      "mimeType": "text/plain",
+      "contentType": "text/plain",
+      "disposition": "attachment; filename*=UTF-8''empty.log"
+    },
+    {
+      "id": "B-served big.bin",
+      "ok": true,
+      "mimeType": "application/octet-stream",
+      "contentType": "application/octet-stream",
+      "disposition": "attachment; filename*=UTF-8''big.bin"
+    },
+    {
+      "id": "B-served photo.png",
+      "ok": true,
+      "mimeType": "image/png",
+      "contentType": "image/png",
+      "disposition": "inline; filename*=UTF-8''photo.png"
+    },
+    {
+      "id": "C-create .patch .zip NOTES",
+      "ok": true,
+      "attached": [
+        "fix.patch",
+        "bundle.zip",
+        "NOTES"
+      ],
+      "saved": [
+        {
+          "storedFilename": "ctx_32c53466a77f__fix.patch",
+          "displayName": "fix.patch",
+          "mimeType": "application/octet-stream"
+        },
+        {
+          "storedFilename": "ctx_3c965168a821__bundle.zip",
+          "displayName": "bundle.zip",
+          "mimeType": "application/zip"
+        },
+        {
+          "storedFilename": "ctx_ed9dd054dbc6__NOTES.bin",
+          "displayName": "NOTES",
+          "mimeType": "application/octet-stream"
+        }
+      ],
+      "result": "{\"task\":{\"projectId\":\"project_ea15a832-afb3-49b8-8c95-5c0a75a75e9f\",\"taskId\":\"api101-project-2\",\"title\":\"Agent files\",\"status\":\"TODO\",\"attachedContextFiles\":[{\"name\":\"fix.patch\",\"path\":\"/private/tmp/api101/p1/data/projects/project_ea15a832-afb3-49b8-8c95-5c0a75a75e9f/tasks/project_task_334ecf91-a204-4fbe-a10c-89425fcbc325/context/ctx_32c53466a77f__fix.patch\"},{\"name\":\"bundle.zip\",\"path\":\"/private/tmp/api101/p1/data/projects/project_ea15a832-afb3-49b8-8c95-5c0a75a75e9f/tasks/project_task_334ecf91-a204-4fbe-a10c-89425fcbc325/context/ctx_3c965168a821__bundle.zip\"},{\"name\":\"NOTES\",\"path\":\"/private"
+    },
+    {
+      "id": "C-update + .tar.gz",
+      "ok": true,
+      "attached": [
+        "logs.tar.gz"
+      ],
+      "saved": [
+        {
+          "storedFilename": "ctx_32c53466a77f__fix.patch",
+          "displayName": "fix.patch",
+          "mimeType": "application/octet-stream"
+        },
+        {
+          "storedFilename": "ctx_3c965168a821__bundle.zip",
+          "displayName": "bundle.zip",
+          "mimeType": "application/zip"
+        },
+        {
+          "storedFilename": "ctx_ed9dd054dbc6__NOTES.bin",
+          "displayName": "NOTES",
+          "mimeType": "application/octet-stream"
+        },
+        {
+          "storedFilename": "ctx_08d462d9e196__logs.tar.gz",
+          "displayName": "logs.tar.gz",
+          "mimeType": "application/gzip"
+        }
+      ],
+      "result": "{\"task\":{\"projectId\":\"project_ea15a832-afb3-49b8-8c95-5c0a75a75e9f\",\"taskId\":\"api101-project-2\",\"title\":\"Agent files\",\"status\":\"TODO\",\"attachedContextFiles\":[{\"name\":\"logs.tar.gz\",\"path\":\"/private/tmp/api101/p1/data/projects/project_ea15a832-afb3-49b8-8c95-5c0a75a75e9f/tasks/project_task_334ecf91-a204-4fbe-a10c-89425fcbc325/context/ctx_08d462d9e196__logs.tar.gz\"}]}}"
+    },
+    {
+      "id": "C-refused missing",
+      "ok": true,
+      "result": "{\"error\":{\"code\":\"TASK_CONTEXT_FILE_UNAVAILABLE\",\"message\":\"Context file '/private/tmp/api101/p1/workspace/missing.log' does not exist or cannot be accessed.\"}}"
+    },
+    {
+      "id": "C-refused directory",
+      "ok": true,
+      "result": "{\"error\":{\"code\":\"TASK_CONTEXT_FILE_UNAVAILABLE\",\"message\":\"Context file '/private/tmp/api101/p1/workspace/a-folder' is not a regular file.\"}}"
+    },
+    {
+      "id": "C-refused unreadable",
+      "ok": true,
+      "result": "{\"error\":{\"code\":\"TASK_CONTEXT_FILE_UNAVAILABLE\",\"message\":\"Context file '/private/tmp/api101/p1/workspace/secret.log' is not readable.\"}}"
+    },
+    {
+      "id": "D-agent-input log",
+      "ok": true,
+      "path": "/private/tmp/api101/p1/data/memory/agents/api101_agent_4edd0f149ea946cdacf065c17766b679/context_files/ctx_e2ca9540cebf__app.log",
+      "equal": true
+    },
+    {
+      "id": "D-agent-input zip",
+      "ok": true,
+      "path": "/private/tmp/api101/p1/data/memory/agents/api101_agent_4edd0f149ea946cdacf065c17766b679/context_files/ctx_fc9b316ae292__x.zip",
+      "equal": true
+    },
+    {
+      "id": "E-chat evil.html walled off",
+      "ok": true,
+      "title": "RAN|null|blocked|blocked",
+      "origin": "null",
+      "storage": "blocked",
+      "protectedRead": "blocked"
+    },
+    {
+      "id": "E-chat evil.svg walled off",
+      "ok": true,
+      "title": "RAN|null|blocked|blocked",
+      "origin": "null",
+      "storage": "blocked",
+      "protectedRead": "blocked"
+    },
+    {
+      "id": "E-chat noext-declared-html walled off",
+      "ok": true,
+      "title": "RAN|null|blocked|blocked",
+      "origin": "null",
+      "storage": "blocked",
+      "protectedRead": "blocked"
+    },
+    {
+      "id": "E-task evil.html downloads",
+      "ok": true,
+      "download": "evil.html",
+      "titleAfter": ""
+    }
+  ],
+  "sections": {
+    "chatUploads": [
+      {
+        "name": "app.log",
+        "declared": "application/octet-stream",
+        "status": 200,
+        "storedFilename": "ctx_e2ca9540cebf__app.log",
+        "displayName": "app.log",
+        "locator": "/rest/drafts/agent-runs/api101_agent_4edd0f149ea946cdacf065c17766b679/context-files/ctx_e2ca9540cebf__app.log",
+        "draftServed": {
+          "status": 200,
+          "contentType": "text/plain",
+          "csp": "sandbox allow-scripts",
+          "nosniff": "nosniff",
+          "disposition": null,
+          "sha256": "569599733e2cc28775ca177a8478e436e998ce0d61d123e29652f2f6a25496d6",
+          "size": 84
+        },
+        "finalLocator": "/rest/runs/api101_agent_4edd0f149ea946cdacf065c17766b679/context-files/ctx_e2ca9540cebf__app.log",
+        "finalServed": {
+          "status": 200,
+          "contentType": "text/plain",
+          "csp": "sandbox allow-scripts",
+          "nosniff": "nosniff",
+          "disposition": null,
+          "sha256": "569599733e2cc28775ca177a8478e436e998ce0d61d123e29652f2f6a25496d6",
+          "size": 84
+        }
+      },
+      {
+        "name": "x.patch",
+        "declared": "text/x-patch",
+        "status": 200,
+        "storedFilename": "ctx_ed398c0d70a2__x.patch",
+        "displayName": "x.patch",
+        "locator": "/rest/drafts/agent-runs/api101_agent_4edd0f149ea946cdacf065c17766b679/context-files/ctx_ed398c0d70a2__x.patch",
+        "draftServed": {
+          "status": 200,
+          "contentType": "application/octet-stream",
+          "csp": "sandbox allow-scripts",
+          "nosniff": "nosniff",
+          "disposition": null,
+          "sha256": "97dd4533910447a6cea914175b22a08518e3ddd1f93f1a375ee9f6663226cbfa",
+          "size": 57
+        },
+        "finalLocator": "/rest/runs/api101_agent_4edd0f149ea946cdacf065c17766b679/context-files/ctx_ed398c0d70a2__x.patch",
+        "finalServed": {
+          "status": 200,
+          "contentType": "application/octet-stream",
+          "csp": "sandbox allow-scripts",
+          "nosniff": "nosniff",
+          "disposition": null,
+          "sha256": "97dd4533910447a6cea914175b22a08518e3ddd1f93f1a375ee9f6663226cbfa",
+          "size": 57
+        }
+      },
+      {
+        "name": "x.diff",
+        "declared": "application/octet-stream",
+        "status": 200,
+        "storedFilename": "ctx_f700d1bef678__x.diff",
+        "displayName": "x.diff",
+        "locator": "/rest/drafts/agent-runs/api101_agent_4edd0f149ea946cdacf065c17766b679/context-files/ctx_f700d1bef678__x.diff",
+        "draftServed": {
+          "status": 200,
+          "contentType": "application/octet-stream",
+          "csp": "sandbox allow-scripts",
+          "nosniff": "nosniff",
+          "disposition": null,
+          "sha256": "97dd4533910447a6cea914175b22a08518e3ddd1f93f1a375ee9f6663226cbfa",
+          "size": 57
+        },
+        "finalLocator": "/rest/runs/api101_agent_4edd0f149ea946cdacf065c17766b679/context-files/ctx_f700d1bef678__x.diff",
+        "finalServed": {
+          "status": 200,
+          "contentType": "application/octet-stream",
+          "csp": "sandbox allow-scripts",
+          "nosniff": "nosniff",
+          "disposition": null,
+          "sha256": "97dd4533910447a6cea914175b22a08518e3ddd1f93f1a375ee9f6663226cbfa",
+          "size": 57
+        }
+      },
+      {
+        "name": "x.zip",
+        "declared": "application/zip",
+        "status": 200,
+        "storedFilename": "ctx_fc9b316ae292__x.zip",
+        "displayName": "x.zip",
+        "locator": "/rest/drafts/agent-runs/api101_agent_4edd0f149ea946cdacf065c17766b679/context-files/ctx_fc9b316ae292__x.zip",
+        "draftServed": {
+          "status": 200,
+          "contentType": "application/zip",
+          "csp": "sandbox allow-scripts",
+          "nosniff": "nosniff",
+          "disposition": null,
+          "sha256": "b9d455ca5c561b9d518c652a445e3bf486a7258ed09905e2b048cf0465cfa689",
+          "size": 4096
+        },
+        "finalLocator": "/rest/runs/api101_agent_4edd0f149ea946cdacf065c17766b679/context-files/ctx_fc9b316ae292__x.zip",
+        "finalServed": {
+          "status": 200,
+          "contentType": "application/zip",
+          "csp": "sandbox allow-scripts",
+          "nosniff": "nosniff",
+          "disposition": null,
+          "sha256": "b9d455ca5c561b9d518c652a445e3bf486a7258ed09905e2b048cf0465cfa689",
+          "size": 4096
+        }
+      },
+      {
+        "name": "x.tar.gz",
+        "declared": "application/gzip",
+        "status": 200,
+        "storedFilename": "ctx_41125d18da74__x.tar.gz",
+        "displayName": "x.tar.gz",
+        "locator": "/rest/drafts/agent-runs/api101_agent_4edd0f149ea946cdacf065c17766b679/context-files/ctx_41125d18da74__x.tar.gz",
+        "draftServed": {
+          "status": 200,
+          "contentType": "application/gzip",
+          "csp": "sandbox allow-scripts",
+          "nosniff": "nosniff",
+          "disposition": null,
+          "sha256": "b9d455ca5c561b9d518c652a445e3bf486a7258ed09905e2b048cf0465cfa689",
+          "size": 4096
+        },
+        "finalLocator": "/rest/runs/api101_agent_4edd0f149ea946cdacf065c17766b679/context-files/ctx_41125d18da74__x.tar.gz",
+        "finalServed": {
+          "status": 200,
+          "contentType": "application/gzip",
+          "csp": "sandbox allow-scripts",
+          "nosniff": "nosniff",
+          "disposition": null,
+          "sha256": "b9d455ca5c561b9d518c652a445e3bf486a7258ed09905e2b048cf0465cfa689",
+          "size": 4096
+        }
+      },
+      {
+        "name": "Makefile",
+        "declared": "application/octet-stream",
+        "status": 200,
+        "storedFilename": "ctx_43dbf4257e05__Makefile.bin",
+        "displayName": "Makefile",
+        "locator": "/rest/drafts/agent-runs/api101_agent_4edd0f149ea946cdacf065c17766b679/context-files/ctx_43dbf4257e05__Makefile.bin",
+        "draftServed": {
+          "status": 200,
+          "contentType": "application/octet-stream",
+          "csp": "sandbox allow-scripts",
+          "nosniff": "nosniff",
+          "disposition": null,
+          "sha256": "569599733e2cc28775ca177a8478e436e998ce0d61d123e29652f2f6a25496d6",
+          "size": 84
+        },
+        "finalLocator": "/rest/runs/api101_agent_4edd0f149ea946cdacf065c17766b679/context-files/ctx_43dbf4257e05__Makefile.bin",
+        "finalServed": {
+          "status": 200,
+          "contentType": "application/octet-stream",
+          "csp": "sandbox allow-scripts",
+          "nosniff": "nosniff",
+          "disposition": null,
+          "sha256": "569599733e2cc28775ca177a8478e436e998ce0d61d123e29652f2f6a25496d6",
+          "size": 84
+        }
+      },
+      {
+        "name": "noext-declared-html",
+        "declared": "text/html",
+        "status": 200,
+        "storedFilename": "ctx_c3f2fe084f96__noext-declared-html.html",
+        "displayName": "noext-declared-html",
+        "locator": "/rest/drafts/agent-runs/api101_agent_4edd0f149ea946cdacf065c17766b679/context-files/ctx_c3f2fe084f96__noext-declared-html.html",
+        "draftServed": {
+          "status": 200,
+          "contentType": "text/html",
+          "csp": "sandbox allow-scripts",
+          "nosniff": "nosniff",
+          "disposition": null,
+          "sha256": "68761f3b165e1dda0a0a70468ac8240062e31f65c6bf9b0c92ae1fd42b793bc5",
+          "size": 442
+        },
+        "finalLocator": "/rest/runs/api101_agent_4edd0f149ea946cdacf065c17766b679/context-files/ctx_c3f2fe084f96__noext-declared-html.html",
+        "finalServed": {
+          "status": 200,
+          "contentType": "text/html",
+          "csp": "sandbox allow-scripts",
+          "nosniff": "nosniff",
+          "disposition": null,
+          "sha256": "68761f3b165e1dda0a0a70468ac8240062e31f65c6bf9b0c92ae1fd42b793bc5",
+          "size": 442
+        }
+      },
+      {
+        "name": "noext-declared-png",
+        "declared": "image/png",
+        "status": 200,
+        "storedFilename": "ctx_da6ddd767dc6__noext-declared-png.png",
+        "displayName": "noext-declared-png",
+        "locator": "/rest/drafts/agent-runs/api101_agent_4edd0f149ea946cdacf065c17766b679/context-files/ctx_da6ddd767dc6__noext-declared-png.png",
+        "draftServed": {
+          "status": 200,
+          "contentType": "image/png",
+          "csp": "sandbox allow-scripts",
+          "nosniff": "nosniff",
+          "disposition": null,
+          "sha256": "68761f3b165e1dda0a0a70468ac8240062e31f65c6bf9b0c92ae1fd42b793bc5",
+          "size": 442
+        },
+        "finalLocator": "/rest/runs/api101_agent_4edd0f149ea946cdacf065c17766b679/context-files/ctx_da6ddd767dc6__noext-declared-png.png",
+        "finalServed": {
+          "status": 200,
+          "contentType": "image/png",
+          "csp": "sandbox allow-scripts",
+          "nosniff": "nosniff",
+          "disposition": null,
+          "sha256": "68761f3b165e1dda0a0a70468ac8240062e31f65c6bf9b0c92ae1fd42b793bc5",
+          "size": 442
+        }
+      },
+      {
+        "name": "noext-declared-svg",
+        "declared": "image/svg+xml",
+        "status": 200,
+        "storedFilename": "ctx_f3ef5866ee15__noext-declared-svg.svg",
+        "displayName": "noext-declared-svg",
+        "locator": "/rest/drafts/agent-runs/api101_agent_4edd0f149ea946cdacf065c17766b679/context-files/ctx_f3ef5866ee15__noext-declared-svg.svg",
+        "draftServed": {
+          "status": 200,
+          "contentType": "image/svg+xml",
+          "csp": "sandbox allow-scripts",
+          "nosniff": "nosniff",
+          "disposition": null,
+          "sha256": "649e67143b75d6095c5835efc53df73bef2439a8be0220c2652d07ef9522c5af",
+          "size": 467
+        },
+        "finalLocator": "/rest/runs/api101_agent_4edd0f149ea946cdacf065c17766b679/context-files/ctx_f3ef5866ee15__noext-declared-svg.svg",
+        "finalServed": {
+          "status": 200,
+          "contentType": "image/svg+xml",
+          "csp": "sandbox allow-scripts",
+          "nosniff": "nosniff",
+          "disposition": null,
+          "sha256": "649e67143b75d6095c5835efc53df73bef2439a8be0220c2652d07ef9522c5af",
+          "size": 467
+        }
+      },
+      {
+        "name": "junk-type",
+        "declared": "text/html; charset=utf-8\"><script>",
+        "status": 200,
+        "storedFilename": "ctx_e35ec090adf1__junk-type.html",
+        "displayName": "junk-type",
+        "locator": "/rest/drafts/agent-runs/api101_agent_4edd0f149ea946cdacf065c17766b679/context-files/ctx_e35ec090adf1__junk-type.html",
+        "draftServed": {
+          "status": 200,
+          "contentType": "text/html",
+          "csp": "sandbox allow-scripts",
+          "nosniff": "nosniff",
+          "disposition": null,
+          "sha256": "569599733e2cc28775ca177a8478e436e998ce0d61d123e29652f2f6a25496d6",
+          "size": 84
+        },
+        "finalLocator": "/rest/runs/api101_agent_4edd0f149ea946cdacf065c17766b679/context-files/ctx_e35ec090adf1__junk-type.html",
+        "finalServed": {
+          "status": 200,
+          "contentType": "text/html",
+          "csp": "sandbox allow-scripts",
+          "nosniff": "nosniff",
+          "disposition": null,
+          "sha256": "569599733e2cc28775ca177a8478e436e998ce0d61d123e29652f2f6a25496d6",
+          "size": 84
+        }
+      },
+      {
+        "name": "no-declared-type.log",
+        "declared": null,
+        "status": 200,
+        "storedFilename": "ctx_0b6dde8ea953__no-declared-type.log",
+        "displayName": "no-declared-type.log",
+        "locator": "/rest/drafts/agent-runs/api101_agent_4edd0f149ea946cdacf065c17766b679/context-files/ctx_0b6dde8ea953__no-declared-type.log",
+        "draftServed": {
+          "status": 200,
+          "contentType": "text/plain",
+          "csp": "sandbox allow-scripts",
+          "nosniff": "nosniff",
+          "disposition": null,
+          "sha256": "569599733e2cc28775ca177a8478e436e998ce0d61d123e29652f2f6a25496d6",
+          "size": 84
+        },
+        "finalLocator": "/rest/runs/api101_agent_4edd0f149ea946cdacf065c17766b679/context-files/ctx_0b6dde8ea953__no-declared-type.log",
+        "finalServed": {
+          "status": 200,
+          "contentType": "text/plain",
+          "csp": "sandbox allow-scripts",
+          "nosniff": "nosniff",
+          "disposition": null,
+          "sha256": "569599733e2cc28775ca177a8478e436e998ce0d61d123e29652f2f6a25496d6",
+          "size": 84
+        }
+      },
+      {
+        "name": "evil.html",
+        "declared": "text/html",
+        "status": 200,
+        "storedFilename": "ctx_704dc90bfb54__evil.html",
+        "displayName": "evil.html",
+        "locator": "/rest/drafts/agent-runs/api101_agent_4edd0f149ea946cdacf065c17766b679/context-files/ctx_704dc90bfb54__evil.html",
+        "draftServed": {
+          "status": 200,
+          "contentType": "text/html",
+          "csp": "sandbox allow-scripts",
+          "nosniff": "nosniff",
+          "disposition": null,
+          "sha256": "68761f3b165e1dda0a0a70468ac8240062e31f65c6bf9b0c92ae1fd42b793bc5",
+          "size": 442
+        },
+        "finalLocator": "/rest/runs/api101_agent_4edd0f149ea946cdacf065c17766b679/context-files/ctx_704dc90bfb54__evil.html",
+        "finalServed": {
+          "status": 200,
+          "contentType": "text/html",
+          "csp": "sandbox allow-scripts",
+          "nosniff": "nosniff",
+          "disposition": null,
+          "sha256": "68761f3b165e1dda0a0a70468ac8240062e31f65c6bf9b0c92ae1fd42b793bc5",
+          "size": 442
+        }
+      },
+      {
+        "name": "evil.svg",
+        "declared": "image/svg+xml",
+        "status": 200,
+        "storedFilename": "ctx_7323fe1ac8fb__evil.svg",
+        "displayName": "evil.svg",
+        "locator": "/rest/drafts/agent-runs/api101_agent_4edd0f149ea946cdacf065c17766b679/context-files/ctx_7323fe1ac8fb__evil.svg",
+        "draftServed": {
+          "status": 200,
+          "contentType": "image/svg+xml",
+          "csp": "sandbox allow-scripts",
+          "nosniff": "nosniff",
+          "disposition": null,
+          "sha256": "649e67143b75d6095c5835efc53df73bef2439a8be0220c2652d07ef9522c5af",
+          "size": 467
+        },
+        "finalLocator": "/rest/runs/api101_agent_4edd0f149ea946cdacf065c17766b679/context-files/ctx_7323fe1ac8fb__evil.svg",
+        "finalServed": {
+          "status": 200,
+          "contentType": "image/svg+xml",
+          "csp": "sandbox allow-scripts",
+          "nosniff": "nosniff",
+          "disposition": null,
+          "sha256": "649e67143b75d6095c5835efc53df73bef2439a8be0220c2652d07ef9522c5af",
+          "size": 467
+        }
+      },
+      {
+        "name": ".bashrc",
+        "declared": "application/octet-stream",
+        "status": 200,
+        "storedFilename": "ctx_652a4cedc0dc__bashrc.bin",
+        "displayName": ".bashrc",
+        "locator": "/rest/drafts/agent-runs/api101_agent_4edd0f149ea946cdacf065c17766b679/context-files/ctx_652a4cedc0dc__bashrc.bin",
+        "draftServed": {
+          "status": 200,
+          "contentType": "application/octet-stream",
+          "csp": "sandbox allow-scripts",
+          "nosniff": "nosniff",
+          "disposition": null,
+          "sha256": "569599733e2cc28775ca177a8478e436e998ce0d61d123e29652f2f6a25496d6",
+          "size": 84
+        },
+        "finalLocator": "/rest/runs/api101_agent_4edd0f149ea946cdacf065c17766b679/context-files/ctx_652a4cedc0dc__bashrc.bin",
+        "finalServed": {
+          "status": 200,
+          "contentType": "application/octet-stream",
+          "csp": "sandbox allow-scripts",
+          "nosniff": "nosniff",
+          "disposition": null,
+          "sha256": "569599733e2cc28775ca177a8478e436e998ce0d61d123e29652f2f6a25496d6",
+          "size": 84
+        }
+      },
+      {
+        "name": "名前.log",
+        "declared": "text/plain",
+        "status": 200,
+        "storedFilename": "ctx_28d745898a13__file.log",
+        "displayName": "名前.log",
+        "locator": "/rest/drafts/agent-runs/api101_agent_4edd0f149ea946cdacf065c17766b679/context-files/ctx_28d745898a13__file.log",
+        "draftServed": {
+          "status": 200,
+          "contentType": "text/plain",
+          "csp": "sandbox allow-scripts",
+          "nosniff": "nosniff",
+          "disposition": null,
+          "sha256": "569599733e2cc28775ca177a8478e436e998ce0d61d123e29652f2f6a25496d6",
+          "size": 84
+        },
+        "finalLocator": "/rest/runs/api101_agent_4edd0f149ea946cdacf065c17766b679/context-files/ctx_28d745898a13__file.log",
+        "finalServed": {
+          "status": 200,
+          "contentType": "text/plain",
+          "csp": "sandbox allow-scripts",
+          "nosniff": "nosniff",
+          "disposition": null,
+          "sha256": "569599733e2cc28775ca177a8478e436e998ce0d61d123e29652f2f6a25496d6",
+          "size": 84
+        }
+      },
+      {
+        "name": "../../etc/passwd",
+        "declared": "application/octet-stream",
+        "status": 200,
+        "storedFilename": "ctx_bf6c78c4807c__passwd.bin",
+        "displayName": "passwd",
+        "locator": "/rest/drafts/agent-runs/api101_agent_4edd0f149ea946cdacf065c17766b679/context-files/ctx_bf6c78c4807c__passwd.bin",
+        "draftServed": {
+          "status": 200,
+          "contentType": "application/octet-stream",
+          "csp": "sandbox allow-scripts",
+          "nosniff": "nosniff",
+          "disposition": null,
+          "sha256": "569599733e2cc28775ca177a8478e436e998ce0d61d123e29652f2f6a25496d6",
+          "size": 84
+        },
+        "finalLocator": "/rest/runs/api101_agent_4edd0f149ea946cdacf065c17766b679/context-files/ctx_bf6c78c4807c__passwd.bin",
+        "finalServed": {
+          "status": 200,
+          "contentType": "application/octet-stream",
+          "csp": "sandbox allow-scripts",
+          "nosniff": "nosniff",
+          "disposition": null,
+          "sha256": "569599733e2cc28775ca177a8478e436e998ce0d61d123e29652f2f6a25496d6",
+          "size": 84
+        }
+      },
+      {
+        "name": "x.AVeryLongExtensionNameIsHere123",
+        "declared": "application/octet-stream",
+        "status": 200,
+        "storedFilename": "ctx_3429629b8ef7__x.averylongextensi",
+        "displayName": "x.AVeryLongExtensionNameIsHere123",
+        "locator": "/rest/drafts/agent-runs/api101_agent_4edd0f149ea946cdacf065c17766b679/context-files/ctx_3429629b8ef7__x.averylongextensi",
+        "draftServed": {
+          "status": 200,
+          "contentType": "application/octet-stream",
+          "csp": "sandbox allow-scripts",
+          "nosniff": "nosniff",
+          "disposition": null,
+          "sha256": "569599733e2cc28775ca177a8478e436e998ce0d61d123e29652f2f6a25496d6",
+          "size": 84
+        },
+        "finalLocator": "/rest/runs/api101_agent_4edd0f149ea946cdacf065c17766b679/context-files/ctx_3429629b8ef7__x.averylongextensi",
+        "finalServed": {
+          "status": 200,
+          "contentType": "application/octet-stream",
+          "csp": "sandbox allow-scripts",
+          "nosniff": "nosniff",
+          "disposition": null,
+          "sha256": "569599733e2cc28775ca177a8478e436e998ce0d61d123e29652f2f6a25496d6",
+          "size": 84
+        }
+      },
+      {
+        "name": "empty.log",
+        "declared": "text/plain",
+        "status": 200,
+        "storedFilename": "ctx_a83a0633a379__empty.log",
+        "displayName": "empty.log",
+        "locator": "/rest/drafts/agent-runs/api101_agent_4edd0f149ea946cdacf065c17766b679/context-files/ctx_a83a0633a379__empty.log",
+        "draftServed": {
+          "status": 200,
+          "contentType": "text/plain",
+          "csp": "sandbox allow-scripts",
+          "nosniff": "nosniff",
+          "disposition": null,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "size": 0
+        },
+        "finalLocator": "/rest/runs/api101_agent_4edd0f149ea946cdacf065c17766b679/context-files/ctx_a83a0633a379__empty.log",
+        "finalServed": {
+          "status": 200,
+          "contentType": "text/plain",
+          "csp": "sandbox allow-scripts",
+          "nosniff": "nosniff",
+          "disposition": null,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "size": 0
+        }
+      },
+      {
+        "name": "big.bin",
+        "declared": "application/octet-stream",
+        "status": 200,
+        "storedFilename": "ctx_df62795b9771__big.bin",
+        "displayName": "big.bin",
+        "locator": "/rest/drafts/agent-runs/api101_agent_4edd0f149ea946cdacf065c17766b679/context-files/ctx_df62795b9771__big.bin",
+        "draftServed": {
+          "status": 200,
+          "contentType": "application/octet-stream",
+          "csp": "sandbox allow-scripts",
+          "nosniff": "nosniff",
+          "disposition": null,
+          "sha256": "4f9a33d4dd14ef1e9cccf7bb50aa4655e019b9670a208e9af85b638217c421e5",
+          "size": 5242880
+        },
+        "finalLocator": "/rest/runs/api101_agent_4edd0f149ea946cdacf065c17766b679/context-files/ctx_df62795b9771__big.bin",
+        "finalServed": {
+          "status": 200,
+          "contentType": "application/octet-stream",
+          "csp": "sandbox allow-scripts",
+          "nosniff": "nosniff",
+          "disposition": null,
+          "sha256": "4f9a33d4dd14ef1e9cccf7bb50aa4655e019b9670a208e9af85b638217c421e5",
+          "size": 5242880
+        }
+      },
+      {
+        "name": "photo.png",
+        "declared": "image/png",
+        "status": 200,
+        "storedFilename": "ctx_f6893cfff6c0__photo.png",
+        "displayName": "photo.png",
+        "locator": "/rest/drafts/agent-runs/api101_agent_4edd0f149ea946cdacf065c17766b679/context-files/ctx_f6893cfff6c0__photo.png",
+        "draftServed": {
+          "status": 200,
+          "contentType": "image/png",
+          "csp": "sandbox allow-scripts",
+          "nosniff": "nosniff",
+          "disposition": null,
+          "sha256": "c414cd0e204de974f73753c7e28d7638e7b3691bb8b1a2bab6b25bb7fed7ce77",
+          "size": 70
+        },
+        "finalLocator": "/rest/runs/api101_agent_4edd0f149ea946cdacf065c17766b679/context-files/ctx_f6893cfff6c0__photo.png",
+        "finalServed": {
+          "status": 200,
+          "contentType": "image/png",
+          "csp": "sandbox allow-scripts",
+          "nosniff": "nosniff",
+          "disposition": null,
+          "sha256": "c414cd0e204de974f73753c7e28d7638e7b3691bb8b1a2bab6b25bb7fed7ce77",
+          "size": 70
+        }
+      }
+    ],
+    "taskUploads": [
+      {
+        "name": "app.log",
+        "declared": "application/octet-stream",
+        "status": 200,
+        "storedFilename": "ctx_e448fb4193e0__app.log",
+        "displayName": "app.log",
+        "mimeType": "text/plain",
+        "sizeBytes": 84,
+        "saved": {
+          "storedFilename": "ctx_f37fd50eb5ce__app.log",
+          "displayName": "app.log",
+          "mimeType": "text/plain"
+        },
+        "served": {
+          "status": 200,
+          "contentType": "text/plain",
+          "csp": null,
+          "nosniff": "nosniff",
+          "disposition": "attachment; filename*=UTF-8''app.log",
+          "sha256": "569599733e2cc28775ca177a8478e436e998ce0d61d123e29652f2f6a25496d6",
+          "size": 84
+        }
+      },
+      {
+        "name": "x.patch",
+        "declared": "text/x-patch",
+        "status": 200,
+        "storedFilename": "ctx_a442bd0be970__x.patch",
+        "displayName": "x.patch",
+        "mimeType": "text/x-patch",
+        "sizeBytes": 57,
+        "saved": {
+          "storedFilename": "ctx_27c7b2c96b74__x.patch",
+          "displayName": "x.patch",
+          "mimeType": "text/x-patch"
+        },
+        "served": {
+          "status": 200,
+          "contentType": "text/x-patch",
+          "csp": null,
+          "nosniff": "nosniff",
+          "disposition": "attachment; filename*=UTF-8''x.patch",
+          "sha256": "97dd4533910447a6cea914175b22a08518e3ddd1f93f1a375ee9f6663226cbfa",
+          "size": 57
+        }
+      },
+      {
+        "name": "x.diff",
+        "declared": "application/octet-stream",
+        "status": 200,
+        "storedFilename": "ctx_864604d16f01__x.diff",
+        "displayName": "x.diff",
+        "mimeType": "application/octet-stream",
+        "sizeBytes": 57,
+        "saved": {
+          "storedFilename": "ctx_89680cbb4b89__x.diff",
+          "displayName": "x.diff",
+          "mimeType": "application/octet-stream"
+        },
+        "served": {
+          "status": 200,
+          "contentType": "application/octet-stream",
+          "csp": null,
+          "nosniff": "nosniff",
+          "disposition": "attachment; filename*=UTF-8''x.diff",
+          "sha256": "97dd4533910447a6cea914175b22a08518e3ddd1f93f1a375ee9f6663226cbfa",
+          "size": 57
+        }
+      },
+      {
+        "name": "x.zip",
+        "declared": "application/zip",
+        "status": 200,
+        "storedFilename": "ctx_2911e9ef0a24__x.zip",
+        "displayName": "x.zip",
+        "mimeType": "application/zip",
+        "sizeBytes": 4096,
+        "saved": {
+          "storedFilename": "ctx_3fb69df5fa10__x.zip",
+          "displayName": "x.zip",
+          "mimeType": "application/zip"
+        },
+        "served": {
+          "status": 200,
+          "contentType": "application/zip",
+          "csp": null,
+          "nosniff": "nosniff",
+          "disposition": "attachment; filename*=UTF-8''x.zip",
+          "sha256": "b9d455ca5c561b9d518c652a445e3bf486a7258ed09905e2b048cf0465cfa689",
+          "size": 4096
+        }
+      },
+      {
+        "name": "x.tar.gz",
+        "declared": "application/gzip",
+        "status": 200,
+        "storedFilename": "ctx_00d885334f40__x.tar.gz",
+        "displayName": "x.tar.gz",
+        "mimeType": "application/gzip",
+        "sizeBytes": 4096,
+        "saved": {
+          "storedFilename": "ctx_83a6d1054222__x.tar.gz",
+          "displayName": "x.tar.gz",
+          "mimeType": "application/gzip"
+        },
+        "served": {
+          "status": 200,
+          "contentType": "application/gzip",
+          "csp": null,
+          "nosniff": "nosniff",
+          "disposition": "attachment; filename*=UTF-8''x.tar.gz",
+          "sha256": "b9d455ca5c561b9d518c652a445e3bf486a7258ed09905e2b048cf0465cfa689",
+          "size": 4096
+        }
+      },
+      {
+        "name": "Makefile",
+        "declared": "application/octet-stream",
+        "status": 200,
+        "storedFilename": "ctx_0f5baaaafbdd__Makefile.bin",
+        "displayName": "Makefile",
+        "mimeType": "application/octet-stream",
+        "sizeBytes": 84,
+        "saved": {
+          "storedFilename": "ctx_9c49dbb7c21d__Makefile.bin",
+          "displayName": "Makefile",
+          "mimeType": "application/octet-stream"
+        },
+        "served": {
+          "status": 200,
+          "contentType": "application/octet-stream",
+          "csp": null,
+          "nosniff": "nosniff",
+          "disposition": "attachment; filename*=UTF-8''Makefile",
+          "sha256": "569599733e2cc28775ca177a8478e436e998ce0d61d123e29652f2f6a25496d6",
+          "size": 84
+        }
+      },
+      {
+        "name": "noext-declared-html",
+        "declared": "text/html",
+        "status": 200,
+        "storedFilename": "ctx_4e8d2c008beb__noext-declared-html.html",
+        "displayName": "noext-declared-html",
+        "mimeType": "text/html",
+        "sizeBytes": 442,
+        "saved": {
+          "storedFilename": "ctx_8b6a8ef7f341__noext-declared-html.html",
+          "displayName": "noext-declared-html",
+          "mimeType": "text/html"
+        },
+        "served": {
+          "status": 200,
+          "contentType": "text/html",
+          "csp": null,
+          "nosniff": "nosniff",
+          "disposition": "attachment; filename*=UTF-8''noext-declared-html",
+          "sha256": "68761f3b165e1dda0a0a70468ac8240062e31f65c6bf9b0c92ae1fd42b793bc5",
+          "size": 442
+        }
+      },
+      {
+        "name": "noext-declared-png",
+        "declared": "image/png",
+        "status": 200,
+        "storedFilename": "ctx_7ceff369b34f__noext-declared-png.png",
+        "displayName": "noext-declared-png",
+        "mimeType": "image/png",
+        "sizeBytes": 442,
+        "saved": {
+          "storedFilename": "ctx_0ffdbdfba0af__noext-declared-png.png",
+          "displayName": "noext-declared-png",
+          "mimeType": "image/png"
+        },
+        "served": {
+          "status": 200,
+          "contentType": "image/png",
+          "csp": null,
+          "nosniff": "nosniff",
+          "disposition": "inline; filename*=UTF-8''noext-declared-png",
+          "sha256": "68761f3b165e1dda0a0a70468ac8240062e31f65c6bf9b0c92ae1fd42b793bc5",
+          "size": 442
+        }
+      },
+      {
+        "name": "noext-declared-svg",
+        "declared": "image/svg+xml",
+        "status": 200,
+        "storedFilename": "ctx_b790cabec58f__noext-declared-svg.svg",
+        "displayName": "noext-declared-svg",
+        "mimeType": "image/svg+xml",
+        "sizeBytes": 467,
+        "saved": {
+          "storedFilename": "ctx_e3b99e1c54f1__noext-declared-svg.svg",
+          "displayName": "noext-declared-svg",
+          "mimeType": "image/svg+xml"
+        },
+        "served": {
+          "status": 200,
+          "contentType": "image/svg+xml",
+          "csp": null,
+          "nosniff": "nosniff",
+          "disposition": "attachment; filename*=UTF-8''noext-declared-svg",
+          "sha256": "649e67143b75d6095c5835efc53df73bef2439a8be0220c2652d07ef9522c5af",
+          "size": 467
+        }
+      },
+      {
+        "name": "junk-type",
+        "declared": "text/html; charset=utf-8\"><script>",
+        "status": 200,
+        "storedFilename": "ctx_e5720ac6ddb8__junk-type.html",
+        "displayName": "junk-type",
+        "mimeType": "text/html",
+        "sizeBytes": 84,
+        "saved": {
+          "storedFilename": "ctx_35c093086bae__junk-type.html",
+          "displayName": "junk-type",
+          "mimeType": "text/html"
+        },
+        "served": {
+          "status": 200,
+          "contentType": "text/html",
+          "csp": null,
+          "nosniff": "nosniff",
+          "disposition": "attachment; filename*=UTF-8''junk-type",
+          "sha256": "569599733e2cc28775ca177a8478e436e998ce0d61d123e29652f2f6a25496d6",
+          "size": 84
+        }
+      },
+      {
+        "name": "no-declared-type.log",
+        "declared": null,
+        "status": 200,
+        "storedFilename": "ctx_41d9905ac417__no-declared-type.log",
+        "displayName": "no-declared-type.log",
+        "mimeType": "text/plain",
+        "sizeBytes": 84,
+        "saved": {
+          "storedFilename": "ctx_250d936ed379__no-declared-type.log",
+          "displayName": "no-declared-type.log",
+          "mimeType": "text/plain"
+        },
+        "served": {
+          "status": 200,
+          "contentType": "text/plain",
+          "csp": null,
+          "nosniff": "nosniff",
+          "disposition": "attachment; filename*=UTF-8''no-declared-type.log",
+          "sha256": "569599733e2cc28775ca177a8478e436e998ce0d61d123e29652f2f6a25496d6",
+          "size": 84
+        }
+      },
+      {
+        "name": "evil.html",
+        "declared": "text/html",
+        "status": 200,
+        "storedFilename": "ctx_edd98c4732cd__evil.html",
+        "displayName": "evil.html",
+        "mimeType": "text/html",
+        "sizeBytes": 442,
+        "saved": {
+          "storedFilename": "ctx_2833a841335a__evil.html",
+          "displayName": "evil.html",
+          "mimeType": "text/html"
+        },
+        "served": {
+          "status": 200,
+          "contentType": "text/html",
+          "csp": null,
+          "nosniff": "nosniff",
+          "disposition": "attachment; filename*=UTF-8''evil.html",
+          "sha256": "68761f3b165e1dda0a0a70468ac8240062e31f65c6bf9b0c92ae1fd42b793bc5",
+          "size": 442
+        }
+      },
+      {
+        "name": "evil.svg",
+        "declared": "image/svg+xml",
+        "status": 200,
+        "storedFilename": "ctx_4d804f7de429__evil.svg",
+        "displayName": "evil.svg",
+        "mimeType": "image/svg+xml",
+        "sizeBytes": 467,
+        "saved": {
+          "storedFilename": "ctx_616b49055091__evil.svg",
+          "displayName": "evil.svg",
+          "mimeType": "image/svg+xml"
+        },
+        "served": {
+          "status": 200,
+          "contentType": "image/svg+xml",
+          "csp": null,
+          "nosniff": "nosniff",
+          "disposition": "attachment; filename*=UTF-8''evil.svg",
+          "sha256": "649e67143b75d6095c5835efc53df73bef2439a8be0220c2652d07ef9522c5af",
+          "size": 467
+        }
+      },
+      {
+        "name": ".bashrc",
+        "declared": "application/octet-stream",
+        "status": 200,
+        "storedFilename": "ctx_9d24e1ba7bd1__bashrc.bin",
+        "displayName": ".bashrc",
+        "mimeType": "application/octet-stream",
+        "sizeBytes": 84,
+        "saved": {
+          "storedFilename": "ctx_41708118a89e__bashrc.bin",
+          "displayName": ".bashrc",
+          "mimeType": "application/octet-stream"
+        },
+        "served": {
+          "status": 200,
+          "contentType": "application/octet-stream",
+          "csp": null,
+          "nosniff": "nosniff",
+          "disposition": "attachment; filename*=UTF-8''.bashrc",
+          "sha256": "569599733e2cc28775ca177a8478e436e998ce0d61d123e29652f2f6a25496d6",
+          "size": 84
+        }
+      },
+      {
+        "name": "名前.log",
+        "declared": "text/plain",
+        "status": 200,
+        "storedFilename": "ctx_8f7604721dd6__file.log",
+        "displayName": "名前.log",
+        "mimeType": "text/plain",
+        "sizeBytes": 84,
+        "saved": {
+          "storedFilename": "ctx_abfd2bd573f7__file.log",
+          "displayName": "名前.log",
+          "mimeType": "text/plain"
+        },
+        "served": {
+          "status": 200,
+          "contentType": "text/plain",
+          "csp": null,
+          "nosniff": "nosniff",
+          "disposition": "attachment; filename*=UTF-8''%E5%90%8D%E5%89%8D.log",
+          "sha256": "569599733e2cc28775ca177a8478e436e998ce0d61d123e29652f2f6a25496d6",
+          "size": 84
+        }
+      },
+      {
+        "name": "../../etc/passwd",
+        "declared": "application/octet-stream",
+        "status": 200,
+        "storedFilename": "ctx_e46fd9d9bbb0__passwd.bin",
+        "displayName": "passwd",
+        "mimeType": "application/octet-stream",
+        "sizeBytes": 84,
+        "saved": {
+          "storedFilename": "ctx_b2df049c8c33__passwd.bin",
+          "displayName": "passwd",
+          "mimeType": "application/octet-stream"
+        },
+        "served": {
+          "status": 200,
+          "contentType": "application/octet-stream",
+          "csp": null,
+          "nosniff": "nosniff",
+          "disposition": "attachment; filename*=UTF-8''passwd",
+          "sha256": "569599733e2cc28775ca177a8478e436e998ce0d61d123e29652f2f6a25496d6",
+          "size": 84
+        }
+      },
+      {
+        "name": "x.AVeryLongExtensionNameIsHere123",
+        "declared": "application/octet-stream",
+        "status": 200,
+        "storedFilename": "ctx_b10dbc20e2cf__x.averylongextensi",
+        "displayName": "x.AVeryLongExtensionNameIsHere123",
+        "mimeType": "application/octet-stream",
+        "sizeBytes": 84,
+        "saved": {
+          "storedFilename": "ctx_b138aa73f33c__x.averylongextensi",
+          "displayName": "x.AVeryLongExtensionNameIsHere123",
+          "mimeType": "application/octet-stream"
+        },
+        "served": {
+          "status": 200,
+          "contentType": "application/octet-stream",
+          "csp": null,
+          "nosniff": "nosniff",
+          "disposition": "attachment; filename*=UTF-8''x.AVeryLongExtensionNameIsHere123",
+          "sha256": "569599733e2cc28775ca177a8478e436e998ce0d61d123e29652f2f6a25496d6",
+          "size": 84
+        }
+      },
+      {
+        "name": "empty.log",
+        "declared": "text/plain",
+        "status": 200,
+        "storedFilename": "ctx_236f788bded6__empty.log",
+        "displayName": "empty.log",
+        "mimeType": "text/plain",
+        "sizeBytes": 0,
+        "saved": {
+          "storedFilename": "ctx_0d219ff18280__empty.log",
+          "displayName": "empty.log",
+          "mimeType": "text/plain"
+        },
+        "served": {
+          "status": 200,
+          "contentType": "text/plain",
+          "csp": null,
+          "nosniff": "nosniff",
+          "disposition": "attachment; filename*=UTF-8''empty.log",
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "size": 0
+        }
+      },
+      {
+        "name": "big.bin",
+        "declared": "application/octet-stream",
+        "status": 200,
+        "storedFilename": "ctx_92b08df4df62__big.bin",
+        "displayName": "big.bin",
+        "mimeType": "application/octet-stream",
+        "sizeBytes": 5242880,
+        "saved": {
+          "storedFilename": "ctx_3c8840f004a8__big.bin",
+          "displayName": "big.bin",
+          "mimeType": "application/octet-stream"
+        },
+        "served": {
+          "status": 200,
+          "contentType": "application/octet-stream",
+          "csp": null,
+          "nosniff": "nosniff",
+          "disposition": "attachment; filename*=UTF-8''big.bin",
+          "sha256": "4f9a33d4dd14ef1e9cccf7bb50aa4655e019b9670a208e9af85b638217c421e5",
+          "size": 5242880
+        }
+      },
+      {
+        "name": "photo.png",
+        "declared": "image/png",
+        "status": 200,
+        "storedFilename": "ctx_e6cf109f7ca1__photo.png",
+        "displayName": "photo.png",
+        "mimeType": "image/png",
+        "sizeBytes": 70,
+        "saved": {
+          "storedFilename": "ctx_ad468431ae3d__photo.png",
+          "displayName": "photo.png",
+          "mimeType": "image/png"
+        },
+        "served": {
+          "status": 200,
+          "contentType": "image/png",
+          "csp": null,
+          "nosniff": "nosniff",
+          "disposition": "inline; filename*=UTF-8''photo.png",
+          "sha256": "c414cd0e204de974f73753c7e28d7638e7b3691bb8b1a2bab6b25bb7fed7ce77",
+          "size": 70
+        }
+      }
+    ],
+    "agentCreate": {
+      "result": "{\"task\":{\"projectId\":\"project_ea15a832-afb3-49b8-8c95-5c0a75a75e9f\",\"taskId\":\"api101-project-2\",\"title\":\"Agent files\",\"status\":\"TODO\",\"attachedContextFiles\":[{\"name\":\"fix.patch\",\"path\":\"/private/tmp/api101/p1/data/projects/project_ea15a832-afb3-49b8-8c95-5c0a75a75e9f/tasks/project_task_334ecf91-a204-4fbe-a10c-89425fcbc325/context/ctx_32c53466a77f__fix.patch\"},{\"name\":\"bundle.zip\",\"path\":\"/private/tmp/api101/p1/data/projects/project_ea15a832-afb3-49b8-8c95-5c0a75a75e9f/tasks/project_task_334ecf91-a204-4fbe-a10c-89425fcbc325/context/ctx_3c965168a821__bundle.zip\"},{\"name\":\"NOTES\",\"path\":\"/private/tmp/api101/p1/data/projects/project_ea15a832-afb3-49b8-8c95-5c0a75a75e9f/tasks/project_task_334ecf91-a204-4fbe-a10c-89425fcbc325/context/ctx_ed9dd054dbc6__NOTES.bin\"}]}}",
+      "taskKey": "api101-project-2",
+      "saved": [
+        {
+          "storedFilename": "ctx_32c53466a77f__fix.patch",
+          "displayName": "fix.patch",
+          "mimeType": "application/octet-stream"
+        },
+        {
+          "storedFilename": "ctx_3c965168a821__bundle.zip",
+          "displayName": "bundle.zip",
+          "mimeType": "application/zip"
+        },
+        {
+          "storedFilename": "ctx_ed9dd054dbc6__NOTES.bin",
+          "displayName": "NOTES",
+          "mimeType": "application/octet-stream"
+        }
+      ]
+    },
+    "agentUpdate": {
+      "result": "{\"task\":{\"projectId\":\"project_ea15a832-afb3-49b8-8c95-5c0a75a75e9f\",\"taskId\":\"api101-project-2\",\"title\":\"Agent files\",\"status\":\"TODO\",\"attachedContextFiles\":[{\"name\":\"logs.tar.gz\",\"path\":\"/private/tmp/api101/p1/data/projects/project_ea15a832-afb3-49b8-8c95-5c0a75a75e9f/tasks/project_task_334ecf91-a204-4fbe-a10c-89425fcbc325/context/ctx_08d462d9e196__logs.tar.gz\"}]}}",
+      "saved": [
+        {
+          "storedFilename": "ctx_32c53466a77f__fix.patch",
+          "displayName": "fix.patch",
+          "mimeType": "application/octet-stream"
+        },
+        {
+          "storedFilename": "ctx_3c965168a821__bundle.zip",
+          "displayName": "bundle.zip",
+          "mimeType": "application/zip"
+        },
+        {
+          "storedFilename": "ctx_ed9dd054dbc6__NOTES.bin",
+          "displayName": "NOTES",
+          "mimeType": "application/octet-stream"
+        },
+        {
+          "storedFilename": "ctx_08d462d9e196__logs.tar.gz",
+          "displayName": "logs.tar.gz",
+          "mimeType": "application/gzip"
+        }
+      ]
+    },
+    "agentRefused_missing": "{\"error\":{\"code\":\"TASK_CONTEXT_FILE_UNAVAILABLE\",\"message\":\"Context file '/private/tmp/api101/p1/workspace/missing.log' does not exist or cannot be accessed.\"}}",
+    "agentRefused_directory": "{\"error\":{\"code\":\"TASK_CONTEXT_FILE_UNAVAILABLE\",\"message\":\"Context file '/private/tmp/api101/p1/workspace/a-folder' is not a regular file.\"}}",
+    "agentRefused_unreadable": "{\"error\":{\"code\":\"TASK_CONTEXT_FILE_UNAVAILABLE\",\"message\":\"Context file '/private/tmp/api101/p1/workspace/secret.log' is not readable.\"}}",
+    "chatInput": {
+      "content": "What went wrong? Files attached.\n\nAttached images (open each with view_file to see it):\n- /private/tmp/api101/p1/data/memory/agents/api101_agent_4edd0f149ea946cdacf065c17766b679/context_files/ctx_f6893cfff6c0__photo.png\n\nReference files:\n- /private/tmp/api101/p1/data/memory/agents/api101_agent_4edd0f149ea946cdacf065c17766b679/context_files/ctx_e2ca9540cebf__app.log\n- /private/tmp/api101/p1/data/memory/agents/api101_agent_4edd0f149ea946cdacf065c17766b679/context_files/ctx_fc9b316ae292__x.zip",
+      "keys": [
+        "conversation_id",
+        "turns",
+        "content"
+      ],
+      "log": {
+        "path": "/private/tmp/api101/p1/data/memory/agents/api101_agent_4edd0f149ea946cdacf065c17766b679/context_files/ctx_e2ca9540cebf__app.log",
+        "equal": true
+      },
+      "zip": {
+        "path": "/private/tmp/api101/p1/data/memory/agents/api101_agent_4edd0f149ea946cdacf065c17766b679/context_files/ctx_fc9b316ae292__x.zip",
+        "equal": true
+      }
+    },
+    "browser_evil.html": {
+      "title": "RAN|null|blocked|blocked",
+      "origin": "null",
+      "storage": "blocked",
+      "protectedRead": "blocked"
+    },
+    "browser_evil.svg": {
+      "title": "RAN|null|blocked|blocked",
+      "origin": "null",
+      "storage": "blocked",
+      "protectedRead": "blocked"
+    },
+    "browser_noext-declared-html": {
+      "title": "RAN|null|blocked|blocked",
+      "origin": "null",
+      "storage": "blocked",
+      "protectedRead": "blocked"
+    },
+    "browser_taskHtml": {
+      "download": "evil.html",
+      "titleAfter": ""
+    }
+  },
+  "error": null,
+  "serverEnvironmentKeys": [
+    "AGY_FAKE_CASE",
+    "AGY_FAKE_INPUT_LOG",
+    "AGY_FAKE_TOOL_LOG",
+    "ANTIGRAVITY_CLI_COMMAND",
+    "APP_ENV",
+    "AUTOBYTEUS_LAUNCH_OWNER_CREDENTIAL",
+    "AUTOBYTEUS_SERVER_HOST",
+    "HOME",
+    "LOG_LEVEL",
+    "PATH",
+    "TMPDIR"
+  ],
+  "toolCalls": [
+    {
+      "name": "create_task",
+      "arguments": {
+        "project_id": "project_ea15a832-afb3-49b8-8c95-5c0a75a75e9f",
+        "title": "Agent files",
+        "description": "Files of any type from an agent.",
+        "context_files": [
+          "/private/tmp/api101/p1/workspace/fix.patch",
+          "/private/tmp/api101/p1/workspace/bundle.zip",
+          "/private/tmp/api101/p1/workspace/NOTES"
+        ]
+      }
+    },
+    {
+      "name": "update_task",
+      "arguments": {
+        "task_id": "api101-project-2",
+        "context_files": [
+          "/private/tmp/api101/p1/workspace/logs.tar.gz"
+        ]
+      }
+    },
+    {
+      "name": "create_task",
+      "arguments": {
+        "project_id": "project_ea15a832-afb3-49b8-8c95-5c0a75a75e9f",
+        "title": "Refused missing",
+        "description": "should be refused",
+        "context_files": [
+          "/private/tmp/api101/p1/workspace/missing.log"
+        ]
+      }
+    },
+    {
+      "name": "create_task",
+      "arguments": {
+        "project_id": "project_ea15a832-afb3-49b8-8c95-5c0a75a75e9f",
+        "title": "Refused directory",
+        "description": "should be refused",
+        "context_files": [
+          "/private/tmp/api101/p1/workspace/a-folder"
+        ]
+      }
+    },
+    {
+      "name": "create_task",
+      "arguments": {
+        "project_id": "project_ea15a832-afb3-49b8-8c95-5c0a75a75e9f",
+        "title": "Refused unreadable",
+        "description": "should be refused",
+        "context_files": [
+          "/private/tmp/api101/p1/workspace/secret.log"
+        ]
+      }
+    }
+  ],
+  "rootRemoved": true,
+  "finishedAt": "2026-12-08T12:03:45.016Z"
+}

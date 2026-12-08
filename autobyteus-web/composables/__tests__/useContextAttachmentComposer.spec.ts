@@ -135,7 +135,7 @@ describe('useContextAttachmentComposer uploads: progress, cancel, failures', () 
   it('groups failures by reason, one line each (AC-005, AR-002)', async () => {
     const composer = mountComposer(newTarget());
     uploadStoreMock.uploadAttachment.mockImplementation(async ({ file }: { file: File }) => {
-      if (file.name === 'tool.exe') throw new ContextFileUploadError({ reason: 'unsupported_type' });
+      if (file.name === 'tool.exe') throw new ContextFileUploadError({ reason: 'interrupted' });
       if (file.name === 'a.mp4' || file.name === 'c.mp4') throw new ContextFileUploadError({ reason: 'disk_full' });
       if (file.name === 'a.png' || file.name === 'b.png') throw new Error('Upload failed.');
       throw new Error('unexpected');
@@ -147,7 +147,7 @@ describe('useContextAttachmentComposer uploads: progress, cancel, failures', () 
 
     expect(composer.attachmentErrorLines.value.map((line) => line.kind === 'upload_failed' ? [line.group.key, line.group.fileNames] : line.kind)).toEqual([
       ['disk_full', ['a.mp4', 'c.mp4']],
-      ['unsupported_type', ['tool.exe']],
+      ['interrupted', ['tool.exe']],
       ['other', ['a.png', 'b.png']],
     ]);
     // The raw error goes to the console only.

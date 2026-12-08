@@ -2,7 +2,7 @@
   <!-- An opened file, full screen (TR-019, VIS-029): a 48px bar (← and the name) and the file; no Attach, no card. -->
   <section class="fixed inset-0 z-30 flex h-[100dvh] flex-col bg-white" data-testid="mobile-file-viewer">
     <MobileScreenBar :title="name" @back="$emit('close')">
-      <!-- autobyteus-472 REQ-004: a loaded PDF or image can be saved to the phone. -->
+      <!-- autobyteus-472 REQ-004, autobyteus-101 SR-003: a loaded file the phone can save (in the apps a PDF or an image; in a browser any file). -->
       <template v-if="canDownload" #actions>
         <button
           type="button"

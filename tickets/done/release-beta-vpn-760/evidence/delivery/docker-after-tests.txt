@@ -1,0 +1,67 @@
+# containers
+autobyteus-cmp_1e1a33c3dd	a0a3b850766b	665ba198007c	2026-12-08 15:55:12 +0100 CET
+autobyteus-server-0	8049c0b960ef	6afd5fcec183	2026-12-02 11:05:52 +0100 CET
+autobyteus-server-1	d4da60fc6e24	autobyteus/autobyteus-server:beta	2026-12-03 09:35:29 +0100 CET
+autobyteus-server-2	494563db467c	autobyteus/autobyteus-server:beta	2026-12-03 09:35:49 +0100 CET
+buildx_buildkit_multi-platform-builder0	f2ce6963d486	de10faf919fc	2025-12-10 21:31:59 +0100 CET
+docker-agent_backend-1	3dee5862ebb7	langgenius/dify-agent-backend:1.20.0	2026-12-01 14:32:07 +0100 CET
+docker-agent_ssrf_proxy-1	97c8c13e823d	ubuntu/squid:latest	2026-12-01 14:31:35 +0100 CET
+docker-api-1	a84e2fb78b85	langgenius/dify-api:1.20.0	2026-12-01 14:32:12 +0100 CET
+docker-api_websocket-1	1a0d8262d319	langgenius/dify-api:1.20.0	2026-12-01 14:32:05 +0100 CET
+docker-db_postgres-1	9c0007f8de77	postgres:15-alpine	2026-12-01 14:31:35 +0100 CET
+docker-init_permissions-1	5539d2f8b9ea	busybox:latest	2026-12-01 14:31:35 +0100 CET
+docker-local_sandbox-1	9deb5c389dd2	langgenius/dify-agent-local-sandbox:1.20.0	2026-12-01 14:31:35 +0100 CET
+docker-nginx-1	a391bc359daa	nginx:latest	2026-12-01 14:32:16 +0100 CET
+docker-plugin_daemon-1	4ac1e5c61369	langgenius/dify-plugin-daemon:0.6.15-local	2026-12-01 14:32:05 +0100 CET
+docker-redis-1	87de2b3e6165	redis:6-alpine	2026-12-01 14:31:35 +0100 CET
+docker-sandbox-1	6eb6a3dc3370	langgenius/dify-sandbox:0.2.15	2026-12-01 14:32:05 +0100 CET
+docker-ssrf_proxy-1	43055af56905	ubuntu/squid:latest	2026-12-01 14:31:35 +0100 CET
+docker-weaviate-1	c176825bdc6f	cr.weaviate.io/semitechnologies/weaviate:1.39.13	2026-12-01 14:31:35 +0100 CET
+docker-web-1	08aedbd8e57d	langgenius/dify-web:1.20.0	2026-12-01 14:32:05 +0100 CET
+docker-worker-1	9e23a27f09c5	langgenius/dify-api:1.20.0	2026-12-01 14:32:12 +0100 CET
+docker-worker_beat-1	36ddb29ff9f8	langgenius/dify-api:1.20.0	2026-12-01 14:32:05 +0100 CET
+# volumes
+3110b73844d19d01061ae0c82f1c82ec8fe4f72d9ffad96f9788c3b7e0bd1f4a
+38033c23c2c54ddafc7e1035d98c4acc5b4c13a9629d0144164706dbfcac7bc0
+autobyteus-server-0-chromium-profile
+autobyteus-server-0-data
+autobyteus-server-0-root-home
+autobyteus-server-0-server-packages
+autobyteus-server-0-workspace
+autobyteus-server-1-chromium-profile
+autobyteus-server-1-data
+autobyteus-server-1-root-home
+autobyteus-server-1-server-packages
+autobyteus-server-1-workspace
+autobyteus-server-2-chromium-profile
+autobyteus-server-2-data
+autobyteus-server-2-root-home
+autobyteus-server-2-server-packages
+autobyteus-server-2-workspace
+b8ae275f8025f4e28afb5606d523c14913126813e638fb07a0c3375531bb95ac
+buildx_buildkit_multi-platform-builder0_state
+docker_dify_agent_local_sandbox_home
+docker_dify_agent_local_sandbox_workspace
+fde533d4b0cbe7ec35f06f06a5f8d0dc303a6da7738f3d313ca97a192227aaa4
+# networks
+add-node-local_default
+autobyteus-server_default
+autobyteus-workspace-superrepo_default
+bridge
+browser_docker_default
+claude-agent-sdk-runtime-support_default
+codex-team-runtime_default
+docker_agent_sandbox_network
+docker_default
+docker_local_sandbox_proxy_network
+docker_ssrf_proxy_network
+electron-cleanup-review_default
+host
+local-test_default
+none
+remote-browser-bridge-pairing_default
+server-docker-test_default
+# founder nodes started
+/autobyteus-server-0 2026-12-02T10:05:52.49684409Z restarts=0
+/autobyteus-server-1 2026-12-03T08:35:30.776905847Z restarts=0
+/autobyteus-server-2 2026-12-03T08:35:49.333826008Z restarts=0

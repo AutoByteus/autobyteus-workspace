@@ -13,9 +13,9 @@ import { ProjectTaskContextStore } from "../../../src/projects/context/project-t
 import { ProjectsLayout } from "../../../src/projects/stores/projects-layout.js";
 import { CONTEXT_FILE_DRAFT_TTL_MS } from "../../../src/context-files/domain/context-file-upload-policy.js";
 import { withTaskRunResources } from "../../helpers/task-run-resources.js";
-import { ContextFileDiskFullError, UnsupportedContextFileTypeError } from "../../../src/context-files/domain/context-file-upload-errors.js";
-const upload = (text = "hello", mimetype = "text/plain"): MultipartFile => ({
-  filename: "note.txt", mimetype, file: Object.assign(Readable.from([Buffer.from(text)]), {truncated: false}),
+import { ContextFileDiskFullError } from "../../../src/context-files/domain/context-file-upload-errors.js";
+const upload = (text = "hello", mimetype = "text/plain", filename = "note.txt"): MultipartFile => ({
+  filename, mimetype, file: Object.assign(Readable.from([Buffer.from(text)]), {truncated: false}),
 }) as unknown as MultipartFile;
 describe("Task-owned context transaction", () => {
   let root: string, layout: ProjectsLayout, store: ProjectStore, context: ProjectTaskContextStore, projects: ProjectService, tasks: ProjectTaskService, drafts: ProjectTaskContextDrafts, projectId: string;
@@ -54,6 +54,27 @@ describe("Task-owned context transaction", () => {
     expect((await fs.readdir(dir)).filter((name) => name.startsWith("ctx_"))).toEqual([]);
   });
 
+  // autobyteus-101 AC-001 (REQ-001, REQ-002): a Task upload of any type is accepted; its stored name keeps its own
+  // extension and its recorded type comes from that extension, else the declared type, else octet-stream.
+  it("accepts a Task upload of any type, keeps its extension and records its type (autobyteus-101 AC-001)", async () => {
+    const draft = await drafts.beginContextDraft(projectId);
+    const cases: Array<[string, string, string, string]> = [
+      ["app.log", "application/octet-stream", "app.log", "text/plain"],
+      ["x.patch", "application/octet-stream", "x.patch", "application/octet-stream"],
+      ["x.diff", "text/x-diff", "x.diff", "text/x-diff"],
+      ["x.zip", "application/zip", "x.zip", "application/zip"],
+      ["x.tar.gz", "application/gzip", "x.tar.gz", "application/gzip"],
+      ["README", "application/octet-stream", "README.bin", "application/octet-stream"],
+    ];
+    const stored = [];
+    for (const [name, declared] of cases) stored.push(await drafts.uploadContextFile(projectId, draft.draftId, upload(`bytes of ${name}`, declared, name)));
+    expect(stored.map((f) => [f.displayName, f.storedFilename.replace(/^ctx_[a-f0-9]+__/, ""), f.mimeType]))
+      .toEqual(cases.map(([name, , storedName, recorded]) => [name, storedName, recorded]));
+    const task = await tasks.createTask({projectId, title: "Any type", description: "Any type",
+      contextDraft: {draftId: draft.draftId, storedFilenames: stored.map((f) => f.storedFilename)}});
+    for (const file of task.contextFiles) expect(await fs.readFile(file.localPath!, "utf8")).toBe(`bytes of ${file.displayName}`);
+  });
+
   it("copies real bytes, persists metadata only, projects restart references and retains on Done", async () => {
     const {task} = await save();
     const file = task.contextFiles[0]!;
@@ -78,7 +99,7 @@ describe("Task-owned context transaction", () => {
     expect((await tasks.listTasks(projectId))[0]!.contextFiles).toEqual([]);
     await expect(fs.stat(saved.localPath!)).rejects.toMatchObject({code: "ENOENT"});
   });
-  it("rejects wrong owner, traversal, symlink descendants, MIME and truncated streams", async () => {
+  it("rejects wrong owner, traversal, symlink descendants and truncated streams", async () => {
     const {task} = await save(); const file = task.contextFiles[0]!;
     const other = await tasks.createTask({projectId, title: "Other", description: "Other"});
     await expect(drafts.readSavedContextFile(projectId, other.taskId, file.storedFilename)).rejects.toMatchObject({code: "TASK_CONTEXT_NOT_FOUND"});
@@ -86,7 +107,6 @@ describe("Task-owned context transaction", () => {
     const draft = await drafts.beginContextDraft(projectId, other.taskId);
     const added = await drafts.uploadContextFile(projectId, draft.draftId, upload());
     await expect(tasks.updateTask({projectId, taskId: task.taskId, contextChanges: {draftId: draft.draftId, addStoredFilenames: [added.storedFilename]}})).rejects.toMatchObject({code: "TASK_CONTEXT_INVALID"});
-    await expect(drafts.uploadContextFile(projectId, draft.draftId, upload("x", "application/octet-stream"))).rejects.toBeInstanceOf(UnsupportedContextFileTypeError);
     await fs.writeFile(path.join(root, "outside.txt"), "outside");
     await fs.unlink(file.localPath!); await fs.symlink(path.join(root, "outside.txt"), file.localPath!);
     await expect(drafts.readSavedContextFile(projectId, task.taskId, file.storedFilename)).rejects.toMatchObject({code: "TASK_CONTEXT_NOT_FOUND"});

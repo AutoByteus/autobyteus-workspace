@@ -10,8 +10,6 @@ export const contextFileFailureMessage = (
 ): string => {
   const name = group.fileNames.join(', ');
   switch (group.failure.reason) {
-    case 'unsupported_type':
-      return translate(`${KEYS}.upload_unsupported_type`, { name });
     case 'disk_full':
       return translate(`${KEYS}.upload_disk_full`, { name });
     case 'interrupted':

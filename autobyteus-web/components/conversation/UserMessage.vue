@@ -75,6 +75,7 @@
 import { hasLongUnbrokenRun } from '~/utils/text/longUnbrokenRun';
 import { computed, ref, watch } from 'vue';
 import { useFileExplorerStore } from '~/stores/fileExplorer';
+import { CONTEXT_FILE_ACCESS_INTENT } from '~/stores/fileExplorerState';
 import { useWindowNodeContextStore } from '~/stores/windowNodeContextStore';
 import { useWorkspaceStore } from '~/stores/workspace';
 import type { ContextAttachment, UserMessage } from '~/types/conversation';
@@ -182,9 +183,9 @@ const openAttachment = (attachment: ContextAttachment): void => {
     workspaceId: workspaceId.value,
     isEmbeddedElectronRuntime: isEmbeddedElectronRuntime.value,
     failedKeys: failedAttachmentPreviewKeys.value,
-    preferFileViewerForPreviewableImages: true,
     openWorkspaceFile: (locator, resolvedWorkspaceId) => fileExplorerStore.openFile(locator, resolvedWorkspaceId),
-    openFilePreview: (url, resolvedWorkspaceId) => fileExplorerStore.openFilePreview(url, resolvedWorkspaceId),
+    openFilePreview: (url, resolvedWorkspaceId, source) => fileExplorerStore.openFilePreview(url, resolvedWorkspaceId,
+      source.contextFile ? { accessIntent: CONTEXT_FILE_ACCESS_INTENT } : undefined),
   });
 };
 </script>

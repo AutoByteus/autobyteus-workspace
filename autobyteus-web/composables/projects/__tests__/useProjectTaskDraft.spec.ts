@@ -156,7 +156,6 @@ describe('Task draft ordinary authoring lifetime', () => {
     })
     it.each([
       [new ContextFileUploadError({reason: 'disk_full'}), "Couldn't attach a.txt: the node has no free disk space for this file."],
-      [new ContextFileUploadError({reason: 'unsupported_type'}), "Couldn't attach a.txt: this file type isn't supported."],
       [new ContextFileUploadError({reason: 'interrupted'}), "Couldn't attach a.txt: the upload was interrupted. Check your connection and try again."],
       [new Error('Task context request failed.'), "Couldn't attach a.txt."],
     ])('shows a server failure as a localized reason, never its own text (%#)', async (failure, message) => {
@@ -168,11 +167,11 @@ describe('Task draft ordinary authoring lifetime', () => {
       wrapper.unmount()
     })
     it('keeps uploading the other files when one fails', async () => {
-      client.upload.mockRejectedValueOnce(new ContextFileUploadError({reason: 'unsupported_type'}))
+      client.upload.mockRejectedValueOnce(new ContextFileUploadError({reason: 'disk_full'}))
       const {wrapper, draft} = setup()
       await draft.addFiles([new File(['x'], 'a.txt', {type: 'text/plain'}), new File(['x'], 'b.txt', {type: 'text/plain'})])
       expect(draft.files.value).toEqual([file])
-      expect(draft.error.value).toBe("Couldn't attach a.txt: this file type isn't supported.")
+      expect(draft.error.value).toBe("Couldn't attach a.txt: the node has no free disk space for this file.")
       wrapper.unmount()
     })
   })

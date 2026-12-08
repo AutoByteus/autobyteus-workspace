@@ -10,6 +10,8 @@ import type { UserMessage } from '~/types/conversation';
 vi.mock('~/stores/fileExplorer', () => ({ useFileExplorerStore: () => ({ openFile: vi.fn(), openFilePreview: vi.fn() }) }));
 vi.mock('~/stores/windowNodeContextStore', () => ({ useWindowNodeContextStore: () => ({ isEmbeddedWindow: false }) }));
 vi.mock('~/stores/workspace', () => ({ useWorkspaceStore: () => ({ activeWorkspace: null }) }));
+const download = vi.hoisted(() => ({ downloadContextFile: vi.fn(() => Promise.resolve()) }));
+vi.mock('~/utils/contextFiles/contextFileDownload', () => download);
 
 /** The stored row as a view shows it: its history frames folded into a reopened view, or put first as an earlier page. */
 const shownRow = (surface: string, frames: HistoryFrame[]): UserMessage => {
@@ -20,7 +22,7 @@ const shownRow = (surface: string, frames: HistoryFrame[]): UserMessage => {
 };
 
 describe('ordinary stored upload names through raw/history/page/shared Open', () => {
-  beforeEach(() => { window.open = vi.fn(); setActivePinia(createPinia()); });
+  beforeEach(() => { window.open = vi.fn(); download.downloadContextFile.mockClear(); setActivePinia(createPinia()); });
   it.each(['initial', 'cold', 'page'])('%s formats only the recognized ordinary upload basename', async surface => {
     for (const input of recordedUploadLabelCases) {
       // Actual server-owned ContextFile default, raw codec and history frames (autobyteus-688 C-2).
@@ -36,8 +38,16 @@ describe('ordinary stored upload names through raw/history/page/shared Open', ()
       const button = wrapper.get('button');
       expect(button.attributes('aria-label')).toBe(`Open ${input.label}`);
       expect(button.attributes('title')).toBe(`Open ${input.label}`);
+      const opens = vi.mocked(window.open).mock.calls.length;
       await button.trigger('click');
-      expect(window.open).toHaveBeenLastCalledWith(input.uri.startsWith('https:') ? input.uri : 'http://localhost:8000' + input.uri, '_blank', 'noopener,noreferrer');
+      const url = input.uri.startsWith('https:') ? input.uri : 'http://localhost:8000' + input.uri;
+      if (input.uri.endsWith('.bin')) {
+        // autobyteus-101 SR-002: an uploaded file the viewer cannot show downloads under its shown name.
+        expect(download.downloadContextFile).toHaveBeenLastCalledWith(url, input.label);
+        expect(window.open).toHaveBeenCalledTimes(opens);
+      } else {
+        expect(window.open).toHaveBeenLastCalledWith(url, '_blank', 'noopener,noreferrer');
+      }
       expect(JSON.stringify(raw)).toBe(bytes);
       expect(JSON.stringify(savedRow)).toBe(bytes);
       expect(eventId).toContain('recorded-user');

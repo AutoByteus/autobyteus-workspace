@@ -1,0 +1,4 @@
+2026-12-08T13:53:31.2359590Z Testing failed:
+2026-12-08T13:53:31.2362790Z 	xctest (15511) encountered an error (The test runner hung before establishing connection.)
+2026-12-08T13:53:31.2383250Z ** TEST FAILED **
+2026-12-08T13:53:42.8251590Z ##[error]Process completed with exit code 65.

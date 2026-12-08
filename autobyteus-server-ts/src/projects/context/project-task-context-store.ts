@@ -5,9 +5,9 @@ import { randomUUID } from "node:crypto";
 import type { MultipartFile } from "@fastify/multipart";
 import { withFilePathLock } from "../../persistence/file/store-utils.js";
 import {
-  buildStoredFilename, CONTEXT_FILE_DRAFT_TTL_MS, contextFileMimeTypeForPath,
+  buildStoredFilename, CONTEXT_FILE_DRAFT_TTL_MS, contextFileMimeType,
 } from "../../context-files/domain/context-file-upload-policy.js";
-import { ContextFileDiskFullError, UnsupportedContextFileTypeError } from "../../context-files/domain/context-file-upload-errors.js";
+import { ContextFileDiskFullError } from "../../context-files/domain/context-file-upload-errors.js";
 import { writeContextFileUpload } from "../../context-files/services/context-file-upload-writer.js";
 import type { ProjectTaskContextFile, ProjectTaskDraftManifest } from "../domain/project-task-context.js";
 import { ProjectError } from "../domain/project-errors.js";
@@ -19,17 +19,15 @@ const missing = (): never => { throw new ProjectError("TASK_CONTEXT_NOT_FOUND", 
 const invalidSource = (sourcePath: string, reason: string) => new ProjectError("TASK_CONTEXT_INVALID", `Context file '${sourcePath}' ${reason}`);
 const unavailableSource = (sourcePath: string, reason: string) => new ProjectError("TASK_CONTEXT_FILE_UNAVAILABLE", `Context file '${sourcePath}' ${reason}`);
 /**
- * Same rule as delegate_task reference files: a normalized absolute path naming an existing, readable regular file of a
- * type the app accepts. There is no size limit (autobyteus-673 SR-004).
+ * Same rule as delegate_task reference files: a normalized absolute path naming an existing, readable regular file. Any
+ * type is accepted (autobyteus-101), and there is no size limit (autobyteus-673 SR-004).
  */
 const localContextSource = async (sourcePath: string): Promise<LocalContextSource> => {
   if (!path.isAbsolute(sourcePath) || path.normalize(sourcePath) !== sourcePath) throw invalidSource(sourcePath, "must be a normalized absolute path.");
   const stat = await fs.stat(sourcePath).catch(() => { throw unavailableSource(sourcePath, "does not exist or cannot be accessed."); });
   if (!stat.isFile()) throw unavailableSource(sourcePath, "is not a regular file.");
   await fs.access(sourcePath, constants.R_OK).catch(() => { throw unavailableSource(sourcePath, "is not readable."); });
-  const mimeType = contextFileMimeTypeForPath(sourcePath);
-  if (!mimeType) throw invalidSource(sourcePath, "has a file type the app does not accept as context.");
-  return { sourcePath, displayName: path.basename(sourcePath), mimeType };
+  return { sourcePath, displayName: path.basename(sourcePath), mimeType: contextFileMimeType(sourcePath) };
 };
 export class ProjectTaskContextStore {
   constructor(readonly layout = new ProjectsLayout()) {}
@@ -46,17 +44,17 @@ export class ProjectTaskContextStore {
     return this.lockDraft(projectId, draftId, async (dir) => {
       const manifest = await this.readManifest(dir, projectId, draftId);
       await this.expire(dir, manifest);
-      const storedFilename = buildStoredFilename(file.filename, file.mimetype);
+      const mimeType = contextFileMimeType(file.filename, file.mimetype);
+      const storedFilename = buildStoredFilename(file.filename, mimeType);
       const filePath = this.layout.file(dir, storedFilename);
       let sizeBytes: number;
       try { sizeBytes = await writeContextFileUpload(file, filePath); }
       catch (e) {
-        // The route maps these two by their type (415, and 507 for a full disk); any other write failure keeps its
-        // Task-context code.
-        if (e instanceof UnsupportedContextFileTypeError || e instanceof ContextFileDiskFullError) throw e;
+        // The route maps a full disk by its type (507); any other write failure keeps its Task-context code.
+        if (e instanceof ContextFileDiskFullError) throw e;
         throw new ProjectError("TASK_CONTEXT_INVALID", e instanceof Error ? e.message : "Upload failed.");
       }
-      const uploaded = { storedFilename, displayName: file.filename, mimeType: file.mimetype, sizeBytes };
+      const uploaded = { storedFilename, displayName: file.filename, mimeType, sizeBytes };
       manifest.files.push(uploaded);
       await this.writeManifest(dir, manifest);
       return uploaded;

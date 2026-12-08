@@ -1,0 +1,4 @@
+Desktop Release run 48070871565, job Build macOS ARM64 (147493987397), 2026-12-08T13:46:50Z
+failure: The job was not acquired by Runner of type hosted even after multiple attempts
+notice: Due to capacity constraints, jobs targeting macOS arm64 runners may experience longer queue times.
+runner_id 0, no steps

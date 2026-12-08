@@ -482,4 +482,41 @@ describe("REST context-files routes", () => {
     expect((await app.inject({ method: "GET", url: uploaded.locator })).statusCode).toBe(404);
     expect(fs.existsSync(draftFilePath)).toBe(false);
   });
+
+  // autobyteus-101 AC-001 (REQ-001, REQ-002): any file is accepted, whatever it declares; its stored name keeps its own
+  // extension (the declared type's only when it has none), so the agent sees `.log`, not `.bin`.
+  it.each([
+    ["app.log", "application/octet-stream", /__app\.log$/],
+    ["x.patch", "application/octet-stream", /__x\.patch$/],
+    ["x.diff", "text/x-diff", /__x\.diff$/],
+    ["x.zip", "application/zip", /__x\.zip$/],
+    ["x.tar.gz", "application/gzip", /__x\.tar\.gz$/],
+    ["README", "application/octet-stream", /__README\.bin$/],
+    ["Makefile", "application/x-unregistered", /__Makefile$/],
+  ])("accepts %s declared as '%s' and stores it under its own extension (autobyteus-101 AC-001)", async (filename, contentType, stored) => {
+    const draftOwner = { kind: "agent_draft", draftRunId: "draft-any-type" };
+    const uploaded = await uploadDraftAttachment(app, draftOwner, filename, `bytes of ${filename}`, contentType);
+    expect(uploaded).toMatchObject({ displayName: filename, phase: "draft" });
+    expect(uploaded.storedFilename).toMatch(stored);
+    const read = await app.inject({ method: "GET", url: uploaded.locator });
+    expect(read.statusCode).toBe(200);
+    expect(read.body).toBe(`bytes of ${filename}`);
+    expectUserFileHeaders(read);
+  });
+
+  // autobyteus-101 AC-002 (REQ-003): accepting any type changes no serving protection. Markup is never rendered with the
+  // app's origin (the sandbox CSP and nosniff); an archive is served as its own type, which no browser renders.
+  it.each([
+    ["page.html", "text/html", "text/html"],
+    ["drawing.svg", "image/svg+xml", "image/svg+xml"],
+    ["bundle.zip", "application/zip", "application/zip"],
+    ["app.log", "application/octet-stream", "text/plain"],
+  ])("serves an uploaded %s sandboxed with nosniff (autobyteus-101 AC-002)", async (filename, contentType, servedType) => {
+    const draftOwner = { kind: "agent_draft", draftRunId: "draft-serving" };
+    const uploaded = await uploadDraftAttachment(app, draftOwner, filename, "<script>parent.x=1</script>", contentType);
+    const read = await app.inject({ method: "GET", url: uploaded.locator });
+    expect(read.statusCode).toBe(200);
+    expect(String(read.headers["content-type"])).toContain(servedType);
+    expectUserFileHeaders(read);
+  });
 });
