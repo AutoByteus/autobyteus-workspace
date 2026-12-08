@@ -575,8 +575,10 @@ page and backend.
   `destroyed_by_agent`, `idle`, `removed_by_application`, `application_stopped` or `node_restarted`. Delivery is at
   least once, like every execution event: deduplicate by `event.eventId`. Only a computer that was ready is reported:
   a computer removed while it started gives no event. After a crash of AutoByteus, a `COMPUTER_REMOVED`
-  (`node_restarted`) may name a computer whose `COMPUTER_READY` your backend never received. Without these handlers the
-  events are acknowledged and dropped, so an application that does not use computers is not affected.
+  (`node_restarted`) may name a computer whose `COMPUTER_READY` your backend never received, and a computer that was being
+  removed at that moment gives no `COMPUTER_REMOVED`. Events alone are therefore not your list: after your backend starts,
+  compare what it stored with `context.computers.list()`. Without these handlers the events are acknowledged and
+  dropped, so an application that does not use computers is not affected.
 - **Stop and removal.** When the user stops your application its computers are removed (`application_stopped`,
   delivered to your backend when the application runs again); when its package is removed they are removed without an
   event.
@@ -590,8 +592,9 @@ page and backend.
   `COMPUTERS_UNAVAILABLE` (an AutoByteus without computers for applications, one that cannot be reached, or a refusal).
 - **Trust.** A computer runs what the agent runs; the user can watch and take control of its screen in Studio's
   Computers tab and in your page. Treat what an agent reads on a web page as untrusted input, as everywhere.
-- **Versions.** Computers need the SDK release after 0.1.2 and the AutoByteus release that ships autobyteus-752 (their
-  row in the table above). An application built with an older SDK is not affected. A page built with the new SDK on an
+- **Versions.** Computers need an SDK release later than 0.1.2 and an AutoByteus later than 1.5.16-beta.1; the SDK
+  release adds its row to the [table above](#versions-and-compatibility). Until then only applications built from this
+  repository's SDK sources have them. An application built with an older SDK is not affected. A page built with the new SDK on an
   older AutoByteus gets `COMPUTERS_UNAVAILABLE` from `list()` and `connection-failed` from a screen, and an older
   backend host does not offer `context.computers`: say which AutoByteus version your application needs.
 

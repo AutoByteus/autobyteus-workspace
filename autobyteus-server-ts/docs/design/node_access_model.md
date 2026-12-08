@@ -75,9 +75,10 @@ allow-forms allow-modals` with everything it serves for a page (its assets, its 
 route). So its requests carry `Origin: null`, and the desktop still attaches the owner credential to them.
 
 - **Application page path:** `/application-pages/<applicationId>/<pageToken>`. The page's assets
-  (`/rest/application-pages/…/assets/*`), its backend gateway routes (`…/backend/{queries,commands,graphql,routes/*}`) and
-  its three WebSockets (`/ws/application-pages/…/backend/notifications`, `…/backend/routes/*`, `…/agent-communication/*`)
-  live only there. Studio gets the path from `GET /rest/applications/:applicationId/page` (`{ pagePath, entryAssetPath }`)
+  (`/rest/application-pages/…/assets/*`), its backend gateway routes (`…/backend/{queries,commands,graphql,routes/*}`), its
+  computer list (`…/computers`) and its four WebSockets (`/ws/application-pages/…/backend/notifications`,
+  `…/backend/routes/*`, `…/agent-communication/*`, `…/computers/:computerId/desktop`) live only there. The computer list
+  and screen are the owner's only (NAS-70, NAS-71). Studio gets the path from `GET /rest/applications/:applicationId/page` (`{ pagePath, entryAssetPath }`)
   and builds the iframe src and the bootstrap transport from it.
 - **Application page token:** `base64url(HMAC-SHA256(processSecret, applicationId))`, 43 characters; the secret is made at
   process start and never stored or logged, so a restart makes new tokens (`ApplicationPageTokens`). It is not a credential:

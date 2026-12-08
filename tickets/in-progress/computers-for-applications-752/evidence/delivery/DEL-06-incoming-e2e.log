@@ -1,0 +1,412 @@
+# DEL-06-incoming-e2e
+# commit 1f20f02568
+# command: env -i PATH="$PATH" HOME=/private/tmp/del752/home TMPDIR=/private/tmp/del752/tmp pnpm -C autobyteus-server-ts exec vitest run tests/e2e/context-files/context-file-size-limits-built-server.e2e.test.ts tests/e2e/projects/project-task-boundaries.e2e.test.ts --no-watch --maxWorkers=1
+Tue Dec  8 16:12:57 CET 2026
+16:12  up 6 days, 22:37, 9 users, load averages: 26.09 29.68 43.58
+! Corepack is about to download https://registry.npmjs.org/pnpm/-/pnpm-10.28.2.tgz
+
+ RUN  v4.1.12 /Users/normy/autobyteus_org/autobyteus-worktrees/computers-for-applications-752/autobyteus-server-ts
+
+Prisma schema loaded from prisma/schema.prisma
+Datasource "db": SQLite database "test.db" at "file:/Users/normy/autobyteus_org/autobyteus-worktrees/computers-for-applications-752/autobyteus-server-ts/tests/.tmp/server-data/db/test.db"
+
+Applying migration `20260203074245_init`
+Applying migration `20260208094000_add_external_channel_tables`
+Applying migration `20260209174500_add_channel_message_receipt_turn_id`
+Applying migration `20260209213000_remove_agent_conversation_tables`
+Applying migration `20260210101500_add_agent_avatar`
+Applying migration `20260210192000_add_agent_team_avatar`
+Applying migration `20260211214500_add_sync_columns_and_tombstones`
+Applying migration `20260212070000_remove_workflow_definition`
+Applying migration `20260309103000_add_channel_binding_launch_preset`
+Applying migration `20260310153000_add_channel_binding_team_definition_id`
+Applying migration `20260331102000_remove_channel_bindings_table`
+Applying migration `20260331130000_receipt_lifecycle_and_remove_channel_idempotency`
+Applying migration `20260517090000_add_app_data_migration_records`
+Applying migration `20260624090000_add_token_usage_ledger_events`
+Applying migration `20260625193000_token_usage_component_pricing_explainability`
+Applying migration `20260629120000_add_token_usage_display_fields`
+Applying migration `20260702093000_token_usage_execution_address`
+Applying migration `20260726090000_add_secret_vault`
+Applying migration `20260730090000_add_token_usage_provider_name`
+Applying migration `20260801090000_token_usage_member_display_name`
+Applying migration `20260814090000_team_run_execution_tree_v1`
+Applying migration `20260819090000_add_token_usage_run_records`
+Applying migration `20260820090000_redesign_app_data_migration_summary`
+Applying migration `20260822090000_add_token_usage_analytics`
+Applying migration `20260923130000_add_claude_sdk_usage_state`
+Applying migration `20260924120000_remove_external_channel_tables`
+Applying migration `20261009120000_token_meter_context_readings`
+
+Database reset successful
+
+The following migration(s) have been applied:
+
+migrations/
+  └─ 20260203074245_init/
+    └─ migration.sql
+  └─ 20260208094000_add_external_channel_tables/
+    └─ migration.sql
+  └─ 20260209174500_add_channel_message_receipt_turn_id/
+    └─ migration.sql
+  └─ 20260209213000_remove_agent_conversation_tables/
+    └─ migration.sql
+  └─ 20260210101500_add_agent_avatar/
+    └─ migration.sql
+  └─ 20260210192000_add_agent_team_avatar/
+    └─ migration.sql
+  └─ 20260211214500_add_sync_columns_and_tombstones/
+    └─ migration.sql
+  └─ 20260212070000_remove_workflow_definition/
+    └─ migration.sql
+  └─ 20260309103000_add_channel_binding_launch_preset/
+    └─ migration.sql
+  └─ 20260310153000_add_channel_binding_team_definition_id/
+    └─ migration.sql
+  └─ 20260331102000_remove_channel_bindings_table/
+    └─ migration.sql
+  └─ 20260331130000_receipt_lifecycle_and_remove_channel_idempotency/
+    └─ migration.sql
+  └─ 20260517090000_add_app_data_migration_records/
+    └─ migration.sql
+  └─ 20260624090000_add_token_usage_ledger_events/
+    └─ migration.sql
+  └─ 20260625193000_token_usage_component_pricing_explainability/
+    └─ migration.sql
+  └─ 20260629120000_add_token_usage_display_fields/
+    └─ migration.sql
+  └─ 20260702093000_token_usage_execution_address/
+    └─ migration.sql
+  └─ 20260726090000_add_secret_vault/
+    └─ migration.sql
+  └─ 20260730090000_add_token_usage_provider_name/
+    └─ migration.sql
+  └─ 20260801090000_token_usage_member_display_name/
+    └─ migration.sql
+  └─ 20260814090000_team_run_execution_tree_v1/
+    └─ migration.sql
+  └─ 20260819090000_add_token_usage_run_records/
+    └─ migration.sql
+  └─ 20260820090000_redesign_app_data_migration_summary/
+    └─ migration.sql
+  └─ 20260822090000_add_token_usage_analytics/
+    └─ migration.sql
+  └─ 20260923130000_add_claude_sdk_usage_state/
+    └─ migration.sql
+  └─ 20260924120000_remove_external_channel_tables/
+    └─ migration.sql
+  └─ 20261009120000_token_meter_context_readings/
+    └─ migration.sql
+
+(node:74489) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+stdout | tests/e2e/projects/project-task-boundaries.e2e.test.ts
+AgentFactory (Singleton) initialized.
+
+stdout | tests/e2e/projects/project-task-boundaries.e2e.test.ts > Project Task production HTTP boundaries
+Platform detection: Windows=false
+App root directory: /Users/normy/autobyteus_org/autobyteus-worktrees/computers-for-applications-752/autobyteus-server-ts
+App data directory: /Users/normy/autobyteus_org/autobyteus-worktrees/computers-for-applications-752/autobyteus-server-ts/tests/.tmp/server-data
+Custom app data directory set to: /private/tmp/del752/tmp/project-task-http-e2e-hQkupo
+Updated config file path to /private/tmp/del752/tmp/project-task-http-e2e-hQkupo/.env
+Successfully registered tool definition: 'get_project_task'
+Successfully registered tool definition: 'list_projects'
+Successfully registered tool definition: 'list_project_tasks'
+Successfully registered tool definition: 'search_project_tasks'
+Successfully registered tool definition: 'create_project'
+Successfully registered tool definition: 'update_project'
+Successfully registered tool definition: 'create_task'
+Successfully registered tool definition: 'update_task'
+Loading environment from: /private/tmp/del752/tmp/project-task-http-e2e-hQkupo/.env
+◇ injected env (2) from ../../../../../../private/tmp/del752/tmp/project-task-http-e2e-hQkupo/.env // tip: ◈ secrets for agents [www.dotenvx.com]
+Environment variables loaded successfully
+Server public base URL configured to: http://127.0.0.1:8000
+=== Starting logging configuration ===
+Logging config file is ignored in Node.js: /Users/normy/autobyteus_org/autobyteus-worktrees/computers-for-applications-752/autobyteus-server-ts/logging_config.ini
+============================================================
+SERVER PUBLIC URL: http://127.0.0.1:8000
+APP ROOT DIRECTORY: /Users/normy/autobyteus_org/autobyteus-worktrees/computers-for-applications-752/autobyteus-server-ts
+APP DATA DIRECTORY: /private/tmp/del752/tmp/project-task-http-e2e-hQkupo
+DB DIRECTORY: /private/tmp/del752/tmp/project-task-http-e2e-hQkupo/db
+LOGS DIRECTORY: /private/tmp/del752/tmp/project-task-http-e2e-hQkupo/logs
+DOWNLOAD DIRECTORY: /private/tmp/del752/tmp/project-task-http-e2e-hQkupo/download
+MEMORY DIRECTORY: /private/tmp/del752/tmp/project-task-http-e2e-hQkupo/memory
+============================================================
+Initialized server settings service with 40 predefined settings
+
+stdout | tests/e2e/projects/project-task-boundaries.e2e.test.ts > Project Task production HTTP boundaries
+CachedMcpServerConfigProvider initialized with a full in-memory cache strategy.
+
+stdout | tests/e2e/projects/project-task-boundaries.e2e.test.ts > Project Task production HTTP boundaries
+AgentRunManager initialized.
+
+stdout | tests/e2e/projects/project-task-boundaries.e2e.test.ts > Project Task production HTTP boundaries
+AgentRunManager initialized.
+
+stderr | tests/e2e/projects/project-task-boundaries.e2e.test.ts > Project Task production HTTP boundaries
+[2026-12-08T15:13:08.322Z] [WARN] [computers] The computer start sweep did not finish: NodeIdentityNotMigratedError: This node's identity is waiting for its data migration.
+
+stdout | tests/e2e/projects/project-task-boundaries.e2e.test.ts > Project Task production HTTP boundaries
+Loading workspace packages to trigger registration...
+
+stdout | tests/e2e/projects/project-task-boundaries.e2e.test.ts > Project Task production HTTP boundaries
+Successfully loaded workspace packages.
+
+stdout | tests/e2e/projects/project-task-boundaries.e2e.test.ts > Project Task production HTTP boundaries
+Creating temp workspace at: /private/tmp/del752/tmp/project-task-http-e2e-hQkupo/temp_workspace
+Created metadata-only FileSystemWorkspace at /private/tmp/del752/tmp/project-task-http-e2e-hQkupo/temp_workspace.
+Initialized TempWorkspace at /private/tmp/del752/tmp/project-task-http-e2e-hQkupo/temp_workspace with fixed ID 'temp_ws_default'
+Temp workspace created and cached with ID: temp_ws_default
+
+stdout | tests/e2e/projects/project-task-boundaries.e2e.test.ts > Project Task production HTTP boundaries
+Registering agent customization processors...
+Input processor definition 'WorkspacePathSanitizationProcessor' (class: 'WorkspacePathSanitizationProcessor') registered successfully.
+Registered input processor 'WorkspacePathSanitizationProcessor'.
+Input processor definition 'UserInputContextBuildingProcessor' (class: 'UserInputContextBuildingProcessor') registered successfully.
+Registered input processor 'UserInputContextBuildingProcessor'.
+LLM response processor definition 'MediaUrlTransformerProcessor' (class: 'MediaUrlTransformerProcessor') registered successfully.
+Registered LLM response processor 'MediaUrlTransformerProcessor'.
+Agent customization processor registration complete.
+
+stdout | tests/e2e/projects/project-task-boundaries.e2e.test.ts > Project Task production HTTP boundaries
+Successfully registered tool definition: 'read_file'
+Successfully registered tool definition: 'write_file'
+Successfully registered tool definition: 'edit_file'
+Successfully registered tool definition: 'run_bash'
+Successfully registered tool definition: 'search_web'
+Successfully registered tool definition: 'download_media'
+Successfully registered tool definition: 'read_url'
+
+stdout | tests/e2e/projects/project-task-boundaries.e2e.test.ts > Project Task production HTTP boundaries
+Registered required tool unit: Core Tools
+
+stdout | tests/e2e/projects/project-task-boundaries.e2e.test.ts > Project Task production HTTP boundaries
+Successfully registered tool definition: 'list_projects'
+Successfully registered tool definition: 'list_project_tasks'
+Successfully registered tool definition: 'search_project_tasks'
+Successfully registered tool definition: 'create_project'
+Successfully registered tool definition: 'update_project'
+Successfully registered tool definition: 'create_task'
+Successfully registered tool definition: 'update_task'
+
+stderr | tests/e2e/projects/project-task-boundaries.e2e.test.ts > Project Task production HTTP boundaries
+Overwriting existing tool definition for name: 'list_projects'
+Overwriting existing tool definition for name: 'list_project_tasks'
+Overwriting existing tool definition for name: 'search_project_tasks'
+Overwriting existing tool definition for name: 'create_project'
+Overwriting existing tool definition for name: 'update_project'
+Overwriting existing tool definition for name: 'create_task'
+Overwriting existing tool definition for name: 'update_task'
+
+stdout | tests/e2e/projects/project-task-boundaries.e2e.test.ts > Project Task production HTTP boundaries
+Registered required tool unit: Project Task Tools
+
+stdout | tests/e2e/projects/project-task-boundaries.e2e.test.ts > Project Task production HTTP boundaries
+Successfully registered tool definition: 'delegate_task'
+
+stdout | tests/e2e/projects/project-task-boundaries.e2e.test.ts > Project Task production HTTP boundaries
+Registered required tool unit: Task Delegation Tools
+
+stdout | tests/e2e/projects/project-task-boundaries.e2e.test.ts > Project Task production HTTP boundaries
+Successfully registered tool definition: 'generate_image'
+Successfully registered tool definition: 'edit_image'
+Successfully registered tool definition: 'generate_speech'
+Successfully registered tool definition: 'generate_video'
+
+stdout | tests/e2e/projects/project-task-boundaries.e2e.test.ts > Project Task production HTTP boundaries
+Registered required tool unit: Media Tools
+
+stdout | tests/e2e/projects/project-task-boundaries.e2e.test.ts > Project Task production HTTP boundaries
+Successfully registered tool definition: 'send_message_to'
+Successfully registered tool definition: 'get_handoff_rules'
+
+stdout | tests/e2e/projects/project-task-boundaries.e2e.test.ts > Project Task production HTTP boundaries
+Registered required tool unit: Agent Communication Tools
+
+stdout | tests/e2e/projects/project-task-boundaries.e2e.test.ts > Project Task production HTTP boundaries
+Successfully registered tool definition: 'publish_artifacts'
+
+stdout | tests/e2e/projects/project-task-boundaries.e2e.test.ts > Project Task production HTTP boundaries
+Registered required tool unit: Published Artifact Tools
+
+stdout | tests/e2e/projects/project-task-boundaries.e2e.test.ts > Project Task production HTTP boundaries
+Successfully registered tool definition: 'list_available_agents'
+Successfully registered tool definition: 'list_peer_nodes'
+Successfully registered tool definition: 'list_running_agents'
+
+stdout | tests/e2e/projects/project-task-boundaries.e2e.test.ts > Project Task production HTTP boundaries
+Registered required tool unit: Agent Discovery Tools
+
+stdout | tests/e2e/projects/project-task-boundaries.e2e.test.ts > Project Task production HTTP boundaries
+Successfully registered tool definition: 'create_computer'
+Successfully registered tool definition: 'run_in_computer'
+Successfully registered tool definition: 'destroy_computer'
+
+stdout | tests/e2e/projects/project-task-boundaries.e2e.test.ts > Project Task production HTTP boundaries
+Registered required tool unit: Computer Tools
+
+stdout | tests/e2e/projects/project-task-boundaries.e2e.test.ts > Project Task production HTTP boundaries
+Successfully registered tool definition: 'search_memory'
+
+stdout | tests/e2e/projects/project-task-boundaries.e2e.test.ts > Project Task production HTTP boundaries
+Registered required tool unit: Memory Tools
+
+stdout | tests/e2e/projects/project-task-boundaries.e2e.test.ts > Project Task production HTTP boundaries
+Successfully registered tool definition: 'list_available_agent_runtimes'
+Successfully registered tool definition: 'submit_launch_choices'
+Successfully registered tool definition: 'submit_runtime_switch'
+
+stdout | tests/e2e/projects/project-task-boundaries.e2e.test.ts > Project Task production HTTP boundaries
+Registered required tool unit: Agent Runtime Tools
+
+stdout | tests/e2e/projects/project-task-boundaries.e2e.test.ts > Project Task production HTTP boundaries
+Registered required tool unit: Browser Tools
+
+stdout | tests/e2e/projects/project-task-boundaries.e2e.test.ts > Project Task production HTTP boundaries
+Successfully registered tool definition: 'search_web'
+
+stderr | tests/e2e/projects/project-task-boundaries.e2e.test.ts > Project Task production HTTP boundaries
+Overwriting existing tool definition for name: 'search_web'
+
+stdout | tests/e2e/projects/project-task-boundaries.e2e.test.ts > Project Task production HTTP boundaries
+Registered required tool unit: Search Tools
+
+stderr | tests/e2e/projects/project-task-boundaries.e2e.test.ts > Project Task production HTTP boundaries > API-FILES: multipart bytes, saved ownership, typed deltas and Done survive reader reconstruction
+Node request refused NODE_CREDENTIAL_INVALID /rest/projects/project_f9697606-fa5c-43c8-bb76-804bf1baf2a4/tasks/project_task_fe063c9b-da0a-47ad-a08c-1721ee757eee/context-files/ctx_81cc2ca6c39c__note.txt from 127.0.0.1
+
+stdout | tests/e2e/projects/project-task-boundaries.e2e.test.ts > Project Task production HTTP boundaries > API-MCP collision: selected protected list_projects adapter wins over a configured MCP name
+Successfully registered tool definition: 'list_projects'
+
+stderr | tests/e2e/projects/project-task-boundaries.e2e.test.ts > Project Task production HTTP boundaries > API-MCP collision: selected protected list_projects adapter wins over a configured MCP name
+Overwriting existing tool definition for name: 'list_projects'
+Configured MCP tool 'list_projects' was not exposed because it collides with a protected Agent Tools MCP adapter.
+
+stdout | tests/e2e/projects/project-task-boundaries.e2e.test.ts > Project Task production HTTP boundaries > API-MCP collision: selected protected list_projects adapter wins over a configured MCP name
+Successfully registered tool definition: 'list_projects'
+
+stderr | tests/e2e/projects/project-task-boundaries.e2e.test.ts > Project Task production HTTP boundaries > API-MCP collision: selected protected list_projects adapter wins over a configured MCP name
+Overwriting existing tool definition for name: 'list_projects'
+
+stdout | tests/e2e/projects/project-task-boundaries.e2e.test.ts > Project Task production HTTP boundaries > API-MCP collision: selected protected create_project adapter wins over a configured MCP name
+Successfully registered tool definition: 'create_project'
+
+stderr | tests/e2e/projects/project-task-boundaries.e2e.test.ts > Project Task production HTTP boundaries > API-MCP collision: selected protected create_project adapter wins over a configured MCP name
+Overwriting existing tool definition for name: 'create_project'
+Configured MCP tool 'create_project' was not exposed because it collides with a protected Agent Tools MCP adapter.
+
+stdout | tests/e2e/projects/project-task-boundaries.e2e.test.ts > Project Task production HTTP boundaries > API-MCP collision: selected protected create_project adapter wins over a configured MCP name
+Successfully registered tool definition: 'create_project'
+
+stderr | tests/e2e/projects/project-task-boundaries.e2e.test.ts > Project Task production HTTP boundaries > API-MCP collision: selected protected create_project adapter wins over a configured MCP name
+Overwriting existing tool definition for name: 'create_project'
+
+stdout | tests/e2e/projects/project-task-boundaries.e2e.test.ts > Project Task production HTTP boundaries > API-MCP collision: selected protected update_project adapter wins over a configured MCP name
+Successfully registered tool definition: 'update_project'
+
+stderr | tests/e2e/projects/project-task-boundaries.e2e.test.ts > Project Task production HTTP boundaries > API-MCP collision: selected protected update_project adapter wins over a configured MCP name
+Overwriting existing tool definition for name: 'update_project'
+Configured MCP tool 'update_project' was not exposed because it collides with a protected Agent Tools MCP adapter.
+
+stdout | tests/e2e/projects/project-task-boundaries.e2e.test.ts > Project Task production HTTP boundaries > API-MCP collision: selected protected update_project adapter wins over a configured MCP name
+Successfully registered tool definition: 'update_project'
+
+stderr | tests/e2e/projects/project-task-boundaries.e2e.test.ts > Project Task production HTTP boundaries > API-MCP collision: selected protected update_project adapter wins over a configured MCP name
+Overwriting existing tool definition for name: 'update_project'
+
+stdout | tests/e2e/projects/project-task-boundaries.e2e.test.ts > Project Task production HTTP boundaries > API-AGG: public registration is not mkdir; failed aggregate save preserves registry and prior records
+GraphQL mutation to create workspace metadata
+Creating new workspace for rootPath: /private/tmp/del752/tmp/project-task-http-e2e-hQkupo/not-created-folder/../not-created-folder
+Created metadata-only FileSystemWorkspace at /private/tmp/del752/tmp/project-task-http-e2e-hQkupo/not-created-folder.
+
+stdout | tests/e2e/projects/project-task-boundaries.e2e.test.ts > Project Task production HTTP boundaries > API-AGG: public registration is not mkdir; failed aggregate save preserves registry and prior records
+Workspace path refused (missing): No folder exists at the workspace path. (/private/tmp/del752/tmp/project-task-http-e2e-hQkupo/not-created-folder/../not-created-folder)
+
+stdout | tests/e2e/projects/project-task-boundaries.e2e.test.ts > Project Task production HTTP boundaries > API-AGG: public registration is not mkdir; failed aggregate save preserves registry and prior records
+GraphQL mutation to create workspace metadata
+Creating new workspace for rootPath: /private/tmp/del752/tmp/project-task-http-e2e-hQkupo/registered-folder/../registered-folder
+Created metadata-only FileSystemWorkspace at /private/tmp/del752/tmp/project-task-http-e2e-hQkupo/registered-folder.
+
+stdout | tests/e2e/projects/project-task-boundaries.e2e.test.ts > Project Task production HTTP boundaries > API-AGG: public registration is not mkdir; failed aggregate save preserves registry and prior records
+Created and registered workspace ID: agent_ws_46b27a09d3883b988b69c610dd8958a8ce8aaa55abc7f8266743475e1adea47a
+
+stdout | tests/e2e/projects/project-task-boundaries.e2e.test.ts > Project Task production HTTP boundaries > API-AGG: public registration is not mkdir; failed aggregate save preserves registry and prior records
+GraphQL mutation to remove registered workspace
+
+stdout | tests/e2e/projects/project-task-boundaries.e2e.test.ts > Project Task production HTTP boundaries > API-AGG: public registration is not mkdir; failed aggregate save preserves registry and prior records
+Closing FileSystemWorkspace agent_ws_46b27a09d3883b988b69c610dd8958a8ce8aaa55abc7f8266743475e1adea47a
+
+stdout | tests/e2e/projects/project-task-boundaries.e2e.test.ts > Project Task production HTTP boundaries > E-006: path links retain descriptions; lists replace, blanks and [] clear only associations
+GraphQL mutation to create workspace metadata
+Creating new workspace for rootPath: /private/tmp/del752/tmp/project-task-http-e2e-hQkupo/tool-workspace-a
+Created metadata-only FileSystemWorkspace at /private/tmp/del752/tmp/project-task-http-e2e-hQkupo/tool-workspace-a.
+
+stdout | tests/e2e/projects/project-task-boundaries.e2e.test.ts > Project Task production HTTP boundaries > E-006: path links retain descriptions; lists replace, blanks and [] clear only associations
+Created and registered workspace ID: agent_ws_be9feaecbcc55bfe1bb91c1822d2bdefa4e957e2620f0a696b93510d51d20df0
+
+stdout | tests/e2e/projects/project-task-boundaries.e2e.test.ts > Project Task production HTTP boundaries > E-006: path links retain descriptions; lists replace, blanks and [] clear only associations
+GraphQL mutation to create workspace metadata
+Creating new workspace for rootPath: /private/tmp/del752/tmp/project-task-http-e2e-hQkupo/tool-workspace-b
+Created metadata-only FileSystemWorkspace at /private/tmp/del752/tmp/project-task-http-e2e-hQkupo/tool-workspace-b.
+
+stdout | tests/e2e/projects/project-task-boundaries.e2e.test.ts > Project Task production HTTP boundaries > E-006: path links retain descriptions; lists replace, blanks and [] clear only associations
+Created and registered workspace ID: agent_ws_dde65df9ecbbbf41c83f8ea70e6cc39445077c34e1fca2f95ed50a6334abfdda
+
+stdout | tests/e2e/projects/project-task-boundaries.e2e.test.ts > Project Task production HTTP boundaries > E-006: path links retain descriptions; lists replace, blanks and [] clear only associations
+GraphQL mutation to create workspace metadata
+Creating new workspace for rootPath: /private/tmp/del752/tmp/project-task-http-e2e-hQkupo/tool-workspace-c
+Created metadata-only FileSystemWorkspace at /private/tmp/del752/tmp/project-task-http-e2e-hQkupo/tool-workspace-c.
+
+stdout | tests/e2e/projects/project-task-boundaries.e2e.test.ts > Project Task production HTTP boundaries > E-006: path links retain descriptions; lists replace, blanks and [] clear only associations
+Created and registered workspace ID: agent_ws_1c5b30bbda875d62d08b022513346d49f1f86c2245f70cafbce7ca25ee487936
+
+stdout | tests/e2e/projects/project-task-boundaries.e2e.test.ts > Project Task production HTTP boundaries > E-006: path links retain descriptions; lists replace, blanks and [] clear only associations
+GraphQL mutation to remove registered workspace
+
+stdout | tests/e2e/projects/project-task-boundaries.e2e.test.ts > Project Task production HTTP boundaries > E-006: path links retain descriptions; lists replace, blanks and [] clear only associations
+Closing FileSystemWorkspace agent_ws_1c5b30bbda875d62d08b022513346d49f1f86c2245f70cafbce7ca25ee487936
+
+stderr | tests/e2e/projects/project-task-boundaries.e2e.test.ts > Project Task production HTTP boundaries > CMT-API-002: a parent's close names the part it could not close (damaged run data) in partsNotClosed, next to closedParts; the field is absent when every part closes (task-comments AC-009, autobyteus-187)
+TASK_PART_CLOSE_FAILED {
+  projectId: 'project_642c896a-a32b-4957-b20a-c7ccf7d01485',
+  taskId: 'project_task_cf723b86-b0ab-4b8e-b72d-32783b67b306',
+  partTaskId: 'project_task_dc8229a9-4bec-4607-a83f-bc1f63264fc5',
+  error: "Expected property name or '}' in JSON at position 2 (line 1 column 3)"
+}
+
+stdout | tests/e2e/projects/project-task-boundaries.e2e.test.ts > Project Task production HTTP boundaries > E-007: current Projects/Tasks/context/assignments/history/registry/folders survive metadata/list patches and reader reconstruction
+GraphQL mutation to create workspace metadata
+Creating new workspace for rootPath: /private/tmp/del752/tmp/project-task-http-e2e-hQkupo/protected-source
+Created metadata-only FileSystemWorkspace at /private/tmp/del752/tmp/project-task-http-e2e-hQkupo/protected-source.
+
+stdout | tests/e2e/projects/project-task-boundaries.e2e.test.ts > Project Task production HTTP boundaries > E-007: current Projects/Tasks/context/assignments/history/registry/folders survive metadata/list patches and reader reconstruction
+Created and registered workspace ID: agent_ws_5bfa02b2280b1e47e465e3c3fbe9f3f40e06690aa3c9b0aa34a68f19c7b614c8
+
+stderr | tests/e2e/projects/project-task-boundaries.e2e.test.ts > Project Task production HTTP boundaries > E-007: current Projects/Tasks/context/assignments/history/registry/folders survive metadata/list patches and reader reconstruction
+TASK_AGENT_RESOURCES_UNAVAILABLE {
+  taskId: 'project_task_dc8229a9-4bec-4607-a83f-bc1f63264fc5',
+  file: '/private/tmp/del752/tmp/project-task-http-e2e-hQkupo/projects/project_642c896a-a32b-4957-b20a-c7ccf7d01485/tasks/project_task_dc8229a9-4bec-4607-a83f-bc1f63264fc5/agent_run_resources.json',
+  message: "Agent run resource data could not be read (/private/tmp/del752/tmp/project-task-http-e2e-hQkupo/projects/project_642c896a-a32b-4957-b20a-c7ccf7d01485/tasks/project_task_dc8229a9-4bec-4607-a83f-bc1f63264fc5/agent_run_resources.json: Expected property name or '}' in JSON at position 2 (line 1 column 3)). Fix or restore the file and restart the app; other features keep working."
+}
+
+stdout | tests/e2e/projects/project-task-boundaries.e2e.test.ts > Project Task production HTTP boundaries
+Owned HTTP fixture cleanup: Studio/MCP listeners closed, data directory removed.
+
+ ✓ tests/e2e/projects/project-task-boundaries.e2e.test.ts (18 tests) 14293ms
+     ✓ API-FILES: multipart bytes, saved ownership, typed deltas and Done survive reader reconstruction  563ms
+     ✓ E-005: selected HTTP and native Project create/patch save defaults and reject invalid input atomically  762ms
+     ✓ E-006: path links retain descriptions; lists replace, blanks and [] clear only associations  1320ms
+     ✓ CTX-E2E-002: invalid context_files fail with a path-naming error and change nothing, including no DONE closure (AC-004, 005, 008)  1800ms
+     ✓ TKD-API-001: keys as Task IDs, depends_on by key / any case / long ID, rejected dependencies write nothing, blocked Tasks start, a deleted Project's keys stay unknown (AC-020, 022, 024, 025, 027)  2168ms
+     ✓ POF-API-001: part_of by key / any case / long ID, "" clears, omitted keeps; partOf / parts in numeric key order; refusals write nothing; a parent's DONE / CANCELLED closes its open parts and lists them; reopen, repeats and a part's close never cascade (task-part-of AC-003, 004, 006, 014, 015, 018)  2539ms
+     ✓ CMT-API-001: update_task add_comment by key / any case / long ID appends numbered comments, never the description; DONE + comment is one write; blank, wrong-shape and unknown are refused with nothing written; list_project_tasks shows the texts (task-comments AC-001, AC-005, AC-008)  1420ms
+     ✓ TTL-API-001: a Task title is required, trimmed and kept whole however long; update_task changes it; refusals write nothing (MCP equals native; GraphQL the same)  1752ms
+     ✓ GET-API-001: get_project_task returns one Task in full by key in any case or long ID; another Project's or an unknown Task is TASK_NOT_FOUND; arguments are checked (MCP equals native)  315ms
+ ✓ tests/e2e/context-files/context-file-size-limits-built-server.e2e.test.ts (11 tests | 3 skipped) 5463ms
+
+ Test Files  2 passed (2)
+      Tests  26 passed | 3 skipped (29)
+   Start at  16:12:58
+   Duration  29.49s (transform 6.98s, setup 145ms, import 9.05s, tests 19.76s, environment 0ms)
+
+exit=0
+Tue Dec  8 16:13:28 CET 2026

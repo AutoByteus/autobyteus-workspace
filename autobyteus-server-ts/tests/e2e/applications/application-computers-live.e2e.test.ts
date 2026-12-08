@@ -28,7 +28,7 @@
  * runs use the scripted AGY CLI (`CALL_TOOL:`; each tool result read from its tool log, AGY_FAKE_TOOL_LOG). Plain
  * computers run the release's pinned desktop image (`docker/system-level.json`), which must be pulled. The idle limit
  * is shortened to COMPUTER_PROBE_IDLE_MINUTES (default 3) by a module hook in the built server's process
- * (`tests/fixtures/application-computers/short-idle-hook.mjs`, NODE_OPTIONS), as TESTING.md § Computers allows. The
+ * (`tests/fixtures/application-computers/short-idle-hook.mjs`, NODE_OPTIONS), as autobyteus-752 AC-006 allows. The
  * page's screen is read and driven by a minimal RFB client over the real WebSocket route, as the SDK's noVNC does. No
  * model, no account, no key; nothing value-bearing is printed or stored.
  *

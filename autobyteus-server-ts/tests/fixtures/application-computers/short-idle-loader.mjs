@@ -1,5 +1,5 @@
 // The loader `short-idle-hook.mjs` registers: the idle limit of the built computer settings, shortened for a test.
-const minutes = Number(process.env.COMPUTER_PROBE_IDLE_MINUTES ?? "2");
+const minutes = Number(process.env.COMPUTER_PROBE_IDLE_MINUTES ?? "3");
 
 export async function load(url, context, nextLoad) {
   const result = await nextLoad(url, context);

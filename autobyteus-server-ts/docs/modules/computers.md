@@ -151,8 +151,10 @@ Every state change happens in the manager's one serialized queue, as a compare-a
 
 Accepted limits: a crash after the `ready` write and before the application's journal append gives the application a
 `removed` (`node_restarted`) at the next start for a computer it never saw ready (chosen over the opposite, a `ready`
-with no `removed`). A computer with AutoByteus removed while it pairs can leave a `computer`-marked peer whose
-container is gone until the next start sweep, as before. The start sweep removes every container labelled with this
+with no `removed`). A node that stops while it removes a ready computer sends no `removed` for it: the record stays
+`removing`, and the start sweep announces only records still `ready`. The application reconciles with `list()`. A
+computer with AutoByteus removed while it pairs can leave a `computer`-marked peer whose container is gone until the
+next start sweep, as before. The start sweep removes every container labelled with this
 node, so a computer created while it still runs (a run resumed at start) would be removed with them (pre-existing,
 FU-752-03).
 
