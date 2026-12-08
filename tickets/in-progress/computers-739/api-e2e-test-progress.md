@@ -31,3 +31,13 @@
 | 2026-12-08 01:16 | API-L08 | Started |  | packaged app journey (isolated instance of the fresh build) |
 | 2026-12-08 01:45 | API-L08 | Completed | Pass | packaged app: staged pin, docker on PATH, plain START_FAILED on the shipped pin (release gate), tile View/Control in the real Studio |
 | 2026-12-08 01:50 | (round 1) | Completed | Pass | report and revision record written (95%); DEC-012 accepted risk; FU-739-06 added |
+| 2026-12-08 10:00 | (round 2) | Started |  | after merge 3a662cec26 + NAS fix; plan in the investigation's Round 2 Rerun Plan |
+| 2026-12-08 10:01 | (setup) | Started |  | node image autobyteus-local/autobyteus-server:739-r2 from 3a662cec26 code on chrome-vnc:739-default (background) |
+| 2026-12-08 03:40 | (setup) | Completed | Pass | Docker Hub unreachable (pull hangs; a full image build stalled 2 h and was stopped); node image 739-r2 = autobyteus-server:739 with the merged dist layered (deps unchanged: no lockfile/server package.json change; TESTING.md Docker nodes rule); routedProviderFor in its peer-pairing.js; host dist rebuilt at ffa3b05565 |
+| 2026-12-08 03:41 | API-L01..L07 | Started |  | round 2: the whole DSK suite, run 6 (background) |
+| 2026-12-08 04:10 | API-L01..L07 | Completed | Pass | run 6 (round 2): `Tests  7 passed (7)`; DSK-06 computerPeers [{computer: true, provider: null}] |
+| 2026-12-08 04:11 | API-L10 | Started |  | CMP-05/07/08 of computer-live.e2e.test.ts on a built host (dist at ffa3b05565), image 739-r2 |
+| 2026-12-08 04:20 | API-L10 | Completed | Pass | CMP-05, 07, 08: `Tests  3 passed \| 5 skipped (8)` |
+| 2026-12-08 04:21 | API-L11 | Started |  | panel probe CP-01..06 (both sides changed the probe file) |
+| 2026-12-08 04:30 | API-L11 | Completed | Pass | panel probe `"result": "Pass"`, CP-01..06 |
+| 2026-12-08 04:40 | (round 2) | Completed | Pass | report and revision record API-REV-002 updated |

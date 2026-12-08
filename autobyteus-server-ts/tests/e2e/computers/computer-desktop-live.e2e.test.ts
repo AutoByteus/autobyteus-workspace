@@ -22,8 +22,9 @@
  *   closes 4429.
  * - DSK-05 (AC-004 limit, SCN-A1): four runs create a computer at the same moment, all ready; a fifth run's is refused
  *   `COMPUTER_LIMIT_REACHED` with nothing created; each creator destroys its own.
- * - DSK-06 (AC-004 delegated work, SCN-A3; vault and node image): a computer with AutoByteus whose delegated run makes
- *   model calls for longer than the idle time is kept; after the run ends it is removed by the idle sweep.
+ * - DSK-06 (AC-004 delegated work, SCN-A3; vault and node image): a computer with AutoByteus, paired as a computer peer
+ *   with no network provider, whose delegated run makes model calls for longer than the idle time is kept; after the
+ *   run ends it is removed by the idle sweep.
  * - DSK-07 (SCN-001, SCN-A4, AC-002, REQ-012; vault): a Claude agent with the three tools and the skills
  *   `autobyteus-computers` and `browser-automation` is asked for a secret behind a sign-in page; it creates a computer,
  *   drives its Chromium with the browser-automation launcher, asks the user to sign in; the user (this test) types the
@@ -477,6 +478,9 @@ describe.skipIf(!READY)("a computer's screen and lifetime through the node's rea
     expect(made.ok, `${made.code}: ${made.message}`).toBe(true);
     const id = made.result!.computerId as string;
     const createdAt = Date.parse(recordOf(id)!.createdAt);
+    // The pairing (autobyteus-736's routed provider beside 739's mark): a computer's node is reached on this host's
+    // loopback, never through a network provider.
+    const computerPeers = ((await gql("{ peerNodes { computer provider } }")).peerNodes as Json[]).filter((p) => p.computer);
     const token = `long-${randomUUID().slice(0, 8)}`;
     const delegated = await callTool(run, "delegate_task", { recipient_address: made.result!.node.agents[0].address, node: id,
       description: "Run the command `sleep 25` with run_bash, nine times, one after another (each in its own call, and wait for each to finish). "
@@ -497,9 +501,10 @@ describe.skipIf(!READY)("a computer's screen and lifetime through the node's rea
     await until(async () => recordOf(id) === null && !(await exists(id)), "idle removal after the run", 300_000, 5_000);
     const removedAfterAnswerS = Math.round((Date.now() - answeredAt) / 1000);
     created.delete(id);
-    evidence("DSK-06", { model, workedS, aliveAtAnswer, removedAfterAnswerS, lastUsedAtSamples: samples,
+    evidence("DSK-06", { model, computerPeers, workedS, aliveAtAnswer, removedAfterAnswerS, lastUsedAtSamples: samples,
       peersLeft: ((await gql("{ peerNodes { computer } }")).peerNodes as Json[]).filter((p) => p.computer).length,
       foldersKept: fs.existsSync(path.join(dataDir, "computers", id, "workspace")) });
+    expect(computerPeers).toEqual([{ computer: true, provider: null }]);
     expect(answeredAt, "the delegated run answered").toBeGreaterThan(0);
     expect(workedS).toBeGreaterThan(150);
     expect(aliveAtAnswer).toBe("ready");

@@ -1,0 +1,101 @@
+{
+  "model": "claude-haiku-5-5",
+  "computerPeers": [
+    {
+      "computer": true,
+      "provider": null
+    }
+  ],
+  "workedS": 255,
+  "aliveAtAnswer": "ready",
+  "removedAfterAnswerS": 155,
+  "lastUsedAtSamples": [
+    {
+      "atS": 15,
+      "state": "ready",
+      "lastUsedAt": "2026-12-08T02:36:04.074Z"
+    },
+    {
+      "atS": 30,
+      "state": "ready",
+      "lastUsedAt": "2026-12-08T02:36:04.074Z"
+    },
+    {
+      "atS": 45,
+      "state": "ready",
+      "lastUsedAt": "2026-12-08T02:36:04.074Z"
+    },
+    {
+      "atS": 60,
+      "state": "ready",
+      "lastUsedAt": "2026-12-08T02:36:04.074Z"
+    },
+    {
+      "atS": 75,
+      "state": "ready",
+      "lastUsedAt": "2026-12-08T02:36:04.074Z"
+    },
+    {
+      "atS": 90,
+      "state": "ready",
+      "lastUsedAt": "2026-12-08T02:36:04.074Z"
+    },
+    {
+      "atS": 105,
+      "state": "ready",
+      "lastUsedAt": "2026-12-08T02:37:23.077Z"
+    },
+    {
+      "atS": 120,
+      "state": "ready",
+      "lastUsedAt": "2026-12-08T02:37:23.077Z"
+    },
+    {
+      "atS": 135,
+      "state": "ready",
+      "lastUsedAt": "2026-12-08T02:37:23.077Z"
+    },
+    {
+      "atS": 150,
+      "state": "ready",
+      "lastUsedAt": "2026-12-08T02:37:23.077Z"
+    },
+    {
+      "atS": 165,
+      "state": "ready",
+      "lastUsedAt": "2026-12-08T02:37:23.077Z"
+    },
+    {
+      "atS": 180,
+      "state": "ready",
+      "lastUsedAt": "2026-12-08T02:38:41.825Z"
+    },
+    {
+      "atS": 195,
+      "state": "ready",
+      "lastUsedAt": "2026-12-08T02:38:41.825Z"
+    },
+    {
+      "atS": 210,
+      "state": "ready",
+      "lastUsedAt": "2026-12-08T02:38:41.825Z"
+    },
+    {
+      "atS": 225,
+      "state": "ready",
+      "lastUsedAt": "2026-12-08T02:38:41.825Z"
+    },
+    {
+      "atS": 240,
+      "state": "ready",
+      "lastUsedAt": "2026-12-08T02:38:41.825Z"
+    },
+    {
+      "atS": 255,
+      "state": "ready",
+      "lastUsedAt": "2026-12-08T02:40:01.578Z"
+    }
+  ],
+  "peersLeft": 0,
+  "foldersKept": true
+}

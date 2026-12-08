@@ -1,0 +1,8 @@
+# API-R01c server typecheck at HEAD (after the merge, the NAS test changes and the DSK-06 edit)
+# command: pnpm -C autobyteus-server-ts typecheck
+# commit: ffa3b05565 + uncommitted DSK-06 edit; Node v22.23.1; date 2026-12-08T02:45:07Z
+
+[typecheck] server src (tsconfig.build.json): 0 errors, exit 0, 10.6s
+[typecheck] server tests (tsconfig.tests.json): 924 errors, exit 2, 29.7s
+[typecheck] production errors: 0; test-file errors: 924 in 291 files (baseline 924 in 291 files)
+[typecheck] PASS

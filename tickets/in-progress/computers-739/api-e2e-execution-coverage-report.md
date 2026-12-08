@@ -3,10 +3,12 @@
 ## Round
 
 - Coverage investigation: `tickets/in-progress/computers-739/api-e2e-coverage-investigation.md`
-- API/E2E revision record and current revision ID: `api-e2e-revision-record.md`, `API-REV-001`
+- API/E2E revision record and current revision ID: `api-e2e-revision-record.md`, `API-REV-002`
 - Test progress log: `api-e2e-test-progress.md`
-- Round and trigger: round 1, from `/code_reviewer` CRR-001 Pass. Code `e180c02607`; ticket HEAD `2b5b27791c` (only the panel probe and docs on top of the code).
-- Prior round reviewed: none
+- Round and trigger:
+  - Round 2: from `/code_reviewer` CRR-004 Pass, after the base merge. Merge `3a662cec26` of `origin/personal` `74c8df2408` (stable 1.5.15, 736 Your VPN), then `1884520f82` (the NAS-68/69 renumbering, tests and documents only). HEAD `ffa3b05565`; product code = `3a662cec26`. The rerun plan is in the investigation's Round 2 Rerun Plan.
+  - Round 1: from CRR-001, code `e180c02607`.
+- Prior round reviewed: round 1 (`API-REV-001`, Pass)
 - Deviations from the investigation's plan:
   - API-R00 reuses IMP-01 for the server typecheck, but my new test file needed its own run (API-R01b).
   - API-R09 (skill review) added.
@@ -29,13 +31,14 @@
 | ENV-1 | code `e180c02607` (HEAD `2b5b27791c`) + this round's uncommitted test files | macOS 26 arm64, Node 22.23.1 | repository suites | E2E under `env -i … HOME=<fresh temp>`; machine load 27–60 (other agents' work) |
 | ENV-2 | as ENV-1 | as ENV-1, Docker Desktop 29.0.1 (16 GiB, 10 CPUs) | In-process Studio server (`startStudioE2eRuntimeServer`: the real composition, gate and routes). Plain image mocked to `autobyteus-local/chrome-vnc:739-default` (c4fa37e080ba, browser-docker 186fbd6); idle time 2 min; node image `autobyteus-local/autobyteus-server:739` (3da7b7626151) | Test vault (no valid OpenAI key); scripted AGY; Claude `api-key` mode; skills from the skills worktree `a06a1eb` |
 | ENV-3 | `2b5b27791c` (code `e180c02607`), fresh `git clone --no-local` | as ENV-1 | `pnpm install --frozen-lockfile`; release-desktop's macOS ARM64 build and verify steps | no signing (runner secrets) |
+| ENV-5 (round 2) | HEAD `ffa3b05565` (product code = merge `3a662cec26`) | as ENV-2 | In-process host as ENV-2 (DSK), and a built host with `dist` built at HEAD (CMP). Node image `autobyteus-local/autobyteus-server:739-r2` = the implementation's `:739` with the merged `dist` layered over its server package. Dependencies are unchanged by the merge (no lockfile or server `package.json` change); Docker Hub did not answer, so no full image build | as ENV-2 |
 | ENV-4 | ENV-3's `AutoByteus.app` (1.5.15-beta.14) | as ENV-2 | isolated instance (`isolated-app start --app … --data-root /tmp/i739-*`), its own data, the test vault; the window driven over raw CDP | node setting `AUTOBYTEUS_COMPUTER_NODE_IMAGE=autobyteus-local/autobyteus-server:739`; the plain pin as shipped |
 
 ## Cases
 
 | Case ID | Criteria | Boundary / Surface | Command Or Steps | Env | Result | Evidence Files | Look For | Notes |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| API-R00 | all | implementation checks | Reused IMP-01..IMP-15 | — | Pass (reused) | (implementation handoff, Checks Run) | — | Code unchanged since `e180c02607` (`git diff --name-only e180c02607 HEAD` outside tickets: the panel probe only). Includes the whole unit suite (IMP-02), web suites (IMP-05/06), live PLC (IMP-08), CMP (IMP-09), migration (IMP-10), panel probe (IMP-11), browser-docker (IMP-12/13), rename search (IMP-14) |
+| API-R00 | all | implementation checks | Reused IMP-01..IMP-15; round 2 also IMP-16..IMP-19 (the merge's cheap gates, meeting-point tests, rename search, NAS IDs) | — | Pass (reused) | (implementation handoff, Checks Run) | — | Code unchanged since `e180c02607` (`git diff --name-only e180c02607 HEAD` outside tickets: the panel probe only). Includes the whole unit suite (IMP-02), web suites (IMP-05/06), live PLC (IMP-08), CMP (IMP-09), migration (IMP-10), panel probe (IMP-11), browser-docker (IMP-12/13), rename search (IMP-14) |
 | API-R01 | REQ-001, REQ-007 | cheap gates not run by implementation | `pnpm -C autobyteus-web codegen:check`; `pnpm -C autobyteus-web guard:web-boundary` | ENV-1 | Pass | `API-R01-cheap-gates.log` | `autobyteus-web/generated/graphql.ts is current.`; `[guard:web-boundary] Passed.` | — |
 | API-R01b | all | server typecheck with the new test file | `pnpm -C autobyteus-server-ts typecheck` | ENV-1 | Pass | `API-R01b-server-typecheck.log` | `test-file errors: 924 in 291 files (baseline 924 in 291 files)` | — |
 | API-R03 | all, tool units | whole `test:integration`, prerequisites prepared | `pnpm -C autobyteus-server-ts test:integration:prepare && pnpm -C autobyteus-server-ts test:integration` | ENV-1 | Pass | `API-R03-server-integration-suite.log` | `Test Files  99 passed \| 21 skipped (120)`, `Tests  572 passed \| 72 skipped (644)` | The reviewer's 21 ENOENT failures came from the missing prepare step |
@@ -55,6 +58,10 @@
 | API-L08 | SCN-A5, AC-006, REQ-007; packaged risks | packaged app (isolated instance) | `AUTOBYTEUS_TEST_VAULT=… node probes/api-e2e-packaged-app-computers.mjs --app=<fresh build's AutoByteus.app> --node-image=autobyteus-local/autobyteus-server:739 --output-dir=evidence/API-L08` | ENV-4 | Pass | `API-L08/API-L08-packaged-app-computers.json`, `.log`, `API-L08-tile-connected-view.png`, `API-L08-tile-control-typed.png` | `staged system-level.json: {"present":true,"equalToSource":true}`; `PATH resolves docker in: /usr/local/bin`; plain on the shipped pin `COMPUTER_START_FAILED` after 64 s (not DOCKER_UNAVAILABLE / IMAGE_UNKNOWN); tile `Connected · View only` → `Connected · Control`; `viewTypingReached: false`, `controlTypingReached: true` | The plain failure is the release gate (DEC-008); see Residual Risks |
 | API-L09 | AC-003 (Codex) | CMP-01's Codex turn with paid inference | — | — | Accepted Unverified Risk (DEC-012) | IMP-09 log | — | The test vault's OpenAI key is refused (`expired_secret_key`, checked 2026-12-07T20:38Z) |
 | API-E01 | — | diagnostic of my suite's RFB typing | `evidence/API-E01-rfb-typing-diagnostic/rfb-direct.mjs`, `click.mjs` against a test container's VNC port | ENV-2 | Cause found (test) | (scripts) | Chromium's window spans x 15..960 of 1920; the first click at 960 hit the desktop (`focus: Desktop`); inside the window, typing opens the address | Fixed in the suite (runs 3, 5) |
+| API-R01c | all | server typecheck at HEAD (round 2) | `pnpm -C autobyteus-server-ts typecheck` | ENV-5 | Pass | `API-R01c-server-typecheck-round2.log` | `test-file errors: 924 in 291 files (baseline 924 in 291 files)` | The NAS test changes and my DSK-06 edit |
+| API-L01..L07 (round 2) | as in round 1 | the whole DSK suite on the merged code | as API-L01, with `COMPUTER_DESKTOP_LIVE_E2E_NODE_IMAGE=autobyteus-local/autobyteus-server:739-r2` | ENV-5 | Pass (run 6) | `API-L-desktop-live/run6-round2/run6-vitest.log`, `DSK-0*.json` | `Tests  7 passed (7)`; DSK-06 `"computerPeers": [{"computer": true, "provider": null}]`, `workedS` 255, `removedAfterAnswerS` 155; DSK-04 403/4403/4429/4404; DSK-07 `secretReported: true` | Every case goes through the merged network admission; DSK-06 pairs through the hand-resolved `peer-pairing.ts` |
+| API-L10 | AC-004 (restart), 581 AC-003 (unpair), the shared-folder rule | CMP-05, CMP-07, CMP-08 of `computer-live.e2e.test.ts` on a built host | `env -i PATH HOME USER LOGNAME TMPDIR AUTOBYTEUS_TEST_VAULT=~/.autobyteus-test/vault RUN_COMPUTER_LIVE_E2E=1 COMPUTER_LIVE_E2E_IMAGE=autobyteus-local/autobyteus-server:739-r2 pnpm -C autobyteus-server-ts exec vitest run tests/e2e/computers/computer-live.e2e.test.ts --no-watch -t "CMP-0[578]"` | ENV-5 | Pass | `API-L10-cmp-round2/cmp-vitest.log`, `CMP-05.json`, `CMP-07.json`, `CMP-08.json` | `Tests  3 passed \| 5 skipped (8)` | The real start path, `peer-directory.ts` removal on unpair and on the start sweep |
+| API-L11 | AC-006 | the computers panel probe (both sides changed the file) | `node autobyteus-web/tests/e2e/computers-panel-probe.mjs --image=autobyteus-local/chrome-vnc:739-default --output-dir=…` | ENV-5 | Pass | `API-L11-panel-probe-round2/evidence.json`, `panel-probe.log`, `CP-*.png` | `"result": "Pass"`, `"failures": []` | Reruns IMP-11 at HEAD |
 
 Suite runs that were not valid evidence (in the progress log):
 - Run 1: the in-process host had no node identity readiness.
@@ -134,7 +141,7 @@ Suite runs that were not valid evidence (in the progress log):
 
 | Path / Test | Change | Case IDs |
 | --- | --- | --- |
-| `autobyteus-server-ts/tests/e2e/computers/computer-desktop-live.e2e.test.ts` (new; gated `RUN_COMPUTER_LIVE_E2E=1` + `COMPUTER_DESKTOP_LIVE_E2E_IMAGE`, `ANTIGRAVITY_CLI_COMMAND`; DSK-06/07 also the vault and `…_NODE_IMAGE` / `…_SKILLS`) | Added | API-L01..L07 |
+| `autobyteus-server-ts/tests/e2e/computers/computer-desktop-live.e2e.test.ts` (new; gated `RUN_COMPUTER_LIVE_E2E=1` + `COMPUTER_DESKTOP_LIVE_E2E_IMAGE`, `ANTIGRAVITY_CLI_COMMAND`; DSK-06/07 also the vault and `…_NODE_IMAGE` / `…_SKILLS`). Round 2: DSK-06 also asserts the computer peer's `provider: null` | Added (round 1), Updated (round 2) | API-L01..L07 |
 
 - Ticket probe (temporary, not a repository suite): `tickets/in-progress/computers-739/probes/api-e2e-packaged-app-computers.mjs`.
 - Added paths attached for proportional test-code review: `Yes`.
@@ -156,6 +163,7 @@ Suite runs that were not valid evidence (in the progress log):
 | Diagnostic containers (API-E01) | Yes | `docker rm -f -v` | none left |
 | Isolated instances and data roots | Yes | `isolated-app stop`; data roots under `/tmp/i739-*` removed. One stray instance from a probe parse error was stopped by its ID | `isolated-app list` shows none of mine |
 | Fresh-start clone `/tmp/cmp739api/fresh`, logs `/tmp/cmp739api` | Yes | removed after the evidence was copied | removed |
+| Image `autobyteus-local/autobyteus-server:739-r2` (round 2) | Yes | kept with the implementation's images for delivery's reruns; remove with them | kept |
 | Local images `autobyteus-local/chrome-vnc:739-default`, `:739-zh`, `autobyteus-local/autobyteus-server:739` | No (implementation's, kept for reruns) | kept for the test review round and delivery's step-11 checks | kept |
 
 ## Residual Risks
@@ -167,7 +175,13 @@ Suite runs that were not valid evidence (in the progress log):
 
 ## Latest Authoritative Result
 
-- Result: **`Pass`**
+- Result: **`Pass`** (round 2, after the base merge)
 - Accepted Unverified Risk: AC-003's Codex paid-inference turn (**DEC-012**).
+- Round 2:
+  - The meeting point of 736's routed provider and 739's computer pairing is proven live (DSK-06 `provider: null`).
+  - Every DSK case passes on the merged gate.
+  - CMP-05/07/08 pass on a built host.
+  - The panel probe passes.
+  - Still valid by the plan: the whole suites, the phone probe, the fresh-start build, the skill review, the packaged app.
 - Evidence decisions requested: CMP-01 Codex, 2026-12-07 → DEC-012.
 - Next recipient from `get_handoff_rules`: `/code_reviewer` (proportional test-code review)

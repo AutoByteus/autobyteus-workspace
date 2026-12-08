@@ -1,0 +1,159 @@
+{
+  "startedAt": "2026-12-08T02:44:03.127Z",
+  "result": "Pass",
+  "container": "autobyteus-probe-computers-panel-60f59257",
+  "cases": [
+    {
+      "id": "CP-01",
+      "name": "a ready computer's tile connects and draws its screen; a starting computer shows a card",
+      "ok": true,
+      "realTitle": "Computer cmp_probe60f59",
+      "startingText": "Computer cmp_starting01\nStarting…",
+      "canvas": {
+        "x": 781.28125,
+        "y": 129.171875,
+        "width": 292.71875,
+        "height": 164.640625
+      },
+      "status": "Connected · View only",
+      "modeLabel": "View only",
+      "streams": [
+        {
+          "computerId": "cmp_probe60f59",
+          "mode": "view"
+        }
+      ]
+    },
+    {
+      "id": "CP-01",
+      "name": "the node desktop error card shows, and its Retry asks again",
+      "ok": true,
+      "nodeErrorShown": true
+    },
+    {
+      "id": "CP-02",
+      "name": "Open computer on the successful card (only) focuses and connects its tile",
+      "ok": true,
+      "cardButtons": 1,
+      "cardLabel": "Open computer",
+      "newStreams": [
+        {
+          "computerId": "cmp_probe60f59",
+          "mode": "view"
+        }
+      ]
+    },
+    {
+      "id": "CP-06",
+      "name": "View sends no input; in Control, typing reaches the computer's Chromium",
+      "ok": true,
+      "afterView": [
+        "chrome://newtab/",
+        "chrome://omnibox-popup.top-chrome/",
+        "chrome://omnibox-popup.top-chrome/omnibox_popup_aim.html"
+      ],
+      "afterControl": [
+        "chrome://omnibox-popup.top-chrome/",
+        "about:blank#cmp739control",
+        "chrome://omnibox-popup.top-chrome/omnibox_popup_aim.html"
+      ],
+      "controlStatus": "Connected · Control",
+      "newStreams": [
+        {
+          "computerId": "cmp_probe60f59",
+          "mode": "control"
+        }
+      ]
+    },
+    {
+      "id": "CP-03",
+      "name": "a stream that ends gone shows its overlay and asks the node again; none listed shows the empty state",
+      "ok": true,
+      "goneText": "This computer was removed",
+      "askedB": 2,
+      "emptyText": "This run has no computers."
+    },
+    {
+      "id": "CP-04",
+      "name": "the list error shows with Retry; Retry asks again and shows the answer",
+      "ok": true,
+      "errorText": "Cannot get this run's computers.\nRetry",
+      "errorGone": true
+    },
+    {
+      "id": "CP-05",
+      "name": "zh-CN labels",
+      "ok": true,
+      "zhTitle": "电脑 cmp_probe60f59",
+      "zhCard": "打开电脑",
+      "zhEmpty": "此运行没有电脑。"
+    }
+  ],
+  "failures": [],
+  "browserErrors": [
+    "console: Failed to load resource: the server responded with a status of 500 (Internal Server Error)",
+    "console: Failed to load resource: the server responded with a status of 503 (Service Unavailable)",
+    "console: Failed to load resource: the server responded with a status of 503 (Service Unavailable)",
+    "console: Failed to load resource: the server responded with a status of 503 (Service Unavailable)",
+    "console: Failed to load resource: the server responded with a status of 503 (Service Unavailable)",
+    "console: Failed to load resource: the server responded with a status of 503 (Service Unavailable)",
+    "console: Failed to load resource: the server responded with a status of 503 (Service Unavailable)",
+    "console: Failed to load resource: the server responded with a status of 503 (Service Unavailable)",
+    "console: Failed to fetch all workspace metadata: ApolloError: Response not successful: Received status code 503\n    at new ApolloError2 (http://127.0.0.1:57486/_nuxt/node_modules/.cache/vite/client/deps/chunk-7JFNNDH2.js?v=400259ad:3056:26)\n    at http://127.0.0.1:57486/_nuxt/node_modules/.cache/vite/client/",
+    "console: Failed to fetch agent definitions: ApolloError: Response not successful: Received status code 503\n    at new ApolloError2 (http://127.0.0.1:57486/_nuxt/node_modules/.cache/vite/client/deps/chunk-7JFNNDH2.js?v=400259ad:3056:26)\n    at http://127.0.0.1:57486/_nuxt/node_modules/.cache/vite/client/deps/",
+    "console: Failed to fetch agent team definitions: ApolloError: Response not successful: Received status code 503\n    at new ApolloError2 (http://127.0.0.1:57486/_nuxt/node_modules/.cache/vite/client/deps/chunk-7JFNNDH2.js?v=400259ad:3056:26)\n    at http://127.0.0.1:57486/_nuxt/node_modules/.cache/vite/client/",
+    "console: Failed to load resource: the server responded with a status of 503 (Service Unavailable)",
+    "console: WebSocket connection to 'ws://127.0.0.1:57485/ws/agent-package-definitions' failed: Connection closed before receiving a handshake response",
+    "console: WebSocket connection to 'ws://127.0.0.1:57485/ws/update-notifications' failed: Connection closed before receiving a handshake response",
+    "console: Failed to load resource: the server responded with a status of 500 (Internal Server Error)",
+    "console: Failed to load resource: the server responded with a status of 503 (Service Unavailable)",
+    "console: Failed to load resource: the server responded with a status of 503 (Service Unavailable)",
+    "console: Failed to load resource: the server responded with a status of 503 (Service Unavailable)",
+    "console: Failed to load resource: the server responded with a status of 503 (Service Unavailable)",
+    "console: Failed to load resource: the server responded with a status of 503 (Service Unavailable)",
+    "console: Failed to load resource: the server responded with a status of 503 (Service Unavailable)",
+    "console: Failed to load resource: the server responded with a status of 503 (Service Unavailable)",
+    "console: Failed to fetch all workspace metadata: ApolloError: Response not successful: Received status code 503\n    at new ApolloError2 (http://127.0.0.1:57486/_nuxt/node_modules/.cache/vite/client/deps/chunk-7JFNNDH2.js?v=400259ad:3056:26)\n    at http://127.0.0.1:57486/_nuxt/node_modules/.cache/vite/client/",
+    "console: Failed to fetch agent definitions: ApolloError: Response not successful: Received status code 503\n    at new ApolloError2 (http://127.0.0.1:57486/_nuxt/node_modules/.cache/vite/client/deps/chunk-7JFNNDH2.js?v=400259ad:3056:26)\n    at http://127.0.0.1:57486/_nuxt/node_modules/.cache/vite/client/deps/",
+    "console: Failed to fetch agent team definitions: ApolloError: Response not successful: Received status code 503\n    at new ApolloError2 (http://127.0.0.1:57486/_nuxt/node_modules/.cache/vite/client/deps/chunk-7JFNNDH2.js?v=400259ad:3056:26)\n    at http://127.0.0.1:57486/_nuxt/node_modules/.cache/vite/client/",
+    "console: WebSocket connection to 'ws://127.0.0.1:57485/ws/agent-package-definitions' failed: Connection closed before receiving a handshake response",
+    "console: WebSocket connection to 'ws://127.0.0.1:57485/ws/update-notifications' failed: Connection closed before receiving a handshake response",
+    "console: WebSocket connection to 'ws://127.0.0.1:57485/ws/agent-package-definitions' failed: Connection closed before receiving a handshake response",
+    "console: WebSocket connection to 'ws://127.0.0.1:57485/ws/update-notifications' failed: Connection closed before receiving a handshake response",
+    "console: Failed to load resource: the server responded with a status of 503 (Service Unavailable)",
+    "console: Failed to load resource: the server responded with a status of 503 (Service Unavailable)",
+    "console: WebSocket connection to 'ws://127.0.0.1:57485/ws/agent-package-definitions' failed: Connection closed before receiving a handshake response",
+    "console: WebSocket connection to 'ws://127.0.0.1:57485/ws/update-notifications' failed: Connection closed before receiving a handshake response",
+    "console: Clipboard read failed:  NotAllowedError: Failed to execute 'readText' on 'Clipboard': Read permission denied.",
+    "console: Failed to load resource: the server responded with a status of 503 (Service Unavailable)",
+    "console: Failed to load resource: the server responded with a status of 503 (Service Unavailable)",
+    "console: Failed when connecting: Connection closed (code: 4404, reason: COMPUTER_DESKTOP_UNAVAILABLE)",
+    "console: WebSocket connection to 'ws://127.0.0.1:57485/ws/agent-package-definitions' failed: Connection closed before receiving a handshake response",
+    "console: WebSocket connection to 'ws://127.0.0.1:57485/ws/update-notifications' failed: Connection closed before receiving a handshake response",
+    "console: Failed to load resource: the server responded with a status of 503 (Service Unavailable)",
+    "console: Failed to load resource: the server responded with a status of 503 (Service Unavailable)",
+    "console: Failed to load resource: the server responded with a status of 500 (Internal Server Error)",
+    "console: Failed to load resource: the server responded with a status of 503 (Service Unavailable)",
+    "console: WebSocket connection to 'ws://127.0.0.1:57485/ws/agent-package-definitions' failed: Connection closed before receiving a handshake response",
+    "console: WebSocket connection to 'ws://127.0.0.1:57485/ws/update-notifications' failed: Connection closed before receiving a handshake response",
+    "console: Failed to load resource: the server responded with a status of 503 (Service Unavailable)",
+    "console: Failed to load resource: the server responded with a status of 503 (Service Unavailable)",
+    "console: Failed to load resource: the server responded with a status of 503 (Service Unavailable)",
+    "console: Failed to load resource: the server responded with a status of 503 (Service Unavailable)",
+    "console: Failed to load resource: the server responded with a status of 503 (Service Unavailable)",
+    "console: Failed to load resource: the server responded with a status of 503 (Service Unavailable)",
+    "console: Failed to load resource: the server responded with a status of 503 (Service Unavailable)",
+    "console: Failed to fetch all workspace metadata: ApolloError: Response not successful: Received status code 503\n    at new ApolloError2 (http://127.0.0.1:57486/_nuxt/node_modules/.cache/vite/client/deps/chunk-7JFNNDH2.js?v=400259ad:3056:26)\n    at http://127.0.0.1:57486/_nuxt/node_modules/.cache/vite/client/",
+    "console: Failed to fetch agent definitions: ApolloError: Response not successful: Received status code 503\n    at new ApolloError2 (http://127.0.0.1:57486/_nuxt/node_modules/.cache/vite/client/deps/chunk-7JFNNDH2.js?v=400259ad:3056:26)\n    at http://127.0.0.1:57486/_nuxt/node_modules/.cache/vite/client/deps/",
+    "console: Failed to fetch agent team definitions: ApolloError: Response not successful: Received status code 503\n    at new ApolloError2 (http://127.0.0.1:57486/_nuxt/node_modules/.cache/vite/client/deps/chunk-7JFNNDH2.js?v=400259ad:3056:26)\n    at http://127.0.0.1:57486/_nuxt/node_modules/.cache/vite/client/"
+  ],
+  "cleanup": {
+    "container": "removed",
+    "page": "removed"
+  },
+  "screen": {
+    "rfbBanner": "RFB 003.008"
+  },
+  "unexpectedBrowserErrors": [],
+  "finishedAt": "2026-12-08T02:45:01.213Z"
+}

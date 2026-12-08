@@ -15,8 +15,8 @@
 - Code Review Revision Record: `…/code-review-revision-record.md`
 - Delivery Revision Record: N/A
 - API/E2E Revision Record: `…/api-e2e-revision-record.md` (after the first result)
-- Current API/E2E Revision ID: `API-REV-001` (on completion)
-- Current Investigation Round: 1
+- Current API/E2E Revision ID: `API-REV-002` (round 2, after the base merge); `API-REV-001` round 1 (Pass)
+- Current Investigation Round: 2
 - Trigger: `/code_reviewer` CRR-001 Pass. Code `e180c02607`; probe `cb0b5db523`; docs `0912e2f186`, `2b5b27791c`. Base `origin/personal` `7bba46634d`.
 - Prior Investigation Reviewed: none
 - Latest Authoritative Investigation: this file
@@ -73,7 +73,7 @@ DEC-012 (2026-12-08): the paid-inference Codex turn of CMP-01 is accepted as unv
 | API / transport / contract | Yes | `/ws/computer-desktop`, `GET /rest/computers`, tool contracts | Unit (route, filter, viewers) | The real gate with a real RFB client | Live |
 | Frontend component / state | Yes | `ComputersPanel`, `DesktopTile`, Open computer | Web units (IMP-06), IMP-11 (stub) | Real node route in the real Studio | Packaged app |
 | Browser integration / user journey | Yes | login handoff | IMP-11 | Real Studio against a real node | Packaged app |
-| Authentication / session / permissions | Yes | owner-only route, phone refused (NAS-64/65) | Unit | Real phone credential at the real gate | Live |
+| Authentication / session / permissions | Yes | owner-only route, phone refused (NAS-68/69, renumbered from NAS-64/65 after the merge) | Unit | Real phone credential at the real gate | Live |
 | Desktop renderer / web-equivalent UI | Yes | Computers tab | IMP-11 | — | Packaged app |
 | Desktop shell / Electron-specific integration | Yes | docker on the packaged server's PATH; staged `system-level.json` | IMP-15 (code path only) | Real package | Packaged app (isolated instance) |
 | Process / lifecycle | Yes | idle sweep, start sweep | PLC-03/04, CMP-07 | Real time; several at once | Live |
@@ -201,6 +201,34 @@ None.
 | Issue | Classification | Evidence | Recommended Owner |
 | --- | --- | --- | --- |
 | The reviewer's "another run's computer answers 4404" vs data-contract §2.1 "The owning run is not checked" | None (the contract governs; I test the contract) | data-contract §2.1; `computer-desktop.ts` | — (noted to the reviewer) |
+
+## Round 2 Rerun Plan (after the base merge)
+
+- Merge `3a662cec26` of `origin/personal` `74c8df2408` (stable 1.5.15, 736 Your VPN); then `1884520f82` (NAS-68/69 renumbering: tests and the contract document only). Validated before: code `e180c02607` (API-REV-001). Product code at HEAD `ffa3b05565` = `3a662cec26`.
+- Sets: own = `git diff --name-only 7bba46634d e180c02607`; incoming = `git diff --name-only e180c02607 3a662cec26`.
+- Both:
+  - `peer-pairing.ts` (resolved by hand) and `peer-directory.ts`;
+  - `api/rest/index.ts`;
+  - `NodeRow.vue` and its spec;
+  - `generated/graphql.ts`;
+  - `computers-panel-probe.mjs`;
+  - docs.
+- Layer changes: none. Only `autobyteus-web/tests/e2e/fixtures/nodes-sections-layout.page.vue` came in, which no case of mine uses.
+- Build inputs: only the web `package.json` version bump came in.
+- **Stands (recorded):**
+  - Cheap gates: IMP-16 (typechecks, codegen, at `3a662cec26`).
+  - Meeting-point unit, integration and architecture tests: IMP-17. NAS fix: IMP-19. Rename search: IMP-18. The reviewer's 582 unit tests.
+- **Rerun:**
+  - API-R01c: server typecheck at HEAD. Tests changed after IMP-16, and so does my DSK-06 edit.
+  - API-L01..L07: the whole DSK suite. Every case goes through the gate's network admission, which the incoming change rewrote (`network-admission.ts`, `node-network-service.ts`). DSK-06 pairs through `peer-pairing.ts` and calls the host through `peer-client.ts`/`peer-connector.ts`. It runs on a node image rebuilt from the merged code, `autobyteus-local/autobyteus-server:739-r2`, because the node's own pairing side changed too. DSK-06 now also asserts the meeting point the implementation reasoned from code: the computer's peer record has `provider: null`.
+  - CMP-05, CMP-07, CMP-08 of `computer-live.e2e.test.ts` (built host, real start, image `…:739-r2`): unpair, start-sweep peer removal (`peer-directory.ts`), the shared-folder refusal. CMP-01..04 and CMP-06 are not rerun. Their pairing, relay and delegation paths are covered by DSK-06 on the same merged code, and CMP-01 would stop at its Codex turn (DEC-012).
+  - IMP-11 / the panel probe (CP-01..06): both sides changed `computers-panel-probe.mjs`.
+- **Still valid, with the reason:**
+  - API-R03, API-R04, API-R05, API-R07: whole suites; no layer change came in.
+  - API-R06 (phone probe): no phone code came in.
+  - API-R08 (fresh-start build): the only incoming build input is the version bump.
+  - API-R09 (skill): unchanged.
+  - API-L08 (packaged app): its packaging parts are unchanged; its admission and pairing parts are rerun through DSK and CMP.
 
 ## Investigation Decision
 

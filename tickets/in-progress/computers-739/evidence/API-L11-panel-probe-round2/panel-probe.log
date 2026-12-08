@@ -1,0 +1,13 @@
+# API-L11 the computers panel probe, round 2 (both sides changed computers-panel-probe.mjs)
+# command: node autobyteus-web/tests/e2e/computers-panel-probe.mjs --image=autobyteus-local/chrome-vnc:739-default --output-dir=<this folder>
+# commit: ffa3b05565; Node v22.23.1; date 2026-12-08T02:44:02Z
+
+{
+  "result": "Pass",
+  "failures": [],
+  "cleanup": {
+    "container": "removed",
+    "page": "removed"
+  }
+}
+exit 0
