@@ -42,7 +42,9 @@ Starting, stopping, reloading and configuring an application are owner actions (
     engine status. It is the only route that clears a stop mark.
 - `POST /rest/applications/:applicationId/backend/stop`
   - Stop (autobyteus-732, K): through `ApplicationRunControlService.stop`, marks the app stopped (record C), holds its
-    events, drains its tool calls, ends each open binding as `application_stopped`, stops the worker and returns the
+    events, drains its tool calls, ends each open binding as `application_stopped`, removes the application's computers
+    (autobyteus-752, [Computers](computers.md#computers-for-applications); a computer not removed is reported in
+    `lastFailure`), stops the worker and returns the
     engine status: `stopped` with `lastFailure: null`, or the failure in `lastFailure` (the mark stays; Stop again is
     idempotent). While the mark stands nothing but Enter starts the app, also after a restart: a backend call is
     refused with 409 `APPLICATION_STOPPED`, an application-tool call is refused as stopped, and events wait.

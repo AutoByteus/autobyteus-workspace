@@ -1,0 +1,26 @@
+# Computer Desk
+
+A very small sample of computers for applications (autobyteus-752): one agent creates and uses computers, the page
+lists them and shows a screen, and the backend records their ready and removed events.
+
+- `src/agents/computer-desk-agent/`: the agent, with the computer tools `create_computer`, `run_in_computer` and
+  `destroy_computer` in its `agent-config.json`.
+- `src/backend/index.ts`:
+  - command `ask` sends the prompt to the agent (it starts the agent's run on the first prompt);
+  - command `removeComputer` removes a computer with `context.computers.remove` (`removed_by_application`);
+  - `eventHandlers.computerReady` and `computerRemoved` record each event once (by `eventId`) and notify the page
+    (`computers.changed`);
+  - query `computerEvents` returns the recorded events, newest first.
+- `src/frontend/app.ts`: a prompt box, the list from `applicationClient.computers.list()` (with Show and Remove), the
+  screen of the chosen computer from `showComputerScreen` (`@autobyteus/application-frontend-sdk/computer-screen`) with
+  a View/Control switch, and the events the backend received.
+
+Computers need AutoByteus Studio on macOS with Docker Desktop. Develop it in Studio:
+
+```bash
+pnpm build
+pnpm dev:studio
+```
+
+On a standalone host (`pnpm dev`) the page shows "Computers need AutoByteus Studio." and the agent's `create_computer`
+refuses. See "Computers" in [`docs/custom-application-development.md`](../../docs/custom-application-development.md).

@@ -7,7 +7,7 @@ export const defineApplication = <TDefinition extends ApplicationBackendDefiniti
 export * from "./launch-profile.js";
 export * from "./application-agent-target-address.js";
 
-export { ApplicationConfigurationError } from "@autobyteus/application-sdk-contracts";
+export { ApplicationComputersError, ApplicationConfigurationError } from "@autobyteus/application-sdk-contracts";
 
 export type {
   ApplicationAgentRunLaunch,
@@ -26,6 +26,12 @@ export type {
   ApplicationBackendDefinition,
   ApplicationBackendExposureSummary,
   ApplicationCommandHandler,
+  ApplicationComputer,
+  ApplicationComputerReadyPayload,
+  ApplicationComputerRemovalReason,
+  ApplicationComputerRemovedPayload,
+  ApplicationComputers,
+  ApplicationComputersErrorCode,
   ApplicationAgentLaunchOverride,
   ApplicationLaunchOverride,
   ApplicationExecutionResourceOverride,

@@ -16,7 +16,10 @@ browser, and lets the user see or take over its screen in Studio (to log in, for
   - `computer-manager.ts`: `ComputerManager`, the one owner of a computer's lifecycle and the only reader and writer
     of its records: create (checks, the serialized limit check and `starting` write, start, for the node kind pairing
     and package import, readiness, `ready`), run a command, destroy, idle removal, use recording, the run's list,
-    the desktop target, and the start sweep;
+    the desktop target, the start sweep, the removal by another owner (`remove(id, reason)`), the list of every
+    computer and the lifecycle announcements (`onLifecycle`: `ready`, `removed` with its reason);
+  - `computer-lifecycle.ts`: the computer summary, the removal reasons and the lifecycle events;
+  - `computer-inputs.ts`: resolving the agent packages and shared folders a creation is given;
   - `computer-docker.ts`: the only owner of Docker calls (`docker run`, `exec`, `cp`, `rm -f -v`, `ps` by label), each
     an argument list; container environment values go by name, never in a command line;
   - `computer-readiness.ts`: waits until Chromium's debugging port answers inside the container
@@ -38,8 +41,11 @@ browser, and lets the user see or take over its screen in Studio (to log in, for
   every desktop stream on the node.
 - `src/api/rest/computers.ts` (`GET /rest/computers?runId=`) and `src/api/websocket/computer-desktop.ts`
   (`/ws/computer-desktop`).
-- `src/compositions/computer-composition.ts`: composed after remote collaboration; runs the start sweep, then starts
-  the idle sweep.
+- `src/compositions/computer-composition.ts`: composed after remote collaboration. The studio composition starts the
+  sweeps (`manager.start()`: the start sweep, then the idle sweep) once the application side listens to the
+  announcements (autobyteus-752).
+- `src/application-computers/`: an application's computers (autobyteus-752), see
+  [Computers for applications](#computers-for-applications).
 
 ## Tools
 
@@ -67,7 +73,9 @@ or the backstop fired), and then `exitCode` is `null`. Each output is capped at 
 A refusal is the tool's error `{ "error": { "code", "message" } }`: `COMPUTER_DOCKER_UNAVAILABLE`,
 `COMPUTER_PLATFORM_NOT_SUPPORTED`, `COMPUTER_LIMIT_REACHED`, `COMPUTER_IMAGE_UNKNOWN`, `COMPUTER_PACKAGE_INVALID`,
 `COMPUTER_SHARED_FOLDER_INVALID`, `COMPUTER_START_FAILED`, `COMPUTER_NOT_FOUND`, `COMPUTER_NOT_YOURS`,
-`COMPUTER_NOT_READY`, `COMPUTER_ARGUMENT_INVALID` (a missing, wrong-typed or unknown argument). Any other error a
+`COMPUTER_NOT_READY`, `COMPUTER_ARGUMENT_INVALID` (a missing, wrong-typed or unknown argument),
+`COMPUTER_REMOVED_WHILE_STARTING` (`create_computer` only: the computer was removed while it started because its
+application was stopped or removed it, autobyteus-752). Any other error a
 tool raises is reported as `COMPUTER_TOOL_FAILED` with its message (`computerToolError`). A refused or failed creation
 leaves nothing behind. A tool result leaves out empty fields.
 
@@ -113,10 +121,40 @@ description says so. A delegated run silent for 30 minutes (one tool step that l
 
 ## Removal
 
-Destroy, idle removal, and this node's start: `removing` → `docker rm -f -v` (container and its anonymous volumes)
-→ for the node kind its peer removed (by node ID, or the `computer`-marked peer named `computerId` while the node ID
-is not known yet) → the record deleted. The folders stay for their results. The start sweep removes every listed
-computer, every container labelled with this node, and every peer marked `computer`.
+Destroy, idle removal, this node's start, and an application's removal (autobyteus-752): `removing` →
+`docker rm -f -v` (container and its anonymous volumes) → for the node kind its peer removed (by node ID, or the
+`computer`-marked peer named `computerId` while the node ID is not known yet) → the record deleted. The folders stay
+for their results; only a failed start's new, empty folders are deleted (`start_failed`). The start sweep removes
+every listed computer (also one an earlier process left `removing`), every container labelled with this node, and
+every peer marked `computer`.
+
+### The lifecycle rule (autobyteus-752)
+
+Every state change happens in the manager's one serialized queue, as a compare-and-set on the stored record:
+
+- **Ready** only from `starting`; the record is written and `ready` is announced in the same step. When the record is
+  no longer `starting` (another owner claimed its removal) or is gone, nothing is written or announced and
+  `create_computer` ends with `COMPUTER_REMOVED_WHILE_STARTING`; every other write of a start is checked the same way.
+- **The removal claim**: `starting | ready → removing`, returning the record as it was. The one caller that wins the
+  claim removes the container, the peer and the record; a caller that finds the record `removing` or gone does
+  nothing. So two removals (an idle removal and a destroy, a Stop and an agent's destroy) remove once and announce once.
+- **Removed** is announced after the record is deleted, with its reason, **only when the claimed state was `ready`**:
+  the stored `ready` is the one record that `ready` was announced. A computer removed while it starts gives no event;
+  its start ends with `COMPUTER_REMOVED_WHILE_STARTING` and cleans nothing up (the claimer did). A start that fails by
+  itself claims its own removal (`start_failed`, never announced); when that claim finds the record already claimed,
+  the start ends with `COMPUTER_REMOVED_WHILE_STARTING`.
+- **A failed removal of a ready computer** (the container or the peer could not be removed) puts the record back to
+  `ready` and throws, so a later destroy, idle removal or Stop's **Try again** removes it and `removed` is announced
+  once. A failed removal of a starting computer leaves it `removing` for the next start sweep.
+- Reasons: `destroyed_by_agent`, `idle`, `removed_by_application`, `application_stopped`, `node_restarted` (reported
+  to the application), `application_removed` and `start_failed` (never reported).
+
+Accepted limits: a crash after the `ready` write and before the application's journal append gives the application a
+`removed` (`node_restarted`) at the next start for a computer it never saw ready (chosen over the opposite, a `ready`
+with no `removed`). A computer with AutoByteus removed while it pairs can leave a `computer`-marked peer whose
+container is gone until the next start sweep, as before. The start sweep removes every container labelled with this
+node, so a computer created while it still runs (a run resumed at start) would be removed with them (pre-existing,
+FU-752-03).
 
 ## The screen in Studio
 
@@ -130,6 +168,34 @@ the node, 2 per phone), 4502 `COMPUTER_DESKTOP_DISCONNECTED` (the computer went 
 the owner's: a paired phone is refused (`NODE_ROUTE_NOT_PERMITTED`); phones come later (FU-739-05). Studio's
 Computers tab shows a tile per computer of the viewed run above the node desktop tile, and the `create_computer` card
 offers **Open computer** (`autobyteus-web/docs/terminal.md`).
+
+## Computers for applications
+
+Since autobyteus-752 an application uses the computers its agents create (developer docs:
+[custom-application-development.md](../../../docs/custom-application-development.md#computers)). In
+`src/application-computers/`:
+
+- `application-computer-service.ts`: the interface (`list`, `desktopOf`, `remove`, `removeAll`) that routes, the
+  backend capability, run control and the package catalog use; none of them reads the manager or the run lookup.
+- `studio-application-computer-service.ts`: **which application owns a computer** is derived only in `ownerOf`, never
+  stored: the computer's `createdByRunId` → the application run lookup → `{ applicationId, bindingId }` (a binding's
+  run or a team member's run); a user's own run has none. `list` gives the application's computers (not `removing`,
+  oldest first) as `{ computerId, state, kind, agentRunId, bindingId }`; `desktopOf` and `remove` answer unknown and
+  another's alike (`COMPUTER_NOT_FOUND`; the stream closes 4404).
+- `standalone-application-computer-service.ts`: a standalone host has no computers: `COMPUTERS_NEED_STUDIO`.
+- `application-computer-event-relay.ts`: turns the manager's announcements, in order, into the application's
+  `COMPUTER_READY` and `COMPUTER_REMOVED` execution events (journaled once the application platform is ready; a
+  computer no application owns, or the reasons `application_removed` and `start_failed`, give none). `producer` is
+  the creating run with the team member's name.
+
+Routes (owner-only, behind the page token): `GET /rest/application-pages/:applicationId/:pageToken/computers` and
+`/ws/application-pages/:applicationId/:pageToken/computers/:computerId/desktop?mode=view|control` (the same desktop
+stream, input filter, viewer count and closes as `/ws/computer-desktop`; the closes live in
+`src/api/websocket/computer-desktop-closes.ts`; Control input counts as use). Standalone: `GET /_autobyteus/computers`
+→ `409 COMPUTERS_NEED_STUDIO`. The backend's `context.computers.list()` and `.remove(computerId)` go through the
+engine's `computers` capability. Stopping an application removes its computers (`application_stopped`), after its
+bindings; Stop reports a computer that could not be removed, and **Try again** removes it. Removing a package removes
+its computers (`application_removed`, no event).
 
 ## Reading results
 

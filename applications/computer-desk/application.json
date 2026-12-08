@@ -1,0 +1,38 @@
+{
+  "manifestVersion": "5",
+  "id": "computer-desk",
+  "name": "Computer Desk",
+  "description": "Very small demo of computers for applications: one agent creates computers, the page lists them and shows their screens, the backend records their ready and removed events.",
+  "icon": "ui/icon.svg",
+  "ui": {
+    "entryHtml": "ui/index.html",
+    "frontendSdkContractVersion": "6"
+  },
+  "backend": {
+    "bundleManifest": "backend/bundle.json"
+  },
+  "executionResourceSlots": [
+    {
+      "slotKey": "deskAgent",
+      "name": "Desk Agent",
+      "description": "The agent that creates and uses the computers.",
+      "allowedExecutionResourceKinds": ["AGENT"],
+      "allowedExecutionResourceSources": ["bundle"],
+      "required": true,
+      "supportedLaunchConfig": {
+        "AGENT": {
+          "runtimeKind": true,
+          "llmModelIdentifier": true,
+          "llmConfig": true,
+          "workspaceRootPath": true
+        }
+      },
+      "defaultExecutionResourceRef": {
+        "source": "bundle",
+        "kind": "AGENT",
+        "localId": "computer-desk-agent"
+      }
+    }
+  ],
+  "agentTools": []
+}

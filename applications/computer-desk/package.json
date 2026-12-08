@@ -1,0 +1,23 @@
+{
+  "name": "@autobyteus-example/computer-desk-authoring",
+  "private": true,
+  "license": "Apache-2.0",
+  "type": "module",
+  "scripts": {
+    "dev": "autobyteus-app dev --autobyteus ../../autobyteus-server-ts",
+    "dev:studio": "autobyteus-app dev --host studio",
+    "build": "autobyteus-app pack",
+    "validate": "autobyteus-app validate --package-root dist/importable-package --autobyteus ../../autobyteus-server-ts",
+    "start": "autobyteus-app start --autobyteus ../../autobyteus-server-ts",
+    "typecheck": "tsc -p tsconfig.json --noEmit"
+  },
+  "dependencies": {
+    "@autobyteus/application-backend-sdk": "workspace:*",
+    "@autobyteus/application-frontend-sdk": "workspace:*"
+  },
+  "devDependencies": {
+    "@types/node": "^25.0.10",
+    "typescript": "^5.9.3",
+    "@autobyteus/application-devkit": "workspace:*"
+  }
+}

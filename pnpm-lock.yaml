@@ -27,6 +27,25 @@ importers:
         specifier: ^5.9.3
         version: 5.9.3
 
+  applications/computer-desk:
+    dependencies:
+      '@autobyteus/application-backend-sdk':
+        specifier: workspace:*
+        version: link:../../autobyteus-application-backend-sdk
+      '@autobyteus/application-frontend-sdk':
+        specifier: workspace:*
+        version: link:../../autobyteus-application-frontend-sdk
+    devDependencies:
+      '@autobyteus/application-devkit':
+        specifier: workspace:*
+        version: link:../../autobyteus-application-devkit
+      '@types/node':
+        specifier: ^25.0.10
+        version: 25.3.0
+      typescript:
+        specifier: ^5.9.3
+        version: 5.9.3
+
   applications/socratic-math-teacher:
     dependencies:
       '@autobyteus/application-backend-sdk':
@@ -111,6 +130,9 @@ importers:
       '@autobyteus/application-sdk-contracts':
         specifier: workspace:*
         version: link:../autobyteus-application-sdk-contracts
+      '@novnc/novnc':
+        specifier: 1.7.0-g7c36fab
+        version: 1.7.0-g7c36fab
     devDependencies:
       typescript:
         specifier: ^5.9.3

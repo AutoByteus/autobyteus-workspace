@@ -5,6 +5,7 @@ import {
   type ApplicationBootstrappedContext,
   type ApplicationClient,
 } from '../dist/index.js';
+import { showComputerScreen, type ComputerScreenEndReason } from '../dist/computer-screen.js';
 
 type Equal<Left, Right> =
   (<Value>() => Value extends Left ? 1 : 2) extends
@@ -13,7 +14,7 @@ type Assert<Condition extends true> = Condition;
 type ApplicationCapabilityGroup = Exclude<keyof ApplicationClient, 'getApplicationInfo'>;
 type ExactApplicationCapabilityGroups = Assert<Equal<
   ApplicationCapabilityGroup,
-  'backend' | 'notifications' | 'agentCommunication'
+  'backend' | 'notifications' | 'agentCommunication' | 'computers'
 >>;
 type BackendNotificationAliasAbsent = Assert<Equal<
   Extract<keyof ApplicationClient['backend'], 'subscribeNotifications'>,
@@ -63,3 +64,16 @@ const context = null as unknown as ApplicationBootstrappedContext;
 context.rootElement.querySelector('#mounted');
 // autobyteus-749: an app opens a link from its own code through the context.
 context.openExternalLink('https://example.com/docs');
+
+// autobyteus-752: the page lists its computers and shows one's screen through the `computer-screen` entry.
+const pageClient = null as unknown as ApplicationClient;
+void pageClient.computers.list().then(([computer]) => {
+  if (computer?.state !== 'ready') return;
+  const screen = showComputerScreen(pageClient, rootElement, computer.computerId, { mode: 'view' });
+  screen.setMode('control');
+  const stop = screen.onEnded((reason: ComputerScreenEndReason) => void reason);
+  stop();
+  screen.close();
+  // @ts-expect-error the screen's modes are view and control
+  screen.setMode('watch');
+});
