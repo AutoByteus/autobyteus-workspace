@@ -65,6 +65,9 @@ button:disabled { opacity: 0.5; cursor: default; }
 button[aria-pressed="true"] { background: #e0e7ff; border-color: #6366f1; }
 
 .row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.card-header { justify-content: space-between; margin-bottom: 8px; }
+.card-header h2 { margin: 0; }
+.card-header h2 code { text-transform: none; letter-spacing: 0; font-weight: 500; }
 .row.end { justify-content: flex-end; margin-top: 8px; }
 
 .list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
@@ -80,6 +83,8 @@ button[aria-pressed="true"] { background: #e0e7ff; border-color: #6366f1; }
 }
 
 .computer.selected { border-color: #2563eb; background: #eff6ff; }
+.computer > div:first-child { min-width: 0; }
+.computer .row { flex-wrap: nowrap; flex-shrink: 0; }
 .computer code { font-size: 12px; }
 .muted { color: #64748b; font-size: 12px; }
 

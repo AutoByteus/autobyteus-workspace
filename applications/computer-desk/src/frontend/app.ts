@@ -38,7 +38,7 @@ const LAYOUT = `
         </form>
       </div>
       <div class="card">
-        <div class="row" style="justify-content: space-between"><h2>Computers</h2><button type="button" data-refresh>Refresh</button></div>
+        <div class="row card-header"><h2>Computers</h2><button type="button" data-refresh>Refresh</button></div>
         <p class="muted notice" data-computers-notice hidden></p>
         <ul class="list" data-computers></ul>
       </div>
@@ -49,7 +49,7 @@ const LAYOUT = `
     </section>
     <section class="panel">
       <div class="card screen-card">
-        <div class="row" style="justify-content: space-between">
+        <div class="row card-header">
           <h2 data-screen-title>Screen</h2>
           <div class="row" role="group" aria-label="Screen mode">
             <button type="button" data-mode="view" aria-pressed="true">View</button>
@@ -93,7 +93,7 @@ const startDesk = (client: ApplicationClient, root: HTMLElement): (() => void) =
   const showScreen = (computerId: string): void => {
     closeScreen(null);
     screenHost.replaceChildren();
-    screenTitle.textContent = `Screen · ${computerId}`;
+    screenTitle.replaceChildren("Screen · ", Object.assign(document.createElement("code"), { textContent: computerId }));
     const screen = showComputerScreen(client, screenHost, computerId, { mode });
     screen.onEnded((reason) => {
       if (shown?.screen === screen) closeScreen(END_MESSAGES[reason]);

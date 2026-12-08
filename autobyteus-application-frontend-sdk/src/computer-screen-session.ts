@@ -38,8 +38,15 @@ type ViewerLike = {
   disconnect: () => void;
 };
 
-/** Opens one stream: its socket (whose close code the session reads) and the noVNC viewer over it. */
-export type ComputerScreenConnector = (url: string) => { socket: SocketLike; viewer: ViewerLike };
+/**
+ * Opens one stream: its socket and the noVNC viewer over it. `onClose` must be registered on the socket before the
+ * viewer is created: noVNC sets the socket's `onclose` in its constructor and fires `disconnect` from it, so a listener
+ * added afterwards would read the close code too late.
+ */
+export type ComputerScreenConnector = (
+  url: string,
+  onClose: (code: number) => void,
+) => { socket: SocketLike; viewer: ViewerLike };
 
 const SOCKET_CLOSED = 3;
 
@@ -80,8 +87,7 @@ export const createComputerScreenSession = (input: {
     let lastCode: number | null = null;
     try {
       if (!url) throw new Error("no desktop stream URL");
-      stream = input.connect(url);
-      stream.socket.addEventListener("close", (event) => { lastCode = event.code; });
+      stream = input.connect(url, (code) => { lastCode = code; });
     } catch {
       queueMicrotask(() => end("connection-failed"));
       return;

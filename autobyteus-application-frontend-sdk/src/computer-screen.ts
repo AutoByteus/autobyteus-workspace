@@ -22,9 +22,10 @@ export const showComputerScreen = (
 ): ComputerScreen => createComputerScreenSession({
   mode: options.mode,
   desktopUrl: (mode) => computerDesktopUrlOf(applicationClient, computerId, mode),
-  connect: (url) => {
+  connect: (url, onClose) => {
     const socket = new WebSocket(url);
-    // Registered by the session before noVNC sets its own `onclose`, so the close code is read first.
+    // Before noVNC sets its own `onclose` (in its constructor): the close code is read before its `disconnect`.
+    socket.addEventListener("close", (event) => onClose(event.code));
     return { socket, viewer: new RFB(element, socket, { shared: true }) };
   },
 });

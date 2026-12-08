@@ -4,9 +4,13 @@ import { createComputerScreenSession } from '../dist/computer-screen-session.js'
 
 const tick = () => new Promise((resolve) => setTimeout(resolve, 0));
 
-/** A socket and a noVNC viewer as the session sees them; `end(code)` closes the socket then disconnects the viewer. */
-const createStream = (url) => {
-  const socketListeners = new Set();
+/**
+ * A socket and a noVNC viewer as the session sees them. As in a browser with noVNC, `end(code)` runs the socket's close
+ * listeners in registration order and noVNC's `disconnect` comes from its own close handler, registered when the viewer
+ * is created: after the connector's `onClose`, before any listener added later.
+ */
+const createStream = (url, onClose) => {
+  const socketListeners = new Set([(event) => onClose(event.code)]);
   const viewerListeners = new Map();
   const stream = {
     url,
@@ -26,8 +30,10 @@ const createStream = (url) => {
       for (const listener of [...socketListeners]) listener({ code });
     },
     emit: (type) => { for (const listener of viewerListeners.get(type) ?? []) listener(); },
-    end: (code) => { stream.closeSocket(code); stream.emit('disconnect'); },
+    end: (code) => stream.closeSocket(code),
   };
+  // noVNC's own close handler, set in its constructor: it fires `disconnect`.
+  socketListeners.add(() => stream.emit('disconnect'));
   return stream;
 };
 
@@ -37,7 +43,7 @@ const startSession = (options = {}) => {
   const screen = createComputerScreenSession({
     mode: options.mode ?? 'view',
     desktopUrl: options.desktopUrl ?? ((mode) => `ws://node/computers/cmp_1/desktop?mode=${mode}`),
-    connect: (url) => { const stream = createStream(url); streams.push(stream); return stream; },
+    connect: (url, onClose) => { const stream = createStream(url, onClose); streams.push(stream); return stream; },
   });
   screen.onEnded((reason) => ended.push(reason));
   return { screen, streams, ended };
