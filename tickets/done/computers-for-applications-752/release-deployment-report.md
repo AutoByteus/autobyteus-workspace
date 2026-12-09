@@ -205,8 +205,21 @@ Done right after this record's push, only for what delivery or this ticket creat
   `autobyteus-skills-worktrees/autobyteus-computers-752`; the delivery worktree and scratch folder `/tmp/del752`; the
   release smoke's temp log folder.
 - Local branches of the ticket, the finalize branches and `codex/application-sdk-0.1.4`.
-- Left on purpose: the remote branches `codex/computers-for-applications-752` and `codex/application-sdk-0.1.4`; the
-  skills remote branch (merged); API/E2E's `/tmp/a752` (theirs).
+- Left at that time: the two remote branches and API/E2E's `/tmp/a752`.
+
+### Closing cleanup (asked by the PM before closing the Task, 2026-12-09)
+
+- Remote branches `codex/computers-for-applications-752` (`7d43dae0c9`) and `codex/application-sdk-0.1.4`
+  (`529194a63f`) deleted; both tips were ancestors of `origin/personal`.
+- The Task's `/tmp` files deleted after an ownership and in-use check: `a752` (about 20 GB freed), `752-base`,
+  `752-tools`, the `752-*` graph files and logs, `a752-files.txt`, `cmp752-install.log`, and the code reviewer's
+  `cr752-changed.txt`, `cr752-tsc.txt`, `cr752g`. The evidence the records cite is in `evidence/`; the raw working logs,
+  builds and the tested `.app` went with the folders.
+- One leftover process stopped: the installed app's Prisma `schema-engine` (PID 24797, orphaned since 2026-12-08, the
+  accidental `autobyteus-app dev --help` run of PRL-6), holding the sample's database in the removed ticket worktree.
+- No computer container, and no volume, network or image of this Task is left. The founder's nodes and other containers
+  were not touched.
+- Still there: the merged branch `codex/autobyteus-computers-752` on `AutoByteus/autobyteus-skills` (not asked for).
 
 ## Final Status
 
