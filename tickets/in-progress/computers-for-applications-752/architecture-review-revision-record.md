@@ -8,6 +8,7 @@
 | ARCH-REV-002 | Round 2: SR-003 revision | SR-003 | Fail | Pass | 9.9; 9 (category 10) | AR-001–AR-004 resolved; AR-005 new (Low) |
 | ARCH-REV-003 | Round 3: SR-004 run deletion | SR-004 | Pass | Fail | 9.8; 8 (category 11) | AR-005 resolved; AR-006 new (Medium) |
 | ARCH-REV-004 | Round 4: SR-005 record-write check | SR-005 | Fail | Pass | 10; 10 | AR-006 resolved |
+| ARCH-REV-005 | Round 5: SR-006 design-path alignment | SR-006 | Pass | Pass | 9.9; 9.5 (categories 1, 6) | AR-007 new (Low), AR-008 new (Low) |
 
 ## Revision Entries
 
@@ -138,3 +139,38 @@ None
 - Remaining risks or uncertainty:
   - implementation confirms first that member runs are registered in `AgentRunManager`;
   - a failed run termination in 80's `endBinding` is noted.
+- Addendum (same day, after the skill update that adds the secondary-spine attach check): DS-003, DS-004, DS-009 and DS-010 each name their attach point at a node their governing owner runs, and every chain ends at a primary spine. The report's Spine Inventory now has the attach column. The decision and the score are unchanged.
+
+### ARCH-REV-005: Round 5 passes SR-006 with two Lows
+
+- Canonical design review report: `tickets/in-progress/computers-for-applications-752/design-review-report.md`
+- Review round and trigger: round 5. SR-006 re-walks the design under the updated skill. It brings two self-found issues: the module cycle `application-orchestration ↔ application-computers`, and the `isRunActive` premise.
+- Triggering role, report path, and finding IDs: Solution Designer, `handoff-architecture-review.md` § Round 5; none of mine.
+- Relevant solution revision IDs: SR-006
+- Prior authoritative decision: Pass (ARCH-REV-004)
+- Current authoritative decision: Pass
+- What changed in the review result:
+  - Correction of ARCH-REV-003 and ARCH-REV-004: both accepted the folder-level mutual import because madge found no file-level cycle. Principle 11 counts module cycles; the SD's finding is right.
+  - The module graph was rebuilt (madge 8, type-only imports, collapsed to the top and second-level folders, base and HEAD, with the fix simulated).
+  - The asker-owned port removes the direct cycle. `application-computers` still closes cycles through a third module, whose closing edges are pre-existing. No placement in this ticket avoids them, so the design must record them (AR-007).
+  - The `isRunActive` premise holds for every runtime kind at `AgentRunManager.finishPublishedAgentRunTermination` (`agent-run-manager.ts:274-282, 218, 247, 327-349`). Team members are confirmed by the implementation's evidence. No per-kind proof is needed (AR-008).
+  - Checked and holding: UC-010 to UC-013, ownership overlap pass 2, the contracts table, Principle 13 wiring, the reuse check and the walk.
+
+#### Prior Finding Resolution
+
+| Finding ID | Prior Status | Current Status | Related Revision References | Verification Evidence |
+| --- | --- | --- | --- | --- |
+| AR-001–AR-006 | Resolved | Resolved | — | Unchanged by SR-006 |
+
+- New or remaining finding IDs:
+  - AR-007 (Low, category 6): record the remaining cycles through a third module and their pre-existing closing edges; change "removed" to "direct cycle removed"; add a follow-up for the pre-existing back edges.
+  - AR-008 (Low, category 1): cite the generic termination owner instead of a per-runtime proof deferred to implementation; update Case 22's 752 note.
+- Material classification changes: none.
+- Score change:
+  - Overall 10 → 9.9.
+  - Category 1: 10 → 9.5 (AR-008).
+  - Category 6: 10 → 9.5 (AR-007; the round-4 score of 10 rested on a file-level check).
+- Recommended recipient: Solution Designer, as asked. Both Lows are text.
+- Remaining risks or uncertainty:
+  - a failed termination in 80's `endBinding` (pre-existing);
+  - the module tangle of the server at the base (follow-up).
