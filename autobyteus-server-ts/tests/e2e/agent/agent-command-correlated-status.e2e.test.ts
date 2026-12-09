@@ -1,3 +1,4 @@
+import { NO_APPLICATION_RUN_VISIBILITY } from "../../helpers/run-routing-fakes.js";
 import fastify from "fastify";
 import websocket from "@fastify/websocket";
 import WebSocket from "ws";
@@ -370,8 +371,7 @@ const startHarness = async (input: {
     projectionService,
     null,
     sequences,
-    async () => ({ replay: [], earlier: null }),
-  );
+    async () => ({ replay: [], earlier: null }), undefined, NO_APPLICATION_RUN_VISIBILITY);
 
   const app = fastify();
   await app.register(websocket);

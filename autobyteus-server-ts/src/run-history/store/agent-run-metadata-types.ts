@@ -1,4 +1,4 @@
-import type { ApplicationExecutionContext } from "../../application-orchestration/domain/models.js";
+import type { ApplicationExecutionContext } from "@autobyteus/application-sdk-contracts";
 import type { RuntimeKind } from "../../runtime-management/runtime-kind-enum.js";
 import type { AgentTeamAddress } from "../../agent-collaboration/domain/agent-team-address.js";
 import type { LaunchConfigurationSource } from "../../agent-collaboration/domain/launch-configuration-source.js";

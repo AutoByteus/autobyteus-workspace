@@ -236,6 +236,14 @@ export type ApplicationAgentExecution = {
     options?: ApplicationAgentEventStreamOptions,
   ) => Promise<ApplicationAgentEventStreamSubscription>;
   terminate: (bindingId: string) => Promise<ApplicationAgentBinding | ApplicationAgentTeamBinding | null>;
+  /**
+   * Deletes one of this application's bindings with its runs: a running one is stopped first, then its runs' history,
+   * folders and memory, its event journal and the binding itself go. Resolves when the application has no binding with
+   * that ID (deleted now, or none, or another application's: nothing changes). Rejects with an `Error` whose message says
+   * why its run could not be deleted (it is still stopping, a run it delegated to is working, a storage failure); the
+   * binding then stays, and a later call finishes the delete. Events of the binding may still arrive after it resolves.
+   */
+  delete: (bindingId: string) => Promise<void>;
   get: (bindingId: string) => Promise<ApplicationAgentBinding | ApplicationAgentTeamBinding | null>;
   list: (filter?: ApplicationAgentBindingListFilter | null) => Promise<Array<ApplicationAgentBinding | ApplicationAgentTeamBinding>>;
   findByLaunchRequestId: (launchRequestId: string) => Promise<ApplicationAgentBinding | ApplicationAgentTeamBinding | null>;

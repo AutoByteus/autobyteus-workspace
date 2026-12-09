@@ -11,19 +11,13 @@ import type { ApplicationRunLookupStore } from "../stores/application-run-lookup
 import type { ApplicationOrchestrationStartupGate } from "./application-orchestration-startup-gate.js";
 import type { ApplicationTeamExecution } from "../../application-platform/execution/application-execution-scope-contracts.js";
 import { createTeamRootExecutionIdentity } from "../../agent-collaboration/execution/domain/root-execution-identity.js";
+import type {
+  ApplicationRunBindingProvenance,
+  ApplicationRunOwnershipInput,
+  LiveApplicationRunOwnershipReader,
+} from "../../runtime-management/domain/application-owned-run.js";
 
-export type ApplicationRunBindingProvenance = Readonly<{
-  applicationId: string;
-  bindingId: string;
-}>;
-
-export type ApplicationRunOwnershipInput = Readonly<{
-  runId: string;
-  applicationBinding?: ApplicationRunBindingProvenance | null;
-}>;
-
-export type ApplicationRunOwnershipReader = Readonly<{
-  hasLiveRunOwnership(input: ApplicationRunOwnershipInput): Promise<boolean>;
+export type ApplicationRunOwnershipReader = LiveApplicationRunOwnershipReader & Readonly<{
   requireLiveApplicationToolProducer(
     identity: ApplicationAgentToolExecutionIdentity,
   ): Promise<ApplicationAgentToolCaller>;

@@ -7,7 +7,7 @@ import { canonicalNonRootAddress } from "./run-execution-tree-shared-record-sche
 import { parseLaunchConfigurationSource } from "./launch-configuration-source-schema.js";
 import { parsePendingRuntimeSwitch } from "./agent-run-pending-runtime-switch.js";
 import { getAtomicRunPackageFileCommitWriter, type AtomicRunPackageFileCommitWriter } from "./atomic-run-package-file-commit-writer.js";
-import type { ApplicationExecutionContext } from "../../application-orchestration/domain/models.js";
+import type { ApplicationExecutionContext } from "@autobyteus/application-sdk-contracts";
 import { RuntimeKind } from "../../runtime-management/runtime-kind-enum.js";
 import { canonicalizeWorkspaceRootPath } from "../utils/workspace-path-normalizer.js";
 import { AgentMemoryLayout } from "../../agent-memory/store/agent-memory-layout.js";

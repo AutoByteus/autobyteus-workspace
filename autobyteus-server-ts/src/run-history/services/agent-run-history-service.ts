@@ -267,8 +267,21 @@ export class AgentRunHistoryService {
     return result;
   }
 
+  /** The user's delete: refused for a run an installed application owns (it deletes its runs itself). */
   async deleteStoredRun(runId: string): Promise<DeleteStoredRunResult> {
     await this.applicationRuns.requireDeletable(runId.trim());
+    return this.removeRun(runId);
+  }
+
+  /**
+   * An application's delete of its own binding's run (autobyteus-80 UC-002), through its orchestration host: the same
+   * removal as the user's. A run with no history row answers success, so a repeated delete completes.
+   */
+  deleteApplicationRun(runId: string): Promise<DeleteStoredRunResult> {
+    return this.removeRun(runId);
+  }
+
+  private async removeRun(runId: string): Promise<DeleteStoredRunResult> {
     const root = createAgentRootExecutionIdentity(runId.trim());
     const result = await this.workGuard.guard(root, "deleted", () => this.catalogService.deleteRun(runId));
     if (result.success) this.episodicCatalog.runDeleted(root);

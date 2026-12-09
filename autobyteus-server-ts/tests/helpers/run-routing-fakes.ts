@@ -32,3 +32,11 @@ export const NO_APPLICATION_HOST = Object.freeze({ applicationRunOf: NO_APPLICAT
 
 /** `RunningAgents`' collaboration rule in a test with no applications: no live run is an application's (autobyteus-80 UC-017). */
 export const NO_APPLICATION_RUNS_RUNNING = Object.freeze({ isOutsideCollaboration: (_agentRunId: string) => false });
+
+/** The run history's removal of an application's runs, in a test where no application deletes one (autobyteus-80 UC-002). */
+export const NO_APPLICATION_RUN_REMOVAL = Object.freeze({
+  deleteApplicationRun: async (runId: string): Promise<never> => { throw new Error(`No application deletes run '${runId}' in this test.`); },
+  deleteApplicationTeamRun: async (teamRunId: string): Promise<never> => {
+    throw new Error(`No application deletes team run '${teamRunId}' in this test.`);
+  },
+});

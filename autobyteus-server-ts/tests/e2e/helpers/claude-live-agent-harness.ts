@@ -1,3 +1,4 @@
+import { NO_APPLICATION_RUN_VISIBILITY } from "../../helpers/run-routing-fakes.js";
 import path from "node:path";
 import { spawnSync } from "node:child_process";
 import fastify, { type FastifyInstance } from "fastify";
@@ -172,8 +173,7 @@ export const createClaudeLiveAgentHarness = async (input: {
     statusProjectionService as never,
     null,
     stream.sequences,
-    stream.readWindow,
-  );
+    stream.readWindow, undefined, NO_APPLICATION_RUN_VISIBILITY);
   const dummyTeamHandler = {
     connect: async () => null,
     handleMessage: async () => {},

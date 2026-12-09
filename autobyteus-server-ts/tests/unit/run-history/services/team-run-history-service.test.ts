@@ -133,6 +133,19 @@ describe("TeamRunHistoryService current execution tree", () => {
     expect(adHocTasks.deleteAdHocTasksDelegatedFrom).toHaveBeenCalledExactlyOnceWith({ rootSubjectKind: "agent_team", rootRunId: "team-1" });
   });
 
+  it("autobyteus-80 UC-002: an app's delete of its team run is the same removal; a team run with no row is already deleted", async () => {
+    const { service, catalog, adHocTasks } = harness();
+    await expect(service.deleteApplicationTeamRun("team-1")).resolves.toEqual({ success: true, message: "deleted" });
+    expect(catalog.deleteTeamRun).toHaveBeenCalledExactlyOnceWith("team-1");
+    expect(adHocTasks.deleteAdHocTasksDelegatedFrom).toHaveBeenCalledExactlyOnceWith({ rootSubjectKind: "agent_team", rootRunId: "team-1" });
+
+    await expect(service.deleteApplicationTeamRun("team-gone")).resolves.toEqual({ success: true, message: "Team run 'team-gone' is already deleted." });
+    expect(catalog.deleteTeamRun).toHaveBeenCalledOnce();
+
+    catalog.deleteTeamRun.mockResolvedValueOnce({ success: false, message: "Team run is active." });
+    await expect(service.deleteApplicationTeamRun("team-1")).resolves.toEqual({ success: false, message: "Team run is active." });
+  });
+
   it("a refused delete keeps the run's ad-hoc Tasks", async () => {
     const { service, catalog, adHocTasks } = harness();
     catalog.deleteTeamRun.mockResolvedValueOnce({ success: false, message: "Team run is active." });

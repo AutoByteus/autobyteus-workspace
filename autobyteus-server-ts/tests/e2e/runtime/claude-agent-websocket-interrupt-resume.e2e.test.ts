@@ -8,6 +8,7 @@
  * Type-checked with the other server tests under the build policy: pnpm -C autobyteus-server-ts typecheck
  * (run server prebuild first for shared outputs/Prisma). A type check is not a live-provider pass.
  */
+import { NO_APPLICATION_RUN_VISIBILITY } from "../../helpers/run-routing-fakes.js";
 import fs from "node:fs/promises";
 import fsSync from "node:fs";
 import os from "node:os";
@@ -442,8 +443,7 @@ const createClaudeWebSocketHarnessWithSdkClient = async (input: {
     statusProjectionService as never,
     null,
     sequences,
-    async () => ({ replay: [], earlier: null }),
-  );
+    async () => ({ replay: [], earlier: null }), undefined, NO_APPLICATION_RUN_VISIBILITY);
   const dummyTeamHandler = {
     connect: async () => null,
     handleMessage: async () => {},

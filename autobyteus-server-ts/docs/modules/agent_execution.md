@@ -657,8 +657,8 @@ feature knowledge. The compositions pass one implementation of both,
 the notice sources in order: [Tool List Updates](./tool_list_updates.md), then
 [Skill Update Notices](./skill_update_notices.md), then the
 [background task notices](#native-background-task-notices) (the studio host and the
-standalone application host put the agent runtime hand-over first; the application
-execution scope has it as its only notice, autobyteus-599).
+standalone application host put the agent runtime hand-over first; the Application
+run execution profile has it as its only notice, autobyteus-599).
 
 - **`AgentRunLifecycleObserver`** (`domain/agent-run-lifecycle-observer.ts`):
   - `runPublished(run, kind)` is reported from the single activation point,

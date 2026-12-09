@@ -72,6 +72,10 @@ const hasBindingState = (db: DatabaseSync): boolean => Boolean(db.prepare(
     LIMIT 1`,
 ).get());
 
+const hasJournalTable = (db: DatabaseSync): boolean => Boolean(db.prepare(
+  `SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = '__autobyteus_execution_event_journal' LIMIT 1`,
+).get());
+
 const cloneSummary = (summary: ApplicationAgentBindingRecord): ApplicationAgentBindingRecord => structuredClone(summary);
 
 const hydrateSummary = (row: { summary_json: string }): ApplicationAgentBindingRecord =>
@@ -261,6 +265,24 @@ export class ApplicationRunBindingStore {
       }));
     });
     return result ?? [];
+  }
+
+  /**
+   * Deletes one binding with its member rows and its event journal rows (the journal names a binding by its launch
+   * request ID) in one transaction (autobyteus-80 UC-002). Nothing to delete is a no-op, so a repeated delete completes.
+   */
+  async deleteBinding(applicationId: string, bindingId: string): Promise<void> {
+    await this.platformStateStore.withExistingTransaction(applicationId, (db) => {
+      if (!hasBindingState(db)) return;
+      const row = db.prepare(`SELECT launch_request_id FROM __autobyteus_run_bindings WHERE binding_id = ? LIMIT 1`)
+        .get(bindingId) as { launch_request_id: string } | undefined;
+      if (!row) return;
+      if (hasJournalTable(db)) {
+        db.prepare(`DELETE FROM __autobyteus_execution_event_journal WHERE launch_request_id = ?`).run(row.launch_request_id);
+      }
+      db.prepare(`DELETE FROM __autobyteus_run_binding_members WHERE binding_id = ?`).run(bindingId);
+      db.prepare(`DELETE FROM __autobyteus_run_bindings WHERE binding_id = ?`).run(bindingId);
+    });
   }
 
   async listNonterminalBindings(applicationId: string): Promise<ApplicationAgentBindingRecord[]> {

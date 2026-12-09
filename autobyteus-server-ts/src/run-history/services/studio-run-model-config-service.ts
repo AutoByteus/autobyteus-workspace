@@ -2,7 +2,7 @@ import { createAgentRootExecutionIdentity, createTeamRootExecutionIdentity, type
 import type { RunModelSelectionService } from "../../llm-management/services/run-model-selection-service.js";
 import type { RunModelOptions } from "../../llm-management/domain/run-model-selection.js";
 import type { AgentLaunchConfiguration } from "../../agent-team-execution/domain/team-run-config.js";
-import type { ApplicationRunOwnershipReader } from "../../application-orchestration/services/application-run-ownership-service.js";
+import type { LiveApplicationRunOwnershipReader } from "../../runtime-management/domain/application-owned-run.js";
 import type { AgentRunService } from "../../agent-execution/services/agent-run-service.js";
 import type { TeamRunExecutionTreeSnapshot } from "../../agent-team-execution/domain/team-run-execution-tree.js";
 import type { TeamRunSelectionPatch } from "../../agent-team-execution/services/team-run-selection-mutator.js";
@@ -31,7 +31,7 @@ const agentMetadata = (config: AgentRunResumeConfig): AgentRunMetadata => {
 export class StudioRunModelConfigService {
   constructor(private readonly dependencies: Readonly<{
     modelSelectionService: Pick<RunModelSelectionService, "listOptions" | "listOptionsMany">;
-    applicationRunOwnership: ApplicationRunOwnershipReader;
+    applicationRunOwnership: LiveApplicationRunOwnershipReader;
     agentResumeConfigService: Pick<AgentRunResumeConfigService, "getAgentRunResumeConfig">;
     teamResumeConfigService: Pick<TeamRunHistoryService, "getTeamRunResumeConfig">;
     agentRunService: Pick<AgentRunService, "updateStoppedSelection">;

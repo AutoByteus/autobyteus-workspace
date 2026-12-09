@@ -254,7 +254,7 @@ describe("the standalone application host refuses the user's delete of its appli
         .teamRunHistoryService;
       await expect(getAgentRunHistoryService().deleteStoredRun("app-agent-run")).rejects.toBeInstanceOf(RunOwnedByApplicationError);
       await expect(teamHistory.deleteStoredTeamRun("app-team-run")).rejects.toThrow(
-        "This run belongs to Brief Studio. Remove the application to delete its runs.",
+        "This run belongs to Brief Studio. Delete it in Brief Studio, or remove the application to delete its runs.",
       );
     } finally {
       await handle.close();

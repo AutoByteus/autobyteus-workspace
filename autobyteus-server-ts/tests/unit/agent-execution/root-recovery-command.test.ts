@@ -1,3 +1,4 @@
+import { NO_APPLICATION_RUN_VISIBILITY } from "../../helpers/run-routing-fakes.js";
 import { testActivationManager } from "../../fixtures/agent-run-preparation-fixtures.js";
 import fs from 'node:fs';
 import path from 'node:path';
@@ -43,7 +44,7 @@ async function ingress(kind:'agent_team'|'agent_org', f:Awaited<ReturnType<typeo
   const run={teamRunId:root.rootRunId,getExecutionTreeSnapshot:()=>tree,localChildren:{viewerAttached:()=>{},viewerDetached:()=>{}},remoteChildren:{viewerAttached:()=>{},viewerDetached:()=>{},refresh:async()=>{}},executeAgentCommand,
    openViewSnapshotConnection:(atBase:()=>unknown,read:(own:unknown,rows:unknown)=>unknown)=>publisher.openSnapshotConnection(()=>{const rows=atBase();return read({tree,messages:{schemaVersion:1,teamRunId:root.rootRunId,messages:[]},statuses:[],inputStates:handle.getInputStateSnapshots()},rows);})};
   handler=new AgentTeamStreamHandler(new AgentSessionManager(),{resolveActiveTeamRun:async()=>run,getActiveTeamRun:()=>run,recordRunActivity:async()=>{}} as any,
-   testViewSources());
+   testViewSources(), NO_APPLICATION_RUN_VISIBILITY);
  } else {
   const tree=testAgentOrgExecutionTree({orgRunId:root.rootRunId,members:[testOrgAgentNode(identity.memberAddress,f.run.runId)]});
   const run={orgRunId:root.rootRunId,isActive:()=>true,getExecutionTreeSnapshot:()=>tree,localChildren:{viewerAttached:()=>{},viewerDetached:()=>{}},remoteChildren:{viewerAttached:()=>{},viewerDetached:()=>{},refresh:async()=>{}},executeAgentCommand,

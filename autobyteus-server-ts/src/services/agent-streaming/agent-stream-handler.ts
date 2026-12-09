@@ -35,9 +35,10 @@ import {
   normalizeInterruptCommandId,
 } from "./interrupt-generation-command-ack.js";
 import { NOTHING_TO_INTERRUPT, userInterruptOutcome } from "./user-interrupt-outcome.js";
-import { AgentStreamWebSocketEgress, type AgentStreamServerMessageSink } from "./websocket-egress/agent-stream-websocket-egress.js";
-import { createSequencedStreamEgressControlComposition } from "./websocket-egress/agent-stream-egress-control-composition.js";
-import { agentStreamSequencedShape } from "./websocket-egress/agent-stream-sequenced-shape.js";
+import type { AgentStreamWebSocketEgress, AgentStreamServerMessageSink } from "./websocket-egress/agent-stream-websocket-egress.js";
+import { createAgentRunStreamEgress } from "./websocket-egress/agent-run-stream-egress.js";
+import { ApplicationRunStreamSessions } from "./application-run-stream-sessions.js";
+import type { ApplicationRunVisibility } from "../../run-history/services/application-run-visibility.js";
 import { getAgentStreamSequences, type AgentStreamSequences } from "./agent-stream-sequence.js";
 import { connectToActiveRun, sendStoredSnapshot } from "./agent-stream-connection.js";
 import type { ReadHistoryWindow } from "./agent-stream-snapshot.js";
@@ -79,6 +80,8 @@ export class AgentStreamHandler {
   private followers = new Map<string, () => void>();
   /** A member's session (autobyteus-688 C-6): its stored reads at its location; it takes no commands. */
   private memberSessions = new Map<string, AgentStreamMember>();
+  /** The read-only sessions of installed applications' runs (autobyteus-80 UC-004). */
+  private readonly applicationSessions: ApplicationRunStreamSessions;
 
   constructor(
     sessionManager: AgentSessionManager = new AgentSessionManager(),
@@ -93,7 +96,12 @@ export class AgentStreamHandler {
     private readonly readWindow: ReadHistoryWindow = (runId) => getAgentRunViewProjectionService().getHistory(runId),
     /** The Teams' and Orgs' members, found through their roots for their own streams (C-6). */
     private readonly members: AgentStreamMembers = nodeAgentStreamMembers(),
+    /** Which installed application owns a run: its session is read-only (autobyteus-80 UC-004). */
+    applicationRunOwners: Pick<ApplicationRunVisibility, "ownerOfRun">,
   ) {
+    this.applicationSessions = new ApplicationRunStreamSessions({ owners: applicationRunOwners, sequences, readWindow,
+      statusOf: async (runId) => this.getActiveRun(runId)?.getStatusSnapshot()
+        ?? (await this.statusProjectionService.getRunStatusProjection(runId)).statusPayload });
     this.sessionManager = sessionManager;
     this.agentRunService = agentRunService;
     this.broadcaster = broadcaster;
@@ -109,6 +117,8 @@ export class AgentStreamHandler {
       this.closeWithAgentNotFound(connection, agentRunId);
       return null;
     }
+    const owner = root ? null : await this.applicationSessions.ownerOf(agentRunId);
+    if (owner) return this.applicationSessions.connect(connection, agentRunId, owner);
 
     const sessionId = randomUUID();
     try {
@@ -123,14 +133,9 @@ export class AgentStreamHandler {
     }
 
     // Its frames are numbered (SR-087): coalesced content keeps the range it covers, and nothing is suppressed.
-    const egress = new AgentStreamWebSocketEgress({
-      sendRaw: (payload) => connection.send(payload),
-      serialize: (message) => JSON.stringify(message),
-      createControls: (options) => createSequencedStreamEgressControlComposition(agentStreamSequencedShape, options),
-      onSendError: (error) => logger.error(
-        `Agent WebSocket egress failed: session=${sessionId}, run=${agentRunId}: ${String(error)}`,
-      ),
-    });
+    const egress = createAgentRunStreamEgress(connection, (error) => logger.error(
+      `Agent WebSocket egress failed: session=${sessionId}, run=${agentRunId}: ${String(error)}`,
+    ));
     const connectedMsg = createConnectedMessage(agentRunId, sessionId);
     this.broadcaster.registerConnection(sessionId, agentRunId, egress);
     this.sessionEgresses.set(sessionId, egress);
@@ -177,6 +182,7 @@ export class AgentStreamHandler {
   }
 
   async handleMessage(sessionId: string, message: string): Promise<void> {
+    if (this.applicationSessions.handleMessage(sessionId)) return;
     const session = this.sessionManager.getSession(sessionId);
     if (!session) {
       logger.warn(`Message for unknown session: ${sessionId}`);
@@ -227,6 +233,7 @@ export class AgentStreamHandler {
   }
 
   async disconnect(sessionId: string): Promise<void> {
+    if (this.applicationSessions.disconnect(sessionId)) return;
     this.broadcaster.unregisterConnection(sessionId);
     this.followers.get(sessionId)?.();
     this.followers.delete(sessionId);
@@ -518,13 +525,14 @@ export class AgentStreamHandler {
   }
 }
 
-/** The agent stream's handler of a host: the process's run services, with the coordinator its supervisor composed. */
-export const createAgentStreamHandler = (commandCoordinator: AgentRunCommandCoordinator): AgentStreamHandler =>
-  new AgentStreamHandler(
-    new AgentSessionManager(),
-    getAgentRunService(),
-    getAgentStreamBroadcaster(),
-    commandCoordinator,
-    getAgentRunStatusProjectionService(),
-    nodeAgentRunFollowSources(),
-  );
+/**
+ * The agent stream's handler of a host: the process's run services, with the coordinator its supervisor composed, and
+ * the late application host's answer to which installed application owns a run.
+ */
+export const createAgentStreamHandler = (
+  commandCoordinator: AgentRunCommandCoordinator,
+  applicationRunOwners: Pick<ApplicationRunVisibility, "ownerOfRun">,
+): AgentStreamHandler =>
+  new AgentStreamHandler(new AgentSessionManager(), getAgentRunService(), getAgentStreamBroadcaster(), commandCoordinator,
+    getAgentRunStatusProjectionService(), nodeAgentRunFollowSources(), getAgentStreamSequences(),
+    (runId) => getAgentRunViewProjectionService().getHistory(runId), nodeAgentStreamMembers(), applicationRunOwners);

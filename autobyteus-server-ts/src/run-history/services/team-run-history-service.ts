@@ -136,8 +136,25 @@ export class TeamRunHistoryService {
     return this.applicationRuns.ownerOfRun(teamRunId.trim());
   }
 
+  /** The user's delete: refused for a run an installed application owns (it deletes its runs itself). */
   async deleteStoredTeamRun(teamRunId: string): Promise<DeleteStoredTeamRunResult> {
     await this.applicationRuns.requireDeletable(teamRunId.trim());
+    return this.removeTeamRun(teamRunId);
+  }
+
+  /**
+   * An application's delete of its own binding's team run (autobyteus-80 UC-002), through its orchestration host: the
+   * same removal as the user's (its members' runs are inside its folder). A team run the catalog has no row of is
+   * already deleted, so a repeated delete completes.
+   */
+  async deleteApplicationTeamRun(teamRunId: string): Promise<DeleteStoredTeamRunResult> {
+    if (!(await this.catalog.getCatalogRow(teamRunId.trim()))) {
+      return { success: true, message: `Team run '${teamRunId.trim()}' is already deleted.` };
+    }
+    return this.removeTeamRun(teamRunId);
+  }
+
+  private async removeTeamRun(teamRunId: string): Promise<DeleteStoredTeamRunResult> {
     const root = createTeamRootExecutionIdentity(teamRunId.trim());
     const result = await this.workGuard.guard(root, "deleted", () => this.catalog.deleteTeamRun(teamRunId));
     if (!result.success) return result;

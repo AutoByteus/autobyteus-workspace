@@ -1,3 +1,4 @@
+import { NO_APPLICATION_RUN_VISIBILITY } from "../../helpers/run-routing-fakes.js";
 import { AgentRunCommandCoordinator } from "../../../src/agent-execution/services/agent-run-command-coordinator.js";
 import fastify from "fastify";
 import { AgentInputUserMessage } from "autobyteus-ts/agent/message/agent-input-user-message.js";
@@ -216,8 +217,7 @@ const openAgentApp = async (run: AgentRun) => {
     statusProjectionService,
     null,
     stream.sequences,
-    stream.readWindow,
-  );
+    stream.readWindow, undefined, NO_APPLICATION_RUN_VISIBILITY);
   const app = fastify();
   await app.register(websocket);
   await registerAgentWebsocket(

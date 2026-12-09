@@ -477,10 +477,36 @@ Studio keeps an application running until the user stops it (autobyteus-732):
   subfolder. Your database, logs and the engine's own files are in other subfolders, which the agents' default folder
   does not include.
 - **Your runs are not in the user's run list.** The agent and team runs your application starts are listed under it as
-  *Agent activity* and open read-only (the user cannot type into them or delete them while it is installed). A Settings
-  switch, *Show application runs*, lists them in the run history too.
+  *Agent activity* and open read-only: the user sees them work live, but cannot type into them, stop their turns from
+  the run view, or delete them while your application is installed. A Settings switch, *Show application runs*, lists
+  them in the run history too; deleting one there tells the user to delete it in your application. Your application
+  deletes them itself ([below](#delete-the-runs-your-application-started)).
 
-Nothing here changes the manifest, the page contract or what your backend calls.
+Nothing here changes the manifest or the page contract.
+
+## Delete the runs your application started
+
+`context.agentExecution.delete(bindingId)` deletes one of your application's bindings with its runs. Give the user a
+delete for what your application keeps per run (Lead Radar: a search), and call it from there.
+
+- **What goes:** a running binding is stopped first (your backend receives `RUN_TERMINATED` as for `terminate`). Then
+  its agent run, or its team run with its members, leaves the run history with its folder, its memory and the ad-hoc
+  Tasks it delegated, as when the user deletes a run of their own. Last, the binding itself goes with its event journal,
+  so `get`, `list` and `findByLaunchRequestId` no longer return it and it leaves your *Agent activity*.
+- **What stays:** your own data. AutoByteus never reads or deletes your database. Delete your rows that refer to the
+  binding after the call resolves: a failed delete then leaves both in place, and the user can try again.
+- **Order for your application:** `await agentExecution.delete(bindingId)`, stop following the run (your event-stream
+  subscriptions), then your rows in one transaction, then tell your page.
+- **Idempotent:** the call resolves when your application has no binding with that ID: deleted now, deleted before, never
+  existed, or another application's (nothing changes for another application's binding). A repeated call finishes a
+  delete that failed part-way.
+- **Refusals:** the call rejects with an `Error` whose message says why the run could not be deleted (it is still
+  stopping, a run it delegated to is still working, a storage failure). The binding and its runs stay. Show the message.
+- **Late events:** an event of the binding may still reach your backend after the call resolves. Ignore events for a
+  binding you no longer know.
+- **Older AutoByteus:** on an installation without this capability the call fails (`delete` is not a function, or the
+  operation is unknown). Name the AutoByteus version your application needs; the
+  [versions table](#versions-and-compatibility) gives it for each SDK version.
 
 ## Application page isolation
 

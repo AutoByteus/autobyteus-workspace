@@ -1476,7 +1476,31 @@ const sr013RequiredObjectProperty = (
 
 const temporaryRoots: string[] = [];
 
-const writeFixture = (root: string, relativePath: string, content: string): string => {
+/**
+ * autobyteus-80 (AR-017): the modules a server source file imports, read from its syntax tree so a multi-line
+ * `import { … } from`, an `export … from` and a dynamic `import()` all count and a comment does not. A relative import
+ * is given as its path under `sourceRoot` (as written, `.js`); a package import as its specifier.
+ */
+const moduleImportsOf = (file: string, sourceRoot: string): string[] => {
+  const sourceFile = ts.createSourceFile(file, readFileSync(file, "utf8"), ts.ScriptTarget.Latest, true, scriptKindFor(file));
+  const specifiers: string[] = [];
+  const visit = (node: ts.Node): void => {
+    if ((ts.isImportDeclaration(node) || ts.isExportDeclaration(node))
+      && node.moduleSpecifier && ts.isStringLiteral(node.moduleSpecifier)) {
+      specifiers.push(node.moduleSpecifier.text);
+    } else if (ts.isCallExpression(node) && node.expression.kind === ts.SyntaxKind.ImportKeyword
+      && node.arguments[0] && ts.isStringLiteralLike(node.arguments[0])) {
+      specifiers.push(node.arguments[0].text);
+    }
+    ts.forEachChild(node, visit);
+  };
+  visit(sourceFile);
+  return specifiers.map((specifier) => specifier.startsWith(".")
+    ? normalizePath(relative(sourceRoot, resolve(dirname(file), specifier)))
+    : specifier);
+};
+
+const writeFixture =(root: string, relativePath: string, content: string): string => {
   const filePath = join(root, relativePath);
   mkdirSync(dirname(filePath), { recursive: true });
   writeFileSync(filePath, content);
@@ -2630,7 +2654,8 @@ describe("application framework architecture boundaries", () => {
     const studioModelConfig = readServerSource(
       "run-history/services/studio-run-model-config-service.ts",
     );
-    expect(studioModelConfig).toContain("ApplicationRunOwnershipReader");
+    expect(studioModelConfig).toContain("LiveApplicationRunOwnershipReader");
+    expect(studioModelConfig).not.toContain("application-orchestration/");
     expect(studioModelConfig).not.toContain("ApplicationRunLookupStore");
     expect(studioModelConfig).not.toContain("ApplicationRunBindingStore");
     expect(studioModelConfig).not.toContain("AgentRunManager");
@@ -2829,18 +2854,64 @@ describe("application framework architecture boundaries", () => {
     }
   });
 
-  it("autobyteus-80: the run machinery imports nothing of the application platform or orchestration but its domain types", () => {
+  it("autobyteus-80: the module import reader sees multi-line, re-export and dynamic imports, and skips comments", () => {
+    const root = mkdtempSync(join(tmpdir(), "afb-module-imports-"));
+    temporaryRoots.push(root);
+    const file = writeFixture(root, "src/run-history/sample.ts", [
+      "// import { Commented } from \"../compositions/commented.js\";",
+      "import {",
+      "  First,",
+      "  Second,",
+      "} from \"../application-orchestration/services/multi-line.js\";",
+      "export { Third } from \"../compositions/re-exported.js\";",
+      "const later = () => import(\"../agent-execution/dynamic.js\");",
+      "import type { Contract } from \"@autobyteus/application-sdk-contracts\";",
+      "",
+    ].join("\n"));
+    expect(moduleImportsOf(file, join(root, "src"))).toEqual([
+      "application-orchestration/services/multi-line.js",
+      "compositions/re-exported.js",
+      "agent-execution/dynamic.js",
+      "@autobyteus/application-sdk-contracts",
+    ]);
+  });
+
+  it("autobyteus-80: the run machinery imports nothing of the composition root, the application platform or orchestration but its domain types", () => {
     const serverSourceRoot = join(REPOSITORY_ROOT, "autobyteus-server-ts/src");
     const machinery = [join(serverSourceRoot, "agent-execution"), join(serverSourceRoot, "agent-team-execution")];
-    const specifierPattern = /(?:from|import)\s*\(?\s*["']([^"']+)["']/g;
     for (const file of machinery.flatMap((root) => walkSourceFiles(root))) {
-      const relativeFile = normalizePath(relative(REPOSITORY_ROOT, file));
-      for (const match of readFileSync(file, "utf8").matchAll(specifierPattern)) {
-        const specifier = match[1]!;
-        if (!specifier.startsWith(".")) continue;
-        const target = normalizePath(relative(serverSourceRoot, resolve(dirname(file), specifier)));
+      const relativeFile = normalizePath(relative(serverSourceRoot, file));
+      for (const target of moduleImportsOf(file, serverSourceRoot)) {
+        // AR-014: the composition root builds the run machinery; the machinery never reads its types.
+        expect(target.startsWith("compositions/"), `${relativeFile} -> ${target}`).toBe(false);
         if (!/^application-(?:platform|orchestration)\//.test(target)) continue;
-        expect(target.startsWith("application-orchestration/domain/"), `${relativeFile} -> ${specifier}`).toBe(true);
+        expect(target.startsWith("application-orchestration/domain/"), `${relativeFile} -> ${target}`).toBe(true);
+      }
+    }
+  });
+
+  it("autobyteus-80 AR-016, AR-017: run-history reads only the producer projector of orchestration, and the projector reads only the contracts", () => {
+    const serverSourceRoot = join(REPOSITORY_ROOT, "autobyteus-server-ts/src");
+    const projector = "application-orchestration/domain/application-execution-producer-projector.ts";
+    const orchestrationImports: string[] = [];
+    for (const file of walkSourceFiles(join(serverSourceRoot, "run-history"))) {
+      const relativeFile = normalizePath(relative(serverSourceRoot, file));
+      for (const target of moduleImportsOf(file, serverSourceRoot)) {
+        if (!target.startsWith("application-orchestration/")) continue;
+        orchestrationImports.push(relativeFile);
+        expect(target.replace(/\.js$/, ".ts"), `${relativeFile} -> ${target}`).toBe(projector);
+      }
+    }
+    expect(orchestrationImports).toEqual(["run-history/store/agent-run-metadata-store.ts"]);
+    expect(moduleImportsOf(join(serverSourceRoot, projector), serverSourceRoot)).toEqual(["@autobyteus/application-sdk-contracts"]);
+  });
+
+  it("autobyteus-80: the application platform imports no run history catalog; its rows come as ApplicationRunRows", () => {
+    const serverSourceRoot = join(REPOSITORY_ROOT, "autobyteus-server-ts/src");
+    for (const file of walkSourceFiles(join(serverSourceRoot, "application-platform"))) {
+      const relativeFile = normalizePath(relative(serverSourceRoot, file));
+      for (const target of moduleImportsOf(file, serverSourceRoot)) {
+        expect(/^run-history\/services\/.*-catalog-service\.js$/.test(target), `${relativeFile} -> ${target}`).toBe(false);
       }
     }
   });

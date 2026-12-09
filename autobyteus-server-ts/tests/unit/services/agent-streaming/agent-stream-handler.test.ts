@@ -1,3 +1,4 @@
+import { NO_APPLICATION_RUN_VISIBILITY } from "../../../helpers/run-routing-fakes.js";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { AgentRunEventType, isAgentRunEvent } from "../../../../src/agent-execution/domain/agent-run-event.js";
 import { AgentStreamSequence } from "../../../../src/services/agent-streaming/agent-stream-sequence.js";
@@ -157,8 +158,7 @@ describe("AgentStreamHandler", () => {
       undefined,
       createCommandCoordinator() as any,
       statusProjectionService as any,
-      null, sequences, readWindow,
-    );
+      null, sequences, readWindow, undefined, NO_APPLICATION_RUN_VISIBILITY);
     const connection = {
       send: vi.fn(),
       close: vi.fn(),
@@ -198,8 +198,7 @@ describe("AgentStreamHandler", () => {
       undefined,
       createCommandCoordinator() as any,
       statusProjectionService as any,
-      null, sequences, readWindow,
-    );
+      null, sequences, readWindow, undefined, NO_APPLICATION_RUN_VISIBILITY);
 
     const connection = {
       send: vi.fn(),
@@ -232,8 +231,7 @@ describe("AgentStreamHandler", () => {
       undefined,
       createCommandCoordinator({ activeRun }) as any,
       createStatusProjectionService() as any,
-      null, sequences, readWindow,
-    );
+      null, sequences, readWindow, undefined, NO_APPLICATION_RUN_VISIBILITY);
     const connection = {
       send: vi.fn(),
       close: vi.fn(),
@@ -255,8 +253,7 @@ describe("AgentStreamHandler", () => {
       undefined,
       createCommandCoordinator({ activeRun }) as any,
       createStatusProjectionService() as any,
-      null, sequences, readWindow,
-    );
+      null, sequences, readWindow, undefined, NO_APPLICATION_RUN_VISIBILITY);
     const connection = { send: vi.fn(), close: vi.fn() };
 
     await handler.connect(connection, "agent-123");
@@ -287,8 +284,7 @@ describe("AgentStreamHandler", () => {
       undefined,
       createCommandCoordinator({ activeRun }) as any,
       createStatusProjectionService() as any,
-      null, sequences, readWindow,
-    );
+      null, sequences, readWindow, undefined, NO_APPLICATION_RUN_VISIBILITY);
     const connection = { send: vi.fn(), close: vi.fn() };
     await handler.connect(connection, "agent-123");
     await vi.waitFor(() => expect(snapshotsOf(connection)).toHaveLength(1));
@@ -304,8 +300,7 @@ describe("AgentStreamHandler", () => {
       undefined,
       createCommandCoordinator({ activeRun }) as any,
       createStatusProjectionService() as any,
-      null, sequences, readWindow,
-    );
+      null, sequences, readWindow, undefined, NO_APPLICATION_RUN_VISIBILITY);
     const first = { send: vi.fn(), close: vi.fn() };
     await handler.connect(first, "agent-123");
     await vi.waitFor(() => expect(snapshotsOf(first)).toHaveLength(1));
@@ -331,8 +326,7 @@ describe("AgentStreamHandler", () => {
       broadcaster,
       createCommandCoordinator({ activeRun }) as any,
       createStatusProjectionService() as any,
-      null, sequences, readWindow,
-    );
+      null, sequences, readWindow, undefined, NO_APPLICATION_RUN_VISIBILITY);
     const connection = {
       send: vi.fn(),
       close: vi.fn(),
@@ -410,8 +404,7 @@ describe("AgentStreamHandler", () => {
         status: "idle",
         statusPayload: { status: "idle", background_tasks_running: 0, agent_id: runId },
       })) as any,
-      null, sequences, readWindow,
-    );
+      null, sequences, readWindow, undefined, NO_APPLICATION_RUN_VISIBILITY);
     const connection = {
       send: vi.fn(),
       close: vi.fn(),
@@ -448,8 +441,7 @@ describe("AgentStreamHandler", () => {
       undefined,
       commandCoordinator as any,
       createStatusProjectionService() as any,
-      null, sequences, readWindow,
-    );
+      null, sequences, readWindow, undefined, NO_APPLICATION_RUN_VISIBILITY);
 
     const connection = {
       send: vi.fn(),
@@ -516,8 +508,7 @@ describe("AgentStreamHandler", () => {
         statusSource: "PREPARED_IDENTITY",
         statusPayload: { status: "offline", agent_id: "agent-123" },
       })) as any,
-      null, sequences, readWindow,
-    );
+      null, sequences, readWindow, undefined, NO_APPLICATION_RUN_VISIBILITY);
     const connection = {
       send: vi.fn(),
       close: vi.fn(),
@@ -555,8 +546,7 @@ describe("AgentStreamHandler", () => {
       undefined,
       commandCoordinator as any,
       createStatusProjectionService() as any,
-      null, sequences, readWindow,
-    );
+      null, sequences, readWindow, undefined, NO_APPLICATION_RUN_VISIBILITY);
     const connection = {
       send: vi.fn(),
       close: vi.fn(),
@@ -598,8 +588,7 @@ describe("AgentStreamHandler", () => {
       undefined,
       commandCoordinator as any,
       createStatusProjectionService() as any,
-      null, sequences, readWindow,
-    );
+      null, sequences, readWindow, undefined, NO_APPLICATION_RUN_VISIBILITY);
     const sessionId = await handler.connect({ send: vi.fn(), close: vi.fn() }, "agent-123");
     agentRunService.getAgentRun.mockReturnValue(null);
 
@@ -623,8 +612,7 @@ describe("AgentStreamHandler", () => {
       undefined,
       createCommandCoordinator() as any,
       createStatusProjectionService() as any,
-      null, sequences, readWindow,
-    );
+      null, sequences, readWindow, undefined, NO_APPLICATION_RUN_VISIBILITY);
     const connection = { send: vi.fn(), close: vi.fn() };
     const sessionId = await handler.connect(connection, "agent-123");
     // The run's snapshot connection sends its snapshot first (SR-087).
@@ -654,8 +642,7 @@ describe("AgentStreamHandler", () => {
     const handler = new AgentStreamHandler(
       new AgentSessionManager(), createAgentRunService(activeRun) as any, undefined, createCommandCoordinator() as any,
       createStatusProjectionService() as any,
-      null, sequences, readWindow,
-    );
+      null, sequences, readWindow, undefined, NO_APPLICATION_RUN_VISIBILITY);
     const connection = { send: vi.fn(), close: vi.fn() };
     const sessionId = await handler.connect(connection, "agent-123");
     // The run's snapshot connection sends its snapshot first (SR-087).
@@ -682,8 +669,7 @@ describe("AgentStreamHandler", () => {
     const handler = new AgentStreamHandler(
       new AgentSessionManager(), createAgentRunService(activeRun) as any, undefined, createCommandCoordinator() as any,
       createStatusProjectionService() as any,
-      null, sequences, readWindow,
-    );
+      null, sequences, readWindow, undefined, NO_APPLICATION_RUN_VISIBILITY);
     const connection = { send: vi.fn(), close: vi.fn() };
     const sessionId = await handler.connect(connection, "agent-123");
     await vi.waitFor(() => expect(snapshotsOf(connection)).toHaveLength(1));
@@ -714,8 +700,7 @@ describe("AgentStreamHandler", () => {
     const handler = new AgentStreamHandler(
       new AgentSessionManager(), createAgentRunService(activeRun) as any, undefined, createCommandCoordinator() as any,
       createStatusProjectionService() as any,
-      null, sequences, readWindow,
-    );
+      null, sequences, readWindow, undefined, NO_APPLICATION_RUN_VISIBILITY);
     const connection = { send: vi.fn(), close: vi.fn() };
     const sessionId = await handler.connect(connection, "agent-123");
     // The run's snapshot connection sends its snapshot first (SR-087).
@@ -745,8 +730,7 @@ describe("AgentStreamHandler", () => {
       undefined,
       createCommandCoordinator({ activeRun }) as any,
       createStatusProjectionService() as any,
-      null, sequences, readWindow,
-    );
+      null, sequences, readWindow, undefined, NO_APPLICATION_RUN_VISIBILITY);
 
     const connection = {
       send: vi.fn(),
@@ -775,8 +759,7 @@ describe("AgentStreamHandler", () => {
       undefined,
       commandCoordinator as any,
       createStatusProjectionService() as any,
-      null, sequences, readWindow,
-    );
+      null, sequences, readWindow, undefined, NO_APPLICATION_RUN_VISIBILITY);
 
     await handler.handleMessage("missing", JSON.stringify({ type: ClientMessageType.SEND_MESSAGE }));
     expect(commandCoordinator.postUserMessage).not.toHaveBeenCalled();

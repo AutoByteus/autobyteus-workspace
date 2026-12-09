@@ -13,6 +13,7 @@ import { AgentRunManager } from "../../../src/agent-execution/services/agent-run
 import { AgentTeamRunManager } from "../../../src/agent-team-execution/services/agent-team-run-manager.js";
 import { OFF_DISCOVERY } from "../../helpers/explicit-host-collaborators.js";
 import type { ApplicationRunAccess } from "../../../src/agent-execution/runtime/application-run-access.js";
+import { NO_APPLICATION_RUN_REMOVAL } from "../../helpers/run-routing-fakes.js";
 
 /** The process's run machinery as a platform sees it (autobyteus-80): one port; the platform builds no run owner. */
 const processRunAccess = () => {
@@ -103,6 +104,7 @@ describe("application platform runtime isolation", () => {
       runAccesses.push(runs);
       const runtime = buildApplicationPlatformRuntime({
         applicationRunAccess: runs.access,
+        applicationRunRemoval: NO_APPLICATION_RUN_REMOVAL,
         appConfig: {
           getAppDataDir: () => root,
           getMemoryDir: () => path.join(root, "memory"),
@@ -250,6 +252,7 @@ describe("application platform runtime isolation", () => {
     expect(() => {
       publishedRuntime = buildApplicationPlatformRuntime({
         applicationRunAccess: runs.access,
+        applicationRunRemoval: NO_APPLICATION_RUN_REMOVAL,
         appConfig: {
           getAppDataDir: () => root,
           getMemoryDir: () => path.join(root, "memory"),

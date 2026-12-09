@@ -283,6 +283,7 @@ export const startStandaloneApplicationHost = async (
     const applicationRuntime = buildApplicationPlatformRuntime({
       appConfig: processResources.appConfig,
       applicationRunAccess: processRunSupervisor.applicationRunAccess,
+      applicationRunRemoval: collaboration.applicationRunRemoval,
       bundleService,
       agentDefinitionService: hostDefinitionServices.agentDefinitionService,
       agentTeamDefinitionService: hostDefinitionServices.agentTeamDefinitionService,

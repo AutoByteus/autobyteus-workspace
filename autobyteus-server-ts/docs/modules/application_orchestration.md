@@ -59,7 +59,7 @@ Owns application-authored runtime orchestration after an application backend is 
 
 `ApplicationHandlerContext` exposes three orchestration capabilities:
 
-- `agentExecution.startAgent(...)`, `startAgentTeam(...)`, `sendInput(...)`, `terminate(...)`, `get(...)`, `list(...)`, and `findByLaunchRequestId(...)`
+- `agentExecution.startAgent(...)`, `startAgentTeam(...)`, `sendInput(...)`, `terminate(...)`, `delete(...)` (autobyteus-80), `get(...)`, `list(...)`, and `findByLaunchRequestId(...)`
 - `agentResources.listAvailable(...)` and `getConfigured(...)`
 - `publishedArtifacts.list(runId)` and `readRevision({ runId, revisionId })`
 
@@ -227,6 +227,18 @@ open bindings again. `applicationRunOf` answers `null` for an ended binding's ru
 records, once, how the binding ended (`ended_as`, record D: `FAILED` when the binding was failed at its end, else
 `STOPPED` when its run was still working, else `DONE`), which Agent activity shows for an ended binding.
 
+**Deleting a binding (autobyteus-80 UC-002).** `agentExecution.delete(bindingId)` reaches
+`ApplicationOrchestrationHostService.deleteRunBinding(applicationId, bindingId)` (engine protocol operation
+`agentExecution/delete`, answered `null`). The host looks the binding up in the calling app's own database only, so an
+unknown ID and another app's ID are the same: nothing is found and the call resolves. For a found binding, each step is
+idempotent and in this order: end it if open (`endBinding`, reason `explicit_delete`); remove its runs through the run
+history's application entries (`AgentRunHistoryService.deleteApplicationRun`, `TeamRunHistoryService.deleteApplicationTeamRun`,
+the user's removal without the owner refusal; a run with no history row is already deleted); delete its lookup rows
+(`ApplicationRunLookupStore.deleteBindingLookups`); delete its binding, member and journal rows in one per-app
+transaction (`ApplicationRunBindingStore.deleteBinding`); tell `RunningApplicationsFeed.agentActivityChanged`. A removal
+the history refuses (the run still live, a run it delegated to still working) rejects the call with its message and
+leaves the binding; the binding rows go last, so a later call finishes a partial delete.
+
 The same global database holds the application folders (record A, `__autobyteus_application_folders`) and the user's
 stop marks (record C, `__autobyteus_user_stopped_applications`). While an app is marked stopped nothing starts its worker:
 lifecycle events wait in the journal until Enter resumes them, and a live published-artifact relay is refused by
@@ -239,12 +251,15 @@ it for applications that leave the catalog (see [Applications](./applications.md
 
 ## Application Run Ownership Lease
 
-Application and General Process runtime owners remain separate. Studio must not
-infer that a persisted run is editable merely because the General manager does
-not currently own it. `ApplicationRunOwnershipService` exposes one read-only
+One run manager runs both the user's and the applications' runs (autobyteus-80
+DEC-007; an app's run carries the Application execution profile). Studio must not
+infer that a persisted run is editable merely because no live run holds it. `ApplicationRunOwnershipService` exposes one read-only
 `hasLiveRunOwnership(...)` port through
 `ApplicationPlatformRuntime.hostManagement.runOwnership`; it exposes no
-Application manager or mutation method.
+Application manager or mutation method. The port's type,
+`LiveApplicationRunOwnershipReader`, lives in
+`runtime-management/domain/application-owned-run.ts`, so run history reads it
+without importing application orchestration.
 
 The ownership read waits for `ApplicationOrchestrationStartupGate` readiness,
 then reconciles the exact run ID with the global lookup and immutable

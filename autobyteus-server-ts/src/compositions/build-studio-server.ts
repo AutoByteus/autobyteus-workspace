@@ -2,6 +2,7 @@ import { createCredentialProxyHost, type CredentialProxyHost } from "../credenti
 import type { ListenAddress } from "../server-addressing/listen-address.js";
 import { composeRemoteFiles } from "./remote-files-composition.js";
 import type { ApplicationRunAccess } from "../agent-execution/runtime/application-run-access.js";
+import type { ApplicationRunRemoval } from "../application-orchestration/services/application-orchestration-host-service.js";
 import type { ProviderRelayAccess } from "../credential-proxy/provider-relays/provider-relay-access.js";
 import { setProcessProviderRelayAccess } from "../credential-proxy/provider-relays/provider-relay-process-access.js";
 import { NativeCommandShutdown } from "./native-command-shutdown.js";
@@ -118,11 +119,12 @@ const createStudioApplicationServices = (input: {
   modelCatalogService: ModelCatalogService;
   providerRelayAccess: ProviderRelayAccess;
   applicationRunAccess: ApplicationRunAccess;
+  applicationRunRemoval: ApplicationRunRemoval;
   remote: LateRemoteCollaborationBinding;
 }) => {
   const applicationRuntime = buildApplicationPlatformRuntime({
     appConfig: input.appConfig, applicationRunAccess: input.applicationRunAccess,
-    bundleService: input.packages.bundleService,
+    applicationRunRemoval: input.applicationRunRemoval, bundleService: input.packages.bundleService,
     agentDefinitionService: input.definitions.agentDefinitionService,
     agentTeamDefinitionService: input.definitions.agentTeamDefinitionService,
     agentToolMcpSessionAuthorities: input.agentToolsMcpHost.sessionAuthorities,
@@ -342,7 +344,8 @@ export const buildStudioServer = async (input: {
     const applicationServices = createStudioApplicationServices({
       appConfig: input.appConfig, packages, definitions: hostDefinitionServices, agentToolsMcpHost, agentProviderFactoryBuilder,
       workspaceManager, modelCatalogService, providerRelayAccess: credentialProxyHost.providerRelayAccess,
-      applicationRunAccess: processRunSupervisor.applicationRunAccess, remote,
+      applicationRunAccess: processRunSupervisor.applicationRunAccess,
+      applicationRunRemoval: currentCollaboration.applicationRunRemoval, remote,
     });
     const currentApplicationRuntime = applicationServices.applicationRuntime;
     applicationRuntime = currentApplicationRuntime;
@@ -436,7 +439,8 @@ export const buildStudioServer = async (input: {
         agentPackageDefinitionChangeHub: agentPackageDefinitionFeed.hub,
         views: currentCollaboration.views, runStatus: currentCollaboration.runStatus, pageTokens,
         remoteChannel: remoteCollaboration.services.client,
-        agentStreamHandler: createAgentStreamHandler(processRunSupervisor.agentRunCommandCoordinator), computers: computers.manager,
+        agentStreamHandler: createAgentStreamHandler(processRunSupervisor.agentRunCommandCoordinator, applicationRuns.runVisibility),
+        applicationRunOwners: applicationRuns.runVisibility, computers: computers.manager,
       });
       await registerGraphql(app, { extensions: nodeExtensions });
       // Last preClose hook: after the native drain and the WebSocket plugin's client close (AR-003).

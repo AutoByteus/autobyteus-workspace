@@ -9,6 +9,11 @@ export type RunningApplication = Readonly<{
   state: RunningApplicationState
   /** How many of the app's agents and teams are working now (Agent activity's WORKING rows). */
   workingAgentCount: number
+  /**
+   * Changes when the app's Agent activity loses a row other than by a working change (the app deleted one of its runs,
+   * autobyteus-80); 0 at each node start.
+   */
+  agentActivityRevision: number
 }>
 
 export type RunningApplicationsMessage = Readonly<{

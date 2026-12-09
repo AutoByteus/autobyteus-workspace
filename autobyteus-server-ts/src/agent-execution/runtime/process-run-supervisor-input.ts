@@ -23,7 +23,8 @@ import type { AgentRunLifecycleObserver } from "../domain/agent-run-lifecycle-ob
 import type { EpisodicCatalog } from "../../agent-episodic-catalog/services/episodic-catalog.js";
 import type { AgentDefinitionChangeSignal } from "../../agent-definition/services/agent-definition-change-signal.js";
 import type { TeamChangeNoticeSource } from "../../agent-team-execution/membership/team-change-notice-source.js";
-import type { LateApplicationHost } from "../../compositions/late-application-host.js";
+import type { ApplicationRunOf } from "../../runtime-management/domain/application-owned-run.js";
+import type { ApplicationRunVisibility } from "../../run-history/services/application-run-visibility.js";
 
 /** What the host composition gives the process run supervisor: its definitions, owners and dispositions. */
 export type ProcessRunSupervisorInput = Readonly<{
@@ -63,7 +64,7 @@ export type ProcessRunSupervisorInput = Readonly<{
    * Stop goes to the app's host (SR-007), and the visibility of applications' runs in the team run history (DS-007).
    * Every host gives it; it answers "no application owns it" until the host binds it to its application platform.
    */
-  applicationHost: Pick<LateApplicationHost, "applicationRunOf" | "runVisibility">;
+  applicationHost: { applicationRunOf: ApplicationRunOf; runVisibility: ApplicationRunVisibility };
   modelSelectionValidator: RunModelSelectionValidator & Pick<RunModelSelectionService, "listOptions" | "listOptionsMany" | "storedModelOffer">;
   /** Neutral Task agent resource port from the host composition, forwarded to every root builder. */
   taskRecords: RunTaskRecords;

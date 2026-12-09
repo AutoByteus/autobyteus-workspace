@@ -563,7 +563,7 @@ describe("remote delegation between two standalone runs, in process (slice 1 ste
     const runStatus = new RunStatusService({ agents: () => ({}) as never, peerRunOf, agentsOf: async () => [],
       registrations: { resolve: () => null, onRegistrationChanged: () => () => undefined }, peerNodeName: async (nodeId) => nodeId,
       peerSummary: async (held) => (await peerStatuses([held.link], a.channel))[0] ?? null, summaryChanged,
-      activity: { subscribe: () => () => undefined } });
+      activity: { subscribe: () => () => undefined }, followApplicationAgentRun: async () => null });
     const statuses: RunStatusServerMessage[] = [];
     const statusConnection = runStatus.connect((message) => statuses.push(message));
     await statusConnection.subscribe([{ kind: "agent", runId: "publisher_r1" }]);

@@ -32,6 +32,7 @@ import { ApplicationCatalogReconciliationService } from "./application-catalog-r
 import { ApplicationPlatformLifecycle } from "./application-platform-lifecycle.js";
 import type { ApplicationPlatformRuntime } from "./application-platform-runtime.js";
 import { createApplicationOrchestrationServices } from "./create-application-orchestration-services.js";
+import type { ApplicationRunRemoval } from "../../application-orchestration/services/application-orchestration-host-service.js";
 import type { AgentToolMcpSessionAuthorityFactory } from "../../agent-tools/mcp/agent-tool-mcp-session-authority.js";
 import type { AgentProviderFactoryBuilder } from "../../agent-execution/providers/agent-provider-factory-builder.js";
 import type { ProviderRelayAccess } from "../../credential-proxy/provider-relays/provider-relay-access.js";
@@ -73,6 +74,8 @@ export type ApplicationPlatformBuildInput = Readonly<{
    * run there, with the Application profile the platform attaches; the platform builds no run machinery.
    */
   applicationRunAccess: ApplicationRunAccess;
+  /** The run history's removal of an application's own runs (autobyteus-80 UC-002), for the orchestration host. */
+  applicationRunRemoval: ApplicationRunRemoval;
   /** The host's provider relays for application runs (`null`: the host runs no credential proxy). */
   providerRelayAccess: ProviderRelayAccess | null;
   peerDiscovery: PeerDiscoveryAccess;
@@ -161,6 +164,7 @@ export const buildApplicationPlatformRuntime = (
     artifacts: executionScope.artifacts,
     memory: executionScope.memory,
     runRows: executionScope.runRows,
+    runRemoval: input.applicationRunRemoval,
     runtimeAvailabilityService: input.runtimeAvailabilityService,
     modelCatalogService: input.modelCatalogService,
     modelAvailabilityService: input.modelAvailabilityService,

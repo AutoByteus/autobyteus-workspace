@@ -429,7 +429,13 @@ One visible text also still differs, kept because the run-settings UI/UX spec ma
   count of an app's working runs is its `workingAgentCount`.
 - **Agent activity:** the runs an application started, newest first, each with its agent or team, what it was asked,
   its status (`WORKING`, `DONE`, `STOPPED`, `FAILED`) and when it was last active. These runs are not in the user's run
-  list unless Settings → "Show application runs" is on (`AUTOBYTEUS_SHOW_APPLICATION_RUNS`).
+  list unless Settings → "Show application runs" is on (`AUTOBYTEUS_SHOW_APPLICATION_RUNS`). A run the application
+  deleted leaves it; the node tells every window through the running list's **Agent activity revision**
+  (`agentActivityRevision`), which changes when the list loses a row other than by a working change (autobyteus-80).
+- **Deleting an application's run** (autobyteus-80): only the application that started a run deletes it, through the
+  SDK's `agentExecution.delete(bindingId)` (**Delete a binding**): its binding with its runs, their history, folders and
+  memory. The user's Delete in the run list refuses an installed application's run and says to delete it in that
+  application (or to remove the application). The user sees an application's runs live in the studio, read-only.
 - **Application folder:** `applications/<folder name>/` in the node's data, one per installed application (the app's own
   ID, `-2`, `-3` on a clash). It holds the app's databases, logs, `runtime/` and `workspace/`.
 - **Application workspace folder:** the `workspace/` subfolder of an application folder, the default folder of the runs
