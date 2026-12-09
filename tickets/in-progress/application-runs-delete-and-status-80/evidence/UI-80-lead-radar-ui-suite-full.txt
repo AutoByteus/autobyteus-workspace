@@ -1,0 +1,40 @@
+# UI-80-01, UI-80-02 and FU-012: Lead Radar's whole studio UI file on the ticket's build
+# Command (Lead Radar 932b5ca + this round's test changes, /home/autobyteus/workspace/autobyteus-lead-radar-80):
+#   RUN_LEAD_RADAR_E2E=1 AUTOBYTEUS_SERVER_DIR=<autobyteus-80>/autobyteus-server-ts AUTOBYTEUS_WEB_DIR=<autobyteus-80>/autobyteus-web LEAD_RADAR_E2E_SHOTS=<dir> npx vitest run tests/e2e/lead-radar.ui.e2e.test.ts --no-watch
+# Server and studio web: autobyteus-80 db89ac26d3 (server dist built 2026-12-09T13:09Z; web served by nuxt dev); headless Chromium 1440x1100, en-US, UTC
+# Date: 2026-12-09
+
+UI-80-01 delete button states: ["Deleting…|disabled","Delete|enabled"]
+UI-80-02 statuses: {"workingStatus":"Agent Status: Running","endedStatus":"Agent Status: Offline","reloadedStatus":"Agent Status: Offline","listedInRuns":1,"workingDot":"inline-block h-2 w-2 flex-shrink-0 rounded-full bg-blue-500 animate-pulse mr-2","endedDot":"inline-block h-2 w-2 flex-shrink-0 rounded-full bg-gray-400 mr-2"}
+   × Lead Radar in Studio's web frontend > API-33: the setup page lists the slot and the five settings; entry waits for the Tavily key; invalid edits are refused; saved edits, the key and Enter work 3649ms
+     → expected +0 to be 1 // Object.is equality
+   × Lead Radar in Studio's web frontend > API-34: a search in the page shows its progress, then leads with their kind and quote label, a company and drafts that follow the settings; decisions are saved 30984ms
+     → locator.click: Timeout 30000ms exceeded.
+   × Lead Radar in Studio's web frontend > API-35: a search that found nothing shows the queries tried and Run again; a Tavily failure and Stop show their cause and what to do 30007ms
+     → locator.fill: Timeout 30000ms exceeded.
+   × Lead Radar in Studio's web frontend > API-39: the page without the Tavily key or without a site: the start button is off, the problem line and the key-state line say why, and both come back with the setting 30008ms
+     → locator.innerText: Timeout 30000ms exceeded.
+   ✓ Lead Radar in Studio's web frontend > UI-80-01: Delete asks first; Cancel keeps the search; OK deletes it, waits as Deleting… and shows the next search; a running search is stopped first  6600ms
+   ✓ Lead Radar in Studio's web frontend > UI-80-02: a working search's run opens from Agent activity, live and read-only; its end shows without reopening and after a reload; the Runs list dot follows; Agent activity loses it when the search is deleted  7552ms
+   × Lead Radar in Studio's web frontend > API-36: nothing the browser saw or stored holds the key, and the page's browser errors are none 566ms
+     → expected 0 to be greater than 0
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 5 ⎯⎯⎯⎯⎯⎯⎯
+      Tests  5 failed | 2 passed (7)
+
+## Why API-33/34/35/39 fail (and API-36 after them): selectors of the studio before autobyteus-732
+Studio's Enter button reads 'Enter' since 11198ea321 (autobyteus-732 slice 6, 2026-12-05), an ancestor of this ticket's base 1b9c6c9737:
+  autobyteus-web/localization/messages/en/applications.ts:32  'applications.components.applications.ApplicationShell.enterApplication': 'Enter'
+Test ids the older cases use that no studio component has any more (grep in autobyteus-web/components and pages):
+  application-immersive-phase, application-launch-setup-slot-header, application-configuration-secret-state-*, application-configuration-secret-replace-*
+This round changed only the shared enterApplication helper (exact 'Enter', then 'application-full-mode') that UI-80-01/02 need.
+
+## The two new cases, alone, four runs in a row (ui-run4..6 and this full run): all pass
+run 4:    ✓ Lead Radar in Studio's web frontend > UI-80-01: Delete asks first; Cancel keeps the search; OK deletes it, waits 
+run 4:    ✓ Lead Radar in Studio's web frontend > UI-80-02: a working search's run opens from Agent activity, live and read-o
+run 5:    ✓ Lead Radar in Studio's web frontend > UI-80-01: Delete asks first; Cancel keeps the search; OK deletes it, waits 
+run 5:    ✓ Lead Radar in Studio's web frontend > UI-80-02: a working search's run opens from Agent activity, live and read-o
+run 6:    ✓ Lead Radar in Studio's web frontend > UI-80-01: Delete asks first; Cancel keeps the search; OK deletes it, waits 
+run 6:    ✓ Lead Radar in Studio's web frontend > UI-80-02: a working search's run opens from Agent activity, live and read-o
+run 4 UI-80-01 delete button states: ["Deleting…|disabled","Delete|enabled"]
+run 4 UI-80-02 statuses: {"workingStatus":"Agent Status: Running","endedStatus":"Agent Status: Offline","reloadedStatus":"Agent Status: Offline","listedInRuns":1,"workingDot":"inline-block h-2 w-2 flex-shrink-0 rounded-full bg-blue-500 animate-pulse mr-2","endedDot":"inline-block h-2 w-2 flex-shrink-0 rounded-full bg-gray-400 mr-2"}
+An earlier run (run 3, before the explicit URL wait) timed out once in UI-80-02 after the Agent activity row click: Playwright logged two navigations to the application page instead of /chat?id=<run>. Not seen again in 4 runs; the case now waits for /chat?id=<runId> and logs the URL and a screenshot if the click opens anything else.
