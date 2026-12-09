@@ -101,6 +101,11 @@ run lifecycle change that beta.2 shipped has had no live Codex check either.
 **Waiver, Grok only** (the founder to the delivery engineer, 2026-12-09, his words: "Waive for grok"): for this beta a
 Grok row that cannot run does not stop the tag. It passed 3/3 on `211d405d3e` tonight. It does not cover Codex.
 
+**Waiver, Codex and Grok** (the founder to the delivery engineer, 2026-12-09, about 21:39, his words: "Yesss skip
+both"; he was asked whether he also meant to skip Codex and have the beta now). Tagged on tonight's run: only the three
+Codex rows failed (usage limit) and every other row passed, Grok included. So the one known gap of this beta is that no
+live Codex run was checked; the same was true of `v1.5.16-beta.2`.
+
 ## Docs Sync Result
 
 - Docs sync artifact: `docs-sync-report.md`
