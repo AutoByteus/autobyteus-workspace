@@ -30,7 +30,7 @@ export const runEvent = (runId: string, eventType: AgentRunEventType, payload: R
 
 /** A backend whose model holds its reply: the run is working until the test ends it. */
 export class WorkingBackend {
-  readonly context: AgentRunContext;
+  readonly context: AgentRunContext<null>;
   readonly runtimeKind = RuntimeKind.CODEX_APP_SERVER;
   readonly inputCapabilities = { activeTurnAppend: "unsupported" } as const;
   readonly compactionRecovery = { kind: "unsupported" } as const;
