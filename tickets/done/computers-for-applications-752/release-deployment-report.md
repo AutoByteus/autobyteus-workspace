@@ -140,7 +140,9 @@ The release commit carries the machine's default git identity, not the delivery 
 - Push target branch result: `Completed` (`5aa4842d0e..d2b5a00498`)
 - User's checkout: fast-forwarded `dc9113da0e` to `d2b5a00498`; no local commits, no colliding path, status unchanged
 - Repository finalization status: `Completed`
-- Skills repository: pull request `AutoByteus/autobyteus-skills#15` opened (the founder merges)
+- Skills repository: pull request `AutoByteus/autobyteus-skills#15` merged into `main` as `a3599a3049` (2026-12-09, merge
+  commit; head `1e8ccfc`), on the founder's standing word relayed by the Solution Designer: "merge please dont ask me to
+  merge". The founder's skills checkout was fast-forwarded to it.
 - Pipelines on the ticket branch: Application SDK Release (verify only; publish skipped): run 48091508855 at
   `992277351e` and run 48393390832 at `dda891f69a` (`evidence/delivery/DEL-10-sdk-verify-ci-dda891f69a.txt`)
 
@@ -204,7 +206,7 @@ Done right after this record's push, only for what delivery or this ticket creat
   release smoke's temp log folder.
 - Local branches of the ticket, the finalize branches and `codex/application-sdk-0.1.4`.
 - Left on purpose: the remote branches `codex/computers-for-applications-752` and `codex/application-sdk-0.1.4`; the
-  skills branch (pull request open); API/E2E's `/tmp/a752` (theirs).
+  skills remote branch (merged); API/E2E's `/tmp/a752` (theirs).
 
 ## Final Status
 

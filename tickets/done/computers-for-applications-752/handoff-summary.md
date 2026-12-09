@@ -42,7 +42,7 @@ app (I opened its Control screenshot: `example.com/cfa752control` in the compute
 
 ## Open After This Ticket
 
-- `AutoByteus/autobyteus-skills#15` (the `autobyteus-computers` skill) waits for the founder's merge.
+- The `autobyteus-computers` skill change is merged (`AutoByteus/autobyteus-skills#15`, `a3599a3049`).
 - Follow-ups in `follow-ups.md` (the Solution Designer owns the list). FU-752-04 is recorded as urgent: the same step
   passed on CI and, here, with corepack 0.37.0, so it is this Mac's corepack 0.34.0 as far as seen.
 - Proposed project-rule changes in `project-rule-lessons.md` (PRL-1 to PRL-6) and in the release report; the rule files
