@@ -567,7 +567,7 @@ itself (the sandbox above is unchanged). AutoByteus opens them for it:
 Since autobyteus-752 an application can use the computers its agents create (autobyteus-739: a Linux desktop with
 Chromium in its own container on the user's machine), show their screens in its page, and hear when they become ready
 or are removed. The sample [`applications/computer-desk`](../applications/computer-desk) does all of it in one small
-page and backend.
+page and backend. Unlike the other two samples it is AGPL-3.0-only ([`LICENSING.md`](../LICENSING.md)).
 
 - **The agent creates them.** Give an agent of your application the computer tools in its `agent-config.json`:
   `"toolNames": ["create_computer", "run_in_computer", "destroy_computer"]`. An application cannot create a computer
@@ -610,7 +610,7 @@ page and backend.
   dropped, so an application that does not use computers is not affected.
 - **Stop and removal.** When the user stops your application its computers are removed (`application_stopped`,
   delivered to your backend when the application runs again); when its package is removed they are removed without an
-  event.
+  event, and so are a run's computers when you [delete the run](#delete-the-runs-your-application-started).
 - **Limits** are AutoByteus's: 4 computers and 4 screens at a time on a node, shared by every agent and application.
   A computer unused for 30 minutes is removed (`idle`); a screen in `control` mode counts as use, one in `view` does
   not.
@@ -621,7 +621,7 @@ page and backend.
   `COMPUTERS_UNAVAILABLE` (an AutoByteus without computers for applications, one that cannot be reached, or a refusal).
 - **Trust.** A computer runs what the agent runs; the user can watch and take control of its screen in Studio's
   Computers tab and in your page. Treat what an agent reads on a web page as untrusted input, as everywhere.
-- **Versions.** Computers need an SDK release later than 0.1.2 and an AutoByteus later than 1.5.16-beta.1; the SDK
+- **Versions.** Computers need an SDK release later than 0.1.3 and an AutoByteus later than 1.5.16-beta.2; the SDK
   release adds its row to the [table above](#versions-and-compatibility). Until then only applications built from this
   repository's SDK sources have them. An application built with an older SDK is not affected. A page built with the new SDK on an
   older AutoByteus gets `COMPUTERS_UNAVAILABLE` from `list()` and `connection-failed` from a screen, and an older

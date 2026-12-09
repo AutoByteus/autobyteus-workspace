@@ -62,4 +62,4 @@ startApplication({
 
 - `../applications/brief-studio/README.md`
 - `../applications/socratic-math-teacher/README.md`
-- `../applications/computer-desk/README.md` (computers)
+- `../applications/computer-desk/README.md` (computers; AGPL-3.0-only, unlike the two samples above)
