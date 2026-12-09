@@ -1,4 +1,4 @@
-import { NO_TEAM_DEFINITION_FOLLOWING, type TeamMembershipPlanner } from "../../src/agent-team-execution/membership/team-membership-planner.js";
+import type { TeamMembershipPlanner } from "../../src/agent-team-execution/membership/team-membership-planner.js";
 import { TeamChangeNoticeSource } from "../../src/agent-team-execution/membership/team-change-notice-source.js";
 
 /**
@@ -9,6 +9,6 @@ export const teamMembershipTestCollaborators = (): Readonly<{
   membershipPlanner: Pick<TeamMembershipPlanner, "viewFor" | "followStored">;
   changeNotices: TeamChangeNoticeSource;
 }> => Object.freeze({
-  membershipPlanner: NO_TEAM_DEFINITION_FOLLOWING,
+  membershipPlanner: { viewFor: async () => null, followStored: async () => null },
   changeNotices: new TeamChangeNoticeSource(),
 });

@@ -9,7 +9,7 @@ import {
   toPublicApplicationAgentBinding,
   type ApplicationAgentBindingRecord,
 } from "../domain/models.js";
-import { ApplicationExecutionProducerProjector } from "../domain/application-execution-producer-projector.js";
+import { ApplicationExecutionProducerProjector } from "../../agent-execution/domain/application-execution-context.js";
 import { ApplicationRunBindingStore } from "../stores/application-run-binding-store.js";
 import type { ApplicationAvailabilityService } from "./application-availability-service.js";
 import type { ApplicationOrchestrationStartupGate } from "./application-orchestration-startup-gate.js";

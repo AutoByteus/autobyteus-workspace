@@ -93,7 +93,7 @@ describe("ChildRowsFeed", () => {
     tasks.setEntriesListener(tree);
     const runStatus = new RunStatusService({ agents: () => ({}) as never, peerRunOf: () => null, agentsOf: async () => [],
       peerNodeName: async (nodeId) => nodeId, peerSummary: async () => null, summaryChanged: () => undefined,
-      registrations: { resolve: () => null, onRegistrationChanged: () => () => undefined }, activity: { subscribe: () => () => undefined } });
+      registrations: { resolve: () => null, onRegistrationChanged: () => () => undefined }, activity: { subscribe: () => () => undefined }, followApplicationAgentRun: async () => null });
     const feed = new ChildRowsFeed({ streams: testViewStreams(), tree, rowsChanged: (run) => runStatus.treeChanged(run) });
     feed.follow(tree);
     // What the client reads again on each notice (`runTree(run)`).

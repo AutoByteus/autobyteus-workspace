@@ -1,0 +1,31 @@
+# autobyteus-80 delivery DR-002 (2026-12-09): release smoke check before tagging v1.5.16-beta.2
+# Command: python3 scripts/release_smoke.py (started as `python3 scripts/release_smoke.py --help`; the script takes no options and ran the full check)
+# Tree: 14ea52416a (ticket branch head; the finalize merge's tree is identical). Builds: server dist and prepared sources from this worktree, built 2026-12-09 after db89ac26d3; no source file changed since (only tests, docs, README).
+# Codex waived by the user for this beta (DEC-009: "Waive codex please I have no codex tokens now"); its rows print FAIL and the script exits 1 by design.
+# Look for: every claude, grok, antigravity and autobyteus row PASS; the three codex rows FAIL with the usage-limit message only.
+
+running live (claude, codex, grok): tests/e2e/runtime/workspace-skill-links-live.e2e.test.ts
+running antigravity (antigravity): tests/e2e/runtime/agy-linked-skills-transport.e2e.test.ts
+running autobyteus (autobyteus): tests/e2e/runtime/configured-skill-on-demand-loading.e2e.test.ts
+
+Release smoke check
+runtime     scenario                                 result  reason
+claude      new run + restore, linked workspace      PASS
+claude      brand-new team member                    PASS
+claude      different same-named skill               PASS
+codex       new run + restore, linked workspace      FAIL    failed: AssertionError: turn errors: {"code":"RUNTIME_ERROR","message":"You’ve hit your usage limit. Upgrade to Pro (https://chatgpt.com/explore/pro), visit https://chatgpt.com/settings/usage to purchase more credits or try again at Dec 10th, 2026 8:49 AM.","error_scope":"turn","error_effect":"terminal","tu
+codex       brand-new team member                    FAIL    failed: AssertionError: turn errors: {"code":"RUNTIME_ERROR","message":"You’ve hit your usage limit. Upgrade to Pro (https://chatgpt.com/explore/pro), visit https://chatgpt.com/settings/usage to purchase more credits or try again at Dec 10th, 2026 8:49 AM.","error_scope":"turn","error_effect":"terminal","tu
+codex       different same-named skill               FAIL    failed: AssertionError: turn errors: {"code":"RUNTIME_ERROR","message":"You’ve hit your usage limit. Upgrade to Pro (https://chatgpt.com/explore/pro), visit https://chatgpt.com/settings/usage to purchase more credits or try again at Dec 10th, 2026 8:49 AM.","error_scope":"turn","error_effect":"terminal","tu
+grok        new run + restore, linked workspace      PASS
+grok        brand-new team member                    PASS
+grok        different same-named skill               PASS
+antigravity brand-new run, linked workspace          PASS
+antigravity brand-new team member, linked workspace  PASS
+autobyteus  brand-new run, linked workspace          PASS
+autobyteus  brand-new team member, linked workspace  PASS
+
+commit    14ea52416a4c6e67a1ead2fdd2409a059cb7525e
+models    {"claude": "haiku", "codex": "gpt-5.6-luna", "grok": "grok-4.7"}
+duration  live 108s, antigravity 23s, autobyteus 14s
+result    FAIL
+logs      /tmp/release-smoke-r04lg5_5

@@ -1,0 +1,30 @@
+# CRR-004 module graph comparison (code reviewer), 2026-12-09
+# base 1b9c6c9737 and previous head e7ebf6a440 vs IR-003 6760481505; same parser and grouping as CRR-003 (scripts CRR-003-module-graph*.cjs)
+
+=== base vs 6760481505
+== NEW module edges (head only)
+application-orchestration -> run-history {"value":0,"type":3,"samples":["application-orchestration/services/application-agent-activity-service.ts -> run-history/services/application-run-rows.ts (type)","application-orchestration/services/application-orchestration-host-service.ts -> run-history/services/agent-run-history-service.ts (type)","application-orchestration/services/application-orchestration-host-service.ts -> run-history/services/team-run-history-service.ts (type)"]}
+compositions -> application-orchestration {"value":0,"type":2,"samples":["compositions/build-studio-server.ts -> application-orchestration/services/application-orchestration-host-service.ts (type)","compositions/collaboration-composition.ts -> application-orchestration/services/application-orchestration-host-service.ts (type)"]}
+services/agent-streaming -> runtime-management {"value":2,"type":1,"samples":["services/agent-streaming/agent-team-stream-handler.ts -> runtime-management/domain/application-owned-run.ts","services/agent-streaming/application-run-stream-sessions.ts -> runtime-management/domain/application-owned-run.ts (type)","services/agent-streaming/application-run-stream-sessions.ts -> runtime-management/domain/application-owned-run.ts"]}
+== REMOVED module edges (base only)
+agent-execution -> application-orchestration
+agent-team-execution -> application-orchestration
+application-platform -> context-files
+application-platform -> services/agent-streaming
+application-platform -> services/run-file-changes
+application-platform -> services/team-communication
+application-platform -> token-usage
+compositions -> services/published-artifacts
+run-history -> application-orchestration
+standalone-application-host -> services/published-artifacts
+== two-way pairs base 83 head 82
+== NEW two-way pairs
+== REMOVED two-way pairs
+agent-execution <-> application-orchestration
+== SCC sizes base [ 87 ] head [ 87 ]
+== modules entering a cycle
+== modules leaving a cycle
+
+=== e7ebf6a440 vs 6760481505
+new: [] 
+removed: ["agent-execution -> application-orchestration","agent-team-execution -> application-orchestration","run-history -> application-orchestration"]

@@ -1,0 +1,67 @@
+import type { AgentMemoryLocationService } from "../../agent-memory/services/agent-memory-location-service.js";
+import type { AgentTeamRunManager } from "../../agent-team-execution/services/agent-team-run-manager.js";
+import type { TeamRunService } from "../../agent-team-execution/services/team-run-service.js";
+import type { ApplicationRunRows } from "../../run-history/services/application-run-rows.js";
+import { PublishedArtifactProjectionService } from "../../run-history/services/published-artifact-projection-service.js";
+import type { AgentRunMetadataService } from "../../run-history/services/agent-run-metadata-service.js";
+import { PublishedArtifactProjectionStore } from "../../services/published-artifacts/published-artifact-projection-store.js";
+import { PublishedArtifactPublicationService } from "../../services/published-artifacts/published-artifact-publication-service.js";
+import { PublishedArtifactSnapshotStore } from "../../services/published-artifacts/published-artifact-snapshot-store.js";
+import type { WorkspaceManager } from "../../workspaces/workspace-manager.js";
+import type { AgentRunService } from "../services/agent-run-service.js";
+import type { AgentRunManager } from "../services/agent-run-manager.js";
+import type { AgentRunExecutionProfile } from "./agent-run-execution-profile.js";
+
+/**
+ * The application platform's one input from the process's run machinery (autobyteus-80, SR-005): the process's one run
+ * services, managers, publisher and run rows, each narrowed to what the application's execution scope uses. Built by
+ * the process run supervisor; the platform constructs no run machinery of its own.
+ */
+export type ApplicationRunAccess = Readonly<{
+  /** The scope's agent run port; `terminateAgentRunAsOwner` because the scope is the owner of its app's runs. */
+  agentRuns: Pick<AgentRunService,
+    "createAgentRun" | "resolveAgentRun" | "observeAgentRunLifecycle" | "terminateAgentRunAsOwner" | "recordRunTitle">;
+  teamRuns: Pick<TeamRunService,
+    | "createTeamRun" | "createTeamRunFromRootConfig" | "resolveActiveTeamRun" | "getActiveTeamRun" | "observeTeamRunLifecycle"
+    | "terminateTeamRunAsOwner" | "recordRunTitle">;
+  /** The live runs, for stopping the applications' runs when the platform stops and for the app stream source. */
+  agentRunReads: Pick<AgentRunManager, "getActiveRun" | "listActiveRuns" | "terminateAgentRun">;
+  teamRunReads: Pick<AgentTeamRunManager, "getActiveTeamRun" | "listActiveTeamRuns" | "terminateTeamRun">;
+  /** The process's one artifact publisher: the Application authority's sessions publish through it. */
+  publisher: PublishedArtifactPublicationService;
+  projections: PublishedArtifactProjectionService;
+  memoryLocations: Pick<AgentMemoryLocationService, "resolveTeamMemberLocation">;
+  runRows: ApplicationRunRows;
+  /** Attaches the Application profile to the one `AgentRunManager`; answers its detach. */
+  attachApplicationProfile(profile: AgentRunExecutionProfile): () => void;
+}>;
+
+/**
+ * The process's one artifact publication (autobyteus-80): the publisher every run's tools publish through, and the
+ * projection reads over the same stores. Built before the `AgentRunManager` exists (the General MCP authority needs the
+ * publisher, and the General profile that authority's sessions), so the manager's profiles are read through `manager()`,
+ * called only when an artifact of a run that is no longer live is published.
+ */
+export const createProcessArtifactPublication = (input: Readonly<{
+  activeRuns: Pick<AgentRunManager, "getActiveRun">;
+  manager: () => Pick<AgentRunManager, "executionProfile">;
+  workspaceManager: WorkspaceManager;
+}>) => {
+  const projectionStore = new PublishedArtifactProjectionStore();
+  const snapshotStore = new PublishedArtifactSnapshotStore();
+  return Object.freeze({
+    publisher: new PublishedArtifactPublicationService({
+      activeRunReader: input.activeRuns,
+      profiles: { executionProfile: (kind) => input.manager().executionProfile(kind) },
+      workspaceManager: input.workspaceManager,
+      projectionStore,
+      snapshotStore,
+    }),
+    projectionsOver: (metadataService: AgentRunMetadataService) => new PublishedArtifactProjectionService({
+      activeRunReader: input.activeRuns,
+      metadataService,
+      projectionStore,
+      snapshotStore,
+    }),
+  });
+};

@@ -1,0 +1,18 @@
+# Cases API-80-01, -02, -03, -05, -06, -07: Lead Radar tests/e2e/search-deletion.e2e.test.ts (API-80-04 removed, see the report)
+# Command: cd autobyteus-lead-radar-80 && RUN_LEAD_RADAR_E2E=1 AUTOBYTEUS_SERVER_DIR=<autobyteus-80>/autobyteus-server-ts setpriv --bounding-set=-dac_override,-dac_read_search --inh-caps=-dac_override,-dac_read_search npx vitest run tests/e2e/search-deletion.e2e.test.ts --no-watch
+# Commits: Lead Radar 932b5ca + this round's test file; server db89ac26d3 (dist built 2026-12-09T13:09Z); date 2026-12-09T13:27Z
+# Environment: Linux arm64 container (root, /.dockerenv present), Node v22.23.5, pnpm 10 at /root/.autobyteus-e2e/bin; the Lead Radar harness's scripted model and Tavily stand-in; process without CAP_DAC_OVERRIDE
+
+stdout | tests/e2e/search-deletion.e2e.test.ts > Deleting a search on a real AutoByteus node (autobyteus-80) > API-80-06: when the node cannot remove the run's folder the delete is refused with its message and the search stays; deleting again after it recovers completes
+API-80-06 refusal {"status":500,"body":{"detail":"Run 'lead_radar_278b7d82e2394bab952f97e612ae1879' was removed from history, but filesystem cleanup failed. Run the history repair script if cleanup is needed."}}
+stdout | tests/e2e/search-deletion.e2e.test.ts > Deleting a search on a real AutoByteus node (autobyteus-80) > API-80-06: when the node cannot remove the run's folder the delete is refused with its message and the search stays; deleting again after it recovers completes
+API-80-06 between {"binding":{"status":"TERMINATED","terminated_at":"2026-12-09T13:27:54.472Z","agent_run_id":"lead_radar_278b7d82e2394bab952f97e612ae1879"},"folders":["memory/agents/lead_radar_278b7d82e2394bab952f97e612ae1879"],"listed":false,"inActivity":true,"platform":{"__autobyteus_application_run_lookup":1,"__autobyteus_run_bindings":1,"__autobyteus_run_binding_members":0,"__autobyteus_execution_event_journal":2}}
+ ✓ tests/e2e/search-deletion.e2e.test.ts (6 tests) 15891ms
+   ✓ Deleting a search on a real AutoByteus node (autobyteus-80) > API-80-01: a done search goes with its leads, drafts, companies, Tavily rows and its run everywhere; another search stays; deleting again changes nothing  1270ms
+   ✓ Deleting a search on a real AutoByteus node (autobyteus-80) > API-80-02: a failed search goes with its run  854ms
+   ✓ Deleting a search on a real AutoByteus node (autobyteus-80) > API-80-03: a stopped search goes with its run  739ms
+   ✓ Deleting a search on a real AutoByteus node (autobyteus-80) > API-80-05: a running search with its run view open is stopped, then goes with its run; the view does not show it running; the model's late reply brings nothing back  1425ms
+   ✓ Deleting a search on a real AutoByteus node (autobyteus-80) > API-80-06: when the node cannot remove the run's folder the delete is refused with its message and the search stays; deleting again after it recovers completes  838ms
+   ✓ Deleting a search on a real AutoByteus node (autobyteus-80) > API-80-07: a working search's run shows its real status live, refuses commands, and shows the ended status afterwards  1772ms
+ Test Files  1 passed (1)
+      Tests  6 passed (6)

@@ -1,4 +1,5 @@
 import fs from "node:fs/promises";
+import { NO_APPLICATION_RUN_REMOVAL } from "../../helpers/run-routing-fakes.js";
 import os from "node:os";
 import path from "node:path";
 import { DatabaseSync } from "node:sqlite";
@@ -821,6 +822,8 @@ describe("Brief Studio imported package integration", () => {
       } as never,
       agentTargetAuthorizationService,
       terminalTransitionService,
+      runRemoval: NO_APPLICATION_RUN_REMOVAL,
+      agentActivity: { agentActivityChanged: () => undefined },
     });
 
     const engineController = new ApplicationEngineController();

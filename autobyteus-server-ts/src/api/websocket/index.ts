@@ -44,6 +44,8 @@ export async function registerWebsocketRoutes(
     remoteChannel: RemoteRunChannel;
     /** The agent stream's handler, with the composed command coordinator (autobyteus-500 FU-011). */
     agentStreamHandler: AgentStreamHandler;
+    /** Which installed application owns a team run: its view is read-only (autobyteus-80 UC-021). */
+    applicationRunOwners: ConstructorParameters<typeof AgentTeamStreamHandler>[3];
     /** The application page tokens: an application page's WebSockets live under its page path. */
     pageTokens: ApplicationPageTokens;
     /** autobyteus-739: the node's computers, for `/ws/computer-desktop`. */
@@ -68,7 +70,7 @@ export async function registerWebsocketRoutes(
     dependencies.agentStreamHandler,
     new AgentTeamStreamHandler(new AgentSessionManager(AgentTeamSession), dependencies.teamRunService,
       { streams: views.streams, rows: views.rows, registrations: views.registrations, closedTasks: views.closedTasks,
-        restorability: views.restorability, readStoredTree: views.readStoredTeamTree }),
+        restorability: views.restorability, readStoredTree: views.readStoredTeamTree }, dependencies.applicationRunOwners),
     new AgentOrgStreamHandler(dependencies.agentOrgRunService,
       { streams: views.streams, rows: views.rows, registrations: views.registrations, readStoredTree: views.readStoredOrgTree }),
     new AgentCollaborationStreamHandler(dependencies.standaloneRoots, views.rows),

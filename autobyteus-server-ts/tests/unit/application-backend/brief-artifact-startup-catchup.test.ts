@@ -156,6 +156,7 @@ describe("Brief persisted-artifact startup catch-up", () => {
         sendInput: vi.fn(async () => { throw new Error("not used"); }),
         subscribeEventStream: vi.fn(async () => { throw new Error("not used"); }),
         terminate: vi.fn(async () => null),
+        delete: vi.fn(async () => undefined),
         get: vi.fn(async () => null),
         findByLaunchRequestId: vi.fn(async () => null),
       },

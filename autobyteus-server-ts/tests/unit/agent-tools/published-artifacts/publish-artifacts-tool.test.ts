@@ -1,17 +1,10 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { APPLICATION_EXECUTION_CONTEXT_KEY } from "../../../../src/application-orchestration/domain/models.js";
+import { APPLICATION_EXECUTION_CONTEXT_KEY } from "../../../../src/agent-execution/domain/application-execution-context.js";
 import { registerPublishArtifactsTool } from "../../../../src/agent-tools/published-artifacts/publish-artifacts-tool.js";
 
 const publishManyForRunMock = vi.fn();
-
-vi.mock(
-  "../../../../src/services/published-artifacts/published-artifact-publication-service.js",
-  () => ({
-    getGeneralProcessPublishedArtifactPublisher: () => ({
-      publishManyForRun: publishManyForRunMock,
-    }),
-  }),
-);
+/** The process's one publisher (autobyteus-80 SR-005), passed to the tool by its registration. */
+const publisher = { publishManyForRun: publishManyForRunMock } as never;
 
 describe("publishArtifactsTool", () => {
   beforeEach(() => {
@@ -19,7 +12,7 @@ describe("publishArtifactsTool", () => {
   });
 
   it("describes one-item artifact arrays and workspace-relative or absolute paths", async () => {
-    const tool = registerPublishArtifactsTool();
+    const tool = registerPublishArtifactsTool(publisher);
     const toolClass = tool.constructor as typeof tool.constructor & {
       getDescription: () => string;
       getArgumentSchema: () => { getParameter: (name: string) => { description?: string } | undefined };
@@ -43,7 +36,7 @@ describe("publishArtifactsTool", () => {
       },
     ]);
 
-    const tool = registerPublishArtifactsTool();
+    const tool = registerPublishArtifactsTool(publisher);
     const result = await tool.execute(
       { agentId: "run-123" } as any,
       { artifacts: [{ path: "reports/final.md", description: "Final report" }] },
@@ -71,7 +64,7 @@ describe("publishArtifactsTool", () => {
       { id: "artifact-b", path: "reports/b.md" },
     ]);
 
-    const tool = registerPublishArtifactsTool();
+    const tool = registerPublishArtifactsTool(publisher);
     const result = await tool.execute(
       { agentId: "run-123" } as any,
       {
@@ -96,7 +89,7 @@ describe("publishArtifactsTool", () => {
   });
 
   it("rejects the old top-level single-file payload before publishing", async () => {
-    const tool = registerPublishArtifactsTool();
+    const tool = registerPublishArtifactsTool(publisher);
 
     await expect(
       tool.execute(
@@ -108,7 +101,7 @@ describe("publishArtifactsTool", () => {
   });
 
   it("rejects removed rich artifact fields at the item boundary", async () => {
-    const tool = registerPublishArtifactsTool();
+    const tool = registerPublishArtifactsTool(publisher);
 
     await expect(
       tool.execute(
@@ -120,7 +113,7 @@ describe("publishArtifactsTool", () => {
   });
 
   it("requires an agent runtime context", async () => {
-    const tool = registerPublishArtifactsTool();
+    const tool = registerPublishArtifactsTool(publisher);
 
     await expect(
       tool.execute({} as any, { artifacts: [{ path: "reports/final.md" }] }),
@@ -145,7 +138,7 @@ describe("publishArtifactsTool", () => {
       },
     };
 
-    const tool = registerPublishArtifactsTool();
+    const tool = registerPublishArtifactsTool(publisher);
     await tool.execute(
       {
         agentId: "native-agent-1",

@@ -19,6 +19,7 @@ import { getCodexAppServerClientManager } from "../../../src/runtime-management/
 import { sendE2eSendMessageCommand } from "../helpers/websocket-command-helpers.js";
 import { agentStreamFramesOf } from "../helpers/agent-stream-frames.js";
 import { NO_ELIGIBLE_STANDALONE_RUNS } from "../../helpers/explicit-host-collaborators.js";
+import { NO_APPLICATION_RUN_VISIBILITY } from "../../helpers/run-routing-fakes.js";
 
 import { historyEntriesOfFrames, type HistoryFrame } from "../../helpers/history-entries.js";
 const codexBinaryReady = spawnSync("codex", ["--version"], { stdio: "ignore" }).status === 0;
@@ -358,7 +359,7 @@ describeCodexRuntime("Codex single-agent run history title e2e (live runtime)", 
   }> => {
     const app = fastify();
     await app.register(websocket);
-    await registerAgentWebsocket(app, createAgentStreamHandler(new AgentRunCommandCoordinator({ standaloneRuns: NO_ELIGIBLE_STANDALONE_RUNS })), {} as never, {} as never, {} as never);
+    await registerAgentWebsocket(app, createAgentStreamHandler(new AgentRunCommandCoordinator({ standaloneRuns: NO_ELIGIBLE_STANDALONE_RUNS }), NO_APPLICATION_RUN_VISIBILITY), {} as never, {} as never, {} as never);
     const address = await app.listen({ port: 0, host: "127.0.0.1" });
     const url = new URL(address);
     const socket = new WebSocket(`ws://${url.hostname}:${url.port}/ws/agent/${runId}`);

@@ -1,0 +1,9 @@
+# Case AE-02: server typecheck gate with the new test files
+# Command: cd autobyteus-server-ts && NODE_OPTIONS=--max-old-space-size=4096 node ./scripts/typecheck.mjs
+# Commit: db89ac26d3 + this round's test files (after type-only narrowing fixes); date 2026-12-09
+# Environment: Linux arm64 container (root, /.dockerenv present), Node v22.23.5, pnpm 10 at /root/.autobyteus-e2e/bin
+
+[typecheck] server src (tsconfig.build.json): 0 errors, exit 0, 19.7s
+[typecheck] server tests (tsconfig.tests.json): 871 errors, exit 2, 62.4s
+[typecheck] production errors: 0; test-file errors: 871 in 284 files (baseline 871 in 284 files)
+[typecheck] PASS

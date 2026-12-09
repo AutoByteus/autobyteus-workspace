@@ -76,6 +76,14 @@ export class ApplicationRunLookupStore {
     });
   }
 
+  /** Deletes one binding's rows (autobyteus-80 UC-002); none is a no-op. */
+  deleteBindingLookups(applicationId: string, bindingId: string): void {
+    this.globalPlatformStateStore.withTransaction((db) => {
+      db.prepare(`DELETE FROM __autobyteus_application_run_lookup WHERE application_id = ? AND binding_id = ?`)
+        .run(applicationId, bindingId);
+    });
+  }
+
   /**
    * Rebuilds one application's rows from its binding records, open and ended (SR-008), in one transaction: the index
    * never lacks an ended run while recovery attaches the open bindings.

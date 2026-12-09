@@ -30,6 +30,7 @@ import { configureE2eStudioApplicationApiServices } from "../helpers/studio-appl
 import { setE2eRunHistoryServices } from "../helpers/e2e-run-history-services.js";
 import { NO_FILES_RECEIVED, NO_PEER_CHANNEL } from "../../helpers/explicit-host-collaborators.js";
 import { historyCompactions, historyEntriesOfFrames, type HistoryFrame } from "../../helpers/history-entries.js";
+import { testExecutionProfile } from "../../fixtures/agent-run-execution-profile-fixtures.js";
 
 /**
  * autobyteus-688 C-4 (DEC-014, DEC-015): the one read of a run's stored history. Without a cursor: its window (C-5, the
@@ -191,16 +192,10 @@ describe("run history read GraphQL e2e (autobyteus-688 C-4, C-5)", () => {
     // This file runs in its own Vitest worker. Never borrow or replace another
     // process instance: initialize explicitly and release only these instances.
     ownedAgentRunManager = AgentRunManager.initializeProcessInstance({
-      autoByteusBackendFactory: unusedExecutionBoundary(),
-      codexBackendFactory: unusedExecutionBoundary(),
-      claudeBackendFactory: unusedExecutionBoundary(),
-      agyBackendFactory: unusedExecutionBoundary(),
-      grokBackendFactory: unusedExecutionBoundary(),
-      deepSeekHarnessBackendFactory: unusedExecutionBoundary(),
+      general: testExecutionProfile(),
       activationRegistry: new AgentRunActivationRegistry(unusedExecutionBoundary()),
-      memoryRecorder: unusedExecutionBoundary(),
       providerInputNormalizer: { normalizeForProvider: unavailableExecution },
-      agentToolMcpRunSessionDeactivator: unusedExecutionBoundary(),
+      runPasses: null,
     });
     ownedAgentTeamRunManager = AgentTeamRunManager.initializeProcessInstance({ ...teamMembershipTestCollaborators(), remoteChannel: NO_PEER_CHANNEL, receivedFiles: NO_FILES_RECEIVED, delegationIndex: noDelegations(), taskRecords: openTaskRecords(),
       memoryDir,

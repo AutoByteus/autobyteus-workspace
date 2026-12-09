@@ -1,193 +1,152 @@
-import { testViewStreams } from "../../helpers/view-streams.js";
-import fs from "node:fs/promises";
-import os from "node:os";
-import path from "node:path";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { AgentDefinitionService } from "../../../src/agent-definition/services/agent-definition-service.js";
-import type { AgentRunIdentityAllocator } from "../../../src/agent-execution/services/agent-run-identity-allocator.js";
 import type { AgentProviderFactoryBuilder } from "../../../src/agent-execution/providers/agent-provider-factory-builder.js";
+import type { AgentRunExecutionProfile } from "../../../src/agent-execution/runtime/agent-run-execution-profile.js";
+import type { ApplicationRunAccess } from "../../../src/agent-execution/runtime/application-run-access.js";
 import type {
   AgentToolMcpSessionAuthorityFactory,
   ScopedAgentToolMcpSessionAuthority,
 } from "../../../src/agent-tools/mcp/agent-tool-mcp-session-authority.js";
 import type { ApplicationAgentToolCapability } from "../../../src/application-agent-tools/services/application-agent-tool-capability.js";
+import { ApplicationPublishedArtifactRelayService } from "../../../src/application-orchestration/services/application-published-artifact-relay-service.js";
 import { ApplicationExecutionScope } from "../../../src/application-platform/execution/application-execution-scope.js";
-import type { ApplicationExecutionScopeKernel } from "../../../src/application-platform/execution/application-execution-scope-kernel-builder.js";
 import { createCollaborationMemberExecutionIdentity, createTeamRootExecutionIdentity } from "../../../src/agent-collaboration/execution/domain/root-execution-identity.js";
-import { RuntimeKind } from "../../../src/runtime-management/runtime-kind-enum.js";
-import { noDelegations, openTaskRecords } from "../../helpers/no-delegations.js";
-import { NO_FILES_RECEIVED, NO_PEER_CHANNEL, OFFERED_STORED_MODEL_OFFER, OFF_DISCOVERY } from "../../helpers/explicit-host-collaborators.js";
+import { OFF_DISCOVERY } from "../../helpers/explicit-host-collaborators.js";
 
-const tempRoots: string[] = [];
+/**
+ * The process's run machinery as the application platform sees it (autobyteus-80 SR-005): one port, no run owners of
+ * the platform's own. `live` holds the application agent runs the one manager has live.
+ */
+const createRunAccess = () => {
+  const order: string[] = [];
+  const live = new Map<string, "application" | "general">();
+  const detach = vi.fn(() => { order.push("detach"); });
+  const access = {
+    agentRuns: {
+      createAgentRun: vi.fn(),
+      resolveAgentRun: vi.fn(),
+      observeAgentRunLifecycle: vi.fn(),
+      terminateAgentRunAsOwner: vi.fn(async () => true),
+      recordRunTitle: vi.fn(async () => undefined),
+    },
+    teamRuns: {
+      createTeamRun: vi.fn(),
+      createTeamRunFromRootConfig: vi.fn(),
+      resolveActiveTeamRun: vi.fn(),
+      getActiveTeamRun: vi.fn(),
+      observeTeamRunLifecycle: vi.fn(),
+      terminateTeamRunAsOwner: vi.fn(async () => true),
+      recordRunTitle: vi.fn(async () => undefined),
+    },
+    agentRunReads: {
+      listActiveRuns: () => [...live.keys()],
+      getActiveRun: (runId: string) => (live.has(runId) ? { executionProfileKind: live.get(runId) } : null),
+      terminateAgentRun: vi.fn(async (runId: string) => { order.push(`stop:${runId}`); live.delete(runId); return true; }),
+    },
+    teamRunReads: { getActiveTeamRun: vi.fn(), listActiveTeamRuns: () => [], terminateTeamRun: vi.fn() },
+    publisher: { publishManyForRun: vi.fn() },
+    projections: {},
+    memoryLocations: { resolveTeamMemberLocation: vi.fn() },
+    runRows: { rows: "process" },
+    attachApplicationProfile: vi.fn((_profile: AgentRunExecutionProfile) => detach),
+  };
+  return { access: access as never as ApplicationRunAccess & typeof access, live, order, detach };
+};
 
-const createScope = async () => {
-  const root = await fs.mkdtemp(path.join(os.tmpdir(), "application-execution-scope-"));
-  tempRoots.push(root);
+const createScope = (runAccess = createRunAccess()) => {
   const closeAuthority = vi.fn();
   const blockNewSessions = vi.fn();
-  const assertReady = vi.fn();
-  const runSessions = Object.freeze({
-    activateForRun: vi.fn(),
-    deactivateForRun: vi.fn(() => 0),
-  });
-  const authority: ScopedAgentToolMcpSessionAuthority = {
-    scopeIdentity: "application:test",
-    runSessions,
-    assertReady,
-    blockNewSessions,
-    close: closeAuthority,
-  };
+  const runSessions = Object.freeze({ activateForRun: vi.fn(), deactivateForRun: vi.fn(() => 0) });
+  const authority = {
+    scopeIdentity: "application:test", runSessions, assertReady: vi.fn(), blockNewSessions, close: closeAuthority,
+  } as never as ScopedAgentToolMcpSessionAuthority;
   const complete = vi.fn(() => authority);
   const abort = vi.fn();
   const authorityFactory: AgentToolMcpSessionAuthorityFactory = {
-    begin: vi.fn(() => ({
-      scopeIdentity: "application:test",
-      runSessions,
-      complete,
-      abort,
-    })),
+    begin: vi.fn(() => ({ scopeIdentity: "application:test", runSessions, complete, abort })) as never,
   };
-  const factories = {
-    autoByteus: { createBackend: vi.fn(), restoreBackend: vi.fn() },
-    codex: { createBackend: vi.fn(), restoreBackend: vi.fn() },
-    claude: { createBackend: vi.fn(), restoreBackend: vi.fn() },
-    antigravity: { createBackend: vi.fn(), restoreBackend: vi.fn() },
-    grok: { createBackend: vi.fn(), restoreBackend: vi.fn() },
-    deepSeekHarness: { createBackend: vi.fn(), restoreBackend: vi.fn() },
-  };
+  const factories = Object.fromEntries(["autoByteus", "codex", "claude", "antigravity", "grok", "deepSeekHarness"]
+    .map((name) => [name, { beginPreparation: vi.fn() }]));
   const createForExecution = vi.fn(() => Object.freeze(factories));
-  const providerBuilder: AgentProviderFactoryBuilder = { createForExecution };
-  const applicationAgentTools = Object.freeze({
-    resolveSelectedRoutes: vi.fn(() => new Map()),
-    invoke: vi.fn(),
-    close: vi.fn(),
-  }) as unknown as ApplicationAgentToolCapability;
-  const agentDefinitionService = {
-    getAgentDefinitionById: vi.fn(async (definitionId: string) => ({
-      id: definitionId,
-      name: "Researcher",
-    })),
-  };
+  const providerBuilder = { createForExecution } as never as AgentProviderFactoryBuilder;
+  const applicationAgentTools = Object.freeze({ resolveSelectedRoutes: vi.fn(() => new Map()), invoke: vi.fn(), close: vi.fn() }) as never as ApplicationAgentToolCapability;
+  const agentDefinitionService = { getAgentDefinitionById: vi.fn() };
   const scope = ApplicationExecutionScope.create({
     scopeIdentity: "application:test",
-    memoryDir: path.join(root, "memory"),
-    contextFilePathEnvironment: {
-      appDataDir: root,
-      baseUrl: "http://localhost:8000",
-    },
+    runAccess: runAccess.access,
     agentDefinitionService: agentDefinitionService as never,
-    agentTeamDefinitionService: {} as never,
     agentToolMcpSessionAuthorities: authorityFactory,
     agentProviderFactoryBuilder: providerBuilder,
-    workspaceManager: {} as never,
     bindingReader: { getBinding: vi.fn(async () => null) },
     artifactDeliverySink: { accept: vi.fn(async () => undefined) },
-    modelSelectionValidator: { validate: vi.fn(), validateMany: vi.fn(), storedModelOffer: OFFERED_STORED_MODEL_OFFER },
     applicationAgentTools,
     providerRelayAccess: null,
-    remoteChannel: NO_PEER_CHANNEL, receivedFiles: NO_FILES_RECEIVED,
     peerDiscovery: OFF_DISCOVERY,
-    runPasses: null,
-    delegationIndex: noDelegations(), viewStreams: testViewStreams(),
-    taskRecords: openTaskRecords(),
   });
-  const kernel = (scope as unknown as { kernel: ApplicationExecutionScopeKernel }).kernel;
-  return {
-    scope,
-    kernel,
-    authority,
-    agentDefinitionService,
-    createForExecution,
-    applicationAgentTools,
-    complete,
-    assertReady,
-    blockNewSessions,
-    closeAuthority,
-    abort,
-  };
+  return { scope, runAccess, authority, agentDefinitionService, createForExecution, applicationAgentTools, complete, blockNewSessions, closeAuthority, abort };
 };
 
-describe("ApplicationExecutionScope", () => {
-  afterEach(async () => {
-    vi.restoreAllMocks();
-    await Promise.all(tempRoots.splice(0).map((root) =>
-      fs.rm(root, { recursive: true, force: true })));
-  });
+describe("ApplicationExecutionScope (autobyteus-80)", () => {
+  afterEach(() => vi.restoreAllMocks());
 
-  it("owns one complete graph-local kernel and freezes every outward capability", async () => {
-    const globalDefinitionLookup = vi.spyOn(AgentDefinitionService, "getInstance");
-    const {
-      scope,
-      kernel,
-      agentDefinitionService,
-      createForExecution,
-      applicationAgentTools,
-      complete,
-    } = await createScope();
-    const agentRunService = kernel.agentRunService as unknown as {
-      agentRunManager: unknown;
-      provisioningService: { agentRunIdentityAllocator: AgentRunIdentityAllocator };
-    };
-    const teamRunService = kernel.teamRunService as unknown as {
-      manager: unknown;
-      agentIdentityAllocator: AgentRunIdentityAllocator;
-    };
-    const allocator = teamRunService.agentIdentityAllocator;
-    globalDefinitionLookup.mockClear();
-
-    expect(agentRunService.provisioningService.agentRunIdentityAllocator).toBe(allocator);
-    expect((allocator as unknown as { agentDefinitionService: unknown }).agentDefinitionService)
-      .toBe(agentDefinitionService);
+  it("UC-006, UC-008: builds the Application profile and attaches it to the process's one run manager; it owns no run machinery", () => {
+    const { scope, runAccess, agentDefinitionService, createForExecution, applicationAgentTools, complete } = createScope();
+    // Runtime sessions with the application's tools and no integration access.
     expect(createForExecution).toHaveBeenCalledWith(expect.objectContaining({
-      agentDefinitionService,
-      agentToolMcpRunSessions: expect.any(Object),
-      applicationAgentTools,
+      agentDefinitionService, agentToolMcpRunSessions: expect.any(Object), applicationAgentTools, integrationRunAccess: null,
     }));
+    // The application's MCP sessions publish through the process's one publisher.
     expect(complete).toHaveBeenCalledWith(expect.objectContaining({
-      executionCapabilities: expect.objectContaining({ applicationAgentTools }),
+      executionCapabilities: { publishedArtifactPublisher: runAccess.access.publisher, applicationAgentTools },
     }));
+    expect(runAccess.access.attachApplicationProfile).toHaveBeenCalledOnce();
+    const profile = runAccess.access.attachApplicationProfile.mock.calls[0]![0];
+    expect(profile.kind).toBe("application");
+    expect(profile.artifactRelay).toBeInstanceOf(ApplicationPublishedArtifactRelayService);
+    expect(Object.isFrozen(profile)).toBe(true);
     for (const capability of [
-      scope.agentExecution,
-      scope.teamExecution,
-      scope.streaming,
-      scope.artifacts,
-      scope.memory,
-      scope.toolReadiness,
-      scope.lifecycle,
+      scope.agentExecution, scope.teamExecution, scope.streaming, scope.artifacts, scope.memory, scope.toolReadiness, scope.lifecycle,
     ]) expect(Object.isFrozen(capability)).toBe(true);
-    expect(Object.isFrozen(kernel)).toBe(true);
-
-    await expect(allocator.allocateForAgentDefinition("package-agent")).resolves
-      .toMatch(/^researcher_[a-f0-9]{32}$/);
-    expect(globalDefinitionLookup).not.toHaveBeenCalled();
+    expect(scope.toolReadiness.publishedArtifactPublisher).toBe(runAccess.access.publisher);
+    expect(scope.runRows).toBe(runAccess.access.runRows);
     scope.abortConstruction();
   });
 
-  it("projects direct configured Team Agents, excludes task nodes, and deep-freezes", async () => {
-    const { scope, kernel } = await createScope();
+  it("UC-010: a refused attach (a profile already attached) closes the authority it completed and fails the build", () => {
+    const runAccess = createRunAccess();
+    runAccess.access.attachApplicationProfile.mockImplementationOnce(() => { throw new Error("already attached"); });
+    const closeAuthority = vi.fn();
+    const authorityFactory = {
+      begin: () => ({ scopeIdentity: "s", runSessions: {}, abort: vi.fn(),
+        complete: () => ({ scopeIdentity: "s", runSessions: {}, assertReady: vi.fn(), blockNewSessions: vi.fn(), close: closeAuthority }) }),
+    };
+    expect(() => ApplicationExecutionScope.create({
+      scopeIdentity: "application:test", runAccess: runAccess.access, agentDefinitionService: {} as never,
+      agentToolMcpSessionAuthorities: authorityFactory as never,
+      agentProviderFactoryBuilder: { createForExecution: () => Object.fromEntries(["autoByteus", "codex", "claude", "antigravity", "grok", "deepSeekHarness"].map((name) => [name, {}])) } as never,
+      bindingReader: { getBinding: vi.fn() }, artifactDeliverySink: { accept: vi.fn() }, applicationAgentTools: {} as never,
+      providerRelayAccess: null, peerDiscovery: OFF_DISCOVERY,
+    })).toThrow("already attached");
+    expect(closeAuthority).toHaveBeenCalledOnce();
+  });
+
+  it("UC-007: projects direct configured Team Agents, excludes task nodes, and deep-freezes", async () => {
+    const { scope, runAccess } = createScope();
     const root = {
       teamRunId: "team-root",
       getExecutionTreeSnapshot: () => ({
         rootTeam: {
-          members: [
-            { address: "/alpha", agentRunId: "agent-alpha" },
-            { address: "/beta", agentRunId: "agent-beta" },
-          ],
+          members: [{ address: "/alpha", agentRunId: "agent-alpha" }, { address: "/beta", agentRunId: "agent-beta" }],
           taskExecutions: [{ address: "/task", agentRunId: "agent-root-task" }],
         },
       }),
     };
-    vi.spyOn(kernel.teamRunService, "createTeamRun").mockResolvedValue(root as never);
-    vi.spyOn(kernel.teamRunService, "createTeamRunFromRootConfig")
-      .mockResolvedValue(root as never);
+    runAccess.access.teamRuns.createTeamRun.mockResolvedValue(root);
+    runAccess.access.teamRuns.createTeamRunFromRootConfig.mockResolvedValue(root);
 
     const result = await scope.teamExecution.createTeamRun({} as never);
     expect(result).toEqual({
       teamRunId: "team-root",
-      members: [
-        { memberAddress: "/alpha", agentRunId: "agent-alpha" },
-        { memberAddress: "/beta", agentRunId: "agent-beta" },
-      ],
+      members: [{ memberAddress: "/alpha", agentRunId: "agent-alpha" }, { memberAddress: "/beta", agentRunId: "agent-beta" }],
     });
     expect(Object.isFrozen(result)).toBe(true);
     expect(Object.isFrozen(result.members)).toBe(true);
@@ -198,33 +157,28 @@ describe("ApplicationExecutionScope", () => {
     scope.abortConstruction();
   });
 
-  it("projects Agent launch identity without leaking the service result", async () => {
-    const { scope, kernel } = await createScope();
+  it("UC-006: projects Agent launch identity without leaking the service result", async () => {
+    const { scope, runAccess } = createScope();
     const live = { runId: "agent-1", internal: { mutable: true } };
-    vi.spyOn(kernel.agentRunService, "createAgentRun").mockResolvedValue(live as never);
+    runAccess.access.agentRuns.createAgentRun.mockResolvedValue(live);
     const result = await scope.agentExecution.createAgentRun({} as never);
     expect(result).toEqual({ runId: "agent-1" });
-    expect(result).not.toBe(live);
     expect(Object.isFrozen(result)).toBe(true);
     scope.abortConstruction();
   });
 
-  it("authorizes configured and dynamic application Team producers through the live root topology", async () => {
-    const { scope, kernel } = await createScope();
+  it("UC-007: authorizes configured and dynamic application Team producers through the live root topology", async () => {
+    const { scope, runAccess } = createScope();
     const authorizeIdentity = vi.fn();
-    vi.spyOn(kernel.teamRunService, "getActiveTeamRun")
-      .mockReturnValueOnce({ authorizeIdentity } as never)
-      .mockReturnValueOnce({ authorizeIdentity } as never)
+    runAccess.access.teamRuns.getActiveTeamRun
+      .mockReturnValueOnce({ authorizeIdentity })
+      .mockReturnValueOnce({ authorizeIdentity })
       .mockReturnValueOnce(null);
     const configured = createCollaborationMemberExecutionIdentity({
-      root: createTeamRootExecutionIdentity("team-root"),
-      memberAddress: "/writer",
-      agentRunId: "writer-run",
+      root: createTeamRootExecutionIdentity("team-root"), memberAddress: "/writer", agentRunId: "writer-run",
     });
     const dynamic = createCollaborationMemberExecutionIdentity({
-      root: createTeamRootExecutionIdentity("team-root"),
-      memberAddress: "/writer/task",
-      agentRunId: "task-run",
+      root: createTeamRootExecutionIdentity("team-root"), memberAddress: "/writer/task", agentRunId: "task-run",
     });
 
     await expect(scope.teamExecution.requireLiveTeamMember(configured)).resolves.toBeUndefined();
@@ -232,14 +186,13 @@ describe("ApplicationExecutionScope", () => {
     expect(authorizeIdentity).toHaveBeenNthCalledWith(1, configured);
     expect(authorizeIdentity).toHaveBeenNthCalledWith(2, dynamic);
     await expect(scope.teamExecution.requireLiveTeamMember(createCollaborationMemberExecutionIdentity({
-      ...configured,
-      root: createTeamRootExecutionIdentity("stale-root"),
+      ...configured, root: createTeamRootExecutionIdentity("stale-root"),
     }))).rejects.toThrow("Root TeamRun 'stale-root' is not active.");
     scope.abortConstruction();
   });
 
-  it("maps restore-aware Agent and Team input without changing target or errors", async () => {
-    const { scope, kernel } = await createScope();
+  it("UC-010: maps restore-aware Agent and Team input without changing target or errors", async () => {
+    const { scope, runAccess } = createScope();
     const agentFailure = new Error("agent post failed");
     const teamFailure = new Error("team post failed");
     const agentRun = {
@@ -254,133 +207,100 @@ describe("ApplicationExecutionScope", () => {
         .mockResolvedValueOnce({ accepted: false })
         .mockRejectedValueOnce(teamFailure),
     };
-    vi.spyOn(kernel.agentRunService, "resolveAgentRun")
-      .mockResolvedValueOnce(null).mockResolvedValue(agentRun as never);
-    vi.spyOn(kernel.teamRunService, "resolveActiveTeamRun")
-      .mockResolvedValueOnce(null).mockResolvedValue(teamRun as never);
+    runAccess.access.agentRuns.resolveAgentRun.mockResolvedValueOnce(null).mockResolvedValue(agentRun);
+    runAccess.access.teamRuns.resolveActiveTeamRun.mockResolvedValueOnce(null).mockResolvedValue(teamRun);
 
-    await expect(scope.agentExecution.postAgentInput("missing", {} as never))
-      .resolves.toEqual({ kind: "NOT_AVAILABLE" });
-    await expect(scope.agentExecution.postAgentInput("restored", {} as never))
-      .resolves.toEqual({ kind: "ACCEPTED" });
-    await expect(scope.agentExecution.postAgentInput("restored", {} as never))
-      .resolves.toEqual({ kind: "REJECTED", message: "busy" });
-    await expect(scope.agentExecution.postAgentInput("restored", {} as never))
-      .rejects.toBe(agentFailure);
+    await expect(scope.agentExecution.postAgentInput("missing", {} as never)).resolves.toEqual({ kind: "NOT_AVAILABLE" });
+    await expect(scope.agentExecution.postAgentInput("restored", {} as never)).resolves.toEqual({ kind: "ACCEPTED" });
+    await expect(scope.agentExecution.postAgentInput("restored", {} as never)).resolves.toEqual({ kind: "REJECTED", message: "busy" });
+    await expect(scope.agentExecution.postAgentInput("restored", {} as never)).rejects.toBe(agentFailure);
 
-    await expect(scope.teamExecution.postTeamInput("missing", {} as never, null))
-      .resolves.toEqual({ kind: "NOT_AVAILABLE" });
-    await expect(scope.teamExecution.postTeamInput("restored-team", {} as never, null))
-      .resolves.toEqual({ kind: "ACCEPTED" });
-    await expect(scope.teamExecution.postTeamInput("restored-team", {} as never, "member"))
-      .resolves.toEqual({ kind: "REJECTED", message: null });
+    await expect(scope.teamExecution.postTeamInput("missing", {} as never, null)).resolves.toEqual({ kind: "NOT_AVAILABLE" });
+    await expect(scope.teamExecution.postTeamInput("restored-team", {} as never, null)).resolves.toEqual({ kind: "ACCEPTED" });
+    await expect(scope.teamExecution.postTeamInput("restored-team", {} as never, "member")).resolves.toEqual({ kind: "REJECTED", message: null });
     expect(teamRun.postMessage).toHaveBeenNthCalledWith(1, {}, null);
     expect(teamRun.postMessage).toHaveBeenNthCalledWith(2, {}, "member");
-    await expect(scope.teamExecution.postTeamInput("restored-team", {} as never, "member"))
-      .rejects.toBe(teamFailure);
+    await expect(scope.teamExecution.postTeamInput("restored-team", {} as never, "member")).rejects.toBe(teamFailure);
     scope.abortConstruction();
   });
 
   it("names an app's run by the input it accepted, Agent and Team, and never by a refused one (record E, SR-010)", async () => {
-    const { scope, kernel } = await createScope();
-    const agentRun = {
-      postUserMessage: vi.fn()
-        .mockResolvedValueOnce({ accepted: false, message: "busy" })
-        .mockResolvedValueOnce({ accepted: true }),
-    };
-    const teamRun = {
-      postMessage: vi.fn()
-        .mockResolvedValueOnce({ accepted: false })
-        .mockResolvedValueOnce({ accepted: true }),
-    };
-    vi.spyOn(kernel.agentRunService, "resolveAgentRun").mockResolvedValue(agentRun as never);
-    vi.spyOn(kernel.teamRunService, "resolveActiveTeamRun").mockResolvedValue(teamRun as never);
-    const agentTitle = vi.spyOn(kernel.agentRunService, "recordRunTitle").mockResolvedValue(undefined);
-    const teamTitle = vi.spyOn(kernel.teamRunService, "recordRunTitle").mockRejectedValue(new Error("catalog busy"));
+    const { scope, runAccess } = createScope();
+    const agentRun = { postUserMessage: vi.fn().mockResolvedValueOnce({ accepted: false, message: "busy" }).mockResolvedValueOnce({ accepted: true }) };
+    const teamRun = { postMessage: vi.fn().mockResolvedValueOnce({ accepted: false }).mockResolvedValueOnce({ accepted: true }) };
+    runAccess.access.agentRuns.resolveAgentRun.mockResolvedValue(agentRun);
+    runAccess.access.teamRuns.resolveActiveTeamRun.mockResolvedValue(teamRun);
+    const agentTitle = runAccess.access.agentRuns.recordRunTitle;
+    const teamTitle = runAccess.access.teamRuns.recordRunTitle.mockRejectedValue(new Error("catalog busy"));
     const warn = vi.spyOn(console, "warn").mockImplementation(() => undefined);
 
     await scope.agentExecution.postAgentInput("agent-run", { content: "refused text" } as never);
     expect(agentTitle).not.toHaveBeenCalled();
-    await expect(scope.agentExecution.postAgentInput("agent-run", { content: "Find leads in Berlin" } as never))
-      .resolves.toEqual({ kind: "ACCEPTED" });
+    await expect(scope.agentExecution.postAgentInput("agent-run", { content: "Find leads in Berlin" } as never)).resolves.toEqual({ kind: "ACCEPTED" });
     expect(agentTitle).toHaveBeenCalledExactlyOnceWith("agent-run", "Find leads in Berlin");
 
     await scope.teamExecution.postTeamInput("team-run", { content: "refused text" } as never, null);
     expect(teamTitle).not.toHaveBeenCalled();
     // A failed title write does not turn accepted input into an error.
-    await expect(scope.teamExecution.postTeamInput("team-run", { content: "Draft a brief" } as never, "member"))
-      .resolves.toEqual({ kind: "ACCEPTED" });
+    await expect(scope.teamExecution.postTeamInput("team-run", { content: "Draft a brief" } as never, "member")).resolves.toEqual({ kind: "ACCEPTED" });
     expect(teamTitle).toHaveBeenCalledExactlyOnceWith("team-run", "Draft a brief");
     expect(warn).toHaveBeenCalledWith(expect.stringContaining("team-run"));
-    warn.mockRestore();
     scope.abortConstruction();
   });
 
-  it("quiesces issue admission and closes run graph before authority exactly once", async () => {
-    const { scope, kernel, blockNewSessions, closeAuthority } = await createScope();
-    const order: string[] = [];
-    vi.spyOn(kernel.shutdownCoordinator, "stopAllRuns").mockImplementation(async () => {
-      order.push("runs");
-    });
-    closeAuthority.mockImplementation(() => order.push("authority"));
+  it("UC-011: the app's Stop is the owner's Stop (never routed back to the app's host)", async () => {
+    const { scope, runAccess } = createScope();
+    await expect(scope.agentExecution.terminateAgentRun("app-agent")).resolves.toBe(true);
+    await expect(scope.teamExecution.terminateTeamRun("app-team")).resolves.toBe(true);
+    expect(runAccess.access.agentRuns.terminateAgentRunAsOwner).toHaveBeenCalledWith("app-agent");
+    expect(runAccess.access.teamRuns.terminateTeamRunAsOwner).toHaveBeenCalledWith("app-team");
+    scope.abortConstruction();
+  });
+
+  it("UC-013: quiesces admission, stops only the applications' runs, then closes the authority and detaches the profile, once", async () => {
+    const runAccess = createRunAccess();
+    runAccess.live.set("app-run", "application");
+    runAccess.live.set("user-run", "general");
+    const { scope, blockNewSessions, closeAuthority } = createScope(runAccess);
+    closeAuthority.mockImplementation(() => runAccess.order.push("authority"));
 
     scope.lifecycle.quiesce();
     scope.lifecycle.quiesce();
     expect(blockNewSessions).toHaveBeenCalledTimes(1);
-    await expect(scope.agentExecution.createAgentRun({} as never))
-      .rejects.toThrow("Application execution is not accepting new runs.");
+    await expect(scope.agentExecution.createAgentRun({} as never)).rejects.toThrow("Application execution is not accepting new runs.");
     const first = scope.lifecycle.close();
     expect(scope.lifecycle.close()).toBe(first);
     await first;
     await scope.lifecycle.close();
-    expect(order).toEqual(["runs", "authority"]);
+    expect(runAccess.order).toEqual(["stop:app-run", "authority", "detach"]);
+    // The user's run keeps running until the process closes.
+    expect([...runAccess.live.keys()]).toEqual(["user-run"]);
     expect(closeAuthority).toHaveBeenCalledTimes(1);
   });
 
-  it("continues authority close after shutdown failure and aggregates both failures", async () => {
-    const { scope, kernel, closeAuthority } = await createScope();
+  it("continues authority close and the detach after a run-stop failure and aggregates both failures", async () => {
+    const runAccess = createRunAccess();
+    runAccess.live.set("app-run", "application");
     const shutdownFailure = new Error("run shutdown failed");
+    runAccess.access.agentRunReads.terminateAgentRun.mockRejectedValue(shutdownFailure);
+    const { scope, closeAuthority } = createScope(runAccess);
     const authorityFailure = new Error("authority close failed");
-    vi.spyOn(kernel.shutdownCoordinator, "stopAllRuns").mockRejectedValue(shutdownFailure);
     closeAuthority.mockImplementation(() => { throw authorityFailure; });
     await expect(scope.lifecycle.close()).rejects.toMatchObject({
       name: "AggregateError",
       message: "Application execution scope close failed.",
-      errors: [shutdownFailure, authorityFailure],
+      errors: [expect.objectContaining({ errors: [shutdownFailure] }), authorityFailure],
     });
     expect(closeAuthority).toHaveBeenCalledTimes(1);
+    expect(runAccess.detach).toHaveBeenCalledTimes(1);
   });
 
-  it("counts its live Agents per runtime, Team members included (Settings → Agent Runtimes, SR-011)", async () => {
-    const { scope, kernel } = await createScope();
-    const agentRunManager = (kernel.agentRunService as unknown as { agentRunManager: unknown }).agentRunManager;
-    const teamFactory = ((kernel.teamRunService as unknown as { manager: unknown }).manager as {
-      factory: { dependencies: { agentRunManager: unknown } };
-    }).factory;
-    // Standalone Application agents and Application Team members are AgentRuns of the one manager it counts.
-    expect(kernel.activeAgentRuns).toBe(agentRunManager);
-    expect(teamFactory.dependencies.agentRunManager).toBe(agentRunManager);
-
-    const runs = new Map([
-      ["standalone", RuntimeKind.CODEX_APP_SERVER],
-      ["team-lead", RuntimeKind.CODEX_APP_SERVER],
-      ["team-designer", RuntimeKind.CLAUDE_AGENT_SDK],
-    ]);
-    vi.spyOn(kernel.activeAgentRuns, "listActiveRuns").mockReturnValue([...runs.keys(), "just-released"]);
-    vi.spyOn(kernel.activeAgentRuns, "getActiveRun").mockImplementation((runId: string) =>
-      (runs.has(runId) ? { runtimeKind: runs.get(runId) } : null) as never);
-
-    expect(scope.countActiveAgentRuns(RuntimeKind.CODEX_APP_SERVER)).toBe(2);
-    expect(scope.countActiveAgentRuns(RuntimeKind.CLAUDE_AGENT_SDK)).toBe(1);
-    expect(scope.countActiveAgentRuns(RuntimeKind.GROK_BUILD)).toBe(0);
-    scope.abortConstruction();
-  });
-
-  it("delegates construction abort exactly once after kernel transfer", async () => {
-    const { scope, closeAuthority, abort } = await createScope();
+  it("aborts construction once: closes its authority and detaches its profile", () => {
+    const { scope, runAccess, closeAuthority, abort } = createScope();
     scope.abortConstruction();
     scope.abortConstruction();
     expect(closeAuthority).toHaveBeenCalledTimes(1);
+    expect(runAccess.detach).toHaveBeenCalledTimes(1);
     expect(abort).not.toHaveBeenCalled();
   });
 });

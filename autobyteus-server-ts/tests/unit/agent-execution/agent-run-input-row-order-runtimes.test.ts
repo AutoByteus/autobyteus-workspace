@@ -129,7 +129,7 @@ describe("Step 1 order gate on each runtime's real backend (autobyteus-688 C-3)"
         agentDefinitionId: "test", llmModelIdentifier: "scripted", autoExecuteTools: false, runtimeKind: RuntimeKind.AUTOBYTEUS }) });
       const backend = new AutoByteusAgentRunBackend(context, native, { isActive: () => native.isRunning,
         removeAgent: async () => { await native.stop(2); return true; }, tools: stubAutoByteusRunTools() });
-      const run = new AgentRun({ context, backend, providerInputNormalizer: { normalizeForProvider: (dispatch: AgentRunBackendInputDispatch) => dispatch } });
+      const run = new AgentRun({ executionProfileKind: "general", context, backend, providerInputNormalizer: { normalizeForProvider: (dispatch: AgentRunBackendInputDispatch) => dispatch } });
       const published = watch(run);
       await run.postUserMessage(person("Check the build.", "native-1"));
       await vi.waitFor(() => expect(published.filter((value) => value.eventType === AgentRunEventType.TURN_COMPLETED)).toHaveLength(1), { timeout: 10000 });
@@ -159,7 +159,7 @@ describe("Step 1 order gate on each runtime's real backend (autobyteus-688 C-3)"
     const backend = new AgyAgentRunBackend({ runId: "agy-order-run", config: { runtimeKind: RuntimeKind.ANTIGRAVITY_CLI,
       llmModelIdentifier: "gemini-3.8-flash-low" }, runtimeContext: { conversationId } } as never, cli as never,
       { compactionDetection: false }, stubAgyAgentTools("agy-order-run"), stubAgyCapsuleSkills("agy-order-run"));
-    const run = new AgentRun({ context: backend.getContext() as never, backend,
+    const run = new AgentRun({ executionProfileKind: "general", context: backend.getContext() as never, backend,
       providerInputNormalizer: { normalizeForProvider: (dispatch: AgentRunBackendInputDispatch) => dispatch } });
     const published = watch(run);
     const answer = async (n: number) => {
@@ -190,7 +190,7 @@ describe("Step 1 order gate on each runtime's real backend (autobyteus-688 C-3)"
       dependencies: { sdkClient: sdkClient as never, toolingCoordinator: new ClaudeSessionToolUseCoordinator(new Map(), new Map(), () => undefined),
         agentToolMcpRunSessions: createAgentToolMcpRunSessionsStub() as never, isRunSessionActive: () => true,
         terminateRunSession: vi.fn(async () => undefined) } });
-    const run = new AgentRun({ providerInputNormalizer: { normalizeForProvider: (dispatch) => dispatch }, context, backend: new ClaudeAgentRunBackend(context as never, session) });
+    const run = new AgentRun({ executionProfileKind: "general", providerInputNormalizer: { normalizeForProvider: (dispatch) => dispatch }, context, backend: new ClaudeAgentRunBackend(context as never, session) });
     const published = watch(run);
     await run.postUserMessage(person("Analyse the data.", "claude-1"));
     await vi.waitFor(() => expect(session.activeTurnId).not.toBeNull());
@@ -228,7 +228,7 @@ describe("Step 1 order gate on each runtime's real backend (autobyteus-688 C-3)"
         baseInstructions: null, developerInstructions: null, dynamicTools: [] } as never }) });
       const thread = await manager.createThread(context, () => undefined);
       const backend = new CodexAgentRunBackend(context, thread, manager, activatedAgentToolMcpRunSessionsStub(context.runId));
-      const run = new AgentRun({ context, backend, providerInputNormalizer: { normalizeForProvider: (dispatch) => dispatch } });
+      const run = new AgentRun({ executionProfileKind: "general", context, backend, providerInputNormalizer: { normalizeForProvider: (dispatch) => dispatch } });
       const notify = (method: string, params: Record<string, unknown>) => client.request("test/notify", { method, params: { threadId: thread.threadId, ...params } });
       const answer = async (turnId: string, text: string) => {
         const id = `${turnId}-m`;

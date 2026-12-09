@@ -70,18 +70,3 @@ export type StandaloneRunCommandPort = Readonly<{
   /** In the root's gate: the fence again, agent ready, `onActiveRunReady`, mention admission, then the post. */
   postUserMessage(input: StandaloneRunPostInput): Promise<StandaloneRunPostResult | null>;
 }>;
-
-/**
- * The standalone runs of a process whose runs are never eligible (an application execution scope: its runs are
- * application-owned, `standalone-agent-run-eligibility.ts`). Every answer is "not eligible" (`null`), so the run is
- * stopped, activated and posted to directly, by the same branch an ineligible run takes in the studio. Passed by that
- * composition (autobyteus-500 FU-018), never decided by a missing collaborator.
- */
-export const APPLICATION_HOST_STANDALONE_RUNS: StandaloneRunLifecyclePort & StandaloneRunCommandPort = Object.freeze({
-  resolveRootAndEnsureAgent: async () => null,
-  stopRoot: async () => null,
-  stopRootForTaskClosure: async () => null,
-  refreshInheritedLaunch: async () => undefined,
-  inputRefusal: async () => null,
-  postUserMessage: async () => null,
-});

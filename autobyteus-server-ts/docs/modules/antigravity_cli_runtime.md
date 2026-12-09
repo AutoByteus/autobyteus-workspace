@@ -4,8 +4,8 @@
 
 `antigravity_cli` is an Agent runtime available to standalone Agents, flat
 Team members, and direct or Team-nested AgentOrg members. The shared provider
-factory is wired into both General Process and Application execution scopes;
-the live Team/Org validation cited below exercised the General Process path.
+factory is wired into both the General and the Application run execution
+profiles; the live Team/Org validation cited below exercised the General path.
 The existing `AgentRunManager` creates and restores it through
 `AgyAgentRunBackendFactory`; Team and Org orchestration retain their normal
 root topology, exact member addresses, run IDs, scoped Agent Tools sessions,

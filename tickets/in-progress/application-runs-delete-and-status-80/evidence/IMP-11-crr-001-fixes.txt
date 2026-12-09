@@ -1,0 +1,48 @@
+# IMP-11 (IR-002, CRR-001 CR-001..CR-003)
+# commit: e7ebf6a440
+# environment: Linux 6.12 (linuxkit), Node v22.23.5, running as root
+# date: 2026-12-09
+
+## 1. References to the removed getters (repository, excluding node_modules, dist, tickets)
+# command: git grep -n -E "getPublishedArtifactProjectionService|getPublishedArtifactProjectionStore|getPublishedArtifactSnapshotStore|cachedPublishedArtifact" -- . ":!tickets"
+(git grep exit 1 — 1 means no match)
+
+## 2. Orphaned comment and stale names
+# command: git grep -n -i -E "Where no application platform is composed|general process run supervisor|GeneralProcessRunSupervisor|buildApplicationExecutionScopeKernel|separate supervisor" -- . ":!tickets" ":!docs/design-cases.md"
+(git grep exit 1 — 1 means no match; docs/design-cases.md is the history record and keeps the old names)
+
+## 3. Typecheck gate
+# command: NODE_OPTIONS=--max-old-space-size=4096 node ./scripts/typecheck.mjs (autobyteus-server-ts)
+[typecheck] server src (tsconfig.build.json): 0 errors, exit 0, 24.0s
+[typecheck] server tests (tsconfig.tests.json): 871 errors, exit 2, 69.6s
+[typecheck] production errors: 0; test-file errors: 871 in 284 files (baseline 871 in 284 files)
+[typecheck] PASS
+gate exit 0
+
+## 4. Tests
+# command: npx vitest run tests/unit/run-history/services/published-artifact-projection-service.test.ts tests/unit/services/published-artifacts tests/unit/run-history tests/unit/standalone-application-host/host-session-renewal-wiring.test.ts tests/architecture/application-framework-boundaries.test.ts tests/integration/application-backend/brief-studio-imported-package.integration.test.ts tests/unit/agent-execution --reporter=verbose (autobyteus-server-ts)
+## the two changed tests:
+ ✓ tests/unit/services/published-artifacts/published-artifact-publication-service.test.ts > PublishedArtifactPublicationService > publishes an in-workspace file, persists the projection, and emits ARTIFACT_PERSISTED 13ms
+ ✓ tests/unit/services/published-artifacts/published-artifact-publication-service.test.ts > PublishedArtifactPublicationService > commits the snapshot and projection before awaiting the active run event 58ms
+ ✓ tests/unit/services/published-artifacts/published-artifact-publication-service.test.ts > PublishedArtifactPublicationService > keeps the committed snapshot and projection when the active run event rejects 9ms
+ ✓ tests/unit/services/published-artifacts/published-artifact-publication-service.test.ts > PublishedArtifactPublicationService > publishes multiple artifacts in input order using the shared batch path 9ms
+ ✓ tests/unit/services/published-artifacts/published-artifact-publication-service.test.ts > PublishedArtifactPublicationService > accepts the absolute file path returned by write_file and stores its absolute source identity 6ms
+ ✓ tests/unit/services/published-artifacts/published-artifact-publication-service.test.ts > PublishedArtifactPublicationService > stores realpath-equivalent in-workspace absolute files as absolute source artifact paths 8ms
+ ✓ tests/unit/services/published-artifacts/published-artifact-publication-service.test.ts > PublishedArtifactPublicationService > publishes an outside-workspace absolute file and stores the normalized absolute artifact path 6ms
+ ✓ tests/unit/services/published-artifacts/published-artifact-publication-service.test.ts > PublishedArtifactPublicationService > publishes an absolute file without a workspace binding 6ms
+ ✓ tests/unit/services/published-artifacts/published-artifact-publication-service.test.ts > PublishedArtifactPublicationService > rejects relative paths without a workspace binding before persisting 3ms
+ ✓ tests/unit/services/published-artifacts/published-artifact-publication-service.test.ts > PublishedArtifactPublicationService > publishes workspace-relative symlink escapes and snapshots the resolved target content 7ms
+ ✓ tests/unit/services/published-artifacts/published-artifact-publication-service.test.ts > PublishedArtifactPublicationService > serves revision text from the snapshot after the outside source file is deleted 7ms
+ ✓ tests/unit/services/published-artifacts/published-artifact-publication-service.test.ts > PublishedArtifactPublicationService > keeps one artifact identity while appending new revisions for repeated publication of the same path 10ms
+ ✓ tests/unit/services/published-artifacts/published-artifact-publication-service.test.ts > PublishedArtifactPublicationService > rejects invalid source files before persisting 3ms
+ ✓ tests/unit/services/published-artifacts/published-artifact-publication-service.test.ts > PublishedArtifactPublicationService > cleans up a revision directory when the source disappears during snapshot copy 5ms
+ ✓ tests/unit/services/published-artifacts/published-artifact-publication-service.test.ts > PublishedArtifactPublicationService > cleans up the snapshot when projection persistence fails 5ms
+ ✓ tests/unit/services/published-artifacts/published-artifact-publication-service.test.ts > PublishedArtifactPublicationService > UC-009: a run no longer live relays its artifact through the Application profile's relay 7ms
+ ✓ tests/unit/services/published-artifacts/published-artifact-publication-service.test.ts > PublishedArtifactPublicationService > UC-009: keeps fallback publication committed when the Application profile's relay rejects 6ms
+ ✓ tests/unit/services/published-artifacts/published-artifact-publication-service.test.ts > PublishedArtifactPublicationService > rejects inactive runs before persisting when no team-member fallback authority is available 3ms
+ ✓ tests/unit/run-history/services/published-artifact-projection-service.test.ts > PublishedArtifactProjectionService > reads historical published-artifact summaries and revision text from durable projection storage 14ms
+
+## totals:
+ Test Files  251 passed | 4 skipped (255)
+      Tests  2504 passed | 9 skipped (2513)
+exit 0

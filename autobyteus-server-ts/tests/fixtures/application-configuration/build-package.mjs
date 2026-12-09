@@ -79,6 +79,15 @@ export default {
       await context.agentExecution.sendInput({ address: { bindingId: input.bindingId, memberAddress: null }, input: { text: input.text } });
       return { sent: true };
     },
+    // Deletes one of its bindings with its runs (autobyteus-80 UC-002); a refusal comes back as its message.
+    deleteProbeBinding: async (input, context) => {
+      try {
+        await context.agentExecution.delete(input.bindingId);
+        return { deleted: true, message: null };
+      } catch (error) {
+        return { deleted: false, message: error instanceof Error ? error.message : String(error) };
+      }
+    },
   },
 };
 `;

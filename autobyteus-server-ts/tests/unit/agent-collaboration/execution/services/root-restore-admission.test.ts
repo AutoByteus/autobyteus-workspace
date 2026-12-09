@@ -3,6 +3,7 @@ import { TeamRunService } from "../../../../../src/agent-team-execution/services
 import { AgentOrgRunService } from "../../../../../src/agent-org-execution/services/agent-org-run-service.js";
 import { TokenUsageCapabilityUnavailableError } from "../../../../../src/token-usage/providers/token-usage-capability.js";
 import { StoredFileDamagedError } from "../../../../../src/run-history/store/stored-file-damaged-error.js";
+import { NO_ROUTED_RUNS } from "../../../../helpers/run-routing-fakes.js";
 
 /**
  * autobyteus-461 SR-078 (CR-461-069): base's restore admission of a stopped team or org root, asked before its stored file
@@ -19,7 +20,7 @@ const SCHEMA_ERROR = new Error("team-run-v1: rootTeam.members[0].memberRouteKey 
 const teams = (input: Readonly<{ cataloged?: boolean; tokenUsage?: typeof ready; restore?: () => Promise<unknown>; managed?: unknown }>) => {
   const manager = { isCatalogedPackage: vi.fn(async () => input.cataloged ?? true), getManagedTeamRun: vi.fn(() => input.managed ?? null),
     restoreTeamRun: vi.fn(input.restore ?? (async () => ({ teamRunId: "team", getExecutionTreeSnapshot: () => ({}) }))) };
-  const service = new TeamRunService({ agentTeamRunManager: manager as never, teamDefinitionService: {} as never, workspaceManager: {} as never,
+  const service = new TeamRunService({ ...NO_ROUTED_RUNS, agentTeamRunManager: manager as never, teamDefinitionService: {} as never, workspaceManager: {} as never,
     teamRunHistoryCatalogService: { recordTeamRunRestored: vi.fn(async () => undefined) } as never, definitionAdmissionService: {} as never,
     tokenUsageReadiness: input.tokenUsage ?? ready, agentRunIdentityAllocator: {} as never, teamRunIdentityAllocator: {} as never });
   return { service, manager };

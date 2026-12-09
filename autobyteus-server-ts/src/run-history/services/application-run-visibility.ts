@@ -50,7 +50,7 @@ export class ApplicationRunVisibility {
   async requireDeletable(runId: string): Promise<void> {
     const owner = await this.ownerOfRun(runId);
     if (owner) {
-      throw new RunOwnedByApplicationError(runId, `This run belongs to ${owner.name}. Remove the application to delete its runs.`);
+      throw new RunOwnedByApplicationError(runId, `This run belongs to ${owner.name}. Delete it in ${owner.name}, or remove the application to delete its runs.`);
     }
   }
 

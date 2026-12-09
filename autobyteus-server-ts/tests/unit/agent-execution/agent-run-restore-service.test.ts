@@ -4,6 +4,7 @@ import { AgentRunService } from "../../../src/agent-execution/services/agent-run
 import { StandaloneAgentRunLifecycleService } from "../../../src/agent-execution/services/standalone-agent-run-lifecycle-service.js";
 import type { AgentRunMetadata } from "../../../src/run-history/store/agent-run-metadata-types.js";
 import { NO_ELIGIBLE_STANDALONE_RUNS } from "../../helpers/explicit-host-collaborators.js";
+import { NO_ROUTED_RUNS } from "../../helpers/run-routing-fakes.js";
 
 const metadata = (): AgentRunMetadata => ({
   runId: "run-1",
@@ -31,7 +32,7 @@ const createSubject = () => {
     activateRunAgent: vi.fn().mockResolvedValue(restored),
     },
   );
-  const service = new AgentRunService("/tmp/agent-run-service-test", { standaloneRuns: NO_ELIGIBLE_STANDALONE_RUNS,
+  const service = new AgentRunService("/tmp/agent-run-service-test", { ...NO_ROUTED_RUNS, standaloneRuns: NO_ELIGIBLE_STANDALONE_RUNS,
     agentRunManager: { getActiveRun: vi.fn().mockReturnValue(null) } as never,
     metadataService: {} as never,
     historyCatalogService: {} as never,
@@ -82,7 +83,7 @@ describe("AgentRunService routes an eligible standalone run through its root (AR
       refreshInheritedLaunch: vi.fn(async () => undefined),
     };
     const provisioningService = { prepareAgentRun: vi.fn(async () => ({ runId: "run-1" })) };
-    const service = new AgentRunService("/tmp/agent-run-service-test", {
+    const service = new AgentRunService("/tmp/agent-run-service-test", { ...NO_ROUTED_RUNS,
       agentRunManager: { getActiveRun: vi.fn().mockReturnValue(null) } as never,
       metadataService: {} as never,
       historyCatalogService: {} as never,

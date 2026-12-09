@@ -65,7 +65,7 @@ const createHarness = () => {
   });
   sessionRef = session;
   const backend = new ClaudeAgentRunBackend(runContext as never, session);
-  const run = new AgentRun({ providerInputNormalizer: { normalizeForProvider: (dispatch) => dispatch }, context: runContext as never, backend });
+  const run = new AgentRun({ executionProfileKind: "general", providerInputNormalizer: { normalizeForProvider: (dispatch) => dispatch }, context: runContext as never, backend });
   const writer = new ExternalRuntimeMemoryWriter({ memoryDir });
   const memory = new RuntimeMemoryEventAccumulator({ runId: "run-1", writer, toolTraceLifecycleGroups: writer.readToolTraceLifecycleGroups() });
   const observed: AgentRunEvent[] = [];

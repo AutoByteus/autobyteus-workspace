@@ -86,7 +86,7 @@ async function harness() {
     });
     const thread = await manager.createThread(context, () => undefined);
     const backend = new CodexAgentRunBackend(context, thread, manager, activatedAgentToolMcpRunSessionsStub(context.runId));
-    const run = new AgentRun({ context, backend, providerInputNormalizer: { normalizeForProvider: dispatch => dispatch } });
+    const run = new AgentRun({ executionProfileKind: "general", context, backend, providerInputNormalizer: { normalizeForProvider: dispatch => dispatch } });
     const events: AgentRunEvent[] = [];
     run.subscribeToEvents(event => events.push(event));
     const threadId = thread.threadId!;

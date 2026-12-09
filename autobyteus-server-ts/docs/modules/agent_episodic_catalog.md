@@ -151,7 +151,7 @@ and never reads its own files back.
 Both composition roots that run agents keep catalogs for their own memory folder, `buildStudioServer` and
 `startStandaloneApplicationHost`, in the same order: after steps 1–2 (`composeTaskSide`) they create it with
 `createEpisodicCatalog({ memoryDir, journals: getWorkJournalService(), tasks: taskSide.tree })`; step 3
-(`createGeneralProcessRunSupervisor`) and steps 4–8 (`composeCollaboration`) pass it to the three run services as
+(`createProcessRunSupervisor`) and steps 4–8 (`composeCollaboration`) pass it to the three run services as
 `Pick<EpisodicCatalog, "runDeleted">`; right after `composeCollaboration` the root calls
 `start({ taskTitles: collaboration.tasks })`; it stops it when it closes.
 

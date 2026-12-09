@@ -6,10 +6,11 @@ import { getAgentTeamRunManager } from "../../agent-team-execution/services/agen
 import { getStandaloneAgentRunRootManager } from "../../standalone-agent-run-root/services/standalone-agent-run-root-manager.js";
 import { getAgentRunEventMessageMapper } from "./agent-run-event-message-mapper.js";
 import type { AgentStreamMemberHost } from "./agent-stream-members.js";
-import type { ServerMessage } from "./models.js";
+import { ServerMessageType, type ServerMessage } from "./models.js";
 import { createAgentRootExecutionIdentity, createTeamRootExecutionIdentity } from "../../agent-collaboration/execution/domain/root-execution-identity.js";
 import type { StandaloneAgentRunRoot } from "../../standalone-agent-run-root/domain/standalone-agent-run-root.js";
 import { TeamRunEventSourceType, type TeamRunEvent } from "../../agent-team-execution/domain/team-run-event.js";
+import type { AgentStreamSequence, AgentStreamSequences } from "./agent-stream-sequence.js";
 
 /**
  * Where an agent run's readiness is followed: its root's registration; a standalone root's agent-ready hook; a Team
@@ -30,7 +31,7 @@ export type MemberStartFailure = Readonly<{ code: string; message: string; occur
  * sessions follow (SR-046). Whoever makes the run ready (a delegator's Task message, a peer, a restart resume, another
  * session), `ready` gets its `AgentRun` from the root's agent-ready hook, which runs in the root's gate before anything
  * is posted to it; an idle shutdown and a later restore give the new `AgentRun`. `ended` is told when the run's root
- * ends. A run without a standalone root (an application's run) is never told: it binds only as before. Returns the
+ * ends. An application's run has no standalone root: its read-only session follows `followApplicationRun`. Returns the
  * unsubscribe.
  */
 export const followAgentRun = (
@@ -111,6 +112,50 @@ export const followTeamMember = (
     offRoot?.();
     offRoot = null;
   };
+};
+
+/**
+ * Follows an application's run for its read-only session (autobyteus-80 UC-004, DS-001) by its own stream sequences: the
+ * run has no root a session could follow. `ready` gets each new sequence as the run activates (a binding's restore, or
+ * binding recovery after a restart, while the view is open); `ended` when it stops, after its last frame. Returns the
+ * unsubscribe.
+ */
+export const followApplicationRun = (
+  sequences: Pick<AgentStreamSequences, "follow">,
+  agentRunId: string,
+  listener: Readonly<{ ready(sequence: AgentStreamSequence): void; ended(): void }>,
+): (() => void) => {
+  let bound: AgentStreamSequence | null = null;
+  return sequences.follow(agentRunId, (sequence) => {
+    if (sequence === bound) return;
+    const previous = bound;
+    bound = sequence;
+    if (sequence) listener.ready(sequence);
+    else if (previous) listener.ended();
+  });
+};
+
+/**
+ * An application's agent run's statuses for the run status feed (autobyteus-80 UC-020): its live status each time it
+ * activates, then each `AGENT_STATUS` of its frames; `null` once it stops. Returns the unsubscribe.
+ */
+export const followApplicationRunStatus = (
+  sources: Readonly<{ sequences: Pick<AgentStreamSequences, "follow">; liveStatus(agentRunId: string): Readonly<Record<string, unknown>> | null }>,
+  agentRunId: string,
+  listener: (status: Readonly<Record<string, unknown>> | null) => void,
+): (() => void) => {
+  let offFrames: (() => void) | null = null;
+  const unfollow = followApplicationRun(sources.sequences, agentRunId, {
+    ready: (sequence) => {
+      offFrames?.();
+      listener(sources.liveStatus(agentRunId));
+      offFrames = sequence.subscribe((frame) => {
+        if (frame.message.type === ServerMessageType.AGENT_STATUS) listener(frame.message.payload as Readonly<Record<string, unknown>>);
+      });
+    },
+    ended: () => { offFrames?.(); offFrames = null; listener(null); },
+  });
+  return () => { unfollow(); offFrames?.(); offFrames = null; };
 };
 
 /**

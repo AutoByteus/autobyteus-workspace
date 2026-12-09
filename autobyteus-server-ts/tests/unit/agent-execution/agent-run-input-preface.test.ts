@@ -74,7 +74,7 @@ const createHarness = (options: {
     interrupt: vi.fn().mockResolvedValue({ accepted: true }),
     terminate: vi.fn().mockResolvedValue({ accepted: true }),
   };
-  const run = new AgentRun({
+  const run = new AgentRun({ executionProfileKind: "general",
     providerInputNormalizer: { normalizeForProvider: (dispatch: AgentRunBackendInputDispatch) => dispatch },
     context,
     backend: backend as never,

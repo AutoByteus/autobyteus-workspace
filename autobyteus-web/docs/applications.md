@@ -306,6 +306,15 @@ read-only: `ApplicationOwnedRunNotice.vue` replaces the message box (enter the a
 running), no "+" for a new run, its settings read-only; its row has no delete (Archive stays). An application's own folder
 in the run list shows the app's tile and name, and offers no new run.
 
+Since autobyteus-80 an application's runs live on the node's one run machinery, so the view and the run-list row show
+the run's real status and follow it live (working, idle, offline after it ended), for an agent run, a team run and its
+members, as for any run; the view stays read-only as above. Its row still offers no delete, and the node refuses one
+(`deleteStoredRun` answers `RUN_OWNED_BY_APPLICATION` with "This run belongs to <app>. Delete it in <app>, or remove
+the application to delete its runs."). The application
+deletes its own runs (`context.agentExecution.delete`, `docs/custom-application-development.md`); its Agent activity
+then loses the row without reopening, because the running feed's `agentActivityRevision` changes the store's
+`revisionOf` key that the open list refetches on.
+
 The authoritative user journey is:
 
 `Applications card or page -> Enter -> the app beside the navigation (Full screen optional) -> leave and return as left -> Stop -> back to the screen used before entering`.

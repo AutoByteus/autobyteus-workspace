@@ -190,7 +190,7 @@ const createAgentRun = (input: { runId: string; agentDefinitionId: string; memor
     interrupt: vi.fn(),
     terminate: vi.fn(),
   };
-  const run = new AgentRun({
+  const run = new AgentRun({ executionProfileKind: "general",
     providerInputNormalizer: { normalizeForProvider: (dispatch: AgentRunBackendInputDispatch) => dispatch },
     context,
     backend: backend as never,

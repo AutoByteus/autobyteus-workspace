@@ -6,6 +6,7 @@ import {
 } from "../../../../src/agent-execution/services/agent-run-status-projection-service.js";
 import { AgentRunHistoryService } from "../../../../src/run-history/services/agent-run-history-service.js";
 import type { RunHistoryIndexRow } from "../../../../src/run-history/domain/agent-run-history-index-types.js";
+import { NO_APPLICATION_RUN_VISIBILITY } from "../../../helpers/run-routing-fakes.js";
 
 const buildRow = (overrides: Partial<RunHistoryIndexRow> = {}): RunHistoryIndexRow => ({
   runId: "run-1",
@@ -65,7 +66,7 @@ const buildService = (options: {
       buildProjection({ runId, ...(projectionByRunId[runId] ?? {}) }),
     ),
   };
-  const service = new AgentRunHistoryService("/tmp/memory", { tree: options.tree ?? noDelegations(), workGuard: noWorkGuard(), episodicCatalog: noEpisodicCatalog(),
+  const service = new AgentRunHistoryService("/tmp/memory", { applicationRunVisibility: NO_APPLICATION_RUN_VISIBILITY, tree: options.tree ?? noDelegations(), workGuard: noWorkGuard(), episodicCatalog: noEpisodicCatalog(),
     catalogService: catalogService as never,
     statusProjectionService: statusProjectionService as never,
     agentRunManager: {} as never,
@@ -251,7 +252,7 @@ describe("AgentRunHistoryService", () => {
       metadataService: { readMetadata } as never,
     });
     const projectionSpy = vi.spyOn(statusProjectionService, "getCatalogListStatusProjection");
-    const service = new AgentRunHistoryService("/tmp/memory", { tree: noDelegations(), workGuard: noWorkGuard(), episodicCatalog: noEpisodicCatalog(),
+    const service = new AgentRunHistoryService("/tmp/memory", { applicationRunVisibility: NO_APPLICATION_RUN_VISIBILITY, tree: noDelegations(), workGuard: noWorkGuard(), episodicCatalog: noEpisodicCatalog(),
       catalogService: {
         listCatalogRows: vi.fn().mockResolvedValue(rows),
         archiveRun: vi.fn(),
@@ -273,7 +274,7 @@ describe("AgentRunHistoryService", () => {
   it("keeps every run of each agent when the limit is null (workspace-tree-vs-chooser DS-002: the Runs view)", async () => {
     const rows = ["2026-03-25", "2026-03-27", "2026-03-26", "2026-03-24", "2026-03-23", "2026-03-22", "2026-03-21", "2026-03-20"]
       .map((day, index) => buildRow({ runId: `run-${index}`, createdAt: `${day}T08:00:00.000Z` }));
-    const service = new AgentRunHistoryService("/tmp/memory", { tree: noDelegations(), workGuard: noWorkGuard(), episodicCatalog: noEpisodicCatalog(),
+    const service = new AgentRunHistoryService("/tmp/memory", { applicationRunVisibility: NO_APPLICATION_RUN_VISIBILITY, tree: noDelegations(), workGuard: noWorkGuard(), episodicCatalog: noEpisodicCatalog(),
       catalogService: { listCatalogRows: vi.fn().mockResolvedValue(rows), archiveRun: vi.fn(), deleteRun: vi.fn() } as never,
       statusProjectionService: new AgentRunStatusProjectionService({
         agentRunManager: { getActiveRun: vi.fn().mockReturnValue(null) } as never,

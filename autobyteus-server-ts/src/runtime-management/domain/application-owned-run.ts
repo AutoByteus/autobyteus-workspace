@@ -23,6 +23,22 @@ export type ApplicationOwnedRun =
 /** The application run with this ID, or null for a run no application owns (or whose binding has ended). */
 export type ApplicationRunOf = (runId: string) => Promise<ApplicationOwnedRun | null>;
 
+/** The application binding a run's record names as its starter. */
+export type ApplicationRunBindingProvenance = Readonly<{
+  applicationId: string;
+  bindingId: string;
+}>;
+
+export type ApplicationRunOwnershipInput = Readonly<{
+  runId: string;
+  applicationBinding?: ApplicationRunBindingProvenance | null;
+}>;
+
+/** Whether a live application binding still owns a run; the studio's run model config refuses changes to such runs. */
+export type LiveApplicationRunOwnershipReader = Readonly<{
+  hasLiveRunOwnership(input: ApplicationRunOwnershipInput): Promise<boolean>;
+}>;
+
 /** The installed application that owns a run or a folder (records G and H, autobyteus-732). */
 export type RunOwnerApplication = Readonly<{ applicationId: string; name: string }>;
 

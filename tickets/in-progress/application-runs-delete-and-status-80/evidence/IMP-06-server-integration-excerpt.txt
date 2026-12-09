@@ -1,0 +1,40 @@
+# IMP-06
+# command: npx vitest run tests/integration/application-orchestration tests/integration/application-backend tests/integration/run-history tests/integration/agent tests/integration/agent-team-execution (autobyteus-server-ts)
+# commit: working tree of d8cabc0fef before the ARCH-REV-008 type moves (steps 5-6); server dist built from it
+# environment: Linux 6.12 (linuxkit), Node v22.23.5, running as root; applications/brief-studio/dist/importable-package NOT built (see IMP-06b)
+# date: 2026-12-09
+
+ ❯ tests/integration/application-backend/brief-studio-imported-package.integration.test.ts (3 tests | 3 failed) 13ms
+ ❯ tests/integration/application-backend/brief-studio-agent-tool-mcp.integration.test.ts (1 test | 1 failed) 10ms
+ ❯ tests/integration/application-backend/brief-studio-team-config.integration.test.ts (4 tests | 4 failed) 12ms
+ ❯ tests/integration/application-backend/standalone-application-server.integration.test.ts (2 tests | 2 failed) 21ms
+ ❯ tests/integration/application-backend/brief-package-team-prompt.integration.test.ts (1 test | 1 failed) 6ms
+ ❯ tests/integration/application-backend/standalone-package-portable-defaults.integration.test.ts (10 tests | 10 failed) 17ms
+⎯⎯⎯⎯⎯⎯ Failed Tests 21 ⎯⎯⎯⎯⎯⎯⎯
+ ❯ StandaloneApplicationSelectionService.resolve src/standalone-application-host/services/standalone-application-selection-service.ts:56:13
+ ❯ validateStandaloneApplicationPackage src/application-platform/launch-configuration/application-standalone-package-validator.ts:68:27
+ ❯ tests/integration/application-backend/brief-package-team-prompt.integration.test.ts:30:23
+ ❯ tests/integration/application-backend/brief-studio-agent-tool-mcp.integration.test.ts:170:50
+ ❯ tests/integration/application-backend/brief-studio-agent-tool-mcp.integration.test.ts:170:5
+ ❯ tests/integration/application-backend/brief-studio-imported-package.integration.test.ts:490:13
+ ❯ tests/integration/application-backend/brief-studio-imported-package.integration.test.ts:894:21
+ ❯ readJson tests/integration/application-backend/brief-studio-team-config.integration.test.ts:43:14
+ ❯ tests/integration/application-backend/brief-studio-team-config.integration.test.ts:77:32
+ ❯ readJson tests/integration/application-backend/brief-studio-team-config.integration.test.ts:43:14
+ ❯ tests/integration/application-backend/brief-studio-team-config.integration.test.ts:94:38
+ ❯ tests/integration/application-backend/brief-studio-team-config.integration.test.ts:143:38
+ ❯ tests/integration/application-backend/brief-studio-team-config.integration.test.ts:210:32
+ ❯ visit tests/integration/application-backend/standalone-application-server.integration.test.ts:20:21
+ ❯ hashTree tests/integration/application-backend/standalone-application-server.integration.test.ts:33:3
+ ❯ tests/integration/application-backend/standalone-application-server.integration.test.ts:67:27
+ ❯ tests/integration/application-backend/standalone-application-server.integration.test.ts:278:5
+ ❯ copyBriefPackage tests/integration/application-backend/standalone-package-portable-defaults.integration.test.ts:44:5
+ ❯ tests/integration/application-backend/standalone-package-portable-defaults.integration.test.ts:67:46
+ ❯ copyBriefPackage tests/integration/application-backend/standalone-package-portable-defaults.integration.test.ts:44:5
+ ❯ tests/integration/application-backend/standalone-package-portable-defaults.integration.test.ts:107:29
+ ❯ copyBriefPackage tests/integration/application-backend/standalone-package-portable-defaults.integration.test.ts:44:5
+ ❯ tests/integration/application-backend/standalone-package-portable-defaults.integration.test.ts:146:46
+ Test Files  6 failed | 45 passed | 6 skipped (57)
+      Tests  21 failed | 222 passed | 39 skipped (282)
+   Duration  154.56s (transform 15.47s, setup 3.48s, import 106.75s, tests 32.86s, environment 4ms)
+integ exit 1

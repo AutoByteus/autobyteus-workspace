@@ -1,0 +1,21 @@
+# IMP-06b
+# command: tsc -p tsconfig.build.json in autobyteus-application-{sdk-contracts,frontend-sdk,backend-sdk,devkit}; node ../../autobyteus-application-devkit/dist/cli.js pack (applications/brief-studio); npx vitest run tests/integration/application-backend (autobyteus-server-ts)
+# commit: d8cabc0fef (server dist built from it)
+# environment: Linux 6.12 (linuxkit), Node v22.23.5, running as root
+# date: 2026-12-09
+
+autobyteus-application-sdk-contracts build exit 0
+autobyteus-application-frontend-sdk build exit 0
+autobyteus-application-backend-sdk build exit 0
+autobyteus-application-devkit build exit 0
+Generated importable package at /home/autobyteus/workspace/autobyteus-80/applications/brief-studio/dist/importable-package
+Generated application root at /home/autobyteus/workspace/autobyteus-80/applications/brief-studio/dist/importable-package/applications/brief-studio
+brief pack exit 0
+agent-teams
+application.json
+backend
+ui
+app-backend integ exit 0
+ Test Files  15 passed (15)
+      Tests  39 passed (39)
+   Duration  65.37s (transform 17.62s, setup 1.38s, import 44.48s, tests 13.19s, environment 1ms)

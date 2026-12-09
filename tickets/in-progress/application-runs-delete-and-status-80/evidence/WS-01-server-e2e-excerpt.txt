@@ -1,0 +1,183 @@
+# Case WS-01 (and its reruns WS-01b..d), whole server E2E once for the ticket
+# Command: cd autobyteus-80 && env -i PATH=/root/.autobyteus-e2e/bin:$PATH HOME=<fresh temp dir> TMPDIR=/tmp COREPACK_HOME=... pnpm test:e2e
+# Commit: the run started 2026-12-09T12:11:40Z on e7ebf6a440; the worktree moved to 6760481505 (12:43, imports only) and db89ac26d3 (12:53) and dist was rebuilt at 12:51 while it ran
+# Environment: Linux arm64 container (root, /.dockerenv present), Node v22.23.5, pnpm 10 at /root/.autobyteus-e2e/bin
+# Full log (1.8 MB, not committed): /root/.autobyteus-e2e/a80/ws/server-e2e-full.log
+
+## Summary of the whole run
+ Test Files  8 failed | 139 passed | 194 skipped (341)
+      Tests  9 failed | 652 passed | 932 skipped (1593)
+   Start at  12:11:40
+   Duration  3354.94s (transform 40.95s, setup 21.25s, import 1102.00s, tests 2153.72s, environment 27ms)
+
+## Files that failed or were skipped by a failure
+ ❯ tests/e2e/node-access/node-access-model.e2e.test.ts (23 tests | 2 failed) 2242ms
+ ❯ tests/e2e/app-data-migrations/remove-built-in-project-task-manager-startup.e2e.test.ts (4 tests | 2 failed) 105585ms
+ ❯ tests/e2e/app-data-migrations/node-vocabulary-stored-names-startup.e2e.test.ts (3 tests | 3 skipped) 12425ms
+ ❯ tests/e2e/app-data-migrations/remove-skill-improvement-data-startup.e2e.test.ts (3 tests | 2 failed | 1 skipped) 8683ms
+ ❯ tests/e2e/app-data-migrations/project-task-titles-startup.e2e.test.ts (1 test | 1 failed) 6ms
+ ❯ tests/e2e/remote-collaboration/pairing-requests-real-servers.e2e.test.ts (5 tests | 5 skipped) 9ms
+ ❯ tests/e2e/app-data-migrations/raw-trace-manifest-runtime-names-startup.e2e.test.ts (2 tests | 2 failed) 13ms
+ ❯ tests/e2e/tool-management/mcp-http-auth-remote-server.e2e.test.ts (2 tests | 2 skipped) 18ms
+ ❯ tests/e2e/app-data-migrations/node-vocabulary-stored-names-startup.e2e.test.ts:229:7
+ ❯ tests/e2e/remote-collaboration/pairing-requests-real-servers.e2e.test.ts:136:41
+ ❯ tests/e2e/tool-management/mcp-http-auth-remote-server.e2e.test.ts:119:11
+ ❯ tests/e2e/app-data-migrations/project-task-titles-startup.e2e.test.ts:112:5
+ ❯ tests/e2e/app-data-migrations/raw-trace-manifest-runtime-names-startup.e2e.test.ts:163:5
+ ❯ tests/e2e/app-data-migrations/raw-trace-manifest-runtime-names-startup.e2e.test.ts:231:5
+ ❯ tests/e2e/app-data-migrations/remove-built-in-project-task-manager-startup.e2e.test.ts:286:38
+ ❯ tests/e2e/app-data-migrations/remove-built-in-project-task-manager-startup.e2e.test.ts:374:66
+ ❯ tests/e2e/app-data-migrations/remove-skill-improvement-data-startup.e2e.test.ts:92:69
+ ❯ tests/e2e/app-data-migrations/remove-skill-improvement-data-startup.e2e.test.ts:134:23
+ ❯ tests/e2e/app-data-migrations/remove-skill-improvement-data-startup.e2e.test.ts:148:5
+ ❯ tests/e2e/node-access/node-access-model.e2e.test.ts:305:102
+ ❯ tests/e2e/node-access/node-access-model.e2e.test.ts:494:105
+
+## Failure lines
+{"level":30,"time":1796819128151,"pid":84392,"hostname":"4fa43b0bd48c","reqId":"req-1","method":"POST","url":"/graphql","statusCode":200,"elapsedMs":3390.836585,"msg":"http request completed"}
+{"level":30,"time":1796819128171,"pid":84392,"hostname":"4fa43b0bd48c","reqId":"req-2","method":"POST","url":"/graphql","statusCode":200,"elapsedMs":11.40612499999952,"msg":"http request completed"}
+{"level":30,"time":1796819128180,"pid":84392,"hostname":"4fa43b0bd48c","reqId":"req-3","method":"POST","url":"/graphql","statusCode":200,"elapsedMs":6.541250000000218,"msg":"http request completed"}
+{"level":30,"time":1796819128188,"pid":84392,"hostname":"4fa43b0bd48c","reqId":"req-4","method":"POST","url":"/graphql","statusCode":200,"elapsedMs":6.018000000000029,"msg":"http request completed"}
+{"level":30,"time":1796819128198,"pid":84392,"hostname":"4fa43b0bd48c","reqId":"req-5","method":"POST","url":"/graphql","statusCode":200,"elapsedMs":7.3197500000005675,"msg":"http request completed"}
+{"level":30,"time":1796819128207,"pid":84392,"hostname":"4fa43b0bd48c","reqId":"req-6","method":"POST","url":"/graphql","statusCode":200,"elapsedMs":6.589708999999857,"msg":"http request completed"}
+{"level":30,"time":1796819131422,"pid":84392,"hostname":"4fa43b0bd48c","reqId":"req-7","method":"POST","url":"/graphql","statusCode":200,"elapsedMs":3212.4280849999996,"msg":"http request completed"}
+{"level":30,"time":1796819131614,"pid":84392,"hostname":"4fa43b0bd48c","reqId":"req-8","method":"POST","url":"/graphql","statusCode":200,"elapsedMs":183.7201669999995,"msg":"http request completed"}
+{"level":30,"time":1796819131806,"pid":84392,"hostname":"4fa43b0bd48c","reqId":"req-9","method":"POST","url":"/graphql","statusCode":200,"elapsedMs":188.59737499999937,"msg":"http request completed"}
+{"level":30,"time":1796819131994,"pid":84392,"hostname":"4fa43b0bd48c","reqId":"req-a","method":"POST","url":"/graphql","statusCode":200,"elapsedMs":184.87245900000016,"msg":"http request completed"}
+{"level":30,"time":1796819146063,"pid":84392,"hostname":"4fa43b0bd48c","reqId":"req-b","method":"POST","url":"/graphql","statusCode":200,"elapsedMs":14065.010882000002,"msg":"http request completed"}
+{"level":30,"time":1796819149438,"pid":84392,"hostname":"4fa43b0bd48c","reqId":"req-c","method":"POST","url":"/graphql","statusCode":200,"elapsedMs":3316.257418000001,"msg":"http request completed"}
+{"level":30,"time":1796819149467,"pid":84392,"hostname":"4fa43b0bd48c","reqId":"req-d","method":"POST","url":"/graphql","statusCode":200,"elapsedMs":25.188958000002458,"msg":"http request completed"}
+{"level":30,"time":1796819149553,"pid":84392,"hostname":"4fa43b0bd48c","reqId":"req-e","method":"POST","url":"/graphql","statusCode":200,"elapsedMs":83.8829590000023,"msg":"http request completed"}
+{"level":30,"time":1796819149558,"pid":84392,"hostname":"4fa43b0bd48c","reqId":"req-1","method":"POST","url":"/mcp/agent-tools/<run-token>","statusCode":200,"elapsedMs":1.6875419999996666,"msg":"http request completed"}
+{"level":30,"time":1796819152795,"pid":84392,"hostname":"4fa43b0bd48c","reqId":"req-2","method":"POST","url":"/mcp/agent-tools/<run-token>","statusCode":200,"elapsedMs":3233.548333999999,"msg":"http request completed"}
+{"level":30,"time":1796819156030,"pid":84392,"hostname":"4fa43b0bd48c","reqId":"req-f","method":"POST","url":"/graphql","statusCode":200,"elapsedMs":3232.550043000003,"msg":"http request completed"}
+{"level":30,"time":1796819159373,"pid":84392,"hostname":"4fa43b0bd48c","reqId":"req-3","method":"POST","url":"/mcp/agent-tools/<run-token>","statusCode":200,"elapsedMs":3312.842085000004,"msg":"http request completed"}
+{"level":30,"time":1796819159373,"pid":84392,"hostname":"4fa43b0bd48c","reqId":"req-g","method":"POST","url":"/graphql","statusCode":200,"elapsedMs":3338.906710000003,"msg":"http request completed"}
+{"level":30,"time":1796819159373,"pid":84392,"hostname":"4fa43b0bd48c","reqId":"req-h","method":"POST","url":"/graphql","statusCode":200,"elapsedMs":3308.650375999998,"msg":"http request completed"}
+{"level":30,"time":1796819159373,"pid":84392,"hostname":"4fa43b0bd48c","reqId":"req-i","method":"POST","url":"/graphql","statusCode":200,"elapsedMs":3305.316751999999,"msg":"http request completed"}
+{"level":30,"time":1796819162569,"pid":84392,"hostname":"4fa43b0bd48c","reqId":"req-j","method":"POST","url":"/graphql","statusCode":200,"elapsedMs":3190.8414180000036,"msg":"http request completed"}
+{"level":30,"time":1796819162569,"pid":84392,"hostname":"4fa43b0bd48c","reqId":"req-k","method":"POST","url":"/graphql","statusCode":200,"elapsedMs":3170.015793000006,"msg":"http request completed"}
+{"level":30,"time":1796819165875,"pid":84392,"hostname":"4fa43b0bd48c","reqId":"req-l","method":"POST","url":"/graphql","statusCode":200,"elapsedMs":3201.1377520000024,"msg":"http request completed"}
+{"level":30,"time":1796819165875,"pid":84392,"hostname":"4fa43b0bd48c","reqId":"req-m","method":"POST","url":"/graphql","statusCode":200,"elapsedMs":3180.9255850000045,"msg":"http request completed"}
+{"level":30,"time":1796819169207,"pid":84392,"hostname":"4fa43b0bd48c","reqId":"req-n","method":"POST","url":"/graphql","statusCode":200,"elapsedMs":3224.407293000004,"msg":"http request completed"}
+{"level":30,"time":1796819169207,"pid":84392,"hostname":"4fa43b0bd48c","reqId":"req-o","method":"POST","url":"/graphql","statusCode":200,"elapsedMs":3203.4954600000056,"msg":"http request completed"}
+{"level":30,"time":1796819172515,"pid":84392,"hostname":"4fa43b0bd48c","reqId":"req-p","method":"POST","url":"/graphql","statusCode":200,"elapsedMs":3203.219376999994,"msg":"http request completed"}
+{"level":30,"time":1796819172515,"pid":84392,"hostname":"4fa43b0bd48c","reqId":"req-q","method":"POST","url":"/graphql","statusCode":200,"elapsedMs":3182.064667999999,"msg":"http request completed"}
+{"level":30,"time":1796819175853,"pid":84392,"hostname":"4fa43b0bd48c","reqId":"req-r","method":"POST","url":"/graphql","statusCode":200,"elapsedMs":3234.6596260000006,"msg":"http request completed"}
+{"level":30,"time":1796819175853,"pid":84392,"hostname":"4fa43b0bd48c","reqId":"req-s","method":"POST","url":"/graphql","statusCode":200,"elapsedMs":3212.9140019999977,"msg":"http request completed"}
+{"level":30,"time":1796819179185,"pid":84392,"hostname":"4fa43b0bd48c","reqId":"req-t","method":"POST","url":"/graphql","statusCode":200,"elapsedMs":3227.956791999997,"msg":"http request completed"}
+{"level":30,"time":1796819179185,"pid":84392,"hostname":"4fa43b0bd48c","reqId":"req-u","method":"POST","url":"/graphql","statusCode":200,"elapsedMs":3206.5684180000026,"msg":"http request completed"}
+{"level":30,"time":1796819182488,"pid":84392,"hostname":"4fa43b0bd48c","reqId":"req-v","method":"POST","url":"/graphql","statusCode":200,"elapsedMs":3199.365709999998,"msg":"http request completed"}
+{"level":30,"time":1796819182488,"pid":84392,"hostname":"4fa43b0bd48c","reqId":"req-w","method":"POST","url":"/graphql","statusCode":200,"elapsedMs":3177.9797099999996,"msg":"http request completed"}
+{"level":30,"time":1796819185801,"pid":84392,"hostname":"4fa43b0bd48c","reqId":"req-x","method":"POST","url":"/graphql","statusCode":200,"elapsedMs":3208.7697100000005,"msg":"http request completed"}
+{"level":30,"time":1796819185801,"pid":84392,"hostname":"4fa43b0bd48c","reqId":"req-y","method":"POST","url":"/graphql","statusCode":200,"elapsedMs":3189.99121,"msg":"http request completed"}
+{"level":30,"time":1796819189098,"pid":84392,"hostname":"4fa43b0bd48c","reqId":"req-z","method":"POST","url":"/graphql","statusCode":200,"elapsedMs":3192.972959000006,"msg":"http request completed"}
+{"level":30,"time":1796819189098,"pid":84392,"hostname":"4fa43b0bd48c","reqId":"req-10","method":"POST","url":"/graphql","statusCode":200,"elapsedMs":3174.3047510000033,"msg":"http request completed"}
+{"level":30,"time":1796819192409,"pid":84392,"hostname":"4fa43b0bd48c","reqId":"req-11","method":"POST","url":"/graphql","statusCode":200,"elapsedMs":3209.0536680000077,"msg":"http request completed"}
+{"level":30,"time":1796819192410,"pid":84392,"hostname":"4fa43b0bd48c","reqId":"req-12","method":"POST","url":"/graphql","statusCode":200,"elapsedMs":3186.9112509999977,"msg":"http request completed"}
+{"level":30,"time":1796819195737,"pid":84392,"hostname":"4fa43b0bd48c","reqId":"req-13","method":"POST","url":"/graphql","statusCode":200,"elapsedMs":3223.2972100000043,"msg":"http request completed"}
+{"level":30,"time":1796819198949,"pid":84392,"hostname":"4fa43b0bd48c","reqId":"req-14","method":"POST","url":"/graphql","statusCode":200,"elapsedMs":3210.2382929999876,"msg":"http request completed"}
+{"level":30,"time":1796819202144,"pid":84392,"hostname":"4fa43b0bd48c","reqId":"req-15","method":"POST","url":"/graphql","statusCode":200,"elapsedMs":3193.438667999988,"msg":"http request completed"}
+{"level":30,"time":1796819202219,"pid":84392,"hostname":"4fa43b0bd48c","reqId":"req-16","method":"POST","url":"/graphql","statusCode":200,"elapsedMs":72.53679099999135,"msg":"http request completed"}
+{"level":30,"time":1796819202233,"pid":84392,"hostname":"4fa43b0bd48c","reqId":"req-17","method":"POST","url":"/graphql","statusCode":200,"elapsedMs":12.2622080000001,"msg":"http request completed"}
+{"level":30,"time":1796819202299,"pid":84392,"hostname":"4fa43b0bd48c","reqId":"req-18","method":"POST","url":"/graphql","statusCode":200,"elapsedMs":64.84266700000444,"msg":"http request completed"}
+{"level":30,"time":1796819202301,"pid":84392,"hostname":"4fa43b0bd48c","reqId":"req-4","method":"POST","url":"/mcp/agent-tools/<run-token>","statusCode":200,"elapsedMs":0.43566599999030586,"msg":"http request completed"}
+{"level":30,"time":1796819202303,"pid":84392,"hostname":"4fa43b0bd48c","reqId":"req-5","method":"POST","url":"/mcp/agent-tools/<run-token>","statusCode":200,"elapsedMs":0.2571250000037253,"msg":"http request completed"}
+{"level":30,"time":1796819202360,"pid":84392,"hostname":"4fa43b0bd48c","reqId":"req-19","method":"POST","url":"/graphql","statusCode":200,"elapsedMs":56.42899999998917,"msg":"http request completed"}
+{"level":30,"time":1796819205560,"pid":84392,"hostname":"4fa43b0bd48c","reqId":"req-1a","method":"POST","url":"/graphql","statusCode":200,"elapsedMs":3197.8676689999993,"msg":"http request completed"}
+{"level":30,"time":1796819208769,"pid":84392,"hostname":"4fa43b0bd48c","reqId":"req-1b","method":"POST","url":"/graphql","statusCode":200,"elapsedMs":3206.5938339999993,"msg":"http request completed"}
+{"level":30,"time":1796819208784,"pid":84392,"hostname":"4fa43b0bd48c","reqId":"req-1c","method":"POST","url":"/graphql","statusCode":200,"elapsedMs":13.66754100000253,"msg":"http request completed"}
+{"level":30,"time":1796819211982,"pid":84392,"hostname":"4fa43b0bd48c","reqId":"req-1d","method":"POST","url":"/graphql","statusCode":200,"elapsedMs":3196.9897930000006,"msg":"http request completed"}
+{"level":30,"time":1796819215182,"pid":84392,"hostname":"4fa43b0bd48c","reqId":"req-1e","method":"POST","url":"/graphql","statusCode":200,"elapsedMs":3198.2216270000063,"msg":"http request completed"}
+{"level":30,"time":1796819889534,"pid":99513,"hostname":"4fa43b0bd48c","reqId":"req-1","method":"POST","url":"/graphql","statusCode":200,"elapsedMs":8.679417000000285,"msg":"http request completed"}
+{"level":30,"time":1796819889544,"pid":99513,"hostname":"4fa43b0bd48c","reqId":"req-2","method":"POST","url":"/graphql","statusCode":200,"elapsedMs":1.6019999999998618,"msg":"http request completed"}
+{"level":30,"time":1796819889633,"pid":99513,"hostname":"4fa43b0bd48c","reqId":"req-3","method":"POST","url":"/graphql","statusCode":200,"elapsedMs":86.12924999999996,"msg":"http request completed"}
+{"level":30,"time":1796819889638,"pid":99513,"hostname":"4fa43b0bd48c","reqId":"req-4","method":"POST","url":"/graphql","statusCode":200,"elapsedMs":1.1740420000005543,"msg":"http request completed"}
+{"level":30,"time":1796819889643,"pid":99513,"hostname":"4fa43b0bd48c","reqId":"req-5","method":"POST","url":"/graphql","statusCode":200,"elapsedMs":1.0207089999994423,"msg":"http request completed"}
+
+## Cause of each failure, and the rerun on dist rebuilt at db89ac26d3 (2026-12-09T13:09Z)
+- 5 files (pairing-requests-real-servers, mcp-http-auth-remote-server, project-task-titles-startup, raw-trace-manifest-runtime-names-startup,
+  remove-skill-improvement-data-startup): dist/app.js missing / ERR_MODULE_NOT_FOUND while dist was being rebuilt at 12:51.
+  WS-01b rerun, same env -i: see below (5 files pass).
+- remove-built-in-project-task-manager-startup E-002/E-004: chmod-based refusal cases; root ignores folder modes.
+  WS-01c rerun under setpriv --bounding-set=-dac_override,-dac_read_search --inh-caps=-dac_override,-dac_read_search: 4/4 pass.
+- node-vocabulary-stored-names-startup: "spawnSync sqlite3 ENOENT", the host has no sqlite3 program.
+  WS-01d rerun with a Python shim named sqlite3 on PATH (/root/.autobyteus-e2e/a80/shim/sqlite3, the "sqlite3 <db> <sql>" form): 3/3 pass.
+- node-access-model NAS-07/NAS-29: a client from a network the node does not admit got 200. Cause: /.dockerenv exists here and
+  src/server-addressing/runs-in-container.ts makes a node in a container admit every arrival (by design, network-admission-facts.ts:6).
+  Reproduced alone (2 failed / 21 passed); WS-01d rerun with a preload that hides only /.dockerenv
+  (/root/.autobyteus-e2e/a55/scripts/hide-dockerenv.cjs via NODE_OPTIONS=--require): 23/23 pass. The ticket changes no node-access file.
+- Code that changed during the run (e7ebf6a440..db89ac26d3: the application-context move and the journal owner's delete) is exercised again
+  on db89ac26d3 by WS-01e (tests/e2e/applications folder), ARD, AOC and API-80-01..07.
+
+## WS-01b
+ ✓ tests/e2e/app-data-migrations/remove-skill-improvement-data-startup.e2e.test.ts (3 tests | 1 skipped) 25997ms
+     ✓ SID-1 starts on a fresh data folder: nothing to remove, and the improver is not bootstrapped  7259ms
+     ✓ SID-2 deletes exactly the feature's data once, keeps everything else byte-identical, and other runs list and open  18737ms
+ ✓ tests/e2e/tool-management/mcp-http-auth-remote-server.e2e.test.ts (2 tests) 13341ms
+     ✓ sends the header or token on preview, save, import and tool calls, and rejects token plus Authorization  424ms
+     ✓ re-registers saved credentials at startup after a restart and keeps sending them  6483ms
+ ✓ tests/e2e/app-data-migrations/raw-trace-manifest-runtime-names-startup.e2e.test.ts (2 tests) 37128ms
+     ✓ converts this node's own manifests once, keeps everything else byte-identical, and does nothing on the next start  18380ms
+     ✓ keeps an unusable manifest as it is and says why, converts the rest, and ends with warnings  18746ms
+ ✓ tests/e2e/remote-collaboration/pairing-requests-real-servers.e2e.test.ts (5 tests) 12180ms
+ ✓ tests/e2e/app-data-migrations/project-task-titles-startup.e2e.test.ts (1 test) 20924ms
+     ✓ TTL-E2E-001 Studio: every released shape is titled from its first line, nothing else changes, unconvertible files stay, a second start is a no-op  20923ms
+ Test Files  5 passed (5)
+      Tests  12 passed | 1 skipped (13)
+
+## WS-01c
+ ✓ tests/e2e/app-data-migrations/remove-built-in-project-task-manager-startup.e2e.test.ts (4 tests) 82601ms
+     ✓ E-001 Studio upgrade: removes the installed copy once, lists one Project Task Manager and does not rerun on restart  18585ms
+     ✓ E-002 Studio: a failed removal never blocks work and retries on restart; the old conversation stays readable and cannot be continued  19704ms
+     ✓ E-003 Studio fresh install: creates no installed copy and records nothing to remove  19120ms
+     ✓ E-004 standalone host first: a failed removal never blocks the host, the next host start removes it, and Studio shares the record  25190ms
+ Test Files  1 passed (1)
+      Tests  4 passed (4)
+
+## WS-01d node-vocabulary with the sqlite3 shim
+ ✓ tests/e2e/app-data-migrations/node-vocabulary-stored-names-startup.e2e.test.ts (3 tests) 51050ms
+     ✓ NV-01 upgrade: same node IDs, renamed files with their values and backups, peers recognize each other, Memory Sync continues into the same import, a third start changes nothing  16685ms
+     ✓ NV-02 a damaged identity file: 503 NODE_IDENTITY_NOT_MIGRATED, no new node ID, the file kept and named, peers refuse with that reason, the rest works; restored, the next start migrates it  11416ms
+     ✓ NV-03 damaged hub credentials: ingestion 503 MEMORY_SYNC_NOT_MIGRATED, reads refuse with the text, only local memory is listed, the files kept; restored, the next start migrates them and alpha syncs again  12024ms
+ Test Files  1 passed (1)
+      Tests  3 passed (3)
+
+## WS-01d node-access-model reproduced as is
+ ❯ tests/e2e/node-access/node-access-model.e2e.test.ts (23 tests | 2 failed) 2138ms
+     ✓ NAS-01 the launch owner credential opens GraphQL, REST and a WebSocket route  1521ms
+     ✓ NAS-02 NAS-14 NAS-16 without a credential, a program or browser page on this computer gets 401 NODE_CREDENTIAL_REQUIRED on every non-exempt route 12ms
+     ✓ NAS-03 NAS-32 a setup code from the node's local control socket gets a desktop an owner credential, once; the node keeps its owners from before 9ms
+     ✓ NAS-04 an owner desktop creates a setup code for a second desktop, which gets its own owner credential 9ms
+     ✓ NAS-33 NAS-37 a desktop that disconnects is refused at once, its open sockets close with 4403 NODE_CREDENTIAL_REVOKED, and a new setup code connects it again 19ms
+     ✓ NAS-05 NAS-06 NAS-28 a phone credential works from this computer and from a network listed in AUTOBYTEUS_ALLOWED_CLIENT_NETWORKS 6ms
+     × NAS-07 NAS-11 from a network the node does not admit, every request is refused 403 NODE_NETWORK_REFUSED before any credential is checked, exempt endpoints included 14ms
+     ✓ NAS-08 a phone credential is refused the owner's actions with 403 NODE_ROUTE_NOT_PERMITTED 16ms
+     ✓ NAS-10 a revoked phone is refused 403 REMOTE_ACCESS_DEVICE_REVOKED 8ms
+     ✓ NAS-12 a stranger on the owner's allowed network, without or with a made-up credential, gets 401 and nothing runs (autobyteus-436 PROBE-01 P3) 3ms
+     ✓ NAS-13 NAS-48 guessed setup and phone pairing codes are refused 401, and a guessed pairing grant 403 3ms
+     ✓ NAS-20 a paired peer's signed request passes the gate to the peer gateway 3ms
+     ✓ NAS-20 a peer behind a gateway at a base path (company address): the signature covers the route the node receives 27ms
+     ✓ NAS-21 a request claiming a peer's node ID without its signature, or signed with another node's key, gets 401 2ms
+     ✓ NAS-22 a replayed peer request, or one signed more than 300 s ago, gets 401 3ms
+     ✓ NAS-23 a peer paired before node keys (no key) gets 401 until it pairs again 2ms
+     ✓ NAS-24 a peer's signature opens only /rest/remote/*: elsewhere 403 NODE_ROUTE_NOT_PERMITTED 1ms
+     ✓ NAS-36 a request signed for another node, presented to this node, gets 401 1ms
+     ✓ NAS-38 a peer request whose body changed in transit gets 401 before any handler runs 1ms
+     ✓ NAS-37 removing a peer closes its open run-observation socket at once with 4403 PEER_UNPAIRED 9ms
+     ✓ NAS-26 a memory sync source credential opens the memory sync hub routes and nothing else 11ms
+     ✓ NAS-31 the node keeps no credential in its environment: a process it spawns sees none 25ms
+     × NAS-29 every refusal was logged as one line with its code, redacted route and client address, and no credential, code or secret is in any output line 2ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+ FAIL  tests/e2e/node-access/node-access-model.e2e.test.ts > Node access model (NA-1…NA-15): every request needs a key > NAS-07 NAS-11 from a network the node does not admit, every request is refused 403 NODE_NETWORK_REFUSED before any credential is checked, exempt endpoints included
+ ❯ tests/e2e/node-access/node-access-model.e2e.test.ts:305:102
+ FAIL  tests/e2e/node-access/node-access-model.e2e.test.ts > Node access model (NA-1…NA-15): every request needs a key > NAS-29 every refusal was logged as one line with its code, redacted route and client address, and no credential, code or secret is in any output line
+ ❯ tests/e2e/node-access/node-access-model.e2e.test.ts:494:105
+ Test Files  1 failed (1)
+      Tests  2 failed | 21 passed (23)
+
+## WS-01d node-access-model with /.dockerenv hidden
+ ✓ tests/e2e/node-access/node-access-model.e2e.test.ts (23 tests) 2210ms
+     ✓ NAS-01 the launch owner credential opens GraphQL, REST and a WebSocket route  1513ms
+ Test Files  1 passed (1)
+      Tests  23 passed (23)

@@ -79,8 +79,7 @@ export const NO_RUN_SIDE_TASK_PORTS: Readonly<{
   searchCleanup: Object.freeze({ forgetTask: () => undefined, forgetProject: () => undefined }),
 });
 
-/** The standalone runs of a test with no eligible runs: every answer is "not eligible", as an application scope's. */
-export { APPLICATION_HOST_STANDALONE_RUNS as NO_ELIGIBLE_STANDALONE_RUNS } from "../../src/agent-execution/services/standalone-run-ports.js";
+export { NO_ELIGIBLE_STANDALONE_RUNS } from "./run-routing-fakes.js";
 
 let processTaskService: ProjectTaskService | null = null;
 /**

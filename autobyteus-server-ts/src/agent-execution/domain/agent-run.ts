@@ -1,3 +1,4 @@
+import type { AgentRunExecutionProfileKind } from "../runtime/agent-run-execution-profile.js";
 import type { AgentBackgroundTaskView } from './agent-background-task-view.js';
 import { runningBackgroundTaskCount } from './agent-background-task-count.js';
 import type { BackgroundTaskEnd, BackgroundTaskStart } from "autobyteus-ts";
@@ -15,10 +16,7 @@ import { AgentRunEventDispatchQueue } from "../events/agent-run-event-dispatch-q
 import { dispatchProcessedAgentRunEvents } from "../events/dispatch-processed-agent-run-events.js";
 import { AgentTurnLifecycleState } from "../events/processors/lifecycle-status/agent-turn-lifecycle-state.js";
 import { AgentSegmentLifecycleState } from "../events/processors/segment-lifecycle/agent-segment-lifecycle-state.js";
-import {
-  AgentRunInputAdmissionState,
-  type AgentRunInputDispatchClaim,
-} from "../input/agent-run-input-admission-state.js";
+import { AgentRunInputAdmissionState, type AgentRunInputDispatchClaim } from "../input/agent-run-input-admission-state.js";
 import type {
   AgentRunInputReservationResult,
   AgentRunBackendInputDispatchResult,
@@ -51,12 +49,15 @@ type AgentRunOptions = {
   providerInputNormalizer: Pick<AgentRunProviderInputNormalizer, "normalizeForProvider">;
   /** Supplies a pending platform notice to combine into the next external input (none by default). */
   inputPreface?: AgentRunInputPreface | null;
+  executionProfileKind: AgentRunExecutionProfileKind;
 };
 
 const logger = console;
 
 export class AgentRun {
   readonly context: AgentRunContext<unknown | null>;
+  /** The profile the `AgentRunManager` built this run with: read it, never derive it again from the config. */
+  readonly executionProfileKind: AgentRunExecutionProfileKind;
   private readonly backend: AgentRunBackend;
   private readonly providerInputNormalizer: Pick<AgentRunProviderInputNormalizer, "normalizeForProvider">;
   private readonly prefaces: AgentRunInputPrefaceDispatch;
@@ -84,6 +85,7 @@ export class AgentRun {
 
   constructor(options: AgentRunOptions) {
     this.context = options.context;
+    this.executionProfileKind = options.executionProfileKind;
     this.backend = options.backend;
     if (!options.providerInputNormalizer || typeof options.providerInputNormalizer.normalizeForProvider !== "function")
       throw new Error("AgentRun provider input normalizer is required.");

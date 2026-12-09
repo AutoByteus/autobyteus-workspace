@@ -1,3 +1,4 @@
+import { NO_APPLICATION_RUN_VISIBILITY } from "../../helpers/run-routing-fakes.js";
 import fastify from "fastify";
 import websocket from "@fastify/websocket";
 import { describe, expect, it, vi } from "vitest";
@@ -300,8 +301,7 @@ const startAgentWsHarness = async (options: {
     projectionService,
     null,
     stream.sequences,
-    stream.readWindow,
-  );
+    stream.readWindow, undefined, NO_APPLICATION_RUN_VISIBILITY);
   const app = fastify();
   await app.register(websocket);
   await registerAgentWebsocket(

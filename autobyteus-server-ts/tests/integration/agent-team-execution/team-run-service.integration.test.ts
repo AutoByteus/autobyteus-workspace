@@ -3,6 +3,7 @@ import { TeamBackendKind } from "../../../src/agent-team-execution/domain/team-b
 import { buildInitialTeamRunExecutionTree } from "../../../src/agent-team-execution/services/team-run-execution-tree-builder.js";
 import { TeamRunService } from "../../../src/agent-team-execution/services/team-run-service.js";
 import { RuntimeKind } from "../../../src/runtime-management/runtime-kind-enum.js";
+import { NO_ROUTED_RUNS } from "../../helpers/run-routing-fakes.js";
 
 const definitions = new Map<string, unknown>([["classroom-team", {
   id: "classroom-team",
@@ -111,7 +112,7 @@ const createHarness = () => {
   const teamAllocator = {
     allocateForTeamDefinitionName: vi.fn(() => "classroom-root-run"),
   };
-  const service = new TeamRunService({
+  const service = new TeamRunService({ ...NO_ROUTED_RUNS,
     agentTeamRunManager: manager as never,
     teamDefinitionService: definitionService as never,
     teamRunHistoryCatalogService: catalog as never,

@@ -402,7 +402,7 @@ export class StandaloneAgentRunRootManager implements StandaloneRunCommandPort, 
 
 let processManager: StandaloneAgentRunRootManager | null = null;
 
-/** Binds the process manager once at process composition (the general process run supervisor). */
+/** Binds the process manager once at process composition (the process run supervisor). */
 export const bindProcessStandaloneAgentRunRootManager = (manager: StandaloneAgentRunRootManager): void => {
   if (!manager) throw new Error("A process StandaloneAgentRunRootManager is required.");
   if (processManager) throw new Error("The process StandaloneAgentRunRootManager is already initialized.");

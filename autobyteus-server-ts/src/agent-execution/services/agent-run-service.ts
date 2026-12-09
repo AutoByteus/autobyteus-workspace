@@ -103,8 +103,8 @@ export class AgentRunService {
   private readonly provisioningService: AgentRunProvisioningService;
   private readonly lifecycleService: StandaloneAgentRunLifecycleService;
   private readonly standaloneRuns: StandaloneRunLifecyclePort;
-  private readonly peerRunOf: PeerRunOf | null;
-  private readonly applicationRunOf: ApplicationRunOf | null;
+  private readonly peerRunOf: PeerRunOf;
+  private readonly applicationRunOf: ApplicationRunOf;
 
   constructor(
     memoryDir: string,
@@ -116,15 +116,12 @@ export class AgentRunService {
       agentRunIdentityAllocator?: Pick<AgentRunIdentityAllocator, "allocateForAgentDefinition">;
       provisioningService?: AgentRunProvisioningService;
       lifecycleService: StandaloneAgentRunLifecycleService;
-      /**
-       * The owner of eligible standalone runs (their `StandaloneAgentRunRoot`s); an application execution scope passes
-       * `APPLICATION_HOST_STANDALONE_RUNS`, whose runs are never eligible (autobyteus-500 FU-018).
-       */
+      /** The owner of eligible standalone runs (their `StandaloneAgentRunRoot`s); an application's run is never eligible. */
       standaloneRuns: StandaloneRunLifecyclePort;
-      /** A run on a peer node by its own ID (SR-066): its Stop goes to its node. */
-      peerRunOf?: PeerRunOf;
-      /** The studio's only (autobyteus-732, SR-007): an application's run, whose Stop goes to the app's host. */
-      applicationRunOf?: ApplicationRunOf;
+      /** A run on a peer node by its own ID (SR-066): its routed Stop goes to its node. */
+      peerRunOf: PeerRunOf;
+      /** An installed application's run (autobyteus-732, SR-007): its routed Stop goes to the app's host. */
+      applicationRunOf: ApplicationRunOf;
     },
   ) {
     if (!deps?.lifecycleService) {
@@ -146,22 +143,35 @@ export class AgentRunService {
     this.lifecycleService = deps.lifecycleService;
     if (!deps.standaloneRuns) throw new Error("standaloneRuns is required.");
     this.standaloneRuns = deps.standaloneRuns;
-    this.peerRunOf = deps.peerRunOf ?? null;
-    this.applicationRunOf = deps.applicationRunOf ?? null;
+    if (!deps.peerRunOf || !deps.applicationRunOf) throw new Error("peerRunOf and applicationRunOf are required.");
+    this.peerRunOf = deps.peerRunOf;
+    this.applicationRunOf = deps.applicationRunOf;
   }
 
+  /**
+   * The routed Stop, for callers that may not own the run (the studio, GraphQL, tools): a peer's run is stopped by its
+   * node, an installed application's run by the app's host; any other run here, by `terminateAgentRunAsOwner`.
+   */
   async terminateAgentRun(runId: string): Promise<AgentRunTerminationResult> {
     // A delegated run on a peer node is stopped as itself, by its node (SR-066, REQ-013).
-    const peer = this.peerRunOf?.(runId) ?? null;
+    const peer = this.peerRunOf(runId);
     if (peer?.kind === "agent" && peer.runId === runId) {
       const result = await peer.terminate();
       return result.accepted ? { success: true, message: "Stopped on its node.", route: "runtime", runtimeKind: null }
         : { success: false, message: result.message ?? "The run on another node did not stop.", route: "not_found", runtimeKind: null };
     }
     // An application's run is stopped by the app's host, which records whether it was working (SR-007).
-    const owned = await this.applicationRunOf?.(runId) ?? null;
+    const owned = await this.applicationRunOf(runId);
     if (owned?.kind === "member_run") throw new RunOwnedByApplicationError(runId, "This run belongs to an application's team. Stop the team to stop it.");
     if (owned) return await owned.terminate() ? this.terminated(null) : this.notFound(null);
+    return this.terminateAgentRunAsOwner(runId);
+  }
+
+  /**
+   * The owner's Stop (autobyteus-80): stops the run here, without routing, and records it. Called by the run's owner
+   * only: the application's execution scope, which the app's host reaches (the routed Stop above ends here too).
+   */
+  async terminateAgentRunAsOwner(runId: string): Promise<AgentRunTerminationResult> {
     // An eligible run's root stops every child first, then its agent, even when the agent's own
     // runtime already died.
     const stopped = await this.standaloneRuns.stopRoot(runId);

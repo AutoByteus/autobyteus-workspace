@@ -63,6 +63,11 @@ listed in [Current State Versus Target](#5-current-state-versus-target).
   started (since autobyteus-638): its Agent run's agent, or its Team's
   coordinator, is running again, idle, after the node starts
   ([Restart Resume](../modules/restart_resume.md#running-runs-come-back)).
+  An application's run (a run built with the Application profile, since
+  autobyteus-80) is never running for the node's collaboration: run-ID messages
+  from this node or a peer, `list_running_agents` and the restart records leave
+  it out (`RunningAgents.isOutsideCollaboration`; every path asks it). Members
+  of an application's team still reach each other through their own team.
 - **Run started by a person**: a run whose own file has no `delegatedFrom`
   (neither a local delegation nor a peer's). `list_running_agents` lists the
   running ones of this kind.

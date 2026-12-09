@@ -69,6 +69,25 @@ describe("ApplicationRunBindingStore current-schema projection", () => {
     await expect(fs.stat(databasePath)).rejects.toMatchObject({ code: "ENOENT" });
   });
 
+  it("deletes a binding with its member rows; nothing to delete and no journal table yet are no-ops (autobyteus-80 UC-002)", async () => {
+    await expect(store.deleteBinding(APPLICATION_ID, "binding-1")).resolves.toBeUndefined();
+    await expect(fs.stat(databasePath)).rejects.toMatchObject({ code: "ENOENT" });
+    await store.persistBinding(buildTeamBinding());
+    await store.persistBinding({ ...buildTeamBinding(), bindingId: "binding-2", launchRequestId: "launch-2" });
+
+    await store.deleteBinding(APPLICATION_ID, "binding-1");
+    await store.deleteBinding(APPLICATION_ID, "binding-1");
+
+    await expect(store.getBinding(APPLICATION_ID, "binding-1")).resolves.toBeNull();
+    expect((await store.getBinding(APPLICATION_ID, "binding-2"))?.runtime.members).toHaveLength(1);
+    const db = new DatabaseSync(databasePath, { readOnly: true });
+    try {
+      expect(db.prepare("SELECT binding_id FROM __autobyteus_run_binding_members").all()).toEqual([{ binding_id: "binding-2" }]);
+    } finally {
+      db.close();
+    }
+  });
+
   it("writes only the current summary shape while retaining the private physical role constant", async () => {
     await store.persistBinding(buildTeamBinding());
 

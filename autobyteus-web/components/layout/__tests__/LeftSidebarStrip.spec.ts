@@ -210,8 +210,8 @@ describe('LeftSidebarStrip Component', () => {
     expect(applications().attributes('title')).toBe('Applications')
 
     useRunningApplicationsStore().applyMessage({ type: 'RUNNING_APPLICATIONS', payload: { applications: [
-      { applicationId: 'app-1', state: 'RUNNING', workingAgentCount: 1 },
-      { applicationId: 'app-2', state: 'STARTING', workingAgentCount: 0 },
+      { applicationId: 'app-1', state: 'RUNNING', workingAgentCount: 1, agentActivityRevision: 0 },
+      { applicationId: 'app-2', state: 'STARTING', workingAgentCount: 0, agentActivityRevision: 0 },
     ], stoppedApplicationIds: [] } })
     await flushPromises()
     expect(wrapper.find('[data-test="strip-applications-running-dot"]').exists()).toBe(true)
@@ -236,7 +236,7 @@ describe('LeftSidebarStrip Component', () => {
     expect(wrapper.find('[data-test="strip-shown-application"]').exists()).toBe(false)
 
     useRunningApplicationsStore().applyMessage({ type: 'RUNNING_APPLICATIONS', payload: { applications: [
-      { applicationId: 'app-1', state: 'RUNNING', workingAgentCount: 0 },
+      { applicationId: 'app-1', state: 'RUNNING', workingAgentCount: 0, agentActivityRevision: 0 },
     ], stoppedApplicationIds: [] } })
     host.setShownApplication('app-1')
     await flushPromises()
@@ -249,7 +249,7 @@ describe('LeftSidebarStrip Component', () => {
     expect(wrapper.findComponent({ name: 'ApplicationControlsMenu' }).props('variant')).toBe('strip')
 
     useRunningApplicationsStore().applyMessage({ type: 'RUNNING_APPLICATIONS', payload: { applications: [
-      { applicationId: 'app-1', state: 'STOPPING', workingAgentCount: 0 },
+      { applicationId: 'app-1', state: 'STOPPING', workingAgentCount: 0, agentActivityRevision: 0 },
     ], stoppedApplicationIds: [] } })
     await flushPromises()
     expect(wrapper.find('[data-test="strip-shown-application"]').exists()).toBe(false)

@@ -1,3 +1,4 @@
+import { NO_APPLICATION_RUN_VISIBILITY } from "../../helpers/run-routing-fakes.js";
 import fastify, { type FastifyInstance } from "fastify";
 import websocket from "@fastify/websocket";
 import WebSocket from "ws";
@@ -87,8 +88,7 @@ const startHarness = async () => {
   const handler = new AgentTeamStreamHandler(
     new AgentSessionManager(),
     teamRunService as never,
-    testViewSources(),
-  );
+    testViewSources(), NO_APPLICATION_RUN_VISIBILITY);
   await registerAgentWebsocket(app, {} as never, handler, {} as never, {} as never);
   await app.listen({ host: "127.0.0.1", port: 0 });
   const address = app.server.address();

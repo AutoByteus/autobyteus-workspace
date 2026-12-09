@@ -1,0 +1,770 @@
+# autobyteus-80 delivery DR-001 (2026-12-09), ticket branch merge commit 9fe7feff81
+# Look for: run 48345412009 on 9fe7feff81: every step ✓, exit=0
+
+Refreshing run status every 3 seconds. Press Ctrl+C to quit.
+
+* autobyteus-80-application-run-lifecycle Application SDK Release · 48345412009
+Triggered via push less than a minute ago
+
+JOBS
+* Verify the four packages (ID 148451013670)
+  ✓ Set up job
+  * Run actions/checkout@v4
+  * Setup pnpm
+  * Setup Node
+  * Test the publish step with the real npm
+  * Install dependencies
+  * Build the four packages
+  * Test the four packages
+  * Check the versions and, for a tag, the tag and the minimum AutoByteus version
+  * Pack, inspect and install the packed packages from an empty folder
+  * Dry-run npm publish for each tarball
+  * Keep the verified tarballs
+  * Post Run actions/checkout@v4
+Refreshing run status every 3 seconds. Press Ctrl+C to quit.
+
+* autobyteus-80-application-run-lifecycle Application SDK Release · 48345412009
+Triggered via push less than a minute ago
+
+JOBS
+* Verify the four packages (ID 148451013670)
+  ✓ Set up job
+  * Run actions/checkout@v4
+  * Setup pnpm
+  * Setup Node
+  * Test the publish step with the real npm
+  * Install dependencies
+  * Build the four packages
+  * Test the four packages
+  * Check the versions and, for a tag, the tag and the minimum AutoByteus version
+  * Pack, inspect and install the packed packages from an empty folder
+  * Dry-run npm publish for each tarball
+  * Keep the verified tarballs
+  * Post Run actions/checkout@v4
+Refreshing run status every 3 seconds. Press Ctrl+C to quit.
+
+* autobyteus-80-application-run-lifecycle Application SDK Release · 48345412009
+Triggered via push less than a minute ago
+
+JOBS
+* Verify the four packages (ID 148451013670)
+  ✓ Set up job
+  * Run actions/checkout@v4
+  * Setup pnpm
+  * Setup Node
+  * Test the publish step with the real npm
+  * Install dependencies
+  * Build the four packages
+  * Test the four packages
+  * Check the versions and, for a tag, the tag and the minimum AutoByteus version
+  * Pack, inspect and install the packed packages from an empty folder
+  * Dry-run npm publish for each tarball
+  * Keep the verified tarballs
+  * Post Run actions/checkout@v4
+Refreshing run status every 3 seconds. Press Ctrl+C to quit.
+
+* autobyteus-80-application-run-lifecycle Application SDK Release · 48345412009
+Triggered via push less than a minute ago
+
+JOBS
+* Verify the four packages (ID 148451013670)
+  ✓ Set up job
+  * Run actions/checkout@v4
+  * Setup pnpm
+  * Setup Node
+  * Test the publish step with the real npm
+  * Install dependencies
+  * Build the four packages
+  * Test the four packages
+  * Check the versions and, for a tag, the tag and the minimum AutoByteus version
+  * Pack, inspect and install the packed packages from an empty folder
+  * Dry-run npm publish for each tarball
+  * Keep the verified tarballs
+  * Post Run actions/checkout@v4
+Refreshing run status every 3 seconds. Press Ctrl+C to quit.
+
+* autobyteus-80-application-run-lifecycle Application SDK Release · 48345412009
+Triggered via push less than a minute ago
+
+JOBS
+* Verify the four packages (ID 148451013670)
+  ✓ Set up job
+  * Run actions/checkout@v4
+  * Setup pnpm
+  * Setup Node
+  * Test the publish step with the real npm
+  * Install dependencies
+  * Build the four packages
+  * Test the four packages
+  * Check the versions and, for a tag, the tag and the minimum AutoByteus version
+  * Pack, inspect and install the packed packages from an empty folder
+  * Dry-run npm publish for each tarball
+  * Keep the verified tarballs
+  * Post Run actions/checkout@v4
+Refreshing run status every 3 seconds. Press Ctrl+C to quit.
+
+* autobyteus-80-application-run-lifecycle Application SDK Release · 48345412009
+Triggered via push less than a minute ago
+
+JOBS
+* Verify the four packages (ID 148451013670)
+  ✓ Set up job
+  * Run actions/checkout@v4
+  * Setup pnpm
+  * Setup Node
+  * Test the publish step with the real npm
+  * Install dependencies
+  * Build the four packages
+  * Test the four packages
+  * Check the versions and, for a tag, the tag and the minimum AutoByteus version
+  * Pack, inspect and install the packed packages from an empty folder
+  * Dry-run npm publish for each tarball
+  * Keep the verified tarballs
+  * Post Run actions/checkout@v4
+Refreshing run status every 3 seconds. Press Ctrl+C to quit.
+
+* autobyteus-80-application-run-lifecycle Application SDK Release · 48345412009
+Triggered via push less than a minute ago
+
+JOBS
+* Verify the four packages (ID 148451013670)
+  ✓ Set up job
+  * Run actions/checkout@v4
+  * Setup pnpm
+  * Setup Node
+  * Test the publish step with the real npm
+  * Install dependencies
+  * Build the four packages
+  * Test the four packages
+  * Check the versions and, for a tag, the tag and the minimum AutoByteus version
+  * Pack, inspect and install the packed packages from an empty folder
+  * Dry-run npm publish for each tarball
+  * Keep the verified tarballs
+  * Post Run actions/checkout@v4
+Refreshing run status every 3 seconds. Press Ctrl+C to quit.
+
+* autobyteus-80-application-run-lifecycle Application SDK Release · 48345412009
+Triggered via push less than a minute ago
+
+JOBS
+* Verify the four packages (ID 148451013670)
+  ✓ Set up job
+  * Run actions/checkout@v4
+  * Setup pnpm
+  * Setup Node
+  * Test the publish step with the real npm
+  * Install dependencies
+  * Build the four packages
+  * Test the four packages
+  * Check the versions and, for a tag, the tag and the minimum AutoByteus version
+  * Pack, inspect and install the packed packages from an empty folder
+  * Dry-run npm publish for each tarball
+  * Keep the verified tarballs
+  * Post Run actions/checkout@v4
+Refreshing run status every 3 seconds. Press Ctrl+C to quit.
+
+* autobyteus-80-application-run-lifecycle Application SDK Release · 48345412009
+Triggered via push less than a minute ago
+
+JOBS
+* Verify the four packages (ID 148451013670)
+  ✓ Set up job
+  * Run actions/checkout@v4
+  * Setup pnpm
+  * Setup Node
+  * Test the publish step with the real npm
+  * Install dependencies
+  * Build the four packages
+  * Test the four packages
+  * Check the versions and, for a tag, the tag and the minimum AutoByteus version
+  * Pack, inspect and install the packed packages from an empty folder
+  * Dry-run npm publish for each tarball
+  * Keep the verified tarballs
+  * Post Run actions/checkout@v4
+Refreshing run status every 3 seconds. Press Ctrl+C to quit.
+
+* autobyteus-80-application-run-lifecycle Application SDK Release · 48345412009
+Triggered via push less than a minute ago
+
+JOBS
+* Verify the four packages (ID 148451013670)
+  ✓ Set up job
+  * Run actions/checkout@v4
+  * Setup pnpm
+  * Setup Node
+  * Test the publish step with the real npm
+  * Install dependencies
+  * Build the four packages
+  * Test the four packages
+  * Check the versions and, for a tag, the tag and the minimum AutoByteus version
+  * Pack, inspect and install the packed packages from an empty folder
+  * Dry-run npm publish for each tarball
+  * Keep the verified tarballs
+  * Post Run actions/checkout@v4
+Refreshing run status every 3 seconds. Press Ctrl+C to quit.
+
+* autobyteus-80-application-run-lifecycle Application SDK Release · 48345412009
+Triggered via push about 1 minute ago
+
+JOBS
+* Verify the four packages (ID 148451013670)
+  ✓ Set up job
+  * Run actions/checkout@v4
+  * Setup pnpm
+  * Setup Node
+  * Test the publish step with the real npm
+  * Install dependencies
+  * Build the four packages
+  * Test the four packages
+  * Check the versions and, for a tag, the tag and the minimum AutoByteus version
+  * Pack, inspect and install the packed packages from an empty folder
+  * Dry-run npm publish for each tarball
+  * Keep the verified tarballs
+  * Post Run actions/checkout@v4
+Refreshing run status every 3 seconds. Press Ctrl+C to quit.
+
+* autobyteus-80-application-run-lifecycle Application SDK Release · 48345412009
+Triggered via push about 1 minute ago
+
+JOBS
+* Verify the four packages (ID 148451013670)
+  ✓ Set up job
+  * Run actions/checkout@v4
+  * Setup pnpm
+  * Setup Node
+  * Test the publish step with the real npm
+  * Install dependencies
+  * Build the four packages
+  * Test the four packages
+  * Check the versions and, for a tag, the tag and the minimum AutoByteus version
+  * Pack, inspect and install the packed packages from an empty folder
+  * Dry-run npm publish for each tarball
+  * Keep the verified tarballs
+  * Post Run actions/checkout@v4
+Refreshing run status every 3 seconds. Press Ctrl+C to quit.
+
+* autobyteus-80-application-run-lifecycle Application SDK Release · 48345412009
+Triggered via push about 1 minute ago
+
+JOBS
+* Verify the four packages (ID 148451013670)
+  ✓ Set up job
+  * Run actions/checkout@v4
+  * Setup pnpm
+  * Setup Node
+  * Test the publish step with the real npm
+  * Install dependencies
+  * Build the four packages
+  * Test the four packages
+  * Check the versions and, for a tag, the tag and the minimum AutoByteus version
+  * Pack, inspect and install the packed packages from an empty folder
+  * Dry-run npm publish for each tarball
+  * Keep the verified tarballs
+  * Post Run actions/checkout@v4
+Refreshing run status every 3 seconds. Press Ctrl+C to quit.
+
+* autobyteus-80-application-run-lifecycle Application SDK Release · 48345412009
+Triggered via push about 1 minute ago
+
+JOBS
+* Verify the four packages (ID 148451013670)
+  ✓ Set up job
+  * Run actions/checkout@v4
+  * Setup pnpm
+  * Setup Node
+  * Test the publish step with the real npm
+  * Install dependencies
+  * Build the four packages
+  * Test the four packages
+  * Check the versions and, for a tag, the tag and the minimum AutoByteus version
+  * Pack, inspect and install the packed packages from an empty folder
+  * Dry-run npm publish for each tarball
+  * Keep the verified tarballs
+  * Post Run actions/checkout@v4
+Refreshing run status every 3 seconds. Press Ctrl+C to quit.
+
+* autobyteus-80-application-run-lifecycle Application SDK Release · 48345412009
+Triggered via push about 1 minute ago
+
+JOBS
+* Verify the four packages (ID 148451013670)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Setup pnpm
+  * Setup Node
+  * Test the publish step with the real npm
+  * Install dependencies
+  * Build the four packages
+  * Test the four packages
+  * Check the versions and, for a tag, the tag and the minimum AutoByteus version
+  * Pack, inspect and install the packed packages from an empty folder
+  * Dry-run npm publish for each tarball
+  * Keep the verified tarballs
+  * Post Setup Node
+  * Post Setup pnpm
+  * Post Run actions/checkout@v4
+Refreshing run status every 3 seconds. Press Ctrl+C to quit.
+
+* autobyteus-80-application-run-lifecycle Application SDK Release · 48345412009
+Triggered via push about 1 minute ago
+
+JOBS
+* Verify the four packages (ID 148451013670)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Setup pnpm
+  * Setup Node
+  * Test the publish step with the real npm
+  * Install dependencies
+  * Build the four packages
+  * Test the four packages
+  * Check the versions and, for a tag, the tag and the minimum AutoByteus version
+  * Pack, inspect and install the packed packages from an empty folder
+  * Dry-run npm publish for each tarball
+  * Keep the verified tarballs
+  * Post Setup Node
+  * Post Setup pnpm
+  * Post Run actions/checkout@v4
+Refreshing run status every 3 seconds. Press Ctrl+C to quit.
+
+* autobyteus-80-application-run-lifecycle Application SDK Release · 48345412009
+Triggered via push about 1 minute ago
+
+JOBS
+* Verify the four packages (ID 148451013670)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Setup pnpm
+  * Setup Node
+  * Test the publish step with the real npm
+  * Install dependencies
+  * Build the four packages
+  * Test the four packages
+  * Check the versions and, for a tag, the tag and the minimum AutoByteus version
+  * Pack, inspect and install the packed packages from an empty folder
+  * Dry-run npm publish for each tarball
+  * Keep the verified tarballs
+  * Post Setup Node
+  * Post Setup pnpm
+  * Post Run actions/checkout@v4
+Refreshing run status every 3 seconds. Press Ctrl+C to quit.
+
+* autobyteus-80-application-run-lifecycle Application SDK Release · 48345412009
+Triggered via push about 1 minute ago
+
+JOBS
+* Verify the four packages (ID 148451013670)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Setup pnpm
+  ✓ Setup Node
+  * Test the publish step with the real npm
+  * Install dependencies
+  * Build the four packages
+  * Test the four packages
+  * Check the versions and, for a tag, the tag and the minimum AutoByteus version
+  * Pack, inspect and install the packed packages from an empty folder
+  * Dry-run npm publish for each tarball
+  * Keep the verified tarballs
+  * Post Setup Node
+  * Post Setup pnpm
+  * Post Run actions/checkout@v4
+Refreshing run status every 3 seconds. Press Ctrl+C to quit.
+
+* autobyteus-80-application-run-lifecycle Application SDK Release · 48345412009
+Triggered via push about 1 minute ago
+
+JOBS
+* Verify the four packages (ID 148451013670)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Setup pnpm
+  ✓ Setup Node
+  * Test the publish step with the real npm
+  * Install dependencies
+  * Build the four packages
+  * Test the four packages
+  * Check the versions and, for a tag, the tag and the minimum AutoByteus version
+  * Pack, inspect and install the packed packages from an empty folder
+  * Dry-run npm publish for each tarball
+  * Keep the verified tarballs
+  * Post Setup Node
+  * Post Setup pnpm
+  * Post Run actions/checkout@v4
+Refreshing run status every 3 seconds. Press Ctrl+C to quit.
+
+* autobyteus-80-application-run-lifecycle Application SDK Release · 48345412009
+Triggered via push about 1 minute ago
+
+JOBS
+* Verify the four packages (ID 148451013670)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Setup pnpm
+  ✓ Setup Node
+  ✓ Test the publish step with the real npm
+  * Install dependencies
+  * Build the four packages
+  * Test the four packages
+  * Check the versions and, for a tag, the tag and the minimum AutoByteus version
+  * Pack, inspect and install the packed packages from an empty folder
+  * Dry-run npm publish for each tarball
+  * Keep the verified tarballs
+  * Post Setup Node
+  * Post Setup pnpm
+  * Post Run actions/checkout@v4
+Refreshing run status every 3 seconds. Press Ctrl+C to quit.
+
+* autobyteus-80-application-run-lifecycle Application SDK Release · 48345412009
+Triggered via push about 1 minute ago
+
+JOBS
+* Verify the four packages (ID 148451013670)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Setup pnpm
+  ✓ Setup Node
+  ✓ Test the publish step with the real npm
+  ✓ Install dependencies
+  * Build the four packages
+  * Test the four packages
+  * Check the versions and, for a tag, the tag and the minimum AutoByteus version
+  * Pack, inspect and install the packed packages from an empty folder
+  * Dry-run npm publish for each tarball
+  * Keep the verified tarballs
+  * Post Setup Node
+  * Post Setup pnpm
+  * Post Run actions/checkout@v4
+Refreshing run status every 3 seconds. Press Ctrl+C to quit.
+
+* autobyteus-80-application-run-lifecycle Application SDK Release · 48345412009
+Triggered via push about 1 minute ago
+
+JOBS
+* Verify the four packages (ID 148451013670)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Setup pnpm
+  ✓ Setup Node
+  ✓ Test the publish step with the real npm
+  ✓ Install dependencies
+  ✓ Build the four packages
+  * Test the four packages
+  * Check the versions and, for a tag, the tag and the minimum AutoByteus version
+  * Pack, inspect and install the packed packages from an empty folder
+  * Dry-run npm publish for each tarball
+  * Keep the verified tarballs
+  * Post Setup Node
+  * Post Setup pnpm
+  * Post Run actions/checkout@v4
+Refreshing run status every 3 seconds. Press Ctrl+C to quit.
+
+* autobyteus-80-application-run-lifecycle Application SDK Release · 48345412009
+Triggered via push about 1 minute ago
+
+JOBS
+* Verify the four packages (ID 148451013670)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Setup pnpm
+  ✓ Setup Node
+  ✓ Test the publish step with the real npm
+  ✓ Install dependencies
+  ✓ Build the four packages
+  * Test the four packages
+  * Check the versions and, for a tag, the tag and the minimum AutoByteus version
+  * Pack, inspect and install the packed packages from an empty folder
+  * Dry-run npm publish for each tarball
+  * Keep the verified tarballs
+  * Post Setup Node
+  * Post Setup pnpm
+  * Post Run actions/checkout@v4
+Refreshing run status every 3 seconds. Press Ctrl+C to quit.
+
+* autobyteus-80-application-run-lifecycle Application SDK Release · 48345412009
+Triggered via push about 2 minutes ago
+
+JOBS
+* Verify the four packages (ID 148451013670)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Setup pnpm
+  ✓ Setup Node
+  ✓ Test the publish step with the real npm
+  ✓ Install dependencies
+  ✓ Build the four packages
+  * Test the four packages
+  * Check the versions and, for a tag, the tag and the minimum AutoByteus version
+  * Pack, inspect and install the packed packages from an empty folder
+  * Dry-run npm publish for each tarball
+  * Keep the verified tarballs
+  * Post Setup Node
+  * Post Setup pnpm
+  * Post Run actions/checkout@v4
+Refreshing run status every 3 seconds. Press Ctrl+C to quit.
+
+* autobyteus-80-application-run-lifecycle Application SDK Release · 48345412009
+Triggered via push about 2 minutes ago
+
+JOBS
+* Verify the four packages (ID 148451013670)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Setup pnpm
+  ✓ Setup Node
+  ✓ Test the publish step with the real npm
+  ✓ Install dependencies
+  ✓ Build the four packages
+  * Test the four packages
+  * Check the versions and, for a tag, the tag and the minimum AutoByteus version
+  * Pack, inspect and install the packed packages from an empty folder
+  * Dry-run npm publish for each tarball
+  * Keep the verified tarballs
+  * Post Setup Node
+  * Post Setup pnpm
+  * Post Run actions/checkout@v4
+Refreshing run status every 3 seconds. Press Ctrl+C to quit.
+
+* autobyteus-80-application-run-lifecycle Application SDK Release · 48345412009
+Triggered via push about 2 minutes ago
+
+JOBS
+* Verify the four packages (ID 148451013670)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Setup pnpm
+  ✓ Setup Node
+  ✓ Test the publish step with the real npm
+  ✓ Install dependencies
+  ✓ Build the four packages
+  * Test the four packages
+  * Check the versions and, for a tag, the tag and the minimum AutoByteus version
+  * Pack, inspect and install the packed packages from an empty folder
+  * Dry-run npm publish for each tarball
+  * Keep the verified tarballs
+  * Post Setup Node
+  * Post Setup pnpm
+  * Post Run actions/checkout@v4
+Refreshing run status every 3 seconds. Press Ctrl+C to quit.
+
+* autobyteus-80-application-run-lifecycle Application SDK Release · 48345412009
+Triggered via push about 2 minutes ago
+
+JOBS
+* Verify the four packages (ID 148451013670)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Setup pnpm
+  ✓ Setup Node
+  ✓ Test the publish step with the real npm
+  ✓ Install dependencies
+  ✓ Build the four packages
+  * Test the four packages
+  * Check the versions and, for a tag, the tag and the minimum AutoByteus version
+  * Pack, inspect and install the packed packages from an empty folder
+  * Dry-run npm publish for each tarball
+  * Keep the verified tarballs
+  * Post Setup Node
+  * Post Setup pnpm
+  * Post Run actions/checkout@v4
+Refreshing run status every 3 seconds. Press Ctrl+C to quit.
+
+* autobyteus-80-application-run-lifecycle Application SDK Release · 48345412009
+Triggered via push about 2 minutes ago
+
+JOBS
+* Verify the four packages (ID 148451013670)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Setup pnpm
+  ✓ Setup Node
+  ✓ Test the publish step with the real npm
+  ✓ Install dependencies
+  ✓ Build the four packages
+  * Test the four packages
+  * Check the versions and, for a tag, the tag and the minimum AutoByteus version
+  * Pack, inspect and install the packed packages from an empty folder
+  * Dry-run npm publish for each tarball
+  * Keep the verified tarballs
+  * Post Setup Node
+  * Post Setup pnpm
+  * Post Run actions/checkout@v4
+Refreshing run status every 3 seconds. Press Ctrl+C to quit.
+
+* autobyteus-80-application-run-lifecycle Application SDK Release · 48345412009
+Triggered via push about 2 minutes ago
+
+JOBS
+* Verify the four packages (ID 148451013670)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Setup pnpm
+  ✓ Setup Node
+  ✓ Test the publish step with the real npm
+  ✓ Install dependencies
+  ✓ Build the four packages
+  * Test the four packages
+  * Check the versions and, for a tag, the tag and the minimum AutoByteus version
+  * Pack, inspect and install the packed packages from an empty folder
+  * Dry-run npm publish for each tarball
+  * Keep the verified tarballs
+  * Post Setup Node
+  * Post Setup pnpm
+  * Post Run actions/checkout@v4
+Refreshing run status every 3 seconds. Press Ctrl+C to quit.
+
+* autobyteus-80-application-run-lifecycle Application SDK Release · 48345412009
+Triggered via push about 2 minutes ago
+
+JOBS
+* Verify the four packages (ID 148451013670)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Setup pnpm
+  ✓ Setup Node
+  ✓ Test the publish step with the real npm
+  ✓ Install dependencies
+  ✓ Build the four packages
+  * Test the four packages
+  * Check the versions and, for a tag, the tag and the minimum AutoByteus version
+  * Pack, inspect and install the packed packages from an empty folder
+  * Dry-run npm publish for each tarball
+  * Keep the verified tarballs
+  * Post Setup Node
+  * Post Setup pnpm
+  * Post Run actions/checkout@v4
+Refreshing run status every 3 seconds. Press Ctrl+C to quit.
+
+* autobyteus-80-application-run-lifecycle Application SDK Release · 48345412009
+Triggered via push about 2 minutes ago
+
+JOBS
+* Verify the four packages (ID 148451013670)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Setup pnpm
+  ✓ Setup Node
+  ✓ Test the publish step with the real npm
+  ✓ Install dependencies
+  ✓ Build the four packages
+  ✓ Test the four packages
+  ✓ Check the versions and, for a tag, the tag and the minimum AutoByteus version
+  * Pack, inspect and install the packed packages from an empty folder
+  * Dry-run npm publish for each tarball
+  * Keep the verified tarballs
+  * Post Setup Node
+  * Post Setup pnpm
+  * Post Run actions/checkout@v4
+Refreshing run status every 3 seconds. Press Ctrl+C to quit.
+
+* autobyteus-80-application-run-lifecycle Application SDK Release · 48345412009
+Triggered via push about 2 minutes ago
+
+JOBS
+* Verify the four packages (ID 148451013670)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Setup pnpm
+  ✓ Setup Node
+  ✓ Test the publish step with the real npm
+  ✓ Install dependencies
+  ✓ Build the four packages
+  ✓ Test the four packages
+  ✓ Check the versions and, for a tag, the tag and the minimum AutoByteus version
+  * Pack, inspect and install the packed packages from an empty folder
+  * Dry-run npm publish for each tarball
+  * Keep the verified tarballs
+  * Post Setup Node
+  * Post Setup pnpm
+  * Post Run actions/checkout@v4
+Refreshing run status every 3 seconds. Press Ctrl+C to quit.
+
+* autobyteus-80-application-run-lifecycle Application SDK Release · 48345412009
+Triggered via push about 2 minutes ago
+
+JOBS
+* Verify the four packages (ID 148451013670)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Setup pnpm
+  ✓ Setup Node
+  ✓ Test the publish step with the real npm
+  ✓ Install dependencies
+  ✓ Build the four packages
+  ✓ Test the four packages
+  ✓ Check the versions and, for a tag, the tag and the minimum AutoByteus version
+  * Pack, inspect and install the packed packages from an empty folder
+  * Dry-run npm publish for each tarball
+  * Keep the verified tarballs
+  * Post Setup Node
+  * Post Setup pnpm
+  * Post Run actions/checkout@v4
+Refreshing run status every 3 seconds. Press Ctrl+C to quit.
+
+* autobyteus-80-application-run-lifecycle Application SDK Release · 48345412009
+Triggered via push about 2 minutes ago
+
+JOBS
+* Verify the four packages (ID 148451013670)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Setup pnpm
+  ✓ Setup Node
+  ✓ Test the publish step with the real npm
+  ✓ Install dependencies
+  ✓ Build the four packages
+  ✓ Test the four packages
+  ✓ Check the versions and, for a tag, the tag and the minimum AutoByteus version
+  ✓ Pack, inspect and install the packed packages from an empty folder
+  ✓ Dry-run npm publish for each tarball
+  * Keep the verified tarballs
+  * Post Setup Node
+  * Post Setup pnpm
+  * Post Run actions/checkout@v4
+Refreshing run status every 3 seconds. Press Ctrl+C to quit.
+
+* autobyteus-80-application-run-lifecycle Application SDK Release · 48345412009
+Triggered via push about 2 minutes ago
+
+JOBS
+✓ Verify the four packages in 2m47s (ID 148451013670)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Setup pnpm
+  ✓ Setup Node
+  ✓ Test the publish step with the real npm
+  ✓ Install dependencies
+  ✓ Build the four packages
+  ✓ Test the four packages
+  ✓ Check the versions and, for a tag, the tag and the minimum AutoByteus version
+  ✓ Pack, inspect and install the packed packages from an empty folder
+  ✓ Dry-run npm publish for each tarball
+  ✓ Keep the verified tarballs
+  ✓ Post Setup Node
+  ✓ Post Setup pnpm
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+- Publish to npm (ID 148453190023)
+✓ autobyteus-80-application-run-lifecycle Application SDK Release · 48345412009
+Triggered via push about 2 minutes ago
+
+JOBS
+✓ Verify the four packages in 2m47s (ID 148451013670)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Setup pnpm
+  ✓ Setup Node
+  ✓ Test the publish step with the real npm
+  ✓ Install dependencies
+  ✓ Build the four packages
+  ✓ Test the four packages
+  ✓ Check the versions and, for a tag, the tag and the minimum AutoByteus version
+  ✓ Pack, inspect and install the packed packages from an empty folder
+  ✓ Dry-run npm publish for each tarball
+  ✓ Keep the verified tarballs
+  ✓ Post Setup Node
+  ✓ Post Setup pnpm
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+- Publish to npm (ID 148453190023)
+exit=0

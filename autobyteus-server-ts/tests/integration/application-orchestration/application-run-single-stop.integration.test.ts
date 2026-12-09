@@ -20,6 +20,7 @@ import { ApplicationRunLookupStore } from "../../../src/application-orchestratio
 import type { ObservedRunLifecycleEvent } from "../../../src/runtime-management/domain/observed-run-lifecycle-event.js";
 import { createTestApplicationStorage } from "../../helpers/application-storage-composition.js";
 import { withStudioServices } from "../../helpers/studio-reads.js";
+import { NO_PEER_RUNS } from "../../helpers/run-routing-fakes.js";
 
 const APP = "local-package::brief-studio";
 const AGENT_RUN = "app-agent-run-1";
@@ -116,8 +117,8 @@ describe("single-run stop of an application's run (autobyteus-732, SR-007)", () 
     } as never);
     const applicationRunOf = createApplicationRunOf({ lookupStore, bindingStore, host });
     const unused = {} as never;
-    // The studio's own managers hold no app run: an app run's metadata is not eligible for `stopRoot`, and the managers
-    // look only at their live runs. What the studio would do for a run the host does not take is recorded here.
+    // The user's Stop of a live app run routes to its host (UC-011). For a run the host does not take (an ended one),
+    // the run services fall through to their own stop paths, recorded here.
     const studioFallthrough = {
       stopRoot: vi.fn(async () => null),
       getActiveRun: vi.fn(() => null),
@@ -127,14 +128,14 @@ describe("single-run stop of an application's run (autobyteus-732, SR-007)", () 
       agentRunManager: { getActiveRun: studioFallthrough.getActiveRun } as never, metadataService: unused,
       historyCatalogService: unused, workspaceManager: unused, provisioningService: unused, lifecycleService: unused,
       standaloneRuns: { stopRoot: studioFallthrough.stopRoot } as never,
-      applicationRunOf,
+      applicationRunOf, peerRunOf: NO_PEER_RUNS,
     });
     const studioTeamRuns = new TeamRunService({
       agentTeamRunManager: { terminateTeamRun: studioFallthrough.terminateTeamRun } as never,
       teamDefinitionService: unused, teamRunHistoryCatalogService: unused,
       workspaceManager: unused, tokenUsageReadiness: unused, definitionAdmissionService: unused,
       agentRunIdentityAllocator: unused, teamRunIdentityAllocator: unused,
-      applicationRunOf,
+      applicationRunOf, peerRunOf: NO_PEER_RUNS,
     });
     const activity = new ApplicationAgentActivityService({
       bindingStore,

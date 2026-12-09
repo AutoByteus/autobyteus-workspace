@@ -8,10 +8,7 @@ import {
   isAgentRunEvent,
   type AgentRunEvent,
 } from "../../agent-execution/domain/agent-run-event.js";
-import {
-  ApplicationPublishedArtifactDeliveryQueue,
-  type ApplicationPublishedArtifactDeliveryCommand,
-} from "./application-published-artifact-delivery-queue.js";
+import type { ApplicationPublishedArtifactDeliveryCommand } from "./application-published-artifact-delivery-queue.js";
 import type { ApplicationExecutionContext } from "../domain/models.js";
 import type { PublishedArtifactSummary } from "../../services/published-artifacts/published-artifact-types.js";
 
@@ -145,15 +142,3 @@ export class ApplicationPublishedArtifactRelayService {
     };
   }
 }
-
-export const createGeneralProcessPublishedArtifactRelayService =
-(): ApplicationPublishedArtifactRelayService => {
-  const deliveryQueue = new ApplicationPublishedArtifactDeliveryQueue();
-  deliveryQueue.stopAccepting();
-  return new ApplicationPublishedArtifactRelayService({
-    bindingReader: {
-      getBinding: async () => null,
-    },
-    artifactDeliverySink: deliveryQueue,
-  });
-};

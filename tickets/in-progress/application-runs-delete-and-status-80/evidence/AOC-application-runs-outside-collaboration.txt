@@ -1,0 +1,73 @@
+# Case AOC (AOC-01..04): autobyteus-server-ts/tests/e2e/applications/application-runs-outside-collaboration.e2e.test.ts (from the ticket probe)
+# Command: cd autobyteus-server-ts && env -i PATH=... HOME=<fresh> TMPDIR=/tmp APPLICATION_COLLABORATION_E2E_EVIDENCE_DIR=<dir> pnpm exec vitest --run tests/e2e/applications/application-runs-outside-collaboration.e2e.test.ts
+# Commit: db89ac26d3 + this round's test fix; date 2026-12-09
+# Environment: Linux arm64 container (root, /.dockerenv present), Node v22.23.5, pnpm 10 at /root/.autobyteus-e2e/bin; two built nodes (alpha, beta peer), LM Studio stand-in, scripted AGY CLI
+
+## First run (in WS-01e): AOC-01's control read an earlier call's result
+lm.toolResults() flattened every model request, and each request repeats the conversation's earlier tool results, so
+slice(before)[0] for the third call was the first call's "TARGET_AGENT_RUN_NOT_ACTIVE" (the second call's check passed only by
+accident). Fixed: toolResultsFrom(before) takes each new request's last message when it is a tool result; the not-running cases
+also check the answer names their own target.
+
+## Run 2 and run 3 (with the target check)
+ ✓ tests/e2e/applications/application-runs-outside-collaboration.e2e.test.ts (4 tests) 27653ms
+     ✓ AOC-01: a user's agent's message by run ID to a working app team member and to a working app agent answers not running; neither receives it (AC-015)  4309ms
+     ✓ AOC-02: list_running_agents lists the user's own working run and none of the application's runs (AC-015)  1148ms
+     ✓ AOC-04: a peer node's agent's message with node to a working app team member here answers not running (AC-015)  14440ms
+ Test Files  1 passed (1)
+      Tests  4 passed (4)
+---
+ ✓ tests/e2e/applications/application-runs-outside-collaboration.e2e.test.ts (4 tests) 30392ms
+     ✓ AOC-01: a user's agent's message by run ID to a working app team member and to a working app agent answers not running; neither receives it (AC-015)  4312ms
+     ✓ AOC-02: list_running_agents lists the user's own working run and none of the application's runs (AC-015)  1142ms
+     ✓ AOC-04: a peer node's agent's message with node to a working app team member here answers not running (AC-015)  16261ms
+ Test Files  1 passed (1)
+      Tests  4 passed (4)
+
+## Receipt of run 3
+{
+ "at": "2026-12-09T13:24:26.683Z",
+ "application": {
+  "applicationId": "bundle-app__6170706c69636174696f6e2d6c6f63616c3a253246746d70253246616f632d616c7068612d706b672d57695a3979762532467061636b616765__636f6e66696775726174696f6e2d70726f6265",
+  "appTeam": {
+   "teamRunId": "probe_team_b53d463ae6904c8d9fa64ee47fc8a026",
+   "memberRunId": "probe_agent_75f1221708ed4fbf8ab32181528fd9e9"
+  },
+  "appAgentRunId": "probe_solo_a982d2570869400eab3557fda51f71b6"
+ },
+ "AOC01": {
+  "appTeamMember": {
+   "target": "probe_agent_75f1221708ed4fbf8ab32181528fd9e9",
+   "result": "{\"accepted\":false,\"code\":\"TARGET_AGENT_RUN_NOT_ACTIVE\",\"message\":\"No running agent has the run id 'probe_agent_75f1221708ed4fbf8ab32181528fd9e9', so the message was not sent. A stopped agent is not woken. Use an exact run id you were given: a sender run id (from a message or your new task), a run id delegate_task returned to you, or one list_running_agents lists. For an agent on another node, also pass node.\"}"
+  },
+  "appAgent": {
+   "target": "probe_solo_a982d2570869400eab3557fda51f71b6",
+   "result": "{\"accepted\":false,\"code\":\"TARGET_AGENT_RUN_NOT_ACTIVE\",\"message\":\"No running agent has the run id 'probe_solo_a982d2570869400eab3557fda51f71b6', so the message was not sent. A stopped agent is not woken. Use an exact run id you were given: a sender run id (from a message or your new task), a run id delegate_task returned to you, or one list_running_agents lists. For an agent on another node, also pass node.\"}"
+  },
+  "userRunControl": {
+   "target": "aoc_receiver_42924a_b6c73465c8c24264a5312a3a6aa13bd0",
+   "result": "{\"accepted\":true,\"code\":\"DELIVERED\",\"message\":\"Message delivered.\",\"target_agent_run_id\":\"aoc_receiver_42924a_b6c73465c8c24264a5312a3a6aa13bd0\"}"
+  }
+ },
+ "AOC02": {
+  "busyUserRunId": "aoc_busy_2a6583_939636eca05f49c7a8e53e9ee9194b4d",
+  "listing": "{\"agents\":[{\"kind\":\"agent\",\"name\":\"AOC Sender 42924a\",\"address\":\"/aoc_sender_42924a\",\"agent_run_id\":\"aoc_sender_42924a_4eaf16dc29a04f4fb4a4775e3a0125e4\",\"workspace\":\"/tmp/aoc-workspace-Vo0284\",\"state\":\"idle\",\"started_at\":\"2026-12-09T13:24:04.660Z\"},{\"kind\":\"agent\",\"name\":\"AOC Receiver 42924a\",\"address\":\"/aoc_receiver_42924a\",\"agent_run_id\":\"aoc_receiver_42924a_b6c73465c8c24264a5312a3a6aa13bd0\",\"workspace\":\"/tmp/aoc-workspace-Vo0284\",\"state\":\"idle\",\"started_at\":\"2026-12-09T13:24:04.801Z\"},{\"kind\":\"agent\",\"name\":\"AOC Busy 2a6583\",\"address\":\"/aoc_busy_2a6583\",\"agent_run_id\":\"aoc_busy_2a6583_939636eca05f49c7a8e53e9ee9194b4d\",\"workspace\":\"/tmp/aoc-workspace-Vo0284\",\"state\":\"running\",\"started_at\":\"2026-12-09T13:24:08.953Z\"}]}"
+ },
+ "AOC03": {
+  "busyRecord": [
+   "aoc_busy_2a6583_939636eca05f49c7a8e53e9ee9194b4d"
+  ],
+  "afterStop": {
+   "runningRecordFile": "running-runs.json",
+   "runningRecord": "{\n  \"runs\": [\n    {\n      \"rootSubjectKind\": \"agent\",\n      \"rootRunId\": \"aoc_busy_2a6583_939636eca05f49c7a8e53e9ee9194b4d\"\n    },\n    {\n      \"rootSubjectKind\": \"agent\",\n      \"rootRunId\": \"aoc_lister_2a6583_2106db11285442c49ad73d9fa5ede13d\"\n    },\n    {\n      \"rootSubjectKind\": \"agent\",\n      \"rootRunId\": \"aoc_receiver_42924a_b6c73465c8c24264a5312a3a6aa13bd0\"\n    },\n    {\n      \"rootSubjectKind\": \"agent\",\n      \"rootRunId\": \"aoc_sender_42924a_4eaf16dc29a04f4fb4a4775e3a0125e4\"\n    }\n  ]\n}\n",
+   "busyRecord": "{\n  \"entries\": [\n    {\n      \"root\": {\n        \"rootSubjectKind\": \"agent\",\n        \"rootRunId\": \"aoc_busy_2a6583_939636eca05f49c7a8e53e9ee9194b4d\"\n      },\n      \"agentRunId\": \"aoc_busy_2a6583_939636eca05f49c7a8e53e9ee9194b4d\",\n      \"place\": \"host\",\n      \"status\": \"running\",\n      \"backgroundTasks\": false,\n      \"recordedAt\": \"2026-12-09T13:24:10.050Z\",\n      \"version\": \"1.5.16-beta.1\"\n    }\n  ],\n  \"shutdownAt\": \"2026-12-09T13:24:10.051Z\"\n}\n"
+  }
+ },
+ "AOC04": {
+  "betaTeam": {
+   "teamRunId": "probe_team_0333831620c943dcb9e9273be539f5cc",
+   "memberRunId": "probe_agent_d41aa4c2773843ba8a57fe24529aeba5"
+  },
+  "result": "{\"accepted\":false,\"code\":\"REMOTE_TARGET_NOT_RUNNING\",\"message\":\"No running agent has the run id 'probe_agent_d41aa4c2773843ba8a57fe24529aeba5' on node \\\"beta\\\", so the message was not sent. A stopped agent is not woken. If you have list_running_agents, call it with node \\\"beta\\\" to see what runs there.\"}"
+ }
+}

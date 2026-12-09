@@ -22,6 +22,9 @@ import type { ApplicationLaunchConfigurationService } from "../../application-pl
 import type { ApplicationRunObserverService } from "./application-run-observer-service.js";
 import type { ApplicationRunBindingStore } from "../stores/application-run-binding-store.js";
 import type { ApplicationRunLookupStore } from "../stores/application-run-lookup-store.js";
+import type { RunningApplicationsFeed } from "./running-applications-feed.js";
+import type { AgentRunHistoryService } from "../../run-history/services/agent-run-history-service.js";
+import type { TeamRunHistoryService } from "../../run-history/services/team-run-history-service.js";
 import type {
   ApplicationAgentExecution,
   ApplicationExecutionMemoryLookup,
@@ -43,6 +46,10 @@ import {
   rejectUnsupportedApplicationRuntimeTargetName,
 } from "./application-runtime-input-normalizer.js";
 
+/** The run history's removal of an application's own runs: the user's removal without the owner refusal (UC-002). */
+export type ApplicationRunRemoval = Pick<AgentRunHistoryService, "deleteApplicationRun">
+  & Pick<TeamRunHistoryService, "deleteApplicationTeamRun">;
+
 const cloneBinding = (binding: ApplicationAgentBindingRecord): ApplicationAgentBindingRecord => structuredClone(binding);
 
 export class ApplicationOrchestrationHostService {
@@ -63,6 +70,9 @@ export class ApplicationOrchestrationHostService {
       memory: ApplicationExecutionMemoryLookup;
       agentTargetAuthorizationService: ApplicationAgentTargetAuthorizationService;
       terminalTransitionService: ApplicationRunBindingTerminalTransitionService;
+      runRemoval: ApplicationRunRemoval;
+      /** Told when a deleted binding leaves the app's Agent activity. */
+      agentActivity: Pick<RunningApplicationsFeed, "agentActivityChanged">;
     },
   ) {}
 
@@ -327,6 +337,27 @@ export class ApplicationOrchestrationHostService {
     await this.startupGate.awaitReady();
     await this.requireApplicationActive(applicationId);
     return this.endBinding(applicationId, bindingId, "explicit_terminate");
+  }
+
+  /**
+   * Deletes one of the app's bindings with its runs (autobyteus-80 UC-002, DS-004): ends it if open, removes its runs
+   * (the history refuses a run still live or one whose delegated run works: the call rejects with its message), then its
+   * lookup rows, then its own rows, last, so a repeated delete finishes a partial one. A binding the app does not have
+   * (deleted, never existed, another app's) resolves with nothing changed.
+   */
+  async deleteRunBinding(applicationId: string, bindingId: string): Promise<void> {
+    await this.startupGate.awaitReady();
+    await this.requireApplicationActive(applicationId);
+    const binding = await this.bindingStore.getBinding(applicationId, bindingId);
+    if (!binding) return;
+    await this.endBinding(applicationId, bindingId, "explicit_delete");
+    const removal = binding.runtime.subject === "AGENT_RUN"
+      ? await this.dependencies.runRemoval.deleteApplicationRun(binding.runtime.agentRunId)
+      : await this.dependencies.runRemoval.deleteApplicationTeamRun(binding.runtime.teamRunId);
+    if (!removal.success) throw new Error(removal.message);
+    this.lookupStore.deleteBindingLookups(applicationId, bindingId);
+    await this.bindingStore.deleteBinding(applicationId, bindingId);
+    this.dependencies.agentActivity.agentActivityChanged(applicationId);
   }
 
   /**

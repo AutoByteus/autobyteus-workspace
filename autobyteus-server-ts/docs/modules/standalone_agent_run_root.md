@@ -44,7 +44,7 @@ standalone path (`AgentRunService.resolveCommandReadyAgentRun` and the lifecycle
   the root, so the lock order is always the root gate, then the lifecycle lane. `activateRunAgent` of
   an eligible run without its root-built member context throws: a bypass is a loud error.
 - **`StandaloneAgentRunRootManager`** (`services/standalone-agent-run-root-manager.ts`): the
-  process registry of roots, bound once by the general process run supervisor (no statics).
+  process registry of roots, bound once by the `ProcessRunSupervisor` (no statics).
   - `resolveRoot(runId)`: eligible runs only. It returns the active root, or creates it from the
     stored package (else empty). It never starts the host.
   - `stopRoot(runId)`: explicit Stop. It stops the host only, then unregisters; the runs it

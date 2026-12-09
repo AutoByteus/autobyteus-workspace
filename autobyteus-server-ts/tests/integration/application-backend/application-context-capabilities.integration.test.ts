@@ -318,6 +318,10 @@ export default {
 
       const terminatedAgent = await context.agentExecution.terminate(agent.bindingId)
       const terminatedTeam = await context.agentExecution.terminate(team.bindingId)
+      // autobyteus-80 UC-002: the app deletes its agent binding with its run; a repeat resolves with nothing to delete.
+      const deleted = await context.agentExecution.delete(agent.bindingId)
+      const afterDelete = await context.agentExecution.get(agent.bindingId)
+      const deletedAgain = await context.agentExecution.delete(agent.bindingId)
 
       return {
         requestContext: context.requestContext,
@@ -340,6 +344,9 @@ export default {
         recoveryState,
         terminatedAgent,
         terminatedTeam,
+        deleted: deleted ?? null,
+        afterDelete,
+        deletedAgain: deletedAgain ?? null,
       }
     },
   },
@@ -532,6 +539,11 @@ describe("Application context capability integration", () => {
       bindingStore,
       lifecycleHub,
     });
+    const runRemoval = {
+      deleteApplicationRun: vi.fn(async () => ({ success: true, message: "deleted" })),
+      deleteApplicationTeamRun: vi.fn(async () => ({ success: true, message: "deleted" })),
+    };
+    const agentActivity = { agentActivityChanged: vi.fn() };
     const orchestrationHostService = new ApplicationOrchestrationHostService({
       startupGate: startupGate as never,
       availabilityService: availabilityService as never,
@@ -587,6 +599,8 @@ describe("Application context capability integration", () => {
       } as never,
       agentTargetAuthorizationService,
       terminalTransitionService,
+      runRemoval,
+      agentActivity,
     });
 
     engineRuntime = createApplicationEngineTestRuntime({
@@ -656,6 +670,9 @@ describe("Application context capability integration", () => {
       };
       terminatedAgent: ApplicationAgentBinding | ApplicationAgentTeamBinding | null;
       terminatedTeam: ApplicationAgentBinding | ApplicationAgentTeamBinding | null;
+      deleted: null;
+      afterDelete: ApplicationAgentBinding | ApplicationAgentTeamBinding | null;
+      deletedAgain: null;
     };
 
     expect(result.requestContext).toEqual({ applicationId: APPLICATION_ID });
@@ -720,6 +737,10 @@ describe("Application context capability integration", () => {
     });
     expect(result.terminatedAgent).toMatchObject({ status: "TERMINATED", terminatedAt: expect.any(String) });
     expect(result.terminatedTeam).toMatchObject({ status: "TERMINATED", terminatedAt: expect.any(String) });
+    expect(result).toMatchObject({ deleted: null, afterDelete: null, deletedAgain: null });
+    expect(runRemoval.deleteApplicationRun).toHaveBeenCalledExactlyOnceWith("agent-run-1");
+    expect(agentActivity.agentActivityChanged).toHaveBeenCalledExactlyOnceWith(APPLICATION_ID);
+    expect(lookupStore.getLookupByRunId("agent-run-1")).toBeNull();
 
     expect(agentRunService.createAgentRun).toHaveBeenCalledWith(expect.objectContaining({
       agentDefinitionId: "agent-def-1",
@@ -774,8 +795,8 @@ describe("Application context capability integration", () => {
       const bindingRows = platformDb.prepare(
         "SELECT launch_request_id, summary_json FROM __autobyteus_run_bindings ORDER BY launch_request_id",
       ).all() as Array<{ launch_request_id: string; summary_json: string }>;
+      // The agent binding was deleted (autobyteus-80 UC-002): its row and its journal rows are gone.
       expect(bindingRows.map((row) => row.launch_request_id)).toEqual([
-        "agent-launch-request-1",
         "recovery-launch-request-1",
         "team-launch-request-1",
       ]);
@@ -792,7 +813,6 @@ describe("Application context capability integration", () => {
         "SELECT launch_request_id, binding_json FROM __autobyteus_execution_event_journal ORDER BY journal_sequence",
       ).all() as Array<{ launch_request_id: string; binding_json: string }>;
       expect(journalRows.map((row) => row.launch_request_id)).toEqual([
-        "agent-launch-request-1",
         "team-launch-request-1",
       ]);
       for (const row of journalRows) {

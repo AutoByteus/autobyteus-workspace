@@ -22,7 +22,7 @@ import {
 import { AgentMemoryLayout } from "../../agent-memory/store/agent-memory-layout.js";
 import { projectNewRunLlmConfig } from "../../llm-management/services/new-run-llm-config-projection.js";
 import { AgentRunIdentityAllocator } from "./agent-run-identity-allocator.js";
-import type { ApplicationExecutionContext } from "../../application-orchestration/domain/models.js";
+import type { ApplicationExecutionContext } from "@autobyteus/application-sdk-contracts";
 import { getAgentRunCommandRegistry } from "./agent-run-command-registry.js";
 import { recordRunProjectStart } from "../domain/run-project-context.js";
 import type {

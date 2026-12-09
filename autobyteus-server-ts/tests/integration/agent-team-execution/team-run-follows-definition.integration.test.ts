@@ -23,6 +23,7 @@ import { noDelegations, openTaskRecords } from "../../helpers/no-delegations.js"
 import { testViewStreams } from "../../helpers/view-streams.js";
 import { NO_FILES_RECEIVED, NO_OUTGOING_FILES, NO_PEER_CHANNEL, NO_PEER_RUN_PORTS } from "../../helpers/explicit-host-collaborators.js";
 import { GlobalAgentRunMessageRouter } from "../../../src/agent-communication/services/global-agent-run-message-router.js";
+import { NO_APPLICATION_RUNS_RUNNING } from "../../helpers/run-routing-fakes.js";
 import { buildAgentRunMessageSenderContext } from "../../../src/agent-communication/domain/agent-run-message-sender.js";
 
 /**
@@ -132,7 +133,8 @@ describe("A live Team run follows its definition (reproduction)", () => {
     expect(membership().stateOf("writer_1")).toBe("leaving");
     const leadContext = testMemberExecutionContext({ rootTeamRunId: "team_1", memberAddress: "/lead", agentRunId: "lead_1" });
     const router = new GlobalAgentRunMessageRouter({ crossRun: { route: async () => null, admitPeerRun: async () => "not_peer" as const }, nodes: NO_PEER_RUN_PORTS.nodes, outgoing: NO_OUTGOING_FILES, channel: () => null,
-      coordinators: { teamCoordinatorOf: async () => null }, agentRunManager: { getActiveRun: () => null } as never, activeRootDirectory });
+      coordinators: { teamCoordinatorOf: async () => null }, agentRunManager: { getActiveRun: () => null } as never, activeRootDirectory,
+      running: NO_APPLICATION_RUNS_RUNNING });
     const sender = buildAgentRunMessageSenderContext({ senderRunId: "lead_1", senderName: "lead", runtimeKind: RuntimeKind.AUTOBYTEUS, memberExecutionContext: leadContext });
     const refusal = { accepted: false, code: "COLLABORATION_TARGET_NOT_FOUND",
       message: "writer (/writer) is no longer a member of your team: it was removed from the team definition. Call get_handoff_rules for your current handoff rules." };

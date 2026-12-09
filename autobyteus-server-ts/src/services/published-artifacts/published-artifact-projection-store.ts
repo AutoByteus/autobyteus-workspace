@@ -69,12 +69,3 @@ export class PublishedArtifactProjectionStore {
     );
   }
 }
-
-let cachedPublishedArtifactProjectionStore: PublishedArtifactProjectionStore | null = null;
-
-export const getPublishedArtifactProjectionStore = (): PublishedArtifactProjectionStore => {
-  if (!cachedPublishedArtifactProjectionStore) {
-    cachedPublishedArtifactProjectionStore = new PublishedArtifactProjectionStore();
-  }
-  return cachedPublishedArtifactProjectionStore;
-};

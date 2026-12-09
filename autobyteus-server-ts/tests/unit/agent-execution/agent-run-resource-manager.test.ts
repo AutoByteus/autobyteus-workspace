@@ -3,16 +3,27 @@ import {
   AgentRunResourceAttachmentError,
   AgentRunResourceManager,
 } from "../../../src/agent-execution/services/agent-run-resource-manager.js";
+import { testExecutionProfile } from "../../fixtures/agent-run-execution-profile-fixtures.js";
 
 const createRun = (runId: string) => ({ runId });
 const noMcpServers = () => ({ cleanupMcpServerInstancesForAgent: vi.fn(async () => undefined) });
+const profileWith = (input: Readonly<{
+  deactivateForRun?: () => number;
+  relayAttach?: () => () => void;
+  runReleased?: (run: unknown) => void;
+  kind?: "general" | "application";
+}> = {}) => testExecutionProfile({
+  kind: input.kind,
+  runSessions: { deactivateForRun: input.deactivateForRun ?? vi.fn(() => 0) },
+  artifactRelay: { attachToRun: input.relayAttach ?? vi.fn(() => vi.fn()), relayArtifactForExecutionContext: vi.fn() },
+  lifecycleObserver: { runPublished: vi.fn(), runReleased: input.runReleased ?? vi.fn() },
+});
 const managerWith = (mcpServerInstances: unknown, memoryDispose: () => void = vi.fn()) => new AgentRunResourceManager({
-  runSessions: { deactivateForRun: vi.fn(() => 0) },
   runFileChangeService: { attachToRun: vi.fn(() => vi.fn()) },
-  publishedArtifactRelayService: { attachToRun: vi.fn(() => vi.fn()) },
   memoryRecorder: { attachToRun: vi.fn(() => memoryDispose) }, streamSequences: { attachToRun: vi.fn(() => vi.fn()) },
   workJournalUpdater: { attachToRun: vi.fn(() => vi.fn()) },
   mcpServerInstances,
+  runPasses: null,
 } as never);
 
 describe("AgentRunResourceManager", () => {
@@ -23,16 +34,14 @@ describe("AgentRunResourceManager", () => {
     const journalDispose = vi.fn();
     const deactivateForRun = vi.fn(() => 2);
     const manager = new AgentRunResourceManager({
-      runSessions: { deactivateForRun },
       runFileChangeService: { attachToRun: vi.fn(() => fileDispose) },
-      publishedArtifactRelayService: { attachToRun: vi.fn(() => relayDispose) },
       memoryRecorder: { attachToRun: vi.fn(() => memoryDispose) }, streamSequences: { attachToRun: vi.fn(() => vi.fn()) },
       workJournalUpdater: { attachToRun: vi.fn(() => journalDispose) },
-      mcpServerInstances: noMcpServers(),
+      mcpServerInstances: noMcpServers(), runPasses: null,
     } as never);
     const run = createRun("run-1");
 
-    manager.attach(run as never);
+    manager.attach(run as never, profileWith({ deactivateForRun, relayAttach: vi.fn(() => relayDispose) }));
     const first = manager.release("run-1", run as never);
     const second = manager.release("run-1", run as never);
 
@@ -53,18 +62,15 @@ describe("AgentRunResourceManager", () => {
     const fileDispose = vi.fn();
     const deactivateForRun = vi.fn(() => 0);
     const manager = new AgentRunResourceManager({
-      runSessions: { deactivateForRun },
       runFileChangeService: { attachToRun: vi.fn(() => fileDispose) },
-      publishedArtifactRelayService: {
-        attachToRun: vi.fn(() => { throw new Error("relay attach failed"); }),
-      },
       memoryRecorder: { attachToRun: vi.fn() }, streamSequences: { attachToRun: vi.fn(() => vi.fn()) },
       workJournalUpdater: { attachToRun: vi.fn() },
-      mcpServerInstances: noMcpServers(),
+      mcpServerInstances: noMcpServers(), runPasses: null,
     } as never);
     const run = createRun("run-partial");
+    const profile = profileWith({ deactivateForRun, relayAttach: vi.fn(() => { throw new Error("relay attach failed"); }) });
 
-    expect(() => manager.attach(run as never)).toThrow(
+    expect(() => manager.attach(run as never, profile)).toThrow(
       AgentRunResourceAttachmentError,
     );
     expect(fileDispose).toHaveBeenCalledTimes(1);
@@ -79,15 +85,13 @@ describe("AgentRunResourceManager", () => {
     const relayDispose = vi.fn(() => { throw new Error("relay failed"); });
     const memoryDispose = vi.fn(() => { throw new Error("memory failed"); });
     const manager = new AgentRunResourceManager({
-      runSessions: { deactivateForRun },
       runFileChangeService: { attachToRun: vi.fn(() => fileDispose) },
-      publishedArtifactRelayService: { attachToRun: vi.fn(() => relayDispose) },
       memoryRecorder: { attachToRun: vi.fn(() => memoryDispose) }, streamSequences: { attachToRun: vi.fn(() => vi.fn()) },
       workJournalUpdater: { attachToRun: vi.fn(() => vi.fn()) },
-      mcpServerInstances: noMcpServers(),
+      mcpServerInstances: noMcpServers(), runPasses: null,
     } as never);
     const run = createRun("run-errors");
-    manager.attach(run as never);
+    manager.attach(run as never, profileWith({ deactivateForRun, relayAttach: vi.fn(() => relayDispose) }));
 
     const result = manager.release(run.runId, run as never);
     expect(result.errors.map((error) => error.message)).toEqual([
@@ -109,16 +113,13 @@ describe("AgentRunResourceManager", () => {
     const runReleased = vi.fn();
     const memoryDispose = vi.fn(() => { throw new Error("memory failed"); });
     const manager = new AgentRunResourceManager({
-      runSessions: { deactivateForRun: vi.fn(() => 0) },
       runFileChangeService: { attachToRun: vi.fn(() => vi.fn()) },
-      publishedArtifactRelayService: { attachToRun: vi.fn(() => vi.fn()) },
       memoryRecorder: { attachToRun: vi.fn(() => memoryDispose) }, streamSequences: { attachToRun: vi.fn(() => vi.fn()) },
       workJournalUpdater: { attachToRun: vi.fn(() => vi.fn()) },
-      lifecycleObserver: { runReleased },
-      mcpServerInstances: noMcpServers(),
+      mcpServerInstances: noMcpServers(), runPasses: null,
     } as never);
     const run = createRun("run-observed");
-    manager.attach(run as never);
+    manager.attach(run as never, profileWith({ runReleased }));
 
     expect(manager.release(run.runId, run as never).state).toBe("failed");
     expect(runReleased).not.toHaveBeenCalled();
@@ -133,7 +134,7 @@ describe("AgentRunResourceManager", () => {
     const cleanupMcpServerInstancesForAgent = vi.fn(() => new Promise<void>((resolve) => { finishClose = resolve; }));
     const manager = managerWith({ cleanupMcpServerInstancesForAgent });
     const run = createRun("run-mcp");
-    manager.attach(run as never);
+    manager.attach(run as never, profileWith());
 
     expect(manager.release(run.runId, run as never).state).toBe("released");
     expect(cleanupMcpServerInstancesForAgent).toHaveBeenCalledExactlyOnceWith("run-mcp");
@@ -147,7 +148,7 @@ describe("AgentRunResourceManager", () => {
     const memoryDispose = vi.fn(() => { throw new Error("memory failed"); });
     const manager = managerWith({ cleanupMcpServerInstancesForAgent }, memoryDispose);
     const run = createRun("run-mcp-retry");
-    manager.attach(run as never);
+    manager.attach(run as never, profileWith());
 
     expect(manager.release(run.runId, run as never).state).toBe("failed");
     memoryDispose.mockImplementation(() => undefined);
@@ -162,12 +163,37 @@ describe("AgentRunResourceManager", () => {
     const warn = vi.spyOn(console, "warn").mockImplementation(() => undefined);
     const manager = managerWith({ cleanupMcpServerInstancesForAgent: vi.fn(closer) });
     const run = createRun("run-mcp-failing");
-    manager.attach(run as never);
+    manager.attach(run as never, profileWith());
 
     expect(manager.release(run.runId, run as never)).toMatchObject({ state: "released", errors: [] });
     await vi.waitFor(() => expect(warn).toHaveBeenCalledWith(
       "Closing the MCP server instances of agent run 'run-mcp-failing' failed: Error: dummy close failure",
     ));
     warn.mockRestore();
+  });
+
+  it("releases each run with the profile it was attached with (UC-001: a General run and an application's run side by side)", () => {
+    const manager = managerWith(noMcpServers());
+    const general = { deactivateForRun: vi.fn(() => 1), relay: vi.fn(), runReleased: vi.fn() };
+    const application = { deactivateForRun: vi.fn(() => 3), relay: vi.fn(), runReleased: vi.fn() };
+    const userRun = createRun("run-user");
+    const appRun = createRun("run-app");
+    manager.attach(userRun as never, profileWith({ deactivateForRun: general.deactivateForRun,
+      relayAttach: () => general.relay, runReleased: general.runReleased }));
+    manager.attach(appRun as never, profileWith({ kind: "application", deactivateForRun: application.deactivateForRun,
+      relayAttach: () => application.relay, runReleased: application.runReleased }));
+
+    expect(manager.release(appRun.runId, appRun as never)).toMatchObject({ state: "released", deactivatedSessionCount: 3 });
+    expect(application.deactivateForRun).toHaveBeenCalledExactlyOnceWith("run-app");
+    expect(application.relay).toHaveBeenCalledTimes(1);
+    expect(application.runReleased).toHaveBeenCalledExactlyOnceWith(appRun);
+    expect(general.deactivateForRun).not.toHaveBeenCalled();
+    expect(general.runReleased).not.toHaveBeenCalled();
+
+    expect(manager.release(userRun.runId, userRun as never)).toMatchObject({ state: "released", deactivatedSessionCount: 1 });
+    expect(general.deactivateForRun).toHaveBeenCalledExactlyOnceWith("run-user");
+    expect(general.relay).toHaveBeenCalledTimes(1);
+    expect(general.runReleased).toHaveBeenCalledExactlyOnceWith(userRun);
+    expect(application.deactivateForRun).toHaveBeenCalledTimes(1);
   });
 });

@@ -102,6 +102,7 @@ export class ApplicationHandlerContextFactory {
       startAgentTeam: async (input) => this.input.invokeContextCapability({ capability: "agentExecution", operation: "startAgentTeam", input }) as Promise<ApplicationAgentTeamBinding>,
       sendInput: async (input) => this.input.invokeContextCapability({ capability: "agentExecution", operation: "sendInput", input }) as Promise<ApplicationAgentBinding | ApplicationAgentTeamBinding>,
       terminate: async (bindingId) => this.input.invokeContextCapability({ capability: "agentExecution", operation: "terminate", input: { bindingId } }) as Promise<ApplicationAgentBinding | ApplicationAgentTeamBinding | null>,
+      delete: async (bindingId) => { await this.input.invokeContextCapability({ capability: "agentExecution", operation: "delete", input: { bindingId } }); },
       get: async (bindingId) => this.input.invokeContextCapability({ capability: "agentExecution", operation: "get", input: { bindingId } }) as Promise<ApplicationAgentBinding | ApplicationAgentTeamBinding | null>,
       list: async (filter) => this.input.invokeContextCapability({ capability: "agentExecution", operation: "list", input: filter ?? null }) as Promise<Array<ApplicationAgentBinding | ApplicationAgentTeamBinding>>,
       findByLaunchRequestId: async (launchRequestId) => this.input.invokeContextCapability({ capability: "agentExecution", operation: "findByLaunchRequestId", input: { launchRequestId } }) as Promise<ApplicationAgentBinding | ApplicationAgentTeamBinding | null>,

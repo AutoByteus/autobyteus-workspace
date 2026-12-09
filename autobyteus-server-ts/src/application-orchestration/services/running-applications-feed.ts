@@ -11,6 +11,11 @@ export type RunningApplication = Readonly<{
   state: RunningApplicationState;
   /** The number of the app's bindings whose run is working (the same fact as Agent activity's WORKING). */
   workingAgentCount: number;
+  /**
+   * Changes when the app's Agent activity loses a row other than by a working change (a deleted binding, autobyteus-80
+   * UC-002); 0 at each node start. A window re-reads the app's Agent activity when it changes.
+   */
+  agentActivityRevision: number;
 }>;
 
 /** `/ws/applications/running`, server → client, on connect and on every change. */
@@ -38,6 +43,7 @@ const STATE_OF: Readonly<Partial<Record<ApplicationEngineStatus["state"], Runnin
 export class RunningApplicationsFeed {
   private readonly listeners = new Set<(message: RunningApplicationsMessage) => void>();
   private lastSent: string | null = null;
+  private readonly agentActivityRevisions = new Map<string, number>();
 
   constructor(private readonly dependencies: Readonly<{
     controller: Pick<ApplicationEngineController, "listStatuses" | "onStatusChanged">;
@@ -58,6 +64,7 @@ export class RunningApplicationsFeed {
           applicationId: status.applicationId,
           state,
           workingAgentCount: this.dependencies.observer.countWorkingBindings(status.applicationId),
+          agentActivityRevision: this.agentActivityRevisions.get(status.applicationId) ?? 0,
         })] : [];
       }).sort((left, right) => left.applicationId.localeCompare(right.applicationId))
       : [];
@@ -65,6 +72,12 @@ export class RunningApplicationsFeed {
       type: "RUNNING_APPLICATIONS",
       payload: Object.freeze({ applications, stoppedApplicationIds: this.dependencies.stopMarks.list() }),
     });
+  }
+
+  /** The app's Agent activity lost a row (its binding was deleted): its revision changes and the windows are told. */
+  agentActivityChanged(applicationId: string): void {
+    this.agentActivityRevisions.set(applicationId, (this.agentActivityRevisions.get(applicationId) ?? 0) + 1);
+    this.publishIfChanged();
   }
 
   /** Sends the current message at once, then every changed one, until the returned function is called. */

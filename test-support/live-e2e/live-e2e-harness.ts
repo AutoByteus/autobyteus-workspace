@@ -126,7 +126,7 @@ export const wrapProductAgentBackendForLiveE2e = (
       baseUrl: environment.baseUrl,
     }),
   );
-  return new AgentRun({ context: backend.getContext(), backend, providerInputNormalizer });
+  return new AgentRun({ context: backend.getContext(), backend, providerInputNormalizer, executionProfileKind: "general" });
 };
 
 export type LiveE2eAgentFlowResult = {

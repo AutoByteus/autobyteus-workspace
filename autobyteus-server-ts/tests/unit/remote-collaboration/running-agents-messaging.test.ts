@@ -133,8 +133,11 @@ const buildNode = async (input: Readonly<{ nodeId: string; peers: PeerNode[]; ne
     listAgentDefinitions: async () => definitions, listTeamDefinitions: async () => [], isAgentHidden: () => false,
     getAgentDefinition: async (id) => definitions.find((item) => item.id === id) ?? null, getTeamDefinition: async () => null,
   }, { validate: vi.fn(), validateMany: vi.fn() } as never, { getRuntimeAvailability: vi.fn() } as never);
-  // As `composeRunningAgents` composes them, over this node's standalone roots.
-  const runningAgents = new RunningAgents({ roots: directory, statuses: () => manager.runAgents });
+  // As `composeRunningAgents` composes them, over this node's standalone roots. A live run is the General profile's
+  // unless `applicationRuns` names it (autobyteus-80: the run's stamp, set once by the manager).
+  const applicationRuns = new Set<string>();
+  const runningAgents = new RunningAgents({ roots: directory, statuses: () => manager.runAgents,
+    executionProfileKindOf: (runId) => !runs.get(runId)?.active ? null : applicationRuns.has(runId) ? "application" : "general" });
   const listing = new RunningAgentsListing({
     running: runningAgents,
     runFiles: { listingFactsOf: async (run) => { const own = metadata.get(run.rootRunId); return own ? { kind: "agent", startedByPerson: !own.delegatedFrom,
@@ -153,7 +156,7 @@ const buildNode = async (input: Readonly<{ nodeId: string; peers: PeerNode[]; ne
   });
   const router = new GlobalAgentRunMessageRouter({ crossRun, coordinators: taskSide.tree, channel: () => client, activeRootDirectory: directory,
     nodes: new PeerRunNodes({ activeRoots: directory, tree: () => taskSide.tree, channel: () => client }), outgoing: peerFiles.outgoingFiles,
-    agentRunManager: { getActiveRun: () => null } });
+    agentRunManager: { getActiveRun: () => null }, running: runningAgents });
   input.network.set(input.nodeId, new PeerGateway({
     ownNodeId: async () => input.nodeId, peers: peerDirectory, receivedFiles: peerFiles.receivedFiles,
     delegatedRuns: {} as never, availableAgents: {} as never, runViews: {} as never, delegatedRunStates: {} as never, peerRunMembers: {} as never,
@@ -184,7 +187,7 @@ const buildNode = async (input: Readonly<{ nodeId: string; peers: PeerNode[]; ne
     args, discovery, { listing: () => listing });
   const log = (runId: string) => manager.getActive(runId)!.getCommunicationSnapshot().messages.map((message) =>
     `${message.senderAgentRunId}->${message.receiverAgentRunId}:${message.content}`);
-  return { runOf, startPm, send, list, log, activateHost, viewPublications, requests, manager, memoryDir };
+  return { runOf, startPm, send, list, log, activateHost, viewPublications, requests, manager, memoryDir, applicationRuns };
 };
 
 const twoNodes = async () => {
@@ -315,5 +318,26 @@ describe("the run ID is the address (autobyteus-492), in process", () => {
     await expect(a.send("pm_a1", "pm_b", "Hello")).resolves.toMatchObject({ accepted: false, code: "TARGET_AGENT_RUN_NOT_ACTIVE",
       message: expect.stringContaining("For an agent on another node, also pass node.") });
     expect(a.requests).toEqual([]);
+  });
+
+  it("autobyteus-80 UC-017: an application's run is not running for a run-ID message from this node or a peer, and is not listed; before, it was reached", async () => {
+    const { a, b } = await twoNodes();
+    await a.startPm("pm_a1", "/work/a1");
+    await a.startPm("app_a", "/work/app");
+    await b.startPm("pm_b", "/srv/work");
+    // Before: a General run is reached by run ID and listed.
+    await expect(a.send("pm_a1", "app_a", "Before")).resolves.toMatchObject({ accepted: true, agentRunId: "app_a" });
+    await expect(b.send("pm_b", "app_a", "Before, from B", "desktop")).resolves.toMatchObject({ accepted: true });
+    await expect(a.list("pm_a1")).resolves.toMatchObject({ agents: [expect.objectContaining({ agent_run_id: "app_a" })] });
+    // After: the same live run stamped application.
+    a.applicationRuns.add("app_a");
+    const received = a.runOf("app_a").received.length;
+    a.activateHost.mockClear();
+    await expect(a.send("pm_a1", "app_a", "After")).resolves.toMatchObject({ accepted: false, code: "TARGET_AGENT_RUN_NOT_ACTIVE" });
+    await expect(b.send("pm_b", "app_a", "After, from B", "desktop")).resolves.toMatchObject({ accepted: false, code: "REMOTE_TARGET_NOT_RUNNING" });
+    await expect(a.list("pm_a1")).resolves.toEqual({ agents: [] });
+    await expect(b.list("pm_b", { node: "desktop" })).resolves.toMatchObject({ agents: [expect.objectContaining({ agent_run_id: "pm_a1" })] });
+    expect(a.runOf("app_a").received).toHaveLength(received);
+    expect(a.activateHost).not.toHaveBeenCalled();
   });
 });

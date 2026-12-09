@@ -159,7 +159,7 @@ describe("ordered native first-input capture in AGY backend", () => {
 
   it.each([false, true])("force release (activeTurn=%s) waits for exact stop, not early offline/terminal delivery", async activeTurn => {
     const current = setup();
-    const run = new AgentRun({ context: current.backend.getContext(), backend: current.backend,
+    const run = new AgentRun({ executionProfileKind: "general", context: current.backend.getContext(), backend: current.backend,
       providerInputNormalizer: { normalizeForProvider: input => input } });
     if (activeTurn) await start(current.backend);
     let resolve!: () => void;
@@ -177,7 +177,7 @@ describe("ordered native first-input capture in AGY backend", () => {
 
   it.each([false, true])("force release (activeTurn=%s) retains failed exact stop for explicit same-owner retry", async activeTurn => {
     const current = setup();
-    const run = new AgentRun({ context: current.backend.getContext(), backend: current.backend,
+    const run = new AgentRun({ executionProfileKind: "general", context: current.backend.getContext(), backend: current.backend,
       providerInputNormalizer: { normalizeForProvider: input => input } });
     if (activeTurn) await start(current.backend);
     const failure = new Error("owned stop unconfirmed");

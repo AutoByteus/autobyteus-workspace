@@ -1,0 +1,7 @@
+# autobyteus-80 delivery DR-001 (2026-12-09), ticket branch merge commit 9fe7feff81
+# Look for: exit=0
+
+== 07-licensing: python3 scripts/check_licensing.py (commit 9fe7feff81, 2026-12-09T16:14:29Z)
+Licensing is consistent.
+Tracked files scanned: 9468
+exit=0

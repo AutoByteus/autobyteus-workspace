@@ -175,6 +175,7 @@ const buildCapabilities = (overrides: CapabilityOverrides = {}) => ({
       throw new Error("agentExecution.subscribeEventStream was not mocked for this test.");
     }),
     terminate: overrides.terminate ?? vi.fn(async () => null),
+    delete: vi.fn(async () => undefined),
   },
   agentResources: {
     listAvailable: vi.fn(async () => []),

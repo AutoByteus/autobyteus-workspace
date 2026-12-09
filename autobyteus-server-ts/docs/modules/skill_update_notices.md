@@ -54,7 +54,7 @@ Out of scope:
   - A **new** run records its skills' current files as seen. Tracking runs in the background, so a new run's first input never waits for it.
   - A **restored** run (including after an app restart) keeps the record from its memory folder, because its conversation still holds what it read then. Its first input waits for that check, so it carries any change made while the run was stopped: updated files, skills no longer available, and skills it now has but was never told about (announced as now available, DEC-002).
   - A missing or unreadable record is re-created from current files, with no retroactive notice.
-- **Not tracked:** runs inside application execution scopes, which use a separate `AgentRunManager`. This is follow-up C-06.
+- **Not tracked:** Application runs. They run in the process `AgentRunManager`, but with the Application execution profile, whose only platform notice is the runtime handover notice (autobyteus-80). This is follow-up C-06.
 
 ## Definition Changes
 
@@ -143,7 +143,7 @@ Do not rely on a skill that is no longer available.
 
 ## Lifecycle And Composition
 
-- `build-studio-server.ts` and `start-standalone-application-host.ts` create the subsystem through `compositions/platform-notice-sources.ts` and pass its service, behind `AgentRunPlatformNotices` together with [Tool List Updates](./tool_list_updates.md) and the background task notices (tool list first, then skills, then background tasks), to `GeneralProcessRunSupervisor` as `platformInputNotices`. The supervisor wires that single slot into `AgentRunManager` as `inputPreface` and `lifecycleObserver`. One input carries at most one notice: when both are pending, the tool list notice goes with this input and the skill notice with the next. The skill service ignores the dispatch kind.
+- `build-studio-server.ts` and `start-standalone-application-host.ts` create the subsystem through `compositions/platform-notice-sources.ts` and pass its service, behind `AgentRunPlatformNotices` together with [Tool List Updates](./tool_list_updates.md) and the background task notices (tool list first, then skills, then background tasks), to `ProcessRunSupervisor` as `platformInputNotices`. The supervisor wires that single slot into `AgentRunManager` as `inputPreface` and `lifecycleObserver`. One input carries at most one notice: when both are pending, the tool list notice goes with this input and the skill notice with the next. The skill service ignores the dispatch kind.
 - Shutdown closes the notices (unsubscribe from definition changes, then the watcher, then the service, which waits for a definition pass in progress, then the tracker, which waits for tracking and record writes in progress) before the run supervisor. At process shutdown the server's cleanup first calls `PlatformNoticeSources.stopFileWatchesForProcessExit()`, which gives the skill watcher `stopForProcessExit()`: it ends event handling (settle timer, pending changes, listeners) without closing the OS watches, whose close can block the main thread for seconds on a busy Mac; the process exit releases them, and the `close()` that follows has nothing left to close. Every other close, including the per-folder close when the last run using a folder ends, still closes the OS watches.
 
 ## Ownership Rules

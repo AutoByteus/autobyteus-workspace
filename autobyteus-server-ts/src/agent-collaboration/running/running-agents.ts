@@ -1,6 +1,7 @@
 import type { RunAgentAccess, RunAgentStatusEntry } from "../execution/remote/run-agent-access.js";
 import type { RootExecutionIdentity, RootSubjectKind } from "../execution/domain/root-execution-identity.js";
 import type { ActiveCollaborationRootDirectory } from "../execution/services/active-collaboration-root-directory.js";
+import type { AgentRunExecutionProfileKind } from "../../agent-execution/runtime/agent-run-execution-profile.js";
 
 /** A running agent of this node and the live root it runs in, with its status now. */
 export type RunningAgentPlace = Readonly<{ root: RootExecutionIdentity; status: RunAgentStatusEntry }>;
@@ -11,12 +12,17 @@ export type RunningAgentPlace = Readonly<{ root: RootExecutionIdentity; status: 
  * out): a host ended by idle shutdown, a Team member not started yet and a stopped run do not run, although a root may
  * still be registered. It combines the live roots (`ActiveCollaborationRootDirectory`) with each root kind's statuses;
  * callers never combine the two themselves. Reads only; never restores or starts anything.
+ * An application's run is not running for the node's collaboration (autobyteus-80 UC-016, UC-017): run-ID messages from
+ * this node or a peer, the listing and the restart records leave it out. Members of an app's team still reach each
+ * other through their own team.
  */
 export class RunningAgents {
   constructor(private readonly dependencies: Readonly<{
     roots: Pick<ActiveCollaborationRootDirectory, "liveRoots" | "resolve">;
     /** Each root kind's live statuses of its own agents (a standalone run's host; a Team's members; an Org's agents). */
     statuses(kind: RootSubjectKind): Pick<RunAgentAccess, "runAgentStatuses">;
+    /** A live agent run's profile, `null` when it is not live. */
+    executionProfileKindOf(agentRunId: string): AgentRunExecutionProfileKind | null;
   }>) {}
 
   /**
@@ -33,10 +39,18 @@ export class RunningAgents {
     return null;
   }
 
-  /** The running agents of this live root, with their statuses now (an agent that is not live is left out). */
+  /**
+   * The running agents of this live root, with their statuses now: an agent that is not live, and an application's
+   * agent, are left out.
+   */
   statusesOf(root: RootExecutionIdentity): readonly RunAgentStatusEntry[] {
     return this.dependencies.statuses(root.rootSubjectKind).runAgentStatuses(root.rootRunId)
-      .filter((agent) => agent.status !== "offline");
+      .filter((agent) => agent.status !== "offline" && !this.isOutsideCollaboration(agent.agentRunId));
+  }
+
+  /** Whether this agent run is an application's live run, which the node's collaboration does not reach. */
+  isOutsideCollaboration(agentRunId: string): boolean {
+    return this.dependencies.executionProfileKindOf(agentRunId.trim()) === "application";
   }
 
   /** The live roots of this node (the listing's candidates). */

@@ -37,7 +37,7 @@ const contextOf = (runId: string, runtimeKind: RuntimeKind, runtimeContext: unkn
     workspaceId: null, llmConfig: null, memoryDir: null }), runtimeContext: runtimeContext as never,
 });
 const runOver = (context: AgentRunContext<unknown>, backend: unknown) => {
-  const run = new AgentRun({ providerInputNormalizer: { normalizeForProvider: (dispatch: AgentRunBackendInputDispatch) => dispatch },
+  const run = new AgentRun({ executionProfileKind: "general", providerInputNormalizer: { normalizeForProvider: (dispatch: AgentRunBackendInputDispatch) => dispatch },
     context, backend: backend as never });
   const published: AgentRunEvent[] = [];
   run.subscribeToEvents((event) => { published.push(event); });

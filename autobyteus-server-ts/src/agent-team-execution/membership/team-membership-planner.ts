@@ -131,12 +131,6 @@ export class TeamMembershipPlanner {
   }
 }
 
-/** The planner of a scope whose Team runs never follow their definition (an application's runs are bound to it). */
-export const NO_TEAM_DEFINITION_FOLLOWING: Pick<TeamMembershipPlanner, "viewFor" | "followStored"> = Object.freeze({
-  viewFor: async () => null,
-  followStored: async () => null,
-});
-
 const NOTHING_LIVE: ReadonlySet<string> = new Set();
 
 /**

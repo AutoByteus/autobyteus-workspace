@@ -7,6 +7,7 @@ import { CodexThreadEventConverter } from "../../../src/agent-execution/backends
 import { CodexThreadEventName } from "../../../src/agent-execution/backends/codex/events/codex-thread-event-name.js";
 import { AgentRunEventType } from "../../../src/agent-execution/domain/agent-run-event.js";
 import { NO_ELIGIBLE_STANDALONE_RUNS } from "../../helpers/explicit-host-collaborators.js";
+import { NO_ROUTED_RUNS } from "../../helpers/run-routing-fakes.js";
 
 describe("AgentRunService termination", () => {
   const createSubject = (options: { metadata?: Record<string, unknown> | null } = {}) => {
@@ -30,7 +31,7 @@ describe("AgentRunService termination", () => {
       AgentRunProvisioningService.prototype,
     ) as AgentRunProvisioningService;
 
-    const service = new AgentRunService("/tmp/agent-run-service-test", { standaloneRuns: NO_ELIGIBLE_STANDALONE_RUNS,
+    const service = new AgentRunService("/tmp/agent-run-service-test", { ...NO_ROUTED_RUNS, standaloneRuns: NO_ELIGIBLE_STANDALONE_RUNS,
       agentRunManager: agentRunManager as never,
       metadataService: metadataService as never,
       historyCatalogService: historyCatalogService as never,
@@ -214,7 +215,7 @@ describe("AgentRunService termination", () => {
     const agentRunManager = { getActiveRun: vi.fn(), terminateAgentRun: vi.fn(async () => true) };
     const historyCatalogService = { recordRunTerminated: vi.fn(async () => undefined) };
     const standaloneRuns = { resolveRootAndEnsureAgent: vi.fn(), stopRoot: vi.fn(), stopRootForTaskClosure: vi.fn(), refreshInheritedLaunch: vi.fn() };
-    const service = new AgentRunService("/tmp/agent-run-service-test", {
+    const service = new AgentRunService("/tmp/agent-run-service-test", { ...NO_ROUTED_RUNS,
       agentRunManager: agentRunManager as never,
       metadataService: {} as never,
       historyCatalogService: historyCatalogService as never,

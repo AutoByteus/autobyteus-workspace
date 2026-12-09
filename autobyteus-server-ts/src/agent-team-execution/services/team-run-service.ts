@@ -111,8 +111,8 @@ export class TeamRunService {
   private readonly tokenUsageReadiness: Pick<TokenUsageCapability,
     "assertCurrentSchemaReady" | "assertExistingRunRestoreReady">;
   private readonly admission: Pick<DefinitionAdmissionService, "requireAvailable">;
-  private readonly peerRunOf: PeerRunOf | null;
-  private readonly applicationRunOf: ApplicationRunOf | null;
+  private readonly peerRunOf: PeerRunOf;
+  private readonly applicationRunOf: ApplicationRunOf;
 
   constructor(options: {
     agentTeamRunManager?: AgentTeamRunManager;
@@ -126,11 +126,12 @@ export class TeamRunService {
     tokenUsageReadiness?: Pick<TokenUsageCapability,
       "assertCurrentSchemaReady" | "assertExistingRunRestoreReady">;
     definitionAdmissionService?: Pick<DefinitionAdmissionService, "requireAvailable">;
-    /** A run on a peer node by its own ID (SR-066): its Stop goes to its node. */
-    peerRunOf?: PeerRunOf;
-    /** The studio's only (autobyteus-732, SR-007): an application's run, whose Stop goes to the app's host. */
-    applicationRunOf?: ApplicationRunOf;
-  } = {}) {
+    /** A run on a peer node by its own ID (SR-066): its routed Stop goes to its node. */
+    peerRunOf: PeerRunOf;
+    /** An installed application's run (autobyteus-732, SR-007): its routed Stop goes to the app's host. */
+    applicationRunOf: ApplicationRunOf;
+  }) {
+    if (!options?.peerRunOf || !options.applicationRunOf) throw new Error("peerRunOf and applicationRunOf are required.");
     this.manager = options.agentTeamRunManager ?? AgentTeamRunManager.getInstance();
     this.definitions = options.teamDefinitionService ?? AgentTeamDefinitionService.getInstance();
     this.catalog = options.teamRunHistoryCatalogService ?? getTeamRunHistoryCatalogService();
@@ -139,8 +140,8 @@ export class TeamRunService {
     this.teamIdentityAllocator = options.teamRunIdentityAllocator ?? new TeamRunIdentityAllocator();
     this.tokenUsageReadiness = options.tokenUsageReadiness ?? new TokenUsageCapability();
     this.admission = options.definitionAdmissionService ?? DefinitionAdmissionService.getInstance();
-    this.peerRunOf = options.peerRunOf ?? null;
-    this.applicationRunOf = options.applicationRunOf ?? null;
+    this.peerRunOf = options.peerRunOf;
+    this.applicationRunOf = options.applicationRunOf;
   }
 
   async createTeamRun(input: CreateTeamRunInput): Promise<RootTeamRun> {
@@ -303,14 +304,19 @@ export class TeamRunService {
   async readRunTitle(teamRunId: string): Promise<string | null> {
     return (await this.catalog.getCatalogRow(teamRunId))?.summary || null;
   }
+  /** The routed Stop (as `AgentRunService.terminateAgentRun`): a peer's run by its node, an app's run by its host. */
   async terminateTeamRun(teamRunId: string): Promise<boolean> {
     // A delegated team run on a peer node is stopped as itself, by its node through its coordinator (SR-066, REQ-013).
-    const peer = this.peerRunOf?.(teamRunId) ?? null;
+    const peer = this.peerRunOf(teamRunId);
     if (peer?.kind === "agent_team" && peer.runId === teamRunId) return (await peer.terminate()).accepted;
     // An application's run is stopped by the app's host, which records whether it was working (SR-007).
-    const owned = await this.applicationRunOf?.(teamRunId) ?? null;
+    const owned = await this.applicationRunOf(teamRunId);
     if (owned?.kind === "member_run") throw new RunOwnedByApplicationError(teamRunId, "This run belongs to an application's team. Stop the team to stop it.");
     if (owned) return owned.terminate();
+    return this.terminateTeamRunAsOwner(teamRunId);
+  }
+  /** The owner's Stop (autobyteus-80): stops the team run here and records it; called by its application's scope only. */
+  async terminateTeamRunAsOwner(teamRunId: string): Promise<boolean> {
     const success = await this.manager.terminateTeamRun(teamRunId);
     if (success) await this.catalog.recordTeamRunTerminated({ teamRunId });
     return success;

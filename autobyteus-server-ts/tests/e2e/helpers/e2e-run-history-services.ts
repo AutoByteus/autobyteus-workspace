@@ -12,6 +12,7 @@ import {
 import { noDelegations, noWorkGuard, noEpisodicCatalog } from "../../helpers/no-delegations.js";
 import { NO_PEER_CHANNEL } from "../../helpers/explicit-host-collaborators.js";
 import { NO_CLOSED_DELEGATIONS } from "../../../src/remote-collaboration/inbound/closed-delegations.js";
+import { NO_APPLICATION_RUN_VISIBILITY } from "../../helpers/run-routing-fakes.js";
 
 /**
  * The run-history readers an in-process GraphQL suite needs, created the way the composition root creates them
@@ -28,8 +29,8 @@ export const setE2eRunHistoryServices = (input: Readonly<{
   const tree = input.tree ?? noDelegations();
   const workGuard = noWorkGuard();
   const episodicCatalog = noEpisodicCatalog();
-  const agentRunHistoryService = new AgentRunHistoryService(input.memoryDir, { tree, workGuard, episodicCatalog });
-  const teamRunHistoryService = new TeamRunHistoryService(input.memoryDir, { tree, workGuard, episodicCatalog });
+  const agentRunHistoryService = new AgentRunHistoryService(input.memoryDir, { applicationRunVisibility: NO_APPLICATION_RUN_VISIBILITY, tree, workGuard, episodicCatalog });
+  const teamRunHistoryService = new TeamRunHistoryService(input.memoryDir, { applicationRunVisibility: NO_APPLICATION_RUN_VISIBILITY, tree, workGuard, episodicCatalog });
   const releases = [
     setProcessAgentRunHistoryService(agentRunHistoryService),
     setProcessTeamRunHistoryService(teamRunHistoryService),

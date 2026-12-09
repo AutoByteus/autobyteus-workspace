@@ -20,6 +20,8 @@ import { CompleteResponse, ChunkResponse } from "autobyteus-ts/llm/utils/respons
 import { Message } from "autobyteus-ts/llm/utils/messages.js";
 import { createStandaloneRunRootsFixture } from "../../fixtures/standalone-run-roots-fixture.js";
 import { OFFERED_STORED_MODEL_CHECKS, OFF_DISCOVERY } from "../../helpers/explicit-host-collaborators.js";
+import { factoriesOf, testExecutionProfile } from "../../fixtures/agent-run-execution-profile-fixtures.js";
+import { NO_ROUTED_RUNS } from "../../helpers/run-routing-fakes.js";
 
 const unavailableBackendFactory: AgentRunBackendFactory = Object.freeze({
   createBackend: () => Promise.reject(new Error("Backend factory is outside this test scenario.")),
@@ -118,20 +120,12 @@ describe("AgentRunService real memory layout integration", () => {
       } as any,
     });
     const deactivator = createNoopAgentToolMcpRunSessionDeactivator();
-    const infrastructure = createAgentRunManagerInfrastructureFixture({
-      agentToolMcpRunSessionDeactivator: deactivator,
-    });
+    const infrastructure = createAgentRunManagerInfrastructureFixture();
     manager = new AgentRunManager({
-      autoByteusBackendFactory,
-      codexBackendFactory: unavailableBackendFactory,
-      claudeBackendFactory: unavailableBackendFactory,
-      agyBackendFactory: unavailableBackendFactory,
-      grokBackendFactory: unavailableBackendFactory,
-      deepSeekHarnessBackendFactory: unavailableBackendFactory,
+      general: testExecutionProfile({ factories: factoriesOf({ autoByteus: autoByteusBackendFactory, codex: unavailableBackendFactory, claude: unavailableBackendFactory, antigravity: unavailableBackendFactory, grok: unavailableBackendFactory, deepSeekHarness: unavailableBackendFactory }), runSessions: deactivator }),
       activationRegistry: infrastructure.activationRegistry,
-      memoryRecorder: infrastructure.memoryRecorder,
       providerInputNormalizer: infrastructure.providerInputNormalizer,
-      agentToolMcpRunSessionDeactivator: deactivator,
+      runPasses: null,
     });
     const workspaceManager = {
       ensureWorkspaceByRootPath: async (workspaceRootPath: string) => ({
@@ -155,7 +149,7 @@ describe("AgentRunService real memory layout integration", () => {
         validate: async ({ selection }) => ({ kind: "valid", selection }),
       },
     });
-    runService = new AgentRunService(memoryDir, {
+    runService = new AgentRunService(memoryDir, { ...NO_ROUTED_RUNS,
       agentRunManager: manager,
       workspaceManager,
       lifecycleService,

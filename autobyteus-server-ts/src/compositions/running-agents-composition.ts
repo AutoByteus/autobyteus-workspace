@@ -5,7 +5,7 @@ import { RunningAgents } from "../agent-collaboration/running/running-agents.js"
 import { RunningAgentsListing } from "../agent-collaboration/running/running-agents-listing.js";
 import type { AgentDefinitionService } from "../agent-definition/services/agent-definition-service.js";
 import { readRunProjectContext } from "../agent-execution/domain/run-project-context.js";
-import type { GeneralProcessRunSupervisor } from "../agent-execution/runtime/general-process-run-supervisor.js";
+import type { ProcessRunSupervisor } from "../agent-execution/runtime/process-run-supervisor.js";
 import { AgentOrgAgentStatuses } from "../agent-org-execution/services/agent-org-agent-statuses.js";
 import { RunOwnAgentsReader } from "../run-history/store/run-own-agents-reader.js";
 
@@ -22,7 +22,7 @@ export const composeRunningAgents = (input: Readonly<{
   /** The node's temp workspace (the node catalog port's launch base; only its catalog addresses are read here). */
   tempWorkspaceDir: string;
   activeRoots: Pick<ActiveCollaborationRootDirectory, "liveRoots" | "resolve">;
-  runs: Pick<GeneralProcessRunSupervisor, "standaloneRootManager" | "teamRunService" | "agentOrgRunService">;
+  runs: Pick<ProcessRunSupervisor, "standaloneRootManager" | "teamRunService" | "agentOrgRunService" | "executionProfileKindOf">;
   agentDefinitions: Pick<AgentDefinitionService, "getAgentDefinitionById">;
 }>): RunningAgentsComposition => {
   const orgAgents = new AgentOrgAgentStatuses({ getActive: (orgRunId) => input.runs.agentOrgRunService.getActive(orgRunId) });
@@ -30,6 +30,7 @@ export const composeRunningAgents = (input: Readonly<{
     roots: input.activeRoots,
     statuses: (kind) => kind === "agent" ? input.runs.standaloneRootManager.runAgents
       : kind === "agent_team" ? input.runs.teamRunService.runAgents : orgAgents,
+    executionProfileKindOf: (agentRunId) => input.runs.executionProfileKindOf(agentRunId),
   });
   // The node-wide catalog addresses, as `list_available_agents` with `node` and a peer's delegation resolve them.
   const nodeCatalog = new NodeCatalogPort(input.tempWorkspaceDir);

@@ -1,26 +1,16 @@
 import fs from "node:fs/promises";
 import { randomUUID } from "node:crypto";
 import { AgentRunEventType } from "../../agent-execution/domain/agent-run-event.js";
-import { AgentRunManager } from "../../agent-execution/services/agent-run-manager.js";
-import type { AgentRun } from "../../agent-execution/domain/agent-run.js";
-import {
-  ApplicationPublishedArtifactRelayService,
-  createGeneralProcessPublishedArtifactRelayService,
-} from "../../application-orchestration/services/application-published-artifact-relay-service.js";
-import { getWorkspaceManager, type WorkspaceManager } from "../../workspaces/workspace-manager.js";
+import type { AgentRunManager } from "../../agent-execution/services/agent-run-manager.js";
+import { profileKindOf } from "../../agent-execution/runtime/agent-run-execution-profile.js";
+import type { WorkspaceManager } from "../../workspaces/workspace-manager.js";
 import { inferArtifactType } from "../../utils/artifact-utils.js";
 import {
   buildPublishedArtifactIdentity,
   resolvePublishedArtifactSourcePath,
 } from "./published-artifact-path-identity.js";
-import {
-  PublishedArtifactProjectionStore,
-  getPublishedArtifactProjectionStore,
-} from "./published-artifact-projection-store.js";
-import {
-  PublishedArtifactSnapshotStore,
-  getPublishedArtifactSnapshotStore,
-} from "./published-artifact-snapshot-store.js";
+import type { PublishedArtifactProjectionStore } from "./published-artifact-projection-store.js";
+import type { PublishedArtifactSnapshotStore } from "./published-artifact-snapshot-store.js";
 import type {
   PublishedArtifactPublicationFallbackRuntimeContext,
   PublishedArtifactPublisher,
@@ -54,42 +44,34 @@ const normalizeOptionalNonEmptyString = (value: string | null | undefined): stri
   return trimmed.length > 0 ? trimmed : null;
 };
 
-const createGeneralProcessActiveRunReader = (): Pick<AgentRunManager, "getActiveRun"> => ({
-  getActiveRun: (runId: string): AgentRun | null =>
-    AgentRunManager.getInstance().getActiveRun(runId),
-});
-
+/**
+ * The process's one publisher of runs' artifacts (autobyteus-80): built by the process run supervisor for every run, a
+ * person's or an application's. A live run's artifacts reach its application through the run's resource attachment; a
+ * run no longer live is relayed through the profile its record names (`profileKindOf`).
+ */
 export class PublishedArtifactPublicationService
 implements PublishedArtifactPublisher {
-  constructor(
-    private readonly dependencies: {
-      activeRunReader?: Pick<AgentRunManager, "getActiveRun">;
-      workspaceManager?: WorkspaceManager;
-      publishedArtifactRelayService?: ApplicationPublishedArtifactRelayService;
-      projectionStore?: PublishedArtifactProjectionStore;
-      snapshotStore?: PublishedArtifactSnapshotStore;
-    } = {},
-  ) {}
+  private readonly activeRunReader: Pick<AgentRunManager, "getActiveRun">;
+  private readonly profiles: Pick<AgentRunManager, "executionProfile">;
+  private readonly workspaceManager: WorkspaceManager;
+  private readonly projectionStore: PublishedArtifactProjectionStore;
+  private readonly snapshotStore: PublishedArtifactSnapshotStore;
 
-  private get activeRunReader(): Pick<AgentRunManager, "getActiveRun"> {
-    return this.dependencies.activeRunReader ?? createGeneralProcessActiveRunReader();
-  }
-
-  private get workspaceManager(): WorkspaceManager {
-    return this.dependencies.workspaceManager ?? getWorkspaceManager();
-  }
-
-  private get publishedArtifactRelayService(): ApplicationPublishedArtifactRelayService {
-    return this.dependencies.publishedArtifactRelayService
-      ?? createGeneralProcessPublishedArtifactRelayService();
-  }
-
-  private get projectionStore(): PublishedArtifactProjectionStore {
-    return this.dependencies.projectionStore ?? getPublishedArtifactProjectionStore();
-  }
-
-  private get snapshotStore(): PublishedArtifactSnapshotStore {
-    return this.dependencies.snapshotStore ?? getPublishedArtifactSnapshotStore();
+  constructor(dependencies: Readonly<{
+    activeRunReader: Pick<AgentRunManager, "getActiveRun">;
+    profiles: Pick<AgentRunManager, "executionProfile">;
+    workspaceManager: WorkspaceManager;
+    projectionStore: PublishedArtifactProjectionStore;
+    snapshotStore: PublishedArtifactSnapshotStore;
+  }>) {
+    for (const field of ["activeRunReader", "profiles", "workspaceManager", "projectionStore", "snapshotStore"] as const) {
+      if (!dependencies?.[field]) throw new Error(`PublishedArtifactPublicationService ${field} is required.`);
+    }
+    this.activeRunReader = dependencies.activeRunReader;
+    this.profiles = dependencies.profiles;
+    this.workspaceManager = dependencies.workspaceManager;
+    this.projectionStore = dependencies.projectionStore;
+    this.snapshotStore = dependencies.snapshotStore;
   }
 
   async publishForRun(input: {
@@ -195,8 +177,11 @@ implements PublishedArtifactPublisher {
       throw new Error(`Run '${input.runId}' is not active.`);
     }
 
-    if (!run && applicationExecutionContext) {
-      await this.publishedArtifactRelayService.relayArtifactForExecutionContext({
+    const relay = !run && applicationExecutionContext
+      ? this.profiles.executionProfile(profileKindOf({ applicationExecutionContext })).artifactRelay
+      : null;
+    if (relay && applicationExecutionContext) {
+      await relay.relayArtifactForExecutionContext({
         runId: input.runId,
         applicationExecutionContext,
         artifact: structuredClone(clonedSummary),
@@ -276,19 +261,3 @@ implements PublishedArtifactPublisher {
     return nextProjection;
   }
 }
-
-export const createGeneralProcessPublishedArtifactPublisher =
-(): PublishedArtifactPublicationService =>
-  new PublishedArtifactPublicationService();
-
-let cachedGeneralProcessPublishedArtifactPublisher:
-PublishedArtifactPublicationService | null = null;
-
-export const getGeneralProcessPublishedArtifactPublisher =
-(): PublishedArtifactPublicationService => {
-  if (!cachedGeneralProcessPublishedArtifactPublisher) {
-    cachedGeneralProcessPublishedArtifactPublisher =
-      createGeneralProcessPublishedArtifactPublisher();
-  }
-  return cachedGeneralProcessPublishedArtifactPublisher;
-};

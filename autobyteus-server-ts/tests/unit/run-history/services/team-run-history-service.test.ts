@@ -2,6 +2,7 @@ import { noDelegations, noWorkGuard, noEpisodicCatalog } from "../../../helpers/
 import { describe, expect, it, vi } from "vitest";
 import { TeamRunHistoryService } from "../../../../src/run-history/services/team-run-history-service.js";
 import { testAgentNode, testExecutionTree } from "../../../fixtures/current-team-run-fixtures.js";
+import { NO_APPLICATION_RUN_VISIBILITY } from "../../../helpers/run-routing-fakes.js";
 
 const tree = testExecutionTree({
   rootTeamRunId: "team-1",
@@ -48,7 +49,7 @@ const harness = (input: { storedTree?: typeof tree | null; active?: boolean; tre
     manager,
     live,
     adHocTasks,
-    service: new TeamRunHistoryService("/tmp/memory", { tree: input.tree ?? noDelegations(), workGuard: noWorkGuard(), episodicCatalog: noEpisodicCatalog(),
+    service: new TeamRunHistoryService("/tmp/memory", { applicationRunVisibility: NO_APPLICATION_RUN_VISIBILITY, tree: input.tree ?? noDelegations(), workGuard: noWorkGuard(), episodicCatalog: noEpisodicCatalog(),
       catalogService: catalog as never,
       executionTreeStore: treeStore as never,
       teamRunManager: manager as never,
@@ -76,7 +77,7 @@ describe("TeamRunHistoryService current execution tree", () => {
   it("carries each Team run's last activity from the reader (workspace-tree-vs-chooser DS-005)", async () => {
     const forTeamRun = vi.fn(async () => "2026-11-05T09:30:00.000Z");
     const { catalog, treeStore, manager, live } = harness();
-    const service = new TeamRunHistoryService("/tmp/memory", { tree: noDelegations(), workGuard: noWorkGuard(), episodicCatalog: noEpisodicCatalog(),
+    const service = new TeamRunHistoryService("/tmp/memory", { applicationRunVisibility: NO_APPLICATION_RUN_VISIBILITY, tree: noDelegations(), workGuard: noWorkGuard(), episodicCatalog: noEpisodicCatalog(),
       catalogService: catalog as never,
       executionTreeStore: treeStore as never,
       teamRunManager: manager as never,
@@ -130,6 +131,19 @@ describe("TeamRunHistoryService current execution tree", () => {
     expect(catalog.archiveTeamRun).toHaveBeenCalledWith("team-1");
     expect(catalog.deleteTeamRun).toHaveBeenCalledWith("team-1");
     expect(adHocTasks.deleteAdHocTasksDelegatedFrom).toHaveBeenCalledExactlyOnceWith({ rootSubjectKind: "agent_team", rootRunId: "team-1" });
+  });
+
+  it("autobyteus-80 UC-002: an app's delete of its team run is the same removal; a team run with no row is already deleted", async () => {
+    const { service, catalog, adHocTasks } = harness();
+    await expect(service.deleteApplicationTeamRun("team-1")).resolves.toEqual({ success: true, message: "deleted" });
+    expect(catalog.deleteTeamRun).toHaveBeenCalledExactlyOnceWith("team-1");
+    expect(adHocTasks.deleteAdHocTasksDelegatedFrom).toHaveBeenCalledExactlyOnceWith({ rootSubjectKind: "agent_team", rootRunId: "team-1" });
+
+    await expect(service.deleteApplicationTeamRun("team-gone")).resolves.toEqual({ success: true, message: "Team run 'team-gone' is already deleted." });
+    expect(catalog.deleteTeamRun).toHaveBeenCalledOnce();
+
+    catalog.deleteTeamRun.mockResolvedValueOnce({ success: false, message: "Team run is active." });
+    await expect(service.deleteApplicationTeamRun("team-1")).resolves.toEqual({ success: false, message: "Team run is active." });
   });
 
   it("a refused delete keeps the run's ad-hoc Tasks", async () => {

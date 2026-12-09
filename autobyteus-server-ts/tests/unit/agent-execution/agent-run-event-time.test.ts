@@ -57,7 +57,7 @@ const createRun = () => {
     dispatchUserInput: vi.fn().mockResolvedValue({ forwarded: true, turnId: null }),
     approveToolInvocation: vi.fn(), interrupt: vi.fn(), terminate: vi.fn(),
   };
-  const run = new AgentRun({ providerInputNormalizer: { normalizeForProvider: (dispatch: never) => dispatch }, context, backend: backend as never });
+  const run = new AgentRun({ executionProfileKind: "general", providerInputNormalizer: { normalizeForProvider: (dispatch: never) => dispatch }, context, backend: backend as never });
   return { run, emit: async (events: AgentRunEvent[]) => { await source?.(events); } };
 };
 const settle = () => new Promise((resolve) => setTimeout(resolve, 0));

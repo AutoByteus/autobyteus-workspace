@@ -9,8 +9,6 @@ import type {
   ApplicationComputerRemovedPayload,
 } from "@autobyteus/application-sdk-contracts";
 
-export const APPLICATION_EXECUTION_CONTEXT_KEY = "application_execution_context" as const;
-
 export type { ApplicationExecutionContext } from "@autobyteus/application-sdk-contracts";
 
 /** A run event's payload, or a computer event's (`COMPUTER_READY` / `COMPUTER_REMOVED`, autobyteus-752). */

@@ -205,7 +205,8 @@ autobyteus-492 (CM-13): the run ID is the address across nodes too.
   `RemoteMessageReceiver.acceptRunMessage` asks `RunningAgents.rootOf` (from each live root's own statuses), and
   the agent's active root accepts it in its gate (`acceptPeerRunMessage`: the agent still runs) as from a
   one-message `unlinked_run` endpoint; the engine writes the receiver's log and the header names the sender's
-  node. An agent that does not run is `REMOTE_TARGET_NOT_RUNNING`; a team run's ID that runs there is
+  node. An agent that does not run, or an application's run (`RunningAgents` leaves it out, autobyteus-80), is
+  `REMOTE_TARGET_NOT_RUNNING`; a team run's ID that runs there is
   `TARGET_IS_TEAM_RUN` with its coordinator's run ID (`RunningAgents.teamCoordinatorOf`, from the team's own
   root). The sending node words both with its name for the peer, the second saying to keep `node`.
 - **Who sends it.** `send_message_to(target_agent_run_id, node)` from any agent of this node. The router owns one order

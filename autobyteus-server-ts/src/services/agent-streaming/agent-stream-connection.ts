@@ -19,8 +19,11 @@ export const connectToActiveRun = (input: Readonly<{
   sequence: AgentStreamSequence;
   sink: AgentStreamServerMessageSink;
   readWindow: ReadHistoryWindow;
-  /** The bound run's current input state, carried by the snapshot (autobyteus-540 D-8). */
-  readInputState: ReadInputState;
+  /**
+   * The bound run's current input state, carried by the snapshot (autobyteus-540 D-8); `null` for a read-only view of an
+   * application's run, which shows no queued input (autobyteus-80).
+   */
+  readInputState: ReadInputState | null;
   onFailure: (error: unknown) => void;
 }>): (() => void) => {
   let closed = false;

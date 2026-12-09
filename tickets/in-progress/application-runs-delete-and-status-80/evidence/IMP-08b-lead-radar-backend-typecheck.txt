@@ -1,0 +1,11 @@
+# IMP-08b
+# command: tsc -p /tmp/ar80/lr-tc/tsconfig.json (Lead Radar tsconfig.json with the SDK packages mapped to the local builds of /home/autobyteus/workspace/autobyteus-80)
+# commit: Lead Radar 932b5ca; SDK from platform d8cabc0fef (contracts dist rebuilt from src)
+# environment: Linux 6.12 (linuxkit), Node v22.23.5
+# date: 2026-12-09
+
+backend typecheck (local SDK) exit 0
+src/backend/services/search-deletion-service.ts(17,47): error TS2339: Property 'delete' does not exist on type 'ApplicationAgentExecution'.
+tests/support/fake-app-context.ts(137,7): error TS2353: Object literal may only specify known properties, and 'delete' does not exist in type 'ApplicationAgentExecution'.
+tests/support/fake-app-context.ts(137,22): error TS7006: Parameter 'bindingId' implicitly has an 'any' type.
+backend typecheck (published SDK 0.1.2 in node_modules) exit 2

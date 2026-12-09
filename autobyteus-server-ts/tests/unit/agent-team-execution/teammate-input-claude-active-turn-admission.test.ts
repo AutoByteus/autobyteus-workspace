@@ -98,7 +98,7 @@ describe("teammate input admission into a running Claude turn (the teammate path
     });
 
     const backend = new ClaudeAgentRunBackend(runContext as never, session);
-    const run = new AgentRun({ providerInputNormalizer: { normalizeForProvider: (dispatch) => dispatch }, context: runContext, backend });
+    const run = new AgentRun({ executionProfileKind: "general", providerInputNormalizer: { normalizeForProvider: (dispatch) => dispatch }, context: runContext, backend });
     await run.postUserMessage(new AgentInputUserMessage("active work"));
     await vi.waitFor(() => expect(session.activeTurnId).not.toBeNull());
     await flushClaudeSession();

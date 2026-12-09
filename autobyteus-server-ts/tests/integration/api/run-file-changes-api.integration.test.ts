@@ -27,6 +27,8 @@ import {
   releaseProcessRunFileChangeService,
 } from "../../../src/services/run-file-changes/run-file-change-service.js";
 import { NO_FILES_RECEIVED, NO_PEER_CHANNEL } from "../../helpers/explicit-host-collaborators.js";
+import { factoriesOf, testExecutionProfile } from "../../fixtures/agent-run-execution-profile-fixtures.js";
+import { NO_APPLICATION_RUN_VISIBILITY } from "../../helpers/run-routing-fakes.js";
 
 const toPosix = (value: string): string => value.replace(/\\/g, "/");
 
@@ -159,12 +161,10 @@ describe("Run file changes API integration", () => {
     appConfigProvider.config.initialize();
 
     ownedAgentRunManager = AgentRunManager.initializeProcessInstance({
-      autoByteusBackendFactory: {} as never, codexBackendFactory: {} as never,
-      claudeBackendFactory: {} as never, agyBackendFactory: {} as never, grokBackendFactory: {} as never, deepSeekHarnessBackendFactory: {} as never,
+      general: testExecutionProfile({ factories: factoriesOf({ autoByteus: {} as never, codex: {} as never, claude: {} as never, antigravity: {} as never, grok: {} as never, deepSeekHarness: {} as never }), runSessions: {} as never }),
       activationRegistry: { getActiveRun: (runId: string) => activeRuns.get(runId) ?? null } as never,
-      memoryRecorder: {} as never,
       providerInputNormalizer: { normalizeForProvider: (dispatch) => dispatch },
-      agentToolMcpRunSessionDeactivator: {} as never,
+      runPasses: null,
     });
     ownedTeamRunManager = AgentTeamRunManager.initializeProcessInstance({ ...teamMembershipTestCollaborators(), remoteChannel: NO_PEER_CHANNEL, receivedFiles: NO_FILES_RECEIVED, delegationIndex: noDelegations(), viewStreams: testViewStreams(), taskRecords: openTaskRecords(),
       memoryDir: getMemoryDir(), flatTeamExecutionFactory: {} as never,
@@ -176,6 +176,7 @@ describe("Run file changes API integration", () => {
     releaseTeamReads = [
       setProcessTeamRunHistoryService(new TeamRunHistoryService(getMemoryDir(), {
         tree: noDelegations(), workGuard: noWorkGuard(), episodicCatalog: noEpisodicCatalog(), teamRunManager: ownedTeamRunManager,
+        applicationRunVisibility: NO_APPLICATION_RUN_VISIBILITY,
       })),
       setProcessTeamMemberRunViewProjectionService(new TeamMemberRunViewProjectionService({ memoryDir: getMemoryDir(), peerRunOf: () => null })),
     ];

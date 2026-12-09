@@ -9,7 +9,7 @@ import type {
   ApplicationExecutionEventJournalRecord,
 } from "../domain/models.js";
 import { ApplicationRunBindingRecordCodec } from "../domain/application-run-binding-record-codec.js";
-import { ApplicationExecutionProducerProjector } from "../domain/application-execution-producer-projector.js";
+import { ApplicationExecutionProducerProjector } from "../../agent-execution/domain/application-execution-context.js";
 
 const ensureTables = (db: DatabaseSync): void => {
   db.exec(`
@@ -58,6 +58,16 @@ const hasInitializedJournalState = (db: DatabaseSync): boolean => {
   const tableNames = new Set(rows.map((row) => row.name));
   return tableNames.has("__autobyteus_execution_event_journal")
     && tableNames.has("__autobyteus_execution_event_dispatch_cursor");
+};
+
+/**
+ * Deletes the journal events of one launch request, inside the caller's open transaction (autobyteus-80 UC-002: the
+ * binding store deletes a binding with its events in one transaction). The journal is created on its first event, so
+ * an application with no event yet has nothing to delete.
+ */
+export const deleteLaunchRequestJournalEvents = (db: DatabaseSync, launchRequestId: string): void => {
+  if (!hasInitializedJournalState(db)) return;
+  db.prepare(`DELETE FROM __autobyteus_execution_event_journal WHERE launch_request_id = ?`).run(launchRequestId);
 };
 
 const hydrateJournalRecord = (row: Record<string, unknown>): ApplicationExecutionEventJournalRecord => ({

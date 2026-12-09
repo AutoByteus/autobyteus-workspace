@@ -1,3 +1,4 @@
+import { NO_APPLICATION_RUN_VISIBILITY } from "../../../helpers/run-routing-fakes.js";
 import { createTeamRootExecutionIdentity } from "../../../../src/agent-collaboration/execution/domain/root-execution-identity.js";
 import fs from "node:fs";
 import path from "node:path";
@@ -36,6 +37,8 @@ const createHarness = (input: {
   commandError?: Error;
   /** The team run is stopped (not managed) when the view connects. */
   stopped?: boolean;
+  /** The installed application that owns the team run (autobyteus-80 UC-021). */
+  owner?: { applicationId: string; name: string };
 } = {}) => {
   const feed = followTestChildRows();
   // The run's one view stream (SR-062): row events reach the live view's subscription through it.
@@ -81,7 +84,7 @@ const createHarness = (input: {
     new AgentSessionManager(),
     teamRunService as never,
     { streams: feed.streams, rows: feed.rows, registrations, closedTasks, restorability, readStoredTree },
-  );
+    input.owner ? { ownerOfRun: async (id: string) => (id === "team-run-root" ? input.owner! : null) } : NO_APPLICATION_RUN_VISIBILITY);
   return { handler, connection, root, teamRunService, executeAgentCommand, closeSnapshot, feed, registrations, readStoredTree, stream, closedTasks, restorability,
     stop: () => { managed = false; registrations.unregister(team); },
     emit: (event: unknown) => eventListener?.(event) };
@@ -248,6 +251,25 @@ describe("AgentTeamStreamHandler current root stream", () => {
         payload: expect.objectContaining({ change_sequence: 33, agent_run_id: "nested-task-agent-run-001", status: "idle" }),
       },
     ]);
+  });
+
+  it("autobyteus-80 UC-021: an installed application's team is shown live, and every command on its view is refused; nothing reaches it", async () => {
+    const harness = createHarness({ owner: { applicationId: "brief-studio", name: "Brief Studio" } });
+    const sessionId = await harness.handler.connect(harness.connection, "team-run-root");
+    sessions.push({ handler: harness.handler, id: sessionId! });
+    expect(sent(harness.connection).map((message) => message.type).slice(0, 2)).toEqual(["CONNECTED", "TEAM_EXECUTION_VIEW_SNAPSHOT"]);
+    const commands = [
+      { type: "SEND_MESSAGE", payload: { content: "hello", context_file_paths: [], image_urls: [], agent_run_id: "nested-task-agent-run-001",
+        message_id: "m1", dedupe_key: "d1" } },
+      { type: "INTERRUPT_GENERATION", payload: { agent_run_id: "nested-task-agent-run-001", command_id: "c1" } },
+      { type: "APPROVE_TOOL", payload: { agent_run_id: "nested-task-agent-run-001", invocation_id: "i1" } },
+    ];
+    for (const command of commands) await harness.handler.handleMessage(sessionId!, JSON.stringify(command));
+    expect(sent(harness.connection).filter((message) => message.type === "ERROR").map((message) => message.payload)).toEqual(Array(3).fill(
+      expect.objectContaining({ code: "RUN_OWNED_BY_APPLICATION", message: "This run belongs to Brief Studio; it is read-only here." })));
+    expect(harness.executeAgentCommand).not.toHaveBeenCalled();
+    expect(harness.teamRunService.restoreForInput).not.toHaveBeenCalled();
+    expect(harness.teamRunService.recordRunActivity).not.toHaveBeenCalled();
   });
 
   it("routes SEND_MESSAGE by the exact concrete AgentRun ID and records activity once", async () => {

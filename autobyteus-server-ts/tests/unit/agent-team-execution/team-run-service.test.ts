@@ -7,6 +7,7 @@ import { TeamBackendKind } from "../../../src/agent-team-execution/domain/team-b
 import { TeamRunEventSourceType, type TeamRunEvent } from "../../../src/agent-team-execution/domain/team-run-event.js";
 import { createTeamAgentExecutionBinding } from "../../../src/agent-team-execution/domain/team-agent-execution-binding.js";
 import { configureTokenUsageCapability } from "../../../src/token-usage/providers/token-usage-capability.js";
+import { NO_ROUTED_RUNS } from "../../helpers/run-routing-fakes.js";
 
 const rootDefinition = {
   id: "team-def-1",
@@ -91,7 +92,7 @@ const createSubject = (
   const teamRunIdentityAllocator = {
     allocateForTeamDefinitionName: vi.fn(() => "team-mixed-1"),
   };
-  const service = new TeamRunService({
+  const service = new TeamRunService({ ...NO_ROUTED_RUNS,
     agentTeamRunManager,
     teamDefinitionService,
     teamRunHistoryCatalogService,

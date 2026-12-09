@@ -1,0 +1,64 @@
+# IMP-12 (IR-003, SR-011: CRR-003 CR-004, ARCH-REV-009 AR-018)
+# commit: 6760481505 (tests ran on the identical working tree just before the commit; tracked-imports and the greps after it)
+# environment: Linux 6.12 (linuxkit), Node v22.23.5, running as root
+# date: 2026-12-09
+
+## 1. Module graph (TypeScript import parser /tmp/ar80/graph/graph.mjs: first folder under src, services/<x> separate, frozen migrations excluded)
+# base 1b9c6c9737, previous head a2500f05d9, this change
+module edges new against base: [('application-orchestration', 'run-history'), ('compositions', 'application-orchestration'), ('services/agent-streaming', 'runtime-management')]
+module edges removed against previous head: [('agent-execution', 'application-orchestration'), ('agent-team-execution', 'application-orchestration'), ('run-history', 'application-orchestration')]
+module edges new against previous head: []
+two-way pairs: base 84 | previous head 85 | now 83
+new two-way pairs against base: []
+two-way pairs removed against base: [['agent-execution', 'application-orchestration']]
+
+## 2. Old path and old imports gone
+# command: git grep -n -E "application-execution-producer-projector|application-orchestration/" -- autobyteus-server-ts/src/agent-execution autobyteus-server-ts/src/agent-team-execution autobyteus-server-ts/src/run-history
+(git grep exit 1 — 1 means no match)
+# command: git grep -n "application-execution-producer-projector" -- . ":!tickets"
+autobyteus-server-ts/src/app-data-migrations/frozen/server/run-history/store/agent-run-metadata-store.ts:15:import { ApplicationExecutionProducerProjector } from "../../application-orchestration/domain/application-execution-producer-projector.js";
+(git grep exit 0 — 1 means no match)
+# The one match is the frozen migration copy, which resolves its own copy (frozen/server/application-orchestration/domain/application-execution-producer-projector.ts exists) and is unchanged since base: `git diff 1b9c6c9737 -- autobyteus-server-ts/src/app-data-migrations/frozen` is empty.
+
+## 3. Boundary tests: on the code, then with two temporary mutations (restored)
+# command: npx vitest run tests/architecture/application-framework-boundaries.test.ts -t "autobyteus-80"
+# on the code: Tests  7 passed | 19 skipped (26)
+# mutations: a multi-line `import type { ApplicationAgentBindingRecord } from "../../application-orchestration/domain/models.js"` appended to agent-team-execution/local/flat-team-execution-callbacks.ts; `export { APPLICATION_EXECUTION_CONTEXT_KEY } from "../../application-orchestration/domain/models.js"` appended to run-history/store/agent-run-metadata-types.ts
+     × autobyteus-80: the run machinery imports nothing of the composition root, the application platform or orchestration 767ms
+     × autobyteus-80 AR-016, AR-017, SR-011: run-history imports nothing of orchestration, and the run's application context reads only the contracts 213ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+AssertionError: agent-team-execution/local/flat-team-execution-callbacks.ts -> application-orchestration/domain/models.js: expected true to be false // Object.is equality
+AssertionError: run-history/store/agent-run-metadata-types.ts -> application-orchestration/domain/models.js: expected true to be false // Object.is equality
+      Tests  2 failed | 5 passed | 19 skipped (26)
+
+## 4. Typecheck gate
+# command: NODE_OPTIONS=--max-old-space-size=4096 node ./scripts/typecheck.mjs (autobyteus-server-ts)
+[typecheck] production errors: 0; test-file errors: 871 in 284 files (baseline 871 in 284 files)
+[typecheck] PASS
+gate exit 0
+
+## 5. Server dist rebuilt for the worker-based tests
+build exit 0
+
+## 6. Affected suites
+# command: npx vitest run tests/architecture tests/unit/agent-tools tests/unit/run-history tests/unit/application-orchestration tests/unit/agent-execution tests/unit/agent-team-execution tests/unit/application-platform tests/unit/application-engine tests/integration/application-orchestration tests/integration/run-history tests/integration/application-backend tests/integration/agent-team-execution tests/integration/agent (autobyteus-server-ts; Brief Studio package built as in IMP-06b)
+ ❯ tests/architecture/web-generated-graphql-current.test.ts (1 test | 1 failed) 151ms
+ ❯ tests/architecture/tracked-imports.test.ts (2 tests | 1 failed) 5238ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+Error: Test timed out in 5000ms.
+ ❯ tests/architecture/tracked-imports.test.ts:25:3
+spawnSync pnpm ENOENT
+ ❯ tests/architecture/web-generated-graphql-current.test.ts:42:65
+ Test Files  2 failed | 443 passed | 10 skipped (455)
+      Tests  2 failed | 3736 passed | 48 skipped (3786)
+   Duration  982.62s (transform 27.62s, setup 35.05s, import 591.81s, tests 227.79s, environment 43ms)
+tests exit 1
+
+## 7. tracked-imports: the test times out on this machine (5000 ms limit); the check itself, run directly at 6760481505:
+# command: python3 scripts/check_repository_artifact_hygiene.py --only tracked-imports
+Tracked-import check passed. Tracked files scanned: 115638
+exit 0
+ × tests/architecture/tracked-imports.test.ts > tracked imports > finds no tracked code importing an untracked file in this repository 5285ms
+ ✓ tests/architecture/tracked-imports.test.ts > tracked imports > fails on tracked code importing an untracked or ignored file, and passes once it is tracked 113ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+      Tests  1 failed | 1 passed (2)

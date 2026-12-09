@@ -74,7 +74,7 @@ Team Communication.
 - Hydrate active and historical Agent Artifact rows through
   `RunFileChangeProjectionService`, with a read that names the row's owner.
   Active runs are read from the one process `RunFileChangeService` that
-  `GeneralProcessRunSupervisor` binds (`getRunFileChangeService()`). It holds a
+  `ProcessRunSupervisor` binds (`getRunFileChangeService()`). It holds a
   live projection only for runs attached to it and reads any other run fresh
   from `file_changes.json`, so every recorded artifact stays listable and
   previewable without a restart.

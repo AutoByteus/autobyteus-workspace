@@ -273,7 +273,7 @@ const writeBackendEventLog = async (testName: string, events: AgentRunEvent[]): 
 type PreparedClaudeBackend = Awaited<ReturnType<ReturnType<ClaudeAgentRunBackendFactory["beginPreparation"]>["prepare"]>>;
 
 const wrapAgentRun = (backend: PreparedClaudeBackend) =>
-  Object.assign(new AgentRun({
+  Object.assign(new AgentRun({ executionProfileKind: "general",
     providerInputNormalizer: { normalizeForProvider: (dispatch) => dispatch },
     context: backend.getContext(),
     backend,

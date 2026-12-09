@@ -1,0 +1,67 @@
+# Case WS-01e: tests/e2e/applications on db89ac26d3 (the application code that moved during WS-01), first run of the new ARD and AOC files
+# Command: cd autobyteus-server-ts && env -i PATH=... HOME=<fresh> TMPDIR=/tmp APPLICATION_RUN_DELETION_EVIDENCE_DIR=<dir> pnpm exec vitest --run tests/e2e/applications
+# Commit: db89ac26d3 (dist built 2026-12-09T13:09Z); date 2026-12-09T13:17Z
+# Environment: Linux arm64 container (root, /.dockerenv present), Node v22.23.5, pnpm 10 at /root/.autobyteus-e2e/bin
+
+ ✓ tests/e2e/applications/application-listing-lifecycle.e2e.test.ts (10 tests) 105123ms
+     ✓ API-46-10 refuses a paired phone's credential and a made-up one on every listing and package operation and on the upload, and changes nothing (AC-008)  7247ms
+     ✓ API-46-11 Update keeps data, value and secret; Remove clears the vault and keeps the data; Install again finds the data (AC-004, AC-005, REQ-007)  8095ms
+     ✓ API-46-12 keeps a list install and a file install across a node restart, and Update and Remove work after it (REQ-006)  14111ms
+     ✓ API-46-13 refuses every other action on an application while its install or update runs, and decides the repeated ones (AC-013, REQ-014)  7210ms
+     ✓ API-46-14 leaves nothing behind when a first install fails a check (AC-003, QR-001)  6901ms
+     ✓ API-46-15 installs from a folder in place, reloads it, and Remove clears the vault and leaves the folder; no GitHub link remains (AC-009, AC-005)  6807ms
+     ✓ API-46-16 shows and opens installed applications and installs from a folder and a file when the list cannot be reached or never answers (AC-006, QR-002, QR-003)  27681ms
+     ✓ API-46-17 refuses an upload over 100 MiB with 413 and its reason, installing nothing, and the node keeps answering (QR-004)  7024ms
+     ✓ API-46-18 keeps the same application installed from the list and from a file as two installs, each with its own configuration (DEC-010)  6966ms
+     ✓ API-46-19 uses a registry the released version wrote: the folder install as it is, a GitHub-era row not read and dropped by the next write  12634ms
+ ✓ tests/e2e/applications/application-configuration.e2e.test.ts (14 tests) 63759ms
+     ✓ API-20a refuses invalid declarations with the field named, and imports valid packages (AC-001)  325ms
+     ✓ API-21 lets the backend read values, resolve the secret for a fake service, see a later save and a restart, and refuses undeclared and foreign keys (AC-005, QR-002)  6825ms
+     ✓ API-22 redacts the value the backend returns, prints, notifies and sends over a WebSocket, in payloads and in every log (AC-006, QR-001)  1611ms
+     ✓ API-25 blocks entry for a saved choice that stopped being an option, refuses a dropped secret field, and a removal then re-import reads Not set with the values kept (AC-004, AC-008)  549ms
+     ✓ API-24 an agent run calls the app tool: the model-facing tool result and run memory hold the marker, and no byte of the value is anywhere in the data folder (AC-006, AC-007)  1121ms
+     ✓ API-26 saving a secret into a read-only vault fails value-free, and a removal that cannot reach the vault completes with a value-free warning (AC-003, AC-008)  13084ms
+     ✓ API-28 a locked vault shows the secret Unavailable, blocks a required secret, refuses a save value-free, gives the backend VAULT_UNAVAILABLE, and a removal completes leaving an unreachable entry (AC-003, AC-008)  18667ms
+     ✓ API-29 an invalid application keeps its secret, a gone one loses it on reload, and a package removal takes both (AC-010, AC-011, AC-012)  7847ms
+     ✓ API-31 a deleted application folder is gone (package reload and single-application reload), and a package folder that is gone takes the package's secrets (AC-010, MP-B01, MP-B02)  6253ms
+ ✓ tests/e2e/applications/application-run-control.e2e.test.ts (6 tests) 17990ms
+     ✓ ARC-01 gives an imported application its own short folder, -2 to a second package with the same ID, and runs its agents in workspace/ (AC-009)  851ms
+     ✓ ARC-02 the running feed lists the app on connect and on change, with its working agents, in every window; a wrong credential gets nothing (AC-003)  1090ms
+     ✓ ARC-03 Agent activity says Working and Done; the user's stop of one app run ends it as Stopped through the app; a member run alone cannot be stopped (REQ-011, SR-007)  481ms
+     ✓ ARC-04 Stop ends the working run as Stopped, keeps Done, stops the worker, marks the app stopped in every window and refuses page traffic (AC-005)  1670ms
+     ✓ ARC-05 after a restart the app is still stopped and its ended runs still hidden; Enter starts a new worker and keeps its settings (AC-005)  6763ms
+     ✓ ARC-06 the run list and Workspaces keep only the user's runs; app runs are listed under the app with the switch, cannot be deleted, and are ordinary once the app is removed (AC-011)  341ms
+ ✓ tests/e2e/applications/application-owner-actions-and-link-trust.e2e.test.ts (4 tests) 19670ms
+     ✓ OA-01 refuses a paired phone on every application action and changes nothing; reads stay open; the owner can act (AC-007, NAS-63)  479ms
+     ✓ LT-01 stores link trust on the node, keeps it across a restart and forgets it with the package (REQ-007)  6072ms
+     ✓ LT-02 starts on a global database written before table T existed: no migration, ask, trust stores again  5729ms
+ ✓ tests/e2e/applications/application-page-isolation.e2e.test.ts (8 tests) 16813ms
+     ✓ API-10b admits Origin null on the page's own routes: preflight with a grant, backend query, and the notifications, backend-route and agent-communication WebSockets (AC-002 node side)  3196ms
+     ✓ API-10g rotates the tokens on a node restart (the old one gives 404, the descriptor gives a working new one) and keeps the page working on re-entry (AC-007)  5944ms
+ ✓ tests/e2e/applications/application-run-deletion.e2e.test.ts (4 tests) 22075ms
+     ✓ ARD-01 an application deletes a team run it started: team and member folders, Runs-list rows, memory, binding, journal and lookup rows go; Agent activity re-reads; a second delete changes nothing  1240ms
+     ✓ ARD-02 a second application cannot delete the first one's binding or the user's run: each call resolves and nothing is deleted (AC-006)  743ms
+     ✓ ARD-03 a working application team shows its real status in its team view and the Runs list, refuses commands, and is stopped then deleted while it works (UC-021, AC-008)  3937ms
+     ✓ ARD-04 the node restarts while an application team run and a user run are busy: the binding stays ATTACHED; the application's next input continues the same member run with the application's tool and no restart reminder, while the user's run gets one (AC-014)  8102ms
+ ❯ tests/e2e/applications/application-runs-outside-collaboration.e2e.test.ts (4 tests | 1 failed) 27924ms
+     × AOC-01: a user's agent's message by run ID to a working app team member and to a working app agent answers not running; neither receives it (AC-015) 4296ms
+     ✓ AOC-02: list_running_agents lists the user's own working run and none of the application's runs (AC-015)  1146ms
+     ✓ AOC-03: the busy-run record holds the user's busy run and no busy application run; at a graceful stop the running-run record holds no application root (AC-014) 227ms
+     ✓ AOC-04: a peer node's agent's message with node to a working app team member here answers not running (AC-015)  14500ms
+ ✓ tests/e2e/applications/application-removed-never-started-restart.e2e.test.ts (1 test) 12280ms
+     ✓ imports an app, removes its package without opening it, and starts again  12205ms
+ ✓ tests/e2e/applications/application-run-request.e2e.test.ts (1 test) 7583ms
+     ✓ names an app-started single-agent run and team run by their first input, in Agent activity and in the run history  1047ms
+ ✓ tests/e2e/applications/application-listing.e2e.test.ts (9 tests) 7574ms
+     ✓ API-46-08 installs from a file, asks for replace, keeps the configuration on replace, and Remove clears the vault (AC-015, AC-005)  364ms
+ ✓ tests/e2e/applications/standalone-application-configuration.e2e.test.ts (1 test) 6414ms
+ ↓ tests/e2e/applications/native-application-tool-search.e2e.test.ts (4 tests | 4 skipped)
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+ FAIL  tests/e2e/applications/application-runs-outside-collaboration.e2e.test.ts > an application's runs stay outside the node's collaboration (autobyteus-80 REQ-011) > AOC-01: a user's agent's message by run ID to a working app team member and to a working app agent answers not running; neither rec
+AssertionError: the control message reaches the user's own run: expected '{"accepted":false,"code":"TARGET_AGEN…' not to contain 'TARGET_AGENT_RUN_NOT_ACTIVE'
+Received: "{"accepted":false,"code":"TARGET_AGENT_RUN_NOT_ACTIVE","message":"No running agent has the run id 'probe_agent_172819e22e694207b01c41402cbff806', so the message was not sent. A stopped agent is not woken. Use an exact run id you were given: a sender run id (from a message or your new task
+ ❯ tests/e2e/applications/application-runs-outside-collaboration.e2e.test.ts:322:81
+ Test Files  1 failed | 10 passed | 1 skipped (12)
+      Tests  1 failed | 61 passed | 4 skipped (66)
+
+The AOC-01 failure is the test's own reading of tool results (fixed in this round, see AOC-application-runs-outside-collaboration.txt).

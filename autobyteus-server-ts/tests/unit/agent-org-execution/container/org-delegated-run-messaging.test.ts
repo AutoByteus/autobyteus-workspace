@@ -1,4 +1,5 @@
 import fs from "node:fs";
+import { NO_APPLICATION_RUNS_RUNNING } from "../../../helpers/run-routing-fakes.js";
 import os from "node:os";
 import path from "node:path";
 import { describe, expect, it, vi } from "vitest";
@@ -106,7 +107,7 @@ const harness = async () => {
     runFiles: { delegationOfAgent: async () => null }, restorability: { refusal: async () => null }, peerNotices: { changed: vi.fn() } as never,
     containers: directory,
   });
-  const dispatcher = new SendMessageToDispatcher({ tree: index, globalRouter: new GlobalAgentRunMessageRouter({ activeRootDirectory: new ActiveCollaborationRootDirectory(),
+  const dispatcher = new SendMessageToDispatcher({ tree: index, globalRouter: new GlobalAgentRunMessageRouter({ running: NO_APPLICATION_RUNS_RUNNING, activeRootDirectory: new ActiveCollaborationRootDirectory(),
     channel: () => null, coordinators: index, agentRunManager: { getActiveRun: () => null }, crossRun: delivery,
     nodes: { check: async () => null }, outgoing: { send: async () => ({ ok: true as const, files: [] }) } }) });
   /** `send_message_to` by one agent: its own run does not have the address (step 1 misses), so step 2 and the cross-run route follow. */

@@ -1,3 +1,4 @@
+import { NO_APPLICATION_RUN_VISIBILITY } from "../../helpers/run-routing-fakes.js";
 import fastify from "fastify";
 import websocket from "@fastify/websocket";
 import WebSocket from "ws";
@@ -183,7 +184,7 @@ class ScriptedAgentRunBackend implements AgentRunBackend {
 }
 
 const buildAgentRun = (backend: ScriptedAgentRunBackend): AgentRun =>
-  new AgentRun({ providerInputNormalizer: { normalizeForProvider: (dispatch) => dispatch },
+  new AgentRun({ executionProfileKind: "general", providerInputNormalizer: { normalizeForProvider: (dispatch) => dispatch },
     context: backend.getContext(),
     backend,
   });
@@ -370,8 +371,7 @@ const startHarness = async (input: {
     projectionService,
     null,
     sequences,
-    async () => ({ replay: [], earlier: null }),
-  );
+    async () => ({ replay: [], earlier: null }), undefined, NO_APPLICATION_RUN_VISIBILITY);
 
   const app = fastify();
   await app.register(websocket);
