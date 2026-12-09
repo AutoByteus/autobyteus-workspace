@@ -8,6 +8,7 @@
 | SR-002 | Design | Architecture design complete | N/A | Requirements approved, no design | Design Ready; Architecture Design Complete (Large / High) | All; evidence-only updates to ASM-001 and UNK-001/002 | Sent to architecture review |
 | SR-003 | Requirements + Design | User scope change DEC-007: one run machinery for app and user runs | N/A | SR-002 Ready, in review (paused) | Requirements Approved (REQ-010, REQ-011, AC-012…018, SCN-007…014, DEC-008); design Ready; Architecture Design Complete (Large / High) | UC-006; REQ-005, REQ-006 realization; REQ-010, REQ-011 | Sent to architecture review with `handoff-sr-003.md` |
 | SR-004 | Design (+ requirements wording) | User-requested self-check of the design; ARCH-REV-001 Fail; updated design principles 18/19 | AR-001…AR-005 | SR-003 Ready, review Fail | Requirements Approved (AC-006, AC-014, SCN-010 wording only); design Ready; Architecture Design Complete (Large / High) | REQ-002, REQ-010, REQ-011 realization; UC-006 | Sent to architecture review with `handoff-sr-004.md` |
+| SR-005 | Design | ARCH-REV-002 Pass (AR-006…AR-009 Low); the user's question whether the renumbered design principles make the architecture better; Solution Designer's re-check (Principles 8, 13) | AR-006…AR-009 | SR-004 Ready, review Pass, handed to implementation | Requirements unchanged (Approved at SR-004); design Ready; Architecture Design Complete (Large / High) | REQ-010 realization; UC-006 (U2 invalid team refused at start, U19, U22) | Sent to architecture review with `handoff-sr-005.md`; implementation engineer told to hold the run-service/publisher parts |
 
 ## Revision Entries
 
@@ -104,3 +105,22 @@
 - Handoff: `/architecture_reviewer` with `handoff-sr-004.md`
 - DEC-004 (after SR-004 was sent): the user delegated the release order ("release order of course you plan"); decided as option (a), recorded in `requirements-doc.md`; delivery only, no effect on requirements or design
 - Remaining gaps: nothing built or run for the merge itself (the walk is on paper, each step names the test that proves it)
+
+### SR-005 — One run service, one publisher; nothing decided by absence
+
+- Phase and classification: Design Impact (design only; intended behavior unchanged, so no renewed approval).
+- Triggering evidence: ARCH-REV-002 (Pass, 9.6; Low AR-006…AR-009; FU-003 added and sent at once to `/project_task_manager`, now Task autobyteus-82); the user asked on 2026-12-09 whether, by the renumbered design principles, the architecture is much better. Rereading Principles 8 and 13 against SR-004 showed that its recorded deviations were not justified.
+- What changed in the design:
+  - One `AgentRunService` and one `TeamRunService`. `peerRunOf` and `applicationRunOf` are required. Stop has two named intents: the routed `terminateAgentRun`, and `terminateAgentRunAsOwner` for the app's scope.
+  - `APPLICATION_HOST_STANDALONE_RUNS` is removed. The root manager already decides eligibility from the run's record.
+  - One `PublishedArtifactPublicationService` with required dependencies. The relay for a run that is no longer live comes from the run's profile (`AgentRunManager.executionProfile(kind)`).
+  - App teams are admitted by the process `DefinitionAdmissionService`.
+  - The supervisor's `applicationHost` input is required. The standalone host passes it.
+- `ApplicationRunAccess` members are stated exactly (AR-006). Three stale statements are corrected (AR-007). `RunningAgents`' read is renamed `executionProfileKindOf(agentRunId)` (AR-008). SCN-014 is now U22 / DS-025, with its walk and test (AR-009).
+- Behavior notes:
+  - An invalid app team is refused at start with the coded admission error, instead of failing later. This is not a supported scenario, so nothing approved changes.
+  - The standalone host now routes and refuses app runs as the studio does (U19 parity, REQ-010).
+- Approval impact: none. Requirements stay Approved at SR-004.
+- Artifacts: `design-spec.md`, `use-case-spines.md` §10, `follow-ups.md` (FU-003 Sent), `handoff-sr-005.md`.
+- Classification: Architecture Design Complete, Large / High → architecture review.
+
