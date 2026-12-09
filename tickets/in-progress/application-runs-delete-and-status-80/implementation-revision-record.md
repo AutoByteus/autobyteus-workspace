@@ -8,6 +8,7 @@ The current code and `implementation-handoff.md` remain authoritative. This reco
 | --- | --- | --- | --- | --- | --- |
 | IR-001 | Architecture Reviewer, `design-review-report.md`, round 8 (ARCH-REV-008 Pass for SR-010) | N/A (build items AR-014, AR-016, AR-017 implemented) | `Initial Baseline` | SR-001…SR-010; ARCH-REV-001…ARCH-REV-008; CRR, API-REV, DR: N/A | Steps 1–7 implemented and checked; ready for code review |
 | IR-002 | Code Reviewer, `code-review-report.md`, CRR-001 (Fail, Local Fix) | CR-001, CR-002, CR-003 | `Local Fix` | CRR-001; SR, ARCH-REV unchanged; API-REV, DR: N/A | All three fixed in `e7ebf6a440`; ready for the Targeted Delta Review |
+| IR-003 | Code Reviewer, `code-review-report.md`, CRR-003 (Fail, CR-004 Design Impact), answered by SR-011; Architecture Reviewer, ARCH-REV-009 (Pass, AR-018 Low) | CR-004, AR-018 | `Design Impact` (built from the revised design) | CRR-003; SR-011; ARCH-REV-009; API-REV, DR: N/A | Built in `6760481505`; no new two-way module pair against base; ready for code review |
 
 ## Revision Entries
 
@@ -81,4 +82,42 @@ The current code and `implementation-handoff.md` remain authoritative. This reco
 - Changed files or areas: the 11 files in `e7ebf6a440`.
 - Local validation and result: IMP-11 on `e7ebf6a440`, Pass. The removed getters have no references (`git grep` exit 1); the stale names are gone outside the history record; the typecheck gate passes at the 871 baseline; 251 test files pass (2,504 tests), including both changed tests and the Brief Studio imported package.
 - Next recipient or routing: Code Reviewer (Targeted Delta Review), by `get_handoff_rules`.
+- Remaining limitations or risks: as IR-001.
+
+### IR-003 — SR-011: the run's application context belongs to the run machinery (CR-004, AR-018)
+
+- Triggering role, report path, and round:
+  - Code Reviewer, `/home/autobyteus/workspace/autobyteus-80/tickets/in-progress/application-runs-delete-and-status-80/code-review-report.md`, CRR-003 (review commit `a2500f05d9`; it supersedes the CRR-002 Pass);
+  - the Solution Designer's SR-011 (`handoff-sr-011.md`; file mapping completed in `987c4b57d4`);
+  - Architecture Reviewer, ARCH-REV-009 Pass (review commit `7e7ebd0f28`).
+- Triggering finding IDs: CR-004 (Medium, Design Impact: a new `application-orchestration` ↔ `run-history` two-way dependency) and AR-018 (Low: `flat-team-execution-callbacks.ts` was missing from the inventory).
+- Classification: `Design Impact`, resolved upstream by SR-011 and built here.
+- Prior authoritative result: IR-002, CRR-002 Pass, superseded by CRR-003 Fail.
+- Current authoritative result: built in platform commit `6760481505`.
+- Related solution revision IDs: `SR-011`.
+- Related architecture-review revision IDs: `ARCH-REV-009`.
+- Related code-review revision IDs: `CRR-003`.
+- Related API/E2E and delivery revision IDs: N/A.
+- Why this implementation revision is recorded: the design revision for CR-004.
+- Approved behavior or requirement IDs affected: none. It is a file move plus import paths, with no runtime path change.
+- Implementation delta:
+  - `git mv` of `application-orchestration/domain/application-execution-producer-projector.ts` to `agent-execution/domain/application-execution-context.ts`, which gains `APPLICATION_EXECUTION_CONTEXT_KEY` with a doc comment. It still imports only `@autobyteus/application-sdk-contracts`.
+  - The key is removed from `application-orchestration/domain/models.ts`, with no re-export.
+  - Repointed to the new file:
+    - `run-history/store/agent-run-metadata-store.ts`;
+    - `agent-tools/published-artifacts/publish-artifacts-tool.ts`, both imports; its context type now comes from the contracts package;
+    - `application-orchestration/stores/application-execution-event-journal-store.ts`;
+    - `application-orchestration/services/application-agent-target-authorization-service.ts`;
+    - `agent-execution/backends/autobyteus/autobyteus-agent-run-backend-factory.ts`;
+    - `tests/unit/agent-tools/published-artifacts/publish-artifacts-tool.test.ts`.
+  - `ApplicationExecutionContext` is read from the contracts package in `agent-execution/domain/agent-run-config.ts`, `runtime/agent-run-execution-profile.ts`, `services/agent-run-provisioning-service.ts` and `agent-team-execution/local/flat-team-execution-callbacks.ts` (AR-018).
+  - Boundary tests: the run machinery test now forbids every `application-platform/` and `application-orchestration/` import. The AR-017 test now says `run-history/**` imports nothing from `application-orchestration/**`, and the new file reads only the contracts.
+  - The frozen migration copy is untouched; it resolves its own copy of the projector.
+- Changed files or areas: the 13 files in `6760481505`.
+- Local validation and result: IMP-12, Pass.
+  - Module graph against base: the change adds no two-way pair and removes `agent-execution` ↔ `application-orchestration`; two-way pairs are 84 at base, 85 at the previous head and 83 now.
+  - The boundary mutations fail as intended.
+  - The typecheck gate passes at the 871 baseline.
+  - 3,736 tests pass across the affected suites. The 2 failures come from this environment: `pnpm` is missing, and `tracked-imports` times out at 5 s while the check itself passes in 5.4 s.
+- Next recipient or routing: Code Reviewer, by `get_handoff_rules`.
 - Remaining limitations or risks: as IR-001.
