@@ -196,4 +196,4 @@
   - `run-history/**` and `agent-execution/**` → `application-orchestration/**` are forbidden in full.
 - Expected graph: no new two-way module pair. `agent-execution` ↔ `application-orchestration` also leaves the pair list.
 - Route: Large / High rule → architecture review, then the code reviewer's targeted delta review after implementation.
-
+- Review: ARCH-REV-009 Pass (9.95; review commit `7e7ebd0f28`). Its AR-018 (Low), `flat-team-execution-callbacks.ts:2` missing from the inventory, was already in the design spec's file mapping (`987c4b57d4`) and is now in `use-case-spines.md` §6. The reviewer handed off to `/implementation_engineer`.
