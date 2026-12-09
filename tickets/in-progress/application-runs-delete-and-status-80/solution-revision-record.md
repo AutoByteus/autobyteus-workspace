@@ -197,3 +197,10 @@
 - Expected graph: no new two-way module pair. `agent-execution` ↔ `application-orchestration` also leaves the pair list.
 - Route: Large / High rule → architecture review, then the code reviewer's targeted delta review after implementation.
 - Review: ARCH-REV-009 Pass (9.95; review commit `7e7ebd0f28`). Its AR-018 (Low), `flat-team-execution-callbacks.ts:2` missing from the inventory, was already in the design spec's file mapping (`987c4b57d4`) and is now in `use-case-spines.md` §6. The reviewer handed off to `/implementation_engineer`.
+
+### DEC-009 note (2026-12-09)
+
+- Delivery DR-001 was Blocked, waiting for confirmation of the public release steps. The user delegated the decision ("You will decide because you are solution designer").
+- Decided: release the beta, then SDK 0.1.3, back to back, after the Codex quota resets, with the full release smoke. If the smoke's Codex rows still fail on quota, delivery stops and returns.
+- Lead Radar: merged to `main` with `^0.1.3`, version 1.1.0, as DEC-004 says. No Lead Radar release.
+
