@@ -110,3 +110,13 @@ Residual, not in scope: a failed termination in `endBinding` (80's existing beha
 
 Then rerun only the changed area on top of your rerun of 45a8905c9a, and hand off by your rules (code review). My doc
 edits in the ticket folder are uncommitted; commit them with your next commit.
+
+## Release 2, addition: the demo's licence (DEC-009), 2026-12-09
+
+The founder decided: `applications/computer-desk` is **AGPL-3.0-only** ("Demo app of course agpl").
+- In `applications/computer-desk/package.json`, set `"license": "AGPL-3.0-only"`.
+- Delete `applications/computer-desk/LICENSE`.
+- Remove any other Apache-2.0 claim in the demo (README, file headers), so that `python3 scripts/check_licensing.py`
+  passes.
+- Do not change `LICENSING.md`, `check_licensing.py` or the two existing samples.
+- Run `python3 scripts/check_licensing.py` before handing off.

@@ -8,7 +8,8 @@
 | SR-002 | Design | Architecture design after approval | N/A | N/A | Failed ARCH-REV-001 (9.3) | REQ-001–014, QR-001–004 | Design spec with data contract, prototype, spines per use case and ownership validation; Large / High |
 | SR-003 | Design | ARCH-REV-001 round 1 Fail | AR-001, AR-002, AR-003, AR-004 | Needs Revision | Passed ARCH-REV-002 (9.9); approved; superseded by SR-004 | REQ-006, REQ-010, QR-002, QR-004 | Lifecycle rule for removal while starting; `list()` error contract; close-code placement; names and wiring |
 | SR-004 | Requirements + Design | Base refresh to 098398976e (autobyteus-80), implementation's Design Impact IMP-13 | IMP-13 | Approved (SR-003) | Failed ARCH-REV-003 (9.8, AR-006) | REQ-001, REQ-006, REQ-010, AC-012, DEC-010 | Run deletion removes the binding's computers before its ownership rows go |
-| SR-005 | Design | ARCH-REV-003 round 3 Fail | AR-006 | Needs Revision | Passed ARCH-REV-004 (10); approved (founder's standing rule); in implementation | REQ-001, REQ-010, DEC-004, DEC-010 | Record-write check refuses a `create` whose run has ended (`COMPUTER_RUN_ENDED`); listing through the serialized tail |
+| SR-005 | Design | ARCH-REV-003 round 3 Fail | AR-006 | Needs Revision | Passed ARCH-REV-004 (10); in implementation; extended by SR-006 | REQ-001, REQ-010, DEC-004, DEC-010 | Record-write check refuses a `create` whose run has ended (`COMPUTER_RUN_ENDED`); listing through the serialized tail |
+| SR-006 | Requirements (evidence only) + Design | Skill update (design path: use cases with status, owners under fixed headings, overlap passes, planned dependency graph), the founder: "Read it and follow your new skill" | Module cycle (self-found); `isRunActive` premise | Approved (SR-005) | Ready for architecture review (round 5) | UC-007, UC-010–UC-013 | `ApplicationComputerRemoval` port in orchestration; premise per runtime kind; design cases |
 
 ## Revision Entries
 
@@ -138,3 +139,45 @@
   design approval). Residual notes for implementation: confirm that team member runs are covered by `hasActiveRun`
   (`flat-team-agent-execution-handle.ts:212`); if not, return to design. A failed termination in `endBinding` is
   80's existing behavior, recorded as FU-752-07. Released to implementation (`handoff-implementation.md`, "SR-004/SR-005").
+- 2026-12-09, after the skill update ("attach each secondary spine to the step it carries out"): the design's spine
+  inventory gains the column "Attached At", and the return/event and bounded local spines name their attach point
+  (DS-003, DS-004, DS-009, DS-010). This is a documentation change only: no owner, flow or behavior changes, so the
+  review and the approval stand.
+- 2026-12-09: DEC-009 was decided by the founder as (b): the demo `applications/computer-desk` is AGPL-3.0-only ("Demo app
+  of course agpl"). Its `license` field becomes `AGPL-3.0-only` and its own LICENSE file is deleted; LICENSING.md and
+  `check_licensing.py` are unchanged. Implementation applies it in its current round (the worktree is in its hands).
+- 2026-12-09: DEC-006 was decided by the Solution Designer on the founder's delegation ("You decide release you are
+  solution designer"). After the merge, delivery releases the next AutoByteus beta carrying 752, under RELEASE.md's
+  beta checks, and then SDK 0.1.4 (`application-sdk:version 0.1.4`, the compatibility row, tag `application-sdk-v0.1.4`,
+  the registry check).
+- 2026-12-09, PM conditions for the DEC-006 releases (passed to delivery):
+  - before tagging, send `/project_task_manager` the `origin/personal` head to cut from and wait for its go, so the cut
+    does not collide with the Marketing team's cut on node 8001;
+  - no node update by the team;
+  - report each publication (the beta, then SDK 0.1.4) to the PM.
+
+### SR-006 — Design-path alignment after the skill update, 2026-12-09
+
+- Trigger: the solution-designer skill was updated (use cases first with status; owners described under fixed headings;
+  overlap check in passes; planned dependency graph naming files and modules; attached secondary spines; design cases).
+  The founder: "Read it and follow your new skill".
+- Requirements (evidence only, no approval needed):
+  - use-case statuses were added;
+  - UC-010 (agent tools: Changed), UC-011 (Studio Computers tab: Passing through), UC-012 (80's run delete:
+    Changed) and UC-013 (sweeps: Changed) were added.
+- Design:
+  - new sections: Use Cases And Production Paths; Ownership Map under fixed headings with lines; Ownership Overlap
+    Check pass 2; Dependency Rules as a file and module graph with a contracts table and Principle 13 wiring;
+    Structural Triggers; Reuse check; Kept files; Design Walk.
+- Two findings of my own walk:
+  1. **A module cycle** (Principle 11, break 1). `application-orchestration` imported `application-computers` (run
+     control, catalog transition, 80's host service), and `application-computers` imports `application-orchestration`.
+     The cause was an interface declared beside its implementer. The fix is the `ApplicationComputerRemoval` port in
+     `application-orchestration/domain/`, which the services implement; orchestration no longer imports
+     application-computers. ARCH-REV-004 had checked file level only.
+  2. **The `isRunActive` premise** (design case 22). The record-write guard rests on "the run leaves the activation
+     registry before its termination call resolves". The lines read so far support it, but no runtime kind has been
+     shown. Implementation proves it per runtime kind, or the work returns to design.
+- Design cases in `docs/design-cases.md`: AR-001 was added to Case 5, AR-006 to Case 10, the premise check to Case 22,
+  and a new Case 45 (an interface declared beside its implementer). This replaces proposal PRL-8.
+- Classification: still Large / High. Next: architecture review round 5, then implementation includes the port.

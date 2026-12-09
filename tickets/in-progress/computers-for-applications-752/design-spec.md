@@ -2,7 +2,9 @@
 
 ## Solution And Approval Basis
 
-- Current solution revision ID: SR-005 (SR-004 failed ARCH-REV-003 on AR-006: a `create` not yet recorded escaped
+- Current solution revision ID: SR-006 (design-path alignment after the skill update: use cases with status, owners
+  under fixed headings, overlap passes, planned dependency graph; found and fixed a module cycle, `ApplicationComputerRemoval`;
+  the `isRunActive` premise per runtime kind. Earlier: SR-005 (SR-004 failed ARCH-REV-003 on AR-006: a `create` not yet recorded escaped
   Stop and run deletion; SR-005 adds the record-write check. SR-004 added run deletion after the base refresh to
   `origin/personal` 098398976e brought autobyteus-80's `agentExecution.delete`: IMP-13, DEC-010, AC-012)
 - Approved requirements baseline: `requirements-doc.md` SR-001, approved by the founder on 2026-12-08 ("Anyway please do the design and
@@ -113,7 +115,8 @@ host answers "computers need AutoByteus Studio"; a very small demo application p
   - `ApplicationHandlerContext` (contracts) → worker context factory, `ApplicationAgentToolContext` (inherits): gains
     `computers`.
   - `ComputerManager.listForRun` → Studio REST route: unchanged result, now projected through the one `listComputers`.
-- Project rule files: `DESIGN.md`, `TESTING.md` and `RELEASE.md` are **not changed** by this ticket. A lesson for them
+- Project rule files: `DESIGN.md`, `TESTING.md` and `RELEASE.md` are **not changed** by this ticket. `docs/design-cases.md`
+  gains this ticket's design cases, written by the Solution Designer as the skill's Recovery and DESIGN.md ("Design cases") say. A lesson for them
   goes to the founder through the Solution Designer.
 - Deliberately left alone: the 739 agent tools and their contract, with two additive exceptions: the refusal codes
   `COMPUTER_REMOVED_WHILE_STARTING` (AR-005) and `COMPUTER_RUN_ENDED` (AR-006, SR-005), listed wherever the 739
@@ -196,6 +199,25 @@ host answers "computers need AutoByteus Studio"; a very small demo application p
   the start sweep call inside `composeComputers` (moved to the composition root's start step).
 - Compatibility wrappers, dual paths or fallbacks kept: `None`. (Old pages keep working because nothing they validate
   changes, not because of a second path.)
+
+## Use Cases And Production Paths (SR-006)
+
+The requirements doc owns the use cases and their statuses; this map adds their paths.
+
+| UC ID | Status | Current Production Path (Evidence) | Target Production Path | Spine IDs |
+| --- | --- | --- | --- | --- |
+| UC-001 | New | None: only Studio's `GET /rest/computers?runId=` (owner, by run) | Page SDK `computers.list()` → page REST route → service `list` → manager `listComputers` + `ownerOf` | DS-001 |
+| UC-002, UC-003 | New | None: only Studio's `/ws/computer-desktop` | Page `showComputerScreen` → page WS route → service `desktopOf` → `DesktopViewers` → `DesktopStream` | DS-002 |
+| UC-004 | New | None (the manager announces nothing) | Manager ready step → relay → ingress → journal → dispatch → backend `computerReady` | DS-003 (+ DS-010) |
+| UC-005 | New | None | Any removal → manager removal claim → relay → `computerRemoved` (reported reasons only) | DS-004 (+ DS-010) |
+| UC-006 | New | None | Backend `context.computers` → IPC capability → capability handler → service | DS-005 |
+| UC-007 | Changed | Stop ends bindings and stops the worker (`application-run-control-service.ts:49-89`); package removal forgets gone apps (`application-catalog-transition-service.ts:165-180`); computers stay until idle | The same sequences, plus one removal step through `ApplicationComputerRemoval` | DS-006, DS-007 |
+| UC-008 | New | None | Standalone REST route / IPC → standalone service → `COMPUTERS_NEED_STUDIO` | DS-008 |
+| UC-009 | New | — | Every application-scoped path goes through `ownerOf` | DS-001, DS-002, DS-005, DS-003/004 |
+| UC-010 | Changed | 739 tools → `ComputerManager.create/runIn/destroy` (`computer-manager.ts:138`) | Unchanged path; the record-write check (`COMPUTER_RUN_ENDED`) and the ready compare-and-set (`COMPUTER_REMOVED_WHILE_STARTING`) | 739 create spine (DS-003 attaches at its ready step) |
+| UC-011 | Passing through | Studio `/ws/computer-desktop` and `GET /rest/computers` | Unchanged; shares `DesktopViewers`, the close codes (`computer-desktop-closes.ts`) and `listComputers` | 739 spines |
+| UC-012 | Changed | 80's `deleteRunBinding` (`application-orchestration-host-service.ts:348-361`): end, remove runs, delete lookup rows, delete binding | Plus `removeBindingComputers` before the lookup rows go | DS-011 |
+| UC-013 | Changed | Idle sweep and start sweep remove records silently; the start sweep runs in `composeComputers` | They remove through the claim and announce; `computers.start()` runs after the relay subscribed | DS-004, DS-009 |
 
 ## Data Contract (Mandatory)
 
@@ -316,6 +338,14 @@ Standalone answers both with `COMPUTERS_NEED_STUDIO`.
   - **`isRunActive`**: true while the run that called the tool can still act. For an agent run, `AgentRunManager`
     holds it (`hasActiveRun`); for a team member run, it is true only while its team run is active. Implementation
     verifies where member runs are registered and covers a member's refused `create` after its team ended.
+  - **The premise this rests on (SR-006; design case "a guard that reads 'active'"):** `isRunActive` is false by the time
+    the remover's termination call resolves, on every runtime kind. Evidence so far: `endBinding` awaits
+    `terminateAgentRun`/`terminateTeamRun` before it returns (`application-orchestration-host-service.ts:393-397`);
+    `hasActiveRun` reads the activation registry (`agent-run-manager.ts:183-187`), and
+    `AgentRunManager.terminateAgentRun` is awaited in `terminateAgentRunAsOwner` (`agent-run-service.ts:191`). Not yet
+    shown: that every runtime kind (AutoByteus, Codex, Claude) leaves the registry before that call resolves, rather than
+    after its cleanup. Implementation proves it per runtime kind (read the code, cite the line, and add a test per kind
+    where a fake can show the order). If one kind still answers active after the call resolved, it returns to design.
   - **Ready**: `starting → ready` only. In the same serialized step the record is written and `ready` is announced.
     If the record is no longer `starting` (another owner claimed its removal) or is gone, the transition does not
     happen, nothing is announced, and `create` fails with `COMPUTER_REMOVED_WHILE_STARTING` ("The computer was removed
@@ -398,19 +428,19 @@ delivered at the next Enter; after a node crash → at the next start `reason: "
 
 ## Data-Flow Spine Inventory
 
-| Spine ID | Scope | Behavior | Start | End | Governing Owner | Why It Matters |
-| --- | --- | --- | --- | --- | --- | --- |
-| DS-001 | Primary | BEH-002 | Page `computers.list()` | Page receives its computers | `StudioApplicationComputerService` | UC-001, UC-009 |
-| DS-002 | Primary | BEH-002 | Page `showComputerScreen` | Screen shown/operated in the page | Page desktop route (sequence), service (authority) | UC-002, UC-003, UC-009 |
-| DS-003 | Return/Event | BEH-003 | Agent's computer becomes ready | Backend `computerReady` runs | `ApplicationComputerEventRelay` | UC-004 |
-| DS-004 | Return/Event | BEH-003/004 | Any removal | Backend `computerRemoved` runs | `ComputerManager` (removal), relay (event) | UC-005 |
-| DS-005 | Primary | BEH-003 | Backend `context.computers.list/remove` | Result to the handler | `StudioApplicationComputerService` | UC-006, UC-009 |
-| DS-006 | Primary | BEH-005 | Studio Stop | Computers removed, events held | `ApplicationRunControlService` | UC-007 |
-| DS-007 | Primary | BEH-005 | Package removal | Computers removed, no events | `ApplicationCatalogTransitionService` | UC-007 |
-| DS-008 | Primary | BEH-006 | Standalone page/backend call | "Computers need AutoByteus Studio" | `StandaloneApplicationComputerService` | UC-008 |
-| DS-009 | Bounded Local | BEH-004 | Studio composition | Start sweep announced after the relay subscribed | Studio composition root | Node-restart events |
-| DS-010 | Bounded Local | BEH-004 | Announcement received | Event journaled after startup recovery | Relay | Ordering and failures |
-| DS-011 | Primary | BEH-005 | Backend `agentExecution.delete(bindingId)` (autobyteus-80) | The binding's computers removed before its ownership rows go; no event | 80's `deleteRunBinding` (sequence), service (which computers) | UC-007 (SR-004) |
+| Spine ID | Scope | Behavior | Attached At | Start | End | Governing Owner | Why It Matters |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| DS-001 | Primary | BEH-002 | - | Page `computers.list()` | Page receives its computers | `StudioApplicationComputerService` | UC-001, UC-009 |
+| DS-002 | Primary | BEH-002 | - | Page `showComputerScreen` | Screen shown/operated in the page | Page desktop route (sequence), service (authority) | UC-002, UC-003, UC-009 |
+| DS-003 | Return/Event | BEH-003 | 739's `create_computer` spine at `ComputerManager` (its ready step) | Agent's computer becomes ready | Backend `computerReady` runs | `ApplicationComputerEventRelay` | UC-004 |
+| DS-004 | Return/Event | BEH-003/004 | DS-005, DS-006, DS-007, DS-011 and 739's `destroy_computer`, idle and start sweeps, at `ComputerManager.remove` (the removal claim) | Any removal | Backend `computerRemoved` runs | `ComputerManager` (removal), relay (event) | UC-005 |
+| DS-005 | Primary | BEH-003 | - | Backend `context.computers.list/remove` | Result to the handler | `StudioApplicationComputerService` | UC-006, UC-009 |
+| DS-006 | Primary | BEH-005 | - | Studio Stop | Computers removed, events held | `ApplicationRunControlService` | UC-007 |
+| DS-007 | Primary | BEH-005 | - | Package removal | Computers removed, no events | `ApplicationCatalogTransitionService` | UC-007 |
+| DS-008 | Primary | BEH-006 | - | Standalone page/backend call | "Computers need AutoByteus Studio" | `StandaloneApplicationComputerService` | UC-008 |
+| DS-009 | Bounded Local | BEH-004 | Studio startup at the Studio composition root (`build-studio-server.ts`, after the application runtime is built) | Studio composition | Start sweep announced after the relay subscribed | Studio composition root | Node-restart events |
+| DS-010 | Bounded Local | BEH-004 | DS-003 and DS-004 at `ApplicationComputerEventRelay` | Announcement received | Event journaled after startup recovery | Relay | Ordering and failures |
+| DS-011 | Primary | BEH-005 | - | Backend `agentExecution.delete(bindingId)` (autobyteus-80) | The binding's computers removed before its ownership rows go; no event | 80's `deleteRunBinding` (sequence), service (which computers) | UC-007 (SR-004) |
 
 ## Primary Execution Spine(s)
 
@@ -472,20 +502,67 @@ Page (SDK), node access gate and page token hook (existing), page computers REST
 
 ## Ownership Map
 
-| Node | Owns |
-| --- | --- |
-| `ComputerManager` | Computer lifecycle, records, the creating run, run-caller authorization, every removal and its reason, use/idle, the `ready`/`removed` announcements and their rule (removed only after ready) |
-| `StudioApplicationComputerService` | The application ↔ computer relation (`ownerOf`, the only place it is derived) and every application-scoped operation: list, desktop stream access, remove, removeAll |
-| `ApplicationComputerEventRelay` | Translating announcements into application events: waiting for startup recovery, owner and binding lookup through the service, producer, family/payload, the "no event for `application_removed`" rule |
-| `StandaloneApplicationComputerService` | The standalone refusal |
-| Page computers REST route | Thin entry (parse, call, serialize) |
-| Page desktop WebSocket route | Stream sequence: parse query → access → admit → start; close codes |
-| Run lookup store | Which application and binding a run belongs to (existing) |
-| Ingress, journal, dispatch | Durable at-least-once delivery (existing) |
-| Run control | Stop's sequence, now with the removal step |
-| Catalog transition | Gone-application clean-up, now with computers |
-| SDK `application-page-base-urls.ts` | The page base derivation (C3) |
-| SDK computers client / screen view | Page-side list and noVNC session, mode switch, end reasons |
+Each owner on the spines, under the headings of Principle 6 (SR-006). Owners only read on a spine (run lookup store,
+binding store, ingress, journal, dispatch, startup gate, `DesktopViewers`, `DesktopStream`) keep their existing
+descriptions and are `Keep` in the change inventory.
+
+```text
+ComputerManager (autobyteus-server-ts/src/computers/computer-manager.ts; existing, modified)
+- Decides: Now: limit, ports, image, run-caller authorization (requireOwned). After: plus the lifecycle rule (record
+  write refuses an ended run; ready only from starting; one removal claim; removed announced iff claimed from ready)
+- Holds or writes: computers/computers.json records (state starting|ready|removing, createdByRunId)
+- Creates: computerId; containers and pairings
+- Starts: Now: start sweep + idle sweep inside composeComputers. After: start() called by the Studio root after the
+  relay subscribed
+- Publishes to: After: ready / removed(reason) to its one lifecycle listener (computer-lifecycle.ts contract)
+- Used by: UC-010, UC-011, UC-013; DS-001..DS-007, DS-011 through the service
+- Does not own: which application a computer belongs to (service), when an application's computers go (run control,
+  catalog transition, 80's delete), application events (relay)
+
+StudioApplicationComputerService (application-computers/studio-application-computer-service.ts; planned)
+- Decides: which application and binding a computer belongs to (ownerOf: createdByRunId -> run lookup), and which
+  computers an application-scoped request may see or remove
+- Holds or writes: none (checked: no cache; ownership is derived on each call)
+- Creates: none   - Starts: none   - Publishes to: none
+- Used by: UC-001, UC-002, UC-006, UC-007, UC-009, UC-012; DS-001, DS-002, DS-005, DS-006, DS-007, DS-011; relay's ownerOf
+- Does not own: lifecycle and removal (manager), run -> application rows (run lookup store, autobyteus-80/732)
+
+StandaloneApplicationComputerService (application-computers/standalone-application-computer-service.ts; planned)
+- Decides: the standalone answer COMPUTERS_NEED_STUDIO; removal asks return [] (the standalone host has no computers)
+- Holds, Creates, Starts, Publishes: none   - Used by: UC-008; DS-008
+- Does not own: anything about computers
+
+ApplicationComputerEventRelay (application-computers/application-computer-event-relay.ts:25; planned)
+- Decides: which removal reasons are reported (REPORTED_REASONS, :11-16); event family, producer and payload
+- Holds or writes: journal rows through the ingress (does not own the journal)
+- Creates: none (eventId is the ingress's)   - Starts: none
+- Publishes to: COMPUTER_READY / COMPUTER_REMOVED via ApplicationExecutionEventIngressService
+- Used by: UC-004, UC-005; DS-003, DS-004, DS-010
+- Does not own: ownership (service.ownerOf), delivery (dispatch), when recovery is done (startup gate)
+
+ApplicationRunControlService (application-orchestration/services/application-run-control-service.ts:49-89; existing, modified)
+- Decides: Stop's order. After: bindings end -> computers removeAll("application_stopped") -> worker stops
+- Holds or writes: stop marks (existing)   - Creates/Starts: none new   - Publishes to: none new
+- Used by: UC-007; DS-006   - Does not own: which computers (service), how they are removed (manager)
+
+ApplicationCatalogTransitionService (application-orchestration/services/application-catalog-transition-service.ts:165-180; existing, modified)
+- Decides: what a committed catalog no longer lists loses. After: also its computers (application_removed)
+- Used by: UC-007; DS-007   - Does not own: which computers (service)
+
+ApplicationOrchestrationHostService.deleteRunBinding (application-orchestration-host-service.ts:348; existing, modified)
+- Decides: the delete's order. After: end -> remove runs -> removeBindingComputers -> delete lookup rows -> delete binding
+- Used by: UC-012; DS-011   - Does not own: which computers (service), the lookup rows' meaning (lookup store)
+
+Page computers REST route (api/rest/application-page-computers.ts:28; planned) and page desktop WS route
+(api/websocket/application-page-computer-desktop.ts:29; planned)
+- Decides: REST: parse, serialize (thin entry). WS: the stream sequence (parse query -> desktopOf -> admit -> start) and
+  its close codes (from computer-desktop-closes.ts)
+- Used by: UC-001..UC-003; DS-001, DS-002   - Does not own: page token and owner gates (hook, gate), access (service)
+
+SDK (application-frontend-sdk: application-page-base-urls.ts, computers client, computer-screen entry; planned)
+- Decides: page URL derivation (C3); list() error mapping (C4); screen end reasons
+- Holds: the noVNC session per screen   - Used by: UC-001..UC-003, UC-008
+```
 
 ## Ownership Validation (the founder's request)
 
@@ -513,6 +590,22 @@ Each fact or decision, its one owner, and the check that nobody else owns it:
 
 Two overlaps were found and removed (O-12, O-13). No fact is stored twice.
 
+## Ownership Overlap Check (SR-006)
+
+Pass 1 is the Ownership Validation table above (O-1–O-17), run per use case.
+
+Pass 2 (SR-006) collects again from the owner descriptions under fixed headings, contracts included:
+
+| Pass | Item | Owners (`path:line`) | Verdict | Owner Chosen, Or Reason | What Changes |
+| --- | --- | --- | --- | --- | --- |
+| 2 | Removal-port types (`ApplicationComputersRemovalReason`, `ApplicationComputerRemovalFailure`) | `application-computers/application-computer-service.ts:12-16`, used by `application-orchestration/services/*` | One owner | `application-orchestration/domain/application-computer-removal.ts`, the asker | Types move; the service imports them (removes the module cycle) |
+| 2 | "Is this run still active" | `ComputerManager` (asks, via `isRunActive`); `AgentRunManager.hasActiveRun` (`agent-run-manager.ts:183`) | One owner | `AgentRunManager` answers; the manager only asks | None (the manager holds no copy) |
+| 2 | Reported vs internal removal reasons | `computers/computer-lifecycle.ts` (the union), relay `REPORTED_REASONS` (`application-computer-event-relay.ts:11-16`) | Separate owners | The union is the manager's vocabulary of causes; reporting to applications is the relay's rule. A requirement change "report `run_deleted`" touches only the relay | None |
+| 2 | Close codes | both desktop routes | One owner | `computer-desktop-closes.ts` (O-12) | Already fixed |
+| 2 | Record → summary projection | `listComputers`, Studio `listForRun` | One owner | `listComputers` (O-13) | Already fixed |
+
+Pass 3 found nothing new. Every "separate owners" verdict cites its code and a requirement change that touches only one.
+
 ## Thin Entry Facades / Public Wrappers
 
 | Facade | Governing Owner Behind It | Why It Exists | Must Not Secretly Own |
@@ -532,13 +625,13 @@ Two overlaps were found and removed (O-12, O-13). No fact is stored twice.
 
 ## Return Or Event Spine(s)
 
-- DS-003: `ComputerManager.start → state ready → announce ready(computer) → ApplicationComputerEventRelay → await startup recovery → StudioApplicationComputerService.ownerOf → binding store → ingress.appendComputerEvent(COMPUTER_READY) → journal → dispatch → engine worker → backend computerReady`
-- DS-004: `destroy_computer | idle sweep | start sweep | service.remove | service.removeAll → ComputerManager.removeRecord(record, reason) → record deleted → announce removed(computer, reason) → relay → (reason ≠ application_removed) → ownerOf → binding → ingress.appendComputerEvent(COMPUTER_REMOVED) → journal → dispatch → worker → backend computerRemoved`
+- DS-003 (attached at 739's `create_computer` spine at `ComputerManager`, its ready step): `ComputerManager.start → state ready → announce ready(computer) → ApplicationComputerEventRelay → await startup recovery → StudioApplicationComputerService.ownerOf → binding store → ingress.appendComputerEvent(COMPUTER_READY) → journal → dispatch → engine worker → backend computerReady`
+- DS-004 (attached at DS-005, DS-006, DS-007, DS-011 and 739's destroy and sweeps, at `ComputerManager.remove`): `destroy_computer | idle sweep | start sweep | service.remove | service.removeAll → ComputerManager.removeRecord(record, reason) → record deleted → announce removed(computer, reason) → relay → (reason ≠ application_removed) → ownerOf → binding → ingress.appendComputerEvent(COMPUTER_REMOVED) → journal → dispatch → worker → backend computerRemoved`
 
 ## Bounded Local / Internal Spines
 
-- DS-009 (parent: Studio composition root): `composeComputers (no start) → … → build application runtime (relay subscribes to manager announcements) → computers.start(): sweepAtStart → announce removed(node_restarted) for records that were ready → startIdleSweep`. Why: before this change the sweep ran before any listener existed; the order is visible in one place.
-- DS-010 (parent: relay): `announcement → await orchestration startup gate (recovery done; app storage readable) → ownerOf → null: stop (user's computer) → reason application_removed: stop → binding record → producer → append → enqueue`. A failure logs one warning with the computer and reason and never reaches the manager (the manager's removal never waits on applications).
+- DS-009 (attached at Studio startup at the Studio composition root, its parent owner): `composeComputers (no start) → … → build application runtime (relay subscribes to manager announcements) → computers.start(): sweepAtStart → announce removed(node_restarted) for records that were ready → startIdleSweep`. Why: before this change the sweep ran before any listener existed; the order is visible in one place.
+- DS-010 (attached at DS-003 and DS-004 at the relay, its parent owner): `announcement → await orchestration startup gate (recovery done; app storage readable) → ownerOf → null: stop (user's computer) → reason application_removed: stop → binding record → producer → append → enqueue`. A failure logs one warning with the computer and reason and never reaches the manager (the manager's removal never waits on applications).
 
 ## Off-Spine Concerns Around The Spine
 
@@ -568,17 +661,71 @@ Two overlaps were found and removed (O-12, O-13). No fact is stored twice.
 
 ## Dependency Rules
 
-- Allowed: `application-computers → computers` (manager), `application-computers → application-orchestration` (lookup,
-  binding store, ingress, startup gate), routes/engine/run-control/catalog → `application-computers`.
-- Forbidden: `computers → application-*` (the manager only announces to listeners); routes → manager for application
-  pages; relay → lookup store directly.
-- How owners get collaborators: `StudioApplicationComputerService` and the relay are built inside
-  `buildApplicationPlatformRuntime` from a new input `computers: ApplicationComputersHost` — a discriminated value the
-  composition root passes: `{ kind: "studio", manager }` (Studio) or `{ kind: "standalone" }` (standalone host). The
-  runtime builds the matching service; run control, catalog transition, the capability handler and the page routes
-  receive the service through their constructors/registration inputs. The relay subscribes with
-  `manager.onLifecycle(relay)` in the same build (a notification listener, Principle 16 "where it bends").
-- Process-wide bindings added or used: `None`.
+Planned dependency graph (SR-006). Paths are under `autobyteus-server-ts/src/` unless a package is named; "module" is
+the top folder. Type-only imports count.
+
+| From (Owner: Path Or Module) | To (Owner: Path Or Module) | Used By | Status |
+| --- | --- | --- | --- |
+| relay, Studio service: `application-computers/` | `ComputerManager`, lifecycle contract: `computers/computer-manager.ts`, `computers/computer-lifecycle.ts` | DS-001..DS-005, DS-011 | Allowed |
+| Studio service: `application-computers/` | run lookup store: `application-orchestration/stores/application-run-lookup-store.ts` | `ownerOf` (O-4) | Allowed |
+| relay: `application-computers/` | ingress, startup gate, binding store: `application-orchestration/services/application-execution-event-ingress-service.ts`, `…/application-orchestration-startup-gate.ts`, `…/stores/application-run-binding-store.ts` | DS-003, DS-004, DS-010 | Allowed |
+| `application-computers/application-computer-service.ts` | `desktop-streams/desktop-stream.ts` | DS-002 (`ApplicationComputerDesktop.target`) | Allowed |
+| Studio and standalone services: `application-computers/` | `ApplicationComputerRemoval`: `application-orchestration/domain/application-computer-removal.ts` (new; they implement it) | DS-006, DS-007, DS-011 | Allowed |
+| run control, catalog transition, host service: `application-orchestration/services/` | `ApplicationComputerRemoval`: `application-orchestration/domain/application-computer-removal.ts` | DS-006, DS-007, DS-011 | Allowed |
+| `application-orchestration/**` | `application-computers/**` | — | **Forbidden** (back edge: it closed a module cycle, see below) |
+| capability handler: `application-engine/services/application-engine-context-capability-handler.ts`; engine launcher | `application-computers/application-computer-service.ts` | DS-005 | Allowed |
+| page routes: `api/rest/application-page-computers.ts`, `api/websocket/application-page-computer-desktop.ts`; standalone route `standalone-application-host/api/register-standalone-application-rest.ts` | `application-computers/application-computer-service.ts` | DS-001, DS-002, DS-008 | Allowed |
+| page routes | `computers/**` | — | Forbidden (boundary bypass of the service) |
+| both desktop routes: `api/websocket/computer-desktop.ts`, `…/application-page-computer-desktop.ts` | `api/websocket/computer-desktop-closes.ts` | DS-002, UC-011 | Allowed |
+| runtime build: `application-platform/runtime/*` | `application-computers/**`, `computers/computer-manager.ts` (type) | composition (DS-009 order, relay subscription) | Allowed |
+| `computers/**` | `application-*/**`, `agent-execution/**` | — | Forbidden (the manager announces; `isRunActive` is passed in) |
+| relay | run lookup store | — | Forbidden (ownership only through `ownerOf`) |
+
+**Finding of the SR-006 walk (Principle 11, break 1): a module cycle in the SR-005 design.** Run control, catalog
+transition and 80's host service (`application-orchestration/`) imported `ApplicationComputerService` from
+`application-computers/`, while `application-computers/` imports the lookup store, ingress, startup gate and binding store
+from `application-orchestration/`. Madge on 45a8905c9a finds no file-level cycle, but the modules form one, and this
+change creates it. Cause: a misplaced piece, an interface declared beside its implementer instead of with the owner that
+asks it. Fix: `application-orchestration/domain/application-computer-removal.ts` declares the narrow port the
+orchestration owners ask:
+
+```ts
+export interface ApplicationComputerRemoval {
+  removeAll(applicationId: string, reason: "application_stopped" | "application_removed"): Promise<readonly ApplicationComputerRemovalFailure[]>;
+  removeBindingComputers(applicationId: string, bindingId: string): Promise<readonly ApplicationComputerRemovalFailure[]>;
+}
+export type ApplicationComputerRemovalFailure = Readonly<{ computerId: string | null; error: unknown }>;
+```
+
+`ApplicationComputerService` extends it (both services implement it); the removal types move there (one owner;
+`application-computer-service.ts` imports them). Run control, catalog transition and the host service import only this
+port. This is not empty indirection (Principle 8): it is a narrowed type owned by the asker, and it removes a named
+problem, the cycle. After the fix, `application-orchestration → application-computers` has no edge.
+
+Contracts shared through design patterns (Principle 10):
+
+| Contract | Owner: Path | Files That Import It | Spine And Step |
+| --- | --- | --- | --- |
+| `ComputerLifecycleListener`, `ComputerLifecycleEvent`, `ComputerRemovalReason`, `ComputerSummary` | `computers/computer-lifecycle.ts` | manager, relay, Studio service, runtime build | DS-003/DS-004 at `ComputerManager` |
+| `ApplicationComputer`, families `COMPUTER_READY`/`COMPUTER_REMOVED`, handler keys, context and IPC types | `@autobyteus/application-sdk-contracts` (`application-computers.ts`) | server, frontend SDK, backend SDK, demo | C1–C5 |
+| Close codes | `api/websocket/computer-desktop-closes.ts` | both desktop routes | DS-002, UC-011 |
+| `ApplicationComputerRemoval` | `application-orchestration/domain/application-computer-removal.ts` | run control, catalog transition, host service, both services | DS-006, DS-007, DS-011 |
+| Refusal codes `COMPUTER_REMOVED_WHILE_STARTING`, `COMPUTER_RUN_ENDED` | `computers/computer-refusal.ts` | manager, tool manifest (739) | UC-010 |
+
+How owners get collaborators (Principle 13):
+- `StudioApplicationComputerService` and the relay are built inside `buildApplicationPlatformRuntime` from the input
+  `computers: ApplicationComputersHost` (`{ kind: "studio", manager }` or `{ kind: "standalone" }`); the host kind is
+  an explicit input of each composition root, not an absent collaborator (DESIGN.md anti-pattern "a second instance of a
+  service told apart by what it was not given" checked: both roots pass it, and the type has no optional member).
+- Run control, catalog transition and the host service receive `ApplicationComputerRemoval`; the capability handler and
+  page routes receive `ApplicationComputerService`, through constructors or registration inputs.
+- The relay subscribes with `manager.onLifecycle(relay)` in the runtime build
+  (`build-application-platform-runtime.ts:194`): a notification listener wired after both exist (Principle 13 "where it
+  bends"); the manager behaves the same with no listener.
+- `ComputerManager` receives `isRunActive(runId)` in its constructor deps from `computer-composition.ts`: a question the
+  receiver asks (Principle 8), not a step of another owner's sequence. The composition root reads the agent run manager
+  there; no process-wide binding is added for it.
+- Process-wide bindings added: `None`.
 
 ## Interface Boundary Mapping
 
@@ -652,7 +799,7 @@ empty indirection.
 | `autobyteus-server-ts/src/compositions/computer-composition.ts` (modify) | composition | No start sweep; returns manager; injects `isRunActive(runId)` (SR-005: agent runs through `AgentRunManager.hasActiveRun`; team member runs as the lifecycle rule says) |
 | `autobyteus-server-ts/src/compositions/build-studio-server.ts` (modify) | composition root | Pass `{kind:"studio", manager}` to the runtime; `computers.start()` after the runtime is built; page routes get the service |
 | `autobyteus-server-ts/src/standalone-application-host/start-standalone-application-host.ts` (modify) | composition root | Pass `{kind:"standalone"}` |
-| `autobyteus-server-ts/src/application-computers/application-computer-service.ts` (new) | interface | `ApplicationComputerService`, `ApplicationComputersHost` |
+| `autobyteus-server-ts/src/application-computers/application-computer-service.ts` (new) | interface | `ApplicationComputerService` (extends `ApplicationComputerRemoval`, SR-006), `ApplicationComputersHost` |
 | `autobyteus-server-ts/src/application-computers/studio-application-computer-service.ts` (new) | Studio service | O-4, list, desktopOf, remove, removeAll, removeBindingComputers (SR-004; the `ownerOf` comment states the lookup rows go only after the binding's computers) |
 | `autobyteus-server-ts/src/application-computers/standalone-application-computer-service.ts` (new) | Standalone service | Refusal; `removeAll` and `removeBindingComputers` return `[]` (a standalone delete is not refused) |
 | `autobyteus-server-ts/src/application-computers/application-computer-event-relay.ts` (new) | Relay | DS-003/004/010 |
@@ -660,6 +807,7 @@ empty indirection.
 | `autobyteus-server-ts/src/application-platform/runtime/build-application-platform-runtime.ts`, `create-application-orchestration-services.ts`, `application-platform-runtime-contracts.ts` (modify) | runtime build | Input, service and relay construction; pass service to run control, catalog transition, engine launcher; expose it for routes |
 | `autobyteus-server-ts/src/application-orchestration/services/application-execution-event-ingress-service.ts` (modify) | ingress | `appendComputerEvent` |
 | `autobyteus-server-ts/src/application-orchestration/domain/models.ts` (modify) | models | Payload union |
+| `autobyteus-server-ts/src/application-orchestration/domain/application-computer-removal.ts` (new, SR-006) | orchestration (the asker) | `ApplicationComputerRemoval` port and its failure and reason types; run control, catalog transition and the host service import only this |
 | `autobyteus-server-ts/src/application-orchestration/services/application-run-control-service.ts` (modify) | run control | Removal step |
 | `autobyteus-server-ts/src/application-orchestration/services/application-orchestration-host-service.ts` (modify, SR-004) | 80's binding deletion | `deleteRunBinding` gains one step after the run removal succeeded and before `deleteBindingLookups`: `computers.removeBindingComputers(applicationId, bindingId)`; failures throw ("The run's computers could not be removed: …"), leaving the lookup rows and binding; new dependency `computers: Pick<ApplicationComputerService, "removeBindingComputers">`, passed in `create-application-orchestration-services.ts` from the runtime's service (built before it, as for run control); its doc comment names the step |
 | `autobyteus-server-ts/src/application-orchestration/services/application-catalog-transition-service.ts` (modify) | catalog | Removal for gone apps |
@@ -743,6 +891,56 @@ empty indirection.
   claim, not by a second check. Rejected: a check at every later `update`, which would add a second rule for the same fact.
 - A later change that deletes lookup rows (a new path beside 80's delete) would again leave computers ownerless. The rule
   is written at both ends (`deleteRunBinding`, `ownerOf`), and the IMP-13 regression test guards the one path today.
+
+## Structural Triggers Fired (SR-006)
+
+| Trigger | Evidence | Response |
+| --- | --- | --- |
+| Several kinds or forms | Two desktop routes serve one capability; agent and team member runs; Studio and standalone hosts | Gates compared (O-5); member runs in `isRunActive`; host kind explicit |
+| Data contract | C1–C5 | Contract first, prototype (Data Contract Validation) |
+| Persisted-data transition | Records file unchanged | `Not Affected` |
+| Capability-area reuse | Events, persistence, streaming | Reuse search below |
+| Ownership overlap | Removal types; close codes; projection | Overlap check passes 1–2 |
+| Empty indirection | `ApplicationComputerService` (two implementations: Studio, standalone, chosen per host); `ApplicationComputerRemoval` (narrowed port of the asker, removes a cycle) | Kept, both with a reason |
+| Behavior by absence | "No owner → the user's own computer" in `ownerOf` | An explicit result `null` with its meaning; the relay and routes treat it by rule (Task Design Health Assessment) |
+| Backward dependency | `application-orchestration` ↔ `application-computers` | Fixed (Dependency Rules) |
+| Hidden dependency | None added; `isRunActive` passed in; listener wired in the runtime build | — |
+| Unwalked use case | UC-010–UC-013 added in SR-006 | Walked below |
+
+## Existing Capability / Subsystem Reuse Check (SR-006)
+
+| Need | Search Terms | Places Searched | Found | Decision |
+| --- | --- | --- | --- | --- |
+| Durable events to a backend | `ingress`, `journal`, `dispatch`, `family`, `appendRunEvent` | `autobyteus-server-ts/src/application-orchestration`, `application-engine` | Ingress/journal/dispatch (run events) | Extend (two families) |
+| Run → application | `lookup`, `getLookupByRunId`, `runOwner`, `applicationRunOf` | `src/` all | `application-run-lookup-store.ts` | Reuse |
+| Desktop streaming and its limit | `DesktopViewers`, `DesktopStream`, `computer-desktop` | `src/desktop-streams`, `src/api/websocket` | 739 stream + viewer count | Reuse (one instance) |
+| Run activity | `hasActiveRun`, `getActiveRun`, `isActive`, `liveness` | `src/agent-execution`, `src/run-history` | `AgentRunManager.hasActiveRun` | Reuse |
+| Page routes and gates | `application-pages`, `pageToken`, `Origin: null` | `src/api/rest`, `node-route-permissions.ts` | Page token hook, owner gate | Reuse |
+
+## Change Inventory: Kept Files On The Spines (SR-006)
+
+`Keep` (on a spine, unchanged): `application-orchestration/stores/application-run-lookup-store.ts`,
+`…/stores/application-run-binding-store.ts`, `…/services/application-execution-event-ingress-service.ts` (one method
+added: listed under Modify in the file mapping), `…/services/application-execution-event-dispatch-service.ts`,
+`…/services/application-orchestration-startup-gate.ts`, `desktop-streams/desktop-stream.ts`,
+`desktop-streams/desktop-viewers.ts`, `computers/computer-tool-manifest.ts`, `computers/computer-docker.ts`,
+`computers/computer-folders.ts`, `agent-execution/services/agent-run-manager.ts`. Removals: none beyond the Removal plan
+(the start sweep call in `composeComputers`, the route-local close codes, `listForRun`'s own projection).
+
+## Design Walk (SR-006)
+
+| Walk | Result | What Failed And What Changed |
+| --- | --- | --- |
+| UC-001–UC-009 | Pass | Walked in Spine Validation Per Use Case (SR-002, SR-003) |
+| UC-007 Stop / UC-012 delete with a `create` in flight | Fixed (SR-005) | Record-write check; premise per runtime kind added in SR-006 |
+| UC-010 agent tools | Pass | New refusal codes only; `requireOwned` unchanged |
+| UC-011 Studio Computers tab | Pass | Shares closes, viewers, projection; same results |
+| UC-012 run deleted | Fixed (SR-004) | DS-011 |
+| UC-013 idle and start sweeps | Pass | Through the claim; start after subscription (DS-009) |
+| Overlap check | Fixed | Removal types moved to the asker (pass 2) |
+| Dependencies from spines | Fixed | Module cycle removed; every allowed edge has a spine step; no missing edge |
+| Change inventory | Pass | Kept files listed; removals have replacements |
+| Claims cite code | Pass | Ownership Map and premise cite file and line |
 
 ## Guidance For Implementation
 

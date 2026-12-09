@@ -3,7 +3,7 @@
 ## Document Status
 
 - Status: `Approved`
-- Current solution revision ID: SR-004 (requirements delta: REQ-010 gains run deletion, REQ-006 one more unreported case; DEC-010)
+- Current solution revision ID: SR-006 (use-case statuses and UC-010–UC-013 added, evidence only; earlier: SR-004 requirements delta: REQ-010 gains run deletion, REQ-006 one more unreported case; DEC-010)
 - Package identifier: computers-for-applications-752
 - Request / ticket: Project Task autobyteus-752 "Computers for applications"
 - Requested by: the founder, through the Project Task Manager (`/project_task_manager`)
@@ -54,17 +54,21 @@
 
 ### In-Scope Use Cases
 
-| Use-Case ID | Use Case | Related Scenario IDs |
-| --- | --- | --- |
-| UC-001 | The application page lists its agents' computers | SCN-001 |
-| UC-002 | The application page shows a computer's screen (View) | SCN-001 |
-| UC-003 | The application page operates a computer's screen (Control) | SCN-002 |
-| UC-004 | The application backend learns that one of its agents' computers is ready | SCN-004 |
-| UC-005 | The application backend learns that one of its agents' computers was removed, and why | SCN-005 |
-| UC-006 | The application backend lists and removes its agents' computers (DEC-002) | SCN-006 |
-| UC-007 | Stopping or removing the application removes its agents' computers (DEC-004) | SCN-007 |
-| UC-008 | A computer application on a standalone host is told clearly that computers need Studio (DEC-001) | SCN-008 |
-| UC-009 | Isolation between applications, and from the user's own runs | SCN-003 |
+| Use-Case ID | Status | Use Case | Related Scenario IDs |
+| --- | --- | --- | --- |
+| UC-001 | New | The application page lists its agents' computers | SCN-001 |
+| UC-002 | New | The application page shows a computer's screen (View) | SCN-001 |
+| UC-003 | New | The application page operates a computer's screen (Control) | SCN-002 |
+| UC-004 | New | The application backend learns that one of its agents' computers is ready | SCN-004 |
+| UC-005 | New | The application backend learns that one of its agents' computers was removed, and why | SCN-005 |
+| UC-006 | New | The application backend lists and removes its agents' computers (DEC-002) | SCN-006 |
+| UC-007 | Changed | Stopping or removing the application removes its agents' computers (DEC-004) | SCN-007 |
+| UC-008 | New | A computer application on a standalone host is told clearly that computers need Studio (DEC-001) | SCN-008 |
+| UC-009 | New | Isolation between applications, and from the user's own runs | SCN-003 |
+| UC-010 | Changed | An agent creates, uses and destroys its computer with the 739 tools (any run, an application's or the user's own); it now also gets `COMPUTER_REMOVED_WHILE_STARTING` and `COMPUTER_RUN_ENDED` (SR-003, SR-005) | 739 scenarios; SCN-001 |
+| UC-011 | Passing through | The node owner watches and operates a computer in Studio's Computers tab (`/ws/computer-desktop`, `GET /rest/computers`); it shares the stream count, close codes and record projection with the page route | 739 scenarios |
+| UC-012 | Changed | The application backend deletes one of its runs (`agentExecution.delete`, autobyteus-80); it now also removes the run's computers (DEC-010) | SCN-007 |
+| UC-013 | Changed | Idle removal and the node's start sweep remove computers; they now announce `removed`, and the start sweep runs after the application side subscribed | SCN-005 |
 
 ### Out Of Scope
 
@@ -209,9 +213,9 @@ None yet.
 | DEC-003 | How does a page show a screen? | Developer effort, SDK size | (a) a ready-made screen view in the frontend SDK; (b) only a stream the developer connects his own client to | Without (a) every developer bundles and wires noVNC. **Recommend (a)**; it brings noVNC with it (only into applications that use it). Approved. | Founder | Decided |
 | DEC-004 | Do Stop and package removal remove the application's computers? | Otherwise they run unused up to 30 min | yes / no (idle only) | Stop already ends every run the application started; nothing can use the computers afterwards. **Recommend yes.** Approved. | Founder | Decided |
 | DEC-005 | How is it proven and taught? | Done-when needs a custom application, and none uses computers today | new small sample / extend Brief Studio | The founder (2026-12-08): "create a very very small application for demonstration for this ticket". **Decided: a very small demo application in `applications/`, built in this ticket: one agent with the computer tools; a page with a prompt box, the list of its computers and the screen of the chosen one (View/Control switch); a backend that records the ready/removed events and shows them on the page.** It is the proof for AC-001–AC-009 and the docs' example. | Founder | Decided |
-| DEC-006 | Publish new SDK versions to npm? | Outside developers need them; publication needs the founder's word | at delivery, with his word | In-repo samples use workspace packages and need no publication. **Ask at delivery.** | Founder | Needs user (at delivery) |
+| DEC-006 | Publish new SDK versions to npm? | Outside developers need them to build applications that use computers; until then only applications built from this repository have them | (a) after the merge: an AutoByteus beta carrying 752, then SDK 0.1.4 on npm (RELEASE.md: the SDK minimum must be an existing release); (b) wait for a later release; (c) no publication | Computers for applications are the point of this ticket for published applications (SCN-010); the beta channel reaches only users who opted in; 0.1.3 is already on npm, so 0.1.4 is the next. **(a).** | Solution Designer, on the founder's delegation 2026-12-09: "You decide release you are solution designer" | Decided: (a) |
 | DEC-008 | Should a computer keep the user's website sign-ins after it is removed, for the next computer of the same application? | SCN-010: today the browser's data lives inside the container and goes with it (`computer-folders.ts`, `computer-docker.ts` `rm -f -v`), so the user signs in to job sites again on every new computer (after 30 minutes idle, Stop, or a node restart) | (a) not in this ticket, follow-up; (b) in this ticket: a browser profile folder per application kept on the node and given to its next computer | Kept sign-ins are stored cookies of the user's accounts: a new security and privacy decision (who may read them, removal with the application) and a change to the 739 computer. This ticket's journey works within one computer's life. **Recommend (a), follow-up FU-752-02.** Approved. | Founder | Decided |
-| DEC-009 | Which licence does the demo application `applications/computer-desk` carry? | Delivery found it (2026-12-08): the sample declares Apache-2.0, but `LICENSING.md` and `scripts/check_licensing.py` do not list it, so the licensing check that the release workflows run fails | (a) Apache-2.0 like the other samples (`brief-studio`, `socratic-math-teacher`, LICENSING.md:23-24): one row and one list entry; (b) AGPL-3.0-only like the rest of the repository: change its license field and delete its LICENSE | A sample is meant to be copied into developers' own applications, as the other two are. **Recommend (a).** | Founder | Needs user |
+| DEC-009 | Which licence does the demo application `applications/computer-desk` carry? | Delivery found it (2026-12-08): the sample declares Apache-2.0, but `LICENSING.md` and `scripts/check_licensing.py` do not list it, so the licensing check that the release workflows run fails | (a) Apache-2.0 like the other samples (`brief-studio`, `socratic-math-teacher`, LICENSING.md:23-24): one row and one list entry; (b) AGPL-3.0-only like the rest of the repository: change its license field and delete its LICENSE | A sample is meant to be copied into developers' own applications, as the other two are. **Recommend (a).** The founder chose (b), 2026-12-09: "Demo app of course agpl". | Founder | Decided: (b) AGPL-3.0-only |
 | DEC-010 | What happens to a run's computers when the application backend deletes that run (`agentExecution.delete`, autobyteus-80)? | Found at the base refresh (IMP-13): the delete removes the run's lookup rows, so its computers stay running with no owner: invisible to the page and backend, not removed by Stop, counting toward the limit of 4 for up to 30 minutes | (a) the delete removes them first; (b) keep lookup rows while computers exist; (c) refuse the delete while computers exist | (a) follows DEC-004 (when nothing can use the computers any more, they go) and keeps one owner for every computer; (b) keeps a deleted run's records alive, against 80's delete; (c) adds a refusal to 80's API and leaves the backend to remove computers first. **(a)**, without an event (the backend asked for the delete). | Solution Designer, within DEC-004 and REQ-001; the founder informed | Decided |
 | DEC-007 | One application can use all 4 computers and 4 streams | Studio and other apps get refusals | keep shared limits / per-app quotas | 739's limits are per node and simple; quotas are a new policy. **Decided: keep the shared limits; document them.** | Solution Designer | Decided |
 

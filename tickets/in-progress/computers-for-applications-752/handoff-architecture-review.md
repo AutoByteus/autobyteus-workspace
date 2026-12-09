@@ -124,3 +124,29 @@ Where to look in `design-spec.md`:
 
 The summary is SR-005 in `solution-revision-record.md`. Intended behavior is unchanged, so this keeps what DEC-004 and
 DEC-010 promise. On Pass, report to the Solution Designer.
+
+## Round 5 (SR-006), 2026-12-09: design-path alignment
+
+The skill update asked for a stricter design path, and the founder asked me to follow it. I re-walked the design. Two
+findings are my own, and a review of them is needed before implementation builds them:
+
+1. **A module cycle.** `application-orchestration` imported `application-computers`: run control, catalog transition
+   and 80's host service used `ApplicationComputerService`. `application-computers` imports `application-orchestration`:
+   the lookup store, ingress, startup gate and binding store. ARCH-REV-004's madge run was file-level.
+   - The fix is the asker-owned port `ApplicationComputerRemoval` in
+     `application-orchestration/domain/application-computer-removal.ts`. `ApplicationComputerService` extends it.
+   - The orchestration side imports only the port, and the edge `application-orchestration/** → application-computers/**`
+     is forbidden.
+   - Please check the module graph, not only files.
+2. **The `isRunActive` premise** (design case 22): the run leaves the activation registry before its termination call
+   resolves, on every runtime kind. The lines read so far are cited, and implementation must prove it per runtime kind or
+   return to design. Please judge whether that is enough, or whether the design must name each runtime's order now.
+
+Also new, recording only (no behavior change):
+- UC statuses and UC-010–UC-013 in the requirements;
+- in `design-spec.md`: Use Cases And Production Paths, the Ownership Map under fixed headings, Ownership Overlap Check
+  pass 2, the Dependency Rules table with contracts and Principle 13 wiring, Structural Triggers, the Reuse check, Kept
+  files and the Design Walk;
+- this ticket's design cases in `docs/design-cases.md` (Cases 5, 10 and 22, and new Case 45).
+
+On Pass, report to the Solution Designer.
