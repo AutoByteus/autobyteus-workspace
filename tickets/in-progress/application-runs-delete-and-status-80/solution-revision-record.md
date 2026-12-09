@@ -9,6 +9,7 @@
 | SR-003 | Requirements + Design | User scope change DEC-007: one run machinery for app and user runs | N/A | SR-002 Ready, in review (paused) | Requirements Approved (REQ-010, REQ-011, AC-012…018, SCN-007…014, DEC-008); design Ready; Architecture Design Complete (Large / High) | UC-006; REQ-005, REQ-006 realization; REQ-010, REQ-011 | Sent to architecture review with `handoff-sr-003.md` |
 | SR-004 | Design (+ requirements wording) | User-requested self-check of the design; ARCH-REV-001 Fail; updated design principles 18/19 | AR-001…AR-005 | SR-003 Ready, review Fail | Requirements Approved (AC-006, AC-014, SCN-010 wording only); design Ready; Architecture Design Complete (Large / High) | REQ-002, REQ-010, REQ-011 realization; UC-006 | Sent to architecture review with `handoff-sr-004.md` |
 | SR-005 | Design | ARCH-REV-002 Pass (AR-006…AR-009 Low); the user's question whether the renumbered design principles make the architecture better; Solution Designer's re-check (Principles 8, 13) | AR-006…AR-009 | SR-004 Ready, review Pass, handed to implementation | Requirements unchanged (Approved at SR-004); design Ready; Architecture Design Complete (Large / High) | REQ-010 realization; UC-006 (U2 invalid team refused at start, U19, U22) | Sent to architecture review with `handoff-sr-005.md`; implementation engineer told to hold the run-service/publisher parts |
+| SR-006 | Design (+ requirements evidence-only) | ARCH-REV-003 Fail (AR-010 Medium; AR-011, AR-012 Low); updated solution-designer skill (one UC identity; design cases) | AR-010…AR-012 | SR-005 Ready, review Fail | Requirements Approved (SR-004 behavior; Use Cases table UC-001…UC-024 added, evidence-only); design Ready; Architecture Design Complete (Large / High) | UC-003, UC-022 (standalone host refuses app runs' delete), all UC IDs | Sent to architecture review with `handoff-sr-006.md` |
 
 ## Revision Entries
 
@@ -122,5 +123,20 @@
   - The standalone host now routes and refuses app runs as the studio does (U19 parity, REQ-010).
 - Approval impact: none. Requirements stay Approved at SR-004.
 - Artifacts: `design-spec.md`, `use-case-spines.md` §10, `follow-ups.md` (FU-003 Sent), `handoff-sr-005.md`.
+- Classification: Architecture Design Complete, Large / High → architecture review.
+
+### SR-006 — Visibility required everywhere; one use-case identity
+
+- Phase and classification: Design Impact (AR-010…AR-012), plus an evidence-only restructure of the requirements' use-case identities; no intended behavior changed, no renewed approval.
+- Triggering evidence: ARCH-REV-003 (Fail, 9.7; commit `0a3c68cd87`); the solution-designer skill updated 2026-12-09 (one `UC-*` identity through every record; fixed design mistakes go to the project's design cases; principles renumbered).
+- What changed:
+  - AR-010: `applicationRunVisibility` is required in both history services and in `composeCollaboration`, fed in both hosts from the one late application host, with a standalone-host delete-refusal test.
+  - The search for the same smell (`use-case-spines.md` §11) also made the supervisor's `platformInputNotices` and `runtimeSwitching` required.
+  - AR-011: the run-rows factory moves to `run-history`.
+  - AR-012: principle citations use the current numbering.
+  - `requirements-doc.md` lists UC-001…UC-024. The design's U1…U22 are renamed to these IDs, UC-004 is narrowed to the run view, and UC-020/UC-021 are the Runs list and the team view.
+  - `DESIGN.md` gains the anti-pattern "A second instance of a service told apart by what it was not given".
+- Approval impact: none (evidence-only identity restructure; behavior at SR-004).
+- Artifacts: `design-spec.md`, `use-case-spines.md` §11, `requirements-doc.md` (Use Cases), `DESIGN.md`, `handoff-sr-006.md`.
 - Classification: Architecture Design Complete, Large / High → architecture review.
 

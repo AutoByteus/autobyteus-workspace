@@ -2,8 +2,8 @@
 
 ## Document Status
 
-- Status: `Approved` (SR-004; wording only since SR-003)
-- Current solution revision ID: `SR-004`
+- Status: `Approved` (SR-004 behavior; SR-006 adds the full Use Cases table UC-001…UC-024, an evidence-only restructure of identities, no behavior changed)
+- Current solution revision ID: `SR-006`
 - Package identifier: `application-runs-delete-and-status-80`
 - Request / ticket: Project Task `autobyteus-80`
 - Requested by: `/project_task_manager` (run `project_task_manager_2f41a1df4e464bf2aa8970327d9d7ad0`), for the user (Ryan)
@@ -47,14 +47,34 @@
 
 ### In-Scope Use Cases
 
-| Use-Case ID | Use Case | Related Scenario IDs |
-| --- | --- | --- |
-| UC-001 | Delete a Lead Radar search (done, failed, stopped, running) and everything it left behind | SCN-001, SCN-002 |
-| UC-002 | An application deletes a run it started (agent or team run) through the SDK | SCN-003 |
-| UC-003 | The Runs list's delete of an installed app's run explains where to delete it | SCN-004 |
-| UC-004 | The run view and Runs list show an application's agent or team run's real, live status | SCN-005, SCN-006 |
-| UC-005 | The application ↔ platform boundary for run lifecycle is documented for app developers | SCN-003 |
-| UC-006 | The node runs an application's agent and team runs with the same run machinery as the user's own runs; each run carries the rules of whoever started it (DEC-007) | SCN-007…SCN-014 |
+Every use case in scope, with one `UC-*` identity used by the design spec, reviews, implementation handoff and tests (SR-006: the design's working labels U1…U22 became these IDs; UC-001…UC-005 keep their meaning, UC-004 narrowed to the run view with the Runs list and team view as UC-020 and UC-021; UC-006 is now the app's agent start, and the machinery requirement REQ-010 covers UC-006…UC-019, UC-022, UC-024). Evidence-only restructure: no intended behavior changed.
+
+| UC ID | Kind | Actor And Trigger | Steps -> Expected Outcome | Error And Refusal Outcomes | Status | Current Behavior (Evidence) | Desired Behavior | Validity |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| UC-001 | User | User, Lead Radar search detail, Delete | confirm → search, its rows and its platform run are gone; list re-reads | refused while its run is live or a delegated run works: error shown, nothing deleted | New | No delete (A-14) | SCN-001, SCN-002 | Supported Normal |
+| UC-002 | Contract | App backend, `agentExecution.delete(bindingId)` | binding, its runs and rows gone; Agent activity re-reads | unknown or another app's ID resolves, nothing changes; live run refused | New | No method (A-11) | SCN-003; AC-005, AC-006, AC-011 | Supported Normal |
+| UC-003 | User | User, Runs list Delete on an installed app's run | refused with a message naming the app | — | Changed (message) | Refused, generic message (A-12) | SCN-004; AC-010 | Supported Normal |
+| UC-004 | User | User opens an app's run in the run view | real, live status; read-only | commands refused (`RUN_OWNED_BY_APPLICATION`) | Changed | Offline, frozen (SD-01) | SCN-005; AC-007, AC-009 | Supported Normal |
+| UC-005 | Contract | App developer reads the developer guide | the run-lifecycle boundary and deletion are documented | — | New | Not documented | REQ-009 | Supported Normal |
+| UC-006 | Contract | App backend, `startAgent` | run with app tools, no integrations | refused while the app platform quiesces or is closed | Refactored | Separate copy of the run machinery (A-21) | Same as current | Supported Normal (SCN-007) |
+| UC-007 | Contract | App backend, `startAgentTeam` | members with app rules; teammates message each other | invalid team definition refused at start | Refactored | Same (copy) | Same as current (invalid team refused earlier, design SR-005) | Supported Normal (SCN-007) |
+| UC-008 | System | App's agent calls a tool | app tools, no node integrations | — | Refactored | Same (copy) | Same as current | Supported Normal (SCN-008) |
+| UC-009 | System | App's agent publishes an artifact | the app receives it | — | Refactored | Same (copy) | Same as current | Supported Normal (SCN-008) |
+| UC-010 | Contract / Operational | App input to a stopped run; node start with an open binding | run restored idle with app rules; binding ATTACHED | refused without the Application profile | Refactored | Same (copy) | Same as current | Supported Normal (SCN-009, SCN-010) |
+| UC-011 | Contract / User | App's or user's Stop of an app run | run ended, binding TERMINATED | member run: stop the team | Refactored | Same (copy) | Same as current | Supported Normal |
+| UC-012 | User | User stops one app | only its runs end | — | Passing through | Per-app stop by bindings | Same as current | Supported Normal |
+| UC-013 | Operational | App platform stops | all app runs end; user runs keep running | — | Refactored | Same (copy) | Same as current | Supported Normal (SCN-012) |
+| UC-014 | User | User's own run | General rules (integrations) | — | Refactored | Same | Same as current | Supported Normal |
+| UC-015 | System | Team definition changes | user teams follow; app teams keep members | — | Refactored | Same (copy hid app teams) | Same as current | Supported Normal (SCN-013) |
+| UC-016 | Operational | Node restart | reminders/resume for user runs only | — | Refactored | Same (copy) | Same as current | Supported Normal (REQ-011) |
+| UC-017 | System | User's agent or a peer messages a run by ID; running-agents listing | app run answers "not running", not listed | — | Refactored | Same (copy) | Same as current | Supported Normal (SCN-011; AC-015) |
+| UC-018 | Operational | Runtime update | waits for app agents too | — | Refactored | Same (add-on count) | Same as current | Supported Normal |
+| UC-019 | User | Workspace removal | blocked while an app run uses it | — | Changed | Not blocked (copy invisible) | Blocked | Supported Normal |
+| UC-020 | User | Runs list holds an app run | real status dot | — | Changed | Grey (A-05) | SCN-005; AC-008 | Supported Normal |
+| UC-021 | User | User opens an app's team; team rows | live team view and rows | commands refused | Changed | Offline | SCN-006; AC-008 | Supported Normal |
+| UC-022 | Operational | Standalone application host runs an app | same outcomes as in the studio | app runs refused for the user's delete there too | Refactored | Own copy; app-run visibility not passed (SR-005, SR-006) | Same as the studio | Supported Normal |
+| UC-023 | User | User deletes or archives his own run | removed | refused while live | Passing through | Catalog liveness check | Same as current | Supported Normal |
+| UC-024 | User | User continues a run of an app he removed | run continues with the Application rules from its record | refused if the Application profile is not attached | Changed | Gets the user's integrations | SCN-014; DEC-008 | Supported Explicit Edge |
 
 ### Out Of Scope
 
@@ -77,7 +97,7 @@
 
 - BEH-001 preserved column; BEH-003: user's own run deletion and Archive unchanged, app-removal semantics unchanged; BEH-004: the read-only rules of autobyteus-732 REQ-011 (notice, no "+", read-only model settings, Stop); BEH-007 status words.
 - Every existing SDK method keeps its behavior; installed apps built with SDK 0.1.1/0.1.2 keep working unchanged (no contract version change).
-- UC-006 (REQ-010, REQ-011): every behavior of the user's own runs; every behavior of application runs (start, input, stream to the app, artifacts to the app, Stop of a run, Stop of one app, platform stop, package update, binding recovery, standalone host); members of an app's team still talk to each other; an app's runs still get no integrations and are still invisible to the user's agents.
+- UC-006…UC-019, UC-022, UC-024 (REQ-010, REQ-011): every behavior of the user's own runs; every behavior of application runs (start, input, stream to the app, artifacts to the app, Stop of a run, Stop of one app, platform stop, package update, binding recovery, standalone host); members of an app's team still talk to each other; an app's runs still get no integrations and are still invisible to the user's agents.
 
 ### Prerequisites
 
@@ -218,12 +238,12 @@ None.
 | REQ-003 | UC-001 | BEH-001 | AC-001…003 | SCN-001, SCN-002 | — |
 | REQ-004 | UC-001 | BEH-001 | AC-004 | SCN-001 | — |
 | REQ-005 | UC-004 | BEH-004 | AC-007 | SCN-005 | SD-01 |
-| REQ-006 | UC-004 | BEH-005, BEH-006 | AC-008 | SCN-005, SCN-006 | — |
+| REQ-006 | UC-020, UC-021 | BEH-005, BEH-006 | AC-008 | SCN-005, SCN-006 | — |
 | REQ-007 | UC-004 | BEH-004 | AC-009 | SCN-005 | — |
 | REQ-008 | UC-003 | BEH-003 | AC-010 | SCN-004 | — |
 | REQ-009 | UC-002, UC-005 | BEH-002 | AC-011 | SCN-003 | — |
-| REQ-010 | UC-006 | BEH-004…006 (root cause) | AC-012…014, AC-016…018 | SCN-007…010, SCN-012…014 | use-case-spines.md |
-| REQ-011 | UC-006 | — | AC-014, AC-015 | SCN-010, SCN-011 | use-case-spines.md |
+| REQ-010 | UC-006…UC-019, UC-022, UC-024 | BEH-004…006 (root cause) | AC-012…014, AC-016…018 | SCN-007…010, SCN-012…014 | use-case-spines.md |
+| REQ-011 | UC-016, UC-017 | — | AC-014, AC-015 | SCN-010, SCN-011 | use-case-spines.md |
 
 ## Architecture Phase Input
 

@@ -502,6 +502,33 @@ terminal behavior. A process whose output is a terminal must not let a failed
 write end its close (rule 9's engine exception, `autobyteus-engine-runner.ts`,
 and `development-process-lifetime.ts` follow this).
 
+### A second instance of a service told apart by what it was not given
+
+**Anti-pattern:** two instances of one service class, where one instance
+differs only because a collaborator was left out of an optional constructor
+input (`peerRunOf?`, `applicationRunOf?`, `applicationHost?`, read with
+`?.(id) ?? null`), or because a stub port that answers "no" to every question
+was passed in (`APPLICATION_HOST_STANDALONE_RUNS`). Which rules a caller got
+depended on which instance it held, and one composition root (the standalone
+host) silently left an input out.
+
+**Why it is wrong:** the behavior is decided by absence. A forgotten input
+does not fail; it quietly removes a rule, as the standalone host's run services
+and history did not know applications' runs. The stub repeats a rule another
+owner already decides from the data (a run's record says whether it is
+eligible), so the two can drift apart.
+
+**Incident:** autobyteus-80 (application-runs-delete-and-status-80), SR-004 to
+SR-006, found by the Solution Designer rereading the design principles and by
+architecture review ARCH-REV-003 AR-010. SR-004 had recorded the two instances
+as an accepted deviation.
+
+**Lesson:** when two instances of one class differ, name the difference. If it
+is the caller's intent, make it a method (`terminateAgentRun` routes;
+`terminateAgentRunAsOwner` is for the owner). If it is a rule the data already
+decides, let the owner of that rule decide it and remove the stub. Make
+collaborators required, and have every composition root pass them.
+
 ## Project-specific design documents
 
 Some kinds of change have their own design policy or canonical contract. When a

@@ -4,14 +4,15 @@ autobyteus-80 — an application deletes the runs it started; an application's r
 
 ## Solution And Approval Basis
 
-- Current solution revision ID: `SR-005` (SR-004, which passed ARCH-REV-002, plus a design-only revision: the run services and the publisher exist once, the application policy instances and `APPLICATION_HOST_STANDALONE_RUNS` are removed (Principles 8 and 13, `use-case-spines.md` §10); ARCH-REV-002's Low findings AR-006…AR-009 answered. No requirement change.)
+- Current solution revision ID: `SR-006` (SR-005 plus the answers to ARCH-REV-003 (Fail, Design Impact): AR-010 app-run visibility required in both history services and `composeCollaboration`, from the one late application host in both hosts; AR-011 the run rows move to `run-history`; AR-012 principle numbers. Also the updated skill: the use cases are the requirements doc's `UC-001…UC-024` (the design's U1…U22 renamed), and the mistake is recorded in `DESIGN.md` "Anti-patterns from this repository". No behavior change.)
+- Earlier: `SR-005` (SR-004, which passed ARCH-REV-002, plus a design-only revision: the run services and the publisher exist once, the application policy instances and `APPLICATION_HOST_STANDALONE_RUNS` are removed (Principles 8 and 13, `use-case-spines.md` §10); ARCH-REV-002's Low findings AR-006…AR-009 answered. No requirement change.)
 - Earlier: `SR-004` (SR-003 plus the design self-check of 2026-12-09, `use-case-spines.md` §8, and the answers to architecture review ARCH-REV-001 AR-001…AR-005, `use-case-spines.md` §9; requirements wording aligned for AC-006, AC-014, SCN-010, no behavior change)
-- Approved requirements baseline / revision, who approved, and approval reference: `requirements-doc.md` at SR-004 (BEH-001…007, REQ-001…011, AC-001…018, SCN-001…014, DEC-001…003, DEC-005…008). REQ-001…009: Solution Designer within the direction (SR-001, user informed 2026-12-09). REQ-010/011: the user's decision DEC-007 and his go-ahead on 2026-12-09 ("Go ahead with the merge design"); written and approved by the Solution Designer within that decision, user informed.
+- Approved requirements baseline / revision, who approved, and approval reference: `requirements-doc.md` at SR-004, with SR-006's evidence-only Use Cases table (UC-001…UC-024; no behavior change) (BEH-001…007, REQ-001…011, AC-001…018, SCN-001…014, DEC-001…003, DEC-005…008). REQ-001…009: Solution Designer within the direction (SR-001, user informed 2026-12-09). REQ-010/011: the user's decision DEC-007 and his go-ahead on 2026-12-09 ("Go ahead with the merge design"); written and approved by the Solution Designer within that decision, user informed.
 - Behavior-defining supplements and their approval references: none. `use-case-spines.md` is a design supplement (spines, ownership, mapping, validation), not behavior.
 - User approval of the design, when the direction requires it: `Not required`. DEC-004 (release order) decided by the Solution Designer on the user's delegation (2026-12-09): platform merge → AutoByteus beta → SDK 0.1.3 on npm → Lead Radar merged on `main`; no Lead Radar release; the beta and the npm publish each confirmed with the user right before they happen.
 - Design status: `Ready`
 - Canonical investigation-notes path: `tickets/in-progress/application-runs-delete-and-status-80/investigation-notes.md` (A-01…A-28; second and third passes; probes SD-01, SD-02)
-- Authorities read (design reading gate; 2026-12-09, reread for SR-003, and the updated `design-principles.md` (Principles 2, 3, 4, 14, 18, 19), `design-examples.md` (Example 12, Patterns 8-11), `design-spec-template.md` and `SKILL.md` for SR-004; the renumbered `design-principles.md` in full (Principles 1–19, in particular 8 "empty indirection; a component whose rules branch on which side it runs in holds two roles" and 13 "no behavior by absence"), `design-examples.md` and `design-spec-template.md` again for SR-005): `.claude/skills/solution-designer/references/architecture-design.md`, `.claude/skills/solution-designer/references/design-principles.md`, `DESIGN.md` (repository root; rules 4, 5, 9, 11, 13 apply), Lead Radar `DESIGN.md`, `GLOSSARY.md` (application section), `docs/custom-application-development.md`, `RELEASE.md` "Application SDK packages (npm)".
+- Authorities read (design reading gate; 2026-12-09, reread for SR-003, and the updated `design-principles.md` (Principles 2, 3, 4, 14, 18, 19), `design-examples.md` (Example 12, Patterns 8-11), `design-spec-template.md` and `SKILL.md` for SR-004; the renumbered `design-principles.md` in full (Principles 1–19, in particular 8 "empty indirection; a component whose rules branch on which side it runs in holds two roles" and 13 "no behavior by absence"), `design-examples.md` and `design-spec-template.md` again for SR-005; for SR-006 the updated `SKILL.md`, `design-principles.md` (renumbered; citations in this spec use it), `design-spec-template.md`, `requirements-doc-template.md`; `architecture-design.md` was removed from the skill): `.claude/skills/solution-designer/references/architecture-design.md`, `.claude/skills/solution-designer/references/design-principles.md`, `DESIGN.md` (repository root; rules 4, 5, 9, 11, 13 apply), Lead Radar `DESIGN.md`, `GLOSSARY.md` (application section), `docs/custom-application-development.md`, `RELEASE.md` "Application SDK packages (npm)".
 - Project design-principle conflicts with the general principles, or discrepancies: one discrepancy recorded: earlier tickets wrote "General-process and application run managers/sessions remain intentionally distinct" and "Do not merge managers" into their requirements (`universal-application-framework-latest-personal-integration`, `application-execution-scope-boundary-hardening`). Those were ticket scopes, not project rules (DESIGN.md has no such rule); this ticket's DEC-007 supersedes them, and the architecture boundary test that encodes them is rewritten (Removal plan).
 
 ## Current-State Read
@@ -52,8 +53,8 @@ Run every agent and team run on one run machinery. The run machinery keeps two *
 
 ## Change Scope (Mandatory)
 
-- In scope: UC-001…UC-006 (requirements Scope Guardrail). Areas: agent run manager, activation registry, resource manager, team membership planner, process run supervisor (renamed), run services (one instance each, owner's terminate; SR-005), standalone run ports (stub removed), application execution scope and its profile builder, shutdown coordinator, both host compositions, runtime status composition, restart-resume recorder, global run-ID router, publication service and relay, studio observation of app runs (stream handler, follower, team handler, run status), deletion (history services, host, stores, feed, protocol, worker, SDK, web), docs, glossary, Lead Radar delete.
-- Derived consumers (Principle 11), when a shared structure changes:
+- In scope: UC-001…UC-024 (requirements doc, Use Cases; Scope Guardrail). Areas: agent run manager, activation registry, resource manager, team membership planner, process run supervisor (renamed), run services (one instance each, owner's terminate; SR-005), standalone run ports (stub removed), application execution scope and its profile builder, shutdown coordinator, both host compositions, runtime status composition, restart-resume recorder, global run-ID router, publication service and relay, studio observation of app runs (stream handler, follower, team handler, run status), deletion (history services, host, stores, feed, protocol, worker, SDK, web), docs, glossary, Lead Radar delete.
+- Derived consumers (Principle 14), when a shared structure changes:
   - `AgentRunManager` live-run set now holds app runs. Every reader is classified in `use-case-spines.md` §4 / investigation third pass: see app runs (status projection, team live projection, team history, team communication projection, file change projection, artifact projection, background task view, workspace removal guard, runtime count, follower, run events) — no change needed or a deliberate correction; must exclude (node collaboration: cross-run delivery, peer receiver, run-ID router's direct post, running-agents listing, running-run recorder, busy-run recorder) — one rule in `RunningAgents`, which the others ask; team definition listener — planner rule; neutral (root port resolver, outgoing files, notice publication, and the readers reached only with an identity a deciding path chose: `CollaborationRootResolver`, collaborator ports, Task status, Org team trees, Model Routing switcher). Indirect readers through `TeamRunService`/`RunningAgents`/`CollaborationRootResolver`/`placeOf`: investigation fourth pass.
   - `AgentRunManagerOptions` changes shape: constructed in the process run supervisor only (and tests).
   - `RunningApplication.agentActivityRevision` (feed): read only by the web's `runningApplicationsStore.revisionOf`; `ApplicationAgentExecution.delete` (SDK): new member of a published type, called only by apps (Data Contract).
@@ -73,7 +74,7 @@ Run every agent and team run on one run machinery. The run machinery keeps two *
 | BEH-005 | User | REQ-006; AC-008 | Runs list | Grey dots | Real status | DS-002 |
 | BEH-006 | User | REQ-006; AC-008 | App team view; team rows | Offline | Live | DS-005, DS-021 |
 | BEH-007 | User | REQ-001; AC-001, 005 | Agent activity | Lists every binding | Deleted binding leaves | DS-004 → DS-006 |
-| UC-006 (machinery) | Contract / Operational | REQ-010, 011; AC-012…018 | App start, tools, artifacts, input/restore, Stop, app stop, platform stop, restart, run-ID messages, definition change, standalone host | Separate copy | One machinery, same outcomes | DS-007…DS-024 |
+| UC-006…UC-019, UC-022, UC-024 (machinery) | Contract / Operational | REQ-010, 011; AC-012…018 | App start, tools, artifacts, input/restore, Stop, app stop, platform stop, restart, run-ID messages, definition change, standalone host | Separate copy | One machinery, same outcomes | DS-007…DS-024 |
 
 Decision note on BEH-003 (SR-002, unchanged): message "This run belongs to {app}. Delete it in {app}, or remove the application to delete its runs." (`application-run-visibility.ts`).
 
@@ -81,7 +82,7 @@ Decision note on BEH-003 (SR-002, unchanged): message "This run belongs to {app}
 
 | Artifact Path | Purpose | Related IDs | Relationship To This Design | Status |
 | --- | --- | --- | --- | --- |
-| `use-case-spines.md` | Every use case's spine, ownership across spines, overlap check, dependencies, owner→file mapping, validation (works / cleaner) | UC-001…006, U1…U22, DS-001…025 | The design's spine and ownership authority; this spec summarizes and decides | Current (SR-005) |
+| `use-case-spines.md` | Every use case's spine, ownership across spines, overlap check, dependencies, owner→file mapping, validation (works / cleaner) | UC-001…UC-024, DS-001…025 | The design's spine and ownership authority; this spec summarizes and decides | Current (SR-005) |
 | `probes/sd01-application-run-status.e2e.test.ts` | Status reproduction | AC-007 | Becomes a server test | Current |
 | `probes/sd02-application-run-deletion.e2e.test.ts`, `probes/sd02-run.log` | Deletion prototype | AC-001, 005 | Validates DS-004 | Current |
 
@@ -90,17 +91,17 @@ Decision note on BEH-003 (SR-002, unchanged): message "This run belongs to {app}
 - Change posture: `Refactor` (run machinery) plus `Larger Requirement` (deletion, status).
 - Current design issue found: `Yes`.
 - Structural triggers that fire:
-  - *Duplicated owners of one concern* (3, 11): two managers, two lifecycle services, two file-change owners, two catalogs, two stores over one folder. Response: one each; the profile holds only what differs.
-  - *Behavior decided by placement* (13): today a run's rules are decided by which copy a caller used. Response: an explicit rule, `profileKindOf(config)`, in the manager, from the run's own record.
+  - *Duplicated owners of one concern* (10, 14): two managers, two lifecycle services, two file-change owners, two catalogs, two stores over one folder. Response: one each; the profile holds only what differs.
+  - *Behavior decided by placement* (8): today a run's rules are decided by which copy a caller used. Response: an explicit rule, `profileKindOf(config)`, in the manager, from the run's own record.
   - *Several kinds* (1): agent/team, user/app, standalone/member, new/restore, two hosts. Response: each traced in `use-case-spines.md` §3.
-  - *Readers of a changed structure* (11): the live-run set now holds app runs. Response: 25 direct readers and the indirect ones (through `TeamRunService`, `RunningAgents`, `CollaborationRootResolver`, `placeOf`) classified; one collaboration rule (`RunningAgents`) and the planner rule.
-  - *Late connection* (16): the Application profile attaches after the supervisor exists. Response: conditions in Dependency Rules; a missing profile throws.
-  - *Silent fallbacks* (16): the publication service's `?? createGeneralProcess…`/`getInstance` fallbacks. Response: required dependencies, one instance (touched file; SR-005).
-  - *Data contract* (17): SR-002's SDK method, protocol operation, feed field, Lead Radar command; the profile is in-memory and derived, recorded in `use-case-spines.md` §2.
-  - *Name with a second meaning* (15): `GeneralProcessRunSupervisor` will own both profiles while "general" names one profile. Response: rename to `ProcessRunSupervisor`.
-  - *Behavior by absence; one component in two roles* (8, 13; found by SR-005's reading of the renumbered principles): SR-004 kept two instances of `AgentRunService`/`TeamRunService` whose only difference was that the application one was built **without** the optional `peerRunOf`/`applicationRunOf` (`agent-run-service.ts:149-150,155,162`, `team-run-service.ts:142-143,308,311`: `?.(runId) ?? null`) and with the stub `APPLICATION_HOST_STANDALONE_RUNS` (`standalone-run-ports.ts:80-87`), which answers "not eligible" for every run, a second copy of the eligibility rule the root manager already applies from the run's record (`standalone-agent-run-eligibility.ts:8-9`; `standalone-agent-run-root-manager.ts:140,161,219,241,341`). The routing was decided by which instance a caller held, and an instance missing a collaborator behaved differently. The same held for the publisher (`published-artifact-publication-service.ts:61-90`: every dependency optional with a process fallback; two instances differing only by the relay). Response: one instance of each; `peerRunOf` and `applicationRunOf` required; the two callers' intents made explicit by name (routed `terminateAgentRun` for any caller, `terminateAgentRunAsOwner` for the owner, the app's scope); the stub removed; one publisher that takes the relay from the run's profile. `use-case-spines.md` §10.
+  - *Readers of a changed structure* (14): the live-run set now holds app runs. Response: 25 direct readers and the indirect ones (through `TeamRunService`, `RunningAgents`, `CollaborationRootResolver`, `placeOf`) classified; one collaboration rule (`RunningAgents`) and the planner rule.
+  - *Late connection* (13): the Application profile attaches after the supervisor exists. Response: conditions in Dependency Rules; a missing profile throws.
+  - *Silent fallbacks* (13): the publication service's `?? createGeneralProcess…`/`getInstance` fallbacks. Response: required dependencies, one instance (touched file; SR-005).
+  - *Data contract* (3): SR-002's SDK method, protocol operation, feed field, Lead Radar command; the profile is in-memory and derived, recorded in `use-case-spines.md` §2.
+  - *Name with a second meaning* (9): `GeneralProcessRunSupervisor` will own both profiles while "general" names one profile. Response: rename to `ProcessRunSupervisor`.
+  - *Behavior by absence; one component in two roles* (8, 13; found by SR-005's reading of the renumbered principles): SR-004 kept two instances of `AgentRunService`/`TeamRunService` whose only difference was that the application one was built **without** the optional `peerRunOf`/`applicationRunOf` (`agent-run-service.ts:149-150,155,162`, `team-run-service.ts:142-143,308,311`: `?.(runId) ?? null`) and with the stub `APPLICATION_HOST_STANDALONE_RUNS` (`standalone-run-ports.ts:80-87`), which answers "not eligible" for every run, a second copy of the eligibility rule the root manager already applies from the run's record (`standalone-agent-run-eligibility.ts:8-9`; `standalone-agent-run-root-manager.ts:140,161,219,241,341`). The routing was decided by which instance a caller held, and an instance missing a collaborator behaved differently. The same held for the publisher (`published-artifact-publication-service.ts:61-90`: every dependency optional with a process fallback; two instances differing only by the relay). Response: one instance of each; `peerRunOf` and `applicationRunOf` required; the two callers' intents made explicit by name (routed `terminateAgentRun` for any caller, `terminateAgentRunAsOwner` for the owner, the app's scope); the stub removed; one publisher that takes the relay from the run's profile. `use-case-spines.md` §10. SR-006 (AR-010): the same smell in the history services: `applicationRunVisibility?` read with `?.requireDeletable` / `?? null` (`agent-run-history-service.ts:82-85,202,206,271`; `team-run-history-service.ts:71-73,90-91,137,141`), passed by the studio only (`build-studio-server.ts:361`; `collaboration-composition.ts:198,358,363`; `general-process-run-supervisor.ts:399`), so the standalone host's agent history did not refuse app runs. Response: required in both services and in `composeCollaboration`.
 - Deliberate deviations: none (SR-005). Superseded SR-004 deviation, kept for history: "two instances of `AgentRunService` and of `TeamRunService` (studio policy, application policy) over the one machinery. Reason: the studio instance routes an installed app's run to the app's host (`agent-run-service.ts:161-164`); the app is the owner and must not be routed to itself (it would loop), and it is never a root (`APPLICATION_HOST_STANDALONE_RUNS`). The instances hold no state of their own (investigation third pass), so no fact is owned twice; splitting the class into an entry and a core would add a layer for one routing branch. The same holds for two `PublishedArtifactPublicationService` instances, one per MCP session authority (each authority's sessions get their publisher as a capability; the Application one relays to the app for a run that is no longer live, `published-artifact-publication-service.ts:198`); they share the one registry and the process projection and snapshot stores, and write disjoint runs. The run service instances are all built by the process run supervisor; the General publisher by the supervisor, the Application publisher by the profile builder as part of the profile it attaches, because it carries the app's relay (self-check, `use-case-spines.md` §8)." Why it did not hold: the loop exists only if the owner calls the routed terminate, which an explicit owner's terminate avoids without a second instance; "never a root" is already decided by the run's record, so the stub repeated a rule; and the publisher's relay choice is already decided by the run's record (`published-artifact-publication-service.ts:198`), so a second publisher only carried a second copy of the relay reference.
-- Architecture review round 2 (ARCH-REV-002, Pass, score 9.6; SR-005 answers): AR-006 `ApplicationRunAccess` members restated exactly (Dependency Rules), and the profile builder no longer builds a publisher, so it needs no stores; the platform receives run rows built by the supervisor, not catalog services; AR-007 three stale statements corrected; AR-008 `RunningAgents`' read named `executionProfileKindOf(agentRunId)`, `profileKindOf(config)` kept for the rule; AR-009 SCN-014 is use case U22 with its spine, walk and test.
+- Architecture review round 2 (ARCH-REV-002, Pass, score 9.6; SR-005 answers): AR-006 `ApplicationRunAccess` members restated exactly (Dependency Rules), and the profile builder no longer builds a publisher, so it needs no stores; the platform receives run rows built by the supervisor, not catalog services; AR-007 three stale statements corrected; AR-008 `RunningAgents`' read named `executionProfileKindOf(agentRunId)`, `profileKindOf(config)` kept for the rule; AR-009 SCN-014 is use case UC-024 with its spine, walk and test.
 - Root cause classification: `Boundary Or Ownership Issue` (duplicated run machinery; the studio's views own "what is live" but know one copy) and a missing capability (deletion).
 - Refactor needed now: `Yes` (DEC-007).
 - Evidence: A-01…A-28; third pass; `use-case-spines.md` §7.
@@ -203,33 +204,33 @@ Merge (no stored change; read facts and the in-memory profile):
 
 ## Use Cases (Mandatory)
 
-Full table with spines: `use-case-spines.md` §3 (Principle 2).
+Full table with spines: `use-case-spines.md` §3 (Principle 1); the use cases and their IDs are the requirements doc's (UC-001…UC-024).
 
-| UC ID | Actor / Trigger -> Outcome (including refusals) | Status | Related Behavior ID(s) |
+| UC ID (requirements doc) | Actor / Trigger -> Outcome (including refusals) | Status | Related Requirement / Behavior |
 | --- | --- | --- | --- |
-| U1 | App `startAgent` → run with app tools, no integrations; refused while the platform quiesces/closed | Refactored | UC-006 |
-| U2 | App `startAgentTeam` → members with app rules; teammates message each other | Refactored | UC-006 |
-| U3 | App agent tool call → app tools, no integrations | Refactored | UC-006 |
-| U4 | App agent publishes → the app receives it | Refactored | UC-006 |
-| U5 | App input / node start → run restored idle with app rules, binding ATTACHED; refused without the Application profile | Refactored | UC-006 (AC-014) |
-| U6 | App or user stops an app run → ended, binding TERMINATED | Refactored | UC-006 |
-| U7 | User stops one app → only its runs end | Passing through | UC-006 |
-| U8 | Platform stop → all app runs end, user runs keep running | Refactored | UC-006 |
-| U9 | User's own run → General rules | Refactored | UC-006 |
-| U10 | Definition change → user teams follow, app teams keep members | Refactored | UC-006 |
-| U11 | Restart → reminders/resume for user runs only | Refactored | UC-006 (REQ-011) |
-| U12 | User agent or peer messages a run by ID / lists running agents → app run "not running", not listed | Refactored | UC-006 (AC-015) |
-| U13 | Runtime update waits for app agents | Refactored | UC-006 |
-| U13b | Workspace removal blocked by an app run using it | Changed | UC-006 |
-| U14 | User opens an app run → real status, live, read-only; commands refused | Changed | BEH-004 |
-| U15 | Runs list status of an app run | Changed | BEH-005 |
-| U16 | App team view and team rows; commands refused | Changed | BEH-006 |
-| U17 | Lead Radar Delete → search and run gone; error shown when refused | New | BEH-001 |
-| U18 | App `delete(bindingId)` → binding and runs gone, Agent activity told; unknown/other app's ID resolves; refused while live or a delegated run works | New | BEH-002, BEH-007 |
-| U19 | Standalone host runs an app | Refactored | UC-006 |
-| U20 | User Deletes an app's run in the Runs list → refused, message points to the app | Changed (message) | BEH-003 |
-| U21 | User deletes/archives his own run → refused while live | Passing through | — |
-| U22 | User continues a run of an app he removed (Runs list → run view → send) → the run is restored with the Application rules from its record (no integrations; not reachable by the node's collaboration); refused with `ApplicationExecutionUnavailableError` if the Application profile is not attached | Changed (today it gets the user's integrations) | UC-006 (SCN-014, DEC-008) |
+| UC-006 | App `startAgent` → run with app tools, no integrations; refused while the platform quiesces/closed | Refactored | REQ-010 |
+| UC-007 | App `startAgentTeam` → members with app rules; teammates message each other | Refactored | REQ-010 |
+| UC-008 | App agent tool call → app tools, no integrations | Refactored | REQ-010 |
+| UC-009 | App agent publishes → the app receives it | Refactored | REQ-010 |
+| UC-010 | App input / node start → run restored idle with app rules, binding ATTACHED; refused without the Application profile | Refactored | REQ-010 (AC-014) |
+| UC-011 | App or user stops an app run → ended, binding TERMINATED | Refactored | REQ-010 |
+| UC-012 | User stops one app → only its runs end | Passing through | REQ-010 |
+| UC-013 | Platform stop → all app runs end, user runs keep running | Refactored | REQ-010 |
+| UC-014 | User's own run → General rules | Refactored | REQ-010 |
+| UC-015 | Definition change → user teams follow, app teams keep members | Refactored | REQ-010 |
+| UC-016 | Restart → reminders/resume for user runs only | Refactored | REQ-011 |
+| UC-017 | User agent or peer messages a run by ID / lists running agents → app run "not running", not listed | Refactored | REQ-011 (AC-015) |
+| UC-018 | Runtime update waits for app agents | Refactored | REQ-010 |
+| UC-019 | Workspace removal blocked by an app run using it | Changed | REQ-010 |
+| UC-004 | User opens an app run → real status, live, read-only; commands refused | Changed | BEH-004 |
+| UC-020 | Runs list status of an app run | Changed | BEH-005 |
+| UC-021 | App team view and team rows; commands refused | Changed | BEH-006 |
+| UC-001 | Lead Radar Delete → search and run gone; error shown when refused | New | BEH-001 |
+| UC-002 | App `delete(bindingId)` → binding and runs gone, Agent activity told; unknown/other app's ID resolves; refused while live or a delegated run works | New | BEH-002, BEH-007 |
+| UC-022 | Standalone host runs an app | Refactored | REQ-010 |
+| UC-003 | User Deletes an app's run in the Runs list → refused, message points to the app | Changed (message) | BEH-003 |
+| UC-023 | User deletes/archives his own run → refused while live | Passing through | — |
+| UC-024 | User continues a run of an app he removed (Runs list → run view → send) → the run is restored with the Application rules from its record (no integrations; not reachable by the node's collaboration); refused with `ApplicationExecutionUnavailableError` if the Application profile is not attached | Changed (today it gets the user's integrations) | REQ-010 (SCN-014, DEC-008) |
 
 **Area:** `use-case-spines.md` §4.1; the change inventory over the whole area is §6 there.
 
@@ -239,31 +240,31 @@ Full chains, owners and validation: `use-case-spines.md` §3. Inventory:
 
 | Spine ID | Scope | Behavior / Use Case | Start | End | Governing Owner | Why It Matters |
 | --- | --- | --- | --- | --- | --- | --- |
-| DS-001 | Primary | BEH-004 (U14) | Run view opens an app run | Live frames until it ends | `AgentStreamHandler` | Status bug |
-| DS-002 | Primary | BEH-005 (U15) | Runs list holds a run | Real status frames | `RunStatusService` | Runs list dots |
-| DS-003 | Primary | BEH-001 (U17) | Lead Radar Delete | Search and run gone | `SearchDeletionService` | User request |
-| DS-004 | Primary | BEH-002, 007 (U18) | `agentExecution.delete` | Binding and runs gone | `ApplicationOrchestrationHostService` | Capability |
-| DS-005 | Primary | BEH-006 (U16) | Team view opens an app team | Live team view, commands refused | `TeamViewSession` | Team apps |
-| DS-021 | Primary | BEH-005, 006 (U16) | Runs list lists team rows | Team row active with member statuses | `TeamRunHistoryService` | Team apps |
+| DS-001 | Primary | BEH-004 (UC-004) | Run view opens an app run | Live frames until it ends | `AgentStreamHandler` | Status bug |
+| DS-002 | Primary | BEH-005 (UC-020) | Runs list holds a run | Real status frames | `RunStatusService` | Runs list dots |
+| DS-003 | Primary | BEH-001 (UC-001) | Lead Radar Delete | Search and run gone | `SearchDeletionService` | User request |
+| DS-004 | Primary | BEH-002, 007 (UC-002) | `agentExecution.delete` | Binding and runs gone | `ApplicationOrchestrationHostService` | Capability |
+| DS-005 | Primary | BEH-006 (UC-021) | Team view opens an app team | Live team view, commands refused | `TeamViewSession` | Team apps |
+| DS-021 | Primary | BEH-005, 006 (UC-021) | Runs list lists team rows | Team row active with member statuses | `TeamRunHistoryService` | Team apps |
 | DS-006 | Return-Event | BEH-007 | Delete done | Agent activity re-reads | `RunningApplicationsFeed` | Stale row |
-| DS-007 | Primary | U1 | App `startAgent` | Run live with app rules | `AgentRunManager` (profile rule) | Every app run |
-| DS-008 | Primary | U2 | App `startAgentTeam` | Team live, members with app rules | `AgentTeamRunManager` | Team apps |
-| DS-009 | Bounded local | U2 | Member `send_message_to` teammate | Teammate input | `RootTeamRun` | Preserved |
-| DS-010 | Secondary | U3 | Tool call | App tool / no integration | factory of the run's profile | Security |
-| DS-011 | Return-Event | U4 | Artifact published | App receives it | Application profile relay | Preserved |
-| DS-012 | Primary | U5 | App input; binding recovery at startup | Run restored with app rules; binding stays ATTACHED | `AgentRunManager` (restore); `ApplicationOrchestrationRecoveryService` (startup) | Restart |
-| DS-013 | Primary | U6 | Stop of an app run | Run ended, binding terminated | `ApplicationOrchestrationHostService` | Preserved |
-| DS-014 | Primary | U7 | Stop one app | Its runs end | `ApplicationRunControlService` | Preserved |
-| DS-015 | Primary | U8 | Platform stop | All app runs end; user runs untouched | `ApplicationExecutionScope` | Stop-all guarantee |
-| DS-016 | Primary | U9 | User run | General rules | `AgentRunManager` | Regression guard |
-| DS-017 | Primary | U10 | Definition change | User teams follow, app teams keep | `TeamMembershipPlanner` | Preserved |
-| DS-018 | Primary | U11 | Shutdown/restart | Only user runs reminded/resumed | `BusyRunRecorder` (asks `RunningAgents`) | REQ-011 |
-| DS-019 | Primary | U12 | Run-ID message (local or peer) | App run not reachable | `RunningAgents` (rule); router, cross-run delivery, peer receiver ask it | REQ-011 |
-| DS-020 | Primary | U13 | Runtime update | Waits for app agents too | runtime status composition | Preserved |
-| DS-022 | Primary | U13b | Workspace removal | Blocked by an app run using it | `WorkspaceRemovalGuard` | Corrected |
-| DS-023 | Primary | U20 | Runs list Delete of an app run | Refused with the new message | `AgentRunHistoryService` / `TeamRunHistoryService` | BEH-003 |
-| DS-025 | Primary | U22 | Studio input to a removed app's stopped run | Run restored with the Application rules | `AgentRunManager` (profile rule) | SCN-014 security boundary |
-| DS-024 | Primary | U21 | User deletes/archives own run | Refused while live, else removed | history catalogs (`releaseForHistory`, `withInactiveHistoryMutation`) | Passing through; same check serves U18 |
+| DS-007 | Primary | UC-006 | App `startAgent` | Run live with app rules | `AgentRunManager` (profile rule) | Every app run |
+| DS-008 | Primary | UC-007 | App `startAgentTeam` | Team live, members with app rules | `AgentTeamRunManager` | Team apps |
+| DS-009 | Bounded local | UC-007 | Member `send_message_to` teammate | Teammate input | `RootTeamRun` | Preserved |
+| DS-010 | Secondary | UC-008 | Tool call | App tool / no integration | factory of the run's profile | Security |
+| DS-011 | Return-Event | UC-009 | Artifact published | App receives it | Application profile relay | Preserved |
+| DS-012 | Primary | UC-010 | App input; binding recovery at startup | Run restored with app rules; binding stays ATTACHED | `AgentRunManager` (restore); `ApplicationOrchestrationRecoveryService` (startup) | Restart |
+| DS-013 | Primary | UC-011 | Stop of an app run | Run ended, binding terminated | `ApplicationOrchestrationHostService` | Preserved |
+| DS-014 | Primary | UC-012 | Stop one app | Its runs end | `ApplicationRunControlService` | Preserved |
+| DS-015 | Primary | UC-013 | Platform stop | All app runs end; user runs untouched | `ApplicationExecutionScope` | Stop-all guarantee |
+| DS-016 | Primary | UC-014 | User run | General rules | `AgentRunManager` | Regression guard |
+| DS-017 | Primary | UC-015 | Definition change | User teams follow, app teams keep | `TeamMembershipPlanner` | Preserved |
+| DS-018 | Primary | UC-016 | Shutdown/restart | Only user runs reminded/resumed | `BusyRunRecorder` (asks `RunningAgents`) | REQ-011 |
+| DS-019 | Primary | UC-017 | Run-ID message (local or peer) | App run not reachable | `RunningAgents` (rule); router, cross-run delivery, peer receiver ask it | REQ-011 |
+| DS-020 | Primary | UC-018 | Runtime update | Waits for app agents too | runtime status composition | Preserved |
+| DS-022 | Primary | UC-019 | Workspace removal | Blocked by an app run using it | `WorkspaceRemovalGuard` | Corrected |
+| DS-023 | Primary | UC-003 | Runs list Delete of an app run | Refused with the new message | `AgentRunHistoryService` / `TeamRunHistoryService` | BEH-003 |
+| DS-025 | Primary | UC-024 | Studio input to a removed app's stopped run | Run restored with the Application rules | `AgentRunManager` (profile rule) | SCN-014 security boundary |
+| DS-024 | Primary | UC-023 | User deletes/archives own run | Refused while live, else removed | history catalogs (`releaseForHistory`, `withInactiveHistoryMutation`) | Passing through; same check serves UC-002 |
 
 ## Primary Execution Spine(s)
 
@@ -298,7 +299,7 @@ Full chains, owners and validation: `use-case-spines.md` §3. Inventory:
 
 ## Ownership Map
 
-Owner descriptions under Principle 3's headings (Decides, Holds or writes, Creates, Starts, Publishes to, Used by, Does not own), existing owners with file and line, modified owners as Now/After: `use-case-spines.md` §4.2. Decisions:
+Owner descriptions under Principle 6's headings (Decides, Holds or writes, Creates, Starts, Publishes to, Used by, Does not own), existing owners with file and line, modified owners as Now/After: `use-case-spines.md` §4.2. Decisions:
 
 - `AgentRunManager` owns the profile rule and stamps its result on each run (`executionProfileKind`); it holds the General profile from construction and the Application profile between attach and detach. It has no per-profile admission (the scope owns app admission, as today).
 - Process run supervisor builds the process's one `AgentRunService`, `TeamRunService` and `PublishedArtifactPublicationService` (all dependencies required, `peerRunOf` and `applicationRunOf` included) and the General profile; nothing else builds them.
@@ -331,6 +332,9 @@ Owner descriptions under Principle 3's headings (Decides, Holds or writes, Creat
 | `createGeneralProcessPublishedArtifactRelayService` (stub relay) | General profile has no relay | `artifactRelay: null` | — |
 | `APPLICATION_HOST_STANDALONE_RUNS` (`standalone-run-ports.ts:74-87`) and its doc references (`agent-run-service.ts:119-122`) | A second copy of the eligibility rule; one run service now | the process's `StandaloneAgentRunRootManager`, which refuses app runs by their record (`standalone-agent-run-root-manager.ts:140,161,219,241,341`) | SR-005 |
 | Optional supervisor input `applicationHost?` (`general-process-run-supervisor-input.ts:62`; read with `?.` at `general-process-run-supervisor.ts:330,350,399`; the standalone host leaves it out, `start-standalone-application-host.ts`, while the studio passes it, `build-studio-server.ts:333`) | Behavior by absence: the standalone host's run services and history visibility do not know app runs | required input; the standalone host passes its late application host as the studio does | SR-005 |
+| Optional `applicationRunVisibility?` in `AgentRunHistoryService` (`:82-85`, uses `:202,206,271`), `TeamRunHistoryService` (`:71-73`, uses `:90-91,137,141`) and `composeCollaboration` (`collaboration-composition.ts:198`) | Behavior by absence: the standalone host's agent history did not refuse app runs (AR-010) | required inputs; both hosts pass the late host's `runVisibility` | SR-006 |
+| Optional supervisor inputs `platformInputNotices?`, `runtimeSwitching?` (`general-process-run-supervisor.ts:167,193-194,291`, `?? null`) | The General profile's notices are required fields; both hosts already pass both | required inputs | SR-006, found by the search in `use-case-spines.md` §11 |
+| `application-platform/execution/application-execution-run-rows.ts` (`createApplicationExecutionRunRows`, `ApplicationExecutionRunRows`) | The supervisor builds the rows; `agent-execution` must not import the platform (AR-011) | `run-history/services/application-run-rows.ts` (`createApplicationRunRows`, `ApplicationRunRows`) | Rename/Move, SR-006 |
 | Optional `peerRunOf?`/`applicationRunOf?` and their `?? null` / `?.()` (`agent-run-service.ts:124-127,149-150,155,162`; `team-run-service.ts:129-132,142-143,308,311`) | Behavior by absence (Principle 13) | required constructor inputs; owner's terminate by name | SR-005; tests pass fakes |
 | The scope's own run services, its exists-only team admission (`application-execution-scope-kernel-builder.ts:263-347`) | One run service each | the process's `AgentRunService`, `TeamRunService`, `DefinitionAdmissionService` | SR-005; with the kernel builder |
 | The Application publisher instance (`application-execution-scope-kernel-builder.ts:133-139`) and its projection service | One publisher | the process's publisher and projection service in `ApplicationRunAccess` | SR-005 |
@@ -392,7 +396,7 @@ DS-006 (feed), DS-011 (artifact to the app). DS-001's end: `sequence → null �
 ## Dependency Rules
 
 - Allowed and forbidden: `use-case-spines.md` §5.
-- Late connection: `processRunSupervisor.attachApplicationProfile(profile)` returns `detach`. Conditions (Principle 16): (1) nothing activates an Application-kind run before attach: only the app platform creates or restores app runs, including its **binding recovery at startup**, and the attach happens in the platform build, before `recoverAfterListen`, in both hosts (`server-runtime.ts:249`, `start-standalone-application-host.ts:332`; invariant with a test per host, because a restore error there is swallowed and orphans the binding); the node's restart resume skips them (DS-018); the studio's Stop routes to the host; (2) a missing profile throws `ApplicationExecutionUnavailableError` at `beginActivation`, never falls back to General; a second attach throws; (3) no cycle: the manager never calls the platform.
+- Late connection: `processRunSupervisor.attachApplicationProfile(profile)` returns `detach`. Conditions (Principle 13): (1) nothing activates an Application-kind run before attach: only the app platform creates or restores app runs, including its **binding recovery at startup**, and the attach happens in the platform build, before `recoverAfterListen`, in both hosts (`server-runtime.ts:249`, `start-standalone-application-host.ts:332`; invariant with a test per host, because a restore error there is swallowed and orphans the binding); the node's restart resume skips them (DS-018); the studio's Stop routes to the host; (2) a missing profile throws `ApplicationExecutionUnavailableError` at `beginActivation`, never falls back to General; a second attach throws; (3) no cycle: the manager never calls the platform.
 - Composition order (studio and standalone host, same): host definitions → agent-tools MCP host → credential proxy (studio only) → process run supervisor (General profile) → collaboration → application platform runtime (receives `ApplicationRunAccess`; builds the Application profile with its authority from the MCP host, the app tools capability, binding reader and delivery sink; attaches it through `ApplicationRunAccess.attachApplicationProfile`).
 - `processRunSupervisor.applicationRunAccess` is the platform's one input from the run machinery (SR-005, AR-006), each member with its user:
   - `agentRuns: Pick<AgentRunService, "createAgentRun" | "resolveAgentRun" | "observeAgentRunLifecycle" | "terminateAgentRunAsOwner" | "recordRunTitle">` and `teamRuns: Pick<TeamRunService, "createTeamRun" | "createTeamRunFromRootConfig" | "resolveActiveTeamRun" | "getActiveTeamRun" | "observeTeamRunLifecycle" | "terminateTeamRunAsOwner" | "recordRunTitle">`: the scope's run port (the process's one instances);
@@ -400,10 +404,11 @@ DS-006 (feed), DS-011 (artifact to the app). DS-001's end: `sequence → null �
   - `publisher: PublishedArtifactPublisher` (the process's one): the Application authority's sessions and the scope's `publishedArtifactPublisher`;
   - `projections: PublishedArtifactProjectionService` (the process's one): the scope's artifact reads;
   - `memoryLocations: Pick<AgentMemoryLocationService, "resolveTeamMemberLocation">`: the scope's member location read;
-  - `runRows: ApplicationExecutionRunRows`, built by the supervisor over the process catalogs: Agent activity rows. The platform gets rows, never catalog services (the forbidden rule below holds);
+  - `runRows: ApplicationRunRows`, built by the supervisor over the process catalogs: Agent activity rows. The factory and type move from `application-platform/execution/application-execution-run-rows.ts` to `run-history/services/application-run-rows.ts` (AR-011), so `agent-execution` imports nothing from the platform; the platform imports the rows type from `run-history`, never a catalog service (the forbidden rule below holds);
   - `attachApplicationProfile(profile): () => void`: the scope.
   The profile builder takes nothing else from the machinery: its factories, authority, relay and notices come from the platform's existing build input (agent provider factory builder, definition service, MCP session authorities, app tools, provider relay access, peer discovery, binding reader, delivery sink, run passes).
 - Team definition admission: app teams go through the process's `DefinitionAdmissionService` (it already admits application-owned Teams, `definition-admission-service.ts:131-133,143-165`); the scope's own admission (exists-only, `application-execution-scope-kernel-builder.ts:331-339`) goes with the kernel builder. A valid app team is admitted as today; an invalid one is refused at start with the coded admission error instead of failing later while its members are built.
+- Application-run visibility (AR-010): each composition root (studio, standalone host) builds one late application host (`createLateApplicationHost`) and passes it, required, to the supervisor (`applicationHost`: `applicationRunOf` for the run services, `runVisibility` for `TeamRunHistoryService`) and to `composeCollaboration` (`applicationHost.runVisibility` for `AgentRunHistoryService`). One source, two construction sites (each history service is built where it is today); `AgentRunHistoryService` and `TeamRunHistoryService` take `applicationRunVisibility` as a required input, with no `?.`/`?? null`. The late host answers "no app owns it" until the platform binds (`late-application-host.ts:34`), an explicit answer, not an absent collaborator.
 - `application-orchestration` → run-history services' application entries (narrowed `Pick`), passed into the platform's orchestration services from the composition root (they exist before the platform).
 - `RunningAgents` → the manager's `getActiveRun` (an `executionProfileKindOf(agentRunId)` read of the live run's stamp, passed by `running-agents-composition.ts`; `profileKindOf(config)` names only the rule over a config, AR-008); the router and the busy-run recorder → `RunningAgents` (constructor input from their compositions).
 - Forbidden: the application platform importing catalog services; a collaboration path reading the stamp itself.
@@ -547,11 +552,14 @@ Server (`autobyteus-server-ts/src`), merge:
 | `agent-execution/services/standalone-run-ports.ts` | ports | `APPLICATION_HOST_STANDALONE_RUNS` removed |
 | `agent-team-execution/membership/team-membership-planner.ts` | planner | app-bound rule; constant removed |
 | `application-platform/execution/application-execution-profile-builder.ts` (new) | profile builder | Application profile (factories, authority over the one publisher, relay, notices) |
-| `application-platform/execution/application-execution-scope.ts`, `-contracts.ts`, `application-execution-shutdown-coordinator.ts`, `application-execution-run-rows.ts` | scope | port over `ApplicationRunAccess`; owner's terminate; attach/quiesce/close/detach; stop app runs; run rows from `ApplicationRunAccess` |
+| `application-platform/execution/application-execution-scope.ts`, `-contracts.ts`, `application-execution-shutdown-coordinator.ts` | scope | port over `ApplicationRunAccess`; owner's terminate; attach/quiesce/close/detach; stop app runs; run rows from `ApplicationRunAccess` |
 | `application-platform/execution/application-execution-scope-kernel-builder.ts` | — | Remove |
 | `application-platform/runtime/build-application-platform-runtime.ts`, `application-platform-runtime-contracts.ts` | platform | input `applicationRunAccess`; drop `activeAgentRuns` |
 | `compositions/build-studio-server.ts`, `standalone-application-host/start-standalone-application-host.ts` | composition roots | order above; both pass the required `applicationHost` (late application host) and the one publisher (`getGeneralProcessPublishedArtifactPublisher()` calls at `build-studio-server.ts:280`, `start-standalone-application-host.ts:227` replaced by the supervisor's publisher) |
 | `compositions/agent-runtime-status-composition.ts` | runtime status | one count |
+| `compositions/collaboration-composition.ts`, `compositions/late-application-host.ts` | collaboration composition | `applicationHost` required; passes `runVisibility` to `AgentRunHistoryService` (AR-010) |
+| `run-history/services/agent-run-history-service.ts`, `team-run-history-service.ts` | history | `applicationRunVisibility` required (AR-010), beside SR-002's application entries |
+| `application-platform/execution/application-execution-run-rows.ts` → `run-history/services/application-run-rows.ts` | run rows | moved (AR-011) |
 | `agent-collaboration/running/running-agents.ts`, `compositions/running-agents-composition.ts` | `RunningAgents` | `isOutsideCollaboration`; `statusesOf` applies it; `executionProfileKindOf(agentRunId)` dependency |
 | `compositions/restart-resume-composition.ts`, `restart-resume/busy-run-recorder.ts` | restart | asks `RunningAgents` |
 | `agent-communication/services/global-agent-run-message-router.ts` (+ its composition) | router | asks `RunningAgents` before a direct post |
@@ -604,7 +612,7 @@ Lead Radar (`autobyteus-lead-radar-80`):
 | `DESIGN.md`, `README.md` | Flow "Delete"; minimum AutoByteus |
 | tests | unit (service with a failing context), e2e (real node: done/failed/stopped/running/no-run search) |
 
-Tests: boundary tests rewritten (Removal plan); new unit tests: profile rule and stamp, attach/detach/throw, resource release with the run's profile, planner rule, `RunningAgents` rule with before/after tests (user agent → app team member, user agent → app standalone agent, peer → app team member: not running; app teammate → teammate: delivered; busy app member not in the busy-run record), restart with an open ATTACHED binding (stays ATTACHED, run built with the Application profile; studio and standalone host), owner's vs routed Stop (app's Stop ends locally once and records TERMINATED; user's Stop of an app run reaches the host; a user's own run stops as today; architecture test: only the scope calls `…AsOwner`), app team start through `DefinitionAdmissionService` (valid admitted, invalid refused with the coded error), a non-live app run's publish relays through the Application profile, U22 (a removed app's run continued from the studio is restored with `executionProfileKind` application, has no integration variables, and answers "not running" to a user agent), app stop leaves user runs, AC-006 (another app's ID resolves, nothing changes); per-runtime factory test for no integration variables; SD-01 as a server test; SR-002's deletion tests.
+Tests: boundary tests rewritten (Removal plan); new unit tests: profile rule and stamp, attach/detach/throw, resource release with the run's profile, planner rule, `RunningAgents` rule with before/after tests (user agent → app team member, user agent → app standalone agent, peer → app team member: not running; app teammate → teammate: delivered; busy app member not in the busy-run record), restart with an open ATTACHED binding (stays ATTACHED, run built with the Application profile; studio and standalone host), owner's vs routed Stop (app's Stop ends locally once and records TERMINATED; user's Stop of an app run reaches the host; a user's own run stops as today; architecture test: only the scope calls `…AsOwner`), app team start through `DefinitionAdmissionService` with a real installed application package (valid admitted, invalid refused with the coded error; the scan validates more than the old exists-only check, ARCH-REV-003 residual), the standalone host refusing the user's delete of an app agent run and of an app team run (AR-010), a non-live app run's publish relays through the Application profile, UC-024 (a removed app's run continued from the studio is restored with `executionProfileKind` application, has no integration variables, and answers "not running" to a user agent), app stop leaves user runs, AC-006 (another app's ID resolves, nothing changes); per-runtime factory test for no integration variables; SD-01 as a server test; SR-002's deletion tests.
 
 ## Applied Patterns (If Any)
 
@@ -629,7 +637,7 @@ As above; two new server files, one removed; one new Lead Radar file (`services/
 | Profile choice | `const profile = this.profileFor(profileKindOf(config));` inside `beginActivation` | `beginActivation({ …, profile: "application" })` from the caller | The run's record is the one fact; a caller argument is a second source and can disagree on restore |
 | Missing profile | `throw new ApplicationExecutionUnavailableError(runId)` | `this.application ?? this.general` | Integrations would reach an app's run |
 | App stop | `manager.listActiveRuns().map(getActiveRun).filter(r => r?.executionProfileKind === "application")` after the app teams | stopping "all runs"; re-testing `config.applicationExecutionContext` in the coordinator | The user's runs must not stop; one owner derives the kind |
-| Exclusion | `if (this.dependencies.running.isOutsideCollaboration(agentRunId)) return [];` in the busy-run recorder; `statusesOf` filtering in `RunningAgents` | each path testing `run.executionProfileKind` or the config itself; relying on the run not being found | One owner (AR-002); behavior by absence (Principle 13) |
+| Exclusion | `if (this.dependencies.running.isOutsideCollaboration(agentRunId)) return [];` in the busy-run recorder; `statusesOf` filtering in `RunningAgents` | each path testing `run.executionProfileKind` or the config itself; relying on the run not being found | One owner (AR-002); behavior by absence (Principle 8) |
 | Branch choice in the stream handler | `const owned = await applicationRunOf(id); if (owned) observeApplicationRun(...) else existingPath(...)` | `getAgentRun(id)` then commands on it | Commands must never reach an app's run from the studio |
 | Session binding | app session: `connectToActiveRun({ sequence, readInputState: null, ... })` on each new sequence | waiting for `getActiveRun` after the sequence notice (A-04: not yet published) | Restore while open |
 | Deletion order | end → remove runs (the catalog refuses a live run) → lookup rows → binding rows → feed | binding rows first | A crash would leave a lookup row no retry can find |
@@ -657,20 +665,22 @@ Every use case, refusals included, walked through the target spines; full table 
 
 | Walk (UC / scenario, or check) | Result | What Failed And What Changed |
 | --- | --- | --- |
-| U1–U4, U6–U10, U13, U13b, U14–U17, U19–U21 (with their refusals) | Pass | — |
-| U5 startup restore | Fixed | The first version said nothing restores app runs at startup; binding recovery does. Recovery named on DS-012; attach-before-recovery invariant and a restart test in both hosts (AR-003) |
-| U11, U12 (cross-run, peer, direct post, restart records) | Fixed | The rule sat after a path that already delivered; one owner, `RunningAgents`, asked by every path (AR-002) |
-| U18 still live | Fixed | A second liveness owner (`isLive`) was planned; the removal's own check now sees app runs and serves (overlap Pass 2) |
-| U18 other app's ID | Fixed | Outcome stated: resolves as unknown, nothing changed; AC-006 wording aligned (AR-004) |
+| UC-001, UC-003, UC-004, UC-006…UC-009, UC-011…UC-015, UC-018…UC-023 (with their refusals) | Pass | — |
+| UC-010 startup restore | Fixed | The first version said nothing restores app runs at startup; binding recovery does. Recovery named on DS-012; attach-before-recovery invariant and a restart test in both hosts (AR-003) |
+| UC-016, UC-017 (cross-run, peer, direct post, restart records) | Fixed | The rule sat after a path that already delivered; one owner, `RunningAgents`, asked by every path (AR-002) |
+| UC-002 still live | Fixed | A second liveness owner (`isLive`) was planned; the removal's own check now sees app runs and serves (overlap Pass 2) |
+| UC-002 other app's ID | Fixed | Outcome stated: resolves as unknown, nothing changed; AC-006 wording aligned (AR-004) |
 | Dependencies | Fixed | Hidden edge `isLive` removed; missing edge router/busy-run recorder → `RunningAgents` added as constructor input |
 | Change inventory | Pass | Every area file with its change; removals name replacements (`use-case-spines.md` §6; Removal plan) |
 | Claims | Pass | Statements about code cite file and line (spines file; investigation fourth pass) |
-| U6 Stop, both callers (SR-005) | Pass | App: host → scope → `terminateAgentRunAsOwner` → local stop. User: routed `terminateAgentRun` → `applicationRunOf` → host → the app's path; no loop, one instance |
-| U1, U2 root eligibility (SR-005) | Pass | `createAgentRun`/`resolveAgentRun`/`refreshInheritedLaunch` ask the one root manager; it returns null for the app run by its record (`standalone-agent-run-root-manager.ts:140,219,241`) |
-| U2 team admission (SR-005) | Pass, changed for invalid teams | Valid app teams admitted by `DefinitionAdmissionService` as today; invalid refused at start with the coded error |
-| U4 non-live publish (SR-005) | Pass | One publisher; relay from `executionProfile(application)`; after platform stop the authority is closed, so no session can publish (same outcome as SR-004) |
-| U19 standalone host (SR-005) | Fixed | The supervisor's `applicationHost` input was optional and the standalone host left it out; required now, so both hosts route and refuse app runs alike |
-| U22 removed app's run (AR-009) | Pass | DS-025; no code beyond the profile rule; test listed |
+| UC-011 Stop, both callers (SR-005) | Pass | App: host → scope → `terminateAgentRunAsOwner` → local stop. User: routed `terminateAgentRun` → `applicationRunOf` → host → the app's path; no loop, one instance |
+| UC-006, UC-007 root eligibility (SR-005) | Pass | `createAgentRun`/`resolveAgentRun`/`refreshInheritedLaunch` ask the one root manager; it returns null for the app run by its record (`standalone-agent-run-root-manager.ts:140,219,241`) |
+| UC-007 team admission (SR-005) | Pass, changed for invalid teams | Valid app teams admitted by `DefinitionAdmissionService` as today; invalid refused at start with the coded error |
+| UC-009 non-live publish (SR-005) | Pass | One publisher; relay from `executionProfile(application)`; after platform stop the authority is closed, so no session can publish (same outcome as SR-004) |
+| UC-022 standalone host (SR-005) | Fixed | The supervisor's `applicationHost` input was optional and the standalone host left it out; required now, so both hosts route and refuse app runs alike |
+| UC-022 standalone host, app-run delete refusal (SR-006, AR-010) | Fixed | The agent history's visibility came only through the studio's `composeCollaboration` input; required now in both hosts. Test: in the standalone host, the user's delete of an app agent run and of an app team run is refused |
+| Dependencies, run rows (SR-006, AR-011) | Fixed | `agent-execution` (supervisor) building rows from an `application-platform` factory was a back edge; the factory moves to `run-history` |
+| UC-024 removed app's run (AR-009) | Pass | DS-025; no code beyond the profile rule; test listed |
 | Principles 8 and 13 over every new or kept seam (SR-005) | Fixed | Two run-service instances, the stub port and two publishers removed; remaining two-instance owner: MCP session ledgers (separate state, Pass 4) |
 
 ## Change / Refactor Sequence
