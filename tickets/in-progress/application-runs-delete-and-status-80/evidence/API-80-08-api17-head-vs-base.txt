@@ -1,0 +1,51 @@
+# API-80-08 / FU-010: Lead Radar API-17 hangs on the ticket's build and on the base build
+# Command (Lead Radar 932b5ca, /home/autobyteus/workspace/autobyteus-lead-radar-80):
+#   RUN_LEAD_RADAR_E2E=1 AUTOBYTEUS_SERVER_DIR=<server> npx vitest run tests/e2e/lead-radar.e2e.test.ts --no-watch [-t API-17]
+# Servers: head = autobyteus-80 db89ac26d3 built 2026-12-09T13:09Z; base = 1b9c6c9737 in a separate worktree, built 2026-12-09T13:4xZ
+# Environment: Linux arm64 container (root), Node v22.23.5, scripted model + Tavily stand-in of the Lead Radar harness
+# Date: 2026-12-09; case API-80-08
+
+## Whole suite on head
+   ✓ Lead Radar in a real AutoByteus node > API-10: the release file installs Lead Radar and nothing else; the node shows its five settings, and the Tavily key is required 196ms
+   ✓ Lead Radar in a real AutoByteus node > API-11: invalid settings are refused and change nothing; a search with a bad target, no site or no key writes no row, in that order 60ms
+   ✓ Lead Radar in a real AutoByteus node > API-12: a Tavily search with custom settings reads the page, finds posts by group, and gives checked leads, a company and drafts that follow the settings  1057ms
+   ✓ Lead Radar in a real AutoByteus node > API-14: Tavily outcomes: a refused key, no credits, a vanished key, one request of two failing, and a service that does not answer  33198ms
+   ✓ Lead Radar in a real AutoByteus node > API-15: the tools refuse at the real boundary, in the designed order, and an empty list needs the searches behind it  1237ms
+   ✓ Lead Radar in a real AutoByteus node > API-16: without a Tavily key no search starts: the refusal names the key, and nothing is written, run or called 251ms
+   × Lead Radar in a real AutoByteus node > API-17: an agent that gives up, an agent that stops early and a provider that fails each end the search with their own reason 120938ms
+     → Timed out after 120000 ms waiting for: search e3fe3c24-0b8d-48f0-8d99-ff7bdb901853 to finish
+   ✓ Lead Radar in a real AutoByteus node > API-18: Stop ends the search at once, frees the run, and a late tool call changes nothing  3298ms
+   ✓ Lead Radar in a real AutoByteus node > API-19: a search keeps the settings it started with when they are changed while it runs  558ms
+   ✓ Lead Radar in a real AutoByteus node > API-20: draft decisions are saved, and a restart of AutoByteus with a search running fails that search and keeps the rest  34860ms
+   ✓ Lead Radar in a real AutoByteus node > API-21: a slow search of about three minutes ends by the monitor's callbacks long after startSearch returned  166997ms
+   ✓ Lead Radar in a real AutoByteus node > API-31: writes by the agent's tools, the user's Stop and the monitor wait for a reader of the database instead of failing  1401ms
+   ✓ Lead Radar in a real AutoByteus node > API-32: a page that reads during every step of six searches never gets an error, and each search ends done  2932ms
+   ✓ Lead Radar in a real AutoByteus node > API-13: the Tavily key is in no file, response, log, model request or package the run produced, and only Tavily got it 114ms
+   ✓ Lead Radar in a real AutoByteus node > API-22: removing the package removes the key from the vault, and a re-import reads it as not set 87ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+Error: Timed out after 120000 ms waiting for: search e3fe3c24-0b8d-48f0-8d99-ff7bdb901853 to finish
+     32|     if (Date.now() > deadline) throw new Error(`Timed out after ${time…
+      Tests  1 failed | 14 passed (15)
+
+## API-17 alone (rc 0 = pass; a hang is 'Timed out ... waiting for: search <id> to finish')
+head-rerun1: × Lead Radar in a real AutoByteus node > API-17 Timed out after 240000 ms waiting for: search b8117741-5f36-4802-bcc6-3e552f38024f to finish 
+head-rerun2: × Lead Radar in a real AutoByteus node > API-17 Timed out after 120000 ms waiting for: search 610e8ea7-79d9-443c-9acf-8246b1f50b00 to finish 
+head-3: × Lead Radar in a real AutoByteus node > API-17 Timed out after 120000 ms waiting for: search 2f6ff3d8-5b9f-469f-b72c-1e1bee755aa4 to finish 
+head-4: ✓ Lead Radar in a real AutoByteus node > API-17 
+head-5: × Lead Radar in a real AutoByteus node > API-17 Timed out after 240000 ms waiting for: search 82976a4f-fff5-42d8-9a27-0a4330bf1904 to finish 
+base-1: × Lead Radar in a real AutoByteus node > API-17 Timed out after 240000 ms waiting for: search 3c07d748-f9a5-43a0-8c0f-79d22ceb39ac to finish 
+base-2: ✓ Lead Radar in a real AutoByteus node > API-17 
+base-3: × Lead Radar in a real AutoByteus node > API-17 Timed out after 120000 ms waiting for: search 4b4753f0-6172-4c30-bb5e-c3b828497c3b to finish 
+base-4: × Lead Radar in a real AutoByteus node > API-17 Timed out after 120000 ms waiting for: search 544b1ed4-5746-4e60-99e9-49911fdf510e to finish 
+base-5: × Lead Radar in a real AutoByteus node > API-17 Timed out after 120000 ms waiting for: search 39bd7b74-5140-464d-981e-77edc7034b95 to finish 
+
+## The hung run of head-rerun2 (working folder kept with LEAD_RADAR_E2E_KEEP=1)
+search 610e8ea7-... target 'provider error 401' status running, finished_at None (app.sqlite)
+binding b7c28b3b-... status ATTACHED, terminated_at None, agent_run_id lead_radar_07f7a2e5ccd44614b0047e775deb0a8e (platform.sqlite)
+execution-event journal for this search: one row, family RUN_STARTED (no RUN_TERMINATED, the run stays idle)
+node log (node-data/logs/server.log), the run's turn:
+373:AgentExternalEventNotifier (AgentID: lead_radar_07f7a2e5ccd44614b0047e775deb0a8e) emitted agent_turn_started. Kwarg keys for emit: agent_id,payload
+377:AgentExternalEventNotifier (AgentID: lead_radar_07f7a2e5ccd44614b0047e775deb0a8e) emitted agent_error_output_generation. Kwarg keys for emit: agent_id,payload
+380:AgentExternalEventNotifier (AgentID: lead_radar_07f7a2e5ccd44614b0047e775deb0a8e) emitted agent_turn_completed. Kwarg keys for emit: agent_id,payload
+383:Removing agent 'lead_radar_07f7a2e5ccd44614b0047e775deb0a8e'. Attempting graceful shutdown.
+('Removing agent' is the test's cleanup after the timeout)
