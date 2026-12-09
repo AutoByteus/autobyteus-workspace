@@ -206,3 +206,20 @@ Architecture phase, 2026-12-09. Paths relative to `autobyteus-server-ts/src` unl
 - Keep the read-only rules of autobyteus-732 G intact.
 - Reuse the user's delete services for removal; the app path must stop the run in the scope first and must not pass the app-owner refusal.
 - No contract version change (DEC-003); SDK 0.1.3 row and docs.
+
+### SR-003 (DEC-007): what the application scope's copy does differently
+
+First pass, 2026-12-09, comparing `application-platform/execution/application-execution-scope-kernel-builder.ts` with `agent-execution/runtime/general-process-run-supervisor.ts:120-372`. Each difference is a rule a single run machinery would have to carry per run (by who started it):
+
+| ID | Concern | User's runs (General) | Application's runs (scope) |
+| --- | --- | --- | --- |
+| A-21 | Agent backends (`agentProviderFactoryBuilder.createForExecution`) | `applicationAgentTools: null`, `integrationRunAccess` given | `applicationAgentTools` given, `integrationRunAccess: null` ("no integration access in this step") |
+| A-22 | Agent-tools MCP sessions | the process authority | a scoped authority (`agentToolMcpSessionAuthorities.begin({ scopeIdentity })`): blocks new sessions on quiesce, closes with the scope |
+| A-23 | Published artifacts | general relay | `ApplicationPublishedArtifactRelayService` (delivers to the app) |
+| A-24 | Platform input notices | runtime hand-over, restart reminders, tool-list, skill, background-task, agent-activity notices | runtime hand-over only |
+| A-25 | Standalone roots / collaboration | each eligible run owned by a standalone root (delegation, messaging, restart resume) | `APPLICATION_HOST_STANDALONE_RUNS`: never a root |
+| A-26 | Teams | follow their definition (`TeamMembershipPlanner`, change notices, `TeamDefinitionChangeListener`); full definition admission | `NO_TEAM_DEFINITION_FOLLOWING`; own `TeamChangeNoticeSource`; admits `agent_team` definitions only |
+| A-27 | Runtime switching | `input.runtimeSwitching` | renewals only (`getDefaultRuntimeSwitchMemory`) |
+| A-28 | Lifecycle | process lifetime; Orgs on top | `quiesce`/`close` of the whole scope (Stop of the platform, update), `ApplicationExecutionShutdownCoordinator.stopAllRuns` |
+
+Reading: a single machinery needs an explicit per-run "who started it" with these eight rules, chosen at run creation and restore. That is more than a manager swap: backend factories (A-21) are built per manager today, so per-run selection reaches into how every run is created. Next: how each of A-21…A-28 is consumed at run creation, restore and stop; whether the app's runs need per-app (not per-platform) separation; recovery of bindings after restart.
