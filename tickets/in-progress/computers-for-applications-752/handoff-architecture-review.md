@@ -64,3 +64,38 @@ finding is in `solution-revision-record.md` SR-003. Where to look:
   `api/websocket/index.ts` (shared `DesktopViewers`, log label `application-computer-desktop`).
 
 Same as before: on Pass, report to the Solution Designer; the founder approves the design before building.
+
+## Round 3 (SR-004), 2026-12-09: run deletion
+
+The base refresh merged autobyteus-80 into the branch (merge commit 45a8905c9a, `origin/personal` 098398976e). 80's
+`agentExecution.delete` → `ApplicationOrchestrationHostService.deleteRunBinding` deletes the binding's run lookup rows.
+752 derives a computer's application from exactly those rows, so after a delete the run's computers ran on with no
+owner. Implementation confirmed this with a probe: `evidence/implementation/IMP-13-*`.
+
+The fix is decided as DEC-010 (a): the delete removes the binding's computers first. This is a requirements delta
+within DEC-004 / REQ-001, approved by me, and the founder is informed. Where to look:
+
+- requirements-doc.md: REQ-006 (one more unreported case), REQ-010, AC-012, DEC-010.
+- design-spec.md:
+  - "Identities, relationships, invariants": the new invariant "a binding's lookup rows are deleted only after its
+    computers are removed";
+  - DS-011 (inventory and narrative), the walk row "UC-007 run deleted", O-17;
+  - Interface Boundary Mapping: `removeBindingComputers`;
+  - Terminology: `run_deleted`, internal;
+  - file mapping: `application-orchestration-host-service.ts`, both services, `computer-lifecycle.ts`;
+  - step 7: required tests and docs; Risks.
+- solution-revision-record.md: SR-004.
+
+Points for an independent look:
+
+1. Placement of the step: after the run removal succeeded, before `deleteBindingLookups`. If a removal fails, the
+   delete rejects and keeps the rows and the binding; a repeated delete finishes, using 80's own partial-delete rule.
+2. O-17: 80's delete stays the one owner of its order; the service decides which computers; the lookup store learns
+   nothing about computers.
+3. No event for `run_deleted`. The public contract C1–C5 is unchanged.
+4. Wiring: the service is built before the orchestration services (`build-application-platform-runtime.ts:110`), as
+   for run control.
+
+The public contract is unchanged. Implementation's merge state and its rerun on 45a8905c9a are in its message; the
+source review waits for this round. On Pass, report to the Solution Designer (the founder's standing rule: a Pass is
+the design approval). I then release the revision to implementation.

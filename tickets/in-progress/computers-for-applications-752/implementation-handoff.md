@@ -199,7 +199,36 @@ were rerun on it) changed. The server and web checks do not read the files `3457
 
 - IR-002 changed only type-only imports, so no runtime check reads them differently; IMP-01 to IMP-11 stand.
 
-- Base merged this round: `No`
+**Base refresh (IR-003, delivery's Local Fix).** The merge commit is `45a8905c9a`. It merged `origin/personal`
+`098398976e` (autobyteus-80, v1.5.16-beta.2, SDK 0.1.3) into the branch tip `38643717ad`, which was validated as
+`623b7706bb` (IMP-01 to IMP-12). The rerun plan follows delivery's four groups and is recorded once here.
+- Group 1, whole-tree gates: IMP-14, IMP-17 and IMP-18.
+- Group 2, the hand-resolved files: IMP-15 and IMP-19.
+- Group 3, 752's tests that read code 80 changed: IMP-20 and IMP-21.
+- Group 4, 80's tests that exercise code 752 changed: IMP-22.
+- IMP-13 is the collision probe and IMP-16 checks the versions.
+
+All of these checks run on `45a8905c9a`, on macOS 25.5 with Node 22, using `--maxWorkers=2` and one run at a time.
+The other IR-001 checks stand: their code did not change in the merge beyond what these groups read.
+
+| Check ID | Command Or Steps | Commit Tested | Environment | Code It Exercises | Behavior / Criteria IDs | Result | Evidence Files | Look For |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| IMP-13 | `vitest run` of the probe (kept in evidence, not in the suite) | `45a8905c9a` | same | 80's `deleteRunBinding` with the real binding, lookup and journal stores, observer and terminal transition; 752's `StudioApplicationComputerService` and `ApplicationComputerEventRelay`; the computer manager is a fake | BEH-001, BEH-003, BEH-005 (collision) | Collision confirmed; sent as a Design Impact and decided as DEC-010 | `IMP-13-binding-deletion-computer-collision.probe.test.ts`, `IMP-13-collision-probe.log` | `Tests 2 passed`. After the delete, the computer is still on the node but is not listed: `desktopOf` returns null (4404), `remove` gives COMPUTER_NOT_FOUND, `removeAll` removes nothing, and the relay journals nothing. The control case (an ended binding) still owns its computer. |
+| IMP-14 | `pnpm -C autobyteus-server-ts typecheck`, plus `tsc --noUnusedLocals` filtered to the resolved files | `45a8905c9a` | same | whole server | all | Pass | `IMP-14-server-typecheck.log` | `production errors: 0; test-file errors: 871 in 284 files (baseline 871 in 284 files)`; no unused locals in the resolved files |
+| IMP-15 | `vitest run tests/architecture` | `45a8905c9a` | same | both architecture tests that pin `build-studio-server.ts` and `studio-application-services.ts` | — | Pass | `IMP-15-architecture.full.log` | `Test Files 16 passed`, `Tests 83 passed` |
+| IMP-16 | the four SDK `package.json` versions; `pnpm application-sdk:verify` | `45a8905c9a` | same | SDK version consistency (no bump) | — | Pass | `IMP-16-sdk-verify.log` | all four packages at 0.1.3; `Application SDK versions are consistent.` |
+| IMP-17 | `pnpm -C autobyteus-web typecheck` | `45a8905c9a` | same | web app and cross-package tests | all | Pass | `IMP-17-web-typecheck.log` | `production errors: 0; test-file errors: 85 in 35 files (baseline 85 in 35 files)` |
+| IMP-18 | `pnpm check:contract-dist` | `45a8905c9a` | same | the tracked contract `dist/` | — | Pass | `IMP-18-contract-dist.log` | `PASS: the tracked dist/ of 3 contract packages matches their source.` |
+| IMP-19 | `pnpm -C autobyteus-server-ts build` | `45a8905c9a` | same | the server build and its smoke checks | — | Pass | `IMP-19-server-build.log` | `Sanitized built-module/bootstrap smoke passed without DATABASE_URL.` |
+| IMP-20 | `vitest run` of 16 files: the unit tests for the capability handler, handler-context-factory, engine client, backend-definition-loader, platform-runtime-isolation, run-control-service and catalog-transition-service; `app-owned-launch-request-correlation`; `brief-artifact-startup-catchup`; the tests for the computer manager, Studio computer service, event relay and page routes (`application-page-computers`, `application-page-computer-desktop`, `application-pages`); and the Brief Studio imported-package integration test | `45a8905c9a` | same | 752's code paths over 80's protocol, handler, context, runtime and run-control changes | BEH-001–006 | Pass | `IMP-20-group3-server.full.log` | `Test Files 16 passed`, `Tests 149 passed` |
+| IMP-21 | `pnpm test` in contracts, frontend SDK, backend SDK and devkit | `45a8905c9a` | same | the four SDK packages | BEH-002, BEH-003, AC-011 | Pass | `IMP-21-sdk-packages.log` | `# pass 15`; `# pass 34`; `Tests 10 passed`; `# pass 102` |
+| IMP-22 | `vitest run` of `application-run-control.e2e`, `application-run-deletion.e2e`, `application-runs-outside-collaboration.e2e`, `application-run-binding-deletion.integration`, `application-run-single-stop.integration`, `owner-and-routed-stop` and `application-run-binding-store` | `45a8905c9a` | same | 80's Stop, delete and run paths through the composition and run control that 752 changed | — | Pass | `IMP-22-group4-incoming.full.log` | `Test Files 7 passed`, `Tests 37 passed` |
+
+- Stop's order on the merged tree, read and covered by `application-run-control-service.test.ts` in IMP-20: the bindings
+  end, then `computers.removeAll(app, "application_stopped")` runs, then the worker stops.
+- `application-sdk:verify-packed` runs on CI. `codegen:check` was not run, as delivery's plan says.
+
+- Base merged this round: `Yes` (`45a8905c9a`)
 - Not run, and why: the E2E acceptance criteria with a real computer in real Studio (AC-001–AC-008), AC-009's agent
   tool refusal (needs a model run), AC-010 (Brief Studio built with SDK 0.1.2) and the phone refusal over a real pairing
   are API/E2E's. Server E2E (`pnpm test:e2e`) not run: no E2E file changed and the route-level behavior is covered by

@@ -3,13 +3,14 @@
 ## Document Status
 
 - Status: `Approved`
-- Current solution revision ID: SR-001
+- Current solution revision ID: SR-004 (requirements delta: REQ-010 gains run deletion, REQ-006 one more unreported case; DEC-010)
 - Package identifier: computers-for-applications-752
 - Request / ticket: Project Task autobyteus-752 "Computers for applications"
 - Requested by: the founder, through the Project Task Manager (`/project_task_manager`)
 - Requirements owner: Solution Designer
 - Date: 2026-12-08
 - Approved by and reference: the founder, 2026-12-08, in conversation, after the proposal "page: list + show screen; backend: ready/removed events, list, remove; Stop removes them; Studio only; kept sign-ins a separate follow-up. Shall I take that as approved and start the design?" — his answer: "Anyway please do the design and send creates data flow spine for each use case afterwards validate that validates the ownership ... after it passes you can send for review". The design still needs his approval (Task).
+- SR-004 delta (2026-12-09): approved by the Solution Designer within the direction of DEC-004 and REQ-001 (no computer may outlive its owner unowned); the founder informed. Trigger: the base refresh brought autobyteus-80's `agentExecution.delete`, which deletes a binding's lookup rows and so left its computers with no owner (IMP-13).
 - Exact approved requirements baseline / solution revision: SR-001 as of 2026-12-08 (this document)
 - Behavior-defining supplements and their approved versions: None
 
@@ -111,11 +112,11 @@ None.
 | REQ-003 | The application page can show a ready computer's screen inside an element of the page, in View mode (watch only) or Control mode (keyboard and pointer), without writing a screen protocol client itself. | BEH-002 | Must | "The computer's screen shown and operated inside an application page" | 739 screen pipe + noVNC in Studio | Task; DEC-003 |
 | REQ-004 | The page learns why a screen ended: the computer was removed, it is not ready or unknown, too many screens are open on the node, or the connection failed. | BEH-002 | Must | The application decides what to show next | 739 close codes 4404/4429/4502 | — |
 | REQ-005 | The application backend receives a "computer ready" event when one of its computers becomes ready, with the computer ID, its kind (plain, or with AutoByteus), the creating agent run and the binding. | BEH-003 | Must | Task | Journal + dispatch exist | Task |
-| REQ-006 | The application backend receives a "computer removed" event when one of its computers that was ready is removed, with the computer ID, the creating agent run, the binding and the cause: removed by its agent, idle, removed by the application, application stopped, or node restarted. | BEH-003, BEH-004 | Must | The backend keeps its own state right | Start sweep knows earlier computers from the records file | Task |
+| REQ-006 | The application backend receives a "computer removed" event when one of its computers that was ready is removed, with the computer ID, the creating agent run, the binding and the cause: removed by its agent, idle, removed by the application, application stopped, or node restarted. No event is sent when the computer goes because the application's package was removed or because the backend deleted the run that created it (REQ-010): nobody receives the first, and the backend asked for the second. | BEH-003, BEH-004 | Must | The backend keeps its own state right | Start sweep knows earlier computers from the records file | Task |
 | REQ-007 | Computer events have the same at-least-once delivery as run events, also when the backend is not running at that moment (delivered when it next runs). | BEH-003 | Must | Consistency with existing events | Journal semantics | — |
 | REQ-008 | The application backend can list its application's computers (as REQ-002) at any time. | BEH-003 | Must | Reconcile after missed or replayed events | — | DEC-002 |
 | REQ-009 | The application backend can remove one of its application's computers. | BEH-004 | Should | "The application logic decides what to do with the computer"; kept small (the founder: balance, not super complicated) | Manager's `destroy` exists | DEC-002 |
-| REQ-010 | Stopping the application, and removing its package, removes its computers (folders kept, as on every 739 removal). | BEH-005 | Should | A stopped application's computers otherwise run unused for up to 30 minutes | — | DEC-004 |
+| REQ-010 | Stopping the application, and removing its package, removes its computers (folders kept, as on every 739 removal). The backend deleting one of its runs (`agentExecution.delete`, autobyteus-80) removes the computers that run's agents created before the run's ownership records go; if one cannot be removed, the delete fails and a repeated delete finishes it (DEC-010). | BEH-005 | Should | A stopped application's computers otherwise run unused for up to 30 minutes | — | DEC-004 |
 | REQ-011 | A page, backend or event of one application never lists, shows, operates, removes or reports a computer of another application or of the user's own runs. A request for such a computer gets the same answer as for an unknown computer. | BEH-002 | Must | Task | Page token + run ownership | Task |
 | REQ-012 | Watching from an application page is not use; Control input from an application page and backend commands are use (the 739 idle rule). | BEH-004 | Must | Same rule wherever the screen is shown | 739 DS-005 | — |
 | REQ-013 | On a standalone host, an application page or backend that uses the computer service is told that computers need AutoByteus Studio, instead of failing in an unclear way; the agents' tools keep their current refusal. | BEH-006 | Should | Developers must see why it does not work there | Standalone composes no computer manager | DEC-001 |
@@ -135,6 +136,7 @@ None.
 | AC-008 | REQ-011 | SCN-003 | Two applications A and B; A's agent has a computer; the user's own run has another | B's page list and backend list are empty of both; B's screen request and backend command for them are answered as unknown; B gets no events; A sees only its own | — | API/E2E |
 | AC-009 | REQ-013 | SCN-008 | The demo application on a standalone host | Its page's list and its backend's computer calls answer "computers need AutoByteus Studio"; the agent's tool refuses as today | — | API test standalone |
 | AC-010 | QR-002 | SCN-009 | An application built with SDK 0.1.2 (Brief Studio as released) | Starts and works unchanged on the new node | — | Regression test |
+| AC-012 | REQ-010, REQ-001 | SCN-007 | The backend deletes a binding whose agent has a ready computer (and, separately, a starting one) | The computers are removed; no `computerRemoved` event; the page's list no longer shows them; the node's computer count drops at once | A computer that cannot be removed: the delete fails, the binding and its records stay, a repeated delete finishes; an ended (not deleted) binding keeps its computers | Unit + API/E2E |
 | AC-011 | REQ-014 | — | Docs and sample | The doc sections and the sample exist and match the behavior | — | Review |
 
 ## Relevant Scenarios And Journeys
@@ -210,6 +212,7 @@ None yet.
 | DEC-006 | Publish new SDK versions to npm? | Outside developers need them; publication needs the founder's word | at delivery, with his word | In-repo samples use workspace packages and need no publication. **Ask at delivery.** | Founder | Needs user (at delivery) |
 | DEC-008 | Should a computer keep the user's website sign-ins after it is removed, for the next computer of the same application? | SCN-010: today the browser's data lives inside the container and goes with it (`computer-folders.ts`, `computer-docker.ts` `rm -f -v`), so the user signs in to job sites again on every new computer (after 30 minutes idle, Stop, or a node restart) | (a) not in this ticket, follow-up; (b) in this ticket: a browser profile folder per application kept on the node and given to its next computer | Kept sign-ins are stored cookies of the user's accounts: a new security and privacy decision (who may read them, removal with the application) and a change to the 739 computer. This ticket's journey works within one computer's life. **Recommend (a), follow-up FU-752-02.** Approved. | Founder | Decided |
 | DEC-009 | Which licence does the demo application `applications/computer-desk` carry? | Delivery found it (2026-12-08): the sample declares Apache-2.0, but `LICENSING.md` and `scripts/check_licensing.py` do not list it, so the licensing check that the release workflows run fails | (a) Apache-2.0 like the other samples (`brief-studio`, `socratic-math-teacher`, LICENSING.md:23-24): one row and one list entry; (b) AGPL-3.0-only like the rest of the repository: change its license field and delete its LICENSE | A sample is meant to be copied into developers' own applications, as the other two are. **Recommend (a).** | Founder | Needs user |
+| DEC-010 | What happens to a run's computers when the application backend deletes that run (`agentExecution.delete`, autobyteus-80)? | Found at the base refresh (IMP-13): the delete removes the run's lookup rows, so its computers stay running with no owner: invisible to the page and backend, not removed by Stop, counting toward the limit of 4 for up to 30 minutes | (a) the delete removes them first; (b) keep lookup rows while computers exist; (c) refuse the delete while computers exist | (a) follows DEC-004 (when nothing can use the computers any more, they go) and keeps one owner for every computer; (b) keeps a deleted run's records alive, against 80's delete; (c) adds a refusal to 80's API and leaves the backend to remove computers first. **(a)**, without an event (the backend asked for the delete). | Solution Designer, within DEC-004 and REQ-001; the founder informed | Decided |
 | DEC-007 | One application can use all 4 computers and 4 streams | Studio and other apps get refusals | keep shared limits / per-app quotas | 739's limits are per node and simple; quotas are a new policy. **Decided: keep the shared limits; document them.** | Solution Designer | Decided |
 
 ## Traceability
@@ -225,7 +228,7 @@ None yet.
 | REQ-007 | UC-004, UC-005 | BEH-003 | AC-005, AC-006 | SCN-004, SCN-005 |
 | REQ-008 | UC-006 | BEH-003 | AC-007 | SCN-006 |
 | REQ-009 | UC-006 | BEH-004 | AC-007 | SCN-006 |
-| REQ-010 | UC-007 | BEH-005 | AC-006 | SCN-007 |
+| REQ-010 | UC-007 | BEH-005 | AC-006, AC-012 | SCN-007 |
 | REQ-011 | UC-009 | BEH-002 | AC-008 | SCN-003 |
 | REQ-012 | UC-002, UC-003, UC-006 | BEH-004 | AC-002, AC-003 | SCN-001, SCN-002 |
 | REQ-013 | UC-008 | BEH-006 | AC-009 | SCN-008 |

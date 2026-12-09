@@ -6,7 +6,8 @@
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | SR-001 | Requirements | Initial coherent baseline | N/A | N/A | Approved (the founder, 2026-12-08) | BEH-001–006, REQ-001–014 | Approved; DEC-001–005, DEC-007, DEC-008 decided |
 | SR-002 | Design | Architecture design after approval | N/A | N/A | Failed ARCH-REV-001 (9.3) | REQ-001–014, QR-001–004 | Design spec with data contract, prototype, spines per use case and ownership validation; Large / High |
-| SR-003 | Design | ARCH-REV-001 round 1 Fail | AR-001, AR-002, AR-003, AR-004 | Needs Revision | Passed ARCH-REV-002 (9.9); approved; in implementation | REQ-006, REQ-010, QR-002, QR-004 | Lifecycle rule for removal while starting; `list()` error contract; close-code placement; names and wiring |
+| SR-003 | Design | ARCH-REV-001 round 1 Fail | AR-001, AR-002, AR-003, AR-004 | Needs Revision | Passed ARCH-REV-002 (9.9); approved; superseded by SR-004 | REQ-006, REQ-010, QR-002, QR-004 | Lifecycle rule for removal while starting; `list()` error contract; close-code placement; names and wiring |
+| SR-004 | Requirements + Design | Base refresh to 098398976e (autobyteus-80), implementation's Design Impact IMP-13 | IMP-13 | Approved (SR-003) | Ready for architecture review (round 3) | REQ-001, REQ-006, REQ-010, AC-012, DEC-010 | Run deletion removes the binding's computers before its ownership rows go |
 
 ## Revision Entries
 
@@ -86,3 +87,27 @@
   release step (RELEASE.md), not on the ticket branch. Delivery asked to refresh the base (test merge: conflicts in
   `build-studio-server.ts` and `tests/architecture/application-framework-boundaries.test.ts`) and re-run the SDK,
   contract, architecture and run-control checks. DEC-009 (sample licence) is with the founder.
+
+### SR-004 — Run deletion (base refresh, IMP-13), 2026-12-09
+
+- Trigger: the base refresh merged autobyteus-80 (merge commit 45a8905c9a). Its `agentExecution.delete` →
+  `deleteRunBinding` deletes the binding's run lookup rows, from which 752 derives a computer's application. After a
+  delete, the run's computers kept running with no owner. The page could not see them, the backend could not remove
+  them, Stop did not remove them, no `computerRemoved` was sent, and they counted toward the limit of 4 for up to
+  30 minutes. Implementation confirmed it with a probe on the merged tree (`evidence/implementation/IMP-13-*`).
+- Requirements delta (approved by the Solution Designer within DEC-004 / REQ-001, founder informed):
+  - REQ-010 adds run deletion;
+  - REQ-006 adds one unreported case;
+  - AC-012 and DEC-010 (option a) are new.
+- Design:
+  - DS-011 and O-17;
+  - the invariant "a binding's lookup rows are deleted only after its computers are removed";
+  - `removeBindingComputers` with the new internal reason `run_deleted`;
+  - one new step in `deleteRunBinding` (after the run removal, before `deleteBindingLookups`; any failure rejects the
+    delete, and a repeated delete finishes it);
+  - the walk row, the required tests (the IMP-13 probe promoted), docs and a risk line.
+- Not changed: the public contract (C1–C5); `run_deleted` is internal and never reaches an application.
+- Classification: still Large / High. The change is a lifecycle change across 80's delete and 752's ownership, so
+  architecture review round 3 checks it.
+- Lesson for DESIGN.md (proposed to the founder, PRL-8): a design that derives ownership from another subsystem's
+  store names every path that deletes from that store, and is re-checked when the base brings a new one.

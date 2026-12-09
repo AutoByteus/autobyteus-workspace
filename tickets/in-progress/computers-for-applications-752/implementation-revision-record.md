@@ -79,3 +79,39 @@ delta.
 - Remaining limitations or risks: unchanged from IR-001. The reviewer's C-03 (a crash during a removal of a ready
   computer loses its `COMPUTER_REMOVED`; the backend reconciles with `list()`) is a residual risk to record, not a
   mechanism to add; the skill and docs lines are for delivery.
+
+### IR-003 — Base refresh onto autobyteus-80 (in progress: DEC-010 awaits its architecture-review release)
+
+- Triggering role, report path, and round: Delivery Engineer, base-refresh Local Fix
+  (`evidence/delivery/DEL-09-base-refresh-2026-12-09.txt`).
+- Triggering finding IDs: the base refresh; the collision (IMP-13), which went to the Solution Designer as a Design Impact.
+- Classification: `Local Fix` (merge); the collision is a `Design Impact`, decided as DEC-010 (SR-004).
+- Prior authoritative result: IR-002, CRR-002 `Pass`.
+- Current authoritative result:
+  - The merge is committed as `45a8905c9a` and the rerun plan passes (IMP-13 to IMP-22).
+  - DEC-010 (the delete removes the binding's computers first) is not implemented yet. The designer releases it after
+    the architecture review passes.
+- Related solution revision IDs: SR-004.
+- Related architecture-review revision IDs: pending (round 3).
+- Related code-review revision IDs: CRR-002.
+- Related API/E2E revision IDs: N/A.
+- Related delivery revision IDs: DEL-09.
+- Why this implementation revision is recorded: delivery's base refresh onto `origin/personal` `098398976e`.
+- Approved behavior or requirement IDs affected: none changed by the merge; AC-012 / DS-011 to follow.
+- Implementation delta (merge):
+  - `build-studio-server.ts` / `studio-application-services.ts` (412 and 63 effective lines): 80's changes are carried
+    into the split application assembly:
+    - the `applicationRunAccess` and `applicationRunRemoval` inputs;
+    - `releaseApplicationHost = applicationRuns.bind(...)`;
+    - `createProcessRunSupervisor`.
+
+    752's `computers` input and `computers.manager.start()` after the bind (DS-009) are kept.
+  - `application-framework-boundaries.test.ts`: 752's two-file assembly checks are re-applied on 80's version.
+  - The 23 files that merged cleanly but both sides edited were read for meaning; no further change was needed:
+    - the protocol, capability handler, context factory and contracts `index.ts` carry both `agentExecution.delete` and
+      `computers`;
+    - the standalone host still passes `computers: { kind: "standalone" }`.
+- Changed files or areas: the three files above.
+- Local validation and result: IMP-13 to IMP-22, all pass (IMP-13 confirms the collision).
+- Next recipient or routing: after DEC-010 is implemented, Code Reviewer (Large / High).
+- Remaining limitations or risks: until DEC-010 is in, deleting a binding orphans its computers (IMP-13).

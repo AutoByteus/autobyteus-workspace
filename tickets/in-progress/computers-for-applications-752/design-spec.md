@@ -2,7 +2,8 @@
 
 ## Solution And Approval Basis
 
-- Current solution revision ID: SR-003 (revision of SR-002 after ARCH-REV-001: AR-001–AR-004)
+- Current solution revision ID: SR-004 (SR-003 passed ARCH-REV-002; SR-004 adds run deletion after the base refresh to
+  `origin/personal` 098398976e brought autobyteus-80's `agentExecution.delete`: IMP-13, DEC-010, AC-012)
 - Approved requirements baseline: `requirements-doc.md` SR-001, approved by the founder on 2026-12-08 ("Anyway please do the design and
   send creates data flow spine for each use case afterwards validate that validates the ownership as well … after it
   passes you can send for review"); DEC-001–005, DEC-007, DEC-008 decided; DEC-006 (npm publication) asked at delivery.
@@ -182,8 +183,8 @@ host answers "computers need AutoByteus Studio"; a very small demo application p
   transport that carries it (server classes, route paths, close reasons).
 - **Removal reason**: why a computer was removed: `destroyed_by_agent`, `idle`, `removed_by_application`,
   `application_stopped`, `node_restarted` (reported to the application when the computer was ready),
-  `application_removed` (never reported: the application is gone) and `start_failed` (never reported: the computer
-  was never ready).
+  `application_removed` (never reported: the application is gone), `run_deleted` (never reported: the backend deleted
+  the run that created it, SR-004) and `start_failed` (never reported: the computer was never ready).
 - Glossary: `GLOSSARY.md` gains *Computer*, *An application's computers*, *Screen / desktop stream* (implementation).
 
 ## Legacy Removal Policy (Mandatory)
@@ -291,6 +292,12 @@ Standalone answers both with `COMPUTERS_NEED_STUDIO`.
   record, 739). A run refers to its application and binding through the run lookup row (stored by the application
   platform). The application of a computer is **derived**: `record.createdByRunId → lookup → {applicationId, bindingId}`;
   0 or 1 application per computer.
+- The derivation lives as long as the lookup row (SR-004). Rows survive a binding's end and package removal; one path
+  deletes them: autobyteus-80's `ApplicationOrchestrationHostService.deleteRunBinding`. **A binding's lookup rows are
+  deleted only after its computers are removed**: the delete removes them (`run_deleted`) after the run's removal
+  succeeded and before `deleteBindingLookups`; a computer that cannot be removed fails the delete with the binding and
+  its rows kept, and a repeated delete finishes (80's own partial-delete rule; a run with no history row answers
+  success). So no computer outlives its owner unowned (REQ-001, DEC-010).
 - Lifecycle and its one owner, `ComputerManager` (SR-003, AR-001). Every state change happens inside the manager's
   serialized tail as a compare-and-set on the persisted record:
   - **Ready**: `starting → ready` only. In the same serialized step the record is written and `ready` is announced.
@@ -387,6 +394,7 @@ delivered at the next Enter; after a node crash → at the next start `reason: "
 | DS-008 | Primary | BEH-006 | Standalone page/backend call | "Computers need AutoByteus Studio" | `StandaloneApplicationComputerService` | UC-008 |
 | DS-009 | Bounded Local | BEH-004 | Studio composition | Start sweep announced after the relay subscribed | Studio composition root | Node-restart events |
 | DS-010 | Bounded Local | BEH-004 | Announcement received | Event journaled after startup recovery | Relay | Ordering and failures |
+| DS-011 | Primary | BEH-005 | Backend `agentExecution.delete(bindingId)` (autobyteus-80) | The binding's computers removed before its ownership rows go; no event | 80's `deleteRunBinding` (sequence), service (which computers) | UC-007 (SR-004) |
 
 ## Primary Execution Spine(s)
 
@@ -409,6 +417,7 @@ delivered at the next Enter; after a node crash → at the next start `reason: "
 | DS-006 | Stop, after ending the bindings, removes the application's computers, then stops the worker; events are already held | run control, service, manager | Run control | — |
 | DS-007 | After a committed removal, the gone application's computers are removed with an internal reason; no event (nobody receives it) | catalog transition, service, manager | Catalog transition | — |
 | DS-008 | A standalone host has no computers; its service answers every request with one refusal | standalone route/IPC, standalone service | Standalone service | — |
+| DS-011 | The backend deletes one of its bindings: 80's delete ends it and removes its runs; then (SR-004) it asks the service to remove the binding's computers with `run_deleted`, which the relay does not report; only when none failed does it delete the binding's lookup rows and the binding | delete (host service), service, manager | `deleteRunBinding` sequences; service decides which; manager removes | Failure keeps rows for a repeated delete |
 
 ## Spine Validation Per Use Case (the founder's request)
 
@@ -425,6 +434,7 @@ idle sweep, the start sweep) and the Stop/removal sequences:
 | UC-005 after binding ended | DS-004 | The lookup keeps ended bindings' rows (SR-008), so `ownerOf` still answers | Works |
 | UC-006 list/remove | DS-005 → DS-004 | Remove of its own → event `removed_by_application`; another's or unknown → `COMPUTER_NOT_FOUND` before any removal | Works |
 | UC-007 / UC-006 with a `starting` computer | DS-006, DS-007, DS-005 → lifecycle rule | Stop, package removal or backend remove while the agent's `create` runs: the remover claims `starting → removing` and removes it; no event; the `create` ends `COMPUTER_REMOVED_WHILE_STARTING` with no second removal; the ready compare-and-set cannot revive it | Works after the fix of SR-003 (AR-001) |
+| UC-007 run deleted (SR-004) | DS-011 → DS-004 → lifecycle rule | Backend deletes a binding whose agent has a ready and a starting computer: binding ended, run removed, both computers claimed and removed with `run_deleted` (the starting one's `create` cannot revive it: the run is already terminated), no event, then lookup rows and binding deleted; one removal fails → the delete rejects, rows and binding kept, a repeated delete finishes; an ended (not deleted) binding keeps its computers and owner | Works after SR-004; before it, the base refresh made the computers ownerless (IMP-13) |
 | UC-007 Stop | DS-006 → DS-004 | Bindings end first (agents stop using them), then computers go; events held by the stop and delivered at Enter; a failed removal joins `lastFailure`, Try again repeats | Works |
 | UC-007 package removal | DS-007 → DS-004 | Runs after the committed transition; the lookup rows survive removal, so the gone application's computers are found; no event (`application_removed`) | Works |
 | UC-007 reload/update keeping the app | — | No removal (only gone applications) | Works |
@@ -483,6 +493,7 @@ Each fact or decision, its one owner, and the check that nobody else owns it:
 | O-14 | Page URLs | SDK `application-page-base-urls.ts` | Host builders (web, standalone) own the base; the SDK owns only the derivation | No overlap |
 | O-15 | Standalone answer | `StandaloneApplicationComputerService` | Standalone REST route and capability handler only forward | No overlap |
 | O-16 | Host selection (Studio vs standalone computers) | Each composition root passes its service to the runtime | Runtime does not branch on host | No overlap |
+| O-17 | When a deleted binding's computers go, and when its ownership rows may go (SR-004) | 80's `deleteRunBinding` (its sequence: end, remove runs, **remove computers**, delete lookup rows, delete binding) | Service performs (which computers, via `ownerOf`), manager removes; the lookup store keeps no knowledge of computers | No overlap: the delete stays the one owner of its order, as Stop is for O-11; the rule "rows go only after the computers" is written in the delete's doc comment and the `ownerOf` comment |
 
 Two overlaps were found and removed (O-12, O-13). No fact is stored twice.
 
@@ -561,6 +572,7 @@ Two overlaps were found and removed (O-12, O-13). No fact is stored twice.
 | `.desktopOf(applicationId, computerId)` → `ApplicationComputerDesktop \| null` (`{ target: DesktopTarget; noteControlInput(): void }`) | One application's ready computer | Stream access | compound | `null` = not available to this application (4404) |
 | `.remove(applicationId, computerId)` | One application's computer | Removal | compound | `COMPUTER_NOT_FOUND` |
 | `.removeAll(applicationId, reason)` | All of an application's computers | Stop/removal | `applicationId` + reason | Never throws for one computer; returns failures |
+| `.removeBindingComputers(applicationId, bindingId)` (SR-004) | One binding's computers (its run and, for a team, member runs) | Run deletion, reason `run_deleted` | `applicationId` + `bindingId` | Same failure shape as `removeAll`; standalone returns `[]` |
 | `.ownerOf(computer)` (Studio only) | A computer | Ownership | `{computerId, createdByRunId}` | `{applicationId, bindingId} \| null` |
 | `ComputerManager.listComputers()` | All computers | Projection | — | `starting`/`ready` only |
 | `ComputerManager.remove(computerId, reason)` | One computer | Removal with reason, through the removal claim | `computerId` | Already `removing` or gone: no-op (the claimer owns it) |
@@ -619,19 +631,20 @@ empty indirection.
 | --- | --- | --- |
 | `autobyteus-server-ts/src/computers/computer-manager.ts` (modify) | `ComputerManager` | `listComputers`, `remove(id, reason)`, `onLifecycle`, `start()`; the lifecycle rule (AR-001): ready compare-and-set from `starting` with the `ready` announcement in the same serialized step, removal claim (`starting \| ready → removing`, returns the claimed state; loser does nothing), `removed` announced iff the claimed state was `ready`, `create`'s failure path claims with `start_failed` and ends with `COMPUTER_REMOVED_WHILE_STARTING` when another owner claimed first; `listForRun` via `listComputers` |
 | `autobyteus-server-ts/src/computers/computer-refusal.ts` (modify) | `ComputerManager` | New code `COMPUTER_REMOVED_WHILE_STARTING` (tool result `error.code`; data-contract §1.4 of 739 gains it in `computers.md`) |
-| `autobyteus-server-ts/src/computers/computer-lifecycle.ts` (new) | `ComputerManager` | `ComputerSummary`, `ComputerRemovalReason`, `ComputerLifecycleListener` types |
+| `autobyteus-server-ts/src/computers/computer-lifecycle.ts` (new) | `ComputerManager` | `ComputerSummary`, `ComputerRemovalReason` (+ `run_deleted`, internal, SR-004), `ComputerLifecycleListener` types |
 | `autobyteus-server-ts/src/compositions/computer-composition.ts` (modify) | composition | No start sweep; returns manager |
 | `autobyteus-server-ts/src/compositions/build-studio-server.ts` (modify) | composition root | Pass `{kind:"studio", manager}` to the runtime; `computers.start()` after the runtime is built; page routes get the service |
 | `autobyteus-server-ts/src/standalone-application-host/start-standalone-application-host.ts` (modify) | composition root | Pass `{kind:"standalone"}` |
 | `autobyteus-server-ts/src/application-computers/application-computer-service.ts` (new) | interface | `ApplicationComputerService`, `ApplicationComputersHost` |
-| `autobyteus-server-ts/src/application-computers/studio-application-computer-service.ts` (new) | Studio service | O-4, list, desktopOf, remove, removeAll |
-| `autobyteus-server-ts/src/application-computers/standalone-application-computer-service.ts` (new) | Standalone service | Refusal |
+| `autobyteus-server-ts/src/application-computers/studio-application-computer-service.ts` (new) | Studio service | O-4, list, desktopOf, remove, removeAll, removeBindingComputers (SR-004; the `ownerOf` comment states the lookup rows go only after the binding's computers) |
+| `autobyteus-server-ts/src/application-computers/standalone-application-computer-service.ts` (new) | Standalone service | Refusal; `removeAll` and `removeBindingComputers` return `[]` (a standalone delete is not refused) |
 | `autobyteus-server-ts/src/application-computers/application-computer-event-relay.ts` (new) | Relay | DS-003/004/010 |
 | `autobyteus-server-ts/src/application-computers/application-computer-refusal.ts` (new) | Service | `COMPUTERS_NEED_STUDIO`, `COMPUTER_NOT_FOUND` error type |
 | `autobyteus-server-ts/src/application-platform/runtime/build-application-platform-runtime.ts`, `create-application-orchestration-services.ts`, `application-platform-runtime-contracts.ts` (modify) | runtime build | Input, service and relay construction; pass service to run control, catalog transition, engine launcher; expose it for routes |
 | `autobyteus-server-ts/src/application-orchestration/services/application-execution-event-ingress-service.ts` (modify) | ingress | `appendComputerEvent` |
 | `autobyteus-server-ts/src/application-orchestration/domain/models.ts` (modify) | models | Payload union |
 | `autobyteus-server-ts/src/application-orchestration/services/application-run-control-service.ts` (modify) | run control | Removal step |
+| `autobyteus-server-ts/src/application-orchestration/services/application-orchestration-host-service.ts` (modify, SR-004) | 80's binding deletion | `deleteRunBinding` gains one step after the run removal succeeded and before `deleteBindingLookups`: `computers.removeBindingComputers(applicationId, bindingId)`; failures throw ("The run's computers could not be removed: …"), leaving the lookup rows and binding; new dependency `computers: Pick<ApplicationComputerService, "removeBindingComputers">`, passed in `create-application-orchestration-services.ts` from the runtime's service (built before it, as for run control); its doc comment names the step |
 | `autobyteus-server-ts/src/application-orchestration/services/application-catalog-transition-service.ts` (modify) | catalog | Removal for gone apps |
 | `autobyteus-server-ts/src/application-engine/runtime/protocol.ts`, `services/application-engine-context-capability-handler.ts`, `services/application-engine-launcher.ts`, `worker/application-handler-context-factory.ts`, `worker/application-backend-host.ts`, `worker/application-backend-definition-loader.ts` (modify) | engine | IPC, handler, context, handler maps |
 | `autobyteus-server-ts/src/api/websocket/computer-desktop-closes.ts` (new) | both computer desktop routes | Close codes and reasons |
@@ -681,6 +694,15 @@ empty indirection.
    announced; the start sweep announces `removed(node_restarted)` only for records persisted `ready`. SDK test (AR-002):
    `list()` against an unrouted page path (network failure) throws `COMPUTERS_UNAVAILABLE`; a `409
    COMPUTERS_NEED_STUDIO` throws that code.
+   Required run-deletion tests (SR-004, AC-012): promote the IMP-13 probe into the suite as the regression test (real
+   host service, binding, lookup and journal stores, observer, terminal transition, service and relay): delete with a
+   ready computer → removed with `run_deleted`, no `COMPUTER_REMOVED` journaled, then lookup rows and binding gone;
+   delete with a starting computer → removed, `create` ends `COMPUTER_REMOVED_WHILE_STARTING`; a removal failure → the
+   delete rejects, lookup rows and binding kept, a repeated delete finishes; an ended, not deleted binding keeps its
+   computer and its events (the probe's control); standalone delete unaffected. API/E2E: AC-012 with the demo and a
+   real computer (the backend deletes its run; the page list empties; the node's count drops).
+   Docs (SR-004): `agentExecution.delete` in `docs/custom-application-development.md` says it also removes the computers
+   the run's agents created, with no `computerRemoved`; `computers.md` lists `run_deleted` among the internal reasons.
 
 ## Key Tradeoffs
 
@@ -695,6 +717,8 @@ empty indirection.
   (no speculative retry machinery; DESIGN rule 1).
 - One application can use all 4 computers and 4 streams (DEC-007, documented).
 - Removal while starting: defined by the lifecycle rule (Data Contract, Identities, relationships, invariants; AR-001).
+- A later change that deletes lookup rows (a new path beside 80's delete) would again leave computers ownerless. The rule
+  is written at both ends (`deleteRunBinding`, `ownerOf`), and the IMP-13 regression test guards the one path today.
 
 ## Guidance For Implementation
 

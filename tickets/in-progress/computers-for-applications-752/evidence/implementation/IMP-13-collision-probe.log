@@ -1,0 +1,4 @@
+ ✓ tests/integration/application-computers/binding-deletion-computer-collision.probe.test.ts > PROBE: a binding deleted through agentExecution.delete while its run's computer exists > control: an ended (terminated, not deleted) binding's computer still belongs to the application 26ms
+ ✓ tests/integration/application-computers/binding-deletion-computer-collision.probe.test.ts > PROBE: a binding deleted through agentExecution.delete while its run's computer exists > after deleteRunBinding the computer stays on the node but no longer belongs to any application 23ms
+ Test Files  1 passed (1)
+      Tests  2 passed (2)
