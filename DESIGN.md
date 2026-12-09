@@ -407,7 +407,7 @@ Do not generalize this to bypass existing-identity or security checks elsewhere.
 
 Baseline owners: `AgentRunIdentityAllocator`,
 `AgentOrgExecutionTreeLocationService.containsRunId`, and the stored-only location
-service supplied by `GeneralProcessRunSupervisor`.
+service supplied by `ProcessRunSupervisor`.
 
 ### Whole-history publication to show one new Org
 

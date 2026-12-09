@@ -148,7 +148,7 @@ no new work can enter while owned capabilities are being dismantled:
 7. stop remaining streaming surfaces.
 
 The process-level `AgentToolsMcpHost` closes only after the application runtime
-and separate General Process run supervisor have stopped. There is no deferred
+and the `ProcessRunSupervisor` have stopped. There is no deferred
 publisher or handler state.
 This ordering prevents a stopped application from retaining a publication
 capability, accepting new runtime-scoped work, or abandoning accepted artifact

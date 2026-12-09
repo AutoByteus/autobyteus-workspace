@@ -1,17 +1,7 @@
-import { AgentRunManager } from "../../agent-execution/services/agent-run-manager.js";
-import { appConfigProvider } from "../../config/app-config-provider.js";
-import {
-  AgentRunMetadataService,
-  getAgentRunMetadataService,
-} from "./agent-run-metadata-service.js";
-import {
-  PublishedArtifactProjectionStore,
-  getPublishedArtifactProjectionStore,
-} from "../../services/published-artifacts/published-artifact-projection-store.js";
-import {
-  PublishedArtifactSnapshotStore,
-  getPublishedArtifactSnapshotStore,
-} from "../../services/published-artifacts/published-artifact-snapshot-store.js";
+import type { AgentRunManager } from "../../agent-execution/services/agent-run-manager.js";
+import type { AgentRunMetadataService } from "./agent-run-metadata-service.js";
+import type { PublishedArtifactProjectionStore } from "../../services/published-artifacts/published-artifact-projection-store.js";
+import type { PublishedArtifactSnapshotStore } from "../../services/published-artifacts/published-artifact-snapshot-store.js";
 import type {
   PublishedArtifactProjection,
   PublishedArtifactRevision,
@@ -33,15 +23,15 @@ export class PublishedArtifactProjectionService {
   private readonly snapshotStore: PublishedArtifactSnapshotStore;
 
   constructor(options: {
-    activeRunReader?: Pick<AgentRunManager, "getActiveRun">;
-    metadataService?: AgentRunMetadataService;
-    projectionStore?: PublishedArtifactProjectionStore;
-    snapshotStore?: PublishedArtifactSnapshotStore;
-  } = {}) {
-    this.activeRunReader = options.activeRunReader ?? AgentRunManager.getInstance();
-    this.metadataService = options.metadataService ?? getAgentRunMetadataService();
-    this.projectionStore = options.projectionStore ?? getPublishedArtifactProjectionStore();
-    this.snapshotStore = options.snapshotStore ?? getPublishedArtifactSnapshotStore();
+    activeRunReader: Pick<AgentRunManager, "getActiveRun">;
+    metadataService: AgentRunMetadataService;
+    projectionStore: PublishedArtifactProjectionStore;
+    snapshotStore: PublishedArtifactSnapshotStore;
+  }) {
+    this.activeRunReader = options.activeRunReader;
+    this.metadataService = options.metadataService;
+    this.projectionStore = options.projectionStore;
+    this.snapshotStore = options.snapshotStore;
   }
 
   async getRunPublishedArtifacts(runId: string): Promise<PublishedArtifactSummary[]> {
@@ -145,18 +135,3 @@ export class PublishedArtifactProjectionService {
     };
   }
 }
-
-let cachedPublishedArtifactProjectionService: PublishedArtifactProjectionService | null = null;
-let cachedPublishedArtifactProjectionMemoryDir: string | null = null;
-
-export const getPublishedArtifactProjectionService = (): PublishedArtifactProjectionService => {
-  const memoryDir = appConfigProvider.config.getMemoryDir();
-  if (
-    !cachedPublishedArtifactProjectionService
-    || cachedPublishedArtifactProjectionMemoryDir !== memoryDir
-  ) {
-    cachedPublishedArtifactProjectionService = new PublishedArtifactProjectionService();
-    cachedPublishedArtifactProjectionMemoryDir = memoryDir;
-  }
-  return cachedPublishedArtifactProjectionService;
-};

@@ -170,22 +170,29 @@ the resolved effective configuration through the shared helpers in
 input each app needs.
 
 Each `ApplicationPlatformRuntime` owns one private `ApplicationExecutionScope`.
-`buildApplicationExecutionScopeKernel(...)` constructs the scope's Agent/Team
-managers, provider factories, task-execution identity capabilities, context-file
-normalizer, run resources, publication/projection services, and scoped Agent
-Tools authority from explicit inputs. The runtime exposes only the scope's
-frozen `agentExecution`, `teamExecution`, `streaming`, `artifacts`, `memory`,
-`toolReadiness`, and `lifecycle` capabilities to orchestration; it does not
-publish its managers through a service locator or process-global fallback.
+The scope owns no run machinery: the applications' runs live in the process's
+one `AgentRunManager` and `AgentTeamRunManager`, built by the
+`ProcessRunSupervisor`, which hands the platform `ApplicationRunAccess` (the run
+services, reads, rows, publisher and the profile attach). `ApplicationExecutionScope.create(...)`
+builds the Application execution profile (`buildApplicationExecutionProfile(...)`:
+the app's provider factories, the scoped Agent Tools authority, the artifact
+relay and the lifecycle observer) and attaches it through
+`ApplicationRunAccess.attachApplicationProfile` in the platform build, before
+binding recovery restores any application run; it detaches the profile when it
+closes, after which an application's run cannot be activated. The runtime
+exposes only the scope's frozen `agentExecution`, `teamExecution`, `streaming`,
+`artifacts`, `memory`, `toolReadiness`, and `lifecycle` capabilities to
+orchestration.
 
 `ApplicationRunBindingLaunchService` remains the business-demand boundary that
 creates a new agent or team run through those capabilities; startup recovery
 only restores runs represented by recorded nonterminal bindings. Construction
-failure unwinds the partially built scope. Shutdown quiesces new work, stops
-Team runs before remaining Agent runs, deactivates scope-owned Agent Tools run-sessions,
-and then closes the scope. General-process runs use a separate supervisor and
-session authority, so they cannot inherit application publication capability or
-application-local definition state.
+failure detaches the profile and closes the authority. Shutdown quiesces new
+work, stops the application team runs (which stop their members) before the
+remaining application agent runs, closes the scoped Agent Tools authority, and
+then detaches the profile; the user's runs keep running. A user's run is built
+with the General profile from its record, so it cannot inherit the application
+publication capability or application-local definition state.
 
 `ApplicationAvailabilityService` owns app-scoped liveness for applications discovered by the bundle layer:
 

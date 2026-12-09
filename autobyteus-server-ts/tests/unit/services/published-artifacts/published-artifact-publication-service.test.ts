@@ -10,6 +10,7 @@ import { PublishedArtifactProjectionStore } from "../../../../src/services/publi
 import { PublishedArtifactPublicationService } from "../../../../src/services/published-artifacts/published-artifact-publication-service.js";
 import { PublishedArtifactSnapshotStore } from "../../../../src/services/published-artifacts/published-artifact-snapshot-store.js";
 import { PublishedArtifactProjectionService } from "../../../../src/run-history/services/published-artifact-projection-service.js";
+import { AgentRunMetadataService } from "../../../../src/run-history/services/agent-run-metadata-service.js";
 import { EMPTY_PUBLISHED_ARTIFACT_PROJECTION } from "../../../../src/services/published-artifacts/published-artifact-types.js";
 
 /** The run manager's profiles of a process with no Application profile relay: a General run has no relay. */
@@ -418,6 +419,7 @@ describe("PublishedArtifactPublicationService", () => {
     });
     const projectionService = new PublishedArtifactProjectionService({
       activeRunReader: { getActiveRun: vi.fn(() => null) } as never,
+      metadataService: new AgentRunMetadataService(memoryDir),
       projectionStore,
       snapshotStore,
     });

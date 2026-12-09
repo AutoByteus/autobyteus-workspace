@@ -28,7 +28,7 @@ vi.mock("../../../src/run-history/services/root-run-package-readiness-index.js",
 }));
 
 /**
- * AC-008, the standalone application host (autobyteus-599, DEC-007): the REAL general process run supervisor built with the
+ * AC-008, the standalone application host (autobyteus-599, DEC-007): the REAL `ProcessRunSupervisor` built with the
  * host's wiring (the hand-over notice first in `platformInputNotices`, `runtimeSwitching` with a switch recorder; the host's
  * own start passes exactly these, pinned in standalone-application-host-lifecycle.test.ts). Only the Claude provider is a
  * test double behind the factory contract. A delegated copy (the host's standalone lifecycle) and a member (through a real

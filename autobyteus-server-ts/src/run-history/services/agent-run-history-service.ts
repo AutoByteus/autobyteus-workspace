@@ -29,8 +29,6 @@ import {
   type InternalAgentVisibility,
 } from "../../agent-definition/services/internal-agent-visibility.js";
 
-/** Where no application platform is composed: every run is listed, and none is an application's. */
-
 export interface DeleteStoredRunResult {
   success: boolean;
   message: string;
