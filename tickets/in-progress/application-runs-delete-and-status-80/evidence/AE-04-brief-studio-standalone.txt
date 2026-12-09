@@ -1,0 +1,24 @@
+# Case AE-04: Brief Studio standalone host smoke (AC-017)
+# Command: cd autobyteus-80 && pnpm install --frozen-lockfile --offline (relinks the devkit bin), then
+#          HOME=<temp> CODEX_HOME=<temp>/codex-home (symlink to the Codex login) pnpm -C applications/brief-studio start
+#          probe: node /root/.autobyteus-e2e/a80/probes/ae04-page.cjs <url> AE-04-brief-studio-standalone-page.png (copied to probes/ae04-page.cjs)
+# Commit: db89ac26d3 (Brief Studio dist built from it); date 2026-12-09
+# Environment: Linux arm64 container (root), Node v22.23.5, Chromium headless; temp HOME, own ports; data dir applications/brief-studio/.autobyteus/standalone-data (gitignored, created by this run, removed after)
+# Look for: 'Standalone application ready', the probe's listed brief, and the shutdown line
+
+## First start without CODEX_HOME (setup gate refused, as designed for a Codex default runtime with no login):
+Application setup is required: brief-studio/slot:draftingTeam: Codex App Server authentication is unavailable: no logged-in account.; brief-studio/slot:draftingTeam: Codex App Server authentication is
+
+## Second start (with the Codex login):
+{"level":30,"time":1796829135442,"pid":18645,"msg":"Server listening at http://127.0.0.1:36059"}
+{"level":30,"time":1796829135443,"pid":18645,"msg":"Server listening at http://127.0.0.1:43124"}
+Standalone application ready: http://127.0.0.1:43124
+{"level":40,"time":1796829159793,"pid":18645,"reqId":"req-8","method":"GET","url":"/favicon.ico","statusCode":404,"elapsedMs":2.360541000001831,"msg":"http request completed"}
+{"level":40,"time":1796829166530,"pid":18645,"reqId":"req-i","method":"GET","url":"/favicon.ico","statusCode":404,"elapsedMs":0.6297090000007302,"msg":"http request completed"}
+ ELIFECYCLE  Command failed.
+
+## curl / -> 200 (Brief Studio HTML); curl /favicon.ico -> 404 (no favicon shipped; the only console error)
+## Page probe output:
+{"listed":"AE-04 standalone brief Not_started Brief brief-d0b92854-… Updated 12/9/2026, 3:12:40 PM","errors":["Failed to load resource: the server responded with a status of 404 (Not Found)"]}
+
+## Stop: kill -TERM to the saved process group; after stop curl / -> connection refused (000). ELIFECYCLE above is pnpm reporting the signal exit.

@@ -1,0 +1,196 @@
+# Cases ARD-01..ARD-04: autobyteus-server-ts/tests/e2e/applications/application-run-deletion.e2e.test.ts
+# Command: cd autobyteus-server-ts && env -i PATH=... HOME=<fresh> TMPDIR=/tmp pnpm exec vitest --run tests/e2e/applications/application-run-deletion.e2e.test.ts
+# Commit: db89ac26d3 (dist built 2026-12-09T13:09Z) + this round's test files; date 2026-12-09
+# Environment: Linux arm64 container (root, /.dockerenv present), Node v22.23.5, pnpm 10 at /root/.autobyteus-e2e/bin; built server, configuration-probe package imported twice (app A, app B), scripted AGY CLI
+
+## Run 1 (13:1x): ARD-04's tool-result check expected the raw secret; stored traces hold <redacted-secret> (as application-configuration.e2e expects)
+     ✓ ARD-01 an application deletes a team run it started: team and member folders, Runs-list rows, memory, binding, journal and lookup rows go; Agent activity re-reads; a second delete changes nothing  1215ms
+     ✓ ARD-02 a second application cannot delete the first one's binding or the user's run: each call resolves and nothing is deleted (AC-006)  812ms
+     ✓ ARD-03 a working application team shows its real status in its team view and the Runs list, refuses commands, and is stopped then deleted while it works (UC-021, AC-008)  3857ms
+     × ARD-04 the node restarts while an application team run and a user run are busy: the binding stays ATTACHED; the application's next input continues the same member run with the application's tool and no restart reminder, while the user's run gets one (AC
+AssertionError: expected '{"rawTraces":[{"content":"HOLD_TURN"}…' to contain 'searched with key=ard-key-1'
+
+## Run 2 after the fix
+ ✓ tests/e2e/applications/application-run-deletion.e2e.test.ts (4 tests) 21704ms
+     ✓ ARD-01 an application deletes a team run it started: team and member folders, Runs-list rows, memory, binding, journal and lookup rows go; Agent activity re-reads; a second delete changes nothing  1338ms
+     ✓ ARD-02 a second application cannot delete the first one's binding or the user's run: each call resolves and nothing is deleted (AC-006)  775ms
+     ✓ ARD-03 a working application team shows its real status in its team view and the Runs list, refuses commands, and is stopped then deleted while it works (UC-021, AC-008)  3945ms
+     ✓ ARD-04 the node restarts while an application team run and a user run are busy: the binding stays ATTACHED; the application's next input continues the same member run with the application's tool and no restart reminder, while the user's run gets one (AC
+ Test Files  1 passed (1)
+      Tests  4 passed (4)
+
+## Run 3, inside WS-01e (receipt below)
+ ✓ tests/e2e/applications/application-run-deletion.e2e.test.ts (4 tests) 22075ms
+
+## Receipt (what each case read; APPLICATION_RUN_DELETION_EVIDENCE_DIR)
+{
+ "at": "2026-12-09T13:21:27.842Z",
+ "ARD-01.before": {
+  "folders": [
+   "memory/agent_teams/probe_team_a3e13bc0f232482a93d490ff03cfb9b7",
+   "memory/agent_teams/probe_team_a3e13bc0f232482a93d490ff03cfb9b7/probe_agent_3683a4c8fb624e13b9bd64fb07d08c24"
+  ],
+  "listedTeam": true,
+  "listedMember": true,
+  "inActivity": true,
+  "inMemory": true,
+  "rows": {
+   "__autobyteus_application_run_lookup": 2,
+   "__autobyteus_run_bindings": 1,
+   "__autobyteus_run_binding_members": 1,
+   "__autobyteus_execution_event_journal": 1
+  }
+ },
+ "ARD-01.after": {
+  "folders": [],
+  "listedTeam": false,
+  "listedMember": false,
+  "inActivity": false,
+  "inMemory": false,
+  "rows": {
+   "__autobyteus_application_run_lookup": 0,
+   "__autobyteus_run_bindings": 0,
+   "__autobyteus_run_binding_members": 0,
+   "__autobyteus_execution_event_journal": 0
+  }
+ },
+ "ARD-02": {
+  "before": {
+   "bindingStatus": "ATTACHED",
+   "rows": {
+    "__autobyteus_application_run_lookup": 2,
+    "__autobyteus_run_bindings": 1,
+    "__autobyteus_run_binding_members": 1,
+    "__autobyteus_execution_event_journal": 1
+   },
+   "folders": [
+    "memory/agent_teams/probe_team_1c12efb8bc8b43148610e670f87bef7a",
+    "memory/agent_teams/probe_team_1c12efb8bc8b43148610e670f87bef7a/probe_agent_921d6b78bb1f4d839d51a2727f6054db"
+   ],
+   "activity": [
+    "probe_team_1c12efb8bc8b43148610e670f87bef7a"
+   ],
+   "userFolders": [
+    "memory/agents/ard_user_1796822475380_ff1c9a4a74924b529b205b0f5d463750"
+   ]
+  },
+  "after": {
+   "bindingStatus": "ATTACHED",
+   "rows": {
+    "__autobyteus_application_run_lookup": 2,
+    "__autobyteus_run_bindings": 1,
+    "__autobyteus_run_binding_members": 1,
+    "__autobyteus_execution_event_journal": 1
+   },
+   "folders": [
+    "memory/agent_teams/probe_team_1c12efb8bc8b43148610e670f87bef7a",
+    "memory/agent_teams/probe_team_1c12efb8bc8b43148610e670f87bef7a/probe_agent_921d6b78bb1f4d839d51a2727f6054db"
+   ],
+   "activity": [
+    "probe_team_1c12efb8bc8b43148610e670f87bef7a"
+   ],
+   "userFolders": [
+    "memory/agents/ard_user_1796822475380_ff1c9a4a74924b529b205b0f5d463750"
+   ]
+  }
+ },
+ "ARD-03.runStatusSnapshot": {
+  "runs": [
+   {
+    "kind": "agent_team",
+    "runId": "probe_team_531e57e2bd5c4246a1055d75bbb8e70d",
+    "answer": "ok",
+    "node": null,
+    "status": "running",
+    "backgroundTasksRunning": 0,
+    "lastActivityAt": null,
+    "agents": [
+     {
+      "agentRunId": "probe_agent_ea82dab70e804c9f9866e89ac7cf49b3",
+      "status": "running",
+      "backgroundTasksRunning": 0
+     }
+    ]
+   },
+   {
+    "kind": "agent",
+    "runId": "probe_agent_ea82dab70e804c9f9866e89ac7cf49b3",
+    "answer": "not_found",
+    "node": null,
+    "status": null,
+    "backgroundTasksRunning": 0,
+    "lastActivityAt": null,
+    "agents": [
+     {
+      "agentRunId": "probe_agent_ea82dab70e804c9f9866e89ac7cf49b3",
+      "status": "running",
+      "backgroundTasksRunning": 0
+     }
+    ]
+   }
+  ]
+ },
+ "ARD-03.teamViewOnOpen": [
+  {
+   "type": "CONNECTED",
+   "payload": "{\"session_id\":\"74ef683d-a51c-4dc3-a1fd-707d507fea6c\",\"root_team_run_id\":\"probe_team_531e57e2bd5c4246a1055d75bbb8e70d\"}"
+  },
+  {
+   "type": "TEAM_EXECUTION_VIEW_SNAPSHOT",
+   "payload": "{\"root_team_run_id\":\"probe_team_531e57e2bd5c4246a1055d75bbb8e70d\",\"base_change_sequence\":7,\"live_sequence_id\":\"e5ac1d6f-d5c4-4f46-9209-1baacc09c513\",\"last_message_change_sequence\":0,\"execution_tree\":{\"created_at\":\"2026-12-09T13:21:15.849Z\",\"archived_at\":null,\"application_binding\":{\"application_id\":\"bundle-app__6170706c69636174696f6e2d6c6f63616c3a253246746d702532466172642d706b672d612d4f37636966382532467061636b616765__636f6e66696775726174696f6e2d70726f6265\",\"binding_id\":\"b987f496-5e9e-4ab1-96b5-f30945982506\"},\"handoffs\":[],\"root_team\":{\"address\":\"/\",\"team_definition_id\":\"bundle-team__6170706c696"
+  },
+  {
+   "type": "RUN_TREE_SNAPSHOT",
+   "payload": "{\"base_change_sequence\":7,\"rows\":[{\"key\":\"team:probe_team_531e57e2bd5c4246a1055d75bbb8e70d\",\"parentKey\":null,\"depth\":0,\"kind\":\"team\",\"name\":\"probe_team_531e57e2bd5c4246a1055d75bbb8e70d\",\"address\":null,\"openTarget\":{\"runKind\":\"agent_team\",\"runId\":\"probe_team_531e57e2bd5c4246a1055d75bbb8e70d\",\"agentRunId\":\"probe_agent_ea82dab70e804c9f9866e89ac7cf49b3\"},\"statusIds\":[\"probe_team_531e57e2bd5c4246a1055d75bbb8e70d\"],\"definitionId\":\"bundle-team__6170706c69636174696f6e2d6c6f63616c3a253246746d702532466172642d706b672d612d4f37636966382532467061636b616765__636f6e66696775726174696f6e2d70726f6265__70726f6265"
+  },
+  {
+   "type": "TEAM_RUN_LIFECYCLE",
+   "payload": "{\"is_active\":true}"
+  }
+ ],
+ "ARD-03.teamViewAfterDelete": [
+  {
+   "type": "AGENT_STATUS",
+   "payload": "{\"recoverableBlock\":null,\"status\":\"offline\",\"background_tasks_running\":0,\"trigger\":null,\"tool_name\":null,\"error_message\":null,\"error_details\":null,\"change_sequence\":8,\"agent_run_id\":\"probe_agent_ea82dab70e804c9f9866e89ac7cf49b3\"}"
+  },
+  {
+   "type": "AGENT_STATUS",
+   "payload": "{\"recoverableBlock\":null,\"status\":\"offline\",\"background_tasks_running\":0,\"trigger\":null,\"tool_name\":null,\"error_message\":null,\"error_details\":null,\"change_sequence\":9,\"agent_run_id\":\"probe_agent_ea82dab70e804c9f9866e89ac7cf49b3\"}"
+  },
+  {
+   "type": "TEAM_EXECUTION_VIEW_SNAPSHOT",
+   "payload": "{\"root_team_run_id\":\"probe_team_531e57e2bd5c4246a1055d75bbb8e70d\",\"base_change_sequence\":9,\"live_sequence_id\":\"e5ac1d6f-d5c4-4f46-9209-1baacc09c513\",\"last_message_change_sequence\":0,\"execution_tree\":{\"created_at\":\"2026-12-09T13:21:15.849Z\",\"archived_at\":null,\"application_binding\":{\"application_id\":\""
+  },
+  {
+   "type": "RUN_TREE_SNAPSHOT",
+   "payload": "{\"base_change_sequence\":9,\"rows\":[{\"key\":\"team:probe_team_531e57e2bd5c4246a1055d75bbb8e70d\",\"parentKey\":null,\"depth\":0,\"kind\":\"team\",\"name\":\"probe_team_531e57e2bd5c4246a1055d75bbb8e70d\",\"address\":null,\"openTarget\":{\"runKind\":\"agent_team\",\"runId\":\"probe_team_531e57e2bd5c4246a1055d75bbb8e70d\",\"agentRu"
+  },
+  {
+   "type": "TEAM_RUN_LIFECYCLE",
+   "payload": "{\"is_active\":false}"
+  }
+ ],
+ "ARD-03.runStatusAfterDelete": [
+  "RUN_STATUS_CHANGED:offline",
+  "RUN_STATUS_CHANGED:offline",
+  "RUN_STATE_CHANGED:offline"
+ ],
+ "ARD-04.busyRecordBeforeRestart": {
+  "entries": [
+   {
+    "root": {
+     "rootSubjectKind": "agent",
+     "rootRunId": "ard_restart_user_1796822480149_ab988d126b78430596be1eddc886efa3"
+    },
+    "agentRunId": "ard_restart_user_1796822480149_ab988d126b78430596be1eddc886efa3",
+    "place": "host",
+    "status": "running",
+    "backgroundTasks": false,
+    "recordedAt": "2026-12-09T13:21:20.825Z",
+    "version": "1.5.16-beta.1"
+   }
+  ]
+ },
+ "ARD-04.applicationEcho": "ECHO:\\\"ECHO_INPUT after the restart\\\"\"}]}",
+ "ARD-04.userEcho": "ECHO:\\\"[Platform notice \u2014 application restarted]\\\\n\\\\nThe application restarted at 2026-12-09 13:21 UTC (reason: a restart).\\\\nYour previous turn was interrupted; check the results of any tool calls that were running before you repeat them.\\\\nIf you started any background tasks, the restart stopped them. Check what you still need: restart it, or continue your work.\\\\n\\\\nECHO_INPUT after the restart\\\"\"}]}"
+}

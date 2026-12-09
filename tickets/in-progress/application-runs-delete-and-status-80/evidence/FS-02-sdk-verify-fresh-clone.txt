@@ -1,0 +1,67 @@
+# Case FS-02: fresh-start proof of the application SDK release job's verify steps (AC-011)
+# Command: bash /root/.autobyteus-e2e/a80/fs/fs02-sdk-verify.sh db89ac26d3 (copied to probes/fs02-sdk-verify.sh): git clone --no-local, checkout, then the run: steps of
+#          .github/workflows/release-application-sdk.yml job 'verify' in its order; the two uses: steps (pnpm 10.28.2, Node 22) are the host's
+# Commit: db89ac26d3 (fresh clone, no build output); date 2026-12-09
+# Environment: ENV-5 (Linux arm64 container, Node v22.23.5, pnpm 10.28.2, pnpm store warm)
+# Look for: 'Application SDK versions are consistent.', '[verify-packed] the packed packages at 0.1.2 install, create a starter, pack and validate', 'FS02_DONE fail=0'
+# Not run: the job's 'Keep the verified tarballs' (upload-artifact action) and the publish job (needs the registry credentials and a tag)
+
+db89ac26d3 autobyteus-80 CRR-004 CR-005: the event journal's owner deletes its o
+pnpm 10.28.2, node v22.23.5
+== STEP: Test the publish step with the real npm
+Ran 11 tests in 5.267s
+OK
+Ran 11 tests in 5.612s
+OK
+== STEP: Install dependencies
+Done in 3.9s using pnpm v10.28.2
+== STEP: Build the four packages
+== STEP: Test the four packages
+# tests 12
+# pass 12
+# fail 0
+# tests 19
+# pass 19
+# fail 0
+ Test Files  2 passed (2)
+      Tests  10 passed (10)
+# tests 102
+# pass 102
+# fail 0
+# tests 13
+# pass 13
+# fail 0
+== STEP: Check the versions (branch push: no tag)
+Application SDK versions are consistent.
+== STEP: Pack, inspect and install the packed packages from an empty folder
+[verify-packed] packing the four packages at 0.1.2
+[verify-packed] npm: installing the devkit into an empty folder
+[verify-packed] npm: create a starter with the installed devkit
+[verify-packed] npm: installing the starter
+[verify-packed] npm: pack (no AutoByteus installation)
+[verify-packed] npm: validate --target package (no AutoByteus installation)
+[verify-packed] pnpm 10.28.2: installing the devkit into an empty folder
+[verify-packed] pnpm 10.28.2: create a starter with the installed devkit
+[verify-packed] pnpm 10.28.2: installing the starter
+[verify-packed] pnpm 10.28.2: pack (no AutoByteus installation)
+[verify-packed] pnpm 10.28.2: validate --target package (no AutoByteus installation)
+[verify-packed] pnpm 11.29.0: installing the devkit into an empty folder
+[verify-packed] pnpm 11.29.0: create a starter with the installed devkit
+[verify-packed] pnpm 11.29.0: installing the starter
+[verify-packed] pnpm 11.29.0: pack (no AutoByteus installation)
+[verify-packed] pnpm 11.29.0: validate --target package (no AutoByteus installation)
+[verify-packed] pnpm 12.28.0: installing the devkit into an empty folder
+[verify-packed] pnpm 12.28.0: create a starter with the installed devkit
+[verify-packed] pnpm 12.28.0: installing the starter
+[verify-packed] pnpm 12.28.0: pack (no AutoByteus installation)
+[verify-packed] pnpm 12.28.0: validate --target package (no AutoByteus installation)
+[verify-packed] the packed packages at 0.1.2 install, create a starter, pack and validate
+== STEP: Dry-run npm publish for each tarball
++ @autobyteus/application-backend-sdk@0.1.2
++ @autobyteus/application-devkit@0.1.2
++ @autobyteus/application-frontend-sdk@0.1.2
++ @autobyteus/application-sdk-contracts@0.1.2
+FS02_DONE fail=0
+
+## The packed contracts carry the new method: autobyteus-application-sdk-contracts-0.1.2.tgz package/dist/index.d.ts:178
+    delete: (bindingId: string) => Promise<void>;

@@ -1,0 +1,26 @@
+# Case UI-80-03: Brief Studio's drafting team in Studio's team view (AC-008, UC-021, ASM-001 before/after)
+# Command: cd autobyteus-lead-radar-80 && RUN_LEAD_RADAR_E2E=1 AUTOBYTEUS_SERVER_DIR=<server> AUTOBYTEUS_WEB_DIR=autobyteus-80/autobyteus-web UI_80_03_SHOTS=<dir> \
+#          BRIEF_STUDIO_PACKAGE=autobyteus-80/applications/brief-studio/dist/importable-package npx vitest run tests/e2e/tmp-ui-80-03-brief-studio-team-view.e2e.test.ts --no-watch
+#          (temporary probe, kept at probes/tmp-ui-80-03-brief-studio-team-view.e2e.test.ts, removed from Lead Radar)
+# Commit: head = autobyteus-80 db89ac26d3 built server + web dev; base control = the same web with the base server 1b9c6c9737; date 2026-12-09
+# Environment: ENV-3 (built node in a temp data dir, Lead Radar's scripted LM Studio model holding the turn until released; slot draftingTeam set to runtime autobyteus with the scripted model, member profiles as the node reports them; show-app-runs on; headless Chromium)
+# Path: Applications -> Brief Studio -> Enter -> create brief -> Generate draft -> controls -> Agent activity -> the team's row -> team view; release the turn; reload; Workspaces -> workspace -> Brief Studio Team -> the run
+# Look for: head 'whileWorking' Running with animate-pulse; base 'whileWorking' Offline with bg-gray-400
+
+## Head (run 6 of the probe; runs 2-4 pass the same journey while the probe was extended):
+Agent activity row while working: WORKING
+whileWorking: team row dot: bg-blue-500 animate-pulse; focused member (researcher) Agent Status: Running
+owned notice while working: 1; visible message box (textarea/contenteditable): 0; the only textarea is xterm's hidden helper (Terminal tab): ['xterm-helper-textarea']
+afterTurn (no reopen): team row dot: bg-green-500; focused member (researcher) Agent Status: Idle; the reply 'Draft ready.' appeared live (screenshot 03)
+Agent activity after turn: DONE
+after reload: the team view URL is /workspace (no run id), so the page opens with no selection and the run is reopened from the tree; Workspaces tree team row found: 1
+reopened from Workspaces after reload: team row dot: bg-green-500; focused member (researcher) Agent Status: Idle; owned notice: 1
+Stop (red square) on the team's run row while working and after: screenshots 02, 03, 05
+
+## Base control (base server 1b9c6c9737, same web, same journey):
+Agent activity row while working: WORKING
+whileWorking: team row dot: bg-gray-400; focused member (researcher) Agent Status: Offline   <- the gap ASM-001 names: a working app team shows Offline
+afterTurn: team row dot: bg-gray-400; focused member (researcher) Agent Status: Idle
+screenshot: UI-80-03-base-02-team-view-working.png
+
+## Logs: /root/.autobyteus-e2e/a80/lr/ui803-run{2,3,4,6}.log (pass), ui803-run1.log (probe setup: team override needs memberProfiles), ui803-run5.log (probe: tree not expanded), ui803-base.log

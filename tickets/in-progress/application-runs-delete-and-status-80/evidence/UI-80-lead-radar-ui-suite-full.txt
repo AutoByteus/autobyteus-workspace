@@ -38,3 +38,27 @@ run 6:    ✓ Lead Radar in Studio's web frontend > UI-80-02: a working search's
 run 4 UI-80-01 delete button states: ["Deleting…|disabled","Delete|enabled"]
 run 4 UI-80-02 statuses: {"workingStatus":"Agent Status: Running","endedStatus":"Agent Status: Offline","reloadedStatus":"Agent Status: Offline","listedInRuns":1,"workingDot":"inline-block h-2 w-2 flex-shrink-0 rounded-full bg-blue-500 animate-pulse mr-2","endedDot":"inline-block h-2 w-2 flex-shrink-0 rounded-full bg-gray-400 mr-2"}
 An earlier run (run 3, before the explicit URL wait) timed out once in UI-80-02 after the Agent activity row click: Playwright logged two navigations to the application page instead of /chat?id=<run>. Not seen again in 4 runs; the case now waits for /chat?id=<runId> and logs the URL and a screenshot if the click opens anything else.
+
+## Run 7 (-t UI-80) after adding UI-80-02's AC-009 checks: no "+" (workspace-header-new-run) on the app's run, Stop (terminate-agent-run) present while it works
+UI-80-01 delete button states: ["Deleting…|disabled","Delete|enabled"]
+UI-80-02 statuses: {"workingStatus":"Agent Status: Running","endedStatus":"Agent Status: Offline","reloadedStatus":"Agent Status: Offline","listedInRuns":1,"workingDot":"inline-block h-2 w-2 flex-shrink-0 rounded-full bg-blue-500 animate-pulse mr-2","endedDot":"inline-block h-2 w-2 flex-shrink-0 rounded-full bg-gray-400 mr-2"}
+ ✓ tests/e2e/lead-radar.ui.e2e.test.ts (7 tests | 5 skipped) 48891ms
+   ✓ Lead Radar in Studio's web frontend > UI-80-01: Delete asks first; Cancel keeps the search; OK deletes it, waits as Deleting… and shows the next search; a running search is stopped first  9292ms
+   ✓ Lead Radar in Studio's web frontend > UI-80-02: a working search's run opens from Agent activity, live and read-only; its end shows without reopening and after a reload; the Runs list dot follows; Agent activity loses it when the search is deleted  7100ms
+ Test Files  1 passed (1)
+      Tests  2 passed | 5 skipped (7)
+(screenshots of run 7 were replaced by run 9 below)
+
+## Run 8 (-t UI-80) with AC-009's read-only settings check added: UI-80-02 failed on the test's own timing
+   × Lead Radar in Studio's web frontend > UI-80-02: a working search's run opens from Agent activity, live and read-only; its end shows without reopening and after a reload; the Runs list dot follow
+AssertionError: Stop is there while it works: expected +0 to be 1 // Object.is equality
+Cause: the Stop count ran once, before the Runs list row had loaded (FS-01/FS-02 fresh-start jobs were loading the host); run 7 found it. The check now waits up to 30 s for the row's Stop.
+
+## Run 9 (-t UI-80) after that fix: both pass; settings of the ended app run open read-only
+UI-80-01 delete button states: ["Deleting…|disabled","Delete|enabled"]
+UI-80-02 statuses: {"workingStatus":"Agent Status: Running","endedStatus":"Agent Status: Offline","reloadedStatus":"Agent Status: Offline","listedInRuns":1,"workingDot":"inline-block h-2 w-2 flex-shrink-0 rounded-full bg-blue-500 animate-pulse mr-2","endedDot":"inline-block h-2 w-2 flex-shrink-0 rounded-full bg-gray-400 mr-2","settingsState":"read-only"}
+ ✓ tests/e2e/lead-radar.ui.e2e.test.ts (7 tests | 5 skipped) 123475ms
+   ✓ Lead Radar in Studio's web frontend > UI-80-01: Delete asks first; Cancel keeps the search; OK deletes it, waits as Deleting… and shows the next search; a running search is stopped first  55301ms
+   ✓ Lead Radar in Studio's web frontend > UI-80-02: a working search's run opens from Agent activity, live and read-only; its end shows without reopening and after a reload; the Runs list dot follows; Agent activity loses it when the search is deleted  10878ms
+      Tests  2 passed | 5 skipped (7)
+Screenshots UI-80-01-*.png and UI-80-02-*.png in this folder are from run 9; UI-80-02-04b-run-settings-read-only.png shows "This run's settings can't be changed." with each field locked.

@@ -1,0 +1,24 @@
+# Case LIVE-02: Brief Studio's drafting team on the Claude runtime with a real model (Haiku), from Brief Studio's page (AC-012 on Claude)
+# Command: cd autobyteus-lead-radar-80 && RUN_LEAD_RADAR_E2E=1 AUTOBYTEUS_SERVER_DIR=<server> AUTOBYTEUS_WEB_DIR=autobyteus-80/autobyteus-web LIVE_02_OUT=<dir> \
+#          BRIEF_STUDIO_PACKAGE=…/brief-studio/dist/importable-package LIVE_TEST_VAULT=~/.autobyteus-test/vault npx vitest run tests/e2e/tmp-live-02-brief-studio-claude.e2e.test.ts --no-watch
+#          (temporary probe, kept at probes/tmp-live-02-brief-studio-claude.e2e.test.ts, removed from Lead Radar)
+# Commit: head autobyteus-80 db89ac26d3; control base 1b9c6c9737; date 2026-12-09
+# Environment: built node reading the test vault (read-only), CLAUDE_AGENT_SDK_AUTH_MODE=api-key, throwaway HOME and CLAUDE_CONFIG_DIR; draftingTeam slot = claude_agent_sdk / haiku
+# Result: Not Tested. The provider rejects the vault's Anthropic key; follow-up FU-014
+# Look for: the researcher's reply 'Invalid API key · Fix external API key'
+
+## Before: Lead Radar on Claude could not start a search: the node reads the test vault read-only, so storing Lead Radar's (synthetic) Tavily key answered 409,
+## and Lead Radar refuses a search without it ('Add your Tavily API key in Lead Radar's settings.'). Brief Studio needs no secret, so it was used instead.
+
+## head
+model: haiku | slot: 200 | team: ['WORKING'] -> FAILED after 6 s
+researcher trace types: "system_instruction" "user" "assistant" 
+researcher reply: "Invalid API key · Fix external API key"
+Agent Tools MCP requests in the node log:  1 "method":"POST","url":"/mcp/agent-tools/<token>","statusCode":400
+
+## base
+model: haiku | slot: 200 | team: ['WORKING'] -> FAILED after 6 s
+researcher trace types: "system_instruction" "user" "assistant" 
+researcher reply: "Invalid API key · Fix external API key"
+Agent Tools MCP requests in the node log:  1 "method":"POST","url":"/mcp/agent-tools/<token>","statusCode":400
+
