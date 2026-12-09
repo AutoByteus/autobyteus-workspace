@@ -7,6 +7,7 @@
 | CRR-001 | `code-review-report.md` | Implementation Review, IR-001 | N/A | Fail (Local Fix) | CR-001 |
 | CRR-002 | `code-review-report.md` | Implementation Review (Targeted Delta), IR-002 | Fail | Pass | CR-001 ✓ |
 | CRR-003 | `api-e2e-test-review-report.md` | API/E2E Test Review, API-REV-001 | Pass (CRR-002) | Pass | TR-001 (non-blocking) |
+| CRR-004 | `code-review-report.md` | Implementation Review (Full Re-Audit), IR-003 | Pass (CRR-002) | Fail (Local Fix) | CR-002, CR-003 |
 
 ## Revision Entries
 
@@ -91,3 +92,44 @@ None.
   - C-03, an interrupted removal: reconciled by `list()`.
   - FU-752-05, the duplicate delivery after a restart.
   - The suite's cases depend on running in order and on the 3-minute idle margin (~100 s of headroom in run3).
+
+### CRR-004 — Full re-audit of IR-003 (merge of autobyteus-80; SR-004, SR-005)
+
+- Canonical review report updated: `code-review-report.md` (rewritten to the latest result, on the 11-category scorecard)
+- Review entry point and round: Implementation Review, round 3
+- Review scope: `Full Re-Audit`. The scope covers the merge `45a8905c9a` (remerge diff of the three hand-resolved files, the rerun plan against the four meeting points) and `ef8bee5dbf`, which changes the shared interfaces (`removeBindingComputers`, `isRunActive`) and adds DS-011. Evidence for the code unchanged since CRR-001 is carried forward.
+- Triggering role, report path, and finding or case IDs: `/implementation_engineer`, `implementation-handoff.md` (IR-003; IMP-13..IMP-27; DEL-09)
+- Relevant solution revision IDs: SR-004, SR-005
+- Relevant architecture-review revision IDs: ARCH-REV-004
+- Relevant implementation revision IDs: IR-003
+- Relevant API/E2E revision IDs: N/A
+- Relevant delivery revision IDs: DEL-09
+- Prior authoritative result: Pass (CRR-002; CRR-003 test review Pass)
+- Current authoritative result: Fail (Local Fix)
+- What changed in the review result and why:
+  - Everything in this round is correct and as designed:
+    - SR-004: deletion removes the binding's computers before its lookup rows; a failure rejects; a repeat finishes.
+    - SR-005: the record-write check; the list queues behind writes. Team members are covered by the one `AgentRunManager`.
+    - The merge resolution.
+    - The dependency graph: no new cycle; both new edges are planned (TypeScript-parser graph of four revisions).
+    - The tests: every one step 7 lists.
+  - Two cleanup items in touched files fail the bar:
+    - CR-002 (Medium): the unread `ingressService` dependency, recorded as FU-752-08 instead of removed, which Principle 17 does not allow.
+    - CR-003 (Low): the relay's comment lists two internal reasons instead of three.
+- Supported product scenario / material-premise basis changes: AC-012 (run deletion through `agentExecution.delete`) added as Supported Normal; ARCH-REV-004's premises confirmed in code.
+
+#### Prior Finding Resolution
+
+| Finding ID | Prior Status | Current Status | Related Revision References | Verification Evidence |
+| --- | --- | --- | --- | --- |
+| CR-001 | Resolved (CRR-002) | Resolved | IR-002 | unchanged |
+| TR-001 | Open, non-blocking (CRR-003) | Open (delivery doc sync) | — | test files unchanged this round |
+
+- New or remaining finding IDs: CR-002 (Medium, category 10), CR-003 (Low, category 10)
+- Material score or classification changes: scorecard moved to 11 categories; overall 9.8; Cleanup Completeness 8
+- Recommended recipient: `/implementation_engineer`
+- Remaining risks or uncertainty:
+  - C-03; FU-752-07; FU-752-03;
+  - `computer-manager.ts` at 499 lines;
+  - after the fix, API/E2E needs live AC-012 coverage and a CFA rerun on the merged tree.
+
