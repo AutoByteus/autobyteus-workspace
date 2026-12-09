@@ -1,0 +1,5 @@
+# Follow-ups
+
+| ID | Found by (role, document) | What is wrong, where | Evidence | Why it is outside this ticket | Urgent (`Yes`/`No`) | Suggested Task description | Sent (to, date) |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| FU-001 | Solution Designer, investigation-notes.md | The application listing cannot say that an application needs a newer AutoByteus for a capability added without a contract version change (SDK 0.1.2 links, 0.1.3 run deletion). A newer Lead Radar can be installed from the listing on an older AutoByteus, where its new call fails. | `autobyteus-server-ts/docs/modules/application_listing.md:53` (`requires` = three contract versions only); `docs/custom-application-development.md` (0.1.2 precedent: "say which AutoByteus version your application needs") | This ticket's delete works on the AutoByteus that ships it; gating listing installs by AutoByteus version is a listing-contract change (frozen contract, optional field) | No | Let a listing entry require a minimum AutoByteus (an optional `requires` key unknown keys already gate), and have the devkit/listing checks fill it from the SDK's minimum. | |
