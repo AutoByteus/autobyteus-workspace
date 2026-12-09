@@ -313,6 +313,7 @@ describe("an application deletes its runs, sees its team live, and keeps an atta
     // The same binding again: resolves, nothing else changes, and the feed is not told anything.
     const revisionAfter = revisionOf(appA);
     expect(await studio.pageQuery(appA, "deleteProbeBinding", { bindingId: run.bindingId })).toEqual({ deleted: true, message: null });
+    await sleep(1_500); // a late publish would land in this time (the first delete's arrived well within it)
     expect(revisionOf(appA)).toBe(revisionAfter);
   }, 300_000);
 
@@ -342,6 +343,7 @@ describe("an application deletes its runs, sees its team live, and keeps an atta
     expect(after).toEqual(before);
     expect(before.bindingStatus).toBe("ATTACHED");
     expect(after.listed).toContain(userRunId);
+    await sleep(1_500); // a late publish would land in this time
     expect([revisionOf(appA), revisionOf(appB)]).toEqual(revisions);
   }, 300_000);
 
@@ -352,10 +354,21 @@ describe("an application deletes its runs, sees its team live, and keeps an atta
     const snapshot = (await waitUntil("the Runs list status snapshot", () => status.messages.find((m) => m.type === "RUN_STATUS_SNAPSHOT"), Boolean))!;
     note("ARD-03.runStatusSnapshot", snapshot.payload);
     const team = await open(`/ws/agent-team/${encodeURIComponent(run.teamRunId)}`);
-    await waitUntil("the team view's first messages", () => team.messages.length, (n) => n > 0);
-    await sleep(1_000);
+    // The member's status as the team view shows it: the latest AGENT_STATUS for the member, else its entry in the
+    // execution view snapshot's agent_statuses.
+    const memberStatus = () => {
+      for (const m of [...team.messages].reverse()) {
+        if (m.type === "AGENT_STATUS" && m.payload.agent_run_id === run.memberRunId) return m.payload.status as string;
+        if (m.type === "TEAM_EXECUTION_VIEW_SNAPSHOT") {
+          return ((m.payload.agent_statuses ?? []) as Json[]).find((entry) => entry.agent_run_id === run.memberRunId)?.status as string | undefined;
+        }
+      }
+      return undefined;
+    };
+    const shown = await waitUntil("the team view's member status", memberStatus, (value) => value !== undefined);
     note("ARD-03.teamViewOnOpen", team.messages.map((m) => ({ type: m.type, payload: JSON.stringify(m.payload).slice(0, 600) })));
-    expect(JSON.stringify(team.messages), "the team view shows a working member").toContain("running");
+    note("ARD-03.memberStatusShown", { memberRunId: run.memberRunId, status: shown });
+    expect(shown, "the team view shows the working member as running").toBe("running");
     const teamRow = (snapshot.payload.runs as Json[]).find((entry) => entry.runId === run.teamRunId);
     expect(teamRow).toMatchObject({ answer: "ok", status: "running" });
 

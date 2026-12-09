@@ -65,3 +65,8 @@
 | 2026-12-09T15:45:58Z | LIVE-02 | Completed | Not Tested | the vault's Anthropic API key is rejected by the provider ('Invalid API key'), same on base; one Agent Tools MCP POST 400 at Claude start on head and base alike -> FU-014 (Low); Lead Radar on Claude could not store its Tavily key (read-only vault, 409) |
 | 2026-12-09T15:48:35Z | CLEANUP | Completed | Pass | base worktree removed; fresh clones removed; probes moved to ticket probes/ and removed from Lead Radar; token-bearing logs deleted; /tmp leftover of API-17 removed |
 | 2026-12-09T15:50:20Z | ROUND 1 | Completed | Pass | report, investigation, revision record API-REV-001 complete; final confidence 94.6% (95% target not met: live-model turns blocked by Codex quota and the vault's rejected Anthropic key); credential scan clean (3 MCP run tokens redacted in WS-01 excerpt) |
+| 2026-12-09T16:00:15Z | ARD-01…03 (R2) | Started | - | CRR-006 rerun after TR-003/TR-004 test fixes; db89ac26d3 dist |
+| 2026-12-09T16:01:11Z | ARD-01…03 (R2) | Completed | Pass | 3 passed, 1 skipped (ARD-04 not selected); receipt ARD-03.memberStatusShown status running; typecheck 871 = baseline |
+| 2026-12-09T16:01:11Z | API-80-06 (R2) | Started | - | CRR-006 rerun after TR-001 fix, under setpriv |
+| 2026-12-09T16:01:27Z | API-80-06 (R2) | Completed | Pass | refusal 500 detail names held runId; search kept; retry deletes |
+| 2026-12-09T16:02:20Z | ROUND 2 | Completed | Pass | CRR-006 TR-001/003/004 fixed; ARD-01…03 and API-80-06 green; report, API-REV-002, evidence written; scan clean |

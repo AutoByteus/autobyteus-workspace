@@ -7,6 +7,7 @@ The latest coverage investigation (`api-e2e-coverage-investigation.md`) and exec
 | Revision ID | Triggering Role / Report / Round | Related Upstream Revision IDs | Prior Result / Confidence | Current Result / Confidence |
 | --- | --- | --- | --- | --- |
 | API-REV-001 | Code Reviewer, `code-review-report.md` CRR-005 Pass, round 1 | SR-011, ARCH-REV-009, IR-004, CRR-005 | N/A | Pass / 94.6% |
+| API-REV-002 | Code Reviewer, `api-e2e-test-review-report.md` CRR-006 test-code review Fail (Local Fixes TR-001, TR-003, TR-004), round 2 | CRR-006 | Pass / 94.6% | Pass / 94.6% |
 
 ## Revision Entries
 
@@ -33,3 +34,29 @@ None.
 - New or remaining failure IDs: none in scope. Found outside the ticket: FU-010 (urgent), FU-011 (Low), FU-012 (urgent), FU-013 (urgent), FU-014 (Low).
 - Recommended owner: Code Reviewer (proportional test-code review of the durable test paths above).
 - Remaining risks, blocked evidence, or untested scope: no real model's turn on Codex (quota until 2026-12-10 08:49) or Claude (vault key rejected); integration variables withheld from app runs proven by factory tests only; the studio renderer proven in Chromium, not the Electron shell (no shell code changed); the AC-011 SDK version row and Lead Radar's `^0.1.3` wait for the SDK publish (DEC-004).
+
+### API-REV-002 — CRR-006 test-code Local Fixes: stricter checks in ARD-01…03 and API-80-06
+
+- Triggering role, report path, and round: Code Reviewer, `api-e2e-test-review-report.md` (CRR-006 in `code-review-revision-record.md`), round 2. Code still `db89ac26d3` (no source change since; only test files and ticket documents moved); Lead Radar `932b5ca`.
+- Triggering finding or case IDs: TR-003 (Medium, ARD-03), TR-001 (Low, API-80-06), TR-004 (Low, ARD-01 and ARD-02).
+- Related architecture-design, architecture-review, implementation, code-review, or delivery revision IDs: CRR-006.
+- Why this coverage/execution revision was recorded: the reviewer found three assertions weaker than the behavior they claim to prove; fixed in the tests and rerun.
+- Coverage decisions or durable test paths changed:
+  - Updated: autobyteus-80 `autobyteus-server-ts/tests/e2e/applications/application-run-deletion.e2e.test.ts` (ARD-01, ARD-02, ARD-03); Lead Radar `tests/e2e/search-deletion.e2e.test.ts` (API-80-06).
+- Cases added, changed, removed, or rechecked: reran ARD-01…03 and API-80-06 only, as the reviewer asked; every other round-1 case stands.
+- Commands, environment, fixture, or broader-validation delta: none; ENV-1 and ENV-2 as in round 1, `-t` selecting the cases; server test typecheck rerun (871 = baseline, none in the changed file).
+
+#### Prior Failure Resolution
+
+| Prior Failure ID | Prior Classification | Resolution | Evidence |
+| --- | --- | --- | --- |
+| TR-003 | Local Fix (API/E2E test code) | ARD-03 no longer sleeps and matches `"running"` anywhere in the frames (which `background_tasks_running` always satisfies); it waits for the member's own status (the latest `AGENT_STATUS` for `run.memberRunId`, else that member's entry in `TEAM_EXECUTION_VIEW_SNAPSHOT.agent_statuses`), expects `running`, and records it as `ARD-03.memberStatusShown` | `R2-ARD-01-03-API-80-06-rerun.txt`: `ARD-03.memberStatusShown: {… "status": "running"}` |
+| TR-001 | Local Fix (API/E2E test code) | API-80-06 asserts the refusal's `detail` contains the held run's ID, instead of any body longer than 20 characters; the rest of the message may change (FU-011) | same file: `API-80-06 refusal {"status":500,"body":{"detail":"Run 'lead_radar_…' was removed from history, …"}}`, `Tests  1 passed` |
+| TR-004 | Local Fix (API/E2E test code) | ARD-01 (second delete) and ARD-02 (app B's calls) wait 1.5 s before asserting the feed revisions are unchanged, so a late publish would be seen | same file: `Tests  3 passed \| 1 skipped (4)` |
+
+- Canonical artifacts and sections updated: `api-e2e-execution-coverage-report.md` (Round, Cases ARD-01…03 and API-80-06, Durable Coverage, Latest Authoritative Result), `api-e2e-test-progress.md`, `evidence/R2-ARD-01-03-API-80-06-rerun.txt`.
+- Prior result and confidence: Pass, 94.6%.
+- Current result and confidence: Pass, 94.6% (the fixes make the existing proofs of AC-004, AC-006 and AC-008 stricter; the gap to 95% is still the live-model evidence).
+- New or remaining failure IDs: none.
+- Recommended owner: Code Reviewer (test-code review of the two updated paths).
+- Remaining risks, blocked evidence, or untested scope: as API-REV-001.
