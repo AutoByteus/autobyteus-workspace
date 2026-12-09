@@ -8,6 +8,7 @@
 | CRR-002 | `code-review-report.md` | Implementation Review, round 2 / IR-002 | Fail (Local Fix) | Pass | CR-001, CR-002, CR-003 (resolved) |
 | CRR-003 | `code-review-report.md` | Implementation Review, round 3 / code-reviewer skill update `6050a4c` (user request) | Pass | Fail (Design Impact) | CR-004 (new) |
 | CRR-004 | `code-review-report.md` | Implementation Review, round 4 / IR-003 (SR-011), skill `6315efa` | Fail (Design Impact) | Fail (Local Fix) | CR-004 (resolved), CR-005 (new) |
+| CRR-005 | `code-review-report.md` | Implementation Review, round 5 / IR-004 | Fail (Local Fix) | Pass | CR-005 (resolved) |
 
 ## Revision Entries
 
@@ -127,3 +128,31 @@ None.
 - Material score or classification changes: Dependency Graph And Direction 8 → 10; Ownership Clarity And Boundary Encapsulation 10 → 8; `Local Fix`
 - Recommended recipient: implementation engineer
 - Remaining risks or uncertainty: the C-14 candidate (two live-ownership rules), which I had mentioned to the user as a possible CR-005, is judged a follow-up under ticket-scope (no use case of this ticket reads it) and recorded in FU-006's evidence
+
+### CRR-005 — IR-004 resolves CR-005: the journal's owner deletes its own rows
+
+- Canonical review report updated: `/home/autobyteus/workspace/autobyteus-80/tickets/in-progress/application-runs-delete-and-status-80/code-review-report.md`
+- Review entry point and round: Implementation Review, round 5
+- Review scope: `Targeted Delta Review` of `db89ac26d3` (four files: the journal store, the binding store, a new unit test, one doc paragraph); skill unchanged at `6315efa`
+- Triggering role, report path, and finding or case IDs: implementation engineer, `implementation-handoff.md` (IR-004), `evidence/IMP-13-crr-004-journal-owner.txt`; commits `db89ac26d3`, `205feeb698`
+- Relevant solution revision IDs: `SR-011`
+- Relevant architecture-review revision IDs: `ARCH-REV-009`
+- Relevant implementation revision IDs: `IR-004`
+- Relevant API/E2E revision IDs: N/A
+- Relevant delivery revision IDs: N/A
+- Prior authoritative result: `Fail` (CRR-004), overall 9.8
+- Current authoritative result: `Pass`, overall 10; all eleven categories at 10
+- What changed in the review result and why: the journal store exports `deleteLaunchRequestJournalEvents(db, launchRequestId)` behind its own initialization check; `deleteBinding` calls it in its transaction; the binding store's copy of the table check and its journal SQL are gone. The import is one-way inside `application-orchestration/stores`, so the module graph is unchanged from CRR-004.
+- Supported product scenario / material-premise basis changes: none
+
+#### Prior Finding Resolution
+
+| Finding ID | Prior Status | Current Status | Related Revision References | Verification Evidence |
+| --- | --- | --- | --- | --- |
+| CR-005 | Open (Medium) | Resolved | IR-004, `db89ac26d3` | The diff; `grep -rln __autobyteus_execution_event_journal src` finds only the journal store and a frozen migration copy. The new test covers the absent journal, a scoped delete, a rolled-back caller and a repeat, and cleans its temp folder. IMP-13: the mutation fails 2 tests; 19/19 targeted and 222/222 suite tests pass; typecheck PASS. |
+| CR-001…CR-004 | Resolved | Resolved | CRR-002, CRR-004 | unchanged |
+
+- New or remaining finding IDs: none
+- Material score or classification changes: Ownership Clarity And Boundary Encapsulation 8 → 10; overall 9.8 → 10; no classification (Pass)
+- Recommended recipient: API/E2E engineer, then an informational note to the implementation engineer
+- Remaining risks or uncertainty: the real-node coverage in the report's Residual Risks

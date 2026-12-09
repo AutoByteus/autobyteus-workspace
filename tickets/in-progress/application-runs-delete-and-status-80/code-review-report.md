@@ -14,15 +14,15 @@
 - Relevant Architecture Review Revision IDs: `ARCH-REV-009` (Pass 9.95, AR-018 Low, implemented in IR-003)
 - Implementation Handoff Reviewed As Context: `.../implementation-handoff.md`
 - Implementation Revision Record Reviewed As Context: `.../implementation-revision-record.md`
-- Relevant Implementation Revision IDs: `IR-001`, `IR-002`, `IR-003`
+- Relevant Implementation Revision IDs: `IR-001`, `IR-002`, `IR-003`, `IR-004`
 - Code Review Revision Record: `.../code-review-revision-record.md`
-- Current Code Review Revision ID: `CRR-004`
-- Current Review Round: `4`
-- Review Scope: `Targeted Delta Review` (round 4) of IR-003 (SR-011, commit `6760481505`), under the code-reviewer skill as of `6315efa` (2026-12-09 12:40 UTC; adds to `6050a4c` the rule that each dependency is one static imports show, and that a table has one owner the others reach through it, Principles 10 and 13). Round 3 (CRR-003, `a2500f05d9`) was a `Full Re-Audit` under `6050a4c`; rounds 1-2 used `fd011e6`.
-- Review Scope Evidence (round >1): round 4: `6760481505` moves one file (`git mv` of the projector to `agent-execution/domain/application-execution-context.ts`, plus the context key), repoints eight importers to it or to the contracts package, and narrows two boundary tests. No runtime path, spine or data shape changes. The skill's two new rules (static-import dependencies, one owner per table) were applied to everything the change adds, not only the delta. Round 3 had no code change since round 2 (code HEAD still `e7ebf6a440`); the trigger is the skill update (eleven categories; Principle 11's base-vs-branch module graph with a parser; Case 12, a cycle from a misplaced piece). Round 2: fix commit `e7ebf6a440` changes only the files of CR-001…CR-003: `agent-run-history-service.ts` (comment), `published-artifact-projection-service.ts`, `published-artifact-projection-store.ts`, `published-artifact-snapshot-store.ts`, one unit test setup, four docs and two test comments. No spine, shared interface used in production, or data shape changes; the projection service's one production construction (`application-run-access.ts:60`) already passed all four options.
-- Trigger: round 4, IR-003 for CRR-003 CR-004 (and ARCH-REV-009 AR-018); round 3, the code-reviewer skill update `6050a4c`, at the user's request; round 2, IR-002 Local Fix for CRR-001 (commits `e7ebf6a440`, `ca10be1a79`)
-- Prior Review Round Reviewed: `3` (CRR-003, Fail, CR-004)
-- Latest Authoritative Round: `4`
+- Current Code Review Revision ID: `CRR-005`
+- Current Review Round: `5`
+- Review Scope: `Targeted Delta Review` (round 5) of IR-004 (`db89ac26d3`: the journal store's delete, the binding store's call, one new unit test, one doc paragraph), skill unchanged at `6315efa` (checked before the review). Round 4: `Targeted Delta Review` of IR-003 (SR-011, commit `6760481505`), under the code-reviewer skill as of `6315efa` (2026-12-09 12:40 UTC; adds to `6050a4c` the rule that each dependency is one static imports show, and that a table has one owner the others reach through it, Principles 10 and 13). Round 3 (CRR-003, `a2500f05d9`) was a `Full Re-Audit` under `6050a4c`; rounds 1-2 used `fd011e6`.
+- Review Scope Evidence (round >1): round 5: the diff `6760481505..db89ac26d3` is four files, all within CR-005; the one new import is inside `application-orchestration/stores` (binding store → journal store; the journal store imports neither store back), so the module graph is unchanged from CRR-004. Round 4: `6760481505` moves one file (`git mv` of the projector to `agent-execution/domain/application-execution-context.ts`, plus the context key), repoints eight importers to it or to the contracts package, and narrows two boundary tests. No runtime path, spine or data shape changes. The skill's two new rules (static-import dependencies, one owner per table) were applied to everything the change adds, not only the delta. Round 3 had no code change since round 2 (code HEAD still `e7ebf6a440`); the trigger is the skill update (eleven categories; Principle 11's base-vs-branch module graph with a parser; Case 12, a cycle from a misplaced piece). Round 2: fix commit `e7ebf6a440` changes only the files of CR-001…CR-003: `agent-run-history-service.ts` (comment), `published-artifact-projection-service.ts`, `published-artifact-projection-store.ts`, `published-artifact-snapshot-store.ts`, one unit test setup, four docs and two test comments. No spine, shared interface used in production, or data shape changes; the projection service's one production construction (`application-run-access.ts:60`) already passed all four options.
+- Trigger: round 5, IR-004 for CRR-004 CR-005; round 4, IR-003 for CRR-003 CR-004 (and ARCH-REV-009 AR-018); round 3, the code-reviewer skill update `6050a4c`, at the user's request; round 2, IR-002 Local Fix for CRR-001 (commits `e7ebf6a440`, `ca10be1a79`)
+- Prior Review Round Reviewed: `4` (CRR-004, Fail, CR-005)
+- Latest Authoritative Round: `5`
 - Coverage Investigation / Execution Coverage / API-E2E records: N/A (implementation review)
 - Delivery records: N/A
 - Failing Case IDs / Commands / Evidence: N/A
@@ -132,7 +132,7 @@ Code under review:
 | Approved persisted-data transition decision followed | 2 | Pass | `Not Affected`; no stored shape changed. `hasJournalTable` guards a lazily created table, not a version branch. The frozen migration copy is untouched. | — |
 | Data-flow spine preserved | 3 | Pass | Each spine runs through the owners the design chose: orchestration host service owns deletion, the catalogs own run removal and the live-run refusal, the binding store owns its rows, the feed owns the signal; the scope owns attach/detach of the Application profile; `RunningAgents` owns the collaboration rule. | — |
 | Off-spine concern clarity | 3 | Pass | The profile builder (`application-execution-profile-builder.ts`) holds only the Application profile's parts; stream egress is one shared file used by both session kinds. | — |
-| Ownership boundary preservation and clarity | 4 | Fail | One run manager (`new AgentRun(` only at `agent-run-manager.ts:152`); one publisher; the owner's Stop only from `application-platform/execution`; the user's-delete refusal in `ApplicationRunVisibility`. Round 4, under Principle 10 as updated: the binding store writes the event journal's table and repeats its table check (CR-005). The two live-ownership ports predate the change (C-14, FU-006). | CR-005 |
+| Ownership boundary preservation and clarity | 4 | Pass | One run manager (`new AgentRun(` only at `agent-run-manager.ts:152`); one publisher; the owner's Stop only from `application-platform/execution`; the user's-delete refusal in `ApplicationRunVisibility`. Round 5: CR-005 resolved. The journal store owns its rows' delete (`deleteLaunchRequestJournalEvents`, `application-execution-event-journal-store.ts:63-71`, behind its own `hasInitializedJournalState`). The binding store calls it inside its transaction (`application-run-binding-store.ts:277`). In live `src`, only the journal store names the journal table (grep; the frozen migration copy aside). The two live-ownership ports predate the change (C-14, FU-006). | — |
 | Existing capability/subsystem reuse check | 4 | Pass | Deletion reuses the history services' removal (`removeRun`) and `releaseForHistory`; observation reuses `AgentStreamSequences.follow` and the existing egress. | — |
 | Repeated coordination ownership check | 4 | Pass | The collaboration exclusion is one method (`isOutsideCollaboration`) asked by every path, not repeated per caller. | — |
 | No unjustified duplication of code | 4 | Pass | `deleteStoredRun` and `deleteApplicationRun` share `removeRun`; the egress is extracted into `websocket-egress/agent-run-stream-egress.ts` instead of copied. | — |
@@ -231,7 +231,7 @@ Rounds 3-4 use the eleven categories (`6050a4c`; unchanged in `6315efa`). Scores
 | 1 | `Runtime Correctness And Behavioral Fidelity` | Use Cases And Behavior Basis, Scenario Gate, checks marked 1 | 10 | — |
 | 2 | `Data Contract And Data-Model Tightness` | checks marked 2 | 10 | — |
 | 3 | `Data-Flow Spine Clarity And Preservation` | checks marked 3 | 10 | — |
-| 4 | `Ownership Clarity And Boundary Encapsulation` | checks marked 4 | 8 | CR-005 (Medium) |
+| 4 | `Ownership Clarity And Boundary Encapsulation` | checks marked 4 | 10 | — (CR-005 resolved) |
 | 5 | `Dependency Graph And Direction` | checks marked 5, module graph comparison (`evidence/CRR-004-module-graph-diff.txt`) | 10 | — (CR-004 resolved) |
 | 6 | `API / Interface / Query / Command Clarity` | check marked 6 | 10 | — |
 | 7 | `Separation Of Concerns And File Placement` | checks marked 7, Source File Size audit | 10 | — |
@@ -240,8 +240,9 @@ Rounds 3-4 use the eleven categories (`6050a4c`; unchanged in `6315efa`). Scores
 | 10 | `Cleanup Completeness` | dead-code row, Dead / Obsolete / Legacy Items | 10 | — (CR-002, CR-003 resolved) |
 | 11 | `Tests And API/E2E Readiness` | checks marked 11 | 10 | — |
 
-- Overall: 9.8 / 10 (average of the eleven, for the summary only).
-- Pass bar: the template's 9.2, and the user's standing bar of 9.4, in every category. Category 4 is at 8, so the review does not pass.
+- Overall: 10 / 10 (average of the eleven, for the summary only).
+- Pass bar: the template's 9.2, and the user's standing bar of 9.4, in every category. Every category is at 10.
+- CRR-004 (round 4): category 4 at 8 (CR-005); every other category 10.
 - CRR-003 (round 3): category 5 at 8 (CR-004); every other category 10.
 - Earlier rounds, re-mapped to the eleven categories for comparison:
   - CRR-001: category 8 at 9.5 (CR-001); category 10 at 8 (CR-002 Medium, CR-003 Low); every other category 10.
@@ -250,7 +251,7 @@ Rounds 3-4 use the eleven categories (`6050a4c`; unchanged in `6315efa`). Scores
 
 ## Findings
 
-Round 4 status: CR-004 `Resolved` in `6760481505` (verified by the module graph and the diff). CR-005 is new and open. CR-001, CR-002 and CR-003 stay `Resolved` (`e7ebf6a440`, verified in CRR-002). The older entries below are kept as the record.
+Round 5 status: CR-005 `Resolved` in `db89ac26d3`. No finding is open. Round 4: CR-004 `Resolved` in `6760481505` (verified by the module graph and the diff). CR-001, CR-002 and CR-003 stay `Resolved` (`e7ebf6a440`, verified in CRR-002). The older entries below are kept as the record.
 
 ### CR-005 — The binding store writes the event journal's table itself
 
@@ -353,11 +354,11 @@ Round 4 status: CR-004 `Resolved` in `6760481505` (verified by the module graph 
 
 ## Classification
 
-- Round 4: `Local Fix` (CR-005). Round 3: `Design Impact` (CR-004, resolved by SR-011 / IR-003). Round 2 passed; round 1 was `Local Fix` for CR-001…CR-003, now resolved.
+- Round 5: none (Pass). Round 4: `Local Fix` (CR-005, resolved). Round 3: `Design Impact` (CR-004, resolved by SR-011 / IR-003). Round 2 passed; round 1 was `Local Fix` for CR-001…CR-003, now resolved.
 
 ## Recommended Recipient
 
-- Implementation engineer (`Local Fix`, CR-005), the recipient `get_handoff_rules` returns for an implementation-owned fix. A Targeted Delta Review follows, then API/E2E.
+- API/E2E engineer (implementation review passed), then the implementation engineer with an informational pass note.
 
 ## Residual Risks
 
@@ -370,16 +371,18 @@ These are for API/E2E, not findings:
 
 ## Latest Authoritative Result
 
-- Review Decision: `Fail`
-- Review Entry Point: `Implementation Review` (round 4, `Targeted Delta Review` of IR-003 under skill `6315efa`)
+- Review Decision: `Pass`
+- Review Entry Point: `Implementation Review` (round 5, `Targeted Delta Review` of IR-004 under skill `6315efa`)
 - Supported Product Scenario Gate: `Pass`
 - Material-Premise Gate: `Pass`
-- Score: overall 9.8/10 across eleven categories.
-  - Ownership Clarity And Boundary Encapsulation: 8 (CR-005, Medium).
-  - Every other category: 10 (Dependency Graph And Direction is back to 10: CR-004 resolved).
+- Score: overall 10/10, with all eleven categories at 10. No open finding, so the pass has no `Low` to name.
 - Failure Origin: N/A
-- Recommended Recipient: implementation engineer (`Local Fix`).
+- Recommended Recipient: API/E2E engineer; informational note to the implementation engineer.
 - Notes:
-  - IR-003's move is correct: one file and its key moved, eight importers repointed, the boundary tests made plain, and the frozen migration copy untouched.
-  - Its checks are reused (IMP-12 on `6760481505`): typecheck at the baseline; 3,736 tests passed; the 2 failures are environment-only (`spawnSync pnpm ENOENT`; `tracked-imports` timing out at 5 s while passing in 5.4 s on its own).
-  - After the CR-005 fix: a Targeted Delta Review of the two stores and their tests, then the handoff to API/E2E.
+  - CR-001…CR-005 are all resolved.
+  - IMP-13 is reused on `db89ac26d3`:
+    - the new journal-store test: before the first event nothing is created; only that launch request's rows go; a rolled-back caller keeps every row; a repeat changes nothing; it cleans its temp folder;
+    - a mutation (guard removed) fails 2 tests with `no such table`;
+    - typecheck gate PASS; 222 tests in 42 files pass.
+  - IMP-01…IMP-12 stand for the unchanged code.
+  - Follow-ups FU-008 and FU-009 were added in round 4; FU-006 has the ownership-rules evidence.
