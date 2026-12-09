@@ -11,6 +11,7 @@
 | SR-005 | Design | ARCH-REV-002 Pass (AR-006…AR-009 Low); the user's question whether the renumbered design principles make the architecture better; Solution Designer's re-check (Principles 8, 13) | AR-006…AR-009 | SR-004 Ready, review Pass, handed to implementation | Requirements unchanged (Approved at SR-004); design Ready; Architecture Design Complete (Large / High) | REQ-010 realization; UC-006 (U2 invalid team refused at start, U19, U22) | Sent to architecture review with `handoff-sr-005.md`; implementation engineer told to hold the run-service/publisher parts |
 | SR-006 | Design (+ requirements evidence-only) | ARCH-REV-003 Fail (AR-010 Medium; AR-011, AR-012 Low); updated solution-designer skill (one UC identity; design cases) | AR-010…AR-012 | SR-005 Ready, review Fail | Requirements Approved (SR-004 behavior; Use Cases table UC-001…UC-024 added, evidence-only); design Ready; Architecture Design Complete (Large / High) | UC-003, UC-022 (standalone host refuses app runs' delete), all UC IDs | Sent to architecture review with `handoff-sr-006.md` |
 | SR-007 | Design (clarification) | ARCH-REV-004 Pass (AR-013 Low, named for implementation); updated Principle 11 (planned dependency graph) | AR-013 | SR-006 Ready, review Pass | Design Ready; no decision changed | UC-022 | Implementation engineer told; no re-review (statements only) |
+| SR-008 | Design | ARCH-REV-005 Fail (re-review under the architecture reviewer's own scorecard, `fd011e6`; supersedes the ARCH-REV-004 Pass); updated Principle 11 and template (graph ends by path; undeclared dependencies) | AR-014, AR-015 | SR-007 Ready, review Fail | Design Ready; no decision changed | UC-022 (input types), all (graph) | Sent to architecture review with `handoff-sr-008.md` |
 
 ## Revision Entries
 
@@ -147,4 +148,17 @@
 - AR-013: the composition order now names the late host's creation, its bind to `hostManagement` after the platform build (as `build-studio-server.ts:387`), and its release on close. The UC-022 spine says the same.
 - Planned dependency graph table (updated Principle 11) in the design spec's Dependency Rules. It restates the allowed and forbidden edges of `use-case-spines.md` §5 and the SR-005/SR-006 decisions, for code review to compare with the real imports.
 - Implementation engineer informed.
+
+### SR-008 — A dependency graph a checker could enforce
+
+- Classification: Design Impact (AR-014, AR-015), both Medium. Intended behavior is unchanged.
+- What changed:
+  - The supervisor's `applicationHost` input is typed from `runtime-management/domain` and `run-history`, and core → `compositions` is forbidden.
+  - The graph names every end by path.
+  - The kept `agent-execution` ↔ `run-history` two-way dependency is recorded (FU-004).
+  - Dependencies that static imports do not show are declared (late host bind, `WorkspaceManager` registration with FU-005, profile attach, the liveness `getInstance()`).
+  - The `composeCollaboration` input is named `applicationHost` everywhere.
+  - The forbidden module rows are asserted by the boundary tests.
+- Lesson: a graph row naming a type must be checked against where that type lives, and it must name the module, not just the class.
+- Artifacts: `design-spec.md` (Dependency Rules), `use-case-spines.md` §12, `follow-ups.md` (FU-004, FU-005), `handoff-sr-008.md`.
 

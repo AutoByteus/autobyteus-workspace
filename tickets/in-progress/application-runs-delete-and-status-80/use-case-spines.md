@@ -1,4 +1,4 @@
-# Use-Case Data-Flow Spines (SR-006)
+# Use-Case Data-Flow Spines (SR-008)
 
 autobyteus-80, one run machinery for the user's runs and the applications' runs (DEC-007, REQ-010, REQ-011), together with the deletion and status work of SR-002 that stays.
 
@@ -451,7 +451,7 @@ Server (`autobyteus-server-ts/src`):
 | `application-platform/execution/application-execution-scope.ts`, `-contracts.ts` | Modify | port over `ApplicationRunAccess`; admission; profile lifetime | kernel type replaced |
 | `application-platform/execution/application-execution-shutdown-coordinator.ts` | Modify | stop the app's runs (tree binding, run stamp) | — |
 | `application-platform/execution/application-execution-run-rows.ts` → `run-history/services/application-run-rows.ts` | Rename/Move (SR-006, AR-011) | run rows over the process catalogs, built by the supervisor | the platform imports the `ApplicationRunRows` type |
-| `run-history/services/agent-run-history-service.ts`, `team-run-history-service.ts`, `compositions/collaboration-composition.ts` | Modify (SR-006, AR-010) | `applicationRunVisibility` / `applicationHost` required | the optional inputs |
+| `run-history/services/agent-run-history-service.ts`, `team-run-history-service.ts`, `compositions/collaboration-composition.ts` | Modify (SR-006, AR-010; SR-008 one name) | history services: `applicationRunVisibility` required; `composeCollaboration`: `applicationHost` required | the optional inputs |
 | `application-platform/runtime/build-application-platform-runtime.ts`, `application-platform-runtime-contracts.ts` | Modify | input `ApplicationRunAccess`; `hostManagement.activeAgentRuns` removed | one count in the manager |
 | `application-platform/runtime/application-platform-lifecycle.ts` | Keep | `recoverAfterListen` (order is the invariant, tested) | — |
 | `application-platform/runtime/create-application-orchestration-services.ts` | Modify | wires the host with removal entries and the feed | — |
@@ -588,7 +588,7 @@ What this did not do: build or run anything. The new claims rest on the code lin
 
 | Finding | What was wrong | Change |
 | --- | --- | --- |
-| AR-010 (Medium) | Pass 4 fixed `applicationHost?` for the supervisor but missed the same smell one step away: `AgentRunHistoryService` got app-run visibility through `composeCollaboration`'s optional input, which only the studio passes; both history services read it with `?.requireDeletable` / `?? null`. So the standalone host refused the user's delete of an app team run but not of an app agent run | `applicationRunVisibility` required in both history services and `composeCollaboration`; both hosts feed it from their one late application host; standalone-host refusal test (UC-022, UC-003) |
+| AR-010 (Medium) | Pass 4 fixed `applicationHost?` for the supervisor but missed the same smell one step away: `AgentRunHistoryService` got app-run visibility through `composeCollaboration`'s optional input, which only the studio passes; both history services read it with `?.requireDeletable` / `?? null`. So the standalone host refused the user's delete of an app team run but not of an app agent run | `applicationRunVisibility` required in both history services and the input (named `applicationHost`, SR-008) of `composeCollaboration`; both hosts feed it from their one late application host; standalone-host refusal test (UC-022, UC-003) |
 | AR-011 (Low) | "Run rows built by the supervisor" needed a factory from `application-platform`: a back edge into `agent-execution` that §5 forbids | Factory and type move to `run-history/services/application-run-rows.ts` |
 | AR-012 (Low) | Citations used the previous principle numbering (overlap check was 18) | Citations renumbered to the current principles (overlap 10, owner headings 6, use cases 1, visible dependencies 13, derived data 14, naming 9, data contract 3) |
 | Updated skill | One use-case identity runs through requirements, design, reviews and tests | The design's U1…U22 are renamed to the requirements doc's `UC-001…UC-024`, whose Use Cases table now lists every one (evidence-only) |
@@ -604,3 +604,14 @@ Search for the same smell left in the owners SR-005/SR-006 touch (run, executed 
 | `agentRunManager?`, `metadataService?`, `catalogService?`, `workspaceManager?` and similar (run services, history services) | `?? X.getInstance()` / `?? new X(memoryDir)`: the same process owner the supervisor passes | Existing lookups the change only uses; they never change behavior (they resolve to the one process owner, which after the merge is the only one). Kept, Principle 13 "an older lookup the change only uses stays" |
 | `orgContainers?` (supervisor, `:248`, `?? createOrgContainerDirectory(memoryDir)`) | the standalone host has no Orgs | Kept: the default builds the same directory over the same folder; nothing is skipped |
 | Create-input fields (`delegatedFrom?`, `projectId?`, `llmConfig?` …), `now?`/`intervalMs?` | data and test clocks | Not collaborators |
+
+## 12. SR-008: Architecture Review Round 5 (ARCH-REV-005, Fail)
+
+| Finding | What was wrong | Change |
+| --- | --- | --- |
+| AR-014 (Medium) | The planned graph allowed the supervisor (`agent-execution/runtime`) to import the `LateApplicationHost` type from `compositions/late-application-host.ts`, and `compositions/` imports `agent-execution`: a cycle with the composition root (built so at `process-run-supervisor-input.ts:26,66`) | The input is typed `{ applicationRunOf: ApplicationRunOf; runVisibility: ApplicationRunVisibility }` from `runtime-management/domain/application-owned-run.ts` and `run-history/services/application-run-visibility.ts`; the late host satisfies it structurally. Forbidden row `agent-execution`/`agent-team-execution` → `compositions`, asserted by the boundary test |
+| AR-015 (1) | The kept `agent-execution` ↔ `run-history` two-way dependency was not recorded | Recorded with its reason; FU-004 to untangle |
+| AR-015 (2) | The visibility's registration into the `WorkspaceManager` singleton was not declared | Declared with the other dependencies static imports do not show; its absence fallback is FU-005 |
+| AR-015 (3) | Ends named by class only | Every end named by path or module |
+| AR-015 (4) | `composeCollaboration`'s input named two ways | `applicationHost` |
+
