@@ -1,4 +1,4 @@
-# Use-Case Data-Flow Spines (SR-010)
+# Use-Case Data-Flow Spines (SR-011)
 
 autobyteus-80, one run machinery for the user's runs and the applications' runs (DEC-007, REQ-010, REQ-011), together with the deletion and status work of SR-002 that stays.
 
@@ -630,4 +630,14 @@ Lesson (also in my semantic memory): before handing off a planned graph, compute
 | AR-017 (Medium) | SR-009 called `application-orchestration/domain/**` a leaf, checked with `grep -h "^import"`, which misses multi-line imports; two files there import `application-bundles/services` and `application-communication-limits`. A boundary test built as written would fail on today's code | Option 1 of the review: `run-history/**` may import only `application-orchestration/domain/application-execution-producer-projector.ts`; the rest of `application-orchestration/**` is forbidden; the test asserts the projector imports only `@autobyteus/application-sdk-contracts`. Checked with a regex parser over whole files (`from`/`import(` specifiers, multi-line included): the projector imports only the contracts package; after SR-009's moves, the projector is `run-history`'s only import from `application-orchestration` (today's other three: the ownership port and two `models.js` type re-exports, which SR-009 moves) |
 
 Option 2 (move the projector to a module that imports only the contracts package) was not taken: it is cleaner in the graph, but it moves a file read by three modules plus a frozen migration copy (`app-data-migrations/frozen/.../application-execution-producer-projector.ts`, which must not change), for no runtime gain; the file-level allow states the same boundary.
+
+## 15. SR-011: Code Review CRR-003 (CR-004) And Case 12
+
+| Finding | What was wrong | Change |
+| --- | --- | --- |
+| CR-004 (Medium) | SR-010 kept `run-history/store/agent-run-metadata-store.ts:15` → `application-orchestration/domain/application-execution-producer-projector.ts` as an allowed edge. With the change's forward edges (`ApplicationRunRemoval`, `ApplicationRunRows`) it made `application-orchestration` ↔ `run-history` two-way. Updated Principle 11 asks first whether a backward edge is a need at all: it is not. The projector parses a shape the contracts package owns and is read by `run-history`, `agent-tools` and orchestration; it sat in orchestration only by history | The projector and `APPLICATION_EXECUTION_CONTEXT_KEY` move to `agent-execution/domain/application-execution-context.ts`, beside `agent-run-config.ts`, which carries the context on every run; `agent-execution` reads `ApplicationExecutionContext` from the contracts package (four type imports went through `application-orchestration/domain/models.ts`, a re-export: the second misplaced piece Case 12 names). No new module edge: every importer's module already depends on `agent-execution`. Removed: `run-history` → orchestration, `agent-tools` → orchestration (through this file), `agent-execution` → orchestration |
+
+Not taken: the contracts package (`@autobyteus/application-sdk-contracts`) as the projector's home. It owns the shape, but it is a published SDK package of types; adding a runtime parser is a published-API change with an npm release (DEC-003, RELEASE.md), for no reader outside this server.
+
+Why it took three rounds (ARCH-REV-006, ARCH-REV-007, CRR-003): each round fixed one edge. Case 12's lesson applies: building the module graph once (base vs branch, AST) shows all of them; I now do that before handing off a graph.
 

@@ -14,6 +14,7 @@
 | SR-008 | Design | ARCH-REV-005 Fail (re-review under the architecture reviewer's own scorecard, `fd011e6`; supersedes the ARCH-REV-004 Pass); updated Principle 11 and template (graph ends by path; undeclared dependencies) | AR-014, AR-015 | SR-007 Ready, review Fail | Design Ready; no decision changed | UC-022 (input types), all (graph) | Sent to architecture review with `handoff-sr-008.md` |
 | SR-009 | Design | ARCH-REV-006 Fail (module-level import graph diff base vs branch) | AR-016 | SR-008 Ready, review Fail | Design Ready; no decision changed | — (type moves; graph rows) | Sent to architecture review with `handoff-sr-009.md` |
 | SR-010 | Design | ARCH-REV-007 Fail | AR-017 | SR-009 Ready, review Fail | Design Ready; no decision changed | — (graph rows, test assertion) | Sent to architecture review with `handoff-sr-010.md` |
+| SR-011 | Design | Code review CRR-003 Fail (CR-004; base-vs-branch AST module graph, re-check under the updated code-reviewer skill); updated Principle 11 and design-examples Case 12 | CR-004 | SR-010 Ready, review Pass, implemented | Design Ready; no decision changed | — (file move, import paths) | Sent to architecture review with `handoff-sr-011.md` (design-impact rule) |
 
 ## Revision Entries
 
@@ -185,3 +186,14 @@
 - Lesson: check import claims with a parser (madge, `tsc --traceResolution`, or a whole-file specifier regex), never with a line grep.
 
 - Review: ARCH-REV-008 Pass (10/10, no open finding; review commit `b693afd1de`). The reviewer handed off to `/implementation_engineer` with the held type changes and boundary assertions.
+
+### SR-011 — The projector moves to the run's record
+
+- Classification: Design Impact (CR-004, Medium), raised by code review. File move and import paths only; no runtime path changes.
+- Change:
+  - `ApplicationExecutionProducerProjector` and `APPLICATION_EXECUTION_CONTEXT_KEY` move to `agent-execution/domain/application-execution-context.ts`;
+  - `agent-execution` takes `ApplicationExecutionContext` from the contracts package;
+  - `run-history/**` and `agent-execution/**` → `application-orchestration/**` are forbidden in full.
+- Expected graph: no new two-way module pair. `agent-execution` ↔ `application-orchestration` also leaves the pair list.
+- Route: Large / High rule → architecture review, then the code reviewer's targeted delta review after implementation.
+
