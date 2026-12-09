@@ -98,6 +98,9 @@ this release. The waiver given for `v1.5.16-beta.2` (autobyteus-80, DEC-009) was
 passing Codex row: `v1.5.16-beta.1`. This release changes no agent runtime, skills or workspace code after beta.2; the
 run lifecycle change that beta.2 shipped has had no live Codex check either.
 
+**Waiver, Grok only** (the founder to the delivery engineer, 2026-12-09, his words: "Waive for grok"): for this beta a
+Grok row that cannot run does not stop the tag. It passed 3/3 on `211d405d3e` tonight. It does not cover Codex.
+
 ## Docs Sync Result
 
 - Docs sync artifact: `docs-sync-report.md`
