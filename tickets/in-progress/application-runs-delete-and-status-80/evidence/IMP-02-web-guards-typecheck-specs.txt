@@ -1,0 +1,20 @@
+# IMP-02
+# command: node ./scripts/guard-web-boundary.mjs; node ./scripts/guard-localization-boundary.mjs; node ./scripts/typecheck.mjs; npx vitest run components/applications services/runningApplications stores/__tests__/runningApplicationsStore.spec.ts components/layout/__tests__/LeftSidebarStrip.spec.ts composables/applications (autobyteus-web, after npx nuxt prepare)
+# commit: 29015e6148
+# environment: Linux 6.12 (linuxkit), Node v22.23.5, running as root
+# date: 2026-12-09
+
+[guard:web-boundary] Passed.
+guard-web exit 0
+[guard:localization-boundary] Passed.
+guard-l10n exit 0
+[typecheck] Nuxt app (tsconfig.json): 59 errors, exit 2, 88.5s
+[typecheck] Electron main (electron/tsconfig.typecheck.json): 26 errors, exit 2, 3.9s
+[typecheck] build scripts (build/tsconfig.json): 0 errors, exit 0, 1.3s
+[typecheck] cross-package tests (tsconfig.cross-package-tests.json): 0 errors, exit 0, 69.7s
+[typecheck] production errors: 0; test-file errors: 85 in 35 files (baseline 85 in 35 files)
+[typecheck] PASS
+web tc exit 0
+ Test Files  21 passed (21)
+      Tests  162 passed (162)
+web specs done

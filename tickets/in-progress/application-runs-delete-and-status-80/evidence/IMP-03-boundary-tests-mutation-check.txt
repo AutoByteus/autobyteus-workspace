@@ -1,0 +1,26 @@
+# IMP-03
+# command: npx vitest run tests/architecture/application-framework-boundaries.test.ts -t "autobyteus-80" (autobyteus-server-ts), first on the code, then with two temporary mutations, then restored
+# commit: d8cabc0fef tree (mutations not committed; files restored from copies, git diff confirmed)
+# environment: Linux 6.12 (linuxkit), Node v22.23.5, running as root
+# date: 2026-12-09
+
+## On the code
+      Tests  7 passed | 19 skipped (26)
+
+## Mutations
+1. Appended to src/agent-execution/runtime/process-run-supervisor-input.ts:
+   import type {
+     LateApplicationHost,
+   } from "../../compositions/late-application-host.js";
+   export type Held = LateApplicationHost;
+2. In src/run-history/store/agent-run-metadata-types.ts, the contracts import replaced by the multi-line form:
+   import type {
+     ApplicationExecutionContext,
+   } from "../../application-orchestration/domain/models.js";
+
+## Result with the mutations
+     × autobyteus-80: the run machinery imports nothing of the composition root, the application platform or orchestration but its domain types
+     × autobyteus-80 AR-016, AR-017: run-history reads only the producer projector of orchestration, and the projector reads only the contracts
+AssertionError: agent-execution/runtime/process-run-supervisor-input.ts -> compositions/late-application-host.js: expected true to be false // Object.is equality
+AssertionError: run-history/store/agent-run-metadata-types.ts -> application-orchestration/domain/models.js: expected 'application-orchestration/domain/mode…' to be 'application-orchestration/domain/appl…' // Object.is equality
+      Tests  2 failed | 5 passed | 19 skipped (26)

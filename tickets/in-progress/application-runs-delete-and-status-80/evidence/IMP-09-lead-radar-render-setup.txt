@@ -1,0 +1,28 @@
+# IMP-09 setup
+# steps: bundle src/frontend/lead-radar-renderer.ts (real renderDetail) + src/frontend/styles.css with esbuild into a static page; open it in a browser tab; screenshot; click the buttons by script
+# commit: Lead Radar 932b5ca (after-fix screenshot); before-fix screenshot is the same code without the .detail-heading rule
+# environment: Linux 6.12 (linuxkit), Chromium tab via the agent browser tools, page width ~2117 px; frames 900 px and 420 px
+# date: 2026-12-09
+
+## entry.ts
+import { renderDetail } from "/home/autobyteus/workspace/autobyteus-lead-radar-80/src/frontend/lead-radar-renderer.ts";
+import type { Actions, SearchDetail } from "/home/autobyteus/workspace/autobyteus-lead-radar-80/src/frontend/view-model.ts";
+
+const base: SearchDetail = {
+  searchId: "s1", target: "https://cal.com", status: "done", stage: "writing_drafts",
+  createdAt: "2026-12-09T09:00:00.000Z", finishedAt: "2026-12-09T09:04:12.000Z", failureKind: null, failureMessage: null,
+  settings: { draftTone: "friendly", disclosureName: "Ryan", platforms: ["reddit", "hackernews"], maxLeads: 20 },
+  profile: null, queriesRun: [], leads: [], companies: [],
+} as unknown as SearchDetail;
+const actions = new Proxy({}, { get: () => () => { document.title = "clicked"; } }) as Actions;
+const ui = { editingDraftId: null, editText: "", now: Date.parse("2026-12-09T09:06:00.000Z"), deleting: false };
+const mount = (id: string, search: SearchDetail, deleting = false) =>
+  renderDetail(document.getElementById(id)!, search, { ...ui, deleting }, actions);
+mount("done", base);
+mount("deleting", base, true);
+mount("running", { ...base, status: "running", finishedAt: null, stage: "finding_posts" } as SearchDetail);
+mount("failed", { ...base, status: "failed", failureKind: "stopped", failureMessage: "You stopped this search.",
+  target: "a very long product name that wraps across the header of the search detail on a narrow page" } as SearchDetail);
+
+## interaction result (run_script)
+{"afterDisabled":"none","afterEnabled":"clicked","focus":"solid none","disabledOpacity":"0.6","cursor":"default"}

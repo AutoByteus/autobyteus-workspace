@@ -1,0 +1,19 @@
+# IMP-01
+# command: NODE_OPTIONS=--max-old-space-size=4096 node ./scripts/typecheck.mjs (autobyteus-server-ts; the gate for tsconfig.build.json and tsconfig.tests.json against typecheck-baseline.json)
+# commit: 29015e6148
+# environment: Linux 6.12 (linuxkit), Node v22.23.5, running as root
+# date: 2026-12-09
+
+[typecheck] server src (tsconfig.build.json): 0 errors, exit 0, 21.3s
+[typecheck] server tests (tsconfig.tests.json): 871 errors, exit 2, 63.0s
+[typecheck] production errors: 0; test-file errors: 871 in 284 files (baseline 871 in 284 files)
+[typecheck] PASS
+gate exit 0
+
+## earlier baseline shrink on the d8cabc0fef tree (--update-baseline)
+[typecheck] server src (tsconfig.build.json): 0 errors, exit 0, 25.7s
+[typecheck] server tests (tsconfig.tests.json): 871 errors, exit 2, 72.2s
+[typecheck] fewer errors than the baseline: tests/unit/run-history/services/studio-run-model-config-service.test.ts (5, baseline 6)
+[typecheck] production errors: 0; test-file errors: 871 in 284 files (baseline 872 in 284 files)
+[typecheck] baseline written: 871 errors in 284 files (was 872 in 284)
+exit 0

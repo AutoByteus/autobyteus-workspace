@@ -1,0 +1,19 @@
+# IMP-07
+# command: npx vitest run tests/architecture tests/unit/workspaces tests/unit/services/agent-streaming tests/unit/run-history tests/unit/application-orchestration tests/unit/agent-team-execution tests/unit/compositions tests/unit/application-agent-tools tests/unit/application-platform (autobyteus-server-ts)
+# commit: d8cabc0fef (29015e6148 changes only a fixture's type annotation)
+# environment: Linux 6.12 (linuxkit), Node v22.23.5, running as root
+# date: 2026-12-09
+
+ ❯ tests/architecture/web-generated-graphql-current.test.ts (1 test | 1 failed) 140ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+AssertionError: 
+ ❯ tests/architecture/web-generated-graphql-current.test.ts:42:65
+ Test Files  1 failed | 204 passed (205)
+      Tests  1 failed | 1253 passed | 1 skipped (1255)
+   Duration  272.86s (transform 17.19s, setup 11.36s, import 151.83s, tests 70.99s, environment 14ms)
+rerun exit 1
+
+## tracked-imports, rerun with --reporter=verbose at 29015e6148
+ ✓ tests/architecture/tracked-imports.test.ts > tracked imports > finds no tracked code importing an untracked file in this repository 3543ms
+ ✓ tests/architecture/tracked-imports.test.ts > tracked imports > fails on tracked code importing an untracked or ignored file, and passes once it is tracked 97ms
+      Tests  2 passed (2)

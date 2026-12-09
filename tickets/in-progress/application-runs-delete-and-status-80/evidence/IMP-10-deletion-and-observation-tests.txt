@@ -1,0 +1,44 @@
+# IMP-10
+# command: npx vitest run tests/integration/application-orchestration tests/integration/run-history tests/unit/services/agent-streaming/application-run-status-sd01.test.ts tests/unit/workspaces/workspace-removal-guard.test.ts --reporter=verbose (autobyteus-server-ts)
+# commit: 29015e6148
+# environment: Linux 6.12 (linuxkit), Node v22.23.5, running as root
+# date: 2026-12-09
+
+ ✓ tests/integration/application-orchestration/application-run-single-stop.integration.test.ts > single-run stop of an application's run (autobyteus-732, SR-007) > stops a working bound agent run through the studio GraphQL terminate: D=STOPPED, binding TERMINATED 131ms
+ ✓ tests/integration/application-orchestration/application-run-single-stop.integration.test.ts > single-run stop of an application's run (autobyteus-732, SR-007) > stops a working bound team run through the studio GraphQL terminate: D=STOPPED, binding TERMINATED 109ms
+ ✓ tests/integration/application-orchestration/application-run-single-stop.integration.test.ts > single-run stop of an application's run (autobyteus-732, SR-007) > refuses a stop naming a member run of an app's team with RUN_OWNED_BY_APPLICATION; the team keeps running 105ms
+ ✓ tests/integration/application-orchestration/application-run-single-stop.integration.test.ts > single-run stop of an application's run (autobyteus-732, SR-007) > records D=DONE for an app run stopped after it finished its turn 107ms
+ ✓ tests/integration/application-orchestration/application-run-single-stop.integration.test.ts > single-run stop of an application's run (autobyteus-732, SR-007) > records D=FAILED for a failed app run that is then stopped, though its observer still read it working 163ms
+ ✓ tests/integration/application-orchestration/application-run-single-stop.integration.test.ts > single-run stop of an application's run (autobyteus-732, SR-007) > records D=FAILED for a failed app run that ends by itself 199ms
+ ✓ tests/integration/application-orchestration/application-run-single-stop.integration.test.ts > single-run stop of an application's run (autobyteus-732, SR-007) > answers not found for a studio stop of an ended app run, agent or team, and the host ends nothing again (SR-008) 177ms
+ ✓ tests/integration/application-orchestration/application-run-binding-deletion.integration.test.ts > an application deletes its binding and runs (autobyteus-80 UC-002) > deletes a finished search's binding: its run removed, then its lookup rows, then its binding and journal rows; the feed is told 82ms
+ ✓ tests/integration/application-orchestration/application-run-binding-deletion.integration.test.ts > an application deletes its binding and runs (autobyteus-80 UC-002) > ends a running search's binding first (its run stopped, RUN_TERMINATED journaled), then deletes it 70ms
+ ✓ tests/integration/application-orchestration/application-run-binding-deletion.integration.test.ts > an application deletes its binding and runs (autobyteus-80 UC-002) > deletes a team binding: the team run removed, its member's lookup and member rows gone 73ms
+ ✓ tests/integration/application-orchestration/application-run-binding-deletion.integration.test.ts > an application deletes its binding and runs (autobyteus-80 UC-002) > resolves with nothing changed for a repeated delete, an unknown ID and another app's binding (AC-006) 104ms
+ ✓ tests/integration/application-orchestration/application-run-binding-deletion.integration.test.ts > an application deletes its binding and runs (autobyteus-80 UC-002) > rejects with the history's reason when the run cannot be removed; the binding stays, and a later delete finishes it 78ms
+ ✓ tests/integration/run-history/application-run-visibility.integration.test.ts > application run visibility (autobyteus-732, DS-007, SR-008) > after a restart, an ended app run stays hidden, opens with its owner and is refused deletion 77ms
+ ✓ tests/integration/run-history/application-run-visibility.integration.test.ts > application run visibility (autobyteus-732, DS-007, SR-008) > autobyteus-80 UC-003, UC-002: the user's delete names the app and points to it; the app's own delete removes the run the same way 54ms
+ ✓ tests/integration/run-history/application-run-visibility.integration.test.ts > application run visibility (autobyteus-732, DS-007, SR-008) > lists the app's run and folder labelled with their app while the setting is on 51ms
+ ✓ tests/integration/run-history/application-run-visibility.integration.test.ts > application run visibility (autobyteus-732, DS-007, SR-008) > treats a removed application's runs and folders as ordinary: listed, unlabelled, deletable 54ms
+ ✓ tests/integration/run-history/application-run-visibility.integration.test.ts > application run visibility (autobyteus-732, DS-007, SR-008) > answers no folder owner while application storage is held, and still hides the app's runs (SR-005) 53ms
+ ✓ tests/integration/run-history/application-owned-studio-run-model-config.integration.test.ts > Application-owned Studio run-model configuration integration > keeps a normally launched Application AGENT locked through startup-ready reentry, then releases it after termination 82ms
+ ✓ tests/integration/run-history/application-owned-studio-run-model-config.integration.test.ts > Application-owned Studio run-model configuration integration > keeps a normally launched Application TEAM locked through startup-ready reentry, then releases it after termination 85ms
+ ✓ tests/integration/run-history/application-owned-studio-run-model-config.integration.test.ts > Application-owned Studio run-model configuration integration > fails a stopped update closed when Application startup ownership recovery fails 44ms
+ ✓ tests/integration/run-history/memory-layout-and-projection.integration.test.ts > memory layout and projection integration > writes current single-agent metadata and history index files for autobyteus 26ms
+ ✓ tests/integration/run-history/memory-layout-and-projection.integration.test.ts > memory layout and projection integration > writes current single-agent metadata and history index files for codex_app_server 12ms
+ ✓ tests/integration/run-history/memory-layout-and-projection.integration.test.ts > memory layout and projection integration > writes current single-agent metadata and history index files for claude_agent_sdk 12ms
+ ✓ tests/integration/run-history/memory-layout-and-projection.integration.test.ts > memory layout and projection integration > builds a single-agent autobyteus projection from the local replay memory layout 14ms
+ ✓ tests/integration/run-history/memory-layout-and-projection.integration.test.ts > memory layout and projection integration > builds a single-agent codex_app_server projection from the local replay memory layout 8ms
+ ✓ tests/integration/run-history/memory-layout-and-projection.integration.test.ts > memory layout and projection integration > builds a single-agent claude_agent_sdk projection from the local replay memory layout 10ms
+ ✓ tests/unit/services/agent-streaming/application-run-status-sd01.test.ts > SD-01 (autobyteus-80): an application's working run, as the studio's run view sees it > after: one run manager; the view gets the run's real status and its frames, read-only, and offline once it stops 67ms
+ ✓ tests/unit/services/agent-streaming/application-run-status-sd01.test.ts > SD-01 (autobyteus-80): an application's working run, as the studio's run view sees it > before: the app's run in the platform's own run manager; the studio's view reads its stored offline and no frames 3ms
+ ✓ tests/integration/run-history/codex-mcp-tool-args-projection.integration.test.ts > Codex MCP tool arguments memory/projection integration > persists an early MCP call plus minimal result and projects both UI surfaces 10ms
+ ✓ tests/unit/workspaces/workspace-removal-guard.test.ts > WorkspaceRemovalGuard > blocks standalone agent runs by canonical active workspace root 2ms
+ ✓ tests/unit/workspaces/workspace-removal-guard.test.ts > WorkspaceRemovalGuard > blocks nested team members by canonical workspace root 2ms
+ ✓ tests/unit/workspaces/workspace-removal-guard.test.ts > WorkspaceRemovalGuard > allows removal when active runs use other workspaces 1ms
+ ✓ tests/unit/workspaces/workspace-removal-guard.test.ts > WorkspaceRemovalGuard > autobyteus-80 UC-019: blocks removal while an application's run uses the workspace 4ms
+ ✓ tests/unit/workspaces/workspace-removal-guard.test.ts > WorkspaceRemovalGuard > autobyteus-80 UC-019 before: an application's run in a run manager the guard does not read did not block removal 1ms
+ Test Files  8 passed (8)
+      Tests  34 passed (34)
+   Duration  22.95s (transform 5.62s, setup 661ms, import 17.92s, tests 2.08s, environment 1ms)
+exit 0
