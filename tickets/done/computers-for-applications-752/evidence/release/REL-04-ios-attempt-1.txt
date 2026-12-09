@@ -1,0 +1,6 @@
+# iOS App Store Connect Release, run 48400381780 attempt 1, job "Build And Test iOS App" (148649130063): failure
+# Classification: platform (RELEASE.md names this message). Action: gh run rerun 48400381780 --failed
+2026-12-09T21:04:35.8117470Z Testing failed:
+2026-12-09T21:04:35.8124760Z 	xctest (14157) encountered an error (The test runner hung before establishing connection.)
+2026-12-09T21:04:35.8656330Z ** TEST FAILED **
+2026-12-09T21:05:02.0163880Z ##[error]Process completed with exit code 65.

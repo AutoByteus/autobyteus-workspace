@@ -1,0 +1,40 @@
+# v1.5.16-beta.3 (release commit 67b8e7e0bf173d61e04796a9fc020ae225bf32e2), read 2026-12-09 after all four runs
+Android APK Release run 48400379930 attempt 1: completed success https://github.com/AutoByteus/autobyteus-workspace/actions/runs/48400379930
+Server Docker Release run 48400380278 attempt 1: completed success https://github.com/AutoByteus/autobyteus-workspace/actions/runs/48400380278
+Desktop Release run 48400380470 attempt 1: completed success https://github.com/AutoByteus/autobyteus-workspace/actions/runs/48400380470
+iOS App Store Connect Release run 48400381780 attempt 2: completed success https://github.com/AutoByteus/autobyteus-workspace/actions/runs/48400381780
+2026-12-09T20:49:43Z AutoByteus_personal_android-1.5.16-beta.3-release.apk
+2026-12-09T20:49:43Z AutoByteus_personal_android-1.5.16-beta.3-release.apk.sha256
+2026-12-09T20:50:00Z autobyteus-server-1.5.16-beta.3-linux-arm64.tar.gz
+2026-12-09T20:50:06Z autobyteus-server-1.5.16-beta.3-linux-x64.tar.gz
+2026-12-09T20:50:07Z autobyteus-server-1.5.16-beta.3-linux-arm64.json
+2026-12-09T20:50:08Z autobyteus-server-1.5.16-beta.3-linux-arm64.json.sig
+2026-12-09T20:50:13Z autobyteus-server-1.5.16-beta.3-linux-x64.json
+2026-12-09T20:50:14Z autobyteus-server-1.5.16-beta.3-linux-x64.json.sig
+2026-12-09T21:16:56Z AutoByteus_personal_linux-arm64-1.5.16-beta.3.AppImage.release.json
+2026-12-09T21:16:56Z AutoByteus_personal_linux-arm64-1.5.16-beta.3.AppImage.release.json.sig
+2026-12-09T21:16:56Z AutoByteus_personal_linux-x64-1.5.16-beta.3.AppImage
+2026-12-09T21:16:56Z AutoByteus_personal_linux-x64-1.5.16-beta.3.AppImage.release.json
+2026-12-09T21:16:56Z AutoByteus_personal_linux-x64-1.5.16-beta.3.AppImage.release.json.sig
+2026-12-09T21:16:56Z AutoByteus_personal_macos-arm64-1.5.16-beta.3.dmg
+2026-12-09T21:16:56Z AutoByteus_personal_macos-arm64-1.5.16-beta.3.dmg.blockmap
+2026-12-09T21:16:56Z AutoByteus_personal_macos-arm64-1.5.16-beta.3.zip.blockmap
+2026-12-09T21:16:56Z AutoByteus_personal_macos-x64-1.5.16-beta.3.dmg
+2026-12-09T21:16:56Z AutoByteus_personal_macos-x64-1.5.16-beta.3.dmg.blockmap
+2026-12-09T21:16:56Z AutoByteus_personal_macos-x64-1.5.16-beta.3.zip
+2026-12-09T21:16:56Z AutoByteus_personal_macos-x64-1.5.16-beta.3.zip.blockmap
+2026-12-09T21:16:57Z AutoByteus_personal_linux-arm64-1.5.16-beta.3.AppImage
+2026-12-09T21:16:57Z AutoByteus_personal_macos-arm64-1.5.16-beta.3.zip
+2026-12-09T21:16:57Z AutoByteus_personal_windows-1.5.16-beta.3.exe
+2026-12-09T21:17:23Z latest-linux-arm64.yml
+2026-12-09T21:17:23Z latest-linux.yml
+2026-12-09T21:17:23Z latest-mac.yml
+2026-12-09T21:17:23Z latest.yml
+prerelease=true assets=27
+# release notes as published
+## Known gaps
+
+- This beta was released without the live check of agent runs on Codex (the account's usage limit was reached). The release checks for Claude, Grok, Antigravity and AutoByteus passed.
+
+**Full Changelog**: https://github.com/AutoByteus/autobyteus-workspace/compare/v1.5.16-beta.2...v1.5.16-beta.3
+
