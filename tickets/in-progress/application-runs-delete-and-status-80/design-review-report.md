@@ -1,125 +1,95 @@
 # Design Review Report
 
-autobyteus-80: application runs can be deleted and show their real status, on one run machinery (SR-005).
+autobyteus-80: application runs can be deleted and show their real status, on one run machinery (SR-006).
 
 ## Review Round Meta
 
-- Upstream Requirements Doc: `tickets/in-progress/application-runs-delete-and-status-80/requirements-doc.md` (Approved at SR-004, unchanged in SR-005)
-- Upstream Investigation Notes: `tickets/in-progress/application-runs-delete-and-status-80/investigation-notes.md` (A-01…A-28, passes 2 to 4)
-- Upstream Solution Revision Record: `tickets/in-progress/application-runs-delete-and-status-80/solution-revision-record.md` (SR-001…SR-005)
-- Reviewed Design Spec: `tickets/in-progress/application-runs-delete-and-status-80/design-spec.md` (SR-005, Ready)
+- Upstream Requirements Doc: `tickets/in-progress/application-runs-delete-and-status-80/requirements-doc.md`. Approved at SR-004; SR-006 adds the full Use Cases table UC-001…UC-024, with identities only and no behavior change.
+- Upstream Investigation Notes: `tickets/in-progress/application-runs-delete-and-status-80/investigation-notes.md`. SR-006 only renames the UC references.
+- Upstream Solution Revision Record: `tickets/in-progress/application-runs-delete-and-status-80/solution-revision-record.md` (SR-001…SR-006)
+- Reviewed Design Spec: `tickets/in-progress/application-runs-delete-and-status-80/design-spec.md` (SR-006)
 - Supplemental Task Artifacts Reviewed:
-  - `use-case-spines.md` (SR-005, including §10 Pass 4, U6, U19, U22)
-  - `handoff-sr-005.md`
+  - `use-case-spines.md` (SR-006, including §11)
+  - `handoff-sr-006.md`
+  - `DESIGN.md` "Anti-patterns from this repository" (the new entry)
   - `follow-ups.md`
-  - the probes, unchanged
-- Relevant Solution Revision IDs: SR-005, a design-only revision after the ARCH-REV-002 Pass. It supersedes SR-004.
+- Relevant Solution Revision IDs: SR-006. It answers ARCH-REV-003 and supersedes SR-005.
 - Architecture Review Revision Record: `tickets/in-progress/application-runs-delete-and-status-80/architecture-review-revision-record.md`
-- Current Architecture Review Revision ID: `ARCH-REV-003`
-- Current Review Round: `3`
-- Trigger: the Solution Designer's handoff `handoff-sr-005.md` (commit `448109d6fa`; Large / High).
-- Prior Review Round Reviewed: `2` (`ARCH-REV-002`, Pass)
-- Latest Authoritative Round: `3`
+- Current Architecture Review Revision ID: `ARCH-REV-004`
+- Current Review Round: `4`
+- Trigger: the Solution Designer's handoff `handoff-sr-006.md` (commit `1b9c6c9737`; Large / High).
+- Prior Review Round Reviewed: `3` (`ARCH-REV-003`, Fail)
+- Latest Authoritative Round: `4`
 - Current-State Evidence Basis:
-  - Platform worktree at `448109d6fa`. Its code equals base `dc9113da0e`; the implementation has not been committed yet.
-  - The design is read, not built. The walks are code readings.
-- Principles cited by their renumbered numbers (2026-12-09).
+  - Platform worktree at `1b9c6c9737`; its code is still the base. The design is read, not built, and the walks are code readings.
+  - The skill was updated twice on 2026-12-09 and this report follows both:
+    - `b251783` (one use-case identity): use-case coverage is merged into the basis table, keyed by `UC-*`.
+    - `690f336` (ownership and dependencies weighted): dependencies get their own category (5) in an 11-category scorecard, and the planned graph is checked edge by edge. The ownership verdicts, Dependency Direction and the Design Walk were done first, with code evidence.
 
 ## Routing Classification Review
 
 - Task size: `Large`
 - Architectural risk: `High`
-- Classification rationale reviewed: unchanged. SR-005 changes run-service and publisher construction, which every run passes through.
+- Classification rationale reviewed: unchanged.
 - Independent Architecture Review required by the classification: `Yes`
 - Classification evidence or correction required: None.
 
 ## Upstream Behavior And Production-Path Basis Confirmation
 
 - Overall Basis Status: `Confirmed`
-- Approved requirements and intended behavior understood: unchanged since ARCH-REV-002. Two use-case outcomes change, and both stay within REQ-010's "the same machinery":
-  - **U2.** An invalid app team is refused at start with the admission's coded error. Today it fails later, while its members are built. Either way the app's `startAgentTeam` rejects.
-  - **U19.** The standalone host now routes Stop and refuses app runs as the studio does.
-- Relevant existing behavior and evidence confirmed: ARCH-REV-002's basis, plus the SR-005 statements below.
-- Scope guardrail confirmed: as before. FU-003 is now Task autobyteus-82.
-- Every prospective blocking `Design Impact` finding traces to an approved ID: `Yes`. AR-010 traces to REQ-010 (standalone host parity) and BEH-003 (refusal of an app run's delete).
+- Approved requirements / intended behavior understood: unchanged since ARCH-REV-002. The requirements doc's Use Cases table lists UC-001…UC-024. Its traceability table keeps the earlier BEH/SCN IDs beside them.
+- Relevant existing behavior and evidence confirmed: ARCH-REV-002/003's basis, plus the statements below.
+- Scope guardrail confirmed: In Scope, Out Of Scope, Preserved Behavior Boundary and Review Authority are unchanged. FU-003 is Task autobyteus-82.
+- Approved change, preserved behavior, and outside scope understood: Yes.
+- Every prospective blocking `Design Impact` finding is traceable to an approved requirement, acceptance criterion, or use-case ID: `Yes` (no blocking finding).
 - Remaining material ambiguity: None.
+- Use cases missing from the design, judged against the requirements: None.
+  - The design's U1…U22 map one-to-one to UC-001…UC-024 (UC-005 is the documentation use case).
+  - The passing-through and refusal use cases from earlier rounds are listed: UC-012 per-app stop, UC-023 the user's own delete, and the refusal columns.
 - Statements about existing code the design relies on, opened at their cited lines:
-
-  **Run services before and after SR-005**
-  - The scope's run services differ from the supervisor's only in four inputs:
-    - `standaloneRuns: APPLICATION_HOST_STANDALONE_RUNS`;
-    - no `peerRunOf`/`applicationRunOf`;
-    - the exists-only team admission.
-
-    Evidence: kernel builder `application-execution-scope-kernel-builder.ts:263-347` against supervisor `general-process-run-supervisor.ts:321-351`. Confirmed.
-  - `peerRunOf`/`applicationRunOf` are read only by the terminates (`agent-run-service.ts:155,162`; `team-run-service.ts:308,311`). Making them required affects only Stop. Confirmed.
-
-  **Root eligibility without the stub**
-  - The root manager refuses an app run from its record at every entry SR-005 cites. `isCollaborationEligibleStandaloneRun` = `!applicationExecutionContext && !systemRunOwner` (`standalone-agent-run-eligibility.ts:8-9`), checked at:
-    - `resolveRoot` `:140`;
-    - `storedRemoteLinkCheck` `:161`;
-    - `stopRootNow` `:219`;
-    - `stopRootForTaskClosureNow` `:241`;
-    - `:341`.
+  - **AR-010 seam.** It is as SR-006 describes:
+    - `composeCollaboration` declares `applicationRunVisibility?` (`collaboration-composition.ts:198`) and passes it at `:358, :363`.
+    - Only the studio passes it (`build-studio-server.ts:361`).
+    - Both history services read it with `?.`/`?? null` (the lines cited in ARCH-REV-003).
 
     Confirmed.
-  - `createAgentRun` writes the record before it activates (`agent-run-service.ts:286-292`). So `activate` → `resolveRootAndEnsureAgent` → `resolveRoot` reads the app context and returns null, and the run takes `lifecycleService.activateRunAgent` (`:386-389`), exactly as with the stub. Confirmed.
-  - The stub also had `inputRefusal`/`postUserMessage`. Their only user is `AgentRunCommandCoordinator` (`agent-run-command-coordinator.ts:67,143`), the studio's command path, which the app scope never calls. Confirmed.
+  - **The late host is the one source.** `createLateApplicationHost` builds one `ApplicationRunVisibility` and `applicationRunOf`. Both answer "no app owns it" until `bind(host)` (`late-application-host.ts:22-41`), and the visibility is also handed to Workspaces (`:32`). The studio builds one (`build-studio-server.ts:256`) and binds it after the platform build (`:387`). Confirmed.
+  - **The standalone host does not create or bind one today.** The platform is built at `start-standalone-application-host.ts:294-322`, listens at `:331`, and runs `recoverAfterListen` at `:332`. There is no `createLateApplicationHost` and no `bind`. → AR-013.
+  - **The supervisor inputs SR-006 makes required.** `platformInputNotices` and `runtimeSwitching` are passed by both hosts (`build-studio-server.ts:329,331`; `start-standalone-application-host.ts:269,275`). Confirmed.
+  - **Run rows (AR-011).** `createApplicationExecutionRunRows` imports only `run-history` services and the `DelegationIndex` type (`application-execution-run-rows.ts:1-5`), as `run-history/services/run-last-activity-reader.ts:1` already does. The supervisor holds `memoryDir`, `delegationIndex` (`general-process-run-supervisor-input.ts:31,67`) and both catalogs (`general-process-run-supervisor.ts:198,332`). Building the rows there in `run-history` adds no edge into `application-platform`. The type's readers (`application-agent-activity-service.ts:1`, `create-application-orchestration-services.ts:52`, the scope files) then import it from `run-history`. Confirmed.
+  - **Kept `?? getInstance()` defaults.** They resolve to the one process owner, the same one the supervisor passes, so no behavior depends on absence. This meets Principle 13's "an older lookup the change only uses". Confirmed.
 
-  **Who calls terminate**
-  - The only app-platform callers of a run service's terminate are the scope's port (`application-execution-scope.ts:53,71`), reached from the host (`application-orchestration-host-service.ts:363,365`). Mapping them to `…AsOwner` removes the loop without a second instance. Confirmed.
-
-  **Team admission**
-  - The process `DefinitionAdmissionService` admits application-owned Teams. Its sources are `bundleService.listApplicationOwnedTeamSources()` (`host-definition-services.ts:72-79`, `definition-admission-service.ts:122-165`), and it uses the same `teams.getDefinitionById` plus its scan's validation. Confirmed.
-
-  **Non-live publish**
-  - The non-live publish branch (`published-artifact-publication-service.ts:100-106, 183-199`) runs only with a `fallbackRuntimeContext`, that is, before the run is published by an activation that holds its profile. Relaying through `executionProfile(application)` at that point does not hit a detached profile. Confirmed.
-
-  **`applicationHost` and app-run visibility**
-  - `applicationHost?` is optional (`general-process-run-supervisor-input.ts:62`). It is read with `?.` at `general-process-run-supervisor.ts:330,350,399`, and only the studio passes it (`build-studio-server.ts:256,333,387`). Confirmed.
-  - The same app-run visibility reaches the **agent** history service through a second optional input that SR-005 does not mention: `composeCollaboration({ applicationRunVisibility? })` (`collaboration-composition.ts:198, 358, 363`). Only the studio passes it (`build-studio-server.ts:361`); the standalone host does not (`start-standalone-application-host.ts`, `composeCollaboration` call).
-  - Inside both history services the visibility is optional with silent no-ops:
-    - `agent-run-history-service.ts:82-85, 202, 206, 271` (`this.applicationRuns?.requireDeletable`);
-    - `team-run-history-service.ts:71-73, 90-91, 137, 141`.
-
-    → AR-010.
-
-| Behavior ID | Kind | Design Alignment With Approved Intent | Approved Trigger / Contract And Current-State Evidence | Target Outcome / Path / Spine Coherence | Status | Required Action |
+| UC ID | Status | Design Alignment With Approved Intent | Approved Trigger / Contract And Current-State Evidence | Has Its Spines; Target Outcome / Path / Spine Coherence | Status | Required Action |
 | --- | --- | --- | --- | --- | --- | --- |
-| BEH-001, BEH-002, BEH-004…BEH-007 | User / Contract | Pass | Pass | Pass | Confirmed | — |
-| BEH-003 (refusal of an app run's delete) | User | Pass | Pass | Fail in the standalone host: the agent history service gets no visibility, so its refusal is a silent no-op, while the team history service now gets one | Needs Correction | AR-010 |
-| UC-006 U1–U5, U7–U18, U20–U22 | Contract / Operational / User | Pass | Pass | Pass | Confirmed | — |
-| UC-006 U6 (owner's vs routed Stop) | Contract | Pass | Pass | Pass (no loop; one instance) | Confirmed | — |
-| UC-006 U19 (standalone host parity) | Operational | Pass | Pass | Fail ("both hosts route and refuse app runs alike" holds for run services and team history, not for agent history) | Needs Correction | AR-010 |
-
-## Use Case Coverage Verdict
-
-`Pass`. AR-009 is resolved: SCN-014 is U22 / DS-025, with its walk row and test. All other scenarios are as in ARCH-REV-002.
-
-| Requirement Scenario | Listed As | Has Its Spines? | Verdict | Notes |
-| --- | --- | --- | --- | --- |
-| SCN-001…013 | BEH-001…007, U1–U21 | Pass | Pass | Unchanged |
-| SCN-014 | U22 (UC-006) | Pass (DS-025) | Pass | Small wording point: "app tools refuse: the app is not installed". The routes actually resolve to none and are not offered (`application-agent-tool-capability.ts:57-74`). Same outcome |
+| UC-001, UC-002 (deletion) | New | Pass | Pass | Pass (DS-003, DS-004, DS-006) | Confirmed | — |
+| UC-003 (user delete of an app run refused) | Changed | Pass | Pass | Pass (DS-023; history visibility required in both services) | Confirmed | — |
+| UC-004, UC-020, UC-021 (view, status, team) | Changed | Pass | Pass | Pass (DS-001, DS-002, DS-005, DS-021) | Confirmed | — |
+| UC-005 (developer guide) | New | Pass | Pass | N/A (documentation) | Confirmed | — |
+| UC-006…UC-019 (one machinery) | Refactored / Passing through / Changed | Pass | Pass | Pass (DS-007…DS-022) | Confirmed | — |
+| UC-022 (standalone host) | Refactored | Pass | Pass | Pass. Visibility comes from one late host in both hosts; the step that binds it in this host is not stated (AR-013, Low) | Confirmed | AR-013 |
+| UC-023 (user's own delete) | Passing through | Pass | Pass | Pass (DS-024) | Confirmed | — |
+| UC-024 (removed app's run continued) | Changed | Pass | Pass | Pass (DS-025) | Confirmed | — |
 
 ## Supplemental Artifact Coherence Verdict
 
 | Artifact | Purpose And Scope Are Clear? | Linked To Relevant Core Artifacts? | Internally Complete? | Consistent With Related Core Artifacts? | Status And Approval Applicability Are Clear? | Required Action |
 | --- | --- | --- | --- | --- | --- | --- |
-| `use-case-spines.md` | Pass | Pass | Pass | Fail (Low): §10 cites old principle numbers | Pass | AR-012 |
-| `handoff-sr-005.md`, `follow-ups.md` | Pass | Pass | Pass | Pass | Pass | — |
+| `use-case-spines.md` | Pass | Pass | Pass | Pass. The UC renames are consistent, and §4.4 and §10 cite Principle 10 | Pass | — |
+| `DESIGN.md` anti-pattern entry | Pass | Pass | Pass | Pass | Pass | — |
+| `handoff-sr-006.md`, `follow-ups.md` | Pass | Pass | Pass | Pass | Pass | — |
 
 ## Task Design Health Assessment Verdict
 
 | Assessment Area | Result | Evidence | Required Action |
 | --- | --- | --- | --- |
-| Assessment is present for the current task posture | Pass | Refactor + larger requirement; new trigger "behavior by absence; one component in two roles" | — |
+| Assessment is present for the current task posture | Pass | Health now includes SR-006's AR-010 note | — |
 | Root-cause classification is explicit and evidence-backed | Pass | Lines above | — |
-| Refactor decision is explicit | Pass | Yes; deviations: none | — |
-| Refactor decision is supported by the concrete design sections | Pass | Interfaces, Dependency Rules, Removal plan, Pass 4 | — |
+| Refactor decision is explicit | Pass | Yes, with no deviations | — |
+| Refactor decision is supported by the concrete design sections | Pass | Removal plan rows `:334-337`; Dependency Rules `:407, :411`; §11 search table | — |
 
 ## Data Contract Verdict
 
-Carried from ARCH-REV-002: `Pass`. No stored or exchanged shape changes in SR-005. `executionProfile(kind)` is an in-memory read of the existing profile.
+Carried from ARCH-REV-002: `Pass`. No stored or exchanged shape changes in SR-006; `ApplicationRunRows` is the same in-memory read contract under a new home.
 
 ## Persisted-Data Transition Verdict
 
@@ -127,96 +97,77 @@ Carried from ARCH-REV-002: `Not Affected`, `Pass`.
 
 ## Spine Inventory Verdict
 
-| Spine ID | Scope | Readable? | Narrative Clear? | Facade Vs Owner Clear? | Naming Clear? | One Owner Per Node, In Call Order? | Off-Spine Off Main Line? | Verdict |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| DS-007, DS-008, DS-012 (the one run services) | Primary | Pass | Pass | Pass | Pass | Pass | Pass | Pass |
-| DS-013 (owner's and routed Stop) | Primary | Pass | Pass | Pass | Pass | Pass | Pass | Pass |
-| DS-011 (one publisher, relay by the run's profile) | Return | Pass | Pass | N/A | Pass | Pass | Pass | Pass |
-| DS-025 (U22) | Primary | Pass | Pass | Pass | Pass | Pass | Pass | Pass |
-| Others | — | — | — | — | — | — | — | Pass (carried from ARCH-REV-002) |
+Carried from ARCH-REV-003: `Pass`, with the IDs renamed. SR-006 changes no spine.
 
 ## Boundary Encapsulation Verdict
 
 | Boundary / Owner | Authoritative Public Entry Point Is Clear? | Internal Owned Mechanisms Stay Internal? | Caller Bypass Risk Is Controlled? | Verdict | Notes |
 | --- | --- | --- | --- | --- | --- |
-| `AgentRunService` / `TeamRunService` (one each) | Pass | Pass | Pass | Pass | `…AsOwner` is only for the scope, enforced by an architecture test |
-| `ApplicationExecutionScope` over `ApplicationRunAccess` | Pass | Pass | Pass | Pass | Members listed with their users |
-| `PublishedArtifactPublicationService` (one) | Pass | Pass | Pass | Pass | Relay from the run's profile |
-| Run-history app-run visibility | Pass | Pass | Fail | Fail | AR-010: an absent visibility silently drops the owner refusal and the listing filter |
+| Run-history app-run visibility | Pass | Pass | Pass | Pass | AR-010 resolved: a required input with one source, so a forgotten input fails to compile |
+| Others (run services, scope, publisher) | Pass | Pass | Pass | Pass | Carried from ARCH-REV-003 |
 
 ## Existing Capability / Subsystem Reuse Verdict
 
-| Need / Concern | Existing Capability Area Was Checked? | Reuse / Extension Decision Is Sound? | New Support Piece Is Justified? | Verdict | Notes |
-| --- | --- | --- | --- | --- | --- |
-| Root eligibility | Pass | Pass | N/A | Pass | The one root manager's record rule |
-| Team admission | Pass | Pass | N/A | Pass | `DefinitionAdmissionService` |
-| Non-live relay | Pass | Pass | N/A | Pass | The run's profile |
+Carried: `Pass`. The run rows reuse `RunLastActivityReader` and the catalogs, now from inside `run-history`.
 
 ## Ownership Overlap Verdict
 
 | Item | Owners | Design's Verdict | Holds Against The Code? | Problem It Causes, If Any |
 | --- | --- | --- | --- | --- |
-| "App run is never a collaboration root" | eligibility rule (`:8-9`, root manager); stub (`standalone-run-ports.ts:80-87`) | One owner (eligibility) | Pass | — |
-| Where a Stop goes | routing in `terminate…`; the instance a caller held | One owner, intent by name | Pass | — |
-| Which relay serves a non-live run | the publisher instance; the run's record (`:198`) | One owner (record via profile) | Pass | — |
-| App team admission | kernel exists-only; `DefinitionAdmissionService` | One owner | Pass | Invalid app teams refused earlier, with the same outcome (start rejected) |
-| MCP session ledgers | General; Application authority | Separate | Pass | Separate state, closed with their own profile |
-| App-run visibility for history | supervisor's required `applicationHost.runVisibility` (team history); collaboration's optional `applicationRunVisibility` (agent history) | Not listed | Fail | AR-010: one fact reaches two history services by two routes. One is now required and the other is still optional, so in the standalone host they disagree |
+| App-run visibility for history | Late application host per composition root; read by the supervisor (`applicationHost.runVisibility`, team history) and by `composeCollaboration` (agent history) | One source, two construction sites | Pass | None. Both readers get the same object, and neither has a default |
+| Run rows | `run-history/services/application-run-rows.ts`, built by the supervisor | One owner | Pass | — |
+| Others | — | — | Pass | Carried from ARCH-REV-003 |
 
 ## Dependency Direction / Forbidden Shortcut Verdict
 
-| Owner / Boundary | Allowed Dependencies Are Clear? | Forbidden Shortcuts Are Explicit? | Direction Is Coherent With Ownership? | Verdict | Notes |
-| --- | --- | --- | --- | --- | --- |
-| Run machinery ↔ application platform | Pass | Pass | Fail (Low) | Fail | AR-011: "`runRows`, built by the supervisor" needs `createApplicationExecutionRunRows` and its type, both in `application-platform/execution`. Today `agent-execution` imports nothing from `application-platform`, and the design forbids that direction |
-| `ApplicationRunAccess` members | Pass | Pass | Pass | Pass | AR-006 resolved |
+The planned graph is `use-case-spines.md` §5 (allowed edges, each with its spine user, and the forbidden ones) plus the design spec's Dependency Rules (`ApplicationRunAccess` members, each with its user). It is a list rather than the design-spec template's new edge table. The template changed after this handoff, the list carries the same information, and the forbidden edges are enforced by the rewritten architecture tests (`tests/architecture/application-framework-boundaries.test.ts`). So the list is enough here. The project has no dependency checker such as dependency-cruiser, madge or knip; code review traces the changed files' imports.
 
-Composition root and late connection (Principle 13): `Fail`. AR-010:
-- SR-005 makes `applicationHost` required so that "no behavior is decided by an absent collaborator".
-- The same visibility reaches `AgentRunHistoryService` through `composeCollaboration`'s optional `applicationRunVisibility`.
-- Both history services keep `?.`/`?? null` no-ops.
+| Owner / Boundary | Allowed Dependencies Are Clear? | Forbidden Shortcuts Are Explicit? | Direction Is Coherent With Ownership? | Each Edge Used By A Spine Step; No Cycle; No Shared Or Core Module Depending On A Feature? | Verdict | Notes |
+| --- | --- | --- | --- | --- | --- | --- |
+| Run machinery ↔ application platform | Pass | Pass | Pass | Pass | Pass | AR-011 resolved. The supervisor → `run-history` rows edge is the existing direction (`general-process-run-supervisor.ts:43,47`). Platform/orchestration → `run-history` is a type only, used by UC-002's Agent activity. The machinery has no edge into the platform |
+| Composition roots → late application host | Pass | Pass | Pass | Pass | Pass | Studio and standalone host → `compositions/late-application-host.ts` (the standalone host already imports `compositions/`, l.68). Used by UC-022 and UC-003. The late host → `run-history` visibility edge is existing (`late-application-host.ts:1`) |
+| History services → visibility | Pass | Pass | Pass | Pass | Pass | A required constructor input with no new module edge |
 
-The design walk's row "Principles 8 and 13 over every new or kept seam | Fixed" does not hold for this seam. The application profile's late attach still meets the conditions (carried from ARCH-REV-002).
+Composition root and late connection (Principle 13): `Pass`.
+- `applicationHost`, `applicationRunVisibility`, `platformInputNotices` and `runtimeSwitching` are required, and the kept `getInstance` defaults resolve to the one owner.
+- The late host meets the conditions:
+  - nothing reads it before the platform binds it;
+  - its unbound answer is explicit, not a skipped collaborator;
+  - no loop is hidden.
+- AR-013 asks that the standalone host's bind be stated as a composition step.
 
 ## Interface Boundary Verdict
 
-| Interface | Subject Is Clear? | Responsibility Is Singular? | Identity Shape Is Explicit? | Generic Boundary Risk | Verdict |
-| --- | --- | --- | --- | --- | --- |
-| `terminateAgentRun` / `terminateAgentRunAsOwner` (team alike) | Pass | Pass (one intent each) | Pass | Low (architecture test) | Pass |
-| `AgentRunManager.executionProfile(kind)` | Pass | Pass | Pass | Low | Pass |
-| `executionProfileKindOf(agentRunId)` vs `profileKindOf(config)` | Pass | Pass | Pass | Low | Pass (AR-008 resolved) |
+Carried from ARCH-REV-003: `Pass`. Empty indirection (Principle 8): `Pass`.
 
-Empty indirection (Principle 8): `Pass`. No recorded deviations remain, and none is needed.
+Statement point, not a finding: the design names the `composeCollaboration` input in two ways, `applicationRunVisibility` (`:335`, handoff) and `applicationHost` (`:560`). Either carries the same object. The implementation should pick one and keep it.
 
 ## Subsystem / Capability-Area Allocation Verdict
 
-Carried from ARCH-REV-002: `Pass`. The supervisor now builds the one publisher and the one run services. AR-011 covers where `runRows` is built.
+`Pass`. The run rows move to `run-history` (AR-011).
 
 ## Reusable Owned Structures Verdict
 
-Carried from ARCH-REV-002: `Pass`.
+Carried: `Pass`.
 
 ## Shared Structure Tightness Verdict
 
-Carried: `Pass`. Derived consumers (Principle 14): `Pass`. The readers of `ApplicationRunAccess` are listed. One vocabulary (Principle 9): `Pass` (AR-008 resolved).
+`Pass`. Derived consumers (Principle 14): `Pass`; the readers of the moved `ApplicationRunRows` type are listed above. One vocabulary (Principle 9): `Pass`. `ApplicationExecutionRunRows` becomes `ApplicationRunRows`, one name.
 
 ## File Responsibility Mapping Verdict
 
-`Pass`. The run services, ports, publisher, supervisor and scope rows match their owners. The stale scope row is corrected (AR-007).
+`Pass`. Rows `:558-562` cover both composition roots, `collaboration-composition.ts`, both history services and the moved rows file.
 
 ## Subsystem / Folder / File Placement Verdict
 
-Carried: `Pass`. AR-011 is scored under Dependency Direction.
+`Pass`. `run-history/services/application-run-rows.ts` sits beside `RunLastActivityReader` and the catalogs it reads.
 
 ## Removal / Decommission Completeness Verdict
 
-`Pass`. The following are removed, each with its replacement named:
-- `APPLICATION_HOST_STANDALONE_RUNS` and its doc references;
-- the optional `peerRunOf?`/`applicationRunOf?`/`applicationHost?`;
-- the scope's run services and admission;
-- the Application publisher;
-- the publication fallbacks and helpers.
-
-The remaining optional `applicationRunVisibility` is a seam, not dead code, and is scored as AR-010.
+`Pass`. These are removed or replaced, each with its replacement named:
+- the optional `applicationRunVisibility?` in three places;
+- the optional `platformInputNotices?` and `runtimeSwitching?`;
+- `application-execution-run-rows.ts`.
 
 ## Legacy / Backward-Compatibility Verdict
 
@@ -226,29 +177,27 @@ Carried: `Pass`.
 
 | Area | Sequence Is Realistic? | Temporary Seams Explicit? | Cleanup Explicit? | Verdict |
 | --- | --- | --- | --- | --- |
-| Steps 1–7; implementation holding steps 2–3's run-service and publisher parts | Pass | Pass | Pass | Pass |
+| Steps 1–7. Steps 2–3 now include the history inputs, and implementation is holding them | Pass | Pass | Pass | Pass |
 
 ## Example Adequacy Verdict
 
-`Pass`. The examples for the app's Stop, root eligibility and deletion order are corrected (AR-007).
+Carried: `Pass`.
 
 ## Design Walk Verdict
 
-`Fail`, in one row: AR-010 (scored in category 4).
+`Pass`, with one Low point (AR-013).
 
 My walks against the code:
-- **U6.** The app's Stop goes host → scope → `…AsOwner` → `stopRoot` (null by record) → manager → record. The user's Stop goes routed → `applicationRunOf` → host → the app's path. No loop, one instance.
-- **U1, U2, U5 root eligibility.** The record is written before activation, so the root manager returns null and the run takes the lifecycle path.
-- **U2 admission.** Bundle-owned teams go through `DefinitionAdmissionService`.
-- **U4 non-live publish.** It happens only while the run is activating.
-- **U22.** As DS-025.
-- **U19.** The run services route and refuse in both hosts once `applicationHost` is required. Team history also gets visibility through the supervisor.
-  - Agent history in the standalone host gets none: `composeCollaboration` is called without `applicationRunVisibility`.
-  - So the standalone host's `AgentRunHistoryService` would list an app's agent run with no owner and would not refuse its user delete (`agent-run-history-service.ts:202-206, 271`), while its `TeamRunHistoryService` would. That contradicts the walk's "Fixed" row and the parity statement.
+- **UC-022 / UC-003 in the standalone host.** The host builds a late host and passes it to the supervisor and `composeCollaboration`. The platform build follows, then `bind(hostManagement)`, then listen and `recoverAfterListen`. A user delete reaches `AgentRunHistoryService.delete`, then `requireDeletable`, then the bound owners, so the app run is refused. Team history refuses the same way.
+  - If the bind step is left out, both refusals answer "no app owns it" without any error. That is the case AR-013 asks the design to state.
+  - The planned standalone refusal test would catch it.
+- **UC-002 run rows.** The scope's `agentActivity` reads `ApplicationRunAccess.runRows`, which the supervisor built from the catalogs. The platform never holds a catalog.
+- **Rules left for implementation (Principle 19).** None found. Each rule the walked use cases need has a named owner: profile choice (the manager, from the run's record), collaboration exclusion (`RunningAgents`), app-run ownership and visibility (the bound late host over the platform's run owners), deletion liveness (the catalogs), and the Stop route (`terminate…` vs `…AsOwner` by name). The standalone bind is a composition step, not a rule (AR-013).
+- **§11 search.** I reran it over the constructor inputs it lists. The remaining optional collaborators are the `getInstance`/`new X(memoryDir)` defaults and `orgContainers?`. Both resolve to the same process owner or directory, so no rule is skipped.
 
 ## Material Premise Validation
 
-None new. MP-001 to MP-003 are carried from ARCH-REV-002. AR-010 is structural: it rests on the composition code, not on an assumed scenario.
+None new. MP-001 to MP-003 are carried.
 
 ## Unresolved Approved-Behavior Or Current-State Gaps
 
@@ -256,92 +205,59 @@ None.
 
 ## Review Decision
 
-`Fail`
+`Pass`
 
 ## Findings
 
-### AR-010: The app-run visibility seam stays optional, so SR-005's sweep for behavior by absence and its U19 parity are incomplete
+### AR-013: The standalone host's composition order does not name binding its late application host
 
-- Type: Design Impact. Severity: `Medium`. Category 4.
-- Protects:
-  - REQ-010: the standalone host behaves the same (SCN-013, U19).
-  - BEH-003: an app run's delete is refused with its message.
-  - Scope: Within Approved Scope. Changes approved behavior: No.
+- Type: Design Impact (statement). Severity: `Low`. Category 11.
+- Protects: UC-022 and UC-003 (REQ-010, AC-010). Within Approved Scope. Changes approved behavior: No.
 - Problem:
-  - SR-005 removes "behavior by absence" by making the supervisor's `applicationHost` required. It states that the standalone host's "run services and history visibility" then know app runs, and that both hosts "route and refuse app runs alike" (Removal plan; Design Walk U19 "Fixed"; Pass 4).
-  - The fix covers the run services and `TeamRunHistoryService` (`general-process-run-supervisor.ts:399`). It does not cover `AgentRunHistoryService`, which gets the visibility from `composeCollaboration`'s **optional** `applicationRunVisibility` (`collaboration-composition.ts:198, 358, 363`). The studio passes it (`build-studio-server.ts:361`); the standalone host does not.
-  - Inside both history services the visibility stays optional, with silent no-ops: `this.applicationRuns?.requireDeletable(...)`, `this.applicationRuns ? … : null/NO_APPLICATION_RUNS` (`agent-run-history-service.ts:82-85, 202, 206, 271`; `team-run-history-service.ts:71-73, 90-91, 137, 141`). Both files are modified by this design (application entries).
-  - Result: in the standalone host the two history services disagree about whether a run is an application's. The agent one silently skips the owner refusal and the listing filter. This is the shape SR-005 set out to remove ("one fact or decision with two routes; a missing collaborator becomes a silent no-op", Principle 13), so the walk's "Fixed" row does not hold.
-  - It breaks no supported path in the standalone host today, because it serves no Runs list. It costs later, because whatever reads agent history there gets the wrong answer silently.
-- Evidence: the lines above.
-- Required update:
-  1. Make the app-run visibility a required input of `AgentRunHistoryService`, `TeamRunHistoryService` and `composeCollaboration`, and remove the `?.`/`?? null` branches.
-  2. Have both hosts pass the same late host's `runVisibility`. The standalone host now creates one for `applicationHost`.
-  3. Give the visibility one route: either both history services get it from the supervisor's `applicationHost`, or both get it from the composition root.
-  4. Add a standalone-host test: an app's agent run and team run are both refused for the user delete.
-  5. Correct the U19 walk row and Pass 4 to name this seam.
-- Why proportionate: two constructor inputs become required, plus one argument in the standalone host. It is the same change SR-005 already makes for `applicationHost`.
-- Recipient: Solution Designer.
-
-### AR-011: "`runRows` built by the supervisor" makes the run machinery depend on the application platform
-
-- Type: Design Impact (statement and dependency direction). Severity: `Low`. Category 4.
-- Problem:
-  - Dependency Rules puts `runRows: ApplicationExecutionRunRows, built by the supervisor over the process catalogs` into `ApplicationRunAccess`.
-  - The factory `createApplicationExecutionRunRows` and the type `ApplicationExecutionRunRows` live in `application-platform/execution` (`application-execution-run-rows.ts`, `application-execution-scope-contracts.ts`).
-  - Today `agent-execution` imports nothing from `application-platform`, and `use-case-spines.md` §5 forbids "the run machinery importing application-platform types beyond `ApplicationExecutionContext`".
-  - Built as written, the supervisor gains that back-edge, or the rewritten boundary test fails.
-- Required update: say where the rows are built. Either the composition root builds them over the supervisor's catalog reads and passes them in the platform's build input, or the factory moves to `run-history` with a run-history type. Keep "the platform never gets catalog services".
-- Recipient: Solution Designer.
-
-### AR-012: Pass 4 cites the old principle numbers
-
-- Type: Design Impact (statement). Severity: `Low`. Category 10.
-- Problem: `use-case-spines.md` §10 says it applies the renumbered principles, but its table cites "18 (two owners of one rule)" three times (l.576-578), and the §4.4 heading reads "Overlap check (Principle 18)" (l.349). In the renumbered set that is Principle 10, the ownership overlap check; 18 is now the design document.
-- Required update: change those references to 10.
-- Recipient: Solution Designer.
+  - SR-006 has the standalone host build "one late application host … as the studio does". Its walk row for UC-022 (`use-case-spines.md:521`) reads "same composition; attach in the build; recover after listen", and the Dependency Rules (`design-spec.md:411`) list the host's construction and readers.
+  - Nowhere does the design state that this host calls `bind(applicationRuntime.hostManagement)` after `buildApplicationPlatformRuntime` (`start-standalone-application-host.ts:294`) and before listen, or that it releases the binding on close. The studio does both: it binds at `build-studio-server.ts:387`.
+  - The late host answers "no app owns it" while unbound (`late-application-host.ts:34-35`). If the bind is left out, the new required inputs would again refuse nothing in this host, without any error.
+- Required update: add the bind (and its release on close) to the standalone host's composition order and to the UC-022 walk row. The planned refusal test already checks it.
+- Why proportionate: one line in two places. The required input is in place, and only its connection step is implicit.
+- Recipient: Implementation Engineer may apply it directly. It is named in the handoff, and the Solution Designer is informed.
 
 ## Review Scorecard
 
 | # | Category | Score | Open finding IDs |
 | --- | --- | --- | --- |
-| 1 | Behavior Basis And Product Reality | 10 | — (AR-009 resolved) |
+| 1 | Behavior Basis And Product Reality | 10 | — |
 | 2 | Data Contract And Persisted-Data Transition | 10 | carried from ARCH-REV-002 |
-| 3 | Data-Flow Spine Inventory and Clarity | 10 | — |
-| 4 | Ownership Clarity and Boundary Encapsulation | 8 | AR-010 (Medium), AR-011 (Low) (AR-006 resolved) |
-| 5 | API / Interface / Query / Command Clarity | 10 | — |
-| 6 | Shared-Structure / Data-Model Tightness and Reusable Owned Structures | 10 | — (AR-008 resolved) |
-| 7 | Separation of Concerns and File Placement | 10 | carried |
-| 8 | No Backward-Compatibility / No Legacy Retention | 10 | carried |
-| 9 | Cleanup Completeness | 10 | — |
-| 10 | Design Actionability | 9 | AR-012 (Low) (AR-007 resolved) |
+| 3 | Data-Flow Spine Inventory and Clarity | 10 | carried from ARCH-REV-003 |
+| 4 | Ownership Clarity and Boundary Encapsulation | 10 | — (AR-010 resolved) |
+| 5 | Dependency Graph And Direction | 10 | — (AR-011 resolved) |
+| 6 | API / Interface / Query / Command Clarity | 10 | carried from ARCH-REV-003 |
+| 7 | Shared-Structure / Data-Model Tightness and Reusable Owned Structures | 10 | — |
+| 8 | Separation of Concerns and File Placement | 10 | — |
+| 9 | No Backward-Compatibility / No Legacy Retention | 10 | carried |
+| 10 | Cleanup Completeness | 10 | — |
+| 11 | Design Actionability | 9 | AR-013 (Low) (AR-012 resolved) |
 
-- Overall: `9.7/10`.
-- Below the bar of 9: category 4 (8; AR-010).
+- Overall: `9.9/10` (11 categories, per the skill update `690f336`).
+- No category is below 9.
 
 ## Classification
 
-`Design Impact` (AR-010 Medium; AR-011, AR-012 Low).
+N/A (Pass). AR-013 is a Low statement point for the implementation handoff.
 
 ## Recommended Recipient
 
-Solution Designer (`/solution_designer`).
+Implementation Engineer (`/implementation_engineer`), with an informational notice to the Solution Designer.
 
 ## Residual Risks
 
-- SR-005's main change is sound and an improvement:
-  - one run service and one publisher, with no instance deciding by absence;
-  - an owner's Stop by name;
-  - the stub's rule left to the record.
-
-  Implementation can keep building the parts outside steps 2–3's run-service, publisher and composition work. AR-010 and AR-011 only touch the compositions and the history services' inputs.
-- App team admission now goes through the process scan. A valid app team must still be admitted. Suggestion: make the planned test use a real application team package, not a synthetic definition, because the scan validates references that the scope's exists-only check did not.
-- `createLateApplicationHost` answers "not an application's run" before it is bound and after release (`late-application-host.ts:20-41`). This is unchanged and meets Principle 13's conditions, because nothing reads it before the platform binds it, after listen. It is noted because the standalone host now uses it too.
+- AR-013: the standalone host must bind and release its late host. The standalone refusal test is the check.
+- App-team admission through the process scan must admit a valid real application team. The design's test list now uses a real package.
+- Workspaces: creating the late host in the standalone host also gives its `WorkspaceManager` the app-folder visibility (`late-application-host.ts:32`), as in the studio. That is the intended parity, noted because it is new for this host.
 - Carried: the merge is read, not built; team-run removal is not prototyped; FU-003 is Task autobyteus-82.
 
 ## Latest Authoritative Result
 
-- Review Decision: `Fail`.
-- Material-Premise Gate: `Pass` (no new premise).
-- Score: overall `9.7/10`. Below 9: category 4 = 8 (AR-010).
-- Notes: round 3 (`ARCH-REV-003`) of SR-005. AR-006 to AR-009 are resolved, and SR-005's run-service and publisher changes hold against the code. One Medium remains: the visibility seam left optional.
+- Review Decision: `Pass`.
+- Material-Premise Gate: `Pass`.
+- Score: overall `9.9/10`. No category is below 9; category 11 is at 9 (AR-013, Low).
+- Notes: round 4 (`ARCH-REV-004`) of SR-006. AR-010, AR-011 and AR-012 are resolved. The package is ready for implementation, including the run-service, publisher and composition parts that were held.

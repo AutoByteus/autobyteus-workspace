@@ -7,6 +7,7 @@
 | ARCH-REV-001 | Round 1, `handoff-sr-003.md` | SR-003 (SR-002 paused, no result) | N/A | Fail | 9.2; categories 2 and 4 at 7 | AR-001, AR-002, AR-003, AR-004, AR-005 |
 | ARCH-REV-002 | Round 2, `handoff-sr-004.md` | SR-004 | Fail | Pass | 9.6; categories 1, 4, 6 and 10 at 9 (Low only) | AR-001…AR-005 resolved; AR-006, AR-007, AR-008, AR-009 new (Low) |
 | ARCH-REV-003 | Round 3, `handoff-sr-005.md` | SR-005 | Pass | Fail | 9.7; category 4 at 8 | AR-006…AR-009 resolved; AR-010 new (Medium), AR-011 and AR-012 new (Low) |
+| ARCH-REV-004 | Round 4, `handoff-sr-006.md` | SR-006 | Fail | Pass | 9.9 (11 categories); category 11 at 9 (Low only) | AR-010…AR-012 resolved; AR-013 new (Low) |
 
 ## Revision Entries
 
@@ -122,4 +123,40 @@ None
 - Remaining risks or uncertainty:
   - A valid real application team must still pass the process scan; test with a real package.
   - The late host answers "not an application's run" before binding and after release; unchanged and within Principle 13's conditions.
+  - The merge has been read, not built; team-run removal is not prototyped; FU-003 is Task autobyteus-82.
+
+### ARCH-REV-004 — Fourth review: SR-006 answers ARCH-REV-003
+
+- Canonical design review report: `tickets/in-progress/application-runs-delete-and-status-80/design-review-report.md`
+- Review round and trigger: round 4. The Solution Designer's Architecture Design Complete for SR-006 (`handoff-sr-006.md`, commit `1b9c6c9737`; Large / High).
+- Triggering role, report path, and finding IDs: Solution Designer; answers AR-010, AR-011 and AR-012.
+- Relevant solution revision IDs: SR-006 (supersedes SR-005). Requirements stay Approved at SR-004; the Use Cases table UC-001…UC-024 is evidence-only.
+- Prior authoritative decision: Fail (ARCH-REV-003).
+- Current authoritative decision: Pass.
+- What changed in the review result:
+  - The three prior findings are resolved, verified at the cited code.
+  - The §11 search for optional collaborators holds: `platformInputNotices` and `runtimeSwitching` are required, and the kept `getInstance` defaults resolve to the one owner.
+  - New Low AR-013: the standalone host's composition order does not name `bind(hostManagement)` for its new late application host, or its release on close. The studio binds at `build-studio-server.ts:387`. The planned refusal test catches an omission.
+  - The report follows the skill updates `b251783` (UC identities; coverage merged into the basis table) and `690f336` (Dependency Graph And Direction is its own category; 11 categories). Scores from this round use the 11-category numbering.
+
+#### Prior Finding Resolution
+
+| Finding ID | Prior Status | Current Status | Related Revision References | Verification Evidence |
+| --- | --- | --- | --- | --- |
+| AR-010 | Open (Medium) | Resolved | SR-006; `design-spec.md:335,411,560-561`; `use-case-spines.md` UC-022, §11; walk row `design-spec.md:681` | `applicationRunVisibility` is required in both history services and `composeCollaboration`, with one late host per composition root feeding the supervisor and collaboration. A standalone delete-refusal test covers an app agent run and an app team run. The bind step is AR-013 |
+| AR-011 | Open (Low) | Resolved | SR-006; `design-spec.md:337,407,562` | The factory moves to `run-history/services/application-run-rows.ts`. Its imports are already `run-history` and a `DelegationIndex` type (`application-execution-run-rows.ts:1-5`). The supervisor holds `memoryDir`, `delegationIndex` and both catalogs, so no edge goes into `application-platform` |
+| AR-012 | Open (Low) | Resolved | SR-006; `use-case-spines.md:349`, §10 | The overlap check cites Principle 10 and no stale "18" remains in the tables |
+
+- New or remaining finding IDs: AR-013 (Low, category 11, Design Actionability).
+- Material classification changes: None.
+- Score change: 9.7 (10 categories) → 9.9 (11 categories).
+  - Ownership: 8 → 10 (AR-010 resolved).
+  - Dependencies: AR-011 resolved. This is now its own category 5, at 10; it was part of category 4.
+  - Design Actionability (now 11): 9 → 9 (AR-012 resolved; AR-013 new).
+  - The others are at 10.
+- Recommended recipient: Implementation Engineer, with AR-013 named; the Solution Designer receives an informational notice.
+- Remaining risks or uncertainty:
+  - The standalone bind and release (AR-013).
+  - Admission of a real application team through the process scan.
+  - The standalone host's Workspaces gain app-folder visibility, which is intended parity.
   - The merge has been read, not built; team-run removal is not prototyped; FU-003 is Task autobyteus-82.
