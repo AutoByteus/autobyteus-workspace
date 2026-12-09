@@ -10,6 +10,7 @@
 | SR-004 | Design (+ requirements wording) | User-requested self-check of the design; ARCH-REV-001 Fail; updated design principles 18/19 | AR-001…AR-005 | SR-003 Ready, review Fail | Requirements Approved (AC-006, AC-014, SCN-010 wording only); design Ready; Architecture Design Complete (Large / High) | REQ-002, REQ-010, REQ-011 realization; UC-006 | Sent to architecture review with `handoff-sr-004.md` |
 | SR-005 | Design | ARCH-REV-002 Pass (AR-006…AR-009 Low); the user's question whether the renumbered design principles make the architecture better; Solution Designer's re-check (Principles 8, 13) | AR-006…AR-009 | SR-004 Ready, review Pass, handed to implementation | Requirements unchanged (Approved at SR-004); design Ready; Architecture Design Complete (Large / High) | REQ-010 realization; UC-006 (U2 invalid team refused at start, U19, U22) | Sent to architecture review with `handoff-sr-005.md`; implementation engineer told to hold the run-service/publisher parts |
 | SR-006 | Design (+ requirements evidence-only) | ARCH-REV-003 Fail (AR-010 Medium; AR-011, AR-012 Low); updated solution-designer skill (one UC identity; design cases) | AR-010…AR-012 | SR-005 Ready, review Fail | Requirements Approved (SR-004 behavior; Use Cases table UC-001…UC-024 added, evidence-only); design Ready; Architecture Design Complete (Large / High) | UC-003, UC-022 (standalone host refuses app runs' delete), all UC IDs | Sent to architecture review with `handoff-sr-006.md` |
+| SR-007 | Design (clarification) | ARCH-REV-004 Pass (AR-013 Low, named for implementation); updated Principle 11 (planned dependency graph) | AR-013 | SR-006 Ready, review Pass | Design Ready; no decision changed | UC-022 | Implementation engineer told; no re-review (statements only) |
 
 ## Revision Entries
 
@@ -139,4 +140,11 @@
 - Approval impact: none (evidence-only identity restructure; behavior at SR-004).
 - Artifacts: `design-spec.md`, `use-case-spines.md` §11, `requirements-doc.md` (Use Cases), `DESIGN.md`, `handoff-sr-006.md`.
 - Classification: Architecture Design Complete, Large / High → architecture review.
+
+### SR-007 — Clarifications after ARCH-REV-004 Pass
+
+- Classification: Evidence-only clarification of the design text. No design decision changed, so no repeated review.
+- AR-013: the composition order now names the late host's creation, its bind to `hostManagement` after the platform build (as `build-studio-server.ts:387`), and its release on close. The UC-022 spine says the same.
+- Planned dependency graph table (updated Principle 11) in the design spec's Dependency Rules. It restates the allowed and forbidden edges of `use-case-spines.md` §5 and the SR-005/SR-006 decisions, for code review to compare with the real imports.
+- Implementation engineer informed.
 
