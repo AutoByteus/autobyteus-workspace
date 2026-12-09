@@ -14,15 +14,15 @@
 - Relevant Architecture Review Revision IDs: `ARCH-REV-008` (Pass, score 10)
 - Implementation Handoff Reviewed As Context: `.../implementation-handoff.md`
 - Implementation Revision Record Reviewed As Context: `.../implementation-revision-record.md`
-- Relevant Implementation Revision IDs: `IR-001`
+- Relevant Implementation Revision IDs: `IR-001`, `IR-002`
 - Code Review Revision Record: `.../code-review-revision-record.md`
-- Current Code Review Revision ID: `CRR-001`
-- Current Review Round: `1`
-- Review Scope: `Full Review`
-- Review Scope Evidence (round >1): N/A
-- Trigger: implementation handoff IR-001 (Large / High)
-- Prior Review Round Reviewed: N/A
-- Latest Authoritative Round: `1`
+- Current Code Review Revision ID: `CRR-002`
+- Current Review Round: `2`
+- Review Scope: `Targeted Delta Review` (round 2); round 1 was a `Full Review` (CRR-001, report at commit `01d11fc36f`)
+- Review Scope Evidence (round >1): fix commit `e7ebf6a440` changes only the files of CR-001…CR-003: `agent-run-history-service.ts` (comment), `published-artifact-projection-service.ts`, `published-artifact-projection-store.ts`, `published-artifact-snapshot-store.ts`, one unit test setup, four docs and two test comments. No spine, shared interface used in production, or data shape changes; the projection service's one production construction (`application-run-access.ts:60`) already passed all four options.
+- Trigger: IR-002 Local Fix for CRR-001 (commits `e7ebf6a440`, `ca10be1a79`)
+- Prior Review Round Reviewed: `1` (CRR-001, Fail)
+- Latest Authoritative Round: `2`
 - Coverage Investigation / Execution Coverage / API-E2E records: N/A (implementation review)
 - Delivery records: N/A
 - Failing Case IDs / Commands / Evidence: N/A
@@ -140,7 +140,7 @@ Code under review:
 | Scope-appropriate separation of concerns and file responsibility clarity | 4 | Pass | New files each hold one owner (profile, access type, profile builder, stream sessions, egress). | — |
 | File placement check | 4 | Pass | `application-run-rows.ts` moved to `run-history/services` (its owner); stream files under `services/agent-streaming`. | — |
 | Flat-vs-over-split layout judgment | 4 | Pass | The new egress file (16 lines) is shared by two session kinds, so it is not over-split. | — |
-| Naming quality and naming-to-responsibility alignment | 4 | Fail | Names align (`ProcessRunSupervisor` now that it supervises every run; `executionProfileKind`). One stale comment names a removed default (CR-001). | CR-001 |
+| Naming quality and naming-to-responsibility alignment | 4 | Pass | Names align (`ProcessRunSupervisor` now that it supervises every run; `executionProfileKind`). CR-001's stale comment is removed (`e7ebf6a440`). | — |
 | Patch-on-patch complexity control | 4 | Pass | The kernel builder is removed, not wrapped; the General stub relay and getters are removed from the publisher. | — |
 | Relevant test scenarios and assertions are clear and requirement-aligned | 6 | Pass | SD-01, UC-016/017/019 before/after tests; deletion order and end-first mutation-checked; boundary rules with a parser self-test (multi-line, `export … from`, dynamic `import()`, comments skipped) and two mutation runs (IMP-03). | — |
 | Test fixtures/helpers are reasonably reusable and coherent | 6 | Pass | `tests/fixtures/application-agent-run-fixtures.ts` is shared by SD-01 and UC-019 on the real machinery. | — |
@@ -187,9 +187,11 @@ Effective non-empty lines (`grep -cv '^\s*$'`), base `1b9c6c9737` → HEAD. Rena
 | --- | --- | --- |
 | No backward-compatibility mechanisms in changed scope | Pass | The web parser requires `agentActivityRevision` (no old-shape fallback); the SDK adds `delete` with no shim. |
 | No legacy old-behavior retention in changed scope | Pass | The kernel builder, `APPLICATION_HOST_STANDALONE_RUNS`, the runtime count add-on and the General stub relay are removed. |
-| Dead code removed in the touched files and modules (Core Principle 17) | Fail | CR-002: dead store and projection getters in the touched `services/published-artifacts` and `run-history/services` modules, part of it made dead by this change. |
+| Dead code removed in the touched files and modules (Core Principle 17) | Pass | CR-002 resolved in `e7ebf6a440`: the three getters and their caches are removed, and the projection service's options are required with type-only imports. `git grep` of the removed names outside `tickets` finds nothing. `getAgentRunMetadataService` keeps three other production callers, so it is not dead. |
 
 ## Dead / Obsolete / Legacy Items Requiring Removal
+
+Round 2: all four items below are removed or fixed in `e7ebf6a440` (verified in the diff and by `git grep`). The table is kept as the record of CR-002.
 
 | Item / Path | Type | Evidence | Why It Must Be Removed | Required Action |
 | --- | --- | --- | --- | --- |
@@ -201,7 +203,7 @@ Effective non-empty lines (`grep -cv '^\s*$'`), base `1b9c6c9737` → HEAD. Rena
 ## Docs-Impact Verdict
 
 - Docs impact: `Yes`
-- Why: the run machinery, deletion and observation changed. The developer guide, glossary, `applications.md` and `application_orchestration.md` were updated. The orchestration module doc still describes the removed kernel builder and a separate General supervisor (CR-003).
+- Why: the run machinery, deletion and observation changed. The developer guide, glossary, `applications.md` and `application_orchestration.md` were updated. Round 2: CR-003 is resolved. The `application_orchestration.md` scope and shutdown paragraphs now match `application-execution-scope.ts` (profile attached in `create` before binding recovery; on construction failure detach then authority close, l.136-139; close stops app runs, closes the authority, then detaches, l.214-225). The old names are gone outside `tickets` and the history record `docs/design-cases.md`.
 - Files or areas likely affected: `autobyteus-server-ts/docs/modules/application_orchestration.md:172-187`, `application_engine.md:151`, `standalone_agent_run_root.md:47`, `DESIGN.md:410`, and the two test comments in CR-003.
 
 ## Additional Material Premise Validation (When Required)
@@ -221,14 +223,18 @@ None new.
 | 1 | `Runtime Correctness` | Use Cases And Behavior Basis, Scenario Gate, checks marked 1 | 10 | — |
 | 2 | `Follows The Design` | checks marked 2 | 10 | — |
 | 3 | `Real Dependencies` | checks marked 3, boundary-test output (IMP-03, IMP-07) | 10 | — |
-| 4 | `Code Quality` | checks marked 4, Source File Size audit | 9.5 | CR-001 (Low) |
-| 5 | `Cleanup` | Legacy / Backward-Compatibility, Dead Items | 8 | CR-002 (Medium), CR-003 (Low) |
+| 4 | `Code Quality` | checks marked 4, Source File Size audit | 10 | — (CR-001 resolved) |
+| 5 | `Cleanup` | Legacy / Backward-Compatibility, Dead Items | 10 | — (CR-002, CR-003 resolved) |
 | 6 | `Tests And API/E2E Readiness` | checks marked 6 | 10 | — |
 
-- Overall: 9.6 / 10 (average, for the summary only).
-- Pass bar: the template's 9.2, and the user's standing bar of 9.4, in every category. Category 5 is below both because of CR-002 (Medium), so the review does not pass. Resolving CR-002 and CR-003 raises category 5 to 10; CR-001 alone leaves category 4 at 9.5.
+- Overall: 10 / 10 (average, for the summary only).
+- Categories 1, 2, 3 and 6: carried from CRR-001, since the fix touched none of their code paths. Categories 4 and 5: re-scored after verifying the fixes in `e7ebf6a440`.
+- Pass bar: the template's 9.2, and the user's standing bar of 9.4, in every category. Every category is at 10.
+- CRR-001 (round 1) scored Code Quality 9.5 and Cleanup 8 (overall 9.6).
 
 ## Findings
+
+Round 2 status: CR-001, CR-002 and CR-003 are all `Resolved` in `e7ebf6a440` (see `code-review-revision-record.md`, CRR-002). No new finding. The entries below are kept as the round-1 record.
 
 ### CR-001 — Orphaned doc comment for a removed default
 
@@ -276,20 +282,20 @@ None new.
 
 ## Follow-ups
 
-- Follow-ups this review added: None.
+- Follow-ups this review added: None (rounds 1 and 2).
 - FU-007 is challenged and moved into this ticket as part of CR-002. The delivered design is worse without it, because dead getters stay in the modules this change touched.
 
 ## Classification
 
-- `Local Fix`: CR-001, CR-002 and CR-003 are bounded implementation and doc corrections, with no requirement or design change.
+- Round 2: none (Pass). Round 1 was `Local Fix` for CR-001…CR-003, now resolved.
 
 ## Recommended Recipient
 
-- Implementation engineer (`Local Fix`), the recipient `get_handoff_rules` returns for an implementation-owned fix. The fix returns through code review (Targeted Delta Review) before API/E2E.
+- API/E2E engineer (implementation review passed), then the implementation engineer with an informational pass note.
 
 ## Residual Risks
 
-These are for API/E2E after the fix round, not findings:
+These are for API/E2E, not findings:
 - Real-node team removal through `deleteApplicationTeamRun` (members' folders and memory).
 - Deleting a running Lead Radar search: the stop-then-delete timing (AC-002).
 - The built studio's live read-only view and status (UC-004, UC-020, UC-021).
@@ -298,18 +304,17 @@ These are for API/E2E after the fix round, not findings:
 
 ## Latest Authoritative Result
 
-- Review Decision: `Fail`
-- Review Entry Point: `Implementation Review`
+- Review Decision: `Pass`
+- Review Entry Point: `Implementation Review` (round 2, `Targeted Delta Review`)
 - Supported Product Scenario Gate: `Pass`
 - Material-Premise Gate: `Pass`
-- Score: overall 9.6/10.
-  - Code Quality 9.5 (CR-001).
-  - Cleanup 8 (CR-002 Medium, CR-003 Low).
-  - Runtime Correctness, Follows The Design, Real Dependencies, and Tests And API/E2E Readiness 10.
+- Score: overall 10/10, with every category at 10. No open finding, so the pass has no `Low` to name.
 - Failure Origin: N/A
-- Recommended Recipient: implementation engineer, `Local Fix`.
+- Recommended Recipient: API/E2E engineer; informational note to the implementation engineer.
 - Notes:
-  - Both recorded deviations: `Pass — deviation recorded, reason holds`.
-  - The parser-based boundary tests are sound: the self-test and the two mutation runs (IMP-03) show they catch multi-line, re-export and dynamic imports.
-  - IMP-01…IMP-10: the failures are environment-only (pnpm missing, root user, VPN, untracked files at run time). They stand for the reviewed code because the later commits change a test fixture type and docs only.
-  - After the fix: a Targeted Delta Review of CR-001…CR-003, plus the two tests whose setup changes.
+  - Both recorded deviations: `Pass — deviation recorded, reason holds` (carried from CRR-001).
+  - The fix checks are reused from IMP-11 on `e7ebf6a440`, which is the code under review:
+    - typecheck gate PASS (0 production errors);
+    - 2,504 tests passed, 9 skipped, across the changed tests, run-history, published-artifacts, agent-execution, the boundary tests, `host-session-renewal-wiring` and the Brief Studio imported-package integration.
+  - IMP-01…IMP-10 stand for the rest.
+  - FU-007 is done in this ticket.

@@ -5,6 +5,7 @@
 | Revision ID | Canonical Review Report | Entry Point / Trigger | Prior Result | Current Result | Affected Finding IDs |
 | --- | --- | --- | --- | --- | --- |
 | CRR-001 | `code-review-report.md` | Implementation Review, round 1 / IR-001 | N/A | Fail (Local Fix) | CR-001, CR-002, CR-003 |
+| CRR-002 | `code-review-report.md` | Implementation Review, round 2 / IR-002 | Fail (Local Fix) | Pass | CR-001, CR-002, CR-003 (resolved) |
 
 ## Revision Entries
 
@@ -32,3 +33,32 @@ None.
 - Material score or classification changes: N/A (baseline); `Local Fix`
 - Recommended recipient: implementation engineer
 - Remaining risks or uncertainty: real-node coverage for API/E2E after the fix round (report, Residual Risks). FU-007 moved into this ticket as part of CR-002.
+
+### CRR-002 — Targeted delta review of IR-002: CR-001…CR-003 resolved
+
+- Canonical review report updated: `/home/autobyteus/workspace/autobyteus-80/tickets/in-progress/application-runs-delete-and-status-80/code-review-report.md`
+- Review entry point and round: Implementation Review, round 2
+- Review scope: `Targeted Delta Review`. Fix commit `e7ebf6a440` stays within the files and behavior of CR-001…CR-003. No spine, production interface or data shape changed, and the projection service's one production construction already passed all four options.
+- Triggering role, report path, and finding or case IDs: implementation engineer, `implementation-handoff.md` (IR-002), evidence `evidence/IMP-11-crr-001-fixes.txt`; commits `e7ebf6a440`, `ca10be1a79`
+- Relevant solution revision IDs: `SR-010`
+- Relevant architecture-review revision IDs: `ARCH-REV-008`
+- Relevant implementation revision IDs: `IR-002`
+- Relevant API/E2E revision IDs: N/A
+- Relevant delivery revision IDs: N/A
+- Prior authoritative result: `Fail` (CRR-001), overall 9.6
+- Current authoritative result: `Pass`, overall 10; every category at 10
+- What changed in the review result and why: all three findings are fixed and verified in the diff and by `git grep`. Categories 4 and 5 were re-scored; 1, 2, 3 and 6 are carried from CRR-001.
+- Supported product scenario / material-premise basis changes: none
+
+#### Prior Finding Resolution
+
+| Finding ID | Prior Status | Current Status | Related Revision References | Verification Evidence |
+| --- | --- | --- | --- | --- |
+| CR-001 | Open (Low) | Resolved | IR-002, `e7ebf6a440` | The orphaned comment is removed from `agent-run-history-service.ts` (diff). |
+| CR-002 | Open (Medium) | Resolved | IR-002, `e7ebf6a440` | `getPublishedArtifactProjectionService`, `getPublishedArtifactProjectionStore`, `getPublishedArtifactSnapshotStore` and their caches are removed. The projection service's four options are required, with type-only imports. `git grep` outside `tickets` finds none of the names. `getAgentRunMetadataService` keeps three other production callers. The publication test passes its own `AgentRunMetadataService`. IMP-11: typecheck PASS, 2,504 tests passed. FU-007 is done here. |
+| CR-003 | Open (Low) | Resolved | IR-002, `e7ebf6a440` | The `application_orchestration.md` scope and shutdown paragraphs now match `application-execution-scope.ts` (l.132-139, l.214-225). `ProcessRunSupervisor` replaces the old name in `application_engine.md`, `standalone_agent_run_root.md`, `DESIGN.md` and two test comments. `git grep -i` of the old names finds hits only in `tickets` and the history record `docs/design-cases.md`. |
+
+- New or remaining finding IDs: none
+- Material score or classification changes: Code Quality 9.5 → 10, Cleanup 8 → 10, overall 9.6 → 10; no classification (Pass)
+- Recommended recipient: API/E2E engineer, then an informational note to the implementation engineer
+- Remaining risks or uncertainty: the real-node coverage listed in the report's Residual Risks
