@@ -8,6 +8,7 @@
 | CRR-002 | `code-review-report.md` | Implementation Review (Targeted Delta), IR-002 | Fail | Pass | CR-001 ✓ |
 | CRR-003 | `api-e2e-test-review-report.md` | API/E2E Test Review, API-REV-001 | Pass (CRR-002) | Pass | TR-001 (non-blocking) |
 | CRR-004 | `code-review-report.md` | Implementation Review (Full Re-Audit), IR-003 | Pass (CRR-002) | Fail (Local Fix) | CR-002, CR-003 |
+| CRR-005 | `code-review-report.md` | Implementation Review (Targeted Delta), IR-004 | Fail | Pass | CR-002 ✓, CR-003 ✓ |
 
 ## Revision Entries
 
@@ -132,4 +133,35 @@ None.
   - C-03; FU-752-07; FU-752-03;
   - `computer-manager.ts` at 499 lines;
   - after the fix, API/E2E needs live AC-012 coverage and a CFA rerun on the merged tree.
+
+### CRR-005 — Targeted delta review of IR-004 (CR-002, CR-003)
+
+- Canonical review report updated: `code-review-report.md` (section "Round 4" and Latest Authoritative Result)
+- Review entry point and round: Implementation Review, round 4
+- Review scope: `Targeted Delta Review` of `git show 0fe9f0888c`: the relay comment, the host service's deps and import, one production argument, three test construction sites, and `follow-ups.md`
+- Triggering role, report path, and finding or case IDs: `/implementation_engineer`, `implementation-handoff.md` (IR-004; IMP-28, IMP-29)
+- Relevant solution revision IDs: SR-005
+- Relevant architecture-review revision IDs: ARCH-REV-004
+- Relevant implementation revision IDs: IR-004
+- Relevant API/E2E revision IDs: N/A
+- Relevant delivery revision IDs: DEL-09
+- Prior authoritative result: Fail (CRR-004)
+- Current authoritative result: Pass
+- What changed in the review result and why: the unread dependency and the stale comment are both gone. The typecheck is at baseline (IMP-28), and the 41 files that build the host service pass (IMP-29).
+- Supported product scenario / material-premise basis changes: none.
+
+#### Prior Finding Resolution
+
+| Finding ID | Prior Status | Current Status | Related Revision References | Verification Evidence |
+| --- | --- | --- | --- | --- |
+| CR-002 | Open (Medium) | Resolved | IR-004, `0fe9f0888c` | `grep ingressService` in host service: 0; type import removed; FU-752-08 resolved in this ticket; IMP-28, IMP-29 |
+| CR-003 | Open (Low) | Resolved | IR-004, `0fe9f0888c` | relay comment line 11 lists `run_deleted` |
+
+- New or remaining finding IDs: none
+- Material score or classification changes: Cleanup Completeness 8 → 10; overall 10.0
+- Recommended recipient: `/api_e2e_engineer`, then the informational notice to `/implementation_engineer`
+- Remaining risks or uncertainty:
+  - C-03; FU-752-07; FU-752-03;
+  - `computer-manager.ts` at 499 lines;
+  - live AC-012 and a CFA rerun on the merged tree are API/E2E's.
 

@@ -22,6 +22,19 @@
 - Prior Review Round Reviewed: CRR-002 (Pass, 623b7706bb); CRR-003 (test review, Pass)
 - Delivery revision reviewed: DEL-09 (base-refresh Local Fix)
 
+## Round 4 — Targeted Delta Review of IR-004 (CRR-005)
+
+- Scope: `git show 0fe9f0888c`. It touches three sources (the relay comment, the host service's deps type and import, and the production argument in `create-application-orchestration-services.ts`), three test construction sites, and `follow-ups.md`. Nothing else changed.
+- **CR-002 resolved.**
+  - `ingressService` no longer appears in `application-orchestration-host-service.ts` (grep: 0), and its type import is gone.
+  - The ingress service is still built in `create-application-orchestration-services.ts` for its other users.
+  - FU-752-08 is marked resolved in this ticket.
+  - IMP-28: the typecheck is at baseline (0 production errors; 871 test-file errors, as before), so no typed construction site broke.
+  - IMP-29: the 41 files that build the host service pass, 258 tests.
+- **CR-003 resolved.** The relay comment lists `application_removed`, `run_deleted` and `start_failed`.
+- Cleanup Completeness 8 → 10. Every category is 10 (overall 10.0). CRR-004's evidence stands for everything else.
+- Result: **Pass**.
+
 ## Routing Classification Review
 
 - `Large` / `High`, route Implementation Review; independent review required: `Yes`. Confirmed: the change adds a new removal path (run deletion) and a new refusal in the computer tool contract (`COMPUTER_RUN_ENDED`).
@@ -97,7 +110,7 @@ The rows for C-01..C-09 (CRR-001) carry: C-01 was resolved in CRR-002, and C-02.
 | Scenarios and assertions | 11 | Pass | Every SR-004/SR-005 test the design lists in step 7 is present (integration: ready, team, starting, failure plus repeat, ended control, held create with delete and with Stop; unit: held create, team member plus active run, written-before-end found by the list; service, standalone and relay) | — |
 | Fixtures / structure | 11 | Pass | The integration test uses the real stores, observer, transition, run control, service, relay and manager | — |
 | No stale tests | 11 | Pass | Harnesses gained `isRunActive`/`computers`; nothing is stale | — |
-| API/E2E readiness | 11 | Pass after CR-002/003 | AC-012 needs live coverage (the probe package has no delete query yet), and the CFA suite predates the merge | — |
+| API/E2E readiness | 11 | Pass | AC-012 needs live coverage (the probe package has no delete query yet), and the CFA suite predates the merge | — |
 
 ## Source File Size And Structure Audit
 
@@ -117,7 +130,7 @@ Files the merge took to 500 (`agent-run.ts`, `process-run-supervisor.ts`) are 80
 | --- | --- | --- |
 | No backward-compatibility mechanisms in changed scope | Pass | — |
 | No legacy old-behavior retention | Pass | — |
-| Dead code removed in the touched files and modules | Fail | CR-002, CR-003 |
+| Dead code removed in the touched files and modules | Pass (round 4) | CR-002, CR-003 resolved in IR-004 |
 
 ## Dead / Obsolete / Legacy Items Requiring Removal
 
@@ -152,10 +165,10 @@ None new. ARCH-REV-004's premises (team members are covered by `hasActiveRun`, a
 | 7 | Separation Of Concerns And File Placement | 10 | — |
 | 8 | Naming Quality And Local Readability | 10 | — |
 | 9 | No Backward-Compatibility / No Legacy Retention | 10 | — |
-| 10 | Cleanup Completeness | 8 | CR-002 (Medium), CR-003 (Low) |
+| 10 | Cleanup Completeness | 10 (round 4; 8 in round 3) | — (CR-002, CR-003 resolved in IR-004) |
 | 11 | Tests And API/E2E Readiness | 10 | — |
 
-- Overall: 9.8 / 10. The pass bar is not met: category 10 has an open `Medium`.
+- Overall: 10.0 / 10 in round 4, which meets the pass bar. Round 3 scored 9.8 with a `Medium` open in category 10.
 - These scores are on the new 11-category scorecard. The rounds 1–2 scores (9.4) used the previous scorecard and are not comparable.
 
 ## Findings
@@ -186,11 +199,11 @@ None new. ARCH-REV-004's premises (team members are covered by `hasActiveRun`, a
 
 ## Classification
 
-- `Local Fix` (implementation): CR-002, CR-003.
+- Round 4: none (Pass). Round 3 was a `Local Fix` (implementation) for CR-002 and CR-003, both resolved.
 
 ## Recommended Recipient
 
-- `/implementation_engineer`. The next round is a Targeted Delta Review of the two files plus the construction sites.
+- `/api_e2e_engineer` (round 4 Pass), followed by the informational notice to `/implementation_engineer`.
 
 ## Residual Risks
 
@@ -204,12 +217,14 @@ None new. ARCH-REV-004's premises (team members are covered by `hasActiveRun`, a
 
 ## Latest Authoritative Result
 
-- Review Decision: **Fail** (round 3, CRR-004). Everything except two cleanup items is correct and as designed:
-  - SR-004 and SR-005;
-  - the merge resolution, including the dependency graph;
-  - the tests.
-- Review Entry Point: Implementation Review (Full Re-Audit)
+- Review Decision: **Pass** (round 4, CRR-005). IR-004 resolved CR-002 and CR-003. Round 3's full re-audit stands: SR-004, SR-005, the merge resolution, the dependency graph and the tests.
+- Review Entry Point: Implementation Review (Targeted Delta Review)
 - Supported Product Scenario Gate: Pass; Material-Premise Gate: Pass
-- Score: overall 9.8/10; Cleanup Completeness 8 (CR-002 Medium, CR-003 Low); every other category 10
-- Recommended Recipient: `/implementation_engineer`
-- Notes: residual risks and doc lines above
+- Score: overall 10.0/10; every category 10; no open finding
+- Recommended Recipient: `/api_e2e_engineer`
+- Notes:
+  - For API/E2E:
+    - live AC-012 coverage (the probe package needs a delete query);
+    - a rerun of CFA-01..10 on the merged tree.
+  - A live `COMPUTER_RUN_ENDED` depends only on timing, so the integration test is its proof.
+  - Residual risks and doc lines are above.
