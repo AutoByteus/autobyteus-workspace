@@ -156,3 +156,30 @@ None.
 - Material score or classification changes: Ownership Clarity And Boundary Encapsulation 8 → 10; overall 9.8 → 10; no classification (Pass)
 - Recommended recipient: API/E2E engineer, then an informational note to the implementation engineer
 - Remaining risks or uncertainty: the real-node coverage in the report's Residual Risks
+
+### CRR-006 — Test-code review of API-REV-001: three test fixes
+
+- Canonical review report updated: `/home/autobyteus/workspace/autobyteus-80/tickets/in-progress/application-runs-delete-and-status-80/api-e2e-test-review-report.md`
+- Review entry point and round: Successful API/E2E Test-Code Review, round 1
+- Review scope: the five durable test paths of API-REV-001 (platform `d95b2799c5` and earlier; Lead Radar `f14f698` on `932b5ca`); skill at `a36a1c9`
+- Triggering role, report path, and finding or case IDs: API/E2E engineer, `api-e2e-execution-coverage-report.md` (API-REV-001; ARD-01…04, AOC-01…04, API-80-01/02/03/05/06/07, UI-80-01/02)
+- Relevant solution revision IDs: `SR-011`
+- Relevant architecture-review revision IDs: `ARCH-REV-009`
+- Relevant implementation revision IDs: `IR-004`
+- Relevant API/E2E revision IDs: `API-REV-001`
+- Relevant delivery revision IDs: N/A
+- Prior authoritative result: `Pass` (CRR-005, implementation review)
+- Current authoritative result: `Fail` (test-code review)
+- What changed in the review result and why: three test assertions don't prove what they claim. ARD-03's `toContain("running")` also matches the field name `background_tasks_running`, so it passes on an offline member (TR-003). API-80-06 accepts any error body as the node's refusal (TR-001). ARD-01 and ARD-02 check "no feed publish" with no settle time (TR-004).
+- Supported product scenario / material-premise basis changes: none
+
+| Finding ID | Prior Status | Current Status | Related Revision References | Verification Evidence |
+| --- | --- | --- | --- | --- |
+| TR-003 | New | Open (Medium) | API-REV-001, `d95b2799c5` | `application-run-deletion.e2e.test.ts:355-358`; `evidence/ARD-01-04-application-run-deletion.txt:151-158` (offline frames contain `background_tasks_running`) |
+| TR-001 | New | Open (Low) | API-REV-001, Lead Radar `f14f698` | `search-deletion.e2e.test.ts:345-346`; `evidence/API-80-06-refusal-and-retry.txt` |
+| TR-004 | New | Open (Low) | API-REV-001 | `application-run-deletion.e2e.test.ts:316, 345` |
+
+- New or remaining finding IDs: TR-001, TR-003, TR-004 (all `Local Fix`, test code)
+- Material score or classification changes: N/A (the test review has no scorecard)
+- Recommended recipient: API/E2E engineer
+- Remaining risks or uncertainty: none beyond the execution report's. The doc-paragraph candidate was rejected; it is already covered by FU-011
