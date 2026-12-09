@@ -1,0 +1,28 @@
+# API-L01..L10 run 1 (failed on the suite's own import lookup: "app B" was app A); excerpt
+     × CFA-01: the app's agent and team member each create a computer; the page lists them, the backend hears READY, the other app nothing 6612ms
+     × CFA-02: the page's stream shows the screen; View drops keys, Control types; another app, an unknown computer and a wrong token are refused 12348ms
+     ✓ CFA-10: a paired phone is refused the page's list and its desktop stream (NAS-70/71) 62ms
+     ✓ CFA-03: a fifth desktop stream on the node closes 4429  6372ms
+     × CFA-04: the backend removes a viewed computer (4502, removed_by_application); others' and unknown are COMPUTER_NOT_FOUND; destroy gives destroyed_by_agent 1708ms
+     × CFA-05: a user's own run's computer belongs to no application; the second app's computer is its own only (AC-008) 10591ms
+     × CFA-06: Stop removes the app's ready computer (held until Enter); Stop while create_computer starts removes it with no event 67583ms
+     ✓ CFA-07: an unused computer is removed by the idle sweep and the app hears idle  195107ms
+     × CFA-08: after a node restart the computer from before is gone and the app hears node_restarted 8638ms
+     × CFA-09: removing the application's package removes its computer; the other application is untouched 3715ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 7 ⎯⎯⎯⎯⎯⎯⎯
+ FAIL  tests/e2e/applications/application-computers-live.e2e.test.ts > computers for applications through the built Studio server (autobyteus-752) > CFA-01: the app's agent and team member each create a computer; the page lists them, the backend hears READY, the other app nothing
+AssertionError: expected [ { …(5) }, { …(5) } ] to deeply equal []
+ FAIL  tests/e2e/applications/application-computers-live.e2e.test.ts > computers for applications through the built Studio server (autobyteus-752) > CFA-02: the page's stream shows the screen; View drops keys, Control types; another app, an unknown computer and a wrong token are refused
+AssertionError: expected { opened: true } to match object { opened: false, closeCode: 4404 }
+ FAIL  tests/e2e/applications/application-computers-live.e2e.test.ts > computers for applications through the built Studio server (autobyteus-752) > CFA-04: the backend removes a viewed computer (4502, removed_by_application); others' and unknown are COMPUTER_NOT_FOUND; destroy gives destroyed_by_agent
+AssertionError: expected { removed: true } to deeply equal { error: ObjectContaining{…} }
+ FAIL  tests/e2e/applications/application-computers-live.e2e.test.ts > computers for applications through the built Studio server (autobyteus-752) > CFA-05: a user's own run's computer belongs to no application; the second app's computer is its own only (AC-008)
+AssertionError: expected [ { …(5) } ] to deeply equal []
+ FAIL  tests/e2e/applications/application-computers-live.e2e.test.ts > computers for applications through the built Studio server (autobyteus-752) > CFA-06: Stop removes the app's ready computer (held until Enter); Stop while create_computer starts removes it with no event
+AssertionError: expected { computerId: 'cmp_10b19dc4d2', …(2) } to deeply equal { computerId: 'cmp_10b19dc4d2', …(2) }
+ FAIL  tests/e2e/applications/application-computers-live.e2e.test.ts > computers for applications through the built Studio server (autobyteus-752) > CFA-08: after a node restart the computer from before is gone and the app hears node_restarted
+AssertionError: expected [ { …(8) }, { …(8) } ] to have a length of 1 but got 2
+ FAIL  tests/e2e/applications/application-computers-live.e2e.test.ts > computers for applications through the built Studio server (autobyteus-752) > CFA-09: removing the application's package removes its computer; the other application is untouched
+AssertionError: {"detail":"Application 'bundle-app__6170706c69636174696f6e2d6c6f63616c3a25324670726976617465253246766172253246666f6c6465727325324637772532463972345f73315f7334327a3366376331333662706a66307230303030676e253246542532466366612d706b672d612d303767686a6d2532467061636b616765__636f6d70757465722d70726f6265' was not found."}: expected 404 to be 200 // Object.is equality
+ Test Files  1 failed (1)
+      Tests  7 failed | 3 passed (10)

@@ -1,3 +1,4 @@
+import { AgentRunManager } from "../agent-execution/services/agent-run-manager.js";
 import { appConfigProvider } from "../config/app-config-provider.js";
 import { getNodeIdentityService } from "../remote-access/services/node-identity-service.js";
 import type { RemoteCollaborationServices } from "../remote-collaboration/remote-collaboration-services.js";
@@ -15,8 +16,9 @@ const TEST_VAULT_SETTING = "AUTOBYTEUS_TEST_VAULT";
 
 /**
  * autobyteus-739: the studio's computers, composed after remote collaboration (a computer with AutoByteus pairs as a
- * peer) and bound for the computer tools before the server serves. The start sweep runs in the background, then the
- * idle sweep starts; the release unbinds the tools and stops the idle sweep.
+ * peer) and bound for the computer tools before the server serves. The sweeps start with `manager.start()`, which the
+ * Studio composition root calls once the application side listens (autobyteus-752, DS-009); the release unbinds the
+ * tools and stops the idle sweep.
  */
 export const composeComputers = (input: Readonly<{
   appDataDir: string;
@@ -42,9 +44,11 @@ export const composeComputers = (input: Readonly<{
     images: { plain: () => plainImage, node: () => computerNodeImage(read) },
     appDataDir: input.appDataDir,
     testVault: read(TEST_VAULT_SETTING)?.trim() || null,
+    // autobyteus-752 SR-005: a team member's run is activated and terminated through the same manager as an agent run
+    // (its team's termination ends every member), so one check covers both.
+    isRunActive: (runId) => AgentRunManager.getInstance().hasActiveRun(runId),
   });
   bindProcessComputerManager(manager);
-  void manager.sweepAtStart().then(() => manager.startIdleSweep());
   return Object.freeze({
     manager,
     release: () => {

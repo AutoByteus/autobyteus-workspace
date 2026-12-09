@@ -50,7 +50,7 @@ test('application client exposes the exact capability groups and notification si
   };
   const client = createApplicationClient({ applicationId: 'app', transport });
 
-  assert.deepEqual(Object.keys(client).sort(), ['agentCommunication', 'backend', 'getApplicationInfo', 'notifications']);
+  assert.deepEqual(Object.keys(client).sort(), ['agentCommunication', 'backend', 'computers', 'getApplicationInfo', 'notifications']);
   assert.deepEqual(Object.keys(client.backend).sort(), ['command', 'connectWebSocket', 'graphql', 'query', 'route']);
   assert.deepEqual(Object.keys(client.notifications), ['subscribe']);
   assert.deepEqual(Object.keys(client.agentCommunication), ['connect']);

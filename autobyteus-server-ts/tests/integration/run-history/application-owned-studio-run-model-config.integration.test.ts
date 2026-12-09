@@ -226,7 +226,6 @@ describe("Application-owned Studio run-model configuration integration", () => {
       },
       agentExecution: agentRunService,
       teamExecution: teamRunService,
-      ingressService: {},
       artifacts: {},
       memory: {},
       agentTargetAuthorizationService,

@@ -48,6 +48,7 @@ import { registerApplicationPageRestRoutes } from "../../../src/api/rest/applica
 import { ApplicationPageTokens } from "../../../src/application-platform/page-access/application-page-tokens.js";
 import { registerApplicationAvailabilityRoutes } from "../../../src/api/rest/application-availability.js";
 import { registerApplicationPageWebsocketRoutes } from "../../../src/api/websocket/application-pages.js";
+import { DesktopViewers } from "../../../src/desktop-streams/desktop-viewers.js";
 import { AgentRunMetadataStore } from "../../../src/run-history/store/agent-run-metadata-store.js";
 import { AgentRunMetadataService } from "../../../src/run-history/services/agent-run-metadata-service.js";
 import { PublishedArtifactProjectionService } from "../../../src/run-history/services/published-artifact-projection-service.js";
@@ -814,7 +815,6 @@ describe("Brief Studio imported package integration", () => {
       runObserverService,
       agentExecution: agentExecution as never,
       teamExecution: teamExecution as never,
-      ingressService,
       artifacts: publishedArtifactProjectionService,
       memory: {
         resolveTeamMemberLocation: vi.fn(async () => null),
@@ -823,6 +823,7 @@ describe("Brief Studio imported package integration", () => {
       terminalTransitionService,
       runRemoval: NO_APPLICATION_RUN_REMOVAL,
       agentActivity: { agentActivityChanged: () => undefined },
+      computers: { removeBindingComputers: async () => [] },
     });
 
     const engineController = new ApplicationEngineController();
@@ -866,6 +867,7 @@ describe("Brief Studio imported package integration", () => {
         assets: {} as never,
         gateway: applicationBackendState.apiGatewayService!,
         lifecycle,
+        computers: {} as never,
       });
     }, { prefix: "/rest" });
     await registerApplicationPageWebsocketRoutes(app, {
@@ -875,8 +877,10 @@ describe("Brief Studio imported package integration", () => {
         backend: applicationBackendState.apiGatewayService!,
         agentCommunication: {} as never,
         runningApplications: { subscribe: () => () => undefined },
+        computers: {} as never,
       },
       lifecycle: { awaitReady: async () => undefined } as never,
+      viewers: new DesktopViewers(),
     });
     await app.listen({ host: "127.0.0.1", port: 0 });
     baseUrl = buildBaseUrl(app.server.address() as { port: number; address: string });

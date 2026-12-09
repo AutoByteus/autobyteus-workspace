@@ -1,0 +1,5 @@
+[5.2s] instance iso-59979-f327 server http://127.0.0.1:59980 control 59979
+[7.5s] setup: {"application":"computer-desk","model":"claude-haiku-5-5","configured":200,"readiness":{"status":"RUNNABLE","issues":[]}}
+[17.6s] computer cmp_92450e4e63 ready
+[39.5s] journey: {"listed":["ready"],"eventsAfterReady":1,"screen":{"canvas":{"w":483,"h":271.6875}},"viewTypingReached":false,"controlTypingReached":true,"screenNoticeWhileShown":null,"eventsAfterRemove":["removed (removed_by_application) · cmp_92450e4e63","ready · cmp_92450e4e63"],"listAfterRemove":["No computers yet. Ask the agent to use one."],"screenNoticeAfterRemove":"The computer was removed.","containerGone":true}
+[39.5s] result Pass

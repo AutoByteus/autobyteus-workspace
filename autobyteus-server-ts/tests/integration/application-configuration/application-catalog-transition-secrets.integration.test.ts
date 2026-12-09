@@ -135,6 +135,7 @@ describe("catalog transitions remove the secrets of gone applications only (real
     availabilityService: { getAvailability: async (applicationId: string) => ({ applicationId, state: "ACTIVE", detail: null, updatedAt: "now" }) },
     storageLifecycleService: { ensureWorkingDirectoriesPrepared: async () => ({}) },
     linkTrust: { forgetApplications: () => undefined },
+    computers: { removeAll: async () => [] },
   } as never);
 
   /** A package transition as the package services run it; `edit` changes the source, `restore` puts it back. */

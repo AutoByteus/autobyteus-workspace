@@ -21,6 +21,8 @@ import {
   parseApplicationWebSocketPath,
 } from "./application-websocket-url.js";
 import { ApplicationBackendWebSocketConnectionError } from "./application-backend-websocket-connection.js";
+import { listApplicationComputers, type ComputersFetch } from "./application-computers-client.js";
+import { applicationPageComputerDesktopUrl, applicationPageComputersUrl } from "./application-page-base-urls.js";
 
 type FetchHeaders = Record<string, string>;
 
@@ -415,5 +417,8 @@ export const createApplicationBackendMountTransport = (
         signal: connectOptions?.signal,
       });
     },
+    listComputers: () => listApplicationComputers(fetchImpl as ComputersFetch, applicationPageComputersUrl(options.backendBaseUrl)),
+    computerDesktopUrl: (computerId, mode) =>
+      applicationPageComputerDesktopUrl(options.agentCommunicationWebSocketBaseUrl, computerId, mode),
   };
 };

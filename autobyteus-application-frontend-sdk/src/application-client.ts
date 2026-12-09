@@ -5,10 +5,11 @@ import type {
   ApplicationRouteRequest,
   ApplicationRouteResponse,
 } from "@autobyteus/application-sdk-contracts";
-import type { ApplicationClientTransport } from "./application-client-transport.js";
+import type { ApplicationClientTransport, ApplicationComputerScreenMode } from "./application-client-transport.js";
+import { computersUnavailable } from "./application-computers-client.js";
 import type { ApplicationBackendWebSocketConnectOptions } from "./application-backend-websocket-connection.js";
 import type { ApplicationAgentConnectionOptions } from "./application-agent-connection.js";
-import type { ApplicationAgentTargetAddress } from "@autobyteus/application-sdk-contracts";
+import type { ApplicationAgentTargetAddress, ApplicationComputer } from "@autobyteus/application-sdk-contracts";
 
 export type ApplicationClientOptions = {
   applicationId: string;
@@ -16,11 +17,21 @@ export type ApplicationClientOptions = {
   transport: ApplicationClientTransport;
 };
 
+/**
+ * Each client's way to its computers' desktop streams, for the `computer-screen` entry only (the client's public shape
+ * stays `computers.list`): kept here, beside the client, so both entries share it.
+ */
+const computerDesktopUrls = new WeakMap<object, NonNullable<ApplicationClientTransport["computerDesktopUrl"]>>();
+
+/** The desktop stream URL of one of a client's computers; `null` when its host gives none. */
+export const computerDesktopUrlOf = (client: object, computerId: string, mode: ApplicationComputerScreenMode): string | null =>
+  computerDesktopUrls.get(client)?.(computerId, mode) ?? null;
+
 export const createApplicationClient = (options: ApplicationClientOptions) => {
   const getRequestContext = (): ApplicationRequestContext | null =>
     options.requestContext ?? { applicationId: options.applicationId };
 
-  return {
+  const client = {
     getApplicationInfo: () => ({
       applicationId: options.applicationId,
       requestContext: getRequestContext(),
@@ -52,7 +63,15 @@ export const createApplicationClient = (options: ApplicationClientOptions) => {
         return options.transport.connectWebSocket(path, connectOptions);
       },
     },
+    /** autobyteus-752: the computers this application's agents created; show one with `computer-screen`. */
+    computers: {
+      list: (): Promise<ApplicationComputer[]> =>
+        options.transport.listComputers?.() ?? Promise.reject(computersUnavailable()),
+    },
   };
+  const desktopUrl = options.transport.computerDesktopUrl;
+  if (desktopUrl) computerDesktopUrls.set(client, desktopUrl);
+  return client;
 };
 
 export type ApplicationClient = ReturnType<typeof createApplicationClient>;

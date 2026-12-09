@@ -54,6 +54,10 @@ import { ApplicationConfigurationService } from "../configuration/application-co
 import { ApplicationConfigurationValueStore } from "../configuration/application-configuration-value-store.js";
 import { getSecretVaultRuntime } from "../../secret-management/secret-vault-runtime.js";
 import { ApplicationCatalogTransitionService } from "../../application-orchestration/services/application-catalog-transition-service.js";
+import type { ApplicationComputerService, ApplicationComputersHost } from "../../application-computers/application-computer-service.js";
+import { StudioApplicationComputerService } from "../../application-computers/studio-application-computer-service.js";
+import { StandaloneApplicationComputerService } from "../../application-computers/standalone-application-computer-service.js";
+import { ApplicationComputerEventRelay } from "../../application-computers/application-computer-event-relay.js";
 
 export type ApplicationPlatformBuildInput = Readonly<{
   appConfig: AppConfig;
@@ -81,6 +85,8 @@ export type ApplicationPlatformBuildInput = Readonly<{
   peerDiscovery: PeerDiscoveryAccess;
   selectedApplicationIds?: ReadonlySet<string> | null;
   staticAdapterToolNames: ReadonlySet<string>;
+  /** autobyteus-752: Studio's computers (its `ComputerManager`), or none (the standalone host). */
+  computers: ApplicationComputersHost;
 }>;
 
 export const buildApplicationPlatformRuntime = (
@@ -100,6 +106,10 @@ export const buildApplicationPlatformRuntime = (
   const artifactDeliveryQueue = new ApplicationPublishedArtifactDeliveryQueue();
   const runLookupStore = new ApplicationRunLookupStore({ globalPlatformStateStore });
   const bindingStore = new ApplicationRunBindingStore({ platformStateStore });
+  const studioComputers = input.computers.kind === "studio"
+    ? new StudioApplicationComputerService({ computers: input.computers.manager, runLookup: runLookupStore })
+    : null;
+  const computers: ApplicationComputerService = studioComputers ?? new StandaloneApplicationComputerService();
   const overrideStore = new ApplicationLaunchOverrideStore({ platformStateStore });
   const journalStore = new ApplicationExecutionEventJournalStore({ platformStateStore });
   const stopMarks = new ApplicationStopMarks({ globalPlatformStateStore });
@@ -177,7 +187,17 @@ export const buildApplicationPlatformRuntime = (
     applicationAgentToolCallLifecycle,
     staticAdapterToolNames: input.staticAdapterToolNames,
     applicationConfiguration,
+    computers,
     });
+    if (studioComputers && input.computers.kind === "studio") {
+      // Before `computers.start()` (the composition root calls it after this build), so the start sweep is heard (DS-009).
+      input.computers.manager.onLifecycle(new ApplicationComputerEventRelay({
+        computers: studioComputers,
+        startupGate: services.startupGate,
+        bindings: bindingStore,
+        ingress: services.ingressService,
+      }).listener);
+    }
     const applicationAgentToolCapability = applicationAgentToolAssembly.complete(
       new ApplicationAgentToolGateway({
         availability: services.availabilityService,
@@ -219,6 +239,7 @@ export const buildApplicationPlatformRuntime = (
       storageLifecycleService,
       configuration: applicationConfiguration,
       linkTrust,
+      computers,
     });
     const lifecycle = new ApplicationPlatformLifecycle({
       preparation: {
@@ -306,6 +327,7 @@ export const buildApplicationPlatformRuntime = (
           getLinkSettings: linkTrust.getLinkSettings.bind(linkTrust),
           setLinkSettings: linkTrust.setLinkSettings.bind(linkTrust),
         }),
+        computers,
       }),
       realtime: Object.freeze({
         backend: Object.freeze({
@@ -323,6 +345,7 @@ export const buildApplicationPlatformRuntime = (
         runningApplications: Object.freeze({
           subscribe: services.runningApplicationsFeed.subscribe.bind(services.runningApplicationsFeed),
         }),
+        computers,
       }),
       queries: Object.freeze({
         agentActivity: Object.freeze({

@@ -131,6 +131,7 @@ describe("application platform runtime isolation", () => {
         peerDiscovery: OFF_DISCOVERY,
         staticAdapterToolNames: agentToolsMcpHost.staticAdapterToolNames,
         selectedApplicationIds: new Set([applicationId]),
+        computers: { kind: "standalone" },
       });
       // Exercise the real startup composition callback, not a mock importer or a
       // full application launch (the latter belongs to API/E2E).
@@ -274,6 +275,7 @@ describe("application platform runtime isolation", () => {
         peerDiscovery: OFF_DISCOVERY,
         staticAdapterToolNames: new Set(),
         selectedApplicationIds: new Set(["app-a"]),
+        computers: { kind: "standalone" },
       });
     }).toThrow(assemblyFailure);
 

@@ -197,6 +197,7 @@ const createHandlerContext = (input: {
     applicationId: "test-app",
   },
   configuration: {} as never,
+  computers: {} as never,
   storage: {
     rootPath: path.dirname(input.appDatabasePath),
     runtimePath: path.join(path.dirname(input.appDatabasePath), "runtime"),

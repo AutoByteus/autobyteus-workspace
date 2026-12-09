@@ -1,6 +1,8 @@
 import { toPublicApplicationAgentBinding, type ApplicationAgentBindingRecord } from "../domain/models.js";
 import { randomUUID } from "node:crypto";
 import type {
+  ApplicationComputerReadyPayload,
+  ApplicationComputerRemovedPayload,
   ApplicationExecutionEventFamily,
   ApplicationExecutionProducer,
 } from "@autobyteus/application-sdk-contracts";
@@ -37,6 +39,14 @@ export class ApplicationExecutionEventIngressService {
       producer: input.producer ?? null,
       payload: input.payload ?? {},
     });
+  }
+
+  /** A computer's event for the binding whose run created it (autobyteus-752, DS-003/DS-004). */
+  async appendComputerEvent(input: { binding: ApplicationAgentBindingRecord; producer: ApplicationExecutionProducer } & (
+    | { family: "COMPUTER_READY"; payload: ApplicationComputerReadyPayload }
+    | { family: "COMPUTER_REMOVED"; payload: ApplicationComputerRemovedPayload }
+  )): Promise<void> {
+    await this.appendEvent({ applicationId: input.binding.applicationId, ...input });
   }
 
   private async appendEvent(input: {

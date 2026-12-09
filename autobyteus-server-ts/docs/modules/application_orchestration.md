@@ -52,16 +52,17 @@ Owns application-authored runtime orchestration after an application backend is 
 - Application backends own the decision to start runtime work by calling `context.agentExecution.startAgent(...)` or `startAgentTeam(...)` from inside the application worker.
 - `launchRequestId` is an app-generated, non-empty correlation identifier for one launch request. The platform persists and echoes it, while business identity stays in app-owned state. It supports recovery lookup and is not an idempotent-start guarantee.
 - Runtime-originated artifact publication is a runtime-wide concern owned by the shared published-artifact subsystem. Application orchestration does not validate the tool payload or persist artifact truth; it only relays bound-run `ARTIFACT_PERSISTED` events and exposes reads through `context.publishedArtifacts`.
-- Lifecycle journals remain authoritative only for `RUN_STARTED`, `RUN_TERMINATED`, `RUN_FAILED`, and `RUN_ORPHANED`. Published artifacts do not append a second `ARTIFACT` journal family.
+- Lifecycle journals are authoritative for `RUN_STARTED`, `RUN_TERMINATED`, `RUN_FAILED`, `RUN_ORPHANED`, and, since autobyteus-752, the computer families `COMPUTER_READY` and `COMPUTER_REMOVED`. Published artifacts do not append a second `ARTIFACT` journal family.
 - Recovery and startup gating are first-class owners. Callers should not bypass them with ad hoc resume logic.
 
 ## Named Backend Context Capabilities
 
-`ApplicationHandlerContext` exposes three orchestration capabilities:
+`ApplicationHandlerContext` exposes three orchestration capabilities, plus the application's computers:
 
 - `agentExecution.startAgent(...)`, `startAgentTeam(...)`, `sendInput(...)`, `terminate(...)`, `delete(...)` (autobyteus-80), `get(...)`, `list(...)`, and `findByLaunchRequestId(...)`
 - `agentResources.listAvailable(...)` and `getConfigured(...)`
 - `publishedArtifacts.list(runId)` and `readRevision({ runId, revisionId })`
+- `computers.list()` and `computers.remove(computerId)` (autobyteus-752; the engine's `computers` capability, served by `ApplicationComputerService`; see [computers.md](./computers.md#computers-for-applications))
 
 `agentResources.listAvailable(...)` returns both:
 
@@ -240,7 +241,11 @@ records, once, how the binding ended (`ended_as`, record D: `FAILED` when the bi
 unknown ID and another app's ID are the same: nothing is found and the call resolves. For a found binding, each step is
 idempotent and in this order: end it if open (`endBinding`, reason `explicit_delete`); remove its runs through the run
 history's application entries (`AgentRunHistoryService.deleteApplicationRun`, `TeamRunHistoryService.deleteApplicationTeamRun`,
-the user's removal without the owner refusal; a run with no history row is already deleted); delete its lookup rows
+the user's removal without the owner refusal; a run with no history row is already deleted); remove the computers its
+runs created (autobyteus-752 SR-004: `ApplicationComputerRemoval.removeBindingComputers`, orchestration's own port in
+`domain/application-computer-removal.ts`, reason `run_deleted`, no
+event; a computer's application is derived from the lookup rows, so they go only after its computers, and one that cannot
+be removed rejects the call); delete its lookup rows
 (`ApplicationRunLookupStore.deleteBindingLookups`); delete its binding, member and journal rows in one per-app
 transaction (`ApplicationRunBindingStore.deleteBinding`, which asks the journal's owner to delete that launch
 request's events in the same transaction: `deleteLaunchRequestJournalEvents`); tell `RunningApplicationsFeed.agentActivityChanged`. A removal
@@ -300,6 +305,7 @@ Runtime-visible lifecycle events use the application-owned orchestration journal
 ### Lifecycle ingress
 
 - Runtime lifecycle owners append `RUN_STARTED`, `RUN_TERMINATED`, `RUN_FAILED`, and `RUN_ORPHANED` events through `ApplicationExecutionEventIngressService`.
+- The application computer relay (`src/application-computers/application-computer-event-relay.ts`, autobyteus-752) appends `COMPUTER_READY` (`payload: { computerId, kind }`) and `COMPUTER_REMOVED` (`payload: { computerId, kind, reason }`) through `appendComputerEvent`, in the order the computer manager announces them and once the startup gate is ready. `binding` is the owning binding, `producer` the creating run (`displayName`: the team member's name, else `null`). Backend handler keys: `computerReady`, `computerRemoved`. See [computers.md](./computers.md#computers-for-applications).
 - Every appended record gets a stable `eventId` plus monotonically increasing `journalSequence`.
 
 ### Lifecycle dispatch

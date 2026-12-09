@@ -1,0 +1,9 @@
+  deletes a binding with a ready computer: removed with run_deleted while its lookup row exists, no COMPUTER_REMOVED; then rows and binding go 67ms
+  deletes a team binding: its member's computer removed with run_deleted 55ms
+  deletes a binding with a starting computer: removed; its create ends COMPUTER_REMOVED_WHILE_STARTING; no event 87ms
+  a computer that cannot be removed rejects the delete with the binding and its rows kept; a repeated delete finishes 64ms
+  an ended, not deleted binding keeps its computer, its owner and its events (IMP-13's control) 47ms
+  a create held before its record write while the backend deletes its binding is refused COMPUTER_RUN_ENDED: no record, no container, rows gone 71ms
+  the same with Stop: the held create is refused COMPUTER_RUN_ENDED and Stop finishes with no computer left 69ms
+ Test Files  1 passed (1)
+      Tests  7 passed (7)

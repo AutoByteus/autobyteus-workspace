@@ -1,9 +1,6 @@
 import { createCredentialProxyHost, type CredentialProxyHost } from "../credential-proxy/credential-proxy-host.js";
 import type { ListenAddress } from "../server-addressing/listen-address.js";
 import { composeRemoteFiles } from "./remote-files-composition.js";
-import type { ApplicationRunAccess } from "../agent-execution/runtime/application-run-access.js";
-import type { ApplicationRunRemoval } from "../application-orchestration/services/application-orchestration-host-service.js";
-import type { ProviderRelayAccess } from "../credential-proxy/provider-relays/provider-relay-access.js";
 import { setProcessProviderRelayAccess } from "../credential-proxy/provider-relays/provider-relay-process-access.js";
 import { NativeCommandShutdown } from "./native-command-shutdown.js";
 import fastify, { LogController, type FastifyInstance } from "fastify";
@@ -24,9 +21,7 @@ import { registerRestRoutes } from "../api/rest/index.js";
 import { registerWebsocketRoutes } from "../api/websocket/index.js";
 import { registerGraphql } from "../api/graphql/index.js";
 import { ApplicationPackageRegistryService } from "../application-packages/services/application-package-registry-service.js";
-import { composeNodeApplicationPackages } from "./application-packages-composition.js";
 import { ApplicationCapabilityService } from "../application-capability/services/application-capability-service.js";
-import { buildApplicationPlatformRuntime } from "../application-platform/runtime/build-application-platform-runtime.js";
 import type { ApplicationPlatformRuntime } from "../application-platform/runtime/application-platform-runtime.js";
 import { configureStudioApplicationApiServices } from "../api/graphql/studio-application-api-services.js";
 import {
@@ -35,9 +30,10 @@ import {
 } from "../agent-tools/mcp/agent-tools-mcp-host.js";
 import { StudioRunModelConfigService } from "../run-history/services/studio-run-model-config-service.js";
 import { createStudioPackageServices } from "./studio-package-services.js";
-import { composeStudioRemoteCollaboration, createLateRemoteCollaborationBinding, type LateRemoteCollaborationBinding } from "./remote-collaboration-composition.js";
+import { composeStudioRemoteCollaboration, createLateRemoteCollaborationBinding } from "./remote-collaboration-composition.js";
 import { createLateApplicationHost } from "./late-application-host.js";
 import { composeComputers } from "./computer-composition.js";
+import { createStudioApplicationServices } from "./studio-application-services.js";
 import { createCollaborationRootResolver } from "./collaboration-root-resolver.js";
 import { composeRunningAgents } from "./running-agents-composition.js";
 import { RunOwnAgentsReader } from "../run-history/store/run-own-agents-reader.js";
@@ -53,23 +49,12 @@ import {
   createProcessRunSupervisor,
   type ProcessRunSupervisor,
 } from "../agent-execution/runtime/process-run-supervisor.js";
-import {
-  createHostDefinitionServices,
-  type HostDefinitionServices,
-} from "./host-definition-services.js";
+import { createHostDefinitionServices } from "./host-definition-services.js";
 import { getWorkspaceManager } from "../workspaces/workspace-manager.js";
-import { getRuntimeAvailabilityService } from "../runtime-management/runtime-availability-service.js";
-import {
-  getModelCatalogService,
-  type ModelCatalogService,
-} from "../llm-management/services/model-catalog-service.js";
+import { getModelCatalogService } from "../llm-management/services/model-catalog-service.js";
 import { RunModelSelectionService } from "../llm-management/services/run-model-selection-service.js";
 import { getModelAvailabilityService } from "../llm-management/services/model-availability-service.js";
-import { getLlmProviderService } from "../llm-management/llm-providers/services/llm-provider-service.js";
 import { getCodexAppServerClientManager } from "../runtime-management/codex/client/codex-app-server-client-manager.js";
-import { LLMFactory } from "autobyteus-ts/llm/llm-factory.js";
-import type { WorkspaceManager } from "../workspaces/workspace-manager.js";
-import type { AgentProviderFactoryBuilder } from "../agent-execution/providers/agent-provider-factory-builder.js";
 import { createProcessAgentProviderFactoryBuilder } from "./create-process-agent-provider-factory-builder.js";
 import { createContextFilePathEnvironment } from "../context-files/domain/context-file-path-environment.js";
 import { getActiveCollaborationRootDirectory } from "../agent-collaboration/execution/services/active-collaboration-root-directory.js";
@@ -108,45 +93,6 @@ export type StudioServer = Readonly<{
   /** autobyteus-516: the node's extensions; started after listen, stopped with the process resources. */
   extensions: ExtensionManager;
 }>;
-
-const createStudioApplicationServices = (input: {
-  appConfig: AppConfig;
-  packages: ReturnType<typeof createStudioPackageServices>;
-  definitions: HostDefinitionServices;
-  agentToolsMcpHost: AgentToolsMcpHost;
-  agentProviderFactoryBuilder: AgentProviderFactoryBuilder;
-  workspaceManager: WorkspaceManager;
-  modelCatalogService: ModelCatalogService;
-  providerRelayAccess: ProviderRelayAccess;
-  applicationRunAccess: ApplicationRunAccess;
-  applicationRunRemoval: ApplicationRunRemoval;
-  remote: LateRemoteCollaborationBinding;
-}) => {
-  const applicationRuntime = buildApplicationPlatformRuntime({
-    appConfig: input.appConfig, applicationRunAccess: input.applicationRunAccess,
-    applicationRunRemoval: input.applicationRunRemoval, bundleService: input.packages.bundleService,
-    agentDefinitionService: input.definitions.agentDefinitionService,
-    agentTeamDefinitionService: input.definitions.agentTeamDefinitionService,
-    agentToolMcpSessionAuthorities: input.agentToolsMcpHost.sessionAuthorities,
-    agentProviderFactoryBuilder: input.agentProviderFactoryBuilder,
-    workspaceManager: input.workspaceManager,
-    runtimeAvailabilityService: getRuntimeAvailabilityService(),
-    modelCatalogService: input.modelCatalogService,
-    // The studio's application launches get its provider relays (their passes end with the process's run machinery).
-    providerRelayAccess: input.providerRelayAccess, peerDiscovery: input.remote.discovery,
-    modelAvailabilityService: getModelAvailabilityService(),
-    llmProviderService: getLlmProviderService(),
-    codexClientManager: getCodexAppServerClientManager(),
-    requireCurrentModelIdentifier: (modelIdentifier) =>
-      LLMFactory.requireCurrentModelIdentifier(modelIdentifier),
-    staticAdapterToolNames: input.agentToolsMcpHost.staticAdapterToolNames,
-  });
-  const { packageCommandService, applicationListingService } = composeNodeApplicationPackages({
-    dataDir: input.appConfig.getAppDataDir(), registry: input.packages.packageRegistryService, provider: input.packages.bundleProvider,
-    catalogTransition: applicationRuntime.hostManagement.catalogTransition, definitionChanges: input.definitions.agentDefinitionChanges,
-  });
-  return { applicationRuntime, packageCommandService, applicationListingService };
-};
 
 export const buildStudioServer = async (input: {
   appConfig: AppConfig;
@@ -345,11 +291,13 @@ export const buildStudioServer = async (input: {
       appConfig: input.appConfig, packages, definitions: hostDefinitionServices, agentToolsMcpHost, agentProviderFactoryBuilder,
       workspaceManager, modelCatalogService, providerRelayAccess: credentialProxyHost.providerRelayAccess,
       applicationRunAccess: processRunSupervisor.applicationRunAccess,
-      applicationRunRemoval: currentCollaboration.applicationRunRemoval, remote,
+      applicationRunRemoval: currentCollaboration.applicationRunRemoval, remote, computers: computers.manager,
     });
     const currentApplicationRuntime = applicationServices.applicationRuntime;
     applicationRuntime = currentApplicationRuntime;
     releaseApplicationHost = applicationRuns.bind(currentApplicationRuntime.hostManagement);
+    // autobyteus-752 DS-009: the computer sweeps start once the application side listens to the computers.
+    void computers.manager.start();
     const runModelConfigService = new StudioRunModelConfigService({
       modelSelectionService: modelSelectionValidator,
       applicationRunOwnership: currentApplicationRuntime.hostManagement.runOwnership,

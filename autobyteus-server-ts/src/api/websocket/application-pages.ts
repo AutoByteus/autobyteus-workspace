@@ -8,10 +8,12 @@ import { createApplicationPageTokenHook } from "../rest/application-pages.js";
 import { registerApplicationAgentCommunicationWebsocket } from "./application-agent-communication.js";
 import { registerApplicationBackendNotificationWebsocket } from "./application-backend-notifications.js";
 import { registerApplicationBackendWebsocket } from "./application-backends.js";
+import { registerApplicationPageComputerDesktopWebsocket } from "./application-page-computer-desktop.js";
+import type { DesktopViewers } from "../../desktop-streams/desktop-viewers.js";
 
 /**
  * An application page's WebSockets, under its page path: backend notifications, the application's own WebSocket routes
- * and agent communication. The page token hook refuses a wrong token with 404, so such an upgrade is never accepted.
+ * agent communication and its computers' screens (autobyteus-752). The page token hook refuses a wrong token with 404, so such an upgrade is never accepted.
  */
 export async function registerApplicationPageWebsocketRoutes(
   app: FastifyInstance,
@@ -19,6 +21,8 @@ export async function registerApplicationPageWebsocketRoutes(
     pageTokens: ApplicationPageTokens;
     application: ApplicationPlatformRealtimeContracts;
     lifecycle: ApplicationPlatformLifecycleReadiness;
+    /** The node's one viewer count, shared with the node desktop and Studio's computer screens (O-6). */
+    viewers: DesktopViewers;
   },
 ): Promise<void> {
   await app.register(async (pages) => {
@@ -33,6 +37,11 @@ export async function registerApplicationPageWebsocketRoutes(
     });
     await registerApplicationAgentCommunicationWebsocket(pages, {
       agentCommunicationService: dependencies.application.agentCommunication,
+      lifecycle: dependencies.lifecycle,
+    });
+    await registerApplicationPageComputerDesktopWebsocket(pages, {
+      viewers: dependencies.viewers,
+      computers: dependencies.application.computers,
       lifecycle: dependencies.lifecycle,
     });
   });

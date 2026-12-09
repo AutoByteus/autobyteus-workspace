@@ -12,6 +12,7 @@ Frontend helper package for application UIs running in AutoByteus Studio or the 
 - sibling `applicationClient.notifications.subscribe(listener)` for backend notifications
 - standard `applicationClient.agentCommunication.connect(address)` connections for application-bound agents and teams
 - re-exported request/notification/context types from `@autobyteus/application-sdk-contracts`
+- `applicationClient.computers.list()` for the application's computers (autobyteus-752), and the separate entry `@autobyteus/application-frontend-sdk/computer-screen` with `showComputerScreen(applicationClient, element, computerId, { mode })`, the only module that imports noVNC
 
 
 ## External custom application guide
@@ -55,8 +56,10 @@ startApplication({
 - Studio iframe correlation remains provider-internal; application code receives only the normalized runtime identity and endpoints.
 - `applicationClient.notifications.subscribe(listener)` is optional; omit the notification transport if the app UI does not use backend notifications.
 - The SDK does not own app business schemas or generated clients. Those stay inside each application workspace.
+- The computer list and a computer's screen use two more URLs that the SDK derives from the bootstrap (no bootstrap key): `<page base>/computers` and `<page base>/computers/<computerId>/desktop`, where a page base is a transport base URL without its last segment (`autobyteus-web/docs/application-bundle-iframe-contract.md`). `list()` throws `ApplicationComputersError` with `COMPUTERS_NEED_STUDIO` (standalone host) or `COMPUTERS_UNAVAILABLE`; a screen ends with `removed`, `not-available`, `too-many-screens` or `connection-failed`. See "Computers" in `docs/custom-application-development.md`.
 
 ## Teaching samples
 
 - `../applications/brief-studio/README.md`
 - `../applications/socratic-math-teacher/README.md`
+- `../applications/computer-desk/README.md` (computers; AGPL-3.0-only, unlike the two samples above)

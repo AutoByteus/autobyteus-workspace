@@ -11,7 +11,7 @@ export {
 export {
   ApplicationBackendWebSocketConnectionError,
 } from "./application-backend-websocket-connection.js";
-export { ApplicationAgentConnectionError } from "@autobyteus/application-sdk-contracts";
+export { ApplicationAgentConnectionError, ApplicationComputersError } from "@autobyteus/application-sdk-contracts";
 export type {
   ApplicationAgentConnection,
   ApplicationAgentConnectionOptions,
@@ -28,7 +28,7 @@ export type {
   ApplicationBackendMountTransportOptions,
   ApplicationBackendMountRouteRequest,
 } from "./create-application-backend-mount-transport.js";
-export type { ApplicationClientTransport } from "./application-client-transport.js";
+export type { ApplicationClientTransport, ApplicationComputerScreenMode } from "./application-client-transport.js";
 export type {
   ApplicationBackendWebSocketCloseEvent,
   ApplicationBackendWebSocketConnection,
@@ -55,4 +55,6 @@ export type {
   ApplicationAgentEvent,
   ApplicationAgentStreamEvent,
   ApplicationAgentTargetAddress,
+  ApplicationComputer,
+  ApplicationComputersErrorCode,
 } from "@autobyteus/application-sdk-contracts";

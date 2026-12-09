@@ -1,0 +1,12 @@
+# API-R05: 739's computer-desktop-live DSK-01..05 on the 752 code (82e3f147aa); image autobyteus/chrome-vnc@sha256:665ba198… (the release pin); no vault (DSK-06/07 skip); command in API-README.md
+# afterwards: docker ps -a --filter label=autobyteus.computer -> 0 containers
+ ✓ tests/e2e/computers/computer-desktop-live.e2e.test.ts (7 tests | 2 skipped) 436868ms
+     ✓ DSK-01: a run's computer is listed for that run, ready; another run's list is empty  3501ms
+     ✓ DSK-02: View streams the screen and drops keys (no use); Control types into Chromium (use)  68790ms
+     ✓ DSK-03: only watched, a computer is removed after the idle time (its stream ends 4502); typed into, it is kept  348015ms
+     ✓ DSK-04: a phone is refused; a removed or unknown computer closes 4404; a fifth desktop stream closes 4429  3559ms
+     ✓ DSK-05: four runs create a computer at the same moment; a fifth is refused COMPUTER_LIMIT_REACHED  11660ms
+ Test Files  1 passed (1)
+      Tests  5 passed | 2 skipped (7)
+   Start at  15:42:42
+   Duration  448.09s (transform 8.13s, setup 184ms, import 10.49s, tests 436.87s, environment 0ms)

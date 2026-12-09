@@ -8,7 +8,6 @@ import type {
 import type {
   ApplicationExecutionEventDispatchResult,
   ApplicationWorkerCloseWebSocketInput,
-  ApplicationWorkerContextCapabilityInput,
   ApplicationWorkerExecuteGraphqlInput,
   ApplicationWorkerInvokeArtifactHandlerInput,
   ApplicationWorkerInvokeCommandInput,
@@ -18,7 +17,6 @@ import type {
   ApplicationWorkerInvokeAgentToolResult,
   ApplicationWorkerLoadDefinitionInput,
   ApplicationWorkerLoadDefinitionResult,
-  ApplicationWorkerNotificationParams,
   ApplicationWorkerOpenWebSocketInput,
   ApplicationWorkerRouteRequestInput,
   ApplicationWorkerStatusResult,
@@ -48,6 +46,8 @@ const EVENT_HANDLER_KEY_BY_FAMILY: Record<
   RUN_TERMINATED: "runTerminated",
   RUN_FAILED: "runFailed",
   RUN_ORPHANED: "runOrphaned",
+  COMPUTER_READY: "computerReady",
+  COMPUTER_REMOVED: "computerRemoved",
 };
 
 const isRecord = (value: unknown): value is Record<string, unknown> =>

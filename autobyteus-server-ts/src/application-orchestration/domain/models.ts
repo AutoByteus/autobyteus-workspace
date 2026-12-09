@@ -1,17 +1,21 @@
 import type {
   ApplicationExecutionEvent,
-  ApplicationExecutionProducer,
   ApplicationAgentBinding,
   ApplicationAgentBindingStatus,
   ApplicationAgentTeamBinding,
   ApplicationAgentTeamBindingMember,
   ApplicationExecutionResourceRef,
+  ApplicationComputerReadyPayload,
+  ApplicationComputerRemovedPayload,
 } from "@autobyteus/application-sdk-contracts";
 
 export type { ApplicationExecutionContext } from "@autobyteus/application-sdk-contracts";
 
+/** A run event's payload, or a computer event's (`COMPUTER_READY` / `COMPUTER_REMOVED`, autobyteus-752). */
 export type ApplicationExecutionEventPayload =
-  { reason?: string | null; errorMessage?: string | null };
+  | { reason?: string | null; errorMessage?: string | null }
+  | ApplicationComputerReadyPayload
+  | ApplicationComputerRemovedPayload;
 
 export type ApplicationExecutionEventJournalEvent = ApplicationExecutionEvent<ApplicationExecutionEventPayload>;
 

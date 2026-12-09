@@ -16,6 +16,7 @@ import { ComputerRecordsStore } from "../../../src/computers/computer-records-st
 import type { ComputerContainerSpec } from "../../../src/computers/computer-docker.js";
 import { ComputerFolderError, resolveGivenFolder } from "../../../src/computers/computer-folders.js";
 import type { PeerNode } from "../../../src/remote-collaboration/domain/peer-node.js";
+import type { ComputerLifecycleEvent } from "../../../src/computers/computer-lifecycle.js";
 
 const HOST = "srv_host_000000000000000000000000000000000";
 const CALLER = { kind: "run" as const, runId: "run-evaluator" };
@@ -72,6 +73,7 @@ const harness = (overrides: Partial<ConstructorParameters<typeof ComputerManager
     images: { plain: () => PLAIN_IMAGE, node: () => NODE_IMAGE },
     appDataDir: dataDir,
     testVault: null,
+    isRunActive: () => true,
     freePort: async () => (ports += 1),
     now: () => clock.now,
     ...overrides,
@@ -84,6 +86,20 @@ const harness = (overrides: Partial<ConstructorParameters<typeof ComputerManager
 const plain = (overrides: Partial<CreateComputerInput> = {}): CreateComputerInput => ({ sharedFolders: [], autobyteus: null, ...overrides });
 const withNode = (overrides: Partial<CreateComputerInput> = {}): CreateComputerInput =>
   ({ sharedFolders: [], autobyteus: { agentPackages: [mkdir("packages", "writer")] }, ...overrides });
+
+const deferred = <T = void>() => {
+  let resolve!: (value: T | PromiseLike<T>) => void;
+  let reject!: (error: unknown) => void;
+  const promise = new Promise<T>((yes, no) => { resolve = yes; reject = no; });
+  return { promise, resolve, reject };
+};
+
+/** The manager's announcements, as the application side's relay hears them (autobyteus-752). */
+const listen = (manager: ComputerManager) => {
+  const events: ComputerLifecycleEvent[] = [];
+  manager.onLifecycle((event) => events.push(event));
+  return events;
+};
 
 const refusalOf = async (promise: Promise<unknown>) => {
   const error = await promise.catch((caught) => caught);
@@ -413,5 +429,272 @@ describe("resolveGivenFolder", () => {
     for (const given of [home, realRoot(), path.join(home, ".aws"), path.join(realRoot(), "aws-link"), path.join(home, ".autobyteus-test")]) {
       await expect(resolveGivenFolder(given, folders)).rejects.toBeInstanceOf(ComputerFolderError);
     }
+  });
+});
+
+describe("lifecycle announcements and the removal claim (autobyteus-752, AR-001)", () => {
+  it("announces ready once, with the computer's summary, in the step that writes ready; lists it for every caller", async () => {
+    const h = harness();
+    const events = listen(h.manager);
+    const plainOne = await h.manager.create(CALLER, plain());
+    h.clock.now += 1000;
+    const withAutoByteus = await h.manager.create(OTHER, withNode());
+
+    expect(events).toEqual([
+      { type: "ready", computer: { computerId: plainOne.computerId, state: "ready", kind: "plain", createdByRunId: CALLER.runId, createdAt: new Date(START).toISOString() } },
+      { type: "ready", computer: { computerId: withAutoByteus.computerId, state: "ready", kind: "autobyteus", createdByRunId: OTHER.runId, createdAt: new Date(START + 1000).toISOString() } },
+    ]);
+    expect((await h.manager.listComputers()).map((computer) => [computer.computerId, computer.kind])).toEqual([
+      [plainOne.computerId, "plain"], [withAutoByteus.computerId, "autobyteus"],
+    ]);
+  });
+
+  it("announces removed with each reason: destroyed by its agent, idle, asked by the application side", async () => {
+    const h = harness();
+    const events = listen(h.manager);
+    const destroyed = await h.manager.create(CALLER, plain());
+    const idle = await h.manager.create(CALLER, plain());
+    const asked = await h.manager.create(CALLER, plain());
+    events.length = 0;
+
+    await h.manager.destroy(CALLER, destroyed.computerId);
+    h.clock.now += 30 * MINUTE;
+    await h.manager.runIn(CALLER, asked.computerId, ["true"], null);
+    await h.manager.removeIdle();
+    await h.manager.remove(asked.computerId, "removed_by_application");
+
+    expect(events.map((event) => [event.type, event.computer.computerId, event.type === "removed" ? event.reason : null])).toEqual([
+      ["removed", destroyed.computerId, "destroyed_by_agent"],
+      ["removed", idle.computerId, "idle"],
+      ["removed", asked.computerId, "removed_by_application"],
+    ]);
+    expect(events.every((event) => event.computer.state === "ready")).toBe(true);
+    expect(fs.existsSync(asked.workspaceFolder)).toBe(true);
+    await expect(h.manager.remove(asked.computerId, "removed_by_application")).resolves.toBeUndefined();
+    expect(h.removed).toEqual([destroyed.computerId, idle.computerId, asked.computerId]);
+  });
+
+  it("Stop during start: the starting computer is removed at once; create ends COMPUTER_REMOVED_WHILE_STARTING; no ready, no removed, one docker rm, folders kept", async () => {
+    const h = harness();
+    const events = listen(h.manager);
+    const browser = deferred();
+    h.readiness.waitForBrowser.mockImplementationOnce(async () => { await browser.promise; });
+    const creating = h.manager.create(CALLER, plain());
+    await vi.waitFor(() => expect(h.readiness.waitForBrowser).toHaveBeenCalled());
+    const [starting] = await h.manager.listComputers();
+    expect(starting?.state).toBe("starting");
+
+    await h.manager.remove(starting!.computerId, "application_stopped");
+    expect(await h.records.read()).toEqual([]);
+    browser.resolve();
+
+    const refusal = await refusalOf(creating);
+    expect(refusal.code).toBe("COMPUTER_REMOVED_WHILE_STARTING");
+    expect(refusal.message).toBe("The computer was removed while it started: its application was stopped or removed it.");
+    expect(events).toEqual([]);
+    expect(h.removed).toEqual([starting!.computerId]);
+    expect(fs.existsSync(path.join(h.dataDir, "computers", starting!.computerId, "workspace"))).toBe(true);
+    expect(await h.records.read()).toEqual([]);
+  });
+
+  it("the application side's remove during start: same; a computer with AutoByteus whose pairing ends after the removal leaves its peer for the next start sweep", async () => {
+    const h = harness();
+    const events = listen(h.manager);
+    const pairing = deferred();
+    const pair = h.pairing.pair.getMockImplementation()!;
+    h.pairing.pair.mockImplementationOnce(async (session: unknown, computerId: string) => { await pairing.promise; return pair(session, computerId); });
+    const creating = h.manager.create(CALLER, withNode());
+    await vi.waitFor(() => expect(h.pairing.pair).toHaveBeenCalled());
+    const [starting] = await h.manager.listComputers();
+
+    await h.manager.remove(starting!.computerId, "removed_by_application");
+    pairing.resolve();
+
+    expect((await refusalOf(creating)).code).toBe("COMPUTER_REMOVED_WHILE_STARTING");
+    expect(events).toEqual([]);
+    expect(h.removed).toEqual([starting!.computerId]);
+    expect(h.pairing.importPackages).not.toHaveBeenCalled();
+    expect(await h.records.read()).toEqual([]);
+    expect(h.peers().map((peer) => peer.name)).toEqual([starting!.computerId]);
+    expect(fs.existsSync(path.join(h.dataDir, "computers", starting!.computerId, "workspace"))).toBe(true);
+  });
+
+  it("a ready transition attempted on a removing record does not write ready (the claimer still removes it)", async () => {
+    const h = harness();
+    const events = listen(h.manager);
+    const browser = deferred();
+    const dockerRemove = deferred();
+    h.readiness.waitForBrowser.mockImplementationOnce(async () => { await browser.promise; });
+    h.docker.remove.mockImplementationOnce(async (computerId: string) => { await dockerRemove.promise; h.removed.push(computerId); });
+    const creating = h.manager.create(CALLER, plain());
+    await vi.waitFor(() => expect(h.readiness.waitForBrowser).toHaveBeenCalled());
+    const [starting] = await h.manager.listComputers();
+
+    const removing = h.manager.remove(starting!.computerId, "application_stopped");
+    await vi.waitFor(async () => expect((await h.recordOf(starting!.computerId))?.state).toBe("removing"));
+    browser.resolve();
+    expect((await refusalOf(creating)).code).toBe("COMPUTER_REMOVED_WHILE_STARTING");
+    expect((await h.recordOf(starting!.computerId))?.state).toBe("removing");
+    expect(await h.manager.desktopTarget(starting!.computerId)).toBeNull();
+
+    dockerRemove.resolve();
+    await removing;
+    expect(events).toEqual([]);
+    expect(h.removed).toEqual([starting!.computerId]);
+    expect(await h.records.read()).toEqual([]);
+  });
+
+  it("two concurrent removals of one computer claim once and announce once", async () => {
+    const h = harness();
+    const events = listen(h.manager);
+    const { computerId } = await h.manager.create(CALLER, plain());
+    events.length = 0;
+    const dockerRemove = deferred();
+    h.docker.remove.mockImplementationOnce(async (id: string) => { await dockerRemove.promise; h.removed.push(id); });
+
+    const first = h.manager.remove(computerId, "idle");
+    const second = h.manager.remove(computerId, "application_stopped");
+    const third = h.manager.destroy(CALLER, computerId);
+    await second;
+    dockerRemove.resolve();
+    await Promise.all([first, third]);
+
+    expect(h.docker.remove).toHaveBeenCalledTimes(1);
+    expect(events.map((event) => event.type === "removed" && event.reason)).toEqual(["idle"]);
+    expect(await h.records.read()).toEqual([]);
+  });
+
+  it("a failed start's clean-up is not announced; it removes the record and its new folders", async () => {
+    const h = harness();
+    const events = listen(h.manager);
+    h.readiness.waitForBrowser.mockRejectedValueOnce(new Error("Chromium never answered"));
+
+    expect((await refusalOf(h.manager.create(CALLER, plain()))).code).toBe("COMPUTER_START_FAILED");
+
+    expect(events).toEqual([]);
+    expect(h.removed).toHaveLength(1);
+    expect(fs.existsSync(path.join(h.dataDir, "computers", h.removed[0]!))).toBe(false);
+    expect(await h.records.read()).toEqual([]);
+  });
+
+  it("a removal whose container cannot be removed puts the ready record back; the next removal repeats it and announces once", async () => {
+    const h = harness();
+    const events = listen(h.manager);
+    const { computerId } = await h.manager.create(CALLER, plain());
+    events.length = 0;
+    h.docker.remove.mockRejectedValueOnce(new Error("docker rm failed"));
+
+    await expect(h.manager.remove(computerId, "application_stopped")).rejects.toThrow("docker rm failed");
+    expect((await h.recordOf(computerId))?.state).toBe("ready");
+    expect(events).toEqual([]);
+
+    await h.manager.remove(computerId, "application_stopped");
+    expect(events.map((event) => event.type === "removed" && event.reason)).toEqual(["application_stopped"]);
+    expect(await h.records.read()).toEqual([]);
+  });
+
+  it("the start sweep announces removed(node_restarted) only for records persisted ready, and removes every record (also one left removing)", async () => {
+    const h = harness();
+    const ready = await h.manager.create(CALLER, plain());
+    const startingOne = await h.manager.create(CALLER, plain());
+    const leftRemoving = await h.manager.create(OTHER, plain());
+    const records = await h.records.read();
+    await h.records.write(records.map((record) => (
+      record.computerId === startingOne.computerId ? { ...record, state: "starting" as const }
+        : record.computerId === leftRemoving.computerId ? { ...record, state: "removing" as const } : record)));
+    const restarted = harness({ docker: h.docker as never, records: h.records });
+    const events = listen(restarted.manager);
+
+    await restarted.manager.start();
+    restarted.manager.close();
+
+    expect(events).toEqual([{
+      type: "removed", reason: "node_restarted",
+      computer: { computerId: ready.computerId, state: "ready", kind: "plain", createdByRunId: CALLER.runId, createdAt: new Date(START).toISOString() },
+    }]);
+    expect(h.removed).toEqual([ready.computerId, startingOne.computerId, leftRemoving.computerId]);
+    expect(await h.records.read()).toEqual([]);
+  });
+
+  it("a listener that throws is logged and changes nothing: the computer is still ready", async () => {
+    const h = harness();
+    h.manager.onLifecycle(() => { throw new Error("listener failed"); });
+    const { computerId } = await h.manager.create(CALLER, plain());
+    expect((await h.recordOf(computerId))?.state).toBe("ready");
+  });
+});
+
+describe("the record-write check and the serialized list (autobyteus-752 SR-005, AR-006)", () => {
+  /** Runs that can still act; a team's members leave with their team (AgentRunManager terminates each member's run). */
+  const activeRuns = (...runIds: string[]) => {
+    const active = new Set(runIds);
+    return { active, isRunActive: vi.fn((runId: string) => active.has(runId)) };
+  };
+
+  it("a create held before its record write whose run then ended (Stop or run deletion) is refused COMPUTER_RUN_ENDED: no record, no container, no event", async () => {
+    const runs = activeRuns(CALLER.runId);
+    const port = deferred<number>();
+    const freePort = vi.fn(() => port.promise);
+    const h = harness({ isRunActive: runs.isRunActive, freePort });
+    const events = listen(h.manager);
+    const creating = h.manager.create(CALLER, plain());
+    await vi.waitFor(() => expect(freePort).toHaveBeenCalled());
+    expect(runs.isRunActive).not.toHaveBeenCalled();
+    // The remover ends the run first, then lists: nothing is recorded yet.
+    runs.active.delete(CALLER.runId);
+    expect(await h.manager.listComputers()).toEqual([]);
+    port.resolve(47_900);
+
+    const refusal = await refusalOf(creating);
+    expect(refusal.code).toBe("COMPUTER_RUN_ENDED");
+    expect(refusal.message).toBe("The run that asked for this computer has ended.");
+    expect(runs.isRunActive).toHaveBeenCalledExactlyOnceWith(CALLER.runId);
+    expect(await h.records.read()).toEqual([]);
+    expect(h.docker.startContainer).not.toHaveBeenCalled();
+    expect(h.removed).toEqual([]);
+    expect(events).toEqual([]);
+    expect(await h.manager.listComputers()).toEqual([]);
+  });
+
+  it("a team member's create after its team run ended is refused; an active run's create is unaffected", async () => {
+    const member = { kind: "run" as const, runId: "run-team-member" };
+    const runs = activeRuns(member.runId, OTHER.runId);
+    const h = harness({ isRunActive: runs.isRunActive });
+    runs.active.delete(member.runId);
+
+    expect((await refusalOf(h.manager.create(member, withNode()))).code).toBe("COMPUTER_RUN_ENDED");
+    const created = await h.manager.create(OTHER, plain());
+
+    expect(h.pairing.connect).not.toHaveBeenCalled();
+    expect((await h.manager.listComputers()).map((computer) => [computer.computerId, computer.createdByRunId, computer.state]))
+      .toEqual([[created.computerId, OTHER.runId, "ready"]]);
+  });
+
+  it("a create whose record was written before its run ended is found by the remover's list, which waits for the queued write", async () => {
+    const write = deferred();
+    const h = harness();
+    const realWrite = h.records.write.bind(h.records);
+    let held = false;
+    vi.spyOn(h.records, "write").mockImplementation(async (records) => {
+      if (!held) { held = true; await write.promise; }
+      return realWrite(records);
+    });
+    const browser = deferred();
+    h.readiness.waitForBrowser.mockImplementationOnce(async () => { await browser.promise; });
+    const creating = h.manager.create(CALLER, plain());
+    await vi.waitFor(() => expect(held).toBe(true));
+
+    let listed: Awaited<ReturnType<ComputerManager["listComputers"]>> | null = null;
+    const listing = h.manager.listComputers().then((computers) => { listed = computers; });
+    await new Promise((resolve) => setImmediate(resolve));
+    expect(listed).toBeNull();
+    write.resolve();
+    await listing;
+
+    expect(listed!.map((computer) => [computer.createdByRunId, computer.state])).toEqual([[CALLER.runId, "starting"]]);
+    await h.manager.remove(listed![0]!.computerId, "application_stopped");
+    browser.resolve();
+    expect((await refusalOf(creating)).code).toBe("COMPUTER_REMOVED_WHILE_STARTING");
+    expect(await h.records.read()).toEqual([]);
   });
 });

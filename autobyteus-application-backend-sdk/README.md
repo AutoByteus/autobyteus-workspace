@@ -133,7 +133,8 @@ await context.agentExecution.sendInput({
 - App code and manifests use `executionResourceRef` / `source` together with the `agentResources` capability.
 - Launch-profile helpers carry no skill setting. The selected agent or team member always uses the skills of its agent definition (`skillScope` / `skillNames`); configure skills there.
 - `buildConfiguredTeamRunLaunch(...)` accepts optional transport-neutral `llmConfig`, clones it independently into the produced preset or member configs, and leaves host-saved runtime/model selection precedence unchanged.
-- `artifactHandlers.persisted` is the live published-artifact callback. It is separate from lifecycle `eventHandlers`, which continue to receive only `RUN_*` journal envelopes.
+- `artifactHandlers.persisted` is the live published-artifact callback. It is separate from the journal `eventHandlers`: `runStarted`, `runTerminated`, `runFailed`, `runOrphaned`, and, since autobyteus-752, `computerReady` and `computerRemoved` (`COMPUTER_READY` / `COMPUTER_REMOVED`; payload `{ computerId, kind }`, plus `reason` when removed).
+- `context.computers.list()` gives the application's computers (the ones its agents created) and `context.computers.remove(computerId)` removes one. They throw `ApplicationComputersError` (exported, with `code`): `COMPUTER_NOT_FOUND` for an unknown or another application's computer, `COMPUTERS_NEED_STUDIO` on a standalone host. See "Computers" in `docs/custom-application-development.md`.
 - Applications that need guaranteed artifact catch-up should use `agentExecution.list(...)`, `publishedArtifacts.list(...)`, and `publishedArtifacts.readRevision(...)`, then apply their own idempotency keyed by `revisionId`.
 - Application backends may observe a bound agent target through `agentExecution.subscribeEventStream(address, observer, options)` and send input through the same `ApplicationAgentTargetAddress` using `agentExecution.sendInput({ address, input })`.
 - Backend observers receive the same minimal provider-neutral stream as frontend connections: `TURN_STARTED`, exact `TEXT_DELTA`, `TURN_COMPLETED`, `TURN_INTERRUPTED`, or safe `ERROR`; durable structured results continue through published artifacts.
@@ -143,3 +144,4 @@ await context.agentExecution.sendInput({
 
 - `../applications/brief-studio/README.md`
 - `../applications/socratic-math-teacher/README.md`
+- `../applications/computer-desk/README.md` (computers; AGPL-3.0-only, unlike the two samples above)

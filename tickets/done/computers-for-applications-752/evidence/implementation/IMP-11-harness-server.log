@@ -1,0 +1,26 @@
+# IMP-11 (autobyteus-752) render harness server log
+# Command: node render-harness/harness-server.mjs 59962 59961 <demo ui>; container impl752-render-cmp (autobyteus/chrome-vnc:1.5.0, 127.0.0.1:59961->5900), removed by exact name afterwards
+# Commit: the IR-001 final tree
+# Environment: macOS 25.5 (arm64), Node 22, pnpm 10.28.2
+# Date: 2026-12-08
+
+2026-12-08T13:33:37.974Z listening 59962
+2026-12-08T13:33:39.380Z list mode=studio
+2026-12-08T13:33:44.608Z list mode=studio
+2026-12-08T13:33:45.608Z upgrade /_autobyteus/computers/cmp_render01/desktop mode=view found=true
+2026-12-08T13:33:49.609Z list mode=studio
+2026-12-08T13:33:49.609Z stream ended cmp_render01 mode=view bytesToViewer=1785948 viewerMessages=168
+2026-12-08T13:33:49.610Z upgrade /_autobyteus/computers/cmp_render01/desktop mode=control found=true
+2026-12-08T13:33:54.606Z list mode=studio
+2026-12-08T13:33:55.608Z stream ended cmp_render01 mode=control bytesToViewer=1779768 viewerMessages=153
+2026-12-08T13:33:58.609Z list mode=studio
+2026-12-08T13:33:59.606Z list mode=studio
+2026-12-08T13:34:00.607Z upgrade /_autobyteus/computers/cmp_render02/desktop mode=control found=true
+2026-12-08T13:34:04.607Z list mode=studio
+2026-12-08T13:34:09.606Z list mode=studio
+2026-12-08T13:34:14.608Z list mode=studio
+2026-12-08T13:34:14.990Z removeComputer cmp_render02
+2026-12-08T13:34:14.990Z stream ended cmp_render02 mode=control bytesToViewer=1784628 viewerMessages=178
+2026-12-08T13:34:14.991Z list mode=studio
+2026-12-08T13:34:19.606Z list mode=studio
+2026-12-08T13:34:24.605Z list mode=studio

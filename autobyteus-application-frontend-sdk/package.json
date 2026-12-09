@@ -11,10 +11,11 @@
   ],
   "scripts": {
     "build": "tsc -p tsconfig.build.json",
-    "test": "pnpm build && node --test tests/application-startup.test.mjs tests/application-connections.test.mjs tests/application-external-links.test.mjs && tsc -p tsconfig.type-tests.json --noEmit"
+    "test": "pnpm build && node --test tests/application-startup.test.mjs tests/application-connections.test.mjs tests/application-external-links.test.mjs tests/application-computers.test.mjs tests/computer-screen-session.test.mjs && tsc -p tsconfig.type-tests.json --noEmit"
   },
   "dependencies": {
-    "@autobyteus/application-sdk-contracts": "workspace:*"
+    "@autobyteus/application-sdk-contracts": "workspace:*",
+    "@novnc/novnc": "1.7.0-g7c36fab"
   },
   "devDependencies": {
     "typescript": "^5.9.3"
@@ -36,6 +37,10 @@
     ".": {
       "import": "./dist/index.js",
       "types": "./dist/index.d.ts"
+    },
+    "./computer-screen": {
+      "import": "./dist/computer-screen.js",
+      "types": "./dist/computer-screen.d.ts"
     }
   }
 }

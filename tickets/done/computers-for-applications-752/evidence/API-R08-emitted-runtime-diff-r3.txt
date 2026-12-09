@@ -1,0 +1,18 @@
+# API-R08 (round 3), 2026-12-09, ENV-1: does IR-006 (269868385a, records c70ce4ea18) change the emitted runtime code?
+# 'before' = autobyteus-server-ts/dist as built at 20:18 from the pre-IR-006 source (server source of 314d2e498a), the build every round-2 live run used; copied aside first.
+# 'after'  = pnpm -C autobyteus-server-ts build at ecbbd3384f (code = c70ce4ea18): build exit 0
+# Command: diff -rq <before> <after> -x '*.map'
+Files dist-before/application-computers/application-computer-service.d.ts and <new dist>/application-computers/application-computer-service.d.ts differ
+Files dist-before/application-computers/standalone-application-computer-service.d.ts and <new dist>/application-computers/standalone-application-computer-service.d.ts differ
+Files dist-before/application-computers/studio-application-computer-service.d.ts and <new dist>/application-computers/studio-application-computer-service.d.ts differ
+Only in <new dist>/application-orchestration/domain: application-computer-removal.d.ts
+Only in <new dist>/application-orchestration/domain: application-computer-removal.js
+Files dist-before/application-orchestration/services/application-catalog-transition-service.d.ts and <new dist>/application-orchestration/services/application-catalog-transition-service.d.ts differ
+Files dist-before/application-orchestration/services/application-orchestration-host-service.d.ts and <new dist>/application-orchestration/services/application-orchestration-host-service.d.ts differ
+Files dist-before/application-orchestration/services/application-run-control-service.d.ts and <new dist>/application-orchestration/services/application-run-control-service.d.ts differ
+
+# .js files that differ: 0
+# the new dist/application-orchestration/domain/application-computer-removal.js is:
+export {};
+# emitted .js files that import application-computer-removal: 0
+# emitted .d.ts files that import it: 7

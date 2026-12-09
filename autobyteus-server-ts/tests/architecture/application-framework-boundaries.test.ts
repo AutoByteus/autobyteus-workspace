@@ -353,6 +353,7 @@ const ORCHESTRATION_BUILD_FIELDS = [
   "codexClientManager",
   "requireCurrentModelIdentifier",
   "skillService",
+  "computers",
 ] as const;
 
 const PLATFORM_BUILD_FIELDS = [
@@ -370,6 +371,7 @@ const PLATFORM_BUILD_FIELDS = [
   "llmProviderService",
   "codexClientManager",
   "requireCurrentModelIdentifier",
+  "computers",
 ] as const;
 
 const normalizePath = (path: string): string => path.split(sep).join("/");
@@ -595,12 +597,14 @@ class ApplicationFrameworkBoundaryChecker {
   }
 
   assertNamedAssemblySelections(): void {
-    const assemblyFiles = [
-      join(this.serverRoot, "src/compositions/build-studio-server.ts"),
-      join(this.serverRoot, "src/standalone-application-host/start-standalone-application-host.ts"),
+    // The Studio's assembly is its composition root and its application services (autobyteus-752 split them).
+    const assemblies = [
+      ["src/compositions/build-studio-server.ts", "src/compositions/studio-application-services.ts"],
+      ["src/standalone-application-host/start-standalone-application-host.ts"],
     ];
-    for (const importer of assemblyFiles) {
-      const source = readFileSync(importer, "utf8");
+    for (const files of assemblies) {
+      const importer = files[0]!;
+      const source = files.map((file) => readFileSync(join(this.serverRoot, file), "utf8")).join("\n");
       expect(source).toContain("createProcessRunSupervisor");
       // autobyteus-80 AR-013: one late application host, bound to the platform after its build.
       expect(source.split("createLateApplicationHost(").length - 1, importer).toBe(1);
@@ -2301,7 +2305,7 @@ describe("application framework architecture boundaries", () => {
         callName: "buildApplicationPlatformRuntime",
         fields: PLATFORM_BUILD_FIELDS,
         files: [
-          "compositions/build-studio-server.ts",
+          "compositions/studio-application-services.ts",
           "standalone-application-host/start-standalone-application-host.ts",
         ],
       },
@@ -2487,6 +2491,7 @@ describe("application framework architecture boundaries", () => {
     visitAssembly(assemblyFile);
     expect(resultShapes).toEqual([[
       "startupGate",
+      "ingressService",
       "runOwnershipService",
       "eventDispatchService",
       "artifactDeliveryService",
@@ -2601,11 +2606,9 @@ describe("application framework architecture boundaries", () => {
       expect(supervisorInput).toContain("agentToolMcpSessionAuthorities: agentToolsMcpHost.sessionAuthorities");
       expect(supervisorInput).toMatch(/applicationHost(?:: applicationRuns)?[,\n]/);
     }
+    // autobyteus-752: the Studio's application assembly has its own file (build-studio-server.ts reached 500 lines).
     const studioComposition = readServerSource("compositions/build-studio-server.ts");
-    const studioApplicationAssembly = studioComposition.slice(
-      studioComposition.indexOf("const createStudioApplicationServices"),
-      studioComposition.indexOf("export const buildStudioServer"),
-    );
+    const studioApplicationAssembly = readServerSource("compositions/studio-application-services.ts");
     expect(studioApplicationAssembly).toContain("buildApplicationPlatformRuntime({");
     expect(studioApplicationAssembly).toContain(
       "agentDefinitionService: input.definitions.agentDefinitionService",

@@ -32,6 +32,7 @@ export const buildStandaloneApplicationServer = async (input: {
       selection: input.selection,
       lifecycle: input.applicationRuntime.lifecycle,
       gateway: input.applicationRuntime.rest.backend,
+      computers: input.applicationRuntime.rest.computers,
     });
     await registerStandaloneApplicationWebSockets(app, {
       selection: input.selection,

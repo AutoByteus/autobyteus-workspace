@@ -1,0 +1,49 @@
+{
+  "startedAt": "2026-12-08T14:50:22.464Z",
+  "app": "/private/tmp/a752/fresh/clone/autobyteus-web/electron-dist/mac-arm64/AutoByteus.app",
+  "packageRoot": "/private/tmp/a752/fresh/clone/applications/computer-desk/dist/importable-package",
+  "result": "Pass",
+  "checks": {
+    "setup": {
+      "application": "computer-desk",
+      "model": "claude-haiku-5-5",
+      "configured": 200,
+      "readiness": {
+        "status": "RUNNABLE",
+        "issues": []
+      }
+    },
+    "frameAccess": "out-of-process frame",
+    "journey": {
+      "listed": [
+        "ready"
+      ],
+      "eventsAfterReady": 1,
+      "screen": {
+        "canvas": {
+          "w": 483,
+          "h": 271.6875
+        }
+      },
+      "viewTypingReached": false,
+      "controlTypingReached": true,
+      "screenNoticeWhileShown": null,
+      "eventsAfterRemove": [
+        "removed (removed_by_application) · cmp_ff7f343e69",
+        "ready · cmp_ff7f343e69"
+      ],
+      "listAfterRemove": [
+        "No computers yet. Ask the agent to use one."
+      ],
+      "screenNoticeAfterRemove": "The computer was removed.",
+      "containerGone": true
+    }
+  },
+  "error": null,
+  "stop": {
+    "ok": true,
+    "wasRunning": true,
+    "dataRootRemoved": false
+  },
+  "finishedAt": "2026-12-08T14:51:21.055Z"
+}

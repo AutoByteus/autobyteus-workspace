@@ -8,6 +8,7 @@ import type { ApplicationRunBindingStore } from "../stores/application-run-bindi
 import type { ApplicationStopMarks } from "../stores/application-stop-marks-store.js";
 import type { ApplicationExecutionEventDispatchService } from "./application-execution-event-dispatch-service.js";
 import type { ApplicationOrchestrationHostService } from "./application-orchestration-host-service.js";
+import type { ApplicationComputerRemoval } from "../domain/application-computer-removal.js";
 
 const message = (error: unknown): string => error instanceof Error ? error.message : String(error);
 
@@ -28,6 +29,8 @@ export class ApplicationRunControlService {
     bindingStore: Pick<ApplicationRunBindingStore, "listNonterminalBindings">;
     launcher: Pick<ApplicationEngineLauncher, "ensureReady" | "stop">;
     controller: Pick<ApplicationEngineController, "getStatus" | "updateStatus">;
+    /** autobyteus-752: Stop removes the application's computers once its bindings ended. */
+    computers: Pick<ApplicationComputerRemoval, "removeAll">;
   }>) {}
 
   /** Clears the stop mark, opens the tool lane, starts the app (or finds it ready) and resumes its held events. */
@@ -43,8 +46,9 @@ export class ApplicationRunControlService {
 
   /**
    * Stops the app and holds it until Enter: mark; hold events; drain tool calls, then refuse new ones as stopped; status
-   * `stopping`; end each open binding (one at a time); stop the worker. A failed binding end or worker stop keeps the
-   * mark and comes back as `lastFailure`; Try again repeats Stop, which is idempotent.
+   * `stopping`; end each open binding (one at a time); remove the app's computers (autobyteus-752, DS-006: their
+   * `COMPUTER_REMOVED` waits in the held journal until Enter); stop the worker. A failed binding end, computer removal or
+   * worker stop keeps the mark and comes back as `lastFailure`; Try again repeats Stop, which is idempotent.
    */
   stop(applicationId: string): Promise<ApplicationEngineStatus> {
     return this.serialized(applicationId, async () => {
@@ -62,6 +66,11 @@ export class ApplicationRunControlService {
         } catch (error) {
           failures.push(message(error));
         }
+      }
+      for (const failure of await this.dependencies.computers.removeAll(applicationId, "application_stopped")) {
+        failures.push(failure.computerId
+          ? `Computer ${failure.computerId} was not removed: ${message(failure.error)}`
+          : `The application's computers could not be listed: ${message(failure.error)}`);
       }
       try {
         await this.dependencies.launcher.stop(applicationId);

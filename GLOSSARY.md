@@ -434,7 +434,7 @@ One visible text also still differs, kept because the run-settings UI/UX spec ma
   (`agentActivityRevision`), which changes when the list loses a row other than by a working change (autobyteus-80).
 - **Deleting an application's run** (autobyteus-80): only the application that started a run deletes it, through the
   SDK's `agentExecution.delete(bindingId)` (**Delete a binding**): its binding with its runs, their history, folders and
-  memory. The user's Delete in the run list refuses an installed application's run and says to delete it in that
+  memory, and the computers its runs created. The user's Delete in the run list refuses an installed application's run and says to delete it in that
   application (or to remove the application). The user sees an application's runs live in the studio, read-only.
 - **Application folder:** `applications/<folder name>/` in the node's data, one per installed application (the app's own
   ID, `-2`, `-3` on a clash). It holds the app's databases, logs, `runtime/` and `workspace/`.
@@ -623,7 +623,8 @@ One visible text also still differs, kept because the run-settings UI/UX spec ma
   release image, paired as a peer marked `computer`, relayed through the node).
   Its screen shows in Studio's **Computers** tab (formerly "VNC Viewer"), one
   tile per computer of the viewed run above the node desktop tile
-  (`/rest/computers`, `/ws/computer-desktop`, `src/computers/`). Not the user's
+  (`/rest/computers`, `/ws/computer-desktop`, `src/computers/`), and an
+  application's computer also in that application's page (autobyteus-752). Not the user's
   own machine, which this glossary and the docs also call "this computer"; it
   replaced autobyteus-581's "sandbox" (a word kept only for Chromium's,
   Electron's, the runtimes' and the iframes' sandboxes).
@@ -633,6 +634,17 @@ One visible text also still differs, kept because the run-settings UI/UX spec ma
   AutoByteus), marked only so the host can label and clean it up.
 - **Idle removal:** a computer is removed 30 minutes after its last use: a `run_in_computer` command, key or pointer
   input on its screen in Control, or a request its node makes to the host. Watching does not count.
+- **An application's computers** (autobyteus-752): the computers created by the runs an application owns (its
+  bindings' runs and every team member's run), as long as they exist. Derived, never stored: the computer's creating
+  run → the application run lookup (`StudioApplicationComputerService.ownerOf`). Listed to the page and the backend as
+  `ApplicationComputer` (`{ computerId, state, kind, agentRunId, bindingId }`); a user's own run's computers belong to
+  no application.
+- **Screen / desktop stream:** two aspects of one thing. *Screen* is what a person sees and operates of a computer
+  (UI, SDK `showComputerScreen`, docs); *desktop stream* is its RFB-over-WebSocket transport (routes ending
+  `…/desktop`, `COMPUTER_DESKTOP_*` closes, `DesktopStream`).
+- **Removal reason:** why a computer was removed: `destroyed_by_agent`, `idle`, `removed_by_application`,
+  `application_stopped`, `node_restarted` (reported to the application in `COMPUTER_REMOVED` when the computer was
+  ready), `application_removed`, `run_deleted` and `start_failed` (never reported).
 
 ## Context Files
 

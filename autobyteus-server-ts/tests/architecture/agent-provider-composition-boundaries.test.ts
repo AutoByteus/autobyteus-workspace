@@ -376,11 +376,14 @@ const agentTeamManagerOccurrencesFromSource = (
 
 describe("agent provider composition boundaries", () => {
   it("keeps each supported root on one exact workspace, builder, Host, and authority family", () => {
-    for (const path of [
-      join(SRC, "compositions/build-studio-server.ts"),
-      join(SRC, "standalone-application-host/start-standalone-application-host.ts"),
+    // The Studio root is `build-studio-server.ts` with its application assembly in `studio-application-services.ts`
+    // (split out for size in autobyteus-752); read as one source.
+    for (const paths of [
+      [join(SRC, "compositions/build-studio-server.ts"), join(SRC, "compositions/studio-application-services.ts")],
+      [join(SRC, "standalone-application-host/start-standalone-application-host.ts")],
     ]) {
-      const source = read(path);
+      const path = paths[0]!;
+      const source = paths.map(read).join("\n");
       expect(occurrences(source, "const workspaceManager = getWorkspaceManager();"), path)
         .toBe(1);
       expect(occurrences(source, "createAgentToolsMcpHost({"), path).toBe(1);

@@ -67,7 +67,8 @@ const EXEMPT_EXCHANGES = new Set([
  * extensions' actions and pages (autobyteus-516), the private network's own routes, such as its relay's credential
  * (autobyteus-661), Install from a file (autobyteus-46: it installs code on the node), and the list of a run's
  * computers (autobyteus-739: no phone screen shows computers yet; their stream `/ws/computer-desktop` is not a phone
- * WebSocket route either).
+ * WebSocket route either), and an application page's computers (autobyteus-752; its desktop stream is not a phone
+ * WebSocket route).
  */
 const isOwnerAction = (path: string): boolean =>
   path === "/rest/remote-access/network"
@@ -87,7 +88,8 @@ const isOwnerAction = (path: string): boolean =>
   || path === "/rest/private-network"
   || path.startsWith("/rest/private-network/")
   || path === "/rest/application-package-files"
-  || path === "/rest/computers";
+  || path === "/rest/computers"
+  || path === "/rest/application-pages/:applicationId/:pageToken/computers";
 
 /**
  * Owner application actions (NA-7, autobyteus-749 REQ-008): starting, stopping, reloading and configuring an application,

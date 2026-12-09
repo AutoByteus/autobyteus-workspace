@@ -592,7 +592,6 @@ describe("Application context capability integration", () => {
       } as never,
       agentExecution: agentExecution as never,
       teamExecution: teamExecution as never,
-      ingressService: ingressService as never,
       artifacts: publishedArtifactProjectionService as never,
       memory: {
         resolveTeamMemberLocation: vi.fn(async () => null),
@@ -601,6 +600,8 @@ describe("Application context capability integration", () => {
       terminalTransitionService,
       runRemoval,
       agentActivity,
+      // autobyteus-752 SR-004: the deleted binding's run created no computer.
+      computers: { removeBindingComputers: async () => [] },
     });
 
     engineRuntime = createApplicationEngineTestRuntime({

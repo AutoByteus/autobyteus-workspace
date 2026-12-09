@@ -5,16 +5,15 @@ import { DesktopStream, type DesktopViewerSocket } from "../../desktop-streams/d
 import { parseDesktopStreamQuery, type DesktopStreamQuery } from "../../desktop-streams/desktop-stream-query.js";
 import type { DesktopViewers } from "../../desktop-streams/desktop-viewers.js";
 import { registerGatedWebSocketRoute } from "./gated-websocket-route.js";
+import {
+  COMPUTER_DESKTOP_INVALID_REQUEST as INVALID_REQUEST,
+  COMPUTER_DESKTOP_STREAM_CLOSES,
+  COMPUTER_DESKTOP_TOO_MANY_VIEWERS as TOO_MANY_VIEWERS,
+  COMPUTER_DESKTOP_UNAVAILABLE as UNAVAILABLE,
+} from "./computer-desktop-closes.js";
 
 const LOG_LABEL = "computer-desktop";
 const COMPUTER_ID_KEY = "computerId";
-const INVALID_REQUEST = { code: 4400, reason: "COMPUTER_DESKTOP_INVALID_REQUEST" } as const;
-const UNAVAILABLE = { code: 4404, reason: "COMPUTER_DESKTOP_UNAVAILABLE" } as const;
-const TOO_MANY_VIEWERS = { code: 4429, reason: "COMPUTER_DESKTOP_TOO_MANY_VIEWERS" } as const;
-const COMPUTER_DESKTOP_CLOSES = Object.freeze({
-  viewerProtocol: { code: 4400, reason: "COMPUTER_DESKTOP_VIEWER_PROTOCOL" },
-  disconnected: { code: 4502, reason: "COMPUTER_DESKTOP_DISCONNECTED" },
-});
 
 /**
  * The stream query: exactly one `computerId`, exactly one `mode` (`view` or `control`) and at most one access token.
@@ -63,7 +62,7 @@ export async function registerComputerDesktopWebsocket(
       if (viewerGone) return;
       if (!target) return refuse(UNAVAILABLE);
       const stream = new DesktopStream({
-        socket, target, mode, viewerKind: viewer.kind, closes: COMPUTER_DESKTOP_CLOSES, logLabel: LOG_LABEL,
+        socket, target, mode, viewerKind: viewer.kind, closes: COMPUTER_DESKTOP_STREAM_CLOSES, logLabel: LOG_LABEL,
         logFields: { computerId },
         onInput: () => options.computers.noteControlInput(computerId),
       });

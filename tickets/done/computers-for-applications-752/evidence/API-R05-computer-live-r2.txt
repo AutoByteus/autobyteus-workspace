@@ -1,0 +1,24 @@
+# API-R05 (round 2), 2026-12-09, worktree at e166880cf2 (server code as 314d2e498a), ENV-1.
+# 1) env -i PATH HOME=<fresh temp> USER LOGNAME TMPDIR RUN_COMPUTER_LIVE_E2E=1 COMPUTER_DESKTOP_LIVE_E2E_IMAGE=autobyteus/chrome-vnc@sha256:665ba198007c7d93d33e2ba61918413f7abf10a611bfcb78aef0a96b7ee66247 ANTIGRAVITY_CLI_COMMAND=<worktree>/autobyteus-server-ts/tests/fixtures/agy-failure-cli.mjs COMPUTER_DESKTOP_LIVE_E2E_EVIDENCE_DIR=<dir> pnpm -C autobyteus-server-ts exec vitest run tests/e2e/computers/computer-desktop-live.e2e.test.ts --no-watch (no vault: DSK-06/07 skip)
+# 2) env -i PATH HOME=<fresh temp> USER TMPDIR RUN_COMPUTER_LIVE_E2E=1 PLAIN_COMPUTER_LIVE_E2E_IMAGE=autobyteus/chrome-vnc:1.5.0 PLAIN_COMPUTER_LIVE_E2E_EVIDENCE_DIR=<dir> pnpm -C autobyteus-server-ts exec vitest run tests/e2e/computers/plain-computer-live.e2e.test.ts --no-watch
+# Excerpt (test lines, totals); 'labelled-left-end' follows the labelled containers left (none).
+ ✓ tests/e2e/computers/computer-desktop-live.e2e.test.ts (7 tests | 2 skipped) 435983ms
+     ✓ DSK-01: a run's computer is listed for that run, ready; another run's list is empty  2635ms
+     ✓ DSK-02: View streams the screen and drops keys (no use); Control types into Chromium (use)  68872ms
+     ✓ DSK-03: only watched, a computer is removed after the idle time (its stream ends 4502); typed into, it is kept  349248ms
+     ✓ DSK-04: a phone is refused; a removed or unknown computer closes 4404; a fifth desktop stream closes 4429  3241ms
+     ✓ DSK-05: four runs create a computer at the same moment; a fifth is refused COMPUTER_LIMIT_REACHED  10686ms
+ Test Files  1 passed (1)
+      Tests  5 passed | 2 skipped (7)
+   Duration  445.94s (transform 6.87s, setup 116ms, import 9.33s, tests 435.98s, environment 0ms)
+exit 0
+ ✓ tests/e2e/computers/plain-computer-live.e2e.test.ts (4 tests) 11784ms
+     ✓ PLC-01 (AC-002, QR-001, QR-003, QR-004): a plain computer is ready in 30 s with a desktop browser and nothing else  4375ms
+     ✓ PLC-02 (AC-005): a command is stopped inside the computer at its limit; an earlier nohup job keeps running  2760ms
+     ✓ PLC-03 (AC-004, DS-005, DS-006): use keeps a computer; left alone for the idle time, the idle sweep removes it  880ms
+     ✓ PLC-04 (AC-004, DS-003): at a node's start, the computers from before it are removed  3691ms
+ Test Files  1 passed (1)
+      Tests  4 passed (4)
+   Duration  13.96s (transform 798ms, setup 737ms, import 273ms, tests 11.78s, environment 0ms)
+exit 0
+labelled-left-end

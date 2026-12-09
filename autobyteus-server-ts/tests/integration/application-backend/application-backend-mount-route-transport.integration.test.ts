@@ -180,6 +180,7 @@ describe("Application backend mount route transport integration", () => {
         assets: {} as never,
         gateway: applicationBackendState.apiGatewayService!,
         lifecycle: { awaitReady: async () => undefined } as never,
+        computers: {} as never,
       });
     }, { prefix: "/rest" });
     await app.listen({ host: "127.0.0.1", port: 0 });

@@ -1,0 +1,11 @@
+# DEL-07 source-only release-input checks (lockfile changed by the ticket)
+# commit 1f20f02568
+# commands: python3 -B -m unittest scripts/tests/test_install_from_lockfile.py; node scripts/server-package/check-system-level.mjs
+Tue Dec  8 16:11:58 CET 2026
+----------------------------------------------------------------------
+Ran 8 tests in 0.021s
+
+OK
+unittest exit=0
+System level 3: the system part is unchanged (09a0a182cad75bb84aead5d5468263eda0e7ed87bbcbe6f3594bd47b6cc7ccdb)
+system-level exit=0

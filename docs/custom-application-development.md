@@ -492,7 +492,9 @@ delete for what your application keeps per run (Lead Radar: a search), and call 
 
 - **What goes:** a running binding is stopped first (your backend receives `RUN_TERMINATED` as for `terminate`). Then
   its agent run, or its team run with its members, leaves the run history with its folder, its memory and the ad-hoc
-  Tasks it delegated, as when the user deletes a run of their own. Last, the binding itself goes with its event journal,
+  Tasks it delegated, as when the user deletes a run of their own. The computers its agents created are removed too,
+  with no `computerRemoved` event (a computer that cannot be removed rejects the call; the binding stays, and a repeated
+  call finishes). Last, the binding itself goes with its event journal,
   so `get`, `list` and `findByLaunchRequestId` no longer return it and it leaves your *Agent activity*.
 - **What stays:** your own data. AutoByteus never reads or deletes your database. Delete your rows that refer to the
   binding after the call resolves: a failed delete then leaves both in place, and the user can try again.
@@ -559,6 +561,71 @@ itself (the sandbox above is unchanged). AutoByteus opens them for it:
   an older SDK keeps working: its outside links stay blocked by the sandbox, as before. An application built with SDK
   0.1.2 on an older AutoByteus: plain outside links do nothing (the older host ignores the request), so say which
   AutoByteus version your application needs.
+
+## Computers
+
+Since autobyteus-752 an application can use the computers its agents create (autobyteus-739: a Linux desktop with
+Chromium in its own container on the user's machine), show their screens in its page, and hear when they become ready
+or are removed. The sample [`applications/computer-desk`](../applications/computer-desk) does all of it in one small
+page and backend. Unlike the other two samples it is AGPL-3.0-only ([`LICENSING.md`](../LICENSING.md)).
+
+- **The agent creates them.** Give an agent of your application the computer tools in its `agent-config.json`:
+  `"toolNames": ["create_computer", "run_in_computer", "destroy_computer"]`. An application cannot create a computer
+  itself; its agents do, with the same tools, limits and refusals as any agent.
+- **An application's computers** are the computers created by the runs it owns: its bindings' runs and, for a team,
+  every member's run, for as long as they exist. A computer of the user's own run is never yours, and another
+  application's never is.
+- **The page lists them**: `await applicationClient.computers.list()` returns `ApplicationComputer[]`, oldest first:
+  `{ computerId, state: "starting" | "ready", kind: "plain" | "autobyteus", agentRunId, bindingId }`. `kind:
+  "autobyteus"` is a computer with AutoByteus (its own node). `agentRunId` is the run that created it (for a team, the
+  member's run: compare with `binding.runtime.members`). A computer being removed is not listed.
+- **The page shows a screen** with the separate entry `@autobyteus/application-frontend-sdk/computer-screen` (it bundles
+  noVNC, so import it only where you show a screen):
+
+  ```ts
+  import { showComputerScreen } from "@autobyteus/application-frontend-sdk/computer-screen";
+
+  const screen = showComputerScreen(applicationClient, element, computer.computerId, { mode: "view" });
+  screen.setMode("control"); // "view" watches; "control" also types and points, which keeps the computer in use
+  screen.onEnded((reason) => { /* "removed" | "not-available" | "too-many-screens" | "connection-failed" */ });
+  screen.close(); // your own close does not call onEnded
+  ```
+
+  Show a `ready` computer. `not-available`: not ready, removed, or not your application's. `too-many-screens`:
+  AutoByteus shows 4 screens at a time, Studio's own included. `connection-failed`: anything else, also an AutoByteus
+  without computers for applications. A mode switch reconnects.
+- **The backend** has `context.computers.list()` (the same list) and `context.computers.remove(computerId)`, which
+  removes one of your computers (`COMPUTER_NOT_FOUND` for an unknown one or another's). Its agent then gets
+  `COMPUTER_NOT_FOUND` from the computer tools; a `create_computer` still starting ends with
+  `COMPUTER_REMOVED_WHILE_STARTING`.
+- **Events.** The backend's `eventHandlers.computerReady` and `eventHandlers.computerRemoved` receive the families
+  `COMPUTER_READY` (`payload: { computerId, kind }`) and `COMPUTER_REMOVED` (`payload: { computerId, kind, reason }`), with
+  the owning `binding` and `producer: { agentRunId, displayName }` (for a team the member's name). `reason` is
+  `destroyed_by_agent`, `idle`, `removed_by_application`, `application_stopped` or `node_restarted`. Delivery is at
+  least once, like every execution event: deduplicate by `event.eventId`. Only a computer that was ready is reported:
+  a computer removed while it started gives no event. After a crash of AutoByteus, a `COMPUTER_REMOVED`
+  (`node_restarted`) may name a computer whose `COMPUTER_READY` your backend never received, and a computer that was being
+  removed at that moment gives no `COMPUTER_REMOVED`. Events alone are therefore not your list: after your backend starts,
+  compare what it stored with `context.computers.list()`. Without these handlers the events are acknowledged and
+  dropped, so an application that does not use computers is not affected.
+- **Stop and removal.** When the user stops your application its computers are removed (`application_stopped`,
+  delivered to your backend when the application runs again); when its package is removed they are removed without an
+  event, and so are a run's computers when you [delete the run](#delete-the-runs-your-application-started).
+- **Limits** are AutoByteus's: 4 computers and 4 screens at a time on a node, shared by every agent and application.
+  A computer unused for 30 minutes is removed (`idle`); a screen in `control` mode counts as use, one in `view` does
+  not.
+- **Studio only.** A standalone host has no computers: the page's `list()` and the backend's `list()` and `remove()`
+  throw `ApplicationComputersError` with code `COMPUTERS_NEED_STUDIO`, and the agent's `create_computer` refuses as
+  it does there today. Develop a computer application with `pnpm dev:studio`.
+- **Errors.** The page's `list()` throws `ApplicationComputersError` with `COMPUTERS_NEED_STUDIO` (standalone) or
+  `COMPUTERS_UNAVAILABLE` (an AutoByteus without computers for applications, one that cannot be reached, or a refusal).
+- **Trust.** A computer runs what the agent runs; the user can watch and take control of its screen in Studio's
+  Computers tab and in your page. Treat what an agent reads on a web page as untrusted input, as everywhere.
+- **Versions.** Computers need an SDK release later than 0.1.3 and an AutoByteus later than 1.5.16-beta.2; the SDK
+  release adds its row to the [table above](#versions-and-compatibility). Until then only applications built from this
+  repository's SDK sources have them. An application built with an older SDK is not affected. A page built with the new SDK on an
+  older AutoByteus gets `COMPUTERS_UNAVAILABLE` from `list()` and `connection-failed` from a screen, and an older
+  backend host does not offer `context.computers`: say which AutoByteus version your application needs.
 
 ## Runtime skill access
 

@@ -1,0 +1,1237 @@
+# IMP-03 (autobyteus-752)
+# Command: pnpm -C autobyteus-server-ts test:unit
+# Commit: the working tree later committed as aca4dc3851 (on c92cc8895d); before the architecture test fix (IMP-04)
+# Environment: macOS 25.5 (arm64), Node 22, pnpm 10.28.2
+# Date: 2026-12-08
+
+
+> autobyteus-server-ts@0.1.1 test:unit /Users/normy/autobyteus_org/autobyteus-worktrees/computers-for-applications-752/autobyteus-server-ts
+> vitest run tests/unit tests/app-data-migrations tests/architecture tests/agent-work-journal --exclude "**/*.integration.test.ts"
+
+
+ RUN  v4.1.12 /Users/normy/autobyteus_org/autobyteus-worktrees/computers-for-applications-752/autobyteus-server-ts
+
+Prisma schema loaded from prisma/schema.prisma
+Datasource "db": SQLite database "test.db" at "file:/Users/normy/autobyteus_org/autobyteus-worktrees/computers-for-applications-752/autobyteus-server-ts/tests/.tmp/server-data/db/test.db"
+
+Applying migration `20260203074245_init`
+Applying migration `20260208094000_add_external_channel_tables`
+Applying migration `20260209174500_add_channel_message_receipt_turn_id`
+Applying migration `20260209213000_remove_agent_conversation_tables`
+Applying migration `20260210101500_add_agent_avatar`
+Applying migration `20260210192000_add_agent_team_avatar`
+Applying migration `20260211214500_add_sync_columns_and_tombstones`
+Applying migration `20260212070000_remove_workflow_definition`
+Applying migration `20260309103000_add_channel_binding_launch_preset`
+Applying migration `20260310153000_add_channel_binding_team_definition_id`
+Applying migration `20260331102000_remove_channel_bindings_table`
+Applying migration `20260331130000_receipt_lifecycle_and_remove_channel_idempotency`
+Applying migration `20260517090000_add_app_data_migration_records`
+Applying migration `20260624090000_add_token_usage_ledger_events`
+Applying migration `20260625193000_token_usage_component_pricing_explainability`
+Applying migration `20260629120000_add_token_usage_display_fields`
+Applying migration `20260702093000_token_usage_execution_address`
+Applying migration `20260726090000_add_secret_vault`
+Applying migration `20260730090000_add_token_usage_provider_name`
+Applying migration `20260801090000_token_usage_member_display_name`
+Applying migration `20260814090000_team_run_execution_tree_v1`
+Applying migration `20260819090000_add_token_usage_run_records`
+Applying migration `20260820090000_redesign_app_data_migration_summary`
+Applying migration `20260822090000_add_token_usage_analytics`
+Applying migration `20260923130000_add_claude_sdk_usage_state`
+Applying migration `20260924120000_remove_external_channel_tables`
+Applying migration `20261009120000_token_meter_context_readings`
+
+Database reset successful
+
+The following migration(s) have been applied:
+
+migrations/
+  └─ 20260203074245_init/
+    └─ migration.sql
+  └─ 20260208094000_add_external_channel_tables/
+    └─ migration.sql
+  └─ 20260209174500_add_channel_message_receipt_turn_id/
+    └─ migration.sql
+  └─ 20260209213000_remove_agent_conversation_tables/
+    └─ migration.sql
+  └─ 20260210101500_add_agent_avatar/
+    └─ migration.sql
+  └─ 20260210192000_add_agent_team_avatar/
+    └─ migration.sql
+  └─ 20260211214500_add_sync_columns_and_tombstones/
+    └─ migration.sql
+  └─ 20260212070000_remove_workflow_definition/
+    └─ migration.sql
+  └─ 20260309103000_add_channel_binding_launch_preset/
+    └─ migration.sql
+  └─ 20260310153000_add_channel_binding_team_definition_id/
+    └─ migration.sql
+  └─ 20260331102000_remove_channel_bindings_table/
+    └─ migration.sql
+  └─ 20260331130000_receipt_lifecycle_and_remove_channel_idempotency/
+    └─ migration.sql
+  └─ 20260517090000_add_app_data_migration_records/
+    └─ migration.sql
+  └─ 20260624090000_add_token_usage_ledger_events/
+    └─ migration.sql
+  └─ 20260625193000_token_usage_component_pricing_explainability/
+    └─ migration.sql
+  └─ 20260629120000_add_token_usage_display_fields/
+    └─ migration.sql
+  └─ 20260702093000_token_usage_execution_address/
+    └─ migration.sql
+  └─ 20260726090000_add_secret_vault/
+    └─ migration.sql
+  └─ 20260730090000_add_token_usage_provider_name/
+    └─ migration.sql
+  └─ 20260801090000_token_usage_member_display_name/
+    └─ migration.sql
+  └─ 20260814090000_team_run_execution_tree_v1/
+    └─ migration.sql
+  └─ 20260819090000_add_token_usage_run_records/
+    └─ migration.sql
+  └─ 20260820090000_redesign_app_data_migration_summary/
+    └─ migration.sql
+  └─ 20260822090000_add_token_usage_analytics/
+    └─ migration.sql
+  └─ 20260923130000_add_claude_sdk_usage_state/
+    └─ migration.sql
+  └─ 20260924120000_remove_external_channel_tables/
+    └─ migration.sql
+  └─ 20261009120000_token_meter_context_readings/
+    └─ migration.sql
+
+(node:48342) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:48670) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:48674) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:48991) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:49319) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:49320) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:49566) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:49641) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:49716) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:49976) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:50358) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:50362) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:50690) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:51025) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+[org-units-path-pass-cost] large Org (10 Teams, 40 agents, 40000 lines) + 200 agent runs + 120 Team members (~140 MB): 431 ms
+(node:51031) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ❯ tests/architecture/agent-provider-composition-boundaries.test.ts (13 tests | 1 failed) 7270ms
+     × keeps each supported root on one exact workspace, builder, Host, and authority family 6ms
+(node:51042) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:51043) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:51054) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:51057) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:51385) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:51386) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:51713) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:51718) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:51721) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:51722) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:52684) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:52687) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:52693) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:53014) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:53332) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:53503) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:53988) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:54314) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:54644) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:55286) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:55288) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:55601) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:55615) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:55623) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:55629) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:55960) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:55961) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+[autobyteus-565 measure] first page of a 2,500-message own list: 3.1 ms, 50 rows, 40 named
+(node:55969) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:56024) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:56028) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+{"protocol":"autobyteus.embedded-server.platform-fatal.v1","code":"APP_DATA_STARTUP_GATE_FAILED","summary":"Failed to run app data migrations: Error: migration state store unavailable","logPath":"/tmp/server-runtime-gate/logs/server.log"}
+(node:56044) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:56047) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:56050) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:56167) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:56172) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:56188) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:56190) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:56194) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:56217) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+[org-units-migration-cost] 10 Teams, 40 agents, 40000 lines (~9 MB): 198 ms
+(node:56551) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:56583) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:56895) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:56902) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:56906) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+[autobyteus-565 measure] read of a 2,500-message log from disk: 10.5 ms, 2500 messages
+(node:57552) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:57561) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:57879) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:58519) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:58542) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:58545) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:59595) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:59927) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:60204) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:60262) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:60269) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:60938) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:61003) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:61016) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:61353) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:61359) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:61717) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:62045) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:62645) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:62844) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:63004) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:63328) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:63680) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:64369) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:64375) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:64690) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:65010) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:65326) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:65332) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:65662) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:66302) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:66613) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:66926) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:66936) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:66937) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:66938) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:66953) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:66956) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:66963) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:66973) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:66976) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:66979) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:66983) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:66986) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:66994) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:67005) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:67007) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:67010) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:67011) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:67017) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:67018) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:67019) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:67033) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:67036) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:67040) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:67041) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:67073) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:67083) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:67085) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:67086) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:67093) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:67099) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:67117) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:67118) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:67120) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:67137) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:67138) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:67142) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:67143) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:67144) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:67146) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:67160) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:67161) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:67165) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:67177) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:67181) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:67182) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:67193) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:67195) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:67204) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:67217) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:67218) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:67232) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:67233) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:67235) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:67236) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:67239) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:67244) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:67245) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:67248) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:67256) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:67260) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:67264) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:67271) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:67608) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:67634) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:67640) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:67664) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:67702) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:67711) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:67714) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:67725) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:67730) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:67733) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:67757) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:67758) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:67760) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:67771) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:67772) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:67776) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:67779) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:67781) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:68103) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:68270) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:68275) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:68289) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:68305) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:68359) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:68360) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:68362) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:68402) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:68423) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:68434) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:68438) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:68439) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:68442) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:68452) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:68818) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:68821) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:68823) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:68825) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+{"event":"managed_compaction_all_exit","stage":"backend-construction","completedTurns":0,"error":{"category":"Error","code":null,"status":null,"condition":null},"parentRequests":[],"parentResponses":[],"summaryRequests":[],"summaryResponses":[],"events":[]}
+{"event":"managed_compaction_all_exit","stage":"backend-construction","completedTurns":0,"error":{"category":"Error","code":null,"status":null,"condition":null},"parentRequests":[],"parentResponses":[],"summaryRequests":[],"summaryResponses":[],"events":[]}
+(node:68826) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:68832) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:68851) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:69168) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:69178) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:69201) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:69207) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:69605) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:69611) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:69632) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:69635) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:69642) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:69990) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:70004) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:70008) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:70009) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:70015) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:70032) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:70033) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:71042) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:72081) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:72351) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:72422) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:72431) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:72451) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:72664) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:72788) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:72801) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:72803) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:72813) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:72819) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:72820) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:72821) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:72823) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:72830) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:72844) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:72847) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:73157) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:73182) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:73184) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:73185) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:73188) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:73200) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:73215) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:73217) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:73228) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:73233) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:73237) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:73562) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:73945) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:74231) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:74236) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:74598) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:74916) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:74937) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:74951) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:74955) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:74962) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:74963) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:74974) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:74978) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:74992) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:75011) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:75054) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:75127) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:75131) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:75150) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:75152) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:75155) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:75508) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:75514) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:75575) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:75591) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:75642) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:75645) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:75646) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:75662) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:75666) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:75708) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:75742) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:75757) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:75817) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:76163) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:78846) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:78867) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:78921) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:79177) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:79188) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:79194) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:79220) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:79229) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:79236) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:79240) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:79612) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:79935) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:79988) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:79996) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:80030) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:80051) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:80052) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:80078) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:80085) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:80092) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:80107) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:80158) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:82794) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:82795) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:83135) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:83136) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:83502) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:83532) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:83534) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:83542) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:83557) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+runtime-bootstrap-console-check
+runtime-bootstrap-fastify-check
+runtime-bootstrap-info-should-appear
+runtime-bootstrap-debug-should-appear
+(node:83581) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:83632) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:83825) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:83832) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:83838) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:83858) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:83883) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:83954) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:84284) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:84435) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:84480) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:84521) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:84524) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:85213) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:85552) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:85574) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:85943) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:86806) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:87450) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:87470) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:87487) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/architecture/agent-provider-composition-boundaries.test.ts > agent provider composition boundaries > keeps each supported root on one exact workspace, builder, Host, and authority family
+AssertionError: expected 'import { createCredentialProxyHost, t…' to match /buildApplicationPlatformRuntime\(\{[\…/
+
+- Expected:
+/buildApplicationPlatformRuntime\(\{[\s\S]*?agentToolMcpSessionAuthorities:[\s\S]*?agentProviderFactoryBuilder,[\s\S]*?workspaceManager,/
+
++ Received:
+"import { createCredentialProxyHost, type CredentialProxyHost } from \"../credential-proxy/credential-proxy-host.js\";
+import type { ListenAddress } from \"../server-addressing/listen-address.js\";
+import { composeRemoteFiles } from \"./remote-files-composition.js\";
+import { setProcessProviderRelayAccess } from \"../credential-proxy/provider-relays/provider-relay-process-access.js\";
+import { NativeCommandShutdown } from \"./native-command-shutdown.js\";
+import fastify, { LogController, type FastifyInstance } from \"fastify\";
+import { installClientConnectionClose } from \"../shutdown/client-connection-close.js\";
+import multipart from \"@fastify/multipart\";
+import websocket from \"@fastify/websocket\";
+import type { AppConfig } from \"../config/app-config.js\";
+import type { LoggingConfig } from \"../config/logging-config.js\";
+import { getFastifyLoggerOptions } from \"../logging/runtime-logger-bootstrap.js\";
+import { registerHttpAccessLogPolicy } from \"../logging/http-access-log-policy.js\";
+import { SERVER_ROUTE_PARAM_MAX_LENGTH } from \"../api/fastify-runtime-config.js\";
+import { registerMcpGatewayRoutes } from \"../mcp-gateway/mcp-gateway-routes.js\";
+import { registerRemoteAccessHostGate } from \"../api/security/remote-access-host-gate.js\";
+import { registerNodeAccessPlugin } from \"../api/security/node-access-plugin.js\";
+import { startNodeAccess, type NodeAccess } from \"./node-access-composition.js\";
+import { registerMobileWebStaticRoutes } from \"../api/static/mobile-web.js\";
+import { registerRestRoutes } from \"../api/rest/index.js\";
+import { registerWebsocketRoutes } from \"../api/websocket/index.js\";
+import { registerGraphql } from \"../api/graphql/index.js\";
+import { ApplicationPackageRegistryService } from \"../application-packages/services/application-package-registry-service.js\";
+import { ApplicationCapabilityService } from \"../application-capability/services/application-capability-service.js\";
+import type { ApplicationPlatformRuntime } from \"../application-platform/runtime/application-platform-runtime.js\";
+import { configureStudioApplicationApiServices } from \"../api/graphql/studio-application-api-services.js\";
+import {
+  createAgentToolsMcpHost,
+  type AgentToolsMcpHost,
+} from \"../agent-tools/mcp/agent-tools-mcp-host.js\";
+import type { ScopedAgentToolMcpSessionAuthority } from \"../agent-tools/mcp/agent-tool-mcp-session-authority.js\";
+import { getGeneralProcessPublishedArtifactPublisher } from \"../services/published-artifacts/published-artifact-publication-service.js\";
+import { StudioRunModelConfigService } from \"../run-history/services/studio-run-model-config-service.js\";
+import { createStudioPackageServices } from \"./studio-package-services.js\";
+import { composeStudioRemoteCollaboration, createLateRemoteCollaborationBinding } from \"./remote-collaboration-composition.js\";
+import { createLateApplicationHost } from \"./late-application-host.js\";
+import { composeComputers } from \"./computer-composition.js\";
+import { createStudioApplicationServices } from \"./studio-application-services.js\";
+import { createCollaborationRootResolver } from \"./collaboration-root-resolver.js\";
+import { composeRunningAgents } from \"./running-agents-composition.js\";
+import { RunOwnAgentsReader } from \"../run-history/store/run-own-agents-reader.js\";
+import { composeCollaboration, composeTaskSide, type Collaboration } from \"./collaboration-composition.js\";
+import { ClosedDelegations } from \"../remote-collaboration/inbound/closed-delegations.js\";
+import type { RootExecutionIdentity } from \"../agent-collaboration/execution/domain/root-execution-identity.js\";
+import { createAgentStreamHandler } from \"../services/agent-streaming/agent-stream-handler.js\";
+import { composeRestartResume, type RestartResume } from \"./restart-resume-composition.js\";
+import { RestartReminderService } from \"../restart-resume/restart-reminder-service.js\";
+import { restartReminderRecordPath } from \"../restart-resume/restart-reminder-record.js\";
+import { getStandaloneAgentRunRootManager } from \"../standalone-agent-run-root/services/standalone-agent-run-root-manager.js\";
+import {
+  createGeneralProcessRunSupervisor,
+  type GeneralProcessRunSupervisor,
+} from \"../agent-execution/runtime/general-process-run-supervisor.js\";
+import { createHostDefinitionServices } from \"./host-definition-services.js\";
+import { getWorkspaceManager } from \"../workspaces/workspace-manager.js\";
+import { getModelCatalogService } from \"../llm-management/services/model-catalog-service.js\";
+import { RunModelSelectionService } from \"../llm-management/services/run-model-selection-service.js\";
+import { getModelAvailabilityService } from \"../llm-management/services/model-availability-service.js\";
+import { getCodexAppServerClientManager } from \"../runtime-management/codex/client/codex-app-server-client-manager.js\";
+import { createProcessAgentProviderFactoryBuilder } from \"./create-process-agent-provider-factory-builder.js\";
+import { createContextFilePathEnvironment } from \"../context-files/domain/context-file-path-environment.js\";
+import { getActiveCollaborationRootDirectory } from \"../agent-collaboration/execution/services/active-collaboration-root-directory.js\";
+import { composeAgentPackageDefinitionFeed, type AgentPackageDefinitionFeed } from \"./agent-package-definition-feed-composition.js\";
+import { closeStudioProcessResources, stopStudioFileWatchesForProcessExit, type StudioApiHandle } from \"./studio-process-resources.js\";
+import { createPlatformNoticeSources, type PlatformNoticeSources } from \"./platform-notice-sources.js\";
+import { getMcpConfigService } from \"../mcp-server-management/services/mcp-config-service.js\";
+import { getWorkJournalService } from \"../agent-work-journal/services/work-journal-service.js\";
+import {
+  createEpisodicCatalog, releaseProcessEpisodicCatalog, setProcessEpisodicCatalog, type EpisodicCatalog,
+} from \"../agent-episodic-catalog/services/episodic-catalog.js\";
+import { readPendingRuntimeHandover } from \"../agent-memory/services/runtime-handover-reader.js\";
+import { RuntimeSwitchRecorder } from \"../agent-memory/services/runtime-switch-recorder.js\";
+import { RuntimeHandoverNoticeService } from \"../runtime-handover-notices/services/runtime-handover-notice-service.js\";
+import { AgentRunPlatformNotices } from \"../agent-execution/domain/agent-run-platform-notices.js\";
+import { composeUpdateNotifications, type UpdateNotifications } from \"./update-notifications-composition.js\";
+import { composeAgentRuntimeStatus, type AgentRuntimeStatusHandle } from \"./agent-runtime-status-composition.js\";
+import { composeModelRouting } from \"./model-routing-composition.js\";
+import { composeRunEvents } from \"./run-events-composition.js\";
+import { composeNodeExtensions } from \"./extensions-composition.js\";
+import { composePrivateNetwork, type PrivateNetwork } from \"./private-network-composition.js\";
+import type { ExtensionManager } from \"../extensions/services/extension-manager.js\";
+import { ApplicationPageTokens } from \"../application-platform/page-access/application-page-tokens.js\";
+
+export type StudioServer = Readonly<{
+  fastify: FastifyInstance;
+  agentToolsMcpHost: AgentToolsMcpHost;
+  /** The loopback credential proxy for integrations; listened next to the Agent Tools MCP host. */
+  credentialProxyHost: CredentialProxyHost;
+  applicationRuntime: ApplicationPlatformRuntime;
+  packageRegistryService: ApplicationPackageRegistryService;
+  /** autobyteus-285: the busy-run recorder (shutdown) and the resumer (startup). */
+  restartResume: RestartResume;
+  /** Process shutdown only, right before the close: ends the file watches and leaves their OS watches to the exit. */
+  stopFileWatchesForProcessExit(): void;
+  /** autobyteus-516: the node's extensions; started after listen, stopped with the process resources. */
+  extensions: ExtensionManager;
+}>;
+
+export const buildStudioServer = async (input: {
+  appConfig: AppConfig;
+  loggingConfig: LoggingConfig;
+  listen?: ListenAddress; // autobyteus-661: `--host`/`--port`; access codes offer only an address listened on
+  onCleanupOwnershipTransferred?: (close: () => Promise<void>) => void;
+}): Promise<StudioServer> => {
+  const nativeShutdown = new NativeCommandShutdown();
+  const packages = createStudioPackageServices(input.appConfig);
+  const hostDefinitionServices = createHostDefinitionServices({
+    appConfig: input.appConfig,
+    bundleService: packages.bundleService,
+  });
+  let agentPackageDefinitionFeed: AgentPackageDefinitionFeed | null = null;
+  try {
+    agentPackageDefinitionFeed = await composeAgentPackageDefinitionFeed({ definitions: hostDefinitionServices });
+  } catch (error) {
+    await nativeShutdown.close(async () => { hostDefinitionServices.close(); });
+    throw error;
+  }
+  // Startup logs unavailable definitions; it is never blocked by the agent package definitions (BEH-008).
+  try {
+    const definitionProblems = (await hostDefinitionServices.definitionAdmissionService.scan())
+      .filter((result) => result.status === \"unavailable\");
+    for (const diagnostic of definitionProblems) {
+      console.warn(`DEFINITION_ADMISSION_UNAVAILABLE:${diagnostic.subjectKind}:${diagnostic.definitionId ?? \"unknown\"}:${diagnostic.code}:${diagnostic.definitionPath}`);
+    }
+  } catch (error) {
+    console.warn(\"DEFINITION_ADMISSION_STARTUP_SCAN_FAILED\", error);
+  }
+  let agentToolsMcpHost: AgentToolsMcpHost | null = null;
+  let credentialProxyHost: CredentialProxyHost | null = null;
+  let generalProcessAuthority: ScopedAgentToolMcpSessionAuthority | null = null;
+  let generalProcessRunSupervisor: GeneralProcessRunSupervisor | null = null;
+  let platformNotices: PlatformNoticeSources | null = null;
+  let updateNotifications: UpdateNotifications | null = null;
+  let studioApiHandle: StudioApiHandle | null = null;
+  let agentRuntimeStatus: AgentRuntimeStatusHandle | null = null;
+  let applicationRuntime: ApplicationPlatformRuntime | null = null;
+  let releaseRemoteCollaboration: (() => void) | null = null;
+  let collaboration: Collaboration | null = null;
+  let nodeAccess: NodeAccess | null = null;
+  let releaseModelRouting: (() => void) | null = null;
+  let releaseRunEvents: (() => void) | null = null;
+  let episodicCatalog: EpisodicCatalog | null = null;
+  let extensions: ExtensionManager | null = null;
+  let privateNetwork: PrivateNetwork | null = null;
+  let processResourcesClosed = false;
+  const closeProcessResources = async (): Promise<void> => {
+    if (processResourcesClosed) return;
+    processResourcesClosed = true;
+    await extensions?.stopAll();
+    await privateNetwork?.close();
+    await episodicCatalog?.stop();
+    if (episodicCatalog) releaseProcessEpisodicCatalog(episodicCatalog);
+    await nodeAccess?.close();
+    releaseRemoteCollaboration?.();
+    collaboration?.release();
+    releaseModelRouting?.();
+    releaseRunEvents?.();
+    await closeStudioProcessResources({
+      hostDefinitionServices,
+      agentPackageDefinitionFeed,
+      agentToolsMcpHost,
+      credentialProxyHost,
+      generalProcessAuthority,
+      generalProcessRunSupervisor,
+      platformNotices,
+      updateNotifications,
+      studioApiHandle,
+      agentRuntimeStatus,
+    });
+  };
+
+  const stopFileWatchesForProcessExit = (): void => stopStudioFileWatchesForProcessExit({ agentPackageDefinitionFeed, platformNotices });
+  // The process-shutdown cleanup until the app exists: the process exits after it.
+  input.onCleanupOwnershipTransferred?.(() => {
+    stopFileWatchesForProcessExit();
+    return nativeShutdown.close(async () => {
+      try { await applicationRuntime?.lifecycle.stop(); } finally { await closeProcessResources(); }
+    });
+  });
+
+  try {
+    const workspaceManager = getWorkspaceManager();
+    const contextFilePathEnvironment = createContextFilePathEnvironment({
+      appDataDir: input.appConfig.getAppDataDir(),
+      baseUrl: input.appConfig.getBaseUrl(),
+    });
+    const remote = createLateRemoteCollaborationBinding(); // FU-011: composed below, after the run services; read on use
+    const applicationRuns = createLateApplicationHost(workspaceManager); // autobyteus-732: the app runtime is composed after the run services
+    // autobyteus-587: the node's received files and the outgoing files of cross-node messages and delegations.
+    const files = composeRemoteFiles({ appDataDir: input.appConfig.getAppDataDir(), memoryDir: input.appConfig.getMemoryDir(),
+      channel: remote.channel, workspaces: workspaceManager });
+    agentToolsMcpHost = createAgentToolsMcpHost({
+      loggingConfig: input.loggingConfig,
+      peerDiscovery: remote.discovery,
+    });
+    const currentCredentialProxyHost = credentialProxyHost = createCredentialProxyHost({
+      agentDefinitions: hostDefinitionServices.agentDefinitionService,
+      peerRelayClient: remote.peerRelays,
+    });
+    // Before it listens: the model catalog and runtime availability read it (discovery waits for the listener).
+    setProcessProviderRelayAccess(credentialProxyHost.providerRelayAccess);
+    const agentProviderFactoryBuilder = createProcessAgentProviderFactoryBuilder({
+      workspaceManager, nativeCommandProcessScope: nativeShutdown.scope,
+    });
+    const modelCatalogService = getModelCatalogService();
+    const modelSelectionValidator = new RunModelSelectionService(modelCatalogService, getModelAvailabilityService());
+    const generalAssembly = agentToolsMcpHost.sessionAuthorities.begin({
+      scopeIdentity: \"general-process\",
+    });
+    generalProcessAuthority = generalAssembly.complete({
+      executionCapabilities: {
+        publishedArtifactPublisher: getGeneralProcessPublishedArtifactPublisher(),
+        applicationAgentTools: null,
+      },
+      assertExecutionCapabilitiesReady: () => undefined,
+    });
+    // autobyteus-461 SR-047 steps 1–2: the Task records, the tree, the run side's records (steps 4–8 follow the run services).
+    const taskSide = await composeTaskSide({ appDataDir: input.appConfig.getAppDataDir(), memoryDir: input.appConfig.getMemoryDir() });
+    // autobyteus-493: the run services (steps 3–8) tell the episodic catalogs about deletes; they start after step 8.
+    const currentEpisodicCatalog = episodicCatalog = createEpisodicCatalog({ memoryDir: input.appConfig.getMemoryDir(),
+      journals: getWorkJournalService(), tasks: taskSide.tree });
+    // autobyteus-554: the Memory page's explorer reads it per request (set before the HTTP server serves; released at close).
+    setProcessEpisodicCatalog(currentEpisodicCatalog);
+    // autobyteus-591 DN-5: the runs peers started here and then closed, read once (the remote handlers and the run list use it).
+    const closedDelegations = ClosedDelegations.inAppDataDir(input.appConfig.getAppDataDir());
+    await closedDelegations.load();
+    // A committed run delete tells the episodic catalogs, and leaves the closed record (ARCH-REV-004 note 1).
+    const deletedRuns = { runDeleted: (root: RootExecutionIdentity) => { currentEpisodicCatalog.runDeleted(root); closedDelegations.runDeleted(root); } };
+    platformNotices = createPlatformNoticeSources({
+      agentDefinitionService: hostDefinitionServices.agentDefinitionService,
+      definitionChanges: hostDefinitionServices.agentDefinitionChanges,
+      configuredMcpTools: getMcpConfigService().toolChanges, integrationRunAccess: credentialProxyHost.runAccess,
+    });
+    // autobyteus-448: the pending restart reminders, for the notice slot now and the restart resumer below.
+    const restartReminders = new RestartReminderService({ recordPath: restartReminderRecordPath(input.appConfig.getAppDataDir()) });
+    // autobyteus-646: the run event hub, its exhaustion view and the usage-limit detector (a run-lifecycle observer).
+    const runEvents = await composeRunEvents({ appDataDir: input.appConfig.getAppDataDir() });
+    releaseRunEvents = runEvents.close;
+    const runtimeHandoverNotices = new RuntimeHandoverNoticeService({
+      journals: getWorkJournalService(),
+      readPending: readPendingRuntimeHandover,
+    });
+    generalProcessRunSupervisor = createGeneralProcessRunSupervisor({
+      memoryDir: input.appConfig.getMemoryDir(),
+      contextFilePathEnvironment,
+      agentDefinitionService: hostDefinitionServices.agentDefinitionService,
+      agentTeamDefinitionService: hostDefinitionServices.agentTeamDefinitionService,
+      agentOrgDefinitionService: hostDefinitionServices.agentOrgDefinitionService,
+      definitionAdmissionService: hostDefinitionServices.definitionAdmissionService,
+      workspaceManager,
+      agentProviderFactoryBuilder,
+      agentToolMcpSessionAuthority: generalProcessAuthority,
+      integrationRunAccess: credentialProxyHost.runAccess,
+      providerRelayAccess: credentialProxyHost.providerRelayAccess,
+      runPasses: credentialProxyHost.runPasses,
+      modelSelectionValidator,
+      taskRecords: taskSide.taskRecords, delegationIndex: taskSide.tree, viewStreams: taskSide.viewStreams, episodicCatalog: deletedRuns,
+      orgContainers: taskSide.containers,
+      // One notice slot: the agent runtime hand-over first (a pending tool list notice must not delay it by one input),
+      // then the restart reminder, tool list updates, skill notices and background task notices (one notice per input).
+      platformInputNotices: new AgentRunPlatformNotices([runtimeHandoverNotices, restartReminders, ...platformNotices.sources, runEvents.detector, taskSide.agentActivity]),
+      definitionChanges: hostDefinitionServices.agentDefinitionChanges, teamChangeNotices: platformNotices.teamChangeNotices,
+      runtimeSwitching: { memory: new RuntimeSwitchRecorder() },
+      remoteChannel: remote.channel, peerDiscovery: remote.discovery,
+      receivedFiles: files.receivedFiles, applicationHost: applicationRuns,
+    });
+    generalProcessAuthority = null;
+    // One root resolution for inbound remote messages and restart resume (autobyteus-285 D5).
+    const rootResolver = createCollaborationRootResolver({ standaloneRoots: getStandaloneAgentRunRootManager(),
+      teamRuns: generalProcessRunSupervisor.teamRunService, orgRuns: generalProcessRunSupervisor.agentOrgRunService });
+    // autobyteus-492: this node's running agents, used by the peer receiver and gateway and by messages between runs.
+    const running = composeRunningAgents({ memoryDir: input.appConfig.getMemoryDir(), tempWorkspaceDir: input.appConfig.getTempWorkspaceDir(),
+      activeRoots: getActiveCollaborationRootDirectory(), runs: generalProcessRunSupervisor, agentDefinitions: hostDefinitionServices.agentDefinitionService });
+    const remoteCollaboration = composeStudioRemoteCollaboration({
+      appDataDir: input.appConfig.getAppDataDir(), memoryDir: input.appConfig.getMemoryDir(),
+      tempWorkspaceDir: input.appConfig.getTempWorkspaceDir(),
+      agentRuns: generalProcessRunSupervisor.agentRunService,
+      teamRuns: generalProcessRunSupervisor.teamRunService,
+      orgRuns: generalProcessRunSupervisor.agentOrgRunService,
+      rootResolver,
+      running,
+      receivedFiles: files.receivedFiles,
+      closedDelegations,
+      taskResources: taskSide.resources,
+    });
+    const computers = composeComputers({ appDataDir: input.appConfig.getAppDataDir(), remote: remoteCollaboration.services,
+      relayOffer: () => currentCredentialProxyHost.relayOffer() });
+    releaseRemoteCollaboration = () => { computers.release(); remoteCollaboration.release(); };
+    remote.bind(remoteCollaboration.services);
+    // autobyteus-461 SR-047 steps 4–8: the Task service, delegation and messages between runs, the views' owners, their consumers.
+    const currentCollaboration = collaboration = await composeCollaboration({ memoryDir: input.appConfig.getMemoryDir(), taskSide,
+      runs: generalProcessRunSupervisor, rootResolver, activeRoots: getActiveCollaborationRootDirectory(), remoteChannel: remote.channel, episodicCatalog: deletedRuns,
+      outgoingFiles: files.outgoingFiles, running, closedDelegations, applicationRunVisibility: applicationRuns.runVisibility });
+    // autobyteus-587 RF-10: the startup sweep of received files no run uses and of uploads abandoned for 24 hours.
+    void files.receivedFiles.sweep().catch((error: unknown) =>
+      console.warn(`Received files were not swept at startup: ${error instanceof Error ? error.message : String(error)}`));
+    currentEpisodicCatalog.start({ taskTitles: currentCollaboration.tasks });
+    // autobyteus-437: the node access gate (every request needs a credential) and its credential services.
+    const currentNodeAccess = nodeAccess = await startNodeAccess({ appDataDir: input.appConfig.getAppDataDir(), remoteCollaboration: remoteCollaboration.services, listen: input.listen });
+    const restartResume = composeRestartResume({ appDataDir: input.appConfig.getAppDataDir(), rootResolver, tree: taskSide.tree, closedTasks: taskSide.closedTasks,
+      orgHistory: generalProcessRunSupervisor.agentOrgRunHistoryCatalogService, reminders: restartReminders,
+      running: running.runningAgents, runFiles: new RunOwnAgentsReader(input.appConfig.getMemoryDir()) });
+    const applicationServices = createStudioApplicationServices({
+      appConfig: input.appConfig, taskSide,
+      packages,
+      definitions: hostDefinitionServices,
+      agentToolsMcpHost,
+      agentProviderFactoryBuilder,
+      workspaceManager,
+      contextFilePathEnvironment,
+      modelCatalogService,
+      modelSelectionValidator,
+      providerRelayAccess: credentialProxyHost.providerRelayAccess,
+      runPasses: credentialProxyHost.runPasses,
+      remote,
+      receivedFiles: files.receivedFiles,
+      computers: computers.manager,
+    });
+    const currentApplicationRuntime = applicationServices.applicationRuntime;
+    applicationRuntime = currentApplicationRuntime; applicationRuns.bind(currentApplicationRuntime.hostManagement);
+    // autobyteus-752 DS-009: the computer sweeps start once the application side listens to the computers.
+    void computers.manager.start();
+    const runModelConfigService = new StudioRunModelConfigService({
+      modelSelectionService: modelSelectionValidator,
+      applicationRunOwnership: currentApplicationRuntime.hostManagement.runOwnership,
+      agentResumeConfigService: generalProcessRunSupervisor.agentRunResumeConfigService,
+      teamResumeConfigService: generalProcessRunSupervisor.teamRunHistoryService,
+      agentRunService: generalProcessRunSupervisor.agentRunService,
+      teamRunService: generalProcessRunSupervisor.teamRunService,
+      launchSaved: (run) => currentCollaboration.rowChanged(run),
+    });
+    studioApiHandle = configureStudioApplicationApiServices({
+      bundleService: packages.bundleService,
+      capabilityService: new ApplicationCapabilityService({
+        applicationBundleService: packages.bundleService,
+      }),
+      packageQueries: packages.packageRegistryService,
+      packageCommands: applicationServices.packageCommandService,
+      applicationListing: applicationServices.applicationListingService, applicationAgentActivity: currentApplicationRuntime.queries.agentActivity,
+      agentDefinitionService: hostDefinitionServices.agentDefinitionService,
+      agentTeamDefinitionService: hostDefinitionServices.agentTeamDefinitionService,
+      agentOrgDefinitionService: hostDefinitionServices.agentOrgDefinitionService,
+      agentRunService: generalProcessRunSupervisor.agentRunService,
+      teamRunService: generalProcessRunSupervisor.teamRunService,
+      agentOrgRunService: generalProcessRunSupervisor.agentOrgRunService,
+      definitionAdmissionService: hostDefinitionServices.definitionAdmissionService,
+      collaborationRootHistoryService: generalProcessRunSupervisor.collaborationRootHistoryService,
+      runModelConfigService,
+      runTree: currentCollaboration.runTree, delegatedRunAgents: currentCollaboration.delegatedRunAgents,
+      runViewStreams: taskSide.viewStreams,
+    });
+    agentRuntimeStatus = composeAgentRuntimeStatus({
+      codexClientManager: getCodexAppServerClientManager(),
+      applicationActiveAgentRuns: currentApplicationRuntime.hostManagement.activeAgentRuns,
+    });
+    // autobyteus-32: the node's Model Routing (it reads the runtime report composed just above).
+    releaseModelRouting = composeModelRouting({ appDataDir: input.appConfig.getAppDataDir(), modelSelectionValidator }).close;
+    // autobyteus-646: the usage-limit switch, once the roots and Model Routing are composed.
+    runEvents.startSwitching({ appDataDir: input.appConfig.getAppDataDir(), memoryDir: input.appConfig.getMemoryDir(), rootResolver,
+      agentDefinitions: hostDefinitionServices.agentDefinitionService });
+    // After the runtime status: the background pass checks and updates the runtimes through it (AR-006).
+    updateNotifications = composeUpdateNotifications({ runtimes: agentRuntimeStatus.service });
+    const nodeExtensions = extensions = composeNodeExtensions(input.appConfig.getAppDataDir());
+
+    const app = fastify({
+      logger: getFastifyLoggerOptions(input.loggingConfig),
+      logController: new LogController({ disableRequestLogging: true }),
+      routerOptions: { maxParamLength: SERVER_ROUTE_PARAM_MAX_LENGTH },
+    });
+    nativeShutdown.install(app);
+    privateNetwork = await composePrivateNetwork({ dataDir: input.appConfig.getAppDataDir(), httpServer: () => app.server, extensions: nodeExtensions,
+      remoteCollaboration: remoteCollaboration.services });
+    app.addHook(\"onClose\", async () => nativeShutdown.close(async () => {
+      try {
+        await currentApplicationRuntime.lifecycle.stop();
+      } finally {
+        await closeProcessResources();
+      }
+    }));
+    try {
+      registerHttpAccessLogPolicy(app, {
+        mode: input.loggingConfig.httpAccessLogMode,
+        includeNoisyRoutes: input.loggingConfig.includeNoisyHttpAccessRoutes,
+      });
+      // First, so its onRequest hook marks every upgrade: only a marked upgrade's socket is destroyed when a
+      // later hook refuses it.
+      await app.register(websocket);
+      // The node's first request rule: before the MCP gateway hook, CORS preflights and the origin/access hook.
+      registerRemoteAccessHostGate(app);
+      await registerMcpGatewayRoutes(app, { accessGate: currentNodeAccess.mcpGatewayAccess });
+      // The plugin's own file limit is the app's body limit, 1 MiB (`@fastify/multipart` uses `bodyLimit` when no
+      // `limits.fileSize` is given). So each multipart route must pass its own `request.file({ limits: { fileSize } })`:
+      // the context-file routes pass `CONTEXT_FILE_MULTIPART_FILE_SIZE` (Infinity: no cap), the avatar route 25 MiB.
+      await app.register(multipart);
+      await registerNodeAccessPlugin(app, currentNodeAccess.gate);
+      await registerMobileWebStaticRoutes(app);
+      const pageTokens = new ApplicationPageTokens(); // one per process: a restart makes new application page tokens
+      await app.register(
+        async (restApp) => registerRestRoutes(restApp, {
+          lifecycleReadiness: currentApplicationRuntime.lifecycle,
+          application: currentApplicationRuntime.rest,
+          nodeAccess: currentNodeAccess, remoteCollaboration: remoteCollaboration.services,
+          providerRelayPeerHandler: currentCredentialProxyHost.providerRelayPeerHandler,
+          extensions: nodeExtensions, applicationPackages: applicationServices.packageCommandService, privateNetwork: privateNetwork ?? undefined, pageTokens,
+          computers: computers.manager }),
+        { prefix: \"/rest\" },
+      );
+      await registerWebsocketRoutes(app, {
+        lifecycleReadiness: currentApplicationRuntime.lifecycle, application: currentApplicationRuntime.realtime,
+        agentOrgRunService: generalProcessRunSupervisor.agentOrgRunService,
+        teamRunService: generalProcessRunSupervisor.teamRunService, standaloneRoots: generalProcessRunSupervisor.standaloneRootManager,
+        agentPackageDefinitionChangeHub: agentPackageDefinitionFeed.hub,
+        views: currentCollaboration.views, runStatus: currentCollaboration.runStatus, pageTokens,
+        remoteChannel: remoteCollaboration.services.client,
+        agentStreamHandler: createAgentStreamHandler(generalProcessRunSupervisor.agentRunCommandCoordinator), computers: computers.manager,
+      });
+      await registerGraphql(app, { extensions: nodeExtensions });
+      // Last preClose hook: after the native drain and the WebSocket plugin's client close (AR-003).
+      installClientConnectionClose(app);
+      return Object.freeze({
+        fastify: app,
+        agentToolsMcpHost,
+        credentialProxyHost,
+        applicationRuntime: currentApplicationRuntime,
+        packageRegistryService: packages.packageRegistryService,
+        restartResume,
+        stopFileWatchesForProcessExit,
+        extensions: nodeExtensions,
+      });
+    } catch (error) {
+      await app.close();
+      throw error;
+    }
+  } catch (error) {
+    await nativeShutdown.close(async () => {
+      try { await applicationRuntime?.lifecycle.stop(); }
+      finally { await closeProcessResources(); }
+    });
+    throw error;
+  }
+};
+"
+
+ ❯ tests/architecture/agent-provider-composition-boundaries.test.ts:391:22
+    390|       expect(occurrences(source, "createProcessAgentProviderFactoryBui…
+    391|         .toBe(1);
+    392|       expect(source).toContain("createProcessAgentProviderFactoryBuild…
+       |    ^
+    393|       expect(source).toMatch(/createGeneralProcessRunSupervisor\(\{[\s…
+    394|       expect(source).toMatch(/buildApplicationPlatformRuntime\(\{[\s\S…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed | 1204 passed | 5 skipped (1210)
+      Tests  1 failed | 10187 passed | 9 skipped (10197)
+   Start at  14:11:02
+   Duration  840.19s (transform 21.09s, setup 39.94s, import 340.79s, tests 351.34s, environment 808ms)
+
+ ELIFECYCLE  Command failed with exit code 1.

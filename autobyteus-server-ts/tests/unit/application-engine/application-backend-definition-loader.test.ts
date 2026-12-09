@@ -84,6 +84,20 @@ describe("ApplicationBackendDefinitionLoader WebSocket validation", () => {
     }
   });
 
+  it("maps the computer event handler keys to their families and drops an unknown key (autobyteus-752)", async () => {
+    const entry = await writeDefinition(`export default {
+      definitionContractVersion: "7",
+      eventHandlers: { runStarted: async () => {}, computerReady: async () => {}, computerRemoved: async () => {}, laterKey: async () => {} },
+    };`);
+    const input = inputFor(entry);
+
+    const loaded = await new ApplicationBackendDefinitionLoader().load({
+      ...input, supportedExposures: { ...input.supportedExposures, eventHandlers: true },
+    });
+
+    expect(loaded.exposures.eventHandlers).toEqual(["RUN_STARTED", "COMPUTER_READY", "COMPUTER_REMOVED"]);
+  });
+
   it("loads the exact current application agent-tool handler set", async () => {
     const entry = await writeDefinition(`export default {
       definitionContractVersion: "7",

@@ -8,15 +8,9 @@ import type { PeerDirectory } from "../remote-collaboration/settings/peer-direct
 import { PROVIDER_RELAY_PEER_SETTING } from "../credential-proxy/provider-relays/provider-relay-settings.js";
 import type { DesktopTarget } from "../desktop-streams/desktop-stream.js";
 import type { ComputerDocker } from "./computer-docker.js";
-import {
-  ComputerFolderError,
-  DATA_IN_COMPUTER,
-  isSharedFolderName,
-  MEMORY_IN_COMPUTER,
-  resolveGivenFolder,
-  SHARED_FOLDER_ROOT_IN_COMPUTER,
-  WORKSPACE_IN_COMPUTER,
-} from "./computer-folders.js";
+import { DATA_IN_COMPUTER, MEMORY_IN_COMPUTER, SHARED_FOLDER_ROOT_IN_COMPUTER, WORKSPACE_IN_COMPUTER } from "./computer-folders.js";
+import { resolveAgentPackages, resolveSharedFolders, type SharedFolder } from "./computer-inputs.js";
+import type { ComputerLifecycleEvent, ComputerLifecycleListener, ComputerRemovalReason, ComputerSummary } from "./computer-lifecycle.js";
 import { ComputerPairingError, type ComputerPairing } from "./computer-pairing.js";
 import type { ComputerPlatformCheck } from "./computer-platform.js";
 import type { ComputerReadiness } from "./computer-readiness.js";
@@ -42,8 +36,6 @@ const CHROMIUM_NO_SANDBOX_SWITCH = { CHROMIUM_NO_SANDBOX: "1" } as const;
 
 /** Who asks: the run of an agent that has the tools (the only way a computer is created, used or removed). */
 export type ComputerCaller = Readonly<{ kind: "run"; runId: string }>;
-
-type SharedFolder = Readonly<{ path: string; name: string }>;
 
 export type CreateComputerInput = Readonly<{
   sharedFolders: readonly SharedFolder[];
@@ -89,13 +81,30 @@ const freeLoopbackPort = (): Promise<number> => new Promise((resolve, reject) =>
 
 const entryOf = (entry: AvailableCollaboratorEntry): CollaboratorAddress => Object.freeze({ name: entry.name, address: entry.address });
 
+const summaryOf = (record: ComputerRecord): ComputerSummary => Object.freeze({
+  computerId: record.computerId,
+  state: record.state === "ready" ? "ready" : "starting",
+  kind: record.node ? "autobyteus" : "plain",
+  createdByRunId: record.createdByRunId,
+  createdAt: record.createdAt,
+});
+
+/** A start whose computer another owner removed meanwhile (AR-001): that owner removes it; the start cleans up nothing. */
+const removedWhileStarting = () => new ComputerRefusal("COMPUTER_REMOVED_WHILE_STARTING",
+  "The computer was removed while it started: its application was stopped or removed it.");
+
 /**
  * This node's computers (DS-001, DS-002, DS-003, DS-006, DS-009) and the only reader and writer of their records.
  * Creates one (checks, then one container: a plain desktop from the release's pinned base image, or a computer with
  * AutoByteus from this node's server image, its node paired as a normal peer marked `computer` and relayed through
  * this node), waits until its Chromium answers, runs time-limited commands in it, records its use, and removes it on
- * destroy, after `idleMinutes` without use and at this node's start. The limit check and the `starting` write are
- * serialized. Removal removes the container and its volumes, unpairs its node, and keeps its folders.
+ * destroy, after `idleMinutes` without use, at this node's start and when its application asks (autobyteus-752). The
+ * limit check and the `starting` write are serialized. Removal removes the container and its volumes, unpairs its node,
+ * and keeps its folders.
+ *
+ * Lifecycle (autobyteus-752, AR-001): every state change is a compare-and-set in the serialized tail. `starting → ready`
+ * is written and announced in one step; a removal claims `starting | ready → removing`, and only its winner removes;
+ * `removed` is announced iff the claimed state was `ready`. So the persisted `ready` is the one record of "announced".
  */
 export class ComputerManager {
   private tail: Promise<unknown> = Promise.resolve();
@@ -103,6 +112,7 @@ export class ComputerManager {
   private sweeping = false;
   private readonly useNotedAt = new Map<string, number>();
   private readonly peerNotedAt = new Map<string, number>();
+  private readonly listeners: ComputerLifecycleListener[] = [];
 
   constructor(private readonly deps: Readonly<{
     docker: Pick<ComputerDocker, "startContainer" | "exec" | "remove" | "listHostComputers">;
@@ -119,6 +129,8 @@ export class ComputerManager {
     appDataDir: string;
     /** Folders a computer may never receive beyond the user's credential folders: the test vault when one is set. */
     testVault: string | null;
+    /** Whether the calling run can still act, asked at the record write (SR-005); `computers/` imports no execution. */
+    isRunActive: (runId: string) => boolean;
     freePort?: () => Promise<number>;
     now?: () => number;
     /** Minutes without use before removal (tests shorten it). */
@@ -135,8 +147,9 @@ export class ComputerManager {
         ? "This node's release is unknown (a development build), so no server image matches it. Set AUTOBYTEUS_COMPUTER_NODE_IMAGE."
         : "This node's release does not name its desktop image (docker/system-level.json is missing or unreadable).");
     }
-    const packages = autobyteus ? await this.resolvePackages(autobyteus.agentPackages) : [];
-    const shared = await this.resolveShared(input.sharedFolders);
+    const protectedFolders = { appDataDir: this.deps.appDataDir, testVault: this.deps.testVault };
+    const packages = autobyteus ? await resolveAgentPackages(autobyteus.agentPackages, protectedFolders) : [];
+    const shared = await resolveSharedFolders(input.sharedFolders, protectedFolders);
 
     const computerId = `cmp_${randomBytes(5).toString("hex")}`;
     const folderRoot = path.join(this.deps.appDataDir, "computers", computerId);
@@ -156,6 +169,8 @@ export class ComputerManager {
       state: "starting",
     });
     await this.serialized(async () => {
+      // SR-005 (AR-006): every remover ends the runs first and lists afterwards, so a run that ended writes nothing.
+      if (!this.deps.isRunActive(caller.runId)) throw new ComputerRefusal("COMPUTER_RUN_ENDED", "The run that asked for this computer has ended.");
       const records = await this.deps.records.read();
       if (records.length >= COMPUTER_LIMITS.maxComputers) {
         throw new ComputerRefusal("COMPUTER_LIMIT_REACHED", `This node already has ${COMPUTER_LIMITS.maxComputers} computers: destroy one first.`);
@@ -163,11 +178,18 @@ export class ComputerManager {
       await this.deps.records.write([...records, record]);
     });
     try {
-      return await this.start(record, packages, shared);
+      return await this.startComputer(record, packages, shared);
     } catch (error) {
-      // A refused or failed start leaves nothing behind: container, pairing, record and its new, empty folders.
-      await this.removeRecord(record, { keepFolders: false }).catch((cleanup) =>
-        logger.error(`Computer ${computerId} could not be cleaned up after a failed start: ${String(cleanup)}`));
+      if (error instanceof ComputerRefusal && error.code === "COMPUTER_REMOVED_WHILE_STARTING") throw error;
+      // A refused or failed start leaves nothing behind: container, pairing, record and its new, empty folders. When
+      // another owner claimed the removal first, that owner removes it, and the start was removed while it started.
+      const ownCleanup = await this.claimRemoval(computerId)
+        .then(async (claimed) => (claimed ? (await this.removeClaimed(claimed, "start_failed"), true) : false))
+        .catch((cleanup) => {
+          logger.error(`Computer ${computerId} could not be cleaned up after a failed start: ${String(cleanup)}`);
+          return true;
+        });
+      if (!ownCleanup) throw removedWhileStarting();
       if (error instanceof ComputerRefusal) throw error;
       if (error instanceof ComputerPairingError) throw new ComputerRefusal(error.code, error.message);
       throw new ComputerRefusal("COMPUTER_START_FAILED", `The computer could not start: ${error instanceof Error ? error.message : String(error)}`);
@@ -209,16 +231,34 @@ export class ComputerManager {
   /** Removes the caller's computer: container and volumes, its node's pairing, record; its folders stay for their results. */
   async destroy(caller: ComputerCaller, computerId: string): Promise<Readonly<{ removed: true; foldersKept: true }>> {
     const record = await this.requireOwned(caller, computerId);
-    await this.removeRecord(record, { keepFolders: true });
+    await this.remove(record.computerId, "destroyed_by_agent");
     return Object.freeze({ removed: true, foldersKept: true });
+  }
+
+  /** Removes a computer for `reason` through the removal claim (DS-004), keeping its folders; one already claimed is left. */
+  async remove(computerId: string, reason: ComputerRemovalReason): Promise<void> {
+    const claimed = await this.claimRemoval(computerId);
+    if (claimed) await this.removeClaimed(claimed, reason);
+  }
+
+  /** This node's starting or ready computers, oldest first; read in the serialized tail, after queued writes (SR-005). */
+  async listComputers(): Promise<readonly ComputerSummary[]> {
+    return this.serialized(async () => (await this.deps.records.read())
+      .filter((record) => record.state !== "removing")
+      .sort((a, b) => a.createdAt.localeCompare(b.createdAt))
+      .map(summaryOf));
   }
 
   /** The computers a run created, oldest first, while they start or are ready (Studio's tiles, data-contract §2). */
   async listForRun(runId: string): Promise<readonly RunComputer[]> {
-    return (await this.deps.records.read())
-      .filter((record) => record.createdByRunId === runId && record.state !== "removing")
-      .sort((a, b) => a.createdAt.localeCompare(b.createdAt))
-      .map((record) => Object.freeze({ computerId: record.computerId, state: record.state as RunComputer["state"] }));
+    return (await this.listComputers())
+      .filter((computer) => computer.createdByRunId === runId)
+      .map((computer) => Object.freeze({ computerId: computer.computerId, state: computer.state }));
+  }
+
+  /** Adds a listener of `ready` and `removed` (the application side's relay in Studio). */
+  onLifecycle(listener: ComputerLifecycleListener): void {
+    this.listeners.push(listener);
   }
 
   /** Where a ready computer's screen listens on this node; `null` for any other (data-contract §2.1). */
@@ -276,19 +316,27 @@ export class ComputerManager {
     for (const record of records) {
       if (record.state !== "ready" || now - Date.parse(record.lastUsedAt) < idleMinutes * 60_000) continue;
       logger.info(`Computer ${record.computerId} was not used for ${idleMinutes} minutes; removing it.`);
-      await this.removeRecord(record, { keepFolders: true })
+      await this.remove(record.computerId, "idle")
         .catch((error) => logger.warn(`Idle computer ${record.computerId} not removed: ${String(error)}`));
     }
   }
 
+  /** This node's start (752 DS-009): the start sweep, then the idle sweep; called once the application side listens. */
+  async start(): Promise<void> {
+    await this.sweepAtStart();
+    this.startIdleSweep();
+  }
+
   /**
-   * At this node's start (DS-003): every computer from before it has no owner run any more. Removes every listed one,
+   * At this node's start (DS-003): every computer from before it has no owner run any more. Removes every listed one
+   * (also one an earlier process left `removing`; `removed(node_restarted)` announced for those persisted `ready`),
    * every container labelled with this node, and every peer marked `computer`. Logs and goes on; never throws.
    */
   async sweepAtStart(): Promise<void> {
     try {
       for (const record of await this.deps.records.read()) {
-        await this.removeRecord(record, { keepFolders: true })
+        await this.claimRemoval(record.computerId, { leftRemoving: true })
+          .then((claimed) => (claimed ? this.removeClaimed(claimed, "node_restarted") : undefined))
           .catch((error) => logger.warn(`Computer ${record.computerId} not removed at start: ${String(error)}`));
       }
       const hostNodeId = await this.deps.hostNodeId();
@@ -311,7 +359,7 @@ export class ComputerManager {
     this.idleSweep = null;
   }
 
-  private async start(record: ComputerRecord, packages: readonly string[], shared: readonly SharedFolder[]): Promise<CreatedComputer> {
+  private async startComputer(record: ComputerRecord, packages: readonly string[], shared: readonly SharedFolder[]): Promise<CreatedComputer> {
     const { computerId, node } = record;
     await mkdir(record.workspaceFolder, { recursive: true });
     if (node) await mkdir(node.runMemoryFolder, { recursive: true });
@@ -352,7 +400,7 @@ export class ComputerManager {
     if (node) {
       const session = await this.deps.pairing.connect(computerId, `http://127.0.0.1:${node.port}`, this.now() + NODE_START_DEADLINE_MS);
       const nodeId = await this.deps.pairing.pair(session, computerId);
-      await this.update(computerId, (current) => ({ ...current, node: Object.freeze({ ...node, nodeId }) }));
+      await this.updateStarting(computerId, (current) => ({ ...current, node: Object.freeze({ ...node, nodeId }) }));
       const imported = await this.deps.pairing.importPackages(session, computerId, packages);
       createdNode = Object.freeze({
         peerName: computerId,
@@ -362,7 +410,7 @@ export class ComputerManager {
       });
     }
     await this.deps.readiness.waitForBrowser(computerId);
-    await this.update(computerId, (current) => ({ ...current, state: "ready", lastUsedAt: new Date(this.now()).toISOString() }));
+    await this.updateStarting(computerId, (current) => ({ ...current, state: "ready", lastUsedAt: new Date(this.now()).toISOString() }));
     return Object.freeze({
       computerId,
       workspaceFolder: record.workspaceFolder,
@@ -389,25 +437,64 @@ export class ComputerManager {
     }).catch((error) => logger.warn(`The use of computer ${computerId} could not be recorded: ${String(error)}`));
   }
 
-  /** `removing` → container and volumes → its node's pairing (record and mark gone) → record; folders by `keepFolders`. */
-  private async removeRecord(record: ComputerRecord, options: Readonly<{ keepFolders: boolean }>): Promise<void> {
-    this.useNotedAt.delete(record.computerId);
-    await this.update(record.computerId, (current) => ({ ...current, state: "removing" })).catch(() => undefined);
-    await this.deps.docker.remove(record.computerId);
-    if (record.node) {
-      const nodeId = (await this.deps.records.read()).find((entry) => entry.computerId === record.computerId)?.node?.nodeId
-        ?? record.node.nodeId;
-      const peer = (await this.deps.peers.list()).find((entry) =>
-        (nodeId !== null && entry.nodeId === nodeId) || (entry.computer && entry.name === record.computerId));
-      if (peer) {
-        await this.deps.peers.remove(peer.nodeId);
-        this.peerNotedAt.delete(peer.nodeId);
+  /**
+   * The removal claim (AR-001), in one serialized step: `starting | ready → removing`. Returns the record as it was (its
+   * state is the claimed one), or `null` when it is gone or already `removing` (its claimer removes it). The start
+   * sweep also claims a record an earlier process left `removing` (`leftRemoving`).
+   */
+  private claimRemoval(computerId: string, options: Readonly<{ leftRemoving?: boolean }> = {}): Promise<ComputerRecord | null> {
+    return this.serialized(async () => {
+      const records = await this.deps.records.read();
+      const current = records.find((entry) => entry.computerId === computerId);
+      if (!current || (current.state === "removing" && !options.leftRemoving)) return null;
+      await this.deps.records.write(records.map((entry) => (entry === current ? Object.freeze({ ...current, state: "removing" as const }) : entry)));
+      return current;
+    });
+  }
+
+  /**
+   * Removes a claimed computer: container and volumes → its node's pairing (record and mark gone) → record, announcing
+   * `removed(reason)` in the same step iff it was `ready`; its folders stay unless its start failed. When the container
+   * or pairing cannot be removed, a `ready` record is put back, so the next removal (destroy, the idle sweep, Stop's Try
+   * again) repeats it and its `removed` is still announced once.
+   */
+  private async removeClaimed(claimed: ComputerRecord, reason: ComputerRemovalReason): Promise<void> {
+    const { computerId, node } = claimed;
+    this.useNotedAt.delete(computerId);
+    try {
+      await this.deps.docker.remove(computerId);
+      if (node) {
+        const peer = (await this.deps.peers.list()).find((entry) =>
+          (node.nodeId !== null && entry.nodeId === node.nodeId) || (entry.computer && entry.name === computerId));
+        if (peer) {
+          await this.deps.peers.remove(peer.nodeId);
+          this.peerNotedAt.delete(peer.nodeId);
+        }
       }
+    } catch (error) {
+      if (claimed.state === "ready") {
+        await this.serialized(async () => {
+          const records = await this.deps.records.read();
+          await this.deps.records.write(records.map((entry) => (entry.computerId === computerId && entry.state === "removing" ? claimed : entry)));
+        }).catch(() => undefined);
+      }
+      throw error;
     }
     await this.serialized(async () => {
-      await this.deps.records.write((await this.deps.records.read()).filter((entry) => entry.computerId !== record.computerId));
+      await this.deps.records.write((await this.deps.records.read()).filter((entry) => entry.computerId !== computerId));
+      if (claimed.state === "ready") this.announce({ type: "removed", computer: summaryOf(claimed), reason });
     });
-    if (!options.keepFolders) await rm(path.dirname(record.workspaceFolder), { recursive: true, force: true });
+    if (reason === "start_failed") await rm(path.dirname(claimed.workspaceFolder), { recursive: true, force: true });
+  }
+
+  private announce(event: ComputerLifecycleEvent): void {
+    for (const listener of this.listeners) {
+      try {
+        listener(event);
+      } catch (error) {
+        logger.warn(`A computer ${event.type} announcement listener failed for ${event.computer.computerId}: ${String(error)}`);
+      }
+    }
   }
 
   private async requireOwned(caller: ComputerCaller, computerId: unknown): Promise<ComputerRecord> {
@@ -424,48 +511,19 @@ export class ComputerManager {
     return record;
   }
 
-  private async update(computerId: string, change: (record: ComputerRecord) => ComputerRecord): Promise<ComputerRecord> {
+  /**
+   * A start's own write to its `starting` record; one that becomes `ready` is announced in the same serialized step
+   * (AR-001). A record that is no longer `starting`, or gone, was removed while it started.
+   */
+  private updateStarting(computerId: string, change: (record: ComputerRecord) => ComputerRecord): Promise<void> {
     return this.serialized(async () => {
       const records = await this.deps.records.read();
       const current = records.find((entry) => entry.computerId === computerId);
-      if (!current) throw new Error(`Computer ${computerId} is no longer listed.`);
+      if (current?.state !== "starting") throw removedWhileStarting();
       const changed = Object.freeze(change(current));
-      await this.deps.records.write(records.map((entry) => (entry.computerId === computerId ? changed : entry)));
-      return changed;
+      await this.deps.records.write(records.map((entry) => (entry === current ? changed : entry)));
+      if (changed.state === "ready") this.announce({ type: "ready", computer: summaryOf(changed) });
     });
-  }
-
-  private async resolvePackages(given: readonly unknown[]): Promise<string[]> {
-    const resolved: string[] = [];
-    for (const folder of given) {
-      try {
-        resolved.push(await resolveGivenFolder(folder, { appDataDir: this.deps.appDataDir, testVault: this.deps.testVault }));
-      } catch (error) {
-        throw new ComputerRefusal("COMPUTER_PACKAGE_INVALID",
-          `The agent package ${String(folder)} cannot be used: ${error instanceof ComputerFolderError ? error.message : String(error)}`);
-      }
-    }
-    return resolved;
-  }
-
-  private async resolveShared(given: readonly SharedFolder[]): Promise<SharedFolder[]> {
-    const names = new Set<string>();
-    const resolved: SharedFolder[] = [];
-    for (const folder of given) {
-      const refuse = (reason: string) => new ComputerRefusal("COMPUTER_SHARED_FOLDER_INVALID", `The shared folder ${String(folder?.path)} cannot be used: ${reason}`);
-      if (!isSharedFolderName(folder?.name)) throw refuse("its name must be 1 to 40 lower-case letters, digits or '-', starting with a letter or digit.");
-      if (names.has(folder.name)) throw refuse(`the name '${folder.name}' is used twice.`);
-      names.add(folder.name);
-      try {
-        resolved.push(Object.freeze({
-          path: await resolveGivenFolder(folder.path, { appDataDir: this.deps.appDataDir, testVault: this.deps.testVault }),
-          name: folder.name,
-        }));
-      } catch (error) {
-        throw refuse(error instanceof ComputerFolderError ? error.message : String(error));
-      }
-    }
-    return resolved;
   }
 
   private now(): number {

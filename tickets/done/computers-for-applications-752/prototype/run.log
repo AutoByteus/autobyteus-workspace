@@ -1,0 +1,21 @@
+{
+  "origin": "null",
+  "localStorageThrows": true,
+  "list": {
+    "computers": [
+      {
+        "computerId": "cmp_proto",
+        "state": "ready",
+        "kind": "plain",
+        "agentRunId": "run-1",
+        "bindingId": "b-1"
+      }
+    ]
+  },
+  "connected": true,
+  "canvas": {
+    "width": 1920,
+    "height": 1080,
+    "nonBlackPixels": 2073499
+  }
+}

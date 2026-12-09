@@ -1,0 +1,13 @@
+{
+  "phoneList": {
+    "status": 403,
+    "code": "NODE_ROUTE_NOT_PERMITTED"
+  },
+  "phoneStream": {
+    "opened": false,
+    "status": null,
+    "closeCode": 4403,
+    "reason": "PHONE_ACCESS_ROUTE_REFUSED"
+  },
+  "ownerList": 200
+}

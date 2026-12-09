@@ -65,6 +65,7 @@ import { ApplicationLaunchHostCapabilityValidator } from "../launch-configuratio
 import { ApplicationLaunchResourceBaselineBuilder } from "../launch-configuration/application-launch-resource-baseline-builder.js";
 import type { ApplicationAgentToolCatalog } from "../../application-agent-tools/services/application-agent-tool-catalog.js";
 import type { ApplicationAgentToolCallLifecycle } from "../../application-agent-tools/services/application-agent-tool-call-lifecycle.js";
+import type { ApplicationComputerService } from "../../application-computers/application-computer-service.js";
 
 export type ApplicationOrchestrationAssemblyInput = Readonly<{
   bundleService: ApplicationBundleService;
@@ -102,6 +103,8 @@ export type ApplicationOrchestrationAssemblyInput = Readonly<{
   staticAdapterToolNames: ReadonlySet<string>;
   /** The application's own configuration (autobyteus-37): what a backend reads and resolves through the bridge. */
   applicationConfiguration: Pick<ApplicationConfigurationService, "readForBackend" | "resolveSecretForBackend">;
+  /** autobyteus-752: the host's computers for applications (the backend's `context.computers`, Stop's and run deletion's removal steps). */
+  computers: ApplicationComputerService;
 }>;
 
 export const createApplicationOrchestrationServices = (
@@ -218,11 +221,11 @@ export const createApplicationOrchestrationServices = (
     teamExecution: input.teamExecution,
     artifacts: input.artifacts,
     memory: input.memory,
-    ingressService,
     agentTargetAuthorizationService: targetAuthorizationService,
     terminalTransitionService,
     runRemoval: input.runRemoval,
     agentActivity: runningApplicationsFeed,
+    computers: input.computers,
   });
   const agentStreamingService = new ApplicationAgentStreamingService({
     orchestrationHostService,
@@ -239,6 +242,7 @@ export const createApplicationOrchestrationServices = (
     orchestrationHostService,
     agentStreamingService,
     applicationConfiguration: input.applicationConfiguration,
+    computers: input.computers,
     controller: input.engineController,
     stopMarks: input.stopMarks,
   });
@@ -261,6 +265,7 @@ export const createApplicationOrchestrationServices = (
     bindingStore: input.bindingStore,
     launcher: engineLauncher,
     controller: input.engineController,
+    computers: input.computers,
   });
   const artifactDeliveryService = new ApplicationPublishedArtifactDeliveryService({
     queue: input.artifactDeliveryQueue,
@@ -288,6 +293,7 @@ export const createApplicationOrchestrationServices = (
   });
   return Object.freeze({
     startupGate,
+    ingressService,
     runOwnershipService,
     eventDispatchService,
     artifactDeliveryService,

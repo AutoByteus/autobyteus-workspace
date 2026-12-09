@@ -959,6 +959,27 @@ describe("AgentRunManager published-run termination", () => {
     expect(backend.terminate).toHaveBeenCalledOnce();
   });
 
+  it("an accepted termination resolves only with the run gone from hasActiveRun; one still active rejects and stays (autobyteus-752 SR-006)", async () => {
+    // ComputerManager's record-write check (isRunActive = hasActiveRun) rests on this for every runtime kind.
+    const { manager, run, backend } = await publish({ runId: "run-ends" });
+    let activeDuringTerminate: boolean | null = null;
+    const terminate = backend.terminate.getMockImplementation()!;
+    backend.terminate.mockImplementationOnce(async () => {
+      activeDuringTerminate = manager.hasActiveRun(run.runId);
+      return terminate();
+    });
+    expect(manager.hasActiveRun(run.runId)).toBe(true);
+
+    await expect(manager.terminateAgentRun(run.runId)).resolves.toBe(true);
+
+    expect(activeDuringTerminate).toBe(true);
+    expect(manager.hasActiveRun(run.runId)).toBe(false);
+
+    const stuck = await publish({ runId: "run-stays", backend: createBackend({ runId: "run-stays", terminateMakesInactive: false }) });
+    await expect(stuck.manager.terminateAgentRun(stuck.run.runId)).rejects.toThrow("accepted termination but remained active");
+    expect(stuck.manager.hasActiveRun(stuck.run.runId)).toBe(true);
+  });
+
   it("interrupts a busy turn and finishes once the turn ends, instead of waiting for it", async () => {
     const backend = createBackend({ runId: "run-busy" });
     let currentTurn: { kind: "NONE" } | { kind: "IDENTIFIED"; turnId: string } = { kind: "IDENTIFIED", turnId: "turn-busy" };

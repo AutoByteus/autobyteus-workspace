@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { ApplicationConfigurationError } from "@autobyteus/application-sdk-contracts";
+import { ApplicationComputersError, ApplicationConfigurationError } from "@autobyteus/application-sdk-contracts";
 import { ApplicationWorkerHostBridgeClient } from "../../../src/application-engine/worker/application-worker-host-bridge-client.js";
 
 afterEach(() => {
@@ -95,6 +95,17 @@ describe("ApplicationWorkerHostBridgeClient", () => {
 
     await expect(request).rejects.toMatchObject({ name: "ApplicationConfigurationError", code: "NOT_SET", message: "The secret is not set." });
     await expect(request).rejects.toBeInstanceOf(ApplicationConfigurationError);
+  });
+
+  it("maps a computers error code to ApplicationComputersError (autobyteus-752)", async () => {
+    const frames: Record<string, unknown>[] = [];
+    const bridge = new ApplicationWorkerHostBridgeClient(async (frame) => { frames.push(frame); });
+
+    const request = bridge.invokeContextCapability({ capability: "computers", operation: "remove", input: { computerId: "cmp_x" } });
+    bridge.handleResponse({ id: frames[0]?.id, error: { message: "This application has no computer cmp_x.", code: "COMPUTER_NOT_FOUND" } });
+
+    await expect(request).rejects.toMatchObject({ name: "ApplicationComputersError", code: "COMPUTER_NOT_FOUND", message: "This application has no computer cmp_x." });
+    await expect(request).rejects.toBeInstanceOf(ApplicationComputersError);
   });
 
   it("names the app-data members of each request frame for redaction", async () => {

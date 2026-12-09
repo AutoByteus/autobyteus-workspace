@@ -117,6 +117,8 @@ const EVENT_FAMILY_BY_HANDLER_KEY = {
   runTerminated: "RUN_TERMINATED",
   runFailed: "RUN_FAILED",
   runOrphaned: "RUN_ORPHANED",
+  computerReady: "COMPUTER_READY",
+  computerRemoved: "COMPUTER_REMOVED",
 } as const;
 
 export class ApplicationBackendDefinitionLoader {

@@ -13,7 +13,6 @@ import type {
   ApplicationStartAgentTeamInput,
 } from "@autobyteus/application-sdk-contracts";
 import { requireApplicationAgentInputWithinLimits } from "../domain/application-agent-input-validator.js";
-import type { ApplicationExecutionEventIngressService } from "./application-execution-event-ingress-service.js";
 import type { ApplicationOrchestrationStartupGate } from "./application-orchestration-startup-gate.js";
 import type { ApplicationExecutionResourceResolver } from "./application-execution-resource-resolver.js";
 import type { ApplicationRunBindingLaunchService } from "./application-run-binding-launch-service.js";
@@ -23,6 +22,7 @@ import type { ApplicationRunObserverService } from "./application-run-observer-s
 import type { ApplicationRunBindingStore } from "../stores/application-run-binding-store.js";
 import type { ApplicationRunLookupStore } from "../stores/application-run-lookup-store.js";
 import type { RunningApplicationsFeed } from "./running-applications-feed.js";
+import type { ApplicationComputerRemoval } from "../domain/application-computer-removal.js";
 import type { AgentRunHistoryService } from "../../run-history/services/agent-run-history-service.js";
 import type { TeamRunHistoryService } from "../../run-history/services/team-run-history-service.js";
 import type {
@@ -65,7 +65,6 @@ export class ApplicationOrchestrationHostService {
       runObserverService: ApplicationRunObserverService;
       agentExecution: ApplicationAgentExecution;
       teamExecution: ApplicationTeamExecution;
-      ingressService: ApplicationExecutionEventIngressService;
       artifacts: ApplicationPublishedArtifactAccess;
       memory: ApplicationExecutionMemoryLookup;
       agentTargetAuthorizationService: ApplicationAgentTargetAuthorizationService;
@@ -73,6 +72,8 @@ export class ApplicationOrchestrationHostService {
       runRemoval: ApplicationRunRemoval;
       /** Told when a deleted binding leaves the app's Agent activity. */
       agentActivity: Pick<RunningApplicationsFeed, "agentActivityChanged">;
+      /** A deleted binding's computers (autobyteus-752 SR-004), removed before its lookup rows. */
+      computers: Pick<ApplicationComputerRemoval, "removeBindingComputers">;
     },
   ) {}
 
@@ -114,10 +115,6 @@ export class ApplicationOrchestrationHostService {
 
   private get teamExecution(): ApplicationTeamExecution {
     return this.dependencies.teamExecution;
-  }
-
-  private get ingressService(): ApplicationExecutionEventIngressService {
-    return this.dependencies.ingressService;
   }
 
   private get artifacts(): ApplicationPublishedArtifactAccess {
@@ -341,9 +338,11 @@ export class ApplicationOrchestrationHostService {
 
   /**
    * Deletes one of the app's bindings with its runs (autobyteus-80 UC-002, DS-004): ends it if open, removes its runs
-   * (the history refuses a run still live or one whose delegated run works: the call rejects with its message), then its
-   * lookup rows, then its own rows, last, so a repeated delete finishes a partial one. A binding the app does not have
-   * (deleted, never existed, another app's) resolves with nothing changed.
+   * (the history refuses a run still live or one whose delegated run works: the call rejects with its message), then the
+   * computers its runs created (autobyteus-752 SR-004, `run_deleted`, no event; one that cannot be removed rejects the
+   * call), then its lookup rows (a computer's owner is derived from them, so they go only after its computers), then its
+   * own rows, last, so a repeated delete finishes a partial one. A binding the app does not have (deleted, never existed,
+   * another app's) resolves with nothing changed.
    */
   async deleteRunBinding(applicationId: string, bindingId: string): Promise<void> {
     await this.startupGate.awaitReady();
@@ -355,6 +354,11 @@ export class ApplicationOrchestrationHostService {
       ? await this.dependencies.runRemoval.deleteApplicationRun(binding.runtime.agentRunId)
       : await this.dependencies.runRemoval.deleteApplicationTeamRun(binding.runtime.teamRunId);
     if (!removal.success) throw new Error(removal.message);
+    const computerFailures = await this.dependencies.computers.removeBindingComputers(applicationId, bindingId);
+    if (computerFailures.length > 0) {
+      throw new Error(`The run's computers could not be removed: ${computerFailures
+        .map((failure) => `${failure.computerId ?? "(list)"}: ${String(failure.error)}`).join("; ")}`);
+    }
     this.lookupStore.deleteBindingLookups(applicationId, bindingId);
     await this.bindingStore.deleteBinding(applicationId, bindingId);
     this.dependencies.agentActivity.agentActivityChanged(applicationId);
@@ -412,20 +416,6 @@ export class ApplicationOrchestrationHostService {
     onBindingEnded: () => void,
   ): Promise<ApplicationAgentTargetAuthorizationLease> {
     return this.agentTargetAuthorizationService.openLease(applicationId, address, onBindingEnded);
-  }
-
-  private async requireBinding(
-    applicationId: string,
-    bindingId: string,
-  ): Promise<ApplicationAgentBindingRecord> {
-    const binding = await this.bindingStore.getBinding(applicationId, bindingId);
-    if (!binding) {
-      throw new Error(`Application run binding '${bindingId}' was not found.`);
-    }
-    if (binding.status === "TERMINATED" || binding.status === "ORPHANED") {
-      throw new Error(`Application run binding '${bindingId}' is not live.`);
-    }
-    return binding;
   }
 
   private async requireBindingForRun(

@@ -302,6 +302,8 @@ export const startStandaloneApplicationHost = async (
         LLMFactory.requireCurrentModelIdentifier(modelIdentifier),
       staticAdapterToolNames: agentToolsMcpHost.staticAdapterToolNames,
       selectedApplicationIds: new Set([selection.applicationId]),
+      // Computers need AutoByteus Studio (autobyteus-752, DS-008).
+      computers: { kind: "standalone" },
     });
     releaseApplicationHost = applicationHost.bind(applicationRuntime.hostManagement);
     app = await buildStandaloneApplicationServer({

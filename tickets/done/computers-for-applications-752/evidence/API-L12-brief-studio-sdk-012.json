@@ -1,0 +1,52 @@
+{
+  "at": "2026-12-08T14:42:29.334Z",
+  "packageRoot": "/tmp/a752/sdk012/applications/brief-studio/dist/importable-package",
+  "steps": {
+    "package": {
+      "manifestVersion": "5",
+      "frontendSdkContractVersion": "6",
+      "sdkCompatibility": {
+        "backendDefinitionContractVersion": "7",
+        "frontendSdkContractVersion": "6"
+      },
+      "eventHandlers": true
+    },
+    "imported": {
+      "localApplicationId": "brief-studio",
+      "name": "Brief Studio"
+    },
+    "enter": {
+      "status": 200,
+      "state": "ready"
+    },
+    "page": {
+      "status": 200,
+      "entryStatus": 200,
+      "entryHasScript": true
+    },
+    "createBrief": {
+      "status": 200,
+      "errors": null,
+      "title": "API-L12 brief 6c08"
+    },
+    "briefs": {
+      "status": 200,
+      "containsCreated": true,
+      "count": 1
+    },
+    "status": {
+      "status": 200,
+      "state": "ready",
+      "lastFailure": null
+    },
+    "pageComputers": {
+      "status": 200,
+      "body": {
+        "computers": []
+      }
+    },
+    "result": {
+      "pass": true
+    }
+  }
+}

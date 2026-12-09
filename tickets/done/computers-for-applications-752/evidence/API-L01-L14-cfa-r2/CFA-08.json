@@ -1,0 +1,60 @@
+{
+  "containerKeptWhileNodeDown": true,
+  "entered": 200,
+  "events": [
+    {
+      "eventId": "637139e5-8f75-4339-9002-0bf3640fcf62",
+      "family": "COMPUTER_READY",
+      "applicationId": "bundle-app__6170706c69636174696f6e2d6c6f63616c3a25324670726976617465253246766172253246666f6c6465727325324637772532463972345f73315f7334327a3366376331333662706a66307230303030676e253246542532466366612d706b672d612d7930567576582532467061636b616765__636f6d70757465722d70726f6265",
+      "bindingId": "396f1d7c-4fa6-47d4-97e7-880eb7442355",
+      "producer": {
+        "agentRunId": "computer_agent_20f62d3e7fed4ddaa88628f7e3bf116b",
+        "displayName": null
+      },
+      "payload": {
+        "computerId": "cmp_be0bb6e49e",
+        "kind": "plain"
+      },
+      "publishedAt": "2026-12-09T19:06:28.889Z",
+      "deliveredAt": "2026-12-09T19:06:28.898Z"
+    },
+    {
+      "eventId": "d143d5a8-ae8e-417c-bd0e-902b4d1b2696",
+      "family": "COMPUTER_REMOVED",
+      "applicationId": "bundle-app__6170706c69636174696f6e2d6c6f63616c3a25324670726976617465253246766172253246666f6c6465727325324637772532463972345f73315f7334327a3366376331333662706a66307230303030676e253246542532466366612d706b672d612d7930567576582532467061636b616765__636f6d70757465722d70726f6265",
+      "bindingId": "396f1d7c-4fa6-47d4-97e7-880eb7442355",
+      "producer": {
+        "agentRunId": "computer_agent_20f62d3e7fed4ddaa88628f7e3bf116b",
+        "displayName": null
+      },
+      "payload": {
+        "computerId": "cmp_be0bb6e49e",
+        "kind": "plain",
+        "reason": "node_restarted"
+      },
+      "publishedAt": "2026-12-09T19:06:33.703Z",
+      "deliveredAt": "2026-12-09T19:06:33.816Z"
+    },
+    {
+      "eventId": "d143d5a8-ae8e-417c-bd0e-902b4d1b2696",
+      "family": "COMPUTER_REMOVED",
+      "applicationId": "bundle-app__6170706c69636174696f6e2d6c6f63616c3a25324670726976617465253246766172253246666f6c6465727325324637772532463972345f73315f7334327a3366376331333662706a66307230303030676e253246542532466366612d706b672d612d7930567576582532467061636b616765__636f6d70757465722d70726f6265",
+      "bindingId": "396f1d7c-4fa6-47d4-97e7-880eb7442355",
+      "producer": {
+        "agentRunId": "computer_agent_20f62d3e7fed4ddaa88628f7e3bf116b",
+        "displayName": null
+      },
+      "payload": {
+        "computerId": "cmp_be0bb6e49e",
+        "kind": "plain",
+        "reason": "node_restarted"
+      },
+      "publishedAt": "2026-12-09T19:06:33.703Z",
+      "deliveredAt": "2026-12-09T19:06:33.824Z"
+    }
+  ],
+  "removedDeliveries": 2,
+  "distinctRemovedEvents": 1,
+  "containerGone": true,
+  "listAfter": []
+}

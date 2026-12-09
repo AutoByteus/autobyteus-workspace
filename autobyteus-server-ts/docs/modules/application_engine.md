@@ -65,6 +65,9 @@ Startup is de-duplicated per application so concurrent callers share one in-flig
   `VAULT_UNAVAILABLE`) and become `ApplicationConfigurationError` in the worker.
 - Worker notifications flow back to the host over the engine protocol and are re-published by the backend API gateway.
 - Worker-side `context.agentExecution`, `context.agentResources`, and `context.publishedArtifacts` calls are bridged back to `ApplicationOrchestrationHostService` through one discriminated engine protocol; application backends do not launch agent/team runs directly inside the worker process.
+- `context.computers` (`list`, `remove`) is a further capability on the same protocol, answered by `ApplicationComputerService`
+  for its own application ID ([Computers for applications](computers.md#computers-for-applications)); its refusals cross the
+  bridge as `ApplicationComputersError` with their `code`.
 - Accepted application work is completion-coupled in both JSON-line RPC directions. Host-to-worker queries, commands, routes, GraphQL, WebSocket callbacks, lifecycle/event/artifact handlers, and worker-to-host context-capability calls remain pending until the remote handler returns its actual result or domain error, or until transport/worker close makes completion impossible. There is no independent live-work deadline that may report failure while the remote operation continues.
 - Bounded deadlines remain lifecycle controls only. Startup definition loading and stop/close may time out, but those paths abort the worker and await closure before exposing the timeout.
 

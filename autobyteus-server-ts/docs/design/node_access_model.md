@@ -75,9 +75,10 @@ allow-forms allow-modals` with everything it serves for a page (its assets, its 
 route). So its requests carry `Origin: null`, and the desktop still attaches the owner credential to them.
 
 - **Application page path:** `/application-pages/<applicationId>/<pageToken>`. The page's assets
-  (`/rest/application-pages/…/assets/*`), its backend gateway routes (`…/backend/{queries,commands,graphql,routes/*}`) and
-  its three WebSockets (`/ws/application-pages/…/backend/notifications`, `…/backend/routes/*`, `…/agent-communication/*`)
-  live only there. Studio gets the path from `GET /rest/applications/:applicationId/page` (`{ pagePath, entryAssetPath }`)
+  (`/rest/application-pages/…/assets/*`), its backend gateway routes (`…/backend/{queries,commands,graphql,routes/*}`), its
+  computer list (`…/computers`) and its four WebSockets (`/ws/application-pages/…/backend/notifications`,
+  `…/backend/routes/*`, `…/agent-communication/*`, `…/computers/:computerId/desktop`) live only there. The computer list
+  and screen are the owner's only (NAS-70, NAS-71). Studio gets the path from `GET /rest/applications/:applicationId/page` (`{ pagePath, entryAssetPath }`)
   and builds the iframe src and the bootstrap transport from it.
 - **Application page token:** `base64url(HMAC-SHA256(processSecret, applicationId))`, 43 characters; the secret is made at
   process start and never stored or logged, so a restart makes new tokens (`ApplicationPageTokens`). It is not a credential:
@@ -188,6 +189,8 @@ name the scenario ID. "Owner" is the user on his desktop app.
 | NAS-62 | Owner, Phone Setup's own readiness check of this computer's Wi-Fi/LAN address, on its first setup over that network (phone-setup-lan-self-admission) | — | `GET /rest/remote-access/status` from this computer to its own Wi-Fi/LAN address, network not yet allowed | 200 with the node ID (client address = local address = this computer); the Wi-Fi way shows ready and "Allow and show QR code"; a different device on that same not-yet-allowed network still 403 `NODE_NETWORK_REFUSED` (NAS-07) |
 | NAS-68 | Desktop app, a window of this node (autobyteus-739) | Owner credential (launch or issued) | `GET /rest/computers?runId=`, `/ws/computer-desktop?computerId=&mode=view\|control` | The run's computers; one computer's screen through the View/Control input filter, in one viewer count with the node desktop (4 on the node). The owning run is not checked: the owner owns every run |
 | NAS-69 | Phone, or no credential (autobyteus-739) | Phone credential or none | The same computer routes | Phone: 403 `NODE_ROUTE_NOT_PERMITTED` (`/rest/computers` is an owner action; `/ws/computer-desktop` is not a phone WebSocket route); no phone screen shows computers yet (FU-739-05). No credential: 401 |
+| NAS-70 | Installed application's page, in Studio (autobyteus-752) | Owner (attached), `Origin: null`, its own page token | `GET /rest/application-pages/:applicationId/:pageToken/computers`, `/ws/application-pages/:applicationId/:pageToken/computers/:computerId/desktop?mode=view\|control` | The computers its own agents created (the run lookup decides; never another application's or a user's); one of them that is ready on the page, through the View/Control input filter, in the node's one viewer count. A wrong page token: 404 `APPLICATION_PAGE_NOT_FOUND`; another application's or an unknown computer's screen: 4404 `COMPUTER_DESKTOP_UNAVAILABLE` |
+| NAS-71 | Phone, or no credential (autobyteus-752) | Phone credential or none | The same page computer routes | Phone: 403 `NODE_ROUTE_NOT_PERMITTED` (the list is an owner action; the screen is not a phone WebSocket route). No credential: 401 |
 
 Out of the model: protection against software already running as the user on
 the same computer (it can read the user's files directly), and what each

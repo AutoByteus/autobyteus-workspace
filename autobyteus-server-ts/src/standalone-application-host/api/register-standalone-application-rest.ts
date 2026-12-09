@@ -10,6 +10,8 @@ import {
   invokeApplicationRoute,
 } from "../../api/rest/application-backend-route-handlers.js";
 import { sendApplicationRouteError } from "../../api/rest/application-route-error.js";
+import { sendApplicationComputerList } from "../../api/rest/application-page-computers.js";
+import type { ApplicationComputerService } from "../../application-computers/application-computer-service.js";
 
 const applyRouteResponse = (
   reply: FastifyReply,
@@ -32,6 +34,8 @@ export const registerStandaloneApplicationRest = async (
     selection: StandaloneApplicationSelection;
     lifecycle: ApplicationPlatformLifecycleReadiness;
     gateway: ApplicationBackendRestContract;
+    /** The standalone host's computers: none (`COMPUTERS_NEED_STUDIO`, autobyteus-752 DS-008). */
+    computers: Pick<ApplicationComputerService, "list">;
   },
 ): Promise<void> => {
   const { applicationId } = dependencies.selection;
@@ -46,6 +50,8 @@ export const registerStandaloneApplicationRest = async (
       detail: failure?.message ?? null,
     });
   });
+  app.get("/_autobyteus/computers", async (_request, reply) =>
+    sendApplicationComputerList(reply, dependencies.computers, applicationId));
   app.get("/_autobyteus/bootstrap", async (_request, reply) => {
     try {
       return reply.send(await bootstrapService.getBootstrap());

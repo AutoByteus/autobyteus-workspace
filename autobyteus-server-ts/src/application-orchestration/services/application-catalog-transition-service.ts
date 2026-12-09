@@ -11,6 +11,7 @@ import type { ApplicationConfigurationService } from "../../application-platform
 import type { ApplicationCatalogReconciliationService } from "../../application-platform/runtime/application-catalog-reconciliation-service.js";
 import type { ApplicationDefinitionRuntimeReadiness } from "../../application-platform/runtime/application-definition-runtime-readiness.js";
 import type { ApplicationStorageLifecycleService } from "../../application-storage/services/application-storage-lifecycle-service.js";
+import type { ApplicationComputerRemoval } from "../domain/application-computer-removal.js";
 import {
   buildApplicationCatalogTransitionPlan,
   type ApplicationCatalogTransitionPlan,
@@ -62,6 +63,8 @@ export class ApplicationCatalogTransitionService {
     configuration: Pick<ApplicationConfigurationService, "removeSecretsOfGoneApplications">;
     /** Gone applications lose their link trust (autobyteus-749, REQ-007), next to their secrets. */
     linkTrust: Pick<ApplicationLinkTrustService, "forgetApplications">;
+    /** Gone applications' computers are removed, with no event (autobyteus-752, DS-007). */
+    computers: Pick<ApplicationComputerRemoval, "removeAll">;
   }>) {}
 
   runPackageTransition<T>(mutation: ApplicationPackageCatalogMutation<T>): Promise<T> {
@@ -158,7 +161,10 @@ export class ApplicationCatalogTransitionService {
     return appliedValue as T;
   }
 
-  /** What a committed catalog no longer lists loses its secrets and its link trust. Never throws after the commit. */
+  /**
+   * What a committed catalog no longer lists loses its secrets, its link trust and its computers. Never throws after the
+   * commit.
+   */
   private async forgetGoneApplications(goneApplicationIds: readonly string[]): Promise<void> {
     await this.dependencies.configuration.removeSecretsOfGoneApplications(goneApplicationIds);
     try {
@@ -166,6 +172,11 @@ export class ApplicationCatalogTransitionService {
     } catch (error) {
       const reason = error instanceof Error ? error.name : "error";
       logger.warn(`Could not forget the link trust of gone applications (${reason}).`);
+    }
+    for (const applicationId of goneApplicationIds) {
+      for (const failure of await this.dependencies.computers.removeAll(applicationId, "application_removed")) {
+        logger.warn(`A computer of removed application ${applicationId} was not removed (${failure.computerId ?? "list"}): ${String(failure.error)}`);
+      }
     }
   }
 

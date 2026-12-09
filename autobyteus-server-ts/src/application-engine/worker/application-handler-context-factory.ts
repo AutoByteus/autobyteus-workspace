@@ -10,6 +10,7 @@ import type {
   ApplicationExecutionResourceSummary,
   ApplicationAgentToolCaller,
   ApplicationAgentToolContext,
+  ApplicationComputer,
 } from "@autobyteus/application-sdk-contracts";
 import {
   ApplicationAgentEventStreamSubscribeError,
@@ -59,6 +60,14 @@ export class ApplicationHandlerContextFactory {
           }) as { value: string };
           this.input.rememberSecret(value);
           return createApplicationSecret(value);
+        },
+      },
+      computers: {
+        list: async () => this.input.invokeContextCapability({
+          capability: "computers", operation: "list", input: null,
+        }) as Promise<ApplicationComputer[]>,
+        remove: async (computerId) => {
+          await this.input.invokeContextCapability({ capability: "computers", operation: "remove", input: { computerId } });
         },
       },
       publishedArtifacts: {

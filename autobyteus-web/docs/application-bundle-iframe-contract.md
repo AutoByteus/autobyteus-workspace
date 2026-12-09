@@ -98,6 +98,23 @@ export type ApplicationBootstrapPayload = {
 
 The payload intentionally does **not** contain a platform-owned execution id, app session id, or prelaunched runtime summary. `iframeLaunchId` is not a durable app instance, run, or business identity.
 
+### One page base (autobyteus-752)
+
+Both hosts build every transport URL of a page as `<page base>/<name>`: Studio under
+`/rest/application-pages/<applicationId>/<pageToken>/` and `/ws/application-pages/<applicationId>/<pageToken>/`, the
+standalone host under `/_autobyteus/`. This is part of the contract: a host keeps every transport URL under one page
+base, so the frontend SDK can derive the page's other URLs without a new bootstrap key
+(`autobyteus-application-frontend-sdk/src/application-page-base-urls.ts`):
+
+- HTTP page base = `backendBaseUrl` without its last path segment. The page's computer list is
+  `GET <HTTP page base>/computers` → `200 { computers }`; the standalone host answers
+  `409 { code: "COMPUTERS_NEED_STUDIO", message: "Computers need AutoByteus Studio." }`.
+- WebSocket page base = `agentCommunicationWebSocketBaseUrl` without its last path segment. A computer's desktop
+  stream is `<WS page base>/computers/<computerId>/desktop?mode=view|control` (Studio only; owner-only, like the list).
+  Its closes: 4400 an invalid request or viewer protocol, 4404 a computer that is unknown, not ready, removed or not this
+  application's, 4429 too many streams on the node, 4502 the computer's desktop went away. With a `null`
+  agent-communication base the SDK's screen ends with `connection-failed`.
+
 ## Studio development
 
 External app authors can use the real Studio import/reload path through
@@ -134,6 +151,7 @@ startApplication({
 
 - `applications/brief-studio/`
 - `applications/socratic-math-teacher/`
+- `applications/computer-desk/` (computers: the list, a screen, the computer events)
 
 ## Related docs
 

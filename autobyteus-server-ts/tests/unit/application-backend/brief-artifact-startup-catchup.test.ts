@@ -139,6 +139,7 @@ describe("Brief persisted-artifact startup catch-up", () => {
     const context: ApplicationHandlerContext = {
       requestContext: null,
       configuration: {} as never,
+      computers: {} as never,
       storage: {
         rootPath: path.dirname(appDatabasePath),
         runtimePath: path.join(path.dirname(appDatabasePath), "runtime"),

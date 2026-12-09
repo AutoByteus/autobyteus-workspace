@@ -5,6 +5,7 @@ import type {
   ApplicationRouteRequest,
   ApplicationRouteResponse,
   ApplicationAgentTargetAddress,
+  ApplicationComputer,
 } from "@autobyteus/application-sdk-contracts";
 import type {
   ApplicationAgentConnection,
@@ -14,6 +15,9 @@ import type {
   ApplicationBackendWebSocketConnection,
   ApplicationBackendWebSocketConnectOptions,
 } from "./application-backend-websocket-connection.js";
+
+/** How a page shows a computer's screen: watch it, or operate it too (autobyteus-752). */
+export type ApplicationComputerScreenMode = "view" | "control";
 
 export type ApplicationClientTransport = {
   connectAgentCommunication: (
@@ -52,4 +56,8 @@ export type ApplicationClientTransport = {
     path: string,
     options?: ApplicationBackendWebSocketConnectOptions,
   ) => ApplicationBackendWebSocketConnection;
+  /** autobyteus-752: the page's computers; throws `ApplicationComputersError`. */
+  listComputers?: () => Promise<ApplicationComputer[]>;
+  /** autobyteus-752: one computer's desktop stream URL; `null` when the host gives the page no WebSocket base. */
+  computerDesktopUrl?: (computerId: string, mode: ApplicationComputerScreenMode) => string | null;
 };
