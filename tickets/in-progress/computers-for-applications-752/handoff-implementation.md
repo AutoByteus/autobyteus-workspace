@@ -78,3 +78,35 @@ Follow the design's Change Sequence 1–7 and its Final File Responsibility Mapp
   at delivery.
 
 When you finish, hand off by your rules.
+
+## Release 2: SR-004 and SR-005, 2026-12-09
+
+After the base refresh (merge commit 45a8905c9a), IMP-13 led to SR-004 (run deletion) and ARCH-REV-003's AR-006 led to
+SR-005 (the record-write check). Both passed ARCH-REV-004 at 10/10, and by the founder's standing rule a Pass is the
+design approval. Build:
+
+1. **Run deletion (SR-004, DEC-010, AC-012).**
+   - New method `removeBindingComputers(applicationId, bindingId)` in the service, with reason `run_deleted` (internal;
+     the relay already skips it). The standalone implementation returns `[]`.
+   - `deleteRunBinding` calls it after the run removal succeeds and before `deleteBindingLookups`. Any failure rejects
+     the delete and keeps the rows and the binding.
+   - Update the doc comments of `deleteRunBinding` and `ownerOf`.
+2. **Record-write check (SR-005, AR-006).**
+   - In the serialized step that writes the record, `create` refuses with `COMPUTER_RUN_ENDED` when
+     `deps.isRunActive(caller.runId)` is false.
+   - `isRunActive` is injected in `computer-composition.ts`.
+   - `listComputers` reads through the serialized tail.
+   - Add the new code to `computer-refusal.ts` and to `computers.md`'s list of 739 codes.
+3. **Confirm first** that team member runs are covered by `hasActiveRun` (`flat-team-agent-execution-handle.ts:212`
+   passes `agentRunManager` to the member's activation). If a member can stay active after its team ended and no
+   member-to-team lookup exists, send it back to me as a Design Impact.
+4. **Tests:** the step-7 lists for SR-004 and SR-005 in `design-spec.md`. Promote the IMP-13 probe into the suite.
+   Hold a `create` before its record write and end the run with delete and with Stop. Cover a team member, an
+   unaffected active run, and a record written before the run ended.
+5. **Docs:** `agentExecution.delete` also removes the run's computers, with no `computerRemoved`; add `run_deleted`
+   among the internal reasons; add `COMPUTER_RUN_ENDED`.
+
+Residual, not in scope: a failed termination in `endBinding` (80's existing behavior) is FU-752-07.
+
+Then rerun only the changed area on top of your rerun of 45a8905c9a, and hand off by your rules (code review). My doc
+edits in the ticket folder are uncommitted; commit them with your next commit.

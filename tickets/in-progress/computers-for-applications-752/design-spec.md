@@ -2,7 +2,8 @@
 
 ## Solution And Approval Basis
 
-- Current solution revision ID: SR-004 (SR-003 passed ARCH-REV-002; SR-004 adds run deletion after the base refresh to
+- Current solution revision ID: SR-005 (SR-004 failed ARCH-REV-003 on AR-006: a `create` not yet recorded escaped
+  Stop and run deletion; SR-005 adds the record-write check. SR-004 added run deletion after the base refresh to
   `origin/personal` 098398976e brought autobyteus-80's `agentExecution.delete`: IMP-13, DEC-010, AC-012)
 - Approved requirements baseline: `requirements-doc.md` SR-001, approved by the founder on 2026-12-08 ("Anyway please do the design and
   send creates data flow spine for each use case afterwards validate that validates the ownership as well … after it
@@ -10,7 +11,7 @@
 - Behavior-defining supplements: None.
 - User approval of the design: `Approved`. The architecture review passed (ARCH-REV-002, 9.9, 2026-12-08), and the
   founder ruled on 2026-12-08: "if architecture reviewer approves, then it's approval."
-- Design status: `Ready` (for implementation)
+- Design status: `Ready` (for implementation; SR-005 passed ARCH-REV-004, 10/10, 2026-12-09)
 - Canonical investigation notes: `tickets/in-progress/computers-for-applications-752/investigation-notes.md`
 - Authorities read (2026-12-08): `.claude/skills/solution-designer/references/architecture-design.md`,
   `references/design-principles.md`, `DESIGN.md` (rules 1–13, "Project-specific design documents", "Before accepting a
@@ -68,7 +69,8 @@
   security boundary (a page reaching a computer's screen; an application backend removing computers), a lifecycle
   change (Stop and package removal remove computers; start-sweep ordering moves), and a node-access route change.
 - Escalation trigger: anything that needs a new bootstrap key, a persisted field on computer records, or a change of
-  the 739 agent tool contract beyond the one additive refusal code `COMPUTER_REMOVED_WHILE_STARTING` returns to design.
+  the 739 agent tool contract beyond the two additive refusal codes `COMPUTER_REMOVED_WHILE_STARTING` and
+  `COMPUTER_RUN_ENDED` returns to design.
 
 ## Architecture Investigation Evidence
 
@@ -113,8 +115,9 @@ host answers "computers need AutoByteus Studio"; a very small demo application p
   - `ComputerManager.listForRun` → Studio REST route: unchanged result, now projected through the one `listComputers`.
 - Project rule files: `DESIGN.md`, `TESTING.md` and `RELEASE.md` are **not changed** by this ticket. A lesson for them
   goes to the founder through the Solution Designer.
-- Deliberately left alone: the 739 agent tools and their contract, with one additive exception (AR-005): the refusal
-  code `COMPUTER_REMOVED_WHILE_STARTING`, listed wherever the 739 refusal codes are listed (`computers.md`); Studio's Computers tab and `/ws/computer-desktop`;
+- Deliberately left alone: the 739 agent tools and their contract, with two additive exceptions: the refusal codes
+  `COMPUTER_REMOVED_WHILE_STARTING` (AR-005) and `COMPUTER_RUN_ENDED` (AR-006, SR-005), listed wherever the 739
+  refusal codes are listed (`computers.md`); the second applies to every caller, a user's own run too; Studio's Computers tab and `/ws/computer-desktop`;
   computer limits and idle rule; the records file shape; the bootstrap payloads; phone access (FU-739-05).
 - Follow-ups: FU-752-01 (standalone computers), FU-752-02 (kept sign-ins), FU-752-03 (pre-existing start-sweep race found during the spine walk).
 
@@ -300,6 +303,19 @@ Standalone answers both with `COMPUTERS_NEED_STUDIO`.
   success). So no computer outlives its owner unowned (REQ-001, DEC-010).
 - Lifecycle and its one owner, `ComputerManager` (SR-003, AR-001). Every state change happens inside the manager's
   serialized tail as a compare-and-set on the persisted record:
+  - **Record write (`create`), SR-005 (AR-006)**: in the same serialized step that checks the limit and writes the new
+    `starting` record, the manager asks whether the calling run is still active (`isRunActive(caller.runId)`, injected
+    by the composition root, so `computers/` imports no agent execution). A run that has ended is refused with
+    `COMPUTER_RUN_ENDED` ("The run that asked for this computer has ended.") and nothing is written; the preparation
+    before the step (platform check, package and folder lookups, ports) leaves nothing behind. Ending a run does not
+    stop a tool call already running, so this closes the window for every remover: Stop, run deletion and package
+    removal all end the runs first and list the computers afterwards.
+  - **Listing sees every write**: `listComputers` reads through the serialized tail. A `create` whose check passed
+    before its run ended has written its record by the time any remover that waited for the run's end lists, so it is
+    found and removed by the claim (the next bullets). No third case exists: checked-and-written, or refused.
+  - **`isRunActive`**: true while the run that called the tool can still act. For an agent run, `AgentRunManager`
+    holds it (`hasActiveRun`); for a team member run, it is true only while its team run is active. Implementation
+    verifies where member runs are registered and covers a member's refused `create` after its team ended.
   - **Ready**: `starting → ready` only. In the same serialized step the record is written and `ready` is announced.
     If the record is no longer `starting` (another owner claimed its removal) or is gone, the transition does not
     happen, nothing is announced, and `create` fails with `COMPUTER_REMOVED_WHILE_STARTING` ("The computer was removed
@@ -433,8 +449,8 @@ idle sweep, the start sweep) and the Stop/removal sequences:
 | UC-005 removed | DS-004 × five reasons; DS-009 | Agent destroy, idle sweep, backend removal, Stop, node start: each goes through `removeRecord(reason)` and is announced once; a start that never reached ready announces nothing | Works after one fix: the start sweep used to run before any listener existed → moved behind the relay subscription (DS-009) |
 | UC-005 after binding ended | DS-004 | The lookup keeps ended bindings' rows (SR-008), so `ownerOf` still answers | Works |
 | UC-006 list/remove | DS-005 → DS-004 | Remove of its own → event `removed_by_application`; another's or unknown → `COMPUTER_NOT_FOUND` before any removal | Works |
-| UC-007 / UC-006 with a `starting` computer | DS-006, DS-007, DS-005 → lifecycle rule | Stop, package removal or backend remove while the agent's `create` runs: the remover claims `starting → removing` and removes it; no event; the `create` ends `COMPUTER_REMOVED_WHILE_STARTING` with no second removal; the ready compare-and-set cannot revive it | Works after the fix of SR-003 (AR-001) |
-| UC-007 run deleted (SR-004) | DS-011 → DS-004 → lifecycle rule | Backend deletes a binding whose agent has a ready and a starting computer: binding ended, run removed, both computers claimed and removed with `run_deleted` (the starting one's `create` cannot revive it: the run is already terminated), no event, then lookup rows and binding deleted; one removal fails → the delete rejects, rows and binding kept, a repeated delete finishes; an ended (not deleted) binding keeps its computers and owner | Works after SR-004; before it, the base refresh made the computers ownerless (IMP-13) |
+| UC-007 / UC-006 with a `starting` computer | DS-006, DS-007, DS-005 → lifecycle rule | Stop, package removal or backend remove while the agent's `create` runs. Recorded already: the remover claims `starting → removing` and removes it; no event; the `create` ends `COMPUTER_REMOVED_WHILE_STARTING` with no second removal; the ready compare-and-set cannot revive it. Not yet recorded (still preparing) when Stop ended the run: the record-write check refuses it with `COMPUTER_RUN_ENDED`; nothing is written. (Backend `remove` names a listed computer, so only the first case applies to it.) | Works after SR-003 (AR-001) and SR-005 (AR-006) |
+| UC-007 run deleted (SR-004) | DS-011 → DS-004 → lifecycle rule | Backend deletes a binding whose agent has a ready and a starting computer: binding ended, run removed, both computers claimed and removed with `run_deleted` (the starting one's `create` ends `COMPUTER_REMOVED_WHILE_STARTING`), no event; a `create` still preparing when the run ended is refused at its record write with `COMPUTER_RUN_ENDED` (SR-005), so none appears after the lookup rows go; then lookup rows and binding deleted; one removal fails → the delete rejects, rows and binding kept, a repeated delete finishes; an ended (not deleted) binding keeps its computers and owner | Works after SR-004; before it, the base refresh made the computers ownerless (IMP-13) |
 | UC-007 Stop | DS-006 → DS-004 | Bindings end first (agents stop using them), then computers go; events held by the stop and delivered at Enter; a failed removal joins `lastFailure`, Try again repeats | Works |
 | UC-007 package removal | DS-007 → DS-004 | Runs after the committed transition; the lookup rows survive removal, so the gone application's computers are found; no event (`application_removed`) | Works |
 | UC-007 reload/update keeping the app | — | No removal (only gone applications) | Works |
@@ -629,10 +645,11 @@ empty indirection.
 
 | File | Owner | Concern |
 | --- | --- | --- |
-| `autobyteus-server-ts/src/computers/computer-manager.ts` (modify) | `ComputerManager` | `listComputers`, `remove(id, reason)`, `onLifecycle`, `start()`; the lifecycle rule (AR-001): ready compare-and-set from `starting` with the `ready` announcement in the same serialized step, removal claim (`starting \| ready → removing`, returns the claimed state; loser does nothing), `removed` announced iff the claimed state was `ready`, `create`'s failure path claims with `start_failed` and ends with `COMPUTER_REMOVED_WHILE_STARTING` when another owner claimed first; `listForRun` via `listComputers` |
+| `autobyteus-server-ts/src/computers/computer-manager.ts` (modify) | `ComputerManager` | `listComputers`, `remove(id, reason)`, `onLifecycle`, `start()`; the lifecycle rule (AR-001): ready compare-and-set from `starting` with the `ready` announcement in the same serialized step, removal claim (`starting \| ready → removing`, returns the claimed state; loser does nothing), `removed` announced iff the claimed state was `ready`, `create`'s failure path claims with `start_failed` and ends with `COMPUTER_REMOVED_WHILE_STARTING` when another owner claimed first; `listForRun` via `listComputers` ; SR-005: the record-write step checks `deps.isRunActive(caller.runId)` (refusal `COMPUTER_RUN_ENDED`), and `listComputers` reads through the serialized tail |
 | `autobyteus-server-ts/src/computers/computer-refusal.ts` (modify) | `ComputerManager` | New code `COMPUTER_REMOVED_WHILE_STARTING` (tool result `error.code`; data-contract §1.4 of 739 gains it in `computers.md`) |
+| `autobyteus-server-ts/src/computers/computer-refusal.ts` (modify, SR-005) | `ComputerManager` | New code `COMPUTER_RUN_ENDED` (tool result `error.code`; listed in `computers.md` with the 739 codes) |
 | `autobyteus-server-ts/src/computers/computer-lifecycle.ts` (new) | `ComputerManager` | `ComputerSummary`, `ComputerRemovalReason` (+ `run_deleted`, internal, SR-004), `ComputerLifecycleListener` types |
-| `autobyteus-server-ts/src/compositions/computer-composition.ts` (modify) | composition | No start sweep; returns manager |
+| `autobyteus-server-ts/src/compositions/computer-composition.ts` (modify) | composition | No start sweep; returns manager; injects `isRunActive(runId)` (SR-005: agent runs through `AgentRunManager.hasActiveRun`; team member runs as the lifecycle rule says) |
 | `autobyteus-server-ts/src/compositions/build-studio-server.ts` (modify) | composition root | Pass `{kind:"studio", manager}` to the runtime; `computers.start()` after the runtime is built; page routes get the service |
 | `autobyteus-server-ts/src/standalone-application-host/start-standalone-application-host.ts` (modify) | composition root | Pass `{kind:"standalone"}` |
 | `autobyteus-server-ts/src/application-computers/application-computer-service.ts` (new) | interface | `ApplicationComputerService`, `ApplicationComputersHost` |
@@ -694,6 +711,11 @@ empty indirection.
    announced; the start sweep announces `removed(node_restarted)` only for records persisted `ready`. SDK test (AR-002):
    `list()` against an unrouted page path (network failure) throws `COMPUTERS_UNAVAILABLE`; a `409
    COMPUTERS_NEED_STUDIO` throws that code.
+   Required record-write tests (SR-005, AR-006): hold a `create` just before its record write (a gated `freePort`),
+   end its run by deleting the binding, release it: the `create` is refused `COMPUTER_RUN_ENDED`, no record, no
+   container, the deleted binding's lookup rows are gone and no computer is left; the same with Stop; a team member's
+   `create` after its team run ended is refused; an active run's `create` is unaffected; a `create` whose record was
+   written before the run ended is found by the remover's list (list waits on the serialized tail).
    Required run-deletion tests (SR-004, AC-012): promote the IMP-13 probe into the suite as the regression test (real
    host service, binding, lookup and journal stores, observer, terminal transition, service and relay): delete with a
    ready computer → removed with `run_deleted`, no `COMPUTER_REMOVED` journaled, then lookup rows and binding gone;
@@ -717,6 +739,8 @@ empty indirection.
   (no speculative retry machinery; DESIGN rule 1).
 - One application can use all 4 computers and 4 streams (DEC-007, documented).
 - Removal while starting: defined by the lifecycle rule (Data Contract, Identities, relationships, invariants; AR-001).
+- Run activity (SR-005) is read at the record write only. A run that ends after that write is covered by the removers'
+  claim, not by a second check. Rejected: a check at every later `update`, which would add a second rule for the same fact.
 - A later change that deletes lookup rows (a new path beside 80's delete) would again leave computers ownerless. The rule
   is written at both ends (`deleteRunBinding`, `ownerOf`), and the IMP-13 regression test guards the one path today.
 

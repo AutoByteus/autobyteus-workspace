@@ -6,6 +6,8 @@
 | --- | --- | --- | --- | --- | --- | --- |
 | ARCH-REV-001 | Round 1: Architecture Design Complete (Large, High) | SR-001, SR-002 | N/A | Fail | 9.3; 7 (category 2) | AR-001, AR-002, AR-003, AR-004 |
 | ARCH-REV-002 | Round 2: SR-003 revision | SR-003 | Fail | Pass | 9.9; 9 (category 10) | AR-001–AR-004 resolved; AR-005 new (Low) |
+| ARCH-REV-003 | Round 3: SR-004 run deletion | SR-004 | Pass | Fail | 9.8; 8 (category 11) | AR-005 resolved; AR-006 new (Medium) |
+| ARCH-REV-004 | Round 4: SR-005 record-write check | SR-005 | Fail | Pass | 10; 10 | AR-006 resolved |
 
 ## Revision Entries
 
@@ -71,3 +73,68 @@ None
   - Category 10: 9 → 9 (AR-004 resolved, AR-005 new).
 - Recommended recipient: Solution Designer, for the founder's design approval before implementation.
 - Remaining risks or uncertainty: see the report's Residual Risks.
+
+### ARCH-REV-003: Round 3 fails on the in-flight `create` (SR-004)
+
+- Canonical design review report: `tickets/in-progress/computers-for-applications-752/design-review-report.md`
+- Review round and trigger: round 3. SR-004 adds run deletion after the base refresh brought autobyteus-80's `agentExecution.delete` (IMP-13).
+- Triggering role, report path, and finding IDs: Solution Designer, `handoff-architecture-review.md` § Round 3; IMP-13.
+- Relevant solution revision IDs: SR-004
+- Prior authoritative decision: Pass (ARCH-REV-002)
+- Current authoritative decision: Fail
+- What changed in the review result:
+  - Checked and holding:
+    - the new step in `deleteRunBinding`, after the run removal and before `deleteBindingLookups`, with a failure keeping the rows and a repeated delete finishing it;
+    - `removeBindingComputers` derived from `ownerOf`;
+    - `run_deleted` skipped by the relay's allow-list;
+    - the wiring order;
+    - the dependency graph: madge on `45a8905c9a` with type-only imports finds no cycle through `application-computers/`.
+  - Not holding: the walk's claim that a `starting` computer "cannot revive". It does not hold for a `create` that has not yet written its record.
+  - This round uses the new 11-category scorecard, and every category was re-scored.
+
+#### Prior Finding Resolution
+
+| Finding ID | Prior Status | Current Status | Related Revision References | Verification Evidence |
+| --- | --- | --- | --- | --- |
+| AR-005 | Open (Low) | Resolved | Change Scope; escalation trigger | `design-spec.md:71` and `:116-117` record `COMPUTER_REMOVED_WHILE_STARTING` as the one additive exception, listed in `computers.md` |
+
+- New or remaining finding IDs: AR-006 (Medium, category 11). A `create` in flight before its record write escapes the delete's listing. The computer then starts with no owner, which is the IMP-13 state. The same window under Stop leaves it running after Stop. This is MP-003, and I missed it at ARCH-REV-002.
+- Material classification changes: none.
+- Score change:
+  - Overall 9.9 (old 10-category scorecard) → 9.8 (11 categories).
+  - Category 10 (Removal And Legacy) = 10, with AR-005 resolved.
+  - Category 11 (Design Walk) = 8 (AR-006).
+- Recommended recipient: Solution Designer.
+- Remaining risks or uncertainty: see the report's Residual Risks.
+
+### ARCH-REV-004: Round 4 passes after SR-005
+
+- Canonical design review report: `tickets/in-progress/computers-for-applications-752/design-review-report.md`
+- Review round and trigger: round 4. The Solution Designer sent SR-005, answering AR-006 with option (a).
+- Triggering role, report path, and finding IDs: Solution Designer, `handoff-architecture-review.md` § Round 4; AR-006.
+- Relevant solution revision IDs: SR-005
+- Prior authoritative decision: Fail (ARCH-REV-003)
+- Current authoritative decision: Pass
+- What changed in the review result:
+  - `ComputerManager.create` now checks `isRunActive` in the serialized step that writes the record, refusing with `COMPUTER_RUN_ENDED`.
+  - `listComputers` reads through the serialized tail.
+  - `isRunActive` is injected from the composition root and backed by `AgentRunManager.hasActiveRun`, so `computers/` gains no import.
+  - Checked against the code:
+    - `hasActiveRun` is synchronous and false after removal or inactivity;
+    - `endBinding` awaits termination before any remover lists;
+    - the tail exists (`computer-manager.ts:110, 529-531`);
+    - `callerOf` always passes a run id.
+
+#### Prior Finding Resolution
+
+| Finding ID | Prior Status | Current Status | Related Revision References | Verification Evidence |
+| --- | --- | --- | --- | --- |
+| AR-006 | Open (Medium) | Resolved | Lifecycle rule bullets "Record write", "Listing sees every write", "`isRunActive`"; walk rows UC-007/UC-006; Change Scope; file map (manager, refusal, composition); step 7; Risks | The check and the write are in one serialized step, and the listing waits on that step, so a `create` is either written and then listed, or refused. Tests: a `create` held before its record write, with delete and with Stop; a team member; the active-run control |
+
+- New or remaining finding IDs: none.
+- Material classification changes: none.
+- Score change: overall 9.8 → 10. Category 11: 8 → 10 (AR-006).
+- Recommended recipient: Solution Designer, as asked. They release the package to implementation.
+- Remaining risks or uncertainty:
+  - implementation confirms first that member runs are registered in `AgentRunManager`;
+  - a failed run termination in 80's `endBinding` is noted.

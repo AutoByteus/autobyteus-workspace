@@ -80,38 +80,66 @@ delta.
   computer loses its `COMPUTER_REMOVED`; the backend reconciles with `list()`) is a residual risk to record, not a
   mechanism to add; the skill and docs lines are for delivery.
 
-### IR-003 — Base refresh onto autobyteus-80 (in progress: DEC-010 awaits its architecture-review release)
+### IR-003 — Base refresh onto autobyteus-80; run deletion removes its computers (SR-004); record-write check (SR-005)
 
 - Triggering role, report path, and round: Delivery Engineer, base-refresh Local Fix
-  (`evidence/delivery/DEL-09-base-refresh-2026-12-09.txt`).
-- Triggering finding IDs: the base refresh; the collision (IMP-13), which went to the Solution Designer as a Design Impact.
-- Classification: `Local Fix` (merge); the collision is a `Design Impact`, decided as DEC-010 (SR-004).
+  (`evidence/delivery/DEL-09-base-refresh-2026-12-09.txt`); then the Solution Designer's Release 2
+  (`handoff-implementation.md`, SR-004 and SR-005, ARCH-REV-004 Pass 10/10).
+- Triggering finding IDs: the base refresh; IMP-13 (the collision, sent as a Design Impact and decided as DEC-010);
+  AR-006.
+- Classification: `Local Fix` (merge) and an implementation of the revised design (SR-004, SR-005).
 - Prior authoritative result: IR-002, CRR-002 `Pass`.
-- Current authoritative result:
-  - The merge is committed as `45a8905c9a` and the rerun plan passes (IMP-13 to IMP-22).
-  - DEC-010 (the delete removes the binding's computers first) is not implemented yet. The designer releases it after
-    the architecture review passes.
-- Related solution revision IDs: SR-004.
-- Related architecture-review revision IDs: pending (round 3).
+- Current authoritative result: the merge is in (`45a8905c9a`), and run deletion removes the binding's computers before
+  its lookup rows go. A `create` whose run ended writes nothing, and the list reads through the serialized tail
+  (`ef8bee5dbf`). All checks pass (IMP-13 to IMP-27).
+- Related solution revision IDs: SR-004, SR-005.
+- Related architecture-review revision IDs: ARCH-REV-004.
 - Related code-review revision IDs: CRR-002.
 - Related API/E2E revision IDs: N/A.
 - Related delivery revision IDs: DEL-09.
-- Why this implementation revision is recorded: delivery's base refresh onto `origin/personal` `098398976e`.
-- Approved behavior or requirement IDs affected: none changed by the merge; AC-012 / DS-011 to follow.
-- Implementation delta (merge):
-  - `build-studio-server.ts` / `studio-application-services.ts` (412 and 63 effective lines): 80's changes are carried
-    into the split application assembly:
-    - the `applicationRunAccess` and `applicationRunRemoval` inputs;
-    - `releaseApplicationHost = applicationRuns.bind(...)`;
-    - `createProcessRunSupervisor`.
+- Why this implementation revision is recorded: delivery's base refresh onto `origin/personal` `098398976e`, and the
+  design revision it led to.
+- Approved behavior or requirement IDs affected: AC-012, DS-011, BEH-004, BEH-005.
+- Implementation delta:
+  - **Merge (`45a8905c9a`).**
+    - `build-studio-server.ts` and `studio-application-services.ts` (412 and 63 effective lines): 80's changes are
+      carried into the split application assembly:
+      - the `applicationRunAccess` and `applicationRunRemoval` inputs;
+      - `releaseApplicationHost = applicationRuns.bind(...)`;
+      - `createProcessRunSupervisor`.
 
-    752's `computers` input and `computers.manager.start()` after the bind (DS-009) are kept.
-  - `application-framework-boundaries.test.ts`: 752's two-file assembly checks are re-applied on 80's version.
-  - The 23 files that merged cleanly but both sides edited were read for meaning; no further change was needed:
-    - the protocol, capability handler, context factory and contracts `index.ts` carry both `agentExecution.delete` and
-      `computers`;
-    - the standalone host still passes `computers: { kind: "standalone" }`.
-- Changed files or areas: the three files above.
-- Local validation and result: IMP-13 to IMP-22, all pass (IMP-13 confirms the collision).
-- Next recipient or routing: after DEC-010 is implemented, Code Reviewer (Large / High).
-- Remaining limitations or risks: until DEC-010 is in, deleting a binding orphans its computers (IMP-13).
+      752's `computers` input and `computers.manager.start()` after the bind (DS-009) are kept.
+    - `application-framework-boundaries.test.ts`: 752's two-file assembly checks are re-applied on 80's version.
+    - The 23 files that merged cleanly but both sides edited were read for meaning and needed no change.
+  - **SR-004.**
+    - `ApplicationComputerService.removeBindingComputers`. Studio: `removeOwned` filtered to the binding, reason
+      `run_deleted`; it shares the loop with `removeAll`. Standalone: `[]`.
+    - `ComputerRemovalReason` gains `run_deleted`; the relay does not report it.
+    - `deleteRunBinding` calls `removeBindingComputers` after the run removal and before `deleteBindingLookups`, and
+      rejects on any failure. Its doc comment and the service's ownership comment state the order.
+    - The new `computers` dependency is wired in `create-application-orchestration-services.ts`.
+  - **SR-005.**
+    - `ComputerManager.create`'s serialized record write refuses `COMPUTER_RUN_ENDED` when
+      `deps.isRunActive(caller.runId)` is false. `listComputers` runs in `serialized`.
+    - `computer-composition.ts` injects `AgentRunManager.getInstance().hasActiveRun`.
+    - Team member runs are covered: members activate and terminate through the same manager, and an existing test
+      proves a member is released when its team stops (handoff, behavior trace).
+  - **Principle 7.** The host service's unused private `ingressService` getter and `requireBinding` are removed. Its
+    unread dependency is FU-752-08.
+  - **Tests.**
+    - New `tests/integration/application-computers/run-binding-deletion-computers.integration.test.ts`: the probe
+      promoted, 7 cases.
+    - Manager unit tests: 3 cases.
+    - Studio service and standalone tests: `removeBindingComputers`.
+    - The relay test covers `run_deleted`.
+    - Four test harnesses were given the new inputs.
+  - **Docs.** `computers.md`, `application_orchestration.md`, `GLOSSARY.md`, and one sentence in
+    `docs/custom-application-development.md` (the delete section only; "Versions" untouched).
+- Changed files or areas: as above. All changed sources are under 500 effective lines (`computer-manager.ts` 499).
+- Local validation and result:
+  - The merge (`45a8905c9a`), IMP-13 to IMP-22, following delivery's four-group plan: all pass, and IMP-13 confirmed
+    the collision.
+  - SR-004/SR-005 (`ef8bee5dbf`), IMP-23 to IMP-27: all pass. The regression cases fail without the fixes (IMP-27).
+- Next recipient or routing: Code Reviewer (Large / High).
+- Remaining limitations or risks: FU-752-07 (a failed termination in 80's `endBinding`); run activity is read only at
+  the record write (design "Risks").

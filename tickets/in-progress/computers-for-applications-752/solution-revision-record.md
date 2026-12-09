@@ -7,7 +7,8 @@
 | SR-001 | Requirements | Initial coherent baseline | N/A | N/A | Approved (the founder, 2026-12-08) | BEH-001–006, REQ-001–014 | Approved; DEC-001–005, DEC-007, DEC-008 decided |
 | SR-002 | Design | Architecture design after approval | N/A | N/A | Failed ARCH-REV-001 (9.3) | REQ-001–014, QR-001–004 | Design spec with data contract, prototype, spines per use case and ownership validation; Large / High |
 | SR-003 | Design | ARCH-REV-001 round 1 Fail | AR-001, AR-002, AR-003, AR-004 | Needs Revision | Passed ARCH-REV-002 (9.9); approved; superseded by SR-004 | REQ-006, REQ-010, QR-002, QR-004 | Lifecycle rule for removal while starting; `list()` error contract; close-code placement; names and wiring |
-| SR-004 | Requirements + Design | Base refresh to 098398976e (autobyteus-80), implementation's Design Impact IMP-13 | IMP-13 | Approved (SR-003) | Ready for architecture review (round 3) | REQ-001, REQ-006, REQ-010, AC-012, DEC-010 | Run deletion removes the binding's computers before its ownership rows go |
+| SR-004 | Requirements + Design | Base refresh to 098398976e (autobyteus-80), implementation's Design Impact IMP-13 | IMP-13 | Approved (SR-003) | Failed ARCH-REV-003 (9.8, AR-006) | REQ-001, REQ-006, REQ-010, AC-012, DEC-010 | Run deletion removes the binding's computers before its ownership rows go |
+| SR-005 | Design | ARCH-REV-003 round 3 Fail | AR-006 | Needs Revision | Passed ARCH-REV-004 (10); approved (founder's standing rule); in implementation | REQ-001, REQ-010, DEC-004, DEC-010 | Record-write check refuses a `create` whose run has ended (`COMPUTER_RUN_ENDED`); listing through the serialized tail |
 
 ## Revision Entries
 
@@ -111,3 +112,29 @@
   architecture review round 3 checks it.
 - Lesson for DESIGN.md (proposed to the founder, PRL-8): a design that derives ownership from another subsystem's
   store names every path that deletes from that store, and is re-checked when the base brings a new one.
+
+### SR-005: Design revision after ARCH-REV-003 (round 3, Fail 9.8), 2026-12-09
+
+- AR-006 (Medium): a `create` that was already running, but had not yet written its record, could escape Stop and run
+  deletion and then start with no owner. Ending a run does not stop a tool call that is already running.
+- Choice: option (a), recommended by the reviewer. In the serialized step that writes the record, `ComputerManager`
+  refuses a caller whose run is no longer active, with `COMPUTER_RUN_ENDED`. `isRunActive` is injected by the
+  composition root. `listComputers` reads through the serialized tail, so a remover that waited for the run's end sees
+  every record that passed the check.
+  - One owner and one rule close the window for every remover.
+  - Intended behavior is unchanged: this keeps what DEC-004 and DEC-010 promise, so no renewed approval is needed.
+  - Option (b), accepting the window, was not taken because it would weaken DEC-010.
+- The 739 tool contract gets its second additive exception, `COMPUTER_RUN_ENDED`, which applies to every caller.
+- Changed in the design:
+  - the lifecycle rule (record write; listing; `isRunActive`, including team members);
+  - the walk rows "UC-007 / UC-006 with a `starting` computer" and "UC-007 run deleted";
+  - Change Scope and the escalation trigger;
+  - the file mapping (manager, refusal, composition);
+  - the step 7 tests;
+  - the Risks.
+- Lesson: the same kind as L11. A rule for a state change must cover the moments before the record exists. A tool
+  call is not stopped by ending its run.
+- ARCH-REV-004 (round 4): Pass 10/10; AR-001–AR-006 resolved. Approved by the founder's standing rule (a Pass is the
+  design approval). Residual notes for implementation: confirm that team member runs are covered by `hasActiveRun`
+  (`flat-team-agent-execution-handle.ts:212`); if not, return to design. A failed termination in `endBinding` is
+  80's existing behavior, recorded as FU-752-07. Released to implementation (`handoff-implementation.md`, "SR-004/SR-005").

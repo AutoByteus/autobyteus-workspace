@@ -2,238 +2,267 @@
 
 ## Review Round Meta
 
-- Upstream Requirements Doc: `requirements-doc.md` (Approved by the founder, SR-001)
+- Upstream Requirements Doc: `requirements-doc.md` (Approved; SR-004 delta REQ-006, REQ-010, AC-012, DEC-010 approved by the Solution Designer within DEC-004 / REQ-001, founder informed)
 - Upstream Investigation Notes: `investigation-notes.md`
-- Upstream Solution Revision Record: `solution-revision-record.md` (SR-001, SR-002, SR-003)
-- Reviewed Design Spec: `design-spec.md` (SR-003)
-- Supplemental Task Artifacts Reviewed: `handoff-architecture-review.md`, `follow-ups.md` (FU-752-01–03), `prototype/`
-- Relevant Solution Revision IDs: SR-001, SR-002, SR-003
+- Upstream Solution Revision Record: `solution-revision-record.md` (SR-001 to SR-005)
+- Reviewed Design Spec: `design-spec.md` (SR-005)
+- Supplemental Task Artifacts Reviewed: `handoff-architecture-review.md` § Round 3 and § Round 4, `evidence/implementation/IMP-13-*` (as cited), `follow-ups.md`
+- Relevant Solution Revision IDs: SR-005, SR-004 (SR-001 to SR-003 carried)
 - Architecture Review Revision Record: `architecture-review-revision-record.md`
-- Current Architecture Review Revision ID: `ARCH-REV-002`
-- Current Review Round: 2
-- Trigger: SR-003 revision answering ARCH-REV-001
-- Prior Review Round Reviewed: 1 (ARCH-REV-001, Fail 9.3)
-- Latest Authoritative Round: 2
-- Current-State Evidence Basis: worktree `computers-for-applications-752`, base `origin/personal` `7d7e6b621d`, 0 commits behind; no code changed.
+- Current Architecture Review Revision ID: `ARCH-REV-004`
+- Current Review Round: 4
+- Trigger: SR-005, the record-write check that answers AR-006. SR-004 (run deletion after the base refresh brought autobyteus-80's `agentExecution.delete`, IMP-13) was reviewed in round 3 and is carried.
+- Prior Review Round Reviewed: 3 (ARCH-REV-003, Fail 9.8, AR-006 Medium)
+- Latest Authoritative Round: 4
+- Current-State Evidence Basis:
+  - worktree `computers-for-applications-752` at HEAD `45a8905c9a`, the merge of `origin/personal` `098398976e`;
+  - the 752 implementation that already exists (commit `c92cc8895d`, `src/application-computers/*`) was read as current code;
+  - the SD's design edits are not committed yet.
 
 ## Routing Classification Review
 
 - Task size: `Large`. Architectural risk: `High`.
-- Classification rationale reviewed: it adds new public SDK contracts and events, a new boundary between a page and a computer screen, and a new boundary between a backend and computer removal. It changes the computer lifecycle (Stop, package removal, start-sweep order) and the node-access routes.
+- Classification rationale reviewed: SR-004 changes the order of another ticket's delete (80) so that it matches 752's ownership, so it is a lifecycle change across two owners.
 - Independent review required: `Yes`.
 
-## Upstream Behavior And Production-Path Basis Confirmation
+## Use Cases And Behavior Basis
 
 - Overall Basis Status: `Confirmed`
-- Approved requirements / intended behavior understood: REQ-001–014, AC-001–011, QR-001–004, DEC-001–008.
+- Approved requirements / intended behavior understood:
+  - REQ-010 now covers run deletion: the run's computers are removed before its ownership records go. A failed removal fails the delete, and a repeated delete finishes it.
+  - REQ-006: run deletion is not reported.
+  - AC-012 and DEC-010 (a).
 - Relevant existing behavior and evidence confirmed:
-  - **Run lookup.**
-    - It is one global table (`application-run-lookup-store.ts`, `globalPlatformStateStore`).
-    - Startup recovery rebuilds it from every binding, ended ones included (`application-orchestration-recovery-service.ts:91-98`). It is not cleared by `forgetGoneApplications` (`application-catalog-transition-service.ts:162-170`).
-    - So `ownerOf` holds for ended bindings, for gone applications and at the start sweep after recovery.
-  - **Missing handlers.** An old backend without the new handlers answers `missing_handler` (`application-backend-host.ts:169`). Dispatch acknowledges it like any successful call (`application-execution-event-dispatch-service.ts:171-180`), so new families never block an old application's journal.
-  - **Ingress.** `appendEvent` is generic (`application-execution-event-ingress-service.ts:42-58`), and a stopped application's events are held by dispatch, not refused (`application-run-control-service.ts:49-53`; dispatch `:45`).
-  - **Page base URLs (C3).**
-    - Studio: `backendBaseUrl = <http>/rest<pagePath>/backend` and `agentCommunicationWebSocketBaseUrl = <ws>/ws<pagePath>/agent-communication` (`applicationHostTransport.ts:27-30`).
-    - Standalone: `/_autobyteus/backend` and `/_autobyteus/agent` (`standalone-application-bootstrap-service.ts`).
-    - The derivation is correct.
-  - **Origin rule.** `Origin: null` is admitted only for a matched page route pattern (`application-page-origin.ts:22-31`, `node-access-plugin.ts:44-49`). The new WebSocket route falls under the page WebSocket plugin with its token hook (`api/websocket/application-pages.ts:24-25`). An unlisted WebSocket defaults to OWNER, and the page REST route needs an `isOwnerAction` entry (`node-route-permissions.ts:66-90`); the design lists it.
-  - **Shared viewer count.** The one `DesktopViewers` instance is created in `api/websocket/index.ts:56`, beside the page WebSocket registration at `:76`.
-  - **Composition and start sweep.** Composition is at `build-studio-server.ts:354`, and application services after it at `:370-384`. The start sweep currently runs at `computer-composition.ts:47`.
-  - **Manager lines cited.** All hold: `:100`, `:210`, `:217`, `:266`, `:288`, `:393`, `:413`.
-- Scope guardrail confirmed: Yes (standalone computers, kept sign-ins, remote computers and phones are out of scope).
-- Every prospective blocking finding traces to an approved ID: Yes (AR-001 → REQ-006/QR-004/REQ-010; AR-002 → QR-002).
-- Remaining material ambiguity: none beyond the findings.
+  - **The delete.** `deleteRunBinding` (`application-orchestration-host-service.ts:348-362`) runs these steps in order:
+    1. `endBinding("explicit_delete")`, which terminates the runs;
+    2. `runRemoval.deleteApplicationRun` or `deleteApplicationTeamRun`, which throws on failure;
+    3. `deleteBindingLookups`;
+    4. `deleteBinding`.
+  - **A repeated delete.** `deleteApplicationRun` answers success for a run with no history row (`agent-run-history-service.ts:274-280`), so a repeated delete reaches the new step again.
+  - **The lookup rows.** `deleteBindingLookups` (`application-run-lookup-store.ts:80-85`) is the only path that deletes rows outside `replaceBindingLookups` and `rebuildApplication`. A team binding's rows cover its member runs (`replaceBindingLookups(…, runIds)`).
+  - **Ownership.** `ownerOf` returns `{applicationId, bindingId}` from `getLookupByRunId` (`studio-application-computer-service.ts:29-32`). So "this binding's computers" can be derived without a new store.
+  - **The relay.** It reports only an allow-list, `REPORTED_REASONS` (`application-computer-event-relay.ts:11-16, 50`). A new internal `run_deleted` is therefore skipped without any change to the relay.
+  - **The failure shape.** `removeAll` returns its failures (`:56-69`), and its existing caller logs them (`application-catalog-transition-service.ts:177-179`). `removeBindingComputers` reuses the same shape.
+  - **Wiring.** The runtime's `computers` is built at `build-application-platform-runtime.ts:109-112`, before `createApplicationOrchestrationServices` at `:155`, as the design says.
+  - **`create` and run liveness.**
+    - The only caller of `create` is the tool (`computer-tool-manifest.ts:41`). It passes `callerOf(runId)`, with no abort signal and no check that the run is still active.
+    - In `create` (`computer-manager.ts:138-170`), `checkPlatform`, `resolveAgentPackages`, `resolveSharedFolders` and two `freePort` calls run before the record is written in the serialized step at `:166-171`.
+    - See MP-003. SR-005 closes this window (below).
+  - **SR-005 checks (round 4).**
+    - `AgentRunManager.hasActiveRun` (`agent-run-manager.ts:183`) is synchronous, so it can run inside the serialized step. It returns `null`/false once the run has been removed from the activation registry or is no longer `isActive()` (`agent-run-activation-registry.ts:189-199, 236`).
+    - `endBinding` awaits `terminateAgentRun` or `terminateTeamRun` before it returns (`application-orchestration-host-service.ts:393-397`). So the run is inactive before `removeBindingComputers` lists, and Stop behaves the same way.
+    - The serialized tail is `computer-manager.ts:110, 529-531`. Today `listComputers` (`:241-246`) reads records directly, and SR-005 routes it through the tail. A remover that lists after the run's end is then queued behind any record-write step already running, so it sees that record.
+    - `callerOf` refuses a missing run id (`computer-tool-manifest.ts:20-22`), so `isRunActive` always gets one.
+    - Team members: the member handle passes `agentRunManager` to the member's activation (`flat-team-agent-execution-handle.ts:212`, `configured-agent-execution-registry.ts:64`). That points to member runs being registered in `AgentRunManager`. The design states the rule (active only while its team run is active) and requires a test for it.
+    - I checked whether something already owns run activity. `standalone-run-liveness.ts` answers a different question (whether a run is free for a history change), and it reads the same `AgentRunManager.hasActiveRun`. So SR-005 reuses the existing owner.
+- Scope guardrail confirmed: `In Scope`. The step belongs to 752's ownership rule: 80's delete keeps its order and gains one step.
+- Every prospective blocking `Design Impact` finding is traceable to an approved ID: Yes. None remains open.
+- Remaining material ambiguity: none.
+- Use cases missing from the design: none. The in-flight `create` is now carried by the walk rows for UC-007 and UC-006.
+- Statements about existing code the design relies on: all opened at their cited lines, and all hold. The round-3 false claim has been replaced: the walk now names both cases, "checked-and-written" and "refused `COMPUTER_RUN_ENDED`".
 
-| Behavior ID | Kind | Design Alignment | Trigger / Evidence | Outcome / Spine Coherence | Status | Required Action |
+| UC ID | UC Status | Design Alignment | Trigger / Contract And Evidence | Has Its Spines; Coherence | Review Status | Required Action |
 | --- | --- | --- | --- | --- | --- | --- |
-| BEH-001 | Preserved | Pass | Pass | Pass | Confirmed | — |
-| BEH-002 | Contract | Pass | Pass | Pass | Confirmed | AR-004 resolved |
-| BEH-003 | Contract | Pass | Pass | Pass | Confirmed | AR-001 resolved |
-| BEH-004 | Operational | Pass | Pass | Pass | Confirmed | AR-001 resolved |
-| BEH-005 | User | Pass | Pass | Pass | Confirmed | AR-001 resolved (a `starting` computer is claimed and removed with no event; folders kept) |
-| BEH-006 | Operational | Pass | Pass | Pass | Confirmed | — |
-| QR-002 | Contract | Pass | Pass | Pass | Confirmed | AR-002 resolved |
+| UC-001–UC-006, UC-008, UC-009 | Unchanged since ARCH-REV-002 | Pass | Pass | Pass | Confirmed | — |
+| UC-007 run deleted (SR-004) | New case | Pass | Pass | Pass: a record that exists is claimed; a `create` not yet recorded is refused at its record write (SR-005) | Confirmed | AR-006 resolved |
+| UC-006 Stop with a `create` in flight | Case (SR-005) | Pass | Pass | Pass (same rule) | Confirmed | — |
 
 ## Supplemental Artifact Coherence Verdict
 
 | Artifact | Purpose And Scope | Linked | Complete | Consistent | Status Clear | Required Action |
 | --- | --- | --- | --- | --- | --- | --- |
-| `prototype/` | Pass | Pass | Pass | Pass | Pass | — (evidence, not shipped) |
+| `handoff-architecture-review.md` § Round 3 | Pass | Pass | Pass | Pass | Pass | — |
+| IMP-13 probe evidence | Pass | Pass | Pass | Pass | Pass | Promoted to the regression test (step 7) |
 | `follow-ups.md` | Pass | Pass | Pass | Pass | Pass | — |
 
 ## Task Design Health Assessment Verdict
 
 | Assessment Area | Result | Evidence | Required Action |
 | --- | --- | --- | --- |
-| Present | Pass | Structural triggers listed | — |
-| Root cause explicit | Pass | `No Design Issue Found`, plus two duplications removed | — |
-| Refactor decision explicit | Pass | Only the close codes and the projection move | — |
-| Supported by sections | Pass | O-12, O-13, removal plan | — |
+| Present | Pass | SR-004 states the trigger, the cause and the scope | — |
+| Root cause explicit | Pass | 752 derives ownership from 80's store, and 80 added a path that deletes from it. PRL-8 proposes a DESIGN.md lesson | — |
+| Refactor decision explicit | Pass | One step in 80's delete, with no store change | — |
+| Supported by sections | Pass | Invariant, DS-011, O-17, interface row, file map, tests, risk line | — |
 
 ## Data Contract Verdict
 
-| Record / Message | Fields Have Meaning, Writer, Reader | Identities, Relationships, Lifecycle Explicit | Flows Walked With Examples | Checked Against Existing Data | Layers Follow Without Second Copies | Verdict |
+| Record / Message | Fields: Meaning, Writer, Reader | Identities, Relationships, Lifecycle | Flows Walked With Examples | Checked Against Existing Data | Layers Follow Without Second Copies | Verdict |
 | --- | --- | --- | --- | --- | --- | --- |
-| C1 `ApplicationComputer` | Pass | Pass | Pass | Pass | Pass | Pass |
-| C2 computer events | Pass | Pass (lifecycle rule: ready by compare-and-set from `starting`; one removal claim; `removed` iff the claimed state was `ready`; the persisted state is the only record) | Pass | Pass | Pass | Pass |
-| C3 page endpoints | Pass | Pass | Pass | Pass (prototype) | Pass | Pass |
-| C4 SDK surface | Pass | Pass (`list()` errors defined: 409 gives `COMPUTERS_NEED_STUDIO`, anything else gives `COMPUTERS_UNAVAILABLE`) | Pass | Pass | Pass | Pass |
-| C5 backend context / IPC | Pass | Pass | Pass | Pass | Pass | Pass |
-
-## Spine Inventory Verdict
-
-| Spine | Readable | Narrative | Facade vs Owner | Naming | One Owner Per Node | Off-Spine Off | Verdict |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| DS-001 list | Pass | Pass | Pass | Pass | Pass | Pass | Pass |
-| DS-002 screen | Pass | Pass | Pass | Pass (`desktopOf` → `ApplicationComputerDesktop`) | Pass | Pass | Pass |
-| DS-003 ready event | Pass | Pass | Pass | Pass | Pass | Pass | Pass |
-| DS-004 removed event | Pass | Pass | Pass | Pass | Pass | Pass | Pass |
-| DS-005 backend list/remove | Pass | Pass | Pass | Pass | Pass | Pass | Pass |
-| DS-006 Stop | Pass | Pass | Pass | Pass | Pass | Pass | Pass |
-| DS-007 package removal | Pass | Pass | Pass | Pass | Pass | Pass | Pass |
-| DS-008 standalone | Pass | Pass | Pass | Pass | Pass | Pass | Pass |
-| DS-009 start order | Pass | Pass | N/A | Pass | Pass | Pass | Pass |
-| DS-010 relay | Pass | Pass | N/A | Pass | Pass | Pass | Pass |
-
-## Boundary Encapsulation Verdict
-
-| Boundary | Entry Clear | Internals Internal | Bypass Controlled | Verdict | Notes |
-| --- | --- | --- | --- | --- | --- |
-| `ComputerManager` | Pass | Pass | Pass | Pass | Application side uses five named methods |
-| `ApplicationComputerService` | Pass | Pass | Pass | Pass | Routes, IPC, run control and catalog depend only on it; the relay only on `ownerOf` |
-
-## Dependency Direction / Forbidden Shortcut Verdict
-
-| Owner | Allowed Clear | Forbidden Explicit | Direction Coherent | Verdict | Notes |
-| --- | --- | --- | --- | --- | --- |
-| `computers` → listeners | Pass | Pass | Pass | Pass | `computers` never imports applications |
-| `application-computers` | Pass | Pass | Pass | Pass | — |
-
-Collaborators come from the composition root; there is no process-wide binding. The single lifecycle listener is subscribed before `computers.start()`, so nothing is announced before it exists (Principle 16): `Pass`.
-
-## Interface Boundary Verdict
-
-| Interface | Subject | Singular | Identity | Generic Risk | Verdict |
-| --- | --- | --- | --- | --- | --- |
-| Service `list/desktopOf/remove/removeAll/ownerOf` | Pass | Pass | Pass | Low | Pass |
-| Manager `listComputers/remove/onLifecycle/start` | Pass | Pass | Pass | Low | Pass |
-| Page REST / WS routes | Pass | Pass | Pass | Low | Pass |
-| SDK `computers.list`, `showComputerScreen` | Pass | Pass | Pass | Low | Pass |
-
-Empty indirection check: `Pass`. `ApplicationComputerService` has two host implementations.
-
-## Existing Capability / Subsystem Reuse Verdict
-
-| Need | Checked | Sound | New Justified | Verdict | Notes |
-| --- | --- | --- | --- | --- | --- |
-| Stream, viewer count, journal, IPC, lookup | Pass | Pass | N/A | Pass | — |
-| Application ↔ computer relation | Pass | Pass | Pass | Pass | New area; neither side owns it today |
-
-## Subsystem / Capability-Area Allocation Verdict
-
-| Area | Allocation | Decision | Supports Spines | Verdict | Notes |
-| --- | --- | --- | --- | --- | --- |
-| `src/computers/`, `src/application-computers/`, `api/`, engine, orchestration, SDKs, demo | Pass | Pass | Pass | Pass | — |
-| `src/api/websocket/computer-desktop-closes.ts` | Pass | Pass | Pass | Pass | AR-003 resolved; `desktop-streams/` stays free of computers |
-
-## Reusable Owned Structures Verdict
-
-| Structure | Evaluated | File Sound | Ownership Clear | Verdict | Notes |
-| --- | --- | --- | --- | --- | --- |
-| Close codes | Pass | Pass | Pass | Pass | Beside both routes |
-| Record projection (`listComputers`) | Pass | Pass | Pass | Pass | O-13 |
-| Page base derivation | Pass | Pass | Pass | Pass | — |
-
-## Shared Structure Tightness Verdict
-
-| Structure | One Meaning | Redundancy Removed | Overlap Controlled | Core vs Variant | Verdict | Notes |
-| --- | --- | --- | --- | --- | --- | --- |
-| `ApplicationComputer`, event payload | Pass | Pass | Pass | Pass | Pass | — |
-
-Derived consumers (Principle 11): `Pass`.
-
-One meaning per word (Principle 15): `Pass`. The deviation is recorded: "screen" for people, "desktop stream" for transport. The reason holds. AR-004 is a name drift inside the design, not a second meaning.
-
-## File Responsibility Mapping Verdict
-
-| File | Singular | Matches Owner | Re-Tightened | Verdict | Notes |
-| --- | --- | --- | --- | --- | --- |
-| All mapped files | Pass | Pass | Pass | Pass | — |
-
-## Subsystem / Folder / File Placement Verdict
-
-| Path | Clear | Folder Matches | Risk | Verdict | Notes |
-| --- | --- | --- | --- | --- | --- |
-| `src/api/websocket/computer-desktop-closes.ts` | Pass | Pass | Low | Pass | — |
-| Others | Pass | Pass | Low | Pass | — |
-
-## Removal / Decommission Completeness Verdict
-
-| Item | Named | Replacement | Scope | Verdict | Notes |
-| --- | --- | --- | --- | --- | --- |
-| Route-local closes, `composeComputers` start, `listForRun` projection | Pass | Pass | Pass | Pass | — |
-
-## Legacy / Backward-Compatibility Verdict
-
-| Area | Wrapper / Dual Path | Clean Cut | Verdict | Notes |
-| --- | --- | --- | --- | --- |
-| Bootstrap, handler keys, families | No | Pass | Pass | Additive; old applications unchanged |
+| C1–C5 | Pass (unchanged; carried from ARCH-REV-002) | Pass | Pass | Pass | Pass | Pass |
+| `ComputerRemovalReason` + `run_deleted` (internal) | Pass | Pass. The invariant "lookup rows are deleted only after the binding's computers are removed" is written as part of the derivation's lifecycle | Pass | Pass (the relay's allow-list) | Pass (not in `ApplicationComputerRemovalReason`) | Pass |
 
 ## Persisted-Data Transition Verdict
 
 | Subject | Decision | Evidence | Proportionate | Safety | Verdict | Notes |
 | --- | --- | --- | --- | --- | --- | --- |
-| `computers.json` | Not Affected | Pass | Pass | N/A | Pass | Ownership derived |
-| Event journal | Directly Usable | Pass (`family TEXT`, JSON payload) | Pass | N/A | Pass | — |
+| `computers.json`, event journal, run lookup | No schema change | Pass | Pass | N/A | Pass | A crash between the computer removal and `deleteBindingLookups` leaves the rows and the binding in place, and a repeated delete finishes |
+
+## Spine Inventory Verdict
+
+| Spine | Readable | Narrative | Facade vs Owner | Naming | One Owner Per Node, In Order | Off-Spine Off | Verdict |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| DS-001–DS-010 | Pass | Pass | Pass | Pass | Pass | Pass | Pass (carried) |
+| DS-011 run deleted | Pass | Pass | Pass (`deleteRunBinding` sequences; the service decides which computers; the manager removes) | Pass | Pass | Pass | Pass. Since SR-005, an in-flight `create` is refused at its record write |
+
+## Boundary Encapsulation Verdict
+
+| Boundary | Entry Clear | Internals Internal | Bypass Controlled | Verdict | Notes |
+| --- | --- | --- | --- | --- | --- |
+| `ApplicationComputerService` | Pass | Pass | Pass | Pass | The host service depends on `Pick<…, "removeBindingComputers">` only, not on `ownerOf` or the manager |
+| Run lookup store | Pass | Pass | Pass | Pass | It keeps no knowledge of computers (O-17) |
+
+## Existing Capability / Subsystem Reuse Verdict
+
+| Need | Checked | Sound | New Justified | Verdict | Notes |
+| --- | --- | --- | --- | --- | --- |
+| Which computers belong to a binding | Pass | Pass (filter `ownerOf` on `bindingId`, the same derivation) | Pass | Pass | No new store |
+| Failure report | Pass | Pass (`ApplicationComputerRemovalFailure`) | N/A | Pass | — |
+
+## Ownership Overlap Verdict
+
+| Item | Owners (`path:line`) | Design's Verdict | Holds Against The Code? | Problem It Causes, If Any |
+| --- | --- | --- | --- | --- |
+| O-17: delete order (end, remove runs, remove computers, delete rows, delete binding) | `application-orchestration-host-service.ts:348-362` | One owner, `deleteRunBinding`, as Stop owns O-11 | Pass | — |
+| Who may delete lookup rows | `application-run-lookup-store.ts:80` (the only caller is `:358`) | The rule is written at both ends (`deleteRunBinding`, `ownerOf`) | Pass. I searched for other callers of `deleteBindingLookups` and found none | — |
+| Which computers a binding owns | `studio-application-computer-service.ts:29` | One owner (`ownerOf`) | Pass | — |
+| Whether a run is active (SR-005) | `agent-run-manager.ts:183`; history's reader at `standalone-run-liveness.ts:25-27` | Reused: `AgentRunManager` is the owner; the manager receives it as a function | Pass | — |
+| Whether a record may be written | `computer-manager.ts:166-171` (the serialized step) | One owner, `ComputerManager`, with the limit check and the run check in one step | Pass | — |
+
+## Dependency Graph Verdict
+
+Module graph of the current code:
+
+- Tool: `madge@8 --circular --extensions ts --ts-config tsconfig.json src`, run on `45a8905c9a`. It includes type-only imports.
+- Result: 423 cycles in the server, all existing. **None includes a file under `application-computers/`, `computers/` or `desktop-streams/`.**
+- `application-computers/application-computer-service.ts` reaches 135 files, none under `application-orchestration/` or `application-engine/`.
+- Pairs that import each other at folder level:
+  - `application-orchestration` → `application-computers`: run control, catalog transition and now the host service, all type-only, to the interface file;
+  - `application-computers` → `application-orchestration`: the service and relay files import stores, the ingress and the startup gate, type-only.
+  - At file level there is no cycle: the interface file imports neither side's implementation.
+
+The planned graph is explicit: `Pass`. SR-005 adds no import: `isRunActive` is a function injected by `computer-composition.ts`, so `computers/` still imports nothing from agent execution. Composition roots may import both sides. SR-004's new edge is `application-orchestration-host-service.ts` → `application-computer-service.ts` (`Pick<ApplicationComputerService, "removeBindingComputers">`). It is used by DS-011 and passed in from `create-application-orchestration-services.ts`, which gets the runtime's service. The edge already exists for run control.
+
+| Common Dependency Break | Added Or Extended? | Evidence | Ownership Cause / Move | Verdict |
+| --- | --- | --- | --- | --- |
+| A cycle between modules | No | madge: no cycle through the interface file | — | Pass |
+| An edge against a spine | No | The host service calls the service in its spine step | — | Pass |
+| Lower-level → higher-level | No | `computers/` still imports nothing from applications | — | Pass |
+| A boundary bypass | No | `Pick` of the interface only | — | Pass |
+| A hidden dependency | No | Constructor injection from the composition root | — | Pass |
+| An unused edge, or a missing edge | No | — | — | Pass |
+
+Import claims in the design: `computers` never imports applications. Checked with madge: `Pass`.
+
+## Interface Boundary Verdict
+
+| Interface | Subject | Singular | Identity | Generic Risk | Verdict |
+| --- | --- | --- | --- | --- | --- |
+| `removeBindingComputers(applicationId, bindingId)` | Pass (one binding's computers) | Pass (reason fixed to `run_deleted`) | Pass | Low | Pass |
+| `isRunActive(runId)` (manager dependency) | Pass | Pass | Pass | Low | Pass |
+| Tool refusal `COMPUTER_RUN_ENDED` | Pass | Pass | Pass | Low | Pass. Recorded as the second additive exception to the 739 tool contract (Change Scope and escalation trigger) |
+| Others | carried | carried | carried | Low | Pass |
+
+Empty indirection check: `N/A` (no new interface; one method on an existing interface with two implementations).
+
+## Subsystem / Capability-Area Allocation Verdict
+
+| Area | Allocation | Decision | Supports Spines | Verdict | Notes |
+| --- | --- | --- | --- | --- | --- |
+| The step in 80's delete; the computer selection in the service | Pass | Pass | Pass | Pass | — |
+
+## Reusable Owned Structures Verdict
+
+| Structure | Evaluated | File Sound | Ownership Clear | Verdict | Notes |
+| --- | --- | --- | --- | --- | --- |
+| Remove-and-collect-failures loop (`removeAll`, `removeBindingComputers`) | Pass | Pass (same file) | Pass | Pass | Implementation may share a private helper |
+
+## Shared Structure Tightness Verdict
+
+| Structure | One Meaning | Redundancy Removed | Overlap Controlled | Core vs Variant | Verdict | Notes |
+| --- | --- | --- | --- | --- | --- | --- |
+| `ComputerRemovalReason` | Pass | Pass | Pass (`run_deleted` is internal, as `application_removed` is) | Pass | Pass | — |
+
+Derived consumers of the changed type: the relay's allow-list and the docs list in `computers.md`. `Pass`.
+
+One meaning per word: `Pass`.
+
+## File Responsibility Mapping Verdict
+
+| File | Singular | Matches Owner | Re-Tightened | Verdict | Notes |
+| --- | --- | --- | --- | --- | --- |
+| `application-orchestration-host-service.ts` (modify) | Pass | Pass | N/A | Pass | — |
+| Studio and standalone services, `computer-lifecycle.ts` | Pass | Pass | N/A | Pass | The standalone version returns `[]`, so a standalone delete is not refused |
+
+## Subsystem / Folder / File Placement Verdict
+
+| Path | Clear | Folder Matches | Risk | Verdict | Notes |
+| --- | --- | --- | --- | --- | --- |
+| All SR-004 files | Pass | Pass | Low | Pass | — |
+
+## Removal / Decommission Completeness Verdict
+
+| Item | Named | Replacement | Scope | Verdict | Notes |
+| --- | --- | --- | --- | --- | --- |
+| No removal in SR-004; earlier rounds carried | Pass | N/A | Pass | Pass | — |
+
+## Legacy / Backward-Compatibility Verdict
+
+| Area | Wrapper / Dual Path | Clean Cut | Verdict | Notes |
+| --- | --- | --- | --- | --- |
+| The delete step, the record-write check | No | Pass | Pass | Change Scope records both additive refusal codes: `COMPUTER_REMOVED_WHILE_STARTING` (AR-005) and `COMPUTER_RUN_ENDED` (AR-006) |
 
 ## Change / Refactor Safety Verdict
 
 | Area | Realistic | Seams | Cleanup | Verdict |
 | --- | --- | --- | --- | --- |
-| Steps 1–7 | Pass | Pass | Pass | Pass. `DesktopViewers` and the service are passed to the page WebSocket registration, and step 7 lists the lifecycle and SDK tests |
+| SR-004 step in the existing implementation | Pass | Pass | Pass | Pass. The IMP-13 probe becomes the regression test |
 
 ## Example Adequacy Verdict
 
 | Topic | Needed | Present | Avoided Explained | Verdict | Notes |
 | --- | --- | --- | --- | --- | --- |
-| List, event, URLs, ownership check | Yes | Pass | Pass | Pass | — |
-| Removing a `starting` computer | Yes | Pass | Pass | Pass | Lifecycle rule and spine-validation row |
+| Run deletion with a ready and a starting computer | Yes | Pass | Pass (the ended-binding control) | Pass | — |
+| A `create` held before its record write, with delete and with Stop | Yes | Pass (step 7: a gated `freePort`; a team member; the active-run control; a record written before the end is found) | Pass | Pass | — |
+
+## Design Walk Verdict
+
+`Pass`. I walked UC-007 and UC-006 again with the code:
+
+- **A ready computer, or a `starting` one whose record exists.** It is claimed and removed. On delete the reason is `run_deleted`, with no event. A `create` still running for it ends with `COMPUTER_REMOVED_WHILE_STARTING`.
+- **A `create` still preparing when the run ends.**
+  - The run ends when `endBinding` returns: it awaits the termination, and `hasActiveRun` is false after removal.
+  - Every remover lists only after that point.
+  - Either `create`'s record-write step ran before the end, and the listing (queued behind the step on the serialized tail) sees the record, or the step runs after the end and refuses `COMPUTER_RUN_ENDED` with nothing written.
+  - There is no third order, because the check and the write are in one step and the listing waits for it.
+- **A failed removal.** The delete rejects, the rows and the binding are kept, and a repeated delete finishes.
+- **An active run.** Its `create` is unaffected. Step 7 covers this as a control test.
 
 ## Material Premise Validation
 
-### MP-001: Stop, package removal or the backend removes a computer that is still `starting`
+MP-001 and MP-002 are carried from ARCH-REV-002: reachable and handled.
 
-- Related requirement: REQ-006, REQ-010, QR-004; contract "removed only after ready", "ready once".
-- Behavior IDs: BEH-003, BEH-004, BEH-005.
-- Initiating basis: `User`. The node owner presses Stop while the application's agent is in `create_computer`, which can take up to the 60 s Chromium wait, plus pairing for the AutoByteus kind. A backend `computers.remove` of a listed `starting` computer is the same.
+### MP-003: a `create` already in flight writes its record after the delete's computer listing
+
+- Related requirement: REQ-001 (every application computer has an owning application), REQ-010 and AC-012 (delete removes the run's computers), DEC-010; also DEC-004 for Stop.
+- Relevant use cases: UC-007 (run deleted), UC-006 (Stop).
+- Initiating basis: `System`. The backend calls `agentExecution.delete(bindingId)`, a supported 80 API, while its agent's `create_computer` call is running, for example when the backend cancels a task it had started.
 - Forward path:
-  1. Stop ends the bindings and then calls `removeAll`, which takes `listComputers()` (`starting` and `ready`). Ending a run does not cancel the manager's in-flight `create`.
-  2. `removeRecord` sets `removing` (`computer-manager.ts:393-396`) and runs `docker rm`.
-  3. Meanwhile `start()` continues. Its last step, `update(state: "ready")` (`:365`), spreads the current record, so it overwrites `removing` with `ready`. Then it returns success, and under this design it announces `ready`.
-  4. Otherwise `waitForBrowser` fails, and `create`'s catch runs `removeRecord(keepFolders: false)` a second time (`:167-171`).
-- Consequence: which outcome happens depends on timing, and either way the announcement rule is undefined.
-  - `ready` can be announced for a computer that is being removed. Whether `removed` follows depends on where the manager records "ready was announced", which the design does not say. That can leave a phantom `COMPUTER_READY` with no `COMPUTER_REMOVED`, against QR-004.
-  - A record in `removing` can flip back to `ready`.
-- In 739 nobody removed another run's `starting` computer, so this path was unreachable. This design adds three such callers, so "Removal while starting follows 739's existing behavior (unchanged)" (Risks) is not a safe basis.
-- Reachability: `Reachable`.
-- Review consequence: AR-001, resolved at SR-003. The claim decides one remover, the ready compare-and-set cannot revive a `removing` record, and `create` ends with `COMPUTER_REMOVED_WHILE_STARTING` without a second removal.
-
-### MP-002: A page built with the new SDK runs on an older AutoByteus
-
-- Related requirement: QR-002, second clause ("told the computer service is not available instead of failing").
-- Initiating basis: `Operational`. A published application is updated to the new SDK and is used on a node that has not updated.
-- Forward path:
-  1. `computers.list()` sends `GET <page base>/computers`.
-  2. The older node has no such route, so `admitsApplicationPageOrigin` finds no matched page route and the CORS delegator grants nothing (`node-access-plugin.ts:44-55`). The `onRequest` origin check then refuses.
-  3. The page, in an opaque origin, sees only a network failure (`TypeError`). It cannot read a 404 and cannot tell this case from "node unreachable".
-- Consequence: C4 defines `COMPUTERS_UNAVAILABLE` only for a `null` agent-communication base. What the page is told on an older node is undefined.
-- Reachability: `Reachable`.
-- Review consequence: AR-002, resolved at SR-003. Any non-contract answer, including the CORS network failure, gives `COMPUTERS_UNAVAILABLE`, and an SDK test covers it.
+  1. The agent's tool call reaches `computer-tool-manifest.ts:41`, then `ComputerManager.create`.
+  2. `create` awaits `checkPlatform`, then package and folder resolution, then two `freePort` calls (`computer-manager.ts:139-163`). No record exists yet.
+  3. Meanwhile `deleteRunBinding` ends the binding, removes the runs, and calls `removeBindingComputers`. That lists the records, and the new computer is not among them.
+  4. `deleteBindingLookups` runs.
+  5. `create` then writes its `starting` record in the serialized step (`:166-171`), with `createdByRunId` set to the deleted run, and starts the container.
+- Lifecycle preconditions and consequence:
+  - The precondition is a tool call that had already entered `create` when the run was terminated.
+  - The consequence is a running computer with no owner: unseen, unremovable by the application, unreported, and holding one of the 4 slots for up to 30 minutes.
+- Reachability: `Reachable`. The window is short, the length of the awaits before the record is written, but nothing closes it.
+- Review consequence: AR-006, resolved at SR-005: the record-write check plus the listing through the serialized tail.
 
 ## Unresolved Approved-Behavior Or Current-State Gaps
 
-None beyond the findings.
+| Item | Why It Matters | Required Action | Status |
+| --- | --- | --- | --- |
+| A `create` in flight when its run is deleted or stopped | It can leave the ownerless computer that SR-004 exists to prevent | AR-006 | Resolved (SR-005) |
 
 ## Review Decision
 
@@ -241,58 +270,55 @@ None beyond the findings.
 
 ## Findings
 
-The round-1 findings AR-001 to AR-004 are resolved; see ARCH-REV-002 in the revision record.
-
-### AR-005: Change Scope still says the 739 tool contract is left alone
-
-- Type: Design Impact
-- Severity: Low, category 10 (Design Actionability)
-- Protected: none at risk.
-- Scope status: `Within Approved Scope`. Changes approved behavior: No.
-- Problem:
-  - `design-spec.md:114` says "Deliberately left alone: the 739 agent tools and their contract".
-  - The escalation trigger at `:70-71` names "a change of the 739 agent tool contract".
-  - SR-003 adds the refusal code `COMPUTER_REMOVED_WHILE_STARTING` to the tool result's `error.code` (`:619`, `computer-refusal.ts`).
-  - The addition is right: it is the defined outcome of AR-001, and `computers.md` gains it. The scope text, however, still says the opposite.
-- Required update: record the one additive refusal code in Change Scope, as the documented exception to "left alone". Implementation also lists it wherever the 739 refusal codes are listed: `computers.md:69` and the tool description if it names codes.
-- Recommended recipient: Solution Designer (text only); implementation may proceed on the design as written.
+None open.
+- AR-006 is resolved at SR-005; see ARCH-REV-004 in the revision record.
+- AR-001 to AR-005 were resolved earlier.
 
 ## Review Scorecard
 
 | # | Category | Score | Open finding IDs |
 | --- | --- | --- | --- |
-| 1 | Behavior Basis And Product Reality | 10 | — |
-| 2 | Data Contract And Persisted-Data Transition | 10 | — |
-| 3 | Data-Flow Spine Inventory and Clarity | 10 | — |
-| 4 | Ownership Clarity and Boundary Encapsulation | 10 | — |
-| 5 | API / Interface / Query / Command Clarity | 10 | — |
-| 6 | Shared-Structure / Data-Model Tightness and Reusable Owned Structures | 10 | — |
-| 7 | Separation of Concerns and File Placement | 10 | — |
-| 8 | No Backward-Compatibility / No Legacy Retention | 10 | — |
-| 9 | Cleanup Completeness | 10 | — |
-| 10 | Design Actionability | 9 | AR-005 (Low) |
+| 1 | Use Cases And Behavior Basis | 10 | — |
+| 2 | Data Contract And Persisted Data | 10 | — |
+| 3 | Data-Flow Spines | 10 | — |
+| 4 | Boundary Encapsulation | 10 | — |
+| 5 | Ownership Overlap And Reuse | 10 | — |
+| 6 | Dependency Graph | 10 | — |
+| 7 | Interface Boundaries | 10 | — |
+| 8 | Shared Structures | 10 | — |
+| 9 | Owner-To-File Mapping | 10 | — |
+| 10 | Removal And Legacy | 10 | — (AR-005 resolved) |
+| 11 | Design Walk | 10 | — (AR-006 resolved) |
 
-- Overall: 9.9 / 10. Every category is at 9 or above.
+- Overall: 10 / 10. Every category is at the 9.5 bar or above.
+- Categories 1, 5, 6, 7 and 11 were re-scored for SR-005. The others are carried from ARCH-REV-003, and SR-005 did not touch their sections.
 
 ## Classification
 
-- AR-005: `Design Impact` (Low, non-blocking)
+- None open.
 
 ## Recommended Recipient
 
-The Solution Designer, as the handoff asks. The founder approves the design before implementation.
+The Solution Designer, who asked for the Pass and releases the package to implementation.
 
 ## Residual Risks
 
-- **A crash between the `ready` write and the relay's append.** The backend can then get `COMPUTER_REMOVED` (`node_restarted`) for a computer it never saw ready. This is chosen deliberately over the opposite, and the developer docs will say it.
-- **A computer with AutoByteus removed while it pairs.** It can leave a `computer`-marked peer until the next start sweep, as in 739. This is accepted.
-- **Failed-start folders.** The new empty folders of a failed start are deleted, as in 739. The design keeps this through the claimer owning folders, but does not restate it in the new rule; implementation keeps 739's `keepFolders: false` for `start_failed`.
-- **Start-sweep race.** FU-752-03, pre-existing.
-- **Shared limits.** One application can use all 4 computers and 4 streams (DEC-007).
+- **A future path that deletes lookup rows.** It would bring back IMP-13. The rule is written at both ends and guarded by the regression test; PRL-8 proposes the DESIGN.md lesson.
+- **A run whose termination fails.** `endBinding` ignores the result of `terminateAgentRun` (`:394`), so a run that could not be terminated stays active and can still create a computer after its binding is deleted. This is 80's existing behavior for a failed termination, not a 752 path; it is noted for the record.
+- **Team member runs.** The evidence (`flat-team-agent-execution-handle.ts:212`) suggests member runs are registered in `AgentRunManager`, so `hasActiveRun` already answers for them. Implementation should confirm this first. If a member could stay active after its team ended, the stated rule (active only while the team run is active) needs the member-to-team lookup the design names. If no such lookup exists, implementation returns to design.
+- **Folder-level mutual imports.** `application-orchestration` and `application-computers` import each other at folder level, all type-only. There is no file-level cycle (madge). Keeping `application-computer-service.ts` free of orchestration imports keeps it that way.
+- Carried from ARCH-REV-002:
+  - a crash between the `ready` write and the relay's append;
+  - a peer still pairing at removal;
+  - failed-start folders;
+  - FU-752-03;
+  - shared limits.
 
 ## Latest Authoritative Result
 
 - Review Decision: `Pass`
-- Material-Premise Gate: `Pass` (MP-001 and MP-002 are reachable and now handled)
-- Score: overall 9.9/10. No category is below 9. Category 10 = 9 (AR-005, Low).
-- Notes: the five handoff points hold, with the lifecycle now owned and guarded by `ComputerManager`.
+- Material-Premise Gate: `Pass`. MP-001, MP-002 and MP-003 are reachable and handled.
+- Score: overall 10/10. No category is below 10.
+- Notes:
+  - SR-004's run-deletion step and SR-005's record-write check together keep the invariant that no computer outlives its owner unowned, for delete, Stop and package removal.
+  - The dependency graph is unchanged: madge on `45a8905c9a` finds no cycle through the computer folders, and SR-005 adds no import.

@@ -3,15 +3,17 @@
 ## Upstream Artifact Package
 
 - Upstream review applicability and handoff-rule result: Large / High → independent architecture review (done:
-  ARCH-REV-002 Pass, 9.9; the founder ruled a reviewer Pass is his design approval) → implementation → Code Reviewer.
+  ARCH-REV-002 Pass, 9.9; SR-004/SR-005 passed ARCH-REV-004, 10/10; the founder ruled a reviewer Pass is his design
+  approval) → implementation → Code Reviewer.
 - Requirements doc: `tickets/in-progress/computers-for-applications-752/requirements-doc.md`
 - Investigation notes: `tickets/in-progress/computers-for-applications-752/investigation-notes.md` (prototype in `prototype/`)
-- Solution revision record: `tickets/in-progress/computers-for-applications-752/solution-revision-record.md` (SR-003)
+- Solution revision record: `tickets/in-progress/computers-for-applications-752/solution-revision-record.md` (SR-005)
 - Design spec: `tickets/in-progress/computers-for-applications-752/design-spec.md`
-- Supplemental task artifacts: `follow-ups.md` (FU-752-01..03), `handoff-implementation.md`
+- Supplemental task artifacts: `follow-ups.md` (FU-752-01..08), `handoff-implementation.md` (Release 2: SR-004, SR-005)
 - Design review report: `tickets/in-progress/computers-for-applications-752/design-review-report.md`
 - Architecture review revision record: `tickets/in-progress/computers-for-applications-752/architecture-review-revision-record.md`
-- Triggering rework report: N/A (initial implementation)
+- Triggering rework report: delivery's base-refresh Local Fix (`evidence/delivery/DEL-09-base-refresh-2026-12-09.txt`),
+  then the Solution Designer's Release 2 (`handoff-implementation.md`)
 
 All paths are under `/Users/normy/autobyteus_org/autobyteus-worktrees/computers-for-applications-752/`.
 
@@ -22,22 +24,30 @@ its backend lists and removes them and receives `COMPUTER_READY` / `COMPUTER_REM
 them, and a standalone host answers "Computers need AutoByteus Studio". The computer manager gained one lifecycle rule
 (AR-001) that every removal path goes through.
 
-- Implementation cycle: `Rework` (IR-002, the Local Fix for CR-001; IR-001 was the initial implementation)
+IR-003 merged autobyteus-80 (`45a8905c9a`). The merge exposed a collision: 80's `agentExecution.delete` deleted the
+lookup rows a computer's owner is derived from (IMP-13). By SR-004 (DEC-010), the delete now removes the binding's
+computers first (`run_deleted`, not reported). By SR-005 (AR-006), `create_computer` refuses `COMPUTER_RUN_ENDED` at
+its record write when its run has ended, and the computer list reads through the manager's serialized tail.
+
+- Implementation cycle: `Rework` (IR-003: base refresh, then SR-004/SR-005; IR-002 fixed CR-001; IR-001 initial)
 - Implementation revision record: `implementation-revision-record.md`
-- Current implementation revision ID: `IR-002`
-- Related solution revision IDs: `SR-003`
-- Related architecture-review revision IDs: `ARCH-REV-002`
-- Related code-review revision IDs: `CRR-001`
+- Current implementation revision ID: `IR-003`
+- Related solution revision IDs: `SR-004`, `SR-005`
+- Related architecture-review revision IDs: `ARCH-REV-004`
+- Related code-review revision IDs: `CRR-002`
 - Related API/E2E revision IDs: `N/A`
-- Related delivery revision IDs: `N/A`
-- Triggering finding IDs: `CR-001`
+- Related delivery revision IDs: `DEL-09`
+- Triggering finding IDs: the base refresh; IMP-13 (decided as DEC-010); AR-006
 - Branch `codex/computers-for-applications-752`, base `origin/personal` `7d7e6b621d`. Commits:
   - `c92cc8895d` feat(computers): computers for applications, server side;
   - `aca4dc3851` feat(computers): computers for applications, SDK, demo and docs;
   - `3457dcf130` fix(computers): read a screen's close code before noVNC's disconnect (found in the rendered check);
   - `889178f709` docs: the IR-001 handoff, revision record and evidence;
-  - the IR-002 commit: CR-001's three unused type imports removed (`application-backend-host.ts`,
+  - the IR-002 commit `623b7706bb`: CR-001's three unused type imports removed (`application-backend-host.ts`,
     `application-orchestration/domain/models.ts`), with this handoff and IMP-12.
+  - `45a8905c9a`: the merge of `origin/personal` `098398976e` (autobyteus-80, v1.5.16-beta.2);
+  - `d760ca44be`: the base-refresh rerun evidence and the IMP-13 probe;
+  - `ef8bee5dbf`: SR-004 (run deletion removes its computers) and SR-005 (the record-write check), with the tests and docs.
 
 ## Routing Classification (Mandatory)
 
@@ -50,7 +60,8 @@ them, and a standalone host answers "Computers need AutoByteus Studio". The comp
   demo, and adds public contracts and a concurrency rule, as the design said.
 - Selected route: `Code Review`
 - Lightweight implementation self-review completed for the direct route: `Not Applicable`
-- New design impact or escalation trigger: `None`
+- New design impact or escalation trigger: IMP-13 was sent as a Design Impact, decided as SR-004 / SR-005, and is
+  implemented here. Nothing is open.
 
 ## Reviewed Behavior Implementation Trace
 
@@ -61,6 +72,8 @@ them, and a standalone host answers "Computers need AutoByteus Studio". The comp
 | BEH-003 | Two event families; backend list/remove | `application-computers/application-computer-event-relay.ts` → `ApplicationExecutionEventIngressService.appendComputerEvent`; worker maps `computerReady`/`computerRemoved`; capability `computers` (`application-engine-context-capability-handler.ts`, `application-handler-context-factory.ts`, engine client and worker bridge map `ApplicationComputersError`) | Relay keeps announcement order, waits for the startup gate, drops unowned computers and unreported reasons; a failed append logs and the next event still goes |
 | BEH-004 | Every removal announced with its reason, once, only if it was ready | `ComputerManager.claimRemoval` / `removeClaimed` / `updateStarting` (AR-001) | Required lifecycle tests all present (see IMP-03) |
 | BEH-005 | Stop and package removal remove the computers | `ApplicationRunControlService.stop` (after the bindings, `removeAll(app, "application_stopped")`, failures in `lastFailure`); `ApplicationCatalogTransitionService.forgetGoneApplications` (`application_removed`, logged) | Stop's Try again retries a computer whose removal failed (see Important Assumptions) |
+| BEH-005 / AC-012 (SR-004, DS-011) | The backend's delete of a binding removes its computers | 80's `ApplicationOrchestrationHostService.deleteRunBinding`: after the run removal, `computers.removeBindingComputers(app, binding)` (`StudioApplicationComputerService.removeOwned` filtered by `ownerOf(...).bindingId`, reason `run_deleted`); a failure rejects ("The run's computers could not be removed: …") before `deleteBindingLookups`; standalone `[]`; wired in `create-application-orchestration-services.ts` | IMP-27: ready, team member and starting computers removed; no `COMPUTER_REMOVED`; lookup row present at removal; a failure keeps rows and binding and a repeat finishes; an ended (not deleted) binding still owns its computer |
+| BEH-004 / BEH-005 (SR-005, AR-006) | No computer is written for an ended run; a list sees every queued write | `ComputerManager.create`'s serialized record write checks `deps.isRunActive(caller.runId)` → `COMPUTER_RUN_ENDED`; `listComputers` runs in `serialized`; `computer-composition.ts` injects `AgentRunManager.getInstance().hasActiveRun` | Team members: confirmed by reading the code and an existing test. A member activates through `AgentRunManager.beginActivation` with its own run ID (`configured-agent-activation-planner.ts`). The team's termination prepares and commits each member's termination through the manager (`flat-team-execution-manager.ts` `prepareTerminationOnce`), and a failure keeps the team active. `team-agent-tools-mcp-lifecycle.integration.test.ts:244-252` asserts `getActiveRun(member)` is null after an accepted team stop and is kept after a rejected one (rerun in IMP-24). No Design Impact. |
 | BEH-006 | Standalone: "Computers need AutoByteus Studio" | `StandaloneApplicationComputerService`; `GET /_autobyteus/computers` → 409 in `register-standalone-application-rest.ts`; SDK maps it to `COMPUTERS_NEED_STUDIO` | `removeAll` answers nothing to remove |
 
 - Changes stayed within the requirements doc's Scope Guardrail: `Yes`
@@ -68,7 +81,7 @@ them, and a standalone host answers "Computers need AutoByteus Studio". The comp
 ## Key Files Or Areas
 
 Server (`autobyteus-server-ts/src/`):
-- `computers/computer-manager.ts` (495 effective lines), `computer-lifecycle.ts` (new), `computer-inputs.ts` (new: the
+- `computers/computer-manager.ts` (499 effective lines after SR-005), `computer-lifecycle.ts` (new; `run_deleted`), `computer-inputs.ts` (new: the
   package and shared-folder resolution moved out to keep the manager under 500), `computer-refusal.ts`.
 - `application-computers/` (new): `application-computer-service.ts`, `studio-application-computer-service.ts`
   (`ownerOf`), `standalone-application-computer-service.ts`, `application-computer-refusal.ts`,
@@ -81,7 +94,11 @@ Server (`autobyteus-server-ts/src/`):
 - `compositions/studio-application-services.ts` (new: `createStudioApplicationServices` moved out of
   `build-studio-server.ts`, which was exactly 500 effective lines at the base and is now 436),
   `compositions/build-studio-server.ts` (calls `computers.manager.start()` once the runtime is bound),
-  `compositions/computer-composition.ts` (no longer starts the sweeps).
+  `compositions/computer-composition.ts` (no longer starts the sweeps; injects `isRunActive`, SR-005).
+- IR-003: `application-orchestration/services/application-orchestration-host-service.ts` (80's `deleteRunBinding` gains
+  the computers step; 470 lines), `application-platform/runtime/create-application-orchestration-services.ts`,
+  `application-computers/*` (`removeBindingComputers`). Merge resolution in `compositions/build-studio-server.ts` (412)
+  and `studio-application-services.ts` (63).
 
 Shared and SDKs:
 - `autobyteus-application-sdk-contracts/src/application-computers.ts` (new), `src/index.ts`.
@@ -129,6 +146,14 @@ Demo and docs:
 - A starting computer whose removal fails stays `removing` (and counts toward the limit of 4) until the next start sweep.
 - Shared limits: one application can use all 4 computers and all 4 streams (DEC-007, documented).
 - A journal append that fails for a relay event loses that event (logged); accepted in the design (no retry machinery).
+- SR-005 reads run activity only at the record write; a run that ends after it is covered by the removers' claim
+  (design "Risks"). FU-752-07: a run whose termination fails in 80's `endBinding` stays active and could still create a
+  computer after its binding is deleted (80's existing behavior).
+- A future path that deletes lookup rows besides `deleteRunBinding` would again leave computers ownerless. The rule is
+  written at both ends, and IMP-27 guards today's path.
+- `docs/custom-application-development.md`: delivery asked me to leave this file alone because of its "Versions"
+  wording. Step 7 of the design required one sentence in "Delete the runs your application started" (the computers go
+  too, with no event), so I added only that sentence and did not touch "Versions".
 
 ## Task Design Health Assessment Implementation Check
 
@@ -148,8 +173,9 @@ Demo and docs:
 - Legacy old-behavior retained in scope: `No`
 - Dead code in the touched files and modules removed: `Yes` (the manager's `update` and `removeRecord` are gone; the
   route-local close codes moved; unused imports in `build-studio-server.ts` removed).
-- Dead code found elsewhere, added to `follow-ups.md`: None. CR-001 (IR-002) removed three unused type imports that the
-  base already had in two touched files.
+- Dead code found elsewhere, added to `follow-ups.md`: FU-752-08, the host service's unread `ingressService`
+  dependency. IR-003 removed that service's unused private getter and `requireBinding`, which were already dead before
+  752 and in 80. CR-001 (IR-002) removed three unused type imports that the base already had in two touched files.
 - Shared structures remain tight: `Yes` (`ApplicationComputer` is one type for the page list and backend list; the
   event payloads carry only `computerId`, `kind`, `reason`).
 - Canonical shared design guidance was reapplied during implementation: `Yes`
@@ -223,10 +249,20 @@ The other IR-001 checks stand: their code did not change in the merge beyond wha
 | IMP-20 | `vitest run` of 16 files: the unit tests for the capability handler, handler-context-factory, engine client, backend-definition-loader, platform-runtime-isolation, run-control-service and catalog-transition-service; `app-owned-launch-request-correlation`; `brief-artifact-startup-catchup`; the tests for the computer manager, Studio computer service, event relay and page routes (`application-page-computers`, `application-page-computer-desktop`, `application-pages`); and the Brief Studio imported-package integration test | `45a8905c9a` | same | 752's code paths over 80's protocol, handler, context, runtime and run-control changes | BEH-001–006 | Pass | `IMP-20-group3-server.full.log` | `Test Files 16 passed`, `Tests 149 passed` |
 | IMP-21 | `pnpm test` in contracts, frontend SDK, backend SDK and devkit | `45a8905c9a` | same | the four SDK packages | BEH-002, BEH-003, AC-011 | Pass | `IMP-21-sdk-packages.log` | `# pass 15`; `# pass 34`; `Tests 10 passed`; `# pass 102` |
 | IMP-22 | `vitest run` of `application-run-control.e2e`, `application-run-deletion.e2e`, `application-runs-outside-collaboration.e2e`, `application-run-binding-deletion.integration`, `application-run-single-stop.integration`, `owner-and-routed-stop` and `application-run-binding-store` | `45a8905c9a` | same | 80's Stop, delete and run paths through the composition and run control that 752 changed | — | Pass | `IMP-22-group4-incoming.full.log` | `Test Files 7 passed`, `Tests 37 passed` |
+| IMP-23 | `pnpm -C autobyteus-server-ts typecheck`; `tsc --noUnusedLocals --noUnusedParameters` filtered to the changed sources | `ef8bee5dbf` | same | whole server | all | Pass | `IMP-23-server-typecheck.log` | `production errors: 0; test-file errors: 871 in 284 files (baseline 871 in 284 files)`; no unused locals in the changed sources |
+| IMP-24 | `vitest run` of the changed area (81 files): `tests/unit/computers`, `tests/unit/application-computers`, `tests/unit/application-orchestration`, `tests/unit/application-engine`, `tests/unit/application-platform`, the page and computer route tests, `tests/architecture`, `tests/integration/application-computers`, `tests/integration/application-orchestration`, the context-capabilities and Brief Studio integration tests, `team-agent-tools-mcp-lifecycle.integration`, `application-run-deletion.e2e`, `application-run-control.e2e` | `ef8bee5dbf` | same | SR-004 and SR-005 and everything that builds the host service, the manager or the computer service | BEH-001–006, AC-012 | Pass | `IMP-24-changed-area.full.log` | `Test Files 81 passed`, `Tests 515 passed` |
+| IMP-25 | `pnpm -C autobyteus-web typecheck` | `ef8bee5dbf` | same | cross-package tests compiling server `src` | — | Pass | `IMP-25-web-typecheck.log` | `production errors: 0; test-file errors: 85 in 35 files (baseline 85 in 35 files)` |
+| IMP-26 | `pnpm -C autobyteus-server-ts build` | `ef8bee5dbf` | same | server build and smoke | — | Pass | `IMP-26-server-build.log` | `Sanitized built-module/bootstrap smoke passed without DATABASE_URL.` |
+| IMP-27 | `vitest run tests/integration/application-computers` (verbose), the IMP-13 probe promoted as the regression test; also run once with the fix taken out and once without the record-write check (not kept) | `ef8bee5dbf` | same | real host service, stores, observer, terminal transition, run control, computer service, relay and `ComputerManager` (Docker and readiness scripted) | AC-012, SR-004, SR-005 | Pass; fails without the fixes | `IMP-27-regression-test.log` | `Tests 7 passed`. Without `removeBindingComputers` in the delete: 4 failed (the ready, team, starting and failure cases). Without the record-write check: both held-`create` cases and two manager unit cases failed. |
 
 - Stop's order on the merged tree, read and covered by `application-run-control-service.test.ts` in IMP-20: the bindings
   end, then `computers.removeAll(app, "application_stopped")` runs, then the worker stops.
 - `application-sdk:verify-packed` runs on CI. `codegen:check` was not run, as delivery's plan says.
+
+- Second pass for SR-004/SR-005 (IMP-23 to IMP-27, on `ef8bee5dbf`): this pass reran only the area the change
+  touched, on top of IMP-14 to IMP-22. Not rerun: the SDK package suites, contract dist and `application-sdk:verify`
+  (IMP-16, IMP-18, IMP-21), because no SDK, contracts or devkit file changed; the frontend checks IMP-07, IMP-10 and
+  IMP-11, because no page or SDK code changed.
 
 - Base merged this round: `Yes` (`45a8905c9a`)
 - Not run, and why: the E2E acceptance criteria with a real computer in real Studio (AC-001–AC-008), AC-009's agent

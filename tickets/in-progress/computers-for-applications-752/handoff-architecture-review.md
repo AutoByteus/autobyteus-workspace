@@ -99,3 +99,28 @@ Points for an independent look:
 The public contract is unchanged. Implementation's merge state and its rerun on 45a8905c9a are in its message; the
 source review waits for this round. On Pass, report to the Solution Designer (the founder's standing rule: a Pass is
 the design approval). I then release the revision to implementation.
+
+## Round 4 (SR-005), 2026-12-09: AR-006
+
+AR-006 is resolved with your option (a): one owner, one rule.
+
+- The rule: in the serialized step that writes the record, `ComputerManager.create` refuses a caller whose run has
+  ended, with `COMPUTER_RUN_ENDED`, and writes nothing.
+- `isRunActive` is injected by the composition root:
+  - agent runs through `AgentRunManager.hasActiveRun`;
+  - a team member run only while its team run is active (implementation verifies where member runs are registered).
+- `listComputers` reads through the serialized tail. So a remover that lists after the run's end sees every record
+  whose check passed before that end.
+
+Where to look in `design-spec.md`:
+
+- the lifecycle rule (bullets "Record write", "Listing sees every write", "`isRunActive`");
+- the walk rows "UC-007 / UC-006 with a `starting` computer" and "UC-007 run deleted";
+- the Change Scope and escalation trigger, which name the two additive exceptions to the 739 tool contract;
+- the file mapping (manager, `computer-refusal.ts`, `computer-composition.ts`);
+- the step 7 tests: hold a `create` before its record write, then delete or Stop; a team member; an unaffected active
+  run; a record written before the end is found;
+- the Risks: run activity is checked only at the record write; a check at every `update` was rejected.
+
+The summary is SR-005 in `solution-revision-record.md`. Intended behavior is unchanged, so this keeps what DEC-004 and
+DEC-010 promise. On Pass, report to the Solution Designer.
