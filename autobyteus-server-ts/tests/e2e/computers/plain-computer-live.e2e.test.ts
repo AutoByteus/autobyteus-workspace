@@ -95,6 +95,7 @@ const newManager = () => {
     images: { plain: () => IMAGE, node: () => null },
     appDataDir: DATA_ROOT,
     testVault: null,
+    isRunActive: () => true,
     now: () => Date.now() + clockOffsetMs,
     idleMinutes: IDLE_MINUTES,
   });

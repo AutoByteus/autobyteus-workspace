@@ -1,7 +1,7 @@
 /**
  * autobyteus-752 DS-003/004/010: `ApplicationComputerEventRelay` turns the manager's announcements into the owning
  * application's `COMPUTER_READY` / `COMPUTER_REMOVED`: after the orchestration startup recovery, through `ownerOf`, with
- * the binding and the producer (the member's name for a team); never for a user's computer or `application_removed`;
+ * the binding and the producer (the member's name for a team); never for a user's computer, `application_removed` or `run_deleted`;
  * in the order announced; a failure never stops the next event.
  */
 import { describe, expect, it, vi } from "vitest";
@@ -80,11 +80,12 @@ describe("ApplicationComputerEventRelay", () => {
     },
   );
 
-  it("no event for a user's own computer, for application_removed or for start_failed", async () => {
+  it("no event for a user's own computer, for application_removed, run_deleted (SR-004) or start_failed", async () => {
     const h = harness();
     h.openGate();
     h.announce({ type: "ready", computer: summary("cmp_user", "run-user") });
     h.announce({ type: "removed", reason: "application_removed", computer: summary("cmp_3", "run-agent") });
+    h.announce({ type: "removed", reason: "run_deleted", computer: summary("cmp_5", "run-agent") });
     h.announce({ type: "removed", reason: "start_failed", computer: summary("cmp_4", "run-agent") });
     h.announce({ type: "ready", computer: summary("cmp_last", "run-agent") });
     await vi.waitFor(() => expect(h.appended).toHaveLength(1));

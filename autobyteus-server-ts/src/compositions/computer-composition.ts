@@ -1,3 +1,4 @@
+import { AgentRunManager } from "../agent-execution/services/agent-run-manager.js";
 import { appConfigProvider } from "../config/app-config-provider.js";
 import { getNodeIdentityService } from "../remote-access/services/node-identity-service.js";
 import type { RemoteCollaborationServices } from "../remote-collaboration/remote-collaboration-services.js";
@@ -43,6 +44,9 @@ export const composeComputers = (input: Readonly<{
     images: { plain: () => plainImage, node: () => computerNodeImage(read) },
     appDataDir: input.appDataDir,
     testVault: read(TEST_VAULT_SETTING)?.trim() || null,
+    // autobyteus-752 SR-005: a team member's run is activated and terminated through the same manager as an agent run
+    // (its team's termination ends every member), so one check covers both.
+    isRunActive: (runId) => AgentRunManager.getInstance().hasActiveRun(runId),
   });
   bindProcessComputerManager(manager);
   return Object.freeze({

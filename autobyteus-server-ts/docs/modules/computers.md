@@ -75,7 +75,8 @@ A refusal is the tool's error `{ "error": { "code", "message" } }`: `COMPUTER_DO
 `COMPUTER_SHARED_FOLDER_INVALID`, `COMPUTER_START_FAILED`, `COMPUTER_NOT_FOUND`, `COMPUTER_NOT_YOURS`,
 `COMPUTER_NOT_READY`, `COMPUTER_ARGUMENT_INVALID` (a missing, wrong-typed or unknown argument),
 `COMPUTER_REMOVED_WHILE_STARTING` (`create_computer` only: the computer was removed while it started because its
-application was stopped or removed it, autobyteus-752). Any other error a
+application was stopped or removed it, autobyteus-752), `COMPUTER_RUN_ENDED` (`create_computer` only: the run that asked
+for the computer ended before its record was written, autobyteus-752). Any other error a
 tool raises is reported as `COMPUTER_TOOL_FAILED` with its message (`computerToolError`). A refused or failed creation
 leaves nothing behind. A tool result leaves out empty fields.
 
@@ -121,7 +122,7 @@ description says so. A delegated run silent for 30 minutes (one tool step that l
 
 ## Removal
 
-Destroy, idle removal, this node's start, and an application's removal (autobyteus-752): `removing` →
+Destroy, idle removal, this node's start, and an application's removal or its deletion of a run (autobyteus-752): `removing` →
 `docker rm -f -v` (container and its anonymous volumes) → for the node kind its peer removed (by node ID, or the
 `computer`-marked peer named `computerId` while the node ID is not known yet) → the record deleted. The folders stay
 for their results; only a failed start's new, empty folders are deleted (`start_failed`). The start sweep removes
@@ -131,6 +132,13 @@ every peer marked `computer`.
 ### The lifecycle rule (autobyteus-752)
 
 Every state change happens in the manager's one serialized queue, as a compare-and-set on the stored record:
+
+- **The record write**: in the same step that checks the limit and writes the `starting` record, `create_computer`
+  asks whether its calling run is still active (`isRunActive`, injected by `computer-composition.ts`:
+  `AgentRunManager.hasActiveRun`, which also covers a team member's run, since its team's end terminates each member).
+  A run that ended is refused with `COMPUTER_RUN_ENDED` and nothing is written. Stop, run deletion and package removal
+  end the runs first and list the computers afterwards, so a `create` still preparing then leaves nothing behind.
+- **Listing** (`listComputers`) reads in the same queue, so it sees every record write queued before it.
 
 - **Ready** only from `starting`; the record is written and `ready` is announced in the same step. When the record is
   no longer `starting` (another owner claimed its removal) or is gone, nothing is written or announced and
@@ -147,7 +155,8 @@ Every state change happens in the manager's one serialized queue, as a compare-a
   `ready` and throws, so a later destroy, idle removal or Stop's **Try again** removes it and `removed` is announced
   once. A failed removal of a starting computer leaves it `removing` for the next start sweep.
 - Reasons: `destroyed_by_agent`, `idle`, `removed_by_application`, `application_stopped`, `node_restarted` (reported
-  to the application), `application_removed` and `start_failed` (never reported).
+  to the application), `application_removed`, `run_deleted` (the application deleted the run that created it) and
+  `start_failed` (never reported).
 
 Accepted limits: a crash after the `ready` write and before the application's journal append gives the application a
 `removed` (`node_restarted`) at the next start for a computer it never saw ready (chosen over the opposite, a `ready`
@@ -187,7 +196,7 @@ Since autobyteus-752 an application uses the computers its agents create (develo
 - `standalone-application-computer-service.ts`: a standalone host has no computers: `COMPUTERS_NEED_STUDIO`.
 - `application-computer-event-relay.ts`: turns the manager's announcements, in order, into the application's
   `COMPUTER_READY` and `COMPUTER_REMOVED` execution events (journaled once the application platform is ready; a
-  computer no application owns, or the reasons `application_removed` and `start_failed`, give none). `producer` is
+  computer no application owns, or the reasons `application_removed`, `run_deleted` and `start_failed`, give none). `producer` is
   the creating run with the team member's name.
 
 Routes (owner-only, behind the page token): `GET /rest/application-pages/:applicationId/:pageToken/computers` and
@@ -197,7 +206,10 @@ stream, input filter, viewer count and closes as `/ws/computer-desktop`; the clo
 → `409 COMPUTERS_NEED_STUDIO`. The backend's `context.computers.list()` and `.remove(computerId)` go through the
 engine's `computers` capability. Stopping an application removes its computers (`application_stopped`), after its
 bindings; Stop reports a computer that could not be removed, and **Try again** removes it. Removing a package removes
-its computers (`application_removed`, no event).
+its computers (`application_removed`, no event). The backend's `agentExecution.delete(bindingId)` removes the computers
+that binding's runs created (`removeBindingComputers`, `run_deleted`, no event) after the runs and **before** the
+binding's lookup rows, because a computer's application is derived from them; a computer that cannot be removed rejects
+the delete with the rows and binding kept, and a repeated delete finishes (autobyteus-752 SR-004).
 
 ## Reading results
 

@@ -117,6 +117,8 @@ describe("an application deletes its binding and runs (autobyteus-80 UC-002)", (
       startupGate, availabilityService: { requireApplicationActive: async () => undefined },
       bindingStore, lookupStore, runObserverService: observer, agentExecution, teamExecution, terminalTransitionService,
       runRemoval, agentActivity,
+      // autobyteus-752 SR-004: no computers here (run-binding-deletion-computers.integration.test.ts covers them).
+      computers: { removeBindingComputers: async () => [] },
     } as never);
     const activity = new ApplicationAgentActivityService({
       bindingStore, observer,

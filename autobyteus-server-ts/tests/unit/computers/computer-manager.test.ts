@@ -73,6 +73,7 @@ const harness = (overrides: Partial<ConstructorParameters<typeof ComputerManager
     images: { plain: () => PLAIN_IMAGE, node: () => NODE_IMAGE },
     appDataDir: dataDir,
     testVault: null,
+    isRunActive: () => true,
     freePort: async () => (ports += 1),
     now: () => clock.now,
     ...overrides,
@@ -623,3 +624,77 @@ describe("lifecycle announcements and the removal claim (autobyteus-752, AR-001)
   });
 });
 
+describe("the record-write check and the serialized list (autobyteus-752 SR-005, AR-006)", () => {
+  /** Runs that can still act; a team's members leave with their team (AgentRunManager terminates each member's run). */
+  const activeRuns = (...runIds: string[]) => {
+    const active = new Set(runIds);
+    return { active, isRunActive: vi.fn((runId: string) => active.has(runId)) };
+  };
+
+  it("a create held before its record write whose run then ended (Stop or run deletion) is refused COMPUTER_RUN_ENDED: no record, no container, no event", async () => {
+    const runs = activeRuns(CALLER.runId);
+    const port = deferred<number>();
+    const freePort = vi.fn(() => port.promise);
+    const h = harness({ isRunActive: runs.isRunActive, freePort });
+    const events = listen(h.manager);
+    const creating = h.manager.create(CALLER, plain());
+    await vi.waitFor(() => expect(freePort).toHaveBeenCalled());
+    expect(runs.isRunActive).not.toHaveBeenCalled();
+    // The remover ends the run first, then lists: nothing is recorded yet.
+    runs.active.delete(CALLER.runId);
+    expect(await h.manager.listComputers()).toEqual([]);
+    port.resolve(47_900);
+
+    const refusal = await refusalOf(creating);
+    expect(refusal.code).toBe("COMPUTER_RUN_ENDED");
+    expect(refusal.message).toBe("The run that asked for this computer has ended.");
+    expect(runs.isRunActive).toHaveBeenCalledExactlyOnceWith(CALLER.runId);
+    expect(await h.records.read()).toEqual([]);
+    expect(h.docker.startContainer).not.toHaveBeenCalled();
+    expect(h.removed).toEqual([]);
+    expect(events).toEqual([]);
+    expect(await h.manager.listComputers()).toEqual([]);
+  });
+
+  it("a team member's create after its team run ended is refused; an active run's create is unaffected", async () => {
+    const member = { kind: "run" as const, runId: "run-team-member" };
+    const runs = activeRuns(member.runId, OTHER.runId);
+    const h = harness({ isRunActive: runs.isRunActive });
+    runs.active.delete(member.runId);
+
+    expect((await refusalOf(h.manager.create(member, withNode()))).code).toBe("COMPUTER_RUN_ENDED");
+    const created = await h.manager.create(OTHER, plain());
+
+    expect(h.pairing.connect).not.toHaveBeenCalled();
+    expect((await h.manager.listComputers()).map((computer) => [computer.computerId, computer.createdByRunId, computer.state]))
+      .toEqual([[created.computerId, OTHER.runId, "ready"]]);
+  });
+
+  it("a create whose record was written before its run ended is found by the remover's list, which waits for the queued write", async () => {
+    const write = deferred();
+    const h = harness();
+    const realWrite = h.records.write.bind(h.records);
+    let held = false;
+    vi.spyOn(h.records, "write").mockImplementation(async (records) => {
+      if (!held) { held = true; await write.promise; }
+      return realWrite(records);
+    });
+    const browser = deferred();
+    h.readiness.waitForBrowser.mockImplementationOnce(async () => { await browser.promise; });
+    const creating = h.manager.create(CALLER, plain());
+    await vi.waitFor(() => expect(held).toBe(true));
+
+    let listed: Awaited<ReturnType<ComputerManager["listComputers"]>> | null = null;
+    const listing = h.manager.listComputers().then((computers) => { listed = computers; });
+    await new Promise((resolve) => setImmediate(resolve));
+    expect(listed).toBeNull();
+    write.resolve();
+    await listing;
+
+    expect(listed!.map((computer) => [computer.createdByRunId, computer.state])).toEqual([[CALLER.runId, "starting"]]);
+    await h.manager.remove(listed![0]!.computerId, "application_stopped");
+    browser.resolve();
+    expect((await refusalOf(creating)).code).toBe("COMPUTER_REMOVED_WHILE_STARTING");
+    expect(await h.records.read()).toEqual([]);
+  });
+});

@@ -29,6 +29,11 @@ export interface ApplicationComputerService {
   remove(applicationId: string, computerId: string): Promise<void>;
   /** Removes all of the application's computers; never throws, returns the ones that could not be removed. */
   removeAll(applicationId: string, reason: ApplicationComputersRemovalReason): Promise<readonly ApplicationComputerRemovalFailure[]>;
+  /**
+   * Removes the computers one binding's runs created (`run_deleted`, not reported; SR-004), for the backend's deletion
+   * of that binding before its lookup rows go; never throws, returns the ones that could not be removed.
+   */
+  removeBindingComputers(applicationId: string, bindingId: string): Promise<readonly ApplicationComputerRemovalFailure[]>;
 }
 
 /** What each composition root gives the application runtime: Studio's computers, or none (the standalone host). */

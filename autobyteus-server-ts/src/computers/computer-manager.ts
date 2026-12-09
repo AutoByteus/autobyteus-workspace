@@ -129,6 +129,8 @@ export class ComputerManager {
     appDataDir: string;
     /** Folders a computer may never receive beyond the user's credential folders: the test vault when one is set. */
     testVault: string | null;
+    /** Whether the calling run can still act, asked at the record write (SR-005); `computers/` imports no execution. */
+    isRunActive: (runId: string) => boolean;
     freePort?: () => Promise<number>;
     now?: () => number;
     /** Minutes without use before removal (tests shorten it). */
@@ -167,6 +169,8 @@ export class ComputerManager {
       state: "starting",
     });
     await this.serialized(async () => {
+      // SR-005 (AR-006): every remover ends the runs first and lists afterwards, so a run that ended writes nothing.
+      if (!this.deps.isRunActive(caller.runId)) throw new ComputerRefusal("COMPUTER_RUN_ENDED", "The run that asked for this computer has ended.");
       const records = await this.deps.records.read();
       if (records.length >= COMPUTER_LIMITS.maxComputers) {
         throw new ComputerRefusal("COMPUTER_LIMIT_REACHED", `This node already has ${COMPUTER_LIMITS.maxComputers} computers: destroy one first.`);
@@ -237,12 +241,12 @@ export class ComputerManager {
     if (claimed) await this.removeClaimed(claimed, reason);
   }
 
-  /** Every computer of this node while it starts or is ready, oldest first: the one record projection (autobyteus-752). */
+  /** This node's starting or ready computers, oldest first; read in the serialized tail, after queued writes (SR-005). */
   async listComputers(): Promise<readonly ComputerSummary[]> {
-    return (await this.deps.records.read())
+    return this.serialized(async () => (await this.deps.records.read())
       .filter((record) => record.state !== "removing")
       .sort((a, b) => a.createdAt.localeCompare(b.createdAt))
-      .map(summaryOf);
+      .map(summaryOf));
   }
 
   /** The computers a run created, oldest first, while they start or are ready (Studio's tiles, data-contract §2). */

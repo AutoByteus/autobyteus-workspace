@@ -601,6 +601,8 @@ describe("Application context capability integration", () => {
       terminalTransitionService,
       runRemoval,
       agentActivity,
+      // autobyteus-752 SR-004: the deleted binding's run created no computer.
+      computers: { removeBindingComputers: async () => [] },
     });
 
     engineRuntime = createApplicationEngineTestRuntime({

@@ -11,11 +11,12 @@ export type ComputerSummary = Readonly<{
 
 /**
  * Why a computer was removed. The first five are reported to applications; `application_removed` (its application's
- * package was removed: nobody receives the event) and `start_failed` (it never was ready) are not.
+ * package was removed: nobody receives the event), `run_deleted` (the backend deleted the run that created it,
+ * autobyteus-752 SR-004) and `start_failed` (it never was ready) are not.
  */
 export type ComputerRemovalReason =
   | "destroyed_by_agent" | "idle" | "removed_by_application" | "application_stopped" | "node_restarted"
-  | "application_removed" | "start_failed";
+  | "application_removed" | "run_deleted" | "start_failed";
 
 /**
  * What `ComputerManager` announces (autobyteus-752, AR-001): `ready` when a computer's record became `ready`, and

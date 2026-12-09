@@ -105,14 +105,32 @@ describe("StudioApplicationComputerService", () => {
     manager.listComputers.mockRejectedValueOnce(unreadable);
     await expect(service.removeAll(APP_B, "application_removed")).resolves.toEqual([{ computerId: null, error: unreadable }]);
   });
+
+  it("removeBindingComputers (SR-004): only that binding's computers, with run_deleted; never throws, returns what could not be removed", async () => {
+    const { service, manager } = harness();
+    await expect(service.removeBindingComputers(APP_A, "binding-a2")).resolves.toEqual([]);
+    expect(manager.remove.mock.calls).toEqual([["cmp_a_member", "run_deleted"]]);
+
+    // Another application's binding ID names none of this application's computers.
+    await expect(service.removeBindingComputers(APP_A, "binding-b1")).resolves.toEqual([]);
+    expect(manager.remove).toHaveBeenCalledTimes(1);
+
+    const failure = new Error("docker rm failed");
+    manager.remove.mockRejectedValueOnce(failure);
+    await expect(service.removeBindingComputers(APP_A, "binding-a1")).resolves.toEqual([{ computerId: "cmp_a_agent", error: failure }]);
+    const unreadable = new Error("records unreadable");
+    manager.listComputers.mockRejectedValueOnce(unreadable);
+    await expect(service.removeBindingComputers(APP_A, "binding-a1")).resolves.toEqual([{ computerId: null, error: unreadable }]);
+  });
 });
 
 describe("StandaloneApplicationComputerService (DS-008)", () => {
-  it("refuses every request with COMPUTERS_NEED_STUDIO; Stop and package removal have nothing to remove", async () => {
+  it("refuses every request with COMPUTERS_NEED_STUDIO; Stop, package removal and run deletion have nothing to remove", async () => {
     const service = new StandaloneApplicationComputerService();
     for (const request of [service.list(), service.desktopOf(), service.remove()]) {
       await expect(request).rejects.toMatchObject({ name: "ApplicationComputersError", code: "COMPUTERS_NEED_STUDIO", message: "Computers need AutoByteus Studio." });
     }
     await expect(service.removeAll()).resolves.toEqual([]);
+    await expect(service.removeBindingComputers()).resolves.toEqual([]);
   });
 });

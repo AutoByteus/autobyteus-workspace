@@ -492,7 +492,9 @@ delete for what your application keeps per run (Lead Radar: a search), and call 
 
 - **What goes:** a running binding is stopped first (your backend receives `RUN_TERMINATED` as for `terminate`). Then
   its agent run, or its team run with its members, leaves the run history with its folder, its memory and the ad-hoc
-  Tasks it delegated, as when the user deletes a run of their own. Last, the binding itself goes with its event journal,
+  Tasks it delegated, as when the user deletes a run of their own. The computers its agents created are removed too,
+  with no `computerRemoved` event (a computer that cannot be removed rejects the call; the binding stays, and a repeated
+  call finishes). Last, the binding itself goes with its event journal,
   so `get`, `list` and `findByLaunchRequestId` no longer return it and it leaves your *Agent activity*.
 - **What stays:** your own data. AutoByteus never reads or deletes your database. Delete your rows that refer to the
   binding after the call resolves: a failed delete then leaves both in place, and the user can try again.

@@ -434,7 +434,7 @@ One visible text also still differs, kept because the run-settings UI/UX spec ma
   (`agentActivityRevision`), which changes when the list loses a row other than by a working change (autobyteus-80).
 - **Deleting an application's run** (autobyteus-80): only the application that started a run deletes it, through the
   SDK's `agentExecution.delete(bindingId)` (**Delete a binding**): its binding with its runs, their history, folders and
-  memory. The user's Delete in the run list refuses an installed application's run and says to delete it in that
+  memory, and the computers its runs created. The user's Delete in the run list refuses an installed application's run and says to delete it in that
   application (or to remove the application). The user sees an application's runs live in the studio, read-only.
 - **Application folder:** `applications/<folder name>/` in the node's data, one per installed application (the app's own
   ID, `-2`, `-3` on a clash). It holds the app's databases, logs, `runtime/` and `workspace/`.
@@ -644,7 +644,7 @@ One visible text also still differs, kept because the run-settings UI/UX spec ma
   `…/desktop`, `COMPUTER_DESKTOP_*` closes, `DesktopStream`).
 - **Removal reason:** why a computer was removed: `destroyed_by_agent`, `idle`, `removed_by_application`,
   `application_stopped`, `node_restarted` (reported to the application in `COMPUTER_REMOVED` when the computer was
-  ready), `application_removed` and `start_failed` (never reported).
+  ready), `application_removed`, `run_deleted` and `start_failed` (never reported).
 
 ## Context Files
 

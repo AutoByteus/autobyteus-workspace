@@ -103,7 +103,7 @@ export type ApplicationOrchestrationAssemblyInput = Readonly<{
   staticAdapterToolNames: ReadonlySet<string>;
   /** The application's own configuration (autobyteus-37): what a backend reads and resolves through the bridge. */
   applicationConfiguration: Pick<ApplicationConfigurationService, "readForBackend" | "resolveSecretForBackend">;
-  /** autobyteus-752: the host's computers for applications (the backend's `context.computers`, Stop's removal step). */
+  /** autobyteus-752: the host's computers for applications (the backend's `context.computers`, Stop's and run deletion's removal steps). */
   computers: ApplicationComputerService;
 }>;
 
@@ -226,6 +226,7 @@ export const createApplicationOrchestrationServices = (
     terminalTransitionService,
     runRemoval: input.runRemoval,
     agentActivity: runningApplicationsFeed,
+    computers: input.computers,
   });
   const agentStreamingService = new ApplicationAgentStreamingService({
     orchestrationHostService,

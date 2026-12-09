@@ -1,6 +1,6 @@
 import type { ApplicationComputer } from "@autobyteus/application-sdk-contracts";
 import type { ComputerManager } from "../computers/computer-manager.js";
-import type { ComputerSummary } from "../computers/computer-lifecycle.js";
+import type { ComputerRemovalReason, ComputerSummary } from "../computers/computer-lifecycle.js";
 import type { ApplicationRunLookupStore } from "../application-orchestration/stores/application-run-lookup-store.js";
 import type {
   ApplicationComputerDesktop,
@@ -17,7 +17,8 @@ export type ApplicationComputerOwner = Readonly<{ applicationId: string; binding
  * Studio's computers for applications (autobyteus-752): the application ↔ computer relation and every
  * application-scoped operation on the node's `ComputerManager`. A computer belongs to the application whose binding owns
  * its creating run (the run lookup, which covers team members and keeps ended bindings' rows); that is derived in
- * `ownerOf` only and never stored.
+ * `ownerOf` only and never stored. A binding's lookup rows go only after its computers (SR-004): the backend's delete
+ * (`deleteRunBinding`) removes them with `removeBindingComputers` first, so no computer outlives its owner unowned.
  */
 export class StudioApplicationComputerService implements ApplicationComputerService {
   constructor(private readonly deps: Readonly<{
@@ -54,9 +55,21 @@ export class StudioApplicationComputerService implements ApplicationComputerServ
   }
 
   async removeAll(applicationId: string, reason: ApplicationComputersRemovalReason): Promise<readonly ApplicationComputerRemovalFailure[]> {
+    return this.removeOwned(applicationId, reason, () => true);
+  }
+
+  async removeBindingComputers(applicationId: string, bindingId: string): Promise<readonly ApplicationComputerRemovalFailure[]> {
+    return this.removeOwned(applicationId, "run_deleted", (owner) => owner.bindingId === bindingId);
+  }
+
+  private async removeOwned(
+    applicationId: string,
+    reason: ComputerRemovalReason,
+    selects: (owner: ApplicationComputerOwner) => boolean,
+  ): Promise<readonly ApplicationComputerRemovalFailure[]> {
     let owned: Awaited<ReturnType<StudioApplicationComputerService["owned"]>>;
     try {
-      owned = await this.owned(applicationId);
+      owned = (await this.owned(applicationId)).filter(({ owner }) => selects(owner));
     } catch (error) {
       return [Object.freeze({ computerId: null, error })];
     }

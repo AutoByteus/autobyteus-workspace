@@ -824,6 +824,7 @@ describe("Brief Studio imported package integration", () => {
       terminalTransitionService,
       runRemoval: NO_APPLICATION_RUN_REMOVAL,
       agentActivity: { agentActivityChanged: () => undefined },
+      computers: { removeBindingComputers: async () => [] },
     });
 
     const engineController = new ApplicationEngineController();
