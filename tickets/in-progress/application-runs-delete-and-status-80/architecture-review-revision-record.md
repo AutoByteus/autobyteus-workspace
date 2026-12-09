@@ -9,6 +9,7 @@
 | ARCH-REV-003 | Round 3, `handoff-sr-005.md` | SR-005 | Pass | Fail | 9.7; category 4 at 8 | AR-006…AR-009 resolved; AR-010 new (Medium), AR-011 and AR-012 new (Low) |
 | ARCH-REV-004 | Round 4, `handoff-sr-006.md` | SR-006 | Fail | Pass | 9.9 (11 categories); category 11 at 9 (Low only) | AR-010…AR-012 resolved; AR-013 new (Low) |
 | ARCH-REV-005 | Round 5, the user's request to re-review with the reviewer's own scorecard (`fd011e6`) | SR-007 | Pass | Fail | 9.7 (6 categories); category 5 at 8 | AR-013 resolved; AR-014, AR-015 new (Medium) |
+| ARCH-REV-006 | Round 6, `handoff-sr-008.md` | SR-008 | Fail | Fail | 9.7; category 5 at 8 | AR-014, AR-015 resolved; AR-016 new (Medium); FU-006 recorded |
 
 ## Revision Entries
 
@@ -196,3 +197,35 @@ None
 - Remaining risks or uncertainty:
   - The project has no dependency checker; suggestion: an architecture test for the forbidden rows.
   - Carried: app-team admission with a real package; FU-003 is Task autobyteus-82.
+
+### ARCH-REV-006 — Sixth review: SR-008 answers ARCH-REV-005
+
+- Canonical design review report: `tickets/in-progress/application-runs-delete-and-status-80/design-review-report.md`
+- Review round and trigger: round 6. The Solution Designer's Architecture Design Complete for SR-008 (`handoff-sr-008.md`, commit `416427d3bb`; Large / High).
+- Triggering role, report path, and finding IDs: Solution Designer; answers AR-014 and AR-015.
+- Relevant solution revision IDs: SR-008.
+- Prior authoritative decision: Fail (ARCH-REV-005).
+- Current authoritative decision: Fail (Design Impact).
+- What changed in the review result:
+  - AR-014 and AR-015 are resolved in the design.
+  - I computed the module-level import graph of base and branch and diffed it. The change creates exactly two two-way module dependencies:
+    - `agent-execution` ↔ `compositions`, forbidden now (AR-014);
+    - `application-orchestration` ↔ `run-history` (new AR-016, Medium). I missed it in ARCH-REV-005.
+  - The cause of AR-016 is ownership:
+    - the port `StudioRunModelConfigService` reads (`ApplicationRunOwnershipReader`) is declared inside its implementer in `application-orchestration/services`, while the codebase's other run-ownership ports live in `runtime-management/domain`;
+    - `run-history` reads the SDK contract type through `application-orchestration`'s re-export.
+  - Fix: move the port and the contract import, and keep the spine-direction edges (orchestration → history for deletion and rows).
+  - With the user's agreement, dependency findings cover only breaks this change creates or extends. The 23 pre-existing two-way module pairs go to FU-006 (not urgent), with the industry ratchet: a baseline check that blocks new cycles, then removing old ones by ownership.
+
+#### Prior Finding Resolution
+
+| Finding ID | Prior Status | Current Status | Related Revision References | Verification Evidence |
+| --- | --- | --- | --- | --- |
+| AR-014 | Open (Medium) | Resolved (design) | SR-008; Dependency Rules graph; `use-case-spines.md` §12 | The input is typed from `runtime-management/domain/application-owned-run.ts` and `run-history/services/application-run-visibility.ts`; a forbidden row bars core → `compositions/**`, asserted by the boundary test. The code at `process-run-supervisor-input.ts:26` is held by implementation until this design settles |
+| AR-015 | Open (Medium) | Resolved | SR-008; graph by path; hidden-dependency table; FU-004, FU-005 | Every server path exists on the branch; the kept `agent-execution` ↔ `run-history` cycle is recorded with its reason and FU-004; bind, `WorkspaceManager` registration, profile attach and liveness lookup are declared; `composeCollaboration` uses `applicationHost` |
+
+- New or remaining finding IDs: AR-016 (Medium, category 5).
+- Material classification changes: None.
+- Score change: 9.7 → 9.7. Category 5 stays at 8 (AR-014 and AR-015 resolved; AR-016 new).
+- Recommended recipient: Solution Designer.
+- Remaining risks or uncertainty: FU-006 (pre-existing module cycles; two ports for one fact); app-team admission with a real package; FU-003 is Task autobyteus-82.
