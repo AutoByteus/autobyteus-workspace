@@ -60,6 +60,16 @@ const hasInitializedJournalState = (db: DatabaseSync): boolean => {
     && tableNames.has("__autobyteus_execution_event_dispatch_cursor");
 };
 
+/**
+ * Deletes the journal events of one launch request, inside the caller's open transaction (autobyteus-80 UC-002: the
+ * binding store deletes a binding with its events in one transaction). The journal is created on its first event, so
+ * an application with no event yet has nothing to delete.
+ */
+export const deleteLaunchRequestJournalEvents = (db: DatabaseSync, launchRequestId: string): void => {
+  if (!hasInitializedJournalState(db)) return;
+  db.prepare(`DELETE FROM __autobyteus_execution_event_journal WHERE launch_request_id = ?`).run(launchRequestId);
+};
+
 const hydrateJournalRecord = (row: Record<string, unknown>): ApplicationExecutionEventJournalRecord => ({
   event: {
     eventId: String(row.event_id),

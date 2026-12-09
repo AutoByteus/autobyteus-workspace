@@ -6,6 +6,7 @@ import type {
 } from "@autobyteus/application-sdk-contracts";
 import type { ApplicationPlatformStateStore } from "../../application-storage/stores/application-platform-state-store.js";
 import { ApplicationRunBindingRecordCodec } from "../domain/application-run-binding-record-codec.js";
+import { deleteLaunchRequestJournalEvents } from "./application-execution-event-journal-store.js";
 
 export const APPLICATION_AGENT_TEAM_MEMBER_STORAGE_RUNTIME_KIND = "AGENT_TEAM_MEMBER" as const;
 
@@ -70,10 +71,6 @@ const hasBindingState = (db: DatabaseSync): boolean => Boolean(db.prepare(
     WHERE type = 'table'
       AND name = '__autobyteus_run_bindings'
     LIMIT 1`,
-).get());
-
-const hasJournalTable = (db: DatabaseSync): boolean => Boolean(db.prepare(
-  `SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = '__autobyteus_execution_event_journal' LIMIT 1`,
 ).get());
 
 const cloneSummary = (summary: ApplicationAgentBindingRecord): ApplicationAgentBindingRecord => structuredClone(summary);
@@ -277,9 +274,7 @@ export class ApplicationRunBindingStore {
       const row = db.prepare(`SELECT launch_request_id FROM __autobyteus_run_bindings WHERE binding_id = ? LIMIT 1`)
         .get(bindingId) as { launch_request_id: string } | undefined;
       if (!row) return;
-      if (hasJournalTable(db)) {
-        db.prepare(`DELETE FROM __autobyteus_execution_event_journal WHERE launch_request_id = ?`).run(row.launch_request_id);
-      }
+      deleteLaunchRequestJournalEvents(db, row.launch_request_id);
       db.prepare(`DELETE FROM __autobyteus_run_binding_members WHERE binding_id = ?`).run(bindingId);
       db.prepare(`DELETE FROM __autobyteus_run_bindings WHERE binding_id = ?`).run(bindingId);
     });

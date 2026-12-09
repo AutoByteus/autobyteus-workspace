@@ -242,7 +242,8 @@ idempotent and in this order: end it if open (`endBinding`, reason `explicit_del
 history's application entries (`AgentRunHistoryService.deleteApplicationRun`, `TeamRunHistoryService.deleteApplicationTeamRun`,
 the user's removal without the owner refusal; a run with no history row is already deleted); delete its lookup rows
 (`ApplicationRunLookupStore.deleteBindingLookups`); delete its binding, member and journal rows in one per-app
-transaction (`ApplicationRunBindingStore.deleteBinding`); tell `RunningApplicationsFeed.agentActivityChanged`. A removal
+transaction (`ApplicationRunBindingStore.deleteBinding`, which asks the journal's owner to delete that launch
+request's events in the same transaction: `deleteLaunchRequestJournalEvents`); tell `RunningApplicationsFeed.agentActivityChanged`. A removal
 the history refuses (the run still live, a run it delegated to still working) rejects the call with its message and
 leaves the binding; the binding rows go last, so a later call finishes a partial delete.
 
