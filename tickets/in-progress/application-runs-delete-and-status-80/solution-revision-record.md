@@ -102,4 +102,5 @@
 - Design/review basis: `design-spec.md` SR-004 with `use-case-spines.md` SR-004
 - Classification: task_size Large, architectural_risk High (unchanged)
 - Handoff: `/architecture_reviewer` with `handoff-sr-004.md`
-- Remaining gaps: DEC-004 (release order) open with the user, delivery only; nothing built or run for the merge itself (the walk is on paper, each step names the test that proves it)
+- DEC-004 (after SR-004 was sent): the user delegated the release order ("release order of course you plan"); decided as option (a), recorded in `requirements-doc.md`; delivery only, no effect on requirements or design
+- Remaining gaps: nothing built or run for the merge itself (the walk is on paper, each step names the test that proves it)

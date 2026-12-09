@@ -71,6 +71,6 @@ task_size `Large`, architectural_risk `High` (unchanged).
 
 Nothing of the merge was built or run. The walk is a code reading; each step names the test that proves it in implementation.
 
-## Open with the user (delivery only)
+## Release order (delivery only)
 
-DEC-004, the release order.
+DEC-004 decided (user delegated it, 2026-12-09): platform merge → AutoByteus beta → SDK 0.1.3 on npm → Lead Radar merged on `main`; no Lead Radar release. The beta and the npm publish are each confirmed with the user right before they happen.
