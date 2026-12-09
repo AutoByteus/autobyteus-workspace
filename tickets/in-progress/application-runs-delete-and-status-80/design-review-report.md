@@ -1,30 +1,31 @@
 # Design Review Report
 
-autobyteus-80: application runs can be deleted and show their real status, on one run machinery (SR-006).
+autobyteus-80: application runs can be deleted and show their real status, on one run machinery (SR-007).
 
 ## Review Round Meta
 
-- Upstream Requirements Doc: `tickets/in-progress/application-runs-delete-and-status-80/requirements-doc.md`. Approved at SR-004; SR-006 adds the full Use Cases table UC-001…UC-024, with identities only and no behavior change.
-- Upstream Investigation Notes: `tickets/in-progress/application-runs-delete-and-status-80/investigation-notes.md`. SR-006 only renames the UC references.
-- Upstream Solution Revision Record: `tickets/in-progress/application-runs-delete-and-status-80/solution-revision-record.md` (SR-001…SR-006)
-- Reviewed Design Spec: `tickets/in-progress/application-runs-delete-and-status-80/design-spec.md` (SR-006)
+- Upstream Requirements Doc: `tickets/in-progress/application-runs-delete-and-status-80/requirements-doc.md`. Approved at SR-004; the Use Cases table UC-001…UC-024 was added in SR-006 and is evidence-only.
+- Upstream Investigation Notes: `tickets/in-progress/application-runs-delete-and-status-80/investigation-notes.md`
+- Upstream Solution Revision Record: `tickets/in-progress/application-runs-delete-and-status-80/solution-revision-record.md` (SR-001…SR-007)
+- Reviewed Design Spec: `tickets/in-progress/application-runs-delete-and-status-80/design-spec.md` (SR-007, commit `53d21ef7a5`)
 - Supplemental Task Artifacts Reviewed:
-  - `use-case-spines.md` (SR-006, including §11)
+  - `use-case-spines.md` (SR-007, including §5 and §11)
   - `handoff-sr-006.md`
-  - `DESIGN.md` "Anti-patterns from this repository" (the new entry)
   - `follow-ups.md`
-- Relevant Solution Revision IDs: SR-006. It answers ARCH-REV-003 and supersedes SR-005.
+  - `DESIGN.md` "Anti-patterns from this repository"
+- Relevant Solution Revision IDs: SR-007, a clarification after the ARCH-REV-004 Pass: the late host's bind step (AR-013) and a planned dependency graph table.
 - Architecture Review Revision Record: `tickets/in-progress/application-runs-delete-and-status-80/architecture-review-revision-record.md`
-- Current Architecture Review Revision ID: `ARCH-REV-004`
-- Current Review Round: `4`
-- Trigger: the Solution Designer's handoff `handoff-sr-006.md` (commit `1b9c6c9737`; Large / High).
-- Prior Review Round Reviewed: `3` (`ARCH-REV-003`, Fail)
-- Latest Authoritative Round: `4`
+- Current Architecture Review Revision ID: `ARCH-REV-005`
+- Current Review Round: `5`
+- Trigger:
+  - The user asked me (2026-12-09) to re-review with the architecture reviewer's own scorecard criteria from the skill update `fd011e6`: six categories, a bar of 9.5, and any real architecture problem at least `Medium`. "If it's a fail it's a fail."
+  - SR-007 had been recorded as "no re-review (statements only)". It is reviewed here because the user asked.
+- Prior Review Round Reviewed: `4` (`ARCH-REV-004`, Pass, scored under the previous skill)
+- Latest Authoritative Round: `5`
 - Current-State Evidence Basis:
-  - Platform worktree at `1b9c6c9737`; its code is still the base. The design is read, not built, and the walks are code readings.
-  - The skill was updated twice on 2026-12-09 and this report follows both:
-    - `b251783` (one use-case identity): use-case coverage is merged into the basis table, keyed by `UC-*`.
-    - `690f336` (ownership and dependencies weighted): dependencies get their own category (5) in an 11-category scorecard, and the planned graph is checked edge by edge. The ownership verdicts, Dependency Direction and the Design Walk were done first, with code evidence.
+  - Design at `53d21ef7a5`.
+  - Base code at `1b9c6c9737`, for the edges the design keeps.
+  - Implementation commits `a32722eb86` (step 1) and `876021724b` (steps 2–4) are on the branch. They are cited only where they show a planned edge built as the plan states; this is not a code review.
 
 ## Routing Classification Review
 
@@ -34,117 +35,119 @@ autobyteus-80: application runs can be deleted and show their real status, on on
 - Independent Architecture Review required by the classification: `Yes`
 - Classification evidence or correction required: None.
 
-## Upstream Behavior And Production-Path Basis Confirmation
+## Review Order And Weight
+
+Reviewed in the order of the design path. The weight went first to ownership (Boundary, Capability Reuse, Overlap) and to the Dependency Graph, with code evidence: I read the imports of the kept and new edges myself. The project has no dependency checker (no dependency-cruiser, madge or knip in any `package.json`); its architecture tests are in `autobyteus-server-ts/tests/architecture/`.
+
+## Use Cases And Behavior Basis
 
 - Overall Basis Status: `Confirmed`
-- Approved requirements / intended behavior understood: unchanged since ARCH-REV-002. The requirements doc's Use Cases table lists UC-001…UC-024. Its traceability table keeps the earlier BEH/SCN IDs beside them.
-- Relevant existing behavior and evidence confirmed: ARCH-REV-002/003's basis, plus the statements below.
+- Approved requirements / intended behavior understood: unchanged since ARCH-REV-004.
+- Relevant existing behavior and evidence confirmed: ARCH-REV-002…004's basis.
 - Scope guardrail confirmed: In Scope, Out Of Scope, Preserved Behavior Boundary and Review Authority are unchanged. FU-003 is Task autobyteus-82.
 - Approved change, preserved behavior, and outside scope understood: Yes.
-- Every prospective blocking `Design Impact` finding is traceable to an approved requirement, acceptance criterion, or use-case ID: `Yes` (no blocking finding).
+- Every prospective blocking `Design Impact` finding is traceable to an approved requirement, acceptance criterion, or use-case ID: `Yes`.
+  - AR-014 traces to UC-022 and UC-003 (the supervisor input).
+  - AR-015 traces to REQ-010 / UC-006…UC-024 (the area's graph).
 - Remaining material ambiguity: None.
-- Use cases missing from the design, judged against the requirements: None.
-  - The design's U1…U22 map one-to-one to UC-001…UC-024 (UC-005 is the documentation use case).
-  - The passing-through and refusal use cases from earlier rounds are listed: UC-012 per-app stop, UC-023 the user's own delete, and the refusal columns.
+- Use cases missing from the design: None (as ARCH-REV-004).
 - Statements about existing code the design relies on, opened at their cited lines:
-  - **AR-010 seam.** It is as SR-006 describes:
-    - `composeCollaboration` declares `applicationRunVisibility?` (`collaboration-composition.ts:198`) and passes it at `:358, :363`.
-    - Only the studio passes it (`build-studio-server.ts:361`).
-    - Both history services read it with `?.`/`?? null` (the lines cited in ARCH-REV-003).
-
-    Confirmed.
-  - **The late host is the one source.** `createLateApplicationHost` builds one `ApplicationRunVisibility` and `applicationRunOf`. Both answer "no app owns it" until `bind(host)` (`late-application-host.ts:22-41`), and the visibility is also handed to Workspaces (`:32`). The studio builds one (`build-studio-server.ts:256`) and binds it after the platform build (`:387`). Confirmed.
-  - **The standalone host does not create or bind one today.** The platform is built at `start-standalone-application-host.ts:294-322`, listens at `:331`, and runs `recoverAfterListen` at `:332`. There is no `createLateApplicationHost` and no `bind`. → AR-013.
-  - **The supervisor inputs SR-006 makes required.** `platformInputNotices` and `runtimeSwitching` are passed by both hosts (`build-studio-server.ts:329,331`; `start-standalone-application-host.ts:269,275`). Confirmed.
-  - **Run rows (AR-011).** `createApplicationExecutionRunRows` imports only `run-history` services and the `DelegationIndex` type (`application-execution-run-rows.ts:1-5`), as `run-history/services/run-last-activity-reader.ts:1` already does. The supervisor holds `memoryDir`, `delegationIndex` (`general-process-run-supervisor-input.ts:31,67`) and both catalogs (`general-process-run-supervisor.ts:198,332`). Building the rows there in `run-history` adds no edge into `application-platform`. The type's readers (`application-agent-activity-service.ts:1`, `create-application-orchestration-services.ts:52`, the scope files) then import it from `run-history`. Confirmed.
-  - **Kept `?? getInstance()` defaults.** They resolve to the one process owner, the same one the supervisor passes, so no behavior depends on absence. This meets Principle 13's "an older lookup the change only uses". Confirmed.
+  - **AR-013's bind step.** The composition order now names the late host's creation, `lateHost.bind(runtime.hostManagement)` after the platform build, and the release on close (`design-spec.md` Dependency Rules). The UC-022 spine says the same. This matches `build-studio-server.ts:387` and `late-application-host.ts:22-41`. Confirmed.
+  - **Supervisor input type.** In the base, the supervisor input imported `ApplicationRunOf` (`runtime-management/domain`) and `ApplicationRunVisibility` (`run-history/services`) (`1b9c6c9737:…/general-process-run-supervisor-input.ts:26-27`). SR-007's graph instead plans "Process run supervisor → `LateApplicationHost` type". That type lives in `compositions/late-application-host.ts`, and the implementation built it so: `agent-execution/runtime/process-run-supervisor-input.ts:26,66`. → AR-014.
+  - **Kept edges between `agent-execution` and `run-history`, in both directions.**
+    - `agent-execution` imports `run-history` in more than ten files: the metadata service and types, the catalog service, `run-model-config`, the team history service and catalog, and the tree location service.
+    - `run-history` imports `agent-execution`: for example `agent-run-history-service.ts:8,11` and `team-run-history-service.ts:9`, plus the catalogs, the resume config and the live projection.
+    - `run-history/services/standalone-run-liveness.ts:26-27` reaches `AgentRunManager.getInstance()` through a dynamic `import()`.
+    - The new rows edge (`agent-execution` → `run-history/services/application-run-rows.ts`) adds to this. → AR-015.
+  - **Workspaces registration.** `createLateApplicationHost` registers the visibility into the process `WorkspaceManager` singleton (`late-application-host.ts:32` → `workspace-manager.ts:61`). It is read at `:206`, and `null` means no filter. SR-006/SR-007 now create a late host in the standalone host too. → AR-015.
 
 | UC ID | Status | Design Alignment With Approved Intent | Approved Trigger / Contract And Current-State Evidence | Has Its Spines; Target Outcome / Path / Spine Coherence | Status | Required Action |
 | --- | --- | --- | --- | --- | --- | --- |
-| UC-001, UC-002 (deletion) | New | Pass | Pass | Pass (DS-003, DS-004, DS-006) | Confirmed | — |
-| UC-003 (user delete of an app run refused) | Changed | Pass | Pass | Pass (DS-023; history visibility required in both services) | Confirmed | — |
-| UC-004, UC-020, UC-021 (view, status, team) | Changed | Pass | Pass | Pass (DS-001, DS-002, DS-005, DS-021) | Confirmed | — |
-| UC-005 (developer guide) | New | Pass | Pass | N/A (documentation) | Confirmed | — |
-| UC-006…UC-019 (one machinery) | Refactored / Passing through / Changed | Pass | Pass | Pass (DS-007…DS-022) | Confirmed | — |
-| UC-022 (standalone host) | Refactored | Pass | Pass | Pass. Visibility comes from one late host in both hosts; the step that binds it in this host is not stated (AR-013, Low) | Confirmed | AR-013 |
-| UC-023 (user's own delete) | Passing through | Pass | Pass | Pass (DS-024) | Confirmed | — |
-| UC-024 (removed app's run continued) | Changed | Pass | Pass | Pass (DS-025) | Confirmed | — |
+| UC-001, UC-002 | New | Pass | Pass | Pass (DS-003, DS-004, DS-006) | Confirmed | — |
+| UC-003 | Changed | Pass | Pass | Pass (DS-023) | Confirmed | — |
+| UC-004, UC-020, UC-021 | Changed | Pass | Pass | Pass (DS-001, DS-002, DS-005, DS-021) | Confirmed | — |
+| UC-005 | New | Pass | Pass | N/A (documentation) | Confirmed | — |
+| UC-006…UC-019 | Refactored / Passing through / Changed | Pass | Pass | Pass (DS-007…DS-022) | Confirmed | — |
+| UC-022 | Refactored | Pass | Pass | Pass (bind and release stated; AR-013 resolved) | Confirmed | — |
+| UC-023 | Passing through | Pass | Pass | Pass (DS-024) | Confirmed | — |
+| UC-024 | Changed | Pass | Pass | Pass (DS-025) | Confirmed | — |
 
 ## Supplemental Artifact Coherence Verdict
 
 | Artifact | Purpose And Scope Are Clear? | Linked To Relevant Core Artifacts? | Internally Complete? | Consistent With Related Core Artifacts? | Status And Approval Applicability Are Clear? | Required Action |
 | --- | --- | --- | --- | --- | --- | --- |
-| `use-case-spines.md` | Pass | Pass | Pass | Pass. The UC renames are consistent, and §4.4 and §10 cite Principle 10 | Pass | — |
-| `DESIGN.md` anti-pattern entry | Pass | Pass | Pass | Pass | Pass | — |
-| `handoff-sr-006.md`, `follow-ups.md` | Pass | Pass | Pass | Pass | Pass | — |
+| `use-case-spines.md` | Pass | Pass | Pass | Pass | Pass | — |
+| `DESIGN.md` anti-pattern entry, `follow-ups.md` | Pass | Pass | Pass | Pass | Pass | — |
 
 ## Task Design Health Assessment Verdict
 
 | Assessment Area | Result | Evidence | Required Action |
 | --- | --- | --- | --- |
-| Assessment is present for the current task posture | Pass | Health now includes SR-006's AR-010 note | — |
-| Root-cause classification is explicit and evidence-backed | Pass | Lines above | — |
-| Refactor decision is explicit | Pass | Yes, with no deviations | — |
-| Refactor decision is supported by the concrete design sections | Pass | Removal plan rows `:334-337`; Dependency Rules `:407, :411`; §11 search table | — |
+| Assessment is present for the current task posture | Pass | Unchanged since SR-006 | — |
+| Root-cause classification is explicit and evidence-backed | Pass | — | — |
+| Refactor decision is explicit | Pass | — | — |
+| Refactor decision is supported by the concrete design sections | Pass | — | — |
 
 ## Data Contract Verdict
 
-Carried from ARCH-REV-002: `Pass`. No stored or exchanged shape changes in SR-006; `ApplicationRunRows` is the same in-memory read contract under a new home.
+Carried from ARCH-REV-002: `Pass`. SR-007 changes no stored or exchanged shape.
 
-## Persisted-Data Transition Verdict
+## Persisted-Data Transition Verdict (When Applicable)
 
 Carried from ARCH-REV-002: `Not Affected`, `Pass`.
 
 ## Spine Inventory Verdict
 
-Carried from ARCH-REV-003: `Pass`, with the IDs renamed. SR-006 changes no spine.
+Carried from ARCH-REV-004: `Pass`. The UC-022 spine now includes the bind step.
 
 ## Boundary Encapsulation Verdict
 
-| Boundary / Owner | Authoritative Public Entry Point Is Clear? | Internal Owned Mechanisms Stay Internal? | Caller Bypass Risk Is Controlled? | Verdict | Notes |
-| --- | --- | --- | --- | --- | --- |
-| Run-history app-run visibility | Pass | Pass | Pass | Pass | AR-010 resolved: a required input with one source, so a forgotten input fails to compile |
-| Others (run services, scope, publisher) | Pass | Pass | Pass | Pass | Carried from ARCH-REV-003 |
+Carried from ARCH-REV-004: `Pass`.
+
+Note: the supervisor needs only `applicationRunOf` and `runVisibility`. Typing its input from `LateApplicationHost` is scored as a dependency problem (AR-014), not as a boundary one.
 
 ## Existing Capability / Subsystem Reuse Verdict
 
-Carried: `Pass`. The run rows reuse `RunLastActivityReader` and the catalogs, now from inside `run-history`.
+Carried: `Pass`.
 
 ## Ownership Overlap Verdict
 
-| Item | Owners | Design's Verdict | Holds Against The Code? | Problem It Causes, If Any |
-| --- | --- | --- | --- | --- |
-| App-run visibility for history | Late application host per composition root; read by the supervisor (`applicationHost.runVisibility`, team history) and by `composeCollaboration` (agent history) | One source, two construction sites | Pass | None. Both readers get the same object, and neither has a default |
-| Run rows | `run-history/services/application-run-rows.ts`, built by the supervisor | One owner | Pass | — |
-| Others | — | — | Pass | Carried from ARCH-REV-003 |
+Carried from ARCH-REV-004: `Pass`. I repeated the overlap check for the late host: one per composition root, the only source of app-run visibility and `applicationRunOf`. It holds.
 
-## Dependency Direction / Forbidden Shortcut Verdict
+## Dependency Graph Verdict
 
-The planned graph is `use-case-spines.md` §5 (allowed edges, each with its spine user, and the forbidden ones) plus the design spec's Dependency Rules (`ApplicationRunAccess` members, each with its user). It is a list rather than the design-spec template's new edge table. The template changed after this handoff, the list carries the same information, and the forbidden edges are enforced by the rewritten architecture tests (`tests/architecture/application-framework-boundaries.test.ts`). So the list is enough here. The project has no dependency checker such as dependency-cruiser, madge or knip; code review traces the changed files' imports.
+The planned graph is the table SR-007 added under the design spec's Dependency Rules, together with `use-case-spines.md` §5.
 
-| Owner / Boundary | Allowed Dependencies Are Clear? | Forbidden Shortcuts Are Explicit? | Direction Is Coherent With Ownership? | Each Edge Used By A Spine Step; No Cycle; No Shared Or Core Module Depending On A Feature? | Verdict | Notes |
-| --- | --- | --- | --- | --- | --- | --- |
-| Run machinery ↔ application platform | Pass | Pass | Pass | Pass | Pass | AR-011 resolved. The supervisor → `run-history` rows edge is the existing direction (`general-process-run-supervisor.ts:43,47`). Platform/orchestration → `run-history` is a type only, used by UC-002's Agent activity. The machinery has no edge into the platform |
-| Composition roots → late application host | Pass | Pass | Pass | Pass | Pass | Studio and standalone host → `compositions/late-application-host.ts` (the standalone host already imports `compositions/`, l.68). Used by UC-022 and UC-003. The late host → `run-history` visibility edge is existing (`late-application-host.ts:1`) |
-| History services → visibility | Pass | Pass | Pass | Pass | Pass | A required constructor input with no new module edge |
+The planned graph is explicit: `Fail` (AR-015).
+- **Ends named by owner and path or module:**
+  - Several rows name classes only: "`AgentRunManager` → profiles (data), registry, memory recorder, input normalizer, run passes"; "Studio views → managers"; "Router, cross-run delivery, peer receiver, listing, busy-run and running-run recorders → `RunningAgents`".
+  - The forbidden rows name modules (`application-platform`, `agent-execution`, `agent-team-execution`), which is enough for a checker.
+  - The table doesn't name the kept module edges in both directions between `agent-execution` and `run-history`.
+- **Each edge with its user, and forbidden shortcuts listed:** `Pass`.
+- **Dependencies static imports do not show, declared with where they are wired:**
+  - The Application profile's late attach and the late host's bind are declared.
+  - The late host's registration into the `WorkspaceManager` singleton (`late-application-host.ts:32`) is not.
+  - The liveness check's `AgentRunManager.getInstance()` through a dynamic `import()` (`standalone-run-liveness.ts:26-27`) appears only in §5 prose. The table that "restates" §5 doesn't list it.
+- **Collaborators from the composition root (Principle 13):** `Pass`. They are required inputs. The late host's unbound answer is now covered by a stated bind step and a test.
 
-Composition root and late connection (Principle 13): `Pass`.
-- `applicationHost`, `applicationRunVisibility`, `platformInputNotices` and `runtimeSwitching` are required, and the kept `getInstance` defaults resolve to the one owner.
-- The late host meets the conditions:
-  - nothing reads it before the platform binds it;
-  - its unbound answer is explicit, not a skipped collaborator;
-  - no loop is hidden.
-- AR-013 asks that the standalone host's bind be stated as a composition step.
+| Common Dependency Break (Principle 11) | Found In The Planned Graph Or The Kept Code? | Evidence (Edge, `path:line`) | Verdict |
+| --- | --- | --- | --- |
+| A cycle between modules, directly or through a third | Yes | (1) Planned: `agent-execution/runtime` → `compositions/late-application-host.ts` (`LateApplicationHost` type; table row "Process run supervisor → … `LateApplicationHost` type"; built at `process-run-supervisor-input.ts:26`), while `compositions/` imports `agent-execution` (`build-studio-server.ts`, `collaboration-composition.ts`). (2) Kept: `agent-execution` ↔ `run-history` (above), not recorded, with no reason given | Fail (AR-014; AR-015) |
+| An edge pointing back against a spine whose need none of Principle 11's cases resolves | Yes | The run machinery depends on the composition root's type. The need is two read functions whose types already live in `runtime-management/domain` and `run-history/services` | Fail (AR-014) |
+| A shared, core, or lower-level module depending on a feature or higher-level module | Yes | `agent-execution` (core) → `compositions` (composition root, the highest level) | Fail (AR-014) |
+| A boundary bypass | No | — | Pass |
+| A hidden dependency: a lookup or after-construction connection that fails Principle 13's conditions, or an undeclared dependency static imports do not show | Yes | The `WorkspaceManager` registration (`late-application-host.ts:32`, `workspace-manager.ts:61,206`) is undeclared; it is new in the standalone host. The liveness lookup is undeclared in the table | Fail (AR-015) |
+| A hidden edge or a missing edge | No | Each table row names its user. The rows edge serves UC-002 | Pass |
 
 ## Interface Boundary Verdict
 
-Carried from ARCH-REV-003: `Pass`. Empty indirection (Principle 8): `Pass`.
+`Pass`, carried. Empty indirection (Principle 8): `Pass`.
 
-Statement point, not a finding: the design names the `composeCollaboration` input in two ways, `applicationRunVisibility` (`:335`, handoff) and `applicationHost` (`:560`). Either carries the same object. The implementation should pick one and keep it.
+The `composeCollaboration` input is still named two ways: `applicationRunVisibility` in the removal plan and AR-010 text, and `applicationHost` in the composition order and the graph table. It is folded into AR-015's naming update.
 
 ## Subsystem / Capability-Area Allocation Verdict
 
-`Pass`. The run rows move to `run-history` (AR-011).
+Carried: `Pass`.
 
 ## Reusable Owned Structures Verdict
 
@@ -152,22 +155,19 @@ Carried: `Pass`.
 
 ## Shared Structure Tightness Verdict
 
-`Pass`. Derived consumers (Principle 14): `Pass`; the readers of the moved `ApplicationRunRows` type are listed above. One vocabulary (Principle 9): `Pass`. `ApplicationExecutionRunRows` becomes `ApplicationRunRows`, one name.
+Carried: `Pass`. Derived consumers (Principle 14): `Pass`. One vocabulary (Principle 9): `Pass`.
 
 ## File Responsibility Mapping Verdict
 
-`Pass`. Rows `:558-562` cover both composition roots, `collaboration-composition.ts`, both history services and the moved rows file.
+Carried: `Pass`.
 
 ## Subsystem / Folder / File Placement Verdict
 
-`Pass`. `run-history/services/application-run-rows.ts` sits beside `RunLastActivityReader` and the catalogs it reads.
+Carried: `Pass`.
 
 ## Removal / Decommission Completeness Verdict
 
-`Pass`. These are removed or replaced, each with its replacement named:
-- the optional `applicationRunVisibility?` in three places;
-- the optional `platformInputNotices?` and `runtimeSwitching?`;
-- `application-execution-run-rows.ts`.
+Carried: `Pass`.
 
 ## Legacy / Backward-Compatibility Verdict
 
@@ -175,9 +175,7 @@ Carried: `Pass`.
 
 ## Change / Refactor Safety Verdict
 
-| Area | Sequence Is Realistic? | Temporary Seams Explicit? | Cleanup Explicit? | Verdict |
-| --- | --- | --- | --- | --- |
-| Steps 1–7. Steps 2–3 now include the history inputs, and implementation is holding them | Pass | Pass | Pass | Pass |
+`Pass`. Implementation has built steps 1–4. The fixes below touch one type import (AR-014) and the design's graph table (AR-015). No implemented behavior changes.
 
 ## Example Adequacy Verdict
 
@@ -185,17 +183,9 @@ Carried: `Pass`.
 
 ## Design Walk Verdict
 
-`Pass`, with one Low point (AR-013).
+`Pass`. AR-013 is resolved: the standalone host walk now reads create, pass, build, bind, then listen and `recoverAfterListen`, and release on close. No rule is left for implementation. The dependency walk found the breaks above, scored under Dependency Graph.
 
-My walks against the code:
-- **UC-022 / UC-003 in the standalone host.** The host builds a late host and passes it to the supervisor and `composeCollaboration`. The platform build follows, then `bind(hostManagement)`, then listen and `recoverAfterListen`. A user delete reaches `AgentRunHistoryService.delete`, then `requireDeletable`, then the bound owners, so the app run is refused. Team history refuses the same way.
-  - If the bind step is left out, both refusals answer "no app owns it" without any error. That is the case AR-013 asks the design to state.
-  - The planned standalone refusal test would catch it.
-- **UC-002 run rows.** The scope's `agentActivity` reads `ApplicationRunAccess.runRows`, which the supervisor built from the catalogs. The platform never holds a catalog.
-- **Rules left for implementation (Principle 19).** None found. Each rule the walked use cases need has a named owner: profile choice (the manager, from the run's record), collaboration exclusion (`RunningAgents`), app-run ownership and visibility (the bound late host over the platform's run owners), deletion liveness (the catalogs), and the Stop route (`terminate…` vs `…AsOwner` by name). The standalone bind is a composition step, not a rule (AR-013).
-- **§11 search.** I reran it over the constructor inputs it lists. The remaining optional collaborators are the `getInstance`/`new X(memoryDir)` defaults and `orgContainers?`. Both resolve to the same process owner or directory, so no rule is skipped.
-
-## Material Premise Validation
+## Material Premise Validation (Only When Needed)
 
 None new. MP-001 to MP-003 are carried.
 
@@ -205,59 +195,88 @@ None.
 
 ## Review Decision
 
-`Pass`
+`Fail`
 
 ## Findings
 
-### AR-013: The standalone host's composition order does not name binding its late application host
+### AR-014: The planned graph makes the run machinery depend on the composition root
 
-- Type: Design Impact (statement). Severity: `Low`. Category 11.
-- Protects: UC-022 and UC-003 (REQ-010, AC-010). Within Approved Scope. Changes approved behavior: No.
+- Type: Design Impact. Severity: `Medium`. Category 5 (Dependencies And Interfaces).
+- Protects: UC-022 and UC-003 (REQ-010) and the design's own forbidden-direction rule (`use-case-spines.md` §5). Within Approved Scope. Changes approved behavior: No.
 - Problem:
-  - SR-006 has the standalone host build "one late application host … as the studio does". Its walk row for UC-022 (`use-case-spines.md:521`) reads "same composition; attach in the build; recover after listen", and the Dependency Rules (`design-spec.md:411`) list the host's construction and readers.
-  - Nowhere does the design state that this host calls `bind(applicationRuntime.hostManagement)` after `buildApplicationPlatformRuntime` (`start-standalone-application-host.ts:294`) and before listen, or that it releases the binding on close. The studio does both: it binds at `build-studio-server.ts:387`.
-  - The late host answers "no app owns it" while unbound (`late-application-host.ts:34-35`). If the bind is left out, the new required inputs would again refuse nothing in this host, without any error.
-- Required update: add the bind (and its release on close) to the standalone host's composition order and to the UC-022 walk row. The planned refusal test already checks it.
-- Why proportionate: one line in two places. The required input is in place, and only its connection step is implicit.
-- Recipient: Implementation Engineer may apply it directly. It is named in the handoff, and the Solution Designer is informed.
+  - SR-007's planned graph allows "Process run supervisor (`agent-execution/runtime`) → … `LateApplicationHost` type". That type is declared in `compositions/late-application-host.ts`, the composition root's module, which itself imports `agent-execution` (`build-studio-server.ts`, `collaboration-composition.ts`).
+  - Planned this way, the core run machinery depends on the highest-level module, and the two form a cycle: `agent-execution` → `compositions` → `agent-execution`.
+  - The implementation built it as planned: `process-run-supervisor-input.ts:26` imports the type and `:66` uses `Pick<LateApplicationHost, "applicationRunOf" | "runVisibility">`.
+  - The need is two read functions whose types already live lower down. The base input imported them directly (`ApplicationRunOf` from `runtime-management/domain/application-owned-run.ts`, `ApplicationRunVisibility` from `run-history/services/application-run-visibility.ts`).
+  - Cost: any later change to the composition root's late host now ripples into the run machinery's types. A checker enforcing "core does not import `compositions`" would fail on this edge.
+- Evidence: the lines above.
+- Required update:
+  - In the graph table, replace the row's `LateApplicationHost` type with `{ applicationRunOf: ApplicationRunOf; runVisibility: ApplicationRunVisibility }`, from their own modules. If a named type is wanted, declare it in `runtime-management/domain`, and have `compositions/late-application-host.ts` implement it.
+  - Add a forbidden row: `agent-execution`, `agent-team-execution` → `compositions`.
+  - The implementation change is one type import.
+- Why proportionate: one type and two table rows; no behavior changes.
+- Recipient: Solution Designer.
+
+### AR-015: The planned graph is not explicit enough to check, and omits kept two-way edges and dependencies that static imports do not show
+
+- Type: Design Impact. Severity: `Medium`. Category 5 (Dependencies And Interfaces).
+- Protects: REQ-010 (UC-006…UC-024; the area's graph). Within Approved Scope. Changes approved behavior: No.
+- Problem:
+  1. **The kept cycle is not recorded.** The design keeps and extends edges both ways between `agent-execution` and `run-history`:
+     - `agent-execution` imports run-history's metadata, catalogs, run-model config and team history, and SR-006 adds `application-run-rows.ts`;
+     - `run-history`'s history services, catalogs, resume config and live projection import `agent-execution` (for example `agent-run-history-service.ts:8,11`; `team-run-history-service.ts:9`);
+     - the liveness check reaches `AgentRunManager.getInstance()` by a dynamic `import()` (`standalone-run-liveness.ts:26-27`).
+
+     The table shows only the forward direction ("Process run supervisor → history catalogs, `application-run-rows.ts`"; "History services → catalogs"). It doesn't show `run-history` → `agent-execution` or why the two-way dependency is acceptable. Principle 11 requires a cycle the design keeps to be recorded with its reason.
+  2. **A registration is undeclared.** `createLateApplicationHost` registers its visibility into the process `WorkspaceManager` singleton (`late-application-host.ts:32` → `workspace-manager.ts:61`; read at `:206`, where `null` means no filter). This connection doesn't appear as a static import, and the graph doesn't declare it. SR-006/SR-007 add it to the standalone host.
+  3. **Some ends are named by class only,** not by path or module, for example "profiles (data), registry, memory recorder, input normalizer, run passes" and "Studio views → managers". The `composeCollaboration` input is named two ways (`applicationRunVisibility` / `applicationHost`).
+  - Cost: code review is to compare the real imports with this table (SR-007's own note). As written, the kept cycle and the two undeclared connections would either be flagged as unplanned or pass unexamined.
+- Evidence: the lines above.
+- Required update:
+  - Name each end by path or module.
+  - Add the kept `run-history` → `agent-execution` edges with their users, and record the two-way dependency with the Principle 11 case that holds, or the reason it is kept. If it should be untangled, record a follow-up; untangling is not required by this ticket.
+  - Declare the `WorkspaceManager` registration and the liveness lookup, each with where it is wired and why Principle 13's conditions hold.
+  - Use one name for the `composeCollaboration` input.
+- Why proportionate: the update is to the graph table only. No design decision changes.
+- Recipient: Solution Designer.
 
 ## Review Scorecard
 
+Scored with the architecture review's own scorecard (`fd011e6`): six categories, `10` with no finding, `9.5` with one `Low`, `9` with two or more `Low`, `8` with a `Medium`, `7` with a `High`.
+
 | # | Category | Score | Open finding IDs |
 | --- | --- | --- | --- |
-| 1 | Behavior Basis And Product Reality | 10 | — |
-| 2 | Data Contract And Persisted-Data Transition | 10 | carried from ARCH-REV-002 |
-| 3 | Data-Flow Spine Inventory and Clarity | 10 | carried from ARCH-REV-003 |
-| 4 | Ownership Clarity and Boundary Encapsulation | 10 | — (AR-010 resolved) |
-| 5 | Dependency Graph And Direction | 10 | — (AR-011 resolved) |
-| 6 | API / Interface / Query / Command Clarity | 10 | carried from ARCH-REV-003 |
-| 7 | Shared-Structure / Data-Model Tightness and Reusable Owned Structures | 10 | — |
-| 8 | Separation of Concerns and File Placement | 10 | — |
-| 9 | No Backward-Compatibility / No Legacy Retention | 10 | carried |
-| 10 | Cleanup Completeness | 10 | — |
-| 11 | Design Actionability | 9 | AR-013 (Low) (AR-012 resolved) |
+| 1 | Use Cases And Behavior Basis | 10 | — |
+| 2 | Data Contract And Persisted Data | 10 | — (carried from ARCH-REV-002) |
+| 3 | Data-Flow Spines | 10 | — |
+| 4 | Ownership | 10 | — |
+| 5 | Dependencies And Interfaces | 8 | AR-014 (Medium), AR-015 (Medium) |
+| 6 | Decisions Complete | 10 | — (AR-013 resolved) |
 
-- Overall: `9.9/10` (11 categories, per the skill update `690f336`).
-- No category is below 9.
+- Overall: `9.7/10`.
+- Below the bar of 9.5: category 5 (8; AR-014, AR-015).
 
 ## Classification
 
-N/A (Pass). AR-013 is a Low statement point for the implementation handoff.
+`Design Impact`.
 
 ## Recommended Recipient
 
-Implementation Engineer (`/implementation_engineer`), with an informational notice to the Solution Designer.
+Solution Designer (`/solution_designer`).
 
 ## Residual Risks
 
-- AR-013: the standalone host must bind and release its late host. The standalone refusal test is the check.
-- App-team admission through the process scan must admit a valid real application team. The design's test list now uses a real package.
-- Workspaces: creating the late host in the standalone host also gives its `WorkspaceManager` the app-folder visibility (`late-application-host.ts:32`), as in the studio. That is the intended parity, noted because it is new for this host.
-- Carried: the merge is read, not built; team-run removal is not prototyped; FU-003 is Task autobyteus-82.
+- Implementation of steps 1–4 is on the branch. AR-014 asks for a one-line type change in `process-run-supervisor-input.ts`. AR-015 changes only the design's table, so code review can then compare against a complete plan.
+- With no dependency checker in the project, code review traces imports by hand.
+  - Suggestion, not a finding: a small architecture test asserting the forbidden rows (`agent-execution` / `agent-team-execution` must not import `compositions`, `application-platform` or `application-orchestration` services) would make the plan enforceable.
+- Carried:
+  - app-team admission is to be tested with a real package;
+  - the standalone Workspaces gain app-folder visibility, which is intended parity;
+  - FU-003 is Task autobyteus-82.
 
 ## Latest Authoritative Result
 
-- Review Decision: `Pass`.
+- Review Decision: `Fail`.
 - Material-Premise Gate: `Pass`.
-- Score: overall `9.9/10`. No category is below 9; category 11 is at 9 (AR-013, Low).
-- Notes: round 4 (`ARCH-REV-004`) of SR-006. AR-010, AR-011 and AR-012 are resolved. The package is ready for implementation, including the run-service, publisher and composition parts that were held.
+- Score: overall `9.7/10`. Below 9.5: category 5 = 8 (AR-014, AR-015).
+- Notes: round 5 (`ARCH-REV-005`), re-scored with the reviewer's own criteria at the user's request. AR-013 is resolved. The design's decisions stand; the two findings are about the planned dependency graph only.

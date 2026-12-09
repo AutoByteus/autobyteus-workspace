@@ -8,6 +8,7 @@
 | ARCH-REV-002 | Round 2, `handoff-sr-004.md` | SR-004 | Fail | Pass | 9.6; categories 1, 4, 6 and 10 at 9 (Low only) | AR-001…AR-005 resolved; AR-006, AR-007, AR-008, AR-009 new (Low) |
 | ARCH-REV-003 | Round 3, `handoff-sr-005.md` | SR-005 | Pass | Fail | 9.7; category 4 at 8 | AR-006…AR-009 resolved; AR-010 new (Medium), AR-011 and AR-012 new (Low) |
 | ARCH-REV-004 | Round 4, `handoff-sr-006.md` | SR-006 | Fail | Pass | 9.9 (11 categories); category 11 at 9 (Low only) | AR-010…AR-012 resolved; AR-013 new (Low) |
+| ARCH-REV-005 | Round 5, the user's request to re-review with the reviewer's own scorecard (`fd011e6`) | SR-007 | Pass | Fail | 9.7 (6 categories); category 5 at 8 | AR-013 resolved; AR-014, AR-015 new (Medium) |
 
 ## Revision Entries
 
@@ -160,3 +161,38 @@ None
   - Admission of a real application team through the process scan.
   - The standalone host's Workspaces gain app-folder visibility, which is intended parity.
   - The merge has been read, not built; team-run removal is not prototyped; FU-003 is Task autobyteus-82.
+
+### ARCH-REV-005 — Fifth review: SR-007 under the reviewer's own scorecard
+
+- Canonical design review report: `tickets/in-progress/application-runs-delete-and-status-80/design-review-report.md`
+- Review round and trigger: round 5.
+  - The user asked (2026-12-09) for a re-review with the architecture reviewer's own scorecard (`fd011e6`: six categories, bar 9.5, any real architecture problem at least Medium): "if it's a fail it's a fail".
+  - The design under review is SR-007 (`53d21ef7a5`), which the Solution Designer had recorded as a statement-only clarification with no re-review.
+- Triggering role, report path, and finding IDs: the user, through the architecture reviewer; AR-013.
+- Relevant solution revision IDs: SR-007.
+- Prior authoritative decision: Pass (ARCH-REV-004, scored under the previous skill).
+- Current authoritative decision: Fail (Design Impact).
+- What changed in the review result:
+  - AR-013 is resolved: SR-007 states the bind step and the release.
+  - With the dependency weight and the planned-graph criteria applied, two Medium findings are new, both in Dependencies And Interfaces:
+    - **AR-014.** The planned graph lets `agent-execution/runtime` import the `LateApplicationHost` type from `compositions/`. That makes the run machinery depend on the composition root and forms a cycle. The implementation built it so (`process-run-supervisor-input.ts:26,66`). The base used the lower-level `ApplicationRunOf` and `ApplicationRunVisibility` types.
+    - **AR-015.** The graph is not explicit enough to check:
+      - the kept `agent-execution` ↔ `run-history` two-way dependency is not recorded;
+      - the dynamic-import liveness lookup and the `WorkspaceManager` registration are undeclared;
+      - some ends are named by class only;
+      - the `composeCollaboration` input has two names.
+  - The design's decisions are unchanged.
+
+#### Prior Finding Resolution
+
+| Finding ID | Prior Status | Current Status | Related Revision References | Verification Evidence |
+| --- | --- | --- | --- | --- |
+| AR-013 | Open (Low) | Resolved | SR-007; `design-spec.md` Dependency Rules, composition order; `use-case-spines.md` UC-022 | The composition order names the late host's creation, `lateHost.bind(runtime.hostManagement)` after the platform build, and the release on close, matching `build-studio-server.ts:387` |
+
+- New or remaining finding IDs: AR-014 (Medium, category 5), AR-015 (Medium, category 5).
+- Material classification changes: the scorecard changes from 11 categories with a bar of 9 to the reviewer's own 6 categories with a bar of 9.5. Earlier rounds' scores are not comparable category by category.
+- Score change: 9.9 (11-category scale) → 9.7 (6-category scale). Dependencies And Interfaces is 8; the others are 10.
+- Recommended recipient: Solution Designer. The implementation engineer is told to hold the supervisor input type (AR-014) until the revision.
+- Remaining risks or uncertainty:
+  - The project has no dependency checker; suggestion: an architecture test for the forbidden rows.
+  - Carried: app-team admission with a real package; FU-003 is Task autobyteus-82.
