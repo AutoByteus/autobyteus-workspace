@@ -82,6 +82,22 @@ No deployment and no node update.
   solution designer"). Conditions from the PM: report the `origin/personal` head and wait for its go before tagging; no
   node update; report each publication.
 
+## Checks Before Tagging
+
+Run on `211d405d3e` (`personal` after the finalization record). The PM gave its go for that commit.
+
+| Check | Result |
+| --- | --- |
+| Licensing, repository hygiene, Secret Gate `v1.5.16-beta.2..HEAD` | Pass |
+| Extensions catalog; applications listing (built node) | Pass |
+| Desktop signing readiness | Pass (witness `v1.5.16-beta.1`) |
+| Release smoke check | **Fail: Codex cannot run.** Claude 3/3, Grok 3/3, Antigravity 2/2, AutoByteus 2/2 pass; all three Codex rows are refused with "You've hit your usage limit ... try again at Dec 10th, 2026 9:49 AM" (`evidence/release/REL-01-release-smoke.txt`) |
+
+**No tag.** `RELEASE.md` allows a tag only after the quota resets and the check passes, or when the user waives Codex for
+this release. The waiver given for `v1.5.16-beta.2` (autobyteus-80, DEC-009) was for that release. Last release with a
+passing Codex row: `v1.5.16-beta.1`. This release changes no agent runtime, skills or workspace code after beta.2; the
+run lifecycle change that beta.2 shipped has had no live Codex check either.
+
 ## Docs Sync Result
 
 - Docs sync artifact: `docs-sync-report.md`
