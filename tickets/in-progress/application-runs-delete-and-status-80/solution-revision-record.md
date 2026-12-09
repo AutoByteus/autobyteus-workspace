@@ -184,3 +184,4 @@
   - Imports are checked with a parser.
 - Lesson: check import claims with a parser (madge, `tsc --traceResolution`, or a whole-file specifier regex), never with a line grep.
 
+- Review: ARCH-REV-008 Pass (10/10, no open finding; review commit `b693afd1de`). The reviewer handed off to `/implementation_engineer` with the held type changes and boundary assertions.
