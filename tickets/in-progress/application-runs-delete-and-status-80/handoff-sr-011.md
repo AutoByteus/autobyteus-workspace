@@ -23,6 +23,6 @@
   - `run-history/**` → `application-orchestration/**`, in full;
   - `agent-execution/**` and `agent-team-execution/**` → `application-orchestration/**`, in full;
   - the new file must import only the contracts package.
-- **Graph.** No module edge is added: `run-history`, `agent-tools` and `application-orchestration` already depend on `agent-execution`. Expected after the move: no new two-way pair. The pre-existing `agent-execution` ↔ `application-orchestration` pair also goes.
+- **Graph.** No module edge is added: `run-history`, `agent-tools` and `application-orchestration` already depend on `agent-execution`. Expected after the move: no new two-way pair. The pre-existing `agent-execution` ↔ `application-orchestration` pair also goes; `agent-tools` → orchestration stays through `models.js` (pre-existing). Checked against the implementation engineer's head graph (`/tmp/ar80/graph/head.json`). The boundary test's AR-017 assertion (`application-framework-boundaries.test.ts:2895`) is rewritten to the full forbidden row.
 - **Untouched:** the frozen migration copy keeps its own projector.
 - **Not taken: the contracts package as the projector's home.** It is a published types package, so adding a runtime parser is an SDK release (DEC-003), with no outside reader.
