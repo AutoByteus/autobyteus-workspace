@@ -1,0 +1,172 @@
+[
+ {
+  "type": "CONNECTED",
+  "payload": {
+   "session_id": "7d38bad9-cdd5-45a3-8aa7-73084916c99b",
+   "root_team_run_id": "prb002_944bf9_34a67880b48143cdbf957c6973afc676"
+  }
+ },
+ {
+  "type": "TEAM_EXECUTION_VIEW_SNAPSHOT",
+  "payload": {
+   "root_team_run_id": "prb002_944bf9_34a67880b48143cdbf957c6973afc676",
+   "base_change_sequence": 10,
+   "live_sequence_id": "0c1aa2e6-a55b-44d4-965d-e0e3fb3f0a3d",
+   "last_message_change_sequence": 0,
+   "execution_tree": {
+    "created_at": "2026-12-09T20:24:29.952Z",
+    "archived_at": null,
+    "application_binding": null,
+    "handoffs": [],
+    "root_team": {
+     "address": "/",
+     "team_definition_id": "prb002-944bf9",
+     "team_definition_name": "prb002-944bf9",
+     "team_run_id": "prb002_944bf9_34a67880b48143cdbf957c6973afc676",
+     "coordinator_address": "/lead",
+     "default_launch_configuration": {
+      "runtime_kind": "codex_app_server",
+      "llm_model_identifier": "gpt-e2e",
+      "llm_config": null,
+      "auto_execute_tools": true,
+      "workspace_root_path": "/tmp/prb002-GyLWtF/workspace"
+     },
+     "members": [
+      {
+       "kind": "configured_agent",
+       "address": "/lead",
+       "agent_definition_id": "lead-636ccd",
+       "role": null,
+       "description": null,
+       "agent_run_id": "lead_636ccd_97bb07ee2a1b46a2a93926918220bf37",
+       "platform_agent_run_id": null,
+       "launch_configuration": {
+        "runtime_kind": "codex_app_server",
+        "llm_model_identifier": "gpt-e2e",
+        "llm_config": null,
+        "auto_execute_tools": true,
+        "workspace_root_path": "/tmp/prb002-GyLWtF/workspace"
+       }
+      },
+      {
+       "kind": "configured_agent",
+       "address": "/operator",
+       "agent_definition_id": "operator-67d943",
+       "role": null,
+       "description": null,
+       "agent_run_id": "operator_67d943_3bf0961af9d64f8e99280248d37742a0",
+       "platform_agent_run_id": "fake-thread-44612-1",
+       "launch_configuration": {
+        "runtime_kind": "codex_app_server",
+        "llm_model_identifier": "gpt-e2e",
+        "llm_config": null,
+        "auto_execute_tools": true,
+        "workspace_root_path": "/tmp/prb002-GyLWtF/workspace"
+       }
+      }
+     ]
+    }
+   },
+   "agent_statuses": [
+    {
+     "agent_run_id": "lead_636ccd_97bb07ee2a1b46a2a93926918220bf37",
+     "member_address": "/lead",
+     "status": "offline",
+     "background_tasks_running": 0,
+     "trigger": null,
+     "tool_name": null,
+     "error_message": null,
+     "error_details": null,
+     "recoverableBlock": null
+    },
+    {
+     "agent_run_id": "operator_67d943_3bf0961af9d64f8e99280248d37742a0",
+     "member_address": "/operator",
+     "status": "error",
+     "background_tasks_running": 0,
+     "trigger": null,
+     "tool_name": null,
+     "error_message": null,
+     "error_details": null,
+     "recoverableBlock": null
+    }
+   ],
+   "agent_input_states": [
+    {
+     "agent_run_id": "operator_67d943_3bf0961af9d64f8e99280248d37742a0",
+     "state": {
+      "run_instance_id": "cc4e8b00-649e-497e-98b2-44c96a71dc88",
+      "revision": 4,
+      "entries": [],
+      "recoverableBlock": null
+     }
+    }
+   ]
+  }
+ },
+ {
+  "type": "RUN_TREE_SNAPSHOT",
+  "payload": {
+   "base_change_sequence": 10,
+   "rows": [
+    {
+     "key": "team:prb002_944bf9_34a67880b48143cdbf957c6973afc676",
+     "parentKey": null,
+     "depth": 0,
+     "kind": "team",
+     "name": "prb002_944bf9_34a67880b48143cdbf957c6973afc676",
+     "address": null,
+     "openTarget": {
+      "runKind": "agent_team",
+      "runId": "prb002_944bf9_34a67880b48143cdbf957c6973afc676",
+      "agentRunId": "lead_636ccd_97bb07ee2a1b46a2a93926918220bf37"
+     },
+     "statusIds": [
+      "prb002_944bf9_34a67880b48143cdbf957c6973afc676"
+     ],
+     "definitionId": "prb002-944bf9"
+    },
+    {
+     "key": "team_member:prb002_944bf9_34a67880b48143cdbf957c6973afc676:lead_636ccd_97bb07ee2a1b46a2a93926918220bf37",
+     "parentKey": "team:prb002_944bf9_34a67880b48143cdbf957c6973afc676",
+     "depth": 1,
+     "kind": "team_member",
+     "name": "lead",
+     "address": "/lead",
+     "openTarget": {
+      "runKind": "agent_team",
+      "runId": "prb002_944bf9_34a67880b48143cdbf957c6973afc676",
+      "agentRunId": "lead_636ccd_97bb07ee2a1b46a2a93926918220bf37"
+     },
+     "statusIds": [
+      "lead_636ccd_97bb07ee2a1b46a2a93926918220bf37"
+     ],
+     "definitionId": "lead-636ccd"
+    },
+    {
+     "key": "team_member:prb002_944bf9_34a67880b48143cdbf957c6973afc676:operator_67d943_3bf0961af9d64f8e99280248d37742a0",
+     "parentKey": "team:prb002_944bf9_34a67880b48143cdbf957c6973afc676",
+     "depth": 1,
+     "kind": "team_member",
+     "name": "operator",
+     "address": "/operator",
+     "openTarget": {
+      "runKind": "agent_team",
+      "runId": "prb002_944bf9_34a67880b48143cdbf957c6973afc676",
+      "agentRunId": "operator_67d943_3bf0961af9d64f8e99280248d37742a0"
+     },
+     "statusIds": [
+      "operator_67d943_3bf0961af9d64f8e99280248d37742a0"
+     ],
+     "definitionId": "operator-67d943"
+    }
+   ]
+  }
+ },
+ {
+  "type": "TEAM_RUN_LIFECYCLE",
+  "payload": {
+   "is_active": true
+  }
+ }
+]

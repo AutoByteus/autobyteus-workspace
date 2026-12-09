@@ -1,0 +1,162 @@
+# Investigation Notes
+
+## Investigation Meta
+
+- Package identifier: `turn-failure-error-and-continue`
+- Request / ticket: Project Task `autobyteus-83` (Project `project_f34a9537-07d7-449a-b78f-16368f1aa619`)
+- Workspace root: `/home/autobyteus/workspace/.codex/worktrees/turn-failure-error-and-continue`
+- Repository mode: `Git`
+- Task worktree / branch: the workspace root above, branch `codex/turn-failure-error-and-continue`
+- Resolved base remote / branch / revision: `origin/personal` at `211d405d3e` (fetched 2026-12-09)
+- Finalization target remote / branch: `origin/personal`
+- Bootstrap result: worktree created from the fetched base; no blocker
+- Bootstrap blocker: None
+- Current solution revision ID: `SR-001`
+- Authorities read (requirements reading gate; 2026-12-09): `references/requirements-engineering.md`, `references/ticket-scope.md`, `references/finding-the-cause.md`, `references/project-documents.md`, `references/handoff.md`; my semantic memory (lessons, regression causes, node-8001 diagnostics)
+- Investigation status: requirements investigation complete; architecture investigation pending
+
+## Initial Request And Clarifications
+
+- Original request: Task autobyteus-83 (the user, Ryan, 2026-12-09). The Job Application Team's Computer Use Operator (Codex) hit Codex's usage limit and stopped; desktop and phone showed "Stopped · in job application team" and no error. After switching a run to a runtime with quota he must type a filler message to make it continue; he wants the UI to resend automatically or give him something to click.
+- His views, to verify: (1) one error event reaching every client; (2) continue the failed turn without typing.
+- Constraints: reproduce on my own node; do not resume, message or change the user's Job Application Team run (it holds an approved one-time X DM).
+- Related: autobyteus-44 (runtime-switch reliability, holding for the user's decisions): its FU-001 (keeping a failed turn's input) is taken over here (its follow-ups file already says so, commit `3120f750b9`); its REQ-005 (key-error guidance) shares the error path.
+
+## Product And Domain Understanding
+
+- Product area: agent run conversation view and run status, desktop app (`autobyteus-web` in Electron) and phone (`autobyteus-web` `/mobile`, shown in the Android/iOS WebView shells; the shells own no chat or status code: `autobyteus-android/README.md`).
+- Affected actors: the user watching or opening a run; any agent run (standalone, Team member, Org unit) on any runtime; Model Routing (autobyteus-646/675).
+- Terms: *turn* (one input's processing until the run is idle again); *usage limit* (`error_kind: usage_limit`, run_events.md R-13/R-16); *continue notice* ("Continue the task where you left off.", the automatic switch's SYSTEM input presented as a notice, run_events.md R-9/R-10).
+
+## Source Log
+
+| Date | Source Type | Exact Source / Command / Query | Why Consulted | Relevant Finding | Follow-Up |
+| --- | --- | --- | --- | --- | --- |
+| 2026-12-09 | User | Task autobyteus-83 and its screenshot `ctx_d3e05372c848__13.jpg` | Report | Phone header "Stopped · in job application team"; last row is the operator request; no error | Find why "Stopped" (U-001) |
+| 2026-12-09 | Runtime | `/home/autobyteus/data/logs/server.log` lines 907575-6 (~13:05:25 UTC, epoch 1796821525) and 910223-4 (~15:08) | Failure evidence | "Usage limit reached by agent run 'computer_use_operator_3ac5…'; Model Routing is off, so it stays in Error." twice per failure; no server restart between 13:05 and the phone view | — |
+| 2026-12-09 | Data | `memory/agent_teams/job_application_team_6d8c…/computer_use_operator_3ac5…/raw_traces_active.jsonl` (read only) | What was stored | The last two traces are the incoming messages from `/job_application_agent` at 13:05:25 and 15:08:45; no assistant output and no error trace after either | The failure is not part of the stored run |
+| 2026-12-09 | Code | `autobyteus-server-ts/src/run-events/detectors/usage-limit-detector.ts` | Where the log line comes from | Off: logs one line per classified error and returns; publishes nothing | — |
+| 2026-12-09 | Doc | `autobyteus-server-ts/docs/modules/model_routing.md`, `docs/modules/run_events.md` | Documented behavior | Off: "a run that reaches its usage limit stops in Error with the runtime's message"; run_events.md: "An error is a live row only, as for every run." | The documented message reaches only a client connected at that moment |
+| 2026-12-09 | Code | `autobyteus-server-ts/src/agent-execution/backends/codex/events/codex-turn-event-converter.ts`, `codex-status-projector.ts` | Codex failure events | A failed `turn/completed` becomes `ERROR CODEX_TURN_FAILED` (turn, terminal) with the error's message and `error_kind`; status hint `ERROR` | — |
+| 2026-12-09 | Code | `autobyteus-server-ts/src/agent-execution/services/agent-run-status-projection-service.ts` | Status of a run that is not live | Not in the run manager and no overlay: status `offline` from metadata ("Stopped" on the phone); nothing records that the last turn failed | U-001 |
+| 2026-12-09 | Code | `autobyteus-web/utils/mobile/mobileRunStatusLabel.ts`, `utils/mobile/mobileRunSubjectLine.ts`, `components/mobile/runScreen/MobileRunTargetView.vue` | Phone status words | `offline` → "Stopped", `error` → "Error"; the header reads the run context's `currentStatus` | U-001 |
+| 2026-12-09 | Code | `autobyteus-web/services/agentStreaming/handlers/agentStatusHandler.ts` `handleError` | Live error rendering | Each terminal `ERROR` frame pushes an error segment into the turn's AI message and completes it; each diagnostic one pushes a segment too | Three frames per Codex failure (PRB-001) |
+| 2026-12-09 | Code | `autobyteus-server-ts/src/agent-team-execution/domain/team-agent-status.ts` | Team member status shape | `TeamAgentStatusDetails` has `errorMessage`/`errorDetails`; PRB-002 shows them `null` after a usage-limit failure | — |
+| 2026-12-09 | Code | `autobyteus-ts/src/agent/loop/llm-phase.ts` `settleFailed`, `src/agent/llm-request-assembler.ts`, `src/memory/llm-request-recovery.ts` | Native runtime's memory after a failure | A failed LLM call restores the working context to the snapshot taken before that call's new user message was added: a failure on the turn's first call removes the input (autobyteus-44 FU-001); a failure on a later call (after tools ran) keeps the earlier calls' tool calls and results, which were in the context before that call's snapshot. Native provider failures are classified `diagnostic` (turn scope), and the turn ends with an error response | Continue must not depend on the runtime still holding the request (REQ-006) |
+| 2026-12-09 | Code | `autobyteus-server-ts/src/agent-execution/input/unsent-input-failure-observer.ts` | Input that failed before it was sent | Published as a run `ERROR` without evidence, not recorded | Another failure shape (UC-003) |
+| 2026-12-09 | Doc | `autobyteus-android/README.md` | Phone surface | The Android app is a WebView shell around the node's `/mobile` page; chat and status are the web code | One client code base for desktop and phone |
+| 2026-12-09 | Doc | autobyteus-44 `requirements-doc.md`, `follow-ups.md` (worktree `runtime-switch-reliability`, `3120f750b9`) | Related ticket | REQ-005: key-error guidance in the chat; FU-001 taken over by autobyteus-83 | Coordinate (DEC-008) |
+
+## Existing Use Cases And Supported Product Paths
+
+| UC ID | Kind | Supported Trigger Or Governing Contract | Current Supported Product Behavior Path / Lifecycle | Current Outcome / Invariants | Evidence | Confidence / Unknown |
+| --- | --- | --- | --- | --- | --- | --- |
+| UC-001 | System → User | A run's turn fails on its runtime's usage limit, Model Routing off; the user opens the run later (desktop or phone) | Codex sends its terminal errors; the server streams them live to connected clients only; history replays the turn as `TURN_STARTED, USER_MESSAGE, TURN_COMPLETED` | The later client shows the request as the last row, no error; status `error` while the run is live, `offline` ("Stopped") otherwise | PRB-001, PRB-002, user screenshot | U-001: why the user's run read "Stopped" |
+| UC-002 | User | The user watches the run while the turn fails | Live client receives three `ERROR` frames for one Codex failure: `RUNTIME_ERROR` "You've hit your usage limit…", `CODEX_THREAD_STATUS_FAILED` "Codex thread status changed to error.", `CODEX_TURN_FAILED` (same message) | Up to three error rows for one failure (read from `handleError`; not rendered in a browser yet) | PRB-001 | Rendered row count to confirm in design |
+| UC-003 | System → User | Other turn failures without an answer: provider/key errors on AutoByteus (diagnostic), Claude/AGY/Grok runtime errors, an input that failed before it was sent | Live `ERROR` only; never in history | Same gap as UC-001 | run_events.md; `llm-phase.ts`; `unsent-input-failure-observer.ts` | Per-runtime shapes to inventory in design |
+| UC-004 | User | After a failure, the user switches the run's runtime/model in Settings or waits for the reset, and wants the work to continue | Only by typing a message; on a switched run the hand-over preface rides on that message | Filler message required | User report; run_events.md | — |
+| UC-005 | System | Model Routing on: the run is switched and continued automatically | Marker row, continue notice (not a user row); the failed input is not sent again, the hand-over journal carries it | Works; R-18 notice when nothing is usable | run_events.md; UL-01..UL-16 | — |
+
+## Relevant Codebase And Technical Facts
+
+| Path / Component / Contract | Current Responsibility Or Behavior | Requirement Implication | Architecture Question / Design Implication |
+| --- | --- | --- | --- |
+| `services/agent-streaming/agent-stream-sequence.ts`, history page (`agentRunHistoryPage`) | Snapshot and history frames come from the stored run (raw traces) | A failure must be stored to reach later clients (REQ-002) | Which store (raw trace kind or run metadata) and how the replay maps it |
+| `run-events/` (`RunEventHub`, detector) | Usage-limit event only while Model Routing is on | Off must not publish the run event (autobyteus-675 W1 preserved) but the failure must still be visible (REQ-001) | Keep the run event and the failure record separate |
+| `available-agent-runtimes-service.readRuntime` | Gives a model's `blocked.until` (reset) | Reset time for the card (REQ-003) | Read while off too, without publishing |
+| `agent-execution/input/post-as-notice.ts` (`presentAsNoticePostOptions`) | Posts a SYSTEM input shown once as a notice (continue notice, work packets) | Continue can reuse the notice path (REQ-005) | One owner for "continue a failed turn" on standalone and team roots |
+| `TeamAgentStatusDetails.errorMessage` | Exists, `null` in PRB-002 | Team rows can carry the failure | — |
+| Web `handleError`, `findOrCreateAIMessage`, `markConversationComplete` | Live error segment per frame | One card per failed turn (REQ-001) | Dedupe on the server (one record) vs the client |
+
+## Structural And Payload Surface Inventory
+
+### Payload Or Content Surfaces
+
+- Run raw traces (`raw_traces_*.jsonl`), run metadata (`run_metadata.json`), the team execution tree, stream snapshot and history frames, `ERROR` frames.
+- Readers: the stream sequence/snapshot, history page, work journal renderer, memory search index, application stream projector (narrows `ERROR`).
+
+### Structural Surfaces
+
+- Agent stream protocol (`agent_websocket_streaming_protocol.md`), team stream protocol, standalone and team roots' input paths, status projection, web streaming handlers and mobile run screen.
+
+### Potential Structural Impacts To Investigate
+
+- API or external-contract change: new stored/replayed failure frame and a Continue command or mutation (`Present`).
+- Persistence schema or invariant change: a stored failure per failed turn (`Present`, additive).
+- Security or privacy boundary change: the runtime's message is already redacted on the wire; storing it must keep the redaction (`Present`, to verify).
+- Concurrency or lifecycle change: Continue racing a typed message or a second client; Continue on a stopped run (`Present`).
+- Deployment/migration: none expected (absent record = no failure).
+
+## Runtime, Probe, Or Reproduction Findings
+
+| Method / Command | Scenario | Observation | Established | Requirement Implication | Artifact / Evidence Path |
+| --- | --- | --- | --- | --- | --- |
+| PRB-001: `node probes/prb-001-usage-limit-what-clients-see.mjs /home/autobyteus/server-packages/packages/1.5.16-beta.2 <worktree>/autobyteus-server-ts/tests/fixtures/codex-usage-limit-app-server.mjs /home/autobyteus/workspace/autobyteus-workspace/autobyteus-server-ts` | Built server 1.5.16-beta.2 (the deployed package), fresh data dir, scripted Codex in `limit` mode, Model Routing off; a standalone run gets one message on a live socket, then a second client connects | Live: three `ERROR` frames (`RUNTIME_ERROR`, `CODEX_THREAD_STATUS_FAILED`, `CODEX_TURN_FAILED`), status `error`. Later client: status `error`, snapshot `SYSTEM_INSTRUCTIONS_SUPPLIED, TURN_STARTED, USER_MESSAGE, TURN_COMPLETED`: no error. History page: the same four frames, no error | Reproduced | REQ-001, REQ-002 | `probes/prb-001-output.json` |
+| PRB-002: `node probes/prb-002-team-member-usage-limit.mjs <same three arguments>` | Same server; a two-member team on Codex; the user's case: a message to the non-coordinator member fails on the limit; then clients open the member and the team | Team stream: member `AGENT_STATUS` `error`, no error text (`teamStreamCarriesUsageLimitText: false`). Member stream opened at 0 s and 20 s after: status `error`, snapshot ends `TURN_COMPLETED`, no error. Later team snapshot: member status `error`, `error_message: null` | Reproduced | REQ-001, REQ-002, REQ-004 | `probes/prb-002-output.json`, `probes/prb-002-later-team-snapshot.json` |
+
+- Temporary diagnostics: None.
+- Reproduction for implementation to start from: PRB-001 and PRB-002 (paths above; built server package dir as first argument). Both run against any built `autobyteus-server-ts` package (`dist/app.js` with `node_modules`).
+
+## Stakeholder And User Evidence
+
+| Source / Actor | Need, Problem, Or Constraint | Evidence Strength | Requirement Implication | Open Question |
+| --- | --- | --- | --- | --- |
+| Ryan (Task text, screenshot) | Know why a run stalled, on phone and desktop | Direct report | REQ-001..REQ-004 | — |
+| Ryan | "either the UI resends automatically, or gives me some functionality that I can click resend" | Direct quote | REQ-005 (DEC-001) | — |
+| Task | Continuing must not repeat an irreversible action | Direction | REQ-006 | — |
+
+## External Contracts, Standards, And Dependencies
+
+| Contract / Dependency | Version / Authority | Relevant Behavior Or Constraint | Evidence | Unknown / Risk |
+| --- | --- | --- | --- | --- |
+| Codex app-server | CLI 0.171.0 on this node | A used-up limit sends `error` (codexErrorInfo `usageLimitExceeded`), thread status failed, and a failed `turn/completed`; its rate-limit read gives the reset | Fixture header (modeled on recorded Codex), `codex-error-kind.ts` | The real message text may name the reset itself |
+| Claude Agent SDK, Antigravity, Grok | — | No structured usage-limit signal; late classification by limits read | run_events.md | Whether each keeps the failed turn's request and tool results in its session (U-003) |
+
+## Persisted Data And State Facts
+
+- Affected stored subject: each run's stored history (raw traces / replay) and the status shown for a run that is not live.
+- Current: a failed turn leaves its input trace and no error; status of a non-live run is `offline` with nothing recording the failure.
+- Required: keep every existing record; add the failure; older runs have none (no backfill).
+- Privacy: the stored message must be the same redacted text the wire carries today (no keys, no raw stack).
+- Remaining evidence gap: the store and its readers (design).
+
+## Product Design Request Context
+
+- Product Design request in the current input: `Not stated`.
+
+## Product Design Findings
+
+- N/A — not requested.
+
+## Supplemental Artifact Inventory
+
+| Artifact Path | Owner | Purpose | Scope | Related Requirement / AC IDs | Status | Approval Applicability / State |
+| --- | --- | --- | --- | --- | --- | --- |
+| `probes/prb-001-usage-limit-what-clients-see.mjs`, `probes/prb-001-output.json` | Solution Designer | Reproduction, standalone run | UC-001, UC-002 | REQ-001, REQ-002; AC-001, AC-002 | Current | Evidence; no approval |
+| `probes/prb-002-team-member-usage-limit.mjs`, `probes/prb-002-output.json`, `probes/prb-002-later-team-snapshot.json` | Solution Designer | Reproduction, Team member | UC-001 | REQ-002, REQ-004; AC-003 | Current | Evidence; no approval |
+| `follow-ups.md` | All roles | Follow-ups | — | — | Current | — |
+
+## Assumptions, Unknowns, And Risks
+
+| ID | Type | Description | Why It Matters | Resolution / Owner | Status |
+| --- | --- | --- | --- | --- | --- |
+| U-001 | Unknown | Why the user's phone showed "Stopped" (offline) while PRB-002 shows a live failed member as `error`. Candidates: the member context on the phone built from history (offline) without the team snapshot's member status; or the member run no longer live when he opened it | REQ-004 must hold in both paths | Design: reproduce in the web `/mobile` view against PRB-002's server | Open |
+| U-002 | Unknown | How many rows the desktop shows for Codex's three frames today | UC-002 current behavior | Design: render in a browser | Open |
+| U-003 | Unknown | Per runtime, whether the runtime still holds the failed turn's request and tool results when it continues (Codex thread, Claude session, AGY, Grok, native: known to drop the input on a first-call failure) | REQ-006: Continue must work without it | Design: probe each, or carry the request in the continue regardless | Open |
+| R-001 | Risk | The agent decides whether an action already happened; the platform cannot know which tool calls are irreversible | REQ-006 states what the platform guarantees | Stated to the user (DEC-002) | Accepted |
+
+## Architecture Investigation Findings
+
+Pending (architecture phase).
+
+## Requirement Implications
+
+- The documented "stops in Error with the runtime's message" holds only for a client connected at that moment; a later client, a reload or the phone sees no error and a completed-looking turn (PRB-001/002). This is the first problem's cause, and it is the same with Model Routing off or on (on adds a marker only when it switches).
+- Codex sends three errors per failure, so "one error per failed turn" is a real requirement (the user's view 1), not only a persistence question.
+- Continue cannot rely on the runtime still holding the request (native drops it; others unknown), and must never replay the request as a new instruction (irreversible actions).
+
+## Notes For Architecture Design
+
+- Map UC-001..UC-010 onto: the failure record's store and replay, the status for live and non-live runs (standalone, Team member, Org unit), the Continue command on both roots (one owner), the web card on desktop and `/mobile`.
+- Keep Model Routing's run event, exhaustion memory and switch exactly as they are (REQ-008); off still publishes nothing.
+- Resolve U-001..U-003 before fixing the design.

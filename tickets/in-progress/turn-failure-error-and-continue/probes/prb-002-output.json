@@ -1,0 +1,118 @@
+{
+  "root": "/tmp/prb002-GyLWtF",
+  "teamRunId": "prb002_944bf9_34a67880b48143cdbf957c6973afc676",
+  "operator": "operator_67d943_3bf0961af9d64f8e99280248d37742a0",
+  "teamStreamCarriesUsageLimitText": false,
+  "teamStreamFrames": [
+    {
+      "type": "CONNECTED"
+    },
+    {
+      "type": "RUN_TREE_SNAPSHOT"
+    },
+    {
+      "type": "TEAM_RUN_LIFECYCLE"
+    },
+    {
+      "type": "AGENT_STATUS",
+      "member": "operator_67d943_3bf0961af9d64f8e99280248d37742a0",
+      "status": "initializing"
+    },
+    {
+      "type": "AGENT_STATUS",
+      "member": "operator_67d943_3bf0961af9d64f8e99280248d37742a0",
+      "status": "initializing"
+    },
+    {
+      "type": "MEMBER_INPUT_MESSAGE"
+    },
+    {
+      "type": "AGENT_STATUS",
+      "member": "operator_67d943_3bf0961af9d64f8e99280248d37742a0",
+      "status": "initializing"
+    },
+    {
+      "type": "AGENT_STATUS",
+      "member": "operator_67d943_3bf0961af9d64f8e99280248d37742a0",
+      "status": "running"
+    },
+    {
+      "type": "AGENT_STATUS",
+      "member": "operator_67d943_3bf0961af9d64f8e99280248d37742a0",
+      "status": "running"
+    },
+    {
+      "type": "AGENT_STATUS",
+      "member": "operator_67d943_3bf0961af9d64f8e99280248d37742a0",
+      "status": "error"
+    },
+    {
+      "type": "AGENT_STATUS",
+      "member": "operator_67d943_3bf0961af9d64f8e99280248d37742a0",
+      "status": "error"
+    },
+    {
+      "type": "AGENT_STATUS",
+      "member": "operator_67d943_3bf0961af9d64f8e99280248d37742a0",
+      "status": "error"
+    },
+    {
+      "type": "AGENT_STATUS",
+      "member": "operator_67d943_3bf0961af9d64f8e99280248d37742a0",
+      "status": "error"
+    }
+  ],
+  "statusOverTime": [
+    {
+      "t": 0,
+      "frames": [
+        {
+          "type": "CONNECTED"
+        },
+        {
+          "type": "AGENT_STATUS",
+          "status": "error"
+        }
+      ],
+      "snapshotTypes": [
+        "SYSTEM_INSTRUCTIONS_SUPPLIED",
+        "TURN_STARTED",
+        "USER_MESSAGE",
+        "TURN_COMPLETED"
+      ]
+    },
+    {
+      "t": 20,
+      "frames": [
+        {
+          "type": "CONNECTED"
+        },
+        {
+          "type": "AGENT_STATUS",
+          "status": "error"
+        }
+      ],
+      "snapshotTypes": [
+        "SYSTEM_INSTRUCTIONS_SUPPLIED",
+        "TURN_STARTED",
+        "USER_MESSAGE",
+        "TURN_COMPLETED"
+      ]
+    }
+  ],
+  "laterTeamFrames": [
+    {
+      "type": "CONNECTED"
+    },
+    {
+      "type": "TEAM_EXECUTION_VIEW_SNAPSHOT"
+    },
+    {
+      "type": "RUN_TREE_SNAPSHOT"
+    },
+    {
+      "type": "TEAM_RUN_LIFECYCLE"
+    }
+  ],
+  "laterTeamSnapshotHasUsageLimit": false
+}
