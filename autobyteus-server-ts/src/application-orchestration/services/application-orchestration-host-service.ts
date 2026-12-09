@@ -22,7 +22,7 @@ import type { ApplicationRunObserverService } from "./application-run-observer-s
 import type { ApplicationRunBindingStore } from "../stores/application-run-binding-store.js";
 import type { ApplicationRunLookupStore } from "../stores/application-run-lookup-store.js";
 import type { RunningApplicationsFeed } from "./running-applications-feed.js";
-import type { ApplicationComputerService } from "../../application-computers/application-computer-service.js";
+import type { ApplicationComputerRemoval } from "../domain/application-computer-removal.js";
 import type { AgentRunHistoryService } from "../../run-history/services/agent-run-history-service.js";
 import type { TeamRunHistoryService } from "../../run-history/services/team-run-history-service.js";
 import type {
@@ -73,7 +73,7 @@ export class ApplicationOrchestrationHostService {
       /** Told when a deleted binding leaves the app's Agent activity. */
       agentActivity: Pick<RunningApplicationsFeed, "agentActivityChanged">;
       /** A deleted binding's computers (autobyteus-752 SR-004), removed before its lookup rows. */
-      computers: Pick<ApplicationComputerService, "removeBindingComputers">;
+      computers: Pick<ApplicationComputerRemoval, "removeBindingComputers">;
     },
   ) {}
 

@@ -242,7 +242,8 @@ unknown ID and another app's ID are the same: nothing is found and the call reso
 idempotent and in this order: end it if open (`endBinding`, reason `explicit_delete`); remove its runs through the run
 history's application entries (`AgentRunHistoryService.deleteApplicationRun`, `TeamRunHistoryService.deleteApplicationTeamRun`,
 the user's removal without the owner refusal; a run with no history row is already deleted); remove the computers its
-runs created (autobyteus-752 SR-004: `ApplicationComputerService.removeBindingComputers`, reason `run_deleted`, no
+runs created (autobyteus-752 SR-004: `ApplicationComputerRemoval.removeBindingComputers`, orchestration's own port in
+`domain/application-computer-removal.ts`, reason `run_deleted`, no
 event; a computer's application is derived from the lookup rows, so they go only after its computers, and one that cannot
 be removed rejects the call); delete its lookup rows
 (`ApplicationRunLookupStore.deleteBindingLookups`); delete its binding, member and journal rows in one per-app

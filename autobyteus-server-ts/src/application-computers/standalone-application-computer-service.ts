@@ -1,5 +1,6 @@
 import type { ApplicationComputer } from "@autobyteus/application-sdk-contracts";
-import type { ApplicationComputerDesktop, ApplicationComputerRemovalFailure, ApplicationComputerService } from "./application-computer-service.js";
+import type { ApplicationComputerRemovalFailure } from "../application-orchestration/domain/application-computer-removal.js";
+import type { ApplicationComputerDesktop, ApplicationComputerService } from "./application-computer-service.js";
 import { computersNeedStudio } from "./application-computer-refusal.js";
 
 /**

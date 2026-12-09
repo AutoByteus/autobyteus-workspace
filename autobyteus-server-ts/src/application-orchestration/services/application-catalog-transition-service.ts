@@ -11,7 +11,7 @@ import type { ApplicationConfigurationService } from "../../application-platform
 import type { ApplicationCatalogReconciliationService } from "../../application-platform/runtime/application-catalog-reconciliation-service.js";
 import type { ApplicationDefinitionRuntimeReadiness } from "../../application-platform/runtime/application-definition-runtime-readiness.js";
 import type { ApplicationStorageLifecycleService } from "../../application-storage/services/application-storage-lifecycle-service.js";
-import type { ApplicationComputerService } from "../../application-computers/application-computer-service.js";
+import type { ApplicationComputerRemoval } from "../domain/application-computer-removal.js";
 import {
   buildApplicationCatalogTransitionPlan,
   type ApplicationCatalogTransitionPlan,
@@ -64,7 +64,7 @@ export class ApplicationCatalogTransitionService {
     /** Gone applications lose their link trust (autobyteus-749, REQ-007), next to their secrets. */
     linkTrust: Pick<ApplicationLinkTrustService, "forgetApplications">;
     /** Gone applications' computers are removed, with no event (autobyteus-752, DS-007). */
-    computers: Pick<ApplicationComputerService, "removeAll">;
+    computers: Pick<ApplicationComputerRemoval, "removeAll">;
   }>) {}
 
   runPackageTransition<T>(mutation: ApplicationPackageCatalogMutation<T>): Promise<T> {

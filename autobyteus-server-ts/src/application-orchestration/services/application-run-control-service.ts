@@ -8,7 +8,7 @@ import type { ApplicationRunBindingStore } from "../stores/application-run-bindi
 import type { ApplicationStopMarks } from "../stores/application-stop-marks-store.js";
 import type { ApplicationExecutionEventDispatchService } from "./application-execution-event-dispatch-service.js";
 import type { ApplicationOrchestrationHostService } from "./application-orchestration-host-service.js";
-import type { ApplicationComputerService } from "../../application-computers/application-computer-service.js";
+import type { ApplicationComputerRemoval } from "../domain/application-computer-removal.js";
 
 const message = (error: unknown): string => error instanceof Error ? error.message : String(error);
 
@@ -30,7 +30,7 @@ export class ApplicationRunControlService {
     launcher: Pick<ApplicationEngineLauncher, "ensureReady" | "stop">;
     controller: Pick<ApplicationEngineController, "getStatus" | "updateStatus">;
     /** autobyteus-752: Stop removes the application's computers once its bindings ended. */
-    computers: Pick<ApplicationComputerService, "removeAll">;
+    computers: Pick<ApplicationComputerRemoval, "removeAll">;
   }>) {}
 
   /** Clears the stop mark, opens the tool lane, starts the app (or finds it ready) and resumes its held events. */

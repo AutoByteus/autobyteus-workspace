@@ -3,11 +3,10 @@ import type { ComputerManager } from "../computers/computer-manager.js";
 import type { ComputerRemovalReason, ComputerSummary } from "../computers/computer-lifecycle.js";
 import type { ApplicationRunLookupStore } from "../application-orchestration/stores/application-run-lookup-store.js";
 import type {
-  ApplicationComputerDesktop,
   ApplicationComputerRemovalFailure,
-  ApplicationComputerService,
   ApplicationComputersRemovalReason,
-} from "./application-computer-service.js";
+} from "../application-orchestration/domain/application-computer-removal.js";
+import type { ApplicationComputerDesktop, ApplicationComputerService } from "./application-computer-service.js";
 import { applicationComputerNotFound } from "./application-computer-refusal.js";
 
 /** The application and binding whose run created a computer. */
