@@ -12,6 +12,7 @@
 | ARCH-REV-006 | Round 6, `handoff-sr-008.md` | SR-008 | Fail | Fail | 9.7; category 5 at 8 | AR-014, AR-015 resolved; AR-016 new (Medium); FU-006 recorded |
 | ARCH-REV-007 | Round 7, `handoff-sr-009.md` | SR-009 | Fail | Fail | 9.7; category 5 at 8 | AR-016 resolved; AR-017 new (Medium) |
 | ARCH-REV-008 | Round 8, `handoff-sr-010.md` | SR-010 | Fail | Pass | 10; none below 9.5 | AR-017 resolved; no open finding |
+| ARCH-REV-009 | Round 9, `handoff-sr-011.md` (after code review CRR-003 CR-004) | SR-011 | Pass | Pass | 9.95 (11 categories); category 6 at 9.5 (Low only) | AR-018 new (Low); CR-004 answered |
 
 ## Revision Entries
 
@@ -293,3 +294,35 @@ None
   - app-team admission tested with a real package;
   - FU-003 (urgent, Task autobyteus-82), FU-004, FU-005, FU-006;
   - team-run removal is not prototyped.
+
+### ARCH-REV-009 — Ninth review: SR-011 moves the projector to the run's record
+
+- Canonical design review report: `tickets/in-progress/application-runs-delete-and-status-80/design-review-report.md`
+- Review round and trigger: round 9. The Solution Designer's Architecture Design Complete for SR-011 (`handoff-sr-011.md`, commits `9d051d07a7`, `f8b5bd13e2`; Large / High).
+- Triggering role, report path, and finding IDs: Solution Designer. Answers code review CRR-003 CR-004 (`code-review-report.md`): the `application-orchestration` ↔ `run-history` two-way pair through the producer projector.
+- Relevant solution revision IDs: SR-011.
+- Prior authoritative decision: Pass (ARCH-REV-008).
+- Current authoritative decision: Pass, with one Low (AR-018).
+- What changed in the review result:
+  - **Skill.** Reviewed under the reviewer skill as updated on 2026-12-09: eleven categories; the dependency check in Review Sequence step 3; Principle 11's "first, whether it is a need at all" and its scope line ("a cycle is the change's when the change creates it, whichever of its edges is the new one").
+  - **ARCH-REV-008's ruling superseded.** It passed `run-history` → the projector file as a sink with "no path back". At module level, the change's new forward edges made the pair two-way. Code review found it with the base-vs-branch AST graph; this round's evidence replaces that ruling.
+  - **Graph checked three ways.** AST module graphs of base `1b9c6c9737`, head `f8b5bd13e2`, and head with the SR-011 move applied:
+    - no new module edge;
+    - `run-history` → `application-orchestration` and `agent-execution` → `application-orchestration` removed;
+    - pairs `application-orchestration` ↔ `run-history` and `agent-execution` ↔ `application-orchestration` removed;
+    - no new pair against base (82 pairs, against 83 at base).
+  - **Ownership.** The cause is the one Case 12 names: a codec in a module that does not own the shape, and a type read through a re-export. The new home, beside the run's record, is the owner every reader already depends on. The contracts package was not taken (DEC-003); the reason holds.
+  - **New finding.** AR-018 (Low, category 6): `agent-team-execution/local/flat-team-execution-callbacks.ts:2` is under the new forbidden row but missing from the change inventory.
+
+#### Prior Finding Resolution
+
+None. ARCH-REV-008 had no open finding. Code review's CR-004 is answered by SR-011: verified against the simulated graph, as above.
+
+- New or remaining finding IDs: AR-018 (Low).
+- Material classification changes: None.
+- Score change: 10 (6 categories) → 9.95 (11 categories). Category 6, Dependency Graph: 9.5 (AR-018).
+- Recommended recipient: Implementation Engineer, naming AR-018 to fix in passing; the Solution Designer receives an informational notice.
+- Remaining risks or uncertainty:
+  - the move, the AR-018 file and the rewritten boundary assertion; the code reviewer reruns the graph after implementation;
+  - app-team admission tested with a real package;
+  - FU-003 (urgent, Task autobyteus-82), FU-004, FU-005, FU-006.
