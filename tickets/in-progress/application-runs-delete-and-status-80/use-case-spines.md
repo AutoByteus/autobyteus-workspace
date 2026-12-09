@@ -1,4 +1,4 @@
-# Use-Case Data-Flow Spines (SR-009)
+# Use-Case Data-Flow Spines (SR-010)
 
 autobyteus-80, one run machinery for the user's runs and the applications' runs (DEC-007, REQ-010, REQ-011), together with the deletion and status work of SR-002 that stays.
 
@@ -622,4 +622,12 @@ Search for the same smell left in the owners SR-005/SR-006 touch (run, executed 
 | AR-016 (Medium) | The change's forward edges `application-orchestration` → `run-history` (the removal `Pick`, `ApplicationRunRows`) closed a two-way module dependency with two existing back edges that sit with the wrong owner: `run-history/services/studio-run-model-config-service.ts:5` imports a port declared inside its implementer (`application-orchestration/services/application-run-ownership-service.ts:15-31`), and `run-history/store/agent-run-metadata-*.ts` read `ApplicationExecutionContext` through `application-orchestration/domain/models.ts:13` | The port (`hasLiveRunOwnership` with its input types) moves to `runtime-management/domain/application-owned-run.ts`, beside the other "which app owns this run" ports; the context type comes from the contracts package; `application-orchestration/domain` is a recorded leaf; forbidden row `run-history/**` → `application-orchestration/services`/`stores`, asserted by the boundary test. The two ports for one fact (`hasLiveRunOwnership` vs `applicationRunOf`/`ownersOfRuns`) stay as they are: FU-006 |
 
 Lesson (also in my semantic memory): before handing off a planned graph, compute which module pairs the planned edges make two-way, not only whether each edge points the right way.
+
+## 14. SR-010: Architecture Review Round 7 (ARCH-REV-007, Fail)
+
+| Finding | What was wrong | Change |
+| --- | --- | --- |
+| AR-017 (Medium) | SR-009 called `application-orchestration/domain/**` a leaf, checked with `grep -h "^import"`, which misses multi-line imports; two files there import `application-bundles/services` and `application-communication-limits`. A boundary test built as written would fail on today's code | Option 1 of the review: `run-history/**` may import only `application-orchestration/domain/application-execution-producer-projector.ts`; the rest of `application-orchestration/**` is forbidden; the test asserts the projector imports only `@autobyteus/application-sdk-contracts`. Checked with a regex parser over whole files (`from`/`import(` specifiers, multi-line included): the projector imports only the contracts package; after SR-009's moves, the projector is `run-history`'s only import from `application-orchestration` (today's other three: the ownership port and two `models.js` type re-exports, which SR-009 moves) |
+
+Option 2 (move the projector to a module that imports only the contracts package) was not taken: it is cleaner in the graph, but it moves a file read by three modules plus a frozen migration copy (`app-data-migrations/frozen/.../application-execution-producer-projector.ts`, which must not change), for no runtime gain; the file-level allow states the same boundary.
 
