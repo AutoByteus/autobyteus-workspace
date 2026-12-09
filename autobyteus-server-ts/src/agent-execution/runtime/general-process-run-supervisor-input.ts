@@ -76,10 +76,10 @@ export type GeneralProcessRunSupervisorInput = Readonly<{
   /** The team members' notices of a membership change (also one of `platformInputNotices`' sources). */
   teamChangeNotices: TeamChangeNoticeSource;
   /**
-   * Platform notices that ride along with each run's next external input, told when runs are
-   * published and released (the host composition owns and closes it). None by default.
+   * The General profile's platform notices that ride along with each run's next external input, told when runs are
+   * published and released (the host composition owns and closes it).
    */
-  platformInputNotices?: (AgentRunInputPreface & AgentRunLifecycleObserver) | null;
+  platformInputNotices: AgentRunInputPreface & AgentRunLifecycleObserver;
   /**
    * The memory port of an agent runtime switch (autobyteus-316), forwarded to the standalone lifecycle. It takes the
    * fresh-session steps of a switch and of a session renewal (autobyteus-599); its hand-over notice comes from a
@@ -124,6 +124,7 @@ export const requireGeneralProcessRunSupervisorInput = (
     || !input.episodicCatalog
     || !input.definitionChanges
     || !input.teamChangeNotices
+    || !input.platformInputNotices
   ) {
     throw new Error("Complete GeneralProcessRunSupervisor input is required.");
   }

@@ -183,7 +183,7 @@ class ScriptedAgentRunBackend implements AgentRunBackend {
 }
 
 const buildAgentRun = (backend: ScriptedAgentRunBackend): AgentRun =>
-  new AgentRun({ providerInputNormalizer: { normalizeForProvider: (dispatch) => dispatch },
+  new AgentRun({ executionProfileKind: "general", providerInputNormalizer: { normalizeForProvider: (dispatch) => dispatch },
     context: backend.getContext(),
     backend,
   });

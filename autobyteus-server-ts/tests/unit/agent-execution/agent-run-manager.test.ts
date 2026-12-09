@@ -22,6 +22,10 @@ import type { AgentToolMcpRunSessionDeactivator } from "../../../src/agent-tools
 import {
   createRecordingAgentToolMcpRunSessionDeactivator,
 } from "../../fixtures/agent-tool-mcp-run-session-deactivator-fixtures.js";
+import { factoriesOf, testExecutionProfile } from "../../fixtures/agent-run-execution-profile-fixtures.js";
+import type { AgentRunInputPreface } from "../../../src/agent-execution/domain/agent-run-input-preface.js";
+import type { AgentRunLifecycleObserver } from "../../../src/agent-execution/domain/agent-run-lifecycle-observer.js";
+import { ApplicationExecutionUnavailableError, profileKindOf } from "../../../src/agent-execution/runtime/agent-run-execution-profile.js";
 
 const createConfig = (runtimeKind: RuntimeKind = RuntimeKind.CODEX_APP_SERVER) =>
   new AgentRunConfig({
@@ -73,20 +77,27 @@ const createBackend = (input: {
   return backend;
 };
 
-const unavailableBackendFactory: AgentRunBackendFactory = Object.freeze({
+/** A backend factory a test gives: a real one, or the create/restore pair `testBackendFactory` wraps. */
+type TestBackendDefinition = AgentRunBackendFactory | Readonly<{
+  createBackend: (...args: any[]) => unknown;
+  restoreBackend: (...args: any[]) => unknown;
+}>;
+
+const unavailableBackendFactory: TestBackendDefinition = Object.freeze({
   createBackend: () => Promise.reject(new Error("Backend factory is outside this test scenario.")),
   restoreBackend: () => Promise.reject(new Error("Backend factory is outside this test scenario.")),
 });
 
 const createManagerFixture = (input: {
-  autoByteusBackendFactory?: AgentRunBackendFactory;
-  codexBackendFactory?: AgentRunBackendFactory;
-  claudeBackendFactory?: AgentRunBackendFactory;
+  autoByteusBackendFactory?: TestBackendDefinition;
+  codexBackendFactory?: TestBackendDefinition;
+  claudeBackendFactory?: TestBackendDefinition;
   runFileChangeService?: unknown;
   publishedArtifactRelayService?: unknown;
   memoryRecorder?: unknown;
   agentToolMcpRunSessionDeactivator?: AgentToolMcpRunSessionDeactivator;
   lifecycleObserver?: { runPublished: ReturnType<typeof vi.fn> };
+  inputPreface?: AgentRunInputPreface;
   runPasses?: RunPassRevocation | null;
 }) => {
   const runSessions = input.agentToolMcpRunSessionDeactivator
@@ -103,9 +114,7 @@ const createManagerFixture = (input: {
   }) as never;
   const activationRegistry = new AgentRunActivationRegistry(
     new AgentRunResourceManager({
-      runSessions,
       runFileChangeService,
-      publishedArtifactRelayService,
       memoryRecorder, streamSequences: { attachToRun: vi.fn(() => vi.fn()) }, workJournalUpdater: { attachToRun: vi.fn(() => vi.fn()) },
       mcpServerInstances: { cleanupMcpServerInstancesForAgent: async () => undefined },
       runPasses: input.runPasses ?? null,
@@ -120,18 +129,10 @@ const createManagerFixture = (input: {
   return {
     activationRegistry,
     manager: new AgentRunManager({
-      autoByteusBackendFactory,
-      codexBackendFactory,
-      claudeBackendFactory,
-      agyBackendFactory: unavailableBackendFactory,
-      grokBackendFactory: unavailableBackendFactory,
-      deepSeekHarnessBackendFactory: unavailableBackendFactory,
+      general: testExecutionProfile({ factories: factoriesOf({ autoByteus: autoByteusBackendFactory, codex: codexBackendFactory, claude: claudeBackendFactory }), runSessions, artifactRelay: publishedArtifactRelayService, inputPreface: input.inputPreface, lifecycleObserver: input.lifecycleObserver && { runReleased: () => undefined, ...input.lifecycleObserver } as AgentRunLifecycleObserver }),
       activationRegistry,
-      memoryRecorder,
       providerInputNormalizer: { normalizeForProvider: (dispatch) => dispatch },
-      agentToolMcpRunSessionDeactivator: runSessions,
       runPasses: input.runPasses ?? null,
-      lifecycleObserver: input.lifecycleObserver ?? null,
     }),
   };
 };
@@ -536,6 +537,90 @@ describe("AgentRunManager candidate lifecycle", () => {
     expect(detachMemory).toHaveBeenCalledOnce();
     expect(recording.getDeactivatedRunIds()).toEqual(["run-with-mcp"]);
     expect(prepareTermination).toHaveBeenCalledOnce();
+  });
+});
+
+describe("AgentRunManager execution profiles (autobyteus-80 UC-001, UC-005)", () => {
+  const applicationContext = {
+    applicationId: "app-lead-radar", bindingId: "binding-1",
+    producer: { agentRunId: "run-app", displayName: "Lead Radar" },
+  };
+  const applicationConfig = () => new AgentRunConfig({
+    runtimeKind: RuntimeKind.CODEX_APP_SERVER, agentDefinitionId: "agent-def-1", llmModelIdentifier: "gpt-5.3-codex",
+    autoExecuteTools: false, workspaceId: "workspace-1", llmConfig: null, applicationExecutionContext: applicationContext,
+  });
+  const codexFactory = (runId: string) => {
+    const definition = { createBackend: vi.fn(async () => createBackend({ runId })), restoreBackend: vi.fn() };
+    return { definition, factory: testBackendFactory(definition) as AgentRunBackendFactory };
+  };
+  const applicationProfile = (factory: AgentRunBackendFactory, inputPreface?: AgentRunInputPreface) =>
+    testExecutionProfile({ kind: "application", factories: { [RuntimeKind.CODEX_APP_SERVER]: factory }, inputPreface });
+
+  it("decides the profile from the run's own config: an application execution context means the Application profile", () => {
+    expect(profileKindOf(createConfig())).toBe("general");
+    expect(profileKindOf(applicationConfig())).toBe("application");
+  });
+
+  it("builds a person's run with the General profile and stamps it 'general'", async () => {
+    const general = codexFactory("run-user");
+    const manager = createManager({ codexBackendFactory: general.definition });
+    const app = codexFactory("run-user");
+    manager.attachApplicationProfile(applicationProfile(app.factory));
+
+    const run = (await manager.beginActivation({ kind: "new", runId: "run-user", config: createConfig() }).prepare()).commitPublication();
+
+    expect(run.executionProfileKind).toBe("general");
+    expect(general.definition.createBackend).toHaveBeenCalledOnce();
+    expect(app.definition.createBackend).not.toHaveBeenCalled();
+  });
+
+  it("builds an application's run with the attached Application profile and stamps it 'application'", async () => {
+    const general = codexFactory("run-app");
+    const manager = createManager({ codexBackendFactory: general.definition });
+    const app = codexFactory("run-app");
+    const takePreface = vi.fn(async () => null);
+    manager.attachApplicationProfile(applicationProfile(app.factory,
+      { takePreface, prefaceDelivered: vi.fn(), prefaceReturned: vi.fn() }));
+
+    const run = (await manager.beginActivation({ kind: "new", runId: "run-app", config: applicationConfig() }).prepare()).commitPublication();
+
+    expect(run.executionProfileKind).toBe("application");
+    expect(app.definition.createBackend).toHaveBeenCalledOnce();
+    expect(general.definition.createBackend).not.toHaveBeenCalled();
+    await run.postUserMessage(new AgentInputUserMessage("hello"));
+    expect(takePreface).toHaveBeenCalledWith(run, expect.anything());
+  });
+
+  it("refuses an application's run while no Application profile is attached, never falling back to General", async () => {
+    const general = codexFactory("run-app");
+    const manager = createManager({ codexBackendFactory: general.definition });
+
+    expect(() => manager.beginActivation({ kind: "new", runId: "run-app", config: applicationConfig() }))
+      .toThrow(ApplicationExecutionUnavailableError);
+    expect(general.definition.createBackend).not.toHaveBeenCalled();
+    expect(manager.getActiveRun("run-app")).toBeNull();
+  });
+
+  it("accepts one Application profile at a time; after its detach an application's run is refused again", async () => {
+    const manager = createManager({});
+    const app = codexFactory("run-app");
+    expect(() => manager.attachApplicationProfile(testExecutionProfile())).toThrow("Only an 'application' profile");
+    const detach = manager.attachApplicationProfile(applicationProfile(app.factory));
+    expect(() => manager.attachApplicationProfile(applicationProfile(app.factory))).toThrow("already attached");
+
+    detach();
+    expect(() => manager.beginActivation({ kind: "new", runId: "run-app", config: applicationConfig() }))
+      .toThrow(ApplicationExecutionUnavailableError);
+    expect(() => manager.attachApplicationProfile(applicationProfile(app.factory))).not.toThrow();
+  });
+
+  it("requires its General profile to be of kind 'general'", () => {
+    expect(() => new AgentRunManager({
+      general: testExecutionProfile({ kind: "application" }),
+      activationRegistry: new AgentRunActivationRegistry({} as never),
+      providerInputNormalizer: { normalizeForProvider: (dispatch) => dispatch },
+      runPasses: null,
+    })).toThrow("must be of kind 'general'");
   });
 });
 

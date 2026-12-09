@@ -9,6 +9,7 @@ import type {
   AgentRunResourceReleaseResult,
 } from "../services/agent-run-resource-manager.js";
 import type { AgentRunCandidateAbortResult } from "../services/agent-run-activation-candidate.js";
+import type { AgentRunExecutionProfile } from "./agent-run-execution-profile.js";
 
 export type AgentRunActivationClaim = Readonly<{
   runId: string;
@@ -122,13 +123,13 @@ export class AgentRunActivationRegistry {
     return claim;
   }
 
-  markPrepared(claim: AgentRunActivationClaim, run: AgentRun): void {
+  markPrepared(claim: AgentRunActivationClaim, run: AgentRun, profile: AgentRunExecutionProfile): void {
     const record = this.requireClaim(claim);
     if (record.state !== "constructing" || run.runId !== claim.runId) {
       throw this.quarantine(claim, new Error("AgentRun preparation claim mismatch."));
     }
     record.run = run;
-    this.resourceManager.attach(run);
+    this.resourceManager.attach(run, profile);
     record.state = "prepared";
   }
 

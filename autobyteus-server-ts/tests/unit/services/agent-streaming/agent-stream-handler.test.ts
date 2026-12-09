@@ -396,7 +396,7 @@ describe("AgentStreamHandler", () => {
         return { accepted: true };
       }),
     };
-    const activeRun = streamed(new AgentRun({ providerInputNormalizer: { normalizeForProvider: (dispatch) => dispatch },
+    const activeRun = streamed(new AgentRun({ executionProfileKind: "general", providerInputNormalizer: { normalizeForProvider: (dispatch) => dispatch },
       context,
       backend: backend as any,
     }));

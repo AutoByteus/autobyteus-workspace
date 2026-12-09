@@ -92,7 +92,7 @@ const createHarness = (options: {
   const providerInputNormalizer = options.providerInputNormalizer ?? {
     normalizeForProvider: (dispatch: AgentRunBackendInputDispatch) => dispatch,
   };
-  const run = new AgentRun({
+  const run = new AgentRun({ executionProfileKind: "general",
     providerInputNormalizer,
     context,
     backend: backend as never,

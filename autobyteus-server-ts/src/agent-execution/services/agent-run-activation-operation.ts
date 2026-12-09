@@ -3,6 +3,7 @@ import { AgentRunActivationCandidate } from "./agent-run-activation-candidate.js
 import type { AgentRunBackendPreparation } from "../backends/agent-run-backend-preparation.js";
 import type { AgentRun } from "../domain/agent-run.js";
 import type { AgentRunBackend } from "../backends/agent-run-backend.js";
+import type { AgentRunExecutionProfile } from "../runtime/agent-run-execution-profile.js";
 
 export type AgentRunPrivateRelease =
   | Readonly<{ kind: "released" | "pending" | "published" }>
@@ -18,6 +19,8 @@ export interface AgentRunActivationOperation {
 export function beginAgentRunActivation(input: {
   claim: AgentRunActivationClaim;
   registry: AgentRunActivationRegistry;
+  /** The profile the manager chose for the run; its attachments are made and released with it. */
+  profile: AgentRunExecutionProfile;
   preparation: AgentRunBackendPreparation;
   constructRun(backend: AgentRunBackend): AgentRun;
   /** Releases the run's local sessions (Agent Tools MCP session, credential-proxy pass) when it is not attached. */
@@ -51,7 +54,7 @@ export function beginAgentRunActivation(input: {
         input.validateRun?.(run);
         if (run.runId !== input.claim.runId) throw new Error("Backend returned a different exact AgentRun identity.");
         attachmentsAttempted = true;
-        input.registry.markPrepared(input.claim, run);
+        input.registry.markPrepared(input.claim, run, input.profile);
         assertAccepting();
         stage = "prepared";
         const exactRun = run;

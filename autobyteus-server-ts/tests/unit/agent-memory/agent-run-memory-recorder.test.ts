@@ -72,7 +72,7 @@ const createRun = (input: {
     terminate: vi.fn(async () => ({ accepted: true })),
   };
   return {
-    run: new AgentRun({ providerInputNormalizer: { normalizeForProvider: (dispatch) => dispatch }, context, backend }),
+    run: new AgentRun({ executionProfileKind: "general", providerInputNormalizer: { normalizeForProvider: (dispatch) => dispatch }, context, backend }),
     /** A batch of the runtime's events, as the backend publishes it to the run. */
     emit: (events: unknown[]) => { for (const listener of listeners) listener(events); },
     dispatched: backend.dispatchUserInput as ReturnType<typeof vi.fn>,

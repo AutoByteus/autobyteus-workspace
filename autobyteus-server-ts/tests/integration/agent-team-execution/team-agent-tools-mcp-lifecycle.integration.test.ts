@@ -29,6 +29,7 @@ import {
   testTeamRunConfig,
 } from "../../fixtures/current-team-run-fixtures.js";
 import { NO_FILES_RECEIVED, NO_PEER_CHANNEL, OFFERED_MODEL_EXECUTION_FACTORY, OFF_DISCOVERY } from "../../helpers/explicit-host-collaborators.js";
+import { factoriesOf, testExecutionProfile } from "../../fixtures/agent-run-execution-profile-fixtures.js";
 
 const loggingConfig = Object.freeze({
   pinoLogLevel: "silent" as const,
@@ -132,9 +133,7 @@ describe("supported Team Agent Tools MCP lifecycle integration", () => {
     await host.listen();
 
     try {
-      const infrastructure = createAgentRunManagerInfrastructureFixture({
-        agentToolMcpRunSessionDeactivator: authority.runSessions,
-      });
+      const infrastructure = createAgentRunManagerInfrastructureFixture();
       const createBackends: AgentRunBackend[] = [];
       const restoreBackends: AgentRunBackend[] = [];
       // The current `beginPreparation` factory contract over this test's controlled backends.
@@ -152,16 +151,10 @@ describe("supported Team Agent Tools MCP lifecycle integration", () => {
       };
       const agentBackendFactory = testBackendFactory(backendDefinitions) as unknown as AgentRunBackendFactory;
       const agentRunManager = new AgentRunManager({
-        autoByteusBackendFactory: agentBackendFactory,
-        codexBackendFactory: agentBackendFactory,
-        claudeBackendFactory: agentBackendFactory,
-        agyBackendFactory: agentBackendFactory,
-        grokBackendFactory: agentBackendFactory,
-        deepSeekHarnessBackendFactory: agentBackendFactory,
+        general: testExecutionProfile({ factories: factoriesOf({ autoByteus: agentBackendFactory, codex: agentBackendFactory, claude: agentBackendFactory, antigravity: agentBackendFactory, grok: agentBackendFactory, deepSeekHarness: agentBackendFactory }), runSessions: authority.runSessions }),
         activationRegistry: infrastructure.activationRegistry,
-        memoryRecorder: infrastructure.memoryRecorder,
         providerInputNormalizer: infrastructure.providerInputNormalizer,
-        agentToolMcpRunSessionDeactivator: authority.runSessions,
+        runPasses: null,
       });
 
       const memberNode = testAgentNode("/Coordinator", {

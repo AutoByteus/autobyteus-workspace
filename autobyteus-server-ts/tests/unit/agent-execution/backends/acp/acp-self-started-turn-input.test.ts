@@ -101,7 +101,7 @@ const startRun = async (script: FixtureRow[]) => {
   backend.subscribeToSourceEventBatches(async () => { if (deliveryHeld) await deliveryHeld; });
   const holdDelivery = () => { deliveryHeld = new Promise((resolve) => { releaseDelivery = () => { deliveryHeld = null; resolve(); }; }); };
 
-  const run = new AgentRun({ context: backend.getContext(), backend, providerInputNormalizer: { normalizeForProvider: (dispatch) => dispatch } });
+  const run = new AgentRun({ executionProfileKind: "general", context: backend.getContext(), backend, providerInputNormalizer: { normalizeForProvider: (dispatch) => dispatch } });
   const delivered: AgentRunEvent[] = [];
   run.subscribeToEvents((event) => { delivered.push(event); });
   const dispatches: Array<{ kind: string; result: unknown }> = [];

@@ -14,6 +14,7 @@ import { WorkJournalRunUpdater } from "../../../src/agent-work-journal/services/
 import { WorkJournalService } from "../../../src/agent-work-journal/services/work-journal-service.js";
 import type { WorkJournalPackage } from "../../../src/agent-work-journal/domain/work-journal-models.js";
 import { makeRunDir, makeTempMemoryRoot, rotateActive, turnRecords, writeActive } from "../raw-trace-folder-fixtures.js";
+import { testExecutionProfile } from "../../fixtures/agent-run-execution-profile-fixtures.js";
 
 const roots: string[] = [];
 afterEach(() => {
@@ -59,7 +60,7 @@ const createRun = (input: { runtimeKind: RuntimeKind; memoryDir: string | null }
     interrupt: vi.fn(async () => ({ accepted: true })),
     terminate: vi.fn(async () => ({ accepted: true })),
   };
-  return new AgentRun({
+  return new AgentRun({ executionProfileKind: "general",
     providerInputNormalizer: { normalizeForProvider: (dispatch) => dispatch },
     context,
     backend,
@@ -84,14 +85,12 @@ describe("WorkJournalRunUpdater (DS-001)", () => {
     const updater = new WorkJournalRunUpdater({ memoryRecorder: recorder, journalService: new WorkJournalService() });
     const run = createRun({ runtimeKind: RuntimeKind.CLAUDE_AGENT_SDK, memoryDir });
     const resources = new AgentRunResourceManager({
-      runSessions: { deactivateForRun: () => 0 },
       runFileChangeService: { attachToRun: () => () => undefined },
-      publishedArtifactRelayService: { attachToRun: () => () => undefined },
       memoryRecorder: recorder, streamSequences: { attachToRun: vi.fn(() => vi.fn()) },
       workJournalUpdater: updater,
-      mcpServerInstances: { cleanupMcpServerInstancesForAgent: async () => undefined },
+      mcpServerInstances: { cleanupMcpServerInstancesForAgent: async () => undefined }, runPasses: null,
     });
-    resources.attach(run);
+    resources.attach(run, testExecutionProfile());
 
     await run.postUserMessage(new AgentInputUserMessage("Summarize the repo"));
     await vi.waitFor(() => expect(dispatchUserInput).toHaveBeenCalledOnce());
@@ -113,13 +112,12 @@ describe("WorkJournalRunUpdater (DS-001)", () => {
     const order: string[] = [];
     const sidecar = (name: string) => ({ attachToRun: () => { order.push(name); return () => undefined; } });
     new AgentRunResourceManager({
-      runSessions: { deactivateForRun: () => 0 },
       runFileChangeService: sidecar("fileChanges"),
-      publishedArtifactRelayService: sidecar("artifactRelay"),
       memoryRecorder: sidecar("memoryRecorder"), streamSequences: { attachToRun: vi.fn(() => vi.fn()) },
       workJournalUpdater: sidecar("workJournal"),
-      mcpServerInstances: { cleanupMcpServerInstancesForAgent: async () => undefined },
-    }).attach(createRun({ runtimeKind: RuntimeKind.CLAUDE_AGENT_SDK, memoryDir: null }));
+      mcpServerInstances: { cleanupMcpServerInstancesForAgent: async () => undefined }, runPasses: null,
+    }).attach(createRun({ runtimeKind: RuntimeKind.CLAUDE_AGENT_SDK, memoryDir: null }),
+      testExecutionProfile({ artifactRelay: sidecar("artifactRelay") }));
     expect(order).toEqual(["fileChanges", "artifactRelay", "memoryRecorder", "workJournal"]);
   });
 

@@ -15,6 +15,7 @@ import { getWorkJournalService } from "../../agent-work-journal/services/work-jo
 import { AgentRunActivationRegistry } from "../../agent-execution/runtime/agent-run-activation-registry.js";
 import { AgentRunIdentityAllocator } from "../../agent-execution/services/agent-run-identity-allocator.js";
 import { AgentRunManager } from "../../agent-execution/services/agent-run-manager.js";
+import { backendFactoriesOf, type AgentRunExecutionProfile } from "../../agent-execution/runtime/agent-run-execution-profile.js";
 import { AgentRunProvisioningService } from "../../agent-execution/services/agent-run-provisioning-service.js";
 import { McpServerInstanceManager } from "autobyteus-ts/tools/mcp/server-instance-manager.js";
 import { AgentRunResourceManager } from "../../agent-execution/services/agent-run-resource-manager.js";
@@ -117,13 +118,10 @@ export const buildApplicationExecutionScopeKernel = (
       readPending: readPendingRuntimeHandover,
     })]);
     const resourceManager = new AgentRunResourceManager({
-      runSessions: assembly.runSessions,
       runFileChangeService,
-      publishedArtifactRelayService: relay,
       memoryRecorder,
       streamSequences: getAgentStreamSequences(),
       workJournalUpdater: new WorkJournalRunUpdater({ memoryRecorder, journalService: getWorkJournalService() }),
-      lifecycleObserver: platformInputNotices,
       mcpServerInstances: McpServerInstanceManager.getInstance(),
       runPasses: input.runPasses,
     });
@@ -154,21 +152,23 @@ export const buildApplicationExecutionScopeKernel = (
         providerRelayAccess: input.providerRelayAccess,
         peerDiscovery: input.peerDiscovery,
       });
-    const agentRunManager = new AgentRunManager({
-      autoByteusBackendFactory: providerFactories.autoByteus,
-      codexBackendFactory: providerFactories.codex,
-      claudeBackendFactory: providerFactories.claude,
-      agyBackendFactory: providerFactories.antigravity,
-      grokBackendFactory: providerFactories.grok,
-      deepSeekHarnessBackendFactory: providerFactories.deepSeekHarness,
-      activationRegistry,
-      memoryRecorder,
-      providerInputNormalizer,
-      agentToolMcpRunSessionDeactivator: authority.runSessions,
-      runPasses: input.runPasses,
+    const applicationProfile: AgentRunExecutionProfile = Object.freeze({
+      kind: "application",
+      backendFactories: backendFactoriesOf(providerFactories),
+      runSessions: authority.runSessions,
+      artifactRelay: relay,
       inputPreface: platformInputNotices,
       lifecycleObserver: platformInputNotices,
     });
+    // Every run of this scope is an application's run (its record carries the binding), so the manager's General profile
+    // is never chosen here; this scope's own manager goes with this builder (autobyteus-80 change sequence step 3).
+    const agentRunManager = new AgentRunManager({
+      general: { ...applicationProfile, kind: "general" },
+      activationRegistry,
+      providerInputNormalizer,
+      runPasses: input.runPasses,
+    });
+    agentRunManager.attachApplicationProfile(applicationProfile);
     const metadataService = new AgentRunMetadataService(input.memoryDir);
     const historyCatalogService = new AgentRunHistoryCatalogService(
       input.memoryDir,

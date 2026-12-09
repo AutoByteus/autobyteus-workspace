@@ -48,7 +48,7 @@ export async function recordAcceptedAttachmentMessage(input: {
     dispatchUserInput, approveToolInvocation: async () => ({ accepted: true }),
     interrupt: async () => ({ accepted: true }), terminate: async () => ({ accepted: true }),
   };
-  const run = new AgentRun({
+  const run = new AgentRun({ executionProfileKind: "general",
     context, backend, providerInputNormalizer: input.normalizer,
   });
   const detach = recorder.attachToRun(run);

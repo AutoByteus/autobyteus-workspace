@@ -30,6 +30,7 @@ import {
   releaseProcessRunFileChangeService,
 } from "../../../src/services/run-file-changes/run-file-change-service.js";
 import { NO_FILES_RECEIVED, NO_PEER_CHANNEL, OFFERED_MODEL_EXECUTION_FACTORY, OFFERED_STORED_MODEL_OFFER, OFF_DISCOVERY } from "../../helpers/explicit-host-collaborators.js";
+import { noInputPreface, noLifecycleObserver } from "../../fixtures/agent-run-execution-profile-fixtures.js";
 
 /** The RunFileChangeService instance the supervisor wired into run activation (it records FILE_CHANGE events). */
 const wiredRunFileChangeService = (supervisor: GeneralProcessRunSupervisor): unknown => (
@@ -79,6 +80,7 @@ const createSupervisorInput = () => {
     taskRecords: { isOpen: vi.fn(() => true), statusChanged: vi.fn() },
     delegationIndex: noDelegations(), viewStreams: testViewStreams(), episodicCatalog: noEpisodicCatalog(),
     definitionChanges: { subscribe: () => () => undefined }, teamChangeNotices: new TeamChangeNoticeSource(),
+    platformInputNotices: { ...noInputPreface, ...noLifecycleObserver },
   };
 };
 

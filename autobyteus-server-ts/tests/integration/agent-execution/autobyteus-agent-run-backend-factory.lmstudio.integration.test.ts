@@ -27,6 +27,7 @@ import { getWorkspaceManager } from "../../../src/workspaces/workspace-manager.j
 import { getModelCatalogService } from "../../../src/llm-management/services/model-catalog-service.js";
 import { RuntimeKind } from "../../../src/runtime-management/runtime-kind-enum.js";
 import { OFF_DISCOVERY } from "../../helpers/explicit-host-collaborators.js";
+import { factoriesOf, testExecutionProfile } from "../../fixtures/agent-run-execution-profile-fixtures.js";
 
 const unavailableBackendFactory: AgentRunBackendFactory = Object.freeze({
   beginPreparation: () => { throw new Error("Backend factory is outside this test scenario."); },
@@ -500,20 +501,11 @@ runLiveIntegration("AutoByteusAgentRunBackendFactory live LM Studio integration"
       });
 
       const deactivator = createNoopAgentToolMcpRunSessionDeactivator();
-      const infrastructure = createAgentRunManagerInfrastructureFixture({
-        agentToolMcpRunSessionDeactivator: deactivator,
-      });
+      const infrastructure = createAgentRunManagerInfrastructureFixture();
       const runManager = new AgentRunManager({
-        autoByteusBackendFactory: publishBackendFactory,
-        codexBackendFactory: unavailableBackendFactory,
-        claudeBackendFactory: unavailableBackendFactory,
-        agyBackendFactory: unavailableBackendFactory,
-        grokBackendFactory: unavailableBackendFactory,
-        deepSeekHarnessBackendFactory: unavailableBackendFactory,
+        general: testExecutionProfile({ factories: factoriesOf({ autoByteus: publishBackendFactory, codex: unavailableBackendFactory, claude: unavailableBackendFactory, antigravity: unavailableBackendFactory, grok: unavailableBackendFactory, deepSeekHarness: unavailableBackendFactory }), runSessions: deactivator }),
         activationRegistry: infrastructure.activationRegistry,
-        memoryRecorder: infrastructure.memoryRecorder,
         providerInputNormalizer: infrastructure.providerInputNormalizer,
-        agentToolMcpRunSessionDeactivator: deactivator,
         runPasses: null,
       });
       (AgentRunManager as any).instance = runManager;

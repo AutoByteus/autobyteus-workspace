@@ -147,6 +147,7 @@ import { AgentTeamRunManager } from "../../../src/agent-team-execution/services/
 import { AgentOrgRunManager } from "../../../src/agent-org-execution/services/agent-org-run-manager.js";
 import { noDelegations, openTaskRecords } from "../../helpers/no-delegations.js";
 import { NO_FILES_RECEIVED, NO_PEER_CHANNEL } from "../../helpers/explicit-host-collaborators.js";
+import { factoriesOf, testExecutionProfile } from "../../fixtures/agent-run-execution-profile-fixtures.js";
 
 const input = { packageRoot: "/tmp/standalone-package", localApplicationId: "brief-studio", appDataDir: "/tmp/standalone-data", host: "127.0.0.1", port: 0 };
 
@@ -157,9 +158,10 @@ beforeEach(async () => {
   mocks.workPackets.length = 0;
   managers = {
     agents: AgentRunManager.initializeProcessInstance({
-      autoByteusBackendFactory: {} as never, codexBackendFactory: {} as never, claudeBackendFactory: {} as never, agyBackendFactory: {} as never,
-      grokBackendFactory: {} as never, deepSeekHarnessBackendFactory: {} as never, activationRegistry: { getActiveRun: () => null } as never,
-      memoryRecorder: {} as never, providerInputNormalizer: { normalizeForProvider: (dispatch) => dispatch }, agentToolMcpRunSessionDeactivator: {} as never, runPasses: null,
+      general: testExecutionProfile({ factories: factoriesOf({ autoByteus: {} as never, codex: {} as never, claude: {} as never, antigravity: {} as never, grok: {} as never, deepSeekHarness: {} as never }), runSessions: {} as never }),
+      activationRegistry: { getActiveRun: () => null } as never,
+      providerInputNormalizer: { normalizeForProvider: (dispatch) => dispatch },
+      runPasses: null,
     }),
     teams: AgentTeamRunManager.initializeProcessInstance({ ...teamMembershipTestCollaborators(), remoteChannel: NO_PEER_CHANNEL, receivedFiles: NO_FILES_RECEIVED, delegationIndex: noDelegations(), viewStreams: testViewStreams(), taskRecords: openTaskRecords(),
       memoryDir: path.join(mocks.dirs.root, "memory"), flatTeamExecutionFactory: {} as never, memberExecutionContextBuilder: {} as never,

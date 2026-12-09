@@ -315,7 +315,7 @@ const CONSTRUCTION_OBLIGATIONS: readonly ConstructionObligation[] = [
     symbol: "AgentRunResourceManager",
     moduleSuffix: "autobyteus-server-ts/src/agent-execution/services/agent-run-resource-manager.ts",
     kind: "new",
-    requiredInputs: ["runSessions", "runFileChangeService", "publishedArtifactRelayService", "memoryRecorder"].map(
+    requiredInputs: ["runFileChangeService", "memoryRecorder"].map(
       (path) => ({ kind: "object-property" as const, argumentIndex: 0, path }),
     ),
   },
@@ -349,7 +349,7 @@ const CONSTRUCTION_OBLIGATIONS: readonly ConstructionObligation[] = [
     symbol: "AgentRunManager",
     moduleSuffix: "autobyteus-server-ts/src/agent-execution/services/agent-run-manager.ts",
     kind: "new",
-    requiredInputs: ["autoByteusBackendFactory", "codexBackendFactory", "claudeBackendFactory", "activationRegistry", "memoryRecorder", "agentToolMcpRunSessionDeactivator"].map(
+    requiredInputs: ["general", "activationRegistry"].map(
       (path) => ({ kind: "object-property" as const, argumentIndex: 0, path }),
     ),
   },
@@ -2948,7 +2948,7 @@ describe("application framework architecture boundaries", () => {
       "teamDefinitionService: input.agentTeamDefinitionService",
       "orgDefinitions: input.agentOrgDefinitionService",
       "agentRunIdentityAllocator,",
-      "agentToolMcpRunSessionDeactivator:",
+      "runSessions: input.agentToolMcpSessionAuthority.runSessions",
       "flatTeamExecutionFactory,",
       "bindProcessAgentRunService(agentRunService)",
     ]) {

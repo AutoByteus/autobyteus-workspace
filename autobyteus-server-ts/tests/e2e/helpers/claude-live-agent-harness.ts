@@ -127,7 +127,7 @@ export const createClaudeLiveAgentHarness = async (input: {
   // As ClaudeAgentRunBackendFactory does: a restore opens its process now and checks the CLI still has the session
   // (autobyteus-599 DS-003); a new session still opens lazily on its first input.
   if (input.restoreSessionId) await session.verifyResumable();
-  const agentRun = new AgentRun({
+  const agentRun = new AgentRun({ executionProfileKind: "general",
     providerInputNormalizer: { normalizeForProvider: (dispatch) => dispatch },
     context: runContext,
     backend: new ClaudeAgentRunBackend(runContext, session),

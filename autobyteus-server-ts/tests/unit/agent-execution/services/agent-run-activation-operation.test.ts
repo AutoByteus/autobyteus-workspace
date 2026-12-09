@@ -2,6 +2,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { beginAgentRunActivation } from '../../../../src/agent-execution/services/agent-run-activation-operation.js';
 import { createBackendPreparation } from '../../../../src/agent-execution/backends/agent-run-backend-preparation.js';
 import { AgentRunActivationRegistry } from '../../../../src/agent-execution/runtime/agent-run-activation-registry.js';
+import { testExecutionProfile } from '../../../fixtures/agent-run-execution-profile-fixtures.js';
 
 const deferred = <T>() => { let resolve!: (value: T) => void; const promise = new Promise<T>(r => { resolve = r; }); return { promise, resolve }; };
 function harness(prepare: () => Promise<never | object>, release: () => Promise<void>, validateRun?: (run: object) => void) {
@@ -9,7 +10,7 @@ function harness(prepare: () => Promise<never | object>, release: () => Promise<
   const registry = new AgentRunActivationRegistry(resources as never);
   const claim = registry.claim('owned-A');
   const constructRun = vi.fn(() => ({ runId: 'owned-A', runtimeKind: 'autobyteus', getPlatformAgentRunId: () => null, isActive: () => true }));
-  const operation = beginAgentRunActivation({ claim, registry, constructRun: constructRun as never,
+  const operation = beginAgentRunActivation({ claim, registry, profile: testExecutionProfile(), constructRun: constructRun as never,
     preparation: createBackendPreparation({ prepare: prepare as never, releaseResources: release }), releaseLocalSessions: vi.fn(), validateRun: validateRun as never });
   return { registry, operation, resources, constructRun };
 }

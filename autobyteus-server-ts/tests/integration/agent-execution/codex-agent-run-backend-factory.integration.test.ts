@@ -40,6 +40,7 @@ import {
   buildBrowserToolSurfacePrompt,
 } from "./browser-bridge-live-test-server.js";
 import { OFF_DISCOVERY } from "../../helpers/explicit-host-collaborators.js";
+import { factoriesOf, testExecutionProfile } from "../../fixtures/agent-run-execution-profile-fixtures.js";
 
 const codexBinaryReady = spawnSync("codex", ["--version"], {
   stdio: "ignore",
@@ -848,7 +849,7 @@ describeCodexBackendIntegration("CodexAgentRunBackendFactory integration (live t
       dispatches.push({ kind: dispatch.kind, turnId: dispatch.kind === "append_to_active_turn" ? dispatch.turnId : null, result });
       return result;
     };
-    const agentRun = new AgentRun({
+    const agentRun = new AgentRun({ executionProfileKind: "general",
       context: backend.getContext(),
       backend,
       providerInputNormalizer: { normalizeForProvider: (dispatch) => dispatch },
@@ -1259,20 +1260,11 @@ describeCodexBackendIntegration("CodexAgentRunBackendFactory integration (live t
     });
 
     const deactivator = createNoopAgentToolMcpRunSessionDeactivator();
-    const infrastructure = createAgentRunManagerInfrastructureFixture({
-      agentToolMcpRunSessionDeactivator: deactivator,
-    });
+    const infrastructure = createAgentRunManagerInfrastructureFixture();
     const runManager = new AgentRunManager({
-      autoByteusBackendFactory: unavailableBackendFactory,
-      codexBackendFactory: factory,
-      claudeBackendFactory: unavailableBackendFactory,
-      agyBackendFactory: unavailableBackendFactory,
-      grokBackendFactory: unavailableBackendFactory,
-      deepSeekHarnessBackendFactory: unavailableBackendFactory,
+      general: testExecutionProfile({ factories: factoriesOf({ autoByteus: unavailableBackendFactory, codex: factory, claude: unavailableBackendFactory, antigravity: unavailableBackendFactory, grok: unavailableBackendFactory, deepSeekHarness: unavailableBackendFactory }), runSessions: deactivator }),
       activationRegistry: infrastructure.activationRegistry,
-      memoryRecorder: infrastructure.memoryRecorder,
       providerInputNormalizer: infrastructure.providerInputNormalizer,
-      agentToolMcpRunSessionDeactivator: deactivator,
       runPasses: null,
     });
     previousAgentRunManagerInstance = (AgentRunManager as any).instance;

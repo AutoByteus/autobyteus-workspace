@@ -1,15 +1,11 @@
 import type { RunPassRevocation } from "../../credential-proxy/run-pass-revocation.js";
 import type { McpServerInstanceManager } from "autobyteus-ts/tools/mcp/server-instance-manager.js";
 import type { AgentRun } from "../domain/agent-run.js";
-import type {
-  AgentToolMcpRunSessionDeactivator,
-} from "../../agent-tools/mcp/agent-tool-mcp-session-authority.js";
 import type { AgentRunMemoryRecorder } from "../../agent-memory/services/agent-run-memory-recorder.js";
 import type { WorkJournalRunUpdater } from "../../agent-work-journal/services/work-journal-run-updater.js";
-import type { ApplicationPublishedArtifactRelayService } from "../../application-orchestration/services/application-published-artifact-relay-service.js";
 import type { RunFileChangeService } from "../../services/run-file-changes/run-file-change-service.js";
 import type { AgentStreamSequences } from "../../services/agent-streaming/agent-stream-sequence.js";
-import type { AgentRunLifecycleObserver } from "../domain/agent-run-lifecycle-observer.js";
+import type { AgentRunExecutionProfile } from "../runtime/agent-run-execution-profile.js";
 
 export type AgentRunResourceReleaseResult = Readonly<{
   state: "released" | "already_released" | "failed";
@@ -27,6 +23,8 @@ export type AgentRunResourceReleaseResult = Readonly<{
 
 type ResourceRecord = {
   run: AgentRun;
+  /** The profile the run was built with: its sessions, relay and observer are released with it. */
+  profile: AgentRunExecutionProfile;
   fileChanges: (() => void) | null;
   artifactRelay: (() => void) | null;
   memoryRecorder: (() => void) | null;
@@ -56,9 +54,7 @@ export class AgentRunResourceManager {
   private readonly resourcesByRunId = new Map<string, ResourceRecord>();
 
   constructor(private readonly dependencies: {
-    runSessions: AgentToolMcpRunSessionDeactivator;
     runFileChangeService: Pick<RunFileChangeService, "attachToRun">;
-    publishedArtifactRelayService: Pick<ApplicationPublishedArtifactRelayService, "attachToRun">;
     memoryRecorder: Pick<AgentRunMemoryRecorder, "attachToRun" | "whenPersisted">;
     /** The process's agent stream sequences (SR-087): one per active run, from its activation to its release. */
     streamSequences: Pick<AgentStreamSequences, "attachToRun">;
@@ -67,16 +63,16 @@ export class AgentRunResourceManager {
     mcpServerInstances: Pick<McpServerInstanceManager, "cleanupMcpServerInstancesForAgent">;
     /** Ends the run's credential-proxy pass with all its grants (`null`: this host issues no passes). */
     runPasses: RunPassRevocation | null;
-    /** Told after a run's attachments are released, which every removal of a run goes through. */
-    lifecycleObserver?: Pick<AgentRunLifecycleObserver, "runReleased"> | null;
   }) {}
 
-  attach(run: AgentRun): void {
+  /** Attaches a run's resources; its MCP sessions, artifact relay and lifecycle observer are its profile's. */
+  attach(run: AgentRun, profile: AgentRunExecutionProfile): void {
     if (this.resourcesByRunId.has(run.runId)) {
       throw new Error(`Resources for agent run '${run.runId}' are already attached.`);
     }
     const record: ResourceRecord = {
       run,
+      profile,
       fileChanges: null,
       artifactRelay: null,
       memoryRecorder: null,
@@ -88,8 +84,7 @@ export class AgentRunResourceManager {
     this.resourcesByRunId.set(run.runId, record);
     try {
       record.fileChanges = this.dependencies.runFileChangeService.attachToRun(run);
-      record.artifactRelay =
-        this.dependencies.publishedArtifactRelayService.attachToRun(run);
+      record.artifactRelay = profile.artifactRelay?.attachToRun(run) ?? null;
       record.memoryRecorder = this.dependencies.memoryRecorder.attachToRun(run);
       // After the memory recorder (listeners run in subscription order): at a turn's TURN_COMPLETED the recorder has
       // enqueued the turn's last records, so the sequence's `whenPersisted` covers them (SR-087).
@@ -126,7 +121,7 @@ export class AgentRunResourceManager {
 
     if (!record.mcpSessionsReleased) {
       try {
-        deactivatedSessionCount = this.dependencies.runSessions.deactivateForRun(runId);
+        deactivatedSessionCount = record.profile.runSessions.deactivateForRun(runId);
         record.mcpSessionsReleased = true;
       } catch (error) { errors.push(toError(error)); }
     }
@@ -149,7 +144,7 @@ export class AgentRunResourceManager {
       this.resourcesByRunId.delete(runId);
       this.released.add(expectedRun);
       try {
-        this.dependencies.lifecycleObserver?.runReleased(expectedRun);
+        record.profile.lifecycleObserver.runReleased(expectedRun);
       } catch (error) {
         console.warn(`AgentRun lifecycle observer failed on release of '${runId}': ${String(error)}`);
       }

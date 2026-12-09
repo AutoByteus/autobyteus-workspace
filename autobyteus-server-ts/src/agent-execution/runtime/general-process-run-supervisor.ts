@@ -18,6 +18,7 @@ import { getWorkJournalService } from "../../agent-work-journal/services/work-jo
 import { McpServerInstanceManager } from "autobyteus-ts/tools/mcp/server-instance-manager.js";
 import { AgentRunResourceManager } from "../services/agent-run-resource-manager.js";
 import { AgentRunActivationRegistry } from "../runtime/agent-run-activation-registry.js";
+import { backendFactoriesOf, type AgentRunExecutionProfile } from "./agent-run-execution-profile.js";
 import { AgentRunProviderInputNormalizer } from "../input/agent-run-provider-input-normalizer.js";
 import { ContextFileLayout } from "../../context-files/store/context-file-layout.js";
 import { ContextFileOwnerResolver } from "../../context-files/services/context-file-owner-resolver.js";
@@ -51,7 +52,6 @@ import {
   bindProcessRunFileChangeService,
   releaseProcessRunFileChangeService,
 } from "../../services/run-file-changes/run-file-change-service.js";
-import { createGeneralProcessPublishedArtifactRelayService } from "../../application-orchestration/services/application-published-artifact-relay-service.js";
 import { TokenUsageCapability } from "../../token-usage/providers/token-usage-capability.js";
 import { AgentOrgRunHistoryCatalogService } from "../../run-history/services/agent-org-run-history-catalog-service.js";
 import { CollaborationRootHistoryService } from "../../run-history/services/collaboration-root-history-service.js";
@@ -158,13 +158,10 @@ export class GeneralProcessRunSupervisor {
       );
       const memoryRecorder = new AgentRunMemoryRecorder();
       const resourceManager = new AgentRunResourceManager({
-        runSessions: input.agentToolMcpSessionAuthority.runSessions,
         runFileChangeService,
-        publishedArtifactRelayService: createGeneralProcessPublishedArtifactRelayService(),
         memoryRecorder,
         streamSequences: getAgentStreamSequences(),
         workJournalUpdater: new WorkJournalRunUpdater({ memoryRecorder, journalService: getWorkJournalService() }),
-        lifecycleObserver: input.platformInputNotices ?? null,
         mcpServerInstances: McpServerInstanceManager.getInstance(),
         runPasses: input.runPasses,
       });
@@ -177,21 +174,20 @@ export class GeneralProcessRunSupervisor {
         providerRelayAccess: input.providerRelayAccess,
         peerDiscovery: input.peerDiscovery,
       });
+      // The General profile (autobyteus-80): the user's runs, with this host's integrations, no application tools and no relay.
+      const generalProfile: AgentRunExecutionProfile = Object.freeze({
+        kind: "general",
+        backendFactories: backendFactoriesOf(providerFactories),
+        runSessions: input.agentToolMcpSessionAuthority.runSessions,
+        artifactRelay: null,
+        inputPreface: input.platformInputNotices,
+        lifecycleObserver: input.platformInputNotices,
+      });
       agentRunManager = AgentRunManager.initializeProcessInstance({
-        autoByteusBackendFactory: providerFactories.autoByteus,
-        codexBackendFactory: providerFactories.codex,
-        claudeBackendFactory: providerFactories.claude,
-        agyBackendFactory: providerFactories.antigravity,
-        grokBackendFactory: providerFactories.grok,
-        deepSeekHarnessBackendFactory: providerFactories.deepSeekHarness,
+        general: generalProfile,
         activationRegistry,
-        memoryRecorder,
         providerInputNormalizer,
-        agentToolMcpRunSessionDeactivator:
-          input.agentToolMcpSessionAuthority.runSessions,
         runPasses: input.runPasses,
-        inputPreface: input.platformInputNotices ?? null,
-        lifecycleObserver: input.platformInputNotices ?? null,
       });
 
       const metadataService = new AgentRunMetadataService(memoryDir);

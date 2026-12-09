@@ -254,7 +254,7 @@ const createClaudeAgentRun = async (input: {
   const session = await sessionManager.createRunSession(runContext, () => undefined);
   const backend = new ClaudeAgentRunBackend(runContext, session);
   return {
-    agentRun: new AgentRun({ providerInputNormalizer: { normalizeForProvider: (dispatch) => dispatch },
+    agentRun: new AgentRun({ executionProfileKind: "general", providerInputNormalizer: { normalizeForProvider: (dispatch) => dispatch },
       context: runContext,
       backend,
     }),

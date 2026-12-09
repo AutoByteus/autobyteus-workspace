@@ -26,6 +26,7 @@ import { RuntimeKind } from "../../../src/runtime-management/runtime-kind-enum.j
 import { AgentRunViewProjectionService } from "../../../src/run-history/services/agent-run-view-projection-service.js";
 import { startAgentToolsMcpTestHost } from "../../helpers/agent-tools-mcp-test-host.js";
 import { getAgentStreamSequences } from "../../../src/services/agent-streaming/agent-stream-sequence.js";
+import { factoriesOf, testExecutionProfile } from "../../fixtures/agent-run-execution-profile-fixtures.js";
 
 // Live proof that an interrupted Codex automatic compaction is closed as failed (REQ-C01, AC-C01d)
 // through the real AgentRun, Codex backend, app server and memory recorder. As in probe C10, the app
@@ -87,8 +88,7 @@ describeLive("Codex interrupted compaction (live E2E)", () => {
     const agentTools = await startAgentToolsMcpTestHost();
     onTestFinished(() => agentTools.close());
     const manager = new AgentRunManager({
-      autoByteusBackendFactory: unusedBackendFactory,
-      codexBackendFactory: new CodexAgentRunBackendFactory(threadManager, new CodexThreadBootstrapper(
+      general: testExecutionProfile({ factories: factoriesOf({ autoByteus: unusedBackendFactory, codex: new CodexAgentRunBackendFactory(threadManager, new CodexThreadBootstrapper(
         agentTools.runSessions,
         { materializeConfiguredWorkspaceSkills: async () => ({ materializedSkills: [], effectiveRequests: [] }) } as never,
         { resolveWorkingDirectory: async () => workspaceRoot } as never,
@@ -97,18 +97,16 @@ describeLive("Codex interrupted compaction (live E2E)", () => {
         { resolveConfiguredSkillBindingsForAgent: () => [], resolveSkillScope: () => "CONFIGURED",
           hasEffectiveSkills: () => false } as never,
         clientManager,
-      ), agentTools.runSessions),
-      claudeBackendFactory: unusedBackendFactory,
-      agyBackendFactory: unusedBackendFactory,
-      grokBackendFactory: unusedBackendFactory,
-      deepSeekHarnessBackendFactory: unusedBackendFactory,
+      ), agentTools.runSessions), claude: unusedBackendFactory, antigravity: unusedBackendFactory, grok: unusedBackendFactory, deepSeekHarness: unusedBackendFactory }), runSessions: deactivator }),
       activationRegistry: new AgentRunActivationRegistry(new AgentRunResourceManager({
-        runSessions: deactivator, runFileChangeService: noopSidecar() as never,
-        publishedArtifactRelayService: noopSidecar() as never, memoryRecorder: recorder, streamSequences: getAgentStreamSequences(), workJournalUpdater: noopSidecar() as never,
-        mcpServerInstances: { cleanupMcpServerInstancesForAgent: async () => undefined }, runPasses: null })),
-      memoryRecorder: recorder,
+        runFileChangeService: noopSidecar() as never,
+        memoryRecorder: recorder,
+        streamSequences: getAgentStreamSequences(),
+        workJournalUpdater: noopSidecar() as never,
+        mcpServerInstances: { cleanupMcpServerInstancesForAgent: async () => undefined },
+        runPasses: null,
+      })),
       providerInputNormalizer: { normalizeForProvider: (dispatch) => dispatch },
-      agentToolMcpRunSessionDeactivator: deactivator,
       runPasses: null,
     });
     runId = `run-codex-compaction-${randomUUID()}`;
