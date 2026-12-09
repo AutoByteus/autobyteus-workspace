@@ -100,7 +100,14 @@ Pending (the beta and SDK 0.1.4 follow the merge).
 - Bootstrap context source: `investigation-notes.md`; `RELEASE.md` Finalization Target
 - Ticket branch: `codex/computers-for-applications-752`
 - Finalization target remote / branch: `origin` / `personal`
-- Repository finalization status: in progress; the record is added after the push
+- Ticket branch commit result: `Completed` (`d05c22c84a`)
+- Ticket branch push result: `Completed` (Secret Gate, hygiene and licensing passed first)
+- Merge into target result: `Completed`: `d2b5a00498` (`--no-ff`; its tree equals the ticket branch's), base `5aa4842d0e`
+  unmoved; the three gates passed again on the merged state
+- Push target branch result: `Completed` (`5aa4842d0e..d2b5a00498`)
+- User's checkout: fast-forwarded `dc9113da0e` to `d2b5a00498`; no local commits, no colliding path, status unchanged
+- Repository finalization status: `Completed`
+- Skills repository: pull request `AutoByteus/autobyteus-skills#15` opened (the founder merges)
 - Pipelines on the ticket branch: Application SDK Release (verify only; publish skipped): run 48091508855 at
   `992277351e` and run 48393390832 at `dda891f69a` (`evidence/delivery/DEL-10-sdk-verify-ci-dda891f69a.txt`)
 
