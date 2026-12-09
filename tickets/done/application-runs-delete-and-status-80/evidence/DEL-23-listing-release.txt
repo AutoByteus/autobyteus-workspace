@@ -1,0 +1,12 @@
+# autobyteus-80 delivery DR-002 (2026-12-09): listing update, PR AutoByteus/autobyteus-applications#5 (merged 36d5053), 'Release the listing' run 48373266202
+# Look for: PR check pass; release run check+release success; 'Signature Verified Successfully'; autobyteus/lead-radar 1.1.0 743d710e…; published file equals the merged file
+
+https://github.com/AutoByteus/autobyteus-applications/pull/5 MERGED 2026-12-09T18:23:37Z 36d50539d9ec6850b5f328ac9f09a3f62a49ba54
+local: node --test tests/*.test.mjs: 15 of 15; check-listing: OK: applications-listing.json lists 2 applications; every package checks out.
+{"conclusion":"success","jobs":[{"conclusion":"success","name":"check"},{"conclusion":"success","name":"release"}]}
+Signature Verified Successfully
+autobyteus/proofline 0.2.2 3c0d112362485c711fe4aa99a6bde181031a47966bf1bb5d574b42dcfa3b28c5 https://github.com/AutoByteus/autobyteus-proofline/releases/download/v0.2.2/proofline-0.2.2.tar.gz
+autobyteus/lead-radar 1.1.0 743d710edd506c2251ad948c562768579d398addd8e9df8b82ddf932565e3d2c https://github.com/AutoByteus/autobyteus-lead-radar/releases/download/v1.1.0/lead-radar-1.1.0.tar.gz
+published file equals the merged file
+applications-listing.json 2026-12-09T18:24:02Z
+applications-listing.json.sig 2026-12-09T18:24:02Z

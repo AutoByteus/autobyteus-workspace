@@ -1,0 +1,130 @@
+# autobyteus-80 delivery DR-002 (2026-12-09): Lead Radar 'check' workflow run 48370912685 on main bbf2ced
+# Look for: every step ✓, exit=0
+
+Refreshing run status every 3 seconds. Press Ctrl+C to quit.
+
+* main check · 48370912685
+Triggered via push less than a minute ago
+
+JOBS
+* check (ID 148542586819)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run actions/setup-node@v4
+  ✓ Run npm ci --include=dev
+  * Run npm run typecheck
+  * Run npm test
+  * Run npm run build
+  * Run npm run validate -- --target package
+  * Run npm run package:release
+  * Run scripts/check_secrets.sh
+  * Post Run actions/setup-node@v4
+  * Post Run actions/checkout@v4
+Refreshing run status every 3 seconds. Press Ctrl+C to quit.
+
+* main check · 48370912685
+Triggered via push less than a minute ago
+
+JOBS
+* check (ID 148542586819)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run actions/setup-node@v4
+  ✓ Run npm ci --include=dev
+  ✓ Run npm run typecheck
+  * Run npm test
+  * Run npm run build
+  * Run npm run validate -- --target package
+  * Run npm run package:release
+  * Run scripts/check_secrets.sh
+  * Post Run actions/setup-node@v4
+  * Post Run actions/checkout@v4
+Refreshing run status every 3 seconds. Press Ctrl+C to quit.
+
+* main check · 48370912685
+Triggered via push less than a minute ago
+
+JOBS
+* check (ID 148542586819)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run actions/setup-node@v4
+  ✓ Run npm ci --include=dev
+  ✓ Run npm run typecheck
+  ✓ Run npm test
+  ✓ Run npm run build
+  ✓ Run npm run validate -- --target package
+  ✓ Run npm run package:release
+  ✓ Run scripts/check_secrets.sh
+  ✓ Post Run actions/setup-node@v4
+  ✓ Post Run actions/checkout@v4
+  * Complete job
+Refreshing run status every 3 seconds. Press Ctrl+C to quit.
+
+* main check · 48370912685
+Triggered via push less than a minute ago
+
+JOBS
+* check (ID 148542586819)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run actions/setup-node@v4
+  ✓ Run npm ci --include=dev
+  ✓ Run npm run typecheck
+  ✓ Run npm test
+  ✓ Run npm run build
+  ✓ Run npm run validate -- --target package
+  ✓ Run npm run package:release
+  ✓ Run scripts/check_secrets.sh
+  ✓ Post Run actions/setup-node@v4
+  ✓ Post Run actions/checkout@v4
+  * Complete job
+Refreshing run status every 3 seconds. Press Ctrl+C to quit.
+
+* main check · 48370912685
+Triggered via push less than a minute ago
+
+JOBS
+✓ check in 28s (ID 148542586819)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run actions/setup-node@v4
+  ✓ Run npm ci --include=dev
+  ✓ Run npm run typecheck
+  ✓ Run npm test
+  ✓ Run npm run build
+  ✓ Run npm run validate -- --target package
+  ✓ Run npm run package:release
+  ✓ Run scripts/check_secrets.sh
+  ✓ Post Run actions/setup-node@v4
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+
+ANNOTATIONS
+! Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/checkout@v4, actions/setup-node@v4. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/
+check: .github#2
+
+✓ main check · 48370912685
+Triggered via push less than a minute ago
+
+JOBS
+✓ check in 28s (ID 148542586819)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run actions/setup-node@v4
+  ✓ Run npm ci --include=dev
+  ✓ Run npm run typecheck
+  ✓ Run npm test
+  ✓ Run npm run build
+  ✓ Run npm run validate -- --target package
+  ✓ Run npm run package:release
+  ✓ Run scripts/check_secrets.sh
+  ✓ Post Run actions/setup-node@v4
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+
+ANNOTATIONS
+! Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/checkout@v4, actions/setup-node@v4. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/
+check: .github#2
+
+exit=0

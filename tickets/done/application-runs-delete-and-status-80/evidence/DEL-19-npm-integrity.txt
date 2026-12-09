@@ -1,0 +1,11 @@
+# autobyteus-80 delivery DR-002: npm registry integrity vs the verify job's tarballs (run 48368649387 artifact application-sdk-tarballs)
+# Look for: each package's registry dist.integrity equals its tarball's sha512
+
+registry @autobyteus/application-sdk-contracts@0.1.3 latest=0.1.3 sha512-5pdcnpPIh7jOAn18vYNGFNl2RQrgnMa5kLbkM+tgya40EjuATchEf5s0qx9m7ofW0fzYJt6c8d0G6/2ws6fFWQ==
+tarball  autobyteus-application-sdk-contracts-0.1.3.tgz sha512-5pdcnpPIh7jOAn18vYNGFNl2RQrgnMa5kLbkM+tgya40EjuATchEf5s0qx9m7ofW0fzYJt6c8d0G6/2ws6fFWQ==
+registry @autobyteus/application-frontend-sdk@0.1.3 latest=0.1.3 sha512-UZtlhIwsxL6PgugfCzgh0V+NYGdDy1JmxKNXgLMADZIa/sEirGmSFxceQrqvZXl1XvQ9Gwb4DVN10mZujX+ntw==
+tarball  autobyteus-application-frontend-sdk-0.1.3.tgz sha512-UZtlhIwsxL6PgugfCzgh0V+NYGdDy1JmxKNXgLMADZIa/sEirGmSFxceQrqvZXl1XvQ9Gwb4DVN10mZujX+ntw==
+registry @autobyteus/application-backend-sdk@0.1.3 latest=0.1.3 sha512-Nt97/v0KbUcOfCzKI3SNhLcp8IgSnKSnOZ8Rb8OcmZVTSWqHIht8zj+A9xnC48uAb/qYfDpLiXc7mhW9Dk4F1g==
+tarball  autobyteus-application-backend-sdk-0.1.3.tgz sha512-Nt97/v0KbUcOfCzKI3SNhLcp8IgSnKSnOZ8Rb8OcmZVTSWqHIht8zj+A9xnC48uAb/qYfDpLiXc7mhW9Dk4F1g==
+registry @autobyteus/application-devkit@0.1.3 latest=0.1.3 sha512-Y3rYraF3ntcDM0BFassxA/8VO0EZopBvyri/N6bQorZ8bHg63cbQBsdk7RZ5JLXuYnosoxaOrDDUf6zSVDqHLQ==
+tarball  autobyteus-application-devkit-0.1.3.tgz sha512-Y3rYraF3ntcDM0BFassxA/8VO0EZopBvyri/N6bQorZ8bHg63cbQBsdk7RZ5JLXuYnosoxaOrDDUf6zSVDqHLQ==

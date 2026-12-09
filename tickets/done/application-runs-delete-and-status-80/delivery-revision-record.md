@@ -7,6 +7,7 @@ The latest docs sync report, handoff summary and release/deployment report stay 
 | Revision ID | Entry Point / Trigger | Prior Result | Current Result | Affected Canonical Artifacts |
 | --- | --- | --- | --- | --- |
 | DR-001 | Code Reviewer: CRR-007 Pass after API/E2E API-REV-002 Pass (2026-12-09) | N/A | `Blocked` (not a failure): verified, base refreshed, platform merged into `personal` as `fda5669b25`; the AutoByteus beta, SDK 0.1.3 and the Lead Radar merge wait for the user's confirmation (DEC-004) | `docs-sync-report.md`, `handoff-summary.md`, `release-deployment-report.md`, `evidence/DEL-*`, `autobyteus-web/docs/applications.md`, `docs/design-cases.md` |
+| DR-002 | Solution Designer: the user's go (DEC-009), then DEC-010 (2026-12-09) | `Blocked` (DR-001, waiting for the user) | `Delivery Completed` (beta partial: TestFlight deferred by the user, FU-015) | `release-deployment-report.md`, `handoff-summary.md`, `release-notes.md`, `evidence/DEL-13…DEL-23`, `docs/custom-application-development.md`; ticket archived |
 
 ## Revision Entries
 
@@ -26,3 +27,19 @@ The latest docs sync report, handoff summary and release/deployment report stay 
 - Why this baseline or delivery revision was recorded: first delivery round; the platform part is finalized and the release rounds depend on the user's confirmations.
 - Next recipient/action: `/solution_designer` obtains the user's yes for `v1.5.16-beta.2`; DR-002 then runs the release smoke and cuts the beta, then asks for the SDK 0.1.3 publish; DR-003 (or the same round, on the user's word) publishes SDK 0.1.3 and merges Lead Radar with `^0.1.3`, version 1.1.0 and its minimum AutoByteus; the last round archives the ticket and cleans up.
 - Remaining blockers, rollback concerns, or untested scope: the user's confirmation (DEC-004); Codex quota until 2026-12-10 08:49 for the release smoke's Codex rows; no live-model app turn (FU-014; Codex quota). Rollback: revert the `personal` merge (nothing published).
+
+### DR-002 — Beta `v1.5.16-beta.2`, SDK 0.1.3, Lead Radar 1.1.0 released and listed; ticket archived
+
+- Delivery round and trigger: round 2. The Solution Designer relayed the user's go: DEC-009, a beta now with Codex waived, then SDK 0.1.3, then Lead Radar 1.1.0 merged and released. Then DEC-010 ("If we need to release lead radar then do the release": the real-Tavily search is waived), and the listing update.
+- Prior authoritative result: DR-001 `Blocked` (waiting for the user's confirmation; nothing had failed)
+- Current authoritative result: `Delivery Completed`
+  - Beta: `v1.5.16-beta.2` (tag commit `cdf5dac896`) is released for Desktop, Android and Server Docker. It is partial: the iOS TestFlight upload was never picked up by a runner (Platform), and the user deferred it (FU-015).
+  - SDK: `application-sdk-v0.1.3` (`098398976e`) is published and verified on the registry.
+  - Lead Radar: 1.1.0 (`bbf2ced`) is on `main`, released and in the signed listing.
+- Docs sync: the 0.1.3 row in the developer guide's versions table; Lead Radar's README minimum AutoByteus. No other doc impact.
+- Integration: `origin/personal` moved only through my own pushes (`afc072c3d6` → `cdf5dac896` → `098398976e`). No other base commits, so there was nothing to rerun.
+- Verification: unchanged from DR-001, plus each release's own checks (`release-deployment-report.md`). The Lead Radar real-node suites ran against the beta's server source: 6/6 for Delete; 14/15 for the main suite, where API-17 is the pre-existing FU-010 hang.
+- Deviations: the smoke check was started by `--help` and counted as the check (report); none from Lead Radar's guide apart from the DEC-010 waiver.
+- Terminal return to the Solution Designer: `Sent` after the closing push and cleanup (message carries the commit and the cleanup results)
+- Why recorded: the release round and the close of the ticket.
+- Remaining: FU-015 (TestFlight upload for `v1.5.16-beta.2`), FU-010…FU-014 as recorded; no live Codex or Claude turn on this change (DEC-009 waiver, FU-014).

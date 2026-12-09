@@ -1,0 +1,1182 @@
+# autobyteus-80 delivery DR-002 (2026-12-09): SDK tag run 48368649387 on application-sdk-v0.1.3 (098398976e)
+# Look for: 'Verify the four packages' ✓ then 'Publish to npm' ✓, exit=0
+
+Refreshing run status every 3 seconds. Press Ctrl+C to quit.
+
+* application-sdk-v0.1.3 Application SDK Release · 48368649387
+Triggered via push less than a minute ago
+
+JOBS
+* Verify the four packages (ID 148534437727)
+  ✓ Set up job
+  * Run actions/checkout@v4
+  * Setup pnpm
+  * Setup Node
+  * Test the publish step with the real npm
+  * Install dependencies
+  * Build the four packages
+  * Test the four packages
+  * Check the versions and, for a tag, the tag and the minimum AutoByteus version
+  * Pack, inspect and install the packed packages from an empty folder
+  * Dry-run npm publish for each tarball
+  * Keep the verified tarballs
+  * Post Run actions/checkout@v4
+Refreshing run status every 3 seconds. Press Ctrl+C to quit.
+
+* application-sdk-v0.1.3 Application SDK Release · 48368649387
+Triggered via push less than a minute ago
+
+JOBS
+* Verify the four packages (ID 148534437727)
+  ✓ Set up job
+  * Run actions/checkout@v4
+  * Setup pnpm
+  * Setup Node
+  * Test the publish step with the real npm
+  * Install dependencies
+  * Build the four packages
+  * Test the four packages
+  * Check the versions and, for a tag, the tag and the minimum AutoByteus version
+  * Pack, inspect and install the packed packages from an empty folder
+  * Dry-run npm publish for each tarball
+  * Keep the verified tarballs
+  * Post Run actions/checkout@v4
+Refreshing run status every 3 seconds. Press Ctrl+C to quit.
+
+* application-sdk-v0.1.3 Application SDK Release · 48368649387
+Triggered via push less than a minute ago
+
+JOBS
+* Verify the four packages (ID 148534437727)
+  ✓ Set up job
+  * Run actions/checkout@v4
+  * Setup pnpm
+  * Setup Node
+  * Test the publish step with the real npm
+  * Install dependencies
+  * Build the four packages
+  * Test the four packages
+  * Check the versions and, for a tag, the tag and the minimum AutoByteus version
+  * Pack, inspect and install the packed packages from an empty folder
+  * Dry-run npm publish for each tarball
+  * Keep the verified tarballs
+  * Post Run actions/checkout@v4
+Refreshing run status every 3 seconds. Press Ctrl+C to quit.
+
+* application-sdk-v0.1.3 Application SDK Release · 48368649387
+Triggered via push less than a minute ago
+
+JOBS
+* Verify the four packages (ID 148534437727)
+  ✓ Set up job
+  * Run actions/checkout@v4
+  * Setup pnpm
+  * Setup Node
+  * Test the publish step with the real npm
+  * Install dependencies
+  * Build the four packages
+  * Test the four packages
+  * Check the versions and, for a tag, the tag and the minimum AutoByteus version
+  * Pack, inspect and install the packed packages from an empty folder
+  * Dry-run npm publish for each tarball
+  * Keep the verified tarballs
+  * Post Run actions/checkout@v4
+Refreshing run status every 3 seconds. Press Ctrl+C to quit.
+
+* application-sdk-v0.1.3 Application SDK Release · 48368649387
+Triggered via push less than a minute ago
+
+JOBS
+* Verify the four packages (ID 148534437727)
+  ✓ Set up job
+  * Run actions/checkout@v4
+  * Setup pnpm
+  * Setup Node
+  * Test the publish step with the real npm
+  * Install dependencies
+  * Build the four packages
+  * Test the four packages
+  * Check the versions and, for a tag, the tag and the minimum AutoByteus version
+  * Pack, inspect and install the packed packages from an empty folder
+  * Dry-run npm publish for each tarball
+  * Keep the verified tarballs
+  * Post Run actions/checkout@v4
+Refreshing run status every 3 seconds. Press Ctrl+C to quit.
+
+* application-sdk-v0.1.3 Application SDK Release · 48368649387
+Triggered via push less than a minute ago
+
+JOBS
+* Verify the four packages (ID 148534437727)
+  ✓ Set up job
+  * Run actions/checkout@v4
+  * Setup pnpm
+  * Setup Node
+  * Test the publish step with the real npm
+  * Install dependencies
+  * Build the four packages
+  * Test the four packages
+  * Check the versions and, for a tag, the tag and the minimum AutoByteus version
+  * Pack, inspect and install the packed packages from an empty folder
+  * Dry-run npm publish for each tarball
+  * Keep the verified tarballs
+  * Post Run actions/checkout@v4
+Refreshing run status every 3 seconds. Press Ctrl+C to quit.
+
+* application-sdk-v0.1.3 Application SDK Release · 48368649387
+Triggered via push less than a minute ago
+
+JOBS
+* Verify the four packages (ID 148534437727)
+  ✓ Set up job
+  * Run actions/checkout@v4
+  * Setup pnpm
+  * Setup Node
+  * Test the publish step with the real npm
+  * Install dependencies
+  * Build the four packages
+  * Test the four packages
+  * Check the versions and, for a tag, the tag and the minimum AutoByteus version
+  * Pack, inspect and install the packed packages from an empty folder
+  * Dry-run npm publish for each tarball
+  * Keep the verified tarballs
+  * Post Run actions/checkout@v4
+Refreshing run status every 3 seconds. Press Ctrl+C to quit.
+
+* application-sdk-v0.1.3 Application SDK Release · 48368649387
+Triggered via push less than a minute ago
+
+JOBS
+* Verify the four packages (ID 148534437727)
+  ✓ Set up job
+  * Run actions/checkout@v4
+  * Setup pnpm
+  * Setup Node
+  * Test the publish step with the real npm
+  * Install dependencies
+  * Build the four packages
+  * Test the four packages
+  * Check the versions and, for a tag, the tag and the minimum AutoByteus version
+  * Pack, inspect and install the packed packages from an empty folder
+  * Dry-run npm publish for each tarball
+  * Keep the verified tarballs
+  * Post Run actions/checkout@v4
+Refreshing run status every 3 seconds. Press Ctrl+C to quit.
+
+* application-sdk-v0.1.3 Application SDK Release · 48368649387
+Triggered via push less than a minute ago
+
+JOBS
+* Verify the four packages (ID 148534437727)
+  ✓ Set up job
+  * Run actions/checkout@v4
+  * Setup pnpm
+  * Setup Node
+  * Test the publish step with the real npm
+  * Install dependencies
+  * Build the four packages
+  * Test the four packages
+  * Check the versions and, for a tag, the tag and the minimum AutoByteus version
+  * Pack, inspect and install the packed packages from an empty folder
+  * Dry-run npm publish for each tarball
+  * Keep the verified tarballs
+  * Post Run actions/checkout@v4
+Refreshing run status every 3 seconds. Press Ctrl+C to quit.
+
+* application-sdk-v0.1.3 Application SDK Release · 48368649387
+Triggered via push about 1 minute ago
+
+JOBS
+* Verify the four packages (ID 148534437727)
+  ✓ Set up job
+  * Run actions/checkout@v4
+  * Setup pnpm
+  * Setup Node
+  * Test the publish step with the real npm
+  * Install dependencies
+  * Build the four packages
+  * Test the four packages
+  * Check the versions and, for a tag, the tag and the minimum AutoByteus version
+  * Pack, inspect and install the packed packages from an empty folder
+  * Dry-run npm publish for each tarball
+  * Keep the verified tarballs
+  * Post Run actions/checkout@v4
+Refreshing run status every 3 seconds. Press Ctrl+C to quit.
+
+* application-sdk-v0.1.3 Application SDK Release · 48368649387
+Triggered via push about 1 minute ago
+
+JOBS
+* Verify the four packages (ID 148534437727)
+  ✓ Set up job
+  * Run actions/checkout@v4
+  * Setup pnpm
+  * Setup Node
+  * Test the publish step with the real npm
+  * Install dependencies
+  * Build the four packages
+  * Test the four packages
+  * Check the versions and, for a tag, the tag and the minimum AutoByteus version
+  * Pack, inspect and install the packed packages from an empty folder
+  * Dry-run npm publish for each tarball
+  * Keep the verified tarballs
+  * Post Run actions/checkout@v4
+Refreshing run status every 3 seconds. Press Ctrl+C to quit.
+
+* application-sdk-v0.1.3 Application SDK Release · 48368649387
+Triggered via push about 1 minute ago
+
+JOBS
+* Verify the four packages (ID 148534437727)
+  ✓ Set up job
+  * Run actions/checkout@v4
+  * Setup pnpm
+  * Setup Node
+  * Test the publish step with the real npm
+  * Install dependencies
+  * Build the four packages
+  * Test the four packages
+  * Check the versions and, for a tag, the tag and the minimum AutoByteus version
+  * Pack, inspect and install the packed packages from an empty folder
+  * Dry-run npm publish for each tarball
+  * Keep the verified tarballs
+  * Post Run actions/checkout@v4
+Refreshing run status every 3 seconds. Press Ctrl+C to quit.
+
+* application-sdk-v0.1.3 Application SDK Release · 48368649387
+Triggered via push about 1 minute ago
+
+JOBS
+* Verify the four packages (ID 148534437727)
+  ✓ Set up job
+  * Run actions/checkout@v4
+  * Setup pnpm
+  * Setup Node
+  * Test the publish step with the real npm
+  * Install dependencies
+  * Build the four packages
+  * Test the four packages
+  * Check the versions and, for a tag, the tag and the minimum AutoByteus version
+  * Pack, inspect and install the packed packages from an empty folder
+  * Dry-run npm publish for each tarball
+  * Keep the verified tarballs
+  * Post Run actions/checkout@v4
+Refreshing run status every 3 seconds. Press Ctrl+C to quit.
+
+* application-sdk-v0.1.3 Application SDK Release · 48368649387
+Triggered via push about 1 minute ago
+
+JOBS
+* Verify the four packages (ID 148534437727)
+  ✓ Set up job
+  * Run actions/checkout@v4
+  * Setup pnpm
+  * Setup Node
+  * Test the publish step with the real npm
+  * Install dependencies
+  * Build the four packages
+  * Test the four packages
+  * Check the versions and, for a tag, the tag and the minimum AutoByteus version
+  * Pack, inspect and install the packed packages from an empty folder
+  * Dry-run npm publish for each tarball
+  * Keep the verified tarballs
+  * Post Run actions/checkout@v4
+Refreshing run status every 3 seconds. Press Ctrl+C to quit.
+
+* application-sdk-v0.1.3 Application SDK Release · 48368649387
+Triggered via push about 1 minute ago
+
+JOBS
+* Verify the four packages (ID 148534437727)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Setup pnpm
+  * Setup Node
+  * Test the publish step with the real npm
+  * Install dependencies
+  * Build the four packages
+  * Test the four packages
+  * Check the versions and, for a tag, the tag and the minimum AutoByteus version
+  * Pack, inspect and install the packed packages from an empty folder
+  * Dry-run npm publish for each tarball
+  * Keep the verified tarballs
+  * Post Setup Node
+  * Post Setup pnpm
+  * Post Run actions/checkout@v4
+Refreshing run status every 3 seconds. Press Ctrl+C to quit.
+
+* application-sdk-v0.1.3 Application SDK Release · 48368649387
+Triggered via push about 1 minute ago
+
+JOBS
+* Verify the four packages (ID 148534437727)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Setup pnpm
+  * Setup Node
+  * Test the publish step with the real npm
+  * Install dependencies
+  * Build the four packages
+  * Test the four packages
+  * Check the versions and, for a tag, the tag and the minimum AutoByteus version
+  * Pack, inspect and install the packed packages from an empty folder
+  * Dry-run npm publish for each tarball
+  * Keep the verified tarballs
+  * Post Setup Node
+  * Post Setup pnpm
+  * Post Run actions/checkout@v4
+Refreshing run status every 3 seconds. Press Ctrl+C to quit.
+
+* application-sdk-v0.1.3 Application SDK Release · 48368649387
+Triggered via push about 1 minute ago
+
+JOBS
+* Verify the four packages (ID 148534437727)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Setup pnpm
+  * Setup Node
+  * Test the publish step with the real npm
+  * Install dependencies
+  * Build the four packages
+  * Test the four packages
+  * Check the versions and, for a tag, the tag and the minimum AutoByteus version
+  * Pack, inspect and install the packed packages from an empty folder
+  * Dry-run npm publish for each tarball
+  * Keep the verified tarballs
+  * Post Setup Node
+  * Post Setup pnpm
+  * Post Run actions/checkout@v4
+Refreshing run status every 3 seconds. Press Ctrl+C to quit.
+
+* application-sdk-v0.1.3 Application SDK Release · 48368649387
+Triggered via push about 1 minute ago
+
+JOBS
+* Verify the four packages (ID 148534437727)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Setup pnpm
+  ✓ Setup Node
+  * Test the publish step with the real npm
+  * Install dependencies
+  * Build the four packages
+  * Test the four packages
+  * Check the versions and, for a tag, the tag and the minimum AutoByteus version
+  * Pack, inspect and install the packed packages from an empty folder
+  * Dry-run npm publish for each tarball
+  * Keep the verified tarballs
+  * Post Setup Node
+  * Post Setup pnpm
+  * Post Run actions/checkout@v4
+Refreshing run status every 3 seconds. Press Ctrl+C to quit.
+
+* application-sdk-v0.1.3 Application SDK Release · 48368649387
+Triggered via push about 1 minute ago
+
+JOBS
+* Verify the four packages (ID 148534437727)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Setup pnpm
+  ✓ Setup Node
+  * Test the publish step with the real npm
+  * Install dependencies
+  * Build the four packages
+  * Test the four packages
+  * Check the versions and, for a tag, the tag and the minimum AutoByteus version
+  * Pack, inspect and install the packed packages from an empty folder
+  * Dry-run npm publish for each tarball
+  * Keep the verified tarballs
+  * Post Setup Node
+  * Post Setup pnpm
+  * Post Run actions/checkout@v4
+Refreshing run status every 3 seconds. Press Ctrl+C to quit.
+
+* application-sdk-v0.1.3 Application SDK Release · 48368649387
+Triggered via push about 1 minute ago
+
+JOBS
+* Verify the four packages (ID 148534437727)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Setup pnpm
+  ✓ Setup Node
+  * Test the publish step with the real npm
+  * Install dependencies
+  * Build the four packages
+  * Test the four packages
+  * Check the versions and, for a tag, the tag and the minimum AutoByteus version
+  * Pack, inspect and install the packed packages from an empty folder
+  * Dry-run npm publish for each tarball
+  * Keep the verified tarballs
+  * Post Setup Node
+  * Post Setup pnpm
+  * Post Run actions/checkout@v4
+Refreshing run status every 3 seconds. Press Ctrl+C to quit.
+
+* application-sdk-v0.1.3 Application SDK Release · 48368649387
+Triggered via push about 1 minute ago
+
+JOBS
+* Verify the four packages (ID 148534437727)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Setup pnpm
+  ✓ Setup Node
+  * Test the publish step with the real npm
+  * Install dependencies
+  * Build the four packages
+  * Test the four packages
+  * Check the versions and, for a tag, the tag and the minimum AutoByteus version
+  * Pack, inspect and install the packed packages from an empty folder
+  * Dry-run npm publish for each tarball
+  * Keep the verified tarballs
+  * Post Setup Node
+  * Post Setup pnpm
+  * Post Run actions/checkout@v4
+Refreshing run status every 3 seconds. Press Ctrl+C to quit.
+
+* application-sdk-v0.1.3 Application SDK Release · 48368649387
+Triggered via push about 1 minute ago
+
+JOBS
+* Verify the four packages (ID 148534437727)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Setup pnpm
+  ✓ Setup Node
+  ✓ Test the publish step with the real npm
+  ✓ Install dependencies
+  * Build the four packages
+  * Test the four packages
+  * Check the versions and, for a tag, the tag and the minimum AutoByteus version
+  * Pack, inspect and install the packed packages from an empty folder
+  * Dry-run npm publish for each tarball
+  * Keep the verified tarballs
+  * Post Setup Node
+  * Post Setup pnpm
+  * Post Run actions/checkout@v4
+Refreshing run status every 3 seconds. Press Ctrl+C to quit.
+
+* application-sdk-v0.1.3 Application SDK Release · 48368649387
+Triggered via push about 1 minute ago
+
+JOBS
+* Verify the four packages (ID 148534437727)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Setup pnpm
+  ✓ Setup Node
+  ✓ Test the publish step with the real npm
+  ✓ Install dependencies
+  * Build the four packages
+  * Test the four packages
+  * Check the versions and, for a tag, the tag and the minimum AutoByteus version
+  * Pack, inspect and install the packed packages from an empty folder
+  * Dry-run npm publish for each tarball
+  * Keep the verified tarballs
+  * Post Setup Node
+  * Post Setup pnpm
+  * Post Run actions/checkout@v4
+Refreshing run status every 3 seconds. Press Ctrl+C to quit.
+
+* application-sdk-v0.1.3 Application SDK Release · 48368649387
+Triggered via push about 2 minutes ago
+
+JOBS
+* Verify the four packages (ID 148534437727)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Setup pnpm
+  ✓ Setup Node
+  ✓ Test the publish step with the real npm
+  ✓ Install dependencies
+  ✓ Build the four packages
+  * Test the four packages
+  * Check the versions and, for a tag, the tag and the minimum AutoByteus version
+  * Pack, inspect and install the packed packages from an empty folder
+  * Dry-run npm publish for each tarball
+  * Keep the verified tarballs
+  * Post Setup Node
+  * Post Setup pnpm
+  * Post Run actions/checkout@v4
+Refreshing run status every 3 seconds. Press Ctrl+C to quit.
+
+* application-sdk-v0.1.3 Application SDK Release · 48368649387
+Triggered via push about 2 minutes ago
+
+JOBS
+* Verify the four packages (ID 148534437727)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Setup pnpm
+  ✓ Setup Node
+  ✓ Test the publish step with the real npm
+  ✓ Install dependencies
+  ✓ Build the four packages
+  * Test the four packages
+  * Check the versions and, for a tag, the tag and the minimum AutoByteus version
+  * Pack, inspect and install the packed packages from an empty folder
+  * Dry-run npm publish for each tarball
+  * Keep the verified tarballs
+  * Post Setup Node
+  * Post Setup pnpm
+  * Post Run actions/checkout@v4
+Refreshing run status every 3 seconds. Press Ctrl+C to quit.
+
+* application-sdk-v0.1.3 Application SDK Release · 48368649387
+Triggered via push about 2 minutes ago
+
+JOBS
+* Verify the four packages (ID 148534437727)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Setup pnpm
+  ✓ Setup Node
+  ✓ Test the publish step with the real npm
+  ✓ Install dependencies
+  ✓ Build the four packages
+  * Test the four packages
+  * Check the versions and, for a tag, the tag and the minimum AutoByteus version
+  * Pack, inspect and install the packed packages from an empty folder
+  * Dry-run npm publish for each tarball
+  * Keep the verified tarballs
+  * Post Setup Node
+  * Post Setup pnpm
+  * Post Run actions/checkout@v4
+Refreshing run status every 3 seconds. Press Ctrl+C to quit.
+
+* application-sdk-v0.1.3 Application SDK Release · 48368649387
+Triggered via push about 2 minutes ago
+
+JOBS
+* Verify the four packages (ID 148534437727)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Setup pnpm
+  ✓ Setup Node
+  ✓ Test the publish step with the real npm
+  ✓ Install dependencies
+  ✓ Build the four packages
+  * Test the four packages
+  * Check the versions and, for a tag, the tag and the minimum AutoByteus version
+  * Pack, inspect and install the packed packages from an empty folder
+  * Dry-run npm publish for each tarball
+  * Keep the verified tarballs
+  * Post Setup Node
+  * Post Setup pnpm
+  * Post Run actions/checkout@v4
+Refreshing run status every 3 seconds. Press Ctrl+C to quit.
+
+* application-sdk-v0.1.3 Application SDK Release · 48368649387
+Triggered via push about 2 minutes ago
+
+JOBS
+* Verify the four packages (ID 148534437727)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Setup pnpm
+  ✓ Setup Node
+  ✓ Test the publish step with the real npm
+  ✓ Install dependencies
+  ✓ Build the four packages
+  * Test the four packages
+  * Check the versions and, for a tag, the tag and the minimum AutoByteus version
+  * Pack, inspect and install the packed packages from an empty folder
+  * Dry-run npm publish for each tarball
+  * Keep the verified tarballs
+  * Post Setup Node
+  * Post Setup pnpm
+  * Post Run actions/checkout@v4
+Refreshing run status every 3 seconds. Press Ctrl+C to quit.
+
+* application-sdk-v0.1.3 Application SDK Release · 48368649387
+Triggered via push about 2 minutes ago
+
+JOBS
+* Verify the four packages (ID 148534437727)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Setup pnpm
+  ✓ Setup Node
+  ✓ Test the publish step with the real npm
+  ✓ Install dependencies
+  ✓ Build the four packages
+  * Test the four packages
+  * Check the versions and, for a tag, the tag and the minimum AutoByteus version
+  * Pack, inspect and install the packed packages from an empty folder
+  * Dry-run npm publish for each tarball
+  * Keep the verified tarballs
+  * Post Setup Node
+  * Post Setup pnpm
+  * Post Run actions/checkout@v4
+Refreshing run status every 3 seconds. Press Ctrl+C to quit.
+
+* application-sdk-v0.1.3 Application SDK Release · 48368649387
+Triggered via push about 2 minutes ago
+
+JOBS
+* Verify the four packages (ID 148534437727)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Setup pnpm
+  ✓ Setup Node
+  ✓ Test the publish step with the real npm
+  ✓ Install dependencies
+  ✓ Build the four packages
+  * Test the four packages
+  * Check the versions and, for a tag, the tag and the minimum AutoByteus version
+  * Pack, inspect and install the packed packages from an empty folder
+  * Dry-run npm publish for each tarball
+  * Keep the verified tarballs
+  * Post Setup Node
+  * Post Setup pnpm
+  * Post Run actions/checkout@v4
+Refreshing run status every 3 seconds. Press Ctrl+C to quit.
+
+* application-sdk-v0.1.3 Application SDK Release · 48368649387
+Triggered via push about 2 minutes ago
+
+JOBS
+* Verify the four packages (ID 148534437727)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Setup pnpm
+  ✓ Setup Node
+  ✓ Test the publish step with the real npm
+  ✓ Install dependencies
+  ✓ Build the four packages
+  * Test the four packages
+  * Check the versions and, for a tag, the tag and the minimum AutoByteus version
+  * Pack, inspect and install the packed packages from an empty folder
+  * Dry-run npm publish for each tarball
+  * Keep the verified tarballs
+  * Post Setup Node
+  * Post Setup pnpm
+  * Post Run actions/checkout@v4
+Refreshing run status every 3 seconds. Press Ctrl+C to quit.
+
+* application-sdk-v0.1.3 Application SDK Release · 48368649387
+Triggered via push about 2 minutes ago
+
+JOBS
+* Verify the four packages (ID 148534437727)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Setup pnpm
+  ✓ Setup Node
+  ✓ Test the publish step with the real npm
+  ✓ Install dependencies
+  ✓ Build the four packages
+  ✓ Test the four packages
+  ✓ Check the versions and, for a tag, the tag and the minimum AutoByteus version
+  * Pack, inspect and install the packed packages from an empty folder
+  * Dry-run npm publish for each tarball
+  * Keep the verified tarballs
+  * Post Setup Node
+  * Post Setup pnpm
+  * Post Run actions/checkout@v4
+Refreshing run status every 3 seconds. Press Ctrl+C to quit.
+
+* application-sdk-v0.1.3 Application SDK Release · 48368649387
+Triggered via push about 2 minutes ago
+
+JOBS
+* Verify the four packages (ID 148534437727)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Setup pnpm
+  ✓ Setup Node
+  ✓ Test the publish step with the real npm
+  ✓ Install dependencies
+  ✓ Build the four packages
+  ✓ Test the four packages
+  ✓ Check the versions and, for a tag, the tag and the minimum AutoByteus version
+  * Pack, inspect and install the packed packages from an empty folder
+  * Dry-run npm publish for each tarball
+  * Keep the verified tarballs
+  * Post Setup Node
+  * Post Setup pnpm
+  * Post Run actions/checkout@v4
+Refreshing run status every 3 seconds. Press Ctrl+C to quit.
+
+* application-sdk-v0.1.3 Application SDK Release · 48368649387
+Triggered via push about 2 minutes ago
+
+JOBS
+* Verify the four packages (ID 148534437727)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Setup pnpm
+  ✓ Setup Node
+  ✓ Test the publish step with the real npm
+  ✓ Install dependencies
+  ✓ Build the four packages
+  ✓ Test the four packages
+  ✓ Check the versions and, for a tag, the tag and the minimum AutoByteus version
+  * Pack, inspect and install the packed packages from an empty folder
+  * Dry-run npm publish for each tarball
+  * Keep the verified tarballs
+  * Post Setup Node
+  * Post Setup pnpm
+  * Post Run actions/checkout@v4
+Refreshing run status every 3 seconds. Press Ctrl+C to quit.
+
+* application-sdk-v0.1.3 Application SDK Release · 48368649387
+Triggered via push about 2 minutes ago
+
+JOBS
+* Verify the four packages (ID 148534437727)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Setup pnpm
+  ✓ Setup Node
+  ✓ Test the publish step with the real npm
+  ✓ Install dependencies
+  ✓ Build the four packages
+  ✓ Test the four packages
+  ✓ Check the versions and, for a tag, the tag and the minimum AutoByteus version
+  * Pack, inspect and install the packed packages from an empty folder
+  * Dry-run npm publish for each tarball
+  * Keep the verified tarballs
+  * Post Setup Node
+  * Post Setup pnpm
+  * Post Run actions/checkout@v4
+Refreshing run status every 3 seconds. Press Ctrl+C to quit.
+
+* application-sdk-v0.1.3 Application SDK Release · 48368649387
+Triggered via push about 2 minutes ago
+
+JOBS
+* Verify the four packages (ID 148534437727)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Setup pnpm
+  ✓ Setup Node
+  ✓ Test the publish step with the real npm
+  ✓ Install dependencies
+  ✓ Build the four packages
+  ✓ Test the four packages
+  ✓ Check the versions and, for a tag, the tag and the minimum AutoByteus version
+  ✓ Pack, inspect and install the packed packages from an empty folder
+  ✓ Dry-run npm publish for each tarball
+  ✓ Keep the verified tarballs
+  ✓ Post Setup Node
+  ✓ Post Setup pnpm
+  * Post Run actions/checkout@v4
+Refreshing run status every 3 seconds. Press Ctrl+C to quit.
+
+* application-sdk-v0.1.3 Application SDK Release · 48368649387
+Triggered via push about 3 minutes ago
+
+JOBS
+✓ Verify the four packages in 2m53s (ID 148534437727)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Setup pnpm
+  ✓ Setup Node
+  ✓ Test the publish step with the real npm
+  ✓ Install dependencies
+  ✓ Build the four packages
+  ✓ Test the four packages
+  ✓ Check the versions and, for a tag, the tag and the minimum AutoByteus version
+  ✓ Pack, inspect and install the packed packages from an empty folder
+  ✓ Dry-run npm publish for each tarball
+  ✓ Keep the verified tarballs
+  ✓ Post Setup Node
+  ✓ Post Setup pnpm
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+* Publish to npm (ID 148536570616)
+
+ANNOTATIONS
+! Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/checkout@v4, actions/setup-node@v4, actions/upload-artifact@v4, pnpm/action-setup@v4. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/
+Verify the four packages: .github#2
+
+Refreshing run status every 3 seconds. Press Ctrl+C to quit.
+
+* application-sdk-v0.1.3 Application SDK Release · 48368649387
+Triggered via push about 3 minutes ago
+
+JOBS
+✓ Verify the four packages in 2m53s (ID 148534437727)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Setup pnpm
+  ✓ Setup Node
+  ✓ Test the publish step with the real npm
+  ✓ Install dependencies
+  ✓ Build the four packages
+  ✓ Test the four packages
+  ✓ Check the versions and, for a tag, the tag and the minimum AutoByteus version
+  ✓ Pack, inspect and install the packed packages from an empty folder
+  ✓ Dry-run npm publish for each tarball
+  ✓ Keep the verified tarballs
+  ✓ Post Setup Node
+  ✓ Post Setup pnpm
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+* Publish to npm (ID 148536570616)
+  ✓ Set up job
+  ✓ Setup Node
+  * Use npm 11.5.1 or later
+  * Download the verified tarballs
+  * Publish the four packages in dependency order
+  * Post Setup Node
+
+ANNOTATIONS
+! Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/checkout@v4, actions/setup-node@v4, actions/upload-artifact@v4, pnpm/action-setup@v4. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/
+Verify the four packages: .github#2
+
+Refreshing run status every 3 seconds. Press Ctrl+C to quit.
+
+* application-sdk-v0.1.3 Application SDK Release · 48368649387
+Triggered via push about 3 minutes ago
+
+JOBS
+✓ Verify the four packages in 2m53s (ID 148534437727)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Setup pnpm
+  ✓ Setup Node
+  ✓ Test the publish step with the real npm
+  ✓ Install dependencies
+  ✓ Build the four packages
+  ✓ Test the four packages
+  ✓ Check the versions and, for a tag, the tag and the minimum AutoByteus version
+  ✓ Pack, inspect and install the packed packages from an empty folder
+  ✓ Dry-run npm publish for each tarball
+  ✓ Keep the verified tarballs
+  ✓ Post Setup Node
+  ✓ Post Setup pnpm
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+* Publish to npm (ID 148536570616)
+  ✓ Set up job
+  ✓ Setup Node
+  ✓ Use npm 11.5.1 or later
+  ✓ Download the verified tarballs
+  * Publish the four packages in dependency order
+  * Post Setup Node
+
+ANNOTATIONS
+! Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/checkout@v4, actions/setup-node@v4, actions/upload-artifact@v4, pnpm/action-setup@v4. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/
+Verify the four packages: .github#2
+
+Refreshing run status every 3 seconds. Press Ctrl+C to quit.
+
+* application-sdk-v0.1.3 Application SDK Release · 48368649387
+Triggered via push about 3 minutes ago
+
+JOBS
+✓ Verify the four packages in 2m53s (ID 148534437727)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Setup pnpm
+  ✓ Setup Node
+  ✓ Test the publish step with the real npm
+  ✓ Install dependencies
+  ✓ Build the four packages
+  ✓ Test the four packages
+  ✓ Check the versions and, for a tag, the tag and the minimum AutoByteus version
+  ✓ Pack, inspect and install the packed packages from an empty folder
+  ✓ Dry-run npm publish for each tarball
+  ✓ Keep the verified tarballs
+  ✓ Post Setup Node
+  ✓ Post Setup pnpm
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+* Publish to npm (ID 148536570616)
+  ✓ Set up job
+  ✓ Setup Node
+  ✓ Use npm 11.5.1 or later
+  ✓ Download the verified tarballs
+  * Publish the four packages in dependency order
+  * Post Setup Node
+
+ANNOTATIONS
+! Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/checkout@v4, actions/setup-node@v4, actions/upload-artifact@v4, pnpm/action-setup@v4. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/
+Verify the four packages: .github#2
+
+Refreshing run status every 3 seconds. Press Ctrl+C to quit.
+
+* application-sdk-v0.1.3 Application SDK Release · 48368649387
+Triggered via push about 3 minutes ago
+
+JOBS
+✓ Verify the four packages in 2m53s (ID 148534437727)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Setup pnpm
+  ✓ Setup Node
+  ✓ Test the publish step with the real npm
+  ✓ Install dependencies
+  ✓ Build the four packages
+  ✓ Test the four packages
+  ✓ Check the versions and, for a tag, the tag and the minimum AutoByteus version
+  ✓ Pack, inspect and install the packed packages from an empty folder
+  ✓ Dry-run npm publish for each tarball
+  ✓ Keep the verified tarballs
+  ✓ Post Setup Node
+  ✓ Post Setup pnpm
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+* Publish to npm (ID 148536570616)
+  ✓ Set up job
+  ✓ Setup Node
+  ✓ Use npm 11.5.1 or later
+  ✓ Download the verified tarballs
+  * Publish the four packages in dependency order
+  * Post Setup Node
+
+ANNOTATIONS
+! Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/checkout@v4, actions/setup-node@v4, actions/upload-artifact@v4, pnpm/action-setup@v4. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/
+Verify the four packages: .github#2
+
+Refreshing run status every 3 seconds. Press Ctrl+C to quit.
+
+* application-sdk-v0.1.3 Application SDK Release · 48368649387
+Triggered via push about 3 minutes ago
+
+JOBS
+✓ Verify the four packages in 2m53s (ID 148534437727)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Setup pnpm
+  ✓ Setup Node
+  ✓ Test the publish step with the real npm
+  ✓ Install dependencies
+  ✓ Build the four packages
+  ✓ Test the four packages
+  ✓ Check the versions and, for a tag, the tag and the minimum AutoByteus version
+  ✓ Pack, inspect and install the packed packages from an empty folder
+  ✓ Dry-run npm publish for each tarball
+  ✓ Keep the verified tarballs
+  ✓ Post Setup Node
+  ✓ Post Setup pnpm
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+* Publish to npm (ID 148536570616)
+  ✓ Set up job
+  ✓ Setup Node
+  ✓ Use npm 11.5.1 or later
+  ✓ Download the verified tarballs
+  * Publish the four packages in dependency order
+  * Post Setup Node
+
+ANNOTATIONS
+! Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/checkout@v4, actions/setup-node@v4, actions/upload-artifact@v4, pnpm/action-setup@v4. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/
+Verify the four packages: .github#2
+
+Refreshing run status every 3 seconds. Press Ctrl+C to quit.
+
+* application-sdk-v0.1.3 Application SDK Release · 48368649387
+Triggered via push about 3 minutes ago
+
+JOBS
+✓ Verify the four packages in 2m53s (ID 148534437727)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Setup pnpm
+  ✓ Setup Node
+  ✓ Test the publish step with the real npm
+  ✓ Install dependencies
+  ✓ Build the four packages
+  ✓ Test the four packages
+  ✓ Check the versions and, for a tag, the tag and the minimum AutoByteus version
+  ✓ Pack, inspect and install the packed packages from an empty folder
+  ✓ Dry-run npm publish for each tarball
+  ✓ Keep the verified tarballs
+  ✓ Post Setup Node
+  ✓ Post Setup pnpm
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+* Publish to npm (ID 148536570616)
+  ✓ Set up job
+  ✓ Setup Node
+  ✓ Use npm 11.5.1 or later
+  ✓ Download the verified tarballs
+  * Publish the four packages in dependency order
+  * Post Setup Node
+
+ANNOTATIONS
+! Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/checkout@v4, actions/setup-node@v4, actions/upload-artifact@v4, pnpm/action-setup@v4. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/
+Verify the four packages: .github#2
+
+Refreshing run status every 3 seconds. Press Ctrl+C to quit.
+
+* application-sdk-v0.1.3 Application SDK Release · 48368649387
+Triggered via push about 3 minutes ago
+
+JOBS
+✓ Verify the four packages in 2m53s (ID 148534437727)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Setup pnpm
+  ✓ Setup Node
+  ✓ Test the publish step with the real npm
+  ✓ Install dependencies
+  ✓ Build the four packages
+  ✓ Test the four packages
+  ✓ Check the versions and, for a tag, the tag and the minimum AutoByteus version
+  ✓ Pack, inspect and install the packed packages from an empty folder
+  ✓ Dry-run npm publish for each tarball
+  ✓ Keep the verified tarballs
+  ✓ Post Setup Node
+  ✓ Post Setup pnpm
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+* Publish to npm (ID 148536570616)
+  ✓ Set up job
+  ✓ Setup Node
+  ✓ Use npm 11.5.1 or later
+  ✓ Download the verified tarballs
+  * Publish the four packages in dependency order
+  * Post Setup Node
+
+ANNOTATIONS
+! Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/checkout@v4, actions/setup-node@v4, actions/upload-artifact@v4, pnpm/action-setup@v4. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/
+Verify the four packages: .github#2
+
+Refreshing run status every 3 seconds. Press Ctrl+C to quit.
+
+* application-sdk-v0.1.3 Application SDK Release · 48368649387
+Triggered via push about 3 minutes ago
+
+JOBS
+✓ Verify the four packages in 2m53s (ID 148534437727)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Setup pnpm
+  ✓ Setup Node
+  ✓ Test the publish step with the real npm
+  ✓ Install dependencies
+  ✓ Build the four packages
+  ✓ Test the four packages
+  ✓ Check the versions and, for a tag, the tag and the minimum AutoByteus version
+  ✓ Pack, inspect and install the packed packages from an empty folder
+  ✓ Dry-run npm publish for each tarball
+  ✓ Keep the verified tarballs
+  ✓ Post Setup Node
+  ✓ Post Setup pnpm
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+* Publish to npm (ID 148536570616)
+  ✓ Set up job
+  ✓ Setup Node
+  ✓ Use npm 11.5.1 or later
+  ✓ Download the verified tarballs
+  * Publish the four packages in dependency order
+  * Post Setup Node
+
+ANNOTATIONS
+! Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/checkout@v4, actions/setup-node@v4, actions/upload-artifact@v4, pnpm/action-setup@v4. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/
+Verify the four packages: .github#2
+
+Refreshing run status every 3 seconds. Press Ctrl+C to quit.
+
+* application-sdk-v0.1.3 Application SDK Release · 48368649387
+Triggered via push about 3 minutes ago
+
+JOBS
+✓ Verify the four packages in 2m53s (ID 148534437727)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Setup pnpm
+  ✓ Setup Node
+  ✓ Test the publish step with the real npm
+  ✓ Install dependencies
+  ✓ Build the four packages
+  ✓ Test the four packages
+  ✓ Check the versions and, for a tag, the tag and the minimum AutoByteus version
+  ✓ Pack, inspect and install the packed packages from an empty folder
+  ✓ Dry-run npm publish for each tarball
+  ✓ Keep the verified tarballs
+  ✓ Post Setup Node
+  ✓ Post Setup pnpm
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+* Publish to npm (ID 148536570616)
+  ✓ Set up job
+  ✓ Setup Node
+  ✓ Use npm 11.5.1 or later
+  ✓ Download the verified tarballs
+  * Publish the four packages in dependency order
+  * Post Setup Node
+
+ANNOTATIONS
+! Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/checkout@v4, actions/setup-node@v4, actions/upload-artifact@v4, pnpm/action-setup@v4. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/
+Verify the four packages: .github#2
+
+Refreshing run status every 3 seconds. Press Ctrl+C to quit.
+
+* application-sdk-v0.1.3 Application SDK Release · 48368649387
+Triggered via push about 3 minutes ago
+
+JOBS
+✓ Verify the four packages in 2m53s (ID 148534437727)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Setup pnpm
+  ✓ Setup Node
+  ✓ Test the publish step with the real npm
+  ✓ Install dependencies
+  ✓ Build the four packages
+  ✓ Test the four packages
+  ✓ Check the versions and, for a tag, the tag and the minimum AutoByteus version
+  ✓ Pack, inspect and install the packed packages from an empty folder
+  ✓ Dry-run npm publish for each tarball
+  ✓ Keep the verified tarballs
+  ✓ Post Setup Node
+  ✓ Post Setup pnpm
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+✓ Publish to npm in 41s (ID 148536570616)
+  ✓ Set up job
+  ✓ Setup Node
+  ✓ Use npm 11.5.1 or later
+  ✓ Download the verified tarballs
+  ✓ Publish the four packages in dependency order
+  ✓ Post Setup Node
+  ✓ Complete job
+
+ANNOTATIONS
+! Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/checkout@v4, actions/setup-node@v4, actions/upload-artifact@v4, pnpm/action-setup@v4. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/
+Verify the four packages: .github#2
+
+✓ application-sdk-v0.1.3 Application SDK Release · 48368649387
+Triggered via push about 3 minutes ago
+
+JOBS
+✓ Verify the four packages in 2m53s (ID 148534437727)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Setup pnpm
+  ✓ Setup Node
+  ✓ Test the publish step with the real npm
+  ✓ Install dependencies
+  ✓ Build the four packages
+  ✓ Test the four packages
+  ✓ Check the versions and, for a tag, the tag and the minimum AutoByteus version
+  ✓ Pack, inspect and install the packed packages from an empty folder
+  ✓ Dry-run npm publish for each tarball
+  ✓ Keep the verified tarballs
+  ✓ Post Setup Node
+  ✓ Post Setup pnpm
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+✓ Publish to npm in 41s (ID 148536570616)
+  ✓ Set up job
+  ✓ Setup Node
+  ✓ Use npm 11.5.1 or later
+  ✓ Download the verified tarballs
+  ✓ Publish the four packages in dependency order
+  ✓ Post Setup Node
+  ✓ Complete job
+
+ANNOTATIONS
+! Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/checkout@v4, actions/setup-node@v4, actions/upload-artifact@v4, pnpm/action-setup@v4. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/
+Verify the four packages: .github#2
+
+exit=0

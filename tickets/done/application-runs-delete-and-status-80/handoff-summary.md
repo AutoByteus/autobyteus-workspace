@@ -19,11 +19,11 @@
 - Finalization: the platform change is merged into `personal` as `fda5669b25` (`--no-ff`, Secret Gate passed, SDK `verify` passed on it); the user's checkout is fast-forwarded.
 - Lead Radar branch `autobyteus-80-delete-searches` (`961567b`, 3 commits ahead of `main`): not merged in this round, by DEC-004's order.
 
-## What Remains (DEC-004 release order; each public step confirmed with the user right before it happens)
+## Released In DR-002 (DEC-004, DEC-009, DEC-010)
 
-1. **AutoByteus beta** `v1.5.16-beta.2` (the next beta) carrying this change: release smoke check on all five runtimes first. Codex's quota was spent until 2026-12-10 08:49 per API/E2E's LIVE-01, so the smoke's Codex rows cannot pass before then (unless the user waives Codex for this beta).
-2. **SDK 0.1.3** on npm: `pnpm application-sdk:version 0.1.3` (minimum AutoByteus = that beta), the 0.1.3 compatibility row, tag `application-sdk-v0.1.3` (AC-011's version row is completed here).
-3. **Lead Radar:** `^0.1.3` SDK range, version 1.1.0, README's minimum AutoByteus = the beta, then merge to `main`. No Lead Radar release (a separate yes).
+1. **AutoByteus beta `v1.5.16-beta.2`**: https://github.com/AutoByteus/autobyteus-workspace/releases/tag/v1.5.16-beta.2. Desktop, Android and Docker are out. The iOS TestFlight upload is deferred by the user (FU-015: `gh run rerun 48352663161 --failed`). Codex was waived in the release smoke check.
+2. **SDK 0.1.3 on npm** (`application-sdk-v0.1.3`): minimum AutoByteus 1.5.16-beta.2, compatibility row added, registry install verified.
+3. **Lead Radar 1.1.0**: https://github.com/AutoByteus/autobyteus-lead-radar/releases/tag/v1.1.0 (SDK `^0.1.3`, needs AutoByteus v1.5.16-beta.2). It is in the signed listing (https://github.com/AutoByteus/autobyteus-applications/pull/5), so users can update from Settings → Applications. The real-Tavily search was waived (DEC-010).
 
 ## Known Risks And Follow-ups
 
@@ -34,4 +34,4 @@
 
 ## Documents
 
-- `docs-sync-report.md`, `release-deployment-report.md`, `delivery-revision-record.md` (this folder).
+- `docs-sync-report.md`, `release-deployment-report.md`, `delivery-revision-record.md`, `release-notes.md` (this folder).

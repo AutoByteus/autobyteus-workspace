@@ -1,0 +1,35 @@
+# autobyteus-80 delivery DR-002 (2026-12-09): Lead Radar v1.1.0 release (tag on main bbf2ced)
+# Look for: release not draft, not pre-release, two assets; downloaded file 'OK' and identical to the checked file
+
+{"assets":["lead-radar-1.1.0.tar.gz","lead-radar-1.1.0.tar.gz.sha256"],"isDraft":false,"isPrerelease":false,"publishedAt":"2026-12-09T18:22:18Z","url":"https://github.com/AutoByteus/autobyteus-lead-radar/releases/tag/v1.1.0"}
+lead-radar-1.1.0.tar.gz: OK
+identical to the checked file
+743d710edd506c2251ad948c562768579d398addd8e9df8b82ddf932565e3d2c  lead-radar-1.1.0.tar.gz
+
+## package contents (tar -tzf)
+./
+./LICENSE
+./applications/
+./applications/lead-radar/
+./applications/lead-radar/agents/
+./applications/lead-radar/agents/lead-radar/
+./applications/lead-radar/agents/lead-radar/agent-config.json
+./applications/lead-radar/agents/lead-radar/agent.md
+./applications/lead-radar/backend/
+./applications/lead-radar/backend/migrations/
+./applications/lead-radar/backend/migrations/001_create_lead_radar_tables.sql
+./applications/lead-radar/backend/dist/
+./applications/lead-radar/backend/dist/entry.mjs
+./applications/lead-radar/backend/bundle.json
+./applications/lead-radar/ui/
+./applications/lead-radar/ui/styles.css
+./applications/lead-radar/ui/index.html
+./applications/lead-radar/ui/app.js
+./applications/lead-radar/ui/icon.svg
+./applications/lead-radar/application.json
+./README.md
+
+## gitleaks over the whole history (fresh clone at bbf2ced): 3 findings, each read at its commit: all tvly-synthetic… test constants
+generic-api-key tests/secret-gate.test.ts 41 7f07190
+generic-api-key tests/support/fake-app-context.ts 68 98cf009
+generic-api-key tests/tavily.test.ts 10 98cf009
