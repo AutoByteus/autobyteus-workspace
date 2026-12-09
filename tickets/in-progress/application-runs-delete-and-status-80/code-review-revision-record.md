@@ -183,3 +183,30 @@ None.
 - Material score or classification changes: N/A (the test review has no scorecard)
 - Recommended recipient: API/E2E engineer
 - Remaining risks or uncertainty: none beyond the execution report's. The doc-paragraph candidate was rejected; it is already covered by FU-011
+
+### CRR-007 — Test-code review round 2 (API-REV-002): TR-001, TR-003, TR-004 resolved
+
+- Canonical review report updated: `/home/autobyteus/workspace/autobyteus-80/tickets/in-progress/application-runs-delete-and-status-80/api-e2e-test-review-report.md`
+- Review entry point and round: Successful API/E2E Test-Code Review, round 2
+- Review scope: the round-2 test diff only: platform `d95b2799c5..5d4ed954e3` (one test file, +16/-3; nothing else outside `tickets/`) and Lead Radar `f14f698..961567b` (one test file, +2/-1); skill at `a36a1c9`
+- Triggering role, report path, and finding or case IDs: API/E2E engineer, `api-e2e-execution-coverage-report.md` round 2, `api-e2e-revision-record.md` (API-REV-002), `evidence/R2-ARD-01-03-API-80-06-rerun.txt`
+- Relevant solution revision IDs: `SR-011`
+- Relevant architecture-review revision IDs: `ARCH-REV-009`
+- Relevant implementation revision IDs: `IR-004`
+- Relevant API/E2E revision IDs: `API-REV-001`, `API-REV-002`
+- Relevant delivery revision IDs: N/A
+- Prior authoritative result: `Fail` (CRR-006)
+- Current authoritative result: `Pass`
+- What changed in the review result and why: ARD-03 now reads the member's own status field and waits for it, with no fixed sleep. API-80-06 now requires the refusal to name the held run. ARD-01 and ARD-02 now settle before checking that nothing was published.
+- Supported product scenario / material-premise basis changes: none
+
+| Finding ID | Prior Status | Current Status | Related Revision References | Verification Evidence |
+| --- | --- | --- | --- | --- |
+| TR-003 | Open (Medium) | Resolved | API-REV-002, `5d4ed954e3` | diff; receipt l.19 `"status": "running"`; ARD-01…03 3 passed, twice |
+| TR-001 | Open (Low) | Resolved | API-REV-002, Lead Radar `961567b` | diff; receipt l.25; API-80-06 1 passed under setpriv |
+| TR-004 | Open (Low) | Resolved | API-REV-002, `5d4ed954e3` | diff (`sleep(1_500)` at both checks) |
+
+- New or remaining finding IDs: none
+- Material score or classification changes: N/A (the test review has no scorecard)
+- Recommended recipient: Delivery engineer
+- Remaining risks or uncertainty: the execution report's residual risks; open follow-ups FU-001…FU-014 are as recorded in `follow-ups.md`
