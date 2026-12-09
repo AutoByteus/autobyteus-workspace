@@ -1,0 +1,88 @@
+
+ RUN  v3.2.7 /home/autobyteus/workspace/autobyteus-lead-radar-80
+
+(node:37210) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+stdout | tests/e2e/sd02-application-run-deletion.e2e.test.ts > SD-02: deleting a Lead Radar search's run and records > removes the run, its binding and the search's rows; the app keeps working
+SD-02 {
+ "searchId": "2b0969bd-799b-4904-b772-9b9e2c6d0323",
+ "runId": "lead_radar_b8d6956afa5048bd8ebcfcb133eead60",
+ "bindingId": "7b7cac19-7f18-457a-84f7-92a4c682647a",
+ "before": {
+  "bindingStatus": "TERMINATED",
+  "listed": true,
+  "folders": [
+   "/tmp/lead-radar-e2e-yo9wAU/node-data/memory/agents/lead_radar_b8d6956afa5048bd8ebcfcb133eead60",
+   "/tmp/lead-radar-e2e-yo9wAU/node-data/memory/agents/lead_radar_b8d6956afa5048bd8ebcfcb133eead60/work_journal"
+  ],
+  "journalRows": [
+   {
+    "family": "RUN_STARTED",
+    "acked_at": "2026-12-09T06:15:20.695Z"
+   },
+   {
+    "family": "RUN_TERMINATED",
+    "acked_at": "2026-12-09T06:15:20.830Z"
+   }
+  ],
+  "lookupRows": 1,
+  "searchStatus": "failed"
+ },
+ "removal": {
+  "deleteStoredRun": {
+   "success": true,
+   "message": "Run 'lead_radar_b8d6956afa5048bd8ebcfcb133eead60' deleted permanently."
+  }
+ },
+ "afterRemoval": {
+  "listed": false,
+  "folders": []
+ },
+ "platformChanges": [
+  0,
+  2,
+  1
+ ],
+ "lookupChanges": [
+  1
+ ],
+ "searchRowTables": [
+  "leads",
+  "companies",
+  "tavily_queries",
+  "tavily_results"
+ ],
+ "appChanges": [
+  0,
+  0,
+  0,
+  0,
+  0,
+  1
+ ],
+ "bindingAfter": null,
+ "activity": {
+  "applicationAgentActivity": []
+ },
+ "searchesAfter": "gone",
+ "retry": {
+  "deleteStoredRun": {
+   "success": true,
+   "message": "Run 'lead_radar_b8d6956afa5048bd8ebcfcb133eead60' deleted permanently."
+  }
+ },
+ "secondSearch": {
+  "status": "TERMINATED",
+  "runListed": true
+ },
+ "tasksFolderExists": true
+}
+
+ ✓ tests/e2e/sd02-application-run-deletion.e2e.test.ts (1 test) 9405ms
+   ✓ SD-02: deleting a Lead Radar search's run and records > removes the run, its binding and the search's rows; the app keeps working  854ms
+
+ Test Files  1 passed (1)
+      Tests  1 passed (1)
+   Start at  06:15:11
+   Duration  9.84s (transform 89ms, setup 0ms, collect 104ms, tests 9.40s, environment 0ms, prepare 107ms)
+

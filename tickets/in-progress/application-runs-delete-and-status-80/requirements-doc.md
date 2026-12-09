@@ -173,7 +173,7 @@ None.
 
 | Assumption ID | Assumption | Why It Is Necessary | Validation Plan / Owner | Status |
 | --- | --- | --- | --- | --- |
-| ASM-001 | Team runs share the agent-run status gap | REQ-006 | Reproduce with Brief Studio in design | Open |
+| ASM-001 | Team runs share the agent-run status gap | REQ-006 | Established by reading in design (investigation A-05…A-09); API/E2E reproduces it before the fix with Brief Studio (AC-008) | Read (High) |
 | ASM-002 | Every Lead Radar search with a run has a binding found by its search ID | REQ-003 | Lead Radar always uses the search ID as `launchRequestId` (since 1.0.0) | Read |
 
 ## Decisions
