@@ -2,15 +2,15 @@
 
 ## Document Status
 
-- Status: `Draft` (SR-003 in progress: the user widened the scope on 2026-12-09 with DEC-007; REQ-010 and its acceptance criteria are written after the refactor investigation, then approved. SR-001's REQ-001…009 stay approved)
-- Current solution revision ID: `SR-001`
+- Status: `Approved` (SR-003)
+- Current solution revision ID: `SR-003`
 - Package identifier: `application-runs-delete-and-status-80`
 - Request / ticket: Project Task `autobyteus-80`
 - Requested by: `/project_task_manager` (run `project_task_manager_2f41a1df4e464bf2aa8970327d9d7ad0`), for the user (Ryan)
 - Requirements owner: Solution Designer
 - Date: 2026-12-09
-- Approved by and reference: `Solution Designer within the direction (user informed)`; reference: my message to the user in this conversation, 2026-12-09 (SR-001)
-- Exact approved requirements baseline / solution revision: this document at SR-001 (REQ-001…009, AC-001…011, DEC-001…003, DEC-005, DEC-006)
+- Approved by and reference: `Solution Designer within the direction (user informed)`; references: my message to the user in this conversation, 2026-12-09 (SR-001); for SR-003 the user's decision DEC-007 and his go-ahead (2026-12-09: "Go ahead with the merge design"), my message informing him of REQ-010/REQ-011 (2026-12-09)
+- Exact approved requirements baseline / solution revision: this document at SR-003 (REQ-001…011, AC-001…018, SCN-001…014, DEC-001…003, DEC-005…008)
 - Behavior-defining supplements and their approved versions: None
 
 ## Problem And Desired Outcome
@@ -54,7 +54,7 @@
 | UC-003 | The Runs list's delete of an installed app's run explains where to delete it | SCN-004 |
 | UC-004 | The run view and Runs list show an application's agent or team run's real, live status | SCN-005, SCN-006 |
 | UC-005 | The application ↔ platform boundary for run lifecycle is documented for app developers | SCN-003 |
-| UC-006 | The node runs an application's agent and team runs with the same run machinery as the user's own runs; each run carries the rules of whoever started it (DEC-007) | SCN-005, SCN-006 (to be extended) |
+| UC-006 | The node runs an application's agent and team runs with the same run machinery as the user's own runs; each run carries the rules of whoever started it (DEC-007) | SCN-007…SCN-014 |
 
 ### Out Of Scope
 
@@ -71,11 +71,13 @@
 - Bulk deletion ("delete all failed searches") and undo.
 - Changing which runs are listed where (Agent activity, "Show application runs").
 - Making app runs writable by the user.
+- Separate run machinery per application (one shared set of rules for application runs is enough: per-app separation rests on each run's binding, investigation third pass).
 
 ### Preserved Behavior Boundary
 
 - BEH-001 preserved column; BEH-003: user's own run deletion and Archive unchanged, app-removal semantics unchanged; BEH-004: the read-only rules of autobyteus-732 REQ-011 (notice, no "+", read-only model settings, Stop); BEH-007 status words.
 - Every existing SDK method keeps its behavior; installed apps built with SDK 0.1.1/0.1.2 keep working unchanged (no contract version change).
+- UC-006 (REQ-010, REQ-011): every behavior of the user's own runs; every behavior of application runs (start, input, stream to the app, artifacts to the app, Stop of a run, Stop of one app, platform stop, package update, binding recovery, standalone host); members of an app's team still talk to each other; an app's runs still get no integrations and are still invisible to the user's agents.
 
 ### Prerequisites
 
@@ -100,6 +102,8 @@ None.
 | REQ-006 | The same holds for an application's team run and each of its members, and for the Runs list row of an application run (when "Show application runs" is on). | BEH-005, BEH-006 | Must | "In the future I also have agent team run"; one status everywhere | N/A | Task; DEC-005 |
 | REQ-007 | The run view of an application's run stays read-only as today: the application's notice instead of the message box, no "+", read-only model settings, Stop available. | BEH-004 | Must | Task: "stays read-only to the user as today" | N/A | autobyteus-732 REQ-011 |
 | REQ-008 | The Runs list still refuses to delete an installed application's run; its message tells the user to delete it in that application (or to remove the application). | BEH-003 | Should | One entry point for deletion keeps the app's records consistent | N/A | DEC-001 |
+| REQ-010 | The node runs every agent and team run, the user's and the applications', on one run machinery: one place knows every live run. Each run gets the rules of whoever started it, fixed when it starts and kept for its whole life, including after a restart and after its application is removed: an application's run gets the application's tools and never the node's integrations, gets only the runtime hand-over notice, is never a collaboration root (no delegation, no Org, not resumed by the node after a restart), and, for a team, keeps its members when its definition changes; its published artifacts reach the application. The user's own runs behave exactly as before. Stopping one application ends only its runs; stopping the application platform ends all application runs and no user run. Studio features that show or guard runs (status, live view, file changes, team messages, runtime update guard, workspace removal guard) see application runs like any run. The same holds in the standalone application host. | UC-006 | Must | The user's decision: one machinery instead of a copy (DEC-007); the copy is the root cause of BEH-004…006 | Investigation third pass; use-case-spines.md section 7 | DEC-007, DEC-008 |
+| REQ-011 | Application runs stay outside the user's collaboration as today: a user's agent cannot message an application's run by run ID (it is told the run is not running, as today), `list_running_agents` does not list them, and the node's restart reminders and restart resume do not include them. Members of an application's team still message each other. | UC-006 | Must | Preserves the isolation the separate copy gave for free | Investigation third pass (readers of live runs) | DEC-007 |
 | REQ-009 | The capability is added without changing any published SDK contract version; it ships as a new SDK version whose compatibility row names the minimum AutoByteus, and the developer guide documents the run-lifecycle boundary (what an application owns, what the platform does on delete) and what an application sees on an older AutoByteus. | BEH-002 | Must | Task constraint; other apps get the same ability | Precedent SDK 0.1.2 (`openExternalLink`) | DEC-001, DEC-003 |
 
 ## Acceptance Criteria
@@ -116,6 +120,13 @@ None.
 | AC-008 | REQ-006 | BEH-005, BEH-006 / SCN-005, SCN-006 | "Show application runs" on; an app agent run and an app team run (Brief Studio) are working | Runs list rows show the working dot; the team view shows real team and member statuses and live updates | — | Server tests; built UI check with Brief Studio |
 | AC-009 | REQ-007 | BEH-004 | Opening an app run, working and ended | Notice instead of the message box, no "+", model settings read-only, Stop present (while working) | — | Existing web tests stay green; UI check |
 | AC-010 | REQ-008 | BEH-003 | The user deletes an installed app's run from the Runs list | Refused with a message naming the app and pointing to it | After the app is removed: deletable as before | Server and web tests |
+| AC-012 | REQ-010 | SCN-007, SCN-008 | An app starts an agent run and a team run (Lead Radar, Brief Studio) on each supported runtime | Runs start, stream to the app and deliver artifacts as before; an app agent's runtime session carries no integration variables and offers the app's tools; a user agent started at the same time still gets its integrations | — | Server tests per runtime factory; real-node e2e with Lead Radar and Brief Studio |
+| AC-013 | REQ-010 | SCN-009 | App runs and user runs are working | Stop of one app ends only that app's runs; stopping the app platform ends every app run and no user run; the user's Stop on an app's run ends it through the app's binding as before | — | Server tests |
+| AC-014 | REQ-010, REQ-011 | SCN-010 | The node restarts while an app run and a user run are busy | The user run gets its restart reminder/resume as before; the app run is not resumed by the node; the app's next input brings it back with the app's rules (no integrations) | A restore before the app platform is running is refused with a clear error, never run with the user's rules | Server tests; real-node e2e restart |
+| AC-015 | REQ-011 | SCN-011 | A user's agent knows an app run's ID | `send_message_to(target_agent_run_id)` answers that the run is not running; `list_running_agents` does not list it; members of an app's team message each other as before | — | Server tests (before/after for the cross-run path, UNK-003) |
+| AC-016 | REQ-010 | SCN-012 | A team definition used by a user team run and an app team run changes | The user's team follows; the app's team keeps its members and gets no change notice | — | Server tests |
+| AC-017 | REQ-010 | SCN-013 | The standalone application host runs Brief Studio | Start, input, stream, artifacts, stop and shutdown work as before; no integrations | — | Standalone host lifecycle suite; package `pnpm start` check |
+| AC-018 | REQ-010 | SCN-007 | Source | One agent run manager and one team run manager per process; application platform code constructs no run manager, registry or run-service owner other than its two policy instances; the boundary test states it | — | Architecture test |
 | AC-011 | REQ-009 | BEH-002 | SDK build and docs | Contract versions stay 5/6/7/1; SDK version and compatibility row added; the developer guide documents the boundary, the new method, and behavior on an older AutoByteus; apps built with SDK 0.1.2 still load and run | — | SDK gates (`application-sdk:verify`); docs review; an app built with 0.1.2 runs on the new node |
 
 ## Relevant Scenarios And Journeys
@@ -127,6 +138,14 @@ None.
 | SCN-003 | Contract | Application backend | Remove a run it started | `context.agentExecution` (new method) | App has bindings | App calls delete with a binding ID | Run and its memory removed; binding gone | Unknown/deleted binding: no change; other app's run: refused | Supported Normal Scenario | Task: "what the platform offers applications for it" | REQ-001, 002, 009; AC-005, 006, 011 |
 | SCN-004 | User | User | Delete an app's run from the Runs list | Runs list delete (switch on) | App installed | Delete | Refused, told where to delete | App removed: deletable | Supported Normal Scenario | 732 DEC-016 | REQ-008; AC-010 |
 | SCN-005 | User | User | See what an app's agent is doing | Agent activity / Runs list / link → run view | Run working or ended | Open; watch | Real status; live updates; read-only | Reload; reopen later | Supported Normal Scenario | Task screenshot 11 | REQ-005, 006, 007; AC-007, 008, 009 |
+| SCN-007 | Contract | Application backend | Start its agent or team run and get its results | `context.agentExecution.startAgent`/`startAgentTeam` | App installed | Start → stream → artifacts → done | Same as today, on the one machinery | — | Supported Normal Scenario | Every installed app | REQ-010; AC-012, AC-018 |
+| SCN-008 | Contract | Application's agent | Use the app's tools; never the node's integrations | Tool call in a run session | App run working | Calls app tool; integration variables absent | App tools work; no integration access | — | Supported Normal Scenario | Kernel builder `integrationRunAccess: null` ("Application runs get no integration access") | REQ-010; AC-012 |
+| SCN-009 | User / Operational | User; server shutdown | Stop one app; stop the platform | App list Stop; server stop | Runs working | Stop | Only that app's runs / every app run end; user runs untouched by the platform stop | — | Supported Normal Scenario | `application-run-control-service.ts`; platform lifecycle | REQ-010; AC-013 |
+| SCN-010 | Operational | Node restart | Continue after a restart | Node start; app input | Busy runs at shutdown | Restart → app sends input | User runs resumed/reminded; app runs back on the app's input with its rules | Restore before the platform runs: refused | Supported Normal Scenario | Restart resume (autobyteus-285/448/638); binding recovery | REQ-010, REQ-011; AC-014 |
+| SCN-011 | Contract | User's agent | Message a run by ID | `send_message_to(target_agent_run_id)`, `list_running_agents` | An app run is live | Send / list | App run not reachable or listed | — | Supported Explicit Edge Scenario | Run-ID messaging contract (autobyteus-492); app isolation (A-25) | REQ-011; AC-015 |
+| SCN-012 | User | User | Edit a team definition | Team definition editor | User and app team runs of it are live | Save | User team follows; app team keeps members | — | Supported Normal Scenario | Team following (DS-006 of its ticket); `NO_TEAM_DEFINITION_FOLLOWING` | REQ-010; AC-016 |
+| SCN-013 | Operational | Developer | Run an app standalone | `pnpm start` / standalone host | Package built | Start, use, stop | As today | — | Supported Normal Scenario | Dual-host foundation `247795f5f4` | REQ-010; AC-017 |
+| SCN-014 | User | User | Continue a run of an app he removed | Runs list → run view | App removed; its run is ordinary history | Open, send a message | The run continues with the rules it started with (no integrations) | — | Supported Explicit Edge Scenario | 732 DEC-016 (ordinary history after removal); DEC-008 | REQ-010 |
 | SCN-006 | User | User | Same for an app's team run | Agent activity → team view | Team run working | Open; watch | Real team and member statuses; live | — | Supported Normal Scenario | Task ("in the future I also have agent team run"); Brief Studio | REQ-006; AC-008 |
 
 ## UI, Interaction, And Experience Requirements
@@ -187,7 +206,8 @@ None.
 | DEC-004 | Releases needed to finish the ticket (delivery order; no effect on intended behavior) | Lead Radar builds only on the published SDK; RELEASE.md: an SDK change ships after an AutoByteus release that carries it | (a) After the platform merge: an AutoByteus beta, then SDK 0.1.3 on npm, then Lead Radar merged on main (no Lead Radar release); (b) same plus a Lead Radar release and listing entry; (c) merge the platform only, Lead Radar waits until a later beta | Recommend (a): it is the shortest path to "merged" for both repositories; a Lead Radar release stays a separate yes. The beta and the npm publish are public and cannot be taken back. | User | Needs user |
 | DEC-005 | Fix the Runs list row status and team runs too? | Consistency | Header only vs every place the status of an app run is shown | Every place: the header, the live view, the Runs list row, team and member statuses; one cause, one fix. | Solution Designer | Decided |
 | DEC-006 | What does deleting a run remove? | Completeness | — | Same as the user's own delete of a run (run folder with conversation, traces, work journal; history row; memory-search entry; ad-hoc Tasks from it), plus the binding and its pending events. Not the app's shared workspace files (not per run). | Solution Designer | Decided |
-| DEC-007 | Keep the application scope's separate copy of the run machinery, or run application runs on the same machinery as the user's own runs, in this ticket? | The separate copy is why every status view missed app runs (A-01…A-09) and why the delete safety check knows only the user's runs; a follow-up would mean building workaround code now and removing it later | (a) keep the copy, add a shared live-run lookup (SR-002); (b) one copy, each run carrying its starter's rules (tools, integrations, Stop of an app), in this ticket; (c) (b) as a later ticket | The user's words (2026-12-09 07:30 CET): "if you're able to see a cleaner architecture, why not?" and "in this ticket, right? … Why as a follow-up?" Decided (b). The Solution Designer first verifies the single-copy design (per-run backend settings, Stop of one app, platform restart/update, the user's own runs unaffected) and reports if it does not hold | User | Decided |
+| DEC-008 | Which rules does a run get after its application is removed (SCN-014)? | Security: today such a run, continued by the user, runs in the user's copy with his integrations | (a) the rules of whoever started it, from its own record, forever; (b) the user's rules once the app is gone | (a): the boundary must not depend on whether the app is still installed, and a run's record is the one fact that never changes; the only visible effect is that such a continued run has no integrations, which is the safer and more predictable answer. Within DEC-007's "each run carrying its starter's rules". | Solution Designer | Decided |
+| DEC-007 | Keep the application scope's separate copy of the run machinery, or run application runs on the same machinery as the user's own runs, in this ticket? | The separate copy is why every status view missed app runs (A-01…A-09) and why the delete safety check knows only the user's runs; a follow-up would mean building workaround code now and removing it later | (a) keep the copy, add a shared live-run lookup (SR-002); (b) one copy, each run carrying its starter's rules (tools, integrations, Stop of an app), in this ticket; (c) (b) as a later ticket | The user's words (2026-12-09 07:30 CET): "if you're able to see a cleaner architecture, why not?" and "in this ticket, right? … Why as a follow-up?" Decided (b). The Solution Designer first verifies the single-copy design (per-run backend settings, Stop of one app, platform restart/update, the user's own runs unaffected) and reports if it does not hold. Verified (investigation third pass, use-case-spines.md section 7); the user said on 2026-12-09 "Go ahead with the merge design" after the history of the split and its benefits were discussed | User | Decided |
 
 ## Traceability
 
@@ -202,6 +222,8 @@ None.
 | REQ-007 | UC-004 | BEH-004 | AC-009 | SCN-005 | — |
 | REQ-008 | UC-003 | BEH-003 | AC-010 | SCN-004 | — |
 | REQ-009 | UC-002, UC-005 | BEH-002 | AC-011 | SCN-003 | — |
+| REQ-010 | UC-006 | BEH-004…006 (root cause) | AC-012…014, AC-016…018 | SCN-007…010, SCN-012…014 | use-case-spines.md |
+| REQ-011 | UC-006 | — | AC-014, AC-015 | SCN-010, SCN-011 | use-case-spines.md |
 
 ## Architecture Phase Input
 

@@ -6,7 +6,7 @@
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | SR-001 | Requirements | Initial coherent baseline (Task autobyteus-80) | N/A | N/A | Approved (within the direction; DEC-004 open with the user) | BEH-001…007, REQ-001…009, AC-001…011 | Requirements approved; design next |
 | SR-002 | Design | Architecture design complete | N/A | Requirements approved, no design | Design Ready; Architecture Design Complete (Large / High) | All; evidence-only updates to ASM-001 and UNK-001/002 | Sent to architecture review |
-| SR-003 | Requirements + Design | User scope change DEC-007: one run machinery for app and user runs | N/A | SR-002 Ready, in review | Requirements Draft (REQ-010 pending); SR-002 design Needs Revision; review paused | UC-006 (new); REQ-005, REQ-006 realization | In progress |
+| SR-003 | Requirements + Design | User scope change DEC-007: one run machinery for app and user runs | N/A | SR-002 Ready, in review (paused) | Requirements Approved (REQ-010, REQ-011, AC-012…018, SCN-007…014, DEC-008); design Ready; Architecture Design Complete (Large / High) | UC-006; REQ-005, REQ-006 realization; REQ-010, REQ-011 | Sent to architecture review with `handoff-sr-003.md` |
 
 ## Revision Entries
 
@@ -56,10 +56,25 @@
 - Remaining gaps: DEC-004 (release order) open with the user; it governs delivery only
 - Next action: architecture review
 
-### SR-003 — One run machinery for application and user runs (in progress)
+### SR-003 — One run machinery for application and user runs
 
-- Phase and classification: Requirement change by the user (scope) → Design Impact
-- Triggering evidence: conversation 2026-12-09 07:30 CET; the user, after my assessment that the separate copy is heavier than needed: "if you're able to see a cleaner architecture, why not?", "in this ticket, right? … Why as a follow-up?"
-- Prior authoritative status: SR-002 design Ready, sent to `/architecture_reviewer`
-- Current status: review paused (message to `/architecture_reviewer`, 2026-12-09 07:30 CET); requirements Draft for the added scope; SR-002's status part (NodeLiveRuns) to be replaced; deletion contract (SDK, Lead Radar) expected unchanged
-- Next action: investigate the single-copy design (per-run backend settings, Stop of one app, platform restart/update and recovery, the user's runs unaffected), write REQ-010 and ACs, revise the design, reclassify, hand off as SR-003
+- Phase and classification: Requirement change by the user (scope) → Design Impact; Architecture Design Complete
+- Triggering evidence: conversation 2026-12-09 07:30 CET (DEC-007: "if you're able to see a cleaner architecture, why not?", "in this ticket, right?"); after the benefits of the copy and its git history were discussed, the user's go-ahead (2026-12-09, about 08:10 CET): "Go ahead with the merge design", asking for a separate use-case data-flow spines file with ownership, dependencies and file mapping validated end to end
+- Triggering finding IDs: N/A
+- Prior authoritative status: SR-002 design Ready, sent to `/architecture_reviewer`; review paused by message (2026-12-09 07:30 CET)
+- Current status: requirements Approved at SR-003; `design-spec.md` Ready at SR-003; `use-case-spines.md` added
+- IDs affected: UC-006; REQ-010, REQ-011 (new); AC-012…AC-018 (new); SCN-007…SCN-014 (new); DEC-007 (verified, go-ahead recorded), DEC-008 (new: a run keeps its starter's rules after its app is removed); REQ-005/006 now realized by the one machinery plus app-run sessions (SR-002's `NodeLiveRuns` dropped); deletion (REQ-001…004, 008, 009) unchanged
+- Scenario basis: SCN-007…SCN-013 Supported Normal (SCN-011 Supported Explicit Edge: run-ID messaging contract), SCN-014 Supported Explicit Edge (732 DEC-016)
+- Why recorded: scope change completed through requirements and design
+- Canonical sections: `requirements-doc.md` (REQ-010/011, ACs, scenarios, DEC-007/008); `investigation-notes.md` (A-21…A-28, second and third passes: origin of the split, profile-specific pieces, readers of live runs, UNK-003); `design-spec.md` (all sections, SR-003); `use-case-spines.md` (spines, ownership, overlap, dependencies, mapping, validation)
+- Supplements: `use-case-spines.md` (design supplement); SD-01, SD-02 probes
+- Product design evidence: N/A
+- Intended behavior changed: Yes (UC-006 added by the user; REQ-011 preserves today's isolation; DEC-008 changes one edge: a removed app's run continued by the user keeps the app's rules, so no integrations)
+- Approval: REQ-010/011 and DEC-008 written within the user's decision DEC-007 and approved by the Solution Designer within that direction; the user is informed in the conversation (2026-12-09, message after this record)
+- Behavior-defining supplements: None
+- Design/review basis: `design-spec.md` at SR-003 with `use-case-spines.md`
+- Classification: task_size Large, architectural_risk High (core run machinery shared by every run; security boundary moved from copy to profile; SDK capability; destructive cross-database operation)
+- Handoff: `/architecture_reviewer` (rule: Large or High) with `handoff-sr-003.md`
+- Downstream impact: SR-002's review is superseded; the reviewer reviews SR-003
+- Remaining gaps: DEC-004 (release order) open with the user, delivery only; UNK-003 confirmed by a test in implementation
+- Next action: architecture review
