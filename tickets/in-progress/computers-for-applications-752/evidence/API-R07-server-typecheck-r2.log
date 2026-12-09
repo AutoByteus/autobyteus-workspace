@@ -1,0 +1,7 @@
+# API-R07, 2026-12-09, worktree at e166880cf2 + this round's suite and fixture change: pnpm -C autobyteus-server-ts typecheck
+[typecheck] server src (tsconfig.build.json): 0 errors, exit 0, 10.7s
+[typecheck] server tests (tsconfig.tests.json): 871 errors, exit 2, 33.0s
+[typecheck] production errors: 0; test-file errors: 871 in 284 files (baseline 871 in 284 files)
+[typecheck] PASS
+exit 0
+# errors naming the changed suite or fixture: 0

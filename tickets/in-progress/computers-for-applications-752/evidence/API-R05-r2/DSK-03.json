@@ -1,0 +1,48 @@
+{
+  "watched": {
+    "closeCode": 4502,
+    "closeReason": "COMPUTER_DESKTOP_DISCONNECTED",
+    "goneAtS": 166,
+    "recordLeft": false,
+    "containerLeft": false
+  },
+  "typed": {
+    "stateWhenWatchedWent": "ready",
+    "stateAfterIdleWindow": "ready",
+    "removedAfterStopS": 76,
+    "timeline": [
+      {
+        "atS": 1,
+        "typed": true,
+        "lastUsedAt": "2026-12-09T19:46:40.449Z"
+      },
+      {
+        "atS": 72,
+        "typed": true,
+        "lastUsedAt": "2026-12-09T19:47:51.590Z"
+      },
+      {
+        "atS": 143,
+        "typed": true,
+        "lastUsedAt": "2026-12-09T19:49:02.715Z"
+      },
+      {
+        "atS": 214,
+        "typed": true,
+        "lastUsedAt": "2026-12-09T19:50:13.851Z"
+      }
+    ]
+  },
+  "foldersKept": [
+    true,
+    true
+  ],
+  "listsAfter": {
+    "watchedRun": {
+      "computers": []
+    },
+    "typedRun": {
+      "computers": []
+    }
+  }
+}

@@ -19,6 +19,10 @@
  *   second application's computer is in its list and events only.
  * - CFA-06 (AC-006, AC-007, REQ-010): Stop removes the application's ready computer (its `application_stopped` event is
  *   held until Enter); Stop while `create_computer` is starting removes it with no event (`COMPUTER_REMOVED_WHILE_STARTING`).
+ * - CFA-11 (AC-012): the backend deletes its binding (`agentExecution.delete`) while the binding's agent has a ready
+ *   computer: when the delete resolves the container is gone, the node's records no longer count it, the page and backend
+ *   lists and the run's Studio list are empty of it, its stream is refused 4404, and no `COMPUTER_REMOVED` arrives
+ *   (`run_deleted` is not reported); a repeated delete finishes.
  * - CFA-07 (AC-006): unused, a computer is removed by the idle sweep (`idle`; the idle limit shortened, see Boundary).
  * - CFA-08 (AC-006): after a node restart the computer from before is gone and the app hears `node_restarted`.
  * - CFA-09 (REQ-010): removing the application's package removes its computer (no event; the app is gone).
@@ -278,6 +282,11 @@ describe.skipIf(!READY)("computers for applications through the built Studio ser
     const file = path.join(runtimeRoot, "computers", "computers.json");
     const records = fs.existsSync(file) ? (JSON.parse(fs.readFileSync(file, "utf8")).computers ?? []) as Json[] : [];
     return (records.find((record) => record.computerId === computerId)?.lastUsedAt as string | undefined) ?? null;
+  };
+  /** The computers the node counts against its limit: the IDs in its records file. */
+  const nodeComputerIds = (): string[] => {
+    const file = path.join(runtimeRoot, "computers", "computers.json");
+    return fs.existsSync(file) ? ((JSON.parse(fs.readFileSync(file, "utf8")).computers ?? []) as Json[]).map((record) => record.computerId as string) : [];
   };
   const toolLog = (): Json[] => (fs.existsSync(toolLogFile) ? fs.readFileSync(toolLogFile, "utf8").split("\n").filter(Boolean).map((l) => JSON.parse(l)) : []);
   const outcomeOf = (entry: Json | undefined) => {
@@ -625,6 +634,38 @@ describe.skipIf(!READY)("computers for applications through the built Studio ser
     expect(enteredA.status).toBe(200);
     expect(startingEvents).toEqual([]);
     expect(await pageComputers(appA)).toEqual([]);
+  }, CASE_TIMEOUT);
+
+  it("CFA-11: the backend deletes its binding whose agent has a ready computer; the computer goes at once, with no event (AC-012)", async () => {
+    const made = await appAgentComputer(appA);
+    await waitUntil("the computer listed ready", () => pageComputers(appA), (list) => list.some((c) => c.computerId === made.computerId && c.state === "ready"));
+    await waitUntil("its READY", () => eventsFor(appA, made.computerId), (list) => list.some((e) => e.family === "COMPUTER_READY"), 60_000, 500);
+    const nodeCountBefore = nodeComputerIds().length;
+    const listedBefore = nodeComputerIds().includes(made.computerId);
+    const deleted = await query(appA, "deleteBinding", { bindingId: made.bindingId });
+    // Read at once, before any wait: the delete resolves after the computer is gone.
+    const containerGone = !(await containerExists(made.computerId));
+    const nodeAfter = nodeComputerIds();
+    const pageAfter = await pageComputers(appA);
+    const backendAfter = (await query(appA, "listComputers")).computers as Json[];
+    const studioList = await rest("GET", `/computers?runId=${encodeURIComponent(made.agentRunId)}`);
+    const repeated = await query(appA, "deleteBinding", { bindingId: made.bindingId });
+    const stream = await refusalOf(await screenUrl(appA, made.computerId, "view"));
+    await wait(5_000); // a COMPUTER_REMOVED would be journaled and delivered well within this
+    const eventsAfter = distinct(await eventsFor(appA, made.computerId)).map((e) => [e.family, e.payload.reason ?? null]);
+    evidence("CFA-11", { deleted, containerGone, nodeCountBefore, nodeCountAfter: nodeAfter.length, listedOnNodeBefore: listedBefore,
+      listedOnNodeAfter: nodeAfter.includes(made.computerId), pageAfter, backendAfter, studioList: studioList.body, repeated, stream, eventsAfter });
+    expect(listedBefore).toBe(true);
+    expect(deleted).toEqual({ deleted: true, binding: null });
+    expect(containerGone).toBe(true);
+    expect(nodeAfter).not.toContain(made.computerId);
+    expect(nodeAfter.length).toBe(nodeCountBefore - 1);
+    expect(pageAfter.map((c) => c.computerId)).not.toContain(made.computerId);
+    expect(backendAfter.map((c) => c.computerId)).not.toContain(made.computerId);
+    expect(studioList.body?.computers ?? []).toEqual([]);
+    expect(repeated).toEqual({ deleted: true, binding: null });
+    expect(stream).toMatchObject({ opened: false, closeCode: 4404 });
+    expect(eventsAfter).toEqual([["COMPUTER_READY", null]]);
   }, CASE_TIMEOUT);
 
   it("CFA-07: an unused computer is removed by the idle sweep and the app hears idle", async () => {

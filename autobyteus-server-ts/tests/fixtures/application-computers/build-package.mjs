@@ -5,7 +5,8 @@
 //   `deskTeam`), both with the three computer tools and the scripted AGY runtime by default, so a test makes them call
 //   `create_computer`, `run_in_computer` or `destroy_computer` exactly (`CALL_TOOL:`);
 // - a backend whose queries start them (`launchAgent`, `launchTeam`), send them input (`sendInput`), list and remove the
-//   application's computers (`context.computers.list/remove`, `listComputers`, `removeComputer`), and read back every
+//   application's computers (`context.computers.list/remove`, `listComputers`, `removeComputer`), delete a binding
+//   with its runs (`context.agentExecution.delete`, `deleteBinding`, autobyteus-80; AC-012), and read back every
 //   delivery of `COMPUTER_READY` / `COMPUTER_REMOVED` that its `computerReady` / `computerRemoved` handlers received
 //   (`computerEvents`; one line per delivery in its storage folder, so at-least-once repeats stay visible).
 import fs from "node:fs";
@@ -76,6 +77,12 @@ export default {
     },
     removeComputer: async (input, context) => {
       try { await context.computers.remove(input.computerId); return { removed: true }; } catch (error) { return { error: errorOf(error) }; }
+    },
+    deleteBinding: async (input, context) => {
+      try {
+        await context.agentExecution.delete(input.bindingId);
+        return { deleted: true, binding: await context.agentExecution.get(input.bindingId) };
+      } catch (error) { return { error: errorOf(error) }; }
     },
     computerEvents: async (_input, context) => {
       const file = eventsFile(context);

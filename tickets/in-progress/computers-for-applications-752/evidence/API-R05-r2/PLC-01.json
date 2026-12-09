@@ -1,0 +1,60 @@
+{
+  "readyMs": 3092,
+  "result": {
+    "computerId": "cmp_d01c9f7d25",
+    "workspaceFolder": "<data>/computers/<id>/workspace",
+    "sharedFolders": [
+      {
+        "name": "inputs",
+        "pathInComputer": "/home/autobyteus/shared/inputs"
+      }
+    ],
+    "node": null
+  },
+  "browser": "Chrome/156.0.8078.129",
+  "processCount": 34,
+  "autobyteusProcesses": 0,
+  "environmentNames": [
+    "CHROMIUM_NO_SANDBOX",
+    "PATH",
+    "USER_UID",
+    "USER_GID",
+    "IMAGE_VARIANT",
+    "DEBIAN_FRONTEND",
+    "DISPLAY",
+    "SCREEN_RESOLUTION",
+    "XDG_RUNTIME_DIR",
+    "GTK_IM_MODULE",
+    "QT_IM_MODULE",
+    "XMODIFIERS",
+    "SDL_IM_MODULE",
+    "LANG",
+    "LANGUAGE",
+    "LC_ALL"
+  ],
+  "credentialLikeNames": [],
+  "ports": {
+    "5900/tcp": [
+      {
+        "HostIp": "127.0.0.1",
+        "HostPort": "59882"
+      }
+    ]
+  },
+  "mounts": [
+    {
+      "destination": "/home/autobyteus/shared/inputs",
+      "readOnly": true
+    },
+    {
+      "destination": "/home/autobyteus/workspace",
+      "readOnly": false
+    }
+  ],
+  "limits": "6442450944 4000000000",
+  "labels": {
+    "computer": true,
+    "host": true
+  },
+  "sharedReadOnly": "shared input\ntouch=1"
+}
