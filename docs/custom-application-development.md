@@ -28,6 +28,7 @@ The four packages always carry the same version. A version records the applicati
 | --- | --- | --- | --- | --- | --- |
 | 0.1.1 | 5 | 6 | 7 | 1 | 1.5.15-beta.8 |
 | 0.1.2 | 5 | 6 | 7 | 1 | 1.5.15-beta.14 |
+| 0.1.3 | 5 | 6 | 7 | 1 | 1.5.16-beta.2 |
 
 Every command that runs the engine prints which AutoByteus it uses (`Using AutoByteus 1.5.16 at /Applications/AutoByteus.app`). An installation older than the devkit's minimum is refused before any engine work, with a message that names both versions and tells you to update AutoByteus. A built server folder (a repository checkout) has no version and is not checked.
 
