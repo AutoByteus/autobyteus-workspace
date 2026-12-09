@@ -1,4 +1,4 @@
-# API/E2E evidence index (autobyteus-752, rounds 1 and 2: API-REV-001, API-REV-002)
+# API/E2E evidence index (autobyteus-752, rounds 1–3: API-REV-001..API-REV-003)
 
 Every file below is from 2026-12-08 on the same Mac (macOS, Apple Silicon, Docker Desktop, Node 22). The code under test
 is `82e3f147aa` (code `623b7706bb`); the new suite and fixture are in the API/E2E commit that holds this folder. The
@@ -35,3 +35,10 @@ Every file below is from 2026-12-09 on the same Mac. ENV-1 is the worktree at se
 | `API-L12-brief-studio-sdk-012-r2.json` | API-L12 | the round-1 L12 command on the round-1 Brief Studio build (`API-L12-build.log`) | ENV-1 |
 | `API-L13-r2/…` | API-L13 | the round-1 L13 command with `--app=/tmp/a752/fresh2/clone/autobyteus-web/electron-dist/mac-arm64/AutoByteus.app --package=/tmp/a752/fresh2/clone/applications/computer-desk/dist/importable-package` | ENV-5 |
 | `API-R07-server-typecheck-r2.log` | API-R07 | `pnpm -C autobyteus-server-ts typecheck` | ENV-1 |
+
+## Round 3 (API-REV-003)
+
+| File | Case | Command or step | Environment |
+| --- | --- | --- | --- |
+| `API-R08-emitted-runtime-diff-r3.txt` | API-R08 | the pre-IR-006 `dist/` copied aside, `pnpm -C autobyteus-server-ts build` at `ecbbd3384f`, `diff -rq <before> <after> -x '*.map'` (commands in the file) | ENV-1 |
+| `API-R09-architecture-r3.log` | API-R09 | `env -i PATH HOME=<fresh temp> TMPDIR pnpm -C autobyteus-server-ts exec vitest run tests/architecture --no-watch` | ENV-1 |

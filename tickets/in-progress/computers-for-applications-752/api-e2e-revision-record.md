@@ -6,6 +6,7 @@
 | --- | --- | --- | --- | --- |
 | API-REV-001 | `/code_reviewer`, `code-review-report.md` CRR-002, round 1 | IR-002, CRR-002, SR-003, ARCH-REV-002 | N/A | Pass / 96% |
 | API-REV-002 | `/code_reviewer`, `code-review-report.md` CRR-005 (and CRR-006), round 2 | IR-003, IR-004, IR-005, CRR-005, CRR-006, SR-004, SR-005, DEC-010, TR-001 | Pass / 96% | Pass / 95% |
+| API-REV-003 | `/code_reviewer`, `code-review-report.md` CRR-007 (IR-006) and CRR-008 (test code of API-REV-002), round 3 | IR-006, SR-006, CRR-007, CRR-008 | Pass / 95% | Pass / 95% |
 
 ## Revision Entries
 
@@ -94,4 +95,31 @@ None (API-REV-001 passed).
 - Notes for delivery:
   - the § Computers "Versions" line names released versions without computers (API-R06);
   - the SDK packages carry 0.1.3, already published without computers (API-R03, DEC-006).
+
+### API-REV-003 — IR-006 confirmed: the runtime is unchanged
+
+- Triggering role, report path, and round: `/code_reviewer`, `code-review-report.md` (CRR-007 Pass of IR-006; CRR-008 Pass of API-REV-002's test code), round 3.
+- Triggering finding or case IDs: none.
+- Related revision IDs: implementation IR-006 (`269868385a`, records `c70ce4ea18`); solution SR-006; code review CRR-007, CRR-008.
+- Why this revision was recorded: the code under test moved past API-REV-002's validated build, with a type-only port and an architecture guard.
+- Coverage decisions or durable test paths changed: none.
+- Cases added, changed, removed, or rechecked:
+  - new: API-R08 (the emitted runtime compared with the pre-IR-006 build) and API-R09 (architecture tests);
+  - API-R00 now also reuses IMP-32..34;
+  - the round-2 cases stand, because the runtime is identical.
+- Commands, environment, fixture, or broader-validation delta: ENV-1 at `ecbbd3384f`, the server rebuilt. No live rerun was needed.
+
+#### Prior Failure Resolution
+
+None.
+
+- Canonical artifacts and sections updated:
+  - `api-e2e-coverage-investigation.md` (meta, round 3 section);
+  - `api-e2e-execution-coverage-report.md` (round, cases API-R00/R08/R09, result);
+  - `api-e2e-test-progress.md`;
+  - `evidence/API-README.md`;
+  - `evidence/API-R08-emitted-runtime-diff-r3.txt`, `evidence/API-R09-architecture-r3.log`.
+- Prior result and confidence: Pass, 95%
+- Current result and confidence: Pass, 95%
+- New or remaining failure IDs: none.
 

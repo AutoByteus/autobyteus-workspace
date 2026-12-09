@@ -3,16 +3,20 @@
 ## Round
 
 - Coverage investigation: `tickets/in-progress/computers-for-applications-752/api-e2e-coverage-investigation.md` (round 2 section)
-- API/E2E revision record and current revision ID: `api-e2e-revision-record.md` / `API-REV-002`
+- API/E2E revision record and current revision ID: `api-e2e-revision-record.md` / `API-REV-003`
 - Test progress log: `api-e2e-test-progress.md`
-- Round and trigger: round 2. `/code_reviewer` CRR-005 Pass at review commit `314d2e498a`. In it:
+- Round and trigger: round 3, `/code_reviewer` CRR-007 Pass of IR-006 (SR-006, `269868385a`, records `c70ce4ea18`,
+  head `ecbbd3384f`). The change is a type-only port and an architecture guard. This round proves the emitted runtime is
+  unchanged (API-R08), reruns the architecture tests (API-R09), and reuses IMP-32..34 (API-R00). The round-2 results
+  below stand for the head.
+- Round 2's trigger: round 2. `/code_reviewer` CRR-005 Pass at review commit `314d2e498a`. In it:
   - the merge `45a8905c9a` of `origin/personal` `098398976e` (autobyteus-80, v1.5.16-beta.2, SDK 0.1.3);
   - SR-004 and SR-005 (`ef8bee5dbf`);
   - IR-004 (`0fe9f0888c`).
 
   During the round, CRR-006 Pass arrived (`947ce5d1b7`: the demo's licence only, DEC-009; review commit `e166880cf2`).
   The fresh clone, the packaged app and the demo pack ran at `e166880cf2`.
-- Prior round reviewed: round 1 (API-REV-001, `82e3f147aa`). Its rows here are replaced by the round-2 results; the
+- Prior round reviewed: round 2 (API-REV-002, `d8d513f0ce`; test code passed CRR-008). Before it, round 1 (API-REV-001, `82e3f147aa`). Its rows here are replaced by the round-2 results; the
   revision record keeps the round-1 record.
 - Base merged since the prior round: Yes, `45a8905c9a`. Rerun plan: TESTING.md "After a base refresh", applied to
   delivery's sets (`evidence/delivery/DEL-09-base-refresh-2026-12-09.txt`: 2 conflicts, 23 files changed on both
@@ -41,13 +45,13 @@
 - Architectural risk: High
 - Input route: Reviewed
 - Successful-output route: Code Review
-- Proportional test-code review decision: Required. This round updates the suite (CFA-11) and the fixture (`deleteBinding`).
+- Proportional test-code review decision: round 2's suite and fixture changes passed CRR-008. Round 3 changes no durable test code: Not Applicable, as the reviewer stated.
 
 ## Tested Builds And Environments
 
 | Env ID | Commit Tested | Platform / OS | Runtime, Browser, Or App Build | Other Settings That Matter (data, identity, locale, viewport) |
 | --- | --- | --- | --- | --- |
-| ENV-1 | `314d2e498a` server source (unchanged at `e166880cf2`), worktree, plus this round's uncommitted suite and fixture change | macOS (Darwin 25.5), Apple Silicon, Docker Desktop | Node 22; `autobyteus-server-ts/dist` built from the worktree; desktop image `autobyteus/chrome-vnc@sha256:665ba198…` (the release pin) | `env -i` with a fresh temp HOME; test-owned runtime roots; scripted AGY CLI; the test vault for L11 and L13 only |
+| ENV-1 | Round 3: `ecbbd3384f` (code `c70ce4ea18`), the server rebuilt. Round 2: `314d2e498a` server source (unchanged at `e166880cf2`), worktree, plus this round's uncommitted suite and fixture change | macOS (Darwin 25.5), Apple Silicon, Docker Desktop | Node 22; `autobyteus-server-ts/dist` built from the worktree; desktop image `autobyteus/chrome-vnc@sha256:665ba198…` (the release pin) | `env -i` with a fresh temp HOME; test-owned runtime roots; scripted AGY CLI; the test vault for L11 and L13 only |
 | ENV-4 | `e166880cf2`, fresh `--no-local` clone in `/tmp/a752/fresh2/clone` | same Mac | Node 22.23.1, pnpm 10.28.2, npm 10.9.8, corepack 0.34.0 | frozen install; `AUTOBYTEUS_BUILD_FLAVOR=personal`, unsigned |
 | ENV-5 | `e166880cf2`, the ENV-4 clone's `AutoByteus.app` (personal, arm64, 1.5.16-beta.2) | same Mac | packaged Electron app via `pnpm isolated-app start --app … --data-root /tmp/i752-*` | own data root; owner credential from the node's control socket (memory only); Anthropic key from the test vault |
 
@@ -57,7 +61,7 @@ ENV-2 and ENV-3 were round 1's clone and app at `82e3f147aa` (API-REV-001).
 
 | Case ID | Use Case And Criteria (UC / AC / Requirement IDs) | Boundary / Surface | Command Or Steps | Env | Result | Evidence Files | Look For | Notes |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| API-R00 | all | implementation checks after the merge, SR-004/005 and IR-004 | Reused: IMP-13..IMP-29 (implementation handoff; round 1 reused IMP-01..IMP-12) | — | Pass | — | — | They ran on `45a8905c9a`, `ef8bee5dbf` and the IR-004 commit, by delivery's four groups. Only docs and the demo's licence (`947ce5d1b7`) followed, and IMP-30/31 cover the licence. IMP-27 is the `COMPUTER_RUN_ENDED` proof the reviewer named |
+| API-R00 | all | implementation checks after the merge, SR-004/005, IR-004 and IR-006 | Reused: IMP-13..IMP-29, and IMP-32..IMP-34 for IR-006 on `c70ce4ea18` (implementation handoff; round 1 reused IMP-01..IMP-12) | — | Pass | — | — | They ran on `45a8905c9a`, `ef8bee5dbf` and the IR-004 commit, by delivery's four groups. Only docs and the demo's licence (`947ce5d1b7`) followed, and IMP-30/31 cover the licence. IMP-27 is the `COMPUTER_RUN_ENDED` proof the reviewer named |
 | API-R01 | all (preserved behavior) | whole server E2E | `pnpm -C autobyteus-server-ts build`; from the root `env -i PATH HOME=<fresh temp> TMPDIR pnpm test:e2e` | ENV-1 | Pass | `evidence/API-R01-whole-e2e-r2.txt`, `.log.gz` | `Test Files  149 passed \| 195 skipped (344)`; `Tests  682 passed \| 930 skipped (1612)`; `✓ tests/e2e/applications/application-run-deletion.e2e.test.ts (4 tests)` | Skipped files are gated live suites, the CFA suite among them (run as API-L01..L14). A first launch with `pnpm -C autobyteus-server-ts test:e2e` ran nothing (`test:e2e` is a root script) |
 | API-R02 | build | fresh-start desktop build | `evidence/API-R02-R04-fresh-clone.sh <worktree> /tmp/a752/fresh2` (round 1's script) | ENV-4 | Pass | `evidence/API-R02-R04-fresh-clone-r2.log` | `build exit 0`; `[typecheck] PASS`; `prisma verify exit 0`; `spawn probe exit 0`; `present: dist/application-computers/studio-application-computer-service.js`; `AutoByteus_personal_macos-arm64-1.5.16-beta.2.dmg` | Signing, notarization and the signing-policy check need the runner's secrets: not tested |
 | API-R03 | QR-002, AC-011 | application SDK workflow `verify` steps (0.1.3 with `agentExecution.delete` and 752's computers) | same script, section API-R03; the reruns at the end of the log | ENV-4 | Pass (with FU-752-04) | `evidence/API-R02-R04-fresh-clone-r2.log`, `evidence/API-R03-verify-packed-corepack-r2.log` | `unittest exit 0`; tests `# pass 15`, `# pass 34`, `Tests  10 passed`, `# pass 102`; `Application SDK versions are consistent.`; `[verify-packed] the packed packages at 0.1.3 install, create a starter, pack and validate` with pnpm 10.28.2, 11.7.0 and 12.28.0; four `npm publish --dry-run … 0.1.3.tgz exit 0`; packed frontend SDK `exports .,./computer-screen` | The step as written still fails at the corepack `pnpm@latest` launch (`Cannot find module '…/pnpm/12.28.0/bin/pnpm.cjs'`), FU-752-04. Note for delivery: 0.1.3 is already on npm (autobyteus-80) without computers, so this branch's packages carry a published version number; the dry run does not check that |
@@ -78,6 +82,8 @@ ENV-2 and ENV-3 were round 1's clone and app at `82e3f147aa` (API-REV-001).
 | API-L12 | QR-002; AC-010 | Brief Studio as built with SDK 0.1.2 | the round-1 build (`evidence/API-L12-build.log`); `node probes/api-l12-brief-studio-sdk-012.mjs` | ENV-1 | Pass | `evidence/API-L12-brief-studio-sdk-012-r2.json` | `enter {"status":200,"state":"ready"}`; `createBrief` 200; `containsCreated: true`; `status` `ready`, `lastFailure: null`; `pageComputers` `{"computers":[]}` | the merged protocol, handler and context factory |
 | API-L13 | UC-001..UC-003, UC-006; SCN-001, SCN-002, SCN-010; AC-001..AC-004 in real Studio | the demo in the packaged app | `node probes/api-l13-packaged-app-computer-desk.mjs` (command in `evidence/API-README.md`) on ENV-4's `.app` and demo | ENV-5 | Pass | `evidence/API-L13-r2/API-L13-packaged-app-computer-desk.{json,log}`, `API-L13-*.png` | `"listed":["ready"]`, `"viewTypingReached":false`, `"controlTypingReached":true`, `"eventsAfterRemove":["removed (removed_by_application) · cmp_92450e4e63","ready · cmp_92450e4e63"]`; `API-L13-screen-control-typed.png`: Control pressed, the computer's Chromium at `example.com/cfa752control` | the hand-merged Studio composition in the packaged server |
 | API-R06 | AC-011, AC-012 | docs against behavior | read the round's doc changes: `docs/custom-application-development.md` ("Delete the runs your application started", § Computers) and `autobyteus-server-ts/docs/modules/computers.md` | — | Pass, with one stale line for delivery | this report | the delete section's claims (computers removed with no `computerRemoved` event, `get` no longer returns the binding, a repeated call finishes) match API-L14; `run_deleted` is listed as not reported; `COMPUTER_RUN_ENDED` is documented | The § Computers "Versions" line (line 624: "an SDK release later than 0.1.2 and an AutoByteus later than 1.5.16-beta.1") was written before the merge. SDK 0.1.3 and v1.5.16-beta.2 are both released without computers, so the line now names releases that lack them. It belongs to delivery's docs sync, together with the version for DEC-006 (API-R03's note) |
+| API-R08 | UC-001..UC-009 (behavior unchanged by IR-006) | the built server's runtime code | copy aside the pre-IR-006 `dist/` that every round-2 live run used; `pnpm -C autobyteus-server-ts build` at `ecbbd3384f`; `diff -rq <before> <after> -x '*.map'` | ENV-1 | Pass | `evidence/API-R08-emitted-runtime-diff-r3.txt` | `.js files that differ: 0`; only `.d.ts` files differ (7); the new `application-computer-removal.js` is `export {};`, imported by no emitted `.js` | The runtime is identical, so API-R01..R06 and API-L01..L14 stand for `c70ce4ea18`. API-R05 and API-R07 ran from source between 20:45 and 20:55, while IR-006 may already have been in the shared worktree; the result holds either way, and IMP-32 is the typecheck on `c70ce4ea18` |
+| API-R09 | — (SR-006 dependency rule) | `tests/architecture` | `env -i PATH HOME=<fresh temp> TMPDIR pnpm -C autobyteus-server-ts exec vitest run tests/architecture --no-watch` | ENV-1 | Pass | `evidence/API-R09-architecture-r3.log` | `✓ tests/architecture/application-computers-dependency-rules.test.ts (3 tests)`; `Test Files  17 passed (17)`; `Tests  86 passed (86)` | — |
 | API-R07 | — | server typecheck with this round's suite and fixture change | `pnpm -C autobyteus-server-ts typecheck` | ENV-1 | Pass | `evidence/API-R07-server-typecheck-r2.log` | `production errors: 0; test-file errors: 871 in 284 files (baseline 871 in 284 files)`; `errors naming the changed suite or fixture: 0` | — |
 
 Run 1 of API-L01..L14 was not a product result. During it I rebuilt the worktree's server (`pnpm test-vault status`
@@ -168,7 +174,7 @@ after it. Run 2 touched nothing and is authoritative
 
 ## Durable Coverage Changed In The Codebase
 
-- Repository-resident durable coverage added, updated, or removed this round: Yes
+- Repository-resident durable coverage added, updated, or removed this round: round 3 No; round 2 Yes (below, reviewed in CRR-008)
 
 | Path / Test | Change | Case IDs | For A Removal |
 | --- | --- | --- | --- |
@@ -204,7 +210,7 @@ after it. Run 2 touched nothing and is authoritative
 - Criteria not proven, parts only the user can check, or accepted as unverified risk: None
 - Evidence decisions requested: None
 - Preliminary classification and recommended owner: —
-- Next recipient from `get_handoff_rules`: `/code_reviewer` (test-code review of CFA-11 and `deleteBinding`)
+- Next recipient: `/delivery_engineer`. Round 2's test code passed review (CRR-008), and round 3 changes no test code, so no test-code review is due and the package is ready for delivery. The reviewer stated this in its CRR-007/008 message. (Round 2 went to `/code_reviewer` for that review.)
 - Notes:
   - For delivery:
     - the § Computers "Versions" line (API-R06);
@@ -213,3 +219,8 @@ after it. Run 2 touched nothing and is authoritative
   - FU-752-04 and FU-752-05 are unchanged in `follow-ups.md`.
   - TR-001 was corrected by delivery in `992277351e`.
   - Not mine, not committed: `project-rule-lessons.md` and the other roles' uncommitted edits.
+  - The reviewer's doc lines for delivery (CRR-007):
+    - the Apache SDK READMEs point to the AGPL demo;
+    - the skill's refusal table needs `COMPUTER_REMOVED_WHILE_STARTING` and `COMPUTER_RUN_ENDED`;
+    - the optional reconcile note (C-03).
+  - `follow-ups.md` has two FU-752-08 rows; the Solution Designer owns them.

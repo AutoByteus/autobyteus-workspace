@@ -46,3 +46,11 @@
 | 2026-12-09 | API-R05 | Finished | Pass | DSK-01..05 pass (DSK-06/07 skip, no vault), 436 s; `plain-computer-live` PLC-01..04 pass with `autobyteus/chrome-vnc:1.5.0`; no container left. `evidence/API-R05-computer-live-r2.txt` |
 | 2026-12-09 | API-L13 | Finished | Pass | the fresh `.app` (1.5.16-beta.2, `e166880cf2`), isolated instance, demo packed in the clone, claude-haiku-5-5: listed ready, ready event, View typing not reached, Control typing reached, Remove → `removed_by_application`, "The computer was removed."; no container, no `/tmp/i752-*` left. `evidence/API-L13-r2/` |
 | 2026-12-09 | API-R07 | Finished | Pass | server typecheck: production 0; tests 871 = baseline; none in the changed suite or fixture |
+
+### Round 3 (API-REV-003; IR-006 at `c70ce4ea18`, head `ecbbd3384f`, CRR-007/008)
+
+| Time | Case | Step | Result | Notes |
+| --- | --- | --- | --- | --- |
+| 2026-12-09 | — | Plan | — | IR-006 is a type-only port and a guard test. Compare the emitted runtime with the pre-IR-006 build the live runs used; rerun the architecture tests; reuse IMP-32..34 |
+| 2026-12-09 | API-R08 | Finished | Pass | pre-IR-006 `dist/` copied aside; server rebuilt at `ecbbd3384f` (exit 0); no `.js` differs; 7 `.d.ts` differ; the new port module is `export {};` and no `.js` imports it. Round-2 live results stand |
+| 2026-12-09 | API-R09 | Finished | Pass | `tests/architecture` 17 files, 86 tests, including `application-computers-dependency-rules.test.ts` (3) |

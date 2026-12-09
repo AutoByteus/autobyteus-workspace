@@ -15,8 +15,9 @@
 - Code Review Revision Record: `…/code-review-revision-record.md`
 - Delivery Revision Record: N/A
 - API/E2E Revision Record: `…/api-e2e-revision-record.md` (after the first result)
-- Current API/E2E Revision ID: `API-REV-002` (on completion; round 1 was `API-REV-001`)
-- Current Investigation Round: 2
+- Current API/E2E Revision ID: `API-REV-003` (on completion; rounds 1–2 were `API-REV-001`, `API-REV-002`)
+- Current Investigation Round: 3
+- Trigger (round 3): `/code_reviewer` CRR-007 Pass of IR-006 (SR-006: the `ApplicationComputerRemoval` port, `269868385a`, records `c70ce4ea18`) and CRR-008 Pass of API-REV-002's test code; head `ecbbd3384f`.
 - Trigger (round 2): `/code_reviewer` CRR-005 Pass, review commit `314d2e498a`: the merge `45a8905c9a` of `origin/personal` `098398976e` (autobyteus-80, v1.5.16-beta.2, SDK 0.1.3), SR-004/SR-005 (`ef8bee5dbf`), IR-004 cleanup (`0fe9f0888c`).
 - Trigger (round 1): `/code_reviewer` CRR-002 Pass. Code `c92cc8895d`, `aca4dc3851`, `3457dcf130`, `623b7706bb`; docs `82e3f147aa`. Base `origin/personal` `7d7e6b621d`.
 - Prior Investigation Reviewed: round 1 of this file (API-REV-001)
@@ -219,9 +220,28 @@ changed only UC-007, plus the merged base under all of them.
 
   Nothing is removed. No test was made untrue by this change: CFA-01..10 assert behavior that SR-004/005 keep.
 
+## Round 3 (API-REV-003): IR-006, a type-only port
+
+- Changed behavior: none. IR-006 adds the port type `application-orchestration/domain/application-computer-removal.ts`,
+  which the computer services extend and the orchestration services import. It also adds an architecture guard test, one
+  `AgentRunManager` unit case and docs. Every use case is `Refactored` in its module structure, with its behavior
+  unchanged.
+- Coverage consequence: prove that the runtime is unchanged, so that every API-REV-002 live result stands.
+  - The emitted JavaScript before and after IR-006, compared file by file (API-R08). If it is identical, no live rerun
+    is needed.
+  - The architecture tests, which pin the new rule (API-R09).
+  - Reused: IMP-32 (typecheck), IMP-33 (96 files, 600 tests) and IMP-34 (tracked imports), as API-R00.
+- Durable coverage: no change.
+
+| Case ID | Use Case And Criteria (UC / AC / Requirement IDs) | Boundary / Surface | Kind | Planned Command Or Steps | Why |
+| --- | --- | --- | --- | --- | --- |
+| API-R00 | all | implementation checks of IR-006 | Reused | IMP-32..IMP-34 | they ran on `c70ce4ea18`, the code under test |
+| API-R08 | UC-001..UC-009 (unchanged behavior) | the built server's runtime code | Existing Test | build at head; `diff -rq` against the pre-IR-006 `dist/` the round-2 live runs used | decides whether the live results stand |
+| API-R09 | — (SR-006 dependency rule) | `tests/architecture` | Existing Test | `vitest run tests/architecture` | the new guard and the composition pins |
+
 ## Ambiguities Or Reroute Triggers
 
-None at investigation time (round 1 and round 2).
+None at investigation time (rounds 1–3).
 
 ## Investigation Decision
 
