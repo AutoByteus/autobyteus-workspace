@@ -11,6 +11,7 @@
 | ARCH-REV-005 | Round 5, the user's request to re-review with the reviewer's own scorecard (`fd011e6`) | SR-007 | Pass | Fail | 9.7 (6 categories); category 5 at 8 | AR-013 resolved; AR-014, AR-015 new (Medium) |
 | ARCH-REV-006 | Round 6, `handoff-sr-008.md` | SR-008 | Fail | Fail | 9.7; category 5 at 8 | AR-014, AR-015 resolved; AR-016 new (Medium); FU-006 recorded |
 | ARCH-REV-007 | Round 7, `handoff-sr-009.md` | SR-009 | Fail | Fail | 9.7; category 5 at 8 | AR-016 resolved; AR-017 new (Medium) |
+| ARCH-REV-008 | Round 8, `handoff-sr-010.md` | SR-010 | Fail | Pass | 10; none below 9.5 | AR-017 resolved; no open finding |
 
 ## Revision Entries
 
@@ -261,3 +262,34 @@ None
 - Score change: 9.7 → 9.7. Category 5 stays at 8 (AR-016 resolved; AR-017 new).
 - Recommended recipient: Solution Designer.
 - Remaining risks or uncertainty: FU-006, the pre-existing transitive tangle (about 1,177 files reachable from `application-orchestration/domain`). A parser-based dependency checker would have caught AR-017. Carried items are unchanged.
+
+### ARCH-REV-008 — Eighth review: SR-010 answers ARCH-REV-007
+
+- Canonical design review report: `tickets/in-progress/application-runs-delete-and-status-80/design-review-report.md`
+- Review round and trigger: round 8. The Solution Designer's Architecture Design Complete for SR-010 (`handoff-sr-010.md`, commit `ddf99a3f54`; Large / High).
+- Triggering role, report path, and finding IDs: Solution Designer; answers AR-017.
+- Relevant solution revision IDs: SR-010.
+- Prior authoritative decision: Fail (ARCH-REV-007).
+- Current authoritative decision: Pass.
+- What changed in the review result:
+  - AR-017 is resolved.
+  - `run-history` may import only `application-orchestration/domain/application-execution-producer-projector.ts`. It is a sink that imports only the contracts package, and the boundary test asserts that.
+  - I parsed `run-history`'s imports whole-file. Today there are exactly four into `application-orchestration`; SR-009's moves take away three, which leaves the projector.
+  - Both two-way module dependencies this change had created are now removed in the plan.
+  - No finding is open.
+
+#### Prior Finding Resolution
+
+| Finding ID | Prior Status | Current Status | Related Revision References | Verification Evidence |
+| --- | --- | --- | --- | --- |
+| AR-017 | Open (Medium) | Resolved | SR-010; Dependency Rules graph rows; boundary-test statement; `use-case-spines.md` §14 | The false leaf statement is corrected. The allow is narrowed to the projector file, whose only import is `@autobyteus/application-sdk-contracts`; the rest of `application-orchestration/**` is forbidden to `run-history`. The frozen migration copy is untouched (it imports its own frozen projector) |
+
+- New or remaining finding IDs: None.
+- Material classification changes: None.
+- Score change: 9.7 → 10. Category 5: 8 → 10.
+- Recommended recipient: Implementation Engineer, with no Low to name; the Solution Designer receives an informational notice.
+- Remaining risks or uncertainty:
+  - the held type changes and the boundary assertions, whose parsing must handle multi-line imports;
+  - app-team admission tested with a real package;
+  - FU-003 (urgent, Task autobyteus-82), FU-004, FU-005, FU-006;
+  - team-run removal is not prototyped.
