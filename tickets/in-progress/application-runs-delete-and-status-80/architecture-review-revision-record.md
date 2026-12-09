@@ -10,6 +10,7 @@
 | ARCH-REV-004 | Round 4, `handoff-sr-006.md` | SR-006 | Fail | Pass | 9.9 (11 categories); category 11 at 9 (Low only) | AR-010…AR-012 resolved; AR-013 new (Low) |
 | ARCH-REV-005 | Round 5, the user's request to re-review with the reviewer's own scorecard (`fd011e6`) | SR-007 | Pass | Fail | 9.7 (6 categories); category 5 at 8 | AR-013 resolved; AR-014, AR-015 new (Medium) |
 | ARCH-REV-006 | Round 6, `handoff-sr-008.md` | SR-008 | Fail | Fail | 9.7; category 5 at 8 | AR-014, AR-015 resolved; AR-016 new (Medium); FU-006 recorded |
+| ARCH-REV-007 | Round 7, `handoff-sr-009.md` | SR-009 | Fail | Fail | 9.7; category 5 at 8 | AR-016 resolved; AR-017 new (Medium) |
 
 ## Revision Entries
 
@@ -229,3 +230,34 @@ None
 - Score change: 9.7 → 9.7. Category 5 stays at 8 (AR-014 and AR-015 resolved; AR-016 new).
 - Recommended recipient: Solution Designer.
 - Remaining risks or uncertainty: FU-006 (pre-existing module cycles; two ports for one fact); app-team admission with a real package; FU-003 is Task autobyteus-82.
+
+### ARCH-REV-007 — Seventh review: SR-009 answers ARCH-REV-006
+
+- Canonical design review report: `tickets/in-progress/application-runs-delete-and-status-80/design-review-report.md`
+- Review round and trigger: round 7. The Solution Designer's Architecture Design Complete for SR-009 (`handoff-sr-009.md`, commit `52e6b23335`; Large / High).
+- Triggering role, report path, and finding IDs: Solution Designer; answers AR-016.
+- Relevant solution revision IDs: SR-009.
+- Prior authoritative decision: Fail (ARCH-REV-006).
+- Current authoritative decision: Fail (Design Impact).
+- What changed in the review result:
+  - AR-016 is resolved:
+    - the live-ownership port and its plain input types move to `runtime-management/domain/application-owned-run.ts`, which imports nothing, so no new edge;
+    - the contract type is read from `@autobyteus/application-sdk-contracts`;
+    - `run-history/**` → `application-orchestration/services|stores/**` is forbidden.
+  - New AR-017 (Medium): SR-009 justifies the remaining `run-history` → `application-orchestration/domain` edge by "the folder is a leaf", and plans a boundary test asserting it. The folder is not a leaf:
+    - `application-catalog-transition-plan.ts:3` imports `application-bundles/services`;
+    - `application-agent-input-validator.ts:11` imports `application-communication-limits.ts`.
+
+    The `^import` grep used to check it cannot see multi-line import paths. As planned, the test fails on current code. The projector file that `run-history` actually reads imports only the contracts package, so the fix is to scope the rule to that file or move the projector.
+
+#### Prior Finding Resolution
+
+| Finding ID | Prior Status | Current Status | Related Revision References | Verification Evidence |
+| --- | --- | --- | --- | --- |
+| AR-016 | Open (Medium) | Resolved | SR-009; Dependency Rules graph rows; file mapping; `use-case-spines.md` §13 | The moved types (`application-run-ownership-service.ts:15-23`) have no imports; `runtime-management/domain/application-owned-run.ts` imports nothing; the contract type comes from the contracts package; the back edge to orchestration services is forbidden and the forward direction is recorded with its users |
+
+- New or remaining finding IDs: AR-017 (Medium, category 5).
+- Material classification changes: None.
+- Score change: 9.7 → 9.7. Category 5 stays at 8 (AR-016 resolved; AR-017 new).
+- Recommended recipient: Solution Designer.
+- Remaining risks or uncertainty: FU-006, the pre-existing transitive tangle (about 1,177 files reachable from `application-orchestration/domain`). A parser-based dependency checker would have caught AR-017. Carried items are unchanged.
