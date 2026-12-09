@@ -31,10 +31,10 @@ its record write when its run has ended, and the computer list reads through the
 
 - Implementation cycle: `Rework` (IR-003: base refresh, then SR-004/SR-005; IR-002 fixed CR-001; IR-001 initial)
 - Implementation revision record: `implementation-revision-record.md`
-- Current implementation revision ID: `IR-005`
-- Related solution revision IDs: `SR-004`, `SR-005`
-- Related architecture-review revision IDs: `ARCH-REV-004`
-- Related code-review revision IDs: `CRR-005`
+- Current implementation revision ID: `IR-006`
+- Related solution revision IDs: `SR-004`, `SR-005`, `SR-006`
+- Related architecture-review revision IDs: `ARCH-REV-004`, `ARCH-REV-005`
+- Related code-review revision IDs: `CRR-006`
 - Related API/E2E revision IDs: `N/A`
 - Related delivery revision IDs: `DEL-09`
 - Triggering finding IDs: CR-002, CR-003 (CRR-004); before them the base refresh, IMP-13 (DEC-010) and AR-006
@@ -48,7 +48,12 @@ its record write when its run has ended, and the computer list reads through the
   - `45a8905c9a`: the merge of `origin/personal` `098398976e` (autobyteus-80, v1.5.16-beta.2);
   - `d760ca44be`: the base-refresh rerun evidence and the IMP-13 probe;
   - `ef8bee5dbf`: SR-004 (run deletion removes its computers) and SR-005 (the record-write check), with the tests and docs;
-  - the IR-005 commit: DEC-009, the demo `applications/computer-desk` is AGPL-3.0-only (`package.json` `license`,
+  - `269868385a` (IR-006, SR-006): the `ApplicationComputerRemoval` port in
+    `application-orchestration/domain/application-computer-removal.ts`. `ApplicationComputerService` extends it, and
+    run control, catalog transition and the host service import only the port, so the module cycle is removed. A new
+    architecture test guards the design's forbidden edges, and an `AgentRunManager` test covers the `isRunActive`
+    premise;
+  - `947ce5d1b7` (IR-005): DEC-009, the demo `applications/computer-desk` is AGPL-3.0-only (`package.json` `license`,
     its Apache-2.0 `LICENSE` deleted); `scripts/check_licensing.py` passes;
   - `0fe9f0888c` (IR-004): CR-002 (the host service's unread `ingressService` dependency removed with its production
     argument and its typed test arguments; FU-752-08 resolved) and CR-003 (the relay's reason comment).
@@ -155,6 +160,9 @@ Demo and docs:
   computer after its binding is deleted (80's existing behavior).
 - A future path that deletes lookup rows besides `deleteRunBinding` would again leave computers ownerless. The rule is
   written at both ends, and IMP-27 guards today's path.
+- FU IDs: `follow-ups.md` now has two rows numbered FU-752-08. Mine (the unread `ingressService`) was resolved in
+  IR-004; the Solution Designer's (the module cycles through a third module, ARCH-REV-005 AR-007) is open. The designer
+  owns the file, so I left the numbering alone.
 - `docs/custom-application-development.md`: delivery asked me to leave this file alone because of its "Versions"
   wording. Step 7 of the design required one sentence in "Delete the runs your application started" (the computers go
   too, with no event), so I added only that sentence and did not touch "Versions".
@@ -262,6 +270,9 @@ The other IR-001 checks stand: their code did not change in the merge beyond wha
 | IMP-29 | `vitest run` of every test that builds `ApplicationOrchestrationHostService` (9 files), plus the relay test, `tests/unit/application-platform`, `tests/architecture`, `application-run-deletion.e2e` and `application-run-control.e2e` | the IR-004 commit | same | CR-002's constructor change and its production wiring; CR-003 is a comment | — | Pass | `IMP-29-cr002-host-builders.full.log` | `Test Files 41 passed`, `Tests 258 passed` |
 | IMP-30 | demo `pnpm typecheck && pnpm build && autobyteus-app validate --target package` | the IR-005 commit | same | the demo after its licence change (no `LICENSE` file in the package) | AC-011 | Pass | `IMP-30-demo-pack-validate-agpl.log` | `Package is valid:` |
 | IMP-31 | `python3 scripts/check_licensing.py` | the IR-005 commit | same | the repository's licence claims (DEC-009) | — | Pass | `IMP-31-check-licensing.log` | `Licensing is consistent.` |
+| IMP-32 | `pnpm -C autobyteus-server-ts typecheck`; `tsc --noUnusedLocals --noUnusedParameters` filtered to the SR-006 files | `269868385a` | same | whole server | — | Pass | `IMP-32-server-typecheck.log` | `production errors: 0; test-file errors: 871 in 284 files (baseline 871 in 284 files)`; nothing unused in the changed sources |
+| IMP-33 | `vitest run` of `tests/architecture` (with the new `application-computers-dependency-rules.test.ts`), `agent-run-manager.test.ts`, `tests/unit/{application-computers,application-orchestration,application-engine,application-platform,computers}`, the page computer routes, `tests/integration/{application-computers,application-orchestration,application-backend}`, `team-agent-tools-mcp-lifecycle.integration`, `application-owned-studio-run-model-config.integration`, `application-run-deletion.e2e`, `application-run-control.e2e` | working tree of `269868385a` (the new files not yet staged) | same | the port and its three askers, both services, the guard, the termination premise, the team-member test | DS-006, DS-007, DS-011 | Pass after IMP-34 | `IMP-33-sr006-changed-area.full.log` | `Test Files 1 failed \| 95 passed (96)`, `Tests 1 failed \| 599 passed`. The one failure is `tracked-imports.test.ts`, because the new port file was not yet tracked |
+| IMP-34 | the new files staged, then `vitest run tests/architecture/tracked-imports.test.ts` | `269868385a` | same | the repository's tracked-import check | — | Pass | `IMP-34-tracked-imports-rerun.log` | `Tests 2 passed (2)` |
 
 - Stop's order on the merged tree, read and covered by `application-run-control-service.test.ts` in IMP-20: the bindings
   end, then `computers.removeAll(app, "application_stopped")` runs, then the worker stops.

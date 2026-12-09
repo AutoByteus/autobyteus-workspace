@@ -9,7 +9,7 @@
 | SR-003 | Design | ARCH-REV-001 round 1 Fail | AR-001, AR-002, AR-003, AR-004 | Needs Revision | Passed ARCH-REV-002 (9.9); approved; superseded by SR-004 | REQ-006, REQ-010, QR-002, QR-004 | Lifecycle rule for removal while starting; `list()` error contract; close-code placement; names and wiring |
 | SR-004 | Requirements + Design | Base refresh to 098398976e (autobyteus-80), implementation's Design Impact IMP-13 | IMP-13 | Approved (SR-003) | Failed ARCH-REV-003 (9.8, AR-006) | REQ-001, REQ-006, REQ-010, AC-012, DEC-010 | Run deletion removes the binding's computers before its ownership rows go |
 | SR-005 | Design | ARCH-REV-003 round 3 Fail | AR-006 | Needs Revision | Passed ARCH-REV-004 (10); in implementation; extended by SR-006 | REQ-001, REQ-010, DEC-004, DEC-010 | Record-write check refuses a `create` whose run has ended (`COMPUTER_RUN_ENDED`); listing through the serialized tail |
-| SR-006 | Requirements (evidence only) + Design | Skill update (design path: use cases with status, owners under fixed headings, overlap passes, planned dependency graph), the founder: "Read it and follow your new skill" | Module cycle (self-found); `isRunActive` premise | Approved (SR-005) | Ready for architecture review (round 5) | UC-007, UC-010–UC-013 | `ApplicationComputerRemoval` port in orchestration; premise per runtime kind; design cases |
+| SR-006 | Requirements (evidence only) + Design | Skill update (design path: use cases with status, owners under fixed headings, overlap passes, planned dependency graph), the founder: "Read it and follow your new skill" | Module cycle (self-found); `isRunActive` premise | Approved (SR-005) | Passed ARCH-REV-005 (9.9); AR-007/AR-008 text fixed; released to implementation | UC-007, UC-010–UC-013 | `ApplicationComputerRemoval` port in orchestration; premise per runtime kind; design cases |
 
 ## Revision Entries
 
@@ -181,3 +181,9 @@
 - Design cases in `docs/design-cases.md`: AR-001 was added to Case 5, AR-006 to Case 10, the premise check to Case 22,
   and a new Case 45 (an interface declared beside its implementer). This replaces proposal PRL-8.
 - Classification: still Large / High. Next: architecture review round 5, then implementation includes the port.
+- ARCH-REV-005 (round 5): Pass at 9.9, with two Low findings fixed in the text:
+  - AR-007: the remaining module cycles through a third module are recorded with their pre-existing closing edges, the
+    walk and triggers now say "direct cycle removed", and the closing edges are follow-up FU-752-08;
+  - AR-008: the `isRunActive` premise is now shown through `finishPublishedAgentRunTermination`, so one test is needed
+    and no per-runtime proof.
+  Case 22's note is updated, and the work is released to implementation.

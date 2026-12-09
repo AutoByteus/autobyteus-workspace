@@ -196,3 +196,48 @@ delta.
   (`Licensing is consistent.`). Both pass.
 - Next recipient or routing: by the handoff rules (Large / High → Code Reviewer).
 - Remaining limitations or risks: none added.
+
+### IR-006 — SR-006: the `ApplicationComputerRemoval` port; the `isRunActive` premise test
+
+- Triggering role, report path, and round: Solution Designer, the SR-006 release (ARCH-REV-005 Pass, 9.9).
+- Triggering finding IDs: the SR-006 walk's module cycle (Principle 11), ARCH-REV-005 AR-008 (the premise).
+- Classification: implementation of the revised design.
+- Prior authoritative result: IR-005, CRR-006 `Pass`.
+- Current authoritative result:
+  - The removal port is built, and `application-orchestration` imports nothing from `application-computers` (the
+    architecture guard checks this).
+  - The premise test is added; the team-member test is kept.
+- Related solution revision IDs: SR-006.
+- Related architecture-review revision IDs: ARCH-REV-005.
+- Related code-review revision IDs: CRR-006.
+- Related API/E2E revision IDs: N/A.
+- Related delivery revision IDs: N/A.
+- Why this implementation revision is recorded: SR-006.
+- Approved behavior or requirement IDs affected: none (no behavior change); DS-006, DS-007, DS-011 now go through the port.
+- Implementation delta:
+  - New `application-orchestration/domain/application-computer-removal.ts`. It holds `ApplicationComputerRemoval`
+    (`removeAll`, `removeBindingComputers`), and `ApplicationComputersRemovalReason` and
+    `ApplicationComputerRemovalFailure` moved there.
+  - `ApplicationComputerService` extends the port; both services import the moved types from it.
+  - Run control, catalog transition and the host service take `Pick<ApplicationComputerRemoval, …>` and import only
+    the port. No re-exports are left in `application-computers`.
+  - New `tests/architecture/application-computers-dependency-rules.test.ts` checks the design's three forbidden edges
+    with the TypeScript parser, type-only imports included:
+    - `application-orchestration` → `application-computers`;
+    - `computers` → `application-*` and `agent-execution`;
+    - the page computer routes → `computers`.
+
+    I checked that the guard fails on the old run-control import.
+  - `agent-run-manager.test.ts` adds one case:
+    - during `backend.terminate` the run is still active;
+    - after an accepted `terminateAgentRun` resolves, `hasActiveRun` is false;
+    - a backend that stays active makes the call reject, and the run stays active.
+
+    The team-member test (`team-agent-tools-mcp-lifecycle.integration.test.ts:244-252`) is kept and rerun.
+  - Docs: `computers.md` and `application_orchestration.md` name the port.
+- Changed files or areas: as above.
+- Local validation and result: IMP-32 (typecheck at baseline, nothing unused), IMP-33 and IMP-34 (96 files, 600 tests
+  pass once the new file is tracked).
+- Next recipient or routing: Code Reviewer (Large / High).
+- Remaining limitations or risks: the module cycles through a third module are recorded only (the designer's
+  FU-752-08). The termination path that is not accepted remains FU-752-07.

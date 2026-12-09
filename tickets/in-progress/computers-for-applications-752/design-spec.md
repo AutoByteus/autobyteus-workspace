@@ -338,14 +338,14 @@ Standalone answers both with `COMPUTERS_NEED_STUDIO`.
   - **`isRunActive`**: true while the run that called the tool can still act. For an agent run, `AgentRunManager`
     holds it (`hasActiveRun`); for a team member run, it is true only while its team run is active. Implementation
     verifies where member runs are registered and covers a member's refused `create` after its team ended.
-  - **The premise this rests on (SR-006; design case "a guard that reads 'active'"):** `isRunActive` is false by the time
-    the remover's termination call resolves, on every runtime kind. Evidence so far: `endBinding` awaits
-    `terminateAgentRun`/`terminateTeamRun` before it returns (`application-orchestration-host-service.ts:393-397`);
-    `hasActiveRun` reads the activation registry (`agent-run-manager.ts:183-187`), and
-    `AgentRunManager.terminateAgentRun` is awaited in `terminateAgentRunAsOwner` (`agent-run-service.ts:191`). Not yet
-    shown: that every runtime kind (AutoByteus, Codex, Claude) leaves the registry before that call resolves, rather than
-    after its cleanup. Implementation proves it per runtime kind (read the code, cite the line, and add a test per kind
-    where a fake can show the order). If one kind still answers active after the call resolved, it returns to design.
+  - **The premise this rests on (SR-006; design case 22), shown by one generic owner (ARCH-REV-005 AR-008):**
+    `AgentRunManager.terminateAgentRun` returns only after `prepared.commit().finish()` (`agent-run-manager.ts:274-282`);
+    both prepare paths finish through `finishPublishedAgentRunTermination` (`:218`, `:247`), which, on an accepted
+    termination, throws while `isActive()` is still true and removes the run from the registry before it returns
+    (`:327-349`). So on every runtime kind the call resolves accepted only with the run gone; a runtime still active
+    during cleanup makes it throw. Team members: `team-agent-tools-mcp-lifecycle.integration.test.ts:244-252`. One test:
+    an accepted termination leaves `hasActiveRun` false; keep the team-member test. A termination that is not accepted
+    leaves the run active: autobyteus-80's existing residual (FU-752-07).
   - **Ready**: `starting → ready` only. In the same serialized step the record is written and `ready` is announced.
     If the record is no longer `starting` (another owner claimed its removal) or is gone, the transition does not
     happen, nothing is announced, and `create` fails with `COMPUTER_REMOVED_WHILE_STARTING` ("The computer was removed
@@ -685,7 +685,7 @@ the top folder. Type-only imports count.
 transition and 80's host service (`application-orchestration/`) imported `ApplicationComputerService` from
 `application-computers/`, while `application-computers/` imports the lookup store, ingress, startup gate and binding store
 from `application-orchestration/`. Madge on 45a8905c9a finds no file-level cycle, but the modules form one, and this
-change creates it. Cause: a misplaced piece, an interface declared beside its implementer instead of with the owner that
+change creates it (the direct cycle). Cause: a misplaced piece, an interface declared beside its implementer instead of with the owner that
 asks it. Fix: `application-orchestration/domain/application-computer-removal.ts` declares the narrow port the
 orchestration owners ask:
 
@@ -700,7 +700,21 @@ export type ApplicationComputerRemovalFailure = Readonly<{ computerId: string | 
 `ApplicationComputerService` extends it (both services implement it); the removal types move there (one owner;
 `application-computer-service.ts` imports them). Run control, catalog transition and the host service import only this
 port. This is not empty indirection (Principle 8): it is a narrowed type owned by the asker, and it removes a named
-problem, the cycle. After the fix, `application-orchestration → application-computers` has no edge.
+problem, the cycle. After the fix, `application-orchestration → application-computers` has no edge: the **direct cycle
+is removed**.
+
+Cycles that remain through a third module (ARCH-REV-005 AR-007; module = top folder; madge with type-only imports at
+base 098398976e and HEAD 3ada12ca39 with the fix simulated):
+- `application-computers → application-orchestration → application-engine → application-computers`
+- `application-computers → application-orchestration → application-platform → application-computers`
+
+Their first and last edges are this change's and follow spines (the relay and service read orchestration's stores; the
+capability handler and the runtime build use the service). The closing middle edges exist at the base:
+`application-orchestration/services` (the dispatch service) imports `application-engine/services`, and orchestration
+imports `application-platform/runtime`. This ticket cannot avoid them by placement: at the base the 77 top-level folders
+are already one strongly connected set, and `application-computers` would still loop through `logging → api` and 739's
+`computers → agent-collaboration → … → application-engine` with no orchestration edge at all. The pre-existing closing
+edges go to follow-up FU-752-08.
 
 Contracts shared through design patterns (Principle 10):
 
@@ -903,7 +917,7 @@ empty indirection.
 | Ownership overlap | Removal types; close codes; projection | Overlap check passes 1–2 |
 | Empty indirection | `ApplicationComputerService` (two implementations: Studio, standalone, chosen per host); `ApplicationComputerRemoval` (narrowed port of the asker, removes a cycle) | Kept, both with a reason |
 | Behavior by absence | "No owner → the user's own computer" in `ownerOf` | An explicit result `null` with its meaning; the relay and routes treat it by rule (Task Design Health Assessment) |
-| Backward dependency | `application-orchestration` ↔ `application-computers` | Fixed (Dependency Rules) |
+| Backward dependency | `application-orchestration` ↔ `application-computers` | Direct cycle removed; remaining cycles through a third module recorded with their pre-existing closing edges (Dependency Rules, FU-752-08) |
 | Hidden dependency | None added; `isRunActive` passed in; listener wired in the runtime build | — |
 | Unwalked use case | UC-010–UC-013 added in SR-006 | Walked below |
 
@@ -938,7 +952,7 @@ added: listed under Modify in the file mapping), `…/services/application-execu
 | UC-012 run deleted | Fixed (SR-004) | DS-011 |
 | UC-013 idle and start sweeps | Pass | Through the claim; start after subscription (DS-009) |
 | Overlap check | Fixed | Removal types moved to the asker (pass 2) |
-| Dependencies from spines | Fixed | Module cycle removed; every allowed edge has a spine step; no missing edge |
+| Dependencies from spines | Fixed | Direct module cycle removed (remaining ones through pre-existing edges recorded, FU-752-08); every allowed edge has a spine step; no missing edge |
 | Change inventory | Pass | Kept files listed; removals have replacements |
 | Claims cite code | Pass | Ownership Map and premise cite file and line |
 
