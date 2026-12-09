@@ -1,4 +1,4 @@
-# Use-Case Data-Flow Spines (SR-008)
+# Use-Case Data-Flow Spines (SR-009)
 
 autobyteus-80, one run machinery for the user's runs and the applications' runs (DEC-007, REQ-010, REQ-011), together with the deletion and status work of SR-002 that stays.
 
@@ -614,4 +614,12 @@ Search for the same smell left in the owners SR-005/SR-006 touch (run, executed 
 | AR-015 (2) | The visibility's registration into the `WorkspaceManager` singleton was not declared | Declared with the other dependencies static imports do not show; its absence fallback is FU-005 |
 | AR-015 (3) | Ends named by class only | Every end named by path or module |
 | AR-015 (4) | `composeCollaboration`'s input named two ways | `applicationHost` |
+
+## 13. SR-009: Architecture Review Round 6 (ARCH-REV-006, Fail)
+
+| Finding | What was wrong | Change |
+| --- | --- | --- |
+| AR-016 (Medium) | The change's forward edges `application-orchestration` → `run-history` (the removal `Pick`, `ApplicationRunRows`) closed a two-way module dependency with two existing back edges that sit with the wrong owner: `run-history/services/studio-run-model-config-service.ts:5` imports a port declared inside its implementer (`application-orchestration/services/application-run-ownership-service.ts:15-31`), and `run-history/store/agent-run-metadata-*.ts` read `ApplicationExecutionContext` through `application-orchestration/domain/models.ts:13` | The port (`hasLiveRunOwnership` with its input types) moves to `runtime-management/domain/application-owned-run.ts`, beside the other "which app owns this run" ports; the context type comes from the contracts package; `application-orchestration/domain` is a recorded leaf; forbidden row `run-history/**` → `application-orchestration/services`/`stores`, asserted by the boundary test. The two ports for one fact (`hasLiveRunOwnership` vs `applicationRunOf`/`ownersOfRuns`) stay as they are: FU-006 |
+
+Lesson (also in my semantic memory): before handing off a planned graph, compute which module pairs the planned edges make two-way, not only whether each edge points the right way.
 

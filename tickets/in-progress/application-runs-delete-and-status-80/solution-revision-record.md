@@ -12,6 +12,7 @@
 | SR-006 | Design (+ requirements evidence-only) | ARCH-REV-003 Fail (AR-010 Medium; AR-011, AR-012 Low); updated solution-designer skill (one UC identity; design cases) | AR-010…AR-012 | SR-005 Ready, review Fail | Requirements Approved (SR-004 behavior; Use Cases table UC-001…UC-024 added, evidence-only); design Ready; Architecture Design Complete (Large / High) | UC-003, UC-022 (standalone host refuses app runs' delete), all UC IDs | Sent to architecture review with `handoff-sr-006.md` |
 | SR-007 | Design (clarification) | ARCH-REV-004 Pass (AR-013 Low, named for implementation); updated Principle 11 (planned dependency graph) | AR-013 | SR-006 Ready, review Pass | Design Ready; no decision changed | UC-022 | Implementation engineer told; no re-review (statements only) |
 | SR-008 | Design | ARCH-REV-005 Fail (re-review under the architecture reviewer's own scorecard, `fd011e6`; supersedes the ARCH-REV-004 Pass); updated Principle 11 and template (graph ends by path; undeclared dependencies) | AR-014, AR-015 | SR-007 Ready, review Fail | Design Ready; no decision changed | UC-022 (input types), all (graph) | Sent to architecture review with `handoff-sr-008.md` |
+| SR-009 | Design | ARCH-REV-006 Fail (module-level import graph diff base vs branch) | AR-016 | SR-008 Ready, review Fail | Design Ready; no decision changed | — (type moves; graph rows) | Sent to architecture review with `handoff-sr-009.md` |
 
 ## Revision Entries
 
@@ -161,4 +162,15 @@
   - The forbidden module rows are asserted by the boundary tests.
 - Lesson: a graph row naming a type must be checked against where that type lives, and it must name the module, not just the class.
 - Artifacts: `design-spec.md` (Dependency Rules), `use-case-spines.md` §12, `follow-ups.md` (FU-004, FU-005), `handoff-sr-008.md`.
+
+### SR-009 — No new two-way module dependency
+
+- Classification: Design Impact (AR-016, Medium), type moves and graph rows only. No runtime path or behavior changes.
+- Change:
+  - the live-ownership port moves to `runtime-management/domain/application-owned-run.ts`;
+  - `ApplicationExecutionContext` is imported from `@autobyteus/application-sdk-contracts`;
+  - `application-orchestration/domain` is recorded as a leaf module;
+  - the forbidden row `run-history/**` → `application-orchestration/services|stores` is added, with a boundary test;
+  - the one allowed direction is recorded with its users.
+- FU-006 (added by the reviewer) holds the 23 existing two-way module pairs and the two ports for one ownership fact.
 
