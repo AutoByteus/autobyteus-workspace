@@ -7,6 +7,7 @@
 | CRR-001 | `code-review-report.md` | Implementation Review, round 1 / IR-001 | N/A | Fail (Local Fix) | CR-001, CR-002, CR-003 |
 | CRR-002 | `code-review-report.md` | Implementation Review, round 2 / IR-002 | Fail (Local Fix) | Pass | CR-001, CR-002, CR-003 (resolved) |
 | CRR-003 | `code-review-report.md` | Implementation Review, round 3 / code-reviewer skill update `6050a4c` (user request) | Pass | Fail (Design Impact) | CR-004 (new) |
+| CRR-004 | `code-review-report.md` | Implementation Review, round 4 / IR-003 (SR-011), skill `6315efa` | Fail (Design Impact) | Fail (Local Fix) | CR-004 (resolved), CR-005 (new) |
 
 ## Revision Entries
 
@@ -95,3 +96,34 @@ None.
 - Material score or classification changes: the scorecard moves to eleven categories; Dependency Graph And Direction 10 → 8; `Design Impact`
 - Recommended recipient: Solution Designer. API/E2E and the implementation engineer are told the CRR-002 Pass is superseded.
 - Remaining risks or uncertainty: none beyond the report's Residual Risks. The rest of the module graph matches the plan: three new edges, seven removed, and no module entering or leaving the existing strongly connected set.
+
+### CRR-004 — IR-003 resolves CR-004; the updated table-ownership rule finds CR-005
+
+- Canonical review report updated: `/home/autobyteus/workspace/autobyteus-80/tickets/in-progress/application-runs-delete-and-status-80/code-review-report.md`
+- Review entry point and round: Implementation Review, round 4
+- Review scope: `Targeted Delta Review` of `6760481505` (one file move, eight importers, two boundary tests). The skill's new rules in `6315efa` (dependencies static imports show; one owner per table) were applied to everything the change adds.
+- Triggering role, report path, and finding or case IDs: implementation engineer, `implementation-handoff.md` (IR-003), `evidence/IMP-12-sr-011-move.txt`; commits `6760481505`, `d8e1abfa8e`
+- Relevant solution revision IDs: `SR-011`
+- Relevant architecture-review revision IDs: `ARCH-REV-009`
+- Relevant implementation revision IDs: `IR-003`
+- Relevant API/E2E revision IDs: N/A
+- Relevant delivery revision IDs: N/A
+- Prior authoritative result: `Fail` (CRR-003), overall 9.8; Dependency Graph And Direction 8
+- Current authoritative result: `Fail`, overall 9.8; Ownership Clarity And Boundary Encapsulation 8; every other category 10
+- What changed in the review result and why:
+  - CR-004 is resolved: against the base there is no new two-way pair and one fewer pair overall (`evidence/CRR-004-module-graph-diff.txt`).
+  - The updated Principle 13 (`6315efa`) makes a second writer of a table a finding: `deleteBinding` deletes the journal store's rows with its own SQL and table check (CR-005).
+  - Pre-existing items found under the new rules go to follow-ups: FU-008, FU-009, and FU-006's evidence.
+- Supported product scenario / material-premise basis changes: none; candidates C-14…C-17 added
+
+#### Prior Finding Resolution
+
+| Finding ID | Prior Status | Current Status | Related Revision References | Verification Evidence |
+| --- | --- | --- | --- | --- |
+| CR-004 | Open (Medium) | Resolved | SR-011, IR-003, `6760481505` | The projector and key moved to `agent-execution/domain/application-execution-context.ts` (imports only the contracts package); the module graph has no `run-history`, `agent-execution` or `agent-team-execution` → `application-orchestration` edge, and no new two-way pair against the base; the boundary tests forbid all three outright (IMP-12 mutations) |
+| CR-001…CR-003 | Resolved | Resolved | CRR-002 | unchanged code |
+
+- New or remaining finding IDs: CR-005 (Medium, category 4)
+- Material score or classification changes: Dependency Graph And Direction 8 → 10; Ownership Clarity And Boundary Encapsulation 10 → 8; `Local Fix`
+- Recommended recipient: implementation engineer
+- Remaining risks or uncertainty: the C-14 candidate (two live-ownership rules), which I had mentioned to the user as a possible CR-005, is judged a follow-up under ticket-scope (no use case of this ticket reads it) and recorded in FU-006's evidence

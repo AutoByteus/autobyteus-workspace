@@ -8,21 +8,21 @@
 - Solution Revision Record Reviewed As Context: `.../solution-revision-record.md`
 - Design Spec Reviewed As Context: `.../design-spec.md` (SR-010)
 - Supplemental Task Artifacts Reviewed As Context: `.../use-case-spines.md`, `.../follow-ups.md`
-- Relevant Solution Revision IDs: `SR-010` (built on SR-001…SR-009)
+- Relevant Solution Revision IDs: `SR-011` (built on SR-001…SR-010)
 - Design Review Report Reviewed As Context: `.../design-review-report.md`
 - Architecture Review Revision Record Reviewed As Context: `.../architecture-review-revision-record.md`
-- Relevant Architecture Review Revision IDs: `ARCH-REV-008` (Pass, score 10)
+- Relevant Architecture Review Revision IDs: `ARCH-REV-009` (Pass 9.95, AR-018 Low, implemented in IR-003)
 - Implementation Handoff Reviewed As Context: `.../implementation-handoff.md`
 - Implementation Revision Record Reviewed As Context: `.../implementation-revision-record.md`
-- Relevant Implementation Revision IDs: `IR-001`, `IR-002`
+- Relevant Implementation Revision IDs: `IR-001`, `IR-002`, `IR-003`
 - Code Review Revision Record: `.../code-review-revision-record.md`
-- Current Code Review Revision ID: `CRR-003`
-- Current Review Round: `3`
-- Review Scope: `Full Re-Audit` (round 3) under the updated code-reviewer skill (`autobyteus-agents` commit `6050a4c`, 2026-12-09 12:00 UTC): every check re-mapped to the eleven-category scorecard, and the dependency category redone with the base-vs-branch module graph the updated skill requires. Round 2 (CRR-002, report at `912e0b6b64`) was a `Targeted Delta Review`; round 1 (CRR-001, `01d11fc36f`) a `Full Review`; both used the earlier six-category skill (`fd011e6`).
-- Review Scope Evidence (round >1): round 3 has no code change since round 2 (code HEAD still `e7ebf6a440`); the trigger is the skill update (eleven categories; Principle 11's base-vs-branch module graph with a parser; Case 12, a cycle from a misplaced piece). Round 2: fix commit `e7ebf6a440` changes only the files of CR-001…CR-003: `agent-run-history-service.ts` (comment), `published-artifact-projection-service.ts`, `published-artifact-projection-store.ts`, `published-artifact-snapshot-store.ts`, one unit test setup, four docs and two test comments. No spine, shared interface used in production, or data shape changes; the projection service's one production construction (`application-run-access.ts:60`) already passed all four options.
-- Trigger: round 3, the code-reviewer skill update `6050a4c`, at the user's request; round 2, IR-002 Local Fix for CRR-001 (commits `e7ebf6a440`, `ca10be1a79`)
-- Prior Review Round Reviewed: `2` (CRR-002, Pass under the earlier skill)
-- Latest Authoritative Round: `3`
+- Current Code Review Revision ID: `CRR-004`
+- Current Review Round: `4`
+- Review Scope: `Targeted Delta Review` (round 4) of IR-003 (SR-011, commit `6760481505`), under the code-reviewer skill as of `6315efa` (2026-12-09 12:40 UTC; adds to `6050a4c` the rule that each dependency is one static imports show, and that a table has one owner the others reach through it, Principles 10 and 13). Round 3 (CRR-003, `a2500f05d9`) was a `Full Re-Audit` under `6050a4c`; rounds 1-2 used `fd011e6`.
+- Review Scope Evidence (round >1): round 4: `6760481505` moves one file (`git mv` of the projector to `agent-execution/domain/application-execution-context.ts`, plus the context key), repoints eight importers to it or to the contracts package, and narrows two boundary tests. No runtime path, spine or data shape changes. The skill's two new rules (static-import dependencies, one owner per table) were applied to everything the change adds, not only the delta. Round 3 had no code change since round 2 (code HEAD still `e7ebf6a440`); the trigger is the skill update (eleven categories; Principle 11's base-vs-branch module graph with a parser; Case 12, a cycle from a misplaced piece). Round 2: fix commit `e7ebf6a440` changes only the files of CR-001…CR-003: `agent-run-history-service.ts` (comment), `published-artifact-projection-service.ts`, `published-artifact-projection-store.ts`, `published-artifact-snapshot-store.ts`, one unit test setup, four docs and two test comments. No spine, shared interface used in production, or data shape changes; the projection service's one production construction (`application-run-access.ts:60`) already passed all four options.
+- Trigger: round 4, IR-003 for CRR-003 CR-004 (and ARCH-REV-009 AR-018); round 3, the code-reviewer skill update `6050a4c`, at the user's request; round 2, IR-002 Local Fix for CRR-001 (commits `e7ebf6a440`, `ca10be1a79`)
+- Prior Review Round Reviewed: `3` (CRR-003, Fail, CR-004)
+- Latest Authoritative Round: `4`
 - Coverage Investigation / Execution Coverage / API-E2E records: N/A (implementation review)
 - Delivery records: N/A
 - Failing Case IDs / Commands / Evidence: N/A
@@ -115,6 +115,10 @@ Code under review:
 | C-10 | Deviation 1: Studio views read the installed owner (`ApplicationRunVisibility.ownerOfRun`) instead of `applicationRunOf` | S-03 | a stopped Lead Radar run opened in the studio | `applicationRunOf` answers null after the binding ends, so the view would turn editable; `ownerOfRun` keeps it read-only and gives the app name | handoff Deviations 1; `services/agent-streaming` → `run-history` edge exists at base (`agent-stream-handler.ts:45` at `1b9c6c9737`) | Reject (as a finding) | — | Deviation recorded, reason holds |
 | C-12 | The change makes `application-orchestration` and `run-history` depend on each other. The new forward edge (`application-orchestration` → `run-history`: the host service's `ApplicationRunRemoval` `Pick` of the two history services, and the activity service's `ApplicationRunRows` type) meets the existing back edge `run-history/store/agent-run-metadata-store.ts:15` → `application-orchestration/domain/application-execution-producer-projector.ts`. The projector only parses the shape `@autobyteus/application-sdk-contracts` owns (`ApplicationExecutionContext`, `ApplicationExecutionProducer`) and imports nothing else. It is used by `run-history`, `agent-tools` and `application-orchestration`, so it is a piece in a module that does not own the shape (design-principles 11, "first, whether it is a need at all"; design-examples Case 12). | Engineering contract: Principle 11; design Dependency Rules rows 426, 428-429 | the change's new forward edge (DS-004 deletion, UC-002 Agent activity) | Module graph base `1b9c6c9737` vs branch `e7ebf6a440`: the only new two-way pair (83 → 84). The pair is new although both modules were already in the one 87-module strongly connected set (FU-006). Consequence: the two modules are tied both ways; later code in either can grow the tie, and the boundary test has to carry a one-file exception. | `evidence/CRR-003-module-graph-diff.txt` (TypeScript AST parser, scripts beside it); `application-execution-producer-projector.ts:1-4`; importers: `run-history/store/agent-run-metadata-store.ts:15`, `agent-tools/published-artifacts/publish-artifacts-tool.ts:18`, `application-orchestration/stores/application-execution-event-journal-store.ts:12`, `application-orchestration/services/application-agent-target-authorization-service.ts:12` | Promote → CR-004 | This ticket (the change creates the two-way pair: Principle 11, "a cycle is the change's when the change creates it … whichever of its edges is the new one") | Medium, category 5. The design spec allows the back edge explicitly (rows 428-429, SR-010), so the fix is a design revision: `Design Impact` |
 | C-13 | The other new module edges: `compositions` → `application-orchestration` (types, the composition root) and `services/agent-streaming` → `runtime-management` (`application-owned-run.ts`, design row 420) | Principle 11; design row 420 | — | one-way; no new pair or cycle | `evidence/CRR-003-module-graph-diff.txt` | Reject | — | Planned and one-way |
+| C-14 | Two rules answer "does a live application binding own this run": `ApplicationRunOwnershipService.hasLiveRunOwnership` (`application-run-ownership-service.ts:74`; live = ATTACHED/TERMINATING…, unknown status throws) and `createApplicationRunOf` (`application-owned-run-lookup.ts:21`; live = anything but TERMINATED/ORPHANED). The change moved the first port's type beside the second in `runtime-management/domain/application-owned-run.ts` (SR-009, AR-016). | Principle 10 | — | Both rules and their callers predate the change (`application-owned-run-lookup.ts` unchanged; the ownership service changed only by the type move). No use case of this ticket reads `hasLiveRunOwnership`; it serves the unchanged model-config refusal. Studio views ask a different question, the installed owner (deviation 1). | `git diff --stat 1b9c6c9737..6760481505` of both files | Reject (as a finding of this ticket) → existing follow-up FU-006 ("merge the two ports") | Follow-up | Everything this ticket delivers works the same without the merge, and the design it delivers is no worse than the base (ticket-scope). The status-set difference is added to FU-006's evidence in `follow-ups.md`. |
+| C-15 | `ApplicationRunBindingStore.deleteBinding` writes the event journal's table itself. It runs `DELETE FROM __autobyteus_execution_event_journal` and carries its own `sqlite_master` check for that table (`hasJournalTable`), a copy of the journal store's `hasInitializedJournalState`. That table is created and owned by `ApplicationExecutionEventJournalStore` (`application-execution-event-journal-store.ts:14-46`), which the binding store does not import. | Principles 10 and 13 (updated `6315efa`: "data two owners need: one owner of the table … never a second module reading or writing the table by itself"; signal "a module reading or writing a table … another owner holds") | the change's new `deleteBinding` (UC-002, DS-004) | The binding store depends on the journal's table name, its key column and its lazy creation, with nothing static imports show. A later change to the journal's schema (a renamed column, a second per-binding table such as a per-binding cursor) silently leaves rows behind or fails at delete time, not at build time. | `application-run-binding-store.ts:75-77, 271-284` | Promote → CR-005 | This ticket (the change adds it) | Medium, category 4 (a second writer of a table one owner holds; logic that repeats the owner's table check). It is scored once, there; it also hides the dependency (category 5). The design keeps "binding, members, journal in one transaction" (DS-004), so it is a `Local Fix`: the journal store owns the delete and the binding store calls it inside its transaction. |
+| C-16 | The running-applications message (`/ws/applications/running`) is declared twice, in `running-applications-feed.ts:14-19` and `autobyteus-web/types/runningApplications.ts`, with no shared contract type. The change adds `agentActivityRevision` to both. | Principle 13 (a message between processes: a type both sides import) | — | The duplicate predates the change (autobyteus-732). The change keeps it and adds one field to each copy; the delivered feature works. | the two files | Reject (as this ticket's) → follow-up FU-008 | Follow-up | A kept break is a follow-up (Principle 11 scope); moving the whole message is its own small change |
+| C-17 | Lead Radar's page declares the `search-changed` topic as its own string (`src/frontend/app.ts:5`) instead of importing `SEARCH_CHANGED_TOPIC` from `backend/domain/lead-radar-model.ts:181`, which the new deletion service publishes | Principle 13 (no bare-string event name outside its owner) | — | Predates the change (Lead Radar commit `09de317`); the page already imports backend modules elsewhere (`lead-radar-renderer.ts`, `view-model.ts`), so the import fits | Lead Radar `932b5ca` | Reject (as this ticket's) → follow-up FU-009 | Follow-up | Kept, not added, by this change |
 | C-11 | Deviation 2: the manager does not import the memory recorder | S-04 | — | the recorder stays with `AgentRunResourceManager`, which attaches it per run; the manager's stored-but-unused option is removed | handoff Deviations 2; base `agent-run-manager.ts` stored `memoryRecorder` with no reader | Reject (as a finding) | — | Deviation recorded, reason holds |
 
 ## Structural / Design Checks
@@ -128,16 +132,16 @@ Code under review:
 | Approved persisted-data transition decision followed | 2 | Pass | `Not Affected`; no stored shape changed. `hasJournalTable` guards a lazily created table, not a version branch. The frozen migration copy is untouched. | — |
 | Data-flow spine preserved | 3 | Pass | Each spine runs through the owners the design chose: orchestration host service owns deletion, the catalogs own run removal and the live-run refusal, the binding store owns its rows, the feed owns the signal; the scope owns attach/detach of the Application profile; `RunningAgents` owns the collaboration rule. | — |
 | Off-spine concern clarity | 3 | Pass | The profile builder (`application-execution-profile-builder.ts`) holds only the Application profile's parts; stream egress is one shared file used by both session kinds. | — |
-| Ownership boundary preservation and clarity | 4 | Pass | One run manager (`new AgentRun(` only at `agent-run-manager.ts:152`); one publisher (`createProcessArtifactPublication`); owner's Stop only from `application-platform/execution` (boundary test); the user's-delete refusal stays in `ApplicationRunVisibility`. No second owner found. | — |
+| Ownership boundary preservation and clarity | 4 | Fail | One run manager (`new AgentRun(` only at `agent-run-manager.ts:152`); one publisher; the owner's Stop only from `application-platform/execution`; the user's-delete refusal in `ApplicationRunVisibility`. Round 4, under Principle 10 as updated: the binding store writes the event journal's table and repeats its table check (CR-005). The two live-ownership ports predate the change (C-14, FU-006). | CR-005 |
 | Existing capability/subsystem reuse check | 4 | Pass | Deletion reuses the history services' removal (`removeRun`) and `releaseForHistory`; observation reuses `AgentStreamSequences.follow` and the existing egress. | — |
 | Repeated coordination ownership check | 4 | Pass | The collaboration exclusion is one method (`isOutsideCollaboration`) asked by every path, not repeated per caller. | — |
 | No unjustified duplication of code | 4 | Pass | `deleteStoredRun` and `deleteApplicationRun` share `removeRun`; the egress is extracted into `websocket-egress/agent-run-stream-egress.ts` instead of copied. | — |
 | Reusable owned structures check | 2 | Pass | `ApplicationRunRemoval` is a `Pick` of the two history services; `LiveApplicationRunOwnershipReader` is one method, extended by the service's reader. | — |
 | Shared-structure/data-model tightness check | 2 | Pass | `ApplicationExecutionScopeBuildInput = Omit<ProfileInput,…> & { scopeIdentity, runAccess }`; `ApplicationRunAccess` is a `Pick` of the manager. No kitchen-sink shape. | — |
 | Empty indirection check | 4 | Pass | `ApplicationRunAccess` is a `Pick` type of the manager, not a forwarding class; the profile builder combines several parts; no single-implementation forwarder was added. | — |
-| Dependency graph check | 5 | Fail | Round 3, as the updated skill requires: the module graph of base `1b9c6c9737` and of branch `e7ebf6a440`, built with the TypeScript parser over all of `autobyteus-server-ts/src` (2,302 / 2,306 files), compared (`evidence/CRR-003-module-graph-diff.txt`). It shows three new edges, seven removed edges (the platform no longer imports streaming, file changes, team communication, context files or token usage), and no module entering or leaving the existing 87-module strongly connected set (FU-006). The one new two-way pair is `application-orchestration` ↔ `run-history` (CR-004). The other two new edges are planned and one-way (C-13). Rounds 1-2 relied on the boundary tests (IMP-03, IMP-07) and a trace of the changed files' imports. Those check specific rules but do not compare the two graphs, so they could not show the new pair. | CR-004 |
+| Dependency graph check | 5 | Pass | Round 4 (`evidence/CRR-004-module-graph-diff.txt`, same parser and grouping as round 3): against the base, no new two-way pair (83 → 82: `agent-execution` ↔ `application-orchestration` is gone); `agent-execution`, `agent-team-execution` and `run-history` no longer import `application-orchestration`; the remaining new edges are planned and one-way (C-13); no module enters or leaves the existing 87-module strongly connected set (FU-006). Against `e7ebf6a440`: no new edge, three removed. The boundary tests now forbid all three back edges outright (IMP-12: 7 pass, 2 mutations fail with file and target). Each dependency the change adds is a static import, apart from the journal table (CR-005, scored in category 4). | — |
 | Authoritative Boundary Rule check | 4 | Pass | Callers reach runs through the manager or `ApplicationRunAccess`, not both the scope and the manager internals; Studio views use `ownerOfRun` (deviation 1), not the orchestration store. | — |
-| Visible dependencies check | 5 | Pass | `applicationRunVisibility`, `peerRunOf`/`applicationRunOf`, publisher `profiles` are required (constructor throws when missing). The late application host is an after-construction connection bound before use and released after stop. `manager()` is read only after the manager exists. No new `find…()?.… ?? fallback`. | — |
+| Visible dependencies check | 5 | Pass | Round 4 (Principle 13 as updated): no bare-string event, lookup by name or dynamic `import()` is added (`git diff 1b9c6c9737..6760481505 -- src`); the late application host is a typed after-construction connection imported from `compositions/late-application-host.ts`. The one dependency static imports do not show, the journal table, is CR-005. `applicationRunVisibility`, `peerRunOf`/`applicationRunOf`, publisher `profiles` are required (constructor throws when missing). The late application host is an after-construction connection bound before use and released after stop. `manager()` is read only after the manager exists. No new `find…()?.… ?? fallback`. | — |
 | Interface/API/query/command/service-method boundary clarity | 6 | Pass | `delete(bindingId)` has one subject; `terminateAgentRun` (routed) vs `terminateAgentRunAsOwner` (owner) name their callers; `deleteApplicationRun` vs `deleteStoredRun` name their actors. | — |
 | Scope-appropriate separation of concerns and file responsibility clarity | 7 | Pass | New files each hold one owner (profile, access type, profile builder, stream sessions, egress). | — |
 | File placement check | 7 | Pass | `application-run-rows.ts` moved to `run-history/services` (its owner); stream files under `services/agent-streaming`. | — |
@@ -220,15 +224,15 @@ None new.
 
 ## Review Scorecard (Mandatory)
 
-Round 3 uses the updated skill's eleven categories (`6050a4c`). Scores come from the open findings, as the score table defines.
+Rounds 3-4 use the eleven categories (`6050a4c`; unchanged in `6315efa`). Scores come from the open findings, as the score table defines.
 
 | # | Category | From (Checks And Principles) | Score | Open finding IDs |
 | --- | --- | --- | --- | --- |
 | 1 | `Runtime Correctness And Behavioral Fidelity` | Use Cases And Behavior Basis, Scenario Gate, checks marked 1 | 10 | — |
 | 2 | `Data Contract And Data-Model Tightness` | checks marked 2 | 10 | — |
 | 3 | `Data-Flow Spine Clarity And Preservation` | checks marked 3 | 10 | — |
-| 4 | `Ownership Clarity And Boundary Encapsulation` | checks marked 4 | 10 | — |
-| 5 | `Dependency Graph And Direction` | checks marked 5, module graph comparison (`evidence/CRR-003-module-graph-diff.txt`) | 8 | CR-004 (Medium) |
+| 4 | `Ownership Clarity And Boundary Encapsulation` | checks marked 4 | 8 | CR-005 (Medium) |
+| 5 | `Dependency Graph And Direction` | checks marked 5, module graph comparison (`evidence/CRR-004-module-graph-diff.txt`) | 10 | — (CR-004 resolved) |
 | 6 | `API / Interface / Query / Command Clarity` | check marked 6 | 10 | — |
 | 7 | `Separation Of Concerns And File Placement` | checks marked 7, Source File Size audit | 10 | — |
 | 8 | `Naming Quality And Local Readability` | check marked 8 | 10 | — (CR-001 resolved) |
@@ -237,7 +241,8 @@ Round 3 uses the updated skill's eleven categories (`6050a4c`). Scores come from
 | 11 | `Tests And API/E2E Readiness` | checks marked 11 | 10 | — |
 
 - Overall: 9.8 / 10 (average of the eleven, for the summary only).
-- Pass bar: the template's 9.2, and the user's standing bar of 9.4, in every category. Category 5 is at 8, so the review does not pass.
+- Pass bar: the template's 9.2, and the user's standing bar of 9.4, in every category. Category 4 is at 8, so the review does not pass.
+- CRR-003 (round 3): category 5 at 8 (CR-004); every other category 10.
 - Earlier rounds, re-mapped to the eleven categories for comparison:
   - CRR-001: category 8 at 9.5 (CR-001); category 10 at 8 (CR-002 Medium, CR-003 Low); every other category 10.
   - CRR-002: every category 10.
@@ -245,7 +250,29 @@ Round 3 uses the updated skill's eleven categories (`6050a4c`). Scores come from
 
 ## Findings
 
-Round 3 status: CR-004 is new and open. CR-001, CR-002 and CR-003 stay `Resolved` (in `e7ebf6a440`, verified in CRR-002); their entries below are kept as the round-1 record. Under the eleven categories, CR-001 belongs to category 8 and CR-002 and CR-003 to category 10.
+Round 4 status: CR-004 `Resolved` in `6760481505` (verified by the module graph and the diff). CR-005 is new and open. CR-001, CR-002 and CR-003 stay `Resolved` (`e7ebf6a440`, verified in CRR-002). The older entries below are kept as the record.
+
+### CR-005 — The binding store writes the event journal's table itself
+
+- Severity: `Medium`; category 4 (Ownership Clarity And Boundary Encapsulation).
+- Protects: Principle 10 (one owner per fact) and Principle 13 as updated in `6315efa`:
+  - "data two owners need: one owner of the table or file, which the others call or read through a view that owner declares; never a second module reading or writing the table by itself";
+  - signal: "a module reading or writing a table or file another owner holds".
+  - Candidate C-15. UC-002 (DS-004).
+- Problem:
+  - `ApplicationExecutionEventJournalStore` creates and owns `__autobyteus_execution_event_journal`: schema, lazy creation and the dispatch cursor (`application-execution-event-journal-store.ts:14-46`), plus its own table check `hasInitializedJournalState` (`:48-60`).
+  - The change's new `ApplicationRunBindingStore.deleteBinding` (`application-run-binding-store.ts:271-284`) deletes that table's rows with its own SQL (`DELETE FROM __autobyteus_execution_event_journal WHERE launch_request_id = ?`).
+  - It also carries a second copy of the existence check (`hasJournalTable`, `:75-77`), and it does not import the journal store.
+  - So the binding store depends on the journal's table name, key column and lazy creation, with nothing a parser or the compiler sees. A later change to how the journal stores a binding's events would leave rows behind, or fail at delete time instead of at build time.
+- Required action:
+  - Give the journal store the delete it owns: a function or method that takes the open transaction's `db` and a `launchRequestId`, handles the not-yet-created table itself, and deletes that launch request's journal rows.
+  - Have `deleteBinding` call it inside its existing transaction, through a static import or a collaborator passed in.
+  - Remove `hasJournalTable` and the inline journal SQL from the binding store.
+  - The binding test that checks "binding, members, journal in one transaction" stays; add a journal-store test for its delete, including the not-yet-created table.
+- Why proportionate: one small function moves to its owner. The design's order and its single transaction (DS-004) stay as they are.
+- Scope: this ticket (the change adds `deleteBinding`).
+- Classification / owner: `Local Fix`, implementation. The design names the steps, not which store writes the journal's SQL.
+ Under the eleven categories, CR-001 belongs to category 8 and CR-002 and CR-003 to category 10.
 
 ### CR-004 — The change makes `application-orchestration` and `run-history` depend on each other; the back edge comes from a misplaced projector
 
@@ -321,16 +348,16 @@ Round 3 status: CR-004 is new and open. CR-001, CR-002 and CR-003 stay `Resolved
 
 ## Follow-ups
 
-- Follow-ups this review added: None (rounds 1-3).
+- Follow-ups this review added: FU-008 (running-applications message declared twice, server and web; C-16) and FU-009 (Lead Radar page redeclares its `search-changed` topic; C-17), in round 4. FU-006 gains the two live-ownership rules' status-set difference as evidence (C-14).
 - FU-007 is challenged and moved into this ticket as part of CR-002. The delivered design is worse without it, because dead getters stay in the modules this change touched.
 
 ## Classification
 
-- Round 3: `Design Impact` (CR-004). Round 2 passed; round 1 was `Local Fix` for CR-001…CR-003, now resolved.
+- Round 4: `Local Fix` (CR-005). Round 3: `Design Impact` (CR-004, resolved by SR-011 / IR-003). Round 2 passed; round 1 was `Local Fix` for CR-001…CR-003, now resolved.
 
 ## Recommended Recipient
 
-- Solution Designer (`Design Impact`, CR-004), the recipient `get_handoff_rules` returns for it. API/E2E and the implementation engineer are told that the CRR-002 Pass is superseded (the user agreed to this before the re-check).
+- Implementation engineer (`Local Fix`, CR-005), the recipient `get_handoff_rules` returns for an implementation-owned fix. A Targeted Delta Review follows, then API/E2E.
 
 ## Residual Risks
 
@@ -343,16 +370,16 @@ These are for API/E2E, not findings:
 
 ## Latest Authoritative Result
 
-- Review Decision: `Fail`. This supersedes CRR-002's Pass, which was made under the earlier skill.
-- Review Entry Point: `Implementation Review` (round 3, `Full Re-Audit` under skill `6050a4c`)
+- Review Decision: `Fail`
+- Review Entry Point: `Implementation Review` (round 4, `Targeted Delta Review` of IR-003 under skill `6315efa`)
 - Supported Product Scenario Gate: `Pass`
 - Material-Premise Gate: `Pass`
 - Score: overall 9.8/10 across eleven categories.
-  - Dependency Graph And Direction: 8 (CR-004, Medium).
-  - Every other category: 10.
+  - Ownership Clarity And Boundary Encapsulation: 8 (CR-005, Medium).
+  - Every other category: 10 (Dependency Graph And Direction is back to 10: CR-004 resolved).
 - Failure Origin: N/A
-- Recommended Recipient: Solution Designer (`Design Impact`).
+- Recommended Recipient: implementation engineer (`Local Fix`).
 - Notes:
-  - Behavior, ownership, spines, data, interfaces, files, naming, legacy, cleanup and tests are unchanged from CRR-002 (code HEAD `e7ebf6a440`).
-  - Both recorded deviations: `Pass — deviation recorded, reason holds`.
-  - After the design revision and the move: a Targeted Delta Review of CR-004. It will rerun the module-graph comparison and check the boundary test's plain rule.
+  - IR-003's move is correct: one file and its key moved, eight importers repointed, the boundary tests made plain, and the frozen migration copy untouched.
+  - Its checks are reused (IMP-12 on `6760481505`): typecheck at the baseline; 3,736 tests passed; the 2 failures are environment-only (`spawnSync pnpm ENOENT`; `tracked-imports` timing out at 5 s while passing in 5.4 s on its own).
+  - After the CR-005 fix: a Targeted Delta Review of the two stores and their tests, then the handoff to API/E2E.
