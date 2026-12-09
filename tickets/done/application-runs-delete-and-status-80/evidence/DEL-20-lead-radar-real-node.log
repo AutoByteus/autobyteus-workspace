@@ -1,0 +1,85 @@
+# autobyteus-80 delivery DR-002 (2026-12-09): Lead Radar real-node suites before the 1.1.0 tag
+# Lead Radar bbf2ced (fresh clone, release file from npm run package:release); server: autobyteus-80 autobyteus-server-ts dist (no server source change since db89ac26d3; equals v1.5.16-beta.2's server source)
+# Commands: RUN_LEAD_RADAR_E2E=1 AUTOBYTEUS_SERVER_DIR=<autobyteus-80>/autobyteus-server-ts npx vitest run tests/e2e/lead-radar.e2e.test.ts --no-watch; then the same with setpriv --bounding-set=-dac_override,-dac_read_search --inh-caps=-dac_override,-dac_read_search for tests/e2e/search-deletion.e2e.test.ts
+# Look for: lead-radar 'Tests  1 failed | 14 passed (15)', the failure API-17 'Timed out after 120000 ms waiting for: search … to finish' (FU-010, same as API-80-08 on head and base); search-deletion 'Tests  6 passed (6)'
+
+== lead-radar.e2e.test.ts 18:15:09 commit bbf2ced
+
+ RUN  v3.2.7 /tmp/ab80-del/lr/clone
+
+(node:25407) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+stdout | tests/e2e/lead-radar.e2e.test.ts > Lead Radar in a real AutoByteus node > API-32: a page that reads during every step of six searches never gets an error, and each search ends done
+API-32: 294 page reads, 0 refused by the node itself with "database is locked" (FU-005)
+
+ ❯ tests/e2e/lead-radar.e2e.test.ts (15 tests | 1 failed) 360151ms
+   ✓ Lead Radar in a real AutoByteus node > API-10: the release file installs Lead Radar and nothing else; the node shows its five settings, and the Tavily key is required 203ms
+   ✓ Lead Radar in a real AutoByteus node > API-11: invalid settings are refused and change nothing; a search with a bad target, no site or no key writes no row, in that order 70ms
+   ✓ Lead Radar in a real AutoByteus node > API-12: a Tavily search with custom settings reads the page, finds posts by group, and gives checked leads, a company and drafts that follow the settings  1196ms
+   ✓ Lead Radar in a real AutoByteus node > API-14: Tavily outcomes: a refused key, no credits, a vanished key, one request of two failing, and a service that does not answer  33565ms
+   ✓ Lead Radar in a real AutoByteus node > API-15: the tools refuse at the real boundary, in the designed order, and an empty list needs the searches behind it  1402ms
+   ✓ Lead Radar in a real AutoByteus node > API-16: without a Tavily key no search starts: the refusal names the key, and nothing is written, run or called 294ms
+   × Lead Radar in a real AutoByteus node > API-17: an agent that gives up, an agent that stops early and a provider that fails each end the search with their own reason 122929ms
+     → Timed out after 120000 ms waiting for: search 2f874838-cc8d-4588-b415-1413cdbc3d4e to finish
+   ✓ Lead Radar in a real AutoByteus node > API-18: Stop ends the search at once, frees the run, and a late tool call changes nothing  3257ms
+   ✓ Lead Radar in a real AutoByteus node > API-19: a search keeps the settings it started with when they are changed while it runs  631ms
+   ✓ Lead Radar in a real AutoByteus node > API-20: draft decisions are saved, and a restart of AutoByteus with a search running fails that search and keeps the rest  13493ms
+   ✓ Lead Radar in a real AutoByteus node > API-21: a slow search of about three minutes ends by the monitor's callbacks long after startSearch returned  167010ms
+   ✓ Lead Radar in a real AutoByteus node > API-31: writes by the agent's tools, the user's Stop and the monitor wait for a reader of the database instead of failing  1431ms
+   ✓ Lead Radar in a real AutoByteus node > API-32: a page that reads during every step of six searches never gets an error, and each search ends done  3103ms
+   ✓ Lead Radar in a real AutoByteus node > API-13: the Tavily key is in no file, response, log, model request or package the run produced, and only Tavily got it 65ms
+   ✓ Lead Radar in a real AutoByteus node > API-22: removing the package removes the key from the vault, and a re-import reads it as not set 79ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/e2e/lead-radar.e2e.test.ts > Lead Radar in a real AutoByteus node > API-17: an agent that gives up, an agent that stops early and a provider that fails each end the search with their own reason
+Error: Timed out after 120000 ms waiting for: search 2f874838-cc8d-4588-b415-1413cdbc3d4e to finish
+ ❯ waitFor tests/e2e/support/harness.ts:32:38
+     30|     const value = await probe();
+     31|     if (value) return value;
+     32|     if (Date.now() > deadline) throw new Error(`Timed out after ${time…
+       |                                      ^
+     33|     await sleep(everyMs);
+     34|   }
+ ❯ runSearch tests/e2e/support/harness.ts:264:17
+ ❯ tests/e2e/lead-radar.e2e.test.ts:536:35
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 14 passed (15)
+   Start at  18:15:10
+   Duration  360.55s (transform 131ms, setup 0ms, collect 147ms, tests 360.15s, environment 0ms, prepare 65ms)
+
+exit=1
+== search-deletion.e2e.test.ts (setpriv) 18:21:11
+
+ RUN  v3.2.7 /tmp/ab80-del/lr/clone
+
+(node:26920) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+stdout | tests/e2e/search-deletion.e2e.test.ts > Deleting a search on a real AutoByteus node (autobyteus-80) > API-80-06: when the node cannot remove the run's folder the delete is refused with its message and the search stays; deleting again after it recovers completes
+API-80-06 refusal {"status":500,"body":{"detail":"Run 'lead_radar_1a4a4bc85f604f198d8c29a14a0c2db8' was removed from history, but filesystem cleanup failed. Run the history repair script if cleanup is needed."}}
+
+stdout | tests/e2e/search-deletion.e2e.test.ts > Deleting a search on a real AutoByteus node (autobyteus-80) > API-80-06: when the node cannot remove the run's folder the delete is refused with its message and the search stays; deleting again after it recovers completes
+API-80-06 between {"binding":{"status":"TERMINATED","terminated_at":"2026-12-09T18:21:25.590Z","agent_run_id":"lead_radar_1a4a4bc85f604f198d8c29a14a0c2db8"},"folders":["memory/agents/lead_radar_1a4a4bc85f604f198d8c29a14a0c2db8"],"listed":false,"inActivity":true,"platform":{"__autobyteus_application_run_lookup":1,"__autobyteus_run_bindings":1,"__autobyteus_run_binding_members":0,"__autobyteus_execution_event_journal":2}}
+
+stdout | tests/e2e/search-deletion.e2e.test.ts > Deleting a search on a real AutoByteus node (autobyteus-80) > API-80-07: a working search's run shows its real status live, refuses commands, and shows the ended status afterwards
+API-80-07 live frames {"liveTypes":["SEGMENT_START","SEGMENT_CONTENT_BATCH","SEGMENT_END","TOOL_EXECUTION_STARTED","TOOL_LOG","TOOL_EXECUTION_SUCCEEDED","ASSISTANT_COMPLETE","TURN_COMPLETED","AGENT_STATUS","AGENT_INPUT_STATE"],"statuses":["running","idle","initializing","idle","offline","offline"],"runStatus":["RUN_STATUS_SNAPSHOT:running","RUN_STATUS_CHANGED:idle","RUN_STATE_CHANGED:idle","RUN_STATUS_CHANGED:initializing","RUN_STATE_CHANGED:initializing","RUN_STATUS_CHANGED:idle","RUN_STATE_CHANGED:idle","RUN_STATUS_CHANGED:offline","RUN_STATE_CHANGED:offline"]}
+
+ ✓ tests/e2e/search-deletion.e2e.test.ts (6 tests) 16265ms
+   ✓ Deleting a search on a real AutoByteus node (autobyteus-80) > API-80-01: a done search goes with its leads, drafts, companies, Tavily rows and its run everywhere; another search stays; deleting again changes nothing  1266ms
+   ✓ Deleting a search on a real AutoByteus node (autobyteus-80) > API-80-02: a failed search goes with its run  838ms
+   ✓ Deleting a search on a real AutoByteus node (autobyteus-80) > API-80-03: a stopped search goes with its run  727ms
+   ✓ Deleting a search on a real AutoByteus node (autobyteus-80) > API-80-05: a running search with its run view open is stopped, then goes with its run; the view does not show it running; the model's late reply brings nothing back  1359ms
+   ✓ Deleting a search on a real AutoByteus node (autobyteus-80) > API-80-06: when the node cannot remove the run's folder the delete is refused with its message and the search stays; deleting again after it recovers completes  809ms
+   ✓ Deleting a search on a real AutoByteus node (autobyteus-80) > API-80-07: a working search's run shows its real status live, refuses commands, and shows the ended status afterwards  1742ms
+
+ Test Files  1 passed (1)
+      Tests  6 passed (6)
+   Start at  18:21:11
+   Duration  16.58s (transform 116ms, setup 0ms, collect 130ms, tests 16.26s, environment 0ms, prepare 45ms)
+
+exit=0
+== end 18:21:28

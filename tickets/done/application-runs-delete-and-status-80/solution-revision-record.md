@@ -205,3 +205,9 @@
 - Lead Radar: merged to `main` with `^0.1.3`, version 1.1.0, as DEC-004 says. No Lead Radar release.
 - Superseded the same day: the user asked for the beta now and waived Codex ("Waive codex please I have no codex tokens now"). His yes, relayed by `/project_task_manager`, also covers SDK 0.1.3 and, since deleting searches needs it, the Lead Radar 1.1.0 release. DEC-009 is updated, and DEC-004's "no Lead Radar release" is amended.
 
+### DEC-010 note (2026-12-09)
+
+- Delivery reported that Lead Radar's own release gate (one real search with a real Tavily key) cannot be met on this machine. The beta and SDK 0.1.3 are not affected and continue. Delivery merges the Lead Radar commit to `main` once 0.1.3 is on npm, and does not tag or release Lead Radar without an answer.
+- Asked the user, with a recommendation of (a), waiving the gate as for 1.0.1. Waiving a project's release gate is the user's call. Status: Decided.
+- The user answered: "If we need to release lead radar then do the release". It is needed (DEC-009), so it is decided (a): release 1.1.0 without the real search, after the real-node suite on beta.2 and the fresh-clone checks. Residual: no live Tavily or model run of 1.1.0. The agent's prompt and tools are unchanged.
+

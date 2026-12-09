@@ -1,0 +1,46 @@
+# autobyteus-80 delivery DR-002 (2026-12-09): v1.5.16-beta.2 rollout (tag commit cdf5dac896, pushed 16:43:31Z)
+# Look for: Desktop, Android, Server Docker success; iOS failure = 'Archive And Upload To App Store Connect' cancelled with 'The job was not acquired by Runner of type hosted even after multiple attempts' (Platform), rerun queued then cancelled on the user's word (FU-015); 27 assets; every latest*.yml after the six autobyteus-server-* files
+
+Desktop Release run 48352663028: success (2026-12-09T16:43:33Z .. 2026-12-09T17:16:50Z)
+Android APK Release run 48352663244: success (2026-12-09T16:43:33Z .. 2026-12-09T16:54:16Z)
+Server Docker Release run 48352663159: success (2026-12-09T16:43:33Z .. 2026-12-09T16:54:33Z)
+iOS App Store Connect Release run 48352663161: cancelled (2026-12-09T16:43:33Z .. 2026-12-09T18:00:26Z)
+
+## iOS jobs (attempt 2 = the rerun, cancelled)
+Archive And Upload To App Store Connect: cancelled 2026-12-09T17:49:44Z .. 2026-12-09T18:00:26Z
+Resolve iOS Release Metadata: success 2026-12-09T16:43:36Z .. 2026-12-09T16:45:06Z
+Validate iOS Publish Secrets: success 2026-12-09T17:30:02Z .. 2026-12-09T17:33:48Z
+Build And Test iOS App: success 2026-12-09T16:50:18Z .. 2026-12-09T17:29:59Z
+attempt 1: "Build And Test iOS App" success (39m 41s, also shown on the run page); annotation (attempt 1 job 148514855828): The job was not acquired by Runner of type hosted even after multiple attempts
+
+## Release assets (createdAt, name)
+2026-12-09T16:54:11Z	AutoByteus_personal_android-1.5.16-beta.2-release.apk
+2026-12-09T16:54:11Z	AutoByteus_personal_android-1.5.16-beta.2-release.apk.sha256
+2026-12-09T16:54:14Z	autobyteus-server-1.5.16-beta.2-linux-arm64.tar.gz
+2026-12-09T16:54:15Z	autobyteus-server-1.5.16-beta.2-linux-x64.tar.gz
+2026-12-09T16:54:21Z	autobyteus-server-1.5.16-beta.2-linux-arm64.json
+2026-12-09T16:54:23Z	autobyteus-server-1.5.16-beta.2-linux-arm64.json.sig
+2026-12-09T16:54:24Z	autobyteus-server-1.5.16-beta.2-linux-x64.json
+2026-12-09T16:54:25Z	autobyteus-server-1.5.16-beta.2-linux-x64.json.sig
+2026-12-09T17:16:15Z	AutoByteus_personal_linux-arm64-1.5.16-beta.2.AppImage
+2026-12-09T17:16:15Z	AutoByteus_personal_linux-arm64-1.5.16-beta.2.AppImage.release.json
+2026-12-09T17:16:15Z	AutoByteus_personal_linux-arm64-1.5.16-beta.2.AppImage.release.json.sig
+2026-12-09T17:16:15Z	AutoByteus_personal_linux-x64-1.5.16-beta.2.AppImage
+2026-12-09T17:16:15Z	AutoByteus_personal_linux-x64-1.5.16-beta.2.AppImage.release.json
+2026-12-09T17:16:15Z	AutoByteus_personal_linux-x64-1.5.16-beta.2.AppImage.release.json.sig
+2026-12-09T17:16:15Z	AutoByteus_personal_macos-arm64-1.5.16-beta.2.dmg
+2026-12-09T17:16:15Z	AutoByteus_personal_macos-arm64-1.5.16-beta.2.dmg.blockmap
+2026-12-09T17:16:15Z	AutoByteus_personal_macos-arm64-1.5.16-beta.2.zip
+2026-12-09T17:16:15Z	AutoByteus_personal_macos-arm64-1.5.16-beta.2.zip.blockmap
+2026-12-09T17:16:15Z	AutoByteus_personal_macos-x64-1.5.16-beta.2.dmg
+2026-12-09T17:16:15Z	AutoByteus_personal_macos-x64-1.5.16-beta.2.dmg.blockmap
+2026-12-09T17:16:15Z	AutoByteus_personal_macos-x64-1.5.16-beta.2.zip
+2026-12-09T17:16:15Z	AutoByteus_personal_macos-x64-1.5.16-beta.2.zip.blockmap
+2026-12-09T17:16:15Z	AutoByteus_personal_windows-1.5.16-beta.2.exe
+2026-12-09T17:16:46Z	latest-linux-arm64.yml
+2026-12-09T17:16:46Z	latest-linux.yml
+2026-12-09T17:16:46Z	latest-mac.yml
+2026-12-09T17:16:46Z	latest.yml
+
+## Docker Hub tag
+1.5.16-beta.2 sha256:6c451e6588ceb3f0bfa2a0b3f4e223c7397d86c0586c7c8bdb7a5f93538c41b8 2026-12-09T16:51:29.504981Z
