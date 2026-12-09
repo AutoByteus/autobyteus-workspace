@@ -219,7 +219,8 @@ Done right after this record's push, only for what delivery or this ticket creat
   accidental `autobyteus-app dev --help` run of PRL-6), holding the sample's database in the removed ticket worktree.
 - No computer container, and no volume, network or image of this Task is left. The founder's nodes and other containers
   were not touched.
-- Still there: the merged branch `codex/autobyteus-computers-752` on `AutoByteus/autobyteus-skills` (not asked for).
+- The merged branch `codex/autobyteus-computers-752` (`1e8ccfc`) on `AutoByteus/autobyteus-skills` deleted, on the PM's
+  request; `main` lacked none of its commits.
 
 ## Final Status
 
