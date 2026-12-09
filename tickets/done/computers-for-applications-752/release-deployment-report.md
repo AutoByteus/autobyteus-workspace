@@ -3,23 +3,27 @@
 ## Release / Publication / Deployment Scope
 
 Finalization into `personal`; then the next AutoByteus beta that carries this change; then Application SDK 0.1.4 (npm).
-No deployment and no node update.
+No deployment and no node update by delivery. **All done: both are published.**
 
 ## Project Release Guide
 
 - Release guide path and revision: `RELEASE.md` as on `origin/personal` `5aa4842d0e`
-- Deviations from the guide and why: none so far. No build-only release run: the change touches no release workflow,
-  Windows or Linux packaging, runner image, build step or gate; API/E2E ran the fresh-start build.
+- Deviations from the guide and why: (1) the beta was tagged with the Codex smoke rows failing, under the founder's
+  waiver (below). (2) `verify-packed --registry` ran with corepack 0.37.0 from a scratch folder, because this Mac's 0.34.0
+  cannot start pnpm 12 (FU-752-04). No build-only release run: the change touches no release workflow, Windows or Linux
+  packaging, runner image, build step or gate; API/E2E ran the fresh-start build.
 - Proposed guide fixes: PRL-1 (`DESIGN.md`) and PRL-2 to PRL-6 (`TESTING.md`) in `project-rule-lessons.md`; the owner
   decides. From delivery: add `python3 scripts/check_licensing.py` to the checks a ticket that adds a package or a
-  `LICENSE` runs before review (`TESTING.md`); this one was first run at delivery.
+  `LICENSE` runs before review (`TESTING.md`); this one was first run at delivery. In `RELEASE.md`, desktop signing
+  readiness: say that the check accepts only a `github.com` origin URL, so a checkout whose origin uses an SSH host alias
+  runs it with a process-only `GIT_CONFIG_*` `insteadOf` rewrite.
 
 ## Handoff Summary
 
 - Handoff summary artifact: `handoff-summary.md`
 - Handoff summary status: `Updated`
 - Delivery revision record: `delivery-revision-record.md`
-- Current delivery revision ID: `DR-002`
+- Current delivery revision ID: `DR-003`
 
 ## Initial Delivery Integration Refresh
 
@@ -113,11 +117,16 @@ live Codex run was checked; the same was true of `v1.5.16-beta.2`.
 
 ## Ticket State Transition
 
-- Ticket moved to `tickets/done/computers-for-applications-752`: `Yes`, in the commit that follows this report
+- Ticket moved to `tickets/done/computers-for-applications-752`: `Yes` (`d05c22c84a`)
 
 ## Version / Tag / Release Commit
 
-Pending (the beta and SDK 0.1.4 follow the merge).
+| What | Value |
+| --- | --- |
+| Beta | `v1.5.16-beta.3`, annotated tag on release commit `67b8e7e0bf` (`scripts/desktop-release.sh beta --no-push`; only `autobyteus-web/package.json` changed) |
+| Application SDK | `application-sdk-v0.1.4`, annotated tag on merge `ff74d9becc` (version commit `529194a63f`) |
+
+The release commit carries the machine's default git identity, not the delivery identity of earlier release commits.
 
 ## Repository Finalization
 
@@ -135,6 +144,41 @@ Pending (the beta and SDK 0.1.4 follow the merge).
 - Pipelines on the ticket branch: Application SDK Release (verify only; publish skipped): run 48091508855 at
   `992277351e` and run 48393390832 at `dda891f69a` (`evidence/delivery/DEL-10-sdk-verify-ci-dda891f69a.txt`)
 
+## Release / Publication / Deployment
+
+- Applicable: `Yes`
+- PM's go: given for `211d405d3e`; `personal` had not moved and no run was in flight when the beta was tagged
+
+### Beta v1.5.16-beta.3
+
+| Workflow | Run | Result |
+| --- | --- | --- |
+| Android APK Release | 48400379930 | success |
+| Server Docker Release | 48400380278 | success; `autobyteus/autobyteus-server:1.5.16-beta.3` (amd64, arm64), `:beta` moved to it |
+| Desktop Release | 48400380470 | success; every `latest*.yml` is newer than the six server package files |
+| iOS App Store Connect Release | 48400381780 | success on attempt 2 |
+
+- GitHub pre-release with 27 assets (`evidence/release/REL-05-beta-rollout.txt`).
+- **iOS attempt 1 failure:** job "Build And Test iOS App": `xctest (14157) encountered an error (The test runner hung
+  before establishing connection.)`; no test failed and the release changes no iOS file. Classification: platform
+  (`RELEASE.md` names this message). Action: `gh run rerun 48400381780 --failed`; the rerun passed
+  (`evidence/release/REL-04-ios-attempt-1.txt`).
+- Beta notes: the generated line (it came twice; one removed) under a "Known gaps" section naming the missing Codex check.
+  No ticket in this release needs an action from users.
+
+### Application SDK 0.1.4
+
+- Dry run on `codex/application-sdk-0.1.4`: run 48400565819, `verify` passed (`REL-03-sdk-dry-run.txt`). Compatibility
+  row: manifest 5, frontend SDK 6, backend definition 7, backend bundle 1, minimum AutoByteus 1.5.16-beta.3; the
+  developer docs now name 0.1.4.
+- Tag run 48413551117: `verify` and `publish` passed. npm shows 0.1.4 as `latest` for the four packages; each
+  `dist.integrity` equals the run's tarball; `verify-packed --registry` passed from the tagged commit
+  (`REL-06-sdk-0.1.4-published.txt`). `verify` on `personal` for the same commit (run 48413536178) passed.
+
+### Rollout
+
+No node was updated by delivery. Desktop installs with beta updates on are offered the beta.
+
 ## Release Notes Summary
 
 - Release notes artifact: `release-notes.md`
@@ -150,3 +194,23 @@ Pending (the beta and SDK 0.1.4 follow the merge).
 
 No migration. Reverting the merge removes the feature; going back with computer events already in an application's
 journal was not tested. A published SDK version cannot be withdrawn: a bad one is deprecated and fixed by a new one.
+
+## Post-Finalization Cleanup
+
+Done right after this record's push, only for what delivery or this ticket created:
+
+- Ticket worktree `autobyteus-worktrees/computers-for-applications-752` and the skills worktree
+  `autobyteus-skills-worktrees/autobyteus-computers-752`; the delivery worktree and scratch folder `/tmp/del752`; the
+  release smoke's temp log folder.
+- Local branches of the ticket, the finalize branches and `codex/application-sdk-0.1.4`.
+- Left on purpose: the remote branches `codex/computers-for-applications-752` and `codex/application-sdk-0.1.4`; the
+  skills branch (pull request open); API/E2E's `/tmp/a752` (theirs).
+
+## Final Status
+
+- Verification complete: `Yes`
+- Repository finalization complete: `Yes`
+- Applicable release/deployment/rollout complete or not required: `Yes` (beta.3 and SDK 0.1.4 published)
+- Applicable safe cleanup complete or not required: `Yes` (right after this record's push; the terminal message confirms)
+- Unresolved blocker: none
+- Successful terminal package eligible for return: `Yes`, after the cleanup

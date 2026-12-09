@@ -7,4 +7,4 @@
 - Stopping or removing an app, or deleting one of its runs from the app, now also removes the computers those agents created.
 - An app sees only the computers its own agents created, never yours or another app's.
 - All agents and apps share the limit of four computers and four screens at a time. What you sign in to inside a computer is gone when that computer is removed.
-- For app developers: computers need an Application SDK newer than 0.1.3. An app run on its own, outside AutoByteus, has no computers.
+- For app developers: computers need Application SDK 0.1.4 or newer. An app run on its own, outside AutoByteus, has no computers.

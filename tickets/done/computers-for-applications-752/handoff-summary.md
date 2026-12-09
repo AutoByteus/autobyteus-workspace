@@ -2,7 +2,8 @@
 
 ## State
 
-**Verified; merging, then releasing.** Results of the merge and the two releases are in `release-deployment-report.md`.
+**Delivered and released.** Merged into `personal`; `v1.5.16-beta.3` and Application SDK 0.1.4 are published
+(`release-deployment-report.md`).
 
 - `task_size` Large, `architectural_risk` High, reviewed route (architecture review ARCH-REV-005, code review CRR-007,
   test review CRR-008).
@@ -37,11 +38,12 @@ app (I opened its Control screenshot: `example.com/cfa752control` in the compute
 - `COMPUTER_REMOVED_WHILE_STARTING` and `COMPUTER_RUN_ENDED` not observed live (unit and integration tests; the second
   is also shown by IMP-27).
 - The live suite shortens the 30-minute idle limit to 3 minutes (allowed by AC-006).
-- Signing and notarization happen only in the release runs.
+- A live Codex run for this release: the founder waived the Codex rows of the release smoke check.
 
 ## Open After This Ticket
 
-- Pull request for the public `autobyteus-computers` skill (local commit `1e8ccfc`, pushed after the merge here).
-- Follow-ups in `follow-ups.md` (the Solution Designer owns the list): FU-752-04 (urgent as recorded; CI passed the same
-  step, so it is a problem of this Mac's corepack as far as seen), 07, 02, 05, 01, 03, 06, 08.
-- Proposed project-rule changes in `project-rule-lessons.md` (PRL-1 to PRL-6); the rule files are unchanged.
+- `AutoByteus/autobyteus-skills#15` (the `autobyteus-computers` skill) waits for the founder's merge.
+- Follow-ups in `follow-ups.md` (the Solution Designer owns the list). FU-752-04 is recorded as urgent: the same step
+  passed on CI and, here, with corepack 0.37.0, so it is this Mac's corepack 0.34.0 as far as seen.
+- Proposed project-rule changes in `project-rule-lessons.md` (PRL-1 to PRL-6) and in the release report; the rule files
+  are unchanged.
