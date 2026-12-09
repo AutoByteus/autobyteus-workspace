@@ -7,6 +7,7 @@
 | SR-001 | Requirements | Initial coherent baseline (Task autobyteus-80) | N/A | N/A | Approved (within the direction; DEC-004 open with the user) | BEH-001…007, REQ-001…009, AC-001…011 | Requirements approved; design next |
 | SR-002 | Design | Architecture design complete | N/A | Requirements approved, no design | Design Ready; Architecture Design Complete (Large / High) | All; evidence-only updates to ASM-001 and UNK-001/002 | Sent to architecture review |
 | SR-003 | Requirements + Design | User scope change DEC-007: one run machinery for app and user runs | N/A | SR-002 Ready, in review (paused) | Requirements Approved (REQ-010, REQ-011, AC-012…018, SCN-007…014, DEC-008); design Ready; Architecture Design Complete (Large / High) | UC-006; REQ-005, REQ-006 realization; REQ-010, REQ-011 | Sent to architecture review with `handoff-sr-003.md` |
+| SR-004 | Design (+ requirements wording) | User-requested self-check of the design; ARCH-REV-001 Fail; updated design principles 18/19 | AR-001…AR-005 | SR-003 Ready, review Fail | Requirements Approved (AC-006, AC-014, SCN-010 wording only); design Ready; Architecture Design Complete (Large / High) | REQ-002, REQ-010, REQ-011 realization; UC-006 | Sent to architecture review with `handoff-sr-004.md` |
 
 ## Revision Entries
 
@@ -78,3 +79,27 @@
 - Downstream impact: SR-002's review is superseded; the reviewer reviews SR-003
 - Remaining gaps: DEC-004 (release order) open with the user, delivery only; UNK-003 confirmed by a test in implementation
 - Next action: architecture review
+
+### SR-004 — Self-check, architecture review round 1, one owner per fact
+
+- Phase and classification: Design Impact (AR-001…AR-005) plus the user-requested self-check; requirements wording aligned with preserved behavior (no intended behavior changed)
+- Triggering evidence: the user (2026-12-09): "i meant you have your design spec right? and design spec has soemthing need to be removed, and also data flow spines shows the use case end to end spine, also check whether ownership have overlapping or not"; `design-review-report.md` ARCH-REV-001 (Fail, 9.2; categories 1, 2, 4 below 9); the team's design principles updated the same morning (Principles 2, 3, 4, 14, 18, 19; Example 12)
+- Triggering finding IDs: AR-001 (High), AR-002 (High), AR-003 (Medium), AR-004 (Low), AR-005 (Low)
+- Prior authoritative status: SR-003 design Ready; review Fail
+- Current status: `design-spec.md` Ready at SR-004; `use-case-spines.md` restructured to the new records; requirements Approved at SR-004 (wording)
+- IDs affected: AC-006 (how "not found" is reported), AC-014 and SCN-010 (binding recovery restores app runs idle, as today); DS-012, DS-018, DS-019, DS-004 revised; DS-021…DS-024 added; U20, U21 added
+- What changed, by finding:
+  - Self-check (8 findings, `use-case-spines.md` §8): one admission owner (the scope); the profile kind derived once and stamped (`executionProfileKind`); every run service built by the supervisor, the platform gets `ApplicationRunAccess`; no per-kind manager API; spines with two owners split; the publication instances recorded as a deviation; removal list completed; overstated claims corrected.
+  - AR-001: SR-002's deletion design carried into the spec (contract, identities, invariants, order, idempotence, examples, validation, interfaces, files, examples, tradeoffs, risks, guidance).
+  - AR-002: the collaboration exclusion has one owner, `RunningAgents` (`isOutsideCollaboration`; `statusesOf` leaves app runs out); the router and busy-run recorder ask it; cross-run delivery and the peer receiver are covered through `rootOf`; indirect readers classified (investigation fourth pass); before/after tests replace UNK-003.
+  - AR-003: binding recovery named on DS-012; attach-before-`recoverAfterListen` is an invariant tested in both hosts; AC-014/SCN-010 wording aligned.
+  - AR-004: another app's binding ID resolves as unknown; stated in the spec and AC-006.
+  - AR-005: investigation inventory completed.
+  - Overlap check Pass 2 (new): SR-002's host liveness check (`isLive`) is a second owner of "a run must not be live to be deleted"; the history catalogs already own it (`agent-run-history-catalog-service.ts:275`, `team-run-history-catalog-service.ts:137,183`) and see app runs after the merge; `isLive` dropped.
+  - New records per the updated principles: use cases with status, area, owner descriptions under fixed headings, existing-owner search, overlap check in passes, change inventory with Keep, the walk.
+- Approval: AC-006/AC-014/SCN-010 wording changes describe preserved behavior (no intended behavior changed); approval carries over (Solution Designer within the direction); the user is informed in the conversation
+- Behavior-defining supplements: None
+- Design/review basis: `design-spec.md` SR-004 with `use-case-spines.md` SR-004
+- Classification: task_size Large, architectural_risk High (unchanged)
+- Handoff: `/architecture_reviewer` with `handoff-sr-004.md`
+- Remaining gaps: DEC-004 (release order) open with the user, delivery only; nothing built or run for the merge itself (the walk is on paper, each step names the test that proves it)
