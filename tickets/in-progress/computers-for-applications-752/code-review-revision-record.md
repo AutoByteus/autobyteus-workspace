@@ -9,6 +9,7 @@
 | CRR-003 | `api-e2e-test-review-report.md` | API/E2E Test Review, API-REV-001 | Pass (CRR-002) | Pass | TR-001 (non-blocking) |
 | CRR-004 | `code-review-report.md` | Implementation Review (Full Re-Audit), IR-003 | Pass (CRR-002) | Fail (Local Fix) | CR-002, CR-003 |
 | CRR-005 | `code-review-report.md` | Implementation Review (Targeted Delta), IR-004 | Fail | Pass | CR-002 ✓, CR-003 ✓ |
+| CRR-006 | `code-review-report.md` | Implementation Review (Targeted Delta), IR-005 | Pass | Pass | — |
 
 ## Revision Entries
 
@@ -164,4 +165,33 @@ None.
   - C-03; FU-752-07; FU-752-03;
   - `computer-manager.ts` at 499 lines;
   - live AC-012 and a CFA rerun on the merged tree are API/E2E's.
+
+### CRR-006 — Targeted delta review of IR-005 (DEC-009, the demo's licence)
+
+- Canonical review report updated: `code-review-report.md` (section "Round 5" and Latest Authoritative Result)
+- Review entry point and round: Implementation Review, round 5
+- Review scope: `Targeted Delta Review` of `git show 947ce5d1b7` (the demo's `package.json` licence field, its deleted `LICENSE`; no source code)
+- Triggering role, report path, and finding or case IDs: `/implementation_engineer`, `implementation-handoff.md` (IR-005; IMP-30, IMP-31)
+- Relevant solution revision IDs: DEC-009 (Release 2, addition)
+- Relevant architecture-review revision IDs: N/A
+- Relevant implementation revision IDs: IR-005
+- Relevant API/E2E revision IDs: N/A
+- Relevant delivery revision IDs: N/A
+- Prior authoritative result: Pass (CRR-005)
+- Current authoritative result: Pass
+- What changed in the review result and why: the demo is now AGPL-3.0-only, which matches `LICENSING.md:15` and `check_licensing.py` (the demo is not an Apache component). No other Apache claim is left in the demo. The licensing check passes (IMP-31), and the package is valid (IMP-30).
+- Supported product scenario / material-premise basis changes: none.
+
+#### Prior Finding Resolution
+
+| Finding ID | Prior Status | Current Status | Related Revision References | Verification Evidence |
+| --- | --- | --- | --- | --- |
+| — | — | — | — | no open finding before this round |
+
+- New or remaining finding IDs: none
+- Material score or classification changes: none (10.0)
+- Recommended recipient: `/api_e2e_engineer`, then the informational notice to `/implementation_engineer`
+- Remaining risks or uncertainty:
+  - as in CRR-005;
+  - docs line: the Apache SDK READMEs point to the AGPL demo.
 

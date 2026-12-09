@@ -22,6 +22,21 @@
 - Prior Review Round Reviewed: CRR-002 (Pass, 623b7706bb); CRR-003 (test review, Pass)
 - Delivery revision reviewed: DEL-09 (base-refresh Local Fix)
 
+## Round 5 — Targeted Delta Review of IR-005 (CRR-006)
+
+- Scope: `git show 947ce5d1b7`.
+  - `applications/computer-desk/package.json`: `"license": "Apache-2.0"` → `"AGPL-3.0-only"`.
+  - `applications/computer-desk/LICENSE` (the Apache-2.0 text) deleted.
+  - Handoff and evidence.
+  - No source code changed.
+- Basis: DEC-009, the founder's decision, given in `handoff-implementation.md` "Release 2, addition". `LICENSING.md`, `check_licensing.py` and the other two samples stay unchanged, as instructed.
+- **Consistent with the repository's licensing rules.**
+  - `LICENSING.md:15` licenses everything not listed as Apache-2.0 as AGPL-3.0-only under the root `LICENSE`. The demo is not in `APACHE_COMPONENTS` (`check_licensing.py:35-44`), so the expected value is AGPL (`:145`).
+  - `git grep -i 'apache|license|licence'` in the demo at 947ce5d1b7 finds only the new `package.json` line.
+  - IMP-31: "Licensing is consistent." (9512 files). IMP-30: the demo typechecks, packs, and the package is valid.
+- Observation, not a finding: the two Apache-2.0 SDK READMEs list the demo's README as the computers example (`autobyteus-application-backend-sdk/README.md:147`, `autobyteus-application-frontend-sdk/README.md:65`). DEC-009 chose AGPL. A docs line for delivery's sync: say that the demo is AGPL-3.0-only, unlike the Apache sample applications.
+- Scores unchanged: every category 10. Result: **Pass**.
+
 ## Round 4 — Targeted Delta Review of IR-004 (CRR-005)
 
 - Scope: `git show 0fe9f0888c`. It touches three sources (the relay comment, the host service's deps type and import, and the production argument in `create-application-orchestration-services.ts`), three test construction sites, and `follow-ups.md`. Nothing else changed.
@@ -203,7 +218,7 @@ None new. ARCH-REV-004's premises (team members are covered by `hasActiveRun`, a
 
 ## Recommended Recipient
 
-- `/api_e2e_engineer` (round 4 Pass), followed by the informational notice to `/implementation_engineer`.
+- `/api_e2e_engineer` (round 5 Pass), followed by the informational notice to `/implementation_engineer`.
 
 ## Residual Risks
 
@@ -217,14 +232,13 @@ None new. ARCH-REV-004's premises (team members are covered by `hasActiveRun`, a
 
 ## Latest Authoritative Result
 
-- Review Decision: **Pass** (round 4, CRR-005). IR-004 resolved CR-002 and CR-003. Round 3's full re-audit stands: SR-004, SR-005, the merge resolution, the dependency graph and the tests.
+- Review Decision: **Pass** (round 5, CRR-006). IR-005 changes only the demo's licence (DEC-009), consistently. The round 3 re-audit and round 4 delta stand.
 - Review Entry Point: Implementation Review (Targeted Delta Review)
 - Supported Product Scenario Gate: Pass; Material-Premise Gate: Pass
 - Score: overall 10.0/10; every category 10; no open finding
 - Recommended Recipient: `/api_e2e_engineer`
 - Notes:
-  - For API/E2E:
-    - live AC-012 coverage (the probe package needs a delete query);
-    - a rerun of CFA-01..10 on the merged tree.
-  - A live `COMPUTER_RUN_ENDED` depends only on timing, so the integration test is its proof.
+  - Round 4's API/E2E notes stand: live AC-012 coverage, and a CFA rerun on the merged tree.
+  - IR-005 adds no code for API/E2E to exercise.
+  - Docs line for delivery: the SDK READMEs point to the demo, which is AGPL-3.0-only.
   - Residual risks and doc lines are above.
