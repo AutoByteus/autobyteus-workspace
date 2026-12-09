@@ -1,0 +1,64 @@
+# IMP-13 (IR-004, CRR-004 CR-005)
+# commit: db89ac26d3 (tests ran on the identical tree just before the commit)
+# environment: Linux 6.12 (linuxkit), Node v22.23.5, running as root
+# date: 2026-12-09
+
+## 1. The journal table is named only by its owner (the frozen migration copies are excluded: they are frozen history)
+# command: git grep -n -E "__autobyteus_execution_event_journal|hasJournalTable" -- autobyteus-server-ts/src ":(glob,exclude)autobyteus-server-ts/src/app-data-migrations/**/frozen/**"
+autobyteus-server-ts/src/application-orchestration/stores/application-execution-event-journal-store.ts:16:    CREATE TABLE IF NOT EXISTS __autobyteus_execution_event_journal (
+autobyteus-server-ts/src/application-orchestration/stores/application-execution-event-journal-store.ts:54:          '__autobyteus_execution_event_journal',
+autobyteus-server-ts/src/application-orchestration/stores/application-execution-event-journal-store.ts:59:  return tableNames.has("__autobyteus_execution_event_journal")
+autobyteus-server-ts/src/application-orchestration/stores/application-execution-event-journal-store.ts:70:  db.prepare(`DELETE FROM __autobyteus_execution_event_journal WHERE launch_request_id = ?`).run(launchRequestId);
+autobyteus-server-ts/src/application-orchestration/stores/application-execution-event-journal-store.ts:119:      `INSERT INTO __autobyteus_execution_event_journal (
+autobyteus-server-ts/src/application-orchestration/stores/application-execution-event-journal-store.ts:184:        `UPDATE __autobyteus_execution_event_journal
+autobyteus-server-ts/src/application-orchestration/stores/application-execution-event-journal-store.ts:199:        `UPDATE __autobyteus_execution_event_journal
+autobyteus-server-ts/src/application-orchestration/stores/application-execution-event-journal-store.ts:227:        `UPDATE __autobyteus_execution_event_journal
+autobyteus-server-ts/src/application-orchestration/stores/application-execution-event-journal-store.ts:286:           FROM __autobyteus_execution_event_journal
+(git grep exit 0)
+
+## 2. The binding store reaches the journal through a static import
+# command: git grep -n "journal" -- autobyteus-server-ts/src/application-orchestration/stores/application-run-binding-store.ts
+autobyteus-server-ts/src/application-orchestration/stores/application-run-binding-store.ts:9:import { deleteLaunchRequestJournalEvents } from "./application-execution-event-journal-store.js";
+autobyteus-server-ts/src/application-orchestration/stores/application-run-binding-store.ts:268:   * Deletes one binding with its member rows and its event journal rows (the journal names a binding by its launch
+
+## 3. Store tests (the binding-deletion tests kept, the new journal-store tests)
+# command: npx vitest run tests/unit/application-orchestration/application-execution-event-journal-store.test.ts tests/unit/application-orchestration/application-run-binding-store.test.ts tests/unit/application-orchestration/application-execution-event-journal-recovery.test.ts tests/integration/application-orchestration/application-run-binding-deletion.integration.test.ts --reporter=verbose
+ ✓ tests/unit/application-orchestration/application-run-binding-store.test.ts > ApplicationRunBindingStore current-schema projection > does not create platform state while reading an absent binding catalog 21ms
+ ✓ tests/unit/application-orchestration/application-run-binding-store.test.ts > ApplicationRunBindingStore current-schema projection > deletes a binding with its member rows; nothing to delete and no journal table yet are no-ops (autobyteus-80 UC-002) 54ms
+ ✓ tests/unit/application-orchestration/application-run-binding-store.test.ts > ApplicationRunBindingStore current-schema projection > writes only the current summary shape while retaining the private physical role constant 52ms
+ ✓ tests/unit/application-orchestration/application-run-binding-store.test.ts > ApplicationRunBindingStore current-schema projection > projects an old superset without rewriting it and rejects missing retained identity 270ms
+ ✓ tests/unit/application-orchestration/application-run-binding-store.test.ts > ApplicationRunBindingStore current-schema projection > reads record D as DONE from a table made before the column, and adds the column when it writes D 261ms
+ ✓ tests/unit/application-orchestration/application-run-binding-store.test.ts > ApplicationRunBindingStore current-schema projection > keeps record D to DONE, STOPPED or FAILED 55ms
+ ✓ tests/unit/application-orchestration/application-execution-event-journal-recovery.test.ts > application execution-event journal recovery > does not create platform or journal state while inspecting absent recovery state 25ms
+ ✓ tests/unit/application-orchestration/application-execution-event-journal-recovery.test.ts > application execution-event journal recovery > leaves an existing database without journal state byte-for-byte unchanged 19ms
+ ✓ tests/unit/application-orchestration/application-execution-event-journal-recovery.test.ts > application execution-event journal recovery > reads an appended pending record through a new read-only store without changing SQLite bytes 234ms
+ ✓ tests/unit/application-orchestration/application-execution-event-journal-recovery.test.ts > application execution-event journal recovery > projects old binding and producer supersets, then dispatches and acknowledges them 123ms
+ ✓ tests/unit/application-orchestration/application-execution-event-journal-recovery.test.ts > application execution-event journal recovery > lets lifecycle restart recovery reach ready and dispatch an existing pending event 122ms
+ ✓ tests/unit/application-orchestration/application-execution-event-journal-recovery.test.ts > application execution-event journal recovery > lets reload/reentry dispatch existing journal state once the application is active again (autobyteus-296) 112ms
+ ✓ tests/integration/application-orchestration/application-run-binding-deletion.integration.test.ts > an application deletes its binding and runs (autobyteus-80 UC-002) > deletes a finished search's binding: its run removed, then its lookup rows, then its binding and journal rows; the feed is told 90ms
+ ✓ tests/integration/application-orchestration/application-run-binding-deletion.integration.test.ts > an application deletes its binding and runs (autobyteus-80 UC-002) > ends a running search's binding first (its run stopped, RUN_TERMINATED journaled), then deletes it 84ms
+ ✓ tests/integration/application-orchestration/application-run-binding-deletion.integration.test.ts > an application deletes its binding and runs (autobyteus-80 UC-002) > deletes a team binding: the team run removed, its member's lookup and member rows gone 84ms
+ ✓ tests/integration/application-orchestration/application-run-binding-deletion.integration.test.ts > an application deletes its binding and runs (autobyteus-80 UC-002) > resolves with nothing changed for a repeated delete, an unknown ID and another app's binding (AC-006) 135ms
+ ✓ tests/integration/application-orchestration/application-run-binding-deletion.integration.test.ts > an application deletes its binding and runs (autobyteus-80 UC-002) > rejects with the history's reason when the run cannot be removed; the binding stays, and a later delete finishes it 93ms
+ ✓ tests/unit/application-orchestration/application-execution-event-journal-store.test.ts > ApplicationExecutionEventJournalStore: deleting one launch request's events (autobyteus-80 UC-002) > does nothing, and creates no journal, before the application's first event 46ms
+ ✓ tests/unit/application-orchestration/application-execution-event-journal-store.test.ts > ApplicationExecutionEventJournalStore: deleting one launch request's events (autobyteus-80 UC-002) > deletes only that launch request's events, inside the caller's transaction 73ms
+      Tests  19 passed (19)
+exit 0
+
+## 4. Mutation: the guard `if (!hasInitializedJournalState(db)) return;` removed from deleteLaunchRequestJournalEvents (restored afterwards)
+# command: npx vitest run tests/unit/application-orchestration/application-execution-event-journal-store.test.ts tests/unit/application-orchestration/application-run-binding-store.test.ts
+     × deletes a binding with its member rows; nothing to delete and no journal table yet are no-ops (autobyteus-80 UC-002)
+     × does nothing, and creates no journal, before the application's first event
+Error: no such table: __autobyteus_execution_event_journal
+      Tests  2 failed | 6 passed (8)
+
+## 5. Typecheck gate
+[typecheck] production errors: 0; test-file errors: 871 in 284 files (baseline 871 in 284 files)
+[typecheck] PASS
+gate exit 0
+
+## 6. Suites (server dist rebuilt: build exit 0)
+# command: npx vitest run tests/unit/application-orchestration tests/integration/application-orchestration tests/integration/application-backend tests/architecture/application-framework-boundaries.test.ts
+ Test Files  42 passed (42)
+      Tests  222 passed (222)
+suites exit 0

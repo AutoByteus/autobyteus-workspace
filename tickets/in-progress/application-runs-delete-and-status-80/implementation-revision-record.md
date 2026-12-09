@@ -9,6 +9,7 @@ The current code and `implementation-handoff.md` remain authoritative. This reco
 | IR-001 | Architecture Reviewer, `design-review-report.md`, round 8 (ARCH-REV-008 Pass for SR-010) | N/A (build items AR-014, AR-016, AR-017 implemented) | `Initial Baseline` | SR-001…SR-010; ARCH-REV-001…ARCH-REV-008; CRR, API-REV, DR: N/A | Steps 1–7 implemented and checked; ready for code review |
 | IR-002 | Code Reviewer, `code-review-report.md`, CRR-001 (Fail, Local Fix) | CR-001, CR-002, CR-003 | `Local Fix` | CRR-001; SR, ARCH-REV unchanged; API-REV, DR: N/A | All three fixed in `e7ebf6a440`; ready for the Targeted Delta Review |
 | IR-003 | Code Reviewer, `code-review-report.md`, CRR-003 (Fail, CR-004 Design Impact), answered by SR-011; Architecture Reviewer, ARCH-REV-009 (Pass, AR-018 Low) | CR-004, AR-018 | `Design Impact` (built from the revised design) | CRR-003; SR-011; ARCH-REV-009; API-REV, DR: N/A | Built in `6760481505`; no new two-way module pair against base; ready for code review |
+| IR-004 | Code Reviewer, `code-review-report.md`, CRR-004 (Fail, Local Fix) | CR-005 | `Local Fix` | CRR-004; SR, ARCH-REV unchanged; API-REV, DR: N/A | Fixed in `db89ac26d3`; ready for the Targeted Delta Review |
 
 ## Revision Entries
 
@@ -120,4 +121,31 @@ The current code and `implementation-handoff.md` remain authoritative. This reco
   - The typecheck gate passes at the 871 baseline.
   - 3,736 tests pass across the affected suites. The 2 failures come from this environment: `pnpm` is missing, and `tracked-imports` times out at 5 s while the check itself passes in 5.4 s.
 - Next recipient or routing: Code Reviewer, by `get_handoff_rules`.
+- Remaining limitations or risks: as IR-001.
+
+### IR-004 — CRR-004 Local Fix: the event journal's owner deletes its own rows (CR-005)
+
+- Triggering role, report path, and round: Code Reviewer, `/home/autobyteus/workspace/autobyteus-80/tickets/in-progress/application-runs-delete-and-status-80/code-review-report.md`, CRR-004 (reviewed `6760481505`).
+- Triggering finding IDs: CR-005 (Medium: `deleteBinding` wrote the event journal's table itself and repeated its table check in `hasJournalTable`).
+- Classification: `Local Fix`.
+- Prior authoritative result: IR-003, CRR-004 Fail.
+- Current authoritative result: fixed in platform commit `db89ac26d3`.
+- Related solution revision IDs: N/A (SR-011 unchanged).
+- Related architecture-review revision IDs: N/A (ARCH-REV-009 unchanged).
+- Related code-review revision IDs: `CRR-004`.
+- Related API/E2E and delivery revision IDs: N/A.
+- Why this implementation revision is recorded: the reviewer's Local Fix for CR-005.
+- Approved behavior or requirement IDs affected: UC-002 / DS-004 (binding, members and journal rows deleted in one transaction). The behavior is unchanged; only the owner of the journal delete moves.
+- Implementation delta:
+  - `application-execution-event-journal-store.ts`: new exported `deleteLaunchRequestJournalEvents(db, launchRequestId)`. It runs in the caller's open transaction and returns at once when `hasInitializedJournalState(db)` is false.
+  - `application-run-binding-store.ts`: `deleteBinding` calls it inside `withExistingTransaction`, after reading the binding's `launch_request_id`, before deleting members and the binding. `hasJournalTable` and the inline journal SQL are removed. The new import is one-way within `application-orchestration/stores`; the journal store does not import the binding store.
+  - New `tests/unit/application-orchestration/application-execution-event-journal-store.test.ts` with two tests: no journal yet (nothing created); one launch request's events deleted and another's kept, a rolled-back transaction keeping every row, and a repeated delete as a no-op. The binding-deletion tests are kept unchanged.
+  - `docs/modules/application_orchestration.md`: the deletion paragraph names the journal's delete.
+- Changed files or areas: the 4 files in `db89ac26d3`.
+- Local validation and result: IMP-13, Pass.
+  - Only the journal store names the journal table in `src` (frozen migration copies aside).
+  - 19 targeted tests pass; with the journal guard removed, 2 fail with `no such table`.
+  - The typecheck gate passes at the 871 baseline; `dist` rebuilt.
+  - 222 tests in 42 files pass across orchestration, the application backend and the boundary tests.
+- Next recipient or routing: Code Reviewer (Targeted Delta Review), by `get_handoff_rules`.
 - Remaining limitations or risks: as IR-001.
