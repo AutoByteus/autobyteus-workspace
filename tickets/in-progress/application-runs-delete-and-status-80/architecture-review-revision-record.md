@@ -6,6 +6,7 @@
 | --- | --- | --- | --- | --- | --- | --- |
 | ARCH-REV-001 | Round 1, `handoff-sr-003.md` | SR-003 (SR-002 paused, no result) | N/A | Fail | 9.2; categories 2 and 4 at 7 | AR-001, AR-002, AR-003, AR-004, AR-005 |
 | ARCH-REV-002 | Round 2, `handoff-sr-004.md` | SR-004 | Fail | Pass | 9.6; categories 1, 4, 6 and 10 at 9 (Low only) | AR-001…AR-005 resolved; AR-006, AR-007, AR-008, AR-009 new (Low) |
+| ARCH-REV-003 | Round 3, `handoff-sr-005.md` | SR-005 | Pass | Fail | 9.7; category 4 at 8 | AR-006…AR-009 resolved; AR-010 new (Medium), AR-011 and AR-012 new (Low) |
 
 ## Revision Entries
 
@@ -79,3 +80,46 @@ None
   - The merge has been read, not built.
   - Team-run removal is not prototyped.
   - FU-003 (urgent, outside this ticket).
+
+### ARCH-REV-003 — Third review: SR-005 (one run service, one publisher, no behavior by absence)
+
+- Canonical design review report: `tickets/in-progress/application-runs-delete-and-status-80/design-review-report.md`
+- Review round and trigger: round 3. The Solution Designer's Architecture Design Complete for SR-005 (`handoff-sr-005.md`, commit `448109d6fa`; Large / High), a design-only revision after the ARCH-REV-002 Pass.
+- Triggering role, report path, and finding IDs: Solution Designer; answers AR-006…AR-009 and removes SR-004's recorded deviations under the renumbered Principles 8 and 13.
+- Relevant solution revision IDs: SR-005 (supersedes SR-004). Requirements unchanged, Approved at SR-004.
+- Prior authoritative decision: Pass (ARCH-REV-002).
+- Current authoritative decision: Fail (Design Impact).
+- What changed in the review result:
+  - SR-005's main changes hold against the code:
+    - one `AgentRunService` and one `TeamRunService` with required routing (the scope's instances differed only in the stub, the missing routing and the exists-only admission);
+    - the stub removed (the root manager refuses app runs from the record, written before activation);
+    - `…AsOwner` for the scope's two terminate calls, which removes the loop;
+    - one publisher, whose non-live relay comes from the run's profile;
+    - app teams admitted by the process `DefinitionAdmissionService`;
+    - `applicationHost` required.
+  - New Medium AR-010: the same app-run visibility reaches `AgentRunHistoryService` through `composeCollaboration`'s optional `applicationRunVisibility`, which the standalone host does not pass, and both history services keep silent `?.` no-ops. The U19 parity claim and the Pass 4 "Fixed" row do not hold for this seam.
+  - New Low AR-011: "`runRows` built by the supervisor" would make `agent-execution` import `application-platform`.
+  - New Low AR-012: Pass 4 and §4.4 cite the old principle number 18 for the overlap check (now 10).
+
+#### Prior Finding Resolution
+
+| Finding ID | Prior Status | Current Status | Related Revision References | Verification Evidence |
+| --- | --- | --- | --- | --- |
+| AR-006 | Open (Low) | Resolved | SR-005; `design-spec.md` Dependency Rules | `ApplicationRunAccess` members listed exactly with their users. Where `runRows` is built is a new point (AR-011) |
+| AR-007 | Open (Low) | Resolved | SR-005; `use-case-spines.md` §2, examples | Profile writer and scope row corrected; examples for Stop, root eligibility and deletion order match the code |
+| AR-008 | Open (Low) | Resolved | SR-005; Interface Boundary Mapping | `executionProfileKindOf(agentRunId)` is `RunningAgents`' read, distinct from `profileKindOf(config)` |
+| AR-009 | Open (Low) | Resolved | SR-005; `use-case-spines.md` U22 / DS-025 (l.203-207) | SCN-014 has its use case, spine, walk row and test |
+
+- New or remaining finding IDs: AR-010 (Medium, category 4), AR-011 (Low, category 4), AR-012 (Low, category 10).
+- Material classification changes: None.
+- Score change: 9.6 → 9.7.
+  - Category 1: 9 → 10 (AR-009 resolved).
+  - Category 4: 9 → 8 (AR-006 resolved; AR-010 Medium and AR-011 Low new).
+  - Category 6: 9 → 10 (AR-008 resolved).
+  - Category 10: 9 → 9 (AR-007 resolved; AR-012 new).
+  - The others are unchanged at 10.
+- Recommended recipient: Solution Designer.
+- Remaining risks or uncertainty:
+  - A valid real application team must still pass the process scan; test with a real package.
+  - The late host answers "not an application's run" before binding and after release; unchanged and within Principle 13's conditions.
+  - The merge has been read, not built; team-run removal is not prototyped; FU-003 is Task autobyteus-82.
