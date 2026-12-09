@@ -1,5 +1,28 @@
 # API/E2E Test Review Report: Computers for applications (autobyteus-752)
 
+## Round 2 — API-REV-002 (CRR-008)
+
+- Trigger: `/api_e2e_engineer`, API-REV-002 Pass at 95%, commit `d8d513f0ce` on `e166880cf2`.
+- Changed durable tests (`git show d8d513f0ce -- . ':!tickets'`):
+  - `application-computers-live.e2e.test.ts`: CFA-11 (AC-012), the `nodeComputerIds` helper, and the header list;
+  - `build-package.mjs`: the backend query `deleteBinding` (`context.agentExecution.delete`, then `get`).
+- Prior findings rechecked: TR-001 was corrected by delivery in `992277351e`, so it is resolved.
+
+| Check | Result | Evidence / Notes |
+| --- | --- | --- |
+| Scenario names | Pass | The CFA-11 name states the trigger and outcome; the header lists it in suite order |
+| Assertions prove requirements | Pass | AC-012's outcomes, read as soon as the delete resolves: container gone; node records lose exactly that ID (the count the limit uses); page, backend and Studio lists empty of it; stream 4404; exactly `[["COMPUTER_READY", null]]` after 5 s (no `COMPUTER_REMOVED`, `run_deleted` unreported); a repeated delete answers the same |
+| Fixture reuse | Pass | `deleteBinding` follows the probe backend's query pattern; `nodeComputerIds` matches `lastUsedAt`'s read of the test's own runtime root (no route exposes the node's count) |
+| Isolation / determinism | Pass | When CFA-11 runs, appA has no other computer (CFA-06 left none), so `before − 1` holds. The absence check waits 5 s, and CFA-04 shows removal events arrive within that. Cleanup is still by exact name (`appAgentComputer` adds to `seen`). Run 2 is authoritative; run 1 was invalidated by a server rebuild during the run, recorded as an environment fault. |
+| Coherent file | Pass | Same surface |
+| No stale tests | Pass | — |
+| Agrees with evidence | Pass | `evidence/API-L01-L14-cfa-r2/CFA-11.json` matches the assertions. The starting, failure, ended-binding and `COMPUTER_RUN_ENDED` cases stay with IMP-27, as CRR-005 said. |
+| Independent scenario | Pass | AC-012 (approved) |
+| Real trigger | Pass | A real agent `create_computer` call, then the backend's public `agentExecution.delete` |
+
+- Findings: none. Follow-ups added: none.
+- Result: **Pass**. API-REV-002 validated `e166880cf2`. IR-006 (`269868385a`, type-only, reviewed in CRR-007) came after it, so the package goes to delivery once API/E2E has confirmed IR-006.
+
 ## Review Meta
 
 - Review Round: 1
@@ -69,16 +92,15 @@ Judgements asked by API/E2E:
 
 ## Latest Authoritative Result
 
-- Result: `Pass`
-- Changed durable test paths reviewed: the five above
-- Unresolved finding IDs: TR-001 (non-blocking)
-- Recommended Recipient: `delivery_engineer`
+- Result: `Pass` (round 2, CRR-008)
+- Changed durable test paths reviewed: `application-computers-live.e2e.test.ts` (CFA-11, `nodeComputerIds`), `build-package.mjs` (`deleteBinding`)
+- Unresolved finding IDs: none (TR-001 resolved in 992277351e)
+- Recommended Recipient: `delivery_engineer`, after API/E2E confirms IR-006 (type-only, after this round)
 - Notes:
-  - For delivery's doc sync:
-    - the skill refusal table lacks `COMPUTER_REMOVED_WHILE_STARTING` (CRR-001 C-06);
-    - an optional docs note on reconciling with `list()` after a restart or an interrupted removal (C-03, a residual risk);
-    - docs "Versions" refers to an SDK release row after 0.1.2 that does not exist yet (DEC-006);
-    - TR-001.
-  - API/E2E observations:
-    - a command's `ApplicationComputersError` reaches the page as 500;
-    - `COMPUTER_REMOVED_WHILE_STARTING` cannot be observed live.
+  - Docs lines for delivery from API/E2E:
+    - `docs/custom-application-development.md:624`: the version wording predates the merge;
+    - the SDK packages at 0.1.3 need a new version for DEC-006.
+  - Docs lines from CRR-006 and CRR-001:
+    - the Apache SDK READMEs point to the AGPL demo;
+    - the skill's refusal table: `COMPUTER_REMOVED_WHILE_STARTING`, `COMPUTER_RUN_ENDED`;
+    - the optional reconcile note (C-03).

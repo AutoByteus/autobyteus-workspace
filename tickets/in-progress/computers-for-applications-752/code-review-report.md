@@ -22,6 +22,35 @@
 - Prior Review Round Reviewed: CRR-002 (Pass, 623b7706bb); CRR-003 (test review, Pass)
 - Delivery revision reviewed: DEL-09 (base-refresh Local Fix)
 
+## Round 6 — Full Re-Audit of IR-006 (SR-006, CRR-007)
+
+- Scope: `git show 269868385a`.
+  - The new port `application-orchestration/domain/application-computer-removal.ts`.
+  - `ApplicationComputerService extends` the port; the Studio and standalone services take the moved types from it.
+  - Run control, catalog transition and the host service depend on `Pick<ApplicationComputerRemoval, …>`.
+  - The guard test `tests/architecture/application-computers-dependency-rules.test.ts`.
+  - One `agent-run-manager.test.ts` case, and the docs.
+  - Shared interface locations changed, so I reran every structural check on the changed files. Runtime code is unchanged (type-only), so CRR-004's behavior evidence stands.
+- **My review gap.**
+  - IR-001 created a direct module cycle: `application-orchestration → application-computers` (run control, catalog transition) and `application-computers → application-orchestration` (lookup store, ingress).
+  - CRR-001 judged direction only from `computers/`. CRR-004 compared module edges only between 45a8905c9a and ef8bee5dbf, not from the ticket's base, so it missed the cycle.
+  - The Solution Designer found it on its own walk (SR-006). The comparison must run from the ticket's base `7d7e6b621d`, not from the round's previous commit.
+- **Dependency graph (TypeScript parser, type-only imports included; base 7d7e6b621d → 38643717ad → ef8bee5dbf → 269868385a).**
+  - No `application-orchestration/** → application-computers/**` file edge remains.
+  - The port file, the service interface and the manager are in no file-level cycle.
+  - At module level (top folders), the base already had one 76-module strongly connected set. IR-001 grew it to 77 by adding `application-computers`, and it stays at 77 after SR-006.
+  - It closes only through third modules: `application-computers → application-orchestration → application-platform` or `→ application-engine` (pre-existing, e.g. `application-execution-event-dispatch-service.ts → application-engine-controller.ts`, `application-catalog-transition-service.ts → application-configuration-service.ts`), then back through 752's edges, which follow the spines (`application-platform/runtime/build-application-platform-runtime.ts → application-computers/*` composes the services; `application-engine/services/application-engine-context-capability-handler.ts → application-computer-service.ts`, the backend capability).
+  - Judgement: `Pass — deviation recorded, reason holds`. The design records it (Dependency Rules, AR-007), and the designer's FU-752-08 (architecture row) covers the pre-existing closing edges. 752's own edges all point from caller to owner and drive no part of another owner's sequence. The fix belongs to orchestration's pre-existing back edges into platform and engine, outside this ticket.
+- **Empty indirection check: Pass.** The port has two implementations through `ApplicationComputerService` (Studio, standalone). It solves a named problem: an interface declared beside its implementer closed a cycle (Principle 11's misplaced-piece case). It is placed with the owners that ask it.
+- **The guard test** checks the design's three forbidden edges with `ts.preProcessFile`, type-only imports included. The implementer showed it fails on the old import.
+- **The `isRunActive` premise.** An accepted `terminateAgentRun` resolves only after `hasActiveRun` is false, and a backend that stays active rejects. This closes AR-008.
+- **Checks reused.**
+  - IMP-32: typecheck at baseline.
+  - IMP-33: 96 files and 600 tests. The one failure was `tracked-imports`, because the port file was untracked.
+  - IMP-34: it passes now; the port file is tracked in 269868385a.
+- Every category stays at 10. Result: **Pass**.
+- Record note for the Solution Designer: `follow-ups.md` has two rows numbered FU-752-08 (one resolved, one open). The implementer flagged it.
+
 ## Round 5 — Targeted Delta Review of IR-005 (CRR-006)
 
 - Scope: `git show 947ce5d1b7`.
@@ -218,7 +247,7 @@ None new. ARCH-REV-004's premises (team members are covered by `hasActiveRun`, a
 
 ## Recommended Recipient
 
-- `/api_e2e_engineer` (round 5 Pass), followed by the informational notice to `/implementation_engineer`.
+- `/api_e2e_engineer` (round 6 Pass), followed by the informational notice to `/implementation_engineer`.
 
 ## Residual Risks
 
@@ -232,13 +261,12 @@ None new. ARCH-REV-004's premises (team members are covered by `hasActiveRun`, a
 
 ## Latest Authoritative Result
 
-- Review Decision: **Pass** (round 5, CRR-006). IR-005 changes only the demo's licence (DEC-009), consistently. The round 3 re-audit and round 4 delta stand.
-- Review Entry Point: Implementation Review (Targeted Delta Review)
-- Supported Product Scenario Gate: Pass; Material-Premise Gate: Pass
+- Review Decision: **Pass** (round 6, CRR-007). IR-006 removes the direct module cycle with an asker-owned port. The remaining module cycle closes only through pre-existing edges; that deviation is recorded and its reason holds. The `isRunActive` premise now has a test. Rounds 3–5 stand.
+- Review Entry Point: Implementation Review (Full Re-Audit, type-only change)
+- Supported Product Scenario Gate: Pass; Material-Premise Gate: Pass (AR-008 premise shown)
 - Score: overall 10.0/10; every category 10; no open finding
 - Recommended Recipient: `/api_e2e_engineer`
 - Notes:
-  - Round 4's API/E2E notes stand: live AC-012 coverage, and a CFA rerun on the merged tree.
-  - IR-005 adds no code for API/E2E to exercise.
-  - Docs line for delivery: the SDK READMEs point to the demo, which is AGPL-3.0-only.
-  - Residual risks and doc lines are above.
+  - API-REV-002 ran on e166880cf2, before IR-006. IR-006 changes no runtime code: types moved, plus tests.
+  - API/E2E decides what its rerun needs. A typecheck and build of the server, plus the changed tests, look sufficient.
+  - My review gap in CRR-001/CRR-004 is recorded above.

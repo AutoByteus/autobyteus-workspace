@@ -10,6 +10,8 @@
 | CRR-004 | `code-review-report.md` | Implementation Review (Full Re-Audit), IR-003 | Pass (CRR-002) | Fail (Local Fix) | CR-002, CR-003 |
 | CRR-005 | `code-review-report.md` | Implementation Review (Targeted Delta), IR-004 | Fail | Pass | CR-002 ✓, CR-003 ✓ |
 | CRR-006 | `code-review-report.md` | Implementation Review (Targeted Delta), IR-005 | Pass | Pass | — |
+| CRR-007 | `code-review-report.md` | Implementation Review (Full Re-Audit), IR-006 | Pass | Pass | — (review gap recorded) |
+| CRR-008 | `api-e2e-test-review-report.md` | API/E2E Test Review, API-REV-002 | Pass (CRR-003) | Pass | TR-001 ✓ |
 
 ## Revision Entries
 
@@ -194,4 +196,65 @@ None.
 - Remaining risks or uncertainty:
   - as in CRR-005;
   - docs line: the Apache SDK READMEs point to the AGPL demo.
+
+### CRR-007 — Full re-audit of IR-006 (SR-006: the removal port, the guard test, the `isRunActive` premise)
+
+- Canonical review report updated: `code-review-report.md` (section "Round 6" and Latest Authoritative Result)
+- Review entry point and round: Implementation Review, round 6
+- Review scope: `Full Re-Audit` of `git show 269868385a`. Shared interface locations changed; the change is type-only and moves no runtime code.
+- Triggering role, report path, and finding or case IDs: `/implementation_engineer`, `implementation-handoff.md` (IR-006; IMP-32..34)
+- Relevant solution revision IDs: SR-006
+- Relevant architecture-review revision IDs: ARCH-REV-005 (AR-007, AR-008)
+- Relevant implementation revision IDs: IR-006
+- Relevant API/E2E revision IDs: N/A (API-REV-002 ran before IR-006)
+- Relevant delivery revision IDs: N/A
+- Prior authoritative result: Pass (CRR-006)
+- Current authoritative result: Pass
+- What changed in the review result and why:
+  - The direct module cycle `application-orchestration ↔ application-computers` is gone. The port is placed with the owners that ask it and has two implementations, so it is not empty indirection.
+  - The module cycle that remains (77-module set; 76 on the base) closes only through pre-existing orchestration → platform/engine edges. The design records the deviation (AR-007, FU-752-08 architecture row), and its reason holds.
+  - The guard test pins the forbidden edges. The `isRunActive` premise has its test.
+  - Review gap: IR-001 created the direct cycle. CRR-001 and CRR-004 missed it because CRR-004 compared module edges from the previous round's commit, not from the ticket's base.
+- Supported product scenario / material-premise basis changes: the AR-008 premise is now shown by test.
+
+#### Prior Finding Resolution
+
+| Finding ID | Prior Status | Current Status | Related Revision References | Verification Evidence |
+| --- | --- | --- | --- | --- |
+| — | — | — | — | no open finding before this round |
+
+- New or remaining finding IDs: none
+- Material score or classification changes: none (10.0)
+- Recommended recipient: `/api_e2e_engineer`, then the informational notice to `/implementation_engineer`
+- Remaining risks or uncertainty:
+  - C-03, FU-752-03, FU-752-04, FU-752-05, FU-752-07;
+  - the FU-752-08 architecture row;
+  - the duplicate FU-752-08 numbering, which is the designer's.
+
+### CRR-008 — Proportional test-code review of API-REV-002
+
+- Canonical review report updated: `api-e2e-test-review-report.md` (section "Round 2" and Latest Authoritative Result)
+- Review entry point and round: API/E2E Test Review, round 2
+- Review scope: `N/A` (test review). The scope is `git show d8d513f0ce -- . ':!tickets'`: CFA-11, `nodeComputerIds` and `deleteBinding`.
+- Triggering role, report path, and finding or case IDs: `/api_e2e_engineer`, `api-e2e-execution-coverage-report.md` (API-L14, reruns API-L01..13, API-R01..07)
+- Relevant solution revision IDs: SR-004, SR-005
+- Relevant architecture-review revision IDs: ARCH-REV-004
+- Relevant implementation revision IDs: IR-005 (the code tested, e166880cf2)
+- Relevant API/E2E revision IDs: API-REV-002
+- Relevant delivery revision IDs: delivery's TR-001 fix 992277351e
+- Prior authoritative result: Pass (CRR-003)
+- Current authoritative result: Pass
+- What changed in the review result and why: CFA-11 proves AC-012 through the real backend delete. It reads the outcomes as soon as the delete resolves, checks that no event arrives within 5 s, and confirms a repeated delete finishes. The fixture query is minimal. TR-001 is resolved.
+- Supported product scenario / material-premise basis changes: none.
+
+#### Prior Finding Resolution
+
+| Finding ID | Prior Status | Current Status | Related Revision References | Verification Evidence |
+| --- | --- | --- | --- | --- |
+| TR-001 | Open, non-blocking | Resolved | delivery 992277351e | reported by API/E2E; the test header and loader were corrected outside this round's diff |
+
+- New or remaining finding IDs: none
+- Material score or classification changes: N/A
+- Recommended recipient: `/delivery_engineer` once API/E2E confirms IR-006 (code after this round). It is sent through `/api_e2e_engineer` with CRR-007.
+- Remaining risks or uncertainty: as in CRR-007.
 
