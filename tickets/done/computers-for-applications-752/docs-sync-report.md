@@ -3,10 +3,11 @@
 ## Scope
 
 - Ticket: autobyteus-752, `task_size` Large, `architectural_risk` High, reviewed route
-- Trigger: `/code_reviewer`, CRR-003 Pass (API/E2E test review) on `13dff7c4c4`
+- Trigger: round 1, `/code_reviewer` CRR-003 Pass; round 2, `/api_e2e_engineer` API-REV-003 Pass (`c203a92f5a`)
 - Bootstrap base reference: `origin/personal` `7d7e6b621d`
-- Integrated base reference used for docs sync: `origin/personal` `dc9113da0e` (merge `1f20f02568`)
-- Post-integration verification reference: `evidence/delivery/DEL-01` to `DEL-07`
+- Integrated base reference used for docs sync: round 1 `origin/personal` `dc9113da0e` (merge `1f20f02568`); round 2
+  `098398976e` (merge `45a8905c9a`) and `5aa4842d0e` (merge `f25b27bd0e`, tickets only)
+- Post-integration verification reference: `release-deployment-report.md`, rerun plan
 
 ## Why Docs Were Updated
 
@@ -32,11 +33,11 @@
 | `autobyteus-web/docs/application-bundle-iframe-contract.md` | Page base URLs | No change | Accurate |
 | `autobyteus-web/docs/applications.md` | Studio's application UI | No change | No Studio renderer source changed |
 | `GLOSSARY.md`, both SDK READMEs, `applications/computer-desk/README.md` | Changed by the implementation | No change | Accurate |
-| `LICENSING.md` | The licensing gate fails on the new sample | **Blocked** | Needs the owner's choice, below |
+| `LICENSING.md` | The licensing gate failed on the new sample in round 1 | No change | Resolved by DEC-009: the sample is AGPL-3.0-only, the repository's default |
 | `DESIGN.md` | Project rules | No change | PRL-1 is a proposal |
 | `TESTING.md` | Project rules; § Computers | No change | Its Computers rule still holds; PRL-2 to PRL-6 are proposals |
 | `RELEASE.md` | Project rules; SDK packages | No change | The SDK table row belongs to the SDK release (its step 2) |
-| Public skill `autobyteus-computers` (repository `AutoByteus/autobyteus-skills`) | Refusal table (CRR-001 C-06) | Updated, not pushed | Local commit `d8f0d7f` on `codex/autobyteus-computers-752`; a pull request follows the merge here |
+| Public skill `autobyteus-computers` (repository `AutoByteus/autobyteus-skills`) | Refusal table (CRR-001 C-06) | Updated, not pushed | Local commit `1e8ccfc` on `codex/autobyteus-computers-752` (round 2 added `COMPUTER_REMOVED_WHILE_STARTING` and `COMPUTER_RUN_ENDED`); a pull request follows the merge here |
 
 ## Docs Updated
 
@@ -49,6 +50,15 @@
 | `application_engine.md` | Capability | `context.computers`, its owner and error type | Missing capability |
 | `node_access_model.md` | Correction | The page's computer list and fourth WebSocket, owner only | "three WebSockets" was no longer true |
 | `remote_access.md` | Correction | The page computer list is an owner action | "application page routes" are no longer all open to a phone |
+
+Round 2 (commit `dda891f69a`), after DEC-009, DEC-010 and SDK 0.1.3:
+
+| Doc Path | What Changed | Why |
+| --- | --- | --- |
+| `docs/custom-application-development.md` § Computers | The sample is AGPL-3.0-only, unlike the other two; "Stop and removal" adds the deletion of a run; "Versions" says a release later than SDK 0.1.3 and AutoByteus 1.5.16-beta.2 | The licence; AC-012; 0.1.3 and v1.5.16-beta.2 were released without computers (API-R06) |
+| both SDK READMEs | The sample's link says AGPL-3.0-only | The READMEs are Apache and point at the sample (CRR-007) |
+
+The "Versions" bullet gets the concrete versions in the SDK 0.1.4 release commit, with the table row.
 
 Also corrected, test code (CRR-003 TR-001): the live suite's header cites AC-006 instead of `TESTING.md`; the idle
 loader's default and its hook's comment say 3, as the suite does.
@@ -71,14 +81,10 @@ CRR-003). Removing them would change reviewed test code for no behavior.
 
 ## Delivery Continuation
 
-- Result: `Blocked` (documentation is complete except the licensing entry)
-- Next delivery action: apply the owner's licence choice, then finalize
+- Result: `Updated`
+- Next delivery action: finalize, release
 - Notes: release notes are in `release-notes.md`.
 
 ## Blocked Or Escalated Follow-Up
 
-- Classification: `Requirement Gap` (the licence of a new component; neither requirements nor design say)
-- Recommended recipient: `/solution_designer`
-- Why docs could not be finalized truthfully: `applications/computer-desk` declares Apache-2.0, while `LICENSING.md`
-  says everything not listed as Apache-2.0 is AGPL-3.0-only. One of the two must change, and which is the copyright
-  holder's decision.
+None. The round 1 block (the sample's licence) was resolved by DEC-009.
