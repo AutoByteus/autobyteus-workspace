@@ -12,17 +12,18 @@ An application deletes the runs it started (Lead Radar's Delete); an application
 - Supplemental task artifacts: `use-case-spines.md` (spines, readers of live runs, §12 graph), `probes/` (SD-01), `follow-ups.md`
 - Design review report: `/home/autobyteus/workspace/autobyteus-80/tickets/in-progress/application-runs-delete-and-status-80/design-review-report.md` (review commit `b693afd1de`)
 - Architecture review revision record: `/home/autobyteus/workspace/autobyteus-80/tickets/in-progress/application-runs-delete-and-status-80/architecture-review-revision-record.md`
-- Triggering rework report: N/A (initial implementation)
+- Triggering rework report: Code Reviewer, `code-review-report.md` and `code-review-revision-record.md`, CRR-001 (Fail, Local Fix; review commit `01d11fc36f`)
 
 ## Current Implementation Summary
 
-- Implementation cycle: `Initial`
+- Implementation cycle: `Rework` (IR-002, after CRR-001)
 - Implementation revision record: `/home/autobyteus/workspace/autobyteus-80/tickets/in-progress/application-runs-delete-and-status-80/implementation-revision-record.md`
-- Current implementation revision ID: `IR-001`
+- Current implementation revision ID: `IR-002`
 - Related solution revision IDs: `SR-001`…`SR-010`
 - Related architecture-review revision IDs: `ARCH-REV-001`…`ARCH-REV-008`
-- Related code-review, API/E2E, delivery revision IDs: `N/A`
-- Triggering finding IDs: `N/A`. The ARCH-REV-008 build items, AR-014, AR-016 and AR-017, are implemented.
+- Related code-review revision IDs: `CRR-001`
+- Related API/E2E and delivery revision IDs: `N/A`
+- Triggering finding IDs: CR-001, CR-002, CR-003 (CRR-001). IR-001 implemented the ARCH-REV-008 build items AR-014, AR-016 and AR-017.
 
 Commits:
 
@@ -30,7 +31,7 @@ Commits:
 | --- | --- | --- |
 | Platform `autobyteus-80-application-run-lifecycle` (target `personal`) | `a32722eb86` | Step 1: one `AgentRunManager`; the run's record picks its execution profile (General / Application) |
 | Platform | `876021724b` | Steps 2–4: one run machinery for apps (`ProcessRunSupervisor`, `ApplicationRunAccess`, profile builder replaces the kernel builder); app runs outside the node's collaboration (`RunningAgents`) |
-| Platform | `d8cabc0fef`, `29015e6148` (fixture type) | Steps 5–6: studio observes app runs (SD-01); `agentExecution.delete(bindingId)`; feed revision; web store; docs. ARCH-REV-008 type moves and boundary tests; UC-019 test |
+| Platform | `d8cabc0fef`, `29015e6148` (fixture type), `e7ebf6a440` (CRR-001 fixes) | Steps 5–6: studio observes app runs (SD-01); `agentExecution.delete(bindingId)`; feed revision; web store; docs. ARCH-REV-008 type moves and boundary tests; UC-019 test |
 | Lead Radar `autobyteus-80-delete-searches` (target `main`) | `932b5ca` | Step 7: `deleteSearch` command, `SearchDeletionService`, Delete button |
 
 Not committed, on purpose: `autobyteus-application-*/dist/` and `autobyteus-application-devkit/dist/` (local builds for the checks), `applications/brief-studio/dist/`, server `dist/`, and Lead Radar's `node_modules` link.
@@ -84,6 +85,10 @@ Not committed, on purpose: `autobyteus-application-*/dist/` and `autobyteus-appl
   - `process-run-supervisor-input.ts` and `collaboration-composition.ts` (input types);
   - `tests/architecture/application-framework-boundaries.test.ts`.
 - Web: `stores/runningApplicationsStore.ts`, `services/runningApplications/runningApplicationsFeed.ts`, `types/runningApplications.ts`.
+- IR-002 (CRR-001):
+  - `run-history/services/published-artifact-projection-service.ts`, `services/published-artifacts/published-artifact-projection-store.ts` and `published-artifact-snapshot-store.ts` (CR-002);
+  - `run-history/services/agent-run-history-service.ts` (CR-001);
+  - `docs/modules/application_orchestration.md`, `application_engine.md`, `standalone_agent_run_root.md`, `DESIGN.md` and two test comments (CR-003).
 - Test fixture: `tests/fixtures/application-agent-run-fixtures.ts` (Lead Radar's working run on the real machinery; shared by SD-01 and UC-019).
 
 ## Important Assumptions
@@ -110,8 +115,11 @@ Not committed, on purpose: `autobyteus-application-*/dist/` and `autobyteus-appl
 
 - Backward-compatibility mechanisms introduced: `None`
 - Legacy old-behavior retained in scope: `No`. Removed: the kernel builder, `APPLICATION_HOST_STANDALONE_RUNS`, the runtime count add-on, and the stub relay.
-- Dead code in the touched files and modules removed: `Yes`. The test-only `memoryRecorder` manager option was removed (step 1).
-- Dead code found elsewhere, added to `follow-ups.md`: FU-007 (`getPublishedArtifactProjectionService()` has no caller).
+- Dead code in the touched files and modules removed: `Yes`.
+  - The test-only `memoryRecorder` manager option was removed (step 1).
+  - CRR-001 CR-002 (IR-002): `getPublishedArtifactProjectionService()`, `getPublishedArtifactProjectionStore()` and `getPublishedArtifactSnapshotStore()` are removed with their caches. This change had removed the publisher's defaults, their last live callers. `PublishedArtifactProjectionService` now takes its four collaborators as required options, with type imports only.
+  - CR-001: the orphaned `NO_APPLICATION_RUNS` comment is removed.
+- Dead code found elsewhere, added to `follow-ups.md`: none open. FU-007 was moved into this ticket by CRR-001 and is done in IR-002.
 - Shared structures remain tight: `Yes`. `ApplicationRunRemoval` is a `Pick` of the two history services; `LiveApplicationRunOwnershipReader` holds one method, and the service's own reader extends it.
 - Canonical shared design guidance reapplied: `Yes`
 - Deviations from the planned design, each with its reason:
@@ -161,6 +169,7 @@ Environment for every row: Linux 6.12 (linuxkit), Node v22.23.5, running as root
 | IMP-08b | Lead Radar backend: `tsc -p /tmp/ar80/lr-tc/tsconfig.json` (its `tsconfig.json` with the SDK packages mapped to the local builds), then `tsc -p tsconfig.json` with the published 0.1.2 | Lead Radar `932b5ca`; SDK from `d8cabc0fef` | as above | Lead Radar backend against the new SDK type | UC-001, AC-011 | Pass (local SDK); fails with the published 0.1.2 only on `delete`, as expected until 0.1.3 | `evidence/IMP-08b-lead-radar-backend-typecheck.txt` | `backend typecheck (local SDK) exit 0`; with 0.1.2: `Property 'delete' does not exist on type 'ApplicationAgentExecution'` |
 | IMP-09 | Real `renderDetail` and `styles.css` bundled with esbuild into a static page, opened in a browser tab, screenshotted, buttons clicked by script | Lead Radar `932b5ca` | as above, Chromium tab | the Delete button and the detail header | UC-001 | Pass, after one fix | `evidence/IMP-09-lead-radar-detail-header-before-fix.png`, `evidence/IMP-09-lead-radar-detail-header-after-fix.png`, `evidence/IMP-09-lead-radar-render-setup.txt` | before: "Deleting…" row dropped below the title; after: actions stay top right in all four states; `{"afterDisabled":"none","afterEnabled":"clicked",…}` |
 | IMP-10 | `npx vitest run tests/integration/application-orchestration tests/integration/run-history tests/unit/services/agent-streaming/application-run-status-sd01.test.ts tests/unit/workspaces/workspace-removal-guard.test.ts --reporter=verbose` | `29015e6148` | as above | deletion order and idempotence, refusal message, SD-01, UC-019 | UC-002, UC-003, UC-004, UC-019; AC-005, AC-006, AC-010 | Pass | `evidence/IMP-10-deletion-and-observation-tests.txt` | `Tests  34 passed (34)`, including `after: one run manager; the view gets the run's real status…` and `autobyteus-80 UC-019: blocks removal while an application's run uses the workspace` |
+| IMP-11 | IR-002 checks. Greps for the removed getters and the stale names (`git grep … -- . ":!tickets"`); `NODE_OPTIONS=--max-old-space-size=4096 node ./scripts/typecheck.mjs`; `npx vitest run tests/unit/run-history/services/published-artifact-projection-service.test.ts tests/unit/services/published-artifacts tests/unit/run-history tests/unit/standalone-application-host/host-session-renewal-wiring.test.ts tests/architecture/application-framework-boundaries.test.ts tests/integration/application-backend/brief-studio-imported-package.integration.test.ts tests/unit/agent-execution --reporter=verbose` | `e7ebf6a440` | as above | the projection service and stores, the publication service, run history, agent execution, the boundary tests, the Brief Studio imported package | CR-001, CR-002, CR-003 | Pass | `evidence/IMP-11-crr-001-fixes.txt` | both greps `(git grep exit 1 — 1 means no match…)`; `[typecheck] PASS`; `Tests  2504 passed \| 9 skipped (2513)`; the two changed tests' `✓` lines |
 
 Mutation checks done during implementation without a saved log, for code review's information:
 - SD-01 fails when the app branch in `agent-stream-handler.ts` is removed.

@@ -7,6 +7,7 @@ The current code and `implementation-handoff.md` remain authoritative. This reco
 | Revision ID | Triggering Role / Report / Round | Finding IDs | Classification | Related Revision IDs | Result |
 | --- | --- | --- | --- | --- | --- |
 | IR-001 | Architecture Reviewer, `design-review-report.md`, round 8 (ARCH-REV-008 Pass for SR-010) | N/A (build items AR-014, AR-016, AR-017 implemented) | `Initial Baseline` | SR-001…SR-010; ARCH-REV-001…ARCH-REV-008; CRR, API-REV, DR: N/A | Steps 1–7 implemented and checked; ready for code review |
+| IR-002 | Code Reviewer, `code-review-report.md`, CRR-001 (Fail, Local Fix) | CR-001, CR-002, CR-003 | `Local Fix` | CRR-001; SR, ARCH-REV unchanged; API-REV, DR: N/A | All three fixed in `e7ebf6a440`; ready for the Targeted Delta Review |
 
 ## Revision Entries
 
@@ -52,3 +53,32 @@ The current code and `implementation-handoff.md` remain authoritative. This reco
   - The web parser drops a feed entry without `agentActivityRevision` from an older node.
   - Lead Radar `^0.1.3` and its version bump wait for the SDK publish (DEC-004).
   - Two planned dependency rows were built differently, with reasons (handoff, Deviations): studio views read `ApplicationRunVisibility.ownerOfRun`, and the memory recorder stays with the resource manager.
+
+### IR-002 — CRR-001 Local Fix: dead published-artifact getters, an orphaned comment, stale docs
+
+- Triggering role, report path, and round: Code Reviewer, `/home/autobyteus/workspace/autobyteus-80/tickets/in-progress/application-runs-delete-and-status-80/code-review-report.md` and `code-review-revision-record.md`, CRR-001 (review commit `01d11fc36f`).
+- Triggering finding IDs: CR-001 (Low, Code Quality), CR-002 (Medium, Cleanup), CR-003 (Low, Cleanup).
+- Classification: `Local Fix`.
+- Prior authoritative result: IR-001, CRR-001 Fail (overall 9.6; Cleanup 8).
+- Current authoritative result: fixed in platform commit `e7ebf6a440`; nothing else changed.
+- Related solution revision IDs: `SR-010` (unchanged).
+- Related architecture-review revision IDs: `ARCH-REV-008` (unchanged).
+- Related code-review revision IDs: `CRR-001`.
+- Related API/E2E and delivery revision IDs: N/A.
+- Why this implementation revision is recorded: the code review's Local Fix.
+- Approved behavior or requirement IDs affected: none. These are cleanup and documentation changes, and no runtime path changed. Production already passed all four projection-service options (`application-run-access.ts:60`).
+- Implementation delta:
+  - **CR-002:**
+    - removed `getPublishedArtifactProjectionService()` and its two cache variables (FU-007, moved into this ticket);
+    - removed `getPublishedArtifactProjectionStore()` and `getPublishedArtifactSnapshotStore()` with their caches;
+    - `PublishedArtifactProjectionService` takes `activeRunReader`, `metadataService`, `projectionStore` and `snapshotStore` as required options, with type imports only (no `AgentRunManager.getInstance()`, no getter defaults);
+    - `published-artifact-publication-service.test.ts` passes its own `AgentRunMetadataService(memoryDir)`; `published-artifact-projection-service.test.ts:70` already passed all four.
+  - **CR-001:** removed the orphaned `NO_APPLICATION_RUNS` comment above `DeleteStoredRunResult`.
+  - **CR-003:**
+    - `application_orchestration.md` now describes the scope over `ApplicationRunAccess`: the profile is built and attached before binding recovery and detached on close; shutdown stops app teams, then app agents, closes the authority and detaches; user runs keep running;
+    - `ProcessRunSupervisor` (and no "separate") in `application_engine.md`, `standalone_agent_run_root.md`, `DESIGN.md`, `host-session-renewal-wiring.test.ts` and `standalone-run-roots-fixture.ts`;
+    - `docs/design-cases.md` keeps the old names as a history record.
+- Changed files or areas: the 11 files in `e7ebf6a440`.
+- Local validation and result: IMP-11 on `e7ebf6a440`, Pass. The removed getters have no references (`git grep` exit 1); the stale names are gone outside the history record; the typecheck gate passes at the 871 baseline; 251 test files pass (2,504 tests), including both changed tests and the Brief Studio imported package.
+- Next recipient or routing: Code Reviewer (Targeted Delta Review), by `get_handoff_rules`.
+- Remaining limitations or risks: as IR-001.
