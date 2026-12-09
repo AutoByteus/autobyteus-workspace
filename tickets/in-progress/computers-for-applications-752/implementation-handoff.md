@@ -31,10 +31,10 @@ its record write when its run has ended, and the computer list reads through the
 
 - Implementation cycle: `Rework` (IR-003: base refresh, then SR-004/SR-005; IR-002 fixed CR-001; IR-001 initial)
 - Implementation revision record: `implementation-revision-record.md`
-- Current implementation revision ID: `IR-004`
+- Current implementation revision ID: `IR-005`
 - Related solution revision IDs: `SR-004`, `SR-005`
 - Related architecture-review revision IDs: `ARCH-REV-004`
-- Related code-review revision IDs: `CRR-004`
+- Related code-review revision IDs: `CRR-005`
 - Related API/E2E revision IDs: `N/A`
 - Related delivery revision IDs: `DEL-09`
 - Triggering finding IDs: CR-002, CR-003 (CRR-004); before them the base refresh, IMP-13 (DEC-010) and AR-006
@@ -48,7 +48,9 @@ its record write when its run has ended, and the computer list reads through the
   - `45a8905c9a`: the merge of `origin/personal` `098398976e` (autobyteus-80, v1.5.16-beta.2);
   - `d760ca44be`: the base-refresh rerun evidence and the IMP-13 probe;
   - `ef8bee5dbf`: SR-004 (run deletion removes its computers) and SR-005 (the record-write check), with the tests and docs;
-  - the IR-004 commit: CR-002 (the host service's unread `ingressService` dependency removed with its production
+  - the IR-005 commit: DEC-009, the demo `applications/computer-desk` is AGPL-3.0-only (`package.json` `license`,
+    its Apache-2.0 `LICENSE` deleted); `scripts/check_licensing.py` passes;
+  - `0fe9f0888c` (IR-004): CR-002 (the host service's unread `ingressService` dependency removed with its production
     argument and its typed test arguments; FU-752-08 resolved) and CR-003 (the relay's reason comment).
 
 ## Routing Classification (Mandatory)
@@ -258,6 +260,8 @@ The other IR-001 checks stand: their code did not change in the merge beyond wha
 | IMP-27 | `vitest run tests/integration/application-computers` (verbose), the IMP-13 probe promoted as the regression test; also run once with the fix taken out and once without the record-write check (not kept) | `ef8bee5dbf` | same | real host service, stores, observer, terminal transition, run control, computer service, relay and `ComputerManager` (Docker and readiness scripted) | AC-012, SR-004, SR-005 | Pass; fails without the fixes | `IMP-27-regression-test.log` | `Tests 7 passed`. Without `removeBindingComputers` in the delete: 4 failed (the ready, team, starting and failure cases). Without the record-write check: both held-`create` cases and two manager unit cases failed. |
 | IMP-28 | `pnpm -C autobyteus-server-ts typecheck`; `tsc --noUnusedLocals --noUnusedParameters` filtered to the IR-004 files | the IR-004 commit | same | whole server | — | Pass | `IMP-28-server-typecheck.log` | `production errors: 0; test-file errors: 871 in 284 files (baseline 871 in 284 files)`; nothing unused in the three changed sources |
 | IMP-29 | `vitest run` of every test that builds `ApplicationOrchestrationHostService` (9 files), plus the relay test, `tests/unit/application-platform`, `tests/architecture`, `application-run-deletion.e2e` and `application-run-control.e2e` | the IR-004 commit | same | CR-002's constructor change and its production wiring; CR-003 is a comment | — | Pass | `IMP-29-cr002-host-builders.full.log` | `Test Files 41 passed`, `Tests 258 passed` |
+| IMP-30 | demo `pnpm typecheck && pnpm build && autobyteus-app validate --target package` | the IR-005 commit | same | the demo after its licence change (no `LICENSE` file in the package) | AC-011 | Pass | `IMP-30-demo-pack-validate-agpl.log` | `Package is valid:` |
+| IMP-31 | `python3 scripts/check_licensing.py` | the IR-005 commit | same | the repository's licence claims (DEC-009) | — | Pass | `IMP-31-check-licensing.log` | `Licensing is consistent.` |
 
 - Stop's order on the merged tree, read and covered by `application-run-control-service.test.ts` in IMP-20: the bindings
   end, then `computers.removeAll(app, "application_stopped")` runs, then the worker stops.

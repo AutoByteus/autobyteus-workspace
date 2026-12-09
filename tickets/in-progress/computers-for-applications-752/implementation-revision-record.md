@@ -171,3 +171,28 @@ delta.
   covering every test that builds the host service). All pass.
 - Next recipient or routing: Code Reviewer (Large / High), Targeted Delta Review.
 - Remaining limitations or risks: unchanged from IR-003.
+
+### IR-005 — DEC-009: the demo's licence is AGPL-3.0-only
+
+- Triggering role, report path, and round: Solution Designer, `handoff-implementation.md` ("Release 2, addition"),
+  the founder's DEC-009.
+- Triggering finding IDs: DEC-009.
+- Classification: an addition to the approved design (licence metadata only).
+- Prior authoritative result: IR-004, CRR-005 `Pass`.
+- Current authoritative result: `applications/computer-desk` is AGPL-3.0-only; the licensing check passes.
+- Related solution revision IDs: SR-005 (DEC-009).
+- Related architecture-review revision IDs: N/A.
+- Related code-review revision IDs: CRR-005.
+- Related API/E2E revision IDs: N/A.
+- Related delivery revision IDs: N/A.
+- Why this implementation revision is recorded: the founder's licence decision for the demo.
+- Approved behavior or requirement IDs affected: none (no code change).
+- Implementation delta: `applications/computer-desk/package.json` `"license": "AGPL-3.0-only"`;
+  `applications/computer-desk/LICENSE` (Apache-2.0) deleted. No other Apache-2.0 claim was in the demo (README and
+  sources checked with the check script's pattern). `LICENSING.md`, `scripts/check_licensing.py` and the two older
+  samples are unchanged.
+- Changed files or areas: the two demo files.
+- Local validation and result: IMP-30 (demo typecheck, pack, package validation) and IMP-31
+  (`Licensing is consistent.`). Both pass.
+- Next recipient or routing: by the handoff rules (Large / High → Code Reviewer).
+- Remaining limitations or risks: none added.

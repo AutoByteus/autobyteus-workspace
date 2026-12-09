@@ -1,0 +1,11 @@
+
+> @autobyteus-example/computer-desk-authoring@ typecheck /Users/normy/autobyteus_org/autobyteus-worktrees/computers-for-applications-752/applications/computer-desk
+> tsc -p tsconfig.json --noEmit
+
+
+> @autobyteus-example/computer-desk-authoring@ build /Users/normy/autobyteus_org/autobyteus-worktrees/computers-for-applications-752/applications/computer-desk
+> autobyteus-app pack
+
+Generated importable package at /Users/normy/autobyteus_org/autobyteus-worktrees/computers-for-applications-752/applications/computer-desk/dist/importable-package
+Generated application root at /Users/normy/autobyteus_org/autobyteus-worktrees/computers-for-applications-752/applications/computer-desk/dist/importable-package/applications/computer-desk
+Package is valid: /Users/normy/autobyteus_org/autobyteus-worktrees/computers-for-applications-752/applications/computer-desk/dist/importable-package
