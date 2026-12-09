@@ -12,7 +12,7 @@ import { RuntimeKind } from "../../runtime-management/runtime-kind-enum.js";
 import { canonicalizeWorkspaceRootPath } from "../utils/workspace-path-normalizer.js";
 import { AgentMemoryLayout } from "../../agent-memory/store/agent-memory-layout.js";
 import { atomicWriteJsonFile } from "./atomic-json-file-writer.js";
-import { ApplicationExecutionProducerProjector } from "../../application-orchestration/domain/application-execution-producer-projector.js";
+import { ApplicationExecutionProducerProjector } from "../../agent-execution/domain/application-execution-context.js";
 
 const logger = {
   warn: (...args: unknown[]) => console.warn(...args),

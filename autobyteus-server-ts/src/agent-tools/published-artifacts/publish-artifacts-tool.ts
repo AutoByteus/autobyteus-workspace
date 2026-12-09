@@ -5,17 +5,17 @@ import { toToolResultJson } from "autobyteus-ts/tools/tool-result-json.js";
 import { ToolDefinition } from "autobyteus-ts/tools/registry/tool-definition.js";
 import { ToolOrigin } from "autobyteus-ts/tools/tool-origin.js";
 import type { ToolConfig } from "autobyteus-ts/tools/tool-config.js";
+import type { ApplicationExecutionContext } from "@autobyteus/application-sdk-contracts";
 import {
   APPLICATION_EXECUTION_CONTEXT_KEY,
-  type ApplicationExecutionContext,
-} from "../../application-orchestration/domain/models.js";
+  ApplicationExecutionProducerProjector,
+} from "../../agent-execution/domain/application-execution-context.js";
 import {
   PUBLISH_ARTIFACTS_TOOL_DESCRIPTION,
   PUBLISH_ARTIFACTS_TOOL_NAME,
   normalizePublishArtifactsToolInput,
 } from "../../services/published-artifacts/published-artifact-tool-contract.js";
 import type { PublishedArtifactPublicationService } from "../../services/published-artifacts/published-artifact-publication-service.js";
-import { ApplicationExecutionProducerProjector } from "../../application-orchestration/domain/application-execution-producer-projector.js";
 
 export type ToolContext = {
   agentId?: string;

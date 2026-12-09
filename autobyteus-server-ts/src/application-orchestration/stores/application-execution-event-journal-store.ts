@@ -9,7 +9,7 @@ import type {
   ApplicationExecutionEventJournalRecord,
 } from "../domain/models.js";
 import { ApplicationRunBindingRecordCodec } from "../domain/application-run-binding-record-codec.js";
-import { ApplicationExecutionProducerProjector } from "../domain/application-execution-producer-projector.js";
+import { ApplicationExecutionProducerProjector } from "../../agent-execution/domain/application-execution-context.js";
 
 const ensureTables = (db: DatabaseSync): void => {
   db.exec(`

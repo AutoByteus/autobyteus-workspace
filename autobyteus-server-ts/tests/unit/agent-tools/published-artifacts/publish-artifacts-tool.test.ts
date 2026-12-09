@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { APPLICATION_EXECUTION_CONTEXT_KEY } from "../../../../src/application-orchestration/domain/models.js";
+import { APPLICATION_EXECUTION_CONTEXT_KEY } from "../../../../src/agent-execution/domain/application-execution-context.js";
 import { registerPublishArtifactsTool } from "../../../../src/agent-tools/published-artifacts/publish-artifacts-tool.js";
 
 const publishManyForRunMock = vi.fn();

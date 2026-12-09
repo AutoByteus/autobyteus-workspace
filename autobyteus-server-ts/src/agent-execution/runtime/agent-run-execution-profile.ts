@@ -4,7 +4,7 @@ import type { AgentRunConfig } from "../domain/agent-run-config.js";
 import type { AgentRunInputPreface } from "../domain/agent-run-input-preface.js";
 import type { AgentRunLifecycleObserver } from "../domain/agent-run-lifecycle-observer.js";
 import type { AgentToolMcpRunSessionDeactivator } from "../../agent-tools/mcp/agent-tool-mcp-session-authority.js";
-import type { ApplicationExecutionContext } from "../../application-orchestration/domain/models.js";
+import type { ApplicationExecutionContext } from "@autobyteus/application-sdk-contracts";
 import type { PublishedArtifactSummary } from "../../services/published-artifacts/published-artifact-types.js";
 import { AgentCreationError } from "../errors.js";
 import { RuntimeKind } from "../../runtime-management/runtime-kind-enum.js";

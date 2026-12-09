@@ -2876,7 +2876,7 @@ describe("application framework architecture boundaries", () => {
     ]);
   });
 
-  it("autobyteus-80: the run machinery imports nothing of the composition root, the application platform or orchestration but its domain types", () => {
+  it("autobyteus-80: the run machinery imports nothing of the composition root, the application platform or orchestration", () => {
     const serverSourceRoot = join(REPOSITORY_ROOT, "autobyteus-server-ts/src");
     const machinery = [join(serverSourceRoot, "agent-execution"), join(serverSourceRoot, "agent-team-execution")];
     for (const file of machinery.flatMap((root) => walkSourceFiles(root))) {
@@ -2884,26 +2884,23 @@ describe("application framework architecture boundaries", () => {
       for (const target of moduleImportsOf(file, serverSourceRoot)) {
         // AR-014: the composition root builds the run machinery; the machinery never reads its types.
         expect(target.startsWith("compositions/"), `${relativeFile} -> ${target}`).toBe(false);
-        if (!/^application-(?:platform|orchestration)\//.test(target)) continue;
-        expect(target.startsWith("application-orchestration/domain/"), `${relativeFile} -> ${target}`).toBe(true);
+        // SR-011 (CR-004): the run's application context and its projector are the machinery's own
+        // (agent-execution/domain/application-execution-context.ts); the context type comes from the contracts.
+        expect(/^application-(?:platform|orchestration)\//.test(target), `${relativeFile} -> ${target}`).toBe(false);
       }
     }
   });
 
-  it("autobyteus-80 AR-016, AR-017: run-history reads only the producer projector of orchestration, and the projector reads only the contracts", () => {
+  it("autobyteus-80 AR-016, AR-017, SR-011: run-history imports nothing of orchestration, and the run's application context reads only the contracts", () => {
     const serverSourceRoot = join(REPOSITORY_ROOT, "autobyteus-server-ts/src");
-    const projector = "application-orchestration/domain/application-execution-producer-projector.ts";
-    const orchestrationImports: string[] = [];
     for (const file of walkSourceFiles(join(serverSourceRoot, "run-history"))) {
       const relativeFile = normalizePath(relative(serverSourceRoot, file));
       for (const target of moduleImportsOf(file, serverSourceRoot)) {
-        if (!target.startsWith("application-orchestration/")) continue;
-        orchestrationImports.push(relativeFile);
-        expect(target.replace(/\.js$/, ".ts"), `${relativeFile} -> ${target}`).toBe(projector);
+        expect(target.startsWith("application-orchestration/"), `${relativeFile} -> ${target}`).toBe(false);
       }
     }
-    expect(orchestrationImports).toEqual(["run-history/store/agent-run-metadata-store.ts"]);
-    expect(moduleImportsOf(join(serverSourceRoot, projector), serverSourceRoot)).toEqual(["@autobyteus/application-sdk-contracts"]);
+    const applicationContext = join(serverSourceRoot, "agent-execution/domain/application-execution-context.ts");
+    expect(moduleImportsOf(applicationContext, serverSourceRoot)).toEqual(["@autobyteus/application-sdk-contracts"]);
   });
 
   it("autobyteus-80: the application platform imports no run history catalog; its rows come as ApplicationRunRows", () => {
