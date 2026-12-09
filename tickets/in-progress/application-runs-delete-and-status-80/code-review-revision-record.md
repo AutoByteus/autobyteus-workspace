@@ -6,6 +6,7 @@
 | --- | --- | --- | --- | --- | --- |
 | CRR-001 | `code-review-report.md` | Implementation Review, round 1 / IR-001 | N/A | Fail (Local Fix) | CR-001, CR-002, CR-003 |
 | CRR-002 | `code-review-report.md` | Implementation Review, round 2 / IR-002 | Fail (Local Fix) | Pass | CR-001, CR-002, CR-003 (resolved) |
+| CRR-003 | `code-review-report.md` | Implementation Review, round 3 / code-reviewer skill update `6050a4c` (user request) | Pass | Fail (Design Impact) | CR-004 (new) |
 
 ## Revision Entries
 
@@ -62,3 +63,35 @@ None.
 - Material score or classification changes: Code Quality 9.5 → 10, Cleanup 8 → 10, overall 9.6 → 10; no classification (Pass)
 - Recommended recipient: API/E2E engineer, then an informational note to the implementation engineer
 - Remaining risks or uncertainty: the real-node coverage listed in the report's Residual Risks
+
+### CRR-003 — Re-audit under the updated skill: eleven categories, module graph comparison
+
+- Canonical review report updated: `/home/autobyteus/workspace/autobyteus-80/tickets/in-progress/application-runs-delete-and-status-80/code-review-report.md`
+- Review entry point and round: Implementation Review, round 3
+- Review scope: `Full Re-Audit` under skill `6050a4c`. No code changed since CRR-002 (code HEAD `e7ebf6a440`). Every check is re-mapped to the eleven categories, and the dependency category is redone with the base-vs-branch module graph the updated skill requires.
+- Triggering role, report path, and finding or case IDs: the user asked for a re-check after the code-reviewer skill update (`autobyteus-agents` `6050a4c`, 2026-12-09 12:00 UTC). CRR-001 and CRR-002 had used `fd011e6`.
+- Relevant solution revision IDs: `SR-010` (Dependency Rules rows 426, 428-429)
+- Relevant architecture-review revision IDs: `ARCH-REV-008`
+- Relevant implementation revision IDs: `IR-002`
+- Relevant API/E2E revision IDs: N/A
+- Relevant delivery revision IDs: N/A
+- Prior authoritative result: `Pass` (CRR-002), overall 10 on six categories
+- Current authoritative result: `Fail`, overall 9.8 on eleven categories. Dependency Graph And Direction is 8; every other category is 10.
+- What changed in the review result and why:
+  - The module graph comparison (`evidence/CRR-003-module-graph-diff.txt`) shows the change creates one new two-way module pair, `application-orchestration` ↔ `run-history` (CR-004).
+  - The back edge is one import of a projector that parses a contracts-owned shape and sits in orchestration (Case 12).
+  - Rounds 1-2 relied on rule-based boundary tests and a trace of the changed files' imports, which cannot show a new pair.
+- Supported product scenario / material-premise basis changes: none; candidates C-12 (promoted) and C-13 (rejected) added
+
+#### Prior Finding Resolution
+
+| Finding ID | Prior Status | Current Status | Related Revision References | Verification Evidence |
+| --- | --- | --- | --- | --- |
+| CR-001 | Resolved | Resolved (category 8 under the new scorecard) | CRR-002 | unchanged code |
+| CR-002 | Resolved | Resolved (category 10) | CRR-002 | unchanged code |
+| CR-003 | Resolved | Resolved (category 10) | CRR-002 | unchanged code |
+
+- New or remaining finding IDs: CR-004 (Medium, category 5)
+- Material score or classification changes: the scorecard moves to eleven categories; Dependency Graph And Direction 10 → 8; `Design Impact`
+- Recommended recipient: Solution Designer. API/E2E and the implementation engineer are told the CRR-002 Pass is superseded.
+- Remaining risks or uncertainty: none beyond the report's Residual Risks. The rest of the module graph matches the plan: three new edges, seven removed, and no module entering or leaving the existing strongly connected set.

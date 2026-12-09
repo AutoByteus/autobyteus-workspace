@@ -16,13 +16,13 @@
 - Implementation Revision Record Reviewed As Context: `.../implementation-revision-record.md`
 - Relevant Implementation Revision IDs: `IR-001`, `IR-002`
 - Code Review Revision Record: `.../code-review-revision-record.md`
-- Current Code Review Revision ID: `CRR-002`
-- Current Review Round: `2`
-- Review Scope: `Targeted Delta Review` (round 2); round 1 was a `Full Review` (CRR-001, report at commit `01d11fc36f`)
-- Review Scope Evidence (round >1): fix commit `e7ebf6a440` changes only the files of CR-001…CR-003: `agent-run-history-service.ts` (comment), `published-artifact-projection-service.ts`, `published-artifact-projection-store.ts`, `published-artifact-snapshot-store.ts`, one unit test setup, four docs and two test comments. No spine, shared interface used in production, or data shape changes; the projection service's one production construction (`application-run-access.ts:60`) already passed all four options.
-- Trigger: IR-002 Local Fix for CRR-001 (commits `e7ebf6a440`, `ca10be1a79`)
-- Prior Review Round Reviewed: `1` (CRR-001, Fail)
-- Latest Authoritative Round: `2`
+- Current Code Review Revision ID: `CRR-003`
+- Current Review Round: `3`
+- Review Scope: `Full Re-Audit` (round 3) under the updated code-reviewer skill (`autobyteus-agents` commit `6050a4c`, 2026-12-09 12:00 UTC): every check re-mapped to the eleven-category scorecard, and the dependency category redone with the base-vs-branch module graph the updated skill requires. Round 2 (CRR-002, report at `912e0b6b64`) was a `Targeted Delta Review`; round 1 (CRR-001, `01d11fc36f`) a `Full Review`; both used the earlier six-category skill (`fd011e6`).
+- Review Scope Evidence (round >1): round 3 has no code change since round 2 (code HEAD still `e7ebf6a440`); the trigger is the skill update (eleven categories; Principle 11's base-vs-branch module graph with a parser; Case 12, a cycle from a misplaced piece). Round 2: fix commit `e7ebf6a440` changes only the files of CR-001…CR-003: `agent-run-history-service.ts` (comment), `published-artifact-projection-service.ts`, `published-artifact-projection-store.ts`, `published-artifact-snapshot-store.ts`, one unit test setup, four docs and two test comments. No spine, shared interface used in production, or data shape changes; the projection service's one production construction (`application-run-access.ts:60`) already passed all four options.
+- Trigger: round 3, the code-reviewer skill update `6050a4c`, at the user's request; round 2, IR-002 Local Fix for CRR-001 (commits `e7ebf6a440`, `ca10be1a79`)
+- Prior Review Round Reviewed: `2` (CRR-002, Pass under the earlier skill)
+- Latest Authoritative Round: `3`
 - Coverage Investigation / Execution Coverage / API-E2E records: N/A (implementation review)
 - Delivery records: N/A
 - Failing Case IDs / Commands / Evidence: N/A
@@ -113,39 +113,41 @@ Code under review:
 | C-08 | A late `RUN_TERMINATED` reaches the app after `delete` resolves | S-01 | delete of a running binding | the app receives an event for a binding it no longer knows | design "Key Tradeoffs"; developer guide "Late events"; Lead Radar ignores unknown bindings | Reject | — | Accepted, documented tradeoff |
 | C-09 | The web parser drops a feed entry without `agentActivityRevision` | S-08 | — | — | DESIGN.md rule 9 | Reject | — | Not supported (no cross-version compatibility) |
 | C-10 | Deviation 1: Studio views read the installed owner (`ApplicationRunVisibility.ownerOfRun`) instead of `applicationRunOf` | S-03 | a stopped Lead Radar run opened in the studio | `applicationRunOf` answers null after the binding ends, so the view would turn editable; `ownerOfRun` keeps it read-only and gives the app name | handoff Deviations 1; `services/agent-streaming` → `run-history` edge exists at base (`agent-stream-handler.ts:45` at `1b9c6c9737`) | Reject (as a finding) | — | Deviation recorded, reason holds |
+| C-12 | The change makes `application-orchestration` and `run-history` depend on each other. The new forward edge (`application-orchestration` → `run-history`: the host service's `ApplicationRunRemoval` `Pick` of the two history services, and the activity service's `ApplicationRunRows` type) meets the existing back edge `run-history/store/agent-run-metadata-store.ts:15` → `application-orchestration/domain/application-execution-producer-projector.ts`. The projector only parses the shape `@autobyteus/application-sdk-contracts` owns (`ApplicationExecutionContext`, `ApplicationExecutionProducer`) and imports nothing else. It is used by `run-history`, `agent-tools` and `application-orchestration`, so it is a piece in a module that does not own the shape (design-principles 11, "first, whether it is a need at all"; design-examples Case 12). | Engineering contract: Principle 11; design Dependency Rules rows 426, 428-429 | the change's new forward edge (DS-004 deletion, UC-002 Agent activity) | Module graph base `1b9c6c9737` vs branch `e7ebf6a440`: the only new two-way pair (83 → 84). The pair is new although both modules were already in the one 87-module strongly connected set (FU-006). Consequence: the two modules are tied both ways; later code in either can grow the tie, and the boundary test has to carry a one-file exception. | `evidence/CRR-003-module-graph-diff.txt` (TypeScript AST parser, scripts beside it); `application-execution-producer-projector.ts:1-4`; importers: `run-history/store/agent-run-metadata-store.ts:15`, `agent-tools/published-artifacts/publish-artifacts-tool.ts:18`, `application-orchestration/stores/application-execution-event-journal-store.ts:12`, `application-orchestration/services/application-agent-target-authorization-service.ts:12` | Promote → CR-004 | This ticket (the change creates the two-way pair: Principle 11, "a cycle is the change's when the change creates it … whichever of its edges is the new one") | Medium, category 5. The design spec allows the back edge explicitly (rows 428-429, SR-010), so the fix is a design revision: `Design Impact` |
+| C-13 | The other new module edges: `compositions` → `application-orchestration` (types, the composition root) and `services/agent-streaming` → `runtime-management` (`application-owned-run.ts`, design row 420) | Principle 11; design row 420 | — | one-way; no new pair or cycle | `evidence/CRR-003-module-graph-diff.txt` | Reject | — | Planned and one-way |
 | C-11 | Deviation 2: the manager does not import the memory recorder | S-04 | — | the recorder stays with `AgentRunResourceManager`, which attaches it per run; the manager's stored-but-unused option is removed | handoff Deviations 2; base `agent-run-manager.ts` stored `memoryRecorder` with no reader | Reject (as a finding) | — | Deviation recorded, reason holds |
 
 ## Structural / Design Checks
 
-| Check | Category | Result | Evidence | Required Action |
+| Check | Category (11-category scorecard, `6050a4c`) | Result | Evidence | Required Action |
 | --- | --- | --- | --- | --- |
 | Runtime correctness: each confirmed use case's changed path produces the approved outcome, errors and refusals included | 1 | Pass | The use-case table traces every path from its real entry. Deletion order: end the binding, remove the runs (a live one is refused), delete the lookups, delete the binding rows in one transaction, then signal; the tests fail when the order changes (handoff mutation notes; IMP-10 34 passed). Idempotence: an unknown or another app's ID resolves with no change. Observation: SD-01 fails on the old shape and passes now (IMP-10). | — |
 | Implementation matches approved behavior-defining supplemental artifacts | 1 | Pass | `use-case-spines.md` spines match the code order; the refusal message matches UC-003's text; Lead Radar confirm and states match IMP-09 screenshots. | — |
-| Task design health assessment is present, evidence-backed, and preserved | 2 | Pass | `Refactor Needed Now` preserved: the kernel builder is removed (383 lines), one manager, one supervisor, one publisher; SD-01 before/after. | — |
+| Task design health assessment is present, evidence-backed, and preserved | 4 | Pass | `Refactor Needed Now` preserved: the kernel builder is removed (383 lines), one manager, one supervisor, one publisher; SD-01 before/after. | — |
 | Data contract followed | 2 | Pass | `executionProfileKind` is written once (manager `beginActivation`) and read only by the manager, `executionProfileKindOf`, `RunningAgents` and the shutdown coordinator (grep; boundary test "collaboration code never reads the stamp"). `agentActivityRevision` is written by `RunningApplicationsFeed` and read by the web `revisionOf` only. SDK `delete(bindingId): Promise<void>` matches the protocol `delete`. | — |
 | Approved persisted-data transition decision followed | 2 | Pass | `Not Affected`; no stored shape changed. `hasJournalTable` guards a lazily created table, not a version branch. The frozen migration copy is untouched. | — |
-| Data-flow spine preserved | 2 | Pass | Each spine runs through the owners the design chose: orchestration host service owns deletion, the catalogs own run removal and the live-run refusal, the binding store owns its rows, the feed owns the signal; the scope owns attach/detach of the Application profile; `RunningAgents` owns the collaboration rule. | — |
-| Off-spine concern clarity | 2 | Pass | The profile builder (`application-execution-profile-builder.ts`) holds only the Application profile's parts; stream egress is one shared file used by both session kinds. | — |
-| Ownership boundary preservation and clarity | 2 | Pass | One run manager (`new AgentRun(` only at `agent-run-manager.ts:152`); one publisher (`createProcessArtifactPublication`); owner's Stop only from `application-platform/execution` (boundary test); the user's-delete refusal stays in `ApplicationRunVisibility`. No second owner found. | — |
-| Existing capability/subsystem reuse check | 2 | Pass | Deletion reuses the history services' removal (`removeRun`) and `releaseForHistory`; observation reuses `AgentStreamSequences.follow` and the existing egress. | — |
-| Repeated coordination ownership check | 2 | Pass | The collaboration exclusion is one method (`isOutsideCollaboration`) asked by every path, not repeated per caller. | — |
-| No unjustified duplication of code | 2 | Pass | `deleteStoredRun` and `deleteApplicationRun` share `removeRun`; the egress is extracted into `websocket-egress/agent-run-stream-egress.ts` instead of copied. | — |
+| Data-flow spine preserved | 3 | Pass | Each spine runs through the owners the design chose: orchestration host service owns deletion, the catalogs own run removal and the live-run refusal, the binding store owns its rows, the feed owns the signal; the scope owns attach/detach of the Application profile; `RunningAgents` owns the collaboration rule. | — |
+| Off-spine concern clarity | 3 | Pass | The profile builder (`application-execution-profile-builder.ts`) holds only the Application profile's parts; stream egress is one shared file used by both session kinds. | — |
+| Ownership boundary preservation and clarity | 4 | Pass | One run manager (`new AgentRun(` only at `agent-run-manager.ts:152`); one publisher (`createProcessArtifactPublication`); owner's Stop only from `application-platform/execution` (boundary test); the user's-delete refusal stays in `ApplicationRunVisibility`. No second owner found. | — |
+| Existing capability/subsystem reuse check | 4 | Pass | Deletion reuses the history services' removal (`removeRun`) and `releaseForHistory`; observation reuses `AgentStreamSequences.follow` and the existing egress. | — |
+| Repeated coordination ownership check | 4 | Pass | The collaboration exclusion is one method (`isOutsideCollaboration`) asked by every path, not repeated per caller. | — |
+| No unjustified duplication of code | 4 | Pass | `deleteStoredRun` and `deleteApplicationRun` share `removeRun`; the egress is extracted into `websocket-egress/agent-run-stream-egress.ts` instead of copied. | — |
 | Reusable owned structures check | 2 | Pass | `ApplicationRunRemoval` is a `Pick` of the two history services; `LiveApplicationRunOwnershipReader` is one method, extended by the service's reader. | — |
 | Shared-structure/data-model tightness check | 2 | Pass | `ApplicationExecutionScopeBuildInput = Omit<ProfileInput,…> & { scopeIdentity, runAccess }`; `ApplicationRunAccess` is a `Pick` of the manager. No kitchen-sink shape. | — |
-| Empty indirection check | 2 | Pass | `ApplicationRunAccess` is a `Pick` type of the manager, not a forwarding class; the profile builder combines several parts; no single-implementation forwarder was added. | — |
-| Dependency graph check | 3 | Pass | The project's checker is the boundary test suite. IMP-03 shows 7 autobyteus-80 rules passing and 2 failing under import mutations. IMP-07 shows `tests/architecture` passing, apart from the environment-only `web-generated-graphql-current`. Both ran at `d8cabc0fef`; the later commits change a test fixture type and docs only (`git show --stat 29015e6148`), so they still stand. I traced the imports of the new files: machinery imports nothing from `compositions`, the platform or orchestration except domain types; `run-history` imports only the producer projector from orchestration; the platform imports no catalog. These are the planned edges, with no new cycle. | — |
-| Authoritative Boundary Rule check | 3 | Pass | Callers reach runs through the manager or `ApplicationRunAccess`, not both the scope and the manager internals; Studio views use `ownerOfRun` (deviation 1), not the orchestration store. | — |
-| Visible dependencies check | 3 | Pass | `applicationRunVisibility`, `peerRunOf`/`applicationRunOf`, publisher `profiles` are required (constructor throws when missing). The late application host is an after-construction connection bound before use and released after stop. `manager()` is read only after the manager exists. No new `find…()?.… ?? fallback`. | — |
-| Interface/API/query/command/service-method boundary clarity | 4 | Pass | `delete(bindingId)` has one subject; `terminateAgentRun` (routed) vs `terminateAgentRunAsOwner` (owner) name their callers; `deleteApplicationRun` vs `deleteStoredRun` name their actors. | — |
-| Scope-appropriate separation of concerns and file responsibility clarity | 4 | Pass | New files each hold one owner (profile, access type, profile builder, stream sessions, egress). | — |
-| File placement check | 4 | Pass | `application-run-rows.ts` moved to `run-history/services` (its owner); stream files under `services/agent-streaming`. | — |
-| Flat-vs-over-split layout judgment | 4 | Pass | The new egress file (16 lines) is shared by two session kinds, so it is not over-split. | — |
-| Naming quality and naming-to-responsibility alignment | 4 | Pass | Names align (`ProcessRunSupervisor` now that it supervises every run; `executionProfileKind`). CR-001's stale comment is removed (`e7ebf6a440`). | — |
-| Patch-on-patch complexity control | 4 | Pass | The kernel builder is removed, not wrapped; the General stub relay and getters are removed from the publisher. | — |
-| Relevant test scenarios and assertions are clear and requirement-aligned | 6 | Pass | SD-01, UC-016/017/019 before/after tests; deletion order and end-first mutation-checked; boundary rules with a parser self-test (multi-line, `export … from`, dynamic `import()`, comments skipped) and two mutation runs (IMP-03). | — |
-| Test fixtures/helpers are reasonably reusable and coherent | 6 | Pass | `tests/fixtures/application-agent-run-fixtures.ts` is shared by SD-01 and UC-019 on the real machinery. | — |
-| No stale, duplicated, or compatibility-only tests retained | 6 | Pass | The kernel-builder test is removed with the builder; the supervisor ownership test is renamed with the file. | — |
-| API/E2E readiness | 6 | Pass | Handoff lists the real-node runs (Lead Radar each status, running-search delete, built studio view, restart AC-014, standalone host AC-017, SDK gates). | — |
+| Empty indirection check | 4 | Pass | `ApplicationRunAccess` is a `Pick` type of the manager, not a forwarding class; the profile builder combines several parts; no single-implementation forwarder was added. | — |
+| Dependency graph check | 5 | Fail | Round 3, as the updated skill requires: the module graph of base `1b9c6c9737` and of branch `e7ebf6a440`, built with the TypeScript parser over all of `autobyteus-server-ts/src` (2,302 / 2,306 files), compared (`evidence/CRR-003-module-graph-diff.txt`). It shows three new edges, seven removed edges (the platform no longer imports streaming, file changes, team communication, context files or token usage), and no module entering or leaving the existing 87-module strongly connected set (FU-006). The one new two-way pair is `application-orchestration` ↔ `run-history` (CR-004). The other two new edges are planned and one-way (C-13). Rounds 1-2 relied on the boundary tests (IMP-03, IMP-07) and a trace of the changed files' imports. Those check specific rules but do not compare the two graphs, so they could not show the new pair. | CR-004 |
+| Authoritative Boundary Rule check | 4 | Pass | Callers reach runs through the manager or `ApplicationRunAccess`, not both the scope and the manager internals; Studio views use `ownerOfRun` (deviation 1), not the orchestration store. | — |
+| Visible dependencies check | 5 | Pass | `applicationRunVisibility`, `peerRunOf`/`applicationRunOf`, publisher `profiles` are required (constructor throws when missing). The late application host is an after-construction connection bound before use and released after stop. `manager()` is read only after the manager exists. No new `find…()?.… ?? fallback`. | — |
+| Interface/API/query/command/service-method boundary clarity | 6 | Pass | `delete(bindingId)` has one subject; `terminateAgentRun` (routed) vs `terminateAgentRunAsOwner` (owner) name their callers; `deleteApplicationRun` vs `deleteStoredRun` name their actors. | — |
+| Scope-appropriate separation of concerns and file responsibility clarity | 7 | Pass | New files each hold one owner (profile, access type, profile builder, stream sessions, egress). | — |
+| File placement check | 7 | Pass | `application-run-rows.ts` moved to `run-history/services` (its owner); stream files under `services/agent-streaming`. | — |
+| Flat-vs-over-split layout judgment | 7 | Pass | The new egress file (16 lines) is shared by two session kinds, so it is not over-split. | — |
+| Naming quality and naming-to-responsibility alignment | 8 | Pass | Names align (`ProcessRunSupervisor` now that it supervises every run; `executionProfileKind`). CR-001's stale comment is removed (`e7ebf6a440`). | — |
+| Patch-on-patch complexity control | 9 | Pass | The kernel builder is removed, not wrapped; the General stub relay and getters are removed from the publisher. | — |
+| Relevant test scenarios and assertions are clear and requirement-aligned | 11 | Pass | SD-01, UC-016/017/019 before/after tests; deletion order and end-first mutation-checked; boundary rules with a parser self-test (multi-line, `export … from`, dynamic `import()`, comments skipped) and two mutation runs (IMP-03). | — |
+| Test fixtures/helpers are reasonably reusable and coherent | 11 | Pass | `tests/fixtures/application-agent-run-fixtures.ts` is shared by SD-01 and UC-019 on the real machinery. | — |
+| No stale, duplicated, or compatibility-only tests retained | 11 | Pass | The kernel-builder test is removed with the builder; the supervisor ownership test is renamed with the file. | — |
+| API/E2E readiness | 11 | Pass | Handoff lists the real-node runs (Lead Radar each status, running-search delete, built studio view, restart AC-014, standalone host AC-017, SDK gates). | — |
 
 ## Source File Size And Structure Audit
 
@@ -218,23 +220,60 @@ None new.
 
 ## Review Scorecard (Mandatory)
 
-| # | Category | From (Principles) | Score | Open finding IDs |
-| --- | --- | --- | --- | --- |
-| 1 | `Runtime Correctness` | Use Cases And Behavior Basis, Scenario Gate, checks marked 1 | 10 | — |
-| 2 | `Follows The Design` | checks marked 2 | 10 | — |
-| 3 | `Real Dependencies` | checks marked 3, boundary-test output (IMP-03, IMP-07) | 10 | — |
-| 4 | `Code Quality` | checks marked 4, Source File Size audit | 10 | — (CR-001 resolved) |
-| 5 | `Cleanup` | Legacy / Backward-Compatibility, Dead Items | 10 | — (CR-002, CR-003 resolved) |
-| 6 | `Tests And API/E2E Readiness` | checks marked 6 | 10 | — |
+Round 3 uses the updated skill's eleven categories (`6050a4c`). Scores come from the open findings, as the score table defines.
 
-- Overall: 10 / 10 (average, for the summary only).
-- Categories 1, 2, 3 and 6: carried from CRR-001, since the fix touched none of their code paths. Categories 4 and 5: re-scored after verifying the fixes in `e7ebf6a440`.
-- Pass bar: the template's 9.2, and the user's standing bar of 9.4, in every category. Every category is at 10.
-- CRR-001 (round 1) scored Code Quality 9.5 and Cleanup 8 (overall 9.6).
+| # | Category | From (Checks And Principles) | Score | Open finding IDs |
+| --- | --- | --- | --- | --- |
+| 1 | `Runtime Correctness And Behavioral Fidelity` | Use Cases And Behavior Basis, Scenario Gate, checks marked 1 | 10 | — |
+| 2 | `Data Contract And Data-Model Tightness` | checks marked 2 | 10 | — |
+| 3 | `Data-Flow Spine Clarity And Preservation` | checks marked 3 | 10 | — |
+| 4 | `Ownership Clarity And Boundary Encapsulation` | checks marked 4 | 10 | — |
+| 5 | `Dependency Graph And Direction` | checks marked 5, module graph comparison (`evidence/CRR-003-module-graph-diff.txt`) | 8 | CR-004 (Medium) |
+| 6 | `API / Interface / Query / Command Clarity` | check marked 6 | 10 | — |
+| 7 | `Separation Of Concerns And File Placement` | checks marked 7, Source File Size audit | 10 | — |
+| 8 | `Naming Quality And Local Readability` | check marked 8 | 10 | — (CR-001 resolved) |
+| 9 | `No Backward-Compatibility / No Legacy Retention` | check marked 9, Legacy / Backward-Compatibility | 10 | — |
+| 10 | `Cleanup Completeness` | dead-code row, Dead / Obsolete / Legacy Items | 10 | — (CR-002, CR-003 resolved) |
+| 11 | `Tests And API/E2E Readiness` | checks marked 11 | 10 | — |
+
+- Overall: 9.8 / 10 (average of the eleven, for the summary only).
+- Pass bar: the template's 9.2, and the user's standing bar of 9.4, in every category. Category 5 is at 8, so the review does not pass.
+- Earlier rounds, re-mapped to the eleven categories for comparison:
+  - CRR-001: category 8 at 9.5 (CR-001); category 10 at 8 (CR-002 Medium, CR-003 Low); every other category 10.
+  - CRR-002: every category 10.
+  - Neither round compared the module graphs, so category 5's 10 in those rounds is superseded by this round.
 
 ## Findings
 
-Round 2 status: CR-001, CR-002 and CR-003 are all `Resolved` in `e7ebf6a440` (see `code-review-revision-record.md`, CRR-002). No new finding. The entries below are kept as the round-1 record.
+Round 3 status: CR-004 is new and open. CR-001, CR-002 and CR-003 stay `Resolved` (in `e7ebf6a440`, verified in CRR-002); their entries below are kept as the round-1 record. Under the eleven categories, CR-001 belongs to category 8 and CR-002 and CR-003 to category 10.
+
+### CR-004 — The change makes `application-orchestration` and `run-history` depend on each other; the back edge comes from a misplaced projector
+
+- Severity: `Medium`; category 5 (Dependency Graph And Direction).
+- Protects: Principle 11 (the change adds no cycle). The updated principles' "first, whether it is a need at all" and design-examples Case 12 also apply. Candidate C-12.
+- Problem:
+  - In the base, only `run-history` → `application-orchestration` existed.
+  - The change adds the forward edge `application-orchestration` → `run-history`:
+    - `application-orchestration-host-service.ts` (`ApplicationRunRemoval`, a `Pick` of the two history services);
+    - `application-agent-activity-service.ts` (`ApplicationRunRows`).
+    - The design plans this edge as the one direction between the two modules (row 426).
+  - The back edge is kept, narrowed to one value import: `run-history/store/agent-run-metadata-store.ts:15` imports `ApplicationExecutionProducerProjector` from `application-orchestration/domain/`.
+  - So the two modules now depend on each other. It is the only two-way pair the change adds (83 → 84 pairs in the graph comparison).
+  - The back edge is not a real need. The projector only validates the shape `@autobyteus/application-sdk-contracts` owns, and imports nothing but that package (`application-execution-producer-projector.ts:1-4`). Three modules read it: `run-history`, `agent-tools` (`publish-artifacts-tool.ts:18`) and `application-orchestration`. It sits in a module that does not own the shape, which is Case 12's misplaced piece.
+  - The cost: every later change in either module can grow the tie. The boundary test must keep a one-file exception (rows 428-429), instead of forbidding `run-history` → `application-orchestration` outright.
+- Evidence: `evidence/CRR-003-module-graph-diff.txt` (TypeScript AST parser over all of `src` at both commits; scripts `CRR-003-module-graph.cjs` and `CRR-003-module-graph-compare.cjs` beside it).
+- Required action, for the Solution Designer to decide and record in the design:
+  - Move the projector to an owner every reader may depend on, the owner of the shape it parses. Two candidates:
+    - the contracts package, next to `ApplicationExecutionContext`;
+    - a server-side domain module the readers already share, such as `runtime-management/domain`, where SR-009 put the application-run ports.
+  - Point the four importers at it.
+  - Make the boundary rule plain: `run-history/**` imports nothing from `application-orchestration/**`.
+  - The frozen migration copy (`app-data-migrations/frozen/`) has its own projector copy and stays untouched.
+  - This removes the back edge and leaves the planned forward edge.
+- Why proportionate: one file moves and four imports change, with no runtime behavior change. It ends the only two-way pair the change creates.
+- Scope: this ticket. The change creates the pair; the back edge alone was a follow-up-sized issue (FU-006) until the forward edge closed the loop. The `agent-tools` → `application-orchestration` edge through the same projector is pre-existing; the same move removes it.
+- Classification / owner: `Design Impact`, Solution Designer. Design rows 428-429 (SR-010, accepted by ARCH-REV-008) allow the back edge explicitly, so the design must change before implementation does. The earlier design artifacts are context, not immunity (skill, Implementation Review Rules).
+
 
 ### CR-001 — Orphaned doc comment for a removed default
 
@@ -282,16 +321,16 @@ Round 2 status: CR-001, CR-002 and CR-003 are all `Resolved` in `e7ebf6a440` (se
 
 ## Follow-ups
 
-- Follow-ups this review added: None (rounds 1 and 2).
+- Follow-ups this review added: None (rounds 1-3).
 - FU-007 is challenged and moved into this ticket as part of CR-002. The delivered design is worse without it, because dead getters stay in the modules this change touched.
 
 ## Classification
 
-- Round 2: none (Pass). Round 1 was `Local Fix` for CR-001…CR-003, now resolved.
+- Round 3: `Design Impact` (CR-004). Round 2 passed; round 1 was `Local Fix` for CR-001…CR-003, now resolved.
 
 ## Recommended Recipient
 
-- API/E2E engineer (implementation review passed), then the implementation engineer with an informational pass note.
+- Solution Designer (`Design Impact`, CR-004), the recipient `get_handoff_rules` returns for it. API/E2E and the implementation engineer are told that the CRR-002 Pass is superseded (the user agreed to this before the re-check).
 
 ## Residual Risks
 
@@ -304,17 +343,16 @@ These are for API/E2E, not findings:
 
 ## Latest Authoritative Result
 
-- Review Decision: `Pass`
-- Review Entry Point: `Implementation Review` (round 2, `Targeted Delta Review`)
+- Review Decision: `Fail`. This supersedes CRR-002's Pass, which was made under the earlier skill.
+- Review Entry Point: `Implementation Review` (round 3, `Full Re-Audit` under skill `6050a4c`)
 - Supported Product Scenario Gate: `Pass`
 - Material-Premise Gate: `Pass`
-- Score: overall 10/10, with every category at 10. No open finding, so the pass has no `Low` to name.
+- Score: overall 9.8/10 across eleven categories.
+  - Dependency Graph And Direction: 8 (CR-004, Medium).
+  - Every other category: 10.
 - Failure Origin: N/A
-- Recommended Recipient: API/E2E engineer; informational note to the implementation engineer.
+- Recommended Recipient: Solution Designer (`Design Impact`).
 - Notes:
-  - Both recorded deviations: `Pass — deviation recorded, reason holds` (carried from CRR-001).
-  - The fix checks are reused from IMP-11 on `e7ebf6a440`, which is the code under review:
-    - typecheck gate PASS (0 production errors);
-    - 2,504 tests passed, 9 skipped, across the changed tests, run-history, published-artifacts, agent-execution, the boundary tests, `host-session-renewal-wiring` and the Brief Studio imported-package integration.
-  - IMP-01…IMP-10 stand for the rest.
-  - FU-007 is done in this ticket.
+  - Behavior, ownership, spines, data, interfaces, files, naming, legacy, cleanup and tests are unchanged from CRR-002 (code HEAD `e7ebf6a440`).
+  - Both recorded deviations: `Pass — deviation recorded, reason holds`.
+  - After the design revision and the move: a Targeted Delta Review of CR-004. It will rerun the module-graph comparison and check the boundary test's plain rule.
