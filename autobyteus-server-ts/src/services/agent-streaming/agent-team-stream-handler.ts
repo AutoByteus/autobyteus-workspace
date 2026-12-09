@@ -24,6 +24,8 @@ import { createRootViewStreamEgressControlComposition } from "./websocket-egress
 import { composeCollaboratorMentionNote } from "@autobyteus/agent-presentation-contracts";
 import { toCollaboratorMentions } from "../../agent-collaboration/collaborators/collaborator-admission.js";
 import { TeamRunNotFoundError, TeamRunNotRestorableError, TeamViewSession, type TeamViewSources } from "./team-view-session.js";
+import { RUN_OWNED_BY_APPLICATION, type RunOwnerApplication } from "../../runtime-management/domain/application-owned-run.js";
+import type { ApplicationRunVisibility } from "../../run-history/services/application-run-visibility.js";
 
 export type WebSocketConnection = { send(data: string): void; close(code?: number): void };
 type TeamStreamSink = AgentStreamServerMessageSink<TeamStreamServerMessage>;
@@ -71,20 +73,23 @@ const TEAM_SEND_MESSAGE_FAILED = "TEAM_SEND_MESSAGE_FAILED";
  * (`TeamViewSession`), active or stopped, which never restores the run to serve the view. Commands are for the team's
  * own agents (a peer run's through the root, autobyteus-278); a delegated run is reached by its own stream (rule 2). A
  * message to one of the team's own members restores a stopped team through its service, on that first input; an
- * interrupt or tool approval for a member of a stopped team is refused.
+ * interrupt or tool approval for a member of a stopped team is refused. An installed application's team is shown live
+ * and read-only: every command on its session is refused with `RUN_OWNED_BY_APPLICATION` (autobyteus-80 UC-021).
  */
 export class AgentTeamStreamHandler {
-  private readonly sessions = new Map<string, Readonly<{ view: TeamViewSession; egress: TeamStreamEgress }>>();
+  private readonly sessions = new Map<string, Readonly<{ view: TeamViewSession; egress: TeamStreamEgress; owner: RunOwnerApplication | null }>>();
 
   constructor(
     private readonly sessionManager: AgentSessionManager,
     private readonly teamRunService: Pick<TeamRunService, "getActiveTeamRun" | "restoreForInput" | "restoreRefusal" | "recordRunActivity">,
     private readonly sources: Omit<TeamViewSources, "activeTeamRun" | "restoreRefusal">,
+    private readonly applicationRunOwners: Pick<ApplicationRunVisibility, "ownerOfRun">,
   ) {}
 
   async connect(connection: WebSocketConnection, teamRunIdInput: string): Promise<string | null> {
     const teamRunId = teamRunIdInput.trim();
     const sessionId = randomUUID();
+    const owner = await this.applicationRunOwners.ownerOfRun(teamRunId);
     try {
       this.sessionManager.createSession(sessionId, teamRunId).connect();
     } catch (error) {
@@ -100,7 +105,7 @@ export class AgentTeamStreamHandler {
     });
     const view = new TeamViewSession(teamRunId, egress, { ...this.sources, activeTeamRun: (id) => this.teamRunService.getActiveTeamRun(id),
       restoreRefusal: (id) => this.teamRunService.restoreRefusal(id) });
-    this.sessions.set(sessionId, { view, egress });
+    this.sessions.set(sessionId, { view, egress, owner });
     try {
       // `CONNECTED` right before the first snapshot, after every read (CR-461-101): connect then resolves at once, so a
       // command the client sends on `CONNECTED` finds the session.
@@ -120,6 +125,10 @@ export class AgentTeamStreamHandler {
   async handleMessage(sessionId: string, raw: string): Promise<void> {
     const session = this.sessions.get(sessionId);
     if (!session) return;
+    if (session.owner) {
+      session.egress.send(errorMessage(RUN_OWNED_BY_APPLICATION, `This run belongs to ${session.owner.name}; it is read-only here.`));
+      return;
+    }
     {
       try {
         const message = AgentTeamStreamHandler.parseMessage(raw);

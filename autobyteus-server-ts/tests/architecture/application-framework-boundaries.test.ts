@@ -84,21 +84,19 @@ type BoundaryViolation = {
   correction: string;
 };
 
-type RequiredInput =
-  | { kind: "object-property"; argumentIndex: number; path: string }
-  | { kind: "positional"; argumentIndex: number; label: string };
-
-type ConstructionObligation = {
-  family: "publication-resource" | "run" | "session-provider" | "team-context" | "defaulting-owner";
+/**
+ * Run machinery the application platform must not construct (autobyteus-80, design spec Dependency Rules): the process run
+ * supervisor builds the one of each and gives the platform `ApplicationRunAccess`.
+ */
+type ForbiddenRunConstruction = {
+  family: "publication-resource" | "run" | "team-context" | "history" | "process-owner";
   symbol: string;
-  moduleSuffix?: string;
-  kind: "new" | "method";
-  requiredInputs: readonly RequiredInput[];
+  moduleSuffix: string;
 };
 
 type ConstructionOccurrence = {
-  obligation: ConstructionObligation;
-  node: ts.NewExpression | ts.CallExpression;
+  construction: ForbiddenRunConstruction;
+  node: ts.NewExpression;
   parsed: ParsedSource;
 };
 
@@ -128,7 +126,7 @@ const CORRECTIONS: Record<AfbPolicyId, string> = {
   "AFB-001": "Use application-platform-runtime-contracts.ts or an exact subject input supplied by the assembly root.",
   "AFB-002": "Use the declared GraphQL package/query/command contract or an application SDK/presentation-local helper.",
   "AFB-003": "Keep package/bundle code on its owned contracts; only the package command service may invoke the application catalog transition owner.",
-  "AFB-004": "Inject the named application-scoped dependency; move genuine process construction to a named assembly owner.",
+  "AFB-004": "Take the run machinery from ApplicationRunAccess (the process run supervisor builds the one of each); inject the named dependency.",
   "AFB-005": "Use project-local source, an application SDK, a Node built-in, or a library declared by this project's manifest.",
 };
 
@@ -292,205 +290,38 @@ const DIRECT_GLOBAL_CALLEES: readonly DirectGlobalCallee[] = [
     member: "getInstance",
     moduleSuffix: "autobyteus-server-ts/src/agent-team-execution/services/agent-team-run-manager.ts",
   },
-  {
-    symbol: "getGeneralProcessPublishedArtifactPublisher",
-    exportName: "getGeneralProcessPublishedArtifactPublisher",
-    moduleSuffix: "autobyteus-server-ts/src/services/published-artifacts/published-artifact-publication-service.ts",
-  },
-  {
-    symbol: "createGeneralProcessPublishedArtifactPublisher",
-    exportName: "createGeneralProcessPublishedArtifactPublisher",
-    moduleSuffix: "autobyteus-server-ts/src/services/published-artifacts/published-artifact-publication-service.ts",
-  },
-  {
-    symbol: "createGeneralProcessPublishedArtifactRelayService",
-    exportName: "createGeneralProcessPublishedArtifactRelayService",
-    moduleSuffix: "autobyteus-server-ts/src/application-orchestration/services/application-published-artifact-relay-service.ts",
-  },
 ];
 
-const CONSTRUCTION_OBLIGATIONS: readonly ConstructionObligation[] = [
-  {
-    family: "publication-resource",
-    symbol: "AgentRunResourceManager",
-    moduleSuffix: "autobyteus-server-ts/src/agent-execution/services/agent-run-resource-manager.ts",
-    kind: "new",
-    requiredInputs: ["runSessions", "runFileChangeService", "publishedArtifactRelayService", "memoryRecorder"].map(
-      (path) => ({ kind: "object-property" as const, argumentIndex: 0, path }),
-    ),
-  },
-  {
-    family: "publication-resource",
-    symbol: "AgentRunActivationRegistry",
-    moduleSuffix: "autobyteus-server-ts/src/agent-execution/runtime/agent-run-activation-registry.ts",
-    kind: "new",
-    requiredInputs: [{ kind: "positional", argumentIndex: 0, label: "agentRunResourceManager" }],
-  },
-  {
-    family: "publication-resource",
-    symbol: "PublishedArtifactPublicationService",
-    moduleSuffix: "autobyteus-server-ts/src/services/published-artifacts/published-artifact-publication-service.ts",
-    kind: "new",
-    requiredInputs: ["activeRunReader", "workspaceManager", "publishedArtifactRelayService", "projectionStore", "snapshotStore"].map(
-      (path) => ({ kind: "object-property" as const, argumentIndex: 0, path }),
-    ),
-  },
-  {
-    family: "publication-resource",
-    symbol: "PublishedArtifactProjectionService",
-    moduleSuffix: "autobyteus-server-ts/src/run-history/services/published-artifact-projection-service.ts",
-    kind: "new",
-    requiredInputs: ["activeRunReader", "metadataService", "projectionStore", "snapshotStore"].map(
-      (path) => ({ kind: "object-property" as const, argumentIndex: 0, path }),
-    ),
-  },
-  {
-    family: "run",
-    symbol: "AgentRunManager",
-    moduleSuffix: "autobyteus-server-ts/src/agent-execution/services/agent-run-manager.ts",
-    kind: "new",
-    requiredInputs: ["autoByteusBackendFactory", "codexBackendFactory", "claudeBackendFactory", "activationRegistry", "memoryRecorder", "agentToolMcpRunSessionDeactivator"].map(
-      (path) => ({ kind: "object-property" as const, argumentIndex: 0, path }),
-    ),
-  },
-  {
-    family: "run",
-    symbol: "AgentRunIdentityAllocator",
-    moduleSuffix: "autobyteus-server-ts/src/agent-execution/services/agent-run-identity-allocator.ts",
-    kind: "new",
-    requiredInputs: ["agentDefinitionService"].map(
-      (path) => ({ kind: "object-property" as const, argumentIndex: 0, path }),
-    ),
-  },
-  {
-    family: "run",
-    symbol: "AgentRunProvisioningService",
-    moduleSuffix: "autobyteus-server-ts/src/agent-execution/services/agent-run-provisioning-service.ts",
-    kind: "new",
-    requiredInputs: ["agentRunManager", "metadataService", "historyCatalogService", "workspaceManager", "agentRunIdentityAllocator"].map((path) => ({
-      kind: "object-property" as const,
-      argumentIndex: 1,
-      path,
-    })),
-  },
-  {
-    family: "run",
-    symbol: "StandaloneAgentRunLifecycleService",
-    moduleSuffix: "autobyteus-server-ts/src/agent-execution/services/standalone-agent-run-lifecycle-service.ts",
-    kind: "new",
-    requiredInputs: ["agentRunManager", "metadataService", "historyCatalogService", "workspaceManager", "tokenUsageReadiness", "modelSelectionValidator"].map((path) => ({
-      kind: "object-property" as const,
-      argumentIndex: 1,
-      path,
-    })),
-  },
-  {
-    family: "run",
-    symbol: "AgentRunService",
-    moduleSuffix: "autobyteus-server-ts/src/agent-execution/services/agent-run-service.ts",
-    kind: "new",
-    requiredInputs: ["agentRunManager", "metadataService", "historyCatalogService", "workspaceManager", "agentRunIdentityAllocator", "provisioningService", "lifecycleService"].map((path) => ({
-      kind: "object-property" as const,
-      argumentIndex: 1,
-      path,
-    })),
-  },
-  {
-    family: "team-context",
-    symbol: "MemberExecutionContextBuilder",
-    moduleSuffix: "autobyteus-server-ts/src/agent-team-execution/services/member-team-context-builder.ts",
-    kind: "new",
-    requiredInputs: [{ kind: "positional", argumentIndex: 0, label: "agentTeamDefinitionService" }],
-  },
-  {
-    family: "team-context",
-    symbol: "FlatTeamExecutionFactory",
-    moduleSuffix: "autobyteus-server-ts/src/agent-team-execution/local/flat-team-execution-factory.ts",
-    kind: "new",
-    requiredInputs: ["agentRunManager", "memoryLocator", "activityInspector", "workspaceManager"].map((path) => ({
-      kind: "object-property" as const,
-      argumentIndex: 0,
-      path,
-    })),
-  },
-  {
-    family: "team-context",
-    symbol: "AgentTeamRunManager",
-    moduleSuffix: "autobyteus-server-ts/src/agent-team-execution/services/agent-team-run-manager.ts",
-    kind: "new",
-    requiredInputs: ["memoryDir", "flatTeamExecutionFactory", "modelSelectionValidator", "memberExecutionContextBuilder"].map((path) => ({
-      kind: "object-property" as const,
-      argumentIndex: 0,
-      path,
-    })),
-  },
-  {
-    family: "team-context",
-    symbol: "TeamRunHistoryCatalogService",
-    moduleSuffix: "autobyteus-server-ts/src/run-history/services/team-run-history-catalog-service.ts",
-    kind: "new",
-    requiredInputs: [{ kind: "object-property", argumentIndex: 1, path: "teamRunManager" }],
-  },
-  {
-    family: "team-context",
-    symbol: "TeamRunService",
-    moduleSuffix: "autobyteus-server-ts/src/agent-team-execution/services/team-run-service.ts",
-    kind: "new",
-    requiredInputs: [
-      "agentTeamRunManager",
-      "teamDefinitionService",
-      "agentRunIdentityAllocator",
-      "teamRunIdentityAllocator",
-      "teamRunHistoryCatalogService",
-      "workspaceManager",
-      "memoryDir",
-      "memoryLocationService",
-      "tokenUsageReadiness",
-    ].map((path) => ({ kind: "object-property" as const, argumentIndex: 0, path })),
-  },
-  {
-    family: "defaulting-owner",
-    symbol: "AgentMemoryLocationService",
-    moduleSuffix: "autobyteus-server-ts/src/agent-memory/services/agent-memory-location-service.ts",
-    kind: "new",
-    requiredInputs: [{ kind: "object-property", argumentIndex: 0, path: "memoryDir" }],
-  },
-  {
-    family: "defaulting-owner",
-    symbol: "RunFileChangeService",
-    moduleSuffix: "autobyteus-server-ts/src/services/run-file-changes/run-file-change-service.ts",
-    kind: "new",
-    requiredInputs: [{
-      kind: "object-property",
-      argumentIndex: 0,
-      path: "workspaceManager",
-    }],
-  },
-  {
-    family: "defaulting-owner",
-    symbol: "AgentRunHistoryCatalogService",
-    moduleSuffix: "autobyteus-server-ts/src/run-history/services/agent-run-history-catalog-service.ts",
-    kind: "new",
-    requiredInputs: ["agentDefinitionService", "agentRunManager"].map((path) => ({
-      kind: "object-property" as const,
-      argumentIndex: 1,
-      path,
-    })),
-  },
+const FORBIDDEN_RUN_CONSTRUCTIONS: readonly ForbiddenRunConstruction[] = [
+  { family: "publication-resource", symbol: "AgentRunResourceManager", moduleSuffix: "autobyteus-server-ts/src/agent-execution/services/agent-run-resource-manager.ts" },
+  { family: "publication-resource", symbol: "AgentRunActivationRegistry", moduleSuffix: "autobyteus-server-ts/src/agent-execution/runtime/agent-run-activation-registry.ts" },
+  { family: "publication-resource", symbol: "PublishedArtifactPublicationService", moduleSuffix: "autobyteus-server-ts/src/services/published-artifacts/published-artifact-publication-service.ts" },
+  { family: "publication-resource", symbol: "PublishedArtifactProjectionService", moduleSuffix: "autobyteus-server-ts/src/run-history/services/published-artifact-projection-service.ts" },
+  { family: "run", symbol: "AgentRunManager", moduleSuffix: "autobyteus-server-ts/src/agent-execution/services/agent-run-manager.ts" },
+  { family: "run", symbol: "AgentRunIdentityAllocator", moduleSuffix: "autobyteus-server-ts/src/agent-execution/services/agent-run-identity-allocator.ts" },
+  { family: "run", symbol: "AgentRunProvisioningService", moduleSuffix: "autobyteus-server-ts/src/agent-execution/services/agent-run-provisioning-service.ts" },
+  { family: "run", symbol: "StandaloneAgentRunLifecycleService", moduleSuffix: "autobyteus-server-ts/src/agent-execution/services/standalone-agent-run-lifecycle-service.ts" },
+  { family: "run", symbol: "AgentRunService", moduleSuffix: "autobyteus-server-ts/src/agent-execution/services/agent-run-service.ts" },
+  { family: "team-context", symbol: "MemberExecutionContextBuilder", moduleSuffix: "autobyteus-server-ts/src/agent-team-execution/services/member-team-context-builder.ts" },
+  { family: "team-context", symbol: "FlatTeamExecutionFactory", moduleSuffix: "autobyteus-server-ts/src/agent-team-execution/local/flat-team-execution-factory.ts" },
+  { family: "team-context", symbol: "AgentTeamRunManager", moduleSuffix: "autobyteus-server-ts/src/agent-team-execution/services/agent-team-run-manager.ts" },
+  { family: "history", symbol: "TeamRunHistoryCatalogService", moduleSuffix: "autobyteus-server-ts/src/run-history/services/team-run-history-catalog-service.ts" },
+  { family: "team-context", symbol: "TeamRunService", moduleSuffix: "autobyteus-server-ts/src/agent-team-execution/services/team-run-service.ts" },
+  { family: "process-owner", symbol: "AgentMemoryLocationService", moduleSuffix: "autobyteus-server-ts/src/agent-memory/services/agent-memory-location-service.ts" },
+  { family: "process-owner", symbol: "RunFileChangeService", moduleSuffix: "autobyteus-server-ts/src/services/run-file-changes/run-file-change-service.ts" },
+  { family: "history", symbol: "AgentRunHistoryCatalogService", moduleSuffix: "autobyteus-server-ts/src/run-history/services/agent-run-history-catalog-service.ts" },
 ];
 
 const SCOPE_BUILD_FIELDS = [
   "scopeIdentity",
-  "memoryDir",
-  "contextFilePathEnvironment",
+  "runAccess",
   "agentDefinitionService",
-  "agentTeamDefinitionService",
   "agentToolMcpSessionAuthorities",
   "agentProviderFactoryBuilder",
-  "workspaceManager",
   "bindingReader",
   "artifactDeliverySink",
-  "modelSelectionValidator",
+  "applicationAgentTools",
+  "peerDiscovery",
 ] as const;
 
 const ORCHESTRATION_BUILD_FIELDS = [
@@ -526,7 +357,7 @@ const ORCHESTRATION_BUILD_FIELDS = [
 
 const PLATFORM_BUILD_FIELDS = [
   "appConfig",
-  "contextFilePathEnvironment",
+  "applicationRunAccess",
   "bundleService",
   "agentDefinitionService",
   "agentTeamDefinitionService",
@@ -539,7 +370,6 @@ const PLATFORM_BUILD_FIELDS = [
   "llmProviderService",
   "codexClientManager",
   "requireCurrentModelIdentifier",
-  "modelSelectionValidator",
 ] as const;
 
 const normalizePath = (path: string): string => path.split(sep).join("/");
@@ -677,7 +507,7 @@ class ApplicationFrameworkBoundaryChecker {
     this.templatesRoot = join(this.repositoryRoot, "autobyteus-application-devkit/templates");
   }
 
-  checkCurrentTree(assertOccurrences = true): CheckResult {
+  checkCurrentTree(): CheckResult {
     const governedFiles = this.discoverGovernedFiles();
     const violations: BoundaryViolation[] = [];
     const constructionCounts = new Map<string, number>();
@@ -707,33 +537,12 @@ class ApplicationFrameworkBoundaryChecker {
             violations.push(...constructionResult.violations);
             for (const occurrence of constructionResult.occurrences) {
               constructionCounts.set(
-                occurrence.obligation.symbol,
-                (constructionCounts.get(occurrence.obligation.symbol) ?? 0) + 1,
+                occurrence.construction.symbol,
+                (constructionCounts.get(occurrence.construction.symbol) ?? 0) + 1,
               );
             }
             violations.push(...this.evaluateDirectGlobalCalls(profile, parsed));
           }
-        }
-      }
-    }
-
-    if (assertOccurrences) {
-      const expectedImporter = join(
-        this.serverRoot,
-        "src/application-platform/execution/application-execution-scope.ts",
-      );
-      for (const obligation of CONSTRUCTION_OBLIGATIONS) {
-        const count = constructionCounts.get(obligation.symbol) ?? 0;
-        if (count !== 1) {
-          violations.push(this.violation({
-            policy: "AFB-004",
-            profile: this.profileFor(expectedImporter),
-            importer: expectedImporter,
-            line: 1,
-            column: 1,
-            subject: obligation.symbol,
-            reason: `CURRENT_TREE_OCCURRENCE_MISMATCH expected=1 actual=${count}`,
-          }));
         }
       }
     }
@@ -792,8 +601,11 @@ class ApplicationFrameworkBoundaryChecker {
     ];
     for (const importer of assemblyFiles) {
       const source = readFileSync(importer, "utf8");
-      expect(source).toContain("getGeneralProcessPublishedArtifactPublisher");
-      expect(source).toContain("createGeneralProcessRunSupervisor");
+      expect(source).toContain("createProcessRunSupervisor");
+      // autobyteus-80 AR-013: one late application host, bound to the platform after its build.
+      expect(source.split("createLateApplicationHost(").length - 1, importer).toBe(1);
+      expect(source, importer).toMatch(/releaseApplicationHost = \w+\.bind\(\w+\.hostManagement\)/);
+      expect(source, importer).toContain("applicationRunAccess: processRunSupervisor.applicationRunAccess");
       for (const selector of [
         "getWorkspaceManager()",
         "getRuntimeAvailabilityService()",
@@ -809,10 +621,8 @@ class ApplicationFrameworkBoundaryChecker {
       "src/application-platform/execution/application-execution-scope.ts",
     );
     const source = readFileSync(applicationConstruction, "utf8");
-    expect(source).not.toContain("getGeneralProcessPublishedArtifactPublisher");
-    expect(source).not.toContain("createGeneralProcessPublishedArtifactPublisher");
-    expect(source).not.toContain("createGeneralProcessPublishedArtifactRelayService");
-    expect(source).not.toContain("createGeneralProcessRunSupervisor");
+    expect(source).not.toContain("createProcessRunSupervisor");
+    expect(source).not.toContain("PublishedArtifactPublicationService");
   }
 
   private discoverGovernedFiles(): Map<AfbPolicyId, string[]> {
@@ -1446,6 +1256,7 @@ class ApplicationFrameworkBoundaryChecker {
       && normalizePath(resolution.resolvedPath).endsWith(normalizePath(suffix));
   }
 
+  /** autobyteus-80: each construction of a run-machinery owner in a governed application file is one violation. */
   private evaluateApplicationConstruction(
     profile: ProjectProfile,
     parsed: ParsedSource,
@@ -1453,11 +1264,21 @@ class ApplicationFrameworkBoundaryChecker {
     const violations: BoundaryViolation[] = [];
     const occurrences: ConstructionOccurrence[] = [];
     const visit = (node: ts.Node): void => {
-      const obligation = this.matchConstruction(node, parsed);
-      if (obligation) {
-        const occurrence = { obligation, node: node as ts.NewExpression | ts.CallExpression, parsed };
-        occurrences.push(occurrence);
-        violations.push(...this.evaluateConstructionOccurrence(profile, occurrence));
+      const construction = ts.isNewExpression(node) ? this.matchConstruction(node, parsed) : null;
+      if (construction) {
+        occurrences.push({ construction, node: node as ts.NewExpression, parsed });
+        const position = parsed.sourceFile.getLineAndCharacterOfPosition(node.getStart(parsed.sourceFile));
+        violations.push(this.violation({
+          policy: "AFB-004",
+          profile,
+          importer: parsed.diagnosticImporter,
+          sourceOrigin: parsed.resolutionOrigin,
+          line: position.line + 1 + parsed.lineOffset,
+          column: position.character + 1,
+          subject: construction.symbol,
+          resolvedDependency: construction.moduleSuffix,
+          reason: "RUN_MACHINERY_CONSTRUCTED_IN_APPLICATION_PLATFORM",
+        }));
       }
       ts.forEachChild(node, visit);
     };
@@ -1465,94 +1286,12 @@ class ApplicationFrameworkBoundaryChecker {
     return { violations, occurrences };
   }
 
-  private matchConstruction(node: ts.Node, parsed: ParsedSource): ConstructionObligation | null {
-    if (ts.isNewExpression(node)) {
-      const binding = this.resolveExpressionBinding(node.expression, parsed);
-      if (!binding) return null;
-      return CONSTRUCTION_OBLIGATIONS.find((obligation) =>
-        obligation.kind === "new"
-        && obligation.symbol === binding.exportedName
-        && obligation.moduleSuffix
-        && this.resolutionEndsWith(binding.resolution, obligation.moduleSuffix)) ?? null;
-    }
-    if (ts.isCallExpression(node)
-      && ts.isPropertyAccessExpression(node.expression)
-      && node.expression.name.text === "createApplicationSessionManager"
-      && normalizePath(parsed.diagnosticImporter).endsWith(
-        "autobyteus-server-ts/src/application-platform/execution/application-execution-scope.ts",
-      )) {
-      return CONSTRUCTION_OBLIGATIONS.find((obligation) => obligation.kind === "method") ?? null;
-    }
-    return null;
-  }
-
-  private evaluateConstructionOccurrence(
-    profile: ProjectProfile,
-    occurrence: ConstructionOccurrence,
-  ): BoundaryViolation[] {
-    const violations: BoundaryViolation[] = [];
-    const argumentsList = occurrence.node.arguments ? [...occurrence.node.arguments] : [];
-    for (const required of occurrence.obligation.requiredInputs) {
-      const position = occurrence.parsed.sourceFile.getLineAndCharacterOfPosition(
-        occurrence.node.getStart(occurrence.parsed.sourceFile),
-      );
-      if (required.kind === "positional") {
-        const argument = argumentsList[required.argumentIndex];
-        if (!argument || ts.isSpreadElement(argument) || isNullOrUndefined(argument)) {
-          const reason = !argument
-            ? argumentsList.some(ts.isSpreadElement) ? "OPAQUE_SPREAD_REQUIRED_INJECTION" : "MISSING_REQUIRED_INJECTION"
-            : ts.isSpreadElement(argument) ? "OPAQUE_SPREAD_REQUIRED_INJECTION"
-              : argument.kind === ts.SyntaxKind.NullKeyword ? "NULL_REQUIRED_INJECTION" : "UNDEFINED_REQUIRED_INJECTION";
-          violations.push(this.violation({
-            policy: "AFB-004",
-            profile,
-            importer: occurrence.parsed.diagnosticImporter,
-            sourceOrigin: occurrence.parsed.resolutionOrigin,
-            line: position.line + 1 + occurrence.parsed.lineOffset,
-            column: position.character + 1,
-            subject: `${occurrence.obligation.symbol}.argument[${required.argumentIndex}](${required.label})`,
-            resolvedDependency: occurrence.obligation.moduleSuffix,
-            reason,
-          }));
-        }
-        continue;
-      }
-      const argument = argumentsList[required.argumentIndex];
-      if (!argument || !ts.isObjectLiteralExpression(argument)) {
-        violations.push(this.violation({
-          policy: "AFB-004",
-          profile,
-          importer: occurrence.parsed.diagnosticImporter,
-          sourceOrigin: occurrence.parsed.resolutionOrigin,
-          line: position.line + 1 + occurrence.parsed.lineOffset,
-          column: position.character + 1,
-          subject: `${occurrence.obligation.symbol}.argument[${required.argumentIndex}].${required.path}`,
-          resolvedDependency: occurrence.obligation.moduleSuffix,
-          reason: argument && ts.isSpreadElement(argument)
-            ? "OPAQUE_SPREAD_REQUIRED_INJECTION"
-            : "INLINE_OBJECT_REQUIRED",
-        }));
-        continue;
-      }
-      const value = objectPropertyValue(argument, required.path.split("."));
-      if (!value || isNullOrUndefined(value)) {
-        const reason = !value
-          ? objectContainsSpread(argument) ? "OPAQUE_SPREAD_REQUIRED_INJECTION" : "MISSING_REQUIRED_INJECTION"
-          : value.kind === ts.SyntaxKind.NullKeyword ? "NULL_REQUIRED_INJECTION" : "UNDEFINED_REQUIRED_INJECTION";
-        violations.push(this.violation({
-          policy: "AFB-004",
-          profile,
-          importer: occurrence.parsed.diagnosticImporter,
-          sourceOrigin: occurrence.parsed.resolutionOrigin,
-          line: position.line + 1 + occurrence.parsed.lineOffset,
-          column: position.character + 1,
-          subject: `${occurrence.obligation.symbol}.argument[${required.argumentIndex}].${required.path}`,
-          resolvedDependency: occurrence.obligation.moduleSuffix,
-          reason,
-        }));
-      }
-    }
-    return violations;
+  private matchConstruction(node: ts.NewExpression, parsed: ParsedSource): ForbiddenRunConstruction | null {
+    const binding = this.resolveExpressionBinding(node.expression, parsed);
+    if (!binding) return null;
+    return FORBIDDEN_RUN_CONSTRUCTIONS.find((construction) =>
+      construction.symbol === binding.exportedName
+      && this.resolutionEndsWith(binding.resolution, construction.moduleSuffix)) ?? null;
   }
 
   private importViolation(
@@ -1737,7 +1476,31 @@ const sr013RequiredObjectProperty = (
 
 const temporaryRoots: string[] = [];
 
-const writeFixture = (root: string, relativePath: string, content: string): string => {
+/**
+ * autobyteus-80 (AR-017): the modules a server source file imports, read from its syntax tree so a multi-line
+ * `import { … } from`, an `export … from` and a dynamic `import()` all count and a comment does not. A relative import
+ * is given as its path under `sourceRoot` (as written, `.js`); a package import as its specifier.
+ */
+const moduleImportsOf = (file: string, sourceRoot: string): string[] => {
+  const sourceFile = ts.createSourceFile(file, readFileSync(file, "utf8"), ts.ScriptTarget.Latest, true, scriptKindFor(file));
+  const specifiers: string[] = [];
+  const visit = (node: ts.Node): void => {
+    if ((ts.isImportDeclaration(node) || ts.isExportDeclaration(node))
+      && node.moduleSpecifier && ts.isStringLiteral(node.moduleSpecifier)) {
+      specifiers.push(node.moduleSpecifier.text);
+    } else if (ts.isCallExpression(node) && node.expression.kind === ts.SyntaxKind.ImportKeyword
+      && node.arguments[0] && ts.isStringLiteralLike(node.arguments[0])) {
+      specifiers.push(node.arguments[0].text);
+    }
+    ts.forEachChild(node, visit);
+  };
+  visit(sourceFile);
+  return specifiers.map((specifier) => specifier.startsWith(".")
+    ? normalizePath(relative(sourceRoot, resolve(dirname(file), specifier)))
+    : specifier);
+};
+
+const writeFixture =(root: string, relativePath: string, content: string): string => {
   const filePath = join(root, relativePath);
   mkdirSync(dirname(filePath), { recursive: true });
   writeFileSync(filePath, content);
@@ -1783,96 +1546,16 @@ const relativeModuleSpecifier = (fromFile: string, targetFile: string): string =
   return specifier;
 };
 
-interface ObjectTree {
-  [key: string]: string | ObjectTree;
-}
-
-const buildObjectTree = (
-  paths: readonly string[],
-  selectedPath?: string,
-  selectedValue?: string,
-): ObjectTree => {
-  const root: ObjectTree = {};
-  for (const path of paths) {
-    const parts = path.split(".");
-    let cursor = root;
-    for (const [index, part] of parts.entries()) {
-      if (index === parts.length - 1) {
-        cursor[part] = path === selectedPath ? selectedValue ?? part : part;
-      } else {
-        const existing = cursor[part];
-        if (!existing || typeof existing === "string") cursor[part] = {};
-        cursor = cursor[part] as ObjectTree;
-      }
-    }
-  }
-  return root;
-};
-
-const renderObjectTree = (tree: ObjectTree, includeSpread = false): string => {
-  const properties = Object.entries(tree).map(([key, value]) =>
-    `${key}: ${typeof value === "string" ? value : renderObjectTree(value)}`);
-  if (includeSpread) properties.push("...opaque");
-  return `{ ${properties.join(", ")} }`;
-};
-
-const constructionSnippet = (
-  obligation: ConstructionObligation,
-  mutation?: { required: RequiredInput; kind: "omitted" | "null" | "undefined" | "spread" },
-): string => {
-  const positional = obligation.requiredInputs.filter((required): required is Extract<RequiredInput, { kind: "positional" }> => required.kind === "positional");
-  const objectInputs = obligation.requiredInputs.filter((required): required is Extract<RequiredInput, { kind: "object-property" }> => required.kind === "object-property");
-  const maxIndex = Math.max(-1, ...obligation.requiredInputs.map((required) => required.argumentIndex));
-  const args = Array.from({ length: maxIndex + 1 }, () => "undefined");
-
-  for (const required of positional) args[required.argumentIndex] = required.label;
-  const byArgument = new Map<number, Extract<RequiredInput, { kind: "object-property" }>[]>();
-  for (const required of objectInputs) {
-    const group = byArgument.get(required.argumentIndex) ?? [];
-    group.push(required);
-    byArgument.set(required.argumentIndex, group);
-  }
-  for (const [argumentIndex, inputs] of byArgument) {
-    const selected = mutation?.required.kind === "object-property"
-      && mutation.required.argumentIndex === argumentIndex ? mutation : undefined;
-    const selectedPath = selected && selected.required.kind === "object-property"
-      ? selected.required.path
-      : undefined;
-    const paths = inputs
-      .filter((required) => !(selected?.kind === "omitted" || selected?.kind === "spread") || required.path !== selectedPath)
-      .map((required) => required.path);
-    const tree = buildObjectTree(
-      paths,
-      selected && ["null", "undefined"].includes(selected.kind) ? selectedPath : undefined,
-      selected?.kind,
-    );
-    args[argumentIndex] = renderObjectTree(tree, selected?.kind === "spread");
-  }
-
-  if (mutation?.required.kind === "positional") {
-    const index = mutation.required.argumentIndex;
-    if (mutation.kind === "omitted") {
-      args.splice(index);
-    } else if (mutation.kind === "spread") {
-      args.splice(0, args.length, "...opaque");
-    } else {
-      args[index] = mutation.kind;
-    }
-  }
-
-  return `const opaque = {};\nnew Target(${args.join(", ")});\n`;
-};
-
 const installConstructionTarget = (
   root: string,
-  obligation: ConstructionObligation,
+  construction: ForbiddenRunConstruction,
 ): { importer: string; importLine: string } => {
   const importer = join(root, "autobyteus-server-ts/src/application-platform/execution/application-execution-scope.ts");
-  const target = join(root, obligation.moduleSuffix!);
-  writeFixture(root, normalizePath(relative(root, target)), `export class ${obligation.symbol} {}\n`);
+  const target = join(root, construction.moduleSuffix);
+  writeFixture(root, normalizePath(relative(root, target)), `export class ${construction.symbol} {}\n`);
   return {
     importer,
-    importLine: `import { ${obligation.symbol} as Target } from ${JSON.stringify(relativeModuleSpecifier(importer, target))};\n`,
+    importLine: `import { ${construction.symbol} as Target } from ${JSON.stringify(relativeModuleSpecifier(importer, target))};\n`,
   };
 };
 
@@ -2027,9 +1710,8 @@ describe("application framework architecture boundaries", () => {
     // ApplicationLinkConfirm, ApplicationLinksSection; − ApplicationFullModeBar, ApplicationFullScreenControl.
     expect(result.vueFiles).toHaveLength(26);
     expect(result.templateProfiles).toEqual(["devkit-template:basic"]);
-    expect([...result.constructionCounts.entries()].sort()).toEqual(
-      CONSTRUCTION_OBLIGATIONS.map((obligation) => [obligation.symbol, 1] as const).sort(),
-    );
+    // autobyteus-80: the application platform constructs none of the run machinery.
+    expect([...result.constructionCounts.entries()]).toEqual([]);
     checker.assertNamedAssemblySelections();
   });
 
@@ -2229,7 +1911,7 @@ describe("application framework architecture boundaries", () => {
     for (const allowed of [allowedContract, allowedSubject, allowedAvailabilityError]) {
       expect(checker.checkOneFile(allowed, "AFB-001").map(formatViolation)).toEqual([]);
     }
-    const diagnostics = checker.checkCurrentTree(false)
+    const diagnostics = checker.checkCurrentTree()
       .violations.map(formatViolation);
     expect(diagnostics).toHaveLength(forbiddenTargets.length + 1);
     for (const category of [...forbiddenTargets.map(([name]) => name), "availability"]) {
@@ -2271,7 +1953,7 @@ describe("application framework architecture boundaries", () => {
     expect(checker.checkOneFile(allowedGraphql, "AFB-002").map(formatViolation)).toEqual([]);
     expect(checker.checkOneFile(allowedLocal, "AFB-002").map(formatViolation)).toEqual([]);
     expect(checker.checkOneFile(allowedSdk, "AFB-002").map(formatViolation)).toEqual([]);
-    const diagnostics = checker.checkCurrentTree(false)
+    const diagnostics = checker.checkCurrentTree()
       .violations.map(formatViolation);
     expect(diagnostics).toHaveLength(studioTargets.length + 1);
     expect(diagnostics).toContainEqual(expect.stringContaining(
@@ -2339,7 +2021,7 @@ describe("application framework architecture boundaries", () => {
     ]) {
       expect(checker.checkOneFile(allowed, "AFB-003").map(formatViolation)).toEqual([]);
     }
-    const diagnostics = checker.checkCurrentTree(false)
+    const diagnostics = checker.checkCurrentTree()
       .violations.map(formatViolation);
     expect(diagnostics).toHaveLength(forbiddenTargets.length);
     for (const [category] of forbiddenTargets) {
@@ -2517,7 +2199,7 @@ describe("application framework architecture boundaries", () => {
     writeFixture(root, "applications/brief-studio/backend-src/escape.ts", "import '../../../autobyteus-server-ts/src/index.js';\n");
     writeFixture(root, "applications/brief-studio/frontend-src/forbidden.js", "import 'autobyteus-server-ts/runtime';\n");
 
-    const diagnostics = new ApplicationFrameworkBoundaryChecker(root).checkCurrentTree(false).violations.map(formatViolation);
+    const diagnostics = new ApplicationFrameworkBoundaryChecker(root).checkCurrentTree().violations.map(formatViolation);
     expect(diagnostics).toHaveLength(3);
     expect(diagnostics).toEqual(expect.arrayContaining([
       expect.stringContaining("profile=socratic-backend importer=applications/socratic-math-teacher/backend-src/undeclared.ts"),
@@ -2562,10 +2244,10 @@ describe("application framework architecture boundaries", () => {
     }
   });
 
-  it("accepts only the two named assembly roots as general-process selection exemptions", () => {
+  it("accepts only the two named assembly roots as process-owner selection exemptions", () => {
     const root = createFixtureRepository();
-    const target = join(root, "autobyteus-server-ts/src/services/published-artifacts/published-artifact-publication-service.ts");
-    writeFixture(root, normalizePath(relative(root, target)), "export const getGeneralProcessPublishedArtifactPublisher = () => ({});\n");
+    const target = join(root, "autobyteus-server-ts/src/workspaces/workspace-manager.ts");
+    writeFixture(root, normalizePath(relative(root, target)), "export const getWorkspaceManager = () => ({});\n");
     const files = [
       "autobyteus-server-ts/src/compositions/build-studio-server.ts",
       "autobyteus-server-ts/src/standalone-application-host/start-standalone-application-host.ts",
@@ -2576,41 +2258,30 @@ describe("application framework architecture boundaries", () => {
     files.forEach((relativePath) => {
       const importer = join(root, relativePath);
       const specifier = relativeModuleSpecifier(importer, target);
-      writeFixture(root, relativePath, `import { getGeneralProcessPublishedArtifactPublisher as selectPublisher } from ${JSON.stringify(specifier)};\nselectPublisher();\n`);
+      writeFixture(root, relativePath, `import { getWorkspaceManager as selectWorkspaces } from ${JSON.stringify(specifier)};\nselectWorkspaces();\n`);
       diagnostics.push(...checker.checkOneFile(importer, "AFB-004").map(formatViolation));
     });
     expect(diagnostics).toHaveLength(1);
     expect(diagnostics[0]).toContain("importer=autobyteus-server-ts/src/application-platform/runtime/forbidden.ts");
   });
 
-  it("accepts complete construction shapes and rejects every omission, null, undefined, and opaque spread", () => {
-    for (const obligation of CONSTRUCTION_OBLIGATIONS) {
+  it("autobyteus-80: rejects every construction of the run machinery in the application platform, and accepts its type import", () => {
+    for (const construction of FORBIDDEN_RUN_CONSTRUCTIONS) {
       const root = createFixtureRepository();
-      const { importer, importLine } = installConstructionTarget(root, obligation);
+      const { importer, importLine } = installConstructionTarget(root, construction);
       const checker = new ApplicationFrameworkBoundaryChecker(root);
-      writeFixture(root, normalizePath(relative(root, importer)), importLine + constructionSnippet(obligation));
-      expect(checker.checkOneFile(importer, "AFB-004").map(formatViolation), obligation.symbol).toEqual([]);
+      writeFixture(root, normalizePath(relative(root, importer)), `${importLine}export type Held = Target;\n`);
+      expect(checker.checkOneFile(importer, "AFB-004").map(formatViolation), construction.symbol).toEqual([]);
 
-      for (const required of obligation.requiredInputs) {
-        for (const kind of ["omitted", "null", "undefined", "spread"] as const) {
-          writeFixture(
-            root,
-            normalizePath(relative(root, importer)),
-            importLine + constructionSnippet(obligation, { required, kind }),
-          );
-          const diagnostics = checker.checkOneFile(importer, "AFB-004").map(formatViolation);
-          const subject = required.kind === "positional"
-            ? `${obligation.symbol}.argument[${required.argumentIndex}](${required.label})`
-            : `${obligation.symbol}.argument[${required.argumentIndex}].${required.path}`;
-          expect(diagnostics.join("\n"), `${obligation.symbol} ${subject} ${kind}`).toContain(`subject=${subject}`);
-          expect(diagnostics.join("\n")).toContain(
-            "[AFB-004] profile=server importer=autobyteus-server-ts/src/application-platform/execution/application-execution-scope.ts",
-          );
-          expect(diagnostics.join("\n")).toContain("resolved=");
-          expect(diagnostics.join("\n")).toContain("reason=");
-          expect(diagnostics.join("\n")).toContain("correction=Inject the named application-scoped dependency");
-        }
-      }
+      writeFixture(root, normalizePath(relative(root, importer)), `${importLine}const opaque = {};\nnew Target(opaque);\n`);
+      const diagnostics = checker.checkOneFile(importer, "AFB-004").map(formatViolation);
+      expect(diagnostics, construction.symbol).toHaveLength(1);
+      expect(diagnostics[0]).toContain(
+        "[AFB-004] profile=server importer=autobyteus-server-ts/src/application-platform/execution/application-execution-scope.ts",
+      );
+      expect(diagnostics[0]).toContain(`subject=${construction.symbol}`);
+      expect(diagnostics[0]).toContain("reason=RUN_MACHINERY_CONSTRUCTED_IN_APPLICATION_PLATFORM");
+      expect(diagnostics[0]).toContain("correction=Take the run machinery from ApplicationRunAccess");
     }
   }, 30_000);
 
@@ -2911,7 +2582,7 @@ describe("application framework architecture boundaries", () => {
       const source = readServerSource(relativePath);
       const hostDefinitions = source.indexOf("createHostDefinitionServices({");
       const agentTools = source.indexOf("createAgentToolsMcpHost({", hostDefinitions);
-      const generalRuns = source.indexOf("createGeneralProcessRunSupervisor({", agentTools);
+      const generalRuns = source.indexOf("createProcessRunSupervisor({", agentTools);
       const applicationAssembly = relativePath.startsWith("compositions/")
         ? source.indexOf("createStudioApplicationServices({", generalRuns)
         : source.indexOf("buildApplicationPlatformRuntime({", generalRuns);
@@ -2925,7 +2596,10 @@ describe("application framework architecture boundaries", () => {
       expect(supervisorInput).not.toContain("appConfig:");
       expect(supervisorInput).toContain("agentDefinitionService:");
       expect(supervisorInput).toContain("agentTeamDefinitionService:");
-      expect(supervisorInput).toContain("agentToolMcpSessionAuthority:");
+      // autobyteus-80: the supervisor completes the General authority from the host's factory, and gets the host's one
+      // late application host (AR-013).
+      expect(supervisorInput).toContain("agentToolMcpSessionAuthorities: agentToolsMcpHost.sessionAuthorities");
+      expect(supervisorInput).toMatch(/applicationHost(?:: applicationRuns)?[,\n]/);
     }
     const studioComposition = readServerSource("compositions/build-studio-server.ts");
     const studioApplicationAssembly = studioComposition.slice(
@@ -2940,7 +2614,7 @@ describe("application framework architecture boundaries", () => {
       "agentTeamDefinitionService: input.definitions.agentTeamDefinitionService",
     );
     const generalSupervisor = readServerSource(
-      "agent-execution/runtime/general-process-run-supervisor.ts",
+      "agent-execution/runtime/process-run-supervisor.ts",
     );
     for (const requiredConstruction of [
       "agentDefinitionService: input.agentDefinitionService",
@@ -2948,7 +2622,7 @@ describe("application framework architecture boundaries", () => {
       "teamDefinitionService: input.agentTeamDefinitionService",
       "orgDefinitions: input.agentOrgDefinitionService",
       "agentRunIdentityAllocator,",
-      "agentToolMcpRunSessionDeactivator:",
+      "runSessions: authority.runSessions",
       "flatTeamExecutionFactory,",
       "bindProcessAgentRunService(agentRunService)",
     ]) {
@@ -2980,7 +2654,8 @@ describe("application framework architecture boundaries", () => {
     const studioModelConfig = readServerSource(
       "run-history/services/studio-run-model-config-service.ts",
     );
-    expect(studioModelConfig).toContain("ApplicationRunOwnershipReader");
+    expect(studioModelConfig).toContain("LiveApplicationRunOwnershipReader");
+    expect(studioModelConfig).not.toContain("application-orchestration/");
     expect(studioModelConfig).not.toContain("ApplicationRunLookupStore");
     expect(studioModelConfig).not.toContain("ApplicationRunBindingStore");
     expect(studioModelConfig).not.toContain("AgentRunManager");
@@ -3140,8 +2815,7 @@ describe("application framework architecture boundaries", () => {
       .map((file) => normalizePath(relative(REPOSITORY_ROOT, file)))
       .sort();
     expect(factoryRoots).toEqual([
-      "autobyteus-server-ts/src/agent-execution/runtime/general-process-run-supervisor.ts",
-      "autobyteus-server-ts/src/application-platform/execution/application-execution-scope-kernel-builder.ts",
+      "autobyteus-server-ts/src/agent-execution/runtime/process-run-supervisor.ts",
     ]);
 
     for (const retired of ["MixedAgentMemberHandle", "FlatTeamRunBackendFactory", "MemberTaskRootResolver"]) {
@@ -3159,4 +2833,96 @@ describe("application framework architecture boundaries", () => {
     expect(teamRunConfig).toContain("children: readonly TeamRunAgentNode[];");
     expect(factory).not.toMatch(/RootTeamRun|AgentOrgRun|ExecutionTreeStore|RunManager\.getInstance|registerRoot/);
   }, 15_000);
+
+  it("autobyteus-80: only application-platform/execution calls the owner's Stop; the run services route every other Stop", () => {
+    const serverSourceRoot = join(REPOSITORY_ROOT, "autobyteus-server-ts/src");
+    const owners = new Set([
+      "autobyteus-server-ts/src/agent-execution/services/agent-run-service.ts",
+      "autobyteus-server-ts/src/agent-team-execution/services/team-run-service.ts",
+    ]);
+    const callers = walkSourceFiles(serverSourceRoot)
+      .map((file) => normalizePath(relative(REPOSITORY_ROOT, file)))
+      .filter((file) => !owners.has(file))
+      .filter((file) => /\.terminate(?:AgentRun|TeamRun)AsOwner\(/.test(readFileSync(join(REPOSITORY_ROOT, file), "utf8")));
+    expect(callers.length).toBeGreaterThan(0);
+    for (const caller of callers) {
+      expect(caller.startsWith("autobyteus-server-ts/src/application-platform/execution/"), caller).toBe(true);
+    }
+    // Inside the run services, the routed Stop ends in the owner's one for a run that is not a peer's or an app's.
+    for (const owner of owners) {
+      expect(readFileSync(join(REPOSITORY_ROOT, owner), "utf8"), owner).toMatch(/return this\.terminate(?:AgentRun|TeamRun)AsOwner\(/);
+    }
+  });
+
+  it("autobyteus-80: the module import reader sees multi-line, re-export and dynamic imports, and skips comments", () => {
+    const root = mkdtempSync(join(tmpdir(), "afb-module-imports-"));
+    temporaryRoots.push(root);
+    const file = writeFixture(root, "src/run-history/sample.ts", [
+      "// import { Commented } from \"../compositions/commented.js\";",
+      "import {",
+      "  First,",
+      "  Second,",
+      "} from \"../application-orchestration/services/multi-line.js\";",
+      "export { Third } from \"../compositions/re-exported.js\";",
+      "const later = () => import(\"../agent-execution/dynamic.js\");",
+      "import type { Contract } from \"@autobyteus/application-sdk-contracts\";",
+      "",
+    ].join("\n"));
+    expect(moduleImportsOf(file, join(root, "src"))).toEqual([
+      "application-orchestration/services/multi-line.js",
+      "compositions/re-exported.js",
+      "agent-execution/dynamic.js",
+      "@autobyteus/application-sdk-contracts",
+    ]);
+  });
+
+  it("autobyteus-80: the run machinery imports nothing of the composition root, the application platform or orchestration", () => {
+    const serverSourceRoot = join(REPOSITORY_ROOT, "autobyteus-server-ts/src");
+    const machinery = [join(serverSourceRoot, "agent-execution"), join(serverSourceRoot, "agent-team-execution")];
+    for (const file of machinery.flatMap((root) => walkSourceFiles(root))) {
+      const relativeFile = normalizePath(relative(serverSourceRoot, file));
+      for (const target of moduleImportsOf(file, serverSourceRoot)) {
+        // AR-014: the composition root builds the run machinery; the machinery never reads its types.
+        expect(target.startsWith("compositions/"), `${relativeFile} -> ${target}`).toBe(false);
+        // SR-011 (CR-004): the run's application context and its projector are the machinery's own
+        // (agent-execution/domain/application-execution-context.ts); the context type comes from the contracts.
+        expect(/^application-(?:platform|orchestration)\//.test(target), `${relativeFile} -> ${target}`).toBe(false);
+      }
+    }
+  });
+
+  it("autobyteus-80 AR-016, AR-017, SR-011: run-history imports nothing of orchestration, and the run's application context reads only the contracts", () => {
+    const serverSourceRoot = join(REPOSITORY_ROOT, "autobyteus-server-ts/src");
+    for (const file of walkSourceFiles(join(serverSourceRoot, "run-history"))) {
+      const relativeFile = normalizePath(relative(serverSourceRoot, file));
+      for (const target of moduleImportsOf(file, serverSourceRoot)) {
+        expect(target.startsWith("application-orchestration/"), `${relativeFile} -> ${target}`).toBe(false);
+      }
+    }
+    const applicationContext = join(serverSourceRoot, "agent-execution/domain/application-execution-context.ts");
+    expect(moduleImportsOf(applicationContext, serverSourceRoot)).toEqual(["@autobyteus/application-sdk-contracts"]);
+  });
+
+  it("autobyteus-80: the application platform imports no run history catalog; its rows come as ApplicationRunRows", () => {
+    const serverSourceRoot = join(REPOSITORY_ROOT, "autobyteus-server-ts/src");
+    for (const file of walkSourceFiles(join(serverSourceRoot, "application-platform"))) {
+      const relativeFile = normalizePath(relative(serverSourceRoot, file));
+      for (const target of moduleImportsOf(file, serverSourceRoot)) {
+        expect(/^run-history\/services\/.*-catalog-service\.js$/.test(target), `${relativeFile} -> ${target}`).toBe(false);
+      }
+    }
+  });
+
+  it("autobyteus-80 UC-016, UC-017: the node's collaboration asks RunningAgents whether a run is an application's; no path reads the stamp itself", () => {
+    const serverSourceRoot = join(REPOSITORY_ROOT, "autobyteus-server-ts/src");
+    const collaboration = ["agent-collaboration", "agent-communication", "remote-collaboration", "restart-resume"]
+      .flatMap((root) => walkSourceFiles(join(serverSourceRoot, root)));
+    const readers = collaboration.filter((file) => /executionProfileKind/.test(readFileSync(file, "utf8")))
+      .map((file) => normalizePath(relative(serverSourceRoot, file)));
+    expect(readers).toEqual(["agent-collaboration/running/running-agents.ts"]);
+    const askers = ["agent-communication/services/global-agent-run-message-router.ts", "restart-resume/busy-run-recorder.ts"];
+    for (const asker of askers) {
+      expect(readFileSync(join(serverSourceRoot, asker), "utf8"), asker).toMatch(/\.running\.isOutsideCollaboration\(/);
+    }
+  });
 });

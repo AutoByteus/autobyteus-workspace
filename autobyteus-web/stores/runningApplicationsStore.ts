@@ -22,8 +22,12 @@ export const useRunningApplicationsStore = defineStore('runningApplications', ()
   }
   const runningIds = computed(() => Object.keys(applications.value).filter(isRunning))
   const workingCountOf = (applicationId: string): number => applications.value[applicationId]?.workingAgentCount ?? 0
-  /** Changes whenever the app's state or working count does: an open Agent activity list refetches on it. */
-  const revisionOf = (applicationId: string): string => `${stateOf(applicationId) ?? 'NONE'}:${workingCountOf(applicationId)}`
+  /**
+   * Changes whenever the app's state, working count or Agent activity revision does (a deleted run, autobyteus-80): an
+   * open Agent activity list refetches on it.
+   */
+  const revisionOf = (applicationId: string): string =>
+    `${stateOf(applicationId) ?? 'NONE'}:${workingCountOf(applicationId)}:${applications.value[applicationId]?.agentActivityRevision ?? 0}`
 
   const applyMessage = (message: RunningApplicationsMessage): void => {
     applications.value = Object.fromEntries(message.payload.applications.map((item) => [item.applicationId, item]))

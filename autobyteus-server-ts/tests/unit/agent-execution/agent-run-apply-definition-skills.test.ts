@@ -31,7 +31,7 @@ const createRun = (active: { value: boolean }) => {
     terminate: vi.fn(),
     applyDefinitionSkills: vi.fn(async () => undefined),
   };
-  const run = new AgentRun({
+  const run = new AgentRun({ executionProfileKind: "general",
     providerInputNormalizer: { normalizeForProvider: (dispatch: AgentRunBackendInputDispatch) => dispatch },
     context,
     backend: backend as never,

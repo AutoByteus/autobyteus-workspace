@@ -7,7 +7,6 @@ import type { ApplicationOrchestrationHostService } from "../../application-orch
 import type { ApplicationCatalogTransitionService } from "../../application-orchestration/services/application-catalog-transition-service.js";
 import type { ApplicationRunOwnershipReader } from "../../application-orchestration/services/application-run-ownership-service.js";
 import type { ApplicationPlatformLifecycle } from "./application-platform-lifecycle.js";
-import type { RuntimeKind } from "../../runtime-management/runtime-kind-enum.js";
 import type { ApplicationRunOf, ApplicationRunOwnersReader } from "../../runtime-management/domain/application-owned-run.js";
 import type { ApplicationAgentActivityService } from "../../application-orchestration/services/application-agent-activity-service.js";
 import type { RunningApplicationsFeed } from "../../application-orchestration/services/running-applications-feed.js";
@@ -99,8 +98,6 @@ export type ApplicationPlatformQueryContracts = Readonly<{
 export type ApplicationPlatformHostManagementContracts = Readonly<{
   catalogTransition: ApplicationCatalogTransitionService;
   runOwnership: ApplicationRunOwnershipReader;
-  /** Live Application agents by runtime (Settings → Agent Runtimes blocks Update while they run). */
-  activeAgentRuns: Readonly<{ countByRuntimeKind(runtimeKind: RuntimeKind): number }>;
   /** The studio's run services stop an application's run through its host (autobyteus-732, SR-007). */
   applicationRunOf: ApplicationRunOf;
   /** Which installed application owns a run or a folder: the studio's run lists and Workspaces (DS-007). */

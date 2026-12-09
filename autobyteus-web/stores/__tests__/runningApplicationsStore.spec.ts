@@ -6,7 +6,7 @@ vi.mock('~/stores/applicationHostStore', () => ({ useApplicationHostStore: () =>
 
 import { useRunningApplicationsStore } from '../runningApplicationsStore'
 
-const list = (applications: { applicationId: string; state: 'STARTING' | 'RUNNING' | 'STOPPING'; workingAgentCount: number }[], stopped: string[] = []) => ({
+const list = (applications: { applicationId: string; state: 'STARTING' | 'RUNNING' | 'STOPPING'; workingAgentCount: number; agentActivityRevision: number }[], stopped: string[] = []) => ({
   type: 'RUNNING_APPLICATIONS' as const,
   payload: { applications, stoppedApplicationIds: stopped },
 })
@@ -18,9 +18,9 @@ describe('runningApplicationsStore (autobyteus-732, record F)', () => {
     const store = useRunningApplicationsStore()
     expect(store.received).toBe(false)
     store.applyMessage(list([
-      { applicationId: 'a', state: 'RUNNING', workingAgentCount: 2 },
-      { applicationId: 'b', state: 'STARTING', workingAgentCount: 0 },
-      { applicationId: 'c', state: 'STOPPING', workingAgentCount: 1 },
+      { applicationId: 'a', state: 'RUNNING', workingAgentCount: 2, agentActivityRevision: 0 },
+      { applicationId: 'b', state: 'STARTING', workingAgentCount: 0, agentActivityRevision: 0 },
+      { applicationId: 'c', state: 'STOPPING', workingAgentCount: 1, agentActivityRevision: 0 },
     ]))
     expect(store.received).toBe(true)
     expect(store.runningIds).toEqual(['a', 'c'])
@@ -28,12 +28,21 @@ describe('runningApplicationsStore (autobyteus-732, record F)', () => {
     expect(store.stateOf('b')).toBe('STARTING')
     expect(store.workingCountOf('a')).toBe(2)
     expect(store.workingCountOf('z')).toBe(0)
-    expect(store.revisionOf('a')).toBe('RUNNING:2')
+    expect(store.revisionOf('a')).toBe('RUNNING:2:0')
+  })
+
+  it('changes the revision when the app deletes one of its runs (autobyteus-80 UC-002), so an open Agent activity refetches', () => {
+    const store = useRunningApplicationsStore()
+    store.applyMessage(list([{ applicationId: 'a', state: 'RUNNING', workingAgentCount: 0, agentActivityRevision: 0 }]))
+    const before = store.revisionOf('a')
+    store.applyMessage(list([{ applicationId: 'a', state: 'RUNNING', workingAgentCount: 0, agentActivityRevision: 1 }]))
+    expect(store.revisionOf('a')).not.toBe(before)
+    expect(store.revisionOf('a')).toBe('RUNNING:0:1')
   })
 
   it('closes kept pages only for apps the user stopped, never for apps merely missing from the list', () => {
     const store = useRunningApplicationsStore()
-    store.applyMessage(list([{ applicationId: 'a', state: 'RUNNING', workingAgentCount: 0 }]))
+    store.applyMessage(list([{ applicationId: 'a', state: 'RUNNING', workingAgentCount: 0, agentActivityRevision: 0 }]))
     store.applyMessage(list([]))
     expect(closePage).not.toHaveBeenCalled()
     store.applyMessage(list([], ['a']))
@@ -42,7 +51,7 @@ describe('runningApplicationsStore (autobyteus-732, record F)', () => {
 
   it('knows nothing again after a rebinding, until the next node sends its list', () => {
     const store = useRunningApplicationsStore()
-    store.applyMessage(list([{ applicationId: 'a', state: 'RUNNING', workingAgentCount: 0 }], ['b']))
+    store.applyMessage(list([{ applicationId: 'a', state: 'RUNNING', workingAgentCount: 0, agentActivityRevision: 0 }], ['b']))
     store.reset()
     expect(store.received).toBe(false)
     expect(store.runningIds).toEqual([])

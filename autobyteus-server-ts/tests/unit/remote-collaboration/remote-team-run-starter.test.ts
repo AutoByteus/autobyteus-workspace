@@ -11,6 +11,7 @@ import type { RunModelSelectionValidator } from "../../../src/llm-management/ser
 import { RemoteTeamRunStarter, TEAM_CHANGED_WHILE_STARTING } from "../../../src/remote-collaboration/inbound/remote-team-run-starter.js";
 import type { TaskTeamExecutionSource } from "../../../src/run-history/domain/run-execution-tree-shared-records.js";
 import { RuntimeKind } from "../../../src/runtime-management/runtime-kind-enum.js";
+import { NO_ROUTED_RUNS } from "../../helpers/run-routing-fakes.js";
 
 /**
  * autobyteus-247 G-9 / N-302: B's Team creation from a resolved source. The source comes from the real
@@ -66,7 +67,7 @@ const setup = () => {
     }),
     terminateTeamRun: vi.fn(async (teamRunId: string) => roots.delete(teamRunId)),
   };
-  const teamRuns = new TeamRunService({
+  const teamRuns = new TeamRunService({ ...NO_ROUTED_RUNS,
     agentTeamRunManager: manager as never,
     teamDefinitionService: { getDefinitionById: async (id: string) => definitions.get(id) ?? null } as never,
     teamRunHistoryCatalogService: { recordTeamRunCreated: vi.fn(async () => undefined), recordTeamRunTerminated: vi.fn(async () => undefined) } as never,

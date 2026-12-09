@@ -19,7 +19,7 @@ import { ApplicationPublishedArtifactDeliveryService } from "../../application-o
 import type { ApplicationPublishedArtifactDeliveryQueue } from "../../application-orchestration/services/application-published-artifact-delivery-queue.js";
 import { ApplicationReentryService } from "../../application-orchestration/services/application-reentry-service.js";
 import { ApplicationExecutionResourceResolver } from "../../application-orchestration/services/application-execution-resource-resolver.js";
-import { ApplicationOrchestrationHostService } from "../../application-orchestration/services/application-orchestration-host-service.js";
+import { ApplicationOrchestrationHostService, type ApplicationRunRemoval } from "../../application-orchestration/services/application-orchestration-host-service.js";
 import { ApplicationOrchestrationRecoveryService } from "../../application-orchestration/services/application-orchestration-recovery-service.js";
 import { ApplicationOrchestrationStartupGate } from "../../application-orchestration/services/application-orchestration-startup-gate.js";
 import { ApplicationRunBindingLaunchService } from "../../application-orchestration/services/application-run-binding-launch-service.js";
@@ -49,11 +49,11 @@ import type { SkillService } from "../../skills/services/skill-service.js";
 import type {
   ApplicationAgentExecution,
   ApplicationExecutionMemoryLookup,
-  ApplicationExecutionRunRows,
   ApplicationExecutionStreaming,
   ApplicationPublishedArtifactAccess,
   ApplicationTeamExecution,
 } from "../execution/application-execution-scope-contracts.js";
+import type { ApplicationRunRows } from "../../run-history/services/application-run-rows.js";
 import type { ApplicationAvailabilityStateRegistry } from "./application-availability-state-registry.js";
 import { ApplicationDefinitionRuntimeReadiness } from "./application-definition-runtime-readiness.js";
 import { ApplicationProviderCredentialReadinessAdapter } from "../launch-configuration/application-provider-credential-readiness-adapter.js";
@@ -87,7 +87,8 @@ export type ApplicationOrchestrationAssemblyInput = Readonly<{
   streaming: ApplicationExecutionStreaming;
   artifacts: ApplicationPublishedArtifactAccess;
   memory: ApplicationExecutionMemoryLookup;
-  runRows: ApplicationExecutionRunRows;
+  runRows: ApplicationRunRows;
+  runRemoval: ApplicationRunRemoval;
   runtimeAvailabilityService: RuntimeAvailabilityService;
   modelCatalogService: ModelCatalogService;
   modelAvailabilityService: ModelAvailabilityService;
@@ -198,6 +199,12 @@ export const createApplicationOrchestrationServices = (
     bindingStore: input.bindingStore,
     lifecycleHub,
   });
+  const runningApplicationsFeed = new RunningApplicationsFeed({
+    controller: input.engineController,
+    observer: runObserverService,
+    stopMarks: input.stopMarks,
+    isStorageReady: isApplicationStorageReady,
+  });
   const orchestrationHostService = new ApplicationOrchestrationHostService({
     startupGate,
     availabilityService,
@@ -214,6 +221,8 @@ export const createApplicationOrchestrationServices = (
     ingressService,
     agentTargetAuthorizationService: targetAuthorizationService,
     terminalTransitionService,
+    runRemoval: input.runRemoval,
+    agentActivity: runningApplicationsFeed,
   });
   const agentStreamingService = new ApplicationAgentStreamingService({
     orchestrationHostService,
@@ -297,12 +306,7 @@ export const createApplicationOrchestrationServices = (
       observer: runObserverService,
       runRows: input.runRows,
     }),
-    runningApplicationsFeed: new RunningApplicationsFeed({
-      controller: input.engineController,
-      observer: runObserverService,
-      stopMarks: input.stopMarks,
-      isStorageReady: isApplicationStorageReady,
-    }),
+    runningApplicationsFeed,
     applicationRunOf: createApplicationRunOf({
       lookupStore: input.runLookupStore,
       bindingStore: input.bindingStore,

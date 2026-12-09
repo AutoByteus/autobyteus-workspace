@@ -26,6 +26,8 @@ import { testBackendFactory } from "../../fixtures/agent-run-preparation-fixture
 import { configureE2eStudioApplicationApiServices } from "../helpers/studio-application-api-services.js";
 import { NO_ELIGIBLE_STANDALONE_RUNS } from "../../helpers/explicit-host-collaborators.js";
 import { NO_CLOSED_DELEGATIONS } from "../../../src/remote-collaboration/inbound/closed-delegations.js";
+import { factoriesOf, testExecutionProfile } from "../../fixtures/agent-run-execution-profile-fixtures.js";
+import { NO_ROUTED_RUNS, NO_APPLICATION_RUN_VISIBILITY } from "../../helpers/run-routing-fakes.js";
 
 const workspaceHistoryHolder = vi.hoisted(() => ({ service: null as any }));
 
@@ -108,22 +110,14 @@ const createFactory = (backend: AgentRunBackend): AgentRunBackendFactory => test
 
 const createManager = (backend: AgentRunBackend): AgentRunManager => {
   const sessionDeactivator = createNoopAgentToolMcpRunSessionDeactivator();
-  const infrastructure = createAgentRunManagerInfrastructureFixture({
-    agentToolMcpRunSessionDeactivator: sessionDeactivator,
-  });
+  const infrastructure = createAgentRunManagerInfrastructureFixture();
   const unusedAuto = createErrorBackend(true).backend;
   const unusedClaude = createErrorBackend(true).backend;
   return AgentRunManager.initializeProcessInstance({
-    autoByteusBackendFactory: createFactory(unusedAuto),
-    codexBackendFactory: createFactory(backend),
-    claudeBackendFactory: createFactory(unusedClaude),
-    agyBackendFactory: createFactory(unusedClaude),
-    grokBackendFactory: createFactory(unusedClaude),
-    deepSeekHarnessBackendFactory: createFactory(unusedClaude),
+    general: testExecutionProfile({ factories: factoriesOf({ autoByteus: createFactory(unusedAuto), codex: createFactory(backend), claude: createFactory(unusedClaude), antigravity: createFactory(unusedClaude), grok: createFactory(unusedClaude), deepSeekHarness: createFactory(unusedClaude) }), runSessions: sessionDeactivator }),
     activationRegistry: infrastructure.activationRegistry,
-    memoryRecorder: infrastructure.memoryRecorder,
     providerInputNormalizer: infrastructure.providerInputNormalizer,
-    agentToolMcpRunSessionDeactivator: sessionDeactivator,
+    runPasses: null,
   });
 };
 
@@ -207,7 +201,7 @@ const startHarness = async (terminationAccepted: boolean): Promise<Harness & Run
   const statusProjectionService = new AgentRunStatusProjectionService({
     agentRunManager: manager,
   });
-  const historyService = new AgentRunHistoryService(memoryDir, { tree: noDelegations(), workGuard: noWorkGuard(), episodicCatalog: noEpisodicCatalog(),
+  const historyService = new AgentRunHistoryService(memoryDir, { applicationRunVisibility: NO_APPLICATION_RUN_VISIBILITY, tree: noDelegations(), workGuard: noWorkGuard(), episodicCatalog: noEpisodicCatalog(),
     catalogService,
     agentRunManager: manager,
     statusProjectionService,
@@ -219,7 +213,7 @@ const startHarness = async (terminationAccepted: boolean): Promise<Harness & Run
     teamRunHistoryService: { listTeamRunHistory: vi.fn(async () => []) } as never,
   });
 
-  const agentRunService = new AgentRunService(memoryDir, { standaloneRuns: NO_ELIGIBLE_STANDALONE_RUNS,
+  const agentRunService = new AgentRunService(memoryDir, { ...NO_ROUTED_RUNS, standaloneRuns: NO_ELIGIBLE_STANDALONE_RUNS,
     agentRunManager: manager,
     historyCatalogService: catalogService,
     workspaceManager: {} as never,

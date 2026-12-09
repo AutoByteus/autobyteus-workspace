@@ -1,0 +1,29 @@
+# Round 2 (CRR-006 Local Fixes TR-001, TR-003, TR-004): ARD-01…03 and API-80-06 rerun
+Commit: autobyteus-80 db89ac26d3 code (server dist built 2026-12-09T13:09Z; no source change since) + the fixed test file; Lead Radar 932b5ca + the fixed test file; date 2026-12-09
+Environment: ENV-1 (ARD), ENV-2 (API-80-06 under setpriv without CAP_DAC_OVERRIDE)
+Commands:
+  cd autobyteus-server-ts && env -i PATH=/root/.autobyteus-e2e/bin:$PATH HOME=<fresh> TMPDIR=/tmp COREPACK_HOME=… APPLICATION_RUN_DELETION_EVIDENCE_DIR=<dir> pnpm exec vitest --run tests/e2e/applications/application-run-deletion.e2e.test.ts -t "ARD-0[123]"
+  cd <lead-radar> && RUN_LEAD_RADAR_E2E=1 AUTOBYTEUS_SERVER_DIR=…/autobyteus-80/autobyteus-server-ts setpriv --bounding-set=-dac_override,-dac_read_search --inh-caps=-dac_override,-dac_read_search npx vitest run tests/e2e/search-deletion.e2e.test.ts --no-watch -t API-80-06
+Look for: ARD-03.memberStatusShown status "running" (TR-003: the member's own status field, from the team view's TEAM_EXECUTION_VIEW_SNAPSHOT agent_statuses); 'Tests  3 passed | 1 skipped'; API-80-06 refusal detail naming the held run (TR-001); '1 passed | 5 skipped'
+
+## ARD-01…03 (vitest, final run; an identical earlier run, before the memberStatusShown note was added, also passed 3 of 3)
+ ✓ tests/e2e/applications/application-run-deletion.e2e.test.ts (4 tests | 1 skipped) 15377ms
+     ✓ ARD-01 an application deletes a team run it started: team and member folders, Runs-list rows, memory, binding, journal and lookup rows go; Agent activity re-reads; a second delete changes nothing  2747ms
+     ✓ ARD-02 a second application cannot delete the first one's binding or the user's run: each call resolves and nothing is deleted (AC-006)  2218ms
+     ✓ ARD-03 a working application team shows its real status in its team view and the Runs list, refuses commands, and is stopped then deleted while it works (UC-021, AC-008)  2794ms
+ Test Files  1 passed (1)
+      Tests  3 passed | 1 skipped (4)
+
+## ARD receipt excerpts (application-run-deletion-receipt.json)
+at: 2026-12-09T16:01:04.706Z
+ARD-03.memberStatusShown: {"memberRunId": "probe_agent_066de49890f24b3382c67c43064f4348", "status": "running"}
+ARD-03.teamViewOnOpen types: ['CONNECTED', 'TEAM_EXECUTION_VIEW_SNAPSHOT', 'RUN_TREE_SNAPSHOT', 'TEAM_RUN_LIFECYCLE']
+ARD-03.runStatusSnapshot runs: [{"runId": "probe_team_de6cde435524410e8e3d86743ba3b909", "answer": "ok", "status": "running"}, {"runId": "probe_agent_066de49890f24b3382c67c43064f4348", "answer": "not_found", "status": null}]
+ARD-01.after: {"folders": [], "listedTeam": false, "listedMember": false, "inActivity": false, "inMemory": false, "rows": {"__autobyteus_application_run_lookup": 0, "__autobyteus_run_bindings": 0, "__autobyteus_run_binding_members": 0, "__autobyteus_execution_event_journal": 0}}
+
+## API-80-06 (vitest)
+API-80-06 refusal {"status":500,"body":{"detail":"Run 'lead_radar_af94af0ef2e54d40beebd1c0f925d27c' was removed from history, but filesystem cleanup failed. Run the history repair script if cleanup is needed."}}
+ ✓ tests/e2e/search-deletion.e2e.test.ts (6 tests | 5 skipped) 11081ms
+   ✓ Deleting a search on a real AutoByteus node (autobyteus-80) > API-80-06: when the node cannot remove the run's folder the delete is refused with its message and the search stays; deleting again after it recovers completes  1111ms
+ Test Files  1 passed (1)
+      Tests  1 passed | 5 skipped (6)

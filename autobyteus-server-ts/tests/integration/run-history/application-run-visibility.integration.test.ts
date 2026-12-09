@@ -151,6 +151,17 @@ describe("application run visibility (autobyteus-732, DS-007, SR-008)", () => {
     await expect(agentRunHistory.deleteStoredRun(USER_RUN)).resolves.toMatchObject({ success: true });
   });
 
+  it("autobyteus-80 UC-003, UC-002: the user's delete names the app and points to it; the app's own delete removes the run the same way", async () => {
+    const { agentRunHistory, deleteRun } = await harness();
+
+    await expect(agentRunHistory.deleteStoredRun(APP_RUN)).rejects.toThrow(
+      "This run belongs to Lead Radar. Delete it in Lead Radar, or remove the application to delete its runs.");
+    expect(deleteRun).not.toHaveBeenCalled();
+
+    await expect(agentRunHistory.deleteApplicationRun(APP_RUN)).resolves.toEqual({ success: true, message: "deleted" });
+    expect(deleteRun).toHaveBeenCalledExactlyOnceWith(APP_RUN);
+  });
+
   it("lists the app's run and folder labelled with their app while the setting is on", async () => {
     const { workspaceHistory, listedRunIds, appFolder } = await harness();
     showApplicationRuns = true;

@@ -47,6 +47,9 @@ export class ApplicationEngineContextCapabilityHandler {
             applicationId,
             input.input.bindingId,
           );
+        case "delete":
+          await orchestration.deleteRunBinding(applicationId, input.input.bindingId);
+          return null;
       }
     }
     if (input.capability === "agentResources") {

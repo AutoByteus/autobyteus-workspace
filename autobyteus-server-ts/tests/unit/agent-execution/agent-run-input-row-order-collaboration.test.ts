@@ -45,7 +45,7 @@ const receivingRun = () => {
     approveToolInvocation: vi.fn(async () => ({ accepted: true })), interrupt: vi.fn(async () => ({ accepted: true })),
     terminate: vi.fn(async () => ({ accepted: true })),
   };
-  const run = new AgentRun({ providerInputNormalizer: { normalizeForProvider: (dispatch: AgentRunBackendInputDispatch) => dispatch },
+  const run = new AgentRun({ executionProfileKind: "general", providerInputNormalizer: { normalizeForProvider: (dispatch: AgentRunBackendInputDispatch) => dispatch },
     context, backend: backend as never });
   const published: AgentRunEvent[] = [];
   run.subscribeToEvents((value) => { published.push(value); });

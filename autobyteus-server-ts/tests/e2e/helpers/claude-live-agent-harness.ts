@@ -1,3 +1,4 @@
+import { NO_APPLICATION_RUN_VISIBILITY } from "../../helpers/run-routing-fakes.js";
 import path from "node:path";
 import { spawnSync } from "node:child_process";
 import fastify, { type FastifyInstance } from "fastify";
@@ -127,7 +128,7 @@ export const createClaudeLiveAgentHarness = async (input: {
   // As ClaudeAgentRunBackendFactory does: a restore opens its process now and checks the CLI still has the session
   // (autobyteus-599 DS-003); a new session still opens lazily on its first input.
   if (input.restoreSessionId) await session.verifyResumable();
-  const agentRun = new AgentRun({
+  const agentRun = new AgentRun({ executionProfileKind: "general",
     providerInputNormalizer: { normalizeForProvider: (dispatch) => dispatch },
     context: runContext,
     backend: new ClaudeAgentRunBackend(runContext, session),
@@ -172,8 +173,7 @@ export const createClaudeLiveAgentHarness = async (input: {
     statusProjectionService as never,
     null,
     stream.sequences,
-    stream.readWindow,
-  );
+    stream.readWindow, undefined, NO_APPLICATION_RUN_VISIBILITY);
   const dummyTeamHandler = {
     connect: async () => null,
     handleMessage: async () => {},

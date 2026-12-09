@@ -1,0 +1,36 @@
+# Case FS-01: fresh-start proof of release-desktop.yml job build-linux-arm64
+# Command: python3 /root/.autobyteus-e2e/scripts/gen-arm64-job.py <autobyteus-80> db89ac26d3 /root/.autobyteus-e2e/a80/fs/fs01 fs01-job.sh; (bash fs01-job.sh > fs01.log 2>&1; echo exit=$? >> fs01.log)
+#          the generator parses the job with PyYAML and runs every run: step in order (step env with build-only choices, working-directory), from a fresh git clone --no-local
+# Commit: db89ac26d3 (fresh clone, no build output); date 2026-12-09
+# Environment: ENV-5 (Linux arm64 container, root); uses: steps emulated by the host's pnpm/Node/Go toolchain; host package install skipped
+# Look for: '[typecheck] PASS', 'Packaged server startup validation passed', 'FRESH_START_JOB_DONE', 'exit=0'
+# Host-limited (tolerated, as on every earlier ticket here): 'Check native and signed-record units' 27 of 84 fail as uid 0 ('Trusted login home required');
+#   'Verify Linux ARM64 AppImage runs in a clean Ubuntu image' needs docker (not installed). Neither step touches this ticket's code.
+
+db89ac26d3 autobyteus-80 CRR-004 CR-005: the event journal's owner deletes its own rows
+== STEP: Install workspace dependencies
+== STEP: Prepare desktop public trust or disposable build-only identity
+== STEP: Check native and signed-record units
+# tests 84
+# pass 57
+# fail 27
+== STEP: Build Electron Linux ARM64
+[typecheck] Nuxt app (tsconfig.json): 59 errors, exit 2, 145.2s
+[typecheck] Electron main (electron/tsconfig.typecheck.json): 26 errors, exit 2, 4.3s
+[typecheck] build scripts (build/tsconfig.json): 0 errors, exit 0, 1.1s
+[typecheck] cross-package tests (tsconfig.cross-package-tests.json): 0 errors, exit 0, 49.5s
+[typecheck] production errors: 0; test-file errors: 85 in 35 files (baseline 85 in 35 files)
+[typecheck] PASS
+✓ Prisma Linux arm64 engine targets verified in autobyteus-web/resources/server/node_modules/.pnpm/@prisma+engines@5.22.0/node_modules/@prisma/engines
+== STEP: Sign build-only final bytes with disposable trust
+== STEP: Verify Linux ARM64 AppImage and updater metadata
+Verified native AppRun, unchanged Electron ELF, provisioner/client and sandbox-preserving desktop Exec
+autobyteus-web/electron-dist/AutoByteus_personal_linux-arm64-1.5.16-beta.1.AppImage: ELF 64-bit LSB pie executable, ARM aarch64, version 1 (SYSV), static-pie linked, BuildID[sha1]=2cb1b8138bf851234c2ae571903cf7f089fe5ee5
+Validated autobyteus-web/electron-dist/latest-linux-arm64.yml: linux-arm64 AppImage metadata includes embedded blockMapSize
+== STEP: Verify Linux ARM64 AppImage runs in a clean Ubuntu image
+STEP FAILED (tolerated: needs docker (not installed here)): Verify Linux ARM64 AppImage runs in a clean Ubuntu image
+== STEP: Verify Linux ARM64 Prisma engines
+== STEP: Verify Linux ARM64 packaged server startup
+Packaged server startup validation passed for autobyteus-web/electron-dist/linux-arm64-unpacked/resources/server
+FRESH_START_JOB_DONE
+exit=0

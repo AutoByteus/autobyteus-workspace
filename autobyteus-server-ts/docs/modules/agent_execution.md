@@ -18,7 +18,7 @@ Manages runtime agent runs and message execution flow.
 - `src/agent-execution/services/agent-run-status-projection-service.ts`
 - `src/agent-execution/providers/agent-provider-factory-builder.ts`
 - `src/agent-execution/input/agent-run-provider-input-normalizer.ts`
-- `src/agent-execution/runtime/general-process-run-supervisor.ts`
+- `src/agent-execution/runtime/process-run-supervisor.ts`
 - `src/api/graphql/types/agent-run.ts`
 - `src/services/agent-streaming/agent-stream-handler.ts`
 - `src/api/websocket/agent.ts`
@@ -55,7 +55,7 @@ session scope. Codex and Claude materializers therefore receive the exact
 activation boundary owned by the General Process or Application execution
 family that created the run.
 
-`GeneralProcessRunSupervisor` owns the General Process Agent/Team managers,
+`ProcessRunSupervisor` owns the General Process Agent/Team managers,
 history services, task identity, context-file normalization, run resources, and
 its independent scoped Agent Tools authority. Application execution constructs
 the same provider backends beneath a private `ApplicationExecutionScope` with
@@ -657,8 +657,8 @@ feature knowledge. The compositions pass one implementation of both,
 the notice sources in order: [Tool List Updates](./tool_list_updates.md), then
 [Skill Update Notices](./skill_update_notices.md), then the
 [background task notices](#native-background-task-notices) (the studio host and the
-standalone application host put the agent runtime hand-over first; the application
-execution scope has it as its only notice, autobyteus-599).
+standalone application host put the agent runtime hand-over first; the Application
+run execution profile has it as its only notice, autobyteus-599).
 
 - **`AgentRunLifecycleObserver`** (`domain/agent-run-lifecycle-observer.ts`):
   - `runPublished(run, kind)` is reported from the single activation point,
@@ -758,7 +758,7 @@ skill that cannot be set up is logged; the promise does not reject for it.
 - AutoByteus native: nothing (the notice gives the `SKILL.md` path; the system
   prompt is not changed mid-run, FU-006).
 
-`GeneralProcessRunSupervisor` receives both ports as `platformInputNotices` from
+`ProcessRunSupervisor` receives both ports as `platformInputNotices` from
 the studio and standalone compositions.
 
 ## Canonical Turn Lifecycle And Failure Authority

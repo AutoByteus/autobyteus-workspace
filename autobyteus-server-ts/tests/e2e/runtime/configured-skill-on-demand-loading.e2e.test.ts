@@ -33,7 +33,7 @@ import { RuntimeKind } from "../../../src/runtime-management/runtime-kind-enum.j
 import { SkillService } from "../../../src/skills/services/skill-service.js";
 import { loadAgentCustomizations } from "../../../src/startup/agent-customization-loader.js";
 import { AgentToolRegistryReadiness } from "../../../src/startup/agent-tool-loader.js";
-import { getGeneralProcessPublishedArtifactPublisher } from "../../../src/services/published-artifacts/published-artifact-publication-service.js";
+import { testPublishedArtifactPublisher } from "../../helpers/published-artifact-publisher.js";
 import { configureE2eStudioApplicationApiServices } from "../helpers/studio-application-api-services.js";
 import { OFF_DISCOVERY } from "../../helpers/explicit-host-collaborators.js";
 
@@ -112,7 +112,7 @@ describe("Configured skill on-demand loading active native runtime e2e", () => {
     registrySnapshot = defaultToolRegistry.snapshot();
     defaultToolRegistry.clear();
     await new AgentToolRegistryReadiness({
-      publishedArtifactPublicationService: getGeneralProcessPublishedArtifactPublisher(),
+      publishedArtifactPublicationService: testPublishedArtifactPublisher(),
     }).registerRequiredGroups();
     loadAgentCustomizations();
 

@@ -81,7 +81,7 @@ const createWorld = (input: { native?: boolean } = {}) => {
     applyDefinitionTools: vi.fn(),
     getToolNames: () => ["run_bash"],
   };
-  const run = new AgentRun({
+  const run = new AgentRun({ executionProfileKind: "general",
     providerInputNormalizer: { normalizeForProvider: (dispatch: AgentRunBackendInputDispatch) => dispatch },
     context,
     backend: backend as never,

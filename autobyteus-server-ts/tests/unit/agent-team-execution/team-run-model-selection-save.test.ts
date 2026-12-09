@@ -139,7 +139,6 @@ describe('configured Team model selection Save', () => {
         modelSelectionService: { listOptions: vi.fn(), listOptionsMany: vi.fn() },
         applicationRunOwnership: {
           hasLiveRunOwnership: vi.fn(async () => false),
-          requireLiveApplicationToolProducer: vi.fn(async () => { throw new Error('No live application producer in this stopped-Team scenario.'); }),
         },
         agentResumeConfigService: { getAgentRunResumeConfig: vi.fn() },
         agentRunService: { updateStoppedSelection: vi.fn() },

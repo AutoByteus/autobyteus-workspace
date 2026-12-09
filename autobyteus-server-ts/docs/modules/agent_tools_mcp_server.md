@@ -56,8 +56,8 @@ Generated runtime descriptors use the reserved MCP server name
 /mcp/agent-tools/:sessionId
 ```
 
-`AgentToolsMcpHost` owns one dedicated Fastify listener for every General and
-Application execution scope in the process. The listener binds only to
+`AgentToolsMcpHost` owns one dedicated Fastify listener for both run execution
+profiles (General and Application) of the process's one run manager. The listener binds only to
 `127.0.0.1` on an ephemeral port and registers only the Agent Tools MCP route,
 its logging policy, and its route-parameter limit. It is not registered on the
 Studio or standalone application's main Fastify instance, does not derive its

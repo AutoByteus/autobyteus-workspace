@@ -20,8 +20,13 @@ const team = (rootRunId: string): RootExecutionIdentity => ({ rootSubjectKind: "
 
 type Run = { status: string; background?: boolean; inspect?: () => Promise<unknown> };
 
-/** Live runs by id; `places` says which root holds each (absent: no root). Mutable between checks. */
-const harness = (runs: Record<string, Run>, places: Record<string, { root: RootExecutionIdentity; place: "host" | "member" }>) => ({
+/**
+ * Live runs by id; `places` says which root holds each (absent: no root); `applicationRuns` names the live runs stamped
+ * application (`RunningAgents`' rule). Mutable between checks.
+ */
+const harness = (runs: Record<string, Run>, places: Record<string, { root: RootExecutionIdentity; place: "host" | "member" }>,
+  applicationRuns: ReadonlySet<string> = new Set()) => ({
+  running: { isOutsideCollaboration: (id: string) => applicationRuns.has(id) },
   liveRuns: {
     listActiveRuns: () => Object.keys(runs),
     getActiveRun: (id: string) => (runs[id] ? {
@@ -162,5 +167,26 @@ describe("BusyRunRecorder: the graceful stop", () => {
     await pause(40);
     await expect(live.record()).resolves.toBeUndefined();
     expect(console.warn).toHaveBeenCalledWith(expect.stringContaining("could not be recorded"));
+  });
+
+  it("autobyteus-80 UC-016: a busy application run, a team member or a Codex agent idle with a background task, is not recorded; before, it was", async () => {
+    const running = { kind: "snapshot", agentRunId: "app_codex", runInstanceId: "i", observedAt: "t",
+      tasks: [{ taskId: "1", kind: "shell", description: "", command: null, status: "running", exitCode: null, startedAt: "t" }] };
+    const runs = { user: { status: "running" }, app_member: { status: "running" }, app_codex: { status: "idle", inspect: async () => running } };
+    const places = { user: { root: standalone("user"), place: "host" as const }, app_member: { root: team("app_team"), place: "member" as const },
+      app_codex: { root: standalone("app_codex"), place: "host" as const } };
+    const entriesOf = async () => {
+      const record = await read();
+      return typeof record !== "string" ? record.entries.map((e) => e.agentRunId) : record;
+    };
+    const before = recorder(harness(runs, places));
+    before.startSession();
+    await before.record();
+    expect(await entriesOf()).toEqual(["app_member", "user", "app_codex"]);
+    const after = recorder(harness(runs, places, new Set(["app_member", "app_codex"])));
+    after.startSession();
+    await vi.waitFor(async () => expect(await entriesOf()).toEqual(["user"]));
+    await after.record();
+    expect(await entriesOf()).toEqual(["user"]);
   });
 });

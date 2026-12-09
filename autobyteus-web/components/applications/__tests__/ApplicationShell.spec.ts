@@ -78,7 +78,7 @@ const reportSetup = async (wrapper: ReturnType<typeof mountShell>, state: { phas
 const feed = (state: 'STARTING' | 'RUNNING' | 'STOPPING', workingAgentCount = 0) =>
   useRunningApplicationsStore().applyMessage({
     type: 'RUNNING_APPLICATIONS',
-    payload: { applications: [{ applicationId: APP, state, workingAgentCount }], stoppedApplicationIds: [] },
+    payload: { applications: [{ applicationId: APP, state, workingAgentCount, agentActivityRevision: 0 }], stoppedApplicationIds: [] },
   })
 
 describe('ApplicationShell: the application page (autobyteus-732, DEC-012)', () => {

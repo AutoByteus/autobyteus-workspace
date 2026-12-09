@@ -1,0 +1,46 @@
+# Case WS-02: whole web suite
+# Command: cd autobyteus-80 && pnpm -C autobyteus-web test:nuxt --maxWorkers=2
+# Commit: db89ac26d3; date 2026-12-09 (14:19-15:00Z)
+# Environment: Linux arm64 container (root), Node v22.23.5; full log /root/.autobyteus-e2e/a80/ws/web-nuxt.log
+
+## Summary
+ ❯ stores/__tests__/projectRunsStore.spec.ts (11 tests | 1 failed) 95ms
+   × projectRunsStore > keeps one read per Project in flight and one queued; an older answer never replaces a newer one 12ms
+     → expected "spy" to be called 2 times, but got 3 times
+stderr | components/projects/__tests__/TaskParts.spec.ts > TaskPartOfPicker (UXJ-004; VIS-011a–e, QR-004) > removes the parent with its labelled ×, returning focus to the search (TR-007)
+stderr | components/projects/__tests__/TaskKeysAndDependencies.spec.ts > TaskDependencyPicker (UXJ-003, VIS-007–009, QR-004) > removes a chosen Task with its labelled ×, returning focus to the search
+stderr | composables/__tests__/useBackgroundTaskPanelView.spec.ts > useBackgroundTaskPanelView: the run stops (autobyteus-609 D-I) > live → Offline: the status owner ends a task still shown running as the run's end; an ended task keeps its end
+ ❯ components/mobile/newRun/__tests__/MobileNewRun.spec.ts (7 tests | 1 failed) 111ms
+   × New run > Create run creates the agent run with the chosen agent and folder and reports it 26ms
+     → expected null to match object { agentDefinitionId: 'ptm', …(1) }
+stdout | pages/__tests__/workspace-chat-redirect.spec.ts > /workspace → /chat redirect for standalone agent runs > redirects a committed standalone selection change to the chat view
+stdout | pages/__tests__/workspace-chat-redirect.spec.ts > /workspace → /chat redirect for standalone agent runs > does not redirect a stale standalone selection on mount
+stdout | pages/__tests__/workspace-chat-redirect.spec.ts > /workspace → /chat redirect for standalone agent runs > never redirects while an Agent Org route is shown, and leaves team selections alone
+   ✓ voice input extension integration (renderer → node action route → Extension Manager) > installs (On at once), shows the microphone, and inserts the transcript into the draft, never sent  768ms
+ ❯ stores/__tests__/projectRunsStore.spec.ts:133:19
+ ❯ components/mobile/newRun/__tests__/MobileNewRun.spec.ts:81:45
+ Test Files  2 failed | 865 passed | 1 skipped (868)
+      Tests  2 failed | 6866 passed | 3 skipped (6871)
+   Duration  2373.78s (transform 45.37s, setup 3379.97s, collect 153.21s, tests 111.45s, environment 648.29s, prepare 287.75s)
+
+## The two failing files alone on head (NUXT_TEST=true npx vitest run <the two files>), twice
+run 1:  ✓ components/mobile/newRun/__tests__/MobileNewRun.spec.ts (7 tests) 89ms
+run 1:  ❯ stores/__tests__/projectRunsStore.spec.ts (11 tests | 1 failed) 99ms
+run 1:    × projectRunsStore > keeps one read per Project in flight and one queued; an older answer never replaces a newer one 20ms
+run 1:      → expected "spy" to be called 2 times, but got 3 times
+run 1:  ❯ stores/__tests__/projectRunsStore.spec.ts:133:19
+run 1:       Tests  1 failed | 17 passed (18)
+run 2:  ❯ stores/__tests__/projectRunsStore.spec.ts (11 tests | 1 failed) 111ms
+run 2:    × projectRunsStore > keeps one read per Project in flight and one queued; an older answer never replaces a newer one 16ms
+run 2:      → expected "spy" to be called 2 times, but got 3 times
+run 2:  ✓ components/mobile/newRun/__tests__/MobileNewRun.spec.ts (7 tests) 104ms
+run 2:  ❯ stores/__tests__/projectRunsStore.spec.ts:133:19
+run 2:       Tests  1 failed | 17 passed (18)
+
+## Cause
+- projectRunsStore.spec.ts 'keeps one read per Project in flight and one queued; an older answer never replaces a newer one': fails every time (3 of 3).
+  None of the 445 files in the spec's import closure (computed from its imports and vi.mock paths) is among this ticket's changed web sources
+  (services/runningApplications/runningApplicationsFeed.ts, stores/runningApplicationsStore.ts, types/runningApplications.ts); the store and the
+  spec last changed in 0b6da706b9 (2026-11-14). The base worktree could not run the web suite (its Nuxt test environment cannot load the
+  shared install outside its root), so the base comparison is by code identity. -> FU-013
+- MobileNewRun.spec.ts: failed once under the full run's load, passes alone 2 of 2 (not in the ticket's changes). -> FU-013

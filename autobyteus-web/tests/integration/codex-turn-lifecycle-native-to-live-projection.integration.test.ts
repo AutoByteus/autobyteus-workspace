@@ -106,6 +106,7 @@ const createNativeToProjectionHarness = (memoryDir?: string) => {
     context: runContext,
     backend,
     providerInputNormalizer: { normalizeForProvider: (dispatch) => dispatch },
+    executionProfileKind: 'general',
   });
   const projectionContext = buildProjectionContext(runId);
   const mapper = new AgentRunEventMessageMapper();

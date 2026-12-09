@@ -30,9 +30,10 @@ describe('RunningApplicationsFeed (autobyteus-732, record F)', () => {
 
   it('parses the node list and drops malformed entries and frames', () => {
     expect(parseRunningApplicationsMessage(JSON.stringify(message(
-      [{ applicationId: 'a', state: 'RUNNING', workingAgentCount: 2 }, { applicationId: 'b', state: 'GONE', workingAgentCount: 0 }],
+      [{ applicationId: 'a', state: 'RUNNING', workingAgentCount: 2, agentActivityRevision: 0 }, { applicationId: 'b', state: 'GONE', workingAgentCount: 0, agentActivityRevision: 0 },
+        { applicationId: 'd', state: 'RUNNING', workingAgentCount: 0 }],
       ['c'],
-    )))).toEqual(message([{ applicationId: 'a', state: 'RUNNING', workingAgentCount: 2 }], ['c']))
+    )))).toEqual(message([{ applicationId: 'a', state: 'RUNNING', workingAgentCount: 2, agentActivityRevision: 0 }], ['c']))
     expect(parseRunningApplicationsMessage('{"type":"connected"}')).toBeNull()
     expect(parseRunningApplicationsMessage(JSON.stringify({ type: 'RUNNING_APPLICATIONS', payload: { applications: [] } }))).toBeNull()
     expect(parseRunningApplicationsMessage('not json')).toBeNull()
@@ -41,7 +42,7 @@ describe('RunningApplicationsFeed (autobyteus-732, record F)', () => {
   it('delivers each list in order', () => {
     feed().retain()
     expect(sockets[0]!.url).toBe('ws://node/ws/applications/running')
-    sockets[0]!.receive(message([{ applicationId: 'a', state: 'STARTING', workingAgentCount: 0 }]))
+    sockets[0]!.receive(message([{ applicationId: 'a', state: 'STARTING', workingAgentCount: 0, agentActivityRevision: 0 }]))
     sockets[0]!.receive(message([], ['a']))
     expect(delivered.map((value) => value.payload.stoppedApplicationIds)).toEqual([[], ['a']])
   })

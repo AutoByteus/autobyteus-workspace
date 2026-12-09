@@ -16,7 +16,9 @@ const states = (sent: readonly RunStatusServerMessage[]) => sent.filter((message
 const ok = (status: string, backgroundTasksRunning = 0, lastActivityAt: string | null = null) => ({ answer: "ok", node: null, status, backgroundTasksRunning, lastActivityAt });
 
 const harness = (input: Readonly<{ agents?: Record<string, string[]>; live?: Record<string, Record<string, string>>; peer?: string[];
-  summary?: (runId: string) => unknown }> = {}) => {
+  summary?: (runId: string) => unknown; applicationRuns?: string[] }> = {}) => {
+  /** The followed application agent runs' listeners (autobyteus-80 UC-020), by run ID. */
+  const applicationListeners = new Map<string, (status: Readonly<Record<string, unknown>> | null) => void>();
   const listeners = new Map<string, Presentation>();
   const ended = new Map<string, () => void>();
   const live = new Map(Object.entries(input.live ?? {}));
@@ -45,6 +47,11 @@ const harness = (input: Readonly<{ agents?: Record<string, string[]>; live?: Rec
   const sources: RunStatusSources = {
     summaryChanged,
     activity: { subscribe: (listener) => { activity.add(listener); return () => activity.delete(listener); } },
+    followApplicationAgentRun: async (agentRunId, listener) => {
+      if (!input.applicationRuns?.includes(agentRunId)) return null;
+      applicationListeners.set(agentRunId, listener);
+      return () => applicationListeners.delete(agentRunId);
+    },
     peerNodeName: async (nodeId) => `${nodeId}-node`,
     peerSummary,
     agents: () => access as never,
@@ -73,11 +80,31 @@ const harness = (input: Readonly<{ agents?: Record<string, string[]>; live?: Rec
   const register = (runId: string, registered: boolean) => { for (const listener of registration.get(runId) ?? []) listener(registered); };
   /** An agent run's event on this node, at its time (C-8). */
   const active = (agentRunId: string, occurredAt: number) => { for (const listener of activity) listener(agentRunId, occurredAt); };
-  return { service, client, listeners, ended, live, register, observe, peerSummary, summaryChanged, active, peer: { close: peerClose, observe: peerObserve, observer: () => peerObserver,
+  return { service, client, listeners, ended, live, register, observe, peerSummary, summaryChanged, active, applicationListeners, peer: { close: peerClose, observe: peerObserve, observer: () => peerObserver,
     observerOf: (id: string) => peerObservers.get(id)!, observeOf: (id: string) => peerObserves.get(id)! } };
 };
 
 describe("RunStatusService (SR-082, SR-083)", () => {
+  it("autobyteus-80 UC-020: an installed application's agent run, which has no root here, shows its own statuses; before, it read offline", async () => {
+    const before = harness();
+    const old = before.client();
+    await old.connection.subscribe([{ kind: "agent", runId: "app-run" }]);
+    expect(old.sent[0]).toMatchObject({ payload: { runs: [{ runId: "app-run", ...ok("offline") }] } });
+    expect(before.applicationListeners.size).toBe(0);
+
+    const h = harness({ applicationRuns: ["app-run"] });
+    const { sent, connection } = h.client();
+    await connection.subscribe([{ kind: "agent", runId: "app-run" }]);
+    h.applicationListeners.get("app-run")!({ status: "running", background_tasks_running: 1 });
+    expect(changes(sent).at(-1)).toEqual({ type: "RUN_STATUS_CHANGED", payload: { kind: "agent", runId: "app-run", agentRunId: "app-run", status: "running", backgroundTasksRunning: 1 } });
+    expect(states(sent).at(-1)).toEqual({ type: "RUN_STATE_CHANGED", payload: { kind: "agent", runId: "app-run", ...ok("running", 1) } });
+    // It stops: offline. The last holder leaves: the run is no longer followed.
+    h.applicationListeners.get("app-run")!(null);
+    expect(changes(sent).at(-1)).toMatchObject({ payload: { agentRunId: "app-run", status: "offline", backgroundTasksRunning: 0 } });
+    connection.close();
+    expect(h.applicationListeners.size).toBe(0);
+  });
+
   it("a local run's own status, and offline when it is not running; one connection serves many runs", async () => {
     const h = harness({ agents: { team: ["lead", "mate"] }, live: { copy: { copy: "idle" } } });
     const { sent, connection } = h.client();

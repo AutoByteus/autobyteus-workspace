@@ -11,8 +11,9 @@ extending autobyteus-285).
   of these in its own root, autobyteus-461) that were `initializing` or `running`, or `idle` with a running background
   task (`AgentRun.hasRunningBackgroundTasks()`, from `runningBackgroundTaskCount` over its background-task view: AutoByteus, Claude and Antigravity report it; Codex is asked through its
   background-task view at a graceful stop only; Grok Build and DeepSeek (ACP) report none, so their runs are told only
-  when mid-turn). Application-owned and system-owned runs (the Application platform, the Model Router agent) recover by
-  their owners.
+  when mid-turn). An application's run is left out by `RunningAgents`' rule (autobyteus-80: app runs share the process
+  `AgentRunManager`, so the recorder asks `RunningAgents.isOutsideCollaboration`); its application resumes it.
+  System-owned runs (the Model Router agent) recover by their owners.
 - **The cause** (`restart-cause.ts`): an `update` when the entry was recorded by another release than this server's; a
   `restart` after any other graceful stop (quit and relaunch, Restart server, `docker stop`/start; the node is not told
   which); an `unexpected_stop` when the previous session ended without a graceful stop (a crash, a forced quit or a

@@ -24,7 +24,7 @@ metadata and do not create Team Communication reference rows.
 4. `RunFileChangeService` consumes `FILE_CHANGE`, canonicalizes path identity,
    and updates the run projection. Team-member projections remain scoped to the
    member run id. The general process has exactly one `RunFileChangeService`:
-   `GeneralProcessRunSupervisor` constructs it, attaches it to every activated
+   `ProcessRunSupervisor` constructs it, attaches it to every activated
    run through `AgentRunResourceManager`, and binds it as the process authority
    (`bindProcessRunFileChangeService` / `releaseProcessRunFileChangeService`).
    `getRunFileChangeService()` returns that bound instance and throws when none
@@ -81,8 +81,8 @@ in-memory projection only for runs attached to it, from `attachToRun` until
 detach, because only those runs receive its `FILE_CHANGE` events. That live
 projection also carries transient streaming `content`. For any other run it
 returns a fresh normalized read of `file_changes.json` and caches nothing, so a
-read can never pin a stale snapshot. Application execution scopes own their own
-scope-local instance and never bind it as the process authority.
+read can never pin a stale snapshot. Application agent runs run in the process
+`AgentRunManager` too (autobyteus-80), so the process instance serves them.
 
 An attached run's first read fills its live projection from `file_changes.json`.
 It does so only if the projection is still empty when that stored read returns.

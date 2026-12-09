@@ -79,7 +79,7 @@ const goTo = async (path: string, query: Record<string, string> = {}) => {
   await flushPromises()
 }
 
-const feed = (applications: { applicationId: string; state: 'STARTING' | 'RUNNING' | 'STOPPING'; workingAgentCount: number }[], stopped: string[] = []) =>
+const feed = (applications: { applicationId: string; state: 'STARTING' | 'RUNNING' | 'STOPPING'; workingAgentCount: number; agentActivityRevision: number }[], stopped: string[] = []) =>
   useRunningApplicationsStore().applyMessage({ type: 'RUNNING_APPLICATIONS', payload: { applications, stoppedApplicationIds: stopped } })
 
 describe('ApplicationFullModeHost (autobyteus-732, DS-002)', () => {
@@ -134,7 +134,7 @@ describe('ApplicationFullModeHost (autobyteus-732, DS-002)', () => {
     expect(wrapper.get('[data-testid="application-full-mode-progress"]').attributes('data-status')).toBe('starting')
     expect(mocks.router.replace).not.toHaveBeenCalled()
 
-    feed([{ applicationId: APP, state: 'RUNNING', workingAgentCount: 1 }])
+    feed([{ applicationId: APP, state: 'RUNNING', workingAgentCount: 1, agentActivityRevision: 0 }])
     await flushPromises()
     expect(useApplicationHostStore().getLaunchState(APP).status).toBe('ready')
 
@@ -241,7 +241,7 @@ describe('ApplicationFullModeHost (autobyteus-732, DS-002)', () => {
     const wrapper = mountHost()
     const host = useApplicationHostStore()
     host.attach(APP)
-    feed([{ applicationId: APP, state: 'RUNNING', workingAgentCount: 2 }])
+    feed([{ applicationId: APP, state: 'RUNNING', workingAgentCount: 2, agentActivityRevision: 0 }])
     await goTo(`/applications/${APP}`, { view: 'app' })
 
     host.openSidePanel('activity')

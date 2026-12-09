@@ -1,3 +1,4 @@
+import { NO_APPLICATION_RUN_VISIBILITY } from "../../../helpers/run-routing-fakes.js";
 import { describe, expect, it, vi } from "vitest";
 import { isAgentRunEvent } from "../../../../src/agent-execution/domain/agent-run-event.js";
 import { buildReplayTurnGroupId } from "../../../../src/run-history/projection/historical-replay-event-identity.js";
@@ -43,7 +44,7 @@ const harness = (input: { found?: boolean; activeRun?: Record<string, unknown> |
     listener(activeRun ? sequence : null); return () => undefined; } };
   const commandCoordinator = { postUserMessage: vi.fn() };
   const handler = new AgentStreamHandler(new AgentSessionManager(), { getAgentRun: () => activeRun } as never, undefined,
-    commandCoordinator as never, statusProjection as never, null, sequences as never, vi.fn(), members);
+    commandCoordinator as never, statusProjection as never, null, sequences as never, vi.fn(), members, NO_APPLICATION_RUN_VISIBILITY);
   const connection = { send: vi.fn(), close: vi.fn() };
   return { handler, connection, members, commandCoordinator, statusProjection };
 };
@@ -130,7 +131,7 @@ describe("a Team member's stream follows the member through its Team (F-API-3, D
     const members: AgentStreamMembers = { locate: vi.fn(async (root, agentRunId) => ({ readWindow: memberWindow,
       offlineStatus: { status: "offline", agent_id: agentRunId, background_tasks_running: 0 }, host: { kind: "team" as const, teamRunId: root.runId } })) };
     const handler = new AgentStreamHandler(new AgentSessionManager(), { getAgentRun: () => published } as never, undefined,
-      { postUserMessage: vi.fn() } as never, {} as never, follow as never, sequences as never, vi.fn(), members);
+      { postUserMessage: vi.fn() } as never, {} as never, follow as never, sequences as never, vi.fn(), members, NO_APPLICATION_RUN_VISIBILITY);
     const connection = { send: vi.fn(), close: vi.fn() };
     /** One of the Team root's events for the member, as its root publishes it. */
     const rootEvent = (eventType: string, details: Record<string, unknown> = {}, agentRunId = MEMBER) => [...rootListeners].forEach((listener) => listener({

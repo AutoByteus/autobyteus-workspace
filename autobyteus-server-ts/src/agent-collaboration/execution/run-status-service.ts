@@ -26,6 +26,11 @@ export type RunStatusSources = Readonly<{
   summaryChanged(run: RootExecutionIdentity): void;
   /** Every agent run's events on this node, by their time (autobyteus-688 C-8): a held run's last activity. */
   activity: Pick<AgentRunActivity, "subscribe">;
+  /**
+   * An installed application's agent run (autobyteus-80 UC-020): it has no root here, so its statuses are followed from
+   * the run itself (each status payload; `null` when it stops). Answers the unfollow, or `null` for any other run.
+   */
+  followApplicationAgentRun(agentRunId: string, listener: (status: Readonly<Record<string, unknown>> | null) => void): Promise<(() => void) | null>;
 }>;
 
 /**
@@ -242,6 +247,11 @@ export class RunStatusEntry {
       else { stop(); this.allOffline(); }
     }), stop);
     if (this.sources.registrations.resolve(root)) await observe();
+    if (kind !== "agent" || this.closed) return;
+    const unfollow = await this.sources.followApplicationAgentRun(this.ref.runId, (status) =>
+      this.set(this.ref.runId, status ? answerOf(status.status, status.background_tasks_running) : OFFLINE));
+    if (unfollow) this.releases.push(unfollow);
+    if (unfollow && this.closed) unfollow();
   }
 
   /**

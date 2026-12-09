@@ -11,7 +11,7 @@ import type { AgentDefinitionService } from "../../agent-definition/services/age
 import type { AgentTeamDefinitionService } from "../../agent-team-definition/services/agent-team-definition-service.js";
 import type { AgentOrgDefinitionService } from "../../agent-org-definition/services/agent-org-definition-service.js";
 import type { AgentProviderFactoryBuilder } from "../providers/agent-provider-factory-builder.js";
-import type { ScopedAgentToolMcpSessionAuthority } from "../../agent-tools/mcp/agent-tool-mcp-session-authority.js";
+import type { AgentToolMcpSessionAuthorityFactory } from "../../agent-tools/mcp/agent-tool-mcp-session-authority.js";
 import type { ContextFilePathEnvironment } from "../../context-files/domain/context-file-path-environment.js";
 import type { WorkspaceManager } from "../../workspaces/workspace-manager.js";
 import type { RunModelSelectionValidator, RunModelSelectionService } from "../../llm-management/services/run-model-selection-service.js";
@@ -26,8 +26,8 @@ import type { TeamChangeNoticeSource } from "../../agent-team-execution/membersh
 import type { ApplicationRunOf } from "../../runtime-management/domain/application-owned-run.js";
 import type { ApplicationRunVisibility } from "../../run-history/services/application-run-visibility.js";
 
-/** What the host composition gives the general process run supervisor: its definitions, owners and dispositions. */
-export type GeneralProcessRunSupervisorInput = Readonly<{
+/** What the host composition gives the process run supervisor: its definitions, owners and dispositions. */
+export type ProcessRunSupervisorInput = Readonly<{
   memoryDir: string;
   contextFilePathEnvironment: ContextFilePathEnvironment;
   agentDefinitionService: AgentDefinitionService;
@@ -36,7 +36,11 @@ export type GeneralProcessRunSupervisorInput = Readonly<{
   definitionAdmissionService: DefinitionAdmissionService;
   workspaceManager: WorkspaceManager;
   agentProviderFactoryBuilder: AgentProviderFactoryBuilder;
-  agentToolMcpSessionAuthority: ScopedAgentToolMcpSessionAuthority;
+  /**
+   * The host's Agent Tools MCP session authorities: the supervisor completes the General one ("general-process") with
+   * the process's one artifact publisher, and closes it with the process (autobyteus-80).
+   */
+  agentToolMcpSessionAuthorities: AgentToolMcpSessionAuthorityFactory;
   /**
    * The studio's credential proxy: runs of allowed agents get its variables; their passes end at release. `null`
    * (the standalone application host): its runs get no integration access in this step.
@@ -56,10 +60,11 @@ export type GeneralProcessRunSupervisorInput = Readonly<{
   /** The host's discovery for the discovery tools (autobyteus-500 FU-011). */
   peerDiscovery: PeerDiscoveryAccess;
   /**
-   * The studio's (autobyteus-732), absent elsewhere: an application's run, whose stop goes to the app's host (SR-007),
-   * and the visibility of applications' runs in the team run history (DS-007).
+   * The host's late application host (autobyteus-732, autobyteus-80 AR-010): an installed application's run, whose routed
+   * Stop goes to the app's host (SR-007), and the visibility of applications' runs in the team run history (DS-007).
+   * Every host gives it; it answers "no application owns it" until the host binds it to its application platform.
    */
-  applicationHost?: Readonly<{ applicationRunOf: ApplicationRunOf; runVisibility: ApplicationRunVisibility }>;
+  applicationHost: { applicationRunOf: ApplicationRunOf; runVisibility: ApplicationRunVisibility };
   modelSelectionValidator: RunModelSelectionValidator & Pick<RunModelSelectionService, "listOptions" | "listOptionsMany" | "storedModelOffer">;
   /** Neutral Task agent resource port from the host composition, forwarded to every root builder. */
   taskRecords: RunTaskRecords;
@@ -76,25 +81,24 @@ export type GeneralProcessRunSupervisorInput = Readonly<{
   /** The team members' notices of a membership change (also one of `platformInputNotices`' sources). */
   teamChangeNotices: TeamChangeNoticeSource;
   /**
-   * Platform notices that ride along with each run's next external input, told when runs are
-   * published and released (the host composition owns and closes it). None by default.
+   * The General profile's platform notices that ride along with each run's next external input, told when runs are
+   * published and released (the host composition owns and closes it).
    */
-  platformInputNotices?: (AgentRunInputPreface & AgentRunLifecycleObserver) | null;
+  platformInputNotices: AgentRunInputPreface & AgentRunLifecycleObserver;
   /**
    * The memory port of an agent runtime switch (autobyteus-316), forwarded to the standalone lifecycle. It takes the
    * fresh-session steps of a switch and of a session renewal (autobyteus-599); its hand-over notice comes from a
    * `RuntimeHandoverNoticeService` in `platformInputNotices`, so a composition gives both. Every composition gives it: the
    * studio uses it for switches and renewals; the standalone application host only for renewals, since it serves no
-   * run-selection surface (only the application backend proxy), so no switch is ever saved there. Without it, a lifecycle
-   * fails closed on a pending switch and rethrows a lost session.
+   * run-selection surface (only the application backend proxy), so no switch is ever saved there.
    */
-  runtimeSwitching?: RuntimeSwitching | null;
+  runtimeSwitching: RuntimeSwitching;
 }>;
 
 /** The supervisor's construction input, refused whole before any manager is touched. */
-export const requireGeneralProcessRunSupervisorInput = (
-  input: GeneralProcessRunSupervisorInput | null | undefined,
-): GeneralProcessRunSupervisorInput => {
+export const requireProcessRunSupervisorInput = (
+  input: ProcessRunSupervisorInput | null | undefined,
+): ProcessRunSupervisorInput => {
   if (
     !input
     || typeof input.memoryDir !== "string"
@@ -110,7 +114,7 @@ export const requireGeneralProcessRunSupervisorInput = (
     || !input.definitionAdmissionService
     || !input.workspaceManager
     || !input.agentProviderFactoryBuilder
-    || !input.agentToolMcpSessionAuthority
+    || !input.agentToolMcpSessionAuthorities
     || input.integrationRunAccess === undefined
     || input.providerRelayAccess === undefined
     || input.runPasses === undefined
@@ -124,12 +128,16 @@ export const requireGeneralProcessRunSupervisorInput = (
     || !input.episodicCatalog
     || !input.definitionChanges
     || !input.teamChangeNotices
+    || !input.platformInputNotices
+    || !input.runtimeSwitching
+    || !input.applicationHost?.applicationRunOf
+    || !input.applicationHost.runVisibility
   ) {
-    throw new Error("Complete GeneralProcessRunSupervisor input is required.");
+    throw new Error("Complete ProcessRunSupervisor input is required.");
   }
   // autobyteus-500 FU-011: each host passes its own; a missing one is named.
-  if (typeof input.remoteChannel !== "function") throw new Error("GeneralProcessRunSupervisor needs its host's remoteChannel.");
-  if (!input.receivedFiles) throw new Error("GeneralProcessRunSupervisor needs its host's receivedFiles.");
-  if (typeof input.peerDiscovery !== "function") throw new Error("GeneralProcessRunSupervisor needs its host's peerDiscovery.");
+  if (typeof input.remoteChannel !== "function") throw new Error("ProcessRunSupervisor needs its host's remoteChannel.");
+  if (!input.receivedFiles) throw new Error("ProcessRunSupervisor needs its host's receivedFiles.");
+  if (typeof input.peerDiscovery !== "function") throw new Error("ProcessRunSupervisor needs its host's peerDiscovery.");
   return input;
 };

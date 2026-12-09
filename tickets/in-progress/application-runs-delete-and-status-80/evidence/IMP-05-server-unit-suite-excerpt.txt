@@ -1,0 +1,37 @@
+# IMP-05
+# command: npx vitest run tests/unit tests/app-data-migrations tests/architecture tests/agent-work-journal --exclude '**/*.integration.test.ts' (autobyteus-server-ts)
+# commit: working tree of d8cabc0fef before the ARCH-REV-008 type moves (steps 5-6)
+# environment: Linux 6.12 (linuxkit), Node v22.23.5, running as root
+# date: 2026-12-09
+
+ ❯ tests/architecture/tracked-imports.test.ts (2 tests | 1 failed) 3253ms
+ ❯ tests/unit/api/rest/user-file-routes.test.ts (24 tests | 1 failed) 206ms
+ ❯ tests/unit/config/app-config.test.ts (45 tests | 1 failed) 146ms
+ ❯ tests/architecture/web-generated-graphql-current.test.ts (1 test | 1 failed) 132ms
+ ❯ tests/unit/agent-package-definitions/unreadable-package-root.test.ts (2 tests | 2 failed) 41ms
+ ❯ tests/unit/private-network/private-network-resolver.test.ts (6 tests | 2 failed) 35ms
+ ❯ tests/unit/application-backend/socratic-live-tutor-renderer.test.ts (0 test)
+ ❯ tests/unit/application-backend/socratic-runtime-lifecycle.test.ts (0 test)
+{"protocol":"autobyteus.embedded-server.platform-fatal.v1","code":"APP_DATA_STARTUP_GATE_FAILED","summary":"Failed to run app data migrations: Error: migration state store unavailable","logPath":"/tmp/server-runtime-gate/logs/server.log"}
+Error: No such built-in module: node:
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 8 ⎯⎯⎯⎯⎯⎯⎯
+AssertionError: expected 'Tracked-import check failed.\n\nTrack…' to contain 'Tracked-import check passed.'
+ ❯ tests/architecture/tracked-imports.test.ts:27:43
+AssertionError: 
+ ❯ tests/architecture/web-generated-graphql-current.test.ts:42:65
+AssertionError: expected [ 'alpha', 'ext' ] to deeply equal [ 'alpha' ]
+ ❯ tests/unit/agent-package-definitions/unreadable-package-root.test.ts:55:97
+AssertionError: expected null to match object { …(3) }
+ ❯ tests/unit/agent-package-definitions/unreadable-package-root.test.ts:66:55
+AssertionError: expected 'AUTOBYTEUS_SERVER_HOST=http://localho…' to contain 'AUTOBYTEUS_STREAM_PARSER=json'
+ ❯ tests/unit/config/app-config.test.ts:443:57
+AssertionError: expected { …(6) } to deeply equal { state: 'notSetUp', …(5) }
+ ❯ tests/unit/private-network/private-network-resolver.test.ts:72:59
+AssertionError: expected { …(6) } to deeply equal { state: 'joined', …(5) }
+ ❯ tests/unit/private-network/private-network-resolver.test.ts:93:81
+AssertionError: expected '"25-1796813173000-1796813173397.886-3…' not to be '"25-1796813173000-1796813173397.886-3…' // Object.is equality
+ ❯ tests/unit/api/rest/user-file-routes.test.ts:143:32
+ Test Files  8 failed | 1197 passed | 5 skipped (1210)
+      Tests  8 failed | 10146 passed | 15 skipped (10169)
+   Duration  1716.36s (transform 41.98s, setup 76.17s, import 997.62s, tests 363.93s, environment 2.27s)
+unit exit 1

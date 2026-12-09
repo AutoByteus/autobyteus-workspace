@@ -48,7 +48,7 @@ import { ApplicationAgentActivityRunKind, ApplicationAgentActivityStatus } from 
 const owner = { applicationId: APP, name: 'Lead Radar' }
 const setRunning = (state: 'STARTING' | 'RUNNING' | 'STOPPING' | null) => useRunningApplicationsStore().applyMessage({
   type: 'RUNNING_APPLICATIONS',
-  payload: { applications: state ? [{ applicationId: APP, state, workingAgentCount: 0 }] : [], stoppedApplicationIds: [] },
+  payload: { applications: state ? [{ applicationId: APP, state, workingAgentCount: 0, agentActivityRevision: 0 }] : [], stoppedApplicationIds: [] },
 })
 
 describe('runs an application started (autobyteus-732, DEC-013)', () => {
@@ -127,11 +127,11 @@ describe('runs an application started (autobyteus-732, DEC-013)', () => {
     })
 
     const mountRows = () => mount(RunningApplicationRows, { global: { stubs: { ApplicationControlsMenu: true } } })
-    const setRunningWith = (applications: Array<{ applicationId: string; state: 'STARTING' | 'RUNNING' | 'STOPPING'; workingAgentCount: number }>) =>
+    const setRunningWith = (applications: Array<{ applicationId: string; state: 'STARTING' | 'RUNNING' | 'STOPPING'; workingAgentCount: number; agentActivityRevision: number }>) =>
       useRunningApplicationsStore().applyMessage({ type: 'RUNNING_APPLICATIONS', payload: { applications, stoppedApplicationIds: [] } })
 
     it('749 VIS-001, VIS-006: only the shown row carries the controls; its dot pulses while agents work, and screen readers hear the count', async () => {
-      setRunningWith([{ applicationId: APP, state: 'RUNNING', workingAgentCount: 2 }])
+      setRunningWith([{ applicationId: APP, state: 'RUNNING', workingAgentCount: 2, agentActivityRevision: 0 }])
       const host = useApplicationHostStore()
       const wrapper = mountRows()
       await flushPromises()
@@ -148,7 +148,7 @@ describe('runs an application started (autobyteus-732, DEC-013)', () => {
       await flushPromises()
       expect(wrapper.findComponent({ name: 'ApplicationControlsMenu' }).props('variant')).toBe('row')
 
-      setRunningWith([{ applicationId: APP, state: 'RUNNING', workingAgentCount: 0 }])
+      setRunningWith([{ applicationId: APP, state: 'RUNNING', workingAgentCount: 0, agentActivityRevision: 0 }])
       await flushPromises()
       expect(wrapper.get('[data-test="running-application-row-dot"]').attributes('data-working')).toBeUndefined()
     })
@@ -168,7 +168,7 @@ describe('runs an application started (autobyteus-732, DEC-013)', () => {
       expect(wrapper.get('.sr-only').text()).toBe('applications.fullMode.couldNotStartShort')
       expect(wrapper.findComponent({ name: 'ApplicationControlsMenu' }).exists()).toBe(true)
 
-      setRunningWith([{ applicationId: APP, state: 'STOPPING', workingAgentCount: 0 }])
+      setRunningWith([{ applicationId: APP, state: 'STOPPING', workingAgentCount: 0, agentActivityRevision: 0 }])
       await flushPromises()
       expect(wrapper.find('[data-test="running-application-row-spinner"]').exists()).toBe(true)
       expect(wrapper.findComponent({ name: 'ApplicationControlsMenu' }).exists()).toBe(false)

@@ -44,7 +44,7 @@ async function harness() {
     });
     const thread = await manager.createThread(context, () => undefined);
     const backend = new CodexAgentRunBackend(context, thread, manager, activatedAgentToolMcpRunSessionsStub(context.runId));
-    return { context, thread, backend, makeRun: () => new AgentRun({ context, backend,
+    return { context, thread, backend, makeRun: () => new AgentRun({ executionProfileKind: "general", context, backend,
       providerInputNormalizer: { normalizeForProvider: dispatch => dispatch } }) };
   };
   const owned = await create('test-owned-reader');

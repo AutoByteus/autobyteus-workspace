@@ -1,13 +1,13 @@
-import type { RuntimeKind } from "../../runtime-management/runtime-kind-enum.js";
-import type { ConfiguredExecutionNode } from "../../agent-team-execution/domain/team-run-execution-tree.js";
-import { isConfiguredAgentExecution } from "../../run-history/domain/run-execution-tree-shared-records.js";
+import type { ApplicationRunAccess } from "../../agent-execution/runtime/application-run-access.js";
+import type { ScopedAgentToolMcpSessionAuthority } from "../../agent-tools/mcp/agent-tool-mcp-session-authority.js";
+import { ApplicationAgentStreamRuntimeSource } from "../../application-agent-streaming/services/application-agent-stream-runtime-source.js";
+import type { ApplicationRunRows } from "../../run-history/services/application-run-rows.js";
 import type {
   ApplicationAgentExecution,
   ApplicationAgentLaunchResult,
   ApplicationExecutionInputDisposition,
   ApplicationExecutionLifecycle,
   ApplicationExecutionMemoryLookup,
-  ApplicationExecutionRunRows,
   ApplicationExecutionScopeBuildInput,
   ApplicationExecutionStreaming,
   ApplicationExecutionToolReadiness,
@@ -16,10 +16,8 @@ import type {
   ApplicationTeamLaunchMember,
   ApplicationTeamLaunchResult,
 } from "./application-execution-scope-contracts.js";
-import {
-  buildApplicationExecutionScopeKernel,
-  type ApplicationExecutionScopeKernel,
-} from "./application-execution-scope-kernel-builder.js";
+import { buildApplicationExecutionProfile } from "./application-execution-profile-builder.js";
+import { ApplicationExecutionShutdownCoordinator } from "./application-execution-shutdown-coordinator.js";
 
 type ScopeState = "OPEN" | "QUIESCED" | "CLOSED";
 
@@ -29,6 +27,12 @@ const logger = {
 };
 const NOT_AVAILABLE = Object.freeze({ kind: "NOT_AVAILABLE" } as const);
 
+/**
+ * The application platform's one entry into runs (autobyteus-80): a port over the process's run machinery
+ * (`ApplicationRunAccess`), its admission (no new runs once quiescing), and the Application profile's lifetime: attached
+ * when the scope is built (in the platform build, before binding recovery), detached when it closes. It owns no live
+ * runs: the applications' runs live in the process's one manager, stamped `application`.
+ */
 export class ApplicationExecutionScope {
   readonly agentExecution: ApplicationAgentExecution;
   readonly teamExecution: ApplicationTeamExecution;
@@ -37,109 +41,117 @@ export class ApplicationExecutionScope {
   readonly memory: ApplicationExecutionMemoryLookup;
   readonly toolReadiness: ApplicationExecutionToolReadiness;
   readonly lifecycle: ApplicationExecutionLifecycle;
-  readonly runRows: ApplicationExecutionRunRows;
+  readonly runRows: ApplicationRunRows;
 
   private state: ScopeState = "OPEN";
   private closePromise: Promise<void> | null = null;
+  private readonly shutdownCoordinator: ApplicationExecutionShutdownCoordinator;
 
-  private constructor(private readonly kernel: ApplicationExecutionScopeKernel) {
+  private constructor(
+    private readonly access: ApplicationRunAccess,
+    private readonly authority: ScopedAgentToolMcpSessionAuthority,
+    private readonly detachProfile: () => void,
+  ) {
     this.agentExecution = Object.freeze<ApplicationAgentExecution>({
       createAgentRun: async (input) => {
         this.assertAcceptingRuns();
-        const result = await this.kernel.agentRunService.createAgentRun(input);
+        const result = await this.access.agentRuns.createAgentRun(input);
         return Object.freeze<ApplicationAgentLaunchResult>({ runId: result.runId });
       },
       postAgentInput: (runId, message) => this.postAgentInput(runId, message),
-      terminateAgentRun: (runId) => this.kernel.agentRunService.terminateAgentRun(runId),
+      // The scope is the owner of its applications' runs: its Stop is the owner's (the app's host routes here).
+      terminateAgentRun: (runId) => this.access.agentRuns.terminateAgentRunAsOwner(runId),
       observeAgentRunLifecycle: (runId, listener) =>
-        this.kernel.agentRunService.observeAgentRunLifecycle(runId, listener),
+        this.access.agentRuns.observeAgentRunLifecycle(runId, listener),
     });
     this.teamExecution = Object.freeze<ApplicationTeamExecution>({
       createTeamRun: async (input) => {
         this.assertAcceptingRuns();
-        return this.projectTeamLaunch(await this.kernel.teamRunService.createTeamRun(input));
+        return this.projectTeamLaunch(await this.access.teamRuns.createTeamRun(input));
       },
       createTeamRunFromRootConfig: async (input) => {
         this.assertAcceptingRuns();
         return this.projectTeamLaunch(
-          await this.kernel.teamRunService.createTeamRunFromRootConfig(input),
+          await this.access.teamRuns.createTeamRunFromRootConfig(input),
         );
       },
       postTeamInput: (teamRunId, message, targetAgentRunId) =>
         this.postTeamInput(teamRunId, message, targetAgentRunId),
       terminateTeamRun: (teamRunId) =>
-        this.kernel.teamRunService.terminateTeamRun(teamRunId),
+        this.access.teamRuns.terminateTeamRunAsOwner(teamRunId),
       observeTeamRunLifecycle: (teamRunId, listener) =>
-        this.kernel.teamRunService.observeTeamRunLifecycle(teamRunId, listener),
+        this.access.teamRuns.observeTeamRunLifecycle(teamRunId, listener),
       requireLiveTeamMember: async (identity) => {
         if (identity.root.rootSubjectKind !== "agent_team") {
           throw new Error("Application execution scopes admit Team members only.");
         }
-        const root = this.kernel.teamRunService.getActiveTeamRun(identity.root.rootRunId);
+        const root = this.access.teamRuns.getActiveTeamRun(identity.root.rootRunId);
         if (!root) {
           throw new Error(`Root TeamRun '${identity.root.rootRunId}' is not active.`);
         }
         root.authorizeIdentity(identity);
       },
     });
+    const streamSource = new ApplicationAgentStreamRuntimeSource({
+      agentRunManager: access.agentRunReads,
+      teamRunManager: access.teamRunReads,
+    });
     this.streaming = Object.freeze<ApplicationExecutionStreaming>({
-      attach: (descriptor, listener) => this.kernel.streamSource.attach(descriptor, listener),
+      attach: (descriptor, listener) => streamSource.attach(descriptor, listener),
     });
     this.artifacts = Object.freeze<ApplicationPublishedArtifactAccess>({
       getRunPublishedArtifacts: (runId) =>
-        this.kernel.projectionService.getRunPublishedArtifacts(runId),
+        this.access.projections.getRunPublishedArtifacts(runId),
       getPublishedArtifactsFromMemoryDir: (memoryDir) =>
-        this.kernel.projectionService.getPublishedArtifactsFromMemoryDir(memoryDir),
+        this.access.projections.getPublishedArtifactsFromMemoryDir(memoryDir),
       getPublishedArtifactRevisionText: (input) =>
-        this.kernel.projectionService.getPublishedArtifactRevisionText(input),
+        this.access.projections.getPublishedArtifactRevisionText(input),
       getPublishedArtifactRevisionTextFromMemoryDir: (input) =>
-        this.kernel.projectionService.getPublishedArtifactRevisionTextFromMemoryDir(input),
+        this.access.projections.getPublishedArtifactRevisionTextFromMemoryDir(input),
     });
     this.memory = Object.freeze<ApplicationExecutionMemoryLookup>({
       resolveTeamMemberLocation: (input) =>
-        this.kernel.memoryLocationService.resolveTeamMemberLocation(input),
+        this.access.memoryLocations.resolveTeamMemberLocation(input),
     });
     this.toolReadiness = Object.freeze<ApplicationExecutionToolReadiness>({
-      publishedArtifactPublisher: this.kernel.publicationService,
-      assertReady: () => this.kernel.sessionAuthority.assertReady(),
+      publishedArtifactPublisher: this.access.publisher,
+      assertReady: () => this.authority.assertReady(),
     });
-    this.runRows = kernel.runRows;
+    this.runRows = access.runRows;
+    this.shutdownCoordinator = new ApplicationExecutionShutdownCoordinator(access);
     this.lifecycle = Object.freeze<ApplicationExecutionLifecycle>({
       quiesce: () => this.quiesce(),
       close: () => this.close(),
     });
   }
 
+  /** Builds the Application profile and attaches it to the process's manager (before any application run is restored). */
   static create(input: ApplicationExecutionScopeBuildInput): ApplicationExecutionScope {
-    const kernel = buildApplicationExecutionScopeKernel(input);
+    const { runAccess, ...profileInput } = input;
+    const { profile, authority } = buildApplicationExecutionProfile({ ...profileInput, publisher: runAccess.publisher });
+    let detachProfile: (() => void) | null = null;
     try {
-      return new ApplicationExecutionScope(kernel);
+      detachProfile = runAccess.attachApplicationProfile(profile);
+      return new ApplicationExecutionScope(runAccess, authority, detachProfile);
     } catch (error) {
       try {
-        kernel.abortConstruction();
+        detachProfile?.();
+        authority.close();
       } catch (cleanupError) {
-        throw new AggregateError(
-          [error, cleanupError],
-          "Application execution scope construction failed.",
-        );
+        throw new AggregateError([error, cleanupError], "Application execution scope construction failed.");
       }
       throw error;
     }
   }
 
-  /** Live Application agents (standalone and Team members) running on `runtimeKind`. */
-  countActiveAgentRuns(runtimeKind: RuntimeKind): number {
-    let count = 0;
-    for (const runId of this.kernel.activeAgentRuns.listActiveRuns()) {
-      if (this.kernel.activeAgentRuns.getActiveRun(runId)?.runtimeKind === runtimeKind) count += 1;
-    }
-    return count;
-  }
-
   abortConstruction(): void {
     if (this.state === "CLOSED") return;
     this.state = "CLOSED";
-    this.kernel.abortConstruction();
+    try {
+      this.authority.close();
+    } finally {
+      this.detachProfile();
+    }
   }
 
   private assertAcceptingRuns(): void {
@@ -152,11 +164,11 @@ export class ApplicationExecutionScope {
     runId: string,
     message: Parameters<ApplicationAgentExecution["postAgentInput"]>[1],
   ): Promise<ApplicationExecutionInputDisposition> {
-    const run = await this.kernel.agentRunService.resolveAgentRun(runId);
+    const run = await this.access.agentRuns.resolveAgentRun(runId);
     if (!run) return NOT_AVAILABLE;
     const disposition = mapInputDisposition(await run.postUserMessage(message));
     if (disposition === ACCEPTED) {
-      await recordTitle(runId, () => this.kernel.agentRunService.recordRunTitle(runId, message.content));
+      await recordTitle(runId, () => this.access.agentRuns.recordRunTitle(runId, message.content));
     }
     return disposition;
   }
@@ -166,17 +178,17 @@ export class ApplicationExecutionScope {
     message: Parameters<ApplicationTeamExecution["postTeamInput"]>[1],
     targetAgentRunId: string | null,
   ): Promise<ApplicationExecutionInputDisposition> {
-    const run = await this.kernel.teamRunService.resolveActiveTeamRun(teamRunId);
+    const run = await this.access.teamRuns.resolveActiveTeamRun(teamRunId);
     if (!run) return NOT_AVAILABLE;
     const disposition = mapInputDisposition(await run.postMessage(message, targetAgentRunId));
     if (disposition === ACCEPTED) {
-      await recordTitle(teamRunId, () => this.kernel.teamRunService.recordRunTitle(teamRunId, message.content));
+      await recordTitle(teamRunId, () => this.access.teamRuns.recordRunTitle(teamRunId, message.content));
     }
     return disposition;
   }
 
   private projectTeamLaunch(
-    run: Awaited<ReturnType<ApplicationExecutionScopeKernel["teamRunService"]["createTeamRun"]>>,
+    run: Awaited<ReturnType<ApplicationRunAccess["teamRuns"]["createTeamRun"]>>,
   ): ApplicationTeamLaunchResult {
     const members: ApplicationTeamLaunchMember[] = [];
     for (const node of run.getExecutionTreeSnapshot().rootTeam.members) {
@@ -188,7 +200,7 @@ export class ApplicationExecutionScope {
   private quiesce(): void {
     if (this.state !== "OPEN") return;
     this.state = "QUIESCED";
-    this.kernel.sessionAuthority.blockNewSessions();
+    this.authority.blockNewSessions();
   }
 
   private close(): Promise<void> {
@@ -200,15 +212,17 @@ export class ApplicationExecutionScope {
     const errors: unknown[] = [];
     this.quiesce();
     try {
-      await this.kernel.shutdownCoordinator.stopAllRuns();
+      await this.shutdownCoordinator.stopApplicationRuns();
     } catch (error) {
       errors.push(error);
     }
     try {
-      this.kernel.sessionAuthority.close();
+      this.authority.close();
     } catch (error) {
       errors.push(error);
     }
+    // After it, an application's run cannot be activated until a platform attaches its profile again.
+    this.detachProfile();
     this.state = "CLOSED";
     if (errors.length) {
       throw new AggregateError(errors, "Application execution scope close failed.");

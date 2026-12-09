@@ -6,6 +6,7 @@ import { StandaloneAgentRunLifecycleService } from "../../../src/agent-execution
 import { RuntimeKind } from "../../../src/runtime-management/runtime-kind-enum.js";
 import type { AgentRunMetadata } from "../../../src/run-history/store/agent-run-metadata-types.js";
 import { NO_ELIGIBLE_STANDALONE_RUNS, OFFERED_STORED_MODEL_CHECKS, OFFERED_STORED_MODEL_OFFER } from "../../helpers/explicit-host-collaborators.js";
+import { NO_ROUTED_RUNS } from "../../helpers/run-routing-fakes.js";
 
 // Run history here is an in-memory harness, so the file-backed package readiness index cannot
 // see it. Admission is modelled as granted and observed (as in the lifecycle unit tests).
@@ -178,7 +179,7 @@ describe("AgentRunService integration", () => {
       const history = createRunHistoryHarness();
       const workspaces = workspaceManager();
       const lifecycleService = createLifecycleService("/tmp/memory", agentRunManager, history, workspaces);
-      const service = new AgentRunService("/tmp/memory", {
+      const service = new AgentRunService("/tmp/memory", { ...NO_ROUTED_RUNS,
         agentRunManager: agentRunManager as never,
         metadataService: history.metadataService as never,
         historyCatalogService: history.historyCatalogService as never,
@@ -274,7 +275,7 @@ describe("AgentRunService integration", () => {
       const history = createRunHistoryHarness([persisted]);
       const workspaces = workspaceManager(persisted.workspaceRootPath);
       const lifecycleService = createLifecycleService("/tmp/memory", agentRunManager, history, workspaces);
-      const service = new AgentRunService("/tmp/memory", {
+      const service = new AgentRunService("/tmp/memory", { ...NO_ROUTED_RUNS,
         agentRunManager: agentRunManager as never,
         metadataService: history.metadataService as never,
         historyCatalogService: history.historyCatalogService as never,
@@ -328,7 +329,7 @@ describe("AgentRunService integration", () => {
     const history = createRunHistoryHarness([persisted]);
     const agentRunManager = { getActiveRun: vi.fn(() => activeRun) };
     const workspaces = workspaceManager();
-    const service = new AgentRunService("/tmp/memory", { standaloneRuns: NO_ELIGIBLE_STANDALONE_RUNS,
+    const service = new AgentRunService("/tmp/memory", { ...NO_ROUTED_RUNS, standaloneRuns: NO_ELIGIBLE_STANDALONE_RUNS,
       agentRunManager: agentRunManager as never,
       metadataService: history.metadataService as never,
       historyCatalogService: history.historyCatalogService as never,
@@ -357,7 +358,7 @@ describe("AgentRunService integration", () => {
     };
     const history = createRunHistoryHarness();
     const workspaces = workspaceManager();
-    const service = new AgentRunService("/tmp/memory", { standaloneRuns: NO_ELIGIBLE_STANDALONE_RUNS,
+    const service = new AgentRunService("/tmp/memory", { ...NO_ROUTED_RUNS, standaloneRuns: NO_ELIGIBLE_STANDALONE_RUNS,
       agentRunManager: agentRunManager as never,
       metadataService: history.metadataService as never,
       historyCatalogService: history.historyCatalogService as never,
@@ -391,7 +392,7 @@ describe("AgentRunService integration", () => {
       hasActiveRun: vi.fn(() => false),
     };
     const workspaces = workspaceManager();
-    const service = new AgentRunService("/tmp/memory", { standaloneRuns: NO_ELIGIBLE_STANDALONE_RUNS,
+    const service = new AgentRunService("/tmp/memory", { ...NO_ROUTED_RUNS, standaloneRuns: NO_ELIGIBLE_STANDALONE_RUNS,
       agentRunManager: agentRunManager as never,
       metadataService: history.metadataService as never,
       historyCatalogService: history.historyCatalogService as never,
@@ -424,7 +425,7 @@ describe("AgentRunService integration", () => {
       newPreparation: vi.fn(),
     });
     const workspaces = workspaceManager();
-    const service = new AgentRunService("/tmp/memory", { standaloneRuns: NO_ELIGIBLE_STANDALONE_RUNS,
+    const service = new AgentRunService("/tmp/memory", { ...NO_ROUTED_RUNS, standaloneRuns: NO_ELIGIBLE_STANDALONE_RUNS,
       agentRunManager: agentRunManager as never,
       metadataService: history.metadataService as never,
       historyCatalogService: history.historyCatalogService as never,

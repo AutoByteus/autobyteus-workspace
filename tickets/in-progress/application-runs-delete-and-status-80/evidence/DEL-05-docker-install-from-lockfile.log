@@ -1,0 +1,10 @@
+# autobyteus-80 delivery DR-001 (2026-12-09), ticket branch merge commit 9fe7feff81
+# Look for: 'OK', exit=0
+
+== 05-docker-install-from-lockfile: python3 -m unittest discover -s scripts/tests -p test_install_from_lockfile.py (commit 9fe7feff81, 2026-12-09T16:14:29Z)
+........
+----------------------------------------------------------------------
+Ran 8 tests in 0.017s
+
+OK
+exit=0

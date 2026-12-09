@@ -30,7 +30,7 @@ import { installFullScreenDouble, type FullScreenDouble } from '~/utils/applicat
 const application = { id: APP, name: 'Signal Desk', iconAssetPath: null } as never
 const feed = (state: 'STARTING' | 'RUNNING' | 'STOPPING', workingAgentCount = 0) => useRunningApplicationsStore().applyMessage({
   type: 'RUNNING_APPLICATIONS',
-  payload: { applications: [{ applicationId: APP, state, workingAgentCount }], stoppedApplicationIds: [] },
+  payload: { applications: [{ applicationId: APP, state, workingAgentCount, agentActivityRevision: 0 }], stoppedApplicationIds: [] },
 })
 const menuItems = () => Array.from(document.querySelectorAll<HTMLElement>('[role="menuitem"]'))
   .map((item) => item.getAttribute('data-testid')!.replace('application-controls-', ''))

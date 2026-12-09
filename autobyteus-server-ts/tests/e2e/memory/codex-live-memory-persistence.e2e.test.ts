@@ -32,6 +32,7 @@ import { CodexAppServerClientManager } from "../../../src/runtime-management/cod
 import { RuntimeKind } from "../../../src/runtime-management/runtime-kind-enum.js";
 import { startAgentToolsMcpTestHost } from "../../helpers/agent-tools-mcp-test-host.js";
 import { getAgentStreamSequences } from "../../../src/services/agent-streaming/agent-stream-sequence.js";
+import { factoriesOf, testExecutionProfile } from "../../fixtures/agent-run-execution-profile-fixtures.js";
 
 const codexBinaryReady = spawnSync("codex", ["--version"], { stdio: "ignore" }).status === 0;
 const liveCodexTestsEnabled = process.env.RUN_CODEX_E2E === "1";
@@ -280,30 +281,23 @@ describeLiveCodexMemory("Codex live memory persistence e2e", () => {
     const deactivator = createNoopAgentToolMcpRunSessionDeactivator();
     const activationRegistry = new AgentRunActivationRegistry(
       new AgentRunResourceManager({
-        runSessions: deactivator,
         runFileChangeService: createNoopSidecar() as never,
-        publishedArtifactRelayService: createNoopSidecar() as never,
-        memoryRecorder: recorder, streamSequences: getAgentStreamSequences(), workJournalUpdater: createNoopSidecar() as never,
+        memoryRecorder: recorder,
+        streamSequences: getAgentStreamSequences(),
+        workJournalUpdater: createNoopSidecar() as never,
         mcpServerInstances: { cleanupMcpServerInstancesForAgent: async () => undefined },
         runPasses: null,
       }),
     );
     const manager = new AgentRunManager({
-      autoByteusBackendFactory: unusedBackendFactory,
-      codexBackendFactory: createCodexFactory({
+      general: testExecutionProfile({ factories: factoriesOf({ autoByteus: unusedBackendFactory, codex: createCodexFactory({
         clientManager,
         threadManager,
         workspaceRoot,
         runId,
-      }),
-      claudeBackendFactory: unusedBackendFactory,
-      agyBackendFactory: unusedBackendFactory,
-      grokBackendFactory: unusedBackendFactory,
-      deepSeekHarnessBackendFactory: unusedBackendFactory,
+      }), claude: unusedBackendFactory, antigravity: unusedBackendFactory, grok: unusedBackendFactory, deepSeekHarness: unusedBackendFactory }), runSessions: deactivator }),
       activationRegistry,
-      memoryRecorder: recorder,
       providerInputNormalizer: { normalizeForProvider: (dispatch) => dispatch },
-      agentToolMcpRunSessionDeactivator: deactivator,
       runPasses: null,
     });
 
@@ -492,30 +486,23 @@ describeLiveCodexMemory("Codex live memory persistence e2e", () => {
     const deactivator = createNoopAgentToolMcpRunSessionDeactivator();
     const activationRegistry = new AgentRunActivationRegistry(
       new AgentRunResourceManager({
-        runSessions: deactivator,
         runFileChangeService: createNoopSidecar() as never,
-        publishedArtifactRelayService: createNoopSidecar() as never,
-        memoryRecorder: recorder, streamSequences: getAgentStreamSequences(), workJournalUpdater: createNoopSidecar() as never,
+        memoryRecorder: recorder,
+        streamSequences: getAgentStreamSequences(),
+        workJournalUpdater: createNoopSidecar() as never,
         mcpServerInstances: { cleanupMcpServerInstancesForAgent: async () => undefined },
         runPasses: null,
       }),
     );
     const manager = new AgentRunManager({
-      autoByteusBackendFactory: unusedBackendFactory,
-      codexBackendFactory: createCodexFactory({
+      general: testExecutionProfile({ factories: factoriesOf({ autoByteus: unusedBackendFactory, codex: createCodexFactory({
         clientManager,
         threadManager,
         workspaceRoot,
         runId,
-      }),
-      claudeBackendFactory: unusedBackendFactory,
-      agyBackendFactory: unusedBackendFactory,
-      grokBackendFactory: unusedBackendFactory,
-      deepSeekHarnessBackendFactory: unusedBackendFactory,
+      }), claude: unusedBackendFactory, antigravity: unusedBackendFactory, grok: unusedBackendFactory, deepSeekHarness: unusedBackendFactory }), runSessions: deactivator }),
       activationRegistry,
-      memoryRecorder: recorder,
       providerInputNormalizer: { normalizeForProvider: (dispatch) => dispatch },
-      agentToolMcpRunSessionDeactivator: deactivator,
       runPasses: null,
     });
 
@@ -647,30 +634,23 @@ describeLiveCodexMemory("Codex live memory persistence e2e", () => {
     const deactivator = createNoopAgentToolMcpRunSessionDeactivator();
     const activationRegistry = new AgentRunActivationRegistry(
       new AgentRunResourceManager({
-        runSessions: deactivator,
         runFileChangeService: createNoopSidecar() as never,
-        publishedArtifactRelayService: createNoopSidecar() as never,
-        memoryRecorder: recorder, streamSequences: getAgentStreamSequences(), workJournalUpdater: createNoopSidecar() as never,
+        memoryRecorder: recorder,
+        streamSequences: getAgentStreamSequences(),
+        workJournalUpdater: createNoopSidecar() as never,
         mcpServerInstances: { cleanupMcpServerInstancesForAgent: async () => undefined },
         runPasses: null,
       }),
     );
     const manager = new AgentRunManager({
-      autoByteusBackendFactory: unusedBackendFactory,
-      codexBackendFactory: createCodexFactory({
+      general: testExecutionProfile({ factories: factoriesOf({ autoByteus: unusedBackendFactory, codex: createCodexFactory({
         clientManager,
         threadManager,
         workspaceRoot,
         runId,
-      }),
-      claudeBackendFactory: unusedBackendFactory,
-      agyBackendFactory: unusedBackendFactory,
-      grokBackendFactory: unusedBackendFactory,
-      deepSeekHarnessBackendFactory: unusedBackendFactory,
+      }), claude: unusedBackendFactory, antigravity: unusedBackendFactory, grok: unusedBackendFactory, deepSeekHarness: unusedBackendFactory }), runSessions: deactivator }),
       activationRegistry,
-      memoryRecorder: recorder,
       providerInputNormalizer: { normalizeForProvider: (dispatch) => dispatch },
-      agentToolMcpRunSessionDeactivator: deactivator,
       runPasses: null,
     });
     const config = new AgentRunConfig({

@@ -1,0 +1,41 @@
+# autobyteus-80 delivery DR-001 (2026-12-09), ticket branch merge commit 9fe7feff81
+# Look for: 'production errors: 0; test-file errors: 871 in 284 files (baseline 871 in 284 files)', 'PASS', exit=0
+
+== 01-server-typecheck: env NODE_OPTIONS=--max-old-space-size=4096 pnpm -C autobyteus-server-ts typecheck (commit 9fe7feff81, 2026-12-09T16:07:48Z)
+
+> autobyteus-server-ts@0.1.1 pretypecheck /home/autobyteus/workspace/autobyteus-80/autobyteus-server-ts
+> pnpm prepare:source
+
+
+> autobyteus-server-ts@0.1.1 prepare:source /home/autobyteus/workspace/autobyteus-80/autobyteus-server-ts
+> pnpm prepare:shared && pnpm exec prisma generate --schema ./prisma/schema.prisma
+
+
+> autobyteus-server-ts@0.1.1 prepare:shared /home/autobyteus/workspace/autobyteus-80/autobyteus-server-ts
+> pnpm -C .. --filter autobyteus-ts --filter @autobyteus/application-sdk-contracts --filter @autobyteus/application-backend-sdk build
+
+Scope: 3 of 13 workspace projects
+autobyteus-ts build$ node ./scripts/clean-dist.mjs && tsc -p tsconfig.build.json && node ./scripts/verify-runtime-dependencies.mjs
+autobyteus-application-sdk-contracts build$ tsc -p tsconfig.build.json
+autobyteus-application-sdk-contracts build: Done
+autobyteus-ts build: [verify:runtime-deps] OK
+autobyteus-ts build: Done
+autobyteus-application-backend-sdk build$ tsc -p tsconfig.build.json
+autobyteus-application-backend-sdk build: Done
+Prisma schema loaded from prisma/schema.prisma
+
+✔ Generated Prisma Client (v5.22.0) to ./../node_modules/.pnpm/@prisma+client@5.22.0_prisma@5.22.0/node_modules/@prisma/client in 201ms
+
+Start by importing your Prisma Client (See: https://pris.ly/d/importing-client)
+
+Tip: Need your database queries to be 1000x faster? Accelerate offers you that and more: https://pris.ly/tip-2-accelerate
+
+
+> autobyteus-server-ts@0.1.1 typecheck /home/autobyteus/workspace/autobyteus-80/autobyteus-server-ts
+> node ./scripts/typecheck.mjs
+
+[typecheck] server src (tsconfig.build.json): 0 errors, exit 0, 20.4s
+[typecheck] server tests (tsconfig.tests.json): 871 errors, exit 2, 61.5s
+[typecheck] production errors: 0; test-file errors: 871 in 284 files (baseline 871 in 284 files)
+[typecheck] PASS
+exit=0

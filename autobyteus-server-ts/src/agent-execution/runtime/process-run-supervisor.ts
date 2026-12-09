@@ -18,6 +18,9 @@ import { getWorkJournalService } from "../../agent-work-journal/services/work-jo
 import { McpServerInstanceManager } from "autobyteus-ts/tools/mcp/server-instance-manager.js";
 import { AgentRunResourceManager } from "../services/agent-run-resource-manager.js";
 import { AgentRunActivationRegistry } from "../runtime/agent-run-activation-registry.js";
+import { backendFactoriesOf, type AgentRunExecutionProfile, type AgentRunExecutionProfileKind } from "./agent-run-execution-profile.js";
+import { createProcessArtifactPublication, type ApplicationRunAccess } from "./application-run-access.js";
+import { createApplicationRunRows } from "../../run-history/services/application-run-rows.js";
 import { AgentRunProviderInputNormalizer } from "../input/agent-run-provider-input-normalizer.js";
 import { ContextFileLayout } from "../../context-files/store/context-file-layout.js";
 import { ContextFileOwnerResolver } from "../../context-files/services/context-file-owner-resolver.js";
@@ -51,7 +54,6 @@ import {
   bindProcessRunFileChangeService,
   releaseProcessRunFileChangeService,
 } from "../../services/run-file-changes/run-file-change-service.js";
-import { createGeneralProcessPublishedArtifactRelayService } from "../../application-orchestration/services/application-published-artifact-relay-service.js";
 import { TokenUsageCapability } from "../../token-usage/providers/token-usage-capability.js";
 import { AgentOrgRunHistoryCatalogService } from "../../run-history/services/agent-org-run-history-catalog-service.js";
 import { CollaborationRootHistoryService } from "../../run-history/services/collaboration-root-history-service.js";
@@ -62,8 +64,6 @@ import {
   bindProcessStandaloneAgentRunRootManager,
   releaseProcessStandaloneAgentRunRootManager,
 } from "../../standalone-agent-run-root/services/standalone-agent-run-root-manager.js";
-import {
-} from "../services/standalone-run-ports.js";
 import { getRuntimeAvailabilityService } from "../../runtime-management/runtime-availability-service.js";
 import type { CollaboratorAdmission } from "../../agent-collaboration/collaborators/collaborator-admission.js";
 import {
@@ -73,9 +73,9 @@ import {
   releaseProcessCollaboratorAdmission,
 } from "../../agent-collaboration/collaborators/collaborator-definition-catalog.js";
 import {
-  requireGeneralProcessRunSupervisorInput,
-  type GeneralProcessRunSupervisorInput,
-} from "./general-process-run-supervisor-input.js";
+  requireProcessRunSupervisorInput,
+  type ProcessRunSupervisorInput,
+} from "./process-run-supervisor-input.js";
 import { getInternalAgentVisibility } from "../../agent-definition/services/internal-agent-visibility.js";
 import { PROCESS_MODEL_ROUTING } from "../../model-routing/services/model-routing-binding.js";
 import { TeamMembershipPlanner } from "../../agent-team-execution/membership/team-membership-planner.js";
@@ -84,7 +84,7 @@ import { OrgDefinitionChangeListener } from "../../agent-org-execution/membershi
 import { OrgMembershipPlanner } from "../../agent-org-execution/membership/org-membership-planner.js";
 import { LaunchUsabilityCheck } from "../../launch-preferences/launch-usability-check.js";
 
-export class GeneralProcessRunSupervisor {
+export class ProcessRunSupervisor {
   readonly agentRunService: AgentRunService;
   readonly teamRunService: TeamRunService;
   readonly agentOrgRunService: AgentOrgRunService;
@@ -100,6 +100,8 @@ export class GeneralProcessRunSupervisor {
   readonly standaloneRootManager: StandaloneAgentRunRootManager;
   /** Commands of the agent stream; eligible standalone runs go through their root (autobyteus-500 FU-011). */
   readonly agentRunCommandCoordinator: AgentRunCommandCoordinator;
+  /** The application platform's one input from this machinery (autobyteus-80): it builds no run machinery itself. */
+  readonly applicationRunAccess: ApplicationRunAccess;
   private readonly agentToolMcpSessionAuthority: ScopedAgentToolMcpSessionAuthority;
   private readonly collaboratorAdmission: CollaboratorAdmission;
   private readonly runFileChangeService: RunFileChangeService;
@@ -107,8 +109,8 @@ export class GeneralProcessRunSupervisor {
   /** Stops the live Team runs following their definitions (before they stop). */
   private stopFollowingDefinitions: () => void = () => undefined;
 
-  constructor(input: GeneralProcessRunSupervisorInput) {
-    input = requireGeneralProcessRunSupervisorInput(input);
+  constructor(input: ProcessRunSupervisorInput) {
+    input = requireProcessRunSupervisorInput(input);
     const memoryDir = input.memoryDir.trim();
     const workspaceManager = input.workspaceManager;
     const storedTeamLocations = createStoredTeamRunExecutionTreeLocationService(memoryDir);
@@ -135,6 +137,9 @@ export class GeneralProcessRunSupervisor {
     // The one process owner of live run file changes: it records FILE_CHANGE events and serves reads.
     const runFileChangeService = new RunFileChangeService({ workspaceManager });
     let runFileChangeServiceBound = false;
+    // The General Agent Tools MCP authority: its sessions publish through the process's one publisher (autobyteus-80).
+    const authorityAssembly = input.agentToolMcpSessionAuthorities.begin({ scopeIdentity: "general-process" });
+    let authority: ScopedAgentToolMcpSessionAuthority | null = null;
 
     try {
       bindProcessCollaboratorAdmission(collaboratorAdmission);
@@ -158,42 +163,44 @@ export class GeneralProcessRunSupervisor {
       );
       const memoryRecorder = new AgentRunMemoryRecorder();
       const resourceManager = new AgentRunResourceManager({
-        runSessions: input.agentToolMcpSessionAuthority.runSessions,
         runFileChangeService,
-        publishedArtifactRelayService: createGeneralProcessPublishedArtifactRelayService(),
         memoryRecorder,
         streamSequences: getAgentStreamSequences(),
         workJournalUpdater: new WorkJournalRunUpdater({ memoryRecorder, journalService: getWorkJournalService() }),
-        lifecycleObserver: input.platformInputNotices ?? null,
         mcpServerInstances: McpServerInstanceManager.getInstance(),
         runPasses: input.runPasses,
       });
       const activationRegistry = new AgentRunActivationRegistry(resourceManager);
+      const publication = createProcessArtifactPublication({ activeRuns: activationRegistry, workspaceManager,
+        manager: () => agentRunManager! });
+      authority = authorityAssembly.complete({
+        executionCapabilities: { publishedArtifactPublisher: publication.publisher, applicationAgentTools: null },
+        assertExecutionCapabilitiesReady: () => undefined,
+      });
       const providerFactories = input.agentProviderFactoryBuilder.createForExecution({
         agentDefinitionService: input.agentDefinitionService,
-        agentToolMcpRunSessions: input.agentToolMcpSessionAuthority.runSessions,
+        agentToolMcpRunSessions: authority.runSessions,
         applicationAgentTools: null,
         integrationRunAccess: input.integrationRunAccess,
         providerRelayAccess: input.providerRelayAccess,
         peerDiscovery: input.peerDiscovery,
       });
-      agentRunManager = AgentRunManager.initializeProcessInstance({
-        autoByteusBackendFactory: providerFactories.autoByteus,
-        codexBackendFactory: providerFactories.codex,
-        claudeBackendFactory: providerFactories.claude,
-        agyBackendFactory: providerFactories.antigravity,
-        grokBackendFactory: providerFactories.grok,
-        deepSeekHarnessBackendFactory: providerFactories.deepSeekHarness,
-        activationRegistry,
-        memoryRecorder,
-        providerInputNormalizer,
-        agentToolMcpRunSessionDeactivator:
-          input.agentToolMcpSessionAuthority.runSessions,
-        runPasses: input.runPasses,
-        inputPreface: input.platformInputNotices ?? null,
-        lifecycleObserver: input.platformInputNotices ?? null,
+      // The General profile (autobyteus-80): the user's runs, with this host's integrations, no application tools and no relay.
+      const generalProfile: AgentRunExecutionProfile = Object.freeze({
+        kind: "general",
+        backendFactories: backendFactoriesOf(providerFactories),
+        runSessions: authority.runSessions,
+        artifactRelay: null,
+        inputPreface: input.platformInputNotices,
+        lifecycleObserver: input.platformInputNotices,
       });
-
+      agentRunManager = AgentRunManager.initializeProcessInstance({
+        general: generalProfile,
+        activationRegistry,
+        providerInputNormalizer,
+        runPasses: input.runPasses,
+      });
+      const processAgentRuns = agentRunManager;
       const metadataService = new AgentRunMetadataService(memoryDir);
       const historyCatalogService = new AgentRunHistoryCatalogService(memoryDir, {
         agentDefinitionService: input.agentDefinitionService,
@@ -213,13 +220,12 @@ export class GeneralProcessRunSupervisor {
       });
       const memoryLocator = new AgentRunMemoryLocator({ memoryDir });
       const activityInspector = new AgentConversationActivityInspector();
-      const generalAgentRunManager = agentRunManager;
       // G-5: every agent of this host's roots checks its definition, then its stored model, before it starts.
       const storedModelChecks = { agentDefinitions: input.agentDefinitionService, storedModels: input.modelSelectionValidator };
       const executionFactory = new ConfiguredAgentExecutionFactory({ storedModelChecks });
       const flatTeamExecutionFactory = new FlatTeamExecutionFactory({
         executionFactory,
-        agentRunManager: generalAgentRunManager,
+        agentRunManager,
         memoryLocator,
         activityInspector,
         workspaceManager,
@@ -288,16 +294,15 @@ export class GeneralProcessRunSupervisor {
         workspaceManager,
         tokenUsageReadiness,
         modelSelectionValidator: input.modelSelectionValidator,
-        switching: input.runtimeSwitching ?? null,
+        switching: input.runtimeSwitching,
       });
-      const activeAgentRuns = agentRunManager;
       // Each eligible standalone run is owned by its root; the lifecycle is its host's activation backend.
       standaloneRootManager = new StandaloneAgentRunRootManager({
         memoryDir,
         definitions: input.agentDefinitionService,
         orgInstruction: async (orgDefinitionId) => (await input.agentOrgDefinitionService.getDefinitionById(orgDefinitionId))?.instructions?.trim() || null,
         agentServices: {
-          getActiveRun: (agentRunId) => activeAgentRuns.getActiveRun(agentRunId),
+          getActiveRun: (agentRunId) => processAgentRuns.getActiveRun(agentRunId),
           activateRunAgent: (agentRunId, activation) => lifecycleService.activateRunAgent(agentRunId, activation),
           terminateRunAgent: (agentRunId) => lifecycleService.terminateRunAgent(agentRunId),
           checkAutomaticRuntimeSwitch: (input) => lifecycleService.checkAutomaticRuntimeSwitch(input),
@@ -310,7 +315,7 @@ export class GeneralProcessRunSupervisor {
           remoteChannel: input.remoteChannel,
           receivedFiles: input.receivedFiles,
         viewStreams: input.viewStreams,
-          agentRunManager: generalAgentRunManager,
+          agentRunManager,
           collaboratorAdmission,
         },
       });
@@ -327,7 +332,7 @@ export class GeneralProcessRunSupervisor {
         provisioningService,
         lifecycleService,
         standaloneRuns: standaloneRootManager,
-        peerRunOf, applicationRunOf: input.applicationHost?.applicationRunOf,
+        peerRunOf, applicationRunOf: input.applicationHost.applicationRunOf,
       });
       const teamRunHistoryCatalogService = new TeamRunHistoryCatalogService(memoryDir, {
         teamRunManager: agentTeamRunManager,
@@ -347,7 +352,15 @@ export class GeneralProcessRunSupervisor {
         teamRunIdentityAllocator: new TeamRunIdentityAllocator(),
         tokenUsageReadiness,
         definitionAdmissionService: input.definitionAdmissionService,
-        peerRunOf, applicationRunOf: input.applicationHost?.applicationRunOf,
+        peerRunOf, applicationRunOf: input.applicationHost.applicationRunOf,
+      });
+      this.applicationRunAccess = Object.freeze<ApplicationRunAccess>({
+        agentRuns: agentRunService, teamRuns: teamRunService, agentRunReads: agentRunManager, teamRunReads: agentTeamRunManager,
+        publisher: publication.publisher, projections: publication.projectionsOver(metadataService),
+        memoryLocations: memoryLocationService,
+        runRows: createApplicationRunRows({ memoryDir, tree: input.delegationIndex,
+          agentCatalog: historyCatalogService, teamCatalog: teamRunHistoryCatalogService }),
+        attachApplicationProfile: (profile) => processAgentRuns.attachApplicationProfile(profile),
       });
       const delegatedWorkGuard = new DelegatedWorkGuard({ tree: input.delegationIndex,
         statusOf: (child) => runOwnStatus({ agentRuns: agentRunService!, teamRuns: teamRunService! }, child), peerRunOf,
@@ -380,7 +393,7 @@ export class GeneralProcessRunSupervisor {
       this.teamRunService = teamRunService;
       this.agentOrgRunService = agentOrgRunService;
       this.agentOrgRunHistoryCatalogService = agentOrgRunHistoryCatalogService;
-      this.agentToolMcpSessionAuthority = input.agentToolMcpSessionAuthority;
+      this.agentToolMcpSessionAuthority = authority;
       this.collaboratorAdmission = collaboratorAdmission;
       this.runFileChangeService = runFileChangeService;
       this.agentRunResumeConfigService = new AgentRunResumeConfigService(memoryDir, {
@@ -396,7 +409,7 @@ export class GeneralProcessRunSupervisor {
         workGuard: delegatedWorkGuard,
         episodicCatalog: input.episodicCatalog,
         catalogService: teamRunHistoryCatalogService,
-        teamRunManager: agentTeamRunManager, applicationRunVisibility: input.applicationHost?.runVisibility,
+        teamRunManager: agentTeamRunManager, applicationRunVisibility: input.applicationHost.runVisibility,
       });
       this.collaborationRootHistoryService = new CollaborationRootHistoryService({
         memoryDir,
@@ -427,8 +440,15 @@ export class GeneralProcessRunSupervisor {
       if (collaboratorAdmissionBound) {
         releaseProcessCollaboratorAdmission(collaboratorAdmission);
       }
+      if (authority) authority.close();
+      else authorityAssembly.abort();
       throw error;
     }
+  }
+
+  /** A live agent run's profile; `null` when it is not live (`RunningAgents`' collaboration rule, autobyteus-80). */
+  executionProfileKindOf(agentRunId: string): AgentRunExecutionProfileKind | null {
+    return this.agentRunManager.getActiveRun(agentRunId)?.executionProfileKind ?? null;
   }
 
   close(): Promise<void> {
@@ -480,12 +500,12 @@ export class GeneralProcessRunSupervisor {
       errors.push(error);
     }
     if (errors.length) {
-      throw new AggregateError(errors, "General process run supervisor close failed.");
+      throw new AggregateError(errors, "Process run supervisor close failed.");
     }
   }
 
 }
 
-export const createGeneralProcessRunSupervisor = (
-  input: GeneralProcessRunSupervisorInput,
-): GeneralProcessRunSupervisor => new GeneralProcessRunSupervisor(input);
+export const createProcessRunSupervisor = (
+  input: ProcessRunSupervisorInput,
+): ProcessRunSupervisor => new ProcessRunSupervisor(input);

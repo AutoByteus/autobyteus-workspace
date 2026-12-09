@@ -7,7 +7,7 @@
 It drives the user's locally installed xAI `grok` CLI in ACP (Agent Client
 Protocol) stdio agent mode. It is available to standalone Agents, flat Team
 members, and direct or Team-nested AgentOrg members. Its provider factory is
-wired into both the General Process and Application execution scopes.
+wired into both the General and the Application run execution profiles.
 `AgentRunManager` creates and restores it through the ordinary
 manager/factory boundary; Team and Org orchestration keep their normal
 topology, exact member addresses, and scoped Agent Tools sessions.
@@ -421,7 +421,7 @@ migrated.
 ## Known limits
 
 - **Application launch is not yet runnable.** The wiring exists in both
-  execution scopes. However, the application credential authority for
+  run execution profiles. However, the application credential authority for
   `GROK_BUILD` is `unsupported`, as it is for AGY, so application launch
   preflight always reports `RUNTIME_AUTHENTICATION_UNAVAILABLE`. Grok and AGY
   application launches therefore cannot become RUNNABLE. This is deferred to

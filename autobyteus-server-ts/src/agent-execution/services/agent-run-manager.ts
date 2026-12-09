@@ -1,5 +1,4 @@
 import type { RunPassRevocation } from "../../credential-proxy/run-pass-revocation.js";
-import type { AgentRunBackendFactory } from "../backends/agent-run-backend-factory.js";
 import { AgentRun } from "../domain/agent-run.js";
 import type {
   CommittedAgentRunTermination,
@@ -7,7 +6,6 @@ import type {
 } from "../domain/prepared-agent-run-termination.js";
 import { AgentRunContext, type RuntimeAgentRunContext } from "../domain/agent-run-context.js";
 import { AgentRunConfig } from "../domain/agent-run-config.js";
-import { RuntimeKind } from "../../runtime-management/runtime-kind-enum.js";
 import {
   AgentCreationError,
   AgentRunActivationError,
@@ -15,10 +13,12 @@ import {
   PlatformAgentRunRestoreError,
   PreviousRuntimeReleasePendingError,
 } from "../errors.js";
-import type { AgentRunMemoryRecorder } from "../../agent-memory/services/agent-run-memory-recorder.js";
-import type {
-  AgentToolMcpRunSessionDeactivator,
-} from "../../agent-tools/mcp/agent-tool-mcp-session-authority.js";
+import {
+  ApplicationExecutionUnavailableError,
+  profileKindOf,
+  type AgentRunExecutionProfile,
+  type AgentRunExecutionProfileKind,
+} from "../runtime/agent-run-execution-profile.js";
 import {
   AgentRunActivationRegistry,
   AgentRunRemovalCleanupError,
@@ -27,8 +27,6 @@ import { beginAgentRunActivation, type AgentRunActivationOperation } from "./age
 import type { AgentRunProviderInputNormalizer } from "../input/agent-run-provider-input-normalizer.js";
 import { createManagedAgentRunTermination } from "./managed-agent-run-termination.js";
 import { buildAgentRunRestoreRuntimeContext } from "./agent-run-restore-context-factory.js";
-import type { AgentRunInputPreface } from "../domain/agent-run-input-preface.js";
-import type { AgentRunLifecycleObserver } from "../domain/agent-run-lifecycle-observer.js";
 
 const logger = console;
 
@@ -39,39 +37,22 @@ const normalizeRequiredRunId = (runId: string): string => {
 };
 
 export type AgentRunManagerOptions = Readonly<{
-  autoByteusBackendFactory: AgentRunBackendFactory;
-  codexBackendFactory: AgentRunBackendFactory;
-  claudeBackendFactory: AgentRunBackendFactory;
-  agyBackendFactory: AgentRunBackendFactory;
-  grokBackendFactory: AgentRunBackendFactory;
-  deepSeekHarnessBackendFactory: AgentRunBackendFactory;
+  /** The rules of the runs a person starts (autobyteus-80); the Application profile is attached later by the platform. */
+  general: AgentRunExecutionProfile;
   activationRegistry: AgentRunActivationRegistry;
-  memoryRecorder: AgentRunMemoryRecorder;
   providerInputNormalizer: Pick<AgentRunProviderInputNormalizer, "normalizeForProvider">;
-  agentToolMcpRunSessionDeactivator: AgentToolMcpRunSessionDeactivator;
   /** Ends a run's credential-proxy pass when its activation fails before it is attached (`null`: this host issues none). */
   runPasses: RunPassRevocation | null;
-  /** Supplies platform notices that ride along with each run's next external input (none by default). */
-  inputPreface?: AgentRunInputPreface | null;
-  /** Told when a run is published (the matching release is reported by the resource manager). */
-  lifecycleObserver?: Pick<AgentRunLifecycleObserver, "runPublished"> | null;
 }>;
 
 export class AgentRunManager {
   private static instance: AgentRunManager | null = null;
-  private readonly autoByteusBackendFactory: AgentRunBackendFactory;
-  private readonly codexBackendFactory: AgentRunBackendFactory;
-  private readonly claudeBackendFactory: AgentRunBackendFactory;
-  private readonly agyBackendFactory: AgentRunBackendFactory;
-  private readonly grokBackendFactory: AgentRunBackendFactory;
-  private readonly deepSeekHarnessBackendFactory: AgentRunBackendFactory;
+  private readonly general: AgentRunExecutionProfile;
+  /** Attached by the application platform while it runs (`attachApplicationProfile`); `null` before and after. */
+  private application: AgentRunExecutionProfile | null = null;
   private readonly activationRegistry: AgentRunActivationRegistry;
-  private readonly memoryRecorder: AgentRunMemoryRecorder;
   private readonly providerInputNormalizer: Pick<AgentRunProviderInputNormalizer, "normalizeForProvider">;
-  private readonly agentToolMcpRunSessionDeactivator: AgentToolMcpRunSessionDeactivator;
   private readonly runPasses: RunPassRevocation | null;
-  private readonly inputPreface: AgentRunInputPreface | null;
-  private readonly lifecycleObserver: Pick<AgentRunLifecycleObserver, "runPublished"> | null;
   private readonly activations = new Set<AgentRunActivationOperation>();
   private activationAdmissionOpen = true;
   private readonly managedTerminationPreparations = new WeakMap<
@@ -103,39 +84,43 @@ export class AgentRunManager {
   }
 
   constructor(options: AgentRunManagerOptions) {
-    const required = [
-      options?.autoByteusBackendFactory,
-      options?.codexBackendFactory,
-      options?.claudeBackendFactory,
-      options?.agyBackendFactory,
-      options?.grokBackendFactory,
-      options?.deepSeekHarnessBackendFactory,
-      options?.activationRegistry,
-      options?.memoryRecorder,
-      options?.providerInputNormalizer,
-      options?.agentToolMcpRunSessionDeactivator,
-    ];
-    if (required.some((value) => !value)) {
-      throw new Error("AgentRunManager requires all execution-family dependencies.");
+    if (!options?.general || !options.activationRegistry || !options.providerInputNormalizer || options.runPasses === undefined) {
+      throw new Error("AgentRunManager requires its General profile, activation registry, input normalizer and run-pass disposition.");
     }
+    if (options.general.kind !== "general") throw new Error("AgentRunManager's General profile must be of kind 'general'.");
     if (typeof options.providerInputNormalizer.normalizeForProvider !== "function") {
       throw new Error("AgentRunManager provider input normalizer is invalid.");
     }
-    this.autoByteusBackendFactory = options.autoByteusBackendFactory;
-    this.codexBackendFactory = options.codexBackendFactory;
-    this.claudeBackendFactory = options.claudeBackendFactory;
-    this.agyBackendFactory = options.agyBackendFactory;
-    this.grokBackendFactory = options.grokBackendFactory;
-    this.deepSeekHarnessBackendFactory = options.deepSeekHarnessBackendFactory;
-    this.memoryRecorder = options.memoryRecorder;
+    this.general = options.general;
     this.providerInputNormalizer = options.providerInputNormalizer;
-    this.agentToolMcpRunSessionDeactivator =
-      options.agentToolMcpRunSessionDeactivator;
-    this.runPasses = options.runPasses ?? null;
+    this.runPasses = options.runPasses;
     this.activationRegistry = options.activationRegistry;
-    this.inputPreface = options.inputPreface ?? null;
-    this.lifecycleObserver = options.lifecycleObserver ?? null;
     logger.info("AgentRunManager initialized.");
+  }
+
+  /**
+   * Attaches the Application profile (the application platform, during its build and before its binding recovery).
+   * Answers the detach the platform calls when it closes; after it an application's run cannot be activated.
+   */
+  attachApplicationProfile(profile: AgentRunExecutionProfile): () => void {
+    if (profile?.kind !== "application") throw new Error("Only an 'application' profile can be attached.");
+    if (this.application) throw new Error("An Application profile is already attached.");
+    this.application = profile;
+    return () => { if (this.application === profile) this.application = null; };
+  }
+
+  /**
+   * The profile the manager builds a run of `kind` with: the publisher relays a no-longer-live run's artifacts through it.
+   * `application` while no Application profile is attached throws `ApplicationExecutionUnavailableError`.
+   */
+  executionProfile(kind: AgentRunExecutionProfileKind): AgentRunExecutionProfile {
+    return this.profileOf(kind, null);
+  }
+
+  private profileOf(kind: AgentRunExecutionProfileKind, agentRunId: string | null): AgentRunExecutionProfile {
+    if (kind === "general") return this.general;
+    if (!this.application) throw new ApplicationExecutionUnavailableError(agentRunId);
+    return this.application;
   }
 
   beginActivation(request: AgentRunActivationRequest): AgentRunActivationOperation {
@@ -152,27 +137,29 @@ export class AgentRunManager {
       context = new AgentRunContext({ runId, config,
         runtimeContext: buildAgentRunRestoreRuntimeContext(config, expectedPlatformId) });
     }
-    const factory = this.resolveBackendFactory(config.runtimeKind);
+    // The run's own record decides its profile (an application's run never falls back to General).
+    const profile = this.profileOf(profileKindOf(config), runId);
+    const factory = profile.backendFactories[config.runtimeKind] ?? null;
     if (!factory) throw new AgentCreationError(`Runtime kind '${config.runtimeKind}' is not supported.`);
     const claim = this.activationRegistry.claim(runId);
     try {
       const preparation = factory.beginPreparation(context ? { kind: "restore", context } : { kind: "new", runId, config });
       let operation!: AgentRunActivationOperation;
       operation = beginAgentRunActivation({
-        claim, registry: this.activationRegistry,
+        claim, registry: this.activationRegistry, profile,
         preparation,
         constructRun: (backend) => {
           const run = new AgentRun({ context: backend.getContext(), backend,
             providerInputNormalizer: this.providerInputNormalizer,
-            inputPreface: this.inputPreface });
+            inputPreface: profile.inputPreface, executionProfileKind: profile.kind });
           return run;
         },
-        onPublished: run => this.notifyPublished(run, request.kind),
+        onPublished: run => this.notifyPublished(profile, run, request.kind),
         validateRun: run => { if (expectedPlatformId && run.getPlatformAgentRunId() !== expectedPlatformId) throw new PlatformAgentRunRestoreError(); },
         onTerminal: () => { this.activations.delete(operation); },
         // The run's local sessions: its Agent Tools MCP session and its credential-proxy pass (AR-002).
         releaseLocalSessions: () => {
-          this.agentToolMcpRunSessionDeactivator.deactivateForRun(runId);
+          profile.runSessions.deactivateForRun(runId);
           this.runPasses?.revokeForRun(runId);
         },
       });
@@ -183,9 +170,9 @@ export class AgentRunManager {
 
   closeActivationAdmission(): void { this.activationAdmissionOpen = false; }
 
-  private notifyPublished(run: AgentRun, activationKind: AgentRunActivationRequest["kind"]): void {
+  private notifyPublished(profile: AgentRunExecutionProfile, run: AgentRun, activationKind: AgentRunActivationRequest["kind"]): void {
     try {
-      this.lifecycleObserver?.runPublished(run, activationKind);
+      profile.lifecycleObserver.runPublished(run, activationKind);
     } catch (error) {
       logger.warn(`AgentRun lifecycle observer failed on publish of '${run.runId}': ${String(error)}`);
     }
@@ -399,17 +386,6 @@ export class AgentRunManager {
     logger.warn(`AGENT_RUN_PREVIOUS_RUNTIME_RELEASE_PENDING agentRunId=${retiredRun.runId}: ${String(failure)}`);
     throw new PreviousRuntimeReleasePendingError(failure);
   }
-
-  private resolveBackendFactory(runtimeKind: RuntimeKind): AgentRunBackendFactory | null {
-    if (runtimeKind === RuntimeKind.AUTOBYTEUS) return this.autoByteusBackendFactory;
-    if (runtimeKind === RuntimeKind.CODEX_APP_SERVER) return this.codexBackendFactory;
-    if (runtimeKind === RuntimeKind.CLAUDE_AGENT_SDK) return this.claudeBackendFactory;
-    if (runtimeKind === RuntimeKind.ANTIGRAVITY_CLI) return this.agyBackendFactory;
-    if (runtimeKind === RuntimeKind.GROK_BUILD) return this.grokBackendFactory;
-    if (runtimeKind === RuntimeKind.DEEPSEEK_HARNESS) return this.deepSeekHarnessBackendFactory;
-    return null;
-  }
-
 }
 
 export type AgentRunActivationRequest =

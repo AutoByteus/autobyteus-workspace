@@ -52,10 +52,10 @@ describe("RunningApplicationsFeed (record F, autobyteus-732)", () => {
       type: "RUNNING_APPLICATIONS",
       payload: {
         applications: [
-          { applicationId: "a-app", state: "STARTING", workingAgentCount: 0 },
-          { applicationId: "b-app", state: "RUNNING", workingAgentCount: 2 },
-          { applicationId: "c-app", state: "STARTING", workingAgentCount: 0 },
-          { applicationId: "d-app", state: "STOPPING", workingAgentCount: 0 },
+          { applicationId: "a-app", state: "STARTING", workingAgentCount: 0, agentActivityRevision: 0 },
+          { applicationId: "b-app", state: "RUNNING", workingAgentCount: 2, agentActivityRevision: 0 },
+          { applicationId: "c-app", state: "STARTING", workingAgentCount: 0, agentActivityRevision: 0 },
+          { applicationId: "d-app", state: "STOPPING", workingAgentCount: 0, agentActivityRevision: 0 },
         ],
         stoppedApplicationIds: [],
       },
@@ -77,12 +77,24 @@ describe("RunningApplicationsFeed (record F, autobyteus-732)", () => {
     setStatus(status("app", "ready"));
 
     expect(received.map((message) => message.payload)).toEqual([
-      { applications: [{ applicationId: "app", state: "STARTING", workingAgentCount: 0 }], stoppedApplicationIds: [] },
-      { applications: [{ applicationId: "app", state: "RUNNING", workingAgentCount: 0 }], stoppedApplicationIds: [] },
-      { applications: [{ applicationId: "app", state: "RUNNING", workingAgentCount: 1 }], stoppedApplicationIds: [] },
+      { applications: [{ applicationId: "app", state: "STARTING", workingAgentCount: 0, agentActivityRevision: 0 }], stoppedApplicationIds: [] },
+      { applications: [{ applicationId: "app", state: "RUNNING", workingAgentCount: 0, agentActivityRevision: 0 }], stoppedApplicationIds: [] },
+      { applications: [{ applicationId: "app", state: "RUNNING", workingAgentCount: 1, agentActivityRevision: 0 }], stoppedApplicationIds: [] },
       { applications: [], stoppedApplicationIds: [] },
       { applications: [], stoppedApplicationIds: ["app"] },
     ]);
+  });
+
+  it("changes an app's Agent activity revision when one of its bindings is deleted, and sends it (autobyteus-80 UC-002)", () => {
+    const { feed } = harness([status("app", "ready"), status("other-app", "ready")]);
+    const received: RunningApplicationsMessage[] = [];
+    feed.subscribe((message) => received.push(message));
+
+    feed.agentActivityChanged("app");
+    feed.agentActivityChanged("app");
+
+    expect(received.map((message) => message.payload.applications.map((item) => item.agentActivityRevision))).toEqual([
+      [0, 0], [1, 0], [2, 0]]);
   });
 
   it("lists no app while application storage is held, and still sends the user's stop marks", () => {

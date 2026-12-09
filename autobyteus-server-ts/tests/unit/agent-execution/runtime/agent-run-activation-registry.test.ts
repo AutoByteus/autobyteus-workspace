@@ -4,6 +4,9 @@ import {
   AgentRunRemovalCleanupError,
 } from "../../../../src/agent-execution/runtime/agent-run-activation-registry.js";
 import { isAgentRunActivationQuarantineError } from "../../../../src/agent-execution/errors.js";
+import { testExecutionProfile } from "../../../fixtures/agent-run-execution-profile-fixtures.js";
+
+const profile = testExecutionProfile();
 
 const releaseResult = (runId: string, errors: Error[] = []) => ({
   state: "released" as const,
@@ -36,7 +39,7 @@ describe("AgentRunActivationRegistry", () => {
   it("observational peek never prunes an inactive published run or includes pending/retired runs", () => {
     const { registry, resourceManager } = createRegistry();
     const run = createRun("peek-only"); const claim = registry.claim(run.runId);
-    registry.markPrepared(claim, run as never);
+    registry.markPrepared(claim, run as never, profile);
     expect(registry.peekPublishedRun(run.runId)).toBeNull();
     registry.publish(claim, run as never); run.active = false; run.isActive.mockClear();
     expect(registry.peekPublishedRun(run.runId)).toBe(run);
@@ -52,8 +55,8 @@ describe("AgentRunActivationRegistry", () => {
     const run = createRun("run-1");
     const claim = registry.claim(run.runId);
 
-    registry.markPrepared(claim, run as never);
-    expect(resourceManager.attach).toHaveBeenCalledWith(run);
+    registry.markPrepared(claim, run as never, profile);
+    expect(resourceManager.attach).toHaveBeenCalledWith(run, profile);
     expect(registry.getActiveRun(run.runId)).toBeNull();
     expect(registry.publish(claim, run as never)).toBe(run);
     expect(registry.getActiveRun(run.runId)).toBe(run);
@@ -66,7 +69,7 @@ describe("AgentRunActivationRegistry", () => {
     const { registry, resourceManager } = createRegistry();
     const run = createRun("run-quarantine");
     const claim = registry.claim(run.runId);
-    registry.markPrepared(claim, run as never);
+    registry.markPrepared(claim, run as never, profile);
 
     expect(registry.releasePrepared(claim, run as never)).toEqual(releaseResult(run.runId));
     const quarantineError = new Error("provider termination remained active");
@@ -83,7 +86,7 @@ describe("AgentRunActivationRegistry", () => {
     const current = createRun("run-1");
     const stale = createRun("run-1");
     const claim = registry.claim(current.runId);
-    registry.markPrepared(claim, current as never);
+    registry.markPrepared(claim, current as never, profile);
     registry.publish(claim, current as never);
 
     const result = registry.removeIfCurrent({
@@ -110,7 +113,7 @@ describe("AgentRunActivationRegistry", () => {
       createRun("inactive-2"),
     ]) {
       const claim = registry.claim(run.runId);
-      registry.markPrepared(claim, run as never);
+      registry.markPrepared(claim, run as never, profile);
       registry.publish(claim, run as never);
       if (run.runId.startsWith("inactive")) run.active = false;
     }
@@ -132,7 +135,7 @@ describe("AgentRunActivationRegistry", () => {
     const { registry } = createRegistry();
     const run = createRun("run-offline");
     const claim = registry.claim(run.runId);
-    registry.markPrepared(claim, run as never);
+    registry.markPrepared(claim, run as never, profile);
     registry.publish(claim, run as never);
     run.active = false;
 
@@ -156,7 +159,7 @@ describe("AgentRunActivationRegistry", () => {
     const { registry } = createRegistry();
     const run = createRun("run-live");
     const claim = registry.claim(run.runId);
-    registry.markPrepared(claim, run as never);
+    registry.markPrepared(claim, run as never, profile);
     registry.publish(claim, run as never);
 
     expect(registry.getRetiredRun(run.runId)).toBeNull();
@@ -167,7 +170,7 @@ describe("AgentRunActivationRegistry", () => {
     const { registry } = createRegistry();
     const run = createRun("prepared-1");
     const claim = registry.claim(run.runId);
-    registry.markPrepared(claim, run as never);
+    registry.markPrepared(claim, run as never, profile);
 
     registry.blockNewClaims();
     expect(() => registry.claim("later")).toThrow(

@@ -3,6 +3,7 @@ import { AgentOrgRunService } from "../../../../src/agent-org-execution/services
 import { AgentRunHistoryService } from "../../../../src/run-history/services/agent-run-history-service.js";
 import { TeamRunHistoryService } from "../../../../src/run-history/services/team-run-history-service.js";
 import { noDelegations, noWorkGuard } from "../../../helpers/no-delegations.js";
+import { NO_APPLICATION_RUN_VISIBILITY } from "../../../helpers/run-routing-fakes.js";
 
 /**
  * autobyteus-493 DS-002: after a committed delete of an agent, team or org run, its run service tells the episodic
@@ -14,7 +15,7 @@ const result = (success: boolean): Outcome => ({ success, message: success ? "do
 
 const agentService = (deleted: boolean, workGuard: { guard: (...args: never[]) => Promise<Outcome> } = noWorkGuard()) => {
   const episodicCatalog = { runDeleted: vi.fn() };
-  const service = new AgentRunHistoryService("/tmp/memory", { tree: noDelegations(), workGuard: workGuard as never, episodicCatalog,
+  const service = new AgentRunHistoryService("/tmp/memory", { applicationRunVisibility: NO_APPLICATION_RUN_VISIBILITY, tree: noDelegations(), workGuard: workGuard as never, episodicCatalog,
     catalogService: { deleteRun: vi.fn(async () => result(deleted)), archiveRun: vi.fn(async () => result(true)) } as never,
     agentRunManager: {} as never, metadataStore: {} as never, statusProjectionService: {} as never,
     visibility: { hiddenDefinitionIds: async () => new Set<string>() } });
@@ -23,7 +24,7 @@ const agentService = (deleted: boolean, workGuard: { guard: (...args: never[]) =
 
 const teamService = (deleted: boolean, workGuard: { guard: (...args: never[]) => Promise<Outcome> } = noWorkGuard()) => {
   const episodicCatalog = { runDeleted: vi.fn() };
-  const service = new TeamRunHistoryService("/tmp/memory", { tree: noDelegations(), workGuard: workGuard as never, episodicCatalog,
+  const service = new TeamRunHistoryService("/tmp/memory", { applicationRunVisibility: NO_APPLICATION_RUN_VISIBILITY, tree: noDelegations(), workGuard: workGuard as never, episodicCatalog,
     catalogService: { deleteTeamRun: vi.fn(async () => result(deleted)), archiveTeamRun: vi.fn(async () => result(true)) } as never,
     teamRunManager: {} as never, liveProjectionService: {} as never, adHocTasks: { deleteAdHocTasksDelegatedFrom: vi.fn(async () => undefined) } });
   return { service, episodicCatalog };

@@ -1,0 +1,24 @@
+# Case AE-03: application-backend integration folder (standalone server, Brief Studio package, worker delete)
+# Command: env -i PATH=… HOME=<fresh> pnpm -C autobyteus-server-ts test:integration:prepare, then (in autobyteus-server-ts) pnpm exec vitest run tests/integration/application-backend
+# Commit: db89ac26d3; date 2026-12-09
+# Environment: ENV-1 (Linux arm64 container, Node v22.23.5)
+# Look for: 'Test Files  15 passed (15)' and 'Tests  39 passed (39)'
+
+ ✓ tests/integration/application-backend/application-configuration-worker.integration.test.ts (4 tests) 1613ms
+ ✓ tests/integration/application-backend/application-backend-custom-websocket.integration.test.ts (3 tests) 851ms
+ ✓ tests/integration/application-backend/application-backend-rest-ws.integration.test.ts (2 tests) 559ms
+ ✓ tests/integration/application-backend/brief-studio-imported-package.integration.test.ts (3 tests) 1100ms
+ ✓ tests/integration/application-backend/application-agent-tool-worker.integration.test.ts (3 tests) 549ms
+ ✓ tests/integration/application-backend/studio-agent-tools-listener.integration.test.ts (1 test) 481ms
+ ✓ tests/integration/application-backend/brief-studio-agent-tool-mcp.integration.test.ts (1 test) 348ms
+ ✓ tests/integration/application-backend/application-backend-mount-route-transport.integration.test.ts (1 test) 350ms
+ ✓ tests/integration/application-backend/standalone-application-server.integration.test.ts (2 tests) 263ms
+ ✓ tests/integration/application-backend/application-context-capabilities.integration.test.ts (2 tests) 400ms
+ ✓ tests/integration/application-backend/standalone-package-portable-defaults.integration.test.ts (10 tests) 326ms
+ ✓ tests/integration/application-backend/application-agent-communication-ws.integration.test.ts (1 test) 194ms
+ ✓ tests/integration/application-backend/brief-package-team-prompt.integration.test.ts (1 test) 54ms
+ ✓ tests/integration/application-backend/brief-studio-team-config.integration.test.ts (4 tests) 14ms
+ ✓ tests/integration/application-backend/application-worker-completion-coupling.integration.test.ts (1 test) 7ms
+ Test Files  15 passed (15)
+      Tests  39 passed (39)
+   Duration  36.31s (transform 11.25s, setup 910ms, import 24.97s, tests 7.11s, environment 1ms)

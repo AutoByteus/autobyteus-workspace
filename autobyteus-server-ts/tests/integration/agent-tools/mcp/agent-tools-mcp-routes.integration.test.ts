@@ -29,6 +29,7 @@ import { PublishedArtifactProjectionStore } from "../../../../src/services/publi
 import { PublishedArtifactSnapshotStore } from "../../../../src/services/published-artifacts/published-artifact-snapshot-store.js";
 import { AgentRunEventType } from "../../../../src/agent-execution/domain/agent-run-event.js";
 import { OFF_DISCOVERY } from "../../../helpers/explicit-host-collaborators.js";
+import { NO_RELAY_PROFILES } from "../../../helpers/published-artifact-publisher.js";
 
 const sender = buildAgentRunMessageSenderContext({
   senderRunId: "mcp-sender-run",
@@ -583,6 +584,7 @@ describe("Agent Tools MCP route-backed execution", () => {
         // The publication service opens a run's workspace through the run-workspace check (autobyteus-554).
         getOrCreateRunWorkspace: vi.fn().mockResolvedValue({ getBasePath: () => workspaceRoot }),
       } as never,
+      profiles: NO_RELAY_PROFILES,
       projectionStore,
       snapshotStore,
     });

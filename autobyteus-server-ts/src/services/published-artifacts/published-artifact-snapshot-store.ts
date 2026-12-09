@@ -57,12 +57,3 @@ export class PublishedArtifactSnapshotStore {
     return toSnapshotRootPath(memoryDir);
   }
 }
-
-let cachedPublishedArtifactSnapshotStore: PublishedArtifactSnapshotStore | null = null;
-
-export const getPublishedArtifactSnapshotStore = (): PublishedArtifactSnapshotStore => {
-  if (!cachedPublishedArtifactSnapshotStore) {
-    cachedPublishedArtifactSnapshotStore = new PublishedArtifactSnapshotStore();
-  }
-  return cachedPublishedArtifactSnapshotStore;
-};

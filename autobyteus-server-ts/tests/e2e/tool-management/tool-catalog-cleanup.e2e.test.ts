@@ -6,7 +6,7 @@ import type { graphql as graphqlFn, GraphQLSchema } from "graphql";
 import { defaultToolRegistry } from "autobyteus-ts/tools/registry/tool-registry.js";
 import { buildGraphqlSchema } from "../../../src/api/graphql/schema.js";
 import { AgentToolRegistryReadiness } from "../../../src/startup/agent-tool-loader.js";
-import { getGeneralProcessPublishedArtifactPublisher } from "../../../src/services/published-artifacts/published-artifact-publication-service.js";
+import { testPublishedArtifactPublisher } from "../../helpers/published-artifact-publisher.js";
 
 describe("Tool catalog cleanup GraphQL e2e", () => {
   let schema: GraphQLSchema;
@@ -26,7 +26,7 @@ describe("Tool catalog cleanup GraphQL e2e", () => {
     registrySnapshot = defaultToolRegistry.snapshot();
     defaultToolRegistry.clear();
     await new AgentToolRegistryReadiness({
-      publishedArtifactPublicationService: getGeneralProcessPublishedArtifactPublisher(),
+      publishedArtifactPublicationService: testPublishedArtifactPublisher(),
     }).registerRequiredGroups();
   });
 

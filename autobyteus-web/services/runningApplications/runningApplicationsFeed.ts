@@ -17,7 +17,7 @@ export const parseRunningApplicationsMessage = (raw: string): RunningApplication
     }
     const applications = payload.applications.filter((item): item is RunningApplicationsMessage['payload']['applications'][number] => (
       Boolean(item) && typeof item.applicationId === 'string' && ['STARTING', 'RUNNING', 'STOPPING'].includes(item.state)
-      && typeof item.workingAgentCount === 'number'
+      && typeof item.workingAgentCount === 'number' && typeof item.agentActivityRevision === 'number'
     ))
     return { type: 'RUNNING_APPLICATIONS', payload: { applications, stoppedApplicationIds: payload.stoppedApplicationIds } }
   } catch {

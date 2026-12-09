@@ -147,7 +147,7 @@ const AGENT_TEAM_MANAGER_CONSTRUCTION_TESTS = [
   "autobyteus-server-ts/tests/unit/agent-team-execution/agent-team-run-manager-lifecycle.test.ts",
 ];
 const AGENT_TEAM_MANAGER_INITIALIZATION_TESTS = [
-  "autobyteus-server-ts/tests/unit/agent-execution/general-process-run-supervisor-ownership.test.ts",
+  "autobyteus-server-ts/tests/unit/agent-execution/process-run-supervisor-ownership.test.ts",
 ];
 
 const objectPropertyInitializer = (
@@ -387,7 +387,9 @@ describe("agent provider composition boundaries", () => {
       expect(occurrences(source, "createProcessAgentProviderFactoryBuilder({"), path)
         .toBe(1);
       expect(source).toContain("createProcessAgentProviderFactoryBuilder({\n      workspaceManager,");
-      expect(source).toMatch(/createGeneralProcessRunSupervisor\(\{[\s\S]*?workspaceManager,[\s\S]*?agentProviderFactoryBuilder,[\s\S]*?agentToolMcpSessionAuthority:/);
+      // autobyteus-80: the supervisor completes the General MCP authority itself, from the host's one authority factory.
+      expect(source).toMatch(/createProcessRunSupervisor\(\{[\s\S]*?workspaceManager,[\s\S]*?agentProviderFactoryBuilder,[\s\S]*?agentToolMcpSessionAuthorities: agentToolsMcpHost\.sessionAuthorities,/);
+      expect(source).not.toMatch(/scopeIdentity: "general-process"/);
       expect(source).toMatch(/buildApplicationPlatformRuntime\(\{[\s\S]*?agentToolMcpSessionAuthorities:[\s\S]*?agentProviderFactoryBuilder,[\s\S]*?workspaceManager,/);
       expect(source).not.toContain("agentToolsMcpHost.routeDependencies");
       expect(source).not.toContain("registerAgentToolsMcpRoutes");
@@ -424,17 +426,18 @@ describe("agent provider composition boundaries", () => {
     );
     const general = read(join(
       SRC,
-      "agent-execution/runtime/general-process-run-supervisor.ts",
+      "agent-execution/runtime/process-run-supervisor.ts",
     ));
     expect(general).toMatch(
       /createForExecution\(\{[\s\S]*?applicationAgentTools: null,[\s\S]*?\}\)/,
     );
-    const applicationKernel = read(join(
+    // autobyteus-80: the Application profile's runtimes get the app's tools and no integration access.
+    const applicationProfile = read(join(
       SRC,
-      "application-platform/execution/application-execution-scope-kernel-builder.ts",
+      "application-platform/execution/application-execution-profile-builder.ts",
     ));
-    expect(applicationKernel).toMatch(
-      /createForExecution\(\{[\s\S]*?applicationAgentTools: input\.applicationAgentTools,[\s\S]*?\}\)/,
+    expect(applicationProfile).toMatch(
+      /createForExecution\(\{[\s\S]*?applicationAgentTools: input\.applicationAgentTools,[\s\S]*?integrationRunAccess: null,[\s\S]*?\}\)/,
     );
 
     for (const relativePath of [
@@ -456,6 +459,13 @@ describe("agent provider composition boundaries", () => {
       "ScopedAgentTool" + "McpSessionManager",
       "ApplicationAgentTools" + "SessionFactory",
       "generalProcess" + "SessionManager",
+      // autobyteus-80: the application scope's own run family and the general-process singletons.
+      "ApplicationExecution" + "ScopeKernel",
+      "buildApplicationExecution" + "ScopeKernel",
+      "APPLICATION_HOST" + "_STANDALONE_RUNS",
+      "getGeneralProcess" + "PublishedArtifactPublisher",
+      "createGeneralProcess" + "PublishedArtifactRelayService",
+      "GeneralProcess" + "RunSupervisor",
     ];
     const files = [...typescriptFiles(SRC), ...typescriptFiles(TESTS)]
       .filter((path) => path !== THIS_FILE);
@@ -466,9 +476,9 @@ describe("agent provider composition boundaries", () => {
     }
 
     const roots = [
-      join(SRC, "agent-execution/runtime/general-process-run-supervisor.ts"),
+      join(SRC, "agent-execution/runtime/process-run-supervisor.ts"),
       join(SRC, "application-platform/execution/application-execution-scope.ts"),
-      join(SRC, "application-platform/execution/application-execution-scope-kernel-builder.ts"),
+      join(SRC, "application-platform/execution/application-execution-profile-builder.ts"),
       join(SRC, "compositions/build-studio-server.ts"),
       join(SRC, "standalone-application-host/start-standalone-application-host.ts"),
     ];
@@ -491,18 +501,16 @@ describe("agent provider composition boundaries", () => {
     expect(handle).toContain("this.manager.prepareAgentRunTermination(this.agentRun)");
     expect(handle).not.toMatch(/RootTeamRun|AgentOrgRun|ExecutionTreeStore|HistoryIndexStore/);
   });
-  it("keeps the application kernel private to its builder and owning scope", () => {
-    const allowed = new Set([
-      "autobyteus-server-ts/src/application-platform/execution/application-execution-scope-kernel-builder.ts",
-      "autobyteus-server-ts/src/application-platform/execution/application-execution-scope.ts",
-    ]);
+  it("autobyteus-80: the application platform builds no run owner; its scope holds the process's run access", () => {
+    const runOwnerConstruction = /new (?:AgentRunManager|AgentTeamRunManager|AgentRunService|TeamRunService|StandaloneAgentRunLifecycleService|AgentRunActivationRegistry|AgentRunResourceManager|FlatTeamExecutionFactory|PublishedArtifactPublicationService)\(|(?:AgentRunManager|AgentTeamRunManager)\.initializeProcessInstance\(/;
     for (const path of typescriptFiles(SRC)) {
       const relativePath = relativeRoot(path);
-      if (allowed.has(relativePath)) continue;
-      expect(read(path), relativePath).not.toContain("ApplicationExecutionScopeKernel");
+      if (!/\/src\/application-(?:platform|orchestration)\//.test(relativePath)) continue;
+      expect(read(path), relativePath).not.toMatch(runOwnerConstruction);
     }
     const scope = read(join(SRC, "application-platform/execution/application-execution-scope.ts"));
-    expect(scope).toContain("private readonly kernel: ApplicationExecutionScopeKernel");
+    expect(scope).toContain("private readonly access: ApplicationRunAccess");
+    expect(scope).toContain("runAccess.attachApplicationProfile(profile)");
     expect(scope).not.toMatch(/BuiltKernel|buildScope|sessionManager!|bind[A-Z]/);
   });
 
@@ -525,8 +533,7 @@ describe("agent provider composition boundaries", () => {
       .map(relativeRoot)
       .sort();
     expect(production).toEqual([
-      "autobyteus-server-ts/src/agent-execution/runtime/general-process-run-supervisor.ts",
-      "autobyteus-server-ts/src/application-platform/execution/application-execution-scope-kernel-builder.ts",
+      "autobyteus-server-ts/src/agent-execution/runtime/process-run-supervisor.ts",
     ]);
     for (const relativePath of production) {
       const source = read(join(ROOT, relativePath));
@@ -538,10 +545,9 @@ describe("agent provider composition boundaries", () => {
     expect(managerSource).toContain("static getInstance(): AgentTeamRunManager");
     expect(managerSource).not.toMatch(/instance \?\?= new AgentTeamRunManager|getFlatTeamRunBackendFactory/);
   });
-  it("binds exactly two production flat-Team factories to complete lifecycle roots", () => {
+  it("binds exactly one production flat-Team factory, in the one process run root (autobyteus-80)", () => {
     const expectedRoots = [
-      "autobyteus-server-ts/src/agent-execution/runtime/general-process-run-supervisor.ts",
-      "autobyteus-server-ts/src/application-platform/execution/application-execution-scope-kernel-builder.ts",
+      "autobyteus-server-ts/src/agent-execution/runtime/process-run-supervisor.ts",
     ];
     const actualRoots = typescriptFiles(SRC)
       .filter((path) => read(path).includes("new FlatTeamExecutionFactory("))
@@ -564,8 +570,7 @@ describe("agent provider composition boundaries", () => {
       .filter((path) => !path.endsWith("agent-run-manager.ts"))
       .sort();
     expect(productionManagerRoots).toEqual([
-      "autobyteus-server-ts/src/agent-execution/runtime/general-process-run-supervisor.ts",
-      "autobyteus-server-ts/src/application-platform/execution/application-execution-scope-kernel-builder.ts",
+      "autobyteus-server-ts/src/agent-execution/runtime/process-run-supervisor.ts",
     ].sort());
     expect(typescriptFiles(SRC)
       .filter((path) => directNewOccurrences(path, "AgentRun").length > 0)
@@ -573,7 +578,7 @@ describe("agent provider composition boundaries", () => {
       "autobyteus-server-ts/src/agent-execution/services/agent-run-manager.ts",
     ]);
   }, WHOLE_SOURCE_SCAN_TIMEOUT_MS);
-  it("selects one host validator and propagates it to the two exact lifecycle roots", () => {
+  it("selects one host validator and propagates it to the one process lifecycle root (autobyteus-80)", () => {
     const hosts = [
       "autobyteus-server-ts/src/compositions/build-studio-server.ts",
       "autobyteus-server-ts/src/standalone-application-host/start-standalone-application-host.ts",
@@ -592,12 +597,13 @@ describe("agent provider composition boundaries", () => {
         `${relativePath}:catalog`,
       ).toBe(true);
       const source = read(path);
-      expect(occurrences(source, "modelSelectionValidator,"), relativePath).toBeGreaterThanOrEqual(2);
+      expect(occurrences(source, "modelSelectionValidator,"), relativePath).toBeGreaterThanOrEqual(1);
+      // The application platform validates through the process's run services: it is given no validator of its own.
+      expect(source, relativePath).not.toMatch(/buildApplicationPlatformRuntime\(\{[^)]*modelSelectionValidator/);
     }
 
     const expectedRoots = [
-      "autobyteus-server-ts/src/agent-execution/runtime/general-process-run-supervisor.ts",
-      "autobyteus-server-ts/src/application-platform/execution/application-execution-scope-kernel-builder.ts",
+      "autobyteus-server-ts/src/agent-execution/runtime/process-run-supervisor.ts",
     ];
     const lifecycleRoots = typescriptFiles(SRC)
       .filter((path) => directNewOccurrences(path, "StandaloneAgentRunLifecycleService").length > 0)
@@ -656,21 +662,19 @@ describe("agent provider composition boundaries", () => {
       .map(relativeRoot)
       .sort();
     expect(ownerResolverRoots).toEqual([
-      "autobyteus-server-ts/src/agent-execution/runtime/general-process-run-supervisor.ts",
+      "autobyteus-server-ts/src/agent-execution/runtime/process-run-supervisor.ts",
       "autobyteus-server-ts/src/api/rest/context-files.ts",
-      "autobyteus-server-ts/src/application-platform/execution/application-execution-scope-kernel-builder.ts",
     ].sort());
     const localResolverRoots = typescriptFiles(SRC)
       .filter((path) => directNewOccurrences(path, "ContextFileLocalPathResolver").length > 0)
       .map(relativeRoot)
       .sort();
     expect(localResolverRoots).toEqual([
-      "autobyteus-server-ts/src/agent-execution/runtime/general-process-run-supervisor.ts",
-      "autobyteus-server-ts/src/application-platform/execution/application-execution-scope-kernel-builder.ts",
+      "autobyteus-server-ts/src/agent-execution/runtime/process-run-supervisor.ts",
     ].sort());
   }, WHOLE_SOURCE_SCAN_TIMEOUT_MS);
 
-  it("creates one frozen context path value per host and shares it across both roots", () => {
+  it("creates one frozen context path value per host and gives it to the one run root (autobyteus-80)", () => {
     const hostPaths = [
       "autobyteus-server-ts/src/compositions/build-studio-server.ts",
       "autobyteus-server-ts/src/standalone-application-host/start-standalone-application-host.ts",
@@ -682,12 +686,12 @@ describe("agent provider composition boundaries", () => {
     for (const relativePath of hostPaths) {
       const source = read(join(ROOT, relativePath));
       expect(occurrences(source, "createContextFilePathEnvironment({"), relativePath).toBe(1);
-      expect(occurrences(source, "contextFilePathEnvironment,"), relativePath)
-        .toBeGreaterThanOrEqual(2);
+      expect(occurrences(source, "contextFilePathEnvironment,"), relativePath).toBe(1);
+      expect(source, relativePath).not.toMatch(/buildApplicationPlatformRuntime\(\{[^)]*contextFilePathEnvironment/);
     }
     // The general process supervisor and its input file (which owns the input type) read no app config themselves.
-    const supervisor = read(join(SRC, "agent-execution/runtime/general-process-run-supervisor.ts"));
-    const supervisorInput = read(join(SRC, "agent-execution/runtime/general-process-run-supervisor-input.ts"));
+    const supervisor = read(join(SRC, "agent-execution/runtime/process-run-supervisor.ts"));
+    const supervisorInput = read(join(SRC, "agent-execution/runtime/process-run-supervisor-input.ts"));
     for (const source of [supervisor, supervisorInput]) {
       expect(source).not.toMatch(/AppConfig|appConfigProvider|\.getMemoryDir\(|\.getAppDataDir\(|\.getBaseUrl\(/);
     }

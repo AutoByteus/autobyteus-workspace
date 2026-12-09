@@ -14,7 +14,7 @@ const row = (runId: string) => ({ runId, runKind: 'AGENT', name: 'Lead Scout', r
 const answer = (rows: unknown[]) => ({ data: { applicationAgentActivity: rows }, errors: undefined })
 const feed = (workingAgentCount: number) => useRunningApplicationsStore().applyMessage({
   type: 'RUNNING_APPLICATIONS',
-  payload: { applications: [{ applicationId: APP, state: 'RUNNING', workingAgentCount }], stoppedApplicationIds: [] },
+  payload: { applications: [{ applicationId: APP, state: 'RUNNING', workingAgentCount, agentActivityRevision: 0 }], stoppedApplicationIds: [] },
 })
 
 describe('useApplicationAgentActivity (autobyteus-732, DS-006)', () => {

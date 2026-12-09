@@ -34,7 +34,7 @@ import { getWorkspaceManager, type WorkspaceManager } from "../../../workspaces/
 import { AgentCreationError } from "../../errors.js";
 import { AgentRunConfig } from "../../domain/agent-run-config.js";
 import { AgentRunContext, type RuntimeAgentRunContext } from "../../domain/agent-run-context.js";
-import { APPLICATION_EXECUTION_CONTEXT_KEY } from "../../../application-orchestration/domain/models.js";
+import { APPLICATION_EXECUTION_CONTEXT_KEY } from "../../domain/application-execution-context.js";
 import {
   AutoByteusAgentRunBackend,
   type AutoByteusAgentLike,

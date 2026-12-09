@@ -64,7 +64,7 @@ const createRun = (behavior: Behavior) => {
     applyDefinitionTools: vi.fn(),
     getToolNames: () => [],
   };
-  const run = new AgentRun({
+  const run = new AgentRun({ executionProfileKind: "general",
     providerInputNormalizer: { normalizeForProvider: (dispatch: AgentRunBackendInputDispatch) => dispatch },
     context,
     backend: backend as never,

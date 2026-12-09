@@ -35,6 +35,7 @@ import { buildGraphqlSchema } from "../../../src/api/graphql/schema.js";
 import { configureE2eStudioApplicationApiServices } from "../helpers/studio-application-api-services.js";
 import { setE2eRunHistoryServices } from "../helpers/e2e-run-history-services.js";
 import { NO_FILES_RECEIVED, NO_PEER_CHANNEL } from "../../helpers/explicit-host-collaborators.js";
+import { factoriesOf, testExecutionProfile } from "../../fixtures/agent-run-execution-profile-fixtures.js";
 
 const STANDALONE_RUN_ID = "run-codex-toolcalls-graphql";
 const STANDALONE_THREAD_ID = "thread-standalone-toolcalls";
@@ -174,16 +175,10 @@ describe("Run projection tool-call GraphQL e2e", () => {
       AgentRunManager.getInstance();
     } catch {
       ownedAgentRunManager = AgentRunManager.initializeProcessInstance({
-        autoByteusBackendFactory: {} as never,
-        codexBackendFactory: {} as never,
-        claudeBackendFactory: {} as never,
-        agyBackendFactory: {} as never,
-        grokBackendFactory: {} as never,
-        deepSeekHarnessBackendFactory: {} as never,
+        general: testExecutionProfile({ factories: factoriesOf({ autoByteus: {} as never, codex: {} as never, claude: {} as never, antigravity: {} as never, grok: {} as never, deepSeekHarness: {} as never }), runSessions: {} as never }),
         activationRegistry: {} as never,
-        memoryRecorder: {} as never,
         providerInputNormalizer: { normalizeForProvider: (dispatch) => dispatch },
-        agentToolMcpRunSessionDeactivator: {} as never,
+        runPasses: null,
       });
     }
     try {

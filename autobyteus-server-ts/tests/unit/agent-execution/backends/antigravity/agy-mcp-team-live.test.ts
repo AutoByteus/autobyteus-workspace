@@ -7,7 +7,6 @@ import { AgentRunConfig } from "../../../../../src/agent-execution/domain/agent-
 import { RuntimeKind } from "../../../../../src/runtime-management/runtime-kind-enum.js";
 import { AgyAgentRunBackendFactory } from "../../../../../src/agent-execution/backends/antigravity/backend/agy-agent-run-backend-factory.js";
 import { createAgentToolsMcpHost } from "../../../../../src/agent-tools/mcp/agent-tools-mcp-host.js";
-import { PublishedArtifactPublicationService } from "../../../../../src/services/published-artifacts/published-artifact-publication-service.js";
 import { testMemberExecutionContext } from "../../../../fixtures/current-team-run-fixtures.js";
 import { AgentRunEventType } from "../../../../../src/agent-execution/domain/agent-run-event.js";
 import { MemberCollaborationContext, MemberExecutionContext } from "../../../../../src/agent-collaboration/execution/domain/member-execution-context.js";
@@ -15,6 +14,7 @@ import { createAgentOrgRootExecutionIdentity, createCollaborationMemberExecution
 import { OFF_DISCOVERY } from "../../../../helpers/explicit-host-collaborators.js";
 import { AGY_LIVE_MODEL, requireOfferedAgyModel } from "../../../../e2e/helpers/agy-live-model.js";
 import { SendMessageToDispatcher } from "../../../../../src/agent-communication/services/send-message-to-dispatcher.js";
+import { testPublishedArtifactPublisher } from "../../../../helpers/published-artifact-publisher.js";
 
 // Model: the shared live AGY model (`tests/e2e/helpers/agy-live-model.ts`: AGY_E2E_MODEL, default gemini-4-hydrogen-medium),
 // given to the run directly (no fallback is possible); with AGY_LIVE=1 the file fails before any run when the installed agy
@@ -49,7 +49,7 @@ const runScopedMcpMessage = async (kind: "team" | "org") => {
     pinoLogLevel: "silent", httpAccessLogMode: "off", includeNoisyHttpAccessRoutes: false, scopedLogLevelOverrides: [],
   } });
   const authority = host.sessionAuthorities.begin({ scopeIdentity: "agy-team-live" }).complete({
-    executionCapabilities: { publishedArtifactPublisher: new PublishedArtifactPublicationService(), applicationAgentTools: null },
+    executionCapabilities: { publishedArtifactPublisher: testPublishedArtifactPublisher(), applicationAgentTools: null },
     assertExecutionCapabilitiesReady: () => undefined,
   });
   await host.listen();

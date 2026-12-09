@@ -13,6 +13,7 @@ import { TeamRunExecutionTreeStore } from "../../../src/run-history/store/team-r
 import { TeamCommunicationStore } from "../../../src/services/team-communication/team-communication-store.js";
 import { testAgentNode, testExecutionTree } from "../../fixtures/current-team-run-fixtures.js";
 import { NO_FILES_RECEIVED, NO_PEER_CHANNEL } from "../../helpers/explicit-host-collaborators.js";
+import { factoriesOf, testExecutionProfile } from "../../fixtures/agent-run-execution-profile-fixtures.js";
 
 const timestamp = "2026-04-12T10:00:00.000Z";
 
@@ -140,12 +141,10 @@ describe("Team communication API integration", () => {
       import("../../../src/agent-team-execution/services/agent-team-run-manager.js"),
     ]);
     const ownedAgentRunManager = AgentRunManager.initializeProcessInstance({
-      autoByteusBackendFactory: {} as never, codexBackendFactory: {} as never,
-      claudeBackendFactory: {} as never, agyBackendFactory: {} as never, grokBackendFactory: {} as never, deepSeekHarnessBackendFactory: {} as never,
+      general: testExecutionProfile({ factories: factoriesOf({ autoByteus: {} as never, codex: {} as never, claude: {} as never, antigravity: {} as never, grok: {} as never, deepSeekHarness: {} as never }), runSessions: {} as never }),
       activationRegistry: { getActiveRun: () => null } as never,
-      memoryRecorder: {} as never,
       providerInputNormalizer: { normalizeForProvider: (dispatch) => dispatch },
-      agentToolMcpRunSessionDeactivator: {} as never,
+      runPasses: null,
     });
     const ownedTeamRunManager = AgentTeamRunManager.initializeProcessInstance({ ...teamMembershipTestCollaborators(), remoteChannel: NO_PEER_CHANNEL, receivedFiles: NO_FILES_RECEIVED, delegationIndex: noDelegations(), viewStreams: testViewStreams(), taskRecords: openTaskRecords(),
       memoryDir: appConfigProvider.config.getMemoryDir(), flatTeamExecutionFactory: {} as never,

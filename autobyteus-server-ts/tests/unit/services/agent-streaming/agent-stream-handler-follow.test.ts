@@ -1,3 +1,4 @@
+import type { RunOwnerApplication } from "../../../../src/runtime-management/domain/application-owned-run.js";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { AgentRunEventType, isAgentRunEvent } from "../../../../src/agent-execution/domain/agent-run-event.js";
 import { AgentStreamSequence } from "../../../../src/services/agent-streaming/agent-stream-sequence.js";
@@ -24,6 +25,8 @@ const fakeRun = () => {
     runId: RUN, runtimeKind: "autobyteus",
     getStatusSnapshot: () => ({ status: "running" }),
     getInputStateSnapshot: () => ({ run_instance_id: `${RUN}-instance`, revision: 0, entries: [], recoverableBlock: null }),
+    interrupt: vi.fn(async () => ({ accepted: true })),
+    approveToolInvocation: vi.fn(async () => ({ accepted: true })),
     subscribeToEvents: vi.fn((listener: (event: unknown) => void) => { listeners.add(listener); return () => listeners.delete(listener); }),
     emit: (delta: string) => listeners.forEach((listener) => listener({ runId: RUN, eventType: AgentRunEventType.SEGMENT_CONTENT,
       payload: { id: "item-1", delta, segment_type: "text" }, statusHint: null, occurredAt: 1795452909697 })),
@@ -33,7 +36,8 @@ const fakeRun = () => {
   };
 };
 
-const setup = () => {
+/** `owner`: the installed application that owns the run (autobyteus-80 UC-004); none for a person's run. */
+const setup = (owner: RunOwnerApplication | null = null) => {
   const registrations = new ActiveCollaborationRootDirectory();
   const hostReady = new Set<(run: never) => void>();
   let live: ReturnType<typeof fakeRun> | null = null;
@@ -75,6 +79,15 @@ const setup = () => {
     return run;
   };
   const stop = () => { if (live) attached.get(live)?.release(); live = null; registered = false; reservation?.release(); };
+  /** The application activates its run (a binding's start or restore): no standalone root, only the run and its sequence. */
+  const activateApplicationRun = () => {
+    const run = fakeRun();
+    activate(run);
+    live = run;
+    return run;
+  };
+  /** The run stops as the run manager stops it: it leaves the live runs, then its resources (its sequence) detach. */
+  const stopApplicationRun = () => { const run = live!; live = null; attached.get(run)?.release(); };
   /**
    * A stop in the order the runtime takes it (CR-461-103): the root unregisters first, then the run reports its final
    * status, then its resources (its sequence) detach and it leaves the run manager.
@@ -100,13 +113,15 @@ const setup = () => {
       ? { ...stopped, status: "idle", statusPayload: { status: "idle", agent_id: RUN } } : stopped)) } as never,
     { registrations, roots: { getActive: (id: string) => (registered && id === RUN ? root : null) },
       teams: { getActive: () => null }, runs: { getActive: () => null } },
-    sequences, async () => ({ replay: [], earlier: null }));
+    sequences, async () => ({ replay: [], earlier: null }), undefined,
+    { ownerOfRun: async (id: string) => (owner && id === RUN ? owner : null) });
   const connection = { send: vi.fn(), close: vi.fn() };
   const wire = () => connection.send.mock.calls.map(([raw]) => JSON.parse(raw));
   // Coalesced content leaves as numbered batches (SR-087).
   const deltas = () => wire().filter((message) => message.type === ServerMessageType.SEGMENT_CONTENT_BATCH)
     .flatMap((message) => message.payload.items.map((item: { delta: string }) => item.delta));
-  return { handler, connection, restore, stop, stopInOrder, wire, deltas };
+  const snapshots = () => wire().filter((message) => message.type === ServerMessageType.AGENT_STREAM_SNAPSHOT);
+  return { handler, connection, restore, stop, stopInOrder, wire, deltas, snapshots, coordinator, activateApplicationRun, stopApplicationRun };
 };
 
 const settle = async () => { for (let i = 0; i < 10; i += 1) await Promise.resolve(); vi.advanceTimersByTime(500); await Promise.resolve(); };
@@ -169,5 +184,70 @@ describe("AgentStreamHandler follows its run (SR-064)", () => {
     expect(statuses.lastIndexOf("idle"), JSON.stringify(statuses)).toBe(statuses.indexOf("idle"));
     expect(run.listenerCount()).toBe(0);
     expect(connection.close).not.toHaveBeenCalled();
+  });
+});
+
+describe("AgentStreamHandler: an installed application's run, read-only (autobyteus-80 UC-004)", () => {
+  afterEach(() => vi.useRealTimers());
+  const LEAD_RADAR: RunOwnerApplication = { applicationId: "lead-radar", name: "Lead Radar" };
+  const send = (handler: AgentStreamHandler, sessionId: string, type: string, payload: Record<string, unknown>) =>
+    handler.handleMessage(sessionId, JSON.stringify({ type, payload }));
+
+  it("shows the working run's real status and its frames live, with no queued input; every command is refused and reaches nothing", async () => {
+    vi.useFakeTimers();
+    const { handler, connection, wire, deltas, snapshots, coordinator, activateApplicationRun } = setup(LEAD_RADAR);
+    const run = activateApplicationRun();
+    const sessionId = (await handler.connect(connection, RUN))!;
+    await settle();
+    expect(wire().slice(0, 2).map((message) => [message.type, message.payload.status])).toEqual([
+      [ServerMessageType.CONNECTED, undefined], [ServerMessageType.AGENT_STATUS, "running"]]);
+    expect(snapshots()).toHaveLength(1);
+    expect(snapshots()[0].payload.input_state).toBeNull();
+    run.emit("working");
+    await settle();
+    expect(deltas()).toEqual(["working"]);
+
+    await send(handler, sessionId, ClientMessageType.SEND_MESSAGE, { content: "hi", message_id: "m1", dedupe_key: "d1" });
+    await send(handler, sessionId, ClientMessageType.INTERRUPT_GENERATION, { command_id: "c1" });
+    await send(handler, sessionId, ClientMessageType.APPROVE_TOOL, { invocation_id: "i1" });
+    await settle();
+    const refusals = wire().filter((message) => message.type === ServerMessageType.ERROR);
+    expect(refusals.map((message) => message.payload)).toEqual(Array(3).fill(expect.objectContaining({
+      code: "RUN_OWNED_BY_APPLICATION", message: "This run belongs to Lead Radar; it is read-only here." })));
+    expect(coordinator.postUserMessage).not.toHaveBeenCalled();
+    expect(run.interrupt).not.toHaveBeenCalled();
+    expect(run.approveToolInvocation).not.toHaveBeenCalled();
+    await handler.disconnect(sessionId);
+    expect(run.listenerCount()).toBe(1); // only its own sequence's
+  });
+
+  it("follows the run across the app's restores: binds each new sequence on the open view, and shows the stop", async () => {
+    vi.useFakeTimers();
+    const { handler, connection, wire, deltas, snapshots, stopApplicationRun, activateApplicationRun } = setup(LEAD_RADAR);
+    await handler.connect(connection, RUN);
+    await settle();
+    expect(snapshots()).toHaveLength(1); // its stored conversation
+    activateApplicationRun().emit("first");
+    await settle();
+    expect(deltas()).toEqual(["first"]);
+    expect(snapshots()).toHaveLength(2); // the run's live snapshot, in-band
+    stopApplicationRun();
+    await settle();
+    expect(wire().at(-1)).toMatchObject({ type: ServerMessageType.AGENT_STATUS, payload: { status: "offline" } });
+    activateApplicationRun().emit("again");
+    await settle();
+    expect(deltas()).toEqual(["first", "again"]);
+    expect(connection.close).not.toHaveBeenCalled();
+  });
+
+  it("before: a session that follows the run by a root never sees an application's run start (it has none), and would command it", async () => {
+    vi.useFakeTimers();
+    const { handler, connection, deltas, coordinator, activateApplicationRun } = setup(null);
+    const sessionId = (await handler.connect(connection, RUN))!;
+    activateApplicationRun().emit("unseen");
+    await settle();
+    expect(deltas()).toEqual([]);
+    await send(handler, sessionId, ClientMessageType.SEND_MESSAGE, { content: "hi", message_id: "m1", dedupe_key: "d1" });
+    expect(coordinator.postUserMessage).toHaveBeenCalledOnce();
   });
 });

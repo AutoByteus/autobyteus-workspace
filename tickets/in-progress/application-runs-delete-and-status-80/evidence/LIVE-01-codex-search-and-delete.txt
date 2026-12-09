@@ -1,0 +1,57 @@
+# Case LIVE-01: Lead Radar at its default runtime (Codex) on the ticket's node: a search, then Delete (AC-012, AC-001 on Codex)
+# Command: cd autobyteus-lead-radar-80 && AUTOBYTEUS_SERVER_DIR=autobyteus-80/autobyteus-server-ts LIVE_PACKAGE=dist/importable-package LIVE_OUT=<json> LIVE_SERVER_LOG=<log> \
+#          npx vite-node tests/e2e/live/tmp-live-codex-delete.ts cal.com 900   (temporary probe from tests/e2e/live/live-full-run.ts; kept at probes/tmp-live-codex-delete.ts, removed from Lead Radar)
+# Commit: autobyteus-80 db89ac26d3 (built server); Lead Radar 932b5ca dist (published SDK 0.1.1); date 2026-12-09
+# Environment: built node in a temp data dir, own port; the slot at the package default (Codex App Server) with the Codex login linked into a throwaway CODEX_HOME; Tavily = local stand-in with a synthetic key
+# Look for: 'failureMessage' (the provider's usage-limit text) and the before/after delete lines
+
+## Probe output
+2026-12-09T15:33:41.073Z node up http://127.0.0.1:43997
+2026-12-09T15:33:45.186Z startSearch 200 {"result":{"searchId":"fdcff76f-5087-49be-a115-39432110270a"}}
+2026-12-09T15:33:49.201Z failed stage=reading_product kind=run_failed leads=0 drafts=0 tavilyCalls=0
+2026-12-09T15:33:49.223Z before delete {"runFolders":["memory/agents/lead_radar_313b85042c644054b2bb92ad9d3c2149"],"listedInRuns":true,"inActivity":true,"bindings":1}
+2026-12-09T15:33:50.858Z after delete {"status":200,"body":"{\"result\":null}"} {"listedSearch":false,"runFolders":[],"listedInRuns":false,"inActivity":false,"bindings":0}
+cleaned
+
+## Final search state (as Lead Radar shows it)
+{
+ "status": "failed",
+ "stage": "reading_product",
+ "failureKind": "run_failed",
+ "failureMessage": "You\u2019ve hit your usage limit. Upgrade to Pro (https://chatgpt.com/explore/pro), visit https://chatgpt.com/settings/usage to purchase more credits or try again at Dec 10th, 2026 8:49 AM.",
+ "leads": 0,
+ "drafts": 0,
+ "companies": 0
+}
+
+What this proves: on Codex the app agent's run starts through the one run machinery, its Codex session reaches the provider, and the
+provider's refusal reaches Lead Radar as run_failed with the provider's message; Lead Radar's Delete of that Codex-backed run removes its
+run folder, its Runs list entry (Show application runs on), its Agent activity row and its binding (search no longer listed).
+Not proven here: a full model turn on Codex (tool calls, leads, drafts). The account's Codex quota is spent until 2026-12-10 08:49 (the
+provider's own message above). The synthetic Tavily key in node output or responses: False.
+
+## LIVE-01b: the same probe with codex app-server behind a recording wrapper (CODEX_APP_SERVER_COMMAND=/root/.autobyteus-e2e/a80/live/codex-tee.sh,
+## copied to probes/codex-tee.sh). Only the structure of what the node sent Codex is kept here: no URL, token or prompt text.
+## Command: CODEX_TEE=<wrapper> CODEX_TEE_LOG=<file> AUTOBYTEUS_SERVER_DIR=… LIVE_PACKAGE=… LIVE_OUT=… npx vite-node tests/e2e/live/tmp-live-codex-delete.ts cal.com 300
+2026-12-09T15:37:01.509Z node up http://127.0.0.1:39713
+2026-12-09T15:37:05.588Z startSearch 200 {"result":{"searchId":"8e58be84-de13-45a3-804c-50be2b28e297"}}
+2026-12-09T15:37:09.606Z failed stage=reading_product kind=run_failed leads=0 drafts=0 tavilyCalls=0
+2026-12-09T15:37:09.627Z before delete {"runFolders":["memory/agents/lead_radar_1cf869d86ac6444dabefbbc61ff2c749"],"listedInRuns":true,"inActivity":true,"bindings":1}
+2026-12-09T15:37:11.743Z after delete {"status":200,"body":"{\"result\":null}"} {"listedSearch":false,"runFolders":[],"listedInRuns":false,"inActivity":false,"bindings":0}
+cleaned
+node -> codex methods (whole exchange): {"initialize": 5, "initialized": 5, "model/list": 2, "account/read": 2, "thread/start": 1, "turn/start": 1}
+thread/start config keys: ['mcp_servers']   (no shell_environment_policy; on this node no integration is connected, so this alone does not show that an app run is denied variables a user run would get)
+thread/start config.mcp_servers: ['autobyteus_agent_tools']
+autobyteus_agent_tools fields: ['url', 'enabled_tools', 'startup_timeout_sec', 'tool_timeout_sec']
+autobyteus_agent_tools.enabled_tools: ['submit_profile', 'read_web_page', 'search_tavily', 'submit_leads', 'submit_companies', 'submit_drafts', 'report_search_failure', 'search_memory']
+thread/start dynamicTools: None
+codex -> node mcpServer/startupStatus/updated: autobyteus_agent_tools starting
+codex -> node mcpServer/startupStatus/updated: codex_apps starting
+codex -> node mcpServer/startupStatus/updated: autobyteus_agent_tools ready
+codex -> node mcpServer/startupStatus/updated: codex_apps ready
+codex -> node error.codexErrorInfo: usageLimitExceeded
+
+What LIVE-01b adds: on the real Codex runtime, the app agent's thread is started with the node's Agent Tools MCP server only, enabled for
+exactly Lead Radar's tools; the server reaches 'ready' in Codex; the turn is sent (turn/start) and only the provider's quota stops it
+(usageLimitExceeded). Not shown: the model calling those tools on Codex; integration variables withheld from an app run while a user run
+gets them (needs a connected integration and an app agent that lists its skill; IMP-05's factory tests prove it per runtime).

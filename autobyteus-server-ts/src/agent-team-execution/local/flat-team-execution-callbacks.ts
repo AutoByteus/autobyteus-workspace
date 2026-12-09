@@ -1,5 +1,5 @@
 import type { RunProjectRoot } from "../../agent-execution/domain/run-project-context.js";
-import type { ApplicationExecutionContext } from "../../application-orchestration/domain/models.js";
+import type { ApplicationExecutionContext } from "@autobyteus/application-sdk-contracts";
 import type { ConfiguredAgentExecutionSpec } from "../../agent-collaboration/execution/domain/configured-agent-execution.js";
 import type { MemberExecutionContext } from "../../agent-collaboration/execution/domain/member-execution-context.js";
 import type { MemberHostTeam } from "../../agent-collaboration/execution/domain/member-instance-scope.js";

@@ -310,7 +310,7 @@ These are authoring/sample roots, not current shipped built-ins. Future built-in
   routes through their scoped Agent Tools MCP descriptor; AutoByteus-native
   runs receive bound local projections over the same authorization, validation,
   worker, and result capability. The catalog never enters the process-global
-  tool registry or a general-process execution scope.
+  tool registry or the General run execution profile.
 - Bundles therefore remain the durable package/distribution boundary, while orchestration, backend transport, engine startup, and storage state have separate authoritative owners.
 
 ## Running, Stopping And The Runs An Application Starts (autobyteus-732)
@@ -341,7 +341,9 @@ What the node exposes:
 - **F Running applications**: WebSocket `/ws/applications/running` (`RunningApplicationsFeed`, owner windows only, not
   a phone route). On connect and on every change it sends the whole list:
   `{ type: "RUNNING_APPLICATIONS", payload: { applications: [{ applicationId, state STARTING|RUNNING|STOPPING,
-  workingAgentCount }], stoppedApplicationIds } }`. Engine `stopped` and `failed` are not listed; while application
+  workingAgentCount, agentActivityRevision }], stoppedApplicationIds } }`. `agentActivityRevision` (autobyteus-80) changes
+  when the app's Agent activity loses a row other than by a working change (a deleted binding); it starts at 0 per node
+  start, and an open Agent activity list refetches on it. Engine `stopped` and `failed` are not listed; while application
   storage is held (the folder migration not terminal) the list is empty. A window closes an app's kept page only when
   the app is in `stoppedApplicationIds`.
 - **G and H Owners**: the run history's agent runs, team runs and workspace groups carry `application { applicationId
@@ -351,7 +353,16 @@ What the node exposes:
 - **I Show application runs**: server setting `AUTOBYTEUS_SHOW_APPLICATION_RUNS` (`true`/`false`, absent is off, read on
   each use). Off: the run list and Workspaces leave out installed applications' runs and folders; on: they are listed,
   labelled with their app (`ApplicationRunVisibility`). Deleting a run an installed application owns is refused either
-  way (`This run belongs to <app>. Remove the application to delete its runs.`).
+  way (`This run belongs to <app>. Delete it in <app>, or remove the application to delete its runs.`).
+
+- **Deleting an app's run (autobyteus-80).** Only the application deletes its runs: `agentExecution.delete(bindingId)`
+  removes its binding with its runs, as described in
+  [Application Orchestration](./application_orchestration.md#durable-binding-and-lookup-state) under "Deleting a binding".
+- **Watching an app's run (autobyteus-80).** The node runs an app's runs on its one run manager, so the studio's run
+  view, team view and run status feed show an app's run live: its real status and its frames. The view is read-only:
+  every command on it is refused with `RUN_OWNED_BY_APPLICATION` (see
+  [Agent Streaming](./agent_streaming.md#commands-and-connection)). An app's run is outside the user's collaboration: a
+  user's agent or a peer node cannot message it (it answers "not running"), and it is not in the busy-run record.
 
 Known limit: after an upgrade, app runs that ended before it are listed in the user's run list until startup recovery
 (`recoverAfterListen`) has filled the run lookup.

@@ -17,7 +17,7 @@ class FakeSocket extends EventEmitter {
 
 const MESSAGE: RunningApplicationsMessage = {
   type: "RUNNING_APPLICATIONS",
-  payload: { applications: [{ applicationId: "app", state: "RUNNING", workingAgentCount: 1 }], stoppedApplicationIds: [] },
+  payload: { applications: [{ applicationId: "app", state: "RUNNING", workingAgentCount: 1, agentActivityRevision: 0 }], stoppedApplicationIds: [] },
 };
 
 const routeHandler = async (feed: { subscribe: (listener: (message: RunningApplicationsMessage) => void) => () => void }) => {

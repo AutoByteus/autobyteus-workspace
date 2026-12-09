@@ -4,6 +4,7 @@ import { AgentRunService } from "../../../src/agent-execution/services/agent-run
 import { StandaloneAgentRunLifecycleService } from "../../../src/agent-execution/services/standalone-agent-run-lifecycle-service.js";
 import { AgentRunProvisioningService } from "../../../src/agent-execution/services/agent-run-provisioning-service.js";
 import { NO_ELIGIBLE_STANDALONE_RUNS } from "../../helpers/explicit-host-collaborators.js";
+import { NO_ROUTED_RUNS } from "../../helpers/run-routing-fakes.js";
 
 const event = (
   eventType: AgentRunEventType,
@@ -35,7 +36,7 @@ describe("AgentRunService lifecycle observation", () => {
     const provisioningService = Object.create(
       AgentRunProvisioningService.prototype,
     ) as AgentRunProvisioningService;
-    const service = new AgentRunService("/tmp/agent-run-lifecycle-observation", { standaloneRuns: NO_ELIGIBLE_STANDALONE_RUNS,
+    const service = new AgentRunService("/tmp/agent-run-lifecycle-observation", { ...NO_ROUTED_RUNS, standaloneRuns: NO_ELIGIBLE_STANDALONE_RUNS,
       agentRunManager: { getActiveRun: vi.fn(() => activeRun) } as any,
       metadataService: {} as any,
       historyCatalogService: {} as any,
@@ -83,7 +84,7 @@ describe("AgentRunService lifecycle observation", () => {
       isActive: vi.fn(() => true),
       getStatusSnapshot: vi.fn(() => ({ status: "running" })),
     };
-    const service = new AgentRunService("/tmp/agent-run-lifecycle-observation", { standaloneRuns: NO_ELIGIBLE_STANDALONE_RUNS,
+    const service = new AgentRunService("/tmp/agent-run-lifecycle-observation", { ...NO_ROUTED_RUNS, standaloneRuns: NO_ELIGIBLE_STANDALONE_RUNS,
       agentRunManager: { getActiveRun: vi.fn(() => activeRun) } as any,
       metadataService: {} as any,
       historyCatalogService: {} as any,

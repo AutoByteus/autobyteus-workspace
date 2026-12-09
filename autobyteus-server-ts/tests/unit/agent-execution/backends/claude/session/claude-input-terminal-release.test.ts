@@ -51,7 +51,7 @@ async function harness() {
     });
     const session = await manager.createRunSession(context, () => undefined);
     const backend = new ClaudeAgentRunBackend(context, session);
-    const run = new AgentRun({ context, backend, providerInputNormalizer: { normalizeForProvider: dispatch => dispatch } });
+    const run = new AgentRun({ executionProfileKind: "general", context, backend, providerInputNormalizer: { normalizeForProvider: dispatch => dispatch } });
     return { run, backend, session };
   };
   const owned = await create('test-owned-reader');

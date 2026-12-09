@@ -128,6 +128,18 @@ shape, redacted-content variant, turn identity, or compatibility alias.
   manager-owned root that is stopping/non-command-active is not replaced. The
   handler subscribes to events and manager lifecycle before reading a fresh
   snapshot.
+- An installed application's run (autobyteus-80 UC-004, UC-021): the node's one
+  run manager runs it, so both connections see it live, read-only. The
+  standalone connection asks `ApplicationRunVisibility.ownerOfRun` (any binding
+  state) and hands the session to `ApplicationRunStreamSessions`: it follows
+  the run's stream sequence across its starts and stops
+  (`followApplicationRun`), sends the run's live status (stored status while it
+  is stopped) and a snapshot with `input_state: null`, and answers every
+  command with `ERROR { code: "RUN_OWNED_BY_APPLICATION" }` ("This run belongs
+  to <app>; it is read-only here."). The Team connection streams an app team
+  as any team and refuses its commands the same way. Only the application
+  drives its runs; the user's Stop goes through its run service (routed to the
+  app's host).
 - Team `SEND_MESSAGE`, `INTERRUPT_GENERATION`, `APPROVE_TOOL`, and `DENY_TOOL`
   name their target by one exact `agent_run_id`, which must be a member run of
   the WebSocket-bound root TeamRun; otherwise the command is refused with

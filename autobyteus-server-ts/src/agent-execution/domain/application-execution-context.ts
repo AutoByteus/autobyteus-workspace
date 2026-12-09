@@ -3,6 +3,12 @@ import type {
   ApplicationExecutionProducer,
 } from "@autobyteus/application-sdk-contracts";
 
+/**
+ * An application's run carries its application execution context in its record (the run's config, its metadata, and
+ * the AutoByteus runtime's custom data under this key). The run machinery owns the shape; it reads only the contracts.
+ */
+export const APPLICATION_EXECUTION_CONTEXT_KEY = "application_execution_context" as const;
+
 const requireRecord = (value: unknown, label: string): Record<string, unknown> => {
   if (!value || typeof value !== "object" || Array.isArray(value)) {
     throw new Error(`${label} must be an object.`);

@@ -10,6 +10,7 @@ import { AgentRunManager } from "../../../src/agent-execution/services/agent-run
 import { AgentCreationError, AgentTerminationError } from "../../../src/agent-execution/errors.js";
 import { RuntimeKind } from "../../../src/runtime-management/runtime-kind-enum.js";
 import type { AgentToolMcpRunSessionDeactivator } from "../../../src/agent-tools/mcp/agent-tool-mcp-session-authority.js";
+import { factoriesOf, testExecutionProfile } from "../../fixtures/agent-run-execution-profile-fixtures.js";
 
 const createConfig = (runtimeKind: RuntimeKind): AgentRunConfig =>
   new AgentRunConfig({
@@ -93,20 +94,12 @@ const createManager = (input: {
   claudeBackendFactory: AgentRunBackendFactory;
   agentToolMcpRunSessionDeactivator: AgentToolMcpRunSessionDeactivator;
 }): AgentRunManager => {
-  const infrastructure = createAgentRunManagerInfrastructureFixture({
-    agentToolMcpRunSessionDeactivator: input.agentToolMcpRunSessionDeactivator,
-  });
+  const infrastructure = createAgentRunManagerInfrastructureFixture();
   return new AgentRunManager({
-    autoByteusBackendFactory: input.autoByteusBackendFactory,
-    codexBackendFactory: input.codexBackendFactory,
-    claudeBackendFactory: input.claudeBackendFactory,
-    agyBackendFactory: input.claudeBackendFactory,
-    grokBackendFactory: input.claudeBackendFactory,
-    deepSeekHarnessBackendFactory: input.claudeBackendFactory,
+    general: testExecutionProfile({ factories: factoriesOf({ autoByteus: input.autoByteusBackendFactory, codex: input.codexBackendFactory, claude: input.claudeBackendFactory, antigravity: input.claudeBackendFactory, grok: input.claudeBackendFactory, deepSeekHarness: input.claudeBackendFactory }), runSessions: input.agentToolMcpRunSessionDeactivator }),
     activationRegistry: infrastructure.activationRegistry,
-    memoryRecorder: infrastructure.memoryRecorder,
     providerInputNormalizer: infrastructure.providerInputNormalizer,
-    agentToolMcpRunSessionDeactivator: input.agentToolMcpRunSessionDeactivator,
+    runPasses: null,
   });
 };
 

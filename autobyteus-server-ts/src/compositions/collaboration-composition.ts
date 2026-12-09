@@ -43,7 +43,7 @@ import type { RunTaskRecords } from "../agent-collaboration/execution/task/task-
 import { TaskRunControl } from "../agent-collaboration/execution/task/task-run-control.js";
 import { GlobalAgentRunMessageRouter } from "../agent-communication/services/global-agent-run-message-router.js";
 import { SendMessageToDispatcher } from "../agent-communication/services/send-message-to-dispatcher.js";
-import type { GeneralProcessRunSupervisor } from "../agent-execution/runtime/general-process-run-supervisor.js";
+import type { ProcessRunSupervisor } from "../agent-execution/runtime/process-run-supervisor.js";
 import { setProcessTaskDelegationToolService, TaskDelegationToolService } from "../agent-tools/task-delegation/task-delegation-tool-service.js";
 import { getEmbeddingIndex, shutdownEmbeddingIndex } from "../embeddings/embedding-index.js";
 import { getProjectChangeHub } from "../projects/changes/project-change-hub.js";
@@ -62,6 +62,7 @@ import { AdHocTaskStore } from "../projects/stores/ad-hoc-task-store.js";
 import { AdHocTasksLayout } from "../projects/stores/ad-hoc-tasks-layout.js";
 import { ProjectsLayout } from "../projects/stores/projects-layout.js";
 import { TaskExecutionResourceStore } from "../projects/stores/task-execution-resource-store.js";
+import type { ApplicationRunRemoval } from "../application-orchestration/services/application-orchestration-host-service.js";
 import { AgentRunHistoryService, setProcessAgentRunHistoryService } from "../run-history/services/agent-run-history-service.js";
 import { AgentOrgMemberRunViewProjectionService, setProcessAgentOrgMemberRunViewProjectionService } from "../run-history/services/agent-org-member-run-view-projection-service.js";
 import { DelegatedRunAgentsReader } from "../run-history/services/delegated-run-agents-reader.js";
@@ -87,6 +88,8 @@ import { composeProjectRunLinks } from "./project-run-links-composition.js";
 import { createRunViewSources, type RunViewSources } from "./run-view-composition.js";
 import { createPeerRunOf } from "../agent-collaboration/execution/remote/peer-runs.js";
 import { bindProcessRunningAgentsListing } from "../agent-collaboration/running/running-agents-listing.js";
+import { followApplicationRunStatus } from "../services/agent-streaming/agent-run-follower.js";
+import { getAgentStreamSequences } from "../services/agent-streaming/agent-stream-sequence.js";
 import type { RunningAgentsComposition } from "./running-agents-composition.js";
 
 /**
@@ -166,6 +169,8 @@ export type Collaboration = Readonly<{
   /** Each run's statuses by run ID, from the run itself, and its rows' change notice (`/ws/run-status`, SR-082, SR-083). */
   runStatus: RunStatusService;
   delegatedRunAgents: DelegatedRunAgentsReader;
+  /** The run history's removal of an application's own runs, for its orchestration host (autobyteus-80 UC-002). */
+  applicationRunRemoval: ApplicationRunRemoval;
   /** Releases what steps 4–8 created, in reverse order. */
   release(): void;
 }>;
@@ -178,7 +183,7 @@ export type Collaboration = Readonly<{
 export const composeCollaboration = async (input: Readonly<{
   memoryDir: string;
   taskSide: TaskSide;
-  runs: Pick<GeneralProcessRunSupervisor, "agentRunService" | "teamRunService" | "agentOrgRunService" | "standaloneRootManager" | "teamRunHistoryService" | "delegatedWorkGuard">;
+  runs: Pick<ProcessRunSupervisor, "agentRunService" | "teamRunService" | "agentOrgRunService" | "standaloneRootManager" | "teamRunHistoryService" | "delegatedWorkGuard">;
   rootResolver: CollaborationRootResolver;
   activeRoots: Pick<ActiveCollaborationRootDirectory, "resolve" | "onRegistrationChanged">;
   /** This node's channel to its peers (`null` where it has none). */
@@ -194,8 +199,11 @@ export const composeCollaboration = async (input: Readonly<{
   running: RunningAgentsComposition;
   /** The peer-started runs their delegating node closed (autobyteus-591 DN-6), loaded; they leave the run list. */
   closedDelegations: Pick<ClosedDelegations, "has">;
-  /** Installed applications' runs and folders in the run list (autobyteus-732, DS-007); the studio's (the standalone host serves no run list). */
-  applicationRunVisibility?: ApplicationRunVisibility;
+  /**
+   * The host's late application host (autobyteus-80 AR-010): installed applications' runs and folders in the run lists
+   * (autobyteus-732, DS-007), and the refusal of the user's delete of an application's run. Every host gives it.
+   */
+  applicationHost: { runVisibility: ApplicationRunVisibility };
 }>): Promise<Collaboration> => {
   const { memoryDir, taskSide, runs } = input;
   const { tree, resources } = taskSide;
@@ -329,7 +337,12 @@ export const composeCollaboration = async (input: Readonly<{
         }
         return summary;
       },
-      summaryChanged: (run) => feed.rowChanged(run), activity: taskSide.agentActivity });
+      summaryChanged: (run) => feed.rowChanged(run), activity: taskSide.agentActivity,
+      // autobyteus-80 UC-020: an installed application's agent run has no root here; its statuses come from the run.
+      followApplicationAgentRun: async (agentRunId, listener) => (await input.applicationHost.runVisibility.ownerOfRun(agentRunId))
+        ? followApplicationRunStatus({ sequences: getAgentStreamSequences(),
+          liveStatus: (id) => runs.agentRunService.getAgentRun(id)?.getStatusSnapshot() ?? null }, agentRunId, listener)
+        : null });
     // A unit run's rows are its Org container's too (org-teams-follow-definition, design DS-004).
     const feed = new ChildRowsFeed({ streams: taskSide.viewStreams, tree, rowsChanged: (run) => runStatus.treeChanged(run),
       containerOf: (run) => taskSide.containers.containerOfSync(run) });
@@ -343,7 +356,8 @@ export const composeCollaboration = async (input: Readonly<{
     releases.push(setProcessTaskDelegationToolService(new TaskDelegationToolService({ delegation,
       remote: new RemoteDelegation({ delegation, tree, channel: input.remoteChannel }) })));
     releases.push(SendMessageToDispatcher.setProcessInstance(new SendMessageToDispatcher({
-      globalRouter: new GlobalAgentRunMessageRouter({ crossRun, nodes, outgoing: input.outgoingFiles, coordinators: tree, channel: input.remoteChannel }), tree })));
+      globalRouter: new GlobalAgentRunMessageRouter({ crossRun, nodes, outgoing: input.outgoingFiles, coordinators: tree, channel: input.remoteChannel,
+        running: input.running.runningAgents }), tree })));
     // autobyteus-492: `list_running_agents` without `node`, on every runtime (bound before any run starts).
     releases.push(bindProcessRunningAgentsListing(input.running.listing));
     const teamMembers = new TeamMemberRunViewProjectionService({ memoryDir, peerRunOf });
@@ -355,12 +369,12 @@ export const composeCollaboration = async (input: Readonly<{
       tokenUsage: new TokenUsageRunStore(), fileChanges: () => getRunFileChangeProjectionService() });
     releases.push(setProcessAgentOrgMemberRunViewProjectionService(new AgentOrgMemberRunViewProjectionService({ memoryDir, peerRunOf, units: orgUnitMembers })));
     const agentRunHistory = new AgentRunHistoryService(memoryDir, { tree, workGuard: runs.delegatedWorkGuard, episodicCatalog: input.episodicCatalog,
-      applicationRunVisibility: input.applicationRunVisibility });
+      applicationRunVisibility: input.applicationHost.runVisibility });
     releases.push(setProcessAgentRunHistoryService(agentRunHistory));
     releases.push(setProcessTeamRunHistoryService(runs.teamRunHistoryService));
     releases.push(setProcessWorkspaceRunHistoryService(new WorkspaceRunHistoryService({ tree, closedDelegations: input.closedDelegations,
       agentRunHistoryService: agentRunHistory, teamRunHistoryService: runs.teamRunHistoryService,
-      applicationRunVisibility: input.applicationRunVisibility })));
+      applicationRunVisibility: input.applicationHost.runVisibility })));
     const views = createRunViewSources({ memoryDir, streams: taskSide.viewStreams, rows: { peerRunOf, runTree }, registrations: input.activeRoots,
       closedTasks: taskSide.closedTasks, restorability });
     const delegatedRunAgents = new DelegatedRunAgentsReader(tree, taskSide.containers);
@@ -376,6 +390,8 @@ export const composeCollaboration = async (input: Readonly<{
     releases.push(setProcessMessageReferenceContentReader(new MessageReferenceContentReader({ views: runViewMessages })));
     return Object.freeze({
       tasks, views, runTree, runStatus, delegatedRunAgents,
+      applicationRunRemoval: { deleteApplicationRun: (runId: string) => agentRunHistory.deleteApplicationRun(runId),
+        deleteApplicationTeamRun: (teamRunId: string) => runs.teamRunHistoryService.deleteApplicationTeamRun(teamRunId) },
       rowChanged: (run: RootExecutionIdentity) => feed.rowChanged(run),
       release: () => { for (const release of releases.splice(0).reverse()) release(); },
     });

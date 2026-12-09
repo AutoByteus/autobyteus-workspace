@@ -306,7 +306,7 @@ describe("running, stopping and entering an application through the built Studio
     const onConnect = await windowB.waitFor("the second window's first message", () => true);
     expect(windowB.messages[0]!.type).toBe("RUNNING_APPLICATIONS");
     expect((onConnect.applications as Json[]).find((app) => app.applicationId === applicationId))
-      .toEqual({ applicationId, state: "RUNNING", workingAgentCount: 1 });
+      .toEqual({ applicationId, state: "RUNNING", workingAgentCount: 1, agentActivityRevision: 0 });
     note("ARC-02.secondWindowOnConnect", onConnect);
 
     const intruder = new FeedConnection(studio.url, `Bearer own_${"x".repeat(43)}`);

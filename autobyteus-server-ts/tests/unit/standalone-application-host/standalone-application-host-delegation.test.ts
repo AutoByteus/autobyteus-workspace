@@ -24,9 +24,8 @@ const mocks = vi.hoisted(() => {
       databasePath: `${dirs.root}/operational.db`, rootKeyPath: `${dirs.root}/root.key`, databaseUrl: `file:${dirs.root}/operational.db`,
     }),
   };
-  const generalAuthority = { scopeIdentity: "general-process", runSessions: {}, assertReady: vi.fn(), blockNewSessions: vi.fn(), close: vi.fn() };
   const mcpHost = {
-    sessionAuthorities: { begin: vi.fn(() => ({ scopeIdentity: "general-process", runSessions: {}, complete: vi.fn(() => generalAuthority), abort: vi.fn() })) },
+    sessionAuthorities: { begin: vi.fn() },
     listen: vi.fn(async () => undefined),
     close: vi.fn(async () => undefined),
   };
@@ -44,7 +43,7 @@ const mocks = vi.hoisted(() => {
     runAgents: {}, getActiveTeamRun: vi.fn(() => null), restoreTeamRun: vi.fn(), resolveManagedTeamRun: vi.fn(),
     terminateTeamRun: vi.fn(), createTeamRun: vi.fn(), stopForTaskClosure: vi.fn(),
   };
-  const generalProcessRunSupervisor = {
+  const processRunSupervisor = {
     agentRunService,
     teamRunService,
     agentOrgRunService: { getActive: vi.fn(() => null), restore: vi.fn() },
@@ -64,7 +63,7 @@ const mocks = vi.hoisted(() => {
     server: { address: vi.fn(() => ({ address: "127.0.0.1", family: "IPv4", port: 43210 })) },
   };
   return {
-    dirs, appConfig, mcpHost, childRoot, workPackets, agentRunService, generalProcessRunSupervisor, hostDefinitionServices, app,
+    dirs, appConfig, mcpHost, childRoot, workPackets, agentRunService, processRunSupervisor, hostDefinitionServices, app,
     runPending: vi.fn(async () => []),
     capabilityReadiness: vi.fn(async () => ({ token_usage_history: true, custom_llm_providers: true, node_identity: true, memory_sync: true, application_storage: true })),
   };
@@ -107,9 +106,8 @@ vi.mock("../../../src/application-platform/launch-configuration/application-stan
 vi.mock("../../../src/compositions/host-definition-services.js", () => ({ createHostDefinitionServices: vi.fn(() => mocks.hostDefinitionServices) }));
 vi.mock("../../../src/agent-tools/mcp/agent-tools-mcp-host.js", () => ({ createAgentToolsMcpHost: vi.fn(() => mocks.mcpHost) }));
 vi.mock("../../../src/compositions/create-process-agent-provider-factory-builder.js", () => ({ createProcessAgentProviderFactoryBuilder: vi.fn(() => ({})) }));
-vi.mock("../../../src/services/published-artifacts/published-artifact-publication-service.js", () => ({ getGeneralProcessPublishedArtifactPublisher: vi.fn(() => ({})) }));
-vi.mock("../../../src/agent-execution/runtime/general-process-run-supervisor.js", () => ({
-  createGeneralProcessRunSupervisor: vi.fn(() => mocks.generalProcessRunSupervisor),
+vi.mock("../../../src/agent-execution/runtime/process-run-supervisor.js", () => ({
+  createProcessRunSupervisor: vi.fn(() => mocks.processRunSupervisor),
 }));
 // Steps 1–8 run for real; the spy only keeps what steps 4–8 returned (the host's Task service).
 const composeCollaboration = vi.hoisted(() => ({ spy: null as null | ReturnType<typeof vi.fn> }));
@@ -118,7 +116,7 @@ vi.mock("../../../src/compositions/collaboration-composition.js", async (importO
   composeCollaboration.spy = vi.fn(original.composeCollaboration);
   return { ...original, composeCollaboration: composeCollaboration.spy };
 });
-vi.mock("../../../src/workspaces/workspace-manager.js", () => ({ getWorkspaceManager: () => ({}) }));
+vi.mock("../../../src/workspaces/workspace-manager.js", () => ({ getWorkspaceManager: () => ({ useApplicationRunVisibility: vi.fn() }) }));
 vi.mock("../../../src/runtime-management/runtime-availability-service.js", () => ({ getRuntimeAvailabilityService: () => ({}) }));
 vi.mock("../../../src/llm-management/services/model-catalog-service.js", () => ({
   getModelCatalogService: () => ({
@@ -131,7 +129,8 @@ vi.mock("../../../src/llm-management/llm-providers/services/llm-provider-service
 vi.mock("../../../src/runtime-management/codex/client/codex-app-server-client-manager.js", () => ({ getCodexAppServerClientManager: () => ({}) }));
 vi.mock("autobyteus-ts/llm/llm-factory.js", () => ({ LLMFactory: { requireCurrentModelIdentifier: vi.fn(async () => undefined) } }));
 vi.mock("../../../src/application-platform/runtime/build-application-platform-runtime.js", () => ({
-  buildApplicationPlatformRuntime: vi.fn(() => ({ lifecycle: { prepareBeforeListen: vi.fn(async () => undefined), recoverAfterListen: vi.fn(async () => undefined) } })),
+  buildApplicationPlatformRuntime: vi.fn(() => ({ lifecycle: { prepareBeforeListen: vi.fn(async () => undefined), recoverAfterListen: vi.fn(async () => undefined) },
+    hostManagement: { applicationRunOf: vi.fn(async () => null), runOwners: { ownersOfRuns: vi.fn(async () => new Map()), folderOwner: vi.fn(async () => null) } } })),
 }));
 vi.mock("../../../src/compositions/build-standalone-application-server.js", () => ({ buildStandaloneApplicationServer: vi.fn(async () => mocks.app) }));
 vi.mock("autobyteus-ts/tools/file/workspace-path-utils.js", () => ({ configureFileToolDeniedPaths: vi.fn() }));
@@ -147,6 +146,14 @@ import { AgentTeamRunManager } from "../../../src/agent-team-execution/services/
 import { AgentOrgRunManager } from "../../../src/agent-org-execution/services/agent-org-run-manager.js";
 import { noDelegations, openTaskRecords } from "../../helpers/no-delegations.js";
 import { NO_FILES_RECEIVED, NO_PEER_CHANNEL } from "../../helpers/explicit-host-collaborators.js";
+import { factoriesOf, testExecutionProfile } from "../../fixtures/agent-run-execution-profile-fixtures.js";
+import { createProcessRunSupervisor } from "../../../src/agent-execution/runtime/process-run-supervisor.js";
+import { buildApplicationPlatformRuntime } from "../../../src/application-platform/runtime/build-application-platform-runtime.js";
+import { getAgentRunHistoryService } from "../../../src/run-history/services/agent-run-history-service.js";
+import { TeamRunHistoryService } from "../../../src/run-history/services/team-run-history-service.js";
+import { RunOwnedByApplicationError } from "../../../src/runtime-management/domain/application-owned-run.js";
+import type { ProcessRunSupervisorInput } from "../../../src/agent-execution/runtime/process-run-supervisor-input.js";
+import { noEpisodicCatalog } from "../../helpers/no-delegations.js";
 
 const input = { packageRoot: "/tmp/standalone-package", localApplicationId: "brief-studio", appDataDir: "/tmp/standalone-data", host: "127.0.0.1", port: 0 };
 
@@ -157,9 +164,10 @@ beforeEach(async () => {
   mocks.workPackets.length = 0;
   managers = {
     agents: AgentRunManager.initializeProcessInstance({
-      autoByteusBackendFactory: {} as never, codexBackendFactory: {} as never, claudeBackendFactory: {} as never, agyBackendFactory: {} as never,
-      grokBackendFactory: {} as never, deepSeekHarnessBackendFactory: {} as never, activationRegistry: { getActiveRun: () => null } as never,
-      memoryRecorder: {} as never, providerInputNormalizer: { normalizeForProvider: (dispatch) => dispatch }, agentToolMcpRunSessionDeactivator: {} as never, runPasses: null,
+      general: testExecutionProfile({ factories: factoriesOf({ autoByteus: {} as never, codex: {} as never, claude: {} as never, antigravity: {} as never, grok: {} as never, deepSeekHarness: {} as never }), runSessions: {} as never }),
+      activationRegistry: { getActiveRun: () => null } as never,
+      providerInputNormalizer: { normalizeForProvider: (dispatch) => dispatch },
+      runPasses: null,
     }),
     teams: AgentTeamRunManager.initializeProcessInstance({ ...teamMembershipTestCollaborators(), remoteChannel: NO_PEER_CHANNEL, receivedFiles: NO_FILES_RECEIVED, delegationIndex: noDelegations(), viewStreams: testViewStreams(), taskRecords: openTaskRecords(),
       memoryDir: path.join(mocks.dirs.root, "memory"), flatTeamExecutionFactory: {} as never, memberExecutionContextBuilder: {} as never,
@@ -211,6 +219,43 @@ describe("the standalone application host composes delegation (autobyteus-461 SR
 
       await vi.waitFor(() => expect(mocks.agentRunService.stopForTaskClosure).toHaveBeenCalledWith("child-run", expect.any(Function)));
       expect(await mocks.agentRunService.stopForTaskClosure.mock.results[0]!.value).toBe("stopped");
+    } finally {
+      await handle.close();
+    }
+  });
+});
+
+describe("the standalone application host refuses the user's delete of its application's runs (autobyteus-80 UC-022: UC-003 on this host)", () => {
+  it("an app agent run and an app team run are refused through the host's run history, bound to the platform", async () => {
+    const owner = { applicationId: "brief-studio", name: "Brief Studio" };
+    const owned = new Set(["app-agent-run", "app-team-run"]);
+    vi.mocked(buildApplicationPlatformRuntime).mockImplementationOnce(() => ({
+      lifecycle: { prepareBeforeListen: vi.fn(async () => undefined), recoverAfterListen: vi.fn(async () => undefined) },
+      hostManagement: {
+        applicationRunOf: vi.fn(async () => null),
+        runOwners: {
+          ownersOfRuns: vi.fn(async (runIds: readonly string[]) => new Map(runIds.filter((id) => owned.has(id)).map((id) => [id, owner]))),
+          folderOwner: vi.fn(async () => null),
+        },
+      },
+    }) as never);
+    // The Team run history is the supervisor's (it is built with the host's late application host, as the real one does).
+    vi.mocked(createProcessRunSupervisor).mockImplementationOnce(((supervisorInput: ProcessRunSupervisorInput) => ({
+      ...mocks.processRunSupervisor,
+      teamRunHistoryService: new TeamRunHistoryService(path.join(mocks.dirs.root, "memory"), {
+        tree: noDelegations() as never, workGuard: mocks.processRunSupervisor.delegatedWorkGuard as never, episodicCatalog: noEpisodicCatalog(),
+        catalogService: {} as never, teamRunManager: managers!.teams,
+        applicationRunVisibility: supervisorInput.applicationHost.runVisibility,
+      }),
+    })) as never);
+    const handle = await startStandaloneApplicationHost(input);
+    try {
+      const teamHistory = (vi.mocked(createProcessRunSupervisor).mock.results[0]!.value as { teamRunHistoryService: TeamRunHistoryService })
+        .teamRunHistoryService;
+      await expect(getAgentRunHistoryService().deleteStoredRun("app-agent-run")).rejects.toBeInstanceOf(RunOwnedByApplicationError);
+      await expect(teamHistory.deleteStoredTeamRun("app-team-run")).rejects.toThrow(
+        "This run belongs to Brief Studio. Delete it in Brief Studio, or remove the application to delete its runs.",
+      );
     } finally {
       await handle.close();
     }

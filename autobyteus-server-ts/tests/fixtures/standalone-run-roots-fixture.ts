@@ -9,7 +9,7 @@ import { StandaloneAgentRunRootManager } from "../../src/standalone-agent-run-ro
 import { NO_FILES_RECEIVED, NO_PEER_CHANNEL } from "../helpers/explicit-host-collaborators.js";
 
 /**
- * The standalone run roots of a test process, composed as the general process run supervisor
+ * The standalone run roots of a test process, composed as the `ProcessRunSupervisor`
  * does: every eligible standalone run is owned by its `StandaloneAgentRunRoot`, whose host is
  * activated through the test's own lifecycle. The catalog is empty (no collaborators to bring in).
  */

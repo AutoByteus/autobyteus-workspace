@@ -13,6 +13,7 @@ import { AgentRunHistoryCatalogService } from "../../../src/run-history/services
 import { AgentRunMetadataService } from "../../../src/run-history/services/agent-run-metadata-service.js";
 import { RuntimeKind } from "../../../src/runtime-management/runtime-kind-enum.js";
 import { NO_ELIGIBLE_STANDALONE_RUNS } from "../../helpers/explicit-host-collaborators.js";
+import { NO_ROUTED_RUNS } from "../../helpers/run-routing-fakes.js";
 
 vi.mock("../../../src/agent-definition/services/agent-definition-service.js", () => ({
   AgentDefinitionService: { getInstance: () => ({ getAgentDefinitionById: vi.fn().mockResolvedValue({ name: "Agent One" }) }) },
@@ -40,7 +41,7 @@ const buildService = () => {
     Object.create(StandaloneAgentRunLifecycleService.prototype) as StandaloneAgentRunLifecycleService,
     { activateRunAgent },
   );
-  return new AgentRunService(memoryDir, { standaloneRuns: NO_ELIGIBLE_STANDALONE_RUNS,
+  return new AgentRunService(memoryDir, { ...NO_ROUTED_RUNS, standaloneRuns: NO_ELIGIBLE_STANDALONE_RUNS,
     agentRunManager: agentRunManager as never,
     metadataService,
     historyCatalogService: catalog,

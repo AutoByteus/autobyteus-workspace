@@ -42,7 +42,7 @@ Owns application-authored runtime orchestration after an application backend is 
 - `src/application-orchestration/services/application-run-owners.ts` (which installed app owns a run or folder)
 - `src/application-platform/execution/application-execution-scope.ts`
 - `src/application-platform/execution/application-execution-scope-contracts.ts`
-- `src/application-platform/execution/application-execution-scope-kernel-builder.ts`
+- `src/application-platform/execution/application-execution-profile-builder.ts` (the Application execution profile the scope attaches to the process run manager, autobyteus-80)
 - `src/application-platform/execution/application-execution-shutdown-coordinator.ts`
 - `src/application-platform/runtime/create-application-orchestration-services.ts`
 
@@ -59,7 +59,7 @@ Owns application-authored runtime orchestration after an application backend is 
 
 `ApplicationHandlerContext` exposes three orchestration capabilities:
 
-- `agentExecution.startAgent(...)`, `startAgentTeam(...)`, `sendInput(...)`, `terminate(...)`, `get(...)`, `list(...)`, and `findByLaunchRequestId(...)`
+- `agentExecution.startAgent(...)`, `startAgentTeam(...)`, `sendInput(...)`, `terminate(...)`, `delete(...)` (autobyteus-80), `get(...)`, `list(...)`, and `findByLaunchRequestId(...)`
 - `agentResources.listAvailable(...)` and `getConfigured(...)`
 - `publishedArtifacts.list(runId)` and `readRevision({ runId, revisionId })`
 
@@ -170,22 +170,29 @@ the resolved effective configuration through the shared helpers in
 input each app needs.
 
 Each `ApplicationPlatformRuntime` owns one private `ApplicationExecutionScope`.
-`buildApplicationExecutionScopeKernel(...)` constructs the scope's Agent/Team
-managers, provider factories, task-execution identity capabilities, context-file
-normalizer, run resources, publication/projection services, and scoped Agent
-Tools authority from explicit inputs. The runtime exposes only the scope's
-frozen `agentExecution`, `teamExecution`, `streaming`, `artifacts`, `memory`,
-`toolReadiness`, and `lifecycle` capabilities to orchestration; it does not
-publish its managers through a service locator or process-global fallback.
+The scope owns no run machinery: the applications' runs live in the process's
+one `AgentRunManager` and `AgentTeamRunManager`, built by the
+`ProcessRunSupervisor`, which hands the platform `ApplicationRunAccess` (the run
+services, reads, rows, publisher and the profile attach). `ApplicationExecutionScope.create(...)`
+builds the Application execution profile (`buildApplicationExecutionProfile(...)`:
+the app's provider factories, the scoped Agent Tools authority, the artifact
+relay and the lifecycle observer) and attaches it through
+`ApplicationRunAccess.attachApplicationProfile` in the platform build, before
+binding recovery restores any application run; it detaches the profile when it
+closes, after which an application's run cannot be activated. The runtime
+exposes only the scope's frozen `agentExecution`, `teamExecution`, `streaming`,
+`artifacts`, `memory`, `toolReadiness`, and `lifecycle` capabilities to
+orchestration.
 
 `ApplicationRunBindingLaunchService` remains the business-demand boundary that
 creates a new agent or team run through those capabilities; startup recovery
 only restores runs represented by recorded nonterminal bindings. Construction
-failure unwinds the partially built scope. Shutdown quiesces new work, stops
-Team runs before remaining Agent runs, deactivates scope-owned Agent Tools run-sessions,
-and then closes the scope. General-process runs use a separate supervisor and
-session authority, so they cannot inherit application publication capability or
-application-local definition state.
+failure detaches the profile and closes the authority. Shutdown quiesces new
+work, stops the application team runs (which stop their members) before the
+remaining application agent runs, closes the scoped Agent Tools authority, and
+then detaches the profile; the user's runs keep running. A user's run is built
+with the General profile from its record, so it cannot inherit the application
+publication capability or application-local definition state.
 
 `ApplicationAvailabilityService` owns app-scoped liveness for applications discovered by the bundle layer:
 
@@ -227,6 +234,19 @@ open bindings again. `applicationRunOf` answers `null` for an ended binding's ru
 records, once, how the binding ended (`ended_as`, record D: `FAILED` when the binding was failed at its end, else
 `STOPPED` when its run was still working, else `DONE`), which Agent activity shows for an ended binding.
 
+**Deleting a binding (autobyteus-80 UC-002).** `agentExecution.delete(bindingId)` reaches
+`ApplicationOrchestrationHostService.deleteRunBinding(applicationId, bindingId)` (engine protocol operation
+`agentExecution/delete`, answered `null`). The host looks the binding up in the calling app's own database only, so an
+unknown ID and another app's ID are the same: nothing is found and the call resolves. For a found binding, each step is
+idempotent and in this order: end it if open (`endBinding`, reason `explicit_delete`); remove its runs through the run
+history's application entries (`AgentRunHistoryService.deleteApplicationRun`, `TeamRunHistoryService.deleteApplicationTeamRun`,
+the user's removal without the owner refusal; a run with no history row is already deleted); delete its lookup rows
+(`ApplicationRunLookupStore.deleteBindingLookups`); delete its binding, member and journal rows in one per-app
+transaction (`ApplicationRunBindingStore.deleteBinding`, which asks the journal's owner to delete that launch
+request's events in the same transaction: `deleteLaunchRequestJournalEvents`); tell `RunningApplicationsFeed.agentActivityChanged`. A removal
+the history refuses (the run still live, a run it delegated to still working) rejects the call with its message and
+leaves the binding; the binding rows go last, so a later call finishes a partial delete.
+
 The same global database holds the application folders (record A, `__autobyteus_application_folders`) and the user's
 stop marks (record C, `__autobyteus_user_stopped_applications`). While an app is marked stopped nothing starts its worker:
 lifecycle events wait in the journal until Enter resumes them, and a live published-artifact relay is refused by
@@ -239,12 +259,15 @@ it for applications that leave the catalog (see [Applications](./applications.md
 
 ## Application Run Ownership Lease
 
-Application and General Process runtime owners remain separate. Studio must not
-infer that a persisted run is editable merely because the General manager does
-not currently own it. `ApplicationRunOwnershipService` exposes one read-only
+One run manager runs both the user's and the applications' runs (autobyteus-80
+DEC-007; an app's run carries the Application execution profile). Studio must not
+infer that a persisted run is editable merely because no live run holds it. `ApplicationRunOwnershipService` exposes one read-only
 `hasLiveRunOwnership(...)` port through
 `ApplicationPlatformRuntime.hostManagement.runOwnership`; it exposes no
-Application manager or mutation method.
+Application manager or mutation method. The port's type,
+`LiveApplicationRunOwnershipReader`, lives in
+`runtime-management/domain/application-owned-run.ts`, so run history reads it
+without importing application orchestration.
 
 The ownership read waits for `ApplicationOrchestrationStartupGate` readiness,
 then reconciles the exact run ID with the global lookup and immutable

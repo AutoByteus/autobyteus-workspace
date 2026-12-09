@@ -68,7 +68,7 @@ export async function createRecoveryFixture(postResponse = false) {
     config:new AgentRunConfig({ agentDefinitionId:'test', llmModelIdentifier:'parent', autoExecuteTools:false, runtimeKind:'autobyteus' }) });
   const backend=new AutoByteusAgentRunBackend(context,native,{ isActive:()=>native.isRunning, removeAgent:async()=>{ await native.stop(2); return true; }, tools: stubAutoByteusRunTools() });
   const normalizer=new AgentRunProviderInputNormalizer({ resolve:()=>null });
-  const run=new AgentRun({context,backend,providerInputNormalizer:normalizer});
+  const run=new AgentRun({ executionProfileKind: "general",context,backend,providerInputNormalizer:normalizer});
   // Each input's row as the run publishes it (autobyteus-688 C-3): its content, once per input whatever its recovery.
   const rows:string[]=[];
   run.subscribeToEvents((event:any)=>{ if(event?.eventType==='USER_MESSAGE') rows.push(String(event.payload.content)); });

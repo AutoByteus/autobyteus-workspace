@@ -1,11 +1,10 @@
 import { createCredentialProxyHost, type CredentialProxyHost } from "../credential-proxy/credential-proxy-host.js";
 import type { ListenAddress } from "../server-addressing/listen-address.js";
 import { composeRemoteFiles } from "./remote-files-composition.js";
-import type { ReceivedFilesPlacement } from "../agent-collaboration/execution/remote/transferred-files.js";
-import type { StoredModelOfferCheck } from "../llm-management/services/run-model-selection-service.js";
+import type { ApplicationRunAccess } from "../agent-execution/runtime/application-run-access.js";
+import type { ApplicationRunRemoval } from "../application-orchestration/services/application-orchestration-host-service.js";
 import type { ProviderRelayAccess } from "../credential-proxy/provider-relays/provider-relay-access.js";
 import { setProcessProviderRelayAccess } from "../credential-proxy/provider-relays/provider-relay-process-access.js";
-import type { RunPassRevocation } from "../credential-proxy/run-pass-revocation.js";
 import { NativeCommandShutdown } from "./native-command-shutdown.js";
 import fastify, { LogController, type FastifyInstance } from "fastify";
 import { installClientConnectionClose } from "../shutdown/client-connection-close.js";
@@ -34,8 +33,6 @@ import {
   createAgentToolsMcpHost,
   type AgentToolsMcpHost,
 } from "../agent-tools/mcp/agent-tools-mcp-host.js";
-import type { ScopedAgentToolMcpSessionAuthority } from "../agent-tools/mcp/agent-tool-mcp-session-authority.js";
-import { getGeneralProcessPublishedArtifactPublisher } from "../services/published-artifacts/published-artifact-publication-service.js";
 import { StudioRunModelConfigService } from "../run-history/services/studio-run-model-config-service.js";
 import { createStudioPackageServices } from "./studio-package-services.js";
 import { composeStudioRemoteCollaboration, createLateRemoteCollaborationBinding, type LateRemoteCollaborationBinding } from "./remote-collaboration-composition.js";
@@ -44,7 +41,7 @@ import { composeComputers } from "./computer-composition.js";
 import { createCollaborationRootResolver } from "./collaboration-root-resolver.js";
 import { composeRunningAgents } from "./running-agents-composition.js";
 import { RunOwnAgentsReader } from "../run-history/store/run-own-agents-reader.js";
-import { composeCollaboration, composeTaskSide, type Collaboration, type TaskSide } from "./collaboration-composition.js";
+import { composeCollaboration, composeTaskSide, type Collaboration } from "./collaboration-composition.js";
 import { ClosedDelegations } from "../remote-collaboration/inbound/closed-delegations.js";
 import type { RootExecutionIdentity } from "../agent-collaboration/execution/domain/root-execution-identity.js";
 import { createAgentStreamHandler } from "../services/agent-streaming/agent-stream-handler.js";
@@ -53,9 +50,9 @@ import { RestartReminderService } from "../restart-resume/restart-reminder-servi
 import { restartReminderRecordPath } from "../restart-resume/restart-reminder-record.js";
 import { getStandaloneAgentRunRootManager } from "../standalone-agent-run-root/services/standalone-agent-run-root-manager.js";
 import {
-  createGeneralProcessRunSupervisor,
-  type GeneralProcessRunSupervisor,
-} from "../agent-execution/runtime/general-process-run-supervisor.js";
+  createProcessRunSupervisor,
+  type ProcessRunSupervisor,
+} from "../agent-execution/runtime/process-run-supervisor.js";
 import {
   createHostDefinitionServices,
   type HostDefinitionServices,
@@ -66,10 +63,7 @@ import {
   getModelCatalogService,
   type ModelCatalogService,
 } from "../llm-management/services/model-catalog-service.js";
-import {
-  RunModelSelectionService,
-  type RunModelSelectionValidator,
-} from "../llm-management/services/run-model-selection-service.js";
+import { RunModelSelectionService } from "../llm-management/services/run-model-selection-service.js";
 import { getModelAvailabilityService } from "../llm-management/services/model-availability-service.js";
 import { getLlmProviderService } from "../llm-management/llm-providers/services/llm-provider-service.js";
 import { getCodexAppServerClientManager } from "../runtime-management/codex/client/codex-app-server-client-manager.js";
@@ -77,10 +71,7 @@ import { LLMFactory } from "autobyteus-ts/llm/llm-factory.js";
 import type { WorkspaceManager } from "../workspaces/workspace-manager.js";
 import type { AgentProviderFactoryBuilder } from "../agent-execution/providers/agent-provider-factory-builder.js";
 import { createProcessAgentProviderFactoryBuilder } from "./create-process-agent-provider-factory-builder.js";
-import {
-  createContextFilePathEnvironment,
-  type ContextFilePathEnvironment,
-} from "../context-files/domain/context-file-path-environment.js";
+import { createContextFilePathEnvironment } from "../context-files/domain/context-file-path-environment.js";
 import { getActiveCollaborationRootDirectory } from "../agent-collaboration/execution/services/active-collaboration-root-directory.js";
 import { composeAgentPackageDefinitionFeed, type AgentPackageDefinitionFeed } from "./agent-package-definition-feed-composition.js";
 import { closeStudioProcessResources, stopStudioFileWatchesForProcessExit, type StudioApiHandle } from "./studio-process-resources.js";
@@ -125,19 +116,15 @@ const createStudioApplicationServices = (input: {
   agentToolsMcpHost: AgentToolsMcpHost;
   agentProviderFactoryBuilder: AgentProviderFactoryBuilder;
   workspaceManager: WorkspaceManager;
-  contextFilePathEnvironment: ContextFilePathEnvironment;
   modelCatalogService: ModelCatalogService;
-  modelSelectionValidator: RunModelSelectionValidator & StoredModelOfferCheck;
   providerRelayAccess: ProviderRelayAccess;
-  runPasses: RunPassRevocation;
-  taskSide: TaskSide;
+  applicationRunAccess: ApplicationRunAccess;
+  applicationRunRemoval: ApplicationRunRemoval;
   remote: LateRemoteCollaborationBinding;
-  receivedFiles: ReceivedFilesPlacement;
 }) => {
   const applicationRuntime = buildApplicationPlatformRuntime({
-    appConfig: input.appConfig, delegationIndex: input.taskSide.tree, viewStreams: input.taskSide.viewStreams, taskRecords: input.taskSide.taskRecords,
-    contextFilePathEnvironment: input.contextFilePathEnvironment,
-    bundleService: input.packages.bundleService,
+    appConfig: input.appConfig, applicationRunAccess: input.applicationRunAccess,
+    applicationRunRemoval: input.applicationRunRemoval, bundleService: input.packages.bundleService,
     agentDefinitionService: input.definitions.agentDefinitionService,
     agentTeamDefinitionService: input.definitions.agentTeamDefinitionService,
     agentToolMcpSessionAuthorities: input.agentToolsMcpHost.sessionAuthorities,
@@ -145,11 +132,8 @@ const createStudioApplicationServices = (input: {
     workspaceManager: input.workspaceManager,
     runtimeAvailabilityService: getRuntimeAvailabilityService(),
     modelCatalogService: input.modelCatalogService,
-    modelSelectionValidator: input.modelSelectionValidator,
-    // The studio's application launches get its provider relays and end their passes through the same host.
-    providerRelayAccess: input.providerRelayAccess,
-    runPasses: input.runPasses,
-    remoteChannel: input.remote.channel, peerDiscovery: input.remote.discovery, receivedFiles: input.receivedFiles,
+    // The studio's application launches get its provider relays (their passes end with the process's run machinery).
+    providerRelayAccess: input.providerRelayAccess, peerDiscovery: input.remote.discovery,
     modelAvailabilityService: getModelAvailabilityService(),
     llmProviderService: getLlmProviderService(),
     codexClientManager: getCodexAppServerClientManager(),
@@ -195,13 +179,13 @@ export const buildStudioServer = async (input: {
   }
   let agentToolsMcpHost: AgentToolsMcpHost | null = null;
   let credentialProxyHost: CredentialProxyHost | null = null;
-  let generalProcessAuthority: ScopedAgentToolMcpSessionAuthority | null = null;
-  let generalProcessRunSupervisor: GeneralProcessRunSupervisor | null = null;
+  let processRunSupervisor: ProcessRunSupervisor | null = null;
   let platformNotices: PlatformNoticeSources | null = null;
   let updateNotifications: UpdateNotifications | null = null;
   let studioApiHandle: StudioApiHandle | null = null;
   let agentRuntimeStatus: AgentRuntimeStatusHandle | null = null;
   let applicationRuntime: ApplicationPlatformRuntime | null = null;
+  let releaseApplicationHost: (() => void) | null = null;
   let releaseRemoteCollaboration: (() => void) | null = null;
   let collaboration: Collaboration | null = null;
   let nodeAccess: NodeAccess | null = null;
@@ -214,6 +198,7 @@ export const buildStudioServer = async (input: {
   const closeProcessResources = async (): Promise<void> => {
     if (processResourcesClosed) return;
     processResourcesClosed = true;
+    releaseApplicationHost?.(); // after the platform stopped (autobyteus-80 AR-013)
     await extensions?.stopAll();
     await privateNetwork?.close();
     await episodicCatalog?.stop();
@@ -228,8 +213,7 @@ export const buildStudioServer = async (input: {
       agentPackageDefinitionFeed,
       agentToolsMcpHost,
       credentialProxyHost,
-      generalProcessAuthority,
-      generalProcessRunSupervisor,
+      processRunSupervisor,
       platformNotices,
       updateNotifications,
       studioApiHandle,
@@ -272,16 +256,6 @@ export const buildStudioServer = async (input: {
     });
     const modelCatalogService = getModelCatalogService();
     const modelSelectionValidator = new RunModelSelectionService(modelCatalogService, getModelAvailabilityService());
-    const generalAssembly = agentToolsMcpHost.sessionAuthorities.begin({
-      scopeIdentity: "general-process",
-    });
-    generalProcessAuthority = generalAssembly.complete({
-      executionCapabilities: {
-        publishedArtifactPublisher: getGeneralProcessPublishedArtifactPublisher(),
-        applicationAgentTools: null,
-      },
-      assertExecutionCapabilitiesReady: () => undefined,
-    });
     // autobyteus-461 SR-047 steps 1–2: the Task records, the tree, the run side's records (steps 4–8 follow the run services).
     const taskSide = await composeTaskSide({ appDataDir: input.appConfig.getAppDataDir(), memoryDir: input.appConfig.getMemoryDir() });
     // autobyteus-493: the run services (steps 3–8) tell the episodic catalogs about deletes; they start after step 8.
@@ -308,7 +282,7 @@ export const buildStudioServer = async (input: {
       journals: getWorkJournalService(),
       readPending: readPendingRuntimeHandover,
     });
-    generalProcessRunSupervisor = createGeneralProcessRunSupervisor({
+    processRunSupervisor = createProcessRunSupervisor({
       memoryDir: input.appConfig.getMemoryDir(),
       contextFilePathEnvironment,
       agentDefinitionService: hostDefinitionServices.agentDefinitionService,
@@ -317,7 +291,7 @@ export const buildStudioServer = async (input: {
       definitionAdmissionService: hostDefinitionServices.definitionAdmissionService,
       workspaceManager,
       agentProviderFactoryBuilder,
-      agentToolMcpSessionAuthority: generalProcessAuthority,
+      agentToolMcpSessionAuthorities: agentToolsMcpHost.sessionAuthorities,
       integrationRunAccess: credentialProxyHost.runAccess,
       providerRelayAccess: credentialProxyHost.providerRelayAccess,
       runPasses: credentialProxyHost.runPasses,
@@ -332,19 +306,18 @@ export const buildStudioServer = async (input: {
       remoteChannel: remote.channel, peerDiscovery: remote.discovery,
       receivedFiles: files.receivedFiles, applicationHost: applicationRuns,
     });
-    generalProcessAuthority = null;
     // One root resolution for inbound remote messages and restart resume (autobyteus-285 D5).
     const rootResolver = createCollaborationRootResolver({ standaloneRoots: getStandaloneAgentRunRootManager(),
-      teamRuns: generalProcessRunSupervisor.teamRunService, orgRuns: generalProcessRunSupervisor.agentOrgRunService });
+      teamRuns: processRunSupervisor.teamRunService, orgRuns: processRunSupervisor.agentOrgRunService });
     // autobyteus-492: this node's running agents, used by the peer receiver and gateway and by messages between runs.
     const running = composeRunningAgents({ memoryDir: input.appConfig.getMemoryDir(), tempWorkspaceDir: input.appConfig.getTempWorkspaceDir(),
-      activeRoots: getActiveCollaborationRootDirectory(), runs: generalProcessRunSupervisor, agentDefinitions: hostDefinitionServices.agentDefinitionService });
+      activeRoots: getActiveCollaborationRootDirectory(), runs: processRunSupervisor, agentDefinitions: hostDefinitionServices.agentDefinitionService });
     const remoteCollaboration = composeStudioRemoteCollaboration({
       appDataDir: input.appConfig.getAppDataDir(), memoryDir: input.appConfig.getMemoryDir(),
       tempWorkspaceDir: input.appConfig.getTempWorkspaceDir(),
-      agentRuns: generalProcessRunSupervisor.agentRunService,
-      teamRuns: generalProcessRunSupervisor.teamRunService,
-      orgRuns: generalProcessRunSupervisor.agentOrgRunService,
+      agentRuns: processRunSupervisor.agentRunService,
+      teamRuns: processRunSupervisor.teamRunService,
+      orgRuns: processRunSupervisor.agentOrgRunService,
       rootResolver,
       running,
       receivedFiles: files.receivedFiles,
@@ -357,8 +330,8 @@ export const buildStudioServer = async (input: {
     remote.bind(remoteCollaboration.services);
     // autobyteus-461 SR-047 steps 4–8: the Task service, delegation and messages between runs, the views' owners, their consumers.
     const currentCollaboration = collaboration = await composeCollaboration({ memoryDir: input.appConfig.getMemoryDir(), taskSide,
-      runs: generalProcessRunSupervisor, rootResolver, activeRoots: getActiveCollaborationRootDirectory(), remoteChannel: remote.channel, episodicCatalog: deletedRuns,
-      outgoingFiles: files.outgoingFiles, running, closedDelegations, applicationRunVisibility: applicationRuns.runVisibility });
+      runs: processRunSupervisor, rootResolver, activeRoots: getActiveCollaborationRootDirectory(), remoteChannel: remote.channel, episodicCatalog: deletedRuns,
+      outgoingFiles: files.outgoingFiles, running, closedDelegations, applicationHost: applicationRuns });
     // autobyteus-587 RF-10: the startup sweep of received files no run uses and of uploads abandoned for 24 hours.
     void files.receivedFiles.sweep().catch((error: unknown) =>
       console.warn(`Received files were not swept at startup: ${error instanceof Error ? error.message : String(error)}`));
@@ -366,32 +339,24 @@ export const buildStudioServer = async (input: {
     // autobyteus-437: the node access gate (every request needs a credential) and its credential services.
     const currentNodeAccess = nodeAccess = await startNodeAccess({ appDataDir: input.appConfig.getAppDataDir(), remoteCollaboration: remoteCollaboration.services, listen: input.listen });
     const restartResume = composeRestartResume({ appDataDir: input.appConfig.getAppDataDir(), rootResolver, tree: taskSide.tree, closedTasks: taskSide.closedTasks,
-      orgHistory: generalProcessRunSupervisor.agentOrgRunHistoryCatalogService, reminders: restartReminders,
+      orgHistory: processRunSupervisor.agentOrgRunHistoryCatalogService, reminders: restartReminders,
       running: running.runningAgents, runFiles: new RunOwnAgentsReader(input.appConfig.getMemoryDir()) });
     const applicationServices = createStudioApplicationServices({
-      appConfig: input.appConfig, taskSide,
-      packages,
-      definitions: hostDefinitionServices,
-      agentToolsMcpHost,
-      agentProviderFactoryBuilder,
-      workspaceManager,
-      contextFilePathEnvironment,
-      modelCatalogService,
-      modelSelectionValidator,
-      providerRelayAccess: credentialProxyHost.providerRelayAccess,
-      runPasses: credentialProxyHost.runPasses,
-      remote,
-      receivedFiles: files.receivedFiles,
+      appConfig: input.appConfig, packages, definitions: hostDefinitionServices, agentToolsMcpHost, agentProviderFactoryBuilder,
+      workspaceManager, modelCatalogService, providerRelayAccess: credentialProxyHost.providerRelayAccess,
+      applicationRunAccess: processRunSupervisor.applicationRunAccess,
+      applicationRunRemoval: currentCollaboration.applicationRunRemoval, remote,
     });
     const currentApplicationRuntime = applicationServices.applicationRuntime;
-    applicationRuntime = currentApplicationRuntime; applicationRuns.bind(currentApplicationRuntime.hostManagement);
+    applicationRuntime = currentApplicationRuntime;
+    releaseApplicationHost = applicationRuns.bind(currentApplicationRuntime.hostManagement);
     const runModelConfigService = new StudioRunModelConfigService({
       modelSelectionService: modelSelectionValidator,
       applicationRunOwnership: currentApplicationRuntime.hostManagement.runOwnership,
-      agentResumeConfigService: generalProcessRunSupervisor.agentRunResumeConfigService,
-      teamResumeConfigService: generalProcessRunSupervisor.teamRunHistoryService,
-      agentRunService: generalProcessRunSupervisor.agentRunService,
-      teamRunService: generalProcessRunSupervisor.teamRunService,
+      agentResumeConfigService: processRunSupervisor.agentRunResumeConfigService,
+      teamResumeConfigService: processRunSupervisor.teamRunHistoryService,
+      agentRunService: processRunSupervisor.agentRunService,
+      teamRunService: processRunSupervisor.teamRunService,
       launchSaved: (run) => currentCollaboration.rowChanged(run),
     });
     studioApiHandle = configureStudioApplicationApiServices({
@@ -405,19 +370,16 @@ export const buildStudioServer = async (input: {
       agentDefinitionService: hostDefinitionServices.agentDefinitionService,
       agentTeamDefinitionService: hostDefinitionServices.agentTeamDefinitionService,
       agentOrgDefinitionService: hostDefinitionServices.agentOrgDefinitionService,
-      agentRunService: generalProcessRunSupervisor.agentRunService,
-      teamRunService: generalProcessRunSupervisor.teamRunService,
-      agentOrgRunService: generalProcessRunSupervisor.agentOrgRunService,
+      agentRunService: processRunSupervisor.agentRunService,
+      teamRunService: processRunSupervisor.teamRunService,
+      agentOrgRunService: processRunSupervisor.agentOrgRunService,
       definitionAdmissionService: hostDefinitionServices.definitionAdmissionService,
-      collaborationRootHistoryService: generalProcessRunSupervisor.collaborationRootHistoryService,
+      collaborationRootHistoryService: processRunSupervisor.collaborationRootHistoryService,
       runModelConfigService,
       runTree: currentCollaboration.runTree, delegatedRunAgents: currentCollaboration.delegatedRunAgents,
       runViewStreams: taskSide.viewStreams,
     });
-    agentRuntimeStatus = composeAgentRuntimeStatus({
-      codexClientManager: getCodexAppServerClientManager(),
-      applicationActiveAgentRuns: currentApplicationRuntime.hostManagement.activeAgentRuns,
-    });
+    agentRuntimeStatus = composeAgentRuntimeStatus({ codexClientManager: getCodexAppServerClientManager() });
     // autobyteus-32: the node's Model Routing (it reads the runtime report composed just above).
     releaseModelRouting = composeModelRouting({ appDataDir: input.appConfig.getAppDataDir(), modelSelectionValidator }).close;
     // autobyteus-646: the usage-limit switch, once the roots and Model Routing are composed.
@@ -472,12 +434,13 @@ export const buildStudioServer = async (input: {
       );
       await registerWebsocketRoutes(app, {
         lifecycleReadiness: currentApplicationRuntime.lifecycle, application: currentApplicationRuntime.realtime,
-        agentOrgRunService: generalProcessRunSupervisor.agentOrgRunService,
-        teamRunService: generalProcessRunSupervisor.teamRunService, standaloneRoots: generalProcessRunSupervisor.standaloneRootManager,
+        agentOrgRunService: processRunSupervisor.agentOrgRunService,
+        teamRunService: processRunSupervisor.teamRunService, standaloneRoots: processRunSupervisor.standaloneRootManager,
         agentPackageDefinitionChangeHub: agentPackageDefinitionFeed.hub,
         views: currentCollaboration.views, runStatus: currentCollaboration.runStatus, pageTokens,
         remoteChannel: remoteCollaboration.services.client,
-        agentStreamHandler: createAgentStreamHandler(generalProcessRunSupervisor.agentRunCommandCoordinator), computers: computers.manager,
+        agentStreamHandler: createAgentStreamHandler(processRunSupervisor.agentRunCommandCoordinator, applicationRuns.runVisibility),
+        applicationRunOwners: applicationRuns.runVisibility, computers: computers.manager,
       });
       await registerGraphql(app, { extensions: nodeExtensions });
       // Last preClose hook: after the native drain and the WebSocket plugin's client close (AR-003).

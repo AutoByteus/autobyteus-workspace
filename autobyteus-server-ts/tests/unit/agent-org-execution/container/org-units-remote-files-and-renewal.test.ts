@@ -5,7 +5,7 @@ import path from "node:path";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { AgentInputUserMessage } from "autobyteus-ts/agent/message/agent-input-user-message.js";
 import { SenderType } from "autobyteus-ts/agent/sender-type.js";
-import { createGeneralProcessRunSupervisor } from "../../../../src/agent-execution/runtime/general-process-run-supervisor.js";
+import { createProcessRunSupervisor } from "../../../../src/agent-execution/runtime/process-run-supervisor.js";
 import { AgentRunPlatformNotices } from "../../../../src/agent-execution/domain/agent-run-platform-notices.js";
 import { readPendingRuntimeHandover } from "../../../../src/agent-memory/services/runtime-handover-reader.js";
 import { RuntimeSwitchRecorder } from "../../../../src/agent-memory/services/runtime-switch-recorder.js";
@@ -29,6 +29,8 @@ import {
   FRESH_SESSION, HANDOVER_NOTICE_START, LOST_SESSION, lostSessionClaudeFactory, providerFactoriesWith, seedEarlierWork,
 } from "../../../helpers/session-renewal-wiring.js";
 import { UNUSED_AUTOMATIC_SWITCH } from "../../../helpers/runtime-switch-fakes.js";
+import { stubAgentToolMcpSessionAuthorities } from "../../../helpers/agent-tool-mcp-run-sessions-stub.js";
+import { NO_APPLICATION_HOST } from "../../../helpers/run-routing-fakes.js";
 
 vi.mock("../../../../src/run-history/services/root-run-package-readiness-index.js", () => ({
   RootRunPackageReadinessIndex: class { assertAdmitted = async () => undefined; },
@@ -134,7 +136,7 @@ describe("SR-016 (599): an Org unit whose saved runtime session is gone is renew
   const supervisor = (claude: unknown) => {
     const runSessions = { activateForRun: vi.fn(), deactivateForRun: vi.fn(() => 0) };
     const teamChangeNotices = new TeamChangeNoticeSource();
-    return createGeneralProcessRunSupervisor({
+    return createProcessRunSupervisor({
       memoryDir: path.join(root, "memory"),
       contextFilePathEnvironment: { appDataDir: root, baseUrl: "http://localhost:8000" },
       agentDefinitionService: { getAgentDefinitionById: EXISTING_AGENT_DEFINITIONS.getAgentDefinitionById, getDefinitionById: vi.fn(async () => null) } as never,
@@ -143,7 +145,7 @@ describe("SR-016 (599): an Org unit whose saved runtime session is gone is renew
       definitionAdmissionService: { scan: vi.fn(async () => []) } as never,
       workspaceManager: { ensureWorkspaceByRootPath: vi.fn(async () => ({ workspaceId: "workspace-1" })), getWorkspaceById: vi.fn(() => null) } as never,
       agentProviderFactoryBuilder: { createForExecution: vi.fn(() => providerFactoriesWith(claude)) },
-      agentToolMcpSessionAuthority: { scopeIdentity: "general-process", runSessions, assertReady: vi.fn(), blockNewSessions: vi.fn(), close: vi.fn() } as never,
+      agentToolMcpSessionAuthorities: stubAgentToolMcpSessionAuthorities(runSessions),
       integrationRunAccess: null, providerRelayAccess: null, runPasses: null,
       remoteChannel: () => null, receivedFiles: NO_FILES_RECEIVED as never, peerDiscovery: OFF_DISCOVERY,
       modelSelectionValidator: { validate: vi.fn(), validateMany: vi.fn(), listOptions: vi.fn(), listOptionsMany: vi.fn(), storedModelOffer: OFFERED_STORED_MODEL_OFFER } as never,
@@ -154,6 +156,7 @@ describe("SR-016 (599): an Org unit whose saved runtime session is gone is renew
         new RuntimeHandoverNoticeService({ journals: getWorkJournalService(), readPending: readPendingRuntimeHandover }), teamChangeNotices,
       ]),
       runtimeSwitching: { memory: new RuntimeSwitchRecorder() },
+      applicationHost: NO_APPLICATION_HOST,
     });
   };
 

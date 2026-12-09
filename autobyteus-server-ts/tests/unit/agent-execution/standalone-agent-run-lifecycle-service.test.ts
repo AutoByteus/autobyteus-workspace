@@ -19,6 +19,8 @@ import type { StandaloneRunCommandPort } from "../../../src/agent-execution/serv
 import { PreviousRuntimeReleasePendingError } from "../../../src/agent-execution/errors.js";
 import type { RuntimeSwitching } from "../../../src/agent-execution/domain/runtime-switch-memory-port.js";
 import { EXISTING_AGENT_DEFINITIONS, NO_ELIGIBLE_STANDALONE_RUNS, OFFERED_STORED_MODEL_CHECKS, OFFERED_STORED_MODEL_OFFER, OFFERED_STORED_MODELS } from "../../helpers/explicit-host-collaborators.js";
+import { factoriesOf, testExecutionProfile } from "../../fixtures/agent-run-execution-profile-fixtures.js";
+import { NO_ROUTED_RUNS } from "../../helpers/run-routing-fakes.js";
 
 vi.mock("../../../src/run-history/services/root-run-package-readiness-index.js", () => ({
   RootRunPackageReadinessIndex: class { assertAdmitted = async () => undefined; },
@@ -159,7 +161,7 @@ const exactCommandCoordinator = (
   current: ReturnType<typeof harness>,
   standaloneRuns: StandaloneRunCommandPort = rootCommandPort(current),
 ): AgentRunCommandCoordinator => {
-  const agentRunService = new AgentRunService("/unused", { standaloneRuns: NO_ELIGIBLE_STANDALONE_RUNS,
+  const agentRunService = new AgentRunService("/unused", { ...NO_ROUTED_RUNS, standaloneRuns: NO_ELIGIBLE_STANDALONE_RUNS,
     agentRunManager: current.agentRunManager as never,
     metadataService: current.metadataService as never,
     historyCatalogService: current.historyCatalogService as never,
@@ -834,27 +836,26 @@ describe("StandaloneAgentRunLifecycleService previous runtime release", () => {
       backends.push(backend);
       return backend;
     });
-    const unavailable = { createBackend: vi.fn(), restoreBackend: vi.fn() };
     const noop = { attachToRun: vi.fn(() => vi.fn()) };
     const memoryRecorder = { attachToRun: vi.fn(() => vi.fn()), onUserMessageForwarded: vi.fn() };
     const runSessions = { deactivateForRun: vi.fn(() => 0) };
     const activationRegistry = new AgentRunActivationRegistry(new AgentRunResourceManager({
-      runSessions, runFileChangeService: noop as never, publishedArtifactRelayService: noop as never,
-      memoryRecorder: memoryRecorder as never, streamSequences: { attachToRun: vi.fn(() => vi.fn()) }, workJournalUpdater: noop as never,
+      runFileChangeService: noop as never,
+      memoryRecorder: memoryRecorder as never,
+      streamSequences: { attachToRun: vi.fn(() => vi.fn()) },
+      workJournalUpdater: noop as never,
       mcpServerInstances: { cleanupMcpServerInstancesForAgent: async () => undefined },
+      runPasses: null,
     }));
     const manager = new AgentRunManager({
-      autoByteusBackendFactory: testBackendFactory(unavailable) as never,
-      codexBackendFactory: testBackendFactory({ createBackend: vi.fn(), restoreBackend }) as never,
-      claudeBackendFactory: testBackendFactory(unavailable) as never,
-      agyBackendFactory: testBackendFactory(unavailable) as never,
-      grokBackendFactory: testBackendFactory(unavailable) as never,
-      deepSeekHarnessBackendFactory: testBackendFactory(unavailable) as never,
+      general: testExecutionProfile({ runSessions }),
       activationRegistry,
-      memoryRecorder: memoryRecorder as never,
       providerInputNormalizer: { normalizeForProvider: (dispatch) => dispatch },
-      agentToolMcpRunSessionDeactivator: runSessions,
+      runPasses: null,
     });
+    // The run is an application's (autobyteus-80): it runs with the Application profile the platform attaches.
+    manager.attachApplicationProfile(testExecutionProfile({ kind: "application", runSessions,
+      factories: factoriesOf({ codex: testBackendFactory({ createBackend: vi.fn(), restoreBackend }) as never }) }));
     const service = new StandaloneAgentRunLifecycleService("/unused", {
       storedModelChecks: OFFERED_STORED_MODEL_CHECKS,
       agentRunManager: manager,

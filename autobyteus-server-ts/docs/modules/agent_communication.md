@@ -264,7 +264,9 @@ run of this node goes from root to root:
 4. an unrelated message goes the same way only while the receiver runs
    (`RunningAgents.rootOf`, from each root's own live statuses), in its active
    root (`CollaborationRootResolver.resolveActive`, never restored): a stopped run
-   is not woken, and the router answers "not running". The receiver's accept publishes
+   is not woken, and the router answers "not running". An application's run is
+   not running for these messages (`RunningAgents` leaves it out, and the router
+   asks `RunningAgents.isOutsideCollaboration` before a direct post; autobyteus-80). The receiver's accept publishes
    it as `unrelated`: since autobyteus-565 it is in the view of each of the two runs that
    is an Agent run (its Messages) and in no Team, Org or ancestor view (492's DEC-014
    kept there), like a message with another node; both agents' conversations and both
