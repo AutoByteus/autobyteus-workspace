@@ -6,6 +6,7 @@
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | SR-001 | Requirements | Initial coherent baseline (Task autobyteus-80) | N/A | N/A | Approved (within the direction; DEC-004 open with the user) | BEH-001…007, REQ-001…009, AC-001…011 | Requirements approved; design next |
 | SR-002 | Design | Architecture design complete | N/A | Requirements approved, no design | Design Ready; Architecture Design Complete (Large / High) | All; evidence-only updates to ASM-001 and UNK-001/002 | Sent to architecture review |
+| SR-003 | Requirements + Design | User scope change DEC-007: one run machinery for app and user runs | N/A | SR-002 Ready, in review | Requirements Draft (REQ-010 pending); SR-002 design Needs Revision; review paused | UC-006 (new); REQ-005, REQ-006 realization | In progress |
 
 ## Revision Entries
 
@@ -54,3 +55,11 @@
 - Downstream impact: none yet
 - Remaining gaps: DEC-004 (release order) open with the user; it governs delivery only
 - Next action: architecture review
+
+### SR-003 — One run machinery for application and user runs (in progress)
+
+- Phase and classification: Requirement change by the user (scope) → Design Impact
+- Triggering evidence: conversation 2026-12-09 07:30 CET; the user, after my assessment that the separate copy is heavier than needed: "if you're able to see a cleaner architecture, why not?", "in this ticket, right? … Why as a follow-up?"
+- Prior authoritative status: SR-002 design Ready, sent to `/architecture_reviewer`
+- Current status: review paused (message to `/architecture_reviewer`, 2026-12-09 07:30 CET); requirements Draft for the added scope; SR-002's status part (NodeLiveRuns) to be replaced; deletion contract (SDK, Lead Radar) expected unchanged
+- Next action: investigate the single-copy design (per-run backend settings, Stop of one app, platform restart/update and recovery, the user's runs unaffected), write REQ-010 and ACs, revise the design, reclassify, hand off as SR-003

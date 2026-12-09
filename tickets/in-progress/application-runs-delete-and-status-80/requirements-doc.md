@@ -2,7 +2,7 @@
 
 ## Document Status
 
-- Status: `Approved` (intended behavior; DEC-004, the release order, is open with the user and does not change it)
+- Status: `Draft` (SR-003 in progress: the user widened the scope on 2026-12-09 with DEC-007; REQ-010 and its acceptance criteria are written after the refactor investigation, then approved. SR-001's REQ-001…009 stay approved)
 - Current solution revision ID: `SR-001`
 - Package identifier: `application-runs-delete-and-status-80`
 - Request / ticket: Project Task `autobyteus-80`
@@ -54,6 +54,7 @@
 | UC-003 | The Runs list's delete of an installed app's run explains where to delete it | SCN-004 |
 | UC-004 | The run view and Runs list show an application's agent or team run's real, live status | SCN-005, SCN-006 |
 | UC-005 | The application ↔ platform boundary for run lifecycle is documented for app developers | SCN-003 |
+| UC-006 | The node runs an application's agent and team runs with the same run machinery as the user's own runs; each run carries the rules of whoever started it (DEC-007) | SCN-005, SCN-006 (to be extended) |
 
 ### Out Of Scope
 
@@ -186,6 +187,7 @@ None.
 | DEC-004 | Releases needed to finish the ticket (delivery order; no effect on intended behavior) | Lead Radar builds only on the published SDK; RELEASE.md: an SDK change ships after an AutoByteus release that carries it | (a) After the platform merge: an AutoByteus beta, then SDK 0.1.3 on npm, then Lead Radar merged on main (no Lead Radar release); (b) same plus a Lead Radar release and listing entry; (c) merge the platform only, Lead Radar waits until a later beta | Recommend (a): it is the shortest path to "merged" for both repositories; a Lead Radar release stays a separate yes. The beta and the npm publish are public and cannot be taken back. | User | Needs user |
 | DEC-005 | Fix the Runs list row status and team runs too? | Consistency | Header only vs every place the status of an app run is shown | Every place: the header, the live view, the Runs list row, team and member statuses; one cause, one fix. | Solution Designer | Decided |
 | DEC-006 | What does deleting a run remove? | Completeness | — | Same as the user's own delete of a run (run folder with conversation, traces, work journal; history row; memory-search entry; ad-hoc Tasks from it), plus the binding and its pending events. Not the app's shared workspace files (not per run). | Solution Designer | Decided |
+| DEC-007 | Keep the application scope's separate copy of the run machinery, or run application runs on the same machinery as the user's own runs, in this ticket? | The separate copy is why every status view missed app runs (A-01…A-09) and why the delete safety check knows only the user's runs; a follow-up would mean building workaround code now and removing it later | (a) keep the copy, add a shared live-run lookup (SR-002); (b) one copy, each run carrying its starter's rules (tools, integrations, Stop of an app), in this ticket; (c) (b) as a later ticket | The user's words (2026-12-09 07:30 CET): "if you're able to see a cleaner architecture, why not?" and "in this ticket, right? … Why as a follow-up?" Decided (b). The Solution Designer first verifies the single-copy design (per-run backend settings, Stop of one app, platform restart/update, the user's own runs unaffected) and reports if it does not hold | User | Decided |
 
 ## Traceability
 
