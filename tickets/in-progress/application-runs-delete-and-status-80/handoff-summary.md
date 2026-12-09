@@ -16,7 +16,7 @@
 - Ticket branch `autobyteus-80-application-run-lifecycle`: code `db89ac26d3`, tests `5d4ed954e3`, review record `fc7ef334b6`; latest base `4c02f94631` merged as `9fe7feff81` (merge, no conflicts; incoming: `README.md` and one image only).
 - Post-integration checks: see `release-deployment-report.md` (both typechecks at baseline, `tests/architecture`, `scripts/tests`, Dockerfile checks, licensing, hygiene, Secret Gate, SDK `verify` run on the pushed branch).
 - Verification: from the evidence, every acceptance criterion proven (table in `release-deployment-report.md`); no user check needed.
-- Finalization: the platform change is merged into `personal` (commit in `release-deployment-report.md`).
+- Finalization: the platform change is merged into `personal` as `fda5669b25` (`--no-ff`, Secret Gate passed, SDK `verify` passed on it); the user's checkout is fast-forwarded.
 - Lead Radar branch `autobyteus-80-delete-searches` (`961567b`, 3 commits ahead of `main`): not merged in this round, by DEC-004's order.
 
 ## What Remains (DEC-004 release order; each public step confirmed with the user right before it happens)

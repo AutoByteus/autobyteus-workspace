@@ -86,7 +86,7 @@
 - More evidence requested: `None`
 - User check needed: `No` (every user-facing criterion proven in the browser against built nodes, with screenshots and DOM states)
 - Accepted unverified risks (`DEC-*`): `None`
-- Re-verification after later re-integration: @@REVERIFY@@
+- Re-verification after later re-integration: `Not needed`: `origin/personal` was still `4c02f94631` at the merge (no new commits after verification)
 
 ## Release Decision
 
@@ -115,29 +115,29 @@
 
 - Bootstrap context source: the ticket worktree's branch config (`branch.autobyteus-80-application-run-lifecycle.merge = refs/heads/personal`) and RELEASE.md Finalization Target
 - Ticket branch: `autobyteus-80-application-run-lifecycle`
-- Ticket branch commit result: @@BRANCHCOMMIT@@
-- Ticket branch push result: @@BRANCHPUSH@@
+- Ticket branch commit result: `Completed`: `7f7fe9b7c3` (docs sync, reports, evidence) on the merge `9fe7feff81`; this record commit follows on `personal` and the branch is fast-forwarded to it
+- Ticket branch push result: `Completed`: `origin/autobyteus-80-application-run-lifecycle` at `9fe7feff81` (for the SDK dry run), then `7f7fe9b7c3`; Secret Gate passed before each push (58, then 59 commits)
 - Finalization target remote: `origin`
 - Finalization target branch: `personal`
-- Target advanced after verification / acceptance: @@TARGETADV@@
-- Delivery-owned edits protected before re-integration: @@PROTECT@@
-- Re-integration before final merge result: @@REINT@@
-- Target branch update result: @@TARGETUPD@@
-- Merge into target result: @@MERGE@@
-- Push target branch result: @@PUSH@@
-- User's checkout of the target branch (`/home/autobyteus/workspace/autobyteus-workspace`): @@USERCHECKOUT@@
-- Repository finalization status: @@FINSTATUS@@
-- Blocker: @@FINBLOCKER@@
+- Target advanced after verification / acceptance: `No` (`origin/personal` = `4c02f94631` at 16:15:48Z, contained in the ticket branch)
+- Delivery-owned edits protected before re-integration: `Not needed`
+- Re-integration before final merge result: `Not needed`
+- Target branch update result: `Completed`: `finalize/application-runs-delete-and-status-80` from `origin/personal` `4c02f94631`
+- Merge into target result: `Completed`: `--no-ff` merge `fda5669b25`; its tree equals the ticket branch tree; Secret Gate on the merged state passed (60 commits) (`evidence/DEL-12-finalize.log`)
+- Push target branch result: `Completed`: `4c02f94631..fda5669b25  HEAD -> personal`, after a fetch and a containment check; this record commit is pushed the same way
+- User's checkout of the target branch (`/home/autobyteus/workspace/autobyteus-workspace`): `Updated to fda5669b25` (`git merge --ff-only origin/personal`: on `personal`, no local commits, no `.git/index.lock`, 197 commits behind before; no uncommitted tracked changes). The record commit's fast-forward is reported in the terminal message
+- Repository finalization status: `Completed` for the platform change (Lead Radar's merge to `main` is a later round by DEC-004)
+- Blocker: None
 
 ## Release / Publication / Deployment
 
 - Applicable: `No` in this round (DEC-004: each public step waits for the user's confirmation right before it happens)
 - Method: when confirmed: RELEASE.md "Cutting The Release" (beta), then "Application SDK packages (npm)" (0.1.3); Lead Radar: merge to `main` per its own `RELEASE.md` (no release)
-- Pipelines triggered and their results: only the SDK `verify` dry run (DEL-10) and the push-triggered `verify` on `personal` after the merge: @@PERSONALVERIFY@@
+- Pipelines triggered and their results: only the SDK `verify` dry run (DEL-10) and the push-triggered `verify` on `personal` after the merge: run `48346803424` on `fda5669b25`: "Verify the four packages" success, "Publish to npm" skipped (`evidence/DEL-11-sdk-verify-personal.txt`)
 
 | Failed Run And Job | Classification (`Platform`/`Ours`) | Log Lines That Show The Cause | Action (rerun, or handed to whom) | Result |
 | --- | --- | --- | --- | --- |
-| @@FAILEDRUNS@@ | | | | |
+| None | — | — | — | — |
 
 - Published artifacts checked against what the release should produce: — (nothing published)
 - Release/publication/deployment result: `Not required` in this round; pending the user's confirmation for the beta (DEC-004)
@@ -171,7 +171,7 @@
 
 ## Verification Checks
 
-- After the merge into `personal`: `release-application-sdk.yml` `verify` on `personal` (push-triggered) @@PERSONALVERIFY2@@.
+- After the merge into `personal`: `release-application-sdk.yml` `verify` on `personal` (push-triggered) passed (run `48346803424`).
 
 ## Rollback Criteria
 
@@ -180,7 +180,7 @@
 ## Final Status
 
 - Verification complete: `Yes`
-- Repository finalization complete: @@FINALDONE@@
+- Repository finalization complete: `Yes` for the platform change; Lead Radar's merge waits (DEC-004)
 - Applicable release/deployment/rollout complete or not required: `No`: the beta, SDK 0.1.3 and the Lead Radar merge wait for the user's confirmation (DEC-004)
 - Applicable safe cleanup complete or not required: `Not required` until the last round
 - Unresolved blocker: the user's confirmation of the beta `v1.5.16-beta.2` (DEC-004)
