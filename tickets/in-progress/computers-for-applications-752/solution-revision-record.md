@@ -81,3 +81,8 @@
 - Follow-up sent early (2026-12-08): FU-752-04 (urgent: `application-sdk:verify-packed` fails with pnpm@latest 12.26.0
   under corepack 0.34.0) went to `/project_task_manager` at once. Its "Sent" column in `follow-ups.md` is set when
   API/E2E's round is committed, so its uncommitted edit is not touched.
+- 2026-12-09, base moved (PM): origin/personal 098398976e carries autobyteus-80, v1.5.16-beta.2 and SDK 0.1.3. The
+  npm plan (DEC-006) is now "the next AutoByteus beta carrying 752, then SDK 0.1.4"; the version is set in the SDK
+  release step (RELEASE.md), not on the ticket branch. Delivery asked to refresh the base (test merge: conflicts in
+  `build-studio-server.ts` and `tests/architecture/application-framework-boundaries.test.ts`) and re-run the SDK,
+  contract, architecture and run-control checks. DEC-009 (sample licence) is with the founder.
