@@ -10,6 +10,8 @@ Run teams of specialist agents for end-to-end work, on your own computers. You g
 
 **[autobyteus.com](https://autobyteus.com)** · [Desktop download](https://autobyteus.com) · [iPhone and iPad](https://apps.apple.com/app/id6777895941) · [Android APK](https://github.com/AutoByteus/autobyteus-workspace/releases/latest) · [Docker](#run-the-published-server-docker)
 
+![An agent team working on a Task in the AutoByteus desktop app](docs/images/readme/agent-team-run.png)
+
 ## Supports
 
 1. **Ready-made agent teams, with mixed runtimes on your own subscriptions.** Use the teams we use every day, or build your own:
