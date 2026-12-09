@@ -28,6 +28,7 @@ import {
 } from "../../../src/services/run-file-changes/run-file-change-service.js";
 import { NO_FILES_RECEIVED, NO_PEER_CHANNEL } from "../../helpers/explicit-host-collaborators.js";
 import { factoriesOf, testExecutionProfile } from "../../fixtures/agent-run-execution-profile-fixtures.js";
+import { NO_APPLICATION_RUN_VISIBILITY } from "../../helpers/run-routing-fakes.js";
 
 const toPosix = (value: string): string => value.replace(/\\/g, "/");
 
@@ -175,6 +176,7 @@ describe("Run file changes API integration", () => {
     releaseTeamReads = [
       setProcessTeamRunHistoryService(new TeamRunHistoryService(getMemoryDir(), {
         tree: noDelegations(), workGuard: noWorkGuard(), episodicCatalog: noEpisodicCatalog(), teamRunManager: ownedTeamRunManager,
+        applicationRunVisibility: NO_APPLICATION_RUN_VISIBILITY,
       })),
       setProcessTeamMemberRunViewProjectionService(new TeamMemberRunViewProjectionService({ memoryDir: getMemoryDir(), peerRunOf: () => null })),
     ];

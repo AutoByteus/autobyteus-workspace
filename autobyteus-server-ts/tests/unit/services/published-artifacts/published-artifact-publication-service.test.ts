@@ -12,6 +12,17 @@ import { PublishedArtifactSnapshotStore } from "../../../../src/services/publish
 import { PublishedArtifactProjectionService } from "../../../../src/run-history/services/published-artifact-projection-service.js";
 import { EMPTY_PUBLISHED_ARTIFACT_PROJECTION } from "../../../../src/services/published-artifacts/published-artifact-types.js";
 
+/** The run manager's profiles of a process with no Application profile relay: a General run has no relay. */
+const NO_RELAY_PROFILES = { executionProfile: () => ({ artifactRelay: null }) } as never;
+
+/** autobyteus-80 UC-009: the run manager's profiles, the Application one carrying this relay. */
+const profilesRelayingWith = (relayArtifactForExecutionContext: ReturnType<typeof vi.fn>) => {
+  const executionProfile = vi.fn((kind: string) => ({
+    artifactRelay: kind === "application" ? { relayArtifactForExecutionContext } : null,
+  }));
+  return { executionProfile } as never as { executionProfile: typeof executionProfile };
+};
+
 describe("PublishedArtifactPublicationService", () => {
   const tempDirs: string[] = [];
 
@@ -63,8 +74,9 @@ describe("PublishedArtifactPublicationService", () => {
           getBasePath: () => input.workspaceRoot ?? "",
         }),
       } as any,
-      projectionStore: input.projectionStore,
-      snapshotStore: input.snapshotStore,
+      profiles: NO_RELAY_PROFILES,
+      projectionStore: input.projectionStore ?? new PublishedArtifactProjectionStore(),
+      snapshotStore: input.snapshotStore ?? new PublishedArtifactSnapshotStore(),
     });
 
   afterEach(async () => {
@@ -562,20 +574,20 @@ describe("PublishedArtifactPublicationService", () => {
     expect(localEvents).toEqual([]);
   });
 
-  it("publishes for a team-member runtime fallback without requiring AgentRunManager authority for the member run", async () => {
+  it("UC-009: a run no longer live relays its artifact through the Application profile's relay", async () => {
     const workspaceRoot = await createTempDir();
     const memoryDir = await createTempDir();
     const projectionStore = new PublishedArtifactProjectionStore();
     const snapshotStore = new PublishedArtifactSnapshotStore();
     const emitArtifactPersisted = vi.fn();
     const relayArtifactForExecutionContext = vi.fn().mockResolvedValue(undefined);
+    const profiles = profilesRelayingWith(relayArtifactForExecutionContext);
     const service = new PublishedArtifactPublicationService({
       activeRunReader: {
         getActiveRun: vi.fn().mockReturnValue(null),
       } as any,
-      publishedArtifactRelayService: {
-        relayArtifactForExecutionContext,
-      } as any,
+      profiles: profiles as never,
+      workspaceManager: {} as never,
       projectionStore,
       snapshotStore,
     });
@@ -618,6 +630,7 @@ describe("PublishedArtifactPublicationService", () => {
     expect(projection.summaries).toEqual([artifact]);
     expect(projection.revisions).toHaveLength(1);
     expect(emitArtifactPersisted).toHaveBeenCalledWith(artifact);
+    expect(profiles.executionProfile).toHaveBeenCalledWith("application");
     expect(relayArtifactForExecutionContext).toHaveBeenCalledWith({
       runId: "researcher_member_run",
       applicationExecutionContext,
@@ -625,7 +638,7 @@ describe("PublishedArtifactPublicationService", () => {
     });
   });
 
-  it("keeps fallback publication committed when the injected application relay rejects", async () => {
+  it("UC-009: keeps fallback publication committed when the Application profile's relay rejects", async () => {
     const workspaceRoot = await createTempDir();
     const memoryDir = await createTempDir();
     const projectionStore = new PublishedArtifactProjectionStore();
@@ -636,9 +649,8 @@ describe("PublishedArtifactPublicationService", () => {
       activeRunReader: {
         getActiveRun: vi.fn().mockReturnValue(null),
       } as any,
-      publishedArtifactRelayService: {
-        relayArtifactForExecutionContext,
-      } as any,
+      profiles: profilesRelayingWith(relayArtifactForExecutionContext) as never,
+      workspaceManager: {} as never,
       projectionStore,
       snapshotStore,
     });
@@ -682,6 +694,8 @@ describe("PublishedArtifactPublicationService", () => {
       activeRunReader: {
         getActiveRun: vi.fn().mockReturnValue(null),
       } as any,
+      profiles: NO_RELAY_PROFILES,
+      workspaceManager: {} as never,
       projectionStore,
       snapshotStore,
     });

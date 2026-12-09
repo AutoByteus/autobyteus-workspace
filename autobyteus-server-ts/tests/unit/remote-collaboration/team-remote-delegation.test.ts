@@ -55,6 +55,7 @@ import { buildAgentRunMessageSenderContext } from "../../../src/agent-communicat
 import { PeerRunNodes } from "../../../src/agent-collaboration/execution/remote/peer-run-nodes.js";
 import { testConnector, testSigner } from "../../helpers/peer-node-keys.js";
 import { UNUSED_AUTOMATIC_SWITCH } from "../../helpers/runtime-switch-fakes.js";
+import { NO_ROUTED_RUNS, NO_APPLICATION_RUNS_RUNNING } from "../../helpers/run-routing-fakes.js";
 
 /**
  * autobyteus-247 in one process (change sequence steps 2 … 5): a standalone run on node A delegates to a shared
@@ -174,7 +175,7 @@ const buildNodeA = async (network: Network, memoryDir?: string, metadata = new M
   const assign = async (taskId: string, node: string | null = "docker") => taskSide.assign(await root(), { identity },
     { delegatedRun: { teamRunId: "studio_team_b" }, taskId, ...(node === null ? {} : { node }) });
   // autobyteus-591 DN-9: send_message_to(run ID) through A's router, whose first step is the peer-run admission.
-  const router = new GlobalAgentRunMessageRouter({ activeRootDirectory: activeRoots, channel: () => client, coordinators: taskSide.tree,
+  const router = new GlobalAgentRunMessageRouter({ running: NO_APPLICATION_RUNS_RUNNING, activeRootDirectory: activeRoots, channel: () => client, coordinators: taskSide.tree,
     agentRunManager: { getActiveRun: () => null },
     outgoing: peerFiles.outgoingFiles, nodes: new PeerRunNodes({ activeRoots, tree: () => taskSide.tree, channel: () => client }),
     crossRun: new CrossRunMessageDelivery({ tree: () => taskSide.tree, tasks: () => resources, peerNotices: notices,
@@ -268,7 +269,7 @@ const buildNodeB = async (network: Network, memoryDir?: string, state: RuntimeSt
     activeRootDirectory: new ActiveCollaborationRootDirectory(),
   });
   let allocation = 0;
-  const teamRuns = new TeamRunService({
+  const teamRuns = new TeamRunService({ ...NO_ROUTED_RUNS,
     agentTeamRunManager: teamManager,
     teamDefinitionService: { getDefinitionById: async (id: string) => id === "studio" ? team : null } as never,
     teamRunHistoryCatalogService: { recordTeamRunCreated: vi.fn(async () => undefined), recordTeamRunRestored: vi.fn(async () => undefined),

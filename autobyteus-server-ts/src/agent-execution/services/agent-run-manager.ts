@@ -17,6 +17,7 @@ import {
   ApplicationExecutionUnavailableError,
   profileKindOf,
   type AgentRunExecutionProfile,
+  type AgentRunExecutionProfileKind,
 } from "../runtime/agent-run-execution-profile.js";
 import {
   AgentRunActivationRegistry,
@@ -108,10 +109,17 @@ export class AgentRunManager {
     return () => { if (this.application === profile) this.application = null; };
   }
 
-  /** The profile a run gets: from its own record (`profileKindOf`); an application's run without the profile throws. */
-  private profileFor(runId: string, config: AgentRunConfig): AgentRunExecutionProfile {
-    if (profileKindOf(config) === "general") return this.general;
-    if (!this.application) throw new ApplicationExecutionUnavailableError(runId);
+  /**
+   * The profile the manager builds a run of `kind` with: the publisher relays a no-longer-live run's artifacts through it.
+   * `application` while no Application profile is attached throws `ApplicationExecutionUnavailableError`.
+   */
+  executionProfile(kind: AgentRunExecutionProfileKind): AgentRunExecutionProfile {
+    return this.profileOf(kind, null);
+  }
+
+  private profileOf(kind: AgentRunExecutionProfileKind, agentRunId: string | null): AgentRunExecutionProfile {
+    if (kind === "general") return this.general;
+    if (!this.application) throw new ApplicationExecutionUnavailableError(agentRunId);
     return this.application;
   }
 
@@ -129,7 +137,8 @@ export class AgentRunManager {
       context = new AgentRunContext({ runId, config,
         runtimeContext: buildAgentRunRestoreRuntimeContext(config, expectedPlatformId) });
     }
-    const profile = this.profileFor(runId, config);
+    // The run's own record decides its profile (an application's run never falls back to General).
+    const profile = this.profileOf(profileKindOf(config), runId);
     const factory = profile.backendFactories[config.runtimeKind] ?? null;
     if (!factory) throw new AgentCreationError(`Runtime kind '${config.runtimeKind}' is not supported.`);
     const claim = this.activationRegistry.claim(runId);

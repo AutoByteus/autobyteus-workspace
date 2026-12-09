@@ -28,6 +28,7 @@ import { getModelCatalogService } from "../../../src/llm-management/services/mod
 import { RuntimeKind } from "../../../src/runtime-management/runtime-kind-enum.js";
 import { OFF_DISCOVERY } from "../../helpers/explicit-host-collaborators.js";
 import { factoriesOf, testExecutionProfile } from "../../fixtures/agent-run-execution-profile-fixtures.js";
+import { testPublishedArtifactPublisher } from "../../helpers/published-artifact-publisher.js";
 
 const unavailableBackendFactory: AgentRunBackendFactory = Object.freeze({
   beginPreparation: () => { throw new Error("Backend factory is outside this test scenario."); },
@@ -195,7 +196,10 @@ runLiveIntegration("AutoByteusAgentRunBackendFactory live LM Studio integration"
     process.env.AUTOBYTEUS_MEMORY_DIR = memoryDir;
 
     registerWriteFileTool();
-    registerPublishArtifactsTool();
+    // The tool publishes for the runs of the process manager this suite installs (read on use).
+    registerPublishArtifactsTool(testPublishedArtifactPublisher({
+      activeRunReader: { getActiveRun: (runId) => AgentRunManager.getInstance().getActiveRun(runId) },
+    }));
 
     agentFactory = new AgentFactory();
     const activeIds = agentFactory.listActiveAgentIds();

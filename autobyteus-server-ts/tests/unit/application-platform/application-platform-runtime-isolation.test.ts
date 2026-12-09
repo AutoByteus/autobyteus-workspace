@@ -1,4 +1,3 @@
-import { testViewStreams } from "../../helpers/view-streams.js";
 import fs from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
@@ -12,8 +11,19 @@ import {
 import type { AgentProviderFactoryBuilder } from "../../../src/agent-execution/providers/agent-provider-factory-builder.js";
 import { AgentRunManager } from "../../../src/agent-execution/services/agent-run-manager.js";
 import { AgentTeamRunManager } from "../../../src/agent-team-execution/services/agent-team-run-manager.js";
-import { noDelegations, openTaskRecords } from "../../helpers/no-delegations.js";
-import { NO_FILES_RECEIVED, NO_PEER_CHANNEL, OFFERED_STORED_MODEL_OFFER, OFF_DISCOVERY } from "../../helpers/explicit-host-collaborators.js";
+import { OFF_DISCOVERY } from "../../helpers/explicit-host-collaborators.js";
+import type { ApplicationRunAccess } from "../../../src/agent-execution/runtime/application-run-access.js";
+
+/** The process's run machinery as a platform sees it (autobyteus-80): one port; the platform builds no run owner. */
+const processRunAccess = () => {
+  const detach = vi.fn();
+  const access = {
+    agentRuns: {}, teamRuns: {}, agentRunReads: { listActiveRuns: () => [] }, teamRunReads: { listActiveTeamRuns: () => [] },
+    publisher: {}, projections: {}, memoryLocations: {}, runRows: {},
+    attachApplicationProfile: vi.fn(() => detach),
+  };
+  return { access: access as never as ApplicationRunAccess, attach: access.attachApplicationProfile, detach };
+};
 
 const createCatalogSnapshot = (applicationId: string) => ({
   applications: [{
@@ -38,7 +48,9 @@ describe("application platform runtime isolation", () => {
     vi.restoreAllMocks();
   });
 
-  it("builds isolated services without starting an agent or team run", async () => {
+  it("builds isolated services over the process's run access, attaching the Application profile, without starting a run (autobyteus-80)", async () => {
+    const constructedAgentManagers = vi.spyOn(AgentRunManager, "initializeProcessInstance");
+    const constructedTeamManagers = vi.spyOn(AgentTeamRunManager, "initializeProcessInstance");
     // beginActivation is the AgentRunManager entrypoint that creates or restores an Agent run.
     const beginAgentRunActivation = vi.spyOn(
       AgentRunManager.prototype,
@@ -67,6 +79,7 @@ describe("application platform runtime isolation", () => {
         deepSeekHarness: {} as never,
       })),
     };
+    const runAccesses: ReturnType<typeof processRunAccess>[] = [];
     const buildRuntime = async (applicationId: string) => {
       const root = await fs.mkdtemp(
         path.join(os.tmpdir(), `autobyteus-runtime-${applicationId}-`),
@@ -86,13 +99,10 @@ describe("application platform runtime isolation", () => {
       };
       const get = vi.fn(() => '{malformed current setting');
       const setDurably = vi.fn();
+      const runs = processRunAccess();
+      runAccesses.push(runs);
       const runtime = buildApplicationPlatformRuntime({
-        delegationIndex: noDelegations(), viewStreams: testViewStreams(),
-        taskRecords: openTaskRecords(),
-        contextFilePathEnvironment: {
-          appDataDir: root,
-          baseUrl: "http://localhost:8000",
-        },
+        applicationRunAccess: runs.access,
         appConfig: {
           getAppDataDir: () => root,
           getMemoryDir: () => path.join(root, "memory"),
@@ -115,11 +125,8 @@ describe("application platform runtime isolation", () => {
         llmProviderService: {} as never,
         codexClientManager: {} as never,
         requireCurrentModelIdentifier: vi.fn(async () => undefined),
-        modelSelectionValidator: { validate: vi.fn(), validateMany: vi.fn(), storedModelOffer: OFFERED_STORED_MODEL_OFFER },
         providerRelayAccess: null,
-        remoteChannel: NO_PEER_CHANNEL, receivedFiles: NO_FILES_RECEIVED,
         peerDiscovery: OFF_DISCOVERY,
-        runPasses: null,
         staticAdapterToolNames: agentToolsMcpHost.staticAdapterToolNames,
         selectedApplicationIds: new Set([applicationId]),
       });
@@ -145,6 +152,13 @@ describe("application platform runtime isolation", () => {
 
     expect(beginAgentRunActivation).not.toHaveBeenCalled();
     expect(createTeamRun).not.toHaveBeenCalled();
+    // No run machinery of the platform's own: each platform attaches its Application profile to the process's manager.
+    expect(constructedAgentManagers).not.toHaveBeenCalled();
+    expect(constructedTeamManagers).not.toHaveBeenCalled();
+    for (const runs of runAccesses) {
+      expect(runs.attach).toHaveBeenCalledOnce();
+      expect(runs.attach).toHaveBeenCalledWith(expect.objectContaining({ kind: "application" }));
+    }
 
     expect(Object.keys(runtimeA).sort()).toEqual([
       "hostManagement",
@@ -172,6 +186,9 @@ describe("application platform runtime isolation", () => {
 
     await runtimeA.lifecycle.stop();
     expect(runtimeA.lifecycle.getState()).toBe("stopped");
+    // A stopped platform's profile is detached: its applications' runs cannot be activated until it attaches again.
+    expect(runAccesses[0]!.detach).toHaveBeenCalledOnce();
+    expect(runAccesses[1]!.detach).not.toHaveBeenCalled();
     expect(runtimeB.lifecycle.getState()).toBe("constructed");
     await runtimeB.lifecycle.stop();
     expect(runtimeB.lifecycle.getState()).toBe("stopped");
@@ -228,15 +245,11 @@ describe("application platform runtime isolation", () => {
       "abortConstruction",
     );
     let publishedRuntime: unknown;
+    const runs = processRunAccess();
 
     expect(() => {
       publishedRuntime = buildApplicationPlatformRuntime({
-        delegationIndex: noDelegations(), viewStreams: testViewStreams(),
-        taskRecords: openTaskRecords(),
-        contextFilePathEnvironment: {
-          appDataDir: root,
-          baseUrl: "http://localhost:8000",
-        },
+        applicationRunAccess: runs.access,
         appConfig: {
           getAppDataDir: () => root,
           getMemoryDir: () => path.join(root, "memory"),
@@ -254,11 +267,8 @@ describe("application platform runtime isolation", () => {
         llmProviderService: processOwners.llmProvider as never,
         codexClientManager: processOwners.codexClient as never,
         requireCurrentModelIdentifier: vi.fn(async () => undefined),
-        modelSelectionValidator: { validate: vi.fn(), validateMany: vi.fn(), storedModelOffer: OFFERED_STORED_MODEL_OFFER },
         providerRelayAccess: null,
-        remoteChannel: NO_PEER_CHANNEL, receivedFiles: NO_FILES_RECEIVED,
         peerDiscovery: OFF_DISCOVERY,
-        runPasses: null,
         staticAdapterToolNames: new Set(),
         selectedApplicationIds: new Set(["app-a"]),
       });
@@ -270,6 +280,9 @@ describe("application platform runtime isolation", () => {
     expect(complete).toHaveBeenCalledTimes(1);
     expect(closeAuthority).toHaveBeenCalledTimes(1);
     expect(abortAssembly).not.toHaveBeenCalled();
+    // The profile it attached is detached again (autobyteus-80).
+    expect(runs.attach).toHaveBeenCalledOnce();
+    expect(runs.detach).toHaveBeenCalledOnce();
     for (const owner of Object.values(processOwners)) {
       expect(owner.close).not.toHaveBeenCalled();
     }

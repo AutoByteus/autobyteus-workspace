@@ -14,10 +14,7 @@ import {
   PUBLISH_ARTIFACTS_TOOL_NAME,
   normalizePublishArtifactsToolInput,
 } from "../../services/published-artifacts/published-artifact-tool-contract.js";
-import {
-  getGeneralProcessPublishedArtifactPublisher,
-  type PublishedArtifactPublicationService,
-} from "../../services/published-artifacts/published-artifact-publication-service.js";
+import type { PublishedArtifactPublicationService } from "../../services/published-artifacts/published-artifact-publication-service.js";
 import { ApplicationExecutionProducerProjector } from "../../application-orchestration/domain/application-execution-producer-projector.js";
 
 export type ToolContext = {
@@ -136,7 +133,7 @@ const publishArtifacts = async (
 
   const input = normalizePublishArtifactsToolInput(rawArguments);
   const publicationRequest: Parameters<
-    ReturnType<typeof getGeneralProcessPublishedArtifactPublisher>["publishManyForRun"]
+    PublishedArtifactPublicationService["publishManyForRun"]
   >[0] = {
     runId,
     artifacts: input.artifacts,
@@ -191,8 +188,7 @@ class PublishArtifactsTool extends BaseTool<ToolContext, Record<string, unknown>
 let cachedTool: BaseTool | null = null;
 
 export function registerPublishArtifactsTool(
-  publicationService: PublishedArtifactPublicationService =
-    getGeneralProcessPublishedArtifactPublisher(),
+  publicationService: PublishedArtifactPublicationService,
 ): BaseTool {
   const definition = new ToolDefinition(
     PUBLISH_ARTIFACTS_TOOL_NAME,

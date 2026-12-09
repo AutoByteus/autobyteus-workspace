@@ -7,6 +7,7 @@ import {
 import { deriveAgentToolMcpRunSessionId } from "../../src/agent-tools/mcp/agent-tool-mcp-run-session-id.js";
 import { buildRuntimeAgentToolExposure } from "../../src/agent-execution/shared/runtime-agent-tool-exposure.js";
 import type {
+  AgentToolMcpSessionAuthorityFactory,
   ActiveAgentToolMcpRunSession,
   AgentToolMcpRunSessionActivationInput,
   AgentToolMcpRunSessionReplaceInput,
@@ -98,3 +99,17 @@ export const stubAutoByteusRunTools = () => ({
   exposureOf: () => buildRuntimeAgentToolExposure([]),
   build: () => [],
 });
+
+/**
+ * A host's Agent Tools MCP session authorities whose every scope uses these run sessions (autobyteus-80: the supervisor
+ * begins and completes the General authority itself). `authority` is the one each `complete` returns.
+ */
+export const stubAgentToolMcpSessionAuthorities = (
+  runSessions: Readonly<Record<string, unknown>> = { activateForRun: vi.fn(), deactivateForRun: vi.fn(() => 0) },
+) => {
+  const authority = { scopeIdentity: "general-process", runSessions, assertReady: vi.fn(), blockNewSessions: vi.fn(), close: vi.fn() };
+  const begin = vi.fn(({ scopeIdentity }: { scopeIdentity: string }) => ({
+    scopeIdentity, runSessions, complete: vi.fn(() => authority), abort: vi.fn(),
+  }));
+  return { authority, begin: begin as unknown as AgentToolMcpSessionAuthorityFactory["begin"] };
+};

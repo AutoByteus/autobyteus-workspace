@@ -50,7 +50,7 @@ export class TeamRunHistoryService {
   private readonly workGuard: Pick<DelegatedWorkGuard, "guard">;
   private readonly names: Pick<DelegationIndex, "currentTaskOf" | "agentsOf">;
   private readonly episodicCatalog: Pick<EpisodicCatalog, "runDeleted">;
-  private readonly applicationRuns: ApplicationRunVisibility | null;
+  private readonly applicationRuns: ApplicationRunVisibility;
 
   constructor(memoryDir: string, options: {
     /** The relationships between runs, from the Task entries (SR-047), and a delegated run's name (SR-091). */
@@ -67,10 +67,11 @@ export class TeamRunHistoryService {
     adHocTasks?: Pick<ProjectTaskService, "deleteAdHocTasksDelegatedFrom">;
     /** A run's last activity over its agents. */
     lastActivity?: Pick<RunLastActivityReader, "forTeamRun">;
-    /** Installed applications' runs: hidden or labelled, and not deleted (autobyteus-732); absent: no app owns a run. */
-    applicationRunVisibility?: ApplicationRunVisibility;
+    /** Installed applications' runs: hidden or labelled, and not deleted by the user (autobyteus-732, autobyteus-80 AR-010). */
+    applicationRunVisibility: ApplicationRunVisibility;
   }) {
-    this.applicationRuns = options.applicationRunVisibility ?? null;
+    if (!options.applicationRunVisibility) throw new Error("TeamRunHistoryService requires applicationRunVisibility.");
+    this.applicationRuns = options.applicationRunVisibility;
     this.workGuard = options.workGuard;
     this.episodicCatalog = options.episodicCatalog;
     this.names = options.tree;
@@ -87,11 +88,9 @@ export class TeamRunHistoryService {
   async listTeamRunHistory(include: (row: TeamRunIndexRow) => boolean = () => true): Promise<TeamRunHistoryItem[]> {
     const items: TeamRunHistoryItem[] = [];
     const rows = await this.catalog.listCatalogRows();
-    const applications = this.applicationRuns
-      ? await this.applicationRuns.viewOfRuns(rows.map((row) => row.teamRunId))
-      : null;
+    const applications = await this.applicationRuns.viewOfRuns(rows.map((row) => row.teamRunId));
     for (const row of rows) {
-      if (!include(row) || (applications && !applications.isListed(row.teamRunId))) continue;
+      if (!include(row) || !applications.isListed(row.teamRunId)) continue;
       const projection = this.live.getCatalogListLiveProjection(row.teamRunId);
       if (row.archivedAt && !projection.isActive) continue;
       const tree = await this.readTree(row.teamRunId);
@@ -99,7 +98,7 @@ export class TeamRunHistoryService {
       const lastActivityAt = await this.lastActivity.forTeamRun({ teamRunId: row.teamRunId, createdAt: row.createdAt });
       items.push({
         ...this.toHistoryItem(row, tree, projection, lastActivityAt, await this.displayNameOf(row.teamRunId)),
-        application: applications?.ownerOf(row.teamRunId) ?? null,
+        application: applications.ownerOf(row.teamRunId),
       });
     }
     return items.sort((a, b) => b.createdAt.localeCompare(a.createdAt));
@@ -134,11 +133,11 @@ export class TeamRunHistoryService {
 
   /** The installed application that started this run (record G, the run view), or null. */
   async applicationOwnerOf(teamRunId: string): Promise<RunOwnerApplication | null> {
-    return this.applicationRuns ? this.applicationRuns.ownerOfRun(teamRunId.trim()) : null;
+    return this.applicationRuns.ownerOfRun(teamRunId.trim());
   }
 
   async deleteStoredTeamRun(teamRunId: string): Promise<DeleteStoredTeamRunResult> {
-    await this.applicationRuns?.requireDeletable(teamRunId.trim());
+    await this.applicationRuns.requireDeletable(teamRunId.trim());
     const root = createTeamRootExecutionIdentity(teamRunId.trim());
     const result = await this.workGuard.guard(root, "deleted", () => this.catalog.deleteTeamRun(teamRunId));
     if (!result.success) return result;

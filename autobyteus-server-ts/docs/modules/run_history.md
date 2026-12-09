@@ -228,8 +228,8 @@ General lifecycle owners:
   A lifecycle built without the port fails closed on a pending switch.
 - Every composition that runs external-runtime agents gives both parts of a switch or renewal (autobyteus-599, DEC-007): the
   switch memory, and a `RuntimeHandoverNoticeService` first in the run manager's input preface, so the fresh session's first
-  input carries the notice. The studio (`build-studio-server.ts`) uses them for switches and renewals. The application execution
-  scope (`application-execution-scope-kernel-builder.ts`, the notice as its only platform notice) and the standalone application
+  input carries the notice. The studio (`build-studio-server.ts`) uses them for switches and renewals. The Application execution
+  profile (`application-execution-profile-builder.ts`, the notice as its only platform notice) and the standalone application
   host (`start-standalone-application-host.ts`, `runtimeSwitching` to the supervisor) use them only for renewals: an application
   run never has a pending switch (`canSwitchRuntime`), and the host serves no run-selection surface, so no switch is saved there.
 - A session renewal (autobyteus-599; GLOSSARY "Lost runtime session", "Session renewal") takes the same steps without a

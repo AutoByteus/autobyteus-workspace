@@ -7,8 +7,7 @@ import { shutdownMemorySearch } from "../memory-search/memory-search.js";
 import { stopDefaultAgentRunEventPipeline } from "../agent-execution/events/default-agent-run-event-pipeline.js";
 import { getSecretVaultRuntime } from "../secret-management/secret-vault-runtime.js";
 import type { AgentToolsMcpHost } from "../agent-tools/mcp/agent-tools-mcp-host.js";
-import type { ScopedAgentToolMcpSessionAuthority } from "../agent-tools/mcp/agent-tool-mcp-session-authority.js";
-import type { GeneralProcessRunSupervisor } from "../agent-execution/runtime/general-process-run-supervisor.js";
+import type { ProcessRunSupervisor } from "../agent-execution/runtime/process-run-supervisor.js";
 import type { HostDefinitionServices } from "./host-definition-services.js";
 import type { AgentPackageDefinitionFeed } from "./agent-package-definition-feed-composition.js";
 import type { PlatformNoticeSources } from "./platform-notice-sources.js";
@@ -39,8 +38,7 @@ export const closeStudioProcessResources = async (input: {
   agentPackageDefinitionFeed: AgentPackageDefinitionFeed | null;
   agentToolsMcpHost: AgentToolsMcpHost | null;
   credentialProxyHost: CredentialProxyHost | null;
-  generalProcessAuthority: ScopedAgentToolMcpSessionAuthority | null;
-  generalProcessRunSupervisor: GeneralProcessRunSupervisor | null;
+  processRunSupervisor: ProcessRunSupervisor | null;
   platformNotices: PlatformNoticeSources | null;
   updateNotifications: UpdateNotifications | null;
   studioApiHandle: StudioApiHandle | null;
@@ -62,38 +60,35 @@ export const closeStudioProcessResources = async (input: {
   // Platform notices stop first, so none go out and no run is changed while runs stop.
   await input.platformNotices?.close();
   try {
-    await input.generalProcessRunSupervisor?.close();
+    // The supervisor closes the General Agent Tools MCP authority it completed (autobyteus-80).
+    await input.processRunSupervisor?.close();
   } finally {
     try {
-      input.generalProcessAuthority?.close();
+      await input.agentToolsMcpHost?.close();
     } finally {
       try {
-        await input.agentToolsMcpHost?.close();
+        if (input.credentialProxyHost) setProcessProviderRelayAccess(null);
+        await input.credentialProxyHost?.close();
+      } catch (error) {
+        console.warn("CREDENTIAL_PROXY_CLOSE_FAILED", error);
+      }
+      try {
+        input.studioApiHandle?.close();
       } finally {
         try {
-          if (input.credentialProxyHost) setProcessProviderRelayAccess(null);
-          await input.credentialProxyHost?.close();
-        } catch (error) {
-          console.warn("CREDENTIAL_PROXY_CLOSE_FAILED", error);
-        }
-        try {
-          input.studioApiHandle?.close();
+          await stopDefaultAgentRunEventPipeline();
         } finally {
           try {
-            await stopDefaultAgentRunEventPipeline();
+            try {
+              await input.agentPackageDefinitionFeed?.close();
+            } finally {
+              input.hostDefinitionServices.close();
+            }
           } finally {
             try {
-              try {
-                await input.agentPackageDefinitionFeed?.close();
-              } finally {
-                input.hostDefinitionServices.close();
-              }
+              await getSecretVaultRuntime().close();
             } finally {
-              try {
-                await getSecretVaultRuntime().close();
-              } finally {
-                await shutdownPrisma();
-              }
+              await shutdownPrisma();
             }
           }
         }

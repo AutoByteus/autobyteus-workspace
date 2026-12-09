@@ -12,13 +12,14 @@ import type { RunHistoryIndexRow } from "../../../../src/run-history/domain/agen
 import type { TeamRunIndexRow } from "../../../../src/run-history/domain/team-run-history-index-types.js";
 import { AgentRunHistoryService } from "../../../../src/run-history/services/agent-run-history-service.js";
 import { ProjectRunHistoryService } from "../../../../src/run-history/services/project-run-history-service.js";
+import { NO_APPLICATION_RUN_VISIBILITY } from "../../../helpers/run-routing-fakes.js";
 
 const row = (runId: string, createdAt: string, extra: Partial<RunHistoryIndexRow> = {}): RunHistoryIndexRow => ({
   runId, agentDefinitionId: "pm", agentName: "Project Task Manager", workspaceRootPath: "/ws", summary: runId,
   createdAt, archivedAt: null, terminatedAt: null, ...extra,
 });
 
-const agentHistory = (rows: RunHistoryIndexRow[]) => new AgentRunHistoryService("/unused", { tree: noDelegations(), workGuard: noWorkGuard(), episodicCatalog: noEpisodicCatalog(),
+const agentHistory = (rows: RunHistoryIndexRow[]) => new AgentRunHistoryService("/unused", { applicationRunVisibility: NO_APPLICATION_RUN_VISIBILITY, tree: noDelegations(), workGuard: noWorkGuard(), episodicCatalog: noEpisodicCatalog(),
   catalogService: { listCatalogRows: async () => rows } as never,
   statusProjectionService: { getCatalogListStatusProjection: () => ({ status: "offline", isActive: false, shouldConnectStream: false, statusSource: "TEST" }) } as never,
   agentRunManager: {} as never,

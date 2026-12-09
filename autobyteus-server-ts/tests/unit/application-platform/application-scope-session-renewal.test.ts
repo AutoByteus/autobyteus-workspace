@@ -4,74 +4,110 @@ import path from "node:path";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { AgentInputUserMessage } from "autobyteus-ts/agent/message/agent-input-user-message.js";
 import { SenderType } from "autobyteus-ts/agent/sender-type.js";
-import { buildApplicationExecutionScopeKernel } from "../../../src/application-platform/execution/application-execution-scope-kernel-builder.js";
+import { createProcessRunSupervisor, type ProcessRunSupervisor } from "../../../src/agent-execution/runtime/process-run-supervisor.js";
+import { RuntimeSwitchRecorder } from "../../../src/agent-memory/services/runtime-switch-recorder.js";
+import { TeamChangeNoticeSource } from "../../../src/agent-team-execution/membership/team-change-notice-source.js";
+import { ApplicationExecutionScope } from "../../../src/application-platform/execution/application-execution-scope.js";
 import { AgentRunMetadataService } from "../../../src/run-history/services/agent-run-metadata-service.js";
 import { RuntimeKind } from "../../../src/runtime-management/runtime-kind-enum.js";
 import { testViewStreams } from "../../helpers/view-streams.js";
 import { noDelegations, openTaskRecords } from "../../helpers/no-delegations.js";
-import { EXISTING_AGENT_DEFINITIONS, NO_FILES_RECEIVED, NO_PEER_CHANNEL, OFFERED_STORED_MODEL_OFFER, OFF_DISCOVERY } from "../../helpers/explicit-host-collaborators.js";
+import { EXISTING_AGENT_DEFINITIONS, NO_FILES_RECEIVED, OFFERED_STORED_MODEL_OFFER, OFF_DISCOVERY } from "../../helpers/explicit-host-collaborators.js";
 import {
   FRESH_SESSION, HANDOVER_NOTICE_START, LOST_SESSION, lostSessionClaudeFactory, providerFactoriesWith, seedEarlierWork,
 } from "../../helpers/session-renewal-wiring.js";
+import { stubAgentToolMcpSessionAuthorities } from "../../helpers/agent-tool-mcp-run-sessions-stub.js";
+import { NO_APPLICATION_HOST } from "../../helpers/run-routing-fakes.js";
+import { noInputPreface, noLifecycleObserver } from "../../fixtures/agent-run-execution-profile-fixtures.js";
 
 vi.mock("../../../src/run-history/services/root-run-package-readiness-index.js", () => ({
   RootRunPackageReadinessIndex: class { assertAdmitted = async () => undefined; },
 }));
 
 /**
- * AC-008, the application execution scope (autobyteus-599, DEC-007): a renewal through the scope's REAL kernel (its run
- * manager with the input preface, its lifecycle with the switch memory, its run service); only the Claude provider is a test
- * double behind the factory contract. The fresh session's first input begins with the hand-over notice.
+ * AC-008 for an application's run (autobyteus-599, DEC-007; autobyteus-80 UC-010): the REAL process run supervisor (the one
+ * run manager, its lifecycle with the switch memory) and the REAL application execution scope, which attaches the
+ * Application profile to that manager. Only the Claude provider is a test double behind the factory contract; the General
+ * profile's runtimes are never asked. The renewal of an application's run takes the Application profile's hand-over notice.
  */
 const RUN_ID = "app-run-1";
 
-describe("an application-scope run whose saved Claude session is lost", () => {
+/** A General runtime that must not be asked for an application's run. */
+const UNUSED_GENERAL_CLAUDE = { beginPreparation: () => { throw new Error("The General profile was asked for an application's run."); } };
+
+describe("an application's run whose saved Claude session is lost", () => {
   let memoryDir: string;
   let runDir: string;
+  let supervisor: ProcessRunSupervisor | null = null;
+  let scope: ApplicationExecutionScope | null = null;
   beforeEach(() => {
     memoryDir = fs.mkdtempSync(path.join(os.tmpdir(), "application-scope-renewal-"));
     runDir = path.join(memoryDir, "agents", RUN_ID);
   });
-  afterEach(() => { vi.restoreAllMocks(); fs.rmSync(memoryDir, { recursive: true, force: true }); });
+  afterEach(async () => {
+    scope?.abortConstruction();
+    await supervisor?.close();
+    scope = null;
+    supervisor = null;
+    vi.restoreAllMocks();
+    fs.rmSync(memoryDir, { recursive: true, force: true });
+  });
 
-  const buildKernel = (claude: unknown) => {
-    const runSessions = Object.freeze({ activateForRun: vi.fn(), deactivateForRun: vi.fn(() => 0) });
-    const authority = { scopeIdentity: "application:test", runSessions, assertReady: vi.fn(), blockNewSessions: vi.fn(), close: vi.fn() };
-    return buildApplicationExecutionScopeKernel({
-      scopeIdentity: "application:test" as const,
+  /** The process's run machinery, with the Application profile of a scope whose Claude runtime is `claude`. */
+  const buildRuns = (claude: unknown) => {
+    const authorities = stubAgentToolMcpSessionAuthorities();
+    const current = supervisor = createProcessRunSupervisor({
       memoryDir,
       contextFilePathEnvironment: { appDataDir: path.join(memoryDir, "app-data"), baseUrl: "http://localhost:8000" },
-      agentDefinitionService: { getDefinitionById: vi.fn(async () => null), getAgentDefinitionById: EXISTING_AGENT_DEFINITIONS.getAgentDefinitionById } as never,
-      agentTeamDefinitionService: {} as never,
-      agentToolMcpSessionAuthorities: { begin: vi.fn(() => ({ scopeIdentity: "application:test", runSessions, complete: vi.fn(() => authority), abort: vi.fn() })) } as never,
-      agentProviderFactoryBuilder: { createForExecution: vi.fn(() => providerFactoriesWith(claude)) },
+      agentDefinitionService: { getAgentDefinitionById: EXISTING_AGENT_DEFINITIONS.getAgentDefinitionById, getDefinitionById: vi.fn(async () => null) } as never,
+      agentTeamDefinitionService: { getDefinitionById: vi.fn(async () => null) } as never,
+      agentOrgDefinitionService: { getDefinitionById: vi.fn(async () => null) } as never,
+      definitionAdmissionService: { scan: vi.fn(async () => []) } as never,
       workspaceManager: { ensureWorkspaceByRootPath: vi.fn(async () => ({ workspaceId: "workspace-1" })), getWorkspaceById: vi.fn(() => null) } as never,
+      agentProviderFactoryBuilder: { createForExecution: vi.fn(() => providerFactoriesWith(UNUSED_GENERAL_CLAUDE)) },
+      agentToolMcpSessionAuthorities: authorities,
+      integrationRunAccess: null, providerRelayAccess: null, runPasses: null,
+      remoteChannel: () => null, receivedFiles: NO_FILES_RECEIVED as never, peerDiscovery: OFF_DISCOVERY,
+      modelSelectionValidator: { validate: vi.fn(), validateMany: vi.fn(), listOptions: vi.fn(), listOptionsMany: vi.fn(), storedModelOffer: OFFERED_STORED_MODEL_OFFER } as never,
+      taskRecords: openTaskRecords(), delegationIndex: noDelegations(), viewStreams: testViewStreams(),
+      episodicCatalog: { runDeleted: vi.fn() }, definitionChanges: { subscribe: vi.fn(() => () => undefined) },
+      teamChangeNotices: new TeamChangeNoticeSource(),
+      // The General profile's notices: none, so a notice on the app run's input can only be the Application profile's.
+      platformInputNotices: { ...noInputPreface, ...noLifecycleObserver },
+      runtimeSwitching: { memory: new RuntimeSwitchRecorder() },
+      applicationHost: NO_APPLICATION_HOST,
+    });
+    scope = ApplicationExecutionScope.create({
+      scopeIdentity: "application:test",
+      runAccess: current.applicationRunAccess,
+      agentDefinitionService: { getAgentDefinitionById: EXISTING_AGENT_DEFINITIONS.getAgentDefinitionById } as never,
+      agentToolMcpSessionAuthorities: authorities,
+      agentProviderFactoryBuilder: { createForExecution: vi.fn(() => providerFactoriesWith(claude)) },
       bindingReader: { getBinding: vi.fn(async () => null) },
       artifactDeliverySink: { accept: vi.fn(async () => undefined) },
-      modelSelectionValidator: { validate: vi.fn(), validateMany: vi.fn(), storedModelOffer: OFFERED_STORED_MODEL_OFFER },
-      applicationAgentTools: { resolveSelectedRoutes: vi.fn(() => new Map()), invoke: vi.fn(), close: vi.fn() },
+      applicationAgentTools: { resolveSelectedRoutes: vi.fn(() => new Map()), invoke: vi.fn(), close: vi.fn() } as never,
       providerRelayAccess: null,
-      remoteChannel: NO_PEER_CHANNEL, receivedFiles: NO_FILES_RECEIVED,
       peerDiscovery: OFF_DISCOVERY,
-      runPasses: null,
-      delegationIndex: noDelegations(), viewStreams: testViewStreams(),
-      taskRecords: openTaskRecords(),
-    } as never);
+    });
+    return (current.agentRunService as unknown as { lifecycleService: { activateRunAgent(runId: string, input: unknown): Promise<any> } })
+      .lifecycleService;
   };
+
+  const writeAppRunMetadata = () => new AgentRunMetadataService(memoryDir).writeMetadata(RUN_ID, {
+    runId: RUN_ID, agentDefinitionId: "agent-1", workspaceRootPath: memoryDir, memoryDir: runDir, llmModelIdentifier: "opus", llmConfig: null,
+    autoExecuteTools: false, runtimeKind: RuntimeKind.CLAUDE_AGENT_SDK, platformAgentRunId: LOST_SESSION, startedAt: "2026-10-14T09:00:00.000Z",
+    applicationExecutionContext: { applicationId: "app-1", bindingId: "binding-1", producer: { agentRunId: RUN_ID, displayName: "Agent" } },
+  });
 
   it("continues in a fresh session whose first input begins with the hand-over notice (AC-008)", async () => {
     seedEarlierWork(runDir);
-    await new AgentRunMetadataService(memoryDir).writeMetadata(RUN_ID, {
-      runId: RUN_ID, agentDefinitionId: "agent-1", workspaceRootPath: memoryDir, memoryDir: runDir, llmModelIdentifier: "opus", llmConfig: null,
-      autoExecuteTools: false, runtimeKind: RuntimeKind.CLAUDE_AGENT_SDK, platformAgentRunId: LOST_SESSION, startedAt: "2026-10-14T09:00:00.000Z",
-      applicationExecutionContext: { applicationId: "app-1", bindingId: "binding-1", producer: { agentRunId: RUN_ID, displayName: "Agent" } },
-    });
+    await writeAppRunMetadata();
     vi.spyOn(console, "warn").mockImplementation(() => undefined);
     const claude = lostSessionClaudeFactory();
-    const kernel = buildKernel(claude.factory);
-    const lifecycle = (kernel.agentRunService as unknown as { lifecycleService: { activateRunAgent(runId: string, input: unknown): Promise<any> } }).lifecycleService;
+    const lifecycle = buildRuns(claude.factory);
 
     const { run, metadata } = await lifecycle.activateRunAgent(RUN_ID, { memberExecutionContext: null });
+    expect(run.executionProfileKind).toBe("application");
     await run.postUserMessage(new AgentInputUserMessage("Continue the report.", SenderType.USER, null, {}));
     await vi.waitFor(() => expect(claude.inputs).toHaveLength(1));
 
@@ -79,23 +115,16 @@ describe("an application-scope run whose saved Claude session is lost", () => {
     expect(metadata.platformAgentRunId).toBe(FRESH_SESSION);
     expect(claude.inputs[0]!.startsWith(HANDOVER_NOTICE_START)).toBe(true);
     expect(claude.inputs[0]!.endsWith("Continue the report.")).toBe(true);
-    kernel.abortConstruction();
   });
 
-  it("a run that already took an input in this scope still gets the notice after its later renewal (the lifecycle observers)", async () => {
+  it("a run that already took an input still gets the notice after its later renewal (the profile's lifecycle observers)", async () => {
     seedEarlierWork(runDir);
-    await new AgentRunMetadataService(memoryDir).writeMetadata(RUN_ID, {
-      runId: RUN_ID, agentDefinitionId: "agent-1", workspaceRootPath: memoryDir, memoryDir: runDir, llmModelIdentifier: "opus", llmConfig: null,
-      autoExecuteTools: false, runtimeKind: RuntimeKind.CLAUDE_AGENT_SDK, platformAgentRunId: LOST_SESSION, startedAt: "2026-10-14T09:00:00.000Z",
-      applicationExecutionContext: { applicationId: "app-1", bindingId: "binding-1", producer: { agentRunId: RUN_ID, displayName: "Agent" } },
-    });
+    await writeAppRunMetadata();
     vi.spyOn(console, "warn").mockImplementation(() => undefined);
     const claude = lostSessionClaudeFactory({ restoresBeforeLoss: 1 });
-    const kernel = buildKernel(claude.factory);
-    const lifecycle = (kernel.agentRunService as unknown as { lifecycleService: {
-      activateRunAgent(runId: string, input: unknown): Promise<any> } }).lifecycleService;
+    const lifecycle = buildRuns(claude.factory);
 
-    // The saved session is still there: an ordinary restore and an input without a notice (the scope now knows "none").
+    // The saved session is still there: an ordinary restore and an input without a notice (the profile now knows "none").
     const first = await lifecycle.activateRunAgent(RUN_ID, { memberExecutionContext: null });
     await first.run.postUserMessage(new AgentInputUserMessage("First question.", SenderType.USER, null, {}));
     await vi.waitFor(() => expect(claude.inputs).toHaveLength(1));
@@ -110,6 +139,5 @@ describe("an application-scope run whose saved Claude session is lost", () => {
     expect(claude.restores).toEqual([LOST_SESSION, LOST_SESSION]);
     expect(renewed.metadata.platformAgentRunId).toBe(FRESH_SESSION);
     expect(claude.inputs[1]!.startsWith(HANDOVER_NOTICE_START)).toBe(true);
-    kernel.abortConstruction();
   });
 });

@@ -33,7 +33,6 @@ import { createAgentToolsMcpHost, type AgentToolsMcpHost } from "../../../src/ag
 import type {
   ScopedAgentToolMcpSessionAuthority,
 } from "../../../src/agent-tools/mcp/agent-tool-mcp-session-authority.js";
-import { PublishedArtifactPublicationService } from "../../../src/services/published-artifacts/published-artifact-publication-service.js";
 import {
   BrowserBridgeLiveTestServer,
   buildOpenBrowserToolPrompt,
@@ -41,6 +40,7 @@ import {
 } from "./browser-bridge-live-test-server.js";
 import { OFF_DISCOVERY } from "../../helpers/explicit-host-collaborators.js";
 import { factoriesOf, testExecutionProfile } from "../../fixtures/agent-run-execution-profile-fixtures.js";
+import { testPublishedArtifactPublisher } from "../../helpers/published-artifact-publisher.js";
 
 const codexBinaryReady = spawnSync("codex", ["--version"], {
   stdio: "ignore",
@@ -206,7 +206,7 @@ const createFactory = async (input: {
     scopeIdentity: `codex-live:${input.runId}`,
   }).complete({
     executionCapabilities: {
-      publishedArtifactPublisher: new PublishedArtifactPublicationService(),
+      publishedArtifactPublisher: testPublishedArtifactPublisher(),
       applicationAgentTools: null,
     },
     assertExecutionCapabilitiesReady: () => undefined,

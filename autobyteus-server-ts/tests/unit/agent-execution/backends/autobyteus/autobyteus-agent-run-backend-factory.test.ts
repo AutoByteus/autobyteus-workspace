@@ -1,4 +1,5 @@
 import { SendMessageToDispatcher } from "../../../../../src/agent-communication/services/send-message-to-dispatcher.js";
+import { NO_APPLICATION_RUNS_RUNNING } from "../../../../helpers/run-routing-fakes.js";
 import { GlobalAgentRunMessageRouter } from "../../../../../src/agent-communication/services/global-agent-run-message-router.js";
 import { setProcessTaskDelegationToolService, TaskDelegationToolService } from "../../../../../src/agent-tools/task-delegation/task-delegation-tool-service.js";
 import { NativeCommandProcessScope } from "autobyteus-ts";
@@ -583,7 +584,7 @@ describe("AutoByteusAgentRunBackendFactory", () => {
   it("routes mixed AutoByteus send_message_to through server delivery and reports rejected delivery", async () => {
     // SR-047: the composition root creates the process dispatcher; here, one with no Task relations.
     const releaseDispatcher = SendMessageToDispatcher.setProcessInstance(new SendMessageToDispatcher({
-      globalRouter: new GlobalAgentRunMessageRouter({ crossRun: { route: async () => null, admitPeerRun: async () => "not_peer" as const }, nodes: { check: async () => null }, outgoing: { send: async () => ({ ok: true as const, files: [] }) }, coordinators: { teamCoordinatorOf: async () => null }, channel: () => null }), tree: { collaborationTreeOf: () => ({ resolve: async () => null }) } as never }));
+      globalRouter: new GlobalAgentRunMessageRouter({ running: NO_APPLICATION_RUNS_RUNNING, crossRun: { route: async () => null, admitPeerRun: async () => "not_peer" as const }, nodes: { check: async () => null }, outgoing: { send: async () => ({ ok: true as const, files: [] }) }, coordinators: { teamCoordinatorOf: async () => null }, channel: () => null }), tree: { collaborationTreeOf: () => ({ resolve: async () => null }) } as never }));
     onTestFinished(releaseDispatcher);
     const deliverInterAgentMessage = vi.fn().mockResolvedValue({
       accepted: false,

@@ -1,4 +1,5 @@
 import { createPeerRunOf, executePeerCommand } from "../../../src/agent-collaboration/execution/remote/peer-runs.js";
+import { NO_APPLICATION_RUNS_RUNNING } from "../../helpers/run-routing-fakes.js";
 import { createChildRowProjection } from "../../../src/agent-collaboration/delegation/run-tree-records.js";
 import { RunOwnAgentsReader } from "../../../src/run-history/store/run-own-agents-reader.js";
 import { DelegatedRunStarter } from "../../../src/agent-collaboration/execution/delegation/delegated-run-starter.js";
@@ -271,7 +272,7 @@ const buildNode = async (input: Readonly<{
   input.network.set(input.nodeId, gateway);
   // This node's send_message_to(run ID) router: the node rule (autobyteus-587 PeerRunNodes), the files (OutgoingFiles), then
   // the peer-run admission (autobyteus-591 DN-9), as the composition builds it. A peer run never takes the local route.
-  const router = new GlobalAgentRunMessageRouter({ activeRootDirectory: activeRoots, channel: () => client, coordinators: taskSide.tree,
+  const router = new GlobalAgentRunMessageRouter({ running: NO_APPLICATION_RUNS_RUNNING, activeRootDirectory: activeRoots, channel: () => client, coordinators: taskSide.tree,
     agentRunManager: { getActiveRun: () => null }, outgoing: peerFiles.outgoingFiles,
     nodes: new PeerRunNodes({ activeRoots, tree: () => taskSide.tree, channel: () => client }),
     crossRun: new CrossRunMessageDelivery({ tree: () => taskSide.tree, tasks: () => resources, peerNotices: notices,

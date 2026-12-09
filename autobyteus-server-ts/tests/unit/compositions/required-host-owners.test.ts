@@ -1,12 +1,13 @@
 import { describe, expect, it } from "vitest";
-import { requireGeneralProcessRunSupervisorInput } from "../../../src/agent-execution/runtime/general-process-run-supervisor-input.js";
+import { requireProcessRunSupervisorInput } from "../../../src/agent-execution/runtime/process-run-supervisor-input.js";
 import { createAgentToolsMcpHost } from "../../../src/agent-tools/mcp/agent-tools-mcp-host.js";
 import { AgentToolMcpCatalog } from "../../../src/agent-tools/mcp/agent-tool-mcp-catalog.js";
 import { AgentRunService } from "../../../src/agent-execution/services/agent-run-service.js";
 import { getProjectTaskService } from "../../../src/projects/services/project-task-service.js";
 import { REMOTE_COLLABORATION_OFF_DISCOVERY } from "../../../src/agent-tools/agent-discovery/agent-discovery-refusal.js";
-import { APPLICATION_HOST_STANDALONE_RUNS } from "../../../src/agent-execution/services/standalone-run-ports.js";
+import { TeamRunService } from "../../../src/agent-team-execution/services/team-run-service.js";
 import { NO_FILES_RECEIVED, NO_PEER_CHANNEL, OFF_DISCOVERY } from "../../helpers/explicit-host-collaborators.js";
+import { NO_ELIGIBLE_STANDALONE_RUNS, NO_ROUTED_RUNS } from "../../helpers/run-routing-fakes.js";
 
 /**
  * autobyteus-500 FU-011, FU-018 (REQ-004, REQ-005, AC-002): a host's owners are passed in, and a composition with one
@@ -18,19 +19,26 @@ describe("required host owners", () => {
     const complete = {
       memoryDir: "/tmp/memory", contextFilePathEnvironment: { appDataDir: "/tmp/app", baseUrl: "http://localhost:8000" },
       agentDefinitionService: present, agentTeamDefinitionService: present, agentOrgDefinitionService: present, definitionAdmissionService: present,
-      workspaceManager: present, agentProviderFactoryBuilder: present, agentToolMcpSessionAuthority: present,
+      workspaceManager: present, agentProviderFactoryBuilder: present, agentToolMcpSessionAuthorities: present,
       integrationRunAccess: null, providerRelayAccess: null, runPasses: null,
       modelSelectionValidator: { validate: () => undefined, listOptions: () => undefined }, taskRecords: present, delegationIndex: present, viewStreams: present,
       episodicCatalog: present, definitionChanges: present, teamChangeNotices: present,
+      platformInputNotices: present, runtimeSwitching: present,
+      // autobyteus-80 AR-013: the host's one late application host (run ownership and the run list's visibility).
+      applicationHost: { applicationRunOf: async () => null, runVisibility: present },
       remoteChannel: NO_PEER_CHANNEL, peerDiscovery: OFF_DISCOVERY,
       // autobyteus-587: the node's received files, placed by the roots and swept after a history delete (one owner).
       receivedFiles: NO_FILES_RECEIVED,
     };
-    expect(requireGeneralProcessRunSupervisorInput(complete as never)).toBe(complete);
-    expect(() => requireGeneralProcessRunSupervisorInput({ ...complete, remoteChannel: undefined } as never)).toThrow("remoteChannel");
-    expect(() => requireGeneralProcessRunSupervisorInput({ ...complete, peerDiscovery: undefined } as never)).toThrow("peerDiscovery");
+    expect(requireProcessRunSupervisorInput(complete as never)).toBe(complete);
+    expect(() => requireProcessRunSupervisorInput({ ...complete, remoteChannel: undefined } as never)).toThrow("remoteChannel");
+    expect(() => requireProcessRunSupervisorInput({ ...complete, peerDiscovery: undefined } as never)).toThrow("peerDiscovery");
     // autobyteus-587: the host's file transfer and its received files.
-    expect(() => requireGeneralProcessRunSupervisorInput({ ...complete, receivedFiles: undefined } as never)).toThrow("receivedFiles");
+    expect(() => requireProcessRunSupervisorInput({ ...complete, receivedFiles: undefined } as never)).toThrow("receivedFiles");
+    // autobyteus-80 SR-006: the platform's input notices, runtime switching and the late application host are required.
+    for (const missing of ["platformInputNotices", "runtimeSwitching", "applicationHost"]) {
+      expect(() => requireProcessRunSupervisorInput({ ...complete, [missing]: undefined } as never)).toThrow("Complete ProcessRunSupervisor input");
+    }
   });
 
   it("the Agent Tools MCP host and its catalog need the host's discovery and adapters", () => {
@@ -38,10 +46,17 @@ describe("required host owners", () => {
     expect(() => new AgentToolMcpCatalog({})).toThrow("adapters or providers");
   });
 
-  it("AgentRunService needs its standalone runs; an application scope passes its explicit 'not eligible' port", async () => {
+  it("AgentRunService needs its standalone runs and its routing ports", () => {
     expect(() => new AgentRunService("/tmp/none", { lifecycleService: {} as never, agentRunManager: {} as never } as never)).toThrow("standaloneRuns");
-    await expect(APPLICATION_HOST_STANDALONE_RUNS.stopRoot("run")).resolves.toBeNull();
-    await expect(APPLICATION_HOST_STANDALONE_RUNS.postUserMessage({} as never)).resolves.toBeNull();
+    // autobyteus-80 SR-006: one run service per process; a run's peer and application owners are always asked.
+    expect(() => new AgentRunService("/tmp/none", { lifecycleService: {} as never, agentRunManager: {} as never,
+      standaloneRuns: NO_ELIGIBLE_STANDALONE_RUNS } as never)).toThrow("peerRunOf and applicationRunOf");
+    expect(() => new AgentRunService("/tmp/none", { lifecycleService: {} as never, agentRunManager: {} as never,
+      standaloneRuns: NO_ELIGIBLE_STANDALONE_RUNS, ...NO_ROUTED_RUNS } as never)).not.toThrow();
+  });
+
+  it("TeamRunService needs its routing ports (autobyteus-80 SR-006)", () => {
+    expect(() => new TeamRunService({} as never)).toThrow("peerRunOf and applicationRunOf");
   });
 
   it("the Task service is the composition's: asked before it, it fails instead of answering unbound", () => {

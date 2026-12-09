@@ -15,6 +15,7 @@ import { notDeliveredAfterReopen, type CrossRunMessageDelivery } from "../../age
 import type { OutgoingFiles } from "../../agent-collaboration/execution/remote/outgoing-files.js";
 import type { PeerRunNodes } from "../../agent-collaboration/execution/remote/peer-run-nodes.js";
 import type { DelegationIndex } from "../../agent-collaboration/delegation/delegation-index.js";
+import type { RunningAgents } from "../../agent-collaboration/running/running-agents.js";
 import type { PeerNodeRef, RemoteRunChannel } from "../../agent-collaboration/execution/remote/remote-run-channel.js";
 import { deliverMessageToPeerRun } from "./peer-run-message-delivery.js";
 import { REMOTE_REFUSAL, REMOTE_ROOT_REFUSAL_TEXT } from "../../agent-collaboration/execution/remote/remote-refusal-codes.js";
@@ -82,6 +83,8 @@ export class GlobalAgentRunMessageRouter {
     coordinators: Pick<DelegationIndex, "teamCoordinatorOf">;
     /** This node's channel to its peers (`null` where it has none): `findPeer` for `node` (DS-004). */
     channel(): RemoteRunChannel | null;
+    /** An application's run is not running for a run-ID message (autobyteus-80 UC-017): asked before a direct post. */
+    running: Pick<RunningAgents, "isOutsideCollaboration">;
   }) {}
 
   async deliver(input: GlobalAgentRunMessageDeliveryInput): Promise<AgentOperationResult> {
@@ -140,7 +143,7 @@ export class GlobalAgentRunMessageRouter {
     }
 
     const targetRun = this.agentRunManager.getActiveRun(targetAgentRunId);
-    if (!targetRun) return notRunning(targetAgentRunId);
+    if (!targetRun || this.deps.running.isOutsideCollaboration(targetAgentRunId)) return notRunning(targetAgentRunId);
 
     const senderTeam = input.sender.memberExecutionContext;
     const targetTeam = targetRun.config.memberExecutionContext;

@@ -1,4 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
+import { NO_APPLICATION_RUNS_RUNNING } from "../../helpers/run-routing-fakes.js";
 import type { PeerRunAdmission } from "../../../src/agent-collaboration/communication/cross-run-message-delivery.js";
 import type { AgentOperationResult } from "../../../src/agent-execution/domain/agent-operation-result.js";
 import { GlobalAgentRunMessageRouter } from "../../../src/agent-communication/services/global-agent-run-message-router.js";
@@ -48,7 +49,7 @@ const createRouter = (targetRun: AgentRun | null) => {
     getActiveRun: vi.fn(() => targetRun),
   };
   return {
-    router: new GlobalAgentRunMessageRouter({ crossRun: { route: async () => null, admitPeerRun: async () => "not_peer" as const }, ...NO_PEER_PATH, channel: () => null, coordinators: { teamCoordinatorOf: async () => null }, agentRunManager }),
+    router: new GlobalAgentRunMessageRouter({ running: NO_APPLICATION_RUNS_RUNNING, crossRun: { route: async () => null, admitPeerRun: async () => "not_peer" as const }, ...NO_PEER_PATH, channel: () => null, coordinators: { teamCoordinatorOf: async () => null }, agentRunManager }),
     agentRunManager,
   };
 };
@@ -127,7 +128,7 @@ describe("GlobalAgentRunMessageRouter", () => {
     const activeRootDirectory = new ActiveCollaborationRootDirectory();
     const hasAgentExecution = vi.fn((agentRunId: string) => agentRunId === "same-root-target");
     activeRootDirectory.reserve(memberExecutionContext.identity.root, { hasAgentExecution, remoteNodeOf: () => null, ownsAgentRun: hasAgentExecution, deliverExactAgentMessage, deliverToPeerRun: vi.fn() }).commit();
-    const router = new GlobalAgentRunMessageRouter({ crossRun: { route: async () => null, admitPeerRun: async () => "not_peer" as const }, ...NO_PEER_PATH, channel: () => null, coordinators: { teamCoordinatorOf: async () => null },
+    const router = new GlobalAgentRunMessageRouter({ running: NO_APPLICATION_RUNS_RUNNING, crossRun: { route: async () => null, admitPeerRun: async () => "not_peer" as const }, ...NO_PEER_PATH, channel: () => null, coordinators: { teamCoordinatorOf: async () => null },
       agentRunManager: { getActiveRun: vi.fn(() => target.run) },
       activeRootDirectory,
     });
@@ -168,7 +169,7 @@ describe("GlobalAgentRunMessageRouter", () => {
       deliverToPeerRun: vi.fn(),
     }).commit();
     const getActiveRun = vi.fn(() => null);
-    const router = new GlobalAgentRunMessageRouter({ crossRun: { route: async () => null, admitPeerRun: async () => "not_peer" as const }, ...NO_PEER_PATH, channel: () => null, coordinators: { teamCoordinatorOf: async () => null }, agentRunManager: { getActiveRun }, activeRootDirectory });
+    const router = new GlobalAgentRunMessageRouter({ running: NO_APPLICATION_RUNS_RUNNING, crossRun: { route: async () => null, admitPeerRun: async () => "not_peer" as const }, ...NO_PEER_PATH, channel: () => null, coordinators: { teamCoordinatorOf: async () => null }, agentRunManager: { getActiveRun }, activeRootDirectory });
 
     await expect(router.deliver({
       sender: sameRootSender,
@@ -201,7 +202,7 @@ describe("GlobalAgentRunMessageRouter", () => {
     const check = vi.fn(async () => required);
     const admitPeerRun = vi.fn(async (): Promise<PeerRunAdmission> => "admitted");
     const route = vi.fn(async () => null);
-    const router = new GlobalAgentRunMessageRouter({ crossRun: { route, admitPeerRun }, nodes: { check }, outgoing: NO_PEER_PATH.outgoing,
+    const router = new GlobalAgentRunMessageRouter({ running: NO_APPLICATION_RUNS_RUNNING, crossRun: { route, admitPeerRun }, nodes: { check }, outgoing: NO_PEER_PATH.outgoing,
       channel: () => null, coordinators: { teamCoordinatorOf: async () => null }, agentRunManager: { getActiveRun: vi.fn(() => null) }, activeRootDirectory });
     await expect(router.deliver({ sender, targetAgentRunId: " remote_1 ", content: "Continue." })).resolves.toEqual(required);
     expect(check).toHaveBeenCalledExactlyOnceWith({ sender: memberExecutionContext.identity, targetAgentRunId: "remote_1", node: null });
@@ -224,7 +225,7 @@ describe("GlobalAgentRunMessageRouter", () => {
       deliverExactAgentMessage,
     }).commit();
     const getActiveRun = vi.fn(() => null);
-    const router = new GlobalAgentRunMessageRouter({ crossRun: { route: async () => null, admitPeerRun: async () => "not_peer" as const }, ...NO_PEER_PATH, channel: () => null, coordinators: { teamCoordinatorOf: async () => null }, agentRunManager: { getActiveRun }, activeRootDirectory });
+    const router = new GlobalAgentRunMessageRouter({ running: NO_APPLICATION_RUNS_RUNNING, crossRun: { route: async () => null, admitPeerRun: async () => "not_peer" as const }, ...NO_PEER_PATH, channel: () => null, coordinators: { teamCoordinatorOf: async () => null }, agentRunManager: { getActiveRun }, activeRootDirectory });
     const refusal = { accepted: false, code: "TARGET_IS_TEAM_RUN",
       message: "copy-team is a task agent team's run id, and send_message_to talks with agents. To talk with the team, use its coordinator's run id: copy-lead." };
 
@@ -281,7 +282,7 @@ describe("GlobalAgentRunMessageRouter", () => {
     const target = createTargetRun({ runId: "legacy-lead" });
     (target.run as unknown as { config: unknown }).config = { memberExecutionContext: targetContext };
     const crossRun = { route: vi.fn(async () => null), admitPeerRun: vi.fn(async () => "not_peer" as const) };
-    const router = new GlobalAgentRunMessageRouter({ agentRunManager: { getActiveRun: vi.fn(() => target.run) },
+    const router = new GlobalAgentRunMessageRouter({ running: NO_APPLICATION_RUNS_RUNNING, agentRunManager: { getActiveRun: vi.fn(() => target.run) },
       activeRootDirectory: new ActiveCollaborationRootDirectory(), crossRun, ...NO_PEER_PATH, coordinators: { teamCoordinatorOf: async () => null }, channel: () => null });
     const collaborationSender = buildAgentRunMessageSenderContext({ senderRunId: "coder", senderName: "Coder",
       runtimeKind: RuntimeKind.CODEX_APP_SERVER, memberExecutionContext: senderContext });
@@ -313,7 +314,7 @@ describe("GlobalAgentRunMessageRouter", () => {
         admitPeerRun: vi.fn(async (): Promise<PeerRunAdmission> => { calls.push("admission"); return options.admission ?? "admitted"; }) };
       const findPeer = vi.fn(async (name: string) => { calls.push("peer"); return options.peer === "refused"
         ? { accepted: false as const, code: "PEER_NOT_REGISTERED", message: `No peer node named "${name}".` } : { nodeId: "srv_b", name }; });
-      const router = new GlobalAgentRunMessageRouter({ agentRunManager: { getActiveRun: vi.fn(() => null) }, activeRootDirectory: directory, crossRun, nodes, outgoing,
+      const router = new GlobalAgentRunMessageRouter({ running: NO_APPLICATION_RUNS_RUNNING, agentRunManager: { getActiveRun: vi.fn(() => null) }, activeRootDirectory: directory, crossRun, nodes, outgoing,
         coordinators: { teamCoordinatorOf: async () => null }, channel: () => options.channel === false ? null : { findPeer } as never });
       return { router, deliverToPeerRun, crossRun, nodes, outgoing, findPeer, calls };
     };
@@ -384,11 +385,39 @@ describe("GlobalAgentRunMessageRouter", () => {
 
   it("R-12 (SR-071): a team run's ID is answered with its coordinator's run ID whether the team runs or not (nothing live here)", async () => {
     const teamCoordinatorOf = vi.fn(async (teamRunId: string) => teamRunId === "stopped-team" ? "stopped-lead" : null);
-    const router = new GlobalAgentRunMessageRouter({ crossRun: { route: async () => null, admitPeerRun: async () => "not_peer" as const }, ...NO_PEER_PATH, channel: () => null, coordinators: { teamCoordinatorOf }, agentRunManager: { getActiveRun: vi.fn(() => null) },
+    const router = new GlobalAgentRunMessageRouter({ running: NO_APPLICATION_RUNS_RUNNING, crossRun: { route: async () => null, admitPeerRun: async () => "not_peer" as const }, ...NO_PEER_PATH, channel: () => null, coordinators: { teamCoordinatorOf }, agentRunManager: { getActiveRun: vi.fn(() => null) },
       activeRootDirectory: new ActiveCollaborationRootDirectory() });
     await expect(router.deliver({ sender, targetAgentRunId: "stopped-team", content: "Hi." })).resolves.toEqual({ accepted: false, code: "TARGET_IS_TEAM_RUN",
       message: "stopped-team is a task agent team's run id, and send_message_to talks with agents. To talk with the team, use its coordinator's run id: stopped-lead." });
     await expect(router.deliver({ sender, targetAgentRunId: "no-such-run", content: "Hi." })).resolves.toMatchObject({ accepted: false, code: "TARGET_AGENT_RUN_NOT_ACTIVE" });
   });
-});
 
+  it("autobyteus-80 UC-017: a direct post to an application's live run is refused not running; before, it was posted", async () => {
+    const target = createTargetRun({ runId: "app-run" });
+    const applicationRuns = new Set<string>();
+    const router = new GlobalAgentRunMessageRouter({ crossRun: { route: async () => null, admitPeerRun: async () => "not_peer" as const }, ...NO_PEER_PATH,
+      channel: () => null, coordinators: { teamCoordinatorOf: async () => null }, agentRunManager: { getActiveRun: vi.fn(() => target.run) },
+      running: { isOutsideCollaboration: (id) => applicationRuns.has(id) } });
+    await expect(router.deliver({ sender, targetAgentRunId: "app-run", content: "Before." })).resolves.toMatchObject({ accepted: true });
+    applicationRuns.add("app-run");
+    await expect(router.deliver({ sender, targetAgentRunId: "app-run", content: "After." }))
+      .resolves.toMatchObject({ accepted: false, code: "TARGET_AGENT_RUN_NOT_ACTIVE" });
+    expect(target.postUserMessage).toHaveBeenCalledTimes(1);
+  });
+
+  it("autobyteus-80 UC-017: an application team's member still reaches its teammate through its own team", async () => {
+    const memberExecutionContext = testMemberExecutionContext({ rootTeamRunId: "app-team-run", memberAddress: "/researcher", agentRunId: "researcher-run" });
+    const teammate = buildAgentRunMessageSenderContext({ senderRunId: "researcher-run", senderName: "Researcher", runtimeKind: RuntimeKind.CODEX_APP_SERVER, memberExecutionContext });
+    const deliverExactAgentMessage = vi.fn(async () => ({ accepted: true, code: "DELIVERED", message: "Delivered." }));
+    const activeRootDirectory = new ActiveCollaborationRootDirectory();
+    const members = (id: string) => id === "researcher-run" || id === "writer-run";
+    activeRootDirectory.reserve(memberExecutionContext.identity.root, { hasAgentExecution: members, remoteNodeOf: () => null, ownsAgentRun: members,
+      deliverExactAgentMessage, deliverToPeerRun: vi.fn() }).commit();
+    const router = new GlobalAgentRunMessageRouter({ crossRun: { route: async () => null, admitPeerRun: async () => "not_peer" as const }, ...NO_PEER_PATH,
+      channel: () => null, coordinators: { teamCoordinatorOf: async () => null }, agentRunManager: { getActiveRun: vi.fn(() => null) }, activeRootDirectory,
+      running: { isOutsideCollaboration: members } });
+    await expect(router.deliver({ sender: teammate, targetAgentRunId: "writer-run", content: "Draft ready." }))
+      .resolves.toMatchObject({ accepted: true, agentRunId: "writer-run" });
+    expect(deliverExactAgentMessage).toHaveBeenCalledOnce();
+  });
+});

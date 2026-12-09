@@ -3,6 +3,7 @@ import { RuntimeKind } from "../../../src/runtime-management/runtime-kind-enum.j
 import { AgentRunService } from "../../../src/agent-execution/services/agent-run-service.js";
 import { StandaloneAgentRunLifecycleService } from "../../../src/agent-execution/services/standalone-agent-run-lifecycle-service.js";
 import { NO_ELIGIBLE_STANDALONE_RUNS } from "../../helpers/explicit-host-collaborators.js";
+import { NO_ROUTED_RUNS } from "../../helpers/run-routing-fakes.js";
 
 const createSubject = () => {
   const runId = "support_agent_00000000000000000000000000000001";
@@ -35,7 +36,7 @@ const createSubject = () => {
     activateRunAgent: vi.fn().mockResolvedValue({ run: activeRun, metadata: {} }),
     },
   );
-  const service = new AgentRunService("/tmp/agent-run-service-test", { standaloneRuns: NO_ELIGIBLE_STANDALONE_RUNS,
+  const service = new AgentRunService("/tmp/agent-run-service-test", { ...NO_ROUTED_RUNS, standaloneRuns: NO_ELIGIBLE_STANDALONE_RUNS,
     agentRunManager: agentRunManager as never,
     metadataService: metadataService as never,
     historyCatalogService: historyCatalogService as never,

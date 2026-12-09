@@ -20,6 +20,7 @@ import { appConfigProvider } from "../../../src/config/app-config-provider.js";
 import { createStandaloneRunRootsFixture } from "../../fixtures/standalone-run-roots-fixture.js";
 import { OFFERED_STORED_MODEL_CHECKS } from "../../helpers/explicit-host-collaborators.js";
 import { factoriesOf, testExecutionProfile } from "../../fixtures/agent-run-execution-profile-fixtures.js";
+import { NO_ROUTED_RUNS } from "../../helpers/run-routing-fakes.js";
 
 const unavailableBackendFactory: AgentRunBackendFactory = Object.freeze({
   createBackend: () => Promise.reject(new Error("Backend factory is outside this test scenario.")),
@@ -165,7 +166,7 @@ describe("AgentRunService fresh definition runtime integration", () => {
         validate: async ({ selection }) => ({ kind: "valid", selection }),
       },
     });
-    return new AgentRunService(memoryDir, {
+    return new AgentRunService(memoryDir, { ...NO_ROUTED_RUNS,
       agentRunManager: manager,
       workspaceManager: workspaceManager as never,
       lifecycleService,

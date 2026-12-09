@@ -1,6 +1,7 @@
 import type { AgentRunManager } from "../agent-execution/services/agent-run-manager.js";
 import { busyStatusOf, inspectBackgroundWork } from "../agent-execution/services/busy-runs.js";
 import type { ActiveCollaborationRootDirectory } from "../agent-collaboration/execution/services/active-collaboration-root-directory.js";
+import type { RunningAgents } from "../agent-collaboration/running/running-agents.js";
 import { removeBusyRunRecord, writeBusyRunRecord, type BusyRunEntry } from "./busy-run-record.js";
 
 /** How often the live record is checked for a change (a crash loses at most this much). */
@@ -11,7 +12,7 @@ const BACKGROUND_TASK_INSPECTION_BUDGET_MS = 1_000;
 
 /**
  * Keeps the node's live list of runs to tell after a restart (autobyteus-448 DS-001): the runs held by a collaboration
- * root (DEC-005 of autobyteus-285: no application-owned runs) that are mid-turn or have a running background task.
+ * root, except an application's run (`RunningAgents`' rule, autobyteus-80 UC-016), that are mid-turn or have a running background task.
  * `startSession()` checks the list every 2 s and rewrites `busy-runs.json` only when it changed (removing it when
  * empty), so the record is at most 2 s old after a crash. `record()`, at a graceful stop, stops the checks, takes a
  * final list (Codex idle runs asked through their background-task view, bounded) and writes it with `shutdownAt`.
@@ -28,6 +29,8 @@ export class BusyRunRecorder {
   constructor(private readonly dependencies: Readonly<{
     liveRuns: Pick<AgentRunManager, "listActiveRuns" | "getActiveRun">;
     roots: Pick<ActiveCollaborationRootDirectory, "placeOf">;
+    /** An application's run is not told after a restart: its application resumes it. */
+    running: Pick<RunningAgents, "isOutsideCollaboration">;
     recordPath: string;
     version: () => string | null;
     now?: () => Date;
@@ -84,7 +87,7 @@ export class BusyRunRecorder {
     const version = this.dependencies.version();
     return [...this.dependencies.liveRuns.listActiveRuns()].sort().flatMap((agentRunId) => {
       const run = this.dependencies.liveRuns.getActiveRun(agentRunId);
-      if (!run) return [];
+      if (!run || this.dependencies.running.isOutsideCollaboration(agentRunId)) return [];
       const { status, backgroundTasks, busy } = busyStatusOf(run);
       if (!busy || (status !== "initializing" && status !== "running" && status !== "idle")) return [];
       const placed = this.dependencies.roots.placeOf(agentRunId);
@@ -104,6 +107,7 @@ export class BusyRunRecorder {
     const candidates = [...this.dependencies.liveRuns.listActiveRuns()].sort().flatMap((agentRunId) => {
       const run = this.dependencies.liveRuns.getActiveRun(agentRunId);
       if (listed.has(agentRunId) || !run || run.getStatusSnapshot().status !== "idle") return [];
+      if (this.dependencies.running.isOutsideCollaboration(agentRunId)) return [];
       const placed = this.dependencies.roots.placeOf(agentRunId);
       return placed ? [{ agentRunId, run, placed }] : [];
     });

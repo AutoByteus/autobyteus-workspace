@@ -25,7 +25,7 @@ identity:
   `ScopedAgentToolMcpSessionAuthorityAssembly`, constructs the exact run
   resources and publication service, then completes the authority with the
   concrete publication capability and readiness assertion. General-process
-  sessions use a separate authority and `GeneralProcessRunSupervisor`, so they
+  sessions use a separate authority and `ProcessRunSupervisor`, so they
   cannot inherit an application's publication capability or definition graph.
 - Studio and the standalone host start a separate process-local Agent Tools MCP
   listener on ephemeral `127.0.0.1`; their main Fastify instances do not

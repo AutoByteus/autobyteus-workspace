@@ -86,18 +86,15 @@ describe("AgentRuntimesResolver", () => {
 });
 
 describe("composeAgentRuntimeStatus", () => {
-  it("counts process agents and Application agents together, per runtime", () => {
-    const runs = new Map([["a", RuntimeKind.CLAUDE_AGENT_SDK], ["b", RuntimeKind.CODEX_APP_SERVER]]);
+  it("autobyteus-80 UC-018: counts the one manager's agents, Application agents included, per runtime", () => {
+    // An Application agent runs in the process manager with the Application profile (run "c").
+    const runs = new Map([["a", RuntimeKind.CLAUDE_AGENT_SDK], ["b", RuntimeKind.CODEX_APP_SERVER], ["c", RuntimeKind.CLAUDE_AGENT_SDK]]);
     vi.spyOn(AgentRunManager, "getInstance").mockReturnValue({
       listActiveRuns: () => [...runs.keys()],
-      getActiveRun: (runId: string) => ({ runtimeKind: runs.get(runId) }),
+      getActiveRun: (runId: string) => ({ runtimeKind: runs.get(runId), executionProfileKind: runId === "c" ? "application" : "general" }),
     } as never);
-    const countByRuntimeKind = vi.fn((kind: string) => (kind === RuntimeKind.CLAUDE_AGENT_SDK ? 2 : 0));
-    handle = composeAgentRuntimeStatus({
-      codexClientManager: { beginAcquire: vi.fn() } as never,
-      applicationActiveAgentRuns: { countByRuntimeKind },
-    });
+    handle = composeAgentRuntimeStatus({ codexClientManager: { beginAcquire: vi.fn() } as never });
     const counts = Object.fromEntries(getAgentRuntimeStatusService().list().map((row) => [row.runtimeKind, row.runningAgentCount]));
-    expect(counts).toEqual({ codex_app_server: 1, claude_agent_sdk: 3, antigravity_cli: 0, grok_build: 0, deepseek_harness: 0 });
+    expect(counts).toEqual({ codex_app_server: 1, claude_agent_sdk: 2, antigravity_cli: 0, grok_build: 0, deepseek_harness: 0 });
   });
 });

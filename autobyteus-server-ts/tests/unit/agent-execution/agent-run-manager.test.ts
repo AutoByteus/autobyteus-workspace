@@ -26,6 +26,10 @@ import { factoriesOf, testExecutionProfile } from "../../fixtures/agent-run-exec
 import type { AgentRunInputPreface } from "../../../src/agent-execution/domain/agent-run-input-preface.js";
 import type { AgentRunLifecycleObserver } from "../../../src/agent-execution/domain/agent-run-lifecycle-observer.js";
 import { ApplicationExecutionUnavailableError, profileKindOf } from "../../../src/agent-execution/runtime/agent-run-execution-profile.js";
+import { RunningAgents } from "../../../src/agent-collaboration/running/running-agents.js";
+import { ActiveCollaborationRootDirectory } from "../../../src/agent-collaboration/execution/services/active-collaboration-root-directory.js";
+import { GlobalAgentRunMessageRouter } from "../../../src/agent-communication/services/global-agent-run-message-router.js";
+import { buildAgentRunMessageSenderContext } from "../../../src/agent-communication/domain/agent-run-message-sender.js";
 
 const createConfig = (runtimeKind: RuntimeKind = RuntimeKind.CODEX_APP_SERVER) =>
   new AgentRunConfig({
@@ -540,7 +544,7 @@ describe("AgentRunManager candidate lifecycle", () => {
   });
 });
 
-describe("AgentRunManager execution profiles (autobyteus-80 UC-001, UC-005)", () => {
+describe("AgentRunManager execution profiles (autobyteus-80 UC-006, UC-010, UC-014, UC-024)", () => {
   const applicationContext = {
     applicationId: "app-lead-radar", bindingId: "binding-1",
     producer: { agentRunId: "run-app", displayName: "Lead Radar" },
@@ -612,6 +616,31 @@ describe("AgentRunManager execution profiles (autobyteus-80 UC-001, UC-005)", ()
     expect(() => manager.beginActivation({ kind: "new", runId: "run-app", config: applicationConfig() }))
       .toThrow(ApplicationExecutionUnavailableError);
     expect(() => manager.attachApplicationProfile(applicationProfile(app.factory))).not.toThrow();
+  });
+
+  it("UC-024: a removed app's run continued from the studio is restored with the Application profile, and is not running for a user's agent", async () => {
+    const general = codexFactory("run-app");
+    const manager = createManager({ codexBackendFactory: general.definition });
+    const app = { createBackend: vi.fn(), restoreBackend: vi.fn(async () => createBackend({ runId: "run-app" })) };
+    manager.attachApplicationProfile(applicationProfile(testBackendFactory(app) as AgentRunBackendFactory));
+
+    // The run's record still holds its application context: the restore takes the profile from it, not from the app.
+    const run = (await manager.beginActivation({ kind: "restore", context: new AgentRunContext({
+      runId: "run-app", config: applicationConfig(), runtimeContext: null,
+    }) }).prepare()).commitPublication();
+
+    expect(run.executionProfileKind).toBe("application");
+    expect(app.restoreBackend).toHaveBeenCalledOnce();
+    expect(general.definition.restoreBackend).not.toHaveBeenCalled();
+    // A user's agent messaging it by run ID: the node's collaboration leaves it out (the process wiring of RunningAgents).
+    const running = new RunningAgents({ roots: new ActiveCollaborationRootDirectory(), statuses: () => ({ runAgentStatuses: () => [] }),
+      executionProfileKindOf: (id) => manager.getActiveRun(id)?.executionProfileKind ?? null });
+    const router = new GlobalAgentRunMessageRouter({ crossRun: { route: async () => null, admitPeerRun: async () => "not_peer" as const },
+      nodes: { check: async () => null }, outgoing: { send: async () => ({ ok: true as const, files: [] }) },
+      coordinators: { teamCoordinatorOf: async () => null }, channel: () => null, agentRunManager: manager, running });
+    const userAgent = buildAgentRunMessageSenderContext({ senderRunId: "user-run", senderName: "Planner", runtimeKind: RuntimeKind.CODEX_APP_SERVER });
+    await expect(router.deliver({ sender: userAgent, targetAgentRunId: "run-app", content: "Are you there?" }))
+      .resolves.toMatchObject({ accepted: false, code: "TARGET_AGENT_RUN_NOT_ACTIVE" });
   });
 
   it("requires its General profile to be of kind 'general'", () => {

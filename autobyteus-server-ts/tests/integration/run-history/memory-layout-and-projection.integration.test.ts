@@ -16,6 +16,7 @@ import { AgentRunConfig } from "../../../src/agent-execution/domain/agent-run-co
 import { AgentRunActivationCandidate } from "../../../src/agent-execution/services/agent-run-activation-candidate.js";
 import { createStandaloneRunRootsFixture } from "../../fixtures/standalone-run-roots-fixture.js";
 import { OFFERED_STORED_MODEL_CHECKS } from "../../helpers/explicit-host-collaborators.js";
+import { NO_ROUTED_RUNS } from "../../helpers/run-routing-fakes.js";
 
 const tempDirs = new Set<string>();
 
@@ -119,7 +120,7 @@ describe("memory layout and projection integration", () => {
           validate: async ({ selection }) => ({ kind: "valid", selection }),
         },
       });
-      const service = new AgentRunService(memoryDir, {
+      const service = new AgentRunService(memoryDir, { ...NO_ROUTED_RUNS,
         agentRunManager: agentRunManager as never,
         metadataService,
         historyCatalogService,

@@ -20,6 +20,7 @@ import { PreviousRuntimeReleasePendingError } from "../../../src/agent-execution
 import type { RuntimeSwitching } from "../../../src/agent-execution/domain/runtime-switch-memory-port.js";
 import { EXISTING_AGENT_DEFINITIONS, NO_ELIGIBLE_STANDALONE_RUNS, OFFERED_STORED_MODEL_CHECKS, OFFERED_STORED_MODEL_OFFER, OFFERED_STORED_MODELS } from "../../helpers/explicit-host-collaborators.js";
 import { factoriesOf, testExecutionProfile } from "../../fixtures/agent-run-execution-profile-fixtures.js";
+import { NO_ROUTED_RUNS } from "../../helpers/run-routing-fakes.js";
 
 vi.mock("../../../src/run-history/services/root-run-package-readiness-index.js", () => ({
   RootRunPackageReadinessIndex: class { assertAdmitted = async () => undefined; },
@@ -160,7 +161,7 @@ const exactCommandCoordinator = (
   current: ReturnType<typeof harness>,
   standaloneRuns: StandaloneRunCommandPort = rootCommandPort(current),
 ): AgentRunCommandCoordinator => {
-  const agentRunService = new AgentRunService("/unused", { standaloneRuns: NO_ELIGIBLE_STANDALONE_RUNS,
+  const agentRunService = new AgentRunService("/unused", { ...NO_ROUTED_RUNS, standaloneRuns: NO_ELIGIBLE_STANDALONE_RUNS,
     agentRunManager: current.agentRunManager as never,
     metadataService: current.metadataService as never,
     historyCatalogService: current.historyCatalogService as never,

@@ -7,10 +7,12 @@ import { noDelegations, noEpisodicCatalog } from "../../helpers/no-delegations.j
 import { afterEach, describe, expect, it, vi } from "vitest";
 import type { AgentProviderFactoryBuilder } from "../../../src/agent-execution/providers/agent-provider-factory-builder.js";
 import { AgentRunManager } from "../../../src/agent-execution/services/agent-run-manager.js";
-import { GeneralProcessRunSupervisor } from "../../../src/agent-execution/runtime/general-process-run-supervisor.js";
+import { ProcessRunSupervisor } from "../../../src/agent-execution/runtime/process-run-supervisor.js";
 import { AgentTeamRunManager } from "../../../src/agent-team-execution/services/agent-team-run-manager.js";
 import { AgentOrgRunManager } from "../../../src/agent-org-execution/services/agent-org-run-manager.js";
-import type { ScopedAgentToolMcpSessionAuthority } from "../../../src/agent-tools/mcp/agent-tool-mcp-session-authority.js";
+import type { AgentToolMcpSessionAuthorityFactory } from "../../../src/agent-tools/mcp/agent-tool-mcp-session-authority.js";
+import { RuntimeSwitchRecorder } from "../../../src/agent-memory/services/runtime-switch-recorder.js";
+import { NO_APPLICATION_RUN_VISIBILITY, NO_APPLICATION_RUNS } from "../../helpers/run-routing-fakes.js";
 import { AgentDefinitionService } from "../../../src/agent-definition/services/agent-definition-service.js";
 import { AgentTeamDefinitionService } from "../../../src/agent-team-definition/services/agent-team-definition-service.js";
 import { AgentOrgDefinitionService } from "../../../src/agent-org-definition/services/agent-org-definition-service.js";
@@ -33,19 +35,22 @@ import { NO_FILES_RECEIVED, NO_PEER_CHANNEL, OFFERED_MODEL_EXECUTION_FACTORY, OF
 import { noInputPreface, noLifecycleObserver } from "../../fixtures/agent-run-execution-profile-fixtures.js";
 
 /** The RunFileChangeService instance the supervisor wired into run activation (it records FILE_CHANGE events). */
-const wiredRunFileChangeService = (supervisor: GeneralProcessRunSupervisor): unknown => (
+const wiredRunFileChangeService = (supervisor: ProcessRunSupervisor): unknown => (
   supervisor as unknown as {
     agentRunManager: { activationRegistry: { resourceManager: { dependencies: { runFileChangeService: unknown } } } };
   }
 ).agentRunManager.activationRegistry.resourceManager.dependencies.runFileChangeService;
 
-const createAuthority = (): ScopedAgentToolMcpSessionAuthority => ({
-  scopeIdentity: "general-process",
-  runSessions: Object.freeze({ activateForRun: vi.fn(), deactivateForRun: vi.fn(() => 0) }),
-  assertReady: vi.fn(),
-  blockNewSessions: vi.fn(),
-  close: vi.fn(),
-});
+/** The host's MCP session authorities: the supervisor begins and completes the General one (autobyteus-80 SR-005). */
+const createAuthorities = () => {
+  const runSessions = Object.freeze({ activateForRun: vi.fn(), deactivateForRun: vi.fn(() => 0), replaceForRun: vi.fn(), describeForRun: vi.fn() });
+  const authority = { scopeIdentity: "general-process", runSessions, assertReady: vi.fn(), blockNewSessions: vi.fn(), close: vi.fn() };
+  const assembly = { scopeIdentity: "general-process", runSessions, complete: vi.fn(() => authority), abort: vi.fn() };
+  const factory: AgentToolMcpSessionAuthorityFactory & { authority: typeof authority; assembly: typeof assembly } = {
+    begin: vi.fn(() => assembly) as never, authority, assembly,
+  };
+  return factory;
+};
 
 const createProviderBuilder = (): AgentProviderFactoryBuilder => ({
   createForExecution: vi.fn(() => ({ autoByteus: {} as never, codex: {} as never, claude: {} as never, antigravity: {} as never, grok: {} as never, deepSeekHarness: {} as never })),
@@ -58,9 +63,9 @@ const createSupervisorInput = () => {
   return {
     remoteChannel: NO_PEER_CHANNEL, receivedFiles: NO_FILES_RECEIVED,
     peerDiscovery: OFF_DISCOVERY,
-    memoryDir: "/tmp/general-process-run-supervisor",
+    memoryDir: "/tmp/process-run-supervisor",
     contextFilePathEnvironment: {
-      appDataDir: "/tmp/general-process-run-supervisor/app-data",
+      appDataDir: "/tmp/process-run-supervisor/app-data",
       baseUrl: "http://localhost:8000",
     },
     agentDefinitionService,
@@ -72,19 +77,22 @@ const createSupervisorInput = () => {
     } as never,
     workspaceManager: WorkspaceManager.getInstance(),
     agentProviderFactoryBuilder: createProviderBuilder(),
-    agentToolMcpSessionAuthority: createAuthority(),
+    agentToolMcpSessionAuthorities: createAuthorities(),
     integrationRunAccess: null,
     providerRelayAccess: null,
     runPasses: null,
     modelSelectionValidator: { validate: vi.fn(), validateMany: vi.fn(), listOptions: vi.fn(), listOptionsMany: vi.fn(), storedModelOffer: OFFERED_STORED_MODEL_OFFER },
-    taskRecords: { isOpen: vi.fn(() => true), statusChanged: vi.fn() },
+    taskRecords: openTaskRecords(),
     delegationIndex: noDelegations(), viewStreams: testViewStreams(), episodicCatalog: noEpisodicCatalog(),
     definitionChanges: { subscribe: () => () => undefined }, teamChangeNotices: new TeamChangeNoticeSource(),
     platformInputNotices: { ...noInputPreface, ...noLifecycleObserver },
+    runtimeSwitching: { memory: new RuntimeSwitchRecorder() },
+    // autobyteus-80 AR-013: the host's one late application host.
+    applicationHost: { applicationRunOf: NO_APPLICATION_RUNS, runVisibility: NO_APPLICATION_RUN_VISIBILITY },
   };
 };
 
-describe("GeneralProcessRunSupervisor ownership", () => {
+describe("ProcessRunSupervisor ownership", () => {
   afterEach(() => vi.restoreAllMocks());
 
   it("owns one Agent, standalone Team, and AgentOrg process manager family", async () => {
@@ -94,7 +102,7 @@ describe("GeneralProcessRunSupervisor ownership", () => {
     const initializeTeam = vi.spyOn(AgentTeamRunManager, "initializeProcessInstance");
     const initializeOrg = vi.spyOn(AgentOrgRunManager, "initializeProcessInstance");
     const input = createSupervisorInput();
-    const supervisor = new GeneralProcessRunSupervisor(input);
+    const supervisor = new ProcessRunSupervisor(input);
     expect(initializeAgent).toHaveBeenCalledOnce();
     expect(initializeTeam).toHaveBeenCalledOnce();
     expect(initializeTeam).toHaveBeenCalledWith(expect.objectContaining({ taskRecords: input.taskRecords, delegationIndex: input.delegationIndex }));
@@ -118,7 +126,7 @@ describe("GeneralProcessRunSupervisor ownership", () => {
     vi.spyOn(owned.agentOrgRunManager, "stopAllAgentOrgRuns").mockImplementation(async () => { order.push("orgs"); });
     vi.spyOn(owned.agentTeamRunManager, "stopAllTeamRuns").mockImplementation(async () => { order.push("teams"); });
     vi.spyOn(owned.agentRunManager, "stopAllAgentRuns").mockImplementation(async () => { order.push("agents"); });
-    vi.mocked(input.agentToolMcpSessionAuthority.close).mockImplementation(() => { order.push("authority"); });
+    vi.mocked(input.agentToolMcpSessionAuthorities.authority.close).mockImplementation(() => { order.push("authority"); });
     await supervisor.close();
     await supervisor.close();
     expect(order).toEqual([
@@ -130,7 +138,7 @@ describe("GeneralProcessRunSupervisor ownership", () => {
   });
 
   it("continues the exact Org, Team, Agent shutdown order and aggregates failures", async () => {
-    const supervisor = new GeneralProcessRunSupervisor(createSupervisorInput());
+    const supervisor = new ProcessRunSupervisor(createSupervisorInput());
     const owned = supervisor as unknown as {
       agentRunManager: AgentRunManager;
       agentTeamRunManager: AgentTeamRunManager;
@@ -151,18 +159,18 @@ describe("GeneralProcessRunSupervisor ownership", () => {
 
   it("releases AgentRunManager when exclusive Team manager initialization fails", async () => {
     const input = createSupervisorInput();
-    const conflictingTeamManager = AgentTeamRunManager.initializeProcessInstance({ ...teamMembershipTestCollaborators(), remoteChannel: NO_PEER_CHANNEL, receivedFiles: NO_FILES_RECEIVED, delegationIndex: noDelegations(), taskRecords: openTaskRecords(),
-      memoryDir: "/tmp/general-process-run-supervisor-conflict",
+    const conflictingTeamManager = AgentTeamRunManager.initializeProcessInstance({ ...teamMembershipTestCollaborators(), remoteChannel: NO_PEER_CHANNEL, receivedFiles: NO_FILES_RECEIVED, delegationIndex: noDelegations(), viewStreams: testViewStreams(), taskRecords: openTaskRecords(),
+      memoryDir: "/tmp/process-run-supervisor-conflict",
       flatTeamExecutionFactory: new FlatTeamExecutionFactory({ executionFactory: OFFERED_MODEL_EXECUTION_FACTORY }),
       memberExecutionContextBuilder: new MemberExecutionContextBuilder(input.agentTeamDefinitionService, NOT_DELEGATED),
-      modelSelectionValidator: { validate: vi.fn(), validateMany: vi.fn(), listOptions: vi.fn(), listOptionsMany: vi.fn(), storedModelOffer: OFFERED_STORED_MODEL_OFFER },
+      modelSelectionValidator: { validate: vi.fn(), validateMany: vi.fn() },
     });
     try {
-      expect(() => new GeneralProcessRunSupervisor(input)).toThrow("already initialized");
+      expect(() => new ProcessRunSupervisor(input)).toThrow("already initialized");
     } finally {
       AgentTeamRunManager.releaseProcessInstance(conflictingTeamManager);
     }
-    const recovered = new GeneralProcessRunSupervisor(createSupervisorInput());
+    const recovered = new ProcessRunSupervisor(createSupervisorInput());
     await recovered.close();
   });
 
@@ -170,7 +178,7 @@ describe("GeneralProcessRunSupervisor ownership", () => {
     const conflictingService = {} as AgentRunService;
     bindProcessAgentRunService(conflictingService);
     try {
-      expect(() => new GeneralProcessRunSupervisor(createSupervisorInput())).toThrow("already initialized");
+      expect(() => new ProcessRunSupervisor(createSupervisorInput())).toThrow("already initialized");
       expect(() => AgentTeamRunManager.getInstance()).toThrow();
       expect(() => AgentOrgRunManager.getInstance()).toThrow();
       expect(() => getRunFileChangeService()).toThrow("not initialized");
@@ -183,7 +191,7 @@ describe("GeneralProcessRunSupervisor ownership", () => {
     const conflictingService = new RunFileChangeService();
     bindProcessRunFileChangeService(conflictingService);
     try {
-      expect(() => new GeneralProcessRunSupervisor(createSupervisorInput())).toThrow(
+      expect(() => new ProcessRunSupervisor(createSupervisorInput())).toThrow(
         "The process RunFileChangeService is already initialized.",
       );
       expect(getRunFileChangeService()).toBe(conflictingService);
@@ -191,7 +199,7 @@ describe("GeneralProcessRunSupervisor ownership", () => {
     } finally {
       releaseProcessRunFileChangeService(conflictingService);
     }
-    const recovered = new GeneralProcessRunSupervisor(createSupervisorInput());
+    const recovered = new ProcessRunSupervisor(createSupervisorInput());
     expect(getRunFileChangeService()).toBe(wiredRunFileChangeService(recovered));
     await recovered.close();
     expect(() => getRunFileChangeService()).toThrow("not initialized");
@@ -200,7 +208,7 @@ describe("GeneralProcessRunSupervisor ownership", () => {
   it("rejects validator-only capabilities before manager mutation", () => {
     const input = createSupervisorInput();
     delete (input.modelSelectionValidator as Partial<typeof input.modelSelectionValidator>).listOptions;
-    expect(() => new GeneralProcessRunSupervisor(input)).toThrow("Complete GeneralProcessRunSupervisor input is required.");
+    expect(() => new ProcessRunSupervisor(input)).toThrow("Complete ProcessRunSupervisor input is required.");
     expect(() => AgentOrgRunManager.getInstance()).toThrow();
   });
 
@@ -208,20 +216,20 @@ describe("GeneralProcessRunSupervisor ownership", () => {
     for (const property of [
       "memoryDir", "contextFilePathEnvironment", "agentDefinitionService", "agentTeamDefinitionService",
       "agentOrgDefinitionService", "definitionAdmissionService", "workspaceManager", "agentProviderFactoryBuilder",
-      "agentToolMcpSessionAuthority", "integrationRunAccess", "providerRelayAccess", "runPasses", "modelSelectionValidator",
-      "episodicCatalog", "definitionChanges", "teamChangeNotices",
+      "agentToolMcpSessionAuthorities", "integrationRunAccess", "providerRelayAccess", "runPasses", "modelSelectionValidator",
+      "episodicCatalog", "definitionChanges", "teamChangeNotices", "platformInputNotices", "runtimeSwitching", "applicationHost",
     ] as const) {
       const invalid = { ...createSupervisorInput() } as Record<string, unknown>;
       delete invalid[property];
-      expect(() => new GeneralProcessRunSupervisor(invalid as never)).toThrow("Complete GeneralProcessRunSupervisor input is required.");
+      expect(() => new ProcessRunSupervisor(invalid as never)).toThrow("Complete ProcessRunSupervisor input is required.");
     }
   });
 
   it("rejects an access without the pass revocation of the same host before manager mutation (AR-008)", () => {
     const withRelayOnly = { ...createSupervisorInput(), providerRelayAccess: { prepareForRun: vi.fn(), relayBaseUrl: vi.fn(), observe: vi.fn() } };
-    expect(() => new GeneralProcessRunSupervisor(withRelayOnly as never)).toThrow("Complete GeneralProcessRunSupervisor input is required.");
+    expect(() => new ProcessRunSupervisor(withRelayOnly as never)).toThrow("Complete ProcessRunSupervisor input is required.");
     const withIntegrationsOnly = { ...createSupervisorInput(), integrationRunAccess: { environmentForRun: vi.fn() } };
-    expect(() => new GeneralProcessRunSupervisor(withIntegrationsOnly as never)).toThrow("Complete GeneralProcessRunSupervisor input is required.");
+    expect(() => new ProcessRunSupervisor(withIntegrationsOnly as never)).toThrow("Complete ProcessRunSupervisor input is required.");
     expect(() => AgentOrgRunManager.getInstance()).toThrow();
   });
 });

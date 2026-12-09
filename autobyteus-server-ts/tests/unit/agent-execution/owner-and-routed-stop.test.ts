@@ -1,0 +1,115 @@
+import { describe, expect, it, vi } from "vitest";
+import { AgentRunService } from "../../../src/agent-execution/services/agent-run-service.js";
+import { AgentRunProvisioningService } from "../../../src/agent-execution/services/agent-run-provisioning-service.js";
+import { StandaloneAgentRunLifecycleService } from "../../../src/agent-execution/services/standalone-agent-run-lifecycle-service.js";
+import { TeamRunService } from "../../../src/agent-team-execution/services/team-run-service.js";
+import { RunOwnedByApplicationError, type ApplicationRunOf } from "../../../src/runtime-management/domain/application-owned-run.js";
+import { RuntimeKind } from "../../../src/runtime-management/runtime-kind-enum.js";
+import { NO_ELIGIBLE_STANDALONE_RUNS } from "../../helpers/explicit-host-collaborators.js";
+import { NO_PEER_RUNS } from "../../helpers/run-routing-fakes.js";
+
+/**
+ * autobyteus-80 UC-011 (SR-006): one run service per process, with two Stops. The routed Stop (the studio, GraphQL, tools)
+ * sends an application's run to the app's host, which records the binding's end and then calls the owner's Stop; the
+ * owner's Stop (only the app's execution scope calls it) stops the run here, once, and records it.
+ */
+const appHost = () => {
+  const hostTerminate = vi.fn(async () => true);
+  const applicationRunOf: ApplicationRunOf = vi.fn(async (runId: string) => {
+    if (runId === "app-run") return { kind: "binding_run" as const, terminate: hostTerminate };
+    if (runId === "app-member") return { kind: "member_run" as const };
+    return null;
+  });
+  return { applicationRunOf, hostTerminate };
+};
+
+const agentRunsWith = (applicationRunOf: ApplicationRunOf) => {
+  const agentRunManager = {
+    getActiveRun: vi.fn(() => ({ runtimeKind: RuntimeKind.CODEX_APP_SERVER })),
+    terminateAgentRun: vi.fn(async () => true),
+  };
+  const historyCatalogService = { recordRunTerminated: vi.fn(async () => undefined) };
+  const service = new AgentRunService("/tmp/owner-and-routed-stop", {
+    peerRunOf: NO_PEER_RUNS, applicationRunOf, standaloneRuns: NO_ELIGIBLE_STANDALONE_RUNS,
+    agentRunManager: agentRunManager as never, metadataService: {} as never, historyCatalogService: historyCatalogService as never,
+    provisioningService: Object.create(AgentRunProvisioningService.prototype) as AgentRunProvisioningService,
+    lifecycleService: Object.create(StandaloneAgentRunLifecycleService.prototype) as StandaloneAgentRunLifecycleService,
+  });
+  return { service, agentRunManager, historyCatalogService };
+};
+
+const teamRunsWith = (applicationRunOf: ApplicationRunOf) => {
+  const agentTeamRunManager = { terminateTeamRun: vi.fn(async () => true) };
+  const teamRunHistoryCatalogService = { recordTeamRunTerminated: vi.fn(async () => undefined) };
+  const unused = {} as never;
+  const service = new TeamRunService({
+    peerRunOf: NO_PEER_RUNS, applicationRunOf,
+    agentTeamRunManager: agentTeamRunManager as never, teamRunHistoryCatalogService: teamRunHistoryCatalogService as never,
+    teamDefinitionService: unused, workspaceManager: unused, agentRunIdentityAllocator: unused, teamRunIdentityAllocator: unused,
+    tokenUsageReadiness: unused, definitionAdmissionService: unused,
+  });
+  return { service, agentTeamRunManager, teamRunHistoryCatalogService };
+};
+
+describe("owner's and routed Stop (autobyteus-80 UC-011)", () => {
+  it("the user's Stop of an app's agent run goes to the app's host; nothing stops it here", async () => {
+    const host = appHost();
+    const runs = agentRunsWith(host.applicationRunOf);
+
+    await expect(runs.service.terminateAgentRun("app-run")).resolves.toMatchObject({ success: true });
+
+    expect(host.hostTerminate).toHaveBeenCalledOnce();
+    expect(runs.agentRunManager.terminateAgentRun).not.toHaveBeenCalled();
+    expect(runs.historyCatalogService.recordRunTerminated).not.toHaveBeenCalled();
+  });
+
+  it("the user's Stop of an app team's member is refused: it stops with its team", async () => {
+    const runs = agentRunsWith(appHost().applicationRunOf);
+    await expect(runs.service.terminateAgentRun("app-member")).rejects.toBeInstanceOf(RunOwnedByApplicationError);
+    expect(runs.agentRunManager.terminateAgentRun).not.toHaveBeenCalled();
+  });
+
+  it("the app's own Stop (the owner's) ends the run here once and records it, never routing back to the host", async () => {
+    const host = appHost();
+    const runs = agentRunsWith(host.applicationRunOf);
+
+    await expect(runs.service.terminateAgentRunAsOwner("app-run")).resolves.toMatchObject({ success: true });
+
+    expect(host.applicationRunOf).not.toHaveBeenCalled();
+    expect(host.hostTerminate).not.toHaveBeenCalled();
+    expect(runs.agentRunManager.terminateAgentRun).toHaveBeenCalledExactlyOnceWith("app-run");
+    expect(runs.historyCatalogService.recordRunTerminated).toHaveBeenCalledExactlyOnceWith({ runId: "app-run" });
+  });
+
+  it("a user's own run stops as before: the routed Stop ends in the owner's Stop", async () => {
+    const host = appHost();
+    const runs = agentRunsWith(host.applicationRunOf);
+
+    await expect(runs.service.terminateAgentRun("user-run")).resolves.toMatchObject({ success: true });
+
+    expect(host.hostTerminate).not.toHaveBeenCalled();
+    expect(runs.agentRunManager.terminateAgentRun).toHaveBeenCalledExactlyOnceWith("user-run");
+    expect(runs.historyCatalogService.recordRunTerminated).toHaveBeenCalledExactlyOnceWith({ runId: "user-run" });
+  });
+
+  it("team runs: routed to the host for an app's team, refused for a member, local for the owner and for the user's team", async () => {
+    const host = appHost();
+    const runs = teamRunsWith(host.applicationRunOf);
+
+    await expect(runs.service.terminateTeamRun("app-run")).resolves.toBe(true);
+    expect(host.hostTerminate).toHaveBeenCalledOnce();
+    expect(runs.agentTeamRunManager.terminateTeamRun).not.toHaveBeenCalled();
+
+    await expect(runs.service.terminateTeamRun("app-member")).rejects.toBeInstanceOf(RunOwnedByApplicationError);
+
+    vi.mocked(host.applicationRunOf).mockClear();
+    await expect(runs.service.terminateTeamRunAsOwner("app-run")).resolves.toBe(true);
+    expect(host.applicationRunOf).not.toHaveBeenCalled();
+    expect(runs.agentTeamRunManager.terminateTeamRun).toHaveBeenCalledExactlyOnceWith("app-run");
+    expect(runs.teamRunHistoryCatalogService.recordTeamRunTerminated).toHaveBeenCalledExactlyOnceWith({ teamRunId: "app-run" });
+
+    await expect(runs.service.terminateTeamRun("user-team")).resolves.toBe(true);
+    expect(runs.agentTeamRunManager.terminateTeamRun).toHaveBeenLastCalledWith("user-team");
+    expect(host.hostTerminate).toHaveBeenCalledOnce();
+  });
+});

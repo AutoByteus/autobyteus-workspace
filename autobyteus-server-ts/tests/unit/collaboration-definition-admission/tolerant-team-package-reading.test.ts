@@ -9,6 +9,7 @@ import { FileAgentTeamDefinitionProvider } from '../../../src/agent-team-definit
 import { createDiskDefinitionServices } from '../../helpers/agent-package-definitions-test-support.js';
 import { AgentTeamDefinitionResolver } from '../../../src/api/graphql/types/agent-team-definition.js';
 import { TeamRunService } from '../../../src/agent-team-execution/services/team-run-service.js';
+import { NO_ROUTED_RUNS } from "../../helpers/run-routing-fakes.js";
 const bound = vi.hoisted(() => ({ admission: null as any, teams: null as any }));
 // Bind real admission to the existing catalog facade, not a substitute catalog result.
 vi.mock('../../../src/api/graphql/studio-application-api-services.js', () => ({
@@ -54,7 +55,7 @@ it('reads mixed external packages through real scoped providers, admission, cata
   const revision = flat!.revision;
   expect((await teams.getById('flat'))!.revision).toBe(revision);
   const create = vi.fn(), allocate = vi.fn();
-  const runs = new TeamRunService({ definitionAdmissionService: admission, agentTeamRunManager: { createTeamRun: create } as never,
+  const runs = new TeamRunService({ ...NO_ROUTED_RUNS, definitionAdmissionService: admission, agentTeamRunManager: { createTeamRun: create } as never,
     teamDefinitionService: {} as never, teamRunHistoryCatalogService: {} as never, workspaceManager: {} as never,
     tokenUsageReadiness: { assertCurrentSchemaReady() {}, assertExistingRunRestoreReady() {} },
     agentRunIdentityAllocator: { allocateForAgentDefinition: allocate }, teamRunIdentityAllocator: { allocateForTeamDefinitionName: allocate } });

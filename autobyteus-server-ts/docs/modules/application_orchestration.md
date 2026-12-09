@@ -42,7 +42,7 @@ Owns application-authored runtime orchestration after an application backend is 
 - `src/application-orchestration/services/application-run-owners.ts` (which installed app owns a run or folder)
 - `src/application-platform/execution/application-execution-scope.ts`
 - `src/application-platform/execution/application-execution-scope-contracts.ts`
-- `src/application-platform/execution/application-execution-scope-kernel-builder.ts`
+- `src/application-platform/execution/application-execution-profile-builder.ts` (the Application execution profile the scope attaches to the process run manager, autobyteus-80)
 - `src/application-platform/execution/application-execution-shutdown-coordinator.ts`
 - `src/application-platform/runtime/create-application-orchestration-services.ts`
 

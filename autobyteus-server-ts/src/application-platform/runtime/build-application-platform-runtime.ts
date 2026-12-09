@@ -1,12 +1,6 @@
-import type { RunViewStreams } from "../../agent-collaboration/delegation/run-view-stream.js";
-import type { ReceivedFilesPlacement } from "../../agent-collaboration/execution/remote/transferred-files.js";
-import type { StoredModelOfferCheck } from "../../llm-management/services/run-model-selection-service.js";
 import type { PeerDiscoveryAccess } from "../../agent-collaboration/execution/remote/peer-discovery-channel.js";
-import type { RemoteRunChannelAccess } from "../../agent-collaboration/execution/remote/remote-run-channel.js";
-import type { RunTaskRecords } from "../../agent-collaboration/execution/task/task-execution-resource-port.js";
-import type { DelegationIndex } from "../../agent-collaboration/delegation/delegation-index.js";
+import type { ApplicationRunAccess } from "../../agent-execution/runtime/application-run-access.js";
 import type { AppConfig } from "../../config/app-config.js";
-import type { RuntimeKind } from "../../runtime-management/runtime-kind-enum.js";
 import type { AgentDefinitionService } from "../../agent-definition/services/agent-definition-service.js";
 import type { AgentTeamDefinitionService } from "../../agent-team-definition/services/agent-team-definition-service.js";
 import type { ApplicationBundleService } from "../../application-bundles/services/application-bundle-service.js";
@@ -41,7 +35,6 @@ import { createApplicationOrchestrationServices } from "./create-application-orc
 import type { AgentToolMcpSessionAuthorityFactory } from "../../agent-tools/mcp/agent-tool-mcp-session-authority.js";
 import type { AgentProviderFactoryBuilder } from "../../agent-execution/providers/agent-provider-factory-builder.js";
 import type { ProviderRelayAccess } from "../../credential-proxy/provider-relays/provider-relay-access.js";
-import type { RunPassRevocation } from "../../credential-proxy/run-pass-revocation.js";
 import { ApplicationExecutionScope } from "../execution/application-execution-scope.js";
 import type { ApplicationExecutionScopeIdentity } from "../execution/application-execution-scope-contracts.js";
 import type { RuntimeAvailabilityService } from "../../runtime-management/runtime-availability-service.js";
@@ -49,8 +42,6 @@ import type { ModelCatalogService } from "../../llm-management/services/model-ca
 import type { ModelAvailabilityService } from "../../llm-management/services/model-availability-service.js";
 import type { LlmProviderService } from "../../llm-management/llm-providers/services/llm-provider-service.js";
 import type { CodexAppServerClientManager } from "../../runtime-management/codex/client/codex-app-server-client-manager.js";
-import type { ContextFilePathEnvironment } from "../../context-files/domain/context-file-path-environment.js";
-import type { RunModelSelectionValidator } from "../../llm-management/services/run-model-selection-service.js";
 import { ApplicationAgentToolCatalog } from "../../application-agent-tools/services/application-agent-tool-catalog.js";
 import { ApplicationAgentToolCallLifecycle } from "../../application-agent-tools/services/application-agent-tool-call-lifecycle.js";
 import { ApplicationAgentToolPayloadValidator } from "../../application-agent-tools/services/application-agent-tool-payload-validator.js";
@@ -65,7 +56,6 @@ import { ApplicationCatalogTransitionService } from "../../application-orchestra
 
 export type ApplicationPlatformBuildInput = Readonly<{
   appConfig: AppConfig;
-  contextFilePathEnvironment: ContextFilePathEnvironment;
   bundleService: ApplicationBundleService;
   agentDefinitionService: AgentDefinitionService;
   agentTeamDefinitionService: AgentTeamDefinitionService;
@@ -78,21 +68,13 @@ export type ApplicationPlatformBuildInput = Readonly<{
   llmProviderService: LlmProviderService;
   codexClientManager: CodexAppServerClientManager;
   requireCurrentModelIdentifier: (modelIdentifier: string) => Promise<void>;
-  modelSelectionValidator: RunModelSelectionValidator & StoredModelOfferCheck;
-  /** The relationships between runs, from the Task entries (SR-047). */
-  delegationIndex: DelegationIndex;
-  /** Each run's view stream, from the composition root (SR-062). */
-  viewStreams: RunViewStreams;
-  /** The run side's Task records (SR-053). */
-  taskRecords: RunTaskRecords;
+  /**
+   * The process's run machinery, from its process run supervisor (autobyteus-80): the platform's applications' runs
+   * run there, with the Application profile the platform attaches; the platform builds no run machinery.
+   */
+  applicationRunAccess: ApplicationRunAccess;
   /** The host's provider relays for application runs (`null`: the host runs no credential proxy). */
   providerRelayAccess: ProviderRelayAccess | null;
-  /** Ends application runs' passes; from the same host, non-null whenever `providerRelayAccess` is. */
-  runPasses: RunPassRevocation | null;
-  /** The host's channel to peer nodes and its discovery (autobyteus-500 FU-011). */
-  remoteChannel: RemoteRunChannelAccess;
-  /** autobyteus-587: the node's received files, placed for its application runs' roots. */
-  receivedFiles: ReceivedFilesPlacement;
   peerDiscovery: PeerDiscoveryAccess;
   selectedApplicationIds?: ReadonlySet<string> | null;
   staticAdapterToolNames: ReadonlySet<string>;
@@ -138,27 +120,19 @@ export const buildApplicationPlatformRuntime = (
     : "application:studio";
   let executionScope: ApplicationExecutionScope;
   try {
+    // Attaches the Application profile to the process's manager now, before the lifecycle's binding recovery restores
+    // any application's run (autobyteus-80, the attach-before-recovery invariant).
     executionScope = ApplicationExecutionScope.create({
-    scopeIdentity,
-    memoryDir: input.appConfig.getMemoryDir(),
-    contextFilePathEnvironment: input.contextFilePathEnvironment,
-    agentDefinitionService: input.agentDefinitionService,
-    agentTeamDefinitionService: input.agentTeamDefinitionService,
-    agentToolMcpSessionAuthorities: input.agentToolMcpSessionAuthorities,
-    agentProviderFactoryBuilder: input.agentProviderFactoryBuilder,
-    providerRelayAccess: input.providerRelayAccess,
-    runPasses: input.runPasses,
-    remoteChannel: input.remoteChannel,
-    receivedFiles: input.receivedFiles,
-    peerDiscovery: input.peerDiscovery,
-    workspaceManager: input.workspaceManager,
-    bindingReader: bindingStore,
-    artifactDeliverySink: artifactDeliveryQueue,
-    modelSelectionValidator: input.modelSelectionValidator,
-    delegationIndex: input.delegationIndex,
-    viewStreams: input.viewStreams,
-    taskRecords: input.taskRecords,
-    applicationAgentTools: applicationAgentToolAssembly.capability,
+      scopeIdentity,
+      runAccess: input.applicationRunAccess,
+      agentDefinitionService: input.agentDefinitionService,
+      agentToolMcpSessionAuthorities: input.agentToolMcpSessionAuthorities,
+      agentProviderFactoryBuilder: input.agentProviderFactoryBuilder,
+      providerRelayAccess: input.providerRelayAccess,
+      peerDiscovery: input.peerDiscovery,
+      bindingReader: bindingStore,
+      artifactDeliverySink: artifactDeliveryQueue,
+      applicationAgentTools: applicationAgentToolAssembly.capability,
     });
   } catch (error) {
     applicationAgentToolAssembly.abort();
@@ -357,9 +331,6 @@ export const buildApplicationPlatformRuntime = (
         /** The studio's run services stop an application's run through its host (SR-007). */
         applicationRunOf: services.applicationRunOf,
         runOwners: services.runOwners,
-        activeAgentRuns: Object.freeze({
-          countByRuntimeKind: (runtimeKind: RuntimeKind) => executionScope.countActiveAgentRuns(runtimeKind),
-        }),
       }),
     });
   } catch (error) {

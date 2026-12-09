@@ -1,4 +1,4 @@
-import type { ApplicationExecutionRunRows } from "../../application-platform/execution/application-execution-scope-contracts.js";
+import type { ApplicationRunRows } from "../../run-history/services/application-run-rows.js";
 import type {
   ApplicationRunBindingActivityRecord,
   ApplicationRunBindingStore,
@@ -26,7 +26,7 @@ export class ApplicationAgentActivityService {
   constructor(private readonly dependencies: Readonly<{
     bindingStore: Pick<ApplicationRunBindingStore, "listBindingActivity">;
     observer: Pick<ApplicationRunObserverService, "isWorking">;
-    runRows: ApplicationExecutionRunRows;
+    runRows: ApplicationRunRows;
   }>) {}
 
   async listActivity(applicationId: string): Promise<ApplicationAgentActivityRow[]> {

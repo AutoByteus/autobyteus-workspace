@@ -15,7 +15,7 @@ const profileWith = (input: Readonly<{
 }> = {}) => testExecutionProfile({
   kind: input.kind,
   runSessions: { deactivateForRun: input.deactivateForRun ?? vi.fn(() => 0) },
-  artifactRelay: { attachToRun: input.relayAttach ?? vi.fn(() => vi.fn()) },
+  artifactRelay: { attachToRun: input.relayAttach ?? vi.fn(() => vi.fn()), relayArtifactForExecutionContext: vi.fn() },
   lifecycleObserver: { runPublished: vi.fn(), runReleased: input.runReleased ?? vi.fn() },
 });
 const managerWith = (mcpServerInstances: unknown, memoryDispose: () => void = vi.fn()) => new AgentRunResourceManager({

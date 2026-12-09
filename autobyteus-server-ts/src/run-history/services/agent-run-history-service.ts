@@ -30,7 +30,6 @@ import {
 } from "../../agent-definition/services/internal-agent-visibility.js";
 
 /** Where no application platform is composed: every run is listed, and none is an application's. */
-const NO_APPLICATION_RUNS: ApplicationRunListView = Object.freeze({ isListed: () => true, ownerOf: () => null });
 
 export interface DeleteStoredRunResult {
   success: boolean;
@@ -59,7 +58,7 @@ export class AgentRunHistoryService {
   private readonly workGuard: Pick<DelegatedWorkGuard, "guard">;
   private readonly names: Pick<DelegationIndex, "currentTaskOf" | "agentsOf">;
   private readonly episodicCatalog: Pick<EpisodicCatalog, "runDeleted">;
-  private readonly applicationRuns: ApplicationRunVisibility | null;
+  private readonly applicationRuns: ApplicationRunVisibility;
 
   constructor(
     memoryDir: string,
@@ -78,11 +77,12 @@ export class AgentRunHistoryService {
       visibility?: Pick<InternalAgentVisibility, "hiddenDefinitionIds">;
       /** A run's last activity, its delegated copies included. */
       lastActivity?: Pick<RunLastActivityReader, "forAgentRun">;
-      /** Installed applications' runs: hidden or labelled, and not deleted (autobyteus-732); absent: no app owns a run. */
-      applicationRunVisibility?: ApplicationRunVisibility;
+      /** Installed applications' runs: hidden or labelled, and not deleted by the user (autobyteus-732, autobyteus-80 AR-010). */
+      applicationRunVisibility: ApplicationRunVisibility;
     },
   ) {
-    this.applicationRuns = dependencies.applicationRunVisibility ?? null;
+    if (!dependencies.applicationRunVisibility) throw new Error("AgentRunHistoryService requires applicationRunVisibility.");
+    this.applicationRuns = dependencies.applicationRunVisibility;
     this.workGuard = dependencies.workGuard;
     this.episodicCatalog = dependencies.episodicCatalog;
     this.names = dependencies.tree;
@@ -199,11 +199,11 @@ export class AgentRunHistoryService {
 
   /** The installed application that started this run (record G, the run view), or null. */
   async applicationOwnerOf(runId: string): Promise<RunOwnerApplication | null> {
-    return this.applicationRuns ? this.applicationRuns.ownerOfRun(runId.trim()) : null;
+    return this.applicationRuns.ownerOfRun(runId.trim());
   }
 
   private async applicationRunsOf(runIds: readonly string[]): Promise<ApplicationRunListView> {
-    return this.applicationRuns ? this.applicationRuns.viewOfRuns(runIds) : NO_APPLICATION_RUNS;
+    return this.applicationRuns.viewOfRuns(runIds);
   }
 
   private async toHistoryItem(row: RunHistoryIndexRow, application: RunOwnerApplication | null): Promise<RunHistoryItem> {
@@ -268,7 +268,7 @@ export class AgentRunHistoryService {
   }
 
   async deleteStoredRun(runId: string): Promise<DeleteStoredRunResult> {
-    await this.applicationRuns?.requireDeletable(runId.trim());
+    await this.applicationRuns.requireDeletable(runId.trim());
     const root = createAgentRootExecutionIdentity(runId.trim());
     const result = await this.workGuard.guard(root, "deleted", () => this.catalogService.deleteRun(runId));
     if (result.success) this.episodicCatalog.runDeleted(root);

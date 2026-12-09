@@ -39,14 +39,10 @@ import {
   createAgentToolsMcpHost,
   type AgentToolsMcpHost,
 } from "../agent-tools/mcp/agent-tools-mcp-host.js";
-import type { ScopedAgentToolMcpSessionAuthority } from "../agent-tools/mcp/agent-tool-mcp-session-authority.js";
 import {
-  getGeneralProcessPublishedArtifactPublisher,
-} from "../services/published-artifacts/published-artifact-publication-service.js";
-import {
-  createGeneralProcessRunSupervisor,
-  type GeneralProcessRunSupervisor,
-} from "../agent-execution/runtime/general-process-run-supervisor.js";
+  createProcessRunSupervisor,
+  type ProcessRunSupervisor,
+} from "../agent-execution/runtime/process-run-supervisor.js";
 import { assertTokenUsageCurrentSchema } from "../startup/token-usage-current-schema-readiness.js";
 import { createContextFilePathEnvironment } from "../context-files/domain/context-file-path-environment.js";
 import { configureTokenUsageCapability } from "../token-usage/providers/token-usage-capability.js";
@@ -65,6 +61,7 @@ import { getLlmProviderService } from "../llm-management/llm-providers/services/
 import { getCodexAppServerClientManager } from "../runtime-management/codex/client/codex-app-server-client-manager.js";
 import { LLMFactory } from "autobyteus-ts/llm/llm-factory.js";
 import { createProcessAgentProviderFactoryBuilder } from "../compositions/create-process-agent-provider-factory-builder.js";
+import { createLateApplicationHost } from "../compositions/late-application-host.js";
 import { composeCollaboration, composeTaskSide, type Collaboration } from "../compositions/collaboration-composition.js";
 import { NO_CLOSED_DELEGATIONS } from "../remote-collaboration/inbound/closed-delegations.js";
 import {
@@ -181,9 +178,9 @@ export const startStandaloneApplicationHost = async (
   let app: FastifyInstance | null = null;
   let processResources: StandaloneProcessResources | null = null;
   let agentToolsMcpHost: AgentToolsMcpHost | null = null;
-  let generalProcessAuthority: ScopedAgentToolMcpSessionAuthority | null = null;
-  let generalProcessRunSupervisor:
-    GeneralProcessRunSupervisor | null = null;
+  let releaseApplicationHost: (() => void) | null = null;
+  let processRunSupervisor:
+    ProcessRunSupervisor | null = null;
   let platformNotices: PlatformNoticeSources | null = null;
   let collaboration: Collaboration | null = null;
   let episodicCatalog: EpisodicCatalog | null = null;
@@ -219,16 +216,9 @@ export const startStandaloneApplicationHost = async (
     });
     const modelCatalogService = getModelCatalogService();
     const modelSelectionValidator = new RunModelSelectionService(modelCatalogService, getModelAvailabilityService());
-    const generalAssembly = agentToolsMcpHost.sessionAuthorities.begin({
-      scopeIdentity: "general-process",
-    });
-    generalProcessAuthority = generalAssembly.complete({
-      executionCapabilities: {
-        publishedArtifactPublisher: getGeneralProcessPublishedArtifactPublisher(),
-        applicationAgentTools: null,
-      },
-      assertExecutionCapabilitiesReady: () => undefined,
-    });
+    // The application platform's answers for the run services, run history and Workspaces, as in the studio (autobyteus-80
+    // AR-010, AR-013): bound to the platform once it is built, released when the host closes.
+    const applicationHost = createLateApplicationHost(workspaceManager);
     // autobyteus-461 SR-047, SR-052: the same composition steps as the studio. Steps 1–2 here; 4–8 after the run services.
     const taskSide = await composeTaskSide({ appDataDir: processResources.appConfig.getAppDataDir(), memoryDir: processResources.appConfig.getMemoryDir() });
     // autobyteus-493: the episodic catalogs of this host's own memory folder, as in the studio (started after step 8).
@@ -244,8 +234,8 @@ export const startStandaloneApplicationHost = async (
       // No credential proxy on this host: its runs use no integration.
       integrationRunAccess: null,
     });
-    generalProcessRunSupervisor =
-      createGeneralProcessRunSupervisor({
+    processRunSupervisor =
+      createProcessRunSupervisor({
         memoryDir: processResources.appConfig.getMemoryDir(),
         contextFilePathEnvironment,
         agentDefinitionService: hostDefinitionServices.agentDefinitionService,
@@ -259,7 +249,7 @@ export const startStandaloneApplicationHost = async (
         integrationRunAccess: null,
         providerRelayAccess: null,
         runPasses: null,
-        agentToolMcpSessionAuthority: generalProcessAuthority,
+        agentToolMcpSessionAuthorities: agentToolsMcpHost.sessionAuthorities,
         modelSelectionValidator,
         taskRecords: taskSide.taskRecords,
         delegationIndex: taskSide.tree, viewStreams: taskSide.viewStreams,
@@ -276,27 +266,23 @@ export const startStandaloneApplicationHost = async (
         // No peer nodes on this host (ARCH-REV-027; autobyteus-500 FU-011): its file transfer refuses any file.
         remoteChannel: () => null,
         peerDiscovery: () => REMOTE_COLLABORATION_OFF_DISCOVERY,
-        receivedFiles: files.receivedFiles,
+        receivedFiles: files.receivedFiles, applicationHost,
       });
-    generalProcessAuthority = null;
-    collaboration = await composeCollaboration({ memoryDir: processResources.appConfig.getMemoryDir(), taskSide, runs: generalProcessRunSupervisor,
-      rootResolver: createCollaborationRootResolver({ standaloneRoots: generalProcessRunSupervisor.standaloneRootManager,
-        teamRuns: generalProcessRunSupervisor.teamRunService, orgRuns: generalProcessRunSupervisor.agentOrgRunService }),
+    collaboration = await composeCollaboration({ memoryDir: processResources.appConfig.getMemoryDir(), taskSide, runs: processRunSupervisor,
+      rootResolver: createCollaborationRootResolver({ standaloneRoots: processRunSupervisor.standaloneRootManager,
+        teamRuns: processRunSupervisor.teamRunService, orgRuns: processRunSupervisor.agentOrgRunService }),
       activeRoots: getActiveCollaborationRootDirectory(),
       // This host has no peer nodes (ARCH-REV-027: its real equivalent, as at base), so no peer closed a run of it.
       remoteChannel: () => null, closedDelegations: NO_CLOSED_DELEGATIONS,
       outgoingFiles: files.outgoingFiles,
-      episodicCatalog: currentEpisodicCatalog,
+      episodicCatalog: currentEpisodicCatalog, applicationHost,
       // autobyteus-492: this node's running agents (messages by run ID and list_running_agents).
       running: composeRunningAgents({ memoryDir: processResources.appConfig.getMemoryDir(), tempWorkspaceDir: processResources.appConfig.getTempWorkspaceDir(),
-        activeRoots: getActiveCollaborationRootDirectory(), runs: generalProcessRunSupervisor, agentDefinitions: hostDefinitionServices.agentDefinitionService }) });
+        activeRoots: getActiveCollaborationRootDirectory(), runs: processRunSupervisor, agentDefinitions: hostDefinitionServices.agentDefinitionService }) });
     currentEpisodicCatalog.start({ taskTitles: collaboration.tasks });
     const applicationRuntime = buildApplicationPlatformRuntime({
       appConfig: processResources.appConfig,
-      delegationIndex: taskSide.tree, viewStreams: taskSide.viewStreams,
-     
-      taskRecords: taskSide.taskRecords,
-      contextFilePathEnvironment,
+      applicationRunAccess: processRunSupervisor.applicationRunAccess,
       bundleService,
       agentDefinitionService: hostDefinitionServices.agentDefinitionService,
       agentTeamDefinitionService: hostDefinitionServices.agentTeamDefinitionService,
@@ -305,12 +291,8 @@ export const startStandaloneApplicationHost = async (
       workspaceManager,
       runtimeAvailabilityService: getRuntimeAvailabilityService(),
       modelCatalogService,
-      modelSelectionValidator,
       providerRelayAccess: null,
-      runPasses: null,
       // No peer nodes on this host (autobyteus-500 FU-011).
-      remoteChannel: () => null,
-      receivedFiles: files.receivedFiles,
       peerDiscovery: () => REMOTE_COLLABORATION_OFF_DISCOVERY,
       modelAvailabilityService: getModelAvailabilityService(),
       llmProviderService: getLlmProviderService(),
@@ -320,6 +302,7 @@ export const startStandaloneApplicationHost = async (
       staticAdapterToolNames: agentToolsMcpHost.staticAdapterToolNames,
       selectedApplicationIds: new Set([selection.applicationId]),
     });
+    releaseApplicationHost = applicationHost.bind(applicationRuntime.hostManagement);
     app = await buildStandaloneApplicationServer({
       selection,
       applicationRuntime,
@@ -337,6 +320,8 @@ export const startStandaloneApplicationHost = async (
         try {
           await app!.close();
         } finally {
+          // After the platform stopped (with the app's close): no run or folder is an application's any more.
+          releaseApplicationHost?.();
           // Platform notices stop first, so none go out while runs stop.
           await platformNotices?.close();
           await episodicCatalog?.stop();
@@ -344,7 +329,7 @@ export const startStandaloneApplicationHost = async (
           // Reverse order: steps 8 … 4, then the run services.
           collaboration?.release();
           try {
-            await generalProcessRunSupervisor!.close();
+            await processRunSupervisor!.close();
           } finally {
             try {
               await agentToolsMcpHost!.close();
@@ -377,28 +362,25 @@ export const startStandaloneApplicationHost = async (
         await app.close();
       }
     } finally {
+      releaseApplicationHost?.();
       await platformNotices?.close();
       await episodicCatalog?.stop();
       if (episodicCatalog) releaseProcessEpisodicCatalog(episodicCatalog);
       collaboration?.release();
       if (processResources) {
         try {
-          await generalProcessRunSupervisor?.close();
+          await processRunSupervisor?.close();
         } finally {
           try {
-            generalProcessAuthority?.close();
+            await agentToolsMcpHost?.close();
           } finally {
             try {
-              await agentToolsMcpHost?.close();
+              await stopDefaultAgentRunEventPipeline();
             } finally {
               try {
-                await stopDefaultAgentRunEventPipeline();
+                hostDefinitionServices?.close();
               } finally {
-                try {
-                  hostDefinitionServices?.close();
-                } finally {
-                  await processResources.close();
-                }
+                await processResources.close();
               }
             }
           }

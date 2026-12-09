@@ -49,11 +49,11 @@ import type { SkillService } from "../../skills/services/skill-service.js";
 import type {
   ApplicationAgentExecution,
   ApplicationExecutionMemoryLookup,
-  ApplicationExecutionRunRows,
   ApplicationExecutionStreaming,
   ApplicationPublishedArtifactAccess,
   ApplicationTeamExecution,
 } from "../execution/application-execution-scope-contracts.js";
+import type { ApplicationRunRows } from "../../run-history/services/application-run-rows.js";
 import type { ApplicationAvailabilityStateRegistry } from "./application-availability-state-registry.js";
 import { ApplicationDefinitionRuntimeReadiness } from "./application-definition-runtime-readiness.js";
 import { ApplicationProviderCredentialReadinessAdapter } from "../launch-configuration/application-provider-credential-readiness-adapter.js";
@@ -87,7 +87,7 @@ export type ApplicationOrchestrationAssemblyInput = Readonly<{
   streaming: ApplicationExecutionStreaming;
   artifacts: ApplicationPublishedArtifactAccess;
   memory: ApplicationExecutionMemoryLookup;
-  runRows: ApplicationExecutionRunRows;
+  runRows: ApplicationRunRows;
   runtimeAvailabilityService: RuntimeAvailabilityService;
   modelCatalogService: ModelCatalogService;
   modelAvailabilityService: ModelAvailabilityService;

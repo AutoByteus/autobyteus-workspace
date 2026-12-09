@@ -9,6 +9,11 @@ const TEAM_MIGRATION_ID = "team-run-v1";
 const READABLE_MIGRATION_ID = "readable-provider-v1";
 
 const mocks = vi.hoisted(() => {
+  // The platform's answers the host's late application host binds to (autobyteus-80 AR-013).
+  const applicationHostManagement = {
+    applicationRunOf: vi.fn(async (runId: string) => ({ runId, applicationId: "brief-studio" })),
+    runOwners: { ownersOfRuns: vi.fn(async () => new Map()), folderOwner: vi.fn(async () => null) },
+  };
   const applicationLifecycle = {
     prepareBeforeListen: vi.fn(async () => undefined),
     recoverAfterListen: vi.fn(async () => undefined),
@@ -37,26 +42,15 @@ const mocks = vi.hoisted(() => {
       databaseUrl: "file:/tmp/standalone-lifecycle/operational.db",
     }),
   };
-  const generalAuthority = {
-    scopeIdentity: "general-process",
-    runSessions: {},
-    assertReady: vi.fn(),
-    blockNewSessions: vi.fn(),
-    close: vi.fn(),
-  };
-  const generalAssembly = {
-    scopeIdentity: "general-process",
-    runSessions: generalAuthority.runSessions,
-    complete: vi.fn(() => generalAuthority),
-    abort: vi.fn(),
-  };
+  // The supervisor begins and completes the General authority itself (autobyteus-80 SR-005).
   const mcpHost = {
-    sessionAuthorities: { begin: vi.fn(() => generalAssembly) },
+    sessionAuthorities: { begin: vi.fn() },
     listen: vi.fn(async () => undefined),
     close: vi.fn(async () => undefined),
   };
   const providerFactoryBuilder = {};
-  const generalProcessRunSupervisor = { close: vi.fn(async () => undefined) };
+  // autobyteus-80: the run machinery's one input to the application platform.
+  const processRunSupervisor = { close: vi.fn(async () => undefined), applicationRunAccess: { access: "process" } };
   const hostDefinitionServices = {
     agentDefinitionService: {},
     agentTeamDefinitionService: {},
@@ -65,7 +59,7 @@ const mocks = vi.hoisted(() => {
     agentDefinitionChanges: { subscribe: vi.fn(() => () => undefined) },
     close: vi.fn(),
   };
-  const workspaceManager = {};
+  const workspaceManager = { useApplicationRunVisibility: vi.fn() };
   const runtimeAvailabilityService = {};
   const modelCatalogService = {
     resolveExactCurrentLlmModel: vi.fn(async () => null),
@@ -78,11 +72,10 @@ const mocks = vi.hoisted(() => {
     app,
     appConfig,
     applicationLifecycle,
+    applicationHostManagement,
     mcpHost,
-    generalAuthority,
-    generalAssembly,
     providerFactoryBuilder,
-    generalProcessRunSupervisor,
+    processRunSupervisor,
     hostDefinitionServices,
     workspaceManager,
     runtimeAvailabilityService,
@@ -112,8 +105,8 @@ const mocks = vi.hoisted(() => {
     createHostDefinitionServices: vi.fn(() => hostDefinitionServices),
     createMcpHost: vi.fn(() => mcpHost),
     createProviderFactoryBuilder: vi.fn(() => providerFactoryBuilder),
-    createGeneralProcessRunSupervisor: vi.fn(() => generalProcessRunSupervisor),
-    buildApplicationPlatformRuntime: vi.fn(() => ({ lifecycle: applicationLifecycle })),
+    createProcessRunSupervisor: vi.fn(() => processRunSupervisor),
+    buildApplicationPlatformRuntime: vi.fn(() => ({ lifecycle: applicationLifecycle, hostManagement: applicationHostManagement })),
     buildStandaloneApplicationServer: vi.fn(async () => app),
     configureDeniedPaths: vi.fn(),
     loggerWarn: vi.fn(),
@@ -198,11 +191,8 @@ vi.mock("../../../src/agent-tools/mcp/agent-tools-mcp-host.js", () => ({
 vi.mock("../../../src/compositions/create-process-agent-provider-factory-builder.js", () => ({
   createProcessAgentProviderFactoryBuilder: mocks.createProviderFactoryBuilder,
 }));
-vi.mock("../../../src/services/published-artifacts/published-artifact-publication-service.js", () => ({
-  getGeneralProcessPublishedArtifactPublisher: vi.fn(() => ({})),
-}));
-vi.mock("../../../src/agent-execution/runtime/general-process-run-supervisor.js", () => ({
-  createGeneralProcessRunSupervisor: mocks.createGeneralProcessRunSupervisor,
+vi.mock("../../../src/agent-execution/runtime/process-run-supervisor.js", () => ({
+  createProcessRunSupervisor: mocks.createProcessRunSupervisor,
 }));
 // Steps 1–2 run for real; steps 4–8 need the run services this test fakes (SR-047, SR-052: the same steps as the studio).
 const collaborationTasks = vi.hoisted(() => ({ taskTitleOf: vi.fn(async () => null) }));
@@ -347,14 +337,14 @@ describe("standalone application host latest-Personal prerequisite lifecycle", (
     expect(mocks.createHostDefinitionServices.mock.invocationCallOrder[0])
       .toBeLessThan(mocks.createMcpHost.mock.invocationCallOrder[0]!);
     expect(mocks.createMcpHost.mock.invocationCallOrder[0])
-      .toBeLessThan(mocks.createGeneralProcessRunSupervisor.mock.invocationCallOrder[0]!);
-    expect(mocks.createGeneralProcessRunSupervisor.mock.invocationCallOrder[0])
+      .toBeLessThan(mocks.createProcessRunSupervisor.mock.invocationCallOrder[0]!);
+    expect(mocks.createProcessRunSupervisor.mock.invocationCallOrder[0])
       .toBeLessThan(mocks.buildApplicationPlatformRuntime.mock.invocationCallOrder[0]!);
     expect(mocks.createHostDefinitionServices).toHaveBeenCalledWith({
       appConfig: mocks.appConfig,
       bundleService: {},
     });
-    expect(mocks.createGeneralProcessRunSupervisor).toHaveBeenCalledWith({
+    expect(mocks.createProcessRunSupervisor).toHaveBeenCalledWith({
       memoryDir: "/tmp/standalone-lifecycle/memory",
       contextFilePathEnvironment: {
         appDataDir: "/tmp/standalone-lifecycle",
@@ -366,7 +356,7 @@ describe("standalone application host latest-Personal prerequisite lifecycle", (
       definitionAdmissionService: mocks.hostDefinitionServices.definitionAdmissionService,
       workspaceManager: mocks.workspaceManager,
       agentProviderFactoryBuilder: mocks.providerFactoryBuilder,
-      agentToolMcpSessionAuthority: mocks.generalAuthority,
+      agentToolMcpSessionAuthorities: mocks.mcpHost.sessionAuthorities,
       // A standalone application host has no credential proxy: no integration variables, no provider relays, no passes.
       integrationRunAccess: null,
       providerRelayAccess: null,
@@ -389,24 +379,30 @@ describe("standalone application host latest-Personal prerequisite lifecycle", (
       teamChangeNotices: expect.objectContaining({ recordChange: expect.any(Function), takePreface: expect.any(Function) }),
       // autobyteus-599 (DEC-007): the fresh-session steps of a session renewal, with the hand-over notice first (below).
       runtimeSwitching: { memory: expect.any(RuntimeSwitchRecorder) },
+      // autobyteus-80 AR-013: the host's one late application host.
+      applicationHost: expect.objectContaining({ applicationRunOf: expect.any(Function), runVisibility: expect.anything() }),
     });
-    const noticeSources = (mocks.createGeneralProcessRunSupervisor.mock.calls[0] as unknown as [{ platformInputNotices: { sources: unknown[] } }])[0]
+    const noticeSources = (mocks.createProcessRunSupervisor.mock.calls[0] as unknown as [{ platformInputNotices: { sources: unknown[] } }])[0]
       .platformInputNotices.sources;
     expect(noticeSources[0]).toBeInstanceOf(RuntimeHandoverNoticeService);
     expect(noticeSources.filter((source) => source instanceof RuntimeHandoverNoticeService)).toHaveLength(1);
     // SR-052: the application host composes the same steps 4–8 with its run services; it has no peer nodes.
     expect(composeCollaboration).toHaveBeenCalledWith(expect.objectContaining({ memoryDir: "/tmp/standalone-lifecycle/memory",
-      runs: mocks.createGeneralProcessRunSupervisor.mock.results[0]!.value }));
+      runs: mocks.createProcessRunSupervisor.mock.results[0]!.value }));
     expect((composeCollaboration.mock.calls[0] as unknown as [{ remoteChannel: () => unknown }])[0].remoteChannel()).toBeNull();
     // autobyteus-587 (CR-587-07, CR-587-09): one received-files owner for the host, the supervisor's (its roots place files,
     // its history delete sweeps them) and the platform runtime's; the collaboration gets the outgoing files (the router's
     // node path and the delegation upload them).
-    const supervisorFiles = (mocks.createGeneralProcessRunSupervisor.mock.calls[0] as unknown as [{ receivedFiles: unknown }])[0].receivedFiles;
-    expect((mocks.buildApplicationPlatformRuntime.mock.calls[0] as unknown as [{ receivedFiles: unknown }])[0].receivedFiles).toBe(supervisorFiles);
+    // autobyteus-80: the platform's run access is the supervisor's (the one run manager); the supervisor and the run
+    // history get the same late application host.
+    const supervisorHost = (mocks.createProcessRunSupervisor.mock.calls[0] as unknown as [{ applicationHost: unknown }])[0].applicationHost;
+    expect((composeCollaboration.mock.calls[0] as unknown as [{ applicationHost: unknown }])[0].applicationHost).toBe(supervisorHost);
+    expect((mocks.buildApplicationPlatformRuntime.mock.calls[0] as unknown as [{ applicationRunAccess: unknown }])[0].applicationRunAccess)
+      .toBe(mocks.processRunSupervisor.applicationRunAccess);
     expect((composeCollaboration.mock.calls[0] as unknown as [{ outgoingFiles: unknown }])[0].outgoingFiles).toBeInstanceOf(OutgoingFiles);
     // autobyteus-493: created for the host's memory folder before step 3, given to steps 3–8, started after step 8.
     expect(createEpisodicCatalog).toHaveBeenCalledWith(expect.objectContaining({ memoryDir: "/tmp/standalone-lifecycle/memory" }));
-    expect(createEpisodicCatalog.mock.invocationCallOrder[0]).toBeLessThan(mocks.createGeneralProcessRunSupervisor.mock.invocationCallOrder[0]!);
+    expect(createEpisodicCatalog.mock.invocationCallOrder[0]).toBeLessThan(mocks.createProcessRunSupervisor.mock.invocationCallOrder[0]!);
     expect(composeCollaboration).toHaveBeenCalledWith(expect.objectContaining({ episodicCatalog }));
     expect(episodicCatalog.start).toHaveBeenCalledWith({ taskTitles: collaborationTasks });
     expect(episodicCatalog.start.mock.invocationCallOrder[0]).toBeGreaterThan(composeCollaboration.mock.invocationCallOrder[0]!);
@@ -417,8 +413,6 @@ describe("standalone application host latest-Personal prerequisite lifecycle", (
       agentProviderFactoryBuilder: mocks.providerFactoryBuilder,
       workspaceManager: mocks.workspaceManager,
       providerRelayAccess: null,
-      runPasses: null,
-      remoteChannel: expect.any(Function),
       peerDiscovery: expect.any(Function),
       runtimeAvailabilityService: mocks.runtimeAvailabilityService,
       modelCatalogService: mocks.modelCatalogService,
@@ -428,10 +422,6 @@ describe("standalone application host latest-Personal prerequisite lifecycle", (
       requireCurrentModelIdentifier: expect.any(Function),
     }));
     const platformInput = mocks.buildApplicationPlatformRuntime.mock.calls[0]![0];
-    const supervisorInput = mocks.createGeneralProcessRunSupervisor.mock.calls[0]![0];
-    expect(platformInput.contextFilePathEnvironment)
-      .toBe(supervisorInput.contextFilePathEnvironment);
-    expect(platformInput.modelSelectionValidator).toBe(supervisorInput.modelSelectionValidator);
     await platformInput.requireCurrentModelIdentifier("model-1");
     expect(mocks.requireCurrentModelIdentifier).toHaveBeenCalledWith("model-1");
     expect(mocks.applicationLifecycle.prepareBeforeListen.mock.invocationCallOrder[0])
@@ -443,13 +433,13 @@ describe("standalone application host latest-Personal prerequisite lifecycle", (
     expect(mocks.applicationLifecycle.recoverAfterListen).toHaveBeenCalledTimes(1);
 
     await handle.close();
-    expect(mocks.generalProcessRunSupervisor.close).toHaveBeenCalledTimes(1);
+    expect(mocks.processRunSupervisor.close).toHaveBeenCalledTimes(1);
     expect(episodicCatalog.stop).toHaveBeenCalledTimes(1);
-    expect(episodicCatalog.stop.mock.invocationCallOrder[0]).toBeLessThan(mocks.generalProcessRunSupervisor.close.mock.invocationCallOrder[0]!);
+    expect(episodicCatalog.stop.mock.invocationCallOrder[0]).toBeLessThan(mocks.processRunSupervisor.close.mock.invocationCallOrder[0]!);
     expect(mocks.mcpHost.close).toHaveBeenCalledTimes(1);
     expect(mocks.app.close.mock.invocationCallOrder[0])
-      .toBeLessThan(mocks.generalProcessRunSupervisor.close.mock.invocationCallOrder[0]!);
-    expect(mocks.generalProcessRunSupervisor.close.mock.invocationCallOrder[0])
+      .toBeLessThan(mocks.processRunSupervisor.close.mock.invocationCallOrder[0]!);
+    expect(mocks.processRunSupervisor.close.mock.invocationCallOrder[0])
       .toBeLessThan(mocks.mcpHost.close.mock.invocationCallOrder[0]!);
     expect(mocks.hostDefinitionServices.close).toHaveBeenCalledTimes(1);
     expect(mocks.hostDefinitionServices.close.mock.invocationCallOrder[0])
@@ -550,7 +540,7 @@ describe("standalone application host latest-Personal prerequisite lifecycle", (
   });
 
   it("unwinds the bound definition and Agent Tools owners when general run assembly fails", async () => {
-    mocks.createGeneralProcessRunSupervisor.mockImplementationOnce(() => {
+    mocks.createProcessRunSupervisor.mockImplementationOnce(() => {
       throw new Error("general run assembly failed");
     });
 
@@ -565,6 +555,32 @@ describe("standalone application host latest-Personal prerequisite lifecycle", (
     expect(mocks.shutdownPrisma).toHaveBeenCalledTimes(1);
   });
 
+  it("autobyteus-80 AR-013: binds its one late application host after the platform build, before recovery, and releases it after the platform stops", async () => {
+    type Host = { applicationRunOf: (runId: string) => Promise<unknown> };
+    const hostOf = (): Host => (mocks.createProcessRunSupervisor.mock.calls[0] as unknown as [{ applicationHost: Host }])[0].applicationHost;
+    const seen: Record<string, unknown> = {};
+    mocks.buildApplicationPlatformRuntime.mockImplementationOnce(() => {
+      // During the build (the Application profile is attached here) the host is not yet bound.
+      seen.duringBuild = hostOf().applicationRunOf("app-run");
+      return { lifecycle: mocks.applicationLifecycle, hostManagement: mocks.applicationHostManagement };
+    });
+    mocks.applicationLifecycle.recoverAfterListen.mockImplementationOnce(async () => {
+      seen.duringRecovery = await hostOf().applicationRunOf("app-run");
+    });
+    mocks.app.close.mockImplementationOnce(async () => {
+      // The platform stops with the app's close: still bound while its runs stop.
+      seen.duringPlatformStop = await hostOf().applicationRunOf("app-run");
+    });
+    const handle = await startStandaloneApplicationHost(input);
+    await expect(seen.duringBuild).resolves.toBeNull();
+    expect(seen.duringRecovery).toEqual({ runId: "app-run", applicationId: "brief-studio" });
+    await handle.close();
+    expect(seen.duringPlatformStop).toEqual({ runId: "app-run", applicationId: "brief-studio" });
+    await expect(hostOf().applicationRunOf("app-run")).resolves.toBeNull();
+    // One late host: the same one Workspaces got its visibility from.
+    expect(mocks.workspaceManager.useApplicationRunVisibility).toHaveBeenCalledTimes(1);
+  });
+
   it("unwinds general, Agent Tools, and definition owners when application assembly fails", async () => {
     mocks.buildApplicationPlatformRuntime.mockImplementationOnce(() => {
       throw new Error("application assembly failed");
@@ -573,7 +589,7 @@ describe("standalone application host latest-Personal prerequisite lifecycle", (
     await expect(startStandaloneApplicationHost(input))
       .rejects.toThrow("application assembly failed");
 
-    expect(mocks.generalProcessRunSupervisor.close).toHaveBeenCalledTimes(1);
+    expect(mocks.processRunSupervisor.close).toHaveBeenCalledTimes(1);
     expect(mocks.mcpHost.close).toHaveBeenCalledTimes(1);
     expect(mocks.hostDefinitionServices.close).toHaveBeenCalledTimes(1);
     expect(mocks.stopEventPipeline).toHaveBeenCalledTimes(1);

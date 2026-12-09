@@ -127,10 +127,10 @@ codes.
 ## Running-Agent Rule
 
 Update is refused while the runtime has running agents. The count is the
-process `AgentRunManager`'s active runs of that runtime kind (standalone runs,
-team and Org members) plus Application agents, read through
-`ApplicationPlatformRuntime.hostManagement.activeAgentRuns.countByRuntimeKind`.
-`agent-runtimes/` imports neither; the composition supplies the port.
+process `AgentRunManager`'s active runs of that runtime kind: standalone runs,
+team and Org members and Application agents, which run in the same manager
+(autobyteus-80). `agent-runtimes/` does not import it; the composition supplies
+the port.
 
 ## Application Launch Readiness
 
