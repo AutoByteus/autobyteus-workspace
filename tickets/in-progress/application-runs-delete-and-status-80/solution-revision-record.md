@@ -203,4 +203,5 @@
 - Delivery DR-001 was Blocked, waiting for confirmation of the public release steps. The user delegated the decision ("You will decide because you are solution designer").
 - Decided: release the beta, then SDK 0.1.3, back to back, after the Codex quota resets, with the full release smoke. If the smoke's Codex rows still fail on quota, delivery stops and returns.
 - Lead Radar: merged to `main` with `^0.1.3`, version 1.1.0, as DEC-004 says. No Lead Radar release.
+- Superseded the same day: the user asked for the beta now and waived Codex ("Waive codex please I have no codex tokens now"). His yes, relayed by `/project_task_manager`, also covers SDK 0.1.3 and, since deleting searches needs it, the Lead Radar 1.1.0 release. DEC-009 is updated, and DEC-004's "no Lead Radar release" is amended.
 
