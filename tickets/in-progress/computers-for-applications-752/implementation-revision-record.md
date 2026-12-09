@@ -143,3 +143,31 @@ delta.
 - Next recipient or routing: Code Reviewer (Large / High).
 - Remaining limitations or risks: FU-752-07 (a failed termination in 80's `endBinding`); run activity is read only at
   the record write (design "Risks").
+
+### IR-004 — CRR-004: the host service's unread dependency and the relay comment
+
+- Triggering role, report path, and round: Code Reviewer, `code-review-report.md`, CRR-004 (committed `037e615ed3`).
+- Triggering finding IDs: CR-002 (Medium, dead code in a touched file, Principle 17), CR-003 (Low, a stale comment).
+- Classification: `Local Fix`.
+- Prior authoritative result: IR-003, CRR-004 `Fail` (9.8; Cleanup Completeness 8).
+- Current authoritative result: both findings fixed; nothing else changed.
+- Related solution revision IDs: SR-004, SR-005.
+- Related architecture-review revision IDs: ARCH-REV-004.
+- Related code-review revision IDs: CRR-004.
+- Related API/E2E revision IDs: N/A.
+- Related delivery revision IDs: DEL-09.
+- Why this implementation revision is recorded: the reviewer's Local Fix.
+- Approved behavior or requirement IDs affected: none (no behavior change).
+- Implementation delta:
+  - CR-002: removed the `ingressService` dependency from `ApplicationOrchestrationHostService` together with its
+    now-unused type import, and its argument in `create-application-orchestration-services.ts`. The ingress service
+    itself is still built there for its other users. The property is also dropped from two typed test sites
+    (`brief-studio-imported-package`, `application-context-capabilities`) and one `as never` site
+    (`application-owned-studio-run-model-config`). FU-752-08 is marked resolved in this ticket.
+  - CR-003: the relay's comment now lists `run_deleted` among the internal reasons.
+- Changed files or areas: `application-orchestration-host-service.ts`, `create-application-orchestration-services.ts`,
+  `application-computer-event-relay.ts`, the three test files, `follow-ups.md`.
+- Local validation and result: IMP-28 (server typecheck at baseline; nothing unused) and IMP-29 (41 files, 258 tests,
+  covering every test that builds the host service). All pass.
+- Next recipient or routing: Code Reviewer (Large / High), Targeted Delta Review.
+- Remaining limitations or risks: unchanged from IR-003.

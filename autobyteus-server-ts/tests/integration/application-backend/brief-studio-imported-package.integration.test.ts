@@ -815,7 +815,6 @@ describe("Brief Studio imported package integration", () => {
       runObserverService,
       agentExecution: agentExecution as never,
       teamExecution: teamExecution as never,
-      ingressService,
       artifacts: publishedArtifactProjectionService,
       memory: {
         resolveTeamMemberLocation: vi.fn(async () => null),

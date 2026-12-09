@@ -221,7 +221,6 @@ export const createApplicationOrchestrationServices = (
     teamExecution: input.teamExecution,
     artifacts: input.artifacts,
     memory: input.memory,
-    ingressService,
     agentTargetAuthorizationService: targetAuthorizationService,
     terminalTransitionService,
     runRemoval: input.runRemoval,

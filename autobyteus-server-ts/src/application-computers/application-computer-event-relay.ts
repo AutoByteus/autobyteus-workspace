@@ -8,7 +8,7 @@ import type { StudioApplicationComputerService } from "./studio-application-comp
 
 const logger = createServerLogger("application-computers");
 
-/** The removal reasons an application hears about; the others (`application_removed`, `start_failed`) are internal. */
+/** The removal reasons an application hears about; the others (`application_removed`, `run_deleted`, `start_failed`) are internal. */
 const REPORTED_REASONS: ReadonlySet<ComputerRemovalReason> = new Set<ApplicationComputerRemovalReason>([
   "destroyed_by_agent", "idle", "removed_by_application", "application_stopped", "node_restarted",
 ]);

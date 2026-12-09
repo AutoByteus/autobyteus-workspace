@@ -592,7 +592,6 @@ describe("Application context capability integration", () => {
       } as never,
       agentExecution: agentExecution as never,
       teamExecution: teamExecution as never,
-      ingressService: ingressService as never,
       artifacts: publishedArtifactProjectionService as never,
       memory: {
         resolveTeamMemberLocation: vi.fn(async () => null),

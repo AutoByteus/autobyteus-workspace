@@ -13,7 +13,6 @@ import type {
   ApplicationStartAgentTeamInput,
 } from "@autobyteus/application-sdk-contracts";
 import { requireApplicationAgentInputWithinLimits } from "../domain/application-agent-input-validator.js";
-import type { ApplicationExecutionEventIngressService } from "./application-execution-event-ingress-service.js";
 import type { ApplicationOrchestrationStartupGate } from "./application-orchestration-startup-gate.js";
 import type { ApplicationExecutionResourceResolver } from "./application-execution-resource-resolver.js";
 import type { ApplicationRunBindingLaunchService } from "./application-run-binding-launch-service.js";
@@ -66,7 +65,6 @@ export class ApplicationOrchestrationHostService {
       runObserverService: ApplicationRunObserverService;
       agentExecution: ApplicationAgentExecution;
       teamExecution: ApplicationTeamExecution;
-      ingressService: ApplicationExecutionEventIngressService;
       artifacts: ApplicationPublishedArtifactAccess;
       memory: ApplicationExecutionMemoryLookup;
       agentTargetAuthorizationService: ApplicationAgentTargetAuthorizationService;

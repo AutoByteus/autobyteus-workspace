@@ -31,13 +31,13 @@ its record write when its run has ended, and the computer list reads through the
 
 - Implementation cycle: `Rework` (IR-003: base refresh, then SR-004/SR-005; IR-002 fixed CR-001; IR-001 initial)
 - Implementation revision record: `implementation-revision-record.md`
-- Current implementation revision ID: `IR-003`
+- Current implementation revision ID: `IR-004`
 - Related solution revision IDs: `SR-004`, `SR-005`
 - Related architecture-review revision IDs: `ARCH-REV-004`
-- Related code-review revision IDs: `CRR-002`
+- Related code-review revision IDs: `CRR-004`
 - Related API/E2E revision IDs: `N/A`
 - Related delivery revision IDs: `DEL-09`
-- Triggering finding IDs: the base refresh; IMP-13 (decided as DEC-010); AR-006
+- Triggering finding IDs: CR-002, CR-003 (CRR-004); before them the base refresh, IMP-13 (DEC-010) and AR-006
 - Branch `codex/computers-for-applications-752`, base `origin/personal` `7d7e6b621d`. Commits:
   - `c92cc8895d` feat(computers): computers for applications, server side;
   - `aca4dc3851` feat(computers): computers for applications, SDK, demo and docs;
@@ -47,7 +47,9 @@ its record write when its run has ended, and the computer list reads through the
     `application-orchestration/domain/models.ts`), with this handoff and IMP-12.
   - `45a8905c9a`: the merge of `origin/personal` `098398976e` (autobyteus-80, v1.5.16-beta.2);
   - `d760ca44be`: the base-refresh rerun evidence and the IMP-13 probe;
-  - `ef8bee5dbf`: SR-004 (run deletion removes its computers) and SR-005 (the record-write check), with the tests and docs.
+  - `ef8bee5dbf`: SR-004 (run deletion removes its computers) and SR-005 (the record-write check), with the tests and docs;
+  - the IR-004 commit: CR-002 (the host service's unread `ingressService` dependency removed with its production
+    argument and its typed test arguments; FU-752-08 resolved) and CR-003 (the relay's reason comment).
 
 ## Routing Classification (Mandatory)
 
@@ -173,9 +175,9 @@ Demo and docs:
 - Legacy old-behavior retained in scope: `No`
 - Dead code in the touched files and modules removed: `Yes` (the manager's `update` and `removeRecord` are gone; the
   route-local close codes moved; unused imports in `build-studio-server.ts` removed).
-- Dead code found elsewhere, added to `follow-ups.md`: FU-752-08, the host service's unread `ingressService`
-  dependency. IR-003 removed that service's unused private getter and `requireBinding`, which were already dead before
-  752 and in 80. CR-001 (IR-002) removed three unused type imports that the base already had in two touched files.
+- Dead code found elsewhere, added to `follow-ups.md`: none open. IR-003 removed the host service's unused private
+  getter and `requireBinding`, which were already dead before 752 and in 80. IR-004 (CR-002) also removed its unread
+  `ingressService` dependency, which resolves FU-752-08. CR-001 (IR-002) removed three unused type imports that the base already had in two touched files.
 - Shared structures remain tight: `Yes` (`ApplicationComputer` is one type for the page list and backend list; the
   event payloads carry only `computerId`, `kind`, `reason`).
 - Canonical shared design guidance was reapplied during implementation: `Yes`
@@ -254,6 +256,8 @@ The other IR-001 checks stand: their code did not change in the merge beyond wha
 | IMP-25 | `pnpm -C autobyteus-web typecheck` | `ef8bee5dbf` | same | cross-package tests compiling server `src` | — | Pass | `IMP-25-web-typecheck.log` | `production errors: 0; test-file errors: 85 in 35 files (baseline 85 in 35 files)` |
 | IMP-26 | `pnpm -C autobyteus-server-ts build` | `ef8bee5dbf` | same | server build and smoke | — | Pass | `IMP-26-server-build.log` | `Sanitized built-module/bootstrap smoke passed without DATABASE_URL.` |
 | IMP-27 | `vitest run tests/integration/application-computers` (verbose), the IMP-13 probe promoted as the regression test; also run once with the fix taken out and once without the record-write check (not kept) | `ef8bee5dbf` | same | real host service, stores, observer, terminal transition, run control, computer service, relay and `ComputerManager` (Docker and readiness scripted) | AC-012, SR-004, SR-005 | Pass; fails without the fixes | `IMP-27-regression-test.log` | `Tests 7 passed`. Without `removeBindingComputers` in the delete: 4 failed (the ready, team, starting and failure cases). Without the record-write check: both held-`create` cases and two manager unit cases failed. |
+| IMP-28 | `pnpm -C autobyteus-server-ts typecheck`; `tsc --noUnusedLocals --noUnusedParameters` filtered to the IR-004 files | the IR-004 commit | same | whole server | — | Pass | `IMP-28-server-typecheck.log` | `production errors: 0; test-file errors: 871 in 284 files (baseline 871 in 284 files)`; nothing unused in the three changed sources |
+| IMP-29 | `vitest run` of every test that builds `ApplicationOrchestrationHostService` (9 files), plus the relay test, `tests/unit/application-platform`, `tests/architecture`, `application-run-deletion.e2e` and `application-run-control.e2e` | the IR-004 commit | same | CR-002's constructor change and its production wiring; CR-003 is a comment | — | Pass | `IMP-29-cr002-host-builders.full.log` | `Test Files 41 passed`, `Tests 258 passed` |
 
 - Stop's order on the merged tree, read and covered by `application-run-control-service.test.ts` in IMP-20: the bindings
   end, then `computers.removeAll(app, "application_stopped")` runs, then the worker stops.
@@ -305,6 +309,11 @@ The other IR-001 checks stand: their code did not change in the merge beyond wha
 - AC-009 on the real standalone host (`pnpm dev` in `applications/computer-desk`), AC-010 with Brief Studio built with
   SDK 0.1.2.
 - A phone: both page routes refused `NODE_ROUTE_NOT_PERMITTED`.
+- AC-012 live, from the code reviewer: the backend deletes its run while it has a computer, the page list empties, the
+  node's count drops, and no `COMPUTER_REMOVED` arrives. The demo has no delete command yet, so the probe package needs
+  one.
+- The CFA suite predates the autobyteus-80 merge and needs a rerun on the merged tree.
+- `create_computer` while its run is being stopped or deleted ends `COMPUTER_RUN_ENDED` (SR-005), with no computer left.
 
 ## API / E2E / Executable Coverage Investigation And Execution Still Required
 
