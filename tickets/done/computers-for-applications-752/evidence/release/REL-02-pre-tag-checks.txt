@@ -1,0 +1,30 @@
+# Other checks before tagging, same commit, 2026-12-09 (the signing check ran with a process-only HTTPS rewrite of origin)
+head=211d405d3e22fd6b93433c8fafda71e7a7f3501e
+licensing exit=0
+hygiene exit=0
+secrets exit=0
+secret gate: scanning 38 commit(s) in v1.5.16-beta.2..HEAD
+secret gate: PASS (no secrets found)
+== extensions catalog
+fetch=0
+extensions key equal: True 60
+extensions-catalog.json extensions-catalog.json.sig
+lists voice-input: True
+== applications listing
+fetch=0
+listing key equal: True 60
+applications-listing.json applications-listing.json.sig
+url: https://github.com/AutoByteus/autobyteus-applications/releases/download/listing/applications-listing.json
+status: verified entries: 2
+  autobyteus/proofline 0.2.2
+  autobyteus/lead-radar 1.1.0
+PASS: a built node verifies the released listing
+listing check exit=0
+== signing readiness
+  tag: 'v1.5.16-beta.1',
+  sha: '3761d5333ed6dc4832b0e549b5c0c523d408ba7e',
+  runId: 48070871565,
+  attempt: 2,
+  signingCode: '7ad305aeb0'
+}
+signing exit=0
