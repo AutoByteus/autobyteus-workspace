@@ -277,6 +277,9 @@ export class ToolPhase {
       turn.executionScope.throwIfAborted({ kind: 'tool_execution_prepare_error', operationId: toolInvocation.id });
       const errorMessage = `Error preparing tool '${toolInvocation.name}' (ID: ${toolInvocation.id}): ${String(error)}`;
       const errorDetails = error instanceof Error ? error.stack ?? String(error) : String(error);
+      // Arguments that do not fit are answered with the tool's own refusal: it already says that the tool
+      // was not run and what to correct. The log and the diagnostic event below keep the prefixed text.
+      const modelAnswer = error instanceof ToolArgumentsError ? error.message : errorMessage;
       notifier?.notifyAgentDataToolLog({
         log_entry: `[TOOL_PREPARE_EXCEPTION] ${errorMessage}\nDetails:\n${errorDetails}`,
         tool_invocation_id: toolInvocation.id,
@@ -293,7 +296,7 @@ export class ToolPhase {
         toolInvocation.name,
         null,
         toolInvocation.id,
-        this.withArgumentsHelp(errorMessage, error, toolInvocation, context),
+        this.withArgumentsHelp(modelAnswer, error, toolInvocation, context),
         toolInvocation.arguments,
         toolInvocation.turnId ?? turn.turnId,
         false

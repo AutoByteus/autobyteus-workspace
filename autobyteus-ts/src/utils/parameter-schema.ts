@@ -24,6 +24,24 @@ export interface ParameterDefinitionConfig {
 
 type SchemaLike = ParameterSchema | Record<string, unknown> | null | undefined;
 
+/** The parameter type a JSON Schema `type` name stands for; an unknown or missing name is a string. */
+export const parameterTypeOfJsonType = (typeName: string): ParameterType => {
+  switch (typeName) {
+    case 'integer':
+      return ParameterType.INTEGER;
+    case 'number':
+      return ParameterType.FLOAT;
+    case 'boolean':
+      return ParameterType.BOOLEAN;
+    case 'object':
+      return ParameterType.OBJECT;
+    case 'array':
+      return ParameterType.ARRAY;
+    default:
+      return ParameterType.STRING;
+  }
+};
+
 const isSchemaConfig = (value: Record<string, unknown>): value is Record<string, unknown> & { parameters: unknown } =>
   'parameters' in value;
 
@@ -205,13 +223,14 @@ export class ParameterSchema {
     return this.parameters.find(p => p.name === name);
   }
 
+  /** The required parameters that `configData` does not name. */
+  public getMissingRequiredParameters(configData: Record<string, unknown>): ParameterDefinition[] {
+    return this.parameters.filter((param) => param.required && !(param.name in configData));
+  }
+
   public validateConfig(configData: Record<string, unknown>): [boolean, string[]] {
-    const errors: string[] = [];
-    for (const param of this.parameters) {
-      if (param.required && !(param.name in configData)) {
-        errors.push(`Required parameter '${param.name}' is missing.`);
-      }
-    }
+    const errors = this.getMissingRequiredParameters(configData)
+      .map((param) => `Required parameter '${param.name}' is missing.`);
     return [errors.length === 0, errors];
   }
 

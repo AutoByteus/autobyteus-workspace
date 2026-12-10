@@ -72,6 +72,16 @@ describe("AutoByteus server-owned send_message_to", () => {
     expect(SEND_MESSAGE_TO_FIELD_DESCRIPTIONS.content).not.toContain("email body");
   });
 
+  it("gives reference_files' example as a JSON list (autobyteus-88 AC-006)", () => {
+    const description = AutoByteusSendMessageToTool.getArgumentSchema().parameters
+      .find(({ name }) => name === "reference_files")?.description ?? "";
+    expect(description).toContain('Example: ["/Users/me/project/implementation-handoff.md", "/Users/me/project/test.log"].');
+    expect(description).not.toContain("['");
+    // The example is a JSON array: what the model is shown parses as the value it must send.
+    const example = /Example: (\[.*?\])\./.exec(description)?.[1] ?? "";
+    expect(JSON.parse(example)).toEqual(["/Users/me/project/implementation-handoff.md", "/Users/me/project/test.log"]);
+  });
+
   it("routes a hierarchical recipient_address through Team delivery and returns canonical JSON", async () => {
     const deliverInterAgentMessage = vi.fn(async () => ({
       accepted: true,

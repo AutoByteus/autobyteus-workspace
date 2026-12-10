@@ -1,7 +1,13 @@
 import { EventEmitter } from 'events';
-import { ParameterSchema, ParameterDefinition, ParameterType } from '../utils/parameter-schema.js';
+import {
+  ParameterSchema,
+  ParameterDefinition,
+  ParameterType,
+  parameterTypeOfJsonType
+} from '../utils/parameter-schema.js';
 import { ToolConfig } from './tool-config.js';
 import { ToolArgumentsError } from './tool-arguments-error.js';
+import { toolArgumentsRefusal, type ArgumentProblem } from './tool-argument-feedback.js';
 import { ToolState } from './tool-state.js';
 import type { ToolDefinition } from './registry/tool-definition.js';
 
@@ -113,6 +119,16 @@ export abstract class BaseTool<
       return [];
     }
 
+    // A model may write an array or object argument as JSON text. Text that spells the declared type
+    // is that value, as text for an integer or a boolean already is; the parsed value is then coerced
+    // like one that arrived parsed. Any other text stays as it is and validation refuses it.
+    if (typeof value === 'string' && (paramDef.type === ParameterType.ARRAY || paramDef.type === ParameterType.OBJECT)) {
+      const parsed = this.parseJsonTextOfType(value, paramDef.type);
+      if (parsed !== undefined) {
+        return this.coerceValueRecursively(parsed, paramDef);
+      }
+    }
+
     if (paramDef.type === ParameterType.OBJECT && paramDef.objectSchema && this.isPlainObject(value)) {
       return this.coerceObjectRecursively(value, paramDef.objectSchema);
     }
@@ -132,32 +148,45 @@ export abstract class BaseTool<
     }
 
     if (typeof value === 'string') {
-      try {
-        if (paramDef.type === ParameterType.INTEGER) {
-          const intVal = parseInt(value, 10);
-          if (!Number.isNaN(intVal)) {
-            return intVal;
-          }
-        } else if (paramDef.type === ParameterType.FLOAT) {
-          const floatVal = parseFloat(value);
-          if (!Number.isNaN(floatVal)) {
-            return floatVal;
-          }
-        } else if (paramDef.type === ParameterType.BOOLEAN) {
-          const lowerVal = value.toLowerCase();
-          if (['true', '1', 'yes'].includes(lowerVal)) {
-            return true;
-          }
-          if (['false', '0', 'no'].includes(lowerVal)) {
-            return false;
-          }
+      if (paramDef.type === ParameterType.INTEGER) {
+        const intVal = parseInt(value, 10);
+        if (!Number.isNaN(intVal)) {
+          return intVal;
         }
-      } catch (error) {
-        console.warn(`Could not coerce argument '${paramDef.name}' with value '${value}' to type ${paramDef.type}.`);
+      } else if (paramDef.type === ParameterType.FLOAT) {
+        const floatVal = parseFloat(value);
+        if (!Number.isNaN(floatVal)) {
+          return floatVal;
+        }
+      } else if (paramDef.type === ParameterType.BOOLEAN) {
+        const lowerVal = value.toLowerCase();
+        if (['true', '1', 'yes'].includes(lowerVal)) {
+          return true;
+        }
+        if (['false', '0', 'no'].includes(lowerVal)) {
+          return false;
+        }
       }
     }
 
     return value;
+  }
+
+  /** The array or object that `text` spells in JSON, or `undefined` when it is not JSON of `type`. */
+  private parseJsonTextOfType(
+    text: string,
+    type: ParameterType.ARRAY | ParameterType.OBJECT
+  ): unknown[] | Record<string, unknown> | undefined {
+    let parsed: unknown;
+    try {
+      parsed = JSON.parse(text.trim());
+    } catch {
+      return undefined;
+    }
+    if (type === ParameterType.ARRAY) {
+      return Array.isArray(parsed) ? parsed : undefined;
+    }
+    return this.isPlainObject(parsed) ? parsed : undefined;
   }
 
   private buildSchemaFromJsonSchema(schema: Record<string, unknown>): ParameterSchema | null {
@@ -167,7 +196,7 @@ export abstract class BaseTool<
     for (const [propName, propDetails] of Object.entries(props)) {
       const details = propDetails as Record<string, unknown>;
       const typeStr = (details.type ?? 'string') as string;
-      const paramType = this.mapJsonType(typeStr);
+      const paramType = parameterTypeOfJsonType(typeStr);
       let arrayItemSchema: ParameterType | ParameterSchema | Record<string, unknown> | undefined;
       if (details.items !== undefined) {
         if (typeof details.items === 'string' && Object.values(ParameterType).includes(details.items as ParameterType)) {
@@ -187,73 +216,57 @@ export abstract class BaseTool<
     return tempSchema;
   }
 
-  private mapJsonType(typeStr: string): ParameterType {
-    switch (typeStr) {
-      case 'integer':
-        return ParameterType.INTEGER;
-      case 'number':
-        return ParameterType.FLOAT;
-      case 'boolean':
-        return ParameterType.BOOLEAN;
-      case 'object':
-        return ParameterType.OBJECT;
-      case 'array':
-        return ParameterType.ARRAY;
-      case 'string':
-      default:
-        return ParameterType.STRING;
-    }
-  }
-
-  private validateAgainstSchema(schema: ParameterSchema, data: Record<string, unknown>): string[] {
-    const errors: string[] = [];
+  /** The required parameters that are missing, then each argument that does not fit its parameter. */
+  private findArgumentProblems(schema: ParameterSchema, data: Record<string, unknown>): ArgumentProblem[] {
+    const problems: ArgumentProblem[] = schema
+      .getMissingRequiredParameters(data)
+      .map((parameter) => ({ kind: 'missing', parameter }));
     for (const [key, value] of Object.entries(data)) {
-      const paramDef = schema.getParameter(key);
-      if (!paramDef) {
+      const parameter = schema.getParameter(key);
+      if (!parameter) {
         continue;
       }
-      if (!this.validateValue(value, paramDef)) {
-        const preview = String(value).slice(0, 50);
-        errors.push(
-          `Invalid value for parameter '${paramDef.name}': '${preview}...'. Expected type compatible with ${paramDef.type}.`
-        );
+      const kind = this.findValueProblem(value, parameter);
+      if (kind) {
+        problems.push({ kind, parameter, received: value });
       }
     }
-    return errors;
+    return problems;
   }
 
-  private validateValue(value: unknown, paramDef: ParameterDefinition): boolean {
+  /** Why `value` does not fit `paramDef`; `null` when it does. */
+  private findValueProblem(value: unknown, paramDef: ParameterDefinition): 'type' | 'enum' | 'pattern' | null {
     if (value === null || value === undefined) {
-      return !paramDef.required;
+      return paramDef.required ? 'type' : null;
     }
 
     switch (paramDef.type) {
       case ParameterType.STRING: {
-        if (typeof value !== 'string') return false;
+        if (typeof value !== 'string') return 'type';
         if (paramDef.pattern) {
           try {
             const regex = new RegExp(paramDef.pattern);
-            if (!regex.test(value)) return false;
+            if (!regex.test(value)) return 'pattern';
           } catch {
-            return false;
+            return 'pattern';
           }
         }
-        return true;
+        return null;
       }
       case ParameterType.INTEGER:
-        return typeof value === 'number' && Number.isInteger(value);
+        return typeof value === 'number' && Number.isInteger(value) ? null : 'type';
       case ParameterType.FLOAT:
-        return typeof value === 'number' && !Number.isNaN(value);
+        return typeof value === 'number' && !Number.isNaN(value) ? null : 'type';
       case ParameterType.BOOLEAN:
-        return typeof value === 'boolean';
+        return typeof value === 'boolean' ? null : 'type';
       case ParameterType.ENUM:
-        return typeof value === 'string' && (paramDef.enumValues ?? []).includes(value);
+        return typeof value === 'string' && (paramDef.enumValues ?? []).includes(value) ? null : 'enum';
       case ParameterType.OBJECT:
-        return this.isPlainObject(value);
+        return this.isPlainObject(value) ? null : 'type';
       case ParameterType.ARRAY:
-        return Array.isArray(value);
+        return Array.isArray(value) ? null : 'type';
       default:
-        return true;
+        return null;
     }
   }
 
@@ -302,13 +315,11 @@ export abstract class BaseTool<
      const argSchema = this.getArgumentSchema();
 
      if (argSchema) {
-       const [isValid, errors] = argSchema.validateConfig(coercedArgs);
-       const typeErrors = this.validateAgainstSchema(argSchema, coercedArgs);
-       const combinedErrors = [...errors, ...typeErrors];
-       if (!isValid || combinedErrors.length > 0) {
-         const errorMessage = `Invalid arguments for tool '${toolName}': ${combinedErrors.join('; ')}`;
-         console.error(errorMessage);
-         throw new ToolArgumentsError(errorMessage);
+       const problems = this.findArgumentProblems(argSchema, coercedArgs);
+       if (problems.length > 0) {
+         const refusal = toolArgumentsRefusal(toolName, problems);
+         console.error(`Invalid arguments for tool '${toolName}': ${refusal}`);
+         throw new ToolArgumentsError(refusal);
        }
      } else if (Object.keys(coercedArgs).length > 0) {
        console.warn(
