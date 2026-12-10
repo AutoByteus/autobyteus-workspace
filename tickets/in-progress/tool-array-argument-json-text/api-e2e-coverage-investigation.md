@@ -18,10 +18,10 @@ The plan: what must be proven, how, the decisions about existing tests, and the 
 - Delivery Revision Record (delivery re-entry only): `N/A`
 - Relevant Delivery Revision IDs: `N/A`
 - API/E2E Revision Record (created after the first completed result): `.../api-e2e-revision-record.md`
-- Current API/E2E Revision ID: `API-REV-001`
-- Current Investigation Round: 1
-- Trigger: implementation handoff IR-001 (Implementation Engineer, direct route), commit `2c0bf5b821` (code `99b5d5457e`)
-- Prior Investigation Reviewed: `N/A` (first round)
+- Current API/E2E Revision ID: `API-REV-002` (round 2; round 1 was `API-REV-001`)
+- Current Investigation Round: 2
+- Trigger: round 1 — implementation handoff IR-001 (direct route), commit `2c0bf5b821` (code `99b5d5457e`); round 2 — implementation handoff IR-003 (SR-004), HEAD `120e583136` (code `7919927519`, `afc4f61649`)
+- Prior Investigation Reviewed: round 1 (this file before the Round 2 section, committed in `a8fdb54033`)
 - Latest Authoritative Investigation: this file
 
 (`.../` is `/home/autobyteus/workspace/.codex/worktrees/tool-array-argument-json-text/tickets/in-progress/tool-array-argument-json-text/`.)
@@ -213,3 +213,46 @@ None. No existing test asserts behavior this change removed that is still unrewr
 - Reroute Required Before Validation Execution: `No`
 - Recommended Owner If Reroute Required: `N/A`
 - Notes: the two scope observations above are reported to the Solution Designer with the result; neither blocks validation of the approved criteria.
+
+## Round 2 (IR-003 / SR-004): plan
+
+Basis: SR-004 (requirements-doc and design-spec at SR-004; DEC-004). SR-003's change was withdrawn (it broke 8 project-task parity tests, IR-002). The code now has one owner of the JSON-text rule, `autobyteus-ts/src/tools/tool-argument-json-text.ts` (`jsonTextOfType`, `valueOrJsonText`), called by `BaseTool` (behavior unchanged) and applied first by the three parsers that run before `BaseTool` and are shared with the Agent Tools MCP adapters: `parseProjectTaskToolInput` (every list/object parameter), the computer contract (`sharedFolders`, `autobyteus`, `argv`) and `normalizeExplicitAgentCommunicationReferenceFiles` (`reference_files`). Text that is not JSON of the declared type reaches the existing checks unchanged. Application tools untouched (FU-012). `search_memory`: no list/object parameter, no change.
+
+Files changed since the round 1 code (`git diff --name-only 99b5d5457e HEAD -- autobyteus-ts autobyteus-server-ts`): `base-tool.ts`, `tool-argument-json-text.ts` (new) and its test; `agent-communication-reference-files.ts`, `computer-tool-contract.ts`, `project-task-tool-contract.ts`; unit tests `computer-tool-contract.test.ts`, `project-task-tools.test.ts`, `send-message-to.test.ts`; `project-task-boundaries.e2e.test.ts` (E-006 rewritten) and the AJT e2e file (mine, already committed).
+
+Use cases and status for this round: UC-001 / UC-004 `Changed` again (the tools whose own parser runs first now accept the text, native and MCP); UC-002 `Passing through` for those tools (their refusals keep their own wording: the plain message is `BaseTool`'s); UC-003 `Passing through` (`""` and non-JSON text refused as before, Date and non-plain values unchanged).
+
+Real-use scenarios added this round (each with its real trigger): RS-5 a native agent's `create_task` / `update_task` / `create_project` / `update_project` call with a list written as JSON text (native tool path); RS-6 the same call from a Codex or Claude run through the Agent Tools MCP HTTP session (`tools/call`); RS-7 `create_computer` / `run_in_computer` and `send_message_to` over the same MCP session.
+
+Existing durable coverage decisions (new or changed since round 1):
+
+| Path / Test | Current Assertion Or Intent | Validity Decision | Action |
+| --- | --- | --- | --- |
+| `autobyteus-ts/tests/unit/tools/tool-argument-json-text.test.ts` (new) | the helper: array/object text, whitespace, non-JSON and wrong-type text left alone | Still Valid | Reused (IMP-12) |
+| `autobyteus-server-ts/tests/unit/agent-tools/project-tasks/project-task-tools.test.ts` (parity cases rewritten) | `"[]"` and valid list text accepted, `""`, `"not json"`, `"{}"`, `"[1]"` refused with today's wording, Date/non-plain unchanged, native = MCP | Still Valid (judged: `""` stays refused, which is the parity test's real purpose) | Reused (IMP-13) |
+| `computer-tool-contract.test.ts`, `send-message-to.test.ts` (accepted-text cases) | argv text accepted; `reference_files` text accepted through the MCP adapter | Still Valid | Reused (IMP-13) |
+| `autobyteus-server-ts/tests/e2e/projects/project-task-boundaries.e2e.test.ts` E-006 | the `malformed` list no longer holds `"[]"`; `"[]"` clears links over MCP | Still Valid; Needs Update for `context_files` / `depends_on` (only `workspaces` is covered over both surfaces) | Update in API-13 |
+| Every test of the three families that passes text where a list is declared and expects a refusal | search | none other (API-10 rerun) | API-10 |
+
+Planned cases (round 2; case IDs of round 1 keep their meaning; `Reused` cases name their IMP check):
+
+| Case ID | Use Case And Criteria | Boundary / Surface | Kind | Planned Command Or Steps | Why |
+| --- | --- | --- | --- | --- | --- |
+| API-01 / API-02 | UC-001..UC-003; AC-001..AC-004, AC-006 | `BaseTool`, wording, `ToolPhase`, helper | Reused | IMP-12 (`autobyteus-ts` targeted `Tests  82 passed`, whole suite `2599 passed` + the 3 base-red) and IMP-13 (server by-impact unit set `168 files / 1461 tests`) at `afc4f61649` = the code under test (`git diff --name-only afc4f61649 HEAD` holds only `tickets/` files) | ran on the code I validate; headers and counts visible |
+| API-03 | all (cheap gates) | server and web typecheck, web guards | Reused | IMP-15 (`afc4f61649`); the web guards of IMP-06 stand (no web source changed) | the typechecks ran on the code under test |
+| API-04 | UC-003; REQ-003 | whole `autobyteus-ts` / server unit / integration suites | Reused | IMP-12, IMP-13; IMP-07 and IMP-08 stand for the unreached folders | rerun by impact (implementation's plan, which I checked: importers of the three parsers searched) |
+| API-05 | UC-002, UC-003 | application tools (gated) | Reused | IMP-10 ran at `99b5d5457e`; `ApplicationAgentTool` and its path are unchanged (`git diff` shows no file there) | unchanged code |
+| API-06 | UC-001, UC-002, UC-003; FU-007; DEC-004 | every registered tool, built dist | Temporary Probe (rerun) | the round 1 sweep probe on the rebuilt dist; expect the 9 list/object parameters of `create_project`, `update_project`, `create_task`, `update_task`, `create_computer`, `run_in_computer` to read `accepted`, the plain refusals unchanged, text kept for string parameters | the direct proof that FU-007 is covered |
+| API-07 | UC-001, UC-002 | `GenericMcpTool` against a real MCP server | Reused | round 1 API-07 (no MCP client or `GenericMcpTool` code changed; `base-tool.ts` only calls the moved helper) | unchanged behavior; the sweep and AJT rerun reach `BaseTool` again |
+| API-08 | UC-002, UC-003; AC-003 | built server: refusal, stream, trace, real array | Existing Test (rerun) | the AJT e2e file, in the by-impact set (API-15) | `BaseTool` source changed |
+| API-10 | UC-002, UC-003 | static search | Temporary Probe (rerun) | search every layer for text-where-a-list-is-declared fixtures and assertions of `workspaces`, `context_files`, `depends_on`, `sharedFolders`, `autobyteus`, `argv`, `reference_files` refusals | a refusal became an acceptance for those inputs |
+| API-13 | UC-001, UC-003; DEC-004; RS-5, RS-6 | `create_task` / `update_task` over the selected MCP session and natively, built from the in-process server of the project-task boundaries file | Durable (update of `project-task-boundaries.e2e.test.ts`) | new case JTX-E2E-001: `context_files` and `depends_on` as JSON text accepted natively and over MCP and equal to the real list's result; non-JSON text refused alike with nothing written | the implementation's E-006 covers only `workspaces`; these are the two list fields agents send most |
+| API-14 | UC-001, UC-004; RS-7 | the other runtimes' Agent Tools MCP surface for `create_computer`, `run_in_computer` and `send_message_to` | Temporary Probe | a probe e2e file using the same in-process server and MCP session helper: `tools/call` with the text form and the real-list form; compare: the parse stage is passed (the answer is the domain stage's, e.g. an unknown computer / unknown recipient, not an argument error); non-JSON text refused with the argument error | proves the adapters accept on the MCP surface; the domain stage needs Docker / a live recipient, which a unit test already stubs |
+| API-15 | all; AC-005, AC-003, AC-004 | e2e files that reach the changed code | Existing Test | `env -i … vitest run <the files>`: every `tests/e2e` file that drives the project-task, computer or send-message tools, the MCP tool matrix and the AJT file (search lists above), one run | TESTING.md: the whole E2E suite ran once at round 1 (API-09); a change that does not alter how the layer runs reruns the files it reaches |
+| API-16 | all (cheap gate) | server typecheck after API-13 changes a test file | Existing Test | `pnpm -C autobyteus-server-ts typecheck` | the typecheck compiles test files |
+
+- Durable coverage to add or update: `project-task-boundaries.e2e.test.ts` (API-13, case JTX-E2E-001); and, added after reading the first MCP-surface probe's receipt (API-14), `autobyteus-server-ts/tests/e2e/agent-collaboration/agent-tools-mcp-json-text-lists.e2e.test.ts` (AMJ-E2E-001 `send_message_to`, AMJ-E2E-002 `run_in_computer`) because those two tools' MCP-surface behavior had only unit coverage. `create_computer` stays a probe: a call that passes its argument stage starts a container on a host with Docker Desktop (TESTING.md: computers only from test-owned hosts).
+- Durable coverage to remove: none.
+- Not tested this round: as round 1 (live model; member runs; the card); the gated suites that drive the project-task tools through live runtimes, and the live computer suites (listed in the report's Not Tested); `create_computer`'s real container creation (needs macOS with Docker Desktop; the parse stage is the changed code and is covered by unit tests and the probe up to its platform check).
+- Added during execution (round 2): API-04b (my own whole `autobyteus-ts` run: IMP-12 does not name its failures), API-14 durable part, and a rerun of API-07 (`BaseTool` changed).
+

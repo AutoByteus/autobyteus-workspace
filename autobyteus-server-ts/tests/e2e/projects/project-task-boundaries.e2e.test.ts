@@ -1271,4 +1271,61 @@ describe("Project Task production HTTP boundaries", () => {
     expect(Object.keys(JSON.parse(await fs.readFile(path.join(root, "projects", old.projectId, "project.json"), "utf8"))).sort()).toEqual(
       ["projectId", "name", "description", "createdAt", "updatedAt", "workspaces", "taskKeys"].sort());
   });
+
+  // autobyteus-88 (SR-004): a list written as JSON text is the list it spells for context_files and depends_on, on both surfaces
+  // (the parser both share: the selected MCP session and the native tool); text that is not JSON of that type is refused alike
+  // with today's wording, and a refused call writes nothing.
+  it("JTX-E2E-001: context_files and depends_on written as JSON text are accepted over MCP and natively like the real lists; other text is refused alike", async () => {
+    const sources = await ownedSources("json-text");
+    const notes = path.join(sources, "notes.md"), more = path.join(sources, "more.md");
+    await fs.writeFile(notes, "# Notes\n"); await fs.writeFile(more, "more context\n");
+    const projectId = await createProject("JSON text lists");
+    const base = await taskCall({ project_id: projectId, description: "Base task" });
+    const baseLongId = await idOf(projectId, base.taskId);
+
+    // Create over MCP with both lists as text: the acknowledgement and the stored Task equal the real lists'.
+    const viaMcp = await taskCall({ project_id: projectId, description: "Created over MCP", context_files: JSON.stringify([notes]), depends_on: JSON.stringify([base.taskId]) });
+    expect(viaMcp).toEqual(taskAck(projectId, viaMcp.taskId, "TODO", { dependsOn: [base.taskId], attachedContextFiles: [attached("notes.md")] }));
+    expect((await taskJson(projectId, viaMcp.taskId)).dependsOnTaskIds).toEqual([baseLongId]);
+    expect((await readOne(projectId, viaMcp.taskId)).contextFiles.map(f => f.displayName)).toEqual(["notes.md"]);
+    // The same call natively.
+    const viaNative = await nativeTaskCall({ project_id: projectId, description: "Created natively", context_files: JSON.stringify([notes]), depends_on: JSON.stringify([base.taskId]) });
+    expect(viaNative).toMatchObject({ projectId, title: "Created natively", status: "TODO", dependsOn: [base.taskId], attachedContextFiles: [attached("notes.md")] });
+    expect((await taskJson(projectId, viaNative.taskId)).dependsOnTaskIds).toEqual([baseLongId]);
+    // A files-only patch with the list as text appends, over MCP and natively, as the real list does. The acknowledgement names the
+    // Task's existing relations (this Task depends on the base Task, which its create call spelled as JSON text).
+    expect(await taskCall({ task_id: viaMcp.taskId, context_files: JSON.stringify([more]) }))
+      .toEqual(taskAck(projectId, viaMcp.taskId, "TODO", { dependsOn: [base.taskId], attachedContextFiles: [attached("more.md")] }));
+    expect((await readOne(projectId, viaMcp.taskId)).contextFiles.map(f => f.displayName)).toEqual(["notes.md", "more.md"]);
+    expect(await nativeTaskCall({ task_id: viaNative.taskId, context_files: JSON.stringify([more]) })).toMatchObject({ projectId, taskId: viaNative.taskId, attachedContextFiles: [attached("more.md")] });
+    // dependency text on update: the list it spells replaces as a real list does (the stored IDs equal the real list's result).
+    await taskCall({ task_id: viaMcp.taskId, depends_on: JSON.stringify([]) });
+    expect((await taskJson(projectId, viaMcp.taskId)).dependsOnTaskIds).toEqual([]);
+    await taskCall({ task_id: viaMcp.taskId, depends_on: JSON.stringify([base.taskId]) });
+    expect((await taskJson(projectId, viaMcp.taskId)).dependsOnTaskIds).toEqual([baseLongId]);
+
+    // Text that is not JSON of the declared type reaches the parser's own checks: refused alike on both surfaces, nothing written.
+    const refuse = async (name: "create_task" | "update_task", args: Record<string, unknown>) => {
+      const native = await new (name === "update_task" ? UpdateTaskTool : CreateTaskTool)().execute(null, args).then(
+        () => { throw new Error("Expected native rejection"); }, (error: Error) => JSON.parse(error.message));
+      expect(native.error.code).toBe("PROJECT_TOOL_ARGUMENT_INVALID");
+      const result = await call(name, args);
+      expect(result.isError).toBe(true); expect(result.structuredContent).toEqual(native);
+      return native.error.message as string;
+    };
+    const tasksBefore = (await list(projectId)).length;
+    const create = (extra: Record<string, unknown>) => titled({ project_id: projectId, description: "Must not be created", ...extra });
+    expect(await refuse("create_task", create({ context_files: "notes.md" }))).toBe("context_files must be an array of absolute file paths.");
+    expect(await refuse("create_task", create({ context_files: "" }))).toBe("context_files must be an array of absolute file paths.");
+    expect(await refuse("create_task", create({ context_files: JSON.stringify({ path: notes }) }))).toBe("context_files must be an array of absolute file paths.");
+    expect(await refuse("create_task", create({ context_files: JSON.stringify([notes]).slice(0, -1) }))).toBe("context_files must be an array of absolute file paths.");
+    expect(await refuse("create_task", create({ context_files: JSON.stringify(["  "]) }))).toBe("Each context_files entry must be a non-empty path string.");
+    expect(await refuse("create_task", create({ depends_on: "not json" }))).toBe("depends_on must be an array of taskIds.");
+    expect(await refuse("create_task", create({ depends_on: JSON.stringify({ taskId: base.taskId }) }))).toBe("depends_on must be an array of taskIds.");
+    expect(await refuse("create_task", create({ depends_on: JSON.stringify([7]) }))).toBe("Each depends_on entry must be a non-empty taskId.");
+    expect(await refuse("update_task", { task_id: viaMcp.taskId, depends_on: "[" })).toBe("depends_on must be an array of taskIds.");
+    expect((await list(projectId)).length).toBe(tasksBefore);
+    expect((await taskJson(projectId, viaMcp.taskId)).dependsOnTaskIds).toEqual([baseLongId]);
+    expect((await readOne(projectId, viaMcp.taskId)).contextFiles.map(f => f.displayName)).toEqual(["notes.md", "more.md"]);
+  });
 });

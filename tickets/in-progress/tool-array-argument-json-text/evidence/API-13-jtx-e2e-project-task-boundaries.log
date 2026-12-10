@@ -1,0 +1,30 @@
+# API-13 JTX-E2E-001 (new case in project-task-boundaries.e2e.test.ts): context_files and depends_on as JSON text, MCP session and native tool
+# Commands: env -i PATH=/tmp/api88b-bin:$PATH HOME=<resolved temp> TMPDIR=/tmp pnpm -C autobyteus-server-ts exec vitest run tests/e2e/projects/project-task-boundaries.e2e.test.ts --no-watch   (whole file, twice) and the same with -t JTX-E2E-001 --reporter=verbose (by name, with and without the three SR-004 parser changes)
+# Commit: 120e583136 (code 7919927519 + afc4f61649) plus the uncommitted case (committed with these documents); dist rebuilt from the code
+# Environment: Linux container uid 0, node v22.23.5; in-process Studio server, real HTTP + selected MCP session; 2026-12-10T10:56:36Z
+
+## 1. First run of the whole file: my expectation was wrong (test error, product correct)
+     × JTX-E2E-001: context_files and depends_on written as JSON text are accepted over MCP and natively like the real lists; other text is refused alike 77ms
+- Expected
++ Received
++   "dependsOn": [
++     "json-text-lists-1",
++   ],
+ Test Files  1 failed (1)
+      Tests  1 failed | 18 passed (19)
+cause: update_task's acknowledgement names the Task's existing relations (project-task-tool-manifest.ts:47 dependsOn: keys.dependsOn(ack.dependsOnTaskIds ?? [])); the Task was created with depends_on as JSON text, so the files-only patch ack correctly lists it. I had copied the expectation from CTX-E2E-001, whose Task had no dependency. Expectation fixed.
+
+## 2. Whole file after the fix
+ Test Files  1 passed (1)
+      Tests  19 passed (19)
+
+## 3. The case by name, on the SR-004 code (green)
+ ✓ tests/e2e/projects/project-task-boundaries.e2e.test.ts > Project Task production HTTP boundaries > JTX-E2E-001: context_files and depends_on written as JSON text are accepted over MCP and natively like the real lists; other t
+ Test Files  1 passed (1)
+      Tests  1 passed | 18 skipped (19)
+
+## 4. The case by name with the three server parsers at the round-1 version 99b5d5457e (red; restored byte-for-byte afterwards, cmp OK, no source change in git status)
+ × tests/e2e/projects/project-task-boundaries.e2e.test.ts > Project Task production HTTP boundaries > JTX-E2E-001: context_files and depends_on written as JSON text are accepted over MCP and natively like the real lists; other text is refused alike 52ms
+   → {"error":{"code":"PROJECT_TOOL_ARGUMENT_INVALID","message":"context_files must be an array of absolute file paths."}}: expected true not to be true // Object.is equality
+AssertionError: {"error":{"code":"PROJECT_TOOL_ARGUMENT_INVALID","message":"context_files must be an array of absolute file paths."}}: expected true not to be true // Object.is equality
+      Tests  1 failed | 18 skipped (19)
