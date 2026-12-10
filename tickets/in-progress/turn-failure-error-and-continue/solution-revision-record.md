@@ -11,6 +11,7 @@
 | SR-005 | Requirements + Design | Architecture review ARCH-REV-001 (Fail, Design Impact, AR-001..AR-011) | AR-001..AR-011 | SR-004 under review | Design Ready (SR-005) | REQ-004, REQ-007, REQ-010, REQ-011; UC-013 text; DEC-016..DEC-018; design SR-005 section | Large / High; back to architecture review |
 | SR-006 | Design | Architecture review ARCH-REV-002 (Fail, Design Impact: AR-001, AR-004, AR-011) | AR-001, AR-004, AR-011 | SR-005 under review | Design Ready (SR-006) | design SR-006 section (one carrier per meaning) | Large / High; back to architecture review |
 | SR-007 | Design | Architecture review ARCH-REV-003 (Fail, Design Impact: AR-012, AR-011) | AR-012, AR-011 | SR-006 under review | Design Ready (SR-007) | design SR-007 section (web consumers of `last_turn_failed`) | Large / High; back to architecture review |
+| SR-008 | Design | Architecture review ARCH-REV-004 (Fail: AR-013, the Team row against the approved UI) | AR-013 | SR-007 under review | Design Ready (SR-008) | design SR-008 section; SR-007's Team-dot decision withdrawn | Large / High; back to architecture review |
 
 ## Revision Entries
 
@@ -113,4 +114,10 @@
 - Phase: Design (Design Impact); intended behavior unchanged. The user decided in the reviewer's round to keep the separate `turn_failures.jsonl` (no change)
 - Evidence: the renderer search (`<StatusDot`, `AgentStatusDisplay`, `mobileRunSubjectLine`, `mobileRunActivityLabel`, `currentStatus`) in `autobyteus-web`
 - Change: where the web keeps the flag per status source; every renderer through `displayedRunStatus`; `runStatusOf` unchanged; a Team's aggregate dot unchanged by decision
+- Handoff: `/architecture_reviewer`
+
+### SR-008 — The Team row follows the Team rule (ARCH-REV-004)
+
+- Phase: Design (Design Impact). The approved UI spec (UXJ-001, VIS-016) is followed; SR-007's decision to leave the Team dot unchanged is withdrawn as wrong. The user said on 2026-12-10 that the Solution Designer adjusts an approved UI only where it is unreasonable; this one was judged reasonable, so no requirement or UI change
+- Change: `RunState.lastTurnFailed` on the feed; `displayedTeamStatus` on the web; the Team-row renderers listed
 - Handoff: `/architecture_reviewer`

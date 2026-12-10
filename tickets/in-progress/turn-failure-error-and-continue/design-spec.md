@@ -2,7 +2,7 @@
 
 ## Solution And Approval Basis
 
-- Current solution revision ID: `SR-007` (SR-004, plus the answers to ARCH-REV-001 ("SR-005 revision"), ARCH-REV-002 ("SR-006 revision") and ARCH-REV-003 ("SR-007 revision"), all at the end and authoritative where they differ; the later one wins)
+- Current solution revision ID: `SR-008` (SR-004, plus the answers to ARCH-REV-001..ARCH-REV-004 in the "SR-005".."SR-008 revision" sections at the end, authoritative where they differ; the later one wins)
 - Approved requirements baseline: `requirements-doc.md` at SR-004 (SR-001/SR-002 approved by the Solution Designer within the direction, user informed; SR-004 the user's own decisions in the Product review and in the Solution Designer's conversation, 2026-12-10)
 - Behavior-defining supplement: the Product Team's approved `ui-ux-spec.md`, `/home/autobyteus/workspace/autobyteus-web-prototype/tickets/done/turn-failure-error-and-continue/ui-ux-spec.md` (design `0ac618ab`), the normative UI; its Implementation Fidelity Boundary says which visible details are normative (the card, buttons, form, status, the rows' texts and order) and that notice rows follow the product's current row
 - User approval of the design: `Not required` (the Task does not ask for it; no contract decision meets the Needs-user criteria: the data change is additive, no migration, no deletion)
@@ -717,7 +717,7 @@ If Model Routing releases its claim (`no_fallback`, R-18) after a user's click g
 | `components/workspace/history/AgentOrgRunMemberTree.vue:21,160` | feed `statusOf` | adds `shownStatusOf(id) = displayedRunStatus(statusOf(id), runStatus.lastTurnFailedOf(id))` for the dot |
 | `utils/mobile/mobileRunListRows.ts:98,115` → `MobileRunRow.vue:96` (phone run list rows; `mobileRunActivityLabel`) | `:98` the feed display row, `:115` `RunTreeRow` | `activityOf(…)` receives the shown status (`displayedRunStatus(row.currentStatus, row.lastTurnFailed)`), so the row's `status` and label are the shown ones; the phone row has no liveness reader of `row.status` |
 | `components/projects/ProjectTaskWorkers.vue:36` (`taskRootPresentation.ts`) | task root view | `presentation.state` is `error` when the root's status is `offline` and `lastTurnFailed` (label `projects.root.status.error` exists) |
-| `TeamAggregateStatusDot.vue` (a Team's own aggregate dot), `resolveTeamStatus` for `org_team` | team status | unchanged: a Team's own status is its run's, and its failed member shows Error on the member row (REQ-004 is about the agent) |
+| `TeamAggregateStatusDot.vue` (a Team's own aggregate dot), `resolveTeamStatus` for `org_team` | team status | superseded by SR-008: the Team rule applies to the members' shown statuses |
 
 ### `runStatusOf` row corrected
 
@@ -735,4 +735,54 @@ If Model Routing releases its claim (`no_fallback`, R-18) after a user's click g
 | Phone run list row, delegated row, Org row | Fixed: feed or list flag → shown status |
 | Desktop header, run list rows, Team member row, Team/Org/Task tree rows, task roots | Fixed |
 | A stopped failed run's actions, background panel, composer | Pass: they read the raw status |
-| A Team's aggregate dot | Unchanged by decision; the member row says Error |
+| A Team's aggregate dot | Superseded by SR-008 |
+
+## SR-008 revision: a Team row follows the Team rule over its members' shown statuses (answers to ARCH-REV-004 AR-013)
+
+SR-007 left a Team's own dot unchanged. That contradicted the approved UI spec:
+- UXJ-001: "a Team member's row reads Error and its Team row follows the Team rule";
+- VIS-016: red dots on the failed runs and on the Release Team;
+- the runnable reference: `mobile-world.mjs:59-66`.
+
+The Solution Designer judged the spec right and SR-007's decision wrong, for three reasons:
+- a collapsed Team row is where the user first sees a member's failure on the phone, the user's own case;
+- a live Team already turns red when a member fails;
+- the same failure should not stop showing when the member or the Team stops.
+
+SR-007's Team-dot row is withdrawn.
+
+### The rule
+
+- The Team rule stays as it is (`busy > background > error > idle > offline`, `workspaceTeamAggregateStatus.ts`, autobyteus-448 DEC-004). For display only, it now applies to the members' shown statuses.
+- One web function, `displayedTeamStatus(teamStatus, anyMemberLastTurnFailed)` in `utils/workspaceTeamAggregateStatus.ts`. It returns `AgentStatus.Error` when the flag is true and `teamStatus` is `idle` or `offline`; otherwise it returns `teamStatus`. That equals folding Error into the members' statuses, because Error ranks above idle and offline and below running.
+- Background tasks keep their existing precedence: `teamActivityOf` runs after it, unchanged.
+- A Team's liveness keeps reading its raw run state (`isRunLive`, `team.isActive`).
+
+### Where the Team's flag comes from (one carrier per source)
+
+| Source | Flag | Producer |
+| --- | --- | --- |
+| Run status feed, a Team or Org run's own state (`RunState`, `run-status-service.ts:140-150`) | `RunState.lastTurnFailed` (new): `answers.some(a => a.status === "offline" && a.lastTurnFailed)`; for an agent run, its own answer's flag when offline | the server's `state` getter, beside the unchanged `foldTeamAggregateStatus`. `tellState`'s equality check (`:196`) includes the flag, and the serialized run state carries it. A stopped Team still has its members' answers from `agentsOf` with their memory directories (SR-006) |
+| An Org's mounted team (`org_team`) and a delegated team's rows in a Team run tree | the member rows' flags already on the web (SR-007: `runStatusStore.lastTurnFailedOf`, `RunTreeRow.lastTurnFailed`, delegated rows' `lastTurnFailed`) | folded on the web where these rows are folded today |
+
+### Team-row renderers and their change
+
+| Renderer | Today | Change |
+| --- | --- | --- |
+| `teamRunStatus(team)` (`workspaceHistoryTeamBranchStatus.ts:40-43`). Read only for display: `RunListRow.vue:38`, `RunDefinitionGroups.vue:248`, `mobileRunListRows.ts:120` (the phone's collapsed Team row), and through `teamDefinitionGroupStatus` (`:46-47`) `RunDefinitionGroups.vue:176` (the definition group row) | feed run state `status` | returns `displayedTeamStatus(state.status, state.lastTurnFailed)`; the group row folds those shown statuses with `resolveTeamStatus` as today |
+| `teamBranchStatus(rows, teamRow, runAlive)` (`:20-34`) → `WorkspaceTeamExecutionTree.vue:181` | `resolveTeamStatus(rows' raw statuses, runAlive)` | `displayedTeamStatus(resolveTeamStatus(raw, runAlive), rows' agent rows .some(lastTurnFailed && status offline))` |
+| Delegated Team rows: `runTreeDisplayRows.ts:87` `teamStatus` → `WorkspaceDelegatedRunRow.vue:73-77,267-275`. Callers: `WorkspaceTeamExecutionTree.vue:112-116`, `AgentRunTaskRows.vue:80-83`, `useMobileRunTree.ts:79-84` | the team row's run state `status` | `turnFailedOf(row, id)` (SR-007) answers `runStateOf(team).lastTurnFailed` for team rows, not `false`; `teamStatus = displayedTeamStatus(status, turnFailedOf(...))` |
+| Org mounted team: `AgentOrgRunMemberTree.vue:174` → `:62`; `useMobileRunTree.ts:82` | `resolveTeamStatus(statusIds.map(statusOf), true)` | `displayedTeamStatus(that, statusIds.some(runStatus.lastTurnFailedOf))` |
+
+Unchanged: `resolveTeamStatus`, `foldTeamAggregateStatus` and `foldSharedTeamAggregateStatus` (they stay the raw fold for every other reader), `teamActivityOf`, and `TeamAggregateStatusDot` (it shows the status it is given).
+
+### SR-008 walk
+
+| Walk | Result |
+| --- | --- |
+| Phone, collapsed Team row of a live Team whose member's turn failed and whose run then stopped (the user's case) | Error: the feed's `RunState.lastTurnFailed` → `teamRunStatus` → `displayedTeamStatus` |
+| Phone and desktop: a stopped Team with a failed member (VIS-016, "Release Team") | Error |
+| A live Team with a busy member and another failed member | Running (busy ranks first), as in the Team rule |
+| A Team with a failed member and background tasks running | background, as `teamActivityOf` already does |
+| Desktop definition group row; delegated Team rows; Org mounted team | Error by the same function |
+| The Team's Stop button and liveness | Unchanged: they read the raw run state |

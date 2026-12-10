@@ -11,7 +11,7 @@
 - Finalization target remote / branch: `origin/personal`
 - Bootstrap result: worktree created from the fetched base; no blocker
 - Bootstrap blocker: None
-- Current solution revision ID: `SR-007`
+- Current solution revision ID: `SR-008`
 - Authorities read (requirements reading gate; 2026-12-09): `references/requirements-engineering.md`, `references/ticket-scope.md`, `references/finding-the-cause.md`, `references/project-documents.md`, `references/handoff.md`; my semantic memory (lessons, regression causes, node-8001 diagnostics)
 - Authorities read (design reading gate; 2026-12-10): `references/design-principles.md` (whole), `/DESIGN.md` (whole), `references/requirements-engineering.md` again for SR-002, `references/ticket-scope.md`, `finding-the-cause.md`, `project-documents.md`, `handoff.md`
 - Investigation status: requirements (SR-002) and architecture investigation complete; U-001 left to a reproduction in implementation (see below)
