@@ -2,8 +2,8 @@
 
 ## Solution And Approval Basis
 
-- Current solution revision ID: `SR-005` (design revisions after ARCH-REV-001/002 and the implementation's IR-001 report; requirements unchanged at SR-002)
-- Approved requirements baseline: `requirements-doc.md` at SR-002 (SR-001 approved by the Solution Designer within the direction, user informed 2026-12-10; SR-002 is a refinement within the direction found during design, recorded in `solution-revision-record.md`)
+- Current solution revision ID: `SR-006` (design revisions after ARCH-REV-001/002 and IR-001; requirements SR-006: REQ-013 after autobyteus-83 was paused)
+- Approved requirements baseline: `requirements-doc.md` at SR-006 (SR-001 approved by the Solution Designer within the direction, user informed 2026-12-10; SR-002 and SR-006 are refinements within the direction, recorded in `solution-revision-record.md`)
 - Behavior-defining supplements: None
 - User approval of the design: `Not required` (the Task asks for the user only on product choices; DEC-001 was presented to him with the option to object)
 - Design status: `Ready`
@@ -23,7 +23,7 @@ Also relevant:
 - A failed after-final compaction creates a `next_turn` recovery block (`memory-manager-compaction-coordinator.ts:319-323`); then no turn may start without a user's retry permit (`compaction-retry-turn-admission-policy.ts`; server `agent-run-compaction-recovery.ts:58-62`). Messages from agents cannot start a turn until the user writes.
 - A provider "prompt is too long" refusal reaches `LlmPhase.settleFailed` as a generic error (`anthropic-llm.ts:429` rethrows `Error in Anthropic streaming: ${e}`); the turn ends with that text (`llm-phase.ts:311-342`).
 - Only Anthropic keeps prefix-bound reasoning; compaction strips it from retained messages (`provider-native-history.ts:40-56`, `anthropic-native-history-policy.ts:15-16`). OpenAI Responses and Gemini keep their native tool-call context on the tool call (`openai-responses-renderer.ts:131-230`, `gemini-prompt-renderer.ts:102-142`), which compaction does not change.
-- autobyteus-83 (implementation, not merged) changes `prepareRequest` so an accepted input is appended and persisted before the recovery snapshot, and a failed call keeps it without its media (83 REQ-006, DEC-019; its branch diff of `llm-request-assembler.ts`).
+- autobyteus-83 (paused by the user on 2026-12-10; may not be done; this ticket now carries its failed-call rule, REQ-013) changed `prepareRequest` on its branch so an accepted input is appended and persisted before the recovery snapshot, and a failed call keeps it without its media (83 REQ-006, DEC-019; its branch diff of `llm-request-assembler.ts`).
 
 ## Task Size And Architectural Risk (Mandatory)
 
@@ -202,7 +202,7 @@ Make every model request of a native turn a **request boundary** with one fixed 
   - **One owner for "one resend" (AR-005): `AgentTurnRunner`.** It counts `consecutiveSizeRefusals` like `consecutiveOutputLimitStops` (`agent-turn-runner.ts:59-84`): +1 on `size_refused`; reset to 0 on `tool_invocations`, `final` and `compaction_blocked`. Count 1 → continue with a runner-built continuation input (`llmUserMessage: null`, as `handleOutputLimited` does), so the next `LlmPhase.run` compacts at its boundary and resends. Count 2 → the runner ends the turn with the size message (REQ-003) through `completeWithFinalResponse(…, isError: true)` after emitting the error output, as `completeWithOutputLimitExhausted` does. `LlmPhase` has no flag: it returns `size_refused` for every classified refusal.
   - **Media on the resend (AR-009):** a classified size refusal is told apart from a media refusal, so 83's reason for dropping the accepted inputs' media (DEC-019) does not apply to it. The recovery snapshot keeps the accepted inputs' original messages (`acceptedInputs: { index, message }[]`, owner: `LlmRequestRecoverySnapshot` in memory); `restoreLlmRequestRecoverySnapshot(snapshot, { acceptedInputMedia: 'keep' })` puts them back with their media. **Every classified size refusal restores this way, the first and the second alike** (ARCH-REV-002 AR-010): `LlmPhase` decides from the classification alone and needs no count. Every other failure restores with 83's rule (media dropped). After a second refusal, the media stays in the context together with the hard-cap request `LlmPhase` recorded for that refusal. The next turn's first boundary compacts from that refusal's fresh observation (a higher calibration scale, so never the same inputs), which may summarize the media or keep it if it fits.
   - **Observation when the refusal has no numbers (AR-009):** observed prompt = the refusal's N when given; else M + 1 when only the limit M is given; else the model's context window + 1 (an OpenAI `context_length_exceeded` code or the `context_window_exceeded` finish reason without numbers). The request's message estimate and tool-schema estimate come from the failed `LlmCall` (DS-002 records them for every call), so the calibration scale is `max(latest scale, (observed − S) / estimate)`. That observation is ≥ the input budget, so the request is `hard_input_cap`.
-  - Ordering: the snapshot keeps accepted inputs only with 83's rule, so step 4 is built after 83 merges (Change Sequence).
+  - The accepted inputs are in the snapshot because `assembleRequest` appends them before capturing it (REQ-013, Change Sequence step 4a). Every other failure restores with REQ-013's media rule (media dropped).
 - Compaction status events (`requested/started/completed/failed/stopped`) keep their existing path through `CompactionRuntimeReporter`; a mid-turn compaction carries `execution_turn_id` = the running turn.
 
 ## Bounded Local / Internal Spines (If Applicable)
@@ -451,7 +451,7 @@ As in the mapping below.
 | `autobyteus-ts/src/agent/loop/llm-phase.ts` | File | Modify | LlmPhase | Boundary order; non-abortable take-to-append section with `finally` settle; observation estimates; size-refusal classification and restore with media | Compaction policy; the resend count | — (if it passes 500 lines, move the boundary steps to `agent/loop/llm-request-boundary.ts`, owned by LlmPhase) |
 | `autobyteus-ts/src/agent/loop/llm-phase-compaction.ts` | File | Modify | LlmCallCompaction | Observation with estimates; boundary execution; after-final as today without recovery publish | — | — |
 | `autobyteus-ts/src/agent/loop/llm-phase-summary-port.ts` | File | Modify | summary port | Calibrated fit, output-limit room and transcript check (budget passed in) | Its own estimator | `estimateToolSchemaTokens` moves out |
-| `autobyteus-ts/src/agent/llm-request-assembler.ts` | File | Modify | assembler | Two steps; inputs with own trace ids; 83 rule | Compaction gating flags | `isTurnContinuation` removed |
+| `autobyteus-ts/src/agent/llm-request-assembler.ts` | File | Modify | assembler | Two steps; inputs with own trace ids; accepted inputs appended and persisted before the recovery snapshot; on a failed call each accepted input loses its media unless the restore keeps it (REQ-013) | Compaction gating flags | `isTurnContinuation` removed |
 | `autobyteus-ts/src/agent/agent-turn.ts` | File | Modify | AgentTurn | Intake; per-input trace ids; close on settle/interrupt | — | `inputRawTraces` singleton |
 | `autobyteus-ts/src/agent/turn-input-intake.ts` | File | Add | AgentTurn | Offer/take/settleClaimed/close; `pending → claimed → taken \| refused`; `ActiveTurnAppendResult` | Processing | — |
 | `autobyteus-ts/src/agent/pipelines/agent-input-pipeline.ts` | File | Modify | pipeline | `processInTurnInput`; trace ids in result | — | — |
@@ -473,7 +473,7 @@ As in the mapping below.
 | `autobyteus-ts/src/memory/compaction/compaction-summarizer.ts`, `conversation-summary-port.ts` | File | Modify | — | Pass the attempt's budget to every port method | — | — |
 | `autobyteus-ts/src/memory/compaction/working-context-compaction-output-validator.ts` | File | Modify | validator | Acceptance rule per plan shape (`normal` ≤ target, `no_recent` ≤ input budget, `partial` < pre-compaction size) on the calibrated size; `post_compaction_input_budget_exceeded` | — | Untracked-overhead sum (`:106-113`) |
 | `autobyteus-ts/src/memory/compaction/accepted-compaction-builder.ts` | File | Modify | builder | Finalized size from `projectRequestTokens` with the attempt's budget | — | Raw `estimateMessagesTokens` (`:31`) |
-| `autobyteus-ts/src/memory/` recovery snapshot (`LlmRequestRecoverySnapshot` and `restoreLlmRequestRecoverySnapshot`, in the files 83 leaves them) | File | Modify | memory | Keep the accepted inputs' original messages; restore option `acceptedInputMedia: 'keep'` | — | — |
+| `autobyteus-ts/src/memory/` recovery snapshot (`LlmRequestRecoverySnapshot` and `restoreLlmRequestRecoverySnapshot`, in their current files) | File | Modify | memory | Keep the accepted inputs' original messages; restore option `acceptedInputMedia: 'keep'` | — | — |
 | `autobyteus-ts/src/memory/memory-manager-compaction-coordinator.ts` | File | Modify | coordinator | Latest budget; failure policy | — | next_turn machinery |
 | `autobyteus-ts/src/memory/memory-manager.ts` | File | Modify | facade | New/removed delegations | — | — |
 | `autobyteus-ts/src/llm/errors/context-length-refusal.ts` | File | Add | — | Classifier | — | — |
@@ -544,11 +544,11 @@ N/A.
 1. Calibration and estimate owner (budget fields, strategy, planner fallback, `cannot_fit`), with the AC-004 test first (fails today).
 2. Coordinator: latest budget, failure policy, `failed_awaiting_growth`; remove next_turn across ts, server, contracts, web fixtures; AC-006/AC-007 tests first.
 3. Boundary in LlmPhase and the split assembler; remove `isTurnContinuation`; AC-001 test first.
-4. Size-refusal classifier and resend; AC-003 tests first. **Also after autobyteus-83's merge** (AR-009): the resend relies on 83's rule that a failed call keeps its accepted inputs; step 4 extends 83's recovery snapshot with the inputs' original messages. Steps 1-3 do not depend on 83 and may start now.
-5. Turn intake, per-input traces, `appendToActiveTurn`; native backend append; AC-008/AC-010 tests first. **Starts after autobyteus-83 is merged into `personal` and this branch is updated** (83's rule keeps accepted inputs on a failed call; with several inputs per call, 83's media removal applies to every input this call accepted). How that works with 83 as built (`1d8ea66ca6`, design `2ae39c9ce8`; checked on its branch 2026-12-10):
-   - 83 appends the accepted input before the recovery snapshot and, on a failure, applies `withoutAcceptedInputMedia` to the snapshot's last message. That message is a merged one only when a compaction's `WorkingContextFinalizer` produced it; in that case only its last constituent's media is removed. A plain append does not merge (`appendWorkingContextUserMessage` does not finalize).
-   - 90 appends each input of the call as its own message (with its own trace ids) after the boundary compaction, so the call's inputs are the trailing N messages of the snapshot, each with `single` provenance. On a failure 90 applies 83's `withoutAcceptedInputMedia` to each of those N messages; earlier messages are not touched. No new merge, separator or media rule is needed on 83's side.
-   - Media already stripped by a failed call stays stripped when a later compaction merges those messages.
+4a. **Accepted inputs kept on a failed call (REQ-013, SR-006; replaces the wait for autobyteus-83).** In `assembleRequest`, append and persist each accepted input (turn input and taken in-turn inputs, each its own message with its own trace ids) **before** `captureRecoverySnapshot`; the snapshot records `acceptedInputs: { index, message }[]` (originals, with media). A failed call restores the snapshot and replaces each accepted input with its media-free copy; `acceptedInputMedia: 'keep'` (classified size refusal) leaves the originals. The media-free copy follows 83's `withoutAcceptedInputMedia` (83 commit `1d8ea66ca6`, `llm-request-assembler.ts`, a reference, not a merge): a plain append never merges messages, so each accepted input is a `single`-provenance message and loses all its media; earlier messages are untouched. AC-012 test first (fails today: the input leaves the context).
+4. Size-refusal classifier and resend; AC-003 tests first. Builds on 4a.
+5. Turn intake, per-input traces, `appendToActiveTurn`; native backend append; AC-008/AC-010 tests first. Builds on 4a: inputs taken in mid-turn are accepted inputs of their call. Media already removed by a failed call stays removed when a later compaction merges those messages.
+
+No step waits for autobyteus-83 (paused by the user, 2026-12-10).
 6. Docs (`agent_memory_design.md`), built-server checks (AC-002, AC-009).
 
 ## Key Tradeoffs
@@ -561,7 +561,7 @@ N/A.
 
 - RISK-001 (provider shapes): reduced; the shapes exist today in other positions; converter tests per provider; live Anthropic.
 - RISK-002 (cost): bounded by QR-002; a mid-turn cached summary request may answer with a tool call (it continues the agent's work); the transcript fallback covers it, and attempt codes are now logged (UNK-001).
-- RISK-003 (83): ordering dependency; `agent-run.ts` and `llm-request-assembler.ts` edited by both.
+- RISK-003 (83): 83 is paused and may not be done. If it resumes, it rebases onto this ticket: the failed-call rule then already exists in `assembleRequest` (REQ-013), and 83 drops its own copy; `agent-run.ts` is edited by both.
 - A long tool step delays every waiting message (DEC-002, accepted); a pending offer also holds its platform notice (preface) for that time (review note).
 - A `no_recent` compaction can leave a context close to the input budget; the next boundary may compact again at the hard cap. Each such compaction removes the finished tool step, so it progresses; only contexts whose system prompt and tools nearly fill the budget reach it.
 
@@ -590,9 +590,10 @@ N/A.
 | Runtime stopped with an offer pending: `AgentRuntime.stop()` closes the intake → refused | Pass | Fixed (AR-001) |
 | AC-005 first context: normal plan's mandatory ≥ target → `no_recent` plan → summary → calibrated size ≤ input budget → accepted (validator rule per shape) → turn continues | Pass | Fixed (AR-003) |
 | Hard cap with a history whose transcript exceeds the summarizer's input budget (IR-001 known risk): planner → `partial` (oldest units that fit) → cached skipped → transcript fits → accepted (smaller than before) → the next boundary compacts again if still ≥ input budget; a held retry plans from fresh numbers and gets a different, smaller plan | Pass | Fixed (SR-005): today the transcript fails `input_budget_exceeded`, and so does every retry |
+| A generic provider error on a request carrying the turn input (with an image) and a taken in-turn message: restore → both inputs stay as text without media; the turn ends with the error; the server finishes the taken message by the failed terminal (AC-012) | Pass | New (SR-006, REQ-013): today the inputs leave the context |
 | A turn input that alone exceeds the input budget (IR-001 known risk): compaction cannot shrink it; it is sent, the provider refuses, and Step 4 resends once and then shows the size message | Pass | Accepted: nothing can make that input fit; the REQ-003 message names what happened and what to do |
 | After-final `hard_input_cap` failure (MP-003): answer stands; op cleared; episode `failed_awaiting_growth`; no block; the next turn's first boundary requests at once (hard cap) and applies the boundary rule | Pass | Fixed (AR-008) |
-| Size refusal with an image in the user's input (after 83): restore keeps the image; compaction; resend carries the image; a second refusal also restores with the image kept, `LlmPhase` records its hard-cap request, and the runner (count 2) ends the turn with the size message; the next turn's first boundary compacts from the new observation | Pass | Fixed (AR-009; AR-010: no rule needs the count in `LlmPhase`) |
+| Size refusal with an image in the user's input: restore keeps the image; compaction; resend carries the image; a second refusal also restores with the image kept, `LlmPhase` records its hard-cap request, and the runner (count 2) ends the turn with the size message; the next turn's first boundary compacts from the new observation | Pass | Fixed (AR-009; AR-010: no rule needs the count in `LlmPhase`) |
 | Size refusal without numbers (OpenAI code only): observed = context window + 1 → hard cap → compaction → resend | Pass | Fixed (AR-009) |
 | Held turn, then Terminate: `blocked` branch fences and interrupts; `retireTurn` clears the block | Pass | Checked (AR-007: the branch stays) |
 | UC-012 Stop while held | Pass | `retireTurn` clears the block and drops the op (episode `ready`; the next boundary re-evaluates) |

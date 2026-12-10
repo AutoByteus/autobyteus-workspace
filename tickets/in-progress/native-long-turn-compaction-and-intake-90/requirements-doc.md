@@ -3,14 +3,14 @@
 ## Document Status
 
 - Status: `Approved`
-- Current solution revision ID: `SR-002`
+- Current solution revision ID: `SR-006`
 - Package identifier: `native-long-turn-compaction-and-intake-90`
 - Request / ticket: Project Task `autobyteus-90` (Project `project_f34a9537-07d7-449a-b78f-16368f1aa619`), description and the three comments of 2026-12-10
 - Requested by: `/project_task_manager` (run `project_task_manager_2f41a1df4e464bf2aa8970327d9d7ad0`), from the user's reports of 2026-12-10
 - Requirements owner: Solution Designer
 - Date: 2026-12-10
 - Approved by and reference: Solution Designer within the direction (user informed in the Solution Designer's conversation, 2026-12-10, with the decisions DEC-001..DEC-009). No decision needs the user: the user named both intake options and asked for "like the other runtimes"; he asked for compaction "as robust as possible".
-- Exact approved requirements baseline / solution revision: this document at SR-002 (SR-002: refinements within the direction found during design, approved by the Solution Designer; see `solution-revision-record.md`)
+- Exact approved requirements baseline / solution revision: this document at SR-006 (SR-002: refinements found during design; SR-006: REQ-013 after the user paused autobyteus-83, 2026-12-10; both approved by the Solution Designer within the direction, user informed; see `solution-revision-record.md`)
 - Behavior-defining supplements and their approved versions: None. Evidence: `investigation-notes.md` and `probes/`.
 
 ## Problem And Desired Outcome
@@ -71,7 +71,7 @@ UC-001..UC-012 on the native AutoByteus runtime (`autobyteus-ts`) and the server
 ### Out Of Scope
 
 - Claude, Codex, Antigravity, ACP, DeepSeek-harness and Grok runtimes (UC-015).
-- The look of the compaction card and the failure card (autobyteus-76 follow-ups; autobyteus-83's card). This ticket supplies the message text the native runtime emits; 83's card shows it.
+- The look of the compaction card and the error card (autobyteus-76 follow-ups; autobyteus-83, paused by the user). This ticket supplies the message text the native runtime emits; today's error card shows it.
 - Compaction summary content and prompt (v6), the summarizer's attempt counts.
 - Restoring a live compaction failure after restart (UC-016).
 
@@ -86,7 +86,7 @@ UC-013..UC-016. Invariants: an accepted compaction is never rolled back; the too
 
 ### Prerequisites
 
-None as a new Task. Ordering: autobyteus-83 is merged into `personal` before the in-turn intake is built (design step 5).
+None. (Until SR-006 this ticket waited for autobyteus-83's rule that a failed request keeps its accepted input. The user paused 83 on 2026-12-10, so this ticket carries that rule itself: REQ-013.)
 
 ### Review Authority
 
@@ -110,6 +110,7 @@ None as a new Task. Ordering: autobyteus-83 is merged into `personal` before the
 | REQ-009 | A message that arrives after the turn's last model request, or when the turn ends (answer, error, Stop) before its next boundary, starts the next turn as soon as the turn ends; it is never lost and never also added to the ended turn. | UC-010, UC-012 | Must | No loss / duplication | N/A | Task comment 3 done-when |
 | REQ-010 | At a boundary where a compaction is due and messages wait, the compaction runs first, then the messages are added, then the model request is sent. A compaction failure does not drop or delay the messages beyond that boundary, except while the turn waits for the user's retry (REQ-007): the messages then wait with it and are added after the retry. | UC-011 | Must | Ordering stated by the Task | N/A | DEC-003 |
 | REQ-011 | Stop during a mid-turn compaction stops it without applying a partial result; waiting messages then follow REQ-009. | UC-012 | Must | Lifecycle | Existing `stopped` phase | — |
+| REQ-013 | An input accepted into a turn (the turn's own input, or a message taken in mid-turn) stays in the conversation when the model request that carried it fails: its text is kept. Its images and other media are kept for the resend after a size refusal (REQ-003); after any other failure they are removed from the agent's context (the conversation history the user sees keeps them), so a refused image cannot make every later request fail. | UC-006, UC-007, UC-010, UC-012 | Must | A taken message must not disappear on a failed request (REQ-008/REQ-009 "no loss"); the resend must carry the input (REQ-003) | Today a failed request restores a snapshot taken before the input, so the input leaves the context (`llm-request-assembler.ts` `assembleRequest`, snapshot then append) | autobyteus-83 REQ-006/DEC-019 (same rule, approved there; 83 paused); SR-006 |
 | REQ-012 | Non-native runtimes, idle intake, turn-start and after-answer compaction sites, and restore behave as today. | UC-013..UC-016 | Must | Preserved behavior | N/A | — |
 
 ## Acceptance Criteria
@@ -126,6 +127,7 @@ None as a new Task. Ordering: autobyteus-83 is merged into `personal` before the
 | AC-008 | REQ-008, REQ-010 | UC-007, UC-008, UC-011 | Native agent in a tool loop; a message from another agent and one from the user arrive during a tool call | Both are in the turn's next model request, in arrival order, once each; when a compaction is due at that boundary, the request has the summary, then the messages | — | autobyteus-ts test (failing before: the messages are not in the turn); server test: the AutoByteus backend accepts `append_to_active_turn` |
 | AC-009 | REQ-008 | UC-007, UC-009 | Built server, team with a native member in a long tool loop (for example a `sleep` command); another member sends a message during the tool call, and another during a model stream | Each message is taken into the running turn at its next model request; the conversation shows each once, in order | — | Live, built server (Task: "during a long tool call, and during a model stream") |
 | AC-010 | REQ-009, REQ-011 | UC-010, UC-012 | Scripted: a message arrives during the final answer's stream; and Stop while a message waits and while a mid-turn compaction runs | The message starts the next turn after the turn ends, once; Stop leaves no partial compaction and the waiting message starts the next turn | — | autobyteus-ts and server tests |
+| AC-012 | REQ-013 | UC-006, UC-007 | Scripted: a request carrying the turn input with an image, plus a message taken mid-turn, fails with a generic provider error; separately with a classified size refusal | Generic failure: both inputs stay with their text, without their images; size refusal: both stay with their images for the resend | — | autobyteus-ts tests (failing before the fix: the inputs leave the context) |
 | AC-011 | REQ-012 | UC-013..UC-016 | Existing suites | Claude/Codex append paths, idle intake, turn-start and after-answer compaction, and restore tests pass unchanged | — | Existing autobyteus-ts and server suites |
 
 ## UI, Interaction, And Experience Requirements
@@ -164,7 +166,7 @@ None as a new Task. Ordering: autobyteus-83 is merged into `personal` before the
 | --- | --- | --- | --- |
 | Anthropic Messages API | Accepts the mid-turn compaction shape (thinking stripped) and user text after tool results; refuses over-long prompts with "prompt is too long: N tokens > M maximum" | Live probe 2026-12-10; screenshot 2 | — |
 | Other native providers (OpenAI, Gemini, DeepSeek, Mistral, …) | Same two shapes must be valid | Not probed | RISK-001: architecture verifies per provider |
-| autobyteus-83 (not merged) | Its card shows the runtime's message; its native change keeps a failed call's accepted input | 83 requirements UC-003, REQ-006 | RISK-003: same method changed. Ordering dependency: the in-turn intake (design step 5) is built after 83 is merged into `personal`; inputs taken in mid-turn then follow 83's REQ-006 |
+| autobyteus-83 (paused by the user, 2026-12-10; may not be done) | None now. Its failed-call rule is carried by this ticket (REQ-013) | 83 requirements REQ-006, DEC-019 | If 83 resumes, it builds on this ticket's assembler rule instead of its own (RISK-003) |
 
 ## Supplemental Artifacts
 
@@ -193,6 +195,7 @@ None as a new Task. Ordering: autobyteus-83 is merged into `personal` before the
 | DEC-008 | Treat the user's own mid-turn messages like other agents'? | Task asks to check | Code: one admission queue for all inputs | They wait the same way today; the same change fixes both. **Same behavior** (UC-008). | Solution Designer | Decided |
 | DEC-010 | Block the next turn after an after-answer compaction failure? | Agents' messages could not start a turn until the user wrote | Block (today, `next_turn`) / do not block | The next turn's first request is a boundary that compacts again (fresh numbers, QR-002); a block helps nothing and stops agent-to-agent work. **Do not block** (UC-004). | Solution Designer | Decided (SR-002) |
 | DEC-011 | When is a message counted as delivered into a running turn? | No loss on Stop or error | At arrival / when the turn takes it at a boundary | At arrival, a Stop before the boundary would lose a message the server counted as delivered. **When taken**; until then it is still the server's to start the next turn with (REQ-009). Cost: QR-001's one-at-a-time wait | Solution Designer | Decided (SR-002) |
+| DEC-012 | A failed request's accepted input after the user paused autobyteus-83 | No loss vs. a refused image blocking every request | Wait for 83 / carry the rule here | 83 is paused and may not be done; 90's resend and in-turn intake need the input kept. **Carry 83's approved rule (text kept, media dropped except for a size refusal's resend) in this ticket** (REQ-013). | Solution Designer, user informed | Decided (SR-006) |
 | DEC-009 | Provider coverage of the live checks | Proof per provider | Vault holds an Anthropic key; others unknown | Live checks on Anthropic; deterministic converter tests for every native provider; live on others where the vault has a key. A provider whose shape is invalid gets a provider-specific form in design, not a skipped feature | Solution Designer | Decided |
 
 ## Traceability
@@ -211,6 +214,7 @@ None as a new Task. Ordering: autobyteus-83 is merged into `personal` before the
 | REQ-010 | UC-011 | AC-008 | — |
 | REQ-011 | UC-012 | AC-010 | — |
 | REQ-012 | UC-013..UC-016 | AC-011 | — |
+| REQ-013 | UC-006, UC-007, UC-010, UC-012 | AC-012 | autobyteus-83 REQ-006/DEC-019 |
 
 ## Architecture Phase Input
 
@@ -218,7 +222,7 @@ None as a new Task. Ordering: autobyteus-83 is merged into `personal` before the
 - Constraints to preserve: request prefix binding and recovery checkpoint order (`agent_memory_design.md` § 6, § 8); FIFO admission; one held input dispatched once.
 - Deferred to design: where the boundary step lives (runner vs assembler); the calibration rule; the fallback ladder; the intake gate at a final answer; provider size-refusal classification per provider.
 - Technical facts to verify: RISK-001 per provider; UNK-001 (cached summary attempts).
-- Known risks: RISK-002 (cost), RISK-003 (merge with 83).
+- Known risks: RISK-002 (cost), RISK-003 (83 paused; if it resumes, it builds on this ticket).
 
 ## Readiness Check
 

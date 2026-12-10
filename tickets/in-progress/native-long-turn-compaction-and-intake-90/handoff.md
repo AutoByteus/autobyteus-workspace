@@ -56,3 +56,4 @@ An architecture review result for `design-spec.md` at SR-002, routed by your han
 - 2026-12-10: ARCH-REV-002 Fail (9.8; AR-010, AR-011). Revised as SR-004 and sent to `/architecture_reviewer` for round 3.
 - 2026-12-10: ARCH-REV-003 Pass (10/10, SR-004, reviewer commit 3c3c1dc497). The reviewer handed off to `/implementation_engineer`; no duplicate forwarding by the Solution Designer.
 - 2026-12-10: implementation IR-001 (Steps 1-3) reported; design SR-005 (planner `partial` shape, finalized-size correction) sent to `/architecture_reviewer`. autobyteus-83 not yet merged (`origin/personal` `526161cb80`); the PTM was asked to report its merge.
+- 2026-12-10: the user paused autobyteus-83. SR-006 (REQ-013: this ticket carries the failed-call input rule; no step waits for 83) was added to the SR-005 review at `/architecture_reviewer`. The PTM was told not to report 83's merge.

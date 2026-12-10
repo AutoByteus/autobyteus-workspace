@@ -9,6 +9,7 @@
 | SR-003 | Design revision | ARCH-REV-001 (Fail, Design Impact, 8.6) | AR-001..AR-009 | Design Ready (SR-002) | Design Ready (SR-003); requirements unchanged (SR-002) | UC-005, UC-006, UC-007, UC-012, UC-016 walks; REQ-003, REQ-005, REQ-008, REQ-009, REQ-011 design | All nine findings addressed in `design-spec.md`; back to architecture review |
 | SR-004 | Design revision | ARCH-REV-002 (Fail, Design Impact, 9.8) | AR-010, AR-011 | Design Ready (SR-003) | Design Ready (SR-004); requirements unchanged (SR-002) | UC-006 (REQ-003) design; executor interface | Both findings addressed; back to architecture review |
 | SR-005 | Design revision | Implementation report IR-001 (Steps 1-3; known risks and assumptions) | N/A | Design Ready (SR-004) | Design Ready (SR-005); requirements unchanged (SR-002) | REQ-005, REQ-006, REQ-007 design (planner `partial` shape); finalized-size wording | Sent to architecture review |
+| SR-006 | Requirements refinement + Design | The user paused autobyteus-83 ("don't wait for that one, I might not do it", 2026-12-10) | N/A | Requirements Approved (SR-002); design SR-005 | Requirements Approved (SR-006); design Ready (SR-006) | REQ-013, AC-012, DEC-012 (new); External Contracts, Prerequisites, RISK-003; Change Sequence 4a | Approved within the direction; user informed; reviewed together with SR-005 |
 
 ## Revision Entries
 
@@ -99,3 +100,16 @@
 - Accepted implementation decisions (no design change): `cannot_fit` ends the turn as a final error answer with the REQ-007 text; the summary-fit check adds the schema estimate of the tools it actually sends; a turn input that alone exceeds the input budget is sent and handled by Step 4's refusal path (walk row added).
 - Intended behavior changed: `No`
 - Next action: architecture review of SR-005; implementation adds the `partial` shape (Step 1 area, independent of autobyteus-83)
+
+### SR-006 — autobyteus-83 paused: this ticket carries the failed-call input rule
+
+- Phase and classification: Requirements `Refinement Within Direction` and Design `Revision`
+- Trigger: the user, 2026-12-10: 83 is paused, "don't wait for that one, I might not do it".
+- Evidence: on this branch `assembleRequest` captures the recovery snapshot before appending the input (`llm-request-assembler.ts:74-77`), so a failed request drops the input from the context. Step 4's resend and Step 5's taken messages need it kept (REQ-003, REQ-008, REQ-009).
+- Changes:
+  - Requirements: new REQ-013 (an accepted input stays on a failed request: text kept; media kept only for a size refusal's resend), AC-012, DEC-012. External Contracts and Prerequisites no longer wait for 83. RISK-003 is reworded.
+  - Design: Change Sequence step 4a carries 83's assembler rule (83 commit `1d8ea66ca6` as a reference, not a merge). Steps 4 and 5 no longer wait. DS-005 wording updated, a walk row added, and RISK-003 updated.
+- Why within the direction: the Task requires no loss of messages; 83's rule was already approved in 83 (REQ-006/DEC-019) and is adopted unchanged.
+- Intended behavior changed: `Yes` (REQ-013 is new in this ticket)
+- Approval impact: approved by the Solution Designer within the direction; user informed in this conversation
+- Next action: architecture review of SR-005 + SR-006 together
