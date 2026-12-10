@@ -2,16 +2,16 @@
 
 ## Review Round Meta
 
-- Upstream Requirements Doc: `requirements-doc.md` (SR-002, Approved; unchanged in SR-003..SR-005)
+- Upstream Requirements Doc: `requirements-doc.md` (SR-006, Approved within the direction, user informed: REQ-013, AC-012, DEC-012; the autobyteus-83 prerequisite removed)
 - Upstream Investigation Notes: `investigation-notes.md`
-- Upstream Solution Revision Record: `solution-revision-record.md` (SR-003..SR-005 entries)
-- Reviewed Design Spec: `design-spec.md` at commit `7206efb11c` (SR-005). Line references to the spec in the prior-findings table are to `dba0d30f8d`; at `7206efb11c` lines after `:217` move by 6 and after `:589` by 8.
+- Upstream Solution Revision Record: `solution-revision-record.md` (SR-003..SR-006 entries)
+- Reviewed Design Spec: `design-spec.md` at commit `0f54c60f8a` (SR-006, which includes SR-005; the designer asked for both in one round). Line references in the prior-findings table are to `dba0d30f8d`; SR-005 and SR-006 moved later lines by a few.
 - Supplemental Task Artifacts Reviewed: `probes/calibrated-plan.ts`, `probes/plan-at-failure.ts`, `probes/thinking-probe.ts`, `probes/estimate.ts`, `implementation-handoff.md` (IR-001, Important Assumptions and Known Risks) (probes read in round 1, unchanged; not re-run: they need the private designer snapshot), `follow-ups.md` (FU-001), `handoff.md`
-- Relevant Solution Revision IDs: `SR-001`..`SR-005`
+- Relevant Solution Revision IDs: `SR-001`..`SR-006`
 - Architecture Review Revision Record: `architecture-review-revision-record.md`
 - Current Architecture Review Revision ID: `ARCH-REV-004`
 - Current Review Round: `4`
-- Trigger: Solution Designer's SR-005 revision (from the implementation's IR-001 report), after the ARCH-REV-003 pass
+- Trigger: Solution Designer's SR-005 revision (from the implementation's IR-001 report) and SR-006 revision (autobyteus-83 paused by the user), after the ARCH-REV-003 pass
 - Prior Review Round Reviewed: `ARCH-REV-003` (Pass, 10)
 - Latest Authoritative Round: `ARCH-REV-004`
 - Current-State Evidence Basis: worktree code at base `0d5ff8db68` (unchanged since round 1); the autobyteus-83 branch diff read in round 1; the round-1 module graph of `autobyteus-ts/src` (`/tmp/ar90/graph.cjs`, `ts2.json`), reused because the base is unchanged.
@@ -26,12 +26,12 @@
 
 ## Review Order And Weight
 
-Round 4: the SR-005 diff (`git diff 3c3c1dc497 7206efb11c -- design-spec.md`): the `partial` plan shape and its acceptance rule, the finalized-size correction, and the three accepted implementation decisions, checked against the implemented summary port (`llm-phase-summary-port.ts`, 175 lines on the branch), the summarizer's cached-mode gate (`compaction-summarizer.ts:46`), the transcript renderer (`compaction-conversation-history-renderer.ts`) and the cached instruction (`compaction-summary-prompt.ts:15`). Round 3: AR-010 and AR-011 rechecked against the SR-004 diff (`git diff 5818d6ab25 dba0d30f8d`: DS-005 media clause, DS-003/DS-004 facade calls, executor and `MemoryManager` interface rows, two walk rows), and the second-refusal path walked again against the coordinator's `retireTurn` (`memory-manager-compaction-coordinator.ts:298-308`). Rounds 1-2: prior findings first (AR-001..AR-009), each checked against the current spec and the code at its lines; then the SR-003 additions (executor abort handling, root-shutdown cancel, per-shape acceptance, media on the resend, the runner's resend count). Most time went to the offer lifecycle against the server's termination paths, and to the size-refusal path end to end.
+Round 4: the SR-005 and SR-006 diffs (`git diff 3c3c1dc497 7206efb11c`, `git diff 7206efb11c 0f54c60f8a`, design spec and requirements). SR-006's rule checked against the branch's `llm-request-assembler.ts` (143 lines; `assembleRequest` captures the snapshot at `:74` before the append at `:76-82`), `memory/llm-request-recovery.ts` (`restore` sets the context and persists it) and `llm-phase.ts:339-361,418-426` (only `settleFailed` and the assembler's catch restore; an interrupted call commits). SR-005: the `partial` plan shape and its acceptance rule, the finalized-size correction, and the three accepted implementation decisions, checked against the implemented summary port (`llm-phase-summary-port.ts`, 175 lines on the branch), the summarizer's cached-mode gate (`compaction-summarizer.ts:46`), the transcript renderer (`compaction-conversation-history-renderer.ts`) and the cached instruction (`compaction-summary-prompt.ts:15`). Round 3: AR-010 and AR-011 rechecked against the SR-004 diff (`git diff 5818d6ab25 dba0d30f8d`: DS-005 media clause, DS-003/DS-004 facade calls, executor and `MemoryManager` interface rows, two walk rows), and the second-refusal path walked again against the coordinator's `retireTurn` (`memory-manager-compaction-coordinator.ts:298-308`). Rounds 1-2: prior findings first (AR-001..AR-009), each checked against the current spec and the code at its lines; then the SR-003 additions (executor abort handling, root-shutdown cancel, per-shape acceptance, media on the resend, the runner's resend count). Most time went to the offer lifecycle against the server's termination paths, and to the size-refusal path end to end.
 
 ## Use Cases And Behavior Basis
 
 - Overall Basis Status: `Confirmed`
-- Approved requirements / intended behavior understood: Yes (SR-002 unchanged).
+- Approved requirements / intended behavior understood: Yes (SR-006: SR-002 plus REQ-013, AC-012, DEC-012; REQ-013 is autobyteus-83's approved REQ-006/DEC-019 rule, carried here).
 - Relevant existing behavior and evidence confirmed: Yes. Opened in this round: `agent-run-termination.ts:60-200` (`fenceForRootShutdown` at `:93-109`, `prepareTerminationOnce` at `:144-161`), `agent-run-input-admission-state.ts:205-262,400-470` (`rootShutdownFenced` at `:76`, set at `:416`), `agent-run-manager.ts:274-315`, `agent-runtime.ts:155-240`, `pending-compaction-executor.ts:40-108`, `memory-manager-compaction-coordinator.ts:195-323`, `memory-ingest-input-processor.ts:55-105`, `agent-factory.ts:122-123`, `agent-run-input-preface-dispatch.ts:1-45`.
 - Scope guardrail confirmed: unchanged.
 - Every prospective blocking `Design Impact` finding is traceable to an approved requirement, acceptance criterion, or use-case ID: `Yes`
@@ -190,7 +190,7 @@ Empty indirection check: `Pass`.
 | Area | Sequence Realistic | Temporary Seams Explicit | Cleanup Explicit | Verdict |
 | --- | --- | --- | --- | --- |
 | Steps 1-3, 6 | Pass | Pass | Pass | Pass |
-| Steps 4-5 (after 83) | Pass | Pass | Pass | Pass (AR-009 resolved) |
+| Steps 4a, 4, 5 (no wait for 83, SR-006) | Pass | Pass | Pass | Pass |
 
 ## Example Adequacy Verdict
 
@@ -198,16 +198,22 @@ Empty indirection check: `Pass`.
 | --- | --- | --- | --- | --- | --- |
 | Boundary order, calibration, two messages, size refusal | Yes | Pass | Pass | Pass | — |
 
-## SR-005 Check (Round 4)
+## SR-005 And SR-006 Check (Round 4)
 
 - **`partial` shape (REQ-005, REQ-006, REQ-007; UC-005).** The gap is real: the transcript request is checked against the agent's own input budget (`llm-phase-summary-port.ts`, `requestTranscriptSummary`: calibrated estimate > `capacity.inputBudget` → `input_budget_exceeded`), the summarizer is the agent's own LLM (so the planner's `inputBudgetTokens` is the right bound), and user/assistant text renders in full (`compaction-conversation-history-renderer.ts`, `maxChars: null`), so a retry on the same history fails the same way. The rule has one owner (the planner), uses only the planning budget and the summary prompt in the same module (no new edge), keeps the newer compactable units unchanged and in order (the validator's unchanged-retained rule still holds), and the transport-time transcript check stays as the guard. Acceptance `partial` < pre-compaction size is owned by the validator. Convergence: the leftover after a `partial` plan is at most the compactable history above the capacity, which history the provider already accepted, so the next request is normally under the input budget; when not, the boundary's projection rule (step 2) compacts again before the next request. Walked; passes.
 - **Finalized size counts messages only; the validator adds the overhead once.** Correct, and matches the implementation (IR-001 assumption).
 - **Accepted implementation decisions.** `cannot_fit` as a final error answer carries REQ-007's text; the summary fit with the schemas of the tools it sends matches the port (`tools: the exact tool schemas the agent's conversation requests send`); a turn input that alone exceeds the input budget is sent and handled by Step 4 (classified refusal → resend → the REQ-003 message, or the cannot-fit message if the second compaction finds the input as an oversized unit; either text satisfies REQ-003/REQ-007). No design change needed.
 - **Cached attempt for a `partial` plan (AR-012, Low).** See Findings.
+- **SR-006: accepted inputs kept on a failed call (REQ-013, AC-012, DEC-012; Change Sequence step 4a).** The gap is real on this branch: `assembleRequest` captures the snapshot before it appends the input (`llm-request-assembler.ts:74-82`), so `settleFailed`'s restore (`llm-phase.ts:358-360`) removes the input; Step 4's resend (`llmUserMessage: null`) and Step 5's taken messages need it in the context. The rule has one owner (the assembler appends and persists each accepted input before `captureRecoverySnapshot`; the snapshot in `memory/` records which entries are accepted inputs; the restore applies the media rule), adds no edge (assembler → `memory/` exists), and keeps DS-005's single decider (`LlmPhase` passes `acceptedInputMedia: 'keep'` only for a classified size refusal). Walked:
+  - generic provider error with the turn input (image) and a taken in-turn message: restore → both stay as text, media removed, the restore persists the media-free context (`llm-request-recovery.ts` `restore` → `persistWorkingContextSnapshot`), raw traces keep the media (the history the user sees); the taken message's offer was already `taken` (trace recorded) and the failed terminal finishes it on the server — consistent with AR-001;
+  - assembly throws after the append (e.g. media sanitizing): the assembler's catch restores with the default rule; the input stays as text; `settleClaimed` resolves `taken` — consistent;
+  - Stop during the stream: `llm-phase.ts:339-340` commits, so the input keeps its media — Stop is not a failed request, as REQ-013 reads;
+  - size refusal: restore with `keep`, then `requestHardCapCompaction` (DS-005 order: the restore resets the compaction state from the snapshot, so the request must follow it, as written) → the resend carries the input with its media.
+- **Change Sequence.** Steps 4 and 5 no longer wait for autobyteus-83; step 4a comes first with its AC-012 test. RISK-003 reworded (83 rebases onto this ticket if it resumes). Requirements: 83's out-of-scope and prerequisite lines updated consistently.
 
 ## Design Walk Verdict
 
-`Pass`. My walks (round 4 adds: hard cap with a history whose transcript exceeds the input budget → `partial` → transcript fits → accepted → the next boundary re-projects; a single oldest unit above the capacity → `cannot_fit`; a held retry after a `partial` failure re-plans from the latest observation):
+`Pass`. My walks (round 4 adds: the four SR-006 walks above; hard cap with a history whose transcript exceeds the input budget → `partial` → transcript fits → accepted → the next boundary re-projects; a single oldest unit above the capacity → `cannot_fit`; a held retry after a `partial` failure re-plans from the latest observation):
 
 - Pass: UC-012 Stop while offers are pending (intake closed → refused → requeue → next turn) and while they are claimed (non-abortable section, `finally` settle → taken, finished by the interrupted terminal); a processor throw after `take()`; Terminate / Team stop / server stop with a pending offer (`fenceInputAndInterruptForRootShutdown` sets the fence before the interrupt, so the refusal is cancelled, not requeued; `drainInput` finds nothing); graceful quiesce (requeue, delivered by `drainInput` as today's queued input); runtime stop (`AgentRuntime.stop()` closes the intake before `worker.stop`, `agent-runtime.ts:159-169`); AC-005 `no_recent` plan accepted at ≤ input budget; after-final `hard_input_cap` failure (no block, next turn's first boundary re-requests); Stop during a boundary compaction (status `stopped`, `abandonAttempt`, op pending; the next turn's boundary re-plans with new inputs, so no attempt repeats on unchanged inputs); Stop during a user-retry attempt (abandoned to ready, so `getRecovery()` is null and `retireTurn` has no block to clear; the next turn's boundary runs the op automatically, which is consistent with REQ-007's "new attempt from the current context"); Stop while held (`retireTurn` clears the block, drops the op); size refusal, first resend with media kept; refusal without numbers; second size refusal with an image (round 3): `LlmPhase` restores with the image kept and records the hard-cap request, the runner (count 2) ends the turn with the size message, `retireTurn` finds no block so the request stays pending (as a request does across turns today), and the next turn's first boundary compacts with the higher calibration scale from the refusal's observation.
 
@@ -288,13 +294,14 @@ Implementation Engineer; informational notice to the Solution Designer.
 - RISK-001 (non-Anthropic mid-turn shapes): reduced; converter tests per provider are the check.
 - QR-001's one-at-a-time cost also holds a platform notice (preface) with a pending offer for a tool step (recorded in the spec's Risks).
 - The non-abortable take-to-append section relies on input processors finishing; today's processors do (no unbounded waits seen); a future processor that waits on I/O would delay Stop by that long.
-- autobyteus-83 remains unmerged; steps 4-5 wait for it (RISK-003).
+- autobyteus-83 is paused by the user; this ticket carries its failed-call rule (REQ-013). If 83 resumes it must rebase onto this ticket's assembler rule (RISK-003); `agent-run.ts` is edited by both.
+- Suggestion, not a finding: since the snapshot is now captured after the append, it already holds the accepted inputs' originals; `acceptedInputs` needs only their indices (the copies of the messages are redundant).
 - The `partial` capacity bound uses a unit's calibrated cost as an upper bound for its rendered transcript. Rendering adds a label per entry (`Tool (<id>; …):`, about 15 tokens) against the estimator's 12 per message; tool values are cut to 2,000 characters and images dropped, so the bound is conservative in practice. If it ever misses, the port's transcript check still refuses the request (`input_budget_exceeded`, retryable), and a retry would plan the same numbers. A test with many small tool calls near the capacity is the check.
 - `cannot_fit` for a single oldest unit above the capacity uses the unit's full cost, though a tool result renders cut to 2,000 characters; such a unit would have been the protected suffix of a request that already ended `cannot_fit`, so it is not expected in the compactable range.
 
 ## Latest Authoritative Result
 
 - Review Decision: `Pass`
-- Material-Premise Gate: `Pass` (MP-001..MP-004 reachable and resolved; SR-005's premise, a history above the transcript capacity at the hard cap, is the implementation's observed held-retry case)
+- Material-Premise Gate: `Pass` (MP-001..MP-004 reachable and resolved; SR-005's premise is the implementation's observed held-retry case; SR-006's premise is the branch's snapshot-before-append order, `llm-request-assembler.ts:74-82`)
 - Score: overall 9.95 / 10; category 3 = 9.5 (AR-012, Low); every other category 10
-- Notes: AR-001..AR-011 stay resolved. SR-005's `partial` shape and finalized-size correction pass. AR-012 is a wording fix for implementation in passing. Steps 4-5 still start only after autobyteus-83 is merged into `personal` and this branch is updated.
+- Notes: AR-001..AR-011 stay resolved. SR-005 (`partial` plan, finalized-size correction) and SR-006 (REQ-013 in step 4a; no step waits for autobyteus-83) pass. AR-012 is a wording fix for implementation in passing.

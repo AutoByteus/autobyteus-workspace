@@ -7,7 +7,7 @@
 | ARCH-REV-001 | Round 1 / Architecture Design Complete (Large / High) | SR-001, SR-002 | N/A | Fail (Design Impact) | 8.6; 7 (categories 1, 2, 11) | AR-001..AR-009 |
 | ARCH-REV-002 | Round 2 / SR-003 revision for ARCH-REV-001 | SR-003 | Fail (Design Impact) | Fail (Design Impact) | 9.8; 8 (category 11) | AR-001..AR-009 resolved; AR-010 (new), AR-011 (new, Low) |
 | ARCH-REV-003 | Round 3 / SR-004 revision for ARCH-REV-002 | SR-004 | Fail (Design Impact) | Pass | 10; 10 (all) | AR-010, AR-011 resolved |
-| ARCH-REV-004 | Round 4 / SR-005 revision from IR-001 | SR-005 | Pass | Pass | 9.95; 9.5 (category 3) | AR-012 (new, Low) |
+| ARCH-REV-004 | Round 4 / SR-005 (IR-001) and SR-006 (83 paused) revisions | SR-005, SR-006 | Pass | Pass | 9.95; 9.5 (category 3) | AR-012 (new, Low) |
 
 ## Revision Entries
 
@@ -84,24 +84,24 @@ None.
 - Recommended recipient: Implementation Engineer (informational notice to the Solution Designer)
 - Remaining risks or uncertainty: autobyteus-83 still unmerged (steps 4-5 wait for it, RISK-003); RISK-001 live checks limited to Anthropic.
 
-### ARCH-REV-004 — Round 4: SR-005 revision (summary input bound)
+### ARCH-REV-004 — Round 4: SR-005 (summary input bound) and SR-006 (failed-call input rule)
 
 - Canonical design review report: `design-review-report.md` (this folder)
-- Review round and trigger: round 4; Solution Designer's SR-005 revision from the implementation's IR-001 report, design-spec at `7206efb11c`
-- Triggering role, report path, and finding IDs: Solution Designer, `design-spec.md`, `solution-revision-record.md` (SR-005); implementation engineer, `implementation-handoff.md` (IR-001 Known Risks); no prior open findings
-- Relevant solution revision IDs: `SR-005` (requirements unchanged at SR-002)
+- Review round and trigger: round 4; Solution Designer's SR-005 revision from the implementation's IR-001 report and SR-006 after the user paused autobyteus-83, reviewed together at `0f54c60f8a` (a first draft of this entry, committed as `fabfa482df` against `7206efb11c` before SR-006 arrived, was never handed off)
+- Triggering role, report path, and finding IDs: Solution Designer, `design-spec.md`, `solution-revision-record.md` (SR-005, SR-006), `requirements-doc.md` (SR-006: REQ-013, AC-012, DEC-012); implementation engineer, `implementation-handoff.md` (IR-001 Known Risks); no prior open findings
+- Relevant solution revision IDs: `SR-005`, `SR-006` (requirements SR-006)
 - Prior authoritative decision: `Pass` (ARCH-REV-003, 10)
 - Current authoritative decision: `Pass`
-- What changed in the review result: the `partial` plan shape (planner-owned transcript capacity, validator acceptance < pre-compaction size, `cannot_fit` for a single oversized oldest unit) and the finalized-size correction pass against the implemented summary port, summarizer and transcript renderer. The three accepted implementation decisions need no design change. One Low (AR-012): the "cached attempt skipped by construction" line is not always true; leave it to the existing fit check.
+- What changed in the review result: the `partial` plan shape (planner-owned transcript capacity, validator acceptance < pre-compaction size, `cannot_fit` for a single oversized oldest unit) and the finalized-size correction pass against the implemented summary port, summarizer and transcript renderer. The three accepted implementation decisions need no design change. SR-006's step 4a (append and persist each accepted input before the recovery snapshot; the restore removes media unless `keep`) passes against the branch's assembler, recovery boundary and `LlmPhase` settle paths; steps 4 and 5 no longer wait for 83. One Low (AR-012): the "cached attempt skipped by construction" line is not always true; leave it to the existing fit check.
 
 #### Prior Finding Resolution
 
 | Finding ID | Prior Severity | Resolution | Evidence In Current Artifacts |
 | --- | --- | --- | --- |
-| AR-001..AR-011 | — | Remain resolved | SR-005 changes only DS-003, the planner and validator rows and two walk rows; none of the resolved rules is touched |
+| AR-001..AR-011 | — | Remain resolved | SR-005 changes DS-003, the planner and validator rows and two walk rows; SR-006 changes the assembler rule, DS-005's ordering note, the Change Sequence and RISK-003. AR-001 (taken offers on a failed call) and AR-009/AR-010 (media on the resend) were rechecked against the new rule and hold |
 
 - New or remaining finding IDs: AR-012 (Low, category 3)
 - Material classification changes: None (Large / High confirmed)
 - Score change and the resolved or new findings behind it: 10 → 9.95; category 3 to 9.5 (AR-012)
 - Recommended recipient: Implementation Engineer (informational notice to the Solution Designer)
-- Remaining risks or uncertainty: the `partial` capacity bound is an estimate (residual risk in the report); autobyteus-83 still unmerged (steps 4-5).
+- Remaining risks or uncertainty: the `partial` capacity bound is an estimate (residual risk in the report); autobyteus-83 paused (its rule is carried here; RISK-003 if it resumes).
