@@ -8,6 +8,7 @@
 | SR-002 | Requirements refinement + Design | Architecture investigation (calibrated planner probe, recovery census, server dispatch reading) | N/A | Requirements Approved (SR-001) | Requirements Approved (SR-002); design Ready | UC-004, UC-005, REQ-005, REQ-007, REQ-010, AC-005, QR-001, DEC-006 (revised), DEC-010, DEC-011 (new) | Approved within the direction; design `design-spec.md`; Large / High → architecture review |
 | SR-003 | Design revision | ARCH-REV-001 (Fail, Design Impact, 8.6) | AR-001..AR-009 | Design Ready (SR-002) | Design Ready (SR-003); requirements unchanged (SR-002) | UC-005, UC-006, UC-007, UC-012, UC-016 walks; REQ-003, REQ-005, REQ-008, REQ-009, REQ-011 design | All nine findings addressed in `design-spec.md`; back to architecture review |
 | SR-004 | Design revision | ARCH-REV-002 (Fail, Design Impact, 9.8) | AR-010, AR-011 | Design Ready (SR-003) | Design Ready (SR-004); requirements unchanged (SR-002) | UC-006 (REQ-003) design; executor interface | Both findings addressed; back to architecture review |
+| SR-005 | Design revision | Implementation report IR-001 (Steps 1-3; known risks and assumptions) | N/A | Design Ready (SR-004) | Design Ready (SR-005); requirements unchanged (SR-002) | REQ-005, REQ-006, REQ-007 design (planner `partial` shape); finalized-size wording | Sent to architecture review |
 
 ## Revision Entries
 
@@ -87,3 +88,14 @@
   - AR-011: `execute` takes `projectedNextRequestTokens` (computed by `LlmPhase`; `null` after a final answer). `abandonCompactionAttempt` is added to the `MemoryManager` facade row. The executor's calls go through `memoryManager.*`.
 - Intended behavior changed: `No`
 - Next action: architecture review round 3
+
+### SR-005 — Summary input bound and finalized-size correction (from IR-001)
+
+- Phase and classification: Design `Revision` (requirements unchanged at SR-002)
+- Trigger: the implementation engineer's IR-001 state report (`implementation-handoff.md`, Important Assumptions and Known Risks).
+- Changes in `design-spec.md`:
+  - New planner shape `partial`. When the compactable history does not fit one transcript summary request, the planner compacts the oldest units that fit, and the rest stay as retained. It is accepted when the context got smaller, and the next boundary continues. A single message larger than the summarizer's capacity is `cannot_fit`. Before this, the transcript attempt failed `input_budget_exceeded` at the hard cap, and every held retry failed the same way, contrary to REQ-006/REQ-007.
+  - Correction: the finalized size counts messages only, and the validator adds the overhead once. The SR-004 text counted it twice; the implementation already does it this way.
+- Accepted implementation decisions (no design change): `cannot_fit` ends the turn as a final error answer with the REQ-007 text; the summary-fit check adds the schema estimate of the tools it actually sends; a turn input that alone exceeds the input budget is sent and handled by Step 4's refusal path (walk row added).
+- Intended behavior changed: `No`
+- Next action: architecture review of SR-005; implementation adds the `partial` shape (Step 1 area, independent of autobyteus-83)
