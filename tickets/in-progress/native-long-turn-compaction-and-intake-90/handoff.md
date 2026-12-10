@@ -51,3 +51,4 @@ An architecture review result for `design-spec.md` at SR-002, routed by your han
 
 - 2026-12-10: sent to `/architecture_reviewer` (rule: Architecture Design Complete, Large/High).
 - 2026-12-10: autobyteus-83's Solution Designer (`solution_designer_f34c30ad…`) was not running, so the overlap note (prepareRequest split, media stripping for several inputs, agent-run.ts removals, failure-card texts, merge order 83 → 90) went to the PTM to relay.
+- 2026-12-10: 83 corrected its merge description (no new merge in `buildRequestPackage`; the compaction finalizer merges, and stripping uses its provenance). Checked on 83's branch; 90's design step 5 now states the exact rule (83's function applied to each message this call appended). No change needed on 83's side; architecture reviewer told.

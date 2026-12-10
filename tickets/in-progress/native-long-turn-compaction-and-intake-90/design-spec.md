@@ -492,7 +492,10 @@ N/A.
 2. Coordinator: latest budget, failure policy, `failed_awaiting_growth`; remove next_turn across ts, server, contracts, web fixtures; AC-006/AC-007 tests first.
 3. Boundary in LlmPhase and the split assembler; remove `isTurnContinuation`; AC-001 test first.
 4. Size-refusal classifier and resend; AC-003 tests first.
-5. Turn intake, per-input traces, `appendToActiveTurn`; native backend append; AC-008/AC-010 tests first. **Starts after autobyteus-83 is merged into `personal` and this branch is updated** (83's rule keeps accepted inputs on a failed call; with several inputs per call, 83's media removal applies to every input this call accepted).
+5. Turn intake, per-input traces, `appendToActiveTurn`; native backend append; AC-008/AC-010 tests first. **Starts after autobyteus-83 is merged into `personal` and this branch is updated** (83's rule keeps accepted inputs on a failed call; with several inputs per call, 83's media removal applies to every input this call accepted). How that works with 83 as built (`1d8ea66ca6`, design `2ae39c9ce8`; checked on its branch 2026-12-10):
+   - 83 appends the accepted input before the recovery snapshot and, on a failure, applies `withoutAcceptedInputMedia` to the snapshot's last message. That message is a merged one only when a compaction's `WorkingContextFinalizer` produced it; in that case only its last constituent's media is removed. A plain append does not merge (`appendWorkingContextUserMessage` does not finalize).
+   - 90 appends each input of the call as its own message (with its own trace ids) after the boundary compaction, so the call's inputs are the trailing N messages of the snapshot, each with `single` provenance. On a failure 90 applies 83's `withoutAcceptedInputMedia` to each of those N messages; earlier messages are not touched. No new merge, separator or media rule is needed on 83's side.
+   - Media already stripped by a failed call stays stripped when a later compaction merges those messages.
 6. Docs (`agent_memory_design.md`), built-server checks (AC-002, AC-009).
 
 ## Key Tradeoffs
