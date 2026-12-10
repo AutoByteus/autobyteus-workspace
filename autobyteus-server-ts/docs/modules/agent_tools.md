@@ -58,6 +58,39 @@ any other `JSON.stringify` of a tool result in `src/agent-tools/**`. Configured
 third-party MCP tools and application-defined tools pass their results through
 unchanged.
 
+## Tool Arguments Written As JSON Text
+
+A model sometimes writes a list or an object argument as JSON text
+(`reference_files: "[\"/a.md\"]"`). One rule owned by
+`autobyteus-ts/src/tools/tool-argument-json-text.ts` (`jsonTextOfType`,
+`valueOrJsonText`) says that text which parses as JSON of the declared type (a list for
+a list parameter, a plain object for an object parameter) **is** that list or object;
+any other text is left as it is and refused as before. Nothing is split or guessed, and
+a string parameter keeps its text. Every surface applies it, so a native agent and the
+other runtimes' Agent Tools MCP session accept the same arguments:
+
+- `BaseTool` (`autobyteus-ts`) for every native tool and for configured MCP tools
+  (`GenericMcpTool`): its coercion, see `autobyteus-ts/docs/tool_schema_and_configuration.md`
+  §4.9. When it refuses the arguments, the model reads one plain message (what each
+  parameter must be, a JSON example for a list or object, what was sent, call again),
+  not the internal `Error preparing tool …` text.
+- The parsers that run before `BaseTool` and are shared with the tool's Agent Tools
+  MCP adapter apply the same rule first to their own list and object fields:
+  `parseProjectTaskToolInput` (`workspaces`, `context_files`, `depends_on`, every list or
+  object parameter the tool declares), `parseCreateComputerInput` /
+  `parseRunInComputerInput` (`sharedFolders`, `autobyteus`, `argv`) and
+  `normalizeExplicitAgentCommunicationReferenceFiles` (`send_message_to`'s
+  `reference_files`). Text that is not JSON of the field's type reaches the parser's
+  existing checks unchanged: `workspaces: ""` is still refused (it must not become `[]`,
+  which unlinks every workspace of a Project), while `workspaces: "[]"` is accepted as
+  the `[]` the model wrote. Item checks (absolute paths, row shapes, no `Date` or
+  non-plain object) run on the parsed items as before. A new list or object parameter of
+  a project-task tool is covered by declaring it; a new shared parser applies the rule
+  to its own fields.
+- Not covered: application tools (`ApplicationAgentTool` validates the installed
+  application's JSON Schema with AJV itself) and the Agent Tools MCP adapters of the
+  other tools, which parse their own raw arguments.
+
 ## Runtime Exposure Resolution
 
 `src/agent-execution/shared/runtime-agent-tool-exposure.ts` is the common
