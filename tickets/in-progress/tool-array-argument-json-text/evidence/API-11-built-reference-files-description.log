@@ -1,0 +1,7 @@
+# API-11 the built artifact's send_message_to reference_files description (AC-006 on dist, not only on source)
+# Command: node -e (imports autobyteus-server-ts/dist/agent-communication/services/send-message-to-tool-contract.js)
+# Commit: 2c0bf5b821 (code 99b5d5457e), dist rebuilt this round; Linux container, node v22.23.5; 2026-12-10T09:59:22Z
+description: Optional attachment/reference list of absolute local file paths the recipient may need to inspect. Use this in addition to self-contained content, not instead of explaining the handoff. Example: ["/Users/me/project/implementation-handoff.md", "/Users/me/project/test.log"]. With node, only files in your workspace; each is copied to that node and the recipient gets its own copy.
+example text: ["/Users/me/project/implementation-handoff.md", "/Users/me/project/test.log"]
+example parses as JSON: ["/Users/me/project/implementation-handoff.md","/Users/me/project/test.log"]
+contains a Python-style quoted list: false

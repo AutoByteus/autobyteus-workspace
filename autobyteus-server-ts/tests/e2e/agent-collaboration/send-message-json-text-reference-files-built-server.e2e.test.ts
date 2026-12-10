@@ -20,6 +20,9 @@
 //               both forms: the tool is not run, the model reads the tool's one plain message (what the parameter must
 //               be with a JSON example, what it sent, to send the list itself, to call again; no internal prefix),
 //               and a call through `call_tool` also gets the tool's argument schema; nothing is delivered.
+//               The same message is what the user's surfaces read: the run stream's `TOOL_EXECUTION_FAILED` event (the tool
+//               card) and the run's persisted trace (history).
+//   AJT-E2E-004 (UC-003, unchanged) `reference_files` as a real array, in both forms: the file is delivered as before.
 // Prerequisite: `pnpm -C autobyteus-server-ts build` (current dist); without `dist/app.js` the file is skipped. Run:
 //   env -i PATH="$PATH" HOME="$(cd "$(mktemp -d)" && pwd -P)" TMPDIR="$TMPDIR" \
 //     pnpm -C autobyteus-server-ts exec vitest run tests/e2e/agent-collaboration/send-message-json-text-reference-files-built-server.e2e.test.ts --no-watch
@@ -336,7 +339,46 @@ describe.runIf(ENABLED)("a native agent's send_message_to with reference_files a
       await wait(1_500);
       expect(receivedMessageWith(lm, marker), `nothing was delivered, ${form}`).toBeUndefined();
       expect(logLineWith(alpha.memory, `Please read the notes. ${marker}`), `no message log line, ${form}`).toBeUndefined();
-      (receipt.refused ??= {})[form] = { sender, receiver, refusal };
+      // The user's surfaces read the same message: the stream's failure event (the tool card) and the persisted trace (history).
+      const failures = senderStream.frames.filter((frame) => frame.type === "TOOL_EXECUTION_FAILED" && JSON.stringify(frame.payload).includes(marker));
+      expect(failures, `one TOOL_EXECUTION_FAILED event for the call, ${form}`).toHaveLength(1);
+      const streamed = String(failures[0]!.payload.error);
+      expect(failures[0]!.payload.tool_name, form).toBe("send_message_to");
+      expect(streamed, `the stream event holds the plain message, ${form}`).toContain([
+        "send_message_to was not run: its arguments do not fit.",
+        `- reference_files must be a list of strings, for example ["text"]; you sent a string "${notAnArray}". Send the list itself, not text.`,
+      ].join("\n"));
+      expect(streamed, `no internal prefix in the stream event, ${form}`).not.toContain("Error preparing tool");
+      await until(() => traceFilesHolding(alpha.memory, marker)
+        .some((file) => readFileSync(file, "utf8").includes("send_message_to was not run: its arguments do not fit.")), `the persisted trace holds the plain message, ${form}`, 30_000);
+      expect(traceFilesHolding(alpha.memory, marker).some((file) => readFileSync(file, "utf8").includes("Error preparing tool")), `no internal prefix in the trace, ${form}`).toBe(false);
+      (receipt.refused ??= {})[form] = { sender, receiver, refusal, streamed };
+    }
+    senderStream.close();
+  }, 400_000);
+
+  it("AJT-E2E-004: reference_files as a real array delivers its file as before, in both call forms (UC-003)", async () => {
+    const suffix = randomUUID().slice(0, 6);
+    const sender = await agentRun(alpha, await agentDefinition(alpha, `AJT Array Sender ${suffix}`, ["send_message_to"]));
+    const receiver = await agentRun(alpha, await agentDefinition(alpha, `AJT Array Reader ${suffix}`, []));
+    const receiverStream = await alpha.open(`agent/${receiver}`);
+    await turn(receiverStream, receiver, "First hello.");
+    receiverStream.close();
+    const senderStream = await alpha.open(`agent/${sender}`);
+
+    for (const form of FORMS) {
+      const marker = `AJT-ARRAY-${form === "directly" ? "DIRECT" : "VIA"}-${suffix}`;
+      const file = await writeFile(`array-notes-${marker}.md`, `Notes for the array reader ${marker}.\n`);
+      await turn(senderStream, sender, modelCall(form, "send_message_to",
+        { target_agent_run_id: receiver, content: `Please read the notes. ${marker}`, reference_files: [file] }));
+
+      const result = JSON.parse(await toolResultOf(marker)) as Json;
+      expect(result, `send_message_to's result, ${form}`).toMatchObject({ accepted: true, target_agent_run_id: receiver });
+      await until(() => receivedMessageWith(lm, marker) !== undefined, `the receiver's model read the message, ${form}`, 90_000);
+      expect(receivedMessageWith(lm, marker), form).toContain(`\n\nReference files:\n- ${file}`);
+      expect(logLineWith(alpha.memory, `Please read the notes. ${marker}`)?.referenceFiles, `the node's message log line, ${form}`).toEqual([file]);
+      expect(senderStream.frames.some((frame) => frame.type === "TOOL_EXECUTION_FAILED" && JSON.stringify(frame.payload).includes(marker)), `no failure event, ${form}`).toBe(false);
+      (receipt.array ??= {})[form] = { sender, receiver, file, result };
     }
     senderStream.close();
   }, 400_000);

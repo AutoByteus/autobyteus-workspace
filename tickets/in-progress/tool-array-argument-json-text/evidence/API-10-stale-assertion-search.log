@@ -1,0 +1,63 @@
+# API-10 stale-assertion search
+# Command: grep -rIn (excluding node_modules, dist, .nuxt, .output, tickets, .git, electron-dist) for each old refusal text, and for readers of the tool-result error text
+# Commit: 2c0bf5b821 (code 99b5d5457e)
+# Environment: Linux container, uid 0, node v22.23.5
+# Date: 2026-12-10T09:04Z
+
+## 1. old wording, every text file of the repository
+### "Expected type compatible"
+./autobyteus-server-ts/tests/e2e/agent-collaboration/send-message-json-text-reference-files-built-server.e2e.test.ts:332:      expect(refusal, `no internal wording, ${form}`).not.toContain("Expected t
+### "Required parameter '"
+./autobyteus-ts/tests/integration/utils/parameter-schema.test.ts:16:    expect(errors[0]).toContain("Required parameter 'path' is missing");
+./autobyteus-ts/src/utils/parameter-schema.ts:233:      .map((param) => `Required parameter '${param.name}' is missing.`);
+### "Invalid arguments for tool"
+./autobyteus-server-ts/tests/unit/agent-execution/backends/autobyteus/application-agent-tools/application-agent-tool.test.ts:268:    expect(error.message).toMatch(/^Invalid arguments for tool 'validat
+./autobyteus-server-ts/tests/unit/agent-execution/backends/autobyteus/application-agent-tools/application-agent-tool.test.ts:314:        /^Error executing tool 'validate_types' \(ID: inv-1\): Error: I
+./autobyteus-server-ts/tests/unit/agent-execution/backends/autobyteus/application-agent-tools/application-agent-tool.test.ts:327:      expect(result.error).toMatch(/^Error executing tool 'validate_typ
+./autobyteus-server-ts/tests/e2e/applications/native-application-tool-search.e2e.test.ts:242:    expect(missing).toMatch(/^Error: Error executing tool 'lookup_record' \(ID: [^)]+\): Error: Invalid arg
+./autobyteus-server-ts/tests/e2e/applications/native-application-tool-search.e2e.test.ts:256:    expect(wrongType).toMatch(/Invalid arguments for tool 'lookup_record': .*recordId must be string/s);
+./autobyteus-server-ts/src/agent-execution/backends/autobyteus/application-agent-tools/application-agent-tool.ts:98:          `Invalid arguments for tool '${this.getName()}': ${problems}`,
+./autobyteus-ts/tests/unit/agent/loop/tool-phase-arguments-mismatch.test.ts:76:      throw new ToolArgumentsError("Invalid arguments for tool 'submit_profile': data must have required property 'produc
+./autobyteus-ts/tests/unit/agent/loop/tool-phase-arguments-mismatch.test.ts:83:      "Error executing tool 'submit_profile' (ID: inv-3557): Error: Invalid arguments for tool 'submit_profile': " +
+./autobyteus-ts/src/tools/base-tool.ts:321:         console.error(`Invalid arguments for tool '${toolName}': ${refusal}`);
+### "Error preparing tool"
+./autobyteus-server-ts/tests/e2e/agent-collaboration/send-message-json-text-reference-files-built-server.e2e.test.ts:331:      expect(refusal, `no internal prefix, ${form}`).not.toContain("Error prepa
+./autobyteus-ts/tests/unit/agent/loop/tool-phase-arguments-mismatch.test.ts:202:    expect(result.error).not.toContain('Error preparing tool');
+./autobyteus-ts/tests/unit/agent/loop/tool-phase-arguments-mismatch.test.ts:246:    const full = `Error preparing tool 'send_note' (ID: inv-1): Error: ${result.error}`;
+./autobyteus-ts/src/agent/loop/tool-phase.ts:278:      const errorMessage = `Error preparing tool '${toolInvocation.name}' (ID: ${toolInvocation.id}): ${String(error)}`;
+### "Invalid value for parameter"
+
+## 2. readers of the tool-result error text in source (non-test)
+### ToolArgumentsError
+autobyteus-ts/src/tools/tool-arguments-error.ts:7:export class ToolArgumentsError extends Error {}
+autobyteus-ts/src/tools/base-tool.ts:9:import { ToolArgumentsError } from './tool-arguments-error.js';
+autobyteus-ts/src/tools/base-tool.ts:322:         throw new ToolArgumentsError(refusal);
+autobyteus-ts/src/tools/index.ts:8:export { ToolArgumentsError } from './tool-arguments-error.js';
+autobyteus-ts/src/agent/loop/tool-phase.ts:8:import { ToolArgumentsError } from '../../tools/tool-arguments-error.js';
+autobyteus-ts/src/agent/loop/tool-phase.ts:250:    if (toolInvocation.calledThrough !== CALL_TOOL_NAME || !(error instanceof ToolArgumentsError)) {
+autobyteus-ts/src/agent/loop/tool-phase.ts:282:      const modelAnswer = error instanceof ToolArgumentsError ? error.message : errorMessage;
+autobyteus-server-ts/src/agent-execution/backends/autobyteus/application-agent-tools/application-agent-tool.ts:9:import { ToolArgumentsError } from "autobyteus-ts/tools/tool-arguments-error.js";
+autobyteus-server-ts/src/agent-execution/backends/autobyteus/application-agent-tools/application-agent-tool.ts:32: * `ToolArgumentsError` that names the validation problems.
+autobyteus-server-ts/src/agent-execution/backends/autobyteus/application-agent-tools/application-agent-tool.ts:97:        throw new ToolArgumentsError(
+### TOOL_PREPARE_EXCEPTION
+autobyteus-ts/src/agent/loop/tool-phase.ts:284:        log_entry: `[TOOL_PREPARE_EXCEPTION] ${errorMessage}\nDetails:\n${errorDetails}`,
+### ToolExecution.Prepare
+autobyteus-ts/src/agent/loop/tool-phase.ts:290:        code: `ToolExecution.Prepare.${toolInvocation.name}`,
+### tool_execution_prepare
+autobyteus-ts/src/agent/loop/tool-phase.ts:266:        { kind: 'tool_execution_prepare', operationId: toolInvocation.id },
+autobyteus-ts/src/agent/loop/tool-phase.ts:273:      turn.executionScope.throwIfAborted({ kind: 'tool_execution_prepare', operationId: toolInvocation.id });
+autobyteus-ts/src/agent/loop/tool-phase.ts:277:      turn.executionScope.throwIfAborted({ kind: 'tool_execution_prepare_error', operationId: toolInvocation.id });
+
+## 3. fixtures that send a string where a list is declared (reference_files / referenceFiles) in tests and test-support
+autobyteus-server-ts/tests/e2e/agent-collaboration/send-message-json-text-reference-files-built-server.e2e.test.ts:12:// `send_message_to` {…, reference_files: "[\"<absolute path>\"]"}, or through `
+autobyteus-server-ts/tests/e2e/agent-collaboration/send-message-json-text-reference-files-built-server.e2e.test.ts:13:// arguments: {…, reference_files: "[\"<absolute path>\"]"}}.
+autobyteus-server-ts/tests/e2e/agent-collaboration/send-message-json-text-reference-files-built-server.e2e.test.ts:295:        { node: "beta", target_agent_run_id: peerRun, content: `Please read the n
+autobyteus-ts/tests/unit/tools/base-tool.test.ts:313:      tool.execute({ agentId: 'agent-1' }, { content: 'x', reference_files: '\n  ["/a.md", "/b.md"]\n' })
+autobyteus-ts/tests/unit/tools/base-tool.test.ts:316:      tool.execute({ agentId: 'agent-1' }, { content: 'x', reference_files: '[]' })
+autobyteus-ts/tests/unit/agent/loop/tool-phase-arguments-mismatch.test.ts:188:    ['text that is not JSON for a list', { reference_files: 'a.md' },
+autobyteus-ts/tests/unit/agent/loop/tool-phase-arguments-mismatch.test.ts:190:    ['JSON text of an object for a list', { reference_files: '{}' },
+autobyteus-ts/tests/unit/agent/loop/tool-phase-arguments-mismatch.test.ts:215:    const { result } = await callNote({ count: 'abc', reference_files: '["/a.md"' });
+autobyteus-ts/tests/unit/agent/loop/tool-phase-arguments-mismatch.test.ts:225:    const { tool, result } = await callNote({ content: 'hello', reference_files: '["/a.md"]' });
+
+## 4. docs / skills / scripts that quote the old text (non-ts files already covered by section 1, all text files)
+(section 1 searched every text file: no hit outside the files listed there)

@@ -1,0 +1,14 @@
+# API-08 updated built-server e2e file alone (AJT-E2E-001..004)
+# Command: env -i PATH=/tmp/api88-bin:$PATH HOME=<resolved temp> TMPDIR=/tmp SEND_MESSAGE_JSON_TEXT_E2E_EVIDENCE_DIR=<dir> pnpm -C autobyteus-server-ts exec vitest run tests/e2e/agent-collaboration/send-message-json-text-reference-files-built-server.e2e.test.ts --no-watch
+# Commit: 2c0bf5b821 + the uncommitted update of this file (committed with the API/E2E documents); dist rebuilt from code 99b5d5457e this round
+# Environment: Linux container, uid 0, node v22.23.5; two paired built nodes; scripted LM Studio endpoint
+# Date: 2026-12-10T09:11Z
+
+ ✓ tests/e2e/agent-collaboration/send-message-json-text-reference-files-built-server.e2e.test.ts (4 tests) 14265ms
+     ✓ AJT-E2E-001: to an agent run on the sender's node, the file arrives, in both call forms (AC-005)  614ms
+     ✓ AJT-E2E-002: to an agent run on the peer node, the file arrives at the peer's own path, in both call forms (AC-005)  568ms
+     ✓ AJT-E2E-003: reference_files as text that is not an array is refused with one plain message, in both call forms, and nothing is delivered (AC-003)  3610ms
+     ✓ AJT-E2E-004: reference_files as a real array delivers its file as before, in both call forms (UC-003)  596ms
+ Test Files  1 passed (1)
+      Tests  4 passed (4)
+   Duration  15.17s (transform 180ms, setup 192ms, import 67ms, tests 14.26s, environment 0ms)
