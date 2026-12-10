@@ -1,0 +1,11 @@
+# IMP-26
+# Command: pnpm -C autobyteus-server-ts typecheck (after prepare:source)
+# Commit: 4cbd4ea9b1
+# Environment: Linux 6.12 (container, root), Node via pnpm 10.28.2, no provider keys
+# Date: 2026-12-10
+# Rerun after 1a8b6f3cb7 (a server test still called ingestToolIntent; the first run of this round reported it).
+
+[typecheck] server src (tsconfig.build.json): 0 errors, exit 0, 17.8s
+[typecheck] server tests (tsconfig.tests.json): 869 errors, exit 2, 53.6s
+[typecheck] production errors: 0; test-file errors: 869 in 283 files (baseline 869 in 283 files)
+[typecheck] PASS

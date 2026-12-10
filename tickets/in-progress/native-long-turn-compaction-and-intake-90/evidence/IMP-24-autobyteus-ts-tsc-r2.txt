@@ -1,0 +1,10 @@
+# IMP-24
+# Command: cd autobyteus-ts && echo errors: $(npx tsc --noEmit -p tsconfig.json 2>&1 | grep -c 'error TS'); echo errors in src: $(npx tsc --noEmit -p tsconfig.json 2>&1 | grep 'error TS' | grep -c '^src/')
+# Commit: 7a6f74f053
+# Environment: Linux 6.12 (container, root), Node via pnpm 10.28.2, no provider keys
+# Date: 2026-12-10
+
+
+errors: 202
+errors in src: 0
+exit=0

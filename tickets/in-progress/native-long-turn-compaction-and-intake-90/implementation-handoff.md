@@ -1,7 +1,8 @@
 # Implementation Handoff — autobyteus-90
 
-State: **all five Change Sequence steps, SR-005 and Step 4a are implemented and checked.** Ready for code
-review. The design stands on its own (SR-007): no code from autobyteus-83 was copied or merged.
+State: **IR-002: the CRR-001 Local Fix findings CR-001..CR-006 are fixed and checked.** Ready for the
+targeted code review. All five Change Sequence steps, SR-005 and Step 4a were implemented in IR-001. The design
+stands on its own (SR-007): no code from autobyteus-83 was copied or merged.
 
 ## Upstream Artifact Package
 
@@ -13,19 +14,19 @@ review. The design stands on its own (SR-007): no code from autobyteus-83 was co
 - Supplemental task artifacts: `probes/`, `follow-ups.md`
 - Design review report: `.../native-long-turn-compaction-and-intake-90/design-review-report.md`
 - Architecture review revision record: `.../native-long-turn-compaction-and-intake-90/architecture-review-revision-record.md`
-- Triggering rework report, revision record, or evidence: N/A (initial implementation)
+- Triggering rework report, revision record, or evidence: `.../native-long-turn-compaction-and-intake-90/code-review-report.md` and `code-review-revision-record.md` (CRR-001, Fail, Local Fix; commit `045d64c8ae`)
 
 ## Current Implementation Summary
 
-- Implementation cycle: `Initial`
+- Implementation cycle: `Local Fix`
 - Implementation revision record: `.../native-long-turn-compaction-and-intake-90/implementation-revision-record.md`
-- Current implementation revision ID: `IR-001` (complete)
+- Current implementation revision ID: `IR-002` (prior: IR-001)
 - Related solution revision IDs: SR-002 (requirements), SR-004 (design), SR-005 (summary input bound), SR-006 (REQ-013, failed-call input rule), SR-007 (no dependency on 83)
 - Related architecture-review revision IDs: ARCH-REV-003, ARCH-REV-004
-- Related code-review revision IDs: N/A
+- Related code-review revision IDs: CRR-001
 - Related API/E2E revision IDs: N/A
 - Related delivery revision IDs: N/A
-- Triggering finding IDs: N/A
+- Triggering finding IDs: CR-001, CR-002, CR-003, CR-004, CR-005, CR-006
 
 Commits on `codex/compaction-target-unattainable-recovery` (base `3c3c1dc497`), code first:
 
@@ -43,13 +44,20 @@ Commits on `codex/compaction-target-unattainable-recovery` (base `3c3c1dc497`), 
 | `a21a83e00a` | Stale comment on the response stop error |
 | `5b95529d66` | Docs: `agent_memory_design.md`, server `agent_execution.md`, `skill_update_notices.md` |
 | `651551827b` | AC-012 test: a message taken with the turn input into a failing call |
+| `00c6c1b56b` | IR-002, CRR-001 fixes CR-001..CR-006 (code and tests) |
+| `7a6f74f053` | IR-002 docs: §8.2 size refusal without compaction; TESTING.md dependent contract suites |
+| `1a8b6f3cb7` | IR-002: a server unit test still called the removed `ingestToolIntent` (found by IMP-26/IMP-27) |
+| `4cbd4ea9b1` | IR-002: loop test for compaction on with no token budget (mutation M19 survived without it) |
+| `5a76876c70` | IR-002: longer turn-end waits for the seeded size-refusal loop tests (timed out once in a loaded batch) |
 
 What the code does now:
 
 - **Estimate owner (Step 1).** `message-budget-strategy.ts` owns one request-size estimate: image units count
   1,600 tokens; the request overhead is the tool-schema estimate; the calibration scale is
   `max(1, (observed − overhead) / observed message estimate)` from the latest observation. The planner,
-  builder, validator and summary-fit check all use the calibrated estimate. The planner computes
+  builder, validator and summary-fit check all use the calibrated estimate. `projectRequestTokens(estimate,
+  budget | null)` is the one request-size projection (scale 1 before the first observation); the boundary's
+  hard-cap check and the refusal's planning size call it (CR-002). The planner computes
   `mandatory = system + protected + overhead + reserve`: `≥ input budget` → `cannot_fit`; `≥ target` →
   `no_recent`; otherwise `normal`.
 - **Summary input bound (SR-005).** `transcriptCapacity = inputBudget − calibrated(summary prompt +
@@ -74,10 +82,12 @@ What the code does now:
 - **Size refusal (Step 4, DS-005).** `classifyContextLengthRefusal` (Anthropic, Gemini, OpenAI wordings and
   codes, nested messages; prompt/limit counts when given; the `context_window_exceeded` finish via its coded
   error). `LlmPhase.settleFailed` restores with `'keep'`, calls `requestAfterSizeRefusal` (observed size =
-  refusal's N, else M + 1, else window + 1, never below the calibrated projection) and returns `size_refused`.
-  `AgentTurnRunner` resends once; a second refusal in a row ends the turn with `LLM_CONTEXT_WINDOW_EXCEEDED`
-  and `contextTooLongMessage` ("… (13,000 tokens > 12,000) …" when sizes are known). A tool step or a
-  compaction block resets the count.
+  refusal's N, else M + 1, else window + 1, never below the calibrated projection) and returns `size_refused`
+  with `compactionRequested`. `AgentTurnRunner` resends once only when a compaction was requested; with none
+  (compaction off, or no token budget because the model's context window is unknown) it ends the turn at once
+  (CR-004). A second refusal in a row ends the turn the same way: `LLM_CONTEXT_WINDOW_EXCEEDED` and
+  `contextTooLongMessage` ("… (13,000 tokens > 12,000) …" when sizes are known). A tool step or a compaction
+  block resets the count. The context-window stop's own error text is now an internal description (CR-005).
 - **In-turn intake (Step 5, DS-006).** `TurnInputIntake` per `AgentTurn`: `offer` (pending) → `take`
   (claimed) → `settleClaimed` (`taken` when the input's raw trace was recorded against its
   `UserMessageReceivedEvent`, else `refused: turn_ended`); `close(reason)` refuses pending and later offers,
@@ -114,7 +124,7 @@ What the code does now:
 | UC-003 | Plans use numbers consistent with the provider count | `message-budget-strategy.ts`, planner, builder, validator, summary ports | Done (AC-004) |
 | UC-004 | A failure whose next request fits continues the turn | coordinator `failed_continue`; gate `failed_awaiting_growth` | Done (AC-006) |
 | UC-005 | Hard cap + failure holds the turn; user retry re-plans; infeasible → cannot-fit message; history too large for one summary → `partial` | coordinator `held`/`cannot_fit`; planner `partial` (SR-005); `turn-failure-messages.ts` | Done (AC-005, AC-007, SR-005 loop test) |
-| UC-006 | Provider size refusal → hard-cap compaction → resend once → else the size message | `context-length-refusal.ts` → `LlmPhase.settleFailed` → `requestAfterSizeRefusal`; `AgentTurnRunner` `consecutiveSizeRefusals` | Done (AC-003; AC-012 refusal half) |
+| UC-006 | Provider size refusal → hard-cap compaction → resend once → else the size message | `context-length-refusal.ts` → `LlmPhase.settleFailed` → `requestAfterSizeRefusal` (returns whether it requested; `size_refused.compactionRequested`); `AgentTurnRunner` resends only when requested and at most once (`consecutiveSizeRefusals`) | Done (AC-003; AC-012 refusal half; CR-004: no compaction requested ends the turn at once) |
 | UC-007 | A message during a tool call is in the turn's next request | server `claimNext` → backend `appendToActiveTurn` → `AgentRuntime.appendToActiveTurn` → `TurnInputIntake.offer` → `takeInputsAndAssemble` | Done (AC-008 ts + server integration) |
 | UC-008 | Agent and user messages alike | same path; `SenderType.AGENT` and `USER` | Done (AC-008: both, in order, once each) |
 | UC-009 | Several messages: one dispatch at a time, each at the first boundary after its offer | server `activeInputDispatch` unchanged; intake FIFO | Done (intake order unit test; AC-008 two offers) |
@@ -156,12 +166,14 @@ Design deviations and refinements decided during implementation (each keeps the 
    message memory could not record is refused and not sent". A taken input whose request assembly then throws
    stays `taken` (its trace is the turn's), finished by the turn's failed terminal.
 3. **`context_window_exceeded` finish is a size refusal.** Its coded error goes through `settleFailed` and the
-   classifier, so it is compacted and resent once like a provider error refusal (design DS-005 names provider
-   refusals; this finish is the same fact). Before, it ended the turn at once.
+   classifier, so it is handled like a provider error refusal: compacted and resent once when a compaction
+   can be requested (design DS-005 names provider refusals; this finish is the same fact). Accepted in CRR-001.
 4. **Second refusal code.** The size message carries `LLM_CONTEXT_WINDOW_EXCEEDED`, the existing code for this
    condition.
-5. **Resend without compaction.** With compaction disabled, a size refusal is still resent once (no compaction
-   is requested); the second refusal ends the turn with the size message.
+5. **Withdrawn in IR-002 (CR-004).** IR-001 resent a size refusal even when no compaction could be requested;
+   REQ-003 says the turn ends then. The turn now ends at once with the size message. Its text keeps the
+   approved REQ-003 wording ("Compacting it did not free enough room"), as CRR-001 asked, although no
+   compaction ran in this branch; the Solution Designer may reword it.
 6. **AR-002 for an undelivered start too.** Under the root-shutdown fence, any input a backend proves
    undelivered is cancelled, not only appends, since nothing may start after the fence.
 7. **Per-input trace ids.** The processor records trace ids against its triggering event (`WeakMap` on the
@@ -174,7 +186,8 @@ Design deviations and refinements decided during implementation (each keeps the 
 - **After-final compaction is not in the turn's abortable scope** (as on the base): a Stop then waits for the
   summary request to honour the abort signal, which real providers do.
 - **A single input larger than the input budget** is sent, refused, compacted (history only), resent, refused
-  again, and ends the turn with the size message. It is not split or shortened (out of scope).
+  again, and ends the turn with the size message. It is not split or shortened (out of scope). With
+  compaction off or no token budget, the first refusal ends the turn with the same message (CR-004).
 - **Partial compaction residual bound.** The transcript estimate is conservative against the rendered
   transcript (probe: compacted cost ≈ 17,279 vs rendered ≈ 12,234 for 700 small tool calls); the planner
   residual-risk test pins the bound at scales 1, 1.3 and 2.5.
@@ -192,12 +205,12 @@ Design deviations and refinements decided during implementation (each keeps the 
 
 - Backward-compatibility mechanisms introduced: `None`
 - Legacy old-behavior retained in scope: `No` (the native "append unsupported" branch and its test are removed)
-- Dead code in the touched files and modules removed (Core Principle 17): `Yes` (next-turn recovery, turn-admission policy, `claimFirstMatching`, `didCompact`, `isTurnContinuation`, `minRecentNaturalUnits`, `delivery`, uncertain recovery dispatch, `inputRawTraceIds` on the assembly identity)
+- Dead code in the touched files and modules removed (Core Principle 17): `Yes` (next-turn recovery, turn-admission policy, `claimFirstMatching`, `didCompact`, `isTurnContinuation`, `minRecentNaturalUnits`, `delivery`, uncertain recovery dispatch, `inputRawTraceIds` on the assembly identity; IR-002: `requirePending`, `getPendingCompactionRequest`, `ingestToolIntent`, `ingestToolResult`, `projectWithLatestCalibration`, `contextWindowExceededMessage`, and the coordinator's `getPending`, which lost its only product caller with `getPendingCompactionRequest`)
 - Dead code found elsewhere, added to `follow-ups.md`: None
 - Shared structures remain tight: `Yes` (`LlmRequestRestoreOptions` replaces the provenance type; `AcceptedRequestInput` is two fields)
 - Canonical shared design guidance was reapplied during implementation: `Yes`
 - Deviations from a design principle decided during implementation: None
-- Changed source implementation files stayed within proactive size-pressure guardrails: `Yes`. Effective non-empty lines: `memory-manager.ts` 496 (base 499), `agent-run-input-admission-state.ts` 487 (base 491), server `agent-run.ts` 472 (base 500), `llm-phase.ts` 465, `memory-manager-compaction-coordinator.ts` 394, backend 385. Largest deltas: coordinator 170, `llm-phase.ts` 155, `llm-phase-compaction.ts` 149 changed lines.
+- Changed source implementation files stayed within proactive size-pressure guardrails: `Yes`. Effective non-empty lines: `memory-manager.ts` 489 (base 499), `agent-run-input-admission-state.ts` 487 (base 491), server `agent-run.ts` 472 (base 500), `llm-phase.ts` 468, `memory-manager-compaction-coordinator.ts` 387, backend 385, `llm-phase-compaction.ts` 297. Largest deltas: coordinator 170, `llm-phase.ts` 155, `llm-phase-compaction.ts` 149 changed lines.
 - Notes: FU-001 counted total lines; by the 500 effective-line rule all files are under the limit.
 
 ## Persisted Data Transition Check (When Applicable)
@@ -216,8 +229,9 @@ Design deviations and refinements decided during implementation (each keeps the 
 
 Evidence in `evidence/` of the ticket folder; each file has a header (check id, command, commit, environment,
 date). Environment for all: Linux container (root), pnpm 10.28.2, scripted LLMs, no provider keys. IMP-01..IMP-12
-are the Steps 1-3 round; the rows that later changes reached were rerun as IMP-09b and IMP-13..IMP-22. The
-contract packages did not change after IMP-11, so that result is reused.
+are the Steps 1-3 round; the rows that later changes reached were rerun as IMP-09b and IMP-13..IMP-22.
+IMP-23..IMP-32 are the IR-002 round (CRR-001 fixes); they supersede IMP-09b, IMP-11 and IMP-13..IMP-21. No web
+source or web spec changed in IR-002, so IMP-22 is reused.
 
 | Check ID | Command Or Steps | Commit Tested | Environment | Code It Exercises | Behavior / Criteria IDs | Result | Evidence Files | Look For |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -234,8 +248,19 @@ contract packages did not change after IMP-11, so that result is reused.
 | IMP-20 | 14 mutations: M15 no `partial`; M16 no media strip; M17 checkpoint before append; M7 no classification; M8 refusal drops media; M9 resend limit 3; M10 all offers taken; M11 no peek in projection; M12 unrecorded input sent; M13 settle only on success; M14 take before compaction; S1 no AR-002; S2 append unsupported; S3 refusal not undelivered | `651551827b` | as above | planner, recovery, assembler, `llm-phase.ts`, runner, intake, admission state, backend | SR-005, AC-003, AC-008, AC-010, AC-012, UC-016 | Pass (every mutation caught) | `IMP-20-mutation-checks-steps-4-5.log` | each `== ` line `exit=1` |
 | IMP-21 | loop file + intake unit tests | `651551827b` | as above | loop, boundary, intake, recovery | SR-005, AC-003, AC-008, AC-010, AC-012 | Pass | `IMP-21-loop-and-intake-final.log` | `Tests  41 passed (41)` |
 | IMP-22 | the 3 web specs this ticket changed (`NUXT_TEST=true`) | `651551827b` | as above | web fixtures (`heldTurnId`) | AC-007 | Pass | `IMP-22-web-changed-specs.log` | `Tests  24 passed (24)` |
+| IMP-23 | `pnpm -C autobyteus-ts test` | `7a6f74f053` | as above | whole library | AC-011 | Pass (failures not caused: IMP-23b, IMP-08) | `IMP-23-autobyteus-ts-suite-r2.log`, `IMP-23b-memory-flows-alone-r2.log` | `Tests  9 failed \| 2613 passed`; failing files = LM Studio flows, run-bash/isolated-pty as root (base, IMP-08), memory flows pass alone |
+| IMP-24 | `tsc --noEmit` in `autobyteus-ts` | `7a6f74f053` | as above | all of `autobyteus-ts` | — | Pass | `IMP-24-autobyteus-ts-tsc-r2.txt` | `errors: 202`, `errors in src: 0` |
+| IMP-25 | the 3 contract package suites; `pnpm check:contract-dist` | `7a6f74f053` | as above | contracts incl. `compaction-input-state.test.mjs` (CR-001) | AC-007 | Pass | `IMP-25-contracts-r2.log` | `# pass 24`, `# pass 38`, `# pass 11`; dist `PASS` |
+| IMP-26 | `pnpm -C autobyteus-server-ts typecheck` | `4cbd4ea9b1` | as above | server `src` + tests | — | Pass (the first run at `7a6f74f053` failed on a missed `ingestToolIntent` caller, fixed in `1a8b6f3cb7`) | `IMP-26-server-typecheck-r2.log` | `[typecheck] PASS`, `production errors: 0`, baseline 869 |
+| IMP-27 | `pnpm -C autobyteus-server-ts test:unit` | `7a6f74f053` | as above | whole server unit suite | AC-011, AR-002 | Pass after IMP-27b (6 failing files fail on base: IMP-08b; `stopped-tool-call-read-back` fixed in `1a8b6f3cb7`) | `IMP-27-server-unit-suite-r2.log`, `IMP-27b-server-fixed-file-and-agent-execution-r2.log` | `Tests  9 failed \| 10209 passed`; IMP-27b `Tests  2092 passed` |
+| IMP-28 | `pnpm -C autobyteus-server-ts test:integration` | `7a6f74f053` | as above | server integration incl. compaction recovery (CR-006) and active-turn append | AC-008, AC-010, UC-016 | Pass | `IMP-28-server-integration-suite-r2.log` | `Tests  598 passed \| 73 skipped` |
+| IMP-29 | `pnpm -C autobyteus-web typecheck`; web guards | `7a6f74f053` | as above | web + cross-package tests over server `src` | — | Pass | `IMP-29-web-typecheck-guards-r2.log` | `[typecheck] PASS`; three `exit=0` |
+| IMP-30 | every mutation of IMP-09b and IMP-20 rerun, plus M18 runner resends without a requested compaction, M19 refusal claims a compaction without a token budget, M20 projection ignores the calibration | `5a76876c70` | as above | planner, coordinator, boundary, estimate/projection, recovery, assembler, `llm-phase.ts`, runner, intake, server gate and backend | AC-001, AC-003..AC-008, AC-010, AC-012, CR-002, CR-004 | Pass (23 mutations, every one caught) | `IMP-30-mutation-checks-r2.log` | each `== ` line `exit=1` |
+| IMP-31 | `npx vitest run` loop, runner, intake, projection, planner, output-limit flow, `tests/unit/{agent,memory,llm}`, `tests/integration/memory` | `5a76876c70` | as above | the files IR-002 changed or that cover them | AC-001, AC-003, AC-008, AC-010, AC-012, CR-002..CR-004 | Pass | `IMP-31-autobyteus-ts-focused-r2.log` | `Tests  1576 passed (1576)` |
+| IMP-32 | `scripts/check_secrets.sh 3c3c1dc497..HEAD` | `5a76876c70` | as above | every branch commit | — | Pass | `IMP-32-secrets-scan-r2.log` | `secret gate: PASS (no secrets found)` |
 
-Superseded by the rows above and kept for history: IMP-01..IMP-07, IMP-09, IMP-10, IMP-12.
+Superseded and kept for history: IMP-01..IMP-07, IMP-09, IMP-10, IMP-12; and, by IMP-23..IMP-32, the round-1 rows
+IMP-09b, IMP-11, IMP-13..IMP-21 above.
 
 - Base merged this round: `No` (see Known Risks)
 - Not run, and why: AC-002 and AC-009 (built server, live provider: API/E2E); server E2E `pnpm test:e2e` (API/E2E per `TESTING.md`); `test:nuxt`, `test:conversation-order` and the phone probe (no web source changed); the LM Studio suites (no LM Studio here)

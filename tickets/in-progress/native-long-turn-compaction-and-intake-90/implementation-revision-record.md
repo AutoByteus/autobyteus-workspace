@@ -6,7 +6,8 @@ The current code and `implementation-handoff.md` remain authoritative. This reco
 
 | Revision ID | Triggering Role / Report / Round | Finding IDs | Classification | Related Revision IDs | Result |
 | --- | --- | --- | --- | --- | --- |
-| IR-001 | Architecture Reviewer, `design-review-report.md`, ARCH-REV-003 pass; ARCH-REV-004 pass (SR-005, SR-006); SR-007 | N/A | `Initial Baseline` | SR-002, SR-004..SR-007, ARCH-REV-003, ARCH-REV-004 | Complete: Steps 1-5, SR-005 and Step 4a implemented and checked; to code review |
+| IR-001 | Architecture Reviewer, `design-review-report.md`, ARCH-REV-003 pass; ARCH-REV-004 pass (SR-005, SR-006); SR-007 | N/A | `Initial Baseline` | SR-002, SR-004..SR-007, ARCH-REV-003, ARCH-REV-004 | Steps 1-5, SR-005 and Step 4a implemented; CRR-001 failed it (Local Fix) |
+| IR-002 | Code Reviewer, `code-review-report.md`, CRR-001 (Fail, 9.2) | CR-001..CR-006 | `Local Fix` | CRR-001; SR-007; ARCH-REV-004 | All six fixed and checked; to targeted code review |
 
 ## Revision Entries
 
@@ -29,3 +30,29 @@ The current code and `implementation-handoff.md` remain authoritative. This reco
 - Local validation and result: see `implementation-handoff.md` "Checks Run" (IMP-09b, IMP-13..IMP-22: suites, typechecks, guards, secrets scan, 20 mutations all caught)
 - Next recipient or routing: `/code_reviewer`
 - Remaining limitations or risks: the branch is not updated with `personal`; after-final compaction is outside the turn's abortable scope (as on base); a single input above the input budget ends the turn with the size message; see "Known Risks"
+
+### IR-002 — CRR-001 local fixes: size refusal without compaction, one projection owner, dead members, stale contract test
+
+- Triggering role, report path, and round: `/code_reviewer`, `code-review-report.md` (commit `045d64c8ae`), CRR-001 (Fail, 9.2/10)
+- Triggering finding IDs: CR-001, CR-002, CR-003, CR-004, CR-005, CR-006
+- Classification: `Local Fix`
+- Prior authoritative result: IR-001, failed in CRR-001
+- Current authoritative result: fixed and checked. Code commits `00c6c1b56b`, `1a8b6f3cb7`, `4cbd4ea9b1`, `5a76876c70` (test waits); docs `7a6f74f053`
+- Related solution revision IDs: SR-007 (unchanged basis)
+- Related architecture-review revision IDs: ARCH-REV-004
+- Related code-review revision IDs: CRR-001
+- Related API/E2E revision IDs: N/A
+- Related delivery revision IDs: N/A
+- Why this implementation revision is recorded: the code review's Local Fix findings
+- Approved behavior or requirement IDs affected: REQ-003 / UC-006 (CR-004); DS-001 one estimate owner (CR-002); contract S-04 test (CR-001)
+- Implementation delta:
+  - CR-004: `LlmCallCompaction.requestAfterSizeRefusal` returns whether it requested a compaction; `size_refused` carries `compactionRequested`; `AgentTurnRunner` ends the turn at once with the size message when none was requested (compaction off, or no token budget). Handoff deviation 5 is withdrawn. `output-limit-recovery-flow.test.ts` now expects one request; new loop tests for compaction off and for compaction on without a token budget; the two IR-001 tests that relied on the resend without compaction (AC-012 refusal half; a taken message resent once) now run with compaction and a seeded history the refused size matches.
+  - CR-002: `projectRequestTokens(estimate, budget | null)` in `message-budget-strategy.ts` is the one projection; `llm-phase-compaction.ts` calls it for the boundary hard-cap check and the refusal planning size; `projectWithLatestCalibration` removed; new `request-size-projection.test.ts`.
+  - CR-003: removed `requirePending`, `getPendingCompactionRequest`, `ingestToolIntent`, `ingestToolResult`, and the coordinator's `getPending` (its only product caller was `getPendingCompactionRequest`). Test callers (11 autobyteus-ts files, 1 server file) use `ingestToolIntents` / `ingestToolResults`, `hasPendingCompaction()`, `getPendingGate()` and `captureState()`.
+  - CR-001: `autobyteus-collaboration-stream-contracts/tests/compaction-input-state.test.mjs` builds `heldTurnId`, drops the `next_turn` case, and checks that the retired `position` field is rejected. TESTING.md: a contract source change also runs the dependent contract packages' suites.
+  - CR-005: the context-window stop error is an internal description in `llm-phase.ts`; `contextWindowExceededMessage` removed.
+  - CR-006: `AgentRunCompactionRecovery.authorize` reconciles once after the authorization, with a comment that is true now.
+- Changed files or areas: `autobyteus-ts/src/agent/loop/{agent-turn-runner,llm-phase,llm-phase-compaction,turn-failure-messages}.ts`, `src/memory/{memory-manager,memory-manager-compaction-coordinator}.ts`, `src/memory/compaction/message-budget-strategy.ts`; server `agent-run-compaction-recovery.ts`; tests listed above; `autobyteus-ts/docs/agent_memory_design.md` §8.2; `TESTING.md`
+- Local validation and result: `implementation-handoff.md` "Checks Run", IMP-23..IMP-32 (suites, typechecks, contracts, guards, secrets scan; 23 mutations incl. new M18-M20 all caught). The first server typecheck and unit run found a missed caller of the removed `ingestToolIntent`, fixed in `1a8b6f3cb7`
+- Next recipient or routing: `/code_reviewer` (targeted delta review)
+- Remaining limitations or risks: the size message keeps the approved REQ-003 wording "Compacting it did not free enough room" also when no compaction ran; the branch is not updated with `personal`
