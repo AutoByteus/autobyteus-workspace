@@ -8,6 +8,7 @@
 | ARCH-REV-002 | Round 2 / SR-005 answers | SR-005 | Fail | Fail (Design Impact) | 9.5; 7 (Shared Structures, Design Walk) | AR-001, AR-004, AR-011 open; AR-002, AR-003, AR-005..AR-010 resolved |
 | ARCH-REV-003 | Round 3 / SR-006 answers | SR-006 | Fail | Fail (Design Impact) | 9.7; 7 (Design Walk) | AR-012 (new), AR-011 open; AR-001, AR-004 resolved |
 | ARCH-REV-004 | Round 4 / SR-007 answers | SR-007 | Fail | Fail (Design Impact) | 9.7; 7 (Use Cases, supplement) | AR-013 (new); AR-011, AR-012 resolved |
+| ARCH-REV-005 | Round 5 / SR-008 answer | SR-008 | Fail | Pass | 10; 10 | AR-013 resolved; none open |
 
 ## Revision Entries
 
@@ -111,3 +112,26 @@ None.
 - Score change: 9.7 → 9.7 overall; category 11 back to 10; category 1 at 7 (AR-013)
 - Recommended recipient: Solution Designer
 - Remaining risks or uncertainty: none beyond Residual Risks
+
+### ARCH-REV-005 — Re-review of SR-008
+
+- Canonical design review report: `/home/autobyteus/workspace/.codex/worktrees/turn-failure-error-and-continue/tickets/in-progress/turn-failure-error-and-continue/design-review-report.md`
+- Review round and trigger: round 5; SR-008 (commit `86faf825d9`), answer to ARCH-REV-004 AR-013
+- Triggering role, report path, and finding IDs: Solution Designer, `handoff-architecture-review-sr-008.md`; AR-013
+- Relevant solution revision IDs: SR-008
+- Prior authoritative decision: Fail (9.7)
+- Current authoritative decision: Pass
+- What changed in the review result: AR-013 resolved. The Team row follows the Team rule over its members' shown statuses: the feed's `RunState.lastTurnFailed` and `displayedTeamStatus`. The web's own folds use the members' flags. Every Team-row reader is display-only; liveness stays on the raw state.
+
+#### Prior Finding Resolution
+
+| Finding ID | Prior Status | Current Status | Related Revision References | Verification Evidence |
+| --- | --- | --- | --- | --- |
+| AR-013 | Open (High) | Resolved | SR-008 | `run-status-service.ts:143-149` (state) and `:193-199` (`tellState`) carry the flag; `teamRunStatus` readers `RunListRow.vue:38`, `RunDefinitionGroups.vue:176,248`, `mobileRunListRows.ts:120` are all display |
+| AR-001..AR-012 | Resolved | Resolved | — | unchanged |
+
+- New or remaining finding IDs: none
+- Material classification changes: none
+- Score change: 9.7 → 10
+- Recommended recipient: implementation engineer; Solution Designer informed
+- Remaining risks or uncertainty: the report's Residual Risks
