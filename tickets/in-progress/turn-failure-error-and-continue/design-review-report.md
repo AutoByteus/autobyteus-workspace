@@ -2,37 +2,32 @@
 
 ## Review Round Meta
 
-- Upstream Requirements Doc: `/home/autobyteus/workspace/.codex/worktrees/turn-failure-error-and-continue/tickets/in-progress/turn-failure-error-and-continue/requirements-doc.md` (SR-006; behavior unchanged from SR-005)
+- Upstream Requirements Doc: `/home/autobyteus/workspace/.codex/worktrees/turn-failure-error-and-continue/tickets/in-progress/turn-failure-error-and-continue/requirements-doc.md` (SR-007; behavior unchanged)
 - Upstream Investigation Notes: `/home/autobyteus/workspace/.codex/worktrees/turn-failure-error-and-continue/tickets/in-progress/turn-failure-error-and-continue/investigation-notes.md`
 - Upstream Solution Revision Record: `/home/autobyteus/workspace/.codex/worktrees/turn-failure-error-and-continue/tickets/in-progress/turn-failure-error-and-continue/solution-revision-record.md`
-- Reviewed Design Spec: `/home/autobyteus/workspace/.codex/worktrees/turn-failure-error-and-continue/tickets/in-progress/turn-failure-error-and-continue/design-spec.md` (SR-006, commit `1081a9a630`; "SR-006 revision" supersedes SR-005's "Status" subsection)
-- Supplemental Task Artifacts Reviewed: Product UI/UX spec `/home/autobyteus/workspace/autobyteus-web-prototype/tickets/done/turn-failure-error-and-continue/ui-ux-spec.md` (Approved, `0ac618ab`); `handoff-architecture-review-sr-006.md`; probes; `follow-ups.md`
-- Relevant Solution Revision IDs: SR-001..SR-006
+- Reviewed Design Spec: `/home/autobyteus/workspace/.codex/worktrees/turn-failure-error-and-continue/tickets/in-progress/turn-failure-error-and-continue/design-spec.md` (SR-007, commit `009b542a4f`; the "SR-007 revision" section)
+- Supplemental Task Artifacts Reviewed: Product UI/UX spec `/home/autobyteus/workspace/autobyteus-web-prototype/tickets/done/turn-failure-error-and-continue/ui-ux-spec.md` (Approved, `0ac618ab`) and its runnable reference's phone world (`prototype/source-observation/mobile-world.mjs:59-66`); `handoff-architecture-review-sr-007.md`
+- Relevant Solution Revision IDs: SR-001..SR-007
 - Architecture Review Revision Record: `/home/autobyteus/workspace/.codex/worktrees/turn-failure-error-and-continue/tickets/in-progress/turn-failure-error-and-continue/architecture-review-revision-record.md`
-- Current Architecture Review Revision ID: `ARCH-REV-003`
-- Current Review Round: `3`
-- Trigger: SR-006, answers to ARCH-REV-002
-- Prior Review Round Reviewed: 2 (`ARCH-REV-002`, Fail)
-- Latest Authoritative Round: 3
-- Current-State Evidence Basis: base `211d405d3e` (branch code unchanged); the round-1 AST module graph reused; every SR-006 producer and every web component that renders a status word or dot opened at its lines.
-- User decision during this round (2026-12-10): asked whether the failure record should live in the raw traces instead of `turn_failures.jsonl`. After the trade-offs were discussed, the user chose the separate file. Not a finding.
+- Current Architecture Review Revision ID: `ARCH-REV-004`
+- Current Review Round: `4`
+- Trigger: SR-007, answers to ARCH-REV-003
+- Prior Review Round Reviewed: 3 (`ARCH-REV-003`, Fail)
+- Latest Authoritative Round: 4
+- Current-State Evidence Basis: base `211d405d3e` (branch code unchanged); every SR-007 renderer and flag holder opened at its lines; the Team row status sources (`workspaceHistoryTeamBranchStatus.ts:36-43`, `mobileRunListRows.ts:115-120`, `TeamAggregateStatusDot.vue` users).
+- User decision recorded in round 3: the failure record stays in `turn_failures.jsonl`.
 
-## Round 3 Summary
+## Round 4 Summary
 
-SR-006 answers AR-001, AR-004 and most of AR-011 correctly.
-- `status` keeps one meaning (live or not) everywhere, so no liveness reader changes, and `team-leaf-agent-statuses.ts` is untouched.
-- The open failure travels as its own field, `last_turn_failed`.
-- Every server producer is named, including the run status feed (`offlineAnswerOf(memoryDir)`).
-- The rule is decided in one place on each side: `turnFailedOf` on the server, `displayedRunStatus` on the web.
+SR-007 resolves AR-012 and AR-011.
+- The web keeps the flag in one place per status source: `context.state.lastTurnFailed`, `RunTreeRow.lastTurnFailed`, `runStatusStore.turnFailed`, and the task root view.
+- Every renderer of an agent's status word or dot goes through `displayedRunStatus`.
+- The liveness readers are listed as unchanged.
+- `runStatusOf` is restored.
 
-One gap remains, on the web side of the new field (AR-012). The design names only some of the components that render the status word or dot, and some of the named readers don't render it:
-- `runStatusOf`'s `lastKnownStatus` is shown by no component;
-- the open run's context keeps no `lastTurnFailed` field.
+I checked the list against the code and it holds, including the phone header line from the user's report.
 
-As specified, these places would still read "Stopped" for a stopped failed run:
-- the phone run header, the exact line from the user's report ("Stopped · in job application team");
-- the desktop run header;
-- the desktop run list rows.
+One decision in SR-007 contradicts the approved UI spec (AR-013). A Team's own row (its aggregate dot) is "unchanged by decision". The approved spec says the Team row "follows the Team rule" (UXJ-001). Its requirement-defining visual VIS-016 shows "red dots on failed runs **and on the Release Team**". The runnable reference builds that Team from a failed, not-live member ("the Team reads Error by the Team rule: busy > background > error > idle > offline", `mobile-world.mjs:59-66`). Under SR-007, a Team whose failed member is not live (a stopped Team, or the member stopped while its Team lives, the U-001 case) shows a grey or idle Team dot, not red. On the phone list, the collapsed Team row is where the user first sees that something failed.
 
 ## Routing Classification Review
 
@@ -40,103 +35,72 @@ As specified, these places would still read "Stopped" for a stopped failed run:
 
 ## Use Cases And Behavior Basis
 
-- Overall Basis Status: `Confirmed`. Requirements unchanged (SR-005 basis; DEC-016..DEC-018).
-- Every blocking finding traceable: `Yes` (REQ-004, AC-002, AC-003; UI spec UXJ-001, UXJ-007, VIS-001, VIS-017, VIS-021).
+- Overall Basis Status: `Confirmed`. Requirements unchanged.
+- Every blocking finding traceable: `Yes`. AR-013 protects the approved behavior-defining supplement: UXJ-001 "its Team row follows the Team rule", VIS-016 "red dots on failed runs and on the Release Team", and the Implementation Fidelity Boundary.
 
 | UC ID | Review Status | Required Action |
 | --- | --- | --- |
 | UC-001..UC-006, UC-008..UC-015 | Confirmed | — |
-| UC-007 | Needs Correction | AR-012 |
+| UC-007 | Needs Correction | AR-013 (a Team's own row) |
 
 ## Supplemental Artifact Coherence Verdict
 
 | Artifact | Consistent With Core | Required Action |
 | --- | --- | --- |
-| Product UI/UX spec | Fail | UXJ-001/UXJ-007 require Error "in the chat header, the run list rows, a Team member's row, the Settings badge, the phone header and rows". The design maps only the tree rows (feed) and the Settings badge to `displayedRunStatus` (AR-012). |
+| Product UI/UX spec | Fail | The design keeps a Team's aggregate dot unchanged, against UXJ-001 and VIS-016 (AR-013) |
 | Others | Pass | — |
 
 ## Task Design Health Assessment Verdict
 
-Pass (unchanged).
+Pass.
 
 ## Data Contract Verdict
 
-| Record / Message | Verdict | Notes |
-| --- | --- | --- |
-| `TURN_FAILED`, `turn_failures.jsonl`, `CONTINUE_TURN`/`CONTINUE_TURN_RESULT`, row `preface`, `fallbackLaunchSuggestion` | Pass | unchanged since round 2 |
-| `last_turn_failed` on `AgentStatusPayload`, run status feed answer, list items, Org unit rows, task root views | Pass | One meaning: the latest turn failed and is open. Its producer is `turnFailedOf`. `buildAgentStatusPayload` makes it required, so every caller decides it (`agent-run.ts:214,535`, `lifecycle-status-event-transformer.ts:63`, `agent-run-command-status-overlay-store.ts:64`, `agent-run-status-projection-service.ts:182`, `agent-run-event-message-mapper.ts:14`, `agent-stream-members.ts:43`). Suggestion: for a live agent it repeats `status === "error"`, which `displayedRunStatus` already reads; document that the field is only read when `status === "offline"`. |
-| Web context state | Fail | The open run's context (`context.state`) has no `lastTurnFailed`. The design says "a stopped run's context reads status: offline with lastTurnFailed: true" but names neither the field nor the stream handler that sets it (AR-012). |
+Pass. All contracts as in round 3. The web's flag holders are named: `context.state.lastTurnFailed`, `RunTreeRow.lastTurnFailed`, `runStatusStore.turnFailed`, and the task root view. The reading rule is adopted: the flag is read only when `status` is `offline`. A Team's own shown status has no input for its members' flags (AR-013).
 
 ## Persisted-Data Transition Verdict
 
-Pass (unchanged).
+Pass.
 
 ## Spine Inventory Verdict
 
-| Spine | Verdict | Notes |
-| --- | --- | --- |
-| DS-001..DS-004, DS-006..DS-009 | Pass | — |
-| DS-005 | Fail | The server half of the spine is complete. The web end ("web displayedRunStatus → status word") does not reach the header and list-row renderers (AR-012). |
+Pass for DS-001..DS-009, except DS-005's Team-row end (AR-013).
 
-## Boundary Encapsulation Verdict
+## Boundary, Reuse, Ownership, Dependency, Interface, Structures, Files, Removal, Legacy, Change Safety, Examples
 
-Pass.
-
-## Existing Capability / Subsystem Reuse Verdict
-
-Pass.
-
-## Ownership Overlap Verdict
-
-| Item | Verdict | Notes |
-| --- | --- | --- |
-| Liveness | Pass | `status` only, unchanged everywhere |
-| Open failure shown to a client | Pass | `turnFailedOf` (server); `displayedRunStatus` (web) |
-| One continue per failure; continue text; fallback binding | Pass | unchanged |
-
-## Dependency Graph Verdict
-
-Pass. New edges: producers → `turn-failure-records.ts`; the listener → `turn-failure-store.ts`. `projects → agent-execution` is a new direct edge inside an existing strongly connected component; it follows DS-005 forward and is not a break. No new pair. Kept cycles: FU-005.
-
-## Interface Boundary Verdict
-
-Pass.
-
-## Subsystem / Allocation, Reusable Structures, File Responsibility, Placement Verdicts
-
-Pass, except the web file mapping misses the status renderers (AR-012).
-
-## Shared Structure Tightness Verdict
-
-Pass. The two meanings now have two carriers (AR-004 resolved). Derived consumers listed with a decision: `Pass` on the server; on the web, see AR-012.
-
-## Removal / Legacy / Change Safety / Examples
-
-Pass.
+Pass. Unchanged since round 3, plus the SR-007 web files. `displayedRunStatus` is one owner for the shown status of an agent; liveness readers keep the raw `status`.
 
 ## Design Walk Verdict
 
 `Fail`. My walks against the code:
 
-- **Phone, stopped failed run opened (AC-002, UXJ-001, VIS-017; the user's screenshot line).** The run screen's bar and the phone Settings screen build "Stopped · in <Team>" from `mobileRunSubjectLine({ status: context.state.currentStatus, … })` (`MobileRunTargetView.vue:76`, `MobileRunSettings.vue:81`, `utils/mobile/mobileRunSubjectLine.ts`). The context's `currentStatus` stays `offline` (SR-006). Nothing in the design passes `lastTurnFailed` there, so it reads "Stopped".
-- **Desktop, the same run opened (AC-002, UXJ-007 "the chat header").** `AgentWorkspaceSurface.vue:15` and `TeamWorkspaceSurface.vue:15` render `AgentStatusDisplay :status="target.context.state.currentStatus"`. Not mapped, so it reads "Stopped".
-- **Desktop run list rows (AC-002, VIS-001 "the run rows with red dots").** `RunDefinitionGroups.vue:81` and `runList/RunListRow.vue:37` render `StatusDot :status="run.currentStatus"`. `currentStatus` is the list item's `status`, normalized (`runHistoryReadModel.ts:234`, `runListProjection.ts:57`). The design's named reader, `runStatusOf(status, lastTurnFailed)`, changes only `lastKnownStatus`, and no component renders that (it appears only in `runTreeProjection` and `runHistoryNavigationProjection.ts:105`). So the dot stays grey.
-- **Desktop Team member row (AC-003).** `workspace/running/TeamMemberRow.vue:47` reads `memberContext.state.currentStatus ?? memberStatus`. Not mapped.
-- **Delegated and stable execution rows.** `WorkspaceDelegatedRunRow.vue:70,268` and `WorkspaceStableExecutionRow.vue:61,156` read `row.currentStatus`. Whether their rows come from the feed or the list is not stated.
-- **Pass:** the phone run list rows and the desktop Team, Task and Org trees (feed, `useMobileRunTree.ts:79-84`, `MobileRunRow.vue:86`), the Settings badge, and every liveness reader (`BackgroundTaskPanel.vue:137`, `MobileActivity.vue:48`, `ChatComposer.vue:107`, `AgentUserInputTextArea.vue:141` keep reading `status`, which is correct). Also pass: restart, Continue, Model Routing, native, preface, and the suggestion (all unchanged since round 2).
+- **Pass:**
+  - the phone header and phone Settings line (`MobileRunTargetView.vue:75-76`, `MobileRunSettings.vue:80-81`), from the context flag;
+  - the desktop header (`AgentWorkspaceSurface.vue:15`, `TeamWorkspaceSurface.vue:15`);
+  - the desktop list rows (`RunDefinitionGroups.vue:81`, `RunListRow.vue:37`);
+  - `TeamMemberRow.vue:47`;
+  - the stable and delegated rows (`WorkspaceStableExecutionRow.vue:61`, `WorkspaceDelegatedRunRow.vue:66-70` through `runTreeDisplayRows`);
+  - the Org member tree;
+  - the phone run rows (`mobileRunListRows.ts:98,115` → `MobileRunRow.vue:86-96`; the row's status is used only for display);
+  - task roots;
+  - the liveness readers.
+- **Fail: a Team's own row when its failed member is not live.**
+  - The Team row's status is the Team run's state from the feed (`teamRunStatus`, `workspaceHistoryTeamBranchStatus.ts:40-43`), folded on the server from the members' raw statuses. On the phone it is `mobileRunListRows.ts:115-120` (`teamRunStatus(entry.team)`); on the desktop, `TeamAggregateStatusDot` (`RunDefinitionGroups.vue:174,246`; `AgentOrgRunMemberTree.vue:62`, `resolveTeamStatus` for `org_team`).
+  - A stopped Team gives `offline`. A live Team whose failed member's run stopped gives its other members' status (for example `idle`).
+  - The approved visual (VIS-016) shows the Release Team red, and its reference builds exactly that case.
 
 ## Material Premise Validation
 
-MP-001..MP-006: Reachable; their responses are in place.
+MP-001..MP-007: Reachable; responses in place.
 
-### MP-007 — The user opens a stopped failed run
+### MP-008 — A Team whose failed member is not live, in the run list
 
-- Related requirement: REQ-004, AC-002 ("reload, open on the phone … status Error each time"), AC-003 ("member header show Error")
+- Related requirement: UI spec UXJ-001 ("its Team row follows the Team rule"), VIS-016 (requirement-defining: "red dots on failed runs and on the Release Team")
 - Initiating basis kind: `User`
-- Trigger: after the failure the run stops (Stop, idle shutdown); the user opens it on the phone or desktop.
-- Path: connect → `AGENT_STATUS` with `status: offline`, `last_turn_failed: true` → the stream status handler → `context.state.currentStatus = offline` (no field for the flag) → `mobileRunSubjectLine` / `AgentStatusDisplay` → "Stopped".
+- Trigger: the user's own case. A Team member fails, and then either the Team stops (Stop, idle shutdown) or the member's run stops while the Team lives. The user opens the run list on the phone or desktop.
+- Path: feed → the Team run state folded from raw member statuses (`offline`/`idle`) → `teamRunStatus` → the Team row dot, grey or idle.
 - Reachability: `Reachable`.
-- Response: AR-012.
+- Response: AR-013.
 
 ## Unresolved Approved-Behavior Or Current-State Gaps
 
@@ -150,46 +114,42 @@ MP-001..MP-006: Reachable; their responses are in place.
 
 ## Findings
 
-### AR-012 — The web's status renderers don't read `last_turn_failed` (High, category 11)
+### AR-013 — A Team's own row ignores its members' open failures, against the approved spec (High, category 1)
 
-- Type: Design Impact. Protects REQ-004, AC-002, AC-003, UC-007; UI spec UXJ-001, UXJ-007, VIS-001, VIS-017, VIS-021. Scope: Within Approved Scope. Changes approved behavior: No.
-- Problem: SR-006's server side carries the open failure to every client contract. On the web, only the feed's tree rows and the Settings badge are mapped to `displayedRunStatus`. The run headers (phone and desktop), the desktop run list rows and the desktop Team member row render `currentStatus` directly. The named reader for list items (`runStatusOf`) changes only `lastKnownStatus`, which no component shows. The open run's context gets no field for the flag at all. So the user's reported line, the phone header "Stopped · in job application team", would still read "Stopped".
-- Evidence: see the Design Walk (`MobileRunTargetView.vue:76`, `MobileRunSettings.vue:81`, `mobileRunSubjectLine.ts`, `AgentWorkspaceSurface.vue:15`, `TeamWorkspaceSurface.vue:15`, `RunDefinitionGroups.vue:81`, `RunListRow.vue:37`, `TeamMemberRow.vue:47`, `WorkspaceDelegatedRunRow.vue:70`, `WorkspaceStableExecutionRow.vue:61`, `runHistoryReadModel.ts:99-108,234`).
-- Required update:
-  - name where the web keeps the flag: `context.state.lastTurnFailed`, set by the agent/team/org stream status handlers from `last_turn_failed`; the run tree row gets a `lastTurnFailed` from the list item, merged with the context in `mergeHistoryRowWithContext`;
-  - list every status renderer with its change: the headers via `mobileRunSubjectLine` and `AgentStatusDisplay`, the row dots `StatusDot` and `TeamMemberRow`, the delegated and stable execution rows. Each renders `displayedRunStatus(status, lastTurnFailed)`;
-  - correct the `runStatusOf` row.
+- Type: Design Impact. If the designer prefers to keep the Team dot unchanged, that is a change to the approved UI spec and needs the user's approval (`Requirement Gap`).
+- Protects: UI spec UXJ-001, VIS-016, Implementation Fidelity Boundary. UC-007.
+- Scope: Within Approved Scope. Changes approved behavior: the SR-007 decision does; the fix does not.
+- Problem: SR-007 decides "A Team's aggregate dot: unchanged; the member row says Error (REQ-004 is about the agent)". The approved spec, a behavior-defining supplement, makes the Team row follow the Team rule over its members' shown status, with Error ranked above idle and offline. Its requirement-defining visual VIS-016 shows the Release Team red, built from a not-live failed member (`mobile-world.mjs:59-66`). Under SR-007, the Team row stays grey (stopped Team) or idle (member stopped, Team live). On the phone list, the collapsed Team row is how the user finds the failure; this is the user's original report, a failed member "in job application team".
+- Evidence: `workspaceHistoryTeamBranchStatus.ts:36-43` (`teamRunStatus` from the feed's run state, folded on the server); `mobileRunListRows.ts:115-120`; `RunDefinitionGroups.vue:174,246`; `AgentOrgRunMemberTree.vue:62`; `foldTeamAggregateStatus` (`autobyteus-collaboration-stream-contracts/src/team-aggregate-status.ts:27-38`); UI spec lines 105, 255.
+- Required update: give a Team row's shown status the Team rule over its members' shown statuses, for display only; the Team's liveness keeps reading the raw run state. Two possible places; choose one and name it:
+  - (a) the feed's Team run state carries an aggregate `last_turn_failed` (any member with an open failure). The web shows `displayedRunStatus(teamStatus, teamLastTurnFailed)` with the Team rule's ranking;
+  - (b) the web folds its members' shown statuses (feed `statuses` with `turnFailed` per agent) in `teamRunStatus` and `resolveTeamStatus`, for display.
 
-  A census by the renderer (`grep currentStatus`, `<StatusDot`, `AgentStatusDisplay`, `mobileRunSubjectLine`, `mobileRunActivityLabel`) is the proportionate check.
-- Why proportionate: no new mechanism; the same function at the remaining renderers.
-- Relation to AR-001: AR-001's required update (the server-side status sites, including the feed) is met by SR-006, so AR-001 is resolved. AR-012 is the web consumer side of the new carrier SR-006 introduced.
+  List the Team-row renderers with the change.
+- Why proportionate: the same rule, one more level up; no new mechanism.
 - Recipient: Solution Designer.
-
-### AR-011 — Stale text (Low, category 11; still open)
-
-- Design spec line 176 (Data Contract Validation) and line 526 (walk) still say `TURN_ALREADY_SWITCHED`; the outcome is `already_switched` (`CONTINUE_TURN_RESULT`).
 
 ## Review Scorecard
 
 | # | Category | Score | Open finding IDs |
 | --- | --- | --- | --- |
-| 1 | Use Cases And Behavior Basis | 10 | — |
-| 2 | Data Contract And Persisted Data | 10 | — (the web context field is scored under AR-012) |
+| 1 | Use Cases And Behavior Basis | 7 | AR-013 (High) |
+| 2 | Data Contract And Persisted Data | 10 | — |
 | 3 | Data-Flow Spines | 10 | — |
 | 4 | Boundary Encapsulation | 10 | — |
 | 5 | Ownership Overlap And Reuse | 10 | — |
 | 6 | Dependency Graph | 10 | — |
 | 7 | Interface Boundaries | 10 | — |
-| 8 | Shared Structures | 10 | — (AR-004 resolved) |
+| 8 | Shared Structures | 10 | — |
 | 9 | Owner-To-File Mapping | 10 | — |
 | 10 | Removal And Legacy | 10 | — |
-| 11 | Design Walk | 7 | AR-012 (High), AR-011 (Low) |
+| 11 | Design Walk | 10 | — (AR-012, AR-011 resolved) |
 
-Overall: 9.7 (107/11). The bar is 9.5 in every category, so category 11 at 7 fails the review.
+Overall: 9.7 (107/11). Category 1 at 7 fails the 9.5 bar.
 
 ## Classification
 
-`Design Impact`.
+`Design Impact` (a `Requirement Gap` only if the designer wants the Team dot unchanged).
 
 ## Recommended Recipient
 
@@ -197,13 +157,12 @@ Solution Designer.
 
 ## Residual Risks
 
-- The live value of `last_turn_failed` repeats `status === "error"`. Harmless, because `displayedRunStatus` reads `status` first; document it.
-- With Model Routing on, a refused click whose claim Model Routing later releases is re-offered only after a reload or the next status change (accepted by the design).
+- With Model Routing on, a refused click whose claim is later released is re-offered only after a reload or the next status change (accepted).
 - Per-row small-file reads in lists (stated).
 
 ## Latest Authoritative Result
 
 - Review Decision: `Fail`
-- Material-Premise Gate: `Pass` (MP-001..MP-007 Reachable)
-- Score: overall 9.7/10; category 11 = 7 (AR-012 High, AR-011 Low); every other category 10
-- Notes: the server design is ready. What remains is a complete list of the web renderers of the status word and where the web keeps the flag. AR-012 is new in this round (first revision next).
+- Material-Premise Gate: `Pass` (MP-001..MP-008 Reachable)
+- Score: overall 9.7/10; category 1 = 7 (AR-013); every other category 10
+- Notes: everything else is ready. AR-013 is new in this round.

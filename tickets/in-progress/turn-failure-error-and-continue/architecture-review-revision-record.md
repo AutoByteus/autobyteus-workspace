@@ -7,6 +7,7 @@
 | ARCH-REV-001 | Round 1 / Architecture Design Complete SR-004 | SR-001..SR-004 | N/A | Fail (Design Impact) | 8.5; 7 (Ownership, Design Walk) | AR-001..AR-011 |
 | ARCH-REV-002 | Round 2 / SR-005 answers | SR-005 | Fail | Fail (Design Impact) | 9.5; 7 (Shared Structures, Design Walk) | AR-001, AR-004, AR-011 open; AR-002, AR-003, AR-005..AR-010 resolved |
 | ARCH-REV-003 | Round 3 / SR-006 answers | SR-006 | Fail | Fail (Design Impact) | 9.7; 7 (Design Walk) | AR-012 (new), AR-011 open; AR-001, AR-004 resolved |
+| ARCH-REV-004 | Round 4 / SR-007 answers | SR-007 | Fail | Fail (Design Impact) | 9.7; 7 (Use Cases, supplement) | AR-013 (new); AR-011, AR-012 resolved |
 
 ## Revision Entries
 
@@ -86,3 +87,27 @@ None.
 - Score change: 9.5 → 9.7 overall; category 8 back to 10; category 11 at 7 (AR-012)
 - Recommended recipient: Solution Designer
 - Remaining risks or uncertainty: none beyond the report's Residual Risks
+
+### ARCH-REV-004 — Re-review of SR-007
+
+- Canonical design review report: `/home/autobyteus/workspace/.codex/worktrees/turn-failure-error-and-continue/tickets/in-progress/turn-failure-error-and-continue/design-review-report.md`
+- Review round and trigger: round 4; SR-007 (commit `009b542a4f`), answers to ARCH-REV-003
+- Triggering role, report path, and finding IDs: Solution Designer, `handoff-architecture-review-sr-007.md`; AR-012, AR-011
+- Relevant solution revision IDs: SR-007
+- Prior authoritative decision: Fail (9.7; category 11 at 7)
+- Current authoritative decision: Fail, Design Impact
+- What changed in the review result: the web side of `last_turn_failed` is complete for every agent status renderer. New AR-013: SR-007 keeps a Team's own aggregate dot unchanged "by decision", against the approved UI spec (UXJ-001 "its Team row follows the Team rule"; VIS-016 "red dots … on the Release Team", built from a not-live failed member).
+
+#### Prior Finding Resolution
+
+| Finding ID | Prior Status | Current Status | Related Revision References | Verification Evidence |
+| --- | --- | --- | --- | --- |
+| AR-012 | Open (High) | Resolved | SR-007 flag holders and renderer table | Checked each renderer at its lines (headers, list rows, member row, delegated/stable rows, Org tree, phone rows, task roots); liveness readers unchanged |
+| AR-011 | Open (Low) | Resolved | lines 176, 526 | `already_switched` |
+| AR-001..AR-010 | Resolved | Resolved | — | unchanged |
+
+- New or remaining finding IDs: AR-013 (High, new)
+- Material classification changes: none
+- Score change: 9.7 → 9.7 overall; category 11 back to 10; category 1 at 7 (AR-013)
+- Recommended recipient: Solution Designer
+- Remaining risks or uncertainty: none beyond Residual Risks
