@@ -891,6 +891,18 @@ describe('agent loop golden event sequences', () => {
       expect(inputInContext(h)?.image_urls).toEqual(['/tmp/ac003/screen.png']);
     });
 
+    it('with compaction on but the model\'s context window unknown (no token budget), ends the turn at once (REQ-003, CR-MP-01)', async () => {
+      const h = await startAgent([refused, answer(20)], { compaction: true });
+      expect(h.llm.model.maxContextTokens ?? null).toBeNull();
+      await h.agent.postUserMessage(withImage('Look at the screen.'));
+      expect(await waitForCondition(() => completedTurns(h.log) >= 1 && h.agent.context.state.activeTurn === null, 10_000)).toBe(true);
+      await settle();
+
+      expect(requestsOf(h)).toHaveLength(1);
+      expect(compactionStatuses(h)).toEqual([]);
+      expect(errorOutputs(h).map(({ code }) => code)).toEqual(['LLM_CONTEXT_WINDOW_EXCEEDED']);
+    });
+
     it('refused again, ends the turn with the size message; the compaction request stays for the next turn', async () => {
       const h = await startAgent([answer(200), answer(200), answer(200), refused, refused, answer(300)], {
         compaction: true, model: compactionModel, config: compactionConfig(),
