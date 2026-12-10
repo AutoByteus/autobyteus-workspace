@@ -171,7 +171,7 @@ None as a new Task. Ordering: autobyteus-83 is merged into `personal` before the
 | Artifact Path | Purpose | Related Requirement / AC IDs | Status | Approval Applicability / State |
 | --- | --- | --- | --- | --- |
 | `investigation-notes.md` | Evidence | All | Current | Evidence |
-| `probes/plan-at-failure.ts`, `probes/estimate.ts`, `probes/thinking-probe.ts` | Reproduction and premises | REQ-001, REQ-004, REQ-008 | Current | Evidence |
+| `probes/plan-at-failure.ts`, `probes/estimate.ts`, `probes/thinking-probe.ts`, `probes/calibrated-plan.ts` | Reproduction and premises | REQ-001, REQ-004, REQ-005, REQ-008 | Current | Evidence |
 
 ## Assumptions
 
