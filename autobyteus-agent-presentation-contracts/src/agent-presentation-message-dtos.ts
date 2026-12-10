@@ -100,6 +100,15 @@ export const agentPresentationPayloadSchemas = {
   TURN_STARTED: z.object({ turn_id: turnId }).strict(),
   TURN_COMPLETED: z.object({ turn_id: turnId, reason: nullableNonEmptyStringSchema }).strict(),
   TURN_INTERRUPTED: z.object({ turn_id: turnId, reason: nullableNonEmptyStringSchema }).strict(),
+  /**
+   * A turn ended with an error and without an answer (autobyteus-83): one per failed turn. `message` is the error's
+   * message as the wire carries it (it may be empty); `error_kind` is `usage_limit` when the failure is a usage limit;
+   * `runtime_kind` and `llm_model_identifier` name the launch the turn failed on.
+   */
+  TURN_FAILED: z.object({
+    turn_id: nonEmptyStringSchema, code: nonEmptyStringSchema, message: z.string(), error_kind: z.literal("usage_limit").nullable(),
+    runtime_kind: nonEmptyStringSchema, llm_model_identifier: nonEmptyStringSchema, ...occurredAt,
+  }).strict(),
   SEGMENT_START: z.object({ segment_id: nonEmptyStringSchema, turn_id: nonEmptyStringSchema, segment_type: segmentType, metadata: jsonValueSchema.nullable(), ...occurredAt }).strict(),
   SEGMENT_CONTENT: z.object({ segment_id: nonEmptyStringSchema, turn_id: nonEmptyStringSchema, segment_type: segmentType, delta: z.string(), ...occurredAt }).strict(),
   SEGMENT_END: z.object({ segment_id: nonEmptyStringSchema, turn_id: nonEmptyStringSchema, metadata: jsonValueSchema.nullable(), interrupted: z.boolean(), reason: nullableNonEmptyStringSchema, failed: z.boolean(), error: nullableNonEmptyStringSchema }).strict(),

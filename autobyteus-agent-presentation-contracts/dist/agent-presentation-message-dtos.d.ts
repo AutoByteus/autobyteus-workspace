@@ -39,6 +39,20 @@ export declare const agentPresentationPayloadSchemas: {
         turn_id: z.ZodNullable<z.ZodString>;
         reason: z.ZodNullable<z.ZodString>;
     }, z.core.$strict>;
+    /**
+     * A turn ended with an error and without an answer (autobyteus-83): one per failed turn. `message` is the error's
+     * message as the wire carries it (it may be empty); `error_kind` is `usage_limit` when the failure is a usage limit;
+     * `runtime_kind` and `llm_model_identifier` name the launch the turn failed on.
+     */
+    readonly TURN_FAILED: z.ZodObject<{
+        occurred_at: z.ZodISODateTime;
+        turn_id: z.ZodString;
+        code: z.ZodString;
+        message: z.ZodString;
+        error_kind: z.ZodNullable<z.ZodLiteral<"usage_limit">>;
+        runtime_kind: z.ZodString;
+        llm_model_identifier: z.ZodString;
+    }, z.core.$strict>;
     readonly SEGMENT_START: z.ZodObject<{
         occurred_at: z.ZodISODateTime;
         segment_id: z.ZodString;

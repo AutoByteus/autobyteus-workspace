@@ -87,6 +87,10 @@ export const historyRunEvents = (runId: string, replay: readonly HistoricalRepla
         push(AgentRunEventType.SYSTEM_TASK_NOTIFICATION, { sender_id: item.senderId, content: item.content, message_id: item.messageId,
           ...(turnId ? { turn_id: turnId } : {}) }, at);
         break;
+      case "turn_failure":
+        push(AgentRunEventType.TURN_FAILED, { turn_id: item.turnId, code: item.code, message: item.message, error_kind: item.errorKind,
+          runtime_kind: item.runtimeKind, llm_model_identifier: item.llmModelIdentifier }, at);
+        break;
       case "compaction":
         push(AgentRunEventType.COMPACTION_STATUS, {
           phase: item.phase, turn_id: item.turnId, compaction_operation_id: item.compactionOperationId,

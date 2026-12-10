@@ -41,6 +41,8 @@ const sourceOf = (memoryDir: string | null = null) => ({
   platformRunId: null, metadata: createMetadata({ memoryDir: memoryDir as never, platformAgentRunId: null }),
 });
 const SUBJECT = { agentRunId: "server-run-1", root: null };
+/** A run directory that holds no `turn_failures.jsonl`: these cases read traces only (autobyteus-83). */
+const NO_RUN_DIR = () => path.join(os.tmpdir(), "no-such-run-directory");
 const snapshotOf = (rawTraces: unknown[]) => ({ rawTraces, records: [], device: "1", inode: "2", manifestGeneration: "3:boundary" });
 
 /** autobyteus-688 C-4, C-5: a run's stored history from its local memory, read by whole turns. */
@@ -51,7 +53,7 @@ describe("LocalMemoryRunViewProjectionProvider", () => {
       { traceType: "tool_call", toolCallId: "call-1", toolName: "run_bash", toolArgs: { command: "pwd" }, turnId: "t1", seq: 2, ts: 2 },
       { traceType: "tool_result", toolCallId: "call-1", toolResult: { stdout: "/tmp" }, turnId: "t1", seq: 3, ts: 3 },
     ]));
-    const provider = new LocalMemoryRunViewProjectionProvider("/tmp/memory", { getChatRawTraceSnapshot } as never);
+    const provider = new LocalMemoryRunViewProjectionProvider("/tmp/memory", { getChatRawTraceSnapshot, getRunDir: NO_RUN_DIR } as never);
 
     const entries = await windowEntries(provider, { source: sourceOf() });
 
@@ -106,7 +108,7 @@ describe("LocalMemoryRunViewProjectionProvider", () => {
         content: "  exact\nactive prompt  ", turnId: null, seq: null, ts: 1 },
       ...rows,
     ]));
-    const provider = new LocalMemoryRunViewProjectionProvider("/tmp/memory", { getChatRawTraceSnapshot } as never);
+    const provider = new LocalMemoryRunViewProjectionProvider("/tmp/memory", { getChatRawTraceSnapshot, getRunDir: NO_RUN_DIR } as never);
 
     const window = await provider.readHistory({ source: sourceOf(), subject: SUBJECT });
     expect(window.replay[0]).toMatchObject({ kind: "system_instruction", activityId: "raw-system-id", content: "  exact\nactive prompt  " });
@@ -123,7 +125,7 @@ describe("LocalMemoryRunViewProjectionProvider", () => {
       { traceType: "tool_result", toolCallId: "call-before-window", toolResult: { stdout: "/tmp" }, turnId: "t0", seq: 101, ts: 101 },
       { traceType: "user", content: "newest", turnId: "t101", seq: 102, ts: 102 },
     ];
-    const provider = new LocalMemoryRunViewProjectionProvider("/tmp/memory", { getChatRawTraceSnapshot: vi.fn().mockReturnValue(snapshotOf(rawTraces)) } as never);
+    const provider = new LocalMemoryRunViewProjectionProvider("/tmp/memory", { getChatRawTraceSnapshot: vi.fn().mockReturnValue(snapshotOf(rawTraces)), getRunDir: NO_RUN_DIR } as never);
 
     const read = await provider.readHistory({ source: sourceOf(), subject: SUBJECT });
     const entries = historyEntries("server-run-1", read.replay);
@@ -138,7 +140,7 @@ describe("LocalMemoryRunViewProjectionProvider", () => {
     const rawTraces = Array.from({ length: 160 }, (_, index) => ({ id: `raw-${index}`, traceType: "assistant", content: `event-${index}`,
       turnId: `turn-${index}`, seq: index, ts: index }));
     const getChatRawTraceSnapshot = vi.fn().mockReturnValue(snapshotOf(rawTraces));
-    const provider = new LocalMemoryRunViewProjectionProvider("/tmp/memory", { getChatRawTraceSnapshot } as never);
+    const provider = new LocalMemoryRunViewProjectionProvider("/tmp/memory", { getChatRawTraceSnapshot, getRunDir: NO_RUN_DIR } as never);
 
     const window = await provider.readHistory({ source: sourceOf(), subject: SUBJECT });
     expect(window.replay.map((event) => event.eventId)[0]).toBe("raw:v1:6:raw-60");
@@ -153,7 +155,7 @@ describe("LocalMemoryRunViewProjectionProvider", () => {
       { id: "user-1", traceType: "user", content: "look", media: { images: ["images/user.png"] }, turnId: "turn-1", seq: 1, ts: 1 },
       { id: "assistant-1", traceType: "assistant", content: "seen", media: { images: ["images/assistant.png"] }, turnId: "turn-1", seq: 2, ts: 2 },
     ]));
-    const provider = new LocalMemoryRunViewProjectionProvider("/tmp/memory", { getChatRawTraceSnapshot } as never);
+    const provider = new LocalMemoryRunViewProjectionProvider("/tmp/memory", { getChatRawTraceSnapshot, getRunDir: NO_RUN_DIR } as never);
 
     expect(await windowEntries(provider, { source: sourceOf() })).toEqual([
       expect.objectContaining({ role: "user", content: "look", fileAttachments: [{ uri: "images/user.png", fileType: "image", fileName: null }] }),

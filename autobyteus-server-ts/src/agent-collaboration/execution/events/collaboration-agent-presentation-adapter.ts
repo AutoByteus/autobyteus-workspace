@@ -22,6 +22,7 @@ import type {
 import type { TokenUsageRunSummaryPayload } from "../../../agent-execution/domain/agent-run-token-usage.js";
 import type { ModelCallThroughput } from "../../../agent-execution/domain/model-call-throughput.js";
 import { parseBackgroundTaskUpdatedPayload } from "../../../agent-execution/domain/agent-background-task.js";
+import { readTurnFailedPayload } from "../../../agent-execution/domain/turn-failure-payload.js";
 
 export type AgentRunPresentationAdaptationResult =
   | Readonly<{ kind: "publish"; event: AgentPresentationEvent }>
@@ -305,6 +306,11 @@ export class AgentRunPresentationAdapter {
         return correlated({ eventType: "TURN_COMPLETED", details: { turnId: text(raw(p, "turn_id", "turnId")), reason: text(p.reason) }, statusHint: hint });
       case AgentRunEventType.TURN_INTERRUPTED:
         return correlated({ eventType: "TURN_INTERRUPTED", details: { turnId: text(raw(p, "turn_id", "turnId")), reason: text(p.reason) }, statusHint: hint });
+      case AgentRunEventType.TURN_FAILED: {
+        const failed = readTurnFailedPayload(event);
+        if (!failed) throw new Error("TURN_FAILED payload is invalid");
+        return correlated({ eventType: "TURN_FAILED", details: { turnId: failed.turn_id, code: failed.code, message: failed.message, errorKind: failed.error_kind, runtimeKind: failed.runtime_kind, llmModelIdentifier: failed.llm_model_identifier }, statusHint: null });
+      }
       case AgentRunEventType.SEGMENT_START: {
         exactKeys(p, ["id", "turn_id", "segment_type", "metadata"]);
         return correlated({ eventType: "SEGMENT_START", details: { segmentId: required(p.id, "id"), turnId: required(p.turn_id, "turn_id"), segmentType: segmentType(p.segment_type), metadata: json(p.metadata) }, statusHint: hint });

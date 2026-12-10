@@ -83,6 +83,7 @@ import { TeamDefinitionChangeListener } from "../../agent-team-execution/members
 import { OrgDefinitionChangeListener } from "../../agent-org-execution/membership/org-definition-change-listener.js";
 import { OrgMembershipPlanner } from "../../agent-org-execution/membership/org-membership-planner.js";
 import { LaunchUsabilityCheck } from "../../launch-preferences/launch-usability-check.js";
+import { TurnFailureRecorder } from "../turn-failures/turn-failure-recorder.js";
 
 export class ProcessRunSupervisor {
   readonly agentRunService: AgentRunService;
@@ -165,6 +166,7 @@ export class ProcessRunSupervisor {
       const resourceManager = new AgentRunResourceManager({
         runFileChangeService,
         memoryRecorder,
+        turnFailureRecorder: new TurnFailureRecorder(input.turnFailureStore),
         streamSequences: getAgentStreamSequences(),
         workJournalUpdater: new WorkJournalRunUpdater({ memoryRecorder, journalService: getWorkJournalService() }),
         mcpServerInstances: McpServerInstanceManager.getInstance(),

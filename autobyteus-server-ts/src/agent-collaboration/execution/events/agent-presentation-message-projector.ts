@@ -43,6 +43,7 @@ export const projectAgentPresentationMessage = (event: AgentPresentationEvent): 
     case "SYSTEM_INSTRUCTIONS_SUPPLIED": return parse({ type, payload: { trace_id: event.details.traceId, content: event.details.content, ts: event.details.ts } });
     case "TURN_STARTED": return parse({ type, payload: { turn_id: event.details.turnId } });
     case "TURN_COMPLETED": return parse({ type, payload: { turn_id: event.details.turnId, reason: event.details.reason } });
+    case "TURN_FAILED": return parse({ type, payload: { turn_id: event.details.turnId, code: event.details.code, message: event.details.message, error_kind: event.details.errorKind, runtime_kind: event.details.runtimeKind, llm_model_identifier: event.details.llmModelIdentifier, occurred_at: serverTimeOf(event) } });
     case "TURN_INTERRUPTED": return parse({ type, payload: { turn_id: event.details.turnId, reason: event.details.reason } });
     case "SEGMENT_START": return parse({ type, payload: { segment_id: event.details.segmentId, turn_id: event.details.turnId, segment_type: event.details.segmentType, metadata: event.details.metadata, occurred_at: serverTimeOf(event) } });
     case "SEGMENT_CONTENT": return parse({ type, payload: { segment_id: event.details.segmentId, turn_id: event.details.turnId, segment_type: event.details.segmentType, delta: event.details.delta, occurred_at: serverTimeOf(event) } });

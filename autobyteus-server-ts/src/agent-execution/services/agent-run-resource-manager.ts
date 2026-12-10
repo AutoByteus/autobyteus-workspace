@@ -2,6 +2,7 @@ import type { RunPassRevocation } from "../../credential-proxy/run-pass-revocati
 import type { McpServerInstanceManager } from "autobyteus-ts/tools/mcp/server-instance-manager.js";
 import type { AgentRun } from "../domain/agent-run.js";
 import type { AgentRunMemoryRecorder } from "../../agent-memory/services/agent-run-memory-recorder.js";
+import type { TurnFailureRecorder } from "../turn-failures/turn-failure-recorder.js";
 import type { WorkJournalRunUpdater } from "../../agent-work-journal/services/work-journal-run-updater.js";
 import type { RunFileChangeService } from "../../services/run-file-changes/run-file-change-service.js";
 import type { AgentStreamSequences } from "../../services/agent-streaming/agent-stream-sequence.js";
@@ -15,6 +16,7 @@ export type AgentRunResourceReleaseResult = Readonly<{
     fileChanges: boolean;
     artifactRelay: boolean;
     memoryRecorder: boolean;
+    turnFailures: boolean;
     streamSequence: boolean;
     workJournal: boolean;
   }>;
@@ -28,6 +30,7 @@ type ResourceRecord = {
   fileChanges: (() => void) | null;
   artifactRelay: (() => void) | null;
   memoryRecorder: (() => void) | null;
+  turnFailures: (() => void) | null;
   streamSequence: (() => void) | null;
   workJournal: (() => void) | null;
   /** The run's Agent Tools MCP endpoint sessions. */
@@ -56,6 +59,8 @@ export class AgentRunResourceManager {
   constructor(private readonly dependencies: {
     runFileChangeService: Pick<RunFileChangeService, "attachToRun">;
     memoryRecorder: Pick<AgentRunMemoryRecorder, "attachToRun" | "whenPersisted">;
+    /** Stores the run's failed turns (autobyteus-83 DS-003); attached after the memory recorder, before the sequence. */
+    turnFailureRecorder: Pick<TurnFailureRecorder, "attachToRun" | "whenPersisted">;
     /** The process's agent stream sequences (SR-087): one per active run, from its activation to its release. */
     streamSequences: Pick<AgentStreamSequences, "attachToRun">;
     workJournalUpdater: Pick<WorkJournalRunUpdater, "attachToRun">;
@@ -76,6 +81,7 @@ export class AgentRunResourceManager {
       fileChanges: null,
       artifactRelay: null,
       memoryRecorder: null,
+      turnFailures: null,
       streamSequence: null,
       workJournal: null,
       mcpSessionsReleased: false,
@@ -86,9 +92,22 @@ export class AgentRunResourceManager {
       record.fileChanges = this.dependencies.runFileChangeService.attachToRun(run);
       record.artifactRelay = profile.artifactRelay?.attachToRun(run) ?? null;
       record.memoryRecorder = this.dependencies.memoryRecorder.attachToRun(run);
-      // After the memory recorder (listeners run in subscription order): at a turn's TURN_COMPLETED the recorder has
-      // enqueued the turn's last records, so the sequence's `whenPersisted` covers them (SR-087).
-      record.streamSequence = this.dependencies.streamSequences.attachToRun(run, this.dependencies.memoryRecorder);
+      // Beside the memory recorder, and before the sequence like it: the lifecycle state emits `TURN_FAILED` before the
+      // event that ends the turn, so its line is queued when the sequence asks `whenPersisted` (autobyteus-83 DS-003).
+      const turnFailures = this.dependencies.turnFailureRecorder.attachToRun(run);
+      record.turnFailures = turnFailures.detach;
+      // A run restored with its failure open reads `error` until its next turn starts (DS-005).
+      if (turnFailures.openTurnId) run.restoreOpenTurnFailure(turnFailures.openTurnId);
+      // After the recorders (listeners run in subscription order): at a turn's end they have enqueued the turn's last
+      // records, so the sequence's `whenPersisted` covers them (SR-087).
+      record.streamSequence = this.dependencies.streamSequences.attachToRun(run, {
+        whenPersisted: async (runId) => {
+          await Promise.all([
+            this.dependencies.memoryRecorder.whenPersisted(runId),
+            this.dependencies.turnFailureRecorder.whenPersisted(runId),
+          ]);
+        },
+      });
       // After the memory recorder: run listeners are called in subscription order, so the recorder
       // has enqueued a turn's last records (e.g. a segment flushed on TURN_COMPLETED) before the
       // journal updater waits for its queue.
@@ -115,6 +134,7 @@ export class AgentRunResourceManager {
       fileChanges: false,
       artifactRelay: false,
       memoryRecorder: false,
+      turnFailures: false,
       streamSequence: false,
       workJournal: false,
     };
@@ -132,7 +152,7 @@ export class AgentRunResourceManager {
       record.mcpServersReleased = true;
       this.closeMcpServerInstances(runId);
     }
-    for (const key of ["fileChanges", "artifactRelay", "memoryRecorder", "streamSequence", "workJournal"] as const) {
+    for (const key of ["fileChanges", "artifactRelay", "memoryRecorder", "turnFailures", "streamSequence", "workJournal"] as const) {
       if (!record[key]) continue;
       try {
         record[key]!();
@@ -179,6 +199,7 @@ export class AgentRunResourceManager {
         fileChanges: false,
         artifactRelay: false,
         memoryRecorder: false,
+        turnFailures: false,
         streamSequence: false,
         workJournal: false,
       }),

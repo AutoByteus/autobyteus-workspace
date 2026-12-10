@@ -392,7 +392,9 @@ describe("AGY canonical stream conversion", () => {
     const state = new AgentTurnLifecycleState();
     const transformer = new LifecycleStatusEventTransformer();
     const output = [...start, ...terminal].flatMap((event) => transformer.transform({
-      runContext: { runId: "run" } as never, events: [event], lifecycleState: state,
+      // The failed turn names the launch it failed on (autobyteus-83): the run's config.
+      runContext: { runId: "run", config: { runtimeKind: "antigravity_cli", llmModelIdentifier: "gemini" } } as never,
+      events: [event], lifecycleState: state,
     }));
     expect(terminal.map((item) => item.eventType)).toEqual([AgentRunEventType.ERROR]);
     expect(state.status).toBe("error");

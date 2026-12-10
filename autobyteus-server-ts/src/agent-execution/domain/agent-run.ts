@@ -208,6 +208,14 @@ export class AgentRun {
       : { ...observation, agentRunId: this.runId };
   }
 
+  /**
+   * A run restored with its latest failure still open (autobyteus-83 DS-005): it reads `error`, as before the restart,
+   * until its next turn starts. Called by the resource manager at attach, before the run takes input.
+   */
+  restoreOpenTurnFailure(turnId: string): void {
+    this.lifecycleState.restoreOpenTurnFailure(turnId);
+  }
+
   getStatusSnapshot(): AgentStatusPayload {
     this.lifecycleState.reconcileRuntimeSnapshot(this.backend.getLifecycleSnapshot());
     this.lifecycleState.observeBackgroundTasksRunning(this.runningBackgroundTaskCount());

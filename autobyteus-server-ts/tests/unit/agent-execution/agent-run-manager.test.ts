@@ -30,6 +30,7 @@ import { RunningAgents } from "../../../src/agent-collaboration/running/running-
 import { ActiveCollaborationRootDirectory } from "../../../src/agent-collaboration/execution/services/active-collaboration-root-directory.js";
 import { GlobalAgentRunMessageRouter } from "../../../src/agent-communication/services/global-agent-run-message-router.js";
 import { buildAgentRunMessageSenderContext } from "../../../src/agent-communication/domain/agent-run-message-sender.js";
+import { NO_TURN_FAILURES } from "../../helpers/turn-failure-fakes.js";
 
 const createConfig = (runtimeKind: RuntimeKind = RuntimeKind.CODEX_APP_SERVER) =>
   new AgentRunConfig({
@@ -118,6 +119,7 @@ const createManagerFixture = (input: {
   }) as never;
   const activationRegistry = new AgentRunActivationRegistry(
     new AgentRunResourceManager({
+  turnFailureRecorder: NO_TURN_FAILURES,
       runFileChangeService,
       memoryRecorder, streamSequences: { attachToRun: vi.fn(() => vi.fn()) }, workJournalUpdater: { attachToRun: vi.fn(() => vi.fn()) },
       mcpServerInstances: { cleanupMcpServerInstancesForAgent: async () => undefined },

@@ -15,6 +15,7 @@ import { WorkJournalService } from "../../../src/agent-work-journal/services/wor
 import type { WorkJournalPackage } from "../../../src/agent-work-journal/domain/work-journal-models.js";
 import { makeRunDir, makeTempMemoryRoot, rotateActive, turnRecords, writeActive } from "../raw-trace-folder-fixtures.js";
 import { testExecutionProfile } from "../../fixtures/agent-run-execution-profile-fixtures.js";
+import { NO_TURN_FAILURES } from "../../helpers/turn-failure-fakes.js";
 
 const roots: string[] = [];
 afterEach(() => {
@@ -85,6 +86,7 @@ describe("WorkJournalRunUpdater (DS-001)", () => {
     const updater = new WorkJournalRunUpdater({ memoryRecorder: recorder, journalService: new WorkJournalService() });
     const run = createRun({ runtimeKind: RuntimeKind.CLAUDE_AGENT_SDK, memoryDir });
     const resources = new AgentRunResourceManager({
+  turnFailureRecorder: NO_TURN_FAILURES,
       runFileChangeService: { attachToRun: () => () => undefined },
       memoryRecorder: recorder, streamSequences: { attachToRun: vi.fn(() => vi.fn()) },
       workJournalUpdater: updater,
@@ -112,6 +114,7 @@ describe("WorkJournalRunUpdater (DS-001)", () => {
     const order: string[] = [];
     const sidecar = (name: string) => ({ attachToRun: () => { order.push(name); return () => undefined; } });
     new AgentRunResourceManager({
+  turnFailureRecorder: NO_TURN_FAILURES,
       runFileChangeService: sidecar("fileChanges"),
       memoryRecorder: sidecar("memoryRecorder"), streamSequences: { attachToRun: vi.fn(() => vi.fn()) },
       workJournalUpdater: sidecar("workJournal"),

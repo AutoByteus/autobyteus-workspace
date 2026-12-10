@@ -17,7 +17,7 @@ describe("required host owners", () => {
   it("the run supervisor names a missing remoteChannel or peerDiscovery", () => {
     const present = {} as never;
     const complete = {
-      memoryDir: "/tmp/memory", contextFilePathEnvironment: { appDataDir: "/tmp/app", baseUrl: "http://localhost:8000" },
+      memoryDir: "/tmp/memory", turnFailureStore: present, contextFilePathEnvironment: { appDataDir: "/tmp/app", baseUrl: "http://localhost:8000" },
       agentDefinitionService: present, agentTeamDefinitionService: present, agentOrgDefinitionService: present, definitionAdmissionService: present,
       workspaceManager: present, agentProviderFactoryBuilder: present, agentToolMcpSessionAuthorities: present,
       integrationRunAccess: null, providerRelayAccess: null, runPasses: null,

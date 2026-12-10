@@ -9,6 +9,7 @@ import { backgroundTasksRunningOf, buildAgentStatusPayload } from "../../agent-e
 import { serializePayload } from "./payload-serialization.js";
 import { resolveAgentRunErrorEvidence } from "../../agent-execution/domain/agent-run-error-evidence.js";
 import { parseSystemInstructionsSuppliedPayload } from "../../agent-execution/domain/system-instructions-supplied-event.js";
+import { readTurnFailedPayload } from "../../agent-execution/domain/turn-failure-payload.js";
 
 const normalizeStatusPayload = (payload: Record<string, unknown>): Record<string, unknown> => {
   return buildAgentStatusPayload({
@@ -83,7 +84,7 @@ const TIMED_MESSAGE_TYPES: ReadonlySet<ServerMessageType> = new Set([
   ServerMessageType.TOOL_EXECUTION_STARTED, ServerMessageType.TOOL_EXECUTION_SUCCEEDED,
   ServerMessageType.TOOL_EXECUTION_FAILED, ServerMessageType.TOOL_EXECUTION_INTERRUPTED, ServerMessageType.TOOL_LOG,
   ServerMessageType.SYSTEM_TASK_NOTIFICATION, ServerMessageType.INTER_AGENT_MESSAGE, ServerMessageType.USER_MESSAGE,
-  ServerMessageType.ERROR, ServerMessageType.COMPACTION_STATUS,
+  ServerMessageType.ERROR, ServerMessageType.COMPACTION_STATUS, ServerMessageType.TURN_FAILED,
 ]);
 
 /**
@@ -115,6 +116,11 @@ export class AgentRunEventMessageMapper {
         return new ServerMessage(ServerMessageType.TURN_COMPLETED, normalizeTurnPayload(payload));
       case AgentRunEventType.TURN_INTERRUPTED:
         return new ServerMessage(ServerMessageType.TURN_INTERRUPTED, normalizeTurnPayload(payload));
+      case AgentRunEventType.TURN_FAILED: {
+        const failed = readTurnFailedPayload(event);
+        if (!failed) throw new Error('Invalid turn failure event payload.');
+        return new ServerMessage(ServerMessageType.TURN_FAILED, { ...failed });
+      }
       case AgentRunEventType.SEGMENT_START:
         return new ServerMessage(ServerMessageType.SEGMENT_START, { id: payload.id, turn_id: payload.turn_id, segment_type: payload.segment_type, metadata: payload.metadata ?? null });
       case AgentRunEventType.SEGMENT_CONTENT:

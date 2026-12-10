@@ -108,6 +108,7 @@ export type AgentPresentationEvent =
   | Correlated<"TURN_STARTED", { turnId: string | null }>
   | Correlated<"TURN_COMPLETED", { turnId: string | null; reason: string | null }>
   | Correlated<"TURN_INTERRUPTED", { turnId: string | null; reason: string | null }>
+  | Correlated<"TURN_FAILED", { turnId: string; code: string; message: string; errorKind: "usage_limit" | null; runtimeKind: string; llmModelIdentifier: string }>
   | Correlated<"SEGMENT_START", { segmentId: string; turnId: string; segmentType: AgentSegmentType; metadata: JsonValue | null }>
   | Correlated<"SEGMENT_CONTENT", { segmentId: string; turnId: string; segmentType: AgentSegmentType; delta: string }>
   | Correlated<"SEGMENT_END", { segmentId: string; turnId: string; metadata: JsonValue | null; interrupted: boolean; reason: string | null; failed: boolean; error: string | null }>

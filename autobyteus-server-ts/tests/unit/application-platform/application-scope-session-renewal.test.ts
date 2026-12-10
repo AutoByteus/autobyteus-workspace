@@ -19,6 +19,7 @@ import {
 import { stubAgentToolMcpSessionAuthorities } from "../../helpers/agent-tool-mcp-run-sessions-stub.js";
 import { NO_APPLICATION_HOST } from "../../helpers/run-routing-fakes.js";
 import { noInputPreface, noLifecycleObserver } from "../../fixtures/agent-run-execution-profile-fixtures.js";
+import { TurnFailureStore } from "../../../src/agent-execution/turn-failures/turn-failure-store.js";
 
 vi.mock("../../../src/run-history/services/root-run-package-readiness-index.js", () => ({
   RootRunPackageReadinessIndex: class { assertAdmitted = async () => undefined; },
@@ -58,6 +59,7 @@ describe("an application's run whose saved Claude session is lost", () => {
     const authorities = stubAgentToolMcpSessionAuthorities();
     const current = supervisor = createProcessRunSupervisor({
       memoryDir,
+      turnFailureStore: new TurnFailureStore(),
       contextFilePathEnvironment: { appDataDir: path.join(memoryDir, "app-data"), baseUrl: "http://localhost:8000" },
       agentDefinitionService: { getAgentDefinitionById: EXISTING_AGENT_DEFINITIONS.getAgentDefinitionById, getDefinitionById: vi.fn(async () => null) } as never,
       agentTeamDefinitionService: { getDefinitionById: vi.fn(async () => null) } as never,

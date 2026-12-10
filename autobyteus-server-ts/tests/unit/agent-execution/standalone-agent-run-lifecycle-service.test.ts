@@ -21,6 +21,7 @@ import type { RuntimeSwitching } from "../../../src/agent-execution/domain/runti
 import { EXISTING_AGENT_DEFINITIONS, NO_ELIGIBLE_STANDALONE_RUNS, OFFERED_STORED_MODEL_CHECKS, OFFERED_STORED_MODEL_OFFER, OFFERED_STORED_MODELS } from "../../helpers/explicit-host-collaborators.js";
 import { factoriesOf, testExecutionProfile } from "../../fixtures/agent-run-execution-profile-fixtures.js";
 import { NO_ROUTED_RUNS } from "../../helpers/run-routing-fakes.js";
+import { NO_TURN_FAILURES } from "../../helpers/turn-failure-fakes.js";
 
 vi.mock("../../../src/run-history/services/root-run-package-readiness-index.js", () => ({
   RootRunPackageReadinessIndex: class { assertAdmitted = async () => undefined; },
@@ -840,6 +841,7 @@ describe("StandaloneAgentRunLifecycleService previous runtime release", () => {
     const memoryRecorder = { attachToRun: vi.fn(() => vi.fn()), onUserMessageForwarded: vi.fn() };
     const runSessions = { deactivateForRun: vi.fn(() => 0) };
     const activationRegistry = new AgentRunActivationRegistry(new AgentRunResourceManager({
+  turnFailureRecorder: NO_TURN_FAILURES,
       runFileChangeService: noop as never,
       memoryRecorder: memoryRecorder as never,
       streamSequences: { attachToRun: vi.fn(() => vi.fn()) },

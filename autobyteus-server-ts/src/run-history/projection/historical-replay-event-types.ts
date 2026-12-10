@@ -95,6 +95,23 @@ export interface HistoricalReplaySystemTaskNotificationEvent {
   ts: number | null;
 }
 
+/**
+ * A turn that ended with an error and without an answer (autobyteus-83): from the run's `turn_failures.jsonl`, placed in
+ * its turn's group at the end of the turn. `ts` is when it happened, in seconds like the traces' `ts`.
+ */
+export interface HistoricalReplayTurnFailureEvent {
+  eventId: string;
+  turnGroupId: string;
+  kind: "turn_failure";
+  turnId: string;
+  code: string;
+  message: string;
+  errorKind: "usage_limit" | null;
+  runtimeKind: string;
+  llmModelIdentifier: string;
+  ts: number;
+}
+
 export interface HistoricalReplaySystemInstructionEvent {
   eventId: string;
   kind: "system_instruction";
@@ -109,6 +126,7 @@ export type HistoricalReplayEvent =
   | HistoricalReplayToolEvent
   | HistoricalReplayCompactionEvent
   | HistoricalReplaySystemTaskNotificationEvent
+  | HistoricalReplayTurnFailureEvent
   | HistoricalReplaySystemInstructionEvent;
 
 export type EventMonitorReplayEvent = Exclude<

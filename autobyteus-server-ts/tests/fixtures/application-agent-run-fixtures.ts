@@ -11,6 +11,7 @@ import { RuntimeKind } from "../../src/runtime-management/runtime-kind-enum.js";
 import { AgentStreamSequences } from "../../src/services/agent-streaming/agent-stream-sequence.js";
 import { testExecutionProfile } from "./agent-run-execution-profile-fixtures.js";
 import { testBackendFactory } from "./agent-run-preparation-fixtures.js";
+import { NO_TURN_FAILURES } from "../helpers/turn-failure-fakes.js";
 
 /**
  * autobyteus-80: Lead Radar's working run on the node's one run machinery (General profile, Application profile attached),
@@ -74,6 +75,7 @@ export const runMachinery = () => {
   const manager = new AgentRunManager({
     general: testExecutionProfile({ kind: "general" }),
     activationRegistry: new AgentRunActivationRegistry(new AgentRunResourceManager({
+  turnFailureRecorder: NO_TURN_FAILURES,
       runFileChangeService: { attachToRun: () => () => undefined },
       memoryRecorder: { attachToRun: () => () => undefined, whenPersisted: async () => undefined } as never,
       streamSequences: sequences,

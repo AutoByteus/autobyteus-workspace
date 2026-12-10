@@ -31,6 +31,7 @@ import {
 import { UNUSED_IN_PLACE_SWITCH } from "../../../helpers/runtime-switch-fakes.js";
 import { stubAgentToolMcpSessionAuthorities } from "../../../helpers/agent-tool-mcp-run-sessions-stub.js";
 import { NO_APPLICATION_HOST } from "../../../helpers/run-routing-fakes.js";
+import { TurnFailureStore } from "../../../../src/agent-execution/turn-failures/turn-failure-store.js";
 
 vi.mock("../../../../src/run-history/services/root-run-package-readiness-index.js", () => ({
   RootRunPackageReadinessIndex: class { assertAdmitted = async () => undefined; },
@@ -138,6 +139,7 @@ describe("SR-016 (599): an Org unit whose saved runtime session is gone is renew
     const teamChangeNotices = new TeamChangeNoticeSource();
     return createProcessRunSupervisor({
       memoryDir: path.join(root, "memory"),
+      turnFailureStore: new TurnFailureStore(),
       contextFilePathEnvironment: { appDataDir: root, baseUrl: "http://localhost:8000" },
       agentDefinitionService: { getAgentDefinitionById: EXISTING_AGENT_DEFINITIONS.getAgentDefinitionById, getDefinitionById: vi.fn(async () => null) } as never,
       agentTeamDefinitionService: { getDefinitionById: vi.fn(async () => null) } as never,

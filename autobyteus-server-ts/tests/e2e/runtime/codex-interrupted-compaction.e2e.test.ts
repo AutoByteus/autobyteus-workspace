@@ -27,6 +27,7 @@ import { AgentRunViewProjectionService } from "../../../src/run-history/services
 import { startAgentToolsMcpTestHost } from "../../helpers/agent-tools-mcp-test-host.js";
 import { getAgentStreamSequences } from "../../../src/services/agent-streaming/agent-stream-sequence.js";
 import { factoriesOf, testExecutionProfile } from "../../fixtures/agent-run-execution-profile-fixtures.js";
+import { NO_TURN_FAILURES } from "../../helpers/turn-failure-fakes.js";
 
 // Live proof that an interrupted Codex automatic compaction is closed as failed (REQ-C01, AC-C01d)
 // through the real AgentRun, Codex backend, app server and memory recorder. As in probe C10, the app
@@ -99,6 +100,7 @@ describeLive("Codex interrupted compaction (live E2E)", () => {
         clientManager,
       ), agentTools.runSessions), claude: unusedBackendFactory, antigravity: unusedBackendFactory, grok: unusedBackendFactory, deepSeekHarness: unusedBackendFactory }), runSessions: deactivator }),
       activationRegistry: new AgentRunActivationRegistry(new AgentRunResourceManager({
+  turnFailureRecorder: NO_TURN_FAILURES,
         runFileChangeService: noopSidecar() as never,
         memoryRecorder: recorder,
         streamSequences: getAgentStreamSequences(),

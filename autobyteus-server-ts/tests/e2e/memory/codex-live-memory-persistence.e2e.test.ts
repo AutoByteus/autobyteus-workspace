@@ -33,6 +33,7 @@ import { RuntimeKind } from "../../../src/runtime-management/runtime-kind-enum.j
 import { startAgentToolsMcpTestHost } from "../../helpers/agent-tools-mcp-test-host.js";
 import { getAgentStreamSequences } from "../../../src/services/agent-streaming/agent-stream-sequence.js";
 import { factoriesOf, testExecutionProfile } from "../../fixtures/agent-run-execution-profile-fixtures.js";
+import { NO_TURN_FAILURES } from "../../helpers/turn-failure-fakes.js";
 
 const codexBinaryReady = spawnSync("codex", ["--version"], { stdio: "ignore" }).status === 0;
 const liveCodexTestsEnabled = process.env.RUN_CODEX_E2E === "1";
@@ -281,6 +282,7 @@ describeLiveCodexMemory("Codex live memory persistence e2e", () => {
     const deactivator = createNoopAgentToolMcpRunSessionDeactivator();
     const activationRegistry = new AgentRunActivationRegistry(
       new AgentRunResourceManager({
+  turnFailureRecorder: NO_TURN_FAILURES,
         runFileChangeService: createNoopSidecar() as never,
         memoryRecorder: recorder,
         streamSequences: getAgentStreamSequences(),
@@ -486,6 +488,7 @@ describeLiveCodexMemory("Codex live memory persistence e2e", () => {
     const deactivator = createNoopAgentToolMcpRunSessionDeactivator();
     const activationRegistry = new AgentRunActivationRegistry(
       new AgentRunResourceManager({
+  turnFailureRecorder: NO_TURN_FAILURES,
         runFileChangeService: createNoopSidecar() as never,
         memoryRecorder: recorder,
         streamSequences: getAgentStreamSequences(),
@@ -634,6 +637,7 @@ describeLiveCodexMemory("Codex live memory persistence e2e", () => {
     const deactivator = createNoopAgentToolMcpRunSessionDeactivator();
     const activationRegistry = new AgentRunActivationRegistry(
       new AgentRunResourceManager({
+  turnFailureRecorder: NO_TURN_FAILURES,
         runFileChangeService: createNoopSidecar() as never,
         memoryRecorder: recorder,
         streamSequences: getAgentStreamSequences(),

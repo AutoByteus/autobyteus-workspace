@@ -2,7 +2,9 @@ import path from "node:path";
 import { AgentMemoryService } from "../../../agent-memory/services/agent-memory-service.js";
 import { MemoryFileStore } from "../../../agent-memory/store/memory-file-store.js";
 import type { RunHistoryProvider, RunProjectionProviderInput } from "../run-projection-types.js";
+import { readTurnFailures } from "../../../agent-execution/turn-failures/turn-failure-records.js";
 import { buildHistoricalReplayEvents } from "../transformers/raw-trace-to-historical-replay-events.js";
+import { mergeTurnFailuresIntoReplay } from "../transformers/turn-failures-into-replay.js";
 import { readHistoryByTurns, type HistoryPageAt, type HistoryRead, type HistorySubject } from "../history-window.js";
 
 const asString = (value: unknown): string | null =>
@@ -27,7 +29,11 @@ export class LocalMemoryRunViewProjectionProvider implements RunHistoryProvider 
     const { memoryService, localRunId } = this.resolveMemorySource(input);
     const snapshot = memoryService.getChatRawTraceSnapshot(localRunId);
     return readHistoryByTurns({
-      replay: buildHistoricalReplayEvents(snapshot.rawTraces),
+      // The run's failed turns are its own file, not its agent's memory: each is placed at the end of its turn (autobyteus-83).
+      replay: mergeTurnFailuresIntoReplay(
+        buildHistoricalReplayEvents(snapshot.rawTraces),
+        readTurnFailures(memoryService.getRunDir(localRunId)),
+      ),
       subject: input.subject,
       generation: { device: snapshot.device, inode: snapshot.inode, manifestGeneration: snapshot.manifestGeneration },
       page: input.page ?? null,

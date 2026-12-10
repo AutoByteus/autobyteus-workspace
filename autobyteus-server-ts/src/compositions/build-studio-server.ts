@@ -1,4 +1,5 @@
 import { createCredentialProxyHost, type CredentialProxyHost } from "../credential-proxy/credential-proxy-host.js";
+import { TurnFailureStore } from "../agent-execution/turn-failures/turn-failure-store.js";
 import type { ListenAddress } from "../server-addressing/listen-address.js";
 import { composeRemoteFiles } from "./remote-files-composition.js";
 import { setProcessProviderRelayAccess } from "../credential-proxy/provider-relays/provider-relay-process-access.js";
@@ -222,6 +223,9 @@ export const buildStudioServer = async (input: {
     // autobyteus-448: the pending restart reminders, for the notice slot now and the restart resumer below.
     const restartReminders = new RestartReminderService({ recordPath: restartReminderRecordPath(input.appConfig.getAppDataDir()) });
     // autobyteus-646: the run event hub, its exhaustion view and the usage-limit detector (a run-lifecycle observer).
+    // The one writer of the runs' failed turns (autobyteus-83): the run resources store through it, and the continuation and
+    // Model Routing claim through it, so a failure is continued at most once.
+    const turnFailureStore = new TurnFailureStore();
     const runEvents = await composeRunEvents({ appDataDir: input.appConfig.getAppDataDir() });
     releaseRunEvents = runEvents.close;
     const runtimeHandoverNotices = new RuntimeHandoverNoticeService({
@@ -230,6 +234,7 @@ export const buildStudioServer = async (input: {
     });
     processRunSupervisor = createProcessRunSupervisor({
       memoryDir: input.appConfig.getMemoryDir(),
+      turnFailureStore,
       contextFilePathEnvironment,
       agentDefinitionService: hostDefinitionServices.agentDefinitionService,
       agentTeamDefinitionService: hostDefinitionServices.agentTeamDefinitionService,
