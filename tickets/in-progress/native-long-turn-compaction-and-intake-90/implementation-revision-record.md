@@ -7,7 +7,8 @@ The current code and `implementation-handoff.md` remain authoritative. This reco
 | Revision ID | Triggering Role / Report / Round | Finding IDs | Classification | Related Revision IDs | Result |
 | --- | --- | --- | --- | --- | --- |
 | IR-001 | Architecture Reviewer, `design-review-report.md`, ARCH-REV-003 pass; ARCH-REV-004 pass (SR-005, SR-006); SR-007 | N/A | `Initial Baseline` | SR-002, SR-004..SR-007, ARCH-REV-003, ARCH-REV-004 | Steps 1-5, SR-005 and Step 4a implemented; CRR-001 failed it (Local Fix) |
-| IR-002 | Code Reviewer, `code-review-report.md`, CRR-001 (Fail, 9.2) | CR-001..CR-006 | `Local Fix` | CRR-001; SR-007; ARCH-REV-004 | All six fixed and checked; to targeted code review |
+| IR-002 | Code Reviewer, `code-review-report.md`, CRR-001 (Fail, 9.2) | CR-001..CR-006 | `Local Fix` | CRR-001; SR-007; ARCH-REV-004 | All six fixed; CRR-002 resolved them and found CR-007 |
+| IR-003 | Code Reviewer, `code-review-report.md`, CRR-002 (Fail, 9.8) | CR-007 | `Local Fix` | CRR-002; SR-007 | Unused imports removed; to targeted code review of CR-007 |
 
 ## Revision Entries
 
@@ -56,3 +57,23 @@ The current code and `implementation-handoff.md` remain authoritative. This reco
 - Local validation and result: `implementation-handoff.md` "Checks Run", IMP-23..IMP-32 (suites, typechecks, contracts, guards, secrets scan; 23 mutations incl. new M18-M20 all caught). The first server typecheck and unit run found a missed caller of the removed `ingestToolIntent`, fixed in `1a8b6f3cb7`
 - Next recipient or routing: `/code_reviewer` (targeted delta review)
 - Remaining limitations or risks: the size message keeps the approved REQ-003 wording "Compacting it did not free enough room" also when no compaction ran; the branch is not updated with `personal`
+
+### IR-003 — CRR-002 local fix: unused imports in touched files
+
+- Triggering role, report path, and round: `/code_reviewer`, `code-review-report.md` (commit `32514ac7de`), CRR-002 (Fail, 9.8/10)
+- Triggering finding IDs: CR-007
+- Classification: `Local Fix`
+- Prior authoritative result: IR-002; CRR-002 resolved CR-001..CR-006 and failed on CR-007
+- Current authoritative result: fixed and checked. Code commit `cad6c0be93`
+- Related solution revision IDs: SR-007 (unchanged basis)
+- Related architecture-review revision IDs: ARCH-REV-004
+- Related code-review revision IDs: CRR-001, CRR-002
+- Related API/E2E revision IDs: N/A
+- Related delivery revision IDs: N/A
+- Why this implementation revision is recorded: the code review's Local Fix finding (Core Principle 17)
+- Approved behavior or requirement IDs affected: none (imports only; no behavior change)
+- Implementation delta: removed the imports `type PendingCompactionRequest` (its reader went in IR-002; the `export type` re-export stays) and `OPERATION_BOUNDARY_TRACE_TYPE` from `autobyteus-ts/src/memory/memory-manager.ts`, and `ShutdownRequestedEvent` from `autobyteus-ts/src/agent/runtime/agent-worker.ts`
+- Changed files or areas: the two files above
+- Local validation and result: `implementation-handoff.md` "Checks Run", IMP-33 (unused-name sweep of every touched `src` file in `autobyteus-ts` and the server: empty; before the fix it listed the three names) and IMP-34 (tsc 202, 0 in `src`; focused memory/agent tests 969/969)
+- Next recipient or routing: `/code_reviewer` (targeted delta review of CR-007)
+- Remaining limitations or risks: as IR-002 (REQ-003 wording when no compaction ran; 20 s waits in the seeded loop tests, for API/E2E to watch; the branch is not updated with `personal`)

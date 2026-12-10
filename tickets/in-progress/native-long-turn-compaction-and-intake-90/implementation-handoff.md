@@ -1,7 +1,7 @@
 # Implementation Handoff — autobyteus-90
 
-State: **IR-002: the CRR-001 Local Fix findings CR-001..CR-006 are fixed and checked.** Ready for the
-targeted code review. All five Change Sequence steps, SR-005 and Step 4a were implemented in IR-001. The design
+State: **IR-003: the CRR-002 Local Fix finding CR-007 (unused imports) is fixed and checked.** CR-001..CR-006
+(IR-002) were resolved in CRR-002. Ready for the targeted code review of CR-007. All five Change Sequence steps, SR-005 and Step 4a were implemented in IR-001. The design
 stands on its own (SR-007): no code from autobyteus-83 was copied or merged.
 
 ## Upstream Artifact Package
@@ -14,19 +14,19 @@ stands on its own (SR-007): no code from autobyteus-83 was copied or merged.
 - Supplemental task artifacts: `probes/`, `follow-ups.md`
 - Design review report: `.../native-long-turn-compaction-and-intake-90/design-review-report.md`
 - Architecture review revision record: `.../native-long-turn-compaction-and-intake-90/architecture-review-revision-record.md`
-- Triggering rework report, revision record, or evidence: `.../native-long-turn-compaction-and-intake-90/code-review-report.md` and `code-review-revision-record.md` (CRR-001, Fail, Local Fix; commit `045d64c8ae`)
+- Triggering rework report, revision record, or evidence: `.../native-long-turn-compaction-and-intake-90/code-review-report.md` and `code-review-revision-record.md` (CRR-002, Fail, Local Fix, CR-007; commit `32514ac7de`. Before it: CRR-001, commit `045d64c8ae`)
 
 ## Current Implementation Summary
 
 - Implementation cycle: `Local Fix`
 - Implementation revision record: `.../native-long-turn-compaction-and-intake-90/implementation-revision-record.md`
-- Current implementation revision ID: `IR-002` (prior: IR-001)
+- Current implementation revision ID: `IR-003` (prior: IR-002, IR-001)
 - Related solution revision IDs: SR-002 (requirements), SR-004 (design), SR-005 (summary input bound), SR-006 (REQ-013, failed-call input rule), SR-007 (no dependency on 83)
 - Related architecture-review revision IDs: ARCH-REV-003, ARCH-REV-004
-- Related code-review revision IDs: CRR-001
+- Related code-review revision IDs: CRR-001, CRR-002
 - Related API/E2E revision IDs: N/A
 - Related delivery revision IDs: N/A
-- Triggering finding IDs: CR-001, CR-002, CR-003, CR-004, CR-005, CR-006
+- Triggering finding IDs: CR-007 (IR-003); CR-001..CR-006 (IR-002)
 
 Commits on `codex/compaction-target-unattainable-recovery` (base `3c3c1dc497`), code first:
 
@@ -49,6 +49,7 @@ Commits on `codex/compaction-target-unattainable-recovery` (base `3c3c1dc497`), 
 | `1a8b6f3cb7` | IR-002: a server unit test still called the removed `ingestToolIntent` (found by IMP-26/IMP-27) |
 | `4cbd4ea9b1` | IR-002: loop test for compaction on with no token budget (mutation M19 survived without it) |
 | `5a76876c70` | IR-002: longer turn-end waits for the seeded size-refusal loop tests (timed out once in a loaded batch) |
+| `cad6c0be93` | IR-003, CRR-002 CR-007: unused imports removed from `memory-manager.ts` and `agent-worker.ts` |
 
 What the code does now:
 
@@ -205,7 +206,7 @@ Design deviations and refinements decided during implementation (each keeps the 
 
 - Backward-compatibility mechanisms introduced: `None`
 - Legacy old-behavior retained in scope: `No` (the native "append unsupported" branch and its test are removed)
-- Dead code in the touched files and modules removed (Core Principle 17): `Yes` (next-turn recovery, turn-admission policy, `claimFirstMatching`, `didCompact`, `isTurnContinuation`, `minRecentNaturalUnits`, `delivery`, uncertain recovery dispatch, `inputRawTraceIds` on the assembly identity; IR-002: `requirePending`, `getPendingCompactionRequest`, `ingestToolIntent`, `ingestToolResult`, `projectWithLatestCalibration`, `contextWindowExceededMessage`, and the coordinator's `getPending`, which lost its only product caller with `getPendingCompactionRequest`)
+- Dead code in the touched files and modules removed (Core Principle 17): `Yes` (next-turn recovery, turn-admission policy, `claimFirstMatching`, `didCompact`, `isTurnContinuation`, `minRecentNaturalUnits`, `delivery`, uncertain recovery dispatch, `inputRawTraceIds` on the assembly identity; IR-002: `requirePending`, `getPendingCompactionRequest`, `ingestToolIntent`, `ingestToolResult`, `projectWithLatestCalibration`, `contextWindowExceededMessage`, and the coordinator's `getPending`, which lost its only product caller with `getPendingCompactionRequest`; IR-003 (CR-007): the unused imports `PendingCompactionRequest` and `OPERATION_BOUNDARY_TRACE_TYPE` in `memory-manager.ts` and `ShutdownRequestedEvent` in `agent-worker.ts`. A `--noUnusedLocals --noUnusedParameters` sweep of every touched `src` file in `autobyteus-ts` and the server is now empty: IMP-33)
 - Dead code found elsewhere, added to `follow-ups.md`: None
 - Shared structures remain tight: `Yes` (`LlmRequestRestoreOptions` replaces the provenance type; `AcceptedRequestInput` is two fields)
 - Canonical shared design guidance was reapplied during implementation: `Yes`
@@ -231,7 +232,8 @@ Evidence in `evidence/` of the ticket folder; each file has a header (check id, 
 date). Environment for all: Linux container (root), pnpm 10.28.2, scripted LLMs, no provider keys. IMP-01..IMP-12
 are the Steps 1-3 round; the rows that later changes reached were rerun as IMP-09b and IMP-13..IMP-22.
 IMP-23..IMP-32 are the IR-002 round (CRR-001 fixes); they supersede IMP-09b, IMP-11 and IMP-13..IMP-21. No web
-source or web spec changed in IR-002, so IMP-22 is reused.
+source or web spec changed in IR-002, so IMP-22 is reused. IMP-33 and IMP-34 are the IR-003 round (CR-007, imports
+only): the other IR-002 rows still hold.
 
 | Check ID | Command Or Steps | Commit Tested | Environment | Code It Exercises | Behavior / Criteria IDs | Result | Evidence Files | Look For |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -258,6 +260,8 @@ source or web spec changed in IR-002, so IMP-22 is reused.
 | IMP-30 | every mutation of IMP-09b and IMP-20 rerun, plus M18 runner resends without a requested compaction, M19 refusal claims a compaction without a token budget, M20 projection ignores the calibration | `5a76876c70` | as above | planner, coordinator, boundary, estimate/projection, recovery, assembler, `llm-phase.ts`, runner, intake, server gate and backend | AC-001, AC-003..AC-008, AC-010, AC-012, CR-002, CR-004 | Pass (23 mutations, every one caught) | `IMP-30-mutation-checks-r2.log` | each `== ` line `exit=1` |
 | IMP-31 | `npx vitest run` loop, runner, intake, projection, planner, output-limit flow, `tests/unit/{agent,memory,llm}`, `tests/integration/memory` | `5a76876c70` | as above | the files IR-002 changed or that cover them | AC-001, AC-003, AC-008, AC-010, AC-012, CR-002..CR-004 | Pass | `IMP-31-autobyteus-ts-focused-r2.log` | `Tests  1576 passed (1576)` |
 | IMP-32 | `scripts/check_secrets.sh 3c3c1dc497..HEAD` | `5a76876c70` | as above | every branch commit | — | Pass | `IMP-32-secrets-scan-r2.log` | `secret gate: PASS (no secrets found)` |
+| IMP-33 | `tsc --noEmit --noUnusedLocals --noUnusedParameters` filtered to the `src` files the branch touched (`autobyteus-ts` with `tsconfig.json`, server with `tsconfig.build.json`) | `cad6c0be93` | as above | 38 `autobyteus-ts` and 8 server touched files | CR-007 | Pass (before the fix it listed exactly the three CR-007 names) | `IMP-33-unused-names-sweep-r3.log` | both `hits in touched files: 0` |
+| IMP-34 | `tsc --noEmit` in `autobyteus-ts`; `npx vitest run tests/unit/memory tests/unit/agent` + loop + `tests/integration/memory` | `cad6c0be93` | as above | `memory-manager.ts`, `agent-worker.ts` and their callers | CR-007 | Pass | `IMP-34-autobyteus-ts-tsc-and-focused-r3.log` | `errors: 202`, `errors in src: 0`; `Tests  969 passed (969)` |
 
 Superseded and kept for history: IMP-01..IMP-07, IMP-09, IMP-10, IMP-12; and, by IMP-23..IMP-32, the round-1 rows
 IMP-09b, IMP-11, IMP-13..IMP-21 above.
