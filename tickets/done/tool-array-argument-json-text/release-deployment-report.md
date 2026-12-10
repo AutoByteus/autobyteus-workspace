@@ -81,19 +81,20 @@ None: no release. No version bump, tag or release commit.
 
 - Bootstrap context source: `RELEASE.md` "Finalization Target" (remote `origin`, branch `personal`, `--no-ff`)
 - Ticket branch: `codex/tool-array-argument-json-text` (head before delivery `0962319ea9`, API/E2E's commit; 14 commits ahead of `origin/personal`, none pushed)
-- Ticket branch commit result: see the filled-in record at the end of this file (Finalization Record)
-- Ticket branch push result: `Not required` by the guide (deviation above)
+- Ticket branch commit result: `Completed`: `10e5f4ed30` (docs sync, handoff summary, reports, release notes, ticket archived to `tickets/done/`), 15 commits ahead of `origin/personal`
+- Ticket branch push result: `Not required` by the guide (deviation above); the ticket branch stays local
 - Finalization target remote: `origin`
 - Finalization target branch: `personal`
-- Target advanced after verification / acceptance: see the Finalization Record
-- Delivery-owned edits protected before re-integration: see the Finalization Record
-- Re-integration before final merge result: see the Finalization Record
-- Target branch update result: see the Finalization Record
-- Merge into target result: see the Finalization Record
-- Push target branch result: see the Finalization Record
-- User's checkout of the target branch (path): `/home/autobyteus/workspace/autobyteus-workspace`; see the Finalization Record
-- Repository finalization status: see the Finalization Record
-- Blocker (if applicable): none so far
+- Target advanced after verification / acceptance: `No` (`0d5ff8db68` at every check: the start of delivery, before the archive commit, before the merge push; `git ls-remote origin personal`)
+- Delivery-owned edits protected before re-integration: `Not needed` (no re-integration)
+- Re-integration before final merge result: `Not needed` (target unchanged)
+- Target branch update result: `Completed`: `finalize/tool-array-argument-json-text` created from `origin/personal` `0d5ff8db68`
+- Merge into target result: `Completed`: `5bb7744f82` (`git merge --no-ff`, "merge: JSON text for list and object tool arguments, plain refusals (autobyteus-88)"); its tree equals the ticket branch's (`git diff` between them is empty)
+- Gates before the push: secret gate on the ticket branch (15 commits) and on the merged state (16 commits): `PASS (no secrets found)` (gitleaks 8.30.1 from `/root/.local/bin`); `python3 scripts/check_repository_artifact_hygiene.py` passed both times (116006 tracked files)
+- Push target branch result: `Completed`: `0d5ff8db68..5bb7744f82`, `origin/personal` confirmed with `git ls-remote`
+- User's checkout of the target branch (path): `Updated to 5bb7744f82`: `/home/autobyteus/workspace/autobyteus-workspace`, on `personal` at `5aa4842d0e` before, no commits the remote lacks, `git merge --ff-only origin/personal` (49 commits behind, now equal); nothing stashed, reset or checked out there
+- Repository finalization status: `Completed` (this record's own commit is pushed after it is written; see Final Status)
+- Blocker (if applicable): none
 
 ## Release / Publication / Deployment
 
@@ -113,7 +114,11 @@ None: no release. No version bump, tag or release commit.
 
 ## Post-Finalization Cleanup
 
-See the Finalization Record at the end of this file.
+- Done after this record is pushed (the record is the last write to the ticket worktree); the terminal message states the results:
+  - ticket worktree `/home/autobyteus/workspace/.codex/worktrees/tool-array-argument-json-text` (delivery worked in it), removed from the main checkout with `git worktree remove`, then `git worktree prune`;
+  - local branches `codex/tool-array-argument-json-text` and `finalize/tool-array-argument-json-text` (both merged into `personal`); no remote branch exists;
+  - untracked build output (`*/dist/`) in that worktree goes with it; API/E2E's and implementation's temporary folders under `/tmp` are theirs.
+- Blocker (if applicable): none
 
 ## Escalation / Reroute (Use Only If Final Handoff Cannot Complete)
 
@@ -138,7 +143,7 @@ None: the repository deploys no service from this change; users receive it with 
 
 ## Verification Checks
 
-- Before each push to `personal`: `scripts/check_secrets.sh` on the ticket-branch range (`origin/personal..HEAD`) and on the merged state; `python3 scripts/check_repository_artifact_hygiene.py` (committed names and paths work on every operating system; the evidence files have no `:` in their names). Results in the Finalization Record.
+- Before each push to `personal`: `scripts/check_secrets.sh` on the ticket-branch range (`origin/personal..HEAD`) and on the merged state; `python3 scripts/check_repository_artifact_hygiene.py` (committed names and paths work on every operating system; the evidence files have no `:` in their names). Results in Repository Finalization.
 - No build input changed in the diff (`git diff --name-only origin/personal HEAD` holds no `package.json`, lockfile, `tsconfig`, `scripts/` or `.github/` path), so no fresh-start build applies (TESTING.md).
 - The checks before tagging (`check_licensing.py`, `release_smoke.py`, extension and listing checks) belong to a tag; none is cut. `check_licensing.py` ran anyway on the ticket branch: `Licensing is consistent.`
 
@@ -150,14 +155,10 @@ None: the repository deploys no service from this change; users receive it with 
 ## Final Status
 
 - Verification complete (from the evidence, or the user's check where needed): `Yes`
-- Repository finalization complete: see the Finalization Record
+- Repository finalization complete: `Yes` (`personal` at `5bb7744f82` plus this record's commit)
 - Applicable release/deployment/rollout complete or not required: `Yes` (not required: no release)
-- Applicable safe cleanup complete or not required: see the Finalization Record
+- Applicable safe cleanup complete or not required: done right after this record's push (results in the terminal message)
 - Unresolved blocker: `None`
-- Successful terminal package eligible for return: see the Finalization Record
-- Terminal package sent to the Solution Designer: see the Finalization Record
-- Terminal message/reference: see the Finalization Record
-
-## Finalization Record
-
-(Filled in after the merge and the push, in the record commit that follows them.)
+- Successful terminal package eligible for return: `Yes`
+- Terminal package sent to the Solution Designer: `Yes` (sent after the cleanup; the message is the reference)
+- Terminal message/reference: the `Delivery Completed` message from `/delivery_engineer` to `/solution_designer` for `tool-array-argument-json-text`
