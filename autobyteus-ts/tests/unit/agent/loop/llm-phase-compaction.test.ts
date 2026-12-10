@@ -18,7 +18,7 @@ import { WorkingContext } from '../../../../src/memory/working-context.js';
 
 const acceptedPlanningBudget = () => resolveCompactionPlanningBudget(
   { inputBudget: 5_000, triggerThresholdTokens: 1_000 },
-  1_200,
+  1_200, { messageEstimateTokens: 0, requestOverheadTokens: 0 },
 );
 
 const buildHarness = (
@@ -128,6 +128,7 @@ describe('evaluateLlmPhaseCompaction prompt-token observations', () => {
     expect(evaluateLlmPhaseCompaction({
       ...harness,
       tokenUsage,
+      requestEstimate: { messageEstimateTokens: 0, requestOverheadTokens: 0 },
       observedPromptTokens: null,
       activeTurnId: 'turn-missing',
     })).toBeNull();
@@ -153,6 +154,7 @@ describe('evaluateLlmPhaseCompaction prompt-token observations', () => {
     expect(evaluateLlmPhaseCompaction({
       ...harness,
       tokenUsage,
+      requestEstimate: { messageEstimateTokens: 0, requestOverheadTokens: 0 },
       observedPromptTokens: 0,
       activeTurnId: 'turn-zero',
     })).toMatchObject({ kind: 'reset' });

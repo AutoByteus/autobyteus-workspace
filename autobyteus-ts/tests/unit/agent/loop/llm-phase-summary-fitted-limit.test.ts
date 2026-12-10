@@ -10,6 +10,7 @@ import { ChunkResponse, CompleteResponse } from '../../../../src/llm/utils/respo
 import { LlmPhaseSummaryPort } from '../../../../src/agent/loop/llm-phase-summary-port.js';
 import { resolveLlmRequestCapacity } from '../../../../src/agent/token-budget.js';
 import { COMPACTION_SUMMARY_INSTRUCTION, COMPACTION_SUMMARY_PROMPT } from '../../../../src/memory/compaction/compaction-summary-prompt.js';
+import { UNCALIBRATED_BUDGET } from '../../../helpers/uncalibrated-planning-budget.js';
 
 /**
  * The input estimate `E` of a request is set exactly per case. The port uses this one estimator
@@ -19,6 +20,8 @@ const estimate = vi.hoisted(() => ({ tokens: 0 }));
 vi.mock('../../../../src/memory/compaction/message-budget-strategy.js', async (importOriginal) => ({
   ...(await importOriginal<typeof import('../../../../src/memory/compaction/message-budget-strategy.js')>()),
   estimateMessagesTokens: vi.fn(() => estimate.tokens),
+  // The port's calibrated estimate; these cases are uncalibrated (scale 1).
+  calibratedMessagesTokens: vi.fn(() => estimate.tokens),
 }));
 
 class RecordingLLM extends BaseLLM {
@@ -45,7 +48,7 @@ const opus = (maxTokens: number) => {
 const portFor = (llm: RecordingLLM) => new LlmPhaseSummaryPort({
   agentId: 'agent', llm, tools: [], notifier: null, requestCapacity: resolveLlmRequestCapacity(llm.model, llm.config),
 });
-const identity = { operationId: 'op_1', executionTurnId: 'turn_1', attempt: 3 };
+const identity = { operationId: 'op_1', executionTurnId: 'turn_1', attempt: 3, budget: UNCALIBRATED_BUDGET };
 const conversation = [new Message(MessageRole.SYSTEM, { content: 'system' }), new Message(MessageRole.USER, { content: 'task' })];
 const sentLimit = (llm: RecordingLLM) => llm.options.at(-1)!.maxOutputTokens;
 
@@ -90,7 +93,7 @@ describe('summary output limit fitted to each request (SR-010, design Intended C
     expect(resolveLlmRequestCapacity(llm.model, llm.config)!.inputBudget).toBe(998_720);
     estimate.tokens = 990_000;
     // Between context − L − margin (983,360) and the agent budget: still the cached request (SR-009 dropped it to the fallback).
-    expect(port.fitsInputBudget(conversation, COMPACTION_SUMMARY_INSTRUCTION)).toBe(true);
+    expect(port.fitsInputBudget(conversation, COMPACTION_SUMMARY_INSTRUCTION, UNCALIBRATED_BUDGET)).toBe(true);
     await port.requestCachedSummary(conversation, COMPACTION_SUMMARY_INSTRUCTION, { ...identity, attempt: 1 }, new AbortController().signal);
     expect(sentLimit(llm)).toBe(9744);
   });
@@ -99,9 +102,9 @@ describe('summary output limit fitted to each request (SR-010, design Intended C
     const llm = ollama(8192, 1024);
     const port = portFor(llm);
     estimate.tokens = 6912;
-    expect(port.fitsInputBudget(conversation, COMPACTION_SUMMARY_INSTRUCTION)).toBe(true);
+    expect(port.fitsInputBudget(conversation, COMPACTION_SUMMARY_INSTRUCTION, UNCALIBRATED_BUDGET)).toBe(true);
     estimate.tokens = 6913;
-    expect(port.fitsInputBudget(conversation, COMPACTION_SUMMARY_INSTRUCTION)).toBe(false);
+    expect(port.fitsInputBudget(conversation, COMPACTION_SUMMARY_INSTRUCTION, UNCALIBRATED_BUDGET)).toBe(false);
     estimate.tokens = 4000;
     await port.requestCachedSummary(conversation, COMPACTION_SUMMARY_INSTRUCTION, { ...identity, attempt: 1 }, new AbortController().signal);
     expect(sentLimit(llm)).toBe(2048);
@@ -115,9 +118,9 @@ describe('summary output limit fitted to each request (SR-010, design Intended C
     expect(toolTokens).toBeGreaterThan(900);
     // Without the tools both would fit and send the full 2,048; with them the decision and the limit both move.
     estimate.tokens = 6912 - toolTokens + 1;
-    expect(port.fitsInputBudget(conversation, COMPACTION_SUMMARY_INSTRUCTION)).toBe(false);
+    expect(port.fitsInputBudget(conversation, COMPACTION_SUMMARY_INSTRUCTION, UNCALIBRATED_BUDGET)).toBe(false);
     estimate.tokens = 5500;
-    expect(port.fitsInputBudget(conversation, COMPACTION_SUMMARY_INSTRUCTION)).toBe(true);
+    expect(port.fitsInputBudget(conversation, COMPACTION_SUMMARY_INSTRUCTION, UNCALIBRATED_BUDGET)).toBe(true);
     await port.requestCachedSummary(conversation, COMPACTION_SUMMARY_INSTRUCTION, { ...identity, attempt: 1 }, new AbortController().signal);
     expect(sentLimit(llm)).toBe(8192 - 5500 - toolTokens - 256);
     expect(sentLimit(llm)).toBeLessThan(2048);

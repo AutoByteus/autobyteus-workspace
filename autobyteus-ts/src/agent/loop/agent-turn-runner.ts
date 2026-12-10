@@ -170,7 +170,6 @@ export class AgentTurnRunner {
       return { kind: 'completed', outcome: await this.completeWithOutputLimitExhausted(outcome.outputTokenLimit) };
     }
     this.recordOutputLimitRecoveryNote(outcome);
-    this.turn.beginContinuation();
     // Built here, not by the input pipeline: no processors and no user-message notification.
     // The source event is carried only for the type and is not re-applied as a status event.
     return { kind: 'continue', nextInput: { llmUserMessage: null, turnId: this.turn.turnId, sourceEvent: previousInput.sourceEvent } };
@@ -235,7 +234,6 @@ export class AgentTurnRunner {
       source: 'native_api_ordered_batch'
     });
     const continuationInput = this.continuationInputBuilder.build(processedResults, turnId);
-    this.turn.beginContinuation();
     const nextInput = await this.inputPipeline.processToolContinuation(
       continuationInput,
       this.context,

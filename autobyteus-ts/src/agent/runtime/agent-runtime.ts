@@ -86,10 +86,6 @@ export class AgentRuntime {
     return this.context.state.compactionRecovery!.authorize(input);
   }
 
-  revokeUnusedCompactionRetry(input: CompactionRetryRequest): 'revoked' | 'stale' | 'in_use' {
-    return this.context.state.compactionRecovery!.revokeUnused(input);
-  }
-
   async postToolApprovalEvent(event: ToolExecutionApprovalEvent): Promise<PostToolApprovalResult> {
     const agentId = this.context.agentId;
     if (!this.worker || !this.worker.isAlive() || this.worker.isStopping()) {
@@ -180,7 +176,6 @@ export class AgentRuntime {
     const reason = normalizeInterruptReason(options.reason);
     const activeTurn = this.context.state.activeTurn;
 
-    if (!activeTurn) this.context.state.compactionRecovery?.revoke();
     if (!this.worker.isAlive() || !activeTurn) {
       return {
         accepted: false,

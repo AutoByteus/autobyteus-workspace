@@ -4,6 +4,7 @@ import { CompactionSummarizer, CACHED_SUMMARY_ATTEMPTS, TRANSCRIPT_SUMMARY_ATTEM
 import { COMPACTION_SUMMARY_INSTRUCTION, COMPACTION_SUMMARY_PROMPT } from '../../../src/memory/compaction/compaction-summary-prompt.js';
 import { COMPACTION_SUMMARY_HEADINGS } from '../../../src/memory/compaction/compaction-summary-parser.js';
 import { CompactionInvocationError, type CompactionSummaryMode } from '../../../src/memory/compaction/compaction-execution.js';
+import { resolveCompactionPlanningBudget } from '../../../src/memory/compaction/compaction-planning-budget.js';
 import type { ConversationSummaryPort, SummaryAttemptResult, SummaryRequestIdentity } from '../../../src/memory/compaction/conversation-summary-port.js';
 
 const body = COMPACTION_SUMMARY_HEADINGS.map(h => `## ${h}\n- Keep /repo/check.ts; approval pending.`).join('\n\n');
@@ -14,6 +15,8 @@ const baseline = [
   new Message(MessageRole.ASSISTANT, { content: 'Done so far' }),
 ];
 const transcript = 'rendered compactable history';
+const budget = resolveCompactionPlanningBudget({ inputBudget: 10_000, triggerThresholdTokens: 8_000 }, 0,
+  { messageEstimateTokens: 0, requestOverheadTokens: 0 });
 
 const result = (mode: CompactionSummaryMode, content: string, extra: Partial<SummaryAttemptResult> = {}): SummaryAttemptResult => ({
   content, hasToolCalls: false,
@@ -34,7 +37,7 @@ const run = (port: ConversationSummaryPort, signal = new AbortController().signa
   const waits: number[] = [];
   const observe = vi.fn();
   const summarizer = new CompactionSummarizer(port, async (ms, waitSignal) => { waits.push(ms); waitSignal.throwIfAborted(); });
-  const promise = summarizer.summarize({ baselineMessages: baseline, transcriptContent: transcript, operationId: 'op_1', executionTurnId: 'turn_7', signal, observe });
+  const promise = summarizer.summarize({ baselineMessages: baseline, transcriptContent: transcript, operationId: 'op_1', executionTurnId: 'turn_7', budget, signal, observe });
   return { promise, waits, observe };
 };
 
@@ -43,12 +46,12 @@ describe('CompactionSummarizer', () => {
     const port = fakePort();
     const { promise, observe } = run(port);
     await expect(promise).resolves.toBe(body);
-    expect(port.fitsInputBudget).toHaveBeenCalledWith(baseline, COMPACTION_SUMMARY_INSTRUCTION);
+    expect(port.fitsInputBudget).toHaveBeenCalledWith(baseline, COMPACTION_SUMMARY_INSTRUCTION, budget);
     expect(port.requestCachedSummary).toHaveBeenCalledOnce();
     const [messages, instruction, identity] = port.requestCachedSummary.mock.calls[0]!;
     expect(messages).toBe(baseline);
     expect(instruction).toBe(COMPACTION_SUMMARY_INSTRUCTION);
-    expect(identity).toEqual({ operationId: 'op_1', executionTurnId: 'turn_7', attempt: 1 });
+    expect(identity).toEqual({ operationId: 'op_1', executionTurnId: 'turn_7', attempt: 1, budget });
     expect(port.requestTranscriptSummary).not.toHaveBeenCalled();
     expect(observe.mock.calls.map(([event]) => [event.attempt, event.mode, event.outcome])).toEqual([[1, 'cached', 'started'], [1, 'cached', 'succeeded']]);
   });
@@ -182,7 +185,7 @@ describe('CompactionSummarizer', () => {
     const controller = new AbortController();
     const port = fakePort({ fitsInputBudget: vi.fn(() => false), requestTranscriptSummary: vi.fn(async () => { throw new Error('API'); }) });
     const summarizer = new CompactionSummarizer(port, async (_ms, signal) => { controller.abort(); signal.throwIfAborted(); });
-    await expect(summarizer.summarize({ baselineMessages: baseline, transcriptContent: transcript, operationId: 'op', executionTurnId: 't', signal: controller.signal }))
+    await expect(summarizer.summarize({ baselineMessages: baseline, transcriptContent: transcript, operationId: 'op', executionTurnId: 't', budget, signal: controller.signal }))
       .rejects.toThrow();
     expect(port.requestTranscriptSummary).toHaveBeenCalledOnce();
   });
@@ -190,7 +193,7 @@ describe('CompactionSummarizer', () => {
   it('treats observer failures as diagnostic only', async () => {
     const port = fakePort();
     const summarizer = new CompactionSummarizer(port);
-    await expect(summarizer.summarize({ baselineMessages: baseline, transcriptContent: transcript, operationId: 'op', executionTurnId: 't',
+    await expect(summarizer.summarize({ baselineMessages: baseline, transcriptContent: transcript, operationId: 'op', executionTurnId: 't', budget,
       signal: new AbortController().signal, observe: () => { throw new Error('observer'); } })).resolves.toBe(body);
   });
 });

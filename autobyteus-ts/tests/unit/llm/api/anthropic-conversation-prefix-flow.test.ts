@@ -21,6 +21,7 @@ import {
   WorkingContextSnapshotBootstrapper,
 } from '../../../../src/memory/restore/working-context-snapshot-bootstrapper.js';
 import { providerApiKeyResolver } from '../../provider-api-key-resolver-test-helpers.js';
+import { assembleTestRequest } from '../../../helpers/assemble-test-request.js';
 
 // The real native path for one agent: MemoryManager -> LLMRequestAssembler -> AnthropicLLM.
 // Only the Anthropic SDK client is substituted, so the captured bodies are the real requests.
@@ -68,10 +69,10 @@ class Agent {
     }
   }
 
-  async prepare(turnId: string, input: string | null, tools: typeof toolsV1, isTurnContinuation = input === null): Promise<RequestPackage> {
-    return new LLMRequestAssembler(this.memory).prepareRequest(
+  async prepare(turnId: string, input: string | null, tools: typeof toolsV1): Promise<RequestPackage> {
+    return assembleTestRequest(new LLMRequestAssembler(this.memory),
       input === null ? null : new LLMUserMessage({ content: input }),
-      { turnId, requestId: `${turnId}:llm:${++this.requestCount}`, isTurnContinuation, signal: new AbortController().signal },
+      { turnId, requestId: `${turnId}:llm:${++this.requestCount}` },
       SYSTEM_PROMPT,
       tools,
     );

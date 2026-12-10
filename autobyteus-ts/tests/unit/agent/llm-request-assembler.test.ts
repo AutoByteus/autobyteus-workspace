@@ -1,5 +1,4 @@
 import { describe, expect, it, vi } from 'vitest';
-import { CompactionPreparationError } from '../../../src/agent/compaction/compaction-preparation-error.js';
 import { LLMRequestAssembler } from '../../../src/agent/llm-request-assembler.js';
 import { computeLlmRequestPrefixDigest } from '../../../src/agent/llm-request-prefix-digest.js';
 import { Message, MessageRole, ToolCallPayload, ToolResultPayload } from '../../../src/llm/utils/messages.js';
@@ -12,6 +11,7 @@ import { LLMUserMessage } from '../../../src/llm/user-message.js';
 import { CompleteResponse } from '../../../src/llm/utils/response-types.js';
 import { ToolInvocation } from '../../../src/agent/tool-invocation.js';
 import { ToolResultEvent } from '../../../src/agent/events/agent-events.js';
+import { assembleTestRequest } from '../../helpers/assemble-test-request.js';
 
 import fs from 'node:fs';
 import os from 'node:os';
@@ -60,40 +60,20 @@ class FakeMemoryManager {
 }
 
 describe('LLMRequestAssembler', () => {
-  it('defers pending compaction during a same-turn continuation', async () => {
-    const memoryManager = new FakeMemoryManager();
-    const executor = { executeIfAuthorized: vi.fn(async () => true) };
-    const assembler = new LLMRequestAssembler(memoryManager as any, executor as any);
-    const request = await assembler.prepareRequest(null, {
-      turnId: 'turn_tool', requestId: 'turn_tool:llm:2', isTurnContinuation: true,
-    } as any, undefined, []);
-    expect(request.didCompact).toBe(false);
-    expect(executor.executeIfAuthorized).not.toHaveBeenCalled();
-    // The prefix-binding guard still runs: tool definitions can change mid tool cycle.
-    expect(memoryManager.bindRetainedReasoningToRequestPrefix).toHaveBeenCalledTimes(1);
-  });
-
   it('binds retained reasoning to the request prefix before compaction and again before the recovery checkpoint', async () => {
     const memoryManager = new FakeMemoryManager();
-    const executor = {
-      executeIfAuthorized: vi.fn(async () => {
-        memoryManager.replaceWorkingContext(new WorkingContext([
-          new Message(MessageRole.SYSTEM, { content: 'System prompt' }),
-          new Message(MessageRole.SYSTEM, { content: 'Carried note' }),
-          new Message(MessageRole.USER, { content: 'Earlier progress' }),
-        ]));
-        return true;
-      }),
-    };
+    const compaction = vi.fn(() => memoryManager.replaceWorkingContext(new WorkingContext([
+      new Message(MessageRole.SYSTEM, { content: 'System prompt' }),
+      new Message(MessageRole.SYSTEM, { content: 'Carried note' }),
+      new Message(MessageRole.USER, { content: 'Earlier progress' }),
+    ])));
     const tools = [{ name: 'read_file', description: 'Read a file', input_schema: { type: 'object' } }];
-    const assembler = new LLMRequestAssembler(memoryManager as any, executor as any);
+    const assembler = new LLMRequestAssembler(memoryManager as any);
 
-    const request = await assembler.prepareRequest(
-      new LLMUserMessage({ content: 'next' }),
-      { turnId: 'turn_bind', requestId: 'turn_bind:llm:1' } as any,
-      'System prompt',
-      tools,
-    );
+    assembler.prepareForRequest(tools, 'System prompt');
+    compaction(); // LlmPhase runs the boundary's compaction step between the two.
+    const request = await assembler.assembleRequest(
+      new LLMUserMessage({ content: 'next' }), { turnId: 'turn_bind', requestId: 'turn_bind:llm:1' }, tools);
 
     const bind = memoryManager.bindRetainedReasoningToRequestPrefix;
     expect(bind.mock.calls.map(([digest]) => digest)).toEqual([
@@ -107,10 +87,10 @@ describe('LLMRequestAssembler', () => {
       }),
     ]);
     const [beforeCompaction, afterCompaction] = bind.mock.invocationCallOrder;
-    const compaction = executor.executeIfAuthorized.mock.invocationCallOrder[0]!;
+    const compacted = compaction.mock.invocationCallOrder[0]!;
     expect(request.tools).toBe(tools);
-    expect(beforeCompaction).toBeLessThan(compaction);
-    expect(compaction).toBeLessThan(afterCompaction!);
+    expect(beforeCompaction).toBeLessThan(compacted);
+    expect(compacted).toBeLessThan(afterCompaction!);
     expect(afterCompaction).toBeLessThan(memoryManager.captureLlmRequestRecoverySnapshot.mock.invocationCallOrder[0]!);
   });
   it('removes thinking bound to a changed prefix before compaction captures its baseline (AC-006)', async () => {
@@ -119,8 +99,8 @@ describe('LLMRequestAssembler', () => {
       const memoryManager = new MemoryManager({ store: new FileMemoryStore(tempDir, 'agent_guard') });
       const toolsV1 = [{ name: 'run_bash', description: 'Run a command.' }];
       const toolsV2 = [{ name: 'run_bash', description: 'Run a shell command (schema reloaded).' }];
-      const identity = (turnId: string, isTurnContinuation = false) => ({ turnId, requestId: `${turnId}:llm`, isTurnContinuation, signal: new AbortController().signal });
-      await new LLMRequestAssembler(memoryManager).prepareRequest(new LLMUserMessage({ content: 'Start' }), identity('turn_1'), 'System prompt', toolsV1);
+      const identity = (turnId: string) => ({ turnId, requestId: `${turnId}:llm` });
+      await assembleTestRequest(new LLMRequestAssembler(memoryManager), new LLMUserMessage({ content: 'Start' }), identity('turn_1'), 'System prompt', toolsV1);
       memoryManager.ingestAssistantToolResponse(new CompleteResponse({ content: '', providerNativeAssistantTurn: { provider: 'anthropic', blocks: [
         { type: 'thinking', thinking: 'bound to toolsV1', signature: 'sig' },
         { type: 'tool_use', id: 'toolu_1', name: 'run_bash', input: { command: 'pwd' } },
@@ -128,15 +108,10 @@ describe('LLMRequestAssembler', () => {
       memoryManager.ingestToolResult(new ToolResultEvent('run_bash', { stdout: '/tmp' }, 'toolu_1', undefined, { command: 'pwd' }, 'turn_1'), 'turn_1');
       memoryManager.ingestAssistantResponse(new CompleteResponse({ content: 'Done.' }), 'turn_1', 'test');
 
-      let compactionSawThinking: boolean | null = null;
-      const executor = { executeIfAuthorized: vi.fn(async () => {
-        compactionSawThinking = JSON.stringify(memoryManager.getWorkingContextMessages()).includes('"type":"thinking"');
-        return false;
-      }) };
-      await new LLMRequestAssembler(memoryManager, executor as any)
-        .prepareRequest(new LLMUserMessage({ content: 'Next' }), identity('turn_2'), 'System prompt', toolsV2);
-      expect(executor.executeIfAuthorized).toHaveBeenCalledOnce();
-      expect(compactionSawThinking).toBe(false);
+      expect(JSON.stringify(memoryManager.getWorkingContextMessages())).toContain('"type":"thinking"');
+      new LLMRequestAssembler(memoryManager).prepareForRequest(toolsV2, 'System prompt');
+      // What the boundary's compaction step would capture as its baseline.
+      expect(JSON.stringify(memoryManager.getWorkingContextMessages())).not.toContain('"type":"thinking"');
     } finally {
       fs.rmSync(tempDir, { recursive: true, force: true });
     }
@@ -146,14 +121,13 @@ describe('LLMRequestAssembler', () => {
     const memoryManager = new FakeMemoryManager();
     const assembler = new LLMRequestAssembler(memoryManager as any);
 
-    const request = await assembler.prepareRequest(
+    const request = await assembleTestRequest(assembler,
       new LLMUserMessage({ content: 'hello' }),
-      { turnId: 'turn_0001', requestId: 'turn_0001:llm:1', signal: new AbortController().signal },
+      { turnId: 'turn_0001', requestId: 'turn_0001:llm:1' },
       'System prompt',
       [],
     );
 
-    expect(request.didCompact).toBe(false);
     expect(request.tools).toEqual([]);
     expect(request).not.toHaveProperty('renderedPayload');
     expect(request.canonicalMessages.map((message) => message.role)).toEqual([MessageRole.SYSTEM, MessageRole.USER]);
@@ -166,39 +140,17 @@ describe('LLMRequestAssembler', () => {
     });
   });
 
-  it('delegates pending compaction execution before appending the current user message', async () => {
+  it('appends the current user message after the boundary compaction, outside the stable base', async () => {
     const memoryManager = new FakeMemoryManager();
-    const executorCalls: Array<Record<string, unknown>> = [];
-    const executor = {
-      executeIfAuthorized: vi.fn(async (input: Record<string, unknown>) => {
-        executorCalls.push(input);
-        memoryManager.replaceWorkingContext(new WorkingContext([
-          new Message(MessageRole.SYSTEM, { content: 'System prompt' }),
-          new Message(MessageRole.USER, { content: 'Earlier progress:\n1. Durable summary' }),
-        ]));
-        return true;
-      })
-    };
+    const assembler = new LLMRequestAssembler(memoryManager as any);
+    assembler.prepareForRequest([], 'System prompt');
+    memoryManager.replaceWorkingContext(new WorkingContext([
+      new Message(MessageRole.SYSTEM, { content: 'System prompt' }),
+      new Message(MessageRole.USER, { content: 'Earlier progress:\n1. Durable summary' }),
+    ]));
+    const request = await assembler.assembleRequest(
+      new LLMUserMessage({ content: 'new input' }), { turnId: 'turn_0002', requestId: 'turn_0002:llm:1' }, []);
 
-    const assembler = new LLMRequestAssembler(memoryManager as any, executor as any);
-    const request = await assembler.prepareRequest(
-      new LLMUserMessage({ content: 'new input' }),
-      { turnId: 'turn_0002', requestId: 'turn_0002:llm:1', signal: new AbortController().signal },
-      'System prompt',
-      [],
-    );
-
-    expect(request.didCompact).toBe(true);
-    expect(memoryManager.ensureWorkingContextToolProtocolSafeForNextLlm.mock.invocationCallOrder[0]).toBeLessThan(
-      executor.executeIfAuthorized.mock.invocationCallOrder[0]
-    );
-    expect(executorCalls).toEqual([
-      {
-        turnId: 'turn_0002',
-
-        executionSite: 'before_parent_request', signal: expect.any(AbortSignal),
-      }
-    ]);
     expect(request.canonicalMessages.map((message) => message.role)).toEqual([
       MessageRole.SYSTEM,
       MessageRole.USER,
@@ -227,25 +179,11 @@ describe('LLMRequestAssembler', () => {
         tool_payload: new ToolResultPayload('call_read', 'read_file', 'retained evidence'),
       }),
     ]);
-    const executor = {
-      executeIfAuthorized: vi.fn(async () => {
-        memoryManager.replaceWorkingContext(compactedHistory);
-        return true;
-      }),
-    };
-    const assembler = new LLMRequestAssembler(
-      memoryManager as any,
-      executor as any,
-    );
+    const assembler = new LLMRequestAssembler(memoryManager as any);
+    assembler.prepareForRequest([], 'System prompt');
+    memoryManager.replaceWorkingContext(compactedHistory);
+    const request = await assembler.assembleRequest(null, { turnId: 'turn_tool', requestId: 'turn_tool:llm:2' }, []);
 
-    const request = await assembler.prepareRequest(
-      null,
-      { turnId: 'turn_tool', requestId: 'turn_tool:llm:2', signal: new AbortController().signal },
-      'System prompt',
-      [],
-    );
-
-    expect(request.didCompact).toBe(true);
     expect(request.canonicalMessages).toEqual(compactedHistory.buildMessages());
     expect(request.canonicalMessages.map(({ role }) => role)).toEqual([
       MessageRole.SYSTEM,
@@ -294,11 +232,9 @@ describe('LLMRequestAssembler', () => {
         new Message(MessageRole.USER, { content: 'already failed continue attempt' }),
       ]));
 
-      const request = await new LLMRequestAssembler(
-        memoryManager,
-      ).prepareRequest(
+      const request = await assembleTestRequest(new LLMRequestAssembler(memoryManager),
         new LLMUserMessage({ content: 'please continue there was a shutdown' }),
-        { turnId: 'turn_new', requestId: 'turn_new:llm:1', signal: new AbortController().signal },
+        { turnId: 'turn_new', requestId: 'turn_new:llm:1' },
         'System prompt',
         [],
       );
@@ -324,52 +260,24 @@ describe('LLMRequestAssembler', () => {
     }
   });
 
-  it('propagates compaction preparation errors', async () => {
-    const memoryManager = new FakeMemoryManager();
-    const executor = {
-      executeIfAuthorized: async () => {
-        throw new CompactionPreparationError('compaction blocked');
-      }
-    };
-
-    const assembler = new LLMRequestAssembler(memoryManager as any, executor as any);
-
-    await expect(assembler.prepareRequest(
-      new LLMUserMessage({ content: 'hello' }),
-      { turnId: 'turn_0002', requestId: 'turn_0002:llm:1', signal: new AbortController().signal },
-      'System prompt',
-      [],
-    )).rejects.toBeInstanceOf(
-      CompactionPreparationError
-    );
-    expect(memoryManager.captureLlmRequestRecoverySnapshot).not.toHaveBeenCalled();
-  });
-
   it('restores the post-compaction stable base when request assembly fails after request capture', async () => {
     const memoryManager = new FakeMemoryManager();
     memoryManager.replaceWorkingContext(new WorkingContext([
       new Message(MessageRole.SYSTEM, { content: 'System prompt' }),
       new Message(MessageRole.USER, { content: 'Pre-compaction M1' }),
     ]));
-    const executor = {
-      executeIfAuthorized: vi.fn(async () => {
-        memoryManager.replaceWorkingContext(new WorkingContext([
-          new Message(MessageRole.SYSTEM, { content: 'System prompt' }),
-          new Message(MessageRole.USER, { content: 'Accepted post-compaction M2' }),
-        ]));
-        return true;
-      }),
-    };
     vi.spyOn(memoryManager, 'appendWorkingContextUserMessage').mockImplementationOnce(() => {
       throw new Error('append failed');
     });
-    const assembler = new LLMRequestAssembler(memoryManager as any, executor as any);
+    const assembler = new LLMRequestAssembler(memoryManager as any);
+    assembler.prepareForRequest([], 'System prompt');
+    memoryManager.replaceWorkingContext(new WorkingContext([
+      new Message(MessageRole.SYSTEM, { content: 'System prompt' }),
+      new Message(MessageRole.USER, { content: 'Accepted post-compaction M2' }),
+    ]));
 
-    await expect(assembler.prepareRequest(
-      new LLMUserMessage({ content: 'transient user input' }),
-      { turnId: 'turn_restore', requestId: 'turn_restore:llm:1', signal: new AbortController().signal },
-      'System prompt',
-      [],
+    await expect(assembler.assembleRequest(
+      new LLMUserMessage({ content: 'transient user input' }), { turnId: 'turn_restore', requestId: 'turn_restore:llm:1' }, [],
     )).rejects.toThrow('append failed');
 
     expect(memoryManager.captureLlmRequestRecoverySnapshot).toHaveBeenCalledTimes(1);

@@ -259,7 +259,7 @@ describe('LlmPhase single request builder', () => {
   it('sends the assembled messages and exactly the tools the assembler bound, without pre-rendering', async () => {
     const tempDir = fs.mkdtempSync(path.join(os.tmpdir(), 'llm-phase-request-tools-'));
     const registrySnapshot = defaultToolRegistry.snapshot();
-    const prepareRequest = vi.spyOn(LLMRequestAssembler.prototype, 'prepareRequest');
+    const assembleRequest = vi.spyOn(LLMRequestAssembler.prototype, 'assembleRequest');
     try {
       registerToolClass(RequestRecoveryTestTool);
       const llm = new CapturingResumeLLM();
@@ -276,9 +276,9 @@ describe('LlmPhase single request builder', () => {
 
       await new LlmPhase().run(makePhaseInput(turn.turnId, 'use the tool'), context, turn, null);
 
-      expect(prepareRequest).toHaveBeenCalledTimes(1);
-      const sentTools = prepareRequest.mock.calls[0]![3];
-      const request = await prepareRequest.mock.results[0]!.value;
+      expect(assembleRequest).toHaveBeenCalledTimes(1);
+      const sentTools = assembleRequest.mock.calls[0]![2];
+      const request = await assembleRequest.mock.results[0]!.value;
       expect(sentTools.map((schema: any) => schema.function?.name ?? schema.name)).toEqual([RECOVERY_TOOL_NAME]);
       expect(request.tools).toBe(sentTools);
       expect(llm.streamCaptures).toHaveLength(1);
@@ -288,7 +288,7 @@ describe('LlmPhase single request builder', () => {
       expect(llm.streamCaptures[0].options).toMatchObject({ promptCacheScope: 'conversation', turnId: turn.turnId });
       expect(request).not.toHaveProperty('renderedPayload');
     } finally {
-      prepareRequest.mockRestore();
+      assembleRequest.mockRestore();
       defaultToolRegistry.restore(registrySnapshot);
       fs.rmSync(tempDir, { recursive: true, force: true });
     }

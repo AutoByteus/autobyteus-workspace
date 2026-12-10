@@ -6,6 +6,6 @@ export class CompactionRecoveryData extends BaseStreamPayload {
   recovery: CompactionRecoveryBlock | null;
   constructor(data: CompactionRecoveryDataInput) {
     super(data); this.block = { ...data.block };
-    this.recovery = data.recovery ? { ...data.recovery, position: { ...data.recovery.position } } : null;
+    this.recovery = data.recovery ? { ...data.recovery } : null;
   }
 }

@@ -55,7 +55,6 @@ export class Agent {
 
   getCompactionRecovery() { return this.runtime.getCompactionRecovery(); }
   authorizeCompactionRetry(input: CompactionRetryRequest) { return this.runtime.authorizeCompactionRetry(input); }
-  revokeUnusedCompactionRetry(input: CompactionRetryRequest) { return this.runtime.revokeUnusedCompactionRetry(input); }
 
   /**
    * Replaces the agent's tool list from its next LLM call. A tool whose name stays keeps its

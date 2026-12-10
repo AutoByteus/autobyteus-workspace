@@ -419,22 +419,70 @@ describe('agent loop golden event sequences', () => {
       compaction: true, model: compactionModel, config: compactionConfig(),
     });
     for (let i = 1; i <= 3; i += 1) await send(h, `Seed ${i} ${'context '.repeat(1100)}`, i);
-    const memory = h.agent.context.state.memoryManager!;
-    const { resolveCompactionPlanningBudget } = await import('../../../src/memory/compaction/compaction-planning-budget.js');
-    memory.requestCompaction({
-      requestKind: 'hard_input_cap', requestedTurnId: 'request',
-      planningBudget: resolveCompactionPlanningBudget({ inputBudget: 11800, triggerThresholdTokens: 5900 }, 7000),
-    });
+    // A's request would not fit the input budget: the boundary requests a hard-cap compaction, and a
+    // failure holds the turn because the next request cannot fit (DS-004).
     // Every attempt of the first compaction operation fails; the user's next message retries it.
     h.llm.summaryResponder = async () => {
       if (h.llm.summaryCalls <= 5) throw new Error('fixture host failure');
       return taggedSummary;
     };
-    await h.agent.postUserMessage(new AgentInputUserMessage('ORIGINAL A MUST STAY'));
-    expect(await waitForCondition(() => h.agent.getCompactionRecovery()?.position.kind === 'held_turn' && h.agent.currentStatus === AgentStatus.ERROR, 15_000)).toBe(true);
+    await h.agent.postUserMessage(new AgentInputUserMessage(`ORIGINAL A MUST STAY ${'z'.repeat(21_000)}`));
+    expect(await waitForCondition(() => Boolean(h.agent.getCompactionRecovery()?.heldTurnId) && h.agent.currentStatus === AgentStatus.ERROR, 15_000)).toBe(true);
     await h.agent.postUserMessage(new AgentInputUserMessage('LATER B'));
     expect(await waitForCondition(() => h.llm.callIndex === 5 && h.agent.context.state.activeTurn === null && completedTurns(h.log) >= 2, 10_000)).toBe(true);
     await settle();
     expect(snapshotOf(h)).toMatchSnapshot();
+  }, 30_000);
+
+  const compactionStatuses = (h: Harness) => h.log
+    .filter((entry) => entry.kind === `event.${EventType.AGENT_COMPACTION_STATUS_UPDATED}`)
+    .map((entry) => entry.payload as Record<string, unknown>);
+  const requestsOf = (h: Harness) => h.log.filter((entry) => entry.kind === 'llm.request') as Array<{ messages: Array<{ role: string; content: string | null; tool: any }> }>;
+  const toolTurn = (inputTokens: number): Step => chunks(toolDelta('call_mid', '{"city":"Berlin"}'), end('tool_calls', 'tool_calls', inputTokens));
+
+  it('a compaction requested mid-turn runs before the next request of the same turn (AC-001)', async () => {
+    const h = await startAgent([answer(200), answer(200), answer(200), toolTurn(7000), answer(300)], {
+      compaction: true, model: compactionModel, config: compactionConfig(),
+    });
+    for (let i = 1; i <= 3; i += 1) await send(h, `Seed ${i}: ${'context '.repeat(1100)}`, i);
+    await send(h, 'Check the weather, then finish.', 4);
+    await settle();
+
+    const statuses = compactionStatuses(h);
+    const requested = statuses.find((status) => status.phase === 'requested')!;
+    const completed = statuses.find((status) => status.phase === 'completed')!;
+    expect(completed).toBeDefined();
+    // The execution turn is the requested turn: the tool step's own turn, not the next one.
+    expect(completed.execution_turn_id).toBe(requested.requested_turn_id);
+    expect(h.llm.summaryCalls).toBe(1);
+    expect(weatherCalls).toEqual(['Berlin']);
+    const after = requestsOf(h)[4]!.messages;
+    expect(after.some((message) => String(message.content).includes('Preserve scope.'))).toBe(true);
+    expect(after.some((message) => message.role === 'tool' || message.tool?.results)).toBe(true);
+    expect(after.some((message) => String(message.content).startsWith('Seed 1:'))).toBe(false);
+    expect(completedTurns(h.log)).toBe(4);
+    expect(h.agent.getCompactionRecovery()).toBeNull();
+  }, 30_000);
+
+  it('a failed mid-turn compaction whose next request fits is reported and the turn continues (AC-006)', async () => {
+    const h = await startAgent([answer(200), answer(200), answer(200), toolTurn(7000), answer(7100), answer(200)], {
+      compaction: true, model: compactionModel, config: compactionConfig(),
+    });
+    h.llm.summaryResponder = async () => { throw new Error('fixture host failure'); };
+    for (let i = 1; i <= 3; i += 1) await send(h, `Seed ${i}: ${'context '.repeat(1100)}`, i);
+    await send(h, 'Check the weather, then finish.', 4);
+    await settle();
+
+    expect(compactionStatuses(h).map((status) => status.phase)).toEqual(['requested', 'started', 'failed']);
+    expect(h.llm.summaryCalls).toBe(5);
+    expect(h.agent.getCompactionRecovery()).toBeNull();
+    expect(requestsOf(h)).toHaveLength(5);
+    expect(h.log.some((entry) => entry.kind === `event.${EventType.AGENT_ERROR_OUTPUT_GENERATION}`
+      && (entry.payload as any)?.code === 'LLM_COMPACTION_FAILED')).toBe(true);
+    // QR-002: 7,100 is less than 10 % of the trigger above the failed attempt's 7,000: no new attempt.
+    await send(h, 'And now?', 5);
+    await settle();
+    expect(h.llm.summaryCalls).toBe(5);
+    expect(compactionStatuses(h).filter((status) => status.phase === 'requested')).toHaveLength(1);
   }, 30_000);
 });

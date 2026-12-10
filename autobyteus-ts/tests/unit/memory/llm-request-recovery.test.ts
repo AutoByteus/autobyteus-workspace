@@ -40,12 +40,11 @@ describe('LLM request recovery boundary', () => {
       content: 'Failed image-bearing continuation',
       image_urls: ['data:image/png;base64,'],
     }), { turnId: 'turn-failed' });
-    manager.requestCompaction({
+    manager.requestHardCapCompaction({
       requestedTurnId: 'turn-failed',
-      requestKind: 'threshold_crossing',
       planningBudget: resolveCompactionPlanningBudget(
         { inputBudget: 10_000, triggerThresholdTokens: 8_000 },
-        9_000,
+        9_000, { messageEstimateTokens: 0, requestOverheadTokens: 0 },
       ),
     });
 

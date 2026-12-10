@@ -10,7 +10,7 @@ import type {
   WorkingContextMessageUnit,
 } from './working-context-message-unit.js';
 
-export type CompactionPlanningFailureCode = 'target_unattainable' | 'no_compactable_prefix';
+export type CompactionPlanningFailureCode = 'cannot_fit' | 'no_compactable_prefix';
 
 export class CompactionPlanningError extends Error {
   constructor(readonly code: CompactionPlanningFailureCode, message: string) {
@@ -19,10 +19,18 @@ export class CompactionPlanningError extends Error {
   }
 }
 
+/** Even keeping no recent messages, the request cannot fit the input budget (deterministic for these inputs). */
+export class CompactionCannotFitError extends CompactionPlanningError {
+  constructor(readonly requiredTokens: number, readonly inputBudgetTokens: number) {
+    super('cannot_fit', `The system prompt, tool schemas and current tool step need ${requiredTokens} tokens `
+      + `with the summary reserve, which does not fit the input budget of ${inputBudgetTokens} tokens.`);
+    this.name = 'CompactionCannotFitError';
+  }
+}
+
 export type WorkingContextMessageWindowPlannerInput = {
   messages: Message[];
   planningBudget: CompactionPlanningBudget;
-  minRecentNaturalUnits?: number;
 };
 
 export class WorkingContextMessageWindowPlanner {
@@ -31,6 +39,11 @@ export class WorkingContextMessageWindowPlanner {
     private readonly budgetStrategy: MessageBudgetStrategy = new EstimatedMessageBudgetStrategy(),
   ) {}
 
+  /**
+   * Plans against calibrated costs. When the system prompt, the current tool step, the tool
+   * schemas and the summary reserve leave no room under the target, plans again keeping no recent
+   * messages (`no_recent`); when they do not even fit the input budget, fails with `cannot_fit`.
+   */
   plan(input: WorkingContextMessageWindowPlannerInput): MessageCompactionPlan {
     const units = this.unitBuilder.build(input.messages);
     const protectedSuffixUnits = this.resolveProtectedSuffixUnits(units);
@@ -41,17 +54,12 @@ export class WorkingContextMessageWindowPlanner {
     });
     const mandatoryTokens = budget.requiredSystemTokens
       + budget.protectedSuffixTokens
-      + budget.estimatedUntrackedOverheadTokens
+      + budget.requestOverheadTokens
       + budget.replacementMemoryReserveTokens;
-    if (
-      input.planningBudget.postCompactionTargetTokens <= 0
-      || mandatoryTokens >= input.planningBudget.postCompactionTargetTokens
-    ) {
-      throw new CompactionPlanningError(
-        'target_unattainable',
-        'Compaction target is unattainable because required context and reserves meet or exceed it.',
-      );
+    if (mandatoryTokens >= input.planningBudget.inputBudgetTokens) {
+      throw new CompactionCannotFitError(mandatoryTokens, input.planningBudget.inputBudgetTokens);
     }
+    const planShape = mandatoryTokens >= input.planningBudget.postCompactionTargetTokens ? 'no_recent' : 'normal';
 
     const protectedIds = new Set(protectedSuffixUnits.map((unit) => unit.id));
     const retainedCandidateUnits = units.filter((unit) =>
@@ -59,7 +67,7 @@ export class WorkingContextMessageWindowPlanner {
       && unit.kind !== 'compacted_memory'
       && !protectedIds.has(unit.id)
     );
-    let retainedRecentUnits = this.selectRecentSuffix(
+    let retainedRecentUnits = planShape === 'no_recent' ? [] : this.selectRecentSuffix(
       retainedCandidateUnits,
       budget.costByUnitId,
       budget.recentSuffixBudgetTokens,
@@ -94,8 +102,10 @@ export class WorkingContextMessageWindowPlanner {
       estimatedCompactedTokens: this.sumCosts(partition.compactableUnits, budget.costByUnitId),
       budgetAssessment: {
         planningBudget: input.planningBudget,
+        planShape,
+        calibrationScale: budget.calibrationScale,
         estimatedCurrentWorkingContextTokens: budget.estimatedCurrentWorkingContextTokens,
-        estimatedUntrackedOverheadTokens: budget.estimatedUntrackedOverheadTokens,
+        requestOverheadTokens: budget.requestOverheadTokens,
         requiredSystemTokens: budget.requiredSystemTokens,
         protectedSuffixTokens: budget.protectedSuffixTokens,
         replacementMemoryReserveTokens: budget.replacementMemoryReserveTokens,

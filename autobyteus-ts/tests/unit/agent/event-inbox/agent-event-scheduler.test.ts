@@ -136,61 +136,22 @@ describe('AgentEventScheduler', () => {
     expect(storeWaiterCount(inbox)).toBe(0);
   });
 
-  it('admits the earliest USER behind retained non-user entries with the same wait predicate', async () => {
+  it('starts turns in FIFO order whatever their origin (no compaction admission gate)', async () => {
     const inbox = new AgentEventInbox();
-    const state = new AgentRuntimeState('agent-user-gate');
-    const admission = { isDispatchable: (entry: { origin: string }) => entry.origin === 'user' };
-    const scheduler = new AgentEventScheduler({ state } as any, makeHandlers(), admission as any);
-    await inbox.postUserEvent(new UserMessageReceivedEvent(
-      new AgentInputUserMessage('agent-a', SenderType.AGENT),
-    ));
-    await inbox.postUserEvent(new UserMessageReceivedEvent(
-      new AgentInputUserMessage('continue', SenderType.USER),
-    ));
-    await inbox.postUserEvent(new UserMessageReceivedEvent(
-      new AgentInputUserMessage('system-s', SenderType.SYSTEM),
-    ));
-
-    const entry = await timeout(scheduler.nextDispatchable({ inbox, runtimeState: state }), 200);
-    expect((entry.event as UserMessageReceivedEvent).agentInputUserMessage.content).toBe('continue');
-    expect(inbox.peekCandidates().turn_start.map(({ origin }) => origin)).toEqual(['agent', 'system']);
-
-    const waiting = scheduler.nextDispatchable({ inbox, runtimeState: state });
-    expect(await waitForCondition(() => schedulerWaiterCount(scheduler) === 1)).toBe(true);
-    await inbox.postUserEvent(new UserMessageReceivedEvent(
-      new AgentInputUserMessage('next user', SenderType.USER),
-    ));
-    await expect(timeout(waiting, 200)).resolves.toMatchObject({ origin: 'user' });
-    expect(inbox.peekCandidates().turn_start.map(({ origin }) => origin)).toEqual(['agent', 'system']);
-  });
-
-  it('resumes the retained non-user entries in relative FIFO order after the retry gate clears', async () => {
-    const inbox = new AgentEventInbox();
-    const state = new AgentRuntimeState('agent-user-gate-success');
-    let awaitingUserRetry = true;
-    const admission = {
-      isDispatchable: (entry: { origin: string }) => !awaitingUserRetry || entry.origin === 'user',
-    };
-    const scheduler = new AgentEventScheduler({ state } as any, makeHandlers(), admission as any);
+    const state = new AgentRuntimeState('agent-turn-start-fifo');
+    const scheduler = new AgentEventScheduler({ state } as any, makeHandlers());
     for (const [content, senderType] of [
       ['agent-a', SenderType.AGENT],
       ['continue', SenderType.USER],
       ['system-s', SenderType.SYSTEM],
     ] as const) {
-      await inbox.postUserEvent(new UserMessageReceivedEvent(
-        new AgentInputUserMessage(content, senderType),
-      ));
+      await inbox.postUserEvent(new UserMessageReceivedEvent(new AgentInputUserMessage(content, senderType)));
     }
-
-    await expect(timeout(scheduler.nextDispatchable({ inbox, runtimeState: state }), 200))
-      .resolves.toMatchObject({ origin: 'user' });
-    awaitingUserRetry = false;
-    scheduler.wakeDispatchabilityChanged();
-
-    const firstRetained = await timeout(scheduler.nextDispatchable({ inbox, runtimeState: state }), 200);
-    const secondRetained = await timeout(scheduler.nextDispatchable({ inbox, runtimeState: state }), 200);
-    expect([firstRetained, secondRetained].map((entry) =>
-      (entry.event as UserMessageReceivedEvent).agentInputUserMessage.content))
-      .toEqual(['agent-a', 'system-s']);
+    const contents: string[] = [];
+    for (let i = 0; i < 3; i += 1) {
+      const entry = await timeout(scheduler.nextDispatchable({ inbox, runtimeState: state }), 200);
+      contents.push((entry.event as UserMessageReceivedEvent).agentInputUserMessage.content);
+    }
+    expect(contents).toEqual(['agent-a', 'continue', 'system-s']);
   });
 });

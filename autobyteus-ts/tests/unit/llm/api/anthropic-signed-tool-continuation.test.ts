@@ -14,6 +14,7 @@ import { PROVIDER_NATIVE_ASSISTANT_TURN_KEY } from '../../../../src/llm/provider
 import type { RequestPackage } from '../../../../src/agent/llm-request-assembler.js';
 import { MemoryManager } from '../../../../src/memory/memory-manager.js';
 import { FileMemoryStore } from '../../../../src/memory/store/file-store.js';
+import { assembleTestRequest } from '../../../helpers/assemble-test-request.js';
 
 const signedTurn = parseAnthropicAssistantTurn({ provider: 'anthropic', blocks: [
   { type: 'thinking', thinking: 'private synthetic reasoning', signature: 'synthetic-signature' },
@@ -61,9 +62,7 @@ describe('Anthropic signed tool continuation', () => {
 
   it('replays exactly within a tool cycle and keeps signed blocks across an independent turn (append-only)', async () => {
     const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'anthropic-signed-turn-'));
-    const identity = (turnId: string, requestId: string, isTurnContinuation: boolean) => ({
-      turnId, requestId, isTurnContinuation, signal: new AbortController().signal,
-    });
+    const identity = (turnId: string, requestId: string) => ({ turnId, requestId });
     const render = async (request: RequestPackage) => await new AnthropicPromptRenderer().render(request.outboundMessages) as any[];
     const nativeTurns = (request: RequestPackage) => request.canonicalMessages.flatMap((message) => {
       const native = message.metadata?.[PROVIDER_NATIVE_ASSISTANT_TURN_KEY];
@@ -74,20 +73,20 @@ describe('Anthropic signed tool continuation', () => {
       const assembler = new LLMRequestAssembler(memory);
       const turnId = memory.startTurn();
       // A real run: thinking only exists after a first request has bound the request prefix.
-      await assembler.prepareRequest(new LLMUserMessage({ content: 'Start' }), identity(turnId, 'first-request', false), undefined, []);
+      await assembleTestRequest(assembler, new LLMUserMessage({ content: 'Start' }), identity(turnId, 'first-request'), undefined, []);
       memory.ingestAssistantToolResponse(
         new CompleteResponse({ content: 'Checking.', reasoning: 'private synthetic reasoning', providerNativeAssistantTurn: signedTurn }),
         [new ToolInvocation('run_bash', { command: 'pwd' }, 'toolu_1', turnId)], turnId,
       );
       memory.ingestToolResult(new ToolResultEvent('run_bash', { stdout: '/tmp' }, 'toolu_1', undefined, { command: 'pwd' }, turnId), turnId);
 
-      const continuation = await assembler.prepareRequest(null, identity(turnId, 'tool-continuation', true), undefined, []);
+      const continuation = await assembleTestRequest(assembler, null, identity(turnId, 'tool-continuation'), undefined, []);
       const continuationRendered = await render(continuation);
       expect(continuationRendered[1].content).toEqual(signedTurn.blocks);
       expect(continuationRendered[2].content[0].tool_use_id).toBe('toolu_1');
 
       memory.ingestAssistantResponse(new CompleteResponse({ content: 'Done.' }), turnId, 'test');
-      const later = await assembler.prepareRequest(new LLMUserMessage({ content: 'Next task' }), identity('later-turn', 'later-request', false), undefined, []);
+      const later = await assembleTestRequest(assembler, new LLMUserMessage({ content: 'Next task' }), identity('later-turn', 'later-request'), undefined, []);
       const laterRendered = await render(later);
       expect(laterRendered.slice(0, continuationRendered.length)).toEqual(continuationRendered);
       expect(nativeTurns(later)[0]!.blocks).toEqual(signedTurn.blocks);
@@ -97,7 +96,7 @@ describe('Anthropic signed tool continuation', () => {
         .toEqual(signedTurn.blocks);
 
       memory.ingestAssistantResponse(new CompleteResponse({ content: 'Plain later answer.' }), 'later-turn', 'test');
-      await assembler.prepareRequest(new LLMUserMessage({ content: 'Third task' }), identity('third-turn', 'third-request', false), undefined, []);
+      await assembleTestRequest(assembler, new LLMUserMessage({ content: 'Third task' }), identity('third-turn', 'third-request'), undefined, []);
       const freshTurn = parseAnthropicAssistantTurn({ provider: 'anthropic', blocks: [
         { type: 'thinking', thinking: 'new synthetic thought', signature: 'new-signature' },
         { type: 'tool_use', id: 'toolu_3', name: 'run_bash', input: { command: 'ls' } },
@@ -106,7 +105,7 @@ describe('Anthropic signed tool continuation', () => {
         content: '', reasoning: 'new synthetic thought', providerNativeAssistantTurn: freshTurn,
       }), [new ToolInvocation('run_bash', { command: 'ls' }, 'toolu_3', 'third-turn')], 'third-turn');
       memory.ingestToolResult(new ToolResultEvent('run_bash', { stdout: 'file' }, 'toolu_3', undefined, { command: 'ls' }, 'third-turn'), 'third-turn');
-      const third = await assembler.prepareRequest(null, identity('third-turn', 'third-continuation', true), undefined, []);
+      const third = await assembleTestRequest(assembler, null, identity('third-turn', 'third-continuation'), undefined, []);
       expect(nativeTurns(third)).toHaveLength(2);
       expect(nativeTurns(third)[0]!.blocks).toEqual(signedTurn.blocks);
       expect(nativeTurns(third)[1]!.blocks[0]).toEqual({ type: 'thinking', thinking: 'new synthetic thought', signature: 'new-signature' });

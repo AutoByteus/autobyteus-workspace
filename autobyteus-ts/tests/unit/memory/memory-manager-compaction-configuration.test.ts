@@ -23,7 +23,7 @@ const highObservation = () => ({
   requestedTurnId: 'turn-1',
   planningBudget: resolveCompactionPlanningBudget(
     { inputBudget: 1_000, triggerThresholdTokens: 200 },
-    300,
+    300, { messageEstimateTokens: 0, requestOverheadTokens: 0 },
   ),
 });
 

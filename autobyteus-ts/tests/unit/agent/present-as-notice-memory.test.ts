@@ -23,6 +23,7 @@ import { MessageRole, type Message } from '../../../src/llm/utils/messages.js';
 import { CompleteResponse, ChunkResponse } from '../../../src/llm/utils/response-types.js';
 import { MemoryManager } from '../../../src/memory/memory-manager.js';
 import { FileMemoryStore } from '../../../src/memory/store/file-store.js';
+import { assembleTestRequest } from '../../helpers/assemble-test-request.js';
 
 class DummyLLM extends BaseLLM {
   protected async _sendMessagesToLLM(_messages: Message[]): Promise<CompleteResponse> {
@@ -50,8 +51,8 @@ const ingestAndAssemble = async (message: AgentInputUserMessage) => {
   context.state.memoryManager = memoryManager;
   context.state.activeTurn = turn;
   await new MemoryIngestInputProcessor().process(message, context, { agentInputUserMessage: message } as any);
-  await new LLMRequestAssembler(memoryManager).prepareRequest(buildLLMUserMessage(message),
-    { turnId: turn.turnId, requestId: `${turn.turnId}:llm:1`, inputRawTraceIds: turn.inputRawTraceIds, signal: new AbortController().signal },
+  await assembleTestRequest(new LLMRequestAssembler(memoryManager), buildLLMUserMessage(message),
+    { turnId: turn.turnId, requestId: `${turn.turnId}:llm:1`, inputRawTraceIds: turn.inputRawTraceIds },
     'System prompt', []);
   return {
     traces: memoryManager.listTurnRawTracesOrdered().filter((trace) => trace.turnId === turn.turnId),

@@ -1,4 +1,4 @@
-import { copyCompactionRecovery, sameCompactionRecovery, type CompactionRecoveryBlock, type CompactionRetryRequest, type CompactionExecutionSite } from './compaction/compaction-recovery.js';
+import { COMPACTION_RETRY_HINT, copyCompactionRecovery, sameCompactionRecovery, type CompactionRecoveryBlock, type CompactionRetryRequest, type CompactionExecutionSite } from './compaction/compaction-recovery.js';
 import type { MemoryManagerWorkingContextController } from './memory-manager-working-context-controller.js';
 import { assertAtMostOneCompactedMemoryRegion } from './working-context-provenance.js';
 import {
@@ -37,16 +37,21 @@ export type PendingCompactionAttemptState =
   | {
       kind: 'awaiting_user_retry';
       recovery: CompactionRecoveryBlock;
-      permit: { userAdmissionId: string; boundTurnId: string | null } | null;
+      permit: { userAdmissionId: string } | null;
     };
 
+/** Every attempt plans from the latest observation (`latestBudget`), never from the request's. */
 export type PendingCompactionRequest = {
   operationId: CompactionOperationId;
   requestedTurnId: string | null;
   requestKind: CompactionRequestKind;
-  planningBudget: CompactionPlanningBudget;
   attemptState: PendingCompactionAttemptState;
 };
+
+/** `cannot_fit`: the planner's deterministic result for these inputs; `retryable`: every other attempt failure. */
+export type CompactionFailureClass = 'cannot_fit' | 'retryable';
+/** What a failed attempt means for the turn (DS-004); `held` happens only before a parent request. */
+export type CompactionFailureOutcome = 'failed_continue' | 'held' | 'cannot_fit';
 
 export type MemoryManagerCompactionState = {
   pendingCompactionRequest: PendingCompactionRequest | null;
@@ -89,6 +94,8 @@ export type CompactionObservationDecision = Readonly<{
 
 export class MemoryManagerCompactionCoordinator {
   private pendingRequest: PendingCompactionRequest | null = null;
+  /** The latest observation, updated by every evaluation (also while an operation is pending). */
+  private latestBudget: CompactionPlanningBudget | null = null;
   private thresholdEpisode: CompactionThresholdEpisode = { kind: 'ready' };
   private operationCounter = 0;
   private failureEpoch = 0;
@@ -106,12 +113,14 @@ export class MemoryManagerCompactionCoordinator {
     planningBudget: CompactionPlanningBudget;
     pressure: CompactionPressure;
   }): CompactionObservationDecision {
+    this.latestBudget = copyCompactionPlanningBudget(input.planningBudget);
     if (this.pendingRequest) {
+      if (input.pressure === 'hard_input_cap') this.pendingRequest.requestKind = 'hard_input_cap';
       return {
         kind: 'pending',
         operationId: this.pendingRequest.operationId,
         requestKind: this.pendingRequest.requestKind,
-        planningBudget: copyCompactionPlanningBudget(this.pendingRequest.planningBudget),
+        planningBudget: copyCompactionPlanningBudget(input.planningBudget),
       };
     }
 
@@ -121,14 +130,13 @@ export class MemoryManagerCompactionCoordinator {
       pressure: input.pressure,
     });
     this.thresholdEpisode = copyCompactionThresholdEpisode(result.episode);
-    const completedOperationId = result.episode.kind === 'ready'
-      ? undefined
-      : result.episode.completedOperationId;
+    const completedOperationId = 'completedOperationId' in result.episode
+      ? result.episode.completedOperationId
+      : undefined;
     if (result.action === 'request') {
       const operationId = this.request({
         requestedTurnId: input.requestedTurnId,
         requestKind: result.requestKind!,
-        planningBudget: input.planningBudget,
       });
       return {
         kind: 'requested',
@@ -152,18 +160,27 @@ export class MemoryManagerCompactionCoordinator {
     };
   }
 
-  request(input: {
-    requestedTurnId?: string | null;
-    requestKind: CompactionRequestKind;
-    planningBudget: CompactionPlanningBudget;
-  }): CompactionOperationId {
+  /**
+   * The next request would not fit the input budget (`planningBudget` observes or projects its
+   * size): request a hard-cap compaction now, or raise the pending one to it.
+   */
+  requestHardCap(input: { requestedTurnId: string; planningBudget: CompactionPlanningBudget }): CompactionOperationId {
+    this.latestBudget = copyCompactionPlanningBudget(input.planningBudget);
+    if (this.pendingRequest) this.pendingRequest.requestKind = 'hard_input_cap';
+    return this.request({ requestedTurnId: input.requestedTurnId, requestKind: 'hard_input_cap' });
+  }
+
+  getLatestBudget(): CompactionPlanningBudget | null {
+    return this.latestBudget ? copyCompactionPlanningBudget(this.latestBudget) : null;
+  }
+
+  private request(input: { requestedTurnId: string; requestKind: CompactionRequestKind }): CompactionOperationId {
     if (this.pendingRequest) return this.pendingRequest.operationId;
     this.operationCounter += 1;
     this.pendingRequest = {
       operationId: `compaction_operation_${Date.now().toString(36)}_${this.operationCounter}`,
-      requestedTurnId: input.requestedTurnId?.trim() || null,
+      requestedTurnId: input.requestedTurnId.trim() || null,
       requestKind: input.requestKind,
-      planningBudget: copyCompactionPlanningBudget(input.planningBudget),
       attemptState: { kind: 'initial_attempt_ready' },
     };
     return this.pendingRequest.operationId;
@@ -208,7 +225,7 @@ export class MemoryManagerCompactionCoordinator {
     }
     if (state.kind === 'awaiting_user_retry') {
       if (!state.permit) return { authorized: false, code: 'user_retry_required' };
-      if (state.permit.boundTurnId !== turnId) return { authorized: false, code: 'retry_not_bound' };
+      if (state.recovery.heldTurnId !== turnId) return { authorized: false, code: 'retry_not_bound' };
     }
     const authorization = state.kind === 'initial_attempt_ready'
       ? 'automatic_initial'
@@ -226,23 +243,48 @@ export class MemoryManagerCompactionCoordinator {
     };
   }
 
-  retainFailure(operationId: string, executionTurnId: string, errorKind: string, site: CompactionExecutionSite): void {
+  /**
+   * The failure policy (DS-004). Before a parent request: `cannot_fit` ends the turn; a retryable
+   * failure holds the turn only when its next request cannot fit (`projectedNextRequestTokens` ≥
+   * the input budget), else the turn continues and the next automatic attempt waits for growth.
+   * After a final answer the answer stands: never a block.
+   */
+  settleFailedAttempt(input: {
+    operationId: string; executionTurnId: string; site: CompactionExecutionSite;
+    failureClass: CompactionFailureClass; code: string; projectedNextRequestTokens: number | null;
+  }): CompactionFailureOutcome {
     const pending = this.pendingRequest;
-    if (!pending) return;
-    if (pending.operationId !== operationId) {
+    if (!pending) return 'failed_continue'; // The settled turn already dropped this operation.
+    if (pending.operationId !== input.operationId) {
       throw new Error('Compaction failure does not match the pending operation.');
     }
-    if (
-      pending.attemptState.kind !== 'attempt_in_progress'
-      || pending.attemptState.executionTurnId !== executionTurnId
-    ) {
-      return; // A settled/cancelled turn already fenced this late result.
+    if (pending.attemptState.kind !== 'attempt_in_progress'
+      || pending.attemptState.executionTurnId !== input.executionTurnId) return 'failed_continue';
+    const latest = this.latestBudget;
+    if (input.failureClass === 'cannot_fit') {
+      this.dropOperation();
+      return 'cannot_fit';
     }
-    pending.attemptState = {
-      kind: 'awaiting_user_retry',
-      recovery: this.newRecovery(operationId, executionTurnId, errorKind, site),
-      permit: null,
-    };
+    const projected = input.projectedNextRequestTokens;
+    if (input.site === 'before_parent_request' && projected !== null && latest && projected >= latest.inputBudgetTokens) {
+      pending.attemptState = { kind: 'awaiting_user_retry', permit: null,
+        recovery: this.newRecovery(pending.operationId, input.executionTurnId, input.code) };
+      return 'held';
+    }
+    this.pendingRequest = null;
+    this.thresholdEpisode = latest
+      ? { kind: 'failed_awaiting_growth', budgetKey: latest.budgetKey, failedOperationId: pending.operationId,
+        failedAtObservedPromptTokens: latest.observedPromptTokens }
+      : { kind: 'ready' };
+    return 'failed_continue';
+  }
+
+  /** A stopped attempt is not a failure: the operation stays pending for the next boundary. */
+  abandonAttempt(operationId: string): void {
+    const pending = this.pendingRequest;
+    if (pending?.operationId === operationId && pending.attemptState.kind === 'attempt_in_progress') {
+      pending.attemptState = { kind: 'initial_attempt_ready' };
+    }
   }
 
   getRecovery(): CompactionRecoveryBlock | null {
@@ -255,71 +297,33 @@ export class MemoryManagerCompactionCoordinator {
     const state = this.pendingRequest?.attemptState;
     if (!input.userAdmissionId.trim() || state?.kind !== 'awaiting_user_retry'
       || state.permit || !sameCompactionRecovery(state.recovery, input.block)) return 'stale';
-    state.permit = { userAdmissionId: input.userAdmissionId,
-      boundTurnId: state.recovery.position.kind === 'held_turn' ? state.recovery.position.turnId : null };
+    state.permit = { userAdmissionId: input.userAdmissionId };
     state.recovery = { ...state.recovery, state: 'authorized' };
     return 'accepted';
   }
 
-  canStartTurn(): boolean {
-    const recovery = this.getRecovery();
-    if (!recovery) return true;
-    const state = this.pendingRequest!.attemptState;
-    return state.kind === 'awaiting_user_retry' && recovery.position.kind === 'next_turn'
-      && state.permit !== null && state.permit.boundTurnId === null;
-  }
-
-  bindRetryTurn(turnId: string): boolean {
-    const state = this.pendingRequest?.attemptState;
-    if (!this.getRecovery()) return true;
-    if (!this.canStartTurn() || state?.kind !== 'awaiting_user_retry' || !state.permit) return false;
-    state.permit.boundTurnId = turnId;
-    return true;
-  }
-
   isRetryAuthorizedForTurn(turnId: string): boolean {
     const state = this.pendingRequest?.attemptState;
-    return state?.kind === 'awaiting_user_retry' && state.permit?.boundTurnId === turnId;
+    return state?.kind === 'awaiting_user_retry' && state.permit !== null && state.recovery.heldTurnId === turnId;
   }
 
-  revokeUnusedRetry(input: CompactionRetryRequest): 'revoked' | 'stale' | 'in_use' {
-    const pending = this.pendingRequest;
-    const state = pending?.attemptState;
-    const recovery = this.getRecovery();
-    if (!pending || !recovery || !sameCompactionRecovery(recovery, input.block)) return 'stale';
-    if (state?.kind !== 'awaiting_user_retry' || state.permit?.boundTurnId) return 'in_use';
-    if (state.permit?.userAdmissionId !== input.userAdmissionId) return 'stale';
-    pending.attemptState = { kind: 'awaiting_user_retry', permit: null,
-      recovery: { ...recovery, failureEpoch: ++this.failureEpoch, state: 'awaiting_user' } };
-    return 'revoked';
-  }
-
-  // A consumed post-response A must not revoke an unbound grant for the next turn.
+  /**
+   * The turn settled. A block that held it ends with it: the operation is
+   * dropped, so the next observation or boundary requests again from fresh numbers.
+   */
   retireTurn(turnId: string): void {
-    const pending = this.pendingRequest;
-    const state = pending?.attemptState;
-    const recovery = this.getRecovery();
-    if (!pending || !state) return;
-    const ownsTurn = recovery?.position.kind === 'held_turn' && recovery.position.turnId === turnId
-      || state.kind === 'awaiting_user_retry' && state.permit?.boundTurnId === turnId
-      || state.kind === 'attempt_in_progress' && state.executionTurnId === turnId;
-    if (ownsTurn) pending.attemptState = { kind: 'awaiting_user_retry', permit: null,
-      recovery: this.newRecovery(pending.operationId, turnId, 'recovery_turn_settled', 'after_final_response') };
+    const state = this.pendingRequest?.attemptState;
+    if (state?.kind === 'awaiting_user_retry' && state.recovery.heldTurnId === turnId) this.dropOperation();
   }
 
-  revokeRetry(): void {
-    const pending = this.pendingRequest;
-    const recovery = this.getRecovery();
-    if (!pending || !recovery) return;
-    const turnId = recovery.position.kind === 'held_turn' ? recovery.position.turnId : recovery.position.failedTurnId;
-    pending.attemptState = { kind: 'awaiting_user_retry', permit: null,
-      recovery: this.newRecovery(pending.operationId, turnId, 'cancelled', 'after_final_response') };
+  private dropOperation(): void {
+    this.pendingRequest = null;
+    this.thresholdEpisode = { kind: 'ready' };
   }
 
-  private newRecovery(operationId: string, turnId: string, code: string, site: CompactionExecutionSite): CompactionRecoveryBlock {
+  private newRecovery(operationId: string, turnId: string, code: string): CompactionRecoveryBlock {
     return { operationId, failureEpoch: ++this.failureEpoch, state: 'awaiting_user', code,
-      message: 'Compaction failed — send a message to retry',
-      position: site === 'before_parent_request' ? { kind: 'held_turn', turnId } : { kind: 'next_turn', failedTurnId: turnId } };
+      message: COMPACTION_RETRY_HINT, heldTurnId: turnId };
   }
 
   captureState(): MemoryManagerCompactionState {
@@ -389,10 +393,11 @@ export class MemoryManagerCompactionCoordinator {
       throw new Error('WorkingContext changed after compaction acceptance.');
     }
     if (!this.options.snapshotStore) throw new Error('Compaction requires a working-context snapshot store.');
+    const attemptBudget = accepted.budgetAssessment.planningBudget;
     const nextEpisode: CompactionThresholdEpisode = {
-      kind: 'awaiting_below_observation', budgetKey: pending.planningBudget.budgetKey,
+      kind: 'awaiting_below_observation', budgetKey: attemptBudget.budgetKey,
       completedOperationId: accepted.compactionId,
-      postCompactionTargetTokens: pending.planningBudget.postCompactionTargetTokens,
+      postCompactionTargetTokens: attemptBudget.postCompactionTargetTokens,
     };
     const committer = new AcceptedCompactionCommitter(this.options.store, this.options.snapshotStore, this.options.agentId);
     const committed = committer.commit(accepted, signal);
@@ -418,7 +423,6 @@ export const copyPendingCompactionRequest = (
   request: PendingCompactionRequest,
 ): PendingCompactionRequest => ({
   ...request,
-  planningBudget: copyCompactionPlanningBudget(request.planningBudget),
   attemptState: request.attemptState.kind === 'initial_attempt_ready' ? { ...request.attemptState }
     : request.attemptState.kind === 'attempt_in_progress'
       ? { ...request.attemptState, recovery: request.attemptState.recovery ? copyCompactionRecovery(request.attemptState.recovery) : null }

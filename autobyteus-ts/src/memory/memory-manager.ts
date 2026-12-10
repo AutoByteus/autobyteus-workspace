@@ -1,4 +1,4 @@
-import type { CompactionRecoveryBlock, CompactionRetryRequest, CompactionExecutionSite } from './compaction/compaction-recovery.js';
+import type { CompactionRecoveryBlock, CompactionRetryRequest } from './compaction/compaction-recovery.js';
 import { LLMUserMessage } from '../llm/user-message.js';
 import { Message, MessageRole, ToolCallPayload, ToolResultPayload, type MessageMetadata } from '../llm/utils/messages.js';
 import { CompleteResponse } from '../llm/utils/response-types.js';
@@ -25,15 +25,17 @@ import type {
 import {
   MemoryManagerCompactionCoordinator,
   type BeginPendingCompactionAttemptResult,
+  type CompactionFailureOutcome,
   type CompactionObservationDecision,
   type CompactionOperationId,
-  type CompactionRequestKind,
   type MemoryManagerCompactionBaseline,
   type PendingCompactionGate,
   type PendingCompactionRequest,
 } from './memory-manager-compaction-coordinator.js';
 export type {
   BeginPendingCompactionAttemptResult,
+  CompactionFailureClass,
+  CompactionFailureOutcome,
   CompactionObservationDecision,
   CompactionOperationId,
   CompactionRequestKind,
@@ -162,13 +164,12 @@ export class MemoryManager {
 
   getAutomaticCompactionConfiguration(): MemoryCompactionConfiguration { return this.automaticCompactionConfiguration; }
 
-  requestCompaction(input: {
-    requestedTurnId?: string | null;
-    requestKind: CompactionRequestKind;
-    planningBudget: CompactionPlanningBudget;
-  }): CompactionOperationId {
-    return this.compactionCoordinator.request(input);
+  /** The next request would not fit: request (or raise to) a hard-cap compaction. */
+  requestHardCapCompaction(input: { requestedTurnId: string; planningBudget: CompactionPlanningBudget }): CompactionOperationId {
+    return this.compactionCoordinator.requestHardCap(input);
   }
+
+  latestCompactionBudget(): CompactionPlanningBudget | null { return this.compactionCoordinator.getLatestBudget(); }
 
   hasPendingCompaction(): boolean { return this.compactionCoordinator.hasPending(); }
 
@@ -181,18 +182,16 @@ export class MemoryManager {
     turnId: string;
   }): BeginPendingCompactionAttemptResult { return this.compactionCoordinator.beginPendingAttempt(input); }
 
-  retainCompactionFailure(operationId: string, executionTurnId: string, errorKind: string, site: CompactionExecutionSite): void {
-    this.compactionCoordinator.retainFailure(operationId, executionTurnId, errorKind, site);
+  settleFailedCompactionAttempt(input: Parameters<MemoryManagerCompactionCoordinator['settleFailedAttempt']>[0]): CompactionFailureOutcome {
+    return this.compactionCoordinator.settleFailedAttempt(input);
   }
+
+  abandonCompactionAttempt(operationId: string): void { this.compactionCoordinator.abandonAttempt(operationId); }
 
   getCompactionRecovery(): CompactionRecoveryBlock | null { return this.compactionCoordinator.getRecovery(); }
   authorizeCompactionRetry(input: CompactionRetryRequest) { return this.compactionCoordinator.authorizeRetry(input); }
-  canStartCompactionTurn(): boolean { return this.compactionCoordinator.canStartTurn(); }
-  bindCompactionRetryTurn(turnId: string): boolean { return this.compactionCoordinator.bindRetryTurn(turnId); }
   isCompactionRetryAuthorizedForTurn(turnId: string): boolean { return this.compactionCoordinator.isRetryAuthorizedForTurn(turnId); }
-  revokeUnusedCompactionRetry(input: CompactionRetryRequest) { return this.compactionCoordinator.revokeUnusedRetry(input); }
   retireCompactionTurn(turnId: string): void { this.compactionCoordinator.retireTurn(turnId); }
-  revokeCompactionRetry(): void { this.compactionCoordinator.revokeRetry(); }
 
   private nextSeq(turnId: string): number {
     const current = (this.seqByTurn.get(turnId) ?? 0) + 1;
@@ -533,8 +532,6 @@ export class MemoryManager {
   }
 
   installWorkingContextWithoutSnapshot(workingContext: WorkingContext): void { this.workingContextController.install(workingContext); }
-
-
 
   captureCompactionBaseline(): MemoryManagerCompactionBaseline { return this.compactionCoordinator.captureBaseline(); }
 

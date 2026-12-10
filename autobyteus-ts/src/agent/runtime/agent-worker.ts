@@ -11,7 +11,6 @@ import {
 } from '../events/agent-events.js';
 import { AgentEventInbox } from '../event-inbox/agent-event-inbox.js';
 import { AgentEventScheduler } from '../event-inbox/agent-event-scheduler.js';
-import { CompactionRetryTurnAdmissionPolicy } from '../compaction/compaction-retry-turn-admission-policy.js';
 import { RuntimeLifecycleInboxEventHandler } from '../event-inbox/handlers/runtime-lifecycle-inbox-event-handler.js';
 import { ToolApprovalInboxEventHandler } from '../event-inbox/handlers/tool-approval-inbox-event-handler.js';
 import { ToolResultInboxEventHandler } from '../event-inbox/handlers/tool-result-inbox-event-handler.js';
@@ -157,7 +156,7 @@ export class AgentWorker {
       ),
       toolApprovalHandler: new ToolApprovalInboxEventHandler((event) => this.applyStatusEvent(event)),
       toolResultHandler: new ToolResultInboxEventHandler()
-    }, new CompactionRetryTurnAdmissionPolicy(() => this.context.state.memoryManager));
+    });
     console.info(`Agent '${agentId}': Runtime init completed (AgentEventScheduler initialized).`);
     return true;
   }
@@ -221,7 +220,6 @@ export class AgentWorker {
     } finally {
       this.context.state.activeTurn?.interrupt('runtime_stop');
       await this.waitForActiveRunnerToSettle();
-      this.context.state.compactionRecovery?.revoke();
       this.settleQueuedAwaitablesForShutdown();
       console.info(`AgentWorker '${agentId}' asyncRun() loop has finished.`);
       console.info(`AgentWorker '${agentId}': Running shutdown sequence on worker loop.`);
@@ -260,10 +258,6 @@ export class AgentWorker {
     }
 
     const turn = this.context.state.startActiveTurn(null, origin);
-    if (!this.context.state.memoryManager!.bindCompactionRetryTurn(turn.turnId)) {
-      this.context.state.activeTurn = null;
-      throw new Error('Compaction recovery grant is not available for this turn.');
-    }
     turn.startExecution({
       trigger,
       runnerFactory: () => ({

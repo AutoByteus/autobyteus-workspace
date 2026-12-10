@@ -1638,7 +1638,7 @@ exports[`agent loop golden event sequences > compaction_blocked, then the retry 
         "turnId": "turn_0003",
       },
       {
-        "content": "ORIGINAL A MUST STAY",
+        "content": "ORIGINAL A MUST STAY zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz…(21021 chars)",
         "sourceEvent": "LLMUserMessageReadyEvent",
         "toolCallId": null,
         "traceType": "user",
@@ -1874,7 +1874,7 @@ exports[`agent loop golden event sequences > compaction_blocked, then the retry 
         "tool": null,
       },
       {
-        "content": "ORIGINAL A MUST STAY",
+        "content": "ORIGINAL A MUST STAY zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz…(21021 chars)",
         "reasoning": null,
         "role": "user",
         "tool": null,
@@ -2621,7 +2621,7 @@ exports[`agent loop golden event sequences > compaction_blocked, then the retry 
       "args": [
         {
           "audio_urls": [],
-          "content": "ORIGINAL A MUST STAY",
+          "content": "ORIGINAL A MUST STAY zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz…(21021 chars)",
           "image_urls": [],
           "video_urls": [],
         },
@@ -2642,6 +2642,19 @@ exports[`agent loop golden event sequences > compaction_blocked, then the retry 
       },
     },
     {
+      "kind": "event.agent_compaction_status_updated",
+      "payload": {
+        "compacted_block_count": null,
+        "compaction_operation_id": "compaction_operation_<t7>_1",
+        "execution_turn_id": null,
+        "phase": "requested",
+        "raw_trace_count": null,
+        "requested_turn_id": "turn_0004",
+        "selected_block_count": null,
+        "turn_id": "turn_0004",
+      },
+    },
+    {
       "kind": "event.agent_status",
       "payload": {
         "previous_status": "awaiting_llm_response",
@@ -2656,7 +2669,7 @@ exports[`agent loop golden event sequences > compaction_blocked, then the retry 
         "execution_turn_id": "turn_0004",
         "phase": "started",
         "raw_trace_count": 3,
-        "requested_turn_id": "request",
+        "requested_turn_id": "turn_0004",
         "selected_block_count": 3,
         "turn_id": "turn_0004",
       },
@@ -2694,24 +2707,13 @@ exports[`agent loop golden event sequences > compaction_blocked, then the retry 
         "compaction_operation_id": "compaction_operation_<t7>_1",
         "completion_reason": null,
         "completion_status": "unknown",
-        "error_message": "Memory compaction failed before dispatch [generation_failure]: fixture host failure",
+        "error_message": "Memory compaction failed [generation_failure]: fixture host failure",
         "execution_turn_id": "turn_0004",
         "phase": "failed",
         "raw_trace_count": 3,
-        "requested_turn_id": "request",
+        "requested_turn_id": "turn_0004",
         "selected_block_count": 3,
         "summarizer_provider": "OPENAI",
-        "turn_id": "turn_0004",
-      },
-    },
-    {
-      "kind": "event.agent_error_output_generation",
-      "payload": {
-        "code": "LLM_REQUEST_PREPARATION_FAILED",
-        "details": "CompactionInvocationError: fixture host failure",
-        "error_effect": "diagnostic",
-        "error_scope": "turn",
-        "message": "Memory compaction failed before dispatch [generation_failure]: fixture host failure",
         "turn_id": "turn_0004",
       },
     },
@@ -2725,12 +2727,9 @@ exports[`agent loop golden event sequences > compaction_blocked, then the retry 
         "recovery": {
           "code": "generation_failure",
           "failureEpoch": 1,
+          "heldTurnId": "turn_0004",
           "message": "Compaction failed — send a message to retry",
           "operationId": "compaction_operation_<t7>_1",
-          "position": {
-            "kind": "held_turn",
-            "turnId": "turn_0004",
-          },
           "state": "awaiting_user",
         },
       },
@@ -2742,12 +2741,51 @@ exports[`agent loop golden event sequences > compaction_blocked, then the retry 
         "recoverableBlock": {
           "code": "generation_failure",
           "failureEpoch": 1,
+          "heldTurnId": "turn_0004",
           "message": "Compaction failed — send a message to retry",
           "operationId": "compaction_operation_<t7>_1",
-          "position": {
-            "kind": "held_turn",
-            "turnId": "turn_0004",
-          },
+          "state": "awaiting_user",
+        },
+        "status": "error",
+      },
+    },
+    {
+      "kind": "event.agent_error_output_generation",
+      "payload": {
+        "code": "LLM_REQUEST_PREPARATION_FAILED",
+        "error_effect": "diagnostic",
+        "error_scope": "turn",
+        "message": "Memory compaction failed [generation_failure]: fixture host failure",
+        "turn_id": "turn_0004",
+      },
+    },
+    {
+      "kind": "event.agent_compaction_blocked",
+      "payload": {
+        "block": {
+          "failureEpoch": 1,
+          "operationId": "compaction_operation_<t7>_1",
+        },
+        "recovery": {
+          "code": "generation_failure",
+          "failureEpoch": 1,
+          "heldTurnId": "turn_0004",
+          "message": "Compaction failed — send a message to retry",
+          "operationId": "compaction_operation_<t7>_1",
+          "state": "awaiting_user",
+        },
+      },
+    },
+    {
+      "kind": "event.agent_status",
+      "payload": {
+        "previous_status": "error",
+        "recoverableBlock": {
+          "code": "generation_failure",
+          "failureEpoch": 1,
+          "heldTurnId": "turn_0004",
+          "message": "Compaction failed — send a message to retry",
+          "operationId": "compaction_operation_<t7>_1",
           "state": "awaiting_user",
         },
         "status": "error",
@@ -2763,12 +2801,9 @@ exports[`agent loop golden event sequences > compaction_blocked, then the retry 
         "recovery": {
           "code": "generation_failure",
           "failureEpoch": 1,
+          "heldTurnId": "turn_0004",
           "message": "Compaction failed — send a message to retry",
           "operationId": "compaction_operation_<t7>_1",
-          "position": {
-            "kind": "held_turn",
-            "turnId": "turn_0004",
-          },
           "state": "authorized",
         },
       },
@@ -2780,12 +2815,9 @@ exports[`agent loop golden event sequences > compaction_blocked, then the retry 
         "recoverableBlock": {
           "code": "generation_failure",
           "failureEpoch": 1,
+          "heldTurnId": "turn_0004",
           "message": "Compaction failed — send a message to retry",
           "operationId": "compaction_operation_<t7>_1",
-          "position": {
-            "kind": "held_turn",
-            "turnId": "turn_0004",
-          },
           "state": "authorized",
         },
         "status": "error",
@@ -2801,12 +2833,9 @@ exports[`agent loop golden event sequences > compaction_blocked, then the retry 
         "recovery": {
           "code": "generation_failure",
           "failureEpoch": 1,
+          "heldTurnId": "turn_0004",
           "message": "Compaction failed — send a message to retry",
           "operationId": "compaction_operation_<t7>_1",
-          "position": {
-            "kind": "held_turn",
-            "turnId": "turn_0004",
-          },
           "state": "recovering",
         },
       },
@@ -2818,12 +2847,9 @@ exports[`agent loop golden event sequences > compaction_blocked, then the retry 
         "recoverableBlock": {
           "code": "generation_failure",
           "failureEpoch": 1,
+          "heldTurnId": "turn_0004",
           "message": "Compaction failed — send a message to retry",
           "operationId": "compaction_operation_<t7>_1",
-          "position": {
-            "kind": "held_turn",
-            "turnId": "turn_0004",
-          },
           "state": "recovering",
         },
         "status": "awaiting_llm_response",
@@ -2836,7 +2862,7 @@ exports[`agent loop golden event sequences > compaction_blocked, then the retry 
         "execution_turn_id": "turn_0004",
         "phase": "started",
         "raw_trace_count": 3,
-        "requested_turn_id": "request",
+        "requested_turn_id": "turn_0004",
         "selected_block_count": 3,
         "turn_id": "turn_0004",
       },
@@ -2895,7 +2921,7 @@ exports[`agent loop golden event sequences > compaction_blocked, then the retry 
         "execution_turn_id": "turn_0004",
         "phase": "completed",
         "raw_trace_count": 3,
-        "requested_turn_id": "request",
+        "requested_turn_id": "turn_0004",
         "selected_block_count": 3,
         "summarizer_provider": "OPENAI",
         "summary_char_count": 412,
@@ -2962,7 +2988,7 @@ exports[`agent loop golden event sequences > compaction_blocked, then the retry 
           "tool": null,
         },
         {
-          "content": "ORIGINAL A MUST STAY",
+          "content": "ORIGINAL A MUST STAY zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz…(21021 chars)",
           "reasoning": null,
           "role": "user",
           "tool": null,
@@ -3214,7 +3240,7 @@ exports[`agent loop golden event sequences > compaction_blocked, then the retry 
           "tool": null,
         },
         {
-          "content": "ORIGINAL A MUST STAY",
+          "content": "ORIGINAL A MUST STAY zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz…(21021 chars)",
           "reasoning": null,
           "role": "user",
           "tool": null,

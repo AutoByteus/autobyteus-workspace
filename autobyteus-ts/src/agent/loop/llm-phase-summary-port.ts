@@ -8,7 +8,8 @@ import { sanitizeMediaInputMessages } from '../../llm/utils/media-input-sanitize
 import { completionStatusOf } from '../../llm/utils/llm-response-finish.js';
 import { CompactionInvocationError, type CompactionExecutionMetadata, type CompactionSummaryMode } from '../../memory/compaction/compaction-execution.js';
 import type { ConversationSummaryPort, SummaryAttemptResult, SummaryRequestIdentity } from '../../memory/compaction/conversation-summary-port.js';
-import { estimateMessagesTokens } from '../../memory/compaction/message-budget-strategy.js';
+import { calibratedMessagesTokens, estimateToolSchemaTokens } from '../../memory/compaction/message-budget-strategy.js';
+import type { CompactionPlanningBudget } from '../../memory/compaction/compaction-planning-budget.js';
 import type { AgentExternalEventNotifier } from '../events/notifiers.js';
 import type { LlmRequestCapacity } from '../token-budget.js';
 import { conversationRequestKwargs, conversationRequestOptions } from './conversation-request.js';
@@ -45,9 +46,6 @@ export const resolveSummaryOutputTokenOverride = (
   return Math.max(agentLimit, raised);
 };
 
-const estimateToolSchemaTokens = (tools: ReadonlyArray<Record<string, unknown>>): number =>
-  tools.length ? Math.ceil(JSON.stringify(tools).length / 4) : 0;
-
 /**
  * `ConversationSummaryPort` on the agent's own LLM. The cached request is the agent's conversation
  * request (same sanitized messages, tools, settings and cache scope) plus the instruction. Every
@@ -70,14 +68,14 @@ export class LlmPhaseSummaryPort implements ConversationSummaryPort {
   }
 
   /** The cached request is accepted with the agent's own input budget. */
-  fitsInputBudget(messages: readonly Message[], extraText: string): boolean {
+  fitsInputBudget(messages: readonly Message[], extraText: string, budget: CompactionPlanningBudget): boolean {
     const capacity = this.input.requestCapacity;
-    return capacity !== null && this.estimateCachedRequest(messages, extraText) <= capacity.inputBudget;
+    return capacity !== null && this.estimateCachedRequest(messages, extraText, budget) <= capacity.inputBudget;
   }
 
-  /** What the cached request sends: the messages, the appended instruction and the tool schemas. */
-  private estimateCachedRequest(messages: readonly Message[], instruction: string): number {
-    return estimateMessagesTokens([...messages, new Message(MessageRole.USER, { content: instruction })])
+  /** What the cached request sends: the messages and the appended instruction (calibrated), and its tool schemas. */
+  private estimateCachedRequest(messages: readonly Message[], instruction: string, budget: CompactionPlanningBudget): number {
+    return calibratedMessagesTokens([...messages, new Message(MessageRole.USER, { content: instruction })], budget)
       + estimateToolSchemaTokens(this.input.tools);
   }
 
@@ -107,7 +105,7 @@ export class LlmPhaseSummaryPort implements ConversationSummaryPort {
     return this.send('cached', [...sanitized.outboundMessages, new Message(MessageRole.USER, { content: instruction })],
       conversationRequestKwargs(this.input.tools),
       this.withOutputLimit(conversationRequestOptions({ signal, turnId: identity.executionTurnId, retryMode: 'single_attempt' }),
-        this.estimateCachedRequest(messages, instruction)),
+        this.estimateCachedRequest(messages, instruction, identity.budget)),
       identity, signal);
   }
 
@@ -119,7 +117,8 @@ export class LlmPhaseSummaryPort implements ConversationSummaryPort {
     ];
     const capacity = this.input.requestCapacity;
     if (!capacity) throw new CompactionInvocationError('input_capacity_unavailable', 'Compactor input capacity is unavailable.');
-    const estimate = estimateMessagesTokens(messages);
+    // The transcript renders the same history as text: its calibrated estimate is conservative.
+    const estimate = calibratedMessagesTokens(messages, identity.budget);
     if (estimate > capacity.inputBudget) {
       throw new CompactionInvocationError('input_budget_exceeded', 'Selected compaction history exceeds the compactor input budget.');
     }

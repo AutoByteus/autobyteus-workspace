@@ -2,8 +2,7 @@ import { CompleteResponse, type ChunkResponse } from '../../llm/utils/response-t
 import type { LlmRequestCapacity } from '../token-budget.js';
 import { BaseLLM } from '../../llm/base.js';
 import { LlmResponseStreamCollector } from './llm-response-stream-collector.js';
-import { LLMRequestAssembler, type RequestPackage } from '../llm-request-assembler.js';
-import { CompactionPreparationError } from '../compaction/compaction-preparation-error.js';
+import { LLMRequestAssembler, toWorkingContextUserMessage, type RequestPackage } from '../llm-request-assembler.js';
 import { CompactionRuntimeSettingsResolver } from '../../memory/compaction/compaction-runtime-settings.js';
 import { isAgentInterruptionError } from '../interruption/agent-interruption.js';
 import { LlmCallCompaction } from './llm-phase-compaction.js';
@@ -21,6 +20,10 @@ import type { LlmResponseFinish } from '../../llm/utils/llm-response-finish.js';
 import { resolveRequestMaxOutputTokens } from '../../llm/utils/max-output-tokens.js';
 import { OUTPUT_LIMIT_DISCARDED_TOOL_CALL_ERROR } from './output-limit-recovery.js';
 import { LlmCallTiming } from './llm-call-throughput.js';
+import { estimateMessagesTokens, estimateToolSchemaTokens } from '../../memory/compaction/message-budget-strategy.js';
+import type { CompactionRequestEstimate } from '../../memory/compaction/compaction-planning-budget.js';
+import type { PendingCompactionOutcome } from '../../memory/compaction/pending-compaction-executor.js';
+import { compactionCannotFitMessage, contextWindowExceededMessage } from './turn-failure-messages.js';
 
 export type LlmPhaseOutcome =
   | { kind: 'compaction_blocked' }
@@ -33,9 +36,15 @@ export type LlmPhaseOutcome =
 const buildResponseStopError = (finish: LlmResponseFinish): Error => {
   const providerReason = finish.providerReason ? ` (provider reason: ${finish.providerReason})` : '';
   return finish.reason === 'context_window_exceeded'
-    ? Object.assign(new Error(`The request exceeded the model's context window${providerReason}. Compact or shorten the conversation, then try again.`), { code: 'LLM_CONTEXT_WINDOW_EXCEEDED' })
+    ? Object.assign(new Error(contextWindowExceededMessage(finish.providerReason ?? null)), { code: 'LLM_CONTEXT_WINDOW_EXCEEDED' })
     : Object.assign(new Error(`The model refused, or a content filter stopped, the response${providerReason}. No tool was run.`), { code: 'LLM_RESPONSE_REFUSED' });
 };
+
+/** What a request carried, by the one request-size estimate: the calibration of its observation. */
+const requestEstimateOf = (request: RequestPackage): CompactionRequestEstimate => ({
+  messageEstimateTokens: estimateMessagesTokens(request.outboundMessages),
+  requestOverheadTokens: estimateToolSchemaTokens(request.tools),
+});
 
 const resolveLatestPromptTokens = (usage: LlmTokenUsageObservation): number | null => {
   if (usage.input_tokens === null) return null;
@@ -94,8 +103,9 @@ export class LlmPhase {
     notifier: AgentExternalEventNotifier | null
   ): Promise<LlmPhaseOutcome> {
     const call = this.beginCall(context, turn, notifier);
-    const request = await this.assembleRequest(call, input);
-    if (!request) return { kind: 'compaction_blocked' };
+    const boundary = await this.runRequestBoundary(call, input);
+    if ('outcome' in boundary) return boundary.outcome;
+    const { request } = boundary;
 
     const collector = new LlmResponseStreamCollector({
       turnId: turn.turnId, notifier, toolCallsEnabled: call.toolCallsEnabled, toolSearchEnabled: call.toolSearchEnabled,
@@ -162,11 +172,7 @@ export class LlmPhase {
           notifier,
         })
       : null;
-    const assembler = new LLMRequestAssembler(
-      memoryManager,
-      compaction?.executor ?? null,
-      llm.model.multimodalCapabilities,
-    );
+    const assembler = new LLMRequestAssembler(memoryManager, llm.model.multimodalCapabilities);
     const callSequence = turn.nextLlmCallSequence();
     return {
       agentId,
@@ -189,32 +195,60 @@ export class LlmPhase {
     };
   }
 
-  /** The prepared request, or `null` when pre-request compaction blocked the call. */
-  private async assembleRequest(call: LlmCall, input: AgentInputPipelineResult): Promise<RequestPackage | null> {
-    const { turn } = call;
-    try {
-      return await turn.executionScope.runAbortable(
-        { kind: 'llm_request_assembly' },
-        () => call.assembler.prepareRequest(
-          input.llmUserMessage,
-          { turnId: turn.turnId, requestId: call.callId, isTurnContinuation: turn.isContinuation,
-            inputRawTraceIds: turn.inputRawTraceIds, signal: turn.executionScope.signal },
-          call.systemPrompt ?? undefined,
-          call.toolSchemas,
-        )
-      );
-    } catch (error) {
-      if (error instanceof CompactionPreparationError) {
-        turn.executionScope.throwIfAborted({ kind: 'llm_request_assembly' });
-        call.notifier?.notifyAgentErrorOutputGeneration({
-          code: 'LLM_REQUEST_PREPARATION_FAILED',
-          message: error.message,
-          details: String(error.cause ?? error),
-          classification: { scope: 'turn', effect: 'diagnostic', turnId: turn.turnId }
-        });
+  /**
+   * The request boundary (DS-002), in its fixed order: settle the prefix, run the compaction step,
+   * then append the input and render the request. Returns the request, or the call's outcome when
+   * the compaction step holds or ends the turn.
+   */
+  private async runRequestBoundary(
+    call: LlmCall,
+    input: AgentInputPipelineResult,
+  ): Promise<{ request: RequestPackage } | { outcome: LlmPhaseOutcome }> {
+    const { turn, assembler } = call;
+    const scope = turn.executionScope;
+    scope.throwIfAborted({ kind: 'llm_request_assembly' });
+    assembler.prepareForRequest(call.toolSchemas, call.systemPrompt);
+    if (call.compaction) {
+      const nextMessages = call.memoryManager.getWorkingContextMessages();
+      if (input.llmUserMessage) nextMessages.push(toWorkingContextUserMessage(input.llmUserMessage));
+      const outcome = await call.compaction.executeBeforeRequest({
+        turnId: turn.turnId, scope, nextMessages, requestTools: call.toolSchemas,
+      });
+      const ended = this.applyCompactionOutcome(call, outcome);
+      if (ended) return { outcome: ended };
+    }
+    const request = await scope.runAbortable(
+      { kind: 'llm_request_assembly' },
+      () => assembler.assembleRequest(
+        input.llmUserMessage,
+        { turnId: turn.turnId, requestId: call.callId, inputRawTraceIds: turn.inputRawTraceIds },
+        call.toolSchemas,
+      ),
+    );
+    return { request };
+  }
+
+  /** DS-004 at a boundary: a failure the turn survives is reported; a held or infeasible one ends the call. */
+  private applyCompactionOutcome(call: LlmCall, outcome: PendingCompactionOutcome): LlmPhaseOutcome | null {
+    const turnId = call.turn.turnId;
+    const report = (code: string, message: string) => call.notifier?.notifyAgentErrorOutputGeneration({
+      code, message, classification: { scope: 'turn', effect: 'diagnostic', turnId },
+    });
+    switch (outcome.kind) {
+      case 'compacted':
+      case 'not_due':
         return null;
+      case 'failed_continue':
+        report('LLM_COMPACTION_FAILED', outcome.message);
+        return null;
+      case 'held':
+        report('LLM_REQUEST_PREPARATION_FAILED', outcome.message);
+        return { kind: 'compaction_blocked' };
+      case 'cannot_fit': {
+        const message = compactionCannotFitMessage(outcome);
+        report('LLM_COMPACTION_CANNOT_FIT', message);
+        return { kind: 'final', isError: true, response: new CompleteResponse({ content: message, usage: null }) };
       }
-      throw error;
     }
   }
 
@@ -353,6 +387,7 @@ export class LlmPhase {
     const compactionDecision = call.compaction?.evaluateAfterResponse({
       usage: collector.usage,
       observedPromptTokens: collector.usage ? resolveLatestPromptTokens(collector.usage) : null,
+      requestEstimate: requestEstimateOf(request),
       turnId: turn.turnId,
     }) ?? null;
 

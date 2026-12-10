@@ -1,0 +1,18 @@
+/** The texts a native turn ends with when its request cannot be sent: one wording per cause. */
+
+const formatTokens = (tokens: number): string => tokens.toLocaleString('en-US');
+
+/** A provider stopped the response because the request exceeded the model's context window. */
+export const contextWindowExceededMessage = (providerReason: string | null): string =>
+  `The request exceeded the model's context window${providerReason ? ` (provider reason: ${providerReason})` : ''}. `
+  + 'Compact or shorten the conversation, then try again.';
+
+/**
+ * Not even a compaction that keeps only the system prompt, the tool definitions and the current
+ * tool step fits the input budget (REQ-007): waiting for a retry cannot help.
+ */
+export const compactionCannotFitMessage = (input: { requiredTokens: number; inputBudgetTokens: number }): string =>
+  `The conversation cannot fit this model's input budget, even after compaction: the system prompt, `
+  + `tool definitions and the current tool step alone need about ${formatTokens(input.requiredTokens)} tokens, `
+  + `and the budget is ${formatTokens(input.inputBudgetTokens)} tokens. `
+  + 'Start a new run, or use a model with a larger context window.';
