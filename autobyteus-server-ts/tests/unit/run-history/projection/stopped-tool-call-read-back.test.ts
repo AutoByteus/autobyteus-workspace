@@ -127,9 +127,9 @@ describe("a stopped tool call read back from the node (autobyteus-609 D-D2)", ()
     // With no agent sub-folder the store writes into the folder it is given: the run's memory folder.
     const manager = new MemoryManager({ store: new FileMemoryStore(memoryDir, "run-1", { agentRootSubdir: "" }) });
     const turnId = manager.startTurn();
-    manager.ingestToolIntent(new ToolInvocation("run_bash", { command: "false" }, "native-failed", turnId), turnId);
+    manager.ingestToolIntents([new ToolInvocation("run_bash", { command: "false" }, "native-failed", turnId)], turnId);
     manager.ingestToolResults([new ToolResultEvent("run_bash", null, "native-failed", "exit 1", { command: "false" }, turnId)], turnId);
-    manager.ingestToolIntent(new ToolInvocation("run_bash", { command: "sleep 600" }, "native-stopped", turnId), turnId);
+    manager.ingestToolIntents([new ToolInvocation("run_bash", { command: "sleep 600" }, "native-stopped", turnId)], turnId);
     manager.finalizePendingToolCallsForTurn(turnId, reason, { appendToWorkingContext: false });
 
     const { statuses } = await readBack(memoryDir, RuntimeKind.AUTOBYTEUS);
