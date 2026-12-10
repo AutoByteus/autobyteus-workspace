@@ -5,6 +5,7 @@
 | Revision ID | Review Round / Trigger | Related Solution Revision IDs | Prior Decision | Current Decision | Score (overall; lowest category) | Affected Finding IDs |
 | --- | --- | --- | --- | --- | --- | --- |
 | ARCH-REV-001 | Round 1 / Architecture Design Complete SR-004 | SR-001..SR-004 | N/A | Fail (Design Impact) | 8.5; 7 (Ownership, Design Walk) | AR-001..AR-011 |
+| ARCH-REV-002 | Round 2 / SR-005 answers | SR-005 | Fail | Fail (Design Impact) | 9.5; 7 (Shared Structures, Design Walk) | AR-001, AR-004, AR-011 open; AR-002, AR-003, AR-005..AR-010 resolved |
 
 ## Revision Entries
 
@@ -27,3 +28,35 @@ None.
 - Score change and the resolved or new findings behind it: initial score 8.5; categories 5 and 11 at 7 (AR-002, AR-001)
 - Recommended recipient: Solution Designer
 - Remaining risks or uncertainty: U-001 reproduction; native adjacent user messages per provider; list-row file reads; see the report's Residual Risks.
+
+### ARCH-REV-002 — Re-review of SR-005
+
+- Canonical design review report: `/home/autobyteus/workspace/.codex/worktrees/turn-failure-error-and-continue/tickets/in-progress/turn-failure-error-and-continue/design-review-report.md`
+- Review round and trigger: round 2; SR-005 (commit `86cd63849c`), the Solution Designer's answers to ARCH-REV-001
+- Triggering role, report path, and finding IDs: Solution Designer, `handoff-architecture-review-sr-005.md`; AR-001..AR-011
+- Relevant solution revision IDs: SR-005
+- Prior authoritative decision: Fail (8.5)
+- Current authoritative decision: Fail, Design Impact
+- What changed in the review result: eight findings resolved; AR-001 and AR-004 still open. SR-005's rule is sound, but its display-boundary list includes an internal source (`team-leaf-agent-statuses.ts`, which feeds `RunningAgents` and Task status) and leaves out the run status feed (the phone list's and desktop trees' status, and the web's liveness signal). DEC-016 judged within REQ-008. Module graph reused (base unchanged); the new direct edge `projects → agent-execution` lies inside an existing strongly connected component and follows DS-005 forward, so it is not a break.
+
+#### Prior Finding Resolution
+
+| Finding ID | Prior Status | Current Status | Related Revision References | Verification Evidence |
+| --- | --- | --- | --- | --- |
+| AR-001 | Open (High) | Still open (High), revised once | SR-005 display boundaries, `restoreOpenTurnFailure` | Restart and the two list sites fixed; the run status feed is kept `offline` (`run-status-service.ts:51,225,247,252`; read by `useMobileRunTree.ts:79-84`, Team/Task/Org trees) |
+| AR-002 | Open (High) | Resolved | DEC-016, `claimOpen` | One claim for both continuers; listener claims before the chooser; releases on no_fallback/failure |
+| AR-003 | Open | Resolved | DS-002 | Native failure = active identified turn |
+| AR-004 | Open | Still open (High, raised from Medium), revised once | SR-005 display rule, web `runStatusOf` | `team-leaf-agent-statuses.ts` feeds `RunningAgents.statusesOf` (`team-run-agent-access.ts:109-116`, `running-agents.ts:46-48`) and `task-run-control.ts:52`; web `runStatusStore.isLive/isRunLive` = status ≠ offline (`runStatusStore.ts:55,62-63`) |
+| AR-005 | Open | Resolved | DS-009, `prefaceShownWithInput(fields)` | `INTER_AGENT_MESSAGE` on payload, accumulator, native ingest, replay, web |
+| AR-006 | Open | Resolved | `CONTINUE_TURN_RESULT`, `continued`, DEC-017 | Seven outcomes, one text each |
+| AR-007 | Open | Resolved | `PROCESS_FALLBACK_LAUNCH` + `isFallbackLaunchConfigured` | Loud when unbound; one binding |
+| AR-008 | Open | Resolved | `fallbackLaunch(..., exclude)` | Excluded before both picks; delegation passes null |
+| AR-009 | Open | Resolved | `turn-failure-records.ts` / `TurnFailureStore` | Plain sync reads imported; store passed in to three owners |
+| AR-010 | Open (Low) | Resolved | requirements SR-005 | UC-013 and UI section corrected |
+| AR-011 | Open (Low) | Still open (Low), partly fixed | design spec | Remaining stale lines 141, 172, 219, 286, 358, 370, 523, 634; inter-agent component unnamed |
+
+- New or remaining finding IDs: AR-001 (High), AR-004 (High), AR-011 (Low)
+- Material classification changes: AR-004 raised to High (the SR-005 conversion at the leaf statuses would break preserved running-agent behavior)
+- Score change: 8.5 → 9.5 overall; categories 8 and 11 at 7
+- Recommended recipient: Solution Designer
+- Remaining risks or uncertainty: if AR-001 or AR-004 are still open after the next revision, they become `recurring` and return as a Requirement Gap.
