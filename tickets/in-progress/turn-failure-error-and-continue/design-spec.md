@@ -2,8 +2,9 @@
 
 ## Solution And Approval Basis
 
-- Current solution revision ID: `SR-003` (design on requirements SR-002)
-- Approved requirements baseline: `requirements-doc.md` at SR-002, approved by the Solution Designer within the direction; user informed in the Solution Designer's conversation (SR-001: 2026-12-09; SR-002: 2026-12-10)
+- Current solution revision ID: `SR-004` (design revised for requirements SR-004: the user's Product review decisions)
+- Approved requirements baseline: `requirements-doc.md` at SR-004 (SR-001/SR-002 approved by the Solution Designer within the direction, user informed; SR-004 the user's own decisions in the Product review and in the Solution Designer's conversation, 2026-12-10)
+- Behavior-defining supplement: the Product Team's `ui-ux-spec.md` (see requirements-doc.md, UI section), the normative UI
 - Behavior-defining supplements: none
 - User approval of the design: `Not required` (the Task does not ask for it; no contract decision meets the Needs-user criteria: the data change is additive, no migration, no deletion)
 - Design status: `Ready`
@@ -27,7 +28,7 @@ The owners that exist and are healthy for this change: `AgentTurnLifecycleState`
 - Size rationale: about 45 files across the server (pipeline, a new turn-failure area, resources, history, streams, roots' switch request, GraphQL), three contracts packages, and the web (streaming handlers, a card and picker, three streaming services); docs.
 - Architectural risk: `High`
 - Risk rationale: a new stored record per run and its readers (history, status); new wire messages on three streams and the presentation contract; a change to turn-end rendering in the web that every runtime's turn shape passes through (regression lesson: autobyteus-681); a concurrency guarantee (one continue per failure across clients); a changed switch request shared with Model Routing.
-- Escalation trigger: a status-census site that cannot know its agent's memory directory; a runtime whose failure does not match one of the three shapes in DS-002; native `ASSISTANT_COMPLETE` without its turn id or `is_error`; any change needed to Model Routing's behavior. Each goes back to the Solution Designer as a Design Impact.
+- Escalation trigger: a status-census site that cannot know its agent's memory directory; a runtime whose failure does not match one of the three shapes in DS-002; native `ASSISTANT_COMPLETE` without its turn id or `is_error`; any change needed to Model Routing's behavior. Each goes back to the Solution Designer as a Design Impact. SR-004: a provider that refuses two adjacent user messages where merging them would change their meaning; a writer of an input trace that cannot see the input's metadata.
 
 ## Architecture Investigation Evidence
 
@@ -48,11 +49,13 @@ See the investigation notes, "Architecture Investigation Findings" (every row ha
 1. **One failure per failed turn.** The run's turn lifecycle state decides that a turn failed (first turn-terminal error, a runtime-global error during an active turn, or the native error answer) and emits one `TURN_FAILED` run event for it, before the event that ends the turn; a later usage-limit classification re-emits it with the kind.
 2. **Stored with the run.** A per-run recorder appends each `TURN_FAILED` to `<memoryDir>/turn_failures.jsonl`, and a `closed` record when the next turn starts. History replays each failure at the end of its turn; a run that is not live reads `error` while its latest failure is open.
 3. **One card.** The web shows one failure card per failed turn, from `TURN_FAILED`; turn-terminal `ERROR` frames no longer add rows.
-4. **Continue and Switch and continue.** A `CONTINUE_TURN` command on each view stream (agent, team, org) restores the run like a message, then one owner claims the open failure, optionally switches the agent in place (a person's switch through the roots' existing switch primitive), and posts a continue notice that quotes the failed turn's request.
+4. **Continue and Switch and continue.** A `CONTINUE_TURN` command on each view stream (agent, team, org) restores the run like a message, then one owner claims the open failure, optionally switches the agent in place (a person's switch through the roots' existing switch primitive), and posts the continue notice "Continue the task where it was left off." (SR-004).
+5. **The full message.** A row whose input carried the hand-over keeps it as `preface` (live and stored), and the web shows it under "Show the full message" (REQ-011).
+6. **The native runtime keeps a failed call's accepted input**, so the one-sentence continue works on every runtime (REQ-006).
 
 ## Change Scope (Mandatory)
 
-- In scope: UC-001..UC-007, UC-009, UC-011..UC-014, the card in UC-008, the Continue removal in UC-010. Areas: server run-event pipeline (lifecycle status), a new `agent-execution/turn-failures/` area, per-run resources, history projection, status answers for agents that are not live, the three view streams' command handling, the live-root switch request (nullable cause, renamed in-place switch), GraphQL suggestion query, contracts packages, web streaming fold, conversation card and picker, run continuation action, docs.
+- In scope: UC-001..UC-007, UC-009, UC-011..UC-015, the card in UC-008, the Continue removal in UC-010. Areas: server run-event pipeline (lifecycle status), a new `agent-execution/turn-failures/` area, per-run resources, history projection, status answers for agents that are not live, the three view streams' command handling, the live-root switch request (nullable cause, renamed in-place switch), GraphQL suggestion query, contracts packages, web streaming fold, conversation card and picker, run continuation action, docs.
 - Derived consumers of changed structures: the run event stream (TURN_FAILED) → stream mapper, stream sequence, presentation adapter/projector, memory recorder (ignores it), work journal updater (ignores), token usage (ignores), usage-limit detector (ignores), application stream projector (not projected: application runs unchanged); `AgentRuntimeSwitchRequest` → standalone root, team member switch, usage-limit switch listener; `turn_failures.jsonl` → history provider, status census, continuation; web `ERROR` handling → AI message segments, event monitor latest row (census in Guidance).
 - Deliberately left alone: Model Routing's detector, listener choices, exhaustion memory, switch records; Settings' stopped-run save; the hand-over builder; application-run streams; `RUN_EVENT_INPUT_FAILURE_CODES` and the unsent-input observer (DEC-011); autobyteus-44's key-error guidance.
 - Follow-ups: FU-001 (sending agent not told), FU-002 (Continue on peer runs).
@@ -63,7 +66,8 @@ Project glossary: `/GLOSSARY.md`. Words this design uses; the ones marked *new* 
 
 - *Failed turn* (new): a turn that ended with an error and without an answer (DEC-004). Its record is a **turn failure**.
 - *Open failure* (new): the run's latest turn failure while no newer turn has started. Continue and Switch are offered only for it; it makes the run's status Error.
-- *Continue notice* (existing word, run_events.md R-10): the SYSTEM input shown as a notice that tells an agent to continue. Model Routing's says "Continue the task where you left off."; the failed-turn continue notice (this change) adds the error, the request and the check sentence.
+- *Continue notice* (existing word, run_events.md R-10): the SYSTEM input shown as a notice that tells an agent to continue. Both Model Routing's and the failed-turn continue notice read the one shared sentence "Continue the task where it was left off." (SR-004, RI-7).
+- *Input preface* (existing, `platform_input_preface`): platform text combined in front of an input. Its *shown preface* (new) is the one kept on the input's row and shown under "Show the full message" (REQ-011).
 - *In-place runtime switch* (new, replaces "automatic runtime switch" as the name of the primitive): a live root switching one of its agents in its gate (quiet stop, pending switch, continue notice). Automatic when it carries a `RuntimeSwitchCause` (Model Routing), a person's when it carries none.
 
 ## Use Cases And Production Paths (Mandatory)
@@ -75,7 +79,8 @@ Project glossary: `/GLOSSARY.md`. Words this design uses; the ones marked *new* 
 | UC-003 | Changed | as UC-001 for other runtimes/errors | same spines; native shape in DS-002 | DS-001..DS-006 |
 | UC-004 | New | typed message | DS-007 without `switch_to` (after a Settings switch) or with it (UC-013) | DS-007, DS-008 |
 | UC-005 | New | typed message | DS-007 without `switch_to` | DS-007 |
-| UC-006 | New | — | DS-007: continue notice quotes the request, framed; platform runs no tool | DS-007 |
+| UC-006 | New | — | DS-007: one-sentence continue notice; the agent's own record (session, or the hand-over's journal); platform runs no tool; one continue per failure | DS-007 |
+| UC-015 | Changed | the hand-over rides on the next typed message and is shown nowhere | DS-009: the input's `preface` stored with its user trace and shown under "Show the full message" | DS-009 |
 | UC-007 | Changed | `offline` when not live | DS-005 | DS-005 |
 | UC-008 | Changed (card) | Model Routing switch, error live only | DS-001..DS-004 unchanged path for Model Routing; its continue turn closes the failure (DS-003) | DS-002, DS-003 |
 | UC-009 | Changed | R-18 notice | card with Continue/Switch (failure stays open: R-18 notice is a published notice, no new turn: `run-notice-publication.ts:12-18`) | DS-002..DS-008 |
@@ -131,6 +136,8 @@ Project glossary: `/GLOSSARY.md`. Words this design uses; the ones marked *new* 
 | Line `closed` | same file | `record: "closed"`, `turnId` | the open failure of `turnId` ended: a newer turn started | `TurnFailureRecorder` | `TurnFailureLog.read` (open = latest failure without `closed`) |
 | Client message `CONTINUE_TURN` | web → server: agent stream (`ClientMessageType`), team stream (`team-stream-client-message.ts`), org stream (`root-execution-view-dtos.ts`) | `agent_run_id` (team/org only; the agent stream's run is its own), `turn_id`, `switch_to: {runtime_kind, llm_model_identifier} \| null` | continue that failed turn, optionally after switching | web `continueFailedTurn` | stream handlers → `FailedTurnContinuation` |
 | Refusal | existing error frame of each stream (`createErrorMessage` / team `errorMessage` / org outcome) | `code`: `TURN_NOT_CONTINUABLE` (no open failure for that turn), `TURN_ALREADY_CONTINUING`, `TURN_SWITCH_REFUSED`, `TURN_ALREADY_SWITCHED`; `message`; `agent_run_id` | why nothing changed | stream handler from the continuation outcome | web card (refusal text, pending ends) |
+| Row payloads `USER_MESSAGE`, `SYSTEM_TASK_NOTIFICATION` (run event, agent stream frame, presentation DTO) | server → web | `preface` (optional string) | the hand-over text the agent read in front of this input (REQ-011); absent otherwise | `inputRowEvents` (live), `historyRunEvents` (replay) | web `UserMessage`, `SystemTaskNotificationSegment` |
+| Raw trace `user` / `system_task_notification` | `<memoryDir>/raw_traces_*.jsonl` | `preface` (optional string) | same | `RuntimeMemoryEventAccumulator` (external), `MemoryIngestInputProcessor` (native) | replay |
 | GraphQL `fallbackLaunchSuggestion(agentDefinitionId, failedRuntimeKind, failedLlmModelIdentifier)` | web → server | returns `{runtimeKind, llmModelIdentifier} \| null` | REQ-010 | resolver over `FallbackChooser.fallbackLaunch(id, true)`; `null` when it is the failed launch | picker |
 
 Removed from the earlier draft for lack of a reader: `details`, provider fields (the card shows the message), a stored reset time (DEC-010), a `continuedAt` field (the claim is in memory; `closed` ends it).
@@ -180,6 +187,7 @@ The second failure is open (no `closed`), late-classified. `CONTINUE_TURN` on th
 - Readers/writers: one writer (`TurnFailureRecorder` through `TurnFailureLog`); readers through `TurnFailureLog` only. Memory sync exports it with the directory (no manifest); deletion of a run removes the directory.
 - Data Migration Guideline §2: no schema version field; no renamed or reused field; old runs have no file and read as "no failures" (tolerant reader); no startup gate.
 - Decision: `Directly Usable — No Migration` (existing data is not affected; absent = none; QR-003).
+- SR-004: raw traces gain an optional `preface` on `user` and `system_task_notification` traces; old traces have none and show no toggle (tolerant reader, no migration).
 - Privacy: the stored message is the wire message, already redacted where the backends redact (QR-001); no stack, details or provider payload is stored.
 
 ## Data-Flow Spine Inventory
@@ -193,7 +201,8 @@ The second failure is open (no `closed`), late-classified. `CONTINUE_TURN` on th
 | DS-005 | Primary | UC-007 | — | status question for an agent that is not live | `error` / `offline` | `TurnFailureLog.restingStatus` | "not a plain Stopped" |
 | DS-006 | Bounded Local | UC-002, UC-010, UC-012 | DS-001 at web fold (`agentStreamMessageProjector`) | TURN_FAILED / ERROR frame | one card, buttons on the latest | web `turnFailureHandler` | one card, live = reload |
 | DS-007 | Primary | UC-004..UC-006, UC-011, UC-013 | — | Continue / Switch and continue click | continue turn started | `FailedTurnContinuation` | one continue, safe for irreversible actions |
-| DS-008 | Primary | UC-013, UC-014 | — | "Switch model" click | `CONTINUE_TURN` with `switch_to` | web picker | switch without Settings |
+| DS-008 | Primary | UC-013, UC-014 | — | "Switch model" click | `CONTINUE_TURN` with `switch_to` | web picker | switch without Settings; lists only what can run now (RI-1) |
+| DS-009 | Primary | UC-004, UC-008, UC-013, UC-015 | — | an input combined with the hand-over (`combinePreface`) | the row's "Show the full message" (live, reload, phone) | input preface rule | REQ-011 |
 
 ## Primary Execution Spine(s)
 
@@ -253,24 +262,26 @@ Backend converters; `AgentRun`; `AgentTurnLifecycleState`/`AgentTurnFailures`; `
 - Does not own: the file format (log).
 
 **`FailedTurnContinuation`** (new, `failed-turn-continuation.ts`)
-- Decides: the continue sequence: claim → read the failed turn's request (run raw traces, `AgentMemoryService.getChatRawTraceSnapshot`, user/inter-agent traces of that turn) → build notice → switch-and-post or post → release on refusal; maps outcomes to the four refusal codes.
+- Decides: the continue sequence: claim → build the notice (`continue-notice.ts`) → switch-and-post or post → release on refusal; maps outcomes to the four refusal codes. (SR-004: it no longer reads the failed turn's request.)
 - Holds: none. Publishes to: returns the outcome to the stream handler.
 - Used by: DS-007. Does not own: admission/restore (stream handlers), the switch itself (roots), the notice text (`continue-notice.ts`).
 
-**`continue-notice.ts`** (new): builds the SYSTEM `AgentInputUserMessage` with `present_as_notice`, `message_id`, the suppression key and sender `FAILED_TURN_CONTINUE_SENDER_ID = "system.failed_turn_continue"` (new constant in `system-task-notification-senders.ts`), as `usage-limit-switch-listener.ts:120-125` does. Memory records it as a `system_task_notification` from that sender, so the row is in the run's history (reload, phone, restart). Text, in two parts separated by one blank line and the fixed line `The request of that turn (the task in progress, not a new request):`:
+**`continue-notice.ts`** (new): builds the SYSTEM `AgentInputUserMessage` with `present_as_notice`, `message_id`, the suppression key and sender `FAILED_TURN_CONTINUE_SENDER_ID = "system.failed_turn_continue"` (new constant in `system-task-notification-senders.ts`), as `usage-limit-switch-listener.ts:120-125` does. Its text is the one shared continue sentence `CONTINUE_TEXT = "Continue the task where it was left off."` (SR-004, RI-5, RI-7), which moves from `usage-limit-switch-listener.ts:43` to `agent-execution/domain/continue-notice-text.ts`, read by both builders. Memory records the notice as a `system_task_notification` from its sender, so the row is in the run's history (reload, phone, restart). After a switch the hand-over preface combines in front of it (`combinePreface`); the agent reads the hand-over, a blank line, the sentence.
 
-```
-Your previous turn stopped with an error: <message>
-Continue that task where you left off, and check what you already did before repeating an action that cannot be undone.
+**What the chat shows after Continue** (answered to the Product Team, 2026-12-10; RI-5, RI-6, RI-7; the user's "one rule"):
+- Continue on the same runtime and model: one notice row, label "Continued after an error" (new key in `SystemTaskNotificationSegment` for `system.failed_turn_continue`), text "Continue the task where it was left off.". No toggle (no preface).
+- Switch and continue: two rows, in this order, as after Model Routing's switch today: the runtime switch marker (label "Agent runtime changed"; text "Agent runtime changed from <Runtime> (<model>) to <Runtime> (<model>)." or "Model changed from <model> to <model>.", `runtime-switch.ts:47-57`), then the "Continued after an error" row with a collapsed "Show the full message" (REQ-011).
+- One rule for "Show the full message" (REQ-011): a row whose stored input carries a `preface` shows it; expanded: preface, a blank line, the row's text. The three rows: the continue row after a switch, Model Routing's continue row (sender `system.usage_limit`), the user's message after a Settings switch.
 
-The request of that turn (the task in progress, not a new request):
-<request>
-```
-Without a request trace, the second part is left out.
+**Input preface on the row (new, REQ-011).** Owner of the fact: the input message's platform-preface metadata (`platform_input_preface`, `autobyteus-ts/src/agent/message/platform-input-preface-metadata.ts`), written by `combinePreface`. Rule (one place, `prefaceShownWithInput(preface)` beside `readPlatformInputPreface`): an input carries a shown preface when its preface has `recordAsNotice === false` (the text is not its own row; today only the runtime hand-over) and the input has its own content (`originalContent !== null`); the value is `preface.content`. Readers and writers:
+- live: `inputRowEvents` (`agent-run-input-rows.ts:35-68`) adds `preface` to the `USER_MESSAGE` row payload and to the presented-as-notice `SYSTEM_TASK_NOTIFICATION` payload of that input;
+- stored, external runtimes: `RuntimeMemoryEventAccumulator` writes the `preface` of those two row events onto the user trace / notice trace it writes from them;
+- stored, native: `MemoryIngestInputProcessor` (`memory-ingest-input-processor.ts:74-90`) writes it onto the user trace (or the present-as-notice trace) it already writes;
+- `RawTraceItem` gains optional `preface` (serialized `preface`, read back), only on `user` and `system_task_notification` traces;
+- replay: `raw-trace-to-historical-replay-events.ts` and `history-run-events.ts` pass it into the same two payloads; the mapper and the team/org presentation adapter and projector pass it through; the web `UserMessage` and `SystemTaskNotificationSegment` hold it and show the toggle.
+Not stored twice: the row's own text stays as today; the full text is assembled by the component.
 
-**What the chat shows after Continue** (answered to the Product Team, 2026-12-10):
-- Continue on the same runtime and model: one notice row, label "Continued after an error" (new key in `SystemTaskNotificationSegment` for `system.failed_turn_continue`), body the first part verbatim (what the agent read); the second part folded under "Show the request" (the segment splits at the fixed line, as it already strips the `[Platform notice — …]` header).
-- Switch and continue: two rows, in this order, as after Model Routing's switch today: the runtime switch marker that a switch without cause writes at activation, label "Agent runtime changed", text "Agent runtime changed from <Runtime> (<model>) to <Runtime> (<model>)." or "Model changed from <model> to <model>." (`runtime-switch.ts:47-57`; the same row a Settings switch shows at the next input); then the "Continued after an error" row. The hand-over preface combines into the continue input and shows no row of its own (run_events.md). Not combined into one row: the marker is the switch recorder's, the notice is the input; one row would need a second rule over both.
+**Native runtime keeps a failed call's accepted input (new, REQ-006).** Now: `LlmRequestAssembler` captures the recovery snapshot (`llm-request-assembler.ts:71`) before it appends the turn's new user message, and `LlmPhase.settleFailed` restores it (`llm-phase.ts:324-326`), so the input leaves the working context. After: the assembler appends the turn's new user message, persists it, and then captures the snapshot, so a restore discards only what the call itself added (tool-protocol repair, partial output). A request-assembly failure also keeps the input. Consequence to handle in the same owner: the next input then follows a user message with no assistant reply in between; the native request rendering must give every provider an accepted message sequence (merge two adjacent user messages into one where a provider requires alternation). The implementation checks each provider formatter with a test of that sequence (escalation trigger if a provider refuses it and merging changes meaning).
 
 **`LiveAgentRoots`** (renamed from `RunRuntimeSwitcher`, `live-agent-roots.ts`) — Now: finds the live root holding an agent and asks it to switch. After: the same lookup serves `switchAgentRuntime` and `postNotice(agentRunId, notice)`. A `LiveAgentRoot` is `{ switchAgentRuntime, postNotice }`; the composition builds it per root kind in `compositions/live-agent-root-of.ts` (standalone: `postAgentUserMessage({message, postOptions: presentAsNoticePostOptions(message)})`; team: `executeAgentCommand(agentRunId, {kind: "post_message", message})`).
 
@@ -294,9 +305,9 @@ Without a request trace, the second part is left out.
 | Concern | Spine | Serves | Responsibility | Why | Risk If Misplaced |
 | --- | --- | --- | --- | --- | --- |
 | Error evidence (`resolveAgentRunErrorEvidence`) | DS-002 | lifecycle state | classify an ERROR | existing one owner | a second classifier |
-| Notice builder | DS-007 | continuation | text and metadata | one text | text duplicated per stream |
+| Notice builder | DS-007 | continuation | metadata; the shared `CONTINUE_TEXT` | one text for Model Routing's and this continue | text duplicated per owner |
+| Input preface rule (`prefaceShownWithInput`) | DS-009 | input rows, recorder, native ingest | which preface is shown with its input | one rule, three writers | the rule repeated per writer |
 | Runtime reading (`availableAgentRuntimes`) | DS-008, DS-006 | picker, card | blocked and reset | existing | a second reading |
-| Turn-trace read | DS-007 | continuation | the request | DEC-013 | storing a copy of the request |
 
 ## Existing Capability / Subsystem Reuse Check
 
@@ -425,12 +436,23 @@ Server (`autobyteus-server-ts/src/`):
 | `run-events/listeners/usage-limit-switch-listener.ts` | Modify (types only) | — |
 | census sites (8 files listed in Ownership Map) | Modify | resting status |
 | `api/graphql/types/fallback-launch-suggestion.ts` (+ schema registration) | Add | suggestion query |
+| `agent-execution/domain/continue-notice-text.ts` | Add | shared `CONTINUE_TEXT` (SR-004) |
+| `run-events/listeners/usage-limit-switch-listener.ts` | Modify | reads the shared `CONTINUE_TEXT` |
+| `agent-execution/input/agent-run-input-rows.ts`, `agent-execution/input/agent-run-input-row-payloads.ts` | Modify | `preface` on the input's row payloads |
+| `agent-memory/services/runtime-memory-event-accumulator.ts`, `agent-memory/domain/memory-recording-models.ts` | Modify | store `preface` on the user / notice trace |
+| `run-history/projection/transformers/raw-trace-to-historical-replay-events.ts`, `historical-replay-event-types.ts`, `history-run-events.ts` | Modify | replay `preface` |
+| `agent-collaboration/execution/events/collaboration-agent-presentation-adapter.ts`, `agent-presentation-event.ts`, `agent-presentation-message-projector.ts` | Modify | pass `preface` |
+| autobyteus-ts `agent/message/platform-input-preface-metadata.ts` | Modify | `prefaceShownWithInput` rule |
+| autobyteus-ts `agent/input-processor/memory-ingest-input-processor.ts`, `memory/models/raw-trace-item.ts` | Modify | native trace `preface` |
+| autobyteus-ts `agent/llm-request-assembler.ts` (+ the provider message rendering where alternation is required) | Modify | keep the accepted input on a failed call |
 
 Contracts: `autobyteus-agent-presentation-contracts/src/agent-presentation-message-dtos.ts` (TURN_FAILED), `autobyteus-team-stream-contracts/src/team-stream-client-message.ts` (CONTINUE_TURN), `autobyteus-collaboration-stream-contracts/src/root-execution-view-dtos.ts` (CONTINUE_TURN). They are existing packages already built by the consumers' prepare scripts (DESIGN rule 12: no new package or gate input).
 
 Web (`autobyteus-web/`): `services/agentStreaming/protocol/messageTypes.ts`, `protocol/agentCommandTypes.ts` (Modify); `services/agentStreaming/handlers/turnFailureHandler.ts` (Add); `handlers/agentStatusHandler.ts` (Modify: `handleError` turn-terminal adds no segment); `agentStreamMessageProjector.ts` (Modify: TURN_FAILED case); `types/segments.ts` (Modify: `TurnFailureSegment`); `components/conversation/segments/TurnFailureSegment.vue`, `components/conversation/TurnFailureSwitchPicker.vue` (Add); `components/conversation/AIMessage.vue` (Modify); `services/runContinuation/continueFailedTurn.ts` (Add); `services/agentStreaming/AgentStreamingService.ts`, `teamClientMessageFactory.ts` and the team streaming service, `services/agentOrgExecution/agentOrgStreamingService.ts` (Modify: send CONTINUE_TURN, route its refusal); `graphql/queries/fallbackLaunchSuggestionQueries.ts` (Add); locale catalogs (Modify: card, picker, refusal texts).
 
-Docs: `autobyteus-server-ts/docs/design/agent_websocket_streaming_protocol.md`, `docs/modules/run_events.md` ("An error is a live row only" replaced), `docs/modules/model_routing.md` (off: the Error and message now show everywhere; switch from the card), `docs/modules/agent_memory.md` (the new file), `GLOSSARY.md`.
+Web additions (SR-004): `components/conversation/UserMessage.vue` and `segments/SystemTaskNotificationSegment.vue` (Modify: `preface` and the collapsed toggle, one shared toggle component), `types/segments.ts` / conversation types (`preface`), the Model menu filtered to what can run now (the product's `ChatModelMenu` with a catalog and a suggestion, per the Product spec); presentation contracts: `preface` on the user-message and notice DTOs.
+
+Docs: `autobyteus-server-ts/docs/design/agent_websocket_streaming_protocol.md`, `docs/modules/run_events.md` ("An error is a live row only" replaced; R-10's continue sentence), `docs/modules/model_routing.md` (off: the Error and message now show everywhere; switch from the card), `docs/modules/agent_memory.md` (the new file), `GLOSSARY.md`.
 
 ## Applied Patterns
 
@@ -471,14 +493,16 @@ Observer (run events → recorder), Adapter (`live-agent-root-of.ts`), Repositor
 2. Domain event and `AgentTurnFailures` + transformer; unit tests per shape (Codex three errors, Claude late classification, native diagnostic + `is_error`, runtime-global).
 3. `TurnFailureLog`, recorder, resource order and `whenPersisted`; history replay. PRB-001/PRB-002 turn green for the snapshot and history.
 4. Census sites → resting status.
-5. Continuation, notice, `CONTINUE_TURN` on three streams, suggestion query.
+5. Continuation, notice (shared `CONTINUE_TEXT`; Model Routing's tests and run_events.md R-10 updated), `CONTINUE_TURN` on three streams, suggestion query.
+5a. Native runtime keeps a failed call's input (assembler order; provider sequence tests); AC-007, AC-017.
+5b. Input `preface`: rule, row payloads, both trace writers, `RawTraceItem`, replay, presentation pass-through, web toggle on `UserMessage` and `SystemTaskNotificationSegment`; AC-016.
 6. Web fold, card, picker, action; contracts packages.
 7. Docs and glossary.
 
 ## Key Tradeoffs
 
 - Separate file instead of a raw-trace type: keeps the failure out of the agent's memory and its readers (search, journal, hand-over); costs a second source in the history provider.
-- Always quoting the request (DEC-013): uniform and safe across runtimes; a longer notice row.
+- One-sentence continue (RI-5) instead of quoting the request: the agent relies on its own record; the native runtime is changed to keep the input instead (REQ-006), which also makes a typed follow-up after a failure see the original request.
 - Claim in memory: simple and atomic in one process; a continue in flight is forgotten on a restart (the failure stays open, Continue is offered again: no duplicate, since no continue turn started).
 
 ## Risks
@@ -503,6 +527,10 @@ Observer (run events → recorder), Adapter (`live-agent-root-of.ts`), Repositor
 | UC-013 live/stopped, member | Pass | handler restores, `LiveAgentRoots` finds the root, switch with `cause: null` |
 | UC-013 already switched | Pass | R-12 → `TURN_ALREADY_SWITCHED` |
 | UC-014 | Pass | picker empty text; Continue stays |
+| UC-006 (SR-004) | Fixed | the notice no longer quotes the request; a native first-call failure would leave nothing to continue → the native runtime keeps the input |
+| UC-015 / REQ-011 | Pass | Settings switch → next typed input carries the hand-over (`recordAsNotice: false`) → `USER_MESSAGE` row payload `preface` → recorder/native ingest store it → replay → `UserMessage` toggle; the same rule serves the continue row and Model Routing's continue row |
+| UC-008 continue text | Pass | Model Routing's continue reads the shared sentence; its switching unchanged |
+| A restart/skill/tool notice preface | Pass | `recordAsNotice` true: its own row as today; no `preface` on the input (rule) |
 | Overlap check | Pass | settled in two passes |
 | Dependencies | Pass | each row used by a spine; forbidden edges named |
 | Change inventory | Pass | every file in the area listed; removals with replacements |
