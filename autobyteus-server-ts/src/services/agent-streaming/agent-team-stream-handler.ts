@@ -26,6 +26,8 @@ import { toCollaboratorMentions } from "../../agent-collaboration/collaborators/
 import { TeamRunNotFoundError, TeamRunNotRestorableError, TeamViewSession, type TeamViewSources } from "./team-view-session.js";
 import { RUN_OWNED_BY_APPLICATION, type RunOwnerApplication } from "../../runtime-management/domain/application-owned-run.js";
 import type { ApplicationRunVisibility } from "../../run-history/services/application-run-visibility.js";
+import type { ContinueOutcome, FailedTurnContinuation } from "../../agent-execution/turn-failures/failed-turn-continuation.js";
+import { continueTurnResultOf, NOT_ACCEPTED, NOT_CONTINUABLE } from "./continue-turn-result.js";
 
 export type WebSocketConnection = { send(data: string): void; close(code?: number): void };
 type TeamStreamSink = AgentStreamServerMessageSink<TeamStreamServerMessage>;
@@ -84,6 +86,8 @@ export class AgentTeamStreamHandler {
     private readonly teamRunService: Pick<TeamRunService, "getActiveTeamRun" | "restoreForInput" | "restoreRefusal" | "recordRunActivity">,
     private readonly sources: Omit<TeamViewSources, "activeTeamRun" | "restoreRefusal">,
     private readonly applicationRunOwners: Pick<ApplicationRunVisibility, "ownerOfRun">,
+    /** The user's Continue on a member's failed turn (autobyteus-83). */
+    private readonly continuation: Pick<FailedTurnContinuation, "continueTurn">,
   ) {}
 
   async connect(connection: WebSocketConnection, teamRunIdInput: string): Promise<string | null> {
@@ -137,6 +141,8 @@ export class AgentTeamStreamHandler {
         const routed: MemberCommands = { executeAgentCommand: (agentRunId, command) => this.memberCommand(session.view, agentRunId, command) };
         if (message.type === "SEND_MESSAGE") {
           await this.handleSendMessage(session.view, message.payload, session.egress);
+        } else if (message.type === "CONTINUE_TURN") {
+          await this.handleContinueTurn(session.view, message.payload, session.egress);
         } else if (message.type === "INTERRUPT_GENERATION") {
           await handleTeamInterruptGenerationCommand({ payload: message.payload, sink: session.egress, activeRun: routed });
         } else {
@@ -220,6 +226,51 @@ export class AgentTeamStreamHandler {
     }
     const root = this.teamRunService.getActiveTeamRun(teamRunId);
     if (root) await this.teamRunService.recordRunActivity(root, { summary: payload.content });
+  }
+
+  /**
+   * The user's Continue on one of the team's own members' failed turn (autobyteus-83): the admission and restore of a message
+   * to it (a peer row's is refused: Continue is not offered across nodes, DEC-014; a closed Task's run and a team that cannot
+   * be restored take no input), then the continuation, answered to the client that asked.
+   */
+  private async handleContinueTurn(
+    view: TeamViewSession,
+    payload: Extract<TeamStreamClientMessage, { type: "CONTINUE_TURN" }>["payload"],
+    sink: TeamStreamSink,
+  ): Promise<void> {
+    const { agent_run_id: agentRunId, turn_id: turnId } = payload;
+    const answer = (result: ContinueOutcome) => sink.send(parseTeamStreamServerMessage({
+      type: "CONTINUE_TURN_RESULT", payload: continueTurnResultOf(agentRunId, turnId, result) }));
+    try {
+      await this.continueMemberTurn(view, payload, answer);
+    } catch (error) {
+      // A click always gets its answer: the failure is logged, and the card says nothing changed and to try again.
+      console.error(`CONTINUE_TURN for member '${agentRunId}' turn '${turnId}' of team '${view.teamRunId}' failed: ${String(error)}`);
+      answer(NOT_ACCEPTED);
+    }
+  }
+
+  private async continueMemberTurn(
+    view: TeamViewSession,
+    payload: Extract<TeamStreamClientMessage, { type: "CONTINUE_TURN" }>["payload"],
+    answer: (result: ContinueOutcome) => void,
+  ): Promise<void> {
+    const { agent_run_id: agentRunId, turn_id: turnId } = payload;
+    if (this.sources.rows.peerRunOf(agentRunId)) return answer(NOT_CONTINUABLE);
+    const identity = createTeamRootExecutionIdentity(view.teamRunId);
+    const stopped = !this.teamRunService.getActiveTeamRun(view.teamRunId);
+    const refusal = await this.sources.closedTasks.refusal(identity)
+      ?? (stopped ? await this.teamRunService.restoreRefusal(view.teamRunId) ?? await this.sources.restorability.refusal(identity) : null);
+    if (refusal) return answer(NOT_CONTINUABLE);
+    const root = this.teamRunService.getActiveTeamRun(view.teamRunId) ?? await this.teamRunService.restoreForInput(view.teamRunId);
+    if ("accepted" in root) return answer(NOT_CONTINUABLE);
+    // The view follows the restored run before the continue notice is posted, as for a message (SR-048).
+    await view.showCurrentMode();
+    const memoryDir = root.memberMemoryDirOf(agentRunId);
+    if (!memoryDir) return answer(NOT_CONTINUABLE);
+    answer(await this.continuation.continueTurn({
+      agentRunId, memoryDir, turnId, switchTo: payload.switch_to ? { runtimeKind: payload.switch_to.runtime_kind, llmModelIdentifier: payload.switch_to.llm_model_identifier } : null,
+    }));
   }
 
   /** A message to one of the team's own members: its mentions resolved by the team's root, then posted. */

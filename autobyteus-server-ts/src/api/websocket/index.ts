@@ -26,6 +26,7 @@ import { AgentSessionManager } from "../../services/agent-streaming/agent-sessio
 import type { AgentStreamHandler } from "../../services/agent-streaming/agent-stream-handler.js";
 import type { RemoteRunChannel } from "../../agent-collaboration/execution/remote/remote-run-channel.js";
 import type { RunViewSources } from "../../compositions/run-view-composition.js";
+import type { FailedTurnContinuation } from "../../agent-execution/turn-failures/failed-turn-continuation.js";
 
 export async function registerWebsocketRoutes(
   app: FastifyInstance,
@@ -44,6 +45,10 @@ export async function registerWebsocketRoutes(
     remoteChannel: RemoteRunChannel;
     /** The agent stream's handler, with the composed command coordinator (autobyteus-500 FU-011). */
     agentStreamHandler: AgentStreamHandler;
+    /** The user's Continue on a failed turn, for the Team and Org streams (autobyteus-83). */
+    failedTurnContinuation: Pick<FailedTurnContinuation, "continueTurn">;
+    /** Where an Org's agent keeps its memory, for its Continue (autobyteus-83). */
+    orgMemberMemoryDir(orgRunId: string, agentRunId: string): Promise<string | null>;
     /** Which installed application owns a team run: its view is read-only (autobyteus-80 UC-021). */
     applicationRunOwners: ConstructorParameters<typeof AgentTeamStreamHandler>[3];
     /** The application page tokens: an application page's WebSockets live under its page path. */
@@ -70,9 +75,11 @@ export async function registerWebsocketRoutes(
     dependencies.agentStreamHandler,
     new AgentTeamStreamHandler(new AgentSessionManager(AgentTeamSession), dependencies.teamRunService,
       { streams: views.streams, rows: views.rows, registrations: views.registrations, closedTasks: views.closedTasks,
-        restorability: views.restorability, readStoredTree: views.readStoredTeamTree }, dependencies.applicationRunOwners),
+        restorability: views.restorability, readStoredTree: views.readStoredTeamTree }, dependencies.applicationRunOwners,
+      dependencies.failedTurnContinuation),
     new AgentOrgStreamHandler(dependencies.agentOrgRunService,
-      { streams: views.streams, rows: views.rows, registrations: views.registrations, readStoredTree: views.readStoredOrgTree }),
+      { streams: views.streams, rows: views.rows, registrations: views.registrations, readStoredTree: views.readStoredOrgTree },
+      dependencies.failedTurnContinuation, dependencies.orgMemberMemoryDir),
     new AgentCollaborationStreamHandler(dependencies.standaloneRoots, views.rows),
   );
   await registerApplicationPageWebsocketRoutes(app, {

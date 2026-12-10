@@ -63,6 +63,8 @@ const createHarness = (input: {
     }),
     executeAgentCommand,
     getExecutionTreeSnapshot: () => tree,
+    // Where a member keeps its memory, and so its failed turns (autobyteus-83).
+    memberMemoryDirOf: vi.fn((agentRunId: string) => agentRunId === "nested-task-agent-run-001" ? "/memory/nested-task-agent" : null),
     localChildren: { viewerAttached: () => undefined, viewerDetached: () => undefined },
   };
   // The run's registration (SR-046): managed (live) or stopped; a restore registers it, a stop unregisters it.
@@ -80,12 +82,14 @@ const createHarness = (input: {
   const closedTasks = openTasks();
   const restorability = { refusal: vi.fn(async (_run: unknown): Promise<{ accepted: false; code: "TASK_EXECUTION_CONTEXT_UNAVAILABLE"; message: string } | null> => null) };
   const connection = { send: vi.fn(), close: vi.fn() };
+  const continueTurn = vi.fn(async (_input: unknown): Promise<{ outcome: string; reason?: string }> => ({ outcome: "accepted" }));
   const handler = new AgentTeamStreamHandler(
     new AgentSessionManager(),
     teamRunService as never,
     { streams: feed.streams, rows: feed.rows, registrations, closedTasks, restorability, readStoredTree },
-    input.owner ? { ownerOfRun: async (id: string) => (id === "team-run-root" ? input.owner! : null) } : NO_APPLICATION_RUN_VISIBILITY);
-  return { handler, connection, root, teamRunService, executeAgentCommand, closeSnapshot, feed, registrations, readStoredTree, stream, closedTasks, restorability,
+    input.owner ? { ownerOfRun: async (id: string) => (id === "team-run-root" ? input.owner! : null) } : NO_APPLICATION_RUN_VISIBILITY,
+    { continueTurn } as never);
+  return { handler, connection, root, teamRunService, executeAgentCommand, closeSnapshot, feed, registrations, readStoredTree, stream, closedTasks, restorability, continueTurn,
     stop: () => { managed = false; registrations.unregister(team); },
     emit: (event: unknown) => eventListener?.(event) };
 };
@@ -270,6 +274,78 @@ describe("AgentTeamStreamHandler current root stream", () => {
     expect(harness.executeAgentCommand).not.toHaveBeenCalled();
     expect(harness.teamRunService.restoreForInput).not.toHaveBeenCalled();
     expect(harness.teamRunService.recordRunActivity).not.toHaveBeenCalled();
+  });
+
+  describe("CONTINUE_TURN (autobyteus-83 DS-007)", () => {
+    afterEach(() => vi.restoreAllMocks());
+    const continueMessage = (extra: Record<string, unknown> = {}) => JSON.stringify({ type: "CONTINUE_TURN",
+      payload: { agent_run_id: "nested-task-agent-run-001", turn_id: "turn-9", switch_to: null, ...extra } });
+    const open = async (input: Parameters<typeof createHarness>[0] = {}) => {
+      const harness = createHarness(input);
+      const sessionId = await harness.handler.connect(harness.connection, "team-run-root");
+      sessions.push({ handler: harness.handler, id: sessionId! });
+      return { harness, sessionId: sessionId! };
+    };
+    const lastResult = (harness: { connection: { send: ReturnType<typeof vi.fn> } }) => sent(harness.connection).filter((message) => message.type === "CONTINUE_TURN_RESULT").at(-1);
+
+    it("continues the member's failed turn in its own folder and answers the client with the outcome", async () => {
+      const { harness, sessionId } = await open();
+      await harness.handler.handleMessage(sessionId, continueMessage());
+      expect(harness.continueTurn).toHaveBeenCalledExactlyOnceWith({ agentRunId: "nested-task-agent-run-001", memoryDir: "/memory/nested-task-agent", turnId: "turn-9", switchTo: null });
+      expect(lastResult(harness)).toEqual({ type: "CONTINUE_TURN_RESULT", payload: { agent_run_id: "nested-task-agent-run-001", turn_id: "turn-9", outcome: "accepted", reason: null } });
+    });
+
+    it("passes the picked model, and the node's words of a refused switch", async () => {
+      const { harness, sessionId } = await open();
+      harness.continueTurn.mockResolvedValueOnce({ outcome: "switch_refused", reason: "gpt-x can't run now" });
+      await harness.handler.handleMessage(sessionId, continueMessage({ switch_to: { runtime_kind: "claude_agent_sdk", llm_model_identifier: "sonnet-5" } }));
+      expect(harness.continueTurn).toHaveBeenCalledWith(expect.objectContaining({ switchTo: { runtimeKind: "claude_agent_sdk", llmModelIdentifier: "sonnet-5" } }));
+      expect(lastResult(harness)?.payload).toMatchObject({ outcome: "switch_refused", reason: "gpt-x can't run now" });
+    });
+
+    it("a stopped team is restored like a message to it: the view goes live, then the continue", async () => {
+      const { harness, sessionId } = await open({ stopped: true });
+      await harness.handler.handleMessage(sessionId, continueMessage());
+      expect(harness.teamRunService.restoreForInput).toHaveBeenCalledOnce();
+      expect(harness.continueTurn).toHaveBeenCalledOnce();
+      expect(lastResult(harness)?.payload).toMatchObject({ outcome: "accepted" });
+    });
+
+    it.each([
+      ["a closed Task's team", async (h: Awaited<ReturnType<typeof open>>["harness"]) => { h.closedTasks.refusal = vi.fn(async () => ({ accepted: false, code: "TASK_AGENT_RESOURCE_CLOSED", message: "closed" })) as never; }],
+      ["a stopped team the restore admission refuses", async (h: Awaited<ReturnType<typeof open>>["harness"]) => { h.teamRunService.restoreRefusal.mockResolvedValueOnce({ accepted: false, code: "TEAM_RUN_NOT_RESTORABLE", message: "no" }); }],
+      ["a member this team does not hold", async () => undefined],
+    ])("%s is not continuable: nothing is restored or continued", async (label, arrange) => {
+      const { harness, sessionId } = await open({ stopped: label.startsWith("a stopped") || label.startsWith("a closed") });
+      await arrange(harness);
+      await harness.handler.handleMessage(sessionId, continueMessage(label.startsWith("a member") ? { agent_run_id: "someone-else" } : {}));
+      expect(lastResult(harness)?.payload).toMatchObject({ outcome: "not_continuable" });
+      expect(harness.continueTurn).not.toHaveBeenCalled();
+    });
+
+    it("a peer row is not continued here (not offered across nodes, DEC-014): nothing is restored", async () => {
+      const { harness, sessionId } = await open({ stopped: true });
+      (harness.feed.rows as { peerRunOf: unknown }).peerRunOf = (id: string) => id === "peer-run" ? { kind: "agent", runId: "peer-run" } : null;
+      await harness.handler.handleMessage(sessionId, continueMessage({ agent_run_id: "peer-run" }));
+      expect(lastResult(harness)?.payload).toMatchObject({ agent_run_id: "peer-run", outcome: "not_continuable" });
+      expect(harness.teamRunService.restoreForInput).not.toHaveBeenCalled();
+      expect(harness.continueTurn).not.toHaveBeenCalled();
+    });
+
+    it("a continuation that throws is still answered: nothing changed, try again", async () => {
+      const { harness, sessionId } = await open();
+      vi.spyOn(console, "error").mockImplementation(() => undefined);
+      harness.continueTurn.mockRejectedValueOnce(new Error("store unavailable"));
+      await harness.handler.handleMessage(sessionId, continueMessage());
+      expect(lastResult(harness)?.payload).toMatchObject({ turn_id: "turn-9", outcome: "not_accepted", reason: null });
+    });
+
+    it("an installed application's team refuses it like every command", async () => {
+      const { harness, sessionId } = await open({ owner: { applicationId: "brief-studio", name: "Brief Studio" } });
+      await harness.handler.handleMessage(sessionId, continueMessage());
+      expect(sent(harness.connection).at(-1)).toMatchObject({ type: "ERROR", payload: { code: "RUN_OWNED_BY_APPLICATION" } });
+      expect(harness.continueTurn).not.toHaveBeenCalled();
+    });
   });
 
   it("routes SEND_MESSAGE by the exact concrete AgentRun ID and records activity once", async () => {

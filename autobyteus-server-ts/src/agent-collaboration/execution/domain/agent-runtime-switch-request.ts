@@ -30,4 +30,9 @@ export type AgentRuntimeSwitchOutcome =
   | Readonly<{ kind: "not_quiet" }>
   /** R-12: the agent is no longer on the failed launch, or a switch is already pending; nothing changed. */
   | Readonly<{ kind: "already_switched" }>
+  /**
+   * The switch was committed (the agent is stopped on its new launch with its pending switch) but the continue message was
+   * not taken: the run's next input applies the switch (a person's "Continue" again; autobyteus-83 DEC-017).
+   */
+  | Readonly<{ kind: "switched_not_posted"; reason: string }>
   | Readonly<{ kind: "failed"; reason: string }>;

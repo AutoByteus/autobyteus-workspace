@@ -11,6 +11,7 @@ import { buildHistoricalReplayEvents } from "../../../src/run-history/projection
 import { historyEntries } from "../../helpers/history-entries.js";
 import {
   CLAUDE_BACKGROUND_TASK_NOTICE_SENDER_ID,
+  FAILED_TURN_CONTINUE_SENDER_ID,
   GROK_PROVIDER_TURN_NOTICE_SENDER_ID,
   SKILL_UPDATE_NOTICE_SENDER_ID,
 } from "../../../src/agent-execution/domain/system-task-notification-senders.js";
@@ -52,6 +53,8 @@ describe("system task notification memory trace (REQ-003, ARCH-F-004)", () => {
     ["a Claude background-task notice", CLAUDE_BACKGROUND_TASK_NOTICE_SENDER_ID, "Background task completed: Build app (completed)"],
     ["a Grok provider-started turn notice", GROK_PROVIDER_TURN_NOTICE_SENDER_ID,
       "Background task \"f60f2c3b\" completed (exit code: 0).\nUse get_command_or_subagent_output(\"f60f2c3b\") to see the full output."],
+    // autobyteus-83: the user's Continue on a failed turn is a row of the run's history ("Continued after an error").
+    ["the continue notice of a failed turn", FAILED_TURN_CONTINUE_SENDER_ID, "Continue the task where it was left off."],
   ])("records %s for its turn and replays it into the conversation", async (_label, senderId, content) => {
     const { accumulator, readTraces } = await setup();
     accumulator.recordRunEvent(event(AgentRunEventType.TURN_STARTED, { turn_id: "turn-2", origin: "provider" }));

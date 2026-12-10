@@ -15,6 +15,8 @@ import { createRootExecutionStreamEgress, type RootExecutionStreamEgress } from 
 import { OrgRunNotFoundError, OrgRunNotRestorableError, OrgViewSession, type OrgViewSources } from "./org-view-session.js";
 import { userInterruptOutcome } from "./user-interrupt-outcome.js";
 import type { AgentOperationResult } from "../../agent-execution/domain/agent-operation-result.js";
+import type { ContinueOutcome, FailedTurnContinuation } from "../../agent-execution/turn-failures/failed-turn-continuation.js";
+import { continueTurnResultOf, NOT_ACCEPTED, NOT_CONTINUABLE } from "./continue-turn-result.js";
 
 /** A command for one agent of the Org (every client command but Retry). */
 type AgentCommand = CollaborationStreamClientMessage;
@@ -57,13 +59,26 @@ const userMessage = (payload: SendPayload, content: string): AgentInputUserMessa
   });
 };
 
+type ContinueCommand = Extract<AgentCommand, { type: "CONTINUE_TURN" }>;
+
+/** The answer to a `CONTINUE_TURN` as the Org stream sends it: the command's own correlation, the turn and the outcome. */
+const continueResultMessage = (message: ContinueCommand, result: ContinueOutcome): CollaborationStreamServerMessage => {
+  const { target_agent_run_id: target, turn_id: turnId } = message.payload;
+  return CollaborationStreamServerMessageSchema.parse({
+    type: "CONTINUE_TURN_RESULT",
+    payload: { root_subject_kind: message.payload.root_subject_kind, root_run_id: message.payload.root_run_id, command_id: message.payload.command_id,
+      target_agent_run_id: target, turn_id: turnId, outcome: result.outcome, reason: continueTurnResultOf(target, turnId, result).reason },
+  });
+};
+const orgRunIdOf = (session: { view: OrgViewSession }): string => session.view.orgRunId;
+
 /** An interrupt or a tool approval as an agent's command. */
-const agentCommandOf = (message: Exclude<AgentCommand, { type: "SEND_MESSAGE" }>) => message.type === "INTERRUPT_GENERATION"
+const agentCommandOf = (message: Exclude<AgentCommand, { type: "SEND_MESSAGE" | "CONTINUE_TURN" }>) => message.type === "INTERRUPT_GENERATION"
   ? { kind: "interrupt" as const }
   : { kind: "approve_tool" as const, invocationId: message.payload.invocation_id, approved: message.type === "APPROVE_TOOL", reason: message.payload.reason };
 
 /** A user's Stop finds nothing to stop when the agent's turn or run is gone (autobyteus-533 REQ-001); an approval's result is as it is. */
-const commandOutcome = (message: Exclude<AgentCommand, { type: "SEND_MESSAGE" }>, result: AgentOperationResult): AgentOperationResult =>
+const commandOutcome = (message: Exclude<AgentCommand, { type: "SEND_MESSAGE" | "CONTINUE_TURN" }>, result: AgentOperationResult): AgentOperationResult =>
   message.type === "INTERRUPT_GENERATION" ? userInterruptOutcome(result) : result;
 
 /**
@@ -78,6 +93,9 @@ export class AgentOrgStreamHandler {
   constructor(
     private readonly service: Pick<AgentOrgRunService, "getActive" | "restoreForInput" | "restoreRefusal" | "recordRunActivity">,
     private readonly sources: OrgViewSources,
+    /** The user's Continue on an agent's failed turn (autobyteus-83), and where an Org's agent keeps its memory. */
+    private readonly continuation: Pick<FailedTurnContinuation, "continueTurn">,
+    private readonly memberMemoryDir: (orgRunId: string, agentRunId: string) => Promise<string | null>,
   ) {}
 
   async connect(connection: WebSocketConnection, orgRunIdInput: string): Promise<string | null> {
@@ -132,6 +150,10 @@ export class AgentOrgStreamHandler {
         throw new Error("AgentOrg command root correlation mismatch.");
       }
       const target = message.payload.target_agent_run_id;
+      if (message.type === "CONTINUE_TURN") {
+        await this.handleContinueTurn(session, message);
+        return;
+      }
       // A peer row's command goes to its handle (SR-066): the Org stays as it is.
       const peer = this.sources.rows.peerRunOf(target);
       if (peer) {
@@ -197,6 +219,12 @@ export class AgentOrgStreamHandler {
         result.message ?? null,
       ));
     } catch (cause) {
+      // A click on Continue always gets its answer: nothing changed that the user can see, and trying again is right.
+      if (message.type === "CONTINUE_TURN") {
+        console.error(`CONTINUE_TURN for agent run '${message.payload.target_agent_run_id}' of Org '${orgRunIdOf(session)}' failed: ${String(cause)}`);
+        session.egress.send(continueResultMessage(message, NOT_ACCEPTED));
+        return;
+      }
       session.egress.send(commandAck(
         message,
         "failed",
@@ -204,6 +232,28 @@ export class AgentOrgStreamHandler {
         cause instanceof Error ? cause.message : String(cause),
       ));
     }
+  }
+
+  /**
+   * The user's Continue on one of the Org's own agents' failed turn (autobyteus-83): the admission and restore of a
+   * message to it (a peer row's is refused, DEC-014; a restore the Org's admission refuses ends it), then the continuation,
+   * answered to the client that asked.
+   */
+  private async handleContinueTurn(
+    session: { egress: RootExecutionStreamEgress; view: OrgViewSession },
+    message: Extract<AgentCommand, { type: "CONTINUE_TURN" }>,
+  ): Promise<void> {
+    const orgRunId = session.view.orgRunId;
+    const { target_agent_run_id: target, turn_id: turnId, switch_to: switchTo } = message.payload;
+    const answer = (result: ContinueOutcome) => session.egress.send(continueResultMessage(message, result));
+    if (this.sources.rows.peerRunOf(target)) return answer(NOT_CONTINUABLE);
+    const run = this.service.getActive(orgRunId) ?? await this.service.restoreForInput(orgRunId);
+    if ("accepted" in run) return answer(NOT_CONTINUABLE);
+    const memoryDir = await this.memberMemoryDir(orgRunId, target);
+    if (!memoryDir) return answer(NOT_CONTINUABLE);
+    answer(await this.continuation.continueTurn({
+      agentRunId: target, memoryDir, turnId, switchTo: switchTo ? { runtimeKind: switchTo.runtime_kind, llmModelIdentifier: switchTo.llm_model_identifier } : null,
+    }));
   }
 
   disconnect(sessionId: string): void {

@@ -1,4 +1,4 @@
-import { describe, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { CollaborationStreamServerMessageSchema } from "@autobyteus/collaboration-stream-contracts";
 import { AgentOrgStreamHandler } from "../../../../src/services/agent-streaming/agent-org-stream-handler.js";
 import { testAgentOrgExecutionTree, testOrgAgentNode, testOrgTeamNode } from "../../../fixtures/current-agent-org-run-fixtures.js";
@@ -84,10 +84,13 @@ const harness = (snapshot = { tree, messages, statuses, inputStates: [] },
     recordRunActivity,
   };
   const readStoredTree = vi.fn(async (id: string) => id === orgRunId ? snapshot.tree : null);
-  return { publisher, executeAgentCommand, executeAgentCommandWithExecutionKind, recordRunActivity, service, run, feed, registrations, readStoredTree,
+  // The user's Continue (autobyteus-83): the continuation, and where an Org's agent keeps its memory.
+  const continueTurn = vi.fn(async (_input: unknown): Promise<{ outcome: string; reason?: string }> => ({ outcome: "accepted" }));
+  const memberMemoryDir = vi.fn(async (_orgRunId: string, agentRunId: string) => agentRunId === agent.agentRunId ? "/memory/org-agent" : null);
+  return { continueTurn, memberMemoryDir, publisher, executeAgentCommand, executeAgentCommandWithExecutionKind, recordRunActivity, service, run, feed, registrations, readStoredTree,
     stop: () => { managed = false; registrations.unregister(identity); },
     handler: new AgentOrgStreamHandler(service as never,
-      { streams: feed.streams, rows: feed.rows, registrations, readStoredTree }) };
+      { streams: feed.streams, rows: feed.rows, registrations, readStoredTree }, { continueTurn } as never, memberMemoryDir) };
 };
 
 describe("AgentOrgStreamHandler", () => {
@@ -189,6 +192,65 @@ describe("AgentOrgStreamHandler", () => {
     expect(test.executeAgentCommandWithExecutionKind.mock.calls[0]?.[1]).toMatchObject({ kind: "post_message", message: { content: "Hello", metadata: { input_origin: "user_message", message_id: "message-1", dedupe_key: "dedupe-1" } } });
     expect(test.recordRunActivity).toHaveBeenCalledWith(test.run, { summary: "Hello" });
     expect(JSON.parse(client.sent.at(-1) ?? "{}")).toMatchObject({ type: "AGENT_COMMAND_ACK", payload: { command_id: "accepted", state: "accepted" } });
+  });
+
+  describe("CONTINUE_TURN (autobyteus-83 DS-007)", () => {
+    afterEach(() => vi.restoreAllMocks());
+    const continueCommand = (extra: Record<string, unknown> = {}) => JSON.stringify({ type: "CONTINUE_TURN", payload: {
+      root_subject_kind: "agent_org", root_run_id: orgRunId, target_agent_run_id: agent.agentRunId, command_id: "c-1", turn_id: "turn-9", switch_to: null, ...extra } });
+    const lastResult = (client: ReturnType<typeof connection>) => client.sent.map((value) => JSON.parse(value) as { type: string; payload: Record<string, unknown> })
+      .filter((message) => message.type === "CONTINUE_TURN_RESULT").at(-1);
+
+    it("continues the agent's failed turn in its own folder, answering the client that asked with the outcome", async () => {
+      const test = harness(); const client = connection(); const sessionId = await test.handler.connect(client.socket, orgRunId);
+      await test.handler.handleMessage(sessionId!, continueCommand());
+      expect(test.continueTurn).toHaveBeenCalledExactlyOnceWith({ agentRunId: agent.agentRunId, memoryDir: "/memory/org-agent", turnId: "turn-9", switchTo: null });
+      expect(lastResult(client)).toEqual({ type: "CONTINUE_TURN_RESULT", payload: { root_subject_kind: "agent_org", root_run_id: orgRunId, command_id: "c-1",
+        target_agent_run_id: agent.agentRunId, turn_id: "turn-9", outcome: "accepted", reason: null } });
+    });
+
+    it("passes the picked model and answers a refused switch with the node's words", async () => {
+      const test = harness(); const client = connection(); const sessionId = await test.handler.connect(client.socket, orgRunId);
+      test.continueTurn.mockResolvedValueOnce({ outcome: "switch_refused", reason: "gpt-x can't run now" });
+      await test.handler.handleMessage(sessionId!, continueCommand({ switch_to: { runtime_kind: "claude_agent_sdk", llm_model_identifier: "sonnet-5" } }));
+      expect(test.continueTurn).toHaveBeenCalledWith(expect.objectContaining({ switchTo: { runtimeKind: "claude_agent_sdk", llmModelIdentifier: "sonnet-5" } }));
+      expect(lastResult(client)?.payload).toMatchObject({ outcome: "switch_refused", reason: "gpt-x can't run now" });
+    });
+
+    it("a stopped Org is restored like a message to its agent, then continued", async () => {
+      const test = harness(undefined, { stopped: true }); const client = connection(); const sessionId = await test.handler.connect(client.socket, orgRunId);
+      await test.handler.handleMessage(sessionId!, continueCommand());
+      expect(test.service.restoreForInput).toHaveBeenCalledOnce();
+      expect(test.continueTurn).toHaveBeenCalledOnce();
+      expect(lastResult(client)?.payload).toMatchObject({ outcome: "accepted" });
+    });
+
+    it("an Org the restore admission refuses, an agent it does not hold, and a peer row are not continuable; nothing is continued", async () => {
+      const refused = harness(undefined, { stopped: true }); const refusedClient = connection(); const refusedSession = await refused.handler.connect(refusedClient.socket, orgRunId);
+      refused.service.restoreForInput.mockResolvedValueOnce({ accepted: false, code: "AGENT_ORG_NOT_RESTORABLE", message: "no" } as never);
+      await refused.handler.handleMessage(refusedSession!, continueCommand());
+      expect(lastResult(refusedClient)?.payload).toMatchObject({ outcome: "not_continuable" });
+
+      const live = harness(); const client = connection(); const sessionId = await live.handler.connect(client.socket, orgRunId);
+      await live.handler.handleMessage(sessionId!, continueCommand({ target_agent_run_id: "someone-else" }));
+      expect(lastResult(client)?.payload).toMatchObject({ target_agent_run_id: "someone-else", outcome: "not_continuable" });
+      (live.feed.rows as { peerRunOf: unknown }).peerRunOf = (id: string) => id === "peer-run" ? { kind: "agent", runId: "peer-run" } : null;
+      await live.handler.handleMessage(sessionId!, continueCommand({ target_agent_run_id: "peer-run" }));
+      expect(lastResult(client)?.payload).toMatchObject({ target_agent_run_id: "peer-run", outcome: "not_continuable" });
+      expect(refused.continueTurn).not.toHaveBeenCalled();
+      expect(live.continueTurn).not.toHaveBeenCalled();
+    });
+
+    it("a command for another Org, or a continuation that throws, is still answered: nothing changed, try again", async () => {
+      const test = harness(); const client = connection(); const sessionId = await test.handler.connect(client.socket, orgRunId);
+      vi.spyOn(console, "error").mockImplementation(() => undefined);
+      await test.handler.handleMessage(sessionId!, continueCommand({ root_run_id: "another-org" }));
+      expect(test.continueTurn).not.toHaveBeenCalled();
+      expect(lastResult(client)?.payload).toMatchObject({ root_run_id: "another-org", turn_id: "turn-9", outcome: "not_accepted", reason: null });
+      test.continueTurn.mockRejectedValueOnce(new Error("store unavailable"));
+      await test.handler.handleMessage(sessionId!, continueCommand());
+      expect(lastResult(client)?.payload).toMatchObject({ root_run_id: orgRunId, command_id: "c-1", outcome: "not_accepted" });
+    });
   });
 
   it("keeps a child's and rejected sends out of Org history summary qualification", async () => {

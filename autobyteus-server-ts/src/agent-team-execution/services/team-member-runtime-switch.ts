@@ -56,6 +56,6 @@ export class TeamMemberRuntimeSwitch {
       platformAgentRunId: committed.platformAgentRunId, ...(committed.pendingRuntimeSwitch ? { pendingRuntimeSwitch: committed.pendingRuntimeSwitch } : {}) });
     const posted = await this.dependencies.post(agentRunId, request.notice, request.postOptions);
     return posted.accepted ? { kind: "switched" }
-      : { kind: "failed", reason: `the continue message was not taken (${posted.message ?? posted.code ?? "not accepted"})` };
+      : { kind: "switched_not_posted", reason: `the continue message was not taken (${posted.message ?? posted.code ?? "not accepted"})` };
   }
 }

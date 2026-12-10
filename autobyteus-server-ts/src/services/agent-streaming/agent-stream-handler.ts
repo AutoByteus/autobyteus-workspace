@@ -45,6 +45,7 @@ import type { ReadHistoryWindow } from "./agent-stream-snapshot.js";
 import { nodeAgentStreamMembers, type AgentStreamMember, type AgentStreamMemberRoot, type AgentStreamMembers } from "./agent-stream-members.js";
 import { getAgentRunViewProjectionService } from "../../run-history/services/agent-run-view-projection-service.js";
 import { followSessionRun, memberStartFailureMessage, nodeAgentRunFollowSources, type AgentRunFollowSources, type MemberStartFailure } from "./agent-run-follower.js";
+import type { ContinueTurnCommand } from "./continue-turn-command.js";
 
 export type WebSocketConnection = {
   send: (data: string) => void;
@@ -98,6 +99,8 @@ export class AgentStreamHandler {
     private readonly members: AgentStreamMembers = nodeAgentStreamMembers(),
     /** Which installed application owns a run: its session is read-only (autobyteus-80 UC-004). */
     applicationRunOwners: Pick<ApplicationRunVisibility, "ownerOfRun">,
+    /** The user's Continue on a failed turn (autobyteus-83). */
+    private readonly continueTurn: Pick<ContinueTurnCommand, "run">,
   ) {
     this.applicationSessions = new ApplicationRunStreamSessions({ owners: applicationRunOwners, sequences, readWindow,
       statusOf: async (runId) => this.getActiveRun(runId)?.getStatusSnapshot()
@@ -204,6 +207,11 @@ export class AgentStreamHandler {
 
       if (msgType === ClientMessageType.SEND_MESSAGE) {
         await this.handleSendMessage(sessionId, agentRunId, payload);
+        return;
+      }
+      if (msgType === ClientMessageType.CONTINUE_TURN) {
+        // Its answer goes to this client only; the restored run reaches the session through its follow (SR-064).
+        this.sessionEgresses.get(sessionId)?.send(await this.continueTurn.run(agentRunId, payload));
         return;
       }
 
@@ -532,7 +540,8 @@ export class AgentStreamHandler {
 export const createAgentStreamHandler = (
   commandCoordinator: AgentRunCommandCoordinator,
   applicationRunOwners: Pick<ApplicationRunVisibility, "ownerOfRun">,
+  continueTurn: Pick<ContinueTurnCommand, "run">,
 ): AgentStreamHandler =>
   new AgentStreamHandler(new AgentSessionManager(), getAgentRunService(), getAgentStreamBroadcaster(), commandCoordinator,
     getAgentRunStatusProjectionService(), nodeAgentRunFollowSources(), getAgentStreamSequences(),
-    (runId) => getAgentRunViewProjectionService().getHistory(runId), nodeAgentStreamMembers(), applicationRunOwners);
+    (runId) => getAgentRunViewProjectionService().getHistory(runId), nodeAgentStreamMembers(), applicationRunOwners, continueTurn);

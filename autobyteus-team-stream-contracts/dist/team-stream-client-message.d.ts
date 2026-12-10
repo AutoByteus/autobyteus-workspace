@@ -23,6 +23,16 @@ export declare const teamStreamClientMessageSchema: z.ZodDiscriminatedUnion<[z.Z
         agent_run_id: z.ZodString;
     }, z.core.$strict>;
 }, z.core.$strict>, z.ZodObject<{
+    type: z.ZodLiteral<"CONTINUE_TURN">;
+    payload: z.ZodObject<{
+        agent_run_id: z.ZodString;
+        turn_id: z.ZodString;
+        switch_to: z.ZodNullable<z.ZodObject<{
+            runtime_kind: z.ZodString;
+            llm_model_identifier: z.ZodString;
+        }, z.core.$strict>>;
+    }, z.core.$strict>;
+}, z.core.$strict>, z.ZodObject<{
     type: z.ZodLiteral<"APPROVE_TOOL">;
     payload: z.ZodObject<{
         invocation_id: z.ZodString;

@@ -1,10 +1,19 @@
+import type { AgentInputUserMessage } from "autobyteus-ts/agent/message/agent-input-user-message.js";
 import type { RootExecutionIdentity } from "../domain/root-execution-identity.js";
 import type { AgentRuntimeSwitchOutcome, AgentRuntimeSwitchRequest } from "../domain/agent-runtime-switch-request.js";
 import type { ActiveCollaborationRootDirectory } from "./active-collaboration-root-directory.js";
 
-/** A live root that can switch one of its agents' runtime: an Agent root (its own agent) or a Team root (a member). */
+/** How a notice post ended: taken by the agent's run, or not, with the node's words. */
+export type NoticePostOutcome = Readonly<{ accepted: true }> | Readonly<{ accepted: false; reason: string }>;
+
+/**
+ * A live root that can act on one of its agents: an Agent root (its own agent) or a Team root (a member). It switches the
+ * agent's runtime in place, and posts a notice to it as an input shown as a notice (autobyteus-83: the user's Continue).
+ */
 export type LiveAgentRoot = Readonly<{
   switchAgentRuntime(agentRunId: string, request: AgentRuntimeSwitchRequest): Promise<AgentRuntimeSwitchOutcome>;
+  /** Posts `notice` (an input tagged `present_as_notice`, with its `message_id`) to the agent, in the root's own gate. */
+  postNotice(agentRunId: string, notice: AgentInputUserMessage): Promise<NoticePostOutcome>;
 }>;
 
 /**
@@ -25,5 +34,14 @@ export class LiveAgentRoots {
     const root = this.dependencies.liveRoot(placed.root);
     if (!root) return { kind: "failed", reason: `its ${placed.root.rootSubjectKind} root cannot switch an agent's runtime` };
     return root.switchAgentRuntime(agentRunId, request);
+  }
+
+  /** Posts a notice to the agent through the live root that holds it; a run no live root holds takes none. */
+  async postNotice(agentRunId: string, notice: AgentInputUserMessage): Promise<NoticePostOutcome> {
+    const placed = this.dependencies.roots.placeOf(agentRunId);
+    if (!placed) return { accepted: false, reason: "no live run on this node holds the agent" };
+    const root = this.dependencies.liveRoot(placed.root);
+    if (!root) return { accepted: false, reason: `its ${placed.root.rootSubjectKind} root cannot take a notice` };
+    return root.postNotice(agentRunId, notice);
   }
 }

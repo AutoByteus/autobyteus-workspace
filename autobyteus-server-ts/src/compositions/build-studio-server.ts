@@ -79,6 +79,7 @@ import { composeNodeExtensions } from "./extensions-composition.js";
 import { composePrivateNetwork, type PrivateNetwork } from "./private-network-composition.js";
 import type { ExtensionManager } from "../extensions/services/extension-manager.js";
 import { ApplicationPageTokens } from "../application-platform/page-access/application-page-tokens.js";
+import { composeFailedTurnContinuation } from "./failed-turn-continuation-composition.js";
 
 export type StudioServer = Readonly<{
   fastify: FastifyInstance;
@@ -337,7 +338,7 @@ export const buildStudioServer = async (input: {
     releaseModelRouting = composeModelRouting({ appDataDir: input.appConfig.getAppDataDir(), modelSelectionValidator }).close;
     // autobyteus-646: the usage-limit switch, once the roots and Model Routing are composed.
     runEvents.startSwitching({ appDataDir: input.appConfig.getAppDataDir(), memoryDir: input.appConfig.getMemoryDir(), rootResolver,
-      agentDefinitions: hostDefinitionServices.agentDefinitionService });
+      turnFailures: turnFailureStore, agentDefinitions: hostDefinitionServices.agentDefinitionService });
     // After the runtime status: the background pass checks and updates the runtimes through it (AR-006).
     updateNotifications = composeUpdateNotifications({ runtimes: agentRuntimeStatus.service });
     const nodeExtensions = extensions = composeNodeExtensions(input.appConfig.getAppDataDir());
@@ -385,6 +386,9 @@ export const buildStudioServer = async (input: {
           computers: computers.manager }),
         { prefix: "/rest" },
       );
+      // The user's Continue on a failed turn, for the agent, Team and Org streams (autobyteus-83).
+      const failedTurns = composeFailedTurnContinuation({ memoryDir: input.appConfig.getMemoryDir(), store: turnFailureStore, rootResolver,
+        standaloneRuns: processRunSupervisor.standaloneRootManager });
       await registerWebsocketRoutes(app, {
         lifecycleReadiness: currentApplicationRuntime.lifecycle, application: currentApplicationRuntime.realtime,
         agentOrgRunService: processRunSupervisor.agentOrgRunService,
@@ -392,7 +396,8 @@ export const buildStudioServer = async (input: {
         agentPackageDefinitionChangeHub: agentPackageDefinitionFeed.hub,
         views: currentCollaboration.views, runStatus: currentCollaboration.runStatus, pageTokens,
         remoteChannel: remoteCollaboration.services.client,
-        agentStreamHandler: createAgentStreamHandler(processRunSupervisor.agentRunCommandCoordinator, applicationRuns.runVisibility),
+        agentStreamHandler: createAgentStreamHandler(processRunSupervisor.agentRunCommandCoordinator, applicationRuns.runVisibility, failedTurns.agentStreamCommand),
+        failedTurnContinuation: failedTurns.continuation, orgMemberMemoryDir: failedTurns.orgMemberMemoryDir,
         applicationRunOwners: applicationRuns.runVisibility, computers: computers.manager,
       });
       await registerGraphql(app, { extensions: nodeExtensions });

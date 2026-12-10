@@ -16,6 +16,7 @@ import { RuntimeToolTraceSequencer } from "./runtime-tool-trace-sequencer.js";
 import {
   BACKGROUND_TASK_NOTICE_SENDER_ID,
   CLAUDE_BACKGROUND_TASK_NOTICE_SENDER_ID,
+  FAILED_TURN_CONTINUE_SENDER_ID,
   GROK_PROVIDER_TURN_NOTICE_SENDER_ID,
   MODEL_ROUTER_REQUEST_SENDER_ID,
   RESTART_RESUME_NOTICE_SENDER_ID,
@@ -37,6 +38,8 @@ const RECORDED_SYSTEM_NOTICE_SENDER_IDS: ReadonlySet<string> = new Set([
   BACKGROUND_TASK_NOTICE_SENDER_ID,
   TEAM_CHANGE_NOTICE_SENDER_ID,
   USAGE_LIMIT_NOTICE_SENDER_ID,
+  // autobyteus-83: the notice the user's Continue posts; its row is in the run's history ("Continued after an error").
+  FAILED_TURN_CONTINUE_SENDER_ID,
   // autobyteus-677 S-3: a delegation's work packet, recorded as the delegated run's "New task" notice.
   TASK_DELEGATION_NOTICE_SENDER_ID,
 ]);

@@ -1,7 +1,7 @@
 import { z } from "zod";
 import { teamAgentErrorPayloadSchema, teamAgentPayloadSchemas, teamInterruptCommandAckPayloadSchema, type TeamAgentMessageType } from "./team-agent-message-dtos.js";
 import { teamCommunicationMessagePayloadSchema, teamMemberInputMessagePayloadSchema } from "./team-collaboration-message-dtos.js";
-import { teamConnectedPayloadSchema, teamRunLifecyclePayloadSchema } from "./team-control-message-dtos.js";
+import { teamConnectedPayloadSchema, teamContinueTurnResultPayloadSchema, teamRunLifecyclePayloadSchema } from "./team-control-message-dtos.js";
 export declare const teamExecutionViewSnapshotPayloadSchema: z.ZodObject<{
     root_team_run_id: z.ZodString;
     base_change_sequence: z.ZodNumber;
@@ -863,6 +863,22 @@ export declare const teamStreamServerMessageSchema: z.ZodDiscriminatedUnion<[z.Z
         agent_run_id: z.ZodString;
     }, z.core.$strict>]>;
 }, z.core.$strict>, z.ZodObject<{
+    type: z.ZodLiteral<"CONTINUE_TURN_RESULT">;
+    payload: z.ZodObject<{
+        agent_run_id: z.ZodString;
+        turn_id: z.ZodString;
+        outcome: z.ZodEnum<{
+            accepted: "accepted";
+            already_continued: "already_continued";
+            not_continuable: "not_continuable";
+            already_switched: "already_switched";
+            switch_refused: "switch_refused";
+            not_accepted: "not_accepted";
+            switched_not_continued: "switched_not_continued";
+        }>;
+        reason: z.ZodNullable<z.ZodString>;
+    }, z.core.$strict>;
+}, z.core.$strict>, z.ZodObject<{
     type: z.ZodLiteral<"TEAM_COMMUNICATION_MESSAGE">;
     payload: z.ZodObject<{
         change_sequence: z.ZodNumber;
@@ -1287,6 +1303,9 @@ export type TeamStreamServerMessage = TeamAgentServerMessage | Readonly<{
 }> | Readonly<{
     type: "AGENT_COMMAND_ACK";
     payload: z.infer<typeof teamInterruptCommandAckPayloadSchema>;
+}> | Readonly<{
+    type: "CONTINUE_TURN_RESULT";
+    payload: z.infer<typeof teamContinueTurnResultPayloadSchema>;
 }> | Readonly<{
     type: "TEAM_COMMUNICATION_MESSAGE";
     payload: z.infer<typeof teamCommunicationMessagePayloadSchema>;

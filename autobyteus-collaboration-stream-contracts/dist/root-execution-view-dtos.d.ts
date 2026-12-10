@@ -2233,6 +2233,28 @@ export declare const CollaborationStreamServerMessageSchema: z.ZodDiscriminatedU
         collaborator_name: z.ZodOptional<z.ZodString>;
     }, z.core.$strict>;
 }, z.core.$strict>, z.ZodObject<{
+    type: z.ZodLiteral<"CONTINUE_TURN_RESULT">;
+    payload: z.ZodObject<{
+        root_subject_kind: z.ZodEnum<{
+            agent: "agent";
+            agent_org: "agent_org";
+        }>;
+        root_run_id: z.ZodString;
+        command_id: z.ZodString;
+        target_agent_run_id: z.ZodString;
+        turn_id: z.ZodString;
+        outcome: z.ZodEnum<{
+            accepted: "accepted";
+            already_continued: "already_continued";
+            not_continuable: "not_continuable";
+            already_switched: "already_switched";
+            switch_refused: "switch_refused";
+            not_accepted: "not_accepted";
+            switched_not_continued: "switched_not_continued";
+        }>;
+        reason: z.ZodNullable<z.ZodString>;
+    }, z.core.$strict>;
+}, z.core.$strict>, z.ZodObject<{
     type: z.ZodLiteral<"ERROR">;
     payload: z.ZodObject<{
         code: z.ZodString;
@@ -2265,6 +2287,22 @@ export declare const CollaborationStreamClientMessageSchema: z.ZodDiscriminatedU
 }, z.core.$strict>, z.ZodObject<{
     type: z.ZodLiteral<"INTERRUPT_GENERATION">;
     payload: z.ZodObject<{
+        root_subject_kind: z.ZodEnum<{
+            agent: "agent";
+            agent_org: "agent_org";
+        }>;
+        root_run_id: z.ZodString;
+        target_agent_run_id: z.ZodString;
+        command_id: z.ZodString;
+    }, z.core.$strict>;
+}, z.core.$strict>, z.ZodObject<{
+    type: z.ZodLiteral<"CONTINUE_TURN">;
+    payload: z.ZodObject<{
+        turn_id: z.ZodString;
+        switch_to: z.ZodNullable<z.ZodObject<{
+            runtime_kind: z.ZodString;
+            llm_model_identifier: z.ZodString;
+        }, z.core.$strict>>;
         root_subject_kind: z.ZodEnum<{
             agent: "agent";
             agent_org: "agent_org";

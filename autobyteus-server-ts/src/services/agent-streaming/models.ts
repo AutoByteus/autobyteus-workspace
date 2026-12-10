@@ -3,6 +3,8 @@ export enum ClientMessageType {
   INTERRUPT_GENERATION = "INTERRUPT_GENERATION",
   APPROVE_TOOL = "APPROVE_TOOL",
   DENY_TOOL = "DENY_TOOL",
+  /** The user's Continue on a failed turn, with the model to switch to first when one was picked (autobyteus-83). */
+  CONTINUE_TURN = "CONTINUE_TURN",
 }
 
 export enum ServerMessageType {
@@ -19,6 +21,8 @@ export enum ServerMessageType {
   SEGMENT_CONTENT_BATCH = "SEGMENT_CONTENT_BATCH",
   AGENT_STATUS = "AGENT_STATUS",
   AGENT_COMMAND_ACK = "AGENT_COMMAND_ACK",
+  /** The answer to a `CONTINUE_TURN`, to the client that sent it (autobyteus-83). */
+  CONTINUE_TURN_RESULT = "CONTINUE_TURN_RESULT",
   AGENT_INPUT_STATE = "AGENT_INPUT_STATE",
   COMPACTION_BLOCKED = "COMPACTION_BLOCKED",
   COMPACTION_RESUMED = "COMPACTION_RESUMED",

@@ -11,7 +11,7 @@ import {
   teamCommunicationMessagePayloadSchema,
   teamMemberInputMessagePayloadSchema,
 } from "./team-collaboration-message-dtos.js";
-import { teamConnectedPayloadSchema, teamRunLifecyclePayloadSchema } from "./team-control-message-dtos.js";
+import { teamConnectedPayloadSchema, teamContinueTurnResultPayloadSchema, teamRunLifecyclePayloadSchema } from "./team-control-message-dtos.js";
 import { readonlyParsed } from "./schema-helpers.js";
 import {
   teamAgentStatusDtoSchema,
@@ -46,6 +46,7 @@ export const teamStreamServerMessageSchema = z.discriminatedUnion("type", [
   z.object({ type: z.literal("TEAM_RUN_LIFECYCLE"), payload: teamRunLifecyclePayloadSchema }).strict(),
   z.object({ type: z.literal("TEAM_EXECUTION_VIEW_SNAPSHOT"), payload: teamExecutionViewSnapshotPayloadSchema }).strict(),
   z.object({ type: z.literal("AGENT_COMMAND_ACK"), payload: teamInterruptCommandAckPayloadSchema }).strict(),
+  z.object({ type: z.literal("CONTINUE_TURN_RESULT"), payload: teamContinueTurnResultPayloadSchema }).strict(),
   z.object({ type: z.literal("TEAM_COMMUNICATION_MESSAGE"), payload: teamCommunicationMessagePayloadSchema }).strict(),
   z.object({ type: z.literal("MEMBER_INPUT_MESSAGE"), payload: teamMemberInputMessagePayloadSchema }).strict(),
   z.object({ type: z.literal("RUN_TREE_SNAPSHOT"), payload: teamRunTreeSnapshotPayloadSchema }).strict(),
@@ -66,6 +67,7 @@ export type TeamStreamServerMessage =
   | Readonly<{ type: "TEAM_RUN_LIFECYCLE"; payload: z.infer<typeof teamRunLifecyclePayloadSchema> }>
   | Readonly<{ type: "TEAM_EXECUTION_VIEW_SNAPSHOT"; payload: z.infer<typeof teamExecutionViewSnapshotPayloadSchema> }>
   | Readonly<{ type: "AGENT_COMMAND_ACK"; payload: z.infer<typeof teamInterruptCommandAckPayloadSchema> }>
+  | Readonly<{ type: "CONTINUE_TURN_RESULT"; payload: z.infer<typeof teamContinueTurnResultPayloadSchema> }>
   | Readonly<{ type: "TEAM_COMMUNICATION_MESSAGE"; payload: z.infer<typeof teamCommunicationMessagePayloadSchema> }>
   | Readonly<{ type: "MEMBER_INPUT_MESSAGE"; payload: z.infer<typeof teamMemberInputMessagePayloadSchema> }>
   | Readonly<{ type: "RUN_TREE_SNAPSHOT"; payload: z.infer<typeof teamRunTreeSnapshotPayloadSchema> }>

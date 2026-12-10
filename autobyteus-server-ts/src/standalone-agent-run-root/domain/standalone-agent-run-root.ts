@@ -211,7 +211,7 @@ export class StandaloneAgentRunRoot implements ActiveRootMessageBoundary {
       if (isCollaborationEligibleStandaloneRun(switched.metadata)) this.setInheritedLaunch(launchConfigurationOf(switched.metadata));
       const posted = await this.postAgentUserMessage({ message: request.notice, postOptions: request.postOptions ?? {} });
       if (posted.kind === "posted" && posted.post.accepted) return { kind: "switched" };
-      return { kind: "failed", reason: `the continue message was not taken (${posted.kind === "posted"
+      return { kind: "switched_not_posted", reason: `the continue message was not taken (${posted.kind === "posted"
         ? posted.post.message ?? posted.post.code ?? "not accepted" : posted.kind === "refused" ? posted.refusal.message : posted.kind})` };
     });
   }
