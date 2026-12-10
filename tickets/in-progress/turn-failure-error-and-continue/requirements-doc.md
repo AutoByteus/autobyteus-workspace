@@ -12,7 +12,7 @@
 - Approved by and reference: Solution Designer within the direction. SR-001: user informed in the Solution Designer's conversation, 2026-12-09. SR-002 (the user's added scope from the Task comment of 2026-12-09, "switch in place", and the two cuts DEC-010/DEC-011 already told to the user on 2026-12-09 20:41): user informed in the Solution Designer's conversation, 2026-12-10. No decision needed the user.
 - SR-004 (the user's decisions during the Product review, 2026-12-10: RI-1 no blocked models in the picker; RI-5 the continue is one sentence; RI-6 show the full message; RI-7 "where it was left off", shared with Model Routing; Q-1 the button stays "Switch model"; and in the Solution Designer's conversation, "yes one rule" for showing the full message, also after a Settings switch): the user's own decisions; the user's approval of the Product design is conditional on the Solution Designer's consistency check (Product Team, 2026-12-10)
 - Exact approved requirements baseline / solution revision: this document at SR-004
-- Behavior-defining supplements and their approved versions: Product UI/UX design: `ui-ux-spec.md` of the Product Team's ticket (design repository `/home/autobyteus/workspace/autobyteus-web-prototype`, branch `design/turn-failure-error-and-continue`, worktree `/home/autobyteus/workspace/autobyteus-web-prototype-worktrees/turn-failure-error-and-continue/tickets/in-progress/turn-failure-error-and-continue/`), consistency-checked by the Solution Designer on 2026-12-10 with two text fixes and the one-rule addition requested; its approved revision and final path are recorded here when the Product Team returns Design Completed
+- Behavior-defining supplements and their approved versions: Product UI/UX design, `Approved` 2026-12-10 (the user's confirmation, completed by the Solution Designer's consistency check; the two fixes and the one rule in design commit `dfc70df0`): `/home/autobyteus/workspace/autobyteus-web-prototype/tickets/done/turn-failure-error-and-continue/ui-ux-spec.md` with its 23 final visual references in `visual-references/`, integrated on the design repository's `personal` at `0ac618ab` (integration record `31b6126c`)
 
 ## Problem And Desired Outcome
 
@@ -136,7 +136,7 @@ None found.
 
 ## UI, Interaction, And Experience Requirements
 
-- Product UI/UX result (SR-004): Product UI/UX design: `ui-ux-spec.md` of the Product Team's ticket (design repository `/home/autobyteus/workspace/autobyteus-web-prototype`, branch `design/turn-failure-error-and-continue`, worktree `/home/autobyteus/workspace/autobyteus-web-prototype-worktrees/turn-failure-error-and-continue/tickets/in-progress/turn-failure-error-and-continue/`), consistency-checked by the Solution Designer on 2026-12-10 with two text fixes and the one-rule addition requested; its approved revision and final path are recorded here when the Product Team returns Design Completed. It is the normative UI; the items below are its summary.
+- Product UI/UX result (SR-004): Product UI/UX design, `Approved` 2026-12-10 (the user's confirmation, completed by the Solution Designer's consistency check; the two fixes and the one rule in design commit `dfc70df0`): `/home/autobyteus/workspace/autobyteus-web-prototype/tickets/done/turn-failure-error-and-continue/ui-ux-spec.md` with its 23 final visual references in `visual-references/`, integrated on the design repository's `personal` at `0ac618ab` (integration record `31b6126c`). It is the normative UI; the items below are its summary.
 - Applicable: `Yes`: an error card in the conversation, "Continue" and "Switch model" buttons on it, a model picker opened from the card, and the Error status word/dot already defined. **Product Design requested by the user on 2026-12-10** ("i think we should first work on UI right?"), delegated to `/product_team` (team run `product_team_64b81000ee384f92a4a13f3219c6ef37`, coordinator `product_ui_ux_designer_4eb169ef701540bc8c50813648892048`) with `product-design-request.md`. Until its result is approved and integrated, the UI details below are the approved baseline and the Product result may refine them (Recovery for any change of intended behavior).
 - Linked UI/UX or interaction supplement: N/A — not applicable
 - Linked runnable UI reference, separate design repository/root, UI/UX specification: N/A — not applicable
@@ -246,6 +246,6 @@ None found.
 ### Approved Basis Ready For Design
 
 - Approval recorded: `Yes` (Solution Designer within the direction; user informed)
-- Exact requirements and supplement approval basis recorded: `Yes` (SR-004; the Product spec's final revision is added when it returns)
+- Exact requirements and supplement approval basis recorded: `Yes` (SR-004; Product UI/UX spec approved, design `0ac618ab`)
 - Approved requirements package ready for architecture design: `Yes`
 - Remaining blocker: none

@@ -86,3 +86,4 @@
 - Approval: the user's own decisions (2026-12-10); the Product design approval completes with the Solution Designer's consistency check once the two fixes and the one rule are in the spec
 - Classification: `task_size` Large, `architectural_risk` High (unchanged; adds a stored trace field, the native request order, and a shared notice text)
 - Handoff: to `/architecture_reviewer` once the Product Team returns its approved result (supplement approval must be current)
+- Note (2026-12-10): the Product UI/UX spec is `Approved` and integrated (design `0ac618ab`, fixes `dfc70df0`); its final path is recorded in the requirements and design. Supplement approval is current; the package goes to architecture review.

@@ -4,7 +4,7 @@
 
 - Current solution revision ID: `SR-004` (design revised for requirements SR-004: the user's Product review decisions)
 - Approved requirements baseline: `requirements-doc.md` at SR-004 (SR-001/SR-002 approved by the Solution Designer within the direction, user informed; SR-004 the user's own decisions in the Product review and in the Solution Designer's conversation, 2026-12-10)
-- Behavior-defining supplement: the Product Team's `ui-ux-spec.md` (see requirements-doc.md, UI section), the normative UI
+- Behavior-defining supplement: the Product Team's approved `ui-ux-spec.md`, `/home/autobyteus/workspace/autobyteus-web-prototype/tickets/done/turn-failure-error-and-continue/ui-ux-spec.md` (design `0ac618ab`), the normative UI; its Implementation Fidelity Boundary says which visible details are normative (the card, buttons, form, status, the rows' texts and order) and that notice rows follow the product's current row
 - Behavior-defining supplements: none
 - User approval of the design: `Not required` (the Task does not ask for it; no contract decision meets the Needs-user criteria: the data change is additive, no migration, no deletion)
 - Design status: `Ready`
