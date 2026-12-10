@@ -34,3 +34,8 @@ The user's Codex team member hit Codex's usage limit and showed "Stopped" with n
 ## Expected output
 
 An architecture review result per the reviewer's workflow.
+
+## Route record
+
+- 2026-12-10: sent to `/architecture_reviewer` (run `architecture_reviewer_c80d98a6906d477c8800b4550c3a4722`), delivered.
+- 2026-12-10: autobyteus-44's designer (run `solution_designer_fd58bc01341d4f5ca916aa658a4ab3a9`) was not running; the FU-001 takeover and the REQ-005 coordination note went to `/project_task_manager` to pass on.
