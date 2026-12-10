@@ -1,4 +1,5 @@
 import { ParameterDefinition, ParameterSchema, ParameterType } from "autobyteus-ts/utils/parameter-schema.js";
+import { valueOrJsonText } from "autobyteus-ts/tools/tool-argument-json-text.js";
 import { COMPUTER_LIMITS } from "../../computers/computer-settings.js";
 
 export const CREATE_COMPUTER_TOOL_NAME = "create_computer";
@@ -83,14 +84,16 @@ const computerIdOf = (value: unknown): string => {
 
 export const parseCreateComputerInput = (raw: unknown) => {
   const input = objectOf(raw, ["sharedFolders", "autobyteus"]);
-  const shared = input.sharedFolders === undefined ? [] : input.sharedFolders;
+  // A list or object the model wrote as JSON text is the list or object it spells (autobyteus-88).
+  const shared = input.sharedFolders === undefined ? [] : valueOrJsonText(input.sharedFolders, "array");
   if (!Array.isArray(shared) || shared.some((entry) => !entry || typeof entry !== "object"
     || typeof (entry as Record<string, unknown>).path !== "string" || typeof (entry as Record<string, unknown>).name !== "string")) {
     throw new ComputerToolArgumentError("sharedFolders must be a list of {path, name}.");
   }
-  const autobyteus = input.autobyteus === undefined || input.autobyteus === null
+  const autobyteusInput = valueOrJsonText(input.autobyteus, "object");
+  const autobyteus = autobyteusInput === undefined || autobyteusInput === null
     ? null
-    : Object.freeze({ agentPackages: stringList(objectOf(input.autobyteus, ["agentPackages"], "autobyteus").agentPackages, "autobyteus.agentPackages") });
+    : Object.freeze({ agentPackages: stringList(objectOf(autobyteusInput, ["agentPackages"], "autobyteus").agentPackages, "autobyteus.agentPackages") });
   return Object.freeze({
     sharedFolders: (shared as Array<{ path: string; name: string }>).map((entry) => Object.freeze({ path: entry.path, name: entry.name })),
     autobyteus,
@@ -104,7 +107,7 @@ export const parseRunInComputerInput = (raw: unknown) => {
   }
   return Object.freeze({
     computerId: computerIdOf(input.computerId),
-    argv: stringList(input.argv, "argv"),
+    argv: stringList(valueOrJsonText(input.argv, "array"), "argv"),
     timeoutSeconds: (input.timeoutSeconds as number | undefined) ?? null,
   });
 };

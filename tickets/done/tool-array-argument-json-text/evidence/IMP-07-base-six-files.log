@@ -1,0 +1,24 @@
+# IMP-07 (the six failing files on the base source)
+# Command: cd autobyteus-server-ts && pnpm exec vitest run tests/unit/application-backend/socratic-live-tutor-renderer.test.ts tests/unit/application-backend/socratic-runtime-lifecycle.test.ts tests/unit/agent-package-definitions/unreadable-package-root.test.ts tests/unit/config/app-config.test.ts tests/unit/private-network/private-network-resolver.test.ts tests/unit/api/rest/user-file-routes.test.ts --no-watch
+# Commit: 0d5ff8db68 source (autobyteus-ts/src and autobyteus-server-ts/src checked out from base into the worktree, autobyteus-ts rebuilt); restored to the commit afterwards
+# Environment: Linux (uid 0, container), node v22.23.5, pnpm 10.28.2 via corepack
+# Date: 2026-12-10T08:55Z
+
+× F3 uploaded media: a same-size, same-mtime rewrite gets a new ETag, in place or replaced 6ms
+     × keeps the retired key inert in-session when its persisted file is read-only 11ms
+     × does not block population: other packages, admission and Teams stay available 25ms
+     × keeps the folder's definitions at their last loaded version with an issue naming it, then recovers 20ms
+     × NAS-08 the private network's overview is the owner's: a phone is refused; the owner reads state and machines 12ms
+     × NAS-08 REQ-017 joined: the overview names the peers that last looked blocked, read against the current peers 4ms
+ FAIL  tests/unit/application-backend/socratic-live-tutor-renderer.test.ts [ tests/unit/application-backend/socratic-live-tutor-renderer.test.ts ]
+ FAIL  tests/unit/application-backend/socratic-runtime-lifecycle.test.ts [ tests/unit/application-backend/socratic-runtime-lifecycle.test.ts ]
+Error: No such built-in module: node:
+ FAIL  tests/unit/agent-package-definitions/unreadable-package-root.test.ts > an unreadable registered package folder > does not block population: other packages, admission and Teams stay available
+ FAIL  tests/unit/agent-package-definitions/unreadable-package-root.test.ts > an unreadable registered package folder > keeps the folder's definitions at their last loaded version with an issue naming it, then recovers
+ FAIL  tests/unit/config/app-config.test.ts > AppConfig > keeps the retired key inert in-session when its persisted file is read-only
+ FAIL  tests/unit/private-network/private-network-resolver.test.ts > PrivateNetworkResolver > NAS-08 the private network's overview is the owner's: a phone is refused; the owner reads state and machines
+ FAIL  tests/unit/private-network/private-network-resolver.test.ts > PrivateNetworkResolver > NAS-08 REQ-017 joined: the overview names the peers that last looked blocked, read against the current peers
+ FAIL  tests/unit/api/rest/user-file-routes.test.ts > user-file routes F3, F9–F15 > F3 uploaded media: a same-size, same-mtime rewrite gets a new ETag, in place or replaced
+ Test Files  6 failed (6)
+      Tests  6 failed | 71 passed (77)
+exit 1

@@ -152,7 +152,7 @@ describe('AgentToolSearch: search (DS-004, AC-002)', () => {
     const tool = toolSearch.getRuntimeTool(SEARCH_TOOLS_NAME)!;
     const toolInstances = instancesOf(PM_NAMES);
     await expect(tool.execute({ toolInstances }, { query: 'search_memory' })).resolves.toMatch(/^Found 1 tool\./);
-    await expect(tool.execute({ toolInstances }, {})).rejects.toThrow(/Required parameter 'query' is missing/);
+    await expect(tool.execute({ toolInstances }, {})).rejects.toThrow(/- query is required: a string\./);
   });
 });
 

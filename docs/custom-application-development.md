@@ -29,6 +29,7 @@ The four packages always carry the same version. A version records the applicati
 | 0.1.1 | 5 | 6 | 7 | 1 | 1.5.15-beta.8 |
 | 0.1.2 | 5 | 6 | 7 | 1 | 1.5.15-beta.14 |
 | 0.1.3 | 5 | 6 | 7 | 1 | 1.5.16-beta.2 |
+| 0.1.4 | 5 | 6 | 7 | 1 | 1.5.16-beta.3 |
 
 Every command that runs the engine prints which AutoByteus it uses (`Using AutoByteus 1.5.16 at /Applications/AutoByteus.app`). An installation older than the devkit's minimum is refused before any engine work, with a message that names both versions and tells you to update AutoByteus. A built server folder (a repository checkout) has no version and is not checked.
 
@@ -621,10 +622,9 @@ page and backend. Unlike the other two samples it is AGPL-3.0-only ([`LICENSING.
   `COMPUTERS_UNAVAILABLE` (an AutoByteus without computers for applications, one that cannot be reached, or a refusal).
 - **Trust.** A computer runs what the agent runs; the user can watch and take control of its screen in Studio's
   Computers tab and in your page. Treat what an agent reads on a web page as untrusted input, as everywhere.
-- **Versions.** Computers need an SDK release later than 0.1.3 and an AutoByteus later than 1.5.16-beta.2; the SDK
-  release adds its row to the [table above](#versions-and-compatibility). Until then only applications built from this
-  repository's SDK sources have them. An application built with an older SDK is not affected. A page built with the new SDK on an
-  older AutoByteus gets `COMPUTERS_UNAVAILABLE` from `list()` and `connection-failed` from a screen, and an older
+- **Versions.** Computers need SDK 0.1.4 or later and AutoByteus 1.5.16-beta.3 or later
+  ([table above](#versions-and-compatibility)). An application built with an older SDK is not affected. A page built with
+  the new SDK on an older AutoByteus gets `COMPUTERS_UNAVAILABLE` from `list()` and `connection-failed` from a screen, and an older
   backend host does not offer `context.computers`: say which AutoByteus version your application needs.
 
 ## Runtime skill access

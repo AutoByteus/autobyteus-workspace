@@ -1,0 +1,27 @@
+# API-09 causes of the four failed tests and one failed suite of the whole E2E run (TESTING.md Rule 9: cause found on this worktree, so no base run)
+# Commands: as listed per item; commit 2c0bf5b821 (code 99b5d5457e); Linux container uid 0; 2026-12-10T09:58:46Z
+
+## 1. node-vocabulary-stored-names-startup.e2e.test.ts (suite failed in setup, 3 tests skipped)
+log: Error: spawnSync sqlite3 ENOENT  (tests/e2e/app-data-migrations/node-vocabulary-stored-names-startup.e2e.test.ts:138, helper 'sqlite' = execFileSync("sqlite3", …))
+$ command -v sqlite3  -> not found on PATH
+cause: the machine has no sqlite3 command-line program; the file needs it to forget migration records. Not a product failure; TESTING.md names no sqlite3 prerequisite.
+
+## 2. remove-built-in-project-task-manager-startup.e2e.test.ts E-002 and E-004
+log E-002: expected status FAILED, received SUCCEEDED (errorMessage null, recoveryAction NONE); E-004: agent.md of the installed copy expected to remain, it was removed
+test source line 101: const blockRemoval = (blocked) => fs.chmod(installedCopy(), blocked ? 0o555 : 0o755);   (the test blocks the removal with a read-only folder)
+$ id -u; mkdir ro; chmod 555 ro; touch ro/x  -> uid 0: touch succeeded in the 0555 folder (mode bits ignored)
+cause: uid 0 ignores the mode bits, so the removal the test means to block succeeds. Same class as FU-002.
+
+## 3. node-access-model.e2e.test.ts NAS-07 and NAS-29
+log NAS-07: expected 403 NODE_NETWORK_REFUSED for client 203.0.113.9, received 200 { data: { __typename: 'Query' } }; NAS-29: no log line with NODE_NETWORK_REFUSED
+source autobyteus-server-ts/src/node-access/domain/network-admission-facts.ts:6: "In a container the client address cannot tell this computer from the local network: every arrival is admitted."
+$ ls /.dockerenv -> /.dockerenv
+cause: this machine is a container, so the node admits every client network and the test's refused network is admitted. Same class as FU-004.
+
+## None of the three reaches the changed code
+$ git diff --name-only 0d5ff8db68 HEAD -- autobyteus-ts/src autobyteus-server-ts/src
+autobyteus-server-ts/src/agent-communication/services/send-message-to-tool-contract.ts
+autobyteus-ts/src/agent/loop/tool-phase.ts
+autobyteus-ts/src/tools/base-tool.ts
+autobyteus-ts/src/tools/tool-argument-feedback.ts
+autobyteus-ts/src/utils/parameter-schema.ts

@@ -187,3 +187,15 @@
   - AR-008: the `isRunActive` premise is now shown through `finishPublishedAgentRunTermination`, so one test is needed
     and no per-runtime proof.
   Case 22's note is updated, and the work is released to implementation.
+- 2026-12-09, release hold: the pre-tag release smoke could not run Codex (usage limit until 2026-12-10 09:49). RELEASE.md
+  allows a tag only after a passing run, or with the user's own waiver. Decision by the Solution Designer, under the
+  founder's release delegation: (B) wait and rerun after the reset, then tag v1.5.16-beta.3 and SDK 0.1.4. A waiver is
+  the user's under RELEASE.md, and was not taken for him. Reasons: beta.2 changed the run lifecycle and also shipped
+  without a Codex check, and the last Codex pass was beta.1. The founder can still waive (option A) if he wants the beta
+  tonight.
+  - Added risk with (B): the rerun is Grok's third smoke run in 24 hours (about two fit in its free quota). A refusal is
+    handled as a wait for Grok's rolling window, and only the founder can waive. Delivery's wait is a timer in its
+    session, so the PM was asked to message delivery after 09:50.
+- 2026-12-09, the release hold ended: the founder waived the check directly to delivery ("Waive for grok", then "Yesss
+  skip both", Codex and Grok, for v1.5.16-beta.3). (B) is withdrawn. v1.5.16-beta.3 is tagged (release commit
+  67b8e7e0bf), and SDK 0.1.4 follows when the beta is complete. The PM was told by delivery; no 09:50 message is needed.

@@ -1372,8 +1372,8 @@ describe('Agent runtime integration', () => {
         invocation_id: 'call_external_result_invalid_args',
         tool_name: ExternalResultTool.getName()
       });
-      expect(String(failedTools[0].error)).toContain('Invalid arguments');
-      expect(String(failedTools[0].error)).toContain("Required parameter 'job' is missing");
+      expect(String(failedTools[0].error)).toContain('external_result_tool was not run: its arguments do not fit.');
+      expect(String(failedTools[0].error)).toContain('- job is required: a string.');
 
       const continuationMessages = llm.requestMessages[1];
       expect(continuationMessages.filter((message) => message.role === MessageRole.USER).map((message) => message.content)).toEqual([
@@ -1386,8 +1386,8 @@ describe('Agent runtime integration', () => {
         toolCallId: 'call_external_result_invalid_args',
         toolName: ExternalResultTool.getName()
       });
-      expect(String(continuationToolPayload.toolError)).toContain('Invalid arguments');
-      expect(String(continuationToolPayload.toolError)).toContain("Required parameter 'job' is missing");
+      expect(String(continuationToolPayload.toolError)).toContain('external_result_tool was not run: its arguments do not fit.');
+      expect(String(continuationToolPayload.toolError)).toContain('- job is required: a string.');
     } finally {
       if (runtime.isRunning) {
         await runtime.stop(2);

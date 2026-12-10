@@ -1,3 +1,4 @@
+import { valueOrJsonText } from "autobyteus-ts/tools/tool-argument-json-text.js";
 import {
   normalizeExplicitAbsoluteLocalReferenceFiles,
   validateExplicitAbsoluteLocalReferenceFile,
@@ -17,4 +18,5 @@ export const validateExplicitAgentCommunicationReferenceFile =
 export const normalizeExplicitAgentCommunicationReferenceFiles = (
   rawReferenceFiles: unknown,
 ): NormalizeExplicitAgentCommunicationReferenceFilesResult =>
-  normalizeExplicitAbsoluteLocalReferenceFiles(rawReferenceFiles);
+  // A list the model wrote as JSON text is the list it spells (autobyteus-88); other text is refused as before.
+  normalizeExplicitAbsoluteLocalReferenceFiles(valueOrJsonText(rawReferenceFiles, "array"));

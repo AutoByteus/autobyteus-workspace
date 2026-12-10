@@ -67,10 +67,10 @@ describe('write_file tool (integration)', () => {
     const tool = getToolInstance();
     const context: MockContext = { agentId: 'agent', workspaceRootPath: null };
     await expect(tool.execute(context, { content: 'Test Content' })).rejects.toThrow(
-      `Invalid arguments for tool '${TOOL_NAME_WRITE_FILE}'`
+      `${TOOL_NAME_WRITE_FILE} was not run: its arguments do not fit.`
     );
     await expect(tool.execute(context, { path: '/tmp/test.txt' })).rejects.toThrow(
-      `Invalid arguments for tool '${TOOL_NAME_WRITE_FILE}'`
+      `${TOOL_NAME_WRITE_FILE} was not run: its arguments do not fit.`
     );
   });
 

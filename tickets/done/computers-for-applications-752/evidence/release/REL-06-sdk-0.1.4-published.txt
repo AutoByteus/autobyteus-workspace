@@ -1,0 +1,12 @@
+# Application SDK 0.1.4: tag application-sdk-v0.1.4 on ff74d9beccc72a7789649cc046180e74086181e1, read 2026-12-09
+Application SDK Release run 48413551117: success https://github.com/AutoByteus/autobyteus-workspace/actions/runs/48413551117
+  Verify the four packages: success
+  Publish to npm: success
+# npm view and integrity (registry dist.integrity against the tag run's tarballs)
+@autobyteus/application-sdk-contracts@0.1.4 same sha512-RlDy76TUhZ+z8990AasNc94g959vp9w4VTPjadpkdYqRpqP+2vwjFxC2B4nD1JViv2G+3MZK8k050AiMIGEFMw==
+@autobyteus/application-frontend-sdk@0.1.4 same sha512-fHW/Y76Jnb1N9ys+qnm4l1SDAqWALSY/2Wj+A1vbjEriJggdMpOo5vm+HhPPVrYZnAT6850/FPDbQAX49X+PZA==
+@autobyteus/application-backend-sdk@0.1.4 same sha512-Bps/TxJUHEoLTJPUeMkSKVoefDzL6Dvus/SUv8KsgIRJV1azZHJYU3Lgm6WCbCbg2ClrE519hn/mDaSakujnNQ==
+@autobyteus/application-devkit@0.1.4 same sha512-XwKtrBbAV6nnrU4Vp9SYUy93P4cEzIE+N8EsKGXiHdmoxqIkwh9Hqy/oosLfhccqMGXYOrfYFn7ScvLmgJJs7g==
+{"latest":"0.1.4"}
+# pnpm application-sdk:verify-packed --registry from the tagged commit (corepack 0.37.0 from scratch, own COREPACK_HOME): exit 0
+[verify-packed] the registry packages at 0.1.4 install, create a starter, pack and validate (npm, pnpm 12.28.0, pnpm 11.29.0 and the repository's)
