@@ -21,6 +21,9 @@ import {
   type MessageBudgetStrategyResult,
 } from '../../../src/memory/compaction/message-budget-strategy.js';
 import { resolveCompactionPlanningBudget } from '../../../src/memory/compaction/compaction-planning-budget.js';
+import { CompactionContentBuilder } from '../../../src/memory/compaction/compaction-content-builder.js';
+import { COMPACTION_SUMMARY_PROMPT } from '../../../src/memory/compaction/compaction-summary-prompt.js';
+import { calibratedMessagesTokens } from '../../../src/memory/compaction/message-budget-strategy.js';
 
 const planningBudget = (inputBudget = 10_000, trigger = 8_000, observed = 9_000) =>
   resolveCompactionPlanningBudget(
@@ -332,6 +335,83 @@ describe('WorkingContextMessageWindowPlanner', () => {
       expect(error).toMatchObject({ code: 'cannot_fit', inputBudgetTokens: 12_000 });
       expect((error as CompactionCannotFitError).requiredTokens).toBeGreaterThanOrEqual(12_000);
       expect((error as Error).message).toContain('12000');
+    });
+
+    describe('a history larger than one summary request can carry (partial, SR-005)', () => {
+      const budgetFor = (messages: Message[], inputBudget = 20_000, scale = 1) => resolveCompactionPlanningBudget(
+        { inputBudget, triggerThresholdTokens: 16_000 },
+        Math.ceil(scale * estimateMessagesTokens(messages)),
+        { messageEstimateTokens: estimateMessagesTokens(messages), requestOverheadTokens: 0 },
+      );
+      /** What the transcript request of a plan costs, exactly as the summary port measures it. */
+      const transcriptRequestTokens = (
+        plan: ReturnType<WorkingContextMessageWindowPlanner['plan']>,
+        budget: ReturnType<typeof budgetFor>,
+      ) => calibratedMessagesTokens([
+        new Message(MessageRole.SYSTEM, { content: COMPACTION_SUMMARY_PROMPT }),
+        new Message(MessageRole.USER, { content: new CompactionContentBuilder().build(plan.compactableUnits, { maxItemChars: 2_000 }) }),
+      ], budget);
+      const history = (count: number, chars: number) => [
+        new Message(MessageRole.SYSTEM, { content: 'System' }),
+        ...Array.from({ length: count }, (_, i) => rawUser(`step ${i} ${'w'.repeat(chars)}`, `raw-${i}`)),
+        toolCall('call_live', { path: '/repo/live.json' }), toolResult('call_live', { ok: true }),
+      ];
+
+      it('compacts only the oldest units that fit and keeps the newer ones unchanged and in order', () => {
+        const messages = history(80, 2_000);
+        const budget = budgetFor(messages);
+
+        const plan = new WorkingContextMessageWindowPlanner().plan({ messages, planningBudget: budget });
+
+        expect(plan.budgetAssessment.planShape).toBe('partial');
+        const compacted = plan.rawTraceIdsToArchive;
+        expect(compacted.length).toBeGreaterThan(0);
+        expect(compacted).toEqual(Array.from({ length: compacted.length }, (_, i) => `raw-${i}`));
+        const kept = plan.retainedMessages.filter(({ role }) => role === MessageRole.USER);
+        expect(kept.map(({ content }) => content)).toEqual(
+          messages.slice(1 + compacted.length, 81).map(({ content }) => content));
+        expect(plan.retainedMessages.slice(-2).map(({ role }) => role)).toEqual([MessageRole.ASSISTANT, MessageRole.TOOL]);
+        expect(transcriptRequestTokens(plan, budget)).toBeLessThanOrEqual(20_000);
+      });
+
+      it('keeps the transcript of a near-capacity plan of many small tool calls within the input budget', () => {
+        const messages: Message[] = [new Message(MessageRole.SYSTEM, { content: 'System' }), rawUser('Look at every file.', 'raw-ask')];
+        for (let i = 0; i < 700; i += 1) {
+          messages.push(toolCall(`call_${i}`, { path: `/r/f${i}` }), toolResult(`call_${i}`, 'ok'));
+        }
+        messages.push(toolCall('call_live', { path: '/r/live' }), toolResult('call_live', 'ok'));
+
+        for (const scale of [1, 1.3, 2.5]) {
+          const budget = budgetFor(messages, 20_000, scale);
+          const plan = new WorkingContextMessageWindowPlanner().plan({ messages, planningBudget: budget });
+
+          expect(plan.budgetAssessment.planShape).toBe('partial');
+          expect(plan.compactableUnits.length).toBeGreaterThan(100);
+          // Near the capacity (input budget less the summary prompt, frame and reserve, about 17,400).
+          expect(plan.estimatedCompactedTokens).toBeGreaterThan(15_000);
+          expect(transcriptRequestTokens(plan, budget)).toBeLessThanOrEqual(20_000);
+        }
+      });
+
+      it.each([
+        ['a user message', () => rawUser(`huge ${'h'.repeat(120_000)}`, 'raw-huge')],
+        ["the call and result of tool 'read_file'", () => [
+          toolCall('call_huge', { path: '/big' }), toolResult('call_huge', 'h'.repeat(120_000))]],
+      ])('is cannot_fit, naming %s, when the oldest unit alone is larger than a summary request can carry', (named, oldest) => {
+        const messages = [
+          new Message(MessageRole.SYSTEM, { content: 'System' }),
+          ...[oldest()].flat(),
+          ...Array.from({ length: 10 }, (_, i) => rawUser(`later ${i}`, `raw-later-${i}`)),
+          toolCall('call_live', { path: '/repo/live.json' }), toolResult('call_live', { ok: true }),
+        ];
+
+        let error: unknown;
+        try { new WorkingContextMessageWindowPlanner().plan({ messages, planningBudget: budgetFor(messages) }); } catch (e) { error = e; }
+
+        expect(error).toBeInstanceOf(CompactionCannotFitError);
+        expect(error).toMatchObject({ code: 'cannot_fit', inputBudgetTokens: 20_000, oversizedMessage: named });
+        expect((error as CompactionCannotFitError).requiredTokens).toBeGreaterThan(20_000);
+      });
     });
   });
 });

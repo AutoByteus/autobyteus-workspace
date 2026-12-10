@@ -9,10 +9,19 @@ export const contextWindowExceededMessage = (providerReason: string | null): str
 
 /**
  * Not even a compaction that keeps only the system prompt, the tool definitions and the current
- * tool step fits the input budget (REQ-007): waiting for a retry cannot help.
+ * tool step fits the input budget, or one history message alone is too large to summarize
+ * (REQ-007): waiting for a retry cannot help.
  */
-export const compactionCannotFitMessage = (input: { requiredTokens: number; inputBudgetTokens: number }): string =>
-  `The conversation cannot fit this model's input budget, even after compaction: the system prompt, `
-  + `tool definitions and the current tool step alone need about ${formatTokens(input.requiredTokens)} tokens, `
-  + `and the budget is ${formatTokens(input.inputBudgetTokens)} tokens. `
+export const compactionCannotFitMessage = (input: {
+  requiredTokens: number;
+  inputBudgetTokens: number;
+  oversizedMessage: string | null;
+}): string =>
+  `The conversation cannot fit this model's input budget, even after compaction: `
+  + (input.oversizedMessage
+    ? `one message in it (${input.oversizedMessage}) alone needs about ${formatTokens(input.requiredTokens)} tokens, `
+      + 'too many to summarize within '
+    : `the system prompt, tool definitions and the current tool step alone need about `
+      + `${formatTokens(input.requiredTokens)} tokens, and `)
+  + `the budget${input.oversizedMessage ? ' of' : ' is'} ${formatTokens(input.inputBudgetTokens)} tokens. `
   + 'Start a new run, or use a model with a larger context window.';

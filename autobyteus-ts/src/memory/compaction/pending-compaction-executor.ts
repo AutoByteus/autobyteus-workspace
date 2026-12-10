@@ -29,7 +29,7 @@ export type PendingCompactionOutcome =
   | { kind: 'not_due' }
   | { kind: 'failed_continue'; message: string }
   | { kind: 'held'; message: string }
-  | { kind: 'cannot_fit'; requiredTokens: number; inputBudgetTokens: number };
+  | { kind: 'cannot_fit'; requiredTokens: number; inputBudgetTokens: number; oversizedMessage: string | null };
 
 export type PendingCompactionExecutorOptions = {
   /** The agent's request capability; the summary always uses the agent's own model. */
@@ -147,7 +147,10 @@ export class PendingCompactionExecutor {
       failureClass: cannotFit ? 'cannot_fit' : 'retryable', code,
       projectedNextRequestTokens: input.projectedNextRequestTokens,
     });
-    if (cannotFit) return { kind: 'cannot_fit', requiredTokens: error.requiredTokens, inputBudgetTokens: error.inputBudgetTokens };
+    if (cannotFit) {
+      return { kind: 'cannot_fit', requiredTokens: error.requiredTokens, inputBudgetTokens: error.inputBudgetTokens,
+        oversizedMessage: error.oversizedMessage };
+    }
     const message = `Memory compaction failed [${code}]: ${error instanceof Error ? error.message : String(error)}`;
     return settled === 'held' ? { kind: 'held', message } : { kind: 'failed_continue', message };
   }

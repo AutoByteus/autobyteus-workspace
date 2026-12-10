@@ -25,7 +25,8 @@ export type WorkingContextCompactionOutputInvariantCode =
   | 'invalid-message-shape'
   | 'invalid-tool-protocol'
   | 'post_compaction_target_exceeded'
-  | 'post_compaction_input_budget_exceeded';
+  | 'post_compaction_input_budget_exceeded'
+  | 'partial_compaction_no_progress';
 
 export class WorkingContextCompactionOutputValidationError extends Error {
   constructor(
@@ -118,6 +119,14 @@ export class WorkingContextCompactionOutputValidator {
       throw new WorkingContextCompactionOutputValidationError(
         'post_compaction_input_budget_exceeded',
         'Finalized compaction context without recent messages still exceeds the input budget.',
+      );
+    }
+    if (assessment.planShape === 'partial'
+      && (assessment.estimatedFinalizedContextTokens ?? Number.POSITIVE_INFINITY)
+        >= assessment.estimatedCurrentWorkingContextTokens) {
+      throw new WorkingContextCompactionOutputValidationError(
+        'partial_compaction_no_progress',
+        'Finalized partial compaction context is not smaller than the context before the compaction.',
       );
     }
   }

@@ -39,6 +39,18 @@ describe('WorkingContextCompactionOutputValidator', () => {
     const f = fixture(); f.accepted.budgetAssessment = { ...f.accepted.budgetAssessment, estimatedFinalizedContextTokens: 100_000 };
     expectCode(f.validate, 'post_compaction_target_exceeded');
   });
+  it('accepts a partial compaction that is smaller than the context before it, even above the target (SR-005)', () => {
+    const f = fixture();
+    f.accepted.budgetAssessment = { ...f.accepted.budgetAssessment, planShape: 'partial',
+      estimatedCurrentWorkingContextTokens: 200_001, estimatedFinalizedContextTokens: 200_000 };
+    expect(f.validate).not.toThrow();
+  });
+  it('rejects a partial compaction that is not smaller than the context before it', () => {
+    const f = fixture();
+    f.accepted.budgetAssessment = { ...f.accepted.budgetAssessment, planShape: 'partial',
+      estimatedCurrentWorkingContextTokens: 200_000, estimatedFinalizedContextTokens: 200_000 };
+    expectCode(f.validate, 'partial_compaction_no_progress');
+  });
   it('rejects malformed roles and payloads', () => {
     expectCode(() => assertWorkingContextMessagesStructurallyValid([new Message(MessageRole.USER, { tool_payload: new ToolCallPayload([{ id: 'x', name: 'tool', arguments: {} }]) })]), 'invalid-message-shape');
   });

@@ -5,6 +5,8 @@ import { makeHarness, summary } from './direct-compaction-harness.js';
 import { countCompactedMemoryRegions, collectMessageRawTraceIds } from '../../../src/memory/working-context-provenance.js';
 import { WorkingContextSnapshotBootstrapper } from '../../../src/memory/restore/working-context-snapshot-bootstrapper.js';
 import { MemoryManager } from '../../../src/memory/memory-manager.js';
+import { resolveCompactionPlanningBudget } from '../../../src/memory/compaction/compaction-planning-budget.js';
+import { compactionCannotFitMessage } from '../../../src/agent/loop/turn-failure-messages.js';
 const harnesses: ReturnType<typeof makeHarness>[] = [];
 const setup = () => { const h = makeHarness(); harnesses.push(h); return h; };
 afterEach(() => { harnesses.splice(0).forEach((h) => h.dispose()); vi.restoreAllMocks(); });
@@ -62,6 +64,21 @@ describe('PendingCompactionExecutor direct path', () => {
     h.manager.retireCompactionTurn('execute-1');
     expect(h.manager.getCompactionRecovery()).toBeNull();
     expect(h.manager.hasPendingCompaction()).toBe(false);
+  });
+  it('an oldest message too large for any summary request is cannot_fit, naming it, without a summary call (SR-005)', async () => {
+    const h = setup(); const before = h.snapshotStore.read('agent');
+    // A 2,400-token budget: the summary prompt and reserve leave a summary request less room than one ~390-token message.
+    h.manager.requestHardCapCompaction({ requestedTurnId: 'turn-request',
+      planningBudget: resolveCompactionPlanningBudget({ inputBudget: 2_400, triggerThresholdTokens: 2_000 }, 0, { messageEstimateTokens: 0, requestOverheadTokens: 0 }) });
+
+    const outcome = await h.executor.execute({ ...h.input, projectedNextRequestTokens: 5_000 });
+
+    expect(outcome).toEqual({ kind: 'cannot_fit', requiredTokens: expect.any(Number), inputBudgetTokens: 2_400, oversizedMessage: 'a user message' });
+    expect(compactionCannotFitMessage(outcome as Extract<typeof outcome, { kind: 'cannot_fit' }>))
+      .toMatch(/^The conversation cannot fit this model's input budget, even after compaction: one message in it \(a user message\) alone needs about [\d,]+ tokens, too many to summarize within the budget of 2,400 tokens\. Start a new run/);
+    expect(h.summarize).not.toHaveBeenCalled();
+    expect(h.snapshotStore.read('agent')).toEqual(before);
+    expect(h.manager.getCompactionRecovery()).toBeNull();
   });
   it('after a final answer a failure never holds, whatever the size (DS-004)', async () => {
     const h = setup();

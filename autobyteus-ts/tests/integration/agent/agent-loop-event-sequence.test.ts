@@ -60,6 +60,7 @@ const taggedSummary = `<compaction_summary>\n${summaryText}\n</compaction_summar
 class ScriptedLLM extends BaseLLM {
   callIndex = 0;
   summaryCalls = 0;
+  readonly summaryRequests: Message[][] = [];
   summaryResponder: (attempt: number) => Promise<string> = async () => taggedSummary;
   private readonly attempts = new CompactionAttempts();
 
@@ -78,6 +79,7 @@ class ScriptedLLM extends BaseLLM {
     const attempt = this.attempts.observe(messages, options.signal);
     if (attempt) {
       this.summaryCalls += 1;
+      this.summaryRequests.push(messages);
       this.log.push({ kind: 'llm.summary_request', attempt, messageCount: messages.length });
       const content = await this.summaryResponder(attempt);
       yield new ChunkResponse({ content, is_complete: true, usage: usage(50, 20), finish: buildFinish('stop', 'stop') });
@@ -505,5 +507,34 @@ describe('agent loop golden event sequences', () => {
     expect(message).toContain("cannot fit this model's input budget, even after compaction");
     expect(message).toMatch(/need about [\d,]+ tokens, and the budget is 11,790 tokens/);
     expect(h.agent.context.state.activeTurn).toBeNull();
+  }, 30_000);
+
+  it('at the hard cap, a history larger than one summary request can carry is compacted from its oldest part and the turn goes on (SR-005)', async () => {
+    // A transcript-mode model: the transcript request is the one SR-005 bounds.
+    const h = await startAgent([...Array.from({ length: 3 }, () => answer(200)), answer(300)], {
+      compaction: true, model: { ...compactionModel, compactionSummaryMode: 'transcript' }, config: compactionConfig(),
+    });
+    // Three seeds of about 3,600 tokens each fit the 11,790-token input budget, but a transcript of all
+    // three with the summary prompt does not (before SR-005 every attempt failed `input_budget_exceeded`
+    // and the turn was held); the next input reaches the budget.
+    for (let i = 1; i <= 3; i += 1) await send(h, `Seed ${i}: ${'context '.repeat(1800)}`, i);
+    expect(compactionStatuses(h)).toEqual([]);
+    const next = `Go on. ${'more '.repeat(1000)}`;
+    await send(h, next, 4);
+    await settle();
+
+    expect(compactionStatuses(h).map((status) => status.phase)).toEqual(['requested', 'started', 'completed']);
+    expect(h.llm.summaryCalls).toBe(1);
+    const transcript = String(h.llm.summaryRequests[0]!.at(-1)!.content);
+    expect(transcript).toContain('Seed 1:');
+    expect(transcript).toContain('Seed 2:');
+    expect(transcript).not.toContain('Seed 3:');
+    const after = requestsOf(h)[3]!.messages;
+    expect(after.some((message) => String(message.content).includes('Preserve scope.'))).toBe(true);
+    expect(after.some((message) => String(message.content).includes('Seed 1:'))).toBe(false);
+    expect(after.some((message) => String(message.content).includes('Seed 3:'))).toBe(true);
+    expect(after.at(-1)!.content).toBe(next);
+    expect(completedTurns(h.log)).toBe(4);
+    expect(h.agent.getCompactionRecovery()).toBeNull();
   }, 30_000);
 });
