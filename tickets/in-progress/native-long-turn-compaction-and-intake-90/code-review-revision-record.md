@@ -5,6 +5,7 @@
 | Revision ID | Canonical Review Report | Entry Point / Trigger | Prior Result | Current Result | Affected Finding IDs |
 | --- | --- | --- | --- | --- | --- |
 | CRR-001 | `code-review-report.md` | Implementation Review, round 1 / IR-001 handoff | N/A | Fail (Local Fix, implementation), 9.2/10 | CR-001, CR-002, CR-003, CR-004, CR-005, CR-006 |
+| CRR-002 | `code-review-report.md` | Implementation Review, round 2 (Targeted Delta Review) / IR-002 handoff | Fail, 9.2/10 | Fail (Local Fix, implementation), 9.8/10 | CR-001..CR-006 resolved; CR-007 new |
 
 ## Revision Entries
 
@@ -45,3 +46,46 @@ None
 - Remaining risks or uncertainty:
   - AC-002, AC-009 and the server E2E suite have not run (API/E2E).
   - The branch is behind `personal` (delivery).
+
+### CRR-002 — Targeted delta review of IR-002 (CRR-001 fixes)
+
+- Canonical review report updated: `tickets/in-progress/native-long-turn-compaction-and-intake-90/code-review-report.md`
+- Review entry point and round: Implementation Review, round 2
+- Review scope: `Targeted Delta Review`. The delta `045d64c8ae..81f9ab7c9f` stays in the files of CR-001..CR-006, plus the test callers of the removed members and two doc rows. No new spine step and no new import edge.
+- Triggering role, report path, and finding or case IDs: implementation engineer, `implementation-handoff.md` (IR-002; CR-001..CR-006)
+- Relevant solution revision IDs: `SR-007`
+- Relevant architecture-review revision IDs: `ARCH-REV-004`
+- Relevant implementation revision IDs: `IR-002`
+- Relevant API/E2E revision IDs: `N/A`
+- Relevant delivery revision IDs: `N/A`
+- Prior authoritative result: `Fail` (CRR-001), 9.2/10
+- Current authoritative result: `Fail`, classified `Local Fix` (implementation), 9.8/10
+- What changed in the review result and why:
+  - All six CRR-001 findings are fixed and verified in code and by my focused runs:
+    - vitest: 80/80
+    - collaboration-stream contracts: 38/38
+  - A sweep of every touched file for unused symbols (`tsc --noUnusedLocals --noUnusedParameters`) found three unused imports, recorded as CR-007:
+    - One is orphaned by the CR-003 fix.
+    - Two were already unused at base. CRR-001 missed them because its dead-code sweep covered only class members (my gap).
+- Supported product scenario / material-premise basis changes:
+  - None. CR-MP-01 is now handled by the code.
+  - C-14 (size wording when no compaction ran) is rejected as a finding: it is REQ-003's approved content.
+
+#### Prior Finding Resolution
+
+| Finding ID | Prior Status | Current Status | Related Revision References | Verification Evidence |
+| --- | --- | --- | --- | --- |
+| CR-001 | Open (Medium, cat 11) | Resolved | IR-002 `00c6c1b56b`, `7a6f74f053` | `compaction-input-state.test.mjs` builds `heldTurnId`, the `next_turn` case is removed, and `position` is asserted rejected. My `node --test tests/*.test.mjs` run passes 38/38. TESTING.md's contract row and the §dist paragraph now name the dependent suites |
+| CR-002 | Open (Medium, cat 4) | Resolved | IR-002 `00c6c1b56b` | `projectRequestTokens(estimate, budget \| null)` (`message-budget-strategy.ts:74-79`) is the only place the formula is written. It is called at `llm-phase-compaction.ts:231,259`, and `projectWithLatestCalibration` is gone. `request-size-projection.test.ts` covers it, and mutation M20 is caught (IMP-30) |
+| CR-003 | Open (Medium, cat 10) | Resolved | IR-002 `00c6c1b56b`, `1a8b6f3cb7` | `requirePending`, `getPending`, `getPendingCompactionRequest`, `ingestToolIntent` and `ingestToolResult` are removed. A grep of src and tests (excluding old tickets) finds no callers, and the server typecheck passes (IMP-26) |
+| CR-004 | Open (High, cat 1) | Resolved | IR-002 `00c6c1b56b`, `4cbd4ea9b1` | `requestAfterSizeRefusal` returns a boolean (`llm-phase-compaction.ts:250-267`), which becomes `size_refused.compactionRequested` (`llm-phase.ts:391-394`, `?? false` when compaction is off). The runner ends at once when it is false (`agent-turn-runner.ts:82`). Tests: runner unit; loop with compaction off and with no token budget, each 1 request; DS-005 flow, 1 capture. Mutations M18 and M19 are caught |
+| CR-005 | Open (Low, cat 10) | Resolved | IR-002 `00c6c1b56b` | `contextWindowExceededMessage` is removed. The internal stop error is built at `llm-phase.ts:49` and gives no user advice |
+| CR-006 | Open (Low, cat 10) | Resolved | IR-002 `00c6c1b56b` | `agent-run-compaction-recovery.ts:45-50`: a single `serialize(...)` after try/catch, with a comment that matches the code |
+
+- New or remaining finding IDs: CR-007 (Medium, cat 10)
+- Material score or classification changes: categories 1, 4 and 11 go from 7, 8 and 8 to 10. Category 10 stays at 8 (CR-007). Overall goes from 9.2 to 9.8.
+- Recommended recipient: implementation engineer
+- Remaining risks or uncertainty:
+  - AC-002, AC-009 and the server E2E suite have not run (API/E2E).
+  - The branch is behind `personal` (delivery).
+  - The seeded tests need 20 s waits.
