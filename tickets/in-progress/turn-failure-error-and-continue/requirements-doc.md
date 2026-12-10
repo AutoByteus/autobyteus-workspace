@@ -131,7 +131,7 @@ None found.
 
 ## UI, Interaction, And Experience Requirements
 
-- Applicable: `Yes`, small: an error card in the conversation (existing error segment styles), "Continue" and "Switch model" buttons on it, a small model picker opened from the card, and the Error status word/dot already defined. No Product Design requested; existing components and styles on desktop and `/mobile`.
+- Applicable: `Yes`: an error card in the conversation, "Continue" and "Switch model" buttons on it, a model picker opened from the card, and the Error status word/dot already defined. **Product Design requested by the user on 2026-12-10** ("i think we should first work on UI right?"), delegated to `/product_team` (team run `product_team_64b81000ee384f92a4a13f3219c6ef37`, coordinator `product_ui_ux_designer_4eb169ef701540bc8c50813648892048`) with `product-design-request.md`. Until its result is approved and integrated, the UI details below are the approved baseline and the Product result may refine them (Recovery for any change of intended behavior).
 - Linked UI/UX or interaction supplement: N/A — not applicable
 - Linked runnable UI reference, separate design repository/root, UI/UX specification: N/A — not applicable
 - Product ticket record and folder: N/A — not applicable
@@ -142,7 +142,7 @@ None found.
 - Explicitly illustrative content: exact layout and colors follow existing error rows.
 - Required states: card with Continue and Switch model; card without them (a newer turn); Continue or Switch and continue pressed (pending, then gone); a refusal text on the card; status Error; picker loading, with options, empty (UC-014).
 - Accessibility: Continue and Switch model are real buttons with accessible names ("Continue the failed turn", "Switch model and continue"); the picker is a list of radio options; touch targets as other `/mobile` buttons (≥ 44 px).
-- Product decisions that need the user: none.
+- Product decisions that need the user: the Product Team's design result, for the user's approval.
 
 ## Quality And Non-Functional Requirements
 

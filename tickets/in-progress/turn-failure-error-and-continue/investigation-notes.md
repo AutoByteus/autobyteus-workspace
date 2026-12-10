@@ -123,7 +123,7 @@
 
 ## Product Design Request Context
 
-- Product Design request in the current input: `Not stated`.
+- Product Design request in the current input: `Stated` by the user, 2026-12-10, in the Solution Designer's conversation: "i think we should first work on UI right? you can delegate a ui design task to @Product Team to work on UI design". Brief: `product-design-request.md`; delegated to `/product_team` (team run `product_team_64b81000ee384f92a4a13f3219c6ef37`).
 
 ## Product Design Findings
 
@@ -136,6 +136,7 @@
 | `probes/prb-001-usage-limit-what-clients-see.mjs`, `probes/prb-001-output.json` | Solution Designer | Reproduction, standalone run | UC-001, UC-002 | REQ-001, REQ-002; AC-001, AC-002 | Current | Evidence; no approval |
 | `probes/prb-002-team-member-usage-limit.mjs`, `probes/prb-002-output.json`, `probes/prb-002-later-team-snapshot.json` | Solution Designer | Reproduction, Team member | UC-001 | REQ-002, REQ-004; AC-003 | Current | Evidence; no approval |
 | `follow-ups.md` | All roles | Follow-ups | — | — | Current | — |
+| `product-design-request.md` | Solution Designer | Product Design brief (New Request) | UI of UC-001..UC-007, UC-010..UC-014 | REQ-003..REQ-005, REQ-007, REQ-009, REQ-010 | Sent 2026-12-10 | Context only; the Product result needs the user's approval |
 
 ## Assumptions, Unknowns, And Risks
 
