@@ -195,7 +195,7 @@ export class StandaloneAgentRunRoot implements ActiveRootMessageBoundary {
       this.assertAdmitting();
       if (agentRunId.trim() !== this.agentRunId) return { kind: "failed", reason: "it is not this run's agent" };
       const input = { from: request.from, launch: { runtimeKind: request.launch.runtimeKind, llmModelIdentifier: request.launch.llmModelIdentifier }, cause: request.cause };
-      const refusal = await this.options.agentHandle.checkAutomaticRuntimeSwitch(input);
+      const refusal = await this.options.agentHandle.checkInPlaceRuntimeSwitch(input);
       if (refusal) return refusal.kind === "already_switched" ? refusal : { kind: "failed", reason: refusal.reason };
       const live = this.options.agentHandle.getActiveRun();
       if (live) {
@@ -205,7 +205,7 @@ export class StandaloneAgentRunRoot implements ActiveRootMessageBoundary {
         const stopped = await prepared.commit().finish();
         if (!stopped.accepted) return { kind: "failed", reason: stopped.message ?? stopped.code ?? "its agent did not stop" };
       }
-      const switched = await this.options.agentHandle.switchRuntimeAutomatically(input);
+      const switched = await this.options.agentHandle.switchRuntimeInPlace(input);
       if (switched.kind !== "switched") return switched.kind === "already_switched" ? switched : { kind: "failed", reason: switched.reason };
       // R-15: the root follows its own switch (what its delegations inherit), as a Save's refresh does (FU-008).
       if (isCollaborationEligibleStandaloneRun(switched.metadata)) this.setInheritedLaunch(launchConfigurationOf(switched.metadata));

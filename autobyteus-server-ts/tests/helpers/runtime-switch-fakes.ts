@@ -10,7 +10,7 @@ export const ACCEPTING_MODEL_SELECTION_VALIDATOR = {
 } as unknown as RunModelSelectionValidator;
 
 /** autobyteus-646: the standalone automatic switch (R-11) a test never reaches; a call fails loudly. */
-export const UNUSED_AUTOMATIC_SWITCH = Object.freeze({
-  checkAutomaticRuntimeSwitch: async (): Promise<never> => { throw new Error("unexpected automatic runtime switch check"); },
-  switchRuntimeAutomatically: async (): Promise<never> => { throw new Error("unexpected automatic runtime switch"); },
+export const UNUSED_IN_PLACE_SWITCH = Object.freeze({
+  checkInPlaceRuntimeSwitch: async (): Promise<never> => { throw new Error("unexpected automatic runtime switch check"); },
+  switchRuntimeInPlace: async (): Promise<never> => { throw new Error("unexpected automatic runtime switch"); },
 });

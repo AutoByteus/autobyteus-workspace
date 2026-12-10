@@ -1,6 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { getActiveCollaborationRootDirectory } from "../agent-collaboration/execution/services/active-collaboration-root-directory.js";
-import { RunRuntimeSwitcher } from "../agent-collaboration/execution/services/run-runtime-switcher.js";
+import { LiveAgentRoots } from "../agent-collaboration/execution/services/live-agent-roots.js";
 import type { AgentDefinitionService } from "../agent-definition/services/agent-definition-service.js";
 import { configureModelBlockedReading } from "../agent-execution/backends/shared/late-usage-limit-classification.js";
 import { AgentRunEventType } from "../agent-execution/domain/agent-run-event.js";
@@ -114,7 +114,7 @@ export const composeRunEvents = async (input: Readonly<{ appDataDir: string }>) 
       router: { requestSwitch: (request) => findModelRouting()?.router.requestSwitch(request)
         ?? Promise.resolve({ kind: "failed" as const, reason: "Model Routing is not available on this server" }) },
     });
-    const switcher = new RunRuntimeSwitcher({
+    const switcher = new LiveAgentRoots({
       roots: getActiveCollaborationRootDirectory(),
       liveRoot: (root) => {
         const resolved = wiring.rootResolver.resolveActive(root);

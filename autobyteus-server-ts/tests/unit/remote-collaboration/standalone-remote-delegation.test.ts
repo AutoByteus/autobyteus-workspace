@@ -47,7 +47,7 @@ import { buildAgentRunMessageSenderContext } from "../../../src/agent-communicat
 import { projectAgentCollaborationView } from "../../../src/services/agent-streaming/agent-collaboration-view-projector.js";
 import { PeerRunNodes } from "../../../src/agent-collaboration/execution/remote/peer-run-nodes.js";
 import { testConnector, testSigner } from "../../helpers/peer-node-keys.js";
-import { UNUSED_AUTOMATIC_SWITCH } from "../../helpers/runtime-switch-fakes.js";
+import { UNUSED_IN_PLACE_SWITCH } from "../../helpers/runtime-switch-fakes.js";
 
 /**
  * The first end to end of slice 1 (design Change Sequence step 5), in one process: a standalone run on node A
@@ -203,7 +203,7 @@ const buildNode = async (input: Readonly<{
         return { run: run as never, metadata: metadata.get(runId)! };
       }),
       terminateRunAgent: vi.fn(async (runId: string) => { runOf(runId).active = false; return { outcome: "terminated" as const, runtimeKind: null }; }),
-      ...UNUSED_AUTOMATIC_SWITCH,
+      ...UNUSED_IN_PLACE_SWITCH,
       readMetadata: async (runId) => metadata.get(runId) ?? null,
     },
     rootDependencies: {

@@ -4,30 +4,31 @@ import type { RunModelSelectionValidationResult, RunModelSelectionValidator } fr
 import type { AgentRunHistoryCatalogService } from "../../run-history/services/agent-run-history-catalog-service.js";
 import type { AgentRunMetadataService } from "../../run-history/services/agent-run-metadata-service.js";
 import type { AgentRunMetadata, RuntimeSwitchCause } from "../../run-history/store/agent-run-metadata-types.js";
-import { automaticSwitchLaunchSource } from "../../run-history/domain/runtime-selection-rule.js";
+import { inPlaceSwitchLaunchSource } from "../../run-history/domain/runtime-selection-rule.js";
 import type { RuntimeKind } from "../../runtime-management/runtime-kind-enum.js";
 import type { AgentRunManager } from "./agent-run-manager.js";
 import { selectionContextFor } from "./stopped-run-selection-context.js";
 
-/** An automatic runtime switch of a standalone run (autobyteus-646 R-11): from the failed launch to the chosen one. */
-export type AutomaticRuntimeSwitchInput = Readonly<{
+/** An in-place runtime switch of a standalone run (autobyteus-646 R-11; autobyteus-83): from the failed launch to the chosen one. */
+export type InPlaceRuntimeSwitchInput = Readonly<{
   agentRunId: string;
   /** The launch that failed (the event's runtime and model): the switch acts only while the run is still on it (R-12). */
   from: Readonly<{ runtimeKind: string; llmModelIdentifier: string }>;
   launch: Readonly<{ runtimeKind: RuntimeKind; llmModelIdentifier: string }>;
-  cause: RuntimeSwitchCause;
+  /** Model Routing's cause; `null` for a person's switch. */
+  cause: RuntimeSwitchCause | null;
 }>;
 
 /** The switch's own outcomes and texts (for C-2 `switch_failed` and the log); never a person's Settings texts. */
-export type AutomaticRuntimeSwitchResult =
+export type InPlaceRuntimeSwitchResult =
   | Readonly<{ kind: "switched"; metadata: AgentRunMetadata }>
   | Readonly<{ kind: "already_switched" }>
   | Readonly<{ kind: "refused"; reason: string }>;
 
 type Planned = Readonly<{ kind: "planned"; selection: RunModelSelection; continuation: RunContinuation }>;
 
-/** Why a fresh selection can't run now, in the switch's own words (both roots' automatic switch). */
-export const automaticSwitchRefusal = (llmModelIdentifier: string, result: RunModelSelectionValidationResult): string =>
+/** Why a fresh selection can't run now, in the switch's own words (both roots' in-place switch). */
+export const inPlaceSwitchRefusal = (llmModelIdentifier: string, result: RunModelSelectionValidationResult): string =>
   `${llmModelIdentifier} can't run now: ${validationReason(result)}`;
 
 const validationReason = (result: RunModelSelectionValidationResult): string => {
@@ -40,13 +41,13 @@ const validationReason = (result: RunModelSelectionValidationResult): string => 
 };
 
 /**
- * The automatic switch of a standalone Agent run (autobyteus-646 R-11), not the person's Settings Save: its own checks
+ * The in-place switch of a standalone Agent run (autobyteus-646 R-11), not the person's Settings Save: its own checks
  * and texts, then the commit primitive (`commitRunRuntimeSwitch`) writing the new launch with its pending switch and
  * cause. Run by the standalone lifecycle in the run's transition lane. Every run the node runs may switch this way, a
  * run another node delegated here included (CM-10: its node owns it). It does not read `canSwitchRuntime`, which is the
  * person's Settings rule.
  */
-export class StandaloneAutomaticRuntimeSwitch {
+export class StandaloneInPlaceRuntimeSwitch {
   constructor(private readonly deps: Readonly<{
     agentRunManager: Pick<AgentRunManager, "getActiveRun">;
     metadataService: Pick<AgentRunMetadataService, "readMetadataState">;
@@ -55,22 +56,22 @@ export class StandaloneAutomaticRuntimeSwitch {
   }>) {}
 
   /** The checks without writing: `already_switched`, a refusal, or null when it would switch. */
-  async check(input: AutomaticRuntimeSwitchInput): Promise<Exclude<AutomaticRuntimeSwitchResult, { kind: "switched" }> | null> {
+  async check(input: InPlaceRuntimeSwitchInput): Promise<Exclude<InPlaceRuntimeSwitchResult, { kind: "switched" }> | null> {
     const planned = await this.plan(input);
     return planned.kind === "planned" ? null : planned;
   }
 
   /** The checks, then the commit; the run's agent must be stopped by now. */
-  async commit(input: AutomaticRuntimeSwitchInput): Promise<AutomaticRuntimeSwitchResult> {
+  async commit(input: InPlaceRuntimeSwitchInput): Promise<InPlaceRuntimeSwitchResult> {
     if (this.deps.agentRunManager.getActiveRun(input.agentRunId)) return { kind: "refused", reason: "its agent is still running" };
     const planned = await this.plan(input);
     if (planned.kind !== "planned") return planned;
     const committed = await this.deps.historyCatalogService.commitRunRuntimeSwitch({
       runId: input.agentRunId,
-      selection: { runtimeKind: input.launch.runtimeKind, ...planned.selection, continuation: planned.continuation, cause: input.cause },
+      selection: { runtimeKind: input.launch.runtimeKind, ...planned.selection, continuation: planned.continuation, ...(input.cause ? { cause: input.cause } : {}) },
       switchId: randomUUID(),
       // R-19: the launch records who chose it.
-      launchSource: automaticSwitchLaunchSource(input.cause),
+      launchSource: inPlaceSwitchLaunchSource(input.cause),
     });
     switch (committed.kind) {
       case "committed": return { kind: "switched", metadata: committed.metadata };
@@ -81,7 +82,7 @@ export class StandaloneAutomaticRuntimeSwitch {
     }
   }
 
-  private async plan(input: AutomaticRuntimeSwitchInput): Promise<Planned | Exclude<AutomaticRuntimeSwitchResult, { kind: "switched" }>> {
+  private async plan(input: InPlaceRuntimeSwitchInput): Promise<Planned | Exclude<InPlaceRuntimeSwitchResult, { kind: "switched" }>> {
     const state = await this.deps.metadataService.readMetadataState(input.agentRunId);
     const metadata = state.kind === "present" ? state.metadata : null;
     if (!metadata) return { kind: "refused", reason: "the run's record was not found" };
@@ -96,7 +97,7 @@ export class StandaloneAutomaticRuntimeSwitch {
       context: selectionContextFor(metadata, { runtimeKind: input.launch.runtimeKind }, metadata.startedAt ? "available" : "no_session"),
       selection: { llmModelIdentifier: input.launch.llmModelIdentifier, llmConfig: null },
     });
-    if (validation.kind !== "valid") return { kind: "refused", reason: automaticSwitchRefusal(input.launch.llmModelIdentifier, validation) };
+    if (validation.kind !== "valid") return { kind: "refused", reason: inPlaceSwitchRefusal(input.launch.llmModelIdentifier, validation) };
     return { kind: "planned", selection: validation.selection, continuation: validation.continuation };
   }
 }

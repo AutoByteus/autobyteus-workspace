@@ -30,7 +30,7 @@ import {
   StandaloneStoppedRunSelectionUpdater,
   type StoppedRunSelectionInput,
 } from "./standalone-stopped-run-selection-updater.js";
-import { StandaloneAutomaticRuntimeSwitch, type AutomaticRuntimeSwitchInput, type AutomaticRuntimeSwitchResult } from "./standalone-automatic-runtime-switch.js";
+import { StandaloneInPlaceRuntimeSwitch, type InPlaceRuntimeSwitchInput, type InPlaceRuntimeSwitchResult } from "./standalone-in-place-runtime-switch.js";
 
 export type StandaloneAgentRunActivationResult = Readonly<{
   run: AgentRun;
@@ -65,7 +65,7 @@ export class StandaloneAgentRunLifecycleService {
   private readonly tokenUsageReadiness: Pick<TokenUsageCapability,
     "assertCurrentSchemaReady" | "assertExistingRunRestoreReady">;
   private readonly selectionUpdater: StandaloneStoppedRunSelectionUpdater;
-  private readonly automaticSwitch: StandaloneAutomaticRuntimeSwitch;
+  private readonly inPlaceSwitch: StandaloneInPlaceRuntimeSwitch;
   /** The memory and notice ports of an agent runtime switch; none for runs that cannot switch (application-owned runs). */
   private readonly switching: RuntimeSwitching | null;
 
@@ -100,7 +100,7 @@ export class StandaloneAgentRunLifecycleService {
       historyCatalogService: this.historyCatalogService,
       modelSelectionValidator: deps.modelSelectionValidator,
     });
-    this.automaticSwitch = new StandaloneAutomaticRuntimeSwitch({ agentRunManager: this.agentRunManager, metadataService: this.metadataService,
+    this.inPlaceSwitch = new StandaloneInPlaceRuntimeSwitch({ agentRunManager: this.agentRunManager, metadataService: this.metadataService,
       historyCatalogService: this.historyCatalogService, modelSelectionValidator: deps.modelSelectionValidator });
   }
 
@@ -155,13 +155,13 @@ export class StandaloneAgentRunLifecycleService {
   }
 
   /** autobyteus-646 R-11: the automatic switch's checks, in the transition lane, without writing. */
-  checkAutomaticRuntimeSwitch(input: AutomaticRuntimeSwitchInput): Promise<Exclude<AutomaticRuntimeSwitchResult, { kind: "switched" }> | null> {
-    return this.withTransition(requiredRunId(input.agentRunId), () => this.automaticSwitch.check(input));
+  checkInPlaceRuntimeSwitch(input: InPlaceRuntimeSwitchInput): Promise<Exclude<InPlaceRuntimeSwitchResult, { kind: "switched" }> | null> {
+    return this.withTransition(requiredRunId(input.agentRunId), () => this.inPlaceSwitch.check(input));
   }
 
   /** autobyteus-646 R-11: the automatic switch (its own checks, then the commit primitive), in the transition lane. */
-  switchRuntimeAutomatically(input: AutomaticRuntimeSwitchInput): Promise<AutomaticRuntimeSwitchResult> {
-    return this.withTransition(requiredRunId(input.agentRunId), () => this.automaticSwitch.commit(input));
+  switchRuntimeInPlace(input: InPlaceRuntimeSwitchInput): Promise<InPlaceRuntimeSwitchResult> {
+    return this.withTransition(requiredRunId(input.agentRunId), () => this.inPlaceSwitch.commit(input));
   }
 
   private async resolveInsideTransition(

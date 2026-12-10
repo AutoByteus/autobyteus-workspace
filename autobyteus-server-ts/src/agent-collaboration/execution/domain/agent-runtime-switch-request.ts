@@ -4,14 +4,17 @@ import type { RuntimeSwitchCause } from "../../../run-history/store/agent-run-me
 import type { RuntimeKind } from "../../../runtime-management/runtime-kind-enum.js";
 
 /**
- * An automatic runtime switch of one agent of a live run (autobyteus-646 R-1): the launch it continues on, why (stored
- * with its pending switch, R-7), and the continue message posted to it as a system input (C-5).
+ * An in-place runtime switch of one agent of a live run (autobyteus-646 R-1; autobyteus-83): the launch it continues on,
+ * why (stored with its pending switch, R-7), and the continue message posted to it as a system input (C-5). It is
+ * automatic when it carries a cause (Model Routing's choice) and a person's when it carries none (the card's "Switch
+ * and continue").
  */
 export type AgentRuntimeSwitchRequest = Readonly<{
   /** The launch that failed (the event's runtime and model): the root acts only while the agent is still on it (R-12). */
   from: Readonly<{ runtimeKind: string; llmModelIdentifier: string }>;
   launch: Readonly<{ runtimeKind: RuntimeKind; llmModelIdentifier: string; llmConfig: Readonly<Record<string, unknown>> | null }>;
-  cause: RuntimeSwitchCause;
+  /** Why Model Routing switched; `null` for a person's switch (its marker reads "Model changed …", its launch source is `settings`). */
+  cause: RuntimeSwitchCause | null;
   notice: AgentInputUserMessage;
   /** Passed to the post unchanged: the observer that publishes the continue notice once forwarded (R-10). */
   postOptions?: AgentRunInputOptions;

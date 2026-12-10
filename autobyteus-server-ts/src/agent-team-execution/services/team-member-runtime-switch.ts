@@ -6,7 +6,7 @@ import type { AgentRuntimeSwitchOutcome, AgentRuntimeSwitchRequest } from "../..
 import type { TeamMemberSwitchControl } from "../backends/team-run-backend.js";
 import type { TeamRunExecutionTreeSnapshot } from "../domain/team-run-execution-tree.js";
 import { selectionContextFor } from "../../agent-execution/services/stopped-run-selection-context.js";
-import { automaticSwitchRefusal } from "../../agent-execution/services/standalone-automatic-runtime-switch.js";
+import { inPlaceSwitchRefusal } from "../../agent-execution/services/standalone-in-place-runtime-switch.js";
 import { MemberAlreadySwitchedError, memberStillOn, type TeamMemberRuntimeSwitchCommitter } from "./team-member-runtime-switch-committer.js";
 
 /**
@@ -36,7 +36,7 @@ export class TeamMemberRuntimeSwitch {
         { runtimeKind: request.launch.runtimeKind }, "available"),
       selection: { llmModelIdentifier: request.launch.llmModelIdentifier, llmConfig: null },
     });
-    if (validation.kind !== "valid") return { kind: "failed", reason: automaticSwitchRefusal(request.launch.llmModelIdentifier, validation) };
+    if (validation.kind !== "valid") return { kind: "failed", reason: inPlaceSwitchRefusal(request.launch.llmModelIdentifier, validation) };
     const control = await this.dependencies.memberControl(agentRunId);
     if (!control) return { kind: "failed", reason: "it is not a direct member of this Team" };
     const prepared = await control.tryPrepareTerminationIfQuiescent();
@@ -46,7 +46,7 @@ export class TeamMemberRuntimeSwitch {
     let committed;
     try {
       committed = await this.dependencies.committer.commit({ memberAddress: member.address, from: request.from },
-        { runtimeKind: request.launch.runtimeKind, ...validation.selection, continuation: validation.continuation, cause: request.cause });
+        { runtimeKind: request.launch.runtimeKind, ...validation.selection, continuation: validation.continuation, ...(request.cause ? { cause: request.cause } : {}) });
     } catch (error) {
       if (error instanceof MemberAlreadySwitchedError) return { kind: "already_switched" };
       return { kind: "failed", reason: error instanceof Error ? error.message : String(error) };

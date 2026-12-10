@@ -10,7 +10,7 @@ import { AgentInputUserMessage } from "autobyteus-ts/agent/message/agent-input-u
 import { SenderType } from "autobyteus-ts/agent/sender-type.js";
 import { RuntimeKind } from "../../../src/runtime-management/runtime-kind-enum.js";
 import type { AgentRuntimeSwitchRequest } from "../../../src/agent-collaboration/execution/domain/agent-runtime-switch-request.js";
-import type { AutomaticRuntimeSwitchResult } from "../../../src/agent-execution/services/standalone-automatic-runtime-switch.js";
+import type { InPlaceRuntimeSwitchResult } from "../../../src/agent-execution/services/standalone-in-place-runtime-switch.js";
 import { HOST, buildManager, cleanupDirectories, metadata } from "./helpers/standalone-root-harness.js";
 
 afterEach(async () => { vi.restoreAllMocks(); await cleanupDirectories(); });
@@ -25,19 +25,19 @@ const request = (): AgentRuntimeSwitchRequest => ({
 });
 const committed = metadata("/memory", { runtimeKind: RuntimeKind.CLAUDE_AGENT_SDK, llmModelIdentifier: "opus", llmConfig: null, platformAgentRunId: null });
 
-type Check = Exclude<AutomaticRuntimeSwitchResult, { kind: "switched" }> | null;
-const switching = (input: Readonly<{ quiet?: boolean; check?: Check; result?: AutomaticRuntimeSwitchResult }> = {}) => {
+type Check = Exclude<InPlaceRuntimeSwitchResult, { kind: "switched" }> | null;
+const switching = (input: Readonly<{ quiet?: boolean; check?: Check; result?: InPlaceRuntimeSwitchResult }> = {}) => {
   const order: string[] = [];
   const finish = vi.fn(async () => { order.push("stopped"); return { accepted: true as const }; });
   const agentRunManager = { tryPrepareAgentRunTerminationIfQuiescent: vi.fn(async () => { order.push("quiet?"); return input.quiet === false ? null : { commit: () => ({ finish }) }; }) };
-  const automaticSwitch = {
-    checkAutomaticRuntimeSwitch: vi.fn(async (_input: unknown): Promise<Check> => { order.push("checked"); return input.check ?? null; }),
-    switchRuntimeAutomatically: vi.fn(async (_input: unknown): Promise<AutomaticRuntimeSwitchResult> => {
+  const inPlaceSwitch = {
+    checkInPlaceRuntimeSwitch: vi.fn(async (_input: unknown): Promise<Check> => { order.push("checked"); return input.check ?? null; }),
+    switchRuntimeInPlace: vi.fn(async (_input: unknown): Promise<InPlaceRuntimeSwitchResult> => {
       order.push("committed");
       return input.result ?? { kind: "switched", metadata: committed };
     }),
   };
-  return { order, agentRunManager, automaticSwitch };
+  return { order, agentRunManager, inPlaceSwitch };
 };
 
 describe("StandaloneAgentRunRoot.switchAgentRuntime", () => {
@@ -56,8 +56,8 @@ describe("StandaloneAgentRunRoot.switchAgentRuntime", () => {
     await expect(root.switchAgentRuntime(HOST, request())).resolves.toEqual({ kind: "switched" });
     expect(s.order).toEqual(["checked", "quiet?", "stopped", "committed", "posted"]);
     const input = { agentRunId: HOST, from: request().from, launch: { runtimeKind: RuntimeKind.CLAUDE_AGENT_SDK, llmModelIdentifier: "opus" }, cause: CAUSE };
-    expect(s.automaticSwitch.checkAutomaticRuntimeSwitch).toHaveBeenCalledWith(input);
-    expect(s.automaticSwitch.switchRuntimeAutomatically).toHaveBeenCalledWith(input);
+    expect(s.inPlaceSwitch.checkInPlaceRuntimeSwitch).toHaveBeenCalledWith(input);
+    expect(s.inPlaceSwitch.switchRuntimeInPlace).toHaveBeenCalledWith(input);
     // R-15: the root's delegations now inherit the new launch.
     expect(follow).toHaveBeenCalledWith({ runtimeKind: RuntimeKind.CLAUDE_AGENT_SDK, llmModelIdentifier: "opus", llmConfig: null,
       autoExecuteTools: true, workspaceRootPath: "/work" });
@@ -82,7 +82,7 @@ describe("StandaloneAgentRunRoot.switchAgentRuntime", () => {
     const root = (await h.manager.resolveRoot(HOST))!;
     await root.ensureAgentReady();
     await expect(root.switchAgentRuntime(HOST, request())).resolves.toEqual({ kind: "not_quiet" });
-    expect(s.automaticSwitch.switchRuntimeAutomatically).not.toHaveBeenCalled();
+    expect(s.inPlaceSwitch.switchRuntimeInPlace).not.toHaveBeenCalled();
     expect(h.host.run.postUserMessage).not.toHaveBeenCalled();
   });
 
@@ -97,7 +97,7 @@ describe("StandaloneAgentRunRoot.switchAgentRuntime", () => {
   });
 
   it("without a run manager the live agent can't be stopped quietly: the switch fails before anything changes", async () => {
-    const h = await buildManager(undefined, undefined, { automaticSwitch: switching().automaticSwitch });
+    const h = await buildManager(undefined, undefined, { inPlaceSwitch: switching().inPlaceSwitch });
     const root = (await h.manager.resolveRoot(HOST))!;
     await root.ensureAgentReady();
     await expect(root.switchAgentRuntime(HOST, request())).resolves.toEqual({ kind: "failed", reason: "this run's agent cannot be stopped quietly" });

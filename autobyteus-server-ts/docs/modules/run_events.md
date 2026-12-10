@@ -70,7 +70,7 @@ Each runtime's backend classifies its own errors, as `error_kind: "usage_limit"`
   - It is read by delegation's launch check (`launch-preferences/launch-fallback-ports.ts`), only while Model Routing is on for that delegation, and by the fallback candidates.
 - `src/run-events/listeners/usage-limit-switch-listener.ts`: `UsageLimitSwitchListener` (DS-003).
   - It reads the Model Routing switch at each event (it may have been turned off since the event), and skips a run that is no longer live.
-  - It chooses (`FallbackChooser`), then has the run's root switch it (`RunRuntimeSwitcher`, `agent-collaboration/execution/services/run-runtime-switcher.ts`), with the failed launch as `from`.
+  - It chooses (`FallbackChooser`), then has the run's root switch it (`LiveAgentRoots`, `agent-collaboration/execution/services/live-agent-roots.ts`), with the failed launch as `from`.
   - A root that finds the agent still in its turn is asked once more after the run's next idle status.
   - Every outcome is recorded (C-2), except `already_switched`.
   - With nothing usable (R-17 makes that the only no-fallback case), the run stays in Error and shows one notice from `system.usage_limit` (R-18): "Usage limits reached: Codex App Server until Nov 27, 09:00 UTC. No other runtime can run now. Choose one in the run's Settings to continue." Every exhausted runtime is named, with "for about an hour" when its reset is unknown.
@@ -81,7 +81,7 @@ Each runtime's backend classifies its own errors, as `error_kind: "usage_limit"`
 The automatic switch is its own operation, never the person's Settings Save; its checks and texts are its own.
 
 - **Agent root:** `StandaloneAgentRunRoot.switchAgentRuntime`, in its gate. In order:
-  1. `StandaloneAutomaticRuntimeSwitch.check` (agent-execution/services) decides. `already_switched` when the run is no longer on the failed launch or a switch is pending (R-12, the run's own state, so it holds across a restart). A refusal for an archived run, a missing record or a model that can't run.
+  1. `StandaloneInPlaceRuntimeSwitch.check` (agent-execution/services) decides. `already_switched` when the run is no longer on the failed launch or a switch is pending (R-12, the run's own state, so it holds across a restart). A refusal for an archived run, a missing record or a model that can't run.
   2. The quiet stop.
   3. The commit (`commitRunRuntimeSwitch` with the pending switch and its cause), in the run's transition lane.
   4. The root sets its own inherited launch from the committed metadata (R-15). The launch records who chose it as its source (R-19: `model_router`, `agent_history` or `node_fallback`; a person's Save records `settings`).
@@ -110,7 +110,7 @@ The automatic switch is its own operation, never the person's Settings Save; its
 ## Tests
 
 - `tests/unit/run-events/`: hub and log retention, exhaustion view, detector, switch listener.
-- `tests/unit/agent-execution/backends/shared/late-usage-limit-classification.test.ts`, `tests/unit/agent-execution/standalone-automatic-runtime-switch.test.ts`.
+- `tests/unit/agent-execution/backends/shared/late-usage-limit-classification.test.ts`, `tests/unit/agent-execution/standalone-in-place-runtime-switch.test.ts`.
 - `tests/unit/agent-collaboration/execution/error-classified-presentation.test.ts`, `tests/unit/services/agent-streaming/agent-stream-sequence.test.ts` (AR-012).
 - Built-server E2E: `tests/e2e/run-events/usage-limit-switch-built-server.e2e.test.ts` (UL-01 … UL-15, `RUN_USAGE_LIMIT_SWITCH_E2E=1`; Model Routing on with no router set, off in UL-07/UL-13, the router answering in UL-03 and timing out in UL-14; the node's `.env` keeps a stored `AUTOBYTEUS_USAGE_LIMIT_SWITCH_ENABLED=false` for every case, listed as a custom setting in UL-15; UL-16, a live Claude router answering a real switch request, also needs `RUN_USAGE_LIMIT_SWITCH_LIVE_ROUTER=1` and `AUTOBYTEUS_TEST_VAULT`) and the two-server `tests/e2e/run-events/usage-limit-switch-peer-run.e2e.test.ts` (ULP-01, `RUN_USAGE_LIMIT_PEER_E2E=1`).
 - `tests/unit/agent-execution/backends/codex/events/codex-thread-event-converter.test.ts` (`error_kind`).

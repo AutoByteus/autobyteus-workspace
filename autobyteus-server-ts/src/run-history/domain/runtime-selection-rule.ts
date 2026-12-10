@@ -142,10 +142,13 @@ export const commitRuntimeSwitchOnRecord = <T extends Readonly<{
 export const AUTOMATIC_SWITCH_TASK_KIND = "runtime switch";
 
 /**
- * autobyteus-646 R-19: the launch source an automatic runtime switch records, who chose it (`model_router`,
- * `agent_history` or `node_fallback`); a person's Save records `settings`. The router's reason is its choice reason.
+ * autobyteus-646 R-19: the launch source an in-place runtime switch records, who chose it (`model_router`,
+ * `agent_history` or `node_fallback`); a person's switch (no cause), like a person's Save, records `settings`. The
+ * router's reason is its choice reason.
  */
-export const automaticSwitchLaunchSource = (cause: RuntimeSwitchCause): LaunchConfigurationSource => cause.chosenBy === "model_router"
+export const inPlaceSwitchLaunchSource = (cause: RuntimeSwitchCause | null): LaunchConfigurationSource => !cause
+  ? SETTINGS_LAUNCH_SOURCE
+  : cause.chosenBy === "model_router"
   ? Object.freeze({ origin: "model_router", fallbacks: Object.freeze([]), choiceReason: cause.reason?.trim() || "Chosen by the Model Router.",
     taskKind: AUTOMATIC_SWITCH_TASK_KIND })
   : Object.freeze({ origin: cause.chosenBy, fallbacks: Object.freeze([]) });

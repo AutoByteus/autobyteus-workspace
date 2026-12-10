@@ -305,8 +305,8 @@ export class ProcessRunSupervisor {
           getActiveRun: (agentRunId) => processAgentRuns.getActiveRun(agentRunId),
           activateRunAgent: (agentRunId, activation) => lifecycleService.activateRunAgent(agentRunId, activation),
           terminateRunAgent: (agentRunId) => lifecycleService.terminateRunAgent(agentRunId),
-          checkAutomaticRuntimeSwitch: (input) => lifecycleService.checkAutomaticRuntimeSwitch(input),
-          switchRuntimeAutomatically: (input) => lifecycleService.switchRuntimeAutomatically(input),
+          checkInPlaceRuntimeSwitch: (input) => lifecycleService.checkInPlaceRuntimeSwitch(input),
+          switchRuntimeInPlace: (input) => lifecycleService.switchRuntimeInPlace(input),
           readMetadata: (agentRunId) => metadataService.readMetadata(agentRunId),
         },
         rootDependencies: {

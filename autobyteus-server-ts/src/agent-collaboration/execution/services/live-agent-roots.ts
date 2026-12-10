@@ -3,7 +3,7 @@ import type { AgentRuntimeSwitchOutcome, AgentRuntimeSwitchRequest } from "../do
 import type { ActiveCollaborationRootDirectory } from "./active-collaboration-root-directory.js";
 
 /** A live root that can switch one of its agents' runtime: an Agent root (its own agent) or a Team root (a member). */
-export type RuntimeSwitchableRoot = Readonly<{
+export type LiveAgentRoot = Readonly<{
   switchAgentRuntime(agentRunId: string, request: AgentRuntimeSwitchRequest): Promise<AgentRuntimeSwitchOutcome>;
 }>;
 
@@ -12,11 +12,11 @@ export type RuntimeSwitchableRoot = Readonly<{
  * Org-unit Agent root, or a Team root; an Org container claims no unit agent, units are roots of their own) and asks it
  * to switch that agent, inside the root's own gate. A run no live root holds is not switched.
  */
-export class RunRuntimeSwitcher {
+export class LiveAgentRoots {
   constructor(private readonly dependencies: Readonly<{
     roots: Pick<ActiveCollaborationRootDirectory, "placeOf">;
     /** The live root object of a root identity, when it can switch an agent's runtime; null otherwise. */
-    liveRoot(root: RootExecutionIdentity): RuntimeSwitchableRoot | null;
+    liveRoot(root: RootExecutionIdentity): LiveAgentRoot | null;
   }>) {}
 
   async switchAgentRuntime(agentRunId: string, request: AgentRuntimeSwitchRequest): Promise<AgentRuntimeSwitchOutcome> {

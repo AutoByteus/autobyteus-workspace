@@ -22,7 +22,7 @@ export type SwitchChoice =
   | Readonly<{ kind: "chosen"; launch: Launch; chosenBy: ChosenBy; reason: string; routerFailure: string | null }>
   | Readonly<{ kind: "no_fallback"; routerFailure: string | null }>;
 
-/** The switch action's request and outcome (`RunRuntimeSwitcher.switchAgentRuntime`, read structurally). */
+/** The switch action's request and outcome (`LiveAgentRoots.switchAgentRuntime`, read structurally). */
 export type SwitchAction = Readonly<{
   from: Launch;
   launch: Launch & Readonly<{ llmConfig: null }>;

@@ -1,11 +1,11 @@
 import { describe, expect, it, vi } from "vitest";
-import { StandaloneAutomaticRuntimeSwitch, type AutomaticRuntimeSwitchInput } from "../../../src/agent-execution/services/standalone-automatic-runtime-switch.js";
+import { StandaloneInPlaceRuntimeSwitch, type InPlaceRuntimeSwitchInput } from "../../../src/agent-execution/services/standalone-in-place-runtime-switch.js";
 import type { AgentRunMetadata } from "../../../src/run-history/store/agent-run-metadata-types.js";
 import { RuntimeKind } from "../../../src/runtime-management/runtime-kind-enum.js";
 
 /** autobyteus-646 R-11, R-12: the automatic switch's own checks and texts, then the commit primitive; never the person's Save. */
 const CAUSE = { kind: "usage_limit" as const, resetAt: null, chosenBy: "agent_history" as const, reason: null };
-const INPUT: AutomaticRuntimeSwitchInput = {
+const INPUT: InPlaceRuntimeSwitchInput = {
   agentRunId: "run-1",
   from: { runtimeKind: RuntimeKind.CODEX_APP_SERVER, llmModelIdentifier: "gpt-sol" },
   launch: { runtimeKind: RuntimeKind.CLAUDE_AGENT_SDK, llmModelIdentifier: "opus" },
@@ -21,7 +21,7 @@ const switchOf = (input: Partial<{ metadata: AgentRunMetadata | null; archived: 
   const commitRunRuntimeSwitch = vi.fn(async () => ({ kind: "committed" as const, metadata: metadata({ runtimeKind: RuntimeKind.CLAUDE_AGENT_SDK, llmModelIdentifier: "opus" }) }));
   const validate = vi.fn(async () => input.valid === false ? { kind: "model_unavailable" as const }
     : { kind: "valid" as const, selection: { llmModelIdentifier: "opus", llmConfig: { effort: "default" } }, continuation: "hand_over" as const });
-  const automatic = new StandaloneAutomaticRuntimeSwitch({
+  const automatic = new StandaloneInPlaceRuntimeSwitch({
     agentRunManager: { getActiveRun: () => (input.active ? {} : null) as never },
     metadataService: { readMetadataState: async () => (input.metadata === null ? { kind: "absent" } : { kind: "present", metadata: input.metadata ?? metadata() }) as never },
     historyCatalogService: { getCatalogRow: async () => ({ runId: "run-1", archivedAt: input.archived ? "2026-11-27T00:00:00.000Z" : null }) as never,
@@ -31,7 +31,7 @@ const switchOf = (input: Partial<{ metadata: AgentRunMetadata | null; archived: 
   return { automatic, commitRunRuntimeSwitch, validate };
 };
 
-describe("StandaloneAutomaticRuntimeSwitch", () => {
+describe("StandaloneInPlaceRuntimeSwitch", () => {
   it("commits the validated fresh selection with its continuation and cause through the commit primitive", async () => {
     const s = switchOf();
     await expect(s.automatic.check(INPUT)).resolves.toBeNull();
