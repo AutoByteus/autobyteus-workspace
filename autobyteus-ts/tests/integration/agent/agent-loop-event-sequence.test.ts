@@ -773,6 +773,61 @@ describe('agent loop golden event sequences', () => {
         .some((message) => String(message.content).includes('PEER: SLOW PROCESSING.'))).toBe(true);
     });
 
+    describe('a message taken with the turn input into a failing call (AC-012, REQ-013)', () => {
+      const image = (name: string) => [new ContextFile(`/tmp/ac012/${name}.png`, ContextFileType.IMAGE)];
+      /** Holds the turn input in the input pipeline, so an offer arrives before the first boundary takes inputs. */
+      const holdTurnInput = (h: Harness) => {
+        let release!: () => void;
+        let holding = false;
+        const gate = new Promise<void>((resolve) => { release = resolve; });
+        (h.agent.context.config.inputProcessors as unknown[]).push({
+          getName: () => 'HoldTurnInput', getOrder: () => 100,
+          process: async (message: AgentInputUserMessage) => {
+            if (message.content.includes('TURN INPUT')) { holding = true; await gate; }
+            return message;
+          },
+        });
+        return { release: () => release(), holding: () => holding };
+      };
+      const run = async (h: Harness) => {
+        const held = holdTurnInput(h);
+        await h.agent.postUserMessage(new AgentInputUserMessage('TURN INPUT: describe the screen.', SenderType.USER, image('screen')));
+        expect(await waitForCondition(() => held.holding() && h.agent.context.state.activeTurn !== null, 5_000)).toBe(true);
+        const turnId = turnIdOf(h);
+        const offered = h.agent.appendToActiveTurn(turnId, new AgentInputUserMessage(
+          'PEER: compare with this.', SenderType.AGENT, image('peer'), { sender_agent_id: 'peer_agent' }));
+        held.release();
+        expect(await turnEnded(h, 1)).toBe(true);
+        await expect(offered).resolves.toEqual({ kind: 'taken', turnId });
+        expect(requestsOf(h)[0]!.messages.map((message) => String(message.content)).join('\n'))
+          .toMatch(/TURN INPUT[\s\S]*PEER: compare with this\./);
+      };
+      const inputsInContext = (h: Harness) => h.agent.context.state.memoryManager!.getWorkingContextMessages()
+        .filter(({ role, content }) => role === 'user' && /TURN INPUT|PEER: compare/.test(String(content)));
+
+      it('a provider error keeps both as text, without their images', async () => {
+        const h = await startAgent([async function* () { throw Object.assign(new Error('Upstream exploded'), { status: 503 }); }]);
+        await run(h);
+
+        const kept = inputsInContext(h);
+        expect(kept.map(({ content }) => String(content)).join('\n')).toMatch(/TURN INPUT[\s\S]*PEER: compare with this\./);
+        expect(kept.flatMap(({ image_urls }) => image_urls)).toEqual([]);
+      });
+
+      it('a size refusal keeps both with their images for the resend', async () => {
+        const h = await startAgent([
+          async function* () { throw new Error('prompt is too long: 13000 tokens > 12000 maximum'); },
+          answer(20),
+        ]);
+        await run(h);
+
+        expect(requestsOf(h)).toHaveLength(2);
+        expect(occurrences(h, 'PEER: compare with this.')).toEqual([1, 1]);
+        expect(inputsInContext(h).flatMap(({ image_urls }) => image_urls).sort())
+          .toEqual(['/tmp/ac012/peer.png', '/tmp/ac012/screen.png']);
+      });
+    });
+
     it('a message taken into a call refused as too long is sent again with it, once (DS-005)', async () => {
       const refused: Step = async function* () { throw new Error('prompt is too long: 13000 tokens > 12000 maximum'); };
       const h = await startAgent([slowStep(), refused, answer(20)]);
