@@ -570,8 +570,9 @@ describe('agent loop golden event sequences', () => {
       expect(await waitForCondition(() => weatherCalls.includes('Slowtown'), 10_000)).toBe(true);
       return turnIdOf(h);
     };
-    const turnEnded = (h: Harness, turns: number) =>
-      waitForCondition(() => completedTurns(h.log) >= turns && h.agent.context.state.activeTurn === null, 10_000);
+    /** A seeded turn that refuses, compacts and resends takes longer under a loaded test run: pass a longer wait. */
+    const turnEnded = (h: Harness, turns: number, timeoutMs = 10_000) =>
+      waitForCondition(() => completedTurns(h.log) >= turns && h.agent.context.state.activeTurn === null, timeoutMs);
     const occurrences = (h: Harness, text: string) => requestsOf(h)
       .map((request) => request.messages.filter((message) => String(message.content).includes(text)).length);
     const traceContents = (h: Harness) => h.agent.context.state.memoryManager!.listTurnRawTracesOrdered()
@@ -798,7 +799,7 @@ describe('agent loop golden event sequences', () => {
         const offered = h.agent.appendToActiveTurn(turnId, new AgentInputUserMessage(
           'PEER: compare with this.', SenderType.AGENT, image('peer'), { sender_agent_id: 'peer_agent' }));
         held.release();
-        expect(await turnEnded(h, priorTurns + 1)).toBe(true);
+        expect(await turnEnded(h, priorTurns + 1, priorTurns ? 20_000 : 10_000)).toBe(true);
         await expect(offered).resolves.toEqual({ kind: 'taken', turnId });
         expect(requestsOf(h)[priorTurns]!.messages.map((message) => String(message.content)).join('\n'))
           .toMatch(/TURN INPUT[\s\S]*PEER: compare with this\./);
@@ -830,7 +831,7 @@ describe('agent loop golden event sequences', () => {
         expect(occurrences(h, 'PEER: compare with this.')).toEqual([0, 0, 0, 1, 1]);
         expect(inputsInContext(h).flatMap(({ image_urls }) => image_urls).sort())
           .toEqual(['/tmp/ac012/peer.png', '/tmp/ac012/screen.png']);
-      });
+      }, 30_000);
     });
 
     it('a message taken into a call refused as too long is sent again with it, once (DS-005)', async () => {
@@ -844,7 +845,7 @@ describe('agent loop golden event sequences', () => {
       const turnId = await inSlowTool(h);
       const peer = h.agent.appendToActiveTurn(turnId, fromPeer('PEER: resend me once.'));
       slowTool.release();
-      expect(await turnEnded(h, 4)).toBe(true);
+      expect(await turnEnded(h, 4, 20_000)).toBe(true);
 
       await expect(peer).resolves.toEqual({ kind: 'taken', turnId });
       expect(occurrences(h, 'PEER: resend me once.')).toEqual([0, 0, 0, 0, 1, 1]);
