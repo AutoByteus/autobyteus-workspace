@@ -109,7 +109,8 @@ import type { RunHistoryDelegatedRunRow } from '~/stores/runHistoryTypes'
 import { useRunTreeStore } from '~/stores/runTreeStore'
 import { useRunStatusStore } from '~/stores/runStatusStore'
 import { isTeamRow, runTreeDisplayRows } from '~/utils/runTree/runTreeDisplayRows'
-import { resolveTeamStatus, teamActivityOf } from '~/utils/workspaceTeamAggregateStatus'
+import { displayedTeamStatus, resolveTeamStatus, teamActivityOf } from '~/utils/workspaceTeamAggregateStatus'
+import { displayedRunStatus } from '~/utils/runStatusDisplay'
 import { useTaskWorkerTasks } from '~/composables/projects/useTaskWorkerTasks'
 import type { TaskWorkerTask } from '~/types/project'
 import { agentActivityLabel } from '~/utils/agentActivityPresentation'
@@ -158,6 +159,8 @@ type OrgDisplayRow = Readonly<{
   hasFollowingSibling: boolean
 }>
 const statusOf = (id: string): AgentStatus => (runStatus.statusOf(id) ?? AgentStatus.Offline) as AgentStatus
+/** The status a row shows (autobyteus-83): Error for an agent that is offline with its latest failure open; liveness reads `statusOf`. */
+const shownStatusOf = (id: string): AgentStatus => displayedRunStatus(statusOf(id), runStatus.lastTurnFailedOf(id))
 /** An Org's own row (its agents, its mounted teams and their members) opens in the Org; any other row is a run it delegated. */
 const isOwn = (row: RunTreeRowDto) => row.openTarget?.runKind === 'agent_org' || row.kind === 'org_agent' || row.kind === 'org_team'
 /** A mounted team folds by its address (the Org's own state); a delegated row by its key, expanded unless the user folded it. */
@@ -166,12 +169,13 @@ const isExpanded = (row: RunTreeRowDto) => row.kind === 'org_team' ? isTeamExpan
 const rows = computed<OrgDisplayRow[]>(() => runTreeDisplayRows({
   rows: trees.rowsOf(treeRef.value), rootKey: null, topRunId: props.run.rootRunId, isExpanded,
   statusOf: (row, id) => row.kind === 'team' || row.kind === 'peer_team' ? runStatus.runStateOf({ kind: 'agent_team', runId: id })?.status ?? null : runStatus.statusOf(id),
+  turnFailedOf: runStatus.treeRowLastTurnFailedOf,
 }).map((display) => {
   const tree = display.tree
   const base = { tree, expanded: isExpanded(tree), continuingAncestorDepths: display.continuingAncestorDepths, hasFollowingSibling: display.hasFollowingSibling }
   if (tree.kind === 'org_team') {
     // An Org's mounted team is one of its own parts: its status is its members', as the Org's own stream reports them.
-    const status = resolveTeamStatus(tree.statusIds.map(statusOf), true)
+    const status = displayedTeamStatus(resolveTeamStatus(tree.statusIds.map(statusOf), true), runStatus.treeRowLastTurnFailedOf(tree, tree.key))
     // A unit leaving the Org (org-teams-follow-definition, REQ-009) is tagged "Leaving" while it finishes, as a Team's member is.
     return { ...base, row: { key: tree.key, kind: 'team', address: tree.address ?? '', teamRunId: tree.key.slice('org_team:'.length), status,
       backgroundTasksRunning: runStatus.treeRowBackgroundTasksOf(tree, tree.key), depth: display.row.depth, leaving: tree.leaving === true },
@@ -179,7 +183,7 @@ const rows = computed<OrgDisplayRow[]>(() => runTreeDisplayRows({
   }
   if (isOwn(tree)) {
     return { ...base, row: { key: tree.key, kind: 'agent', address: tree.address ?? '', agentRunId: tree.openTarget!.agentRunId,
-      status: statusOf(tree.statusIds[0]!), backgroundTasksRunning: runStatus.backgroundTasksOf(tree.statusIds[0]!), depth: display.row.depth,
+      status: shownStatusOf(tree.statusIds[0]!), backgroundTasksRunning: runStatus.backgroundTasksOf(tree.statusIds[0]!), depth: display.row.depth,
       leaving: tree.leaving === true },
       delegatedRun: null, teamStatus: null }
   }

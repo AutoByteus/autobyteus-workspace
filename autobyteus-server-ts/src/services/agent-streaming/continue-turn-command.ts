@@ -1,20 +1,18 @@
-import type { RootExecutionIdentity } from "../../agent-collaboration/execution/domain/root-execution-identity.js";
 import type { FailedTurnContinuation } from "../../agent-execution/turn-failures/failed-turn-continuation.js";
-import type { StandaloneRunCommandPort } from "../../agent-execution/services/standalone-run-ports.js";
-import type { CollaborationRootResolver } from "../../compositions/collaboration-root-resolver.js";
+import type { StandaloneRunCommandPort, StandaloneRunLifecyclePort } from "../../agent-execution/services/standalone-run-ports.js";
 import { continueTurnResultOf, NOT_ACCEPTED, NOT_CONTINUABLE } from "./continue-turn-result.js";
 import { ServerMessage, ServerMessageType } from "./models.js";
 
 /**
  * The agent stream's `CONTINUE_TURN` (autobyteus-83 DS-007): the same admission and restore as its `SEND_MESSAGE`, then the
  * continuation, answered as a `CONTINUE_TURN_RESULT` to the client that asked. A closed Task's run or a run that cannot be
- * restored is refused before anything is restored (the same fence a message meets); a stopped run is restored so its
- * root is live for the continue (a restore is what the first message of a stopped run does, too).
+ * restored is refused before anything is restored (the same fence a message meets); a stopped run is restored through the
+ * run's lifecycle port, which a message uses too: its root is registered, its agent ready and its inherited launch current,
+ * so the root is live for the continue.
  */
 export class ContinueTurnCommand {
   constructor(private readonly dependencies: Readonly<{
-    standaloneRuns: Pick<StandaloneRunCommandPort, "inputRefusal">;
-    rootResolver: Pick<CollaborationRootResolver, "resolveOrRestore">;
+    standaloneRuns: Pick<StandaloneRunCommandPort, "inputRefusal"> & Pick<StandaloneRunLifecyclePort, "resolveRootAndEnsureAgent">;
     continuation: Pick<FailedTurnContinuation, "continueTurn">;
   }>) {}
 
@@ -33,11 +31,9 @@ export class ContinueTurnCommand {
 
   private async continueOf(agentRunId: string, turnId: string, switchTo: { runtimeKind: string; llmModelIdentifier: string } | null): Promise<ServerMessage> {
     if (await this.dependencies.standaloneRuns.inputRefusal(agentRunId)) return result(agentRunId, turnId, NOT_CONTINUABLE);
-    const identity: RootExecutionIdentity = { rootSubjectKind: "agent", rootRunId: agentRunId } as RootExecutionIdentity;
-    const resolved = await this.dependencies.rootResolver.resolveOrRestore(identity);
-    if (!resolved || resolved.kind !== "agent") return result(agentRunId, turnId, NOT_CONTINUABLE);
-    const run = await resolved.root.ensureAgentReady();
-    const memoryDir = run.config.memoryDir?.trim();
+    const activated = await this.dependencies.standaloneRuns.resolveRootAndEnsureAgent(agentRunId);
+    if (!activated) return result(agentRunId, turnId, NOT_CONTINUABLE);
+    const memoryDir = activated.run.config.memoryDir?.trim();
     if (!memoryDir) return result(agentRunId, turnId, NOT_CONTINUABLE);
     return result(agentRunId, turnId, await this.dependencies.continuation.continueTurn({ agentRunId, memoryDir, turnId, switchTo }));
   }

@@ -22,6 +22,7 @@ import { isCredentialRefusalClose } from '~/services/liveStreamLifecycle/credent
 import { HeldUntilRebind } from '~/services/agentStreaming/heldUntilRebind'
 import { orgCommandFailure } from './agentOrgCommandFailures'
 import { AgentOrgPendingCommands } from './agentOrgPendingCommands'
+import { switchToWire, type ContinueTurnSwitchTo } from '~/services/runContinuation/continueTurnTypes'
 
 type ExecutionCheckpoint = Readonly<{
   orgRunId: string
@@ -218,6 +219,18 @@ export class AgentOrgStreamingService {
     return this.command({ type: 'INTERRUPT_GENERATION', payload: this.commandRoot(agentRunId) })
   }
 
+  /**
+   * The user's Continue on an agent's failed turn, with the model to switch to first when one was picked (autobyteus-83).
+   * Its answer is a `CONTINUE_TURN_RESULT` the agent's card takes, so this only sends (no pending acknowledgement).
+   */
+  continueTurn(agentRunId: string, turnId: string, switchTo: ContinueTurnSwitchTo | null): void {
+    this.requireReadyContext('CONTINUE_TURN')
+    this.context!.index.requireAgent(agentRunId)
+    this.socket!.send(JSON.stringify({ type: 'CONTINUE_TURN', payload: {
+      ...this.commandRoot(agentRunId), turn_id: turnId, switch_to: switchToWire(switchTo),
+    } }))
+  }
+
   decideTool(agentRunId: string, invocationId: string, approved: boolean, reason: string | null): Promise<void> {
     return this.command({ type: approved ? 'APPROVE_TOOL' : 'DENY_TOOL', payload: {
       ...this.commandRoot(agentRunId), invocation_id: invocationId, reason,
@@ -263,6 +276,11 @@ export class AgentOrgStreamingService {
     if (message.type === 'AGENT_COMMAND_ACK') {
       if (this.streamPhase !== 'ready') throw new Error('AgentOrg command acknowledgement arrived before the snapshot barrier.')
       this.commands.acknowledge(message)
+      return
+    }
+    if (message.type === 'CONTINUE_TURN_RESULT') {
+      if (this.streamPhase !== 'ready') throw new Error('AgentOrg Continue answer arrived before the snapshot barrier.')
+      this.context!.applyContinueTurnResult(message.payload)
       return
     }
     if (message.type === 'ROOT_EXECUTION_VIEW_SNAPSHOT') {

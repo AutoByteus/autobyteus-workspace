@@ -17,13 +17,14 @@ import type { TeamCommunicationMessagesSnapshot } from "../../services/team-comm
 import type { InterAgentMessageDeliveryIntent } from "./inter-agent-message-delivery.js";
 import type { TeamAgentStatusSnapshot } from "./team-agent-status.js";
 import { teamLeafAgentStatusSnapshots } from "./team-leaf-agent-statuses.js";
+import { memberMemoryDirOf } from "./team-member-memory-dirs.js";
 import { createTeamRootExecutionIdentity, type CollaborationMemberExecutionIdentity } from "../../agent-collaboration/execution/domain/root-execution-identity.js";
 import type { TeamMemberExecutionCommand } from "./team-member-execution-command.js";
 import { TeamRunEventSourceType, type TeamRunEvent } from "./team-run-event.js";
 import type { TeamRunExecutionTreeSnapshot } from "./team-run-execution-tree.js";
 import type { TeamRunEnding } from "./team-run-lifecycle.js";
 import type { TeamRun } from "./team-run.js";
-import { TeamExecutionIndex, type IndexedAgentExecution } from "../services/team-execution-index.js";
+import { TeamExecutionIndex } from "../services/team-execution-index.js";
 import type { TeamRunPersistenceCoordinator } from "../services/team-run-persistence-coordinator.js";
 import { TeamRunResolver } from "../services/team-run-resolver.js";
 import type { RootLivePosition, RootSnapshotConnection, RunEventObserver } from "../services/team-run-event-publisher.js";
@@ -229,8 +230,7 @@ export class RootTeamRun {
   }
   /** Live leaves plus `offline` for every tree agent without a live execution (shut-down children). */
   getLeafAgentStatusSnapshots(): readonly TeamAgentStatusSnapshot[] {
-    return teamLeafAgentStatusSnapshots(this.teamRunId, this.options.rootRun.getLeafAgentStatusSnapshots(), this.index,
-      (agent) => this.restingMemoryDirOf(agent));
+    return teamLeafAgentStatusSnapshots(this.teamRunId, this.options.rootRun.getLeafAgentStatusSnapshots(), this.index, this.options.memoryLocator);
   }
   getExecutionTreeSnapshot(): TeamRunExecutionTreeSnapshot { return this.tree; }
   getInputStateSnapshots() { return this.options.rootRun.getInputStateSnapshots(); }
@@ -504,17 +504,8 @@ export class RootTeamRun {
     if (!this.isAdmitting()) throw new Error(`RootTeamRun '${this.teamRunId}' is not accepting operations.`);
   }
 
-  /** Where a current member keeps its memory, and so its failed turns (autobyteus-83); null when the run has no such member. */
-  memberMemoryDirOf(agentRunId: string): string | null {
-    const agent = this.index.listAgentExecutions().find((candidate) => candidate.agentRunId === agentRunId);
-    return agent ? this.restingMemoryDirOf(agent) : null;
-  }
-
-  /** A member's folder, from the run's own index and placement (read now, nothing restored): where its failed turns are kept. */
-  private restingMemoryDirOf(agent: IndexedAgentExecution): string {
-    return (this.options.memoryLocator ?? new AgentRunMemoryLocator())
-      .getMemoryDir(this.index.getMemoryPlacementForAgent(agent.agentRunId), agent.agentRunId);
-  }
+  /** Where a current member keeps its memory, and so its failed turns (autobyteus-83). */
+  memberMemoryDirOf(agentRunId: string): string | null { return memberMemoryDirOf(this.index, this.options.memoryLocator, agentRunId); }
 
   /** A member's own folder (its memory; autobyteus-587: where files from another node land), by its team's placement. */
   private async memberFolderOf(agentRunId: string): Promise<string> {

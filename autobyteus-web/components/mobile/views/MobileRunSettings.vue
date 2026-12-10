@@ -59,6 +59,7 @@
 </template>
 
 <script setup lang="ts">
+import { displayedRunStatus } from '~/utils/runStatusDisplay';
 import { computed, onBeforeUnmount, watch } from 'vue';
 import { Icon } from '@iconify/vue';
 import MobileScreenBar from '~/components/mobile/MobileScreenBar.vue';
@@ -78,7 +79,8 @@ const emit = defineEmits<{ (event: 'back'): void }>();
 const { t } = useLocalization();
 const { displayName, remoteView } = useTargetConversation(() => props.target);
 const subjectLine = computed(() => mobileRunSubjectLine({
-  status: props.target.context.state.currentStatus, backgroundTasksRunning: props.target.context.state.backgroundTasksRunning,
+  status: displayedRunStatus(props.target.context.state.currentStatus, props.target.context.state.lastTurnFailed),
+  backgroundTasksRunning: props.target.context.state.backgroundTasksRunning,
   unreachable: remoteView.unreachable.value, parentName: props.parentName, t,
 }));
 

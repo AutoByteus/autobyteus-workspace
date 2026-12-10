@@ -91,7 +91,7 @@ const echo = () => {
     occurred_at: '2026-09-11T23:00:00.000Z' } } as never])
 }
 const status = (value: string) => presentation({ type: 'AGENT_STATUS', payload: {
-  status: value, trigger: null, tool_name: null, error_message: null, error_details: null, background_tasks_running: 0, recoverableBlock: null,
+  status: value, trigger: null, tool_name: null, error_message: null, error_details: null, background_tasks_running: 0, last_turn_failed: false, recoverableBlock: null,
 } })
 
 /** The Org's tree at the snapshot's base, as its stream gives it after each snapshot (SR-084). */

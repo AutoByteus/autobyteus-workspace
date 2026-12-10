@@ -27,7 +27,8 @@ import {
   isTerminalStatus,
   type ToolLifecycleSegment,
 } from './toolLifecycleState';
-import { markStreamSegmentPresentationComplete } from './segmentIdentity';
+import { failureCardShowsError } from './turnFailureHandler';
+import { markConversationComplete } from './conversationCompletion';
 import type { RecentEventMonitorEffect } from '../agentStreamMutationEffects';
 
 export interface AgentStatusHandlerResult {
@@ -151,6 +152,12 @@ export function handleError(
 
   terminalizeOpenToolSegmentsForError(payload, context);
 
+  // A turn that ended with this error is shown as its failure card (`TURN_FAILED` comes first, autobyteus-83), never as
+  // a row of its own: a turn-terminal error adds none, and a runtime-terminal error adds none when a card shows it.
+  if (payload.error_effect === 'terminal' && (payload.error_scope === 'turn' || failureCardShowsError(context, payload))) {
+    return markConversationComplete(context) ? 'STRUCTURAL' : 'NONE';
+  }
+
   const aiMessage = findOrCreateAIMessage(context, payload.occurred_at, payload.turn_id);
 
   const errorSegment: ErrorSegment = {
@@ -237,21 +244,6 @@ function applyToolError(info: ToolErrorInfo, context: AgentContext): boolean {
   return true;
 }
 
-function markConversationComplete(context: AgentContext): boolean {
-  const lastMessage = context.conversation.messages[context.conversation.messages.length - 1];
-  if (lastMessage?.type === 'ai') {
-    let changed = false;
-    for (const segment of lastMessage.segments ?? []) {
-      changed = markStreamSegmentPresentationComplete(segment) || changed;
-    }
-    if (!lastMessage.isComplete) {
-      lastMessage.isComplete = true;
-      changed = true;
-    }
-    return changed;
-  }
-  return false;
-}
 
 /**
  * Ends the current agent block where a provider compaction happened (autobyteus-60): it is complete, and the rest of its

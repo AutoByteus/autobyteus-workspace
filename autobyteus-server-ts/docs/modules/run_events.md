@@ -98,14 +98,43 @@ The automatic switch is its own operation, never the person's Settings Save; its
 ## What the person and the agent see
 
 - **The marker row** is rendered from the pending switch's stored `cause`: "Codex App Server usage limit reached (resets Nov 27, 09:00 UTC) — switched to Claude Agent SDK (opus). Chosen by the Model Router: <reason>." The history version ends "Chosen from this agent's history.", the node fallback's "Chosen by the node." (R-7, R-17).
-- **The continue notice** (R-9, R-10): "Continue the task where you left off."
+- **The continue notice** (R-9, R-10): "Continue the task where it was left off." (autobyteus-83: one sentence, shared with the person's Continue,
+  `agent-execution/domain/continue-notice-text.ts`).
   - It is an ordinary SYSTEM input, so the hand-over preface combines into it on the same turn.
   - It is tagged `present_as_notice` (autobyteus-ts), so memory records it as a notice from `system.usage_limit`, never as a user message.
   - The run publishes that notice once it is forwarded, through `presentAsNoticePostOptions`
     (`agent-execution/input/post-as-notice.ts`), the one "show the notice once forwarded" of every input presented as a notice
     (a delegation's work packet uses it too, autobyteus-677), with the input's own `message_id` and the turn it went into.
   - The failed input is not sent again; the hand-over's work journal carries it.
-- An error is a live row only, as for every run. After a switch to AutoByteus the reloaded conversation shows the switch's marker and no second row for the hand-over preface: native ingest no longer stores the preface as a notice, and the replay leaves out one an older run stored (autobyteus-654 I1; it was FU-646-02).
+- A turn that ends in an error with no answer is one failure that stays (autobyteus-83, below). After a switch to AutoByteus the reloaded conversation shows the switch's marker and no second row for the hand-over preface: native ingest no longer stores the preface as a notice, and the replay leaves out one an older run stored (autobyteus-654 I1; it was FU-646-02).
+
+## A failed turn: the failure, the card, Continue (autobyteus-83)
+
+A turn that ends with an error and without an answer is one **failure**. It is stored, shown as one card at that turn live and
+after a reload, and the person can continue it.
+
+- **One failure per turn.** `LifecycleStatusEventTransformer` publishes `TURN_FAILED` (`agent-execution/events/processors/lifecycle-status/agent-turn-failures.ts`)
+  before the `ERROR` that ends the turn (Codex sends three errors for one turn: the turn's one failure, then the errors). It carries the runtime's
+  message (redacted as for `ERROR`), the code, `error_kind` (`usage_limit` or null; a limit classified later updates the same failure), and the
+  runtime and model the turn ran on. `status` is unchanged by it: a live agent in `error` is as before.
+- **Its own file.** `TurnFailureRecorder` (`agent-execution/turn-failures/`) writes `turn_failures.jsonl` in the run's memory folder, beside the raw
+  traces and not in them: one `failure` line per failed turn, then `closed` (a newer turn started) or `continued` (the continue was taken). A run
+  with no failures has no file. History reads it (`readTurnFailures`) and replays `TURN_FAILED` before the turn's end, so a live view and a
+  reloaded one show the same card.
+- **`last_turn_failed`.** An agent's latest turn failed and the failure is still open. It travels beside `status` and only where a status goes to a
+  client (`turnFailedOf(status, memoryDir)`): a live agent answers it with `status === "error"`, one that is not live reads its file, lazily
+  (`flagOnFirstRead`: the running-agents recorder and the liveness readers ask for `status` only). **`status` itself is never changed: `offline` means
+  not live, everywhere.** The clients show Error where `status` is `offline` and `last_turn_failed` is true.
+- **One claim per failure** (`TurnFailureStore.claim`, DEC-016). The person's Continue and Model Routing's usage-limit listener claim the open failure
+  before they act; whoever holds the claim acts, and the other is told (`already_continued`). A claim not used is given back.
+- **The person's Continue** (`CONTINUE_TURN` on the agent, Team and Org streams; `agent-execution/turn-failures/failed-turn-continuation.ts`). It is
+  admitted and restores a stopped run as `SEND_MESSAGE` does, claims the failure, and posts one SYSTEM continue notice (`sender_id`
+  `system.failed_turn_continue`, shown as "Continued after an error") to the run's root (`LiveAgentRoots.postNotice`); with a picked model it has the
+  root switch the agent in place first, as a person's switch (no cause), and posts the notice as one action. The answer is a `CONTINUE_TURN_RESULT`
+  to the client that asked, with one of seven outcomes: `accepted`, `already_continued`, `not_continuable`, `already_switched`, `switch_refused`,
+  `not_accepted`, `switched_not_continued`. A run of another node (a peer row) and an application's run refuse it.
+- **Native keeps the input.** When a native LLM call fails, the turn's accepted input stays in the working context (its text; its media is dropped,
+  because the runtime cannot tell a refused image from a usage limit), so Continue has something to continue from.
 
 ## Tests
 

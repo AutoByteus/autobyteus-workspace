@@ -16,7 +16,7 @@ const newestFirst = (a: DemoRun, b: DemoRun) => b.lastActivityAt.localeCompare(a
 /** A stored run's status words, as the node's status projection reports them (live: ACTIVE_RUNTIME; else stored). */
 const statusFields = (world: DemoWorld, run: DemoRun) => {
   const live = isLive(world, run);
-  return { status: world.statusOf(run), isActive: live, shouldConnectStream: live, statusSource: live ? 'ACTIVE_RUNTIME' : 'HISTORICAL_METADATA' };
+  return { status: world.statusOf(run), lastTurnFailed: false, isActive: live, shouldConnectStream: live, statusSource: live ? 'ACTIVE_RUNTIME' : 'HISTORICAL_METADATA' };
 };
 
 const byDefinition = (runs: DemoRun[]): Map<string, DemoRun[]> => {
@@ -58,7 +58,7 @@ export const workspaceHistory = (world: DemoWorld): HistoryGroup => {
         application: null,
         members: run.agents.map((agent) => ({
           __typename: 'WorkspaceHistoryTeamRunMemberObject',
-          memberAddress: `/${agent.memberName}`, displayName: agent.memberName!, agentRunId: agent.agentRunId, status: agent.status,
+          memberAddress: `/${agent.memberName}`, displayName: agent.memberName!, agentRunId: agent.agentRunId, status: agent.status, lastTurnFailed: false,
           runtimeKind: agent.launch.runtimeKind, workspaceRootPath: agent.launch.workspaceRootPath,
         })),
       })),

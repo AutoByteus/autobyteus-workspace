@@ -11,8 +11,10 @@ and why.
 `AUTOBYTEUS_MODEL_ROUTING_ENABLED` is the one switch (autobyteus-675), off by
 default. Off, the node works as before autobyteus-646: no usage-limit event, no
 exhaustion memory, no switch and no skipped exhausted default; a run that reaches
-its usage limit stops in Error with the runtime's message, and the person
-changes its model in the run's Settings.
+its usage limit stops in Error with the runtime's message (since autobyteus-83
+that is one failure card at the turn, with a Continue; the Error shows on a
+stopped run too), and the person changes its model in the run's Settings or
+continues on another model from the card ("Switch model").
 
 Source: `src/model-routing/`. UI: Settings -> Model Routing
 ([settings.md](../../../autobyteus-web/docs/settings.md#settings-model-routing)).
@@ -137,6 +139,12 @@ history launch reads "(chosen from its history)".
   for the user.
 
 ## Runtime switch on a usage limit
+
+One failed turn has one continue, whoever takes it (autobyteus-83 DEC-016): the
+usage-limit listener claims the run's open failure before it chooses, keeps the
+claim only when its switch took, and leaves a failure the person already
+continued alone; the person's Continue claims the same failure
+([run_events.md](run_events.md#a-failed-turn-the-failure-the-card-continue-autobyteus-83)).
 
 autobyteus-646: when a run's turn fails on a usage limit, the run continues on
 another runtime, only while Model Routing is on (autobyteus-675). The detection

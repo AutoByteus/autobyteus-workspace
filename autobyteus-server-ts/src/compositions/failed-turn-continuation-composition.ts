@@ -3,7 +3,7 @@ import { getActiveCollaborationRootDirectory } from "../agent-collaboration/exec
 import { FailedTurnContinuation } from "../agent-execution/turn-failures/failed-turn-continuation.js";
 import type { TurnFailureStore } from "../agent-execution/turn-failures/turn-failure-store.js";
 import { AgentMemoryLocationService } from "../agent-memory/services/agent-memory-location-service.js";
-import type { StandaloneRunCommandPort } from "../agent-execution/services/standalone-run-ports.js";
+import type { StandaloneRunCommandPort, StandaloneRunLifecyclePort } from "../agent-execution/services/standalone-run-ports.js";
 import { ContinueTurnCommand } from "../services/agent-streaming/continue-turn-command.js";
 import type { CollaborationRootResolver } from "./collaboration-root-resolver.js";
 import { liveAgentRootOf } from "./live-agent-root-of.js";
@@ -18,7 +18,7 @@ export const composeFailedTurnContinuation = (input: Readonly<{
   memoryDir: string;
   store: TurnFailureStore;
   rootResolver: CollaborationRootResolver;
-  standaloneRuns: Pick<StandaloneRunCommandPort, "inputRefusal">;
+  standaloneRuns: Pick<StandaloneRunCommandPort, "inputRefusal"> & Pick<StandaloneRunLifecyclePort, "resolveRootAndEnsureAgent">;
 }>) => {
   const roots = new LiveAgentRoots({
     roots: getActiveCollaborationRootDirectory(),
@@ -31,7 +31,7 @@ export const composeFailedTurnContinuation = (input: Readonly<{
   const locations = new AgentMemoryLocationService({ memoryDir: input.memoryDir });
   return Object.freeze({
     continuation,
-    agentStreamCommand: new ContinueTurnCommand({ standaloneRuns: input.standaloneRuns, rootResolver: input.rootResolver, continuation }),
+    agentStreamCommand: new ContinueTurnCommand({ standaloneRuns: input.standaloneRuns, continuation }),
     orgMemberMemoryDir: (orgRunId: string, agentRunId: string): Promise<string | null> =>
       locations.resolveRootAgentMemoryDir({ kind: "agent_org", runId: orgRunId }, agentRunId),
   });

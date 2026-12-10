@@ -41,8 +41,8 @@ const RUN_ANSWERS = {
 const runStatusAnswer = (ref) => {
   const known = RUN_ANSWERS[`${ref.kind}:${ref.runId}`];
   // `lastActivityAt: null`: no event yet (autobyteus-688 C-8 made the field required; baseline fix, autobyteus-751 API/E2E).
-  return { kind: ref.kind, runId: ref.runId, answer: 'ok', node: null, status: known?.status ?? 'offline', backgroundTasksRunning: 0, lastActivityAt: null,
-    agents: Object.entries(known?.agents ?? {}).map(([agentRunId, status]) => ({ agentRunId, status, backgroundTasksRunning: 0 })) };
+  return { kind: ref.kind, runId: ref.runId, answer: 'ok', node: null, status: known?.status ?? 'offline', backgroundTasksRunning: 0, lastTurnFailed: false, lastActivityAt: null,
+    agents: Object.entries(known?.agents ?? {}).map(([agentRunId, status]) => ({ agentRunId, status, backgroundTasksRunning: 0, lastTurnFailed: false })) };
 };
 
 const require = createRequire(import.meta.url);

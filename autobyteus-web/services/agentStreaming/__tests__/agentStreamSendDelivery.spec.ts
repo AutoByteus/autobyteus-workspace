@@ -60,7 +60,7 @@ describe('agent stream send delivery (autobyteus-540)', () => {
 
   const sentMessages = () => ws.send.mock.calls.map(([raw]) => JSON.parse(String(raw))).filter((m) => m.type === 'SEND_MESSAGE');
   const bind = (session = 's-1') => ws.message('CONNECTED', { agent_id: runId, session_id: session });
-  const status = (value: string) => ws.message('AGENT_STATUS', { recoverableBlock: null, status: value, background_tasks_running: 0 });
+  const status = (value: string) => ws.message('AGENT_STATUS', { recoverableBlock: null, status: value, background_tasks_running: 0, last_turn_failed: false });
   /** The stored window as history frames (autobyteus-688 C-1): each user message a turn, with the answer after it. */
   const stored = (messages: Array<{ role: 'user' | 'assistant'; content: string; messageId?: string }>) =>
     messages.flatMap((message, index) => message.role !== 'user' ? [] : storedTurnFrames({ turnId: `stored-turn-${index}`,

@@ -87,6 +87,10 @@ const buildSegmentValues = (
       return [segment.mediaType, segment.urls.length, ...segment.urls, usageText];
     case 'error':
       return [segment.message, segment.details ?? null, usageText];
+    // A failed turn's card (autobyteus-83): what it says, and what the user did with it.
+    case 'turn_failure':
+      return [segment.message, segment.errorKind, segment.runtimeKind, segment.llmModelIdentifier, segment.pending, segment.continued,
+        segment.refusal?.outcome ?? null, segment.refusal?.reason ?? null, usageText];
   }
 };
 

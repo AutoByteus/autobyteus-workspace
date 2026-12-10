@@ -22,7 +22,7 @@ import type { RunTreeRowDto } from '@autobyteus/collaboration-stream-contracts'
 const transient = (delegatedRunKind: RunHistoryDelegatedRunRow['delegatedRunKind'], id: string, depth = 0): RunHistoryDelegatedRunRow => ({
   kind: 'delegated_run', delegatedRunKind, rowKey: `${delegatedRunKind}:${id}`, teamRunId: 'host-run', memberAddress: `/${id}`,
   agentRunId: delegatedRunKind === 'task_team' ? null : id, teamRunIdForNode: delegatedRunKind === 'task_team' ? id : null,
-  memberKind: delegatedRunKind === 'task_team' ? 'agent_team' : 'agent', displayName: id, currentStatus: AgentStatus.Idle,
+  memberKind: delegatedRunKind === 'task_team' ? 'agent_team' : 'agent', displayName: id, currentStatus: AgentStatus.Idle, lastTurnFailed: false,
   delegatedBy: null, depth, hasChildren: delegatedRunKind === 'task_team',
 })
 const workerRow = transient('task_agent', 'writer-run')

@@ -38,6 +38,7 @@ import {
 } from '~/services/runSubmission/localUserSubmission';
 import { createRandomId } from '~/utils/randomId';
 import { sameRunInstance } from '~/utils/runInstanceOwnership';
+import type { ContinueTurnSwitchTo } from '~/services/runContinuation/continueTurnTypes';
 
 interface PrepareAgentRunMutationResultPayload {
   prepareAgentRun: {
@@ -353,6 +354,15 @@ export const useAgentRunStore = defineStore('agentRun', {
       if (!agent) {
         return;
       }
+    },
+
+    /**
+     * The user's Continue on the run's failed turn (autobyteus-83): the run's stream is connected as a message to a stopped
+     * run connects it, then the command is sent. The answer is a frame folded into the card.
+     */
+    async continueTurn(runId: string, turnId: string, switchTo: ContinueTurnSwitchTo | null): Promise<void> {
+      const service = await this.ensureAgentStreamConnected(runId);
+      service.continueTurn(turnId, switchTo);
     },
 
     /** Sends one Stop to the run's stream; resolves with its outcome (`not_sent` without a stream). */

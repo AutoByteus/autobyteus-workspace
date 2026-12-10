@@ -58,6 +58,8 @@ const TOOL_LIST_UPDATE_NOTICE_LEAD = 'Your tools changed.';
 const RUNTIME_HANDOVER_NOTICE_SENDER_ID = 'system.runtime_handover';
 /** autobyteus-646: the usage-limit switch's notices (the continue message, no runtime usable). */
 const USAGE_LIMIT_NOTICE_SENDER_ID = 'system.usage_limit';
+/** autobyteus-83: the notice a run receives when the user continues a failed turn, shown as "Continued after an error". */
+const FAILED_TURN_CONTINUE_NOTICE_SENDER_ID = 'system.failed_turn_continue';
 /** The platform's background task notice: its sender, or its header (replayed history, Team streams). */
 const BACKGROUND_TASK_NOTICE_SENDER_ID = 'system.background_task_notifier';
 /** A delegation's work packet: the delegated run's first message, from the agent that gave it (autobyteus-677 W-1). */
@@ -100,6 +102,7 @@ const isBackgroundTasksFinished = computed(() =>
 const label = computed(() => {
   const key = 'workspace.components.conversation.segments.SystemTaskNotificationSegment';
   if (props.segment.senderId === TASK_DELEGATION_NOTICE_SENDER_ID) return t(`${key}.newTask`);
+  if (props.segment.senderId === FAILED_TURN_CONTINUE_NOTICE_SENDER_ID) return t('turnFailure.notice.label');
   if (isRuntimeChange.value) return t(`${key}.runtimeChanged`);
   if (isRestartReminder.value) return t(`${key}.applicationRestarted`);
   if (isSkillUpdate.value) return t(`${key}.skillUpdated`);

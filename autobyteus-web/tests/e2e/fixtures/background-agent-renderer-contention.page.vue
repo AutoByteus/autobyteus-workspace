@@ -254,7 +254,7 @@ const switchSurface = async (surface: 'files' | 'teams') => {
 };
 const dispatchWindow = (target: AgentStreamProjectionTarget, index: number) => {
   const runId = target.context.state.runId;
-  applyLiveAgentFrame({ type: 'AGENT_STATUS', payload: { status: 'running', background_tasks_running: 0, agent_id: runId } } as ServerMessage, target);
+  applyLiveAgentFrame({ type: 'AGENT_STATUS', payload: { status: 'running', background_tasks_running: 0, last_turn_failed: false, agent_id: runId } } as ServerMessage, target);
   applyLiveAgentFrame({
     type: 'SEGMENT_CONTENT',
     payload: {
@@ -330,7 +330,7 @@ const runNoEffectCheck = () => {
   const target = loadTargets[0]!;
   const before = loadSnapshot();
   applyLiveAgentFrame({ type: 'CONNECTED', payload: { agent_id: target.context.state.runId, session_id: 'probe' } } as ServerMessage, target);
-  applyLiveAgentFrame({ type: 'AGENT_STATUS', payload: { status: 'running', background_tasks_running: 0, agent_id: target.context.state.runId } } as ServerMessage, target);
+  applyLiveAgentFrame({ type: 'AGENT_STATUS', payload: { status: 'running', background_tasks_running: 0, last_turn_failed: false, agent_id: target.context.state.runId } } as ServerMessage, target);
   const after = loadSnapshot();
   return {
     topologyDelta: after.topologyRevision - before.topologyRevision,

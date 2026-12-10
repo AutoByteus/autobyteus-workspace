@@ -99,7 +99,6 @@ export class AgentStreamHandler {
     private readonly members: AgentStreamMembers = nodeAgentStreamMembers(),
     /** Which installed application owns a run: its session is read-only (autobyteus-80 UC-004). */
     applicationRunOwners: Pick<ApplicationRunVisibility, "ownerOfRun">,
-    /** The user's Continue on a failed turn (autobyteus-83). */
     private readonly continueTurn: Pick<ContinueTurnCommand, "run">,
   ) {
     this.applicationSessions = new ApplicationRunStreamSessions({ owners: applicationRunOwners, sequences, readWindow,
@@ -209,10 +208,8 @@ export class AgentStreamHandler {
         await this.handleSendMessage(sessionId, agentRunId, payload);
         return;
       }
-      if (msgType === ClientMessageType.CONTINUE_TURN) {
-        // Its answer goes to this client only; the restored run reaches the session through its follow (SR-064).
-        this.sessionEgresses.get(sessionId)?.send(await this.continueTurn.run(agentRunId, payload));
-        return;
+      if (msgType === ClientMessageType.CONTINUE_TURN) { // the answer goes to this client only (autobyteus-83)
+        this.sessionEgresses.get(sessionId)?.send(await this.continueTurn.run(agentRunId, payload)); return;
       }
 
       const egress = this.sessionEgresses.get(sessionId) ?? null;

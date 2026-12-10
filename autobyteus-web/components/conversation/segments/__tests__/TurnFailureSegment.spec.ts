@@ -1,0 +1,111 @@
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { flushPromises, mount } from '@vue/test-utils';
+import { reactive } from 'vue';
+import type { TurnFailureSegment } from '~/types/segments';
+
+const active = reactive({
+  activeAgentContext: { state: { conversation: { messages: [{}, {}] } } } as unknown,
+  canContinue: true,
+  continueFailedTurnOf: vi.fn(async (_card: TurnFailureSegment, _switchTo: unknown) => undefined),
+  canContinueFailedTurn(_runId: string) { return this.canContinue; },
+});
+vi.mock('~/stores/activeContextStore', () => ({ useActiveContextStore: () => active }));
+const reading = vi.hoisted(() => vi.fn());
+vi.mock('~/services/runContinuation/nodeRuntimeReading', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('~/services/runContinuation/nodeRuntimeReading')>()), readNodeRuntimes: reading,
+}));
+
+import TurnFailureSegmentCard from '../TurnFailureSegment.vue';
+
+const segment = (overrides: Partial<TurnFailureSegment> = {}): TurnFailureSegment => reactive({
+  type: 'turn_failure', turnId: 't1', code: 'CODEX_USAGE_LIMIT', message: 'You have hit your usage limit. Try again at 12:50 PM.', errorKind: 'usage_limit',
+  runtimeKind: 'codex_app_server', llmModelIdentifier: 'gpt-5.5', pending: null, refusal: null, continued: false, ...overrides,
+}) as TurnFailureSegment;
+const mountCard = (card: TurnFailureSegment, messageIndex = 1) => mount(TurnFailureSegmentCard, { props: { segment: card, runId: 'run-1', messageIndex } });
+const REPORT = { checkedAt: 'x', agentRuntimes: [{ runtime: 'codex_app_server', name: 'Codex', limits: 'not reported', models: [{ id: 'gpt-5.5', name: 'GPT', blocked: { until: '2026-12-10T12:50:00.000Z', by: 'Weekly' } }] }] };
+
+beforeEach(() => {
+  active.canContinue = true;
+  active.activeAgentContext = { state: { conversation: { messages: [{}, {}] } } };
+  active.continueFailedTurnOf.mockClear();
+  reading.mockReset();
+  reading.mockResolvedValue(REPORT);
+});
+
+describe('TurnFailureSegment (autobyteus-83 UI spec)', () => {
+  it('a usage limit: the runtime\'s name in the title, the reset time when the node\'s reading knows it, the guidance, the runtime\'s message behind a disclosure', async () => {
+    const wrapper = mountCard(segment());
+    await flushPromises();
+    expect(wrapper.get('[data-testid="turn-failure-title"]').text()).toBe('Codex App Server usage limit reached');
+    expect(wrapper.get('[data-testid="turn-failure-reset"]').text()).toMatch(/^Resets at /);
+    expect(wrapper.get('[data-testid="turn-failure-guidance"]').text()).toBe('Switch the model, or continue after the reset.');
+    expect(wrapper.find('[data-testid="turn-failure-message"]').exists()).toBe(false);
+    expect(wrapper.get('details summary').text()).toBe('Show the runtime’s message');
+    expect(wrapper.get('details code').text()).toContain('You have hit your usage limit');
+  });
+
+  it('a usage limit the node cannot date: no reset line, and "continue later"', async () => {
+    reading.mockResolvedValue(null);
+    const wrapper = mountCard(segment());
+    await flushPromises();
+    expect(wrapper.find('[data-testid="turn-failure-reset"]').exists()).toBe(false);
+    expect(wrapper.get('[data-testid="turn-failure-guidance"]').text()).toBe('Switch the model, or continue later.');
+  });
+
+  it('any other failure: "An Error Occurred", the runtime\'s message, and its own guidance; the node is not asked', async () => {
+    const wrapper = mountCard(segment({ errorKind: null, message: 'The provider rejected the request.' }));
+    await flushPromises();
+    expect(wrapper.get('[data-testid="turn-failure-title"]').text()).toBe('An Error Occurred');
+    expect(wrapper.get('[data-testid="turn-failure-message"]').text()).toBe('The provider rejected the request.');
+    expect(wrapper.get('[data-testid="turn-failure-guidance"]').text()).toBe('Continue to try again, or switch the model.');
+    expect(wrapper.find('details').exists()).toBe(false);
+    expect(reading).not.toHaveBeenCalled();
+  });
+
+  it('the latest failed turn offers Continue, as a real button with its own name; one click asks the shown run', async () => {
+    const card = segment();
+    const wrapper = mountCard(card);
+    const button = wrapper.get('[data-testid="turn-failure-continue"]');
+    expect(button.text()).toBe('Continue');
+    expect(button.attributes('aria-label')).toBe('Continue the failed turn');
+    await button.trigger('click');
+    expect(active.continueFailedTurnOf).toHaveBeenCalledExactlyOnceWith(card, null);
+  });
+
+  it('an older card keeps its text and has no buttons; so does a card whose continue was taken, and a run that takes no Continue', () => {
+    expect(mountCard(segment(), 0).find('[data-testid="turn-failure-actions"]').exists()).toBe(false);
+    expect(mountCard(segment({ continued: true })).find('[data-testid="turn-failure-actions"]').exists()).toBe(false);
+    active.canContinue = false;
+    const wrapper = mountCard(segment());
+    expect(wrapper.find('[data-testid="turn-failure-actions"]').exists()).toBe(false);
+    expect(wrapper.get('[data-testid="turn-failure-title"]').text()).toContain('usage limit reached');
+  });
+
+  it('while a Continue is pending the button is disabled, busy, and reads "Continuing…"', () => {
+    const wrapper = mountCard(segment({ pending: 'continue' }));
+    const button = wrapper.get('[data-testid="turn-failure-continue"]');
+    expect(button.attributes('disabled')).toBeDefined();
+    expect(button.attributes('aria-busy')).toBe('true');
+    expect(button.text()).toBe('Continuing…');
+  });
+
+  it.each([
+    ['already_continued', null, 'Already continued.'],
+    ['not_continuable', null, 'This turn can no longer be continued.'],
+    ['already_switched', null, 'The run was switched to another model in the meantime. Nothing changed.'],
+    ['switch_refused', 'gpt-x is not available.', 'Couldn’t switch: gpt-x is not available. Nothing changed.'],
+    ['not_accepted', null, 'Couldn’t continue. Nothing changed; try again.'],
+  ] as const)('a refusal (%s) is one line on the card, announced politely', (outcome, reason, text) => {
+    const wrapper = mountCard(segment({ refusal: { outcome, reason } }));
+    const line = wrapper.get('[data-testid="turn-failure-refusal"]');
+    expect(line.text()).toBe(text);
+    expect(line.attributes('role')).toBe('status');
+  });
+
+  it('the card is a group named by its title', () => {
+    const wrapper = mountCard(segment());
+    const group = wrapper.get('[data-testid="turn-failure-card"]');
+    expect(group.attributes('role')).toBe('group');
+    expect(group.attributes('aria-labelledby')).toBe(wrapper.get('[data-testid="turn-failure-title"]').attributes('id'));
+  });
+});

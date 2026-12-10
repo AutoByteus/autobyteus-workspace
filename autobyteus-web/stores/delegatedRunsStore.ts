@@ -22,6 +22,7 @@ import { MessageNotDeliveredError } from '~/services/runSubmission/messageNotDel
 import { showMessageNotDelivered } from '~/services/runSubmission/localUserSubmission'
 import { useWindowNodeContextStore } from './windowNodeContextStore'
 import { createRandomId } from '~/utils/randomId'
+import type { ContinueTurnSwitchTo } from '~/services/runContinuation/continueTurnTypes'
 
 /** A delegated run's own parts, as a delegator's view shows it when its row is selected. */
 export type DelegatedRunBinding = Readonly<{
@@ -139,6 +140,7 @@ export const useDelegatedRunsStore = defineStore('delegatedRuns', () => {
         decideTool: async (invocationId: string, approved: boolean, reason: string | null) => {
           await runs.postToolExecutionApproval(subject.agentRunId, invocationId, approved, reason)
         },
+        continueTurn: (turnId: string, switchTo: ContinueTurnSwitchTo | null) => runs.continueTurn(subject.agentRunId, turnId, switchTo),
       })
     }
     const teams = useAgentTeamRunStore()
@@ -152,6 +154,7 @@ export const useDelegatedRunsStore = defineStore('delegatedRuns', () => {
         // The decision names the member this view shows (autobyteus-688 C-6).
         await teams.postToolExecutionApproval(invocationId, approved, reason, target ?? { agentRunId: subject.agentRunId }, subject.teamRunId)
       },
+      continueTurn: (turnId: string, switchTo: ContinueTurnSwitchTo | null) => teams.continueMemberTurn(member, turnId, switchTo),
     })
   }
 
@@ -180,6 +183,8 @@ export const useDelegatedRunsStore = defineStore('delegatedRuns', () => {
       return stream.service.interruptGeneration(`peer_interrupt_${createRandomId()}`)
     },
     decideTool: async () => undefined,
+    // Continue is not offered on a run of another node (autobyteus-83 DEC-014): its card has no buttons here.
+    continueTurn: async () => { throw new Error('Continue is not offered on a run of another node.') },
   })
 
   /** The run's own parts once it is open; null while it loads (or failed: see `errorFor`). */

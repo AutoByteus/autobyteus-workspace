@@ -6,6 +6,15 @@
 
 This module is intentionally separate from run-history projection: agent-memory exposes persisted memory artifacts for exploration and inspection, while `src/run-history` converts a run's local-memory traces into historical replay events and sends them as history frames. Run-history metadata is used only to enrich memory explorer summaries and to group memory-bearing runs by stable agent/team identity.
 
+## Failed Turns (autobyteus-83)
+
+`turn_failures.jsonl` in a run's folder holds its failed turns: one `failure` line per turn (the runtime's message, the code, whether it is a usage
+limit, the runtime and model it failed on, when), then a `closed` line when a newer turn started and a `continued` line when the person's Continue was
+taken. It is written by `TurnFailureRecorder`, read by `readTurnFailures` (a damaged line is skipped with a warning naming the file) and absent from a
+run that never failed. It is not part of the raw traces, so no raw-trace reader, archive or rotation changes. A continue is recorded as a SYSTEM
+notice from `system.failed_turn_continue` ("Continue the task where it was left off.") that memory records as a notice, never as a user message.
+See [Run events](run_events.md#a-failed-turn-the-failure-the-card-continue-autobyteus-83).
+
 ## Native Accepted Input Recording And Projection
 
 Native ingestion now preserves optional `message_id` / `dedupe_key` from the

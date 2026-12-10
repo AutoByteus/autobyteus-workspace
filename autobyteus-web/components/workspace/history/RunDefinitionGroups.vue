@@ -78,7 +78,7 @@
         @click="selectAgentRun(run)"
       >
         <div class="min-w-0 flex items-center">
-          <StatusDot class="mr-2" :status="run.currentStatus" :background-tasks-running="agentRunBackgroundTasks(run.runId)" />
+          <StatusDot class="mr-2" :status="displayedRunStatus(run.currentStatus, run.lastTurnFailed)" :background-tasks-running="agentRunBackgroundTasks(run.runId)" />
           <span class="truncate">
             {{ formatRunLabel(run.summary) }}
           </span>
@@ -316,6 +316,7 @@
 </template>
 
 <script setup lang="ts">
+import { displayedRunStatus } from '~/utils/runStatusDisplay';
 import { teamRowFocusOf } from '~/composables/useRunOpening';
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue';
 import { Icon } from '@iconify/vue';

@@ -34,7 +34,7 @@
         @click="open"
       >
         <span class="inline-flex h-5 flex-shrink-0 items-center">
-          <StatusDot v-if="entry.kind === 'agent'" class="mr-1.5" :status="entry.run.currentStatus" :background-tasks-running="agentRunBackgroundTasks(entry.runId)" />
+          <StatusDot v-if="entry.kind === 'agent'" class="mr-1.5" :status="displayedRunStatus(entry.run.currentStatus, entry.run.lastTurnFailed)" :background-tasks-running="agentRunBackgroundTasks(entry.runId)" />
           <TeamAggregateStatusDot v-else-if="entry.kind === 'team'" class="mr-1.5" :status="teamRunStatus(entry.team)" :background-tasks-running="teamRunBackgroundTasks(entry.team)" />
           <span v-else class="mr-1.5 h-2 w-2 rounded-full" :class="entry.isActive ? 'bg-emerald-500' : 'bg-gray-300'" :aria-label="t(entry.isActive ? 'workspace.agentOrg.history.running' : 'workspace.agentOrg.history.stopped')" />
         </span>
@@ -116,6 +116,7 @@
 </template>
 
 <script setup lang="ts">
+import { displayedRunStatus } from '~/utils/runStatusDisplay';
 import { teamRowFocusOf } from '~/composables/useRunOpening'
 import { computed } from 'vue'
 import { Icon } from '@iconify/vue'

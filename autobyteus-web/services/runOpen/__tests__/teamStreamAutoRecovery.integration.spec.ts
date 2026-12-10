@@ -97,7 +97,7 @@ const frame = (socket: any, type: string, payload: Record<string, unknown>) =>
   socket.listeners.get('onMessage')?.(JSON.stringify({ type, payload }))
 const status = (changeSequence: number, agentRunId: string, value: string) => ({
   change_sequence: changeSequence, agent_run_id: agentRunId, status: value, trigger: null, tool_name: null,
-  error_message: null, error_details: null, background_tasks_running: 0, recoverableBlock: null,
+  error_message: null, error_details: null, background_tasks_running: 0, last_turn_failed: false, recoverableBlock: null,
 })
 const snapshot = (context: AgentTeamContext, base: number, statusOf: (agentRunId: string) => string) => ({
   root_team_run_id: ROOT, base_change_sequence: base, live_sequence_id: 'live-1', last_message_change_sequence: 0,

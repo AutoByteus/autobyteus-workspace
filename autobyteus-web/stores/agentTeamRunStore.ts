@@ -50,6 +50,7 @@ import { createWorkspaceMetadata } from '~/utils/workspaceMetadata';
 import { useRightSideTabs } from '~/composables/useRightSideTabs';
 import { mentionsPresentInText, toCollaboratorMentionDtos, type RequestedCollaboratorMention } from '~/utils/collaborators/collaboratorMentionText';
 import { sameRunInstance } from '~/utils/runInstanceOwnership';
+import type { ContinueTurnSwitchTo } from '~/services/runContinuation/continueTurnTypes';
 
 const teamStreamingServices = new Map<string, TeamStreamingService>();
 const inputDedupeKey = (rootTeamRunId: string, agentRunId: string, messageId: string) =>
@@ -356,6 +357,16 @@ export const useAgentTeamRunStore = defineStore('agentTeamRun', {
       const service = teamStreamingServices.get(team.view.getRootTeamRunId());
       if (!service) return;
       isApproved ? service.approveTool(invocationId, target, reason || undefined) : service.denyTool(invocationId, target, reason || undefined);
+    },
+    /**
+     * The user's Continue on a member's failed turn through its Team's stream (autobyteus-83); the answer is a frame the
+     * member's card takes. Throws when the Team has no stream that is ready for commands.
+     */
+    continueMemberTurn(target: FocusedTeamMemberInterruptTarget, turnId: string, switchTo: ContinueTurnSwitchTo | null): Promise<void> {
+      const service = teamStreamingServices.get(target.teamRunId);
+      if (!service) return Promise.reject(new Error(`The Team run '${target.teamRunId}' has no open stream.`));
+      try { service.continueTurn({ agentRunId: target.agentRunId }, turnId, switchTo); } catch (error) { return Promise.reject(error); }
+      return Promise.resolve();
     },
     /** Sends one Stop to a member through its Team's stream; resolves with its outcome (`not_sent` without one). */
     interruptFocusedMemberGeneration(target: FocusedTeamMemberInterruptTarget): Promise<InterruptOutcome> {

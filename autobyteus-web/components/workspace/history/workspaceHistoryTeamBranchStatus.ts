@@ -1,15 +1,13 @@
 import { AgentStatus } from '~/types/agent/AgentStatus';
 import type { RunHistoryTeamExecutionRow, TeamTreeNode } from '~/stores/runHistoryTypes';
-import { resolveTeamStatus, type TeamStatus } from '~/utils/workspaceTeamAggregateStatus';
+import { displayedTeamStatus, resolveTeamStatus, type TeamStatus } from '~/utils/workspaceTeamAggregateStatus';
 import { useRunStatusStore } from '~/stores/runStatusStore';
 import { useAgentContextsStore } from '~/stores/agentContextsStore';
 
-/** The statuses the Agent rows among `rows` show (a Team row counts through its own Agent rows). */
-const agentStatusesOf = (
-  rows: readonly RunHistoryTeamExecutionRow[],
-): Array<AgentStatus | string | null | undefined> => rows.flatMap((row) => {
+/** The Agent rows among `rows` (a Team row counts through its own Agent rows). */
+const agentRowsOf = (rows: readonly RunHistoryTeamExecutionRow[]) => rows.flatMap((row) => {
   if (row.memberKind !== 'agent') return [];
-  return [row.kind === 'stable_member' ? row.row.currentStatus : row.currentStatus];
+  return [row.kind === 'stable_member' ? row.row : row];
 });
 
 /**
@@ -30,7 +28,10 @@ export const teamBranchStatus = (
 
   let end = teamIndex + 1;
   while (end < rows.length && rows[end]!.depth > teamRow.depth) end += 1;
-  return resolveTeamStatus(agentStatusesOf(rows.slice(teamIndex + 1, end)), runAlive);
+  const agents = agentRowsOf(rows.slice(teamIndex + 1, end));
+  // A member that is offline with its latest failure open makes the Team read Error (the Team rule over the members' shown
+  // statuses, autobyteus-83); the Team's liveness (`runAlive`) reads the raw statuses.
+  return displayedTeamStatus(resolveTeamStatus(agents.map((agent) => agent.currentStatus), runAlive), agents.some((agent) => agent.lastTurnFailed));
 };
 
 /**
@@ -38,8 +39,10 @@ export const teamBranchStatus = (
  * SR-086 G-A4), never folded here; offline until its node answered. The run is held by the list that shows it.
  */
 export const teamRunStatus = (team: Pick<TeamTreeNode, 'teamRunId'>): TeamStatus => {
-  const status = useRunStatusStore().runStateOf({ kind: 'agent_team', runId: team.teamRunId })?.status ?? AgentStatus.Offline;
-  return (status === 'initializing' ? AgentStatus.Running : status) as TeamStatus;
+  const state = useRunStatusStore().runStateOf({ kind: 'agent_team', runId: team.teamRunId });
+  const status = state?.status ?? AgentStatus.Offline;
+  // The Team rule over its members' shown statuses (autobyteus-83): Error when a member is offline with its failure open.
+  return displayedTeamStatus((status === 'initializing' ? AgentStatus.Running : status) as TeamStatus, state?.lastTurnFailed ?? false);
 };
 
 /** The status of a Team group row: the highest status among its runs. */

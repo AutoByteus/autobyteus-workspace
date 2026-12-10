@@ -138,3 +138,14 @@ export const turnFailedOf = (status: string, memoryDir: string | null | undefine
   if (status !== "offline") return status === "error";
   return isText(memoryDir) && openTurnFailureOf(memoryDir) !== null;
 };
+
+/**
+ * A failure flag read only when something asks for it, once. A not-live agent's flag is read from its file, and a status is
+ * built far more often than one goes to a client: the running-agents recorder (every 2 s), task control and the liveness
+ * readers ask for `status` only. A status built with a function carries the flag as a value that is read on first use.
+ */
+export const flagOnFirstRead = (flag: boolean | (() => boolean)): (() => boolean) => {
+  if (typeof flag === "boolean") return () => flag;
+  let known: boolean | null = null;
+  return () => (known ??= flag());
+};

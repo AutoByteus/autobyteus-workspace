@@ -18,7 +18,7 @@ const tree: RunTreeRowDto[] = [agentRow('host', null, 0), agentRow('writer', 'ag
 /** A definition's picture address, as the definition avatar store answers it (autobyteus-669 W-3). */
 const pictureOf = (kind: string, id: string | null | undefined) => id ? `/rest/definition-avatars/${kind}/${id}?v=1` : null
 const sources = (expanded: ReadonlySet<string> = new Set()): MobileRunListSources => ({
-  entries: [agentEntry], treeRows: () => tree, avatarOf: pictureOf, statusOf: (row, id) => row.kind === 'team' ? 'running' : id === 'writer' ? 'running' : 'idle', backgroundTasksOf: () => 0,
+  entries: [agentEntry], treeRows: () => tree, avatarOf: pictureOf, statusOf: (row, id) => row.kind === 'team' ? 'running' : id === 'writer' ? 'running' : 'idle', turnFailedOf: () => false, backgroundTasksOf: () => 0,
   isTreeRowExpanded: (_entry, row) => row.kind === 'team' ? expanded.has(row.key) : true, taskSummary: () => null,
   isRunExpanded: () => true, isTeamExpanded: () => true, isAgentOrgRunExpanded: () => true,
 })
@@ -39,6 +39,21 @@ describe('buildMobileRunListRows (SR-084, F-73)', () => {
       'agent:host/team_member:squad:lead': '/rest/definition-avatars/agent/lead-def?v=1',
       'agent:host/peer_agent:pub': null,
     })
+  })
+
+  // autobyteus-83 SR-007/SR-008: a stopped run, a delegated row and a Team whose latest turn failed read Error on the phone.
+  it('shows Error for a not-live run whose latest turn failed: the listed run, a tree row, and a Team with a failed member', () => {
+    const failing = (ids: string[]) => (_row: RunTreeRowDto, id: string) => ids.includes(id)
+    const stoppedEntry = { ...(agentEntry as object), run: { runId: 'host', summary: 'Plan', currentStatus: AgentStatus.Offline, lastTurnFailed: true, hasCollaboration: true } } as never
+    const rows = buildMobileRunListRows({ ...sources(), entries: [stoppedEntry],
+      statusOf: () => 'offline', turnFailedOf: failing(['writer', 'squad']) })
+    expect(rows.find((row) => row.key === 'agent:host')!.status).toBe('error')
+    expect(rows.find((row) => row.key === 'agent:host/agent:writer')!.status).toBe('error')
+    expect(rows.find((row) => row.key === 'agent:host/agent:helper')!.status).toBe('offline')
+    expect(rows.find((row) => row.key === 'agent:host/team:squad')!.status).toBe('error')
+    // A live run that is running shows running whatever the flag says.
+    const live = buildMobileRunListRows({ ...sources(), statusOf: () => 'running', turnFailedOf: () => true })
+    expect(live.find((row) => row.key === 'agent:host/agent:writer')!.status).toBe('running')
   })
 
   it('lists the run, then its tree\'s rows under its own row, as the desktop shows them (same keys, order and depth)', () => {

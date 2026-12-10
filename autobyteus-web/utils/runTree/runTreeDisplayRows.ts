@@ -1,13 +1,16 @@
 import type { RunTreeRowDto } from '@autobyteus/collaboration-stream-contracts'
 import type { RunHistoryDelegatedRunRow } from '~/stores/runHistoryTypes'
 import { AgentStatus } from '~/types/agent/AgentStatus'
-import type { TeamStatus } from '~/utils/workspaceTeamAggregateStatus'
+import { displayedTeamStatus, type TeamStatus } from '~/utils/workspaceTeamAggregateStatus'
 
 /** A tree row as the Workspaces row component shows it, with the guide lines that connect it to its siblings. */
 export type RunTreeDisplayRow = Readonly<{
   tree: RunTreeRowDto
   row: RunHistoryDelegatedRunRow
-  /** A team row's own status (its run's, computed by its root, SR-086 G-A4); null for an agent row. */
+  /**
+   * A team row's own status as it is shown (its run's, computed by its root, SR-086 G-A4, with the Team rule applied to its
+   * members' open failures, autobyteus-83); null for an agent row. For display: liveness never reads it.
+   */
   teamStatus: TeamStatus | null
   continuingAncestorDepths: number[]
   hasFollowingSibling: boolean
@@ -33,6 +36,8 @@ export const runTreeDisplayRows = (input: Readonly<{
   isExpanded(row: RunTreeRowDto): boolean
   /** An agent's status, or a team run's own, by the ID the row names; null while not answered. */
   statusOf(row: RunTreeRowDto, id: string): AgentStatus | string | null
+  /** An agent's open failure, or a team run's (any member's), by the same ID (autobyteus-83); read only for a not-live status. */
+  turnFailedOf(row: RunTreeRowDto, id: string): boolean
 }>): RunTreeDisplayRow[] => {
   const byKey = new Map(input.rows.map((row) => [row.key, row]))
   const children = new Map<string | null, RunTreeRowDto[]>()
@@ -60,6 +65,7 @@ export const runTreeDisplayRows = (input: Readonly<{
     const team = isTeamRow(tree)
     const target = tree.openTarget
     const status = tree.statusIds[0] ? input.statusOf(tree, tree.statusIds[0]) : null
+    const turnFailed = tree.statusIds[0] ? input.turnFailedOf(tree, tree.statusIds[0]) : false
     const row: RunHistoryDelegatedRunRow = {
       kind: 'delegated_run',
       delegatedRunKind: team ? 'task_team' : MEMBER_KINDS.has(tree.kind) ? 'task_team_child' : 'task_agent',
@@ -71,6 +77,7 @@ export const runTreeDisplayRows = (input: Readonly<{
       memberKind: team ? 'agent_team' : 'agent',
       displayName: tree.name,
       currentStatus: team ? null : status ?? AgentStatus.Offline,
+      lastTurnFailed: team ? false : turnFailed,
       delegatedBy: delegatorName(tree),
       depth,
       hasChildren: (children.get(tree.key)?.length ?? 0) > 0,
@@ -84,7 +91,7 @@ export const runTreeDisplayRows = (input: Readonly<{
     }
     return Object.freeze({
       tree, row,
-      teamStatus: team ? (status === 'initializing' ? AgentStatus.Running : (status ?? AgentStatus.Offline)) as TeamStatus : null,
+      teamStatus: team ? displayedTeamStatus((status === 'initializing' ? AgentStatus.Running : (status ?? AgentStatus.Offline)) as TeamStatus, turnFailed) : null,
       continuingAncestorDepths: Array.from({ length: depth }, (_, at) => at).filter((at) => hasSibling(index, at)),
       hasFollowingSibling: hasSibling(index, depth),
     })

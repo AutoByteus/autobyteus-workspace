@@ -32,6 +32,7 @@ import {
   settlePendingInterruptAck,
 } from './interruptCommandAdmission';
 import { HeldUntilRebind } from './heldUntilRebind';
+import { switchToWire, type ContinueTurnSwitchTo } from '~/services/runContinuation/continueTurnTypes';
 import { AgentStreamSendAdmissions } from './agentStreamSendAdmissions';
 
 const shouldLogStreaming = (): boolean => {
@@ -286,6 +287,18 @@ export class AgentStreamingService {
       type: 'DENY_TOOL',
       payload: { invocation_id: invocationId, reason },
     };
+    this.wsClient.send(serializeClientMessage(message));
+  }
+
+  /**
+   * The user's Continue on the run's failed turn, with the model to switch to first when one was picked (autobyteus-83). Its
+   * answer is a `CONTINUE_TURN_RESULT` frame folded into the card; this only sends, and throws when the stream cannot.
+   */
+  continueTurn(turnId: string, switchTo: ContinueTurnSwitchTo | null): void {
+    if (!this.bound || this.wsClient.state !== ConnectionState.CONNECTED) {
+      throw new Error(`The agent stream for run '${this.runId ?? ''}' is not ready (${this.wsClient.state}).`);
+    }
+    const message: ClientMessage = { type: 'CONTINUE_TURN', payload: { turn_id: turnId, switch_to: switchToWire(switchTo) } };
     this.wsClient.send(serializeClientMessage(message));
   }
 

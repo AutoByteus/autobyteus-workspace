@@ -58,7 +58,7 @@
     <div class="flex min-w-0 flex-1 items-center justify-between py-1 pr-2">
       <div class="flex min-w-0 flex-1 items-center">
         <span class="member-status inline-flex flex-shrink-0 items-center">
-          <StatusDot class="mr-1.5" :status="row.row.currentStatus" :background-tasks-running="backgroundTasksRunning" />
+          <StatusDot class="mr-1.5" :status="displayedRunStatus(row.row.currentStatus, row.row.lastTurnFailed)" :background-tasks-running="backgroundTasksRunning" />
         </span>
         <!-- Its definition's picture (autobyteus-669 W-5), by the server tree's definition; else its initials. -->
         <DefinitionAvatar
@@ -109,6 +109,7 @@
 </template>
 
 <script setup lang="ts">
+import { displayedRunStatus } from '~/utils/runStatusDisplay';
 import { computed } from 'vue';
 import { Icon } from '@iconify/vue';
 import WorkspaceHierarchyBranches from '~/components/workspace/history/WorkspaceHierarchyBranches.vue';

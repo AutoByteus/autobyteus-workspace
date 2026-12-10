@@ -105,6 +105,30 @@ export interface ErrorSegment {
   providerRequestId?: string | null;
 }
 
+/** How a Continue was refused (autobyteus-83): the answers a card shows as one line and that change nothing. */
+export type TurnFailureRefusalOutcome =
+  | 'already_continued' | 'not_continuable' | 'already_switched' | 'switch_refused' | 'not_accepted' | 'switched_not_continued';
+
+/**
+ * A turn that ended with an error and without an answer (autobyteus-83): one card per failed turn, at the turn, with what to
+ * do. `pending` is a Continue in flight; `refusal` the last answer that changed nothing; `continued` this failure's one
+ * continue was taken, so its card has no buttons. The latest failed turn's card offers Continue and Switch model.
+ */
+export interface TurnFailureSegment {
+  type: 'turn_failure';
+  turnId: string;
+  code: string;
+  message: string;
+  /** `usage_limit` when the runtime says it is a usage limit; the card's title and guidance follow it. */
+  errorKind: 'usage_limit' | null;
+  /** The launch the turn failed on: the card's runtime name, and where it looks up the reset time. */
+  runtimeKind: string;
+  llmModelIdentifier: string;
+  pending: 'continue' | 'switch' | null;
+  refusal: { outcome: TurnFailureRefusalOutcome; reason: string | null } | null;
+  continued: boolean;
+}
+
 export type AIResponseSegment = 
   | AIResponseTextSegment 
   | WriteFileSegment 
@@ -116,7 +140,8 @@ export type AIResponseSegment =
   | SystemTaskNotificationSegment
   | InterAgentMessageSegment
   | MediaSegment
-  | ErrorSegment;
+  | ErrorSegment
+  | TurnFailureSegment;
 
 export interface ParsedAIResponse {
   segments: AIResponseSegment[];

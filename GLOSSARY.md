@@ -260,6 +260,15 @@ One visible text also still differs, kept because the run-settings UI/UX spec ma
   snapshots, file changes, context files and its Work Journal
   ([Collaboration Model § 3](autobyteus-server-ts/docs/design/collaboration_model.md)).
   It is not a global knowledge base.
+- **Failed turn** (autobyteus-83): a turn that ended with an error and without
+  an answer. It is one failure (the runtime's message, whether it is a usage
+  limit, the runtime and model it ran on), kept in the run's own
+  `turn_failures.jsonl`, shown as one card at the turn, live and after a reload.
+  The run's **Error** status shows for it while the failure is open, also on a
+  stopped run (`last_turn_failed` beside `status`; `status: offline` still means
+  not live). **Continue** on the card posts the notice "Continue the task where
+  it was left off." (shown as "Continued after an error") and starts a new turn;
+  "Switch model" switches the run's model first. One failure has one continue.
 - **Semantic memory** (of an agent): an agent's own folder of documents with
   the reusable knowledge it learns, `<memory>/semantic/<definition folder
   name>/` on the node (the URI-encoded agent definition ID, or, for an ID too

@@ -209,20 +209,14 @@ export class AgentRun {
       : { ...observation, agentRunId: this.runId };
   }
 
-  /**
-   * A run restored with its latest failure still open (autobyteus-83 DS-005): it reads `error`, as before the restart,
-   * until its next turn starts. Called by the resource manager at attach, before the run takes input.
-   */
-  restoreOpenTurnFailure(turnId: string): void {
-    this.lifecycleState.restoreOpenTurnFailure(turnId);
-  }
+  /** A run restored with its latest failure still open reads `error` until its next turn starts (autobyteus-83 DS-005); the resource manager calls it at attach. */
+  restoreOpenTurnFailure(turnId: string): void { this.lifecycleState.restoreOpenTurnFailure(turnId); }
 
   getStatusSnapshot(): AgentStatusPayload {
     this.lifecycleState.reconcileRuntimeSnapshot(this.backend.getLifecycleSnapshot());
     this.lifecycleState.observeBackgroundTasksRunning(this.runningBackgroundTaskCount());
-    const status = this.lifecycleState.status;
-    return buildAgentStatusPayload({ status, backgroundTasksRunning: this.lifecycleState.backgroundTasksRunning,
-      lastTurnFailed: turnFailedOf(status, this.config.memoryDir), agentId: this.runId, recoverableBlock: this.lifecycleState.recoverableBlock });
+    return buildAgentStatusPayload({ status: this.lifecycleState.status, backgroundTasksRunning: this.lifecycleState.backgroundTasksRunning,
+      lastTurnFailed: turnFailedOf(this.lifecycleState.status, this.config.memoryDir), agentId: this.runId, recoverableBlock: this.lifecycleState.recoverableBlock });
   }
 
   subscribeToEvents(listener: AgentRunEventListener): () => void {

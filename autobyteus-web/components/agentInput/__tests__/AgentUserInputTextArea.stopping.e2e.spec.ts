@@ -162,7 +162,7 @@ describe('composer Stop: Stopping, one Stop, quiet outcomes (autobyteus-533)', (
 
   const memberStatuses = (status: string) => teamContext.view.listAgentContextEntries().map((entry) => ({
     agent_run_id: entry.agentRunId, member_address: entry.memberAddress, status, trigger: null, tool_name: null,
-    error_message: null, error_details: null, background_tasks_running: 0, recoverableBlock: null,
+    error_message: null, error_details: null, background_tasks_running: 0, last_turn_failed: false, recoverableBlock: null,
   }));
   const bind = (status: string) => {
     emit('CONNECTED', { session_id: 'session-1', root_team_run_id: 'team-1' });
@@ -178,7 +178,7 @@ describe('composer Stop: Stopping, one Stop, quiet outcomes (autobyteus-533)', (
   });
   const memberStatus = (status: string, changeSequence: number) => emit('AGENT_STATUS', {
     change_sequence: changeSequence, agent_run_id: 'team-1::code_reviewer', status, trigger: null, tool_name: null,
-    error_message: null, error_details: null, background_tasks_running: 0, recoverableBlock: null,
+    error_message: null, error_details: null, background_tasks_running: 0, last_turn_failed: false, recoverableBlock: null,
   });
   const toastTexts = () => useToasts().toasts.value.map((toast) => toast.message);
   const settle = async () => { await flushPromises(); await nextTick(); };

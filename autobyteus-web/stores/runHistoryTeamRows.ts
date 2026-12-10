@@ -18,6 +18,8 @@ const projectConfiguredRows = (input: {
   summary: string;
   lastActivityAt: string;
   statusByAgentRunId: ReadonlyMap<string, AgentStatus>;
+  /** Each member's open failure (autobyteus-83); absent is none. */
+  lastTurnFailedByAgentRunId: ReadonlyMap<string, boolean>;
   workspaceByAgentRunId: ReadonlyMap<string, string | null>;
 }): TeamMemberTreeRow[] => input.members.map((member): TeamMemberTreeRow => {
   const currentStatus = normalizeAgentRuntimeStatus(
@@ -35,6 +37,7 @@ const projectConfiguredRows = (input: {
     summary: input.summary,
     lastActivityAt: input.lastActivityAt,
     currentStatus,
+    lastTurnFailed: input.lastTurnFailedByAgentRunId.get(member.agent_run_id) ?? false,
     isActive: isActiveStatus(currentStatus),
     deleteLifecycle: 'READY',
     children: [],
@@ -60,6 +63,7 @@ export const buildTeamRowsFromHistoryItem = (team: TeamRunHistoryItem): TeamMemb
       member.agentRunId,
       normalizeAgentRuntimeStatus(member.status),
     ])),
+    lastTurnFailedByAgentRunId: new Map(team.members.map((member) => [member.agentRunId, member.lastTurnFailed === true])),
     workspaceByAgentRunId: mapFromHistory(
       team.members,
       (member) => member.agentRunId,
@@ -84,6 +88,7 @@ export const buildTeamRowsFromContext = (
       entry.agentRunId,
       normalizeAgentRuntimeStatus(entry.agentContext.state.currentStatus),
     ])),
+    lastTurnFailedByAgentRunId: new Map(entries.map((entry) => [entry.agentRunId, entry.agentContext.state.lastTurnFailed === true])),
     workspaceByAgentRunId: new Map(entries.map((entry) => [
       entry.agentRunId,
       entry.agentContext.config.workspaceMetadata?.workspaceRootPath

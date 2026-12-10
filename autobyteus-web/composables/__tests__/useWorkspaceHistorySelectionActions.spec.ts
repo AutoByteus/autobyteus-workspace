@@ -18,6 +18,7 @@ const buildTeamMemberRow = (
   summary: '',
   lastActivityAt: '2026-05-17T00:00:00.000Z',
   currentStatus: AgentStatus.Offline,
+  lastTurnFailed: false,
   isActive: false,
   deleteLifecycle: 'READY',
   children: [],

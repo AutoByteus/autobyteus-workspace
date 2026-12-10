@@ -56,7 +56,7 @@ export type DemoSendAck = {
 
 /** The agent's status as the node's status payload carries it. */
 export const statusPayload = (world: DemoWorld, agent: DemoAgent, status: DemoStatus = agent.status) => ({
-  recoverableBlock: null, status, background_tasks_running: status === 'offline' ? 0 : backgroundTasksRunningOf(world, agent),
+  recoverableBlock: null, status, background_tasks_running: status === 'offline' ? 0 : backgroundTasksRunningOf(world, agent), last_turn_failed: false,
   trigger: null, tool_name: null, error_message: null, error_details: null,
 });
 

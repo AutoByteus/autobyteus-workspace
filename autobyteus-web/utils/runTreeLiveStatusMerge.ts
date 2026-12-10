@@ -15,6 +15,7 @@ interface LiveStatusOverlay {
 interface LiveRunContext {
   state: {
     currentStatus: AgentStatus;
+    lastTurnFailed: boolean;
     conversation: Conversation;
     pendingMessages: readonly UserMessage[];
   };
@@ -52,6 +53,8 @@ export const mergeHistoryRowWithContext = (
   return {
     ...row,
     ...overlay,
+    // The open failure travels with the status the context holds (autobyteus-83).
+    lastTurnFailed: context.state.lastTurnFailed === true,
     ...(liveSummary ? { summary: liveSummary } : {}),
     lastActivityAt,
   };

@@ -139,6 +139,7 @@ export class AgentRunCollaborationStreamingService {
       useRunTreeStore().streamSnapshot(this.treeRef, message.payload.rows)
       return
     }
+    if (message.type === 'CONTINUE_TURN_RESULT') throw new Error('An Agent collaboration Continue answer arrived for a command this view never sends.')
     if (message.type === 'AGENT_COMMAND_ACK') throw new Error('An Agent collaboration acknowledgement arrived for a command this view never sends.')
     if (message.type === 'ROOT_EXECUTION_EVENT') {
       if (message.payload.root_subject_kind !== 'agent') throw new Error('Agent collaboration stream supplied a foreign event.')

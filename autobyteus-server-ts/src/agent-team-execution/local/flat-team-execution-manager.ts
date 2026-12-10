@@ -388,7 +388,7 @@ export class FlatTeamExecutionManager {
       })),
       details: createTeamAgentStatusDetails({ status: "offline", backgroundTasksRunning: 0,
         // Offline is liveness; the member's latest failure may still be open in its file (autobyteus-83).
-        lastTurnFailed: turnFailedOf("offline", this.memberLocator.getMemoryDir(this.context.memberMemoryPlacement, agentRunId)) }),
+        lastTurnFailed: () => turnFailedOf("offline", this.memberLocator.getMemoryDir(this.context.memberMemoryPlacement, agentRunId)) }),
     });
   }
 

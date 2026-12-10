@@ -36,6 +36,7 @@ import { teamWorkspaceContextViewOf } from '~/services/teamExecution/teamWorkspa
 import type { RunTreeOpenTargetDto, RunTreeRowDto } from '@autobyteus/collaboration-stream-contracts'
 import { treeRowOfAgent } from '~/utils/runTree/runTreeAgents'
 import { isTeamRow } from '~/utils/runTree/runTreeDisplayRows'
+import type { ContinueTurnSwitchTo } from '~/services/runContinuation/continueTurnTypes'
 
 const MAX_CONFIG_READ_ATTEMPTS = 3
 
@@ -384,11 +385,18 @@ export const useAgentOrgContextsStore = defineStore('agentOrgContexts', () => {
       }
       return service
     }
-    const capability: WorkspaceAccess = access === 'continuable' ? { access, continuation: { send } }
+    // A stopped Org's Continue restores it like a message does: the stream is open in its stored mode and takes the command.
+    const continueTurn = async (turnId: string, switchTo: ContinueTurnSwitchTo | null): Promise<void> => {
+      const service = services.get(id)
+      if (!service || contexts.value[id]?.getAgentContext(agentRunId) !== target.context) throw new Error('AgentOrg Continue target is stale.')
+      service.continueTurn(agentRunId, turnId, switchTo)
+    }
+    const capability: WorkspaceAccess = access === 'continuable' ? { access, continuation: { send, continueTurn } }
       : access === 'live' ? { access, interaction: {
         send,
         interrupt: () => orgInterruptOutcome(liveService(), agentRunId),
         decideTool: (invocationId, approved, reason) => liveService().decideTool(agentRunId, invocationId, approved, reason),
+        continueTurn,
       } } : { access: 'read_only' }
     return Object.freeze({ ...target, ...capability })
   }

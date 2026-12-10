@@ -2,7 +2,7 @@
   <div class="flex min-h-0 flex-1 flex-col" data-test="existing-run-settings" :data-state="stateKey">
     <div class="flex-1 overflow-y-auto px-4 py-5">
       <div class="mx-auto max-w-2xl">
-        <RunSubjectHeader :kind="headerKind" :name="headerName" :status="headerActive ? 'active' : 'stopped'">
+        <RunSubjectHeader :kind="headerKind" :name="headerName" :status="subjectFailed ? 'error' : headerActive ? 'active' : 'stopped'">
           <!-- REQ-014: a running run has a small red stop icon right after its status; on a copy it stops that copy. -->
           <button
             v-if="headerStop"
@@ -185,6 +185,8 @@ const props = withDefaults(defineProps<{
   showGroup?: boolean
   /** The subject is running (a copy: that copy, or its Team copy; otherwise the run). */
   subjectActive?: boolean
+  /** The shown agent's status is Error: a live agent in error, or a stopped run whose latest turn failed (autobyteus-83). */
+  subjectFailed?: boolean
   /** A hub with open copies: say where their settings are. */
   copiesHint?: boolean
   /** A copy's own locks say whether its model can change. */

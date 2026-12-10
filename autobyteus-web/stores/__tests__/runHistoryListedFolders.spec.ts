@@ -31,7 +31,7 @@ const agentGroup = (root: string, runId: string): RunHistoryWorkspaceGroup => ({
   workspaceRootPath: root,
   workspaceName: root.split('/').at(-1)!,
   agentDefinitions: [{ agentDefinitionId: 'writer', agentName: 'Writer', runs: [{
-    runId, summary: 'Notes', createdAt: timestamp, lastActivityAt: timestamp, status: AgentStatus.Offline, isActive: false,
+    runId, summary: 'Notes', createdAt: timestamp, lastActivityAt: timestamp, status: AgentStatus.Offline, lastTurnFailed: false, isActive: false,
   }] }],
   teamDefinitions: [],
 });

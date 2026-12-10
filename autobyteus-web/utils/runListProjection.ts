@@ -60,6 +60,7 @@ const historyRow = (run: RunHistoryWorkspaceGroup['agentDefinitions'][number]['r
     summary: resolveStoredTitleSummary(run.summary) ?? '',
     lastActivityAt: run.lastActivityAt,
     currentStatus,
+    lastTurnFailed: run.lastTurnFailed === true,
     lastKnownStatus: runStatusOf(currentStatus).lastKnownStatus,
     isActive: run.isActive,
     hasCollaboration: run.hasCollaboration === true,
@@ -97,6 +98,7 @@ const agentEntries = (sources: RunListSources): RunListEntry[] => {
     const currentStatus = normalizeAgentRuntimeStatus(context.state.currentStatus);
     const run: RunTreeRow = {
       runId, summary: localRunSummary(context.state, name), ...runStatusOf(currentStatus), currentStatus,
+      lastTurnFailed: context.state.lastTurnFailed === true,
       // Not in the history yet: its creation, until the next read gives the server's last activity.
       lastActivityAt: conversation.createdAt || new Date().toISOString(), source: 'local', isDraft: false,
     };

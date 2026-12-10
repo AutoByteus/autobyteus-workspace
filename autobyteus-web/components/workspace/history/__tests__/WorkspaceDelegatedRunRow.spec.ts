@@ -10,7 +10,7 @@ vi.mock('@iconify/vue', () => ({ Icon: { props: ['icon'], template: '<span :data
 const row = (overrides: Partial<RunHistoryDelegatedRunRow> = {}): RunHistoryDelegatedRunRow => ({
   kind: 'delegated_run', delegatedRunKind: 'task_agent', rowKey: 'agent:worker-run', teamRunId: 'host-run',
   memberAddress: '/release_notes_writer', agentRunId: 'worker-run', teamRunIdForNode: null, memberKind: 'agent',
-  displayName: 'release notes writer', currentStatus: AgentStatus.Idle, delegatedBy: 'manager', depth: 0, hasChildren: false,
+  displayName: 'release notes writer', currentStatus: AgentStatus.Idle, lastTurnFailed: false, delegatedBy: 'manager', depth: 0, hasChildren: false,
   ...overrides,
 });
 const teamRow = () => row({

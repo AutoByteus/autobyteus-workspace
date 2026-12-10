@@ -95,26 +95,24 @@ describe('agentStatusHandler', () => {
     'Individual quota reached for this model. Resets in 3h28m50s.',
     'Workspace service temporarily unavailable. Try again later.',
     '<script>alert("runtime")</script> Read limit reached. token=<redacted>',
-  ])('preserves actual runtime text and prior completed work in the terminal error segment: %s', (message) => {
+  ])('a turn-terminal error adds no row of its own (the failure card carries the runtime text, autobyteus-83) and keeps prior completed work: %s', (message) => {
     const completedTool = { type: 'tool_call', invocationId: 'completed-tool', status: 'success', result: 'saved', logs: [] };
     mockContext.conversation.messages.push({ type: 'ai', segments: [completedTool], isComplete: false });
     handleError({ occurred_at: '2026-11-23T16:55:09.697Z', message, code: 'AGY_TURN_ERROR', turn_id: 'turn-1', error_scope: 'turn', error_effect: 'terminal' }, mockContext);
-    expect(mockContext.conversation.messages[0].segments).toEqual([
-      completedTool, { type: 'error', code: 'AGY_TURN_ERROR', message },
-    ]);
+    expect(mockContext.conversation.messages[0].segments).toEqual([completedTool]);
     expect(completedTool).toMatchObject({ status: 'success', result: 'saved' });
     expect(mockContext.conversation.messages[0].isComplete).toBe(true);
   });
 
   describe('handleAgentStatus', () => {
     it('updates currentStatus', () => {
-      const payload: AgentStatusPayload = { status: 'running', background_tasks_running: 0 };
+      const payload: AgentStatusPayload = { status: 'running', background_tasks_running: 0 , last_turn_failed: false};
       handleAgentStatus(payload, mockContext);
       expect(mockContext.state.currentStatus).toBe(AgentStatus.Running);
     });
 
     it('sets submissionPending to false when status is Idle', () => {
-      const payload: AgentStatusPayload = { status: 'idle', background_tasks_running: 0 };
+      const payload: AgentStatusPayload = { status: 'idle', background_tasks_running: 0 , last_turn_failed: false};
       handleAgentStatus(payload, mockContext);
       expect(mockContext.submissionPending).toBe(false);
     });
@@ -123,7 +121,7 @@ describe('agentStatusHandler', () => {
       const aiMsg = { type: 'ai', isComplete: false };
       mockContext.conversation.messages.push(aiMsg);
       
-      const payload: AgentStatusPayload = { status: 'idle', background_tasks_running: 0 };
+      const payload: AgentStatusPayload = { status: 'idle', background_tasks_running: 0 , last_turn_failed: false};
       handleAgentStatus(payload, mockContext);
       
       expect(aiMsg.isComplete).toBe(true);
@@ -137,7 +135,7 @@ describe('agentStatusHandler', () => {
         const aiMsg = { type: 'ai', isComplete: false, segments: [textSegment] };
         mockContext.conversation.messages.push(aiMsg);
 
-        handleAgentStatus({ status, background_tasks_running: 0 }, mockContext);
+        handleAgentStatus({ status, background_tasks_running: 0, last_turn_failed: false }, mockContext);
 
         expect(getStreamSegmentIdentity(textSegment)?.presentationComplete).toBe(true);
         expect(aiMsg.isComplete).toBe(true);

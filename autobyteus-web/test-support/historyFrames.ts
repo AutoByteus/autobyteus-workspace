@@ -36,6 +36,19 @@ export const historyFrame = {
     ({ type: 'SYSTEM_TASK_NOTIFICATION', payload: {
       sender_id: input.senderId, content: input.content, message_id: input.messageId, turn_id: input.turnId ?? null, occurred_at: at(input.ts),
     } }),
+  /** A turn that ended with an error and without an answer (autobyteus-83): the failure frame, before the error that ends the turn. */
+  turnFailed: (input: { turnId: string; code?: string; message?: string; errorKind?: 'usage_limit' | null; runtimeKind?: string; model?: string; ts?: number }): HistoryFrame => ({
+    type: 'TURN_FAILED', payload: {
+      turn_id: input.turnId, code: input.code ?? 'CODEX_USAGE_LIMIT', message: input.message ?? 'You have hit your usage limit.',
+      error_kind: input.errorKind === undefined ? 'usage_limit' : input.errorKind, runtime_kind: input.runtimeKind ?? 'codex_app_server',
+      llm_model_identifier: input.model ?? 'gpt-5.5', occurred_at: at(input.ts),
+    } }),
+  /** An error frame: a turn's diagnostic or terminal error, or the runtime's. */
+  error: (input: { code?: string; message?: string; scope: 'turn' | 'runtime' | null; effect: 'diagnostic' | 'terminal' | null; turnId?: string | null; ts?: number }): HistoryFrame => ({
+    type: 'ERROR', payload: {
+      code: input.code ?? 'CODEX_USAGE_LIMIT', message: input.message ?? 'You have hit your usage limit.', error_scope: input.scope,
+      error_effect: input.effect, turn_id: input.turnId ?? null, occurred_at: at(input.ts),
+    } }),
   /** One of the agent's stored rows: its text or reasoning, opened, written and closed. */
   segment: (input: { turnId: string; id: string; content: string; type?: 'text' | 'reasoning'; ts?: number }): HistoryFrame[] => {
     const segmentType = input.type ?? 'text';

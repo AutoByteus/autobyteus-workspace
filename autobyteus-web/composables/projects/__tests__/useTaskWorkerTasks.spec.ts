@@ -16,7 +16,7 @@ import type { TaskWorkerTask } from '~/types/project'
 const transient = (delegatedRunKind: RunHistoryDelegatedRunRow['delegatedRunKind'], ids: { agentRunId?: string; teamRunIdForNode?: string }): RunHistoryDelegatedRunRow => ({
   kind: 'delegated_run', delegatedRunKind, teamRunId: 'host', memberAddress: '/x', agentRunId: ids.agentRunId ?? null,
   teamRunIdForNode: ids.teamRunIdForNode ?? null, rowKey: `${delegatedRunKind}:${ids.agentRunId ?? ids.teamRunIdForNode}`, memberKind: 'agent',
-  displayName: 'copy', depth: 1, hasChildren: false, currentStatus: null, delegatedBy: null,
+  displayName: 'copy', depth: 1, hasChildren: false, currentStatus: null, lastTurnFailed: false, delegatedBy: null,
 })
 const agentRow = transient('task_agent', { agentRunId: 'a1' })
 const teamRow = transient('task_team', { teamRunIdForNode: 't1', agentRunId: 'lead' })

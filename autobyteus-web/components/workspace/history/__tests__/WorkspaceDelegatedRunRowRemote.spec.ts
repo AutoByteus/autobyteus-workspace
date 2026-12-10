@@ -20,11 +20,11 @@ type Remote = NonNullable<RunHistoryDelegatedRunRow['remote']>;
 const teamRow = (overrides: Partial<RunHistoryDelegatedRunRow> = {}, remote: Partial<Remote> = {}): RunHistoryDelegatedRunRow => ({
   kind: 'delegated_run', delegatedRunKind: 'task_team', rowKey: 'peer_team:marketing-run', teamRunId: 'manager-run',
   memberAddress: '/marketing_team', agentRunId: null, teamRunIdForNode: 'marketing-run', memberKind: 'agent_team',
-  displayName: 'marketing team', currentStatus: null, delegatedBy: 'manager', depth: 0, hasChildren: true,
+  displayName: 'marketing team', currentStatus: null, lastTurnFailed: false, delegatedBy: 'manager', depth: 0, hasChildren: true,
   remote: { runId: 'marketing-run', nodeName: 'docker', reachable: null, title: null, ...remote }, ...overrides,
 });
 const stateTold = (runId: string) => useRunStatusStore().apply({ type: 'RUN_STATE_CHANGED',
-  payload: { kind: 'agent_team', runId, answer: 'unreachable', lastActivityAt: null, node: 'docker', status: null, backgroundTasksRunning: 0 } });
+  payload: { kind: 'agent_team', runId, answer: 'unreachable', lastActivityAt: null, node: 'docker', status: null, backgroundTasksRunning: 0 , lastTurnFailed: false} });
 
 describe('WorkspaceDelegatedRunRow for a run another node runs', () => {
   beforeEach(() => {
@@ -64,7 +64,7 @@ describe('WorkspaceDelegatedRunRow for a run another node runs', () => {
     const wrapper = mount(WorkspaceDelegatedRunRow, { props: { row: teamRow({}, { reachable: false }), hasChildren: true } });
     await wrapper.get('[data-test="workspace-remote-run-retry"]').trigger('click');
     await wrapper.setProps({ row: teamRow({}, { reachable: true, title: 'Back again' }) });
-    useRunStatusStore().apply({ type: 'RUN_STATE_CHANGED', payload: { kind: 'agent_team', runId: 'marketing-run', answer: 'ok', lastActivityAt: null, node: null, status: 'idle', backgroundTasksRunning: 0 } });
+    useRunStatusStore().apply({ type: 'RUN_STATE_CHANGED', payload: { kind: 'agent_team', runId: 'marketing-run', answer: 'ok', lastActivityAt: null, node: null, status: 'idle', backgroundTasksRunning: 0 , lastTurnFailed: false} });
     await wrapper.vm.$nextTick();
     expect(wrapper.find('[data-test="workspace-remote-run-checking"]').exists()).toBe(false);
     expect(wrapper.find('[data-test="workspace-remote-run-error"]').exists()).toBe(false);

@@ -42,6 +42,7 @@ import { commitRecentEventMonitorEffect } from '~/services/eventMonitor/recentEv
 import { useRunHistoryStore } from '~/stores/runHistoryStore';
 import { useActiveContextStore } from '~/stores/activeContextStore';
 import { toRaw } from 'vue';
+import { handleContinueTurnResult, handleTurnFailed } from './handlers/turnFailureHandler';
 
 export type AgentStreamProjectionTarget =
   | { kind: 'standalone'; context: AgentContext; runId: string }
@@ -182,6 +183,14 @@ export const foldAgentFrame = (
     }
     case 'TURN_INTERRUPTED': {
       const effect = handleTurnInterrupted(message.payload, context);
+      return conversationResult(effect !== 'NONE', effect);
+    }
+    case 'TURN_FAILED': {
+      const effect = handleTurnFailed(message.payload, context);
+      return conversationResult(effect !== 'NONE', effect);
+    }
+    case 'CONTINUE_TURN_RESULT': {
+      const effect = handleContinueTurnResult(message.payload, context);
       return conversationResult(effect !== 'NONE', effect);
     }
     case 'ASSISTANT_COMPLETE': {

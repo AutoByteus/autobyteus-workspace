@@ -30,6 +30,16 @@ export const resolveTeamStatus = (
 };
 
 /**
+ * What a Team row shows over its members' shown statuses (autobyteus-83 SR-008): the Team rule stays as it is
+ * (busy > background > error > idle > offline), applied to the members' displayed statuses. A member that is Offline with its
+ * failure open reads Error, which ranks above idle and offline and below running, so the Team reads Error exactly when
+ * `anyMemberLastTurnFailed` and its own status is idle or offline. Liveness keeps reading the raw run state.
+ */
+export const displayedTeamStatus = (teamStatus: TeamStatus, anyMemberLastTurnFailed: boolean): TeamStatus => (
+  anyMemberLastTurnFailed && (teamStatus === AgentStatus.Idle || teamStatus === AgentStatus.Offline) ? AgentStatus.Error : teamStatus
+);
+
+/**
  * A Team row's activity (autobyteus-448 DEC-004): busy > background > error > idle > offline. A Team that is not busy
  * and whose own agents have background tasks running (their sum) shows them, even when one of its agents failed.
  */

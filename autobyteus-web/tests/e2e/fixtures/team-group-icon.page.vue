@@ -61,7 +61,7 @@ const rows: RunHistoryDelegatedRunRow[] = ['Delegated Team', 'Collaborator Team'
   kind: 'delegated_run', delegatedRunKind: index === 3 ? 'task_agent' : 'task_team',
   rowKey: `preview-${index}`, teamRunId: 'preview-host', memberAddress: `/preview_${index}`, agentRunId: index === 3 ? 'preview-agent' : null,
   teamRunIdForNode: index === 3 ? null : `preview-team-${index}`, memberKind: index === 3 ? 'agent' : 'agent_team',
-  displayName: name, currentStatus: index === 3 ? AgentStatus.Idle : null, delegatedBy: index === 1 ? null : 'manager',
+  displayName: name, currentStatus: index === 3 ? AgentStatus.Idle : null, lastTurnFailed: false, delegatedBy: index === 1 ? null : 'manager',
   opensOnAppear: index === 1, depth: 0, hasChildren: index < 2,
 }));
 const expanded = reactive(Object.fromEntries(rows.map(row => [row.rowKey, true])));
@@ -101,7 +101,7 @@ treeState.toggleAgentOrgDefinition('preview', 'org-definition'); treeState.toggl
 const state = { ...treeState, agentOrgContextFor: () => null, isAgentOrgTerminating: () => false, isAgentOrgDeleting: () => false, isAgentOrgArchiving: () => false, agentOrgTerminationError: () => null } as any;
 const actions = { onInspectAgentOrgExecution: () => inspections.value++, onSelectAgentOrgMember: () => selections.value++ } as any;
 const avatars = { showOrgAvatar: () => false, getOrgAvatarUrl: () => '', onOrgAvatarError: () => {} };
-const worker: TaskRootView = { kind: 'team', recipientAddress: '/software_engineering_team', displayName: 'software engineering team', ingressAgentRunId: 'preview-worker', teamRunId: 'preview-team', delegatingRun: { kind: 'agent', runId: 'preview-host' }, topRun: { kind: 'agent', runId: 'preview-host' }, openTarget: { runKind: 'agent', runId: 'worker-run', agentRunId: 'worker-run' }, start: 'started', startError: null, closed: false, status: 'idle' };
+const worker: TaskRootView = { kind: 'team', recipientAddress: '/software_engineering_team', displayName: 'software engineering team', ingressAgentRunId: 'preview-worker', teamRunId: 'preview-team', delegatingRun: { kind: 'agent', runId: 'preview-host' }, topRun: { kind: 'agent', runId: 'preview-host' }, openTarget: { runKind: 'agent', runId: 'worker-run', agentRunId: 'worker-run' }, start: 'started', lastTurnFailed: false, startError: null, closed: false, status: 'idle' };
 const memory = { latestMemoryAt: null, hasWorkJournal: true, hasRawTraces: false, hasRawArchive: false };
 const configured: CollaborationMemoryGroup = { teamRunId: 'configured', address: '/review_team', displayName: 'Review Team', kind: 'CONFIGURED_TEAM', startedAt: null };
 const task: CollaborationMemoryGroup = { ...configured, teamRunId: 'task', kind: 'TASK_TEAM' };

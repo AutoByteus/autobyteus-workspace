@@ -1,0 +1,125 @@
+# IMP-01 (PRB-002 on the merged base, before any change)
+# Command: env -i PATH=$PATH HOME=<temp> node tickets/in-progress/turn-failure-error-and-continue/probes/prb-002-*.mjs <worktree>/autobyteus-server-ts <worktree>/autobyteus-server-ts/tests/fixtures/codex-usage-limit-app-server.mjs <worktree>/autobyteus-server-ts
+# Commit: 89b289b5c6 (origin/personal 211d405d3e + 30 commits merged, no source change of this ticket)
+# Environment: Linux (uid 0, container), node v22.23.5, built server (pnpm -C autobyteus-server-ts build)
+# Date: 2026-12-10T14:09Z
+# Look for: PRB-001 laterSnapshotFrames/historyFrameTypes end with TURN_COMPLETED, historyHasError false, three live ERROR frames; PRB-002 teamStreamCarriesUsageLimitText false, laterTeamSnapshotHasUsageLimit false
+
+{
+  "root": "/tmp/prb002-H9zIzm",
+  "teamRunId": "prb002_5674a9_44a74ba861754f6aabf4c9ae589477a3",
+  "operator": "operator_a8a1f4_a9d0178e3ee84564bc56ba3bac294a11",
+  "teamStreamCarriesUsageLimitText": false,
+  "teamStreamFrames": [
+    {
+      "type": "CONNECTED"
+    },
+    {
+      "type": "RUN_TREE_SNAPSHOT"
+    },
+    {
+      "type": "TEAM_RUN_LIFECYCLE"
+    },
+    {
+      "type": "AGENT_STATUS",
+      "member": "operator_a8a1f4_a9d0178e3ee84564bc56ba3bac294a11",
+      "status": "initializing"
+    },
+    {
+      "type": "AGENT_STATUS",
+      "member": "operator_a8a1f4_a9d0178e3ee84564bc56ba3bac294a11",
+      "status": "initializing"
+    },
+    {
+      "type": "MEMBER_INPUT_MESSAGE"
+    },
+    {
+      "type": "AGENT_STATUS",
+      "member": "operator_a8a1f4_a9d0178e3ee84564bc56ba3bac294a11",
+      "status": "initializing"
+    },
+    {
+      "type": "AGENT_STATUS",
+      "member": "operator_a8a1f4_a9d0178e3ee84564bc56ba3bac294a11",
+      "status": "running"
+    },
+    {
+      "type": "AGENT_STATUS",
+      "member": "operator_a8a1f4_a9d0178e3ee84564bc56ba3bac294a11",
+      "status": "running"
+    },
+    {
+      "type": "AGENT_STATUS",
+      "member": "operator_a8a1f4_a9d0178e3ee84564bc56ba3bac294a11",
+      "status": "error"
+    },
+    {
+      "type": "AGENT_STATUS",
+      "member": "operator_a8a1f4_a9d0178e3ee84564bc56ba3bac294a11",
+      "status": "error"
+    },
+    {
+      "type": "AGENT_STATUS",
+      "member": "operator_a8a1f4_a9d0178e3ee84564bc56ba3bac294a11",
+      "status": "error"
+    },
+    {
+      "type": "AGENT_STATUS",
+      "member": "operator_a8a1f4_a9d0178e3ee84564bc56ba3bac294a11",
+      "status": "error"
+    }
+  ],
+  "statusOverTime": [
+    {
+      "t": 0,
+      "frames": [
+        {
+          "type": "CONNECTED"
+        },
+        {
+          "type": "AGENT_STATUS",
+          "status": "error"
+        }
+      ],
+      "snapshotTypes": [
+        "SYSTEM_INSTRUCTIONS_SUPPLIED",
+        "TURN_STARTED",
+        "USER_MESSAGE",
+        "TURN_COMPLETED"
+      ]
+    },
+    {
+      "t": 20,
+      "frames": [
+        {
+          "type": "CONNECTED"
+        },
+        {
+          "type": "AGENT_STATUS",
+          "status": "error"
+        }
+      ],
+      "snapshotTypes": [
+        "SYSTEM_INSTRUCTIONS_SUPPLIED",
+        "TURN_STARTED",
+        "USER_MESSAGE",
+        "TURN_COMPLETED"
+      ]
+    }
+  ],
+  "laterTeamFrames": [
+    {
+      "type": "CONNECTED"
+    },
+    {
+      "type": "TEAM_EXECUTION_VIEW_SNAPSHOT"
+    },
+    {
+      "type": "RUN_TREE_SNAPSHOT"
+    },
+    {
+      "type": "TEAM_RUN_LIFECYCLE"
+    }
+  ],
+  "laterTeamSnapshotHasUsageLimit": false
+}

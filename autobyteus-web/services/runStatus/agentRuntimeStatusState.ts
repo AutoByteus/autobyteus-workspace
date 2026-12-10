@@ -46,12 +46,14 @@ export const applyLiveAgentStatusEvent = (
   const block = context.state.inputProjection ? context.state.recoverableBlock : payload.recoverableBlock ?? null;
   const nextStatus = block && block.state !== 'recovering' ? AgentStatus.Error : normalizeAgentRuntimeStatus(payload.status);
   const backgroundTasksRunning = backgroundTasksRunningOf(payload.background_tasks_running);
+  const lastTurnFailed = payload.last_turn_failed === true;
   const previousStatus = context.state.currentStatus;
   const changed = previousStatus !== nextStatus || context.submissionPending
-    || context.state.backgroundTasksRunning !== backgroundTasksRunning;
+    || context.state.backgroundTasksRunning !== backgroundTasksRunning || context.state.lastTurnFailed !== lastTurnFailed;
   context.state.recoverableBlock = block;
   context.state.currentStatus = nextStatus;
   context.state.backgroundTasksRunning = backgroundTasksRunning;
+  context.state.lastTurnFailed = lastTurnFailed;
   context.submissionPending = false;
   endRunTasksOnOffline(context.state, previousStatus);
   return changed;
@@ -60,7 +62,7 @@ export const applyLiveAgentStatusEvent = (
 export const applyMemberOrHistoryStatusSnapshot = (
   target: RuntimeStatusTarget,
   status: string | AgentStatus | null | undefined,
-  options: { preserveCurrentStatus?: boolean } = {},
+  options: { preserveCurrentStatus?: boolean; lastTurnFailed?: boolean } = {},
 ): void => {
   if (options.preserveCurrentStatus === true) {
     return;
@@ -69,6 +71,8 @@ export const applyMemberOrHistoryStatusSnapshot = (
   const previousStatus = state.currentStatus;
   const next = normalizeAgentRuntimeStatus(status);
   state.currentStatus = next;
+  // A history status carries the open failure beside it (autobyteus-83); none when the list item did not say.
+  state.lastTurnFailed = options.lastTurnFailed === true;
   // A history status carries no count: a live run's comes with its stream's status; an offline run has none.
   if (next === AgentStatus.Offline) state.backgroundTasksRunning = 0;
   endRunTasksOnOffline(state, previousStatus);
@@ -93,6 +97,8 @@ export const applyOfflineOrTerminalCleanup = (
 export const initializeRuntimeStatusState = (
   state: AgentRunState,
   status: string | AgentStatus | null | undefined = AgentStatus.Offline,
+  lastTurnFailed = false,
 ): void => {
   state.currentStatus = normalizeAgentRuntimeStatus(status, AgentStatus.Offline);
+  state.lastTurnFailed = lastTurnFailed;
 };

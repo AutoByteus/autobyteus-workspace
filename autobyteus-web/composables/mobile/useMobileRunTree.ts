@@ -15,7 +15,7 @@ import { AgentStatus } from '~/types/agent/AgentStatus';
 import { taskWorkerTaskLabel } from '~/utils/projects/taskText';
 import type { RunListEntry } from '~/utils/runListProjection';
 import { isTeamRow } from '~/utils/runTree/runTreeDisplayRows';
-import { resolveTeamStatus } from '~/utils/workspaceTeamAggregateStatus';
+import { displayedTeamStatus, resolveTeamStatus } from '~/utils/workspaceTeamAggregateStatus';
 import {
   buildMobileRunListRows,
   openAgentRunIdOf,
@@ -79,10 +79,10 @@ export function useMobileRunTree() {
   /** Each row's status is its own run's (SR-083, G-A4); an Org's mounted team's is its members', as the Org reports them. */
   const statusOf = (row: RunTreeRowDto, id: string): AgentStatus | string | null => {
     if (row.kind === 'team' || row.kind === 'peer_team') return runStatus.runStateOf({ kind: 'agent_team', runId: id })?.status ?? null;
-    if (row.kind === 'org_team') return resolveTeamStatus(row.statusIds.map((agentRunId) => runStatus.statusOf(agentRunId)), true);
+    if (row.kind === 'org_team') return displayedTeamStatus(resolveTeamStatus(row.statusIds.map((agentRunId) => runStatus.statusOf(agentRunId)), true), runStatus.treeRowLastTurnFailedOf(row, id));
     return runStatus.statusOf(id);
   };
-  const sources = { treeRows: (entry: RunListEntry) => trees.rowsOf(treeRefOf(entry)), statusOf, backgroundTasksOf: runStatus.treeRowBackgroundTasksOf, isTreeRowExpanded };
+  const sources = { treeRows: (entry: RunListEntry) => trees.rowsOf(treeRefOf(entry)), statusOf, turnFailedOf: runStatus.treeRowLastTurnFailedOf, backgroundTasksOf: runStatus.treeRowBackgroundTasksOf, isTreeRowExpanded };
 
   // The listed Task workers' current Tasks (the desktop's second line; summaries only, no locating on the phone).
   const { taskOf } = useTaskWorkerTasks(() => runListStore.shownEntries.flatMap((entry) => treeDisplayRowsOf(entry, sources).map((display) => display.row)));

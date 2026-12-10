@@ -21,7 +21,7 @@ import {
   type CollaborationMemberExecutionIdentity,
 } from "../../agent-collaboration/execution/domain/root-execution-identity.js";
 import type { PreparedLocalExecutionTermination } from "../../agent-collaboration/execution/domain/prepared-local-execution-termination.js";
-import { createTeamAgentStatusSnapshot } from "../domain/team-agent-status.js";
+import { createTeamAgentStatusDetails, createTeamAgentStatusSnapshot } from "../domain/team-agent-status.js";
 import type { TeamRunAgentNode } from "../domain/team-run-config.js";
 import type { TeamRunContext } from "../domain/team-run-context.js";
 import type { FlatAgentExecutionContext, ConfiguredMemberActivationMode, FlatTeamExecutionContext } from "../local/flat-team-execution-context.js";
@@ -59,13 +59,18 @@ export class FlatTeamAgentExecutionHandle implements RetainedAgentExecutionContr
   getInputStateSnapshots() { return this.handle?.getInputStateSnapshots() ?? []; }
   getLeafAgentStatusSnapshots() {
     const status = this.handle?.getStatusSnapshot();
+    // The open-failure flag is read when a client path asks for it (a not-live member's is a file read); the liveness
+    // readers of these snapshots ask for `status` only. Fields are named, not spread: a spread would read the flag now.
     return [createTeamAgentStatusSnapshot({
       execution: this.identity(),
-      details: status ? { ...status.details, toolName: null, errorDetails: null } : {
+      details: createTeamAgentStatusDetails(status ? {
+        status: status.details.status, backgroundTasksRunning: status.details.backgroundTasksRunning,
+        lastTurnFailed: () => status.details.lastTurnFailed, trigger: status.details.trigger,
+        errorMessage: status.details.errorMessage, recoverableBlock: status.details.recoverableBlock,
+      } : {
         // No execution yet: offline (liveness); its latest failure may still be open in its file (autobyteus-83).
-        status: "offline", backgroundTasksRunning: 0, lastTurnFailed: turnFailedOf("offline", this.memoryDir()),
-        trigger: null, toolName: null, errorMessage: null, errorDetails: null, recoverableBlock: null,
-      },
+        status: "offline", backgroundTasksRunning: 0, lastTurnFailed: () => turnFailedOf("offline", this.memoryDir()),
+      }),
     })];
   }
   async getOrCreateAgentRun(): Promise<AgentRun> { return (await this.getHandle()).getOrCreateAgentRun(); }

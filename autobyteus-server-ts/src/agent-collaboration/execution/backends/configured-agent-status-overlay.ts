@@ -37,7 +37,8 @@ export class ConfiguredAgentStatusOverlay {
     return createCollaborationAgentStatusSnapshot({
       execution: this.identity,
       status: current.status, backgroundTasksRunning: current.background_tasks_running,
-      lastTurnFailed: current.last_turn_failed,
+      // Read when a client path asks: a member without a run reads its file (liveness readers ask for `status` only).
+      lastTurnFailed: () => current.last_turn_failed,
       recoverableBlock: current.recoverableBlock ?? null,
     });
   }

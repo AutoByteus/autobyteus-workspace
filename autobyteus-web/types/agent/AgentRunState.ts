@@ -44,6 +44,12 @@ export class AgentRunState {
   public currentStatus: AgentStatus = AgentStatus.Offline;
   /** Background tasks the agent has running, from its status (autobyteus-448); work beyond its turn. */
   public backgroundTasksRunning = 0;
+  /**
+   * The agent's latest turn failed and the failure is still open (autobyteus-83), beside `currentStatus`: it is read only
+   * while `currentStatus` is Offline (a stopped run that failed reads Error, `displayedRunStatus`); liveness keeps reading
+   * the raw status, where Offline always means "not live". A live agent repeats `currentStatus === Error`.
+   */
+  public lastTurnFailed = false;
   public conversation: Conversation;
   public agent_tool_invocation_counts = new Map<string, number>();
   public recoverableBlock: CompactionRecoveryBlockDto | null = null;

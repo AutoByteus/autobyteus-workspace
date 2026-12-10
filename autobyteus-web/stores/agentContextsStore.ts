@@ -182,6 +182,8 @@ export const useAgentContextsStore = defineStore('agentContexts', {
       config: AgentRunConfig;
       conversation: Conversation;
       status?: AgentStatus;
+      /** The run's latest turn failed and the failure is open (autobyteus-83); read only while `status` is Offline. */
+      lastTurnFailed?: boolean;
       preserveCurrentStatus?: boolean;
     }): AgentContext {
       const existing = this.runs.get(options.runId);
@@ -197,12 +199,13 @@ export const useAgentContextsStore = defineStore('agentContexts', {
         existing.state.resetEventMonitorPresentationRevision();
         applyMemberOrHistoryStatusSnapshot(existing, nextStatus, {
           preserveCurrentStatus: options.preserveCurrentStatus === true && nextStatus === AgentStatus.Running,
+          lastTurnFailed: options.lastTurnFailed === true,
         });
         return existing;
       }
 
       const state = new AgentRunState(options.runId, options.conversation);
-      initializeRuntimeStatusState(state, nextStatus);
+      initializeRuntimeStatusState(state, nextStatus, options.lastTurnFailed === true);
       const runContext = new AgentContext(options.config, state);
       this.runs.set(options.runId, runContext);
       return runContext;

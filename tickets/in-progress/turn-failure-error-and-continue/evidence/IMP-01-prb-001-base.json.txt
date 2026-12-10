@@ -1,0 +1,127 @@
+# IMP-01 (PRB-001 on the merged base, before any change)
+# Command: env -i PATH=$PATH HOME=<temp> node tickets/in-progress/turn-failure-error-and-continue/probes/prb-001-*.mjs <worktree>/autobyteus-server-ts <worktree>/autobyteus-server-ts/tests/fixtures/codex-usage-limit-app-server.mjs <worktree>/autobyteus-server-ts
+# Commit: 89b289b5c6 (origin/personal 211d405d3e + 30 commits merged, no source change of this ticket)
+# Environment: Linux (uid 0, container), node v22.23.5, built server (pnpm -C autobyteus-server-ts build)
+# Date: 2026-12-10T14:09Z
+# Look for: PRB-001 laterSnapshotFrames/historyFrameTypes end with TURN_COMPLETED, historyHasError false, three live ERROR frames; PRB-002 teamStreamCarriesUsageLimitText false, laterTeamSnapshotHasUsageLimit false
+
+{
+  "root": "/tmp/prb001-hPgbK0",
+  "runId": "prb001_a3c3dd_e95b1a31719349c398c3ca76d7d17134",
+  "liveFrames": [
+    {
+      "type": "CONNECTED"
+    },
+    {
+      "type": "AGENT_STATUS",
+      "status": "idle"
+    },
+    {
+      "type": "AGENT_STREAM_SNAPSHOT"
+    },
+    {
+      "type": "AGENT_STATUS",
+      "status": "initializing"
+    },
+    {
+      "type": "AGENT_INPUT_STATE"
+    },
+    {
+      "type": "AGENT_COMMAND_ACK"
+    },
+    {
+      "type": "SYSTEM_INSTRUCTIONS_SUPPLIED"
+    },
+    {
+      "type": "AGENT_STATUS",
+      "status": "running"
+    },
+    {
+      "type": "TURN_STARTED"
+    },
+    {
+      "type": "USER_MESSAGE"
+    },
+    {
+      "type": "AGENT_INPUT_STATE"
+    },
+    {
+      "type": "ERROR",
+      "code": "RUNTIME_ERROR",
+      "message": "You've hit your usage limit. Try again later.",
+      "scope": "turn",
+      "effect": "terminal"
+    },
+    {
+      "type": "AGENT_STATUS",
+      "status": "error"
+    },
+    {
+      "type": "ERROR",
+      "code": "CODEX_THREAD_STATUS_FAILED",
+      "message": "Codex thread status changed to error.",
+      "scope": "turn",
+      "effect": "terminal"
+    },
+    {
+      "type": "ERROR",
+      "code": "CODEX_TURN_FAILED",
+      "message": "You've hit your usage limit. Try again later.",
+      "scope": "turn",
+      "effect": "terminal"
+    },
+    {
+      "type": "AGENT_INPUT_STATE"
+    }
+  ],
+  "laterClientFrames": [
+    {
+      "type": "CONNECTED"
+    },
+    {
+      "type": "AGENT_STATUS",
+      "status": "error",
+      "payload": {
+        "status": "error",
+        "background_tasks_running": 0,
+        "recoverableBlock": null,
+        "agent_id": "prb001_a3c3dd_e95b1a31719349c398c3ca76d7d17134"
+      }
+    },
+    {
+      "type": "AGENT_STREAM_SNAPSHOT",
+      "keys": [
+        "frames",
+        "earlier",
+        "input_state",
+        "base_sequence",
+        "live_sequence_id"
+      ]
+    }
+  ],
+  "laterSnapshotFrames": [
+    {
+      "type": "SYSTEM_INSTRUCTIONS_SUPPLIED"
+    },
+    {
+      "type": "TURN_STARTED"
+    },
+    {
+      "type": "USER_MESSAGE"
+    },
+    {
+      "type": "TURN_COMPLETED"
+    }
+  ],
+  "historyFrameTypes": [
+    "SYSTEM_INSTRUCTIONS_SUPPLIED",
+    "TURN_STARTED",
+    "USER_MESSAGE",
+    "TURN_COMPLETED"
+  ],
+  "historyHasError": false,
+  "serverLogLines": [
+    "Usage limit reached by agent run 'prb001_a3c3dd_e95b1a31719349c398c3ca76d7d17134'; Model Routing is off, so it stays in Error.",
+    "Usage limit reached by agent run 'prb001_a3c3dd_e95b1a31719349c398c3ca76d7d17134'; Model Routing is off, so it stays in Error."
+  ]
+}

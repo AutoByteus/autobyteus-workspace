@@ -130,10 +130,13 @@ export class ConfiguredAgentExecutionHandle implements RetainedAgentExecutionCon
       .getMemoryDir(this.options.memoryPlacement, this.identity.agentRunId);
   }
   getStatusSnapshot(): CollaborationAgentStatusSnapshot {
+    const memoryDir = () => this.memoryDir();
     // A member without a run is offline: no background tasks running; its latest failure may still be open in its file
     // (`status` stays `offline`: it is liveness, autobyteus-83).
     return this.overlay.get(() => this.agentRun?.getStatusSnapshot() ?? {
-      status: "offline", background_tasks_running: 0, last_turn_failed: turnFailedOf("offline", this.memoryDir()),
+      status: "offline", background_tasks_running: 0,
+      // A getter: `hasOpenExecutionWork` and the running-agents recorder read `status` only, every few seconds.
+      get last_turn_failed() { return turnFailedOf("offline", memoryDir()); },
     });
   }
   getInputStateSnapshots() {

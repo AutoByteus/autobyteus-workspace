@@ -286,6 +286,16 @@ values never cross this boundary. The application-agent projector deliberately
 narrows the same event to `{ type: "ERROR", message: string }` and does not
 expose native/provider metadata.
 
+A turn that ends with an error and without an answer is also told once as
+`TURN_FAILED {turn_id, code, message, error_kind, runtime_kind, llm_model_identifier, occurred_at}`
+(autobyteus-83), before the error that ends the turn, live and in a history
+page or a snapshot alike; `error_kind` is `usage_limit` or null. It does not
+change `status`. `AGENT_STATUS` carries `last_turn_failed` (boolean): the
+agent's latest turn failed and the failure is still open. A client reads it
+only while `status` is `offline`, to show Error for a stopped run; `offline`
+always means not live. The status of a Team, an Org and a run list follows the
+same rule on their own contracts (`last_turn_failed` / `lastTurnFailed`).
+
 Evidence must be absent together or complete together. Turn scope requires a
 turn ID; runtime scope forbids one. Turn/runtime diagnostics are visible without
 closing an open segment/tool, failing an application, or changing status.
@@ -326,6 +336,20 @@ server answers `ERROR` with `INVALID_TARGET` and posts nothing. It never
 retargets a stale or malformed ID. The exact member AgentRun owns admission and
 may append or retain the entry according to its canonical turn and backend
 capability.
+
+### `CONTINUE_TURN` (autobyteus-83)
+
+The person's Continue on a run's latest failed turn. Standalone:
+`{turn_id, switch_to: null | {runtime_kind, llm_model_identifier}}`. The Team
+stream adds the member's `agent_run_id`; the Org stream carries the root, the
+`target_agent_run_id` and the `command_id` of any Org agent command. It is admitted and restores a
+stopped run as `SEND_MESSAGE` does. It is answered with `CONTINUE_TURN_RESULT
+{agent_run_id, turn_id, outcome, reason}` to the client that asked, whose
+`outcome` is one of `accepted`, `already_continued`, `not_continuable`,
+`already_switched`, `switch_refused` (`reason` carries the node's words),
+`not_accepted`, `switched_not_continued`. A pick switches the agent in place
+first, then continues. `/ws/agent-collaboration` and a peer's stream refuse it
+(`CONTINUE_TURN_NOT_AVAILABLE`): a run of another node continues on its node.
 
 ### Team interrupt and tool decisions
 

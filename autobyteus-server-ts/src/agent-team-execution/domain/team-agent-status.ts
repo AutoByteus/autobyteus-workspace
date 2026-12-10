@@ -5,6 +5,7 @@ import {
   normalizeAgentApiStatus,
   type AgentApiStatus,
 } from "../../agent-execution/domain/agent-status-payload.js";
+import { flagOnFirstRead } from "../../agent-execution/turn-failures/turn-failure-records.js";
 import type { TeamAgentExecutionBinding } from "./team-agent-execution-binding.js";
 import { TeamRunEventSourceType, type TeamRunEvent } from "./team-run-event.js";
 
@@ -41,23 +42,29 @@ export const createTeamAgentStatusDetails = (input: {
   status: unknown;
   /** Required: every producer says how many background tasks the member has running. */
   backgroundTasksRunning: number;
-  /** Required: every producer says whether the member's latest turn failed and its failure is open. */
-  lastTurnFailed: boolean;
+  /**
+   * Required: every producer says whether the member's latest turn failed and its failure is open. A function is read on
+   * first use (a dormant member's flag is a file read; liveness readers never ask for it).
+   */
+  lastTurnFailed: boolean | (() => boolean);
   trigger?: unknown;
   toolName?: unknown;
   errorMessage?: unknown;
   errorDetails?: unknown;
   recoverableBlock?: CompactionRecoveryBlockDto | null;
-}): TeamAgentStatusDetails => Object.freeze({
-  status: normalizeAgentApiStatus(input.status),
-  backgroundTasksRunning: backgroundTasksRunningOf(input.backgroundTasksRunning),
-  lastTurnFailed: input.lastTurnFailed,
-  trigger: nullableText(input.trigger),
-  toolName: nullableText(input.toolName),
-  errorMessage: nullableText(input.errorMessage),
-  errorDetails: nullableText(input.errorDetails),
-  recoverableBlock: input.recoverableBlock ?? null,
-});
+}): TeamAgentStatusDetails => {
+  const lastTurnFailed = flagOnFirstRead(input.lastTurnFailed);
+  return Object.freeze({
+    status: normalizeAgentApiStatus(input.status),
+    backgroundTasksRunning: backgroundTasksRunningOf(input.backgroundTasksRunning),
+    get lastTurnFailed() { return lastTurnFailed(); },
+    trigger: nullableText(input.trigger),
+    toolName: nullableText(input.toolName),
+    errorMessage: nullableText(input.errorMessage),
+    errorDetails: nullableText(input.errorDetails),
+    recoverableBlock: input.recoverableBlock ?? null,
+  });
+};
 
 export const createTeamAgentStatusSnapshot = (input: {
   execution: TeamAgentExecutionBinding;
