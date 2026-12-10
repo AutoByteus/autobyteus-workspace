@@ -7,6 +7,7 @@
 | SR-001 | Requirements | Initial coherent baseline (Task autobyteus-90, its three comments, the user's robustness emphasis) | N/A | N/A | Approved | UC-001..UC-016, REQ-001..REQ-012, AC-001..AC-011, DEC-001..DEC-009 | Approved within the direction; user informed 2026-12-10 |
 | SR-002 | Requirements refinement + Design | Architecture investigation (calibrated planner probe, recovery census, server dispatch reading) | N/A | Requirements Approved (SR-001) | Requirements Approved (SR-002); design Ready | UC-004, UC-005, REQ-005, REQ-007, REQ-010, AC-005, QR-001, DEC-006 (revised), DEC-010, DEC-011 (new) | Approved within the direction; design `design-spec.md`; Large / High → architecture review |
 | SR-003 | Design revision | ARCH-REV-001 (Fail, Design Impact, 8.6) | AR-001..AR-009 | Design Ready (SR-002) | Design Ready (SR-003); requirements unchanged (SR-002) | UC-005, UC-006, UC-007, UC-012, UC-016 walks; REQ-003, REQ-005, REQ-008, REQ-009, REQ-011 design | All nine findings addressed in `design-spec.md`; back to architecture review |
+| SR-004 | Design revision | ARCH-REV-002 (Fail, Design Impact, 9.8) | AR-010, AR-011 | Design Ready (SR-003) | Design Ready (SR-004); requirements unchanged (SR-002) | UC-006 (REQ-003) design; executor interface | Both findings addressed; back to architecture review |
 
 ## Revision Entries
 
@@ -76,3 +77,13 @@
 - Approval impact: none (design only)
 - Post-design classification: Large / High (unchanged)
 - Next action: architecture review round 2
+
+### SR-004 — Design revision after ARCH-REV-002
+
+- Phase and classification: Design `Revision` (requirements unchanged at SR-002)
+- Trigger: ARCH-REV-002, Fail (Design Impact), AR-010 (Medium) and AR-011 (Low); both confirmed.
+- Changes in `design-spec.md`:
+  - AR-010: every classified size refusal restores with the accepted inputs' media kept, whether it is the first or the second (the reviewer's proposed fix). `LlmPhase` needs no count. After a second refusal the hard-cap request it recorded compacts at the next turn's first boundary, from that refusal's fresh observation. The clause "the second refusal restores with 83's rule" and its walk row are corrected.
+  - AR-011: `execute` takes `projectedNextRequestTokens` (computed by `LlmPhase`; `null` after a final answer). `abandonCompactionAttempt` is added to the `MemoryManager` facade row. The executor's calls go through `memoryManager.*`.
+- Intended behavior changed: `No`
+- Next action: architecture review round 3
