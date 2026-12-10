@@ -1,7 +1,7 @@
 import type { Message } from '../../llm/utils/messages.js';
 import { ToolCallPayload, ToolResultPayload } from '../../llm/utils/messages.js';
 import { formatToCleanString } from '../../utils/llm-output-formatter.js';
-import type { CompactionPlanningBudget } from './compaction-planning-budget.js';
+import type { CompactionPlanningBudget, CompactionRequestEstimate } from './compaction-planning-budget.js';
 import type { WorkingContextMessageUnit } from './working-context-message-unit.js';
 
 /** The estimate of one image in a request (an image costs far more than its URL text). */
@@ -71,9 +71,12 @@ export const calibrationScale = (budget: CompactionPlanningBudget): number => {
 export const calibratedMessagesTokens = (messages: readonly Message[], budget: CompactionPlanningBudget): number =>
   Math.ceil(calibrationScale(budget) * estimateMessagesTokens(messages));
 
-/** The projected size of a request carrying `messages` with the observed request's tool schemas. */
-export const projectRequestTokens = (messages: readonly Message[], budget: CompactionPlanningBudget): number =>
-  budget.requestOverheadTokens + calibratedMessagesTokens(messages, budget);
+/**
+ * The projected size of a request: its tool-schema overhead plus its messages' estimate, calibrated
+ * by `budget` (the latest observation; scale 1 before the first one). The one place this formula lives.
+ */
+export const projectRequestTokens = (estimate: CompactionRequestEstimate, budget: CompactionPlanningBudget | null): number =>
+  estimate.requestOverheadTokens + Math.ceil((budget ? calibrationScale(budget) : 1) * estimate.messageEstimateTokens);
 
 export const estimateToolSchemaTokens = (tools: ReadonlyArray<Record<string, unknown>>): number =>
   tools.length ? Math.ceil(JSON.stringify(tools).length / 4) : 0;

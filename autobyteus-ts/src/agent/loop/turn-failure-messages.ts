@@ -2,11 +2,6 @@
 
 const formatTokens = (tokens: number): string => tokens.toLocaleString('en-US');
 
-/** A provider stopped the response because the request exceeded the model's context window. */
-export const contextWindowExceededMessage = (providerReason: string | null): string =>
-  `The request exceeded the model's context window${providerReason ? ` (provider reason: ${providerReason})` : ''}. `
-  + 'Compact or shorten the conversation, then try again.';
-
 /**
  * Not even a compaction that keeps only the system prompt, the tool definitions and the current
  * tool step fits the input budget, or one history message alone is too large to summarize
@@ -27,8 +22,9 @@ export const compactionCannotFitMessage = (input: {
   + 'Start a new run, or use a model with a larger context window.';
 
 /**
- * The provider refused the request as too long again after its one compaction and resend
- * (REQ-003): the provider's numbers when it gave them, and what to do.
+ * The provider refused the request as too long, and no compaction can be requested or it was
+ * refused again after its one compaction and resend (REQ-003): the provider's numbers when it gave
+ * them, and what to do.
  */
 export const contextTooLongMessage = (input: { promptTokens: number | null; limitTokens: number | null }): string => {
   const { promptTokens, limitTokens } = input;

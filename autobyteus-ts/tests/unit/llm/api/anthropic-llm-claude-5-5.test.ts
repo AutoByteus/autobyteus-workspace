@@ -256,7 +256,7 @@ describe('AnthropicLLM Claude 5.5 tool-use continuation (AC-009)', () => {
           new CompleteResponse({ content: 'Checking.', reasoning: thinkingText, providerNativeAssistantTurn: nativeTurn! }),
           [new ToolInvocation('run_bash', { command: 'pwd' }, 'toolu_1', turnId)], turnId,
         );
-        memory.ingestToolResult(new ToolResultEvent('run_bash', { stdout: '/tmp' }, 'toolu_1', undefined, { command: 'pwd' }, turnId), turnId);
+        memory.ingestToolResults([new ToolResultEvent('run_bash', { stdout: '/tmp' }, 'toolu_1', undefined, { command: 'pwd' }, turnId)], turnId);
         const continuation = await assembleTestRequest(assembler, null, identity(turnId, 'continuation'), undefined, []);
 
         mockCreate.mockReset();

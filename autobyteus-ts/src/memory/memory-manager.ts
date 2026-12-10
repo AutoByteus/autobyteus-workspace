@@ -173,8 +173,6 @@ export class MemoryManager {
 
   hasPendingCompaction(): boolean { return this.compactionCoordinator.hasPending(); }
 
-  getPendingCompactionRequest(): PendingCompactionRequest | null { return this.compactionCoordinator.getPending(); }
-
   getPendingCompactionGate(): PendingCompactionGate { return this.compactionCoordinator.getPendingGate(); }
 
   beginPendingCompactionAttempt(input: {
@@ -252,10 +250,6 @@ export class MemoryManager {
     );
   }
 
-  ingestToolIntent(toolInvocation: ToolInvocation, turnId?: string, options?: ToolIntentIngestionOptions): void {
-    this.ingestToolIntents([toolInvocation], turnId, options);
-  }
-
   ingestToolIntents(toolInvocations: ToolInvocation[], turnId?: string, options?: ToolIntentIngestionOptions): void {
     if (!toolInvocations.length) return;
     this.persistNormalizedToolIntents(normalizeNativeToolCallBatch(toolInvocations, turnId), options);
@@ -311,10 +305,6 @@ export class MemoryManager {
       assistantContent: response.content ?? null,
       assistantReasoning: response.reasoning ?? null,
     }, responseTraces.map((trace) => trace.id), nativeMetadata);
-  }
-
-  ingestToolResult(event: ToolResultEvent, turnId?: string): void {
-    this.ingestToolResults([event], turnId);
   }
 
   ingestToolResults(events: ToolResultEvent[], turnId?: string, options?: ToolResultIngestionOptions): void {

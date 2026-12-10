@@ -44,11 +44,10 @@ export class AgentRunCompactionRecovery {
     if (capability.kind !== "supported") return;
     try {
       await capability.authorize(claim.request);
-      await this.options.serialize(() => { this.reconcile(); this.options.changed(); });
     } catch {
-      // Unknown acknowledgment is not a forwarding/retry instruction. Keep the claim gated.
-      await this.options.serialize(() => { this.reconcile(); this.options.changed(); });
+      // Either way the reconcile below reads the runtime's block: the claim stays until that block changes.
     }
+    await this.options.serialize(() => { this.reconcile(); this.options.changed(); });
   }
 
   /** No start or append dispatch while a block holds the turn: the queued input waits for the retry. */

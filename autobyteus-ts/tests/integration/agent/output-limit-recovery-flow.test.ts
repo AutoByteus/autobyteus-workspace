@@ -347,12 +347,12 @@ describe('output-limit recovery through the agent loop', () => {
     expect(messages.some((message) => message.tool_payload !== null)).toBe(false);
   }, 20_000);
 
-  it('a context_window_exceeded finish is a size refusal: sent once more, then the size message, no tool run (DS-005)', async () => {
+  it('a context_window_exceeded finish is a size refusal: with no compaction to request, the size message at once, no tool run (DS-005)', async () => {
     const llm = new ScriptedLLM([[toolDelta('call_x', '{"city":"Berlin"}'), end('context_window_exceeded', 'model_context_window_exceeded')]]);
     harness = await startAgent(llm, tempDir);
     await harness.send('Do it.', 1);
 
-    expect(llm.captures).toHaveLength(2);
+    expect(llm.captures).toHaveLength(1);
     expect(executions).toEqual([]);
     expect(harness.errors.map((entry) => entry.code)).toEqual(['LLM_CONTEXT_WINDOW_EXCEEDED']);
     expect(harness.errors[0]?.message).toBe('The conversation is too long for this model. Compacting it did not free enough room. '

@@ -104,7 +104,7 @@ describe('MemoryManagerCompactionCoordinator attempt authorization', () => {
       failureClass: 'retryable', code: 'x', projectedNextRequestTokens: 615_744 });
     subject.requestHardCap({ requestedTurnId: 'A', planningBudget: planningBudget(620_000) });
     expect(subject.getLatestBudget()).toMatchObject({ observedPromptTokens: 620_000 });
-    expect(subject.getPending()).not.toHaveProperty('planningBudget');
+    expect(subject.captureState().pendingCompactionRequest).not.toHaveProperty('planningBudget');
   });
 
   it.each(['before_parent_request', 'after_final_response'] as const)('cannot_fit at %s clears the operation with no block', (site) => {
@@ -165,7 +165,7 @@ describe('MemoryManagerCompactionCoordinator attempt authorization', () => {
     subject.requestHardCap({ requestedTurnId: 'A', planningBudget: planningBudget() });
     const state = subject.captureState();
     (state.pendingCompactionRequest!.attemptState as any).kind = 'awaiting_user_retry';
-    expect(subject.getPending()).toMatchObject({ attemptState: { kind: 'initial_attempt_ready' } });
+    expect(subject.getPendingGate()).toMatchObject({ kind: 'initial_attempt_ready' });
     expect(Object.isFrozen(subject.getLatestBudget())).toBe(true);
   });
 });

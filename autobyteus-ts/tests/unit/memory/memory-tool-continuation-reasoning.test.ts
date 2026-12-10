@@ -27,8 +27,8 @@ describe('memory-to-render tool continuation reasoning spine', () => {
         assistantContent: 'I will inspect the current directory.',
         assistantReasoning: 'Need the workspace path before answering.'
       });
-      manager.ingestToolResult(
-        new ToolResultEvent('run_bash', { stdout: '/tmp/project\n' }, 'call_1', undefined, { command: 'pwd' }, turnId),
+      manager.ingestToolResults(
+        [new ToolResultEvent('run_bash', { stdout: '/tmp/project\n' }, 'call_1', undefined, { command: 'pwd' }, turnId)],
         turnId
       );
 

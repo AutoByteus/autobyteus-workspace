@@ -77,11 +77,11 @@ describe('MemoryManager', () => {
 
       const turnId = manager.startTurn();
       const invocation = new ToolInvocation('write_file', { path: 'x.txt' }, 'call_1', turnId);
-      manager.ingestToolIntent(invocation, turnId);
+      manager.ingestToolIntents([invocation], turnId);
       expect(manager.listTurnRawTracesOrdered()).toHaveLength(1);
 
       const toolResult = new ToolResultEvent('write_file', 'ok', 'call_1', undefined, { path: 'x.txt' }, turnId);
-      manager.ingestToolResult(toolResult, turnId);
+      manager.ingestToolResults([toolResult], turnId);
 
       const snapshot = manager.getWorkingContextMessages();
       expect(snapshot).toHaveLength(2);
@@ -112,10 +112,10 @@ describe('MemoryManager', () => {
 
       const turnId = manager.startTurn();
       const invocation = new ToolInvocation('read_file', { path: 'a.txt' }, 'call_1', turnId);
-      manager.ingestToolIntent(invocation, turnId);
+      manager.ingestToolIntents([invocation], turnId);
 
       const toolResult = new ToolResultEvent('read_file', 'ok', 'call_1', undefined, { path: 'a.txt' }, turnId);
-      manager.ingestToolResult(toolResult, turnId);
+      manager.ingestToolResults([toolResult], turnId);
 
       const interactions = toolInteractionsOf(manager, turnId);
       expect(interactions).toHaveLength(1);
@@ -131,9 +131,9 @@ describe('MemoryManager', () => {
     try {
       const manager = new MemoryManager({ store: new FileMemoryStore(tempDir, 'agent_mem_denied_tool') });
       const turnId = manager.startTurn();
-      manager.ingestToolIntent(new ToolInvocation('run_bash', { command: 'rm -rf /' }, 'call_denied', turnId), turnId);
+      manager.ingestToolIntents([new ToolInvocation('run_bash', { command: 'rm -rf /' }, 'call_denied', turnId)], turnId);
 
-      manager.ingestToolResult(new ToolResultEvent(
+      manager.ingestToolResults([new ToolResultEvent(
         'run_bash',
         undefined,
         'call_denied',
@@ -141,7 +141,7 @@ describe('MemoryManager', () => {
         { command: 'rm -rf /' },
         turnId,
         true,
-      ), turnId);
+      )], turnId);
 
       const result = manager.listTurnRawTracesOrdered()[1]!.toDict();
       expect(result).toMatchObject({
@@ -388,8 +388,8 @@ describe('MemoryManager', () => {
       const manager = new MemoryManager({ store });
       const turnId = manager.startTurn();
 
-      manager.ingestToolIntent(new ToolInvocation('search', {}, 'call_1', turnId), turnId);
-      manager.ingestToolResult(new ToolResultEvent('search', { ok: true }, 'call_1', undefined, undefined, turnId), turnId);
+      manager.ingestToolIntents([new ToolInvocation('search', {}, 'call_1', turnId)], turnId);
+      manager.ingestToolResults([new ToolResultEvent('search', { ok: true }, 'call_1', undefined, undefined, turnId)], turnId);
       store.add([
         new RawTraceItem({
           id: 'rt_historical_tool_continuation',
@@ -490,7 +490,7 @@ describe('MemoryManager', () => {
         new Message(MessageRole.USER, { content: 'interrupted user input' }),
       ]));
       manager.ingestUserMessage(new LLMUserMessage({ content: 'interrupted user input' }), turnId, 'LLMUserMessageReadyEvent', []);
-      manager.ingestToolIntent(new ToolInvocation('read_file', { path: '/tmp/incomplete.txt' }, 'inv-interrupt', turnId), turnId);
+      manager.ingestToolIntents([new ToolInvocation('read_file', { path: '/tmp/incomplete.txt' }, 'inv-interrupt', turnId)], turnId);
 
       manager.finalizePendingToolCallsForTurn(turnId, 'user_interrupt', { appendToWorkingContext: false });
       appendOperationBoundaryNote(manager, turnId, 'user_interrupt');
@@ -544,9 +544,9 @@ describe('MemoryManager', () => {
       const turnId = manager.startTurn();
 
       const invocation = new ToolInvocation('search', { q: 'abc' }, 'call_complete', turnId);
-      manager.ingestToolIntent(invocation, turnId);
-      manager.ingestToolResult(
-        new ToolResultEvent('search', { ok: true }, 'call_complete', undefined, { q: 'abc' }, turnId),
+      manager.ingestToolIntents([invocation], turnId);
+      manager.ingestToolResults(
+        [new ToolResultEvent('search', { ok: true }, 'call_complete', undefined, { q: 'abc' }, turnId)],
         turnId
       );
 
@@ -626,14 +626,14 @@ describe('MemoryManager', () => {
       const manager = new MemoryManager({ store });
       const turnId = manager.startTurn();
       const invocation = new ToolInvocation('edit_image', { input: 'relative.png' }, 'call_edit', turnId);
-      manager.ingestToolIntent(invocation, turnId);
+      manager.ingestToolIntents([invocation], turnId);
       invocation.arguments.input = 'mutated-after-persistence.png';
       invocation.arguments.input_images = ['/absolute/relative.png'];
 
-      manager.ingestToolResult(new ToolResultEvent(
+      manager.ingestToolResults([new ToolResultEvent(
         'edit_image', null, 'call_edit', 'execution failed',
         { input_images: ['/absolute/relative.png'] }, turnId,
-      ), turnId);
+      )], turnId);
 
       expect(manager.listTurnRawTracesOrdered()).toHaveLength(2);
       expect(manager.listTurnRawTracesOrdered()[0]).toMatchObject({
@@ -723,11 +723,11 @@ describe('MemoryManager', () => {
       const turnId = 'turn_terminal';
       const manager = new MemoryManager({ store });
       const terminal = new ToolResultEvent('search_web', 'done', 'call_web', undefined, { query: 'cats' }, turnId);
-      expect(() => manager.ingestToolResult(terminal, turnId)).toThrow(/no persisted tool call/);
+      expect(() => manager.ingestToolResults([terminal], turnId)).toThrow(/no persisted tool call/);
       expect(manager.listTurnRawTracesOrdered()).toHaveLength(0);
 
-      manager.ingestToolIntent(new ToolInvocation('search_web', { query: 'cats' }, 'call_web', turnId), turnId);
-      manager.ingestToolResult(terminal, turnId);
+      manager.ingestToolIntents([new ToolInvocation('search_web', { query: 'cats' }, 'call_web', turnId)], turnId);
+      manager.ingestToolResults([terminal], turnId);
 
       expect(manager.getWorkingContextMessages().map((message) => message.role)).toEqual([
         MessageRole.ASSISTANT, MessageRole.TOOL,
@@ -735,7 +735,7 @@ describe('MemoryManager', () => {
       expect(manager.listTurnRawTracesOrdered()).toHaveLength(2);
 
       const reconstructed = new MemoryManager({ store });
-      reconstructed.ingestToolResult(terminal, turnId);
+      reconstructed.ingestToolResults([terminal], turnId);
       expect(reconstructed.listTurnRawTracesOrdered()).toHaveLength(2);
     } finally {
       fs.rmSync(tempDir, { recursive: true, force: true });
@@ -748,13 +748,13 @@ describe('MemoryManager', () => {
       const store = new FileMemoryStore(tempDir, 'agent_mem_archived_call');
       const turnId = 'turn_archive';
       const first = new MemoryManager({ store });
-      first.ingestToolIntent(new ToolInvocation('read_file', { path: 'archived.txt' }, 'call_archive', turnId), turnId);
+      first.ingestToolIntents([new ToolInvocation('read_file', { path: 'archived.txt' }, 'call_archive', turnId)], turnId);
       const call = first.listTurnRawTracesOrdered()[0]!;
       first.pruneRawTracesById([call.id]);
 
       const reconstructed = new MemoryManager({ store });
-      reconstructed.ingestToolResult(
-        new ToolResultEvent('read_file', 'contents', 'call_archive', undefined, undefined, turnId),
+      reconstructed.ingestToolResults(
+        [new ToolResultEvent('read_file', 'contents', 'call_archive', undefined, undefined, turnId)],
         turnId,
       );
 

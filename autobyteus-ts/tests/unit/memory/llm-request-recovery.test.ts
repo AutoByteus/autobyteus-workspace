@@ -57,7 +57,7 @@ describe('LLM request recovery boundary', () => {
       'System prompt',
       'Earlier user turn',
     ]);
-    expect(manager.getPendingCompactionRequest()).toBeNull();
+    expect(manager.hasPendingCompaction()).toBe(false);
     expect(manager.hasPendingCompaction()).toBe(false);
     expect(manager.listTurnRawTracesOrdered().map((trace) => trace.traceType)).toEqual([
       'user',

@@ -317,7 +317,7 @@ describe('AgentTurnRunner size refusals (DS-005)', () => {
     mocks.continuationBuild.mockReturnValue({ content: 'tool result continuation' });
     mocks.toolRun.mockResolvedValue([new ToolResultEvent('tool_a', 'ok', 'inv-1', undefined, {}, 'turn-1', false)]);
   });
-  const refused = { kind: 'size_refused', promptTokens: 1_002_286, limitTokens: 1_000_000 } as const;
+  const refused = { kind: 'size_refused', promptTokens: 1_002_286, limitTokens: 1_000_000, compactionRequested: true } as const;
   const toolStep = () => ({
     kind: 'tool_invocations', response: new CompleteResponse({ content: '' }),
     toolInvocations: [new ToolInvocation('tool_a', {}, 'inv-1', 'turn-1')],
@@ -338,6 +338,19 @@ describe('AgentTurnRunner size refusals (DS-005)', () => {
       message: 'The conversation is too long for this model (1,000,400 tokens > 1,000,000). Compacting it did not free enough '
         + 'room. Send a message to try again, or start a new run with a model that has a larger context window.',
     }));
+    expect(mocks.llmResponseProcess).toHaveBeenCalledWith(expect.anything(), context, expect.anything(), { isError: true, turnId: 'turn-1' });
+  });
+
+  it('a refusal with no compaction requested ends the turn at once: the same request is not sent again (REQ-003)', async () => {
+    const { context, turn } = makeContextAndTurn();
+    mocks.llmRun.mockResolvedValueOnce({ ...refused, compactionRequested: false });
+
+    const outcome = await new AgentTurnRunner(context, turn).run(makeTrigger());
+
+    expect(outcome).toMatchObject({ kind: 'completed', turnId: 'turn-1' });
+    expect(mocks.llmRun).toHaveBeenCalledOnce();
+    expect(mocks.notifyError).toHaveBeenCalledOnce();
+    expect(mocks.notifyError).toHaveBeenCalledWith(expect.objectContaining({ code: 'LLM_CONTEXT_WINDOW_EXCEEDED' }));
     expect(mocks.llmResponseProcess).toHaveBeenCalledWith(expect.anything(), context, expect.anything(), { isError: true, turnId: 'turn-1' });
   });
 

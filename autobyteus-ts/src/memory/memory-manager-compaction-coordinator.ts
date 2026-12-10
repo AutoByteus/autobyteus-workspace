@@ -190,15 +190,6 @@ export class MemoryManagerCompactionCoordinator {
     return this.pendingRequest !== null;
   }
 
-  getPending(): PendingCompactionRequest | null {
-    return this.pendingRequest ? copyPendingCompactionRequest(this.pendingRequest) : null;
-  }
-
-  requirePending(): PendingCompactionRequest {
-    if (!this.pendingRequest) throw new Error('No memory compaction operation is pending.');
-    return copyPendingCompactionRequest(this.pendingRequest);
-  }
-
   getPendingGate(): PendingCompactionGate {
     if (!this.pendingRequest) return { kind: 'none' };
     return {

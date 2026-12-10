@@ -78,7 +78,7 @@ describe('Anthropic signed tool continuation', () => {
         new CompleteResponse({ content: 'Checking.', reasoning: 'private synthetic reasoning', providerNativeAssistantTurn: signedTurn }),
         [new ToolInvocation('run_bash', { command: 'pwd' }, 'toolu_1', turnId)], turnId,
       );
-      memory.ingestToolResult(new ToolResultEvent('run_bash', { stdout: '/tmp' }, 'toolu_1', undefined, { command: 'pwd' }, turnId), turnId);
+      memory.ingestToolResults([new ToolResultEvent('run_bash', { stdout: '/tmp' }, 'toolu_1', undefined, { command: 'pwd' }, turnId)], turnId);
 
       const continuation = await assembleTestRequest(assembler, null, identity(turnId, 'tool-continuation'), undefined, []);
       const continuationRendered = await render(continuation);
@@ -104,7 +104,7 @@ describe('Anthropic signed tool continuation', () => {
       memory.ingestAssistantToolResponse(new CompleteResponse({
         content: '', reasoning: 'new synthetic thought', providerNativeAssistantTurn: freshTurn,
       }), [new ToolInvocation('run_bash', { command: 'ls' }, 'toolu_3', 'third-turn')], 'third-turn');
-      memory.ingestToolResult(new ToolResultEvent('run_bash', { stdout: 'file' }, 'toolu_3', undefined, { command: 'ls' }, 'third-turn'), 'third-turn');
+      memory.ingestToolResults([new ToolResultEvent('run_bash', { stdout: 'file' }, 'toolu_3', undefined, { command: 'ls' }, 'third-turn')], 'third-turn');
       const third = await assembleTestRequest(assembler, null, identity('third-turn', 'third-continuation'), undefined, []);
       expect(nativeTurns(third)).toHaveLength(2);
       expect(nativeTurns(third)[0]!.blocks).toEqual(signedTurn.blocks);

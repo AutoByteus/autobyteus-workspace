@@ -107,7 +107,7 @@ describe('LLMRequestAssembler', () => {
         { type: 'thinking', thinking: 'bound to toolsV1', signature: 'sig' },
         { type: 'tool_use', id: 'toolu_1', name: 'run_bash', input: { command: 'pwd' } },
       ] } }), [new ToolInvocation('run_bash', { command: 'pwd' }, 'toolu_1', 'turn_1')], 'turn_1');
-      memoryManager.ingestToolResult(new ToolResultEvent('run_bash', { stdout: '/tmp' }, 'toolu_1', undefined, { command: 'pwd' }, 'turn_1'), 'turn_1');
+      memoryManager.ingestToolResults([new ToolResultEvent('run_bash', { stdout: '/tmp' }, 'toolu_1', undefined, { command: 'pwd' }, 'turn_1')], 'turn_1');
       memoryManager.ingestAssistantResponse(new CompleteResponse({ content: 'Done.' }), 'turn_1', 'test');
 
       expect(JSON.stringify(memoryManager.getWorkingContextMessages())).toContain('"type":"thinking"');

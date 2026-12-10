@@ -27,7 +27,7 @@ import { LlmCallTiming } from './llm-call-throughput.js';
 import { estimateMessagesTokens, estimateToolSchemaTokens } from '../../memory/compaction/message-budget-strategy.js';
 import type { CompactionRequestEstimate } from '../../memory/compaction/compaction-planning-budget.js';
 import type { PendingCompactionOutcome } from '../../memory/compaction/pending-compaction-executor.js';
-import { compactionCannotFitMessage, contextWindowExceededMessage } from './turn-failure-messages.js';
+import { compactionCannotFitMessage } from './turn-failure-messages.js';
 
 export type LlmPhaseOutcome =
   | { kind: 'compaction_blocked' }
@@ -37,15 +37,16 @@ export type LlmPhaseOutcome =
   | { kind: 'output_limited'; response: CompleteResponse; truncatedToolNames: string[]; outputTokenLimit: number | null }
   /**
    * The provider refused the request as too long (DS-005): the inputs stay with their media and a
-   * hard-cap compaction is requested; the runner decides whether to send again.
+   * hard-cap compaction is requested when one can be (`compactionRequested`); the runner sends
+   * again once only after one was requested.
    */
-  | { kind: 'size_refused'; promptTokens: number | null; limitTokens: number | null };
+  | { kind: 'size_refused'; promptTokens: number | null; limitTokens: number | null; compactionRequested: boolean };
 
 /** Content-filter and context-window stops throw a coded error; no tool runs. `settleFailed` takes the context-window one as a size refusal (DS-005). */
 const buildResponseStopError = (finish: LlmResponseFinish): Error => {
   const providerReason = finish.providerReason ? ` (provider reason: ${finish.providerReason})` : '';
   return finish.reason === 'context_window_exceeded'
-    ? Object.assign(new Error(contextWindowExceededMessage(finish.providerReason ?? null)), { code: 'LLM_CONTEXT_WINDOW_EXCEEDED' })
+    ? Object.assign(new Error(`The response stopped: the request exceeded the model's context window${providerReason}.`), { code: 'LLM_CONTEXT_WINDOW_EXCEEDED' })
     : Object.assign(new Error(`The model refused, or a content filter stopped, the response${providerReason}. No tool was run.`), { code: 'LLM_RESPONSE_REFUSED' });
 };
 
@@ -387,8 +388,10 @@ export class LlmPhase {
     if (refusal) {
       this.restoreRequest(call, request, 'the provider refused the request as too long', 'LlmPhase.sizeRefused', 'keep');
       collector.abandonFailed(extractProviderErrorEvidence(error).message);
-      call.compaction?.requestAfterSizeRefusal({ turnId: call.turn.turnId, refusal, requestEstimate: requestEstimateOf(request) });
-      return { kind: 'size_refused', ...refusal };
+      const compactionRequested = call.compaction?.requestAfterSizeRefusal({
+        turnId: call.turn.turnId, refusal, requestEstimate: requestEstimateOf(request),
+      }) ?? false;
+      return { kind: 'size_refused', ...refusal, compactionRequested };
     }
     const evidence = error instanceof MissingApiKeyError
       ? { message: error.message, providerCode: error.kind }

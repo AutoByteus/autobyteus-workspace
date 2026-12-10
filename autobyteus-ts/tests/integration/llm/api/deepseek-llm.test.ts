@@ -175,15 +175,15 @@ describe('DeepSeekLLM reasoning continuation payloads', () => {
         assistantContent: 'I will look up the weather first.',
         assistantReasoning: 'The user asks for current weather data, so I need the weather tool.'
       });
-      manager.ingestToolResult(
-        new ToolResultEvent(
+      manager.ingestToolResults(
+        [new ToolResultEvent(
           'get_weather',
           { location: 'Hangzhou', date: 'tomorrow', forecast: 'sunny' },
           'call_weather_1',
           undefined,
           { location: 'Hangzhou', date: 'tomorrow' },
           turnId
-        ),
+        )],
         turnId
       );
 

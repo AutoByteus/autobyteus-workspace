@@ -78,7 +78,8 @@ export class AgentTurnRunner {
           }
           case 'size_refused':
             consecutiveSizeRefusals += 1;
-            if (consecutiveSizeRefusals > 1) return await this.completeWithSizeRefused(llmOutcome);
+            // No compaction requested (none configured, no token budget): the same request would be refused again.
+            if (!llmOutcome.compactionRequested || consecutiveSizeRefusals > 1) return await this.completeWithSizeRefused(llmOutcome);
             // The inputs are in the context; the next call's boundary compacts, then sends again.
             nextInput = { llmUserMessage: null, turnId, sourceEvent: nextInput.sourceEvent, inputRawTraceIds: null };
             continue;

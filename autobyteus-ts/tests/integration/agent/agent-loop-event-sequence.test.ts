@@ -789,7 +789,8 @@ describe('agent loop golden event sequences', () => {
         });
         return { release: () => release(), holding: () => holding };
       };
-      const run = async (h: Harness) => {
+      /** `priorTurns` completed turns come first (seeds that make the refused size realistic). */
+      const run = async (h: Harness, priorTurns = 0) => {
         const held = holdTurnInput(h);
         await h.agent.postUserMessage(new AgentInputUserMessage('TURN INPUT: describe the screen.', SenderType.USER, image('screen')));
         expect(await waitForCondition(() => held.holding() && h.agent.context.state.activeTurn !== null, 5_000)).toBe(true);
@@ -797,9 +798,9 @@ describe('agent loop golden event sequences', () => {
         const offered = h.agent.appendToActiveTurn(turnId, new AgentInputUserMessage(
           'PEER: compare with this.', SenderType.AGENT, image('peer'), { sender_agent_id: 'peer_agent' }));
         held.release();
-        expect(await turnEnded(h, 1)).toBe(true);
+        expect(await turnEnded(h, priorTurns + 1)).toBe(true);
         await expect(offered).resolves.toEqual({ kind: 'taken', turnId });
-        expect(requestsOf(h)[0]!.messages.map((message) => String(message.content)).join('\n'))
+        expect(requestsOf(h)[priorTurns]!.messages.map((message) => String(message.content)).join('\n'))
           .toMatch(/TURN INPUT[\s\S]*PEER: compare with this\./);
       };
       const inputsInContext = (h: Harness) => h.agent.context.state.memoryManager!.getWorkingContextMessages()
@@ -816,13 +817,17 @@ describe('agent loop golden event sequences', () => {
 
       it('a size refusal keeps both with their images for the resend', async () => {
         const h = await startAgent([
+          answer(200), answer(200), answer(200),
           async function* () { throw new Error('prompt is too long: 13000 tokens > 12000 maximum'); },
           answer(20),
-        ]);
-        await run(h);
+        ], { compaction: true, model: compactionModel, config: compactionConfig() });
+        // A history the refused 13,000 tokens matches, so the compaction it requests can run.
+        for (let i = 1; i <= 3; i += 1) await send(h, `Seed ${i}: ${'context '.repeat(1100)}`, i);
+        await run(h, 3);
 
-        expect(requestsOf(h)).toHaveLength(2);
-        expect(occurrences(h, 'PEER: compare with this.')).toEqual([1, 1]);
+        expect(requestsOf(h)).toHaveLength(5);
+        expect(compactionStatuses(h).map((status) => status.phase)).toEqual(['requested', 'started', 'completed']);
+        expect(occurrences(h, 'PEER: compare with this.')).toEqual([0, 0, 0, 1, 1]);
         expect(inputsInContext(h).flatMap(({ image_urls }) => image_urls).sort())
           .toEqual(['/tmp/ac012/peer.png', '/tmp/ac012/screen.png']);
       });
@@ -830,16 +835,20 @@ describe('agent loop golden event sequences', () => {
 
     it('a message taken into a call refused as too long is sent again with it, once (DS-005)', async () => {
       const refused: Step = async function* () { throw new Error('prompt is too long: 13000 tokens > 12000 maximum'); };
-      const h = await startAgent([slowStep(), refused, answer(20)]);
+      const h = await startAgent([answer(200), answer(200), answer(200), slowStep(), refused, answer(20)], {
+        compaction: true, model: compactionModel, config: compactionConfig(),
+      });
+      // A history the refused 13,000 tokens matches, so the compaction it requests can run.
+      for (let i = 1; i <= 3; i += 1) await send(h, `Seed ${i}: ${'context '.repeat(1100)}`, i);
       await h.agent.postUserMessage(new AgentInputUserMessage('Check Slowtown.'));
       const turnId = await inSlowTool(h);
       const peer = h.agent.appendToActiveTurn(turnId, fromPeer('PEER: resend me once.'));
       slowTool.release();
-      expect(await turnEnded(h, 1)).toBe(true);
+      expect(await turnEnded(h, 4)).toBe(true);
 
       await expect(peer).resolves.toEqual({ kind: 'taken', turnId });
-      expect(occurrences(h, 'PEER: resend me once.')).toEqual([0, 1, 1]);
-    });
+      expect(occurrences(h, 'PEER: resend me once.')).toEqual([0, 0, 0, 0, 1, 1]);
+    }, 30_000);
   });
 
   describe('a provider size refusal (REQ-003, AC-003)', () => {
@@ -869,6 +878,18 @@ describe('agent loop golden event sequences', () => {
       expect(h.agent.context.state.memoryManager!.getWorkingContextMessages().at(-1)?.content).toBe('assistant-turn-5');
       expect(inputInContext(h)?.image_urls).toEqual(['/tmp/ac003/screen.png']);
     }, 30_000);
+
+    it('with no compaction configured, ends the turn at once with the size message: the same request is not sent again (REQ-003)', async () => {
+      const h = await startAgent([refused, answer(20)]);
+      await h.agent.postUserMessage(withImage('Look at the screen.'));
+      expect(await waitForCondition(() => completedTurns(h.log) >= 1 && h.agent.context.state.activeTurn === null, 10_000)).toBe(true);
+      await settle();
+
+      expect(requestsOf(h)).toHaveLength(1);
+      expect(errorOutputs(h).map(({ code }) => code)).toEqual(['LLM_CONTEXT_WINDOW_EXCEEDED']);
+      expect(errorOutputs(h)[0]!.message).toContain('(13,000 tokens > 12,000)');
+      expect(inputInContext(h)?.image_urls).toEqual(['/tmp/ac003/screen.png']);
+    });
 
     it('refused again, ends the turn with the size message; the compaction request stays for the next turn', async () => {
       const h = await startAgent([answer(200), answer(200), answer(200), refused, refused, answer(300)], {

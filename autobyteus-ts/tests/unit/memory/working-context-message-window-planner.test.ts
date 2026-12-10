@@ -290,7 +290,7 @@ describe('WorkingContextMessageWindowPlanner', () => {
       expect(plan.budgetAssessment.estimatedPlannedPromptTokens).toBeLessThanOrEqual(305_110);
       // In observed-consistent tokens, the request after compaction (without its summary) is within the target less the summary reserve.
       const kept = [...plan.units.filter(({ kind }) => kind === 'system').flatMap((unit) => unit.messages), ...plan.retainedMessages];
-      expect(projectRequestTokens(kept, budget)).toBeLessThanOrEqual(305_110 - budget.replacementMemoryReserveTokens);
+      expect(projectRequestTokens({ messageEstimateTokens: estimateMessagesTokens(kept), requestOverheadTokens: budget.requestOverheadTokens }, budget)).toBeLessThanOrEqual(305_110 - budget.replacementMemoryReserveTokens);
       expect(plan.retainedMessages.slice(-2).map(({ role }) => role)).toEqual([MessageRole.ASSISTANT, MessageRole.TOOL]);
       expect(plan.compactableUnits.length).toBeGreaterThan(0);
     });

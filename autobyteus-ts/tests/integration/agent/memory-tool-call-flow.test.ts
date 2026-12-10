@@ -73,7 +73,7 @@ runIntegration('Memory tool call flow (LM Studio)', () => {
 
       for (const invocation of invocations) {
         invocation.turnId = turnId;
-        memoryManager.ingestToolIntent(invocation, turnId);
+        memoryManager.ingestToolIntents([invocation], turnId);
         const resultEvent = new ToolResultEvent(
           invocation.name,
           'OK',
@@ -82,7 +82,7 @@ runIntegration('Memory tool call flow (LM Studio)', () => {
           invocation.arguments,
           turnId
         );
-        memoryManager.ingestToolResult(resultEvent, turnId);
+        memoryManager.ingestToolResults([resultEvent], turnId);
       }
 
       const followup = new LLMUserMessage({ content: "All tools finished. Please respond with 'done'." });
