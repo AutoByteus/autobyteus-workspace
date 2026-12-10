@@ -184,20 +184,54 @@ with `cannot_fit`: no compaction can make the next request fit, and the turn
 ends with an error naming the required and available tokens. When they reach
 only the target, the plan keeps no recent unit (`no_recent`) and acceptance
 checks the input budget instead of the target. Planning fails with
-`no_compactable_prefix` when no settled raw-backed prefix remains. Acceptance
-estimates the finalized context again and rejects it when finalized context plus
-overhead exceeds the target (`normal`) or the input budget (`no_recent`).
+`no_compactable_prefix` when no settled raw-backed prefix remains.
+
+One summary request must itself fit the input budget. Its transcript capacity is
+the input budget minus the summary prompt and transcript frame
+(`TRANSCRIPT_FRAME_TEXT`) and the replacement-memory reserve. When the selected
+prefix does not fit it, the plan summarizes the oldest units that fit and keeps
+the rest as recent units (`partial`); the turn's next boundary continues from
+the smaller history. When not even the oldest unit fits, planning fails with
+`cannot_fit`, and the message names that unit ("the call and result of tool
+'X'", "a user message", ...) and its size. Acceptance estimates the finalized
+context again and rejects it when finalized context plus overhead exceeds the
+target (`normal`) or the input budget (`no_recent`), or, for `partial`, when it
+is not smaller than the context before compaction
+(`partial_compaction_no_progress`).
 
 ### Request Boundary
 
 Compaction runs at the request boundary: before every model request of a native
 turn, the first one and every tool continuation. `LlmPhase` settles the request
 prefix, then the compaction step projects the next request (its tool schemas
-plus the calibrated estimate of the stored context and the input to append);
-a projection at or above the input budget requests a hard-input-cap compaction,
-and a pending operation runs. A Stop interrupts the step at once, even while a
-summary request has not answered; the attempt is released and the operation
-stays pending. The request is then assembled.
+plus the calibrated estimate of the stored context, the turn's input and the
+inputs waiting in the turn's intake); a projection at or above the
+input budget requests a hard-input-cap compaction, and a pending operation runs.
+A Stop interrupts the step at once, even while a summary request has not
+answered; the attempt is released and the operation stays pending. Then, in one
+section a Stop does not cut (it takes effect when the stream starts), the
+boundary takes the waiting inputs, processes each through the input pipeline,
+appends the turn's input and the taken inputs, in order, and assembles the
+request. A compaction summary therefore always precedes the inputs taken at the
+same boundary.
+
+### Input Offered To A Running Turn
+
+`Agent.appendToActiveTurn(turnId, message)` offers one input to the running turn
+(`TurnInputIntake`, one per turn). An offer is `pending` until the next request
+boundary takes it, then `taken` or `refused`, exactly once:
+
+- `taken`: memory recorded the input's user raw trace while the boundary
+  processed it. It is part of the turn's history from then on and is never
+  replayed, even when the turn then fails or is stopped.
+- `refused`: `turn_not_active` (no running turn, or another one),
+  `turn_ended` (the turn ended or was stopped before taking it, or memory did not
+  record it) or `runtime_stopped`. A refused input was never recorded or sent;
+  the server starts the next turn with it.
+
+Only inputs whose trace was recorded are appended to the request, so a refused
+input is never sent. Each input's raw trace ids are kept against its own
+`UserMessageReceivedEvent`.
 
 ### Actual-Observation Threshold Episode
 
@@ -433,6 +467,16 @@ mutation and returns it in `RequestPackage`:
 3. normal final output, real Tool ingestion, and supported retained interruption
    release the exact captured checkpoint without restore.
 
+The request's accepted inputs (the turn's input and the inputs taken at that
+boundary) are appended and recorded before the checkpoint, which locates them
+(`acceptedInputs`: message index and composed-user constituents, since the
+finalizer merges adjacent user messages). A restore keeps them as text: by
+default it drops their image, audio and video (`acceptedInputMedia: 'drop'`,
+`accepted-input-media.ts`), so a call that failed on its media is not sent with
+it again; only that input's media ranges are removed from a merged message. A
+size refusal restores with `'keep'`. A Stop commits the request and keeps
+everything.
+
 The recovery snapshot is limited to active working context and compaction
 state. Restore persists the recovered working-context snapshot and appends a
 correlated `llm_request_recovery` raw trace with the request id, reason, and
@@ -446,10 +490,10 @@ select a fallback model.
 `LlmPhase` acts on the response's terminal `LlmResponseFinish` (see
 `llm_module_design.md` §4.4):
 
-- **`content_filter` / `context_window_exceeded`.** These throw a coded error,
-  `LLM_RESPONSE_REFUSED` or `LLM_CONTEXT_WINDOW_EXCEEDED`, that names the
-  provider reason. The error goes through the normal rollback and
+- **`content_filter`.** This throws a coded error, `LLM_RESPONSE_REFUSED`,
+  that names the provider reason. The error goes through the normal rollback and
   error-notification path. No tool runs and no recovery is attempted.
+- **`context_window_exceeded`.** A size refusal (section 8.2).
 - **`output_limit`.** The response is settled, not rolled back, in this order:
   1. release the request checkpoint;
   2. ingest one plain assistant message with the partial text only, with no
@@ -487,6 +531,21 @@ message names the limit and suggests smaller pieces. The turn completes through
 the same final/isError sequence as other errors, and the error is not ingested
 into memory. Snapshots stay versionless: the new trace type and note are
 additive, and existing snapshots are unchanged.
+
+### 8.2 Provider Size Refusal
+
+`classifyContextLengthRefusal` (`src/llm/errors/context-length-refusal.ts`)
+recognizes a provider's "request too long" error (Anthropic, Gemini, OpenAI and
+OpenAI-compatible wordings and codes, including nested error messages) and the
+`context_window_exceeded` finish, reading the prompt and limit token counts when
+given. `LlmPhase` restores the request keeping its media, records the refusal as
+an observation and requests a hard-input-cap compaction, then returns
+`size_refused`. The observed size is the refused prompt's count, else the limit
+plus one, else the context window plus one, and never less than the latest
+calibration projects for that request. `AgentTurnRunner` sends the request again
+once: the next boundary compacts first. A second refusal in a row ends the turn
+with `LLM_CONTEXT_WINDOW_EXCEEDED` and a message naming the sizes when known; a
+tool step in between resets the count.
 
 ## 9. Shared Readable Value And Tool Policy
 
