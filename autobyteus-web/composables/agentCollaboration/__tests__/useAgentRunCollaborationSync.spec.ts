@@ -14,7 +14,7 @@ beforeEach(() => {
 it('only current recovery makes Error live, watches recovery changes at unchanged status and bound node', async () => {
   const scope = effectScope(); scope.run(useAgentRunCollaborationSync)
   expect(calls.syncRun).toHaveBeenLastCalledWith('host', false)
-  agents.activeRun.state.recoverableBlock = { operationId: 'op', failureEpoch: 1, state: 'awaiting_user', position: { kind: 'held_turn', turnId: 'A' } }
+  agents.activeRun.state.recoverableBlock = { operationId: 'op', failureEpoch: 1, state: 'awaiting_user', heldTurnId: 'A' }
   await nextTick(); expect(calls.syncRun).toHaveBeenLastCalledWith('host', true)
   node.bindingRevision++; await nextTick(); expect(calls.syncRun).toHaveBeenCalledTimes(3)
   agents.activeRun.state.recoverableBlock = null

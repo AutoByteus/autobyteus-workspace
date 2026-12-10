@@ -202,10 +202,6 @@ export class AgentRunInputAdmissionState {
       this.activeClaim?.sequence === entrySequence;
   }
 
-  observedClaimTurnId(claim: AgentRunInputDispatchClaim): string | null {
-    return this.getActiveClaim(claim)?.observedTurnId ?? null;
-  }
-
   applyDispatchResult(
     claim: AgentRunInputDispatchClaim,
     result: AgentRunBackendInputDispatchResult,
@@ -370,7 +366,7 @@ export class AgentRunInputAdmissionState {
   get highWaterMark(): number { return this.nextSequence - 1; }
 
   observeRecovery(block: CompactionRecoveryBlockDto | null): void {
-    const held = block?.position.kind === "held_turn" && block.state !== "recovering" ? block.position.turnId : null;
+    const held = block && block.state !== "recovering" ? block.heldTurnId : null;
     for (const entry of this.entries) {
       entry.heldTurnId = held && this.terminalMatchesEntry(entry, held) ? held : null;
       this.applyHeldProjection(entry);
@@ -433,14 +429,6 @@ export class AgentRunInputAdmissionState {
   reopen(): void {
     if (this.rootShutdownFenced) return;
     this.accepting = true;
-  }
-
-  settleUndeterminedDispatchAfterTermination(claim: AgentRunInputDispatchClaim): void {
-    const entry = this.getActiveClaim(claim);
-    if (!entry) return;
-    this.failEntry(entry, { code: "AGENT_RUN_TERMINATED_DELIVERY_UNCONFIRMED",
-      message: "Runtime stopped; input delivery was not confirmed and will not be replayed.", turnId: entry.observedTurnId });
-    this.clearClaim(entry);
   }
 
   settleAcceptedTermination(): void {

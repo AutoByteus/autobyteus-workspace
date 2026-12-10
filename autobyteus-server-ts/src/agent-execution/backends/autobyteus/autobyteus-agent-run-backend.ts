@@ -31,7 +31,6 @@ export type AutoByteusAgentLike = {
   agentId: string;
   getCompactionRecovery: () => CompactionRecoveryBlock | null;
   authorizeCompactionRetry: (input: CompactionRetryRequest) => "accepted" | "stale" | "stopped";
-  revokeUnusedCompactionRetry: (input: CompactionRetryRequest) => "revoked" | "stale" | "in_use";
   context?: AgentContext;
   currentStatus?: string;
   postUserMessage?: (message: AgentInputUserMessage) => Promise<void>;
@@ -123,7 +122,6 @@ export class AutoByteusAgentRunBackend implements AgentRunBackend {
     kind: "supported",
     getSnapshot: () => this.agent.getCompactionRecovery(),
     authorize: async (input) => this.isActive() ? this.agent.authorizeCompactionRetry(input) : "stopped",
-    revokeUnused: async (input) => this.agent.revokeUnusedCompactionRetry(input),
   };
   readonly inputCapabilities = { activeTurnAppend: "unsupported" } as const;
   private readonly eventConverter: AutoByteusStreamEventConverter;
@@ -220,7 +218,6 @@ export class AutoByteusAgentRunBackend implements AgentRunBackend {
     if (dispatch.kind !== "start_turn") {
       return {
         forwarded: false,
-        delivery: "not_delivered",
         code: "UNSUPPORTED_RUNTIME_COMMAND",
         message: "AutoByteus does not support active-turn input append.",
         turnId: null,
@@ -230,7 +227,6 @@ export class AutoByteusAgentRunBackend implements AgentRunBackend {
       const result = buildRunNotFoundResult(this.runId);
       return {
         forwarded: false,
-        delivery: "not_delivered",
         code: result.code,
         message: result.message,
         turnId: null,
@@ -248,7 +244,6 @@ export class AutoByteusAgentRunBackend implements AgentRunBackend {
       const result = buildCommandFailure("send user input", error);
       return {
         forwarded: false,
-        delivery: "uncertain",
         code: result.code,
         message: result.message,
         turnId: null,

@@ -5,10 +5,8 @@ export const compactionRecoveryIdentitySchema = z.object({
   operationId: nonEmptyStringSchema, failureEpoch: z.number().int().positive(),
 }).strict();
 export const compactionRecoveryBlockSchema = compactionRecoveryIdentitySchema.extend({
-  position: z.discriminatedUnion("kind", [
-    z.object({ kind: z.literal("held_turn"), turnId: nonEmptyStringSchema }).strict(),
-    z.object({ kind: z.literal("next_turn"), failedTurnId: nonEmptyStringSchema }).strict(),
-  ]),
+  /** The turn waiting for the user's retry (a block exists only while a turn is held). */
+  heldTurnId: nonEmptyStringSchema,
   state: z.enum(["awaiting_user", "authorized", "recovering"]),
   code: nonEmptyStringSchema, message: nonEmptyStringSchema,
 }).strict();

@@ -3,7 +3,7 @@ import { testActivationManager } from "../../fixtures/agent-run-preparation-fixt
 import fs from 'node:fs';
 import path from 'node:path';
 import { describe,it,expect,vi } from 'vitest';
-import { createRecoveryFixture,eventually,summary } from './recovery-native-fixture.js';
+import { createRecoveryFixture,eventually,ORIGINAL_A,summary } from './recovery-native-fixture.js';
 import { ConfiguredAgentExecutionHandle } from '../../../src/agent-collaboration/execution/backends/configured-agent-execution-handle.js';
 import { createTeamRootExecutionIdentity,createAgentOrgRootExecutionIdentity,createCollaborationMemberExecutionIdentity,createRootExecutionPhysicalScope } from '../../../src/agent-collaboration/execution/domain/root-execution-identity.js';
 import { MemberExecutionContext,MemberCollaborationContext } from '../../../src/agent-collaboration/execution/domain/member-execution-context.js';
@@ -64,15 +64,15 @@ describe('actual root user command compaction recovery ingress',()=>{
  it.each(['agent_team','agent_org'] as const)('%s wakes held A via configured handle and keeps B queued, without reactivation',async kind=>{
   const f=await createRecoveryFixture();let route:Awaited<ReturnType<typeof ingress>>|undefined;
   try {
-   route=await ingress(kind,f);f.request();f.compress.mockRejectedValueOnce(new Error('first'));
-   await route.send('A');await eventually(()=>f.native.getCompactionRecovery()?.state==='awaiting_user');
+   route=await ingress(kind,f);f.compress.mockRejectedValueOnce(new Error('first'));
+   await route.send(ORIGINAL_A,'A');await eventually(()=>f.native.getCompactionRecovery()?.state==='awaiting_user');
    let release!:(s:string)=>void;f.compress.mockImplementationOnce(()=>new Promise(r=>{release=r}));
    await route.send('B');await eventually(()=>!!release);
    expect(f.run.getInputStateSnapshot().entries.map(e=>e.message_id)).toEqual(['A','B']);
    expect(route.handle.getInputStateSnapshots()[0].state).toEqual(f.run.getInputStateSnapshot());
    expect(f.parent.requests).toHaveLength(3);release(summary);
    await eventually(()=>f.parent.requests.length===5 && f.run.getInputStateSnapshot().entries.length===0);
-   expect(f.parent.requests.slice(3).map(m=>m.at(-1)?.content)).toEqual(['A','B']);
+   expect(f.parent.requests.slice(3).map(m=>m.at(-1)?.content)).toEqual([ORIGINAL_A,'B']);
    expect(route.prepareNewAgentRun).toHaveBeenCalledOnce();
   }finally{await route?.close();await f.close()}
  },30000);

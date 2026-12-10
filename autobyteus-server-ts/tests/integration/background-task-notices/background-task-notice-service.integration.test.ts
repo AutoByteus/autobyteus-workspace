@@ -45,7 +45,7 @@ const createWorld = (input: { native?: boolean } = {}) => {
   const dispatchUserInput = vi.fn(async (dispatch: AgentRunBackendInputDispatch): Promise<AgentRunBackendInputDispatchResult> => {
     if (refuseNext > 0) {
       refuseNext -= 1;
-      return { forwarded: false, delivery: "not_delivered", code: "REFUSED", message: "refused", turnId: null };
+      return { forwarded: false, code: "REFUSED", message: "refused", turnId: null };
     }
     activeTurn = `turn-${++turns}`;
     // The runtime starts the turn as it takes the input: the run then shows the input's row and its notice (autobyteus-688 C-3).

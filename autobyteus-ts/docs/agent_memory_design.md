@@ -158,9 +158,10 @@ compaction, not provider capacity checks. No special compactor child exists.
 
 ### Trigger-Aligned Planning Budget
 
-Each threshold or hard-input-cap request captures one immutable planning budget
-for the whole pending operation, including later user-authorized retries. For an
-effective input budget `B` and trigger threshold `T`, planning derives:
+Every observed request records the latest planning budget, and a pending
+operation is planned from the latest budget when it runs (a user-authorized
+retry re-plans from the budget of its time). For an effective input budget `B`
+and trigger threshold `T`, planning derives:
 
 ```text
 quality retention cap = floor(0.35 * B)
@@ -169,15 +170,34 @@ post-compaction target = max(0, min(quality retention cap, T - trigger headroom)
 replacement reserve   = min(8192, max(1024, floor(0.20 * target)))
 ```
 
-The message budget estimates the complete observed prompt rather than only the
-stored WorkingContext. It accounts for required leading system messages, a
-complete protected final tool-protocol group, observed-but-untracked overhead,
-and the replacement-memory reserve before retaining the newest complete natural
-units that fit. Planning fails closed with `target_unattainable` when those
-mandatory costs meet or exceed the target, and with `no_compactable_prefix`
-when no settled raw-backed prefix remains. Acceptance estimates the finalized
-context again and rejects it when finalized context plus untracked overhead
-exceeds the captured target.
+Estimates are calibrated by the latest observation. The request overhead is the
+tool-schema estimate of the observed request; the calibration scale is
+`max(1, (observed − overhead) / observed message estimate)`, and an image counts
+1,600 tokens. One estimate serves the threshold, the planner, acceptance and the
+summary-request fit (`message-budget-strategy.ts`).
+
+The message budget accounts for required leading system messages, a complete
+protected final tool-protocol group, the request overhead and the
+replacement-memory reserve before retaining the newest complete natural units
+that fit. When those mandatory costs reach the input budget, planning fails
+with `cannot_fit`: no compaction can make the next request fit, and the turn
+ends with an error naming the required and available tokens. When they reach
+only the target, the plan keeps no recent unit (`no_recent`) and acceptance
+checks the input budget instead of the target. Planning fails with
+`no_compactable_prefix` when no settled raw-backed prefix remains. Acceptance
+estimates the finalized context again and rejects it when finalized context plus
+overhead exceeds the target (`normal`) or the input budget (`no_recent`).
+
+### Request Boundary
+
+Compaction runs at the request boundary: before every model request of a native
+turn, the first one and every tool continuation. `LlmPhase` settles the request
+prefix, then the compaction step projects the next request (its tool schemas
+plus the calibrated estimate of the stored context and the input to append);
+a projection at or above the input budget requests a hard-input-cap compaction,
+and a pending operation runs. A Stop interrupts the step at once, even while a
+summary request has not answered; the attempt is released and the operation
+stays pending. The request is then assembled.
 
 ### Actual-Observation Threshold Episode
 
@@ -194,25 +214,37 @@ suppressed instead of requesting repeated successful compactions. A below-
 threshold observation rearms the gate, a changed budget key starts a new
 episode, and hard-input-cap pressure may request compaction regardless of the
 proactive suppression state. An existing pending operation always takes
-precedence. This episode is runtime state and resets when the agent runtime is
-restarted; it is not a persisted memory contract.
+precedence. After a failed proactive attempt the next automatic attempt waits
+until the observed prompt grows by `ceil(0.10 * T)` over the failed attempt's
+observation, or for the hard input cap. This episode is runtime state and
+resets when the agent runtime is restarted; it is not a persisted memory
+contract.
 
 ## 4. Failure, Held Input And Retry Permission
 
-A pending operation receives one automatic initial execution. Exhausted
-failure retains that operation with a new failure epoch and exposes
-`Compaction failed — send a message to retry`. A later accepted **user-origin**
-message supplies one permit for that exact failed operation/epoch. Agent/system
-messages, same-turn continuations, queued input accepted before failure, and
-stale/duplicate permits are not retry authority. There is no background loop.
+A pending operation receives one automatic execution. What an exhausted failure
+does depends on whether the turn can go on without it:
 
-For a pre-parent gate, accepted input A remains held with its identity, text and
-attachments; it has not been dispatched to the parent. A user message B accepted
-after the failure permits retry. Success resumes A before B, once each, with no
-resend required. Further failure keeps the recovery gate and advances the epoch;
-it does not turn queued B into future retry credit. Existing consumed reads,
-tool results and follow-up work must not be replayed. A failure after a visible
-final response is a **next-turn** gate, not a replay of the completed response.
+- before a request whose projection still fits the input budget, and after a
+  final answer: the turn continues (`LLM_COMPACTION_FAILED` or
+  `LLM_IMMEDIATE_COMPACTION_FAILED` diagnostic), the operation is cleared and no
+  block exists; the next automatic attempt waits for growth (section 3);
+- before a request that cannot be sent without compaction: the turn is held.
+  The block names its `heldTurnId` and a failure epoch and shows
+  `Compaction failed — send a message to retry`;
+- `cannot_fit`: the turn ends with an error; nothing waits.
+
+For a held turn, a later accepted **user-origin** message supplies one permit
+for that exact operation/epoch, only while that turn is still the active turn.
+Agent/system messages, queued input accepted before failure, and
+stale/duplicate permits are not retry authority. There is no background loop.
+Accepted input A remains held with its identity, text and attachments; it has
+not been dispatched to the parent. A user message B accepted after the failure
+permits retry. Success resumes A before B, once each, with no resend required.
+Further failure keeps the block and advances the epoch; it does not turn queued
+B into future retry credit. Existing consumed reads, tool results and follow-up
+work must not be replayed. When the held turn ends (Stop, error), its block and
+operation are dropped.
 
 This is live in-memory queue ownership, not durable same-ID workflow replay or
 a promise to resume held input across backend restart. Standalone, Team and Org
@@ -355,8 +387,8 @@ reload), or on the first request after the agent was created or restored (the
 digest is not persisted), all prefix-bound reasoning is removed once through
 `messageWithoutPrefixBoundReasoning` and the stripped context is persisted before
 the checkpoint, so a failed request cannot restore it. Otherwise nothing is
-rewritten. The guard also runs on tool continuations. Compaction is deferred
-while a tool continuation is active; accepted client-authored compaction removes
+rewritten. The guard also runs on tool continuations. Compaction runs at every
+request boundary, tool continuations included; accepted client-authored compaction removes
 stale prefix-bound reasoning and validates protocol. Outward events must not
 project private metadata. This does not add a root snapshot version; stored
 snapshots keep the same key and value shape.
@@ -391,8 +423,8 @@ or invent another historical reader to force the cutover.
 
 ## 8. LLM Request Recovery Boundary
 
-`MemoryManager` exposes the named LLM request recovery API. The
-`LLMRequestAssembler` first completes any pending compaction, then captures the
+`MemoryManager` exposes the named LLM request recovery API. After the request
+boundary's compaction step (section 3), the `LLMRequestAssembler` captures the
 stable post-compaction checkpoint immediately before request-specific context
 mutation and returns it in `RequestPackage`:
 

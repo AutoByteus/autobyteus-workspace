@@ -106,7 +106,6 @@
   "tests/unit/agent-customization/processors/persistence/token-usage-persistence-processor.test.ts": 1,
   "tests/unit/agent-definition/agent-definition-service-processors.test.ts": 4,
   "tests/unit/agent-definition/agent-definition-service-skills.test.ts": 2,
-  "tests/unit/agent-execution/agent-run-compaction-races.test.ts": 1,
   "tests/unit/agent-execution/agent-run-input-preface.test.ts": 1,
   "tests/unit/agent-execution/agent-run-manager.test.ts": 2,
   "tests/unit/agent-execution/agent-run-resource-manager.test.ts": 3,
