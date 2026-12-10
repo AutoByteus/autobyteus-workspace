@@ -790,3 +790,16 @@ Unchanged: `resolveTeamStatus`, `foldTeamAggregateStatus` and `foldSharedTeamAgg
 ## SR-008 note: media in a failed call's kept input (DEC-019, implementation question)
 
 In `LlmRequestAssembler`, when the failed call restores its recovery snapshot, the kept user message stays but loses its media (`image_urls`, `audio_urls`, `video_urls`). That keeps the text for Continue and never asks a provider for media it refused. This is one rule, in that one place. The raw trace keeps the media for history. `llm-phase-tool-protocol-recovery.test.ts` "rolls back one failed image request…" changes to: the working context keeps the text without the image, and the next text-only turn works without the image.
+
+## SR-008 note: adjacent user messages are merged by the existing finalizer (implementation deviation, accepted)
+
+The design said `LlmRequestAssembler.buildRequestPackage` would merge adjacent user messages for every provider. The implementation found that the working context's existing finalizer already does this: `autobyteus-ts/src/memory/working-context-finalizer.ts`, `mergeUserMessages`, which records `composed_user` provenance. It keeps one user message wherever two follow each other, so no new merge code was added.
+
+The media rule (DEC-019) uses that provenance: a merged message loses only the media its failed input added (`withoutAcceptedInputMedia`, commit `1d8ea66ca6`).
+
+Evidence:
+- `tests/unit/agent/llm-request-assembler.test.ts`;
+- `tests/unit/agent/loop/llm-phase-tool-protocol-recovery.test.ts`;
+- a live Anthropic request, `tests/integration/agent/failed-call-keeps-input-live.test.ts` (red without the change, green with it).
+
+The architecture reviewer accepted it as a deviation recorded in the implementation handoff. There is one owner of the merge: the finalizer.
