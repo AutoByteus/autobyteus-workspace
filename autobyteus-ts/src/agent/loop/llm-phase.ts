@@ -41,7 +41,7 @@ export type LlmPhaseOutcome =
    */
   | { kind: 'size_refused'; promptTokens: number | null; limitTokens: number | null };
 
-/** Content-filter and context-window stops fail the request clearly (no recovery, no tool runs). */
+/** Content-filter and context-window stops throw a coded error; no tool runs. `settleFailed` takes the context-window one as a size refusal (DS-005). */
 const buildResponseStopError = (finish: LlmResponseFinish): Error => {
   const providerReason = finish.providerReason ? ` (provider reason: ${finish.providerReason})` : '';
   return finish.reason === 'context_window_exceeded'
