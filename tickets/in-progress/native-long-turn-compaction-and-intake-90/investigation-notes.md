@@ -161,7 +161,26 @@
 
 ## Architecture Investigation Findings
 
-(Extended during architecture design.)
+Recorded 2026-12-10 during design (SR-002).
+
+- **Calibrated planner (probe `probes/calibrated-plan.ts`, test-vault key, Anthropic `count_tokens`).** Rule: scale = max(1, (observed − tool-schema tokens) / estimate of the request's messages); each image estimated at 1,600 tokens; unit cost = ceil(scale × estimate); mandatory = system + protected suffix + tool schemas + reserve (no untracked overhead). On the designer's snapshot up to turn_0035 (estimate 388,307 with images, 34 images):
+
+  | Tool schemas | Observed | Scale | Planned | Anthropic count of the compacted request (incl. tool schemas) |
+  | --- | --- | --- | --- | --- |
+  | 0 | 697,395 | 1.796 | 305,102 | 249,744 |
+  | 0 | 750,000 | 1.931 | 302,366 | 233,643 |
+  | 0 | 800,000 | 2.060 | 304,351 | 219,568 |
+  | 20,000 | 697,395 | 1.744 | 302,608 | 260,324 |
+  | 20,000 | 750,000 | 1.880 | 303,459 | 243,729 |
+  | 20,000 | 800,000 | 2.009 | 305,061 | 231,565 |
+
+  Every plan succeeds and every real prompt is under the 305,110 target (summary stood in by 8,192 tokens; reasoning stripped as the builder does). Today's planner fails for every observed prompt ≥ the trigger.
+- **Mid-turn shapes on non-Anthropic providers (RISK-001).** Only Anthropic has a prefix-bound native-history policy (`anthropic-native-history-policy.ts`); OpenAI Responses keeps reasoning and function-call items in `nativeToolCallContext.responseOutputItems` and Gemini replays `functionCallPart`; compaction does not change either. Both mid-turn shapes already occur today: a retained tool group after a summary (turn-start compaction with a trailing tool group), and a user message after tool results (`llm-request-assembler.ts:73-80`, context-file continuation). Residual: no live check where the vault has no key.
+- **Recovery position census.** `next_turn` is read only by the coordinator and the server's `canDispatch`. `position` is read at `compaction-recovery.ts:20`, coordinator l.259/268/303/314, `compaction-recovery-controller.ts:17`, `streaming/events/compaction-recovery-data.ts:9`, `agent-run-input-admission-state.ts:373`, `agent-run-compaction-recovery.ts:60`. The web reads only `recoverableBlock.state` (`AgentUserInputTextArea.vue:4`).
+- **Server dispatch.** One dispatch at a time (`activeInputDispatch`); `append_to_active_turn` only for `activeTurnAppend: "supported"` (`agent-run-input-admission-state.ts:162-197`); an append refused with `undeliveredRetryAsStart` is requeued with `notInto` and then starts the next turn (Claude and Codex already use it). `AgentRunCompactionRecovery.canDispatch` allows a start dispatch during a block only for `next_turn` with a permit; with `next_turn` gone it is `!block`, and `bindDispatch`, `revokeUndelivered`, the uncertain recovery dispatch (`agent-run.ts:408-460`) and `canCarryPreface`'s recovery flag become dead.
+- **Per-turn input trace ids.** `AgentTurn.recordInputRawTraceIds` keeps one set per turn (`agent-turn.ts:83-95`), so several inputs in one turn need per-input ids (`memory-ingest-input-processor.ts:96-102`, `llm-phase.ts:201`).
+- **autobyteus-83 overlap.** 83 appends and persists the accepted input before the recovery snapshot and keeps it on a failed call without its media (83 REQ-006, DEC-019). 90's in-turn inputs and size-refusal resend need that rule, so the intake step is built after 83 merges.
+- **File sizes.** `memory-manager.ts` 560 and `agent-run.ts` 551 lines (both over 500 before this ticket; this ticket removes code from both; FU-001).
 
 ## Requirement Implications
 
