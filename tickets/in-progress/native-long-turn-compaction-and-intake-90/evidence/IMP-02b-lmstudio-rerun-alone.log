@@ -1,0 +1,39 @@
+# IMP-02b
+# Command: npx vitest run memory-llm-flow, memory-tool-call-flow, lmstudio-llm (alone)
+# Commit: 74afc5942d
+# Environment: Linux 6.12 (container, root), Node via pnpm 10.28.2, no provider keys
+# Date: 2026-12-10
+# Note: The two memory flows pass alone; lmstudio-llm tool-call emission fails, as on base.
+
+
+ RUN  v4.1.12 /home/autobyteus/workspace/.codex/worktrees/compaction-target-unattainable-recovery/autobyteus-ts
+
+stdout | tests/integration/llm/api/lmstudio-llm.test.ts > LMStudioLLM Integration > should emit tool calls for LM Studio
+Successfully registered tool definition: 'write_file'
+
+stdout | tests/integration/llm/api/lmstudio-llm.test.ts > LMStudioLLM Integration
+Discovering LM Studio models from host: http://192.168.2.158:1234
+
+ ❯ tests/integration/llm/api/lmstudio-llm.test.ts (7 tests | 1 failed) 24898ms
+     × should emit tool calls for LM Studio 2678ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/integration/llm/api/lmstudio-llm.test.ts > LMStudioLLM Integration > should emit tool calls for LM Studio
+AssertionError: expected 0 to be greater than 0
+ ❯ tests/integration/llm/api/lmstudio-llm.test.ts:403:33
+    401|       }
+    402|
+    403|       expect(toolCallsDetected).toBeGreaterThan(0);
+       |                                 ^
+    404|     } finally {
+    405|       await llm.cleanup();
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed | 2 passed (3)
+      Tests  1 failed | 8 passed (9)
+   Start at  19:28:37
+   Duration  27.73s (transform 1.36s, setup 214ms, import 6.79s, tests 32.94s, environment 0ms)
+
