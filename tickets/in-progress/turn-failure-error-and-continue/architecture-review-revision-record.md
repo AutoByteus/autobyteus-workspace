@@ -6,6 +6,7 @@
 | --- | --- | --- | --- | --- | --- | --- |
 | ARCH-REV-001 | Round 1 / Architecture Design Complete SR-004 | SR-001..SR-004 | N/A | Fail (Design Impact) | 8.5; 7 (Ownership, Design Walk) | AR-001..AR-011 |
 | ARCH-REV-002 | Round 2 / SR-005 answers | SR-005 | Fail | Fail (Design Impact) | 9.5; 7 (Shared Structures, Design Walk) | AR-001, AR-004, AR-011 open; AR-002, AR-003, AR-005..AR-010 resolved |
+| ARCH-REV-003 | Round 3 / SR-006 answers | SR-006 | Fail | Fail (Design Impact) | 9.7; 7 (Design Walk) | AR-012 (new), AR-011 open; AR-001, AR-004 resolved |
 
 ## Revision Entries
 
@@ -60,3 +61,28 @@ None.
 - Score change: 8.5 → 9.5 overall; categories 8 and 11 at 7
 - Recommended recipient: Solution Designer
 - Remaining risks or uncertainty: if AR-001 or AR-004 are still open after the next revision, they become `recurring` and return as a Requirement Gap.
+
+### ARCH-REV-003 — Re-review of SR-006
+
+- Canonical design review report: `/home/autobyteus/workspace/.codex/worktrees/turn-failure-error-and-continue/tickets/in-progress/turn-failure-error-and-continue/design-review-report.md`
+- Review round and trigger: round 3; SR-006 (commit `1081a9a630`), the answers to ARCH-REV-002
+- Triggering role, report path, and finding IDs: Solution Designer, `handoff-architecture-review-sr-006.md`; AR-001, AR-004, AR-011
+- Relevant solution revision IDs: SR-006
+- Prior authoritative decision: Fail (9.5 average; categories 8 and 11 at 7)
+- Current authoritative decision: Fail, Design Impact
+- What changed in the review result: the server side is complete. One carrier per meaning: `status` = liveness, unchanged; `last_turn_failed` = open failure, on every client contract including the run status feed. AR-001 and AR-004 resolved. New AR-012: the web renderers of the status word (phone and desktop run headers, desktop list row dots, Team member row, delegated/stable rows) don't read the flag, and the open context has no field for it. The user chose the separate failure file over raw traces in this round (recorded, not a finding).
+
+#### Prior Finding Resolution
+
+| Finding ID | Prior Status | Current Status | Related Revision References | Verification Evidence |
+| --- | --- | --- | --- | --- |
+| AR-001 | Open (High), revised once | Resolved | SR-006 carriers table | Feed: every OFFLINE answer becomes `offlineAnswerOf(memoryDir)`, `agentsOf` entries carry `memoryDir`; list items, Team member rows, Org unit rows and task root views carry `last_turn_failed` |
+| AR-004 | Open (High), revised once | Resolved | SR-006 rule | `status` never converted; liveness readers listed unchanged; `team-leaf-agent-statuses.ts` untouched; `last_turn_failed` separate |
+| AR-011 | Open (Low) | Still open (Low), mostly fixed | design spec | Remaining: lines 176 and 526 say `TURN_ALREADY_SWITCHED` (outcome `already_switched`) |
+| AR-002, AR-003, AR-005..AR-010 | Resolved | Resolved | — | unchanged |
+
+- New or remaining finding IDs: AR-012 (High, new), AR-011 (Low)
+- Material classification changes: none
+- Score change: 9.5 → 9.7 overall; category 8 back to 10; category 11 at 7 (AR-012)
+- Recommended recipient: Solution Designer
+- Remaining risks or uncertainty: none beyond the report's Residual Risks
