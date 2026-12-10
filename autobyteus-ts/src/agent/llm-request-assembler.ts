@@ -12,6 +12,11 @@ import {
   type MediaInputDiagnostic,
 } from '../llm/utils/media-input-sanitizer.js';
 import type { LlmRequestRecoverySnapshot } from '../memory/llm-request-recovery.js';
+import {
+  getWorkingContextMessageProvenance,
+  setWorkingContextMessageProvenance,
+  type MediaRange,
+} from '../memory/working-context-provenance.js';
 
 export type LlmRequestAssemblyIdentity = Readonly<{
   turnId: string;
@@ -35,6 +40,40 @@ export type RequestPackage = {
   didCompact: boolean;
   recoverySnapshot: LlmRequestRecoverySnapshot;
 };
+
+/**
+ * The accepted input without its own media (autobyteus-83 DEC-019): what a failed call keeps. The native runtime cannot tell a
+ * provider's refusal of media from a usage limit, and a refused image stays in every later request, so the run would be stuck;
+ * the text stays for Continue, the media is not asked of a provider again (the raw trace still holds it for history). A message
+ * merged from several inputs loses only the slice its current input added: provenance names it. Earlier media stays.
+ */
+export const withoutAcceptedInputMedia = (message: Message): Message => {
+  const provenance = getWorkingContextMessageProvenance(message);
+  const own = provenance?.kind === 'composed_user' ? provenance.constituents.at(-1) ?? null : null;
+  if (provenance?.kind === 'composed_user' && (!own || own.kind !== 'retained_user' && own.kind !== 'current_user')) return message;
+  const ranges = own && own.kind !== 'compacted_memory' ? own : null;
+  const without = (urls: readonly string[], range: MediaRange | null): string[] =>
+    range ? [...urls.slice(0, range.start), ...urls.slice(range.end)] : [];
+  const kept = new Message(message.role, {
+    content: message.content,
+    reasoning_content: message.reasoning_content,
+    image_urls: without(message.image_urls, ranges?.imageRange ?? null),
+    audio_urls: without(message.audio_urls, ranges?.audioRange ?? null),
+    video_urls: without(message.video_urls, ranges?.videoRange ?? null),
+    tool_payload: message.tool_payload,
+    metadata: message.metadata ? { ...message.metadata } : null,
+  });
+  if (provenance?.kind !== 'composed_user' || !ranges) return kept;
+  const emptied = (range: MediaRange): MediaRange => ({ start: range.start, end: range.start });
+  return setWorkingContextMessageProvenance(kept, {
+    kind: 'composed_user',
+    constituents: [...provenance.constituents.slice(0, -1),
+      { ...ranges, imageRange: emptied(ranges.imageRange), audioRange: emptied(ranges.audioRange), videoRange: emptied(ranges.videoRange) }],
+  });
+};
+
+const carriesMedia = (message: LLMUserMessage): boolean =>
+  message.image_urls.length > 0 || message.audio_urls.length > 0 || message.video_urls.length > 0;
 
 export class LLMRequestAssembler {
   constructor(
@@ -68,16 +107,26 @@ export class LLMRequestAssembler {
     // Compaction can change the leading system run, so bind again before the checkpoint.
     this.bindRequestPrefix(requestTools);
 
+    // The turn's input is accepted from here on, whatever this call does: a failed call keeps it (autobyteus-83 REQ-006),
+    // so the user's Continue has an input to continue from. The recovery snapshot is taken after it, so a rollback
+    // discards only what the call itself adds (tool-protocol repair, partial output).
+    if (additionalUserMessage) {
+      this.memoryManager.appendWorkingContextUserMessage(
+        this.buildUserMessage(additionalUserMessage),
+        identity.inputRawTraceIds
+          ? { turnId: identity.turnId, rawTraceIds: [...identity.inputRawTraceIds] }
+          : { turnId: identity.turnId }
+      );
+      this.memoryManager.persistWorkingContextSnapshot();
+    }
     const recoverySnapshot = this.captureRecoverySnapshot(identity);
+    // A failed call restores this snapshot: the accepted input stays there with its text and without its media (DEC-019).
+    if (additionalUserMessage && carriesMedia(additionalUserMessage)) {
+      const kept = recoverySnapshot.workingContext;
+      const last = kept.buildMessages().length - 1;
+      if (last >= 0) kept.replaceMessage(last, withoutAcceptedInputMedia(kept.buildMessages()[last]!));
+    }
     try {
-      if (additionalUserMessage) {
-        this.memoryManager.appendWorkingContextUserMessage(
-          this.buildUserMessage(additionalUserMessage),
-          identity.inputRawTraceIds
-            ? { turnId: identity.turnId, rawTraceIds: [...identity.inputRawTraceIds] }
-            : { turnId: identity.turnId }
-        );
-      }
       this.memoryManager.ensureWorkingContextToolProtocolSafeForNextLlm({
         recoverySourceEvent: 'LLMRequestAssembler.preRender',
       });

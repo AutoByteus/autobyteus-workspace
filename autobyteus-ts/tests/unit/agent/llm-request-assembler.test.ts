@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
 import { CompactionPreparationError } from '../../../src/agent/compaction/compaction-preparation-error.js';
-import { LLMRequestAssembler } from '../../../src/agent/llm-request-assembler.js';
+import { LLMRequestAssembler, withoutAcceptedInputMedia } from '../../../src/agent/llm-request-assembler.js';
 import { computeLlmRequestPrefixDigest } from '../../../src/agent/llm-request-prefix-digest.js';
 import { Message, MessageRole, ToolCallPayload, ToolResultPayload } from '../../../src/llm/utils/messages.js';
 import { WorkingContext } from '../../../src/memory/working-context.js';
@@ -40,6 +40,8 @@ class FakeMemoryManager {
   appendWorkingContextUserMessage(message: Message): void {
     this.workingContext.appendMessage(message);
   }
+
+  persistWorkingContextSnapshot = vi.fn();
 
   replaceWorkingContext(context: WorkingContext): void {
     this.workingContext = context.copy();
@@ -207,9 +209,11 @@ describe('LLMRequestAssembler', () => {
     expect(request.canonicalMessages[1]?.content).toContain('Durable summary');
     expect(request.canonicalMessages[2]?.content).toBe('new input');
     expect(memoryManager.ensureWorkingContextToolProtocolSafeForNextLlm).toHaveBeenCalledTimes(2);
+    // The snapshot is taken after the input is accepted (autobyteus-83 REQ-006): a rollback keeps it.
     expect(request.recoverySnapshot.workingContext.buildMessages().map(({ content }) => content)).toEqual([
       'System prompt',
       'Earlier progress:\n1. Durable summary',
+      'new input',
     ]);
   });
 
@@ -345,7 +349,7 @@ describe('LLMRequestAssembler', () => {
     expect(memoryManager.captureLlmRequestRecoverySnapshot).not.toHaveBeenCalled();
   });
 
-  it('restores the post-compaction stable base when request assembly fails after request capture', async () => {
+  it('an input that cannot be appended leaves the post-compaction stable base: nothing was accepted, nothing is restored', async () => {
     const memoryManager = new FakeMemoryManager();
     memoryManager.replaceWorkingContext(new WorkingContext([
       new Message(MessageRole.SYSTEM, { content: 'System prompt' }),
@@ -372,11 +376,98 @@ describe('LLMRequestAssembler', () => {
       [],
     )).rejects.toThrow('append failed');
 
-    expect(memoryManager.captureLlmRequestRecoverySnapshot).toHaveBeenCalledTimes(1);
-    expect(memoryManager.restoreLlmRequestRecoverySnapshot).toHaveBeenCalledTimes(1);
+    expect(memoryManager.captureLlmRequestRecoverySnapshot).not.toHaveBeenCalled();
     expect(memoryManager.getWorkingContextMessages().map(({ content }) => content)).toEqual([
       'System prompt',
       'Accepted post-compaction M2',
     ]);
+  });
+
+  it('a request assembly that fails after the input was accepted keeps the input and discards only what the call added (autobyteus-83 REQ-006)', async () => {
+    const memoryManager = new FakeMemoryManager();
+    memoryManager.replaceWorkingContext(new WorkingContext([
+      new Message(MessageRole.SYSTEM, { content: 'System prompt' }),
+      new Message(MessageRole.USER, { content: 'Earlier input' }),
+      new Message(MessageRole.ASSISTANT, { content: 'Earlier answer' }),
+    ]));
+    // The second protocol check (pre-render) repairs the context and then the assembly fails: the repair is the call's own.
+    memoryManager.ensureWorkingContextToolProtocolSafeForNextLlm
+      .mockImplementationOnce(() => ({ messages: memoryManager.getWorkingContextMessages(), didRepair: false, repairs: [] }))
+      .mockImplementationOnce(() => {
+        memoryManager.workingContext.appendMessage(new Message(MessageRole.ASSISTANT, { content: 'repair note of this call' }));
+        throw new Error('render failed');
+      });
+    const assembler = new LLMRequestAssembler(memoryManager as any, null);
+
+    await expect(assembler.prepareRequest(
+      new LLMUserMessage({ content: 'the input the agent accepted' }),
+      { turnId: 'turn_keep', requestId: 'turn_keep:llm:1', signal: new AbortController().signal },
+      'System prompt',
+      [],
+    )).rejects.toThrow('render failed');
+
+    expect(memoryManager.persistWorkingContextSnapshot).toHaveBeenCalledTimes(1);
+    expect(memoryManager.captureLlmRequestRecoverySnapshot).toHaveBeenCalledTimes(1);
+    expect(memoryManager.restoreLlmRequestRecoverySnapshot).toHaveBeenCalledTimes(1);
+    expect(memoryManager.getWorkingContextMessages().map(({ role, content }) => [role, content])).toEqual([
+      [MessageRole.SYSTEM, 'System prompt'],
+      [MessageRole.USER, 'Earlier input'],
+      [MessageRole.ASSISTANT, 'Earlier answer'],
+      [MessageRole.USER, 'the input the agent accepted'],
+    ]);
+  });
+
+  describe('what a failed call keeps of an input with media (autobyteus-83 DEC-019)', () => {
+    const media = { image_urls: ['a.png', 'b.png'], audio_urls: ['a.mp3'], video_urls: ['a.mp4'] };
+
+    it('a single message keeps its text and loses all its media', () => {
+      const kept = withoutAcceptedInputMedia(new Message(MessageRole.USER, { content: 'look at these', ...media }));
+      expect(kept).toMatchObject({ role: MessageRole.USER, content: 'look at these', image_urls: [], audio_urls: [], video_urls: [] });
+    });
+
+    it('the snapshot of a request with media holds the input without it; a request without media is untouched; the live context keeps the media', async () => {
+      const memoryManager = new FakeMemoryManager();
+      memoryManager.replaceWorkingContext(new WorkingContext([
+        new Message(MessageRole.SYSTEM, { content: 'System prompt' }),
+        new Message(MessageRole.USER, { content: 'earlier' }),
+        new Message(MessageRole.ASSISTANT, { content: 'answer' }),
+      ]));
+      const assembler = new LLMRequestAssembler(memoryManager as any, null);
+      const withMedia = await assembler.prepareRequest(new LLMUserMessage({ content: 'see this', image_urls: ['a.png'] }),
+        { turnId: 'turn_m', requestId: 'turn_m:llm:1', signal: new AbortController().signal }, 'System prompt', []);
+      const snapshotLast = withMedia.recoverySnapshot.workingContext.buildMessages().at(-1)!;
+      expect(snapshotLast).toMatchObject({ content: 'see this', image_urls: [] });
+      expect(withMedia.canonicalMessages.at(-1)).toMatchObject({ content: 'see this', image_urls: ['a.png'] });
+      expect(memoryManager.getWorkingContextMessages().at(-1)).toMatchObject({ image_urls: ['a.png'] });
+
+      const plain = await assembler.prepareRequest(new LLMUserMessage({ content: 'plain next' }),
+        { turnId: 'turn_p', requestId: 'turn_p:llm:2', signal: new AbortController().signal }, 'System prompt', []);
+      expect(plain.recoverySnapshot.workingContext.buildMessages().at(-1)).toMatchObject({ content: 'plain next' });
+    });
+
+    it('a merged message loses only the slice its current input added: media of an earlier part stays, with consistent ranges', async () => {
+      const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'accepted-input-media-'));
+      try {
+        const memoryManager = new MemoryManager({ store: new FileMemoryStore(dir, 'agent_media') });
+        memoryManager.replaceWorkingContext(new WorkingContext([
+          new Message(MessageRole.SYSTEM, { content: 'System prompt' }),
+          new Message(MessageRole.USER, { content: 'retained earlier input', image_urls: ['early.png'] }),
+        ]));
+        const assembler = new LLMRequestAssembler(memoryManager, null);
+        const request = await assembler.prepareRequest(new LLMUserMessage({ content: 'new input', image_urls: ['new-1.png', 'new-2.png'], audio_urls: ['new.mp3'] }),
+          { turnId: 'turn_merge', requestId: 'turn_merge:llm:1', signal: new AbortController().signal }, 'System prompt', []);
+        // The live context holds one merged message with every image; the failed call keeps only the earlier part's media.
+        expect(request.canonicalMessages.at(-1)?.image_urls).toEqual(['early.png', 'new-1.png', 'new-2.png']);
+        const kept = request.recoverySnapshot.workingContext.buildMessages().at(-1)!;
+        expect(kept.image_urls).toEqual(['early.png']);
+        expect(kept.audio_urls).toEqual([]);
+        expect(kept.content).toContain('new input');
+        // Restoring it persists a valid working context (the provenance ranges match the media left).
+        memoryManager.restoreLlmRequestRecoverySnapshot(request.recoverySnapshot, { reason: 'test', sourceEvent: 'test' });
+        expect(memoryManager.getWorkingContextMessages().at(-1)).toMatchObject({ image_urls: ['early.png'], audio_urls: [] });
+      } finally {
+        fs.rmSync(dir, { recursive: true, force: true });
+      }
+    });
   });
 });

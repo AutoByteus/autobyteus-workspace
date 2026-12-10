@@ -147,8 +147,8 @@ export const composeRunEvents = async (input: Readonly<{ appDataDir: string }>) 
     unsubscribeSwitching = hub.subscribe("usage_limit_reached", (event) => listener.handle(event));
     // R-2, R-17: delegation's layers after an exhausted skip (this agent's history, then the node fallback). The resolver
     // asks only after an exhausted skip, which happens only while Model Routing is on for that delegation (autobyteus-675).
-    historyBinding = configureFallbackLaunch({ fallbackLaunch: async (agentDefinitionId, withNodeFallback) => {
-      const chosen = await chooser.fallbackLaunch(agentDefinitionId, withNodeFallback);
+    historyBinding = configureFallbackLaunch({ fallbackLaunch: async (agentDefinitionId, withNodeFallback, exclude) => {
+      const chosen = await chooser.fallbackLaunch(agentDefinitionId, withNodeFallback, exclude);
       return chosen && chosen.chosenBy !== "model_router" ? { ...chosen.launch, chosenBy: chosen.chosenBy } : null;
     } });
     return chooser;

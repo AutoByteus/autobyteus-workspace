@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import type { AgentLaunchHistoryEntry, RuntimeSwitchRequest } from "../../../src/model-routing/domain/runtime-switch-types.js";
 import { FallbackChooser, HISTORY_CHOICE_REASON, NODE_FIRST_USABLE_CHOICE_REASON, NODE_HISTORY_CHOICE_REASON, historyPick, nodeFallbackPick,
-  usableRuntimesNow } from "../../../src/model-routing/services/fallback-chooser.js";
+  usableRuntimesNow, withoutLaunch } from "../../../src/model-routing/services/fallback-chooser.js";
 import { nodeFacts } from "./model-routing-fixtures.js";
 
 const NOW = new Date("2026-11-27T08:00:00.000Z");
@@ -105,5 +105,35 @@ describe("FallbackChooser (DS-003, REQ-004)", () => {
     await expect(chooserOf().chooser.fallbackLaunch("operator", false)).resolves.toBeNull();
     await expect(chooserOf().chooser.fallbackLaunch("operator", true)).resolves.toMatchObject({ chosenBy: "node_fallback",
       launch: { runtimeKind: "claude_agent_sdk", llmModelIdentifier: "sonnet" } });
+  });
+
+  describe("a launch that just failed is never the suggestion (autobyteus-83 REQ-010)", () => {
+    const history = [entry("claude_agent_sdk", "sonnet", 5, "2026-11-22T00:00:00.000Z"), entry("autobyteus", "deepseek-chat", 1, "2026-11-21T00:00:00.000Z")];
+
+    it("withoutLaunch drops the model, and a runtime left with none", () => {
+      const usable = [{ runtimeKind: "claude_agent_sdk", models: ["sonnet", "opus"] }, { runtimeKind: "autobyteus", models: ["deepseek-chat"] }];
+      expect(withoutLaunch(usable, { runtimeKind: "claude_agent_sdk", llmModelIdentifier: "sonnet" })).toEqual([
+        { runtimeKind: "claude_agent_sdk", models: ["opus"] }, { runtimeKind: "autobyteus", models: ["deepseek-chat"] }]);
+      expect(withoutLaunch(usable, { runtimeKind: "autobyteus", llmModelIdentifier: "deepseek-chat" })).toEqual([
+        { runtimeKind: "claude_agent_sdk", models: ["sonnet", "opus"] }]);
+      // The same model id on another runtime is another launch.
+      expect(withoutLaunch(usable, { runtimeKind: "codex_app_server", llmModelIdentifier: "sonnet" })).toEqual(usable);
+    });
+
+    it("the history pick and the node fallback pass over the failed launch", async () => {
+      const failed = { runtimeKind: "claude_agent_sdk", llmModelIdentifier: "sonnet" };
+      await expect(chooserOf({ history }).chooser.fallbackLaunch("operator", true, failed))
+        .resolves.toMatchObject({ chosenBy: "agent_history", launch: { runtimeKind: "autobyteus", llmModelIdentifier: "deepseek-chat" } });
+      // With no history, the node fallback does not name the failed model either.
+      await expect(chooserOf().chooser.fallbackLaunch("operator", true, failed))
+        .resolves.toMatchObject({ chosenBy: "node_fallback", launch: { runtimeKind: "autobyteus", llmModelIdentifier: "deepseek-chat" } });
+    });
+
+    it("nothing else usable: null", async () => {
+      await expect(chooserOf().chooser.fallbackLaunch("operator", true, { runtimeKind: "autobyteus", llmModelIdentifier: "deepseek-chat" }))
+        .resolves.toMatchObject({ launch: { runtimeKind: "claude_agent_sdk", llmModelIdentifier: "sonnet" } });
+      await expect(chooserOf({ exhausted: ["codex_app_server/gpt-sol", "claude_agent_sdk/sonnet"] }).chooser.fallbackLaunch("operator", true, { runtimeKind: "autobyteus", llmModelIdentifier: "deepseek-chat" }))
+        .resolves.toBeNull();
+    });
   });
 });
