@@ -1,0 +1,22 @@
+# IMP-12 (SR-004, autobyteus-ts)
+# Command: cd autobyteus-ts && ABTS_SRC=<src> vitest run --root <probes>; env -i … vitest run tests/unit/tools/tool-argument-json-text.test.ts tests/unit/tools/base-tool.test.ts tests/unit/tools/tool-argument-feedback.test.ts tests/unit/agent/loop/tool-phase-arguments-mismatch.test.ts; env -i … vitest run; tsc -p tsconfig.build.json --noEmit; tsc -p tsconfig.json --noEmit
+# Commit: afc4f61649
+# Environment: Linux (uid 0, container), node v22.23.5, pnpm 10.28.2 via corepack
+# Date: 2026-12-10T10:37Z
+# Note: the 3 whole-suite failures also fail on the base commit: FU-002, FU-003
+
+## PRB-001 on the new code
+✓ prb-001-json-text-array.test.ts (2 tests) 4ms
+Tests  2 passed (2)
+
+## Unit tests of the helper, BaseTool, the wording and ToolPhase
+Test Files  4 passed (4)
+Tests  82 passed (82)
+
+## Whole autobyteus-ts suite
+[2m Test Files [22m [1m[31m2 failed[39m[22m[2m | [22m[1m[32m405 passed[39m[22m[2m | [22m[33m28 skipped[39m[90m (435)[39m
+exit 1
+
+## tsc
+tsc -p tsconfig.build.json --noEmit: exit 0
+tsc -p tsconfig.json --noEmit: 204 errors (base 204; none in the changed files)

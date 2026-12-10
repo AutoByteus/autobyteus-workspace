@@ -6,6 +6,7 @@
 | --- | --- | --- | --- | --- | --- |
 | IR-001 | Solution Designer, `handoff-implementation-sr-001.md` (design SR-001) and its SR-002 revision message, round 1 | N/A | `Initial Baseline` | SR-001, SR-002; ARCH-REV `N/A`, CRR `N/A`, API-REV `N/A`, DR `N/A` | REQ-001..REQ-004 implemented; AC-001..AC-006 checked; `Small` / `Low` confirmed; direct API/E2E |
 | IR-002 | Solution Designer, SR-003 revision message and `design-spec.md` "SR-003 revision" (API/E2E FU-007), round 2 | FU-007 | `Design Impact` | SR-003; IR-001; ARCH-REV `N/A`, CRR `N/A`, API-REV-001, DR `N/A` | No code delta: SR-003 as designed breaks 8 existing project-task tests that pin a refused JSON-text list; returned to the Solution Designer |
+| IR-003 | Solution Designer, SR-004 revision message and `design-spec.md` "SR-004 revision" (decides IR-002's Design Impact: option C), round 3 | FU-007 | `Local Fix` | SR-004; IR-001, IR-002; ARCH-REV `N/A`, CRR `N/A`, API-REV-001, DR `N/A` | JSON-text rule moved to `tool-argument-json-text.ts`; applied in the project-task, computer and `reference_files` shared parsers; native and MCP surfaces accept the same text; `Small` / `Low` confirmed |
 
 ## Revision Entries
 
@@ -56,3 +57,26 @@
   - 4 failures: "rejects nonplain top-level Project arguments on every Project mutation tool" (`null`, `[]`, a `Date`, an object with an inherited property; expected `Tool arguments must be a plain object.`). `coerceArgumentTypes` was only ever called on arguments the tool's parser had already accepted; on raw input it throws on `null` and rewrites the others into plain objects (`PROJECT_OPERATION_FAILED` instead of `PROJECT_TOOL_ARGUMENT_INVALID`).
 - Next recipient or routing: `/solution_designer` (Design Impact)
 - Remaining limitations or risks: the computer and memory families can take the SR-003 change as designed (their tests pass); not applied, pending the Solution Designer's answer for the project-task family. FU-012 (application tools) untouched.
+
+### IR-003 — SR-004: the JSON-text rule in the tools' shared parsers (replaces SR-003's attempted change)
+
+- Triggering role, report path, and round: Solution Designer, the SR-004 revision message and `design-spec.md` "SR-004 revision" (commit `c65e2c2d15`), round 3; it answers IR-002 (Design Impact) with DEC-004 option C
+- Triggering finding IDs: FU-007 (API/E2E, `evidence/API-06-real-tool-sweep.log`)
+- Classification: `Local Fix` (the Solution Designer's revised design is implemented as written; the one deviation is recorded below)
+- Prior authoritative result: IR-001 (code `99b5d5457e`); IR-002 changed no code
+- Current authoritative result: the code at commit `7919927519` (parsers) and `afc4f61649` (one e2e assertion), on `codex/tool-array-argument-json-text`; `implementation-handoff.md`
+- Related solution revision IDs: SR-004 (SR-003 withdrawn)
+- Related architecture-review revision IDs: N/A
+- Related code-review revision IDs: N/A
+- Related API/E2E revision IDs: API-REV-001
+- Related delivery revision IDs: N/A
+- Why this revision is recorded: three tool families (project-task, computer, and `send_message_to`'s `reference_files` over the MCP adapter) parse their arguments in a parser shared with their MCP surface, before `BaseTool` coerces; JSON text for a list or object was still refused there.
+- Approved behavior or requirement IDs affected: REQ-001 (reaches those parsers), DEC-004; UC-001, UC-004; AC-001, AC-005 (their tools); preserved: refusal wording of every non-JSON text (REQ-003)
+- Implementation delta:
+  - `BaseTool.parseJsonTextOfType` moved to the new `autobyteus-ts/src/tools/tool-argument-json-text.ts`: `jsonTextOfType(text, "array" | "object")` and `valueOrJsonText(value, type)`; `BaseTool` calls `jsonTextOfType`, with unchanged behavior. No `protected coerceArgumentTypes`, no override change (SR-003's change is not in the code).
+  - `parseProjectTaskToolInput` applies the rule first to every list and object field of the tool's declared parameters (`workspaces`, `context_files`, `depends_on`), only for a plain-object argument; the computer contract's `parseCreateComputerInput` (`sharedFolders`, `autobyteus`) and `parseRunInComputerInput` (`argv`); `normalizeExplicitAgentCommunicationReferenceFiles` (`reference_files`, used by `send_message_to`'s parser for both surfaces).
+  - Tests: the two project-task parity cases for `"[]"` rewritten (`"not json"`, `"{}"`, `"[1]"` stay refused with today's wording; `""`, `Date` and non-plain cases unchanged); one new accepted-text case each for project-task (both surfaces), computer and `send_message_to` through the MCP adapter; `tool-argument-json-text.test.ts`; the `project-task-boundaries` e2e's `malformed` list no longer holds `"[]"` and an MCP call with `"[]"` now clears links.
+- Changed files or areas: `autobyteus-ts/src/tools/base-tool.ts`, `autobyteus-ts/src/tools/tool-argument-json-text.ts` (new), `autobyteus-server-ts/src/agent-tools/project-tasks/project-task-tool-contract.ts`, `autobyteus-server-ts/src/agent-tools/computers/computer-tool-contract.ts`, `autobyteus-server-ts/src/agent-communication/services/agent-communication-reference-files.ts`; tests listed in `implementation-handoff.md` (Key Files Or Areas)
+- Local validation and result: see `implementation-handoff.md`, Checks Run (IMP-12..IMP-15). The new tests are red without the parser changes (4 failures) and green with them; `search_memory` unchanged (no list or object parameter).
+- Next recipient or routing: Direct API/E2E (`Small` / `Low`)
+- Remaining limitations or risks: `autobyteus.agentPackages` written as JSON text inside an `autobyteus` object is not parsed (the design names `sharedFolders`, `autobyteus`, `argv`); application tools (FU-012) and the other MCP adapters (FU-001) are untouched; `workspaces: "[]"` now unlinks all links, as `[]` does (`""` is still refused, so it never does).

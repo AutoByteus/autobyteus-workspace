@@ -1,0 +1,22 @@
+# IMP-13 (SR-004, server unit tests by impact)
+# Command: cd autobyteus-server-ts && env -i … vitest run tests/unit/agent-tools tests/unit/agent-communication tests/architecture tests/unit/agent-team-execution tests/unit/agent-execution/shared tests/unit/agent-execution/backends/autobyteus tests/unit/agent-execution/backends/antigravity tests/unit/startup tests/unit/agent-org-execution --no-watch
+# Commit: afc4f61649
+# Environment: Linux (uid 0, container), node v22.23.5, pnpm 10.28.2 via corepack
+# Date: 2026-12-10T10:37Z
+# Note: the folders hold every test that imports a changed module (grep of the changed modules and their consumers); other suites stand (IMP-07, IMP-08)
+
+## With the parser changes: the folders that reach the changed modules
+[2m Test Files [22m [1m[32m168 passed[39m[22m[2m | [22m[33m4 skipped[39m[90m (172)[39m
+exit 0
+
+## The three server parser changes stashed: the changed test files
+(vitest run tests/unit/agent-tools/project-tasks/project-task-tools.test.ts tests/unit/agent-tools/computers tests/unit/agent-tools/team-communication/send-message-to.test.ts)
+× accepts a list written as JSON text through native and MCP, and still refuses other text (autobyteus-88) 13ms
+× rejects malformed Project input before native coercion with MCP parity: {"name":"x","workspaces":"[1]"} 10ms
+× accepts reference_files written as JSON text through the MCP adapter, and still refuses other text (autobyteus-88) 5ms
+× create and run: a list or object written as JSON text is the list or object it spells (autobyteus-88) 3ms
+Test Files  3 failed (3)
+Tests  4 failed | 124 passed (128)
+
+## With the parser changes: the same three paths
+128 passed (3 files)
