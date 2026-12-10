@@ -6,6 +6,7 @@
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | SR-001 | Requirements + Design | Task autobyteus-88 (FU-003 of autobyteus-83); the user's request to fix it at once | N/A | N/A | Approved; design Ready | UC-001..UC-004; REQ-001..REQ-003; AC-001..AC-005; DEC-001, DEC-002 | Small / Low; direct implementation |
 | SR-002 | Requirements + Design | The user's direction (2026-12-10): a helpful refusal for any tool; the corrected evidence (direct call) | N/A | Approved SR-001; implementation in progress | Approved; design Ready | UC-002, UC-004; REQ-002 (rewritten), REQ-004 (new); AC-003 (rewritten), AC-006 (new); DEC-003 | Small / Low; revision sent to implementation |
+| SR-003 | Design | API/E2E FU-007: tools that run their own check before `BaseTool` | FU-007 | SR-002 implemented | Design Ready | Scope Guardrail; design-spec SR-003 | Small / Low; revision to implementation |
 
 ## Revision Entries
 
@@ -33,3 +34,15 @@
 - Approval: the user's own direction, 2026-12-10
 - Classification: still `Small` / `Low` (refusal text has no reader in code; the change of a test's asserted text is the only ripple)
 - Handoff: revision to `/implementation_engineer`
+
+### SR-003 — Tools that check their arguments before `BaseTool`
+
+- Phase: Design (Design Impact), with a scope clarification
+- Triggering evidence: API/E2E follow-up FU-007 (`evidence/API-06-real-tool-sweep.log`): 12 of 33 native tools refuse JSON text through their own parser before `BaseTool` coerces it
+- Prior status: SR-002, implemented (`99b5d5457e`), API/E2E in progress
+- Current status: design Ready (SR-003)
+- IDs affected: Scope Guardrail (In Scope names the three tool families; Out Of Scope names application tools, FU-012); design-spec "SR-003 revision"
+- Intended behavior changed: No (SR-002's "every native tool" now reaches the tools it missed)
+- Approval: no renewed approval needed
+- Classification: `Small` / `Low`
+- Handoff: revision to `/implementation_engineer`; `/api_e2e_engineer` informed

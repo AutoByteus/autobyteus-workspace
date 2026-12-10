@@ -3,7 +3,7 @@
 ## Document Status
 
 - Status: `Approved`
-- Current solution revision ID: `SR-002`
+- Current solution revision ID: `SR-003`
 - Package identifier: `tool-array-argument-json-text`
 - Request / ticket: Project Task `autobyteus-88` (Project `project_f34a9537-07d7-449a-b78f-16368f1aa619`), from FU-003 of autobyteus-83
 - Requested by: `/project_task_manager` (run `project_task_manager_2f41a1df4e464bf2aa8970327d9d7ad0`); the user (Ryan) asked on 2026-12-10 to fix it at once, ahead of autobyteus-83
@@ -40,11 +40,12 @@
 
 ### In Scope
 
-UC-001..UC-004 on the native runtime: every tool whose arguments go through `BaseTool` (native tools, server tools registered for the native runtime, `GenericMcpTool` for configured MCP servers).
+UC-001..UC-004 on the native runtime: every tool whose arguments go through `BaseTool` (native tools, server tools registered for the native runtime, `GenericMcpTool` for configured MCP servers), including the tools that run their own check before `BaseTool`'s (the project-task, computer and memory tools; SR-003).
 
 ### Out Of Scope
 
 - The Agent Tools MCP surface of the other runtimes (FU-001).
+- Application tools (`ApplicationAgentTool`), which validate an installed application's JSON Schema themselves and skip `BaseTool`'s preparation (FU-012).
 - `call_tool`'s untyped `arguments` (by design of tool search).
 
 ### Non-Goals

@@ -2,7 +2,7 @@
 
 ## Solution And Approval Basis
 
-- Current solution revision ID: `SR-002`
+- Current solution revision ID: `SR-003`
 - Approved requirements: `requirements-doc.md` at SR-002 (SR-002 on the user's own direction, 2026-12-10)
 - Behavior-defining supplements: none
 - User approval of the design: `Not required`
@@ -127,3 +127,19 @@ Replaced: the problem strings of `validateAgainstSchema` (`base-tool.ts:216-218`
 
 - Reproduction to start from: `tickets/in-progress/tool-array-argument-json-text/probes/prb-001-json-text-array.test.ts` (command in the investigation notes); port it into `base-tool.test.ts`.
 - Built-server check: use the scripted LLM the server's E2E tests use for native runs; send the exact `call_tool` input shape of the recorded call (`{"name":"send_message_to","arguments":{…,"reference_files":"[\"<abs path>\"]"}}`).
+
+## SR-003 revision: tools that check their arguments before `BaseTool`
+
+- Finding: API/E2E FU-007 (evidence `evidence/API-06-real-tool-sweep.log`). Three tool families override `prepareExecution` and run their own parser on the RAW arguments before calling `super.prepareExecution`: `ProjectTaskNativeTool` (`autobyteus-server-ts/src/agent-tools/project-tasks/project-task-native-tools.ts:15-20`, 8 tools; list/object parameters `workspaces`, `context_files`, `depends_on`), `ComputerNativeTool` (`computer-native-tools.ts:15-19`, 3 tools; `sharedFolders`, `autobyteus`, `argv`) and the memory tool (`memory-native-tools.ts:15-20`, `search_memory`, scalars). Their parser refuses a list written as JSON text (and a number or boolean written as text) before `BaseTool` coerces it, so REQ-001 does not reach them. My SR-001 walk checked `BaseTool`'s callers but not its overrides: a Design Impact of this design, fixed here.
+- Change: `BaseTool.coerceArgumentTypes` (`base-tool.ts:94`) becomes `protected` (name kept). Each of the three overrides parses `this.coerceArgumentTypes(args)` instead of `args`, then calls `super.prepareExecution` with its normalized result as today (coercion again is a no-op on already-typed values). Their own refusals keep their wording: they are domain rules ("must be an array of absolute file paths"), still specific, and a list sent as text no longer reaches them.
+- Not changed: `ApplicationAgentTool` (`application-agent-tool.ts:68-84`) skips `BaseTool`'s preparation and validates an installed application's JSON Schema with AJV in `_execute`; coercion against a JSON Schema is the same open question as the Agent Tools MCP surface: FU-012, with FU-001.
+- Tests: for each family one case with a list (or for memory, a number) written as JSON text that is accepted, and the existing refusal cases unchanged.
+- Classification: still `Small` / `Low` (three one-line call changes and one visibility change; only values refused today change).
+
+| Walk | Result |
+| --- | --- |
+| `create_task` with `context_files` as JSON text | Pass: coerced to a list, then the domain parser checks absolute paths |
+| `create_computer` with `sharedFolders` as JSON text | Pass |
+| `search_memory` with a numeric parameter as text | Pass: coerced, as on every other native tool |
+| Existing refusals of the three families (relative path, unknown project) | Pass: unchanged wording |
+| Application tool | Out of scope: FU-012 |
