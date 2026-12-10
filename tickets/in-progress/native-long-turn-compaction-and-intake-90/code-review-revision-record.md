@@ -6,6 +6,7 @@
 | --- | --- | --- | --- | --- | --- |
 | CRR-001 | `code-review-report.md` | Implementation Review, round 1 / IR-001 handoff | N/A | Fail (Local Fix, implementation), 9.2/10 | CR-001, CR-002, CR-003, CR-004, CR-005, CR-006 |
 | CRR-002 | `code-review-report.md` | Implementation Review, round 2 (Targeted Delta Review) / IR-002 handoff | Fail, 9.2/10 | Fail (Local Fix, implementation), 9.8/10 | CR-001..CR-006 resolved; CR-007 new |
+| CRR-003 | `code-review-report.md` | Implementation Review, round 3 (Targeted Delta Review) / IR-003 handoff | Fail, 9.8/10 | Pass, 10/10 | CR-007 resolved |
 
 ## Revision Entries
 
@@ -89,3 +90,33 @@ None
   - AC-002, AC-009 and the server E2E suite have not run (API/E2E).
   - The branch is behind `personal` (delivery).
   - The seeded tests need 20 s waits.
+
+### CRR-003 — Targeted delta review of IR-003 (CR-007)
+
+- Canonical review report updated: `tickets/in-progress/native-long-turn-compaction-and-intake-90/code-review-report.md`
+- Review entry point and round: Implementation Review, round 3
+- Review scope: `Targeted Delta Review`. The delta `32514ac7de..6b299cecb9` (code `cad6c0be93`) removes three import names in `memory-manager.ts` and `agent-worker.ts`.
+- Triggering role, report path, and finding or case IDs: implementation engineer, `implementation-handoff.md` (IR-003; CR-007)
+- Relevant solution revision IDs: `SR-007`
+- Relevant architecture-review revision IDs: `ARCH-REV-004`
+- Relevant implementation revision IDs: `IR-003`
+- Relevant API/E2E revision IDs: `N/A`
+- Relevant delivery revision IDs: `N/A`
+- Prior authoritative result: `Fail` (CRR-002), 9.8/10
+- Current authoritative result: `Pass`, 10/10
+- What changed in the review result and why: CR-007 is resolved, and my own sweep confirms it. One pre-existing issue was recorded as a follow-up: the trace type `operation_boundary` is written as a bare string by the runner, while its constant is owned in `operation-boundary-trace.ts` (FU-003). It does not affect the score.
+- Supported product scenario / material-premise basis changes: None
+
+#### Prior Finding Resolution
+
+| Finding ID | Prior Status | Current Status | Related Revision References | Verification Evidence |
+| --- | --- | --- | --- | --- |
+| CR-007 | Open (Medium, cat 10) | Resolved | IR-003 `cad6c0be93` | The diff removes exactly the three names. `npx tsc --noEmit -p . --noUnusedLocals --noUnusedParameters` in `autobyteus-ts`, filtered to `git diff --name-only 3c3c1dc497 HEAD -- src`, returns 0 hits, and `tsc` reports 0 errors in `src` (my runs at `6b299cecb9`). The removed names stay used where they are owned |
+
+- New or remaining finding IDs: None
+- Material score or classification changes: category 10 goes from 8 to 10. Overall goes from 9.8 to 10. The result is now `Pass`.
+- Recommended recipient: API/E2E engineer (primary), then the implementation engineer (informational)
+- Remaining risks or uncertainty:
+  - AC-002, AC-009 and the server E2E suite (API/E2E).
+  - The branch is behind `personal` (delivery).
+  - The 20 s waits in the seeded tests.

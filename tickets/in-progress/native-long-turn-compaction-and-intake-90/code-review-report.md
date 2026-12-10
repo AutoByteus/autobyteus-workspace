@@ -14,15 +14,15 @@
 - Relevant Architecture Review Revision IDs: `ARCH-REV-003` (Pass), `ARCH-REV-004` (Pass)
 - Implementation Handoff Reviewed As Context: `implementation-handoff.md`
 - Implementation Revision Record Reviewed As Context: `implementation-revision-record.md`
-- Relevant Implementation Revision IDs: `IR-001`, `IR-002`
+- Relevant Implementation Revision IDs: `IR-001`, `IR-002`, `IR-003`
 - Code Review Revision Record: `code-review-revision-record.md`
-- Current Code Review Revision ID: `CRR-002`
-- Current Review Round: `2`
+- Current Code Review Revision ID: `CRR-003`
+- Current Review Round: `3`
 - Review Scope: `Targeted Delta Review`
-- Review Scope Evidence (round >1): the delta `045d64c8ae..81f9ab7c9f` (code `00c6c1b56b`, `1a8b6f3cb7`, `4cbd4ea9b1`, `5a76876c70`; docs `7a6f74f053`) changes only the files of CR-001..CR-006 plus test callers of the removed members (11 autobyteus-ts test files, 1 server test file) and two doc rows. No shared interface or data shape changes beyond `size_refused.compactionRequested` (runner/LlmPhase only), no new spine step, no fix layered on a fix. Checks unaffected by the delta carry forward from CRR-001.
-- Trigger: implementation engineer's IR-002 handoff (fixes for CRR-001 CR-001..CR-006); reviewed at HEAD `81f9ab7c9f`. Round 1: IR-001 at `2fa773aff6`
-- Prior Review Round Reviewed: `1` (CRR-001, Fail, 9.2)
-- Latest Authoritative Round: `2`
+- Review Scope Evidence (round >1): round 3: the delta `32514ac7de..6b299cecb9` (code `cad6c0be93`) removes three import names in `memory-manager.ts` and `agent-worker.ts` (CR-007's files only). Round 2: the delta `045d64c8ae..81f9ab7c9f` (code `00c6c1b56b`, `1a8b6f3cb7`, `4cbd4ea9b1`, `5a76876c70`; docs `7a6f74f053`) changes only the files of CR-001..CR-006 plus test callers of the removed members (11 autobyteus-ts test files, 1 server test file) and two doc rows. No shared interface or data shape changes beyond `size_refused.compactionRequested` (runner/LlmPhase only), no new spine step, no fix layered on a fix. Checks unaffected by the delta carry forward from CRR-001.
+- Trigger: implementation engineer's IR-003 handoff (fix for CRR-002 CR-007); reviewed at HEAD `6b299cecb9`. Round 2: IR-002 at `81f9ab7c9f`; round 1: IR-001 at `2fa773aff6`
+- Prior Review Round Reviewed: `2` (CRR-002, Fail, 9.8)
+- Latest Authoritative Round: `3`
 - Coverage Investigation Reviewed (failure-origin entry point): `N/A`
 - Execution Coverage Report Reviewed (failure-origin entry point): `N/A`
 - API/E2E Revision Record Reviewed (failure-origin entry point): `N/A`
@@ -109,6 +109,7 @@
 | C-11 | Deviation 6: under the root-shutdown fence, an undelivered `start_turn` is also cancelled | S-03, AR-002 | Root shutdown while an input is offered | The design's fence rule is "nothing starts after the fence" | admission state `cancelUnforwarded` | Reject | — | Consistent with the design's AR-002 rule |
 | C-12 | New module edge `agent/runtime → agent/message` (type only) | Dependency Rules | — | `appendToActiveTurn(turnId, message: AgentInputUserMessage)`; leaf data module; no cycle | parser graph `/tmp/cr90g/{base,head}-*.json` | Reject | — | Not a break |
 | C-13 (round 2) | Unused imports in files the branch touched | S-05 (Principle 17) | — | Nothing reads them; one is orphaned by the CR-003 fix, two were already unused on the base | `tsc --noEmit --noUnusedLocals --noUnusedParameters` filtered to the branch's touched files: `memory-manager.ts(33,8) 'PendingCompactionRequest'` (read by the removed `getPendingCompactionRequest`; still re-exported at `:45` by its own `export type … from`), `memory-manager.ts(61,43) 'OPERATION_BOUNDARY_TRACE_TYPE'` (unused at base), `agent/runtime/agent-worker.ts(9,3) 'ShutdownRequestedEvent'` (unused at base). Touched server and contract files: none | Promote | This ticket (touched files) | CR-007: delete the three imports |
+| C-15 (round 3) | `OPERATION_BOUNDARY_TRACE_TYPE` export has no importer outside its module; the runner writes the same value as a bare string (`agent-turn-runner.ts:125`), and the server journal matches it again | Contract: one owner per trace type | — | Pre-existing (base `agent-turn-runner.ts:113`); the ticket works without it | grep; base file | Promote | Follow-up (FU-003) | Old design debt in a touched file: a follow-up per ticket-scope.md |
 | C-14 (round 2) | The size message keeps "Compacting it did not free enough room" when no compaction ran | REQ-003 | — | REQ-003 prescribes that content for both "not possible" and "refused again"; wording is permitted variation within it | requirements `:104`, `:143`; handoff IR-002 remaining risks | Reject | — | Not a code finding; the engineer flagged it for the Solution Designer |
 
 ## Structural / Design Checks
@@ -181,17 +182,14 @@ Effective non-empty lines. "Delta" means changed lines (added + removed).
 | --- | --- | --- |
 | No backward-compatibility mechanisms in changed scope | Pass | `position` is gone from the strict schema; there is no dual read |
 | No legacy old-behavior retention in changed scope | Pass | Native "append unsupported", next-turn recovery and recovery dispatch are removed |
-| Dead code removed in the touched files and modules (Core Principle 17) | Fail | CR-003 resolved; three unused imports remain (CR-007) |
+| Dead code removed in the touched files and modules (Core Principle 17) | Pass | CR-003 and CR-007 resolved. Round 3: `tsc --noUnusedLocals --noUnusedParameters`, filtered to every `src` file the branch touched, gives 0 hits (my run). `tsc` in `src` gives 0 errors |
 
 ## Dead / Obsolete / Legacy Items Requiring Removal (Mandatory If Any Exist)
 
-| Item / Path | Type (`DeadCode`/`ObsoleteFile`/`LegacyBranch`/`CompatWrapper`/`UnusedHelper`/`UnusedTest`/`UnusedFlag`/`ObsoleteAdapter`/`DormantPath`) | Evidence | Why It Must Be Removed | Required Action |
-| --- | --- | --- | --- | --- |
-| `autobyteus-ts/src/memory/memory-manager.ts:33` `type PendingCompactionRequest` import | DeadCode | `tsc --noUnusedLocals`: TS6133; its only reader `getPendingCompactionRequest` was removed in `00c6c1b56b`; the type stays re-exported by `export type { … } from` at `:45`, which does not need the import | Touched file (orphaned by the CR-003 fix) | Delete the import line entry |
-| `autobyteus-ts/src/memory/memory-manager.ts:61` `OPERATION_BOUNDARY_TRACE_TYPE` import | DeadCode | TS6133; unused at base too (only the import line mentions it) | Touched file (Principle 17) | Keep `getOperationBoundaryNoteContent`, drop this name |
-| `autobyteus-ts/src/agent/runtime/agent-worker.ts:9` `ShutdownRequestedEvent` import | DeadCode | TS6133; unused at base too | Touched file (Principle 17) | Delete it |
-
-Resolved in round 2 (CRR-002): `requirePending`, `getPending`, `getPendingCompactionRequest`, `ingestToolIntent`, `ingestToolResult` removed; `projectRequestTokens` is now the product's one projection; `contextWindowExceededMessage` removed.
+None open.
+- Resolved in round 2 (CRR-002): `requirePending`, `getPending`, `getPendingCompactionRequest`, `ingestToolIntent` and `ingestToolResult` are removed; `projectRequestTokens` is now the product's one projection; `contextWindowExceededMessage` is removed.
+- Resolved in round 3 (CRR-003): the unused imports `PendingCompactionRequest` and `OPERATION_BOUNDARY_TRACE_TYPE` (`memory-manager.ts`) and `ShutdownRequestedEvent` (`agent-worker.ts`) are removed. The names are still used where they are owned (`ShutdownRequestedEvent` in `agent-runtime.ts` and the lifecycle handler; the constant inside `operation-boundary-trace.ts`).
+- The trace type's bare-string writer predates the branch and is FU-003.
 
 ## Docs-Impact Verdict
 
@@ -224,53 +222,44 @@ Resolved in round 2 (CRR-002): `requirePending`, `getPending`, `getPendingCompac
 
 ## Review Scorecard (Mandatory)
 
-Round 2 (`Targeted Delta Review`): categories 1, 4, 10 and 11 are re-scored, because their findings or code changed. Categories 2, 3, 5, 6, 7, 8 and 9 are carried from CRR-001. The delta adds no import edge (`llm-phase-compaction.ts` swaps `calibrationScale` for `projectRequestTokens` from the same module) and no new shape beyond `size_refused.compactionRequested`.
+Round 3 (`Targeted Delta Review`): only category 10 is re-scored, because only its finding and code changed. The other categories are carried from CRR-002; their code did not change. The delta adds no import, only removes three.
 
 | # | Category | From (Checks And Principles) | Score | Open finding IDs |
 | --- | --- | --- | --- | --- |
-| 1 | `Runtime Correctness And Behavioral Fidelity` | Use Cases And Behavior Basis, Supported Product Scenario Gate, Additional Material Premise, checks marked 1 (1, 2) | 10 | — (CR-004 resolved) |
+| 1 | `Runtime Correctness And Behavioral Fidelity` | Use Cases And Behavior Basis, Supported Product Scenario Gate, Additional Material Premise, checks marked 1 (1, 2) | 10 (carried from CRR-002) | — |
 | 2 | `Data Contract And Data-Model Tightness` | checks marked 2: data contract, persisted data, shared and reusable structures (3, 4, 14) | 10 (carried from CRR-001) | — |
 | 3 | `Data-Flow Spine Clarity And Preservation` | checks marked 3: spines, off-spine concerns (5, 7) | 10 (carried from CRR-001) | — |
-| 4 | `Ownership Clarity And Boundary Encapsulation` | checks marked 4: design health, owners, reuse, coordination, duplication, empty indirection, Authoritative Boundary Rule (6–8, 10) | 10 | — (CR-002 resolved) |
+| 4 | `Ownership Clarity And Boundary Encapsulation` | checks marked 4: design health, owners, reuse, coordination, duplication, empty indirection, Authoritative Boundary Rule (6–8, 10) | 10 (carried from CRR-002) | — (the pre-existing bare trace-type string is FU-003) |
 | 5 | `Dependency Graph And Direction` | checks marked 5, with the checker's output (11, 13) | 10 (carried from CRR-001) | — |
 | 6 | `API / Interface / Query / Command Clarity` | check marked 6 (12) | 10 (carried from CRR-001) | — |
-| 7 | `Separation Of Concerns And File Placement` | checks marked 7, Source File Size And Structure Audit (15) | 10 (carried from CRR-001; sizes rechecked) | — |
+| 7 | `Separation Of Concerns And File Placement` | checks marked 7, Source File Size And Structure Audit (15) | 10 (carried from CRR-002) | — |
 | 8 | `Naming Quality And Local Readability` | check marked 8 (9) | 10 (carried from CRR-001) | — |
 | 9 | `No Backward-Compatibility / No Legacy Retention` | check marked 9, Legacy / Backward-Compatibility (16) | 10 (carried from CRR-001) | — |
-| 10 | `Cleanup Completeness` | dead-code row, Dead / Obsolete / Legacy Items (17) | 8 | CR-007 (Medium); CR-003, CR-005, CR-006 resolved |
-| 11 | `Tests And API/E2E Readiness` | checks marked 11 | 10 | — (CR-001 resolved) |
+| 10 | `Cleanup Completeness` | dead-code row, Dead / Obsolete / Legacy Items (17) | 10 | — (CR-007 resolved) |
+| 11 | `Tests And API/E2E Readiness` | checks marked 11 | 10 (carried from CRR-002) | — |
 
-- Overall: **9.8 / 10** (108 / 11).
-- Pass bar: every category at 9.4 or higher (the user's standing bar, stricter than the template's 9.2). Category 10 is below it, so the review fails.
+- Overall: **10 / 10**.
+- Pass bar: every category at 9.4 or higher (the user's standing bar). It is met, with no open finding of any severity.
 
 ## Findings
 
-Resolved in round 2 (verified in the current code; see `code-review-revision-record.md` CRR-002): CR-001, CR-002, CR-003, CR-004, CR-005, CR-006. Their round-1 text is in CRR-001 and the git history of this report.
+None open.
 
-### CR-007 — Unused imports left in files the branch touched
-
-- Severity / category: `Medium`, category 10
-- Protects: Principle 17 (remove dead code in the files a change touches, including code already dead before it); candidate C-13
-- Problem: three imported names that nothing reads (`tsc --noEmit --noUnusedLocals --noUnusedParameters`, TS6133, filtered to files changed on `3c3c1dc497..HEAD`):
-  - `autobyteus-ts/src/memory/memory-manager.ts:33` `type PendingCompactionRequest`. Its only reader, `getPendingCompactionRequest`, was removed by the CR-003 fix, so the fix left it orphaned. The `export type { … PendingCompactionRequest } from …` at `:45` re-exports it on its own and does not need the import.
-  - `autobyteus-ts/src/memory/memory-manager.ts:61` `OPERATION_BOUNDARY_TRACE_TYPE`. It was already unused at base.
-  - `autobyteus-ts/src/agent/runtime/agent-worker.ts:9` `ShutdownRequestedEvent`. It was already unused at base.
-
-  The touched server and contract files have none. CRR-001 swept only class members, so it missed the two base-era imports. This is my gap, and it is recorded in CRR-002.
-- Required action: delete the three names from their import lists, then rerun `tsc --noEmit` in `autobyteus-ts`. A sweep of the touched files with `--noUnusedLocals` should come back empty. Nothing else is needed.
-- Classification / owner: `Local Fix`, implementation
+All earlier findings are resolved and verified in the current code (see `code-review-revision-record.md`):
+- CR-001..CR-006 in CRR-002.
+- CR-007 in CRR-003: the three names are gone (`cad6c0be93`). My unused-symbol sweep of the touched `autobyteus-ts` files returns 0 hits, and `tsc` reports 0 errors in `src`.
 
 ## Follow-ups
 
-- Follow-ups this review added: None
+- Follow-ups this review added: FU-003 (the trace type `operation_boundary` is written as a bare string; pre-existing)
 
 ## Classification
 
-- `Local Fix` (implementation): CR-007 is a bounded deletion in two touched files. No requirement or design change is needed.
+- `Pass`: no classification.
 
 ## Recommended Recipient
 
-- Owner of the classified outcome (skill: Classification Rules) and the recipient `get_handoff_rules` returned for it: implementation engineer (`Local Fix`), by the rule `get_handoff_rules` returns.
+- Owner of the classified outcome (skill: Classification Rules) and the recipient `get_handoff_rules` returned for it: API/E2E engineer (`/api_e2e_engineer`, primary pass rule); then the implementation engineer (`/implementation_engineer`) informational.
 
 Routing note:
 - Implementation-owned fixes return through implementation review and API/E2E again.
@@ -282,22 +271,19 @@ Routing note:
 - The branch is behind `personal` (e.g. autobyteus-88), and the native loop, memory and server admission may conflict. Delivery integrates and reruns where the two sides meet.
 - After-final compaction is outside the turn's abortable scope, as on the base (handoff Known Risks).
 - A single input larger than the input budget ends with the size message after one compaction and resend. This is accepted in the design (`:594`).
-- The size message says "Compacting it did not free enough room" also when no compaction ran. That is REQ-003's approved content (C-14). The engineer flagged it for the Solution Designer as a possible wording refinement.
-- The two seeded IR-001 tests now need up to 20 s waits under a loaded run (`5a76876c70`). API/E2E should watch them for flakiness.
+- The size message says "Compacting it did not free enough room" also when no compaction ran. That is REQ-003's approved content (C-14). The engineer flagged it for the Solution Designer.
+- Two seeded loop tests wait up to 20 s under a loaded run (`5a76876c70`). API/E2E should watch them for flakiness.
 
 ## Latest Authoritative Result
 
-- Review Decision: `Fail`
+- Review Decision: `Pass`
 - Review Entry Point: `Implementation Review`
 - Supported Product Scenario Gate (`Pass`/`Fail`/`Blocked`): `Pass`
 - Material-Premise Gate (`Pass`/`Fail`/`Blocked`): `Pass`
-- Score: overall `9.8/10`. Category 10 = 8 (CR-007). All other categories are 10.
+- Score: overall `10/10`; no category below 10
 - Failure Origin (when applicable): `N/A`
-- Recommended Recipient (when applicable): implementation engineer (`Local Fix`)
+- Recommended Recipient (when applicable): API/E2E engineer
 - Notes:
-  - CR-001..CR-006 are resolved and verified in code. My checks:
-    - focused vitest run (runner, projection, loop golden sequences, output-limit flow, memory manager): 80/80
-    - collaboration-stream contract suite: 38/38
-    - no leftover references to the removed members in src or tests
-    - sizes all under the limits
-  - Next round: a `Targeted Delta Review` of CR-007 only.
+  - Passed with no `Low` finding.
+  - Follow-up FU-003 was added.
+  - API/E2E still owns AC-002, AC-009 and the server E2E suite.
