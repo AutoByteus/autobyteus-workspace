@@ -10,6 +10,7 @@
 | SR-004 | Design revision | ARCH-REV-002 (Fail, Design Impact, 9.8) | AR-010, AR-011 | Design Ready (SR-003) | Design Ready (SR-004); requirements unchanged (SR-002) | UC-006 (REQ-003) design; executor interface | Both findings addressed; back to architecture review |
 | SR-005 | Design revision | Implementation report IR-001 (Steps 1-3; known risks and assumptions) | N/A | Design Ready (SR-004) | Design Ready (SR-005); requirements unchanged (SR-002) | REQ-005, REQ-006, REQ-007 design (planner `partial` shape); finalized-size wording | Sent to architecture review |
 | SR-006 | Requirements refinement + Design | The user paused autobyteus-83 ("don't wait for that one, I might not do it", 2026-12-10) | N/A | Requirements Approved (SR-002); design SR-005 | Requirements Approved (SR-006); design Ready (SR-006) | REQ-013, AC-012, DEC-012 (new); External Contracts, Prerequisites, RISK-003; Change Sequence 4a | Approved within the direction; user informed; reviewed together with SR-005 |
+| SR-007 | Wording (requirements + design) | The user: "do your design independently, imagine there is no ticket 83" (2026-12-10) | N/A | SR-006 | SR-007 | REQ-013 source, DEC-012 reasoning, External Contracts, Prerequisites, RISK-003; design Current-State, evidence, DS-005, assembler ownership, step 4a | No behavior or design change; references to autobyteus-83 removed; the media helper is this ticket's own |
 
 ## Revision Entries
 
@@ -113,3 +114,14 @@
 - Intended behavior changed: `Yes` (REQ-013 is new in this ticket)
 - Approval impact: approved by the Solution Designer within the direction; user informed in this conversation
 - Next action: architecture review of SR-005 + SR-006 together
+
+### SR-007 — The ticket stands on its own
+
+- Phase and classification: Requirements and Design `Wording` (no behavior or structure change)
+- Trigger: the user, 2026-12-10: "You will do your design independently. Just imagine that there is no ticket 83."
+- Changes:
+  - REQ-013 and DEC-012 state their own reasons: the media rule exists because an unexplained refusal may be caused by the media.
+  - The 83 contract row, prerequisite and RISK-003 are removed or closed.
+  - The design cites this branch's code instead of 83's branch.
+  - Step 4a's media-free copy is a new helper owned beside the recovery snapshot, not 83's function.
+- Intended behavior changed: `No`. Design structure changed: `No` (no new review round; the architecture reviewer and implementation engineer are informed).
