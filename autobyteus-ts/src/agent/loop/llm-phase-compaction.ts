@@ -198,7 +198,8 @@ export class LlmCallCompaction {
   /**
    * The request boundary's compaction step (DS-002 step 2): a request whose projected size
    * reaches the input budget requests a hard-cap compaction first; then a pending operation runs.
-   * A Stop propagates as the turn's interruption (the operation stays pending).
+   * A Stop propagates as the turn's interruption at once, even while a summary request has not
+   * answered (the operation stays pending).
    */
   async executeBeforeRequest(input: {
     turnId: string;
@@ -208,9 +209,9 @@ export class LlmCallCompaction {
   }): Promise<PendingCompactionOutcome> {
     const projectedNextRequestTokens = this.projectNextRequest(input);
     try {
-      return await this.executor.execute({
+      return await input.scope.runAbortable({ kind: 'llm_compaction' }, () => this.executor.execute({
         site: 'before_parent_request', turnId: input.turnId, signal: input.scope.signal, projectedNextRequestTokens,
-      });
+      }));
     } catch (error) {
       input.scope.throwIfAborted({ kind: 'llm_compaction' });
       throw error;

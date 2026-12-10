@@ -143,4 +143,18 @@ describe('terminal activity is scoped to an authorized executor call', () => {
       .resolves.toEqual({ kind: 'compacted' });
     expect(h.emitStatus.mock.calls.map(([status]) => status.phase)).toEqual(['started', 'stopped', 'started', 'completed']);
   });
+  it('a Stop releases the attempt at once while the summary request has not answered; its late answer changes nothing', async () => {
+    const h = setup(); let answer!: (body: string) => void;
+    h.summarize.mockImplementationOnce(() => new Promise<string>((resolve) => { answer = resolve; }));
+    const stopped = h.executor.execute(h.input);
+    await vi.waitFor(() => expect(answer).toBeTypeOf('function'));
+    h.controller.abort();
+    expect(h.manager.getPendingCompactionGate()).toMatchObject({ kind: 'initial_attempt_ready', operationId: h.operationId });
+    const before = h.manager.getWorkingContextMessages();
+    answer(summary);
+    await expect(stopped).rejects.toThrow();
+    expect(h.manager.getWorkingContextMessages()).toEqual(before);
+    expect(h.manager.getPendingCompactionGate()).toMatchObject({ kind: 'initial_attempt_ready', operationId: h.operationId });
+    expect(h.emitStatus.mock.calls.map(([status]) => status.phase)).toEqual(['started', 'stopped']);
+  });
 });

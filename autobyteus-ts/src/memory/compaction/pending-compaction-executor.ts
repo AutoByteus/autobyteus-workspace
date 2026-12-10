@@ -76,7 +76,12 @@ export class PendingCompactionExecutor {
       terminal = true;
       this.emit(payload);
     };
-    const onAbort = () => finish({ ...status, phase: 'stopped' });
+    // A Stop is not a failure: the attempt is released at once (its summary request may never answer),
+    // and the next boundary runs the operation again.
+    const onAbort = () => {
+      this.memoryManager.abandonCompactionAttempt(pending.operationId);
+      finish({ ...status, phase: 'stopped' });
+    };
     input.signal.addEventListener('abort', onAbort, { once: true });
     let outcome: PendingCompactionOutcome;
     try {
@@ -122,9 +127,6 @@ export class PendingCompactionExecutor {
       outcome = { kind: 'compacted' };
     } catch (error) {
       if (input.signal.aborted) {
-        // A Stop is not a failure: the next boundary runs the operation again.
-        this.memoryManager.abandonCompactionAttempt(pending.operationId);
-        finish({ ...status, phase: 'stopped' });
         this.publishRecovery(previousRecovery);
         throw error;
       }
