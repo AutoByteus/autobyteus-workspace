@@ -12,6 +12,8 @@ export type TeamAgentStatusDetails = Readonly<{
   status: AgentApiStatus;
   /** Background tasks the member has running (autobyteus-448); 0 when it has none or its runtime cannot say. */
   backgroundTasksRunning: number;
+  /** The member's latest turn failed and the failure is open (`AgentStatusPayload.last_turn_failed`, autobyteus-83). */
+  lastTurnFailed: boolean;
   trigger: string | null;
   toolName: string | null;
   errorMessage: string | null;
@@ -39,6 +41,8 @@ export const createTeamAgentStatusDetails = (input: {
   status: unknown;
   /** Required: every producer says how many background tasks the member has running. */
   backgroundTasksRunning: number;
+  /** Required: every producer says whether the member's latest turn failed and its failure is open. */
+  lastTurnFailed: boolean;
   trigger?: unknown;
   toolName?: unknown;
   errorMessage?: unknown;
@@ -47,6 +51,7 @@ export const createTeamAgentStatusDetails = (input: {
 }): TeamAgentStatusDetails => Object.freeze({
   status: normalizeAgentApiStatus(input.status),
   backgroundTasksRunning: backgroundTasksRunningOf(input.backgroundTasksRunning),
+  lastTurnFailed: input.lastTurnFailed,
   trigger: nullableText(input.trigger),
   toolName: nullableText(input.toolName),
   errorMessage: nullableText(input.errorMessage),

@@ -147,7 +147,7 @@ describe("AgentTeamStreamHandler current root stream", () => {
     const execution = createTeamAgentExecutionBinding({ root: createTeamRootExecutionIdentity("team-run-root"),
       memberAddress: assertAgentTeamAddress("/qa/automation/tester"), agentRunId: "nested-task-agent-run-001" });
     const status = (value: "running" | "idle") => ({ eventSourceType: TeamRunEventSourceType.AGENT, execution, payload: { eventType: "AGENT_STATUS",
-      statusHint: value, details: createTeamAgentStatusDetails({ status: value, backgroundTasksRunning: 0, trigger: value === "running" ? "turn_started" : "turn_completed" }) } });
+      statusHint: value, details: createTeamAgentStatusDetails({ status: value, backgroundTasksRunning: 0, lastTurnFailed: false, trigger: value === "running" ? "turn_started" : "turn_completed" }) } });
     harness.stream.publish(status("running") as never);
     harness.stream.publish({ eventSourceType: TeamRunEventSourceType.MEMBERSHIP } as never);
     harness.stream.publish(status("idle") as never);
@@ -213,7 +213,7 @@ describe("AgentTeamStreamHandler current root stream", () => {
         payload: {
           eventType: "AGENT_STATUS",
           statusHint: "running",
-          details: createTeamAgentStatusDetails({ status: "running", backgroundTasksRunning: 0, trigger: "turn_started" }),
+          details: createTeamAgentStatusDetails({ status: "running", backgroundTasksRunning: 0, lastTurnFailed: false, trigger: "turn_started" }),
         },
       },
     });
@@ -225,7 +225,7 @@ describe("AgentTeamStreamHandler current root stream", () => {
         payload: {
           eventType: "AGENT_STATUS",
           statusHint: "idle",
-          details: createTeamAgentStatusDetails({ status: "idle", backgroundTasksRunning: 0, trigger: "turn_completed" }),
+          details: createTeamAgentStatusDetails({ status: "idle", backgroundTasksRunning: 0, lastTurnFailed: false, trigger: "turn_completed" }),
         },
       },
     });
@@ -238,7 +238,7 @@ describe("AgentTeamStreamHandler current root stream", () => {
           change_sequence: 32,
           agent_run_id: "nested-task-agent-run-001",
           status: "running",
-          background_tasks_running: 0,
+          background_tasks_running: 0, last_turn_failed: false,
           trigger: "turn_started",
           tool_name: null,
           error_message: null,
@@ -480,7 +480,7 @@ describe("AgentTeamStreamHandler current root stream", () => {
         order.push("posted");
         // The run's own event for this input (its echo is one such event): published after the post.
         harness.emit({ changeSequence: 32, event: { eventSourceType: TeamRunEventSourceType.AGENT, execution,
-          payload: { eventType: "AGENT_STATUS", statusHint: "running", details: createTeamAgentStatusDetails({ status: "running", backgroundTasksRunning: 0, trigger: "turn_started" }) } } });
+          payload: { eventType: "AGENT_STATUS", statusHint: "running", details: createTeamAgentStatusDetails({ status: "running", backgroundTasksRunning: 0, lastTurnFailed: false, trigger: "turn_started" }) } } });
         return { accepted: true };
       });
       const open = harness.root.openViewSnapshotConnection.getMockImplementation()!;

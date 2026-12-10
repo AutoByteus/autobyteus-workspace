@@ -4,6 +4,7 @@ import {
 } from "../../../domain/agent-run-event.js";
 import { resolveAgentRunErrorEvidence } from "../../../domain/agent-run-error-evidence.js";
 import { turnFailedEvent } from "../../../domain/turn-failure-payload.js";
+import { turnFailedOf } from "../../../turn-failures/turn-failure-records.js";
 import {
   buildAgentStatusPayload,
   normalizeAgentApiStatus,
@@ -35,7 +36,7 @@ export class LifecycleStatusEventTransformer implements AgentRunEventTransformer
     for (const event of input.events) {
       if (event.eventType === AgentRunEventType.AGENT_STATUS) {
         state.observeExplicitStatus(normalizeAgentApiStatus(event.payload.status));
-        output.push(this.buildStatusEvent(input.runContext.runId, state));
+        output.push(this.buildStatusEvent(input.runContext.runId, state, input.runContext.config.memoryDir));
         continue;
       }
 
@@ -50,12 +51,12 @@ export class LifecycleStatusEventTransformer implements AgentRunEventTransformer
         } else {
           state.observeEvent(event);
         }
-        output.push(this.buildStatusEvent(input.runContext.runId, state));
+        output.push(this.buildStatusEvent(input.runContext.runId, state, input.runContext.config.memoryDir));
         continue;
       }
 
       state.observeEvent(event);
-      output.push(...failures, this.buildStatusEvent(input.runContext.runId, state), event);
+      output.push(...failures, this.buildStatusEvent(input.runContext.runId, state, input.runContext.config.memoryDir), event);
     }
     return output;
   }
@@ -79,7 +80,12 @@ export class LifecycleStatusEventTransformer implements AgentRunEventTransformer
     });
   }
 
-  buildStatusEvent(runId: string, state: Pick<AgentTurnLifecycleState, "status" | "recoverableBlock" | "backgroundTasksRunning">): AgentRunEvent {
+  /** `memoryDir` is the run's: where a run that is not live reads whether its latest failure is open (`turnFailedOf`). */
+  buildStatusEvent(
+    runId: string,
+    state: Pick<AgentTurnLifecycleState, "status" | "recoverableBlock" | "backgroundTasksRunning">,
+    memoryDir: string | null,
+  ): AgentRunEvent {
     const status = state.status;
     return {
       eventType: AgentRunEventType.AGENT_STATUS,
@@ -87,6 +93,7 @@ export class LifecycleStatusEventTransformer implements AgentRunEventTransformer
       payload: buildAgentStatusPayload({
         status,
         backgroundTasksRunning: state.backgroundTasksRunning,
+        lastTurnFailed: turnFailedOf(status, memoryDir),
         agentId: runId,
         recoverableBlock: state.recoverableBlock,
       }),

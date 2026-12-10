@@ -129,6 +129,7 @@ export declare const AgentOrgRootExecutionViewDtoSchema: z.ZodObject<{
                 running: "running";
             }>;
             background_tasks_running: z.ZodNumber;
+            last_turn_failed: z.ZodBoolean;
             trigger: z.ZodNullable<z.ZodString>;
             tool_name: z.ZodNullable<z.ZodString>;
             error_message: z.ZodNullable<z.ZodString>;
@@ -344,6 +345,7 @@ export declare const RootExecutionViewDtoSchema: z.ZodDiscriminatedUnion<[z.ZodO
                 running: "running";
             }>;
             background_tasks_running: z.ZodNumber;
+            last_turn_failed: z.ZodBoolean;
             trigger: z.ZodNullable<z.ZodString>;
             tool_name: z.ZodNullable<z.ZodString>;
             error_message: z.ZodNullable<z.ZodString>;
@@ -479,6 +481,7 @@ export declare const RootExecutionEventDtoSchema: z.ZodDiscriminatedUnion<[z.Zod
                     running: "running";
                 }>;
                 background_tasks_running: z.ZodNumber;
+                last_turn_failed: z.ZodBoolean;
                 trigger: z.ZodNullable<z.ZodString>;
                 tool_name: z.ZodNullable<z.ZodString>;
                 error_message: z.ZodNullable<z.ZodString>;
@@ -1280,6 +1283,7 @@ export declare const CollaborationStreamServerMessageSchema: z.ZodDiscriminatedU
                     running: "running";
                 }>;
                 background_tasks_running: z.ZodNumber;
+                last_turn_failed: z.ZodBoolean;
                 trigger: z.ZodNullable<z.ZodString>;
                 tool_name: z.ZodNullable<z.ZodString>;
                 error_message: z.ZodNullable<z.ZodString>;
@@ -1416,6 +1420,7 @@ export declare const CollaborationStreamServerMessageSchema: z.ZodDiscriminatedU
                         running: "running";
                     }>;
                     background_tasks_running: z.ZodNumber;
+                    last_turn_failed: z.ZodBoolean;
                     trigger: z.ZodNullable<z.ZodString>;
                     tool_name: z.ZodNullable<z.ZodString>;
                     error_message: z.ZodNullable<z.ZodString>;

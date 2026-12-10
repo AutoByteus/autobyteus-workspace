@@ -17,7 +17,7 @@ export const observeConfiguredHandles = () => {
     let status: AgentApiStatus = "offline";
     /** Whether the handle's AgentRun is active (AR-005 liveness); a shutdown clears only the run. */
     let runActive = true;
-    const snapshot = () => createCollaborationAgentStatusSnapshot({ execution: input.identity, status, backgroundTasksRunning: 0 });
+    const snapshot = () => createCollaborationAgentStatusSnapshot({ execution: input.identity, status, backgroundTasksRunning: 0, lastTurnFailed: false });
     const emit = (next: AgentApiStatus) => {
       status = next;
       input.callbacks.publishAgentEvent(input.identity, { kind: "status_overlay", snapshot: snapshot() });

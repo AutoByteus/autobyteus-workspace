@@ -15,6 +15,8 @@ const normalizeStatusPayload = (payload: Record<string, unknown>): Record<string
   return buildAgentStatusPayload({
     status: payload.status,
     backgroundTasksRunning: backgroundTasksRunningOf(payload.background_tasks_running),
+    // Computed where the status was made (`turnFailedOf`); a payload that lacks it reads as "no open failure".
+    lastTurnFailed: payload.last_turn_failed === true,
     recoverableBlock: compactionRecoveryBlockSchema.nullable().parse(payload.recoverableBlock ?? null),
     agentId: typeof payload.agent_id === "string" ? payload.agent_id : null,
     agentName: typeof payload.agent_name === "string" ? payload.agent_name : null,

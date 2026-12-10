@@ -100,7 +100,7 @@ describe("SR-016 (587): a file from another node to an Org unit lands in the rec
       containedIn: { orgRunId: "org_1", address: "/concierge" }, address: "/concierge" } as AgentRunMetadata;
     const inputs: string[] = [];
     // The unit's agent runs (a provider stand-in): a reserved input is admitted by its commit.
-    const run = { runId, isActive: () => true, config: { memoryDir: metadata.memoryDir }, getStatusSnapshot: () => ({ status: "idle", background_tasks_running: 0 }),
+    const run = { runId, isActive: () => true, config: { memoryDir: metadata.memoryDir }, getStatusSnapshot: () => ({ status: "idle", background_tasks_running: 0, last_turn_failed: false }),
       reserveUserMessage: vi.fn(async (message: { content: string }) => ({ reserved: true as const, reservation: { agentRunId: runId, cancel: vi.fn(),
         commit: vi.fn(() => { inputs.push(message.content); return { release: vi.fn() }; }) } })),
       postUserMessage: vi.fn(async () => ({ accepted: true as const })), publishEvent: vi.fn(async () => undefined) };

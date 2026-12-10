@@ -214,6 +214,7 @@ export class AgentRunHistoryService {
       displayName: await runDisplayNameOf(this.names, createAgentRootExecutionIdentity(row.runId)),
       summary: row.summary,
       status: terminatedInactive ? "offline" : projection.status,
+      lastTurnFailed: projection.statusPayload.last_turn_failed,
       isActive: projection.isActive,
       shouldConnectStream: projection.shouldConnectStream,
       statusSource: terminatedInactive ? "TERMINATED_METADATA" : projection.statusSource,

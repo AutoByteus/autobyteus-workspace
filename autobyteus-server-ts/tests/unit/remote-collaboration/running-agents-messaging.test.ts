@@ -66,7 +66,7 @@ const fakeRun = (runId: string): FakeRun => {
   const run: FakeRun = {
     runId, active: false, received: [],
     isActive: () => run.active,
-    getStatusSnapshot: () => ({ status: "idle", background_tasks_running: 0 }),
+    getStatusSnapshot: () => ({ status: "idle", background_tasks_running: 0, last_turn_failed: false }),
     // A reserved input is admitted only by its commit.
     reserveUserMessage: vi.fn(async (message: { content: string }) => ({ reserved: true as const, reservation: { agentRunId: runId, cancel: vi.fn(),
       commit: vi.fn(() => { run.received.push(message.content); return { release: vi.fn() }; }) } })),

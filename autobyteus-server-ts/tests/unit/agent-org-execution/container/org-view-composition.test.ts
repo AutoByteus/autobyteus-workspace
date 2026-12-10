@@ -9,6 +9,8 @@ import { OrgViewComposition, type LiveUnitView, type UnitViewFrame } from "../..
 import { validateAgentOrgContainerPayload } from "../../../../src/run-history/store/agent-org-container-file-schema.js";
 import { validateTeamRunExecutionTreePayload } from "../../../../src/run-history/store/team-run-execution-tree-schema.js";
 import type { AgentRunMetadata } from "../../../../src/run-history/store/agent-run-metadata-types.js";
+import os from "node:os";
+import { turnFailuresFilePath } from "../../../../src/agent-execution/turn-failures/turn-failure-records.js";
 
 /**
  * Design DS-004, R-3, R-3'' (org-teams-follow-definition): an Org container's view is its units' views composed into
@@ -33,13 +35,15 @@ class UnitDouble {
   readonly listeners = new Set<(frame: UnitViewFrame) => void>();
   published = 0;
   live = true;
+  /** The unit's agent reports its latest failure open (autobyteus-83). */
+  failed = false;
   constructor(readonly unit: AgentOrgUnit, private readonly tree: typeof setTree | null) {}
   view(): LiveUnitView {
     return {
       file: () => this.tree ? { kind: "agent_team", tree: this.tree } : null,
       // The status carries how many frames it has published so far: a snapshot shows exactly what was relayed before its base.
       statuses: () => [{ agentRunId: this.tree?.rootTeam.coordinatorAddress ? this.tree.rootTeam.members[0]!.agentRunId : this.unit.runId,
-        status: "running", backgroundTasksRunning: this.published }],
+        status: "running", backgroundTasksRunning: this.published, lastTurnFailed: this.failed }],
       inputStates: () => [],
       hasOpenWork: () => this.published > 0,
       subscribe: (listener) => { this.listeners.add(listener); return () => this.listeners.delete(listener); },
@@ -48,7 +52,7 @@ class UnitDouble {
   publish(frame: UnitViewFrame): void { if (frame.kind === "presentation") this.published += 1; for (const listener of [...this.listeners]) listener(frame); }
 }
 
-const harness = () => {
+const harness = (memoryDirOf: (unit: AgentOrgUnit, agentRunId: string) => string = (unit, agentRunId) => `/no-such-run-directory/${unit.runId}/${agentRunId}`) => {
   const stream = new RunViewStream<AgentOrgRunEvent>({ isMessageEvent: (event) => event.kind === "communication" });
   const [setUnit, pdpUnit, conciergeUnit] = file.rootOrg.units as [AgentOrgUnit, AgentOrgUnit, AgentOrgUnit];
   const set = new UnitDouble(setUnit, setTree);
@@ -57,6 +61,8 @@ const harness = () => {
   const composition = new OrgViewComposition({ stream, file: () => file, units: {
     live: (unit) => unit.runId === "set_team_1" && set.live ? set.view() : unit.runId === "concierge_1" && agent.live ? agent.view() : null,
     stored: async (unit) => unit.kind === "agent" ? { kind: "agent", metadata: concierge } : { kind: "agent_team", tree: unit.runId === "pdp_team_1" ? pdpTree : setTree },
+    // Where an agent's failed turns are kept; the default has none (autobyteus-83).
+    memoryDirOf,
     onLivenessChanged: (unit, listener) => { liveness.set(unit.runId, listener); return () => liveness.delete(unit.runId); },
   } });
   const events: SequencedRootEvent<AgentOrgRunEvent>[] = [];
@@ -103,6 +109,23 @@ describe("OrgViewComposition (R-3, R-3'')", () => {
     expect(own.statuses.map((status) => [status.execution.memberAddress, status.details.status])).toEqual([
       [`${P}/solution_designer`, "running"], [`${P}/architecture_reviewer`, "offline"],
       ["/product_design_prototyping_team/product_prototyper", "offline"], ["/concierge", "running"]]);
+  });
+
+  it("a member's open failure (autobyteus-83): a live agent's own flag passes through; an offline one reads its folder", async () => {
+    const folder = fs.mkdtempSync(path.join(os.tmpdir(), "org-view-failure-"));
+    try {
+      fs.writeFileSync(turnFailuresFilePath(folder), `${JSON.stringify({ record: "failure", turnId: "turn-1", occurredAt: "2026-12-09T13:05:25.120Z",
+        code: "RUNTIME_ERROR", message: "limit", errorKind: null, runtimeKind: "codex_app_server", llmModelIdentifier: "gpt-5.5" })}\n`);
+      const h = harness((unit, agentRunId) => agentRunId === "architecture_reviewer_1" ? folder : `/no-such-run-directory/${unit.runId}/${agentRunId}`);
+      h.agent.failed = true;
+      await h.composition.start();
+      const own = await h.composition.snapshot();
+      expect(own.statuses.map((status) => [status.execution.memberAddress, status.details.status, status.details.lastTurnFailed])).toEqual([
+        [`${P}/solution_designer`, "running", false], [`${P}/architecture_reviewer`, "offline", true],
+        ["/product_design_prototyping_team/product_prototyper", "offline", false], ["/concierge", "running", true]]);
+      expect(h.composition.liveStatuses().map((status) => [status.execution.memberAddress, status.details.lastTurnFailed]))
+        .toEqual([[`${P}/solution_designer`, false], ["/concierge", true]]);
+    } finally { fs.rmSync(folder, { recursive: true, force: true }); }
   });
 
   it("a unit root registered or unregistered, or its parts changed: composition_changed (each view takes an in-band snapshot)", async () => {
@@ -154,11 +177,13 @@ describe("F-1 (AC-002): a Team unit's member removed while working stays in the 
     const publish = (frame: UnitViewFrame) => { for (const listener of [...listeners]) listener(frame); };
     const shown = () => [...tree.rootTeam.members, ...(tree.rootTeam.formerMembers ?? []).filter((member) => member.leaving)];
     const view: LiveUnitView = { file: () => ({ kind: "agent_team", tree }), inputStates: () => [], hasOpenWork: () => true,
-      statuses: () => shown().map((member) => ({ agentRunId: member.agentRunId, status: "running" as const, backgroundTasksRunning: 0 })),
+      statuses: () => shown().map((member) => ({ agentRunId: member.agentRunId, status: "running" as const, backgroundTasksRunning: 0, lastTurnFailed: false })),
       subscribe: (listener) => { listeners.add(listener); return () => listeners.delete(listener); } };
     const composition = new OrgViewComposition({ stream, file: () => file, units: {
       live: (unit) => unit.runId === "set_team_1" ? view : null,
       stored: async (unit) => unit.kind === "agent" ? { kind: "agent", metadata: concierge } : { kind: "agent_team", tree: unit.runId === "pdp_team_1" ? pdpTree : setTree },
+      // No run directory: these cases read no failed turn (autobyteus-83).
+      memoryDirOf: (unit, agentRunId) => `/no-such-run-directory/${unit.runId}/${agentRunId}`,
       onLivenessChanged: () => () => undefined,
     } });
     const relayed: string[] = [];

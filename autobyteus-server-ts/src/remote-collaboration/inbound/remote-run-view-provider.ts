@@ -22,6 +22,9 @@ import { getAgentStreamSequences, type AgentStreamSequences } from "../../servic
 import type { AgentStreamSnapshotPayload } from "../../services/agent-streaming/agent-stream-snapshot.js";
 import type { HistoryRead } from "../../run-history/projection/history-window.js";
 import { observePeerAgentStream, peerAgentStreamSnapshot, type PeerAgentStreamFrame } from "./peer-agent-stream.js";
+import { appConfigProvider } from "../../config/app-config-provider.js";
+import { AgentMemoryLocationService } from "../../agent-memory/services/agent-memory-location-service.js";
+import { turnFailedOf } from "../../agent-execution/turn-failures/turn-failure-records.js";
 
 /** The stored reads of a run a peer started, as this node's own window has them. */
 export type PeerStartedRunViews = Readonly<{
@@ -120,7 +123,7 @@ export class RemoteRunViewProvider {
     if (!observation) return notFound();
     // CR-461-090: the stream carries changes only, so it opens with each running agent's current status, read after the
     // listener is attached (no change falls between them). A run that is not running has none: its peer reads offline.
-    for (const live of agents.runAgentStatuses(run.runId)) sink.send({ agentRunId: live.agentRunId, message: runAgentStatusFrame(live.status, live.backgroundTasksRunning) });
+    for (const live of agents.runAgentStatuses(run.runId)) sink.send({ agentRunId: live.agentRunId, message: runAgentStatusFrame(live.status, live.backgroundTasksRunning, live.lastTurnFailed) });
     return Object.freeze({ accepted: true as const, observation });
   }
 
@@ -137,7 +140,11 @@ export class RemoteRunViewProvider {
       const snapshot: AgentStreamSnapshotPayload = await peerAgentStreamSnapshot(this.sequences, request.agentRunId,
         () => this.views.agentHistoryWindow(run, request.agentRunId));
       const live = this.roots.runAgents(run.kind).runAgentStatuses(run.runId).find((agent) => agent.agentRunId === request.agentRunId);
-      return Object.freeze({ accepted: true as const, snapshot, status: runAgentStatusFrame(live?.status ?? "offline", live?.backgroundTasksRunning ?? 0) });
+      // A member that is not live reads `offline`; whether its latest failure is open is in its stored folder (autobyteus-83).
+      const lastTurnFailed = live ? live.lastTurnFailed
+        : turnFailedOf("offline", await new AgentMemoryLocationService({ memoryDir: appConfigProvider.config.getMemoryDir() })
+          .resolveRootAgentMemoryDir(run, request.agentRunId));
+      return Object.freeze({ accepted: true as const, snapshot, status: runAgentStatusFrame(live?.status ?? "offline", live?.backgroundTasksRunning ?? 0, lastTurnFailed) });
     } catch (error) {
       return refusal(REMOTE_REFUSAL.TARGET_NOT_FOUND, error instanceof Error ? error.message : String(error));
     }

@@ -96,6 +96,7 @@ export class StandaloneRunAgentAccess implements RunAgentAccess {
     const run = this.roots.getActive(runId)?.activeAgentRun();
     if (!run?.isActive()) return [];
     const snapshot = run.getStatusSnapshot();
-    return [{ agentRunId: runId, status: normalizeAgentApiStatus(snapshot.status), backgroundTasksRunning: snapshot.background_tasks_running }];
+    return [{ agentRunId: runId, status: normalizeAgentApiStatus(snapshot.status), backgroundTasksRunning: snapshot.background_tasks_running,
+      lastTurnFailed: snapshot.last_turn_failed }];
   }
 }

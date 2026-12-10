@@ -13,7 +13,7 @@ import type {
   RetainedAgentExecutionControl,
 } from "../../agent-collaboration/execution/domain/configured-agent-execution.js";
 import type { AgentRunMemoryPlacement } from "../../agent-memory/domain/agent-run-memory-placement.js";
-import type { AgentRunMemoryLocator } from "../../agent-collaboration/execution/services/agent-run-memory-locator.js";
+import { AgentRunMemoryLocator } from "../../agent-collaboration/execution/services/agent-run-memory-locator.js";
 import { platformBindingChangeExecution } from "../../agent-collaboration/execution/domain/collaboration-agent-platform-binding.js";
 import {
   createCollaborationMemberExecutionIdentity,
@@ -26,6 +26,7 @@ import type { TeamRunAgentNode } from "../domain/team-run-config.js";
 import type { TeamRunContext } from "../domain/team-run-context.js";
 import type { FlatAgentExecutionContext, ConfiguredMemberActivationMode, FlatTeamExecutionContext } from "../local/flat-team-execution-context.js";
 import type { FlatTeamExecutionCallbacks } from "./flat-team-execution-callbacks.js";
+import { turnFailedOf } from "../../agent-execution/turn-failures/turn-failure-records.js";
 
 /** Root-neutral local adapter for one Agent execution inside a concrete TeamRun. */
 export class FlatTeamAgentExecutionHandle implements RetainedAgentExecutionControl {
@@ -61,7 +62,9 @@ export class FlatTeamAgentExecutionHandle implements RetainedAgentExecutionContr
     return [createTeamAgentStatusSnapshot({
       execution: this.identity(),
       details: status ? { ...status.details, toolName: null, errorDetails: null } : {
-        status: "offline", backgroundTasksRunning: 0, trigger: null, toolName: null, errorMessage: null, errorDetails: null, recoverableBlock: null,
+        // No execution yet: offline (liveness); its latest failure may still be open in its file (autobyteus-83).
+        status: "offline", backgroundTasksRunning: 0, lastTurnFailed: turnFailedOf("offline", this.memoryDir()),
+        trigger: null, toolName: null, errorMessage: null, errorDetails: null, recoverableBlock: null,
       },
     })];
   }
@@ -216,6 +219,11 @@ export class FlatTeamAgentExecutionHandle implements RetainedAgentExecutionContr
     });
     this.handle = handle;
     return handle;
+  }
+
+  /** This member's memory directory: where its traces and its failed turns are kept. */
+  private memoryDir(): string {
+    return (this.options.memoryLocator ?? new AgentRunMemoryLocator()).getMemoryDir(this.options.memoryPlacement, this.context.agentRunId);
   }
 
   private identity(): CollaborationMemberExecutionIdentity {

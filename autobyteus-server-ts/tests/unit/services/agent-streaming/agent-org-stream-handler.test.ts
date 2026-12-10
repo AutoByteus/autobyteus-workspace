@@ -18,7 +18,7 @@ const execution = createCollaborationMemberExecutionIdentity({
 });
 const statuses = [{
   execution,
-  details: { status: "idle" as const, backgroundTasksRunning: 0, trigger: null, errorMessage: null, recoverableBlock: null },
+  details: { status: "idle" as const, backgroundTasksRunning: 0, lastTurnFailed: false, trigger: null, errorMessage: null, recoverableBlock: null },
   statusHint: "IDLE" as const, occurredAt: 1795452909697,
 }];
 
@@ -38,7 +38,7 @@ const orgPackage = () => {
       memberAddress: member.address,
       agentRunId: member.agentRunId,
     }),
-    details: { status: "idle" as const, backgroundTasksRunning: 0, trigger: null, errorMessage: null, recoverableBlock: null },
+    details: { status: "idle" as const, backgroundTasksRunning: 0, lastTurnFailed: false, trigger: null, errorMessage: null, recoverableBlock: null },
     statusHint: "IDLE" as const, occurredAt: 1795452909697,
   }));
   return { tree: executionTree, messages, inputStates: [], statuses: [...statuses, ...memberStatuses] };
@@ -164,7 +164,7 @@ describe("AgentOrgStreamHandler", () => {
       kind: "agent_presentation",
       execution,
       message: { type: "AGENT_STATUS", payload: {
-        status: "running", background_tasks_running: 0, trigger: "user", tool_name: null,
+        status: "running", background_tasks_running: 0, last_turn_failed: false, trigger: "user", tool_name: null,
         error_message: null, error_details: null, recoverableBlock: null,
       } },
     });
@@ -299,7 +299,7 @@ describe("AgentOrgStreamHandler", () => {
     const test = harness(); const client = connection();
     expect(await test.handler.connect(client.socket, orgRunId)).toBeTruthy();
     test.publisher.publish({ kind: "agent_presentation", execution, message: { type: "AGENT_STATUS", payload: {
-      status: "idle", background_tasks_running: 0, trigger: null, tool_name: null, error_message: null, error_details: null, recoverableBlock: null,
+      status: "idle", background_tasks_running: 0, last_turn_failed: false, trigger: null, tool_name: null, error_message: null, error_details: null, recoverableBlock: null,
     } } });
     test.stop();
     for (let i = 0; i < 10; i += 1) await new Promise((resolve) => setTimeout(resolve, 0));
@@ -434,7 +434,7 @@ describe("AgentOrgStreamHandler", () => {
       return { gaps, held };
     };
     const agentStatus = (status: "running" | "idle"): AgentOrgRunEvent => ({ kind: "agent_presentation", execution, message: { type: "AGENT_STATUS", payload: {
-      status, background_tasks_running: 0, trigger: null, tool_name: null, error_message: null, error_details: null, recoverableBlock: null } } } as AgentOrgRunEvent);
+      status, background_tasks_running: 0, last_turn_failed: false, trigger: null, tool_name: null, error_message: null, error_details: null, recoverableBlock: null } } } as AgentOrgRunEvent);
 
     it("F-API-10: a stopped Org restored by a send keeps a contiguous sequence from its stored snapshot to the in-band live snapshot", async () => {
       const test = harness(undefined, { stopped: true }); const client = connection();

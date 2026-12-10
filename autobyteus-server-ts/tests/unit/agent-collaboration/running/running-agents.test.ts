@@ -10,7 +10,7 @@ import type { AgentRunExecutionProfileKind } from "../../../../src/agent-executi
  * from each root's own live statuses (never from run-ID membership), and the coordinator of a team that runs here.
  */
 const root = (rootSubjectKind: RootSubjectKind, rootRunId: string): RootExecutionIdentity => ({ rootSubjectKind, rootRunId }) as RootExecutionIdentity;
-const status = (agentRunId: string, value: RunAgentStatusEntry["status"]): RunAgentStatusEntry => ({ agentRunId, status: value, backgroundTasksRunning: 0 });
+const status = (agentRunId: string, value: RunAgentStatusEntry["status"]): RunAgentStatusEntry => ({ agentRunId, status: value, backgroundTasksRunning: 0, lastTurnFailed: false });
 
 const setup = () => {
   const directory = new ActiveCollaborationRootDirectory();

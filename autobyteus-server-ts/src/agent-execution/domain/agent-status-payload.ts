@@ -5,6 +5,13 @@ export type AgentStatusPayload = {
   status: AgentApiStatus;
   /** Background tasks the run has running (autobyteus-448): work beyond its turn; 0 when it has none or cannot say. */
   background_tasks_running: number;
+  /**
+   * The agent's latest turn failed and the failure is still open (autobyteus-83 REQ-004): it was not continued and no newer
+   * turn has started. It is the one carrier of that fact: `status` keeps its meaning (`offline` = not live), and a reader
+   * that shows the status word looks at this only when `status` is `offline`; for a live agent it repeats
+   * `status === "error"`. Produced by `turnFailedOf` (`turn-failure-records.ts`).
+   */
+  last_turn_failed: boolean;
   recoverableBlock?: CompactionRecoveryBlockDto | null;
   agent_id?: string;
   agent_name?: string;
@@ -45,12 +52,15 @@ export const buildAgentStatusPayload = (input: {
   status: unknown;
   /** Required: every producer says how many background tasks the run has running. */
   backgroundTasksRunning: number;
+  /** Required: every producer says whether the agent's latest turn failed and its failure is open (`turnFailedOf`). */
+  lastTurnFailed: boolean;
   recoverableBlock?: CompactionRecoveryBlockDto | null;
   agentId?: string | null;
   agentName?: string | null;
 }): AgentStatusPayload => ({
   status: normalizeAgentApiStatus(input.status),
   background_tasks_running: backgroundTasksRunningOf(input.backgroundTasksRunning),
+  last_turn_failed: input.lastTurnFailed,
   recoverableBlock: input.recoverableBlock ?? null,
   ...(normalized(input.agentId) ? { agent_id: normalized(input.agentId)! } : {}),
   ...(normalized(input.agentName) ? { agent_name: normalized(input.agentName)! } : {}),

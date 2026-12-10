@@ -1,4 +1,6 @@
 import { appConfigProvider } from "../../config/app-config-provider.js";
+import { AgentMemoryLayout } from "../../agent-memory/store/agent-memory-layout.js";
+import { turnFailedOf } from "../turn-failures/turn-failure-records.js";
 import { AgentRunManager } from "./agent-run-manager.js";
 import {
   buildAgentStatusPayload,
@@ -48,7 +50,21 @@ export class AgentRunStatusProjectionService {
     metadataService?: Pick<AgentRunMetadataService, "readMetadata">;
     overlayStore?: AgentRunCommandStatusOverlayStore;
     commandRegistry?: AgentRunCommandRegistry;
+    /** A standalone run's memory directory: its stored one, else the layout's (autobyteus-83: its failed turns are kept there). */
+    memoryDirOf?: (runId: string, storedMemoryDir: string | null) => string;
   } = {}) {}
+
+  /** The run's memory directory, or null for a run whose id forms no safe folder (that run alone reads no failure). */
+  private memoryDirOfRun(runId: string, storedMemoryDir: string | null): string | null {
+    if (!runId) return null;
+    try {
+      return (this.deps.memoryDirOf
+        ?? ((id, stored) => stored?.trim() || new AgentMemoryLayout(appConfigProvider.config.getMemoryDir()).getStandaloneRunDirPath(id)))(runId, storedMemoryDir);
+    } catch (error) {
+      console.warn(`[agent-run-status] run '${runId}' has no readable memory folder: ${String(error)}`);
+      return null;
+    }
+  }
 
   getCatalogListStatusProjection(runId: string): AgentRunStatusProjection {
     const normalizedRunId = runId.trim();
@@ -61,6 +77,7 @@ export class AgentRunStatusProjectionService {
       status: "offline",
       lastKnownStatus: "IDLE",
       statusSource: "HISTORICAL_METADATA",
+      memoryDir: this.memoryDirOfRun(normalizedRunId, null),
     });
   }
 
@@ -79,6 +96,7 @@ export class AgentRunStatusProjectionService {
         status: "offline",
         lastKnownStatus: "TERMINATED",
         statusSource: "MISSING",
+        memoryDir: null,
       });
     }
 
@@ -88,6 +106,7 @@ export class AgentRunStatusProjectionService {
         status: "offline",
         lastKnownStatus: "IDLE",
         statusSource: "PREPARED_IDENTITY",
+        memoryDir: null,
       });
     }
 
@@ -96,6 +115,7 @@ export class AgentRunStatusProjectionService {
       status: "offline",
       lastKnownStatus: "IDLE",
       statusSource: "HISTORICAL_METADATA",
+      memoryDir: this.memoryDirOfRun(normalizedRunId, metadata.memoryDir ?? null),
     });
   }
 
@@ -174,15 +194,19 @@ export class AgentRunStatusProjectionService {
     status: AgentApiStatus;
     lastKnownStatus: RunKnownStatus;
     statusSource: AgentRunStatusSource;
+    /** The run's folder, where its latest failure may still be open; null for a run that has none to read. */
+    memoryDir: string | null;
   }): AgentRunStatusProjection {
+    const { memoryDir, ...projection } = input;
     return this.buildProjection({
-      ...input,
+      ...projection,
       isActive: false,
       shouldConnectStream: false,
       statusPayload: buildAgentStatusPayload({
         status: input.status,
         // A run that is not live has no background tasks running.
         backgroundTasksRunning: 0,
+        lastTurnFailed: turnFailedOf(input.status, memoryDir),
         agentId: input.runId,
       }),
       command: null,

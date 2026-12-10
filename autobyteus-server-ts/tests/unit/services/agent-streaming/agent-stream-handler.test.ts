@@ -402,7 +402,7 @@ describe("AgentStreamHandler", () => {
       createCommandCoordinator({ activeRun }) as any,
       createStatusProjectionService(buildProjection({
         status: "idle",
-        statusPayload: { status: "idle", background_tasks_running: 0, agent_id: runId },
+        statusPayload: { status: "idle", background_tasks_running: 0, last_turn_failed: false, agent_id: runId },
       })) as any,
       null, sequences, readWindow, undefined, NO_APPLICATION_RUN_VISIBILITY);
     const connection = {
@@ -421,7 +421,7 @@ describe("AgentStreamHandler", () => {
       type: ServerMessageType.AGENT_STATUS,
       payload: {
         status: "offline",
-        background_tasks_running: 0,
+        background_tasks_running: 0, last_turn_failed: false,
         agent_id: runId,
         recoverableBlock: null,
       },

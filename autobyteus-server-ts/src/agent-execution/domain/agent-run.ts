@@ -38,6 +38,7 @@ import {
   buildAgentStatusPayload, agentStatusHint,
   type AgentStatusPayload,
 } from "./agent-status-payload.js";
+import { turnFailedOf } from "../turn-failures/turn-failure-records.js";
 
 type AgentRunEventListener = (event: AgentRunEvent) => void;
 type ClaimedInputDispatch = { claim: AgentRunInputDispatchClaim; commandToken: number | null; recovery: CompactionRetryRequest | null;
@@ -219,8 +220,9 @@ export class AgentRun {
   getStatusSnapshot(): AgentStatusPayload {
     this.lifecycleState.reconcileRuntimeSnapshot(this.backend.getLifecycleSnapshot());
     this.lifecycleState.observeBackgroundTasksRunning(this.runningBackgroundTaskCount());
-    return buildAgentStatusPayload({ status: this.lifecycleState.status, backgroundTasksRunning: this.lifecycleState.backgroundTasksRunning,
-      agentId: this.runId, recoverableBlock: this.lifecycleState.recoverableBlock });
+    const status = this.lifecycleState.status;
+    return buildAgentStatusPayload({ status, backgroundTasksRunning: this.lifecycleState.backgroundTasksRunning,
+      lastTurnFailed: turnFailedOf(status, this.config.memoryDir), agentId: this.runId, recoverableBlock: this.lifecycleState.recoverableBlock });
   }
 
   subscribeToEvents(listener: AgentRunEventListener): () => void {
@@ -541,7 +543,7 @@ export class AgentRun {
       eventType: AgentRunEventType.AGENT_STATUS,
       runId: this.runId,
       payload: buildAgentStatusPayload({ status, backgroundTasksRunning: this.lifecycleState.backgroundTasksRunning,
-        agentId: this.runId, recoverableBlock: this.lifecycleState.recoverableBlock }),
+        lastTurnFailed: turnFailedOf(status, this.config.memoryDir), agentId: this.runId, recoverableBlock: this.lifecycleState.recoverableBlock }),
       statusHint: agentStatusHint(status),
     }, `listener failed for run '${this.runId}'`);
   }

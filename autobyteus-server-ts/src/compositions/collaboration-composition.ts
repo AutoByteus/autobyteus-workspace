@@ -91,6 +91,8 @@ import { bindProcessRunningAgentsListing } from "../agent-collaboration/running/
 import { followApplicationRunStatus } from "../services/agent-streaming/agent-run-follower.js";
 import { getAgentStreamSequences } from "../services/agent-streaming/agent-stream-sequence.js";
 import type { RunningAgentsComposition } from "./running-agents-composition.js";
+import { AgentMemoryLocationService } from "../agent-memory/services/agent-memory-location-service.js";
+import { turnFailedOf } from "../agent-execution/turn-failures/turn-failure-records.js";
 
 /**
  * The Task service's post-commit marks: the `/ws/projects` publisher, and Project Task search for Task writes and
@@ -206,6 +208,8 @@ export const composeCollaboration = async (input: Readonly<{
   applicationHost: { runVisibility: ApplicationRunVisibility };
 }>): Promise<Collaboration> => {
   const { memoryDir, taskSide, runs } = input;
+  const memoryLocations = new AgentMemoryLocationService({ memoryDir });
+  const memoryLayout = new AgentMemoryLayout(memoryDir);
   const { tree, resources } = taskSide;
   // Where a delegated run's row is listed: its tree's top, an Org's unit run in its Org (SR-080, autobyteus-696).
   const listedTopRun = listedTopRunOf(tree, taskSide.containers);
@@ -226,6 +230,11 @@ export const composeCollaboration = async (input: Readonly<{
       requestRelease: (run) => runControl.stopForTaskClosure(run),
       noticePeerRun: (peerRun) => peerNotices.changed(peerRun),
       workerStatus: (run) => runControl.ownStatus(run),
+      // A worker that is not live: its root agent's latest failure, from its folder (autobyteus-83). The root agent is the
+      // agent run itself, or the team's coordinator in the team run's own folder.
+      workerFailure: (run, ingressAgentRunId) => turnFailedOf("offline", "agentRunId" in run
+        ? memoryLayout.getStandaloneRunDirPath(run.agentRunId)
+        : memoryLayout.getTeamAgentRunDirPath({ rootTeamRunId: run.teamRunId, ancestorTeamRunIds: [] }, ingressAgentRunId)),
       // Where a worker's row is listed: the top of its tree, an Org's unit run listed in its Org (SR-080, autobyteus-696).
       topRun: (run) => listedTopRun(runIdentityOf(run)),
       // A worker's name, as its row and its own view name it: its slot (SR-091).
@@ -324,7 +333,12 @@ export const composeCollaboration = async (input: Readonly<{
     // Each run's statuses by run ID, from the run itself, and its rows' change notice (SR-082, SR-083); a peer run's
     // node's answer is kept with its status (SR-086 G-B2), asked when it is held, on Retry and after an unasked end.
     const runStatus = new RunStatusService({ agents: (kind) => kind === "agent_org" ? orgAgents : liveAgents(kind), registrations: input.activeRoots,
-      agentsOf: (run) => tree.agentsOf(run), peerRunOf,
+      // Each local agent with where it keeps its memory: an offline agent's open failure is read there (autobyteus-83).
+      agentsOf: async (run) => {
+        const dirs = await memoryLocations.listRootAgentMemoryDirs({ kind: run.rootSubjectKind as "agent" | "agent_team" | "agent_org", runId: run.rootRunId })
+          .catch((error: unknown) => { console.warn(`Run '${run.rootRunId}': its agents' folders could not be read: ${String(error)}`); return new Map<string, string>(); });
+        return (await tree.agentsOf(run)).map((agent) => ({ agentRunId: agent.agentRunId, memoryDir: dirs.get(agent.agentRunId) ?? null }));
+      }, peerRunOf,
       peerNodeName: async (nodeId) => (await peerNodeNames([nodeId], input.remoteChannel())).get(nodeId) ?? nodeId,
       peerSummary: async (peer) => {
         const summary = (await peerStatuses([peer.link], input.remoteChannel))[0] ?? null;

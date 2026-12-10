@@ -9,7 +9,7 @@ import type { RunListingFacts } from "../../../../src/run-history/store/run-own-
  * person started whose entry agent runs, except the caller's; one entry each with exactly the REQ-002 fields.
  */
 const root = (rootSubjectKind: RootExecutionIdentity["rootSubjectKind"], rootRunId: string) => ({ rootSubjectKind, rootRunId }) as RootExecutionIdentity;
-const live = (agentRunId: string, status: RunAgentStatusEntry["status"]): RunAgentStatusEntry => ({ agentRunId, status, backgroundTasksRunning: 0 });
+const live = (agentRunId: string, status: RunAgentStatusEntry["status"]): RunAgentStatusEntry => ({ agentRunId, status, backgroundTasksRunning: 0, lastTurnFailed: false });
 
 const CALLER = root("agent", "pm_caller");
 const PM = root("agent", "pm_other");

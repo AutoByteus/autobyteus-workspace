@@ -4,6 +4,7 @@ import {
   type CollaborationAgentStatusSnapshot,
 } from "../domain/collaboration-agent-execution-event.js";
 import type { CollaborationMemberExecutionIdentity } from "../domain/root-execution-identity.js";
+import { turnFailedOf } from "../../../agent-execution/turn-failures/turn-failure-records.js";
 
 export class ConfiguredAgentStatusOverlay {
   private snapshot: CollaborationAgentStatusSnapshot | null = null;
@@ -18,6 +19,9 @@ export class ConfiguredAgentStatusOverlay {
       execution: this.identity,
       status,
       backgroundTasksRunning: 0, // a member command overlay: no run activity yet
+      // A live status repeats `status === "error"` (autobyteus-83 SR-006). This `error` is a command that failed to start
+      // (DEC-011: no turn, no card); no reader looks at the flag unless the status is `offline`.
+      lastTurnFailed: turnFailedOf(status, null),
       trigger: "member_command",
       errorMessage,
     });
@@ -33,6 +37,7 @@ export class ConfiguredAgentStatusOverlay {
     return createCollaborationAgentStatusSnapshot({
       execution: this.identity,
       status: current.status, backgroundTasksRunning: current.background_tasks_running,
+      lastTurnFailed: current.last_turn_failed,
       recoverableBlock: current.recoverableBlock ?? null,
     });
   }

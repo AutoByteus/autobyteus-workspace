@@ -15,7 +15,7 @@ import {
   releaseProjectTaskServiceProcessInstance,
   type ProjectTaskService,
 } from "../../src/projects/services/project-task-service.js";
-import type { TaskDisplayNameResolver, TaskTopRunResolver, TaskWorkerStatusResolver } from "../../src/projects/services/task-root-view-builder.js";
+import type { TaskDisplayNameResolver, TaskTopRunResolver, TaskWorkerFailureResolver, TaskWorkerStatusResolver } from "../../src/projects/services/task-root-view-builder.js";
 
 /**
  * The explicit values a test passes where a host would compose its collaborators (autobyteus-500 FU-011, FU-018): a host
@@ -67,6 +67,7 @@ export const NO_RUN_SIDE_TASK_PORTS: Readonly<{
   requestRelease: TaskExecutionReleaseRequest;
   noticePeerRun: PeerRunStateNotice;
   workerStatus: TaskWorkerStatusResolver;
+  workerFailure: TaskWorkerFailureResolver;
   topRun: TaskTopRunResolver;
   displayName: TaskDisplayNameResolver;
   searchCleanup: ProjectTaskSearchCleanup;
@@ -74,6 +75,7 @@ export const NO_RUN_SIDE_TASK_PORTS: Readonly<{
   requestRelease: () => null,
   noticePeerRun: async () => undefined,
   workerStatus: () => null,
+  workerFailure: () => false,
   topRun: async (run) => runIdentityOf(run),
   displayName: () => null,
   searchCleanup: Object.freeze({ forgetTask: () => undefined, forgetProject: () => undefined }),

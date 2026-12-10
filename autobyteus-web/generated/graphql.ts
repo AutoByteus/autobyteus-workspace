@@ -3775,6 +3775,7 @@ export type RunHistoryItemObject = {
   hasCollaboration: Scalars['Boolean']['output'];
   isActive: Scalars['Boolean']['output'];
   lastActivityAt: Scalars['String']['output'];
+  lastTurnFailed: Scalars['Boolean']['output'];
   runId: Scalars['String']['output'];
   shouldConnectStream: Scalars['Boolean']['output'];
   status: Scalars['String']['output'];
@@ -4001,6 +4002,7 @@ export type TaskRoot = {
   displayName?: Maybe<Scalars['String']['output']>;
   ingressAgentRunId: Scalars['String']['output'];
   kind: Scalars['String']['output'];
+  lastTurnFailed: Scalars['Boolean']['output'];
   openTarget?: Maybe<TaskRootOpenTarget>;
   recipientAddress?: Maybe<Scalars['String']['output']>;
   start: Scalars['String']['output'];
@@ -4730,6 +4732,7 @@ export type WorkspaceHistoryTeamRunMemberObject = {
   __typename?: 'WorkspaceHistoryTeamRunMemberObject';
   agentRunId: Scalars['String']['output'];
   displayName: Scalars['String']['output'];
+  lastTurnFailed: Scalars['Boolean']['output'];
   memberAddress: Scalars['String']['output'];
   runtimeKind: Scalars['String']['output'];
   status: Scalars['String']['output'];
@@ -5549,21 +5552,21 @@ export type CreateProjectTaskMutationVariables = Exact<{
 }>;
 
 
-export type CreateProjectTaskMutation = { __typename?: 'Mutation', createProjectTask: { __typename?: 'ProjectTask', taskId: string, projectId: string, title: string, description: string, status: ProjectTaskStatus, createdAt: string, updatedAt: string, taskKey: string, dependsOnTaskIds: Array<string>, partOfTaskId?: string | null, contextFiles: Array<{ __typename?: 'ProjectTaskContextFile', storedFilename: string, displayName: string, mimeType: string, sizeBytes: number, locator: string }>, root?: { __typename?: 'TaskRoot', kind: string, recipientAddress?: string | null, displayName?: string | null, ingressAgentRunId: string, teamRunId?: string | null, start: string, closed: boolean, status: string, delegatingRun: { __typename?: 'TaskRootDelegatingRun', kind: string, runId: string }, topRun?: { __typename?: 'TaskRootDelegatingRun', kind: string, runId: string } | null, openTarget?: { __typename?: 'TaskRootOpenTarget', runKind: string, runId: string, agentRunId: string, nodeId?: string | null } | null, startError?: { __typename?: 'TaskRootStartError', code: string, message: string } | null } | null, comments: Array<{ __typename?: 'ProjectTaskComment', id: number, createdAt: string, text: string }> } };
+export type CreateProjectTaskMutation = { __typename?: 'Mutation', createProjectTask: { __typename?: 'ProjectTask', taskId: string, projectId: string, title: string, description: string, status: ProjectTaskStatus, createdAt: string, updatedAt: string, taskKey: string, dependsOnTaskIds: Array<string>, partOfTaskId?: string | null, contextFiles: Array<{ __typename?: 'ProjectTaskContextFile', storedFilename: string, displayName: string, mimeType: string, sizeBytes: number, locator: string }>, root?: { __typename?: 'TaskRoot', kind: string, recipientAddress?: string | null, displayName?: string | null, ingressAgentRunId: string, teamRunId?: string | null, start: string, closed: boolean, status: string, lastTurnFailed: boolean, delegatingRun: { __typename?: 'TaskRootDelegatingRun', kind: string, runId: string }, topRun?: { __typename?: 'TaskRootDelegatingRun', kind: string, runId: string } | null, openTarget?: { __typename?: 'TaskRootOpenTarget', runKind: string, runId: string, agentRunId: string, nodeId?: string | null } | null, startError?: { __typename?: 'TaskRootStartError', code: string, message: string } | null } | null, comments: Array<{ __typename?: 'ProjectTaskComment', id: number, createdAt: string, text: string }> } };
 
 export type UpdateProjectTaskMutationVariables = Exact<{
   input: UpdateProjectTaskInput;
 }>;
 
 
-export type UpdateProjectTaskMutation = { __typename?: 'Mutation', updateProjectTask: { __typename?: 'ProjectTask', taskId: string, projectId: string, title: string, description: string, status: ProjectTaskStatus, createdAt: string, updatedAt: string, taskKey: string, dependsOnTaskIds: Array<string>, partOfTaskId?: string | null, contextFiles: Array<{ __typename?: 'ProjectTaskContextFile', storedFilename: string, displayName: string, mimeType: string, sizeBytes: number, locator: string }>, root?: { __typename?: 'TaskRoot', kind: string, recipientAddress?: string | null, displayName?: string | null, ingressAgentRunId: string, teamRunId?: string | null, start: string, closed: boolean, status: string, delegatingRun: { __typename?: 'TaskRootDelegatingRun', kind: string, runId: string }, topRun?: { __typename?: 'TaskRootDelegatingRun', kind: string, runId: string } | null, openTarget?: { __typename?: 'TaskRootOpenTarget', runKind: string, runId: string, agentRunId: string, nodeId?: string | null } | null, startError?: { __typename?: 'TaskRootStartError', code: string, message: string } | null } | null, comments: Array<{ __typename?: 'ProjectTaskComment', id: number, createdAt: string, text: string }> } };
+export type UpdateProjectTaskMutation = { __typename?: 'Mutation', updateProjectTask: { __typename?: 'ProjectTask', taskId: string, projectId: string, title: string, description: string, status: ProjectTaskStatus, createdAt: string, updatedAt: string, taskKey: string, dependsOnTaskIds: Array<string>, partOfTaskId?: string | null, contextFiles: Array<{ __typename?: 'ProjectTaskContextFile', storedFilename: string, displayName: string, mimeType: string, sizeBytes: number, locator: string }>, root?: { __typename?: 'TaskRoot', kind: string, recipientAddress?: string | null, displayName?: string | null, ingressAgentRunId: string, teamRunId?: string | null, start: string, closed: boolean, status: string, lastTurnFailed: boolean, delegatingRun: { __typename?: 'TaskRootDelegatingRun', kind: string, runId: string }, topRun?: { __typename?: 'TaskRootDelegatingRun', kind: string, runId: string } | null, openTarget?: { __typename?: 'TaskRootOpenTarget', runKind: string, runId: string, agentRunId: string, nodeId?: string | null } | null, startError?: { __typename?: 'TaskRootStartError', code: string, message: string } | null } | null, comments: Array<{ __typename?: 'ProjectTaskComment', id: number, createdAt: string, text: string }> } };
 
 export type AddProjectTaskCommentMutationVariables = Exact<{
   input: AddProjectTaskCommentInput;
 }>;
 
 
-export type AddProjectTaskCommentMutation = { __typename?: 'Mutation', addProjectTaskComment: { __typename?: 'ProjectTask', taskId: string, projectId: string, title: string, description: string, status: ProjectTaskStatus, createdAt: string, updatedAt: string, taskKey: string, dependsOnTaskIds: Array<string>, partOfTaskId?: string | null, contextFiles: Array<{ __typename?: 'ProjectTaskContextFile', storedFilename: string, displayName: string, mimeType: string, sizeBytes: number, locator: string }>, root?: { __typename?: 'TaskRoot', kind: string, recipientAddress?: string | null, displayName?: string | null, ingressAgentRunId: string, teamRunId?: string | null, start: string, closed: boolean, status: string, delegatingRun: { __typename?: 'TaskRootDelegatingRun', kind: string, runId: string }, topRun?: { __typename?: 'TaskRootDelegatingRun', kind: string, runId: string } | null, openTarget?: { __typename?: 'TaskRootOpenTarget', runKind: string, runId: string, agentRunId: string, nodeId?: string | null } | null, startError?: { __typename?: 'TaskRootStartError', code: string, message: string } | null } | null, comments: Array<{ __typename?: 'ProjectTaskComment', id: number, createdAt: string, text: string }> } };
+export type AddProjectTaskCommentMutation = { __typename?: 'Mutation', addProjectTaskComment: { __typename?: 'ProjectTask', taskId: string, projectId: string, title: string, description: string, status: ProjectTaskStatus, createdAt: string, updatedAt: string, taskKey: string, dependsOnTaskIds: Array<string>, partOfTaskId?: string | null, contextFiles: Array<{ __typename?: 'ProjectTaskContextFile', storedFilename: string, displayName: string, mimeType: string, sizeBytes: number, locator: string }>, root?: { __typename?: 'TaskRoot', kind: string, recipientAddress?: string | null, displayName?: string | null, ingressAgentRunId: string, teamRunId?: string | null, start: string, closed: boolean, status: string, lastTurnFailed: boolean, delegatingRun: { __typename?: 'TaskRootDelegatingRun', kind: string, runId: string }, topRun?: { __typename?: 'TaskRootDelegatingRun', kind: string, runId: string } | null, openTarget?: { __typename?: 'TaskRootOpenTarget', runKind: string, runId: string, agentRunId: string, nodeId?: string | null } | null, startError?: { __typename?: 'TaskRootStartError', code: string, message: string } | null } | null, comments: Array<{ __typename?: 'ProjectTaskComment', id: number, createdAt: string, text: string }> } };
 
 export type DeleteProjectTaskMutationVariables = Exact<{
   input: DeleteProjectTaskInput;
@@ -6178,18 +6181,18 @@ export type GetProjectRunHistoryQueryVariables = Exact<{
 }>;
 
 
-export type GetProjectRunHistoryQuery = { __typename?: 'Query', projectRunHistory: { __typename?: 'ProjectRunHistoryObject', projectId: string, agentDefinitions: Array<{ __typename?: 'RunHistoryAgentGroupObject', agentDefinitionId: string, agentName: string, runs: Array<{ __typename?: 'RunHistoryItemObject', runId: string, summary: string, createdAt: string, archivedAt?: string | null, terminatedAt?: string | null, status: string, isActive: boolean, shouldConnectStream: boolean, statusSource: string, hasCollaboration: boolean }> }>, teamDefinitions: Array<{ __typename?: 'WorkspaceHistoryTeamDefinitionObject', teamDefinitionId: string, teamDefinitionName: string, runs: Array<{ __typename?: 'WorkspaceHistoryTeamRunItemObject', teamRunId: string, teamDefinitionId: string, teamDefinitionName: string, coordinatorAddress: string, workspaceRootPath?: string | null, summary: string, createdAt: string, archivedAt?: string | null, terminatedAt?: string | null, isActive: boolean, rootTeam: any, members: Array<{ __typename?: 'WorkspaceHistoryTeamRunMemberObject', memberAddress: string, displayName: string, agentRunId: string, status: string, runtimeKind: string, workspaceRootPath?: string | null }> }> }> } };
+export type GetProjectRunHistoryQuery = { __typename?: 'Query', projectRunHistory: { __typename?: 'ProjectRunHistoryObject', projectId: string, agentDefinitions: Array<{ __typename?: 'RunHistoryAgentGroupObject', agentDefinitionId: string, agentName: string, runs: Array<{ __typename?: 'RunHistoryItemObject', runId: string, summary: string, createdAt: string, archivedAt?: string | null, terminatedAt?: string | null, status: string, lastTurnFailed: boolean, isActive: boolean, shouldConnectStream: boolean, statusSource: string, hasCollaboration: boolean }> }>, teamDefinitions: Array<{ __typename?: 'WorkspaceHistoryTeamDefinitionObject', teamDefinitionId: string, teamDefinitionName: string, runs: Array<{ __typename?: 'WorkspaceHistoryTeamRunItemObject', teamRunId: string, teamDefinitionId: string, teamDefinitionName: string, coordinatorAddress: string, workspaceRootPath?: string | null, summary: string, createdAt: string, archivedAt?: string | null, terminatedAt?: string | null, isActive: boolean, rootTeam: any, members: Array<{ __typename?: 'WorkspaceHistoryTeamRunMemberObject', memberAddress: string, displayName: string, agentRunId: string, status: string, lastTurnFailed: boolean, runtimeKind: string, workspaceRootPath?: string | null }> }> }> } };
 
-export type TaskRootFieldsFragment = { __typename?: 'TaskRoot', kind: string, recipientAddress?: string | null, displayName?: string | null, ingressAgentRunId: string, teamRunId?: string | null, start: string, closed: boolean, status: string, delegatingRun: { __typename?: 'TaskRootDelegatingRun', kind: string, runId: string }, topRun?: { __typename?: 'TaskRootDelegatingRun', kind: string, runId: string } | null, openTarget?: { __typename?: 'TaskRootOpenTarget', runKind: string, runId: string, agentRunId: string, nodeId?: string | null } | null, startError?: { __typename?: 'TaskRootStartError', code: string, message: string } | null };
+export type TaskRootFieldsFragment = { __typename?: 'TaskRoot', kind: string, recipientAddress?: string | null, displayName?: string | null, ingressAgentRunId: string, teamRunId?: string | null, start: string, closed: boolean, status: string, lastTurnFailed: boolean, delegatingRun: { __typename?: 'TaskRootDelegatingRun', kind: string, runId: string }, topRun?: { __typename?: 'TaskRootDelegatingRun', kind: string, runId: string } | null, openTarget?: { __typename?: 'TaskRootOpenTarget', runKind: string, runId: string, agentRunId: string, nodeId?: string | null } | null, startError?: { __typename?: 'TaskRootStartError', code: string, message: string } | null };
 
-export type ProjectTaskFieldsFragment = { __typename?: 'ProjectTask', taskId: string, projectId: string, title: string, description: string, status: ProjectTaskStatus, createdAt: string, updatedAt: string, taskKey: string, dependsOnTaskIds: Array<string>, partOfTaskId?: string | null, contextFiles: Array<{ __typename?: 'ProjectTaskContextFile', storedFilename: string, displayName: string, mimeType: string, sizeBytes: number, locator: string }>, root?: { __typename?: 'TaskRoot', kind: string, recipientAddress?: string | null, displayName?: string | null, ingressAgentRunId: string, teamRunId?: string | null, start: string, closed: boolean, status: string, delegatingRun: { __typename?: 'TaskRootDelegatingRun', kind: string, runId: string }, topRun?: { __typename?: 'TaskRootDelegatingRun', kind: string, runId: string } | null, openTarget?: { __typename?: 'TaskRootOpenTarget', runKind: string, runId: string, agentRunId: string, nodeId?: string | null } | null, startError?: { __typename?: 'TaskRootStartError', code: string, message: string } | null } | null, comments: Array<{ __typename?: 'ProjectTaskComment', id: number, createdAt: string, text: string }> };
+export type ProjectTaskFieldsFragment = { __typename?: 'ProjectTask', taskId: string, projectId: string, title: string, description: string, status: ProjectTaskStatus, createdAt: string, updatedAt: string, taskKey: string, dependsOnTaskIds: Array<string>, partOfTaskId?: string | null, contextFiles: Array<{ __typename?: 'ProjectTaskContextFile', storedFilename: string, displayName: string, mimeType: string, sizeBytes: number, locator: string }>, root?: { __typename?: 'TaskRoot', kind: string, recipientAddress?: string | null, displayName?: string | null, ingressAgentRunId: string, teamRunId?: string | null, start: string, closed: boolean, status: string, lastTurnFailed: boolean, delegatingRun: { __typename?: 'TaskRootDelegatingRun', kind: string, runId: string }, topRun?: { __typename?: 'TaskRootDelegatingRun', kind: string, runId: string } | null, openTarget?: { __typename?: 'TaskRootOpenTarget', runKind: string, runId: string, agentRunId: string, nodeId?: string | null } | null, startError?: { __typename?: 'TaskRootStartError', code: string, message: string } | null } | null, comments: Array<{ __typename?: 'ProjectTaskComment', id: number, createdAt: string, text: string }> };
 
 export type GetProjectTasksQueryVariables = Exact<{
   projectId: Scalars['String']['input'];
 }>;
 
 
-export type GetProjectTasksQuery = { __typename?: 'Query', projectTasks: Array<{ __typename?: 'ProjectTask', taskId: string, projectId: string, title: string, description: string, status: ProjectTaskStatus, createdAt: string, updatedAt: string, taskKey: string, dependsOnTaskIds: Array<string>, partOfTaskId?: string | null, contextFiles: Array<{ __typename?: 'ProjectTaskContextFile', storedFilename: string, displayName: string, mimeType: string, sizeBytes: number, locator: string }>, root?: { __typename?: 'TaskRoot', kind: string, recipientAddress?: string | null, displayName?: string | null, ingressAgentRunId: string, teamRunId?: string | null, start: string, closed: boolean, status: string, delegatingRun: { __typename?: 'TaskRootDelegatingRun', kind: string, runId: string }, topRun?: { __typename?: 'TaskRootDelegatingRun', kind: string, runId: string } | null, openTarget?: { __typename?: 'TaskRootOpenTarget', runKind: string, runId: string, agentRunId: string, nodeId?: string | null } | null, startError?: { __typename?: 'TaskRootStartError', code: string, message: string } | null } | null, comments: Array<{ __typename?: 'ProjectTaskComment', id: number, createdAt: string, text: string }> }> };
+export type GetProjectTasksQuery = { __typename?: 'Query', projectTasks: Array<{ __typename?: 'ProjectTask', taskId: string, projectId: string, title: string, description: string, status: ProjectTaskStatus, createdAt: string, updatedAt: string, taskKey: string, dependsOnTaskIds: Array<string>, partOfTaskId?: string | null, contextFiles: Array<{ __typename?: 'ProjectTaskContextFile', storedFilename: string, displayName: string, mimeType: string, sizeBytes: number, locator: string }>, root?: { __typename?: 'TaskRoot', kind: string, recipientAddress?: string | null, displayName?: string | null, ingressAgentRunId: string, teamRunId?: string | null, start: string, closed: boolean, status: string, lastTurnFailed: boolean, delegatingRun: { __typename?: 'TaskRootDelegatingRun', kind: string, runId: string }, topRun?: { __typename?: 'TaskRootDelegatingRun', kind: string, runId: string } | null, openTarget?: { __typename?: 'TaskRootOpenTarget', runKind: string, runId: string, agentRunId: string, nodeId?: string | null } | null, startError?: { __typename?: 'TaskRootStartError', code: string, message: string } | null } | null, comments: Array<{ __typename?: 'ProjectTaskComment', id: number, createdAt: string, text: string }> }> };
 
 export type GetTaskWorkerTasksQueryVariables = Exact<{
   agentRunIds: Array<Scalars['String']['input']> | Scalars['String']['input'];
@@ -6202,7 +6205,7 @@ export type GetTaskWorkerTasksQuery = { __typename?: 'Query', taskWorkerTasks: A
 export type GetTasksWithoutProjectQueryVariables = Exact<{ [key: string]: never; }>;
 
 
-export type GetTasksWithoutProjectQuery = { __typename?: 'Query', tasksWithoutProject: Array<{ __typename?: 'TaskWithoutProject', taskId: string, description: string, status: ProjectTaskStatus, referenceFiles: Array<string>, createdAt: string, updatedAt: string, root?: { __typename?: 'TaskRoot', kind: string, recipientAddress?: string | null, displayName?: string | null, ingressAgentRunId: string, teamRunId?: string | null, start: string, closed: boolean, status: string, delegatingRun: { __typename?: 'TaskRootDelegatingRun', kind: string, runId: string }, topRun?: { __typename?: 'TaskRootDelegatingRun', kind: string, runId: string } | null, openTarget?: { __typename?: 'TaskRootOpenTarget', runKind: string, runId: string, agentRunId: string, nodeId?: string | null } | null, startError?: { __typename?: 'TaskRootStartError', code: string, message: string } | null } | null }> };
+export type GetTasksWithoutProjectQuery = { __typename?: 'Query', tasksWithoutProject: Array<{ __typename?: 'TaskWithoutProject', taskId: string, description: string, status: ProjectTaskStatus, referenceFiles: Array<string>, createdAt: string, updatedAt: string, root?: { __typename?: 'TaskRoot', kind: string, recipientAddress?: string | null, displayName?: string | null, ingressAgentRunId: string, teamRunId?: string | null, start: string, closed: boolean, status: string, lastTurnFailed: boolean, delegatingRun: { __typename?: 'TaskRootDelegatingRun', kind: string, runId: string }, topRun?: { __typename?: 'TaskRootDelegatingRun', kind: string, runId: string } | null, openTarget?: { __typename?: 'TaskRootOpenTarget', runKind: string, runId: string, agentRunId: string, nodeId?: string | null } | null, startError?: { __typename?: 'TaskRootStartError', code: string, message: string } | null } | null }> };
 
 export type SearchProjectTasksQueryVariables = Exact<{
   projectId: Scalars['String']['input'];
@@ -6238,7 +6241,7 @@ export type ListWorkspaceRunHistoryQueryVariables = Exact<{
 }>;
 
 
-export type ListWorkspaceRunHistoryQuery = { __typename?: 'Query', listWorkspaceRunHistory: Array<{ __typename?: 'WorkspaceRunHistoryGroupObject', workspaceRootPath: string, workspaceName: string, application?: { __typename?: 'RunOwnerApplication', applicationId: string, name: string } | null, agentDefinitions: Array<{ __typename?: 'RunHistoryAgentGroupObject', agentDefinitionId: string, agentName: string, runs: Array<{ __typename?: 'RunHistoryItemObject', runId: string, displayName?: string | null, summary: string, createdAt: string, lastActivityAt: string, archivedAt?: string | null, terminatedAt?: string | null, status: string, isActive: boolean, shouldConnectStream: boolean, statusSource: string, hasCollaboration: boolean, application?: { __typename?: 'RunOwnerApplication', applicationId: string, name: string } | null }> }>, teamDefinitions: Array<{ __typename?: 'WorkspaceHistoryTeamDefinitionObject', teamDefinitionId: string, teamDefinitionName: string, runs: Array<{ __typename?: 'WorkspaceHistoryTeamRunItemObject', teamRunId: string, displayName?: string | null, teamDefinitionId: string, teamDefinitionName: string, coordinatorAddress: string, workspaceRootPath?: string | null, summary: string, createdAt: string, lastActivityAt: string, archivedAt?: string | null, terminatedAt?: string | null, isActive: boolean, rootTeam: any, application?: { __typename?: 'RunOwnerApplication', applicationId: string, name: string } | null, members: Array<{ __typename?: 'WorkspaceHistoryTeamRunMemberObject', memberAddress: string, displayName: string, agentRunId: string, status: string, runtimeKind: string, workspaceRootPath?: string | null }> }> }> }> };
+export type ListWorkspaceRunHistoryQuery = { __typename?: 'Query', listWorkspaceRunHistory: Array<{ __typename?: 'WorkspaceRunHistoryGroupObject', workspaceRootPath: string, workspaceName: string, application?: { __typename?: 'RunOwnerApplication', applicationId: string, name: string } | null, agentDefinitions: Array<{ __typename?: 'RunHistoryAgentGroupObject', agentDefinitionId: string, agentName: string, runs: Array<{ __typename?: 'RunHistoryItemObject', runId: string, displayName?: string | null, summary: string, createdAt: string, lastActivityAt: string, archivedAt?: string | null, terminatedAt?: string | null, status: string, lastTurnFailed: boolean, isActive: boolean, shouldConnectStream: boolean, statusSource: string, hasCollaboration: boolean, application?: { __typename?: 'RunOwnerApplication', applicationId: string, name: string } | null }> }>, teamDefinitions: Array<{ __typename?: 'WorkspaceHistoryTeamDefinitionObject', teamDefinitionId: string, teamDefinitionName: string, runs: Array<{ __typename?: 'WorkspaceHistoryTeamRunItemObject', teamRunId: string, displayName?: string | null, teamDefinitionId: string, teamDefinitionName: string, coordinatorAddress: string, workspaceRootPath?: string | null, summary: string, createdAt: string, lastActivityAt: string, archivedAt?: string | null, terminatedAt?: string | null, isActive: boolean, rootTeam: any, application?: { __typename?: 'RunOwnerApplication', applicationId: string, name: string } | null, members: Array<{ __typename?: 'WorkspaceHistoryTeamRunMemberObject', memberAddress: string, displayName: string, agentRunId: string, status: string, lastTurnFailed: boolean, runtimeKind: string, workspaceRootPath?: string | null }> }> }> }> };
 
 export type GetWorkspaceRunHistoryQueryVariables = Exact<{
   workspaceId: Scalars['String']['input'];
@@ -6246,7 +6249,7 @@ export type GetWorkspaceRunHistoryQueryVariables = Exact<{
 }>;
 
 
-export type GetWorkspaceRunHistoryQuery = { __typename?: 'Query', workspaceRunHistory: { __typename?: 'WorkspaceRunHistoryGroupObject', workspaceRootPath: string, workspaceName: string, application?: { __typename?: 'RunOwnerApplication', applicationId: string, name: string } | null, agentDefinitions: Array<{ __typename?: 'RunHistoryAgentGroupObject', agentDefinitionId: string, agentName: string, runs: Array<{ __typename?: 'RunHistoryItemObject', runId: string, displayName?: string | null, summary: string, createdAt: string, lastActivityAt: string, archivedAt?: string | null, terminatedAt?: string | null, status: string, isActive: boolean, shouldConnectStream: boolean, statusSource: string, hasCollaboration: boolean, application?: { __typename?: 'RunOwnerApplication', applicationId: string, name: string } | null }> }>, teamDefinitions: Array<{ __typename?: 'WorkspaceHistoryTeamDefinitionObject', teamDefinitionId: string, teamDefinitionName: string, runs: Array<{ __typename?: 'WorkspaceHistoryTeamRunItemObject', teamRunId: string, displayName?: string | null, teamDefinitionId: string, teamDefinitionName: string, coordinatorAddress: string, workspaceRootPath?: string | null, summary: string, createdAt: string, lastActivityAt: string, archivedAt?: string | null, terminatedAt?: string | null, isActive: boolean, rootTeam: any, application?: { __typename?: 'RunOwnerApplication', applicationId: string, name: string } | null, members: Array<{ __typename?: 'WorkspaceHistoryTeamRunMemberObject', memberAddress: string, displayName: string, agentRunId: string, status: string, runtimeKind: string, workspaceRootPath?: string | null }> }> }> } };
+export type GetWorkspaceRunHistoryQuery = { __typename?: 'Query', workspaceRunHistory: { __typename?: 'WorkspaceRunHistoryGroupObject', workspaceRootPath: string, workspaceName: string, application?: { __typename?: 'RunOwnerApplication', applicationId: string, name: string } | null, agentDefinitions: Array<{ __typename?: 'RunHistoryAgentGroupObject', agentDefinitionId: string, agentName: string, runs: Array<{ __typename?: 'RunHistoryItemObject', runId: string, displayName?: string | null, summary: string, createdAt: string, lastActivityAt: string, archivedAt?: string | null, terminatedAt?: string | null, status: string, lastTurnFailed: boolean, isActive: boolean, shouldConnectStream: boolean, statusSource: string, hasCollaboration: boolean, application?: { __typename?: 'RunOwnerApplication', applicationId: string, name: string } | null }> }>, teamDefinitions: Array<{ __typename?: 'WorkspaceHistoryTeamDefinitionObject', teamDefinitionId: string, teamDefinitionName: string, runs: Array<{ __typename?: 'WorkspaceHistoryTeamRunItemObject', teamRunId: string, displayName?: string | null, teamDefinitionId: string, teamDefinitionName: string, coordinatorAddress: string, workspaceRootPath?: string | null, summary: string, createdAt: string, lastActivityAt: string, archivedAt?: string | null, terminatedAt?: string | null, isActive: boolean, rootTeam: any, application?: { __typename?: 'RunOwnerApplication', applicationId: string, name: string } | null, members: Array<{ __typename?: 'WorkspaceHistoryTeamRunMemberObject', memberAddress: string, displayName: string, agentRunId: string, status: string, lastTurnFailed: boolean, runtimeKind: string, workspaceRootPath?: string | null }> }> }> } };
 
 export type GetRunFileChangesQueryVariables = Exact<{
   runId: Scalars['String']['input'];
@@ -7206,6 +7209,7 @@ export const TaskRootFieldsFragmentDoc = gql`
   }
   closed
   status
+  lastTurnFailed
 }
     `;
 export const ProjectTaskFieldsFragmentDoc = gql`
@@ -14272,6 +14276,7 @@ export const GetProjectRunHistoryDocument = gql`
         archivedAt
         terminatedAt
         status
+        lastTurnFailed
         isActive
         shouldConnectStream
         statusSource
@@ -14298,6 +14303,7 @@ export const GetProjectRunHistoryDocument = gql`
           displayName
           agentRunId
           status
+          lastTurnFailed
           runtimeKind
           workspaceRootPath
         }
@@ -14591,6 +14597,7 @@ export const ListWorkspaceRunHistoryDocument = gql`
         archivedAt
         terminatedAt
         status
+        lastTurnFailed
         isActive
         shouldConnectStream
         statusSource
@@ -14627,6 +14634,7 @@ export const ListWorkspaceRunHistoryDocument = gql`
           displayName
           agentRunId
           status
+          lastTurnFailed
           runtimeKind
           workspaceRootPath
         }
@@ -14679,6 +14687,7 @@ export const GetWorkspaceRunHistoryDocument = gql`
         archivedAt
         terminatedAt
         status
+        lastTurnFailed
         isActive
         shouldConnectStream
         statusSource
@@ -14715,6 +14724,7 @@ export const GetWorkspaceRunHistoryDocument = gql`
           displayName
           agentRunId
           status
+          lastTurnFailed
           runtimeKind
           workspaceRootPath
         }

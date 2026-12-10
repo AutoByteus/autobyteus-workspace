@@ -3,7 +3,7 @@ import type { ProjectTask, ProjectTaskView, TaskRootView, TaskWithoutProjectView
 import { projectTaskFileLocator, type ProjectTaskContextFile, type ProjectTaskContextFileView } from "../domain/project-task-context.js";
 import type { ProjectTaskContextStore } from "../context/project-task-context-store.js";
 import type { TaskExecutionResourceService } from "./task-execution-resource-service.js";
-import { buildTaskRootView, type TaskDisplayNameResolver, type TaskTopRunResolver, type TaskWorkerStatusResolver } from "./task-root-view-builder.js";
+import { buildTaskRootView, type TaskDisplayNameResolver, type TaskTopRunResolver, type TaskWorkerFailureResolver, type TaskWorkerStatusResolver } from "./task-root-view-builder.js";
 
 /**
  * ProjectTaskService's client views of Tasks (GraphQL and the change feed): a Project Task with its key,
@@ -14,6 +14,7 @@ export class ProjectTaskViews {
     private readonly context: Pick<ProjectTaskContextStore, "savedFile">,
     private readonly resources: Pick<TaskExecutionResourceService, "latestAssignment">,
     private readonly workerStatus: TaskWorkerStatusResolver,
+    private readonly workerFailure: TaskWorkerFailureResolver,
     /** Where a worker's row is listed (SR-080); null when the tree is not known: no card opens. */
     private readonly topRun: TaskTopRunResolver,
     private readonly displayName: TaskDisplayNameResolver,
@@ -35,6 +36,6 @@ export class ProjectTaskViews {
   }
   private async root(taskId: string): Promise<TaskRootView | null> {
     const root = this.resources.latestAssignment(taskId);
-    return root ? buildTaskRootView(root, this.workerStatus, this.topRun, this.displayName) : null;
+    return root ? buildTaskRootView(root, this.workerStatus, this.workerFailure, this.topRun, this.displayName) : null;
   }
 }

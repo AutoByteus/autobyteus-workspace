@@ -34,6 +34,7 @@ export const projectAgentOrgExecutionSnapshot = (input: Readonly<{
       agent_run_id: status.execution.agentRunId,
       status: status.details.status,
       background_tasks_running: status.details.backgroundTasksRunning,
+      last_turn_failed: status.details.lastTurnFailed,
       trigger: status.details.trigger,
       tool_name: null,
       error_message: status.details.errorMessage,

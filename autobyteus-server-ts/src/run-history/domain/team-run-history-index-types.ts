@@ -16,6 +16,8 @@ export interface TeamRunMemberHistoryItem {
   displayName: string;
   agentRunId: string;
   status: AgentApiStatus;
+  /** The run's latest turn failed and the failure is still open; read only when `status` is `offline` (autobyteus-83). */
+  lastTurnFailed: boolean;
   runtimeKind: RuntimeKind;
   platformAgentRunId: string | null;
   agentDefinitionId: string;

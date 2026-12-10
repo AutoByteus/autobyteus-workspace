@@ -15,6 +15,7 @@ export const GetProjectRunHistory = gql`
           archivedAt
           terminatedAt
           status
+          lastTurnFailed
           isActive
           shouldConnectStream
           statusSource
@@ -41,6 +42,7 @@ export const GetProjectRunHistory = gql`
             displayName
             agentRunId
             status
+            lastTurnFailed
             runtimeKind
             workspaceRootPath
           }

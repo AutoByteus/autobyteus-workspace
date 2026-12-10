@@ -33,6 +33,8 @@ describe("AgentOrgContainers.storedSnapshot", () => {
         live: () => null,
         stored: async (unit) => unit.kind === "agent" ? { kind: "agent", metadata: concierge }
           : { kind: "agent_team", tree: unit.runId === "pdp_team_1" ? pdpTree : setTree },
+        // No run directory: these cases read no failed turn (autobyteus-83).
+        memoryDirOf: (unit, agentRunId) => `/no-such-run-directory/${unit.runId}/${agentRunId}`,
         onLivenessChanged: () => () => undefined,
       },
       roots: {} as never,

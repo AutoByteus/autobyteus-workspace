@@ -54,6 +54,11 @@ export const composeAgentOrgContainers = (input: Readonly<{
       registrations: input.registrations,
       storedTeamTree: (teamRunId) => teamTrees.read(layout.getTeamDirPath({ rootTeamRunId: teamRunId, ancestorTeamRunIds: [] }), teamRunId),
       storedAgentMetadata: (agentRunId) => metadata.readMetadata(agentRunId),
+      // An Org agent lives in its unit run: a Team unit's member in its Team run, a direct agent in its own (the same
+      // placement `AgentOrgExecutionTreeLocationService` gives its memory).
+      memoryDirOf: (unit, agentRunId) => unit.kind === "agent_team"
+        ? layout.getTeamAgentRunDirPath({ rootTeamRunId: unit.runId, ancestorTeamRunIds: [] }, agentRunId)
+        : layout.getStandaloneRunDirPath(agentRunId),
     }),
     roots: {
       team: (teamRunId, restore) => restore ? input.teamRuns().resolveManagedTeamRun(teamRunId) : Promise.resolve(input.teamRuns().getManagedTeamRun(teamRunId)),

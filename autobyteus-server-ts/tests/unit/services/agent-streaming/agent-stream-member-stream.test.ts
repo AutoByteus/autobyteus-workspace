@@ -29,7 +29,7 @@ const memberWindow = async () => ({ earlier: null, replay: [
 
 const harness = (input: { found?: boolean; activeRun?: Record<string, unknown> | null } = {}) => {
   const members: AgentStreamMembers = { locate: vi.fn(async (root, agentRunId) => input.found === false ? null : {
-    readWindow: memberWindow, offlineStatus: { status: "offline", agent_id: agentRunId, background_tasks_running: 0 },
+    readWindow: memberWindow, offlineStatus: { status: "offline", agent_id: agentRunId, background_tasks_running: 0, last_turn_failed: false },
     host: { kind: "team" as const, teamRunId: root.runId } }) };
   const statusProjection = { getRunStatusProjection: vi.fn(async () => { throw new Error("a member's status is read at its location"); }) };
   const listeners = new Set<(event: unknown) => void>();
@@ -129,7 +129,7 @@ describe("a Team member's stream follows the member through its Team (F-API-3, D
     const sequences = { of: () => published ? sequence : null, follow: (_id: string, listener: (value: AgentStreamSequence | null) => void) => {
       listener(null); return () => undefined; } };
     const members: AgentStreamMembers = { locate: vi.fn(async (root, agentRunId) => ({ readWindow: memberWindow,
-      offlineStatus: { status: "offline", agent_id: agentRunId, background_tasks_running: 0 }, host: { kind: "team" as const, teamRunId: root.runId } })) };
+      offlineStatus: { status: "offline", agent_id: agentRunId, background_tasks_running: 0, last_turn_failed: false }, host: { kind: "team" as const, teamRunId: root.runId } })) };
     const handler = new AgentStreamHandler(new AgentSessionManager(), { getAgentRun: () => published } as never, undefined,
       { postUserMessage: vi.fn() } as never, {} as never, follow as never, sequences as never, vi.fn(), members, NO_APPLICATION_RUN_VISIBILITY);
     const connection = { send: vi.fn(), close: vi.fn() };

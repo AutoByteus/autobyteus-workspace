@@ -50,6 +50,10 @@ class RunHistoryItemObject {
   @Field(() => String)
   status!: string;
 
+  /** The run's latest turn failed and the failure is still open; read only when `status` is `offline` (autobyteus-83). */
+  @Field(() => Boolean)
+  lastTurnFailed!: boolean;
+
   @Field(() => Boolean)
   isActive!: boolean;
 
@@ -89,6 +93,10 @@ class WorkspaceHistoryTeamRunMemberObject {
 
   @Field(() => String)
   status!: string;
+
+  /** The member's latest turn failed and the failure is still open; read only when `status` is `offline` (autobyteus-83). */
+  @Field(() => Boolean)
+  lastTurnFailed!: boolean;
 
   @Field(() => String)
   runtimeKind!: string;

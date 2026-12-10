@@ -61,6 +61,7 @@ export declare const teamExecutionViewSnapshotPayloadSchema: z.ZodObject<{
             running: "running";
         }>;
         background_tasks_running: z.ZodNumber;
+        last_turn_failed: z.ZodBoolean;
         trigger: z.ZodNullable<z.ZodString>;
         tool_name: z.ZodNullable<z.ZodString>;
         error_message: z.ZodNullable<z.ZodString>;
@@ -469,6 +470,7 @@ export declare const teamStreamServerMessageSchema: z.ZodDiscriminatedUnion<[z.Z
             running: "running";
         }>;
         background_tasks_running: z.ZodNumber;
+        last_turn_failed: z.ZodBoolean;
         trigger: z.ZodNullable<z.ZodString>;
         tool_name: z.ZodNullable<z.ZodString>;
         error_message: z.ZodNullable<z.ZodString>;
@@ -768,6 +770,7 @@ export declare const teamStreamServerMessageSchema: z.ZodDiscriminatedUnion<[z.Z
                 running: "running";
             }>;
             background_tasks_running: z.ZodNumber;
+            last_turn_failed: z.ZodBoolean;
             trigger: z.ZodNullable<z.ZodString>;
             tool_name: z.ZodNullable<z.ZodString>;
             error_message: z.ZodNullable<z.ZodString>;

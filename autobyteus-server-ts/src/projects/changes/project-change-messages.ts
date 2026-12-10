@@ -57,7 +57,7 @@ export const ProjectChangeMessageSchema = z.union([
   z.strictObject({ type: z.literal("task_upserted"), scope: z.strictObject({ kind: z.literal("project"), projectId: text }), task: projectTaskSchema }),
   z.strictObject({ type: z.literal("task_upserted"), scope: z.strictObject({ kind: z.literal("no_project") }), task: taskWithoutProjectSchema }),
   z.strictObject({ type: z.literal("task_removed"), scope: scopeSchema, taskId: text }),
-  z.strictObject({ type: z.literal("task_worker_status"), scope: scopeSchema, taskId: text, status: statusSchema }),
+  z.strictObject({ type: z.literal("task_worker_status"), scope: scopeSchema, taskId: text, status: statusSchema, lastTurnFailed: z.boolean() }),
 ]);
 export type ProjectChangeMessage = z.infer<typeof ProjectChangeMessageSchema>;
 /** The Task view a `task_upserted` carries, by scope. */

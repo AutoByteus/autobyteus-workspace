@@ -20,6 +20,8 @@ export type OrgUnitViewSources = Readonly<{
   registrations: Pick<ActiveCollaborationRootDirectory, "onRegistrationChanged">;
   storedTeamTree(teamRunId: string): Promise<TeamRunExecutionTreeFile | null>;
   storedAgentMetadata(agentRunId: string): Promise<AgentRunMetadata | null>;
+  /** Where an agent of the unit keeps its memory, and so its failed turns (autobyteus-83). */
+  memoryDirOf(unit: AgentOrgUnit, agentRunId: string): string;
 }>;
 
 const unitRun = (unit: AgentOrgUnit) => unit.kind === "agent" ? createAgentRootExecutionIdentity(unit.runId) : createTeamRootExecutionIdentity(unit.runId);
@@ -30,6 +32,7 @@ const teamView = (root: RootTeamRun): LiveUnitView => Object.freeze({
   file: () => Object.freeze({ kind: "agent_team" as const, tree: root.getExecutionTreeSnapshot() }),
   statuses: () => root.getLeafAgentStatusSnapshots().map((snapshot) => Object.freeze({ agentRunId: snapshot.execution.agentRunId,
     status: snapshot.details.status, backgroundTasksRunning: snapshot.details.backgroundTasksRunning,
+    lastTurnFailed: snapshot.details.lastTurnFailed,
     trigger: snapshot.details.trigger ?? null, errorMessage: snapshot.details.errorMessage ?? null })),
   inputStates: () => root.getInputStateSnapshots(),
   hasOpenWork: () => root.hasOpenExecutionWork(),
@@ -53,7 +56,8 @@ const agentView = (root: StandaloneAgentRunRoot): LiveUnitView => Object.freeze(
     const run = root.activeAgentRun();
     if (!run?.isActive()) return [];
     const snapshot = run.getStatusSnapshot();
-    return [Object.freeze({ agentRunId: root.agentRunId, status: snapshot.status, backgroundTasksRunning: snapshot.background_tasks_running })];
+    return [Object.freeze({ agentRunId: root.agentRunId, status: snapshot.status, backgroundTasksRunning: snapshot.background_tasks_running,
+      lastTurnFailed: snapshot.last_turn_failed })];
   },
   inputStates: () => {
     const run = root.activeAgentRun();
@@ -101,6 +105,7 @@ export const createOrgUnitViews = (sources: OrgUnitViewSources): OrgUnitViews =>
     const root = sources.agentRoot(unit.runId);
     return root ? agentView(root) : null;
   },
+  memoryDirOf: (unit, agentRunId) => sources.memoryDirOf(unit, agentRunId),
   stored: async (unit) => {
     try {
       return unit.kind === "agent_team"

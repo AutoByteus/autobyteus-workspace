@@ -46,6 +46,7 @@ export declare const agentOrgAgentFrameSchema: z.ZodDiscriminatedUnion<[z.ZodObj
             running: "running";
         }>;
         background_tasks_running: z.ZodNumber;
+        last_turn_failed: z.ZodBoolean;
         trigger: z.ZodNullable<z.ZodString>;
         tool_name: z.ZodNullable<z.ZodString>;
         error_message: z.ZodNullable<z.ZodString>;
@@ -389,6 +390,7 @@ export declare const agentOrgAgentStatusDtoSchema: z.ZodObject<{
         running: "running";
     }>;
     background_tasks_running: z.ZodNumber;
+    last_turn_failed: z.ZodBoolean;
     trigger: z.ZodNullable<z.ZodString>;
     tool_name: z.ZodNullable<z.ZodString>;
     error_message: z.ZodNullable<z.ZodString>;
@@ -527,6 +529,7 @@ export declare const agentOrgExecutionViewDtoSchema: z.ZodObject<{
             running: "running";
         }>;
         background_tasks_running: z.ZodNumber;
+        last_turn_failed: z.ZodBoolean;
         trigger: z.ZodNullable<z.ZodString>;
         tool_name: z.ZodNullable<z.ZodString>;
         error_message: z.ZodNullable<z.ZodString>;
@@ -633,6 +636,7 @@ export declare const agentOrgExecutionEventDtoSchema: z.ZodDiscriminatedUnion<[z
                 running: "running";
             }>;
             background_tasks_running: z.ZodNumber;
+            last_turn_failed: z.ZodBoolean;
             trigger: z.ZodNullable<z.ZodString>;
             tool_name: z.ZodNullable<z.ZodString>;
             error_message: z.ZodNullable<z.ZodString>;

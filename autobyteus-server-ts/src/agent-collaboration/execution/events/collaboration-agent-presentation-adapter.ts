@@ -331,6 +331,7 @@ export class AgentRunPresentationAdapter {
       case AgentRunEventType.AGENT_STATUS:
         return correlated({ eventType: "AGENT_STATUS", details: {
           status: normalizeAgentApiStatus(p.status), backgroundTasksRunning: backgroundTasksRunningOf(p.background_tasks_running),
+          lastTurnFailed: p.last_turn_failed === true,
           trigger: text(p.trigger),
           toolName: text(raw(p, "tool_name", "toolName")), errorMessage: text(raw(p, "error_message", "errorMessage")),
           errorDetails: text(raw(p, "error_details", "errorDetails")),

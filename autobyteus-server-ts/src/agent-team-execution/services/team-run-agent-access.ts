@@ -18,6 +18,7 @@ import type { TeamAgentEvent } from "../domain/team-agent-event.js";
 import { isTeamRunViewEvent, TeamRunEventSourceType, type TeamRunEvent } from "../domain/team-run-event.js";
 import type { TeamRunLifecycleListener, TeamRunLifecycleUnsubscribe } from "../domain/team-run-lifecycle.js";
 import { peerStartedTeamMembers } from "../domain/team-run-remote-links.js";
+import { turnFailedOf } from "../../agent-execution/turn-failures/turn-failure-records.js";
 
 type TeamRuns = Readonly<{
   getManagedTeamRun(teamRunId: string): RootTeamRun | null;
@@ -59,11 +60,14 @@ export class TeamRunAgentAccess implements RunAgentAccess {
     let unsubscribe: (() => void) | null = null;
     let closed = false;
     let members: ReadonlySet<string> = new Set();
+    // Each member's folder, taken while the root is here: its idle shutdown frame says whether its failure is open.
+    let memberDirs: ReadonlyMap<string, string | null> = new Map();
     const attach = (root: RootTeamRun | null): void => {
       unsubscribe?.();
       unsubscribe = null;
       if (closed || !root) return;
       members = new Set(peerStartedTeamMembers(root.getExecutionTreeSnapshot()).map((member) => member.agentRunId));
+      memberDirs = new Map([...members].map((agentRunId) => [agentRunId, root.memberMemoryDirOf(agentRunId)]));
       unsubscribe = root.subscribeToEvents((event) => {
         try {
           const frame = teamMemberPresentationOf(event);
@@ -84,7 +88,7 @@ export class TeamRunAgentAccess implements RunAgentAccess {
     // A restore after idle shutdown is a new root: follow it. A stop ends the observation (DS-006).
     const offLifecycle = this.teamRuns.subscribeToLifecycle(teamRunId, (snapshot) => {
       if (snapshot.ending === "stopped") { close(); onEnded(); return; }
-      if (snapshot.ending === "idle_shutdown" && !closed) for (const agentRunId of members) onPresentation(agentRunId, runAgentStatusFrame("offline", 0));
+      if (snapshot.ending === "idle_shutdown" && !closed) for (const agentRunId of members) onPresentation(agentRunId, runAgentStatusFrame("offline", 0, turnFailedOf("offline", memberDirs.get(agentRunId))));
       attach(snapshot.isActive ? this.teamRuns.getManagedTeamRun(teamRunId) : null);
     });
     return Object.freeze({ close });
@@ -113,6 +117,6 @@ export class TeamRunAgentAccess implements RunAgentAccess {
     return root.getLeafAgentStatusSnapshots()
       .filter((snapshot) => members.has(snapshot.execution.agentRunId))
       .map((snapshot) => ({ agentRunId: snapshot.execution.agentRunId, status: snapshot.details.status,
-        backgroundTasksRunning: snapshot.details.backgroundTasksRunning }));
+        backgroundTasksRunning: snapshot.details.backgroundTasksRunning, lastTurnFailed: snapshot.details.lastTurnFailed }));
   }
 }

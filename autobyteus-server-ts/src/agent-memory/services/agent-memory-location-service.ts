@@ -24,7 +24,7 @@ const required = (value: string, fieldName: string): string => {
   return normalized;
 };
 
-type OrgLocations = Pick<AgentOrgExecutionTreeLocationService, "findAgent">;
+type OrgLocations = Pick<AgentOrgExecutionTreeLocationService, "findAgent" | "listAgents">;
 
 /** Resolves current Team and AgentOrg member memory locations from the authoritative execution trees. */
 export class AgentMemoryLocationService {
@@ -51,6 +51,27 @@ export class AgentMemoryLocationService {
       agentRunId,
       memoryDir: optional(input.storedMemoryDir) ?? this.layout.getStandaloneRunDirPath(agentRunId),
     };
+  }
+
+  /**
+   * Where an agent of a root keeps its memory, and so its failed turns (autobyteus-83): a standalone run's own folder, a Team
+   * member's or an Org agent's by its stored tree. `null` when the root does not hold it.
+   */
+  async resolveRootAgentMemoryDir(root: Readonly<{ kind: "agent" | "agent_team" | "agent_org"; runId: string }>, agentRunId: string): Promise<string | null> {
+    if (root.kind === "agent") return this.getStandaloneLocation({ agentRunId }).memoryDir;
+    const located = root.kind === "agent_team"
+      ? await this.resolveTeamMemberLocation({ teamRunId: root.runId, agentRunId })
+      : await this.resolveAgentOrgMemberLocation({ orgRunId: root.runId, agentRunId });
+    return located?.memoryDir ?? null;
+  }
+
+  /** The same for every agent of a root, in one read of its stored tree (the run status feed asks it once per held run). */
+  async listRootAgentMemoryDirs(root: Readonly<{ kind: "agent" | "agent_team" | "agent_org"; runId: string }>): Promise<ReadonlyMap<string, string>> {
+    if (root.kind === "agent") return new Map([[root.runId, this.getStandaloneLocation({ agentRunId: root.runId }).memoryDir]]);
+    const located = root.kind === "agent_team"
+      ? await this.listTeamRunAgents(root.runId)
+      : await this.orgLocations.listAgents({ rootRunId: root.runId });
+    return new Map(located.map((agent) => [agent.agentRunId, agent.memoryDir]));
   }
 
   async resolveTeamMemberLocation(input: {

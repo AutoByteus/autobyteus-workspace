@@ -7,7 +7,7 @@ import type { TaskExecutionReference } from "../../agent-collaboration/execution
 import type { RootExecutionIdentity } from "../../agent-collaboration/execution/domain/root-execution-identity.js";
 import type {
   AddProjectTaskCommentCommand, CreateProjectTaskCommand, CreateTaskWithLocalContextFilesCommand, DeleteProjectTaskCommand, ProjectTask, ProjectTaskStatus, ProjectTaskView,
-  TaskAcknowledgementView, TaskLocation, TaskRootStatus, TaskWithoutProjectView, TaskWorkerTaskResult, UpdateProjectTaskCommand, UpdateTaskByIdCommand,
+  TaskAcknowledgementView, TaskLocation, TaskRootLiveStatus, TaskRootStatus, TaskWithoutProjectView, TaskWorkerTaskResult, UpdateProjectTaskCommand, UpdateTaskByIdCommand,
 } from "../domain/models.js";
 import { AD_HOC_TASK_ID_PREFIX, type AdHocTask } from "../domain/ad-hoc-task.js";
 import type { ProjectTaskContextFile } from "../domain/project-task-context.js";
@@ -21,7 +21,7 @@ import { TaskExecutionResourceService, type TaskAssignmentViews } from "./task-e
 import { TaskExecutionResourceStore } from "../stores/task-execution-resource-store.js";
 import { getProjectChangePublisher, type ProjectChangeMarks } from "../changes/project-change-publisher.js";
 import type { TaskChangeView } from "../changes/project-change-messages.js";
-import { rootWorkerStatus, type TaskDisplayNameResolver, type TaskTopRunResolver, type TaskWorkerStatusResolver } from "./task-root-view-builder.js";
+import { rootWorkerFailure, rootWorkerStatus, type TaskDisplayNameResolver, type TaskTopRunResolver, type TaskWorkerFailureResolver, type TaskWorkerStatusResolver } from "./task-root-view-builder.js";
 import { ProjectTaskViews } from "./project-task-views.js";
 import { TaskRelationWrites, type SuppliedTaskRelations } from "./task-relation-writes.js";
 import { NO_PART_CLOSURE, TaskPartClosure, type PartClosureResult } from "./task-part-closure.js";
@@ -54,6 +54,8 @@ type Dependencies = {
   changes?: ProjectChangeMarks;
   /** A Task worker's live status from its own run (composition-bound). */
   workerStatus: TaskWorkerStatusResolver;
+  /** Whether a not-live worker's latest failure is still open, from its folder (composition-bound; autobyteus-83). */
+  workerFailure: TaskWorkerFailureResolver;
   /** The run at the top of a worker's tree, where its row is listed (SR-080, composition-bound). */
   topRun: TaskTopRunResolver;
   /** A worker's name, as its row and its own view name it (SR-091, composition-bound). */
@@ -88,6 +90,7 @@ export class ProjectTaskService implements TaskExecutionResourcePort {
   }
   private get changes(): ProjectChangeMarks { return this.deps.changes ?? getProjectChangePublisher(); }
   private get workerStatus(): TaskWorkerStatusResolver { return this.deps.workerStatus; }
+  private get workerFailure(): TaskWorkerFailureResolver { return this.deps.workerFailure; }
   private get store() { return this.deps.store ?? getProjectStore(); }
   private get context() { return this.deps.contextStore ?? getProjectTaskContextStore(); }
   private get references() { return new TaskReferences(() => this.store); }
@@ -95,7 +98,7 @@ export class ProjectTaskService implements TaskExecutionResourcePort {
   private get relations() { return new TaskRelationWrites(() => this.store, () => this.changes, this.references); }
   /** A part closes through this service's own update, with the cascade off (a part has no parts). */
   private get partClosure() { return new TaskPartClosure(() => this.store, (projectId, taskId, status) => this.update(projectId, taskId, { status }, noContextChange, false)); }
-  private get views() { return new ProjectTaskViews(this.context, this.resources, this.workerStatus, this.deps.topRun, this.deps.displayName); }
+  private get views() { return new ProjectTaskViews(this.context, this.resources, this.workerStatus, this.workerFailure, this.deps.topRun, this.deps.displayName); }
   private get eligibility() { return new TaskAssignmentEligibility(() => this.store, this.adHocTasks, this.resources); }
   private nowIso(): string { return (this.deps.now?.() ?? new Date()).toISOString(); }
 
@@ -266,10 +269,12 @@ export class ProjectTaskService implements TaskExecutionResourcePort {
       .catch((error: unknown) => { if ((error as { code?: unknown }).code === "PROJECT_NOT_FOUND") return null; throw error; });
     return task ? { kind: "project", projectId, task: await this.views.projectTask(projectId, task) } : null;
   }
-  /** The Task root's live status (no file read); null when the Task has no root. */
-  workerStatusOf(location: TaskLocation): TaskRootStatus | null {
+  /** The Task root's live status and whether its worker's failure is open (a worker that is not live reads one small file); null when the Task has no root. */
+  workerStatusOf(location: TaskLocation): TaskRootLiveStatus | null {
     const root = this.resources.latestAssignment(location.taskId);
-    return root ? rootWorkerStatus(root, this.workerStatus) : null;
+    if (!root) return null;
+    const status = rootWorkerStatus(root, this.workerStatus);
+    return { status, lastTurnFailed: rootWorkerFailure(root, status, this.workerFailure) };
   }
   /** Each Task worker's current Task, when the worker is that Task's root (no scan); one worker never fails the batch. */
   async currentTasksOfTaskWorkers(workers: readonly TaskExecutionReference[]): Promise<TaskWorkerTaskResult[]> {
@@ -467,7 +472,7 @@ export const getProjectTaskService = (): ProjectTaskService => {
   return singleton;
 };
 /** Called once by the process composition before any getProjectTaskService(); fails fast otherwise. */
-export const initializeProjectTaskServiceProcessInstance = (deps: Pick<Dependencies, "taskExecutionResources" | "adHocTasks" | "workerStatus" | "topRun" | "displayName" | "searchCleanup" | "changes"> & Required<Pick<Dependencies, "requestRelease" | "noticePeerRun">>): ProjectTaskService => {
+export const initializeProjectTaskServiceProcessInstance = (deps: Pick<Dependencies, "taskExecutionResources" | "adHocTasks" | "workerStatus" | "workerFailure" | "topRun" | "displayName" | "searchCleanup" | "changes"> & Required<Pick<Dependencies, "requestRelease" | "noticePeerRun">>): ProjectTaskService => {
   if (singleton) throw new Error("The process ProjectTaskService is already initialized.");
   return singleton = new ProjectTaskService(deps);
 };

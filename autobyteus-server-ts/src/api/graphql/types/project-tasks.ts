@@ -83,6 +83,8 @@ export class TaskRoot {
   @Field(() => TaskRootStartError, { nullable: true }) startError!: TaskRootStartError | null;
   @Field(() => Boolean) closed!: boolean;
   @Field(() => String) status!: string;
+  /** The worker's latest turn failed and the failure is still open; only an open Task's `offline` worker has one (autobyteus-83). */
+  @Field(() => Boolean) lastTurnFailed!: boolean;
 }
 
 /** One comment of a Project Task: its number within the Task, the server time it was added, its text. */

@@ -89,7 +89,7 @@ const fakeRun = (runId: string): FakeRun => {
     listeners: new Set(),
     subscribeToEvents: (listener) => { run.listeners.add(listener); return () => run.listeners.delete(listener); },
     emit: (event) => run.listeners.forEach((listener) => listener(event)),
-    getStatusSnapshot: () => ({ status: "idle", background_tasks_running: 0 }),
+    getStatusSnapshot: () => ({ status: "idle", background_tasks_running: 0, last_turn_failed: false }),
     interrupt: vi.fn(async () => ({ accepted: true })),
     isActive: () => run.active,
     // A reserved input is admitted only by its commit (a cancelled reservation delivers nothing).
@@ -569,7 +569,7 @@ describe("remote delegation between two standalone runs, in process (slice 1 ste
     await statusConnection.subscribe([{ kind: "agent", runId: "publisher_r1" }]);
     await settle();
     expect(runStatus.peerSummaryOf("publisher_r1")).toEqual({ nodeId: B_ID, runId: "publisher_r1", reachable: true,
-      title: "Publish the video draft.", statuses: [{ agentRunId: "publisher_r1", status: "idle", backgroundTasksRunning: 0 }],
+      title: "Publish the video draft.", statuses: [{ agentRunId: "publisher_r1", status: "idle", backgroundTasksRunning: 0, lastTurnFailed: false }],
       // SR-038: the run's launches, from B's own file.
       launches: [expect.objectContaining({ address: "/publisher", runtimeKind: RuntimeKind.CLAUDE_AGENT_SDK, llmModelIdentifier: "sonnet" })],
       // FU-003: an Agent run has no members to reconcile.

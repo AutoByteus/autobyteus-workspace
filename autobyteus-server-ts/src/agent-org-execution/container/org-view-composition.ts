@@ -10,9 +10,12 @@ import type { AgentOrgRunEvent } from "../domain/agent-org-run-event.js";
 import type { AgentOrgContainerFile, AgentOrgUnit } from "../domain/agent-org-container-file.js";
 import type { AgentOrgRunExecutionTreeSnapshot } from "../domain/agent-org-run-execution-tree.js";
 import { composeOrgExecutionTree, type OrgUnitFile } from "./org-execution-tree-composition.js";
+import { turnFailedOf } from "../../agent-execution/turn-failures/turn-failure-records.js";
 
 /** One live agent's status, as its unit root reports it. */
-export type UnitAgentStatus = Readonly<{ agentRunId: string; status: string; backgroundTasksRunning: number; trigger?: string | null;
+export type UnitAgentStatus = Readonly<{ agentRunId: string; status: string; backgroundTasksRunning: number;
+  /** The agent's latest turn failed and the failure is open (autobyteus-83). */
+  lastTurnFailed: boolean; trigger?: string | null;
   errorMessage?: string | null }>;
 
 /** What a unit relays into the Org view, in the order its root published it (synchronously, as its root publishes). */
@@ -39,11 +42,15 @@ export type OrgUnitViews = Readonly<{
   live(unit: AgentOrgUnit): LiveUnitView | null;
   /** A unit's own stored file (a unit that is not live). */
   stored(unit: AgentOrgUnit): Promise<OrgUnitFile>;
+  /** Where an agent of the unit keeps its memory: its failed turns are read there while it is not live. */
+  memoryDirOf(unit: AgentOrgUnit, agentRunId: string): string;
   /** The unit's root was registered or unregistered (restored, stopped, idle-shut-down). */
   onLivenessChanged(unit: AgentOrgUnit, listener: () => void): () => void;
 }>;
 
-const offline = (agentRunId: string): UnitAgentStatus => Object.freeze({ agentRunId, status: "offline", backgroundTasksRunning: 0 });
+/** An agent whose unit is not live: `offline` (liveness), and whether its latest failure is open in its file. */
+const offline = (agentRunId: string, memoryDir: string): UnitAgentStatus =>
+  Object.freeze({ agentRunId, status: "offline", backgroundTasksRunning: 0, lastTurnFailed: turnFailedOf("offline", memoryDir) });
 
 /** The agents of the composed tree by run ID: their Org address and their unit run. */
 const agentsOf = (tree: AgentOrgRunExecutionTreeSnapshot): Map<string, Readonly<{ address: AgentTeamAddress; unitRunId: string }>> => {
@@ -138,7 +145,8 @@ export class OrgViewComposition {
     return this.viewUnits().flatMap((unit) => this.input.units.live(unit)?.statuses() ?? []).flatMap((status) => {
       const agent = this.agents.get(status.agentRunId);
       return agent ? [createCollaborationAgentStatusSnapshot({ execution: this.identity(status.agentRunId, agent.address), status: status.status,
-        backgroundTasksRunning: status.backgroundTasksRunning, trigger: status.trigger ?? null, errorMessage: status.errorMessage ?? null })] : [];
+        backgroundTasksRunning: status.backgroundTasksRunning, lastTurnFailed: status.lastTurnFailed, trigger: status.trigger ?? null,
+        errorMessage: status.errorMessage ?? null })] : [];
     });
   }
 
@@ -160,9 +168,11 @@ export class OrgViewComposition {
       this.agents = agentsOf(tree);
       const reported = new Map(live.flatMap(({ read }) => read?.statuses ?? []).map((status) => [status.agentRunId, status]));
       const statuses: CollaborationAgentStatusSnapshot[] = [...this.agents].map(([agentRunId, agent]) => {
-        const status = reported.get(agentRunId) ?? offline(agentRunId);
+        const unit = units.find((candidate) => candidate.runId === agent.unitRunId);
+        const status = reported.get(agentRunId) ?? offline(agentRunId, unit ? this.input.units.memoryDirOf(unit, agentRunId) : "");
         return createCollaborationAgentStatusSnapshot({ execution: this.identity(agentRunId, agent.address), status: status.status,
-          backgroundTasksRunning: status.backgroundTasksRunning, trigger: status.trigger ?? null, errorMessage: status.errorMessage ?? null });
+          backgroundTasksRunning: status.backgroundTasksRunning, lastTurnFailed: status.lastTurnFailed, trigger: status.trigger ?? null,
+          errorMessage: status.errorMessage ?? null });
       });
       return Object.freeze({ tree, statuses: Object.freeze(statuses), inputStates: Object.freeze(live.flatMap(({ read }) => read?.inputStates ?? [])) });
     })();

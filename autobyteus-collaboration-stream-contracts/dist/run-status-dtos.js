@@ -21,15 +21,21 @@ export const runStatusClientMessageSchema = z.discriminatedUnion("type", [
      */
     z.object({ type: z.literal("RETRY_PEERS"), payload: z.object({ runIds: z.array(nonEmptyStringSchema) }).strict() }).strict(),
 ]);
-/** An agent's status and how many background tasks it has running (work beyond its turn; autobyteus-448). */
+/**
+ * An agent's status and how many background tasks it has running (work beyond its turn; autobyteus-448). `lastTurnFailed`
+ * (autobyteus-83): its latest turn failed and the failure is still open; read only when `status` is `offline` (a live
+ * agent repeats `status === "error"`).
+ */
 const agentStatus = z.object({ agentRunId: nonEmptyStringSchema, status: runAgentStatusSchema,
-    backgroundTasksRunning: z.number().int().nonnegative() }).strict();
+    backgroundTasksRunning: z.number().int().nonnegative(), lastTurnFailed: z.boolean() }).strict();
 /** Whether the node could answer for a run (SR-086 G-A2, G-A3): it knows it, it does not, or the run's peer node did not answer. */
 export const runStatusAnswerSchema = z.enum(["ok", "not_found", "unreachable"]);
 /**
  * A run's own state (G-A4): the node's answer, the peer node's name when it did not answer, and the run's own status:
  * an agent run's agent's, a team's or org's from its own agents by the one team status rule. `null` unless answered.
  * `backgroundTasksRunning`: the sum over its own agents (autobyteus-448); `0` unless answered.
+ * `lastTurnFailed` (autobyteus-83): one of its own agents is `offline` with its failure open (a live agent's `error` is in
+ * `status`); `false` unless answered.
  * `lastActivityAt` (autobyteus-688 C-8): the node's time of the latest event of any of its own agents, told at most once
  * a minute; `null` until one of them has an event while the run is held. A client keeps the later of it and its own.
  */
@@ -38,6 +44,7 @@ const runState = {
     node: nonEmptyStringSchema.nullable(),
     status: runAgentStatusSchema.nullable(),
     backgroundTasksRunning: z.number().int().nonnegative(),
+    lastTurnFailed: z.boolean(),
     lastActivityAt: z.iso.datetime().nullable(),
 };
 export const runStatusServerMessageSchema = z.discriminatedUnion("type", [

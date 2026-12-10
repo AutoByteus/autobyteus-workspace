@@ -29,6 +29,8 @@ export type AgentPresentationStatusDetails = Readonly<{
   status: "offline" | "initializing" | "idle" | "running" | "error";
   /** Background tasks the agent has running (autobyteus-448); 0 when it has none or its runtime cannot say. */
   backgroundTasksRunning: number;
+  /** The agent's latest turn failed and the failure is open; read only when `status` is `offline` (autobyteus-83). */
+  lastTurnFailed: boolean;
   trigger: string | null;
   toolName: string | null;
   errorMessage: string | null;
