@@ -196,6 +196,33 @@ describe("AutoByteus server-owned send_message_to", () => {
     }));
   });
 
+  it("accepts reference_files written as JSON text through the MCP adapter, and still refuses other text (autobyteus-88)", async () => {
+    const { dispatcher, globalRouter } = createDispatcher();
+    const sender = buildAgentRunMessageSenderContext({
+      senderRunId: "standalone-sender",
+      senderName: "Standalone Sender",
+      runtimeKind: RuntimeKind.CODEX_APP_SERVER,
+    });
+    const adapter = new SendMessageToMcpAdapterProvider(() => (dispatcher)).getAdapters()[0]!;
+    const send = async (referenceFiles: unknown) => {
+      const projected = await adapter.execute({
+        session: { sender } as never,
+        rawArguments: { target_agent_run_id: "active-target-run", content: "Direct message body.", reference_files: referenceFiles },
+      });
+      if (projected.kind !== "mcp_tool_result") throw new Error("Expected MCP tool result.");
+      return projected.result;
+    };
+
+    expect((await send(JSON.stringify(["/tmp/direct-note.md"]))).isError).toBeUndefined();
+    expect(globalRouter.deliver).toHaveBeenCalledTimes(1);
+    expect(globalRouter.deliver).toHaveBeenCalledWith(expect.objectContaining({ referenceFiles: ["/tmp/direct-note.md"] }));
+
+    // Text that is not JSON of a list is refused as before, and nothing is sent.
+    expect((await send("/tmp/direct-note.md")).isError).toBe(true);
+    expect((await send("")).isError).toBe(true);
+    expect(globalRouter.deliver).toHaveBeenCalledTimes(1);
+  });
+
   it("exposes a typed Team placement rejection without provider rewording", async () => {
     const memberExecutionContext = createMemberExecutionContext(async () => {
       throw new CollaborationContractError(

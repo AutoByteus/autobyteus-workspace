@@ -8,6 +8,7 @@ import {
 import { ToolConfig } from './tool-config.js';
 import { ToolArgumentsError } from './tool-arguments-error.js';
 import { toolArgumentsRefusal, type ArgumentProblem } from './tool-argument-feedback.js';
+import { jsonTextOfType } from './tool-argument-json-text.js';
 import { ToolState } from './tool-state.js';
 import type { ToolDefinition } from './registry/tool-definition.js';
 
@@ -123,7 +124,7 @@ export abstract class BaseTool<
     // is that value, as text for an integer or a boolean already is; the parsed value is then coerced
     // like one that arrived parsed. Any other text stays as it is and validation refuses it.
     if (typeof value === 'string' && (paramDef.type === ParameterType.ARRAY || paramDef.type === ParameterType.OBJECT)) {
-      const parsed = this.parseJsonTextOfType(value, paramDef.type);
+      const parsed = jsonTextOfType(value, paramDef.type === ParameterType.ARRAY ? 'array' : 'object');
       if (parsed !== undefined) {
         return this.coerceValueRecursively(parsed, paramDef);
       }
@@ -170,23 +171,6 @@ export abstract class BaseTool<
     }
 
     return value;
-  }
-
-  /** The array or object that `text` spells in JSON, or `undefined` when it is not JSON of `type`. */
-  private parseJsonTextOfType(
-    text: string,
-    type: ParameterType.ARRAY | ParameterType.OBJECT
-  ): unknown[] | Record<string, unknown> | undefined {
-    let parsed: unknown;
-    try {
-      parsed = JSON.parse(text.trim());
-    } catch {
-      return undefined;
-    }
-    if (type === ParameterType.ARRAY) {
-      return Array.isArray(parsed) ? parsed : undefined;
-    }
-    return this.isPlainObject(parsed) ? parsed : undefined;
   }
 
   private buildSchemaFromJsonSchema(schema: Record<string, unknown>): ParameterSchema | null {

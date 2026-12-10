@@ -219,6 +219,31 @@ describe("Project data tools — actual native preparation/execute and selected 
     await expect(fs.access(wsB)).rejects.toThrow();
   });
 
+  // autobyteus-88: a list or object written as JSON text is the list or object it spells, in the one parser both surfaces share.
+  it("accepts a list written as JSON text through native and MCP, and still refuses other text (autobyteus-88)", async () => {
+    const store = getProjectStore();
+    const lookup = vi.fn(async () => { throw new Error("Registry must not gate tool writes"); });
+    const wsA = path.join(root, "workspace-a"), wsB = path.join(root, "workspace-b");
+    vi.spyOn(projectServices, "getProjectService").mockReturnValue(new ProjectService({store, workspaceLookup: {listRegisteredWorkspaceRootPaths: lookup}}));
+    const created = JSON.parse(await new CreateProjectTool().execute(null, {name: "Text linked", workspaces: JSON.stringify([{workspace_path: wsA, description: "UI"}, {workspace_path: wsB}])}));
+    expect(created.project.workspaces).toEqual([{workspaceRootPath: wsA, description: "UI"}, {workspaceRootPath: wsB}]);
+    const projectId = created.project.projectId;
+    // The same text through the MCP adapter replaces the links as the list itself does (nested omission keeps the description).
+    expect((await mcp("update_project", {project_id: projectId, workspaces: JSON.stringify([{workspace_path: wsA}])})).structuredContent)
+      .toEqual({project: {...created.project, workspaces: [{workspaceRootPath: wsA, description: "UI"}]}});
+    // "[]" is the empty list: it unlinks all; "" is not JSON and stays refused, so it never unlinks anything.
+    const {workspaces: _unlinked, ...withoutWorkspaces} = created.project;
+    expect(JSON.parse(await new UpdateProjectTool().execute(null, {project_id: projectId, workspaces: "[]"}))).toEqual({project: withoutWorkspaces});
+    expect(await projectToolError("update_project", {project_id: projectId, workspaces: ""})).toEqual({error: {code: "PROJECT_TOOL_ARGUMENT_INVALID", message: "workspaces must be an array."}});
+    // Task lists as text reach the shape checks as lists.
+    expect(parseProjectTaskToolInput("create_task", {project_id: "p", title: " T ", description: "x", context_files: '["/tmp/a.md"]', depends_on: '["t-1"]'}))
+      .toEqual({project_id: "p", title: "T", description: "x", context_files: ["/tmp/a.md"], depends_on: ["t-1"]});
+    expect(parseProjectTaskToolInput("update_task", {task_id: "t", context_files: ' ["/tmp/a.md"] '})).toEqual({task_id: "t", context_files: ["/tmp/a.md"]});
+    expect(() => parseProjectTaskToolInput("create_task", {project_id: "p", title: "T", description: "x", context_files: "/tmp/a.md"})).toThrow("context_files must be an array of absolute file paths.");
+    expect(() => parseProjectTaskToolInput("create_task", {project_id: "p", title: "T", description: "x", depends_on: "{}"})).toThrow("depends_on must be an array of taskIds.");
+    expect(() => parseProjectTaskToolInput("create_task", {project_id: "p", title: "T", description: "x", context_files: '[""]'})).toThrow("Each context_files entry must be a non-empty path string.");
+  });
+
   // Project argument errors, pinned by code AND message: update_project when project_id is present, otherwise create_project.
   // Order matters: unknown keys before project_id; project_id before fields; name/patch requirements after field validation.
   it.each([
@@ -237,7 +262,7 @@ describe("Project data tools — actual native preparation/execute and selected 
     [{project_id: "p"}, ...PATCH_REQUIRED],
     [{project_id: "p", name: 5}, ...invalidArg("name must be a string.")],
     [{project_id: "p", name: " "}, ...NAME_REQUIRED],
-    [{project_id: "p", workspaces: "[]"}, ...invalidArg("workspaces must be an array.")],
+    [{project_id: "p", workspaces: "not json"}, ...invalidArg("workspaces must be an array.")],
     [{project_id: "p", extra: true}, ...UNSUPPORTED],
     [{project_id: null, extra: true}, ...UNSUPPORTED],
     [{description: 5}, ...invalidArg("description must be a string.")],
@@ -249,7 +274,9 @@ describe("Project data tools — actual native preparation/execute and selected 
     [{name: "x", extra: true}, ...UNSUPPORTED],
     [{extra: true}, ...UNSUPPORTED],
     [{name: "x", workspaces: ""}, ...invalidArg("workspaces must be an array.")],
-    [{name: "x", workspaces: "[]"}, ...invalidArg("workspaces must be an array.")],
+    [{name: "x", workspaces: "not json"}, ...invalidArg("workspaces must be an array.")],
+    [{name: "x", workspaces: "{}"}, ...invalidArg("workspaces must be an array.")],
+    [{name: "x", workspaces: "[1]"}, ...WORKSPACE_NOT_PLAIN],
     [{name: "x", workspaces: null}, ...invalidArg("workspaces must be an array.")],
     [{name: "x", workspaces: {}}, ...invalidArg("workspaces must be an array.")],
     [{name: "x", workspaces: undefined}, ...invalidArg("workspaces must be an array.")],
