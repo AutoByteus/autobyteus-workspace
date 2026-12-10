@@ -257,8 +257,20 @@ Backend converters; `AgentRun`; `AgentTurnLifecycleState`/`AgentTurnFailures`; `
 - Holds: none. Publishes to: returns the outcome to the stream handler.
 - Used by: DS-007. Does not own: admission/restore (stream handlers), the switch itself (roots), the notice text (`continue-notice.ts`).
 
-**`continue-notice.ts`** (new): builds the SYSTEM `AgentInputUserMessage` with `present_as_notice`, `message_id`, the suppression key and sender `FAILED_TURN_CONTINUE_SENDER_ID = "system.failed_turn_continue"` (new constant in `system-task-notification-senders.ts`), as `usage-limit-switch-listener.ts:120-125` does. Text:
-`Your previous turn stopped with an error: <message>\nContinue the task where you left off. The request of that turn was:\n<<<\n<request>\n>>>\nIt is the task in progress, not a new request. Before you repeat an action that cannot be undone (for example sending a message or submitting a form), check in your record what you already did.` (Without a request trace: the request block is left out.)
+**`continue-notice.ts`** (new): builds the SYSTEM `AgentInputUserMessage` with `present_as_notice`, `message_id`, the suppression key and sender `FAILED_TURN_CONTINUE_SENDER_ID = "system.failed_turn_continue"` (new constant in `system-task-notification-senders.ts`), as `usage-limit-switch-listener.ts:120-125` does. Memory records it as a `system_task_notification` from that sender, so the row is in the run's history (reload, phone, restart). Text, in two parts separated by one blank line and the fixed line `The request of that turn (the task in progress, not a new request):`:
+
+```
+Your previous turn stopped with an error: <message>
+Continue that task where you left off, and check what you already did before repeating an action that cannot be undone.
+
+The request of that turn (the task in progress, not a new request):
+<request>
+```
+Without a request trace, the second part is left out.
+
+**What the chat shows after Continue** (answered to the Product Team, 2026-12-10):
+- Continue on the same runtime and model: one notice row, label "Continued after an error" (new key in `SystemTaskNotificationSegment` for `system.failed_turn_continue`), body the first part verbatim (what the agent read); the second part folded under "Show the request" (the segment splits at the fixed line, as it already strips the `[Platform notice — …]` header).
+- Switch and continue: two rows, in this order, as after Model Routing's switch today: the runtime switch marker that a switch without cause writes at activation, label "Agent runtime changed", text "Agent runtime changed from <Runtime> (<model>) to <Runtime> (<model>)." or "Model changed from <model> to <model>." (`runtime-switch.ts:47-57`; the same row a Settings switch shows at the next input); then the "Continued after an error" row. The hand-over preface combines into the continue input and shows no row of its own (run_events.md). Not combined into one row: the marker is the switch recorder's, the notice is the input; one row would need a second rule over both.
 
 **`LiveAgentRoots`** (renamed from `RunRuntimeSwitcher`, `live-agent-roots.ts`) — Now: finds the live root holding an agent and asks it to switch. After: the same lookup serves `switchAgentRuntime` and `postNotice(agentRunId, notice)`. A `LiveAgentRoot` is `{ switchAgentRuntime, postNotice }`; the composition builds it per root kind in `compositions/live-agent-root-of.ts` (standalone: `postAgentUserMessage({message, postOptions: presentAsNoticePostOptions(message)})`; team: `executeAgentCommand(agentRunId, {kind: "post_message", message})`).
 
