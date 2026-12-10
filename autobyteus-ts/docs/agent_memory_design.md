@@ -543,9 +543,12 @@ an observation and requests a hard-input-cap compaction, then returns
 `size_refused`. The observed size is the refused prompt's count, else the limit
 plus one, else the context window plus one, and never less than the latest
 calibration projects for that request. `AgentTurnRunner` sends the request again
-once: the next boundary compacts first. A second refusal in a row ends the turn
-with `LLM_CONTEXT_WINDOW_EXCEEDED` and a message naming the sizes when known; a
-tool step in between resets the count.
+once: the next boundary compacts first. When no compaction can be requested
+(compaction is off, or the model's context window is unknown, so there is no
+token budget), the same request would be refused again: the turn ends at once.
+A second refusal in a row ends the turn the same way. Both ends carry
+`LLM_CONTEXT_WINDOW_EXCEEDED` and a message naming the sizes when known; a tool
+step in between resets the count.
 
 ## 9. Shared Readable Value And Tool Policy
 
