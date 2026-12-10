@@ -50,3 +50,4 @@ An architecture review result for `design-spec.md` at SR-002, routed by your han
 ## Route Record
 
 - 2026-12-10: sent to `/architecture_reviewer` (rule: Architecture Design Complete, Large/High).
+- 2026-12-10: autobyteus-83's Solution Designer (`solution_designer_f34c30ad…`) was not running, so the overlap note (prepareRequest split, media stripping for several inputs, agent-run.ts removals, failure-card texts, merge order 83 → 90) went to the PTM to relay.
