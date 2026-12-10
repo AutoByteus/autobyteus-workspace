@@ -7,7 +7,7 @@
 
 ## Request
 
-On the native AutoByteus runtime, an array/object tool argument the model writes as JSON text is refused before the tool runs, so `send_message_to` attachments are lost (two recorded calls of the autobyteus-83 Product designer, claude-sonnet-5-5, through `call_tool`). Done when: such text is accepted as the value; other values unchanged; a real type error fails clearly; a unit test replays the recorded call; a built server shows `send_message_to` with `reference_files` as JSON text delivering the files, also to another node; the other runtimes' path checked (recorded: FU-001); merged on personal, docs synced, cleaned up. A release needs the user's yes.
+On the native AutoByteus runtime, an array/object tool argument the model writes as JSON text is refused before the tool runs, so `send_message_to` attachments are lost (two recorded calls of the autobyteus-83 Product designer, claude-sonnet-5-5, called directly; corrected in SR-002). Done when: such text is accepted as the value; other values unchanged; a real type error fails clearly; a unit test replays the recorded call; a built server shows `send_message_to` with `reference_files` as JSON text delivering the files, also to another node; the other runtimes' path checked (recorded: FU-001); merged on personal, docs synced, cleaned up. A release needs the user's yes.
 
 ## Approval
 

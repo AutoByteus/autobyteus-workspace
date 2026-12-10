@@ -5,6 +5,7 @@
 | Revision ID | Phase | Trigger | Finding IDs | Prior Status | Current Status | Affected IDs | Result |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | SR-001 | Requirements + Design | Task autobyteus-88 (FU-003 of autobyteus-83); the user's request to fix it at once | N/A | N/A | Approved; design Ready | UC-001..UC-004; REQ-001..REQ-003; AC-001..AC-005; DEC-001, DEC-002 | Small / Low; direct implementation |
+| SR-002 | Requirements + Design | The user's direction (2026-12-10): a helpful refusal for any tool; the corrected evidence (direct call) | N/A | Approved SR-001; implementation in progress | Approved; design Ready | UC-002, UC-004; REQ-002 (rewritten), REQ-004 (new); AC-003 (rewritten), AC-006 (new); DEC-003 | Small / Low; revision sent to implementation |
 
 ## Revision Entries
 
@@ -19,3 +20,16 @@
 - Handoff: per handoff rules
 - Remaining gaps: FU-001 (MCP surface)
 - Next action: implementation
+
+### SR-002 — A helpful refusal for every native tool; the evidence corrected
+
+- Phase: Requirements and design
+- Triggering evidence: the user's direction in the Solution Designer's conversation (2026-12-10): the message should say what is wrong and the correct way to send, for any tool; re-reading the designer's traces showed it called `send_message_to` directly, not through `call_tool` (SR-001's notes said `call_tool`; corrected)
+- Prior status: SR-001 Approved, implementation in progress
+- Current status: requirements Approved (SR-002, the user's direction), design Ready
+- IDs affected: UC-002 (wider: every refusal kind), UC-004; REQ-002 rewritten; REQ-004 new; AC-003 rewritten; AC-006 new; DEC-003 new
+- Canonical sections changed: requirements (status, outcome, UC-002, REQ-002, REQ-004, AC-003, AC-006, DEC-003, traceability); investigation notes (traces corrected, refusal text, measurement); design spec (current state, scope, ownership: `tool-argument-feedback.ts`, ToolPhase refusal text, examples, removal, sequence, walk)
+- Intended behavior changed: Yes (the refusal text)
+- Approval: the user's own direction, 2026-12-10
+- Classification: still `Small` / `Low` (refusal text has no reader in code; the change of a test's asserted text is the only ripple)
+- Handoff: revision to `/implementation_engineer`

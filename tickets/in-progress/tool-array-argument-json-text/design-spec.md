@@ -2,8 +2,8 @@
 
 ## Solution And Approval Basis
 
-- Current solution revision ID: `SR-001`
-- Approved requirements: `requirements-doc.md` at SR-001, Solution Designer within the direction, user informed 2026-12-10
+- Current solution revision ID: `SR-002`
+- Approved requirements: `requirements-doc.md` at SR-002 (SR-002 on the user's own direction, 2026-12-10)
 - Behavior-defining supplements: none
 - User approval of the design: `Not required`
 - Design status: `Ready`
@@ -13,18 +13,18 @@
 
 ## Current-State Read
 
-`BaseTool.prepareExecution` (`autobyteus-ts/src/tools/base-tool.ts:264-276`) coerces each argument by its declared parameter (`coerceValueRecursively`, `:107-160`), then validates (`validateAgainstSchema` `:208-220`, `validateValue` `:225-258`). Coercion turns a string into an integer, float or boolean when the parameter says so, recurses into objects with an object schema and into arrays of objects, and leaves every other value alone. An array or object parameter given a string is therefore always refused, with "Expected type compatible with array" and no word of what arrived. A searchable tool called through `call_tool` reaches the same path after `toCalledToolInvocation` (`agent/tool-search/call-tool.ts`); its arguments were written by the model without a typed schema, which is where the observed string came from (investigation notes).
+`BaseTool.prepareExecution` (`autobyteus-ts/src/tools/base-tool.ts:264-276`) coerces each argument by its declared parameter (`coerceValueRecursively`, `:107-160`), then validates (`validateAgainstSchema` `:208-220`, `validateValue` `:225-258`). Coercion turns a string into an integer, float or boolean when the parameter says so, recurses into objects with an object schema and into arrays of objects, and leaves every other value alone. An array or object parameter given a string is therefore always refused, with "Expected type compatible with array" and no word of what arrived. A searchable tool called through `call_tool` reaches the same path after `toCalledToolInvocation`; its refusal gets the tool's schema appended (`tool-phase.ts:244-255`, autobyteus-54). A direct call's refusal reaches the model as `Error preparing tool '<name>' (ID: …): Error: Invalid arguments for tool '<name>': <problems>` (`tool-phase.ts:278`, `base-tool.ts:340`), where each problem is either `Required parameter 'x' is missing.` (`parameter-schema.ts:212`) or `Invalid value for parameter 'x': '<50 chars>...'. Expected type compatible with <type>.` (`base-tool.ts:216-218`). The observed call was direct (investigation notes, corrected).
 
 ## Task Size And Architectural Risk (Mandatory)
 
-- Task size: `Small` (one method changed and one message in one file; unit tests; one built-server check)
+- Task size: `Small` (`base-tool.ts`, a new `tool-argument-feedback.ts`, the refusal text in `tool-phase.ts`, one description string; unit tests; one built-server check)
 - Architectural risk: `Low`
 - Risk rationale: `BaseTool` is shared by every native tool (22 subclasses plus `GenericMcpTool`), but the change only acts on a value validation refuses today (a string for an array or object parameter); every value accepted today gets the same result. No contract, persistence, security, concurrency or ownership change. The message text has no reader in code or tests (grep).
 - Escalation trigger: a caller or test that relies on a string reaching an array/object parameter, or on the message text.
 
 ## Change Scope (Mandatory)
 
-- In scope: UC-001..UC-004; `autobyteus-ts/src/tools/base-tool.ts` and its unit test.
+- In scope: UC-001..UC-004; `autobyteus-ts/src/tools/base-tool.ts`, `autobyteus-ts/src/tools/tool-argument-feedback.ts` (new), `autobyteus-ts/src/agent/loop/tool-phase.ts` (refusal text only), `autobyteus-server-ts/src/agent-communication/services/send-message-to-tool-contract.ts` (one example), their unit tests.
 - Derived consumers: none (no shared structure changes).
 - Deliberately left alone: `call_tool` (its untyped `arguments` is what tool search needs); the Agent Tools MCP adapters (FU-001); providers' tool-call parsing (correct: investigation notes).
 - Follow-ups: FU-001.
@@ -53,7 +53,14 @@ N/A: no stored or exchanged shape changes; the tool's declared schema is the con
 **`BaseTool`** (`base-tool.ts`). Now: decides argument coercion and validation for every native tool. After:
 - Decides: as now, plus: a string for an array/object parameter whose trimmed text starts with `[` / `{` and parses with `JSON.parse` to that type becomes the parsed value, then is coerced recursively as that value (so an object's properties and an array's object items keep today's handling). A string that does not parse, or parses to another type, stays the string. The refusal message adds the received type.
 - Holds, creates, starts, publishes: none.
-- Does not own: what a tool does with the value; the model's schema.
+- Throws `ToolArgumentsError` carrying the problems (parameter definition, received value, problem kind: `missing`, `type`, `enum`, `pattern`); its message is the model-facing text from `tool-argument-feedback.ts`.
+- Does not own: what a tool does with the value; the model's schema; the wording (feedback).
+
+**`tool-argument-feedback.ts`** (new, `autobyteus-ts/src/tools/`)
+- Decides: the model-facing refusal text for every native tool: `<tool> was not run: its arguments do not fit.` then one line per problem: `- <param> must be <expected>` + (list/object) `, for example <json example from the schema>` + `; you sent <received>` + (list/object sent as text) `. Send the <list|object> itself, not text` ; missing: `- <param> is required: <expected>`; then `Call <tool> again with corrected arguments.` Expected words: string `a string` (pattern: `a string matching <pattern>`), integer `a whole number`, float `a number`, boolean `true or false`, enum `one of: <values>`, array `a list of <item words>`, object `an object with <first 3 property names>`. Example values: string `"text"`, integer `1`, float `1.5`, boolean `true`, enum first value, array `[<item example>]`, object `{"<prop>": <example>}` for its required properties (else first). Received: `a string "<first 60 chars>…"`, `a number`, `true or false`, `a list`, `an object`, `null`.
+- Holds, creates, starts, publishes: none. Used by: `BaseTool`. Does not own: validation (BaseTool, ParameterSchema).
+
+**`ToolPhase.prepareToolExecution`** (`tool-phase.ts:257-302`). After: for a `ToolArgumentsError`, the tool result text is the error's message (no `Error preparing tool … Error:` prefix), with the `call_tool` schema appended as today; the tool log and the diagnostic error event keep the full prefixed text and stack. Other preparation errors unchanged.
 
 ## Dependency Rules
 
@@ -68,13 +75,21 @@ if (typeof value === 'string' && (paramDef.type === ParameterType.ARRAY || param
   if (parsed !== undefined) return this.coerceValueRecursively(parsed, paramDef);
 }
 ```
-The existing `ARRAY && value === ''` → `[]` rule stays before it. Message: `Invalid value for parameter 'reference_files': '<preview>...'. Expected type compatible with array; received string.` (received: `array`, `null`, or `typeof`).
+The existing `ARRAY && value === ''` → `[]` rule stays before it.
+
+The recorded case, if the text had not been valid JSON (e.g. a bare path), now reads:
+```
+send_message_to was not run: its arguments do not fit.
+- reference_files must be a list of strings, for example ["text"]; you sent a string "/home/autobyteus/workspace/autobyteus-web-prototype-worktr…". Send the list itself, not text.
+Call send_message_to again with corrected arguments.
+```
+A missing required parameter: `- content is required: a string.`
 
 Avoided shape: a per-tool parse in `send_message_to` (repeats coercion policy per tool, P8).
 
 ## Removal / Decommission Plan
 
-Nothing replaced. Dead code in `base-tool.ts`: the `try/catch` around the integer/float/boolean coercion (`:135-157`) cannot throw (`parseInt`, `parseFloat`, `toLowerCase` on a string); implementation removes the `try/catch` and keeps its branches (P17).
+Replaced: the problem strings of `validateAgainstSchema` (`base-tool.ts:216-218`) and the use of `ParameterSchema.validateConfig`'s missing-parameter strings in the refusal (`base-tool.ts:334-339`): `BaseTool` collects problems and `tool-argument-feedback.ts` words them. `validateConfig` itself stays (other callers: grep). Dead code in `base-tool.ts`: the `try/catch` around the integer/float/boolean coercion (`:135-157`) cannot throw (`parseInt`, `parseFloat`, `toLowerCase` on a string); implementation removes the `try/catch` and keeps its branches (P17).
 
 ## Backward-Compatibility Rejection Log
 
@@ -85,8 +100,9 @@ Nothing replaced. Dead code in `base-tool.ts`: the `try/catch` around the intege
 ## Change Sequence
 
 1. Turn PRB-001 into a unit test in `autobyteus-ts/tests/unit/tools/base-tool.test.ts` (fails on base).
-2. Change `coerceValueRecursively` and the message; add AC-002..AC-004 tests.
-3. Built-server check AC-005 (native agent, scripted LLM emitting the recorded call shape through `call_tool`; local recipient and a peer node).
+2. Change `coerceValueRecursively`; add AC-002, AC-004 tests.
+3. `tool-argument-feedback.ts`, `BaseTool` problems, `ToolPhase` refusal text; AC-003 tests. `reference_files` example (AC-006).
+4. Built-server check AC-005 (native agent, scripted LLM emitting the recorded call shape, directly and through `call_tool`; local recipient and a peer node).
 
 ## Key Tradeoffs And Risks
 
@@ -99,7 +115,8 @@ Nothing replaced. Dead code in `base-tool.ts`: the `try/catch` around the intege
 | --- | --- | --- |
 | UC-001 recorded call via `call_tool` | Pass | `toCalledToolInvocation` → real tool → coercion → `["…product-ticket.md"]` |
 | UC-001 object parameter, nested object property | Pass | recursion after parse |
-| UC-002 `"not json"`, `"{}"` for array, `"\"a.md\""` for array | Pass | stays string → refused, message "received string" |
+| UC-002 `"a.md"`, `"{}"` for array; missing `content`; enum; integer `"abc"` | Pass | refused; feedback line per problem; direct call: message only; `call_tool` call: message + schema |
+| UC-002 grep for other readers of the old texts | Pass | `Expected type compatible with` only in `base-tool.ts`; implementation greps tests for `Required parameter '` and updates the ones asserting the refusal text |
 | UC-003 string parameter `"[1,2]"` | Pass | rule applies only to array/object parameters |
 | UC-003 `""` for array | Pass | existing `[]` rule first |
 | UC-004 to a peer node | Pass | tool runs with the array; the existing delivery copies files |
