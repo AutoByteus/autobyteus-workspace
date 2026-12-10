@@ -121,3 +121,5 @@
 - Phase: Design (Design Impact). The approved UI spec (UXJ-001, VIS-016) is followed; SR-007's decision to leave the Team dot unchanged is withdrawn as wrong. The user said on 2026-12-10 that the Solution Designer adjusts an approved UI only where it is unreasonable; this one was judged reasonable, so no requirement or UI change
 - Change: `RunState.lastTurnFailed` on the feed; `displayedTeamStatus` on the web; the Team-row renderers listed
 - Handoff: `/architecture_reviewer`
+
+- Note (2026-12-10, SR-008, no new revision): DEC-019, from the implementation engineer's question: on the native runtime, a failed call's kept input keeps its text and drops its media. It is within REQ-006's direction, and the user is informed.

@@ -786,3 +786,7 @@ Unchanged: `resolveTeamStatus`, `foldTeamAggregateStatus` and `foldSharedTeamAgg
 | A Team with a failed member and background tasks running | background, as `teamActivityOf` already does |
 | Desktop definition group row; delegated Team rows; Org mounted team | Error by the same function |
 | The Team's Stop button and liveness | Unchanged: they read the raw run state |
+
+## SR-008 note: media in a failed call's kept input (DEC-019, implementation question)
+
+In `LlmRequestAssembler`, when the failed call restores its recovery snapshot, the kept user message stays but loses its media (`image_urls`, `audio_urls`, `video_urls`). That keeps the text for Continue and never asks a provider for media it refused. This is one rule, in that one place. The raw trace keeps the media for history. `llm-phase-tool-protocol-recovery.test.ts` "rolls back one failed image request…" changes to: the working context keeps the text without the image, and the next text-only turn works without the image.
