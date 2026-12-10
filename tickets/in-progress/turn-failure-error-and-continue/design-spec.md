@@ -2,7 +2,7 @@
 
 ## Solution And Approval Basis
 
-- Current solution revision ID: `SR-006` (SR-004, plus the answers to ARCH-REV-001 ("SR-005 revision") and ARCH-REV-002 ("SR-006 revision"), both at the end and authoritative where they differ; SR-006 wins over SR-005)
+- Current solution revision ID: `SR-007` (SR-004, plus the answers to ARCH-REV-001 ("SR-005 revision"), ARCH-REV-002 ("SR-006 revision") and ARCH-REV-003 ("SR-007 revision"), all at the end and authoritative where they differ; the later one wins)
 - Approved requirements baseline: `requirements-doc.md` at SR-004 (SR-001/SR-002 approved by the Solution Designer within the direction, user informed; SR-004 the user's own decisions in the Product review and in the Solution Designer's conversation, 2026-12-10)
 - Behavior-defining supplement: the Product Team's approved `ui-ux-spec.md`, `/home/autobyteus/workspace/autobyteus-web-prototype/tickets/done/turn-failure-error-and-continue/ui-ux-spec.md` (design `0ac618ab`), the normative UI; its Implementation Fidelity Boundary says which visible details are normative (the card, buttons, form, status, the rows' texts and order) and that notice rows follow the product's current row
 - User approval of the design: `Not required` (the Task does not ask for it; no contract decision meets the Needs-user criteria: the data change is additive, no migration, no deletion)
@@ -173,7 +173,7 @@ The second failure is open (no `closed`), late-classified. `CONTINUE_TURN` on th
 | UC-010 | typed message | TURN_STARTED | `closed` | Yes |
 | UC-012 | continue turn fails | new turn | new `failure` | Yes |
 | UC-013 | Switch and continue | failure `runtimeKind/llmModelIdentifier` (= `from`) | pending switch (existing), notice | Yes |
-| UC-013 | run already switched meanwhile | R-12 check | refusal `TURN_ALREADY_SWITCHED` | Yes |
+| UC-013 | run already switched meanwhile | R-12 check | `CONTINUE_TURN_RESULT already_switched` | Yes |
 | UC-014 | picker | `availableAgentRuntimes` (blocked), suggestion | — | Yes |
 | UC-008 | Model Routing switch | its continue turn's TURN_STARTED | `closed` | Yes |
 | QR-003 | old run without file | absent file | — | Yes: no failures, status as today |
@@ -523,7 +523,7 @@ Observer (run events → recorder), Adapter (`live-agent-root-of.ts`), Repositor
 | UC-011 / AC-015 | Pass | claim or `continued`; the second click gets `already_continued` |
 | UC-012 | Pass | new turn → new failure |
 | UC-013 live/stopped, member | Pass | handler restores, `LiveAgentRoots` finds the root, switch with `cause: null` |
-| UC-013 already switched | Pass | R-12 → `TURN_ALREADY_SWITCHED` |
+| UC-013 already switched | Pass | R-12 → `already_switched` |
 | UC-014 | Pass | picker empty text; Continue stays |
 | UC-006 (SR-004) | Fixed | the notice no longer quotes the request; a native first-call failure would leave nothing to continue → the native runtime keeps the input |
 | UC-015 / REQ-011 | Pass | Settings switch → next typed input carries the hand-over (`recordAsNotice: false`) → `USER_MESSAGE` row payload `preface` → recorder/native ingest store it → replay → `UserMessage` toggle; the same rule serves the continue row and Model Routing's continue row |
@@ -685,3 +685,54 @@ If Model Routing releases its claim (`no_fallback`, R-18) after a user's click g
 | Open context of a stopped failed run | Not active; status word Error; Archive and Delete stay |
 | Restart, failed run restored live | `status: error`, live, as before the restart |
 | Dependencies | New edges: the listener → `turn-failure-store.ts` (type); the producers → `turn-failure-records.ts`. `projects → agent-execution` is a new direct edge inside an existing strongly connected component (reviewer's note); it does not break the dependency direction |
+
+## SR-007 revision: the web consumer side of `last_turn_failed` (answers to ARCH-REV-003 AR-012, AR-011)
+
+### Reading rule
+
+- `last_turn_failed` is read only when `status` is `offline`. For a live agent it repeats `status === "error"`, and no reader uses it there.
+- The status word and dot shown to the user come from one function, `displayedRunStatus(status, lastTurnFailed)` in `autobyteus-web/utils/runStatusDisplay.ts`. It returns `AgentStatus.Error` when `status` is `offline` and `lastTurnFailed` is true; otherwise it returns `status`.
+- Renderers receive that shown status. Every liveness reader keeps reading the raw status: `isActive`, `runStatusStore.isLive`/`isRunLive`, `useBackgroundTaskPanelView`, `ChatComposer`, `AgentUserInputTextArea`, `MobileActivity`, `useAgentRunCollaborationSync`, `useTokenUsageWorkspaceScope`, `activeContextStore.currentStatus`, `runHistoryNavigationPatches`, `useDelegatedRunRows`, `delegatedRunLiveness`, `agentRunOpenCoordinator`.
+
+### Where the web keeps the flag (one place per status source)
+
+| Status source | Raw status today | Flag kept in | Set by |
+| --- | --- | --- | --- |
+| An open run's context (agent, Team member, Org unit) | `context.state.currentStatus` (`types/agent/AgentRunState.ts:44`) | `context.state.lastTurnFailed: boolean` (new, default `false`, beside `currentStatus`) | the agent, team and org stream status handlers, from `AGENT_STATUS.last_turn_failed`, wherever they set `currentStatus` (connect snapshot and every frame) |
+| Run list items (GraphQL) | `RunTreeRow.currentStatus` (`utils/runTreeProjection.ts:22,57`), from `runHistoryReadModel.ts:234-239` and `runListProjection.ts:57-63` | `RunTreeRow.lastTurnFailed` (new), from the list item's `lastTurnFailed` | the read model and `runListProjection`; `mergeHistoryRowWithContext` (`runTreeLiveStatusMerge.ts:39-58`) overlays it from `context.state.lastTurnFailed` together with `currentStatus` |
+| Run status feed | `runStatusStore.statuses[agentRunId]` | `runStatusStore.turnFailed[agentRunId]` (new), getter `lastTurnFailedOf(id)` | `runStatusStore.apply` from the feed's agent answer |
+| Project task roots | the root view's status | the root view's `lastTurnFailed` | the server's task root view (SR-006) |
+
+### Renderers and their change (found by searching for `currentStatus`, `<StatusDot`, `AgentStatusDisplay`, `mobileRunSubjectLine`, `mobileRunActivityLabel`)
+
+| Renderer | Source | Change |
+| --- | --- | --- |
+| `components/workspace/agent/AgentWorkspaceSurface.vue:15`, `components/workspace/team/TeamWorkspaceSurface.vue:15` (desktop run header, `AgentStatusDisplay`) | context | `:status="displayedRunStatus(state.currentStatus, state.lastTurnFailed)"` |
+| `components/mobile/runScreen/MobileRunTargetView.vue:75-76`, `components/mobile/views/MobileRunSettings.vue:80-81` (phone header and Settings line, `mobileRunSubjectLine`; the user's reported "Stopped · in job application team") | context | `status: displayedRunStatus(state.currentStatus, state.lastTurnFailed)` |
+| Settings badge `RunSubjectHeader.vue`, `ExistingRunSettings.vue:254-284` | context | badge `error` state when the shown status is Error (VIS-015); its active/stopped part keeps reading liveness |
+| `components/workspace/running/TeamMemberRow.vue:47` (desktop Team member row) | the member context, else `memberStatus` | shown status from `memberContext.state` with its flag; `memberStatus` comes with `memberLastTurnFailed` from the same source (the team context's member) |
+| `components/workspace/history/RunDefinitionGroups.vue:81`, `components/runList/RunListRow.vue:37` (desktop run list rows) | `RunTreeRow` | `:status="displayedRunStatus(run.currentStatus, run.lastTurnFailed)"` |
+| `components/workspace/history/WorkspaceStableExecutionRow.vue:61` (a Team's or Org's own member rows in the run tree) | `RunTreeRow` (`row.row`, the read model's row merged with context) | the same, from `row.row.lastTurnFailed` |
+| `components/workspace/history/WorkspaceDelegatedRunRow.vue:66-70` (delegated and task rows) | the feed, through `runTreeDisplayRows.ts:62,73` (`input.statusOf`) | `runTreeDisplayRows` takes `turnFailedOf(row, id)` beside `statusOf` (agent rows: `runStatus.lastTurnFailedOf(id)`; team rows: `false`); `RunHistoryDelegatedRunRow` gains `lastTurnFailed`; the dot shows the shown status. Its callers (`WorkspaceTeamExecutionTree.vue:112-116`, `AgentRunTaskRows.vue:80-83`, `useMobileRunTree.ts:79-84`) pass `turnFailedOf` |
+| `components/workspace/history/AgentOrgRunMemberTree.vue:21,160` | feed `statusOf` | adds `shownStatusOf(id) = displayedRunStatus(statusOf(id), runStatus.lastTurnFailedOf(id))` for the dot |
+| `utils/mobile/mobileRunListRows.ts:98,115` → `MobileRunRow.vue:96` (phone run list rows; `mobileRunActivityLabel`) | `:98` the feed display row, `:115` `RunTreeRow` | `activityOf(…)` receives the shown status (`displayedRunStatus(row.currentStatus, row.lastTurnFailed)`), so the row's `status` and label are the shown ones; the phone row has no liveness reader of `row.status` |
+| `components/projects/ProjectTaskWorkers.vue:36` (`taskRootPresentation.ts`) | task root view | `presentation.state` is `error` when the root's status is `offline` and `lastTurnFailed` (label `projects.root.status.error` exists) |
+| `TeamAggregateStatusDot.vue` (a Team's own aggregate dot), `resolveTeamStatus` for `org_team` | team status | unchanged: a Team's own status is its run's, and its failed member shows Error on the member row (REQ-004 is about the agent) |
+
+### `runStatusOf` row corrected
+
+`runStatusOf(status)` (`runHistoryReadModel.ts:99-108`) is unchanged; SR-006's `runStatusOf(status, lastTurnFailed)` is withdrawn. `isActive` and `lastKnownStatus` keep their meaning. No component renders `lastKnownStatus`. The shown status comes only from `displayedRunStatus` at the renderers above.
+
+### Files (web, beyond SR-004..SR-006)
+
+`utils/runStatusDisplay.ts` (Add `displayedRunStatus`); `types/agent/AgentRunState.ts`; the agent, team and org stream status handlers; `utils/runTreeProjection.ts`, `stores/runHistoryReadModel.ts`, `utils/runListProjection.ts`, `utils/runTreeLiveStatusMerge.ts`; `stores/runStatusStore.ts`; `utils/runTree/runTreeDisplayRows.ts`; `utils/mobile/mobileRunListRows.ts`; `utils/projects/taskRootPresentation.ts`; and the renderers in the table.
+
+### SR-007 walk
+
+| Walk | Result |
+| --- | --- |
+| Phone header of a stopped failed member ("Stopped · in job application team", the user's report) | Fixed: "Error · in job application team" via the context flag |
+| Phone run list row, delegated row, Org row | Fixed: feed or list flag → shown status |
+| Desktop header, run list rows, Team member row, Team/Org/Task tree rows, task roots | Fixed |
+| A stopped failed run's actions, background panel, composer | Pass: they read the raw status |
+| A Team's aggregate dot | Unchanged by decision; the member row says Error |
