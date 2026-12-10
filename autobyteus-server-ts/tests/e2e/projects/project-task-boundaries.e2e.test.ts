@@ -447,7 +447,7 @@ describe("Project Task production HTTP boundaries", () => {
     expect(linked.workspaces.map(w => w.workspaceRootPath)).toEqual([a.workspaceRootPath, c.workspaceRootPath]); // not append
     await projectCall({project_id: created.projectId, workspaces: [{workspace_path: a.workspaceRootPath, description: "  "}, {workspace_path: c.workspaceRootPath}]});
     expect((await readProject(created.projectId)).workspaces).toEqual([{...linked.workspaces[0], description: ""}, linked.workspaces[1]]);
-    const malformed: unknown[] = [null, "", "[]", {}, [null], [12], [[]], [{workspace_path: null}], [{workspace_path: " "}], [{workspace_path: 12}],
+    const malformed: unknown[] = [null, "", "not json", "{}", "[1]", {}, [null], [12], [[]], [{workspace_path: null}], [{workspace_path: " "}], [{workspace_path: 12}],
       [{workspace_path: a.workspaceRootPath, description: null}], [{workspace_path: a.workspaceRootPath, description: 12}], [{workspace_path: a.workspaceRootPath, workspaceRootPath: a.workspaceRootPath}], [{workspace_id: a.workspaceId}]];
     for (const workspaces of malformed) await expectProjectError({project_id: created.projectId, name: "Must not rename", description: "Must not change", workspaces}, "PROJECT_TOOL_ARGUMENT_INVALID");
     for (const args of [
@@ -463,6 +463,8 @@ describe("Project Task production HTTP boundaries", () => {
     }
     const cleared = await projectCall({project_id: created.projectId, workspaces: []});
     expect(cleared).not.toHaveProperty("workspaces");
+    // autobyteus-88: a list written as JSON text is the list it spells, over MCP too ("[]" unlinks all, as [] does); "" stays refused (above).
+    expect(await projectCall({project_id: created.projectId, workspaces: "[]"})).not.toHaveProperty("workspaces");
     expect(await readProject(created.projectId)).toMatchObject({projectId: created.projectId, createdAt: initial.createdAt, name: initial.name, description: "Edited goal", workspaces: []});
     expect(await fs.readFile(path.join(root, "workspaces.json"), "utf8")).toBe(registry);
     expect(await Promise.all(roots.map(snapshot))).toEqual(beforeFolders);
