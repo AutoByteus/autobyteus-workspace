@@ -227,7 +227,8 @@ const weatherTool = () => {
     new ParameterDefinition({ name: 'city', type: ParameterType.STRING, description: 'City', required: true }),
   ]);
   return new FunctionalTool(
-    (city: unknown) => { weatherCalls.push(city); return { city, weather: 'sunny' }; },
+    // 'Atlantis' answers with a report larger than the compaction tests' input budget.
+    (city: unknown) => { weatherCalls.push(city); return { city, weather: city === 'Atlantis' ? `stormy ${'z'.repeat(60_000)}` : 'sunny' }; },
     'get_weather', 'Weather lookup', schema, null, false, false, false, ['city'], ['city'],
   );
 };
@@ -484,5 +485,25 @@ describe('agent loop golden event sequences', () => {
     await settle();
     expect(h.llm.summaryCalls).toBe(5);
     expect(compactionStatuses(h).filter((status) => status.phase === 'requested')).toHaveLength(1);
+  }, 30_000);
+
+  it('a tool step no compaction can make fit ends the turn with the cannot-fit message, without a hold (AC-005)', async () => {
+    const h = await startAgent([chunks(toolDelta('call_big', '{"city":"Atlantis"}'), end('tool_calls', 'tool_calls', 200))], {
+      compaction: true, model: compactionModel, config: compactionConfig(),
+    });
+    await send(h, 'Check the weather in Atlantis.', 1);
+    await settle();
+
+    expect(weatherCalls).toEqual(['Atlantis']);
+    expect(compactionStatuses(h).map((status) => status.phase)).toEqual(['requested', 'failed']);
+    expect(h.llm.summaryCalls).toBe(0);
+    expect(requestsOf(h)).toHaveLength(1);
+    expect(h.agent.getCompactionRecovery()).toBeNull();
+    const cannotFit = h.log.find((entry) => entry.kind === `event.${EventType.AGENT_ERROR_OUTPUT_GENERATION}`
+      && (entry.payload as any)?.code === 'LLM_COMPACTION_CANNOT_FIT');
+    const message = String((cannotFit?.payload as any)?.message);
+    expect(message).toContain("cannot fit this model's input budget, even after compaction");
+    expect(message).toMatch(/need about [\d,]+ tokens, and the budget is 11,790 tokens/);
+    expect(h.agent.context.state.activeTurn).toBeNull();
   }, 30_000);
 });
