@@ -1,0 +1,5 @@
+# Follow-ups
+
+| ID | Found by (role, document) | What is wrong, where | Evidence | Why it is outside this ticket | Urgent (`Yes`/`No`) | Suggested Task description | Sent (to, date) |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| FU-001 | Solution Designer, requirements-doc.md (DEC-002) | The Agent Tools MCP surface (Claude Agent SDK, Codex, Antigravity, DeepSeek harness) has the same gap by reading: each adapter parses its own raw arguments (e.g. `send-message-to-tool-argument-parser.ts` requires `reference_files` to be an array), with no coercion of JSON text | `agent-tools/mcp/agent-tool-mcp-tool-executor.ts` passes `rawArguments` to `adapter.execute`; server log has no `invalid reference_files validation` line | Never observed; those runtimes give the model each tool's typed schema; this ticket fixes the observed native path at once | No | Apply the same JSON-text rule in `AgentToolMcpToolExecutor` from the tool's declared input schema, if a stringified argument is ever observed there |  |
