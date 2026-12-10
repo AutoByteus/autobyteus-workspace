@@ -2,10 +2,9 @@
 
 ## Solution And Approval Basis
 
-- Current solution revision ID: `SR-004` (design revised for requirements SR-004: the user's Product review decisions)
+- Current solution revision ID: `SR-005` (SR-004 plus the answers to architecture review ARCH-REV-001; see "SR-005 revision" at the end, which is authoritative where it differs)
 - Approved requirements baseline: `requirements-doc.md` at SR-004 (SR-001/SR-002 approved by the Solution Designer within the direction, user informed; SR-004 the user's own decisions in the Product review and in the Solution Designer's conversation, 2026-12-10)
 - Behavior-defining supplement: the Product Team's approved `ui-ux-spec.md`, `/home/autobyteus/workspace/autobyteus-web-prototype/tickets/done/turn-failure-error-and-continue/ui-ux-spec.md` (design `0ac618ab`), the normative UI; its Implementation Fidelity Boundary says which visible details are normative (the card, buttons, form, status, the rows' texts and order) and that notice rows follow the product's current row
-- Behavior-defining supplements: none
 - User approval of the design: `Not required` (the Task does not ask for it; no contract decision meets the Needs-user criteria: the data change is additive, no migration, no deletion)
 - Design status: `Ready`
 - Canonical investigation notes: `/home/autobyteus/workspace/.codex/worktrees/turn-failure-error-and-continue/tickets/in-progress/turn-failure-error-and-continue/investigation-notes.md` (section "Architecture Investigation Findings")
@@ -28,7 +27,7 @@ The owners that exist and are healthy for this change: `AgentTurnLifecycleState`
 - Size rationale: about 45 files across the server (pipeline, a new turn-failure area, resources, history, streams, roots' switch request, GraphQL), three contracts packages, and the web (streaming handlers, a card and picker, three streaming services); docs.
 - Architectural risk: `High`
 - Risk rationale: a new stored record per run and its readers (history, status); new wire messages on three streams and the presentation contract; a change to turn-end rendering in the web that every runtime's turn shape passes through (regression lesson: autobyteus-681); a concurrency guarantee (one continue per failure across clients); a changed switch request shared with Model Routing.
-- Escalation trigger: a status-census site that cannot know its agent's memory directory; a runtime whose failure does not match one of the three shapes in DS-002; native `ASSISTANT_COMPLETE` without its turn id or `is_error`; any change needed to Model Routing's behavior. Each goes back to the Solution Designer as a Design Impact. SR-004: a provider that refuses two adjacent user messages where merging them would change their meaning; a writer of an input trace that cannot see the input's metadata.
+- Escalation trigger: a display boundary that cannot know its agent's memory directory; a runtime whose failure does not match one of the three shapes in DS-002; native `ASSISTANT_COMPLETE` without `is_error` on the run event (its missing turn id is decided in DS-002, SR-005); any change to Model Routing's behavior beyond DEC-016. Each goes back to the Solution Designer as a Design Impact. SR-004: a provider that refuses the merged message sequence (SR-005: one merge for all providers); a writer of an input trace that cannot see the input's preface.
 
 ## Architecture Investigation Evidence
 
@@ -126,16 +125,17 @@ Project glossary: `/GLOSSARY.md`. Words this design uses; the ones marked *new* 
 | Record / Message | Stored Where / Boundary | Field | Meaning | Written By | Read By |
 | --- | --- | --- | --- | --- | --- |
 | Run event `TURN_FAILED` | in-process run event stream | `turn_id` | the failed turn | `AgentTurnFailures` via `LifecycleStatusEventTransformer` | recorder, mapper, presentation adapter, lifecycle state (status) |
-| | | `code` | the source error's code (e.g. `CODEX_TURN_FAILED`) | same | recorder; web card (removes the turn's same-code error rows) |
-| | | `message` | the source error's message, as on the wire today (QR-001) | same | card; continue notice |
+| | | `code` | the code of the error that failed the turn (the first turn-terminal one: for a Codex limit `RUNTIME_ERROR`, PRB-001) | same | recorder; web card (removes the turn's error rows) |
+| | | `message` | the source error's message, as on the wire today (QR-001) | same | card |
 | | | `error_kind` | `"usage_limit"` or `null` | same (from the error, or a later `ERROR_CLASSIFIED`) | card text (REQ-003), recorder |
 | | | `runtime_kind`, `llm_model_identifier` | the launch the turn failed on (run context at that moment) | same | card (reset lookup, runtime name); continuation (`from` of a switch, R-12) |
 | | | `occurredAt` (event stamp) | when | delivery stamp | card position; recorder `occurredAt` |
 | Agent stream / presentation frame `TURN_FAILED` | server → web (agent stream, team/org presentation messages) | `turn_id, code, message, error_kind, runtime_kind, llm_model_identifier, occurred_at` | as above | mapper / projector | web `handleTurnFailed` |
-| Line `failure` in `turn_failures.jsonl` | `<run memoryDir>/turn_failures.jsonl` | `record: "failure"`, `turnId`, `occurredAt` (ISO), `code`, `message`, `errorKind`, `runtimeKind`, `llmModelIdentifier` | one TURN_FAILED; a later line for the same `turnId` replaces it (classification) | `TurnFailureRecorder` | `TurnFailureLog.read` → history, status, continuation |
-| Line `closed` | same file | `record: "closed"`, `turnId` | the open failure of `turnId` ended: a newer turn started | `TurnFailureRecorder` | `TurnFailureLog.read` (open = latest failure without `closed`) |
+| Line `failure` in `turn_failures.jsonl` | `<run memoryDir>/turn_failures.jsonl` | `record: "failure"`, `turnId`, `occurredAt` (ISO), `code`, `message`, `errorKind`, `runtimeKind`, `llmModelIdentifier` | one TURN_FAILED; a later line for the same `turnId` replaces it (classification) | `TurnFailureRecorder` via `TurnFailureStore` | `readTurnFailures` → history, status, continuation |
+| Line `closed` | same file | `record: "closed"`, `turnId` | the open failure of `turnId` ended: a newer turn started | `TurnFailureRecorder` via `TurnFailureStore` | `readTurnFailures` (open = latest failure without `closed`) |
 | Client message `CONTINUE_TURN` | web → server: agent stream (`ClientMessageType`), team stream (`team-stream-client-message.ts`), org stream (`root-execution-view-dtos.ts`) | `agent_run_id` (team/org only; the agent stream's run is its own), `turn_id`, `switch_to: {runtime_kind, llm_model_identifier} \| null` | continue that failed turn, optionally after switching | web `continueFailedTurn` | stream handlers → `FailedTurnContinuation` |
-| Refusal | existing error frame of each stream (`createErrorMessage` / team `errorMessage` / org outcome) | `code`: `TURN_NOT_CONTINUABLE` (no open failure for that turn), `TURN_ALREADY_CONTINUING`, `TURN_SWITCH_REFUSED`, `TURN_ALREADY_SWITCHED`; `message`; `agent_run_id` | why nothing changed | stream handler from the continuation outcome | web card (refusal text, pending ends) |
+| Server message `CONTINUE_TURN_RESULT` (SR-005, replaces the refusal-only error frame) | server → the client that sent `CONTINUE_TURN`, on the same stream (agent, team, org) | `agent_run_id`, `turn_id`, `outcome`: `accepted` \| `already_continued` \| `not_continuable` \| `already_switched` \| `switch_refused` \| `not_accepted` \| `switched_not_continued`; `reason` (the node's words, `switch_refused` only) | the click's result: `accepted` ends the pending state and removes the buttons; each other outcome is one approved text on the card: "Already continued.", "This turn can no longer be continued.", "The run was switched to another model in the meantime. Nothing changed.", "Couldn't switch: {reason} Nothing changed.", "Couldn't continue. Nothing changed; try again.", and DEC-017's "Switched the model, but couldn't continue; try Continue again." | stream handler from the continuation outcome | web `continueFailedTurn` |
+| Line `continued` (SR-005) | `turn_failures.jsonl` | `record: "continued"`, `turnId` | this failure's one continue was accepted (by the user or by Model Routing, DEC-016) | `TurnFailureStore.markContinued` | `readTurnFailures`: a continued failure answers "Already continued." even after `closed`; `restingStatusOf`: not open |
 | Row payloads `USER_MESSAGE`, `SYSTEM_TASK_NOTIFICATION` (run event, agent stream frame, presentation DTO) | server → web | `preface` (optional string) | the hand-over text the agent read in front of this input (REQ-011); absent otherwise | `inputRowEvents` (live), `historyRunEvents` (replay) | web `UserMessage`, `SystemTaskNotificationSegment` |
 | Raw trace `user` / `system_task_notification` | `<memoryDir>/raw_traces_*.jsonl` | `preface` (optional string) | same | `RuntimeMemoryEventAccumulator` (external), `MemoryIngestInputProcessor` (native) | replay |
 | GraphQL `fallbackLaunchSuggestion(agentDefinitionId, failedRuntimeKind, failedLlmModelIdentifier)` | web → server | returns `{runtimeKind, llmModelIdentifier} \| null` | REQ-010 | resolver over `FallbackChooser.fallbackLaunch(id, true)`; `null` when it is the failed launch | picker |
@@ -143,11 +143,11 @@ Project glossary: `/GLOSSARY.md`. Words this design uses; the ones marked *new* 
 Removed from the earlier draft for lack of a reader: `details`, provider fields (the card shows the message), a stored reset time (DEC-010), a `continuedAt` field (the claim is in memory; `closed` ends it).
 
 - Identities and relationships: a failure is identified by `(run, turnId)`; the file belongs to the run's memory directory, so standalone runs, Team members and Org units are covered by one rule. `closed.turnId` refers to the failure it closes. At most one failure is open per run.
-- Invariants and lifecycle: `failure` appended (open) → optional replacement `failure` (classification) → `closed` appended when a turn with another id starts. A claim (in memory, by `TurnFailureLog`) sits between open and closed while a continue is in flight; it is released on refusal or a not-accepted post, and dropped with `closed`. A malformed line is skipped with a warning naming the run (DESIGN rule 7); the rest of the file is read.
+- Invariants and lifecycle: `failure` appended (open) → optional replacement `failure` (classification) → `closed` appended when a turn with another id starts. A claim (in memory, by `TurnFailureStore`) sits between open and continued while a continue is in flight; it is released on a refusal or a not-accepted post. When the continue is accepted, `continued` is appended (SR-005) and the claim dropped; `closed` follows when the continue's turn starts. A malformed line is skipped with a warning naming the run (DESIGN rule 7); the rest of the file is read.
 - Examples:
 
 ```jsonl
-{"record":"failure","turnId":"turn_8f2","occurredAt":"2026-12-09T13:05:25.120Z","code":"CODEX_TURN_FAILED","message":"You've hit your usage limit. Try again later.","errorKind":"usage_limit","runtimeKind":"codex_app_server","llmModelIdentifier":"gpt-5.5"}
+{"record":"failure","turnId":"turn_8f2","occurredAt":"2026-12-09T13:05:25.120Z","code":"RUNTIME_ERROR","message":"You've hit your usage limit. Try again later.","errorKind":"usage_limit","runtimeKind":"codex_app_server","llmModelIdentifier":"gpt-5.5"}
 {"record":"closed","turnId":"turn_8f2"}
 {"record":"failure","turnId":"turn_c41","occurredAt":"2026-12-09T15:08:46.002Z","code":"CLAUDE_TURN_FAILED","message":"Claude AI usage limit reached","errorKind":null,"runtimeKind":"claude_agent_sdk","llmModelIdentifier":"opus"}
 {"record":"failure","turnId":"turn_c41","occurredAt":"2026-12-09T15:08:46.002Z","code":"CLAUDE_TURN_FAILED","message":"Claude AI usage limit reached","errorKind":"usage_limit","runtimeKind":"claude_agent_sdk","llmModelIdentifier":"opus"}
@@ -167,7 +167,8 @@ The second failure is open (no `closed`), late-classified. `CONTINUE_TURN` on th
 | UC-003 | native: diagnostic `ERROR` then `ASSISTANT_COMPLETE is_error` | last diagnostic of the turn | TURN_FAILED with that code/message | Yes |
 | UC-003 | runtime-global error during an active turn | active turn id | TURN_FAILED for it | Yes |
 | UC-007 | stopped run, list row | latest failure, `closed` | — | Yes: open → `error` |
-| UC-004/005 | Continue | open failure, claim; failed turn's request from traces | notice posted; on TURN_STARTED `closed` | Yes |
+| UC-004/005 | Continue | open failure, claim | `continued`; notice posted; on TURN_STARTED `closed` | Yes |
+| UC-011 | a second click after the winner's turn started | `continued` | — | Yes (SR-005): "Already continued." |
 | UC-011 | second click (claimed) | claim | refusal `TURN_ALREADY_CONTINUING` | Yes |
 | UC-010 | typed message | TURN_STARTED | `closed` | Yes |
 | UC-012 | continue turn fails | new turn | new `failure` | Yes |
@@ -184,7 +185,7 @@ The second failure is open (no `closed`), late-classified. `CONTINUE_TURN` on th
 
 - Stored subject: a new file per run memory directory, `turn_failures.jsonl`, a few lines per run (one per failed turn).
 - Change: additive file; no change to existing records.
-- Readers/writers: one writer (`TurnFailureRecorder` through `TurnFailureLog`); readers through `TurnFailureLog` only. Memory sync exports it with the directory (no manifest); deletion of a run removes the directory.
+- Readers/writers: one writer, `TurnFailureStore` (used by the recorder, the continuation and Model Routing's listener); readers through `turn-failure-records.ts` only. Memory sync exports it with the directory (no manifest); deletion of a run removes the directory.
 - Data Migration Guideline §2: no schema version field; no renamed or reused field; old runs have no file and read as "no failures" (tolerant reader); no startup gate.
 - Decision: `Directly Usable — No Migration` (existing data is not affected; absent = none; QR-003).
 - SR-004: raw traces gain an optional `preface` on `user` and `system_task_notification` traces; old traces have none and show no toggle (tolerant reader, no migration).
@@ -198,7 +199,7 @@ The second failure is open (no `closed`), late-classified. `CONTINUE_TURN` on th
 | DS-002 | Bounded Local | UC-001..UC-003, UC-012 | DS-001 at `LifecycleStatusEventTransformer` | one processed event | zero or one TURN_FAILED | `AgentTurnLifecycleState` (`AgentTurnFailures`) | the one-failure-per-turn rule |
 | DS-003 | Return-Event | UC-001, UC-007, UC-010 | DS-001 at `AgentRun` event publication | TURN_FAILED / TURN_STARTED | line in the log | `TurnFailureRecorder` | storing before the turn is confirmed |
 | DS-004 | Primary | UC-001 | — | client connect / history page | TURN_FAILED frame at its turn | history provider | reload, phone, restart |
-| DS-005 | Primary | UC-007 | — | status question for an agent that is not live | `error` / `offline` | `TurnFailureLog.restingStatus` | "not a plain Stopped" |
+| DS-005 | Primary | UC-007 | — | status question for an agent that is not live | `error` / `offline` | display boundaries + `restingStatusOf` (SR-005) | "not a plain Stopped" |
 | DS-006 | Bounded Local | UC-002, UC-010, UC-012 | DS-001 at web fold (`agentStreamMessageProjector`) | TURN_FAILED / ERROR frame | one card, buttons on the latest | web `turnFailureHandler` | one card, live = reload |
 | DS-007 | Primary | UC-004..UC-006, UC-011, UC-013 | — | Continue / Switch and continue click | continue turn started | `FailedTurnContinuation` | one continue, safe for irreversible actions |
 | DS-008 | Primary | UC-013, UC-014 | — | "Switch model" click | `CONTINUE_TURN` with `switch_to` | web picker | switch without Settings; lists only what can run now (RI-1) |
@@ -207,19 +208,19 @@ The second failure is open (no `closed`), late-classified. `CONTINUE_TURN` on th
 ## Primary Execution Spine(s)
 
 - DS-001: `Backend (Codex/Claude/AGY/Grok/native) ERROR event → AgentRun.publishSourceEvents → pipeline → LifecycleStatusEventTransformer (DS-002: TURN_FAILED before the ending ERROR) → AgentRun listeners [TurnFailureRecorder (DS-003), AgentStreamSequence] → mapper / presentation projector → view streams → web fold (DS-006) → failure card`
-- DS-004: `Agent/Team/Org view connect or history page → LocalMemoryRunViewProjectionProvider.readHistory (traces + TurnFailureLog.read) → historyRunEvents (TURN_FAILED before closing its turn) → mapper → snapshot/history frames → web fold (DS-006)`
-- DS-005: `Run list / member row / header status question → owner of that answer (Status census) → TurnFailureLog.restingStatus(memoryDir) → "error" | "offline" → status payload → web status word`
-- DS-007: `Card Continue (or picker) → continueFailedTurn (web) → CONTINUE_TURN on the run's view stream → stream handler: same admission and restore as its SEND_MESSAGE → FailedTurnContinuation.continueTurn → TurnFailureLog.claim → [switch_to: LiveAgentRoots.switchAgentRuntime(agentRunId, {from: failure launch, launch, cause: null, notice})] | [LiveAgentRoots.postNotice(agentRunId, notice)] → root gate → AgentRun.postUserMessage → TURN_STARTED → TurnFailureRecorder appends closed`
-- DS-008: `Card "Switch model" → TurnFailureSwitchPicker: availableAgentRuntimes query + fallbackLaunchSuggestion query → user picks → DS-007 with switch_to`
+- DS-004: `Agent/Team/Org view connect or history page → LocalMemoryRunViewProjectionProvider.readHistory (traces + readTurnFailures) → historyRunEvents (TURN_FAILED before closing its turn) → mapper → snapshot/history frames → web fold (DS-006)`
+- DS-005 (SR-005): `a status sent to a client for an agent that is not live → its display boundary (SR-005 list) → displayedAgentStatus("offline", memoryDir) = restingStatusOf(memoryDir) → "error" | "offline" → status payload → web status word`; a live agent: `activation → TurnFailureRecorder.attach (open failure) → AgentRun.restoreOpenTurnFailure → lifecycle status error until the next TURN_STARTED`
+- DS-007: `Card Continue (or picker) → continueFailedTurn (web) → CONTINUE_TURN on the run's view stream → stream handler: same admission and restore as its SEND_MESSAGE → FailedTurnContinuation.continueTurn → TurnFailureStore.claim → [switch_to: LiveAgentRoots.switchAgentRuntime(agentRunId, {from: failure launch, launch, cause: null, notice})] | [LiveAgentRoots.postNotice(agentRunId, notice)] → root gate → AgentRun.postUserMessage → accepted: TurnFailureStore.markContinued, CONTINUE_TURN_RESULT accepted → TURN_STARTED → TurnFailureRecorder appends closed`
+- DS-008: `Card "Switch model" → TurnFailureSwitchPicker (hosts the product's ChatModelMenu with a catalog filtered to what can run now and the suggestion first): availableAgentRuntimes query + fallbackLaunchSuggestion query → user picks → DS-007 with switch_to`
 
 ## Return Or Event Spine(s)
 
-- DS-003 (at AgentRun event publication): `TURN_FAILED → TurnFailureRecorder.enqueue(TurnFailureLog.appendFailure)`; `TURN_STARTED (turn ≠ open failure) → TurnFailureLog.appendClosed`. The recorder is subscribed before the stream sequence, and DS-002 emits TURN_FAILED before the event that ends the turn, so the write is queued when the sequence asks `whenPersisted` (which now waits for both recorders).
+- DS-003 (at AgentRun event publication): `TURN_FAILED → TurnFailureRecorder.enqueue(TurnFailureStore.appendFailure)`; `TURN_STARTED (turn ≠ open failure) → TurnFailureStore.appendClosed`. The recorder is subscribed before the stream sequence, and DS-002 emits TURN_FAILED before the event that ends the turn, so the write is queued when the sequence asks `whenPersisted` (which now waits for both recorders).
 - Refusal return of DS-007: `FailedTurnContinuation outcome → stream handler → error frame (code, agent_run_id) → web card shows the text, pending ends`.
 
 ## Bounded Local / Internal Spines
 
-- DS-002, attached at DS-001 `LifecycleStatusEventTransformer` (governing owner `AgentTurnLifecycleState`, which holds `AgentTurnFailures`): `observe(event) → ERROR with TURN_TERMINAL evidence (turn T not failed) → failure(T, code, message, error_kind) | ERROR TURN_DIAGNOSTIC → remember last diagnostic of T | ASSISTANT_COMPLETE is_error (T not failed) → failure(T, last diagnostic or content) | ERROR RUNTIME_GLOBAL with an active turn → failure(active turn) | ERROR_CLASSIFIED usage_limit or a later terminal ERROR with usage_limit for a failed T with null kind → re-emit with usage_limit → status error until the next TURN_STARTED`. Remembered turns are bounded (the last 32, as `usage-limit-detector.ts` `HANDLED_TURNS_PER_RUN`).
+- DS-002, attached at DS-001 `LifecycleStatusEventTransformer` (governing owner `AgentTurnLifecycleState`, which holds `AgentTurnFailures`): `observe(event) → ERROR with TURN_TERMINAL evidence (turn T not failed) → failure(T, code, message, error_kind) | ERROR TURN_DIAGNOSTIC → remember last diagnostic of T | ASSISTANT_COMPLETE is_error → T = the lifecycle's active identified turn (the native event carries no turn id, `notifiers.ts:138-151`; it is the turn of the preceding diagnostic `ERROR`); none active: no failure → (T not failed) → failure(T, last diagnostic of T, else the content) | ERROR RUNTIME_GLOBAL with an active turn → failure(active turn) | ERROR_CLASSIFIED usage_limit or a later terminal ERROR with usage_limit for a failed T with null kind → re-emit with usage_limit → status error until the next TURN_STARTED`. Remembered turns are bounded (the last 32, as `usage-limit-detector.ts` `HANDLED_TURNS_PER_RUN`).
 - DS-006, attached at DS-001 and DS-004 web fold: `TURN_FAILED → findOrCreateAIMessage(turn) → upsert one turn_failure segment by turn id → remove that message's error segments with the failure's code → markConversationComplete`; `ERROR turn/terminal → terminalize tool segments, complete, no segment`; buttons shown iff the segment's message is the conversation's last turn, the run is not a peer or application run, and no continue is pending.
 
 ## Spine Narratives (Mandatory)
@@ -228,16 +229,16 @@ The second failure is open (no `closed`), late-classified. `CONTINUE_TURN` on th
 | --- | --- | --- | --- | --- |
 | DS-001 | A runtime's failure becomes one failure event and reaches every client as one card | backend, AgentRun, turn lifecycle, stream, web fold | AgentRun pipeline | redaction (backends), mapping |
 | DS-002 | The turn lifecycle decides once per turn that it failed | turn, error evidence | AgentTurnLifecycleState | error evidence resolver |
-| DS-003 | The failure is stored before its turn is confirmed | failure, log | TurnFailureRecorder | file append (TurnFailureLog) |
+| DS-003 | The failure is stored before its turn is confirmed | failure, log | TurnFailureRecorder | file append (TurnFailureStore) |
 | DS-004 | History replays the failure at its turn | stored turn, failure | history provider | fold of the log |
-| DS-005 | An agent that is not live says Error while its failure is open | status answer | each census owner, rule in TurnFailureLog | memory directory of the agent |
+| DS-005 | An agent that is not live says Error while its failure is open | status answer | each display boundary, rule in `turn-failure-records.ts` | memory directory of the agent |
 | DS-006 | The web keeps one card per failed turn | AI message, segment | web fold | i18n texts |
 | DS-007 | Continue claims the failure, optionally switches, then posts the notice | failure, root, notice | FailedTurnContinuation | notice builder, live-root lookup |
 | DS-008 | The picker offers what can run now and a suggestion | runtimes, models | web picker | runtime reading, chooser |
 
 ## Spine Actors / Main-Line Nodes
 
-Backend converters; `AgentRun`; `AgentTurnLifecycleState`/`AgentTurnFailures`; `TurnFailureRecorder`; `TurnFailureLog`; `AgentStreamSequence`; `AgentRunEventMessageMapper`; presentation adapter/projector; history provider; stream handlers (agent, team, org); `FailedTurnContinuation`; `LiveAgentRoots`; roots (standalone, team); web fold, card, picker, `continueFailedTurn`.
+Backend converters; `AgentRun`; `AgentTurnLifecycleState`/`AgentTurnFailures`; `TurnFailureRecorder`; `TurnFailureStore`, `turn-failure-records.ts`; `AgentStreamSequence`; `AgentRunEventMessageMapper`; presentation adapter/projector; history provider; stream handlers (agent, team, org); `FailedTurnContinuation`; `LiveAgentRoots`; roots (standalone, team); web fold, card, picker, `continueFailedTurn`.
 
 ## Ownership Map
 
@@ -248,12 +249,7 @@ Backend converters; `AgentRun`; `AgentTurnLifecycleState`/`AgentTurnFailures`; `
 - Publishes to: TURN_FAILED (through `LifecycleStatusEventTransformer`, the pipeline's output).
 - Used by: DS-002. Does not own: storing (recorder), rendering (web).
 
-**`TurnFailureLog`** (new, `agent-execution/turn-failures/turn-failure-log.ts`, one per process from the composition root)
-- Decides: the fold (latest line per turn; open = latest failure without `closed`); `restingStatus(memoryDir)`; claims (`claim(runId, turnId)` true once while open and unclaimed; `release`).
-- Holds or writes: `<memoryDir>/turn_failures.jsonl` (append, per-run serialized); in-memory claims keyed `runId:turnId`.
-- Creates/Starts: none.
-- Publishes to: none.
-- Used by: DS-003, DS-004, DS-005, DS-007. Does not own: when a turn fails (lifecycle state), what the notice says (notice builder).
+**`TurnFailureLog`** — superseded by SR-005: split into `turn-failure-records.ts` (stateless reads) and `TurnFailureStore` (writes and claims).
 
 **`TurnFailureRecorder`** (new, `turn-failure-recorder.ts`) — a run resource like the memory recorder.
 - Decides: which run events are written (TURN_FAILED; TURN_STARTED of another turn while one is open).
@@ -289,7 +285,7 @@ Not stored twice: the row's own text stays as today; the full text is assembled 
 
 **Stream handlers** (agent, team, org) — After: `CONTINUE_TURN` gets the admission and restore of their `SEND_MESSAGE` (team: `postToMember` checks, `restoreForInput`, `showCurrentMode`; org: `agent-org-stream-handler.ts:152-184`; agent: `resolveCommandReadyAgentRun`), refuse peer rows (DEC-014), then `FailedTurnContinuation.continueTurn`, then send the refusal frame if any. Standalone's logic lives in `continue-turn-command.ts`.
 
-**Status census owners** — After: where each answered `offline` for an agent that is not live, it answers `TurnFailureLog.restingStatus(memoryDir)`: `agent-run-status-projection-service.ts:53-98` (memory dir: metadata's, or `getStandaloneLocation` for the sync list), `configured-agent-execution-handle.ts:128`, `flat-team-agent-execution-handle.ts:64`, `flat-team-execution-manager.ts:385`, `team-leaf-agent-statuses.ts:20`, `stored-team-package-snapshot.ts:15`, `org-view-composition.ts:46`, `agent-stream-members.ts:43`. `run-status-service.ts:51` (`OFFLINE` for an agent nobody answered) is left: it is the answer for a run no root answers, read for peer runs.
+**Status census owners** — superseded by SR-005 (display boundaries; see the end of this document).
 
 **Web** — `turnFailureHandler.ts` (DS-006), `TurnFailureSegment.vue` (card), `TurnFailureSwitchPicker.vue` (DS-008), `continueFailedTurn.ts` (send on the run's stream; pending state by turn id; refusal text).
 
@@ -316,7 +312,7 @@ Not stored twice: the row's own text stays as today; the full text is assembled 
 | Decide a turn ended by error | `TURN_TERMINAL`, `observeTurnTerminal`, `is_error` | server src | `agent-turn-lifecycle-state.ts:322-337` | Extend | — |
 | Store per-run records | `attachToRun`, `whenPersisted`, `ExternalRuntimeMemoryWriter` | server src | memory recorder (external runtimes only), work journal | Create New (recorder beside them) | the memory recorder writes the agent's memory for external runtimes only; a failure is a platform record for every runtime and must stay out of the agent's memory and its readers (search, journal, hand-over) |
 | Status of a not-live agent | `status: "offline"`, `lastKnownStatus` | server src | census list | Extend each site with one rule | — |
-| Continue message | `CONTINUE_TEXT`, `presentAsNotice` | server src | `usage-limit-switch-listener.ts:43,119-132`, `post-as-notice.ts` | Reuse metadata/options; own text | Model Routing's text stays (REQ-008) |
+| Continue message | `CONTINUE_TEXT`, `presentAsNotice` | server src | `usage-limit-switch-listener.ts:43,119-132`, `post-as-notice.ts` | Reuse metadata/options; the text moves to one shared constant (SR-004, RI-7) | — |
 | Switch a live agent | `switchAgentRuntime`, `placeOf` | server src | `run-runtime-switcher.ts`, roots | Extend (nullable cause, post) | — |
 | Choices and suggestion | `blocked`, `fallbackLaunch`, `availableAgentRuntimes` | server, web | report, chooser, web query | Reuse; one new query | — |
 | Error card UI | `ErrorSegment`, `type === 'error'` | web components | `ErrorSegment.vue` | Create `TurnFailureSegment.vue` with ErrorSegment's styles | buttons, guidance, picker |
@@ -336,10 +332,10 @@ Not stored twice: the row's own text stays as today; the full text is assembled 
 | --- | --- | --- | --- | --- | --- |
 | 1 | "A turn ended by an error" | `AgentTurnLifecycleState` (status, turn end); a new recorder could also decide it from ERRORs | One owner | lifecycle state; the recorder only stores TURN_FAILED | recorder reads events, decides nothing about failure |
 | 1 | "Which errors are terminal" | `resolveAgentRunErrorEvidence` | One owner | reused | — |
-| 1 | Not-live agent status | nine sites | One rule | `TurnFailureLog.restingStatus`; sites call it | each site's literal `offline` becomes the call |
+| 1 | Not-live agent status shown to a client | display boundaries (SR-005 list) | One rule | `displayedAgentStatus` in `turn-failure-records.ts`; boundaries call it; internal status stays `offline` = not live | each boundary's `offline` passes through the rule |
 | 1 | Live root lookup for an agent | `RunRuntimeSwitcher` and the continuation | One owner | `LiveAgentRoots` | continuation uses it |
-| 1 | Continue notice text | listener's `CONTINUE_TEXT`, new builder | Separate owners | Model Routing's text is preserved behavior (REQ-008, `usage-limit-switch-listener.ts:43`); ours adds the error and request (REQ-006). A change to Model Routing's wording must not change ours | none |
-| 1 | One continue per failure | stream dedupe (`agent-run-command-registry.ts:30-37`, by message id, standalone only), the claim | One owner | the claim in `TurnFailureLog` | the continue uses a fresh message id |
+| 1 | Continue notice text | listener's `CONTINUE_TEXT`, new builder | One owner (SR-004) | the user decided one sentence for both (RI-7) | `CONTINUE_TEXT` moves to `continue-notice-text.ts`; both builders import it |
+| 1 | One continue per failure | stream dedupe (`agent-run-command-registry.ts:30-37`, by message id, standalone only), the claim, Model Routing's listener (`usage-limit-switch-listener.ts:119-140`, found by ARCH-REV-001 AR-002) | One owner (SR-005) | `TurnFailureStore.claim` for the user's Continue and Model Routing's continue alike (DEC-016) | the listener claims before it asks for a model |
 | 1 | Reset time | Model Routing's `noFallbackText` (UTC text), card (local time) | Separate owners | different readers and formats (DEC-006 local time); both read `blocked.until` from the one reading | none |
 | 2 | re-check of the two "separate" verdicts | — | unchanged | reasons cite code | — |
 
@@ -347,7 +343,7 @@ Not stored twice: the row's own text stays as today; the full text is assembled 
 
 | Boundary | Encapsulates | Callers | Forbidden Bypass |
 | --- | --- | --- | --- |
-| `TurnFailureLog` | file format, fold, claims | recorder, history provider, census sites, continuation | reading `turn_failures.jsonl` elsewhere |
+| `turn-failure-records.ts` (read functions) and `TurnFailureStore` (writes, claims) | file format, fold, claims | readers: history provider, display boundaries; store: recorder, continuation, Model Routing listener | reading or writing `turn_failures.jsonl` elsewhere |
 | `FailedTurnContinuation` | claim, notice, switch/post order | three stream handlers | a handler posting a notice or claiming itself |
 | `LiveAgentRoots` | root lookup per kind | continuation, usage-limit listener | calling a root's internals (`memberSwitch`, handles) |
 
@@ -356,10 +352,11 @@ Not stored twice: the row's own text stays as today; the full text is assembled 
 | From | To | Used By | Rule |
 | --- | --- | --- | --- |
 | `agent-execution/events/processors/lifecycle-status/*` | `agent-execution/domain/agent-run-event.ts`, `agent-run-error-evidence.ts` | DS-002 | Allowed |
-| `agent-execution/turn-failures/*` | `agent-execution/domain/*`, `agent-memory/services/agent-memory-service.ts` (turn traces), `agent-collaboration/execution/services/live-agent-roots.ts` (types) | DS-003, DS-007 | Allowed |
+| `agent-execution/turn-failures/*` | `agent-execution/domain/*`, `agent-collaboration/execution/services/live-agent-roots.ts` (types) | DS-003, DS-007 | Allowed |
+| `run-events/listeners/usage-limit-switch-listener.ts` | `agent-execution/turn-failures/turn-failure-store.ts` (type, passed in) | DS-007 (DEC-016) | Allowed (run-events already depends on agent-execution) |
 | `agent-execution/services/agent-run-resource-manager.ts` | `agent-execution/turn-failures/turn-failure-recorder.ts` (type) | DS-003 | Allowed |
 | `run-history/projection/providers/local-memory-run-view-projection-provider.ts` | `agent-execution/turn-failures/turn-failure-log.ts` | DS-004 | Allowed (run-history already depends on agent-execution, e.g. `history-run-events.ts:1`) |
-| census sites (agent-team-execution, agent-collaboration, agent-org-execution, services/agent-streaming) | `turn-failure-log.ts` | DS-005 | Allowed |
+| display boundaries (SR-005 list: agent-execution/services, run-history, agent-team-execution, agent-org-execution, services/agent-streaming, remote-collaboration, projects) | `agent-execution/turn-failures/turn-failure-records.ts` (plain functions) | DS-005 | Allowed |
 | `services/agent-streaming/*` | `agent-execution/turn-failures/failed-turn-continuation.ts` | DS-007 | Allowed |
 | `compositions/*` | all above | wiring | Allowed |
 | `agent-execution/turn-failures/*` | `services/agent-streaming/*`, `agent-team-execution/*`, `standalone-agent-run-root/*` | — | Forbidden (roots reached only through `LiveAgentRoot`) |
@@ -379,7 +376,7 @@ Before handing implementation back, the implementer compares the base and branch
 
 | Interface | Subject | Responsibility | Identity Shape |
 | --- | --- | --- | --- |
-| `TurnFailureLog.read(memoryDir)` / `appendFailure(memoryDir, f)` / `appendClosed(memoryDir, turnId)` / `restingStatus(memoryDir)` / `claim(runId, memoryDir, turnId)` / `release(runId, turnId)` | one run's failures | store and rules | memory dir (+ run id for claims) |
+| `readTurnFailures(memoryDir)` / `restingStatusOf(memoryDir)` / `displayedAgentStatus(status, memoryDir)` (sync, plain functions); `TurnFailureStore.appendFailure` / `appendClosed` / `markContinued` / `claim(runId, turnId)` / `claimOpen(runId)` / `release` (instance) | one run's failures | reads; writes and claims | memory dir; run id (+ turn id) | SR-005 split (AR-009) |
 | `FailedTurnContinuation.continueTurn({agentRunId, memoryDir, turnId, switchTo})` | one agent run | continue | agent run id + turn id |
 | `LiveAgentRoots.switchAgentRuntime(agentRunId, request)`, `postNotice(agentRunId, notice)` | the agent's live root | act in its gate | agent run id |
 | `CONTINUE_TURN` | agent run in the stream's view | command | `agent_run_id` (team/org) + `turn_id` |
@@ -410,7 +407,8 @@ Server (`autobyteus-server-ts/src/`):
 | `agent-execution/events/processors/lifecycle-status/agent-turn-failures.ts` | Add | DS-002 rules |
 | `agent-execution/events/processors/lifecycle-status/agent-turn-lifecycle-state.ts` | Modify | hold `AgentTurnFailures`; status error on failure |
 | `agent-execution/events/processors/lifecycle-status/lifecycle-status-event-transformer.ts` | Modify | emit TURN_FAILED before its triggering event |
-| `agent-execution/turn-failures/turn-failure-log.ts` | Add | file, fold, resting status, claims |
+| `agent-execution/turn-failures/turn-failure-records.ts` | Add | record types, sync fold, `restingStatusOf`, `displayedAgentStatus` (SR-005) |
+| `agent-execution/turn-failures/turn-failure-store.ts` | Add | per-run write queue, appends, claims (SR-005) |
 | `agent-execution/turn-failures/turn-failure-recorder.ts` | Add | per-run writer |
 | `agent-execution/turn-failures/failed-turn-continuation.ts` | Add | DS-007 |
 | `agent-execution/turn-failures/continue-notice.ts` | Add | notice |
@@ -434,7 +432,7 @@ Server (`autobyteus-server-ts/src/`):
 | `run-history/domain/runtime-selection-rule.ts` | Modify | `inPlaceSwitchLaunchSource(cause \| null)` |
 | `agent-team-execution/services/team-member-runtime-switch.ts`, `team-member-runtime-switch-committer.ts` | Modify | nullable cause passes through |
 | `run-events/listeners/usage-limit-switch-listener.ts` | Modify (types only) | — |
-| census sites (8 files listed in Ownership Map) | Modify | resting status |
+| display boundaries (SR-005 list) | Modify | `displayedAgentStatus` |
 | `api/graphql/types/fallback-launch-suggestion.ts` (+ schema registration) | Add | suggestion query |
 | `agent-execution/domain/continue-notice-text.ts` | Add | shared `CONTINUE_TEXT` (SR-004) |
 | `run-events/listeners/usage-limit-switch-listener.ts` | Modify | reads the shared `CONTINUE_TEXT` |
@@ -456,7 +454,7 @@ Docs: `autobyteus-server-ts/docs/design/agent_websocket_streaming_protocol.md`, 
 
 ## Applied Patterns
 
-Observer (run events → recorder), Adapter (`live-agent-root-of.ts`), Repository-like store (`TurnFailureLog`).
+Observer (run events → recorder), Adapter (`live-agent-root-of.ts`), Repository-like store (`TurnFailureStore`).
 
 ## Legacy Removal Policy (Mandatory)
 
@@ -491,8 +489,8 @@ Observer (run events → recorder), Adapter (`live-agent-root-of.ts`), Repositor
 
 1. Rename the switch primitive and `LiveAgentRoots`; nullable cause; tests renamed and green (no behavior change; UL suite).
 2. Domain event and `AgentTurnFailures` + transformer; unit tests per shape (Codex three errors, Claude late classification, native diagnostic + `is_error`, runtime-global).
-3. `TurnFailureLog`, recorder, resource order and `whenPersisted`; history replay. PRB-001/PRB-002 turn green for the snapshot and history.
-4. Census sites → resting status.
+3. `turn-failure-records.ts`, `TurnFailureStore`, recorder, resource order and `whenPersisted`; history replay. PRB-001/PRB-002 turn green for the snapshot and history.
+4. Display boundaries → `displayedAgentStatus`; activation restores an open failure; web `isActive` from liveness (SR-005).
 5. Continuation, notice (shared `CONTINUE_TEXT`; Model Routing's tests and run_events.md R-10 updated), `CONTINUE_TURN` on three streams, suggestion query.
 5a. Native runtime keeps a failed call's input (assembler order; provider sequence tests); AC-007, AC-017.
 5b. Input `preface`: rule, row payloads, both trace writers, `RawTraceItem`, replay, presentation pass-through, web toggle on `UserMessage` and `SystemTaskNotificationSegment`; AC-016.
@@ -509,7 +507,7 @@ Observer (run events → recorder), Adapter (`live-agent-root-of.ts`), Repositor
 
 - Turn-end rendering change in the web for every runtime (regression lesson): walk Claude (same turn across compaction), Codex (new turn id) and native, live and after reload (Guidance).
 - A census site whose memory directory is not at hand (escalation trigger).
-- Native `is_error` and turn id on the run event (escalation trigger).
+- Native `is_error` on the run event (escalation trigger); its turn is the lifecycle's active turn (DS-002, SR-005).
 
 ## Design Walk (Mandatory)
 
@@ -542,3 +540,95 @@ Observer (run events → recorder), Adapter (`live-agent-root-of.ts`), Repositor
 - Census before changing the web rule (design-cases 34/41): `grep -rn "type === 'error'\|handleError\|markConversationComplete\|isComplete = true" autobyteus-web` and walk each reader with Codex, Claude (compaction mid-turn) and native shapes, live and after a reload; `grep foldAgentFrames(` for folds into an open context.
 - Confirm the memory recorder, work journal updater, token usage transformers, usage-limit detector and the application projector ignore `TURN_FAILED` (switch statements without effect on unknown types).
 - Each new owner gets unit tests; the built-server E2E (UL suite style) covers AC-001..AC-015 with scripted Codex and a scripted fallback model.
+
+## SR-005 revision: answers to architecture review ARCH-REV-001 (authoritative where it differs from the sections above)
+
+### Status: one rule, applied at the display boundaries (AR-001, AR-004, AR-009)
+
+**The rule.** Internally, `offline` keeps meaning "not live". Every reader that acts on liveness stays unchanged: `ConfiguredAgentExecutionHandle.getStatusSnapshot` (`configured-agent-execution-handle.ts:128`), which `hasOpenExecutionWork` (`:122-125`) and `RunningAgents.statusesOf` (`running-agents.ts:47-48`) read; the command overlays (`configured-agent-status-overlay.ts:16`, `member-command-status-overlay-store.ts:24`); and `run-status-service.ts:49,51`. Only where a not-live agent's status is **sent to a client** does `offline` pass through `displayedAgentStatus(status, memoryDir)`: `status === "offline" ? restingStatusOf(memoryDir) : status`. `restingStatusOf` answers `error` while the latest failure is neither `continued` nor `closed`. This supersedes the SR-003 census, which changed internal handles and would have counted a stopped, failed member as open work (`hasOpenExecutionWork`) and as running (`running-agents.ts:48`).
+
+**Display boundaries.** Census by the value `"offline"`, not only the literal; each with how it gets the memory directory. All reads are synchronous plain-function calls (`turn-failure-records.ts`, `fs.readFileSync` of a small file):
+
+| Boundary | What reaches the client | Memory directory |
+| --- | --- | --- |
+| `AgentRunStatusProjectionService.fromMetadataFallback` (`agent-run-status-projection-service.ts:53-98`) | standalone run lists, stream connect status, command acks | the metadata's `memoryDir`; the synchronous catalog list: `AgentMemoryLocationService.getStandaloneLocation(runId)` |
+| `agent-run-history-service.ts:216` (terminated, not live) | run list row | the same standalone location |
+| `team-run-history-service.ts:222-223` (members of a stopped Team) | Team member rows | `AgentRunMemoryLocator.getMemoryDir(placement, agentRunId)` over the stored tree |
+| the Team view's member status list (`team-leaf-agent-statuses.ts:20`, `stored-team-package-snapshot.ts:15`) | Team view snapshot (live or stopped Team) | the member's handle (its run config) or the locator |
+| `org-view-composition.ts:46` | Org unit rows | the locator |
+| `agent-stream-members.ts:43` | a not-live member's own stream | the member's location |
+| a run's own `offline` status frame when it ends: `AgentStreamSequence` (agent stream) and `CollaborationAgentPresentationAdapter` (Team/Org member frames) | the live frame as the run stops | the run's `config.memoryDir` |
+| `remote-run-view-provider.ts:140`, `team-run-agent-access.ts:87` | a peer node's view of this node's runs | the location on this node |
+| `task-root-view-builder.ts:39` (open Task, worker not live) | Project task root views | the worker's root agent location (resolver); a closed Task stays `offline` (DEC-018) |
+
+Live side (MP-001, restart-resume): when `AgentRunResourceManager.attach` attaches the `TurnFailureRecorder`, before the run takes input, the recorder returns the run's open failure (read at attach, as it already does). The resource manager then calls `AgentRun.restoreOpenTurnFailure(turnId)`. The lifecycle state marks that turn failed and answers `error` until the next `TURN_STARTED`.
+
+Web: `runStatusOf` (`autobyteus-web/stores/runHistoryReadModel.ts:99-108`) no longer derives `isActive` from `Error`. `isActive` comes from liveness: the server's `isActive` on list items, the context's live stream for an open run. That holds at its callers `runHistoryReadModel.ts:234-262` and `utils/runListProjection.ts:63,99`. So a stopped failed run keeps Archive and Delete (`RunDefinitionGroups.vue:87-130`) and "archive older" (`useRunListArchiveOlder.ts:12`). The Settings badge gets its `error` state in `RunSubjectHeader.vue` and `ExistingRunSettings.vue:254-284` (VIS-015).
+
+Cost: one small-file read per not-live agent row per status answer (a few lines per failed turn), so N reads for a list of N rows. Old runs have no file: one failed `stat`.
+
+### Failure records: reads and the store (AR-009)
+
+- `turn-failure-records.ts`: record types; `readTurnFailures(memoryDir)` (sync fold); `restingStatusOf(memoryDir)`; `displayedAgentStatus(status, memoryDir)`. Imported by every reader; holds no state.
+- `TurnFailureStore` (one instance, built in the composition root and passed to the `TurnFailureRecorder`, `FailedTurnContinuation` and `UsageLimitSwitchListener`): a per-run write queue; `appendFailure`, `appendClosed`, `markContinued`; claims `claim(runId, turnId)`, `claimOpen(runId)` (the run's open failure, for Model Routing, whose event carries no turn id) and `release`. A claim first awaits the run's write queue, so a just-emitted failure is visible to it.
+
+### One continue per failure, two continuers (AR-002, DEC-016)
+
+`UsageLimitSwitchListener.switchRun` calls `store.claimOpen(agentRunId)` before it asks the chooser.
+- If the claim fails (the user's Continue already claimed), it does nothing for this failure and logs that.
+- On a `switched` outcome its root's post was accepted: `markContinued`.
+- On `not_quiet` it keeps the claim while it waits for the next idle.
+- On `no_fallback` it releases (Continue works, R-18, UC-009); on `failed` or `already_switched` it releases.
+
+A user click while the claim is held gets `already_continued`. Model Routing's choices, its switch and its texts are unchanged.
+
+### Native failure turn (AR-003)
+
+Decided in DS-002: the native `ASSISTANT_COMPLETE {is_error}` belongs to the lifecycle's active identified turn. That is the turn of the preceding diagnostic `ERROR`, which carries `turn_id`.
+
+### The one rule covers inter-agent messages (AR-005)
+
+- The rule lives in one function in autobyteus-ts, `prefaceShownWithInput(fields: { recordAsNotice?: boolean; originalContent: string | null })` (`platform-input-preface-metadata.ts`). Both input shapes call it: the server's live row with `AgentRunPreface` (`recordAsNotice`, row message present), and native ingest with `PlatformInputPreface`. The shown text is `AgentRunPreface.text`, or `PlatformInputPreface.content`.
+- `INTER_AGENT_MESSAGE` is added to DS-009 everywhere `USER_MESSAGE` is: its row payload `preface` (`agent-run-input-rows.ts:51-56`), the accumulator's agent branch (`runtime-memory-event-accumulator.ts:79-103`), native `ingestUserMessage` with its sender (`memory-ingest-input-processor.ts:66-70`), replay, the presentation adapter and projector, and the web's inter-agent message row.
+
+### Refusal and success contract (AR-006)
+
+Covered in the Data Contract: one `CONTINUE_TURN_RESULT` with `outcome`, and the `continued` line. The continuation's outcomes map one to one:
+- claim lost, or `continued` → `already_continued`;
+- no open failure → `not_continuable`;
+- R-12 → `already_switched`;
+- switch refused → `switch_refused` with its reason;
+- restore refused or post not accepted → `not_accepted` (claim released);
+- switch committed but post not accepted → `switched_not_continued` (claim released; DEC-017).
+
+### The suggestion (AR-007, AR-008)
+
+- One chooser method, one binding: the resolver reads the existing `PROCESS_FALLBACK_LAUNCH` port (`launch-preferences/launch-fallback-ports.ts`), which `startSwitching` binds at every studio start before the server listens (`run-events-composition.ts:143-148`, `build-studio-server.ts:334`).
+- The port adds `isFallbackLaunchConfigured()`. An unconfigured port makes the resolver throw "Model suggestions are not available on this server.", like `routing()` in `model-routing.ts`. So a missing binding fails loudly, and `null` keeps meaning "nothing fits". Principle 13's conditions hold: bound before listening, loud when missing, no cycle.
+- `FallbackChooser.fallbackLaunch(agentDefinitionId, withNodeFallback, exclude: Launch | null)` removes `exclude` from `usable` before `historyPick` and `nodeFallbackPick`. The port forwards it. Delegation (`collaborator-launch-resolver.ts`) passes `null`. The resolver passes the failed launch.
+
+### Native request with a kept input (residual risk)
+
+The request rendering merges adjacent user messages in one place for every provider. `LlmRequestAssembler.buildRequestPackage` joins their text with a blank line and concatenates their media, in the request only; the working context is unchanged. Validation adds one real provider request with that sequence.
+
+### Added and changed files (beyond the mapping above)
+
+`turn-failure-records.ts`, `turn-failure-store.ts` (Add; they replace `turn-failure-log.ts`); `agent-run.ts`, `agent-turn-lifecycle-state.ts` (`restoreOpenTurnFailure`); `agent-run-resource-manager.ts` (attach order); the display boundaries in the table; `usage-limit-switch-listener.ts`, `run-events-composition.ts` (claim, store passed in); `model-routing/services/fallback-chooser.ts`, `launch-preferences/launch-fallback-ports.ts`, `agent-collaboration/collaborators/collaborator-launch-resolver.ts` (`exclude`); `agent-execution/input/agent-run-input-rows.ts` (`INTER_AGENT_MESSAGE` preface); autobyteus-ts `platform-input-preface-metadata.ts`, `llm-request-assembler.ts` (merge); web `stores/runHistoryReadModel.ts`, `utils/runListProjection.ts`, `components/run-settings/RunSubjectHeader.vue`, `ExistingRunSettings.vue`, the inter-agent message row, and `continueFailedTurn.ts` (`CONTINUE_TURN_RESULT`).
+
+### SR-005 walk
+
+| Walk | Result | What changed |
+| --- | --- | --- |
+| MP-001 restart: failed run restored live | Fixed | attach restores the open failure → `error` until the next turn |
+| Stopped standalone run in the list (terminated) | Fixed | `agent-run-history-service.ts:216` uses the rule |
+| Stopped Team, member rows; member stopped while its Team lives (U-001 candidate) | Fixed | team history and Team view statuses; the run's ending frame |
+| Stopped failed member: open work, running agents, overlays | Pass | internal `offline` unchanged |
+| Web: stopped failed run's actions | Fixed | `isActive` from liveness |
+| MP-002 Continue during the router window | Fixed | listener claims first → user gets "Already continued."; `no_fallback` releases |
+| Late classification: user clicked first | Pass | listener skips; a repeated limit is switched as a new failure |
+| UC-011 loser after the winner's turn started | Fixed | `continued` → "Already continued." |
+| Native provider failure | Fixed | the active turn is the failure's turn |
+| MP-003 hand-over on a teammate's message | Fixed | `INTER_AGENT_MESSAGE` in DS-009 |
+| MP-004 key error, Switch model suggestion | Fixed | `exclude` before the picks |
+| Overlap: one continue | Pass | one claim for both continuers |
+| Dependencies | Pass | new edges: the listener → `turn-failure-store.ts` (type); the display boundaries → `turn-failure-records.ts`; no new module pair (run-events, run-history, agent-team-execution, agent-org-execution, remote-collaboration and projects already depend on agent-execution) |

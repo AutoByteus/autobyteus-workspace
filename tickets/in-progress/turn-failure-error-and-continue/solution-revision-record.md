@@ -8,6 +8,7 @@
 | SR-002 | Requirements | The user's added scope (Task comment, 2026-12-09: switch in place from the failure); two cuts told to the user during design | N/A | Approved (SR-001) | Approved | UC-003, UC-004, UC-013, UC-014; REQ-001, REQ-003, REQ-009, REQ-010; AC-011..AC-015; QR-002; DEC-004, DEC-010..DEC-014 | Approved within the direction; design continues on SR-002 |
 | SR-003 | Design | Architecture design on SR-002 | N/A | Design not started | Design Ready | UC-001..UC-014 (design); U-001 narrowed, U-002/U-003 closed | Large / High; architecture review next |
 | SR-004 | Requirements + Design | The user's Product review decisions (RI-1, RI-5, RI-6, RI-7, Q-1) and "yes one rule" | N/A | Approved SR-002; design SR-003 | Approved; design Ready | UC-006, UC-015; REQ-003, REQ-006, REQ-008, REQ-009, REQ-011; AC-004, AC-006, AC-007, AC-012, AC-016, AC-017; DEC-013, DEC-015 | Large / High; review after the Product result |
+| SR-005 | Requirements + Design | Architecture review ARCH-REV-001 (Fail, Design Impact, AR-001..AR-011) | AR-001..AR-011 | SR-004 under review | Design Ready (SR-005) | REQ-004, REQ-007, REQ-010, REQ-011; UC-013 text; DEC-016..DEC-018; design SR-005 section | Large / High; back to architecture review |
 
 ## Revision Entries
 
@@ -87,3 +88,13 @@
 - Classification: `task_size` Large, `architectural_risk` High (unchanged; adds a stored trace field, the native request order, and a shared notice text)
 - Handoff: to `/architecture_reviewer` once the Product Team returns its approved result (supplement approval must be current)
 - Note (2026-12-10): the Product UI/UX spec is `Approved` and integrated (design `0ac618ab`, fixes `dfc70df0`); its final path is recorded in the requirements and design. Supplement approval is current; the package goes to architecture review.
+
+### SR-005 — Answers to ARCH-REV-001
+
+- Phase: Design (Design Impact), with three decisions within the direction (DEC-016 Model Routing's claim order, DEC-017 one added error text, DEC-018 a closed Task's worker stays offline) and stale requirements text fixed (AR-010)
+- Triggering evidence: `design-review-report.md` (ARCH-REV-001, Fail, 8.5/10); verified in code (`running-agents.ts:47-48`, `configured-agent-execution-handle.ts:122-128`, the overlays, `agent-run-history-service.ts:216`, `team-run-history-service.ts:222-223`, `run-event-types.ts:7-17` (no turn id), `launch-fallback-ports.ts`, `model-routing.ts:10-16`)
+- Prior status: SR-004 design under review; current: design Ready (SR-005)
+- Intended behavior changed: No (REQ-004/REQ-007/REQ-010/REQ-011 now reached where they were not). The DEC-016 interaction is new because Continue is new; DEC-017 adds one error text
+- Approval: within the direction; the user is informed of DEC-016 and DEC-017
+- Classification: `Large` / `High`
+- Handoff: `/architecture_reviewer`
