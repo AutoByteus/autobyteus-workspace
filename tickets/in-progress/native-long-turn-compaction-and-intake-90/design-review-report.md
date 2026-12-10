@@ -2,18 +2,18 @@
 
 ## Review Round Meta
 
-- Upstream Requirements Doc: `requirements-doc.md` (SR-002, Approved; unchanged in SR-003 and SR-004)
+- Upstream Requirements Doc: `requirements-doc.md` (SR-002, Approved; unchanged in SR-003..SR-005)
 - Upstream Investigation Notes: `investigation-notes.md`
-- Upstream Solution Revision Record: `solution-revision-record.md` (SR-003, SR-004 entries)
-- Reviewed Design Spec: `design-spec.md` at commit `dba0d30f8d` (SR-004)
-- Supplemental Task Artifacts Reviewed: `probes/calibrated-plan.ts`, `probes/plan-at-failure.ts`, `probes/thinking-probe.ts`, `probes/estimate.ts` (read in round 1, unchanged; not re-run: they need the private designer snapshot), `follow-ups.md` (FU-001), `handoff.md`
-- Relevant Solution Revision IDs: `SR-001`..`SR-004`
+- Upstream Solution Revision Record: `solution-revision-record.md` (SR-003..SR-005 entries)
+- Reviewed Design Spec: `design-spec.md` at commit `7206efb11c` (SR-005). Line references to the spec in the prior-findings table are to `dba0d30f8d`; at `7206efb11c` lines after `:217` move by 6 and after `:589` by 8.
+- Supplemental Task Artifacts Reviewed: `probes/calibrated-plan.ts`, `probes/plan-at-failure.ts`, `probes/thinking-probe.ts`, `probes/estimate.ts`, `implementation-handoff.md` (IR-001, Important Assumptions and Known Risks) (probes read in round 1, unchanged; not re-run: they need the private designer snapshot), `follow-ups.md` (FU-001), `handoff.md`
+- Relevant Solution Revision IDs: `SR-001`..`SR-005`
 - Architecture Review Revision Record: `architecture-review-revision-record.md`
-- Current Architecture Review Revision ID: `ARCH-REV-003`
-- Current Review Round: `3`
-- Trigger: Solution Designer's SR-004 revision for ARCH-REV-002
-- Prior Review Round Reviewed: `ARCH-REV-002` (Fail, 9.8)
-- Latest Authoritative Round: `ARCH-REV-003`
+- Current Architecture Review Revision ID: `ARCH-REV-004`
+- Current Review Round: `4`
+- Trigger: Solution Designer's SR-005 revision (from the implementation's IR-001 report), after the ARCH-REV-003 pass
+- Prior Review Round Reviewed: `ARCH-REV-003` (Pass, 10)
+- Latest Authoritative Round: `ARCH-REV-004`
 - Current-State Evidence Basis: worktree code at base `0d5ff8db68` (unchanged since round 1); the autobyteus-83 branch diff read in round 1; the round-1 module graph of `autobyteus-ts/src` (`/tmp/ar90/graph.cjs`, `ts2.json`), reused because the base is unchanged.
 
 ## Routing Classification Review
@@ -26,7 +26,7 @@
 
 ## Review Order And Weight
 
-Round 3: AR-010 and AR-011 rechecked against the SR-004 diff (`git diff 5818d6ab25 dba0d30f8d`: DS-005 media clause, DS-003/DS-004 facade calls, executor and `MemoryManager` interface rows, two walk rows), and the second-refusal path walked again against the coordinator's `retireTurn` (`memory-manager-compaction-coordinator.ts:298-308`). Rounds 1-2: prior findings first (AR-001..AR-009), each checked against the current spec and the code at its lines; then the SR-003 additions (executor abort handling, root-shutdown cancel, per-shape acceptance, media on the resend, the runner's resend count). Most time went to the offer lifecycle against the server's termination paths, and to the size-refusal path end to end.
+Round 4: the SR-005 diff (`git diff 3c3c1dc497 7206efb11c -- design-spec.md`): the `partial` plan shape and its acceptance rule, the finalized-size correction, and the three accepted implementation decisions, checked against the implemented summary port (`llm-phase-summary-port.ts`, 175 lines on the branch), the summarizer's cached-mode gate (`compaction-summarizer.ts:46`), the transcript renderer (`compaction-conversation-history-renderer.ts`) and the cached instruction (`compaction-summary-prompt.ts:15`). Round 3: AR-010 and AR-011 rechecked against the SR-004 diff (`git diff 5818d6ab25 dba0d30f8d`: DS-005 media clause, DS-003/DS-004 facade calls, executor and `MemoryManager` interface rows, two walk rows), and the second-refusal path walked again against the coordinator's `retireTurn` (`memory-manager-compaction-coordinator.ts:298-308`). Rounds 1-2: prior findings first (AR-001..AR-009), each checked against the current spec and the code at its lines; then the SR-003 additions (executor abort handling, root-shutdown cancel, per-shape acceptance, media on the resend, the runner's resend count). Most time went to the offer lifecycle against the server's termination paths, and to the size-refusal path end to end.
 
 ## Use Cases And Behavior Basis
 
@@ -198,9 +198,16 @@ Empty indirection check: `Pass`.
 | --- | --- | --- | --- | --- | --- |
 | Boundary order, calibration, two messages, size refusal | Yes | Pass | Pass | Pass | — |
 
+## SR-005 Check (Round 4)
+
+- **`partial` shape (REQ-005, REQ-006, REQ-007; UC-005).** The gap is real: the transcript request is checked against the agent's own input budget (`llm-phase-summary-port.ts`, `requestTranscriptSummary`: calibrated estimate > `capacity.inputBudget` → `input_budget_exceeded`), the summarizer is the agent's own LLM (so the planner's `inputBudgetTokens` is the right bound), and user/assistant text renders in full (`compaction-conversation-history-renderer.ts`, `maxChars: null`), so a retry on the same history fails the same way. The rule has one owner (the planner), uses only the planning budget and the summary prompt in the same module (no new edge), keeps the newer compactable units unchanged and in order (the validator's unchanged-retained rule still holds), and the transport-time transcript check stays as the guard. Acceptance `partial` < pre-compaction size is owned by the validator. Convergence: the leftover after a `partial` plan is at most the compactable history above the capacity, which history the provider already accepted, so the next request is normally under the input budget; when not, the boundary's projection rule (step 2) compacts again before the next request. Walked; passes.
+- **Finalized size counts messages only; the validator adds the overhead once.** Correct, and matches the implementation (IR-001 assumption).
+- **Accepted implementation decisions.** `cannot_fit` as a final error answer carries REQ-007's text; the summary fit with the schemas of the tools it sends matches the port (`tools: the exact tool schemas the agent's conversation requests send`); a turn input that alone exceeds the input budget is sent and handled by Step 4 (classified refusal → resend → the REQ-003 message, or the cannot-fit message if the second compaction finds the input as an oversized unit; either text satisfies REQ-003/REQ-007). No design change needed.
+- **Cached attempt for a `partial` plan (AR-012, Low).** See Findings.
+
 ## Design Walk Verdict
 
-`Pass`. My walks:
+`Pass`. My walks (round 4 adds: hard cap with a history whose transcript exceeds the input budget → `partial` → transcript fits → accepted → the next boundary re-projects; a single oldest unit above the capacity → `cannot_fit`; a held retry after a `partial` failure re-plans from the latest observation):
 
 - Pass: UC-012 Stop while offers are pending (intake closed → refused → requeue → next turn) and while they are claimed (non-abortable section, `finally` settle → taken, finished by the interrupted terminal); a processor throw after `take()`; Terminate / Team stop / server stop with a pending offer (`fenceInputAndInterruptForRootShutdown` sets the fence before the interrupt, so the refusal is cancelled, not requeued; `drainInput` finds nothing); graceful quiesce (requeue, delivered by `drainInput` as today's queued input); runtime stop (`AgentRuntime.stop()` closes the intake before `worker.stop`, `agent-runtime.ts:159-169`); AC-005 `no_recent` plan accepted at ≤ input budget; after-final `hard_input_cap` failure (no block, next turn's first boundary re-requests); Stop during a boundary compaction (status `stopped`, `abandonAttempt`, op pending; the next turn's boundary re-plans with new inputs, so no attempt repeats on unchanged inputs); Stop during a user-retry attempt (abandoned to ready, so `getRecovery()` is null and `retireTurn` has no block to clear; the next turn's boundary runs the op automatically, which is consistent with REQ-007's "new attempt from the current context"); Stop while held (`retireTurn` clears the block, drops the op); size refusal, first resend with media kept; refusal without numbers; second size refusal with an image (round 3): `LlmPhase` restores with the image kept and records the hard-cap request, the runner (count 2) ends the turn with the size message, `retireTurn` finds no block so the request stays pending (as a request does across turns today), and the next turn's first boundary compacts with the higher calibration scale from the refusal's observation.
 
@@ -226,7 +233,7 @@ None in the requirements.
 
 ## Findings
 
-### Prior findings (ARCH-REV-001, ARCH-REV-002)
+### Prior findings (ARCH-REV-001..ARCH-REV-003)
 
 | ID | Status | Verified In |
 | --- | --- | --- |
@@ -242,7 +249,13 @@ None in the requirements.
 | AR-010 | Resolved (round 3) | DS-005 media clause `:203` (keep for every classified refusal; `LlmPhase` needs no count); walk rows `:574`, `:587` |
 | AR-011 | Resolved (round 3) | Executor interface row `:391` (`projectedNextRequestTokens`, `null` after final); `MemoryManager` row `:392` (`abandonCompactionAttempt`); DS-003 `:213`, DS-004 `:219`, Ownership Map `:266` call through `memoryManager.*` |
 
-No open findings.
+### AR-012 — "The cached attempt is skipped for a `partial` plan … by construction" is stated as a fact that does not always hold
+- Type: Design Impact (how the design is written). Severity: `Low`. Category 3 (Data-Flow Spines, DS-003).
+- Protects: REQ-005, UC-005.
+- Problem: `design-spec.md:221` says the cached attempt is skipped because the cached request "is larger than the capacity by construction (`fitsInputBudget` already says no)". The cached request is the whole conversation + instruction + tool schemas against the input budget (`compaction-summarizer.ts:46`, `llm-phase-summary-port.ts` `fitsInputBudget`); `partial` only says the compactable units exceed `inputBudget − transcript prompt − reserve`. When the agent's system prompt, tool schemas and protected suffix are smaller than the reserve plus the transcript prompt, the cached request can still fit. The line reads both as a rule (skip) and as a consequence (the fit check), so the implementation may add a plan-shape branch to the summarizer, or not.
+- Consequence: none harmful either way. If the cached attempt runs, it summarizes the whole conversation with the same generic instruction a `normal` plan uses (`compaction-summary-prompt.ts:15`), and the retained newer units stay as they are, as recent units do in a `normal` plan.
+- Required update (in passing): leave the decision to the existing fit check and write the line as a consequence ("the cached attempt usually does not fit and is then skipped by `fitsInputBudget`"); add no plan-shape branch to the summarizer.
+- Recipient: implementation in passing (the design passes with it).
 
 ## Review Scorecard
 
@@ -250,7 +263,7 @@ No open findings.
 | --- | --- | --- | --- |
 | 1 | Use Cases And Behavior Basis | 10 | — |
 | 2 | Data Contract And Persisted Data | 10 | — |
-| 3 | Data-Flow Spines | 10 | — |
+| 3 | Data-Flow Spines | 9.5 | AR-012 (Low) |
 | 4 | Boundary Encapsulation | 10 | — |
 | 5 | Ownership Overlap And Reuse | 10 | — |
 | 6 | Dependency Graph | 10 | — |
@@ -260,7 +273,7 @@ No open findings.
 | 10 | Removal And Legacy | 10 | — |
 | 11 | Design Walk | 10 | — |
 
-Overall: 10 / 10. Pass bar 9.5 in every category: met.
+Overall: 9.95 / 10. Pass bar 9.5 in every category: met.
 
 ## Classification
 
@@ -276,10 +289,12 @@ Implementation Engineer; informational notice to the Solution Designer.
 - QR-001's one-at-a-time cost also holds a platform notice (preface) with a pending offer for a tool step (recorded in the spec's Risks).
 - The non-abortable take-to-append section relies on input processors finishing; today's processors do (no unbounded waits seen); a future processor that waits on I/O would delay Stop by that long.
 - autobyteus-83 remains unmerged; steps 4-5 wait for it (RISK-003).
+- The `partial` capacity bound uses a unit's calibrated cost as an upper bound for its rendered transcript. Rendering adds a label per entry (`Tool (<id>; …):`, about 15 tokens) against the estimator's 12 per message; tool values are cut to 2,000 characters and images dropped, so the bound is conservative in practice. If it ever misses, the port's transcript check still refuses the request (`input_budget_exceeded`, retryable), and a retry would plan the same numbers. A test with many small tool calls near the capacity is the check.
+- `cannot_fit` for a single oldest unit above the capacity uses the unit's full cost, though a tool result renders cut to 2,000 characters; such a unit would have been the protected suffix of a request that already ended `cannot_fit`, so it is not expected in the compactable range.
 
 ## Latest Authoritative Result
 
 - Review Decision: `Pass`
-- Material-Premise Gate: `Pass` (MP-001..MP-004 reachable; each resolved by the design)
-- Score: overall 10 / 10; every category 10
-- Notes: AR-001..AR-011 resolved and verified against the code and the current spec. Steps 4-5 start only after autobyteus-83 is merged into `personal` and this branch is updated (Change Sequence).
+- Material-Premise Gate: `Pass` (MP-001..MP-004 reachable and resolved; SR-005's premise, a history above the transcript capacity at the hard cap, is the implementation's observed held-retry case)
+- Score: overall 9.95 / 10; category 3 = 9.5 (AR-012, Low); every other category 10
+- Notes: AR-001..AR-011 stay resolved. SR-005's `partial` shape and finalized-size correction pass. AR-012 is a wording fix for implementation in passing. Steps 4-5 still start only after autobyteus-83 is merged into `personal` and this branch is updated.

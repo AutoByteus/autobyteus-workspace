@@ -7,6 +7,7 @@
 | ARCH-REV-001 | Round 1 / Architecture Design Complete (Large / High) | SR-001, SR-002 | N/A | Fail (Design Impact) | 8.6; 7 (categories 1, 2, 11) | AR-001..AR-009 |
 | ARCH-REV-002 | Round 2 / SR-003 revision for ARCH-REV-001 | SR-003 | Fail (Design Impact) | Fail (Design Impact) | 9.8; 8 (category 11) | AR-001..AR-009 resolved; AR-010 (new), AR-011 (new, Low) |
 | ARCH-REV-003 | Round 3 / SR-004 revision for ARCH-REV-002 | SR-004 | Fail (Design Impact) | Pass | 10; 10 (all) | AR-010, AR-011 resolved |
+| ARCH-REV-004 | Round 4 / SR-005 revision from IR-001 | SR-005 | Pass | Pass | 9.95; 9.5 (category 3) | AR-012 (new, Low) |
 
 ## Revision Entries
 
@@ -82,3 +83,25 @@ None.
 - Score change and the resolved or new findings behind it: 9.8 → 10; category 7 to 10 (AR-011), category 11 to 10 (AR-010)
 - Recommended recipient: Implementation Engineer (informational notice to the Solution Designer)
 - Remaining risks or uncertainty: autobyteus-83 still unmerged (steps 4-5 wait for it, RISK-003); RISK-001 live checks limited to Anthropic.
+
+### ARCH-REV-004 — Round 4: SR-005 revision (summary input bound)
+
+- Canonical design review report: `design-review-report.md` (this folder)
+- Review round and trigger: round 4; Solution Designer's SR-005 revision from the implementation's IR-001 report, design-spec at `7206efb11c`
+- Triggering role, report path, and finding IDs: Solution Designer, `design-spec.md`, `solution-revision-record.md` (SR-005); implementation engineer, `implementation-handoff.md` (IR-001 Known Risks); no prior open findings
+- Relevant solution revision IDs: `SR-005` (requirements unchanged at SR-002)
+- Prior authoritative decision: `Pass` (ARCH-REV-003, 10)
+- Current authoritative decision: `Pass`
+- What changed in the review result: the `partial` plan shape (planner-owned transcript capacity, validator acceptance < pre-compaction size, `cannot_fit` for a single oversized oldest unit) and the finalized-size correction pass against the implemented summary port, summarizer and transcript renderer. The three accepted implementation decisions need no design change. One Low (AR-012): the "cached attempt skipped by construction" line is not always true; leave it to the existing fit check.
+
+#### Prior Finding Resolution
+
+| Finding ID | Prior Severity | Resolution | Evidence In Current Artifacts |
+| --- | --- | --- | --- |
+| AR-001..AR-011 | — | Remain resolved | SR-005 changes only DS-003, the planner and validator rows and two walk rows; none of the resolved rules is touched |
+
+- New or remaining finding IDs: AR-012 (Low, category 3)
+- Material classification changes: None (Large / High confirmed)
+- Score change and the resolved or new findings behind it: 10 → 9.95; category 3 to 9.5 (AR-012)
+- Recommended recipient: Implementation Engineer (informational notice to the Solution Designer)
+- Remaining risks or uncertainty: the `partial` capacity bound is an estimate (residual risk in the report); autobyteus-83 still unmerged (steps 4-5).
