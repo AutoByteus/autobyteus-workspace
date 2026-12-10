@@ -5,6 +5,7 @@
 | Revision ID | Review Round / Trigger | Related Solution Revision IDs | Prior Decision | Current Decision | Score (overall; lowest category) | Affected Finding IDs |
 | --- | --- | --- | --- | --- | --- | --- |
 | ARCH-REV-001 | Round 1 / Architecture Design Complete (Large / High) | SR-001, SR-002 | N/A | Fail (Design Impact) | 8.6; 7 (categories 1, 2, 11) | AR-001..AR-009 |
+| ARCH-REV-002 | Round 2 / SR-003 revision for ARCH-REV-001 | SR-003 | Fail (Design Impact) | Fail (Design Impact) | 9.8; 8 (category 11) | AR-001..AR-009 resolved; AR-010 (new), AR-011 (new, Low) |
 
 ## Revision Entries
 
@@ -27,3 +28,33 @@ None.
 - Score change and the resolved or new findings behind it: baseline 8.6
 - Recommended recipient: Solution Designer
 - Remaining risks or uncertainty: autobyteus-83 still unmerged; RISK-001 live checks limited to Anthropic.
+
+### ARCH-REV-002 — Round 2: SR-003 revision
+
+- Canonical design review report: `design-review-report.md` (this folder)
+- Review round and trigger: round 2; Solution Designer's SR-003 revision, design-spec at `f226831449`
+- Triggering role, report path, and finding IDs: Solution Designer, `design-spec.md`, `solution-revision-record.md` (SR-003); AR-001..AR-009
+- Relevant solution revision IDs: `SR-003` (requirements unchanged at SR-002)
+- Prior authoritative decision: `Fail` — Design Impact (ARCH-REV-001, 8.6)
+- Current authoritative decision: `Fail` — Design Impact
+- What changed in the review result: every round-1 finding is resolved and verified against the code (termination and admission-state fence, runtime stop, memory-ingest trace recording, coordinator and executor, module graph, `next_turn` census rerun). One new Medium from the AR-009 fix (the second refusal's media rule conflicts with AR-005's single owner and does not reach the media it names) and one Low on the executor's interface. Module graph reused (base `0d5ff8db68` unchanged).
+
+#### Prior Finding Resolution
+
+| Finding ID | Prior Severity | Resolution | Evidence In Current Artifacts |
+| --- | --- | --- | --- |
+| AR-001 | High | Resolved | `design-spec.md:142-148,211,226,389`; `memory-ingest-input-processor.ts:66-103`, `agent-factory.ts:122-123`, `agent-runtime.ts:159-169` |
+| AR-002 | High | Resolved | `:149,166,481`; `agent-run-manager.ts:279-280,306`, `agent-run-input-admission-state.ts:76,416`, `agent-run-termination.ts:149` |
+| AR-003 | High | Resolved | `:214-217,468-469` |
+| AR-004 | Medium | Resolved | `:325,343` |
+| AR-005 | Medium | Resolved | `:202` (see AR-010 for the conflicting restore rule) |
+| AR-006 | Medium | Resolved | `:317-318,375-377`; graph check in the report |
+| AR-007 | Medium | Resolved | `:475-482,504-517`; census rerun |
+| AR-008 | Medium | Resolved | `:218-225,586` |
+| AR-009 | Medium | Resolved | `:203-205,541` |
+
+- New or remaining finding IDs: AR-010 (Medium, category 11: second size refusal's media rule; MP-004), AR-011 (Low, category 7: executor's projection input and `abandonAttempt` on the `MemoryManager` facade)
+- Material classification changes: None (Large / High confirmed)
+- Score change and the resolved or new findings behind it: 8.6 → 9.8; categories 1, 2, 5, 6, 10 to 10 (AR-001, AR-002, AR-004..AR-007 resolved); category 7 to 9.5 (AR-011); category 11 from 7 to 8 (AR-003, AR-008, AR-009 resolved; AR-010 new)
+- Recommended recipient: Solution Designer
+- Remaining risks or uncertainty: autobyteus-83 still unmerged (steps 4-5 wait for it); RISK-001 live checks limited to Anthropic.
