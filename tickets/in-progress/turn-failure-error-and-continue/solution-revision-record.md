@@ -9,6 +9,7 @@
 | SR-003 | Design | Architecture design on SR-002 | N/A | Design not started | Design Ready | UC-001..UC-014 (design); U-001 narrowed, U-002/U-003 closed | Large / High; architecture review next |
 | SR-004 | Requirements + Design | The user's Product review decisions (RI-1, RI-5, RI-6, RI-7, Q-1) and "yes one rule" | N/A | Approved SR-002; design SR-003 | Approved; design Ready | UC-006, UC-015; REQ-003, REQ-006, REQ-008, REQ-009, REQ-011; AC-004, AC-006, AC-007, AC-012, AC-016, AC-017; DEC-013, DEC-015 | Large / High; review after the Product result |
 | SR-005 | Requirements + Design | Architecture review ARCH-REV-001 (Fail, Design Impact, AR-001..AR-011) | AR-001..AR-011 | SR-004 under review | Design Ready (SR-005) | REQ-004, REQ-007, REQ-010, REQ-011; UC-013 text; DEC-016..DEC-018; design SR-005 section | Large / High; back to architecture review |
+| SR-006 | Design | Architecture review ARCH-REV-002 (Fail, Design Impact: AR-001, AR-004, AR-011) | AR-001, AR-004, AR-011 | SR-005 under review | Design Ready (SR-006) | design SR-006 section (one carrier per meaning) | Large / High; back to architecture review |
 
 ## Revision Entries
 
@@ -98,3 +99,10 @@
 - Approval: within the direction; the user is informed of DEC-016 and DEC-017
 - Classification: `Large` / `High`
 - Handoff: `/architecture_reviewer`
+
+### SR-006 — One carrier per meaning (ARCH-REV-002)
+
+- Phase: Design (Design Impact); intended behavior unchanged
+- Triggering evidence: `design-review-report.md` ARCH-REV-002. Verified: `run-status-service.ts:51,210,225,252,266` (OFFLINE answers); `runStatusStore.ts:55,62-63` (`isLive` = not offline)
+- Change: `status` keeps its meaning (live or not) everywhere; the open failure travels as `last_turn_failed` on the client contracts; the web's status word reads both in `displayedRunStatus`. SR-005's display conversion is dropped
+- Classification: `Large` / `High`. Handoff: `/architecture_reviewer`
