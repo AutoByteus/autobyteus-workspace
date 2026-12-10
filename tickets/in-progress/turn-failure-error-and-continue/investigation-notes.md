@@ -11,9 +11,10 @@
 - Finalization target remote / branch: `origin/personal`
 - Bootstrap result: worktree created from the fetched base; no blocker
 - Bootstrap blocker: None
-- Current solution revision ID: `SR-001`
+- Current solution revision ID: `SR-002`
 - Authorities read (requirements reading gate; 2026-12-09): `references/requirements-engineering.md`, `references/ticket-scope.md`, `references/finding-the-cause.md`, `references/project-documents.md`, `references/handoff.md`; my semantic memory (lessons, regression causes, node-8001 diagnostics)
-- Investigation status: requirements investigation complete; architecture investigation pending
+- Authorities read (design reading gate; 2026-12-10): `references/design-principles.md` (whole), `/DESIGN.md` (whole), `references/requirements-engineering.md` again for SR-002, `references/ticket-scope.md`, `finding-the-cause.md`, `project-documents.md`, `handoff.md`
+- Investigation status: requirements (SR-002) and architecture investigation complete; U-001 left to a reproduction in implementation (see below)
 
 ## Initial Request And Clarifications
 
@@ -140,14 +141,34 @@
 
 | ID | Type | Description | Why It Matters | Resolution / Owner | Status |
 | --- | --- | --- | --- | --- | --- |
-| U-001 | Unknown | Why the user's phone showed "Stopped" (offline) while PRB-002 shows a live failed member as `error`. Candidates: the member context on the phone built from history (offline) without the team snapshot's member status; or the member run no longer live when he opened it | REQ-004 must hold in both paths | Design: reproduce in the web `/mobile` view against PRB-002's server | Open |
-| U-002 | Unknown | How many rows the desktop shows for Codex's three frames today | UC-002 current behavior | Design: render in a browser | Open |
-| U-003 | Unknown | Per runtime, whether the runtime still holds the failed turn's request and tool results when it continues (Codex thread, Claude session, AGY, Grok, native: known to drop the input on a first-call failure) | REQ-006: Continue must work without it | Design: probe each, or carry the request in the continue regardless | Open |
+| U-001 | Unknown | Why the user's phone showed "Stopped" (offline) while PRB-002 shows a live failed member as `error`. Read since: every place that answers for an agent run that is not live says `offline` (census in design-spec "Status census"); a member whose own AgentRun is gone while its team stays live reads `offline` from its handle (`configured-agent-execution-handle.ts:128`); the server log has no stop or idle-shutdown line for the team or the operator between 13:05 and 15:08 (`grep -a` over lines 907560-916265, no match) | REQ-004 | The design makes every one of those places answer `error` for an open failure, so REQ-004 holds whichever produced it; implementation reproduces it in `/mobile` first (design-spec Guidance) and records which place it was | Narrowed; reproduction in implementation |
+| U-002 | Unknown | How many rows the desktop shows for Codex's three frames today | UC-002 current behavior | Read: `handleError` pushes one segment per terminal frame (`agentStatusHandler.ts:152-167`), so three rows; the design removes rows for turn-terminal errors, so the count no longer matters; API/E2E takes the before screenshot | Closed by design |
+| U-003 | Unknown | Per runtime, whether the runtime still holds the failed turn's request and tool results when it continues | REQ-006 | DEC-013: the continue notice always quotes the failed turn's request, read from the run's raw traces; the user trace stays after a native rollback (`memory-manager.ts:204` appends it; `llm-request-recovery.ts` `restore` resets only the working context and appends an `llm_request_recovery` trace) | Closed by decision |
 | R-001 | Risk | The agent decides whether an action already happened; the platform cannot know which tool calls are irreversible | REQ-006 states what the platform guarantees | Stated to the user (DEC-002) | Accepted |
 
 ## Architecture Investigation Findings
 
-Pending (architecture phase).
+All `Read` unless marked. Line numbers on base `211d405d3e` (the worktree).
+
+| Area | Finding | Source |
+| --- | --- | --- |
+| Turn lifecycle and status | One per-run `AgentTurnLifecycleState` (held by `AgentRun`, `agent-run.ts:66`) decides status; `LifecycleStatusEventTransformer` (last pipeline stage, `default-agent-run-event-pipeline.ts:32-34`) emits `AGENT_STATUS` from it. A `TURN_TERMINAL` error ends its turn and sets `error`; a new turn sets `running` | `agent-turn-lifecycle-state.ts:94,254-261,322-337`; `agent-run-error-evidence.ts` |
+| Error shapes per runtime | Codex: three turn-terminal `ERROR`s per used-up limit (PRB-001), `error_kind: usage_limit` on the converter's; Claude/AGY/ACP: turn-terminal `ERROR`, later `ERROR_CLASSIFIED {turn_id, error_kind}`; native AutoByteus: a turn-diagnostic `ERROR` then `ASSISTANT_COMPLETE` with `is_error: true` and the message as content; runtime-global terminal `ERROR` (ACP session, follower) has no turn | `codex-turn-event-converter.ts:78`, `late-usage-limit-classification.ts`, `llm-phase.ts:311-341`, `stream-event-payload-assistant.ts:16,27`, `acp-agent-session.ts:439`, `agent-run-follower.ts:177` |
+| Published events go through the pipeline | `AgentRun.publishEvent` → `publishSourceEvents` | `agent-run.ts:231-235` |
+| Per-run resources | `AgentRunResourceManager.attach` attaches the memory recorder, then the stream sequence (which asks `whenPersisted` at a turn end), then the work journal, for every AgentRun (standalone, member, unit) | `agent-run-resource-manager.ts:66-100`; `process-run-supervisor.ts:165` |
+| Memory recorder | Records external runtimes only; native writes its own traces | `agent-run-memory-recorder.ts:117-120` |
+| Stream snapshot | Frames of a turn are buffered until the turn ends and `whenPersisted` resolves; after that the snapshot reads the stored history. A failure that is not stored by then is lost from every later snapshot | `agent-stream-sequence.ts:89-118,143-147` |
+| History | `LocalMemoryRunViewProjectionProvider.readHistory` → `buildHistoricalReplayEvents` → `historyRunEvents` opens/closes each stored turn | `local-memory-run-view-projection-provider.ts:26-35`; `history-run-events.ts:14-104` |
+| Status of a run that is not live | `offline` in the projection service and in every member/unit handle and snapshot (census in the design) | `agent-run-status-projection-service.ts:53-98`; grep `status: "offline"` |
+| Switching a live agent | `StandaloneAgentRunRoot.switchAgentRuntime` and `RootTeamRun.switchAgentRuntime` (→ `TeamMemberRuntimeSwitch.run`) run in the root's gate: checks (still on the `from` launch, no pending switch), quiet stop, commit of the pending switch, then post the request's notice. Request type requires a `RuntimeSwitchCause`; the stored pending switch already allows no cause ("absent for a person's switch"), whose marker is "Model changed from X to Y." | `standalone-agent-run-root.ts:187-218`; `root-team-run.ts:387-390`; `team-member-runtime-switch.ts:30-59`; `agent-run-metadata-types.ts:54-59`; `runtime-switch.ts:47-57` |
+| Live root lookup | `RunRuntimeSwitcher` finds the live root holding an agent (`placeOf` + `liveRoot`; an Org container claims no unit, units are roots) | `run-runtime-switcher.ts`; `run-events-composition.ts:121-126` |
+| Settings on a live run | Refused: "Stop it, reopen Settings, and try again." | `standalone-stopped-run-selection-updater.ts:116-121` |
+| Continue notice | Model Routing's continue: SYSTEM `AgentInputUserMessage` with `present_as_notice`, a `message_id`, suppression key; posted with `presentAsNoticePostOptions` | `usage-limit-switch-listener.ts:43,119-132`; `post-as-notice.ts` |
+| Restore before a message | Team: `restoreForInput` after closed-Task and restore admission; Org: `restoreForInput`; standalone: `resolveCommandReadyAgentRun` | `agent-team-stream-handler.ts:164-183,229-244`; `agent-org-stream-handler.ts:152-184`; `agent-run-command-coordinator.ts:147` |
+| Choices for the picker | `availableAgentRuntimes` (GraphQL) lists the node's runtimes and models with `blocked {until, by}`; `FallbackChooser.fallbackLaunch(agentDefinitionId, withNodeFallback)` picks history, then the node fallback, with no router; the chooser is built at every start | `available-agent-runtimes-report.ts:8-20`; `fallback-chooser.ts:131-139`; `build-studio-server.ts:334` |
+| Contracts packages | Member conversations reach team/org views as presentation messages (`autobyteus-agent-presentation-contracts`), client commands as `autobyteus-team-stream-contracts` and `autobyteus-collaboration-stream-contracts` messages | `agent-presentation-message-dtos.ts:156-163`; `team-stream-client-message.ts:10`; `agent-org-stream-handler.ts:3-8` |
+| Files over the size limit | `agent-stream-handler.ts` 538, `root-team-run.ts` 538, `process-run-supervisor.ts` 511 lines: the change adds no logic to them | `wc -l` |
+| Memory directory readers | No strict file manifest in an agent's memory directory; memory sync exports every file | `memory-sync/source/local-memory-export-scanner.ts:55-80`; `root-run-package-current-validator.ts` validates root packages only |
 
 ## Requirement Implications
 

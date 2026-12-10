@@ -6,6 +6,7 @@
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | SR-001 | Requirements | Initial coherent baseline (Task autobyteus-83) | N/A | N/A | Approved | UC-001..UC-012; REQ-001..REQ-008; AC-001..AC-011; DEC-001..DEC-009 | Approved within the direction; architecture design next |
 | SR-002 | Requirements | The user's added scope (Task comment, 2026-12-09: switch in place from the failure); two cuts told to the user during design | N/A | Approved (SR-001) | Approved | UC-003, UC-004, UC-013, UC-014; REQ-001, REQ-003, REQ-009, REQ-010; AC-011..AC-015; QR-002; DEC-004, DEC-010..DEC-014 | Approved within the direction; design continues on SR-002 |
+| SR-003 | Design | Architecture design on SR-002 | N/A | Design not started | Design Ready | UC-001..UC-014 (design); U-001 narrowed, U-002/U-003 closed | Large / High; architecture review next |
 
 ## Revision Entries
 
@@ -54,3 +55,20 @@
 - Downstream impact: architecture design
 - Remaining gaps: U-001 (reproduction in `/mobile`) carried into the design
 - Next action: complete the design
+
+### SR-003 — Architecture design
+
+- Phase and classification: Design, initial design on requirements SR-002
+- Triggering evidence: architecture investigation (investigation-notes.md, "Architecture Investigation Findings")
+- Triggering finding IDs: N/A
+- Prior status: requirements Approved (SR-002); design not started
+- Current status: design-spec.md `Ready`
+- IDs affected: all UCs (design); U-001 narrowed (reproduction in implementation), U-002 closed by design, U-003 closed by DEC-013
+- Canonical sections changed: design-spec.md (created); investigation-notes.md (architecture findings, unknowns)
+- Intended behavior changed: No
+- Approval: no renewed approval needed (no change to intended behavior); user approval of the design not required by the direction
+- Design/review basis: design-spec.md at SR-003
+- Classification: `task_size` Large, `architectural_risk` High (stored record, wire contracts on three streams, web turn-end rendering for every runtime, a concurrency guarantee, a shared switch request)
+- Handoff: per handoff rules (architecture review)
+- Remaining gaps: escalation triggers in the design spec
+- Next action: architecture review
