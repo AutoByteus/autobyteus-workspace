@@ -6,7 +6,6 @@ import {
   AgentStoppedEvent,
   BootstrapStartedEvent,
   BootstrapCompletedEvent,
-  ShutdownRequestedEvent,
   BaseEvent
 } from '../events/agent-events.js';
 import { AgentEventInbox } from '../event-inbox/agent-event-inbox.js';

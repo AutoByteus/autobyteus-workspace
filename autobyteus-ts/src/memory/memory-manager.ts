@@ -30,7 +30,6 @@ import {
   type CompactionOperationId,
   type MemoryManagerCompactionBaseline,
   type PendingCompactionGate,
-  type PendingCompactionRequest,
 } from './memory-manager-compaction-coordinator.js';
 export type {
   BeginPendingCompactionAttemptResult,
@@ -58,7 +57,7 @@ import {
 import { ToolTraceLifecycleState } from './tool-trace-lifecycle-state.js';
 import { findRecentRawTraceIds } from './recent-raw-trace-selector.js';
 import { requireAgentTurnScopeId, type MemoryProjectionScope } from './memory-projection-scope.js';
-import { getOperationBoundaryNoteContent, OPERATION_BOUNDARY_TRACE_TYPE } from './operation-boundary-trace.js';
+import { getOperationBoundaryNoteContent } from './operation-boundary-trace.js';
 import { OUTPUT_LIMIT_RECOVERY_TRACE_TYPE } from './output-limit-recovery-trace.js';
 import {
   LlmRequestRecoveryBoundary,
