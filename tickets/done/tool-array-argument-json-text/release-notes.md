@@ -1,0 +1,7 @@
+## Agents' lists and objects written as text now work
+
+(For the release that includes this change. User-facing. No user action is needed, so there is no "What you need to do" section.)
+
+- **A list or an object an agent writes as text is now understood as the list or object it spells.** Before, an agent that wrote a file list as `"[\"/path/a.md\"]"` instead of a real list had the whole call refused, and it then resent the message without the attachments. Now the message is sent with its files, on the agent runtime built into AutoByteus and on Codex and Claude, to an agent on this computer or on another node. The same holds for the Project and Task tools (a project's folders, a task's context files and dependencies), for computers (shared folders and commands) and for the tools of configured MCP servers.
+- **Clearer messages when a tool refuses its arguments.** The agent now reads a short, plain message: what each argument must be, a correct example for a list or an object, what it sent instead, and to call the tool again with corrected arguments. The internal wording is gone.
+- **Nothing else is accepted that was refused before.** Text that is not a list or object (such as `"notes.md"` or an empty text) is still refused, so an empty text can never clear a project's folders. An agent that writes `"[]"` as text for a project's folders clears them, as it would with a real empty list.

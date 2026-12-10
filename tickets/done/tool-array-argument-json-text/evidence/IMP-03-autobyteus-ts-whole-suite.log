@@ -1,0 +1,29 @@
+# IMP-03
+# Command: cd autobyteus-ts && env -i PATH=$PATH HOME=<temp> node_modules/.bin/vitest run
+# Commit: 99b5d5457e
+# Environment: Linux (uid 0, container), node v22.23.5, pnpm 10.28.2 via corepack
+# Date: 2026-12-10T08:55Z
+# Note: 3 failures, all on the base commit too: FU-002 (run-bash, root user), FU-003 (node-pty spawn-helper, macOS only)
+
+## This branch: whole suite
+     × repairs non-executable node-pty spawn-helper before starting the bridge 5ms
+     × rejects an existing inaccessible absolute cwd before foreground execution starts 40ms
+     × rejects an existing inaccessible absolute cwd before background spawning starts 37ms
+ FAIL  tests/integration/tools/terminal/isolated-pty-session.test.ts > IsolatedPtySession integration > repairs non-executable node-pty spawn-helper before starting the bridge
+ FAIL  tests/unit/tools/terminal/run-bash.test.ts > runBash > rejects an existing inaccessible absolute cwd before foreground execution starts
+ FAIL  tests/unit/tools/terminal/run-bash.test.ts > runBash > rejects an existing inaccessible absolute cwd before background spawning starts
+ Test Files  2 failed | 404 passed | 28 skipped (434)
+      Tests  3 failed | 2583 passed | 118 skipped (2704)
+   Duration  65.62s (transform 10.20s, setup 16.26s, import 224.98s, tests 135.71s, environment 35ms)
+exit 1
+
+## Base commit 0d5ff8db68 (base autobyteus-ts and test-support exported with git archive, same node_modules): the two files that fail here
+     × repairs non-executable node-pty spawn-helper before starting the bridge 4ms
+     × rejects an existing inaccessible absolute cwd before foreground execution starts 41ms
+     × rejects an existing inaccessible absolute cwd before background spawning starts 38ms
+Error: ENOENT: no such file or directory, stat '/home/autobyteus/workspace/.codex/worktrees/tool-array-argument-json-text/node_modules/.pnpm/node-pty@1.1.0/node_modules/node-pty/build/Release/spawn-helper'
+AssertionError: promise resolved "TerminalResult{ …(7) }" instead of rejecting
+AssertionError: promise resolved "{ pid: 9962, status: 'running', …(2) }" instead of rejecting
+ Test Files  2 failed (2)
+      Tests  3 failed | 13 passed (16)
+exit 1

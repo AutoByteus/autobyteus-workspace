@@ -1,0 +1,64 @@
+# API-07 configured MCP tools against a real MCP server (temporary probe: tickets/.../probes/api-e2e/api-07-*.ts, fixture api-07-array-object-mcp-server.mjs)
+# Command: env -i PATH=/tmp/api88-bin:$PATH HOME=<temp> TMPDIR=/tmp API88_MCP_RECEIPT=<receipt> pnpm -C autobyteus-ts exec vitest run tests/integration/tools/mcp/api88-probe-array-object.test.ts --no-watch  (probe + fixture copied into autobyteus-ts for the run, removed afterwards)
+# Commit: 2c0bf5b821 (code 99b5d5457e)
+# Environment: Linux container, uid 0, node v22.23.5; real MCP server = Node @modelcontextprotocol/server over stdio
+# Date: 2026-12-10T09:10Z
+
+## On the fix
+ ✓ tests/integration/tools/mcp/api88-probe-array-object.test.ts (5 tests) 428ms
+ Test Files  1 passed (1)
+      Tests  5 passed (5)
+
+## On the base source (autobyteus-ts of 0d5ff8db68, same probe and fixture)
+     ✓ registered the three tools with their JSON Schema parameters 1ms
+     × (a) JSON text for a list, a list of objects and an object reaches the real server as the real value 5ms
+     ✓ (c) real values still work 143ms
+     × (b) wrong values are refused with the plain message worded from the server schema, and never reach the server 4ms
+     ✓ (control) a real array of objects whose item properties have no description fails in the schema builder, as on the base 0ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+Error: Invalid arguments for tool 'a88_take_list': Invalid value for parameter 'files': '["/a.md", "/b.md"]...'. Expected type compatible with array.
+AssertionError: listAsPath: expected false to be true // Object.is equality
+ Test Files  1 failed (1)
+      Tests  2 failed | 3 passed (5)
+
+## Receipt (what the real server received; the refusal texts)
+{
+  "acceptedText": {
+    "list": {
+      "kind": "array",
+      "value": [
+        "/a.md",
+        "/b.md"
+      ]
+    },
+    "items": {
+      "kind": "array",
+      "value": [
+        {
+          "index": 1,
+          "flag": true
+        },
+        {
+          "index": 2
+        }
+      ]
+    },
+    "object": {
+      "kind": "object",
+      "value": {
+        "label": "x",
+        "retries": 3
+      }
+    }
+  },
+  "refusals": {
+    "listAsPath": "a88_take_list was not run: its arguments do not fit.\n- files must be a list of strings, for example [\"text\"]; you sent a string \"a.md\". Send the list itself, not text.\nCall a88_take_list again with corrected arguments.",
+    "listAsObjectText": "a88_take_list was not run: its arguments do not fit.\n- files must be a list of strings, for example [\"text\"]; you sent a string \"{}\". Send the list itself, not text.\nCall a88_take_list again with corrected arguments.",
+    "listMissing": "a88_take_list was not run: its arguments do not fit.\n- files is required: a list of strings, for example [\"text\"].\nCall a88_take_list again with corrected arguments.",
+    "itemsAsPath": "a88_take_objects was not run: its arguments do not fit.\n- items must be a list of objects with index, flag, for example [{\"index\": 1}]; you sent a string \"oops\". Send the list itself, not text.\nCall a88_take_objects again with corrected arguments.",
+    "itemsAsNumber": "a88_take_objects was not run: its arguments do not fit.\n- items must be a list of objects with index, flag, for example [{\"index\": 1}]; you sent a number.\nCall a88_take_objects again with corrected arguments.",
+    "objectAsListText": "a88_take_object was not run: its arguments do not fit.\n- settings must be an object with label, retries, for example {\"label\": \"text\"}; you sent a string \"[1]\". Send the object itself, not text.\nCall a88_take_object again with corrected arguments.",
+    "objectAsNumber": "a88_take_object was not run: its arguments do not fit.\n- settings must be an object with label, retries, for example {\"label\": \"text\"}; you sent a number.\nCall a88_take_object again with corrected arguments."
+  },
+  "undescribedItemsRealArray": "Error: ParameterDefinition 'index' must have a non-empty description"
+}

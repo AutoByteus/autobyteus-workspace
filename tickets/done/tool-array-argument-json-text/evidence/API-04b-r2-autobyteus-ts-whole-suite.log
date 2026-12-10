@@ -1,0 +1,13 @@
+# API-04b (round 2) whole autobyteus-ts suite, my own run (IMP-12 does not name its failures)
+# Command: cd autobyteus-ts && env -i PATH=/tmp/api88b-bin:$PATH HOME=<resolved temp> TMPDIR=/tmp node_modules/.bin/vitest run --no-watch
+# Commit: 120e583136 (code 7919927519 + afc4f61649); Linux container uid 0, node v22.23.5; 2026-12-10T11:16:59Z
+# The 3 failures are FU-002 (run-bash x2: root ignores the mode bits) and FU-003 (node-pty spawn-helper: built only on macOS); same names as round 1's IMP-03; terminal files this ticket does not touch
+
+     × repairs non-executable node-pty spawn-helper before starting the bridge 3ms
+     × rejects an existing inaccessible absolute cwd before foreground execution starts 35ms
+     × rejects an existing inaccessible absolute cwd before background spawning starts 30ms
+ FAIL  tests/integration/tools/terminal/isolated-pty-session.test.ts > IsolatedPtySession integration > repairs non-executable node-pty spawn-helper before starting the bridge
+ FAIL  tests/unit/tools/terminal/run-bash.test.ts > runBash > rejects an existing inaccessible absolute cwd before foreground execution starts
+ FAIL  tests/unit/tools/terminal/run-bash.test.ts > runBash > rejects an existing inaccessible absolute cwd before background spawning starts
+ Test Files  2 failed | 405 passed | 28 skipped (435)
+      Tests  3 failed | 2599 passed | 118 skipped (2720)

@@ -1,0 +1,11 @@
+# IMP-04
+# Command: cd autobyteus-ts && node_modules/.bin/tsc -p tsconfig.build.json --noEmit; node_modules/.bin/tsc -p tsconfig.json --noEmit
+# Commit: 99b5d5457e
+# Environment: Linux (uid 0, container), node v22.23.5, pnpm 10.28.2 via corepack
+# Date: 2026-12-10T08:55Z
+
+## autobyteus-ts: tsc -p tsconfig.build.json --noEmit
+exit 0 (no output)
+
+## autobyteus-ts: tsc -p tsconfig.json --noEmit (tests included)
+errors at 99b5d5457e: 204; on the base commit: 204 (counted before the change); errors in base-tool, tool-argument-feedback, tool-phase, parameter-schema and their tests: 0

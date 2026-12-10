@@ -9,6 +9,7 @@ import { BaseTool, type ToolExecutionPreparation } from '../../../../src/tools/b
 import { defaultToolRegistry } from '../../../../src/tools/registry/tool-registry.js';
 import type { ToolDefinition } from '../../../../src/tools/registry/tool-definition.js';
 import { ToolArgumentsError } from '../../../../src/tools/tool-arguments-error.js';
+import { ParameterDefinition, ParameterSchema, ParameterType } from '../../../../src/utils/parameter-schema.js';
 import { BASE_TOOL_NAMES, PM_TOOLS, perRunTool, registerTestTool } from '../../../helpers/tool-search-test-tools.js';
 
 /** The agent's tools: base tools, registered searchable tools made from the registry, and per-run tools. */
@@ -63,8 +64,8 @@ describe('ToolPhase: a call_tool call whose arguments do not fit (AC-003, DS-002
     const result = await run(context, throughCallTool('create_task', { project_id: 'p1' }, 'inv-77'));
 
     expect(result.error).toBe(
-      "Error preparing tool 'create_task' (ID: inv-77): Error: Invalid arguments for tool 'create_task': " +
-      "Required parameter 'title' is missing.\n" + helpOf('create_task', context),
+      "create_task was not run: its arguments do not fit.\n- title is required: a string.\n" +
+      "Call create_task again with corrected arguments.\n" + helpOf('create_task', context),
     );
     expect(result.error).toContain('"name":"create_task"');
     expect(result.error).toContain('Call it again through call_tool with arguments that match it.');
@@ -92,19 +93,23 @@ describe('ToolPhase: a call_tool call whose arguments do not fit (AC-003, DS-002
     expect(result.error).not.toContain('update_task');
   });
 
-  it('answers a listed tool called directly with today\'s text and no schema line', async () => {
+  it('answers a listed tool called directly with the tool\'s refusal alone and no schema line', async () => {
     const context = buildAgent({});
     const result = await run(context, new ToolInvocation('write_file', { path: 'a.txt' }, 'inv-9', 'turn-1'));
     expect(result.error).toBe(
-      "Error preparing tool 'write_file' (ID: inv-9): Error: Invalid arguments for tool 'write_file': Required parameter 'content' is missing.",
+      'write_file was not run: its arguments do not fit.\n- content is required: a string.\n' +
+      'Call write_file again with corrected arguments.',
     );
   });
 
-  it('answers a searchable tool called directly with today\'s text and no schema line', async () => {
+  it('answers a searchable tool called directly with the tool\'s refusal alone and no schema line', async () => {
     const context = buildAgent({});
     const result = await run(context, new ToolInvocation('create_task', {}, 'inv-8', 'turn-1'));
     expect(result.error).not.toContain('The argument schema');
-    expect(result.error).toMatch(/^Error preparing tool 'create_task' \(ID: inv-8\): Error: Invalid arguments for tool 'create_task'/);
+    expect(result.error).toBe(
+      'create_task was not run: its arguments do not fit.\n- project_id is required: a string.\n' +
+      '- title is required: a string.\nCall create_task again with corrected arguments.',
+    );
   });
 
   it('adds no schema line for a failure that is not an argument mismatch', async () => {
@@ -132,7 +137,114 @@ describe('ToolPhase: a call_tool call whose arguments do not fit (AC-003, DS-002
     const result = await run(context, throughCallTool('search_tools', {}, 'inv-4'));
 
     expect(result.error).toBe(
-      "Error preparing tool 'search_tools' (ID: inv-4): Error: Invalid arguments for tool 'search_tools': Required parameter 'query' is missing.",
+      'search_tools was not run: its arguments do not fit.\n- query is required: a string.\n' +
+      'Call search_tools again with corrected arguments.',
     );
+  });
+});
+
+/** A tool with one parameter of each kind that can be refused; `ran` shows whether its execution started. */
+class SendNoteTool extends BaseTool {
+  public ran = false;
+  static getName(): string { return 'send_note'; }
+  static getDescription(): string { return 'Send a note.'; }
+  static getArgumentSchema(): ParameterSchema {
+    const parameter = (name: string, type: ParameterType, extra: Partial<ConstructorParameters<typeof ParameterDefinition>[0]> = {}) =>
+      new ParameterDefinition({ name, type, description: `The ${name}.`, ...extra });
+    return new ParameterSchema([
+      parameter('content', ParameterType.STRING, { required: true }),
+      parameter('reference_files', ParameterType.ARRAY, { arrayItemSchema: ParameterType.STRING }),
+      parameter('settings', ParameterType.OBJECT, {
+        objectSchema: new ParameterSchema([
+          parameter('label', ParameterType.STRING),
+          parameter('retries', ParameterType.INTEGER),
+        ]),
+      }),
+      parameter('mode', ParameterType.ENUM, { enumValues: ['fast', 'slow'] }),
+      parameter('count', ParameterType.INTEGER),
+      parameter('code', ParameterType.STRING, { pattern: '^[A-Z]+$' }),
+    ]);
+  }
+  protected async _execute(): Promise<string> {
+    this.ran = true;
+    return 'sent';
+  }
+}
+
+const refusal = (...lines: string[]) =>
+  ['send_note was not run: its arguments do not fit.', ...lines, 'Call send_note again with corrected arguments.'].join('\n');
+
+describe('ToolPhase: a tool that refuses its arguments answers with one plain message (autobyteus-88 AC-003)', () => {
+  const callNote = async (args: Record<string, unknown>, notifier: unknown = null) => {
+    const tool = new SendNoteTool();
+    const context = buildAgent({ send_note: tool });
+    const result = (await new ToolPhase().run(
+      [new ToolInvocation('send_note', args, 'inv-1', 'turn-1')], context, new AgentTurn('turn-1'), notifier as never,
+    ))[0]!;
+    return { tool, result };
+  };
+
+  it.each([
+    ['text that is not JSON for a list', { reference_files: 'a.md' },
+      '- reference_files must be a list of strings, for example ["text"]; you sent a string "a.md". Send the list itself, not text.'],
+    ['JSON text of an object for a list', { reference_files: '{}' },
+      '- reference_files must be a list of strings, for example ["text"]; you sent a string "{}". Send the list itself, not text.'],
+    ['JSON text of an array for an object', { settings: '[1]' },
+      '- settings must be an object with label, retries, for example {"label": "text"}; you sent a string "[1]". Send the object itself, not text.'],
+    ['a number for a list', { reference_files: 7 }, '- reference_files must be a list of strings, for example ["text"]; you sent a number.'],
+    ['a value outside an enum', { mode: 'medium' }, '- mode must be one of: fast, slow; you sent a string "medium".'],
+    ['text for an integer', { count: 'abc' }, '- count must be a whole number; you sent a string "abc".'],
+    ['a string that does not match its pattern', { code: 'abc' }, '- code must be a string matching ^[A-Z]+$; you sent a string "abc".'],
+  ])('refuses %s: the tool is not run, and the model reads the exact message', async (_label, bad, line) => {
+    const { tool, result } = await callNote({ content: 'hello', ...bad });
+
+    expect(result.error).toBe(refusal(line));
+    expect(result.error).not.toContain('Error preparing tool');
+    expect(result.result).toBeNull();
+    expect(tool.ran).toBe(false);
+  });
+
+  it('names a missing required parameter', async () => {
+    const { tool, result } = await callNote({});
+
+    expect(result.error).toBe(refusal('- content is required: a string.'));
+    expect(tool.ran).toBe(false);
+  });
+
+  it('gives one line per problem, the missing parameters first', async () => {
+    const { result } = await callNote({ count: 'abc', reference_files: '["/a.md"' });
+
+    expect(result.error).toBe(refusal(
+      '- content is required: a string.',
+      '- count must be a whole number; you sent a string "abc".',
+      '- reference_files must be a list of strings, for example ["text"]; you sent a string "[\\"/a.md\\"". Send the list itself, not text.',
+    ));
+  });
+
+  it('runs the tool with the list when the text is the list itself', async () => {
+    const { tool, result } = await callNote({ content: 'hello', reference_files: '["/a.md"]' });
+
+    expect(result.error).toBeUndefined();
+    expect(result.result).toBe('sent');
+    expect(tool.ran).toBe(true);
+  });
+
+  it('keeps the full text, with its prefix, in the tool log and the diagnostic event', async () => {
+    const logs: Array<Record<string, unknown>> = [];
+    const diagnostics: Array<Record<string, unknown>> = [];
+    const notifier = new Proxy({}, {
+      get: (_target, property) => {
+        if (property === 'then' || typeof property === 'symbol') return undefined;
+        if (property === 'notifyAgentDataToolLog') return (entry: Record<string, unknown>) => logs.push(entry);
+        if (property === 'notifyAgentErrorOutputGeneration') return (entry: Record<string, unknown>) => diagnostics.push(entry);
+        return () => undefined;
+      },
+    });
+
+    const { result } = await callNote({ count: 'abc' }, notifier);
+
+    const full = `Error preparing tool 'send_note' (ID: inv-1): Error: ${result.error}`;
+    expect(String(logs.find((entry) => String(entry.log_entry).startsWith('[TOOL_PREPARE_EXCEPTION]'))?.log_entry)).toContain(full);
+    expect(diagnostics.map((entry) => entry.message)).toEqual([full]);
   });
 });

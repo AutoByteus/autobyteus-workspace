@@ -22,7 +22,9 @@ owning provider-specific selector or result semantics.
 Callers must not provide both selectors, omit both selectors, or use selector
 aliases such as `recipient`, `recipientName`, or `targetAgentRunId`. `content`
 must be a non-empty self-contained message body. Optional `reference_files` must
-be an array of absolute local path strings and should be used in addition to, not
+be an array of absolute local path strings (a JSON list written as text is accepted as
+that list, [Tool Arguments Written As JSON Text](agent_tools.md#tool-arguments-written-as-json-text);
+any other text is refused) and should be used in addition to, not
 instead of, explanatory message content. To an agent on another node they are copied
 there (autobyteus-587, CM-14; only files inside the sender's workspace), and the recipient
 reads them at its own paths. Optional `message_type` defaults to

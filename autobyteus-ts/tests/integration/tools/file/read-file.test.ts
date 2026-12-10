@@ -88,7 +88,7 @@ describe('read_file tool (integration)', () => {
   it('rejects missing path argument', async () => {
     const tool = getToolInstance();
     const context: MockContext = { agentId: 'agent', workspaceRootPath: null };
-    await expect(tool.execute(context, {})).rejects.toThrow(`Invalid arguments for tool '${TOOL_NAME_READ_FILE}'`);
+    await expect(tool.execute(context, {})).rejects.toThrow(`${TOOL_NAME_READ_FILE} was not run: its arguments do not fit.`);
   });
 
   it('resolves relative paths from an explicit absolute base directory', async () => {

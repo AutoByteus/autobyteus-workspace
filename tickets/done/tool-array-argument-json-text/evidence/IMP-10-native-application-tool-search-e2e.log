@@ -1,0 +1,12 @@
+# IMP-10
+# Command: env -i PATH=$PATH HOME=<temp> TMPDIR=/tmp RUN_NATIVE_APP_TOOL_SEARCH_E2E=1 pnpm -C autobyteus-server-ts exec vitest run tests/e2e/applications/native-application-tool-search.e2e.test.ts --no-watch
+# Commit: 99b5d5457e
+# Environment: Linux (uid 0, container), node v22.23.5, pnpm 10.28.2 via corepack
+# Date: 2026-12-10T08:55Z
+
+✓ tests/e2e/applications/native-application-tool-search.e2e.test.ts > an application's tools on the native runtime, through a real application host > NAT-1 finder: a call before a search is answered with the problem and the one tool's definition; a search fin
+ ✓ tests/e2e/applications/native-application-tool-search.e2e.test.ts > an application's tools on the native runtime, through a real application host > NAT-2 desk: a search by a word finds the agent's own tool and not the sibling's; the fitting call runs 0ms
+ ✓ tests/e2e/applications/native-application-tool-search.e2e.test.ts > an application's tools on the native runtime, through a real application host > NAT-3 every request of a run carries the same tools, byte for byte, and not the application's tools (QR-001) 
+ ✓ tests/e2e/applications/native-application-tool-search.e2e.test.ts > an application's tools on the native runtime, through a real application host > NAT-4 the host's console holds no warning about a tool without a definition 0ms
+ Test Files  1 passed (1)
+      Tests  4 passed (4)

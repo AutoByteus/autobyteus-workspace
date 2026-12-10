@@ -1,0 +1,17 @@
+# IMP-11 (SR-003 attempt: the three families parse this.coerceArgumentTypes(args); existing tests unchanged)
+# Command: cd autobyteus-server-ts && env -i PATH=$PATH HOME=<temp> node_modules/.bin/vitest run tests/unit/agent-tools/project-tasks tests/unit/agent-tools/computers tests/unit/agent-tools/memory --no-watch
+# Commit: 2c0bf5b821 plus the uncommitted change in IMP-11-sr003-attempt.patch (reverted after this run)
+# Environment: Linux (uid 0, container), node v22.23.5; autobyteus-ts resolved from its dist (the pre-SR-003 build; coerceArgumentTypes is only private in TypeScript)
+# Date: 2026-12-10T10:03Z
+# Note: all 8 failures are in tests/unit/agent-tools/project-tasks/project-task-tools.test.ts; the computer and memory tests all pass
+
+     × rejects malformed Project input before native coercion with MCP parity: {"project_id":"p","workspaces":"[]"} 16ms
+     × rejects malformed Project input before native coercion with MCP parity: {"name":"x","workspaces":""} 10ms
+     × rejects malformed Project input before native coercion with MCP parity: {"name":"x","workspaces":"[]"} 9ms
+     × rejects malformed Project input before native coercion with MCP parity: {"name":"x","workspaces":["2026-12-10T10:02:41.103Z"]} 6ms
+     × rejects nonplain top-level Project arguments on every Project mutation tool: null 7ms
+     × rejects nonplain top-level Project arguments on every Project mutation tool: undefined 7ms
+     × rejects nonplain top-level Project arguments on every Project mutation tool: "2026-12-10T10:02:41.104Z" 10ms
+     × rejects nonplain top-level Project arguments on every Project mutation tool: {"description":"x"} 10ms
+ Test Files  1 failed | 8 passed (9)
+      Tests  8 failed | 163 passed (171)

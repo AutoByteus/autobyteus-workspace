@@ -576,6 +576,10 @@ file and restart.
 Inputs use snake_case; result fields use camelCase. Native tools and Agent
 Tools MCP share the parsers, manifest, services and error projection. Each tool
 is selected per agent definition; none is added automatically.
+A list or object argument (`workspaces`, `context_files`, `depends_on`) written as
+JSON text is accepted as the list or object it spells, on both surfaces
+([Tool Arguments Written As JSON Text](agent_tools.md#tool-arguments-written-as-json-text));
+other text, such as `""` or `"a.md"`, is refused as a wrong type.
 
 | Tool | Exact input / behavior | Result object |
 | --- | --- | --- |
@@ -599,7 +603,9 @@ folders/registrations. Paths must be absolute on the current node, trimmed and
 canonicalized without shell expansion, realpath or filesystem-existence checks.
 Retained links preserve omitted descriptions; blank description clears it. New
 links default to blank description. Registration is not a prerequisite, and a
-Project save never registers or creates the referenced folders. Null/wrong types,
+Project save never registers or creates the referenced folders. `workspaces: "[]"`
+(the text) unlinks as `[]` does; `workspaces: ""` is refused, so an empty string
+never unlinks every folder. Null/wrong types,
 old ID rows, unknown row/top-level keys and canonical duplicate paths fail before
 mutation; a create without a name returns `PROJECT_NAME_REQUIRED` and an empty
 patch returns `PROJECT_PATCH_REQUIRED`. The acknowledgement
@@ -735,7 +741,8 @@ Task input validation (Project rules are above):
   `TASK_STATUS_INVALID`, and any status supplied on creation with
   `TASK_CREATE_STATUS_UNSUPPORTED`. A patch whose only change is
   `context_files: []` is empty.
-- `context_files` that is not an array, or has a non-string or blank entry,
+- `context_files` that is not an array (a JSON list written as text counts as the
+  list), or has a non-string or blank entry,
   fails with `PROJECT_TOOL_ARGUMENT_INVALID`. A path that is not normalized and
   absolute or is listed twice fails with `TASK_CONTEXT_INVALID`, naming the path. A missing, non-regular or
   unreadable file, or one that cannot be copied, fails with

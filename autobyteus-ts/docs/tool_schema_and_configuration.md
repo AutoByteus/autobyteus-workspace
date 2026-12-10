@@ -399,7 +399,11 @@ The server sets it for native runs to the base tools (`run_bash`, `read_file`,
 - **A call whose arguments do not fit.** A tool that finds a call's arguments do not
   fit its argument schema throws `ToolArgumentsError` (`BaseTool`'s argument check does;
   so does the server's application tool for the shared gateway's refusal); its message
-  names the problems. When the call was made through `call_tool`, the model mostly has
+  names the problems (for `BaseTool`, the plain message of
+  [section 4.9](#49-argument-coercion-and-the-refusal-the-model-reads)). The tool
+  result the model reads is that message alone, without the `Error preparing tool …`
+  prefix that the log and the diagnostic event keep. When the call was made through
+  `call_tool`, the model mostly has
   not seen the tool's schema (a searchable tool's is only in a search result), so the
   tool phase appends one line to the error result:
   `The argument schema of '<tool>': <the definition, as search_tools returns it>. Call it
@@ -407,12 +411,63 @@ The server sets it for native runs to the base tools (`run_bash`, `read_file`,
   The rule is the route, not the tool's kind: any tool the agent has, listed or
   searchable, gets the line when it is called through `call_tool` (a tool the agent does
   not have gets none). A direct call, including a listed tool called under its own name
-  (its schema is in every request), and any other failure keep their text.
+  (its schema is in every request), gets no such line, and any other preparation failure
+  keeps its `Error preparing tool …` text.
 - **Memory.** Raw traces (run history, Work Journal, memory search) record the real
   tool, with `called_through` on the `tool_call` trace. The working context sent back to
   the model keeps the call as the model made it: a `call_tool` call and a result named
   `call_tool`, on every provider. The model's form is derived only by the call-tool
   contract (`toModelToolCall`).
+
+### 4.9 Argument Coercion And The Refusal The Model Reads
+
+_Files_: `src/tools/base-tool.ts`, `src/tools/tool-argument-json-text.ts`,
+`src/tools/tool-argument-feedback.ts`, `src/agent/loop/tool-phase.ts`
+
+`BaseTool.prepareExecution` coerces each argument by its declared parameter, then
+validates it; every native tool, and `GenericMcpTool` for a configured MCP server's
+tool, goes through it. Coercion turns text into the value the parameter declares:
+
+- A string for an `INTEGER`, `FLOAT` or `BOOLEAN` parameter becomes that number or
+  boolean when it spells one.
+- **A list or object written as JSON text** (`"[\"/a.md\"]"` for an `ARRAY`,
+  `"{\"a\": 1}"` for an `OBJECT`): a string whose trimmed text parses as JSON of the
+  declared type is replaced by the parsed value, which is then coerced like one that
+  arrived parsed (an object's properties, an array's object items). Text that does not
+  parse, or parses to another type (`"{}"` for a list, `"[1]"` for an object), is left
+  as it is and refused; nothing is split or guessed (`"a.md, b.md"` is refused). An empty
+  string for an `ARRAY` stays `[]`, as before. A `STRING` parameter keeps JSON-looking
+  text (`"[1,2]"`) untouched: the rule reads the declared type only.
+- `jsonTextOfType(text, 'array' | 'object')` in `tool-argument-json-text.ts` is the one
+  owner of "text that spells a list or an object": it returns the array or plain object
+  the text spells, else `undefined`. `valueOrJsonText(value, type)` applies it to a value.
+  A tool whose own parser runs before `BaseTool` on a parser shared with its MCP adapter
+  calls it for its list and object fields (the server's project-task, computer and
+  `send_message_to` parsers; see the server's `agent_tools.md`, *Tool Arguments Written
+  As JSON Text*), so every surface accepts the same text.
+
+When validation refuses the arguments, `BaseTool` collects the problems (`missing`,
+`type`, `enum`, `pattern`; the accept/refuse rules did not change with the wording) and
+throws `ToolArgumentsError` whose message `toolArgumentsRefusal(toolName, problems)`
+(`tool-argument-feedback.ts`, the one owner of the wording) writes for every native
+tool:
+
+```text
+send_message_to was not run: its arguments do not fit.
+- reference_files must be a list of strings, for example ["text"]; you sent a string "notes.md". Send the list itself, not text.
+Call send_message_to again with corrected arguments.
+```
+
+One line per problem: what the parameter must be in plain words (`a whole number`,
+`a number`, `true or false`, `one of: a, b`, `a string matching <pattern>`, `a list of
+strings`, `an object with <first three properties>`), a correct JSON example for a list
+or object, what was sent (`a string "<first 60 characters>…"`, `a number`, `a list`,
+`an object`, `null`), and for a list or object sent as text, `Send the list itself, not
+text.`; a missing required parameter reads `- <name> is required: <expected>.`
+`ToolPhase.prepareToolExecution` answers a `ToolArgumentsError` with this message
+alone (`call_tool` calls still get the schema line of section 4.8); the tool log and the
+diagnostic event keep the prefixed text and the stack. The model's prompt renderer still
+labels every failed tool result with `Error: `.
 
 ---
 

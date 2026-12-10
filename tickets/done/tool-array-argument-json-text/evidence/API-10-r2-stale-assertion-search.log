@@ -1,0 +1,16 @@
+# API-10 (round 2) stale-assertion search after SR-004: a refusal became an acceptance for JSON text in the project-task, computer and send_message_to parsers
+# Commands: grep -rIn (excluding node_modules, dist, .nuxt, .output, tickets, .git, electron-dist, test-results) for (1) each of these fields' refusal wording and (2) a string given to workspaces / context_files / depends_on / sharedFolders / autobyteus / argv / reference_files / referenceFiles in tests, test-support, web tests and applications
+# Commit: 120e583136; Linux container; 2026-12-10T10:59:10Z
+
+## Verdict per hit (each read; the raw hits are in the API-10 round 1 log's method and reproduced by the commands above)
+- project-task-tools.test.ts:237,265,276-278 ("", "not json", "{}" for workspaces): refused, as SR-004 requires (not JSON of an array: left to the parser's check).
+- project-task-tools.test.ts:279 (workspaces "[1]"): parses to an array whose item is not a plain object; refused with WORKSPACE_NOT_PLAIN, as SR-004 requires.
+- project-task-tools.test.ts:242,243,244,431 (context_files "/tmp/a.md" and "/a.md", depends_on "{}", context_files '[""]'): refused (bare path; an object for a list; an empty entry), as SR-004 requires.
+- project-task-tools.test.ts:236,239,241 and project-task-boundaries.e2e.test.ts:467,1297-1326: the new accepted-text cases and refusals of other text (this ticket's).
+- project-task-boundaries.e2e.test.ts:840 (depends_on "keys-tools-2"): a bare key is not JSON: refused, unchanged.
+- computer-tool-contract.test.ts:65,67 accepted-text cases (new); :70-74 (argv "ls", "", "{}"; sharedFolders "articles"; autobyteus '["/pkg"]'): refused: not JSON of the declared type (an array text for an OBJECT field stays text), as SR-004 requires.
+- send-message-to-tool-argument-parser.test.ts:88,101: real arrays with a relative path and a URL-like path (not text for a list): unchanged.
+- absolute-local-reference-files.test.ts:36: calls the low-level normalizer with "not-array" (not JSON): refused either way; the function is unchanged (the JSON step is in its wrapper, agent-communication-reference-files.ts).
+- No other test in any layer (unit, integration, e2e, gated files included), test-support, web tests or applications passes text where these fields declare a list or object, or asserts that such text is refused.
+
+## Result: no assertion of the removed refusal remains; no stale test.

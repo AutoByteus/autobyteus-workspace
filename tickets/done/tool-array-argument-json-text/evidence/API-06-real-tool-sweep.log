@@ -1,0 +1,70 @@
+# API-06 real tool sweep (temporary probe: tickets/.../probes/api-e2e/api-06-real-tool-sweep.test.ts)
+# Command: env -i PATH=/tmp/api88-bin:$PATH HOME=<temp> TMPDIR=/tmp TEST_API88_SWEEP_RECEIPT=<receipt> pnpm -C autobyteus-server-ts exec vitest run tests/unit/api88-probe --no-watch  (probe copied into tests/unit for the run, removed afterwards)
+# Commit: 2c0bf5b821 (code 99b5d5457e); dist rebuilt from it this round
+# Environment: Linux container, uid 0, node v22.23.5
+# Date: 2026-12-10T09:07Z
+# Receipt (full per-tool data): API-06-real-tool-sweep-receipt.json
+
+API88_SWEEP tools=33 swept=30 accepted=10 plainRefusals=305 ownRefusals=156 textKept=52 longest=358 (submit_launch_choices.choices <- unparsable list text) problems=0
+API88_ROW create_computer | ownPrepare=true | sharedFolders:array, autobyteus:object |  | OWN: {"error":{"code":"COMPUTER_ARGUMENT_INVALID","message":"sharedFolders must be a list of {path, name}."}}
+API88_ROW create_project | ownPrepare=true | name:string*, description:string, workspaces:array |  | OWN: {"error":{"code":"PROJECT_TOOL_ARGUMENT_INVALID","message":"workspaces must be an array."}}
+API88_ROW create_task | ownPrepare=true | project_id:string*, title:string*, description:string*, context_files:array, depends_on:array, part_of:string |  | OWN: {"error":{"code":"PROJECT_TOOL_ARGUMENT_INVALID","message":"context_files must be an array of absolute file paths."}}
+API88_ROW delegate_task | ownPrepare=undefined |  | not creatable here: TypeError: Failed to create tool 'delegate_task': Task delegation tools require  | 
+API88_ROW destroy_computer | ownPrepare=true | computerId:string* |  | 
+API88_ROW download_media | ownPrepare=false | url:string*, filename:string*, folder:string |  | 
+API88_ROW edit_file | ownPrepare=false | path:string*, base_dir:string, patch:string* |  | 
+API88_ROW edit_image | ownPrepare=false | prompt:string*, input_images:array, output_file_path:string*, mask_image:string, generation_config:object |  | - input_images must be a list of strings, for example ["text"]; you sent a string "abc". Send the list itself, not text.
+API88_ROW generate_image | ownPrepare=false | prompt:string*, input_images:array, output_file_path:string*, generation_config:object |  | - input_images must be a list of strings, for example ["text"]; you sent a string "abc". Send the list itself, not text.
+API88_ROW generate_speech | ownPrepare=false | prompt:string*, output_file_path:string*, generation_config:object |  | - generation_config must be an object with mode, voice_name, style_instructions, for example {"mode": "single-speaker"}; you sent a string "abc". Send the object itself, not text.
+API88_ROW generate_video | ownPrepare=false | prompt:string*, input_images:array, output_file_path:string*, generation_config:object |  | - input_images must be a list of strings, for example ["text"]; you sent a string "abc". Send the list itself, not text.
+API88_ROW get_handoff_rules | ownPrepare=false |  |  | 
+API88_ROW get_project_task | ownPrepare=true | project_id:string*, task_id:string* |  | 
+API88_ROW list_available_agent_runtimes | ownPrepare=false |  |  | 
+API88_ROW list_available_agents | ownPrepare=false | node:string |  | 
+API88_ROW list_peer_nodes | ownPrepare=false |  |  | 
+API88_ROW list_project_tasks | ownPrepare=true | project_id:string*, status:enum |  | 
+API88_ROW list_projects | ownPrepare=true |  |  | 
+API88_ROW list_running_agents | ownPrepare=false | node:string, address:string, state:enum |  | 
+API88_ROW publish_artifacts | ownPrepare=false | artifacts:array* |  | - artifacts must be a list of objects with path, description, for example [{"path": "text"}]; you sent a string "abc". Send the list itself, not text.
+API88_ROW read_file | ownPrepare=false | path:string*, base_dir:string, start_line:integer, end_line:integer, include_line_numbers:boolean |  | 
+API88_ROW read_url | ownPrepare=false | url:string*, output_format:string |  | 
+API88_ROW run_bash | ownPrepare=false | command:string*, cwd:string, timeout_seconds:integer, run_in_background:boolean |  | 
+API88_ROW run_in_computer | ownPrepare=true | computerId:string*, argv:array*, timeoutSeconds:integer |  | OWN: {"error":{"code":"COMPUTER_ARGUMENT_INVALID","message":"argv must be a non-empty list of strings."}}
+API88_ROW search_memory | ownPrepare=true | query:string*, limit:integer |  | 
+API88_ROW search_project_tasks | ownPrepare=true | project_id:string*, query:string*, limit:integer |  | 
+API88_ROW search_web | ownPrepare=false | query:string*, num_results:integer |  | 
+API88_ROW send_message_to | ownPrepare=false | recipient_address:string, target_agent_run_id:string, node:string, content:string*, message_type:string, reference_files:array |  | - reference_files must be a list of strings, for example ["text"]; you sent a string "abc". Send the list itself, not text.
+API88_ROW submit_launch_choices | ownPrepare=false | requestId:string*, choices:array* |  | - choices must be a list of objects with address, runtime, model, for example [{"address": "text", "runtime": "text", "model": "text", "taskKind": "text", "reason": "text"}]; you sent a string "abc". Send the list itself, not text.
+API88_ROW submit_runtime_switch | ownPrepare=false | requestId:string*, runtime:string*, model:string*, reason:string* |  | 
+API88_ROW update_project | ownPrepare=true | project_id:string*, name:string, description:string, workspaces:array | baseline refused (own): {"error":{"code":"PROJECT_PATCH_REQUIRED","message":"Supply name, description and/or workspaces to update a Project."}} | 
+API88_ROW update_task | ownPrepare=true | task_id:string*, title:string, description:string, status:enum, context_files:array, depends_on:array, part_of:string, add_comment:string | baseline refused (own): {"error":{"code":"TASK_PATCH_REQUIRED","message":"Supply title, description, status, context_files, depends_on, part_of  | 
+API88_ROW write_file | ownPrepare=false | path:string*, base_dir:string, content:string* |  | 
+API88_JSONTEXT create_computer.sharedFolders (array) ownPrepare=true: refused by the tool's own check | {"error":{"code":"COMPUTER_ARGUMENT_INVALID","message":"sharedFolders must be a list of {path, name}."}}
+API88_JSONTEXT create_computer.autobyteus (object) ownPrepare=true: refused by the tool's own check | {"error":{"code":"COMPUTER_ARGUMENT_INVALID","message":"autobyteus must be an object."}}
+API88_JSONTEXT create_project.workspaces (array) ownPrepare=true: refused by the tool's own check | {"error":{"code":"PROJECT_TOOL_ARGUMENT_INVALID","message":"workspaces must be an array."}}
+API88_JSONTEXT create_task.context_files (array) ownPrepare=true: refused by the tool's own check | {"error":{"code":"PROJECT_TOOL_ARGUMENT_INVALID","message":"context_files must be an array of absolute file paths."}}
+API88_JSONTEXT create_task.depends_on (array) ownPrepare=true: refused by the tool's own check | {"error":{"code":"PROJECT_TOOL_ARGUMENT_INVALID","message":"depends_on must be an array of taskIds."}}
+API88_JSONTEXT edit_image.input_images (array) ownPrepare=false: accepted
+API88_JSONTEXT edit_image.generation_config (object) ownPrepare=false: accepted
+API88_JSONTEXT generate_image.input_images (array) ownPrepare=false: accepted
+API88_JSONTEXT generate_image.generation_config (object) ownPrepare=false: accepted
+API88_JSONTEXT generate_speech.generation_config (object) ownPrepare=false: accepted
+API88_JSONTEXT generate_video.input_images (array) ownPrepare=false: accepted
+API88_JSONTEXT generate_video.generation_config (object) ownPrepare=false: accepted
+API88_JSONTEXT publish_artifacts.artifacts (array) ownPrepare=false: accepted
+API88_JSONTEXT run_in_computer.argv (array) ownPrepare=true: refused by the tool's own check | {"error":{"code":"COMPUTER_ARGUMENT_INVALID","message":"argv must be a non-empty list of strings."}}
+API88_JSONTEXT send_message_to.reference_files (array) ownPrepare=false: accepted
+API88_JSONTEXT submit_launch_choices.choices (array) ownPrepare=false: accepted
+ Test Files  1 passed (1)
+      Tests  1 passed (1)
+
+## Appendix: update_project / update_task (their baseline needs a patch field the generator cannot make), measured on the built dist
+# Command: env -i PATH=... HOME=/tmp/api88 node /tmp/api88/mini.mjs (imports autobyteus-server-ts/dist/agent-tools/project-tasks/project-task-native-tools.js; each tool's prepareExecution, no database)
+update_project workspaces as real array : Error: {"error":{"code":"PROJECT_TOOL_ARGUMENT_INVALID","message":"Unsupported workspace argument."}}
+update_project workspaces as JSON text  : Error: {"error":{"code":"PROJECT_TOOL_ARGUMENT_INVALID","message":"workspaces must be an array."}}
+update_task context_files as real array : ACCEPTED {"task_id":"t1","context_files":["/tmp/a.md"]}
+update_task context_files as JSON text  : Error: {"error":{"code":"PROJECT_TOOL_ARGUMENT_INVALID","message":"context_files must be an array of absolute file paths."}}
+update_task depends_on as JSON text     : Error: {"error":{"code":"PROJECT_TOOL_ARGUMENT_INVALID","message":"depends_on must be an array of taskIds."}}
+
+## Appendix: how often the recorded runs of this node (read-only count, /home/autobyteus/data/memory raw_traces*.jsonl, 1,636 files) sent a string where these tools declare a list
+create_task 176 calls, update_task 531, create_project 7, update_project 2, create_computer/run_in_computer 0: string-for-array calls: 0

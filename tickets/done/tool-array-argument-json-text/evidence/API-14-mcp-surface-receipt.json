@@ -1,0 +1,130 @@
+{
+  "tools": [
+    "send_message_to",
+    "create_computer",
+    "run_in_computer",
+    "search_memory"
+  ],
+  "send_message_to": {
+    "real": {
+      "isError": true,
+      "structured": {
+        "accepted": false,
+        "code": "COLLABORATION_CONTEXT_REQUIRED",
+        "message": "send_message_to recipient_address delivery requires an active collaboration context."
+      },
+      "text": "{\"accepted\":false,\"code\":\"COLLABORATION_CONTEXT_REQUIRED\",\"message\":\"send_message_to recipient_address delivery requires an active collaboration context.\"}"
+    },
+    "text": {
+      "isError": true,
+      "structured": {
+        "accepted": false,
+        "code": "COLLABORATION_CONTEXT_REQUIRED",
+        "message": "send_message_to recipient_address delivery requires an active collaboration context."
+      },
+      "text": "{\"accepted\":false,\"code\":\"COLLABORATION_CONTEXT_REQUIRED\",\"message\":\"send_message_to recipient_address delivery requires an active collaboration context.\"}"
+    },
+    "bad": {
+      "isError": true,
+      "structured": {
+        "accepted": false,
+        "code": "INVALID_REFERENCE_FILES",
+        "message": "send_message_to reference_files must be an array of absolute local file path strings. Invalid reference_files must be an array of absolute path strings."
+      },
+      "text": "{\"accepted\":false,\"code\":\"INVALID_REFERENCE_FILES\",\"message\":\"send_message_to reference_files must be an array of absolute local file path strings. Invalid reference_files must be an array of absolute path strings.\"}"
+    },
+    "notJson": {
+      "isError": true,
+      "structured": {
+        "accepted": false,
+        "code": "INVALID_REFERENCE_FILES",
+        "message": "send_message_to reference_files must be an array of absolute local file path strings. Invalid reference_files must be an array of absolute path strings."
+      },
+      "text": "{\"accepted\":false,\"code\":\"INVALID_REFERENCE_FILES\",\"message\":\"send_message_to reference_files must be an array of absolute local file path strings. Invalid reference_files must be an array of absolute path strings.\"}"
+    }
+  },
+  "run_in_computer": {
+    "real": {
+      "isError": true,
+      "structured": {
+        "error": {
+          "code": "COMPUTER_NOT_FOUND",
+          "message": "There is no computer api14_no_such_computer on this node (a computer unused for 30 minutes is removed; create a new one)."
+        }
+      },
+      "text": "{\"error\":{\"code\":\"COMPUTER_NOT_FOUND\",\"message\":\"There is no computer api14_no_such_computer on this node (a computer unused for 30 minutes is removed; create a new one).\"}}"
+    },
+    "text": {
+      "isError": true,
+      "structured": {
+        "error": {
+          "code": "COMPUTER_NOT_FOUND",
+          "message": "There is no computer api14_no_such_computer on this node (a computer unused for 30 minutes is removed; create a new one)."
+        }
+      },
+      "text": "{\"error\":{\"code\":\"COMPUTER_NOT_FOUND\",\"message\":\"There is no computer api14_no_such_computer on this node (a computer unused for 30 minutes is removed; create a new one).\"}}"
+    },
+    "bad": {
+      "isError": true,
+      "structured": {
+        "error": {
+          "code": "COMPUTER_ARGUMENT_INVALID",
+          "message": "argv must be a non-empty list of strings."
+        }
+      },
+      "text": "{\"error\":{\"code\":\"COMPUTER_ARGUMENT_INVALID\",\"message\":\"argv must be a non-empty list of strings.\"}}"
+    },
+    "empty": {
+      "isError": true,
+      "structured": {
+        "error": {
+          "code": "COMPUTER_ARGUMENT_INVALID",
+          "message": "argv must be a non-empty list of strings."
+        }
+      },
+      "text": "{\"error\":{\"code\":\"COMPUTER_ARGUMENT_INVALID\",\"message\":\"argv must be a non-empty list of strings.\"}}"
+    }
+  },
+  "create_computer": {
+    "real": {
+      "isError": true,
+      "structured": {
+        "error": {
+          "code": "COMPUTER_PLATFORM_NOT_SUPPORTED",
+          "message": "Computers are not supported on this host yet: only macOS with Docker Desktop is."
+        }
+      },
+      "text": "{\"error\":{\"code\":\"COMPUTER_PLATFORM_NOT_SUPPORTED\",\"message\":\"Computers are not supported on this host yet: only macOS with Docker Desktop is.\"}}"
+    },
+    "text": {
+      "isError": true,
+      "structured": {
+        "error": {
+          "code": "COMPUTER_PLATFORM_NOT_SUPPORTED",
+          "message": "Computers are not supported on this host yet: only macOS with Docker Desktop is."
+        }
+      },
+      "text": "{\"error\":{\"code\":\"COMPUTER_PLATFORM_NOT_SUPPORTED\",\"message\":\"Computers are not supported on this host yet: only macOS with Docker Desktop is.\"}}"
+    },
+    "badFolders": {
+      "isError": true,
+      "structured": {
+        "error": {
+          "code": "COMPUTER_ARGUMENT_INVALID",
+          "message": "sharedFolders must be a list of {path, name}."
+        }
+      },
+      "text": "{\"error\":{\"code\":\"COMPUTER_ARGUMENT_INVALID\",\"message\":\"sharedFolders must be a list of {path, name}.\"}}"
+    },
+    "badObject": {
+      "isError": true,
+      "structured": {
+        "error": {
+          "code": "COMPUTER_ARGUMENT_INVALID",
+          "message": "autobyteus must be an object."
+        }
+      },
+      "text": "{\"error\":{\"code\":\"COMPUTER_ARGUMENT_INVALID\",\"message\":\"autobyteus must be an object.\"}}"
+    }
+  }
+}

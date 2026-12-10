@@ -96,7 +96,11 @@ describe("publishArtifactsTool", () => {
         { agentId: "run-123" } as any,
         { path: "reports/final.md" },
       ),
-    ).rejects.toThrow("Required parameter 'artifacts' is missing.");
+    ).rejects.toThrow(
+      'publish_artifacts was not run: its arguments do not fit.\n' +
+        '- artifacts is required: a list of objects with path, description, for example [{"path": "text"}].\n' +
+        'Call publish_artifacts again with corrected arguments.',
+    );
     expect(publishManyForRunMock).not.toHaveBeenCalled();
   });
 

@@ -1,0 +1,306 @@
+{
+  "tools": 33,
+  "swept": 30,
+  "acceptedChecks": 16,
+  "plainRefusals": 305,
+  "ownRefusals": 156,
+  "textKeptChecks": 52,
+  "longest": {
+    "tool": "submit_launch_choices.choices <- unparsable list text",
+    "length": 358
+  },
+  "problems": [],
+  "jsonText": [
+    {
+      "tool": "create_computer",
+      "parameter": "sharedFolders",
+      "type": "array",
+      "outcome": "accepted",
+      "ownPrepare": true
+    },
+    {
+      "tool": "create_computer",
+      "parameter": "autobyteus",
+      "type": "object",
+      "outcome": "accepted",
+      "ownPrepare": true
+    },
+    {
+      "tool": "create_project",
+      "parameter": "workspaces",
+      "type": "array",
+      "outcome": "accepted",
+      "ownPrepare": true
+    },
+    {
+      "tool": "create_task",
+      "parameter": "context_files",
+      "type": "array",
+      "outcome": "accepted",
+      "ownPrepare": true
+    },
+    {
+      "tool": "create_task",
+      "parameter": "depends_on",
+      "type": "array",
+      "outcome": "accepted",
+      "ownPrepare": true
+    },
+    {
+      "tool": "edit_image",
+      "parameter": "input_images",
+      "type": "array",
+      "outcome": "accepted",
+      "ownPrepare": false
+    },
+    {
+      "tool": "edit_image",
+      "parameter": "generation_config",
+      "type": "object",
+      "outcome": "accepted",
+      "ownPrepare": false
+    },
+    {
+      "tool": "generate_image",
+      "parameter": "input_images",
+      "type": "array",
+      "outcome": "accepted",
+      "ownPrepare": false
+    },
+    {
+      "tool": "generate_image",
+      "parameter": "generation_config",
+      "type": "object",
+      "outcome": "accepted",
+      "ownPrepare": false
+    },
+    {
+      "tool": "generate_speech",
+      "parameter": "generation_config",
+      "type": "object",
+      "outcome": "accepted",
+      "ownPrepare": false
+    },
+    {
+      "tool": "generate_video",
+      "parameter": "input_images",
+      "type": "array",
+      "outcome": "accepted",
+      "ownPrepare": false
+    },
+    {
+      "tool": "generate_video",
+      "parameter": "generation_config",
+      "type": "object",
+      "outcome": "accepted",
+      "ownPrepare": false
+    },
+    {
+      "tool": "publish_artifacts",
+      "parameter": "artifacts",
+      "type": "array",
+      "outcome": "accepted",
+      "ownPrepare": false
+    },
+    {
+      "tool": "run_in_computer",
+      "parameter": "argv",
+      "type": "array",
+      "outcome": "accepted",
+      "ownPrepare": true
+    },
+    {
+      "tool": "send_message_to",
+      "parameter": "reference_files",
+      "type": "array",
+      "outcome": "accepted",
+      "ownPrepare": false
+    },
+    {
+      "tool": "submit_launch_choices",
+      "parameter": "choices",
+      "type": "array",
+      "outcome": "accepted",
+      "ownPrepare": false
+    }
+  ],
+  "rows": [
+    {
+      "tool": "create_computer",
+      "ownPrepare": true,
+      "parameters": "sharedFolders:array, autobyteus:object",
+      "sample": "OWN: {\"error\":{\"code\":\"COMPUTER_ARGUMENT_INVALID\",\"message\":\"sharedFolders must be a list of {path, name}.\"}}"
+    },
+    {
+      "tool": "create_project",
+      "ownPrepare": true,
+      "parameters": "name:string*, description:string, workspaces:array",
+      "sample": "OWN: {\"error\":{\"code\":\"PROJECT_TOOL_ARGUMENT_INVALID\",\"message\":\"workspaces must be an array.\"}}"
+    },
+    {
+      "tool": "create_task",
+      "ownPrepare": true,
+      "parameters": "project_id:string*, title:string*, description:string*, context_files:array, depends_on:array, part_of:string",
+      "sample": "OWN: {\"error\":{\"code\":\"PROJECT_TOOL_ARGUMENT_INVALID\",\"message\":\"context_files must be an array of absolute file paths.\"}}"
+    },
+    {
+      "tool": "delegate_task",
+      "note": "not creatable here: TypeError: Failed to create tool 'delegate_task': Task delegation tools require "
+    },
+    {
+      "tool": "destroy_computer",
+      "ownPrepare": true,
+      "parameters": "computerId:string*"
+    },
+    {
+      "tool": "download_media",
+      "ownPrepare": false,
+      "parameters": "url:string*, filename:string*, folder:string"
+    },
+    {
+      "tool": "edit_file",
+      "ownPrepare": false,
+      "parameters": "path:string*, base_dir:string, patch:string*"
+    },
+    {
+      "tool": "edit_image",
+      "ownPrepare": false,
+      "parameters": "prompt:string*, input_images:array, output_file_path:string*, mask_image:string, generation_config:object",
+      "sample": "- input_images must be a list of strings, for example [\"text\"]; you sent a string \"abc\". Send the list itself, not text."
+    },
+    {
+      "tool": "generate_image",
+      "ownPrepare": false,
+      "parameters": "prompt:string*, input_images:array, output_file_path:string*, generation_config:object",
+      "sample": "- input_images must be a list of strings, for example [\"text\"]; you sent a string \"abc\". Send the list itself, not text."
+    },
+    {
+      "tool": "generate_speech",
+      "ownPrepare": false,
+      "parameters": "prompt:string*, output_file_path:string*, generation_config:object",
+      "sample": "- generation_config must be an object with mode, voice_name, style_instructions, for example {\"mode\": \"single-speaker\"}; you sent a string \"abc\". Send the object itself, not text."
+    },
+    {
+      "tool": "generate_video",
+      "ownPrepare": false,
+      "parameters": "prompt:string*, input_images:array, output_file_path:string*, generation_config:object",
+      "sample": "- input_images must be a list of strings, for example [\"text\"]; you sent a string \"abc\". Send the list itself, not text."
+    },
+    {
+      "tool": "get_handoff_rules",
+      "ownPrepare": false,
+      "parameters": ""
+    },
+    {
+      "tool": "get_project_task",
+      "ownPrepare": true,
+      "parameters": "project_id:string*, task_id:string*"
+    },
+    {
+      "tool": "list_available_agent_runtimes",
+      "ownPrepare": false,
+      "parameters": ""
+    },
+    {
+      "tool": "list_available_agents",
+      "ownPrepare": false,
+      "parameters": "node:string"
+    },
+    {
+      "tool": "list_peer_nodes",
+      "ownPrepare": false,
+      "parameters": ""
+    },
+    {
+      "tool": "list_project_tasks",
+      "ownPrepare": true,
+      "parameters": "project_id:string*, status:enum"
+    },
+    {
+      "tool": "list_projects",
+      "ownPrepare": true,
+      "parameters": ""
+    },
+    {
+      "tool": "list_running_agents",
+      "ownPrepare": false,
+      "parameters": "node:string, address:string, state:enum"
+    },
+    {
+      "tool": "publish_artifacts",
+      "ownPrepare": false,
+      "parameters": "artifacts:array*",
+      "sample": "- artifacts must be a list of objects with path, description, for example [{\"path\": \"text\"}]; you sent a string \"abc\". Send the list itself, not text."
+    },
+    {
+      "tool": "read_file",
+      "ownPrepare": false,
+      "parameters": "path:string*, base_dir:string, start_line:integer, end_line:integer, include_line_numbers:boolean"
+    },
+    {
+      "tool": "read_url",
+      "ownPrepare": false,
+      "parameters": "url:string*, output_format:string"
+    },
+    {
+      "tool": "run_bash",
+      "ownPrepare": false,
+      "parameters": "command:string*, cwd:string, timeout_seconds:integer, run_in_background:boolean"
+    },
+    {
+      "tool": "run_in_computer",
+      "ownPrepare": true,
+      "parameters": "computerId:string*, argv:array*, timeoutSeconds:integer",
+      "sample": "OWN: {\"error\":{\"code\":\"COMPUTER_ARGUMENT_INVALID\",\"message\":\"argv must be a non-empty list of strings.\"}}"
+    },
+    {
+      "tool": "search_memory",
+      "ownPrepare": true,
+      "parameters": "query:string*, limit:integer"
+    },
+    {
+      "tool": "search_project_tasks",
+      "ownPrepare": true,
+      "parameters": "project_id:string*, query:string*, limit:integer"
+    },
+    {
+      "tool": "search_web",
+      "ownPrepare": false,
+      "parameters": "query:string*, num_results:integer"
+    },
+    {
+      "tool": "send_message_to",
+      "ownPrepare": false,
+      "parameters": "recipient_address:string, target_agent_run_id:string, node:string, content:string*, message_type:string, reference_files:array",
+      "sample": "- reference_files must be a list of strings, for example [\"text\"]; you sent a string \"abc\". Send the list itself, not text."
+    },
+    {
+      "tool": "submit_launch_choices",
+      "ownPrepare": false,
+      "parameters": "requestId:string*, choices:array*",
+      "sample": "- choices must be a list of objects with address, runtime, model, for example [{\"address\": \"text\", \"runtime\": \"text\", \"model\": \"text\", \"taskKind\": \"text\", \"reason\": \"text\"}]; you sent a string \"abc\". Send the list itself, not text."
+    },
+    {
+      "tool": "submit_runtime_switch",
+      "ownPrepare": false,
+      "parameters": "requestId:string*, runtime:string*, model:string*, reason:string*"
+    },
+    {
+      "tool": "update_project",
+      "ownPrepare": true,
+      "parameters": "project_id:string*, name:string, description:string, workspaces:array",
+      "note": "baseline refused (own): {\"error\":{\"code\":\"PROJECT_PATCH_REQUIRED\",\"message\":\"Supply name, description and/or workspaces to update a Project.\"}}"
+    },
+    {
+      "tool": "update_task",
+      "ownPrepare": true,
+      "parameters": "task_id:string*, title:string, description:string, status:enum, context_files:array, depends_on:array, part_of:string, add_comment:string",
+      "note": "baseline refused (own): {\"error\":{\"code\":\"TASK_PATCH_REQUIRED\",\"message\":\"Supply title, description, status, context_files, depends_on, part_of "
+    },
+    {
+      "tool": "write_file",
+      "ownPrepare": false,
+      "parameters": "path:string*, base_dir:string, content:string*"
+    }
+  ]
+}
