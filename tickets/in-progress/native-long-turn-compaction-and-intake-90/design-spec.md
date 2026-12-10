@@ -2,7 +2,7 @@
 
 ## Solution And Approval Basis
 
-- Current solution revision ID: `SR-002`
+- Current solution revision ID: `SR-003` (design revision after ARCH-REV-001; requirements unchanged at SR-002)
 - Approved requirements baseline: `requirements-doc.md` at SR-002 (SR-001 approved by the Solution Designer within the direction, user informed 2026-12-10; SR-002 is a refinement within the direction found during design, recorded in `solution-revision-record.md`)
 - Behavior-defining supplements: None
 - User approval of the design: `Not required` (the Task asks for the user only on product choices; DEC-001 was presented to him with the option to object)
@@ -60,7 +60,7 @@ Make every model request of a native turn a **request boundary** with one fixed 
 
 ## Change Scope (Mandatory)
 
-- In scope: UC-001..UC-012 (requirements SR-002). Areas: the native turn loop, LLM phase and request assembler; compaction budget, planner, threshold gate, coordinator, executor and summary fit; turn input intake and input pipeline; native runtime and agent API; the provider size-refusal classifier; the native backend's dispatch; the server's compaction-recovery bookkeeping and the dead recovery-dispatch branches in `AgentRun`; the recovery block in the presentation contracts; `autobyteus-ts/docs/agent_memory_design.md`.
+- In scope: UC-001..UC-012 (requirements SR-002). Areas: the native turn loop, LLM phase and request assembler; compaction budget, planner, threshold gate, coordinator, executor and summary fit; turn input intake and input pipeline; native runtime and agent API; the provider size-refusal classifier; the native backend's dispatch; the server's compaction-recovery bookkeeping, the dead recovery-dispatch branches in `AgentRun` and `AgentRunTermination`; the admission state's handling of an input returned undelivered under the root-shutdown fence (the fence's existing "cancel unstarted input" rule, needed because a native offer can now be claimed while a turn runs); the recovery block in the presentation contracts; `autobyteus-ts/docs/agent_memory_design.md`.
 - Derived consumers: the recovery block (`CompactionRecoveryBlock` / `compactionRecoveryBlockSchema`) feeds the server's held-input projection (`agent-run-input-admission-state.ts:372-376`: reads `heldTurnId`), the server's dispatch gate (`agent-run-compaction-recovery.ts:58-62`: becomes `!block`), the lifecycle snapshot and status projectors (pass the block through unchanged), and the web input hint (`AgentUserInputTextArea.vue:4`: reads `state` only; unchanged, its text stays true because a block now exists only when a retry can work). The token-usage event's `context_compaction_threshold_tokens` is unchanged.
 - Deliberately left alone: Claude, Codex, ACP, Antigravity, Grok and DeepSeek-harness runtimes; the summary prompt and parser; the trigger ratio and target formula; the web compaction card; 83's failure card and Continue (this change only emits the texts the card shows).
 - Follow-ups: FU-001 (`follow-ups.md`).
@@ -129,8 +129,9 @@ Make every model request of a native turn a **request boundary** with one fixed 
 | --- | --- | --- | --- | --- | --- |
 | `AgentRunBackendInputDispatch` `append_to_active_turn` (existing) | server `AgentRun` → native backend | `turnId`, `message` | Append this message to that running turn | `AgentRunInputAdmissionState.claimNext` | `AutoByteusAgentRunBackend.dispatchUserInput` |
 | `AgentRunBackendInputDispatchResult` (existing) | native backend → `AgentRun` | `forwarded: true`, `turnId` | The runner took the message into `turnId` at a boundary | native backend | `applyDispatchResult` |
-| same | same | `forwarded: false`, `delivery: "not_delivered"`, `undeliveredRetryAsStart: true`, `code: "AUTOBYTEUS_TURN_NOT_ACCEPTING_INPUT"` | The turn ended (or is not the named turn) before taking it; nothing reached the model | native backend | `applyDispatchResult` → requeue with `notInto` |
-| `ActiveTurnAppendResult` (new, autobyteus-ts) | `Agent.appendToActiveTurn` → native backend | `{ kind: 'taken'; turnId }` \| `{ kind: 'refused'; reason: 'turn_not_active' \| 'turn_ended' }` \| `{ kind: 'stopped' }` | Outcome of one offer | `TurnInputIntake` via `AgentRuntime` | native backend |
+| same | same | `forwarded: false`, `undeliveredRetryAsStart: true`, `code: "AUTOBYTEUS_TURN_NOT_ACCEPTING_INPUT"` | The turn ended (or is not the named turn, or the runtime stopped) before the message became the turn's; nothing of it was recorded or sent | native backend | `applyDispatchResult`: requeue with `notInto`; under the root-shutdown fence, cancel (AR-002 rule below) |
+| same (field removed) | — | `delivery` (`"not_delivered" \| "uncertain"`) | Removed: its only reader is the recovery branch of `AgentRun.executeInputDispatch` (`agent-run.ts:408`), which this design removes; writers `autobyteus-agent-run-backend.ts:223,233,251` drop it | — | — |
+| `ActiveTurnAppendResult` (new, autobyteus-ts) | `Agent.appendToActiveTurn` → native backend | `{ kind: 'taken'; turnId }` \| `{ kind: 'refused'; reason: 'turn_not_active' \| 'turn_ended' \| 'runtime_stopped' }` | Outcome of one offer. Backend mapping: `taken` → `forwarded: true, turnId`; every `refused` → `forwarded: false, undeliveredRetryAsStart: true` | `TurnInputIntake` via `AgentRuntime` | native backend |
 | `CompactionPlanningBudget` (modified, live only) | memory (not persisted) | `observedMessageEstimateTokens` (new) | Estimate of the messages of the request that produced the observation | `LlmCallCompaction.evaluateAfterResponse` | calibration (planner, projection, summary fit) |
 | same | same | `requestOverheadTokens` (new) | Estimate of the request's tool schemas | same | same |
 | `PendingCompactionRequest` (modified, live only) | coordinator | `planningBudget` (removed) | — (attempts read the latest budget) | — | — |
@@ -138,10 +139,17 @@ Make every model request of a native turn a **request boundary** with one fixed 
 | `CompactionRecoveryBlock` / `compactionRecoveryBlockSchema` (modified) | native runtime → server → web (input state) | `heldTurnId` replaces `position` | The turn waiting for the user's retry | coordinator | admission state (held projection), recovery controller |
 
 - Identities and relationships: an offer belongs to one turn (`turnId`); the server's input entry keeps its `sequence`; the runtime does not see server sequences. One offer per server dispatch; the server sends one dispatch at a time.
-- Invariants and lifecycle of an offer: `pending` (in the turn's intake) → `taken` (removed at a boundary, processed, appended, then the dispatch resolves) or `refused` (intake closed by the turn's settle or interrupt). An intake opens with the turn and closes exactly once.
+- Invariants and lifecycle of an offer (ARCH-REV-001 AR-001):
+  - States: `pending` (in the intake's queue) → `claimed` (removed by the boundary's `take()`) → `taken` or `refused`. Every offer reaches `taken` or `refused` exactly once; its promise resolves then.
+  - **The point where an offer becomes the turn's** is when the memory-ingest processor records its user raw trace (`memory-ingest-input-processor.ts:71`, recorded against that input's event). Before that point it was never recorded or sent, so it may be refused and started again; after it, it is part of the turn's history and must not be replayed.
+  - Who resolves each exit: the boundary processes each claimed offer inside `try/finally` (owner `LlmPhase`, via `TurnInputIntake.settleClaimed(entry)`): when the entry's input has a recorded raw trace → `taken`; otherwise → `refused (turn_ended)`. This covers success, a processor or assembly throw, and an interrupt. The section from `take()` to the last append is not abortable (no `runAbortable` or `throwIfAborted` inside; Stop takes effect at the next check after it), so Stop cannot cut it in the middle; the `finally` is the guarantee for throws.
+  - `close(reason)` refuses every `pending` offer and every later `offer()`; it never touches `claimed` entries (their boundary settles them). Closers: `AgentTurn.settle` (`turn_ended`), the turn's interrupt (`turn_ended`), and `AgentRuntime.stop()` / shutdown, which closes the active turn's intake (`runtime_stopped`) before it stops the worker.
+  - A `taken` offer whose turn then fails or is interrupted is finished on the server by that turn's terminal, as any forwarded input (`agent-run-input-admission-state.ts` terminal handling, unchanged).
+  - An intake opens with the turn and closes exactly once.
+- Server rule under root shutdown (AR-002): `AgentRunInputAdmissionState.applyDispatchResult`: when the admission state is fenced for root shutdown (`rootShutdownFenced`), an input the backend proved undelivered (`undeliveredRetryAsStart`) is cancelled with `AGENT_RUN_TERMINATED_BEFORE_INPUT_FORWARD` (the fence's own rule for unstarted input, `:414-431`) instead of requeued. Graceful quiesce (`quiesce()`, not fenced) keeps requeue, so its `drainInput` still delivers the message.
 - Examples:
   - taken: `{ forwarded: true, turnId: "turn_0021", platformAgentRunId: "implementation_engineer_…" }`
-  - refused: `{ forwarded: false, delivery: "not_delivered", code: "AUTOBYTEUS_TURN_NOT_ACCEPTING_INPUT", message: "Turn 'turn_0021' ended before it took this message.", turnId: null, undeliveredRetryAsStart: true }`
+  - refused: `{ forwarded: false, code: "AUTOBYTEUS_TURN_NOT_ACCEPTING_INPUT", message: "Turn 'turn_0021' ended before it took this message.", turnId: null, undeliveredRetryAsStart: true }`
   - held block: `{ operationId: "compaction_operation_…_3", failureEpoch: 2, heldTurnId: "turn_0036", state: "awaiting_user", code: "generation_failure", message: "Compaction failed — send a message to retry" }`
 
 ### Data Contract Validation
@@ -152,12 +160,16 @@ Make every model request of a native turn a **request boundary** with one fixed 
 | UC-009 | Second message during the same tool call: waits for the first dispatch (`activeInputDispatch`), then offered; taken at that or the next boundary | — | — | Yes (QR-001 refined in SR-002) |
 | UC-010 | Offer pending when the turn completes → settle closes intake → refused → `notInto` requeue → start after terminal | `undeliveredRetryAsStart` | requeue | Yes |
 | UC-010 | Server's active turn is stale (turn already ended) → runtime: no active turn or mismatch → refused at once | — | — | Yes |
-| UC-012 | Stop: `interrupt` closes intake → refused → next turn | — | — | Yes |
+| UC-012 | Stop while offers are `pending`: the interrupt closes the intake → refused → requeue → next turn | — | — | Yes |
+| UC-012 | Stop while the boundary processes claimed offers: the section is not abortable; it finishes, each entry with a recorded trace resolves `taken`; the interrupt takes effect at the next check; the turn's interrupted terminal finishes them on the server | recorded trace ids | taken | Yes |
+| UC-012 | A processor or `assembleRequest` throws after `take()`: `finally` settles each claimed entry: recorded trace → `taken` (finished by the turn's failed terminal), none → `refused` → requeue | recorded trace ids | — | Yes |
+| UC-016 | Terminate / Team stop / server stop while an offer is `pending` (MP-002): `fenceForRootShutdown` cancels queued entries; the interrupt closes the intake → refused → `applyDispatchResult` sees `rootShutdownFenced` → cancelled (`AGENT_RUN_TERMINATED_BEFORE_INPUT_FORWARD`), not requeued; `drainInput` finds nothing; termination proceeds | `rootShutdownFenced` | cancelled | Yes |
+| UC-016 | Runtime stopped (backend terminate, restore) with an offer `pending`: `AgentRuntime.stop()` closes the intake (`runtime_stopped`) → refused → requeue or cancel as above | — | — | Yes |
 | UC-005 | Held turn: server `canDispatch` false while a block exists, so no append; after the retry succeeds the block clears and the queued message is appended | `heldTurnId`, `state` | — | Yes |
 | UC-004 | After-final failure: no block; next turn starts normally | episode | `failed_awaiting_growth` | Yes |
 
 - Checks run: the probes above; the server's append contract is already exercised by Claude and Codex (`undeliveredRetryAsStart` paths cited). The native offer resolution is new code, covered by AC-008/AC-010 tests.
-- Contract changes the validation caused: the dispatch resolves at take, not at offer (an offer resolved at arrival would have been completed by the server at the turn's terminal although the model never saw it, losing it on Stop or error).
+- Contract changes the validation caused: the dispatch resolves at take, not at offer (an offer resolved at arrival would have been completed by the server at the turn's terminal although the model never saw it, losing it on Stop or error). ARCH-REV-001: the `claimed` state and its settle rule; `stopped` removed (an interrupt is `refused`); the root-shutdown cancel rule; `delivery` removed.
 
 ## Persisted Data / State Transition Decision (Mandatory When Persisted Data May Be Affected)
 
@@ -177,7 +189,7 @@ Make every model request of a native turn a **request boundary** with one fixed 
 | DS-005 | Return-Event | UC-006 | DS-001 at `LlmPhase.settleFailed` | provider error | resend or size message | `LlmPhase` → `AgentTurnRunner` | Size refusal recovery |
 | DS-006 | Primary End-to-End | UC-007-010, 012, 013 | - | `AgentRun.postUserMessage` | dispatch resolved | `AgentRun` (server) / `TurnInputIntake` (runtime) | In-turn intake |
 
-**Area:** `AgentTurnRunner`, `LlmPhase`, `LLMRequestAssembler`, `LlmCallCompaction`, `LlmPhaseSummaryPort`, `CompactionSummarizer`, `PendingCompactionExecutor`, `WorkingContextMessageWindowPlanner`, `EstimatedMessageBudgetStrategy`, `CompactionPlanningBudget`, `CompactionThresholdGate`, `MemoryManagerCompactionCoordinator`, `MemoryManager`, `CompactionRecoveryController`, `AgentTurn`, `TurnInputIntake` (new), `AgentInputPipeline`, `MemoryIngestInputProcessor`, `AgentRuntime`, `Agent`, `AgentWorker`, `AgentEventScheduler`, `CompactionRetryTurnAdmissionPolicy` (removed), context-length classifier (new); server `AutoByteusAgentRunBackend`, `AgentRun`, `AgentRunInputAdmissionState`, `AgentRunCompactionRecovery`, `AgentRunBackend` types; contracts `agent-input-state-dto.ts`; `CompactionRecoveryData` streaming copy.
+**Area:** `AgentTurnRunner`, `LlmPhase`, `LLMRequestAssembler`, `LlmCallCompaction`, `LlmPhaseSummaryPort`, `CompactionSummarizer`, `PendingCompactionExecutor`, `WorkingContextMessageWindowPlanner`, `EstimatedMessageBudgetStrategy`, `CompactionPlanningBudget`, `CompactionThresholdGate`, `MemoryManagerCompactionCoordinator`, `MemoryManager`, `CompactionRecoveryController`, `AgentTurn`, `TurnInputIntake` (new), `AgentInputPipeline`, `MemoryIngestInputProcessor`, `AgentRuntime`, `Agent`, `AgentWorker`, `AgentEventScheduler`, `CompactionRetryTurnAdmissionPolicy` (removed), context-length classifier (new); server `AutoByteusAgentRunBackend`, `AgentRun`, `AgentRunInputAdmissionState`, `AgentRunCompactionRecovery`, `AgentRunTermination`, `AgentRunBackend` types and input contract; `AcceptedWorkingContextCompactionBuilder`, `WorkingContextCompactionOutputValidator`, the request recovery snapshot; contracts `agent-input-state-dto.ts`; `CompactionRecoveryData` streaming copy.
 
 ## Primary Execution Spine(s)
 
@@ -186,17 +198,32 @@ Make every model request of a native turn a **request boundary** with one fixed 
 
 ## Return Or Event Spine(s) (If Applicable)
 
-- DS-005 (attached at DS-001 `LlmPhase.settleFailed`): `provider error -> classifyContextLengthRefusal -> restore snapshot (accepted inputs stay) -> MemoryManager.requestCompaction(hard_input_cap, budget from the refusal's numbers) -> outcome size_refused -> AgentTurnRunner: continue with continuation input (one resend) -> next LlmPhase.run (DS-002 compacts first)`. A second consecutive refusal, or a refusal while compaction cannot help, → `settleFailed` emits the size message (REQ-003) and the turn ends as today's failed call (83's card shows the text).
+- DS-005 (attached at DS-001 `LlmPhase.settleFailed`): `provider error -> classifyContextLengthRefusal -> restore snapshot with the accepted inputs' media kept -> MemoryManager.requestHardCapCompaction(refusal observation) -> outcome size_refused { promptTokens?, limitTokens? } -> AgentTurnRunner.handleSizeRefused`.
+  - **One owner for "one resend" (AR-005): `AgentTurnRunner`.** It counts `consecutiveSizeRefusals` like `consecutiveOutputLimitStops` (`agent-turn-runner.ts:59-84`): +1 on `size_refused`; reset to 0 on `tool_invocations`, `final` and `compaction_blocked`. Count 1 → continue with a runner-built continuation input (`llmUserMessage: null`, as `handleOutputLimited` does), so the next `LlmPhase.run` compacts at its boundary and resends. Count 2 → the runner ends the turn with the size message (REQ-003) through `completeWithFinalResponse(…, isError: true)` after emitting the error output, as `completeWithOutputLimitExhausted` does. `LlmPhase` has no flag: it returns `size_refused` for every classified refusal.
+  - **Media on the resend (AR-009):** a classified size refusal is told apart from a media refusal, so 83's reason for dropping the accepted inputs' media (DEC-019) does not apply to it. The recovery snapshot keeps the accepted inputs' original messages (`acceptedInputs: { index, message }[]`, owner: `LlmRequestRecoverySnapshot` in memory); `restoreLlmRequestRecoverySnapshot(snapshot, { acceptedInputMedia: 'keep' })` puts them back with their media. Every other failure, and the second refusal, restores with 83's rule (media dropped).
+  - **Observation when the refusal has no numbers (AR-009):** observed prompt = the refusal's N when given; else M + 1 when only the limit M is given; else the model's context window + 1 (an OpenAI `context_length_exceeded` code or the `context_window_exceeded` finish reason without numbers). The request's message estimate and tool-schema estimate come from the failed `LlmCall` (DS-002 records them for every call), so the calibration scale is `max(latest scale, (observed − S) / estimate)`. That observation is ≥ the input budget, so the request is `hard_input_cap`.
+  - Ordering: the snapshot keeps accepted inputs only with 83's rule, so step 4 is built after 83 merges (Change Sequence).
 - Compaction status events (`requested/started/completed/failed/stopped`) keep their existing path through `CompactionRuntimeReporter`; a mid-turn compaction carries `execution_turn_id` = the running turn.
 
 ## Bounded Local / Internal Spines (If Applicable)
 
 - **DS-002 request boundary** (attached at DS-001 `LlmPhase.run`; owner `LlmPhase`):
-  `1 assembler.prepareForRequest (system prompt, protocol-safe, bind prefix) -> 2 compaction step: pending op, or projected request ≥ input budget → executor.execute -> {compacted | not_due | failed_continue | held | cannot_fit} -> 3 turn.inputIntake.take() -> inputPipeline.processInTurnInput (each) -> 4 assembler.assembleRequest([turn input?, ...in-turn inputs]) (append + persist before the snapshot; resolve each offer as taken) -> 5 snapshot, render -> stream`.
+  `1 assembler.prepareForRequest (system prompt, protocol-safe, bind prefix) -> 2 compaction step: pending op, or projected request ≥ input budget → executor.execute -> {compacted | not_due | failed_continue | held | cannot_fit} (Stop: the interrupt propagates; the operation stays pending) -> 3 turn.inputIntake.take() -> inputPipeline.processInTurnInput (each) -> 4 assembler.assembleRequest([turn input?, ...in-turn inputs]) (append + persist before the snapshot) -> finally: settleClaimed(each) -> 5 snapshot, render -> stream`. Steps 3-4 are one non-abortable section.
   On `held`: return `compaction_blocked` (the runner waits; nothing taken). On `cannot_fit`: throw the cannot-fit error (turn ends with its text). Projection (step 2) includes the turn input and the pending (peeked, not taken) in-turn inputs.
-- **DS-003 compaction attempt** (owner `PendingCompactionExecutor`): `begin attempt -> budget = coordinator.latestBudget -> planner.plan (calibrated; if mandatory ≥ target: plan with no recent units; if mandatory ≥ input budget: cannot_fit) -> summarize (fit check calibrated; each failed attempt logged with mode/attempt/code) -> validate -> commit | classify failure -> coordinator.settleFailedAttempt(class)`.
-- **DS-004 failure policy** (owner coordinator): `class = cannot_fit → clear op, episode ready, return cannot_fit | requestKind threshold_crossing (next request fits) → clear op, episode failed_awaiting_growth → failed_continue | hard_input_cap & retryable → awaiting_user_retry, heldTurnId = execution turn → held`. A user's retry (permit) → the next attempt re-plans from the latest budget (DS-003).
-- **TurnInputIntake** (owner `AgentTurn`): `offer → pending queue (FIFO) → take() returns all pending in order | close(reason) refuses all pending and every later offer`.
+- **DS-003 compaction attempt** (owner `PendingCompactionExecutor`): `begin attempt -> budget = coordinator.latestBudget -> planner.plan (calibrated; if mandatory ≥ target: plan with no recent units, planShape 'no_recent'; if mandatory ≥ input budget: cannot_fit) -> summarize (fit check, output-limit room and transcript check calibrated; each failed attempt logged with mode/attempt/code) -> build (finalized size calibrated) -> validate (acceptance rule per plan shape) -> commit | classify failure -> coordinator.settleFailedAttempt(site, class, projection)`.
+  - **Acceptance rule per plan shape (AR-003)**, owner `WorkingContextCompactionOutputValidator`; size = `calibratedFinalizedTokens + requestOverheadTokens`, where `calibratedFinalizedTokens = projectRequestTokens(finalized messages, budget)` computed by `AcceptedWorkingContextCompactionBuilder` with the attempt's budget (replacing the raw `estimateMessagesTokens` at `accepted-compaction-builder.ts:31`):
+    - `planShape: 'normal'`: size ≤ `postCompactionTargetTokens` (today's rule, calibrated).
+    - `planShape: 'no_recent'`: size ≤ `inputBudgetTokens` (the plan exists because the target is out of reach; the request must still fit). Above it → `post_compaction_input_budget_exceeded`, classified retryable (a different summary may be shorter).
+  - The assessment carries `planShape`, `calibrationScale` and `requestOverheadTokens` (renamed from `estimatedUntrackedOverheadTokens`).
+- **DS-004 failure policy** (owner coordinator, `settleFailedAttempt(site, class, projectedNextRequestTokens)`; AR-008):
+  - Failure classes: `cannot_fit` (planner: mandatory ≥ input budget; deterministic for these inputs) and `retryable` (every other attempt failure: summary generation or parse, validation including `post_compaction_input_budget_exceeded`, provider errors of the summary request). `stopped` is not a failure: the attempt returns to ready and the operation stays pending for the next boundary; the turn ends by its interrupt (status `stopped` as today). This changes today's catch, which records an aborted attempt as a failure (`pending-compaction-executor.ts:97-102`: `retainCompactionFailure` after `throwIfAborted`): the executor checks `signal.aborted` first and calls `coordinator.abandonAttempt(operationId)` instead.
+  - Site `before_parent_request` (a request boundary):
+    - `cannot_fit` → clear the operation, episode `ready`; outcome `cannot_fit`: the turn ends with the cannot-fit message. No block.
+    - `retryable` and the projected next request < input budget → clear the operation, episode `failed_awaiting_growth { failedAtObservedPromptTokens = latest observed }`; outcome `failed_continue` (status `failed` with its reason; the request is sent).
+    - `retryable` and projected ≥ input budget → `awaiting_user_retry`, block `{ heldTurnId: execution turn }`; outcome `held`. The user's retry re-plans from the latest budget.
+  - Site `after_final_response` (the answer stands, `llm-phase-compaction.ts:217`): any failure → clear the operation; `retryable` → episode `failed_awaiting_growth`; `cannot_fit` → episode `ready`. Never a block. The next turn's first boundary re-evaluates: at the hard cap it requests at once and is handled by the rule above (MP-003 walked).
+  - `retireTurn(turnId)` (turn settled): if the block holds this turn → clear the block and drop the operation; episode `ready`, so the next observation or boundary re-requests from fresh numbers. Today it converts the block to `next_turn` (`:298-308`).
+- **TurnInputIntake** (owner `AgentTurn`): `offer → pending (FIFO) → take() moves all pending to claimed, in order -> settleClaimed(entry): taken if its input's raw trace is recorded, else refused | close(reason) refuses all pending and every later offer (never claimed ones)`.
 
 ## Spine Narratives (Mandatory)
 
@@ -217,17 +244,17 @@ Make every model request of a native turn a **request boundary** with one fixed 
 
 ```text
 AgentTurnRunner (autobyteus-ts/src/agent/loop/agent-turn-runner.ts; existing, modified)
-- Decides: Now: loop on LLM outcomes (output_limited, compaction_blocked, final, tool_invocations) (:68-91). After: + size_refused → one resend with a continuation input; a second consecutive refusal is not produced (LlmPhase ends the call with the size message).
-- Holds or writes: per-run locals (consecutive output-limit stops; After: + consecutive size refusals).
+- Decides: Now: loop on LLM outcomes (output_limited, compaction_blocked, final, tool_invocations) (:68-91). After: + `size_refused`: the one-resend rule and its reset (DS-005); the second consecutive refusal ends the turn with the size message.
+- Holds or writes: per-run locals (consecutive output-limit stops; After: + `consecutiveSizeRefusals`, reset on tool_invocations, final, compaction_blocked).
 - Creates: none. Starts: none. Publishes to: status events (as today).
 - Used by: DS-001.
 - Does not own: the boundary order (LlmPhase), intake state (AgentTurn).
 
 LlmPhase (agent/loop/llm-phase.ts; existing, modified)
-- Decides: Now: one call's assembly, stream, settle (:89-115). After: + drives the request boundary (DS-002) in its fixed order; classifies a size refusal and returns size_refused once per call chain (flag carried on the turn input: `afterSizeRefusal`).
+- Decides: Now: one call's assembly, stream, settle (:89-115). After: + drives the request boundary (DS-002) in its fixed order, including the non-abortable take-to-append section and the `finally` that settles claimed offers; classifies a size refusal, restores with the inputs' media kept, records the refusal observation and returns `size_refused` (no flag, no count); maps the executor's `cannot_fit` to the cannot-fit error.
 - Holds or writes: per-call `LlmCall` (After: + request message estimate and tool schema estimate for the observation).
 - Creates: LlmCallCompaction, assembler (per call, as today).
-- Publishes to: error output (size message), token usage (as today).
+- Publishes to: error output (cannot-fit message), token usage (as today).
 - Used by: DS-001, DS-002, DS-005.
 - Does not own: compaction policy (coordinator), intake (AgentTurn), input processing (AgentInputPipeline: it calls it).
 
@@ -236,7 +263,7 @@ LLMRequestAssembler (agent/llm-request-assembler.ts; existing, modified)
 - Does not own: when compaction runs (LlmPhase asks the executor), what is due (coordinator).
 
 PendingCompactionExecutor (memory/compaction/pending-compaction-executor.ts; existing, modified)
-- Decides: Now: authorize, plan with the frozen budget, summarize, commit; any failure → retain failure, throw (:41-108). After: plans with `coordinator.latestBudget()`; returns an outcome (`compacted | not_due | failed_continue | held | cannot_fit`) after `coordinator.settleFailedAttempt`; logs each failed summary attempt (mode, attempt, code).
+- Decides: Now: authorize, plan with the frozen budget, summarize, commit; any failure → retain failure, throw (:41-108). After: plans with `coordinator.latestBudget()`; returns an outcome (`compacted | not_due | failed_continue | held | cannot_fit`) after `coordinator.settleFailedAttempt(site, class, projection)`; a Stop is not a failure (status `stopped`, `abandonAttempt`, the interrupt propagates, the operation stays pending); logs each failed summary attempt (mode, attempt, code).
 - Does not own: the failure policy (coordinator).
 
 WorkingContextMessageWindowPlanner + EstimatedMessageBudgetStrategy (memory/compaction/; existing, modified)
@@ -244,14 +271,15 @@ WorkingContextMessageWindowPlanner + EstimatedMessageBudgetStrategy (memory/comp
 - Owns: the one request-size estimate: `estimateMessagesTokens`, `estimateToolSchemaTokens` (moved from the summary port), `calibrationScale(budget)`, `projectRequestTokens(messages, budget)`.
 
 MemoryManagerCompactionCoordinator (memory/memory-manager-compaction-coordinator.ts; existing, modified)
-- Decides: After: latest observation (`latestBudget`, updated on every evaluation, also while an op is pending); request kind upgrade to hard_input_cap; failure policy (DS-004); permit for a held turn only.
+- Decides: After: latest observation (`latestBudget`, updated on every evaluation, also while an op is pending); request kind upgrade to hard_input_cap; failure policy per site (DS-004); permit for a held turn only; `retireTurn`: a settled held turn clears its block and drops the operation (episode `ready`).
 - Holds: pending op (without budget), episode, latest budget.
-- Removed: next_turn position, canStartTurn, bindRetryTurn, revokeUnusedRetry, revokeRetry.
+- Writes the held hint text from `memory/compaction/compaction-recovery.ts` (the block's owner), as today's literal at `:321` (AR-006).
+- Removed: next_turn position, canStartTurn, bindRetryTurn, revokeUnusedRetry, revokeRetry; `retireTurn`'s conversion to next_turn (`:298-308`).
 - Used by: DS-003, DS-004.
 
 AgentTurn + TurnInputIntake (agent/agent-turn.ts; agent/turn-input-intake.ts new)
-- Decides: whether an offer is accepted (intake open) or refused; closes the intake in `settle` and `interrupt`.
-- Holds: pending offers (event + resolver), open/closed; per-input raw trace ids (keyed by the input's event), replacing the turn-level `inputRawTraces`.
+- Decides: whether an offer is accepted (intake open) or refused; the offer lifecycle `pending → claimed → taken | refused` and the rule that an offer with a recorded raw trace is `taken`; closes the intake in `settle` and `interrupt`.
+- Holds: pending and claimed offers (event + resolver), open/closed; per-input raw trace ids (keyed by the input's event), replacing the turn-level `inputRawTraces`.
 - Used by: DS-002 step 3, DS-006.
 - Does not own: processing (AgentInputPipeline), dispatch bookkeeping (server).
 
@@ -259,13 +287,17 @@ AgentInputPipeline + MemoryIngestInputProcessor (agent/pipelines/, agent/input-p
 - After: `processInTurnInput(event, …)`: an external input (user, agent, system) processed within the running turn (processors, raw trace, system-notice notification), no turn-start checks; the result carries its own `inputRawTraceIds`. The processor records trace ids against its triggering event.
 
 AgentRuntime / Agent (agent/runtime/agent-runtime.ts, agent/agent.ts; modified)
-- After: `appendToActiveTurn(turnId, message): Promise<ActiveTurnAppendResult>`; removed `revokeUnusedCompactionRetry`, the no-turn `revoke` in `interrupt`.
+- After: `appendToActiveTurn(turnId, message): Promise<ActiveTurnAppendResult>`; `stop()` / shutdown closes the active turn's intake (`runtime_stopped`) before stopping the worker; removed `revokeUnusedCompactionRetry`, the no-turn `revoke` in `interrupt`.
 
 AutoByteusAgentRunBackend (server; modified)
-- After: `activeTurnAppend: "supported"`; append dispatch → `agent.appendToActiveTurn`; refusal → `undeliveredRetryAsStart`; publishes the pending system instruction first (as for `start_turn`).
+- After: `activeTurnAppend: "supported"`; append dispatch → `agent.appendToActiveTurn`; `taken` → `forwarded: true, turnId`; `refused` → `forwarded: false, undeliveredRetryAsStart: true`; publishes the pending system instruction first (as for `start_turn`); no `delivery` field in any result.
 
-AgentRun + AgentRunCompactionRecovery (server; modified)
-- After: `canDispatch = !block`; removed the recovery-bound start dispatch (`bindDispatch`, `revokeUndelivered`, `uncertainInputDispatch`, the no-turn recovery interrupt).
+AgentRun + AgentRunCompactionRecovery + AgentRunTermination (server; modified)
+- After: `canDispatch = !block`; the admission claim keeps only its retry request (no `acknowledged`, `dispatched`); removed the recovery-bound start dispatch (`bindDispatch`, `revokeUndelivered`, `uncertainInputDispatch`, the no-turn recovery interrupt).
+- Termination keeps its `blocked` branch (a held turn waits for a user message forever, so termination fences and interrupts it; it now always has an active turn) and loses the no-turn pieces (AR-007, Removal plan).
+
+AgentRunInputAdmissionState (server; modified)
+- After: `applyDispatchResult`: an undelivered result under `rootShutdownFenced` → cancel (`AGENT_RUN_TERMINATED_BEFORE_INPUT_FORWARD`), else today's requeue (AR-002); the held projection reads `heldTurnId`; `settleUndeterminedDispatchAfterTermination` removed.
 ```
 
 ## Thin Entry Facades / Public Wrappers (If Applicable)
@@ -282,16 +314,17 @@ AgentRun + AgentRunCompactionRecovery (server; modified)
 | Context-length refusal classifier (`llm/errors/context-length-refusal.ts`, new) | DS-005 | LlmPhase | Recognize "too long" refusals per provider and extract the numbers | One rule for every provider's text | Patterns spread over call sites |
 | Calibrated estimate (`message-budget-strategy.ts`) | DS-002, DS-003 | planner, LlmPhase, summary port | One request-size estimate | Two estimators drift | A second estimator again |
 | CompactionRuntimeReporter (existing) | DS-003 | executor | Status and attempt logs | Existing | — |
-| Failure texts (`agent/compaction/compaction-failure-messages.ts`, new) | DS-004, DS-005 | coordinator, LlmPhase | The size and cannot-fit messages (REQ-003, REQ-007) | One wording | Texts copied per site |
+| Turn failure texts (`agent/loop/turn-failure-messages.ts`, new) | DS-002, DS-005 | LlmPhase (cannot-fit), AgentTurnRunner (size) | The size and cannot-fit messages (REQ-003, REQ-007), built from the numbers they are given | One wording for the turn-ending texts | Texts copied per site |
+| Held hint text (`memory/compaction/compaction-recovery.ts`, existing owner of the block) | DS-004 | coordinator | "Compaction failed — send a message to retry" moves from the coordinator's literal (`:321`) to a named constant beside the block type | The hint is a fact of the block (AR-006) | A `memory → agent` edge |
 
 ## Existing Capability / Subsystem Reuse Check
 
 | Need / Item | Search Terms | Places Searched | Existing Holder(s) Found | Decision | If New, Why |
 | --- | --- | --- | --- | --- | --- |
 | Append to a running turn | `append_to_active_turn`, `activeTurnAppend`, `steer`, `appendInput` | server backends, input | `agent-run-input-contract.ts`, Claude/Codex backends | Reuse server contract | Native side: `TurnInputIntake` new: the inbox (`agent-event-inbox.ts`) serves the worker between turns, not a running turn |
-| Request size estimate | `estimate`, `Tokens(`, `fitsInputBudget`, `chars/4`, `length / 4` | `autobyteus-ts/src` | `message-budget-strategy.ts:69-84`, `llm-phase-summary-port.ts:46-47`, `:69-79` | Extend one owner, remove the copy | — |
+| Request size estimate | `estimate`, `Tokens(`, `fitsInputBudget`, `chars/4`, `length / 4`, `estimateMessagesTokens` | `autobyteus-ts/src` | `message-budget-strategy.ts:69-84`; `llm-phase-summary-port.ts:48-49` (tool schemas), `:73-76` (fit), `:79-82` (cached request), `:90-97` (output-limit room), `:122-123` (transcript check); `accepted-compaction-builder.ts:31` (finalized size) | Extend one owner, remove the copy; every reader uses the calibrated projection (overlap row) | — |
 | Context-length error | `context_window_exceeded`, `prompt is too long`, `context_length`, `LLM_CONTEXT_WINDOW_EXCEEDED` | `autobyteus-ts/src/llm`, `agent/loop` | `llm-phase.ts:33-38` (finish reason only), `provider-error.ts` (evidence) | Create new beside `provider-error.ts` | No text classifier exists |
-| Failure texts | `send a message to retry`, `Compact or shorten` | `autobyteus-ts/src`, web localization | `memory-manager-compaction-coordinator.ts:321`, `llm-phase.ts:36` | Extend: move both into one file | — |
+| Failure texts | `send a message to retry`, `Compact or shorten` | `autobyteus-ts/src`, web localization | `memory-manager-compaction-coordinator.ts:321`, `llm-phase.ts:36` | Held hint: constant beside the block (memory); turn-ending texts (size, cannot-fit, and today's `llm-phase.ts:36` context-window text): one file in `agent/loop` | Two owners by module: the coordinator must not import `agent/**` (AR-006) |
 | Per-input trace ids | `inputRawTraceIds`, `recordInputRawTraceIds` | `autobyteus-ts/src` | `agent-turn.ts:83-95`, processor `:96`, `:102`, `llm-phase.ts:201` | Extend (per input) | — |
 
 ## Main Domain Subject Naming Check
@@ -307,7 +340,9 @@ AgentRun + AgentRunCompactionRecovery (server; modified)
 
 | Pass | Item | Owners | Verdict | Owner Chosen / Reason | What Changes |
 | --- | --- | --- | --- | --- | --- |
-| 1 | Request size estimate | `message-budget-strategy.ts:69-84`; `llm-phase-summary-port.ts:46-47,72-79` | One owner | `message-budget-strategy.ts` | Port imports `estimateToolSchemaTokens` and the calibrated projection |
+| 1 | Request size estimate | `message-budget-strategy.ts:69-84`; `llm-phase-summary-port.ts:48-49,73-82,90-97,122-123`; `accepted-compaction-builder.ts:31` | One owner | `message-budget-strategy.ts` (`projectRequestTokens(messages, budget)`, `estimateToolSchemaTokens`) | Each reader (AR-004): fit check → calibrated projection of the cached request; output-limit room (`summaryOutputLimit`) → room from the calibrated input size, so the cached summary never asks for more output than the context leaves (a plausible UNK-001 cause: room from chars/4 overstated it); transcript check → calibrated (conservative, as the content is the same history as text); builder's finalized size → calibrated (validator, AR-003). Every `ConversationSummaryPort` method takes the attempt's `CompactionPlanningBudget` (`fitsInputBudget`'s third parameter; `SummaryRequestIdentity.budget` for the two request methods) |
+| 1 | "One resend per size refusal" | `AgentTurnRunner` count; `LlmPhase` flag (first draft) | One owner | `AgentTurnRunner` (as the output-limit rule) | `LlmPhase` only classifies and reports (AR-005) |
+| 1 | Offer settle after `take()` | `TurnInputIntake`; `LlmPhase` boundary | One owner of the rule | `TurnInputIntake.settleClaimed` decides taken/refused from the recorded trace; `LlmPhase` only calls it in `finally` | AR-001 |
 | 1 | When compaction runs before a request | assembler (`:59-67`), after-final (`llm-phase-compaction.ts:191-219`) | Separate owners | Different sites with different consequences: before a request the turn may hold; after a final answer the answer stands (`llm-phase-compaction.ts:217`). A change to the hold rule touches only the boundary | Boundary moves to LlmPhase; after-final stays |
 | 1 | Hold decision | coordinator `retainFailure` (`:229-246`); server `canDispatch` (`agent-run-compaction-recovery.ts:58`) | One owner | Coordinator decides; server reads the block | Server gate reduces to `!block` |
 | 1 | Offer outcome | runtime intake; server admission entry | Separate owners | Runtime decides taken/refused; server records lifecycle from the result (`agent-run-input-admission-state.ts:211-262`) | — |
@@ -337,7 +372,9 @@ AgentRun + AgentRunCompactionRecovery (server; modified)
 | `agent/loop/llm-phase.ts` | `memory/compaction/message-budget-strategy.ts` | observation estimate | Allowed (new) |
 | `agent/agent-turn.ts` | `agent/turn-input-intake.ts` | intake | Allowed (new) |
 | `agent/llm-request-assembler.ts` | `agent/pipelines/*` | — | Forbidden (the assembler receives processed inputs) |
-| `memory/**` | `agent/**` | — | Forbidden except the existing `agent/compaction/*` imports (`pending-compaction-executor.ts:2-3`) |
+| `memory/**` | `agent/**` | — | No new edge. Today's edges stay as they are: `memory-manager.ts`, `raw-trace-ingestion.ts:2-6`, `memory/models/raw-trace-item.ts:1`, `raw-trace-attachments.ts:1,5`, `compaction-planning-budget.ts:1` (→ `agent/token-budget.ts`), `pending-compaction-executor.ts:2-3` (→ `agent/compaction/*`) (AR-006). The held hint stays in `memory/compaction`, so the coordinator adds none |
+| `agent/loop/*` | `agent/loop/turn-failure-messages.ts` | DS-002, DS-005 | Allowed (new, same module) |
+| `memory/compaction/accepted-compaction-builder.ts`, `working-context-compaction-output-validator.ts` | `memory/compaction/message-budget-strategy.ts` | calibrated finalized size | Allowed (same module) |
 | `agent/loop/llm-phase-summary-port.ts` | `memory/compaction/message-budget-strategy.ts` | fit check | Allowed (existing edge) |
 | server `autobyteus-agent-run-backend.ts` | `autobyteus-ts/agent/turn-input-intake.js` (type `ActiveTurnAppendResult`) | DS-006 | Allowed |
 | server `input/*` | contracts `agent-input-state-dto` | recovery block | Allowed (existing) |
@@ -349,10 +386,10 @@ Shared contracts: `ActiveTurnAppendResult` (owner `agent/turn-input-intake.ts`);
 | Interface | Subject | Responsibility | Identity | Notes |
 | --- | --- | --- | --- | --- |
 | `Agent.appendToActiveTurn(turnId, message)` | a running turn | Offer one input | explicit `turnId` | Refuses a mismatched turn |
-| `TurnInputIntake.offer(event) / take() / close(reason)` | one turn's intake | FIFO offers | per turn | `take` resolves each offer after the caller appended it (`take()` returns entries with `markTaken()`) |
+| `TurnInputIntake.offer(event) / take() / settleClaimed(entry) / close(reason)` | one turn's intake | FIFO offers | per turn | `take()` moves pending to claimed; `settleClaimed` resolves taken (input's raw trace recorded) or refused; `close` refuses pending only |
 | `LLMRequestAssembler.prepareForRequest / assembleRequest` | one request | Two steps of request preparation | turn and request ids | — |
 | `PendingCompactionExecutor.execute({site, turnId, signal})` | pending op | One attempt | turn id | Returns an outcome instead of throwing for policy results |
-| `MemoryManager.latestCompactionBudget()`, `settleFailedCompactionAttempt(...)`, `requestHardCapCompaction(budget)` | compaction state | — | — | Replace removed next_turn methods |
+| `MemoryManager.latestCompactionBudget()`, `settleFailedCompactionAttempt(site, class, projectedNextRequestTokens)`, `requestHardCapCompaction(observation)`, `restoreLlmRequestRecoverySnapshot(snapshot, { acceptedInputMedia })` | compaction state; request recovery | — | — | Replace removed next_turn methods |
 | `classifyContextLengthRefusal(error)` | a provider error | `{ promptTokens, limitTokens } \| null` | — | Patterns: Anthropic "prompt is too long: N tokens > M"; OpenAI-family code `context_length_exceeded` or "maximum context length is M tokens … N tokens"; Gemini "input token count (N) exceeds the maximum number of tokens allowed (M)"; an error with code `LLM_CONTEXT_WINDOW_EXCEEDED` |
 
 ## Interface Boundary Check
@@ -403,44 +440,49 @@ As in the mapping below.
 
 | Path | Kind | Change | Owner | Responsibility | Must Not Contain | Replaced By |
 | --- | --- | --- | --- | --- | --- | --- |
-| `autobyteus-ts/src/agent/loop/agent-turn-runner.ts` | File | Modify | runner | `size_refused` → one resend | Boundary logic | — |
-| `autobyteus-ts/src/agent/loop/llm-phase.ts` | File | Modify | LlmPhase | Boundary order; observation estimates; size refusal | Compaction policy | — (if it passes 500 lines, move the boundary steps to `agent/loop/llm-request-boundary.ts`, owned by LlmPhase) |
+| `autobyteus-ts/src/agent/loop/agent-turn-runner.ts` | File | Modify | runner | `size_refused`: count, one resend, size message on the second | Boundary logic | — |
+| `autobyteus-ts/src/agent/loop/turn-failure-messages.ts` | File | Add | — | Size and cannot-fit texts; today's context-window text (`llm-phase.ts:36`) moves here | — | Inline texts |
+| `autobyteus-ts/src/agent/loop/llm-phase.ts` | File | Modify | LlmPhase | Boundary order; non-abortable take-to-append section with `finally` settle; observation estimates; size-refusal classification and restore with media | Compaction policy; the resend count | — (if it passes 500 lines, move the boundary steps to `agent/loop/llm-request-boundary.ts`, owned by LlmPhase) |
 | `autobyteus-ts/src/agent/loop/llm-phase-compaction.ts` | File | Modify | LlmCallCompaction | Observation with estimates; boundary execution; after-final as today without recovery publish | — | — |
-| `autobyteus-ts/src/agent/loop/llm-phase-summary-port.ts` | File | Modify | summary port | Calibrated fit | Its own estimator | `estimateToolSchemaTokens` moves out |
+| `autobyteus-ts/src/agent/loop/llm-phase-summary-port.ts` | File | Modify | summary port | Calibrated fit, output-limit room and transcript check (budget passed in) | Its own estimator | `estimateToolSchemaTokens` moves out |
 | `autobyteus-ts/src/agent/llm-request-assembler.ts` | File | Modify | assembler | Two steps; inputs with own trace ids; 83 rule | Compaction gating flags | `isTurnContinuation` removed |
 | `autobyteus-ts/src/agent/agent-turn.ts` | File | Modify | AgentTurn | Intake; per-input trace ids; close on settle/interrupt | — | `inputRawTraces` singleton |
-| `autobyteus-ts/src/agent/turn-input-intake.ts` | File | Add | AgentTurn | Offer/take/close; `ActiveTurnAppendResult` | Processing | — |
+| `autobyteus-ts/src/agent/turn-input-intake.ts` | File | Add | AgentTurn | Offer/take/settleClaimed/close; `pending → claimed → taken \| refused`; `ActiveTurnAppendResult` | Processing | — |
 | `autobyteus-ts/src/agent/pipelines/agent-input-pipeline.ts` | File | Modify | pipeline | `processInTurnInput`; trace ids in result | — | — |
 | `autobyteus-ts/src/agent/input-processor/memory-ingest-input-processor.ts` | File | Modify | processor | Trace ids per input | — | — |
-| `autobyteus-ts/src/agent/runtime/agent-runtime.ts` | File | Modify | runtime | `appendToActiveTurn` | — | `revokeUnusedCompactionRetry`, no-turn revoke |
+| `autobyteus-ts/src/agent/runtime/agent-runtime.ts` | File | Modify | runtime | `appendToActiveTurn`; `stop()` closes the active turn's intake (`runtime_stopped`) | — | `revokeUnusedCompactionRetry`, no-turn revoke |
 | `autobyteus-ts/src/agent/agent.ts` | File | Modify | Agent | Public `appendToActiveTurn` | — | `revokeUnusedCompactionRetry` |
 | `autobyteus-ts/src/agent/runtime/agent-worker.ts` | File | Modify | worker | — | — | `bindCompactionRetryTurn` call, admission policy wiring, `revoke()` |
 | `autobyteus-ts/src/agent/event-inbox/agent-event-scheduler.ts` | File | Modify | scheduler | — | — | `turnAdmissionPolicy` parameter |
 | `autobyteus-ts/src/agent/compaction/compaction-retry-turn-admission-policy.ts` | File | Remove | — | — | — | Nothing: no next-turn block exists |
 | `autobyteus-ts/src/agent/compaction/compaction-recovery-controller.ts` | File | Modify | controller | authorize/wait/retire/publish | — | `revokeUnused`, `revoke` |
-| `autobyteus-ts/src/agent/compaction/compaction-failure-messages.ts` | File | Add | — | Size and cannot-fit texts; the held hint text moves here | — | Inline texts |
 | `autobyteus-ts/src/agent/streaming/events/compaction-recovery-data.ts` | File | Modify | — | Copy `heldTurnId` | — | `position` copy |
-| `autobyteus-ts/src/memory/compaction/compaction-recovery.ts` | File | Modify | — | Block with `heldTurnId` | — | `CompactionRecoveryPosition` |
+| `autobyteus-ts/src/memory/compaction/compaction-recovery.ts` | File | Modify | — | Block with `heldTurnId`; the held hint text constant | — | `CompactionRecoveryPosition` |
 | `autobyteus-ts/src/memory/compaction/compaction-planning-budget.ts` | File | Modify | — | + two observation fields | — | — |
 | `autobyteus-ts/src/memory/compaction/message-budget-strategy.ts` | File | Modify | estimate owner | Calibration; image estimate; projection; tool schema estimate | — | Untracked overhead |
 | `autobyteus-ts/src/memory/compaction/working-context-message-window-planner.ts` | File | Modify | planner | No-recent fallback; `cannot_fit` | — | — |
 | `autobyteus-ts/src/memory/compaction/working-context-message-unit.ts` | File | Modify | — | Assessment fields | — | — |
 | `autobyteus-ts/src/memory/compaction/compaction-threshold-gate.ts` | File | Modify | gate | `failed_awaiting_growth` | — | — |
 | `autobyteus-ts/src/memory/compaction/pending-compaction-executor.ts` | File | Modify | executor | Outcomes; latest budget; attempt logs | Policy | — |
-| `autobyteus-ts/src/memory/compaction/compaction-summarizer.ts`, `conversation-summary-port.ts` | File | Modify | — | Fit check with the budget | — | — |
-| `autobyteus-ts/src/memory/compaction/working-context-compaction-output-validator.ts` | File | Modify | — | Reads renamed assessment fields | — | — |
+| `autobyteus-ts/src/memory/compaction/compaction-summarizer.ts`, `conversation-summary-port.ts` | File | Modify | — | Pass the attempt's budget to every port method | — | — |
+| `autobyteus-ts/src/memory/compaction/working-context-compaction-output-validator.ts` | File | Modify | validator | Acceptance rule per plan shape (`normal` ≤ target, `no_recent` ≤ input budget) on the calibrated size; `post_compaction_input_budget_exceeded` | — | Untracked-overhead sum (`:106-113`) |
+| `autobyteus-ts/src/memory/compaction/accepted-compaction-builder.ts` | File | Modify | builder | Finalized size from `projectRequestTokens` with the attempt's budget | — | Raw `estimateMessagesTokens` (`:31`) |
+| `autobyteus-ts/src/memory/` recovery snapshot (`LlmRequestRecoverySnapshot` and `restoreLlmRequestRecoverySnapshot`, in the files 83 leaves them) | File | Modify | memory | Keep the accepted inputs' original messages; restore option `acceptedInputMedia: 'keep'` | — | — |
 | `autobyteus-ts/src/memory/memory-manager-compaction-coordinator.ts` | File | Modify | coordinator | Latest budget; failure policy | — | next_turn machinery |
 | `autobyteus-ts/src/memory/memory-manager.ts` | File | Modify | facade | New/removed delegations | — | — |
 | `autobyteus-ts/src/llm/errors/context-length-refusal.ts` | File | Add | — | Classifier | — | — |
 | `autobyteus-ts/docs/agent_memory_design.md` | File | Modify | — | §3 latest budget; §6 boundary compaction and intake order; §8 failure policy | — | "deferred while a tool continuation is active" |
-| `autobyteus-server-ts/src/agent-execution/backends/autobyteus/autobyteus-agent-run-backend.ts` | File | Modify | backend | Append | — | Unsupported refusal |
+| `autobyteus-server-ts/src/agent-execution/backends/autobyteus/autobyteus-agent-run-backend.ts` | File | Modify | backend | Append; result mapping | — | Unsupported refusal; `delivery` in results (`:223,233,251`) |
 | `autobyteus-server-ts/src/agent-execution/backends/agent-run-backend.ts` | File | Modify | types | Capability without `revokeUnused` | — | — |
-| `autobyteus-server-ts/src/agent-execution/input/agent-run-compaction-recovery.ts` | File | Modify | — | `canDispatch = !block` | — | `bindDispatch`, `revokeUndelivered`, `dispatched` |
-| `autobyteus-server-ts/src/agent-execution/input/agent-run-input-admission-state.ts` | File | Modify | — | `heldTurnId` | — | — |
+| `autobyteus-server-ts/src/agent-execution/input/agent-run-input-contract.ts` | File | Modify | contract | — | — | `delivery` field (`:35`) |
+| `autobyteus-server-ts/src/agent-execution/domain/agent-run-termination.ts` | File | Modify | termination | Keeps the `blocked` branch for a held turn | — | `uncertainClaim`/`clearUncertain` options, `recoveryShutdownFenced`, `gateWithoutTurn`, `isFencedRecoveryWithoutTurn`, the uncertain-claim checks (`:156`, `:182`, `:211-214`) |
+| `autobyteus-server-ts/src/agent-execution/domain/agent-run-input-preface-dispatch.ts` | File | Modify | — | `canCarryPreface(message)` | — | `isRecoveryDispatch` |
+| `autobyteus-server-ts/src/agent-execution/input/agent-run-compaction-recovery.ts` | File | Modify | — | `canDispatch = !block` | — | `bindDispatch`, `revokeUndelivered`, `acknowledged`, `dispatched` |
+| `autobyteus-server-ts/src/agent-execution/input/agent-run-input-admission-state.ts` | File | Modify | admission state | `heldTurnId`; root-shutdown cancel of an undelivered result in `applyDispatchResult` | — | `settleUndeterminedDispatchAfterTermination` (`:438-444`) |
 | `autobyteus-server-ts/src/agent-execution/domain/agent-run.ts` | File | Modify | AgentRun | — | — | recovery-bound dispatch, uncertain dispatch, no-turn recovery interrupt |
 | `autobyteus-agent-presentation-contracts/src/agent-input-state-dto.ts` | File | Modify | contract | `heldTurnId` | — | `position` |
 | `autobyteus-web` (demo `runtime.ts`, tests constructing blocks) | Files | Modify | — | New block shape | — | — |
-| Other files on the spines (`agent-event-inbox.ts`, `llm-response-stream-collector.ts`, `accepted-compaction-builder.ts`, renderers) | Files | Keep | — | — | — | — |
+| Other files on the spines (`agent-event-inbox.ts`, `llm-response-stream-collector.ts`, renderers) | Files | Keep | — | — | — | — |
 
 ## Folder Boundary Check
 
@@ -468,6 +510,11 @@ N/A.
 | `estimatedUntrackedOverheadTokens` | Replaced by calibration | `requestOverheadTokens` + scale | — |
 | `AgentTurn.inputRawTraces` / `recordInputRawTraceIds(ids)` | Replaced by per-input ids | pipeline result | Also fixes a context-file continuation linking the first input's traces (`llm-phase.ts:201`) |
 | `PendingCompactionRequest.planningBudget` | Replaced by the latest budget | coordinator `latestBudget` | — |
+| `agent-run-termination.ts`: `uncertainClaim`/`clearUncertain` options (`:28-29`), `recoveryShutdownFenced` (`:48`, `:97`, `:148`, `:171`), `gateWithoutTurn` (`:102`, `:106`), `isFencedRecoveryWithoutTurn` (`:189-194`) and its uses (`:156`, `:182`) | Each needs a block with no active turn (`next_turn`) or an uncertain recovery dispatch; neither exists | The `blocked` branch keeps fence + interrupt for a held turn | AR-007 |
+| `AgentRunInputAdmissionState.settleUndeterminedDispatchAfterTermination` (`:438-444`) and its call (`agent-run-termination.ts:211-214`) | Only the uncertain recovery dispatch reached it | — | AR-007 |
+| `AgentRunBackendInputDispatchResult.delivery` (`agent-run-input-contract.ts:35`) and its writers (`autobyteus-agent-run-backend.ts:223,233,251`) | Only reader is `agent-run.ts:408` (recovery branch, removed); Claude and Codex do not write it | `undeliveredRetryAsStart` alone | AR-007 |
+| `AgentRunCompactionRecovery` `AdmissionClaim.acknowledged` / `dispatched` (`:9`, `:38`, `:49`, `:61`) | Read only by the `next_turn` branch of `canDispatch` | `canDispatch = !block` | AR-007 |
+| Coordinator `retireTurn`'s conversion to `next_turn` (`:298-308`) | No next-turn block | Clears the block and drops the operation (Ownership Map) | AR-007 |
 
 ## Backward-Compatibility Rejection Log (Mandatory)
 
@@ -481,17 +528,17 @@ N/A.
 
 | Topic | Good Example | Bad / Avoided Shape | Why |
 | --- | --- | --- | --- |
-| Boundary order | `prepareForRequest → execute compaction → intake.take() → processInTurnInput → assembleRequest([trigger?, ...taken]) → markTaken → send` | Take before compaction (the summary swallows new messages); resolve offers at arrival (lost on Stop) | DEC-003; no loss |
+| Boundary order | `prepareForRequest → execute compaction → [non-abortable: intake.take() → processInTurnInput → assembleRequest([trigger?, ...taken]) → finally settleClaimed] → send` | Take before compaction (the summary swallows new messages); resolve offers at arrival (lost on Stop) | DEC-003; no loss |
 | Calibration | observed 697,395, tools 20,000, estimate 388,307 → scale 1.744; a 10,000-estimate unit costs 17,440 | Counting 309,088 of untracked overhead as unremovable | REQ-004 |
 | Two messages in one tool call | A at t=1 s is dispatched and pending; B waits in the server queue until A is taken; B is offered then and taken at that boundary if not yet passed, else the next one | Holding both offers open in the runtime with the server unaware | One dispatch at a time is the server's existing rule |
-| Size refusal | refusal → hard-cap compaction at the next boundary → resend with continuation input (inputs already kept) → 2nd refusal → "The conversation is too long for this model (1,002,286 tokens > 1,000,000). Compacting it did not free enough room. Send a message to try again, or start a new run with a model that has a larger context window." | Showing "Error in Anthropic streaming: Error: 400 …" first | REQ-003 |
+| Size refusal | refusal → restore with the inputs' media kept → hard-cap compaction at the next boundary → resend with continuation input → 2nd refusal (runner count 2) → "The conversation is too long for this model (1,002,286 tokens > 1,000,000). Compacting it did not free enough room. Send a message to try again, or start a new run with a model that has a larger context window." | Showing "Error in Anthropic streaming: Error: 400 …" first | REQ-003 |
 
 ## Change / Refactor Sequence
 
 1. Calibration and estimate owner (budget fields, strategy, planner fallback, `cannot_fit`), with the AC-004 test first (fails today).
 2. Coordinator: latest budget, failure policy, `failed_awaiting_growth`; remove next_turn across ts, server, contracts, web fixtures; AC-006/AC-007 tests first.
 3. Boundary in LlmPhase and the split assembler; remove `isTurnContinuation`; AC-001 test first.
-4. Size-refusal classifier and resend; AC-003 tests first.
+4. Size-refusal classifier and resend; AC-003 tests first. **Also after autobyteus-83's merge** (AR-009): the resend relies on 83's rule that a failed call keeps its accepted inputs; step 4 extends 83's recovery snapshot with the inputs' original messages. Steps 1-3 do not depend on 83 and may start now.
 5. Turn intake, per-input traces, `appendToActiveTurn`; native backend append; AC-008/AC-010 tests first. **Starts after autobyteus-83 is merged into `personal` and this branch is updated** (83's rule keeps accepted inputs on a failed call; with several inputs per call, 83's media removal applies to every input this call accepted). How that works with 83 as built (`1d8ea66ca6`, design `2ae39c9ce8`; checked on its branch 2026-12-10):
    - 83 appends the accepted input before the recovery snapshot and, on a failure, applies `withoutAcceptedInputMedia` to the snapshot's last message. That message is a merged one only when a compaction's `WorkingContextFinalizer` produced it; in that case only its last constituent's media is removed. A plain append does not merge (`appendWorkingContextUserMessage` does not finalize).
    - 90 appends each input of the call as its own message (with its own trace ids) after the boundary compaction, so the call's inputs are the trailing N messages of the snapshot, each with `single` provenance. On a failure 90 applies 83's `withoutAcceptedInputMedia` to each of those N messages; earlier messages are not touched. No new merge, separator or media rule is needed on 83's side.
@@ -502,14 +549,15 @@ N/A.
 
 - **Resolve the offer at take (chosen) vs at arrival**: at take, a second message waits for the first to be taken (it may miss one boundary); at arrival, a Stop or error after arrival would lose messages the server already counted as delivered.
 - **Hold only at hard cap**: an agent past the trigger keeps working on a failed proactive compaction; its context grows until the next attempt (10 % of the trigger later) or the hard cap.
-- **No-recent fallback instead of shortening tool results**: simpler and enough for any context whose system prompt, tools and current tool step fit the input budget; shortening would need a validator exception for a case not observed (SR-002).
+- **No-recent fallback instead of shortening tool results**: enough for any context whose system prompt, tools and current tool step fit the input budget. It needs its own size bound in the validator (`no_recent` ≤ input budget, AR-003) but no change to retained content; shortening would break the validator's rule that retained content is unchanged (`changed-retained-context`), for a case not observed (SR-002).
 
 ## Risks
 
 - RISK-001 (provider shapes): reduced; the shapes exist today in other positions; converter tests per provider; live Anthropic.
 - RISK-002 (cost): bounded by QR-002; a mid-turn cached summary request may answer with a tool call (it continues the agent's work); the transcript fallback covers it, and attempt codes are now logged (UNK-001).
 - RISK-003 (83): ordering dependency; `agent-run.ts` and `llm-request-assembler.ts` edited by both.
-- A long tool step delays every waiting message (DEC-002, accepted).
+- A long tool step delays every waiting message (DEC-002, accepted); a pending offer also holds its platform notice (preface) for that time (review note).
+- A `no_recent` compaction can leave a context close to the input budget; the next boundary may compact again at the hard cap. Each such compaction removes the finished tool step, so it progresses; only contexts whose system prompt and tools nearly fill the budget reach it.
 
 ## Design Walk (Mandatory)
 
@@ -530,7 +578,16 @@ N/A.
 | UC-010 server's active turn stale | Pass | — |
 | UC-011 compaction due and two waiting messages | Pass | — |
 | UC-012 Stop during boundary compaction: executor `stopped`; interrupt closes intake → refused → next turn | Pass | — |
-| UC-012 Stop while held | Pass | `retireTurn` drops the op (the next boundary re-evaluates) |
+| UC-012 Stop while the boundary processes taken offers (MP-001): non-abortable section finishes; `finally` settles each (trace recorded → taken); the interrupt then ends the turn; the server finishes them by the interrupted terminal | Pass | Fixed (AR-001): `claimed` state and settle rule |
+| A processor throws after `take()` for the second of two offers: first (trace recorded) → taken; second (no trace) → refused → requeued → next turn | Pass | Fixed (AR-001) |
+| UC-016 Terminate / Team stop / server stop with an offer pending during `sleep 280` (MP-002): fence cancels queued; interrupt → intake closed → refused → `applyDispatchResult` under `rootShutdownFenced` → cancelled; no new turn | Pass | Fixed (AR-002) |
+| Runtime stopped with an offer pending: `AgentRuntime.stop()` closes the intake → refused | Pass | Fixed (AR-001) |
+| AC-005 first context: normal plan's mandatory ≥ target → `no_recent` plan → summary → calibrated size ≤ input budget → accepted (validator rule per shape) → turn continues | Pass | Fixed (AR-003) |
+| After-final `hard_input_cap` failure (MP-003): answer stands; op cleared; episode `failed_awaiting_growth`; no block; the next turn's first boundary requests at once (hard cap) and applies the boundary rule | Pass | Fixed (AR-008) |
+| Size refusal with an image in the user's input (after 83): restore keeps the image; compaction; resend carries the image; second refusal restores with 83's rule (image dropped) and ends with the size message | Pass | Fixed (AR-009) |
+| Size refusal without numbers (OpenAI code only): observed = context window + 1 → hard cap → compaction → resend | Pass | Fixed (AR-009) |
+| Held turn, then Terminate: `blocked` branch fences and interrupts; `retireTurn` clears the block | Pass | Checked (AR-007: the branch stays) |
+| UC-012 Stop while held | Pass | `retireTurn` clears the block and drops the op (episode `ready`; the next boundary re-evaluates) |
 | UC-013..016 | Pass | — |
 | System notice (background task end) appended in-turn | Pass | Same pipeline as a turn start; `notifyAgentDataSystemTaskNotificationReceived` as today |
 | Platform input preface on an appended input | Pass | Fixed: trace ids per input |

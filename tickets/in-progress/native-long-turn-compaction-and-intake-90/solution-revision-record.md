@@ -6,6 +6,7 @@
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | SR-001 | Requirements | Initial coherent baseline (Task autobyteus-90, its three comments, the user's robustness emphasis) | N/A | N/A | Approved | UC-001..UC-016, REQ-001..REQ-012, AC-001..AC-011, DEC-001..DEC-009 | Approved within the direction; user informed 2026-12-10 |
 | SR-002 | Requirements refinement + Design | Architecture investigation (calibrated planner probe, recovery census, server dispatch reading) | N/A | Requirements Approved (SR-001) | Requirements Approved (SR-002); design Ready | UC-004, UC-005, REQ-005, REQ-007, REQ-010, AC-005, QR-001, DEC-006 (revised), DEC-010, DEC-011 (new) | Approved within the direction; design `design-spec.md`; Large / High → architecture review |
+| SR-003 | Design revision | ARCH-REV-001 (Fail, Design Impact, 8.6) | AR-001..AR-009 | Design Ready (SR-002) | Design Ready (SR-003); requirements unchanged (SR-002) | UC-005, UC-006, UC-007, UC-012, UC-016 walks; REQ-003, REQ-005, REQ-008, REQ-009, REQ-011 design | All nine findings addressed in `design-spec.md`; back to architecture review |
 
 ## Revision Entries
 
@@ -55,3 +56,23 @@
 - Downstream impact: architecture review of `design-spec.md`
 - Remaining gaps: RISK-001 (live checks beyond Anthropic depend on vault keys), RISK-002, RISK-003, UNK-001 (now logged)
 - Next action: architecture review
+
+### SR-003 — Design revision after ARCH-REV-001
+
+- Phase and classification: Design `Revision` (requirements unchanged at SR-002)
+- Trigger: `design-review-report.md` ARCH-REV-001, Fail (Design Impact), findings AR-001..AR-009; each was checked against the code before revising.
+- Changes in `design-spec.md`:
+  - AR-001: the offer lifecycle gains `claimed`. An offer becomes the turn's when its user raw trace is recorded. The boundary's take-to-append section is not abortable, and its `finally` settles each claimed offer (taken or refused). `close` refuses only pending offers. `AgentRuntime.stop()` closes the intake. `stopped` is removed from the result.
+  - AR-002: `applyDispatchResult` cancels an undelivered input under the root-shutdown fence instead of requeuing it. Terminate, Team stop and server stop are walked.
+  - AR-003: acceptance per plan shape (`normal` ≤ target, `no_recent` ≤ input budget) on a calibrated finalized size. The builder and validator change to Modify.
+  - AR-004: every raw-estimate reader uses the calibrated projection: fit check, output-limit room, transcript check and finalized size. The port receives the budget.
+  - AR-005: the runner owns the one-resend count and its reset; `LlmPhase` only classifies.
+  - AR-006: the held hint stays with the recovery block in `memory/compaction`. The turn-ending texts go to `agent/loop/turn-failure-messages.ts`. The `memory → agent` rule now lists today's edges, with no new edge.
+  - AR-007: the removal plan adds the termination no-turn pieces, `settleUndeterminedDispatchAfterTermination`, the `delivery` field and its writers, `acknowledged`/`dispatched`, and `retireTurn`'s new rule under the coordinator.
+  - AR-008: the failure policy is defined per site (boundary or after-final) and the retryable set is defined. An after-final failure never holds.
+  - AR-009: step 4 also waits for 83. A classified size refusal restores with the inputs' media for its one resend. The observation is defined for a refusal without numbers.
+  - Found while revising: today an aborted compaction is recorded as a failure (`pending-compaction-executor.ts:97-102`). In the design a Stop is not a failure; the operation stays pending (REQ-011).
+- Intended behavior changed: `No` (all within the approved requirements)
+- Approval impact: none (design only)
+- Post-design classification: Large / High (unchanged)
+- Next action: architecture review round 2
