@@ -3512,6 +3512,12 @@ exports[`agent loop golden event sequences > content_filter stop error 1`] = `
         "role": "system",
         "tool": null,
       },
+      {
+        "content": "Do something.",
+        "reasoning": null,
+        "role": "user",
+        "tool": null,
+      },
     ],
   },
   "log": [
@@ -8407,6 +8413,12 @@ exports[`agent loop golden event sequences > provider error mid-stream 1`] = `
         "content": "You are a golden test agent.",
         "reasoning": null,
         "role": "system",
+        "tool": null,
+      },
+      {
+        "content": "Do it.",
+        "reasoning": null,
+        "role": "user",
         "tool": null,
       },
     ],

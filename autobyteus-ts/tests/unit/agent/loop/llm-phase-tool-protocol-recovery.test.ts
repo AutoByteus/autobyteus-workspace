@@ -527,7 +527,7 @@ describe('LlmPhase incomplete native tool-call resume recovery', () => {
 });
 
 describe('LlmPhase unknown-capability provider recovery', () => {
-  it('rolls back one failed image request and accepts the next text-only turn without retrying', async () => {
+  it('keeps a failed image request\'s input as text without the image and accepts the next text-only turn without retrying (REQ-013)', async () => {
     const tempDir = fs.mkdtempSync(path.join(os.tmpdir(), 'llm-phase-provider-recovery-'));
     try {
       const store = new FileMemoryStore(tempDir, 'agent_provider_recovery');
@@ -571,10 +571,13 @@ describe('LlmPhase unknown-capability provider recovery', () => {
       expect(llm.streamCaptures[0].at(-1)?.content).toContain('baseline context');
       expect(llm.streamCaptures[0].at(-1)?.content).toContain('The user\'s current message is:');
       expect(llm.streamCaptures[0].at(-1)?.content).toContain('inspect this image');
+      // The input merged into the baseline user message: it stays as text, and only its image goes.
       expect(memoryManager.getWorkingContextMessages()).toEqual([
         expect.objectContaining({ role: MessageRole.SYSTEM, content: 'System prompt' }),
-        expect.objectContaining({ role: MessageRole.USER, content: 'baseline context' }),
+        expect.objectContaining({ role: MessageRole.USER, image_urls: [] }),
       ]);
+      expect(memoryManager.getWorkingContextMessages()[1]?.content).toContain('baseline context');
+      expect(memoryManager.getWorkingContextMessages()[1]?.content).toContain('inspect this image');
       expect(captureRecovery).toHaveBeenCalledTimes(1);
       expect(restoreRecovery).toHaveBeenCalledTimes(1);
       expect(commitRecovery).not.toHaveBeenCalled();
@@ -594,6 +597,7 @@ describe('LlmPhase unknown-capability provider recovery', () => {
       expect(llm.streamCaptures[1].at(-1)).toMatchObject({ role: MessageRole.USER, image_urls: [] });
       expect(llm.streamCaptures[1].at(-1)?.content).toContain('baseline context');
       expect(llm.streamCaptures[1].at(-1)?.content).toContain('The user\'s current message is:');
+      expect(llm.streamCaptures[1].at(-1)?.content).toContain('inspect this image');
       expect(llm.streamCaptures[1].at(-1)?.content).toContain('continue with text only');
       expect(llm.streamCaptures[1].some((message) => message.image_urls.length > 0)).toBe(false);
       expect(memoryManager.getWorkingContextMessages().some((message) =>

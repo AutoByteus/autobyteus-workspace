@@ -342,7 +342,10 @@ describe('output-limit recovery through the agent loop', () => {
     expect(error?.message).toContain(`provider reason: ${providerReason}`);
     expect(harness.finalResponses().at(-1)).toMatchObject({ isError: true });
     expect(harness.rawTraces().filter((trace) => trace.traceType === OUTPUT_LIMIT_RECOVERY_TRACE_TYPE)).toEqual([]);
-    expect(harness.memoryManager.getWorkingContextMessages().some((message) => message.content === 'Do it.')).toBe(false);
+    // The response is rolled back; the accepted input stays (REQ-013).
+    const messages = harness.memoryManager.getWorkingContextMessages();
+    expect(messages.some((message) => message.content === 'Do it.')).toBe(true);
+    expect(messages.some((message) => message.tool_payload !== null)).toBe(false);
   }, 20_000);
 
   it('AC-012: a completed call with invalid JSON is not run; the model gets a retry error and the turn continues', async () => {

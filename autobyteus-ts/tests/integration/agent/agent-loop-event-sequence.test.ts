@@ -19,6 +19,9 @@ import path from 'node:path';
 import { AgentConfig } from '../../../src/agent/context/agent-config.js';
 import { AgentFactory } from '../../../src/agent/factory/agent-factory.js';
 import { AgentInputUserMessage } from '../../../src/agent/message/agent-input-user-message.js';
+import { ContextFile } from '../../../src/agent/message/context-file.js';
+import { ContextFileType } from '../../../src/agent/message/context-file-type.js';
+import { SenderType } from '../../../src/agent/sender-type.js';
 import { AgentStatus } from '../../../src/agent/status/status-enum.js';
 import type { Agent } from '../../../src/agent/agent.js';
 import { EventType } from '../../../src/events/event-types.js';
@@ -351,6 +354,48 @@ describe('agent loop golden event sequences', () => {
     release();
     await settle();
     expect(snapshotOf(h)).toMatchSnapshot();
+  });
+
+  describe('accepted inputs on a failed call (REQ-013)', () => {
+    const withImage = (content: string) =>
+      new AgentInputUserMessage(content, SenderType.USER, [new ContextFile('/tmp/ac012/screen.png', ContextFileType.IMAGE)]);
+    const contextUsers = (h: Harness) => h.agent.context.state.memoryManager!.getWorkingContextMessages()
+      .filter(({ role }) => role === 'user');
+
+    it('a provider error keeps the turn input in the context as text, without its media (AC-012)', async () => {
+      const h = await startAgent([
+        async function* () { yield text('partial'); throw Object.assign(new Error('Upstream exploded'), { status: 503 }); },
+        chunks(text('Seen.'), end('stop', 'stop')),
+      ]);
+      await h.agent.postUserMessage(withImage('Describe the screen.'));
+      expect(await waitForCondition(() => h.agent.context.state.activeTurn === null
+        && h.log.some((entry) => entry.kind === `event.${EventType.AGENT_TURN_COMPLETED}`), 10_000)).toBe(true);
+      await settle();
+
+      const users = contextUsers(h);
+      expect(users).toHaveLength(1);
+      expect(users[0]!.content).toContain('Describe the screen.');
+      expect(users[0]!.image_urls).toEqual([]);
+      // The next turn sees the earlier input, as text.
+      await send(h, 'And now?', 2);
+      const second = (h.log.filter((entry) => entry.kind === 'llm.request') as any[])[1]!.messages;
+      expect(second.some((message: any) => String(message.content).includes('Describe the screen.'))).toBe(true);
+    });
+
+    it('a Stop during the call keeps the turn input with its media', async () => {
+      let release!: () => void;
+      const gate = new Promise<void>((resolve) => { release = resolve; });
+      const h = await startAgent([async function* () { yield text('partial answer'); await gate; yield end('stop', 'stop'); }]);
+      await h.agent.postUserMessage(withImage('Describe the screen.'));
+      expect(await waitForCondition(() => h.log.some((entry) => JSON.stringify(entry).includes('partial answer')), 5000)).toBe(true);
+      await h.agent.interrupt({ reason: 'user stop' });
+      expect(await waitForCondition(() => h.agent.context.state.activeTurn === null, 5000)).toBe(true);
+      release();
+      await settle();
+
+      const input = contextUsers(h).find(({ content }) => String(content).includes('Describe the screen.'));
+      expect(input?.image_urls).toEqual(['/tmp/ac012/screen.png']);
+    });
   });
 
   it('interrupt at post_llm_stream after reasoning was streamed (R-3)', async () => {

@@ -63,12 +63,12 @@ import { OUTPUT_LIMIT_RECOVERY_TRACE_TYPE } from './output-limit-recovery-trace.
 import {
   LlmRequestRecoveryBoundary,
   type LlmRequestRecoveryInput,
-  type LlmRequestRecoveryProvenance,
+  type LlmRequestRestoreOptions,
   type LlmRequestRecoverySnapshot,
 } from './llm-request-recovery.js';
 export type {
   LlmRequestRecoveryInput,
-  LlmRequestRecoveryProvenance,
+  LlmRequestRestoreOptions,
   LlmRequestRecoverySnapshot,
 } from './llm-request-recovery.js';
 
@@ -523,7 +523,7 @@ export class MemoryManager {
 
   captureLlmRequestRecoverySnapshot(input: LlmRequestRecoveryInput): LlmRequestRecoverySnapshot { return this.llmRequestRecovery.capture(input); }
 
-  restoreLlmRequestRecoverySnapshot(snapshot: LlmRequestRecoverySnapshot, provenance: LlmRequestRecoveryProvenance): void { this.llmRequestRecovery.restore(snapshot, provenance); }
+  restoreLlmRequestRecoverySnapshot(snapshot: LlmRequestRecoverySnapshot, options: LlmRequestRestoreOptions): void { this.llmRequestRecovery.restore(snapshot, options); }
 
   commitLlmRequestRecoverySnapshot(snapshot: LlmRequestRecoverySnapshot): void { this.llmRequestRecovery.commit(snapshot); }
 

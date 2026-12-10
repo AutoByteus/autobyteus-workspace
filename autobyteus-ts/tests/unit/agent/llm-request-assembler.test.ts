@@ -12,6 +12,8 @@ import { CompleteResponse } from '../../../src/llm/utils/response-types.js';
 import { ToolInvocation } from '../../../src/agent/tool-invocation.js';
 import { ToolResultEvent } from '../../../src/agent/events/agent-events.js';
 import { assembleTestRequest } from '../../helpers/assemble-test-request.js';
+import { WorkingContextFinalizer, createNaturalUserMessageProvenance } from '../../../src/memory/working-context-finalizer.js';
+import { getWorkingContextMessageProvenance } from '../../../src/memory/working-context-provenance.js';
 
 import fs from 'node:fs';
 import os from 'node:os';
@@ -140,7 +142,7 @@ describe('LLMRequestAssembler', () => {
     });
   });
 
-  it('appends the current user message after the boundary compaction, outside the stable base', async () => {
+  it('appends the current user message after the boundary compaction, before the recovery snapshot (REQ-013)', async () => {
     const memoryManager = new FakeMemoryManager();
     const assembler = new LLMRequestAssembler(memoryManager as any);
     assembler.prepareForRequest([], 'System prompt');
@@ -162,6 +164,7 @@ describe('LLMRequestAssembler', () => {
     expect(request.recoverySnapshot.workingContext.buildMessages().map(({ content }) => content)).toEqual([
       'System prompt',
       'Earlier progress:\n1. Durable summary',
+      'new input',
     ]);
   });
 
@@ -198,6 +201,7 @@ describe('LLMRequestAssembler', () => {
     expect(memoryManager.captureLlmRequestRecoverySnapshot).toHaveBeenCalledWith({
       turnId: 'turn_tool',
       requestId: 'turn_tool:llm:2',
+      acceptedInputsStart: null,
     });
     expect(memoryManager.ensureWorkingContextToolProtocolSafeForNextLlm).toHaveBeenCalledTimes(2);
   });
@@ -260,7 +264,7 @@ describe('LLMRequestAssembler', () => {
     }
   });
 
-  it('restores the post-compaction stable base when request assembly fails after request capture', async () => {
+  it('takes no snapshot and leaves the post-compaction context unchanged when appending the input fails', async () => {
     const memoryManager = new FakeMemoryManager();
     memoryManager.replaceWorkingContext(new WorkingContext([
       new Message(MessageRole.SYSTEM, { content: 'System prompt' }),
@@ -280,11 +284,80 @@ describe('LLMRequestAssembler', () => {
       new LLMUserMessage({ content: 'transient user input' }), { turnId: 'turn_restore', requestId: 'turn_restore:llm:1' }, [],
     )).rejects.toThrow('append failed');
 
-    expect(memoryManager.captureLlmRequestRecoverySnapshot).toHaveBeenCalledTimes(1);
-    expect(memoryManager.restoreLlmRequestRecoverySnapshot).toHaveBeenCalledTimes(1);
+    expect(memoryManager.captureLlmRequestRecoverySnapshot).not.toHaveBeenCalled();
+    expect(memoryManager.restoreLlmRequestRecoverySnapshot).not.toHaveBeenCalled();
     expect(memoryManager.getWorkingContextMessages().map(({ content }) => content)).toEqual([
       'System prompt',
       'Accepted post-compaction M2',
     ]);
+  });
+
+  describe('accepted inputs on a failed request (REQ-013)', () => {
+    const withMemory = async (run: (memoryManager: MemoryManager) => Promise<void>) => {
+      const tempDir = fs.mkdtempSync(path.join(os.tmpdir(), 'llm-request-assembler-accepted-'));
+      try {
+        await run(new MemoryManager({ store: new FileMemoryStore(tempDir, 'agent_accepted') }));
+      } finally {
+        fs.rmSync(tempDir, { recursive: true, force: true });
+      }
+    };
+    const assembleThenFail = async (memoryManager: MemoryManager, input: LLMUserMessage, media?: 'keep') => {
+      const assembler = new LLMRequestAssembler(memoryManager);
+      assembler.prepareForRequest([], 'System prompt');
+      const request = await assembler.assembleRequest(input, { turnId: 'turn_b', requestId: 'turn_b:llm:1' }, []);
+      memoryManager.restoreLlmRequestRecoverySnapshot(request.recoverySnapshot, {
+        reason: 'provider failed', sourceEvent: 'test', acceptedInputMedia: media,
+      });
+      return memoryManager.getWorkingContextMessages();
+    };
+
+    it('a failed request keeps the input as text without its media', async () => withMemory(async (memoryManager) => {
+      const messages = await assembleThenFail(memoryManager,
+        new LLMUserMessage({ content: 'Look at this.', image_urls: ['/tmp/b.png'], audio_urls: ['/tmp/b.mp3'] }));
+
+      expect(messages.map(({ content }) => content)).toEqual(['System prompt', 'Look at this.']);
+      expect(messages[1]).toMatchObject({ image_urls: [], audio_urls: [], video_urls: [] });
+    }));
+
+    it('a classified size refusal keeps the input with its media (acceptedInputMedia: keep)', async () => withMemory(async (memoryManager) => {
+      const messages = await assembleThenFail(memoryManager,
+        new LLMUserMessage({ content: 'Look at this.', image_urls: ['/tmp/b.png'] }), 'keep');
+
+      expect(messages[1]).toMatchObject({ content: 'Look at this.', image_urls: ['/tmp/b.png'] });
+    }));
+
+    it('an input merged into an earlier user message loses only its own media', async () => withMemory(async (memoryManager) => {
+      memoryManager.replaceWorkingContext(new WorkingContextFinalizer().finalize({ messages: [
+        new Message(MessageRole.SYSTEM, { content: 'System prompt' }),
+        createNaturalUserMessageProvenance(new Message(MessageRole.USER, { content: 'Earlier A.', image_urls: ['/tmp/a.png'] }),
+          { kind: 'current_user', rawTraceIds: ['raw-a'], turnId: 'turn_a' }),
+      ] }));
+
+      const messages = await assembleThenFail(memoryManager,
+        new LLMUserMessage({ content: 'Then B.', image_urls: ['/tmp/b1.png', '/tmp/b2.png'] }));
+
+      expect(messages).toHaveLength(2);
+      expect(messages[1]!.content).toContain('Earlier A.');
+      expect(messages[1]!.content).toContain('Then B.');
+      expect(messages[1]!.image_urls).toEqual(['/tmp/a.png']);
+      // The provenance still describes the media: finalizing the context again accepts it.
+      expect(() => new WorkingContextFinalizer().finalize({ messages })).not.toThrow();
+      const provenance = getWorkingContextMessageProvenance(messages[1]!);
+      expect(provenance?.kind === 'composed_user' && provenance.constituents.map((c) => c.kind === 'compacted_memory' ? null : c.imageRange))
+        .toEqual([{ start: 0, end: 1 }, { start: 1, end: 1 }]);
+    }));
+
+    it('an assembly failure after the snapshot keeps the input without its media', async () => withMemory(async (memoryManager) => {
+      const assembler = new LLMRequestAssembler(memoryManager);
+      assembler.prepareForRequest([], 'System prompt');
+      vi.spyOn(memoryManager, 'ensureWorkingContextToolProtocolSafeForNextLlm').mockImplementationOnce(() => {
+        throw new Error('render failed');
+      });
+
+      await expect(assembler.assembleRequest(new LLMUserMessage({ content: 'Look.', image_urls: ['/tmp/c.png'] }),
+        { turnId: 'turn_c', requestId: 'turn_c:llm:1' }, [])).rejects.toThrow('render failed');
+
+      expect(memoryManager.getWorkingContextMessages().at(-1)).toMatchObject({ content: 'Look.', image_urls: [] });
+    }));
   });
 });

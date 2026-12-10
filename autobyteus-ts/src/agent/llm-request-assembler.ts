@@ -11,6 +11,7 @@ import {
   type MediaInputDiagnostic,
 } from '../llm/utils/media-input-sanitizer.js';
 import type { LlmRequestRecoverySnapshot } from '../memory/llm-request-recovery.js';
+import { acceptedInputsStart, type AcceptedInputsStart } from '../memory/accepted-input-media.js';
 
 export type LlmRequestAssemblyIdentity = Readonly<{
   turnId: string;
@@ -64,6 +65,10 @@ export class LLMRequestAssembler {
     this.bindRequestPrefix(requestTools);
   }
 
+  /**
+   * Appends and persists the accepted input before the recovery snapshot, so a failed call keeps
+   * it (REQ-013): the restore removes its media unless told to keep it.
+   */
   async assembleRequest(
     additionalUserMessage: LLMUserMessage | null,
     identity: LlmRequestAssemblyIdentity,
@@ -71,16 +76,18 @@ export class LLMRequestAssembler {
   ): Promise<RequestPackage> {
     // A compaction can change the leading system run, so bind again before the checkpoint.
     this.bindRequestPrefix(requestTools);
-    const recoverySnapshot = this.captureRecoverySnapshot(identity);
+    let inputsStart: AcceptedInputsStart | null = null;
+    if (additionalUserMessage) {
+      inputsStart = acceptedInputsStart(this.memoryManager.getWorkingContextMessages());
+      this.memoryManager.appendWorkingContextUserMessage(
+        toWorkingContextUserMessage(additionalUserMessage),
+        identity.inputRawTraceIds
+          ? { turnId: identity.turnId, rawTraceIds: [...identity.inputRawTraceIds] }
+          : { turnId: identity.turnId }
+      );
+    }
+    const recoverySnapshot = this.captureRecoverySnapshot(identity, inputsStart);
     try {
-      if (additionalUserMessage) {
-        this.memoryManager.appendWorkingContextUserMessage(
-          toWorkingContextUserMessage(additionalUserMessage),
-          identity.inputRawTraceIds
-            ? { turnId: identity.turnId, rawTraceIds: [...identity.inputRawTraceIds] }
-            : { turnId: identity.turnId }
-        );
-      }
       this.memoryManager.ensureWorkingContextToolProtocolSafeForNextLlm({
         recoverySourceEvent: 'LLMRequestAssembler.preRender',
       });
@@ -127,10 +134,12 @@ export class LLMRequestAssembler {
 
   private captureRecoverySnapshot(
     identity: LlmRequestAssemblyIdentity,
+    inputsStart: AcceptedInputsStart | null,
   ): LlmRequestRecoverySnapshot {
     return this.memoryManager.captureLlmRequestRecoverySnapshot({
       turnId: identity.turnId,
       requestId: identity.requestId,
+      acceptedInputsStart: inputsStart,
     });
   }
 
