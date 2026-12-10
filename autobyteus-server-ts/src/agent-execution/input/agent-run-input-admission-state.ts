@@ -211,6 +211,12 @@ export class AgentRunInputAdmissionState {
 
     // The backend proved nothing reached the provider: keep the entry at its FIFO position.
     const undelivered = !result.forwarded && result.undeliveredRetryAsStart === true;
+    // AR-002: under a root shutdown nothing starts again; an undelivered input is cancelled, as the fence cancels queued input.
+    if (undelivered && this.rootShutdownFenced) {
+      this.cancelUnforwarded(entry);
+      this.clearClaim(entry);
+      return { forwarded: false };
+    }
     if (undelivered && claim.dispatch.kind === "append_to_active_turn") {
       entry.notInto = claim.dispatch.turnId;
       this.requeue(entry);
@@ -417,12 +423,7 @@ export class AgentRunInputAdmissionState {
         continue;
       }
       if (entry.state !== "committed" && entry.state !== "queued") continue;
-      entry.state = "terminal";
-      safeNotify(entry.observer, {
-        kind: "cancelled",
-        code: "AGENT_RUN_TERMINATED_BEFORE_INPUT_FORWARD",
-      });
-      this.removeEntry(entry);
+      this.cancelUnforwarded(entry);
     }
   }
 
@@ -511,6 +512,12 @@ export class AgentRunInputAdmissionState {
     if (entry.state === "terminal") return;
     entry.state = "terminal";
     safeNotify(entry.observer, terminal);
+    this.removeEntry(entry);
+  }
+
+  private cancelUnforwarded(entry: InputEntry): void {
+    entry.state = "terminal";
+    safeNotify(entry.observer, { kind: "cancelled", code: "AGENT_RUN_TERMINATED_BEFORE_INPUT_FORWARD" });
     this.removeEntry(entry);
   }
 
