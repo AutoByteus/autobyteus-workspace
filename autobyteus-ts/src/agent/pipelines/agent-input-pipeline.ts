@@ -23,7 +23,15 @@ export type AgentInputPipelineResult = {
   llmUserMessage: LLMUserMessage | null;
   turnId: string;
   sourceEvent: UserMessageReceivedEvent;
+  /** The raw traces memory recorded for this input; null when it recorded none (a tool continuation). */
+  inputRawTraceIds: readonly string[] | null;
 };
+
+/**
+ * Where an input enters its turn: the external input that starts it, a tool continuation, or an
+ * external input (user, agent, system) taken into the running turn at a request boundary.
+ */
+export type AgentInputOrigin = 'turn_start' | 'tool_continuation' | 'in_turn';
 
 function isInputProcessor(value: unknown): value is InputProcessorLike {
   if (!value || typeof value !== 'object') {
@@ -56,7 +64,17 @@ export class AgentInputPipeline {
     const userEvent = event instanceof InterAgentMessageReceivedEvent
       ? this.convertInterAgentEvent(event, notifier ?? null)
       : event;
-    return this.processForLlm(userEvent, context, turn, { startsNewTurn: true, notifier });
+    return this.processForLlm(userEvent, context, turn, { origin: 'turn_start', notifier });
+  }
+
+  /** An external input offered to the running turn and taken at its request boundary (DS-006). */
+  async processInTurnInput(
+    event: UserMessageReceivedEvent,
+    context: AgentContext,
+    turn: AgentTurn,
+    notifier?: AgentExternalEventNotifier | null
+  ): Promise<AgentInputPipelineResult> {
+    return this.processForLlm(event, context, turn, { origin: 'in_turn', notifier });
   }
 
   async processToolContinuation(
@@ -66,22 +84,22 @@ export class AgentInputPipeline {
     notifier?: AgentExternalEventNotifier | null
   ): Promise<AgentInputPipelineResult> {
     const event = new UserMessageReceivedEvent(message);
-    return this.processForLlm(event, context, turn, { startsNewTurn: false, notifier });
+    return this.processForLlm(event, context, turn, { origin: 'tool_continuation', notifier });
   }
 
   async processForLlm(
     event: UserMessageReceivedEvent,
     context: AgentContext,
     turn: AgentTurn,
-    options: { startsNewTurn: boolean; notifier?: AgentExternalEventNotifier | null }
+    options: { origin: AgentInputOrigin; notifier?: AgentExternalEventNotifier | null }
   ): Promise<AgentInputPipelineResult> {
     const originalMessage = event.agentInputUserMessage;
     const isToolContinuation = originalMessage.senderType === SenderType.TOOL;
 
-    if (options.startsNewTurn && isToolContinuation) {
-      throw new Error(`Agent '${context.agentId}' cannot start a new turn from SenderType.TOOL input.`);
+    if (options.origin !== 'tool_continuation' && isToolContinuation) {
+      throw new Error(`Agent '${context.agentId}' cannot take SenderType.TOOL input as an external input.`);
     }
-    if (!options.startsNewTurn && !isToolContinuation) {
+    if (options.origin === 'tool_continuation' && !isToolContinuation) {
       throw new Error(`Agent '${context.agentId}' expected SenderType.TOOL for same-turn continuation.`);
     }
     if (!context.state.activeTurn || context.state.activeTurn.turnId !== turn.turnId) {
@@ -128,7 +146,8 @@ export class AgentInputPipeline {
         ? null
         : buildLLMUserMessage(processedMessage),
       turnId: turn.turnId,
-      sourceEvent: event
+      sourceEvent: event,
+      inputRawTraceIds: turn.inputRawTraceIdsOf(event),
     };
   }
 

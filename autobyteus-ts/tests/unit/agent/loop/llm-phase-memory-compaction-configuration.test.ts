@@ -127,7 +127,7 @@ describe('LlmPhase disabled automatic compaction', () => {
         {
           llmUserMessage: new LLMUserMessage({ content }),
           turnId: turn.turnId,
-          sourceEvent: new UserMessageReceivedEvent(new AgentInputUserMessage(content)),
+          inputRawTraceIds: null, sourceEvent: new UserMessageReceivedEvent(new AgentInputUserMessage(content)),
         },
         context,
         turn,
@@ -200,7 +200,7 @@ describe('LlmPhase compaction threshold report', () => {
         {
           llmUserMessage: new LLMUserMessage({ content }),
           turnId: turn.turnId,
-          sourceEvent: new UserMessageReceivedEvent(new AgentInputUserMessage(content)),
+          inputRawTraceIds: null, sourceEvent: new UserMessageReceivedEvent(new AgentInputUserMessage(content)),
         },
         context,
         turn,

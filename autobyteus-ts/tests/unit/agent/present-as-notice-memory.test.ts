@@ -50,9 +50,10 @@ const ingestAndAssemble = async (message: AgentInputUserMessage) => {
   const turn = new AgentTurn('turn_0001');
   context.state.memoryManager = memoryManager;
   context.state.activeTurn = turn;
-  await new MemoryIngestInputProcessor().process(message, context, { agentInputUserMessage: message } as any);
+  const event = { agentInputUserMessage: message } as any;
+  await new MemoryIngestInputProcessor().process(message, context, event);
   await assembleTestRequest(new LLMRequestAssembler(memoryManager), buildLLMUserMessage(message),
-    { turnId: turn.turnId, requestId: `${turn.turnId}:llm:1`, inputRawTraceIds: turn.inputRawTraceIds },
+    { turnId: turn.turnId, requestId: `${turn.turnId}:llm:1`, inputRawTraceIds: turn.inputRawTraceIdsOf(event) },
     'System prompt', []);
   return {
     traces: memoryManager.listTurnRawTracesOrdered().filter((trace) => trace.turnId === turn.turnId),

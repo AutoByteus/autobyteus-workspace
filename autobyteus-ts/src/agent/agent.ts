@@ -2,6 +2,7 @@ import type { CompactionRetryRequest } from '../memory/compaction/compaction-rec
 import { AgentRuntime } from './runtime/agent-runtime.js';
 import { AgentStatus } from './status/status-enum.js';
 import { AgentInputUserMessage } from './message/agent-input-user-message.js';
+import type { ActiveTurnAppendResult } from './turn-input-intake.js';
 import { InterAgentMessage } from './message/inter-agent-message.js';
 import {
   UserMessageReceivedEvent,
@@ -87,6 +88,15 @@ export class Agent {
   async postUserMessage(agentInputUserMessage: AgentInputUserMessage): Promise<void> {
     const event = new UserMessageReceivedEvent(agentInputUserMessage);
     await this.submitEventToRuntime(event);
+  }
+
+  /**
+   * Offers a message to the running turn `turnId` (DS-006). Resolves `taken` once the turn took it
+   * at a request boundary, or `refused` when that turn is not running or ends first: nothing of a
+   * refused message was recorded or sent, so it can start the next turn.
+   */
+  async appendToActiveTurn(turnId: string, agentInputUserMessage: AgentInputUserMessage): Promise<ActiveTurnAppendResult> {
+    return this.runtime.appendToActiveTurn(turnId, agentInputUserMessage);
   }
 
   async postInterAgentMessage(interAgentMessage: InterAgentMessage): Promise<void> {

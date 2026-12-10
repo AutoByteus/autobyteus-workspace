@@ -4,7 +4,8 @@ import { TurnToolInputPort } from './loop/turn-tool-input-port.js';
 import { TurnExecutionScope } from './interruption/turn-execution-scope.js';
 import type { AgentInterruptResult } from './interruption/agent-interruption.js';
 import type { TurnStartOrigin } from './event-inbox/agent-event-inbox-entry.js';
-import { ToolExecutionApprovalEvent, ToolResultEvent } from './events/agent-events.js';
+import { ToolExecutionApprovalEvent, ToolResultEvent, type UserMessageReceivedEvent } from './events/agent-events.js';
+import { TurnInputIntake } from './turn-input-intake.js';
 import {
   normalizeToolApprovalInvocationId,
   type PostToolApprovalResult
@@ -35,10 +36,12 @@ export class AgentTurn {
   turnId: string;
   readonly toolInputPort: TurnToolInputPort;
   readonly executionScope: TurnExecutionScope;
+  /** Inputs offered while the turn runs; taken at its request boundaries (DS-006). */
+  readonly inputIntake: TurnInputIntake;
   activeToolInvocationBatch: ToolInvocationBatch | null = null;
   private readonly pendingToolApprovals = new Map<string, ToolInvocation>();
   private llmCallSequence = 0;
-  private inputRawTraces: readonly string[] | null = null;
+  private readonly inputRawTraces = new WeakMap<UserMessageReceivedEvent, readonly string[]>();
   private executionPromise: Promise<TurnOutcome> | null = null;
   private settledOutcome: TurnOutcome | null = null;
   private settlementResolve!: (outcome: TurnOutcome) => void;
@@ -51,6 +54,7 @@ export class AgentTurn {
     this.turnId = turnId;
     this.toolInputPort = new TurnToolInputPort(turnId);
     this.executionScope = new TurnExecutionScope(turnId);
+    this.inputIntake = new TurnInputIntake(turnId, (event) => this.inputRawTraces.has(event));
     this.settlementPromise = new Promise<TurnOutcome>((resolve) => {
       this.settlementResolve = resolve;
     });
@@ -71,17 +75,17 @@ export class AgentTurn {
   }
 
   /**
-   * The raw traces memory recorded for this turn's input, when they cannot be found by content
-   * (an input carrying a platform notice is recorded as a notice trace plus the input without
-   * it, while the model sees both together). The request assembler links the working-context
-   * entry to exactly these traces. Null means "find them by content", the default.
+   * The raw traces memory recorded for one of this turn's inputs (its event): the request
+   * assembler links the input's working-context entry to exactly these (an input carrying a
+   * platform notice is recorded as a notice trace plus the input without it, while the model
+   * sees both together). Recorded traces also make an in-turn input the turn's (`taken`).
    */
-  get inputRawTraceIds(): readonly string[] | null {
-    return this.inputRawTraces;
+  inputRawTraceIdsOf(event: UserMessageReceivedEvent): readonly string[] | null {
+    return this.inputRawTraces.get(event) ?? null;
   }
 
-  recordInputRawTraceIds(rawTraceIds: readonly string[]): void {
-    this.inputRawTraces = Object.freeze([...rawTraceIds]);
+  recordInputRawTraceIds(event: UserMessageReceivedEvent, rawTraceIds: readonly string[]): void {
+    this.inputRawTraces.set(event, Object.freeze([...rawTraceIds]));
   }
 
   get pendingToolApprovalsSnapshot(): Record<string, ToolInvocation> {
@@ -125,6 +129,7 @@ export class AgentTurn {
     }
     const result = this.executionScope.interrupt(reason);
     this.toolInputPort.close('interrupted');
+    this.inputIntake.close('turn_ended');
     return result;
   }
 
@@ -311,6 +316,7 @@ export class AgentTurn {
     }
     this.settledOutcome = outcome;
     this.executionScope.markSettled();
+    this.inputIntake.close('turn_ended');
     this.toolInputPort.close(outcome.kind === 'completed' ? 'completed' : outcome.kind);
     this.pendingToolApprovals.clear();
     this.settlementResolve(outcome);

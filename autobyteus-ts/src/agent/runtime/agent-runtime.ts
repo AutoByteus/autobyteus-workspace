@@ -28,6 +28,8 @@ import {
 } from '../interruption/agent-interruption.js';
 import type { PostToolApprovalResult } from '../tool-approval-result.js';
 import type { PostToolResultResult } from '../tool-result-posting.js';
+import type { AgentInputUserMessage } from '../message/agent-input-user-message.js';
+import type { ActiveTurnAppendResult } from '../turn-input-intake.js';
 
 const delay = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 
@@ -77,6 +79,18 @@ export class AgentRuntime {
         'Route turn-local operational events through AgentTurnRunner/TurnToolInputPort.'
       );
     }
+  }
+
+  /** Offers a message to the running turn `turnId`; see `Agent.appendToActiveTurn`. */
+  appendToActiveTurn(turnId: string, message: AgentInputUserMessage): Promise<ActiveTurnAppendResult> {
+    if (!this.worker.isAlive() || this.worker.isStopping()) {
+      return Promise.resolve({ kind: 'refused', reason: 'runtime_stopped' });
+    }
+    const turn = this.context.state.activeTurn;
+    if (!turn || turn.turnId !== turnId || turn.isSettled) {
+      return Promise.resolve({ kind: 'refused', reason: 'turn_not_active' });
+    }
+    return turn.inputIntake.offer(new UserMessageReceivedEvent(message));
   }
 
   getCompactionRecovery() { return this.context.state.compactionRecovery?.snapshot() ?? null; }
@@ -161,6 +175,8 @@ export class AgentRuntime {
       return;
     }
 
+    // Messages waiting for the running turn start the next run's turn instead (DS-006).
+    this.context.state.activeTurn?.inputIntake.close('runtime_stopped');
     await this.applyEventAndDeriveStatus(new ShutdownRequestedEvent());
     await this.worker.stop(timeout);
 

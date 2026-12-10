@@ -75,7 +75,7 @@ describe('LLMRequestAssembler', () => {
     assembler.prepareForRequest(tools, 'System prompt');
     compaction(); // LlmPhase runs the boundary's compaction step between the two.
     const request = await assembler.assembleRequest(
-      new LLMUserMessage({ content: 'next' }), { turnId: 'turn_bind', requestId: 'turn_bind:llm:1' }, tools);
+      [{ message: new LLMUserMessage({ content: 'next' }), rawTraceIds: null }], { turnId: 'turn_bind', requestId: 'turn_bind:llm:1' }, tools);
 
     const bind = memoryManager.bindRetainedReasoningToRequestPrefix;
     expect(bind.mock.calls.map(([digest]) => digest)).toEqual([
@@ -151,7 +151,7 @@ describe('LLMRequestAssembler', () => {
       new Message(MessageRole.USER, { content: 'Earlier progress:\n1. Durable summary' }),
     ]));
     const request = await assembler.assembleRequest(
-      new LLMUserMessage({ content: 'new input' }), { turnId: 'turn_0002', requestId: 'turn_0002:llm:1' }, []);
+      [{ message: new LLMUserMessage({ content: 'new input' }), rawTraceIds: null }], { turnId: 'turn_0002', requestId: 'turn_0002:llm:1' }, []);
 
     expect(request.canonicalMessages.map((message) => message.role)).toEqual([
       MessageRole.SYSTEM,
@@ -185,7 +185,7 @@ describe('LLMRequestAssembler', () => {
     const assembler = new LLMRequestAssembler(memoryManager as any);
     assembler.prepareForRequest([], 'System prompt');
     memoryManager.replaceWorkingContext(compactedHistory);
-    const request = await assembler.assembleRequest(null, { turnId: 'turn_tool', requestId: 'turn_tool:llm:2' }, []);
+    const request = await assembler.assembleRequest([], { turnId: 'turn_tool', requestId: 'turn_tool:llm:2' }, []);
 
     expect(request.canonicalMessages).toEqual(compactedHistory.buildMessages());
     expect(request.canonicalMessages.map(({ role }) => role)).toEqual([
@@ -281,7 +281,7 @@ describe('LLMRequestAssembler', () => {
     ]));
 
     await expect(assembler.assembleRequest(
-      new LLMUserMessage({ content: 'transient user input' }), { turnId: 'turn_restore', requestId: 'turn_restore:llm:1' }, [],
+      [{ message: new LLMUserMessage({ content: 'transient user input' }), rawTraceIds: null }], { turnId: 'turn_restore', requestId: 'turn_restore:llm:1' }, [],
     )).rejects.toThrow('append failed');
 
     expect(memoryManager.captureLlmRequestRecoverySnapshot).not.toHaveBeenCalled();
@@ -304,7 +304,7 @@ describe('LLMRequestAssembler', () => {
     const assembleThenFail = async (memoryManager: MemoryManager, input: LLMUserMessage, media?: 'keep') => {
       const assembler = new LLMRequestAssembler(memoryManager);
       assembler.prepareForRequest([], 'System prompt');
-      const request = await assembler.assembleRequest(input, { turnId: 'turn_b', requestId: 'turn_b:llm:1' }, []);
+      const request = await assembler.assembleRequest([{ message: input, rawTraceIds: null }], { turnId: 'turn_b', requestId: 'turn_b:llm:1' }, []);
       memoryManager.restoreLlmRequestRecoverySnapshot(request.recoverySnapshot, {
         reason: 'provider failed', sourceEvent: 'test', acceptedInputMedia: media,
       });
@@ -354,7 +354,7 @@ describe('LLMRequestAssembler', () => {
         throw new Error('render failed');
       });
 
-      await expect(assembler.assembleRequest(new LLMUserMessage({ content: 'Look.', image_urls: ['/tmp/c.png'] }),
+      await expect(assembler.assembleRequest([{ message: new LLMUserMessage({ content: 'Look.', image_urls: ['/tmp/c.png'] }), rawTraceIds: null }],
         { turnId: 'turn_c', requestId: 'turn_c:llm:1' }, [])).rejects.toThrow('render failed');
 
       expect(memoryManager.getWorkingContextMessages().at(-1)).toMatchObject({ content: 'Look.', image_urls: [] });

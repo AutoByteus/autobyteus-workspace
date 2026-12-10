@@ -227,13 +227,20 @@ const normalize = (value: unknown, agentId: string): unknown => {
 // ---- harness -----------------------------------------------------------------------------
 
 const weatherCalls: unknown[] = [];
+/** 'Slowtown' answers when the test releases it: messages can arrive during that tool call. */
+const slowTool = { gate: Promise.resolve(), release: () => undefined as void };
+const holdSlowTool = () => { slowTool.gate = new Promise<void>((resolve) => { slowTool.release = resolve; }); };
 const weatherTool = () => {
   const schema = new ParameterSchema([
     new ParameterDefinition({ name: 'city', type: ParameterType.STRING, description: 'City', required: true }),
   ]);
   return new FunctionalTool(
     // 'Atlantis' answers with a report larger than the compaction tests' input budget.
-    (city: unknown) => { weatherCalls.push(city); return { city, weather: city === 'Atlantis' ? `stormy ${'z'.repeat(60_000)}` : 'sunny' }; },
+    (city: unknown) => {
+      weatherCalls.push(city);
+      const report = { city, weather: city === 'Atlantis' ? `stormy ${'z'.repeat(60_000)}` : 'sunny' };
+      return city === 'Slowtown' ? slowTool.gate.then(() => report) : report;
+    },
     'get_weather', 'Weather lookup', schema, null, false, false, false, ['city'], ['city'],
   );
 };
@@ -553,6 +560,232 @@ describe('agent loop golden event sequences', () => {
     expect(message).toMatch(/need about [\d,]+ tokens, and the budget is 11,790 tokens/);
     expect(h.agent.context.state.activeTurn).toBeNull();
   }, 30_000);
+
+  describe('messages offered to a running turn (DS-006)', () => {
+    const slowStep = (inputTokens = 10): Step => chunks(toolDelta('call_slow', '{"city":"Slowtown"}'), end('tool_calls', 'tool_calls', inputTokens));
+    const fromPeer = (content: string) => new AgentInputUserMessage(content, SenderType.AGENT, null, { sender_agent_id: 'peer_agent' });
+    const fromUser = (content: string) => new AgentInputUserMessage(content);
+    const turnIdOf = (h: Harness) => h.agent.context.state.activeTurn!.turnId;
+    const inSlowTool = async (h: Harness) => {
+      expect(await waitForCondition(() => weatherCalls.includes('Slowtown'), 10_000)).toBe(true);
+      return turnIdOf(h);
+    };
+    const turnEnded = (h: Harness, turns: number) =>
+      waitForCondition(() => completedTurns(h.log) >= turns && h.agent.context.state.activeTurn === null, 10_000);
+    const occurrences = (h: Harness, text: string) => requestsOf(h)
+      .map((request) => request.messages.filter((message) => String(message.content).includes(text)).length);
+    const traceContents = (h: Harness) => h.agent.context.state.memoryManager!.listTurnRawTracesOrdered()
+      .map(({ content }) => String(content));
+    beforeEach(() => holdSlowTool());
+    afterEach(() => slowTool.release());
+
+    it('messages offered during a tool call are in the next request, in arrival order, once each (AC-008)', async () => {
+      const h = await startAgent([slowStep(), answer(20)]);
+      await h.agent.postUserMessage(new AgentInputUserMessage('Check Slowtown.'));
+      const turnId = await inSlowTool(h);
+      const peer = h.agent.appendToActiveTurn(turnId, fromPeer('PEER: is the build green?'));
+      const user = h.agent.appendToActiveTurn(turnId, fromUser('USER: also check Berlin.'));
+      slowTool.release();
+      expect(await turnEnded(h, 1)).toBe(true);
+
+      await expect(peer).resolves.toEqual({ kind: 'taken', turnId });
+      await expect(user).resolves.toEqual({ kind: 'taken', turnId });
+      expect(occurrences(h, 'PEER: is the build green?')).toEqual([0, 1]);
+      expect(occurrences(h, 'USER: also check Berlin.')).toEqual([0, 1]);
+      const second = requestsOf(h)[1]!.messages;
+      const last = String(second.at(-1)!.content);
+      expect(last.indexOf('PEER: is the build green?')).toBeLessThan(last.indexOf('USER: also check Berlin.'));
+      expect(second.at(-2)?.role).toBe('tool');
+      // Each became the turn's: recorded once, in order, in this turn.
+      const traces = traceContents(h);
+      expect(traces.filter((content) => content.includes('PEER: is the build green?'))).toHaveLength(1);
+      expect(traces.findIndex((content) => content.includes('PEER:'))).toBeLessThan(traces.findIndex((content) => content.includes('USER: also')));
+    });
+
+    it('when a compaction is due at that boundary, the request has the summary, then the messages (AC-008, REQ-010)', async () => {
+      const h = await startAgent([answer(200), answer(200), answer(200), slowStep(7000), answer(300)], {
+        compaction: true, model: compactionModel, config: compactionConfig(),
+      });
+      for (let i = 1; i <= 3; i += 1) await send(h, `Seed ${i}: ${'context '.repeat(1100)}`, i);
+      await h.agent.postUserMessage(new AgentInputUserMessage('Check Slowtown, then finish.'));
+      const turnId = await inSlowTool(h);
+      const peer = h.agent.appendToActiveTurn(turnId, fromPeer('PEER: after the summary.'));
+      slowTool.release();
+      expect(await turnEnded(h, 4)).toBe(true);
+
+      await expect(peer).resolves.toEqual({ kind: 'taken', turnId });
+      expect(compactionStatuses(h).map((status) => status.phase)).toEqual(['requested', 'started', 'completed']);
+      const after = requestsOf(h)[4]!.messages.map((message) => String(message.content));
+      const summaryAt = after.findIndex((content) => content.includes('Preserve scope.'));
+      expect(summaryAt).toBeGreaterThanOrEqual(0);
+      expect(summaryAt).toBeLessThan(after.findIndex((content) => content.includes('PEER: after the summary.')));
+    }, 30_000);
+
+    it('waiting messages count toward the boundary projection: their size alone makes the compaction due (REQ-010)', async () => {
+      const h = await startAgent([answer(200), answer(200), answer(200), slowStep(4400), answer(300)], {
+        compaction: true, model: compactionModel, config: compactionConfig(),
+      });
+      for (let i = 1; i <= 3; i += 1) await send(h, `Seed ${i}: ${'context '.repeat(700)}`, i);
+      await h.agent.postUserMessage(new AgentInputUserMessage('Check Slowtown, then finish.'));
+      const turnId = await inSlowTool(h);
+      expect(compactionStatuses(h)).toEqual([]);
+      const peer = h.agent.appendToActiveTurn(turnId, fromPeer(`PEER LARGE: ${'report '.repeat(4500)}`));
+      slowTool.release();
+      expect(await turnEnded(h, 4)).toBe(true);
+
+      await expect(peer).resolves.toEqual({ kind: 'taken', turnId });
+      expect(compactionStatuses(h).map((status) => status.phase)).toEqual(['requested', 'started', 'completed']);
+      const after = requestsOf(h)[4]!.messages.map((message) => String(message.content));
+      expect(after.some((content) => content.includes('Preserve scope.'))).toBe(true);
+      expect(after.some((content) => content.includes('Seed 1:'))).toBe(false);
+      expect(after.at(-1)).toContain('PEER LARGE:');
+    }, 30_000);
+
+    it('a taken message is settled even when the request assembly then fails', async () => {
+      const h = await startAgent([slowStep(), answer(20)]);
+      const memory = h.agent.context.state.memoryManager!;
+      const append = memory.appendWorkingContextUserMessage.bind(memory);
+      vi.spyOn(memory, 'appendWorkingContextUserMessage').mockImplementation((message, ...rest) => {
+        if (JSON.stringify(message).includes('APPEND FAILS')) throw new Error('working context write failed');
+        return append(message, ...rest);
+      });
+      await h.agent.postUserMessage(new AgentInputUserMessage('Check Slowtown.'));
+      const turnId = await inSlowTool(h);
+      const offered = h.agent.appendToActiveTurn(turnId, fromPeer('PEER: APPEND FAILS.'));
+      slowTool.release();
+      expect(await waitForCondition(() => h.agent.context.state.activeTurn === null, 10_000)).toBe(true);
+
+      // Memory recorded it before the failure: it is the turn's, so it is not offered again as a new turn.
+      await expect(offered).resolves.toEqual({ kind: 'taken', turnId });
+      expect(requestsOf(h)).toHaveLength(1);
+    });
+
+    it('a message offered during the final answer is refused when the turn ends, never entering it (AC-010)', async () => {
+      let release!: () => void;
+      const gate = new Promise<void>((resolve) => { release = resolve; });
+      const h = await startAgent([async function* () { yield text('Done soon'); await gate; yield end('stop', 'stop'); }]);
+      await h.agent.postUserMessage(new AgentInputUserMessage('Finish.'));
+      expect(await waitForCondition(() => JSON.stringify(h.log).includes('Done soon'), 5_000)).toBe(true);
+      const late = h.agent.appendToActiveTurn(turnIdOf(h), fromPeer('PEER: too late for this turn.'));
+      release();
+      expect(await turnEnded(h, 1)).toBe(true);
+
+      await expect(late).resolves.toEqual({ kind: 'refused', reason: 'turn_ended' });
+      expect(traceContents(h).some((content) => content.includes('too late'))).toBe(false);
+      expect(occurrences(h, 'too late')).toEqual([0]);
+    });
+
+    it('a Stop while a message waits refuses it; it never enters the turn (AC-010, UC-012)', async () => {
+      const h = await startAgent([slowStep(), answer(20)]);
+      await h.agent.postUserMessage(new AgentInputUserMessage('Check Slowtown.'));
+      const waiting = h.agent.appendToActiveTurn(await inSlowTool(h), fromPeer('PEER: waiting.'));
+      const stopped = h.agent.interrupt({ reason: 'user stop' });
+      await expect(waiting).resolves.toEqual({ kind: 'refused', reason: 'turn_ended' });
+      slowTool.release();
+      await stopped;
+      expect(await waitForCondition(() => h.agent.context.state.activeTurn === null, 5_000)).toBe(true);
+      expect(traceContents(h).some((content) => content.includes('PEER: waiting.'))).toBe(false);
+    });
+
+    it('a Stop during the boundary compaction with a message waiting: nothing applied, the message refused (AC-010)', async () => {
+      const h = await startAgent([answer(200), answer(200), answer(200), chunks(toolDelta('call_mid', '{"city":"Berlin"}'), end('tool_calls', 'tool_calls', 7000)), answer(300)], {
+        compaction: true, model: compactionModel, config: compactionConfig(),
+      });
+      let releaseSummary!: () => void;
+      h.llm.summaryResponder = () => new Promise((resolve) => { releaseSummary = () => resolve(taggedSummary); });
+      for (let i = 1; i <= 3; i += 1) await send(h, `Seed ${i}: ${'context '.repeat(1100)}`, i);
+      await h.agent.postUserMessage(new AgentInputUserMessage('Check the weather, then finish.'));
+      expect(await waitForCondition(() => h.llm.summaryCalls >= 1, 10_000)).toBe(true);
+      const waiting = h.agent.appendToActiveTurn(turnIdOf(h), fromPeer('PEER: during compaction.'));
+      await h.agent.interrupt({ reason: 'user stop' });
+      releaseSummary();
+      await settle();
+
+      await expect(waiting).resolves.toEqual({ kind: 'refused', reason: 'turn_ended' });
+      expect(compactionStatuses(h).map((status) => status.phase)).toContain('stopped');
+      const context = h.agent.context.state.memoryManager!.getWorkingContextMessages();
+      expect(context.some((message) => String(message.content).includes('Preserve scope.'))).toBe(false);
+      expect(context.some((message) => String(message.content).includes('PEER: during compaction.'))).toBe(false);
+    }, 30_000);
+
+    it('stopping the agent with a message waiting refuses it as runtime_stopped', async () => {
+      const h = await startAgent([slowStep(), answer(20)]);
+      await h.agent.postUserMessage(new AgentInputUserMessage('Check Slowtown.'));
+      const waiting = h.agent.appendToActiveTurn(await inSlowTool(h), fromPeer('PEER: before shutdown.'));
+      const stopping = h.agent.stop(2);
+      await expect(waiting).resolves.toEqual({ kind: 'refused', reason: 'runtime_stopped' });
+      slowTool.release();
+      await stopping;
+    });
+
+    it('offers to another turn or with no turn running are refused as turn_not_active', async () => {
+      const h = await startAgent([slowStep(), answer(20)]);
+      await expect(h.agent.appendToActiveTurn('turn_none', fromPeer('PEER: idle.'))).resolves
+        .toEqual({ kind: 'refused', reason: 'turn_not_active' });
+      await h.agent.postUserMessage(new AgentInputUserMessage('Check Slowtown.'));
+      await inSlowTool(h);
+      await expect(h.agent.appendToActiveTurn('turn_other', fromPeer('PEER: wrong turn.'))).resolves
+        .toEqual({ kind: 'refused', reason: 'turn_not_active' });
+    });
+
+    it('a taken message memory could not record is refused and not sent (DS-006)', async () => {
+      const h = await startAgent([slowStep(), answer(20)]);
+      const memory = h.agent.context.state.memoryManager!;
+      const ingest = memory.ingestUserMessage.bind(memory);
+      vi.spyOn(memory, 'ingestUserMessage').mockImplementation((message, ...rest) => {
+        if (String(message.content).includes('UNRECORDABLE')) throw new Error('trace store failed');
+        return ingest(message, ...rest);
+      });
+      await h.agent.postUserMessage(new AgentInputUserMessage('Check Slowtown.'));
+      const offered = h.agent.appendToActiveTurn(await inSlowTool(h), fromPeer('PEER: UNRECORDABLE.'));
+      slowTool.release();
+      expect(await turnEnded(h, 1)).toBe(true);
+
+      await expect(offered).resolves.toEqual({ kind: 'refused', reason: 'turn_ended' });
+      expect(occurrences(h, 'UNRECORDABLE')).toEqual([0, 0]);
+    });
+
+    it('a Stop while a taken message is processed: it is still appended and taken; the turn stops before sending', async () => {
+      const h = await startAgent([slowStep(), answer(20)]);
+      let releaseProcessing!: () => void;
+      let processing = false;
+      const gate = new Promise<void>((resolve) => { releaseProcessing = resolve; });
+      (h.agent.context.config.inputProcessors as unknown[]).push({
+        getName: () => 'SlowTestProcessor', getOrder: () => 100,
+        process: async (message: AgentInputUserMessage) => {
+          if (message.content.includes('SLOW PROCESSING')) { processing = true; await gate; }
+          return message;
+        },
+      });
+      await h.agent.postUserMessage(new AgentInputUserMessage('Check Slowtown.'));
+      const turnId = await inSlowTool(h);
+      const offered = h.agent.appendToActiveTurn(turnId, fromPeer('PEER: SLOW PROCESSING.'));
+      slowTool.release();
+      expect(await waitForCondition(() => processing, 5_000)).toBe(true);
+      const stopped = h.agent.interrupt({ reason: 'user stop' });
+      releaseProcessing();
+      await stopped;
+      expect(await waitForCondition(() => h.agent.context.state.activeTurn === null, 5_000)).toBe(true);
+
+      await expect(offered).resolves.toEqual({ kind: 'taken', turnId });
+      expect(requestsOf(h)).toHaveLength(1);
+      expect(h.agent.context.state.memoryManager!.getWorkingContextMessages()
+        .some((message) => String(message.content).includes('PEER: SLOW PROCESSING.'))).toBe(true);
+    });
+
+    it('a message taken into a call refused as too long is sent again with it, once (DS-005)', async () => {
+      const refused: Step = async function* () { throw new Error('prompt is too long: 13000 tokens > 12000 maximum'); };
+      const h = await startAgent([slowStep(), refused, answer(20)]);
+      await h.agent.postUserMessage(new AgentInputUserMessage('Check Slowtown.'));
+      const turnId = await inSlowTool(h);
+      const peer = h.agent.appendToActiveTurn(turnId, fromPeer('PEER: resend me once.'));
+      slowTool.release();
+      expect(await turnEnded(h, 1)).toBe(true);
+
+      await expect(peer).resolves.toEqual({ kind: 'taken', turnId });
+      expect(occurrences(h, 'PEER: resend me once.')).toEqual([0, 1, 1]);
+    });
+  });
 
   describe('a provider size refusal (REQ-003, AC-003)', () => {
     const refusal = () => Object.assign(

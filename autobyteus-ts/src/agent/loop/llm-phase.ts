@@ -2,7 +2,9 @@ import { CompleteResponse, type ChunkResponse } from '../../llm/utils/response-t
 import type { LlmRequestCapacity } from '../token-budget.js';
 import { BaseLLM } from '../../llm/base.js';
 import { LlmResponseStreamCollector } from './llm-response-stream-collector.js';
-import { LLMRequestAssembler, toWorkingContextUserMessage, type RequestPackage } from '../llm-request-assembler.js';
+import {
+  LLMRequestAssembler, toWorkingContextUserMessage, type AcceptedRequestInput, type RequestPackage,
+} from '../llm-request-assembler.js';
 import { CompactionRuntimeSettingsResolver } from '../../memory/compaction/compaction-runtime-settings.js';
 import { isAgentInterruptionError } from '../interruption/agent-interruption.js';
 import { LlmCallCompaction } from './llm-phase-compaction.js';
@@ -10,7 +12,8 @@ import { conversationRequestKwargs, conversationRequestOptions } from './convers
 import { resolveLlmRequestCapacity } from '../token-budget.js';
 import type { AgentContext } from '../context/agent-context.js';
 import type { AgentTurn } from '../agent-turn.js';
-import type { AgentInputPipelineResult } from '../pipelines/agent-input-pipeline.js';
+import { AgentInputPipeline, type AgentInputPipelineResult } from '../pipelines/agent-input-pipeline.js';
+import { buildLLMUserMessage } from '../message/multimodal-message-builder.js';
 import type { AgentExternalEventNotifier } from '../events/notifiers.js';
 import type { ToolInvocation } from '../tool-invocation.js';
 import type { LlmTokenUsageObservation } from '../../llm/utils/llm-token-usage-observation.js';
@@ -102,6 +105,8 @@ type LlmCallSettlement =
  * `LlmResponseStreamCollector`; the call's automatic compaction to `LlmCallCompaction`.
  */
 export class LlmPhase {
+  private readonly inputPipeline = new AgentInputPipeline();
+
   async run(
     input: AgentInputPipelineResult,
     context: AgentContext,
@@ -203,8 +208,8 @@ export class LlmPhase {
 
   /**
    * The request boundary (DS-002), in its fixed order: settle the prefix, run the compaction step,
-   * then append the input and render the request. Returns the request, or the call's outcome when
-   * the compaction step holds or ends the turn.
+   * then take the waiting inputs, append everything the request carries and render it. Returns the
+   * request, or the call's outcome when the compaction step holds or ends the turn.
    */
   private async runRequestBoundary(
     call: LlmCall,
@@ -217,21 +222,42 @@ export class LlmPhase {
     if (call.compaction) {
       const nextMessages = call.memoryManager.getWorkingContextMessages();
       if (input.llmUserMessage) nextMessages.push(toWorkingContextUserMessage(input.llmUserMessage));
+      // The inputs waiting in the intake join this request: the projection counts them.
+      for (const event of turn.inputIntake.peek()) {
+        nextMessages.push(toWorkingContextUserMessage(buildLLMUserMessage(event.agentInputUserMessage)));
+      }
       const outcome = await call.compaction.executeBeforeRequest({
         turnId: turn.turnId, scope, nextMessages, requestTools: call.toolSchemas,
       });
       const ended = this.applyCompactionOutcome(call, outcome);
       if (ended) return { outcome: ended };
     }
-    const request = await scope.runAbortable(
-      { kind: 'llm_request_assembly' },
-      () => assembler.assembleRequest(
-        input.llmUserMessage,
-        { turnId: turn.turnId, requestId: call.callId, inputRawTraceIds: turn.inputRawTraceIds },
-        call.toolSchemas,
-      ),
-    );
-    return { request };
+    return { request: await this.takeInputsAndAssemble(call, input) };
+  }
+
+  /**
+   * DS-002 steps 3-4, one section that is not abortable (a Stop takes effect when the stream
+   * starts): take the waiting inputs, process each, append everything the request carries. Each
+   * taken offer is settled in `finally`: taken once memory recorded its trace, else refused. An
+   * input memory did not record is not sent, so a refused offer was never the turn's.
+   */
+  private async takeInputsAndAssemble(call: LlmCall, input: AgentInputPipelineResult): Promise<RequestPackage> {
+    const { turn } = call;
+    const claimed = turn.inputIntake.take();
+    try {
+      const inputs: AcceptedRequestInput[] = input.llmUserMessage
+        ? [{ message: input.llmUserMessage, rawTraceIds: input.inputRawTraceIds }]
+        : [];
+      for (const entry of claimed) {
+        const taken = await this.inputPipeline.processInTurnInput(entry.event, call.context, turn, call.notifier);
+        if (taken.llmUserMessage && taken.inputRawTraceIds) {
+          inputs.push({ message: taken.llmUserMessage, rawTraceIds: taken.inputRawTraceIds });
+        }
+      }
+      return await call.assembler.assembleRequest(inputs, { turnId: turn.turnId, requestId: call.callId }, call.toolSchemas);
+    } finally {
+      for (const entry of claimed) turn.inputIntake.settleClaimed(entry);
+    }
   }
 
   /** DS-004 at a boundary: a failure the turn survives is reported; a held or infeasible one ends the call. */

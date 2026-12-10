@@ -80,7 +80,7 @@ export class AgentTurnRunner {
             consecutiveSizeRefusals += 1;
             if (consecutiveSizeRefusals > 1) return await this.completeWithSizeRefused(llmOutcome);
             // The inputs are in the context; the next call's boundary compacts, then sends again.
-            nextInput = { llmUserMessage: null, turnId, sourceEvent: nextInput.sourceEvent };
+            nextInput = { llmUserMessage: null, turnId, sourceEvent: nextInput.sourceEvent, inputRawTraceIds: null };
             continue;
           case 'compaction_blocked':
             consecutiveOutputLimitStops = 0;
@@ -183,7 +183,7 @@ export class AgentTurnRunner {
     this.recordOutputLimitRecoveryNote(outcome);
     // Built here, not by the input pipeline: no processors and no user-message notification.
     // The source event is carried only for the type and is not re-applied as a status event.
-    return { kind: 'continue', nextInput: { llmUserMessage: null, turnId: this.turn.turnId, sourceEvent: previousInput.sourceEvent } };
+    return { kind: 'continue', nextInput: { llmUserMessage: null, turnId: this.turn.turnId, sourceEvent: previousInput.sourceEvent, inputRawTraceIds: null } };
   }
 
   private async waitForCompactionRetry(): Promise<void> {

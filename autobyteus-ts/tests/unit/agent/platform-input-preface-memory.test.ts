@@ -57,10 +57,11 @@ const setup = () => {
 /** Runs the ingest step and then the request assembly for one input, as the native turn does. */
 const ingestAndAssemble = async (message: AgentInputUserMessage) => {
   const { memoryManager, context, turn } = setup();
-  await new MemoryIngestInputProcessor().process(message, context, { agentInputUserMessage: message } as any);
+  const event = { agentInputUserMessage: message } as any;
+  await new MemoryIngestInputProcessor().process(message, context, event);
   await assembleTestRequest(new LLMRequestAssembler(memoryManager), 
     buildLLMUserMessage(message),
-    { turnId: turn.turnId, requestId: `${turn.turnId}:llm:1`, inputRawTraceIds: turn.inputRawTraceIds },
+    { turnId: turn.turnId, requestId: `${turn.turnId}:llm:1`, inputRawTraceIds: turn.inputRawTraceIdsOf(event) },
     'System prompt',
     [],
   );

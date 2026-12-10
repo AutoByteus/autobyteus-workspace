@@ -8,10 +8,14 @@ import type { LLMRequestAssembler, LlmRequestAssemblyIdentity, RequestPackage } 
 export const assembleTestRequest = (
   assembler: LLMRequestAssembler,
   message: LLMUserMessage | null,
-  identity: LlmRequestAssemblyIdentity,
+  identity: LlmRequestAssemblyIdentity & { inputRawTraceIds?: readonly string[] | null },
   systemPrompt: string | null | undefined,
   tools: ReadonlyArray<Record<string, unknown>>,
 ): Promise<RequestPackage> => {
   assembler.prepareForRequest(tools, systemPrompt);
-  return assembler.assembleRequest(message, identity, tools);
+  return assembler.assembleRequest(
+    message ? [{ message, rawTraceIds: identity.inputRawTraceIds ?? null }] : [],
+    { turnId: identity.turnId, requestId: identity.requestId },
+    tools,
+  );
 };

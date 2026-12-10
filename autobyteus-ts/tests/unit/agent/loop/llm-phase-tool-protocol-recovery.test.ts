@@ -211,7 +211,7 @@ class InterruptingPartialRecoveryLLM extends BaseLLM {
 const makePhaseInput = (turnId: string, content: string) => ({
   llmUserMessage: new LLMUserMessage({ content }),
   turnId,
-  sourceEvent: new UserMessageReceivedEvent(new AgentInputUserMessage(content)),
+  inputRawTraceIds: null, sourceEvent: new UserMessageReceivedEvent(new AgentInputUserMessage(content)),
 });
 
 describe('LlmPhase unified streaming setup', () => {
@@ -494,7 +494,7 @@ describe('LlmPhase incomplete native tool-call resume recovery', () => {
       const outcome = await new LlmPhase().run({
         llmUserMessage: new LLMUserMessage({ content: 'please continue there was a shutdown' }),
         turnId: turn.turnId,
-        sourceEvent: new UserMessageReceivedEvent(
+        inputRawTraceIds: null, sourceEvent: new UserMessageReceivedEvent(
           new AgentInputUserMessage('please continue there was a shutdown')
         ),
       }, context, turn, null);
@@ -555,7 +555,7 @@ describe('LlmPhase unknown-capability provider recovery', () => {
           image_urls: ['data:image/png;base64,aW1hZ2U='],
         }),
         turnId: failedTurn.turnId,
-        sourceEvent: new UserMessageReceivedEvent(
+        inputRawTraceIds: null, sourceEvent: new UserMessageReceivedEvent(
           new AgentInputUserMessage('inspect this image')
         ),
       }, context, failedTurn, null);
@@ -586,7 +586,7 @@ describe('LlmPhase unknown-capability provider recovery', () => {
       const recoveryOutcome = await new LlmPhase().run({
         llmUserMessage: new LLMUserMessage({ content: 'continue with text only' }),
         turnId: recoveryTurn.turnId,
-        sourceEvent: new UserMessageReceivedEvent(
+        inputRawTraceIds: null, sourceEvent: new UserMessageReceivedEvent(
           new AgentInputUserMessage('continue with text only')
         ),
       }, context, recoveryTurn, null);

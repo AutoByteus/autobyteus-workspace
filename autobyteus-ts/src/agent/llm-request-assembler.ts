@@ -16,11 +16,15 @@ import { acceptedInputsStart, type AcceptedInputsStart } from '../memory/accepte
 export type LlmRequestAssemblyIdentity = Readonly<{
   turnId: string;
   requestId: string;
-  /**
-   * The raw traces of this turn's input, when memory recorded them explicitly (an input carrying
-   * a platform notice). Without it, the working-context entry is linked by matching content.
-   */
-  inputRawTraceIds?: readonly string[] | null;
+}>;
+
+/**
+ * One input a request carries: the turn's input, or an input taken into the running turn. Its
+ * working-context entry links to `rawTraceIds` (null: found by matching content).
+ */
+export type AcceptedRequestInput = Readonly<{
+  message: LLMUserMessage;
+  rawTraceIds: readonly string[] | null;
 }>;
 
 export type RequestPackage = {
@@ -44,7 +48,7 @@ export const toWorkingContextUserMessage = (userMessage: LLMUserMessage): Messag
 /**
  * The working-context steps of one request boundary (owner of the order: `LlmPhase`).
  * `prepareForRequest` settles the context a compaction would see; `assembleRequest` appends the
- * accepted input and renders the request.
+ * accepted inputs and renders the request.
  */
 export class LLMRequestAssembler {
   constructor(
@@ -66,23 +70,24 @@ export class LLMRequestAssembler {
   }
 
   /**
-   * Appends and persists the accepted input before the recovery snapshot, so a failed call keeps
-   * it (REQ-013): the restore removes its media unless told to keep it.
+   * Appends and persists each accepted input, in order, before the recovery snapshot, so a failed
+   * call keeps them (REQ-013): the restore removes their media unless told to keep it.
    */
   async assembleRequest(
-    additionalUserMessage: LLMUserMessage | null,
+    inputs: readonly AcceptedRequestInput[],
     identity: LlmRequestAssemblyIdentity,
     requestTools: ReadonlyArray<Record<string, unknown>>,
   ): Promise<RequestPackage> {
     // A compaction can change the leading system run, so bind again before the checkpoint.
     this.bindRequestPrefix(requestTools);
-    let inputsStart: AcceptedInputsStart | null = null;
-    if (additionalUserMessage) {
-      inputsStart = acceptedInputsStart(this.memoryManager.getWorkingContextMessages());
+    const inputsStart: AcceptedInputsStart | null = inputs.length
+      ? acceptedInputsStart(this.memoryManager.getWorkingContextMessages())
+      : null;
+    for (const input of inputs) {
       this.memoryManager.appendWorkingContextUserMessage(
-        toWorkingContextUserMessage(additionalUserMessage),
-        identity.inputRawTraceIds
-          ? { turnId: identity.turnId, rawTraceIds: [...identity.inputRawTraceIds] }
+        toWorkingContextUserMessage(input.message),
+        input.rawTraceIds
+          ? { turnId: identity.turnId, rawTraceIds: [...input.rawTraceIds] }
           : { turnId: identity.turnId }
       );
     }
