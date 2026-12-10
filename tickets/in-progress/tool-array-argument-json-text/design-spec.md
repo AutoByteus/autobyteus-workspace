@@ -2,7 +2,7 @@
 
 ## Solution And Approval Basis
 
-- Current solution revision ID: `SR-003`
+- Current solution revision ID: `SR-004`
 - Approved requirements: `requirements-doc.md` at SR-002 (SR-002 on the user's own direction, 2026-12-10)
 - Behavior-defining supplements: none
 - User approval of the design: `Not required`
@@ -143,3 +143,22 @@ Replaced: the problem strings of `validateAgainstSchema` (`base-tool.ts:216-218`
 | `search_memory` with a numeric parameter as text | Pass: coerced, as on every other native tool |
 | Existing refusals of the three families (relative path, unknown project) | Pass: unchanged wording |
 | Application tool | Out of scope: FU-012 |
+
+## SR-004 revision: the JSON-text rule in the tools' shared parsers (replaces SR-003's change)
+
+- Finding: implementation IR-002 (`evidence/IMP-11-sr003-existing-tests.log`, `IMP-11-sr003-attempt.patch`). SR-003's change (parse `this.coerceArgumentTypes(args)`) breaks 8 project-task tests, for two reasons. (1) `parseProjectTaskToolInput` (`project-task-tool-contract.ts:269`) is shared by the native tool and by the MCP adapter (`project-task-tool-manifest.ts:115`), with tested parity: it refuses `workspaces: ""`, which `BaseTool`'s rule would turn into `[]` and which would unlink every workspace on `update_project`. (2) `coerceArgumentTypes` was only ever given arguments a parser had already accepted: on raw input it turns a Date item or a non-plain object into a plain object. My SR-003 walk row "existing refusals: Pass" was wrong. SR-003's change is withdrawn: no `protected coerceArgumentTypes`, no override change.
+- The rule gets one owner: `BaseTool.parseJsonTextOfType` (`base-tool.ts:176-189`, private now) moves to an exported function in `autobyteus-ts/src/tools/tool-argument-json-text.ts`: `jsonTextOfType(text: string, type: "array" | "object")` returns the array or plain object the text spells, else `undefined`. `BaseTool` calls it, with unchanged behavior.
+- Each shared parser applies it first to its own list and object fields when the value is a string: `parseProjectTaskToolInput` (`workspaces`, `context_files`, `depends_on`, and any other list or object field of the project-task contract), the computer contract's parsers (`computer-tool-contract.ts`: `sharedFolders`, `autobyteus`, `argv`), and `normalizeExplicitAgentCommunicationReferenceFiles` (`agent-communication-reference-files.ts:17`, `reference_files`). A string that is not JSON of that type goes on to the parser's existing checks unchanged, so `""` and `"a.md"` keep their current refusals. Item checks (absolute paths, plain-object rows, Date) run on the parsed items as today.
+- Effect: native and the other runtimes' MCP surface accept the same text for these tools. FU-001 narrows to the remaining MCP adapters; application tools stay FU-012.
+- Tests: the project-task parity cases are rewritten. `workspaces: "[]"` and a valid list as text are accepted on both surfaces; `""`, `"not json"`, `"[1]"` (bad item) and `"{}"` stay refused with today's wording; the Date and non-plain cases are unchanged. One accepted-text case each for computer `argv` and for `send_message_to` through the MCP adapter. `search_memory`: no change (no list or object parameter).
+- Classification: still `Small` / `Low` (one helper moved, three parsers call it; only values refused today change, on both surfaces).
+
+| Walk | Result |
+| --- | --- |
+| `create_task` `context_files` as JSON text, native and MCP | Pass: parsed in the shared parser, then the absolute-path check |
+| `update_project` `workspaces: ""` | Pass: not JSON, refused as today ("workspaces must be an array.") |
+| `update_project` `workspaces: "[]"` | Pass: accepted as `[]` (unlink all), as the model spelled it |
+| `workspaces: [new Date()]`, non-plain top-level arguments | Pass: unchanged, no raw coercion |
+| `run_in_computer` `argv` as JSON text | Pass |
+| `send_message_to` `reference_files` as JSON text through the MCP adapter (Codex, Claude) | Pass |
+| Overlap check: the JSON-text rule | Pass: one owner (`tool-argument-json-text.ts`), four callers |

@@ -3,7 +3,7 @@
 ## Document Status
 
 - Status: `Approved`
-- Current solution revision ID: `SR-003`
+- Current solution revision ID: `SR-004`
 - Package identifier: `tool-array-argument-json-text`
 - Request / ticket: Project Task `autobyteus-88` (Project `project_f34a9537-07d7-449a-b78f-16368f1aa619`), from FU-003 of autobyteus-83
 - Requested by: `/project_task_manager` (run `project_task_manager_2f41a1df4e464bf2aa8970327d9d7ad0`); the user (Ryan) asked on 2026-12-10 to fix it at once, ahead of autobyteus-83
@@ -40,11 +40,11 @@
 
 ### In Scope
 
-UC-001..UC-004 on the native runtime: every tool whose arguments go through `BaseTool` (native tools, server tools registered for the native runtime, `GenericMcpTool` for configured MCP servers), including the tools that run their own check before `BaseTool`'s (the project-task, computer and memory tools; SR-003).
+UC-001..UC-004 on the native runtime: every tool whose arguments go through `BaseTool` (native tools, server tools registered for the native runtime, `GenericMcpTool` for configured MCP servers), including the tools whose own parser runs before `BaseTool`'s and is shared with their Agent Tools MCP adapter (the project-task tools, the computer tools, and `send_message_to`'s `reference_files`): their parser accepts JSON text for their list and object fields through the same rule, so both surfaces behave alike (SR-004, DEC-004). `search_memory` has no list or object parameter: no change.
 
 ### Out Of Scope
 
-- The Agent Tools MCP surface of the other runtimes (FU-001).
+- The Agent Tools MCP surface of the other runtimes (FU-001), except the tools named under In Scope, whose shared parser now accepts the text on both surfaces.
 - Application tools (`ApplicationAgentTool`), which validate an installed application's JSON Schema themselves and skip `BaseTool`'s preparation (FU-012).
 - `call_tool`'s untyped `arguments` (by design of tool search).
 
@@ -94,6 +94,7 @@ Not affected: no stored data.
 | --- | --- | --- | --- | --- | --- |
 | DEC-001 | Where to accept JSON text | (a) `BaseTool` argument coercion; (b) each tool; (c) `call_tool` conversion only | (a): one owner of argument coercion already turns text into numbers and booleans (`base-tool.ts:134-158`); (b) repeats it per tool; (c) misses direct calls by weaker models. **Decided: (a).** | Solution Designer | Decided |
 | DEC-002 | The other runtimes' MCP surface | Fix now or record | Same gap by reading, never observed, and those runtimes give the model typed schemas; the user wants this fix at once. **Decided: record FU-001.** | Solution Designer | Decided |
+| DEC-004 | Tools whose own parser runs first and is shared with the MCP surface (implementation IR-002: the project-task tests require refusing `workspaces: "[]"` with "MCP parity") | (A) leave them strict; (B) accept text on the native tool only; (C) accept JSON text in the shared parser, through the same rule as `BaseTool` | (C): the parser is the one owner of these tools' argument contract on both surfaces; (B) breaks their tested native/MCP parity; (A) leaves the user's "any tool" unmet for `create_task`, `update_task` and the others. The parity tests' real purpose stays: `""` is still refused (it is not JSON and must not become `[]`, which for `update_project` would unlink every workspace), and Date or non-plain values are still refused. Text that spells `[]` is accepted as `[]`: the model wrote it. **Decided: (C)**, applied the same way to the computer tools and to `send_message_to`'s shared parser. | Solution Designer, within the user's direction | Decided |
 | DEC-003 | Help on any refusal: append the schema, or explain the problem | (a) append the tool's whole schema to every refusal; (b) a plain line per problem with a correct example; (c) tell the model to search again | (b): a direct tool's schema is already in the request, and repeating it costs tokens without pointing at the mistake; (c) is a round trip, and `call_tool` refusals already carry the schema (autobyteus-54). **Decided: (b) for every native tool, plus the existing schema for `call_tool`.** | Solution Designer, on the user's direction | Decided |
 
 ## Traceability

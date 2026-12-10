@@ -7,6 +7,7 @@
 | SR-001 | Requirements + Design | Task autobyteus-88 (FU-003 of autobyteus-83); the user's request to fix it at once | N/A | N/A | Approved; design Ready | UC-001..UC-004; REQ-001..REQ-003; AC-001..AC-005; DEC-001, DEC-002 | Small / Low; direct implementation |
 | SR-002 | Requirements + Design | The user's direction (2026-12-10): a helpful refusal for any tool; the corrected evidence (direct call) | N/A | Approved SR-001; implementation in progress | Approved; design Ready | UC-002, UC-004; REQ-002 (rewritten), REQ-004 (new); AC-003 (rewritten), AC-006 (new); DEC-003 | Small / Low; revision sent to implementation |
 | SR-003 | Design | API/E2E FU-007: tools that run their own check before `BaseTool` | FU-007 | SR-002 implemented | Design Ready | Scope Guardrail; design-spec SR-003 | Small / Low; revision to implementation |
+| SR-004 | Design | Implementation IR-002: SR-003 breaks the project-task parity tests | IR-002 | SR-003 designed | Design Ready | Scope Guardrail; DEC-004; design-spec SR-004 | Small / Low; revision to implementation |
 
 ## Revision Entries
 
@@ -51,3 +52,15 @@
 
 - API/E2E round 1 on IR-001 (`99b5d5457e`, SR-002): Pass, 94.6 %, every critical criterion directly proven (`a8fdb54033`, `api-e2e-execution-coverage-report.md`); returned to the Solution Designer because SR-003 revises the validated code. Round 2 follows IR-002 through the normal route.
 - Decision on the implementation engineer's question 1 (evidence-only, no requirement change): the "Error: " a model reads in front of a failed tool result comes from the prompt renderers' label for every failed tool result, not from `ToolPhase`; the stream event and the stored trace carry the plain message. It is not one of the internal prefixes REQ-002 removes; no change.
+
+### SR-004 — The JSON-text rule in the tools' shared parsers
+
+- Phase: Design (Design Impact from implementation IR-002), with a scope decision within the user's direction (DEC-004)
+- Triggering evidence: `evidence/IMP-11-sr003-existing-tests.log` (8 project-task tests fail under SR-003's change: tested native/MCP parity and raw-input coercion)
+- Prior status: SR-003 designed, not implemented (attempt reverted; code at `99b5d5457e`)
+- Current status: design Ready (SR-004); SR-003's change withdrawn
+- IDs affected: Scope Guardrail (In Scope, Out Of Scope), DEC-004; design-spec "SR-004 revision"
+- Intended behavior changed: Yes, within the user's "any tool" direction: the project-task, computer and `send_message_to` tools now also accept JSON text on the other runtimes' MCP surface (only values refused today change)
+- Approval: Solution Designer within the direction; user informed 2026-12-10
+- Classification: `Small` / `Low`
+- Handoff: revision to `/implementation_engineer`
