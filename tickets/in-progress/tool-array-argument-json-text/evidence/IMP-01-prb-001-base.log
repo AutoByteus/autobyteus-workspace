@@ -1,0 +1,15 @@
+# IMP-01 (PRB-001 on the base source)
+# Command: cd autobyteus-ts && ABTS_SRC=<base autobyteus-ts/src exported with git archive 0d5ff8db68> node_modules/.bin/vitest run --root tickets/in-progress/tool-array-argument-json-text/probes
+# Commit: 0d5ff8db68 (base source)
+# Environment: Linux (uid 0, container), node v22.23.5, pnpm 10.28.2 via corepack
+# Date: 2026-12-10T08:55Z
+
+Invalid arguments for tool 'send_message_to': Invalid value for parameter 'reference_files': '["/home/autobyteus/workspace/autobyteus-web-protot...'. Expected type compatible with array.
+RESULT undefined ERROR Invalid arguments for tool 'send_message_to': Invalid value for parameter 'reference_files': '["/home/autobyteus/workspace/autobyteus-web-protot...'. Expected type compatible with array.
+     ✓ a real array is accepted 2ms
+     × the recorded JSON text is accepted as that array (fails on base) 5ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+AssertionError: expected Error: Invalid arguments for tool 'send_m… to be undefined
+  "message": "Invalid arguments for tool 'send_message_to': Invalid value for parameter 'reference_files': '[\"/home/autobyteus/workspace/autobyteus-web-protot...'. Expected type compatible with array.",
+     29|     console.log('RESULT', JSON.stringify(result), 'ERROR', error insta…
+      Tests  1 failed | 1 passed (2)

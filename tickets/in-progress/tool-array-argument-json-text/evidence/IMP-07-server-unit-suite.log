@@ -1,0 +1,27 @@
+# IMP-07
+# Command: pnpm -C autobyteus-server-ts test:unit
+# Commit: 99b5d5457e
+# Environment: Linux (uid 0, container), node v22.23.5, pnpm 10.28.2 via corepack
+# Date: 2026-12-10T08:55Z
+# Note: 6 failed tests in 4 files and 2 files that fail to load; all in files the ticket does not touch; all fail on the base commit too (IMP-07-base-six-files.log): FU-002, FU-004, FU-005, FU-006
+
+## This branch: whole server unit suite
+     × keeps the retired key inert in-session when its persisted file is read-only 11ms
+     × NAS-08 the private network's overview is the owner's: a phone is refused; the owner reads state and machines 11ms
+     × NAS-08 REQ-017 joined: the overview names the peers that last looked blocked, read against the current peers 4ms
+     × F10 team member file change: a same-size, same-mtime rewrite gets a new ETag, in place or replaced 6ms
+     × does not block population: other packages, admission and Teams stay available 25ms
+     × keeps the folder's definitions at their last loaded version with an issue naming it, then recovers 19ms
+ FAIL  tests/unit/application-backend/socratic-live-tutor-renderer.test.ts [ tests/unit/application-backend/socratic-live-tutor-renderer.test.ts ]
+ FAIL  tests/unit/application-backend/socratic-runtime-lifecycle.test.ts [ tests/unit/application-backend/socratic-runtime-lifecycle.test.ts ]
+Error: No such built-in module: node:
+ FAIL  tests/unit/agent-package-definitions/unreadable-package-root.test.ts > an unreadable registered package folder > does not block population: other packages, admission and Teams stay available
+ FAIL  tests/unit/agent-package-definitions/unreadable-package-root.test.ts > an unreadable registered package folder > keeps the folder's definitions at their last loaded version with an issue naming it, then recovers
+ FAIL  tests/unit/config/app-config.test.ts > AppConfig > keeps the retired key inert in-session when its persisted file is read-only
+ FAIL  tests/unit/private-network/private-network-resolver.test.ts > PrivateNetworkResolver > NAS-08 the private network's overview is the owner's: a phone is refused; the owner reads state and machines
+ FAIL  tests/unit/private-network/private-network-resolver.test.ts > PrivateNetworkResolver > NAS-08 REQ-017 joined: the overview names the peers that last looked blocked, read against the current peers
+ FAIL  tests/unit/api/rest/user-file-routes.test.ts > user-file routes F3, F9–F15 > F10 team member file change: a same-size, same-mtime rewrite gets a new ETag, in place or replaced
+ Test Files  6 failed | 1205 passed | 5 skipped (1216)
+      Tests  6 failed | 10212 passed | 15 skipped (10233)
+   Duration  1534.23s (transform 43.45s, setup 73.31s, import 845.43s, tests 372.08s, environment 2.56s)
+exit 1

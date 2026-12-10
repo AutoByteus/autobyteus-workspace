@@ -1,0 +1,10 @@
+# IMP-08
+# Command: pnpm -C autobyteus-server-ts test:integration:prepare; pnpm -C autobyteus-server-ts test:integration
+# Commit: 99b5d5457e
+# Environment: Linux (uid 0, container), node v22.23.5, pnpm 10.28.2 via corepack
+# Date: 2026-12-10T08:55Z
+
+Test Files  101 passed | 21 skipped (122)
+      Tests  595 passed | 73 skipped (668)
+   Duration  317.30s (transform 18.40s, setup 6.87s, import 178.96s, tests 109.08s, environment 9ms)
+exit 0

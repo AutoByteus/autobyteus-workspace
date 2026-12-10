@@ -1,0 +1,25 @@
+# IMP-09 (AC-005, AC-003 as the model reads it)
+# Command: env -i PATH=$PATH HOME=<temp> TMPDIR=/tmp SEND_MESSAGE_JSON_TEXT_E2E_EVIDENCE_DIR=<ticket>/evidence pnpm -C autobyteus-server-ts exec vitest run tests/e2e/agent-collaboration/send-message-json-text-reference-files-built-server.e2e.test.ts --no-watch
+# Commit: 99b5d5457e
+# Environment: Linux (uid 0, container), node v22.23.5, pnpm 10.28.2 via corepack
+# Date: 2026-12-10T08:55Z
+# Note: The receipt of the green run is send-message-json-text-reference-files-built-server.json (what each model read, per form)
+
+## On the fix (dist built from this commit)
+ ✓ tests/e2e/agent-collaboration/send-message-json-text-reference-files-built-server.e2e.test.ts > a native agent's send_message_to with reference_files as JSON text, on built nodes (autobyteus-88) > AJT-E2E-001: to an agent run on the sender's node, the file 
+ ✓ tests/e2e/agent-collaboration/send-message-json-text-reference-files-built-server.e2e.test.ts > a native agent's send_message_to with reference_files as JSON text, on built nodes (autobyteus-88) > AJT-E2E-002: to an agent run on the peer node, the file arri
+ ✓ tests/e2e/agent-collaboration/send-message-json-text-reference-files-built-server.e2e.test.ts > a native agent's send_message_to with reference_files as JSON text, on built nodes (autobyteus-88) > AJT-E2E-003: reference_files as text that is not an array is
+ Test Files  1 passed (1)
+      Tests  3 passed (3)
+
+## Same file with autobyteus-ts/src at the base source (dist rebuilt from it), server contract and tests as in this commit
+     × AJT-E2E-001: to an agent run on the sender's node, the file arrives, in both call forms (AC-005) 524ms
+     × AJT-E2E-002: to an agent run on the peer node, the file arrives at the peer's own path, in both call forms (AC-005) 471ms
+     × AJT-E2E-003: reference_files as text that is not an array is refused with one plain message, in both call forms, and nothing is delivered (AC-003) 548ms
+SyntaxError: Unexpected token 'E', "Error: Err"... is not valid JSON
+SyntaxError: Unexpected token 'E', "Error: Err"... is not valid JSON
+AssertionError: directly: expected 'Error: Error preparing tool \'send_me…' to contain 'send_message_to was not run: its argu…'
++ Error: Error preparing tool 'send_message_to' (ID: call_b776e78d): Error: Invalid arguments for tool 'send_message_to': Invalid value for parameter 'reference_files': 'notes-AJT-REFUSED-DIRECT-98a48a.md...'. Expected type compatible with array.
+ Test Files  1 failed (1)
+      Tests  3 failed (3)
+exit 1

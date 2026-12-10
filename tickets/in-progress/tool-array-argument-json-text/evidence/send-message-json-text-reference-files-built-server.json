@@ -1,0 +1,70 @@
+{
+  "local": {
+    "directly": {
+      "sender": "ajt_sender_f915fa_1ca11bddeacd449db58f66be06156874",
+      "receiver": "ajt_reader_f915fa_6dad1f0befc3483a86ebe51ea9a1ee5b",
+      "file": "<data-root>/workspace/local-notes-AJT-LOCAL-DIRECT-f915fa.md",
+      "result": {
+        "accepted": true,
+        "code": "DELIVERED",
+        "message": "Message delivered.",
+        "target_agent_run_id": "ajt_reader_f915fa_6dad1f0befc3483a86ebe51ea9a1ee5b"
+      },
+      "receivedMessage": "You received a message from the agent with sender run id \"ajt_sender_f915fa_1ca11bddeacd449db58f66be06156874\".\nmessage:\nPlease read the notes. AJT-LOCAL-DIRECT-f915fa\n\nReference files:\n- <data-root>/workspace/local-notes-AJT-LOCAL-DIRECT-f915fa.md"
+    },
+    "through call_tool": {
+      "sender": "ajt_sender_f915fa_1ca11bddeacd449db58f66be06156874",
+      "receiver": "ajt_reader_f915fa_6dad1f0befc3483a86ebe51ea9a1ee5b",
+      "file": "<data-root>/workspace/local-notes-AJT-LOCAL-VIA-f915fa.md",
+      "result": {
+        "accepted": true,
+        "code": "DELIVERED",
+        "message": "Message delivered.",
+        "target_agent_run_id": "ajt_reader_f915fa_6dad1f0befc3483a86ebe51ea9a1ee5b"
+      },
+      "receivedMessage": "You received a message from the agent with sender run id \"ajt_sender_f915fa_1ca11bddeacd449db58f66be06156874\".\nmessage:\nPlease read the notes. AJT-LOCAL-VIA-f915fa\n\nReference files:\n- <data-root>/workspace/local-notes-AJT-LOCAL-VIA-f915fa.md"
+    }
+  },
+  "peer": {
+    "directly": {
+      "sender": "ajt_remote_sender_b5ed34_8b6f4d8d2c644cbea744a5f4812f7cf0",
+      "peerRun": "ajt_peer_agent_b5ed34_d0f57254716a4257be9df015de57c05f",
+      "file": "<data-root>/workspace/peer-notes-AJT-PEER-DIRECT-b5ed34.md",
+      "peerPath": "<data-root>/beta/memory/agents/ajt_peer_agent_b5ed34_d0f57254716a4257be9df015de57c05f/received_files/ajt_remote_sender_b5ed34_8b6f4d8d2c644cbea744a5f4812f7cf0/peer-notes-AJT-PEER-DIRECT-b5ed34.md",
+      "result": {
+        "accepted": true,
+        "code": "DELIVERED",
+        "message": "Delivered message to ajt_peer_agent_b5ed34_d0f57254716a4257be9df015de57c05f on node \"beta\".",
+        "target_agent_run_id": "ajt_peer_agent_b5ed34_d0f57254716a4257be9df015de57c05f",
+        "files_sent": 1
+      },
+      "receivedMessage": "You received a message from the agent with sender run id \"ajt_remote_sender_b5ed34_8b6f4d8d2c644cbea744a5f4812f7cf0\" on node \"alpha\".\nmessage:\nPlease read the notes. AJT-PEER-DIRECT-b5ed34\n\nReference files:\n- <data-root>/beta/memory/agents/ajt_peer_agent_b5ed34_d0f57254716a4257be9df015de57c05f/received_files/ajt_remote_sender_b5ed34_8b6f4d8d2c644cbea744a5f4812f7cf0/peer-notes-AJT-PEER-DIRECT-b5ed34.md"
+    },
+    "through call_tool": {
+      "sender": "ajt_remote_sender_b5ed34_8b6f4d8d2c644cbea744a5f4812f7cf0",
+      "peerRun": "ajt_peer_agent_b5ed34_d0f57254716a4257be9df015de57c05f",
+      "file": "<data-root>/workspace/peer-notes-AJT-PEER-VIA-b5ed34.md",
+      "peerPath": "<data-root>/beta/memory/agents/ajt_peer_agent_b5ed34_d0f57254716a4257be9df015de57c05f/received_files/ajt_remote_sender_b5ed34_8b6f4d8d2c644cbea744a5f4812f7cf0/peer-notes-AJT-PEER-VIA-b5ed34.md",
+      "result": {
+        "accepted": true,
+        "code": "DELIVERED",
+        "message": "Delivered message to ajt_peer_agent_b5ed34_d0f57254716a4257be9df015de57c05f on node \"beta\".",
+        "target_agent_run_id": "ajt_peer_agent_b5ed34_d0f57254716a4257be9df015de57c05f",
+        "files_sent": 1
+      },
+      "receivedMessage": "You received a message from the agent with sender run id \"ajt_remote_sender_b5ed34_8b6f4d8d2c644cbea744a5f4812f7cf0\" on node \"alpha\".\nmessage:\nPlease read the notes. AJT-PEER-VIA-b5ed34\n\nReference files:\n- <data-root>/beta/memory/agents/ajt_peer_agent_b5ed34_d0f57254716a4257be9df015de57c05f/received_files/ajt_remote_sender_b5ed34_8b6f4d8d2c644cbea744a5f4812f7cf0/peer-notes-AJT-PEER-VIA-b5ed34.md"
+    }
+  },
+  "refused": {
+    "directly": {
+      "sender": "ajt_refused_sender_d948dd_e47e232f2fb3489b93b8895570338ebe",
+      "receiver": "ajt_refused_reader_d948dd_5f29bb83750b4a6d973ac3fb8f30eb6f",
+      "refusal": "Error: send_message_to was not run: its arguments do not fit.\n- reference_files must be a list of strings, for example [\"text\"]; you sent a string \"notes-AJT-REFUSED-DIRECT-d948dd.md\". Send the list itself, not text.\nCall send_message_to again with corrected arguments."
+    },
+    "through call_tool": {
+      "sender": "ajt_refused_sender_d948dd_e47e232f2fb3489b93b8895570338ebe",
+      "receiver": "ajt_refused_reader_d948dd_5f29bb83750b4a6d973ac3fb8f30eb6f",
+      "refusal": "Error: send_message_to was not run: its arguments do not fit.\n- reference_files must be a list of strings, for example [\"text\"]; you sent a string \"notes-AJT-REFUSED-VIA-d948dd.md\". Send the list itself, not text.\nCall send_message_to again with corrected arguments.\nThe argument schema of 'send_message_to': {\"name\":\"send_message_to\",\"description\":\"Send a self-contained request, result, question or blocker to an agent or agent team that already exists. Use exactly one selector, never both:\\n- recipient_address: an exact address beginning with '/'. A team's address reaches its coordinator. An address inside your own team reaches the member of your own team.\\n- target_agent_run_id: the run id of any running agent. For an agent team, use its coordinator's run id; a team's own run id is refused. For an agent on another node, always also pass node.\\nsend_message_to never creates an agent and never wakes a stopped one; to have work done by a new agent, use delegate_task. The message waits for the receiver's current turn. It returns the run id of the agent that received the message as target_agent_run_id, or leaves it out, with the reason, when the message can't be delivered.\",\"parameters\":{\"type\":\"object\",\"properties\":{\"recipient_address\":{\"description\":\"An exact address beginning with '/'. Relative addresses, bare names and '/' alone are not valid.\",\"type\":\"string\"},\"target_agent_run_id\":{\"description\":\"An agent's run id. A run id that is not running is refused.\",\"type\":\"string\"},\"node\":{\"description\":\"Only with target_agent_run_id, and required when the agent runs on another node: the name of that peer node as this node registered it. A message you received from another node names its node, and delegate_task's result gives it: pass it to reply.\",\"type\":\"string\"},\"content\":{\"description\":\"Self-contained work request, result, or specific blocker. State the requested work or outcome and relevant context; include important absolute paths here and put files the recipient should inspect in reference_files. Example: 'Implementation is ready. The handoff is at /Users/me/project/implementation-handoff.md and the test log is at /Users/me/project/test.log; please review the risks below.'\",\"type\":\"string\"},\"message_type\":{\"description\":\"Optional message type label.\",\"type\":\"string\"},\"reference_files\":{\"description\":\"Optional attachment/reference list of absolute local file paths the recipient may need to inspect. Use this in addition to self-contained content, not instead of explaining the handoff. Example: [\\\"/Users/me/project/implementation-handoff.md\\\", \\\"/Users/me/project/test.log\\\"]. With node, only files in your workspace; each is copied to that node and the recipient gets its own copy.\",\"type\":\"array\",\"items\":{\"type\":\"string\"}}},\"required\":[\"content\"],\"additionalProperties\":false}}. Call it again through call_tool with arguments that match it."
+    }
+  }
+}
