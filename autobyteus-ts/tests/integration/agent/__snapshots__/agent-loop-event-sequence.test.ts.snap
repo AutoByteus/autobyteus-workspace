@@ -3610,6 +3610,7 @@ exports[`agent loop golden event sequences > content_filter stop error 1`] = `
           "snapshotRequestId": "turn_0001:llm:1",
         },
         {
+          "acceptedInputMedia": "drop",
           "reason": "provider or response ingestion failed before a usable response",
           "sourceEvent": "LlmPhase.stream",
         },
@@ -8530,6 +8531,7 @@ exports[`agent loop golden event sequences > provider error mid-stream 1`] = `
           "snapshotRequestId": "turn_0001:llm:1",
         },
         {
+          "acceptedInputMedia": "drop",
           "reason": "provider or response ingestion failed before a usable response",
           "sourceEvent": "LlmPhase.stream",
         },

@@ -16,6 +16,7 @@ import type { ToolInvocation } from '../tool-invocation.js';
 import type { LlmTokenUsageObservation } from '../../llm/utils/llm-token-usage-observation.js';
 import { MissingApiKeyError } from '../../secrets/provider-api-key-error.js';
 import { extractProviderErrorEvidence } from '../../llm/errors/provider-error.js';
+import { classifyContextLengthRefusal } from '../../llm/errors/context-length-refusal.js';
 import type { LlmResponseFinish } from '../../llm/utils/llm-response-finish.js';
 import { resolveRequestMaxOutputTokens } from '../../llm/utils/max-output-tokens.js';
 import { OUTPUT_LIMIT_DISCARDED_TOOL_CALL_ERROR } from './output-limit-recovery.js';
@@ -30,7 +31,12 @@ export type LlmPhaseOutcome =
   | { kind: 'final'; response: CompleteResponse; isError?: boolean }
   | { kind: 'tool_invocations'; response: CompleteResponse; toolInvocations: ToolInvocation[] }
   /** The response hit the output limit. Its text (if any) is kept; its tool calls were discarded. */
-  | { kind: 'output_limited'; response: CompleteResponse; truncatedToolNames: string[]; outputTokenLimit: number | null };
+  | { kind: 'output_limited'; response: CompleteResponse; truncatedToolNames: string[]; outputTokenLimit: number | null }
+  /**
+   * The provider refused the request as too long (DS-005): the inputs stay with their media and a
+   * hard-cap compaction is requested; the runner decides whether to send again.
+   */
+  | { kind: 'size_refused'; promptTokens: number | null; limitTokens: number | null };
 
 /** Content-filter and context-window stops fail the request clearly (no recovery, no tool runs). */
 const buildResponseStopError = (finish: LlmResponseFinish): Error => {
@@ -341,13 +347,23 @@ export class LlmPhase {
     }
   }
 
-  /** Rolls the input back (unless already settled) and ends the turn with a clear error. */
+  /**
+   * Rolls the call back (unless already settled) and ends the turn with a clear error; a size
+   * refusal instead keeps the inputs' media and requests a hard-cap compaction (DS-005).
+   */
   private settleFailed(
     call: LlmCall,
     request: RequestPackage,
     collector: LlmResponseStreamCollector,
     error: unknown,
   ): LlmPhaseOutcome {
+    const refusal = call.recoverySettled || error instanceof MissingApiKeyError ? null : classifyContextLengthRefusal(error);
+    if (refusal) {
+      this.restoreRequest(call, request, 'the provider refused the request as too long', 'LlmPhase.sizeRefused', 'keep');
+      collector.abandonFailed(extractProviderErrorEvidence(error).message);
+      call.compaction?.requestAfterSizeRefusal({ turnId: call.turn.turnId, refusal, requestEstimate: requestEstimateOf(request) });
+      return { kind: 'size_refused', ...refusal };
+    }
     const evidence = error instanceof MissingApiKeyError
       ? { message: error.message, providerCode: error.kind }
       : extractProviderErrorEvidence(error);
@@ -421,8 +437,10 @@ export class LlmPhase {
     call.recoverySettled = true;
   }
 
-  private restoreRequest(call: LlmCall, request: RequestPackage, reason: string, sourceEvent: string): void {
-    call.memoryManager.restoreLlmRequestRecoverySnapshot(request.recoverySnapshot, { reason, sourceEvent });
+  private restoreRequest(
+    call: LlmCall, request: RequestPackage, reason: string, sourceEvent: string, acceptedInputMedia: 'keep' | 'drop' = 'drop',
+  ): void {
+    call.memoryManager.restoreLlmRequestRecoverySnapshot(request.recoverySnapshot, { reason, sourceEvent, acceptedInputMedia });
     call.recoverySettled = true;
   }
 

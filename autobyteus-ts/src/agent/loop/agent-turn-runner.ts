@@ -23,6 +23,7 @@ import {
   buildOutputLimitRecoveryNote,
 } from './output-limit-recovery.js';
 import { ToolPhase } from './tool-phase.js';
+import { contextTooLongMessage } from './turn-failure-messages.js';
 import { buildToolLifecyclePayloadFromResult } from '../handlers/tool-lifecycle-payload.js';
 import { formatToCleanString } from '../../utils/llm-output-formatter.js';
 import { isAgentInterruptionError } from '../interruption/agent-interruption.js';
@@ -57,6 +58,8 @@ export class AgentTurnRunner {
       let nextInput = await this.inputPipeline.processExternalTrigger(trigger, this.context, this.turn, this.notifier);
       this.turn.executionScope.throwIfAborted({ kind: 'input_pipeline' });
       let consecutiveOutputLimitStops = 0;
+      // DS-005: one compaction and resend after a size refusal; a second refusal ends the turn.
+      let consecutiveSizeRefusals = 0;
 
       while (true) {
         this.turn.executionScope.throwIfAborted({ kind: 'turn_loop' });
@@ -73,14 +76,22 @@ export class AgentTurnRunner {
             nextInput = step.nextInput;
             continue;
           }
+          case 'size_refused':
+            consecutiveSizeRefusals += 1;
+            if (consecutiveSizeRefusals > 1) return await this.completeWithSizeRefused(llmOutcome);
+            // The inputs are in the context; the next call's boundary compacts, then sends again.
+            nextInput = { llmUserMessage: null, turnId, sourceEvent: nextInput.sourceEvent };
+            continue;
           case 'compaction_blocked':
             consecutiveOutputLimitStops = 0;
+            consecutiveSizeRefusals = 0;
             await this.waitForCompactionRetry();
             continue; // Same prepared input and turn; never rerun the external input pipeline.
           case 'final':
             return await this.completeWithFinalResponse(llmOutcome.response, llmOutcome.isError ?? false);
           case 'tool_invocations':
             consecutiveOutputLimitStops = 0;
+            consecutiveSizeRefusals = 0;
             nextInput = await this.runToolStep(llmOutcome, completedToolResultsForInterruptedProjection);
             continue;
           default: {
@@ -266,6 +277,16 @@ export class AgentTurnRunner {
     const message = buildOutputLimitExhaustedMessage(limit);
     this.notifier?.notifyAgentErrorOutputGeneration({
       code: 'LLM_OUTPUT_LIMIT_EXHAUSTED',
+      message,
+      classification: { scope: 'turn', effect: 'diagnostic', turnId: this.turn.turnId }
+    });
+    return this.completeWithFinalResponse(new CompleteResponse({ content: message }), true);
+  }
+
+  private async completeWithSizeRefused(refusal: Extract<LlmPhaseOutcome, { kind: 'size_refused' }>): Promise<TurnOutcome> {
+    const message = contextTooLongMessage(refusal);
+    this.notifier?.notifyAgentErrorOutputGeneration({
+      code: 'LLM_CONTEXT_WINDOW_EXCEEDED',
       message,
       classification: { scope: 'turn', effect: 'diagnostic', turnId: this.turn.turnId }
     });

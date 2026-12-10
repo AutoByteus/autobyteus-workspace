@@ -554,6 +554,80 @@ describe('agent loop golden event sequences', () => {
     expect(h.agent.context.state.activeTurn).toBeNull();
   }, 30_000);
 
+  describe('a provider size refusal (REQ-003, AC-003)', () => {
+    const refusal = () => Object.assign(
+      new Error('400 {"type":"error","error":{"type":"invalid_request_error","message":"prompt is too long: 13000 tokens > 12000 maximum"}}'),
+      { status: 400 });
+    const refused: Step = async function* () { throw refusal(); };
+    const withImage = (content: string) =>
+      new AgentInputUserMessage(content, SenderType.USER, [new ContextFile('/tmp/ac003/screen.png', ContextFileType.IMAGE)]);
+    const errorOutputs = (h: Harness) => h.log.filter((entry) => entry.kind === `event.${EventType.AGENT_ERROR_OUTPUT_GENERATION}`)
+      .map((entry) => entry.payload as { code: string; message: string });
+    const inputInContext = (h: Harness) => h.agent.context.state.memoryManager!.getWorkingContextMessages()
+      .find(({ content }) => String(content).includes('Look at the screen.'));
+
+    it('is compacted and sent again once, with the input\'s media, and then succeeds', async () => {
+      const h = await startAgent([answer(200), answer(200), answer(200), refused, answer(300)], {
+        compaction: true, model: compactionModel, config: compactionConfig(),
+      });
+      for (let i = 1; i <= 3; i += 1) await send(h, `Seed ${i}: ${'context '.repeat(1100)}`, i);
+      await h.agent.postUserMessage(withImage('Look at the screen.'));
+      expect(await waitForCondition(() => completedTurns(h.log) >= 4 && h.agent.context.state.activeTurn === null, 10_000)).toBe(true);
+      await settle();
+
+      expect(requestsOf(h)).toHaveLength(5);
+      expect(compactionStatuses(h).map((status) => status.phase)).toEqual(['requested', 'started', 'completed']);
+      expect(errorOutputs(h)).toEqual([]);
+      expect(h.agent.context.state.memoryManager!.getWorkingContextMessages().at(-1)?.content).toBe('assistant-turn-5');
+      expect(inputInContext(h)?.image_urls).toEqual(['/tmp/ac003/screen.png']);
+    }, 30_000);
+
+    it('refused again, ends the turn with the size message; the compaction request stays for the next turn', async () => {
+      const h = await startAgent([answer(200), answer(200), answer(200), refused, refused, answer(300)], {
+        compaction: true, model: compactionModel, config: compactionConfig(),
+      });
+      for (let i = 1; i <= 3; i += 1) await send(h, `Seed ${i}: ${'context '.repeat(1100)}`, i);
+      await h.agent.postUserMessage(withImage('Look at the screen.'));
+      expect(await waitForCondition(() => completedTurns(h.log) >= 4 && h.agent.context.state.activeTurn === null, 10_000)).toBe(true);
+      await settle();
+
+      expect(requestsOf(h)).toHaveLength(5);
+      const errors = errorOutputs(h);
+      expect(errors).toHaveLength(1);
+      expect(errors[0]).toMatchObject({ code: 'LLM_CONTEXT_WINDOW_EXCEEDED' });
+      expect(errors[0]!.message).toBe('The conversation is too long for this model (13,000 tokens > 12,000). '
+        + 'Compacting it did not free enough room. Send a message to try again, or start a new run with a model that has a larger context window.');
+      expect(errors[0]!.message).not.toContain('prompt is too long');
+      expect(inputInContext(h)?.image_urls).toEqual(['/tmp/ac003/screen.png']);
+      expect(h.agent.context.state.memoryManager!.hasPendingCompaction()).toBe(true);
+    }, 30_000);
+
+    it.each([
+      ['its count', 'prompt is too long: 13000 tokens > 12000 maximum', null, 13_000],
+      ['its limit + 1 without a count', "This model's maximum context length is 12000 tokens.", null, 12_001],
+      ['the context window + 1 without numbers', 'Bad request', 'context_length_exceeded', 12_001],
+      ['the latest calibration when that projects more', 'prompt is too long: 500 tokens > 400 maximum', null, 'projected'],
+    ] as const)('records the refusal as an observation of %s (AR-009)', async (_name, message, code, expected) => {
+      const failure: Step = async function* () { throw Object.assign(new Error(message), code ? { code } : {}); };
+      const h = await startAgent([answer(200), answer(200), answer(200), failure], {
+        compaction: true, model: compactionModel, config: compactionConfig(),
+      });
+      for (let i = 1; i <= 3; i += 1) await send(h, `Seed ${i}: ${'context '.repeat(1100)}`, i);
+      await send(h, 'Go on.', 4);
+      await settle();
+
+      const budget = h.agent.context.state.memoryManager!.latestCompactionBudget()!;
+      expect(h.agent.context.state.memoryManager!.hasPendingCompaction()).toBe(true);
+      if (expected === 'projected') {
+        // The second refusal follows the resend's compaction: the projection of the compacted request.
+        expect(budget.observedPromptTokens).toBeGreaterThan(500);
+        expect(budget.observedPromptTokens).toBe(budget.requestOverheadTokens + budget.observedMessageEstimateTokens);
+      } else {
+        expect(budget.observedPromptTokens).toBe(expected);
+      }
+    }, 30_000);
+  });
+
   it('at the hard cap, a history larger than one summary request can carry is compacted from its oldest part and the turn goes on (SR-005)', async () => {
     // A transcript-mode model: the transcript request is the one SR-005 bounds.
     const h = await startAgent([...Array.from({ length: 3 }, () => answer(200)), answer(300)], {

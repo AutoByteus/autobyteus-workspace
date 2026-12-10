@@ -307,3 +307,53 @@ describe('AgentTurnRunner interruption fences', () => {
     expect(mocks.notifyTurnInterrupted).toHaveBeenCalledWith('turn-1', 'post_tool_interrupt');
   });
 });
+
+describe('AgentTurnRunner size refusals (DS-005)', () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+    mocks.inputProcessExternal.mockResolvedValue({ llmUserMessage: { role: 'user', content: 'hello' } });
+    mocks.inputProcessToolContinuation.mockResolvedValue({ llmUserMessage: null, sourceEvent: {} as any });
+    mocks.toolResultProcess.mockImplementation(async (event) => event);
+    mocks.continuationBuild.mockReturnValue({ content: 'tool result continuation' });
+    mocks.toolRun.mockResolvedValue([new ToolResultEvent('tool_a', 'ok', 'inv-1', undefined, {}, 'turn-1', false)]);
+  });
+  const refused = { kind: 'size_refused', promptTokens: 1_002_286, limitTokens: 1_000_000 } as const;
+  const toolStep = () => ({
+    kind: 'tool_invocations', response: new CompleteResponse({ content: '' }),
+    toolInvocations: [new ToolInvocation('tool_a', {}, 'inv-1', 'turn-1')],
+  });
+
+  it('sends again once after a refusal, without the input again; a second refusal ends the turn with the size message', async () => {
+    const { context, turn } = makeContextAndTurn();
+    mocks.llmRun.mockResolvedValueOnce(refused).mockResolvedValueOnce({ ...refused, promptTokens: 1_000_400 });
+
+    const outcome = await new AgentTurnRunner(context, turn).run(makeTrigger());
+
+    expect(outcome).toMatchObject({ kind: 'completed', turnId: 'turn-1' });
+    expect(mocks.llmRun).toHaveBeenCalledTimes(2);
+    expect(mocks.llmRun.mock.calls[1][0]).toEqual(expect.objectContaining({ llmUserMessage: null }));
+    expect(mocks.notifyError).toHaveBeenCalledOnce();
+    expect(mocks.notifyError).toHaveBeenCalledWith(expect.objectContaining({
+      code: 'LLM_CONTEXT_WINDOW_EXCEEDED',
+      message: 'The conversation is too long for this model (1,000,400 tokens > 1,000,000). Compacting it did not free enough '
+        + 'room. Send a message to try again, or start a new run with a model that has a larger context window.',
+    }));
+    expect(mocks.llmResponseProcess).toHaveBeenCalledWith(expect.anything(), context, expect.anything(), { isError: true, turnId: 'turn-1' });
+  });
+
+  it('a tool step between two refusals resets the count: each refusal gets its one resend', async () => {
+    const { context, turn } = makeContextAndTurn();
+    mocks.llmRun
+      .mockResolvedValueOnce(refused)
+      .mockResolvedValueOnce(toolStep())
+      .mockResolvedValueOnce(refused)
+      .mockResolvedValueOnce({ kind: 'final', response: new CompleteResponse({ content: 'done' }) });
+
+    const outcome = await new AgentTurnRunner(context, turn).run(makeTrigger());
+
+    expect(outcome).toMatchObject({ kind: 'completed', turnId: 'turn-1' });
+    expect(mocks.llmRun).toHaveBeenCalledTimes(4);
+    expect(mocks.notifyError).not.toHaveBeenCalled();
+    expect(mocks.llmResponseProcess).toHaveBeenCalledWith(expect.anything(), context, expect.anything(), { isError: false, turnId: 'turn-1' });
+  });
+});

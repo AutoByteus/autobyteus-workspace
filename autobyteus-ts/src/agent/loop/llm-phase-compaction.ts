@@ -15,6 +15,7 @@ import type {
   CompactionRuntimeSettings,
   CompactionRuntimeSettingsResolver,
 } from '../../memory/compaction/compaction-runtime-settings.js';
+import type { ContextLengthRefusal } from '../../llm/errors/context-length-refusal.js';
 import { resolveCompactionPlanningBudget, type CompactionRequestEstimate } from '../../memory/compaction/compaction-planning-budget.js';
 import { PendingCompactionExecutor, type PendingCompactionOutcome } from '../../memory/compaction/pending-compaction-executor.js';
 import { calibrationScale, estimateMessagesTokens, estimateToolSchemaTokens } from '../../memory/compaction/message-budget-strategy.js';
@@ -225,10 +226,9 @@ export class LlmCallCompaction {
     requestTools: ReadonlyArray<Record<string, unknown>>;
   }): number | null {
     if (!this.tokenBudget) return null;
-    const latest = this.memoryManager.latestCompactionBudget();
     const messageEstimateTokens = estimateMessagesTokens(input.nextMessages);
     const requestOverheadTokens = estimateToolSchemaTokens(input.requestTools);
-    const projected = requestOverheadTokens + Math.ceil((latest ? calibrationScale(latest) : 1) * messageEstimateTokens);
+    const projected = this.projectWithLatestCalibration({ messageEstimateTokens, requestOverheadTokens });
     if (projected >= this.tokenBudget.inputBudget) {
       const wasPending = this.memoryManager.hasPendingCompaction();
       const operationId = this.memoryManager.requestHardCapCompaction({
@@ -238,6 +238,35 @@ export class LlmCallCompaction {
       if (!wasPending) emitRequested(this.reporter, input.turnId, operationId);
     }
     return projected;
+  }
+
+  /**
+   * Records a provider's size refusal as an observation and requests a hard-cap compaction for
+   * the resend (DS-005). The observed size is the refusal's count, else its limit + 1, else the
+   * context window + 1, and never less than the latest calibration projects for that request.
+   */
+  requestAfterSizeRefusal(input: {
+    turnId: string;
+    refusal: ContextLengthRefusal;
+    requestEstimate: CompactionRequestEstimate;
+  }): void {
+    if (!this.tokenBudget) return;
+    const { promptTokens, limitTokens } = input.refusal;
+    const reported = promptTokens
+      ?? (limitTokens !== null ? limitTokens + 1 : (this.tokenBudget.effectiveContextCapacity ?? this.tokenBudget.inputBudget) + 1);
+    const projected = this.projectWithLatestCalibration(input.requestEstimate);
+    const wasPending = this.memoryManager.hasPendingCompaction();
+    const operationId = this.memoryManager.requestHardCapCompaction({
+      requestedTurnId: input.turnId,
+      planningBudget: resolveCompactionPlanningBudget(this.tokenBudget, Math.max(reported, projected), input.requestEstimate),
+    });
+    if (!wasPending) emitRequested(this.reporter, input.turnId, operationId);
+  }
+
+  /** A request's size by the latest observation's calibration (scale 1 before the first one). */
+  private projectWithLatestCalibration(estimate: CompactionRequestEstimate): number {
+    const latest = this.memoryManager.latestCompactionBudget();
+    return estimate.requestOverheadTokens + Math.ceil((latest ? calibrationScale(latest) : 1) * estimate.messageEstimateTokens);
   }
 
   /**

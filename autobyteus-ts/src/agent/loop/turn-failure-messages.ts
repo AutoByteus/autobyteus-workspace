@@ -25,3 +25,18 @@ export const compactionCannotFitMessage = (input: {
       + `${formatTokens(input.requiredTokens)} tokens, and `)
   + `the budget${input.oversizedMessage ? ' of' : ' is'} ${formatTokens(input.inputBudgetTokens)} tokens. `
   + 'Start a new run, or use a model with a larger context window.';
+
+/**
+ * The provider refused the request as too long again after its one compaction and resend
+ * (REQ-003): the provider's numbers when it gave them, and what to do.
+ */
+export const contextTooLongMessage = (input: { promptTokens: number | null; limitTokens: number | null }): string => {
+  const { promptTokens, limitTokens } = input;
+  const numbers = promptTokens !== null && limitTokens !== null
+    ? ` (${formatTokens(promptTokens)} tokens > ${formatTokens(limitTokens)})`
+    : limitTokens !== null
+      ? ` (limit ${formatTokens(limitTokens)} tokens)`
+      : promptTokens !== null ? ` (${formatTokens(promptTokens)} tokens)` : '';
+  return `The conversation is too long for this model${numbers}. Compacting it did not free enough room. `
+    + 'Send a message to try again, or start a new run with a model that has a larger context window.';
+};
