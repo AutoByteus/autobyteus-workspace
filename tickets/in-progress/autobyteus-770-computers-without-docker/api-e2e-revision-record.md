@@ -8,6 +8,7 @@ The latest coverage investigation (`api-e2e-coverage-investigation.md`) and exec
 | --- | --- | --- | --- | --- |
 | API-REV-001 | `/code_reviewer`, `code-review-report.md` CRR-002 Pass, round 1 | SR-007, ARCH-REV-003, IR-002, CRR-002; DEC-012 | N/A | Fail / 80% |
 | API-REV-002 | `/code_reviewer`, `code-review-report.md` CRR-004 Pass, round 2 | CRR-003 (FO-1, FO-2), SR-008, SR-009, ARCH-REV-005, IR-003, CRR-004; DEC-012 | Fail / 80% | Pass / 95% |
+| API-REV-003 | `/code_reviewer`, `api-e2e-test-review-report.md` CRR-005 Fail (TF-1, TF-2: comments, `Local Fix`) | CRR-005 | Pass / 95% | Pass / 95% |
 
 ## Revision Entries
 
@@ -79,4 +80,28 @@ None.
   - AC-010 (Linux): T-2.
   - C-15's millisecond window (a host agent launched but without its pid file yet) was not aimed at.
   - FU-770-07 (R-B; the first computer took 126.9 s again) and FU-770-06 (urgent, sent in round 1).
+
+### API-REV-003 — `CRR-005 Local Fix: test headers match the cases`
+
+- Triggering role, report path, and round: `/code_reviewer`, `api-e2e-test-review-report.md` (CRR-005, test-code review of both rounds: Fail on TF-1 and TF-2, comments only), round 2 re-entry.
+- Triggering finding or case IDs: TF-1 (`computer-engine-live.e2e.test.ts` header index, run order, VM describe title), TF-2 (`computer-desktop-live.e2e.test.ts` header named a stand-in provider where the role itself is mocked); the optional note on CEL-11's `finally`.
+- Related revision IDs: CRR-005.
+- Why this revision was recorded: the Local Fix's result.
+- Coverage decisions or durable test paths changed: comments in both files; CEL-11's `finally` turns On without asserting, so its own failure cannot be hidden (CEL-10's create fails when the engine is not on). No assertion of a case changed.
+- Cases added, changed, removed, or rechecked: TF-fix (typecheck PASS at the baseline; both files load and skip without their gates). No live suite rerun (comments only, as CRR-005 says).
+- Commands, environment, fixture, or broader-validation delta: fresh clone `/private/tmp/ab770w` at `a69d192b9c`, frozen install, build, `node ./scripts/typecheck.mjs`.
+
+#### Prior Failure Resolution
+
+| Prior Failure ID | Rechecked By | Result | Evidence |
+| --- | --- | --- | --- |
+| TF-1 | TF-fix | Resolved | commit `a69d192b9c` (header lists CEL-01…13 with CEL-04's C-15 check, the order CEL-09 → 02 → 03 → 04 → 05 → 06 → 07 → 12 → 13 → 08 → 11 → 10, CEL-11 ends with On; describe "CEL-02…CEL-13") |
+| TF-2 | TF-fix | Resolved | commit `a69d192b9c` (`ComputerEngineRole` itself mocked; the real role and provider proven in CEL, the real role with a catalog stand-in provider in CMP and CFA) |
+
+- Canonical artifacts and sections updated: the execution report (Round, Cases: TF-fix, Durable Coverage); this record.
+- Prior result and confidence: `Pass`, 95%
+- Current result and confidence: `Pass`, 95%
+- New or remaining failure IDs: none.
+- Recommended owner: — (quick re-review requested from `/code_reviewer`).
+- Remaining risks, blocked evidence, or untested scope: as API-REV-002.
 
