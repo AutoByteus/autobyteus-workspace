@@ -1,0 +1,23 @@
+# IMP-12 R-004: app backends, SDKs and templates read no removed view field or issue code
+# Command: rg over applications, backend/frontend SDK src, devkit templates for selectedResourceBaseline | savedOverride.executionResourceRef | the codes removed since f527ea0a18 (listed below)
+# Commit: d37a35a84a
+# Date: 2026-12-11
+
+Removed codes (base vs now, sdk-contracts src):
+AGENT_CHANGED
+INVALID_SELECTION
+MISSING_FROM_TEAM
+PACKAGE_DEFAULT_MISSING
+PACKAGE_RESOURCE_NOT_ALLOWED
+RESOLVED
+SAVED_MEMBER_TOPOLOGY_STALE
+SAVED_RESOURCE_NOT_ALLOWED
+SAVED_RESOURCE_UNAVAILABLE
+SELECTED_RESOURCE_AGENT_DEFAULT
+SELECTED_RESOURCE_TEAM_DEFAULT
+SELECTION
+SELECTION_NOT_ALLOWED
+SELECTION_TOPOLOGY_INVALID
+SELECTION_UNAVAILABLE
+
+Matches: none (rg printed nothing)

@@ -1,0 +1,20 @@
+# IMP-07 contract dist and the application SDK contracts package
+# Commands: pnpm check:contract-dist; pnpm -C autobyteus-application-sdk-contracts test
+# Commit: 1b3ef7690d
+# Env: macOS Darwin 25.5.0 arm64, Node v22.23.1
+# Date: 2026-12-11
+
+=== check:contract-dist
+[check:contract-dist] building autobyteus-agent-presentation-contracts, autobyteus-collaboration-stream-contracts, autobyteus-team-stream-contracts
+[check:contract-dist] PASS: the tracked dist/ of 3 contract packages matches their source.
+exit=0
+=== application-sdk-contracts test
+# tests 15
+# suites 0
+# pass 15
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 66.229375
+exit=0

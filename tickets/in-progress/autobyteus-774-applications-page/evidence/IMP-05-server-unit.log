@@ -1,0 +1,22 @@
+# IMP-05 server unit suite
+# Command: pnpm -C autobyteus-server-ts test:unit
+# Commit: a820c2451d (whole suite); fix and rerun of the failing file on 1b3ef7690d
+# Env: macOS Darwin 25.5.0 arm64, Node v22.23.1
+# Date: 2026-12-11
+
+## Whole suite
+ ❯ tests/architecture/application-framework-boundaries.test.ts (26 tests | 1 failed) 5598ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+ FAIL  tests/architecture/application-framework-boundaries.test.ts > application framework architecture boundaries > keeps the complete current TS/JS/Vue tree inside AFB-001 through AFB-005
+AssertionError: expected [ …(31) ] to have a length of 26 but got 31
+ ❯ tests/architecture/application-framework-boundaries.test.ts:1715:29
+ Test Files  1 failed | 1209 passed | 5 skipped (1215)
+      Tests  1 failed | 10244 passed | 9 skipped (10254)
+   Duration  1173.00s (transform 36.38s, setup 65.17s, import 572.12s, tests 393.17s, environment 1.27s)
+
+Cause: the AFB inventory counts application Vue files; this ticket adds ApplicationAvailableCard, ApplicationCardMenu, ApplicationInfoDialog, ApplicationInstallDialog, ApplicationRemoveDialog (moved), ApplicationFolderRow and removes ApplicationTeamMemberOverrideItem (26 -> 31). The expectation was updated in 1b3ef7690d.
+
+## Rerun of the file on 1b3ef7690d
+# Command: (autobyteus-server-ts) npx vitest run tests/architecture/application-framework-boundaries.test.ts
+ Test Files  1 passed (1)
+      Tests  26 passed (26)
