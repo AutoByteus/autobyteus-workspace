@@ -5,6 +5,7 @@
 | Revision ID | Review Round / Trigger | Related Solution Revision IDs | Prior Decision | Current Decision | Score (overall; lowest category) | Affected Finding IDs |
 | --- | --- | --- | --- | --- | --- | --- |
 | ARCH-REV-001 | Round 1: Architecture Design Complete for T-1 (macOS) | SR-005 (SR-004 baseline) | N/A | Fail (Design Impact) | 9.3; 8 (categories 5, 6, 11) | AR-001…AR-008 |
+| ARCH-REV-002 | Round 2: SR-006 answers ARCH-REV-001 | SR-006 | Fail (Design Impact) | Pass | 10; 10 | AR-001…AR-008 resolved |
 
 ## Revision Entries
 
@@ -38,3 +39,36 @@ None.
 - Score change and the resolved or new findings behind it: baseline 9.3. Categories 5, 6 and 11 are at 8; categories 1, 7 and 9 are at 9.5.
 - Recommended recipient: Solution Designer
 - Remaining risks or uncertainty: U-5 (folders on other volumes under `/Volumes`) needs one API/E2E check; the 752 starting-removal race is unchanged.
+
+### ARCH-REV-002 — Round 2: SR-006 resolves every finding
+
+- Canonical design review report: `tickets/in-progress/autobyteus-770-computers-without-docker/design-review-report.md`
+- Review round and trigger: round 2; the Solution Designer's SR-006 (2026-12-11), branch @ `55ff9c5bf7`
+- Triggering role, report path, and finding IDs: Solution Designer; `design-spec.md` ("SR-006 changes"); AR-001…AR-008
+- Relevant solution revision IDs: SR-006
+- Prior authoritative decision: Fail (Design Impact), 9.3
+- Current authoritative decision: Pass
+- What changed in the review result: every finding was verified in the current design and against the code. The base is unchanged, so the module graph is carried from ARCH-REV-001. One new premise, MP-4 (Install clicked during the start sweep), is contrived; it is recorded as an implementation note, not a finding.
+
+#### Prior Finding Resolution
+
+| Finding ID | Prior Status | Current Status | Related Revision References | Verification Evidence |
+| --- | --- | --- | --- | --- |
+| AR-001 | Open (Medium, cat. 11) | Resolved | SR-006 C-3 refusal rule | The ordered rule: container decided locally (`runsInContainer` is a launch fact); one `refreshCatalog: true` fetch when no item (bounded 10 s); `verified` → PLATFORM_NOT_SUPPORTED "does not offer", otherwise ENGINE_UNAVAILABLE "cannot be read now". Walk rows cover a Mac, a Docker node and Linux/Windows/Intel Mac, online and offline. |
+| AR-002 | Open (Medium, cat. 11) | Resolved | SR-006 DS-001, walk rows, tests | `installingParts` is stopped by `stopAll` (staged parts are loaded outside `this.loaded`, `:451-460`). The start sweep removes folders with no `state.json` entry and no `package/`; the entry is written only after the swap (`:411-414`). The package clears its own unfinished run, verifies every pin before touching the VM, writes the stamp last, and reports "Not set up" after a failed Update. The existing parts' `stop` tolerates the new calls. |
+| AR-003 | Open (Medium, cat. 6) | Resolved | SR-006 Dependency Rules | Planned edges with T/V and spine steps, removed edges, forbidden shortcuts; no listed edge closes a cycle. |
+| AR-004 | Open (Medium, cat. 5) | Resolved | SR-006 Overlap Check, file mapping | `updateOf` maps the rule's reasons; the newer-version comparison stays in `updateOf`. |
+| AR-005 | Open (Low, cat. 11) | Resolved | SR-006 walk row | The row states the 752 race correctly. |
+| AR-006 | Open (Low, cat. 7) | Resolved | SR-006 C-3 | "Being updated or removed" comes from `start`'s `EXTENSION_BUSY`. |
+| AR-007 | Open (Low, cat. 9) | Resolved | SR-006 C-4, file mapping | `migrations/remove-docker-desktop-computers/`, ID in the class, prerequisite `20261207_sandboxes_to_computers`. |
+| AR-008 | Open (Low, cat. 1) | Resolved | investigation notes, requirements | The rows say rootful in the VM; P-1's measured rootless facts stay as history. |
+
+- New or remaining finding IDs: none
+- Material classification changes: none
+- Score change and the resolved or new findings behind it: 9.3 → 10, with all eight findings resolved.
+- Recommended recipient: Implementation Engineer (primary); Solution Designer (informational)
+- Remaining risks or uncertainty:
+  - R-F (U-5): one API/E2E check of a folder on an external volume under `/Volumes`;
+  - the 752 starting-removal race, unchanged;
+  - an install step that runs after `stopAll` is cleaned up at the next start;
+  - implementation notes 1–3 in the report.
