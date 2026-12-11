@@ -1,0 +1,81 @@
+# IMP-02
+# Command: cd autobyteus-ts && env -i PATH=$PATH HOME=<temp> node_modules/.bin/vitest run tests/unit/tools/base-tool.test.ts tests/unit/tools/tool-argument-feedback.test.ts tests/unit/agent/loop/tool-phase-arguments-mismatch.test.ts tests/unit/agent/tool-search/agent-tool-search.test.ts tests/integration/tools/file tests/integration/agent/runtime/agent-runtime.test.ts  (and, in autobyteus-server-ts: vitest run tests/unit/agent-tools/team-communication/send-message-to.test.ts tests/unit/agent-tools/published-artifacts/publish-artifacts-tool.test.ts tests/unit/agent-execution/backends/autobyteus/application-agent-tools/application-agent-tool.test.ts)
+# Commit: 99b5d5457e
+# Environment: Linux (uid 0, container), node v22.23.5, pnpm 10.28.2 via corepack
+# Date: 2026-12-10T08:54Z
+
+## autobyteus-ts, 12 files
+Test Files  12 passed (12)
+Tests  183 passed (183)
+✓ ToolPhase: a call_tool call whose arguments do not fit (AC-003, DS-002) > names the problems and carries the definition of a registered searchable tool (rejected in prepare) 12ms
+✓ ToolPhase: a call_tool call whose arguments do not fit (AC-003, DS-002) > carries the definition of a per-run tool that refuses its arguments in its own execution 1ms
+✓ ToolPhase: a call_tool call whose arguments do not fit (AC-003, DS-002) > carries only that one tool's definition, never the whole tool set (QR-002) 2ms
+✓ ToolPhase: a call_tool call whose arguments do not fit (AC-003, DS-002) > answers a listed tool called directly with the tool's refusal alone and no schema line 1ms
+✓ ToolPhase: a call_tool call whose arguments do not fit (AC-003, DS-002) > answers a searchable tool called directly with the tool's refusal alone and no schema line 1ms
+✓ ToolPhase: a call_tool call whose arguments do not fit (AC-003, DS-002) > adds no schema line for a failure that is not an argument mismatch 1ms
+✓ ToolPhase: a call_tool call whose arguments do not fit (AC-003, DS-002) > runs a fitting call through call_tool and returns its result as before 1ms
+✓ ToolPhase: a call_tool call whose arguments do not fit (AC-003, DS-002) > adds no schema line when the tool the model named is not one the agent has to describe (search_tools) 1ms
+✓ ToolPhase: a tool that refuses its arguments answers with one plain message (autobyteus-88 AC-003) > refuses text that is not JSON for a list: the tool is not run, and the model reads the exact mess
+✓ ToolPhase: a tool that refuses its arguments answers with one plain message (autobyteus-88 AC-003) > refuses JSON text of an object for a list: the tool is not run, and the model reads the exact mes
+✓ ToolPhase: a tool that refuses its arguments answers with one plain message (autobyteus-88 AC-003) > refuses JSON text of an array for an object: the tool is not run, and the model reads the exact m
+✓ ToolPhase: a tool that refuses its arguments answers with one plain message (autobyteus-88 AC-003) > refuses a number for a list: the tool is not run, and the model reads the exact message 1ms
+✓ ToolPhase: a tool that refuses its arguments answers with one plain message (autobyteus-88 AC-003) > refuses a value outside an enum: the tool is not run, and the model reads the exact message 1ms
+✓ ToolPhase: a tool that refuses its arguments answers with one plain message (autobyteus-88 AC-003) > refuses text for an integer: the tool is not run, and the model reads the exact message 1ms
+✓ ToolPhase: a tool that refuses its arguments answers with one plain message (autobyteus-88 AC-003) > refuses a string that does not match its pattern: the tool is not run, and the model reads the ex
+✓ ToolPhase: a tool that refuses its arguments answers with one plain message (autobyteus-88 AC-003) > names a missing required parameter 3ms
+✓ ToolPhase: a tool that refuses its arguments answers with one plain message (autobyteus-88 AC-003) > gives one line per problem, the missing parameters first 1ms
+✓ ToolPhase: a tool that refuses its arguments answers with one plain message (autobyteus-88 AC-003) > runs the tool with the list when the text is the list itself 1ms
+✓ ToolPhase: a tool that refuses its arguments answers with one plain message (autobyteus-88 AC-003) > keeps the full text, with its prefix, in the tool log and the diagnostic event 3ms
+✓ toolArgumentsRefusal > says the tool was not run, one line per problem, and to call it again 1ms
+✓ toolArgumentsRefusal > what the parameter must be > a string 0ms
+✓ toolArgumentsRefusal > what the parameter must be > a string with a pattern 0ms
+✓ toolArgumentsRefusal > what the parameter must be > an integer 0ms
+✓ toolArgumentsRefusal > what the parameter must be > a float 0ms
+✓ toolArgumentsRefusal > what the parameter must be > a boolean 0ms
+✓ toolArgumentsRefusal > what the parameter must be > an enum 0ms
+✓ toolArgumentsRefusal > what the parameter must be > an object without properties 0ms
+✓ toolArgumentsRefusal > what the parameter must be > a list names its items: strings, whole numbers, numbers, true or false values, enum values, lists 1ms
+✓ toolArgumentsRefusal > what the parameter must be > a list of unknown items is a list of values, with an empty example 0ms
+✓ toolArgumentsRefusal > what the parameter must be > a list of objects names the first three properties, and its example holds the required ones 0ms
+✓ toolArgumentsRefusal > what the parameter must be > a list of objects given as a JSON Schema is worded the same way 0ms
+✓ toolArgumentsRefusal > what the parameter must be > an object names its first three properties; its example is the first one when none is required 0ms
+✓ toolArgumentsRefusal > what the parameter must be > an object example holds every required property, each with an example of its own 0ms
+✓ toolArgumentsRefusal > what was sent > names a number 0ms
+✓ toolArgumentsRefusal > what was sent > names true or false 0ms
+✓ toolArgumentsRefusal > what was sent > names a list 0ms
+✓ toolArgumentsRefusal > what was sent > names an object 0ms
+✓ toolArgumentsRefusal > what was sent > names null 0ms
+✓ toolArgumentsRefusal > what was sent > names null 0ms
+✓ toolArgumentsRefusal > what was sent > shows the start of text on one line, with its quotes and line breaks written out 0ms
+✓ toolArgumentsRefusal > what was sent > cuts long text at 60 characters and marks the cut 0ms
+✓ toolArgumentsRefusal > what was sent > tells a list or an object sent as text to send the list or the object itself, and no other value 0ms
+✓ toolArgumentsRefusal > says a missing list parameter is required, with its example 0ms
+✓ toolArgumentsRefusal > says an enum value outside the values: the values it may take 0ms
+✓ BaseTool > test_set_agent_id_validates 2ms
+✓ BaseTool > test_execute_coerces_and_sets_agent_id 1ms
+✓ BaseTool > test_execute_missing_required_raises 1ms
+✓ BaseTool > test_execute_invalid_type_raises 0ms
+✓ BaseTool > marks an argument mismatch with ToolArgumentsError and keeps the text a model reads (AC-003) 0ms
+✓ BaseTool > test_execute_allows_args_without_schema 0ms
+✓ BaseTool > test_array_empty_string_coerces_to_empty_list 0ms
+✓ BaseTool > test_prepare_execution_coerces_validates_and_does_not_execute 0ms
+✓ BaseTool > test_prepare_execution_preserves_validation_errors_and_mode_errors 1ms
+✓ BaseTool JSON text for array and object arguments > accepts the recorded reference_files JSON text as that array (AC-001) 0ms
+✓ BaseTool JSON text for array and object arguments > accepts array JSON text with surrounding whitespace and an empty array (AC-001) 0ms
+✓ BaseTool JSON text for array and object arguments > accepts object JSON text and coerces the parsed value like a real object (AC-002) 0ms
+✓ BaseTool JSON text for array and object arguments > accepts a nested object property written as JSON text (AC-002) 0ms
+✓ BaseTool JSON text for array and object arguments > coerces the items of an array given as JSON text like the items of a real array (AC-002) 0ms
+✓ BaseTool JSON text for array and object arguments > leaves text that is not JSON for a list as text and refuses it, saying to send the list itself (AC-003) 0ms
+✓ BaseTool JSON text for array and object arguments > leaves JSON text of an object for a list as text and refuses it, saying to send the list itself (AC-003) 0ms
+✓ BaseTool JSON text for array and object arguments > leaves JSON text of a string for a list as text and refuses it, saying to send the list itself (AC-003) 0ms
+✓ BaseTool JSON text for array and object arguments > leaves a single path for a list as text and refuses it, saying to send the list itself (AC-003) 0ms
+✓ BaseTool JSON text for array and object arguments > leaves JSON text of an array for an object as text and refuses it, saying to send the object itself (AC-003) 0ms
+✓ BaseTool JSON text for array and object arguments > says what kind of value arrived when it is not text (AC-003) 1ms
+✓ BaseTool JSON text for array and object arguments > leaves every other argument as before (AC-004) 1ms
+✓ BaseTool JSON text for array and object arguments > words every refusal the same way, not only those for arrays and objects (AC-003) 0ms
+
+## autobyteus-server-ts, 3 files
+Test Files  3 passed (3)
+Tests  35 passed (35)
+✓ AutoByteus server-owned send_message_to > gives reference_files' example as a JSON list (autobyteus-88 AC-006) 0ms
+✓ publishArtifactsTool > rejects the old top-level single-file payload before publishing 1ms

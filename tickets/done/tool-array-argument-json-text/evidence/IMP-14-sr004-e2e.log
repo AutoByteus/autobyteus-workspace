@@ -1,0 +1,34 @@
+# IMP-14 (SR-004, built server and in-process e2e files that reach the changed modules)
+# Command: env -i PATH=$PATH HOME=<temp> TMPDIR=/tmp [RUN_NATIVE_APP_TOOL_SEARCH_E2E=1] pnpm -C autobyteus-server-ts exec vitest run <file> --no-watch (one file at a time; dist built from this commit)
+# Commit: afc4f61649
+# Environment: Linux (uid 0, container), node v22.23.5, pnpm 10.28.2 via corepack
+# Date: 2026-12-10T10:37Z
+# Note: E-006 asserted that workspaces "[]" is refused; SR-004 accepts it, so the assertion was rewritten
+
+## send-message-json-text-reference-files-built-server (AJT, API/E2E version with stream/trace and real-array cases)
+Test Files  1 passed (1)
+Tests  4 passed (4)
+
+## project-task-boundaries (after the E-006 update)
+Test Files  1 passed (1)
+Tests  18 passed (18)
+
+## project-task-search
+Test Files  1 passed (1)
+Tests  4 passed (4)
+
+## project-task-search-model-unavailable
+Test Files  1 passed (1)
+Tests  2 passed (2)
+
+## native-application-tool-search (RUN_NATIVE_APP_TOOL_SEARCH_E2E=1)
+Test Files  1 passed (1)
+Tests  4 passed (4)
+
+## project-task-boundaries before the update (same commit, stale assertion)
+× tests/e2e/projects/project-task-boundaries.e2e.test.ts > Project Task production HTTP boundaries > E-006: path links retain descriptions; lists replace, blanks and [] clear only associations 325ms
+→ Expected native rejection
+Error: Expected native rejection
+115|       () => { throw new Error("Expected native rejection"); }, (error:…
+Test Files  1 failed (1)
+Tests  1 failed | 17 passed (18)

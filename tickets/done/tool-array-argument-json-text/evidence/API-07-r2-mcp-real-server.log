@@ -1,0 +1,10 @@
+# API-07 (round 2) real MCP server, rerun because BaseTool.coerceValueRecursively now calls the moved helper (probes/api-e2e/api-07-*.ts, copied into autobyteus-ts/tests for the run, removed afterwards)
+# Command: cd autobyteus-ts && env -i PATH=/tmp/api88b-bin:$PATH HOME=<temp> TMPDIR=/tmp API88_MCP_RECEIPT=<file> node_modules/.bin/vitest run tests/integration/tools/mcp/api88-probe-array-object.test.ts --reporter=verbose --no-watch
+# Commit: 120e583136 (code 7919927519); Linux container uid 0, node v22.23.5; 2026-12-10T11:20:49Z. Round 1 (fix and base source): API-07-mcp-real-server.log
+
+ ✓ registered the three tools with their JSON Schema parameters 1ms
+ ✓ (a) JSON text for a list, a list of objects and an object reaches the real server as the real value 145ms
+ ✓ (c) real values still work 2ms
+ ✓ (b) wrong values are refused with the plain message worded from the server schema, and never reach the server 3ms
+ ✓ (control) a real array of objects whose item properties have no description fails in the schema builder, as on the base 0ms
+      Tests  5 passed (5)

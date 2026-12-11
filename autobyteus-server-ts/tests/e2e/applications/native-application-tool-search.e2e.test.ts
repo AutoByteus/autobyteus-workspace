@@ -12,7 +12,8 @@
  *          (c) `search_tools` for the sibling agent's tool never returns it, and a search by its argument name finds nothing
  *              and lists this agent's tool among the searchable ones (DEC-002);
  *          (d) `search_tools lookup_record` returns the application tool with the declared argument schema;
- *          (e) a listed tool called directly with missing arguments gets today's text, no schema line (AC-003 alternate);
+ *          (e) a listed tool called directly with missing arguments gets the tool's own refusal alone (autobyteus-88: "<tool> was not
+ *              run…", no prefix), no schema line (AC-003 alternate);
  *          (f) the corrected `call_tool` call runs the application's handler and its result reaches the model.
  *   NAT-2  desk agent of the same application: `search_tools` by a word finds its own tool and not the finder's, and the
  *          fitting call runs.
@@ -270,8 +271,8 @@ let host; try { host = await startStandaloneApplicationHost(${JSON.stringify({ p
     expect(found[0]).toMatch(/^Found 1 tool\. Call one with call_tool: /);
     expect(JSON.parse(found[1]!)).toEqual(definition);
 
-    // (e) a listed tool called directly keeps today's text: no schema line.
-    expect(results[5]).toMatch(/^Error: Error preparing tool 'write_file' \(ID: [^)]+\): Error: Invalid arguments for tool 'write_file': /);
+    // (e) a listed tool called directly is answered with the tool's own refusal (autobyteus-88): no schema line.
+    expect(results[5]).toMatch(/^Error: write_file was not run: its arguments do not fit\.\n- /);
     expect(results[5]).not.toContain("The argument schema");
 
     // (f) the corrected call ran the application's handler.

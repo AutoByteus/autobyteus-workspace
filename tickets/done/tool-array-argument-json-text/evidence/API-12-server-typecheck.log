@@ -1,0 +1,13 @@
+# API-12 server typecheck after the update of the e2e test file
+# Command: pnpm -C autobyteus-server-ts typecheck
+# Commit: 2c0bf5b821 + uncommitted e2e file update (committed with these documents)
+# Environment: Linux container uid 0, node v22.23.5; 2026-12-10T10:01:32Z
+
+> autobyteus-server-ts@0.1.1 pretypecheck /home/autobyteus/workspace/.codex/worktrees/tool-array-argument-json-text/autobyteus-server-ts
+> autobyteus-server-ts@0.1.1 typecheck /home/autobyteus/workspace/.codex/worktrees/tool-array-argument-json-text/autobyteus-server-ts
+> node ./scripts/typecheck.mjs
+[typecheck] server src (tsconfig.build.json): 0 errors, exit 0, 18.1s
+[typecheck] server tests (tsconfig.tests.json): 871 errors, exit 2, 54.1s
+[typecheck] production errors: 0; test-file errors: 871 in 284 files (baseline 871 in 284 files)
+[typecheck] PASS
+exit=0

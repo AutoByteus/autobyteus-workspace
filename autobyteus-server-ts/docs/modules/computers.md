@@ -70,6 +70,10 @@ this computer) as `timeout --signal=TERM --kill-after=5 <N> <argv…>`, so the c
 client keeps a backstop of N + 15 s. `timedOut` is true when the limit stopped it (exit 124 or 137 after N seconds,
 or the backstop fired), and then `exitCode` is `null`. Each output is capped at 64 KiB (`truncated`).
 
+A list or object argument (`sharedFolders`, `autobyteus`, `argv`) written as JSON text is accepted as the list or
+object it spells, natively and over Agent Tools MCP; other text is refused as before
+([Tool Arguments Written As JSON Text](agent_tools.md#tool-arguments-written-as-json-text)).
+
 A refusal is the tool's error `{ "error": { "code", "message" } }`: `COMPUTER_DOCKER_UNAVAILABLE`,
 `COMPUTER_PLATFORM_NOT_SUPPORTED`, `COMPUTER_LIMIT_REACHED`, `COMPUTER_IMAGE_UNKNOWN`, `COMPUTER_PACKAGE_INVALID`,
 `COMPUTER_SHARED_FOLDER_INVALID`, `COMPUTER_START_FAILED`, `COMPUTER_NOT_FOUND`, `COMPUTER_NOT_YOURS`,

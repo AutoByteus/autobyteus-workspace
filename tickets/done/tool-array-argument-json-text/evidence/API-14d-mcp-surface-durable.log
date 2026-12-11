@@ -1,0 +1,22 @@
+# API-14 (durable part) agent-tools-mcp-json-text-lists.e2e.test.ts: AMJ-E2E-001 send_message_to and AMJ-E2E-002 run_in_computer over a real Agent Tools MCP HTTP session
+# Command: env -i PATH=/tmp/api88b-bin:$PATH HOME=<resolved temp> TMPDIR=/tmp pnpm -C autobyteus-server-ts exec vitest run tests/e2e/agent-collaboration/agent-tools-mcp-json-text-lists.e2e.test.ts --reporter=verbose --no-watch
+# Commit: 120e583136 (code 7919927519) plus this new test file (committed with these documents); Linux container uid 0, node v22.23.5; 2026-12-10T11:20:49Z
+# create_computer is left out of the durable file on purpose (a call that passes its argument stage starts a container on a Docker Desktop host); it stays the temporary probe API-14-mcp-surface-text-lists.log
+
+## Green on the SR-004 code
+ ✓ AMJ-E2E-001: send_message_to reference_files as JSON text gets the answer the real list gets; other text is refused 31ms
+ ✓ AMJ-E2E-002: run_in_computer argv as JSON text gets the answer the real list gets; other text is refused 14ms
+      Tests  2 passed (2)
+
+## Red with the three server parsers at the round-1 version 99b5d5457e (restored byte-for-byte afterwards, cmp OK, git status shows only the two test files)
+ × AMJ-E2E-001: send_message_to reference_files as JSON text gets the answer the real list gets; other text is refused 40ms
+   → expected '{"accepted":false,"code":"INVALID_REF…' to be '{"accepted":false,"code":"COLLABORATI…' // Object.is equality
+ × AMJ-E2E-002: run_in_computer argv as JSON text gets the answer the real list gets; other text is refused 8ms
+   → expected '{"error":{"code":"COMPUTER_ARGUMENT_I…' to be '{"error":{"code":"COMPUTER_NOT_FOUND"…' // Object.is equality
+      Tests  2 failed (2)
+
+## Architecture guards that read tests/e2e, with the new file in place
+ ✓ tests/architecture/tracked-imports.test.ts (2 tests) 2538ms
+ ✓ tests/architecture/e2e-node-credential-paths.test.ts (4 tests) 185ms
+ Test Files  2 passed (2)
+      Tests  6 passed (6)

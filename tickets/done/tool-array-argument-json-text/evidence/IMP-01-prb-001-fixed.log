@@ -1,0 +1,9 @@
+# IMP-01 (PRB-001 on the fix)
+# Command: cd autobyteus-ts && ABTS_SRC=<worktree>/autobyteus-ts/src node_modules/.bin/vitest run --root tickets/in-progress/tool-array-argument-json-text/probes
+# Commit: 99b5d5457e
+# Environment: Linux (uid 0, container), node v22.23.5, pnpm 10.28.2 via corepack
+# Date: 2026-12-10T08:55Z
+
+RESULT {"content":"x","reference_files":["/home/autobyteus/workspace/autobyteus-web-prototype-worktrees/turn-failure-error-and-continue/tickets/in-progress/turn-failure-error-and-continue/product-ticket.md"]} ERROR undefined
+ ✓ prb-001-json-text-array.test.ts (2 tests) 9ms
+      Tests  2 passed (2)

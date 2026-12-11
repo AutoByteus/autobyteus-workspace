@@ -1,0 +1,9 @@
+# API-16 server typecheck after the round 2 test edits and the new file
+# Command: pnpm -C autobyteus-server-ts typecheck
+# Commit: 120e583136 + JTX-E2E-001 and agent-tools-mcp-json-text-lists.e2e.test.ts (committed with these documents); Linux container uid 0, node v22.23.5; 2026-12-10T11:20:49Z
+
+[typecheck] server src (tsconfig.build.json): 0 errors, exit 0, 17.3s
+[typecheck] server tests (tsconfig.tests.json): 871 errors, exit 2, 51.4s
+[typecheck] production errors: 0; test-file errors: 871 in 284 files (baseline 871 in 284 files)
+[typecheck] PASS
+exit 0

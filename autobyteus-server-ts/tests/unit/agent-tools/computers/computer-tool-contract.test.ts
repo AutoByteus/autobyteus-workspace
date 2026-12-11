@@ -61,6 +61,19 @@ describe("parsing the arguments", () => {
     refusedWith(() => parseCreateComputerInput(null), /Arguments must be an object/);
   });
 
+  it("create and run: a list or object written as JSON text is the list or object it spells (autobyteus-88)", () => {
+    expect(parseCreateComputerInput({ sharedFolders: '[{"path":"/data/articles","name":"articles"}]', autobyteus: '{"agentPackages":[" /pkg/writer "]}' }))
+      .toEqual({ sharedFolders: [{ path: "/data/articles", name: "articles" }], autobyteus: { agentPackages: ["/pkg/writer"] } });
+    expect(parseRunInComputerInput({ computerId: "cmp_0a1b2c3d4e", argv: '["bash","-lc","ls"]' }))
+      .toEqual({ computerId: "cmp_0a1b2c3d4e", argv: ["bash", "-lc", "ls"], timeoutSeconds: null });
+    // Other text is refused as before.
+    refusedWith(() => parseRunInComputerInput({ computerId: "cmp_1", argv: "ls" }), /argv must be a non-empty list/);
+    refusedWith(() => parseRunInComputerInput({ computerId: "cmp_1", argv: "" }), /argv must be a non-empty list/);
+    refusedWith(() => parseRunInComputerInput({ computerId: "cmp_1", argv: "{}" }), /argv must be a non-empty list/);
+    refusedWith(() => parseCreateComputerInput({ sharedFolders: "articles" }), /sharedFolders must be a list of \{path, name\}/);
+    refusedWith(() => parseCreateComputerInput({ autobyteus: '["/pkg"]' }), /autobyteus must be an object/);
+  });
+
   it("run and destroy: computerId, argv and an optional whole timeout", () => {
     expect(parseRunInComputerInput({ computerId: "cmp_0a1b2c3d4e", argv: ["ls"] })).toEqual({ computerId: "cmp_0a1b2c3d4e", argv: ["ls"], timeoutSeconds: null });
     expect(parseRunInComputerInput({ computerId: "cmp_0a1b2c3d4e", argv: ["sleep", "5"], timeoutSeconds: 10 }).timeoutSeconds).toBe(10);

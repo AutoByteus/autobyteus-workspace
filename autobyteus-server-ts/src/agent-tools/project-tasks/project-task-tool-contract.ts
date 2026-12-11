@@ -1,4 +1,5 @@
 import { ParameterSchema, ParameterDefinition, ParameterType } from "autobyteus-ts/utils/parameter-schema.js";
+import { valueOrJsonText } from "autobyteus-ts/tools/tool-argument-json-text.js";
 import { ProjectError } from "../../projects/domain/project-errors.js";
 import { normalizeCommentText } from "../../projects/domain/task-comments.js";
 import { normalizeTaskDescription, normalizeTaskTitle } from "../../projects/domain/task-text.js";
@@ -265,8 +266,25 @@ export function parseSearchProjectTasksInput(raw: unknown): Record<string, unkno
   return result;
 }
 
-/** Presence matters: no coercion or hidden keys. Project and Task mutation tools have one parser each. */
-export function parseProjectTaskToolInput(name: ProjectTaskToolName, raw: unknown): Record<string, unknown> {
+/**
+ * A list or object field the model wrote as JSON text is the list or object it spells (autobyteus-88); any
+ * other text, and every argument that is not a plain object, reaches the parsers as it is. The fields are the
+ * tool's own list and object parameters, so a new one is covered by declaring it.
+ */
+const withJsonTextFields = (name: ProjectTaskToolName, raw: unknown): unknown => {
+  if (!plainObject(raw)) return raw;
+  let result = raw;
+  for (const {name: field, type} of buildProjectTaskToolSchema(name).parameters) {
+    if (!Object.hasOwn(raw, field) || (type !== ParameterType.ARRAY && type !== ParameterType.OBJECT)) continue;
+    const value = valueOrJsonText(raw[field], type === ParameterType.ARRAY ? "array" : "object");
+    if (value !== raw[field]) result = {...result, [field]: value};
+  }
+  return result;
+};
+
+/** Presence matters: no coercion (a list or object written as JSON text excepted) or hidden keys. Project and Task mutation tools have one parser each. */
+export function parseProjectTaskToolInput(name: ProjectTaskToolName, rawArguments: unknown): Record<string, unknown> {
+  const raw = withJsonTextFields(name, rawArguments);
   if (name === "create_project") return parseCreateProjectInput(raw);
   if (name === "update_project") return parseUpdateProjectInput(raw);
   if (name === "create_task") return parseCreateTaskInput(raw);

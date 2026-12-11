@@ -1,0 +1,35 @@
+# API-14 Agent Tools MCP surface (Codex / Claude / Grok / DeepSeek harness runs): send_message_to, run_in_computer, create_computer with list/object parameters written as JSON text
+# Probe: tickets/.../probes/api-e2e/api-14-mcp-surface-text-lists.e2e.test.ts (copied into autobyteus-server-ts/tests/e2e/api88-probe for the runs, removed afterwards). A real HTTP MCP session of the in-process Studio server; tools/call.
+# Command: env -i PATH=/tmp/api88b-bin:$PATH HOME=<resolved temp> TMPDIR=/tmp TEST_API88_MCP_SURFACE_RECEIPT=<file> pnpm -C autobyteus-server-ts exec vitest run tests/e2e/api88-probe --reporter=verbose --no-watch
+# Commit: 120e583136 (code 7919927519); Linux container uid 0 (no docker binary, no Docker socket: no computer can be made), node v22.23.5; 2026-12-10T10:58:14Z
+
+## Green on the SR-004 code
+ ✓ the session offers the three tools 17ms
+ ✓ send_message_to: reference_files as JSON text gets the answer the real list gets; other text is refused at the argument stage 13ms
+ ✓ run_in_computer: argv as JSON text gets the answer the real list gets; other text is refused at the argument stage 10ms
+ ✓ create_computer: sharedFolders and autobyteus as JSON text get the answer the real values get; other text is refused at the argument stage 5ms
+      Tests  4 passed (4)
+
+## What each call answered (receipt). real = the list/object itself; text = the same written as JSON text; bad / notJson / empty = text that is not JSON of the type
+# send_message_to
+  real        isError=true {"accepted":false,"code":"COLLABORATION_CONTEXT_REQUIRED","message":"send_message_to recipient_address delivery requires an active collaboration context."}
+  text        isError=true {"accepted":false,"code":"COLLABORATION_CONTEXT_REQUIRED","message":"send_message_to recipient_address delivery requires an active collaboration context."}
+  bad         isError=true {"accepted":false,"code":"INVALID_REFERENCE_FILES","message":"send_message_to reference_files must be an array of absolute local file path strings. Invalid reference_files must be an array of absolute path stri
+  notJson     isError=true {"accepted":false,"code":"INVALID_REFERENCE_FILES","message":"send_message_to reference_files must be an array of absolute local file path strings. Invalid reference_files must be an array of absolute path stri
+# run_in_computer
+  real        isError=true {"error":{"code":"COMPUTER_NOT_FOUND","message":"There is no computer api14_no_such_computer on this node (a computer unused for 30 minutes is removed; create a new one)."}}
+  text        isError=true {"error":{"code":"COMPUTER_NOT_FOUND","message":"There is no computer api14_no_such_computer on this node (a computer unused for 30 minutes is removed; create a new one)."}}
+  bad         isError=true {"error":{"code":"COMPUTER_ARGUMENT_INVALID","message":"argv must be a non-empty list of strings."}}
+  empty       isError=true {"error":{"code":"COMPUTER_ARGUMENT_INVALID","message":"argv must be a non-empty list of strings."}}
+# create_computer
+  real        isError=true {"error":{"code":"COMPUTER_PLATFORM_NOT_SUPPORTED","message":"Computers are not supported on this host yet: only macOS with Docker Desktop is."}}
+  text        isError=true {"error":{"code":"COMPUTER_PLATFORM_NOT_SUPPORTED","message":"Computers are not supported on this host yet: only macOS with Docker Desktop is."}}
+  badFolders  isError=true {"error":{"code":"COMPUTER_ARGUMENT_INVALID","message":"sharedFolders must be a list of {path, name}."}}
+  badObject   isError=true {"error":{"code":"COMPUTER_ARGUMENT_INVALID","message":"autobyteus must be an object."}}
+
+## Red with the three server parsers at the round-1 version 99b5d5457e (restored byte-for-byte afterwards, cmp OK)
+ ✓ the session offers the three tools 17ms
+ × send_message_to: reference_files as JSON text gets the answer the real list gets; other text is refused at the argument stage 18ms
+ × run_in_computer: argv as JSON text gets the answer the real list gets; other text is refused at the argument stage 13ms
+ × create_computer: sharedFolders and autobyteus as JSON text get the answer the real values get; other text is refused at the argument stage 7ms
+      Tests  3 failed | 1 passed (4)

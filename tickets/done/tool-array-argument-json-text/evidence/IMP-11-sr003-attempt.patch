@@ -1,0 +1,57 @@
+diff --git a/autobyteus-server-ts/src/agent-tools/computers/computer-native-tools.ts b/autobyteus-server-ts/src/agent-tools/computers/computer-native-tools.ts
+index 05d499a055..2da74d08e2 100644
+--- a/autobyteus-server-ts/src/agent-tools/computers/computer-native-tools.ts
++++ b/autobyteus-server-ts/src/agent-tools/computers/computer-native-tools.ts
+@@ -13,7 +13,7 @@ abstract class ComputerNativeTool extends BaseTool<unknown, Record<string, unkno
+   protected abstract readonly manifest: ComputerToolManifest;
+ 
+   async prepareExecution(context: unknown, args: Record<string, unknown> = {}, options: ToolExecutionOptions = {}) {
+-    try { this.manifest.parse(args); }
++    try { this.manifest.parse(this.coerceArgumentTypes(args)); }
+     catch (error) { throw new Error(toToolResultJson(computerToolError(error))); }
+     return super.prepareExecution(context, args, options);
+   }
+diff --git a/autobyteus-server-ts/src/agent-tools/memory/memory-native-tools.ts b/autobyteus-server-ts/src/agent-tools/memory/memory-native-tools.ts
+index 358d8d940c..f05c9718b2 100644
+--- a/autobyteus-server-ts/src/agent-tools/memory/memory-native-tools.ts
++++ b/autobyteus-server-ts/src/agent-tools/memory/memory-native-tools.ts
+@@ -14,7 +14,7 @@ export class SearchMemoryTool extends BaseTool<unknown, Record<string, unknown>,
+ 
+   async prepareExecution(context: unknown, args: Record<string, unknown> = {}, options: ToolExecutionOptions = {}) {
+     let normalized: Record<string, unknown>;
+-    try { normalized = { ...parseSearchMemoryInput(args) }; }
++    try { normalized = { ...parseSearchMemoryInput(this.coerceArgumentTypes(args)) }; }
+     catch (error) { throw new Error(toToolResultJson(memoryToolError(error))); }
+     return super.prepareExecution(context, normalized, options);
+   }
+diff --git a/autobyteus-server-ts/src/agent-tools/project-tasks/project-task-native-tools.ts b/autobyteus-server-ts/src/agent-tools/project-tasks/project-task-native-tools.ts
+index e003011010..c14c567cef 100644
+--- a/autobyteus-server-ts/src/agent-tools/project-tasks/project-task-native-tools.ts
++++ b/autobyteus-server-ts/src/agent-tools/project-tasks/project-task-native-tools.ts
+@@ -14,7 +14,7 @@ export abstract class ProjectTaskNativeTool extends BaseTool<unknown, Record<str
+   static CATEGORY = ToolCategory.TASK_MANAGEMENT;
+   async prepareExecution(context: unknown, args: Record<string, unknown> = {}, options: ToolExecutionOptions = {}) {
+     let normalized: Record<string, unknown>;
+-    try { normalized = parseProjectTaskToolInput(this.getName() as ProjectTaskToolName, args); }
++    try { normalized = parseProjectTaskToolInput(this.getName() as ProjectTaskToolName, this.coerceArgumentTypes(args)); }
+     catch (e) { throw new Error(toToolResultJson(projectTaskToolError(e))); }
+     // Base preparation sees validated current values; abort/transport errors are not domain failures.
+     return super.prepareExecution(context, normalized, options);
+diff --git a/autobyteus-ts/src/tools/base-tool.ts b/autobyteus-ts/src/tools/base-tool.ts
+index c5d48b6925..efacb6b223 100644
+--- a/autobyteus-ts/src/tools/base-tool.ts
++++ b/autobyteus-ts/src/tools/base-tool.ts
+@@ -91,7 +91,12 @@ export abstract class BaseTool<
+     return 'in_process';
+   }
+ 
+-  private coerceArgumentTypes(args: Record<string, unknown>): Record<string, unknown> {
++  /**
++   * The arguments as the tool's schema declares them: text for a number, a boolean, a list or an object
++   * becomes that value. A tool that checks its raw arguments before `prepareExecution` here (its own domain
++   * parser) checks these instead, so it accepts what every other native tool accepts.
++   */
++  protected coerceArgumentTypes(args: Record<string, unknown>): Record<string, unknown> {
+     const argSchema = this.getArgumentSchema();
+     if (!argSchema) {
+       return args;
